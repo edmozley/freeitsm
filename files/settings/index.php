@@ -126,6 +126,12 @@ $tt = fn(string $k) => htmlspecialchars(t('files.settings.' . $k));
         <div class="tab-content<?php echo $activeTabId === 'storage' ? ' active' : ''; ?>" id="storage-tab" data-capability="<?php echo capKey(Cap::FILES_STORAGE); ?>">
             <h2 style="margin:0 0 4px;font-size:var(--font-size-2xl, 18px)"><?php echo $tt('storage_title'); ?></h2>
             <div class="set-box" id="stoState"></div>
+            <div id="stoOffline" hidden>
+                <div class="set-row"><div><div class="lbl"><?php echo $tt('offline_limit'); ?></div><div class="desc"><?php echo $tt('offline_limit_desc'); ?></div></div>
+                    <div><select id="stoOfflineLimit"></select> <button type="button" class="fil-btn" id="stoOfflineLimitSave"><?php echo htmlspecialchars(t('files.btn.save')); ?></button></div></div>
+                <div id="stoOfflineOld"></div>
+                <div class="set-actions"><button type="button" class="fil-btn" id="stoOfflineClear"><?php echo $tt('offline_clear'); ?></button><span id="stoOfflineMsg" style="font-size:var(--font-size-md, 13px)"></span></div>
+            </div>
             <div class="set-box" id="stoMove" hidden>
                 <div id="stoMoveText"></div>
                 <div class="set-actions" style="margin-top:10px">
@@ -245,7 +251,7 @@ $tt = fn(string $k) => htmlspecialchars(t('files.settings.' . $k));
     <!-- GH #424: the Thumbnails tab draws PDFs with the same module as the desktop. -->
     <script>window.FILES_BOOT = window.FILES_BOOT || { base: <?php echo json_encode(BASE_URL); ?>, api: <?php echo json_encode(BASE_URL . 'api/files/'); ?> };</script>
     <script src="../../assets/js/files-thumbs.js?v=3"></script>
-    <script src="../../assets/js/files-settings.js?v=14"></script>
+    <script src="../../assets/js/files-settings.js?v=17"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>
 </html>
