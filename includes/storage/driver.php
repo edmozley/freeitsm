@@ -34,6 +34,35 @@ class StorageRefused extends StorageUnavailable {}
 /** The object does not exist in the store. */
 class StorageNotFound extends RuntimeException {}
 
+/**
+ * A store that can say what it holds. Separate from StorageDriver so a driver
+ * (or a test stand-in) that cannot list still satisfies StorageDriver.
+ */
+interface StorageLister
+{
+    /**
+     * Every key starting with $prefix (keys as given to putFile), sorted. Never a
+     * partial list: a page that cannot be read throws StorageUnavailable.
+     *
+     * @return string[]
+     */
+    public function listKeys(string $prefix): array;
+
+    /**
+     * Like listKeys(), with each object's size and last-modified time.
+     *
+     * @return array<string, array{size: int, mtime: int}>  key => details, sorted by key
+     */
+    public function listObjects(string $prefix): array;
+
+    /**
+     * Calls $fn(string $key, int $size, int $mtime) for every object starting with $prefix, in no
+     * particular order, without holding the whole listing in memory (a backup pool can hold
+     * hundreds of thousands of objects). A page that cannot be read throws StorageUnavailable.
+     */
+    public function eachObject(string $prefix, callable $fn): void;
+}
+
 interface StorageDriver
 {
     /**
