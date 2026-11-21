@@ -692,6 +692,10 @@ return [
             'catalogue_request' => [
                 'awaiting' => 'Una solicitud espera tu aprobación',
             ],
+            'backup' => [
+                'changed' => 'Ha cambiado un ajuste de las copias de seguridad',
+                'failed' => 'Ha fallado una copia de seguridad o su comprobación',
+            ],
             'hyperv' => [
                 'collector' => 'Un recopilador de Hyper-V requiere su atención',
             ],
@@ -759,6 +763,10 @@ return [
             ],
             'catalogue_request' => [
                 'awaiting' => 'Una solicitud del catálogo llega a un paso de aprobación que decido yo (como su aprobador o como miembro del equipo aprobador)',
+            ],
+            'backup' => [
+                'changed' => 'Cambia el destino, la frase de contraseña o la programación de las copias de seguridad (administradores y quienes tienen Almacenamiento y copias de seguridad)',
+                'failed' => 'Falla una copia de seguridad o la comprobación de una (administradores y quienes tienen Almacenamiento y copias de seguridad)',
             ],
             'hyperv' => [
                 'collector' => 'Un recopilador de Hyper-V deja de informar, o no se puede leer el almacenamiento de un clúster (personas que gestionan conexiones de Hyper-V)',

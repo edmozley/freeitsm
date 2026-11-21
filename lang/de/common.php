@@ -692,6 +692,10 @@ return [
             'catalogue_request' => [
                 'awaiting' => 'Eine Anfrage wartet auf Ihre Genehmigung',
             ],
+            'backup' => [
+                'changed' => 'Eine Sicherungseinstellung wurde geändert',
+                'failed' => 'Eine Sicherung oder ihre Prüfung ist fehlgeschlagen',
+            ],
             'hyperv' => [
                 'collector' => 'Ein Hyper-V-Collector braucht Ihre Aufmerksamkeit',
             ],
@@ -759,6 +763,10 @@ return [
             ],
             'catalogue_request' => [
                 'awaiting' => 'Eine Kataloganfrage erreicht einen Genehmigungsschritt, den ich entscheide (als Genehmiger oder als Mitglied des genehmigenden Teams)',
+            ],
+            'backup' => [
+                'changed' => 'Das Sicherungsziel, die Sicherungspassphrase oder der Sicherungszeitplan ändert sich (Administratoren und Personen mit Speicher und Sicherungen)',
+                'failed' => 'Eine Sicherung oder die Prüfung einer Sicherung schlägt fehl (Administratoren und Personen mit Speicher und Sicherungen)',
             ],
             'hyperv' => [
                 'collector' => 'Ein Hyper-V-Collector meldet sich nicht mehr, oder der Speicher eines Clusters kann nicht gelesen werden (Personen, die Hyper-V-Verbindungen verwalten)',

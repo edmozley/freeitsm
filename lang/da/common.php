@@ -692,6 +692,10 @@ return [
             'catalogue_request' => [
                 'awaiting' => 'En forespørgsel venter på din godkendelse',
             ],
+            'backup' => [
+                'changed' => 'En indstilling for sikkerhedskopier er ændret',
+                'failed' => 'En sikkerhedskopi eller en kontrol af den mislykkedes',
+            ],
             'hyperv' => [
                 'collector' => 'En Hyper-V-collector kræver din opmærksomhed',
             ],
@@ -759,6 +763,10 @@ return [
             ],
             'catalogue_request' => [
                 'awaiting' => 'En katalogforespørgsel når et godkendelsestrin, jeg afgør (som dets godkender eller som medlem af det godkendende team)',
+            ],
+            'backup' => [
+                'changed' => 'Hvor sikkerhedskopier sendes hen, adgangsudtrykket eller tidsplanen for sikkerhedskopier ændres (administratorer og personer med Lager og sikkerhedskopier)',
+                'failed' => 'En sikkerhedskopi eller en kontrol af en sikkerhedskopi (Bekræft) mislykkes (administratorer og personer med Lager og sikkerhedskopier)',
             ],
             'hyperv' => [
                 'collector' => 'En Hyper-V-collector holder op med at rapportere, eller en clusters lager kan ikke læses (personer, der administrerer Hyper-V-forbindelser)',

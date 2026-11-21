@@ -692,6 +692,10 @@ return [
             'catalogue_request' => [
                 'awaiting' => 'Une demande attend votre approbation',
             ],
+            'backup' => [
+                'changed' => 'Un réglage des sauvegardes a changé',
+                'failed' => 'Une sauvegarde ou sa vérification a échoué',
+            ],
             'hyperv' => [
                 'collector' => 'Un collecteur Hyper-V demande votre attention',
             ],
@@ -759,6 +763,10 @@ return [
             ],
             'catalogue_request' => [
                 'awaiting' => 'Une demande du catalogue atteint une étape d\'approbation que je tranche (comme approbateur, ou membre de l\'équipe qui approuve)',
+            ],
+            'backup' => [
+                'changed' => 'La destination, la phrase secrète ou la planification des sauvegardes change (administrateurs et personnes ayant Stockage et sauvegardes)',
+                'failed' => 'Une sauvegarde ou la vérification d\'une sauvegarde échoue (administrateurs et personnes ayant Stockage et sauvegardes)',
             ],
             'hyperv' => [
                 'collector' => 'Un collecteur Hyper-V cesse de remonter des rapports, ou le stockage d\'un cluster est illisible (personnes qui gèrent les connexions Hyper-V)',
