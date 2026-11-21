@@ -748,6 +748,7 @@ return [
     ['storage_migration_items', 'ix_storage_migration_state', 'key', '(`store`,`state`)'],
     ['files_purge_pending', 'uq_files_purge_pending_path', 'unique', '(`storage_path`)'],
     ['files_thumbnails', 'uq_files_thumbnails_sha', 'unique', '(`sha256`)'],
+    ['backup_runs', 'ix_backup_runs_started', 'key', '(`started_at`)'],
     ['jml_templates', 'idx_jml_templates_kind', 'key', '(`kind`,`is_active`)'],
     ['jml_template_steps', 'idx_jml_template_steps_template', 'key', '(`template_id`,`display_order`)'],
     ['jml_cases', 'idx_jml_cases_status_date', 'key', '(`status`,`effective_date`)'],
