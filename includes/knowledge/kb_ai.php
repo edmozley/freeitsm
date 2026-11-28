@@ -15,6 +15,7 @@
 
 require_once __DIR__ . '/../encryption.php';
 require_once __DIR__ . '/../ai_embeddings.php';   // aiEmbed(), aiCosineSimilarity()
+require_once __DIR__ . '/kb_embeddings.php';      // GH #449: the configured embedding model
 require_once __DIR__ . '/audience.php';
 require_once __DIR__ . '/../tenancy.php';
 require_once __DIR__ . '/visibility.php';
@@ -77,28 +78,26 @@ function kbRetrieveArticles(PDO $conn, string $question, int $limit = 5, ?int $t
 
     [$scopeSql, $scopeParams] = knowledgeVisibilitySql($conn, $kv, '', ['lifecycle' => 'live']);
 
-    $openaiKey = '';
-    try {
-        $st = $conn->prepare("SELECT setting_value FROM system_settings WHERE setting_key = 'knowledge_openai_api_key'");
-        $st->execute();
-        $openaiKey = decryptValue((string) ($st->fetchColumn() ?: ''));
-    } catch (Exception) { $openaiKey = ''; }
+    // The embedding model is its own setting (GH #449), and only its own vectors
+    // count - another model's cannot be compared with the question.
+    $embedCfg = kbEmbedConfig($conn);
+    [$curSql, $curParams] = kbEmbedCurrentSql($conn, $embedCfg);
 
     // "Are there embeddings?" must ask within the SAME scope. Counting the whole
     // install would take the vector path on the strength of articles this caller
     // cannot see, then score an empty set.
     $haveEmbeddings = false;
     try {
-        $st = $conn->prepare("SELECT COUNT(*) FROM knowledge_articles WHERE 1=1" . $scopeSql . " AND embedding IS NOT NULL AND LENGTH(embedding) > 0");
-        $st->execute($scopeParams);
+        $st = $conn->prepare("SELECT COUNT(*) FROM knowledge_articles WHERE 1=1" . $scopeSql . $curSql);
+        $st->execute(array_merge($scopeParams, $curParams));
         $haveEmbeddings = (int) $st->fetchColumn() > 0;
     } catch (Exception) { $haveEmbeddings = false; }
 
-    if ($openaiKey !== '' && $haveEmbeddings) {
-        $qvec = aiEmbed($question, $openaiKey);
+    if (aiEmbeddingUsable($embedCfg) && $haveEmbeddings) {
+        $qvec = kbEmbedText($embedCfg, $question)['vector'];
         if ($qvec) {
-            $st = $conn->prepare("SELECT id, title, body, embedding FROM knowledge_articles WHERE 1=1" . $scopeSql . " AND embedding IS NOT NULL AND LENGTH(embedding) > 0");
-            $st->execute($scopeParams);
+            $st = $conn->prepare("SELECT id, title, body, embedding FROM knowledge_articles WHERE 1=1" . $scopeSql . $curSql);
+            $st->execute(array_merge($scopeParams, $curParams));
             $rows = $st->fetchAll(PDO::FETCH_ASSOC);
             $scored = [];
             foreach ($rows as $r) {

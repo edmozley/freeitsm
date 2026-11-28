@@ -1,7 +1,13 @@
 <?php
 /**
  * API Endpoint: Generate Embedding
- * Generates an OpenAI embedding for a knowledge article and stores it
+ * Embeds one knowledge article with the model set on Knowledge -> Settings ->
+ * Embeddings (any provider that can embed - GH #449) and stores it with that
+ * model's identity (includes/knowledge/kb_embeddings.php).
+ *
+ * The answer carries `fatal`: true when the failure is the setup's (no key, a key
+ * refused, no connection, an unknown model, a quota) - the page stops the run there
+ * rather than send one doomed request per article.
  */
 session_start(['read_and_close' => true]);
 require_once '../../config.php';
@@ -10,7 +16,7 @@ require_once '../../includes/tenancy.php';
 require_once '../../includes/knowledge/visibility.php';
 require_once '../../includes/rbac.php';
 require_once '../../includes/encryption.php';
-require_once '../../includes/ai_embeddings.php';   // aiEmbedRequest(), aiEmbeddingText()
+require_once '../../includes/knowledge/kb_embeddings.php';   // kbEmbedConfig(), kbEmbedArticle()
 
 // Changes data: never on a GET, which a link on another site can send (csrf.php).
 csrfRequireWriteMethod();
@@ -35,18 +41,11 @@ if (!$articleId) {
 try {
     $conn = connectToDatabase();
 
-    // Get OpenAI API key
-    $keySql = "SELECT setting_value FROM system_settings WHERE setting_key = 'knowledge_openai_api_key'";
-    $keyStmt = $conn->prepare($keySql);
-    $keyStmt->execute();
-    $keyRow = $keyStmt->fetch(PDO::FETCH_ASSOC);
-
-    if (!$keyRow || empty($keyRow['setting_value'])) {
-        echo json_encode(['success' => false, 'error' => 'OpenAI API key not configured. Please add it in Knowledge Settings.']);
+    $cfg = kbEmbedConfig($conn);
+    if (($missing = aiEmbeddingMissing($cfg)) !== null) {
+        echo json_encode(['success' => false, 'error' => kbEmbedMissingMessage($missing), 'fatal' => true]);
         exit;
     }
-
-    $apiKey = decryptValue($keyRow['setting_value']);
 
     // Reads a body by id, so it needs the same ownership check as any other
     // by-id read — an id is a guess away.
@@ -70,25 +69,18 @@ try {
         exit;
     }
 
-    // Title + plain-text body, sent to OpenAI by the shared embedding code.
-    $result = aiEmbedRequest(aiEmbeddingText((string)$article['title'], (string)$article['body']), $apiKey);
-    if ($result['error'] !== null) {
-        echo json_encode(['success' => false, 'error' => $result['error']]);
+    // Title + plain-text body, sent to the configured provider by the shared embedding code.
+    $result = kbEmbedArticle($conn, $cfg, $articleId, (string)$article['title'], (string)$article['body']);
+    if (!$result['ok']) {
+        echo json_encode(['success' => false, 'error' => $result['error'], 'fatal' => $result['fatal']]);
         exit;
     }
-    $embedding = $result['embedding'];
-
-    // Store embedding as JSON
-    $embeddingJson = json_encode($embedding);
-
-    $updateSql = "UPDATE knowledge_articles SET embedding = ?, embedding_updated = UTC_TIMESTAMP() WHERE id = ?";
-    $updateStmt = $conn->prepare($updateSql);
-    $updateStmt->execute([$embeddingJson, $articleId]);
 
     echo json_encode([
         'success' => true,
         'article_id' => $articleId,
-        'dimensions' => count($embedding)
+        'dimensions' => $result['dimensions'],
+        'model' => kbEmbedModelId($cfg),
     ]);
 
 } catch (Exception $e) {

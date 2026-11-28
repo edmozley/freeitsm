@@ -9,6 +9,7 @@ require_once '../../includes/functions.php';
 require_once '../../includes/tenancy.php';
 require_once '../../includes/knowledge/visibility.php';
 require_once '../../includes/rbac.php';
+require_once '../../includes/knowledge/kb_embeddings.php';   // GH #449: current = made by the model set now
 
 header('Content-Type: application/json');
 
@@ -36,19 +37,33 @@ try {
     $totalStmt->execute($tenantParams);
     $total = $totalStmt->fetch(PDO::FETCH_ASSOC)['total'];
 
-    // Get articles with embeddings
-    $withSql = "SELECT COUNT(*) as count FROM knowledge_articles WHERE embedding IS NOT NULL AND LENGTH(embedding) > 0" . $tenantSql;
-    $withStmt = $conn->prepare($withSql);
-    $withStmt->execute($tenantParams);
-    $withEmbeddings = $withStmt->fetch(PDO::FETCH_ASSOC)['count'];
+    // With a vector made by the model configured NOW - another model's vector cannot
+    // be compared with a question, so it counts as missing (GH #449).
+    $cfg = kbEmbedConfig($conn);
+    [$curSql, $curParams] = kbEmbedCurrentSql($conn, $cfg);
+    $withStmt = $conn->prepare("SELECT COUNT(*) FROM knowledge_articles WHERE 1=1" . $tenantSql . $curSql);
+    $withStmt->execute(array_merge($tenantParams, $curParams));
+    $withEmbeddings = (int)$withStmt->fetchColumn();
 
+    // ...and how many of the missing ones have an OLD model's vector, so the page can
+    // say "made with a different model" rather than "not embedded".
+    $anyStmt = $conn->prepare("SELECT COUNT(*) FROM knowledge_articles WHERE 1=1" . $tenantSql . " AND embedding IS NOT NULL AND LENGTH(embedding) > 0");
+    $anyStmt->execute($tenantParams);
+    $stale = max(0, (int)$anyStmt->fetchColumn() - $withEmbeddings);
+
+    $missing = aiEmbeddingMissing($cfg);
     echo json_encode([
         'success' => true,
         'stats' => [
             'total' => (int)$total,
-            'with_embeddings' => (int)$withEmbeddings,
-            'without_embeddings' => (int)$total - (int)$withEmbeddings
-        ]
+            'with_embeddings' => $withEmbeddings,
+            'without_embeddings' => (int)$total - $withEmbeddings,
+            'other_model' => $stale,
+        ],
+        // Generate is only offered when it can work (GH #449).
+        'usable' => $missing === null,
+        'reason' => $missing === null ? null : kbEmbedMissingMessage($missing),
+        'model'  => kbEmbedModelId($cfg),
     ]);
 
 } catch (Exception $e) {

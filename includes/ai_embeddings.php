@@ -89,11 +89,12 @@ function aiEmbed(string $text, string $apiKey): ?array
  *                    for a compatible server compatible_base_url; optional dimensions (int) -
  *                    OpenAI's text-embedding-3 models can return shorter vectors
  * @param list<string> $texts  each cut to AI_EMBEDDING_MAX_BYTES on a character boundary
- * @return array{vectors: list<?array>, error: ?string}  one vector per text, in order; all null and why on failure
+ * @return array{vectors: list<?array>, error: ?string, http: int}  one vector per text, in order; all null and why
+ *         on failure. http is the status the server answered (0 = never reached) - aiEmbeddingFatal() reads it.
  */
 function aiEmbedBatch(array $cfg, array $texts): array
 {
-    $none = ['vectors' => array_fill(0, count($texts), null), 'error' => null];
+    $none = ['vectors' => array_fill(0, count($texts), null), 'error' => null, 'http' => 0];
     if (!$texts) return $none;
     $provider = (string)($cfg['provider'] ?? 'openai');
     if (!in_array($provider, AI_EMBEDDING_PROVIDERS, true)) return ['error' => "$provider cannot make embeddings"] + $none;
@@ -113,6 +114,7 @@ function aiEmbedBatch(array $cfg, array $texts): array
     unset($ch);   // curl_close() has done nothing since PHP 8.0 and is deprecated in 8.5
 
     if ($curlError) return ['error' => 'Connection error: ' . $curlError] + $none;
+    $none['http'] = (int)$httpCode;
     $data = json_decode((string)$response, true);
     if ($httpCode !== 200) {
         $label = $provider === 'openai' ? 'OpenAI API error: ' : 'Embedding API error: ';
@@ -124,7 +126,44 @@ function aiEmbedBatch(array $cfg, array $texts): array
         if (array_key_exists($at, $vectors) && is_array($row['embedding'] ?? null) && $row['embedding']) $vectors[$at] = $row['embedding'];
     }
     if (in_array(null, $vectors, true)) return ['error' => 'Invalid embedding response'] + $none;
-    return ['vectors' => $vectors, 'error' => null];
+    return ['vectors' => $vectors, 'error' => null, 'http' => 200];
+}
+
+/**
+ * Could this configuration embed at all? A provider that can, a model, and its key
+ * or address (a compatible server may need no key). Asked before a run starts, so
+ * a run that can only fail is never started (GH #449).
+ *
+ * @return ?string  null when usable, else what is missing: 'provider', 'model', 'key', 'address', 'endpoint'
+ */
+function aiEmbeddingMissing(array $cfg): ?string
+{
+    if (!in_array($cfg['provider'] ?? '', AI_EMBEDDING_PROVIDERS, true)) return 'provider';
+    if (trim((string)($cfg['model'] ?? '')) === '') return 'model';
+    if ($cfg['provider'] === 'openai_compatible') return trim((string)($cfg['compatible_base_url'] ?? '')) === '' ? 'address' : null;
+    if ($cfg['provider'] === 'azure' && trim((string)($cfg['azure_endpoint'] ?? '')) === '') return 'endpoint';
+    return (string)($cfg['api_key'] ?? '') === '' ? 'key' : null;
+}
+
+/** aiEmbeddingMissing() as a yes/no. */
+function aiEmbeddingUsable(array $cfg): bool
+{
+    return aiEmbeddingMissing($cfg) === null;
+}
+
+/**
+ * Is this failure the SETUP's, not the text's - so the next text will fail the same
+ * way and a run should stop rather than send one doomed request per article?
+ * Never reached the server, a refused or unknown key, a model the server does not
+ * have, a quota or rate limit, a server error. A 400 or a bad answer is the text's.
+ *
+ * @param array $result  an aiEmbedBatch() result
+ */
+function aiEmbeddingFatal(array $result): bool
+{
+    if (($result['error'] ?? null) === null) return false;
+    $http = (int)($result['http'] ?? 0);
+    return $http === 0 || in_array($http, [401, 403, 404, 429], true) || $http >= 500;
 }
 
 /**

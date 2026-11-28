@@ -60,15 +60,7 @@ try {
         $settings['ai_api_key'] = '****' . substr($decrypted, -4);
     }
 
-    // Check if OpenAI API key is set
-    $openaiSql = "SELECT setting_value FROM system_settings WHERE setting_key = 'knowledge_openai_api_key'";
-    $openaiStmt = $conn->prepare($openaiSql);
-    $openaiStmt->execute();
-    $openaiRow = $openaiStmt->fetch(PDO::FETCH_ASSOC);
-    if ($openaiRow && !empty($openaiRow['setting_value'])) {
-        $decrypted = decryptValue($openaiRow['setting_value']);
-        $settings['openai_api_key'] = '****' . substr($decrypted, -4);
-    }
+    // The embeddings key: api/knowledge/embedding_settings.php (GH #449).
 
     // Get recycle bin retention setting
     $recycleSql = "SELECT setting_value FROM system_settings WHERE setting_key = 'knowledge_recycle_bin_days'";

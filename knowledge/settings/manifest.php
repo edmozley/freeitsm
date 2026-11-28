@@ -62,9 +62,12 @@ return [
             'id'           => 'embeddings',
             'cap'          => capKey(Cap::KNOWLEDGE_EMBEDDINGS),
             'label_key'    => 'knowledge.settings.tab_embeddings',
-            'grant'        => 'Generate article embeddings, and hold the OpenAI key they use (this costs money)',
+            'grant'        => 'Choose the embedding model, hold its key, and generate article embeddings (this can cost money)',
             'sensitive'    => true,
-            'setting_keys' => ['knowledge_openai_api_key'],
+            // GH #449: the 'knowledge_openai' AI settings namespace - see includes/knowledge/kb_embeddings.php.
+            'setting_keys' => ['knowledge_openai_api_key', 'knowledge_openai_provider', 'knowledge_openai_model',
+                               'knowledge_openai_azure_endpoint', 'knowledge_openai_azure_deployment',
+                               'knowledge_openai_azure_api_version', 'knowledge_openai_compatible_base_url'],
         ],
         [
             'id'           => 'recycle-bin',

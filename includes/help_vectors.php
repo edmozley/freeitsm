@@ -81,10 +81,7 @@ function helpVectorsConfig(PDO $conn): array
 /** Whether a configuration could embed at all: a provider that can, and its key or address. */
 function helpVectorsUsable(array $cfg): bool
 {
-    if (!in_array($cfg['provider'] ?? '', AI_EMBEDDING_PROVIDERS, true) || trim((string)($cfg['model'] ?? '')) === '') return false;
-    if ($cfg['provider'] === 'openai_compatible') return trim((string)($cfg['compatible_base_url'] ?? '')) !== '';
-    if ($cfg['provider'] === 'azure' && trim((string)($cfg['azure_endpoint'] ?? '')) === '') return false;
-    return (string)($cfg['api_key'] ?? '') !== '';
+    return aiEmbeddingUsable($cfg);   // the one rule, shared with Knowledge (GH #449)
 }
 
 /** The model whose vectors are in use, or null. */

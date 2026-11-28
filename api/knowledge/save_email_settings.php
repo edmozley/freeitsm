@@ -87,10 +87,8 @@ try {
         $settingsToSave['knowledge_ai_api_key'] = encryptValue($settings['ai_api_key']);
     }
 
-    // OpenAI API key for embeddings - encrypted at rest
-    if (isset($settings['openai_api_key']) && !empty($settings['openai_api_key'])) {
-        $settingsToSave['knowledge_openai_api_key'] = encryptValue($settings['openai_api_key']);
-    }
+    // The embeddings key is no longer saved here (GH #449): Knowledge -> Settings ->
+    // Embeddings owns it, through api/knowledge/embedding_settings.php.
 
     // Recycle bin retention days
     if (isset($settings['recycle_bin_days'])) {

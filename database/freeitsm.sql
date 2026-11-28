@@ -5719,6 +5719,7 @@ CREATE TABLE IF NOT EXISTS `knowledge_articles` (
     `owner_id`              INT NULL,
     `embedding`             LONGTEXT NULL,
     `embedding_updated`     DATETIME NULL,
+    `embedding_model`       VARCHAR(191) NULL,   -- GH #449: which model made `embedding` (includes/knowledge/kb_embeddings.php)
     `is_archived`           TINYINT(1) NULL DEFAULT 0,
     `archived_datetime`     DATETIME NULL,
     `archived_by_id`        INT NULL,

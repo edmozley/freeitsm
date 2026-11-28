@@ -90,6 +90,18 @@ $translationNamespaces = ['common', 'knowledge'];
             font-size: var(--font-size-sm, 12px);
         }
 
+        /* Embeddings tab (GH #449) */
+        .emb-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 20px; }
+        .emb-model-row { display: flex; gap: 8px; }
+        .emb-model-row select { flex: 1; min-width: 0; }
+        .emb-note { padding: 12px 14px; border-radius: 6px; background: var(--surface-2, #f9f9f9); color: var(--text-muted, #666); font-size: var(--font-size-md, 13px); margin: 0 0 16px; }
+        .emb-note.warn { background: var(--warning-bg, #fff3cd); color: var(--warning-text, #856404); }
+        .emb-msg { font-size: var(--font-size-md, 13px); margin-left: 10px; }
+        .emb-msg.ok { color: var(--success-text, #155724); }
+        .emb-msg.bad { color: var(--danger-text, #721c24); }
+        .emb-errors { margin: 8px 0 0; padding-left: 18px; }
+        #generateEmbeddingsBtn:disabled { opacity: .5; cursor: not-allowed; }
+
         .form-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -441,18 +453,10 @@ $translationNamespaces = ['common', 'knowledge'];
                 </div>
             </form>
 
-            <!-- OpenAI key for semantic-search embeddings — a separate concern from the chat provider. -->
-            <h3 style="font-size: var(--font-size-xl, 16px); margin: 25px 0 15px 0; padding-top: 20px; border-top: 1px solid var(--border, #e0e0e0);"><?php echo htmlspecialchars(t('knowledge.settings.ai_openai_heading')); ?></h3>
-            <form id="aiSettingsForm">
-                <div class="form-group">
-                    <label for="openaiApiKey"><?php echo htmlspecialchars(t('knowledge.settings.ai_openai_key')); ?></label>
-                    <input type="password" id="openaiApiKey" placeholder="sk-proj-...">
-                    <small><?php echo t('knowledge.settings.ai_openai_help', ['link' => '<a href="https://platform.openai.com/api-keys" target="_blank" style="color:var(--kb-accent,#8764b8);">platform.openai.com</a>']); ?></small>
-                </div>
-                <div class="form-actions">
-                    <button type="submit" class="btn btn-primary"><?php echo htmlspecialchars(t('knowledge.settings.save')); ?></button>
-                </div>
-            </form>
+            <!-- GH #449: the model that FINDS articles is set on the Embeddings tab, not here. -->
+            <h3 style="font-size: var(--font-size-xl, 16px); margin: 25px 0 15px 0; padding-top: 20px; border-top: 1px solid var(--border, #e0e0e0);"><?php echo htmlspecialchars(t('knowledge.settings.emb_pointer_heading')); ?></h3>
+            <p class="emb-note"><?php echo htmlspecialchars(t('knowledge.settings.emb_pointer')); ?>
+                <?php if (settingsTabVisible($visibleTabs, 'embeddings')): ?><a href="#" onclick="switchTab('embeddings'); return false;" style="color:var(--kb-accent,#8764b8);"><?php echo htmlspecialchars(t('knowledge.settings.emb_pointer_link')); ?></a><?php endif; ?></p>
         </div>
 
         <!-- Embeddings Tab -->
@@ -465,11 +469,62 @@ $translationNamespaces = ['common', 'knowledge'];
             </div>
             <p style="color: var(--text-muted, #666); margin-bottom: 20px;"><?php echo htmlspecialchars(t('knowledge.settings.embeddings_intro')); ?></p>
 
+            <!-- Which model makes them (GH #449) - api/knowledge/embedding_settings.php -->
+            <h3 style="font-size: var(--font-size-xl, 16px); margin: 0 0 6px 0;"><?php echo htmlspecialchars(t('knowledge.settings.emb_model_heading')); ?></h3>
+            <p class="emb-note"><?php echo htmlspecialchars(t('knowledge.settings.emb_model_intro')); ?></p>
+            <div class="emb-fields">
+                <div class="form-group">
+                    <label for="embProvider"><?php echo htmlspecialchars(t('knowledge.settings.emb_provider')); ?></label>
+                    <select id="embProvider" onchange="embSyncProvider(); embLoadModels();">
+                        <option value="openai"><?php echo htmlspecialchars(t('knowledge.settings.emb_prov_openai')); ?></option>
+                        <option value="azure"><?php echo htmlspecialchars(t('knowledge.settings.emb_prov_azure')); ?></option>
+                        <option value="openai_compatible"><?php echo htmlspecialchars(t('knowledge.settings.emb_prov_compatible')); ?></option>
+                    </select>
+                </div>
+                <div class="form-group emb-azure">
+                    <label for="embAzEndpoint"><?php echo htmlspecialchars(t('knowledge.settings.emb_azure_endpoint')); ?></label>
+                    <input type="text" id="embAzEndpoint" autocomplete="off" placeholder="https://my-resource.openai.azure.com">
+                </div>
+                <div class="form-group emb-azure">
+                    <label for="embAzDeployment"><?php echo htmlspecialchars(t('knowledge.settings.emb_azure_deployment')); ?></label>
+                    <input type="text" id="embAzDeployment" autocomplete="off">
+                </div>
+                <div class="form-group emb-azure">
+                    <label for="embAzVersion"><?php echo htmlspecialchars(t('knowledge.settings.emb_azure_version')); ?></label>
+                    <input type="text" id="embAzVersion" autocomplete="off" placeholder="2024-02-01">
+                </div>
+                <div class="form-group emb-compat">
+                    <label for="embBaseUrl"><?php echo htmlspecialchars(t('knowledge.settings.emb_base_url')); ?></label>
+                    <input type="text" id="embBaseUrl" autocomplete="off" placeholder="http://localhost:11434/v1" onchange="embLoadModels()">
+                    <small><?php echo htmlspecialchars(t('knowledge.settings.emb_base_url_hint')); ?></small>
+                </div>
+                <div class="form-group">
+                    <label for="embKey" id="embKeyLabel"><?php echo htmlspecialchars(t('knowledge.settings.emb_key')); ?></label>
+                    <input type="password" id="embKey" autocomplete="new-password" onchange="embLoadModels()">
+                    <small id="embKeyHint"></small>
+                    <label style="display:flex; gap:6px; align-items:center; font-weight:normal; margin-top:6px;" id="embClearWrap"><input type="checkbox" id="embClearKey"> <?php echo htmlspecialchars(t('knowledge.settings.emb_clear_key')); ?></label>
+                </div>
+                <div class="form-group">
+                    <label for="embModel" id="embModelLabel"><?php echo htmlspecialchars(t('knowledge.settings.emb_model')); ?></label>
+                    <div class="emb-model-row">
+                        <select id="embModel"></select>
+                        <button type="button" class="btn btn-secondary" onclick="embLoadModels()"><?php echo htmlspecialchars(t('knowledge.settings.emb_refresh')); ?></button>
+                    </div>
+                    <small id="embModelHint"><?php echo htmlspecialchars(t('knowledge.settings.emb_model_hint')); ?></small>
+                </div>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom: 24px;">
+                <button type="button" class="btn btn-primary" id="embSave" onclick="embSave()"><?php echo htmlspecialchars(t('knowledge.settings.save')); ?></button>
+                <button type="button" class="btn btn-secondary" id="embTest" onclick="embTest()"><?php echo htmlspecialchars(t('knowledge.settings.emb_test')); ?></button>
+                <span class="emb-msg" id="embMsg"></span>
+            </div>
+
             <div id="embeddingStatus" style="padding: 15px; background: var(--surface-2, #f9f9f9); border-radius: 6px; margin-bottom: 20px;">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <div>
                         <strong><?php echo htmlspecialchars(t('knowledge.settings.embedding_status')); ?></strong>
                         <div id="embeddingStats" style="margin-top: 5px; color: var(--text-muted, #666); font-size: var(--font-size-md, 13px);"><?php echo htmlspecialchars(t('knowledge.settings.embed_loading')); ?></div>
+                        <div id="embeddingBlocked" style="margin-top: 6px; color: var(--warning-text, #856404); font-size: var(--font-size-md, 13px); display: none;"></div>
                     </div>
                     <button type="button" class="btn btn-primary" id="generateEmbeddingsBtn" onclick="generateEmbeddings()"><?php echo htmlspecialchars(t('knowledge.settings.generate')); ?></button>
                 </div>
@@ -947,26 +1002,13 @@ $translationNamespaces = ['common', 'knowledge'];
 
         // === AI Settings ===
 
-        // Load AI API key and recycle bin settings on page load
-        loadAiSettings();
+        // Embedding settings, embedding stats and recycle bin settings on page load.
+        // (The OpenAI key form that sat on the AI tab is the Embeddings tab's now - GH #449.)
+        // TRAP: deferred - embLoad() reads EMB_API, a const declared further down this
+        // script; called now it would hit the const before its line ran and fail silently.
+        if (document.getElementById('embProvider')) setTimeout(embLoad, 0);
         loadEmbeddingStats();
         loadRecycleBinSettings();
-
-        async function loadAiSettings() {
-            try {
-                const response = await fetch(API_BASE + 'get_email_settings.php');
-                const data = await response.json();
-                if (data.success && data.settings) {
-                    // The Anthropic/chat key is now owned by the reusable AI panel above;
-                    // this form only handles the OpenAI embeddings key.
-                    if (data.settings.openai_api_key) {
-                        document.getElementById('openaiApiKey').placeholder = window.t('knowledge.settings.key_saved_placeholder');
-                    }
-                }
-            } catch (error) {
-                console.error('Error loading AI settings:', error);
-            }
-        }
 
         /* The assistant's tunables. Values are clamped server-side too — the
            number inputs' min/max are a convenience, not the guard. */
@@ -1023,38 +1065,89 @@ $translationNamespaces = ['common', 'knowledge'];
             });
         })();
 
-        document.getElementById('aiSettingsForm').addEventListener('submit', async function(e) {
-            e.preventDefault();
+        // === Embedding settings (GH #449): api/knowledge/embedding_settings.php ===
+        const EMB_API = API_BASE + 'embedding_settings.php';
+        let embState = {};
+        const embEl = id => document.getElementById(id);
 
-            // This form now saves only the OpenAI embeddings key — the chat
-            // provider/model/key is handled by the reusable AI panel above.
-            const openaiKey = document.getElementById('openaiApiKey').value.trim();
-
-            if (!openaiKey) {
-                showToast(window.t('knowledge.settings.toast_need_key'), 'error');
-                return;
-            }
-
+        function embSyncProvider() {
+            const p = embEl('embProvider').value;
+            document.querySelectorAll('.emb-azure').forEach(e => e.style.display = p === 'azure' ? '' : 'none');
+            document.querySelectorAll('.emb-compat').forEach(e => e.style.display = p === 'openai_compatible' ? '' : 'none');
+            embEl('embKeyLabel').textContent = window.t(p === 'openai_compatible' ? 'knowledge.settings.emb_key_optional' : 'knowledge.settings.emb_key');
+            embEl('embModelLabel').textContent = window.t(p === 'azure' ? 'knowledge.settings.emb_azure_model' : 'knowledge.settings.emb_model');
+            const saved = embState.has_key && p === embState.provider;
+            embEl('embKeyHint').textContent = saved ? window.t('knowledge.settings.emb_key_saved', { hint: embState.key_hint }) : '';
+            embEl('embClearWrap').style.display = saved ? '' : 'none';
+            embEl('embModelHint').style.display = p === 'openai_compatible' ? '' : 'none';
+        }
+        // The posted fields. The key box is EMPTY unless a new key is typed - blank keeps the saved one.
+        function embFields() {
+            return { provider: embEl('embProvider').value, model: embEl('embModel').value, api_key: embEl('embKey').value,
+                     clear_api_key: embEl('embClearKey').checked,
+                     azure_endpoint: embEl('embAzEndpoint').value, azure_deployment: embEl('embAzDeployment').value,
+                     azure_api_version: embEl('embAzVersion').value, compatible_base_url: embEl('embBaseUrl').value };
+        }
+        function embMsg(text, cls) { const m = embEl('embMsg'); m.textContent = text || ''; m.className = 'emb-msg' + (cls ? ' ' + cls : ''); }
+        function embFillModels(models, keep) {
+            const sel = embEl('embModel');
+            sel.textContent = '';
+            const list = models.slice();
+            if (keep && !list.includes(keep)) list.unshift(keep);
+            list.forEach(m => { const o = document.createElement('option'); o.value = m; o.textContent = m; sel.appendChild(o); });
+            if (keep) sel.value = keep;
+        }
+        async function embPost(body) {
+            const r = await fetch(EMB_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            const d = await r.json();
+            if (!d.success && d.error && body.action !== 'test') throw new Error(d.error);
+            return d;
+        }
+        async function embLoadModels() {
+            const keep = embEl('embModel').value || embState.model;
             try {
-                const response = await fetch(API_BASE + 'save_email_settings.php', {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ settings: { openai_api_key: openaiKey } })
-                });
-                const data = await response.json();
-
-                if (data.success) {
-                    showToast(window.t('knowledge.settings.toast_ai_saved'), 'success');
-                    document.getElementById('openaiApiKey').value = '';
-                    document.getElementById('openaiApiKey').placeholder = window.t('knowledge.settings.key_saved_placeholder');
-                } else {
-                    showToast(window.t('knowledge.settings.toast_error', { message: data.error }), 'error');
-                }
-            } catch (error) {
-                console.error('Error saving AI settings:', error);
-                showToast(window.t('knowledge.settings.toast_ai_save_failed'), 'error');
-            }
-        });
+                const d = await embPost(Object.assign({ action: 'models' }, embFields()));
+                embFillModels(d.models || [], keep);
+                embMsg(d.error ? window.t('knowledge.settings.emb_models_failed', { message: d.error }) : '', d.error ? 'bad' : '');
+            } catch (e) { embMsg(e.message, 'bad'); }
+        }
+        function embApply(d) {
+            embState = d;
+            embEl('embProvider').value = d.provider || 'openai';
+            embEl('embAzEndpoint').value = d.azure_endpoint || '';
+            embEl('embAzDeployment').value = d.azure_deployment || '';
+            embEl('embAzVersion').value = d.azure_api_version || '';
+            embEl('embBaseUrl').value = d.compatible_base_url || '';
+            embEl('embKey').value = '';
+            embEl('embClearKey').checked = false;
+            embFillModels(d.model ? [d.model] : [], d.model);
+            embSyncProvider();
+        }
+        async function embLoad() {
+            try {
+                const d = await fetch(EMB_API).then(r => r.json());
+                if (d.success) { embApply(d); embLoadModels(); }
+            } catch (e) { /* the stats line says what it can */ }
+        }
+        async function embSave() {
+            const btn = embEl('embSave');
+            btn.disabled = true;
+            try {
+                const d = await embPost(Object.assign({ action: 'save' }, embFields()));
+                embApply(d);
+                embMsg(window.t(d.model_changed ? 'knowledge.settings.emb_saved_changed' : 'knowledge.settings.emb_saved'), 'ok');
+                loadEmbeddingStats();
+            } catch (e) { embMsg(e.message, 'bad'); }
+            finally { btn.disabled = false; }
+        }
+        async function embTest() {
+            embMsg(window.t('knowledge.settings.emb_testing'));
+            try {
+                const d = await embPost({ action: 'test' });
+                if (d.success) embMsg(window.t('knowledge.settings.emb_test_ok', { model: d.model, dims: d.dimensions, ms: d.ms }), 'ok');
+                else embMsg(d.error, 'bad');
+            } catch (e) { embMsg(e.message, 'bad'); }
+        }
 
         // === Embedding Functions ===
 
@@ -1073,6 +1166,19 @@ $translationNamespaces = ['common', 'knowledge'];
                     } else {
                         statsDiv.innerHTML = window.t('knowledge.settings.embed_partial', { with: with_embeddings, total: total, missing: without_embeddings });
                     }
+                    // GH #449: vectors from an older model no longer count - say so, rather than "missing".
+                    if (data.stats.other_model > 0) {
+                        const o = document.createElement('div');
+                        o.textContent = window.t('knowledge.settings.embed_other_model', { n: data.stats.other_model, model: data.model });
+                        statsDiv.appendChild(o);
+                    }
+                    // GH #449: Generate is only offered when it can work, and says why not.
+                    const btn = document.getElementById('generateEmbeddingsBtn');
+                    const blocked = document.getElementById('embeddingBlocked');
+                    btn.disabled = !data.usable;
+                    btn.title = data.usable ? '' : (data.reason || '');
+                    blocked.textContent = data.usable ? '' : (data.reason || '');
+                    blocked.style.display = data.usable ? 'none' : '';
                 } else {
                     statsDiv.textContent = window.t('knowledge.settings.embed_error', { message: data.error });
                 }
@@ -1092,7 +1198,7 @@ $translationNamespaces = ['common', 'knowledge'];
             btn.textContent = window.t('knowledge.settings.embed_generating');
             progressDiv.style.display = 'block';
             resultDiv.className = 'test-result';
-            resultDiv.style.display = 'none';
+            resultDiv.textContent = '';   // hidden by the bare 'test-result' class above. TRAP: never an inline display:none here - it outranked the success / error class, so no result was ever shown (GH #449)
 
             try {
                 // Get list of articles needing embeddings
@@ -1115,6 +1221,9 @@ $translationNamespaces = ['common', 'knowledge'];
 
                 let processed = 0;
                 let errors = 0;
+                // GH #449: the reasons, counted, on the page - not only in the console.
+                const reasons = new Map();
+                let stoppedBy = null;
 
                 for (const article of articles) {
                     progressText.textContent = window.t('knowledge.settings.embed_processing', { title: article.title, current: processed + 1, total: articles.length });
@@ -1129,12 +1238,16 @@ $translationNamespaces = ['common', 'knowledge'];
                         const data = await response.json();
 
                         if (!data.success) {
-                            console.error(`Error for article ${article.id}:`, data.error);
                             errors++;
+                            const why = data.error || window.t('knowledge.settings.embed_unknown_error');
+                            reasons.set(why, (reasons.get(why) || 0) + 1);
+                            // The setup's fault (no key, key refused, no connection, unknown model,
+                            // quota): every next article would fail the same way. Stop here.
+                            if (data.fatal) { processed++; stoppedBy = why; break; }
                         }
                     } catch (err) {
-                        console.error(`Error for article ${article.id}:`, err);
                         errors++;
+                        reasons.set(err.message, (reasons.get(err.message) || 0) + 1);
                     }
 
                     processed++;
@@ -1148,7 +1261,17 @@ $translationNamespaces = ['common', 'knowledge'];
                     resultDiv.textContent = window.t('knowledge.settings.embed_success', { count: processed });
                 } else {
                     resultDiv.className = 'test-result error';
-                    resultDiv.textContent = window.t('knowledge.settings.embed_errors', { errors: errors, total: processed });
+                    resultDiv.textContent = stoppedBy !== null
+                        ? window.t('knowledge.settings.embed_stopped', { done: processed - errors, total: articles.length })
+                        : window.t('knowledge.settings.embed_errors', { errors: errors, total: processed });
+                    const ul = document.createElement('ul');
+                    ul.className = 'emb-errors';
+                    reasons.forEach((n, why) => {
+                        const li = document.createElement('li');
+                        li.textContent = n > 1 ? window.t('knowledge.settings.embed_reason_count', { reason: why, n: n }) : why;
+                        ul.appendChild(li);
+                    });
+                    resultDiv.appendChild(ul);
                 }
 
                 loadEmbeddingStats();

@@ -41,6 +41,7 @@ require_once __DIR__ . '/knowledge_transfer.php';
 require_once __DIR__ . '/../knowledge/processing.php';
 require_once __DIR__ . '/../encryption.php';   // decryptValue() for the embedding step (safe: only reads the key file when actually called)
 require_once __DIR__ . '/../ai_embeddings.php';   // aiEmbed(), aiEmbeddingText()
+require_once __DIR__ . '/../knowledge/kb_embeddings.php';   // GH #449: the configured embedding model
 require_once __DIR__ . '/../knowledge/audience.php';
 require_once __DIR__ . '/../knowledge/audit.php';   // every write leaves a history row
 require_once __DIR__ . '/../tenancy.php';
@@ -566,9 +567,9 @@ class KnowledgeService
     }
 
     /**
-     * Regenerate the article's OpenAI embedding — best-effort, after commit,
-     * reported in the save result as generated, not_configured or failed. No-ops
-     * unless decryptValue() is loaded and a key is configured (see class header).
+     * Regenerate the article's embedding with the model set on Knowledge -> Settings
+     * -> Embeddings (GH #449) — best-effort, after commit, reported in the save result
+     * as generated, not_configured or failed.
      *
      * @param int $articleId  the knowledge article
      * @param string $title  the article's title
@@ -577,23 +578,11 @@ class KnowledgeService
     private static function updateEmbedding(PDO $conn, int $articleId, string $title, string $body): string
     {
         try {
-            $stmt = $conn->prepare("SELECT setting_value FROM system_settings WHERE setting_key = 'knowledge_openai_api_key'");
-            $stmt->execute();
-            $row = $stmt->fetch(PDO::FETCH_ASSOC);
-            if (!$row || empty($row['setting_value']) || !function_exists('decryptValue')) {
+            $cfg = kbEmbedConfig($conn);
+            if (!aiEmbeddingUsable($cfg)) {
                 return 'not_configured';
             }
-            $apiKeyValue = decryptValue($row['setting_value']);
-            if (!$apiKeyValue) {
-                return 'failed';
-            }
-
-            $embedding = aiEmbed(aiEmbeddingText($title, $body), $apiKeyValue);
-            if ($embedding) {
-                $conn->prepare("UPDATE knowledge_articles SET embedding = ?, embedding_updated = UTC_TIMESTAMP() WHERE id = ?")
-                     ->execute([json_encode($embedding), $articleId]);
-                return 'generated';
-            }
+            return kbEmbedArticle($conn, $cfg, $articleId, $title, $body)['ok'] ? 'generated' : 'failed';
         } catch (Exception) {
             // Embedding is a bonus, never a blocker — same as the UI.
         }

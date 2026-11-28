@@ -319,7 +319,7 @@ async function kaRun() {
                 const r = await kaPost('embed', { batch: 20 });
                 if (!r.success) { say.textContent = r.error || ka('stopped_early'); break; }
                 if (r.stalled) {
-                    say.textContent = ka('read_failed');
+                    say.textContent = ka('read_failed_embed');   // GH #449
                     bar.style.display = 'none';
                     return;
                 }
@@ -336,7 +336,7 @@ async function kaRun() {
         say.textContent = c.message;
         document.getElementById('kaSayMeta').textContent =
             c.mode === 'wording'
-                ? ka('wording_mode')
+                ? ka('wording_mode_embed')   // GH #449
                 : '';
         kaStatus = 'open';
         document.querySelectorAll('.ka-tab').forEach(t => t.classList.toggle('active', t.dataset.status === 'open'));

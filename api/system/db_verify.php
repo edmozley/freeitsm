@@ -157,6 +157,17 @@ try {
         $rateGuardWasMissing = ((int)$rgProbe->fetchColumn() === 0);
     } catch (Exception $e) {}
 
+    // GH #449: knowledge_articles.embedding_model records which model made each vector.
+    // Was it absent before this run? Then every vector already stored is stamped with
+    // the only model that ever made one (OpenAI text-embedding-3-small) - ONLY this
+    // once: afterwards an unstamped vector would be a bug, not a legacy row.
+    $kbEmbedModelColWasMissing = false;
+    try {
+        $kbProbe = $conn->prepare("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = ? AND table_name = 'knowledge_articles' AND column_name = 'embedding_model'");
+        $kbProbe->execute([$dbName]);
+        $kbEmbedModelColWasMissing = ((int)$kbProbe->fetchColumn() === 0);
+    } catch (Exception $e) {}
+
     // Contracts and RFPs get an owning company (3.5.0). Was contracts.tenant_id
     // absent before this run? If so, the post-schema section files each existing
     // CUSTOMER contract under its customer's company - ONLY this once. Until now a
@@ -3911,6 +3922,17 @@ try {
     // trail of who tried - so the link to them is cleared, never cascaded.
     if ($tableExists('portal_registration_attempts') && !$fkExists('portal_registration_attempts', 'fk_portal_reg_user')) {
         try { $conn->exec("ALTER TABLE portal_registration_attempts ADD CONSTRAINT fk_portal_reg_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL"); } catch (Exception $e) {}
+    }
+
+    // GH #449: the existing article vectors, stamped once (see $kbEmbedModelColWasMissing).
+    if ($kbEmbedModelColWasMissing && $colExists('knowledge_articles', 'embedding_model')) {
+        try {
+            $stamped = $conn->exec("UPDATE knowledge_articles SET embedding_model = 'openai:text-embedding-3-small'
+                                     WHERE embedding IS NOT NULL AND LENGTH(embedding) > 0 AND embedding_model IS NULL");
+            if ($stamped) {
+                $results[] = ['table' => 'knowledge_articles', 'status' => 'migrated', 'details' => ["Recorded the model of $stamped existing article embedding(s): OpenAI text-embedding-3-small"]];
+            }
+        } catch (Exception $e) {}
     }
 
     // The sign-in's IP ban, carried into rate_guard once (see $rateGuardWasMissing).

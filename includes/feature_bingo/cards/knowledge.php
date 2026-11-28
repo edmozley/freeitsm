@@ -230,11 +230,14 @@ return [
         'tier'     => 'extra',
         'category' => 'ai',
         'title'    => 'Semantic search key',
-        'what'     => 'An OpenAI key used to turn articles into embeddings, so Ask AI, the web chat widget and the Knowledge assistant pick the relevant articles by meaning rather than by matching words.',
+        // GH #449: any provider that can embed - OpenAI, Azure OpenAI or your own server.
+        'what'     => 'An embedding model - OpenAI, Azure OpenAI or one on your own server, such as Ollama - used to turn articles into embeddings, so Ask AI, the web chat widget and the Knowledge assistant pick the relevant articles by meaning rather than by matching words.',
         'why'      => 'A question about "can\'t get on the Wi-Fi" is answered from the article titled "Wireless connection problems", even though none of the words match. It also sharpens how the assistant groups tickets into gaps.',
-        'done'     => 'An OpenAI key for embeddings has been saved.',
+        'done'     => 'An embedding provider has been set up: a key saved, or your own server\'s address.',
         'link'     => 'knowledge/settings/',
-        'check'    => ['setting', 'knowledge_openai_api_key', 'nonempty'],
+        'check'    => ['sql', "SELECT COUNT(*) FROM system_settings WHERE (setting_key = 'knowledge_openai_api_key' AND setting_value <> '')
+                               OR (setting_key = 'knowledge_openai_compatible_base_url' AND setting_value <> ''
+                                   AND EXISTS (SELECT 1 FROM system_settings p WHERE p.setting_key = 'knowledge_openai_provider' AND p.setting_value = 'openai_compatible'))"],
     ],
     [
         'id'       => 'knowledge.embeddings_generated',

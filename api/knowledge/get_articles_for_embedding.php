@@ -9,6 +9,7 @@ require_once '../../includes/functions.php';
 require_once '../../includes/tenancy.php';
 require_once '../../includes/knowledge/visibility.php';
 require_once '../../includes/rbac.php';
+require_once '../../includes/knowledge/kb_embeddings.php';   // GH #449
 
 header('Content-Type: application/json');
 
@@ -30,12 +31,15 @@ try {
     [$tenantSql, $tenantParams] = knowledgeVisibilitySql($conn, KnowledgeViewer::forAnalyst($conn, (int)$_SESSION["analyst_id"]), "", ["lifecycle" => "live"]);
 
     // Get articles without embeddings
+    // Every article without a CURRENT vector - none at all, or one made by a model
+    // that is no longer the one set (GH #449: it cannot be compared, so it is redone).
+    [$curSql, $curParams] = kbEmbedCurrentSql($conn, kbEmbedConfig($conn), 'c.');
     $sql = "SELECT id, title FROM knowledge_articles
-            WHERE (embedding IS NULL OR LENGTH(embedding) = 0)"
+            WHERE id NOT IN (SELECT c.id FROM knowledge_articles c WHERE 1=1" . $curSql . ")"
             . $tenantSql . "
             ORDER BY id";
     $stmt = $conn->prepare($sql);
-    $stmt->execute($tenantParams);
+    $stmt->execute(array_merge($curParams, $tenantParams));
     $articles = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     echo json_encode([

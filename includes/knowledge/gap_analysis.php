@@ -19,23 +19,22 @@ require_once __DIR__ . '/../encryption.php';
 require_once __DIR__ . '/../tenancy.php';
 require_once __DIR__ . '/visibility.php';
 
+require_once __DIR__ . '/kb_embeddings.php';
+
 /**
- * The OpenAI key used for ARTICLE embeddings, reused deliberately.
+ * The embedding configuration used for ARTICLE embeddings, reused deliberately -
+ * or null when it cannot embed.
  *
  * ⚠️ Vectors are only comparable within one model. Ticket embeddings and article
- * embeddings must come from the same key and the same model or every similarity
- * score is silently meaningless — no error, just wrong answers. That is why this
- * reads knowledge_openai_api_key rather than introducing its own setting.
+ * embeddings must come from the same model or every similarity score is silently
+ * meaningless — no error, just wrong answers. That is why this reads the Knowledge
+ * embedding setting rather than having its own, and why changing that model empties
+ * the ticket cache (kbEmbedModelChanged()). GH #449: any provider that can embed.
  */
-function knowledgeOpenAiKey(PDO $conn): string
+function knowledgeEmbedCfg(PDO $conn): ?array
 {
-    try {
-        $st = $conn->prepare("SELECT setting_value FROM system_settings WHERE setting_key = 'knowledge_openai_api_key'");
-        $st->execute();
-        return (string)decryptValue((string)($st->fetchColumn() ?: ''));
-    } catch (Throwable) {
-        return '';
-    }
+    $cfg = kbEmbedConfig($conn);
+    return aiEmbeddingUsable($cfg) ? $cfg : null;
 }
 
 /**
@@ -115,11 +114,11 @@ function gapWindowCounts(PDO $conn, int $analystId, int $lookbackDays): array
  *
  * @param int $lookbackDays  how many days back from now a ticket's closed_datetime may be
  * @param int $batch  how many tickets to embed this call, clamped to 1-50
- * @param string $openaiKey  the OpenAI key from knowledgeOpenAiKey(); '' skips the batch
+ * @param ?array $embedCfg  the embedding configuration from knowledgeEmbedCfg(); null skips the batch
  */
-function gapEmbedBatch(PDO $conn, int $analystId, int $lookbackDays, int $batch, string $openaiKey): array
+function gapEmbedBatch(PDO $conn, int $analystId, int $lookbackDays, int $batch, ?array $embedCfg): array
 {
-    if ($openaiKey === '') {
+    if ($embedCfg === null) {
         return ['embedded' => 0, 'failed' => 0, 'remaining' => 0, 'skipped' => true, 'stalled' => false];
     }
 
@@ -149,7 +148,7 @@ function gapEmbedBatch(PDO $conn, int $analystId, int $lookbackDays, int $batch,
             $done++;
             continue;
         }
-        $vec = aiEmbed($text, $openaiKey);
+        $vec = kbEmbedText($embedCfg, $text)['vector'];
         if (!$vec) {
             $failed++;
             continue;
@@ -196,7 +195,7 @@ function gapAnalyse(PDO $conn, int $analystId, array $opts = []): array
     $lookback = (int)($opts['lookback_days'] ?? $cfg['knowledge_gap_lookback_days']);
     $w        = gapWindowSql($conn, $analystId, $lookback);
 
-    $openaiKey = empty($opts['force_wording']) ? knowledgeOpenAiKey($conn) : '';
+    $embedCfg = empty($opts['force_wording']) ? knowledgeEmbedCfg($conn) : null;
 
     $st = $conn->prepare(
         "SELECT t.id, t.subject, t.tenant_id, t.closed_datetime, g.embedding
@@ -230,8 +229,11 @@ function gapAnalyse(PDO $conn, int $analystId, array $opts = []): array
     //     it was silently under-reporting with no error and no empty state.
     $gapViewer = KnowledgeViewer::forAnalyst($conn, $analystId);
     [$artSql, $artParams] = knowledgeVisibilitySql($conn, $gapViewer, '', ['lifecycle' => 'live']);
-    $artStmt = $conn->prepare("SELECT id, title, embedding FROM knowledge_articles WHERE 1=1" . $artSql);
-    $artStmt->execute($artParams);
+    // Only vectors of the configured model (GH #449) - an older model's would be
+    // compared with this model's ticket vectors.
+    [$curSql, $curParams] = $embedCfg !== null ? kbEmbedCurrentSql($conn, $embedCfg) : ['', []];
+    $artStmt = $conn->prepare("SELECT id, title, IF(1=1" . $curSql . ", embedding, NULL) AS embedding FROM knowledge_articles WHERE 1=1" . $artSql);
+    $artStmt->execute(array_merge($curParams, $artParams));
     $articles = $artStmt->fetchAll(PDO::FETCH_ASSOC);
 
     $articleVecs = [];
@@ -244,7 +246,7 @@ function gapAnalyse(PDO $conn, int $analystId, array $opts = []): array
         $articleToks[] = ['id' => (int)$a['id'], 'toks' => writeupSubjectTokens((string)$a['title'])];
     }
 
-    $useVectors = ($openaiKey !== '' && $articleVecs);
+    $useVectors = ($embedCfg !== null && $articleVecs);
 
     // Wording mode gets its OWN bars, not the vector settings scaled by some
     // factor. The two engines produce numbers that mean different things —

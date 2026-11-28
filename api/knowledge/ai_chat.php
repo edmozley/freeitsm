@@ -62,12 +62,9 @@ try {
         exit;
     }
 
-    // Get OpenAI API key for embeddings
-    $openaiSql = "SELECT setting_value FROM system_settings WHERE setting_key = 'knowledge_openai_api_key'";
-    $openaiStmt = $conn->prepare($openaiSql);
-    $openaiStmt->execute();
-    $openaiRow = $openaiStmt->fetch(PDO::FETCH_ASSOC);
-    $openaiApiKey = decryptValue($openaiRow['setting_value'] ?? '');
+    // The embedding model - its own setting, not the chat provider's (GH #449).
+    require_once '../../includes/knowledge/kb_embeddings.php';
+    $embedCfg = kbEmbedConfig($conn);
 
     // NOTE: this file still carries its own copy of the embedding/cosine code that
     // includes/knowledge/kb_ai.php factored out (see the note at the top of that
@@ -90,12 +87,15 @@ try {
     [$anySql,  $anyParams]  = knowledgeVisibilitySql($conn, $viewer, '', ['lifecycle' => 'any']);
     [$pubSql,  $pubParams]  = knowledgeVisibilitySql($conn, $viewer, '', ['lifecycle' => 'published']);
 
-    $embeddingCountSql = "SELECT COUNT(*) as count FROM knowledge_articles WHERE 1=1" . $scopeSql . " AND embedding IS NOT NULL AND LENGTH(embedding) > 0";
+    // Only vectors of the configured model: another model's cannot be compared with
+    // the question (GH #449).
+    [$curSql, $curParams] = kbEmbedCurrentSql($conn, $embedCfg);
+    $embeddingCountSql = "SELECT COUNT(*) as count FROM knowledge_articles WHERE 1=1" . $scopeSql . $curSql;
     $embeddingCountStmt = $conn->prepare($embeddingCountSql);
-    $embeddingCountStmt->execute($scopeParams);
+    $embeddingCountStmt->execute(array_merge($scopeParams, $curParams));
     $embeddingCount = $embeddingCountStmt->fetch(PDO::FETCH_ASSOC)['count'];
 
-    $useVectorSearch = !empty($openaiApiKey) && $embeddingCount > 0;
+    $useVectorSearch = aiEmbeddingUsable($embedCfg) && $embeddingCount > 0;
     $articles = [];
     $searchMethod = 'all';
 
@@ -104,15 +104,15 @@ try {
         $searchMethod = 'vector';
 
         // Generate embedding for the question
-        $questionEmbedding = aiEmbed($question, $openaiApiKey);
+        $questionEmbedding = kbEmbedText($embedCfg, $question)['vector'];
 
         if ($questionEmbedding) {
             // Fetch all articles with embeddings
             $articleSql = "SELECT id, title, body, embedding
                           FROM knowledge_articles
-                          WHERE 1=1" . $scopeSql . " AND embedding IS NOT NULL AND LENGTH(embedding) > 0";
+                          WHERE 1=1" . $scopeSql . $curSql;
             $articleStmt = $conn->prepare($articleSql);
-            $articleStmt->execute($scopeParams);
+            $articleStmt->execute(array_merge($scopeParams, $curParams));
             $allArticles = $articleStmt->fetchAll(PDO::FETCH_ASSOC);
 
             // Calculate similarity scores

@@ -107,6 +107,19 @@ function aiSettingsRegistry(): array
         // own key so its cost shows on its own. Only OpenAI, Azure OpenAI and an
         // OpenAI-compatible server can embed (AI_EMBEDDING_PROVIDERS); System -> Help
         // assistant offers only those, and api/system/help_assistant.php refuses others.
+        // Knowledge article embeddings (GH #449) - what Ask AI, the web chat's answers and
+        // the gap analysis find articles with. Knowledge -> Settings -> Embeddings.
+        // TRAP: the namespace is 'knowledge_openai' although the provider may be Azure or
+        // your own server: its key row is then knowledge_openai_api_key, the row every
+        // install has had since embeddings shipped, so an upgrade reads the existing key
+        // as OpenAI text-embedding-3-small - the same vectors - with nothing migrated.
+        // Renaming it would orphan every saved key. includes/knowledge/kb_embeddings.php.
+        'knowledge_openai' => [
+            'label'           => 'Knowledge embeddings',
+            'default_provider'=> 'openai',
+            'default_model'   => 'text-embedding-3-small',
+            'embeddings'      => true,
+        ],
         'help_embed' => [
             'label'           => 'Help assistant embeddings',
             'default_provider'=> 'openai',
@@ -331,7 +344,11 @@ function aiSettingsSave(PDO $conn, string $ns, array $data): void
 
     $old = $conn->prepare("SELECT setting_value FROM system_settings WHERE setting_key = ?");
     $old->execute([$keys['provider']]);
-    $oldProvider = (string)($old->fetchColumn() ?: '');
+    // TRAP (GH #449): no row is not "no provider" - it is the namespace's DEFAULT, which is
+    // what aiSettingsLoad() has been using all along. Read as '' it skipped the key-drop
+    // below on exactly the upgraded install that has only ever had a key row, and the
+    // OpenAI key went with the feature to a custom server.
+    $oldProvider = (string)($old->fetchColumn() ?: aiSettingsEntry($ns)['default_provider']);
 
     $upsert($keys['provider'], $provider);
     $upsert($keys['model'], $model);

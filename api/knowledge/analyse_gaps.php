@@ -57,7 +57,7 @@ try {
 
     $cfg       = writeupSettings($conn);
     $lookback  = (int)$cfg['knowledge_gap_lookback_days'];
-    $openaiKey = knowledgeOpenAiKey($conn);
+    $embedCfg = knowledgeEmbedCfg($conn);   // GH #449: null = cannot embed, match by wording
 
     if ($action === 'status') {
         $counts = gapWindowCounts($conn, $analystId, $lookback);
@@ -65,19 +65,19 @@ try {
             'success'        => true,
             'tickets'        => $counts['tickets'],
             'embedded'       => $counts['embedded'],
-            'remaining'      => $openaiKey === '' ? 0 : max(0, $counts['tickets'] - $counts['embedded']),
+            'remaining'      => $embedCfg === null ? 0 : max(0, $counts['tickets'] - $counts['embedded']),
             'lookback_days'  => $lookback,
-            'has_openai_key' => $openaiKey !== '',
+            'has_openai_key' => $embedCfg !== null,   // the name the page reads; means "embeddings can be made"
             // With no key the assistant still runs, matching on wording rather
             // than meaning. Worth saying out loud in the UI rather than quietly
             // producing worse clusters.
-            'mode'           => $openaiKey !== '' ? 'meaning' : 'wording',
+            'mode'           => $embedCfg !== null ? 'meaning' : 'wording',
         ]);
         exit;
     }
 
     if ($action === 'embed') {
-        echo json_encode(['success' => true] + gapEmbedBatch($conn, $analystId, $lookback, $batch, $openaiKey));
+        echo json_encode(['success' => true] + gapEmbedBatch($conn, $analystId, $lookback, $batch, $embedCfg));
         exit;
     }
 
