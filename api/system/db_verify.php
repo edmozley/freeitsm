@@ -146,6 +146,17 @@ try {
         $ticketsTenantColWasMissing = ((int)$tkProbe->fetchColumn() === 0);
     } catch (Exception $e) {}
 
+    // 5.12.0: the sign-in's IP ban moves to rate_guard (scope 'login'). Was the table
+    // absent before this run? Then a ban still running in ip_login_bans is copied
+    // across, ONLY this once - copying on every run would bring a ban back to life
+    // after it had been lifted.
+    $rateGuardWasMissing = false;
+    try {
+        $rgProbe = $conn->prepare("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = ? AND table_name = 'rate_guard'");
+        $rgProbe->execute([$dbName]);
+        $rateGuardWasMissing = ((int)$rgProbe->fetchColumn() === 0);
+    } catch (Exception $e) {}
+
     // Contracts and RFPs get an owning company (3.5.0). Was contracts.tenant_id
     // absent before this run? If so, the post-schema section files each existing
     // CUSTOMER contract under its customer's company - ONLY this once. Until now a
@@ -2352,6 +2363,13 @@ try {
             'lockout_duration_minutes'        => '30',
             'max_ip_attempts'                 => '5',
             'min_ip_attempts'                 => '2',
+            // Portal registration (5.12.0, includes/portal_registration.php). An address
+            // from a domain nobody approved waits for an administrator - on an install
+            // that already had registration switched on as much as on a new one, which
+            // is the point: until now anybody at all could sign up.
+            'self_service_registration_domains'         => '',
+            'self_service_registration_company_domains' => '1',
+            'self_service_registration_unapproved'      => 'pending',
             // 0 = passwords never expire. Left off on purpose: forced rotation on a
             // timer is no longer considered good practice (it drives predictable
             // increments), and unlike the settings above, turning it on silently at
@@ -3887,6 +3905,23 @@ try {
     foreach ($apiKeyFks as [$tbl, $name, $sql]) {
         if (!$tableExists($tbl) || $fkExists($tbl, $name)) continue;
         try { $conn->exec($sql); } catch (Exception $e) {}
+    }
+
+    // Portal registrations (5.12.0): the record outlives a deleted person - it is the
+    // trail of who tried - so the link to them is cleared, never cascaded.
+    if ($tableExists('portal_registration_attempts') && !$fkExists('portal_registration_attempts', 'fk_portal_reg_user')) {
+        try { $conn->exec("ALTER TABLE portal_registration_attempts ADD CONSTRAINT fk_portal_reg_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL"); } catch (Exception $e) {}
+    }
+
+    // The sign-in's IP ban, carried into rate_guard once (see $rateGuardWasMissing).
+    if ($rateGuardWasMissing && $tableExists('rate_guard') && $tableExists('ip_login_bans')) {
+        try {
+            $moved = $conn->exec("INSERT IGNORE INTO rate_guard (scope, subject, attempt_count, block_count, blocked_until, last_attempt)
+                                  SELECT 'login', LOWER(ip_address), attempt_count, ban_count, banned_until, last_attempt FROM ip_login_bans");
+            if ($moved) {
+                $results[] = ['table' => 'rate_guard', 'status' => 'migrated', 'details' => ["Carried $moved sign-in IP record(s) across from ip_login_bans"]];
+            }
+        } catch (Exception $e) {}
     }
 
     // Ticket child foreign keys (db_verify $schema only builds columns + PK; FKs

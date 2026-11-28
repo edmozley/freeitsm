@@ -90,11 +90,11 @@ require_once __DIR__ . '/../../../config.php';
 require_once __DIR__ . '/../../../includes/functions.php';
 try {
     $conn = connectToDatabase();
-    $isAdmin = analystIsAdmin($conn, (int)$_SESSION['analyst_id']);
+    $__dbgAdmin = analystIsAdmin($conn, (int)$_SESSION['analyst_id']);   // the name every debug tool uses (tests/security-report-2026-10-part2.php, step 21)
 } catch (Throwable $e) {
-    $isAdmin = false;
+    $__dbgAdmin = false;
 }
-if (!$isAdmin) {   // Debug tools are administrators-only (issue #34). Fail closed.
+if (!$__dbgAdmin) {   // Debug tools are administrators-only (issue #34). Fail closed.
     http_response_code(403);
     header('Content-Type: text/plain; charset=utf-8');
     echo "Administrator access required.\n";

@@ -402,13 +402,49 @@ function analystIsAdmin(PDO $conn, int $analystId): bool {
  * portal session on their next page (self-service/includes/auth.php). 3.5.0.
  * NULL counts as active, as everywhere else.
  *
+ * 5.12.0: a portal sign-up held for an administrator, or declined, is not active
+ * either (users.portal_approval - includes/portal_registration.php). Same gate, so
+ * every route that already refuses somebody who left refuses them too.
+ *
  * @param int $userId  the requester's users.id; 0 or less, or an unknown id, gives false
  */
 function requesterIsActive(PDO $conn, int $userId): bool {
     if ($userId <= 0) return false;
+    return requesterPortalHold($conn, $userId) === null
+        && (int) requesterActiveRow($conn, $userId) === 1;
+}
+
+/** users.is_active as a number (NULL = 1); false for an unknown id. */
+function requesterActiveRow(PDO $conn, int $userId) {
     $stmt = $conn->prepare("SELECT COALESCE(is_active, 1) FROM users WHERE id = ?");
     $stmt->execute([$userId]);
-    return (int) $stmt->fetchColumn() === 1;
+    return $stmt->fetchColumn();
+}
+
+/**
+ * Why a portal account is held, or null when it is not: 'pending' (waiting for an
+ * administrator) or 'declined'. Sign-in uses it to say which; requesterIsActive()
+ * to refuse either. TRAP: before Database Verification has added the column the
+ * query fails - that is "not held", or no portal user could sign in after an upgrade.
+ *
+ * @param int $userId  the requester's users.id
+ */
+function requesterPortalHold(PDO $conn, int $userId): ?string {
+    try {
+        $stmt = $conn->prepare("SELECT portal_approval FROM users WHERE id = ?");
+        $stmt->execute([$userId]);
+        $v = (string) $stmt->fetchColumn();
+    } catch (Throwable $e) {
+        return null;
+    }
+    return in_array($v, ['pending', 'declined'], true) ? $v : null;
+}
+
+/** What a held portal account is told when it tries to sign in. */
+function requesterPortalHoldMessage(string $hold): string {
+    return $hold === 'declined'
+        ? 'This account has not been approved for the portal. Contact the service desk if you think this is a mistake.'
+        : 'Your account is waiting for the service desk to approve it. You will be able to sign in once they have.';
 }
 
 /**

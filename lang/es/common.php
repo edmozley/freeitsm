@@ -695,6 +695,9 @@ return [
             'hyperv' => [
                 'collector' => 'Un recopilador de Hyper-V requiere su atención',
             ],
+            'portal' => [
+                'registration_pending' => 'Alguien espera que le den acceso al portal',
+            ],
         ],
         'pref' => [
             'ticket' => [
@@ -759,6 +762,9 @@ return [
             ],
             'hyperv' => [
                 'collector' => 'Un recopilador de Hyper-V deja de informar, o no se puede leer el almacenamiento de un clúster (personas que gestionan conexiones de Hyper-V)',
+            ],
+            'portal' => [
+                'registration_pending' => 'Alguien se registra en el portal desde un dominio que nadie ha aprobado y espera que le den acceso (administradores)',
             ],
         ],
     ],

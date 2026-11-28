@@ -237,6 +237,10 @@ class NotificationsService
             // keyed to the same entity, so a busy day coalesces into one row with a count.
             // admin_only: Preferences does not offer it to anyone who could never get it.
             'help.unanswered'            => ['default' => true,  'entity' => 'help_unanswered', 'admin_only' => true],
+            // 5.12.0: somebody signed up for the portal from a domain nobody approved and is
+            // waiting - to ADMINISTRATORS (portalRegistrationTellAdmins()). One entity, so a
+            // busy morning coalesces into one row with a count, as help.unanswered does.
+            'portal.registration_pending' => ['default' => true, 'entity' => 'portal_registration', 'admin_only' => true],
             // #296 review: a Hyper-V collector stopped reporting, or a cluster's storage cannot be
             // read - to the analysts who manage Hyper-V connections (VirtualEstateService::watch(),
             // the virt_watch job). Once per silence or failure, never every run.

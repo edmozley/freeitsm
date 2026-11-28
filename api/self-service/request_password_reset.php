@@ -56,6 +56,15 @@ if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
 try {
     $conn = connectToDatabase();
 
+    // 5.12.0: limits on asking, per IP and per address (includes/portal_registration.php).
+    // Over a limit is the same silent success as everything else here (rule 1) - no
+    // email goes out, and the reply cannot be used to tell anything apart.
+    require_once '../../includes/portal_registration.php';
+    if (portalRegistrationThrottle($conn, 'reset', $email) > 0) {
+        echo json_encode(['success' => true, 'message' => $generic]);
+        exit;
+    }
+
     $stmt = $conn->prepare(
         "SELECT id, email, display_name, preferred_name, is_active, auth_provider_id
            FROM users WHERE email = ? LIMIT 1"

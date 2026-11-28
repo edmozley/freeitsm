@@ -589,7 +589,8 @@ function completeSelfServiceSso(PDO $conn, array $provider, int $providerId, str
 
     // Marked as left (3.5.0): the identity provider may still say yes; FreeITSM does not.
     if (!requesterIsActive($conn, (int)$userId)) {
-        ssoBail('Your account is no longer active. Contact the service desk if you think this is a mistake.');
+        $hold = requesterPortalHold($conn, (int)$userId);   // 5.12.0: a portal sign-up held or declined
+        ssoBail($hold ? requesterPortalHoldMessage($hold) : 'Your account is no longer active. Contact the service desk if you think this is a mistake.');
     }
 
     // --- Success: set the self-service session (SSO bypasses local TOTP) ---

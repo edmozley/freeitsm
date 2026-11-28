@@ -884,6 +884,9 @@ CREATE TABLE IF NOT EXISTS `users` (
     `tenant_id`       INT NULL,
     `cost_centre_id`  INT NULL,   -- GH #160: the cost centre this person is charged to (fk added by db_verify)
     `location_id`     INT NULL,   -- GH #311: System -> Locations, the record's company's or a shared one (fk added by db_verify)
+    -- 5.12.0: NULL = nothing held; pending = waiting for an administrator; declined;
+    -- approved = an administrator let them in (includes/portal_registration.php)
+    `portal_approval` VARCHAR(16) NULL,
     `created_at`      DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
 
     -- ---------------------------------------------------------------------
@@ -8281,6 +8284,49 @@ CREATE TABLE IF NOT EXISTS `password_reset_tokens` (
     KEY `idx_prt_analyst` (`analyst_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Rate guard (5.12.0, includes/rate_guard.php): attempts counted per (scope, subject) -
+-- the analyst sign-in's IP ban is scope 'login'; portal registration and password
+-- resets have their own. blocked_until = refused until then.
+CREATE TABLE IF NOT EXISTS `rate_guard` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `scope`             VARCHAR(40) NOT NULL,
+    `subject`           VARCHAR(191) NOT NULL,
+    `attempt_count`     INT NOT NULL DEFAULT 0,
+    `block_count`       INT NOT NULL DEFAULT 0,
+    `blocked_until`     DATETIME NULL,
+    `last_attempt`      DATETIME NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_rate_guard_scope_subject` (`scope`, `subject`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Portal registrations (5.12.0, includes/portal_registration.php): every portal sign-up,
+-- and every password set on an account with no company, that was let in, held for an
+-- administrator or refused. outcome: approved | pending | refused | throttled.
+-- decision/decided_by/decided_at: an administrator's Approve or Decline on a pending one.
+CREATE TABLE IF NOT EXISTS `portal_registration_attempts` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `email`             VARCHAR(255) NOT NULL,
+    `display_name`      VARCHAR(255) NULL,
+    `domain`            VARCHAR(255) NULL,
+    `ip_address`        VARCHAR(45) NULL,
+    `user_agent`        VARCHAR(255) NULL,
+    `route`             VARCHAR(16) NOT NULL DEFAULT 'register',   -- register | reset
+    `outcome`           VARCHAR(16) NOT NULL,
+    `reason`            VARCHAR(32) NULL,
+    `user_id`           INT NULL,
+    `decision`          VARCHAR(16) NULL,   -- approved | declined
+    `decided_by`        INT NULL,
+    `decided_at`        DATETIME NULL,
+    `created_at`        DATETIME NOT NULL,
+    PRIMARY KEY (`id`),
+    KEY `idx_portal_reg_created` (`created_at`),
+    KEY `idx_portal_reg_user` (`user_id`),
+    KEY `idx_portal_reg_decided_by` (`decided_by`),
+    CONSTRAINT `fk_portal_reg_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Retired in 5.12.0: the sign-in's IP ban is rate_guard scope 'login'. Kept only so
+-- Database Verification can carry a running ban across, once.
 CREATE TABLE IF NOT EXISTS `ip_login_bans` (
     `id`                INT NOT NULL AUTO_INCREMENT,
     `ip_address`        VARCHAR(45) NOT NULL,

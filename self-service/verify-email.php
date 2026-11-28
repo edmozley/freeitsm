@@ -6,12 +6,18 @@
  * token, then applies the parked password to the user (creating the users row
  * if this was a brand-new email), signs them in, and sends them to the portal.
  * This is the ONLY place a self-service password gets set from registration.
+ *
+ * 5.12.0: unless the address is from a domain nobody approved - then the account is
+ * made (the mailbox is now proven) but HELD for an administrator, and nobody is
+ * signed in. Refused addresses never get here: register.php sends them nothing.
+ * See includes/portal_registration.php.
  */
 session_start();
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/tenancy.php';
 require_once __DIR__ . '/../includes/users.php';   // userSignsInElsewhere()
+require_once __DIR__ . '/../includes/portal_registration.php';   // who may sign up (5.12.0)
 
 $ok = false;
 $heading = 'Link invalid or expired';
@@ -63,6 +69,14 @@ if ($token !== '' && preg_match('/^[0-9a-f]{64}$/i', $token)) {
                 // a local password on an account that is now directory-backed.
                 $heading = 'Use your work account';
                 $message = 'This account now signs in with your work details. Please use those on the sign-in page.';
+            } elseif (($verdict = portalRegistrationDecision($conn, $email, $existing ? portalRegistrationUserRow($conn, (int)$existing['id']) : null))[0] === 'refuse') {
+                // The setting changed to "refuse" (or an administrator declined them)
+                // after the link went out. Nothing is made; the record says who tried.
+                $conn->prepare("DELETE FROM user_verification_tokens WHERE email = ?")->execute([$email]);
+                portalRegistrationLog($conn, ['email' => $email, 'display_name' => $row['display_name'], 'outcome' => 'refused',
+                                              'reason' => $verdict[1], 'user_id' => $existing['id'] ?? null]);
+                $heading = 'Account not created';
+                $message = 'We can\'t create a portal account for this address. Please contact your service desk.';
             } else {
                 // Work out their company from the confirmed address. On the claim
                 // path we only FILL A BLANK — an admin who has already filed this
@@ -86,6 +100,20 @@ if ($token !== '' && preg_match('/^[0-9a-f]{64}$/i', $token)) {
                 // Consume every pending token for this email.
                 $conn->prepare("DELETE FROM user_verification_tokens WHERE email = ?")->execute([$email]);
 
+                // 5.12.0: held for an administrator - the account exists, nobody is signed in.
+                if ($verdict[0] === 'pending') {
+                    $wasPending = $verdict[1] === 'still_pending';
+                    $conn->prepare("UPDATE users SET portal_approval = 'pending' WHERE id = ?")->execute([$userId]);
+                    portalRegistrationLog($conn, ['email' => $email, 'display_name' => $row['display_name'], 'outcome' => 'pending',
+                                                  'reason' => $verdict[1], 'user_id' => $userId]);
+                    if (!$wasPending) portalRegistrationTellAdmins($conn, $email);
+                    $heading = 'Waiting for approval';
+                    $message = 'Thanks - your address is confirmed. The service desk will check your account before you can sign in, and you can sign in as soon as they have.';
+                    throw new PortalRegistrationHeld();
+                }
+                portalRegistrationLog($conn, ['email' => $email, 'display_name' => $row['display_name'], 'outcome' => 'approved',
+                                              'reason' => $verdict[1], 'user_id' => $userId]);
+
                 // Sign them in (same session shape as login/register).
                 sessionPromoteToAuthenticated();   // rotate the session id — see includes/session_security.php
                 $_SESSION['ss_user_id']    = $userId;
@@ -96,6 +124,8 @@ if ($token !== '' && preg_match('/^[0-9a-f]{64}$/i', $token)) {
                 exit;
             }
         }
+    } catch (PortalRegistrationHeld $e) {
+        // Not an error: $heading and $message say "waiting for approval".
     } catch (Exception $e) {
         error_log('verify-email error: ' . $e->getMessage());
         $message = 'Something went wrong confirming your account. Please try registering again.';

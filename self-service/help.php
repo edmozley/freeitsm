@@ -199,6 +199,7 @@ if ($ssHelpOrgChart) array_splice($helpNav, array_search('s7', $helpNav, true), 
                 <li><?php echo t('self-service.help.s2_li3'); ?></li>
             </ol>
             <p class="help-note"><?php echo t('self-service.help.s2_tip'); ?></p>
+            <p class="help-note"><?php echo t('self-service.help.s2_approval'); ?></p>   <?php /* 5.12.0: includes/portal_registration.php */ ?>
             <p class="help-note"><?php echo t('self-service.help.s2_addresses'); ?></p>   <?php /* GH #308 */ ?>
         </div>
 

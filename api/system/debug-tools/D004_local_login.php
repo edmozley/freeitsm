@@ -178,7 +178,8 @@ if ($tblOk) { foreach ($expectCols as $c) { if (!$colExists($table, $c)) $missin
 addSection($sections, "SCHEMA READINESS ({$table})", [
     "Table `{$table}`        : " . okbad($tblOk, 'present', 'MISSING'),
     "Expected columns      : " . ($tblOk ? ($missing ? 'missing: ' . implode(', ', $missing) : 'all present') : 'n/a'),
-    ($type === 'analyst' ? "ip_login_bans table   : " . okbad($tableExists('ip_login_bans'), 'present', 'absent (IP lockouts off)') : "(self-service users have no lockout/IP-ban machinery)"),
+    // 5.12.0: the IP ban is the 'login' scope of the shared rate guard (includes/rate_guard.php).
+    ($type === 'analyst' ? "rate_guard table      : " . okbad($tableExists('rate_guard'), 'present', 'absent (IP bans off until Database Verification runs)') : "(the portal's own limits are on registration and password resets, not sign-in)"),
 ]);
 
 // ---- 5. GLOBAL LOGIN CONFIG -------------------------------------------
@@ -326,8 +327,8 @@ if ($type === 'analyst') {
         } catch (Throwable $e) {}
     }
 
-    if ($tableExists('ip_login_bans')) {
-        $activeBans = (int)$scalar("SELECT COUNT(*) FROM ip_login_bans WHERE banned_until > UTC_TIMESTAMP()");
+    if ($tableExists('rate_guard')) {
+        $activeBans = (int)$scalar("SELECT COUNT(*) FROM rate_guard WHERE scope = 'login' AND blocked_until > UTC_TIMESTAMP()");
         $stateLines[] = "Active IP bans (any IP)   : {$activeBans}" . ($activeBans ? "  (lockouts are per-IP; if the user's IP is banned, login is blocked before the password is even checked)" : '');
     }
 }

@@ -625,6 +625,9 @@ return [
         'tenant_id'       => 'INT NULL',
         'location_id'     => 'INT NULL',   // GH #311: System -> Locations - see includes/record_locations.php
         'cost_centre_id'  => 'INT NULL',   // GH #160: the cost centre it is charged to - see includes/cost_centre_assign.php
+        // 5.12.0: NULL = nothing held; 'pending' = waiting for an administrator;
+        // 'declined'; 'approved' = an administrator let them in. includes/portal_registration.php
+        'portal_approval' => 'VARCHAR(16) NULL',
         'created_at'      => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
 
         // --- the person, as opposed to the login (directory sync slice 1) ---
@@ -3919,6 +3922,41 @@ return [
         'created_datetime'  => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
     ],
 
+    // Rate guard (5.12.0) - includes/rate_guard.php. One row per (scope, subject):
+    // the analyst sign-in's IP ban ('login'), portal registration, password resets.
+    'rate_guard' => [
+        'id'                => 'INT NOT NULL AUTO_INCREMENT',
+        'scope'             => 'VARCHAR(40) NOT NULL',
+        'subject'           => 'VARCHAR(191) NOT NULL',
+        'attempt_count'     => 'INT NOT NULL DEFAULT 0',
+        'block_count'       => 'INT NOT NULL DEFAULT 0',
+        'blocked_until'     => 'DATETIME NULL',
+        'last_attempt'      => 'DATETIME NULL',
+    ],
+
+    // Portal registrations (5.12.0) - includes/portal_registration.php. Every
+    // sign-up and password set from an unknown address that was decided, held or
+    // refused: who tried, with which address, from where, and what happened.
+    'portal_registration_attempts' => [
+        'id'                => 'INT NOT NULL AUTO_INCREMENT',
+        'email'             => 'VARCHAR(255) NOT NULL',
+        'display_name'      => 'VARCHAR(255) NULL',
+        'domain'            => 'VARCHAR(255) NULL',
+        'ip_address'        => 'VARCHAR(45) NULL',
+        'user_agent'        => 'VARCHAR(255) NULL',
+        'route'             => "VARCHAR(16) NOT NULL DEFAULT 'register'",
+        'outcome'           => 'VARCHAR(16) NOT NULL',
+        'reason'            => 'VARCHAR(32) NULL',
+        'user_id'           => 'INT NULL',
+        'decision'          => 'VARCHAR(16) NULL',
+        'decided_by'        => 'INT NULL',
+        'decided_at'        => 'DATETIME NULL',
+        'created_at'        => 'DATETIME NOT NULL',
+    ],
+
+    // TRAP: retired in 5.12.0 - the sign-in's IP ban is the 'login' scope of
+    // rate_guard now. Kept so Database Verification can copy a ban that is still
+    // running across, once (api/system/db_verify.php); nothing reads it after that.
     'ip_login_bans' => [
         'id'                => 'INT NOT NULL AUTO_INCREMENT',
         'ip_address'        => 'VARCHAR(45) NOT NULL',

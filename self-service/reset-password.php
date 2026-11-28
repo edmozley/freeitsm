@@ -163,7 +163,8 @@ $tokenLooksValid = (bool)preg_match('/^[a-f0-9]{64}$/', $token);
                 document.getElementById('resetForm').style.display = 'none';
                 okEl.textContent = data.message || '';
                 okEl.style.display = 'block';
-                setTimeout(function () { window.location.href = 'login.php'; }, 2500);
+                // Held for the service desk (5.12.0): the sign-in page would only refuse them.
+                if (!data.pending) setTimeout(function () { window.location.href = 'login.php'; }, 2500);
             } else {
                 errEl.textContent = data.error;
                 errEl.style.display = 'block';

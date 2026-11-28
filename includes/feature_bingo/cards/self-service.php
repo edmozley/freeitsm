@@ -33,6 +33,21 @@ return [
         'check'    => ['setting', 'self_service_registration_enabled', 'eq', '1'],
     ],
     [
+        // 5.12.0 - includes/portal_registration.php
+        'id'       => 'self-service.approved_signup_domains',
+        'module'   => 'self-service',
+        'tier'     => 'extra',
+        'category' => 'security',
+        'title'    => 'Approved domains for portal sign-up',
+        'what'     => 'With self-registration on, people from your approved domains (or your companies\' own) are let straight in once they confirm their address; anybody else waits for an administrator, or is refused.',
+        'why'      => 'Open sign-up lets a stranger see your portal\'s knowledge and forms. Approving your own domains means your people get in at once and only strangers wait for a look.',
+        'done'     => 'Self-registration is on, and at least one domain is approved - listed under System -> Security, or registered on a company with "Also approve companies\' own domains" ticked.',
+        'link'     => 'system/security/#self-registration',
+        'check'    => ['sql', "SELECT (SELECT COUNT(*) FROM system_settings WHERE setting_key = 'self_service_registration_enabled' AND setting_value = '1')
+                               * ((SELECT COUNT(*) FROM system_settings WHERE setting_key = 'self_service_registration_domains' AND TRIM(setting_value) <> '')
+                                  + (SELECT COUNT(*) FROM tenant_domains) * (SELECT COUNT(*) FROM system_settings WHERE setting_key = 'self_service_registration_company_domains' AND setting_value <> '0'))"],
+    ],
+    [
         'id'       => 'self-service.portal_single_sign_on',
         'module'   => 'self-service',
         'tier'     => 'recommended',

@@ -8,6 +8,7 @@ require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/ldap.php';
 require_once __DIR__ . '/../includes/landing.php';   // re-issue the landing cookie on login (#63)
 require_once __DIR__ . '/../includes/branding.php';   // logo + the login screen designer
+require_once __DIR__ . '/../includes/rate_guard.php'; // the IP ban (5.12.0)
 
 /* The login screen's appearance. Read from the database, validated by
    includes/branding.php, and NEVER taken from the request:
@@ -218,60 +219,25 @@ $mfa_required = isset($_SESSION['mfa_pending_analyst_id']);
 $ip_banned = false;
 
 /**
- * Check if an IP is currently banned. Returns minutes remaining or 0.
+ * Minutes this IP is still banned for, or 0. The ban is the 'login' scope of the
+ * shared rate guard (includes/rate_guard.php) since 5.12.0 - it was this file's own
+ * ip_login_bans table before, and it counts exactly as it did.
  */
 function checkIpBan($conn, $ip) {
-    try {
-        $stmt = $conn->prepare("SELECT banned_until FROM ip_login_bans WHERE ip_address = ? AND banned_until > UTC_TIMESTAMP()");
-        $stmt->execute([$ip]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
-        if ($row) {
-            $until = new DateTime($row['banned_until'], new DateTimeZone('UTC'));
-            $now = new DateTime('now', new DateTimeZone('UTC'));
-            return max(1, (int)ceil(($until->getTimestamp() - $now->getTimestamp()) / 60));
-        }
-    } catch (Exception $e) { /* table may not exist yet */ }
-    return 0;
+    return rateGuardBlockedMinutes($conn, 'login', (string)$ip);
 }
 
 /**
- * Record a suspicious IP attempt (non-existent user or locked account).
- * Bans the IP if the threshold is reached.
+ * Record a suspicious IP attempt (non-existent user or locked account). Bans the IP
+ * for 24 hours when it reaches the threshold: max_ip_attempts the first time, one
+ * fewer after each ban, never below min_ip_attempts. Attempts never expire on their
+ * own (window 0) - as before the move to the rate guard.
  */
 function recordIpAttempt($conn, $ip) {
-    try {
-        $maxAttempts = (int)(getSecuritySetting($conn, 'max_ip_attempts') ?? 0);
-        if ($maxAttempts <= 0) return; // Feature disabled
-
-        $minAttempts = (int)(getSecuritySetting($conn, 'min_ip_attempts') ?? 2);
-
-        // Upsert the IP record
-        $stmt = $conn->prepare("SELECT id, attempt_count, ban_count, banned_until FROM ip_login_bans WHERE ip_address = ?");
-        $stmt->execute([$ip]);
-        $row = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        if (!$row) {
-            $conn->prepare("INSERT INTO ip_login_bans (ip_address, attempt_count, ban_count, last_attempt) VALUES (?, 1, 0, UTC_TIMESTAMP())")
-                ->execute([$ip]);
-            return;
-        }
-
-        // If previously banned but ban expired, keep ban_count but reset attempt_count
-        $attempts = $row['attempt_count'] + 1;
-        $banCount = $row['ban_count'];
-
-        // Calculate current threshold: max_attempts - ban_count, floored at min_attempts
-        $threshold = max($minAttempts, $maxAttempts - $banCount);
-
-        if ($attempts >= $threshold) {
-            // Ban for 24 hours
-            $conn->prepare("UPDATE ip_login_bans SET attempt_count = 0, ban_count = ban_count + 1, banned_until = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 24 HOUR), last_attempt = UTC_TIMESTAMP() WHERE id = ?")
-                ->execute([$row['id']]);
-        } else {
-            $conn->prepare("UPDATE ip_login_bans SET attempt_count = ?, last_attempt = UTC_TIMESTAMP() WHERE id = ?")
-                ->execute([$attempts, $row['id']]);
-        }
-    } catch (Exception $e) { /* table may not exist yet */ }
+    $maxAttempts = (int)(getSecuritySetting($conn, 'max_ip_attempts') ?? 0);
+    if ($maxAttempts <= 0) return;   // switched off
+    $minAttempts = (int)(getSecuritySetting($conn, 'min_ip_attempts') ?? 2);
+    rateGuardHit($conn, 'login', (string)$ip, $maxAttempts, 0, 24 * 60, true, $minAttempts);
 }
 
 // Handle login form submission

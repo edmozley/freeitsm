@@ -695,6 +695,9 @@ return [
             'hyperv' => [
                 'collector' => 'En Hyper-V-collector kræver din opmærksomhed',
             ],
+            'portal' => [
+                'registration_pending' => 'Nogen venter på at blive lukket ind på portalen',
+            ],
         ],
         'pref' => [
             'ticket' => [
@@ -759,6 +762,9 @@ return [
             ],
             'hyperv' => [
                 'collector' => 'En Hyper-V-collector holder op med at rapportere, eller en clusters lager kan ikke læses (personer, der administrerer Hyper-V-forbindelser)',
+            ],
+            'portal' => [
+                'registration_pending' => 'Nogen tilmelder sig portalen fra et domæne, som ingen har godkendt, og venter på at blive lukket ind (administratorer)',
             ],
         ],
     ],

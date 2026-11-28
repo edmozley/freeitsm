@@ -104,6 +104,10 @@ function settingKeyOwners(): array
         // --- System: Security area. The lockout policy — an analyst able to raise
         // max_failed_logins could switch off brute-force protection entirely. ---
         'self_service_registration_enabled' => ['module' => 'system', 'cap' => null, 'tab' => 'security'],
+        // 5.12.0 - who may sign up (includes/portal_registration.php)
+        'self_service_registration_domains'         => ['module' => 'system', 'cap' => null, 'tab' => 'security'],
+        'self_service_registration_company_domains' => ['module' => 'system', 'cap' => null, 'tab' => 'security'],
+        'self_service_registration_unapproved'      => ['module' => 'system', 'cap' => null, 'tab' => 'security'],
         // The first word of every page title - System -> Branding (moved from Tickets' General tab).
         'system_name'              => ['module' => 'system', 'cap' => null, 'tab' => 'branding'],
         // The "Back to ..." link in the headers (3.5.0) - includes/back_link.php.

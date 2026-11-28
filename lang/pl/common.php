@@ -695,6 +695,9 @@ return [
             'hyperv' => [
                 'collector' => 'Kolektor Hyper-V wymaga uwagi',
             ],
+            'portal' => [
+                'registration_pending' => 'Ktoś czeka na wpuszczenie do portalu',
+            ],
         ],
         'pref' => [
             'ticket' => [
@@ -759,6 +762,9 @@ return [
             ],
             'hyperv' => [
                 'collector' => 'Kolektor Hyper-V przestaje zgłaszać dane lub nie można odczytać pamięci masowej klastra (osoby zarządzające połączeniami Hyper-V)',
+            ],
+            'portal' => [
+                'registration_pending' => 'Ktoś rejestruje się w portalu z domeny, której nikt nie zatwierdził, i czeka na wpuszczenie (administratorzy)',
             ],
         ],
     ],

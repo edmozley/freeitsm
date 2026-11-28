@@ -350,7 +350,12 @@ document.getElementById("out").textContent = "RESULT" + JSON.stringify(r) + "END
     // ------------------------------------------------------------------ 18
     echo "\n18. The login lockout holds whatever PHP's time zone\n";
     if ($online) {
-        $ipSnap = $conn->query("SELECT * FROM ip_login_bans WHERE ip_address IN ('127.0.0.1', '::1')")->fetchAll(PDO::FETCH_ASSOC);
+        // The sign-in's IP ban is rate_guard scope 'login' since 5.12.0 (it was ip_login_bans).
+        $ipSnap = $conn->query("SELECT * FROM rate_guard WHERE scope = 'login' AND subject IN ('127.0.0.1', '::1')")->fetchAll(PDO::FETCH_ASSOC);
+        // Start from no count: earlier runs' failed sign-ins from this machine would
+        // otherwise add up to a ban (window 0 - they never expire) and turn the posts
+        // below into 429s. The snapshot is put back at the end.
+        $conn->exec("DELETE FROM rate_guard WHERE scope = 'login' AND subject IN ('127.0.0.1', '::1')");
         $locked = $mkAnalyst('locked', ['password_hash' => password_hash('ZZ right password 1', PASSWORD_DEFAULT)]);
         $conn->prepare("UPDATE analysts SET failed_login_count = 5, locked_until = DATE_ADD(UTC_TIMESTAMP(), INTERVAL 30 MINUTE) WHERE id = ?")->execute([$locked]);
         [$c, $b] = http('POST', 'auth/login.php', null, http_build_query(['username' => "$tag-locked", 'password' => 'ZZ wrong password']),
@@ -361,8 +366,12 @@ document.getElementById("out").textContent = "RESULT" + JSON.stringify(r) + "END
     } else {
         skip('the lockout check', 'no web server');
     }
+    // 4, not 6, since 5.12.0: the IP ban's two parses went with it into the rate guard,
+    // which works the time left out in SQL (TIMESTAMPDIFF against UTC_TIMESTAMP()) -
+    // there is no PHP-side parse left to get the zone wrong.
     ok('every lockout / expiry parse in sign-in reads the database time as UTC',
-       substr_count(src('auth/login.php'), ", new DateTimeZone('UTC'))") >= 3 + 3
+       substr_count(src('auth/login.php'), ", new DateTimeZone('UTC'))") >= 4
+       && str_contains(src('includes/rate_guard.php'), 'TIMESTAMPDIFF(SECOND, UTC_TIMESTAMP(), blocked_until)')
        && str_contains(src('api/auth/reset_password.php'), "\$resetToken['expires_datetime'], new DateTimeZone('UTC')"));
 
     // ------------------------------------------------------------------ 19
@@ -511,10 +520,10 @@ document.getElementById("out").textContent = "RESULT" + JSON.stringify(r) + "END
     }
     if ($ipSnap !== null) {
         // This machine's login-ban row, exactly as it was.
-        $conn->exec("DELETE FROM ip_login_bans WHERE ip_address IN ('127.0.0.1', '::1')");
+        $conn->exec("DELETE FROM rate_guard WHERE scope = 'login' AND subject IN ('127.0.0.1', '::1')");
         foreach ($ipSnap as $r) {
             $cols = array_keys($r);
-            $conn->prepare("INSERT INTO ip_login_bans (" . implode(',', $cols) . ") VALUES (" . implode(',', array_fill(0, count($cols), '?')) . ")")->execute(array_values($r));
+            $conn->prepare("INSERT INTO rate_guard (" . implode(',', $cols) . ") VALUES (" . implode(',', array_fill(0, count($cols), '?')) . ")")->execute(array_values($r));
         }
     }
     foreach ($made['sessions'] as $sid) @unlink("$sessDir/sess_$sid");

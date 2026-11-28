@@ -725,6 +725,9 @@ return [
             'hyperv' => [
                 'collector' => 'A Hyper-V collector needs your attention',
             ],
+            'portal' => [
+                'registration_pending' => 'Somebody is waiting to be let into the portal',
+            ],
         ],
         // Labels for the per-type switches on the Preferences page. Same nesting
         // rule as above, and for the same reason.
@@ -795,6 +798,9 @@ return [
             ],
             'hyperv' => [
                 'collector' => 'A Hyper-V collector stops reporting, or a cluster\'s storage cannot be read (people who manage Hyper-V connections)',
+            ],
+            'portal' => [
+                'registration_pending' => 'Somebody signs up for the portal from a domain nobody approved and waits to be let in (administrators)',
             ],
         ],
     ],

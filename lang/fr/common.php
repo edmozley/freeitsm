@@ -695,6 +695,9 @@ return [
             'hyperv' => [
                 'collector' => 'Un collecteur Hyper-V demande votre attention',
             ],
+            'portal' => [
+                'registration_pending' => 'Quelqu\'un attend d\'être admis sur le portail',
+            ],
         ],
         'pref' => [
             'ticket' => [
@@ -759,6 +762,9 @@ return [
             ],
             'hyperv' => [
                 'collector' => 'Un collecteur Hyper-V cesse de remonter des rapports, ou le stockage d\'un cluster est illisible (personnes qui gèrent les connexions Hyper-V)',
+            ],
+            'portal' => [
+                'registration_pending' => 'Quelqu\'un s\'inscrit sur le portail depuis un domaine que personne n\'a approuvé et attend d\'être admis (administrateurs)',
             ],
         ],
     ],

@@ -56,6 +56,14 @@ try {
         exit;
     }
 
+    // 5.12.0: limits on asking - per IP and per address (includes/portal_registration.php).
+    require_once '../../includes/portal_registration.php';
+    if (($wait = portalRegistrationThrottle($conn, 'register', $email)) > 0) {
+        http_response_code(429);
+        echo json_encode(['success' => false, 'error' => 'Too many attempts. Please try again in ' . $wait . ' minute' . ($wait === 1 ? '' : 's') . '.']);
+        exit;
+    }
+
     $hash = password_hash($password, PASSWORD_BCRYPT);
 
     // Check if email belongs to an analyst account
@@ -89,6 +97,19 @@ try {
             'success' => false,
             'error'   => 'This account signs in with your work account. Please use those details on the sign-in page.',
         ]);
+        exit;
+    }
+
+    // 5.12.0: may this address sign up at all? 'refuse' is decided HERE, before any
+    // email goes out, so a refused address is never sent anything; it is written to
+    // the record with who asked. 'pending' is decided when the link is opened
+    // (verify-email.php) - a held sign-up still has to prove it owns the mailbox.
+    // The message is the same whatever the reason, and says nothing about the domain list.
+    [$verdict, $why] = portalRegistrationDecision($conn, $email, $existingUser ? portalRegistrationUserRow($conn, (int)$existingUser['id']) : null);
+    if ($verdict === 'refuse') {
+        portalRegistrationLog($conn, ['email' => $email, 'display_name' => $displayName, 'outcome' => 'refused', 'reason' => $why,
+                                      'user_id' => $existingUser['id'] ?? null]);
+        echo json_encode(['success' => false, 'error' => 'We can\'t create a portal account for this address. Please contact your service desk.']);
         exit;
     }
 

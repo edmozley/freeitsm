@@ -695,6 +695,9 @@ return [
             'hyperv' => [
                 'collector' => 'Collector Hyper-V memerlukan perhatian Anda',
             ],
+            'portal' => [
+                'registration_pending' => 'Seseorang menunggu untuk diizinkan masuk ke portal',
+            ],
         ],
         'pref' => [
             'ticket' => [
@@ -759,6 +762,9 @@ return [
             ],
             'hyperv' => [
                 'collector' => 'Collector Hyper-V berhenti melapor, atau penyimpanan sebuah cluster tidak dapat dibaca (orang yang mengelola koneksi Hyper-V)',
+            ],
+            'portal' => [
+                'registration_pending' => 'Seseorang mendaftar ke portal dari domain yang belum disetujui dan menunggu untuk diizinkan masuk (administrator)',
             ],
         ],
     ],

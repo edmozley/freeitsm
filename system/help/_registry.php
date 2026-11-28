@@ -177,6 +177,7 @@ function getHelpTopics() {
             'sub'  => 'Harden local sign-in with trusted-device, password-expiry, account-lockout and IP-ban controls. These settings only affect local password accounts — people who sign in through an identity provider are governed by that provider instead.',
             'sections' => [
                 ['id' => 'overview', 'label' => 'Overview'],
+                ['id' => 'selfreg',  'label' => 'Portal sign-up'],   // 5.12.0
                 ['id' => 'trusted',  'label' => 'Trusted device'],
                 ['id' => 'keep',     'label' => 'Keep me signed in'],
                 ['id' => 'password', 'label' => 'Password expiry'],
@@ -184,7 +185,8 @@ function getHelpTopics() {
                 ['id' => 'ipban',    'label' => 'IP ban'],
                 ['id' => 'attachments', 'label' => 'Attachments'],
             ],
-            'terms' => 'brute force locked out failed attempts hardening rotation ban blocked attachment size limit upload mb php remember me stay signed in logged out session timeout',
+            'terms' => 'brute force locked out failed attempts hardening rotation ban blocked attachment size limit upload mb php remember me stay signed in logged out session timeout'
+                     . ' self registration register sign up signup portal account approve approval pending declined domain allowed domains stranger rate limit',
         ],
         // A step-by-step guide, not a System area: no landing card, reached from
         // the provider dialog's Groups and teams tab and from the Authentication help.

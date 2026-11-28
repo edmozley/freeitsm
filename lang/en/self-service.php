@@ -535,6 +535,8 @@ return [
         's2_li2'             => '<strong>"Claiming" an account</strong> — if you\'ve previously sent the IT team an email and they raised a ticket on your behalf, the system already has your email on file. Registering with that same email <em>claims</em> the existing account (and keeps your past tickets) rather than creating a duplicate — again, only once you\'ve opened the confirmation link.',
         's2_li3'             => '<strong>Created by IT</strong> — the team can pre-create an account for you. You\'ll be told to register with your email and pick a password — same confirmed flow as above.',
         's2_addresses'       => '<strong>Writing from another address?</strong> If you sometimes email from a personal address - when you cannot get into your work account, say - add it under <em>My account &rarr; Your email addresses</em>. We email a link to it, and once you open that link, emails you send from it are filed under your account and show here. You still sign in with your main address.',
+        // 5.12.0: a sign-up from a domain the IT team has not approved waits for them.
+        's2_approval'        => '<strong>Told your account is waiting for approval?</strong> The IT team check sign-ups from addresses they do not recognise - a personal email address, say - before they can be used. You can sign in as soon as they have approved yours; there is nothing more to do. If it is urgent, email the service desk.',
         's2_tip'             => '<strong>Forgotten password?</strong> Use the <em>Forgot password</em> link on the sign-in page — you\'ll get an email with a reset link.',
 
         // Sections added when the Help Centre and request catalogue shipped.

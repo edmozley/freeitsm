@@ -320,6 +320,7 @@ function analystReferenceRegistry(): array {
         ['virt_identity_reviews', 'decided_by_id', 'history'],
         ['virt_cmdb_mappings', 'updated_by_id', 'history'],
         ['virt_cmdb_decisions', 'decided_by_id', 'history'],
+        ['portal_registration_attempts', 'decided_by', 'history'],   // 5.12.0: who approved or declined a portal sign-up
         ['ticket_type_rules', 'created_by', 'history'],
         ['domain_cmdb_objects', 'created_by_analyst_id', 'history'],
         ['domain_status_services', 'created_by_analyst_id', 'history'],

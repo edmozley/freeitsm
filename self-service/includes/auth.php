@@ -13,8 +13,9 @@ if (!isset($_SESSION['ss_user_id'])) {
 require_once __DIR__ . '/../../includes/functions.php';
 if (!requesterIsActive(connectToDatabase(), (int)$_SESSION['ss_user_id'])) {
     if (session_status() !== PHP_SESSION_ACTIVE) session_start();
+    $hold = requesterPortalHold(connectToDatabase(), (int)$_SESSION['ss_user_id']);   // 5.12.0: declined since signing in
     unset($_SESSION['ss_user_id'], $_SESSION['ss_user_name'], $_SESSION['ss_user_email']);
-    $_SESSION['sso_error'] = 'Your account is no longer active. Contact the service desk if you think this is a mistake.';
+    $_SESSION['sso_error'] = $hold ? requesterPortalHoldMessage($hold) : 'Your account is no longer active. Contact the service desk if you think this is a mistake.';
     header('Location: login.php');
     exit;
 }

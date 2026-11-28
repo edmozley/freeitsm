@@ -158,6 +158,24 @@ $translationNamespaces = ['common', 'system'];
         .att-control { flex: 0 0 360px; display: flex; align-items: center; gap: 10px; }
         .att-control .setting-input.att-wide { width: 100%; text-align: left; }
         .att-control .setting-unit { min-width: 0; }
+
+        /* Who may sign up, and Portal sign-ups (5.12.0) */
+        .reg-domains { width: 100%; min-height: 70px; text-align: left; resize: vertical; }
+        .reg-sub { margin: 18px 0 8px; font-size: var(--font-size-lg, 14px); font-weight: 600; color: var(--text, #333); }
+        .reg-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-md, 13px); table-layout: fixed; }
+        .reg-table th { text-align: left; font-weight: 600; color: var(--text-muted, #555); padding: 6px 8px; border-bottom: 1px solid var(--border, #ddd); }
+        .reg-table td { padding: 7px 8px; border-bottom: 1px solid var(--border, #eee); color: var(--text, #333); overflow-wrap: anywhere; vertical-align: middle; }
+        .reg-table .reg-dim { color: var(--text-dim, #888); font-size: var(--font-size-sm, 12px); }
+        .reg-table select { width: 100%; padding: 5px 6px; border: 1px solid var(--border, #ddd); border-radius: 4px; background: var(--surface, #fff); color: var(--text, #333); font-size: var(--font-size-md, 13px); }
+        .reg-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
+        .reg-actions .btn { padding: 6px 12px; }
+        .reg-empty { color: var(--text-dim, #888); font-size: var(--font-size-md, 13px); margin: 4px 0; }
+        .reg-badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: var(--font-size-sm, 12px); border: 1px solid var(--border, #ddd); }
+        .reg-badge.ok { background: var(--success-bg); color: var(--success-text); border-color: var(--success-border); }
+        .reg-badge.held { background: var(--warning-bg); color: var(--warning-text); border-color: var(--warning-border); }
+        .reg-badge.no { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-border); }
+        .reg-scroll { overflow-x: auto; }
+        @media (max-width: 700px) { .reg-table { table-layout: auto; min-width: 560px; } }
         @media (max-width: 900px) { .att-control { flex-basis: auto; width: 100%; } }
 
         /* ---- Dark mode: pale washes + off-token colours ---- */
@@ -192,6 +210,45 @@ $translationNamespaces = ['common', 'system'];
                     </div>
                     <input type="checkbox" id="selfServiceRegistration" style="width:22px;height:22px;cursor:pointer;">
                 </div>
+                <!-- Who may sign up (5.12.0) - includes/portal_registration.php -->
+                <div class="setting-row">
+                    <div class="setting-label">
+                        <strong><?php echo htmlspecialchars(t('system.security.reg_domains_label')); ?></strong>
+                        <?php echo htmlspecialchars(t('system.security.reg_domains_hint')); ?>
+                    </div>
+                    <div class="att-control">
+                        <textarea class="setting-input reg-domains" id="regDomains" spellcheck="false" placeholder="example.com"></textarea>
+                    </div>
+                </div>
+                <div class="setting-row">
+                    <div class="setting-label">
+                        <strong><?php echo htmlspecialchars(t('system.security.reg_company_label')); ?></strong>
+                        <?php echo htmlspecialchars(t('system.security.reg_company_hint')); ?>
+                    </div>
+                    <input type="checkbox" id="regCompanyDomains" style="width:22px;height:22px;cursor:pointer;">
+                </div>
+                <div class="setting-row">
+                    <div class="setting-label">
+                        <strong><?php echo htmlspecialchars(t('system.security.reg_unapproved_label')); ?></strong>
+                        <?php echo htmlspecialchars(t('system.security.reg_unapproved_hint')); ?>
+                    </div>
+                    <div class="att-control">
+                        <select class="setting-input att-wide" id="regUnapproved">
+                            <option value="pending"><?php echo htmlspecialchars(t('system.security.reg_unapproved_pending')); ?></option>
+                            <option value="refuse"><?php echo htmlspecialchars(t('system.security.reg_unapproved_refuse')); ?></option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Portal sign-ups waiting, and the record (5.12.0) -->
+            <div class="settings-card">
+                <h3 id="portal-registrations"><?php echo htmlspecialchars(t('system.security.reg_heading')); ?></h3>
+                <p class="card-desc"><?php echo htmlspecialchars(t('system.security.reg_desc')); ?></p>
+                <div class="reg-sub"><?php echo htmlspecialchars(t('system.security.reg_pending_heading')); ?></div>
+                <div class="reg-scroll" id="regPending"><p class="reg-empty"><?php echo htmlspecialchars(t('system.security.reg_loading')); ?></p></div>
+                <div class="reg-sub"><?php echo htmlspecialchars(t('system.security.reg_recent_heading')); ?></div>
+                <div class="reg-scroll" id="regRecent"><p class="reg-empty"><?php echo htmlspecialchars(t('system.security.reg_loading')); ?></p></div>
             </div>
 
             <!-- Trusted Device -->
@@ -383,6 +440,10 @@ $translationNamespaces = ['common', 'system'];
             if (data.success) {
                 const s = data.settings;
                 document.getElementById('selfServiceRegistration').checked = (s.self_service_registration_enabled === '1');
+                // 5.12.0 - the same defaults portalRegistrationSettings() reads when a value is missing.
+                document.getElementById('regDomains').value = s.self_service_registration_domains || '';
+                document.getElementById('regCompanyDomains').checked = (s.self_service_registration_company_domains !== '0');
+                document.getElementById('regUnapproved').value = (s.self_service_registration_unapproved === 'refuse') ? 'refuse' : 'pending';
                 // ⚠️ These used to read `s.max_ip_attempts || '5'` and `|| '2'`. Nothing
                 // seeded those settings, so on a fresh install the boxes showed 5 and 2
                 // while the login code read the missing values as 0 and treated 0 as
@@ -427,6 +488,9 @@ $translationNamespaces = ['common', 'system'];
 
         const settings = {
             self_service_registration_enabled: document.getElementById('selfServiceRegistration').checked ? '1' : '0',
+            self_service_registration_domains: document.getElementById('regDomains').value.trim(),
+            self_service_registration_company_domains: document.getElementById('regCompanyDomains').checked ? '1' : '0',
+            self_service_registration_unapproved: document.getElementById('regUnapproved').value,
             trusted_device_days: document.getElementById('trustedDeviceDays').value,
             keep_signed_in_days: document.getElementById('keepSignedInDays').value,
             password_expiry_days: document.getElementById('passwordExpiryDays').value,
@@ -469,6 +533,93 @@ $translationNamespaces = ['common', 'system'];
     document.getElementById('attachmentMaxMb').addEventListener('input', checkPhpLimits);
 
     loadSettings();
+
+    // ---- Portal sign-ups (5.12.0): api/system/portal_registrations.php ----
+    const REG_API = '<?php echo $path_prefix; ?>api/system/portal_registrations.php';
+    function regEsc(v) {
+        if (v === null || v === undefined) return '';
+        const d = document.createElement('div');
+        d.textContent = String(v);
+        return d.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+    }
+    function regWhen(utc) { return utc ? (window.fmtDateTime ? window.fmtDateTime(utc) : utc) : ''; }   // stored UTC; parseUTCDate() reads it as such
+    const REG_OUTCOME = { approved: 'ok', pending: 'held', refused: 'no', throttled: 'no' };
+    let regCompanies = null;
+
+    async function loadRegistrations() {
+        const pendEl = document.getElementById('regPending'), recEl = document.getElementById('regRecent');
+        let data;
+        try { data = await (await fetch(REG_API)).json(); } catch (e) { data = { success: false }; }
+        if (!data.success) {
+            pendEl.innerHTML = '<p class="reg-empty">' + regEsc(data.error || window.t('system.security.reg_load_failed')) + '</p>';
+            recEl.innerHTML = '';
+            return;
+        }
+        regCompanies = data.companies;
+        if (!data.pending.length) {
+            pendEl.innerHTML = '<p class="reg-empty">' + regEsc(window.t('system.security.reg_pending_none')) + '</p>';
+        } else {
+            const co = regCompanies ? '<th style="width:22%">' + regEsc(window.t('system.security.reg_col_company')) + '</th>' : '';
+            pendEl.innerHTML = '<table class="reg-table"><thead><tr>'
+                + '<th>' + regEsc(window.t('system.security.reg_col_person')) + '</th>'
+                + '<th style="width:22%">' + regEsc(window.t('system.security.reg_col_asked')) + '</th>' + co
+                + '<th style="width:190px"></th></tr></thead><tbody>'
+                + data.pending.map(p => '<tr data-user="' + p.id + '">'
+                    + '<td>' + regEsc(p.display_name || p.email) + '<div class="reg-dim">' + regEsc(p.email) + '</div></td>'
+                    + '<td>' + regEsc(regWhen(p.asked_at)) + '<div class="reg-dim">' + regEsc(p.ip_address)
+                        + (p.route === 'reset' ? ' - ' + regEsc(window.t('system.security.reg_route_reset')) : '') + '</div></td>'
+                    + (regCompanies ? '<td><select data-company><option value="">' + regEsc(window.t('system.security.reg_company_none')) + '</option>'
+                        + regCompanies.map(c => '<option value="' + c.id + '"' + (c.id === p.tenant_id ? ' selected' : '') + '>' + regEsc(c.name) + '</option>').join('')
+                        + '</select></td>' : '')
+                    + '<td><div class="reg-actions">'
+                        + '<button type="button" class="btn btn-primary" data-decide="approved">' + regEsc(window.t('system.security.reg_approve')) + '</button>'
+                        + '<button type="button" class="btn btn-secondary" data-decide="declined">' + regEsc(window.t('system.security.reg_decline')) + '</button>'
+                    + '</div></td></tr>').join('')
+                + '</tbody></table>';
+        }
+        if (!data.recent.length) {
+            recEl.innerHTML = '<p class="reg-empty">' + regEsc(window.t('system.security.reg_recent_none')) + '</p>';
+        } else {
+            recEl.innerHTML = '<table class="reg-table"><thead><tr>'
+                + '<th style="width:20%">' + regEsc(window.t('system.security.reg_col_when')) + '</th>'
+                + '<th>' + regEsc(window.t('system.security.reg_col_person')) + '</th>'
+                + '<th style="width:18%">' + regEsc(window.t('system.security.reg_col_from')) + '</th>'
+                + '<th style="width:28%">' + regEsc(window.t('system.security.reg_col_outcome')) + '</th></tr></thead><tbody>'
+                + data.recent.map(r => {
+                    const decided = r.decision
+                        ? '<div class="reg-dim">' + regEsc(window.t('system.security.reg_decided_' + r.decision, { who: r.decided_by_name || '?', when: regWhen(r.decided_at) })) + '</div>' : '';
+                    return '<tr><td>' + regEsc(regWhen(r.created_at)) + '</td>'
+                        + '<td>' + regEsc(r.display_name || r.email) + (r.display_name ? '<div class="reg-dim">' + regEsc(r.email) + '</div>' : '') + '</td>'
+                        + '<td title="' + regEsc(r.user_agent) + '">' + regEsc(r.ip_address) + '<div class="reg-dim">' + regEsc(window.t('system.security.reg_route_' + r.route)) + '</div></td>'
+                        + '<td><span class="reg-badge ' + (REG_OUTCOME[r.outcome] || '') + '">' + regEsc(window.t('system.security.reg_outcome_' + r.outcome)) + '</span>'
+                        + (r.reason ? '<div class="reg-dim">' + regEsc(window.t('system.security.reg_reason_' + r.reason)) + '</div>' : '') + decided + '</td></tr>';
+                }).join('')
+                + '</tbody></table>';
+        }
+    }
+
+    document.getElementById('regPending').addEventListener('click', async function (e) {
+        const btn = e.target.closest('[data-decide]');
+        if (!btn) return;
+        const row = btn.closest('tr');
+        const sel = row.querySelector('[data-company]');
+        const body = { user_id: parseInt(row.dataset.user, 10), decision: btn.dataset.decide };
+        if (body.decision === 'approved' && sel && sel.value) body.tenant_id = parseInt(sel.value, 10);
+        row.querySelectorAll('button').forEach(b => b.disabled = true);
+        try {
+            const data = await (await fetch(REG_API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
+            if (data.success) {
+                showToast(window.t(body.decision === 'approved' ? 'system.security.reg_approved_toast' : 'system.security.reg_declined_toast'), 'success');
+            } else {
+                showToast(data.error || window.t('system.security.reg_save_failed'), 'error');
+            }
+        } catch (err) {
+            showToast(window.t('system.security.reg_save_failed'), 'error');
+        }
+        loadRegistrations();
+    });
+
+    loadRegistrations();
     </script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>

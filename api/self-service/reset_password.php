@@ -25,6 +25,16 @@
  * ⚠️ ONE MESSAGE FOR EVERY BAD TOKEN. Wrong, already used, expired and
  * belonging-to-a-closed-account are indistinguishable in the reply. Saying
  * "expired" rather than "not found" would confirm that a token was once real.
+ *
+ * ── AN ACCOUNT THAT HAS NEVER HAD A PASSWORD (5.12.0) ────────────────────────
+ *
+ * Anybody who has ever emailed the service desk has an account with no password.
+ * Without this, "Forgot password" was a way round who may sign up: it set a first
+ * password on such an account whatever the registration settings said. So a FIRST
+ * password, on an account whose company is not known, gets the same answer
+ * registration gives (portalRegistrationDecision()): held for an administrator, or
+ * refused. Everybody else - a company known, a password already set - is unchanged.
+ * Only the mailbox's owner reaches this point, so saying "held" reveals nothing.
  */
 session_start();
 header('Content-Type: application/json');
@@ -75,7 +85,7 @@ try {
     $tokenHash = hash('sha256', $rawToken);
 
     $stmt = $conn->prepare(
-        "SELECT t.id AS token_id, u.id AS user_id, u.email
+        "SELECT t.id AS token_id, u.id AS user_id, u.email, (u.password_hash IS NULL OR u.password_hash = '') AS first_password
            FROM user_password_reset_tokens t
            JOIN users u ON u.id = t.user_id
           WHERE t.token_hash = ?
@@ -94,6 +104,19 @@ try {
 
     if (!$row) {
         echo json_encode(['success' => false, 'error' => $badToken]);
+        exit;
+    }
+
+    // A first password on an account nobody has filed (see the top of this file).
+    $verdict = ['ok', ''];
+    if ((int)$row['first_password'] === 1) {
+        require_once __DIR__ . '/../../includes/portal_registration.php';
+        $verdict = portalRegistrationDecision($conn, (string)$row['email'], portalRegistrationUserRow($conn, (int)$row['user_id']));
+    }
+    if ($verdict[0] === 'refuse') {
+        $conn->prepare("UPDATE user_password_reset_tokens SET used = 1 WHERE user_id = ? AND used = 0")->execute([(int)$row['user_id']]);
+        portalRegistrationLog($conn, ['email' => $row['email'], 'route' => 'reset', 'outcome' => 'refused', 'reason' => $verdict[1], 'user_id' => (int)$row['user_id']]);
+        echo json_encode(['success' => false, 'error' => 'We can\'t set up portal access for this address. Please contact your service desk.']);
         exit;
     }
 
@@ -118,7 +141,22 @@ try {
     $conn->prepare("UPDATE user_password_reset_tokens SET used = 1 WHERE user_id = ? AND used = 0")
          ->execute([(int)$row['user_id']]);
 
+    if ($verdict[0] === 'pending') {
+        $conn->prepare("UPDATE users SET portal_approval = 'pending' WHERE id = ?")->execute([(int)$row['user_id']]);
+    }
+
     $conn->commit();
+
+    if ($verdict[0] === 'pending') {
+        portalRegistrationLog($conn, ['email' => $row['email'], 'route' => 'reset', 'outcome' => 'pending', 'reason' => $verdict[1], 'user_id' => (int)$row['user_id']]);
+        if ($verdict[1] !== 'still_pending') portalRegistrationTellAdmins($conn, (string)$row['email']);
+        echo json_encode([
+            'success' => true,
+            'pending' => true,
+            'message' => 'Your password is set. The service desk will check your account before you can sign in, and you can sign in as soon as they have.',
+        ]);
+        exit;
+    }
 
     // ⚠️ NOT signed in here, deliberately. Setting a password from an emailed link
     // and being handed a live session are different things: it would mean anyone

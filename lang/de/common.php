@@ -695,6 +695,9 @@ return [
             'hyperv' => [
                 'collector' => 'Ein Hyper-V-Collector braucht Ihre Aufmerksamkeit',
             ],
+            'portal' => [
+                'registration_pending' => 'Jemand wartet darauf, ins Portal gelassen zu werden',
+            ],
         ],
         'pref' => [
             'ticket' => [
@@ -759,6 +762,9 @@ return [
             ],
             'hyperv' => [
                 'collector' => 'Ein Hyper-V-Collector meldet sich nicht mehr, oder der Speicher eines Clusters kann nicht gelesen werden (Personen, die Hyper-V-Verbindungen verwalten)',
+            ],
+            'portal' => [
+                'registration_pending' => 'Jemand registriert sich im Portal mit einer Domain, die niemand freigegeben hat, und wartet auf Freigabe (Administratoren)',
             ],
         ],
     ],

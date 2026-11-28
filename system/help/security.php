@@ -18,6 +18,10 @@ require __DIR__ . '/_top.php';
     <p>These are the guard rails, each covered below:</p>
     <div class="help-cards">
         <div class="help-card">
+            <h4>Portal sign-up</h4>
+            <p>Whether people can create their own portal account, and who is let straight in.</p>
+        </div>
+        <div class="help-card">
             <h4>Trusted device</h4>
             <p>How long a remembered device can skip the one-time code after a successful sign-in.</p>
         </div>
@@ -40,6 +44,30 @@ require __DIR__ . '/_top.php';
     </div>
     <div class="help-note"><strong>Most fields treat <code>0</code> as &ldquo;off&rdquo;.</strong> A duration or count of zero disables that particular control, so you can switch features on one at a time. All values save together when you press <strong>Save</strong>.</div>
     <div class="help-note"><strong>Identity-provider users are unaffected.</strong> These rules apply to local passwords only. If someone signs in via SSO, their provider enforces lockout, MFA and password rules — see System &rarr; Single Sign-On.</div>
+</div>
+
+<!-- Portal sign-up (5.12.0) - includes/portal_registration.php -->
+<div class="help-section" id="selfreg">
+    <div class="help-section-header"><?php echo helpSectionNum('selfreg'); ?>
+        <div>
+            <h3>Portal sign-up</h3>
+            <p>With <strong>Allow self-registration</strong> on, anybody can open the self-service portal's sign-in page and create an account - and an account can see the portal's knowledge articles and forms. These settings decide who is let straight in. Every sign-up is still confirmed by an email link before any password is set.</p>
+        </div>
+    </div>
+    <div class="help-table"><table>
+        <tr><th>Setting</th><th>What it does</th></tr>
+        <tr><td><strong>Approved domains</strong></td><td>Addresses at these domains are let in as soon as they confirm. One per line, for example <code>example.com</code>.</td></tr>
+        <tr><td><strong>Also approve companies' own domains</strong></td><td>On by default. The domains registered on each company count as approved, and the person is filed under that company. Free email domains such as gmail.com never count this way - list one above by name if you really mean it.</td></tr>
+        <tr><td><strong>Anyone else</strong></td><td><em>Waits for approval</em> (the default): the account is made once they confirm, but cannot sign in until an administrator approves it. <em>Is refused</em>: they are told an account cannot be made, and no email is sent.</td></tr>
+    </table></div>
+    <ul>
+        <li><strong>People you already know are never held.</strong> Somebody with an existing account that has a company - from an earlier email, or one you created - is let in whatever their domain. On a single-company install every account has the company, so the rule applies to new addresses only.</li>
+        <li><strong>"Forgot your password?" follows the same rule.</strong> Setting a <em>first</em> password on an account with no company - which anybody who has ever emailed you has - waits for approval too, so the reset link is not a way round it.</li>
+        <li><strong>Portal sign-ups</strong>, the card below the settings, lists who is waiting, with <strong>Approve</strong> and <strong>Decline</strong>. On a multi-company install you can choose the company as you approve, which decides the knowledge and forms they see. Administrators also get a bell when somebody starts waiting.</li>
+        <li><strong>The record</strong> under it shows every sign-up: who, which address, their IP address and browser, and what happened - let in, held, refused, or stopped for making too many attempts.</li>
+        <li><strong>Limits:</strong> one IP address may try 10 times an hour, and one email address 3 times an hour; after that they wait an hour. Password-reset requests have the same limits, and say nothing different when a limit is reached.</li>
+    </ul>
+    <div class="help-note"><strong>Upgrading with sign-up already on?</strong> Until 5.12.0 anybody could sign up. Now anybody from a domain you have not approved waits for you. Add your own domains to <strong>Approved domains</strong> (or register them on your companies) and only strangers will wait.</div>
 </div>
 
 <!-- 2. Trusted device -->

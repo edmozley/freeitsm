@@ -165,6 +165,12 @@ try {
     // to a directory would have silently stopped being asked for it. Turning
     // somebody's second factor off without telling them is not a thing to do.
     // Marked as left (3.5.0) - checked after the password so it reveals nothing to a guesser.
+    // 5.12.0: a sign-up waiting for an administrator, or declined - said plainly, and only
+    // after the password, so it tells a guesser nothing (includes/portal_registration.php).
+    if ($hold = requesterPortalHold($conn, (int)$user['id'])) {
+        echo json_encode(['success' => false, 'error' => requesterPortalHoldMessage($hold)]);
+        exit;
+    }
     if (!requesterIsActive($conn, (int)$user['id'])) {
         echo json_encode(['success' => false, 'error' => 'Your account is no longer active. Contact the service desk if you think this is a mistake.']);
         exit;
