@@ -268,6 +268,28 @@ function normaliseChannelIdentifier(string $raw, string $channelType = 'whatsapp
 }
 
 /**
+ * A clearly-fake, unique sender in the shape a REAL one has on this channel type, so
+ * normaliseChannelIdentifier() accepts it. TRAP: every channel type needs its own
+ * shape - the phone-shaped default is not a Teams conversation id, a Slack user id or
+ * a Mattermost id, and the self-test said "Inbound message has no usable sender
+ * identifier" for all three (GH #444 for Teams; #159 was the same for Telegram).
+ * tests/messaging-self-test-sender.php checks every type against the real rule.
+ *
+ * @param string $channelType  whatsapp, telegram, teams, slack, mattermost, ...
+ */
+function messagingSelfTestSender(string $channelType): string
+{
+    $hex = bin2hex(random_bytes(6));
+    switch ($channelType) {
+        case 'telegram':   return (string) random_int(900000000, 999999999);   // a positive chat id
+        case 'teams':      return 'a:zz-selftest-' . $hex;                    // a personal conversation id
+        case 'slack':      return 'UZZSELFTEST' . strtoupper($hex);           // a user id
+        case 'mattermost': return substr('zzselftest' . $hex . str_repeat('0', 26), 0, 26);   // 26 lowercase / digits
+        default:           return '+99999' . str_pad((string) random_int(0, 9999999), 7, '0', STR_PAD_LEFT);   // a phone number
+    }
+}
+
+/**
  * Map a raw client-reported language tag (e.g. Telegram's message.from.
  * language_code — the user's own OS/app setting, "uk", "en", "pt-BR", never
  * something they typed) onto one of this install's I18n::SUPPORTED_LOCALES

@@ -214,7 +214,48 @@ function aiProviderChat(array $cfg, array $opts): array
     $opts['reasoning']   = $opts['reasoning'] ?? (array_key_exists('reasoning', $cfg) ? (bool)$cfg['reasoning'] : true);
 
     $start = microtime(true);
+    $result = aiProviderChatOnce($p, $cfg, $model, $apiKey, $verify, $opts);
 
+    /* TRAP: a model that THINKS before answering (qwen3, deepseek-r1, gpt-oss on Ollama;
+       o-series; Claude with extended thinking) spends its tokens on reasoning first. With
+       a feature's fixed cap - 400 for a Teams summary - the budget can run out before the
+       answer starts: HTTP 200, finish_reason "length", content "". Every feature then
+       said "the AI returned an empty summary" or "could not draft a reply", and the
+       settings Test still passed, because "OK" fits in 16 tokens even after thinking
+       (GH #444). So: once, with room to think, and if it is still empty say what
+       happened instead of returning nothing. 'retried_for_thinking' tells the caller. */
+    $cutOff = in_array($result['finish_reason'] ?? '', ['length', 'max_tokens'], true);
+    if ($result['content'] === '' && $cutOff && empty($opts['no_thinking_retry'])) {
+        $first = (int)$opts['max_tokens'];
+        $opts['max_tokens'] = min(16384, max(4096, $first * 4));
+        $result = aiProviderChatOnce($p, $cfg, $model, $apiKey, $verify, $opts);
+        $result['retried_for_thinking'] = true;
+        if ($result['content'] === '' && in_array($result['finish_reason'] ?? '', ['length', 'max_tokens'], true)) {
+            throw new RuntimeException('The model used its whole budget of ' . $opts['max_tokens'] . ' tokens thinking and wrote no answer (it was given '
+                . $first . ' first, then ' . $opts['max_tokens'] . '). Choose a model that does not think before answering, or switch off thinking for this feature in its AI settings.');
+        }
+    }
+    if (($p === AiProvider::Azure)) $model = trim((string)$cfg['azure_deployment']);
+
+    $result['provider']    = $provider;
+    $result['model']       = $model;
+    $result['duration_ms'] = (int)((microtime(true) - $start) * 1000);
+    return $result;
+}
+
+/**
+ * One request to the provider - aiProviderChat()'s body, kept apart so the thinking
+ * retry above can make the same call again with a bigger budget.
+ *
+ * @param AiProvider $p  the provider case
+ * @param array $cfg  the AI settings
+ * @param string $model  the model (Azure: ignored, the deployment is used)
+ * @param string $apiKey  the key, '' for a local server
+ * @param bool $verify  verify TLS
+ * @param array $opts  aiProviderChat()'s options, defaults filled in
+ */
+function aiProviderChatOnce(AiProvider $p, array $cfg, string $model, string $apiKey, bool $verify, array $opts): array
+{
     if ($p === AiProvider::Anthropic) {
         $result = aiProviderCallAnthropic($model, $apiKey, $verify, $opts);
     } else {
@@ -244,10 +285,6 @@ function aiProviderChat(array $cfg, array $opts): array
             $p->extraHeaders($opts)
         );
     }
-
-    $result['provider']    = $provider;
-    $result['model']       = $model;
-    $result['duration_ms'] = (int)((microtime(true) - $start) * 1000);
     return $result;
 }
 

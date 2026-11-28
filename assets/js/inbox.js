@@ -4960,7 +4960,7 @@ async function loadCorrespondenceThread(ticketId, isAuto = false) {
                     <div class="thread-meta" oncontextmenu="event.preventDefault(); openSplitModal(${ticketId}, ${e.id}); return false;">
                         <span class="thread-direction-badge ${isOutbound ? 'outbound' : 'inbound'}">${escapeHtml(isOutbound ? t('tickets.reading_pane.badge_sent') : t('tickets.reading_pane.badge_received'))}</span>
                         <strong>${senderLabel(e.from_name, e.from_address, false)}</strong>
-                        ${e.from_address ? '&lt;' + escapeHtml(e.from_address) + '&gt; ' : ''}&mdash; ${formatFullDateTime(e.received_datetime)}
+                        ${e.from_address && (addressWorthShowing(e.from_address) || !e.from_name) ? '&lt;' + escapeHtml(e.from_address) + '&gt; ' : ''}&mdash; ${formatFullDateTime(e.received_datetime)}
                         ${/* Split starts FROM a message, so the control belongs on the
                               message — not in the toolbar, where you would first have to
                               say which one. Revealed on hover: it is an occasional action
@@ -6496,11 +6496,30 @@ function senderLabel(name, address, withAngles) {
     // should be, which reads as a broken row.
     if (!n && !a) return escapeHtml(t('tickets.reading_pane.unknown_sender'));
     if (!a) return escapeHtml(n);
-    if (!n) return escapeHtml(a);
+    if (!n) return escapeHtml(a);   // no name: the raw id is better than nothing
 
-    return withAngles
+    return withAngles && addressWorthShowing(a)
         ? `${escapeHtml(n)} &lt;${escapeHtml(a)}&gt;`
         : escapeHtml(n);
+}
+
+/**
+ * Is this address something a person can read and use - an email address or a phone
+ * number? A chat platform's own id is not: a Teams conversation id ("a:1K_..."), a Slack
+ * or Mattermost user id, a Telegram chat id, or the placeholder email FreeITSM makes for
+ * a chat contact ("...@teams.local"). Next to a name those only add noise, so they are
+ * left out; with no name, the id is still shown (senderLabel) so a contact is never blank.
+ * GH #444.
+ *
+ * @param {string} a  the address or id
+ */
+function addressWorthShowing(a) {
+    a = String(a || '').trim();
+    if (/@(whatsapp|telegram|teams|slack|mattermost|webchat|freeitsm)\.local$/i.test(a)) return false;
+    if (/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(a)) return true;           // an email address
+    // A phone number, as FreeITSM stores them: always with the leading + (WhatsApp, SMS).
+    // Without the +, a bare number is a Telegram chat id, not something anyone can dial.
+    return /^\+[0-9][0-9 ()-]{5,}$/.test(a);
 }
 
 // parseUTCDate / tzOpts / ymdInZone used to be defined here — inbox.js predates

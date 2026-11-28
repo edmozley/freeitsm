@@ -150,6 +150,7 @@ return [
         'api_key_optional_help'    => 'Optional. Leave blank if the server needs no key. Stored encrypted.',
         'api_key_clear'            => 'Remove the saved key',
         'test_tools_supported'     => 'Tool calling works with this model, so every AI feature can use it.',
+        'test_thinking'            => 'This model thinks before it answers. It used up the test\'s small budget on thinking, so FreeITSM asked again with more room - which every feature does by itself. It works, but each answer costs more tokens and takes longer.',
         'test_tools_not_used'      => 'The model answered but did not call the test tool. The war room bot and the Projects assistant need tool calling and may not work well with it.',
         'test_tools_unsupported'   => 'Tool calling did not work with this model. Everything else can use it, but the war room bot and the Projects assistant need tool calling.',
         'model'               => 'Model',

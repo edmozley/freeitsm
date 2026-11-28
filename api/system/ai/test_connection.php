@@ -77,6 +77,8 @@ try {
         'model'       => $result['model'],
         'duration_ms' => $result['duration_ms'],
         'reply'       => mb_substr((string)$result['content'], 0, 80),
+        // GH #444: the model thinks before answering - it worked, but only with more room.
+        'thinking'    => !empty($result['retried_for_thinking']),
     ]);
 } catch (Exception $e) {
     /* GH #171: a bare "Resource not found (HTTP 404)" left the administrator

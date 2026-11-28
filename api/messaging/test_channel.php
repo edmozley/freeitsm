@@ -167,9 +167,7 @@ function testSimulation(PDO $conn, array $channel): array
     // string is not a valid Telegram chat id, and vice versa), which is
     // exactly the "no usable sender identifier" error this used to throw for
     // every non-phone channel.
-    $sender = ($channelType === 'telegram')
-        ? (string) random_int(900000000, 999999999) // looks like a real (positive) chat id
-        : ('+99999' . str_pad((string) random_int(0, 9999999), 7, '0', STR_PAD_LEFT));
+    $sender = messagingSelfTestSender($channelType);   // includes/messaging/messaging.php
     $prevStamp = null;
 
     try {

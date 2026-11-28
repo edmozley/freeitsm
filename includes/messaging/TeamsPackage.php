@@ -44,7 +44,10 @@ function teamsPackageBuild(PDO $conn, array $channel, string $outPath): string
         'manifestVersion' => '1.17',
         'version'         => '1.0.0',
         'id'              => $appId,
-        'packageName'     => 'com.freeitsm.' . strtolower(preg_replace('/[^a-z0-9]+/i', '', $appId)),
+        // TRAP: no packageName. The 1.17 schema has additionalProperties: false and no
+        // such property (it was dropped after the old 1.x schemas), so Teams refused the
+        // whole package: "Property packageName has not been defined" (GH #444).
+        // tests/teams-manifest.php checks every key against the schema's list.
         'developer'       => [
             'name'           => $short,
             'websiteUrl'     => $base . '/',

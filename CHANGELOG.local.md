@@ -14,6 +14,10 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3216 | Tickets           | Fix         | A chat contact's platform id (a Teams conversation id, a Slack or Telegram id, the @teams.local placeholder) is no longer shown in angle brackets beside their name on thread messages and the requester; email addresses and phone numbers still are (GH #444). |
+| 3215 | AI                | Fix         | A model that thinks before answering (qwen3, deepseek-r1 and the like on Ollama) no longer gives an empty answer when a feature's token cap runs out: FreeITSM asks once more with room to think, says what happened if it is still empty, and the AI settings Test says when a model needed it (GH #444). |
+| 3214 | Tickets           | Fix         | The channel self-test's Inbound handling works for Teams, Slack and Mattermost: its made-up sender now has the shape a real one has on each platform, and the test no longer looks the made-up sender up with the platform (GH #444). |
+| 3213 | Tickets           | Fix         | The Teams app package is accepted by Teams: manifest.json no longer carries packageName, which the 1.17 schema it declares does not allow (GH #444). |
 | 3212 | System            | Feature     | An administrator can sign out another analyst's devices from System -> Analysts -> edit -> Signed-in devices, one at a time or everywhere; analysts can only ever sign out their own (GH #443). |
 | 3211 | System            | Feature     | Signed-in devices (avatar menu): every browser an analyst is signed in on - browser, IP address, signed in, last active, kept signed in until - with Sign out on each and Sign out of all other devices, taking effect at that browser's next click and ending its Keep me signed in too (GH #443). |
 | 3210 | System            | Improvement | System -> Security help and the Trusted Device card now say plainly that a trusted device only skips the one-time code - the password is still asked - and point to Keep me signed in (GH #443). |

@@ -467,7 +467,10 @@ function resolveDirectoryRequester(PDO $conn, array $channel, array $msg, string
     $channelType = (string) ($channel['channel_type'] ?? '');
     $info = ['name' => '', 'email' => ''];
     try {
-        $provider = messagingProvider($channel);
+        // The channel self-test (api/messaging/test_channel.php) sends is_test: its
+        // sender is made up, so asking Teams or Mattermost who it is would only call
+        // out for nothing - and a simulation promises never to talk to the platform.
+        $provider = empty($msg['is_test']) ? messagingProvider($channel) : null;
         if ($provider instanceof TeamsProvider) {
             $info = $provider->lookupUser((string) ($msg['to'] ?? ''), (string) ($msg['sender_id'] ?? ''));
         } elseif ($provider instanceof MattermostProvider) {

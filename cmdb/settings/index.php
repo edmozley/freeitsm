@@ -741,7 +741,7 @@ try {
         </div>
     </div>
 
-    <script src="../../assets/js/ai-settings.js?v=4"></script>
+    <script src="../../assets/js/ai-settings.js?v=5"></script>
     <script src="../options-editor.js?v=3"></script>
     <script src="../../assets/js/cmdb-schema-preview.js?v=1"></script>
     <script>window.cmdbClassIcons = <?php echo json_encode($cmdbClassIcons, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;</script>

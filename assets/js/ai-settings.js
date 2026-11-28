@@ -300,6 +300,13 @@
                 .then(function (d) {
                     if (d.success) {
                         setResult(tr('test_ok', 'Connection OK') + ' — ' + d.provider + ' · ' + d.model + ' · ' + d.duration_ms + 'ms', 'ok');
+                        // GH #444: a model that thinks first needed a bigger budget than the test gives.
+                        if (d.thinking) {
+                            var th = document.createElement('div');
+                            th.className = 'ai-result-hint';
+                            th.textContent = tr('test_thinking', 'This model thinks before it answers. It used up the test\'s small budget on thinking, so FreeITSM asked again with more room - which every feature does by itself. It works, but each answer costs more tokens and takes longer.');
+                            resultEl.appendChild(th);
+                        }
                         // GH #192: a custom endpoint's test also says whether tool calling works.
                         if (d.tools) {
                             var tl = document.createElement('div');
