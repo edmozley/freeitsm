@@ -14,6 +14,9 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3253 | Workflows | Feature | The requester replies to a ticket gives a workflow the reply itself - {{reply.new_text}} (without the quoted emails), {{reply.body}}, {{reply.from}}, {{reply.from_name}}, {{reply.received}}, {{reply.subject}} and {{reply.has_attachments}} - loaded only when used, kept out of the run history, blank on a confidential ticket except in Send email (discussion #451). |
+| 3254 | Self-service | Fix | A portal reply fired ticket.reply_received inside its database transaction, so a workflow could not yet see the reply it was told about; it now fires after the commit (discussion #451). |
+| 3255 | Workflows | Improvement | Send email decides whether a body is HTML from the template rather than the finished email, so text a merge code brings in can no longer turn a plain-text email into HTML (discussion #451). |
 
 
 

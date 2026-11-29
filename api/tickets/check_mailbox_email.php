@@ -1392,6 +1392,8 @@ function saveEmailToDatabase($conn, $email, $accessToken, $mailboxId, ?array $pr
                 WorkflowEngine::dispatch('ticket.reply_received', [
                     'ticket' => $tRow,
                     'source' => 'email',
+                    // Discussion #451: the engine fills {{reply.from}}, {{reply.new_text}}... from this.
+                    'reply'  => ['email_id' => (int)$dbEmailId],
                 ]);
             }
         } catch (Throwable $wfEx) {

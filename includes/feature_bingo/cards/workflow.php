@@ -123,6 +123,18 @@ return [
         'check'    => $trigger("trigger_event = 'ticket.reply_received'"),
     ],
     [
+        'id'       => 'workflow.reply_text',
+        'module'   => 'workflow',
+        'tier'     => 'extra',
+        'category' => 'automation',
+        'title'    => 'Read the reply in the notification',
+        'what'     => 'A workflow on a requester reply that puts what they wrote into its email or note, with {{reply.new_text}} or {{reply.body}}.',
+        'why'      => 'You can read the reply, and answer it, from your phone without opening FreeITSM or sharing a mailbox.',
+        'done'     => 'At least one active workflow uses the reply text.',
+        'link'     => 'workflow/',
+        'check'    => $trigger("trigger_event = 'ticket.reply_received' AND (actions LIKE '%reply.new_text%' OR actions LIKE '%reply.body%')"),
+    ],
+    [
         'id'       => 'workflow.trigger_sla',
         'module'   => 'workflow',
         'tier'     => 'recommended',
