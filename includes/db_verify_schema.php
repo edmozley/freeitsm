@@ -5180,6 +5180,11 @@ return [
         'catalogue_currency'     => 'VARCHAR(3) NULL',     // NULL = the install's, fixed on each request
         'catalogue_price_period' => 'VARCHAR(10) NULL',    // CataloguePricePeriod; NULL = once
         'catalogue_image_path'   => 'VARCHAR(100) NULL',   // "<formId>/<32 hex>.<ext>", as upload_image.php writes it
+        // GH #348 slice 3: who the ticket an APPROVED request raises goes to, and its type.
+        // NULL = as before (the type rules, nobody assigned). includes/catalogue_card.php.
+        'catalogue_ticket_team_id'    => 'INT NULL',
+        'catalogue_ticket_analyst_id' => 'INT NULL',
+        'catalogue_ticket_type_id'    => 'INT NULL',
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer (#1297)
     ],
 

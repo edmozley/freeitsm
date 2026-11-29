@@ -26,6 +26,13 @@ require __DIR__ . '/_top.php';
     <p><strong>Each request keeps the price it was made at.</strong> Changing the price later does not change requests already made - the approver, the requester and the ticket an approval raises all see the price that was asked for. A member of staff filling the form in on the Forms page is not buying anything, so their submission keeps no price.</p>
 <?php helpSectionEnd(); ?>
 
+<?php helpSection('route', 'Where the ticket goes',
+    'The right queue as soon as a request is approved.'); ?>
+    <p>Under <strong>When a request is approved, its ticket goes to</strong>, choose the <strong>Team</strong>, the <strong>Analyst</strong> and the <strong>Ticket type</strong> for the ticket an approval raises - a monitor to Desktop Support, a licence to the person who buys licences. Leave them as <em>Nobody</em> and <em>Decided by the ticket type rules</em> and the ticket is raised as before. Each is optional: a team without an analyst puts the ticket in that team's queue for whoever picks it up.</p>
+    <p>It applies to items that ask for approval and raise their ticket the built-in way. If the form's <strong>What happens next &rarr; When approved</strong> list raises the ticket itself, that list decides - set the team there instead.</p>
+    <p>A team or analyst made inactive later is skipped when the ticket is raised, so a request is never stuck on an old setting. A ticket type that belongs to one company is only used for requesters of that company. Editing the form keeps the choices.</p>
+<?php helpSectionEnd(); ?>
+
 <?php helpSection('questions', 'An item with no questions',
     'Some things are just requested - a mouse, a licence.'); ?>
     <p>A form normally needs at least one question before it can be saved. A catalogue item - one with a price, a picture or a short description - may have none: requesting it is the whole request. The portal shows no <em>Save draft</em> button for it, and its ticket has no empty table of answers.</p>

@@ -6895,6 +6895,11 @@ CREATE TABLE IF NOT EXISTS `forms` (
     `catalogue_currency`     VARCHAR(3) NULL,
     `catalogue_price_period` VARCHAR(10) NULL,
     `catalogue_image_path`   VARCHAR(100) NULL,
+    -- GH #348 slice 3: where the ticket an approved request raises goes, and its type.
+    -- NULL = as before. Checked when the ticket is raised (includes/catalogue_card.php).
+    `catalogue_ticket_team_id`    INT NULL,
+    `catalogue_ticket_analyst_id` INT NULL,
+    `catalogue_ticket_type_id`    INT NULL,
     `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer (#1297)
     PRIMARY KEY (`id`),
     KEY `idx_forms_approval_chain` (`approval_chain_id`),
