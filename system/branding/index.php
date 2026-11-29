@@ -555,6 +555,8 @@ $translationNamespaces = ['common', 'system'];
                             <label class="dlabel"><?php echo htmlspecialchars(t('system.branding.home_welcome')); ?>
                                 <select id="ln_welcome" class="slot-input">
                                     <option value="show"><?php echo htmlspecialchars(t('system.branding.home_welcome_show')); ?></option>
+                                    <option value="headline"><?php echo htmlspecialchars(t('system.branding.home_welcome_headline')); ?></option>
+                                    <option value="tagline"><?php echo htmlspecialchars(t('system.branding.home_welcome_tagline')); ?></option>
                                     <option value="hidden"><?php echo htmlspecialchars(t('system.branding.home_welcome_hide')); ?></option>
                                 </select>
                                 <span class="logo-hint"><?php echo htmlspecialchars(t('system.branding.home_welcome_hint')); ?></span>

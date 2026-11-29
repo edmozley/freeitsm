@@ -176,7 +176,10 @@ $translationNamespaces = ['common'];
             text-align: center;
             margin-bottom: 50px;
         }
-        .welcome-text[hidden] { display: none; }
+        /* System -> Branding -> After sign-in -> Welcome text. */
+        .welcome-text[data-welcome="hidden"],
+        .welcome-text[data-welcome="tagline"] h2,
+        .welcome-text[data-welcome="headline"] p { display: none; }
 
         .welcome-text h2 {
             font-size: 32px;
@@ -302,7 +305,7 @@ $translationNamespaces = ['common'];
 
     <div class="landing-container">
         <img src="<?php echo htmlspecialchars(brandingLogoUrl()); ?>" alt="Company Logo" class="company-logo">
-        <div class="welcome-text" data-welcome<?php echo ($brand && $brand['welcome'] === 'hidden') ? ' hidden' : ''; ?>>
+        <div class="welcome-text" data-welcome="<?php echo htmlspecialchars($brand ? $brand['welcome'] : 'show'); ?>">
             <h2><?php echo htmlspecialchars($brand && $brand['heading'] !== '' ? $brand['heading'] : t('common.home.welcome_heading')); ?></h2>
             <p data-tagline="1" data-default="<?php echo htmlspecialchars(t('common.home.welcome_subtitle')); ?>"><?php echo htmlspecialchars($brand && $brand['subheading'] !== '' ? $brand['subheading'] : t('common.home.welcome_subtitle')); ?></p>
         </div>
