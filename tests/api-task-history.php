@@ -23,7 +23,11 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
  * before and after; it needs tasks.read as well (403 without), and a revision of another task,
  * or of a task in another company, is 404.
  * Adds a ZZ company; everything ZZ is removed in finally.
- * Nothing here writes through a service, so no email or workflow can fire.
+ * Strict reads (TaskHistory::forTask() / ::revision() with $strict): through a connection that
+ * fails on one table, each of the five sources throws on a database error but is left out when
+ * its table is missing, and the History tab's default read leaves any failed source out.
+ * History rows are written directly or with TaskHistory::recordStrict(); no TasksService write
+ * runs, so no email or workflow can fire.
  */
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../includes/functions.php';
@@ -40,6 +44,30 @@ if ($conn->query('SELECT DATABASE()')->fetchColumn() !== $expected) { echo "(ski
 if (!TaskHistory::ready($conn)) { echo "(skipped: run Database Verification first - task_events is missing)\n"; exit(0); }
 try { $conn->query("SELECT 1 FROM task_description_revisions LIMIT 0"); }
 catch (Throwable $e) { echo "(skipped: run Database Verification first - task_description_revisions is missing)\n"; exit(0); }
+
+/** A connection that fails, as told, on any statement naming one table - for the strict-read checks. */
+final class ZZFailingPdo extends PDO
+{
+    public string $failOn = '';
+    public string $state = 'HY000';
+    public int $driverCode = 2013;
+    public function prepare(string $query, array $options = []): PDOStatement|false
+    {
+        if ($this->failOn !== '' && str_contains($query, $this->failOn)) {
+            throw new ZZPdoError("ZZ simulated error on {$this->failOn}", $this->state, $this->driverCode);
+        }
+        return parent::prepare($query, $options);
+    }
+}
+final class ZZPdoError extends PDOException
+{
+    public function __construct(string $message, string $state, int $driverCode)
+    {
+        parent::__construct($message);
+        $this->code = $state;
+        $this->errorInfo = [$state, $driverCode, $message];
+    }
+}
 
 $pass = 0; $fail = 0;
 function check(string $what, bool $ok, string $detail = ''): void
@@ -205,6 +233,33 @@ try {
         ($dc['kind'] ?? null) === 'event' && array_key_exists('from', $dc) && $dc['from'] === null && array_key_exists('to', $dc) && $dc['to'] === null
         && ($dc['detail']['revision'] ?? null) === $revId && !str_contains($raw, 'BEFORE') && !str_contains($raw, 'AFTER'), json_encode($dc));
     check('... the same entries as the History tab', array_column($h, 'type') === array_column(TaskHistory::forTask($conn, $R), 'type'));
+
+    echo "Strict reads\n";
+    $fp = new ZZFailingPdo("mysql:host=" . DB_SERVER . ";dbname=" . DB_NAME . ";charset=utf8mb4", DB_USERNAME, DB_PASSWORD, dbConnectionOptions());
+    $fp->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $throws = function (callable $f): bool { try { $f(); return false; } catch (ZZPdoError $e) { return true; } };
+    $full = count(TaskHistory::forTask($conn, $R));
+    // The task has one description change, one comment and one time entry - nothing in task_audit or steps.
+    $left = ['task_events' => 2, 'task_audit' => 3, 'task_checklist_item_events' => 3, 'task_comments' => 2, 'task_time_entries' => 2];
+    check('three entries to start with (control)', $full === 3, (string)$full);
+    foreach ($left as $table => $expect) {
+        $fp->failOn = $table; $fp->state = 'HY000'; $fp->driverCode = 2013;   // e.g. the server went away
+        check("$table: a database error is thrown when strict", $throws(fn() => TaskHistory::forTask($fp, $R, true)));
+        $tab = TaskHistory::forTask($fp, $R);
+        check("... and left out by the History tab's default read ($expect left)", count($tab) === $expect, (string)count($tab));
+        $fp->state = '42S02'; $fp->driverCode = 1146;   // before Database Verification
+        check('... a missing table is no entries, even when strict', !$throws(fn() => TaskHistory::forTask($fp, $R, true)));
+    }
+    $fp->failOn = 'task_comments'; $fp->state = '42S02'; $fp->driverCode = 1146;
+    $h = TaskHistory::forTask($fp, $R, true);
+    check('... the other sources still read (control)', array_column($h, 'type') === ['description_changed', 'time_logged'], json_encode(array_column($h, 'type')));
+    $fp->failOn = 'task_description_revisions'; $fp->state = 'HY000'; $fp->driverCode = 2013;
+    check('revision(): a database error is thrown when strict', $throws(fn() => TaskHistory::revision($fp, $R, $revId, true)));
+    check("... and null for the History tab's View", TaskHistory::revision($fp, $R, $revId) === null);
+    $fp->state = '42S02'; $fp->driverCode = 1146;
+    check('... a missing table is null, even when strict', !$throws(fn() => ($GLOBALS['zzRev'] = TaskHistory::revision($fp, $R, $revId, true))) && $GLOBALS['zzRev'] === null);
+    $fp->failOn = '';
+    check('... and the revision reads through the same connection (control)', (TaskHistory::revision($fp, $R, $revId, true)['id'] ?? null) === $revId);
 
     echo "GET /tasks/{id}/history/revisions/{revision}\n";
     [$code, $r, $raw] = $rest("/tasks/$R/history/revisions/$revId", $reader);
