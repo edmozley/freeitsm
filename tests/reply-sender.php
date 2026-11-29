@@ -19,7 +19,7 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
  *   FREEITSM_SESS_DIR=C:/wamp64/tmp php tests/reply-sender.php      (from the prtest folder)
  * Everything is tagged zzrs and removed at the end, also on failure.
  *
- * @wiki Messaging-Channels-Developer-Guide
+ * @wiki Who-Sent-A-Reply-Developer-Guide
  */
 
 $root = dirname(__DIR__);

@@ -18,7 +18,7 @@
  *
  * Everything here is a no-op until Database Verification has added the columns.
  *
- * @wiki Messaging-Channels-Developer-Guide
+ * @wiki Who-Sent-A-Reply-Developer-Guide
  */
 
 /** Have the columns been added? Both, so a half-run verify never half-works. */
