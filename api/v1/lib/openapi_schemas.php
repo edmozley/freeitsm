@@ -11458,15 +11458,27 @@ return array (
         'required' => ['at', 'kind', 'type', 'who', 'actor_kind', 'from', 'to', 'detail', 'job_run_id'],
         'properties' => [
             'at'         => ['type' => 'string', 'format' => 'date-time', 'nullable' => true, 'description' => 'When it happened (UTC).'],
-            'kind'       => ['type' => 'string', 'enum' => ['event', 'audit', 'step'],
-                             'description' => 'event: the task\'s own record (#181). audit: the older field log (company moves, checklist overrides, calendar sync). step: a checklist step changed - only for a key that also has task_checklists.read, while Checklists is on.'],
-            'type'       => ['type' => 'string', 'description' => 'For an event, what happened (created, status_changed, completed, reopened, due_date_changed, start_date_changed, assigned, team_assigned, skipped, successor, checklist_attached, checklist_removed, evidence_exported, removed). For an audit entry, the field. For a step, the action.'],
+            'kind'       => ['type' => 'string', 'enum' => ['event', 'audit', 'step', 'read'],
+                             'description' => 'event: the task\'s own record (#181). audit: the older field log (company moves, checklist overrides, calendar sync). step: a checklist step changed - only for a key that also has task_checklists.read, while Checklists is on. read: a comment or time entry read in from its own table (GH #430) - a comment is one line without its text; a time entry logged before its time_logged event was kept has detail.as_now = true.'],
+            'type'       => ['type' => 'string', 'description' => 'For an event, what happened (created, status_changed, completed, reopened, due_date_changed, start_date_changed, assigned, team_assigned, skipped, successor, checklist_attached, checklist_removed, evidence_exported, removed; from GH #430 also title_changed, description_changed, estimate_changed, priority_changed, linked, unlinked, work_scheduled, tags_changed, time_logged, time_removed). For an audit entry, the field. For a step, the action. For a read entry, comment_added or time_logged.'],
             'who'        => ['type' => 'string', 'nullable' => true, 'description' => 'Who did it, by name; null for the system.'],
             'actor_kind' => ['type' => 'string', 'description' => 'analyst, api, portal, workflow or system (an audit entry can also carry its source, such as app).'],
             'from'       => ['type' => 'string', 'nullable' => true, 'description' => 'The value before, where there is one.'],
             'to'         => ['type' => 'string', 'nullable' => true, 'description' => 'The value after, where there is one.'],
-            'detail'     => ['type' => 'object', 'additionalProperties' => true, 'description' => 'Anything else kept with the entry; empty when there is nothing.'],
+            'detail'     => ['type' => 'object', 'additionalProperties' => true, 'description' => 'Anything else kept with the entry; empty when there is nothing. A description_changed event has no from / to: detail.revision is the id to read at GET /tasks/{id}/history/revisions/{revision}.'],
             'job_run_id' => ['type' => 'integer', 'nullable' => true, 'description' => 'The background job run that did it, for an event made by the system.'],
+        ],
+    ],
+    // GH #430: GET /tasks/{id}/history/revisions/{revision}.
+    'TaskDescriptionRevision' => [
+        'type' => 'object',
+        'required' => ['id', 'at', 'who', 'before', 'after'],
+        'properties' => [
+            'id'     => ['type' => 'integer'],
+            'at'     => ['type' => 'string', 'format' => 'date-time', 'nullable' => true, 'description' => 'When the description was changed (UTC).'],
+            'who'    => ['type' => 'string', 'nullable' => true, 'description' => 'Who changed it, by name; null for the system or a workflow.'],
+            'before' => ['type' => 'string', 'nullable' => true, 'description' => 'The description before; null when it was empty.'],
+            'after'  => ['type' => 'string', 'nullable' => true, 'description' => 'The description after; null when it was emptied.'],
         ],
     ],
     'TaskComment' =>
@@ -17716,6 +17728,7 @@ return array (
     ),
     // #181
     'GET /tasks/{id}/history' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/TaskHistoryEntry']],
+    'GET /tasks/{id}/history/revisions/{revision}' => ['$ref' => '#/components/schemas/TaskDescriptionRevision'],   // GH #430
     'GET /ticket-types' => 
     array (
       'type' => 'array',

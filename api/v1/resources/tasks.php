@@ -29,7 +29,8 @@
  * Tasks keep a history (#181: task_events, includes/services/task_history.php),
  * written by TasksService for every write made here; it is shown in the task
  * window's History tab and the evidence report, and served read-only by
- * GET /tasks/{id}/history (permission task_history.read).
+ * GET /tasks/{id}/history (permission task_history.read), with a description
+ * change's text at GET /tasks/{id}/history/revisions/{revision} (GH #430).
  * A key whose analyst has Read only access to Tasks is refused every write, by
  * the service (#181 Part G).
  */
@@ -555,8 +556,10 @@ function apiTaskCommentsCreate(PDO $conn, array $apiKey, array $params, array $b
  * (api/tasks/history.php) and nothing else, so the two can't drift apart: a new
  * event type recorded there appears here with no change to this file. `kind`
  * says which record an entry came from: event (task_events), audit (the older
- * task_audit rows - company moves, checklist overrides, calendar sync) or step
- * (a checklist step's change). Times are UTC, as on every other endpoint.
+ * task_audit rows - company moves, checklist overrides, calendar sync), step
+ * (a checklist step's change) or read (GH #430: a comment or time entry read in
+ * from its own table - a comment is one line, never its text, so it needs no
+ * task_comments.read). Times are UTC, as on every other endpoint.
  *
  * Step entries carry the step's results, values and exception notes, which
  * GET /tasks/{id}/checklists guards with task_checklists.read and the Checklists
@@ -582,6 +585,30 @@ function apiTaskHistoryList(PDO $conn, array $apiKey, array $params, array $body
             'job_run_id' => $h['job_run_id'] ?? null,
         ];
     }, TaskHistory::forTask($conn, (int)$params[0], true, $steps)));
+}
+
+/**
+ * GET /tasks/{id}/history/revisions/{revision} - the description before and after one
+ * description_changed entry (its detail.revision), as the History tab's View shows it (GH #430).
+ *
+ * The text is the task's description, so it follows the description's rule in GET /tasks/{id}:
+ * the key also needs tasks.read, and the task's company gate applies. A revision of another
+ * task is 404, as is one of a task the key cannot reach. Read strictly, like the history.
+ */
+function apiTaskHistoryRevision(PDO $conn, array $apiKey, array $params, array $body): void {
+    apiRequirePermission($apiKey, 'tasks', 'read');
+    apiLoadTask($conn, $params[0], $apiKey);
+    $rev = TaskHistory::revision($conn, (int)$params[0], (int)$params[1], true);
+    if (!$rev) {
+        apiError(404, 'not_found', 'Revision not found.');
+    }
+    apiRespond([
+        'id'     => $rev['id'],
+        'at'     => apiIsoDate($rev['at']),
+        'who'    => $rev['who'],
+        'before' => $rev['before'],
+        'after'  => $rev['after'],
+    ]);
 }
 
 // ---------------------------------------------------------------------------

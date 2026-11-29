@@ -15,7 +15,14 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
  * GET /tasks/{id}/checklists; the setting is put back in finally.
  * Then the refusals: a key without task_history.read (403), a key limited to another
  * company (404, as for a task that does not exist), an id that does not exist (404).
- * A task with no history is an empty list. Adds a ZZ company; everything ZZ is removed in finally.
+ * A task with no history is an empty list.
+ * GH #430: a second ZZ task with a comment, a time entry logged before its time_logged line was
+ * kept and a description change. The comment and time entry come through as `read` entries (the
+ * comment without its text, for a key with no task_comments.read), the description change with
+ * detail.revision and no text. GET /tasks/{id}/history/revisions/{revision} gives the text
+ * before and after; it needs tasks.read as well (403 without), and a revision of another task,
+ * or of a task in another company, is 404.
+ * Adds a ZZ company; everything ZZ is removed in finally.
  * Nothing here writes through a service, so no email or workflow can fire.
  */
 require_once __DIR__ . '/../config.php';
@@ -31,6 +38,8 @@ $conn = connectToDatabase();
 $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 if ($conn->query('SELECT DATABASE()')->fetchColumn() !== $expected) { echo "(skipped: config.php does not use $expected)\n"; exit(0); }
 if (!TaskHistory::ready($conn)) { echo "(skipped: run Database Verification first - task_events is missing)\n"; exit(0); }
+try { $conn->query("SELECT 1 FROM task_description_revisions LIMIT 0"); }
+catch (Throwable $e) { echo "(skipped: run Database Verification first - task_description_revisions is missing)\n"; exit(0); }
 
 $pass = 0; $fail = 0;
 function check(string $what, bool $ok, string $detail = ''): void
@@ -96,6 +105,7 @@ try {
     $noPerm  = $mkKey(['tasks' => ['read'], 'task_comments' => ['read']]);
     $elsewhere = $mkKey(['tasks' => ['read'], 'task_history' => ['read']], [$other]);
     $checklistReader = $mkKey(['tasks' => ['read'], 'task_history' => ['read'], 'task_checklists' => ['read']]);
+    $historyOnly = $mkKey(['task_history' => ['read']]);
     $setChecklists(true);
 
     echo "GET /tasks/{id}/history with task_history.read\n";
@@ -162,6 +172,55 @@ try {
     $missing = (int)$conn->query("SELECT COALESCE(MAX(id), 0) + 1000 FROM tasks")->fetchColumn();
     [$code] = $rest("/tasks/$missing/history", $reader);
     check('an id that does not exist: 404', $code === 404, (string)$code);
+
+    echo "GH #430: comments, time and description changes\n";
+    $R = $mk('with #430 lines', $default);
+    $conn->prepare("INSERT INTO task_comments (task_id, analyst_id, comment, created_datetime) VALUES (?, ?, ?, UTC_TIMESTAMP() - INTERVAL 3 SECOND)")
+         ->execute([$R, $admin, "$tag COMMENTTEXT"]);
+    $commentId = (int)$conn->lastInsertId();
+    // Logged before time_logged lines were kept: read in as it is now.
+    $conn->prepare("INSERT INTO task_time_entries (task_id, analyst_id, notes, time_spent_minutes, entry_datetime, created_datetime)
+                    VALUES (?, ?, ?, 45, '2026-11-20 09:00:00', UTC_TIMESTAMP() - INTERVAL 2 SECOND)")
+         ->execute([$R, $admin, "$tag TIMENOTE"]);
+    $entryId = (int)$conn->lastInsertId();
+    $conn->prepare("INSERT INTO task_description_revisions (task_id, before_text, after_text, analyst_id, created_datetime)
+                    VALUES (?, ?, ?, ?, UTC_TIMESTAMP() - INTERVAL 1 SECOND)")
+         ->execute([$R, "$tag BEFORE", "$tag AFTER", $admin]);
+    $revId = (int)$conn->lastInsertId();
+    TaskHistory::recordStrict($conn, $R, 'description_changed', $ctx, null, null, ['revision' => $revId]);
+
+    [$code, $r, $raw] = $rest("/tasks/$R/history", $historyOnly);
+    $h = $r['data'] ?? [];
+    check('three entries, newest first: the description change, the time entry, the comment',
+        $code === 200 && array_column($h, 'type') === ['description_changed', 'time_logged', 'comment_added'], "$code " . substr($raw, 0, 400));
+    [$dc, $te, $cm] = array_pad($h, 3, []);
+    check('the comment: a read entry by the analyst, pointing at the comment',
+        ($cm['kind'] ?? null) === 'read' && ($cm['who'] ?? null) !== null && ($cm['detail']['comment_id'] ?? null) === $commentId, json_encode($cm));
+    check("... and never its text, to a key without task_comments.read", !str_contains($raw, 'COMMENTTEXT'));
+    check('the time entry: read in as it is now, with its minutes and work date',
+        ($te['kind'] ?? null) === 'read' && ($te['to'] ?? null) === '45' && ($te['detail']['entry_id'] ?? null) === $entryId
+        && ($te['detail']['minutes'] ?? null) === 45 && ($te['detail']['work_date'] ?? null) === '2026-11-20'
+        && ($te['detail']['as_now'] ?? null) === true && !str_contains($raw, 'TIMENOTE'), json_encode($te));
+    check('the description change: an event with its revision and no text',
+        ($dc['kind'] ?? null) === 'event' && array_key_exists('from', $dc) && $dc['from'] === null && array_key_exists('to', $dc) && $dc['to'] === null
+        && ($dc['detail']['revision'] ?? null) === $revId && !str_contains($raw, 'BEFORE') && !str_contains($raw, 'AFTER'), json_encode($dc));
+    check('... the same entries as the History tab', array_column($h, 'type') === array_column(TaskHistory::forTask($conn, $R), 'type'));
+
+    echo "GET /tasks/{id}/history/revisions/{revision}\n";
+    [$code, $r, $raw] = $rest("/tasks/$R/history/revisions/$revId", $reader);
+    $v = $r['data'] ?? [];
+    check('200: the text before and after, who and when',
+        $code === 200 && ($v['id'] ?? null) === $revId && ($v['before'] ?? null) === "$tag BEFORE" && ($v['after'] ?? null) === "$tag AFTER"
+        && ($v['who'] ?? null) !== null && preg_match('/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(Z|[+-]\d\d:\d\d)$/', (string)($v['at'] ?? '')),
+        "$code " . substr($raw, 0, 300));
+    [$code, $r, $raw] = $rest("/tasks/$R/history/revisions/$revId", $historyOnly);
+    check('a key without tasks.read: 403, and none of the text', $code === 403 && !str_contains($raw, 'BEFORE'), "$code " . substr($raw, 0, 300));
+    [$code] = $rest("/tasks/$R/history/revisions/$revId", $noPerm);
+    check('a key without task_history.read: 403', $code === 403, (string)$code);
+    [$code, $r, $raw] = $rest("/tasks/$T/history/revisions/$revId", $reader);
+    check("another task's revision: 404, and none of the text", $code === 404 && !str_contains($raw, 'BEFORE'), "$code " . substr($raw, 0, 300));
+    [$code, $r, $raw] = $rest("/tasks/$R/history/revisions/$revId", $elsewhere);
+    check('a key limited to another company: 404, and none of the text', $code === 404 && !str_contains($raw, 'BEFORE'), "$code " . substr($raw, 0, 300));
 } catch (Throwable $e) {
     check('no exception', false, get_class($e) . ': ' . $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine());
 } finally {
@@ -173,6 +232,9 @@ try {
         $conn->exec("DELETE FROM task_events WHERE task_id IN ($in)");
         $conn->exec("DELETE FROM task_audit WHERE task_id IN ($in)");
         $conn->exec("DELETE FROM task_checklist_item_events WHERE task_id IN ($in)");
+        $conn->exec("DELETE FROM task_comments WHERE task_id IN ($in)");
+        $conn->exec("DELETE FROM task_time_entries WHERE task_id IN ($in)");
+        $conn->exec("DELETE FROM task_description_revisions WHERE task_id IN ($in)");
         $conn->exec("DELETE FROM tasks WHERE id IN ($in)");
     }
     if ($tenants) $conn->exec("DELETE FROM tenants WHERE id IN (" . implode(',', $tenants) . ")");

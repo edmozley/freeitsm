@@ -6775,7 +6775,7 @@
                     "p": "\/tasks\/{id}\/history",
                     "perm": "task_history.read",
                     "s": "Get the history",
-                    "d": "What the task window's History tab shows, newest first: when it was created, status changes, who completed it, reopening, start and due date changes, analyst and team assignment, skipped occurrences and successors of a repeating task, checklists attached or removed, evidence exports, company moves, checklist overrides, calendar sync and each checklist step's change. kind says which record an entry comes from (event, audit or step). Step entries carry the step's results and notes, so they are included only when the key also has task_checklists.read and Checklists is switched on. Up to the newest 500 entries of each kind. GH #181.",
+                    "d": "What the task window's History tab shows, newest first: when it was created, status changes, who completed it, reopening, start and due date changes, analyst and team assignment, title, description, priority, estimate, tag and link changes, scheduled work, time logged and removed, comments added, skipped occurrences and successors of a repeating task, checklists attached or removed, evidence exports, company moves, checklist overrides, calendar sync and each checklist step's change. kind says which record an entry comes from (event, audit, step, or read for a comment or time entry read in from its own table). A comment is one line without its text. A description change carries no text: its detail.revision is read at GET \/tasks\/{id}\/history\/revisions\/{revision}. Step entries carry the step's results and notes, so they are included only when the key also has task_checklists.read and Checklists is switched on. Up to the newest 500 entries of each of event, audit and step. GH #181, #430.",
                     "params": [
                         {
                             "name": "id",
@@ -6793,6 +6793,41 @@
                                 "note": "The same entries as the task's History tab, newest first, with who did each and the value before and after.",
                                 "path": {
                                     "id": 340
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "GET",
+                    "p": "\/tasks\/{id}\/history\/revisions\/{revision}",
+                    "perm": "task_history.read",
+                    "s": "Get a description change",
+                    "d": "The task's description before and after one change, as the History tab's View shows it. The revision id is the detail.revision of a description_changed entry from GET \/tasks\/{id}\/history. The text is the task's description, so the key also needs tasks.read, as for GET \/tasks\/{id}. A revision that belongs to another task is 404. before is null when the description was empty, after when it was emptied. GH #430.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Task id",
+                            "req": true
+                        },
+                        {
+                            "name": "revision",
+                            "in": "path",
+                            "desc": "The revision id, from detail.revision of a description_changed history entry",
+                            "req": true
+                        }
+                    ],
+                    "section": "Tasks",
+                    "slug": "get-tasks-id-history-revisions-revision",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "Get a description change",
+                                "note": "The description before and after, with who changed it and when.",
+                                "path": {
+                                    "id": 340,
+                                    "revision": 12
                                 }
                             }
                         ]
