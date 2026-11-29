@@ -786,6 +786,9 @@ $translationNamespaces = ['common', 'system'];
         const LN_PAGES    = <?php echo json_encode(array_map(fn($x) => $x['page'], brandingScopes()), JSON_HEX_TAG | JSON_HEX_AMP); ?>;
         const LN_FIELDSET = <?php echo json_encode(['login' => brandingLoginFields('login'), 'portal' => brandingLoginFields('portal'), 'home' => brandingLoginFields('home')], JSON_HEX_TAG | JSON_HEX_AMP); ?>;
         const LN_ALL      = <?php echo json_encode(['login' => brandingLoginDesign(null, 'login'), 'portal' => brandingLoginDesign(null, 'portal'), 'home' => brandingLoginDesign(null, 'home')], JSON_HEX_TAG | JSON_HEX_AMP); ?>;
+        // Every screen's fields together. Some (welcome) exist on one screen only,
+        // so the login screen's list is not the list of controls on the page.
+        const LN_ALL_FIELDS = [...new Set(LN_SCOPES.flatMap(sc => Object.keys(LN_FIELDSET[sc])))];
         let   LN_SCOPE    = 'login';
         const LN_SAVED    = LN_ALL[LN_SCOPE];
         const LN_LOGO     = <?php echo json_encode(brandingLogoUrl(), JSON_HEX_TAG | JSON_HEX_AMP); ?>;
@@ -918,7 +921,7 @@ $translationNamespaces = ['common', 'system'];
             lnWrite(defaults);
         });
 
-        for (const f in LN_FIELDS) {
+        for (const f of LN_ALL_FIELDS) {
             const el = lnEl(f);
             if (el) el.addEventListener('input', lnSync);
         }
@@ -968,10 +971,8 @@ $translationNamespaces = ['common', 'system'];
             document.getElementById('ln_scope_desc').textContent =
                 t('system.branding.scope_' + scope + '_desc');
 
-            // Hide the controls this screen has no use for. Every screen's
-            // fields, not just the login's: some (welcome) exist only on Home.
-            const lnAllFields = new Set(LN_SCOPES.flatMap(sc => Object.keys(LN_FIELDSET[sc])));
-            for (const f of lnAllFields) {
+            // Hide the controls this screen has no use for.
+            for (const f of LN_ALL_FIELDS) {
                 const el = lnEl(f);
                 if (!el) continue;
                 const holder = el.closest('.dlabel') || el.parentElement;
