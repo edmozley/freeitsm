@@ -132,7 +132,7 @@ try {
     echo "The Full record webhook\n";
     $p = WorkflowEngine::enrichWithFullObjects($conn, ['ticket' => ['id' => $t1]]);
     $wr = $p['ticket']['full']['related'] ?? null;
-    check('ticket.full carries related - every count, the task and the child', is_array($wr) && count($wr['counts']) === 7 && ($wr['counts']['attachments'] ?? 0) === 2
+    check('ticket.full carries related - every count, the task and the child', is_array($wr) && count($wr['counts']) === 8   /* + participants (#440) */ && ($wr['counts']['attachments'] ?? 0) === 2
         && array_filter($wr['links'], fn($l) => $l['type'] === 'task') && array_filter($wr['links'], fn($l) => $l['type'] === 'ticket'), json_encode($wr));
 } catch (Throwable $e) {
     check('no exception', false, get_class($e) . ': ' . $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine());

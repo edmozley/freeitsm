@@ -405,6 +405,7 @@ return [
     ['task_removed_records', 'idx_trr_task', 'key', '(`task_id`)'],
     ['task_time_entries', 'ix_task_time_entries_task_id', 'key', '(`task_id`)'],
     ['task_time_entries', 'ix_task_time_entries_analyst_date', 'key', '(`analyst_id`,`entry_datetime`)'],
+    ['task_description_revisions', 'ix_task_desc_rev_task', 'key', '(`task_id`)'],
     ['task_collaborators', 'uq_task_collaborator', 'unique', '(`task_id`,`analyst_id`)'],
     ['task_collaborators', 'ix_task_collaborators_analyst', 'key', '(`analyst_id`)'],
     ['task_tags', 'uq_task_tags_name', 'unique', '(`name`)'],

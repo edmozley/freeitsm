@@ -3312,6 +3312,8 @@ try {
         ['software_licences',                'fk_software_licences_app',    "ALTER TABLE software_licences ADD CONSTRAINT fk_software_licences_app FOREIGN KEY (app_id) REFERENCES software_inventory_apps (id)"],
         ['software_licences',                'fk_software_licences_analyst', "ALTER TABLE software_licences ADD CONSTRAINT fk_software_licences_analyst FOREIGN KEY (created_by) REFERENCES analysts (id)"],
         // GH #437: a licence's seats go with it.
+        // GH #430: a task's description revisions go with it.
+        ['task_description_revisions',       'fk_task_desc_rev_task',       "ALTER TABLE task_description_revisions ADD CONSTRAINT fk_task_desc_rev_task FOREIGN KEY (task_id) REFERENCES tasks (id) ON DELETE CASCADE"],
         ['software_licence_assignments',     'fk_sla_licence',              "ALTER TABLE software_licence_assignments ADD CONSTRAINT fk_sla_licence FOREIGN KEY (licence_id) REFERENCES software_licences (id) ON DELETE CASCADE"],
         ['software_dashboard_widgets',       'fk_sdw_app',                  "ALTER TABLE software_dashboard_widgets ADD CONSTRAINT fk_sdw_app FOREIGN KEY (app_id) REFERENCES software_inventory_apps (id) ON DELETE SET NULL"],
         ['analyst_software_dashboard_widgets', 'fk_asdw_analyst',           "ALTER TABLE analyst_software_dashboard_widgets ADD CONSTRAINT fk_asdw_analyst FOREIGN KEY (analyst_id) REFERENCES analysts (id)"],

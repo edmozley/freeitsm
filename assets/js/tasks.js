@@ -2268,9 +2268,11 @@ function renderDetailPanel(task) {
             <div id="taskDocuments"></div>
         </div>
 
-        <!-- History (#181). Loaded after the panel is drawn - see loadTaskHistory(). -->
+        <!-- History (#181). Loaded after the panel is drawn - see loadTaskHistory(). GH #430:
+             the whole timeline opens from History; the section shows the latest few. -->
         <div class="history-section" id="taskHistorySection">
-            <h4>${esc(window.t('tasks.history.heading'))}</h4>
+            <div class="history-head"><h4>${esc(window.t('tasks.history.heading'))}</h4>
+                <button type="button" class="btn btn-secondary btn-sm" id="taskHistoryOpen" onclick="openTaskHistory()" disabled>${esc(window.t('tasks.history.open'))}</button></div>
             <div id="taskHistoryList" class="history-list"><div class="history-empty">${esc(window.t('tasks.history.loading'))}</div></div>
         </div>
     `;
@@ -4064,6 +4066,49 @@ async function skipCurrentOccurrence() {
  * Loads and draws the task's History (#181): its events, the older audit rows and its checklist step
  * changes, newest first. Each line says who (or "the repeat"), what, and when.
  */
+// ── The history timeline (GH #430) ─────────────────────────────────
+let taskHistoryEntries = [];
+const TASK_HISTORY_INLINE = 5;   // the section shows the latest few; History shows them all
+
+/** "1 h 30 m" from minutes. */
+function taskHistMinutes(m) {
+    m = Number(m) || 0;
+    const h = Math.floor(m / 60), r = m % 60;
+    return h ? (r ? window.t('tasks.history.hm', { h, m: r }) : window.t('tasks.history.h', { h })) : window.t('tasks.history.m', { m: r });
+}
+
+/** Which filter a line belongs to - the timeline builds its chips from these. */
+function taskHistCategory(h) {
+    if (h.kind === 'step' || /^checklist_/.test(h.type)) return 'checklists';
+    if (h.kind === 'audit') return 'other';
+    const map = {
+        created: 'status', status_changed: 'status', completed: 'status', reopened: 'status', skipped: 'status', archived: 'status', restored: 'status',
+        assigned: 'assignment', team_assigned: 'assignment',
+        due_date_changed: 'dates', start_date_changed: 'dates', work_scheduled: 'dates', successor: 'dates',
+        title_changed: 'details', description_changed: 'description', estimate_changed: 'details', priority_changed: 'details', tags_changed: 'details',
+        linked: 'links', unlinked: 'links', follow_up_created: 'links', follow_up_linked: 'links', follow_up_removed: 'links',
+        comment_added: 'comments', time_logged: 'time', time_removed: 'time',
+        form_added: 'forms', form_removed: 'forms', form_submitted: 'forms', form_replaced: 'forms',
+        procedure_added: 'forms', procedure_removed: 'forms', evidence_exported: 'other',
+    };
+    return map[h.type] || 'other';
+}
+
+/** Opens the whole timeline for the open task - from the task window in every layout. */
+function openTaskHistory() {
+    if (!window.HistoryTimeline) return;
+    HistoryTimeline.open({ title: window.t('tasks.history.title', { id: selectedTaskId }), entries: taskHistoryEntries });
+}
+
+/** The description before and after one change, cleaned. Only the open task's own revision. */
+async function viewDescriptionRevision(taskId, revisionId) {
+    try {
+        const d = await fetch(API_BASE + 'history.php?task_id=' + taskId + '&revision=' + revisionId).then(r => r.json());
+        if (!d.success) { showToast(d.error || window.t('tasks.history.failed'), 'error'); return; }
+        HistoryTimeline.compare(window.t('tasks.history.description_title'), d.revision.before, d.revision.after);
+    } catch (e) { showToast(window.t('tasks.history.failed'), 'error'); }
+}
+
 async function loadTaskHistory(taskId) {
     const host = document.getElementById('taskHistoryList');
     if (!host) return;
@@ -4119,9 +4164,31 @@ async function loadTaskHistory(taskId) {
             case 'follow_up_removed': return T('follow_up_removed', { what: h.from || '' });
             case 'archived': return T('archived');   // GH #442
             case 'restored': return T('restored');
+            // GH #430: what was missing from a task's history.
+            case 'title_changed':       return T('title_changed', { from: h.from || '-', to: h.to || '-' });
+            case 'description_changed': return T('description_changed');
+            case 'estimate_changed':    return T('estimate_changed', { from: h.from || '-', to: h.to || '-' });
+            case 'priority_changed':    return T('priority_changed', { from: h.from || '-', to: h.to || '-' });
+            case 'linked':              return T('linked_' + (det.field || 'ticket_id'), { what: h.to || '' });
+            case 'unlinked':            return T('unlinked_' + (det.field || 'ticket_id'), { what: h.from || '' });
+            case 'work_scheduled':      return T('work_scheduled', { from: h.from || '-', to: h.to || '-' });
+            case 'tags_changed':        return T('tags_changed', { from: h.from || '-', to: h.to || '-' });
+            case 'comment_added':       return T('comment_added');
+            case 'time_logged':         return T('time_logged', { time: taskHistMinutes(det.minutes), date: det.work_date ? formatDate(det.work_date) : '-' });
+            case 'time_removed':        return T('time_removed', { time: taskHistMinutes(det.minutes), date: det.work_date ? formatDate(det.work_date) : '-' });
         }
         return h.type;
     };
+    // GH #430: the whole history goes to the timeline; the section keeps the latest few.
+    taskHistoryEntries = d.history.map(h => ({
+        at: h.at, who: who(h), text: line(h), category: taskHistCategory(h), categoryLabel: T('cat_' + taskHistCategory(h)),
+        note: (h.detail && h.detail.as_now) ? window.t('common.history.as_now') : '',
+        action: (h.type === 'description_changed' && h.detail && h.detail.revision)
+            ? { label: T('view'), run: () => viewDescriptionRevision(taskId, h.detail.revision) } : null,
+    }));
+    const btn = document.getElementById('taskHistoryOpen');
+    if (btn) { btn.disabled = false; btn.textContent = T('open_n', { n: d.history.length }); }
+    d.history = d.history.slice(0, TASK_HISTORY_INLINE);
     host.innerHTML = d.history.map(h => `
         <div class="history-item history-${esc(h.kind)}">
             <div class="history-what">${esc(line(h))}</div>

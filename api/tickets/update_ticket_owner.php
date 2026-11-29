@@ -24,7 +24,7 @@ $ownerId = isset($data['owner_id']) && $data['owner_id'] !== '' ? (int)$data['ow
 
 try {
     $conn = connectToDatabase();
-    TicketsService::updateTicket($conn, ActorContext::fromSession($conn), $ticketId, ['assigned_analyst_id' => $ownerId], false);
+    TicketsService::updateTicket($conn, ActorContext::fromSession($conn), $ticketId, ['assigned_analyst_id' => $ownerId], true);   // GH #430: the server audits, in the same save - the browser no longer does
     echo json_encode(['success' => true, 'message' => 'Ticket owner updated successfully']);
 } catch (ServiceError $e) {
     echo json_encode(['success' => false, 'error' => $e->getMessage()]);

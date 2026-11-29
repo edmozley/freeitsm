@@ -199,6 +199,7 @@ function analystReferenceRegistry(): array {
         ['emails', 'assigned_analyst_id', 'history'],
         ['emails', 'sent_by_analyst_id', 'history'],   // GH #452: who sent a reply - kept, like an audit line
         ['software_licence_assignments', 'assigned_by_analyst_id', 'history'],   // GH #437: who gave a seat
+        ['task_description_revisions', 'analyst_id', 'history'],   // GH #430: who changed a task's description
         ['software_licence_assignments', 'removed_by_analyst_id', 'history'],
         ['ticket_ai_summaries', 'generated_by', 'history'],
         ['ticket_reply_cleanup_prompts', 'created_by', 'history'],   // GH #396: who saved a prompt version

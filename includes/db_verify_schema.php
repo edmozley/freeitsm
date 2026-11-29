@@ -1067,6 +1067,11 @@ return [
         'field_name'        => 'VARCHAR(100) NOT NULL',
         'old_value'         => 'VARCHAR(500) NULL',
         'new_value'         => 'VARCHAR(500) NULL',
+        // GH #430: who did it when it was not a person (API key, workflow), and the facts
+        // a line needs that old/new cannot hold - a time entry's id, minutes and work date.
+        'actor_kind'        => 'VARCHAR(20) NULL',
+        'actor_name'        => 'VARCHAR(255) NULL',
+        'detail_json'       => 'TEXT NULL',
         'created_datetime'  => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer (#1297)
     ],
@@ -5001,6 +5006,17 @@ return [
     'task_tag_map' => [
         'task_id' => 'INT NOT NULL',
         'tag_id'  => 'INT NOT NULL',
+    ],
+
+    // GH #430: every version of a task's description, so the history can show what it was
+    // before and after each change. Kept only from the day this shipped - none are invented.
+    'task_description_revisions' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'task_id'          => 'INT NOT NULL',
+        'before_text'      => 'LONGTEXT NULL',
+        'after_text'       => 'LONGTEXT NULL',
+        'analyst_id'       => 'INT NULL',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
     ],
 
     'task_comments' => [

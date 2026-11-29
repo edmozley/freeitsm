@@ -1864,6 +1864,10 @@ CREATE TABLE IF NOT EXISTS `ticket_audit` (
     `field_name`        VARCHAR(100) NOT NULL,
     `old_value`         VARCHAR(500) NULL,
     `new_value`         VARCHAR(500) NULL,
+    -- GH #430: who did it when it was not a person, and the facts old/new cannot hold.
+    `actor_kind`        VARCHAR(20) NULL,
+    `actor_name`        VARCHAR(255) NULL,
+    `detail_json`       TEXT NULL,
     `created_datetime`  DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
     `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer (#1297)
     PRIMARY KEY (`id`),
@@ -6617,6 +6621,19 @@ CREATE TABLE IF NOT EXISTS `task_time_entries` (
     -- that nothing can ever reach or tidy.
     CONSTRAINT `fk_task_time_entries_task` FOREIGN KEY (`task_id`) REFERENCES `tasks` (`id`) ON DELETE CASCADE,
     CONSTRAINT `fk_task_time_entries_analyst` FOREIGN KEY (`analyst_id`) REFERENCES `analysts` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- GH #430: every version of a task's description, for the history's before / after view.
+CREATE TABLE IF NOT EXISTS `task_description_revisions` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `task_id`          INT NOT NULL,
+    `before_text`      LONGTEXT NULL,
+    `after_text`       LONGTEXT NULL,
+    `analyst_id`       INT NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `ix_task_desc_rev_task` (`task_id`),
+    CONSTRAINT `fk_task_desc_rev_task` FOREIGN KEY (`task_id`) REFERENCES `tasks` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `task_comments` (

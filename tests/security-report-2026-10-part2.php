@@ -385,16 +385,16 @@ document.getElementById("out").textContent = "RESULT" + JSON.stringify(r) + "END
         $tok = bin2hex(random_bytes(32));
         $sid = forge(['analyst_id' => $adminId, 'analyst_name' => 'ZZ test', 'csrf_token' => $tok]);
         $post = fn(array $b) => http('POST', 'api/tickets/log_ticket_audit.php', $sid, json_encode(['ticket_id' => $at] + $b), ['Content-Type: application/json', 'X-CSRF-Token: ' . $tok]);
+        // GH #430: the endpoint is retired - the server audits every change itself, in the
+        // same save. Whatever is posted here, nothing is written.
+        $rows = fn() => (int)$conn->query("SELECT COUNT(*) FROM ticket_audit WHERE ticket_id = $at")->fetchColumn();
         [, $b1] = $post(['field_name' => 'Ticket Created', 'old_value' => null, 'new_value' => 'forged']);
-        ok('an invented field is refused', str_contains($b1, '"success":false'), $b1);
         [, $b2] = $post(['field_name' => 'Status', 'old_value' => $statusRow['name'], 'new_value' => 'ZZ On Hold']);
-        ok('a Status row that does not match the ticket is refused (no fake SLA pause)', str_contains($b2, '"success":false'), $b2);
-        [, $b3] = $post(['field_name' => 'Status', 'old_value' => 'x', 'new_value' => $statusRow['name']]);
-        ok('POSITIVE CONTROL: a Status row matching the real status is recorded', str_contains($b3, '"success":true'), $b3);
-        [, $b4] = $post(['field_name' => 'Status', 'old_value' => 'x', 'new_value' => $statusRow['name']]);
-        ok('...once - the same transition again is refused', str_contains($b4, '"success":false'), $b4);
         [, $b5] = $post(['field_name' => 'Priority', 'old_value' => 'Low', 'new_value' => 'High']);
-        ok('POSITIVE CONTROL: an ordinary field the inbox logs is recorded', str_contains($b5, '"success":true'), $b5);
+        ok('log_ticket_audit.php writes nothing, whatever is posted to it (GH #430)', $rows() === 0 && str_contains($b1 . $b2 . $b5, '"retired":true'), $b1);
+        $prio = $conn->query("SELECT id FROM ticket_priorities ORDER BY id DESC LIMIT 1")->fetchColumn();
+        [, $b6] = http('POST', 'api/tickets/assign_ticket.php', $sid, json_encode(['ticket_id' => $at, 'priority_id' => (int)$prio]), ['Content-Type: application/json', 'X-CSRF-Token: ' . $tok]);
+        ok('POSITIVE CONTROL: a real change writes its own audit line, by the server', str_contains($b6, '"success":true') && $rows() === 1, $b6);
     } else {
         skip('the history checks', 'no web server');
     }

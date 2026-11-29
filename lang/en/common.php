@@ -805,6 +805,19 @@ return [
         ],
     ],
 
+    // GH #430: the history timeline - a task's History and a ticket's Audit (assets/js/history-timeline.js).
+    'history' => [
+        'title'      => 'History',
+        'filter'     => 'Show one kind of change',
+        'all'        => 'All ({n})',
+        'nobody'     => 'Not a person',
+        'none'       => 'Nothing recorded yet.',
+        'before'     => 'Before',
+        'after'      => 'After',
+        'empty_text' => '(empty)',
+        'as_now'     => 'as it is now - earlier changes to it were not kept',
+    ],
+
     'account' => [
         'mail_check'      => 'Check for new emails',
         'preferences'     => 'Preferences',

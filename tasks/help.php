@@ -435,6 +435,8 @@ $translationNamespaces = ['common', 'tasks'];
                     <h4><?php echo htmlspecialchars(t('tasks.help.evidence_history_heading')); ?></h4>
                     <p><?php echo t('tasks.help.evidence_history_body'); ?></p>
                     <p class="help-note"><?php echo t('tasks.help.evidence_history_note'); ?></p>
+                    <?php /* GH #430 */ ?>
+                    <p id="complete-history"><?php echo t('tasks.help.history_timeline_430'); ?></p>
                     <h4><?php echo htmlspecialchars(t('tasks.help.case_report_heading')); ?></h4>
                     <p><?php echo t('tasks.help.case_report_body'); ?></p>
 
