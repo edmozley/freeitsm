@@ -3366,6 +3366,9 @@ return [
 
         'my_assets_label' => 'Show people the equipment assigned to them',
         'my_assets_desc'  => 'Adds a <strong>My equipment</strong> page listing the assets assigned to that person, so they can check a serial number without raising a ticket to ask. Read only, and only ever their own.',
+        // GH #437
+        'my_licences_label' => 'Show licences and software on My equipment',
+        'my_licences_desc'  => 'Adds the licences given to the person, and to their devices, and any software added to their devices by hand. Only the names: never a licence key or a cost. Needs My equipment.',
         // GH #414: the organisation chart on the portal
         'org_chart_label' => 'Organisation chart',
         'org_chart_desc' => 'Adds an <strong>Organisation</strong> page showing who reports to whom in the person\'s own company: names, job titles and departments only, current staff only. Built from each person\'s manager in People.',

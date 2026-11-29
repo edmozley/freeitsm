@@ -198,6 +198,8 @@ function analystReferenceRegistry(): array {
         ['tickets', 'deleted_by', 'history'],
         ['emails', 'assigned_analyst_id', 'history'],
         ['emails', 'sent_by_analyst_id', 'history'],   // GH #452: who sent a reply - kept, like an audit line
+        ['software_licence_assignments', 'assigned_by_analyst_id', 'history'],   // GH #437: who gave a seat
+        ['software_licence_assignments', 'removed_by_analyst_id', 'history'],
         ['ticket_ai_summaries', 'generated_by', 'history'],
         ['ticket_reply_cleanup_prompts', 'created_by', 'history'],   // GH #396: who saved a prompt version
         ['ticket_merges', 'merged_by_id', 'history'],

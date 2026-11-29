@@ -86,6 +86,10 @@ return [
         'none'        => 'No equipment is assigned to you at the moment.',
         'load_failed' => 'Your equipment could not be loaded just now. Please try again in a minute.',
         'unnamed'     => 'Unnamed item',
+        // GH #437: licences and software added by hand.
+        'licences'    => 'Licences',
+        'software'    => 'Software',
+        'my_licences' => 'Your licences',
         'asset_tag'   => 'Asset tag',
         'serial'      => 'Serial number',
         'make'        => 'Make and model',

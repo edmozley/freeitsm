@@ -4661,6 +4661,20 @@ return [
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer (#1297)
     ],
 
+    // Licence seats (GH #437) - a person or an asset using a seat of a licence. Kept when
+    // removed (removed_datetime), so the licence's history says who had it.
+    'software_licence_assignments' => [
+        'id'                     => 'INT NOT NULL AUTO_INCREMENT',
+        'licence_id'             => 'INT NOT NULL',
+        'user_id'                => 'INT NULL',
+        'asset_id'               => 'INT NULL',
+        'note'                   => 'VARCHAR(255) NULL',
+        'assigned_by_analyst_id' => 'INT NULL',
+        'assigned_datetime'      => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'removed_by_analyst_id'  => 'INT NULL',
+        'removed_datetime'       => 'DATETIME NULL',
+    ],
+
     // Ingest log for software-inventory agent submissions — the submit
     // endpoint always wrote here but the table was never defined (silent
     // try/catch), so logging never worked. Defined 2026-07-03.

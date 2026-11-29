@@ -58,6 +58,11 @@ $pageStyles = <<<'CSS'
 .eq-sub { color: var(--text-muted, #666); font-size: var(--font-size-lg, 14px); margin: 0 0 22px; max-width: 640px; line-height: 1.55; }
 
 .eq-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+/* GH #437: licences and software added by hand */
+.eq-list-h { margin: 12px 0 4px; font-size: var(--font-size-sm, 12px); font-weight: 600; color: var(--text-muted, #666); text-transform: uppercase; letter-spacing: .03em; }
+.eq-list { margin: 0; padding-left: 18px; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
+.eq-dim { color: var(--text-dim, #888); }
+.eq-sec { font-size: var(--font-size-2xl, 18px); font-weight: 600; margin: 28px 0 12px; color: var(--text, #333); }
 
 .eq-card {
     background: var(--surface, #fff);
@@ -104,7 +109,7 @@ async function eqLoad() {
         const res  = await fetch('../api/self-service/get_my_assets.php', { credentials: 'same-origin' });
         const data = await res.json();
         if (!data.success) { eqEmpty(window.t('self-service.equipment.load_failed')); return; }
-        eqRender(data.assets || []);
+        eqRender(data.assets || [], data.licences, data.software);
     } catch (e) {
         eqEmpty(window.t('self-service.equipment.load_failed'));
     }
@@ -114,8 +119,12 @@ function eqEmpty(msg) {
     document.getElementById('eqList').innerHTML = '<div class="eq-empty">' + eqEsc(msg) + '</div>';
 }
 
-function eqRender(rows) {
-    if (!rows.length) { eqEmpty(window.t('self-service.equipment.none')); return; }
+function eqRender(rows, licences, software) {
+    // GH #437: licences shown on their own when the person has no equipment but a licence.
+    if (!rows.length && !(licences && licences.length)) { eqEmpty(window.t('self-service.equipment.none')); return; }
+    const onDevice = {};
+    (licences || []).forEach(function (l) { if (l.via_asset_id) (onDevice[l.via_asset_id] = onDevice[l.via_asset_id] || []).push(l); });
+    const mine = (licences || []).filter(function (l) { return !l.via_asset_id; });
 
     document.getElementById('eqList').innerHTML =
         '<div class="eq-grid">' + rows.map(function (a) {
@@ -132,6 +141,8 @@ function eqRender(rows) {
             const make = [a.manufacturer, a.model].filter(Boolean).join(' ');
             if (make)          facts.push([window.t('self-service.equipment.make'),      make, false]);
 
+            const lic = onDevice[a.asset_id] || [];
+            const sw = (software && software[a.asset_id]) || [];
             return '<article class="eq-card">' +
                 '<h2>' + eqEsc(name) + '</h2>' +
                 (a.type_name ? '<p class="eq-type">' + eqEsc(a.type_name) + '</p>' : '') +
@@ -140,8 +151,15 @@ function eqRender(rows) {
                           return '<dt>' + eqEsc(f[0]) + '</dt><dd' + (f[2] ? ' class="mono"' : '') + '>' + eqEsc(f[1]) + '</dd>';
                       }).join('') + '</dl>'
                     : '') +
+                (lic.length ? '<p class="eq-list-h">' + eqEsc(window.t('self-service.equipment.licences')) + '</p><ul class="eq-list">'
+                    + lic.map(function (l) { return '<li>' + eqEsc(l.app) + '</li>'; }).join('') + '</ul>' : '') +
+                (sw.length ? '<p class="eq-list-h">' + eqEsc(window.t('self-service.equipment.software')) + '</p><ul class="eq-list">'
+                    + sw.map(function (s) { return '<li>' + eqEsc(s.name) + (s.version ? ' <span class="eq-dim">' + eqEsc(s.version) + '</span>' : '') + '</li>'; }).join('') + '</ul>' : '') +
             '</article>';
-        }).join('') + '</div>';
+        }).join('') + '</div>'
+        + (mine.length ? '<h2 class="eq-sec">' + eqEsc(window.t('self-service.equipment.my_licences')) + '</h2><div class="eq-grid">'
+            + mine.map(function (l) { return '<article class="eq-card"><h2>' + eqEsc(l.app) + '</h2>' + (l.type ? '<p class="eq-type">' + eqEsc(l.type) + '</p>' : '') + '</article>'; }).join('')
+            + '</div>' : '');
 }
 
 eqLoad();

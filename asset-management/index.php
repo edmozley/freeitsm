@@ -1117,6 +1117,26 @@ $translationNamespaces = ['common', 'asset-management'];
             border-bottom-color: #3f51b5;
         }
 
+        /* GH #437: software by hand, and the asset's licences */
+        .sw-manual-add { margin: 8px 0; padding: 0 20px; }
+        .sw-add-line { display: flex; gap: 8px; align-items: center; }
+        .sw-add-line input { padding: 6px 10px; border: 1px solid var(--border, #ddd); border-radius: 6px; font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); }
+        .sw-add-search { position: relative; flex: 1; }
+        .sw-add-search input { width: 100%; }
+        #swAddVersion { width: 140px; }
+        .sw-add-results { display: none; position: absolute; top: 100%; left: 0; right: 0; z-index: 20; max-height: 220px; overflow-y: auto;
+            background: var(--surface, #fff); border: 1px solid var(--border, #ddd); border-radius: 6px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); }
+        .sw-add-results.open { display: block; }
+        .sw-add-result { padding: 8px 12px; cursor: pointer; font-size: var(--font-size-md, 13px); }
+        .sw-add-result:hover { background: var(--surface-hover, #f5f5f5); }
+        .sw-add-none { cursor: default; color: var(--text-dim, #888); }
+        .sw-add-pub, .sw-add-hint { color: var(--text-dim, #888); font-size: var(--font-size-sm, 12px); }
+        .sw-src-manual { font-size: var(--font-size-xs, 11px); padding: 1px 6px; border-radius: 3px; background: var(--warning-bg, #fef3c7); color: var(--warning-text, #92400e); }
+        .sw-remove { border: none; background: none; color: var(--danger-text, #b91c1c); cursor: pointer; font-size: var(--font-size-sm, 12px); padding: 0 4px; }
+        .sw-licences { margin-top: 14px; padding: 0 20px 12px; }
+        .sw-lic-head { font-weight: 600; font-size: var(--font-size-md, 13px); margin-bottom: 4px; }
+        .sw-lic-row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--border-soft, #eef0f3); font-size: var(--font-size-md, 13px); }
+        .sw-lic-meta, .sw-lic-none { color: var(--text-dim, #888); font-size: var(--font-size-sm, 12px); }
         .sw-filter-tab .sw-tab-count {
             display: inline-block;
             background-color: var(--border-soft, #eee);
@@ -2791,9 +2811,12 @@ $translationNamespaces = ['common', 'asset-management'];
                             <button class="sw-filter-tab" data-swfilter="components" onclick="switchSwTab('components')">${window.t('asset-management.software.components')} <span class="sw-tab-count" id="swCountComponents">0</span></button>
                             <button class="sw-filter-tab" data-swfilter="" onclick="switchSwTab('')">${window.t('asset-management.software.all')} <span class="sw-tab-count" id="swCountAll">0</span></button>
                         </div>
+                        <?php /* GH #437: software added by hand, for machines no agent reaches. */ ?>
+                        <div class="sw-manual-add" id="swManualAdd" hidden></div>
                         <div class="software-list" id="installedSoftwareList">
                             <div class="loading"><div class="spinner"></div></div>
                         </div>
+                        <div class="sw-licences" id="swLicences" hidden></div>
                     </div>
                     <?php /* GH #200 part C: physical connections, from both ends. */ ?>
                     <div class="detail-tab-panel detail-tab-panel--scroll" id="connectedPanel" data-dtab-panel="connected">
@@ -5074,12 +5097,16 @@ $translationNamespaces = ['common', 'asset-management'];
         // Load installed software for an asset
         async function loadInstalledSoftware(assetId) {
             activeSwFilter = 'apps';
+            swAssetId = assetId;
             try {
                 const response = await fetch(`${API_BASE}get_asset_software.php?asset_id=${assetId}`);
                 const data = await response.json();
 
                 if (data.success) {
                     allAssetSoftware = data.software;
+                    swCanAdd = !!data.can_add;
+                    renderSwManualAdd();
+                    renderSwLicences(data.licences);
                     updateSwTabCounts();
                     renderAssetSoftware();
                 } else {
@@ -5093,6 +5120,89 @@ $translationNamespaces = ['common', 'asset-management'];
                 document.getElementById('installedSoftwareList').innerHTML = `<div class="empty-state" style="padding: 20px;">${window.t('asset-management.software.load_error')}</div>`;
                 document.getElementById('softwareCountBadge').textContent = '0';
             }
+        }
+
+        // ── Software by hand and the asset's licences (GH #437) ─────────
+        // For machines the agent and Intune cannot reach. A row added here is source
+        // 'manual': only it can be removed here - what a tool found is the tool's to keep right.
+        let swAssetId = null, swCanAdd = false, swAppTimer = null, swPickedApp = null, swAppResults = [];
+
+        function renderSwManualAdd() {
+            const box = document.getElementById('swManualAdd');
+            box.hidden = !swCanAdd;
+            if (!swCanAdd) { box.innerHTML = ''; return; }
+            swPickedApp = null;
+            box.innerHTML = `
+                <div class="sw-add-line">
+                    <div class="sw-add-search">
+                        <input type="text" id="swAddApp" autocomplete="off" oninput="searchSwApps()"
+                               placeholder="${escapeHtml(window.t('asset-management.software.add_search'))}">
+                        <div class="sw-add-results" id="swAddResults"></div>
+                    </div>
+                    <input type="text" id="swAddVersion" maxlength="100" placeholder="${escapeHtml(window.t('asset-management.software.add_version'))}">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="addManualSoftware()">${escapeHtml(window.t('asset-management.software.add'))}</button>
+                </div>
+                <small class="sw-add-hint">${escapeHtml(window.t('asset-management.software.add_hint'))}</small>`;
+        }
+
+        function searchSwApps() {
+            clearTimeout(swAppTimer);
+            swPickedApp = null;
+            const q = document.getElementById('swAddApp').value.trim();
+            const res = document.getElementById('swAddResults');
+            if (q.length < 2) { res.classList.remove('open'); return; }
+            swAppTimer = setTimeout(async () => {
+                try {
+                    const d = await fetch(`${API_BASE}manual_software.php?q=${encodeURIComponent(q)}`).then(r => r.json());
+                    const rows = swAppResults = (d.success && d.results) || [];
+                    // By index, never the name in an attribute: a name is text from anywhere.
+                    res.innerHTML = rows.length ? rows.map((r, i) => `<div class="sw-add-result" onclick="pickSwApp(${i})">
+                            <strong>${escapeHtml(r.name)}</strong>${r.publisher ? ` <span class="sw-add-pub">${escapeHtml(r.publisher)}</span>` : ''}</div>`).join('')
+                        : `<div class="sw-add-result sw-add-none">${escapeHtml(window.t('asset-management.software.add_none'))}</div>`;
+                    res.classList.add('open');
+                } catch (e) { res.classList.remove('open'); }
+            }, 300);
+        }
+
+        function pickSwApp(i) {
+            const r = swAppResults[i];
+            if (!r) return;
+            swPickedApp = Number(r.id);
+            document.getElementById('swAddApp').value = r.name;
+            document.getElementById('swAddResults').classList.remove('open');
+            document.getElementById('swAddVersion').focus();
+        }
+
+        async function swPost(body) {
+            const d = await fetch(`${API_BASE}manual_software.php`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+                .then(r => r.json()).catch(() => ({ success: false }));
+            if (!d.success) { showToast(d.error || window.t('asset-management.software.add_failed'), 'error'); return false; }
+            return true;
+        }
+
+        async function addManualSoftware() {
+            if (!swPickedApp) { showToast(window.t('asset-management.software.add_pick'), 'error'); return; }
+            const ok = await swPost({ action: 'add', asset_id: swAssetId, app_id: swPickedApp, version: document.getElementById('swAddVersion').value.trim() });
+            if (!ok) return;
+            showToast(window.t('asset-management.software.added'), 'success');
+            loadInstalledSoftware(swAssetId);
+        }
+
+        async function removeManualSoftware(appId) {
+            if (!(await swPost({ action: 'remove', asset_id: swAssetId, app_id: appId }))) return;
+            showToast(window.t('asset-management.software.removed'), 'success');
+            loadInstalledSoftware(swAssetId);
+        }
+
+        /** The licences with a seat on this asset - given on Software -> Licences. null = Software not available. */
+        function renderSwLicences(list) {
+            const box = document.getElementById('swLicences');
+            box.hidden = list === null || list === undefined;
+            if (box.hidden) { box.innerHTML = ''; return; }
+            box.innerHTML = `<div class="sw-lic-head">${escapeHtml(window.t('asset-management.software.licences_heading'))}</div>`
+                + (list.length ? list.map(l => `<div class="sw-lic-row"><span>${escapeHtml(l.app)}</span>
+                        <span class="sw-lic-meta">${escapeHtml([l.type, l.status].filter(Boolean).join(' · '))}</span></div>`).join('')
+                    : `<p class="sw-lic-none">${escapeHtml(window.t('asset-management.software.licences_none'))}</p>`);
         }
 
         function softwareIdentityCount(items) {
@@ -5151,7 +5261,10 @@ $translationNamespaces = ['common', 'asset-management'];
                                 <td>${escapeHtml(sw.display_name)}</td>
                                 <td>${escapeHtml(sw.publisher || '\u2014')}</td>
                                 <td>${escapeHtml(sw.display_version || '\u2014')}</td>
-                                <td>${escapeHtml(sw.source || '\u2014')}</td>
+                                <td>${sw.source === 'manual'
+                                    ? `<span class="sw-src-manual">${escapeHtml(window.t('asset-management.software.source_manual'))}</span>${swCanAdd
+                                        ? ` <button type="button" class="sw-remove" onclick="removeManualSoftware(${Number(sw.app_id)})" title="${escapeHtml(window.t('asset-management.software.remove_manual'))}">${escapeHtml(window.t('asset-management.software.remove'))}</button>` : ''}`
+                                    : escapeHtml(sw.source || '\u2014')}</td>
                             </tr>
                         `).join('')}
                     </tbody>

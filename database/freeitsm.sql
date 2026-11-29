@@ -6154,6 +6154,27 @@ CREATE TABLE IF NOT EXISTS `software_licences` (
     CONSTRAINT `fk_software_licences_analyst` FOREIGN KEY (`created_by`) REFERENCES `analysts` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Licence seats (GH #437): who - a person (users) or an asset - uses a seat of a licence.
+-- Exactly one of user_id / asset_id. A removed seat is kept (removed_datetime) so the
+-- licence's history says who had it; only rows with removed_datetime NULL count as used.
+-- includes/services/software_seats.php.
+CREATE TABLE IF NOT EXISTS `software_licence_assignments` (
+    `id`                     INT NOT NULL AUTO_INCREMENT,
+    `licence_id`             INT NOT NULL,
+    `user_id`                INT NULL,
+    `asset_id`               INT NULL,
+    `note`                   VARCHAR(255) NULL,
+    `assigned_by_analyst_id` INT NULL,
+    `assigned_datetime`      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `removed_by_analyst_id`  INT NULL,
+    `removed_datetime`       DATETIME NULL,
+    PRIMARY KEY (`id`),
+    KEY `ix_sla_licence` (`licence_id`, `removed_datetime`),
+    KEY `ix_sla_user` (`user_id`),
+    KEY `ix_sla_asset` (`asset_id`),
+    CONSTRAINT `fk_sla_licence` FOREIGN KEY (`licence_id`) REFERENCES `software_licences` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Ingest log for the software-inventory agent submissions. The submit
 -- endpoint has always written here (best-effort, failures swallowed) but the
 -- table was never defined anywhere — added 2026-07-03 so the logging works.

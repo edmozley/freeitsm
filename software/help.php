@@ -294,6 +294,12 @@ $translationNamespaces = ['common', 'software'];
                         <div><strong><?php echo htmlspecialchars(t('software.help.licences_field_over_b')); ?></strong> &mdash; <?php echo htmlspecialchars(t('software.help.licences_field_over_t')); ?></div>
                     </div>
 
+                    <!-- GH #437: seats - who uses the licence, and software on an asset by hand -->
+                    <h4 id="seats"><?php echo htmlspecialchars(t('software.help.seats_heading')); ?></h4>
+                    <p><?php echo t('software.help.seats_body'); ?></p>
+                    <p><?php echo t('software.help.seats_where'); ?></p>
+                    <p class="help-note"><?php echo t('software.help.seats_manual'); ?></p>
+
                     <!-- Renewals: Watchtower + calendar (#1550, #1551) -->
                     <p style="margin-top: 22px;"><?php echo t('software.help.renewals_heading'); ?></p>
                     <p><?php echo t('software.help.renewals_body'); ?></p>

@@ -734,6 +734,21 @@ return [
         'col_application'=> 'Application',
         'col_publisher'  => 'Publisher',
         'col_version'    => 'Version',
+        // GH #437: software added by hand, and the asset's licences.
+        'source_manual'  => 'Added by hand',
+        'remove'         => 'Remove',
+        'remove_manual'  => 'Remove this application from the asset',
+        'add'            => 'Add',
+        'add_search'     => 'Add software by hand - search the applications in Software',
+        'add_version'    => 'Version (optional)',
+        'add_hint'       => 'For a machine the inventory agent and Intune cannot reach. What they find keeps itself up to date; software added here stays until you remove it.',
+        'add_none'       => 'No application by that name. Add it in Software first.',
+        'add_pick'       => 'Choose an application from the list first.',
+        'add_failed'     => 'The software could not be saved.',
+        'added'          => 'Software added.',
+        'removed'        => 'Software removed.',
+        'licences_heading' => 'Licences on this asset',
+        'licences_none'  => 'No licence seat is given to this asset. Seats are given on Software → Licences.',
     ],
 
     // Intune device tab (matched assets)

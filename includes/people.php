@@ -517,6 +517,14 @@ function personDetail(PDO $conn, int $analystId, int $userId): ?array
     if ($can('lms'))       $sections['courses']   = peopleCoursesForPerson($conn, $userId);
     if ($can('forms'))     $sections['forms']     = peopleForms($conn, $analystId, $who);
     if ($can('projects'))  $sections['projects']  = peopleProjects($conn, $analystId, $who);
+    // GH #437: the licences they use - their own seats and their devices'.
+    if ($can('software')) {
+        require_once __DIR__ . '/services/software_seats.php';
+        if (SoftwareSeats::ready($conn)) {
+            $rows = SoftwareSeats::forPerson($conn, $userId);
+            $sections['licences'] = ['rows' => $rows, 'total' => count($rows)];
+        }
+    }
     // 4.6.0: joining, moving, leaving - the Starters & leavers service answers for itself.
     if ($can('starters')) {
         require_once __DIR__ . '/starters/service.php';

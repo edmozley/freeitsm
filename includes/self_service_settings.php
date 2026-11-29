@@ -54,6 +54,9 @@ function selfServicePortalSettings(PDO $conn, bool $fresh = false): array
         'self_service_background_pattern'  => '',
         'self_service_allow_self_close'    => '0',  // off: closing a ticket is a real action
         'self_service_show_my_assets'      => '0',
+        // GH #437: licences (theirs and their devices') and software added by hand, on My
+        // equipment. Off: nothing about licences was ever shown to requesters before.
+        'self_service_show_my_licences'    => '0',
         // GH #414: the organisation chart - 'off' | 'all' | 'groups' (only members of
         // org_chart_groups, People group ids). Off: an MSP's customers must not see each
         // other's staff lists by surprise. See includes/portal_org_chart.php.
@@ -107,6 +110,7 @@ function selfServicePortalSettings(PDO $conn, bool $fresh = false): array
         'background_pattern'  => $pattern,
         'allow_self_close'    => $get('self_service_allow_self_close') === '1',
         'show_my_assets'      => $get('self_service_show_my_assets') === '1',
+        'show_my_licences'    => $get('self_service_show_my_licences') === '1',
         'org_chart'           => in_array($get('self_service_org_chart'), SELF_SERVICE_ORG_CHART_MODES, true)
                                  ? $get('self_service_org_chart') : 'off',
         'org_chart_groups'    => array_values(array_filter(array_map('intval', explode(',', $get('self_service_org_chart_groups'))))),
