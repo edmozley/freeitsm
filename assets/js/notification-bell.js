@@ -256,7 +256,7 @@ window.NotificationBell = {
 
         // ===== Jump to the end / back to the top =====
         // A long list is a lot of scrolling inside a small panel. One round button
-        // in the bottom corner: an arrow down while there is more below, an arrow
+        // at the bottom centre: an arrow down while there is more below, an arrow
         // up once at the end. Hidden when the list fits.
         const jump = document.getElementById('nbJump');
         /** Shows the jump button only when the panel scrolls, pointing down until the end is reached and up after. */
