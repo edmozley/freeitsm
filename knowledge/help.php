@@ -261,6 +261,8 @@ $translationNamespaces = ['common', 'knowledge'];
                     </div>
                     <p class="help-note"><?php echo htmlspecialchars(t('knowledge.help.writing_tip')); ?></p>
                     <p class="help-note"><?php echo t('knowledge.help.writing_link_article'); ?></p>
+                    <?php /* GH #424 */ ?>
+                    <p class="help-note" id="picture-from-files"><?php echo t('knowledge.help.writing_picture_files'); ?></p>
                     <p class="help-note"><?php echo t('knowledge.help.writing_fullscreen'); ?></p>
                     <p class="help-note"><?php echo t('knowledge.help.writing_visibility_callout'); ?></p>
                 </div>

@@ -253,7 +253,7 @@ function initTinyMCE() {
         toolbar: 'undo redo | blocks | ' +
             'bold italic forecolor backcolor | alignleft aligncenter ' +
             'alignright alignjustify | bullist numlist outdent indent | ' +
-            'link image table | codesample code | removeformat | help | fullscreen',
+            'link image' + (kbCanFilesPicture() ? ' filespicture' : '') + ' table | codesample code | removeformat | help | fullscreen',
         // TinyMCE places its browse button beside the Link dialog's URL field.
         // Only links get a picker; image and media dialogs keep their own flow.
         file_picker_types: 'file',
@@ -301,6 +301,14 @@ function initTinyMCE() {
          */
         setup: function(editor) {
             articleEditor = editor;
+            // GH #424: a picture from Files, put in as a copy - see kbInsertPictureFromFiles().
+            if (kbCanFilesPicture()) {
+                editor.ui.registry.addButton('filespicture', {
+                    icon: 'gallery',
+                    tooltip: window.t('knowledge.editor.picture_from_files'),
+                    onAction: kbInsertPictureFromFiles
+                });
+            }
             // Full screen (the button by Save): lift the editor above the app's
             // own fixed layers while it is on - see knowledge.css.
             editor.on('FullscreenStateChanged', function(e) {
@@ -355,6 +363,44 @@ function kbEmbedImage(blob) {
         img.onerror = () => bad(t('image_unreadable', 'That picture could not be read.'));
         img.src = url;
     })).then(fits);
+}
+
+/** May this analyst pick from Files here? (Files on, their access, the picker loaded.) */
+function kbCanFilesPicture() {
+    return !!(window.KB_CAN_FILES && window.FilesPicker);
+}
+
+/**
+ * Insert picture from Files (GH #424). The Files picker, pictures only, opens; the chosen
+ * picture goes into the article AS A COPY - scaled and capped exactly as a picture chosen
+ * from the computer (kbEmbedImage()). Not a link: most readers of an article (other
+ * analysts, portal users) cannot open the Files folder it came from, so a linked picture
+ * would be blank for them. Copy needs Download on the folder, as everywhere in Files.
+ */
+function kbInsertPictureFromFiles() {
+    const T = k => window.t('knowledge.editor.' + k);
+    const bookmark = articleEditor ? articleEditor.selection.getBookmark(2, true) : null;
+    FilesPicker.open({
+        mode: 'copy', accept: 'image',
+        title: T('picture_from_files_title'), copyLabel: T('picture_insert'), copyTip: T('picture_insert_tip'),
+        onPick: async function (itemId, how, name, picked) {
+            try {
+                const r = await fetch((window.KB_BASE || '../') + 'api/files/download.php?id=' + encodeURIComponent(itemId), { credentials: 'same-origin' });
+                if (!r.ok) throw new Error(T('picture_files_failed'));
+                // Downloads come as application/octet-stream: the type Files stored decides.
+                const ext = String(name || '').split('.').pop().toLowerCase();
+                const type = picked && picked.mime ? picked.mime : ({ png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp' }[ext] || '');
+                const blob = new Blob([await r.blob()], { type });
+                const url = await kbEmbedImage(blob);
+                if (bookmark) articleEditor.selection.moveToBookmark(bookmark);
+                const alt = String(name || '').replace(/\.[a-z0-9]+$/i, '');
+                articleEditor.insertContent('<img src="' + url + '" alt="' + articleEditor.dom.encode(alt) + '">');
+                articleEditor.focus();
+            } catch (e) {
+                showToast(typeof e === 'string' ? e : (e && e.message) || T('picture_files_failed'), 'error');
+            }
+        }
+    });
 }
 
 /** Just the editor, filling the screen - TinyMCE's own fullscreen plugin. */
