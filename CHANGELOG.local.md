@@ -14,6 +14,8 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3256 | Network Mapper | Feature | A background picture per diagram page - a floor plan, site map or rack photo from a picture, one page of a PDF (drawn in the browser) or My images - on its own Background layer kept at the bottom and locked, with Adjust background (move, opacity, Fit, Original, Remove, Done) and big pictures made smaller in the browser to fit any upload limit; network_diagram_layers.is_background, also in the REST API (discussion #434). |
+| 3257 | Network Mapper | Improvement | Dragging a picture's corner keeps its proportions, with Shift to stretch; the side handles still stretch one way (discussion #434). |
 | 3253 | Workflows | Feature | The requester replies to a ticket gives a workflow the reply itself - {{reply.new_text}} (without the quoted emails), {{reply.body}}, {{reply.from}}, {{reply.from_name}}, {{reply.received}}, {{reply.subject}} and {{reply.has_attachments}} - loaded only when used, kept out of the run history, blank on a confidential ticket except in Send email (discussion #451). |
 | 3254 | Self-service | Fix | A portal reply fired ticket.reply_received inside its database transaction, so a workflow could not yet see the reply it was told about; it now fires after the commit (discussion #451). |
 | 3255 | Workflows | Improvement | Send email decides whether a body is HTML from the template rather than the finished email, so text a merge code brings in can no longer turn a plain-text email into HTML (discussion #451). |

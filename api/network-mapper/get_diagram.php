@@ -161,11 +161,13 @@ try {
         foreach ($ps->fetchAll(PDO::FETCH_ASSOC) as $p) {
             $pages[] = ['page_key' => (int)$p['page_key'], 'name' => $p['name'], 'sort' => (int)$p['sort']];
         }
-        $ls = $conn->prepare("SELECT page_key, layer_key, name, sort, visible, locked FROM network_diagram_layers WHERE diagram_id = ? ORDER BY page_key, sort, layer_key");
+        // SELECT *: is_background (discussion #434) is there only after Database Verification.
+        $ls = $conn->prepare("SELECT * FROM network_diagram_layers WHERE diagram_id = ? ORDER BY page_key, sort, layer_key");
         $ls->execute([$id]);
         foreach ($ls->fetchAll(PDO::FETCH_ASSOC) as $l) {
             $layers[] = ['page_key' => (int)$l['page_key'], 'layer_key' => (int)$l['layer_key'], 'name' => $l['name'],
-                         'sort' => (int)$l['sort'], 'visible' => (int)$l['visible'] === 1, 'locked' => (int)$l['locked'] === 1];
+                         'sort' => (int)$l['sort'], 'visible' => (int)$l['visible'] === 1, 'locked' => (int)$l['locked'] === 1,
+                         'is_background' => !empty($l['is_background'])];
         }
     } catch (PDOException $e) {
         $pages = []; $layers = [];

@@ -212,4 +212,16 @@ return [
         'link'     => 'network-mapper/',
         'check'    => ['rows', 'network_diagrams', 'is_demo = 0 AND (header_left IS NOT NULL OR header_center IS NOT NULL OR header_right IS NOT NULL OR footer_left IS NOT NULL OR footer_center IS NOT NULL OR footer_right IS NOT NULL)'],
     ],
+    [
+        'id'       => 'network-mapper.background',
+        'module'   => 'network-mapper',
+        'tier'     => 'extra',
+        'category' => 'look',
+        'title'    => 'A floor plan behind a diagram',
+        'what'     => 'A background picture on a diagram page - a floor plan, a site map or a photo of a rack - from a picture or a PDF, on its own locked layer.',
+        'why'      => 'Putting devices where they really are makes the diagram a map people can use to find things, not just a list of connections.',
+        'done'     => 'At least one diagram page has a background.',
+        'link'     => 'network-mapper/',
+        'check'    => ['rows', 'network_diagram_layers', 'is_background = 1'],
+    ],
 ];

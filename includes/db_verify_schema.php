@@ -6163,6 +6163,7 @@ return [
         'sort'        => 'INT NOT NULL DEFAULT 0',
         'visible'     => 'TINYINT(1) NOT NULL DEFAULT 1',
         'locked'      => 'TINYINT(1) NOT NULL DEFAULT 0',
+        'is_background' => 'TINYINT(1) NOT NULL DEFAULT 0',   // discussion #434: the page's background layer, kept at the bottom
     ],
 
     // GH #433: icon libraries imported from icons.diagrams.net (includes/services/network_icons.php)

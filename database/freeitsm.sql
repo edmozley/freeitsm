@@ -9148,6 +9148,7 @@ CREATE TABLE IF NOT EXISTS `network_diagram_layers` (
     `sort`        INT NOT NULL DEFAULT 0,
     `visible`     TINYINT(1) NOT NULL DEFAULT 1,
     `locked`      TINYINT(1) NOT NULL DEFAULT 0,
+    `is_background` TINYINT(1) NOT NULL DEFAULT 0,   -- discussion #434: the page's background layer, kept at the bottom
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_net_layer` (`diagram_id`, `page_key`, `layer_key`),
     CONSTRAINT `fk_net_layer_diag` FOREIGN KEY (`diagram_id`) REFERENCES `network_diagrams` (`id`) ON DELETE CASCADE

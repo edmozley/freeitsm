@@ -8331,6 +8331,11 @@ return array (
         array (
           'type' => 'boolean',
         ),
+        'is_background' => 
+        array (
+          'type' => 'boolean',
+          'description' => 'The background layer of its page (discussion #434): at most one per page, kept at the bottom. Its picture is an icon shape on it.',
+        ),
       ),
     ),
     'NetworkLayout' => 
