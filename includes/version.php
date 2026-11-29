@@ -17,7 +17,7 @@
  */
 
 if (!defined('FREEITSM_VERSION')) {
-    define('FREEITSM_VERSION', '5.12.1');
+    define('FREEITSM_VERSION', '5.13.0');
 }
 
 /** The version as displayed: "1.0.0". */
