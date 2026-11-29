@@ -1,7 +1,7 @@
 <?php
 /**
- * API: Tasks — Search tickets/changes for linking
- * GET ?type=ticket|change&q=searchterm
+ * API: Tasks — Search tickets/changes (and tasks, GH #442) for linking
+ * GET ?type=ticket|change|task&q=searchterm   (task: &exclude=N leaves the open task out)
  */
 session_start(['read_and_close' => true]);
 require_once '../../config.php';
@@ -61,6 +61,23 @@ try {
              LIMIT 10"
         );
         $stmt->execute(array_merge([$searchTerm], $tenantParams));
+    } elseif ($type === 'task') {
+        // GH #442: the follow-up picker - find a task by its number (TASK-12 or 12) or its
+        // title, instead of having to know the number. The board's own company scope.
+        $exclude = (int)($_GET['exclude'] ?? 0);
+        $num = preg_match('/^(?:task-?)?(\d+)$/i', $q, $m) ? (int)$m[1] : 0;
+        [$tenantSql, $tenantParams] = activeTenantReadFilter($conn, $analystId, 't');
+        $stmt = $conn->prepare(
+            "SELECT t.id, t.title, ts.name AS status
+             FROM tasks t
+             LEFT JOIN task_statuses ts ON ts.id = t.status_id
+             WHERE (t.id = ? OR t.title LIKE ?)
+               AND t.id <> ?
+               $tenantSql
+             ORDER BY (t.id = ?) DESC, t.created_datetime DESC
+             LIMIT 10"
+        );
+        $stmt->execute(array_merge([$num, $searchTerm, $exclude], $tenantParams, [$num]));
     } else {
         echo json_encode(['success' => true, 'results' => []]);
         exit;

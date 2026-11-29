@@ -6393,6 +6393,11 @@ CREATE TABLE IF NOT EXISTS `tasks` (
     `created_via`            VARCHAR(20) NULL,
     `completed_by_id`        INT NULL,
     `skipped_datetime`       DATETIME NULL,
+    -- Archiving (GH #442): a done task leaves the board. archived_datetime = archived by
+    -- hand; restored_datetime = brought back, which gives it another N days before the
+    -- automatic rule (Tasks -> Settings -> Archive) takes it again. See includes/task_archive.php.
+    `archived_datetime`      DATETIME NULL,
+    `restored_datetime`      DATETIME NULL,
     -- Projects (3.2.0). A project's work items ARE tasks - there is no second task
     -- system - so a task simply names the project, and the stage or phase of it,
     -- that it belongs to. Both NULL on every task that is not project work.

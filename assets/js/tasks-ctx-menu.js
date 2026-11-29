@@ -227,6 +227,9 @@
         const closed = !!task.status_is_closed;
         const lbl = document.getElementById('ctxCompleteLabel');
         if (lbl) lbl.textContent = T(closed ? 'context.reopen' : 'context.mark_complete');
+        // GH #442: Archive, only on a done task and only where the page can archive.
+        const arc = document.getElementById('ctxArchive');
+        if (arc) arc.style.display = (closed && cfg.onArchive && !task.parent_task_id) ? '' : 'none';
 
         // Hidden rather than shown-and-refused when the administrator has
         // switched time off for this kind of task (GH #112).
@@ -350,6 +353,11 @@
                 showToast(window.t(ok ? 'tasks.context.link_copied' : 'tasks.context.link_copy_failed'),
                           ok ? 'success' : 'error');
             });
+            return;
+        }
+        if (e.target.closest('[data-action="archive"]')) {
+            closeCtx();
+            if (id && cfg.onArchive) cfg.onArchive(id);
             return;
         }
         if (e.target.closest('[data-action="delete"]')) {

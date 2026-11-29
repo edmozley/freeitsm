@@ -4842,6 +4842,9 @@ return [
         'created_via'            => 'VARCHAR(20) NULL',
         'completed_by_id'        => 'INT NULL',
         'skipped_datetime'       => 'DATETIME NULL',
+        // GH #442: archived by hand / restored - includes/task_archive.php.
+        'archived_datetime'      => 'DATETIME NULL',
+        'restored_datetime'      => 'DATETIME NULL',
         // Projects (3.2.0): a project's work items ARE tasks, so a task names the
         // project and the stage/phase it belongs to. NULL on every other task.
         'project_id'          => 'INT NULL',
