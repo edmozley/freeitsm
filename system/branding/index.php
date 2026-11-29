@@ -552,6 +552,13 @@ $translationNamespaces = ['common', 'system'];
                                 <input type="text" id="ln_subheading2" class="slot-input" maxlength="160"
                                        placeholder="<?php echo htmlspecialchars(t('system.branding.login_subheading2_ph')); ?>">
                             </label>
+                            <label class="dlabel"><?php echo htmlspecialchars(t('system.branding.home_welcome')); ?>
+                                <select id="ln_welcome" class="slot-input">
+                                    <option value="show"><?php echo htmlspecialchars(t('system.branding.home_welcome_show')); ?></option>
+                                    <option value="hidden"><?php echo htmlspecialchars(t('system.branding.home_welcome_hide')); ?></option>
+                                </select>
+                                <span class="logo-hint"><?php echo htmlspecialchars(t('system.branding.home_welcome_hint')); ?></span>
+                            </label>
                         </div>
 
                         <div class="dgroup">
@@ -842,6 +849,7 @@ $translationNamespaces = ['common', 'system'];
                 css: lnCss(d), formPos: d.form_position, card: d.card_style,
                 logoPos: d.logo_position, logo: LN_LOGO,
                 heading: d.heading, subheading: d.subheading, subheading2: d.subheading2,
+                welcome: d.welcome,
                 bannerText: d.banner_text, bannerAt: d.banner_position,
                 footerText: d.footer_text
             };
@@ -960,8 +968,10 @@ $translationNamespaces = ['common', 'system'];
             document.getElementById('ln_scope_desc').textContent =
                 t('system.branding.scope_' + scope + '_desc');
 
-            // Hide the controls this screen has no use for.
-            for (const f of Object.keys(LN_FIELDSET.login)) {
+            // Hide the controls this screen has no use for. Every screen's
+            // fields, not just the login's: some (welcome) exist only on Home.
+            const lnAllFields = new Set(LN_SCOPES.flatMap(sc => Object.keys(LN_FIELDSET[sc])));
+            for (const f of lnAllFields) {
                 const el = lnEl(f);
                 if (!el) continue;
                 const holder = el.closest('.dlabel') || el.parentElement;

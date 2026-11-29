@@ -73,6 +73,9 @@ $previewDefaultHeading = $previewDefaultHeading ?? '';
         var img = document.querySelector('.login-header img');
         if (img && typeof d.logo === 'string' && /^[\w.\/-]+$/.test(d.logo)) img.src = d.logo;
         setText('h1', d.heading);
+        // Landing page only; no other screen has a [data-welcome] block.
+        var welcome = document.querySelector('[data-welcome]');
+        if (welcome) welcome.hidden = d.welcome === 'hidden';
         strip('banner', d.bannerText, ok(ENUMS.bannerAt, d.bannerAt));
         strip('footer', d.footerText, 'bottom');
         /* 🔴 GH #150. This used to CREATE the tagline when the page had none and
