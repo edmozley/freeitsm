@@ -2205,7 +2205,6 @@ function renderHeaderRight($analyst_name, $path_prefix) {
             </div>
         </div>
     </div>
-    </div>
 
     <script src="<?php echo BASE_URL; ?>assets/js/vendor/qrcode.js?v=2.0.4"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/vendor/qrcode_UTF8.js?v=2.0.4"></script>

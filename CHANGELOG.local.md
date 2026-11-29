@@ -14,7 +14,9 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
-
+| 3229 | System            | Fix         | **5.12.0 broke the layout of analyst pages: Tickets → Settings drew nothing and System → Analysts started half a screen down (GH #453, #454).** One stray `</div>` after the new Signed-in devices dialog in the shared header (`includes/waffle-menu.php`, added with GH #443) closed the page's own layout box early, so everything after the header was laid out wrongly. It was markup, not CSS - removing the one tag fixes every page, and no stylesheet changed, so nothing else can shift. Checked across 124 pages (every module's main page, every settings page, every System card, every debug tool): all now balance. |
+| 3230 | Tests             | Improvement | **Two new markup tests so a stray `</div>` cannot ship again.** `tests/template-div-balance.php` (static, now in the web-exposure CI workflow) checks every PHP template's literal HTML opens and closes the same number of divs - 436 templates; the four help/portal header-and-footer pairs that open what the other closes are listed with their exact difference. `tests/page-div-balance.php` fetches 124 real pages as an administrator on a test install and checks the served HTML. Both fail on the 5.12.0 header and name the devices dialog. |
+| 3231 | System            | Fix         | **System → Branding opened scrolled down past its own heading.** The sign-in preview on the page is the real sign-in page in a frame, and its email field had `autofocus` - Chrome scrolls the page holding the frame to show a focused field. In preview the analyst and portal sign-in pages no longer autofocus; the real sign-in pages still do. Found by the same page sweep; not new in 5.12.0. |
 
 
 

@@ -84,6 +84,12 @@ jobs:
       - name: no page repeats an element id
         run: php tests/duplicate-element-ids.php
 
+      # GH #453, #454: every template opens and closes the same number of <div>s.
+      # One stray </div> in the shared header in 5.12.0 broke the layout of every
+      # analyst page (Tickets -> Settings drew nothing). Files only.
+      - name: templates balance their divs
+        run: php tests/template-div-balance.php
+
       # The API script library (System -> API -> Scripts): every script exists in
       # PowerShell and Python, calls only real endpoints with the permissions it
       # declares, carries no key, previews before it writes, Python uses only the
