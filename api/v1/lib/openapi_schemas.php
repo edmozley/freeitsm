@@ -14667,6 +14667,34 @@ return array (
           'nullable' => true,
           'description' => '#282. How a split was entered: percent or amount. The shares are always stored as percentages.',
         ),
+        'task_id' =>
+        array (
+          'type' => 'integer',
+          'nullable' => true,
+          'description' => 'The top-level task of this project the line is a cost of; null = a cost of the project as a whole. Send it on POST/PATCH (null or 0 for none); leave it out to keep the line as it is. A task that leaves the project leaves its costs behind, as costs of the whole project.',
+        ),
+        'task' =>
+        array (
+          'type' => 'object',
+          'nullable' => true,
+          'description' => 'The task named by task_id: id, title and stage_id (its stage, or null). Read only.',
+          'properties' =>
+          array (
+            'id' =>
+            array (
+              'type' => 'integer',
+            ),
+            'title' =>
+            array (
+              'type' => 'string',
+            ),
+            'stage_id' =>
+            array (
+              'type' => 'integer',
+              'nullable' => true,
+            ),
+          ),
+        ),
       ),
     ),
     'ProjectBudget' => 

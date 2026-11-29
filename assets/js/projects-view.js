@@ -350,6 +350,33 @@
             + ' value="' + (est !== null ? est : '') + '" placeholder="' + esc(T('effort.ph')) + '" title="' + esc(T('effort.input_tip')) + '" aria-label="' + esc(T('effort.input_tip')) + '"></span>';
     }
 
+    // ---- Costs on tasks: the budget lines that are a task's cost, added up --------------
+    /** Costs on tasks are available: the Budget tool is on and Database Verification has added task_id. */
+    function taskCostsOn() {
+        return !!(data.budget && data.budget.task_costs && (data.project.tools || []).includes('budget'));
+    }
+    /** What a set of tasks' costs add up to: planned, else forecast (a line with only a forecast still counts). */
+    function costOf(taskIds) {
+        const ids = new Set(taskIds.map(String));
+        const ls = ((data.budget && data.budget.lines) || []).filter(l => l.task && ids.has(String(l.task.id)) && !l.currency_mismatch);
+        const amt = ls.reduce((a, l) => a + Number(l.planned !== null && l.planned !== undefined ? l.planned : (l.forecast || 0)), 0);
+        return { count: ls.length, amount: Math.round(amt * 100) / 100 };
+    }
+    function costMoney(v) {
+        const cur = data.budget.currency;
+        if (window.Money) return window.Money.format(v, cur);
+        try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: cur }).format(v); }
+        catch (e) { return cur + ' ' + Number(v).toFixed(2); }
+    }
+    /** A task's cost pill: its total (opens its lines on the Budget tab), or a quiet Add cost for an editor. */
+    function costCell(t) {
+        if (!taskCostsOn()) return '';
+        const c = costOf([t.id]);
+        const canEdit = !data.permissions || data.permissions.can_change;
+        if (c.count) return '<button type="button" class="prj-task-cost" data-cost-show="' + t.id + '" title="' + esc(T('costs.pill_tip', { count: c.count })) + '">' + esc(costMoney(c.amount)) + '</button>';
+        return canEdit ? '<button type="button" class="prj-task-cost add" data-cost-add="' + t.id + '" title="' + esc(T('costs.add_tip')) + '" aria-label="' + esc(T('costs.add_tip')) + '">' + esc(T('costs.add')) + '</button>' : '';
+    }
+
     /** One task row in a Plan lane - drag grip, status, title linking to the task, subtasks, priority (when not the default), estimate, waiting / clash flags, contractor, due date, assignee and remove. */
     function taskRow(t) {
         const closed = !!Number(t.is_closed);
@@ -364,6 +391,7 @@
             + (Number(t.subtask_count) ? '<span class="prj-task-sub">' + esc(t.subtask_count) + '</span>' : '')
             + (t.priority_name && !isDefaultPriority(t.priority_id) ? '<span class="prj-task-prio" style="--c:' + esc(t.priority_colour || '#94a3b8') + '">' + esc(t.priority_name) + '</span>' : '')
             + estimateCell(t)
+            + costCell(t)
             // Dependencies (3.3.0): what it is waiting for, and a plan that cannot be true as written.
             + ((t.waiting_on || []).length && !closed ? '<span class="prj-task-wait" title="' + esc(T('deps.waiting_tip', { names: t.waiting_on.map(id => ((data.tasks.find(x => x.id === id) || {}).title || '#' + id)).join(', ') })) + '">' + esc(T('deps.waiting', { count: t.waiting_on.length })) + '</span>' : '')
             + (t.clash && !closed ? '<span class="prj-task-clash" title="' + esc(T('deps.clash')) + '">' + esc(T('deps.clash_short')) + '</span>' : '')
@@ -416,6 +444,9 @@
         const est = tasks.reduce((s, t) => s + (t.estimate_hours !== null && t.estimate_hours !== undefined ? Number(t.estimate_hours) : 0), 0);
         const logged = tasks.reduce((s, t) => s + Number(t.logged_minutes || 0), 0) / 60;
         const effort = est > 0 || logged > 0 ? '<span class="prj-lane-count" title="' + esc(T('effort.lane_tip')) + '">' + esc(T('effort.lane', { est: hrsTxt(est), logged: hrsTxt(logged) })) + '</span>' : '';
+        // Costs on this stage's tasks, added up - only once there are some.
+        const sc = taskCostsOn() ? costOf(tasks.map(t => t.id)) : { count: 0 };
+        const costs = sc.count ? '<span class="prj-lane-count prj-lane-cost" title="' + esc(T('costs.lane_tip', { count: sc.count })) + '">' + esc(T('costs.lane', { amount: costMoney(sc.amount) })) + '</span>' : '';
         const dates = stage.start_date || stage.end_date
             ? '<span class="prj-lane-dates">' + esc((stage.start_date ? P.fmtDate(stage.start_date) : '...') + ' - ' + (stage.end_date ? P.fmtDate(stage.end_date) : '...')) + '</span>' : '';
         const action = stage.status === 'planned'
@@ -429,7 +460,7 @@
             +     (window.PrjMilestones ? window.PrjMilestones.chips(stage.id) : '') + '</div>'
             +   '<div class="prj-lane-side">' + dates
             +     '<span class="prj-stage-pill sp-' + esc(stage.status) + '">' + esc(T('stage_status.' + stage.status)) + '</span>'
-            +     '<span class="prj-lane-count">' + esc(T('plan.stage_done', { done: done, total: total })) + '</span>' + effort
+            +     '<span class="prj-lane-count">' + esc(T('plan.stage_done', { done: done, total: total })) + '</span>' + effort + costs
             +     action
             +     '<button type="button" class="prj-icon-btn" data-stage-edit="' + stage.id + '" title="' + esc(T('plan.stage_edit', { timebox: P.timeboxWord(stage.kind || kind) })) + '"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4z"/></svg></button>'
             +   '</div>'
@@ -989,6 +1020,9 @@
             const st = e.target.closest('[data-stage-start]'); if (st) { setStageStatus(st.dataset.stageStart, 'active'); return; }
             const fi = e.target.closest('[data-stage-finish]'); if (fi) { setStageStatus(fi.dataset.stageFinish, 'closed'); return; }
             const rm = e.target.closest('[data-remove-task]'); if (rm) { e.preventDefault(); removeTask(rm.dataset.removeTask); return; }
+            // Costs on tasks: the pill shows the task's costs on the Budget tab; Add cost starts one.
+            const cs = e.target.closest('[data-cost-show]'); if (cs && window.PrjBudget) { window.PrjBudget.showTask(cs.dataset.costShow); return; }
+            const ca = e.target.closest('[data-cost-add]'); if (ca && window.PrjBudget) { window.PrjBudget.addCost(ca.dataset.costAdd); return; }
             const la = e.target.closest('[data-link-add]'); if (la) { linkAction('add', la.dataset.linkAdd); return; }
             const ul = e.target.closest('[data-unlink]'); if (ul) { linkAction('remove', ul.dataset.unlink); return; }
             if (e.target.closest('[data-announce]')) { openAnnounce(); return; }

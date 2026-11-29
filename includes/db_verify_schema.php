@@ -7258,6 +7258,7 @@ return [
         'spent_date'       => 'DATE NULL',
         'forecast_amount'  => 'DECIMAL(18,2) NULL',
         'account_split'    => 'VARCHAR(10) NULL',   // #282: 'percent' | 'amount' - how the editor shows a split
+        'task_id'          => 'INT NULL',           // a cost of one task of the project; NULL = the project as a whole
         'position'         => 'INT NOT NULL DEFAULT 0',
         'created_by_id'    => 'INT NULL',
         'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',

@@ -254,6 +254,18 @@ return [
         'check'    => ['rows', 'project_budget_lines', 'planned_date IS NOT NULL OR spent_date IS NOT NULL OR forecast_amount IS NOT NULL'],
     ],
     [
+        'id'       => 'projects.task_costs',
+        'module'   => 'projects',
+        'tier'     => 'extra',
+        'category' => 'insight',
+        'title'    => 'Costs on tasks',
+        'what'     => 'A supplier\'s quote or a bill entered on the task it belongs to - a licence renewal, a server - with its own amount and account, added up by stage and for the project.',
+        'why'      => 'Quotes arrive as a price for one piece of work. Entering them as they come means no adding up and dividing by percentages to make the budget match.',
+        'done'     => 'At least one budget line is a cost of a task (demo data not counted).',
+        'link'     => 'projects/',
+        'check'    => ['rows', 'project_budget_lines', 'task_id IS NOT NULL AND is_demo = 0'],
+    ],
+    [
         'id'       => 'projects.costs_by_account',
         'module'   => 'projects',
         'tier'     => 'extra',
