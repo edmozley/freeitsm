@@ -202,7 +202,10 @@ try {
     // Save only the analyst's new content to DB (not the assembled thread).
     // $attachments goes too: the same files buildEmailMessage() just sent, so
     // the ticket shows what the requester actually received.
-    saveSentEmail($conn, $ticketId, $mailbox, $to, $cc, $subject, $body, $attachments);
+    $sentId = saveSentEmail($conn, $ticketId, $mailbox, $to, $cc, $subject, $body, $attachments);
+    // GH #452: who sent it - on the message, and in the ticket's audit.
+    require_once __DIR__ . '/../../includes/reply_sender.php';
+    if ($ticketId) replySenderRecord($conn, (int)$sentId, (int)$ticketId, (int)$_SESSION['analyst_id'], (string)($mailbox['target_mailbox'] ?? 'email'));
 
     echo json_encode([
         'success' => true,

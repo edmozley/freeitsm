@@ -11,6 +11,7 @@ require_once '../../config.php';
 require_once '../../includes/functions.php';
 require_once '../../includes/tenancy.php';
 require_once '../../includes/messaging/messaging.php';
+require_once '../../includes/reply_sender.php';   // GH #452
 
 // Changes data: never on a GET, which a link on another site can send (csrf.php).
 csrfRequireWriteMethod();
@@ -95,6 +96,8 @@ try {
         $channel['channel_type'] ?? 'whatsapp',
         (int) $channel['id'],
     ]);
+    // GH #452: who sent it. A template is pre-approved word for word, so it never gets a name prefix.
+    replySenderRecord($conn, (int) $conn->lastInsertId(), $ticketId, (int) $_SESSION['analyst_id'], (string) ($channel['name'] ?? 'template'));
 
     $conn->prepare("UPDATE tickets SET updated_datetime = UTC_TIMESTAMP() WHERE id = ?")->execute([$ticketId]);
 

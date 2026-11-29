@@ -1206,6 +1206,8 @@ return [
         'is_active'             => 'TINYINT(1) NOT NULL DEFAULT 1',
         'created_datetime'      => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'last_inbound_datetime' => 'DATETIME NULL',
+        // GH #452: whether a reply starts with the analyst's name - none / name / name_team.
+        'reply_signature'       => "VARCHAR(10) NOT NULL DEFAULT 'none'",
     ],
 
     // Specific sender phone numbers mapped to a company (shared-intake channel
@@ -1556,6 +1558,9 @@ return [
         'thread_key'              => 'VARCHAR(255) NULL',
         // GH #432: an automatic reply (out-of-office) - see includes/email_auto_reply.php.
         'is_auto_reply'           => 'TINYINT(1) NOT NULL DEFAULT 0',
+        // GH #452: the analyst who sent this outbound message from a ticket. NULL for
+        // inbound mail and for what FreeITSM sends by itself. includes/reply_sender.php.
+        'sent_by_analyst_id'      => 'INT NULL',
         // Which channel this message arrived/left on. 'email' (default) leaves every
         // existing row and the email pipeline untouched; 'whatsapp' reuses this table.
         'channel'                 => 'VARCHAR(20) NOT NULL DEFAULT \'email\'',

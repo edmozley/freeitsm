@@ -1096,6 +1096,8 @@ body.ticket-popout .ticket-toolbar {
 
 .thread-direction-badge.inbound { background: #e3f2fd; color: var(--accent, #0078d4); }
 .thread-direction-badge.outbound { background: #e8f5e9; color: #28a745; }
+/* GH #452: the analyst who sent an outbound message. */
+.thread-sent-by { margin-left: 6px; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); }
 
 .thread-message-body {
     line-height: 1.6;

@@ -4961,6 +4961,8 @@ async function loadCorrespondenceThread(ticketId, isAuto = false) {
                         <span class="thread-direction-badge ${isOutbound ? 'outbound' : 'inbound'}">${escapeHtml(isOutbound ? t('tickets.reading_pane.badge_sent') : t('tickets.reading_pane.badge_received'))}</span>
                         <strong>${senderLabel(e.from_name, e.from_address, false)}</strong>
                         ${e.from_address && (addressWorthShowing(e.from_address) || !e.from_name) ? '&lt;' + escapeHtml(e.from_address) + '&gt; ' : ''}&mdash; ${formatFullDateTime(e.received_datetime)}
+                        ${/* GH #452: who sent it - the mailbox or the bot is only how it went. */''}
+                        ${isOutbound && e.sent_by_name ? `<span class="thread-sent-by">${escapeHtml(t('tickets.reading_pane.sent_by', { name: e.sent_by_name }))}</span>` : ''}
                         ${/* Split starts FROM a message, so the control belongs on the
                               message — not in the toolbar, where you would first have to
                               say which one. Revealed on hover: it is an occasional action

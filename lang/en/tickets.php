@@ -265,6 +265,7 @@ return [
 
         // Message-thread direction badges
         'badge_sent'          => 'Sent',
+        'sent_by'             => 'by {name}',   // GH #452: who sent an outbound message
         'badge_received'      => 'Received',
 
         // Attachment info bar (the yellow "this ticket has attachments" strip)
@@ -1856,6 +1857,12 @@ return [
                 'ingress_relay'            => 'Relay — a hosted relay forwards messages here',
                 'relay_secret'             => 'Relay shared secret',
                 'relay_secret_placeholder' => 'shared secret between the relay and this install',
+                // GH #452: whether a reply says who sent it.
+                'signature'                => 'Replies say who sent them',
+                'signature_none'           => 'No - the channel speaks for the team',
+                'signature_name'           => 'Start with the analyst\'s name',
+                'signature_name_team'      => 'Start with the analyst\'s name and the ticket\'s team',
+                'signature_hint'           => 'For example "Jane (Service Desk): Thanks, we are on it." Either way, the ticket records which analyst sent each reply. Templates are sent as approved, with no name.',
                 'active'                   => 'Active',
                 'webhook_hint_label'       => 'Webhook URL (paste into your provider)',
                 'provider_teams' => 'Microsoft Teams',

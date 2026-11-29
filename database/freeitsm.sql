@@ -2202,6 +2202,9 @@ CREATE TABLE IF NOT EXISTS `emails` (
     -- GH #432: an automatic reply (out-of-office, auto-responder), recognised by its
     -- headers. Kept on the ticket, but it never reopens, wakes or notifies.
     `is_auto_reply`         TINYINT(1) NOT NULL DEFAULT 0,
+    -- GH #452: the analyst who sent this outbound message from a ticket (email or chat).
+    -- NULL for inbound mail and for what FreeITSM sends by itself.
+    `sent_by_analyst_id`    INT NULL,
     -- Which channel this message arrived/left on. 'email' (default) keeps every
     -- existing row and the email pipeline unchanged; 'whatsapp' reuses this same
     -- table so the reading-pane thread, threading and attachments work for free.
@@ -2302,6 +2305,8 @@ CREATE TABLE IF NOT EXISTS `messaging_channels` (
     `is_active`             TINYINT(1) NOT NULL DEFAULT 1,
     `created_datetime`      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `last_inbound_datetime` DATETIME NULL,
+    -- GH #452: whether a chat reply starts with the analyst's name: none / name / name_team.
+    `reply_signature`       VARCHAR(10) NOT NULL DEFAULT 'none',
     PRIMARY KEY (`id`),
     KEY `ix_messaging_channels_tenant_id` (`tenant_id`),
     CONSTRAINT `fk_messaging_channels_tenant` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE SET NULL

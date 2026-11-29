@@ -3465,6 +3465,17 @@ function renderOversizeFields(string $px, bool $withLimits): void
                         <input type="text" id="channelRelaySecret" placeholder="<?php echo htmlspecialchars(t('tickets.settings.modals.channel.relay_secret_placeholder')); ?>">
                     </div>
 
+                    <?php /* GH #452: the bot speaks for the team, or a person signs the reply. */ ?>
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label for="channelSignature"><?php echo htmlspecialchars(t('tickets.settings.modals.channel.signature')); ?></label>
+                        <select id="channelSignature">
+                            <option value="none"><?php echo htmlspecialchars(t('tickets.settings.modals.channel.signature_none')); ?></option>
+                            <option value="name"><?php echo htmlspecialchars(t('tickets.settings.modals.channel.signature_name')); ?></option>
+                            <option value="name_team"><?php echo htmlspecialchars(t('tickets.settings.modals.channel.signature_name_team')); ?></option>
+                        </select>
+                        <small class="form-hint"><?php echo htmlspecialchars(t('tickets.settings.modals.channel.signature_hint')); ?></small>
+                    </div>
+
                     <div class="form-group" style="grid-column: span 2;">
                         <label><input type="checkbox" id="channelActive" checked> <?php echo htmlspecialchars(t('tickets.settings.modals.channel.active')); ?></label>
                     </div>
@@ -5598,6 +5609,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             document.getElementById('channelPhone').value = channel ? (channel.phone_number || '') : '';
             document.getElementById('channelIngress').value = channel ? (channel.ingress_mode || 'direct') : 'direct';
             document.getElementById('channelActive').checked = channel ? !!channel.is_active : true;
+            document.getElementById('channelSignature').value = (channel && channel.reply_signature) || 'none';   // GH #452
             // Secrets are write-only; show a masked placeholder on edit if configured.
             const mask = (channel && channel.has_credentials) ? '********' : '';
             ['channelAuthToken','channelAccessToken','channelAppSecret','channelBotToken','channelTeamsAppSecret','channelMmBotToken'].forEach(idv => document.getElementById(idv).value = mask);
@@ -5715,6 +5727,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 mm_bot_token: document.getElementById('channelMmBotToken').value,
                 tenant_id: document.getElementById('channelCompany').value || null,
                 is_active: document.getElementById('channelActive').checked,
+                reply_signature: document.getElementById('channelSignature').value,   // GH #452
                 account_sid: document.getElementById('channelAccountSid').value.trim(),
                 auth_token: document.getElementById('channelAuthToken').value,
                 phone_number_id: document.getElementById('channelPhoneNumberId').value.trim(),

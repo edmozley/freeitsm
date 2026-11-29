@@ -10,6 +10,7 @@ require_once '../../includes/ticket_numbering.php';
 require_once '../../includes/tenancy.php';
 require_once '../../includes/messaging/messaging.php';
 require_once '../../includes/email_auto_reply.php';
+require_once '../../includes/reply_sender.php';   // GH #452
 
 header('Content-Type: application/json');
 
@@ -40,7 +41,9 @@ try {
     // GH #432: is_auto_reply once Database Verify has added it (0 until then).
     $sql = "SELECT id, from_address, from_name, to_recipients, cc_recipients, received_datetime, subject,
                    body_content, body_type, direction, channel, "
-                   . (emailAutoReplyReady($conn) ? "is_auto_reply" : "0 AS is_auto_reply") . "
+                   . (emailAutoReplyReady($conn) ? "is_auto_reply" : "0 AS is_auto_reply")
+                   // GH #452: who sent an outbound message from the ticket (NULL = FreeITSM itself, or before this was kept).
+                   . (replySenderReady($conn) ? ", (SELECT a.full_name FROM analysts a WHERE a.id = emails.sent_by_analyst_id) AS sent_by_name" : ", NULL AS sent_by_name") . "
             FROM emails
             WHERE ticket_id = ?
             ORDER BY received_datetime ASC";
