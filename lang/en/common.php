@@ -805,6 +805,16 @@ return [
         ],
     ],
 
+    // GH #398: per-company tables list only the companies with their own setting.
+    'company_overrides' => [
+        'add_placeholder' => 'Give a company its own setting - type its name',
+        'add'             => 'Add',
+        'remove'          => 'Remove',
+        'others'          => 'Every other company ({n}) follows the setting above.',
+        'none'            => 'Every company follows the setting above.',
+        'not_found'       => 'No company by that name, or it already has its own setting.',
+    ],
+
     // GH #430: the history timeline - a task's History and a ticket's Audit (assets/js/history-timeline.js).
     'history' => [
         'title'      => 'History',
