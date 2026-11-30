@@ -1987,7 +1987,8 @@ function kbToggleOne(id) {
  */
 function kbCheckboxClick(e, id) {
     e.stopPropagation();            // the card underneath opens the article
-    e.preventDefault();             // we set `checked` ourselves, from the Set
+    // TRAP: cancelling an input click restores its old checked state after we repaint it.
+    if (e.target.tagName !== 'INPUT') e.preventDefault(); // a label click must not activate the input again
     if (e.shiftKey) kbSelectRangeTo(id, { add: true });
     else kbToggleOne(id);
 }
