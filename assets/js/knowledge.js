@@ -49,6 +49,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     initTinyMCE();
     initTagInput();
+    initSidebarResize();
     loadSidebarModePreference();
 
     // Auto-open AI chat if redirected from Settings/Review
@@ -459,6 +460,63 @@ function initTagInput() {
 // the .sidebar-hover class on .knowledge-container. Pattern mirrors the
 // Process Mapper module (#324). Set under Knowledge → Settings → Left panel.
 const KB_SIDEBAR_MODE_KEY = 'knowledge_sidebar_mode';
+
+/** Sizes the folder panel without reloading its contents; follows the ticket-table divider. */
+function initSidebarResize() {
+    const container = document.querySelector('.knowledge-container');
+    const splitter = document.getElementById('kbSidebarResize');
+    if (!container || !splitter) return;
+    const storageKey = 'knowledge_sidebar_width';
+    let preferredWidth = 280, drag = null;
+    // TRAP: blocked browser storage must not disable the panel or its resize control.
+    try {
+        const saved = Number(localStorage.getItem(storageKey));
+        if (Number.isFinite(saved) && saved >= 200 && saved <= 560) preferredWidth = saved;
+    } catch (e) { /* keep the default for this visit */ }
+    const maximum = () => Math.max(200, Math.min(560, Math.floor(container.clientWidth / 2)));
+    const clamp = width => Math.round(Math.max(200, Math.min(maximum(), width)));
+    const stop = () => {
+        if (!drag) return;
+        const id = drag.id;
+        drag = null;
+        container.classList.remove('kb-sidebar-resizing');
+        if (splitter.hasPointerCapture(id)) splitter.releasePointerCapture(id);
+    };
+    const layout = () => {
+        const width = clamp(preferredWidth);
+        container.style.setProperty('--kb-sidebar-width', width + 'px');
+        splitter.setAttribute('aria-valuemin', '200');
+        splitter.setAttribute('aria-valuemax', String(maximum()));
+        splitter.setAttribute('aria-valuenow', String(width));
+        if (!matchMedia('(min-width: 769px)').matches) stop();
+    };
+    const setWidth = width => {
+        preferredWidth = clamp(width);
+        layout();
+        try { localStorage.setItem(storageKey, String(preferredWidth)); } catch (e) { /* kept for this visit */ }
+    };
+    splitter.addEventListener('keydown', event => {
+        const current = Number(splitter.getAttribute('aria-valuenow'));
+        const widths = {ArrowLeft: current - 24, ArrowRight: current + 24, Home: 200, End: maximum()};
+        if (!(event.key in widths)) return;
+        event.preventDefault();
+        setWidth(widths[event.key]);
+    });
+    splitter.addEventListener('pointerdown', event => {
+        if (event.button !== 0 || drag) return;
+        drag = {id: event.pointerId, x: event.clientX, width: Number(splitter.getAttribute('aria-valuenow'))};
+        splitter.setPointerCapture(event.pointerId);
+        container.classList.add('kb-sidebar-resizing');
+        event.preventDefault();
+    });
+    splitter.addEventListener('pointermove', event => {
+        if (drag && event.pointerId === drag.id) setWidth(drag.width + event.clientX - drag.x);
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => splitter.addEventListener(type, stop));
+    window.addEventListener('blur', stop);
+    new ResizeObserver(layout).observe(container);
+    layout();
+}
 
 /**
  * WHERE you browse folders. Per analyst, like the sidebar mode above.

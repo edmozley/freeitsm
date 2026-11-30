@@ -45,6 +45,8 @@ return [
         'new_article_tip'    => 'New article',
         'recycle_bin'        => 'Recycle Bin',
         'no_tags'            => 'No tags yet',
+        'resize'            => 'Sidebar width',
+        'resize_hint'       => 'Drag to resize, or use the Left and Right arrow keys',
     ],
 
     'list' => [
