@@ -560,10 +560,11 @@ function applyLayout(save) {
 
 /**
  * Switches the main pane to another layout; tree and details reset to "All articles" and reload the
- * unfiltered list before applying.
+ * unfiltered list before applying, and leaving the tree reloads too (GH #473).
  */
 function setLayout(mode) {
     if (!['list', 'cards', 'tree', 'details'].includes(mode)) return;
+    const leavingTree = kbLayout === 'tree' && mode !== 'tree';
     kbLayout = mode;
     // The tree draws the WHOLE shape, so it needs every folder's articles rather
     // than the one folder currently selected. Reload unfiltered when switching
@@ -571,6 +572,12 @@ function setLayout(mode) {
     if (mode === 'tree' || mode === 'details') {
         activeFolder = '';
         renderBreadcrumb();
+        loadArticles(document.getElementById('articleSearch').value, activeTagFilters).then(() => applyLayout(true));
+        return;
+    }
+    // GH #473: the tree loaded every article in the knowledge base. List and Cards show only the
+    // current folder's (the top level at "All articles"), so reload rather than draw the tree's set.
+    if (leavingTree) {
         loadArticles(document.getElementById('articleSearch').value, activeTagFilters).then(() => applyLayout(true));
         return;
     }
@@ -639,10 +646,12 @@ function renderDetailsLayout() {
              data-folder="${f.id}"
              oncontextmenu="kbContextMenu(event, 'folder', ${f.id}, ${jsAttr(f.name)})">
             <span></span>
-            <span class="kb-details-name">📁 ${escapeHtml(f.name)}${Number(f.inherits) === 0 ? ' 🔒' : ''}</span>
+            <span class="kb-details-name">📁 ${escapeHtml(f.name)}${Number(f.inherits) === 0 ? ' 🔒' : ''}
+                <span class="kb-folder-count">${f.article_count} ${escapeHtml(window.t(
+                    f.article_count === 1 ? 'knowledge.folders.item_one' : 'knowledge.folders.items'))}</span></span>
             <span class="kb-details-author">—</span>
             <span class="kb-details-date">—</span>
-            <span class="kb-details-tags">${f.article_count}</span>
+            <span class="kb-details-tags"></span>
         </div>`).join('');
 
     const articleRows = rows.map(a => `
