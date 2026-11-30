@@ -2331,10 +2331,20 @@ function renderArticleList() {
 }
 
 // Debounced search
-function debounceSearch() {
+let kbSearchedFor = '';
+function debounceSearch(e) {
     clearTimeout(searchTimeout);
+    const enter = !!(e && e.key === 'Enter');
     searchTimeout = setTimeout(() => {
-        loadArticles(document.getElementById('articleSearch').value, activeTagFilters);
+        const value = document.getElementById('articleSearch').value;
+        // GH #475: a search from an open article shows its results, as a folder click does (#250).
+        // Only a changed search or Enter: Tab or an arrow key landing in the box keeps the article.
+        // TRAP: an open editor stays visible, so an unsaved draft is not hidden.
+        if ((enter || value !== kbSearchedFor) && document.getElementById('articleDetailView').style.display === 'block') {
+            showView('list');
+        }
+        kbSearchedFor = value;
+        loadArticles(value, activeTagFilters);
     }, 300);
 }
 

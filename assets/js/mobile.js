@@ -1142,7 +1142,7 @@
         window.addEventListener('popstate', function () { hideSheet(); });
 
         /* The search box is MOVED, not copied — `#articleSearch` keeps its id
-           and its inline `onkeyup="debounceSearch()"`, so the module's own
+           and its inline `onkeyup="debounceSearch(event)"`, so the module's own
            search keeps working with no rewiring. Its now-empty section in the
            sidebar is marked rather than found by position. */
         function sidebarIntoPlace() {

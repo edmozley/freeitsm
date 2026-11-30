@@ -81,7 +81,7 @@ $sidebarHoverClass = $sidebarMode === 'hover' ? ' sidebar-hover' : '';
             <div class="sidebar-section">
                 <h3><?php echo htmlspecialchars(t('knowledge.sidebar.search_heading')); ?></h3>
                 <div class="search-box">
-                    <input type="text" id="articleSearch" placeholder="<?php echo htmlspecialchars(t('knowledge.sidebar.search_placeholder')); ?>" onkeyup="debounceSearch()">
+                    <input type="text" id="articleSearch" placeholder="<?php echo htmlspecialchars(t('knowledge.sidebar.search_placeholder')); ?>" onkeyup="debounceSearch(event)">
                 </div>
             </div>
             <!-- Folders. One tree and one list is what Explorer actually is;
@@ -582,7 +582,7 @@ $sidebarHoverClass = $sidebarMode === 'hover' ? ' sidebar-hover' : '';
     <script src="../assets/js/project-links.js?v=1"></script>
     <script src="../assets/js/safe-html.js?v=4"></script>   <!-- article bodies are cleaned before display -->
     <script src="../assets/js/kb-article-link-picker.js?v=1"></script>
-    <script src="../assets/js/knowledge.js?v=78"></script>
+    <script src="../assets/js/knowledge.js?v=79"></script>
     <!-- Prism.js for code syntax highlighting when viewing articles -->
     <script src="../assets/js/vendor/prism.min.js?v=1.30.0"></script>
     <script src="../assets/js/vendor/prism-powershell.min.js"></script>
