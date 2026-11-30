@@ -1000,7 +1000,13 @@ function selectFolder(value, revealInTree = false) {
         renderBreadcrumb();
         if (revealInTree) {
             const row = document.querySelector('#articleList .kb-tree-folder.active');
-            if (row) row.scrollIntoView({ block: 'nearest' });
+            if (row) {
+                const bounds = row.getBoundingClientRect();
+                const viewport = row.closest('.knowledge-main').getBoundingClientRect();
+                if (bounds.top < viewport.top || bounds.bottom > viewport.bottom) {
+                    row.scrollIntoView({ block: 'start' });
+                }
+            }
         }
         return;
     }

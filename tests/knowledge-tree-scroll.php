@@ -2,7 +2,7 @@
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
 /**
- * Selecting inside the whole tree keeps its position; the sidebar reveals its folder.
+ * Selecting inside the whole tree keeps its position; the sidebar reveals hidden folders at the top.
  * Runs the shipped navigation, loaders and renderers with real CSS in Chrome.
  * Only API responses are held back, so the browser lays out the loading state.
  * No database, settings or real article data are used.
@@ -63,11 +63,12 @@ const checks = [], check = (label, pass, detail) => checks.push({label, pass: !!
         renderArticleList();
         const main = document.querySelector('.knowledge-main');
         const sidebar = document.querySelector('.knowledge-sidebar');
-        for (const [label, selector, id, reveal] of [
-            ['main tree', '#articleList [data-folder="60"]', '60', false],
-            ['sidebar', '#kbFolderTree [data-folder="65"] .kb-folder-name', '65', true]
+        for (const [label, selector, id, reveal, scroll] of [
+            ['main tree', '#articleList [data-folder="60"]', '60', false, 1200],
+            ['sidebar below', '#kbFolderTree [data-folder="60"] .kb-folder-name', '60', true, 1200],
+            ['sidebar above', '#kbFolderTree [data-folder="35"] .kb-folder-name', '35', true, 3000]
         ]) {
-            main.scrollTop = 1200;
+            main.scrollTop = scroll;
             sidebar.scrollTop = 800;
             const target = document.querySelector(selector);
             target.scrollIntoView({block: 'center'});
@@ -96,6 +97,17 @@ const checks = [], check = (label, pass, detail) => checks.push({label, pass: !!
             check(label + ': breadcrumb and all articles remain',
                 document.getElementById('kbBreadcrumb').textContent.includes('ZZ Folder ' + id)
                 && document.querySelectorAll('#articleList [data-article]').length === fixtureArticles.length);
+            if (reveal) {
+                const row = document.querySelector('#articleList [data-folder="' + id + '"]');
+                const offset = row.getBoundingClientRect().top - main.getBoundingClientRect().top;
+                check(label + ': hidden folder is aligned to the top', Math.abs(offset) <= 1, offset);
+                row.scrollIntoView({block: 'center'});
+                await frames();
+                const visiblePosition = main.scrollTop;
+                target.click();
+                await frames();
+                check(label + ': already visible folder does not move the pane', Math.abs(main.scrollTop - visiblePosition) <= 1);
+            }
         }
         check('root article count is retained', document.querySelector('#kbFolderTree [data-folder=""] .kb-folder-count').textContent === '81');
         const reload = loadArticles('ZZ', [7]);
