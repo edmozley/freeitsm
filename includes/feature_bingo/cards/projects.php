@@ -158,6 +158,18 @@ return [
         'check'    => ['rows', 'report_packs', "design LIKE '%\"handler\":\"projects.%'"],
     ],
     [
+        'id'       => 'projects.report_gantt',
+        'module'   => 'projects',
+        'tier'     => 'extra',
+        'category' => 'insight',
+        'title'    => 'A project timeline in a report pack',
+        'what'     => 'A Report Pack with the Project timeline (Gantt) block - every project as a bar from start to finish, with its stages, tasks and milestones, and a line at today.',
+        'why'      => 'One page shows the board how the year\'s projects overlap, which are running late and what finishes next.',
+        'done'     => 'At least one report pack has a Project timeline block.',
+        'link'     => 'reporting/packs/',
+        'check'    => ['rows', 'report_packs', "design LIKE '%\"handler\":\"projects.gantt\"%'"],
+    ],
+    [
         'id'       => 'projects.announce',
         'module'   => 'projects',
         'tier'     => 'extra',
