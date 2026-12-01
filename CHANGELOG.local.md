@@ -14,6 +14,18 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3272 | Files | Feature | Make available offline: with S3 storage, chosen files and folders keep a copy on the server, made by a background job within an administrator's limit, with ticks in the list, a line in Properties and a Storage tab section; the storage folder is created with its deny rules before the first copy (GH #285, PR #488 by @cloudcogsio). |
+| 3271 | Knowledge | Fix | A folder whose only articles are in the Recycle Bin can be deleted; it is hidden rather than removed (knowledge_folders.is_deleted), so restoring an article brings its folder path back with its permissions, and installs keep working before Database Verification adds the column (PR #492 by @Dr4inder). |
+| 3270 | Knowledge | Feature | The folder panel can be resized by dragging its edge or with the arrow keys, remembered in the browser; the width is saved when the drag ends (PR #471 by @Dr4inder). |
+| 3269 | Knowledge | Feature | Delete on an article's right-click menu sends it to the Recycle Bin, for one article or a selection (PR #491 by @Dr4inder). |
+| 3268 | Knowledge | Fix | Esc closes the Knowledge dialogs (GH #476, PR #485 by @Dr4inder). |
+| 3267 | Knowledge | Fix | Searching while an article is open shows the results instead of leaving the article on screen (GH #475, PR #484 by @Dr4inder). |
+| 3266 | Knowledge | Fix | Leaving the Tree view reloads the list for the view you switch to, and the Details view shows a folder's count beside its name rather than under Tags (GH #473, PR #483 by @Dr4inder). |
+| 3265 | Knowledge | Fix | A folder's count includes everything in its subfolders, so a folder holding only subfolders no longer shows 0 (GH #472, PR #482 by @Dr4inder). |
+| 3264 | Knowledge | Fix | The Tree view keeps its scroll position when you pick a folder, and choosing a folder in the sidebar, Up a level or the breadcrumb scrolls the tree to it (PR #461 by @Dr4inder). |
+| 3263 | Knowledge | Fix | Article checkboxes stay in step with the selection, so a tick never disagrees with what is actually selected (PR #462 by @Dr4inder). |
+| 3262 | Tasks | Feature | REST API: GET /tasks/{id}/history returns a task's history, behind its own task_history.read permission like the ticket, problem and change audit endpoints (GH #438, PR #457 by @cloudcogsio). |
+| 3261 | Notifications | Improvement | The notification bell stays open while you clear notifications one by one, keyboard focus moves to the next row (or the bell when the list is empty), and a jump link takes you to the end of a long list, smoothly unless reduced motion is on (GH #439, PR #455 by @cloudcogsio). |
 
 
 

@@ -11,7 +11,7 @@ require __DIR__ . '/support/ticket-workspace-browser.php';
 
 $source = file_get_contents(dirname(__DIR__) . '/assets/js/knowledge.js');
 $code = '';
-foreach (['renderArticleList', 'renderDetailsLayout', 'renderTreeLayout', 'renderFolderRows', 'folderTotal',
+foreach (['renderArticleList', 'renderDetailsLayout', 'renderTreeLayout', 'renderFolderRows', 'folderChildren', 'folderTotal',
           'kbContextMenu', 'closeContextMenu', 'kbRowIsShortcut', 'kbSelectBox',
           'kbRenderSelection', 'renderBulkBar', 'kbRenderBulkFolders', 'escapeHtml', 'jsAttr'] as $name) {
     if (!preg_match('/^function ' . preg_quote($name, '/') . '\([^\n]*\).*?^\}/ms', $source, $match)) {

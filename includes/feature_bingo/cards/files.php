@@ -164,4 +164,17 @@ return [
         'link'     => 'files/settings/?tab=thumbnails',
         'check'    => ['rows', 'files_thumbnails', "status = 'ready'"],
     ],
+    [
+        // GH #285 / PR #488 (@cloudcogsio)
+        'id'       => 'files.offline_copies',
+        'module'   => 'files',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'Files kept on the server as well as in S3',
+        'what'     => 'Right-click a file or folder and choose Make available offline: a copy is kept on the FreeITSM server and read first, so it opens faster and still opens while S3 cannot be reached. Only used when Files is stored in S3-compatible storage.',
+        'why'      => 'The runbook, the network diagram or the DR plan opens even when the storage provider is down - which is exactly when it is needed.',
+        'done'     => 'Something has been made available offline.',
+        'link'     => 'files/',
+        'check'    => ['rows', 'files_offline', 'excluded = 0'],
+    ],
 ];
