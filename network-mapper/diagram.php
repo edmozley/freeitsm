@@ -661,6 +661,33 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             font: inherit; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #6b7280);
         }
         .nm-layers-add:hover { color: var(--text, #111827); border-color: var(--nm-accent, #06b6d4); }
+        /* Discussion #434: the background - its section in Layers, the dialog, the Adjust bar */
+        .nm-layer-row.is-bg .nm-layer-name::after { content: attr(data-tag); margin-left: 6px; font-size: var(--font-size-xs, 11px); color: var(--text-dim, #6b7280); }
+        .nm-bg-section { border-top: 1px solid var(--border, #e5e7eb); margin-top: 6px; padding: 6px 12px 2px; }
+        .nm-bg-section-title { font-size: var(--font-size-xs, 11px); font-weight: 600; color: var(--text-dim, #6b7280); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+        .nm-bg-section-btns { display: flex; gap: 6px; flex-wrap: wrap; }
+        .nm-bg-intro { margin: 0 0 12px; color: var(--text-dim, #6b7280); font-size: var(--font-size-sm, 12px); line-height: 1.5; }
+        .nm-bg-block { margin-bottom: 14px; }
+        .nm-bg-label { display: block; font-weight: 600; margin-bottom: 4px; font-size: var(--font-size-sm, 12px); }
+        .nm-bg-hint { color: var(--text-dim, #6b7280); font-size: var(--font-size-xs, 11px); margin-top: 4px; }
+        .nm-bg-pdf { display: none; align-items: center; gap: 8px; margin-top: 8px; font-size: var(--font-size-sm, 12px); }
+        .nm-bg-pdf.open { display: flex; }
+        .nm-bg-pdf input { width: 70px; }
+        .nm-bg-status { min-height: 18px; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #6b7280); }
+        .nm-bg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; max-height: 260px; overflow-y: auto;
+            border: 1px solid var(--border, #e5e7eb); border-radius: 4px; background: var(--surface-2, #fafbfc); padding: 6px; }
+        .nm-bg-thumb { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px; border: 1px solid transparent; border-radius: 4px;
+            background: var(--surface, #fff); cursor: pointer; font: inherit; font-size: var(--font-size-xs, 11px); color: var(--text, #111827); }
+        .nm-bg-thumb:hover { border-color: var(--nm-accent, #06b6d4); }
+        .nm-bg-thumb img { width: 100%; height: 64px; object-fit: contain; }
+        .nm-bg-thumb span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+        .nm-bg-bar { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+            max-width: calc(100% - 20px); padding: 6px 10px; background: var(--surface, #fff); border: 1px solid var(--nm-accent, #06b6d4); border-radius: 8px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.15); font-size: var(--font-size-sm, 12px); }
+        .nm-bg-bar strong { color: var(--text, #111827); }
+        .nm-bg-bar .nm-bg-bar-hint { color: var(--text-dim, #6b7280); font-size: var(--font-size-xs, 11px); }
+        .nm-bg-bar label { display: inline-flex; align-items: center; gap: 4px; }
+        .nm-editor.is-presenting .nm-bg-bar { display: none; }
         .nm-layers-hint { font-size: var(--font-size-xs, 11px); color: var(--text-dim, #6b7280); padding: 6px 12px 4px; line-height: 1.4; }
         .nm-layers-count { display: inline-block; min-width: 16px; margin-left: 5px; padding: 0 5px; border-radius: 999px; background: var(--border, #e5e7eb); font-size: var(--font-size-xs, 11px); }
         /* GH #433: right-click menus */
@@ -2106,6 +2133,36 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         </div>
     </div>
 
+    <!-- Discussion #434: a background picture for the page -->
+    <div class="nm-modal-overlay" id="bgModal">
+        <div class="nm-modal nm-modal-wide">
+            <div class="nm-modal-header"><?php echo htmlspecialchars(t('network-mapper.background.title')); ?></div>
+            <div class="nm-modal-body">
+                <p class="nm-bg-intro"><?php echo htmlspecialchars(t('network-mapper.background.intro')); ?></p>
+                <div class="nm-bg-block">
+                    <span class="nm-bg-label"><?php echo htmlspecialchars(t('network-mapper.background.upload')); ?></span>
+                    <input type="file" id="bgFile" accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,.pdf" style="display:none" onchange="NM.onBackgroundFile(this)">
+                    <button type="button" class="nm-btn secondary" onclick="document.getElementById('bgFile').click()"><?php echo htmlspecialchars(t('network-mapper.background.choose_file')); ?></button>
+                    <div class="nm-bg-hint"><?php echo htmlspecialchars(t('network-mapper.background.upload_hint')); ?></div>
+                    <div class="nm-bg-pdf" id="bgPdfRow">
+                        <label for="bgPdfPage"><?php echo htmlspecialchars(t('network-mapper.background.pdf_page')); ?></label>
+                        <input type="number" id="bgPdfPage" min="1" value="1">
+                        <span id="bgPdfCount"></span>
+                        <button type="button" class="nm-btn" onclick="NM.useBackgroundPdfPage()"><?php echo htmlspecialchars(t('network-mapper.background.use_page')); ?></button>
+                    </div>
+                    <div class="nm-bg-status" id="bgStatus" aria-live="polite"></div>
+                </div>
+                <div class="nm-bg-block">
+                    <span class="nm-bg-label"><?php echo htmlspecialchars(t('network-mapper.background.or_pick')); ?></span>
+                    <div class="nm-bg-grid" id="bgGrid"></div>
+                </div>
+            </div>
+            <div class="nm-modal-actions">
+                <button class="nm-btn secondary" onclick="NM.closeBackground()"><?php echo htmlspecialchars(t('common.cancel')); ?></button>
+            </div>
+        </div>
+    </div>
+
     <!-- Per-node icon picker modal (opened from the detail panel) -->
     <div class="nm-modal-overlay" id="iconPickerModal">
         <div class="nm-modal nm-modal-wide">
@@ -2273,7 +2330,8 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
     <script src="../assets/js/save-to-files.js?v=3"></script>
     <script>window.NM_CMDB = <?php echo $nmCmdb ? 'true' : 'false'; ?>; window.NM_CMDB_OFF = <?php echo json_encode(moduleIsEnabled(connectToDatabase(), 'cmdb') ? '' : moduleDisabledMessage('cmdb')); ?>;   // GH #217</script>
     <script src="../assets/js/network-mapper-shapes.js?v=2"></script>   <!-- GH #433: shape library -->
-    <script src="../assets/js/network-mapper.js?v=23"></script>
+    <script src="../assets/js/network-mapper-background.js?v=1"></script>   <!-- discussion #434: PDF page + big pictures, in the browser -->
+    <script src="../assets/js/network-mapper.js?v=24"></script>
     <script>
         NM.init(<?php echo $diagramId; ?>);
 

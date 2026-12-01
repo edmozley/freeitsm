@@ -1167,6 +1167,19 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 ## Published
 
+### 5.14.0 - 30 November 2026
+
+| ID   | Module            | Type        | Description |
+|------|-------------------|-------------|-------------|
+| 3260 | Reporting | Feature | Report Packs: a Project timeline (Gantt) block - each project as a bar from start to finish in its health colour, optionally with its stages and tasks beneath it, milestones as marks and a line at today, fitted to the projects or to the pack's period, running onto further pages with the months repeated (new 'gantt' block kind in the layout engine, so the screen and the PDF match). |
+| 3259 | Projects | Improvement | The REST API's budget lines carry task_id and task (read and write, PATCH keeps it when left out), and the MCP budget answer names the task a line is a cost of. |
+| 3258 | Projects | Feature | Costs on tasks: a budget line can be the cost of one task (project_budget_lines.task_id), entered from the Plan tab (+ cost) or the line's new A cost of field; the Plan tab shows each task's cost and each lane's total, the Budget tab groups the lines by stage with subtotals, and a task that leaves the project or is deleted leaves its cost behind as a cost of the whole project. |
+| 3257 | Network Mapper | Improvement | Dragging a picture's corner keeps its proportions, with Shift to stretch; the side handles still stretch one way (discussion #434). |
+| 3256 | Network Mapper | Feature | A background picture per diagram page - a floor plan, site map or rack photo from a picture, one page of a PDF (drawn in the browser) or My images - on its own Background layer kept at the bottom and locked, with Adjust background (move, opacity, Fit, Original, Remove, Done) and big pictures made smaller in the browser to fit any upload limit; network_diagram_layers.is_background, also in the REST API (discussion #434). |
+| 3255 | Workflows | Improvement | Send email decides whether a body is HTML from the template rather than the finished email, so text a merge code brings in can no longer turn a plain-text email into HTML (discussion #451). |
+| 3254 | Self-service | Fix | A portal reply fired ticket.reply_received inside its database transaction, so a workflow could not yet see the reply it was told about; it now fires after the commit (discussion #451). |
+| 3253 | Workflows | Feature | The requester replies to a ticket gives a workflow the reply itself - {{reply.new_text}} (without the quoted emails), {{reply.body}}, {{reply.from}}, {{reply.from_name}}, {{reply.received}}, {{reply.subject}} and {{reply.has_attachments}} - loaded only when used, kept out of the run history, blank on a confidential ticket except in Send email (discussion #451). |
+
 ### 5.13.0 - 29 November 2026
 
 | ID   | Module            | Type        | Description |

@@ -3515,6 +3515,8 @@ try {
         ['project_budget_lines', 'fk_pbl_project', "ALTER TABLE project_budget_lines ADD CONSTRAINT fk_pbl_project FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE"],
         ['project_budget_lines', 'fk_pbl_contract', "ALTER TABLE project_budget_lines ADD CONSTRAINT fk_pbl_contract FOREIGN KEY (contract_id) REFERENCES contracts (id) ON DELETE SET NULL"],
         ['project_budget_lines', 'fk_pbl_cost_centre', "ALTER TABLE project_budget_lines ADD CONSTRAINT fk_pbl_cost_centre FOREIGN KEY (cost_centre_id) REFERENCES cost_centres (id) ON DELETE SET NULL"],
+        // A cost on a task: deleting the task keeps the money in the budget, as a cost of the whole project.
+        ['project_budget_lines', 'fk_pbl_task', "ALTER TABLE project_budget_lines ADD CONSTRAINT fk_pbl_task FOREIGN KEY (task_id) REFERENCES tasks (id) ON DELETE SET NULL"],
         // #282 slice 2: a line's accounts go with the line; an account in use cannot go (AccountsService refuses first).
         ['project_budget_line_accounts', 'fk_pbla_line', "ALTER TABLE project_budget_line_accounts ADD CONSTRAINT fk_pbla_line FOREIGN KEY (line_id) REFERENCES project_budget_lines (id) ON DELETE CASCADE"],
         ['project_budget_line_accounts', 'fk_pbla_account', "ALTER TABLE project_budget_line_accounts ADD CONSTRAINT fk_pbla_account FOREIGN KEY (account_id) REFERENCES accounts (id) ON DELETE RESTRICT"],

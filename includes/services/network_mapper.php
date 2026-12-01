@@ -284,8 +284,9 @@ class NetworkMapperService
             // ...and the pages and layers they sit on.
             $conn->prepare("INSERT INTO network_diagram_pages (diagram_id, page_key, name, sort) SELECT ?, page_key, name, sort FROM network_diagram_pages WHERE diagram_id = ?")
                  ->execute([$newId, $parentId]);
-            $conn->prepare("INSERT INTO network_diagram_layers (diagram_id, page_key, layer_key, name, sort, visible, locked)
-                            SELECT ?, page_key, layer_key, name, sort, visible, locked FROM network_diagram_layers WHERE diagram_id = ?")
+            $bgCol = self::backgroundReady($conn) ? ', is_background' : '';   // discussion #434
+            $conn->prepare("INSERT INTO network_diagram_layers (diagram_id, page_key, layer_key, name, sort, visible, locked$bgCol)
+                            SELECT ?, page_key, layer_key, name, sort, visible, locked$bgCol FROM network_diagram_layers WHERE diagram_id = ?")
                  ->execute([$newId, $parentId]);
             NetworkArticleService::copyRelated($conn, $parentId, $newId);   // GH #433: related articles
             $conn->commit();
@@ -602,8 +603,9 @@ class NetworkMapperService
 
     /**
      * GH #433: replaces a diagram's pages and their layers. pages: [{page_key, name, sort}];
-     * layers: [{page_key, layer_key, name, sort, visible, locked}]. At least one page; a layer
-     * for a page that is not in the list is dropped. Names are trimmed to 100 characters.
+     * layers: [{page_key, layer_key, name, sort, visible, locked, is_background}]. At least one
+     * page; a layer for a page that is not in the list is dropped. Names are trimmed to 100
+     * characters. Only the first is_background layer on a page keeps it (discussion #434).
      *
      * @param int $diagramId  the diagram
      * @param array $pagesIn  the pages (untrusted)
@@ -631,8 +633,12 @@ class NetworkMapperService
         foreach ($pages as $key => [$name, $sort]) {
             $insP->execute([$diagramId, $key, $name, $sort]);
         }
-        $insL = $conn->prepare("INSERT INTO network_diagram_layers (diagram_id, page_key, layer_key, name, sort, visible, locked) VALUES (?, ?, ?, ?, ?, ?, ?)");
+        // Discussion #434: is_background, once Database Verification has added it - at most one per page.
+        $bgReady = self::backgroundReady($conn);
+        $insL = $conn->prepare("INSERT INTO network_diagram_layers (diagram_id, page_key, layer_key, name, sort, visible, locked"
+                             . ($bgReady ? ', is_background' : '') . ") VALUES (?, ?, ?, ?, ?, ?, ?" . ($bgReady ? ', ?' : '') . ")");
         $seen = [];
+        $bgPage = [];
         foreach (array_values($layersIn) as $i => $l) {
             if (!is_array($l)) continue;
             $pk = self::keyOf($l['page_key'] ?? 0);
@@ -640,9 +646,26 @@ class NetworkMapperService
             if (!isset($pages[$pk]) || isset($seen["$pk:$lk"])) continue;
             $seen["$pk:$lk"] = true;
             $name = mb_substr(trim((string)($l['name'] ?? '')), 0, 100);
-            $insL->execute([$diagramId, $pk, $lk, $name !== '' ? $name : 'Layer ' . ($lk + 1), (int)($l['sort'] ?? $i),
-                            !isset($l['visible']) || $l['visible'] ? 1 : 0, !empty($l['locked']) ? 1 : 0]);
+            $vals = [$diagramId, $pk, $lk, $name !== '' ? $name : 'Layer ' . ($lk + 1), (int)($l['sort'] ?? $i),
+                     !isset($l['visible']) || $l['visible'] ? 1 : 0, !empty($l['locked']) ? 1 : 0];
+            if ($bgReady) {
+                $bg = !empty($l['is_background']) && !isset($bgPage[$pk]);
+                if ($bg) { $bgPage[$pk] = true; $vals[6] = 1; }   // a background is always saved locked
+                $vals[] = $bg ? 1 : 0;
+            }
+            $insL->execute($vals);
         }
+    }
+
+    /** Discussion #434: whether network_diagram_layers.is_background exists yet (Database Verification adds it). */
+    public static function backgroundReady(PDO $conn): bool
+    {
+        static $ready = null;
+        if ($ready === null) {
+            try { $conn->query("SELECT is_background FROM network_diagram_layers LIMIT 0"); $ready = true; }
+            catch (Throwable) { $ready = false; }
+        }
+        return $ready;
     }
 
     /**

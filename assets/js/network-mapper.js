@@ -73,7 +73,8 @@
     let paletteTab = 'cmdb';
     // GH #433: pages (tabs) and layers
     let pages = [];              // [{page_key, name, sort}]
-    let layers = [];             // [{page_key, layer_key, name, sort, visible, locked}]
+    let layers = [];             // [{page_key, layer_key, name, sort, visible, locked, is_background}]
+    let bgAdjust = null;         // discussion #434: the page whose background is being adjusted, or null
     let currentPage = 0;
     const activeLayers = {};     // page_key -> the layer new items go on
     let elShapePanel = null, elShapePalette = null;
@@ -339,6 +340,7 @@
             // GH #433: the multi-selection, grouping, copy / paste
             const mod = e.ctrlKey || e.metaKey;
             if (e.key === 'Escape' && document.querySelector('.nm-ctx-menu')) { closeCtxMenu(); return; }
+            if (e.key === 'Escape' && bgAdjust !== null) { endBgAdjust(); return; }   // discussion #434
             if (e.key === 'Escape' && (multi.size || selectedShapeKey != null)) { clearSelection(); return; }
             if (mod && (e.key === 'x' || e.key === 'X') && canEdit()) {   // cut
                 if (copySelection()) {
@@ -2280,6 +2282,14 @@
         if (r.dir.indexOf('s') >= 0) h = Math.max(MIN, snapS(r.h + dy));
         if (r.dir.indexOf('w') >= 0) { const nx = Math.min(snapS(r.x + dx), r.x + r.w - MIN); w = r.w + (r.x - nx); x = nx; }
         if (r.dir.indexOf('n') >= 0) { const ny = Math.min(snapS(r.y + dy), r.y + r.h - MIN); h = r.h + (r.y - ny); y = ny; }
+        // Discussion #434: a picture's corner keeps its proportions (Shift stretches); its sides still stretch.
+        if (s.shape_type === 'icon' && r.dir.length === 2 && !e.shiftKey && r.w > 0 && r.h > 0) {
+            const k = Math.max(w / r.w, h / r.h, MIN / Math.min(r.w, r.h));
+            w = Math.round(r.w * k);
+            h = Math.round(r.h * k);
+            x = r.dir.indexOf('w') >= 0 ? r.x + r.w - w : r.x;
+            y = r.dir.indexOf('n') >= 0 ? r.y + r.h - h : r.y;
+        }
         if (x === s.x && y === s.y && w === s.w && h === s.h) return;
         Object.assign(s, { x, y, w, h });
         r.moved = true;
@@ -2924,18 +2934,8 @@
         }
         let placed = 0;
         for (let i = 0; i < ok.length; i++) {
-            const fd = new FormData();
-            fd.append('action', 'upload');
-            fd.append('file', ok[i], ok[i].name || 'pasted.png');
             try {
-                const r = await fetch(ICON_API, { method: 'POST', credentials: 'same-origin', body: fd });
-                const d = await r.json();
-                if (!d.success) throw new Error(d.error || 'upload failed');
-                const ic = d.icon;
-                iconsById[ic.id] = ic;
-                (iconsByLib[ic.library_id] = iconsByLib[ic.library_id] || []).push(ic);
-                if (!iconLibs.some(l => l.id === ic.library_id)) iconLibs.push({ id: ic.library_id, slug: MY_IMAGES, title: 'My images', status: 'ready', icon_count: 1 });
-                iconLibOpen[ic.library_id] = true;
+                const ic = await uploadPicture(ok[i], ok[i].name || 'pasted.png');
                 if (canEdit()) {
                     const p = at || viewCentre();
                     addShapeAt('icon', p.x + i * 30, p.y + i * 30, { icon_id: ic.id, maxSide: 240 });
@@ -2949,8 +2949,277 @@
         renderShapePalette();
         if (placed && window.showToast) showToast(t('network-mapper.iconlib.added', { count: placed }), 'success');
     }
+    /** Uploads one picture to My images and registers it in the palette; returns the icon. */
+    async function uploadPicture(blob, name) {
+        const fd = new FormData();
+        fd.append('action', 'upload');
+        fd.append('file', blob, name);
+        const r = await fetch(ICON_API, { method: 'POST', credentials: 'same-origin', body: fd });
+        const d = await r.json();
+        if (!d.success) throw new Error(d.error || 'upload failed');
+        const ic = d.icon;
+        iconsById[ic.id] = ic;
+        (iconsByLib[ic.library_id] = iconsByLib[ic.library_id] || []).push(ic);
+        if (!iconLibs.some(l => l.id === ic.library_id)) iconLibs.push({ id: ic.library_id, slug: MY_IMAGES, title: 'My images', status: 'ready', icon_count: 1 });
+        iconLibOpen[ic.library_id] = true;
+        return ic;
+    }
     function viewCentre() {
         return { x: (elCanvas.scrollLeft + elCanvas.clientWidth / 2) / zoom, y: (elCanvas.scrollTop + elCanvas.clientHeight / 2) / zoom };
+    }
+
+    // ---- Discussion #434: a background picture per page ----
+    // The picture is an 'icon' shape (from My images) on the page's background layer, which is
+    // at the bottom and locked. Big pictures and PDF pages are prepared in the browser
+    // (assets/js/network-mapper-background.js) so they fit any server's upload limit.
+    let bgPdf = null, bgPdfName = '';
+
+    function openBackground() {
+        if (!canEdit()) return;
+        closeLayersPanel();
+        endBgAdjust();
+        const m = document.getElementById('bgModal');
+        if (!m) return;
+        bgStatus('');
+        document.getElementById('bgPdfRow').classList.remove('open');
+        renderBgGrid();
+        m.classList.add('active');
+    }
+    function closeBackground() {
+        const m = document.getElementById('bgModal');
+        if (m) m.classList.remove('active');
+        if (bgPdf) { bgPdf.close(); bgPdf = null; }
+        const f = document.getElementById('bgFile');
+        if (f) f.value = '';
+    }
+    function bgStatus(msg, isError) {
+        const el = document.getElementById('bgStatus');
+        if (!el) return;
+        el.textContent = msg || '';
+        el.style.color = isError ? 'var(--danger, #dc2626)' : '';
+    }
+    /** My images, newest first, as pictures to pick. */
+    function renderBgGrid() {
+        const grid = document.getElementById('bgGrid');
+        if (!grid) return;
+        const lib = iconLibs.find(l => l.slug === MY_IMAGES);
+        const list = lib ? (iconsByLib[lib.id] || []).slice().reverse() : [];
+        grid.innerHTML = list.length
+            ? list.map(ic => '<button type="button" class="nm-bg-thumb" data-id="' + ic.id + '" title="' + escapeAttr(ic.title || '') + '">'
+                + '<img src="' + escapeAttr(iconUrl(ic.id)) + '" alt="" loading="lazy"><span>' + escapeHtml(ic.title || '') + '</span></button>').join('')
+            : '<div class="nm-bg-hint" style="grid-column: 1 / -1">' + escapeHtml(t('network-mapper.background.none_images')) + '</div>';
+        grid.querySelectorAll('.nm-bg-thumb').forEach(b => b.addEventListener('click', () => {
+            const ic = iconsById[+b.dataset.id];
+            if (ic) { setBackground(ic); closeBackground(); }
+        }));
+    }
+    async function onBackgroundFile(input) {
+        const f = input && input.files && input.files[0];
+        if (!f || !window.NMBackground) return;
+        if (window.NMBackground.isPdf(f)) {
+            bgStatus(t('network-mapper.background.reading_pdf'));
+            try {
+                if (bgPdf) bgPdf.close();
+                bgPdf = await window.NMBackground.openPdf(f);
+                bgPdfName = f.name;
+            } catch (e) {
+                bgPdf = null;
+                bgStatus(t('network-mapper.background.pdf_failed', { message: e.message || String(e) }), true);
+                return;
+            }
+            if (bgPdf.pages <= 1) { useBackgroundPdfPage(); return; }
+            const n = document.getElementById('bgPdfPage');
+            n.max = String(bgPdf.pages);
+            n.value = '1';
+            document.getElementById('bgPdfCount').textContent = t('network-mapper.background.pdf_page_of', { count: bgPdf.pages });
+            document.getElementById('bgPdfRow').classList.add('open');
+            bgStatus('');
+            n.focus();
+            return;
+        }
+        await useBackgroundBlob(f, f.name);
+    }
+    async function useBackgroundPdfPage() {
+        if (!bgPdf) return;
+        const n = Math.max(1, Math.min(bgPdf.pages, parseInt(document.getElementById('bgPdfPage').value, 10) || 1));
+        bgStatus(t('network-mapper.background.working'));
+        try {
+            const blob = await bgPdf.render(n);
+            const base = String(bgPdfName || 'plan').replace(/\.pdf$/i, '');
+            await useBackgroundBlob(blob, base + (bgPdf.pages > 1 ? ' page ' + n : '') + '.png');
+        } catch (e) {
+            bgStatus(t('network-mapper.background.pdf_failed', { message: e.message || String(e) }), true);
+        }
+    }
+    async function useBackgroundBlob(blob, name) {
+        bgStatus(t('network-mapper.background.working'));
+        let prep;
+        try {
+            prep = await window.NMBackground.prepare(blob, name);
+        } catch (e) {
+            bgStatus(t(e.message === 'too_big' ? 'network-mapper.background.too_big' : 'network-mapper.background.not_image'), true);
+            return;
+        }
+        try {
+            const ic = await uploadPicture(prep.blob, prep.name);
+            setBackground(ic);
+            closeBackground();
+            renderShapePalette();
+            if (window.showToast) showToast(t('network-mapper.background.set_done'), 'success');
+        } catch (e) {
+            bgStatus(t('network-mapper.iconlib.error', { message: e.message }), true);
+        }
+    }
+
+    /**
+     * Where a background goes: fitted, keeping its proportions, into the paper when a paper size
+     * is set, otherwise into what is on the page (padded), otherwise into what the canvas shows.
+     */
+    function bgFitBox(iw, ih) {
+        iw = iw || 800; ih = ih || 600;
+        let area = null;
+        if (diagram && diagram.paper_size) {
+            const d = pageDimensionsPx(diagram.paper_size, diagram.paper_orientation);
+            if (d) area = { x: 0, y: 0, w: d.w, h: d.h };
+        }
+        if (!area) {
+            const bl = bgLayer(currentPage);
+            const notBg = it => !bl || itemLayer(it) !== bl.layer_key;
+            let x1 = Infinity, y1 = Infinity, x2 = -Infinity, y2 = -Infinity;
+            visibleNodes().filter(notBg).forEach(n => { const e = nodeExtent(n); x1 = Math.min(x1, n.x); y1 = Math.min(y1, n.y); x2 = Math.max(x2, n.x + e.w); y2 = Math.max(y2, n.y + e.h); });
+            visibleShapes().filter(notBg).forEach(sh => { x1 = Math.min(x1, sh.x); y1 = Math.min(y1, sh.y); x2 = Math.max(x2, sh.x + sh.w); y2 = Math.max(y2, sh.y + sh.h); });
+            if (x2 > x1) {
+                const pad = 40, w = Math.max(800, x2 - x1 + pad * 2), h = Math.max(600, y2 - y1 + pad * 2);
+                area = { x: Math.max(0, x1 - pad), y: Math.max(0, y1 - pad), w: w, h: h };
+            }
+        }
+        if (!area && elCanvas) {
+            area = { x: elCanvas.scrollLeft / zoom, y: elCanvas.scrollTop / zoom, w: elCanvas.clientWidth / zoom, h: elCanvas.clientHeight / zoom };
+        }
+        if (!area) area = { x: 0, y: 0, w: 1200, h: 800 };
+        const k = Math.min(area.w / iw, area.h / ih);
+        const w = Math.max(10, Math.round(iw * k)), h = Math.max(10, Math.round(ih * k));
+        return { x: Math.round(area.x + (area.w - w) / 2), y: Math.round(area.y + (area.h - h) / 2), w: w, h: h };
+    }
+
+    /** Puts a picture behind this page: on its background layer (made if needed), replacing any picture there. */
+    function setBackground(ic) {
+        if (!canEdit() || !ic) return;
+        const pk = currentPage;
+        let l = bgLayer(pk);
+        if (!l) {
+            const lk = layers.filter(x => x.page_key === pk).reduce((m, x) => Math.max(m, x.layer_key), -1) + 1;
+            l = { page_key: pk, layer_key: lk, name: t('network-mapper.background.layer_name'), sort: -1, visible: true, locked: true, is_background: true };
+            layers.push(l);
+            keepBgAtBottom(pk);
+        }
+        l.visible = true;
+        const box = bgFitBox(ic.w, ic.h);
+        const old = bgShape(pk);
+        if (old) {
+            old.icon_id = ic.id;
+            Object.assign(old, box);
+        } else {
+            const minZ = shapes.reduce((m, x) => Math.min(m, x.z || 0), 0);
+            shapes.push({
+                id: null, tempId: nextTempShapeId--, shape_type: 'icon', icon_id: ic.id,
+                x: box.x, y: box.y, w: box.w, h: box.h, rotation: 0, text: '',
+                style: window.nmShapeStyle('icon', {}), layer: 'back', z: minZ - 1, uid: newUid(),
+                page_key: pk, layer_key: l.layer_key, group_key: null
+            });
+        }
+        clearSelection();
+        markDirty();
+        renderShapes();
+        renderConnectors();
+        renderLayersPanel();
+    }
+
+    /** Takes the background off this page: its picture and its layer (the picture stays in My images). */
+    function removeBackground() {
+        const pk = currentPage;
+        const l = bgLayer(pk);
+        if (!canEdit() || !l) return;
+        if (!confirm(t('network-mapper.background.remove_confirm'))) return;
+        endBgAdjust();
+        const gone = shapes.filter(x => itemPage(x) === pk && itemLayer(x) === l.layer_key);
+        connectors = connectors.filter(c => !gone.some(sh => touchesShape(c, sh)));
+        shapes = shapes.filter(x => gone.indexOf(x) < 0);
+        layers = layers.filter(x => x !== l);
+        pageLayers(pk).forEach((x, k) => { x.sort = k; });
+        clearSelection();
+        markDirty();
+        renderShapes();
+        renderConnectors();
+        renderLayersPanel();
+    }
+
+    /** Adjust background: the layer unlocks and the picture is selected, with a bar of its controls. */
+    function startBgAdjust() {
+        const l = bgLayer(currentPage), sh = bgShape(currentPage);
+        if (!canEdit() || !l || !sh) return;
+        closeLayersPanel();
+        bgAdjust = currentPage;
+        l.locked = false;
+        l.visible = true;
+        renderShapes();
+        selectShape(shapeKey(sh));
+        renderBgBar();
+        renderLayersPanel();
+    }
+    /** Done: locks the background layer again. Safe to call when not adjusting. */
+    function endBgAdjust() {
+        if (bgAdjust === null) return;
+        const l = bgLayer(bgAdjust);
+        if (l) l.locked = true;
+        bgAdjust = null;
+        const bar = document.getElementById('bgBar');
+        if (bar) bar.remove();
+        clearSelection();
+        renderShapes();
+        renderLayersPanel();
+    }
+    function renderBgBar() {
+        const sh = bgShape(currentPage);
+        if (!sh || !elCanvas) return;
+        let bar = document.getElementById('bgBar');
+        const host = elCanvas.parentElement;
+        if (!bar) {
+            bar = document.createElement('div');
+            bar.id = 'bgBar';
+            bar.className = 'nm-bg-bar';
+            if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+            host.appendChild(bar);
+        }
+        const st = window.nmShapeStyle('icon', sh.style);
+        const op = st.opacity != null ? st.opacity : 100;
+        const B = k => t('network-mapper.background.' + k);
+        bar.innerHTML = '<strong>' + escapeHtml(B('adjusting')) + '</strong>'
+            + '<label>' + escapeHtml(B('opacity')) + ' <input type="range" id="bgOpacity" min="10" max="100" step="5" value="' + op + '"> <span id="bgOpacityVal">' + op + '%</span></label>'
+            + '<button type="button" class="nm-btn secondary" data-a="fit" title="' + escapeAttr(B('fit_title')) + '">' + escapeHtml(B('fit')) + '</button>'
+            + '<button type="button" class="nm-btn secondary" data-a="original" title="' + escapeAttr(B('original_title')) + '">' + escapeHtml(B('original')) + '</button>'
+            + '<button type="button" class="nm-btn secondary" data-a="remove">' + escapeHtml(B('remove')) + '</button>'
+            + '<button type="button" class="nm-btn" data-a="done">' + escapeHtml(B('done')) + '</button>'
+            + '<span class="nm-bg-bar-hint">' + escapeHtml(B('adjust_hint')) + '</span>';
+        const rng = bar.querySelector('#bgOpacity');
+        rng.addEventListener('input', () => {
+            const v = +rng.value;
+            sh.style = Object.assign({}, window.nmShapeStyle('icon', sh.style), { opacity: v });
+            bar.querySelector('#bgOpacityVal').textContent = v + '%';
+            rerenderShape(sh);
+        });
+        rng.addEventListener('change', () => { markDirty(); renderShapePanel(); });   // the Format panel shows the same opacity
+        bar.querySelectorAll('[data-a]').forEach(b => b.addEventListener('click', () => {
+            const a = b.dataset.a, ic = iconsById[sh.icon_id] || {};
+            if (a === 'done') { endBgAdjust(); return; }
+            if (a === 'remove') { removeBackground(); return; }
+            if (a === 'fit') Object.assign(sh, bgFitBox(ic.w || sh.w, ic.h || sh.h));
+            if (a === 'original' && ic.w && ic.h) { sh.w = ic.w; sh.h = ic.h; }
+            rerenderShape(sh);
+            renderConnectors();
+            syncShapePanelGeometry();
+            markDirty();
+        }));
     }
     async function deleteMyImage(id) {
         if (!confirm(t('network-mapper.iconlib.delete_image_confirm'))) return;
@@ -3216,6 +3485,21 @@
     }
     function findLayer(pk, lk) { return layers.find(l => l.page_key === pk && l.layer_key === lk) || null; }
     function layerOfItem(it) { return findLayer(itemPage(it), itemLayer(it)); }
+    // Discussion #434: a page's background - one layer marked is_background, always at the bottom,
+    // locked except while Adjust background is open; its picture is an 'icon' shape on it.
+    function bgLayer(pk) { return layers.find(l => l.page_key === pk && l.is_background) || null; }
+    function bgShape(pk) {
+        const l = bgLayer(pk);
+        return l ? (shapes.find(s => itemPage(s) === pk && itemLayer(s) === l.layer_key && s.shape_type === 'icon') || null) : null;
+    }
+    /** Puts the page's background layer first in its order (the bottom) and renumbers the sorts. */
+    function keepBgAtBottom(pk) {
+        const l = bgLayer(pk);
+        if (!l) return;
+        const list = pageLayers(pk);
+        if (list[0] !== l) { list.splice(list.indexOf(l), 1); list.unshift(l); }
+        list.forEach((x, k) => { x.sort = k; });
+    }
     /** On the current page and on a visible layer. */
     function itemVisible(it) {
         if (itemPage(it) !== currentPage) return false;
@@ -3257,6 +3541,15 @@
                 layers.push({ page_key: p.page_key, layer_key: 0, name: t('network-mapper.layers.default_name', { n: 1 }), sort: 0, visible: true, locked: false });
             }
         });
+        // Discussion #434: at most one background layer a page, at the bottom and locked.
+        pages.forEach(p => {
+            let seen = false;
+            pageLayers(p.page_key).forEach(l => {
+                l.is_background = !!l.is_background && !seen;
+                if (l.is_background) { seen = true; if (bgAdjust !== p.page_key) l.locked = true; }
+            });
+            keepBgAtBottom(p.page_key);
+        });
         // GH #433: every shape has a uid for connectors; a connector whose end is gone is dropped.
         shapes.forEach(ensureShapeUid);
         connectors = connectors.filter(c => endOf(c, 'from') && endOf(c, 'to'));
@@ -3277,6 +3570,7 @@
 
     function switchPage(pk) {
         if (pk === currentPage || !pages.some(p => p.page_key === pk)) return;
+        endBgAdjust();   // discussion #434
         clearSelection();
         currentPage = pk;
         renderNodes();
@@ -3471,17 +3765,28 @@
         const lock = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
         const unlock = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>';
         dd.innerHTML = '<div class="nm-layers-head">' + escapeHtml(t('network-mapper.layers.title')) + '</div>'
-            + list.map((l, i) => '<div class="nm-layer-row' + (l.layer_key === active ? ' active' : '') + (l.visible === false ? ' is-hidden' : '') + '" data-layer="' + l.layer_key + '">'
+            + list.map((l, i) => '<div class="nm-layer-row' + (l.layer_key === active ? ' active' : '') + (l.visible === false ? ' is-hidden' : '') + (l.is_background ? ' is-bg' : '') + '" data-layer="' + l.layer_key + '">'
                 + '<button type="button" class="nm-layer-ico" data-act="eye" title="' + escapeAttr(t(l.visible === false ? 'network-mapper.layers.show' : 'network-mapper.layers.hide')) + '">' + (l.visible === false ? eyeOff : eye) + '</button>'
                 + '<button type="button" class="nm-layer-ico' + (l.locked ? ' on' : '') + '" data-act="lock" title="' + escapeAttr(t(l.locked ? 'network-mapper.layers.unlock' : 'network-mapper.layers.lock')) + '"' + (ed ? '' : ' disabled') + '>' + (l.locked ? lock : unlock) + '</button>'
-                + '<span class="nm-layer-name" title="' + escapeAttr(ed ? t('network-mapper.layers.name_title') : '') + '">' + escapeHtml(l.name) + '</span>'
+                + '<span class="nm-layer-name"' + (l.is_background && l.name !== t('network-mapper.background.layer_name') ? ' data-tag="' + escapeAttr(t('network-mapper.background.tag')) + '"' : '')
+                + ' title="' + escapeAttr(l.is_background ? t('network-mapper.background.stays_bottom') : (ed ? t('network-mapper.layers.name_title') : '')) + '">' + escapeHtml(l.name) + '</span>'
                 + '<span class="nm-layer-count">' + count(l) + '</span>'
-                + (ed ? '<button type="button" class="nm-layer-ico" data-act="up" title="' + escapeAttr(t('network-mapper.layers.up')) + '"' + (i === 0 ? ' disabled' : '') + '>&#9650;</button>'
-                      + '<button type="button" class="nm-layer-ico" data-act="down" title="' + escapeAttr(t('network-mapper.layers.down')) + '"' + (i === list.length - 1 ? ' disabled' : '') + '>&#9660;</button>'
-                      + '<button type="button" class="nm-layer-ico nm-layer-del" data-act="del" title="' + escapeAttr(t('network-mapper.layers.delete')) + '"' + (list.length < 2 ? ' disabled' : '') + '>&times;</button>' : '')
+                // Discussion #434: the background layer stays at the bottom - no arrows on it, and
+                // nothing moves below it.
+                + (ed ? '<button type="button" class="nm-layer-ico" data-act="up" title="' + escapeAttr(t('network-mapper.layers.up')) + '"' + (i === 0 || l.is_background ? ' disabled' : '') + '>&#9650;</button>'
+                      + '<button type="button" class="nm-layer-ico" data-act="down" title="' + escapeAttr(t('network-mapper.layers.down')) + '"' + (i === list.length - 1 || l.is_background || list[i + 1].is_background ? ' disabled' : '') + '>&#9660;</button>'
+                      + '<button type="button" class="nm-layer-ico nm-layer-del" data-act="del" title="' + escapeAttr(t(l.is_background ? 'network-mapper.background.remove' : 'network-mapper.layers.delete')) + '"'
+                      + (!l.is_background && list.filter(x => !x.is_background).length < 2 ? ' disabled' : '') + '>&times;</button>' : '')
                 + '</div>').join('')
             + (ed ? '<button type="button" class="nm-layers-add">+ ' + escapeHtml(t('network-mapper.layers.add')) + '</button>' : '')
-            + '<div class="nm-layers-hint">' + escapeHtml(t('network-mapper.layers.hint')) + '</div>';
+            + '<div class="nm-layers-hint">' + escapeHtml(t('network-mapper.layers.hint')) + '</div>'
+            + (ed ? '<div class="nm-bg-section"><div class="nm-bg-section-title">' + escapeHtml(t('network-mapper.background.section')) + '</div><div class="nm-bg-section-btns">'
+                  + (bgShape(currentPage)
+                      ? '<button type="button" class="nm-btn secondary" data-bg="change">' + escapeHtml(t('network-mapper.background.change')) + '</button>'
+                        + '<button type="button" class="nm-btn secondary" data-bg="adjust">' + escapeHtml(t('network-mapper.background.adjust')) + '</button>'
+                        + '<button type="button" class="nm-btn secondary" data-bg="remove">' + escapeHtml(t('network-mapper.background.remove')) + '</button>'
+                      : '<button type="button" class="nm-btn secondary" data-bg="change">' + escapeHtml(t('network-mapper.background.set')) + '</button>')
+                  + '</div></div>' : '');
         dd.querySelectorAll('.nm-layer-row').forEach(row => {
             const lk = +row.dataset.layer;
             const l = findLayer(currentPage, lk);
@@ -3492,10 +3797,17 @@
                     layerAction(l, b.dataset.act);
                     return;
                 }
-                if (!l.locked) { activeLayers[currentPage] = lk; renderLayersPanel(); }
+                if (!l.locked && !l.is_background) { activeLayers[currentPage] = lk; renderLayersPanel(); }
             });
             if (ed) row.querySelector('.nm-layer-name').addEventListener('dblclick', e => { e.stopPropagation(); renameLayerInline(row, l); });
         });
+        dd.querySelectorAll('[data-bg]').forEach(b => b.addEventListener('click', e => {
+            e.stopPropagation();
+            const a = b.dataset.bg;
+            if (a === 'change') openBackground();
+            else if (a === 'adjust') startBgAdjust();
+            else if (a === 'remove') removeBackground();
+        }));
         const add = dd.querySelector('.nm-layers-add');
         if (add) add.addEventListener('click', e => { e.stopPropagation(); addLayer(); });
     }
@@ -3509,14 +3821,22 @@
             if (ed) markDirty();   // a read-only version can still hide a layer to look - it just isn't saved
         } else if (!ed) {
             return;
+        } else if (act === 'lock' && l.is_background) {
+            // Discussion #434: the background's padlock is Adjust background.
+            if (bgAdjust === currentPage) endBgAdjust(); else startBgAdjust();
+            return;
         } else if (act === 'lock') {
             l.locked = !l.locked;
             if (l.locked) clearSelection();
             markDirty();
+        } else if (act === 'del' && l.is_background) {
+            removeBackground();
+            return;
         } else if (act === 'up' || act === 'down') {
             const list = pageLayers(currentPage);
             const i = list.indexOf(l), j = i + (act === 'up' ? 1 : -1);
             if (j < 0 || j >= list.length) return;
+            if (l.is_background || list[j].is_background) return;   // discussion #434: it stays at the bottom
             const tmp = list[i]; list[i] = list[j]; list[j] = tmp;
             list.forEach((x, k) => { x.sort = k; });
             markDirty();
@@ -3541,7 +3861,7 @@
 
     /** Deletes a layer; what was on it moves to the layer below it (or above, for the bottom one). */
     function deleteLayer(l) {
-        const list = pageLayers(currentPage);
+        const list = pageLayers(currentPage).filter(x => !x.is_background || x === l);   // discussion #434: never onto the background
         if (list.length < 2) return;
         const i = list.indexOf(l);
         const to = list[i > 0 ? i - 1 : 1];
@@ -3590,7 +3910,7 @@
         const ed = canEdit();
         return '<select class="nm-fmt-select" id="' + id + '"' + (ed ? '' : ' disabled') + '>'
             + pageLayers(itemPage(it)).slice().reverse().map(l => '<option value="' + l.layer_key + '"' + (l.layer_key === itemLayer(it) ? ' selected' : '')
-                + (l.locked ? ' disabled' : '') + '>' + escapeHtml(l.name) + '</option>').join('') + '</select>';
+                + (l.locked || l.is_background ? ' disabled' : '') + '>' + escapeHtml(l.name) + '</option>').join('') + '</select>';
     }
     function bindLayerSelect(id, it, after) {
         const sel = document.getElementById(id);
@@ -3989,7 +4309,7 @@
             + '<div class="nm-fmt-btns">' + btn('group', L('group')) + (grouped ? btn('ungroup', L('ungroup')) : '')
             + btn('copy', L('copy')) + '<button type="button" class="nm-detail-icon-btn nm-fmt-danger" data-act="delete"' + dis + '>' + escapeHtml(t('common.delete')) + '</button></div>'
             + '<div class="nm-fmt-row"><span>' + escapeHtml(t('network-mapper.layers.field')) + '</span><select class="nm-fmt-select" id="msLayer"' + dis + '>'
-            + '<option value="">-</option>' + pageLayersList.map(l => '<option value="' + l.layer_key + '"' + (l.locked ? ' disabled' : '') + '>' + escapeHtml(l.name) + '</option>').join('') + '</select></div>'
+            + '<option value="">-</option>' + pageLayersList.map(l => '<option value="' + l.layer_key + '"' + (l.locked || l.is_background ? ' disabled' : '') + '>' + escapeHtml(l.name) + '</option>').join('') + '</select></div>'
             + (ed ? '<div class="nm-detail-hint">' + L('hint') + '</div>' : '')
             + '</div><div id="msStyle"></div>';
         const body = document.getElementById('spBody');
@@ -4108,7 +4428,7 @@
         const tg = ctxTarget(e);
         const at = canvasModelCoords(e);
         const M = k => t('network-mapper.menu.' + k);
-        const layerSub = apply => pageLayers(currentPage).slice().reverse().map(l => ({ label: l.name, disabled: !ed || l.locked, act: () => apply(l.layer_key) }));
+        const layerSub = apply => pageLayers(currentPage).slice().reverse().map(l => ({ label: l.name, disabled: !ed || l.locked || l.is_background, act: () => apply(l.layer_key) }));
         let items;
 
         if (tg && tg.kind !== 'c') {
@@ -4200,7 +4520,11 @@
                 { label: M('select_all'), hint: 'Ctrl+A', act: selectAllOnPage },
                 'sep',
                 { label: M('fit'), act: () => zoomFit() },
-                { label: M('centre'), disabled: !ed, act: centreOnPage }
+                { label: M('centre'), disabled: !ed, act: centreOnPage },
+                'sep',
+                // Discussion #434: a locked background lets clicks through to here
+                { label: t('network-mapper.background.menu'), disabled: !ed, act: openBackground },
+                { label: t('network-mapper.background.adjust_menu'), disabled: !ed || !bgShape(currentPage), act: startBgAdjust }
             ];
         }
         showCtxMenu(e.clientX, e.clientY, items);
@@ -4944,7 +5268,9 @@
                         article_id: n.article_id || null                // GH #433
                     })),
                     pages: pages.map(p => ({ page_key: p.page_key, name: p.name, sort: p.sort })),
-                    layers: layers.map(l => ({ page_key: l.page_key, layer_key: l.layer_key, name: l.name, sort: l.sort, visible: l.visible !== false, locked: !!l.locked })),
+                    // Discussion #434: a background layer is saved locked, even mid-Adjust.
+                    layers: layers.map(l => ({ page_key: l.page_key, layer_key: l.layer_key, name: l.name, sort: l.sort, visible: l.visible !== false,
+                                               locked: l.is_background ? true : !!l.locked, is_background: !!l.is_background })),
                     // GH #433: the freestanding shapes, in z order
                     shapes: shapes.map(sh => ({
                         shape_type: sh.shape_type, x: sh.x, y: sh.y, w: sh.w, h: sh.h,
@@ -5299,6 +5625,7 @@
      * zoom and scroll to restore later.
      */
     function enterPresent() {
+        endBgAdjust();   // discussion #434
         if (!elEditor) return;
         presentRestore = {
             zoom,
@@ -5639,6 +5966,7 @@
     // =========================================================
     window.NM = {
         toggleArticlesPanel, closeArticlePicker, onArticleSearchInput,   // GH #433: Knowledge articles
+        openBackground, closeBackground, onBackgroundFile, useBackgroundPdfPage,   // discussion #434
         init,
         save: () => save(false),
         toggleAutosave,

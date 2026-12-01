@@ -9148,6 +9148,7 @@ CREATE TABLE IF NOT EXISTS `network_diagram_layers` (
     `sort`        INT NOT NULL DEFAULT 0,
     `visible`     TINYINT(1) NOT NULL DEFAULT 1,
     `locked`      TINYINT(1) NOT NULL DEFAULT 0,
+    `is_background` TINYINT(1) NOT NULL DEFAULT 0,   -- discussion #434: the page's background layer, kept at the bottom
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_net_layer` (`diagram_id`, `page_key`, `layer_key`),
     CONSTRAINT `fk_net_layer_diag` FOREIGN KEY (`diagram_id`) REFERENCES `network_diagrams` (`id`) ON DELETE CASCADE
@@ -10714,6 +10715,7 @@ CREATE TABLE IF NOT EXISTS `project_budget_lines` (
     `spent_date`       DATE NULL,                              -- 3.3.0: when it went out
     `forecast_amount`  DECIMAL(18,2) NULL,                     -- 3.3.0: expected final cost; NULL = the larger of planned and actual
     `account_split`    VARCHAR(10) NULL,                       -- #282: how the editor shows a split - 'percent' | 'amount'; the rows always hold percentages
+    `task_id`          INT NULL,                               -- a cost of one task of the project (top-level); NULL = the project as a whole
     `position`         INT NOT NULL DEFAULT 0,
     `created_by_id`    INT NULL,
     `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -10721,7 +10723,9 @@ CREATE TABLE IF NOT EXISTS `project_budget_lines` (
     `is_demo`          TINYINT(1) NOT NULL DEFAULT 0,
     PRIMARY KEY (`id`),
     KEY `ix_pbl_project` (`project_id`),
+    KEY `ix_pbl_task` (`task_id`),
     CONSTRAINT `fk_pbl_project` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_pbl_task` FOREIGN KEY (`task_id`) REFERENCES `tasks` (`id`) ON DELETE SET NULL,   -- a deleted task's cost stays in the budget
     CONSTRAINT `fk_pbl_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE SET NULL,
     CONSTRAINT `fk_pbl_cost_centre` FOREIGN KEY (`cost_centre_id`) REFERENCES `cost_centres` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

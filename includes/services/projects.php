@@ -632,6 +632,14 @@ class ProjectsService
         if (!empty($task['project_id']) && (int)$task['project_id'] !== (int)$projectId) {
             try { self::assertCanChange($conn, $ctx, self::loadRow($conn, (int)$task['project_id'])); } catch (ServiceError $e) { if ($e->kind === 'forbidden') throw $e; }
         }
+        // A task leaving its project leaves its costs behind: they stay in that project's budget, as
+        // costs of the project as a whole, and never travel to the project it moves to.
+        if (!empty($task['project_id']) && (int)$task['project_id'] !== (int)$projectId) {
+            require_once __DIR__ . '/../projects/budget.php';
+            if (projectBudgetReady($conn) && projectBudgetTaskReady($conn)) {
+                $conn->prepare("UPDATE project_budget_lines SET task_id = NULL WHERE task_id = ? AND project_id = ?")->execute([$taskId, (int)$task['project_id']]);
+            }
+        }
         if ($projectId === null || $projectId <= 0) {
             $conn->prepare("UPDATE tasks SET project_id = NULL, project_stage_id = NULL" . self::clearPlanPosition($conn) . ", updated_datetime = UTC_TIMESTAMP() WHERE id = ?")->execute([$taskId]);
             if (!empty($task['project_id'])) self::touch($conn, (int)$task['project_id']);

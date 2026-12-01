@@ -674,6 +674,7 @@ return [
     ['projects', 'ix_projects_labour_account', 'key', '(`labour_account_id`)'],
     ['projects', 'ix_projects_other_account', 'key', '(`other_account_id`)'],
     ['project_budget_lines', 'ix_pbl_project', 'key', '(`project_id`)'],
+    ['project_budget_lines', 'ix_pbl_task', 'key', '(`task_id`)'],
     ['project_budget_line_accounts', 'uq_pbla_line_account', 'unique', '(`line_id`,`account_id`)'],
     ['project_budget_line_accounts', 'ix_pbla_account', 'key', '(`account_id`)'],
     ['task_account_versions', 'uq_tav_task_from', 'unique', '(`task_id`,`effective_from`)'],
