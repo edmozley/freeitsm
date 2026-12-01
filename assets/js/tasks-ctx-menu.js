@@ -327,7 +327,8 @@
             const closed = task && task.status_is_closed;
             const target = closed
                 ? (statuses.find(s => !s.is_closed && s.is_default) || statuses.find(s => !s.is_closed))
-                : statuses.find(s => s.is_closed);
+                // GH #495: the status Tasks -> Settings -> Statuses says completing sets.
+                : (statuses.find(s => s.is_completion) || statuses.find(s => s.is_closed));
             if (!target) {
                 showToast(window.t('tasks.context.no_status_for_that'), 'error');
                 closeCtx();

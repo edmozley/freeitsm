@@ -2271,6 +2271,29 @@ class TasksService
     }
 
     /**
+     * GH #495: the status that COMPLETING a task sets - the right-click menu's Mark complete,
+     * the Work view's Complete button and a subtask's tick box. The one chosen in Tasks ->
+     * Settings -> Statuses if it is still an active closed status, otherwise the FIRST closed
+     * status in the admin's order ("Done" on a standard install) - which was the only rule
+     * before, so an install that never sets it behaves as it always has.
+     *
+     * TRAP: without the setting, sorting Cancelled above Done made every one-click "complete"
+     * cancel the task, and nothing on screen said so. Ask this, never "the first closed one".
+     */
+    public static function completeStatusId(PDO $conn): ?int
+    {
+        $chosen = (int)self::evidenceSetting($conn, 'tasks_complete_status_id', '0');
+        if ($chosen > 0) {
+            $s = $conn->prepare("SELECT id FROM task_statuses WHERE id = ? AND is_closed = 1 AND is_active = 1");
+            $s->execute([$chosen]);
+            if ($s->fetchColumn()) return $chosen;
+        }
+        $id = $conn->query("SELECT id FROM task_statuses WHERE is_closed = 1 AND is_active = 1
+                             ORDER BY display_order ASC, id ASC LIMIT 1")->fetchColumn();
+        return $id ? (int)$id : null;
+    }
+
+    /**
      * Skip an occurrence of a repeat, with a reason (#181 Part D): it closes, recorded as SKIPPED -
      * not done, not merely cancelled - and in a repeat set to "after completion" the next one is
      * made, just as completing it would. Returns the status it moved to.

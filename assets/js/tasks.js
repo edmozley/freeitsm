@@ -3375,7 +3375,8 @@ function unlinkTaskFollowUp(id) { postTaskFollowUp({ action: 'unlink', follow_up
  * same questions are asked (people involved, the completion check) as from the status box.
  */
 async function completeFromWork() {
-    const target = (statusList || []).find(s => Number(s.is_closed) === 1);
+    // GH #495: the status Tasks -> Settings -> Statuses says completing sets.
+    const target = (statusList || []).find(s => s.is_completion) || (statusList || []).find(s => Number(s.is_closed) === 1);
     if (!target) { showToast(window.t('tasks.context.no_status_for_that'), 'error'); return; }
     const id = selectedTaskId;
     await saveField('status', target.name);

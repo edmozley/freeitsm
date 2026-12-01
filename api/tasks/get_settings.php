@@ -71,6 +71,9 @@ try {
         "SELECT id, name FROM task_statuses WHERE is_closed = 1 AND is_active = 1 ORDER BY display_order, id"
     )->fetchAll(PDO::FETCH_ASSOC);
     $settings['evidence_skip_status_effective'] = TasksService::skipStatusId($conn);
+    // GH #495: the status "complete" sets - chosen, or the first closed one.
+    $settings['complete_status_id']        = (string)($settings['complete_status_id'] ?? '');
+    $settings['complete_status_effective'] = TasksService::completeStatusId($conn);
 
     // card_fields — which extras show on board cards. Stored as JSON;
     // always returned as a complete object so callers needn't merge defaults.

@@ -510,6 +510,7 @@ $translationNamespaces = ['common', 'tasks'];
                     <p><?php echo t('tasks.help.settings_lookups_body'); ?></p>
                     <div class="help-list">
                         <div><?php echo t('tasks.help.settings_field_statuses'); ?></div>
+                        <div><?php echo t('tasks.help.settings_field_complete_status'); ?></div>
                         <div><?php echo t('tasks.help.settings_field_priorities'); ?></div>
                     </div>
 
