@@ -515,6 +515,7 @@ return [
         'no_articles_hint'   => 'The IT team has not published any guides here yet. Raise a ticket and they will help you directly.',
         // Documents attached to an article (GH #177).
         'documents'          => 'Documents',
+        'picture'            => 'Picture {n}',   // GH #474: the viewer's name for a picture with no description
         'doc_download'       => 'Download',
         'doc_open'           => 'Open',
         'doc_link'           => 'Link',

@@ -2942,44 +2942,11 @@ function kbBuildToc(container) {
 }
 
 /**
- * GH #474: a picture in an article opens enlarged in the shared Files viewer (the same window,
- * zoom, previous / next and Esc as a file in Files or a ticket attachment), with the article's
- * other pictures to step through. Nothing new to maintain: FilesViewer.openUrls().
- *
- * TRAP: imported articles often wrap each picture in a link to the picture itself
- * (<a href="image.php?id=374"><img src="image.php?id=381"></a>, a wiki export). Followed, that
- * link left the article for the bare image. Only a link that holds nothing but a picture and
- * points at a picture opens the viewer - and at the LINK's address, often the full-size one.
- * Every other link stays a link, and Ctrl / middle click still open a new tab.
+ * GH #474: a picture in an article opens enlarged in the shared Files viewer. The code is in
+ * assets/js/article-pictures.js, shared with the portal's Help Centre - see the TRAP there.
  */
 function kbInitArticlePictures(body) {
-    if (!body || !window.FilesViewer || !window.FilesViewer.openUrls) return;
-    const pictures = Array.from(body.querySelectorAll('img')).filter(img => img.getAttribute('src'));
-    if (!pictures.length) return;
-    body.classList.add('kb-pictures-zoomable');
-    const linkIsPicture = link => {
-        if (!link || link.querySelectorAll('img').length !== 1 || link.textContent.trim() !== '') return false;
-        const href = link.getAttribute('href') || '';
-        return /api\/knowledge\/image\.php/i.test(href) || /\.(png|jpe?g|gif|webp|bmp|svg)(\?|#|$)/i.test(href)
-            || href === link.querySelector('img').getAttribute('src');
-    };
-    const srcOf = img => {
-        const link = img.closest('a');
-        return link && body.contains(link) && linkIsPicture(link) ? link.href : img.src;
-    };
-    body.addEventListener('click', event => {
-        const img = event.target.closest('img');
-        if (!img || !body.contains(img) || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        const link = img.closest('a');
-        if (link && body.contains(link) && !linkIsPicture(link)) return;   // a real link round a picture stays a link
-        event.preventDefault();
-        const list = pictures.map((p, i) => ({
-            kind: 'image',
-            name: (p.getAttribute('alt') || '').trim() || window.t('knowledge.detail.picture', { n: i + 1 }),
-            src: srcOf(p), downloadUrl: srcOf(p)
-        }));
-        window.FilesViewer.openUrls(list, pictures.indexOf(img));
-    });
+    if (window.ArticlePictures) window.ArticlePictures.init(body, n => window.t('knowledge.detail.picture', { n: n }));
 }
 
 /**
