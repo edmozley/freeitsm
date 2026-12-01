@@ -337,4 +337,17 @@ return [
         'link'     => 'knowledge/settings/',
         'check'    => ['setting', 'knowledge_image_max_mb', 'nonempty'],
     ],
+    [
+        // GH #469: owners are reminded when their articles are due for review.
+        'id'       => 'knowledge.review_reminders',
+        'module'   => 'knowledge',
+        'tier'     => 'recommended',
+        'category' => 'automation',
+        'title'    => 'Remind article owners when a review is due',
+        'what'     => 'Knowledge > Settings > Reviews sends each article owner one notification, daily or weekly, saying how many of their articles are due or overdue for review - and sends the articles with no owner to someone you choose.',
+        'why'      => 'A review date only helps if somebody looks at it. Without a reminder, articles go stale quietly until a reader follows an out-of-date step.',
+        'done'     => 'Review reminders are on (daily or weekly).',
+        'link'     => 'knowledge/settings/',
+        'check'    => ['setting', 'knowledge_review_reminders', 'in', ['daily', 'weekly']],
+    ],
 ];

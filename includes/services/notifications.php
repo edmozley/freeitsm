@@ -248,6 +248,10 @@ class NotificationsService
             // Consumables (5.8.0): an item fell to its reorder point - to the analysts chosen in
             // Assets -> Settings -> Consumables, once per dip (ConsumablesService::checkLow()).
             'consumable.low_stock'       => ['default' => true,  'entity' => 'consumable'],
+            // GH #469: articles I own are due or overdue for review - one summary per person per
+            // day or week (includes/knowledge/review_reminders.php). Only sent once a Knowledge
+            // administrator turns reminders on, so on by default here.
+            'knowledge.review_due'       => ['default' => true,  'entity' => 'knowledge_review'],
             // GH #160 Part C1: a catalogue request with approval steps reached a step this
             // person decides - the named approver, or each member of the approving team who
             // may vote. On: a chain waits silently otherwise. catalogueTellStepApprovers().

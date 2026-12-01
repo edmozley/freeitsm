@@ -240,6 +240,12 @@ function jobRegistry(): array
                                      || str_contains(jobSettingStrict($c, 'files_offline_old_roots'), '"proven":true')
                                      || jobOfflineCopiesLeft($c),
         ],
+        // GH #469: one reminder per article owner when reviews are due (Knowledge -> Settings -> Reviews).
+        'knowledge_review_reminders' => [
+            'command' => 'php cron/knowledge_review_reminders.php', 'web' => false,
+            'interval' => 1440, 'grace' => 360, 'max_runtime' => 5,
+            'needed'  => fn(PDO $c) => in_array(jobSettingStrict($c, 'knowledge_review_reminders'), ['daily', 'weekly'], true),
+        ],
         'lms_reminders' => [
             'command' => 'php cron/lms_reminders.php', 'web' => true,
             'interval' => 1440, 'grace' => 360, 'max_runtime' => 10,
@@ -297,7 +303,7 @@ function jobRegistry(): array
     // GH #217. A job whose module is switched off for the install is not needed:
     // it skips by design, and health must not call that overdue.
     $jobModules = [
-        'lms_reminders' => 'lms', 'domains' => 'domains', 'task_recurrence' => 'tasks',
+        'lms_reminders' => 'lms', 'knowledge_review_reminders' => 'knowledge', 'domains' => 'domains', 'task_recurrence' => 'tasks',
         'webhook_deliveries' => 'workflow', 'proxmox_sync' => 'assets', 'vcloud_sync' => 'assets',
         'intune_sync' => 'assets', 'intune_app_sync' => 'assets', 'virt_watch' => 'assets',
         'sla_breach' => 'sla',   // a Tickets feature (slice 2)

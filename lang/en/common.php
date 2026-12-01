@@ -721,6 +721,9 @@ return [
             'consumable' => [
                 'low_stock' => 'Running low - time to reorder',
             ],
+            'knowledge' => [
+                'review_due' => 'Knowledge articles are due for review',   // GH #469
+            ],
             'catalogue_request' => [
                 'awaiting' => 'A request is waiting for your approval',   // GH #160
             ],
@@ -794,6 +797,9 @@ return [
             ],
             'consumable' => [
                 'low_stock' => 'A consumable falls to its reorder point (who is told is chosen in Assets -> Settings -> Consumables)',
+            ],
+            'knowledge' => [
+                'review_due' => 'Knowledge articles I own are due or overdue for review (when reminders are on in Knowledge -> Settings -> Reviews)',   // GH #469
             ],
             'catalogue_request' => [
                 'awaiting' => 'A catalogue request reaches an approval step I decide (as its approver, or a member of the approving team)',   // GH #160

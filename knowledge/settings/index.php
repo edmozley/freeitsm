@@ -602,6 +602,55 @@ $translationNamespaces = ['common', 'knowledge'];
         </div>
         <?php endif; ?>
 
+        <!-- Review reminders (GH #469) -->
+        <?php if (settingsTabVisible($visibleTabs, 'reviews')):
+            require_once '../../includes/knowledge/review_reminders.php';
+            $kbRevConn = connectToDatabase();
+            $kbRev = knowledgeReviewReminderSettings($kbRevConn);
+            $kbRevAnalysts = $kbRevConn->query("SELECT id, full_name FROM analysts WHERE is_active = 1 ORDER BY full_name")->fetchAll(PDO::FETCH_ASSOC);
+        ?>
+        <div class="tab-content<?php echo $activeTabId === 'reviews' ? ' active' : ''; ?>" id="reviews-tab" data-capability="<?php echo capKey(Cap::KNOWLEDGE_MANAGE); ?>">
+            <div class="section-header">
+                <h2><?php echo htmlspecialchars(t('knowledge.settings.reviews_heading')); ?></h2>
+            </div>
+            <p style="color: var(--text-muted, #666); margin-bottom: 20px;"><?php echo htmlspecialchars(t('knowledge.settings.reviews_intro')); ?></p>
+            <form id="kbReviewsForm">
+                <div class="form-group">
+                    <label for="kbReviewMode"><?php echo htmlspecialchars(t('knowledge.settings.reviews_mode_label')); ?></label>
+                    <select id="kbReviewMode" style="max-width: 320px;">
+                        <?php foreach (KB_REVIEW_MODES as $m): ?>
+                            <option value="<?php echo $m; ?>"<?php echo $kbRev['mode'] === $m ? ' selected' : ''; ?>><?php echo htmlspecialchars(t('knowledge.settings.reviews_mode_' . $m)); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="kbReviewWarn"><?php echo htmlspecialchars(t('knowledge.settings.reviews_warn_label')); ?></label>
+                    <select id="kbReviewWarn" style="max-width: 320px;">
+                        <?php foreach (KB_REVIEW_WARN_DAYS as $d): ?>
+                            <option value="<?php echo $d; ?>"<?php echo $kbRev['warn'] === (int)$d ? ' selected' : ''; ?>><?php echo htmlspecialchars($d === '0' ? t('knowledge.settings.reviews_warn_none') : t('knowledge.settings.reviews_warn_days', ['n' => (int)$d])); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="kbReviewUnowned"><?php echo htmlspecialchars(t('knowledge.settings.reviews_unowned_label')); ?></label>
+                    <select id="kbReviewUnowned" style="max-width: 320px;">
+                        <option value=""><?php echo htmlspecialchars(t('knowledge.settings.reviews_unowned_nobody')); ?></option>
+                        <?php foreach ($kbRevAnalysts as $a): ?>
+                            <option value="<?php echo (int)$a['id']; ?>"<?php echo $kbRev['unowned'] === (int)$a['id'] ? ' selected' : ''; ?>><?php echo htmlspecialchars((string)$a['full_name']); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <small><?php echo htmlspecialchars(t('knowledge.settings.reviews_unowned_help')); ?></small>
+                </div>
+                <div class="form-group">
+                    <small><?php echo htmlspecialchars(t('knowledge.settings.reviews_job_note')); ?></small>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary"><?php echo htmlspecialchars(t('knowledge.settings.save')); ?></button>
+                </div>
+            </form>
+        </div>
+        <?php endif; ?>
+
         <?php if (settingsTabVisible($visibleTabs, 'permissions')): ?>
         <div class="tab-content<?php echo $activeTabId === 'permissions' ? ' active' : ''; ?>" id="permissions-tab" data-capability="<?php echo capKey(Cap::KNOWLEDGE_MANAGE); ?>">
             <div class="section-header">
@@ -1317,6 +1366,31 @@ $translationNamespaces = ['common', 'knowledge'];
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ settings: { image_max_mb: parseInt(sel.value, 10) } })
+                    });
+                    const data = await response.json();
+                    if (data.success) showToast(window.t('knowledge.settings.toast_settings_saved'), 'success');
+                    else showToast(window.t('knowledge.settings.toast_error', { message: data.error }), 'error');
+                } catch (error) {
+                    showToast(window.t('knowledge.settings.toast_save_failed'), 'error');
+                }
+            });
+        })();
+
+        // === Review reminders (GH #469) ===
+        (function () {
+            const form = document.getElementById('kbReviewsForm');
+            if (!form) return;
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                try {
+                    const response = await fetch('../../api/settings/save_system_settings.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ settings: {
+                            knowledge_review_reminders:  document.getElementById('kbReviewMode').value,
+                            knowledge_review_warn_days:  document.getElementById('kbReviewWarn').value,
+                            knowledge_review_unowned_to: document.getElementById('kbReviewUnowned').value
+                        } })
                     });
                     const data = await response.json();
                     if (data.success) showToast(window.t('knowledge.settings.toast_settings_saved'), 'success');

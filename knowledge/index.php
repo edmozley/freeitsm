@@ -53,7 +53,7 @@ $sidebarHoverClass = $sidebarMode === 'hover' ? ' sidebar-hover' : '';
     <title><?php echo htmlspecialchars(pageTitle('knowledge')); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=29">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=97">
-    <link rel="stylesheet" href="../assets/css/knowledge.css?v=34">
+    <link rel="stylesheet" href="../assets/css/knowledge.css?v=35">
     <link rel="stylesheet" href="../assets/css/domain-links.css?v=1">
     <link rel="stylesheet" href="../assets/css/project-links.css?v=1">
     <!-- Prism.js for code syntax highlighting -->
@@ -207,14 +207,23 @@ $sidebarHoverClass = $sidebarMode === 'hover' ? ' sidebar-hover' : '';
                                 </a>
                             </div>
                         </div>
-                        <!-- Shown only to someone who may actually change access;
-                             see kbCanManagePerms in knowledge.js. -->
-                        <button class="btn btn-secondary" onclick="kbMoveCurrentArticle()" title="<?php echo htmlspecialchars(t('knowledge.move.title')); ?>"><span class="kb-act-icon" aria-hidden="true">📁</span><span class="kb-act-label"><?php echo htmlspecialchars(t('knowledge.move.button')); ?></span></button>
-                        <button class="btn btn-secondary" id="kbArticleAuditBtn" style="display:none;" onclick="openArticleAuditModal()" title="<?php echo htmlspecialchars(t('knowledge.audit.title')); ?>"><span class="kb-act-icon" aria-hidden="true">🕘</span><span class="kb-act-label"><?php echo htmlspecialchars(t('knowledge.audit.button')); ?></span></button>
-                        <button class="btn btn-secondary" id="kbArticlePermBtn" style="display:none;" onclick="openArticlePermModal()"><span class="kb-act-icon" aria-hidden="true">🔒</span><span class="kb-act-label"><?php echo htmlspecialchars(t('knowledge.perm.manage')); ?></span></button>
                         <button class="btn btn-primary" id="kbArticlePublishBtn" style="display:none;" onclick="publishCurrentArticle()" title="<?php echo htmlspecialchars(t('knowledge.detail.publish_title')); ?>"><span class="kb-act-icon" aria-hidden="true">📢</span><span class="kb-act-label"><?php echo htmlspecialchars(t('knowledge.detail.publish')); ?></span></button>
                         <button class="btn btn-primary" onclick="editCurrentArticle()"><span class="kb-act-icon" aria-hidden="true">✏️</span><span class="kb-act-label"><?php echo htmlspecialchars(t('knowledge.detail.edit')); ?></span></button>
-                        <button class="btn btn-danger" onclick="deleteCurrentArticle()"><span class="kb-act-icon" aria-hidden="true">🗑️</span><span class="kb-act-label"><?php echo htmlspecialchars(t('knowledge.detail.archive')); ?></span></button>
+                        <!-- GH #479: the rarely used actions in a menu, Archive last and apart, so the
+                             destructive one no longer sits beside Edit. History and Permissions are
+                             shown only to someone who may change access - see kbCanManagePerms.
+                             Same .share-dropdown shell as Share, so a phone shows it as the same
+                             bottom sheet. -->
+                        <div class="share-dropdown kb-more-dropdown">
+                            <button class="btn btn-secondary" id="kbMoreBtn" type="button" onclick="kbToggleMoreMenu()" aria-haspopup="menu" aria-expanded="false" aria-controls="kbMoreMenu" aria-label="<?php echo htmlspecialchars(t('knowledge.detail.more')); ?>" title="<?php echo htmlspecialchars(t('knowledge.detail.more')); ?>"><span class="kb-act-icon" aria-hidden="true">⋯</span><span class="kb-act-label" aria-hidden="true">⋯</span></button>
+                            <div class="share-dropdown-menu" id="kbMoreMenu" role="menu">
+                                <a href="#" role="menuitem" onclick="kbMoreAction(kbMoveCurrentArticle); return false;" title="<?php echo htmlspecialchars(t('knowledge.move.title')); ?>"><span aria-hidden="true">📁</span><?php echo htmlspecialchars(t('knowledge.move.button')); ?></a>
+                                <a href="#" role="menuitem" id="kbArticleAuditBtn" style="display:none;" onclick="kbMoreAction(openArticleAuditModal); return false;" title="<?php echo htmlspecialchars(t('knowledge.audit.title')); ?>"><span aria-hidden="true">🕘</span><?php echo htmlspecialchars(t('knowledge.audit.button')); ?></a>
+                                <a href="#" role="menuitem" id="kbArticlePermBtn" style="display:none;" onclick="kbMoreAction(openArticlePermModal); return false;"><span aria-hidden="true">🔒</span><?php echo htmlspecialchars(t('knowledge.perm.manage')); ?></a>
+                                <div class="kb-more-sep" role="separator"></div>
+                                <a href="#" role="menuitem" class="kb-more-danger" onclick="kbMoreAction(deleteCurrentArticle); return false;"><span aria-hidden="true">🗑️</span><?php echo htmlspecialchars(t('knowledge.detail.archive')); ?></a>
+                            </div>
+                        </div>
                     </div>
                 </div>
                 <div class="article-content" id="articleContent"></div>
@@ -587,7 +596,7 @@ $sidebarHoverClass = $sidebarMode === 'hover' ? ' sidebar-hover' : '';
     <script src="../assets/js/project-links.js?v=1"></script>
     <script src="../assets/js/safe-html.js?v=4"></script>   <!-- article bodies are cleaned before display -->
     <script src="../assets/js/kb-article-link-picker.js?v=1"></script>
-    <script src="../assets/js/knowledge.js?v=86"></script>
+    <script src="../assets/js/knowledge.js?v=87"></script>
     <!-- Prism.js for code syntax highlighting when viewing articles -->
     <script src="../assets/js/vendor/prism.min.js?v=1.30.0"></script>
     <script src="../assets/js/vendor/prism-powershell.min.js"></script>

@@ -98,6 +98,15 @@ return [
             'setting_keys' => ['knowledge_image_max_mb'],
         ],
         [
+            // GH #469: reminders to article owners when a review is due. Who is told about
+            // unowned articles is an analyst's name, so it sits under the umbrella capability.
+            'id'           => 'reviews',
+            'cap'          => capKey(Cap::KNOWLEDGE_MANAGE),
+            'label_key'    => 'knowledge.settings.tab_reviews',
+            'grant'        => 'Turn review reminders on or off and choose who hears about articles with no owner',
+            'setting_keys' => ['knowledge_review_reminders', 'knowledge_review_warn_days', 'knowledge_review_unowned_to'],
+        ],
+        [
             'id'        => 'left-panel',
             'cap'       => null,
             'label_key' => 'knowledge.settings.tab_left_panel',

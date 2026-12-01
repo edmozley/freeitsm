@@ -174,6 +174,22 @@
     opacity: 0.7;
 }
 
+/* GH #463: the administrator's "Delete unused tags" link, under the tags - quiet, as a tidy-up is. */
+.kb-tags-tidy {
+    display: block;
+    flex-basis: 100%;
+    margin-top: 4px;
+    padding: 2px 0;
+    background: none;
+    border: none;
+    color: var(--text-muted, #666);
+    font-size: var(--font-size-xs, 11px);
+    text-align: left;
+    text-decoration: underline;
+    cursor: pointer;
+}
+.kb-tags-tidy:hover { color: var(--danger-text, #c62828); }
+
 .btn-full {
     width: 100%;
 }
@@ -399,6 +415,8 @@
     line-height: 1.7;
     color: var(--text, #333);
 }
+/* GH #474: a picture opens enlarged in the Files viewer. */
+.kb-pictures-zoomable img { cursor: zoom-in; }
 
 .article-content-body h1,
 .article-content-body h2,
@@ -949,6 +967,12 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
     color: var(--text-muted, #666);
     flex-shrink: 0;
 }
+
+/* GH #479: the "⋯" menu above an article. Archive sits last, apart and in the danger colour. */
+#kbMoreBtn .kb-act-label { font-weight: 700; letter-spacing: 1px; }
+.kb-more-sep { height: 1px; margin: 4px 0; background: var(--border, #e0e0e0); }
+.share-dropdown-menu a.kb-more-danger { color: var(--danger-text, #c62828); }
+.share-dropdown-menu a:focus-visible { outline: 2px solid var(--kb-accent, #8764b8); outline-offset: -2px; }
 
 /* Toast notification */
 .toast {

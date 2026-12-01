@@ -730,7 +730,7 @@
         opts = opts || {};
         var cur = -1, viewer = null, seq = 0, destroyed = false;
         var show = { on: false, paused: false, timer: 0 };
-        var pictures = list.map(function (f, i) { return kindOf(f.name) === 'image' ? i : -1; }).filter(function (i) { return i >= 0; });
+        var pictures = list.map(function (f, i) { return (f.kind || kindOf(f.name)) === 'image' ? i : -1; }).filter(function (i) { return i >= 0; });
         host.classList.add('fdv-gallery');
 
         /** Fills the bar's nav slot: previous, "n of total", next, and the slideshow controls. */
@@ -756,7 +756,10 @@
             if (destroyed || i < 0 || i >= list.length) return Promise.resolve();
             cur = i;
             var mine = ++seq;
-            return api({ action: 'open', id: list[i].id, version: 0 }).then(function (info) {
+            // GH #474: an item with its own address (a picture in an article) is not a Files
+            // item - it is shown from that address, exactly as openUrl() shows one.
+            var load = list[i].src ? Promise.resolve(urlInfo(list[i])) : api({ action: 'open', id: list[i].id, version: 0 });
+            return load.then(function (info) {
                 if (mine !== seq || destroyed) return;
                 info.id = list[i].id;
                 if (viewer) viewer.destroy();
@@ -885,7 +888,7 @@
         var first = list[index || 0] || list[0];
         var w = host.open({
             kind: 'viewer', key: opts.key || ('g' + (++galleryCount) + '-' + Date.now()), single: !!opts.key,
-            title: first.name, icon: FI.file(first.name, 16), width: 920, height: 680, geometry: opts.geometry || null,
+            title: first.name, icon: FI ? FI.file(first.name, 16) : '', width: 920, height: 680, geometry: opts.geometry || null,
             /** Tears down the gallery and whatever it is showing when its window closes. */
             onClose: function () { if (w.viewer) w.viewer.destroy(); }
         });
@@ -895,7 +898,7 @@
             /** Keeps the window title and icon on the file being shown. */
             onShow: function (info) {
                 w.setTitle(info.name + (info.is_current ? '' : ' - ' + L('viewer.version', 'Version {n}', { n: info.version_no })));
-                w.setIcon(FI.file(info.name, 16));
+                if (FI) w.setIcon(FI.file(info.name, 16));
             }
         });
         return w;
@@ -957,14 +960,18 @@
      * Returns null for a kind this viewer cannot show, so the caller can fall back
      * to a plain download.
      */
-    function openUrl(o) {
-        var kind = kindOf(o.name);
-        if (kind === 'none') return null;
-        var info = {
-            kind: kind, name: o.name, src: o.src, size: o.size || 0,
+    /** The info renderInto() needs for a file the caller holds an address for. o.kind wins over the name's extension. */
+    function urlInfo(o) {
+        return {
+            kind: o.kind || kindOf(o.name), name: o.name, src: o.src, size: o.size || 0,
             download_url: o.downloadUrl || null, can_download: !!o.downloadUrl,
             is_current: true, watermark: null
         };
+    }
+
+    function openUrl(o) {
+        var info = urlInfo(o);
+        if (info.kind === 'none') return null;
         if (window.innerWidth <= 768) return openPhone(info);
         var w = window.FloatWin.page().open({
             kind: 'viewer', key: o.key || o.src, single: true,
@@ -1007,5 +1014,22 @@
         });
     }
 
-    window.FilesViewer = { open: open, openList: openList, openUrl: openUrl, openItem: openItem, sanitise: sanitise };
+    /**
+     * GH #474: several files the caller holds addresses for - the pictures in a Knowledge
+     * article - in one window that steps between them (arrows, n of total, slideshow),
+     * opened at list[index]. Each item is { name, src, kind?, downloadUrl?, size? }.
+     * A phone gets the single full-screen viewer, as open() does.
+     */
+    function openUrls(list, index, opts) {
+        opts = opts || {};
+        if (!list || !list.length) return null;
+        index = Math.max(0, Math.min(list.length - 1, index || 0));
+        if (list.length === 1 || window.innerWidth <= 768) {
+            if (window.innerWidth <= 768) return openPhone(urlInfo(list[index]));
+            return openUrl(Object.assign({ key: opts.key }, list[index]));
+        }
+        return openList(list, index, { key: opts.key });
+    }
+
+    window.FilesViewer = { open: open, openList: openList, openUrl: openUrl, openUrls: openUrls, openItem: openItem, sanitise: sanitise };
 })();

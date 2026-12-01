@@ -689,6 +689,9 @@ return [
             'consumable' => [
                 'low_stock' => 'Lageret er ved at slippe op - tid til at genbestille',
             ],
+            'knowledge' => [
+                'review_due' => 'Vidensartikler skal gennemgås',   // GH #469
+            ],
             'catalogue_request' => [
                 'awaiting' => 'En forespørgsel venter på din godkendelse',
             ],
@@ -756,6 +759,9 @@ return [
             ],
             'consumable' => [
                 'low_stock' => 'En forbrugsvare falder til sit genbestillingspunkt (hvem der får besked, vælges under Aktiver -> Indstillinger -> Forbrugsvarer)',
+            ],
+            'knowledge' => [
+                'review_due' => 'Vidensartikler, jeg ejer, skal gennemgås eller er forfaldne (når påmindelser er slået til i Viden -> Indstillinger -> Gennemgange)',   // GH #469
             ],
             'catalogue_request' => [
                 'awaiting' => 'En katalogforespørgsel når et godkendelsestrin, jeg afgør (som dets godkender eller som medlem af det godkendende team)',

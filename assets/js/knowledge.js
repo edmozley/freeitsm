@@ -950,6 +950,7 @@ async function loadFolders() {
         kbFolders = d.folders || [];
         kbRootArticleCount = d.root_count || 0;
         kbCanManagePerms = !!d.can_manage;
+        if (typeof tags !== 'undefined' && tags.length) renderTagFilters();   // GH #463: the tidy link depends on it
         // ⚠️ REPAINT THE MAIN PANE TOO. The folders and the articles are fetched
         // in parallel, and both the tree layout and the folder rows are drawn
         // from kbFolders — so whichever request finishes second has to redraw,
@@ -1989,7 +1990,51 @@ function renderTagFilters() {
             ${escapeHtml(tag.name)}
             <span class="tag-count">(${tag.article_count || 0})</span>
         </div>
-    `).join('');
+    `).join('')
+        // GH #463: only a Knowledge administrator may tidy the tags away, and only when the
+        // sidebar suggests there is something to tidy (a 0 count). The server decides what is
+        // really unused - the count leaves out archived articles and ones this analyst cannot see.
+        + (kbCanManagePerms && tags.some(t => Number(t.article_count) === 0)
+            ? '<button type="button" class="kb-tags-tidy" onclick="kbDeleteUnusedTags()">' + escapeHtml(window.t('knowledge.tags.delete_unused')) + '</button>'
+            : '');
+}
+
+/**
+ * GH #463: delete the tags no article uses at all (archived and drafts included). Asks the
+ * server which they are, names them in the confirmation, then sends exactly those ids - the
+ * server re-checks each, so one that gained an article in between is kept.
+ */
+async function kbDeleteUnusedTags() {
+    try {
+        const r = await fetch(API_BASE + 'knowledge_tags.php?action=unused');
+        const d = await r.json();
+        if (!d.success) { showToast(d.error || window.t('knowledge.tags.failed'), 'error'); return; }
+        const unused = d.tags || [];
+        if (!unused.length) { showToast(window.t('knowledge.tags.none_unused'), 'success'); return; }
+        const names = unused.map(t => t.name).join(', ');
+        if (!await kbConfirm({
+            title: window.t('knowledge.tags.delete_unused'),
+            message: window.t(unused.length === 1 ? 'knowledge.tags.delete_unused_one' : 'knowledge.tags.delete_unused_confirm',
+                { count: unused.length, names: names }),
+            okLabel: window.t('knowledge.tags.delete'),
+            okClass: 'danger'
+        })) return;
+        const del = await fetch(API_BASE + 'knowledge_tags.php', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'delete_unused', ids: unused.map(t => t.id) })
+        });
+        const res = await del.json();
+        if (!res.success) { showToast(res.error || window.t('knowledge.tags.failed'), 'error'); return; }
+        showToast(window.t('knowledge.tags.deleted', { count: res.deleted }), 'success');
+        // A deleted tag that was an active filter must stop filtering.
+        const gone = new Set(unused.map(t => Number(t.id)));
+        const before = activeTagFilters.length;
+        activeTagFilters = activeTagFilters.filter(id => !gone.has(Number(id)));
+        await loadTags();
+        if (activeTagFilters.length !== before) loadArticles(document.getElementById('articleSearch').value, activeTagFilters);
+    } catch (e) {
+        showToast(window.t('knowledge.tags.failed'), 'error');
+    }
 }
 
 // Toggle tag filter
@@ -2616,6 +2661,48 @@ function renderArticleDetail() {
     }
     // GH #433: the network diagrams that use this article - linked from the diagram's side.
     if (window.KB_SHOW_DIAGRAMS) kbMountDiagrams(document.getElementById('kbDiagrams'), currentArticle.id);
+    kbInitArticlePictures(container.querySelector('.article-content-body'));
+}
+
+/**
+ * GH #474: a picture in an article opens enlarged in the shared Files viewer (the same window,
+ * zoom, previous / next and Esc as a file in Files or a ticket attachment), with the article's
+ * other pictures to step through. Nothing new to maintain: FilesViewer.openUrls().
+ *
+ * TRAP: imported articles often wrap each picture in a link to the picture itself
+ * (<a href="image.php?id=374"><img src="image.php?id=381"></a>, a wiki export). Followed, that
+ * link left the article for the bare image. Only a link that holds nothing but a picture and
+ * points at a picture opens the viewer - and at the LINK's address, often the full-size one.
+ * Every other link stays a link, and Ctrl / middle click still open a new tab.
+ */
+function kbInitArticlePictures(body) {
+    if (!body || !window.FilesViewer || !window.FilesViewer.openUrls) return;
+    const pictures = Array.from(body.querySelectorAll('img')).filter(img => img.getAttribute('src'));
+    if (!pictures.length) return;
+    body.classList.add('kb-pictures-zoomable');
+    const linkIsPicture = link => {
+        if (!link || link.querySelectorAll('img').length !== 1 || link.textContent.trim() !== '') return false;
+        const href = link.getAttribute('href') || '';
+        return /api\/knowledge\/image\.php/i.test(href) || /\.(png|jpe?g|gif|webp|bmp|svg)(\?|#|$)/i.test(href)
+            || href === link.querySelector('img').getAttribute('src');
+    };
+    const srcOf = img => {
+        const link = img.closest('a');
+        return link && body.contains(link) && linkIsPicture(link) ? link.href : img.src;
+    };
+    body.addEventListener('click', event => {
+        const img = event.target.closest('img');
+        if (!img || !body.contains(img) || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+        const link = img.closest('a');
+        if (link && body.contains(link) && !linkIsPicture(link)) return;   // a real link round a picture stays a link
+        event.preventDefault();
+        const list = pictures.map((p, i) => ({
+            kind: 'image',
+            name: (p.getAttribute('alt') || '').trim() || window.t('knowledge.detail.picture', { n: i + 1 }),
+            src: srcOf(p), downloadUrl: srcOf(p)
+        }));
+        window.FilesViewer.openUrls(list, pictures.indexOf(img));
+    });
 }
 
 /**
@@ -3304,6 +3391,55 @@ function escapeHtml(text) {
     const div = document.createElement('div');
     div.textContent = text;
     return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+}
+
+// ── GH #479: the "⋯" menu above an article (Move, History, Permissions, Archive) ──
+
+/** Opens or closes the "⋯" menu; the first item takes the focus when it opens. */
+function kbToggleMoreMenu() {
+    const menu = document.getElementById('kbMoreMenu');
+    if (!menu) return;
+    if (menu.classList.contains('active')) { kbCloseMoreMenu(); return; }
+    closeShareDropdown();
+    menu.classList.add('active');
+    document.getElementById('kbMoreBtn').setAttribute('aria-expanded', 'true');
+    const first = Array.from(menu.querySelectorAll('[role="menuitem"]')).find(a => a.style.display !== 'none');
+    if (first) first.focus();
+    setTimeout(() => document.addEventListener('click', kbMoreMenuOutside), 0);
+    document.addEventListener('keydown', kbMoreMenuKeys, true);
+}
+
+/** Closes the menu; returnFocus puts the focus back on the "⋯" button (Esc). */
+function kbCloseMoreMenu(returnFocus) {
+    const menu = document.getElementById('kbMoreMenu');
+    if (!menu) return;
+    menu.classList.remove('active');
+    const btn = document.getElementById('kbMoreBtn');
+    if (btn) { btn.setAttribute('aria-expanded', 'false'); if (returnFocus) btn.focus(); }
+    document.removeEventListener('click', kbMoreMenuOutside);
+    document.removeEventListener('keydown', kbMoreMenuKeys, true);
+}
+
+function kbMoreMenuOutside(e) {
+    const box = document.querySelector('.kb-more-dropdown');
+    if (box && !box.contains(e.target)) kbCloseMoreMenu();
+}
+
+/** Esc closes the menu (and nothing behind it); Up / Down move between the items. */
+function kbMoreMenuKeys(e) {
+    const items = Array.from(document.querySelectorAll('#kbMoreMenu [role="menuitem"]')).filter(a => a.style.display !== 'none');
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); kbCloseMoreMenu(true); return; }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const at = items.indexOf(document.activeElement);
+    const next = e.key === 'ArrowDown' ? (at + 1) % items.length : (at - 1 + items.length) % items.length;
+    if (items[next]) items[next].focus();
+}
+
+/** Runs a menu item's action once the menu has closed. */
+function kbMoreAction(fn) {
+    kbCloseMoreMenu();
+    if (typeof fn === 'function') fn();
 }
 
 // Share dropdown functions

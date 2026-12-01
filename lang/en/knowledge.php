@@ -67,6 +67,8 @@ return [
     'detail' => [
         'back'      => 'Back to list',
         'share'     => 'Share',
+        // GH #479: the menu holding Move, History, Permissions and Archive.
+        'more'      => 'More actions',
         'edit'      => 'Edit',
         'publish'   => 'Publish',
         'publish_title' => 'Publish this draft so requesters, the Help Centre, web chat and AI answers can see it (if its audience allows)',
@@ -77,6 +79,8 @@ return [
         'created'   => 'Created: {date} (v{version})',
         'modified'  => 'Modified: {date}',
         'views'     => 'Views: {count}',
+        // GH #474: the viewer window's title for a picture with no alt text.
+        'picture'   => 'Picture {n}',
     ],
 
     'share' => [
@@ -216,6 +220,17 @@ return [
         'up'            => 'Up one level',
         'items'         => 'articles',
         'item_one'      => 'article',
+    ],
+
+    // GH #463: deleting the tags no article uses.
+    'tags' => [
+        'delete_unused'         => 'Delete unused tags',
+        'delete_unused_confirm' => 'Delete these {count} tags? No article uses them, including archived articles and drafts: {names}',
+        'delete_unused_one'     => 'Delete this tag? No article uses it, including archived articles and drafts: {names}',
+        'delete'                => 'Delete',
+        'deleted'               => 'Unused tags deleted: {count}',
+        'none_unused'           => 'Every tag is in use - some only by archived articles, which the counts leave out.',
+        'failed'                => 'The tags could not be tidied.',
     ],
 
     'move' => [
@@ -572,6 +587,22 @@ return [
         'embed_stopped'       => 'Stopped after {done} of {total} articles: the reason below would stop every one of them. Fix it and press Generate again - finished articles are kept.',
         'embed_reason_count'  => '{reason} ({n} articles)',
         'embed_unknown_error' => 'No reason was given.',
+        // GH #469: Settings -> Reviews, reminders to article owners.
+        'tab_reviews'            => 'Reviews',
+        'reviews_heading'        => 'Review reminders',
+        'reviews_intro'          => 'Each article can have an owner and a next review date. With reminders on, each owner gets one notification listing how many of their articles are due or overdue for review, linked to Knowledge - Review. Archived articles and articles with no review date are never counted.',
+        'reviews_mode_label'     => 'Remind owners',
+        'reviews_mode_off'       => 'Off',
+        'reviews_mode_weekly'    => 'Weekly (the first run of each week)',
+        'reviews_mode_daily'     => 'Daily',
+        'reviews_warn_label'     => 'Include reviews coming up',
+        'reviews_warn_none'      => 'No - only reviews due today or overdue',
+        'reviews_warn_days'      => 'Due within {n} days',
+        'reviews_unowned_label'  => 'Articles with no owner go to',
+        'reviews_unowned_nobody' => 'Nobody',
+        'reviews_unowned_help'   => 'Also used when an article\'s owner has left (is no longer active). The notification gives a count, not titles, and the Review page shows each person only the articles they may read.',
+        'reviews_job_note'       => 'Sent by the "Knowledge review reminders" background job (Reporting - System logs - Background jobs). Each person can switch these notifications off in their Preferences.',
+
         // GH #417: Settings -> Images, the largest image the REST API accepts.
         'tab_images' => 'Images',
         'images_heading' => 'Images uploaded through the API',
@@ -675,6 +706,7 @@ return [
         'nav_overview'   => 'Overview',
         'nav_writing'    => 'Writing articles',
         'nav_review'     => 'Review workflow',
+        'nav_reviews'    => 'Publishing & reviews',   // GH #466
         'nav_ask_ai'     => 'Ask AI',
         'nav_search'     => 'Search & navigation',
         'nav_sharing'    => 'Sharing & export',
@@ -816,6 +848,29 @@ return [
         'review_status_scheduled_title'=> 'Scheduled Review',
         'review_status_scheduled_desc' => 'Articles with a review date appear in the queue when that date arrives. This keeps knowledge fresh without anyone having to remember manually.',
         'review_tip'     => "Review isn't just about catching mistakes. It's an opportunity for knowledge sharing &mdash; reviewers often add useful context, alternative approaches, or edge cases the original author didn't consider.",
+        // GH #466: the section above described an approval workflow Knowledge does not have.
+        // These describe what it does; the old review_* keys stay for review_drafts only.
+        'overview_card2b_title' => 'Publishing and reviews',
+        'overview_card2b_desc'  => 'Articles start as drafts or go live straight away. Each can have an owner and a review date, and Knowledge - Review lists what is overdue or coming up, so nothing quietly goes stale.',
+        'kbreview_heading'   => 'Publishing and reviews - keeping articles current',
+        'kbreview_intro'     => 'An article is either a draft, which only analysts can see, or published. Anyone who may edit an article may publish it - there is no separate approval step. What keeps articles accurate afterwards is their owner and their review date.',
+        'kbreview_flow_draft'     => 'Draft',
+        'kbreview_flow_published' => 'Published',
+        'kbreview_flow_due'       => 'Review due',
+        'kbreview_flow_reviewed'  => 'Reviewed',
+        'kbreview_step1' => '<strong>Write or import the article</strong> &mdash; a new article is published when you save it. One written for you by the AI, or imported through the REST API as unpublished, is a draft until somebody clicks <strong>Publish</strong>.',
+        'kbreview_step2' => '<strong>Give it an owner and a review date</strong> &mdash; in the editor, set who is responsible for the article and when it should next be checked. The owner is the person to ask about it.',
+        'kbreview_step3' => '<strong>See what is due</strong> &mdash; <strong>Review</strong> in the top navigation lists every article by its review date, with tabs for overdue, due in the next 30 days, and no review date. If reminders are on (Knowledge &rarr; Settings &rarr; Reviews), each owner is also told when their articles are due.',
+        'kbreview_step4' => '<strong>Review it</strong> &mdash; open the article, correct what has changed, and move its review date on. Use <strong>Save as new version</strong> for a significant change, so the previous text is kept.',
+        'kbreview_card_draft_title'     => 'Draft',
+        'kbreview_card_draft_desc'      => 'Only analysts can see it. Requesters, the Help Centre, web chat and AI answers ignore it until it is published.',
+        'kbreview_card_published_title' => 'Published',
+        'kbreview_card_published_desc'  => 'Live for everyone its audience and permissions allow, and used in search and AI answers.',
+        'kbreview_card_due_title'       => 'Review due',
+        'kbreview_card_due_desc'        => 'Its review date has arrived or is coming up. It shows on the Review page, and its owner is reminded if reminders are on.',
+        'kbreview_card_overdue_title'   => 'Overdue',
+        'kbreview_card_overdue_desc'    => 'The review date has passed and nobody has moved it on. The Review page shows how many days overdue it is.',
+        'kbreview_tip'   => 'A review is not only about catching mistakes. Steps change when software is upgraded, and an article that was right last year can quietly send people the wrong way - the review date is what makes somebody look again.',
 
         'ai_heading' => 'Ask AI — your intelligent assistant',
         'ai_intro'   => 'The Ask AI feature connects you to an AI-powered assistant that has been trained on your published knowledge articles. Instead of searching and reading through multiple articles, you can ask a question in plain English and get a synthesised answer in seconds.',
@@ -834,6 +889,8 @@ return [
         'search_field1'  => "<strong>Full-text search</strong> &mdash; the search box in the sidebar searches across article titles and body content as you type. Results update in real time with a short debounce so it doesn't fire on every keystroke.",
         'search_field2'  => '<strong>Tag filtering</strong> &mdash; the sidebar lists all available tags. Click one or more tags to filter the article list to only those articles that carry the selected tags. This is a powerful way to browse by topic.',
         'search_field3'  => '<strong>Combined search + tags</strong> &mdash; search and tag filters work together. Select a tag to narrow the scope, then type a search term to find specific content within that tag group.',
+        // GH #463
+        'search_field_tidy' => '<strong>Tidying tags</strong> &mdash; a tag stays in the list after its last article stops using it, and shows (0). A Knowledge administrator sees <strong>Delete unused tags</strong> under the list: it names the tags no article uses at all (archived articles and drafts count as using one) and deletes those, after asking.',
         'search_field4'  => '<strong>Article count</strong> &mdash; the header always shows how many articles match your current filters, so you know how broad or narrow your results are.',
         'search_field5'  => '<strong>Recycle bin</strong> &mdash; archived articles are moved to the recycle bin rather than permanently deleted. Click the Recycle Bin button in the sidebar to view and restore archived articles when needed.',
         'search_tip'     => 'Consistent tagging makes a huge difference. Agree on a tagging convention with your team — for example, always using lowercase, hyphen-separated tags like "active-directory" or "network-setup". The tag suggestion feature helps by showing existing tags as you type.',
@@ -860,5 +917,10 @@ return [
         'tip5_desc'    => 'When working on a ticket, use the Ask AI button to get contextual suggestions. The AI reads the ticket details and searches your knowledge base for relevant solutions.',
         'tip6_title'   => 'Recycle bin',
         'tip6_desc'    => 'Archived articles go to the recycle bin, not into the void. If you archive something by mistake, you can restore it with a click. Check the bin periodically and clean up articles that are truly no longer needed.',
+        // GH #474 / #479: reading an article.
+        'tip7_title'   => 'Click a picture to enlarge it',
+        'tip7_desc'    => 'A picture in an article opens enlarged in the same viewer Files uses, with zoom, and the arrow keys step through the article\'s other pictures. Esc closes it and you are back where you were.',
+        'tip8_title'   => 'Edit and Share up front, the rest under ...',
+        'tip8_desc'    => 'Above an article, Edit and Share are always there. Move, History, Permissions and Archive are in the ... menu - Archive last, so the button that removes an article is never the one beside Edit.',
     ],
 ];

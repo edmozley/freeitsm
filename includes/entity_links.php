@@ -116,6 +116,10 @@ function entityLink(string $type, int $id): ?string {
             return 'asset-management/servers/';
 
         // A consumable item (5.8.0) - the low-stock bell opens it.
+        // GH #469: the review reminder - Knowledge -> Review lists the articles, whatever the id.
+        case 'knowledge_review':
+            return 'knowledge/review/';
+
         case 'consumable':
             return 'asset-management/consumables/?item=' . $id;
 
