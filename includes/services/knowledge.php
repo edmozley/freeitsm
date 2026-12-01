@@ -99,7 +99,7 @@ class KnowledgeService
         if ($raw === '' || $raw === null) return null;
         $id = (int)$raw;
         if ($id <= 0) return null;
-        $st = $conn->prepare("SELECT 1 FROM knowledge_folders WHERE id = ?");
+        $st = $conn->prepare("SELECT 1 FROM knowledge_folders WHERE id = ? AND is_deleted = 0 FOR UPDATE");
         $st->execute([$id]);
         // A folder you cannot read is, to you, not a folder - the same words
         // as one that does not exist, so an id gives nothing away. Filing an
@@ -474,17 +474,16 @@ class KnowledgeService
      */
     public static function restoreArticle(PDO $conn, ActorContext $ctx, int $id): int
     {
-        self::loadArticleRow($conn, $id);
-        self::assertCanAccessArticle($conn, $ctx, $id);
-        $stmt = $conn->prepare(
-            "UPDATE knowledge_articles
-             SET is_archived = 0, archived_datetime = NULL, archived_by_id = NULL
-             WHERE id = ? AND is_archived = 1"
-        );
-        $stmt->execute([$id]);
-        if ($stmt->rowCount() === 0) {
-            throw new ServiceError('conflict', 'conflict', 'Article is not in the recycle bin.');
-        }
+        KnowledgeTransferService::transaction($conn, static function () use ($conn, $ctx, $id) {
+            $conn->prepare('SELECT id FROM knowledge_articles WHERE id = ? FOR UPDATE')->execute([$id]);
+            $row = self::loadArticleRow($conn, $id);
+            self::assertCanAccessArticle($conn, $ctx, $id);
+            if (!(int)$row['is_archived']) {
+                throw new ServiceError('conflict', 'conflict', 'Article is not in the recycle bin.');
+            }
+            KnowledgeTransferService::restoreFolderPath($conn, $ctx, $row['folder_id'] === null ? null : (int)$row['folder_id']);
+            $conn->prepare('UPDATE knowledge_articles SET is_archived = 0, archived_datetime = NULL, archived_by_id = NULL WHERE id = ?')->execute([$id]);
+        });
         self::reindexForSearch($conn, $id);   // back out of the bin, back into search
         knowledgeAuditLog($conn, 'article', $id, 'restore', $ctx->actorId, null);
         return $id;

@@ -951,7 +951,7 @@ async function loadFolders() {
         // or the pane keeps whatever it rendered while the folders were still in
         // flight. On a fast local install the articles usually lose that race
         // and it looks fine; on a slow one you get a tree with no folders in it.
-        if (typeof articles !== 'undefined' && articles.length >= 0) renderArticleList();
+        if (!isRecycleBinView && typeof articles !== 'undefined' && articles.length >= 0) renderArticleList();
         // The exceptions report is an administrator's tool, so it appears only for
         // someone who can act on what it shows.
         const exSec = document.getElementById('kbExceptionsSection');
@@ -1148,6 +1148,11 @@ async function folderAction(payload, okKey) {
         const d = await r.json();
         if (!d.success) { showToast(d.error || window.t('knowledge.folders.load_failed'), 'error'); return; }
         showToast(window.t(okKey), 'success');
+        if (payload.action === 'delete' && String(activeFolder) === String(payload.id)) {
+            const folder = kbFolders.find(f => String(f.id) === String(payload.id));
+            activeFolder = folder && folder.parent_id !== null ? String(folder.parent_id) : '';
+            syncArticleUrl('list');
+        }
         await loadFolders();
         loadArticles(document.getElementById('articleSearch').value, activeTagFilters);
     } catch (e) {
@@ -2966,6 +2971,7 @@ async function restoreArticle(id) {
         if (data.success) {
             showToast(window.t('knowledge.toast.restored'), 'success');
             loadTags();
+            await loadFolders();
             await loadRecycleBin();
         } else {
             showToast(window.t('knowledge.toast.error_restoring', { message: data.error }), 'error');

@@ -4423,6 +4423,7 @@ return [
     ],
 
     'knowledge_folders' => [
+        'is_deleted'          => 'TINYINT(1) NOT NULL DEFAULT 0',
         'id'                  => 'INT NOT NULL AUTO_INCREMENT',
         // NULL = a top-level folder. The root itself is not a row.
         'parent_id'           => 'INT NULL',
