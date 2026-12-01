@@ -4423,7 +4423,6 @@ return [
     ],
 
     'knowledge_folders' => [
-        'is_deleted'          => 'TINYINT(1) NOT NULL DEFAULT 0',
         'id'                  => 'INT NOT NULL AUTO_INCREMENT',
         // NULL = a top-level folder. The root itself is not a row.
         'parent_id'           => 'INT NULL',
@@ -4431,6 +4430,9 @@ return [
         // Same meaning as on an article — see above.
         'is_restricted'       => 'TINYINT(1) NOT NULL DEFAULT 0',
         'inherit_permissions' => 'TINYINT(1) NOT NULL DEFAULT 1',
+        // GH #492: 1 = deleted from the tree, but the row stays so recycled
+        // articles keep their path and access rules; restoring one revives it.
+        'is_deleted'          => 'TINYINT(1) NOT NULL DEFAULT 0',
         // Who to ask when a folder ends up unreachable. Not a permission by
         // itself: recovery is the knowledge.admin floor, which always passes.
         'owner_id'            => 'INT NULL',

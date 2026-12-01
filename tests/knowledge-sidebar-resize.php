@@ -11,8 +11,13 @@ $root = dirname(__DIR__);
 $source = file_get_contents($root . '/assets/js/knowledge.js');
 $page = file_get_contents($root . '/knowledge/index.php');
 $strings = require $root . '/lang/en/knowledge.php';
-preg_match('/^function initSidebarResize\(\).*?^\}/ms', $source, $initializer);
-preg_match('/<div id="kbSidebarResize".*?<\/div>/s', $page, $control);
+// A renamed function or element must fail loudly, not run the browser against an empty page.
+if (!preg_match('/^function initSidebarResize\(\).*?^\}/ms', $source, $initializer)) {
+    throw new RuntimeException('initSidebarResize() not found in assets/js/knowledge.js');
+}
+if (!preg_match('/<div id="kbSidebarResize".*?<\/div>/s', $page, $control)) {
+    throw new RuntimeException('#kbSidebarResize not found in knowledge/index.php');
+}
 $markup = preg_replace_callback('/<\?php echo htmlspecialchars\(t\(\'knowledge\.sidebar\.([^\']+)\'\)\); \?>/', function ($m) use ($strings) {
     return htmlspecialchars($strings['sidebar'][$m[1]]);
 }, $control[0] ?? '');

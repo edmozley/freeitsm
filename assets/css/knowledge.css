@@ -1823,6 +1823,8 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
 .kb-details-head:hover { background: var(--surface); }
 
 .kb-details-folder { font-weight: 600; }
+/* GH #473: the item count sits beside the folder name, so it must not shout. */
+.kb-details-name .kb-folder-count { font-weight: normal; margin-left: 6px; }
 
 /* Every cell truncates rather than wrapping: a table whose rows are different
    heights because one title is long stops being scannable, which is the only

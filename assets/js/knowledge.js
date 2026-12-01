@@ -490,10 +490,15 @@ function initSidebarResize() {
     } catch (e) { /* keep the default for this visit */ }
     const maximum = () => Math.max(200, Math.min(560, Math.floor(container.clientWidth / 2)));
     const clamp = width => Math.round(Math.max(200, Math.min(maximum(), width)));
+    // Saved once a drag ends (and on each key press) - not on every pointermove, which is dozens of writes a drag.
+    const save = () => {
+        try { localStorage.setItem(storageKey, String(preferredWidth)); } catch (e) { /* kept for this visit */ }
+    };
     const stop = () => {
         if (!drag) return;
         const id = drag.id;
         drag = null;
+        save();
         container.classList.remove('kb-sidebar-resizing');
         if (splitter.hasPointerCapture(id)) splitter.releasePointerCapture(id);
     };
@@ -508,7 +513,6 @@ function initSidebarResize() {
     const setWidth = width => {
         preferredWidth = clamp(width);
         layout();
-        try { localStorage.setItem(storageKey, String(preferredWidth)); } catch (e) { /* kept for this visit */ }
     };
     splitter.addEventListener('keydown', event => {
         const current = Number(splitter.getAttribute('aria-valuenow'));
@@ -516,6 +520,7 @@ function initSidebarResize() {
         if (!(event.key in widths)) return;
         event.preventDefault();
         setWidth(widths[event.key]);
+        save();
     });
     splitter.addEventListener('pointerdown', event => {
         if (event.button !== 0 || drag) return;
@@ -720,8 +725,8 @@ function renderDetailsLayout() {
              oncontextmenu="kbContextMenu(event, 'folder', ${f.id}, ${jsAttr(f.name)})">
             <span></span>
             <span class="kb-details-name">📁 ${escapeHtml(f.name)}${Number(f.inherits) === 0 ? ' 🔒' : ''}
-                <span class="kb-folder-count">${folderTotal(f)} ${escapeHtml(window.t(
-                    folderTotal(f) === 1 ? 'knowledge.folders.item_one' : 'knowledge.folders.items'))}</span></span>
+                <span class="kb-folder-count">${(n => n + ' ' + escapeHtml(window.t(
+                    n === 1 ? 'knowledge.folders.item_one' : 'knowledge.folders.items')))(folderTotal(f))}</span></span>
             <span class="kb-details-author">—</span>
             <span class="kb-details-date">—</span>
             <span class="kb-details-tags"></span>
@@ -1067,7 +1072,7 @@ function goUpOneLevel() {
     if (activeFolder === '' || activeFolder === 'root') return;
     const path = folderPath(activeFolder);
     const parent = path.length >= 2 ? path[path.length - 2].id : '';
-    selectFolder(String(parent));
+    selectFolder(String(parent), true);   // the tree follows you up a level
 }
 
 /** Selects a folder and updates the URL; folder-scoped layouts reload their contents. */
@@ -1418,9 +1423,9 @@ function renderBreadcrumb() {
     if (!bar) return;
     if (activeFolder === '' || activeFolder === 'root') { bar.innerHTML = ''; bar.style.display = 'none'; return; }
 
-    const parts = [`<a onclick="selectFolder('')">${escapeHtml(window.t('knowledge.folders.root'))}</a>`];
+    const parts = [`<a onclick="selectFolder('', true)">${escapeHtml(window.t('knowledge.folders.root'))}</a>`];
     for (const f of folderPath(activeFolder)) {
-        parts.push(`<a onclick="selectFolder('${f.id}')">${escapeHtml(f.name)}</a>`);
+        parts.push(`<a onclick="selectFolder('${f.id}', true)">${escapeHtml(f.name)}</a>`);
     }
     bar.style.display = '';
     // An explicit "up one level" as well as the trail. The trail tells you where
@@ -1480,8 +1485,8 @@ function renderFolderRows() {
             <div class="article-card-title">📁 ${escapeHtml(f.name)}${Number(f.inherits) === 0 ? ' 🔒' : ''}</div>
             <div class="article-card-meta">
                 <div class="article-card-info">
-                    <span>${folderTotal(f)} ${escapeHtml(window.t(
-                        folderTotal(f) === 1 ? 'knowledge.folders.item_one' : 'knowledge.folders.items'))}</span>
+                    <span>${(n => n + ' ' + escapeHtml(window.t(
+                        n === 1 ? 'knowledge.folders.item_one' : 'knowledge.folders.items')))(folderTotal(f))}</span>
                 </div>
             </div>
         </div>`).join('');

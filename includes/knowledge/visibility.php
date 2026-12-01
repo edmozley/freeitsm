@@ -819,6 +819,34 @@ function knowledgeAclResetCaches(): void
     KnowledgeAclCache::clear();
 }
 
+/**
+ * GH #492: does knowledge_folders have its is_deleted column yet?
+ *
+ * TRAP: the column arrives with Database Verification, but the code arrives with
+ * the upgrade before that runs. Every "live folders only" filter goes through
+ * knowledgeLiveFolderSql() so an upgraded install that has not been verified yet
+ * keeps listing its folders instead of failing every Knowledge request.
+ */
+function knowledgeFoldersHaveDeletedFlag(PDO $conn): bool
+{
+    static $has = null;
+    if ($has !== null) return $has;
+    try {
+        $conn->query('SELECT is_deleted FROM knowledge_folders LIMIT 0');
+        $has = true;
+    } catch (PDOException $e) {
+        $has = false;
+    }
+    return $has;
+}
+
+/** " AND <alias>.is_deleted = 0", or nothing before Database Verification has added the column. */
+function knowledgeLiveFolderSql(PDO $conn, string $alias = ''): string
+{
+    if (!knowledgeFoldersHaveDeletedFlag($conn)) return '';
+    return ' AND ' . ($alias !== '' ? $alias . '.' : '') . 'is_deleted = 0';
+}
+
 /** Which permission model this install runs. Default 'containers' — the safe end. */
 function knowledgeFolderPermissionModel(PDO $conn): string
 {

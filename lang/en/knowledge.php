@@ -45,8 +45,8 @@ return [
         'new_article_tip'    => 'New article',
         'recycle_bin'        => 'Recycle Bin',
         'no_tags'            => 'No tags yet',
-        'resize'            => 'Sidebar width',
-        'resize_hint'       => 'Drag to resize, or use the Left and Right arrow keys',
+        'resize'             => 'Sidebar width',
+        'resize_hint'        => 'Drag to resize, or use the Left and Right arrow keys',
     ],
 
     'list' => [
@@ -196,7 +196,7 @@ return [
         'rename_prompt' => 'New name for this folder',
         'rename'        => 'Rename',
         'delete'        => 'Delete',
-        'delete_confirm' => 'Delete the folder "{name}"? It must be empty first.',
+        'delete_confirm' => 'Delete the folder "{name}"? It must have no articles or subfolders in it. Articles in the Recycle Bin do not count - restoring one brings the folder back.',
         'created'       => 'Folder created',
         'renamed'       => 'Folder renamed',
         'rename_article_prompt' => 'New title for this article',
@@ -688,7 +688,7 @@ return [
 
         'folders_make_heading' => 'Making and changing folders',
         'folders_step1' => '<strong>Create a folder</strong> &mdash; click <strong>New folder</strong> in the left panel, or right-click an existing folder to create one inside it. New folders are created inside whichever folder you are looking at, so open the parent first and the nesting takes care of itself.',
-        'folders_step2' => '<strong>Rename or delete</strong> &mdash; right-click any folder. A folder must be <strong>empty before it can be deleted</strong>, which is deliberate: deleting a folder full of documents is not a tidying-up action and should not be one click.',
+        'folders_step2' => '<strong>Rename or delete</strong> &mdash; right-click any folder. A folder must be <strong>empty before it can be deleted</strong>, which is deliberate: deleting a folder full of documents is not a tidying-up action and should not be one click. Articles in the Recycle Bin do not count: the folder goes, and restoring one of its articles brings the folder back with its permissions.',
         'folders_step3' => '<strong>File a document</strong> &mdash; drag it onto a folder, in any view. You can also right-click a document and choose <strong>Move out of its folder</strong> to send it back to the top level.',
         'folders_step4' => '<strong>Move a folder</strong> &mdash; drag the folder itself onto another one. Everything inside comes with it, permissions included.',
         'folders_step5' => '<strong>Make a shortcut</strong> &mdash; hold <strong>Ctrl</strong> while dragging. The document stays exactly where it lives and the folder you dropped it on shows a pointer to it. A shortcut is only ever a pointer: it carries no permissions of its own, and it never lets anybody see something they could not already see. Right-click a shortcut to remove it &mdash; that takes away the pointer and leaves the document untouched.',
@@ -703,6 +703,7 @@ return [
         'folders_view_details' => 'Details',
         'folders_view_details_desc' => 'A table of name, author, modified date and tags, like the details view in a file browser. Best for spotting what has not been touched in a while.',
         'folders_views_note' => 'Your choice of view is remembered per person, so it is still there next time you come back. It is not shared with anyone else.',
+        'folders_resize_note' => 'Need more room for long folder names? Drag the edge between the folder panel and the articles to make the panel wider or narrower, or click the edge and use the Left and Right arrow keys. The width is remembered in this browser.',
 
         'folders_home_heading' => 'Home, breadcrumbs and searching',
         'folders_home' => '<strong>Home shows the top level only</strong> &mdash; what is filed at the top, plus the folders themselves. It does not list everything you own, any more than opening a disk lists every file on it. That is why filing a document makes it leave Home: it has gone somewhere.',
@@ -716,7 +717,7 @@ return [
         'folders_select4' => '<strong>Arrow keys</strong> move down the list, <strong>Shift and an arrow</strong> extends the block, <strong>Ctrl and an arrow</strong> moves without changing what is selected, <strong>Space</strong> ticks, <strong>Ctrl+A</strong> takes everything on screen and <strong>Escape</strong> clears.',
         'folders_select5' => 'A selection <strong>survives searching, filtering and changing view</strong>. Tick six results for <em>VPN</em>, search for <em>printer</em>, tick four more, then move all ten &mdash; that is the point of keeping it.',
         'folders_select6' => 'With anything ticked, a bar appears above the list: <strong>Move them to</strong> files the lot into one folder, and <strong>Set who can see them</strong> changes the audience on all of them at once.',
-        'folders_tip' => '<strong>Right-click is the fast route.</strong> Everything on this page &mdash; new folder, rename, permissions, move, remove shortcut &mdash; is on the right-click menu of a folder or a document, in every view.',
+        'folders_tip' => '<strong>Right-click is the fast route.</strong> Everything on this page &mdash; new folder, rename, permissions, move, delete, remove shortcut &mdash; is on the right-click menu of a folder or a document, in every view.',
 
         // ── Section 5: permissions ───────────────────────────────────────────
         'perms_heading' => 'Who can see what',

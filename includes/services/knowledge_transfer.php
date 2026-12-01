@@ -38,7 +38,7 @@ class KnowledgeTransferService
         $st = $conn->prepare("SELECT * FROM $table WHERE id = ?" . ($conn->inTransaction() ? ' FOR UPDATE' : ''));
         $st->execute([$id]);
         $row = $st->fetch(PDO::FETCH_ASSOC);
-        $allowed = $row && ($type !== 'folder' || !(int)$row['is_deleted']) && ($row['tenant_id'] === null || $ctx->companyScope === null
+        $allowed = $row && ($type !== 'folder' || !(int)($row['is_deleted'] ?? 0)) && ($row['tenant_id'] === null || $ctx->companyScope === null
             || in_array((int)$row['tenant_id'], array_map('intval', $ctx->companyScope), true));
         $allowed = $allowed && ($type === 'article'
             ? knowledgeCanRead($conn, $viewer, $id, ['lifecycle' => 'any'])
@@ -183,6 +183,9 @@ class KnowledgeTransferService
      */
     public static function deleteFolder(PDO $conn, ActorContext $ctx, int $id): void
     {
+        if (!knowledgeFoldersHaveDeletedFlag($conn)) {
+            throw new ServiceError('conflict', 'needs_db_verify', 'Folders cannot be deleted until an administrator runs Database Verification (System - Database).');
+        }
         self::transaction($conn, static function () use ($conn, $ctx, $id) {
             self::object($conn, $ctx, 'folder', $id, true);
             // Locking reads see a writer that committed while we waited for the folder lock.
@@ -205,6 +208,8 @@ class KnowledgeTransferService
     /** Called inside article restoration's transaction; ACLs and original IDs never move. */
     public static function restoreFolderPath(PDO $conn, ActorContext $ctx, ?int $folderId): void
     {
+        // Before Database Verification no folder can have been deleted, so there is nothing to revive.
+        if (!knowledgeFoldersHaveDeletedFlag($conn)) return;
         $seen = [];
         while ($folderId !== null) {
             if (isset($seen[$folderId])) throw new ServiceError('conflict', 'invalid_folder_path', 'The original folder path needs repair before restoring this article.');

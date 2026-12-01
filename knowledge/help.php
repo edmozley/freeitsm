@@ -392,6 +392,7 @@ $translationNamespaces = ['common', 'knowledge'];
                             </div>
                         </div>
                         <p class="help-note"><?php echo htmlspecialchars(t('knowledge.help.folders_views_note')); ?></p>
+                        <p class="help-note"><?php echo htmlspecialchars(t('knowledge.help.folders_resize_note')); ?></p>
                     </div>
 
                     <div class="help-subsection">

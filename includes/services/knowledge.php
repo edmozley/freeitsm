@@ -99,7 +99,7 @@ class KnowledgeService
         if ($raw === '' || $raw === null) return null;
         $id = (int)$raw;
         if ($id <= 0) return null;
-        $st = $conn->prepare("SELECT 1 FROM knowledge_folders WHERE id = ? AND is_deleted = 0 FOR UPDATE");
+        $st = $conn->prepare("SELECT 1 FROM knowledge_folders WHERE id = ?" . knowledgeLiveFolderSql($conn) . " FOR UPDATE");
         $st->execute([$id]);
         // A folder you cannot read is, to you, not a folder - the same words
         // as one that does not exist, so an id gives nothing away. Filing an

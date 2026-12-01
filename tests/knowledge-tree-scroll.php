@@ -14,7 +14,7 @@ $source = file_get_contents($root . '/assets/js/knowledge.js');
 if ($source === false) throw new RuntimeException('Cannot read the Knowledge script.');
 $code = '';
 foreach (['selectFolder', 'loadArticles', 'loadFolders', 'renderArticleList', 'renderTreeLayout',
-          'renderFolderTree', 'folderChildren', 'renderFolderPicker', 'renderBreadcrumb',
+          'renderFolderTree', 'folderChildren', 'folderTotal', 'renderFolderPicker', 'renderBreadcrumb',
           'folderPath', 'syncArticleUrl', 'showView', 'escapeHtml', 'jsAttr'] as $name) {
     if (!preg_match('/^(?:async )?function ' . preg_quote($name, '/') . '\([^\n]*\).*?^\}/ms', $source, $match)) {
         throw new RuntimeException('Cannot find Knowledge function: ' . $name);

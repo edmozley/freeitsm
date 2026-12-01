@@ -92,7 +92,7 @@ function handleList(PDO $conn, int $analystId): void
 
     $rows = $conn->query(
         "SELECT id, parent_id, name, is_restricted, inherit_permissions, owner_id, tenant_id
-           FROM knowledge_folders WHERE is_deleted = 0 ORDER BY name"
+           FROM knowledge_folders WHERE 1 = 1" . knowledgeLiveFolderSql($conn) . " ORDER BY name"
     )->fetchAll(PDO::FETCH_ASSOC);
 
     // Counts for every folder in one query rather than one query per folder.
@@ -158,7 +158,7 @@ function requireFolderAccess(PDO $conn, int $analystId, ?int $folderId): void
 {
     if ($folderId === null) return;   // the root: everyone has it
     $viewer = KnowledgeViewer::forAnalyst($conn, $analystId);
-    $exists = $conn->prepare("SELECT 1 FROM knowledge_folders WHERE id = ? AND is_deleted = 0" . ($conn->inTransaction() ? " FOR UPDATE" : ""));
+    $exists = $conn->prepare("SELECT 1 FROM knowledge_folders WHERE id = ?" . knowledgeLiveFolderSql($conn) . ($conn->inTransaction() ? " FOR UPDATE" : ""));
     $exists->execute([$folderId]);
     if (!$exists->fetchColumn() || !knowledgeFolderIsReadable($conn, $viewer, $folderId)) {
         throw new ServiceError('not_found', 'not_found', 'Folder not found');
@@ -384,7 +384,7 @@ function handleExceptions(PDO $conn, int $analystId): void
         "SELECT f.id, f.name, f.is_restricted,
                 (SELECT COUNT(*) FROM knowledge_acl a WHERE a.object_type = 'folder' AND a.object_id = f.id) AS entries
            FROM knowledge_folders f
-          WHERE f.inherit_permissions = 0 AND f.is_deleted = 0
+          WHERE f.inherit_permissions = 0" . knowledgeLiveFolderSql($conn, 'f') . "
           ORDER BY f.name"
     );
     foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {

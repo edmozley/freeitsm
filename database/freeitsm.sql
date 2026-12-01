@@ -5823,12 +5823,12 @@ CREATE TABLE IF NOT EXISTS `knowledge_images` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `knowledge_folders` (
-    `is_deleted`          TINYINT(1) NOT NULL DEFAULT 0, -- Retain ancestry and ACLs for recycled articles.
     `id`                  INT NOT NULL AUTO_INCREMENT,
     `parent_id`           INT NULL,
     `name`                VARCHAR(255) NOT NULL,
     `is_restricted`       TINYINT(1) NOT NULL DEFAULT 0,
     `inherit_permissions` TINYINT(1) NOT NULL DEFAULT 1,
+    `is_deleted`          TINYINT(1) NOT NULL DEFAULT 0, -- GH #492: hidden, but kept so recycled articles keep their path and access rules.
     `owner_id`            INT NULL,
     `tenant_id`           INT NULL,
     `created_by_id`       INT NULL,
