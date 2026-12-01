@@ -415,6 +415,21 @@ function kbEditorIsFullScreen() {
     return !!(articleEditor && articleEditor.plugins.fullscreen && articleEditor.plugins.fullscreen.isFullscreen());
 }
 
+// GH #476: Esc closes the topmost Knowledge dialog (History, Permissions, Move, Tags, Share by
+// email, ...) by clicking its own Close or Cancel, the first secondary button in its footer, so it
+// tidies up exactly as a click does. Capture phase: with a dialog open, the list behind must not
+// also take the Esc (clearing a selection). Not while a TinyMCE dialog or menu, or a showConfirm()
+// question on top of the dialog, is open: Esc belongs to that first.
+document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Escape' || document.querySelector('.tox-dialog, .tox-menu, .fitsm-confirm-overlay.active')) return;
+    const modal = Array.from(document.querySelectorAll('.modal.active')).pop();
+    const close = modal && modal.querySelector('.modal-footer .btn-secondary');
+    if (!close) return;
+    e.preventDefault();
+    e.stopPropagation();
+    close.click();
+}, true);
+
 // Esc with the focus on the toolbar or a menu rather than in the text. Not
 // while one of TinyMCE's own dialogs is open: Esc belongs to that first.
 document.addEventListener('keydown', function(e) {
