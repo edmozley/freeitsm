@@ -14,6 +14,10 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3290 | Knowledge | Fix | The More actions menu's last item said Archive for what the right-click menu and the confirmation call Delete - sending the article to the Recycle Bin; it says Delete (PR #494 by @Dr4inder, moved onto the menu from the old button). |
+| 3289 | Knowledge | Improvement | A closed Knowledge dialog gives the keyboard focus back to what opened it, a dialog opened from another returns into that one, and the name prompt leaves Esc to the page-wide handler (PR #494 by @Dr4inder). |
+| 3288 | Tasks | Improvement | German: the 77 Tasks strings added since 5.13.0 - archive, history, follow-ups, Hide done and their help - are translated (PR #500 by @Dr4inder). |
+| 3287 | Tasks | Fix | The sidebar's toggles (Board / List, Status / Analyst, card order, subtasks on cards) ran out of the panel in German and other languages, because the calendar's Month / Week / Day style applied to them too; it is scoped to the calendar, and a label that still does not fit moves to the next row (PR #498 by @Dr4inder). |
 
 
 

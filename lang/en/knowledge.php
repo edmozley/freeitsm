@@ -970,7 +970,7 @@ return [
         'tip7_title'   => 'Click a picture to enlarge it',
         'tip7_desc'    => 'A picture in an article opens enlarged in the same viewer Files uses, with zoom, and the arrow keys step through the article\'s other pictures. Esc closes it and you are back where you were.',
         'tip8_title'   => 'Edit and Share up front, the rest under ...',
-        'tip8_desc'    => 'Above an article, Edit and Share are always there. Move, History, Permissions and Archive are in the ... menu - Archive last, so the button that removes an article is never the one beside Edit.',
+        'tip8_desc'    => 'Above an article, Edit and Share are always there. Move, History, Permissions and Delete are in the ... menu - Delete last, so the button that sends an article to the Recycle Bin is never the one beside Edit.',
         // GH #478
         'tip9_title'   => 'Finding your way in a long article',
         'tip9_desc'    => 'Above the title is the folder the article lives in - click any part to open that folder. Under it: the owner to ask, when it is due for review (marked when overdue) and who can read it. An article with three or more headings gets a contents list beside it; switch that off under Settings - Left panel if you prefer the full width.',
