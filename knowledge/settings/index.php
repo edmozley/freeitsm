@@ -651,6 +651,31 @@ $translationNamespaces = ['common', 'knowledge'];
         </div>
         <?php endif; ?>
 
+        <!-- When a version is kept (GH #465) -->
+        <?php if (settingsTabVisible($visibleTabs, 'versions')):
+            $kbAutoVer = (string)connectToDatabase()->query("SELECT setting_value FROM system_settings WHERE setting_key = 'knowledge_auto_version'")->fetchColumn() === '1';
+        ?>
+        <div class="tab-content<?php echo $activeTabId === 'versions' ? ' active' : ''; ?>" id="versions-tab" data-capability="<?php echo capKey(Cap::KNOWLEDGE_MANAGE); ?>">
+            <div class="section-header">
+                <h2><?php echo htmlspecialchars(t('knowledge.settings.versions_heading')); ?></h2>
+            </div>
+            <p style="color: var(--text-muted, #666); margin-bottom: 20px;"><?php echo htmlspecialchars(t('knowledge.settings.versions_intro')); ?></p>
+            <form id="kbVersionsForm">
+                <div class="form-group">
+                    <label for="kbAutoVersion"><?php echo htmlspecialchars(t('knowledge.settings.versions_label')); ?></label>
+                    <select id="kbAutoVersion" style="max-width: 420px;">
+                        <option value="0"<?php echo $kbAutoVer ? '' : ' selected'; ?>><?php echo htmlspecialchars(t('knowledge.settings.versions_ticked')); ?></option>
+                        <option value="1"<?php echo $kbAutoVer ? ' selected' : ''; ?>><?php echo htmlspecialchars(t('knowledge.settings.versions_every')); ?></option>
+                    </select>
+                    <small><?php echo htmlspecialchars(t('knowledge.settings.versions_help')); ?></small>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary"><?php echo htmlspecialchars(t('knowledge.settings.save')); ?></button>
+                </div>
+            </form>
+        </div>
+        <?php endif; ?>
+
         <!-- What article cards and rows show (GH #481) -->
         <?php if (settingsTabVisible($visibleTabs, 'display')):
             $kbPersonStmt = connectToDatabase()->query("SELECT setting_value FROM system_settings WHERE setting_key = 'knowledge_list_person'");
@@ -1468,6 +1493,27 @@ $translationNamespaces = ['common', 'knowledge'];
                             knowledge_review_warn_days:  document.getElementById('kbReviewWarn').value,
                             knowledge_review_unowned_to: document.getElementById('kbReviewUnowned').value
                         } })
+                    });
+                    const data = await response.json();
+                    if (data.success) showToast(window.t('knowledge.settings.toast_settings_saved'), 'success');
+                    else showToast(window.t('knowledge.settings.toast_error', { message: data.error }), 'error');
+                } catch (error) {
+                    showToast(window.t('knowledge.settings.toast_save_failed'), 'error');
+                }
+            });
+        })();
+
+        // GH #465: whether every save keeps a version.
+        (function () {
+            const form = document.getElementById('kbVersionsForm');
+            if (!form) return;
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                try {
+                    const response = await fetch('../../api/settings/save_system_settings.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ settings: { knowledge_auto_version: document.getElementById('kbAutoVersion').value } })
                     });
                     const data = await response.json();
                     if (data.success) showToast(window.t('knowledge.settings.toast_settings_saved'), 'success');

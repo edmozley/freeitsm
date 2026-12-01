@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3303 | Knowledge | Feature | Versions in an article's ... menu: open a saved version, compare any two (added and removed words highlighted) and restore one - the current text is kept as a version first and the restore is audited; new setting Knowledge -> Settings -> Versions to keep a version on every save that changes the text (default off) (GH #465). |
 | 3302 | Self-Service | Improvement | Help Centre: a picture in an article opens enlarged in the same viewer analysts use, with previous / next, and a picture wrapped in a link to itself opens there instead of leaving the article; the code moved to the shared assets/js/article-pictures.js (GH #474). |
 | 3301 | Tasks | Improvement | New setting Tasks -> Settings -> Archive -> "With Hide done on, the Done and Cancelled columns": stay on the board (default, as since 5.13.0) or leave it, with the hidden count beside the Hide done switch (GH #460). |
 | 3300 | Workflows | Feature | New merge codes {{last_message.text}}, .from_name, .sent and .subject on every ticket trigger: the last reply an analyst sent, without quoted emails - FreeITSM's own messages never count, and on a confidential ticket the text is filled in only for Send email (GH #504). |

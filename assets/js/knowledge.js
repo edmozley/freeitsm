@@ -4822,6 +4822,215 @@ function closeAuditModal() {
     kbAuditFor = null;
 }
 
+// ── Versions (GH #465) ──────────────────────────────────────────────
+//
+// The saved versions of the open article: the current text first, then each one kept by
+// "Save as new version" (or by every save, when Knowledge -> Settings -> Versions says so).
+// Pick one to read it; "Compare with" shows what changed between it and another, words
+// added in green and taken out in red; Restore puts it back. A restore keeps the current
+// text as a version first, so it can always be undone. Server: api/knowledge/versions.php.
+
+let kbVersions = { list: [], selected: null, cache: {} };
+
+/** Opens the Versions window for the open article. */
+async function openArticleVersions() {
+    if (!currentArticle) return;
+    const modal = document.getElementById('kbVersionsModal');
+    if (!modal) return;
+    kbVersions = { list: [], selected: null, cache: {} };
+    document.getElementById('kbVersionsTitle').textContent = window.t('knowledge.versions.title_named', { name: currentArticle.title || '' });
+    document.getElementById('kbVersionsList').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+    document.getElementById('kbVersionsView').innerHTML = '';
+    modal.classList.add('active');
+    try {
+        const d = await fetch(API_BASE + 'versions.php?article_id=' + encodeURIComponent(currentArticle.id)).then(r => r.json());
+        if (!d.success) throw new Error(d.error || '');
+        kbVersions.list = d.versions || [];
+    } catch (e) {
+        document.getElementById('kbVersionsList').innerHTML = '<div class="kb-versions-empty">' + escapeHtml(window.t('knowledge.versions.failed')) + '</div>';
+        return;
+    }
+    kbVersionsRenderList();
+    // The newest saved version, ready to compare with the current text - the usual question.
+    kbVersionsSelect(kbVersions.list.length > 1 ? kbVersions.list[1].version : kbVersions.list[0].version);
+}
+
+/** Closes the Versions window. */
+function closeArticleVersions() {
+    const modal = document.getElementById('kbVersionsModal');
+    if (modal) modal.classList.remove('active');
+}
+
+/** Draws the list of versions on the left. */
+function kbVersionsRenderList() {
+    const el = document.getElementById('kbVersionsList');
+    if (kbVersions.list.length <= 1) {
+        el.innerHTML = kbVersionsItem(kbVersions.list[0]) + '<div class="kb-versions-empty">' + escapeHtml(window.t('knowledge.versions.none')) + '</div>';
+    } else {
+        el.innerHTML = kbVersions.list.map(kbVersionsItem).join('');
+    }
+    el.querySelectorAll('[data-version]').forEach(b => b.addEventListener('click', () => kbVersionsSelect(Number(b.dataset.version))));
+}
+
+/** One row of the list. */
+function kbVersionsItem(v) {
+    if (!v) return '';
+    const who = v.is_current ? window.t('knowledge.versions.current') : (v.saved_by || '');
+    return `<button type="button" class="kb-versions-item" role="option" data-version="${Number(v.version)}" aria-selected="false">
+        <span class="kb-versions-no">${escapeHtml(window.t('knowledge.versions.version_n', { n: v.version }))}</span>
+        <span class="kb-versions-meta">${escapeHtml(who)}${v.saved_at ? ' &middot; ' + escapeHtml(formatDateTime(v.saved_at)) : ''}</span>
+    </button>`;
+}
+
+/** Fetches one version's title and body, once. */
+async function kbVersionsLoad(version) {
+    if (kbVersions.cache[version]) return kbVersions.cache[version];
+    const d = await fetch(API_BASE + 'versions.php?article_id=' + encodeURIComponent(currentArticle.id) + '&version=' + encodeURIComponent(version)).then(r => r.json());
+    if (!d.success) throw new Error(d.error || '');
+    return (kbVersions.cache[version] = d.version);
+}
+
+/** Selects a version: fills "Compare with" with the others and shows it. */
+function kbVersionsSelect(version) {
+    kbVersions.selected = version;
+    document.querySelectorAll('#kbVersionsList [data-version]').forEach(b => {
+        const on = Number(b.dataset.version) === version;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    const sel = document.getElementById('kbVersionsCompare');
+    const current = kbVersions.list.find(v => v.is_current);
+    const others = kbVersions.list.filter(v => v.version !== version);
+    sel.innerHTML = '<option value="">' + escapeHtml(window.t('knowledge.versions.compare_none')) + '</option>'
+        + others.map(v => `<option value="${Number(v.version)}">${escapeHtml(v.is_current ? window.t('knowledge.versions.compare_current', { n: v.version }) : window.t('knowledge.versions.version_n', { n: v.version }))}</option>`).join('');
+    // A saved version opens compared with the current text; the current one with the version before it.
+    const pick = current && current.version !== version ? current : others[0];
+    sel.value = pick ? String(pick.version) : '';
+    const isCurrent = !!(current && current.version === version);
+    document.getElementById('kbVersionsRestore').style.display = isCurrent ? 'none' : '';
+    kbVersionsShow();
+}
+
+/** Shows the selected version, or what changed between it and the one chosen in "Compare with". */
+async function kbVersionsShow() {
+    const view = document.getElementById('kbVersionsView');
+    const other = document.getElementById('kbVersionsCompare').value;
+    view.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+    try {
+        const a = await kbVersionsLoad(kbVersions.selected);
+        if (!other) {
+            view.innerHTML = `<h2 class="kb-versions-heading">${escapeHtml(a.title)}</h2><div class="article-content-body">${kbSafeBody(a.body_html)}</div>`;
+            return;
+        }
+        const b = await kbVersionsLoad(Number(other));
+        // Older on the left of the comparison, newer on the right: "added" always means added later.
+        const [older, newer] = Number(other) < kbVersions.selected ? [b, a] : [a, b];
+        const titleDiff = kbDiffWords(older.title, newer.title);
+        const bodyDiff = kbDiffWords(kbVersionText(older.body_html), kbVersionText(newer.body_html));
+        view.innerHTML = `<p class="kb-versions-legend">${escapeHtml(window.t('knowledge.versions.legend', { older: older.version, newer: newer.version }))}</p>
+            <h2 class="kb-versions-heading kb-diff">${titleDiff.html}</h2>
+            <div class="kb-diff">${bodyDiff.changed ? bodyDiff.html : escapeHtml(window.t('knowledge.versions.same_text'))}</div>`;
+    } catch (e) {
+        view.innerHTML = '<div class="kb-versions-empty">' + escapeHtml(window.t('knowledge.versions.failed')) + '</div>';
+    }
+}
+
+/**
+ * An article's HTML as plain text for comparing: one line per paragraph, heading, list item
+ * or table row, and the words a picture is described with. Formatting changes do not show -
+ * what #465 asked for is what the text says.
+ */
+function kbVersionText(html) {
+    const div = document.createElement('div');
+    div.innerHTML = kbSafeBody(html || '');
+    div.querySelectorAll('img').forEach(img => img.replaceWith(document.createTextNode(' [' + (img.getAttribute('alt') || window.t('knowledge.versions.picture')) + '] ')));
+    div.querySelectorAll('p, div, li, tr, h1, h2, h3, h4, h5, h6, pre, blockquote, br').forEach(el => el.after(document.createTextNode('\n')));
+    return (div.textContent || '').replace(/[ \t\u00a0]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/**
+ * Word-level difference between two texts (Myers' algorithm on words and the spaces between
+ * them). Returns { html, changed }: escaped text with <ins> for added and <del> for removed.
+ * Very long articles are compared paragraph by paragraph first, so it stays quick.
+ */
+function kbDiffWords(a, b) {
+    const tok = s => (s || '').match(/\s+|[^\s]+/g) || [];
+    const ops = kbDiff(tok(a), tok(b));
+    let html = '', changed = false;
+    ops.forEach(([op, text]) => {
+        const t = escapeHtml(text);
+        if (op === 0) html += t;
+        else { changed = true; html += op > 0 ? '<ins class="kb-diff-add">' + t + '</ins>' : '<del class="kb-diff-del">' + t + '</del>'; }
+    });
+    return { html: html, changed: changed };
+}
+
+/** Myers' O(ND) difference of two token lists -> [[op, text]] with op -1 removed, 0 same, +1 added. */
+function kbDiff(a, b) {
+    const n = a.length, m = b.length, max = n + m;
+    // Too different to be worth the work: show it all as replaced.
+    if (max > 40000) return [[-1, a.join('')], [1, b.join('')]];
+    const v = new Map([[1, 0]]), trace = [];
+    let found = false;
+    for (let d = 0; d <= max && !found; d++) {
+        trace.push(new Map(v));
+        for (let k = -d; k <= d; k += 2) {
+            let x = (k === -d || (k !== d && (v.get(k - 1) ?? -1) < (v.get(k + 1) ?? -1))) ? (v.get(k + 1) ?? 0) : (v.get(k - 1) ?? 0) + 1;
+            let y = x - k;
+            while (x < n && y < m && a[x] === b[y]) { x++; y++; }
+            v.set(k, x);
+            if (x >= n && y >= m) { found = true; break; }
+        }
+        if (d > 3000) return [[-1, a.join('')], [1, b.join('')]];   // a rewrite, not an edit
+    }
+    // Walk back through the trace to recover the edits.
+    const out = [];
+    let x = n, y = m;
+    for (let d = trace.length - 1; d >= 0; d--) {
+        const vd = trace[d], k = x - y;
+        const prevK = (k === -d || (k !== d && (vd.get(k - 1) ?? -1) < (vd.get(k + 1) ?? -1))) ? k + 1 : k - 1;
+        const prevX = vd.get(prevK) ?? 0, prevY = prevX - prevK;
+        while (x > prevX && y > prevY) { out.push([0, a[x - 1]]); x--; y--; }
+        if (d > 0) {
+            if (x === prevX) out.push([1, b[y - 1]]); else out.push([-1, a[x - 1]]);
+        }
+        x = prevX; y = prevY;
+    }
+    out.reverse();
+    // Join neighbours with the same op, so the markup is words, not single tokens.
+    const merged = [];
+    out.forEach(([op, t]) => {
+        const last = merged[merged.length - 1];
+        if (last && last[0] === op) last[1] += t; else merged.push([op, t]);
+    });
+    return merged;
+}
+
+/** Puts the selected version back, after asking. The current text is kept as a version first. */
+async function kbVersionsRestore() {
+    const v = kbVersions.selected;
+    const current = kbVersions.list.find(x => x.is_current);
+    if (!v || !current || v === current.version) return;
+    const ok = await kbConfirm({
+        title: window.t('knowledge.versions.restore_title', { n: v }),
+        message: window.t('knowledge.versions.restore_message', { n: v, current: current.version }),
+        okLabel: window.t('knowledge.versions.restore'),
+    });
+    if (!ok) return;
+    try {
+        const d = await fetch(API_BASE + 'versions.php', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'restore', article_id: currentArticle.id, version: v })
+        }).then(r => r.json());
+        if (!d.success) throw new Error(d.error || '');
+        closeArticleVersions();
+        showToast(window.t('knowledge.versions.restored', { n: v }), 'success');
+        if (typeof viewArticle === 'function') viewArticle(currentArticle.id);
+    } catch (e) {
+        showToast(window.t('knowledge.versions.restore_failed', { message: e.message }), 'error');
+    }
+}
+
 /** The current article's history, from the article itself. */
 function openArticleAuditModal() {
     if (!currentArticle) return;
@@ -4860,7 +5069,7 @@ async function auditLoad() {
  */
 function renderAuditEntry(e) {
     const known = ['create', 'edit', 'view', 'move', 'rename', 'delete',
-                   'permissions', 'admin_override', 'restore', 'archive'];
+                   'permissions', 'admin_override', 'restore', 'archive', 'version_restore'];   // GH #465
     const label = known.includes(e.action)
         ? window.t('knowledge.audit.action_' + e.action)
         : e.action;

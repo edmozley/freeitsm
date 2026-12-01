@@ -115,6 +115,14 @@ return [
             'setting_keys' => ['knowledge_list_person'],
         ],
         [
+            // GH #465: whether every save keeps a version, or only "Save as new version".
+            'id'           => 'versions',
+            'cap'          => capKey(Cap::KNOWLEDGE_MANAGE),
+            'label_key'    => 'knowledge.settings.tab_versions',
+            'grant'        => 'Choose whether every save of an article keeps a version',
+            'setting_keys' => ['knowledge_auto_version'],
+        ],
+        [
             'id'        => 'left-panel',
             'cap'       => null,
             'label_key' => 'knowledge.settings.tab_left_panel',

@@ -70,7 +70,7 @@ try {
     <title><?php echo htmlspecialchars(pageTitle('knowledge')); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=29">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=97">
-    <link rel="stylesheet" href="../assets/css/knowledge.css?v=36">
+    <link rel="stylesheet" href="../assets/css/knowledge.css?v=37">
     <link rel="stylesheet" href="../assets/css/domain-links.css?v=1">
     <link rel="stylesheet" href="../assets/css/project-links.css?v=1">
     <!-- Prism.js for code syntax highlighting -->
@@ -235,6 +235,8 @@ try {
                             <button class="btn btn-secondary" id="kbMoreBtn" type="button" onclick="kbToggleMoreMenu()" aria-haspopup="menu" aria-expanded="false" aria-controls="kbMoreMenu" aria-label="<?php echo htmlspecialchars(t('knowledge.detail.more')); ?>" title="<?php echo htmlspecialchars(t('knowledge.detail.more')); ?>"><span class="kb-act-icon" aria-hidden="true">⋯</span><span class="kb-act-label" aria-hidden="true">⋯</span></button>
                             <div class="share-dropdown-menu" id="kbMoreMenu" role="menu">
                                 <a href="#" role="menuitem" onclick="kbMoreAction(kbMoveCurrentArticle); return false;" title="<?php echo htmlspecialchars(t('knowledge.move.title')); ?>"><span aria-hidden="true">📁</span><?php echo htmlspecialchars(t('knowledge.move.button')); ?></a>
+                                <?php /* GH #465: anyone who can open the article can save it, so anyone can see its versions. */ ?>
+                                <a href="#" role="menuitem" id="kbArticleVersionsBtn" onclick="kbMoreAction(openArticleVersions); return false;" title="<?php echo htmlspecialchars(t('knowledge.versions.title')); ?>"><span aria-hidden="true">🗂️</span><?php echo htmlspecialchars(t('knowledge.versions.button')); ?></a>
                                 <a href="#" role="menuitem" id="kbArticleAuditBtn" style="display:none;" onclick="kbMoreAction(openArticleAuditModal); return false;" title="<?php echo htmlspecialchars(t('knowledge.audit.title')); ?>"><span aria-hidden="true">🕘</span><?php echo htmlspecialchars(t('knowledge.audit.button')); ?></a>
                                 <a href="#" role="menuitem" id="kbArticlePermBtn" style="display:none;" onclick="kbMoreAction(openArticlePermModal); return false;"><span aria-hidden="true">🔒</span><?php echo htmlspecialchars(t('knowledge.perm.manage')); ?></a>
                                 <div class="kb-more-sep" role="separator"></div>
@@ -513,6 +515,31 @@ try {
         </div>
     </div>
 
+    <!-- GH #465: an article's saved versions - open one, compare two, put one back. -->
+    <div class="modal" id="kbVersionsModal">
+        <div class="modal-content kb-versions-content">
+            <div class="modal-header">
+                <h3 id="kbVersionsTitle"><?php echo htmlspecialchars(t('knowledge.versions.title')); ?></h3>
+            </div>
+            <div class="modal-body">
+                <div class="kb-versions-layout">
+                    <div class="kb-versions-list" id="kbVersionsList" role="listbox" aria-label="<?php echo htmlspecialchars(t('knowledge.versions.title')); ?>"></div>
+                    <div class="kb-versions-pane">
+                        <div class="kb-versions-bar">
+                            <label for="kbVersionsCompare"><?php echo htmlspecialchars(t('knowledge.versions.compare_label')); ?></label>
+                            <select id="kbVersionsCompare" onchange="kbVersionsShow()"></select>
+                            <button type="button" class="btn btn-primary" id="kbVersionsRestore" onclick="kbVersionsRestore()"><?php echo htmlspecialchars(t('knowledge.versions.restore')); ?></button>
+                        </div>
+                        <div class="kb-versions-view" id="kbVersionsView"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeArticleVersions()"><?php echo htmlspecialchars(t('common.close')); ?></button>
+            </div>
+        </div>
+    </div>
+
     <div class="modal" id="shareEmailModal">
         <div class="modal-content" style="max-width: 500px;">
             <div class="modal-header">
@@ -615,7 +642,7 @@ try {
     <script src="../assets/js/safe-html.js?v=4"></script>   <!-- article bodies are cleaned before display -->
     <script src="../assets/js/kb-article-link-picker.js?v=1"></script>
     <script src="../assets/js/article-pictures.js?v=1"></script>   <?php /* GH #474, shared with the Help Centre */ ?>
-    <script src="../assets/js/knowledge.js?v=90"></script>
+    <script src="../assets/js/knowledge.js?v=91"></script>
     <!-- Prism.js for code syntax highlighting when viewing articles -->
     <script src="../assets/js/vendor/prism.min.js?v=1.30.0"></script>
     <script src="../assets/js/vendor/prism-powershell.min.js"></script>

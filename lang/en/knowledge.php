@@ -269,6 +269,28 @@ return [
         'button' => 'Move',
     ],
 
+    // GH #465: an article's saved versions.
+    'versions' => [
+        'button'           => 'Versions',
+        'title'            => 'Versions',
+        'title_named'      => 'Versions of "{name}"',
+        'current'          => 'Current',
+        'version_n'        => 'Version {n}',
+        'none'             => 'No earlier versions yet. Tick Save as new version when you save, or have every save keep one in Knowledge -> Settings -> Versions.',
+        'compare_label'    => 'Compare with',
+        'compare_none'     => 'Nothing - show this version',
+        'compare_current'  => 'Version {n} (current)',
+        'legend'           => 'What changed from version {older} to version {newer}: added text is green, removed text is struck through in red. Formatting changes are not shown.',
+        'same_text'        => 'The text is the same in both - only formatting or pictures changed.',
+        'picture'          => 'picture',
+        'restore'          => 'Restore',
+        'restore_title'    => 'Restore version {n}?',
+        'restore_message'  => 'Version {n} becomes the current text. The current text (version {current}) is kept as a version first, so you can go back to it.',
+        'restored'         => 'Version {n} restored',
+        'restore_failed'   => 'Could not restore the version: {message}',
+        'failed'           => 'Could not load the versions',
+    ],
+
     'audit' => [
         'title'        => 'History',
         'title_named'  => 'History of "{name}"',
@@ -288,6 +310,7 @@ return [
         'action_delete'         => 'Deleted',
         'action_archive'        => 'Archived',
         'action_restore'        => 'Restored',
+        'action_version_restore' => 'Earlier version restored',   // GH #465
         'action_permissions'    => 'Permissions changed',
         'action_admin_override' => 'Opened using administrator access',
 
@@ -642,6 +665,13 @@ return [
 
         // GH #481: Settings -> Display, who article cards and rows name.
         'tab_display'            => 'Display',
+        'tab_versions'     => 'Versions',   // GH #465
+        'versions_heading' => 'Versions of an article',
+        'versions_intro'   => 'An article keeps its earlier versions, so anyone who can edit it can open one, compare it with another and put it back (the Versions item in the article\'s ... menu).',
+        'versions_label'   => 'Keep a version',
+        'versions_ticked'  => 'Only when Save as new version is ticked',
+        'versions_every'   => 'Every time the title or text changes',
+        'versions_help'    => 'Every time keeps one per save, so nothing is ever lost after a bad edit - at the cost of more versions to look through.',
         'display_heading'        => 'Article lists',
         'display_intro'          => 'Who the List and Cards layouts name on each article. For everyone who uses Knowledge.',
         'display_person_label'   => 'Name on each card and row',
@@ -875,6 +905,8 @@ return [
         // GH #424
         'writing_picture_files' => '<strong>A picture from Files.</strong> The <strong>Insert picture from Files</strong> button on the editor toolbar (under <strong>...</strong> on a narrow window) opens Files, showing only pictures. The one you choose goes into the article <strong>as a copy</strong>, scaled like a picture from your computer, so everyone who can read the article sees it - including people who cannot open that Files folder, and portal users. You need Download on the folder. Changing the picture in Files later does not change the article; a PDF or other document you want kept in one place belongs in the Documents of the article instead, attached From Files as a link.',
         'writing_link_article' => '<strong>Linking to another article:</strong> select the words, click <strong>Link</strong>, then the folder icon beside <em>URL</em>. Search for the article and pick it &mdash; the address is filled in for you. The link opens the article in its own folder, and in the Help Centre it opens for requesters who are allowed to read it.',
+        // GH #465
+        'writing_versions' => '<strong>Versions.</strong> Saving with <strong>Save as new version</strong> keeps the text as it was, so you can go back to it. The <strong>Versions</strong> item in an article&rsquo;s <strong>&hellip;</strong> menu lists them: open one to read it, <strong>Compare with</strong> another to see what changed (added words in green, removed ones struck through in red) and <strong>Restore</strong> to put it back - the current text is kept as a version first, so a restore never loses anything. An administrator can have <em>every</em> save keep a version, in <strong>Knowledge &rarr; Settings &rarr; Versions</strong>.',
         'writing_fullscreen' => 'Want more room to write? <strong>Full screen</strong>, beside Save, shows just the editor filling the whole window. Press <strong>Esc</strong> to come back. (Desktop only.)',
 
         'review_heading' => 'Review workflow — getting articles approved',

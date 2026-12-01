@@ -2196,3 +2196,30 @@ body.kb-editor-fullscreen .tox.tox-tinymce-aux { z-index: 100001; }
 @media (max-width: 768px) {
     .kb-fullscreen-btn { display: none; }
 }
+
+/* GH #465: the Versions window - the list on the left, the version or the comparison on the right. */
+.kb-versions-content { max-width: 1100px; width: 94vw; height: 84vh; display: flex; flex-direction: column; }
+.kb-versions-content .modal-body { flex: 1 1 auto; min-height: 0; display: flex; }
+.kb-versions-layout { display: flex; gap: 14px; flex: 1 1 auto; min-height: 0; width: 100%; }
+.kb-versions-list { flex: 0 0 230px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; }
+.kb-versions-item { display: block; width: 100%; text-align: left; padding: 9px 12px; background: none; border: none;
+    border-bottom: 1px solid var(--border); cursor: pointer; color: var(--text); font-size: var(--font-size-md, 13px); }
+.kb-versions-item:hover { background: var(--surface-2); }
+.kb-versions-item.active { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--accent); }
+.kb-versions-no { display: block; font-weight: 600; }
+.kb-versions-meta { display: block; color: var(--text-muted); font-size: var(--font-size-sm, 12px); margin-top: 2px; }
+.kb-versions-empty { padding: 12px; color: var(--text-muted); font-size: var(--font-size-md, 13px); }
+.kb-versions-pane { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.kb-versions-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.kb-versions-bar label { font-size: var(--font-size-md, 13px); color: var(--text-muted); }
+.kb-versions-bar #kbVersionsRestore { margin-left: auto; }
+.kb-versions-view { flex: 1 1 auto; min-height: 0; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; padding: 14px 18px; }
+.kb-versions-heading { margin: 0 0 12px; font-size: var(--font-size-4xl, 24px); }
+.kb-versions-legend { margin: 0 0 10px; color: var(--text-muted); font-size: var(--font-size-sm, 12px); }
+.kb-diff { white-space: pre-wrap; line-height: 1.6; font-size: var(--font-size-md, 13px); }
+.kb-diff-add { background: var(--success-bg); color: var(--success-text); text-decoration: none; border-radius: 2px; }
+.kb-diff-del { background: var(--danger-bg); color: var(--danger-text); text-decoration: line-through; border-radius: 2px; }
+@media (max-width: 768px) {
+    .kb-versions-layout { flex-direction: column; }
+    .kb-versions-list { flex: 0 0 auto; max-height: 30vh; }
+}

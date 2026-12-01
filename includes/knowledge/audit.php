@@ -34,6 +34,7 @@
 const KNOWLEDGE_AUDIT_ACTIONS = [
     'create', 'edit', 'view', 'delete', 'restore', 'purge',
     'move', 'permissions', 'admin_override',
+    'version_restore',   // GH #465: a saved version put back
 ];
 
 /**

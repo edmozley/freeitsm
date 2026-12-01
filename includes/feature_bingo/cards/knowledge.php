@@ -363,4 +363,17 @@ return [
         'link'     => 'knowledge/settings/',
         'check'    => ['setting', 'knowledge_list_person', 'in', ['owner', 'both']],
     ],
+    [
+        // GH #465: open, compare and restore an article's saved versions.
+        'id'       => 'knowledge.version_restored',
+        'module'   => 'knowledge',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'Put an earlier version of an article back',
+        'what'     => 'Versions, in an article\'s ... menu, lists its saved versions: open one, compare it with another to see what changed, and Restore it. Knowledge > Settings > Versions can keep a version on every save.',
+        'why'      => 'A bad edit is undone in two clicks, and you can always see who changed what an article says.',
+        'done'     => 'An earlier version of an article has been restored at least once.',
+        'link'     => 'knowledge/',
+        'check'    => ['rows', 'knowledge_audit', "action = 'version_restore'"],
+    ],
 ];
