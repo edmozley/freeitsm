@@ -609,4 +609,17 @@ return [
         'link'     => 'workflow/',
         'check'    => $trigger("trigger_event = 'ticket.waiting'"),
     ],
+    // GH #502: Send an email to a team.
+    [
+        'id'       => 'workflow.team_email',
+        'module'   => 'workflow',
+        'tier'     => 'extra',
+        'category' => 'automation',
+        'title'    => 'Tell a team by email',
+        'what'     => 'Send an email with Also send to a team - the ticket\'s team or one you choose - as one email to everyone or one each. Put it on "A ticket is created" and a queue hears about new work as it arrives.',
+        'why'      => 'People who live in their inbox hear about a new ticket without watching FreeITSM. A send that fails is never silent: the others still get theirs and the run says who missed out.',
+        'done'     => 'At least one active workflow emails a team.',
+        'link'     => 'workflow/',
+        'check'    => $trigger("actions LIKE '%\"team_mode\":\"ticket\"%' OR actions LIKE '%\"team_mode\":\"team\"%'"),
+    ],
 ];

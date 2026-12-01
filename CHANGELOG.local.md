@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3304 | Documentation | Improvement | Write-up gaps from 5.15.0-5.17.0 filled: help for clearing the notification bell and for analysts without Tickets access, and Feature Bingo cards for team email, Completing a task sets, Hide done's columns and the task history API. |
 
 
 

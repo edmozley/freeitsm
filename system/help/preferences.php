@@ -136,6 +136,11 @@ require __DIR__ . '/_top.php';
             <p>It also shows the matching line from the ticket's Audit, with a tick when the history agrees and a warning naming who the history says made the change when it does not. It only explains your own notifications, and says so if you can no longer see the ticket.</p>
         </div>
         <div class="help-card">
+            <h4>Clearing them, and long lists</h4>
+            <p>The <strong>x</strong> on a row clears it, after you confirm. The bell stays open while you do, so you can work down a list one row at a time; it closes by itself when you clear the last one. With the keyboard, focus moves on to the next row's <strong>x</strong>.</p>
+            <p>When the list is longer than the panel, a round button at the bottom jumps to the end, and from the end back to the top. The self-service portal's bell works the same way. <em>(5.15.0, contributed by @cloudcogsio.)</em></p>
+        </div>
+        <div class="help-card">
             <h4>Tasks assigned to you</h4>
             <p><strong>Email me when a task is assigned to me</strong> sends an email whenever a task is created for you or handed to you from someone else, written in your own interface language. Nothing is sent for a task you assign to yourself. Off unless you turn it on.</p>
         </div>
