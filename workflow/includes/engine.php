@@ -458,7 +458,10 @@ class WorkflowEngine
             'ticket.category_changed' => array_merge($fullTicket, ['old_category_id', 'new_category_id']),
             'ticket.assigned'         => array_merge($fullTicket, ['analyst_id', 'team_id']),
             'ticket.note_added'       => array_merge($fullTicket, ['note_id', 'is_internal']),
-            'ticket.reply_received'   => array_merge($fullTicket, ['source']),
+            // Discussion #451: the reply itself. enrichWithReply() fills these from reply.email_id;
+            // reply.body / reply.new_text only when the workflow uses them (includes/workflow_reply.php).
+            'ticket.reply_received'   => array_merge($fullTicket, ['source', 'reply.from', 'reply.from_name', 'reply.received',
+                                                                   'reply.subject', 'reply.new_text', 'reply.body', 'reply.has_attachments']),
             'form.submitted' => [
                 'form.id', 'form.name', 'submission.id', 'submission.email',
             ],
@@ -979,6 +982,61 @@ class WorkflowEngine
     ];
 
     /**
+     * Discussion #451: the requester's reply, from `reply.email_id` (includes/workflow_reply.php).
+     *
+     * Without $withText: the short fields - reply.from, from_name, received, subject,
+     * has_attachments. With it: reply.body and reply.new_text as well. runInner() asks for the
+     * text only after the run's payload is stored, and only when the workflow mentions it.
+     * Never clobbers a value already on the payload (a Test fire's made-up reply stays as typed).
+     *
+     * @param array $payload  the run's payload
+     * @param bool $withText  true to load the reply's text too
+     */
+    public static function enrichWithReply(PDO $conn, array $payload, bool $withText): array
+    {
+        $id = self::dotGet($payload, 'reply.email_id');
+        if ($id === null || !is_numeric($id) || (int)$id <= 0) return $payload;
+        try {
+            require_once dirname(__DIR__, 2) . '/includes/workflow_reply.php';
+            $fields = workflowReplyFields($conn, (int)$id);
+            if ($withText && $fields) $fields += workflowReplyText($conn, (int)$id);
+            foreach ($fields as $k => $v) {
+                if (self::dotGet($payload, 'reply.' . $k) === null) self::dotSet($payload, 'reply.' . $k, $v);
+            }
+        } catch (Throwable $e) {
+            error_log('[WorkflowEngine] reply fields: ' . $e->getMessage());   // the codes are blank, the run goes on
+        }
+        return $payload;
+    }
+
+    /**
+     * Discussion #451: the payload one action sees. On a CONFIDENTIAL ticket the reply's text is
+     * blank for every action but Send email, whose recipients are already held to the requester
+     * and analysts (ticketEmailRecipientsAllowed()) - the same rule as {{ticket.full}}, so a
+     * confidential reply cannot be copied into an ordinary ticket, a task or a chat post.
+     * (Webhooks, Slack and Teams are cut down by ticketRedactForOutbound() anyway.)
+     *
+     * @param string $type  the action type
+     * @param array $payload  the run's payload
+     */
+    private static function replyTextForAction(string $type, array $payload): array
+    {
+        if ($type === 'send_email' || !isset($payload['reply']) || !is_array($payload['reply'])) return $payload;
+        $has = false;
+        foreach (['body', 'new_text'] as $k) if (($payload['reply'][$k] ?? '') !== '') $has = true;
+        if (!$has) return $payload;
+        $tid = (int)($payload['ticket']['id'] ?? ($payload['ticket_id'] ?? 0));
+        try {
+            require_once dirname(__DIR__, 2) . '/includes/ticket_sensitivity.php';
+            $confidential = $tid > 0 && ticketIsConfidential(connectToDatabase(), $tid);
+        } catch (Throwable) {
+            $confidential = true;   // could not check: treat it as confidential
+        }
+        if ($confidential) $payload['reply']['body'] = $payload['reply']['new_text'] = '';
+        return $payload;
+    }
+
+    /**
      * Addresses a message can link to, absolute so they work from a chat app or
      * an email: {{app.url}} (FreeITSM's front page), {{ticket.url}} (that
      * ticket), and {{link}} - the record's page when the event has one, else the
@@ -1108,6 +1166,19 @@ class WorkflowEngine
     }
 
     /**
+     * A sentence beside a merge code that needs more than its name (discussion #451).
+     */
+    private const FIELD_NOTES = [
+        'reply.new_text'        => 'What the requester just wrote, without the quoted emails underneath. Plain text. When the quoted part cannot be found it is the whole reply. Empty on a confidential ticket except in Send email.',
+        'reply.body'            => 'The reply as it shows on the ticket. Plain text, cut short after about 10,000 characters. Empty on a confidential ticket except in Send email.',
+        'reply.from'            => 'The email address the reply came from.',
+        'reply.from_name'       => 'The name the reply came from, as it arrived.',
+        'reply.received'        => 'When the reply arrived.',
+        'reply.subject'         => 'The subject line of the reply.',
+        'reply.has_attachments' => 'Yes when the reply has files attached. The files stay on the ticket.',
+    ];
+
+    /**
      * The merge codes (`{{variables}}`) a workflow on `$trigger` can actually
      * resolve — the catalogue behind the editor's variable picker.
      *
@@ -1189,7 +1260,7 @@ class WorkflowEngine
             $vars[] = [
                 'path'  => $path,
                 'label' => $namePath !== null ? $human . ' (id)' : $human,
-                'note'  => $namePath !== null ? 'The numeric id — usually you want the name instead.' : '',
+                'note'  => $namePath !== null ? 'The numeric id — usually you want the name instead.' : (self::FIELD_NOTES[$path] ?? ''),
             ];
             if ($namePath === null) continue;
             $vars[] = [
@@ -2293,6 +2364,7 @@ class WorkflowEngine
         }
 
         $payload = self::enrichPayloadForTemplates($conn, $payload);
+        $payload = self::enrichWithReply($conn, $payload, false);   // discussion #451: from, subject...
 
         // Insert a "running" execution row so we have an id to update. The
         // workflow name is snapshotted so the run stays attributable after
@@ -2319,6 +2391,13 @@ class WorkflowEngine
         try {
             $conditions = self::decodeJsonField($wf['conditions']);
             $actions    = self::decodeJsonField($wf['actions']);
+
+            // Discussion #451: the reply's text, AFTER the snapshot above - so it is not copied
+            // into the run history - and only for a workflow that uses it.
+            require_once dirname(__DIR__, 2) . '/includes/workflow_reply.php';
+            if (workflowReplyTextWanted($conditions, $actions)) {
+                $payload = self::enrichWithReply($conn, $payload, true);
+            }
 
             // Conditions — AND semantics. If any fails the run is "skipped".
             $conditionsPassed = self::evaluateConditions($conditions, $payload, $stepLog);
@@ -2721,7 +2800,7 @@ class WorkflowEngine
                     'type'       => $type,
                     'status'     => 'dry_run',
                     'would_run'  => self::describeAction($type),
-                    'would_args' => self::previewArgs($args, $payload),
+                    'would_args' => self::previewArgs($args, self::replyTextForAction($type, $payload)),
                 ];
                 continue;
             }
@@ -2729,7 +2808,7 @@ class WorkflowEngine
             try {
                 // GH #275: {{<record>.full...}} in ANY action, not only a webhook.
                 if ($type !== 'send_webhook') $payload = self::fullForTemplates($args, $payload);
-                $result = self::executeAction($type, $args, $payload);
+                $result = self::executeAction($type, $args, self::replyTextForAction($type, $payload));   // #451
                 // Feed the result forward so a later action can use what an
                 // earlier one produced — "raise a ticket, then email the
                 // requester about it" is two actions, and the second one has to
@@ -3753,7 +3832,12 @@ class WorkflowEngine
         $ticketId  = self::argInt($args, 'ticket_id',  $payload);
         $mailboxId = self::argInt($args, 'mailbox_id', $payload);
         $subject   = self::argString($args, 'subject', $payload);
-        $body      = self::argString($args, 'body',    $payload);
+        // Discussion #451. TRAP: whether the body is HTML is decided from the TEMPLATE, never the
+        // rendered result - a requester's reply that says "<b>" must not turn a plain-text email
+        // into HTML. In an HTML template the reply's text goes in escaped, its lines kept.
+        $bodyTmpl  = (string)($args['body'] ?? '');
+        $bodyHtml  = strip_tags($bodyTmpl) !== $bodyTmpl;
+        $body      = self::argString($args, 'body',    self::emailBodyVars($payload, $bodyHtml));
         $to        = self::argString($args, 'to',      $payload);
         // A ticket OR a mailbox. The ticket was the only way in until forms
         // needed to acknowledge a submission — there is no ticket at that point,
@@ -3864,8 +3948,8 @@ class WorkflowEngine
         // above this line" over an empty SDREF would invite a reply that lands
         // nowhere — so a standalone email gets the styling and not the marker.
         $fullBody = $ticketRef !== ''
-            ? buildTemplateEmailBody($body, $ticketRef)
-            : self::plainEmailBody($body);
+            ? buildTemplateEmailBody($body, $ticketRef, $bodyHtml)
+            : self::plainEmailBody($body, $bodyHtml);
 
         try {
             if ($provider === MailboxProvider::Imap) {
@@ -3904,6 +3988,25 @@ class WorkflowEngine
     }
 
     /**
+     * Discussion #451: the payload an email BODY is rendered from. In an HTML template the reply's
+     * text fields go in escaped with their line breaks kept, so what the requester typed can only
+     * ever be text. A plain-text template is escaped whole afterwards, so it needs nothing here.
+     *
+     * @param array $payload  the run's payload
+     * @param bool $isHtml  whether the body TEMPLATE is HTML
+     */
+    private static function emailBodyVars(array $payload, bool $isHtml): array
+    {
+        if (!$isHtml || !isset($payload['reply']) || !is_array($payload['reply'])) return $payload;
+        foreach (['body', 'new_text', 'subject', 'from_name', 'from'] as $k) {
+            if (isset($payload['reply'][$k]) && is_string($payload['reply'][$k])) {
+                $payload['reply'][$k] = nl2br(htmlspecialchars($payload['reply'][$k], ENT_QUOTES, 'UTF-8'));
+            }
+        }
+        return $payload;
+    }
+
+    /**
      * The house email styling, without the reply marker.
      *
      * Mirrors buildTemplateEmailBody()'s wrapper so a standalone message looks
@@ -3911,10 +4014,12 @@ class WorkflowEngine
      * means something when there is a ticket to reply onto.
      *
      * @param string $bodyContent  the email body; plain text is escaped and its line breaks kept, HTML is used as it is
+     * @param ?bool $isHtml  whether the TEMPLATE was HTML (discussion #451); null works it out from $bodyContent
      */
-    private static function plainEmailBody(string $bodyContent): string
+    private static function plainEmailBody(string $bodyContent, ?bool $isHtml = null): string
     {
-        if (strip_tags($bodyContent) === $bodyContent) {
+        if ($isHtml === null) $isHtml = strip_tags($bodyContent) !== $bodyContent;
+        if (!$isHtml) {
             $bodyContent = nl2br(htmlspecialchars($bodyContent, ENT_QUOTES, 'UTF-8'));
         }
         return '<div style="font-family: Arial, sans-serif; color: #333; line-height: 1.6;">'

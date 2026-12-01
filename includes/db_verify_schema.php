@@ -6163,6 +6163,7 @@ return [
         'sort'        => 'INT NOT NULL DEFAULT 0',
         'visible'     => 'TINYINT(1) NOT NULL DEFAULT 1',
         'locked'      => 'TINYINT(1) NOT NULL DEFAULT 0',
+        'is_background' => 'TINYINT(1) NOT NULL DEFAULT 0',   // discussion #434: the page's background layer, kept at the bottom
     ],
 
     // GH #433: icon libraries imported from icons.diagrams.net (includes/services/network_icons.php)
@@ -7257,6 +7258,7 @@ return [
         'spent_date'       => 'DATE NULL',
         'forecast_amount'  => 'DECIMAL(18,2) NULL',
         'account_split'    => 'VARCHAR(10) NULL',   // #282: 'percent' | 'amount' - how the editor shows a split
+        'task_id'          => 'INT NULL',           // a cost of one task of the project; NULL = the project as a whole
         'position'         => 'INT NOT NULL DEFAULT 0',
         'created_by_id'    => 'INT NULL',
         'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',

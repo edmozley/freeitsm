@@ -16289,6 +16289,8 @@
     body[data-mobile-page="projects-view"] .prj-est-input { border-color: var(--border, #ddd); background: var(--surface, #fff); width: 64px; }
     /* On the Plan row it joins the meta line under the title (44g's order 5), not the start of the row. */
     body[data-mobile-page="projects-view"] .prj-task > .prj-est { order: 5; }
+    /* A task's cost joins the same meta line, beside its estimate. */
+    body[data-mobile-page="projects-view"] .prj-task > .prj-task-cost { order: 5; min-height: 32px; }
     /* The portfolio's Sort and Cards / Roadmap (3.3.0) take their own row under New. */
     body[data-mobile-page="projects-portfolio"] .prj-toolbar { flex-wrap: wrap; }
     body[data-mobile-page="projects-portfolio"] .prj-toolbar-right { width: 100%; margin-left: 0; justify-content: space-between; }

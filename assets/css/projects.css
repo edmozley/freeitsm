@@ -1016,6 +1016,20 @@ button.prj-tl-label { cursor: pointer; }
 /* The unlink cross on a RAID action: the Plan row's cross only shows on that row's hover. */
 .prj-raid-action-list .prj-task-remove { opacity: .65; }
 
+/* ---------- costs on tasks: a task's cost pill, a lane's total, the grouped budget -- */
+.prj-task-cost {
+    flex-shrink: 0; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--border, #e2e8f0);
+    background: var(--surface-2, #f8fafc); color: var(--text, #333); font: inherit; font-size: var(--font-size-sm, 12px);
+    font-variant-numeric: tabular-nums; cursor: pointer; white-space: nowrap;
+}
+.prj-task-cost:hover, .prj-task-cost:focus-visible { border-color: var(--prj-accent, #e11d48); }
+/* "+ cost" stays out of the way until the row is pointed at - like the estimate box beside it. */
+.prj-task-cost.add { border-style: dashed; background: transparent; color: var(--text-faint, #999); opacity: 0; }
+.prj-task:hover .prj-task-cost.add, .prj-task-cost.add:focus-visible { opacity: 1; }
+@media (hover: none) { .prj-task-cost.add { opacity: 1; } }
+.prj-budget-table tr.prj-budget-group td { background: var(--surface-2, #f8fafc); border-top: 1px solid var(--border, #e2e8f0); }
+.prj-budget-table tr.prj-flash td { background: var(--prj-accent-soft, #fff1f2); transition: background .4s; }
+
 /* ---------- effort (3.3.0): estimates against logged time ------------------ */
 .prj-tile-sub { display: block; margin-top: 4px; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); }
 .prj-est { display: inline-flex; align-items: center; gap: 6px; flex-shrink: 0; }

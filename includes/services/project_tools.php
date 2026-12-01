@@ -1868,6 +1868,8 @@ class ProjectToolsService
      *     spent_date, contract_id (linked to the project), cost_centre_id, notes (up to 500); accounts (#282: [] for none, or
      *     [{account_id, percent}] / [{account_id, amount}] - see projectValidateLineAccounts()) and account_split
      *     ('percent' | 'amount'). Leaving accounts out keeps the line's accounts as they are.
+     *     task_id: a top-level task of this project the line is a cost of, or null / 0 for the project as a
+     *     whole. Leaving it out keeps the line's task as it is.
      */
     public static function saveBudgetLine(PDO $conn, ActorContext $ctx, int $projectId, array $in): int
     {
@@ -1913,6 +1915,18 @@ class ProjectToolsService
             $base = $planned ?? $actual ?? $forecast;
             $accounts = projectValidateLineAccounts($conn, $p, $id, $in['accounts'], isset($in['account_split']) ? (string)$in['account_split'] : null, $base);
         }
+        // A cost on a task: a top-level task of THIS project. Checked before anything is written.
+        $setTask = array_key_exists('task_id', $in);
+        $taskId = $setTask && !empty($in['task_id']) ? (int)$in['task_id'] : null;
+        if ($setTask && !projectBudgetTaskReady($conn)) {
+            if ($taskId !== null) throw new ServiceError('validation', 'not_ready', 'Run System - Database Verification to put costs on tasks.');
+            $setTask = false;
+        }
+        if ($taskId !== null) {
+            $tk = $conn->prepare("SELECT 1 FROM tasks WHERE id = ? AND project_id = ? AND parent_task_id IS NULL");
+            $tk->execute([$taskId, $projectId]);
+            if (!$tk->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'That task is not part of this project.');
+        }
         projectStampCurrency($conn, $projectId);
 
         if ($id > 0) {
@@ -1923,6 +1937,7 @@ class ProjectToolsService
                  ->execute([$title, $cat, $planned, $actual, $contractId, $ccId, $notes, $id]);
             self::budgetLineWhen($conn, $id, $plannedDate, $spentDate, $forecast);
             if ($accounts !== null) projectSaveLineAccounts($conn, $id, $accounts);
+            if ($setTask) $conn->prepare("UPDATE project_budget_lines SET task_id = ? WHERE id = ?")->execute([$taskId, $id]);
             ProjectsService::audit($conn, $projectId, $ctx->actorId, 'budget_line_changed', null, $title, self::src($ctx));
         } else {
             $pos = (int)$conn->query("SELECT COALESCE(MAX(position), 0) + 1 FROM project_budget_lines WHERE project_id = " . $projectId)->fetchColumn();
@@ -1932,6 +1947,7 @@ class ProjectToolsService
             $id = (int)$conn->lastInsertId();
             self::budgetLineWhen($conn, $id, $plannedDate, $spentDate, $forecast);
             if ($accounts !== null) projectSaveLineAccounts($conn, $id, $accounts);
+            if ($setTask) $conn->prepare("UPDATE project_budget_lines SET task_id = ? WHERE id = ?")->execute([$taskId, $id]);
             ProjectsService::audit($conn, $projectId, $ctx->actorId, 'budget_line_added', null, $title, self::src($ctx));
         }
         ProjectsService::touchProject($conn, $projectId);

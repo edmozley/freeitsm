@@ -136,6 +136,7 @@
         table: 'M3 3h18v18H3zM3 9h18M3 15h18M9 3v18',
         kpi: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
         uptime: 'M3 12h4l3-8 4 16 3-8h4',
+        gantt: 'M4 5h9v3H4zM8 10.5h11v3H8zM6 16h7v3H6zM3 3v18',
         highlight: 'M9 11l-6 6v3h9l3-3M22 12l-4.6 4.6a2 2 0 0 1-2.8 0l-5.2-5.2a2 2 0 0 1 0-2.8L14 4',
         warn: 'M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01',
     };
@@ -617,7 +618,7 @@
      */
     const TOOL_ICON = (t) => t.type === 'heading' ? 'heading' : t.type === 'text' ? 'text' : t.type === 'pagebreak' ? 'pagebreak'
         : t.type === 'spacer' ? 'space' : t.type === 'divider' ? 'line'
-        : ({ chart: 'chart', table: 'table', kpi: 'kpi', uptime: 'uptime' }[(S.catalogue.handlers[t.handler] || {}).kind] || 'chart');
+        : ({ chart: 'chart', table: 'table', kpi: 'kpi', uptime: 'uptime', gantt: 'gantt' }[(S.catalogue.handlers[t.handler] || {}).kind] || 'chart');
 
     /** Builds the toolbox pane: the search box (Down arrow moves into the list), a hint and the tool list. */
     function buildToolbox() {
