@@ -263,6 +263,16 @@ $translationNamespaces = ['common', 'network-mapper'];
                     </div>
 
                     <p class="help-note"><?php echo t('network-mapper.help.pages_tip'); ?></p>
+
+                    <?php /* Discussion #434: a background picture per page */ ?>
+                    <h4 id="background"><?php echo htmlspecialchars(t('network-mapper.help.bg_title')); ?></h4>
+                    <p><?php echo htmlspecialchars(t('network-mapper.help.bg_body')); ?></p>
+                    <div class="help-steps">
+                        <div class="help-step"><span class="help-step-num">1</span><div><?php echo t('network-mapper.help.bg_step1'); ?></div></div>
+                        <div class="help-step"><span class="help-step-num">2</span><div><?php echo t('network-mapper.help.bg_step2'); ?></div></div>
+                        <div class="help-step"><span class="help-step-num">3</span><div><?php echo t('network-mapper.help.bg_step3'); ?></div></div>
+                    </div>
+                    <p class="help-note"><?php echo t('network-mapper.help.bg_tip'); ?></p>
                 </div>
 
                 <!-- 7. Add related objects -->

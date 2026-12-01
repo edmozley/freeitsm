@@ -48,9 +48,24 @@ try {
     $stmt->execute([$asset_id]);
     $software = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+    // GH #437: the licences with a seat on this asset (when Software is on and the analyst
+    // may use it), and whether they may add software by hand.
+    require_once '../../includes/services/software_seats.php';
+    $licences = (moduleIsEnabled($conn, 'software') && analystCanAccessModule($conn, (int)$_SESSION['analyst_id'], 'software'))
+        ? SoftwareSeats::forAsset($conn, (int)$asset_id) : null;
+    if ($licences) {
+        // Stored as the English words; sent as the licences page shows them.
+        require_once '../../includes/i18n.php';
+        $typeKey = ['Per User' => 'type_per_user', 'Per Device' => 'type_per_device', 'Site' => 'type_site', 'Concurrent' => 'type_concurrent', 'Other' => 'type_other'];
+        foreach ($licences as &$l) { if (isset($typeKey[$l['type'] ?? ''])) $l['type'] = t('software.licences.' . $typeKey[$l['type']]); }
+        unset($l);
+    }
+
     echo json_encode([
-        'success' => true,
-        'software' => $software
+        'success'  => true,
+        'software' => $software,
+        'licences' => $licences,
+        'can_add'  => analystModuleLevel($conn, (int)$_SESSION['analyst_id'], 'assets') !== 'read',
     ]);
 
 } catch (Exception $e) {

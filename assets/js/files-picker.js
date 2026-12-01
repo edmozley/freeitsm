@@ -3,8 +3,11 @@
  * down the left, the folder's files on the right, a search box, and Link / Copy - in
  * a draggable, resizable floating window (FloatWin.page(), as the viewer uses).
  *
- *   FilesPicker.open({ mode: 'link'|'copy'|'both', title?, copyLabel?, copyTip?,
+ *   FilesPicker.open({ mode: 'link'|'copy'|'both', title?, copyLabel?, copyTip?, accept?,
  *                      onPick: function (itemId, how, name, picked) {} })
+ *
+ * accept: 'image' (GH #424) lists only pictures - by the mime Files stored, or by the
+ * extension when a search result has none. The server still checks what is picked.
  *
  * picked is { item_id, name, level, mime, size } - mime and size as Files stored them
  * (a search result may have no mime). copyLabel / copyTip rename the Copy button where
@@ -53,6 +56,12 @@
     function folderIcon() { return window.FilesIcons ? window.FilesIcons.folder(16) : ''; }
 
     /** Opens the picker window. */
+    /** A picture, by its stored mime or, with none, its extension (GH #424). */
+    function isPicture(r) {
+        if (r.mime) return /^image\/(png|jpe?g|gif|webp)$/i.test(r.mime);
+        return /\.(png|jpe?g|gif|webp)$/i.test(r.name || '');
+    }
+
     function open(o) {
         var mode = o.mode === 'copy' || o.mode === 'both' ? o.mode : 'link';
         var w = window.FloatWin.page().open({
@@ -107,6 +116,7 @@
         // ── the file list ──────────────────────────────────────────────────
         function showRows(rows, withPath) {
             selected = null; refreshButtons();
+            if (o.accept === 'image') rows = rows.filter(isPicture);
             if (!rows.length) { tbody.innerHTML = ''; empty.hidden = false; empty.textContent = T(withPath ? 'no_match' : 'empty', withPath ? 'No files match that you can open.' : 'This folder has no files.'); return; }
             empty.hidden = true;
             tbody.innerHTML = rows.map(function (r, i) {

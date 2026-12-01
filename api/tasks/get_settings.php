@@ -56,6 +56,9 @@ try {
     $settings['forms_enabled'] = (string)($settings['forms_enabled'] ?? '0') === '1' ? '1' : '0';
     // Procedures on tasks (GH #190 phase 2). Off by default.
     $settings['procedures_enabled'] = (string)($settings['procedures_enabled'] ?? '0') === '1' ? '1' : '0';
+    // GH #442: days after completion a task archives itself (0 = never) - the same reading as the board.
+    require_once '../../includes/task_archive.php';
+    $settings['archive_after_days'] = (string)taskArchiveDays($conn);
     // Repeating task evidence (#181) - each defaults to the forgiving choice.
     $settings['evidence_completed_checklist'] = ($settings['evidence_completed_checklist'] ?? '') === 'refuse' ? 'refuse' : 'allow';
     $settings['evidence_delete_occurrence']   = ($settings['evidence_delete_occurrence'] ?? '') === 'refuse' ? 'refuse' : 'allow';

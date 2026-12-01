@@ -353,6 +353,7 @@ function apiNmExtrasForDiagram(PDO $conn, int $diagramId): array {
     $layers = array_map(fn($l) => [
         'page_key' => (int)$l['page_key'], 'layer_key' => (int)$l['layer_key'], 'name' => $l['name'],
         'sort' => (int)$l['sort'], 'visible' => (bool)$l['visible'], 'locked' => (bool)$l['locked'],
+        'is_background' => !empty($l['is_background']),   // discussion #434
     ], $q("SELECT * FROM network_diagram_layers WHERE diagram_id = ? ORDER BY page_key, sort, layer_key"));
     $articles = array_map(fn($a) => (int)$a['article_id'],
         $q("SELECT article_id FROM network_diagram_articles WHERE diagram_id = ? ORDER BY id"));

@@ -64,7 +64,7 @@ try {
  }
  document.getElementById('tw-tab-history').click();
  await wait(()=>document.getElementById('twAuditBody')?.getAttribute('aria-busy')==='false');
- check('native audit content renders on opening History',!!document.getElementById('twAuditBody')?.textContent.trim()&&!document.querySelector('#tw-panel-history button'));
+ check('native audit content renders on opening History',!!document.getElementById('twAuditBody')?.textContent.trim()&&!document.querySelector('#tw-panel-history button:not(.ht-chip):not(.ht-action)'));   /* GH #430: the timeline's filter chips are buttons; a launcher is not wanted */
  check('page has no uncaught JavaScript errors',!window.__workspaceErrors?.length,window.__workspaceErrors);
  return JSON.stringify(checks);
 })().catch(error=>JSON.stringify([...window.__workspaceChecks,{label:'native workflow completes',pass:false,detail:String(error)}]))

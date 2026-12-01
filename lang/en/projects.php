@@ -256,6 +256,15 @@ return [
         'logged_tip' => '{hours} logged on this task and its subtasks',
     ],
 
+    // Costs on tasks: budget lines that are one task's cost, shown on the Plan tab.
+    'costs' => [
+        'add'      => '+ cost',
+        'add_tip'  => 'Add a cost to this task - a supplier\'s quote, a licence, a bill',
+        'pill_tip' => '{count} cost(s) on this task - click to see them on the Budget tab',
+        'lane'     => '{amount} costs',
+        'lane_tip' => 'What the {count} cost(s) on this lane\'s tasks add up to (planned, or the forecast where nothing is planned)',
+    ],
+
     // The Capacity page (3.3.0) - includes/projects/capacity.php.
     'capacity' => [
         'title'        => 'Capacity',
@@ -1585,6 +1594,12 @@ return [
         'lines'         => 'Budget lines',
         'add'           => 'Add',
         'no_lines'      => 'No budget lines yet. Add what you expect to spend - hardware, licences, suppliers - and what you have spent.',
+        // Costs on tasks
+        'cost_of'        => 'A cost of',
+        'cost_of_hint'   => 'Pick a task to put this amount on that task: its lane on the Plan tab and the totals of the project add it up. Leave it as the whole project for a cost that belongs to no one task.',
+        'cost_of_project'=> 'The whole project',
+        'task_of'        => 'Task: {task}',
+        'group_project'  => 'The whole project',
         'col_line'      => 'Line',
         'col_category'  => 'Category',
         'col_variance'  => 'Variance',
@@ -2260,6 +2275,8 @@ return [
             'p8'    => 'The **time** logged on a task counts in the account set on the task - in the task window, under **Account**: one account, or a split by percentage. A subtask uses its parent\'s unless it has its own, and time on subtasks counts in the project\'s labour like time on its tasks. A task with no account counts in the project\'s account for time. **Time by account** on this tab shows where it all went. When a task\'s account changes, Projects - Settings - Budget decides whether all its time moves (the default) or only time logged from then on.',
             'p9'    => '**Income** - a charge back to a client, grant funding - has its own panel on the Budget tab: **Add** a line with what was planned and what was received, when, and an **income account** from the chart of accounts. Income is never added to the budget: the panel shows its own totals and **Income less costs** - planned income against the planned budget, and income received against the actual spend.',
             'p10'   => '**Costs and income by account** at the bottom of the Budget tab puts it all together: every budget line, the project\'s time and its income, by account, grouped by kind - Expense, Fixed asset, Payroll, Income - with **Income less costs**. The costs add up to the planned, actual and forecast at the top of the tab, by the same rules. **Excel** and **CSV** download it for your finance team. The portfolio\'s **Charts** view shows the same for every project in view, added up - one table per currency, accounts with the same code as one line - and a report pack can include it with the **Project costs by account** block.',
+            // Costs on tasks
+            'p11'   => '**Costs on tasks.** When a supplier quotes a price for one piece of work - a licence renewal, a server - put the amount on that task: on the Plan tab, point at the task and click **+ cost**, or pick the task under **A cost of** in a budget line. The task shows its total, its lane on the Plan tab adds up its tasks, and the Budget tab groups the lines by stage with a subtotal for each. It is still a budget line, so its account, dates, forecast and contract work as on any other, and the totals of the project count it once. Costs that belong to no one task stay as costs of **the whole project**, so both ways of working can be used together. A task that leaves the project, or is deleted, leaves its cost behind as a cost of the whole project.',
         ],
         'benefits' => [
             'nav'   => 'Benefits',

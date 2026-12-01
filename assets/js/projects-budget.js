@@ -90,8 +90,10 @@
         else {
             html += '<div class="prj-table-wrap"><table class="prj-budget-table"><thead><tr><th>' + esc(T('col_line')) + '</th><th>' + esc(T('col_category')) + '</th>'
                 + '<th class="num">' + esc(T('planned')) + '</th><th class="num">' + esc(T('actual')) + '</th><th class="num">' + esc(T('forecast')) + '</th><th class="num" title="' + esc(T('variance_hint')) + '">' + esc(T('col_variance')) + '</th></tr></thead><tbody>';
-            html += b.lines.map(l => {
+            /** One line's row - its task shown under its name when the name says something else. */
+            const lineRow = l => {
                 const sub = [];
+                if (l.task && l.task.title !== l.title) sub.push(T('task_of', { task: l.task.title }));
                 if (l.contract) sub.push(T('from_contract', { name: (l.contract.number ? l.contract.number + ' ' : '') + l.contract.title }));
                 if (l.cost_centre) sub.push(l.cost_centre.code + ' ' + l.cost_centre.name);
                 // #282: the account, or the split as "70% 3.0.1.0.2 Professional Services, 30% ...".
@@ -105,11 +107,12 @@
                 const act = l.currency_mismatch
                     ? '<span class="prj-budget-warn" title="' + esc(T('mismatch_hint', { currency: l.contract.currency })) + '">' + esc(money(l.contract.value, l.contract.currency)) + ' *</span>'
                     : esc(money(l.actual, cur)) + (l.actual_source === 'contract' ? ' <small class="prj-muted">' + esc(T('contract_value')) + '</small>' : '');
-                return '<tr' + (canChange() ? ' class="click" data-budget-line="' + l.id + '"' : '') + '><td><strong>' + esc(l.title) + '</strong>' + (sub.length ? '<div class="prj-muted sm">' + esc(sub.join(' - ')) + '</div>' : '') + '</td>'
+                return '<tr data-line-id="' + l.id + '"' + (canChange() ? ' class="click" data-budget-line="' + l.id + '"' : '') + '><td><strong>' + esc(l.title) + '</strong>' + (sub.length ? '<div class="prj-muted sm">' + esc(sub.join(' - ')) + '</div>' : '') + '</td>'
                     + '<td>' + esc(T('cat_' + l.category)) + '</td><td class="num">' + esc(money(l.planned, cur)) + '</td><td class="num">' + act + '</td>'
                     + '<td class="num">' + esc(money(l.forecast, cur)) + (l.forecast_typed !== null ? '' : ' <small class="prj-muted" title="' + esc(T(l.covers_labour ? 'forecast_labour_hint' : 'forecast_auto_hint')) + '">*</small>') + '</td>'
                     + '<td class="num' + (variance !== null && variance < 0 ? ' bad' : '') + '">' + esc(variance === null ? '-' : money(variance, cur)) + '</td></tr>';
-            }).join('');
+            };
+            html += b.lines.some(l => l.task) ? groupedRows(b, lineRow, cur) : b.lines.map(lineRow).join('');
             html += '</tbody></table></div>';
             if (b.lines.some(l => l.currency_mismatch)) html += '<p class="prj-muted sm">* ' + esc(T('mismatch_note')) + '</p>';
             if (b.lines.some(l => l.forecast_typed === null && l.forecast !== null)) html += '<p class="prj-muted sm">* ' + esc(T('forecast_note')) + '</p>';
@@ -190,6 +193,58 @@
         drawChart(b, cur);
         drawSpend(b, cur);
         drawEarned(b, cur);
+    }
+
+    /**
+     * The lines grouped by where their cost belongs: each stage in plan order (its tasks' costs,
+     * with a subtotal), tasks in no stage, then costs of the project as a whole. Only once a line
+     * names a task - a budget with none looks exactly as it always did. The subtotals are the same
+     * sums as the tiles above, cut by stage: nothing is added twice.
+     */
+    function groupedRows(b, lineRow, cur) {
+        const stages = (ctx.data.stages || []).slice();
+        const groups = stages.map(s => ({ key: 's' + s.id, name: s.name, lines: [] }));
+        const noStage = { key: 's0', name: noStageName(), lines: [] };
+        const whole = { key: 'p', name: T('group_project'), lines: [] };
+        b.lines.forEach(l => {
+            if (!l.task) { whole.lines.push(l); return; }
+            const g = l.task.stage_id ? groups.find(x => x.key === 's' + l.task.stage_id) : null;
+            (g || noStage).lines.push(l);
+        });
+        const sum = (ls, k) => Math.round(ls.reduce((a, l) => a + (l.currency_mismatch ? 0 : Number(l[k] || 0)), 0) * 100) / 100;
+        return groups.concat([noStage, whole]).filter(g => g.lines.length).map(g =>
+            '<tr class="prj-budget-group" data-budget-group="' + esc(g.key) + '"><td colspan="2"><strong>' + esc(g.name) + '</strong></td>'
+                + '<td class="num"><strong>' + esc(money(sum(g.lines, 'planned'), cur)) + '</strong></td><td class="num"><strong>' + esc(money(sum(g.lines, 'actual'), cur)) + '</strong></td>'
+                + '<td class="num"><strong>' + esc(money(sum(g.lines, 'forecast'), cur)) + '</strong></td><td></td></tr>'
+                // In plan order within the stage, so a stage reads like its lane on the Plan tab.
+                + g.lines.slice().sort((x, y) => taskOrder(x) - taskOrder(y)).map(lineRow).join('')).join('');
+    }
+    /** "Not in a phase yet" - the Plan tab's own words, in the project's word for a stage (phase, sprint...). */
+    function noStageName() {
+        const m = ((ctx.L && ctx.L.methodologies) || []).find(x => x.key === ctx.data.project.methodology);
+        return P.T('plan.unassigned', { timebox: P.timeboxWord(m ? m.timebox : 'phase') });
+    }
+    function taskOrder(l) {
+        const i = l.task ? (ctx.data.tasks || []).findIndex(t => t.id === l.task.id) : -1;
+        return i < 0 ? 1e9 : i;
+    }
+
+    /** The "A cost of" choices: the whole project, then each stage's tasks in plan order. */
+    function fillTaskSelect(selectedId) {
+        const wrap = document.getElementById('pbTaskWrap');
+        const tasks = (ctx.data.tasks || []).filter(t => !t.parent_task_id);
+        const b = ctx.data.budget;
+        wrap.hidden = !b.task_costs || !tasks.length;
+        if (wrap.hidden) return;
+        const opt = t => '<option value="' + t.id + '"' + (String(t.id) === String(selectedId) ? ' selected' : '') + '>' + esc(t.title) + '</option>';
+        let html = '<option value="">' + esc(T('cost_of_project')) + '</option>';
+        (ctx.data.stages || []).forEach(s => {
+            const ts = tasks.filter(t => String(t.project_stage_id) === String(s.id));
+            if (ts.length) html += '<optgroup label="' + esc(s.name) + '">' + ts.map(opt).join('') + '</optgroup>';
+        });
+        const loose = tasks.filter(t => !t.project_stage_id || !(ctx.data.stages || []).some(s => String(s.id) === String(t.project_stage_id)));
+        if (loose.length) html += '<optgroup label="' + esc(noStageName()) + '">' + loose.map(opt).join('') + '</optgroup>';
+        document.getElementById('pbTask').innerHTML = html;
     }
 
     /**
@@ -283,7 +338,7 @@
     }
 
     /** Opens the budget line dialog filled from line, or empty for a new one, with the contract and cost centre lists (keeping a switched-off cost centre the line already uses). */
-    function openLine(line) {
+    function openLine(line, presetTaskId) {
         const b = ctx.data.budget;
         document.getElementById('pbTitle').textContent = line ? T('edit_line') : T('new_line');
         document.getElementById('pbId').value = line ? line.id : '';
@@ -303,6 +358,12 @@
         document.getElementById('pbCostCentre').innerHTML = '<option value="">' + esc(T('none')) + '</option>'
             + ccs.map(c => '<option value="' + c.id + '"' + (line && line.cost_centre && line.cost_centre.id === c.id ? ' selected' : '') + '>' + esc(c.code + ' ' + c.name) + '</option>').join('');
         document.getElementById('pbNotes').value = line ? (line.notes || '') : '';
+        fillTaskSelect(line ? (line.task ? line.task.id : '') : (presetTaskId || ''));
+        // A new cost of a task starts with the task's name - a supplier's quote is usually for exactly that.
+        if (!line && presetTaskId) {
+            const t = (ctx.data.tasks || []).find(x => String(x.id) === String(presetTaskId));
+            if (t) document.getElementById('pbName').value = t.title;
+        }
         openAccounts(line);
         document.getElementById('pbDelete').hidden = !line;
         document.getElementById('pbError').hidden = true;
@@ -488,6 +549,7 @@
             planned_date: document.getElementById('pbPlannedDate').value, spent_date: document.getElementById('pbSpentDate').value, forecast: document.getElementById('pbForecast').value,
             cost_centre_id: document.getElementById('pbCostCentre').value || null, notes: document.getElementById('pbNotes').value.trim() };
         if (!document.getElementById('pbContractWrap').hidden) body.contract_id = document.getElementById('pbContract').value || null;
+        if (!document.getElementById('pbTaskWrap').hidden) body.task_id = document.getElementById('pbTask').value || null;
         Object.assign(body, collectAccounts());   // #282
         try { await call(body); P.closeModal('prjBudgetModal'); P.toast(T('saved')); await ctx.refresh(); }
         catch (e) { err.textContent = e.message; err.hidden = false; }
@@ -595,6 +657,22 @@
             if (!(c.data.project.tools || []).includes('budget')) return;
             wire();
             render();
+        },
+        /** The Plan tab's cost button: a new cost of this task, with its name filled in. */
+        addCost(taskId) {
+            if (!ctx || !ctx.data.budget || !canChange()) return;
+            wire();
+            openLine(null, taskId);
+        },
+        /** The Plan tab's cost pill: the Budget tab, scrolled to this task's costs, which flash once. */
+        showTask(taskId) {
+            const tab = document.querySelector('[data-tab="budget"]');
+            if (tab) tab.click();
+            const ids = (ctx.data.budget.lines || []).filter(l => l.task && String(l.task.id) === String(taskId)).map(l => String(l.id));
+            const rows = ids.map(id => document.querySelector('#pvBudget [data-line-id="' + id + '"]')).filter(Boolean);
+            if (!rows.length) return;
+            rows[0].scrollIntoView({ block: 'center', behavior: 'smooth' });
+            rows.forEach(r => { r.classList.add('prj-flash'); setTimeout(() => r.classList.remove('prj-flash'), 1800); });
         },
         /** The tab was shown: the chart measures its width, so it draws now (3.3.0). */
         shown() {

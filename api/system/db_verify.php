@@ -3311,6 +3311,10 @@ try {
         ['software_inventory_detail',        'fk_software_detail_app',      "ALTER TABLE software_inventory_detail ADD CONSTRAINT fk_software_detail_app FOREIGN KEY (app_id) REFERENCES software_inventory_apps (id)"],
         ['software_licences',                'fk_software_licences_app',    "ALTER TABLE software_licences ADD CONSTRAINT fk_software_licences_app FOREIGN KEY (app_id) REFERENCES software_inventory_apps (id)"],
         ['software_licences',                'fk_software_licences_analyst', "ALTER TABLE software_licences ADD CONSTRAINT fk_software_licences_analyst FOREIGN KEY (created_by) REFERENCES analysts (id)"],
+        // GH #437: a licence's seats go with it.
+        // GH #430: a task's description revisions go with it.
+        ['task_description_revisions',       'fk_task_desc_rev_task',       "ALTER TABLE task_description_revisions ADD CONSTRAINT fk_task_desc_rev_task FOREIGN KEY (task_id) REFERENCES tasks (id) ON DELETE CASCADE"],
+        ['software_licence_assignments',     'fk_sla_licence',              "ALTER TABLE software_licence_assignments ADD CONSTRAINT fk_sla_licence FOREIGN KEY (licence_id) REFERENCES software_licences (id) ON DELETE CASCADE"],
         ['software_dashboard_widgets',       'fk_sdw_app',                  "ALTER TABLE software_dashboard_widgets ADD CONSTRAINT fk_sdw_app FOREIGN KEY (app_id) REFERENCES software_inventory_apps (id) ON DELETE SET NULL"],
         ['analyst_software_dashboard_widgets', 'fk_asdw_analyst',           "ALTER TABLE analyst_software_dashboard_widgets ADD CONSTRAINT fk_asdw_analyst FOREIGN KEY (analyst_id) REFERENCES analysts (id)"],
         ['analyst_software_dashboard_widgets', 'fk_asdw_widget',            "ALTER TABLE analyst_software_dashboard_widgets ADD CONSTRAINT fk_asdw_widget FOREIGN KEY (widget_id) REFERENCES software_dashboard_widgets (id)"],
@@ -3511,6 +3515,8 @@ try {
         ['project_budget_lines', 'fk_pbl_project', "ALTER TABLE project_budget_lines ADD CONSTRAINT fk_pbl_project FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE"],
         ['project_budget_lines', 'fk_pbl_contract', "ALTER TABLE project_budget_lines ADD CONSTRAINT fk_pbl_contract FOREIGN KEY (contract_id) REFERENCES contracts (id) ON DELETE SET NULL"],
         ['project_budget_lines', 'fk_pbl_cost_centre', "ALTER TABLE project_budget_lines ADD CONSTRAINT fk_pbl_cost_centre FOREIGN KEY (cost_centre_id) REFERENCES cost_centres (id) ON DELETE SET NULL"],
+        // A cost on a task: deleting the task keeps the money in the budget, as a cost of the whole project.
+        ['project_budget_lines', 'fk_pbl_task', "ALTER TABLE project_budget_lines ADD CONSTRAINT fk_pbl_task FOREIGN KEY (task_id) REFERENCES tasks (id) ON DELETE SET NULL"],
         // #282 slice 2: a line's accounts go with the line; an account in use cannot go (AccountsService refuses first).
         ['project_budget_line_accounts', 'fk_pbla_line', "ALTER TABLE project_budget_line_accounts ADD CONSTRAINT fk_pbla_line FOREIGN KEY (line_id) REFERENCES project_budget_lines (id) ON DELETE CASCADE"],
         ['project_budget_line_accounts', 'fk_pbla_account', "ALTER TABLE project_budget_line_accounts ADD CONSTRAINT fk_pbla_account FOREIGN KEY (account_id) REFERENCES accounts (id) ON DELETE RESTRICT"],

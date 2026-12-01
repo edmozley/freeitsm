@@ -367,7 +367,28 @@ function pplSections(array $sections, bool $person): string
     if (isset($sections['forms']))     $h .= pplSectionForms($sections['forms'], $person);
     if (isset($sections['projects']))  $h .= pplSectionProjects($sections['projects'], $person);
     if (isset($sections['starters']))  $h .= pplSectionStarters($sections['starters']);
+    if (isset($sections['licences']))  $h .= pplSectionLicences($sections['licences']);
     return $h;
+}
+
+/**
+ * Licences (GH #437): the seats the person uses, theirs or on a device they hold.
+ *
+ * @param array $s  the licences section: rows from SoftwareSeats::forPerson(), total
+ */
+function pplSectionLicences(array $s): string
+{
+    $head = [t('people.section.col_licence'), t('people.section.col_type'), t('people.section.col_for'), t('people.section.col_since')];
+    $rows = array_map(fn($r) => [
+        pplLink('software/licences/?licence=' . (int)$r['licence_id'], $r['app']) . ($r['publisher'] ? '<div class="ppl-dim">' . pplE($r['publisher']) . '</div>' : ''),
+        // Stored as the English words; shown as the licences page shows them.
+        pplE(['Per User' => t('software.licences.type_per_user'), 'Per Device' => t('software.licences.type_per_device'),
+              'Site' => t('software.licences.type_site'), 'Concurrent' => t('software.licences.type_concurrent'),
+              'Other' => t('software.licences.type_other')][$r['type'] ?? ''] ?? ($r['type'] ?? '')),
+        $r['via_asset_id'] ? pplLink(entityLink('asset', (int)$r['via_asset_id']), (string)$r['via_asset']) : pplE(t('people.section.licence_them')),
+        pplE(fmt_date($r['assigned'])),
+    ], $s['rows']);
+    return pplCard('licences', t('people.section.licences'), $s['total'], $head, $rows);
 }
 
 /**

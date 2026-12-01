@@ -342,9 +342,10 @@ function mcpToolProjectBudget(PDO $conn, array $args, int $analystId, array $api
         . ($lab['cost'] !== null ? ', costed at ' . projectAssistMoney($lab['cost'], $cur) : ' (shown in hours, not priced)')
         . ($lab['unpriced_minutes'] > 0 ? '; ' . round($lab['unpriced_minutes'] / 60, 1) . ' hours have no rate in ' . $cur : '') . '.';
     foreach ($d['lines'] as $l) {
-        $lines[] = sprintf('- %s (%s): planned %s, actual %s%s', $l['title'], $l['category'], projectAssistMoney($l['planned'], $cur),
+        $lines[] = sprintf('- %s (%s): planned %s, actual %s%s%s', $l['title'], $l['category'], projectAssistMoney($l['planned'], $cur),
             $l['currency_mismatch'] ? 'not counted - its contract is in ' . $l['contract']['currency'] : projectAssistMoney($l['actual'], $cur),
-            $l['actual_source'] === 'contract' ? ' (the contract\'s value)' : '');
+            $l['actual_source'] === 'contract' ? ' (the contract\'s value)' : '',
+            !empty($l['task']) ? ' - a cost of the task "' . $l['task']['title'] . '"' : '');
     }
     return implode("\n", $lines);
 }

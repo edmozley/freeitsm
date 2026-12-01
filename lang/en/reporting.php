@@ -386,7 +386,7 @@ return [
         'packs_area_assets'        => 'Assets and Intune',
         'packs_area_assets_body'   => 'Assets by type, operating system or status, warranties and leases ending in the period, assets retired in the period (with serial number, date and reason), which assets had the most tickets (the top few, or every asset with tickets) and those tickets by model, asset type, manufacturer, location or ticket category, Intune compliance, operating systems and encryption, and headline figures. The ticket blocks count only tickets you could open, and need Tickets as well as Assets.',
         'packs_area_projects'      => 'Projects',
-        'packs_area_projects_body' => 'A project summary, project health as a doughnut, a status table (health, progress, current stage, target date, project manager and why), the milestones in the period and whether each was met, and the top open risks. Health, status and risks show the projects as they are now.',
+        'packs_area_projects_body' => 'A project summary, project health as a doughnut, a status table (health, progress, current stage, target date, project manager and why), the milestones in the period and whether each was met, and the top open risks, costs by account, and a timeline (Gantt) of the projects - each a bar from start to finish in its health colour, with its stages and tasks beneath it if you choose, its milestones and a line at today. Health, status, risks and the timeline show the projects as they are now.',
         'packs_area_changes'       => 'Change Management',
         'packs_area_starters'      => 'Starters & leavers',
         'packs_area_starters_body' => 'Starters, movers and leavers dated in the period, and how many were ready on the day (every step done by the first or last day); the period\'s cases by kind, status or template; a list of them with their progress; and the steps that are overdue now. A case is in the period when its date is - the first day, move date or last day - not when it was opened.',
@@ -855,6 +855,8 @@ return [
             'health_notes'      => 'Why, under each project',
             'risk_plans'        => 'Response plan under each risk',
             'col_hours'         => 'Hours column',
+            'gantt_detail'      => 'Show',
+            'gantt_window'      => 'Dates shown',
         ],
         // Assets and their tickets (GH #310) - includes/report_packs/blocks_asset_tickets.php.
         'asset_tickets' => [
@@ -934,6 +936,14 @@ return [
             'why'        => 'Why: {note}',
             'stage_ends' => '{stage} ends',
             'target_end' => 'Target finish',
+            // The timeline (Gantt) block
+            'today'          => 'Today',
+            'no_dates'       => 'no dates yet',
+            'gantt_projects' => 'Projects only',
+            'gantt_stages'   => 'Projects and their stages',
+            'gantt_tasks'    => 'Projects, stages and tasks',
+            'gantt_fit'      => 'Fit to the projects',
+            'gantt_range'    => 'The period of the pack',
             'state' => [
                 'done'   => 'Done',
                 'missed' => 'Missed',
@@ -1169,6 +1179,7 @@ return [
             'checks_exceptions'   => ['title' => 'Morning Checks exceptions', 'desc' => 'The days that need a look: every result whose status asks for notes (Amber and Red, as shipped), with the notes and who set it, and the due days nobody checked.'],
             'checks_by_status'    => ['title' => 'Morning Checks by status',  'desc' => 'The period\'s checks as a chart by status, in each status\'s own colour, with the days nobody checked.'],
             'starters_overdue'    => ['title' => 'Overdue starter and leaver steps', 'desc' => 'The steps of open cases that are past their due date now - whose case, which step, who it is with and how late.'],
+            'projects_gantt'      => ['title' => 'Project timeline (Gantt)', 'desc' => 'Each project as a bar from its start to its finish, in its health colour, with its stages and tasks beneath it if you choose, its milestones as marks and a line at today.'],
             'projects_accounts'   => ['title' => 'Project costs by account', 'desc' => 'Planned, actual and forecast costs and income for each chart-of-accounts account, added up across your projects - the same figures as each project\'s Budget tab, one set per currency.'],
             'projects_risks'      => ['title' => 'Top project risks',  'desc' => 'The highest-scoring open risks across your projects, with their owners and response plans.'],
         ],

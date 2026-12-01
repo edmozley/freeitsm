@@ -201,6 +201,36 @@ return [
         'filter_chip_closed'  => 'Closed hidden',
     ],
 
+    // GH #430: the Audit window - the shared history timeline (assets/js/history-timeline.js).
+    'audit' => [
+        'title'        => 'History - {number}',
+        'no_ticket'    => 'No ticket selected.',
+        'load_error'   => 'The history could not be loaded: {message}',
+        'load_failed'  => 'The history could not be loaded.',
+        'changed'      => '{field}: {from} → {to}',
+        'time_logged'  => 'Logged {time} for {date}',
+        'time_removed' => 'Removed {time} logged for {date}',
+        'time_changed' => 'Changed time logged: {from} → {to}',
+        'time_note_changed' => 'Changed the note of the time logged for {date}',
+        'and_note'     => '(and its note)',
+        'note_internal'=> 'Added an internal note',
+        'note_shared'  => 'Added a note shared with the requester',
+        'reply_sent'   => 'Sent a reply ({via})',
+        'viewed'       => 'Viewed: {what}',
+        'h'            => '{h} h',
+        'm'            => '{m} m',
+        'hm'           => '{h} h {m} m',
+        'cat_status'         => 'Status',
+        'cat_assignment'     => 'Assignment',
+        'cat_priority'       => 'Priority',
+        'cat_time'           => 'Time',
+        'cat_notes'          => 'Notes',
+        'cat_views'          => 'Views',
+        'cat_replies'        => 'Replies',
+        'cat_details'        => 'Details',
+        'cat_classification' => 'Classification',
+    ],
+
     'reading_pane' => [
         'unknown_sender'      => 'Unknown sender',
         'open_person' => 'Open this person in Users',   // GH #397
@@ -265,6 +295,7 @@ return [
 
         // Message-thread direction badges
         'badge_sent'          => 'Sent',
+        'sent_by'             => 'by {name}',   // GH #452: who sent an outbound message
         'badge_received'      => 'Received',
 
         // Attachment info bar (the yellow "this ticket has attachments" strip)
@@ -1856,6 +1887,12 @@ return [
                 'ingress_relay'            => 'Relay — a hosted relay forwards messages here',
                 'relay_secret'             => 'Relay shared secret',
                 'relay_secret_placeholder' => 'shared secret between the relay and this install',
+                // GH #452: whether a reply says who sent it.
+                'signature'                => 'Replies say who sent them',
+                'signature_none'           => 'No - the channel speaks for the team',
+                'signature_name'           => 'Start with the analyst\'s name',
+                'signature_name_team'      => 'Start with the analyst\'s name and the ticket\'s team',
+                'signature_hint'           => 'For example "Jane (Service Desk): Thanks, we are on it." Either way, the ticket records which analyst sent each reply. Templates are sent as approved, with no name.',
                 'active'                   => 'Active',
                 'webhook_hint_label'       => 'Webhook URL (paste into your provider)',
                 'provider_teams' => 'Microsoft Teams',
@@ -3728,6 +3765,8 @@ return [
             'audit_heading' => '<strong>Audit logging</strong>',
             'export_heading' => '<strong>Case reports</strong>',
             'export_body'    => 'For a review or an auditor, <strong>Export</strong> in the ticket\'s toolbar turns the ticket and its tasks into one printable report - see <a href="#case-reports">Case reports</a>.',
+            // GH #430
+            'audit_timeline_430' => '<strong>The whole history.</strong> <strong>Audit</strong> shows everything that happened to the ticket, newest first, with a filter for one kind of change - Status, Assignment, Time, Notes, Views and so on. Every change is recorded by the server in the same save, whether it came from the inbox, the API or a workflow, with who did it. Notes and time entries appear as lines (a note never shows its text here); a time entry that is changed or removed keeps its own line for each, so what was first logged is never lost.',
             'audit_body'    => 'The activity trail automatically records every action without analyst intervention. When a priority is changed from Medium to High, the old and new values are captured. When a ticket is reassigned, both the previous and new analyst are logged. This creates a complete, tamper-proof history that satisfies ITIL audit requirements and helps managers understand how tickets are being handled.',
             'tip'           => 'When replying by email, you can add Cc recipients and attach files in the same action. The entire email conversation is threaded into the ticket\'s activity trail, keeping all communication in one place.',
         ],

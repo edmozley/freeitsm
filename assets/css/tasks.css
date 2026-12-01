@@ -2781,6 +2781,7 @@ body.module-read-only #tqBody select,
 body.module-read-only #tqBody textarea,
 body.module-read-only .dt-edit { pointer-events: none; opacity: .75; }
 body.module-read-only .column-add-btn,
+body.module-read-only .column-archive-btn,
 body.module-read-only .quick-add-container,
 body.module-read-only [onclick^="deleteCurrentTask"],
 body.module-read-only .subtask-add,
@@ -2958,3 +2959,34 @@ body.module-read-only #ctxMenu .ctx-sep { display: none !important; }
     color: var(--text-muted, #6b7280);
 }
 .task-table th.task-list-id { font-family: inherit; }
+
+/* ── Archive (GH #442) ─────────────────────────────────────────── */
+.column-archive-btn {
+    margin-left: auto; width: 24px; height: 24px; border: none; background: none;
+    color: var(--text-dim, #999); cursor: pointer; border-radius: 4px;
+    display: flex; align-items: center; justify-content: center; transition: all 0.15s;
+}
+.column-archive-btn:hover { background: var(--surface-3, #d0d4dc); color: var(--text-muted, #555); }
+.column-archive-btn + .column-add-btn { margin-left: 0; }
+.sidebar-archived { display: flex; align-items: center; gap: 4px; margin: 2px 0 0; padding: 4px 2px; background: none; border: none;
+    cursor: pointer; font-size: var(--font-size-md, 13px); color: var(--tsk-accent, #7c3aed); text-align: left; }
+.sidebar-archived:hover { text-decoration: underline; }
+.archived-modal { max-width: 640px; }
+.archived-intro { color: var(--text-muted, #666); margin: 0 0 10px; }
+.archived-list { margin-top: 10px; max-height: 50vh; overflow-y: auto; }
+.archived-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border-soft, #eef0f3); }
+.archived-row:last-child { border-bottom: none; }
+.archived-title { flex: 1; min-width: 0; text-align: left; background: none; border: none; padding: 0; cursor: pointer;
+    color: var(--text, #333); font-size: var(--font-size-md, 13px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.archived-title:hover { color: var(--tsk-accent, #7c3aed); }
+.archived-num { font-weight: 600; color: var(--tsk-accent, #7c3aed); margin-right: 4px; }
+.archived-meta { color: var(--text-dim, #888); font-size: var(--font-size-sm, 12px); white-space: nowrap; }
+.archived-empty { color: var(--text-dim, #888); }
+/* The follow-up lines say what each is for (GH #442), and the link line searches. */
+#taskFollowUpSection .fu-label { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin-top: 4px; }
+#taskFollowUpSection .fu-search { position: relative; }
+/* TRAP: .detail-select is width:100%, which squashed the title box beside it to a sliver - the
+   "small box nobody could tell the purpose of" in GH #442. The kind picker takes only what it needs. */
+#taskFollowUpSection .fu-line .detail-select { width: auto; flex: 0 0 auto; }
+#taskFollowUpSection .fu-result-status { color: var(--text-dim, #888); font-size: var(--font-size-xs, 11px); }
+#taskFollowUpSection .link-search-empty { padding: 8px 12px; color: var(--text-dim, #888); font-size: var(--font-size-md, 13px); }

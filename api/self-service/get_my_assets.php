@@ -49,8 +49,29 @@ try {
     $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     foreach ($rows as &$r) { $r['asset_id'] = (int)$r['asset_id']; }
+    unset($r);
 
-    echo json_encode(['success' => true, 'assets' => $rows]);
+    // GH #437: licences - their own seats and their devices' - and software added by hand to
+    // their devices, when System -> Self-service portal says so. Never a licence key, cost or
+    // anything but the name: this is a requester, not the person who manages the licence.
+    $licences = null; $software = null;
+    require_once '../../includes/self_service_settings.php';
+    if (selfServicePortalSettings($conn)['show_my_licences'] && moduleIsEnabled($conn, 'software')) {
+        require_once '../../includes/services/software_seats.php';
+        $licences = array_map(fn($l) => ['app' => $l['app'], 'type' => $l['type'], 'via_asset_id' => $l['via_asset_id']],
+                              SoftwareSeats::forPerson($conn, $userId));
+        $software = [];
+        $ids = array_column($rows, 'asset_id');
+        if ($ids) {
+            $in = implode(',', array_map('intval', $ids));
+            foreach ($conn->query("SELECT d.host_id, a.display_name, d.display_version FROM software_inventory_detail d
+                                     JOIN software_inventory_apps a ON a.id = d.app_id
+                                    WHERE d.source = 'manual' AND d.host_id IN ($in) ORDER BY a.display_name") as $s) {
+                $software[(int)$s['host_id']][] = ['name' => $s['display_name'], 'version' => $s['display_version']];
+            }
+        }
+    }
+    echo json_encode(['success' => true, 'assets' => $rows, 'licences' => $licences, 'software' => $software]);
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'error' => 'Could not load your equipment']);
 }

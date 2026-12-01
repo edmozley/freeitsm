@@ -39,6 +39,17 @@ if (analystModuleLevel($edConn, (int)$_SESSION['analyst_id'], 'forms') !== 'full
 }
 // The Catalogue tab (GH #348) works once Database Verification has added its columns.
 $cardReady = catalogueCardAvailable($edConn);
+// GH #348 slice 3: where an approved request's ticket goes - the lists to choose from.
+$routingReady = $cardReady && catalogueRoutingAvailable($edConn);
+$routeTeams = $routeAnalysts = $routeTypes = [];
+if ($routingReady) {
+    try {
+        $routeTeams    = $edConn->query("SELECT id, name FROM teams WHERE is_active = 1 ORDER BY display_order, name")->fetchAll(PDO::FETCH_ASSOC);
+        $routeAnalysts = $edConn->query("SELECT id, full_name FROM analysts WHERE is_active = 1 ORDER BY full_name")->fetchAll(PDO::FETCH_ASSOC);
+        $routeTypes    = $edConn->query("SELECT t.id, t.name, tn.name AS company FROM ticket_types t LEFT JOIN tenants tn ON tn.id = t.tenant_id
+                                          WHERE t.is_active = 1 ORDER BY t.display_order, t.name")->fetchAll(PDO::FETCH_ASSOC);
+    } catch (Throwable $__e) { $routingReady = false; }
+}
 
 $current_page = 'forms';
 $path_prefix = '../../';
@@ -511,6 +522,9 @@ foreach ($formActionDefs as $def) {
         .cc-price-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
         .cc-price-row input { flex: 0 0 140px; width: 140px; }
         .cc-price-row select { flex: 0 0 auto; width: auto; }
+        /* GH #348 slice 3: who an approved request's ticket goes to - label beside each picker. */
+        .cc-route { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; }
+        .cc-route label { font-weight: normal; margin: 0; }
         .cc-currency { font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); margin-top: 6px; }
         .cc-currency button { background: none; border: none; padding: 0; color: var(--accent, #0078d4); cursor: pointer; font: inherit; text-decoration: underline; }
         .cc-currency select { margin-top: 6px; max-width: 100%; }
@@ -729,6 +743,30 @@ foreach ($formActionDefs as $def) {
                             </div>
                             <small class="cc-hint"><?php echo htmlspecialchars(t('forms.card.price_hint')); ?></small>
                         </div>
+                        <?php if ($routingReady): ?>
+                        <?php /* GH #348 slice 3: who the ticket an approval raises goes to. */ ?>
+                        <div class="field-group">
+                            <label><?php echo htmlspecialchars(t('forms.card.route_label')); ?></label>
+                            <div class="cc-route">
+                                <label for="cardRouteTeam"><?php echo htmlspecialchars(t('forms.card.route_team')); ?></label>
+                                <select id="cardRouteTeam">
+                                    <option value=""><?php echo htmlspecialchars(t('forms.card.route_nobody')); ?></option>
+                                    <?php foreach ($routeTeams as $__r): ?><option value="<?php echo (int)$__r['id']; ?>"><?php echo htmlspecialchars($__r['name']); ?></option><?php endforeach; ?>
+                                </select>
+                                <label for="cardRouteAnalyst"><?php echo htmlspecialchars(t('forms.card.route_analyst')); ?></label>
+                                <select id="cardRouteAnalyst">
+                                    <option value=""><?php echo htmlspecialchars(t('forms.card.route_nobody')); ?></option>
+                                    <?php foreach ($routeAnalysts as $__r): ?><option value="<?php echo (int)$__r['id']; ?>"><?php echo htmlspecialchars($__r['full_name']); ?></option><?php endforeach; ?>
+                                </select>
+                                <label for="cardRouteType"><?php echo htmlspecialchars(t('forms.card.route_type')); ?></label>
+                                <select id="cardRouteType">
+                                    <option value=""><?php echo htmlspecialchars(t('forms.card.route_type_rules')); ?></option>
+                                    <?php foreach ($routeTypes as $__r): ?><option value="<?php echo (int)$__r['id']; ?>"><?php echo htmlspecialchars($__r['name'] . ($__r['company'] ? ' (' . $__r['company'] . ')' : '')); ?></option><?php endforeach; ?>
+                                </select>
+                            </div>
+                            <small class="cc-hint"><?php echo htmlspecialchars(t('forms.card.route_hint')); ?></small>
+                        </div>
+                        <?php endif; ?>
                     </div>
                     <div class="cc-side">
                         <div class="cc-side-label"><?php echo htmlspecialchars(t('forms.card.preview')); ?></div>
@@ -1242,6 +1280,7 @@ foreach ($formActionDefs as $def) {
         // The card is part of the form: loaded with it, saved by the same Save. Only
         // the picture is stored at once (it needs the form's id, as an image block's does).
         const CARD_READY = <?php echo $cardReady ? 'true' : 'false'; ?>;
+        const ROUTING_READY = <?php echo $routingReady ? 'true' : 'false'; ?>;   // GH #348 slice 3
         // Sent on Save only once known - a new form, or a card that loaded - so a failed
         // load can never save an empty card over the real one.
         let cardLoaded = !currentFormId;
@@ -1260,6 +1299,14 @@ foreach ($formActionDefs as $def) {
             cardImagePath = c.image_path || null;
             cardImageSrc = cardImagePath ? API_BASE + 'card_image.php?form=' + encodeURIComponent(currentFormId) + '&t=' + Date.now() : '';
             document.getElementById('cardPortalNote').style.display = c.is_portal_visible ? 'none' : '';
+            if (ROUTING_READY) {
+                // A team or analyst made inactive since is not in the list: it shows as "Nobody"
+                // and is dropped when the ticket is raised anyway (catalogueRoutingOverrides()).
+                const pick = (id, v) => { const sel = document.getElementById(id); sel.value = v ? String(v) : ''; if (sel.value !== (v ? String(v) : '')) sel.value = ''; };
+                pick('cardRouteTeam', c.ticket_team_id);
+                pick('cardRouteAnalyst', c.ticket_analyst_id);
+                pick('cardRouteType', c.ticket_type_id);
+            }
             cardLoaded = true;
             cardRender();
         }
@@ -1335,6 +1382,11 @@ foreach ($formActionDefs as $def) {
                 catalogue_currency: cardCurrency,
                 catalogue_price_period: document.getElementById('cardPeriod').value,
                 catalogue_image_path: cardImagePath || '',
+                ...(ROUTING_READY ? {
+                    catalogue_ticket_team_id: document.getElementById('cardRouteTeam').value,
+                    catalogue_ticket_analyst_id: document.getElementById('cardRouteAnalyst').value,
+                    catalogue_ticket_type_id: document.getElementById('cardRouteType').value,
+                } : {}),
             };
         }
 
@@ -1342,6 +1394,7 @@ foreach ($formActionDefs as $def) {
             if (!CARD_READY) return;
             ['cardSummary', 'cardPrice'].forEach(id => document.getElementById(id).addEventListener('input', () => { markDirty(); cardRender(); }));
             document.getElementById('cardPeriod').addEventListener('change', () => { markDirty(); cardRender(); });
+            if (ROUTING_READY) ['cardRouteTeam', 'cardRouteAnalyst', 'cardRouteType'].forEach(id => document.getElementById(id).addEventListener('change', markDirty));
             document.getElementById('cardCurrencyChange').addEventListener('click', () => {
                 const sel = document.getElementById('cardCurrency');
                 Money.fill(sel, cardCurrency || Money.def());

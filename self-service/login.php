@@ -360,7 +360,7 @@ $localAllowed = $localOn || $forceLocal;
                     <?php /* text, not email, once a directory exists: staff with no mailbox sign in
                              with the username their directory knows them by, and the browser's own
                              email validation would refuse to submit it. */ ?>
-                    <input type="<?php echo $hasLdap ? 'text' : 'email'; ?>" id="email" required autofocus autocomplete="off">
+                    <input type="<?php echo $hasLdap ? 'text' : 'email'; ?>" id="email" required <?php echo $brandPreview ? '' : 'autofocus'; /* TRAP: a focused field in System -> Branding's preview scrolls that page */ ?> autocomplete="off">
                 </div>
                 <div class="form-group" id="passwordGroup"<?php if ($ssoActive): ?> style="display:none;"<?php endif; ?>>
                     <label for="password"><?php echo htmlspecialchars(t('self-service.login.password')); ?></label>

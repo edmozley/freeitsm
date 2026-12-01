@@ -31,6 +31,7 @@ require_once '../../includes/functions.php';
 require_once '../../includes/tenancy.php';
 require_once '../../includes/messaging/messaging.php';
 require_once '../../includes/uploads.php';
+require_once '../../includes/reply_sender.php';   // GH #452
 
 // Changes data: never on a GET, which a link on another site can send (csrf.php).
 csrfRequireWriteMethod();
@@ -107,6 +108,11 @@ try {
         }
     }
 
+    // GH #452: a caption starts with the analyst's name when the channel says so. A file
+    // sent with no caption gets none - a caption that is only a name would read oddly.
+    $analystId = (int) $_SESSION['analyst_id'];
+    if ($caption !== '') $caption = replySignaturePrefix($conn, $channel, $analystId, $ticketId) . $caption;
+
     // Record the message first (see the file header for why), so the file can
     // be stored straight into its final folder, which is keyed on this row's id.
     $ins = $conn->prepare(
@@ -166,6 +172,7 @@ try {
     if ($providerMsgId !== '') {
         $conn->prepare("UPDATE emails SET exchange_message_id = ? WHERE id = ?")->execute([$providerMsgId, $emailId]);
     }
+    replySenderRecord($conn, $emailId, $ticketId, $analystId, (string) ($channel['name'] ?? $channelType));   // GH #452
     $conn->prepare("UPDATE tickets SET updated_datetime = UTC_TIMESTAMP() WHERE id = ?")->execute([$ticketId]);
 
     $emailId = 0; // sent - nothing to roll back

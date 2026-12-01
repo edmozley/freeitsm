@@ -90,6 +90,15 @@ try {
                 'period'     => $c['catalogue_price_period'] ?? null,
                 'image_path' => $c['catalogue_image_path'] ?? null,
             ];
+            // GH #348 slice 3: where an approved request's ticket goes.
+            if (catalogueRoutingAvailable($conn)) {
+                $rs = $conn->prepare('SELECT catalogue_ticket_team_id, catalogue_ticket_analyst_id, catalogue_ticket_type_id FROM forms WHERE id = ?');
+                $rs->execute([$formId]);
+                $rr = $rs->fetch(PDO::FETCH_ASSOC) ?: [];
+                $form['catalogue']['ticket_team_id']    = isset($rr['catalogue_ticket_team_id']) ? (int)$rr['catalogue_ticket_team_id'] : null;
+                $form['catalogue']['ticket_analyst_id'] = isset($rr['catalogue_ticket_analyst_id']) ? (int)$rr['catalogue_ticket_analyst_id'] : null;
+                $form['catalogue']['ticket_type_id']    = isset($rr['catalogue_ticket_type_id']) ? (int)$rr['catalogue_ticket_type_id'] : null;
+            }
         }
     }
 

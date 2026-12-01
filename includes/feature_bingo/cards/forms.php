@@ -40,6 +40,19 @@ return [
         'check'    => ['rows', 'forms', '(catalogue_price IS NOT NULL OR catalogue_image_path IS NOT NULL) AND is_demo = 0'],
     ],
     [
+        // GH #348 slice 3.
+        'id'       => 'forms.catalogue_route',
+        'module'   => 'forms',
+        'tier'     => 'extra',
+        'category' => 'automation',
+        'title'    => 'Approved requests land in the right queue',
+        'what'     => 'A catalogue item that names the team (and analyst) and the ticket type for the ticket its approval raises - set on the Catalogue tab under When a request is approved.',
+        'why'      => 'A monitor goes straight to Desktop Support and a licence to whoever buys them, without somebody triaging every approved request.',
+        'done'     => 'At least one catalogue item, not from the demo data, routes its ticket to a team or an analyst.',
+        'link'     => 'forms/help/catalogue.php#route',
+        'check'    => ['rows', 'forms', '(catalogue_ticket_team_id IS NOT NULL OR catalogue_ticket_analyst_id IS NOT NULL) AND is_demo = 0'],
+    ],
+    [
         'id'       => 'forms.approval',
         'module'   => 'forms',
         'tier'     => 'recommended',

@@ -705,6 +705,9 @@ function apiSerializeBudgetLine(array $l): array {
         // #282: the account(s) it counts in - [] = the project's account for other spending.
         'accounts'        => array_map(fn($a) => ['id' => $a['id'], 'code' => $a['code'], 'name' => $a['name'], 'kind' => $a['kind'], 'percent' => $a['percent']], $l['accounts'] ?? []),
         'account_split'   => $l['account_split'] ?? null,
+        // A cost of one task of the project (null = the project as a whole).
+        'task_id'         => $l['task']['id'] ?? null,
+        'task'            => $l['task'] ?? null,
     ];
 }
 
@@ -803,7 +806,7 @@ function apiProjectBudgetLine(PDO $conn, array $p, int $lineId, int $analystId):
 function apiProjectBudgetLinesCreate(PDO $conn, array $apiKey, array $params, array $body): void {
     $pid = (int)$params[0];
     $p = apiLoadProject($conn, $apiKey, $pid);
-    $in = array_intersect_key($body, array_flip(['title', 'category', 'planned', 'actual', 'contract_id', 'cost_centre_id', 'notes', 'planned_date', 'spent_date', 'forecast', 'accounts', 'account_split']));
+    $in = array_intersect_key($body, array_flip(['title', 'category', 'planned', 'actual', 'contract_id', 'cost_centre_id', 'notes', 'planned_date', 'spent_date', 'forecast', 'accounts', 'account_split', 'task_id']));
     $id = apiProjectTry(fn() => ProjectToolsService::saveBudgetLine($conn, apiProjectCtx($apiKey), $pid, $in));
     apiRespond(apiSerializeBudgetLine(apiProjectBudgetLine($conn, $p, (int)$id, (int)$apiKey['analyst_id'])), 201);
 }
@@ -817,13 +820,13 @@ function apiProjectBudgetLinesUpdate(PDO $conn, array $apiKey, array $params, ar
     [$pid, $lid] = [(int)$params[0], (int)$params[1]];
     $p = apiLoadProject($conn, $apiKey, $pid);
     $cur = apiProjectBudgetLine($conn, $p, $lid, (int)$apiKey['analyst_id']);
-    $in = array_intersect_key($body, array_flip(['title', 'category', 'planned', 'actual', 'contract_id', 'cost_centre_id', 'notes', 'planned_date', 'spent_date', 'forecast', 'accounts', 'account_split']));
+    $in = array_intersect_key($body, array_flip(['title', 'category', 'planned', 'actual', 'contract_id', 'cost_centre_id', 'notes', 'planned_date', 'spent_date', 'forecast', 'accounts', 'account_split', 'task_id']));
     if (!$in) apiError(422, 'missing_field', 'No fields to update.');
     // PATCH: what the body leaves out keeps its stored value.
     $merged = $in + [
         'title' => $cur['title'], 'category' => $cur['category'], 'planned' => $cur['planned'], 'actual' => $cur['actual_typed'],
         'contract_id' => $cur['contract']['id'] ?? null, 'cost_centre_id' => $cur['cost_centre']['id'] ?? null, 'notes' => $cur['notes'],
-        // accounts is deliberately NOT filled in: left out, saveBudgetLine() keeps the line's accounts.
+        // accounts and task_id are deliberately NOT filled in: left out, saveBudgetLine() keeps them.
         'planned_date' => $cur['planned_date'], 'spent_date' => $cur['spent_date'], 'forecast' => $cur['forecast_typed'],
     ];
     apiProjectTry(fn() => ProjectToolsService::saveBudgetLine($conn, apiProjectCtx($apiKey), $pid, $merged + ['id' => $lid]));

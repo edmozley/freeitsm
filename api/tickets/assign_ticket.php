@@ -52,7 +52,7 @@ try {
         if (array_key_exists($k, $data)) $in[$k] = $data[$k];
     }
 
-    TicketsService::updateTicket($conn, ActorContext::fromSession($conn), (int)$ticketId, $in, false);
+    TicketsService::updateTicket($conn, ActorContext::fromSession($conn), (int)$ticketId, $in, true);   // GH #430: the server audits, in the same save - the browser no longer does
 
     // The sensitivity AFTER the save (discussion #62). A department move can make a
     // ticket confidential on the server's own initiative, and the open ticket would

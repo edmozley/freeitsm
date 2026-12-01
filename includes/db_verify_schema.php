@@ -1067,6 +1067,11 @@ return [
         'field_name'        => 'VARCHAR(100) NOT NULL',
         'old_value'         => 'VARCHAR(500) NULL',
         'new_value'         => 'VARCHAR(500) NULL',
+        // GH #430: who did it when it was not a person (API key, workflow), and the facts
+        // a line needs that old/new cannot hold - a time entry's id, minutes and work date.
+        'actor_kind'        => 'VARCHAR(20) NULL',
+        'actor_name'        => 'VARCHAR(255) NULL',
+        'detail_json'       => 'TEXT NULL',
         'created_datetime'  => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer (#1297)
     ],
@@ -1206,6 +1211,8 @@ return [
         'is_active'             => 'TINYINT(1) NOT NULL DEFAULT 1',
         'created_datetime'      => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'last_inbound_datetime' => 'DATETIME NULL',
+        // GH #452: whether a reply starts with the analyst's name - none / name / name_team.
+        'reply_signature'       => "VARCHAR(10) NOT NULL DEFAULT 'none'",
     ],
 
     // Specific sender phone numbers mapped to a company (shared-intake channel
@@ -1556,6 +1563,9 @@ return [
         'thread_key'              => 'VARCHAR(255) NULL',
         // GH #432: an automatic reply (out-of-office) - see includes/email_auto_reply.php.
         'is_auto_reply'           => 'TINYINT(1) NOT NULL DEFAULT 0',
+        // GH #452: the analyst who sent this outbound message from a ticket. NULL for
+        // inbound mail and for what FreeITSM sends by itself. includes/reply_sender.php.
+        'sent_by_analyst_id'      => 'INT NULL',
         // Which channel this message arrived/left on. 'email' (default) leaves every
         // existing row and the email pipeline untouched; 'whatsapp' reuses this table.
         'channel'                 => 'VARCHAR(20) NOT NULL DEFAULT \'email\'',
@@ -4656,6 +4666,20 @@ return [
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer (#1297)
     ],
 
+    // Licence seats (GH #437) - a person or an asset using a seat of a licence. Kept when
+    // removed (removed_datetime), so the licence's history says who had it.
+    'software_licence_assignments' => [
+        'id'                     => 'INT NOT NULL AUTO_INCREMENT',
+        'licence_id'             => 'INT NOT NULL',
+        'user_id'                => 'INT NULL',
+        'asset_id'               => 'INT NULL',
+        'note'                   => 'VARCHAR(255) NULL',
+        'assigned_by_analyst_id' => 'INT NULL',
+        'assigned_datetime'      => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'removed_by_analyst_id'  => 'INT NULL',
+        'removed_datetime'       => 'DATETIME NULL',
+    ],
+
     // Ingest log for software-inventory agent submissions — the submit
     // endpoint always wrote here but the table was never defined (silent
     // try/catch), so logging never worked. Defined 2026-07-03.
@@ -4842,6 +4866,9 @@ return [
         'created_via'            => 'VARCHAR(20) NULL',
         'completed_by_id'        => 'INT NULL',
         'skipped_datetime'       => 'DATETIME NULL',
+        // GH #442: archived by hand / restored - includes/task_archive.php.
+        'archived_datetime'      => 'DATETIME NULL',
+        'restored_datetime'      => 'DATETIME NULL',
         // Projects (3.2.0): a project's work items ARE tasks, so a task names the
         // project and the stage/phase it belongs to. NULL on every other task.
         'project_id'          => 'INT NULL',
@@ -4979,6 +5006,17 @@ return [
     'task_tag_map' => [
         'task_id' => 'INT NOT NULL',
         'tag_id'  => 'INT NOT NULL',
+    ],
+
+    // GH #430: every version of a task's description, so the history can show what it was
+    // before and after each change. Kept only from the day this shipped - none are invented.
+    'task_description_revisions' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'task_id'          => 'INT NOT NULL',
+        'before_text'      => 'LONGTEXT NULL',
+        'after_text'       => 'LONGTEXT NULL',
+        'analyst_id'       => 'INT NULL',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
     ],
 
     'task_comments' => [
@@ -5177,6 +5215,11 @@ return [
         'catalogue_currency'     => 'VARCHAR(3) NULL',     // NULL = the install's, fixed on each request
         'catalogue_price_period' => 'VARCHAR(10) NULL',    // CataloguePricePeriod; NULL = once
         'catalogue_image_path'   => 'VARCHAR(100) NULL',   // "<formId>/<32 hex>.<ext>", as upload_image.php writes it
+        // GH #348 slice 3: who the ticket an APPROVED request raises goes to, and its type.
+        // NULL = as before (the type rules, nobody assigned). includes/catalogue_card.php.
+        'catalogue_ticket_team_id'    => 'INT NULL',
+        'catalogue_ticket_analyst_id' => 'INT NULL',
+        'catalogue_ticket_type_id'    => 'INT NULL',
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer (#1297)
     ],
 
@@ -6120,6 +6163,7 @@ return [
         'sort'        => 'INT NOT NULL DEFAULT 0',
         'visible'     => 'TINYINT(1) NOT NULL DEFAULT 1',
         'locked'      => 'TINYINT(1) NOT NULL DEFAULT 0',
+        'is_background' => 'TINYINT(1) NOT NULL DEFAULT 0',   // discussion #434: the page's background layer, kept at the bottom
     ],
 
     // GH #433: icon libraries imported from icons.diagrams.net (includes/services/network_icons.php)
@@ -7214,6 +7258,7 @@ return [
         'spent_date'       => 'DATE NULL',
         'forecast_amount'  => 'DECIMAL(18,2) NULL',
         'account_split'    => 'VARCHAR(10) NULL',   // #282: 'percent' | 'amount' - how the editor shows a split
+        'task_id'          => 'INT NULL',           // a cost of one task of the project; NULL = the project as a whole
         'position'         => 'INT NOT NULL DEFAULT 0',
         'created_by_id'    => 'INT NULL',
         'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',

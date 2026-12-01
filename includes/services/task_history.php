@@ -469,8 +469,54 @@ final class TaskHistory
                                        'after_completion' => (bool)$r['after_completion']]];
             }
         } catch (Throwable) { /* nothing */ }
+        // GH #430: read in, not copied - comments and time entries already have a time and
+        // an author. A comment is one line, never its text (that stays in Comments). A time
+        // entry logged before its "time_logged" line was kept is read from the entry AS IT IS
+        // NOW, and says so (as_now) - an earlier edit to it was never recorded, none is invented.
+        $logged = [];
+        foreach ($out as $h) if ($h['kind'] === 'event' && $h['type'] === 'time_logged' && !empty($h['detail']['entry_id'])) $logged[(int)$h['detail']['entry_id']] = true;
+        try {
+            $s = $conn->prepare("SELECT c.id, c.analyst_id, c.created_datetime, a.full_name FROM task_comments c
+                                   LEFT JOIN analysts a ON a.id = c.analyst_id WHERE c.task_id = ?");
+            $s->execute([$taskId]);
+            foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                $out[] = ['at' => $r['created_datetime'], 'kind' => 'read', 'type' => 'comment_added', 'who' => $r['full_name'],
+                          'actor_kind' => $r['analyst_id'] ? 'analyst' : 'workflow', 'from' => null, 'to' => null,
+                          'detail' => ['comment_id' => (int)$r['id']]];
+            }
+        } catch (Throwable) { /* nothing */ }
+        try {
+            $s = $conn->prepare("SELECT te.id, te.analyst_id, te.created_datetime, te.entry_datetime, te.time_spent_minutes, a.full_name
+                                   FROM task_time_entries te LEFT JOIN analysts a ON a.id = te.analyst_id
+                                  WHERE te.task_id = ? AND te.is_active = 1");
+            $s->execute([$taskId]);
+            foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                if (isset($logged[(int)$r['id']])) continue;
+                $out[] = ['at' => $r['created_datetime'] ?: $r['entry_datetime'], 'kind' => 'read', 'type' => 'time_logged', 'who' => $r['full_name'],
+                          'actor_kind' => 'analyst', 'from' => null, 'to' => (string)(int)$r['time_spent_minutes'],
+                          'detail' => ['entry_id' => (int)$r['id'], 'minutes' => (int)$r['time_spent_minutes'],
+                                       'work_date' => substr((string)$r['entry_datetime'], 0, 10), 'as_now' => true]];
+            }
+        } catch (Throwable) { /* nothing */ }
         usort($out, fn($a, $b) => strcmp((string)$b['at'], (string)$a['at']));
         return $out;
+    }
+
+    /**
+     * A description revision of a task, for the history's before / after view (GH #430) - or
+     * null when it is not that task's. The caller has already checked the task is reachable.
+     */
+    public static function revision(PDO $conn, int $taskId, int $revisionId): ?array
+    {
+        try {
+            $s = $conn->prepare("SELECT r.id, r.before_text, r.after_text, r.created_datetime, a.full_name
+                                   FROM task_description_revisions r LEFT JOIN analysts a ON a.id = r.analyst_id
+                                  WHERE r.id = ? AND r.task_id = ?");
+            $s->execute([$revisionId, $taskId]);
+            $r = $s->fetch(PDO::FETCH_ASSOC);
+        } catch (Throwable) { return null; }
+        return $r ? ['id' => (int)$r['id'], 'before' => $r['before_text'], 'after' => $r['after_text'],
+                     'at' => $r['created_datetime'], 'who' => $r['full_name']] : null;
     }
 
     /** An analyst's display name, or null. */

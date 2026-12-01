@@ -72,6 +72,13 @@ try {
     $stmt->execute();
     $licences = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+    // GH #437: seats in use, for "22 of 25 used". null before Database Verification.
+    require_once '../../includes/services/software_seats.php';
+    $seatsReady = SoftwareSeats::ready($conn);
+    $used = $seatsReady ? SoftwareSeats::used($conn, array_column($licences, 'id')) : [];
+    foreach ($licences as &$l) { $l['seats_used'] = $seatsReady ? ($used[(int)$l['id']] ?? 0) : null; }
+    unset($l);
+
     echo json_encode([
         'success' => true,
         'licences' => $licences

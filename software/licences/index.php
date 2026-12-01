@@ -13,6 +13,8 @@ I18n::initFromSession();
 Tz::init();
 
 requireModuleAccess('software');
+// GH #437: a read-only analyst sees the seats but is not offered to change them.
+$swReadOnly = analystModuleLevel(connectToDatabase(), (int)$_SESSION['analyst_id'], 'software') === 'read';
 
 $current_page = 'licences';
 $path_prefix = '../../';
@@ -436,6 +438,30 @@ $translationNamespaces = ['common', 'software'];
         .cost-text {
             font-weight: 500;
         }
+        /* GH #437: licence seats */
+        .seats-over { color: var(--danger-text, #b91c1c); font-weight: 600; }
+        .seats-panel { margin-top: 16px; border-top: 1px solid var(--border, #e0e0e0); padding-top: 12px; }
+        .seats-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+        .seats-count { font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
+        .seats-count.seats-over { color: var(--danger-text, #b91c1c); }
+        .seats-warn { margin: 6px 0; padding: 6px 10px; border-radius: 6px; background: var(--warning-bg, #fef3c7); color: var(--warning-text, #92400e); font-size: var(--font-size-md, 13px); }
+        .seats-note { color: var(--text-muted, #666); font-size: var(--font-size-md, 13px); margin: 6px 0; }
+        .seat-row { display: flex; align-items: center; gap: 10px; padding: 6px 0; border-bottom: 1px solid var(--border-soft, #eef0f3); font-size: var(--font-size-md, 13px); }
+        .seat-kind { flex: 0 0 auto; font-size: var(--font-size-xs, 11px); padding: 1px 6px; border-radius: 3px; background: var(--border-soft, #eef0f3); color: var(--text-muted, #666); }
+        .seat-name { flex: 1; min-width: 0; }
+        .seat-detail { display: block; color: var(--text-dim, #888); font-size: var(--font-size-sm, 12px); }
+        .seat-since { color: var(--text-dim, #888); font-size: var(--font-size-sm, 12px); white-space: nowrap; }
+        .seat-add { display: flex; gap: 8px; margin-top: 8px; }
+        .seat-add select { flex: 0 0 auto; width: auto; }
+        .seat-search { position: relative; flex: 1; }
+        .seat-results { display: none; position: absolute; top: 100%; left: 0; right: 0; z-index: 10; max-height: 220px; overflow-y: auto;
+            background: var(--surface, #fff); border: 1px solid var(--border, #ddd); border-radius: 6px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); }
+        .seat-results.open { display: block; }
+        .seat-result { padding: 8px 12px; cursor: pointer; font-size: var(--font-size-md, 13px); border-bottom: 1px solid var(--border-soft, #f0f0f0); }
+        .seat-result:hover { background: var(--surface-hover, #f5f5f5); }
+        .seat-none { cursor: default; color: var(--text-dim, #888); }
+        .seat-history { margin-top: 10px; font-size: var(--font-size-md, 13px); }
+        .seat-history summary { cursor: pointer; color: var(--text-muted, #666); }
     </style>
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
 </head>
@@ -473,6 +499,9 @@ $translationNamespaces = ['common', 'software'];
                         </th>
                         <th onclick="sortBy('quantity')" id="thQty">
                             <?php echo htmlspecialchars(t('software.licences.col_qty')); ?> <span class="sort-icon"></span>
+                        </th>
+                        <th onclick="sortBy('seats_used')" id="thUsed">
+                            <?php echo htmlspecialchars(t('software.seats.col_used')); ?> <span class="sort-icon"></span>
                         </th>
                         <th onclick="sortBy('renewal_date')" id="thRenewal">
                             <?php echo htmlspecialchars(t('software.licences.col_renewal')); ?> <span class="sort-icon"></span>
@@ -602,6 +631,8 @@ $translationNamespaces = ['common', 'software'];
                 <?php /* Attached documents (discussion #76) — the certificate, the
                          purchase order, the renewal quote. Hidden while ADDING:
                          an unsaved licence has no id to attach to. */ ?>
+                <?php /* GH #437: who uses the seats - filled by loadSeats(). Hidden while ADDING. */ ?>
+                <div id="licenceSeats" class="seats-panel" hidden></div>
                 <div id="licenceDocuments" hidden></div>
             </div>
             <div class="modal-footer">
@@ -680,14 +711,20 @@ $translationNamespaces = ['common', 'software'];
                     allLicences = data.licences;
                     filteredLicences = [...allLicences];
                     applySortAndRender();
+                    // GH #437: ?licence=N (a person's page links here) opens that licence, once.
+                    const want = parseInt(new URLSearchParams(location.search).get('licence'), 10);
+                    if (want && !window.__licenceOpened && allLicences.some(l => Number(l.id) === want)) {
+                        window.__licenceOpened = true;
+                        openLicenceModal(want);
+                    }
                 } else {
                     document.getElementById('licenceTableBody').innerHTML =
-                        '<tr><td colspan="6"><div class="empty-state">' + window.t('software.licences.load_error', { message: escapeHtml(data.error) }) + '</div></td></tr>';
+                        '<tr><td colspan="7"><div class="empty-state">' + window.t('software.licences.load_error', { message: escapeHtml(data.error) }) + '</div></td></tr>';
                 }
             } catch (error) {
                 console.error('Error loading licences:', error);
                 document.getElementById('licenceTableBody').innerHTML =
-                    '<tr><td colspan="6"><div class="empty-state">' + window.t('software.licences.load_failed') + '</div></td></tr>';
+                    '<tr><td colspan="7"><div class="empty-state">' + window.t('software.licences.load_failed') + '</div></td></tr>';
             }
         }
 
@@ -746,7 +783,7 @@ $translationNamespaces = ['common', 'software'];
             countEl.textContent = window.t(filteredLicences.length !== 1 ? 'software.licences.count_many' : 'software.licences.count_one', { count: filteredLicences.length });
 
             if (filteredLicences.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6"><div class="empty-state">
+                tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state">
                     <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                         <path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"></path>
                     </svg>
@@ -769,6 +806,7 @@ $translationNamespaces = ['common', 'software'];
                             : '<span class="type-unset">' + escapeHtml(window.t('software.licences.type_not_set')) + '</span>'}${l.licence_term
                             ? '<span class="term-badge">' + escapeHtml(window.t('software.licences.term_' + l.licence_term)) + '</span>' : ''}</td>
                     <td>${l.quantity != null ? escapeHtml(String(l.quantity)) : '\u2014'}</td>
+                    <td>${seatsCell(l)}</td>
                     <td class="${renewalClass}">${l.renewal_date ? formatDate(l.renewal_date)
                         : (l.licence_term === 'perpetual' ? '<span class="no-renewal">' + escapeHtml(window.t('software.licences.no_renewal')) + '</span>' : '\u2014')}</td>
                     <td><span class="${statusClass}">${escapeHtml(l.status)}</span></td>
@@ -898,8 +936,124 @@ $translationNamespaces = ['common', 'software'];
                 }
             }
 
+            // GH #437: the seats, for a licence that exists.
+            const seatsBox = document.getElementById('licenceSeats');
+            seatsBox.hidden = !licenceId;
+            seatsBox.innerHTML = '';
+            if (licenceId) loadSeats(licenceId);
+
             applyTerm();
             document.getElementById('licenceOverlay').classList.add('open');
+        }
+
+        // ── Seats (GH #437) ─────────────────────────────────────────────
+        // "22 of 25 used", who has them, and giving or taking one back. Over the quantity is
+        // allowed and shown in red - the rules are in includes/services/software_seats.php.
+        const SW_READ_ONLY = <?php echo $swReadOnly ? 'true' : 'false'; ?>;
+        const SW_BASE = <?php echo json_encode(BASE_URL); ?>;
+        let seatState = null, seatSearchTimer = null;
+
+        function seatsCell(l) {
+            if (l.seats_used === null || l.seats_used === undefined) return '\u2014';
+            const n = Number(l.seats_used);
+            if (l.quantity == null) return escapeHtml(String(n));
+            const over = n > Number(l.quantity);
+            return `<span class="${over ? 'seats-over' : ''}">${escapeHtml(window.t('software.seats.used_of', { used: n, total: l.quantity }))}</span>`;
+        }
+
+        async function loadSeats(licenceId) {
+            const box = document.getElementById('licenceSeats');
+            try {
+                const d = await fetch(API_BASE + 'licence_seats.php?licence_id=' + encodeURIComponent(licenceId)).then(r => r.json());
+                if (!d.success) { box.innerHTML = `<p class="seats-note">${escapeHtml(d.error || window.t('software.seats.load_failed'))}</p>`; return; }
+                seatState = d;
+                renderSeats();
+            } catch (e) { box.innerHTML = `<p class="seats-note">${escapeHtml(window.t('software.seats.load_failed'))}</p>`; }
+        }
+
+        function renderSeats() {
+            const box = document.getElementById('licenceSeats');
+            const L = seatState.licence, T = (k, p) => window.t('software.seats.' + k, p);
+            const count = L.quantity != null ? T('used_of', { used: L.used, total: L.quantity }) : T('used_n', { used: L.used });
+            const kinds = L.takes;
+            const row = s => `
+                <div class="seat-row">
+                    <span class="seat-kind">${escapeHtml(T('kind_' + s.kind))}</span>
+                    <span class="seat-name">${s.name === null ? `<em>${escapeHtml(T('other_company'))}</em>`
+                        : (s.url ? `<a href="${escapeHtml(SW_BASE + s.url)}" target="_blank" rel="noopener">${escapeHtml(s.name || '#')}</a>` : escapeHtml(s.name))}
+                        ${s.detail ? `<span class="seat-detail">${escapeHtml(s.detail)}</span>` : ''}
+                        ${s.note ? `<span class="seat-detail">${escapeHtml(s.note)}</span>` : ''}</span>
+                    <span class="seat-since">${escapeHtml(s.removed ? T('removed_on', { date: formatDate(String(s.removed).slice(0, 10)), who: s.removed_by || '-' })
+                                                                     : T('since', { date: formatDate(String(s.assigned).slice(0, 10)) }))}</span>
+                    ${!s.removed && !SW_READ_ONLY && s.name !== null ? `<button type="button" class="btn btn-secondary btn-sm" onclick="removeSeat(${s.id})">${escapeHtml(T('remove'))}</button>` : ''}
+                </div>`;
+            box.innerHTML = `
+                <div class="seats-head">
+                    <span class="form-label">${escapeHtml(T('heading'))}</span>
+                    <span class="seats-count ${L.over ? 'seats-over' : ''}">${escapeHtml(count)}</span>
+                </div>
+                ${L.over ? `<p class="seats-warn">${escapeHtml(T('over', { over: L.used - L.quantity }))}</p>` : ''}
+                ${seatState.seats.length ? seatState.seats.map(row).join('') : `<p class="seats-note">${escapeHtml(T('none_' + (kinds.length > 1 ? 'either' : kinds[0])))}</p>`}
+                ${SW_READ_ONLY ? '' : `
+                <div class="seat-add">
+                    <select id="seatKind" class="form-input" onchange="searchSeat()"${kinds.length > 1 ? '' : ' hidden'}>
+                        ${kinds.map(k => `<option value="${escapeHtml(k)}">${escapeHtml(T('kind_' + k))}</option>`).join('')}</select>
+                    <div class="seat-search">
+                        <input type="text" id="seatSearch" class="form-input" autocomplete="off" oninput="searchSeat()"
+                               placeholder="${escapeHtml(T(kinds.length > 1 ? 'search_either' : 'search_' + kinds[0]))}">
+                        <div class="seat-results" id="seatResults"></div>
+                    </div>
+                </div>`}
+                ${seatState.history.length ? `<details class="seat-history"><summary>${escapeHtml(T('history', { n: seatState.history.length }))}</summary>
+                    ${seatState.history.map(row).join('')}</details>` : ''}`;
+        }
+
+        function searchSeat() {
+            clearTimeout(seatSearchTimer);
+            const q = document.getElementById('seatSearch').value.trim();
+            const kind = document.getElementById('seatKind').value;
+            const res = document.getElementById('seatResults');
+            if (q.length < 2) { res.classList.remove('open'); return; }
+            seatSearchTimer = setTimeout(async () => {
+                try {
+                    const d = await fetch(API_BASE + 'licence_seats.php?search=' + kind + '&q=' + encodeURIComponent(q)).then(r => r.json());
+                    const rows = (d.success && d.results) || [];
+                    res.innerHTML = rows.length ? rows.map(r => `<div class="seat-result" onclick="assignSeat('${kind}', ${Number(r.id)})">
+                            <strong>${escapeHtml(r.name)}</strong>${r.detail ? ` <span class="seat-detail">${escapeHtml(r.detail)}</span>` : ''}</div>`).join('')
+                        : `<div class="seat-result seat-none">${escapeHtml(window.t('software.seats.search_none'))}</div>`;
+                    res.classList.add('open');
+                } catch (e) { res.classList.remove('open'); }
+            }, 300);
+        }
+
+        async function seatPost(body) {
+            const d = await fetch(API_BASE + 'licence_seats.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+                .then(r => r.json()).catch(() => ({ success: false }));
+            if (!d.success) { showToast(d.error || window.t('software.seats.save_failed'), 'error'); return null; }
+            return d;
+        }
+
+        async function assignSeat(kind, holderId) {
+            const id = seatState.licence.id;
+            const d = await seatPost({ action: 'assign', licence_id: id, kind, holder_id: holderId });
+            if (!d) return;
+            showToast(window.t(d.over ? 'software.seats.assigned_over' : 'software.seats.assigned'), d.over ? 'warning' : 'success');
+            await loadSeats(id);
+            refreshSeatCount(id);
+        }
+
+        async function removeSeat(seatId) {
+            const id = seatState.licence.id;
+            if (!(await seatPost({ action: 'remove', seat_id: seatId }))) return;
+            showToast(window.t('software.seats.removed'), 'success');
+            await loadSeats(id);
+            refreshSeatCount(id);
+        }
+
+        // The table's "Used" for this licence, without reloading the list.
+        function refreshSeatCount(id) {
+            const l = allLicences.find(x => Number(x.id) === Number(id));
+            if (l && seatState) { l.seats_used = seatState.licence.used; renderTable(); }
         }
 
         function closeLicenceModal() {
@@ -1046,6 +1200,7 @@ $translationNamespaces = ['common', 'software'];
                 'app_name': 'thApp',
                 'licence_type': 'thType',
                 'quantity': 'thQty',
+                'seats_used': 'thUsed',   // GH #437
                 'renewal_date': 'thRenewal',
                 'status': 'thStatus',
                 'cost': 'thCost'

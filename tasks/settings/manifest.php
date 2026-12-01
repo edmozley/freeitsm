@@ -105,6 +105,15 @@ return [
                                'tasks_evidence_skip_status_id', 'tasks_evidence_report_access', 'tasks_evidence_open_followups'],
         ],
         [
+            // GH #442: how long a done task stays on the board before it archives itself.
+            // Archiving by hand is everyday work and stays on plain module access.
+            'id'           => 'archive',
+            'cap'          => capKey(Cap::TASKS_ARCHIVE),
+            'label_key'    => 'tasks.settings.tab_archive',
+            'grant'        => 'Configure when done tasks archive themselves',
+            'setting_keys' => ['tasks_archive_after_days'],
+        ],
+        [
             // Deleting tags and configuring them. Creating one inline from the board is
             // everyday work and deliberately stays on plain module access.
             'id'           => 'tags',

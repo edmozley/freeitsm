@@ -106,6 +106,12 @@ return [
     'editor' => [
         'image_type' => 'Choose a PNG, JPEG, GIF or WebP picture.',   // GH #391
         'image_too_big' => 'That picture is too large to add, even scaled down. Try a smaller one.',
+        // GH #424: Insert picture from Files.
+        'picture_from_files'       => 'Insert picture from Files',
+        'picture_from_files_title' => 'Insert a picture from Files',
+        'picture_insert'           => 'Insert',
+        'picture_insert_tip'       => 'A copy goes into the article, so everyone who can read it sees the picture - even people who cannot open this Files folder.',
+        'picture_files_failed'     => 'That picture could not be fetched from Files.',
         'image_unreadable' => 'That picture could not be read.',
         'new_title'        => 'New article',
         'edit_title'       => 'Edit article',
@@ -782,6 +788,8 @@ return [
         'writing_step7'   => "<strong>Save</strong> &mdash; your article is saved as a draft. You can come back and edit it anytime. When you're happy with it, submit it for review or publish it directly depending on your team's workflow.",
         'writing_visibility_callout' => '<strong>Why your chat widget might not be answering:</strong> every article starts as <em>Analysts only</em>, including ones written before this setting existed. The website chat can only use articles where <em>Also allow anyone on the internet</em> is ticked, so tick it on a few of your customer-facing ones and it will start using them. That default is deliberate &mdash; nothing you wrote for internal use gets shown to the public unless you say so.',
         'writing_tip'     => 'Every time you save significant changes, use the "Save as new version" option. This creates a versioned snapshot so you can always look back at what the article said previously. Version numbers display on the article view so readers know how current it is.',
+        // GH #424
+        'writing_picture_files' => '<strong>A picture from Files.</strong> The <strong>Insert picture from Files</strong> button on the editor toolbar (under <strong>...</strong> on a narrow window) opens Files, showing only pictures. The one you choose goes into the article <strong>as a copy</strong>, scaled like a picture from your computer, so everyone who can read the article sees it - including people who cannot open that Files folder, and portal users. You need Download on the folder. Changing the picture in Files later does not change the article; a PDF or other document you want kept in one place belongs in the Documents of the article instead, attached From Files as a link.',
         'writing_link_article' => '<strong>Linking to another article:</strong> select the words, click <strong>Link</strong>, then the folder icon beside <em>URL</em>. Search for the article and pick it &mdash; the address is filled in for you. The link opens the article in its own folder, and in the Help Centre it opens for requesters who are allowed to read it.',
         'writing_fullscreen' => 'Want more room to write? <strong>Full screen</strong>, beside Save, shows just the editor filling the whole window. Press <strong>Esc</strong> to come back. (Desktop only.)',
 

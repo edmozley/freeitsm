@@ -64,7 +64,7 @@ $translationNamespaces = ['common', 'tickets'];
     <title><?php echo htmlspecialchars(pageTitle('tickets', t('tickets.nav.inbox'))); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=29">
     <link rel="stylesheet" href="../checklists/ticket_checklist.css?v=4">
-    <link rel="stylesheet" href="../assets/css/inbox.css?v=102">
+    <link rel="stylesheet" href="../assets/css/inbox.css?v=104">
     <link rel="stylesheet" href="../assets/css/address-suggest.css?v=1">   <!-- GH #307 -->
     <link rel="stylesheet" href="../assets/css/save-to-files.css?v=1">
     <link rel="stylesheet" href="../assets/css/files-picker.css?v=1">
@@ -1211,7 +1211,7 @@ $jsTranslations['files'] = array_intersect_key($filesStrings, array_flip(['wm', 
     <script src="../assets/js/files-viewer.js?v=12"></script>
     <script src="../assets/js/note-images.js?v=2"></script>
     <script src="../assets/js/save-to-files.js?v=3"></script>
-    <script src="../assets/js/files-picker.js?v=3"></script>
+    <script src="../assets/js/files-picker.js?v=4"></script>
     <script src="../assets/js/address-suggest.js?v=1"></script>   <!-- GH #307: before inbox.js, which attaches it to To and Cc -->
     <script src="../assets/js/location-picker.js?v=1"></script>   <!-- GH #311: before inbox.js -->
     <?php /* A link to one status, by its id (discussion #388): resolved here, so a URL never carries
@@ -1225,7 +1225,8 @@ $jsTranslations['files'] = array_intersect_key($filesStrings, array_flip(['wm', 
         } catch (Throwable $e) { $__linkStatus = null; }
     } ?>
     <script>window.TICKET_LINK_STATUS = <?php echo json_encode($__linkStatus, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;</script>
-    <script src="../assets/js/inbox.js?v=227"></script>
+    <script src="../assets/js/history-timeline.js?v=1"></script>   <!-- GH #430 -->
+    <script src="../assets/js/inbox.js?v=229"></script>
     <script src="../assets/js/ticket-folders-pane.js?v=2"></script>   <!-- discussion #292 -->
     <script src="../assets/js/ticket-watchers.js?v=2"></script>
     <script src="../assets/js/ticket-participants.js?v=5"></script>

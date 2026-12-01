@@ -103,6 +103,22 @@ try {
         $where[] = "(ts.is_closed = 0 OR ts.id IS NULL)";
     }
 
+    // GH #442: archived tasks leave the board and the list. ?archived=only lists them
+    // (Tasks -> Archived), ?archived=include keeps them. A subtask goes with its parent.
+    // The expression is '0' until Database Verification has added the columns.
+    require_once '../../includes/task_archive.php';
+    $archMode = in_array($_GET['archived'] ?? '', ['only', 'include'], true) ? $_GET['archived'] : 'exclude';
+    $whereBeforeArchive = $where;   // for the Archived count below - the same filter, archived only
+    $archSelf   = taskArchivedSql($conn, 't', 'ts');
+    $archParent = taskArchivedSql($conn, 'pt', 'pts');
+    $archJoin   = $archParent === '0' ? '' : ' LEFT JOIN task_statuses pts ON pts.id = pt.status_id';
+    if ($archMode === 'exclude') {
+        $where[] = "NOT $archSelf";
+        if ($archParent !== '0') $where[] = "NOT (pt.id IS NOT NULL AND $archParent)";
+    } elseif ($archMode === 'only') {
+        $where[] = $archSelf;
+    }
+
     // ⚠️ $where used to be guaranteed non-empty by the parent_task_id condition
     // that always sat in it. With ?subtasks=both that condition is gone, and
     // filter=all adds none either, so an empty $where is now reachable and would
@@ -147,7 +163,7 @@ try {
             LEFT JOIN task_priorities tp ON tp.id = t.priority_id
             LEFT JOIN analysts a ON t.assigned_analyst_id = a.id
             LEFT JOIN teams tm ON t.assigned_team_id = tm.id
-            LEFT JOIN tasks pt ON pt.id = t.parent_task_id
+            LEFT JOIN tasks pt ON pt.id = t.parent_task_id{$archJoin}
             WHERE {$whereSql}{$tenantSql}
             ORDER BY t.board_position ASC, t.created_datetime DESC";
 
@@ -308,10 +324,22 @@ try {
         $statusCounts[$row['status']] = (int)$row['cnt'];
     }
 
+    // GH #442: how many tasks this same filter has in Archived, for the board's Archived button.
+    $archivedCount = null;
+    if ($archMode === 'exclude' && $archSelf !== '0') {
+        $aw = $whereBeforeArchive;
+        $aw[] = $archSelf;
+        $ac = $conn->prepare("SELECT COUNT(*) FROM tasks t LEFT JOIN task_statuses ts ON ts.id = t.status_id
+                               WHERE " . implode(' AND ', $aw) . $tenantSql);
+        $ac->execute($params);
+        $archivedCount = (int)$ac->fetchColumn();
+    }
+
     echo json_encode([
-        'success'       => true,
-        'tasks'         => $tasks,
-        'status_counts' => $statusCounts
+        'success'        => true,
+        'tasks'          => $tasks,
+        'status_counts'  => $statusCounts,
+        'archived_count' => $archivedCount,
     ]);
 
 } catch (Exception $e) {

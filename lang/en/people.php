@@ -406,6 +406,11 @@ return [
         'col_model'      => 'Model',
         'col_holder'     => 'Held by',
         'col_since'      => 'Since',
+        // GH #437: licence seats on a person's page.
+        'licences'       => 'Licences they use',
+        'col_licence'    => 'Licence',
+        'col_for'        => 'For',
+        'licence_them'   => 'Them',
         'col_contract'   => 'Contract',
         'col_with'       => 'Customer',
         'col_ends'       => 'Ends',

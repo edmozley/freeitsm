@@ -39,7 +39,7 @@ $translationNamespaces = ['common', 'tasks'];
     <title><?php echo htmlspecialchars(pageTitle('tasks', t('tasks.nav.settings'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=29">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=97">
-    <link rel="stylesheet" href="../../assets/css/tasks.css?v=62">
+    <link rel="stylesheet" href="../../assets/css/tasks.css?v=63">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
     <script src="../../assets/js/tz.js?v=5"></script>
@@ -430,8 +430,29 @@ $translationNamespaces = ['common', 'tasks'];
             </div>
         </div>
 
-        <!-- Tags Tab -->
         <?php endif; ?>
+
+        <!-- Archive Tab (GH #442) -->
+        <?php if (settingsTabVisible($visibleTabs, 'archive')): ?>
+        <div class="tab-content<?php echo $activeTabId === 'archive' ? ' active' : ''; ?>" id="archive-tab" data-capability="<?php echo capKey(Cap::TASKS_ARCHIVE); ?>">
+            <div class="section-header">
+                <h2><?php echo htmlspecialchars(t('tasks.settings.archive_heading')); ?></h2>
+            </div>
+            <p style="color: var(--text-muted, #666); margin-bottom: 16px;"><?php echo htmlspecialchars(t('tasks.settings.archive_intro')); ?></p>
+            <div class="card-field-row" style="display:block;">
+                <label class="card-field-name" for="archiveAfterDays"><?php echo htmlspecialchars(t('tasks.settings.archive_after_name')); ?></label>
+                <select id="archiveAfterDays" disabled onchange="saveArchiveAfterDays(this)" style="margin:6px 0;">
+                    <option value="0"><?php echo htmlspecialchars(t('tasks.settings.archive_never')); ?></option>
+                    <?php foreach ([7, 14, 30, 60, 90, 180, 365] as $__d): ?>
+                    <option value="<?php echo $__d; ?>"><?php echo htmlspecialchars(t('tasks.settings.archive_days', ['days' => $__d])); ?></option>
+                    <?php endforeach; ?>
+                </select>
+                <div class="card-field-desc"><?php echo htmlspecialchars(t('tasks.settings.archive_after_desc')); ?></div>
+            </div>
+        </div>
+        <?php endif; ?>
+
+        <!-- Tags Tab -->
 
         <?php if (settingsTabVisible($visibleTabs, 'tags')): ?>
         <div class="tab-content<?php echo $activeTabId === 'tags' ? ' active' : ''; ?>" id="tags-tab" data-capability="<?php echo capKey(Cap::TASKS_TAGS); ?>">
@@ -644,8 +665,9 @@ $translationNamespaces = ['common', 'tasks'];
             loadEvidenceSettings();
             loadCardFields();
             loadTagSettings();
+            loadArchiveAfterDays();
             const tabFromHash = location.hash.replace('#', '');
-            if (['calendar', 'time', 'involved', 'checklists', 'evidence', 'card', 'tags'].includes(tabFromHash)) switchTab(tabFromHash);
+            if (['calendar', 'time', 'involved', 'checklists', 'evidence', 'card', 'archive', 'tags'].includes(tabFromHash)) switchTab(tabFromHash);
         });
 
         // Repeating task evidence (#181). Disabled until loaded - a select that
@@ -677,6 +699,22 @@ $translationNamespaces = ['common', 'tasks'];
                 else showToast(data.error || t('tasks.toast.save_failed'), 'error');
             } catch (e) { showToast(t('tasks.toast.save_failed'), 'error'); }
         }
+
+        // GH #442: when done tasks archive themselves. Disabled until loaded, like the evidence boxes.
+        async function loadArchiveAfterDays() {
+            const box = document.getElementById('archiveAfterDays');
+            if (!box) return;
+            try {
+                const data = await fetch(API_BASE + 'get_settings.php').then(r => r.json());
+                if (!data.success) return;
+                const v = String(data.settings.archive_after_days ?? '30');
+                // A value set elsewhere (the API, an older release) that is not in the list is still shown.
+                if (![...box.options].some(o => o.value === v)) box.add(new Option(t('tasks.settings.archive_days', { days: v }), v));
+                box.value = v;
+                box.disabled = false;
+            } catch (e) { console.error(e); }
+        }
+        function saveArchiveAfterDays(box) { saveEvidenceSetting({ dataset: { key: 'archive_after_days' }, value: box.value }); }
 
         // ── Tag display settings ──
         const TAG_SETTINGS = ['allow_create', 'surface_card', 'surface_filter',

@@ -233,6 +233,7 @@ try {
         if ($setRef) $args[] = $mmChannelId;
         $args[] = (int) $id;
         $conn->prepare($sql)->execute($args);
+        messagingSaveReplySignature($conn, (int) $id, $data);
         echo json_encode(['success' => true, 'id' => (int) $id, 'message' => 'Channel saved']);
     } else {
         $sql = "INSERT INTO messaging_channels
@@ -243,9 +244,25 @@ try {
             $name, $channelType, $kind->value, $phone, $credsEncrypted, $verifyToken,
             $ingress, $relaySecret, $tenantId, $isActive, $setRef ? $mmChannelId : null,
         ]);
-        echo json_encode(['success' => true, 'id' => (int) $conn->lastInsertId(), 'message' => 'Channel created']);
+        $newId = (int) $conn->lastInsertId();
+        messagingSaveReplySignature($conn, $newId, $data);
+        echo json_encode(['success' => true, 'id' => $newId, 'message' => 'Channel created']);
     }
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+}
+
+/**
+ * GH #452: whether this channel's replies start with the analyst's name. Its own UPDATE,
+ * only when sent and only once Database Verification has added the column, so a save on
+ * an install part-way through an upgrade still saves everything else.
+ */
+function messagingSaveReplySignature(PDO $conn, int $channelId, array $data): void
+{
+    if (!array_key_exists('reply_signature', $data) || $channelId <= 0) return;
+    require_once __DIR__ . '/../../includes/reply_sender.php';
+    if (!replySenderReady($conn)) return;
+    $mode = in_array($data['reply_signature'], ['none', 'name', 'name_team'], true) ? $data['reply_signature'] : 'none';
+    $conn->prepare("UPDATE messaging_channels SET reply_signature = ? WHERE id = ?")->execute([$mode, $channelId]);
 }
