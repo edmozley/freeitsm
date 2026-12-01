@@ -264,6 +264,12 @@ function workflowScheduledRun(PDO $conn, ?array &$parts = null): array
         $on('assets')    ? workflowEmitWarrantyExpiries($conn) : 0,
     ]);
     return [
+        // GH #504: tickets that have waited a number of days in their status.
+        'ticket_waiting'           => $part('tickets_waiting', function () use ($conn, $on) {
+            if (!$on('tickets')) return 0;
+            require_once __DIR__ . '/ticket_waiting.php';
+            return workflowEmitTicketsWaiting($conn);
+        }),
         'contract_expiring'        => is_array($expiries) ? $expiries[0] : 0,
         'asset_warranty_expiring'  => is_array($expiries) ? $expiries[1] : 0,
         // Service Status planned maintenance (3.2.0): start what is due, finish

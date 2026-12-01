@@ -61,6 +61,19 @@ if (($treeError = WorkflowEngine::validateActionTree($actions)) !== null) {
 }
 $actions = WorkflowEngine::normaliseActionTree($actions);
 
+// GH #504: "A ticket has waited a number of days" fires on the days its workflows name in a
+// Waiting · Days condition. Without one it would never run and nothing would say why, so an
+// ACTIVE one is refused - a draft can still be saved.
+if ($triggerEvent === 'ticket.waiting' && $isActive) {
+    require_once __DIR__ . '/../../includes/ticket_waiting.php';
+    $days = [];
+    ticketWaitingCollect(['c' => $conditions, 'a' => $actions], $days);
+    if (!array_filter($days, fn($d) => $d >= 1)) {
+        echo json_encode(['success' => false, 'error' => 'Add a condition "waiting.days" equals the number of days (for example 3) - it is how this trigger knows when to fire. Use one workflow per step: 3 days, 7 days, 14 days.']);
+        exit;
+    }
+}
+
 try {
     $conn = connectToDatabase();
 

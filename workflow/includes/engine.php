@@ -213,6 +213,9 @@ class WorkflowEngine
             // crons aren't scheduled, these triggers never fire at all.
             'sla.warning'              => 'A ticket\'s SLA is approaching its deadline (time-based)',
             'sla.breached'             => 'A ticket\'s SLA has been breached (time-based)',
+            // GH #504: reminders and auto-close. The days come from the workflows' own
+            // Waiting · Days conditions - includes/ticket_waiting.php.
+            'ticket.waiting'           => 'A ticket has waited a number of days in its status (time-based)',
             'contract.expiring'        => 'A contract is approaching its end date (time-based)',
             'asset.warranty_expiring'  => 'An asset\'s warranty is approaching expiry (time-based)',
             // Domains (#154). Found by the Domains scheduled run (cron/domains.php, or
@@ -439,6 +442,9 @@ class WorkflowEngine
             // GH #298. Filled in by withTicketCategory() for every ticket event, so
             // "a ticket in Hardware" is a condition on any ticket trigger.
             'ticket.category_id',
+            // GH #504: the last message an analyst sent - filled only when a workflow uses it
+            // (enrichWithLastMessage), the same way as the reply text of discussion #451.
+            'last_message.text', 'last_message.from_name', 'last_message.sent', 'last_message.subject',
         ];
         $jmlFields     = ['jml_case.id', 'jml_case.kind', 'jml_case.person_name', 'jml_case.person_email', 'jml_case.user_id',
                           'jml_case.effective_date', 'jml_case.status', 'jml_case.template_name', 'jml_case.parent_task_id'];
@@ -590,6 +596,9 @@ class WorkflowEngine
             'sla.warning' => array_merge($fullTicket, [
                 'sla.target', 'sla.percent', 'sla.remaining_minutes', 'sla.target_minutes',
             ]),
+            // GH #504. waiting.days is the step that fired (what a condition tests);
+            // waiting.actual is how long it has really waited, waiting.since when it began.
+            'ticket.waiting' => array_merge($fullTicket, ['waiting.days', 'waiting.actual', 'waiting.since']),
             'sla.breached' => array_merge($fullTicket, [
                 'sla.target', 'sla.overdue_minutes', 'sla.target_minutes',
             ]),
@@ -1021,9 +1030,10 @@ class WorkflowEngine
      */
     private static function replyTextForAction(string $type, array $payload): array
     {
-        if ($type === 'send_email' || !isset($payload['reply']) || !is_array($payload['reply'])) return $payload;
+        if ($type === 'send_email') return $payload;
         $has = false;
         foreach (['body', 'new_text'] as $k) if (($payload['reply'][$k] ?? '') !== '') $has = true;
+        if (($payload['last_message']['text'] ?? '') !== '') $has = true;   // GH #504, same rule
         if (!$has) return $payload;
         $tid = (int)($payload['ticket']['id'] ?? ($payload['ticket_id'] ?? 0));
         try {
@@ -1032,7 +1042,31 @@ class WorkflowEngine
         } catch (Throwable) {
             $confidential = true;   // could not check: treat it as confidential
         }
-        if ($confidential) $payload['reply']['body'] = $payload['reply']['new_text'] = '';
+        if ($confidential) {
+            if (isset($payload['reply']) && is_array($payload['reply'])) $payload['reply']['body'] = $payload['reply']['new_text'] = '';
+            if (isset($payload['last_message']) && is_array($payload['last_message'])) $payload['last_message']['text'] = '';
+        }
+        return $payload;
+    }
+
+    /**
+     * GH #504: {{last_message.text}}, .from_name, .sent and .subject - the last message an
+     * analyst sent on the run's ticket (workflowLastAnalystMessage()). Loaded only for a
+     * workflow that uses them, after the run's snapshot, so the text is not copied into the
+     * run history. Never clobbers a value already in the payload.
+     *
+     * @param array $payload  the run's payload
+     */
+    public static function enrichWithLastMessage(PDO $conn, array $payload): array
+    {
+        $tid = (int)($payload['ticket']['id'] ?? ($payload['ticket_id'] ?? 0));
+        if ($tid <= 0 || isset($payload['last_message'])) return $payload;
+        try {
+            require_once dirname(__DIR__, 2) . '/includes/workflow_reply.php';
+            $payload['last_message'] = workflowLastAnalystMessage($conn, $tid);
+        } catch (Throwable $e) {
+            error_log('[WorkflowEngine] last message: ' . $e->getMessage());   // the codes are blank, the run goes on
+        }
         return $payload;
     }
 
@@ -1522,6 +1556,8 @@ class WorkflowEngine
         'ticket.id'              => 'numeric',
         'ticket.subject'         => 'text',
         'ticket.requester_email' => 'text',
+        'waiting.days'           => 'numeric',   // GH #504
+        'waiting.actual'         => 'numeric',
         'form.name'              => 'text',
         'submission.id'          => 'numeric',
         'submission.email'       => 'text',
@@ -2411,6 +2447,10 @@ class WorkflowEngine
             require_once dirname(__DIR__, 2) . '/includes/workflow_reply.php';
             if (workflowReplyTextWanted($conditions, $actions)) {
                 $payload = self::enrichWithReply($conn, $payload, true);
+            }
+            // GH #504: the last message an analyst sent - same rules as the reply text above.
+            if (workflowLastMessageWanted($conditions, $actions)) {
+                $payload = self::enrichWithLastMessage($conn, $payload);
             }
 
             // Conditions — AND semantics. If any fails the run is "skipped".
@@ -3701,6 +3741,11 @@ class WorkflowEngine
         // changed.
         $sets = ['status_id = ?', 'updated_datetime = UTC_TIMESTAMP()'];
         $params = [$statusId];
+        require_once dirname(__DIR__, 2) . '/includes/ticket_status_since.php';
+        // GH #504 - only when the status really changes, so re-setting the same one does not restart a wait.
+        if (ticketStatusSinceReady($conn) && (int)($curRow['status_id'] ?? 0) !== (int)$statusId) {
+            $sets[] = 'status_changed_datetime = UTC_TIMESTAMP()';
+        }
         if ((int)$sRow['is_closed']) {
             $sets[] = 'closed_datetime = COALESCE(closed_datetime, UTC_TIMESTAMP())';
         } else {

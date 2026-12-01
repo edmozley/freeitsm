@@ -1557,6 +1557,9 @@ CREATE TABLE IF NOT EXISTS `tickets` (
     -- just means it has already woken.
     `snoozed_until`         DATETIME NULL,
     `snoozed_at`            DATETIME NULL,
+    -- GH #504: when the ticket entered its current status (NULL = since it was created,
+    -- or before this column: its last Status audit row). Read by includes/ticket_waiting.php.
+    `status_changed_datetime` DATETIME NULL,
     `snoozed_by`            INT NULL,
     `snooze_reason`         VARCHAR(255) NULL,
     -- 'normal' or 'confidential' (discussion #62); see includes/ticket_sensitivity.php.

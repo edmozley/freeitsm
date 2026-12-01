@@ -1031,6 +1031,8 @@ return [
         // schedulers switched off. A past value simply means it has woken.
         'snoozed_until'         => 'DATETIME NULL',
         'snoozed_at'            => 'DATETIME NULL',
+        // GH #504: when the ticket entered its current status - how long it has waited.
+        'status_changed_datetime' => 'DATETIME NULL',
         'snoozed_by'            => 'INT NULL',
         'snooze_reason'         => 'VARCHAR(255) NULL',
         // 'normal' or 'confidential' (discussion #62). Confidential keeps a ticket

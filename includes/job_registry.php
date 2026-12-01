@@ -141,11 +141,11 @@ function jobRegistry(): array
         'workflow_scheduled' => [
             'command' => 'php cron/workflow_scheduled.php', 'web' => true,
             'interval' => 5, 'grace' => 60, 'max_runtime' => 10,
-            'needed'  => fn(PDO $c) => jobNeedOne($c, "SELECT 1 FROM workflows WHERE is_active = 1 AND trigger_event IN ('contract.expiring','asset.warranty_expiring') LIMIT 1")
+            'needed'  => fn(PDO $c) => jobNeedOne($c, "SELECT 1 FROM workflows WHERE is_active = 1 AND trigger_event IN ('contract.expiring','asset.warranty_expiring','ticket.waiting') LIMIT 1")
                                      || jobNeedOne($c, "SELECT 1 FROM status_planned WHERE state = 'scheduled' LIMIT 1")
                                      || jobNeedOne($c, "SELECT 1 FROM projects LIMIT 1"),
-            // Its three parts, each its own source so one failing part is named.
-            'sources' => fn(PDO $c) => ['part:expiries', 'part:planned_maintenance', 'part:projects'],
+            // Its parts, each its own source so one failing part is named.
+            'sources' => fn(PDO $c) => ['part:tickets_waiting', 'part:expiries', 'part:planned_maintenance', 'part:projects'],
         ],
         'integration_poll' => [
             'command' => 'php cron/integration_poll.php', 'web' => true,
