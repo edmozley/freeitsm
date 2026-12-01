@@ -3906,56 +3906,68 @@ class WorkflowEngine
                     'ticket_id' => $sensTicket];
         }
 
-        // An explicitly chosen mailbox wins over the ticket's own. On a ticket
-        // that is usually not what you want, so the arg is left blank there; when
-        // there is no ticket it is the only way to know who is sending.
-        if ($mailboxId) {
-            // 🔴 Decrypted, like every other mailbox read. The tenant id, client
-            // secret, IMAP/SMTP logins and the address are stored encrypted, so the
-            // raw row built a token URL with ciphertext for a tenant and Microsoft
-            // answered 404 - "Failed to obtain a valid access token" on every send
-            // from a chosen mailbox, while ticket replies from the same mailbox
-            // worked. Reported by Abdullah31H in GH #216.
-            $mb = $conn->prepare('SELECT * FROM target_mailboxes WHERE id = ?');
-            $mb->execute([$mailboxId]);
-            $mailbox = decryptMailboxRow($mb->fetch(PDO::FETCH_ASSOC) ?: null);
-            if (!$mailbox) throw new Exception("Mailbox not found: {$mailboxId}");
-        } else {
-            $mailbox = templateGetMailboxForTicket($conn, $ticketId);
-            if (!$mailbox) throw new Exception('Ticket has no associated mailbox — cannot send');
-        }
-
-        $provider  = MailboxProvider::fromMailbox($mailbox);
-        $graphBase = '/me';
-        $accessToken = null;
-
-        // 🔴 A basic IMAP/SMTP mailbox has NO OAuth token and never will. Without
-        // this branch it fell through to the Microsoft path below, which asked
-        // templateGraphContext() for a token it could not possibly have and threw
-        // "Failed to obtain a valid access token" — so a workflow that emails from
-        // a basic mailbox failed every time, with a message pointing at OAuth.
-        // template_email.php has had the equivalent branch all along; this one was
-        // simply never given it. Reported by Kraleemil in GH #119.
-        if ($provider === MailboxProvider::Imap) {
-            require_once dirname(dirname(__DIR__)) . '/includes/mailbox_imap.php';
-        } elseif ($provider === MailboxProvider::Google) {
-            $tokenJson = preg_replace('/[\x00-\x1F\x7F]/', '', $mailbox['token_data'] ?? '');
-            $tokenData = $tokenJson ? json_decode($tokenJson, true) : null;
-            if (!$tokenData || !isset($tokenData['access_token'])) {
-                throw new Exception('Mailbox token is missing or invalid');
+        // GH #502: a send that fails before it starts - no mailbox, no token - is logged
+        // too, against everyone it was for, then rethrown so the run is marked failed.
+        // Without this only the send itself reached the email log, and "no failures"
+        // there could mean "never got as far as sending".
+        $mailbox = null;
+        try {
+            // An explicitly chosen mailbox wins over the ticket's own. On a ticket
+            // that is usually not what you want, so the arg is left blank there; when
+            // there is no ticket it is the only way to know who is sending.
+            if ($mailboxId) {
+                // 🔴 Decrypted, like every other mailbox read. The tenant id, client
+                // secret, IMAP/SMTP logins and the address are stored encrypted, so the
+                // raw row built a token URL with ciphertext for a tenant and Microsoft
+                // answered 404 - "Failed to obtain a valid access token" on every send
+                // from a chosen mailbox, while ticket replies from the same mailbox
+                // worked. Reported by Abdullah31H in GH #216.
+                $mb = $conn->prepare('SELECT * FROM target_mailboxes WHERE id = ?');
+                $mb->execute([$mailboxId]);
+                $mailbox = decryptMailboxRow($mb->fetch(PDO::FETCH_ASSOC) ?: null);
+                if (!$mailbox) throw new Exception("Mailbox not found: {$mailboxId}");
+            } else {
+                $mailbox = templateGetMailboxForTicket($conn, $ticketId);
+                if (!$mailbox) throw new Exception('Ticket has no associated mailbox — cannot send');
             }
-            require_once dirname(dirname(__DIR__)) . '/includes/gmail.php';
-            $accessToken = gmailGetValidAccessToken($conn, $mailbox, $tokenData);
-            if (!$accessToken) throw new Exception('Failed to obtain a valid access token');
-        } else {
-            // Microsoft: templateGraphContext() picks the token source AND the send
-            // endpoint from auth_mode. An app-only mailbox has no stored token until it
-            // mints one, so there is deliberately no token_data check in front of this.
-            $graph = templateGraphContext($conn, $mailbox);
-            if (!$graph) throw new Exception('Failed to obtain a valid access token');
-            $accessToken = $graph['token'];
-            $graphBase   = $graph['base'];
-            if (!$accessToken) throw new Exception('Failed to obtain a valid access token');
+
+            $provider  = MailboxProvider::fromMailbox($mailbox);
+            $graphBase = '/me';
+            $accessToken = null;
+
+            // 🔴 A basic IMAP/SMTP mailbox has NO OAuth token and never will. Without
+            // this branch it fell through to the Microsoft path below, which asked
+            // templateGraphContext() for a token it could not possibly have and threw
+            // "Failed to obtain a valid access token" — so a workflow that emails from
+            // a basic mailbox failed every time, with a message pointing at OAuth.
+            // template_email.php has had the equivalent branch all along; this one was
+            // simply never given it. Reported by Kraleemil in GH #119.
+            if ($provider === MailboxProvider::Imap) {
+                require_once dirname(dirname(__DIR__)) . '/includes/mailbox_imap.php';
+            } elseif ($provider === MailboxProvider::Google) {
+                $tokenJson = preg_replace('/[\x00-\x1F\x7F]/', '', $mailbox['token_data'] ?? '');
+                $tokenData = $tokenJson ? json_decode($tokenJson, true) : null;
+                if (!$tokenData || !isset($tokenData['access_token'])) {
+                    throw new Exception('Mailbox token is missing or invalid');
+                }
+                require_once dirname(dirname(__DIR__)) . '/includes/gmail.php';
+                $accessToken = gmailGetValidAccessToken($conn, $mailbox, $tokenData);
+                if (!$accessToken) throw new Exception('Failed to obtain a valid access token');
+            } else {
+                // Microsoft: templateGraphContext() picks the token source AND the send
+                // endpoint from auth_mode. An app-only mailbox has no stored token until it
+                // mints one, so there is deliberately no token_data check in front of this.
+                $graph = templateGraphContext($conn, $mailbox);
+                if (!$graph) throw new Exception('Failed to obtain a valid access token');
+                $accessToken = $graph['token'];
+                $graphBase   = $graph['base'];
+                if (!$accessToken) throw new Exception('Failed to obtain a valid access token');
+            }
+        } catch (Throwable $e) {
+            foreach ($batches as $batch) {
+                emailLogFailed($conn, $mailbox, 'workflow', $batch, $subject, $e->getMessage(), $ticketId ?: null);
+            }
+            throw $e;
         }
         // ⚠️ The token check moved INTO the two OAuth branches. Left where it was,
         // it would fire for the IMAP path, which legitimately has no token at all.
@@ -3969,6 +3981,13 @@ class WorkflowEngine
             ? buildTemplateEmailBody($body, $ticketRef, $bodyHtml)
             : self::plainEmailBody($body, $bodyHtml);
 
+        // GH #502: every batch is TRIED, even after one fails - a bad address for one
+        // team member must not stop the rest hearing about the ticket. Each outcome is
+        // logged on its own row (like the SLA route), and the run still FAILS at the
+        // end, naming who missed out, so it reaches the run history and Watchtower's
+        // Workflows tile - the same places every other failed workflow is surfaced.
+        $failed = [];
+        $sentAny = false;
         foreach ($batches as $batch) {
             try {
                 if ($provider === MailboxProvider::Imap) {
@@ -3993,21 +4012,45 @@ class WorkflowEngine
                     ];
                     templateSendViaGraph($accessToken, $message, $graphBase);
                 }
-            } catch (Exception $e) {
-                // Log it, then rethrow so the workflow run is still marked failed —
-                // the email log records the attempt, it does not swallow the outcome.
+            } catch (Throwable $e) {
+                // Log it; the run is failed below, after the other batches have had
+                // their turn - the email log records the attempt, it does not swallow it.
                 emailLogFailed($conn, $mailbox, 'workflow', $batch, $fullSubject, $e->getMessage(), $ticketId);
-                throw $e;
+                $failed[] = ['to' => $batch, 'error' => $e->getMessage()];
+                continue;
             }
             emailLogSent($conn, $mailbox, 'workflow', $batch, $fullSubject, $ticketId);
+            $sentAny = true;
         }
         // Only a ticket has a conversation to file the sent copy against. The
         // email log above records the send either way, so a standalone message
-        // is still auditable — it just isn't attached to anything.
-        if ($ticketId) {
+        // is still auditable — it just isn't attached to anything. Filed when
+        // anyone got it, even if someone else did not.
+        if ($ticketId && $sentAny) {
             templateSaveSentEmail($conn, $ticketId, $mailbox, $recipient, $fullSubject, $body);
         }
+        if ($failed) {
+            throw new Exception(self::sendEmailFailureMessage($failed, count($batches)));
+        }
         return ['ticket_id' => $ticketId, 'to' => $recipient, 'subject' => $subject];
+    }
+
+    /**
+     * GH #502: the run's error when some sends failed. One send keeps the provider's
+     * own message; several name who missed out (up to five) and say the rest went.
+     *
+     * @param array<int,array{to:string,error:string}> $failed  the sends that failed
+     * @param int $total  how many sends were attempted
+     */
+    public static function sendEmailFailureMessage(array $failed, int $total): string
+    {
+        // One send (the usual case): the provider's own words, exactly as before #502.
+        if ($total <= 1) return (string)($failed[0]['error'] ?? 'Email could not be sent');
+        $who = array_map(fn($f) => $f['to'] . ' (' . $f['error'] . ')', array_slice($failed, 0, 5));
+        $more = count($failed) > 5 ? ' and ' . (count($failed) - 5) . ' more' : '';
+        $rest = count($failed) < $total ? ' - the others were sent' : '';
+        return 'Email not sent to ' . count($failed) . ' of ' . $total . ': ' . implode('; ', $who) . $more
+             . $rest . '. See Activity → Outbound on the mailbox in Tickets → Settings → Mailboxes.';
     }
 
     /**

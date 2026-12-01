@@ -8,6 +8,10 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
  * WorkflowEngine::sendEmailRecipients(), which decides who gets it and in how many sends;
  * nothing is emailed.
  *
+ * Then a real send through a ZZ mailbox whose SMTP server refuses every connection
+ * (127.0.0.1:1), to check a failure is never silent: every person is tried, every
+ * failure gets its own email log row, and the run is marked failed naming who missed out.
+ *
  *   FREEITSM_TEST_DATABASE=<test db> php tests/workflow-send-email-team.php
  *
  * A ZZ team with four ZZ analysts (one inactive, one with no address) is made and deleted;
@@ -32,7 +36,7 @@ if ($conn->query('SELECT DATABASE()')->fetchColumn() !== $expected) { echo "Wron
 echo "Workflow: Send an email to a team (GH #502)\n";
 
 $tag = 'zz502' . bin2hex(random_bytes(3));
-$team = 0; $analysts = []; $borrowed = null;
+$team = 0; $analysts = []; $borrowed = null; $mailboxId = 0; $execIds = [];
 $r = fn(array $args, int $ticketId, string $to, string $req = 'zz-requester@example.invalid') =>
     WorkflowEngine::sendEmailRecipients($conn, $args, [], $ticketId, $to, $req);
 try {
@@ -71,7 +75,58 @@ try {
         $x = $r(['team_mode' => 'ticket'], (int)$borrowed['id'], 'someone@example.invalid');
         ok('...but a To still goes', ($x['recipient'] ?? '') === 'someone@example.invalid', $x);
     }
+
+    // ---- A send that fails is logged and surfaced, never silent ----
+    require_once __DIR__ . '/../includes/email_log.php';
+    $conn->prepare("INSERT INTO target_mailboxes (name, provider, azure_tenant_id, azure_client_id, azure_client_secret, oauth_redirect_uri,
+                        imap_server, smtp_server, smtp_port, smtp_encryption, smtp_auth_enabled, target_mailbox, is_active)
+                    VALUES (?, 'imap', '', '', '', '', '127.0.0.1', '127.0.0.1', 1, 'none', 0, ?, 0)")
+         ->execute(['ZZ Mailbox ' . $tag, "$tag-from@example.invalid"]);
+    $mailboxId = (int)$conn->lastInsertId();
+    $logRows = function (string $subject) use ($conn) {
+        $q = $conn->prepare("SELECT to_address, status, error_message FROM email_send_log WHERE subject = ? ORDER BY id");
+        $q->execute([$subject]);
+        return $q->fetchAll(PDO::FETCH_ASSOC);
+    };
+    $send = function (string $subject, string $mode) use ($team, $mailboxId, &$execIds) {
+        $res = WorkflowEngine::runActionList('ZZ ' . $subject, 'zz.test', [[
+            'type' => 'send_email',
+            'args' => ['mailbox_id' => $mailboxId, 'subject' => $subject, 'body' => 'ZZ test - never delivered',
+                       'team_mode' => 'team', 'team_id' => $team, 'team_send' => $mode],
+        ]], []);
+        if (!empty($res['execution_id'])) $execIds[] = (int)$res['execution_id'];
+        return $res;
+    };
+
+    $subj = "ZZ $tag each";
+    $res = $send($subj, 'each');
+    $rows = $logRows($subj);
+    $err = (string)($res['steps'][0]['error'] ?? json_encode($res['steps']));
+    ok('each person, SMTP refused: the run is marked FAILED', ($res['status'] ?? '') === 'failed', $res);
+    ok('...BOTH people were tried - the first failure did not stop the second', count($rows) === 2 && $rows[0]['to_address'] === $a && $rows[1]['to_address'] === $b, $rows);
+    ok('...each has its own FAILED email log row with the reason', count($rows) === 2 && !array_filter($rows, fn($x) => $x['status'] !== 'failed' || trim((string)$x['error_message']) === ''), $rows);
+    ok('...the run error names who missed out, and does not claim others were sent', str_contains($err, "Email not sent to 2 of 2") && str_contains($err, $a) && str_contains($err, $b) && !str_contains($err, 'others were sent'), $err);
+
+    $subj = "ZZ $tag one";
+    $res = $send($subj, '');
+    $rows = $logRows($subj);
+    ok('one email to everyone, SMTP refused: run FAILED, one log row for the one send', ($res['status'] ?? '') === 'failed' && count($rows) === 1 && $rows[0]['status'] === 'failed' && $rows[0]['to_address'] === "$a, $b", [$res['status'] ?? null, $rows]);
+
+    // Fails BEFORE sending (the mailbox is gone) - still logged, per person, and the run fails.
+    $conn->prepare("UPDATE target_mailboxes SET provider = 'google', token_data = NULL WHERE id = ?")->execute([$mailboxId]);
+    $subj = "ZZ $tag nomailbox";
+    $res = $send($subj, 'each');
+    $rows = $logRows($subj);
+    ok('no usable token: run FAILED and a failed log row for each person it was for', ($res['status'] ?? '') === 'failed' && count($rows) === 2 && !array_filter($rows, fn($x) => $x['status'] !== 'failed'), [$res['status'] ?? null, $rows]);
+
+    ok('message: some sent', str_contains(WorkflowEngine::sendEmailFailureMessage([['to' => 'x@y', 'error' => 'boom']], 3), '1 of 3: x@y (boom) - the others were sent'));
+    ok('message: a single send keeps the provider\'s own words', WorkflowEngine::sendEmailFailureMessage([['to' => 'x@y', 'error' => 'boom']], 1) === 'boom');
 } finally {
+    if ($mailboxId) {
+        $conn->prepare("DELETE FROM email_send_log WHERE subject LIKE ?")->execute(["ZZ $tag %"]);
+        $conn->prepare("DELETE FROM target_mailboxes WHERE id = ? AND name LIKE 'ZZ Mailbox zz502%'")->execute([$mailboxId]);
+    }
+    foreach ($execIds as $eid) $conn->prepare("DELETE FROM workflow_executions WHERE id = ?")->execute([$eid]);
     if ($borrowed) $conn->prepare("UPDATE tickets SET assigned_team_id = ? WHERE id = ?")->execute([$borrowed['assigned_team_id'], $borrowed['id']]);
     foreach ($analysts as $id) {
         $conn->prepare("DELETE FROM analyst_teams WHERE analyst_id = ?")->execute([$id]);
