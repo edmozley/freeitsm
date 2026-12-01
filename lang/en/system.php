@@ -1677,7 +1677,7 @@ return [
         'ticket_workspace_desc'    => 'Use the workspace for the tickets enabled by your administrator. Switch off to keep using the reading pane.',
         // GH #267: live updates
         'live_heading' => 'Live updates',
-        'live_desc' => 'How often a page checks for changes other people make - the ticket list, the open ticket, the tasks board, the bell - and catches up. It pauses while the tab is in the background and catches up as soon as you come back. Applies from the next page you open.',
+        'live_desc' => 'How often a page checks for changes other people make - the ticket list, the open ticket, the tasks board, the bell - and catches up. While the tab is in the background it only checks in every 10 minutes, to keep you signed in, and catches up as soon as you come back. If you are signed out anyway, the page says so with a Sign in button. Applies from the next page you open.',
         'live_15' => 'Every 15 seconds (default)',
         'live_30' => 'Every 30 seconds',
         'live_60' => 'Every minute',

@@ -569,6 +569,9 @@ return [
     'live' => [
         'updated' => 'Updated by someone else just now.',
         'refresh' => 'Refresh',
+        // GH #501: the session ended while the page was open.
+        'signed_out' => 'You have been signed out, so this page has stopped updating.',
+        'sign_in'    => 'Sign in',
     ],
     'notifications' => [
         'title'       => 'Notifications',
