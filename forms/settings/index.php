@@ -600,8 +600,9 @@ $translationNamespaces = ['common', 'forms'];
                     </div>
                     <p style="color: var(--text-muted, #666); margin-bottom: 14px; font-size: var(--font-size-md, 13px); max-width: 760px;"><?php echo htmlspecialchars(t('forms.steps.opt_intro')); ?></p>
                     <div class="form-group">
-                        <label for="optDeputy"><?php echo htmlspecialchars(t('forms.steps.opt_deputy')); ?></label>
-                        <select id="optDeputy" class="form-input" style="max-width: 460px;" onchange="optShow()">
+                        <?php /* A heading for the question, not a click target: no for=, the select is named by aria-labelledby. */ ?>
+                        <label id="optDeputyLabel"><?php echo htmlspecialchars(t('forms.steps.opt_deputy')); ?></label>
+                        <select id="optDeputy" class="form-input" style="max-width: 460px;" onchange="optShow()" aria-labelledby="optDeputyLabel">
                             <option value="any"><?php echo htmlspecialchars(t('forms.steps.opt_deputy_any')); ?></option>
                             <option value="cover"><?php echo htmlspecialchars(t('forms.steps.opt_deputy_cover')); ?></option>
                         </select>
@@ -612,8 +613,8 @@ $translationNamespaces = ['common', 'forms'];
                         <small class="ca-hint" style="display:block"><?php echo htmlspecialchars(t('forms.steps.opt_days_hint')); ?></small>
                     </div>
                     <div class="form-group">
-                        <label for="optMailbox"><?php echo htmlspecialchars(t('forms.steps.opt_mailbox')); ?></label>
-                        <select id="optMailbox" class="form-input" style="max-width: 460px;"></select>
+                        <label id="optMailboxLabel"><?php echo htmlspecialchars(t('forms.steps.opt_mailbox')); ?></label>
+                        <select id="optMailbox" class="form-input" style="max-width: 460px;" aria-labelledby="optMailboxLabel"></select>
                         <small class="ca-hint" style="display:block"><?php echo htmlspecialchars(t('forms.steps.opt_mailbox_hint')); ?></small>
                     </div>
                     <div class="form-group">
