@@ -604,8 +604,6 @@ return [
         'due_tomorrow' => 'আগামীকাল',
         'due_next_monday' => 'পরের সোমবার',
         'due_clear' => 'কোনো নির্ধারিত তারিখ নেই',
-        'mark_complete' => 'সম্পন্ন চিহ্নিত করুন',
-        'reopen' => 'আবার খুলুন',
         'log_time' => 'সময় লগ করুন',
         'copy_link' => 'লিঙ্ক কপি',
         'link_copied' => 'লিঙ্ক কপি হয়েছে',

@@ -156,7 +156,7 @@ $translationNamespaces = ['common', 'tasks'];
                 </tr></thead>
                 <tbody id="statuses-list"><tr><td colspan="7" style="text-align:center;"><?php echo htmlspecialchars(t('tasks.settings.loading')); ?></td></tr></tbody>
             </table>
-            <!-- GH #495: which closed status one-click "complete" sets - Mark complete, the Work
+            <!-- GH #495: which closed status one-click "complete" sets - the Work
                  view's Complete button and a subtask's tick box - so it no longer depends on the
                  order of the list above. -->
             <div class="card-field-row" style="display:block; margin-top: 20px;">

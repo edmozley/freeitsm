@@ -426,13 +426,9 @@ if ($taskCanKnowledge) {
             <div class="ctx-submenu" id="ctxCompany"></div>
         </div>
         <div class="ctx-sep"></div>
-        <!-- Label flips between Mark complete and Reopen, set per task in
-             buildSubmenus() from the status's is_closed FLAG — never by comparing
-             the status name to the English word "Done", which any installation is
-             free to rename. -->
-        <div class="ctx-item" data-action="complete">
-            <span class="ctx-item-label" id="ctxCompleteLabel"><?php echo htmlspecialchars(t('tasks.context.mark_complete')); ?></span>
-        </div>
+        <!-- GH #495: no "Mark complete / Reopen" here - it was the same save as Status ->
+             Done, chosen by the order of the statuses. Status lists every status, the
+             current one ticked, in both directions, as the table and timeline menus do. -->
         <div class="ctx-item" data-action="logtime" id="ctxLogTime">
             <span class="ctx-item-label"><?php echo htmlspecialchars(t('tasks.context.log_time')); ?></span>
         </div>
@@ -497,7 +493,7 @@ if ($taskCanKnowledge) {
         </div>
     </div>
     <script src="../assets/js/tasks-priority.js?v=1"></script>
-    <script src="../assets/js/tasks-ctx-menu.js?v=9"></script>
+    <script src="../assets/js/tasks-ctx-menu.js?v=10"></script>
     <!-- The one cleaner for HTML from elsewhere: Knowledge procedure bodies and task instructions in the Work view (GH #190). -->
     <script src="../assets/js/safe-html.js?v=4"></script>
     <?php if ($taskEmbedded): ?><script src="../assets/js/task-embed-bridge.js?v=3"></script><?php endif; ?>

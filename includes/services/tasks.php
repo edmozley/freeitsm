@@ -2271,8 +2271,9 @@ class TasksService
     }
 
     /**
-     * GH #495: the status that COMPLETING a task sets - the right-click menu's Mark complete,
-     * the Work view's Complete button and a subtask's tick box. The one chosen in Tasks ->
+     * GH #495: the status that COMPLETING a task sets - the Work view's Complete button and a
+     * subtask's tick box. (The right-click menu's Mark complete, which shared the fault, was
+     * removed: Status there sets exactly the status picked.) The one chosen in Tasks ->
      * Settings -> Statuses if it is still an active closed status, otherwise the FIRST closed
      * status in the admin's order ("Done" on a standard install) - which was the only rule
      * before, so an install that never sets it behaves as it always has.

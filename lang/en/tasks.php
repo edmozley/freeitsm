@@ -730,8 +730,6 @@ return [
         'due_tomorrow'    => 'Tomorrow',
         'due_next_monday' => 'Next Monday',
         'due_clear'       => 'No due date',
-        'mark_complete'   => 'Mark complete',
-        'reopen'          => 'Reopen',
         'log_time'        => 'Log time',
         'copy_link'       => 'Copy link',
         'link_copied'     => 'Link copied',
@@ -870,7 +868,7 @@ return [
         'evidence_delete_desc'      => 'Allowed, a frozen copy of the occurrence - its checklist results, exceptions and history - is kept, and the report shows it as Removed.',
         // GH #495: Settings -> Statuses, the status one-click complete sets.
         'complete_status_name' => 'Completing a task sets',
-        'complete_status_desc' => 'Used by Mark complete on the right-click menu, the Complete button in a task\'s Work view and the tick box on a subtask. Without a choice it is the first closed status in the list above - so moving Cancelled above Done would make them cancel tasks.',
+        'complete_status_desc' => 'Used by the Complete button in a task\'s Work view and the tick box on a subtask. Without a choice it is the first closed status in the list above - so moving Cancelled above Done would make them cancel tasks.',
         'complete_status_auto' => 'Automatic - the first closed status ({name})',
         'evidence_skip_status_name' => 'Status a skipped occurrence moves to',
         'evidence_skip_status_desc' => 'Skipping closes an occurrence, so it needs a closed status. The report knows it was skipped from the record, not from the status name.',
@@ -1245,7 +1243,7 @@ return [
         'settings_lookups_body'    => 'These two tabs manage the lookup lists every task draws from. Each row has a name, a colour and a display order, and you add, edit or delete rows with the buttons on the right.',
         'settings_field_statuses'  => '<strong>Statuses</strong> &mdash; the workflow states, which double as the board columns (shown in display order). One status is the <em>default</em> for new tasks. A status flagged as <em>Closed</em> counts as done &mdash; tasks moved into it stamp a completion time and drop out of open-task counters. A status can also be made inactive to retire it without losing history.',
         // GH #495
-        'settings_field_complete_status' => '<strong>Completing a task sets</strong> (under the statuses) &mdash; the closed status that <em>Mark complete</em>, the Work view\'s <em>Complete</em> button and a subtask\'s tick box use. Left on Automatic it is the first closed status in your order, which is <em>Done</em> on a standard install; choose one so that reordering the statuses can never make them cancel tasks instead.',
+        'settings_field_complete_status' => '<strong>Completing a task sets</strong> (under the statuses) &mdash; the closed status that the Work view\'s <em>Complete</em> button and a subtask\'s tick box use (on the right-click menu, <em>Status</em> sets whichever status you pick). Left on Automatic it is the first closed status in your order, which is <em>Done</em> on a standard install; choose one so that reordering the statuses can never make them cancel tasks instead.',
         'settings_field_priorities'=> '<strong>Priorities</strong> &mdash; the priority bands shown as a coloured dot on each card. One priority is the default for new tasks.',
         'settings_card_heading' => 'Card',
         'settings_card_body'    => 'The Card tab is a set of checkboxes controlling what extra detail appears on each board and list card, so you can scan tasks without opening them: priority dot, assignee initials, team, start date, due date, a description excerpt, subtask progress, and the linked-item indicator. The task title always shows. Changes take effect the next time the board loads.',
