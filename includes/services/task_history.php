@@ -429,9 +429,13 @@ final class TaskHistory
      * (company moves, checklist overrides, calendar sync) and its checklist step changes, merged.
      *
      * @param int $taskId  the task
+     * @param bool $strict  false (the History tab): a source that cannot be read is left out. true (the REST
+     *     API): only a table Database Verification hasn't created yet is left out - any other error is thrown,
+     *     so a failed read is never answered as "no history".
+     * @param bool $steps  false leaves out the checklist step changes, for a reader who may not see checklists
      * @return array<int,array{at:string,kind:string,type:string,who:?string,actor_kind:string,from:?string,to:?string,detail:array}>
      */
-    public static function forTask(PDO $conn, int $taskId): array
+    public static function forTask(PDO $conn, int $taskId, bool $strict = false, bool $steps = true): array
     {
         $out = [];
         try {
@@ -445,7 +449,7 @@ final class TaskHistory
                           'detail' => $r['detail_json'] ? (json_decode($r['detail_json'], true) ?: []) : [],
                           'job_run_id' => $r['job_run_id'] !== null ? (int)$r['job_run_id'] : null];
             }
-        } catch (Throwable) { /* before Database Verification */ }
+        } catch (Throwable $e) { self::readFailed($e, $strict); /* before Database Verification */ }
         try {
             $s = $conn->prepare("SELECT au.*, a.full_name FROM task_audit au LEFT JOIN analysts a ON a.id = au.analyst_id
                                   WHERE au.task_id = ? ORDER BY au.id DESC LIMIT 500");
@@ -455,8 +459,8 @@ final class TaskHistory
                           'who' => $r['full_name'], 'actor_kind' => $r['analyst_id'] ? 'analyst' : ($r['source'] ?: 'system'),
                           'from' => $r['old_value'], 'to' => $r['new_value'], 'detail' => ['source' => $r['source']]];
             }
-        } catch (Throwable) { /* nothing */ }
-        try {
+        } catch (Throwable $e) { self::readFailed($e, $strict); }
+        if ($steps) try {
             $s = $conn->prepare("SELECT * FROM task_checklist_item_events WHERE task_id = ? ORDER BY id DESC LIMIT 500");
             $s->execute([$taskId]);
             foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) {
@@ -468,7 +472,7 @@ final class TaskHistory
                                        'after' => json_decode((string)$r['after_json'], true) ?: [],
                                        'after_completion' => (bool)$r['after_completion']]];
             }
-        } catch (Throwable) { /* nothing */ }
+        } catch (Throwable $e) { self::readFailed($e, $strict); }
         // GH #430: read in, not copied - comments and time entries already have a time and
         // an author. A comment is one line, never its text (that stays in Comments). A time
         // entry logged before its "time_logged" line was kept is read from the entry AS IT IS
@@ -484,7 +488,7 @@ final class TaskHistory
                           'actor_kind' => $r['analyst_id'] ? 'analyst' : 'workflow', 'from' => null, 'to' => null,
                           'detail' => ['comment_id' => (int)$r['id']]];
             }
-        } catch (Throwable) { /* nothing */ }
+        } catch (Throwable $e) { self::readFailed($e, $strict); }
         try {
             $s = $conn->prepare("SELECT te.id, te.analyst_id, te.created_datetime, te.entry_datetime, te.time_spent_minutes, a.full_name
                                    FROM task_time_entries te LEFT JOIN analysts a ON a.id = te.analyst_id
@@ -497,7 +501,7 @@ final class TaskHistory
                           'detail' => ['entry_id' => (int)$r['id'], 'minutes' => (int)$r['time_spent_minutes'],
                                        'work_date' => substr((string)$r['entry_datetime'], 0, 10), 'as_now' => true]];
             }
-        } catch (Throwable) { /* nothing */ }
+        } catch (Throwable $e) { self::readFailed($e, $strict); }
         usort($out, fn($a, $b) => strcmp((string)$b['at'], (string)$a['at']));
         return $out;
     }
@@ -505,8 +509,10 @@ final class TaskHistory
     /**
      * A description revision of a task, for the history's before / after view (GH #430) - or
      * null when it is not that task's. The caller has already checked the task is reachable.
+     *
+     * @param bool $strict  as for forTask(): only a missing table answers null; any other error is thrown
      */
-    public static function revision(PDO $conn, int $taskId, int $revisionId): ?array
+    public static function revision(PDO $conn, int $taskId, int $revisionId, bool $strict = false): ?array
     {
         try {
             $s = $conn->prepare("SELECT r.id, r.before_text, r.after_text, r.created_datetime, a.full_name
@@ -514,9 +520,21 @@ final class TaskHistory
                                   WHERE r.id = ? AND r.task_id = ?");
             $s->execute([$revisionId, $taskId]);
             $r = $s->fetch(PDO::FETCH_ASSOC);
-        } catch (Throwable) { return null; }
+        } catch (Throwable $e) { self::readFailed($e, $strict); return null; }
         return $r ? ['id' => (int)$r['id'], 'before' => $r['before_text'], 'after' => $r['after_text'],
                      'at' => $r['created_datetime'], 'who' => $r['full_name']] : null;
+    }
+
+    /**
+     * A history source could not be read. Not strict: leave it out, as the History tab always has.
+     * Strict: only a missing table (before Database Verification) is left out; anything else is thrown.
+     */
+    private static function readFailed(Throwable $e, bool $strict): void
+    {
+        if (!$strict) return;
+        require_once __DIR__ . '/../db_errors.php';
+        if ($e instanceof PDOException && dbErrorIsMissingTable($e)) return;
+        throw $e;
     }
 
     /** An analyst's display name, or null. */
