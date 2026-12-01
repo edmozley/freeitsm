@@ -81,7 +81,7 @@ $sidebarHoverClass = $sidebarMode === 'hover' ? ' sidebar-hover' : '';
             <div class="sidebar-section">
                 <h3><?php echo htmlspecialchars(t('knowledge.sidebar.search_heading')); ?></h3>
                 <div class="search-box">
-                    <input type="text" id="articleSearch" placeholder="<?php echo htmlspecialchars(t('knowledge.sidebar.search_placeholder')); ?>" onkeyup="debounceSearch()">
+                    <input type="text" id="articleSearch" placeholder="<?php echo htmlspecialchars(t('knowledge.sidebar.search_placeholder')); ?>" onkeyup="debounceSearch(event)">
                 </div>
             </div>
             <!-- Folders. One tree and one list is what Explorer actually is;
