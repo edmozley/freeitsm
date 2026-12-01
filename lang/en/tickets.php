@@ -169,6 +169,9 @@ return [
         // #149. Your own analyst folder, pinned to the top of the Analyst
         // grouping under this name instead of your own.
         'my_tickets'       => 'My tickets',
+        // GH #497: an analyst who cannot open Tickets but still holds some.
+        'no_access'        => 'no Tickets access',
+        'no_access_hint'   => 'This analyst cannot open the Tickets module, so the tickets here cannot be worked. Move them to someone who can, or give the analyst Tickets access.',
         // Discussion #292: the collapsed column's buttons. [ does the same.
         'show'             => 'Show folders',
         'hide'             => 'Hide folders',
