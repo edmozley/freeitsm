@@ -37,7 +37,7 @@ const original = [
 ];
 let articles, currentArticle, kbAnchorId, kbFocusId;
 const kbSelected = new Set();
-const formatDate = () => '', renderCardTags = () => '', kbFolderLabel = () => '';
+const formatDate = () => '', renderCardTags = () => '', kbFolderLabel = () => '', kbListIsMixed = () => false, kbStateBadges = () => '', kbCardPerson = () => '', kbTreeCollapsed = new Set();
 const renderBreadcrumb = () => {};
 let requests, refreshes, toasts, views, opened, confirmOptions, confirmAnswer, responseMode, shortcutAction;
 const showConfirm = async options => { confirmOptions = options; return await confirmAnswer; };

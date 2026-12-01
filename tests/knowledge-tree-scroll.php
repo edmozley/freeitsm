@@ -15,7 +15,8 @@ if ($source === false) throw new RuntimeException('Cannot read the Knowledge scr
 $code = '';
 foreach (['selectFolder', 'loadArticles', 'loadFolders', 'renderArticleList', 'renderTreeLayout',
           'renderFolderTree', 'folderChildren', 'folderTotal', 'renderFolderPicker', 'renderBreadcrumb',
-          'folderPath', 'syncArticleUrl', 'showView', 'escapeHtml', 'jsAttr'] as $name) {
+          'folderPath', 'syncArticleUrl', 'showView', 'escapeHtml', 'jsAttr',
+          'kbTreeExpandTo', 'kbRedrawTree', 'kbSaveTreeCollapsed', 'kbHighlightSidebarFolder'] as $name) {
     if (!preg_match('/^(?:async )?function ' . preg_quote($name, '/') . '\([^\n]*\).*?^\}/ms', $source, $match)) {
         throw new RuntimeException('Cannot find Knowledge function: ' . $name);
     }
@@ -36,6 +37,7 @@ let activeFolder = '1', kbLayout = 'tree', kbArticlesLoaded = true, kbFoldersSet
 let kbCanManagePerms = false, kbRootArticleCount = 1, isRecycleBinView = false;
 let currentArticle = null, articleEditor = null, kbListNeedsReload = false, activeTagFilters = [];
 const kbEditorIsFullScreen = () => false, kbSelectBox = () => '', kbRenderSelection = () => {};
+const kbTreeCollapsed = new Set();   // GH #464: every folder open, as the tree starts
 const fixtureFolders = Array.from({length: 80}, (_, i) => ({
     id: i + 1, parent_id: null, name: 'ZZ Folder ' + (i + 1), article_count: 1, inherits: 1
 }));

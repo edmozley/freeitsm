@@ -395,6 +395,7 @@ $translationNamespaces = ['common', 'knowledge'];
                         </div>
                         <p class="help-note"><?php echo htmlspecialchars(t('knowledge.help.folders_views_note')); ?></p>
                         <p class="help-note"><?php echo htmlspecialchars(t('knowledge.help.folders_resize_note')); ?></p>
+                        <p class="help-note"><?php echo htmlspecialchars(t('knowledge.help.folders_badges_note')); ?></p>
                     </div>
 
                     <div class="help-subsection">
@@ -652,6 +653,10 @@ $translationNamespaces = ['common', 'knowledge'];
                         <div class="help-card row">
                             <div class="help-card-icon plain">&#8943;</div>
                             <div><strong><?php echo htmlspecialchars(t('knowledge.help.tip8_title')); ?></strong><br><?php echo htmlspecialchars(t('knowledge.help.tip8_desc')); ?></div>
+                        </div>
+                        <div class="help-card row">
+                            <div class="help-card-icon plain">&#128209;</div>
+                            <div><strong><?php echo htmlspecialchars(t('knowledge.help.tip9_title')); ?></strong><br><?php echo htmlspecialchars(t('knowledge.help.tip9_desc')); ?></div>
                         </div>
                     </div>
                 </div>

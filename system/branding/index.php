@@ -653,7 +653,10 @@ $translationNamespaces = ['common', 'system'];
                     &nbsp;·&nbsp; <code>{{title}}</code> <?php echo htmlspecialchars(t('system.branding.token_title')); ?>
                     &nbsp;·&nbsp; <code>{{author}}</code> <?php echo htmlspecialchars(t('system.branding.token_author')); ?>
                     &nbsp;·&nbsp; <code>{{version}}</code> <?php echo htmlspecialchars(t('system.branding.token_version')); ?>
-                    &nbsp;·&nbsp; <code>{{modified}}</code> <?php echo htmlspecialchars(t('system.branding.token_modified')); ?><br>
+                    &nbsp;·&nbsp; <code>{{modified}}</code> <?php echo htmlspecialchars(t('system.branding.token_modified')); ?>
+                    &nbsp;·&nbsp; <code>{{page}}</code> <?php echo htmlspecialchars(t('system.branding.token_page')); ?>
+                    &nbsp;·&nbsp; <code>{{pages}}</code> <?php echo htmlspecialchars(t('system.branding.token_pages')); ?><br>
+                    <?php echo htmlspecialchars(t('system.branding.tokens_where')); ?><br>
                     <?php echo htmlspecialchars(t('system.branding.tokens_example_prefix')); ?> <code>Author: {{author}}</code> <?php echo htmlspecialchars(t('system.branding.tokens_example_suffix')); ?> <em><?php echo htmlspecialchars(t('system.branding.tokens_example_render')); ?></em>.
                 </div>
             </div>

@@ -43,6 +43,23 @@ if (isset($_SESSION['analyst_id'])) {
     }
 }
 $sidebarHoverClass = $sidebarMode === 'hover' ? ' sidebar-hover' : '';
+
+// GH #478: the table of contents beside a long article - a personal choice (Knowledge ->
+// Settings -> Left panel), on unless switched off. GH #481: who a card or row names -
+// the install's choice (Knowledge -> Settings -> Display), the author unless changed.
+$kbShowToc = true;
+$kbListPerson = 'author';
+try {
+    $kbPrefConn = connectToDatabase();
+    $kbTocStmt = $kbPrefConn->prepare("SELECT preference_value FROM user_preferences WHERE analyst_id = ? AND preference_key = 'knowledge_article_toc' LIMIT 1");
+    $kbTocStmt->execute([(int)$_SESSION['analyst_id']]);
+    $kbShowToc = $kbTocStmt->fetchColumn() !== 'hide';
+    $kbPersonStmt = $kbPrefConn->query("SELECT setting_value FROM system_settings WHERE setting_key = 'knowledge_list_person'");
+    $kbPersonVal = (string)$kbPersonStmt->fetchColumn();
+    if (in_array($kbPersonVal, ['author', 'owner', 'both'], true)) $kbListPerson = $kbPersonVal;
+} catch (Exception $e) {
+    // Non-fatal - the defaults above are today's behaviour
+}
 ?>
 <!DOCTYPE html>
 <html lang="<?php echo htmlspecialchars(I18n::getLocale()); ?>" data-theme="<?php echo htmlspecialchars(Theme::active()); ?>" data-theme-mode="<?php echo htmlspecialchars(Theme::mode()); ?>">
@@ -53,7 +70,7 @@ $sidebarHoverClass = $sidebarMode === 'hover' ? ' sidebar-hover' : '';
     <title><?php echo htmlspecialchars(pageTitle('knowledge')); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=29">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=97">
-    <link rel="stylesheet" href="../assets/css/knowledge.css?v=35">
+    <link rel="stylesheet" href="../assets/css/knowledge.css?v=36">
     <link rel="stylesheet" href="../assets/css/domain-links.css?v=1">
     <link rel="stylesheet" href="../assets/css/project-links.css?v=1">
     <!-- Prism.js for code syntax highlighting -->
@@ -67,7 +84,7 @@ $sidebarHoverClass = $sidebarMode === 'hover' ? ' sidebar-hover' : '';
     <script src="../assets/js/money.js?v=1"></script>
     <script src="../assets/js/tinymce/tinymce.min.js?v=8.10.2"></script>
     <!-- Mobile-friendly overrides (LAYER 17). Linked LAST so its @media rules win ties against knowledge.css. -->
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=200">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=203">
 </head>
 <body>
     <?php include 'includes/header.php'; ?>
@@ -590,13 +607,14 @@ $sidebarHoverClass = $sidebarMode === 'hover' ? ' sidebar-hover' : '';
     <script>window.API_BASE = '../api/knowledge/';</script>
     <!-- The organisation's own logo for the PDF, or null - never FreeITSM's (GH #254). -->
     <script>window.KB_PDF_LOGO = <?php echo json_encode(brandingCustomLogoUrl()); ?>;</script>
+    <script>window.KB_SHOW_TOC = <?php echo $kbShowToc ? 'true' : 'false'; ?>; window.KB_LIST_PERSON = <?php echo json_encode($kbListPerson); ?>;   // GH #478, #481</script>
     <script>window.KB_SHOW_DOMAINS = <?php echo $showDomains ? 'true' : 'false'; ?>; window.KB_SHOW_PROJECTS = <?php echo analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id'], 'projects') ? 'true' : 'false'; ?>; window.KB_BASE = <?php echo json_encode(BASE_URL); ?>; window.KB_SHOW_DIAGRAMS = <?php echo analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id'], 'network-mapper') ? 'true' : 'false'; ?>;   // GH #433
         window.KB_CAN_FILES = <?php echo (moduleIsEnabled(connectToDatabase(), 'files') && analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id'], 'files')) ? 'true' : 'false'; ?>;   // GH #424: Insert picture from Files</script>
     <script src="../assets/js/domain-links.js?v=2"></script>
     <script src="../assets/js/project-links.js?v=1"></script>
     <script src="../assets/js/safe-html.js?v=4"></script>   <!-- article bodies are cleaned before display -->
     <script src="../assets/js/kb-article-link-picker.js?v=1"></script>
-    <script src="../assets/js/knowledge.js?v=87"></script>
+    <script src="../assets/js/knowledge.js?v=88"></script>
     <!-- Prism.js for code syntax highlighting when viewing articles -->
     <script src="../assets/js/vendor/prism.min.js?v=1.30.0"></script>
     <script src="../assets/js/vendor/prism-powershell.min.js"></script>

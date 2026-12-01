@@ -60,6 +60,12 @@ return [
         'unfiled'      => 'Not in a folder',
         'create_first' => 'Create your first article',
         'by'           => 'By {name}',
+        // GH #481: the owner on a card or row, and the badges beside Draft.
+        'owner'        => 'Owner: {name}',
+        'badge_review_overdue' => 'Review overdue',
+        'badge_review_soon'    => 'Review due soon',
+        'badge_customer'       => 'Customers',
+        'badge_public'         => 'Public',
         'error_loading'=> 'Error loading articles',
         'failed_load'  => 'Failed to load articles',
     ],
@@ -81,6 +87,28 @@ return [
         'views'     => 'Views: {count}',
         // GH #474: the viewer window's title for a picture with no alt text.
         'picture'   => 'Picture {n}',
+        // GH #478: where the article is filed, who looks after it, when it is due for review, who can read it.
+        'crumbs_label'   => 'Folder',
+        'owner'          => 'Owner: {name}',
+        'review_due'     => 'Review by {date}',
+        'review_overdue' => 'Review overdue since {date}',
+        'audience'       => 'Audience: {audience}',
+        'audience_internal' => 'Analysts only',
+        'audience_customer' => 'Customers',
+        'audience_public'   => 'Public',
+    ],
+
+    // GH #478: the table of contents beside (or above) a long article.
+    'toc' => [
+        'title' => 'Contents',
+    ],
+
+    // GH #464: folding folders in the Tree layout.
+    'tree' => [
+        'collapse_all' => 'Collapse all',
+        'expand_all'   => 'Expand all',
+        'collapse'     => 'Collapse {name}',
+        'expand'       => 'Expand {name}',
     ],
 
     'share' => [
@@ -89,6 +117,9 @@ return [
         'email'      => 'Email (Link + PDF)',
         'copy_manually' => 'Your browser would not copy this automatically. Here is the link:',
         'pdf_picture_missing' => 'Picture not available',   // GH #423: a picture the PDF export could not read
+        // GH #493: the PDF's {{version}} token and its page counter.
+        'pdf_version' => 'Version {n}',
+        'pdf_page_of' => 'Page {page} of {pages}',
     ],
 
     'bulk' => [
@@ -443,6 +474,12 @@ return [
         'browse_panel_title'     => 'In the left panel',
         'browse_panel_desc'      => 'The folder tree sits in the panel on the left, and the main list shows every article until you pick one. This is the default.',
         'browse_explorer_title'  => 'In the main pane',
+        // GH #478: the table of contents beside a long article.
+        'toc_heading'            => 'Table of contents',
+        'toc_show_title'         => 'Show for long articles',
+        'toc_show_desc'          => 'An article with three or more headings gets a list of them - beside the text on a wide screen, folded above it on a narrow one. Click a heading to jump to it.',
+        'toc_hide_title'         => 'Hide',
+        'toc_hide_desc'          => 'Articles show only their text, at full width.',
         'browse_explorer_desc'   => 'Folders come out of the left panel, freeing it up, and you browse in the main list instead - folders first, then articles, with a trail across the top. Closer to a file explorer.',
         'tab_permissions'        => 'Folder permissions',
         'perm_model_heading'     => 'How folder permissions apply',
@@ -520,7 +557,7 @@ return [
         'recycle_days_help'  => 'Set to 0 to keep archived articles indefinitely. Range: 0-999 days. Default: 30.',
 
         'left_panel_heading' => 'Left panel',
-        'left_panel_intro'   => 'Choose how the search + tag-filter sidebar on the main Knowledge page behaves. Saved per analyst.',
+        'left_panel_intro'   => 'How the main Knowledge page behaves for you: the search and tag-filter sidebar, where you browse folders, and the contents list beside long articles. Saved per analyst.',
         'visibility'         => 'Visibility',
         'always_title'       => 'Always visible',
         'always_desc'        => 'The sidebar stays pinned open at 280px. Good when you want search and tag filters one click away.',
@@ -602,6 +639,16 @@ return [
         'reviews_unowned_nobody' => 'Nobody',
         'reviews_unowned_help'   => 'Also used when an article\'s owner has left (is no longer active). The notification gives a count, not titles, and the Review page shows each person only the articles they may read.',
         'reviews_job_note'       => 'Sent by the "Knowledge review reminders" background job (Reporting - System logs - Background jobs). Each person can switch these notifications off in their Preferences.',
+
+        // GH #481: Settings -> Display, who article cards and rows name.
+        'tab_display'            => 'Display',
+        'display_heading'        => 'Article lists',
+        'display_intro'          => 'Who the List and Cards layouts name on each article. For everyone who uses Knowledge.',
+        'display_person_label'   => 'Name on each card and row',
+        'display_person_author'  => 'The author',
+        'display_person_owner'   => 'The owner (or the author when there is no owner)',
+        'display_person_both'    => 'The author and the owner',
+        'display_person_help'    => 'The author is whoever wrote or imported the article; the owner is the person who keeps it up to date, set in the editor. After an import every article has the same author, so the owner is usually the more useful name.',
 
         // GH #417: Settings -> Images, the largest image the REST API accepts.
         'tab_images' => 'Images',
@@ -731,11 +778,13 @@ return [
         'folders_view_cards'   => 'Cards',
         'folders_view_cards_desc' => 'A grid of tiles showing title, author, date and tags. Best for scanning a folder you already know.',
         'folders_view_tree'    => 'Tree',
-        'folders_view_tree_desc'  => 'The whole shape at once, folders and documents together, sorted by name with folders above documents. Best for finding out how the knowledge base is arranged.',
+        'folders_view_tree_desc'  => 'The whole shape at once, folders and documents together, sorted by name with folders above documents. Best for finding out how the knowledge base is arranged. The arrow beside a folder folds it away; Collapse all and Expand all sit above the tree, and your browser remembers what you folded.',
         'folders_view_details' => 'Details',
         'folders_view_details_desc' => 'A table of name, author, modified date and tags, like the details view in a file browser. Best for spotting what has not been touched in a while.',
         'folders_views_note' => 'Your choice of view is remembered per person, so it is still there next time you come back. It is not shared with anyone else.',
         'folders_resize_note' => 'Need more room for long folder names? Drag the edge between the folder panel and the articles to make the panel wider or narrower, or click the edge and use the Left and Right arrow keys. The width is remembered in this browser.',
+        // GH #481
+        'folders_badges_note' => 'Beside an article\'s title you may see Draft, Review overdue, Review due soon (within 30 days), Customers or Public. When a list holds articles from more than one folder - a search or a tag filter - each one shows its folder path. Whether articles are labelled with the author, the owner or both is set in Knowledge - Settings - Display.',
 
         'folders_home_heading' => 'Home, breadcrumbs and searching',
         'folders_home' => '<strong>Home shows the top level only</strong> &mdash; what is filed at the top, plus the folders themselves. It does not list everything you own, any more than opening a disk lists every file on it. That is why filing a document makes it leave Home: it has gone somewhere.',
@@ -898,7 +947,7 @@ return [
         'sharing_heading' => 'Sharing & export',
         'sharing_intro'   => 'Knowledge is most valuable when it reaches the people who need it. The sharing features make it easy to get articles to colleagues, end users, or external stakeholders without requiring them to log into the system.',
         'sharing_step1'   => '<strong>Share Link</strong> &mdash; generates a direct link to the article. Send it to a colleague in chat or paste it into a ticket. Anyone with access to the knowledge base can open it.',
-        'sharing_step2'   => '<strong>Export as PDF</strong> &mdash; converts the article to a clean PDF document. Ideal for sending to people outside the system, including in support emails or attaching to change requests.',
+        'sharing_step2'   => '<strong>Export as PDF</strong> &mdash; converts the article to a clean PDF document. Ideal for sending to people outside the system, including in support emails or attaching to change requests. Every page carries the header and footer set in <strong>System &rarr; Branding</strong> (your logo, the title, the author and so on) and is numbered &ldquo;Page 1 of 3&rdquo;.',
         'sharing_step3'   => '<strong>Email (Link + PDF)</strong> &mdash; opens your email client with both the link and a PDF attachment pre-loaded. This gives the recipient the option to read online or offline.',
         'sharing_note'    => 'All sharing options are accessed from the <strong>Share</strong> dropdown button when viewing an article. Click the share icon to reveal the three options above.',
         'sharing_link_opens' => 'Opening an article link - a shared one, or a link from one article to another - takes you straight to the article with its own folder selected, so <strong>Back to list</strong> shows the articles filed beside it. Opening an article from the list or from search results keeps your place.',
@@ -922,5 +971,8 @@ return [
         'tip7_desc'    => 'A picture in an article opens enlarged in the same viewer Files uses, with zoom, and the arrow keys step through the article\'s other pictures. Esc closes it and you are back where you were.',
         'tip8_title'   => 'Edit and Share up front, the rest under ...',
         'tip8_desc'    => 'Above an article, Edit and Share are always there. Move, History, Permissions and Archive are in the ... menu - Archive last, so the button that removes an article is never the one beside Edit.',
+        // GH #478
+        'tip9_title'   => 'Finding your way in a long article',
+        'tip9_desc'    => 'Above the title is the folder the article lives in - click any part to open that folder. Under it: the owner to ask, when it is due for review (marked when overdue) and who can read it. An article with three or more headings gets a contents list beside it; switch that off under Settings - Left panel if you prefer the full width.',
     ],
 ];

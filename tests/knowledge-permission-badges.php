@@ -34,7 +34,7 @@ window.t = key => key;
 let activeFolder = '', kbLayout = 'cards', kbArticlesLoaded = true, kbCanManagePerms = false;
 let kbDetailsSort = {col: 'title', dir: 1};
 const kbSelectBox = () => '', kbRowIsShortcut = () => false, formatDate = () => '';
-const renderCardTags = () => '', kbFolderLabel = () => '';
+const renderCardTags = () => '', kbFolderLabel = () => '', kbListIsMixed = () => false, kbStateBadges = () => '', kbCardPerson = () => '', kbTreeCollapsed = new Set();
 const renderBreadcrumb = () => {}, kbRenderSelection = () => {};
 const cases = [
     {label: 'inherited restricted', inherits: 1, restricted: 1, own: false},

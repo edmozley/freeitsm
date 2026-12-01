@@ -76,6 +76,8 @@ return [
         'email' => 'Correo (enlace + PDF)',
         'copy_manually' => 'Su navegador no ha permitido copiarlo automáticamente. Aquí tiene el enlace:',
         'pdf_picture_missing' => 'Imagen no disponible',   // GH #423: a picture the PDF export could not read
+        'pdf_version' => 'Versión {n}',   // GH #493
+        'pdf_page_of' => 'Página {page} de {pages}',
     ],
     'bulk' => [
         'select_title' => 'Seleccionar este artículo',

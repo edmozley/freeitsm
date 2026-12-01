@@ -26,7 +26,7 @@ $html = '<!doctype html><html><body><div class="knowledge-container">'
     . '<div id="articleEditorView"><input id="draft" value="ZZ unsaved draft"></div>'
     . '</div><pre id="result">RUNNING</pre><script>'
     . 'let activeFolder="", currentArticle={id:7}, isRecycleBinView=false, articleEditor=null, activeTagFilters=[], searchTimeout=null, searched=[];'
-    . 'const kbEditorIsFullScreen=()=>false;'
+    . 'const kbEditorIsFullScreen=()=>false, kbHighlightSidebarFolder=()=>{};'
     . 'function loadArticles(q){ searched.push(q); }'
     . $functions . '</script>' . <<<'HTML'
 <script>

@@ -769,6 +769,10 @@ return [
         'token_author'   => "the author's name",
         'token_version'  => 'the version label',
         'token_modified' => 'the last-modified date',
+        // GH #493: Knowledge article PDFs use these slots too, page by page.
+        'token_page'     => 'the page number',
+        'token_pages'    => 'the number of pages',
+        'tokens_where'   => 'Used on Network Mapper diagrams and on Knowledge article PDFs. A PDF shows "Page 1 of 3" in the footer on its own, in the first empty footer box, unless a box already uses {{page}}.',
         'tokens_example_prefix' => 'Mix tokens with plain text — e.g.',
         'tokens_example_suffix' => 'renders as',
         'tokens_example_render' => 'Author: Ed Mozley',

@@ -1071,8 +1071,8 @@ return [
         'tier'     => 'extra',
         'category' => 'look',
         'title'    => 'Header and footer for exports',
-        'what'     => 'The default left, centre and right header and footer text on branded output such as diagrams, with tokens like {{title}} and {{author}}.',
-        'why'      => 'Every exported diagram carries the same logo, title, author and version layout without setting it up each time.',
+        'what'     => 'The default left, centre and right header and footer text on branded output - Network Mapper diagrams and Knowledge article PDFs - with tokens like {{title}}, {{author}} and {{page}}.',
+        'why'      => 'Every exported diagram and article PDF carries the same logo, title, author and page layout without setting it up each time.',
         'done'     => 'At least one saved export header or footer slot has text in it.',
         'link'     => 'system/branding/',
         'check'    => ['any', [

@@ -37,7 +37,7 @@ $html = '<!doctype html><html><body><input id="articleSearch" value="">'
     . 'function loadArticles(){ loads++; articles = kbLayout==="tree" ? EVERY.slice() : TOP.slice(); return Promise.resolve(); }'
     . 'function renderArticleList(){ drawn = articles.map(a=>a.id).join(","); }'
     . 'window.fetch=()=>Promise.resolve({}); window.t=(k,p)=>k; const renderBreadcrumb=()=>{}, escapeHtml=s=>String(s), jsAttr=s=>JSON.stringify(String(s)),'
-    . ' kbSelectBox=()=>"<span></span>", kbRowIsShortcut=()=>false, formatDate=d=>String(d||"");'
+    . ' kbSelectBox=()=>"<span></span>", kbRowIsShortcut=()=>false, kbStateBadges=()=>"", formatDate=d=>String(d||"");'
     . $layout . '</script>' . <<<'HTML'
 <script>
 const checks=[], check=(label,pass,detail)=>checks.push({label,pass:!!pass,detail});

@@ -107,6 +107,14 @@ return [
             'setting_keys' => ['knowledge_review_reminders', 'knowledge_review_warn_days', 'knowledge_review_unowned_to'],
         ],
         [
+            // GH #481: who an article card or list row names - the author (default), the owner, or both.
+            'id'           => 'display',
+            'cap'          => capKey(Cap::KNOWLEDGE_MANAGE),
+            'label_key'    => 'knowledge.settings.tab_display',
+            'grant'        => 'Choose whether article cards and rows name the author, the owner or both',
+            'setting_keys' => ['knowledge_list_person'],
+        ],
+        [
             'id'        => 'left-panel',
             'cap'       => null,
             'label_key' => 'knowledge.settings.tab_left_panel',

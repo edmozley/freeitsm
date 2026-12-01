@@ -14,7 +14,7 @@ $html = '<!doctype html><meta charset="utf-8"><div id="kbFolderTree"></div>'
 window.t = key => key;
 const API_BASE = '../api/knowledge/';
 let kbFolders = [{id: 7, parent_id: 3}], kbFoldersSettled = true, kbRootArticleCount = 0;
-let kbCanManagePerms = false, activeFolder = '7', activeTagFilters = [4], isRecycleBinView = false;
+let currentArticle = null, kbCanManagePerms = false, activeFolder = '7', activeTagFilters = [4], isRecycleBinView = false;
 const articles = [], requests = [], refreshes = [], notifications = [];
 let responseMode = 'success';
 const showToast = (key, kind) => notifications.push(kind);

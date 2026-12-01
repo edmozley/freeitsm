@@ -29,7 +29,7 @@ $html = '<!doctype html><html><body>'
     . '<div id="articleEditorView"><input id="draft" value="ZZ unsaved draft"></div>'
     . '</div><pre id="result">RUNNING</pre><script>'
     . 'let activeFolder="", currentArticle={id:7}, isRecycleBinView=false, articleEditor=null, activeTagFilters=[], kbLayout="cards";'
-    . 'const kbEditorIsFullScreen=()=>false, renderFolderTree=()=>{}, loadFolders=()=>{};'
+    . 'const kbEditorIsFullScreen=()=>false, renderFolderTree=()=>{}, loadFolders=()=>{}, kbHighlightSidebarFolder=()=>{};'
     . 'function loadArticles(){ document.getElementById("articleList").textContent="Folder "+activeFolder; }'
     . $navigation . '</script>' . <<<'HTML'
 <script>

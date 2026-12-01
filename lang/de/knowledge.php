@@ -76,6 +76,8 @@ return [
         'email' => 'E-Mail (Link + PDF)',
         'copy_manually' => 'Ihr Browser hat das automatische Kopieren verhindert. Hier ist der Link:',
         'pdf_picture_missing' => 'Bild nicht verfügbar',   // GH #423: a picture the PDF export could not read
+        'pdf_version' => 'Version {n}',   // GH #493
+        'pdf_page_of' => 'Seite {page} von {pages}',
     ],
     'bulk' => [
         'select_title' => 'Diesen Artikel auswählen',

@@ -5054,7 +5054,8 @@
         if (!text) return '';
         let html = '';
         let pos = 0;
-        const re = /\{\{(title|author|version|modified|logo)\}\}/g;
+        // {{page}} / {{pages}} (GH #493) number the pages of a Knowledge PDF; a diagram is one page.
+        const re = /\{\{(title|author|version|modified|logo|page|pages)\}\}/g;
         let m;
         while ((m = re.exec(text)) !== null) {
             html += escapeHtml(text.slice(pos, m.index));
@@ -5063,6 +5064,8 @@
                 case 'author':   html += escapeHtml(ctx.author); break;
                 case 'version':  html += escapeHtml(ctx.version); break;
                 case 'modified': html += escapeHtml(ctx.modified); break;
+                case 'page':
+                case 'pages':    html += '1'; break;
                 case 'logo':
                     if (ctx.logoUrl) {
                         html += '<img src="' + escapeAttr(ctx.logoUrl) + '" alt="" class="nm-brand-logo">';

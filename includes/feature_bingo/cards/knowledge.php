@@ -350,4 +350,17 @@ return [
         'link'     => 'knowledge/settings/',
         'check'    => ['setting', 'knowledge_review_reminders', 'in', ['daily', 'weekly']],
     ],
+    [
+        // GH #481: cards and rows name the owner - the person to ask - not only the author.
+        'id'       => 'knowledge.list_shows_owner',
+        'module'   => 'knowledge',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'Show article owners in the list',
+        'what'     => 'Knowledge > Settings > Display makes article cards and rows name the owner (or the author and the owner) instead of only the author.',
+        'why'      => 'After an import every article has the same author. The owner is the person who keeps an article up to date, so it is the name a reader needs.',
+        'done'     => 'Cards and rows name the owner, or both.',
+        'link'     => 'knowledge/settings/',
+        'check'    => ['setting', 'knowledge_list_person', 'in', ['owner', 'both']],
+    ],
 ];
