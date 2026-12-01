@@ -4557,7 +4557,7 @@ async function stopRecurrence() {
  * which carries the overdue colouring this input cannot.
  */
 /**
- * One subtask row in the task window: drag handle, tick box, priority, title,
+ * One subtask row in the task window: drag handle, tick box, ID, priority, title,
  * who has it, then Start and Due as columns that line up down the list.
  *
  * The dates are always editable in place. Changing one saves just that field
@@ -4596,6 +4596,7 @@ function subtaskRowHtml(s) {
                onclick="event.stopPropagation()"
                onchange="toggleSubtask(${s.id}, this.checked)">
         <span class="subtask-name">
+            <span class="task-card-id">#${s.id}</span>
             ${priorityHtml}
             <span class="subtask-title ${s.status_is_closed ? 'completed' : ''}">${esc(s.title)}</span>
         </span>

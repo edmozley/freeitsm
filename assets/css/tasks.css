@@ -2520,6 +2520,8 @@ body.module-read-only .tp-remove { display: none !important; }
     gap: 6px;
     min-width: 0;
 }
+/* The subtask's ID, styled as on the board card; the row's gap does the spacing. */
+.subtask-name .task-card-id { margin-right: 0; flex: none; }
 .subtask-item .subtask-assignee { max-width: none; }
 .subtask-handle {
     color: var(--text-faint, #bbb);
