@@ -642,7 +642,7 @@ function renderDetailsLayout() {
             <span class="kb-details-name">📁 ${escapeHtml(f.name)}${Number(f.inherits) === 0 ? ' 🔒' : ''}</span>
             <span class="kb-details-author">—</span>
             <span class="kb-details-date">—</span>
-            <span class="kb-details-tags">${f.article_count}</span>
+            <span class="kb-details-tags">${folderTotal(f)}</span>
         </div>`).join('');
 
     const articleRows = rows.map(a => `
@@ -717,7 +717,7 @@ function renderTreeLayout() {
                      oncontextmenu="kbContextMenu(event, 'folder', ${f.id}, ${jsAttr(f.name)})">
                     <span class="kb-tree-icon">📁</span>
                     <span class="kb-tree-label">${escapeHtml(f.name)}${Number(f.inherits) === 0 ? ' 🔒' : ''}</span>
-                    <span class="kb-folder-count">${f.article_count}</span>
+                    <span class="kb-folder-count">${folderTotal(f)}</span>
                 </div>`;
             // ⚠️ SUBFOLDERS BEFORE DOCUMENTS. This was the other way round, so a
             // folder's articles came first and its subfolders appeared below
@@ -892,6 +892,15 @@ function folderChildren(parent) {
 }
 
 /**
+ * A folder's count: its own articles plus those in every subfolder (GH #472). article_count is the
+ * folder's own; a folder holding only subfolders showed 0. Adds up the folders this analyst may see,
+ * as kbFolders already leaves out the rest.
+ */
+function folderTotal(folder) {
+    return folderChildren(folder.id).reduce((n, child) => n + folderTotal(child), folder.article_count);
+}
+
+/**
  * Draws the folder tree in the left panel, with "All articles" at the top as a drop target and a key
  * button on each folder for those who can manage permissions.
  */
@@ -929,7 +938,7 @@ function renderFolderTree(rootCount) {
                           oncontextmenu="kbContextMenu(event, 'folder', ${f.id}, ${jsAttr(f.name)})">
                         <span class="kb-folder-name" onclick="selectFolder('${f.id}')">${escapeHtml(f.name)}${ownPermissions ? ' 🔒' : ''}</span>
                         ${manage}
-                        <span class="kb-folder-count">${f.article_count}</span>
+                        <span class="kb-folder-count">${folderTotal(f)}</span>
                      </div>`;
             walk(f.id, depth + 1);
         }
@@ -1365,8 +1374,8 @@ function renderFolderRows() {
             <div class="article-card-title">📁 ${escapeHtml(f.name)}${Number(f.inherits) === 0 ? ' 🔒' : ''}</div>
             <div class="article-card-meta">
                 <div class="article-card-info">
-                    <span>${f.article_count} ${escapeHtml(window.t(
-                        f.article_count === 1 ? 'knowledge.folders.item_one' : 'knowledge.folders.items'))}</span>
+                    <span>${folderTotal(f)} ${escapeHtml(window.t(
+                        folderTotal(f) === 1 ? 'knowledge.folders.item_one' : 'knowledge.folders.items'))}</span>
                 </div>
             </div>
         </div>`).join('');

@@ -24,6 +24,7 @@ function knowledgeLinkSource(string $source, string $start, string $end): string
 
 $navigation = knowledgeLinkSource($source, 'async function loadFolders() {', '/** Children of')
     . knowledgeLinkSource($source, 'function folderChildren(parent) {', '/**')
+    . knowledgeLinkSource($source, 'function folderTotal(folder) {', '/**')
     . knowledgeLinkSource($source, 'function renderFolderTree(rootCount) {', '/** Fill the editor')
     . knowledgeLinkSource($source, "async function loadArticles(search = '', tagIds = []) {", '// Render tag filters')
     . knowledgeLinkSource($source, 'async function viewArticle(articleId) {', '// Render article detail')
