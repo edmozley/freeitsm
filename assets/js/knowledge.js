@@ -900,9 +900,9 @@ function kbPrompt(title, value) {
 
     return new Promise(resolve => {
         kbPromptResolve = resolve;
+        // Esc is the page-wide dialog handler's (GH #476): it clicks this dialog's Cancel.
         input.onkeydown = (e) => {
             if (e.key === 'Enter') { e.preventDefault(); kbPromptAccept(); }
-            if (e.key === 'Escape') { e.preventDefault(); kbPromptCancel(); }
         };
     });
 }
