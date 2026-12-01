@@ -1818,7 +1818,21 @@ class WorkflowEngine
                 'args'        => [
                     'ticket_id'  => $ticketIdArg,
                     'mailbox_id' => ['type' => 'lookup', 'label' => 'Send from (needed when there is no ticket)', 'lookup' => 'mailbox'],
-                    'to'         => ['type' => 'text', 'label' => 'To (blank = ticket requester)', 'supports_vars' => true],
+                    'to'         => ['type' => 'text', 'label' => 'To (blank = ticket requester, or only the team when one is chosen below)', 'supports_vars' => true],
+                    // GH #502: the members of a team - the ticket's, or one chosen here. Empty =
+                    // no team, which is every action saved before this existed.
+                    'team_mode'  => ['type' => 'select', 'label' => 'Also send to a team', 'options' => [
+                        ['value' => '',       'label' => 'No team'],
+                        ['value' => 'ticket', 'label' => 'The members of the ticket\'s team'],
+                        ['value' => 'team',   'label' => 'The members of the team chosen below'],
+                    ]],
+                    'team_id'    => ['type' => 'lookup', 'label' => 'Team (for "the team chosen below")', 'lookup' => 'team'],
+                    // Where opinions differ: one email everyone sees (replies stay in one thread)
+                    // or a separate copy each (nobody sees who else got it).
+                    'team_send'  => ['type' => 'select', 'label' => 'Send the team', 'options' => [
+                        ['value' => '',     'label' => 'One email to everyone'],
+                        ['value' => 'each', 'label' => 'A separate email to each person'],
+                    ]],
                     'subject'    => ['type' => 'text', 'label' => 'Subject', 'required' => true, 'supports_vars' => true],
                     'body'       => ['type' => 'textarea', 'label' => 'Body', 'required' => true, 'supports_vars' => true],
                 ],
@@ -3869,7 +3883,11 @@ class WorkflowEngine
             $ticketRef = (string)($merge['ticket_reference'] ?? '');
         }
 
-        $recipient = $to !== '' ? $to : (string)($merge['requester_email'] ?? '');
+        // GH #502: who gets it, and in how many sends - see sendEmailRecipients().
+        $rcpt = self::sendEmailRecipients($conn, $args, $payload, (int)$ticketId, $to, (string)($merge['requester_email'] ?? ''));
+        if (isset($rcpt['skip'])) return ['skipped' => true, 'reason' => $rcpt['skip']];
+        $recipient = $rcpt['recipient'];
+        $batches   = $rcpt['batches'];
         if ($recipient === '') {
             throw new Exception($ticketId
                 ? 'No recipient (and ticket has no requester email)'
@@ -3951,33 +3969,38 @@ class WorkflowEngine
             ? buildTemplateEmailBody($body, $ticketRef, $bodyHtml)
             : self::plainEmailBody($body, $bodyHtml);
 
-        try {
-            if ($provider === MailboxProvider::Imap) {
-                // SMTP, using this mailbox's own sending credentials (or the IMAP
-                // ones when it has none). HTML body, no attachments — the same
-                // parity note as the reply path in send_email.php.
-                imapSmtpSend($mailbox, $recipient, '', $fullSubject, $fullBody);
-            } elseif ($provider === MailboxProvider::Google) {
-                $fromAddress = $mailbox['target_mailbox'] ?? '';
-                gmailSendEmail($accessToken, $recipient, $fullSubject, $fullBody, $fromAddress);
-            } else {
-                $message = [
-                    'message' => [
-                        'subject'      => $fullSubject,
-                        'body'         => ['contentType' => 'HTML', 'content' => $fullBody],
-                        'toRecipients' => [['emailAddress' => ['address' => $recipient]]],
-                    ],
-                    'saveToSentItems' => true,
-                ];
-                templateSendViaGraph($accessToken, $message, $graphBase);
+        foreach ($batches as $batch) {
+            try {
+                if ($provider === MailboxProvider::Imap) {
+                    // SMTP, using this mailbox's own sending credentials (or the IMAP
+                    // ones when it has none). HTML body, no attachments — the same
+                    // parity note as the reply path in send_email.php. A list is split there.
+                    imapSmtpSend($mailbox, $batch, '', $fullSubject, $fullBody);
+                } elseif ($provider === MailboxProvider::Google) {
+                    $fromAddress = $mailbox['target_mailbox'] ?? '';
+                    gmailSendEmail($accessToken, $batch, $fullSubject, $fullBody, $fromAddress);   // splits a list itself
+                } else {
+                    // GH #502: Graph takes one recipient object per address - a comma list in
+                    // one address was never valid, so a team goes in as a list.
+                    $message = [
+                        'message' => [
+                            'subject'      => $fullSubject,
+                            'body'         => ['contentType' => 'HTML', 'content' => $fullBody],
+                            'toRecipients' => array_map(fn($a) => ['emailAddress' => ['address' => $a]],
+                                                        preg_split('/[,;]\s*/', $batch, -1, PREG_SPLIT_NO_EMPTY) ?: [$batch]),
+                        ],
+                        'saveToSentItems' => true,
+                    ];
+                    templateSendViaGraph($accessToken, $message, $graphBase);
+                }
+            } catch (Exception $e) {
+                // Log it, then rethrow so the workflow run is still marked failed —
+                // the email log records the attempt, it does not swallow the outcome.
+                emailLogFailed($conn, $mailbox, 'workflow', $batch, $fullSubject, $e->getMessage(), $ticketId);
+                throw $e;
             }
-        } catch (Exception $e) {
-            // Log it, then rethrow so the workflow run is still marked failed —
-            // the email log records the attempt, it does not swallow the outcome.
-            emailLogFailed($conn, $mailbox, 'workflow', $recipient, $fullSubject, $e->getMessage(), $ticketId);
-            throw $e;
+            emailLogSent($conn, $mailbox, 'workflow', $batch, $fullSubject, $ticketId);
         }
-        emailLogSent($conn, $mailbox, 'workflow', $recipient, $fullSubject, $ticketId);
         // Only a ticket has a conversation to file the sent copy against. The
         // email log above records the send either way, so a standalone message
         // is still auditable — it just isn't attached to anything.
@@ -3985,6 +4008,78 @@ class WorkflowEngine
             templateSaveSentEmail($conn, $ticketId, $mailbox, $recipient, $fullSubject, $body);
         }
         return ['ticket_id' => $ticketId, 'to' => $recipient, 'subject' => $subject];
+    }
+
+    /**
+     * GH #502: who a Send an email goes to, and in how many sends.
+     *
+     *   To given           those addresses (+ the team, when one is chosen)
+     *   To blank, no team  the ticket's requester - as it always was
+     *   To blank, a team   the team only: "tell the team a ticket arrived" is not also an
+     *                      email to the person who raised it
+     *
+     * team_send '' sends ONE email to everyone (replies stay in one thread); 'each' sends a
+     * separate copy to every address. Duplicates are dropped, case-insensitively.
+     *
+     * @return array{skip:string}|array{recipient:string,batches:string[]}
+     */
+    public static function sendEmailRecipients(PDO $conn, array $args, array $payload, int $ticketId, string $to, string $requesterEmail): array
+    {
+        $teamMode = (string)($args['team_mode'] ?? '');
+        $teamEmails = [];
+        if ($teamMode === 'ticket' || $teamMode === 'team') {
+            $teamEmails = self::teamMemberEmails($conn, $teamMode, $ticketId, (int)self::argInt($args, 'team_id', $payload));
+            if (!$teamEmails && $to === '') {
+                return ['skip' => $teamMode === 'ticket'
+                    ? 'The ticket has no team, or nobody in it has an email address'
+                    : 'Nobody in the chosen team has an email address'];
+            }
+        } else {
+            $teamMode = '';
+        }
+        $recipient = $to !== '' ? $to : ($teamMode !== '' ? '' : $requesterEmail);
+        if ($teamEmails) {
+            $seen = [];
+            $list = [];
+            foreach (array_merge(preg_split('/[,;]\s*/', $recipient, -1, PREG_SPLIT_NO_EMPTY) ?: [], $teamEmails) as $a) {
+                $a = trim($a);
+                if ($a === '' || isset($seen[strtolower($a)])) continue;
+                $seen[strtolower($a)] = true;
+                $list[] = $a;
+            }
+            $recipient = implode(', ', $list);
+        }
+        $batches = ($teamEmails && ($args['team_send'] ?? '') === 'each')
+            ? (preg_split('/[,;]\s*/', $recipient, -1, PREG_SPLIT_NO_EMPTY) ?: [])
+            : [$recipient];
+        return ['recipient' => $recipient, 'batches' => $batches];
+    }
+
+    /**
+     * GH #502: the email addresses of a team's active members - the ticket's team ('ticket') or
+     * the one chosen on the action ('team'). Members with no address are left out; an empty
+     * list means there is nobody to tell, which the caller reports as a skip.
+     *
+     * @param string $mode  'ticket' or 'team'
+     * @param int $ticketId  the ticket, for 'ticket'
+     * @param int $teamId  the chosen team, for 'team'
+     * @return string[]
+     */
+    private static function teamMemberEmails(PDO $conn, string $mode, int $ticketId, int $teamId): array
+    {
+        if ($mode === 'ticket') {
+            if (!$ticketId) return [];
+            $s = $conn->prepare('SELECT assigned_team_id FROM tickets WHERE id = ?');
+            $s->execute([$ticketId]);
+            $teamId = (int)$s->fetchColumn();
+        }
+        if ($teamId <= 0) return [];
+        $s = $conn->prepare("SELECT DISTINCT a.email FROM analyst_teams at
+                               JOIN analysts a ON a.id = at.analyst_id
+                              WHERE at.team_id = ? AND a.is_active = 1 AND a.email IS NOT NULL AND a.email <> ''
+                              ORDER BY a.email");
+        $s->execute([$teamId]);
+        return array_values(array_filter(array_map('trim', $s->fetchAll(PDO::FETCH_COLUMN))));
     }
 
     /**
