@@ -214,7 +214,7 @@ $sidebarHoverClass = $sidebarMode === 'hover' ? ' sidebar-hover' : '';
                         <button class="btn btn-secondary" id="kbArticlePermBtn" style="display:none;" onclick="openArticlePermModal()"><span class="kb-act-icon" aria-hidden="true">🔒</span><span class="kb-act-label"><?php echo htmlspecialchars(t('knowledge.perm.manage')); ?></span></button>
                         <button class="btn btn-primary" id="kbArticlePublishBtn" style="display:none;" onclick="publishCurrentArticle()" title="<?php echo htmlspecialchars(t('knowledge.detail.publish_title')); ?>"><span class="kb-act-icon" aria-hidden="true">📢</span><span class="kb-act-label"><?php echo htmlspecialchars(t('knowledge.detail.publish')); ?></span></button>
                         <button class="btn btn-primary" onclick="editCurrentArticle()"><span class="kb-act-icon" aria-hidden="true">✏️</span><span class="kb-act-label"><?php echo htmlspecialchars(t('knowledge.detail.edit')); ?></span></button>
-                        <button class="btn btn-danger" onclick="deleteCurrentArticle()"><span class="kb-act-icon" aria-hidden="true">🗑️</span><span class="kb-act-label"><?php echo htmlspecialchars(t('knowledge.detail.archive')); ?></span></button>
+                        <button class="btn btn-danger" onclick="deleteCurrentArticle()"><span class="kb-act-icon" aria-hidden="true">🗑️</span><span class="kb-act-label"><?php echo htmlspecialchars(t('knowledge.confirm.delete_ok')); ?></span></button>
                     </div>
                 </div>
                 <div class="article-content" id="articleContent"></div>
