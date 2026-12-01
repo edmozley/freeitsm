@@ -1186,6 +1186,7 @@ function kbContextMenu(e, type, id, name) {
         } else {
             items.push([window.t('knowledge.folders.move_to_root'),
                 () => folderAction({ action: 'move_article', article_id: id, folder_id: null }, 'knowledge.folders.moved_article')]);
+            items.push([window.t('knowledge.confirm.delete_ok'), () => deleteArticle(id)]);
         }
     }
 
@@ -1486,6 +1487,8 @@ function kbFolderLabel(article) {
  * is a different one.
  */
 function kbRowIsShortcut(articleId) {
+    // The full tree groups originals by their home folder, regardless of sidebar selection.
+    if (kbLayout === 'tree') return false;
     if (activeFolder === '' || activeFolder === 'root') return false;
     const a = articles.find(x => x.id === articleId);
     return !!a && String(a.folder_id) !== String(activeFolder);
@@ -2714,22 +2717,31 @@ async function saveArticle() {
 // Delete current article
 async function deleteCurrentArticle() {
     if (!currentArticle) return;
+    return deleteArticle(currentArticle.id);
+}
 
+// Capture the target before confirmation, whether opened or right-clicked.
+async function deleteArticle(id) {
     if (!(await showConfirm({ title: window.t('knowledge.confirm.delete_title'), message: window.t('knowledge.confirm.delete_message'), okLabel: window.t('knowledge.confirm.delete_ok'), okClass: 'danger' }))) return;
 
     try {
         const response = await fetch(API_BASE + 'knowledge_delete.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id: currentArticle.id })
+            body: JSON.stringify({ id: id })
         });
 
         const data = await response.json();
 
         if (data.success) {
             showToast(window.t('knowledge.toast.archived'), 'success');
+            kbSelected.delete(id);
+            if (kbAnchorId === id) kbAnchorId = null;
+            if (kbFocusId === id) kbFocusId = null;
+            kbRenderSelection();
             loadTags();
-            loadArticles();
+            loadFolders();
+            loadArticles(document.getElementById('articleSearch').value, activeTagFilters);
             showView('list');
         } else {
             showToast(window.t('knowledge.toast.error_archiving', { message: data.error }), 'error');
