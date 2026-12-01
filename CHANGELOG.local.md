@@ -14,11 +14,6 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
-| 3303 | Knowledge | Feature | Versions in an article's ... menu: open a saved version, compare any two (added and removed words highlighted) and restore one - the current text is kept as a version first and the restore is audited; new setting Knowledge -> Settings -> Versions to keep a version on every save that changes the text (default off) (GH #465). |
-| 3302 | Self-Service | Improvement | Help Centre: a picture in an article opens enlarged in the same viewer analysts use, with previous / next, and a picture wrapped in a link to itself opens there instead of leaving the article; the code moved to the shared assets/js/article-pictures.js (GH #474). |
-| 3301 | Tasks | Improvement | New setting Tasks -> Settings -> Archive -> "With Hide done on, the Done and Cancelled columns": stay on the board (default, as since 5.13.0) or leave it, with the hidden count beside the Hide done switch (GH #460). |
-| 3300 | Workflows | Feature | New merge codes {{last_message.text}}, .from_name, .sent and .subject on every ticket trigger: the last reply an analyst sent, without quoted emails - FreeITSM's own messages never count, and on a confidential ticket the text is filled in only for Send email (GH #504). |
-| 3299 | Workflows | Feature | New time-based trigger "A ticket has waited a number of days in its status" for reminders and auto-close: the days come from each workflow's waiting.days condition, the wait restarts on a new status or a message from a person, each step fires once, a catch-up fires only the latest step, and tickets.status_changed_datetime records when the status changed (GH #504). |
 
 
 
@@ -1171,6 +1166,16 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 | 317 | Tasks             | Fix         | **Drag-reorder drop indicator invisible in scrolling board columns.** The purple line that shows where a dragged card will land vanished whenever its column had enough cards to scroll. Cause: `.board-cards` is a `flex-direction:column` container and the `.drop-indicator` is an empty `<div>` &mdash; so its min-content height is 0, and when the column overflowed, flexbox's `flex-shrink` compressed the indicator to 0px (the cards resist because their text gives them a min-content height; the empty indicator does not). Fixed by adding `flex-shrink:0` to `.drop-indicator` (and to `.task-card` for good measure, so cards can never be squished either). `tasks.css` bumped to `?v=6`. |
 
 ## Published
+
+### 5.17.0 - 1 December 2026
+
+| ID   | Module            | Type        | Description |
+|------|-------------------|-------------|-------------|
+| 3303 | Knowledge | Feature | Versions in an article's ... menu: open a saved version, compare any two (added and removed words highlighted) and restore one - the current text is kept as a version first and the restore is audited; new setting Knowledge -> Settings -> Versions to keep a version on every save that changes the text (default off) (GH #465). |
+| 3302 | Self-Service | Improvement | Help Centre: a picture in an article opens enlarged in the same viewer analysts use, with previous / next, and a picture wrapped in a link to itself opens there instead of leaving the article; the code moved to the shared assets/js/article-pictures.js (GH #474). |
+| 3301 | Tasks | Improvement | New setting Tasks -> Settings -> Archive -> "With Hide done on, the Done and Cancelled columns": stay on the board (default, as since 5.13.0) or leave it, with the hidden count beside the Hide done switch (GH #460). |
+| 3300 | Workflows | Feature | New merge codes {{last_message.text}}, .from_name, .sent and .subject on every ticket trigger: the last reply an analyst sent, without quoted emails - FreeITSM's own messages never count, and on a confidential ticket the text is filled in only for Send email (GH #504). |
+| 3299 | Workflows | Feature | New time-based trigger "A ticket has waited a number of days in its status" for reminders and auto-close: the days come from each workflow's waiting.days condition, the wait restarts on a new status or a message from a person, each step fires once, a catch-up fires only the latest step, and tickets.status_changed_datetime records when the status changed (GH #504). |
 
 ### 5.16.0 - 1 December 2026
 
