@@ -9,11 +9,8 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 require __DIR__.'/support/ticket-workspace-browser.php';
 
 $source = file_get_contents(dirname(__DIR__).'/assets/js/knowledge.js');
-// TRAP: the checkout may have Windows line endings (core.autocrlf); the markers below use 
-.
-$source = str_replace("
-", "
-", (string)$source);
+// TRAP: the checkout may have Windows line endings (core.autocrlf); the markers below use \n.
+$source = str_replace("\r\n", "\n", (string)$source);
 if ($source === false) throw new RuntimeException('Cannot read Knowledge script.');
 function knowledgeLayoutFunction(string $source, string $start, string $end): string
 {

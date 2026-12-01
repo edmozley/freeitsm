@@ -113,8 +113,12 @@ const checks = [], check = (label, pass, detail) => checks.push({label, pass: !!
         const reload = loadArticles('ZZ', [7]);
         const query = new URL(requests[requests.length - 1], location.href).searchParams;
         check('search and tags still fetch across the whole tree', query.get('search') === 'ZZ' && query.get('tags') === '7' && !query.has('folder'));
-        await finishRequests();
-        await reload;
+        // TRAP: loadArticles() can ask for more once its first answer arrives (folders, counts), so answer
+        // rounds until it settles - a single round left `await reload` waiting for ever and the run hung.
+        let reloaded = false;
+        reload.then(() => { reloaded = true; }, () => { reloaded = true; });
+        for (let round = 0; round < 20 && !reloaded; round++) await finishRequests();
+        check('the search reload settles', reloaded);
         for (const reason of ['not loaded', 'recycle bin rows']) {
             kbArticlesLoaded = reason !== 'not loaded';
             kbListNeedsReload = reason === 'recycle bin rows';
