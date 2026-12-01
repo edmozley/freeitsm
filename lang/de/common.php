@@ -591,7 +591,7 @@ return [
             'auto' => 'automatisch',
             'via_api' => 'über die REST-API',
             'by_system' => 'System (automatisch)',
-            'by_former' => 'ein ehemaliger Analyst',
+            'by_former' => 'ein ehemaliger Agent',
             'hist_by' => 'von {who}',
             'hist_note' => 'eine Notiz',
             'hist_email' => 'eine E-Mail',

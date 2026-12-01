@@ -23,7 +23,7 @@ return [
     ],
     'left_panel' => [
         'title' => 'Linkes Panel',
-        'intro' => 'Legen Sie fest, ob die Prozessliste auf der linken Seite immer sichtbar ist oder erst eingeblendet wird, wenn Sie mit dem Mauszeiger den linken Rand der Zeichenfläche berühren. Diese Einstellung gilt pro Analyst.',
+        'intro' => 'Legen Sie fest, ob die Prozessliste auf der linken Seite immer sichtbar ist oder erst eingeblendet wird, wenn Sie mit dem Mauszeiger den linken Rand der Zeichenfläche berühren. Diese Einstellung gilt pro Agent.',
         'mode_label' => 'Wann das linke Panel angezeigt werden soll',
         'mode_always' => 'Immer anzeigen',
         'mode_always_hint' => 'Fest angepinnt, 260px breit am linken Rand, wie bisher.',

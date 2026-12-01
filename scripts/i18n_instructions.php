@@ -55,7 +55,7 @@ $L = [
 
 // Measured 2026-10-18 on the locale files themselves (grep counts in the notes).
 $special = [
-    'de'    => "- The existing files address the reader formally as **Sie** and say **KI** for AI (205 uses of KI against 17 of AI - the 17 are mostly product names and code). Keep both.",
+    'de'    => "- The existing files address the reader formally as **Sie** and say **KI** for AI (205 uses of KI against 17 of AI - the 17 are mostly product names and code). Keep both. A staff account (English *analyst*) is **Agent** / **Agenten** - never *Analyst*, which reads as a business or data analyst in German (GH #496); compounds follow (*Agentenkonto*). The person a ticket or task is assigned to may be **Bearbeiter**.",
     'es'    => "- The existing files address the reader formally as **usted** and say **IA**. Keep both. Use *incidencia* for an incident ticket and *activo* for an asset, as the glossary shows.",
     'fr'    => "- The existing files address the reader as **vous** and say **IA**. Keep both.",
     'pt-BR' => "- Brazilian Portuguese, not European: *você*, *arquivo*, *usuário*, *tela*. Say **IA** for AI, as the existing files do.",
