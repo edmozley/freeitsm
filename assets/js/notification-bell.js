@@ -275,7 +275,8 @@ window.NotificationBell = {
             panel.addEventListener('scroll', paintJump, { passive: true });
             jump.addEventListener('click', function (e) {
                 e.stopPropagation();
-                panel.scrollTo({ top: jump.classList.contains('up') ? 0 : panel.scrollHeight, behavior: 'smooth' });
+                const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                panel.scrollTo({ top: jump.classList.contains('up') ? 0 : panel.scrollHeight, behavior: still ? 'auto' : 'smooth' });
             });
         }
 
@@ -428,13 +429,22 @@ window.NotificationBell = {
                 recordSeen(d.unread);
                 // Its explanation, if open, goes with it.
                 const ex = item.nextElementSibling;
-                if (ex && ex.classList.contains('nb-explain')) ex.remove();
+                const hadExplain = !!(ex && ex.classList.contains('nb-explain'));
+                // Where keyboard focus goes next: the row after this one (or its explanation's).
+                const after = (hadExplain ? ex : item).nextElementSibling;
+                if (hadExplain) ex.remove();
                 item.remove();
                 // The panel stays open while there is more to work through; clearing
                 // the last one leaves nothing to look at, so it closes.
                 if (!list.querySelector('.nb-item')) {
                     list.innerHTML = '<div class="nb-empty">' + esc(window.t('common.notifications.empty')) + '</div>';
                     panel.classList.remove('open');
+                    btn.focus();   // back to the bell, not lost on <body>
+                } else {
+                    // The removed row had focus; without this a keyboard user starts again from the top of the page.
+                    const next = after && after.classList.contains('nb-item') ? after : list.querySelector('.nb-item');
+                    const target = next && (next.querySelector('.nb-clear') || next);
+                    if (target && typeof target.focus === 'function') target.focus();
                 }
                 paintJump();
             } catch (err) {

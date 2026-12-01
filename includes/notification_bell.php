@@ -33,7 +33,7 @@ function notificationBellRender(string $assetBase, array $cfg): void
             <div class="nb-jump-wrap"><button type="button" class="nb-jump" id="nbJump" hidden aria-label="<?php echo htmlspecialchars(t('common.notifications.jump_end')); ?>" title="<?php echo htmlspecialchars(t('common.notifications.jump_end')); ?>"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true" focusable="false"><path d="M6 2v8M2.5 6.5L6 10l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div>
         </div>
     </div>
-    <script src="<?php echo htmlspecialchars($assetBase); ?>assets/js/notification-bell.js?v=9"></script>
+    <script src="<?php echo htmlspecialchars($assetBase); ?>assets/js/notification-bell.js?v=10"></script>
     <script>NotificationBell.init(<?php echo json_encode($cfg, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES); ?>);</script>
     <?php
 }
