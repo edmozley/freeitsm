@@ -9,6 +9,7 @@
  * Tasks may read it.
  *
  * @input task_id  GET: the task
+ * @input revision  GET (optional, GH #430): a description revision id -> {revision: {before, after, at, who}}
  * @output JSON {success, history: [{at, kind, type, who, actor_kind, from, to, detail}]}
  * @wiki Repeating-Task-Evidence-Developer-Guide
  */
@@ -32,6 +33,13 @@ try {
     // 🔒 Company scope - another company's task is answered as one that does not exist.
     if ($taskId <= 0 || !analystCanAccessTask($conn, (int)$_SESSION['analyst_id'], $taskId)) {
         echo json_encode(['success' => false, 'error' => 'Task not found']);
+        exit;
+    }
+    // GH #430: a description revision, for the before / after view - only the task's own,
+    // and only after the same company check as the history itself.
+    if (isset($_GET['revision'])) {
+        $rev = TaskHistory::revision($conn, $taskId, (int)$_GET['revision']);
+        echo json_encode($rev ? ['success' => true, 'revision' => $rev] : ['success' => false, 'error' => 'Revision not found']);
         exit;
     }
     echo json_encode(['success' => true, 'history' => TaskHistory::forTask($conn, $taskId)]);

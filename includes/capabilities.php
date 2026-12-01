@@ -141,6 +141,7 @@ enum Cap: string
     case TASKS_TIME       = 'tasks.time';
     case TASKS_INVOLVED   = 'tasks.involved';    // who else is on a task (GH #89)
     case TASKS_CHECKLISTS = 'tasks.checklists';  // checklists on tasks on/off (discussion #138)
+    case TASKS_ARCHIVE    = 'tasks.archive';     // when done tasks archive themselves (GH #442)
     // Repeating task evidence (#181). EVIDENCE is the settings tab - what deleting an
     // occurrence and changing a finished checklist do, and who may run the report.
     // EVIDENCE_REPORT is everyday work: running the evidence report and its exports.

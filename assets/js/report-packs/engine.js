@@ -585,6 +585,96 @@
         return { uptime: true, top, units, empty };
     }
 
+    /**
+     * Lays out a Gantt block (kind 'gantt'): a label column, then the timeline from data.from to
+     * data.to. Returns {head, rows}: the month header, and one unit per row, each drawn from y = 0 so
+     * a splitter can stack them on any page. Bars are clipped to the window; a project with no dates
+     * says so in the track. The today line and the month lines are drawn in every row, so they run
+     * unbroken down the page and carry on after a page break.
+     */
+    function measureGantt(data, width, theme) {
+        const day = d => Date.UTC(+d.slice(0, 4), +d.slice(5, 7) - 1, +d.slice(8, 10)) / 86400000;
+        const from = day(data.from), span = Math.max(1, day(data.to) + 1 - from);
+        const labelW = Math.min(width * 0.32, 72), trackX = labelW + 2, trackW = Math.max(10, width - trackX);
+        const xOf = d => trackX + Math.max(0, Math.min(1, (day(d) - from) / span)) * trackW;
+        const inside = d => day(d) >= from && day(d) < from + span;
+        const fs = theme.size - 1;
+        const tickXs = (data.ticks || []).filter(tk => inside(tk.d)).map(tk => xOf(tk.d));
+        const todayX = data.today && inside(data.today) ? xOf(data.today) : null;
+        /** The month lines and the today line, down one row of height h. */
+        const grid = h => tickXs.map(x => ({ k: 'line', x1: x, y1: 0, x2: x, y2: h, color: '#e6e9ee', width: 0.2 }))
+            .concat(todayX === null ? [] : [{ k: 'line', x1: todayX, y1: 0, x2: todayX, y2: h, color: '#dc2626', width: 0.35 }]);
+
+        // The header: each tick's label, left out where it would run into the one before.
+        const hs = themeStyle(theme, { size: fs - 2, color: '#5b6472', b: true });
+        // Two lines when there is a today line: the months, then "Today" under them, so they never collide.
+        const tls = themeStyle(theme, { size: fs - 3, color: '#dc2626', b: true });
+        const headH = hs.size * PT * LINE + 2 + (todayX !== null && data.todayLabel ? tls.size * PT * LINE : 0);
+        const head = { h: headH, draw: grid(headH) };
+        let lastEnd = -1;
+        (data.ticks || []).filter(tk => inside(tk.d)).forEach(tk => {
+            const x = xOf(tk.d) + 0.8, w = textWidth(tk.label, hs);
+            if (x <= lastEnd || x + w > width) return;
+            head.draw.push(txt(x, baselineFor(0.4, hs.size), tk.label, hs));
+            lastEnd = x + w + 1.5;
+        });
+        if (todayX !== null && data.todayLabel) {
+            const w = textWidth(data.todayLabel, tls);
+            const x = Math.min(width - w - 0.8, Math.max(trackX + 0.8, todayX - w / 2));
+            head.draw.push(rect(x - 0.8, headH - tls.size * PT * LINE - 0.6, w + 1.6, tls.size * PT * LINE, '#ffffff'));
+            head.draw.push(txt(x, baselineFor(headH - tls.size * PT * LINE - 0.6, tls.size), data.todayLabel, tls));
+        }
+        head.draw.push(hline(0, width, headH - 0.1, '#c9ced6', 0.3));
+
+        // The rows.
+        const rows = (data.rows || []).map(r => {
+            const lvl = r.level || 0;
+            const st = themeStyle(theme, lvl === 0 ? { size: fs, b: true } : { size: fs - (lvl === 1 ? 1 : 1.5), color: lvl === 1 ? '#333333' : '#555555' });
+            const h = Math.max(4.4, st.size * PT * LINE + 1.4);
+            const draw = grid(h);
+            const indent = lvl * 3;
+            draw.push(txt(indent, baselineFor((h - st.size * PT * LINE) / 2, st.size), fit(r.label || '', labelW - indent, st), st));
+            const bh = lvl === 0 ? 2.6 : lvl === 1 ? 2.1 : 1.6, by = (h - bh) / 2;
+            (r.bars || []).forEach(b => {
+                if (day(b.e) < from || day(b.s) >= from + span) return;   // wholly outside the window
+                const x1 = xOf(b.s), x2 = Math.max(x1 + 0.8, xOf(b.e) + trackW / span);
+                draw.push(rect(x1, by, Math.min(x2, trackX + trackW) - x1, bh, r.colour || '#64748b', { r: Math.min(0.8, bh / 2) }));
+            });
+            (r.marks || []).forEach(mk => {
+                if (!inside(mk.d)) return;
+                const x = xOf(mk.d), sz = 1.9;
+                draw.push(rect(x - sz / 2, (h - sz) / 2, sz, sz, mk.c || '#7c3aed', { stroke: '#ffffff' }));
+            });
+            if (!(r.bars || []).length && lvl === 0 && data.noDates) {
+                const ns = themeStyle(theme, { size: fs - 2, i: true, color: '#8a8f98' });
+                draw.push(txt(trackX + 1, baselineFor((h - ns.size * PT * LINE) / 2, ns.size), data.noDates, ns));
+            }
+            draw.push(hline(0, width, h - 0.05, lvl === 0 ? '#d5d9de' : '#eef0f3', lvl === 0 ? 0.25 : 0.15));
+            return { h, draw };
+        });
+        return { head, rows };
+    }
+
+    /** Breaks a Gantt block's rows across pages: the title on the first part, the month header on every part. */
+    function ganttSplitter(G, title) {
+        return {
+            start: () => ({ from: 0, first: true }),
+            /** Takes as many rows as fit in room (at least one when forced), under the month header. */
+            take(s, room, force) {
+                const top = s.first ? title.h : 0;
+                let h = top + G.head.h, i = s.from;
+                while (i < G.rows.length && (h + G.rows[i].h <= room || (force && i === s.from))) { h += G.rows[i].h; i++; }
+                const n = i - s.from;
+                if (!n) return { n: 0 };
+                const draw = s.first ? title.draw.slice() : [];
+                let y = top;
+                [G.head].concat(G.rows.slice(s.from, i)).forEach(u => { u.draw.forEach(d => draw.push(shift(d, y))); y += u.h; });
+                const last = i >= G.rows.length;
+                return { n, h: y, draw, rest: last ? null : { from: i, first: false }, continued: !s.first };
+            },
+        };
+    }
+
     // ── Pagination ───────────────────────────────────────────────────────
 
     /**
@@ -875,6 +965,21 @@
                 const m = { h: whole.h, draw: t.draw.concat(whole.draw) };
                 m.minH = t.h + T.headH + (T.rows[0] ? T.rows[0].h : 0);
                 if (T.rows.length > 1) m.split = tableSplitter(T, t);
+                return m;
+            }
+            case 'gantt': {
+                // Projects on a timeline: a header of months, then a row per project / stage / task.
+                // Rows break across pages, and the month header repeats on every page.
+                const G = measureGantt(data, width, theme);
+                if (!G.rows.length) {
+                    const st = themeStyle(theme, { size: theme.size - 1, i: true, color: '#666666' });
+                    return { h: t.h + 8, draw: t.draw.concat([txt(0, baselineFor(t.h + 1, st.size), data.empty || '', st)]) };
+                }
+                let y = t.h; const draw = t.draw.slice();
+                [G.head].concat(G.rows).forEach(u => { u.draw.forEach(d => draw.push(shift(d, y))); y += u.h; });
+                const m = { h: y, draw };
+                m.minH = t.h + G.head.h + G.rows[0].h;
+                if (G.rows.length > 1) m.split = ganttSplitter(G, t);
                 return m;
             }
             case 'uptime': {

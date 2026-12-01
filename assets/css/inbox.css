@@ -1096,6 +1096,8 @@ body.ticket-popout .ticket-toolbar {
 
 .thread-direction-badge.inbound { background: #e3f2fd; color: var(--accent, #0078d4); }
 .thread-direction-badge.outbound { background: #e8f5e9; color: #28a745; }
+/* GH #452: the analyst who sent an outbound message. */
+.thread-sent-by { margin-left: 6px; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); }
 
 .thread-message-body {
     line-height: 1.6;
@@ -5234,3 +5236,24 @@ body .tox-tinymce-aux {
     /* Collapsed, the « in the header closes the overlay rather than collapsing. */
     .main-container.folders-hover .folder-collapse-btn { display: none; }
 }
+
+/* ── The history timeline (GH #430): a task's History and a ticket's Audit ── */
+.ht-modal { max-width: 720px; }
+.ht-compare-modal { max-width: 1000px; }
+.ht-filter { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+.ht-chip { border: 1px solid var(--border, #ddd); background: var(--surface, #fff); color: var(--text-muted, #666); border-radius: 999px;
+    padding: 3px 10px; font-size: var(--font-size-sm, 12px); cursor: pointer; }
+.ht-chip span { color: var(--text-dim, #888); }
+.ht-chip.active { border-color: var(--accent, #0078d4); color: var(--accent, #0078d4); background: var(--accent-soft, #e3f2fd); }
+.ht-list { list-style: none; margin: 0; padding: 0; max-height: 60vh; overflow-y: auto; }
+.ht-item { padding: 8px 0; border-bottom: 1px solid var(--border-soft, #eef0f3); }
+.ht-item:last-child { border-bottom: none; }
+.ht-what { font-size: var(--font-size-md, 13px); color: var(--text, #333); }
+.ht-meta { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin-top: 2px; }
+.ht-note { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); font-style: italic; }
+.ht-action { border: none; background: none; color: var(--accent, #0078d4); cursor: pointer; font-size: var(--font-size-sm, 12px); padding: 0 2px; text-decoration: underline; }
+.ht-empty { color: var(--text-dim, #888); }
+.ht-compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.ht-compare-h { font-weight: 600; font-size: var(--font-size-md, 13px); margin-bottom: 4px; }
+.ht-compare-box { border: 1px solid var(--border, #ddd); border-radius: 6px; padding: 10px; max-height: 55vh; overflow: auto; font-size: var(--font-size-md, 13px); background: var(--surface, #fff); }
+@media (max-width: 640px) { .ht-compare { grid-template-columns: 1fr; } }

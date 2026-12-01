@@ -382,6 +382,7 @@ class TasksService
             $args[]    = (int)(bool)$in['work_all_day'];
         }
 
+        $linkNew = [];   // GH #430: field => the validated new value, for the history
         foreach (['parent_task_id', 'ticket_id', 'change_id', 'contract_id'] as $field) {
             if (!array_key_exists($field, $in)) {
                 continue;
@@ -390,7 +391,7 @@ class TasksService
                 throw new ServiceError('validation', 'invalid_field', 'A task cannot be its own parent.');
             }
             $updates[] = "$field = ?";
-            $args[]    = self::validateLink($conn, $ctx, $field, $in[$field]);
+            $args[]    = $linkNew[$field] = self::validateLink($conn, $ctx, $field, $in[$field]);
         }
 
         if (array_key_exists('board_position', $in) && $in['board_position'] !== '' && $in['board_position'] !== null) {
@@ -402,6 +403,11 @@ class TasksService
         if (isset($in['tags']) && is_array($in['tags'])) {
             $tagIds = self::resolveTags($conn, $in['tags']);
         }
+
+        // GH #430: what else changed, compared with the task as it was - an unchanged save
+        // records nothing. Written in the transaction below, so the change and its line
+        // succeed or fail together.
+        $fieldHistory = self::fieldHistory($conn, $current, $in, $priority, $linkNew, $tagIds);
 
         /* #181 (Dr4inder's review): the change and its history are ONE transaction. Every
            evidence write below is strict - if one fails, the whole change rolls back and the
@@ -431,6 +437,13 @@ class TasksService
             foreach ($dateChanges as $field => [$from, $to]) {
                 TaskHistory::recordStrict($conn, $taskId, $field . '_changed', $ctx, $from, $to,
                     $field === 'due_date' ? ['task_closed' => !empty($before['status_is_closed'])] : []);
+            }
+            foreach ($fieldHistory as [$type, $from, $to, $detail]) {
+                if ($type === 'description_changed') {
+                    $detail['revision'] = self::saveDescriptionRevision($conn, $ctx, $taskId, $from, $to);
+                    $from = $to = null;   // the text lives in the revision, not in a short column
+                }
+                TaskHistory::recordStrict($conn, $taskId, $type, $ctx, $from, $to, $detail);
             }
             if (array_key_exists('assigned_analyst_id', $in)
                 && (int)($current['assigned_analyst_id'] ?? 0) !== (int)($in['assigned_analyst_id'] ?: 0)) {
@@ -1063,6 +1076,101 @@ class TasksService
      *
      * @param int $id  the task to load
      */
+    /**
+     * GH #430: the history lines an update makes, compared with the task as it was. Only real
+     * changes: re-saving the same title, the same tags or the same link records nothing.
+     *
+     * @return array<int,array{0:string,1:?string,2:?string,3:array}>  [type, from, to, detail]
+     */
+    private static function fieldHistory(PDO $conn, array $current, array $in, ?array $priority, array $linkNew, ?array $tagIds): array
+    {
+        $out = [];
+        if (array_key_exists('title', $in) && trim((string)$in['title']) !== (string)$current['title']) {
+            $out[] = ['title_changed', (string)$current['title'], trim((string)$in['title']), []];
+        }
+        if (array_key_exists('description', $in)) {
+            $old = trim((string)($current['description'] ?? ''));
+            $new = trim((string)$in['description']);
+            if ($old !== $new) $out[] = ['description_changed', $old !== '' ? $old : null, $new !== '' ? $new : null, []];
+        }
+        if (array_key_exists('estimate_hours', $in)) {
+            $old = $current['estimate_hours'] ?? null;
+            $new = self::parseEstimate($in['estimate_hours']);
+            if (($old === null ? null : (float)$old) !== ($new === null ? null : (float)$new)) {
+                $out[] = ['estimate_changed', $old === null ? null : rtrim(rtrim((string)$old, '0'), '.'), $new === null ? null : rtrim(rtrim((string)$new, '0'), '.'), []];
+            }
+        }
+        if ($priority !== null && $priority[0] !== ($current['priority_id'] !== null ? (int)$current['priority_id'] : null)) {
+            $out[] = ['priority_changed', self::lookupName($conn, 'task_priorities', $current['priority_id']), self::lookupName($conn, 'task_priorities', $priority[0]), []];
+        }
+        foreach ($linkNew as $field => $newId) {
+            $oldId = $current[$field] !== null ? (int)$current[$field] : null;
+            $newId = $newId !== null ? (int)$newId : null;
+            if ($oldId === $newId) continue;
+            if ($oldId !== null) $out[] = ['unlinked', self::linkLabel($conn, $field, $oldId), null, ['field' => $field, 'id' => $oldId]];
+            if ($newId !== null) $out[] = ['linked', null, self::linkLabel($conn, $field, $newId), ['field' => $field, 'id' => $newId]];
+        }
+        $workKeys = array_intersect_key($in, array_flip(['work_start_at', 'work_end_at', 'work_all_day']));
+        if ($workKeys) {
+            $was = [$current['work_start_datetime'] ?? null, $current['work_end_datetime'] ?? null, (int)($current['work_all_day'] ?? 0)];
+            $st = array_key_exists('work_start_at', $in) ? (($in['work_start_at'] ?? '') === '' ? null : self::parseNaiveDateTime((string)$in['work_start_at'], 'work_start_at')) : $was[0];
+            $en = $st === null ? null : (array_key_exists('work_end_at', $in) ? (($in['work_end_at'] ?? '') === '' ? null : self::parseNaiveDateTime((string)$in['work_end_at'], 'work_end_at')) : $was[1]);
+            $ad = $st === null ? 0 : (array_key_exists('work_all_day', $in) ? (int)(bool)$in['work_all_day'] : $was[2]);
+            $fmt = fn($s, $e, $a) => $s === null ? null : (substr((string)$s, 0, 16) . ($e ? ' - ' . substr((string)$e, 0, 16) : '') . ($a ? ' (all day)' : ''));
+            if ($fmt(...$was) !== $fmt($st, $en, $ad)) $out[] = ['work_scheduled', $fmt(...$was), $fmt($st, $en, $ad), []];
+        }
+        if ($tagIds !== null) {
+            $cur = $conn->prepare("SELECT tag_id FROM task_tag_map WHERE task_id = ?");
+            $cur->execute([(int)$current['id']]);
+            $oldIds = array_map('intval', $cur->fetchAll(PDO::FETCH_COLUMN));
+            $newIds = array_map('intval', $tagIds);
+            sort($oldIds); sort($newIds);
+            if ($oldIds !== $newIds) {
+                $names = function (array $ids) use ($conn): ?string {
+                    if (!$ids) return null;
+                    $q = $conn->query("SELECT name FROM task_tags WHERE id IN (" . implode(',', $ids) . ") ORDER BY name");
+                    return implode(', ', $q->fetchAll(PDO::FETCH_COLUMN));
+                };
+                $out[] = ['tags_changed', $names($oldIds), $names($newIds), []];
+            }
+        }
+        return $out;
+    }
+
+    /** A lookup row's name (task priorities), or null. */
+    private static function lookupName(PDO $conn, string $table, $id): ?string
+    {
+        if ($id === null || $id === '') return null;
+        $s = $conn->prepare("SELECT name FROM $table WHERE id = ?");
+        $s->execute([(int)$id]);
+        $v = $s->fetchColumn();
+        return $v === false ? null : (string)$v;
+    }
+
+    /** What a task link points at, in words: a ticket's number, a change's title, a contract or parent task's name. */
+    private static function linkLabel(PDO $conn, string $field, int $id): string
+    {
+        $q = [
+            'ticket_id'      => "SELECT ticket_number FROM tickets WHERE id = ?",
+            'change_id'      => "SELECT title FROM changes WHERE id = ?",
+            'contract_id'    => "SELECT COALESCE(contract_number, title) FROM contracts WHERE id = ?",
+            'parent_task_id' => "SELECT title FROM tasks WHERE id = ?",
+        ][$field] ?? null;
+        if ($q === null) return '#' . $id;
+        try { $s = $conn->prepare($q); $s->execute([$id]); $v = $s->fetchColumn(); } catch (Throwable $e) { $v = false; }
+        return $v !== false && $v !== null && $v !== '' ? (string)$v : '#' . $id;
+    }
+
+    /** Keep both versions of a changed description (GH #430). Null before Database Verification. */
+    private static function saveDescriptionRevision(PDO $conn, ActorContext $ctx, int $taskId, ?string $before, ?string $after): ?int
+    {
+        try { $conn->query("SELECT 1 FROM task_description_revisions LIMIT 0"); } catch (Throwable $e) { return null; }
+        $conn->prepare("INSERT INTO task_description_revisions (task_id, before_text, after_text, analyst_id, created_datetime)
+                        VALUES (?, ?, ?, ?, UTC_TIMESTAMP())")
+             ->execute([$taskId, $before, $after, $ctx->actorId > 0 ? $ctx->actorId : null]);
+        return (int)$conn->lastInsertId();
+    }
+
     private static function loadTaskRow(PDO $conn, ActorContext $ctx, int $id): array
     {
         $stmt = $conn->prepare(
@@ -1804,11 +1912,24 @@ class TasksService
         $entryAt = isset($in['entry_at']) && $in['entry_at'] !== ''
             ? self::parseInstant((string)$in['entry_at'], 'entry_at')
             : gmdate('Y-m-d H:i:s');
-        $conn->prepare(
-            "INSERT INTO task_time_entries (task_id, analyst_id, notes, time_spent_minutes, entry_datetime)
-             VALUES (?, ?, ?, ?, ?)"
-        )->execute([$taskId, $ctx->actorId, $notes !== '' ? $notes : null, $minutes, $entryAt]);
-        return (int)$conn->lastInsertId();
+        // GH #430: the entry and its line are one save; the line keeps the facts as logged,
+        // so a later removal never rewrites how the entry started.
+        $own = !$conn->inTransaction();
+        if ($own) $conn->beginTransaction();
+        try {
+            $conn->prepare(
+                "INSERT INTO task_time_entries (task_id, analyst_id, notes, time_spent_minutes, entry_datetime)
+                 VALUES (?, ?, ?, ?, ?)"
+            )->execute([$taskId, $ctx->actorId, $notes !== '' ? $notes : null, $minutes, $entryAt]);
+            $entryId = (int)$conn->lastInsertId();
+            TaskHistory::recordStrict($conn, $taskId, 'time_logged', $ctx, null, (string)$minutes,
+                ['entry_id' => $entryId, 'minutes' => $minutes, 'work_date' => substr($entryAt, 0, 10)]);
+            if ($own) $conn->commit();
+        } catch (Throwable $e) {
+            if ($own && $conn->inTransaction()) $conn->rollBack();
+            throw $e;
+        }
+        return $entryId;
     }
 
     /**
@@ -1819,7 +1940,7 @@ class TasksService
     public static function deleteTimeEntry(PDO $conn, ActorContext $ctx, int $entryId): void
     {
         self::assertCanWrite($conn, $ctx);
-        $stmt = $conn->prepare("SELECT task_id, analyst_id FROM task_time_entries WHERE id = ? AND is_active = 1");
+        $stmt = $conn->prepare("SELECT task_id, analyst_id, time_spent_minutes, entry_datetime FROM task_time_entries WHERE id = ? AND is_active = 1");
         $stmt->execute([$entryId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         if (!$row) {
@@ -1829,7 +1950,18 @@ class TasksService
         if ((int)$row['analyst_id'] !== $ctx->actorId) {
             throw new ServiceError('forbidden', 'forbidden', 'You can only delete your own time entries.');
         }
-        $conn->prepare("UPDATE task_time_entries SET is_active = 0 WHERE id = ?")->execute([$entryId]);
+        // GH #430: the removal is a line of its own; the logged line stays as it was.
+        $own = !$conn->inTransaction();
+        if ($own) $conn->beginTransaction();
+        try {
+            $conn->prepare("UPDATE task_time_entries SET is_active = 0 WHERE id = ?")->execute([$entryId]);
+            TaskHistory::recordStrict($conn, (int)$row['task_id'], 'time_removed', $ctx, (string)(int)$row['time_spent_minutes'], null,
+                ['entry_id' => $entryId, 'minutes' => (int)$row['time_spent_minutes'], 'work_date' => substr((string)$row['entry_datetime'], 0, 10)]);
+            if ($own) $conn->commit();
+        } catch (Throwable $e) {
+            if ($own && $conn->inTransaction()) $conn->rollBack();
+            throw $e;
+        }
     }
 
     /**

@@ -46,8 +46,8 @@ $projectId = (int)($_GET['id'] ?? 0);
     <script src="../assets/js/money.js?v=1"></script>
     <link rel="stylesheet" href="../assets/css/theme.css?v=29">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=97">
-    <link rel="stylesheet" href="../assets/css/projects.css?v=52">
-    <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
+    <link rel="stylesheet" href="../assets/css/projects.css?v=53">
+    <link rel="stylesheet" href="../assets/css/mobile.css?v=197">
 </head>
 <body data-mobile-module="projects" data-mobile-page="projects-view">
     <?php
@@ -249,6 +249,8 @@ $projectId = (int)($_GET['id'] ?? 0);
                 <input type="hidden" id="pbId">
                 <div class="form-group"><label for="pbName"><?php echo htmlspecialchars(t('projects.budget.line_name')); ?></label><input type="text" id="pbName" maxlength="200" placeholder="<?php echo htmlspecialchars(t('projects.budget.line_name_ph')); ?>"></div>
                 <div class="form-group"><label for="pbCategory"><?php echo htmlspecialchars(t('projects.budget.col_category')); ?></label><select id="pbCategory"></select></div>
+                <!-- A cost of one task (a supplier's quote or bill for it); hidden when the project has no tasks -->
+                <div class="form-group" id="pbTaskWrap" hidden><label for="pbTask"><?php echo htmlspecialchars(t('projects.budget.cost_of')); ?></label><select id="pbTask"></select><small class="prj-muted"><?php echo htmlspecialchars(t('projects.budget.cost_of_hint')); ?></small></div>
                 <div class="prj-ann-when">
                     <div class="form-group"><label for="pbPlanned"><?php echo htmlspecialchars(t('projects.budget.planned')); ?></label><input type="text" inputmode="decimal" id="pbPlanned"></div>
                     <div class="form-group"><label for="pbActual"><?php echo htmlspecialchars(t('projects.budget.actual')); ?></label><input type="text" inputmode="decimal" id="pbActual"><small class="prj-muted"><?php echo htmlspecialchars(t('projects.budget.actual_hint')); ?></small></div>
@@ -787,7 +789,7 @@ $projectId = (int)($_GET['id'] ?? 0);
     <script src="../assets/js/projects-tools.js?v=14"></script>
     <script src="../assets/js/projects-targets.js?v=1"></script>
     <script src="../assets/js/projects-accounts.js?v=1"></script>
-    <script src="../assets/js/projects-budget.js?v=13"></script>
+    <script src="../assets/js/projects-budget.js?v=14"></script>
     <script src="../assets/js/projects-control.js?v=2"></script>
     <script src="../assets/js/projects-intake.js?v=2"></script>
     <script src="../assets/js/projects-benefits.js?v=1"></script>
@@ -800,7 +802,7 @@ $projectId = (int)($_GET['id'] ?? 0);
     <script src="../assets/js/projects-charts.js?v=9"></script>
     <script src="../assets/js/projects-milestones.js?v=1"></script>
     <script src="../assets/js/projects-timeline.js?v=4"></script>
-    <script src="../assets/js/projects-view.js?v=36"></script>
+    <script src="../assets/js/projects-view.js?v=37"></script>
     <script src="../assets/js/projects-templates.js?v=2"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>

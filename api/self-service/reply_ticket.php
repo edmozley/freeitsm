@@ -150,35 +150,6 @@ try {
 
     $emailId = $conn->lastInsertId();
 
-    // ticket.reply_received (discussion #55). The requester coming back is the
-    // single notification analysts most want, and there was no event for it.
-    // Non-fatal: their reply is saved whether or not anyone is told.
-    //
-    // No session analyst here — the actor is a portal user, not an analyst — so
-    // the "never notify me about my own action" rule correctly does not suppress
-    // this for the assignee.
-    try {
-        require_once __DIR__ . '/../../workflow/includes/engine.php';
-        WorkflowEngine::dispatch('ticket.reply_received', [
-            'ticket' => [
-                'id'                  => (int)$ticketId,
-                'subject'             => $ticket['subject'] ?? null,
-                'priority_id'         => isset($ticket['priority_id']) ? (int)$ticket['priority_id'] : null,
-                'status_id'           => isset($ticket['status_id']) ? (int)$ticket['status_id'] : null,
-                'department_id'       => isset($ticket['department_id']) ? (int)$ticket['department_id'] : null,
-                'type_id'             => isset($ticket['ticket_type_id']) ? (int)$ticket['ticket_type_id'] : null,
-                'assigned_analyst_id' => isset($ticket['assigned_analyst_id']) ? (int)$ticket['assigned_analyst_id'] : null,
-                'owner_id'            => isset($ticket['owner_id']) ? (int)$ticket['owner_id'] : null,
-                'origin_id'           => isset($ticket['origin_id']) ? (int)$ticket['origin_id'] : null,
-                'created_by'          => isset($ticket['user_id']) ? (int)$ticket['user_id'] : null,
-                'requester_email'     => $ticket['requester_email'] ?? $fromEmail,
-            ],
-            'source' => 'portal',
-        ]);
-    } catch (Throwable $wfEx) {
-        error_log('Workflow dispatch error in portal reply: ' . $wfEx->getMessage());
-    }
-
     // Attachments land on disk under tickets/attachments/{floor(id/1000)}/{id}/,
     // the same convention as inbound mail (check_mailbox_email.php::saveAttachment)
     // so the analyst's existing get_attachment.php serves them with no changes.
@@ -244,6 +215,41 @@ try {
     $reopened = reopenTicketForCustomerReply($conn, $ticketId);
     // Same door, same rule: a requester replying wakes a snoozed ticket (#933).
     wakeSnoozedTicketOnCustomerReply($conn, $ticketId);
+
+    // TRAP (discussion #451): AFTER the commit. The engine reads with its own connection, so
+    // fired inside the transaction it could not see this reply - {{reply.new_text}} came out
+    // blank - and a workflow's own writes were outside the transaction anyway.
+    //
+    // ticket.reply_received (discussion #55). The requester coming back is the
+    // single notification analysts most want, and there was no event for it.
+    // Non-fatal: their reply is saved whether or not anyone is told.
+    //
+    // No session analyst here — the actor is a portal user, not an analyst — so
+    // the "never notify me about my own action" rule correctly does not suppress
+    // this for the assignee.
+    try {
+        require_once __DIR__ . '/../../workflow/includes/engine.php';
+        WorkflowEngine::dispatch('ticket.reply_received', [
+            'ticket' => [
+                'id'                  => (int)$ticketId,
+                'subject'             => $ticket['subject'] ?? null,
+                'priority_id'         => isset($ticket['priority_id']) ? (int)$ticket['priority_id'] : null,
+                'status_id'           => isset($ticket['status_id']) ? (int)$ticket['status_id'] : null,
+                'department_id'       => isset($ticket['department_id']) ? (int)$ticket['department_id'] : null,
+                'type_id'             => isset($ticket['ticket_type_id']) ? (int)$ticket['ticket_type_id'] : null,
+                'assigned_analyst_id' => isset($ticket['assigned_analyst_id']) ? (int)$ticket['assigned_analyst_id'] : null,
+                'owner_id'            => isset($ticket['owner_id']) ? (int)$ticket['owner_id'] : null,
+                'origin_id'           => isset($ticket['origin_id']) ? (int)$ticket['origin_id'] : null,
+                'created_by'          => isset($ticket['user_id']) ? (int)$ticket['user_id'] : null,
+                'requester_email'     => $ticket['requester_email'] ?? $fromEmail,
+            ],
+            'source' => 'portal',
+            // Discussion #451: the engine fills {{reply.from}}, {{reply.new_text}}... from this.
+            'reply'  => ['email_id' => (int)$emailId],
+        ]);
+    } catch (Throwable $wfEx) {
+        error_log('Workflow dispatch error in portal reply: ' . $wfEx->getMessage());
+    }
 
     echo json_encode([
         'success'    => true,

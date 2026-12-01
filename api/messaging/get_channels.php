@@ -68,6 +68,8 @@ try {
             'ingress_mode'          => $r['ingress_mode'],
             'tenant_id'             => $r['tenant_id'] !== null ? (int) $r['tenant_id'] : null,
             'is_active'             => (bool) $r['is_active'],
+            // GH #452: whether replies start with the analyst's name. 'none' until verified.
+            'reply_signature'       => in_array($r['reply_signature'] ?? 'none', ['none', 'name', 'name_team'], true) ? $r['reply_signature'] : 'none',
             'has_credentials'       => !empty($creds),
             'graph_version'         => $creds['graph_version'] ?? '',
             // Mattermost: the server address is not a secret, so the form can pre-fill it.

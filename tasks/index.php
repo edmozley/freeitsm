@@ -177,8 +177,8 @@ $translationNamespaces = ['common', 'tasks'];
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(pageTitle('tasks')); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=29">
-    <link rel="stylesheet" href="../assets/css/inbox.css?v=97">
-    <link rel="stylesheet" href="../assets/css/tasks.css?v=62">
+    <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
+    <link rel="stylesheet" href="../assets/css/tasks.css?v=63">
 <?php
 // The article browser needs Knowledge's picker strings, not the rest of Knowledge's.
 $jsTranslations = I18n::exportForJs($translationNamespaces);
@@ -270,6 +270,10 @@ if ($taskCanKnowledge) {
                     <input type="checkbox" id="hideDoneToggle" onchange="setHideDone(this.checked)"<?php echo $taskHideDone ? ' checked' : ''; ?>>
                     <?php echo htmlspecialchars(t('tasks.filter.hide_done')); ?>
                 </label>
+                <?php /* GH #442: done tasks that have left the board, to find and restore. */ ?>
+                <button type="button" class="sidebar-archived" id="archivedBtn" onclick="openArchivedTasks()">
+                    <?php echo htmlspecialchars(t('tasks.archive.open')); ?> <span id="archivedCount"></span>
+                </button>
             </div>
             <?php /* GH #191: the order of cards within each column. Due date sorts the display only;
                      the board's shared manual order is untouched and comes back on Manual. */ ?>
@@ -442,6 +446,10 @@ if ($taskCanKnowledge) {
             <span class="ctx-item-label"><?php echo htmlspecialchars(t('tasks.context.set_repeat')); ?></span>
         </div>
         <div class="ctx-sep"></div>
+        <?php /* GH #442: shown on a done task only (tasks-ctx-menu.js). */ ?>
+        <div class="ctx-item" data-action="archive" id="ctxArchive" style="display:none">
+            <span class="ctx-item-label"><?php echo htmlspecialchars(t('tasks.archive.archive')); ?></span>
+        </div>
         <div class="ctx-item" data-action="copylink">
             <span class="ctx-item-label"><?php echo htmlspecialchars(t('tasks.context.copy_link')); ?></span>
         </div>
@@ -465,6 +473,8 @@ if ($taskCanKnowledge) {
     window.TASK_BOARD_GROUP = <?php echo json_encode($taskBoardGroup); ?>;
     window.TASK_BOARD_SORT = <?php echo json_encode($taskBoardSort); ?>;
     window.TASK_HIDE_DONE = <?php echo json_encode($taskHideDone); ?>;
+    <?php require_once dirname(__DIR__) . '/includes/task_archive.php'; ?>
+    window.TASK_ARCHIVE_DAYS = <?php echo (int)taskArchiveDays(connectToDatabase()); ?>;   // GH #442
     window.TASK_BOARD_SUBTASKS = <?php echo json_encode($taskBoardSubtasks); ?>;
     window.TASK_SUBTASK_CARDS = <?php echo json_encode((object)$taskSubtaskCards); ?>;
     window.TASK_FILTER = <?php echo json_encode($taskFilter); ?>;
@@ -472,13 +482,28 @@ if ($taskCanKnowledge) {
     window.TASK_STATUS_LINK = <?php echo json_encode($taskStatusLink, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;
     window.TASK_CAN_PROJECTS = <?php echo json_encode($taskCanProjects); ?>;
     window.TASK_CAN_KNOWLEDGE = <?php echo json_encode($taskCanKnowledge); ?>;</script>
+    <?php /* GH #442: done tasks that have left the board - filled by openArchivedTasks(). */ ?>
+    <div class="modal" id="archivedModal">
+        <div class="modal-content archived-modal">
+            <div class="modal-header"><span><?php echo htmlspecialchars(t('tasks.archive.title')); ?></span></div>
+            <div class="modal-body">
+                <p class="archived-intro" id="archivedIntro"></p>
+                <input type="search" class="link-search-input" id="archivedSearch" placeholder="<?php echo htmlspecialchars(t('tasks.archive.search')); ?>" oninput="renderArchivedTasks()" autocomplete="off">
+                <div class="archived-list" id="archivedList"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeArchivedTasks()"><?php echo htmlspecialchars(t('common.close')); ?></button>
+            </div>
+        </div>
+    </div>
     <script src="../assets/js/tasks-priority.js?v=1"></script>
-    <script src="../assets/js/tasks-ctx-menu.js?v=7"></script>
+    <script src="../assets/js/tasks-ctx-menu.js?v=8"></script>
     <!-- The one cleaner for HTML from elsewhere: Knowledge procedure bodies and task instructions in the Work view (GH #190). -->
     <script src="../assets/js/safe-html.js?v=4"></script>
     <?php if ($taskEmbedded): ?><script src="../assets/js/task-embed-bridge.js?v=3"></script><?php endif; ?>
     <script src="../assets/js/kb-article-link-picker.js?v=1"></script>
-    <script src="../assets/js/tasks.js?v=83"></script>
+    <script src="../assets/js/history-timeline.js?v=1"></script>   <!-- GH #430 -->
+    <script src="../assets/js/tasks.js?v=85"></script>
     <?php if (!$taskEmbedded): ?><script src="../assets/js/mobile.js?v=86"></script><?php endif; ?>
 
 </body>

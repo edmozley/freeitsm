@@ -536,6 +536,8 @@ try {
 
                     <p><?php echo t('tickets.help.comments.audit_heading'); ?></p>
                     <p><?php echo t('tickets.help.comments.audit_body'); ?></p>
+                    <?php /* GH #430 */ ?>
+                    <p id="complete-history"><?php echo t('tickets.help.comments.audit_timeline_430'); ?></p>
                     <p><?php echo t('tickets.help.comments.export_heading'); ?></p>
                     <p><?php echo t('tickets.help.comments.export_body'); ?></p>
 
@@ -1197,6 +1199,15 @@ try {
                         customer's last message; after that the composer offers a <strong>template picker</strong> instead &mdash;
                         pick a pre-approved template (set up under Settings &rarr; Messaging), fill its blanks, and send to
                         re-open the conversation.
+                    </p>
+                    <?php /* GH #452 */ ?>
+                    <p id="reply-sender">
+                        <strong>Who sent each reply.</strong> A reply from a ticket - email or any chat channel - records the
+                        analyst who sent it: the thread shows <em>by Jane</em> beside it, and the ticket's Audit says
+                        <em>Reply sent</em>. In the chat the reply comes from the channel, as before, unless the channel's
+                        <strong>Replies say who sent them</strong> (Settings &rarr; Messaging) starts each reply with the
+                        analyst's name, or their name and the ticket's team: <em>Jane (Service Desk): Thanks, we are on it.</em>
+                        A pre-approved template is always sent as approved, with no name.
                     </p>
                     <p class="help-note">
                         Testing on a laptop? Providers can only reach a public address, so run a tunnel

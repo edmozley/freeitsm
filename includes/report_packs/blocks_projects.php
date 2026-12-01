@@ -345,3 +345,127 @@ function rpProjectsAccounts(PDO $conn, int $analystId, array $o, array $range, $
     }
     return ['kind' => 'table', 'snapshot' => true, 'rows' => $rows, 'columns' => $cols, 'empty' => t('reporting.packs.empty.accounts')];
 }
+
+/**
+ * Projects on a timeline - a Gantt chart (asked for by a supporter of the project): each project as
+ * a bar from its start to its finish, optionally with its stages and its tasks beneath it, its
+ * milestones as marks, and a line at today. A snapshot of the plan as it stands now.
+ *
+ * WHAT A BAR IS
+ *   project  start_date (else the earliest stage / task date) to the actual finish, else the
+ *            target finish (else the latest stage / task date), in its health colour
+ *   stage    its start and end dates, coloured by status (planned, active, finished)
+ *   task     top-level tasks: start date (else due date) to due date - green when done, red
+ *            when overdue, grey otherwise
+ * Something with no dates gets a row with no bar, so it is visible that it has none.
+ *
+ * The window: 'fit' spans every bar shown (whole months, at most five years); 'range' is the
+ * pack's own date range, so a quarterly pack shows that quarter.
+ *
+ * @param array $o  the block's cleaned options: projects (ids; [] for all), scope (live|all),
+ *     detail (projects|stages|tasks), window (fit|range)
+ * @param array $range  the pack's range - from_date / to_date are used when window is 'range'
+ * @param mixed $tenant  the pack's company: 'active', 'all' or a company id
+ */
+function rpProjectsGantt(PDO $conn, int $analystId, array $o, array $range, $tenant): array
+{
+    $projects = rpProjectRows($conn, $analystId, $tenant, $o['projects'], $o['scope'] === 'live');
+    $ids = array_map(fn($p) => (int)$p['id'], $projects);
+    $detail = $o['detail'];
+    $stages = []; $tasks = []; $marks = [];
+    if ($ids) {
+        $in = implode(',', array_fill(0, count($ids), '?'));
+        $st = $conn->prepare("SELECT id, project_id, name, start_date, end_date, status FROM project_stages
+                               WHERE project_id IN ($in) ORDER BY position, id");
+        $st->execute($ids);
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) $stages[(int)$r['project_id']][] = $r;
+        $st = $conn->prepare("SELECT t.id, t.project_id, t.project_stage_id, t.title, t.start_date, t.due_date, COALESCE(ts.is_closed, 0) AS is_closed
+                                FROM tasks t LEFT JOIN task_statuses ts ON ts.id = t.status_id
+                               WHERE t.project_id IN ($in) AND t.parent_task_id IS NULL
+                            ORDER BY t.project_stage_id IS NULL, t.project_stage_id, t.due_date IS NULL, t.due_date, t.id");
+        $st->execute($ids);
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) $tasks[(int)$r['project_id']][] = $r;
+        require_once __DIR__ . '/../projects/milestones.php';
+        if (projectMilestonesReady($conn)) {
+            $st = $conn->prepare("SELECT project_id, name, due_date, done_date FROM project_milestones WHERE project_id IN ($in) AND due_date IS NOT NULL ORDER BY due_date");
+            $st->execute($ids);
+            foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) $marks[(int)$r['project_id']][] = $r;
+        }
+    }
+    $today = gmdate('Y-m-d');
+    $stageColour = ['planned' => '#94a3b8', 'active' => '#3b82f6', 'closed' => '#16a34a'];
+    $rows = [];
+    $min = null; $max = null;
+    $see = function (?string $d) use (&$min, &$max) {
+        if (!$d) return;
+        if ($min === null || $d < $min) $min = $d;
+        if ($max === null || $d > $max) $max = $d;
+    };
+    $bar = function (?string $s, ?string $e) use ($see) {
+        $s = $s ?: $e; $e = $e ?: $s;
+        if (!$s) return [];
+        if ($e < $s) [$s, $e] = [$e, $s];
+        $see($s); $see($e);
+        return [['s' => $s, 'e' => $e]];
+    };
+    foreach ($projects as $p) {
+        $pid = (int)$p['id'];
+        $dates = [];
+        foreach ($stages[$pid] ?? [] as $s) { $dates[] = $s['start_date']; $dates[] = $s['end_date']; }
+        foreach ($tasks[$pid] ?? [] as $t) { $dates[] = $t['start_date']; $dates[] = $t['due_date']; }
+        $dates = array_values(array_filter($dates));
+        sort($dates);
+        $start = $p['start_date'] ?: ($dates[0] ?? null);
+        $end = $p['actual_end_date'] ?: ($p['target_end_date'] ?: ($dates ? end($dates) : null));
+        $pm = [];
+        foreach ($marks[$pid] ?? [] as $m) {
+            $see($m['due_date']);
+            $pm[] = ['d' => $m['due_date'], 'c' => $m['done_date'] ? '#16a34a' : ($m['due_date'] < $today ? '#dc2626' : '#7c3aed')];
+        }
+        // The code first: a long name is cut short at the column's edge, and the code must survive.
+        $rows[] = ['label' => $p['code'] . ' ' . $p['name'], 'level' => 0,
+                   'colour' => $p['status'] === 'closed' ? '#64748b' : (RP_HEALTH_COLOURS[$p['shown_health']] ?? '#64748b'),
+                   'bars' => $bar($start, $end), 'marks' => $pm];
+        if ($detail === 'projects') continue;
+        $byStage = [];
+        foreach ($tasks[$pid] ?? [] as $t) $byStage[(int)$t['project_stage_id']][] = $t;
+        $taskRow = function (array $t, int $level) use ($bar, $today) {
+            $late = !$t['is_closed'] && $t['due_date'] && $t['due_date'] < $today;
+            return ['label' => $t['title'], 'level' => $level,
+                    'colour' => $t['is_closed'] ? '#16a34a' : ($late ? '#dc2626' : '#94a3b8'),
+                    'bars' => $bar($t['start_date'], $t['due_date']), 'marks' => []];
+        };
+        foreach ($stages[$pid] ?? [] as $s) {
+            $rows[] = ['label' => $s['name'], 'level' => 1, 'colour' => $stageColour[$s['status']] ?? '#94a3b8',
+                       'bars' => $bar($s['start_date'], $s['end_date']), 'marks' => []];
+            if ($detail === 'tasks') foreach (array_slice($byStage[(int)$s['id']] ?? [], 0, 60) as $t) $rows[] = $taskRow($t, 2);
+        }
+        if ($detail === 'tasks') foreach (array_slice($byStage[0] ?? [], 0, 60) as $t) $rows[] = $taskRow($t, 1);
+        if (count($rows) >= 600) break;
+    }
+    // The window: the pack's range, or whole months around everything shown (at most five years).
+    if ($o['window'] === 'range') {
+        $from = $range['from_date']; $to = $range['to_date'];
+    } else {
+        $from = $min ? substr($min, 0, 8) . '01' : gmdate('Y-m-01');
+        $to = $max ? date('Y-m-t', strtotime($max)) : date('Y-m-t', strtotime($from));
+        if ($from > $today && $min) $from = min($from, substr($today, 0, 8) . '01');
+        $cap = date('Y-m-d', strtotime($from . ' +5 years -1 day'));
+        if ($to > $cap) $to = $cap;
+    }
+    // Ticks: each month, or each quarter beyond two years - the label is what the engine prints.
+    $months = (int)((strtotime($to) - strtotime($from)) / (86400 * 30.44)) + 1;
+    $step = $months > 24 ? 3 : 1;
+    $ticks = [];
+    $d = new DateTime(substr($from, 0, 8) . '01', new DateTimeZone('UTC'));
+    if ($step === 3) $d->setDate((int)$d->format('Y'), (int)(floor(((int)$d->format('n') - 1) / 3) * 3) + 1, 1);
+    $end = new DateTime($to, new DateTimeZone('UTC'));
+    while ($d <= $end) {
+        $label = $step === 3 ? 'Q' . (intdiv((int)$d->format('n') - 1, 3) + 1) . ' ' . $d->format('Y') : DateFmt::render(clone $d, 'MON YYYY');   // a short month, in the reader's language
+        $ticks[] = ['d' => $d->format('Y-m-d'), 'label' => $label];
+        $d->modify('+' . $step . ' month');
+    }
+    return ['kind' => 'gantt', 'snapshot' => true, 'from' => $from, 'to' => $to, 'today' => $today, 'ticks' => $ticks,
+            'rows' => $rows, 'todayLabel' => t('reporting.packs.projects.today'),
+            'noDates' => t('reporting.packs.projects.no_dates'), 'empty' => t('reporting.packs.empty.projects')];
+}

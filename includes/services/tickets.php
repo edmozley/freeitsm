@@ -827,7 +827,9 @@ class TicketsService
         // A mixed save still runs its ordinary notifications/workflows, but a
         // layout-only save must not reconcile calendars or trigger automation.
         $workspaceOnly = $workspaceChanged && count($updates) === 1 && $customValues === null;
-        $ownWorkspaceTransaction = $workspaceChanged && !$conn->inTransaction();
+        // GH #430 (Dr4inder): the change and its audit commit or roll back TOGETHER, for every
+        // save - not only a workspace one. Notifications and workflows still follow the commit.
+        $ownWorkspaceTransaction = !$conn->inTransaction();
         if ($ownWorkspaceTransaction) $conn->beginTransaction();
         try {
             $updates[] = 'updated_datetime = UTC_TIMESTAMP()';
@@ -852,7 +854,7 @@ class TicketsService
             foreach ($audits as $entry) {
                 [$field, $old, $new] = $entry;
                 if ($writeAudit || !empty($entry[3])) {
-                    self::auditWrite($conn, $ticketId, $actorId, $field, $old, $new);
+                    self::auditWriteBy($conn, $ticketId, $ctx, $field, $old, $new);
                 }
             }
 
@@ -1225,11 +1227,24 @@ class TicketsService
         $entryAt = isset($in['entry_at']) && $in['entry_at'] !== ''
             ? self::parseDate((string)$in['entry_at'], 'entry_at')
             : gmdate('Y-m-d H:i:s');
-        $conn->prepare(
-            "INSERT INTO ticket_time_entries (ticket_id, analyst_id, notes, time_spent_minutes, entry_datetime)
-             VALUES (?, ?, ?, ?, ?)"
-        )->execute([$ticketId, $ctx->actorId, $notes !== '' ? $notes : null, $minutes, $entryAt]);
-        return (int)$conn->lastInsertId();
+        // GH #430: the entry and its history line are one save. The line keeps the facts as
+        // they were when logged, so a later edit or removal never rewrites how it started.
+        $own = !$conn->inTransaction();
+        if ($own) $conn->beginTransaction();
+        try {
+            $conn->prepare(
+                "INSERT INTO ticket_time_entries (ticket_id, analyst_id, notes, time_spent_minutes, entry_datetime)
+                 VALUES (?, ?, ?, ?, ?)"
+            )->execute([$ticketId, $ctx->actorId, $notes !== '' ? $notes : null, $minutes, $entryAt]);
+            $entryId = (int)$conn->lastInsertId();
+            self::auditWriteBy($conn, $ticketId, $ctx, 'Time logged', null, self::timeAuditValue($minutes, $entryAt),
+                ['entry_id' => $entryId, 'minutes' => $minutes, 'work_date' => substr($entryAt, 0, 10)]);
+            if ($own) $conn->commit();
+        } catch (Throwable $e) {
+            if ($own && $conn->inTransaction()) $conn->rollBack();
+            throw $e;
+        }
+        return $entryId;
     }
 
     /**
@@ -1251,8 +1266,8 @@ class TicketsService
             ? self::parseDate((string)$in['entry_at'], 'entry_at')
             : gmdate('Y-m-d H:i:s');
 
-        $stmt = $conn->prepare("SELECT analyst_id FROM ticket_time_entries WHERE id = ? AND is_active = 1");
-        $stmt->execute([$entryId]);
+        $stmt = $conn->prepare("SELECT analyst_id, notes, time_spent_minutes, entry_datetime FROM ticket_time_entries WHERE id = ? AND ticket_id = ? AND is_active = 1");
+        $stmt->execute([$entryId, $ticketId]);
         $row = $stmt->fetch(PDO::FETCH_ASSOC);
         if (!$row) {
             throw new ServiceError('not_found', 'not_found', 'Time entry not found.');
@@ -1260,8 +1275,28 @@ class TicketsService
         if ((int)$row['analyst_id'] !== $ctx->actorId) {
             throw new ServiceError('forbidden', 'forbidden', 'You can only edit your own time entries.');
         }
-        $conn->prepare("UPDATE ticket_time_entries SET notes = ?, time_spent_minutes = ?, entry_datetime = ? WHERE id = ?")
-             ->execute([$notes, $minutes, $entryAt, $entryId]);
+        // GH #430: one line for a real change - the minutes and work date before and after,
+        // and whether only the note changed (its text stays in Time, not in the history).
+        $oldMin = (int)$row['time_spent_minutes'];
+        $oldAt  = (string)$row['entry_datetime'];
+        $noteChanged = trim((string)$row['notes']) !== $notes;
+        $changed = $oldMin !== $minutes || substr($oldAt, 0, 16) !== substr($entryAt, 0, 16) || $noteChanged;
+        $own = !$conn->inTransaction();
+        if ($own) $conn->beginTransaction();
+        try {
+            $conn->prepare("UPDATE ticket_time_entries SET notes = ?, time_spent_minutes = ?, entry_datetime = ? WHERE id = ?")
+                 ->execute([$notes, $minutes, $entryAt, $entryId]);
+            if ($changed) {
+                self::auditWriteBy($conn, $ticketId, $ctx, 'Time changed', self::timeAuditValue($oldMin, $oldAt), self::timeAuditValue($minutes, $entryAt),
+                    ['entry_id' => $entryId, 'from_minutes' => $oldMin, 'minutes' => $minutes,
+                     'from_work_date' => substr($oldAt, 0, 10), 'work_date' => substr($entryAt, 0, 10),
+                     'note_changed' => $noteChanged, 'only_note' => $noteChanged && $oldMin === $minutes && substr($oldAt, 0, 16) === substr($entryAt, 0, 16)]);
+            }
+            if ($own) $conn->commit();
+        } catch (Throwable $e) {
+            if ($own && $conn->inTransaction()) $conn->rollBack();
+            throw $e;
+        }
     }
 
     /**
@@ -1277,14 +1312,14 @@ class TicketsService
         self::requireTimeTrackingOn($conn);   // GH #217
         if ($ticketId !== null) {
             self::loadTicket($conn, $ctx, $ticketId);   // 404
-            $stmt = $conn->prepare("SELECT analyst_id FROM ticket_time_entries WHERE id = ? AND ticket_id = ? AND is_active = 1");
+            $stmt = $conn->prepare("SELECT analyst_id, ticket_id, time_spent_minutes, entry_datetime FROM ticket_time_entries WHERE id = ? AND ticket_id = ? AND is_active = 1");
             $stmt->execute([$entryId, $ticketId]);
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
             if (!$row) {
                 throw new ServiceError('not_found', 'not_found', 'Time entry not found.');
             }
         } else {
-            $stmt = $conn->prepare("SELECT analyst_id, ticket_id FROM ticket_time_entries WHERE id = ? AND is_active = 1");
+            $stmt = $conn->prepare("SELECT analyst_id, ticket_id, time_spent_minutes, entry_datetime FROM ticket_time_entries WHERE id = ? AND is_active = 1");
             $stmt->execute([$entryId]);
             $row = $stmt->fetch(PDO::FETCH_ASSOC);
             if (!$row) {
@@ -1297,7 +1332,19 @@ class TicketsService
         if ($restrictToOwner && (int)$row['analyst_id'] !== $ctx->actorId) {
             throw new ServiceError('forbidden', 'forbidden', 'You can only delete your own time entries.');
         }
-        $conn->prepare("UPDATE ticket_time_entries SET is_active = 0 WHERE id = ?")->execute([$entryId]);
+        // GH #430: the removal is a line of its own - the entry's logged line stays as it was.
+        $own = !$conn->inTransaction();
+        if ($own) $conn->beginTransaction();
+        try {
+            $conn->prepare("UPDATE ticket_time_entries SET is_active = 0 WHERE id = ?")->execute([$entryId]);
+            self::auditWriteBy($conn, (int)$row['ticket_id'], $ctx, 'Time removed',
+                self::timeAuditValue((int)$row['time_spent_minutes'], (string)$row['entry_datetime']), null,
+                ['entry_id' => $entryId, 'minutes' => (int)$row['time_spent_minutes'], 'work_date' => substr((string)$row['entry_datetime'], 0, 10)]);
+            if ($own) $conn->commit();
+        } catch (Throwable $e) {
+            if ($own && $conn->inTransaction()) $conn->rollBack();
+            throw $e;
+        }
     }
 
     // ======================================================================
@@ -1442,6 +1489,45 @@ class TicketsService
         // says plainly that nobody on the desk did this, and the field name
         // beside it says who did.
         )->execute([$ticketId, $analystId > 0 ? $analystId : null, $field, $old, $new]);
+    }
+
+    /**
+     * Records one audit line saying WHO did it (GH #430): the analyst, or an API key or a
+     * workflow by name, so a workflow's change no longer reads as if a person made it - and
+     * any facts old/new cannot hold (a time entry's id, minutes and work date) as JSON.
+     * Writes the plain row before Database Verification has added the columns.
+     */
+    public static function auditWriteBy(PDO $conn, int $ticketId, ?ActorContext $ctx, string $field, ?string $old, ?string $new, array $detail = []): void
+    {
+        require_once __DIR__ . '/task_history.php';
+        [$analystId, $kind, $name] = TaskHistory::actor($ctx);
+        if (!self::auditDetailReady($conn)) {
+            self::auditWrite($conn, $ticketId, (int)$analystId, $field, $old, $new);
+            return;
+        }
+        $conn->prepare(
+            "INSERT INTO ticket_audit (ticket_id, analyst_id, field_name, old_value, new_value, actor_kind, actor_name, detail_json, created_datetime)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())"
+        )->execute([$ticketId, $analystId ?: null, $field, $old !== null ? mb_substr($old, 0, 500) : null, $new !== null ? mb_substr($new, 0, 500) : null,
+                    $kind, $name !== null ? mb_substr($name, 0, 255) : null, $detail ? json_encode($detail) : null]);
+    }
+
+    /** Has Database Verification added ticket_audit's actor and detail columns (GH #430)? */
+    public static function auditDetailReady(PDO $conn): bool
+    {
+        static $ready = [];
+        $k = spl_object_id($conn);
+        if (!isset($ready[$k])) {
+            try { $ready[$k] = (bool)$conn->query("SHOW COLUMNS FROM ticket_audit LIKE 'detail_json'")->fetchColumn(); }
+            catch (Throwable $e) { $ready[$k] = false; }
+        }
+        return $ready[$k];
+    }
+
+    /** "90 min, 2026-11-23" - a time entry as an audit value. */
+    private static function timeAuditValue(int $minutes, string $entryAt): string
+    {
+        return $minutes . ' min, ' . substr($entryAt, 0, 10);
     }
 
     // generateTicketNumber() moved to includes/ticket_numbering.php (GH #71).

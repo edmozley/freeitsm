@@ -161,6 +161,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <script src="../../assets/js/i18n.js?v=4"></script>
     <script src="../../assets/js/ai-settings.js?v=5"></script>
+    <script src="../../assets/js/company-overrides.js?v=1"></script>   <!-- GH #398 -->
     <!-- Reply templates are rich text, so this page needs the same editor the reply
          box uses. Loaded for every tab because the tab bar is server-rendered and
          there is no navigation event to lazy-load on. -->
@@ -751,6 +752,13 @@ function renderOversizeFields(string $px, bool $withLimits): void
             font-size: var(--font-size-sm, 12px); padding: 1px 8px; border-radius: 999px;
             background: var(--surface-2, #f1f5f9); color: var(--text-muted, #666);
         }
+        /* GH #398: per-company tables list only the companies with their own setting */
+        .co-bar { margin-top: 8px; }
+        .co-note { color: var(--text-muted, #666); font-size: var(--font-size-md, 13px); margin: 6px 0; }
+        .co-add { display: flex; gap: 8px; align-items: center; max-width: 480px; }
+        .co-input { flex: 1; padding: 6px 10px; border: 1px solid var(--border, #ddd); border-radius: 6px; font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); }
+        .co-remove { white-space: nowrap; border: none; background: none; color: var(--accent, #0078d4); cursor: pointer; font-size: var(--font-size-sm, 12px); padding: 0; }
+        .co-remove:hover { text-decoration: underline; }
     </style>
     <!-- Mobile: LAYER 15e (container, tab strip, fields, all tables scroll).
          data-mobile-shell="own" opts OUT of LAYER 2's flex body — this page
@@ -3465,6 +3473,17 @@ function renderOversizeFields(string $px, bool $withLimits): void
                         <input type="text" id="channelRelaySecret" placeholder="<?php echo htmlspecialchars(t('tickets.settings.modals.channel.relay_secret_placeholder')); ?>">
                     </div>
 
+                    <?php /* GH #452: the bot speaks for the team, or a person signs the reply. */ ?>
+                    <div class="form-group" style="grid-column: span 2;">
+                        <label for="channelSignature"><?php echo htmlspecialchars(t('tickets.settings.modals.channel.signature')); ?></label>
+                        <select id="channelSignature">
+                            <option value="none"><?php echo htmlspecialchars(t('tickets.settings.modals.channel.signature_none')); ?></option>
+                            <option value="name"><?php echo htmlspecialchars(t('tickets.settings.modals.channel.signature_name')); ?></option>
+                            <option value="name_team"><?php echo htmlspecialchars(t('tickets.settings.modals.channel.signature_name_team')); ?></option>
+                        </select>
+                        <small class="form-hint"><?php echo htmlspecialchars(t('tickets.settings.modals.channel.signature_hint')); ?></small>
+                    </div>
+
                     <div class="form-group" style="grid-column: span 2;">
                         <label><input type="checkbox" id="channelActive" checked> <?php echo htmlspecialchars(t('tickets.settings.modals.channel.active')); ?></label>
                     </div>
@@ -4158,6 +4177,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                         <td><select class="settings-table-select df-shown">${shownOptions(c.shown)}</select></td>
                         <td><select class="settings-table-select df-default">${deptOptions(c.department_id, true)}</select></td></tr>`).join('');
                     $('dfCompanies').hidden = false;
+                    CompanyOverrides.attach($('dfCompanies').querySelector('tbody'));   // GH #398: only companies with their own
                 }
                 if (d.stale && d.stale.length) {
                     $('dfStale').textContent = d.stale.map(s => T('stale').replace('{name}', s.name).replace('{place}', s.place || T('install'))).join(' ');
@@ -5598,6 +5618,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             document.getElementById('channelPhone').value = channel ? (channel.phone_number || '') : '';
             document.getElementById('channelIngress').value = channel ? (channel.ingress_mode || 'direct') : 'direct';
             document.getElementById('channelActive').checked = channel ? !!channel.is_active : true;
+            document.getElementById('channelSignature').value = (channel && channel.reply_signature) || 'none';   // GH #452
             // Secrets are write-only; show a masked placeholder on edit if configured.
             const mask = (channel && channel.has_credentials) ? '********' : '';
             ['channelAuthToken','channelAccessToken','channelAppSecret','channelBotToken','channelTeamsAppSecret','channelMmBotToken'].forEach(idv => document.getElementById(idv).value = mask);
@@ -5715,6 +5736,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 mm_bot_token: document.getElementById('channelMmBotToken').value,
                 tenant_id: document.getElementById('channelCompany').value || null,
                 is_active: document.getElementById('channelActive').checked,
+                reply_signature: document.getElementById('channelSignature').value,   // GH #452
                 account_sid: document.getElementById('channelAccountSid').value.trim(),
                 auth_token: document.getElementById('channelAuthToken').value,
                 phone_number_id: document.getElementById('channelPhoneNumberId').value.trim(),
@@ -9965,6 +9987,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                                 '<td><select class="settings-table-select tt-ui">'  + optionsFor(c.ui)  + '</select></td>' +
                                 '<td><select class="settings-table-select tt-api">' + optionsFor(c.api) + '</select></td>' +
                             '</tr>').join('');
+                        CompanyOverrides.attach($('ttCompaniesBody'));   // GH #398
                     }
                 } catch (e) {
                     console.error(e);
@@ -10159,6 +10182,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                                 '<td><select class="settings-table-select tc-c-closure">'    + optionsFor(c.closure_category) + '</select></td>' +
                                 '<td><select class="settings-table-select tc-c-resolution">' + optionsFor(c.resolution_code)  + '</select></td>' +
                             '</tr>').join('');
+                        CompanyOverrides.attach($('tcCompaniesBody'));   // GH #398
                     }
 
                     renderCategories();

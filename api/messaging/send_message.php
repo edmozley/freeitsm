@@ -14,6 +14,7 @@ require_once '../../config.php';
 require_once '../../includes/functions.php';
 require_once '../../includes/tenancy.php';
 require_once '../../includes/messaging/messaging.php';
+require_once '../../includes/reply_sender.php';   // GH #452
 
 // Changes data: never on a GET, which a link on another site can send (csrf.php).
 csrfRequireWriteMethod();
@@ -96,6 +97,11 @@ try {
         }
     }
 
+    // GH #452: the analyst's name first, when the channel says so ("Jane (Service Desk): ").
+    // What is stored below is exactly what the requester received.
+    $analystId = (int) $_SESSION['analyst_id'];
+    $body = replySignaturePrefix($conn, $channel, $analystId, $ticketId) . $body;
+
     // Send via the provider.
     $provider = messagingProvider($channel);
     $providerMsgId = $provider->sendMessage($recipient, $body);
@@ -118,6 +124,7 @@ try {
         $channelType,
         (int) $channel['id'],
     ]);
+    replySenderRecord($conn, (int) $conn->lastInsertId(), $ticketId, $analystId, (string) ($channel['name'] ?? $channelType));   // GH #452
 
     $conn->prepare("UPDATE tickets SET updated_datetime = UTC_TIMESTAMP() WHERE id = ?")->execute([$ticketId]);
 

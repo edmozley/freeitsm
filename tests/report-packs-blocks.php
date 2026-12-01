@@ -59,6 +59,8 @@ $shape = [
     'kpi'    => fn($d) => !empty($d['tiles']) && isset($d['tiles'][0]['label'], $d['tiles'][0]['value']),
     'table'  => fn($d) => isset($d['columns'], $d['rows']) && is_array($d['rows']),
     'uptime' => fn($d) => isset($d['services']) && is_array($d['services']),
+    // The project timeline: a window, its ticks, and rows of bars and marks.
+    'gantt'  => fn($d) => isset($d['from'], $d['to'], $d['ticks'], $d['rows']) && is_array($d['rows']) && is_array($d['ticks']),
 ];
 $runs = 0;
 foreach (rpHandlers() as $key => $h) {
@@ -80,7 +82,7 @@ foreach (rpHandlers() as $key => $h) {
     }
     $n = rpBlockData($conn, $adminId, $key, [], $criteria);
     $size = $h['kind'] === 'chart' ? count($n['labels']) . ' labels' : ($h['kind'] === 'kpi' ? count($n['tiles']) . ' tiles'
-          : ($h['kind'] === 'table' ? count($n['rows']) . ' rows' : count($n['services']) . ' services'));
+          : ($h['kind'] === 'table' || $h['kind'] === 'gantt' ? count($n['rows']) . ' rows' : count($n['services']) . ' services'));
     check(!$bad, "$key (" . count($variants) . " variants, default: $size)" . ($bad ? ' - ' . implode('; ', array_slice($bad, 0, 3)) : ''));
 }
 check($runs > 60, "positive control: $runs block runs");

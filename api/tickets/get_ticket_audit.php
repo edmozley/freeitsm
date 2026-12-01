@@ -33,6 +33,8 @@ try {
         exit;
     }
 
+    require_once '../../includes/services/tickets.php';
+    $withDetail = TicketsService::auditDetailReady($conn);   // GH #430: who, when it was not a person; and the facts
     $sql = "SELECT
                 ta.id,
                 ta.ticket_id,
@@ -41,7 +43,7 @@ try {
                 ta.new_value,
                 ta.created_datetime,
                 ta.analyst_id,
-                a.full_name as analyst_name
+                a.full_name as analyst_name" . ($withDetail ? ", ta.actor_kind, ta.actor_name, ta.detail_json" : "") . "
             FROM ticket_audit ta
             LEFT JOIN analysts a ON ta.analyst_id = a.id
             WHERE ta.ticket_id = ?
@@ -77,18 +79,77 @@ try {
     }
     unset($row);
 
+    // GH #430: the facts a line carries (a time entry's id, minutes, work date), decoded.
+    $loggedEntries = [];
+    foreach ($audit as &$row) {
+        $row['detail'] = !empty($row['detail_json']) ? (json_decode($row['detail_json'], true) ?: []) : [];
+        unset($row['detail_json']);
+        if ($row['field_name'] === 'Time logged' && !empty($row['detail']['entry_id'])) $loggedEntries[(int)$row['detail']['entry_id']] = true;
+        // A workflow or an API key that did it, named - not "System".
+        if (empty($row['analyst_name']) && !empty($row['actor_name'])) {
+            $row['analyst_name'] = $row['actor_name'];
+            $row['author_kind'] = in_array($row['actor_kind'] ?? '', ['workflow', 'api'], true) ? $row['actor_kind'] : $row['author_kind'];
+        }
+    }
+    unset($row);
+
+    // GH #430: read in, not copied - notes and time entries already have a time and an
+    // author. A note is one line naming its kind, never its text (that stays in Notes).
+    // A time entry logged before its "Time logged" line was kept is read from the entry
+    // AS IT IS NOW, and says so: an earlier edit to it was never recorded and none is invented.
+    // Visibility: everything here is on a ticket the analyst may already open (checked above).
+    $n = $conn->prepare("SELECT tn.id, tn.created_datetime, tn.analyst_id, tn.is_internal, a.full_name
+                           FROM ticket_notes tn LEFT JOIN analysts a ON a.id = tn.analyst_id WHERE tn.ticket_id = ?");
+    $n->execute([(int)$ticketId]);
+    foreach ($n->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        $audit[] = ['id' => 'n' . $r['id'], 'ticket_id' => (int)$ticketId, 'field_name' => 'Note added', 'old_value' => null,
+                    'new_value' => (int)$r['is_internal'] === 1 ? 'internal' : 'shared', 'created_datetime' => $r['created_datetime'],
+                    'analyst_id' => $r['analyst_id'] !== null ? (int)$r['analyst_id'] : null, 'analyst_name' => $r['full_name'],
+                    'author_kind' => $r['full_name'] ? 'analyst' : ($r['analyst_id'] === null ? 'system' : 'former'),
+                    'detail' => ['note_id' => (int)$r['id'], 'internal' => (int)$r['is_internal'] === 1], 'read_in' => true];
+    }
+    try {
+        $t = $conn->prepare("SELECT te.id, te.created_datetime, te.entry_datetime, te.time_spent_minutes, te.analyst_id, a.full_name
+                               FROM ticket_time_entries te LEFT JOIN analysts a ON a.id = te.analyst_id
+                              WHERE te.ticket_id = ? AND te.is_active = 1");
+        $t->execute([(int)$ticketId]);
+        foreach ($t->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            if (isset($loggedEntries[(int)$r['id']])) continue;   // its own line already says it
+            $audit[] = ['id' => 't' . $r['id'], 'ticket_id' => (int)$ticketId, 'field_name' => 'Time logged', 'old_value' => null,
+                        'new_value' => (int)$r['time_spent_minutes'] . ' min, ' . substr((string)$r['entry_datetime'], 0, 10),
+                        'created_datetime' => $r['created_datetime'] ?: $r['entry_datetime'],
+                        'analyst_id' => (int)$r['analyst_id'], 'analyst_name' => $r['full_name'], 'author_kind' => $r['full_name'] ? 'analyst' : 'former',
+                        'detail' => ['entry_id' => (int)$r['id'], 'minutes' => (int)$r['time_spent_minutes'],
+                                     'work_date' => substr((string)$r['entry_datetime'], 0, 10), 'as_now' => true], 'read_in' => true];
+        }
+    } catch (Throwable $e) { /* no time tracking table */ }
+
     // Views (discussion #62, step 2), merged into the same newest-first list so
     // the Audit window - desktop and phone both read this endpoint - shows them
     // without a change of its own. Service-desk views appear here and only here;
     // the requester is shown managers' views alone (see includes/ticket_views.php).
     require_once '../../includes/ticket_views.php';
     $views = ticketViewsAsAuditRows($conn, (int)$ticketId);
-    if ($views) {
-        $audit = array_merge($audit, $views);
-        usort($audit, function ($a, $b) {
-            return strcmp((string)$b['created_datetime'], (string)$a['created_datetime']);
-        });
-    }
+    if ($views) $audit = array_merge($audit, $views);
+    usort($audit, function ($a, $b) {
+        return strcmp((string)$b['created_datetime'], (string)$a['created_datetime']);
+    });
+    // GH #430: which filter each line belongs to - the timeline's chips are built from these.
+    // Case ignored: older rows (and demo data) wrote some field names in lower case.
+    $cat = function (string $f): string {
+        $f = strtolower($f);
+        if (in_array($f, ['status', 'trash', 'ticket created'], true)) return 'status';
+        if (in_array($f, ['owner', 'team', 'workspace'], true)) return 'assignment';
+        if (in_array($f, ['priority', 'sensitivity'], true)) return 'priority';
+        if (str_starts_with($f, 'time ')) return 'time';
+        if ($f === 'note added') return 'notes';
+        if ($f === 'viewed') return 'views';
+        if (in_array($f, ['reply sent', 'email sent'], true)) return 'replies';
+        if (in_array($f, ['subject', 'requester'], true)) return 'details';
+        return 'classification';
+    };
+    foreach ($audit as &$row) { $row['category'] = $cat((string)$row['field_name']); if (!isset($row['detail'])) $row['detail'] = []; }
+    unset($row);
 
     echo json_encode([
         'success' => true,

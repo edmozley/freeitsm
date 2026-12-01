@@ -505,21 +505,16 @@ let emailAttachments = [];
 let ticketAttachments = []; // Attachments linked to current ticket
 
 // Helper function to log audit entries
-async function logAudit(ticketId, fieldName, oldValue, newValue) {
-    try {
-        await fetch(API_BASE + 'log_ticket_audit.php', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({
-                ticket_id: ticketId,
-                field_name: fieldName,
-                old_value: oldValue,
-                new_value: newValue
-            })
-        });
-    } catch (error) {
-        console.error('Error logging audit:', error);
-    }
+/**
+ * TRAP: does nothing, on purpose (GH #430). Every ticket change is audited by the SERVER,
+ *   in the same save (TicketsService::updateTicket(), writeAudit = true from assign_ticket.php
+ *   and update_ticket_owner.php). This used to send each change to log_ticket_audit.php as a
+ *   second request, so a closed tab or a lost connection saved the change with no audit line,
+ *   and the API and workflows recorded it differently. Kept as a no-op so the many callers
+ *   below need no change; do not bring the request back - it would write every line twice.
+ */
+async function logAudit(ticketId, fieldName, oldValue, newValue) {   // eslint-disable-line no-unused-vars
+    return;
 }
 
 // Helper to get display name for IDs
@@ -4961,6 +4956,8 @@ async function loadCorrespondenceThread(ticketId, isAuto = false) {
                         <span class="thread-direction-badge ${isOutbound ? 'outbound' : 'inbound'}">${escapeHtml(isOutbound ? t('tickets.reading_pane.badge_sent') : t('tickets.reading_pane.badge_received'))}</span>
                         <strong>${senderLabel(e.from_name, e.from_address, false)}</strong>
                         ${e.from_address && (addressWorthShowing(e.from_address) || !e.from_name) ? '&lt;' + escapeHtml(e.from_address) + '&gt; ' : ''}&mdash; ${formatFullDateTime(e.received_datetime)}
+                        ${/* GH #452: who sent it - the mailbox or the bot is only how it went. */''}
+                        ${isOutbound && e.sent_by_name ? `<span class="thread-sent-by">${escapeHtml(t('tickets.reading_pane.sent_by', { name: e.sent_by_name }))}</span>` : ''}
                         ${/* Split starts FROM a message, so the control belongs on the
                               message — not in the toolbar, where you would first have to
                               say which one. Revealed on hover: it is an occasional action
@@ -6254,7 +6251,7 @@ function auditAuthor(entry) {
 // Show audit history modal
 async function showAuditHistory(inline = false) {
     if (!currentEmail || !currentEmail.ticket_id) {
-        showToast('No ticket selected', 'error');
+        showToast(t('tickets.audit.no_ticket'), 'error');
         return;
     }
 
@@ -6266,64 +6263,54 @@ async function showAuditHistory(inline = false) {
         if (!isCurrent()) return;
 
         if (data.success) {
-            const auditHtml = data.audit.length === 0
-                ? '<p style="text-align: center; color: #888;">No audit history for this ticket.</p>'
-                : `<table class="audit-table">
-                    <thead>
-                        <tr>
-                            <th>Date/Time</th>
-                            <th>Analyst</th>
-                            <th>Field</th>
-                            <th>Old Value</th>
-                            <th>New Value</th>
-                        </tr>
-                    </thead>
-                    <tbody>
-                        ${data.audit.map(entry => `
-                            <tr>
-                                <td>${formatFullDateTime(entry.created_datetime)}</td>
-                                <td>${escapeHtml(auditAuthor(entry))}</td>
-                                <td>${escapeHtml(entry.field_name)}</td>
-                                <td>${escapeHtml(entry.old_value || '-')}</td>
-                                <td>${escapeHtml(entry.new_value || '-')}</td>
-                            </tr>
-                        `).join('')}
-                    </tbody>
-                </table>`;
-
+            // GH #430: the shared timeline - filter by kind, notes and time read in.
+            const entries = data.audit.map(e => ({
+                at: e.created_datetime, who: auditAuthor(e), text: ticketAuditText(e),
+                category: e.category || 'classification', categoryLabel: t('tickets.audit.cat_' + (e.category || 'classification')),
+                note: (e.detail && e.detail.as_now) ? t('common.history.as_now') : '',
+            }));
             if (inline) {
-                const body = document.getElementById('twAuditBody');
-                if (body) body.innerHTML = auditHtml;
+                HistoryTimeline.render(document.getElementById('twAuditBody'), { entries });
                 window.TicketWorkspace?.setSectionState(ticketId, 'history', 'ready');
                 return;
             }
-            // Create modal
-            const modal = document.createElement('div');
-            modal.className = 'modal-overlay';
-            modal.id = 'auditModal';
-            modal.innerHTML = `
-                <div class="modal-content audit-modal">
-                    <div class="modal-header">
-                        <h3>Audit History - ${escapeHtml(currentEmail.ticket_number)}</h3>
-                        <button class="modal-close" onclick="closeAuditModal()">&times;</button>
-                    </div>
-                    <div class="modal-body">
-                        ${auditHtml}
-                    </div>
-                </div>
-            `;
-
-            document.body.appendChild(modal);
+            HistoryTimeline.open({ title: t('tickets.audit.title', { number: currentEmail.ticket_number }), entries });
         } else {
             if (inline) window.TicketWorkspace?.setSectionState(ticketId, 'history', 'error');
-            showToast('Error loading audit history: ' + data.error, 'error');
+            showToast(t('tickets.audit.load_error', { message: data.error || '' }), 'error');
         }
     } catch (error) {
         if (!isCurrent()) return;
         if (inline) window.TicketWorkspace?.setSectionState(ticketId, 'history', 'error');
         console.error('Error:', error);
-        showToast('Failed to load audit history', 'error');
+        showToast(t('tickets.audit.load_failed'), 'error');
     }
+}
+
+/** "1 h 30 m" from minutes (GH #430). */
+function auditMinutes(m) {
+    m = Number(m) || 0;
+    const h = Math.floor(m / 60), r = m % 60;
+    return h ? (r ? t('tickets.audit.hm', { h, m: r }) : t('tickets.audit.h', { h })) : t('tickets.audit.m', { m: r });
+}
+
+/** One audit line in words. The stored English field names are the keys (GH #430). */
+function ticketAuditText(e) {
+    const d = e.detail || {};
+    const date = s => s ? (window.fmtDate ? window.fmtDate(s) : s) : '-';
+    switch (e.field_name) {
+        case 'Time logged':  return t('tickets.audit.time_logged', { time: auditMinutes(d.minutes), date: date(d.work_date) });
+        case 'Time removed': return t('tickets.audit.time_removed', { time: auditMinutes(d.minutes), date: date(d.work_date) });
+        case 'Time changed':
+            if (d.only_note) return t('tickets.audit.time_note_changed', { date: date(d.work_date) });
+            return t('tickets.audit.time_changed', { from: auditMinutes(d.from_minutes) + ', ' + date(d.from_work_date),
+                                                     to: auditMinutes(d.minutes) + ', ' + date(d.work_date) })
+                   + (d.note_changed ? ' ' + t('tickets.audit.and_note') : '');
+        case 'Note added':   return t(d.internal ? 'tickets.audit.note_internal' : 'tickets.audit.note_shared');
+        case 'Reply sent':   return t('tickets.audit.reply_sent', { via: e.new_value || '' });
+        case 'Viewed':       return t('tickets.audit.viewed', { what: e.new_value || '' });
+    }
+    return t('tickets.audit.changed', { field: e.field_name, from: e.old_value || '-', to: e.new_value || '-' });
 }
 
 // Close audit modal

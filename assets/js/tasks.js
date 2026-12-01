@@ -101,6 +101,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         onOpen:    id => openDetailPanel(id),
         onLogTime: id => openTaskAndFocusTime(id),
         onDelete:  (id, task) => deleteTaskById(id, task),
+        onArchive: id => archiveTask(id),   // GH #442
         onUpdate: () => loadTasks(),
         apiBase: API_BASE,
         // Open the task and drop the cursor straight into the Add-subtask box
@@ -207,6 +208,7 @@ async function loadTasks() {
         if (data.success) {
             tasks = data.tasks;
             tasks.forEach(t => t._search = buildSearchText(t));
+            setArchivedCount(data.archived_count);   // GH #442
             refreshProjectFilter();
             refreshContractorFilter();
             if (currentView === 'board') renderBoard();
@@ -295,7 +297,10 @@ function taskMatchesDone(t) {
     return !hideDone || !taskIsDone(t);
 }
 
-/** Hide done on or off: redraws (the status board also drops its done columns) and remembers it. */
+/**
+ * Hide done on or off: redraws and remembers it. GH #442: the done columns STAY on the board,
+ * empty with a count of what is hidden - taking them away left nowhere to drag a card to Done.
+ */
 function setHideDone(on) {
     hideDone = !!on;
     saveTaskPreference('tasks_hide_done', hideDone ? 'on' : '');
@@ -596,18 +601,21 @@ function buildBoardColumns() {
     // By analyst, renderBoardByAnalyst() builds the columns itself on every draw.
     if (boardGroup === 'analyst') return;
     const board = document.getElementById('boardView');
-    // Hide done (GH #184): a done column would only ever be empty.
-    const cols = (statusList.length ? statusList : DEFAULT_STATUSES).filter(s => !(hideDone && Number(s.is_closed)));
+    // GH #442: every status, done ones too. Hide done empties a done column (with a count of
+    // what is hidden) rather than removing it, so a card can still be dragged to Done.
+    const cols = statusList.length ? statusList : DEFAULT_STATUSES;
     board.innerHTML = '';
     cols.forEach(s => {
         const col = document.createElement('div');
         col.className = 'board-column';
         col.dataset.status = s.name;
+        col.dataset.closed = Number(s.is_closed) ? '1' : '0';
         col.innerHTML = `
             <div class="board-column-header">
                 <span class="column-status-dot" style="background:${escAttr(s.colour || '#6b7280')}"></span>
                 <span class="column-title">${esc(s.name)}</span>
                 <span class="column-count">0</span>
+                ${Number(s.is_closed) ? `<button class="column-archive-btn" title="${escAttr(window.t('tasks.archive.column_title'))}" aria-label="${escAttr(window.t('tasks.archive.column_title'))}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="5" rx="1"></rect><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"></path><line x1="10" y1="12" x2="14" y2="12"></line></svg></button>` : ''}
                 <button class="column-add-btn" title="${escAttr(window.t('tasks.board.add_task'))}">+</button>
             </div>
             <div class="quick-add-container" style="display:none;">
@@ -615,6 +623,8 @@ function buildBoardColumns() {
             </div>
             <div class="board-cards"></div>`;
         col.querySelector('.column-add-btn').addEventListener('click', () => showQuickAdd(col));
+        const arch = col.querySelector('.column-archive-btn');
+        if (arch) arch.addEventListener('click', () => archiveColumn(s.name));
         col.querySelector('.quick-add-input')
            .addEventListener('keydown', e => handleQuickAdd(e, s.name, col));
         col.querySelector('.board-column-header')
@@ -631,7 +641,7 @@ function buildBoardColumns() {
  */
 function startColumnDrag(e, column) {
     // Left-button only; the + button is not a drag handle
-    if (e.button !== 0 || e.target.closest('.column-add-btn')) return;
+    if (e.button !== 0 || e.target.closest('.column-add-btn, .column-archive-btn')) return;
     if (document.body.classList.contains('module-read-only')) return;   // #181 Part G
     const board = document.getElementById('boardView');
     const startX = e.clientX;
@@ -870,12 +880,14 @@ function renderBoard() {
         const status = col.dataset.status;
         const cardsEl = col.querySelector('.board-cards');
         const countEl = col.querySelector('.column-count');
-        const filtered = applyBoardSort(tasks.filter(t =>
-            t.status === status && taskMatchesSearch(t) && taskMatchesTag(t) && taskMatchesProject(t) && taskMatchesContractor(t) && taskMatchesDone(t) && taskMatchesStatusLink(t)));
+        const inColumn = columnTasks(status);
+        const filtered = applyBoardSort(inColumn.filter(taskMatchesDone));
         if (countEl) countEl.textContent = filtered.length;
 
         if (filtered.length === 0) {
-            cardsEl.innerHTML = '<div class="board-empty">' + esc(window.t('tasks.board.no_tasks')) + '</div>';
+            // GH #442: say what Hide done is hiding, so an empty Done column is not a mystery.
+            const hidden = inColumn.length;
+            cardsEl.innerHTML = '<div class="board-empty">' + esc(hidden ? window.t('tasks.board.done_hidden', { count: hidden }) : window.t('tasks.board.no_tasks')) + '</div>';
             return;
         }
 
@@ -884,6 +896,113 @@ function renderBoard() {
             card.addEventListener('mousedown', e => startDrag(e, card));
         });
     });
+}
+
+/** The tasks in one status column that the board's filters let through, before Hide done. */
+function columnTasks(status) {
+    return tasks.filter(t => t.status === status && taskMatchesSearch(t) && taskMatchesTag(t) && taskMatchesProject(t)
+                          && taskMatchesContractor(t) && taskMatchesStatusLink(t));
+}
+
+// ── Archive (GH #442) ──────────────────────────────────────────────
+// A done task leaves the board and the list, and is kept in Archived (the sidebar),
+// where it can be found and restored. By hand here, or by itself N days after it was
+// finished (Tasks -> Settings -> Archive). The rules: includes/task_archive.php.
+
+let archivedTasks = [];
+
+/** The number beside the sidebar's Archived button. null = the server could not count (not set up yet). */
+function setArchivedCount(n) {
+    const el = document.getElementById('archivedCount');
+    if (el) el.textContent = n ? '(' + n + ')' : '';
+}
+
+/** Sends task ids to be archived; true when it worked. */
+async function archiveTaskIds(ids) {
+    try {
+        const d = await fetch(API_BASE + 'archive.php', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'archive', task_ids: ids })
+        }).then(r => r.json());
+        if (!d.success) { showToast(d.error || window.t('tasks.archive.failed'), 'error'); return false; }
+        showToast(window.t('tasks.archive.done', { count: d.archived }), 'success');
+        if (selectedTaskId && ids.includes(selectedTaskId) && typeof closeDetailPanel === 'function') closeDetailPanel();
+        loadTasks();
+        return true;
+    } catch (e) { showToast(window.t('tasks.archive.failed'), 'error'); return false; }
+}
+
+/** Archive one task, from the right-click menu. */
+async function archiveTask(id) {
+    const t = tasks.find(x => x.id === id);
+    if (!t || !taskIsDone(t)) { showToast(window.t('tasks.archive.only_done'), 'error'); return; }
+    await archiveTaskIds([id]);
+}
+
+/** Archive every task in a done column that the board's filters show. Asks first, with the count. */
+async function archiveColumn(status) {
+    const ids = columnTasks(status).map(t => t.id);
+    if (!ids.length) { showToast(window.t('tasks.archive.column_empty'), 'info'); return; }
+    const ok = await showConfirm({
+        title: window.t('tasks.archive.column_confirm_title', { status }),
+        message: window.t('tasks.archive.column_confirm', { count: ids.length, status }),
+        okLabel: window.t('tasks.archive.archive'), okClass: 'primary'
+    });
+    if (ok) archiveTaskIds(ids);
+}
+
+/** Opens Archived: the done tasks that have left the board, for the board's current filter. */
+async function openArchivedTasks() {
+    document.getElementById('archivedModal').classList.add('active');
+    const list = document.getElementById('archivedList');
+    list.textContent = window.t('tasks.history.loading');
+    const days = Number(window.TASK_ARCHIVE_DAYS || 0);
+    document.getElementById('archivedIntro').textContent = days
+        ? window.t('tasks.archive.intro_auto', { days }) : window.t('tasks.archive.intro_manual');
+    let url = API_BASE + 'list.php?archived=only&filter=' + currentFilter;
+    if (currentFilter === 'team' && currentFilterTeamId) url += '&team_id=' + currentFilterTeamId;
+    if (currentFilter === 'analyst' && currentFilterAnalystId) url += '&analyst_id=' + currentFilterAnalystId;
+    try {
+        const d = await fetch(url).then(r => r.json());
+        if (!d.success) throw new Error(d.error || 'archived');
+        archivedTasks = (d.tasks || []).sort((a, b) => String(b.completed_datetime || '').localeCompare(String(a.completed_datetime || '')));
+        renderArchivedTasks();
+    } catch (e) { list.textContent = window.t('tasks.archive.load_failed'); }
+}
+
+/** Draws the archived list, narrowed by its search box (number or title). */
+function renderArchivedTasks() {
+    const list = document.getElementById('archivedList');
+    if (!list) return;
+    const q = ((document.getElementById('archivedSearch') || {}).value || '').trim().toLowerCase();
+    const rows = archivedTasks.filter(t => !q || String(t.id) === q.replace(/^task-?/, '')
+        || (t.title || '').toLowerCase().includes(q));
+    const readOnly = document.body.classList.contains('module-read-only');
+    list.innerHTML = rows.length ? rows.map(t => `
+        <div class="archived-row">
+            <button type="button" class="archived-title" onclick="closeArchivedTasks(); openDetailPanel(${t.id})">
+                <span class="archived-num">TASK-${t.id}</span> ${esc(t.title || '')}</button>
+            <span class="archived-meta">${esc(t.status || '')}${t.completed_datetime ? ' · ' + esc(formatShortDate(String(t.completed_datetime).slice(0, 10))) : ''}</span>
+            ${readOnly ? '' : `<button type="button" class="btn btn-secondary btn-sm" onclick="restoreArchivedTask(${t.id})">${esc(window.t('tasks.archive.restore'))}</button>`}
+        </div>`).join('')
+        : `<p class="archived-empty">${esc(window.t(archivedTasks.length ? 'tasks.archive.no_match' : 'tasks.archive.none'))}</p>`;
+}
+
+function closeArchivedTasks() { document.getElementById('archivedModal').classList.remove('active'); }
+
+/** Puts an archived task back on the board. */
+async function restoreArchivedTask(id) {
+    try {
+        const d = await fetch(API_BASE + 'archive.php', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'restore', task_id: id })
+        }).then(r => r.json());
+        if (!d.success) { showToast(d.error || window.t('tasks.archive.failed'), 'error'); return; }
+        showToast(window.t('tasks.archive.restored'), 'success');
+        archivedTasks = archivedTasks.filter(t => t.id !== id);
+        renderArchivedTasks();
+        loadTasks();
+    } catch (e) { showToast(window.t('tasks.archive.failed'), 'error'); }
 }
 
 /**
@@ -2149,9 +2268,11 @@ function renderDetailPanel(task) {
             <div id="taskDocuments"></div>
         </div>
 
-        <!-- History (#181). Loaded after the panel is drawn - see loadTaskHistory(). -->
+        <!-- History (#181). Loaded after the panel is drawn - see loadTaskHistory(). GH #430:
+             the whole timeline opens from History; the section shows the latest few. -->
         <div class="history-section" id="taskHistorySection">
-            <h4>${esc(window.t('tasks.history.heading'))}</h4>
+            <div class="history-head"><h4>${esc(window.t('tasks.history.heading'))}</h4>
+                <button type="button" class="btn btn-secondary btn-sm" id="taskHistoryOpen" onclick="openTaskHistory()" disabled>${esc(window.t('tasks.history.open'))}</button></div>
             <div id="taskHistoryList" class="history-list"><div class="history-empty">${esc(window.t('tasks.history.loading'))}</div></div>
         </div>
     `;
@@ -3136,17 +3257,25 @@ function renderTaskFollowUps() {
         ${rows || `<div class="tf-empty">${esc(T('none'))}</div>`}
         <div class="fu-add">
             ${src ? `<div class="work-sub">${esc(T('from_' + src.kind, { name: src.name }))}</div>` : ''}
+            <label class="fu-label" for="fuTitle">${esc(T('new_label'))}</label>
             <div class="fu-line">
                 <select id="fuKind" class="detail-select" aria-label="${esc(T('kind'))}">
                     <option value="task">${esc(T('kind_task'))}</option>
                     ${followState.mayTicket ? `<option value="ticket">${esc(T('kind_ticket'))}</option>` : ''}
                 </select>
-                <input type="text" id="fuTitle" class="detail-input" placeholder="${esc(T('title_placeholder'))}" value="${escAttr(src ? src.title : '')}">
+                <input type="text" id="fuTitle" class="detail-input" placeholder="${esc(T('new_title_placeholder'))}" value="${escAttr(src ? src.title : '')}">
                 <button type="button" class="btn btn-secondary btn-sm" onclick="createTaskFollowUp()">${esc(T('create'))}</button>
             </div>
-            <div class="fu-line">
-                <input type="text" id="fuRef" class="detail-input" placeholder="${esc(T('link_placeholder'))}">
+            <label class="fu-label" for="fuRef">${esc(T('existing_label'))}</label>
+            <div class="fu-line fu-search">
+                <select id="fuLinkKind" class="detail-select" aria-label="${esc(T('kind'))}" onchange="searchTaskFollowUp()">
+                    <option value="task">${esc(T('kind_task'))}</option>
+                    ${followState.mayTicket ? `<option value="ticket">${esc(T('kind_ticket'))}</option>` : ''}
+                </select>
+                <input type="text" id="fuRef" class="detail-input" placeholder="${esc(T('search_placeholder'))}" autocomplete="off"
+                       oninput="searchTaskFollowUp()" onkeydown="if (event.key === 'Enter') { event.preventDefault(); linkTaskFollowUp(); }">
                 <button type="button" class="btn btn-secondary btn-sm" onclick="linkTaskFollowUp()">${esc(T('link'))}</button>
+                <div class="fu-results link-search-results" id="fuResults"></div>
             </div>
         </div>`;
     restoreWorkDrafts(host);
@@ -3196,13 +3325,46 @@ function createTaskFollowUp() {
                        client_reference: followState.ref });
 }
 
-/** Links an existing ticket (by number) or task (by number) as a follow-up. */
-function linkTaskFollowUp() {
-    const ref = ((document.getElementById('fuRef') || {}).value || '').trim();
-    if (!ref) return;
-    const kind = /^task-?\d+$/i.test(ref) || /^\d+$/.test(ref) && (document.getElementById('fuKind') || {}).value === 'task' ? 'task' : 'ticket';
+/**
+ * Links an existing ticket or task as a follow-up - picked from the search (GH #442), or a
+ * number typed into the box: TASK-12 is always a task, a plain number is whichever kind is chosen.
+ */
+function linkTaskFollowUp(kind, ref) {
+    if (ref === undefined) {
+        ref = ((document.getElementById('fuRef') || {}).value || '').trim();
+        if (!ref) return;
+        kind = /^task-?\d+$/i.test(ref) ? 'task' : ((document.getElementById('fuLinkKind') || {}).value || 'task');
+    }
     const src = followState.source;
-    postTaskFollowUp({ action: 'link', task_id: selectedTaskId, kind, ref, source_kind: src ? src.kind : null, source_id: src ? src.id : null });
+    postTaskFollowUp({ action: 'link', task_id: selectedTaskId, kind, ref: String(ref), source_kind: src ? src.kind : null, source_id: src ? src.id : null });
+}
+
+let fuSearchTimer = null;
+// The results close when you click anywhere else, as a dropdown does.
+document.addEventListener('click', e => {
+    const box = document.getElementById('fuResults');
+    if (box && !e.target.closest('.fu-search')) box.classList.remove('open');
+});
+/** GH #442: find the ticket or task to link by number or title, 300ms after typing stops. */
+function searchTaskFollowUp() {
+    clearTimeout(fuSearchTimer);
+    const box = document.getElementById('fuResults');
+    const q = ((document.getElementById('fuRef') || {}).value || '').trim();
+    const kind = (document.getElementById('fuLinkKind') || {}).value || 'task';
+    if (!box) return;
+    if (!q) { box.classList.remove('open'); return; }
+    fuSearchTimer = setTimeout(async () => {
+        try {
+            const d = await fetch(API_BASE + 'search_links.php?type=' + kind + '&q=' + encodeURIComponent(q)
+                                  + (kind === 'task' ? '&exclude=' + selectedTaskId : '')).then(r => r.json());
+            const rows = (d.success && d.results) || [];
+            box.innerHTML = rows.length ? rows.map(r => kind === 'task'
+                ? `<div class="link-search-result" onclick="linkTaskFollowUp('task', ${Number(r.id)})"><span class="result-id">TASK-${Number(r.id)}</span> ${esc(r.title || '')}${r.status ? ` <span class="fu-result-status">${esc(r.status)}</span>` : ''}</div>`
+                : `<div class="link-search-result" onclick="linkTaskFollowUp('ticket', ${Number(r.id)})"><span class="result-id">#${esc(r.ticket_number || '')}</span> ${esc(r.subject || '')}</div>`).join('')
+                : `<div class="link-search-empty">${esc(window.t('tasks.followups.search_none'))}</div>`;
+            box.classList.add('open');
+        } catch (e) { box.classList.remove('open'); }
+    }, 300);
 }
 
 /** Removes a follow-up link. The ticket or task itself is untouched. */
@@ -3904,6 +4066,49 @@ async function skipCurrentOccurrence() {
  * Loads and draws the task's History (#181): its events, the older audit rows and its checklist step
  * changes, newest first. Each line says who (or "the repeat"), what, and when.
  */
+// ── The history timeline (GH #430) ─────────────────────────────────
+let taskHistoryEntries = [];
+const TASK_HISTORY_INLINE = 5;   // the section shows the latest few; History shows them all
+
+/** "1 h 30 m" from minutes. */
+function taskHistMinutes(m) {
+    m = Number(m) || 0;
+    const h = Math.floor(m / 60), r = m % 60;
+    return h ? (r ? window.t('tasks.history.hm', { h, m: r }) : window.t('tasks.history.h', { h })) : window.t('tasks.history.m', { m: r });
+}
+
+/** Which filter a line belongs to - the timeline builds its chips from these. */
+function taskHistCategory(h) {
+    if (h.kind === 'step' || /^checklist_/.test(h.type)) return 'checklists';
+    if (h.kind === 'audit') return 'other';
+    const map = {
+        created: 'status', status_changed: 'status', completed: 'status', reopened: 'status', skipped: 'status', archived: 'status', restored: 'status',
+        assigned: 'assignment', team_assigned: 'assignment',
+        due_date_changed: 'dates', start_date_changed: 'dates', work_scheduled: 'dates', successor: 'dates',
+        title_changed: 'details', description_changed: 'description', estimate_changed: 'details', priority_changed: 'details', tags_changed: 'details',
+        linked: 'links', unlinked: 'links', follow_up_created: 'links', follow_up_linked: 'links', follow_up_removed: 'links',
+        comment_added: 'comments', time_logged: 'time', time_removed: 'time',
+        form_added: 'forms', form_removed: 'forms', form_submitted: 'forms', form_replaced: 'forms',
+        procedure_added: 'forms', procedure_removed: 'forms', evidence_exported: 'other',
+    };
+    return map[h.type] || 'other';
+}
+
+/** Opens the whole timeline for the open task - from the task window in every layout. */
+function openTaskHistory() {
+    if (!window.HistoryTimeline) return;
+    HistoryTimeline.open({ title: window.t('tasks.history.title', { id: selectedTaskId }), entries: taskHistoryEntries });
+}
+
+/** The description before and after one change, cleaned. Only the open task's own revision. */
+async function viewDescriptionRevision(taskId, revisionId) {
+    try {
+        const d = await fetch(API_BASE + 'history.php?task_id=' + taskId + '&revision=' + revisionId).then(r => r.json());
+        if (!d.success) { showToast(d.error || window.t('tasks.history.failed'), 'error'); return; }
+        HistoryTimeline.compare(window.t('tasks.history.description_title'), d.revision.before, d.revision.after);
+    } catch (e) { showToast(window.t('tasks.history.failed'), 'error'); }
+}
+
 async function loadTaskHistory(taskId) {
     const host = document.getElementById('taskHistoryList');
     if (!host) return;
@@ -3957,9 +4162,33 @@ async function loadTaskHistory(taskId) {
             case 'follow_up_created': return T('follow_up_created', { what: h.to || '' });
             case 'follow_up_linked':  return T('follow_up_linked', { what: h.to || '' });
             case 'follow_up_removed': return T('follow_up_removed', { what: h.from || '' });
+            case 'archived': return T('archived');   // GH #442
+            case 'restored': return T('restored');
+            // GH #430: what was missing from a task's history.
+            case 'title_changed':       return T('title_changed', { from: h.from || '-', to: h.to || '-' });
+            case 'description_changed': return T('description_changed');
+            case 'estimate_changed':    return T('estimate_changed', { from: h.from || '-', to: h.to || '-' });
+            case 'priority_changed':    return T('priority_changed', { from: h.from || '-', to: h.to || '-' });
+            case 'linked':              return T('linked_' + (det.field || 'ticket_id'), { what: h.to || '' });
+            case 'unlinked':            return T('unlinked_' + (det.field || 'ticket_id'), { what: h.from || '' });
+            case 'work_scheduled':      return T('work_scheduled', { from: h.from || '-', to: h.to || '-' });
+            case 'tags_changed':        return T('tags_changed', { from: h.from || '-', to: h.to || '-' });
+            case 'comment_added':       return T('comment_added');
+            case 'time_logged':         return T('time_logged', { time: taskHistMinutes(det.minutes), date: det.work_date ? formatDate(det.work_date) : '-' });
+            case 'time_removed':        return T('time_removed', { time: taskHistMinutes(det.minutes), date: det.work_date ? formatDate(det.work_date) : '-' });
         }
         return h.type;
     };
+    // GH #430: the whole history goes to the timeline; the section keeps the latest few.
+    taskHistoryEntries = d.history.map(h => ({
+        at: h.at, who: who(h), text: line(h), category: taskHistCategory(h), categoryLabel: T('cat_' + taskHistCategory(h)),
+        note: (h.detail && h.detail.as_now) ? window.t('common.history.as_now') : '',
+        action: (h.type === 'description_changed' && h.detail && h.detail.revision)
+            ? { label: T('view'), run: () => viewDescriptionRevision(taskId, h.detail.revision) } : null,
+    }));
+    const btn = document.getElementById('taskHistoryOpen');
+    if (btn) { btn.disabled = false; btn.textContent = T('open_n', { n: d.history.length }); }
+    d.history = d.history.slice(0, TASK_HISTORY_INLINE);
     host.innerHTML = d.history.map(h => `
         <div class="history-item history-${esc(h.kind)}">
             <div class="history-what">${esc(line(h))}</div>

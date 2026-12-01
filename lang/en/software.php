@@ -290,6 +290,34 @@ return [
     ],
 
     // -- Settings / API keys (settings/index.php) ----------------------------
+    // GH #437: licence seats - who uses them.
+    'seats' => [
+        'col_used'      => 'Used',
+        'heading'       => 'Seats',
+        'used_of'       => '{used} of {total} used',
+        'used_n'        => '{used} used',
+        'over'          => 'Over by {over} - more seats are given out than the licence has.',
+        'kind_person'   => 'Person',
+        'kind_asset'    => 'Asset',
+        'other_company' => 'In a company you cannot see',
+        'since'         => 'Since {date}',
+        'removed_on'    => 'Removed {date} by {who}',
+        'remove'        => 'Remove',
+        'none_person'   => 'Nobody has a seat yet. This licence is counted per user.',
+        'none_asset'    => 'No device has a seat yet. This licence is counted per device.',
+        'none_either'   => 'Nobody and nothing has a seat yet.',
+        'search_person' => 'Give a seat to a person - search by name or email',
+        'search_asset'  => 'Give a seat to a device - search by name, asset tag or serial',
+        'search_either' => 'Search by name, email, asset tag or serial',
+        'search_none'   => 'Nothing found.',
+        'history'       => 'Earlier holders ({n})',
+        'assigned'      => 'Seat given.',
+        'assigned_over' => 'Seat given - the licence is now over its quantity.',
+        'removed'       => 'Seat taken back.',
+        'load_failed'   => 'The seats could not be loaded.',
+        'save_failed'   => 'The seat could not be saved.',
+    ],
+
     'settings' => [
         'page_title'  => 'Service Desk - Software Settings',
         'tab_api_keys'=> 'API Keys',
@@ -412,6 +440,11 @@ return [
         'dashboard_tip'     => "Widgets you create in the library are shared across the team. Any analyst can add them to their own dashboard, but each person's layout and selection is private.",
 
         'licences_heading' => 'Licence management',
+        // GH #437
+        'seats_heading' => 'Who uses a licence - seats',
+        'seats_body'    => 'Open a licence and its <strong>Seats</strong> say who uses it: give a seat to a <strong>person</strong> or a <strong>device</strong> by searching for them, and take one back with <strong>Remove</strong>. A licence counted <em>Per user</em> takes people, one counted <em>Per device</em> takes devices, and any other takes either. The list shows <strong>22 of 25 used</strong>; giving out more seats than the licence has is allowed, because the software is often already in use while a true-up is ordered, and it is shown in red until it is put right. A removed seat is kept under <em>Earlier holders</em>.',
+        'seats_where'   => 'The page of a person in People lists the licences they use - their own seats and those on a device they hold - and the Software tab of a device lists its seats. With <strong>System &rarr; Self-service portal &rarr; Show licences and software on My equipment</strong>, people see their licences in the portal too: only the names, never a key or a cost.',
+        'seats_manual'  => '<strong>Software on a device by hand.</strong> The inventory agent and Intune list what is installed and keep it right. For a machine they cannot reach - a Mac, a server where no agent may run - the Software tab of a device can <strong>Add software by hand</strong> from the applications in Software. It is marked <em>Added by hand</em>, stays until it is removed, and only those rows can be removed there.',
         'licences_intro'   => 'The Licences page lets you record and track your software licence entitlements alongside the live inventory data. By comparing how many licences you own with how many installs exist, you get an instant view of compliance across your estate.',
         'licences_s1_b'    => 'Add a licence record',
         'licences_s1_t'    => 'click Add, choose the application, how the licence is counted (per user, per device, site or concurrent) and its term (subscription, perpetual, or perpetual with maintenance), then the number of licences purchased and any dates such as purchase or renewal.',

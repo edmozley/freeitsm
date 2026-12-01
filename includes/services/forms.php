@@ -1721,6 +1721,7 @@ class FormsService
             // would lose its price and picture the moment somebody pressed Save.
             require_once __DIR__ . '/../catalogue_card.php';
             catalogueCardCopy($conn, $src, $newId);
+            catalogueRoutingCopy($conn, $src, $newId);   // GH #348 slice 3
 
             // Copied row by row rather than INSERT..SELECT because a condition stores
             // the form_fields.id it depends on: a bulk copy would leave the new
@@ -2515,6 +2516,7 @@ class FormsService
     {
         require_once __DIR__ . '/../catalogue_card.php';
         catalogueCardSave($conn, $formId, $in);
+        catalogueRoutingSave($conn, $formId, $in);   // GH #348 slice 3
     }
 
     /**

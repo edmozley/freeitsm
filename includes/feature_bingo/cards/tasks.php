@@ -516,4 +516,17 @@ return [
             ['rows', 'team_modules', "module_key = 'tasks' AND access_level = 'read'"],
         ]],
     ],
+    // GH #442: done tasks leave the board.
+    [
+        'id'       => 'tasks.archived',
+        'module'   => 'tasks',
+        'tier'     => 'extra',
+        'category' => 'productivity',
+        'title'    => 'A tidy task board',
+        'what'     => 'Archiving a done task - from its right-click menu, the archive button on a Done column, or by itself after the days set in Tasks → Settings → Archive.',
+        'why'      => 'The Done column stops growing for ever, so the board shows the work that matters - and nothing is deleted: Archived finds and restores any of them.',
+        'done'     => 'At least one task has been archived by hand.',
+        'link'     => 'tasks/help.php#archive',
+        'check'    => ['rows', 'tasks', "archived_datetime IS NOT NULL"],
+    ],
 ];

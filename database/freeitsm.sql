@@ -1864,6 +1864,10 @@ CREATE TABLE IF NOT EXISTS `ticket_audit` (
     `field_name`        VARCHAR(100) NOT NULL,
     `old_value`         VARCHAR(500) NULL,
     `new_value`         VARCHAR(500) NULL,
+    -- GH #430: who did it when it was not a person, and the facts old/new cannot hold.
+    `actor_kind`        VARCHAR(20) NULL,
+    `actor_name`        VARCHAR(255) NULL,
+    `detail_json`       TEXT NULL,
     `created_datetime`  DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
     `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer (#1297)
     PRIMARY KEY (`id`),
@@ -2202,6 +2206,9 @@ CREATE TABLE IF NOT EXISTS `emails` (
     -- GH #432: an automatic reply (out-of-office, auto-responder), recognised by its
     -- headers. Kept on the ticket, but it never reopens, wakes or notifies.
     `is_auto_reply`         TINYINT(1) NOT NULL DEFAULT 0,
+    -- GH #452: the analyst who sent this outbound message from a ticket (email or chat).
+    -- NULL for inbound mail and for what FreeITSM sends by itself.
+    `sent_by_analyst_id`    INT NULL,
     -- Which channel this message arrived/left on. 'email' (default) keeps every
     -- existing row and the email pipeline unchanged; 'whatsapp' reuses this same
     -- table so the reading-pane thread, threading and attachments work for free.
@@ -2302,6 +2309,8 @@ CREATE TABLE IF NOT EXISTS `messaging_channels` (
     `is_active`             TINYINT(1) NOT NULL DEFAULT 1,
     `created_datetime`      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `last_inbound_datetime` DATETIME NULL,
+    -- GH #452: whether a chat reply starts with the analyst's name: none / name / name_team.
+    `reply_signature`       VARCHAR(10) NOT NULL DEFAULT 'none',
     PRIMARY KEY (`id`),
     KEY `ix_messaging_channels_tenant_id` (`tenant_id`),
     CONSTRAINT `fk_messaging_channels_tenant` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE SET NULL
@@ -6149,6 +6158,27 @@ CREATE TABLE IF NOT EXISTS `software_licences` (
     CONSTRAINT `fk_software_licences_analyst` FOREIGN KEY (`created_by`) REFERENCES `analysts` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Licence seats (GH #437): who - a person (users) or an asset - uses a seat of a licence.
+-- Exactly one of user_id / asset_id. A removed seat is kept (removed_datetime) so the
+-- licence's history says who had it; only rows with removed_datetime NULL count as used.
+-- includes/services/software_seats.php.
+CREATE TABLE IF NOT EXISTS `software_licence_assignments` (
+    `id`                     INT NOT NULL AUTO_INCREMENT,
+    `licence_id`             INT NOT NULL,
+    `user_id`                INT NULL,
+    `asset_id`               INT NULL,
+    `note`                   VARCHAR(255) NULL,
+    `assigned_by_analyst_id` INT NULL,
+    `assigned_datetime`      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `removed_by_analyst_id`  INT NULL,
+    `removed_datetime`       DATETIME NULL,
+    PRIMARY KEY (`id`),
+    KEY `ix_sla_licence` (`licence_id`, `removed_datetime`),
+    KEY `ix_sla_user` (`user_id`),
+    KEY `ix_sla_asset` (`asset_id`),
+    CONSTRAINT `fk_sla_licence` FOREIGN KEY (`licence_id`) REFERENCES `software_licences` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Ingest log for the software-inventory agent submissions. The submit
 -- endpoint has always written here (best-effort, failures swallowed) but the
 -- table was never defined anywhere — added 2026-07-03 so the logging works.
@@ -6393,6 +6423,11 @@ CREATE TABLE IF NOT EXISTS `tasks` (
     `created_via`            VARCHAR(20) NULL,
     `completed_by_id`        INT NULL,
     `skipped_datetime`       DATETIME NULL,
+    -- Archiving (GH #442): a done task leaves the board. archived_datetime = archived by
+    -- hand; restored_datetime = brought back, which gives it another N days before the
+    -- automatic rule (Tasks -> Settings -> Archive) takes it again. See includes/task_archive.php.
+    `archived_datetime`      DATETIME NULL,
+    `restored_datetime`      DATETIME NULL,
     -- Projects (3.2.0). A project's work items ARE tasks - there is no second task
     -- system - so a task simply names the project, and the stage or phase of it,
     -- that it belongs to. Both NULL on every task that is not project work.
@@ -6586,6 +6621,19 @@ CREATE TABLE IF NOT EXISTS `task_time_entries` (
     -- that nothing can ever reach or tidy.
     CONSTRAINT `fk_task_time_entries_task` FOREIGN KEY (`task_id`) REFERENCES `tasks` (`id`) ON DELETE CASCADE,
     CONSTRAINT `fk_task_time_entries_analyst` FOREIGN KEY (`analyst_id`) REFERENCES `analysts` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- GH #430: every version of a task's description, for the history's before / after view.
+CREATE TABLE IF NOT EXISTS `task_description_revisions` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `task_id`          INT NOT NULL,
+    `before_text`      LONGTEXT NULL,
+    `after_text`       LONGTEXT NULL,
+    `analyst_id`       INT NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `ix_task_desc_rev_task` (`task_id`),
+    CONSTRAINT `fk_task_desc_rev_task` FOREIGN KEY (`task_id`) REFERENCES `tasks` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `task_comments` (
@@ -6890,6 +6938,11 @@ CREATE TABLE IF NOT EXISTS `forms` (
     `catalogue_currency`     VARCHAR(3) NULL,
     `catalogue_price_period` VARCHAR(10) NULL,
     `catalogue_image_path`   VARCHAR(100) NULL,
+    -- GH #348 slice 3: where the ticket an approved request raises goes, and its type.
+    -- NULL = as before. Checked when the ticket is raised (includes/catalogue_card.php).
+    `catalogue_ticket_team_id`    INT NULL,
+    `catalogue_ticket_analyst_id` INT NULL,
+    `catalogue_ticket_type_id`    INT NULL,
     `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer (#1297)
     PRIMARY KEY (`id`),
     KEY `idx_forms_approval_chain` (`approval_chain_id`),
@@ -9095,6 +9148,7 @@ CREATE TABLE IF NOT EXISTS `network_diagram_layers` (
     `sort`        INT NOT NULL DEFAULT 0,
     `visible`     TINYINT(1) NOT NULL DEFAULT 1,
     `locked`      TINYINT(1) NOT NULL DEFAULT 0,
+    `is_background` TINYINT(1) NOT NULL DEFAULT 0,   -- discussion #434: the page's background layer, kept at the bottom
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_net_layer` (`diagram_id`, `page_key`, `layer_key`),
     CONSTRAINT `fk_net_layer_diag` FOREIGN KEY (`diagram_id`) REFERENCES `network_diagrams` (`id`) ON DELETE CASCADE
@@ -10661,6 +10715,7 @@ CREATE TABLE IF NOT EXISTS `project_budget_lines` (
     `spent_date`       DATE NULL,                              -- 3.3.0: when it went out
     `forecast_amount`  DECIMAL(18,2) NULL,                     -- 3.3.0: expected final cost; NULL = the larger of planned and actual
     `account_split`    VARCHAR(10) NULL,                       -- #282: how the editor shows a split - 'percent' | 'amount'; the rows always hold percentages
+    `task_id`          INT NULL,                               -- a cost of one task of the project (top-level); NULL = the project as a whole
     `position`         INT NOT NULL DEFAULT 0,
     `created_by_id`    INT NULL,
     `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -10668,7 +10723,9 @@ CREATE TABLE IF NOT EXISTS `project_budget_lines` (
     `is_demo`          TINYINT(1) NOT NULL DEFAULT 0,
     PRIMARY KEY (`id`),
     KEY `ix_pbl_project` (`project_id`),
+    KEY `ix_pbl_task` (`task_id`),
     CONSTRAINT `fk_pbl_project` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_pbl_task` FOREIGN KEY (`task_id`) REFERENCES `tasks` (`id`) ON DELETE SET NULL,   -- a deleted task's cost stays in the budget
     CONSTRAINT `fk_pbl_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE SET NULL,
     CONSTRAINT `fk_pbl_cost_centre` FOREIGN KEY (`cost_centre_id`) REFERENCES `cost_centres` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

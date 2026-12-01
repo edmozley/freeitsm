@@ -355,6 +355,26 @@ function rpHandlers(): array
                 'plans'    => rpOptBool(t('reporting.packs.opt.risk_plans'), true),
             ],
         ],
+        // Projects on a timeline: a Gantt chart of projects, their stages and tasks.
+        'projects.gantt' => [
+            'module' => 'projects', 'kind' => 'gantt', 'fn' => 'rpProjectsGantt',
+            'opts' => [
+                'projects' => rpOptMulti(t('reporting.packs.opt.projects'), 'projects'),
+                'scope'    => rpOptSelect(t('reporting.packs.opt.which_projects'), [
+                    'live' => t('reporting.packs.projects.scope_live'),
+                    'all'  => t('reporting.packs.projects.scope_all'),
+                ], 'live'),
+                'detail'   => rpOptSelect(t('reporting.packs.opt.gantt_detail'), [
+                    'projects' => t('reporting.packs.projects.gantt_projects'),
+                    'stages'   => t('reporting.packs.projects.gantt_stages'),
+                    'tasks'    => t('reporting.packs.projects.gantt_tasks'),
+                ], 'stages'),
+                'window'   => rpOptSelect(t('reporting.packs.opt.gantt_window'), [
+                    'fit'   => t('reporting.packs.projects.gantt_fit'),
+                    'range' => t('reporting.packs.projects.gantt_range'),
+                ], 'fit'),
+            ],
+        ],
         // #282: costs and income by chart-of-accounts account - the same figures as the Budget tab.
         'projects.accounts' => [
             'module' => 'projects', 'kind' => 'table', 'fn' => 'rpProjectsAccounts',
@@ -497,6 +517,7 @@ function rpToolboxItems(): array
         'projects_milestones' => ['handler' => 'projects.milestones', 'area' => 'projects', 'span' => 12, 'opts' => [], 'kw' => 'milestones stages deadlines dates met missed gates'],
         'projects_risks'      => ['handler' => 'projects.risks',      'area' => 'projects', 'span' => 12, 'opts' => [], 'kw' => 'risks raid top risk register score'],
         'projects_accounts'   => ['handler' => 'projects.accounts',   'area' => 'projects', 'span' => 12, 'opts' => [], 'kw' => 'accounts chart of accounts nominal ledger gl budget costs income finance capex opex'],
+        'projects_gantt'      => ['handler' => 'projects.gantt',      'area' => 'projects', 'span' => 12, 'opts' => [], 'kw' => 'gantt timeline roadmap schedule plan dates bars stages tasks'],
 
         // Starters & leavers (GH #324)
         'starters_kpis'     => ['handler' => 'starters.kpis',      'area' => 'starters', 'span' => 12, 'opts' => [], 'kw' => 'summary joiners starters movers leavers onboarding offboarding ready on time overdue hr'],

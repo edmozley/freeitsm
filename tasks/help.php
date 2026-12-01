@@ -216,8 +216,13 @@ $translationNamespaces = ['common', 'tasks'];
                     <p><?php echo t('tasks.help.board_rightclick_involve'); ?></p>
 
                     <h4><?php echo htmlspecialchars(t('tasks.help.board_search_heading')); ?></h4>
-                    <p><?php echo t('tasks.help.board_search_body'); ?></p>
+                    <p><?php echo t('tasks.help.board_search_body_442'); ?></p>
                     <p class="help-note"><?php echo t('tasks.help.board_tip'); ?></p>
+
+                    <?php /* GH #442 */ ?>
+                    <h4 id="archive"><?php echo htmlspecialchars(t('tasks.help.board_archive_heading')); ?></h4>
+                    <p><?php echo t('tasks.help.board_archive_body'); ?></p>
+                    <p class="help-note"><?php echo t('tasks.help.board_archive_note'); ?></p>
                 </div>
 
                 <!-- 3. List view -->
@@ -430,6 +435,8 @@ $translationNamespaces = ['common', 'tasks'];
                     <h4><?php echo htmlspecialchars(t('tasks.help.evidence_history_heading')); ?></h4>
                     <p><?php echo t('tasks.help.evidence_history_body'); ?></p>
                     <p class="help-note"><?php echo t('tasks.help.evidence_history_note'); ?></p>
+                    <?php /* GH #430 */ ?>
+                    <p id="complete-history"><?php echo t('tasks.help.history_timeline_430'); ?></p>
                     <h4><?php echo htmlspecialchars(t('tasks.help.case_report_heading')); ?></h4>
                     <p><?php echo t('tasks.help.case_report_body'); ?></p>
 
@@ -463,7 +470,7 @@ $translationNamespaces = ['common', 'tasks'];
                     <h4><?php echo htmlspecialchars(t('tasks.help.work_heading')); ?></h4>
                     <p><?php echo t('tasks.help.work_body'); ?></p>
                     <p><?php echo t('tasks.help.work_procedures'); ?></p>
-                    <p><?php echo t('tasks.help.work_followups'); ?></p>
+                    <p><?php echo t('tasks.help.work_followups_442'); ?></p>
                     <p><?php echo t('tasks.help.work_period'); ?></p>
 
                     <?php /* GH #190: forms a task occurrence needs. */ ?>

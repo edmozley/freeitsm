@@ -28,6 +28,7 @@ require_once __DIR__ . '/tenancy.php';
 require_once __DIR__ . '/ticket_numbering.php';
 require_once __DIR__ . '/ticket_priorities.php';
 require_once __DIR__ . '/catalogue_approval_steps.php';   // GH #160 Part C1: approval steps and chains
+require_once __DIR__ . '/catalogue_card.php';              // GH #348 slice 3: the item's ticket routing
 
 // The workflow engine powers the outcome notifications. Load it if nothing else has;
 // dispatch is always guarded, so a missing engine degrades to "no notification", never
@@ -626,7 +627,9 @@ function catalogueFinishDecision(PDO $conn, array $sub, string $decision, int $a
         // here would put an email send inside a transaction, and a rolled-back
         // email is still an email somebody received.
         if (!$listOwnsTheTicket) {
-            [$ticketId, $ticketNumber] = catalogueCreateTicketFromSubmission($conn, $sub);
+            // GH #348 slice 3: to the team / analyst / type the item names, still valid now.
+            [$ticketId, $ticketNumber] = catalogueCreateTicketFromSubmission($conn, $sub,
+                catalogueRoutingOverrides($conn, (int)$sub['form_id'], (int)($sub['submitted_by_user_id'] ?? 0) ?: null));
         }
         $conn->prepare(
             "UPDATE form_submissions

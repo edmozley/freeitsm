@@ -1034,7 +1034,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div id="emailFirst">
                     <div class="form-group">
                         <label for="ssoEmail"><?php echo htmlspecialchars(tr('email', 'Email')); ?></label>
-                        <input type="email" id="ssoEmail" autofocus autocomplete="username" placeholder="<?php echo htmlspecialchars(tr('email_placeholder', 'you@example.com')); ?>">
+                        <?php /* TRAP: no autofocus in the Branding preview - a focused field in the
+                                 iframe scrolls System -> Branding down past its own heading. */ ?>
+                        <input type="email" id="ssoEmail" <?php echo $brandPreview ? '' : 'autofocus'; ?> autocomplete="username" placeholder="<?php echo htmlspecialchars(tr('email_placeholder', 'you@example.com')); ?>">
                     </div>
                     <button type="button" class="login-button" id="continueBtn"><?php echo htmlspecialchars(tr('continue', 'Continue')); ?></button>
                     <div class="error-message" id="routerError" style="display:none;margin-top:10px;"></div>
@@ -1145,7 +1147,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <form method="POST" action="" autocomplete="off" id="localLoginForm">
                     <div class="form-group">
                         <label for="username"><?php echo htmlspecialchars(tr('username', 'Username')); ?></label>
-                        <input type="text" id="username" name="username" required autofocus autocomplete="off">
+                        <input type="text" id="username" name="username" required <?php echo $brandPreview ? '' : 'autofocus'; /* TRAP: see ssoEmail */ ?> autocomplete="off">
                     </div>
                     <div class="form-group">
                         <label for="password"><?php echo htmlspecialchars(tr('password', 'Password')); ?></label>

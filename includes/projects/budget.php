@@ -65,6 +65,20 @@ function projectBudgetReady(PDO $conn): bool
     return $ready;
 }
 
+/**
+ * Whether a budget line can name a task yet (project_budget_lines.task_id - Database Verification adds it).
+ * Cached per request.
+ */
+function projectBudgetTaskReady(PDO $conn): bool
+{
+    static $ready = null;
+    if ($ready === null) {
+        try { $conn->query("SELECT task_id FROM project_budget_lines LIMIT 0"); $ready = true; }
+        catch (Throwable) { $ready = false; }
+    }
+    return $ready;
+}
+
 /** The install's currency (Projects -> Settings -> Budget). */
 function projectInstallCurrency(PDO $conn): string
 {
@@ -479,11 +493,17 @@ function projectBudgetDetail(PDO $conn, array $project, int $analystId): array
 {
     $pid = (int)$project['id'];
     $currency = projectCurrencyOf($conn, $project);
+    // A cost on a task: the task only counts while it is still this project's. TRAP: the join
+    // checks t.project_id, so a line can never show another project's task even if a stale
+    // task_id was left behind; ProjectsService::assignTask() also clears it when a task leaves.
+    $taskReady = projectBudgetTaskReady($conn);
+    $taskCols = $taskReady ? ", t.id AS line_task_id, t.title AS line_task_title, t.project_stage_id AS line_task_stage_id" : '';
+    $taskJoin = $taskReady ? " LEFT JOIN tasks t ON t.id = l.task_id AND t.project_id = l.project_id" : '';
     $st = $conn->prepare("SELECT l.*, c.title AS contract_title, c.contract_number, c.contract_value, c.currency AS contract_currency,
-                                 cc.code AS cost_centre_code, cc.name AS cost_centre_name
+                                 cc.code AS cost_centre_code, cc.name AS cost_centre_name$taskCols
                             FROM project_budget_lines l
                        LEFT JOIN contracts c ON c.id = l.contract_id
-                       LEFT JOIN cost_centres cc ON cc.id = l.cost_centre_id
+                       LEFT JOIN cost_centres cc ON cc.id = l.cost_centre_id$taskJoin
                            WHERE l.project_id = ? ORDER BY l.position, l.id");
     $st->execute([$pid]);
     $lines = []; $timelineRows = [];
@@ -508,6 +528,9 @@ function projectBudgetDetail(PDO $conn, array $project, int $analystId): array
             'contract' => $r['contract_id'] ? ['id' => (int)$r['contract_id'], 'title' => $r['contract_title'], 'number' => $r['contract_number'],
                 'value' => $r['contract_value'] !== null ? (float)$r['contract_value'] : null, 'currency' => $r['contract_currency']] : null,
             'cost_centre' => $r['cost_centre_id'] ? ['id' => (int)$r['cost_centre_id'], 'code' => $r['cost_centre_code'], 'name' => $r['cost_centre_name']] : null,
+            // The task it is a cost of (null = the project as a whole) and that task's stage.
+            'task' => !empty($r['line_task_id']) ? ['id' => (int)$r['line_task_id'], 'title' => $r['line_task_title'],
+                'stage_id' => $r['line_task_stage_id'] !== null ? (int)$r['line_task_stage_id'] : null] : null,
         ];
     }
     // #282: each line's account(s), from the chart of accounts.
@@ -556,6 +579,7 @@ function projectBudgetDetail(PDO $conn, array $project, int $analystId): array
         // 3.3.0: planned value, earned value and actual cost, with today's indices.
         'earned'        => projectEarnedValue($conn, $pid, $tl, $planned),
         'categories'    => PROJECT_BUDGET_CATEGORIES,
+        'task_costs'    => $taskReady,   // a line can name a task (after Database Verification)
         'cost_centres'  => projectBudgetCostCentres($conn, $project),
         // #282: the chart of accounts - null before Database Verification; [] when the
         // project's company has no active accounts (the page then shows nothing about them).

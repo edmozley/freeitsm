@@ -158,6 +158,7 @@ function analystReferenceRegistry(): array {
 
         // ── setup: routed to them; a person must decide ─────────────────────
         ['forms', 'approver_id', 'setup'],
+        ['forms', 'catalogue_ticket_analyst_id', 'setup'],   // GH #348 slice 3: approved requests' tickets go to them
         ['form_submissions', 'approver_id', 'setup', "approval_status = 'pending'"],
         ['sla_notification_rules', 'notify_analyst_id', 'setup'],
         ['changes', 'approver_id', 'setup', $openChange],
@@ -196,6 +197,10 @@ function analystReferenceRegistry(): array {
         ['ticket_time_entries', 'analyst_id', 'history'],
         ['tickets', 'deleted_by', 'history'],
         ['emails', 'assigned_analyst_id', 'history'],
+        ['emails', 'sent_by_analyst_id', 'history'],   // GH #452: who sent a reply - kept, like an audit line
+        ['software_licence_assignments', 'assigned_by_analyst_id', 'history'],   // GH #437: who gave a seat
+        ['task_description_revisions', 'analyst_id', 'history'],   // GH #430: who changed a task's description
+        ['software_licence_assignments', 'removed_by_analyst_id', 'history'],
         ['ticket_ai_summaries', 'generated_by', 'history'],
         ['ticket_reply_cleanup_prompts', 'created_by', 'history'],   // GH #396: who saved a prompt version
         ['ticket_merges', 'merged_by_id', 'history'],
@@ -512,6 +517,8 @@ function analystLcIds(PDO $conn, array $ref, int $analystId): array {
 function analystSetupLabels(): array {
     return [
         'forms'                     => 'Forms that send approvals to them',
+        // A table.column label wins over the table's (GH #348 slice 3).
+        'forms.catalogue_ticket_analyst_id' => 'Catalogue items whose tickets are assigned to them',
         'form_submissions'          => 'Form requests waiting for their approval',
         'sla_notification_rules'    => 'SLA alerts that notify them',
         'changes'                   => 'Open changes waiting for their approval',
@@ -547,7 +554,7 @@ function analystFootprint(PDO $conn, int $analystId): array {
         $n = analystLcCount($conn, $ref, $analystId);
         if (!$n) continue;
         if ($kind === 'setup') {
-            $label = $labels[$ref[0]] ?? $ref[0];
+            $label = $labels[$ref[0] . '.' . $ref[1]] ?? $labels[$ref[0]] ?? $ref[0];
             $setup[$label] = ($setup[$label] ?? 0) + $n;
         } elseif ($kind === 'history') {
             $history += $n;

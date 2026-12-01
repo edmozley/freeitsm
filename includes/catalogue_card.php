@@ -271,3 +271,114 @@ function catalogueCardForPortal(array $form, string $base = '../'): array
             : '',
     ];
 }
+
+/* ==========================================================================
+   Where an approved request's ticket goes (GH #348 slice 3)
+
+   forms.catalogue_ticket_team_id / _analyst_id / _type_id: the team (and analyst)
+   the ticket is assigned to, and its type, when an approval raises it the
+   built-in way. All NULL = as before: nobody assigned, the type rules decide.
+   A form whose "What happens next -> When approved" list raises the ticket
+   itself configures it there instead - that list owns the ticket.
+
+   Checked again when the ticket is raised, not only when saved: a team made
+   inactive, an analyst deactivated or a type retired since is dropped, so a
+   request is never refused - or a ticket put in a dead queue - by a stale setting.
+   ========================================================================== */
+
+/** Have the routing columns been added (Database Verification)? */
+function catalogueRoutingAvailable(PDO $conn): bool
+{
+    static $known = [];
+    $k = spl_object_id($conn);
+    if (!isset($known[$k])) {
+        try {
+            $known[$k] = (int)$conn->query(
+                "SELECT COUNT(*) FROM information_schema.columns
+                  WHERE table_schema = DATABASE() AND table_name = 'forms'
+                    AND column_name IN ('catalogue_ticket_team_id', 'catalogue_ticket_analyst_id', 'catalogue_ticket_type_id')"
+            )->fetchColumn() === 3;
+        } catch (Throwable $e) {
+            $known[$k] = false;
+        }
+    }
+    return $known[$k];
+}
+
+/** The routing columns from a save payload: only the keys sent, each checked. '' or null clears one. */
+function catalogueRoutingFromInput(PDO $conn, array $in): array
+{
+    $set = [];
+    $checks = [
+        'catalogue_ticket_team_id'    => ["SELECT 1 FROM teams WHERE id = ? AND is_active = 1", 'team'],
+        'catalogue_ticket_analyst_id' => ["SELECT 1 FROM analysts WHERE id = ? AND is_active = 1", 'analyst'],
+        'catalogue_ticket_type_id'    => ["SELECT 1 FROM ticket_types WHERE id = ? AND is_active = 1", 'ticket type'],
+    ];
+    foreach ($checks as $col => [$sql, $what]) {
+        if (!array_key_exists($col, $in)) continue;
+        $v = $in[$col];
+        if ($v === null || $v === '' || $v === 0 || $v === '0') { $set[$col] = null; continue; }
+        if (!is_numeric($v) || (int)$v <= 0) throw new ServiceError('validation', 'invalid_field', "'$col' must be an id.");
+        $st = $conn->prepare($sql);
+        $st->execute([(int)$v]);
+        if (!$st->fetchColumn()) throw new ServiceError('validation', 'invalid_field', "That $what does not exist or is not active.");
+        $set[$col] = (int)$v;
+    }
+    return $set;
+}
+
+/** Store the routing sent in a save (FormsService::saveForm()). */
+function catalogueRoutingSave(PDO $conn, int $formId, array $in): void
+{
+    if (!catalogueRoutingAvailable($conn)) return;
+    $set = catalogueRoutingFromInput($conn, $in);
+    if (!$set) return;
+    $cols = implode(', ', array_map(fn($c) => "$c = ?", array_keys($set)));
+    $conn->prepare("UPDATE forms SET $cols WHERE id = ?")->execute([...array_values($set), $formId]);
+}
+
+/** Carry the routing to a new version (FormsService::createVersion()) - or Save would delete it. */
+function catalogueRoutingCopy(PDO $conn, array $src, int $newId): void
+{
+    if (!catalogueRoutingAvailable($conn) || !array_key_exists('catalogue_ticket_team_id', $src)) return;
+    $conn->prepare('UPDATE forms SET catalogue_ticket_team_id = ?, catalogue_ticket_analyst_id = ?, catalogue_ticket_type_id = ? WHERE id = ?')
+         ->execute([$src['catalogue_ticket_team_id'], $src['catalogue_ticket_analyst_id'], $src['catalogue_ticket_type_id'], $newId]);
+}
+
+/**
+ * The ticket overrides for an approved request of $formId (the version that was
+ * submitted), for catalogueCreateTicketFromSubmission(). Only what is still valid:
+ * an active team and analyst, and an active type that is shared or the requester's
+ * company's own. [] when nothing is set.
+ */
+function catalogueRoutingOverrides(PDO $conn, int $formId, ?int $requesterUserId = null): array
+{
+    if (!catalogueRoutingAvailable($conn)) return [];
+    $st = $conn->prepare("SELECT f.catalogue_ticket_team_id AS team, f.catalogue_ticket_analyst_id AS analyst, f.catalogue_ticket_type_id AS type,
+                                 (SELECT 1 FROM teams WHERE id = f.catalogue_ticket_team_id AND is_active = 1) AS team_ok,
+                                 (SELECT 1 FROM analysts WHERE id = f.catalogue_ticket_analyst_id AND is_active = 1) AS analyst_ok,
+                                 (SELECT tenant_id FROM ticket_types WHERE id = f.catalogue_ticket_type_id AND is_active = 1) AS type_tenant,
+                                 (SELECT 1 FROM ticket_types WHERE id = f.catalogue_ticket_type_id AND is_active = 1) AS type_ok
+                            FROM forms f WHERE f.id = ?");
+    $st->execute([$formId]);
+    $r = $st->fetch(PDO::FETCH_ASSOC);
+    if (!$r) return [];
+    $out = [];
+    if ($r['team'] && $r['team_ok'])       $out['assigned_team_id']    = (int)$r['team'];
+    if ($r['analyst'] && $r['analyst_ok']) $out['assigned_analyst_id'] = (int)$r['analyst'];
+    if ($r['type'] && $r['type_ok']) {
+        $mine = null;
+        if ($requesterUserId) {
+            $u = $conn->prepare("SELECT tenant_id FROM users WHERE id = ?");
+            $u->execute([$requesterUserId]);
+            $mine = $u->fetchColumn();
+            $mine = ($mine === false || $mine === null) ? null : (int)$mine;
+        }
+        // A type belongs to one company or to all. Another company's type would put the
+        // ticket under the wrong rules and numbering, so the type rules decide instead.
+        if ($r['type_tenant'] === null || ($mine !== null && (int)$r['type_tenant'] === $mine)) {
+            $out['ticket_type_id'] = (int)$r['type'];
+        }
+    }
+    return $out;
+}

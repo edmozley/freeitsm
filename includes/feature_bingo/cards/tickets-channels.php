@@ -1054,4 +1054,17 @@ return [
         'link'     => 'tickets/settings/?tab=mailboxes',
         'check'    => ['sql', "SELECT (SELECT COUNT(*) FROM system_settings WHERE setting_key IN ('oversize_alert', 'oversize_autoreply') AND setting_value = '1') + (SELECT COUNT(*) FROM target_mailboxes WHERE oversize_policy LIKE '%\"alert\":true%' OR oversize_policy LIKE '%\"autoreply\":true%')"],
     ],
+    // GH #452.
+    [
+        'id'       => 'tickets.reply_signature',
+        'module'   => 'tickets',
+        'tier'     => 'extra',
+        'category' => 'communication',
+        'title'    => 'Chat replies signed by the analyst',
+        'what'     => 'A chat channel set to start each reply with the analyst who sent it - their name, or their name and the ticket team (Settings -> Messaging -> Replies say who sent them).',
+        'why'      => 'The person in the chat knows who is helping them, instead of talking to a nameless bot - and the ticket records who answered either way.',
+        'done'     => 'At least one chat channel signs its replies.',
+        'link'     => 'tickets/settings/?tab=messaging',
+        'check'    => ['rows', 'messaging_channels', "reply_signature IN ('name', 'name_team')"],
+    ],
 ];
