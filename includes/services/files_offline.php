@@ -619,6 +619,10 @@ final class FilesOfflineService
         $final = filesOfflinePath($conn, $key);
         if ($final === null) throw new RuntimeException('Not a stored file.');
         $resume = $deadlineUnix !== null;
+        // TRAP: on an S3 install a custom storage root may never have been created, so
+        // the mkdir below would make <root>/offline with no deny rules. filesStorageRoot()
+        // creates and guards the root first (uploadPrepareDir), as a local store would.
+        filesStorageRoot($conn);
         $tmp = $resume ? self::partFor($final) : self::tmpFor($final);
         clearstatcache(true, $tmp);
         $have = $resume && is_file($tmp) ? (int)filesize($tmp) : 0;
@@ -666,6 +670,7 @@ final class FilesOfflineService
             if (!@rename($tmp, $final) && !filesOfflineHasCopy($conn, $key, $size)) {
                 throw new RuntimeException('could not move the copy into place');
             }
+            @touch($final);   // a resumed .part keeps its first write's time; the copy is new as of now
         } finally {
             if (!$keep && is_file($tmp)) @unlink($tmp);
         }
@@ -717,6 +722,7 @@ final class FilesOfflineService
         // The administrator's limit: past it the job leaves the file and says so on the Storage tab.
         $limit = filesOfflineLimit($conn);
         if ($limit !== null && (int)(filesOfflineUsage($conn)['bytes'] ?? 0) + $size > $limit) return null;
+        filesStorageRoot($conn);   // guard the root before creating offline/ beneath it (see copyKey)
         $tmp = self::tmpFor($final);
         // The same floor as the job: copies share the disk with uploads in progress.
         $free = @disk_free_space(dirname($tmp));

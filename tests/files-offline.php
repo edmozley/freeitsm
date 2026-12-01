@@ -45,6 +45,10 @@ require_once "$root/includes/services/files_recycle.php";
 require_once "$root/includes/services/files_versions.php";
 require_once "$root/includes/job_registry.php";
 
+// TRAP: on Windows sys_get_temp_dir() has backslashes, but the code stores and compares
+// storage folders with forward slashes - so the expected paths must use them too.
+function zzTempDir(): string { return str_replace('\\', '/', sys_get_temp_dir()); }
+
 $pass = 0; $fail = 0;
 function ok(string $label, bool $cond, string $detail = ''): void {
     global $pass, $fail;
@@ -208,8 +212,8 @@ $tablesBack();
 register_shutdown_function($tablesBack);
 
 echo "\nFiles offline copies\n" . str_repeat('=', 72) . "\n";
-$store = sys_get_temp_dir() . '/zz-off-' . bin2hex(random_bytes(4));   // the local storage folder
-$s3dir = sys_get_temp_dir() . '/zz-off-s3-' . bin2hex(random_bytes(4)); // what the stand-in "S3" holds
+$store = zzTempDir() . '/zz-off-' . bin2hex(random_bytes(4));   // the local storage folder
+$s3dir = zzTempDir() . '/zz-off-s3-' . bin2hex(random_bytes(4)); // what the stand-in "S3" holds
 mkdir($store); mkdir($s3dir);
 $extraDirs = [];   // other folders a check makes, removed at the end
 
@@ -754,7 +758,7 @@ try {
     $conn->exec("DELETE FROM files_offline");
 
     // ── A new storage folder: the old folder's copies, emptied by the job ──
-    $extraDirs[] = $or = sys_get_temp_dir() . '/zz-off-or-' . bin2hex(random_bytes(4));
+    $extraDirs[] = $or = zzTempDir() . '/zz-off-or-' . bin2hex(random_bytes(4));
     $ok1 = '2026/11/11/' . bin2hex(random_bytes(16)) . '.bin';
     @mkdir("$or/offline/2026/11/11", 0777, true);
     file_put_contents("$or/offline/$ok1", 'old copy');
@@ -816,7 +820,7 @@ try {
     FilesOfflineService::sync($conn, time() + 60);   // copies mean nothing here: all go
     ok('marks with Files in a server folder (and no copies left): the job is not needed', jobRegistry()['files_offline_sync']['needed']($conn) === false);
     $conn->exec("DELETE FROM files_offline");
-    $nowhere = sys_get_temp_dir() . '/zz-off-nowhere-' . bin2hex(random_bytes(4));
+    $nowhere = zzTempDir() . '/zz-off-nowhere-' . bin2hex(random_bytes(4));
     setSetting($conn, 'files_storage_root', $nowhere);
     useFake($fake);
     filesOfflinePath($conn, $nk);
@@ -895,8 +899,8 @@ try {
 // renamed, the checks run in a transaction that is rolled back, and the names go back
 // (also on a fatal error, through the shutdown function above).
 echo "\nBefore Database Verification (no offline tables)\n";
-$store = sys_get_temp_dir() . '/zz-off-dv-' . bin2hex(random_bytes(4));
-$s3dir = sys_get_temp_dir() . '/zz-off-dv-s3-' . bin2hex(random_bytes(4));
+$store = zzTempDir() . '/zz-off-dv-' . bin2hex(random_bytes(4));
+$s3dir = zzTempDir() . '/zz-off-dv-s3-' . bin2hex(random_bytes(4));
 mkdir($store); mkdir($s3dir);
 try {
     foreach ($hidden as $real => $zz) $conn->exec("RENAME TABLE $real TO $zz");
