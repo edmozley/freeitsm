@@ -431,6 +431,26 @@ document.addEventListener('keydown', function(e) {
     close.click();
 }, true);
 
+// When a Knowledge dialog closes (Esc, Close, Cancel or its own action), the focus goes back to what
+// opened it, so a keyboard user carries on from there rather than from the top of the page. Recorded
+// per dialog as it opens, so a dialog opened from another one returns into that one. Only when the
+// focus was in the dialog or nowhere, and only to something still on the page: a close that moved the
+// focus on purpose, or an opener that has gone (a right-click menu, a redrawn list), is left alone.
+const kbDialogOpeners = new WeakMap();
+const kbDialogFocus = new MutationObserver(changes => changes.forEach(({ target: modal }) => {
+    const focused = document.activeElement;
+    if (modal.classList.contains('active')) {
+        if (!kbDialogOpeners.has(modal) && focused && focused !== document.body && !modal.contains(focused)) {
+            kbDialogOpeners.set(modal, focused);
+        }
+        return;
+    }
+    const opener = kbDialogOpeners.get(modal);
+    kbDialogOpeners.delete(modal);
+    if (opener && opener.isConnected && (!focused || focused === document.body || modal.contains(focused))) opener.focus();
+}));
+document.querySelectorAll('.modal').forEach(m => kbDialogFocus.observe(m, { attributes: true, attributeFilter: ['class'] }));
+
 // Esc with the focus on the toolbar or a menu rather than in the text. Not
 // while one of TinyMCE's own dialogs is open: Esc belongs to that first.
 document.addEventListener('keydown', function(e) {
