@@ -457,6 +457,15 @@ $translationNamespaces = ['common', 'tasks'];
                 </select>
                 <div class="card-field-desc"><?php echo htmlspecialchars(t('tasks.settings.archive_after_desc')); ?></div>
             </div>
+            <?php /* GH #460 */ ?>
+            <div class="card-field-row" style="display:block;">
+                <label class="card-field-name" for="hideDoneColumns"><?php echo htmlspecialchars(t('tasks.settings.hide_done_columns_name')); ?></label>
+                <select id="hideDoneColumns" disabled onchange="saveHideDoneColumns(this)" style="margin:6px 0;">
+                    <option value="keep"><?php echo htmlspecialchars(t('tasks.settings.hide_done_columns_keep')); ?></option>
+                    <option value="drop"><?php echo htmlspecialchars(t('tasks.settings.hide_done_columns_drop')); ?></option>
+                </select>
+                <div class="card-field-desc"><?php echo htmlspecialchars(t('tasks.settings.hide_done_columns_desc')); ?></div>
+            </div>
         </div>
         <?php endif; ?>
 
@@ -721,9 +730,13 @@ $translationNamespaces = ['common', 'tasks'];
                 if (![...box.options].some(o => o.value === v)) box.add(new Option(t('tasks.settings.archive_days', { days: v }), v));
                 box.value = v;
                 box.disabled = false;
+                // GH #460: same tab, same load.
+                const cols = document.getElementById('hideDoneColumns');
+                if (cols) { cols.value = data.settings.hide_done_columns === 'drop' ? 'drop' : 'keep'; cols.disabled = false; }
             } catch (e) { console.error(e); }
         }
         function saveArchiveAfterDays(box) { saveEvidenceSetting({ dataset: { key: 'archive_after_days' }, value: box.value }); }
+        function saveHideDoneColumns(box) { saveEvidenceSetting({ dataset: { key: 'hide_done_columns' }, value: box.value }); }   // GH #460
 
         // ── Tag display settings ──
         const TAG_SETTINGS = ['allow_create', 'surface_card', 'surface_filter',

@@ -820,6 +820,11 @@ return [
         'archive_after_name' => 'Archive done tasks automatically',
         'archive_never'      => 'Never',
         'archive_days'       => 'After {days} days',
+        // GH #460
+        'hide_done_columns_name' => 'With Hide done on, the Done and Cancelled columns',
+        'hide_done_columns_keep' => 'Stay on the board, empty, so a card can be dragged to them',
+        'hide_done_columns_drop' => 'Leave the board, so the open work has the room',
+        'hide_done_columns_desc' => 'For everyone. When they leave the board, the number of hidden tasks shows beside Hide done, and a task can still be finished from its right-click menu (Status) or its panel.',
         'archive_after_desc' => 'Counted from when the task was finished. Anyone can also archive a done task at once, from its right-click menu or the archive button on a Done column. Reopening a task brings it back.',
         'tab_time'       => 'Time',
         'time_heading'   => 'Time on tasks',
@@ -1096,7 +1101,7 @@ return [
         'board_rightclick_involve' => 'To follow a task without owning it, right-click it and choose <strong>Involve me</strong>: you are added to its <strong>Involved</strong> people and told when it changes. <strong>Stop being involved</strong> takes you off again. It is not offered on your own tasks, which you already own.',
         'board_search_heading' => 'Search and filters',
         // GH #442: Hide done keeps the Done columns; archiving.
-        'board_search_body_442' => 'The sidebar carries a <strong>Search</strong> box (filters as you type, matching the title and description &mdash; and tag names if enabled) plus filters for <strong>My Tasks / All Tasks</strong>, <strong>Team</strong>, <strong>Analyst</strong> and, when enabled, <strong>Tag</strong>. Filters and search apply to the list view too. Tick <strong>Hide done</strong> to leave out every task in a closed status: on the board the Done columns stay, empty, with a count of what is hidden, so you can still drag a card into them. It is remembered for you, and a task that is done never shows as <em>Overdue</em>.',
+        'board_search_body_442' => 'The sidebar carries a <strong>Search</strong> box (filters as you type, matching the title and description &mdash; and tag names if enabled) plus filters for <strong>My Tasks / All Tasks</strong>, <strong>Team</strong>, <strong>Analyst</strong> and, when enabled, <strong>Tag</strong>. Filters and search apply to the list view too. Tick <strong>Hide done</strong> to leave out every task in a closed status: on the board the Done columns stay, empty, with a count of what is hidden, so you can still drag a card into them - or, when <strong>Tasks &rarr; Settings &rarr; Archive</strong> says so, they leave the board and the count shows beside Hide done. It is remembered for you, and a task that is done never shows as <em>Overdue</em>.',
         'board_archive_heading' => 'Archiving done tasks',
         'board_archive_body'    => 'A done or cancelled task can leave the board without being deleted. <strong>Archive</strong> it from its right-click menu, or press the archive button on a Done column to archive every task the column shows. Tasks also archive themselves a while after they were finished - 30 days unless Settings &rarr; Archive says otherwise, or never. <strong>Archived</strong> in the sidebar lists them, searchable by number or title, with <strong>Restore</strong> to put one back; a restored task stays on the board for another full period. Reopening a task brings it back too.',
         'board_archive_note'    => 'Archiving only tidies the board and the list. The task keeps its history, still counts in the evidence report and its project, and its links and follow-ups still open it.',
