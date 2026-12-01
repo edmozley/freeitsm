@@ -960,7 +960,7 @@ function renderFolderTree(rootCount) {
                           ondragend="kbDragEnd()"
                           ondragover="kbDragOver(event)" ondragleave="kbDragLeave(event)" ondrop="kbDrop(event, ${f.id})"
                           oncontextmenu="kbContextMenu(event, 'folder', ${f.id}, ${jsAttr(f.name)})">
-                        <span class="kb-folder-name" onclick="selectFolder('${f.id}')">${escapeHtml(f.name)}${ownPermissions ? ' 🔒' : ''}</span>
+                        <span class="kb-folder-name" onclick="selectFolder('${f.id}', true)">${escapeHtml(f.name)}${ownPermissions ? ' 🔒' : ''}</span>
                         ${manage}
                         <span class="kb-folder-count">${folderTotal(f)}</span>
                      </div>`;
@@ -1012,8 +1012,8 @@ function goUpOneLevel() {
     selectFolder(String(parent));
 }
 
-/** Makes a folder the current one, updates the URL and reloads the folder tree and the article list for it. */
-function selectFolder(value) {
+/** Selects a folder and updates the URL; folder-scoped layouts reload their contents. */
+function selectFolder(value, revealInTree = false) {
     activeFolder = String(value);
     // A folder click leaves an open article detail for the selected folder's list (#250).
     // TRAP: an open editor stays visible, so an unsaved draft is not hidden.
@@ -1024,6 +1024,24 @@ function selectFolder(value) {
         // VIEW here - so without this the address bar keeps naming whichever folder
         // you arrived on and every link copied afterwards is wrong.
         syncArticleUrl('list');
+    }
+    if (kbLayout === 'tree' && kbArticlesLoaded && !isRecycleBinView && !kbListNeedsReload) {
+        // TRAP: reloading the whole tree collapses it to a spinner and loses its scroll position.
+        document.querySelectorAll('#kbFolderTree .kb-folder, #articleList .kb-tree-folder').forEach(row => {
+            row.classList.toggle('active', row.dataset.folder === activeFolder);
+        });
+        renderBreadcrumb();
+        if (revealInTree) {
+            const row = document.querySelector('#articleList .kb-tree-folder.active');
+            if (row) {
+                const bounds = row.getBoundingClientRect();
+                const viewport = row.closest('.knowledge-main').getBoundingClientRect();
+                if (bounds.top < viewport.top || bounds.bottom > viewport.bottom) {
+                    row.scrollIntoView({ block: 'start' });
+                }
+            }
+        }
+        return;
     }
     renderFolderTree(0);   // repaint the selection; counts come back on reload
     loadFolders();
