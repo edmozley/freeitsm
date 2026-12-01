@@ -368,13 +368,18 @@ $translationNamespaces = ['common', 'forms'];
         #collFormsList .cf-where { display: block; font-size: var(--font-size-xs, 11px); color: var(--text-dim); margin-top: 2px; }
         #collFormsList .cf-inactive { color: var(--text-faint); }
 
-        .coll-effect label {
+        /* The option cards - the radio labels sitting directly in .coll-effect. Only those:
+           as plain descendants these rules also boxed the questions of the sections that reuse
+           the wrapper (approval options, the default chain), so a question looked like a field
+           and a click on it opened the dropdown below (PR #499). Their labels now look like
+           every other settings page's: .form-group label. */
+        .coll-effect > label {
             display: flex; gap: 10px; align-items: flex-start;
             padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px;
             margin-bottom: 8px; cursor: pointer; background: var(--surface);
         }
-        .coll-effect label:hover { border-color: var(--forms-accent, #00897b); }
-        .coll-effect input { margin-top: 2px; }
+        .coll-effect > label:hover { border-color: var(--forms-accent, #00897b); }
+        .coll-effect > label input { margin-top: 2px; }
         .coll-effect .ce-text { font-size: var(--font-size-md, 13px); color: var(--text); }
 
         .coll-unavailable {
@@ -595,7 +600,7 @@ $translationNamespaces = ['common', 'forms'];
 
                 <?php /* GH #160 Part C2: managers and cost centre owners approving in the portal. */ ?>
                 <div class="coll-effect" id="peopleOptions" style="display:none">
-                    <div class="section-header" style="margin-top: 8px;">
+                    <div class="section-header" style="margin-top: 24px;">
                         <h2 style="font-size: var(--font-size-xl, 16px);"><?php echo htmlspecialchars(t('forms.steps.opt_heading')); ?></h2>
                     </div>
                     <p style="color: var(--text-muted, #666); margin-bottom: 14px; font-size: var(--font-size-md, 13px); max-width: 760px;"><?php echo htmlspecialchars(t('forms.steps.opt_intro')); ?></p>
