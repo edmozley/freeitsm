@@ -25,8 +25,8 @@ try {
     $stmt->execute();
     $statuses = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    // GH #495: the one closed status that "complete" sets - Mark complete and the Work view's
-    // Complete button pick it by this flag rather than by the order of the list.
+    // GH #495: the one closed status that "complete" sets - the Work view's Complete button
+    // and a subtask's tick box pick it by this flag rather than by the order of the list.
     require_once '../../includes/services/tasks.php';
     $completeId = TasksService::completeStatusId($conn);
     foreach ($statuses as &$s) {

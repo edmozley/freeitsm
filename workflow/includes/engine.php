@@ -1483,12 +1483,12 @@ class WorkflowEngine
         'ticket.department_id'       => ['table' => 'departments',       'label_col' => 'name',      'where' => 'is_active = 1', 'order' => 'name'],
         'ticket.type_id'             => ['table' => 'ticket_types',      'label_col' => 'name',      'where' => 'is_active = 1', 'order' => 'name'],
         'ticket.assigned_analyst_id' => ['table' => 'analysts',          'label_col' => 'full_name', 'where' => 'is_active = 1', 'order' => 'full_name'],
-        // #1566. Teams have no is_active column, so no WHERE - listing them all
-        // is correct here.
+        // #1566. No WHERE on purpose: every team, retired ones too, because a
+        // condition may need to match a ticket still sitting in a retired team.
         // ⚠️ NO 'where' KEY AT ALL. availableValuesForField() tests isset(), not
         // emptiness, so 'where' => '' builds "... WHERE ORDER BY ..." — invalid
         // SQL, swallowed by the catch, and the dropdown silently comes back
-        // empty. Teams have no is_active column, so there is nothing to filter.
+        // empty. To leave retired teams out, add a real 'where', never an empty one.
         'ticket.assigned_team_id'    => ['table' => 'teams',             'label_col' => 'name',      'order' => 'display_order, name'],
         'ticket.created_by'          => ['table' => 'analysts',          'label_col' => 'full_name', 'where' => 'is_active = 1', 'order' => 'full_name'],
         // Registry gaps closed alongside the _name merge codes: owner and origin
@@ -4010,7 +4010,8 @@ class WorkflowEngine
             }
         } catch (Throwable $e) {
             foreach ($batches as $batch) {
-                emailLogFailed($conn, $mailbox, 'workflow', $batch, $subject, $e->getMessage(), $ticketId ?: null);
+                // The subject as a real send would log it, so the rows of one email match.
+                emailLogFailed($conn, $mailbox, 'workflow', $batch, $ticketRef !== '' ? "[SDREF:{$ticketRef}] {$subject}" : $subject, $e->getMessage(), $ticketId ?: null);
             }
             throw $e;
         }

@@ -92,7 +92,8 @@ try {
         } elseif ($key === 'evidence_report_access') {
             if (!in_array($value, ['anyone', 'permission'], true)) continue;
         } elseif ($key === 'evidence_skip_status_id' || $key === 'complete_status_id') {
-            // Empty = the last closed status; otherwise it must BE an active closed one.
+            // Empty = automatic (the skip status: the LAST closed one; the complete status: the
+            // FIRST closed one); otherwise it must BE an active closed one.
             $value = (string)(int)$value === '0' ? '' : (string)(int)$value;
             if ($value !== '') {
                 $chk = $conn->prepare("SELECT 1 FROM task_statuses WHERE id = ? AND is_closed = 1 AND is_active = 1");

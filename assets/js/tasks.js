@@ -3394,7 +3394,8 @@ function searchTaskFollowUp() {
 function unlinkTaskFollowUp(id) { postTaskFollowUp({ action: 'unlink', follow_up_id: id }); }
 
 /**
- * Complete, from the Work view: the first closed status, through saveField() - so the
+ * Complete, from the Work view: the status flagged is_completion (Tasks -> Settings -> Statuses ->
+ * Completing a task sets, GH #495; else the first closed one), through saveField() - so the
  * same questions are asked (people involved, the completion check) as from the status box.
  */
 async function completeFromWork() {

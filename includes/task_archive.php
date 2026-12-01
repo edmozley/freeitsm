@@ -47,7 +47,6 @@ function taskArchiveReady(PDO $conn): bool
     return $ready[$k];
 }
 
-/** Days after completion that a task archives itself; 0 = never. */
 /**
  * GH #460: what Hide done does to the closed (Done, Cancelled) columns of the status board.
  * 'keep' - they stay, empty, with a count, so a card can still be dragged there (#442, the default);
@@ -64,6 +63,7 @@ function taskHideDoneColumns(PDO $conn): string
     }
 }
 
+/** Days after completion that a task archives itself; 0 = never. */
 function taskArchiveDays(PDO $conn): int
 {
     try {

@@ -1055,7 +1055,9 @@ $translationNamespaces = ['common', 'tasks'];
             const box = document.getElementById('completeStatusId');
             if (!box || completeStatusSaved === null) return;
             const closed = (lookupCache.status || []).filter(s => s.is_closed && s.is_active);
-            const first = closed[0];
+            // The status "Automatic" really uses - TasksService::completeStatusId() breaks a tie on
+            // display_order by id, while the list is sorted by name, so take it the server's way.
+            const first = closed.slice().sort((a, b) => (Number(a.display_order) - Number(b.display_order)) || (Number(a.id) - Number(b.id)))[0];
             box.innerHTML = `<option value="">${escapeHtml(t('tasks.settings.complete_status_auto', { name: first ? first.name : '-' }))}</option>`
                 + closed.map(s => `<option value="${Number(s.id)}">${escapeHtml(s.name)}</option>`).join('');
             box.value = closed.some(s => String(s.id) === completeStatusSaved) ? completeStatusSaved : '';

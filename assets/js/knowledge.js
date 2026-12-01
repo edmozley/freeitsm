@@ -4951,7 +4951,8 @@ function kbVersionText(html) {
 /**
  * Word-level difference between two texts (Myers' algorithm on words and the spaces between
  * them). Returns { html, changed }: escaped text with <ins> for added and <del> for removed.
- * Very long articles are compared paragraph by paragraph first, so it stays quick.
+ * Past 40,000 words and spaces, or 3,000 edits, it gives up and shows the whole text as replaced -
+ * a rewrite, not an edit - so a huge article cannot hang the page.
  */
 function kbDiffWords(a, b) {
     const tok = s => (s || '').match(/\s+|[^\s]+/g) || [];
