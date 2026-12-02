@@ -72,8 +72,8 @@ class I18n {
         'el'    => 'Ελληνικά',
         // Korean and Vietnamese, added 2026-12-02 for discussion #490: Tickets, Assets,
         // Knowledge, Tasks, Forms, Checklists, Calendar, Change Management, Problem Management,
-        // Service Status, Software, Watchtower, People, Contracts, Files, Morning Checks, the
-        // self-service portal, sign-in (auth) and the common strings. Every other module is absent in these
+        // Service Status, Software, Watchtower, People, Contracts, Files, Morning Checks, Workflows,
+        // Reporting, the LMS, Starters & leavers, the self-service portal, sign-in (auth) and the common strings. Every other module is absent in these
         // two locales and falls back to English, key by key - a subset is allowed.
         'ko'    => '한국어',
         'vi'    => 'Tiếng Việt',
