@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3312 | Internationalisation | Improvement | Korean and Vietnamese now also cover People, Contracts, Files and Morning Checks (2,480 more strings each, every chunk verified before merge); Vietnamese "amber" made one word (vàng) across Tickets, Assets and Watchtower (discussion #490). |
 | 3311 | Internationalisation | Fix | The sign-in page, Problem Management and its settings, and the change evidence page told the browser they were English whatever the reader's language (a hard-coded lang="en"), which matters to screen readers and to font choice for Korean; they now give the reader's language. |
 | 3310 | Internationalisation | Improvement | Korean and Vietnamese now also cover Problem Management, Service Status, Software and Watchtower (1,152 more strings each, every chunk verified before merge) (discussion #490). |
 | 3309 | Internationalisation | Improvement | Korean and Vietnamese now also cover Forms, Checklists, Calendar and Change Management (2,150 more strings each, every chunk verified before merge) (discussion #490). |
