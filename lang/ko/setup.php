@@ -1,0 +1,122 @@
+<?php
+/**
+ * FreeITSM — setup strings (ko).
+ *
+ * Keys mirror lang/en/setup.php exactly. A key absent here falls back to
+ * English at runtime, so this file may be incomplete without breaking
+ * anything. Check coverage with: php scripts/i18n_audit.php ko
+ *
+ * ⚠️ Placeholders like {name} and %d are substituted at runtime — printf
+ * tokens substitute BY POSITION, so their order must match English.
+ */
+
+return [
+    'title' => 'FreeITSM 설치',
+    'heading' => '설치 점검',
+    'storage' => [
+        'heading' => '중단하십시오 — 업로드한 파일이 업데이트할 때마다 삭제됩니다',
+        'explain' => 'FreeITSM이 Docker에서 실행 중이며, 업로드된 파일을 저장하는 폴더 일부가 Docker 볼륨이 아니라 컨테이너 내부에 있습니다. FreeITSM을 업데이트하면 컨테이너가 다시 빌드되고, 그 안의 모든 것이 버려집니다. 데이터베이스는 볼륨에 있어서 유지되므로, 업데이트 후에는 첨부 파일 목록은 남아 있지만 파일 자체는 사라지게 됩니다. 지금 2분만 들이면 이 문제를 영구적으로 막을 수 있습니다.',
+        'encryption_key' => '여기에는 암호화 키도 포함됩니다. 키를 잃어버리면 저장된 메일함 비밀번호와 통합 자격 증명은 손상되지는 않지만 다시는 읽을 수 없게 되며, 모두 직접 다시 입력해야 합니다.',
+        'existing_install' => '이 설치는 이미 사용 중이므로 아래 내용을 추가하고 바로 다시 빌드하지 마십시오. 먼저 실행 중인 컨테이너에서 폴더를 복사해 내십시오 — 볼륨을 추가해도 이미 컨테이너 안에 있는 파일은 구해지지 않습니다. System → Debug Tools → D013에서 올바른 순서의 명령을 확인할 수 있습니다.',
+        'step1' => '1. docker-compose.yml과 같은 폴더에 docker-compose.override.yml이라는 새 파일을 만들고 아래 내용을 그대로 넣으십시오. docker-compose.yml 자체는 수정하지 마십시오 — 업데이트할 때 그 파일이 교체되어 변경 내용이 사라지거나 업데이트가 막힐 수 있습니다. FreeITSM은 override 파일을 자동으로 읽습니다.',
+        'step2' => '2. 적용합니다:',
+        'foot' => '그런 다음 이 페이지를 다시 불러오십시오 — 이 메시지가 사라집니다. 그 밖에 바꿀 것은 없으며, 아직 이 폴더에 저장된 것이 없으므로 지금 해 두어도 아무 부담이 없습니다.',
+        'foot_in_use' => '그런 다음 이 페이지를 다시 불러오십시오 — 이 메시지가 사라집니다. 위의 복사 단계를 건너뛰지 마십시오. 이 폴더에는 이미 파일이 있으며, 먼저 복사해 내지 않고 다시 빌드하면 영구적으로 삭제됩니다.',
+    ],
+    'summary' => [
+        'passed' => '{n}개 통과',
+        'warning' => '경고 {n}개',
+        'warnings' => '경고 {n}개',
+        'failed' => '{n}개 실패',
+    ],
+    'checks' => [
+        'config' => 'config.php',
+        'db_config' => 'db_config.php',
+        'db_connection' => '데이터베이스 연결',
+        'encryption_key' => '암호화 키',
+        'ssl_verify' => 'HTTPS 인증서 검증',
+        'ca_bundle_ini' => 'php.ini의 CA 번들',
+        'display_errors' => '오류 표시',
+        'php_version' => 'PHP 버전',
+        'php_extension' => 'PHP 확장: {ext}',
+        'php_extension_optional' => 'PHP 확장: {ext}(선택 사항)',
+        'storage_persistence' => '스토리지 영속성(Docker)',
+    ],
+    'detail' => [
+        'found' => '확인됨',
+        'storage_persisted' => '업로드된 파일을 보관하는 모든 폴더가 다시 빌드해도 유지되는 스토리지에 있습니다',
+        'storage_at_risk' => 'Docker 볼륨에 있지 않아 다시 빌드할 때마다 비워지는 폴더: {dirs} — 아무것도 저장되기 전에 지금 각 폴더에 볼륨을 추가하십시오',
+        'storage_at_risk_masked' => '업로드된 파일을 보관하는 폴더 {n}개가 업데이트 후 유지되지 않습니다',
+        'config_not_found' => '찾을 수 없음 — config.php를 애플리케이션 루트로 복사하십시오',
+        'db_config_not_found' => '다음 위치에서 찾을 수 없음: {path}',
+        'db_config_path_unset' => 'config.php에 $db_config_path 변수가 설정되어 있지 않습니다',
+        'db_connected' => '연결됨(드라이버: {driver})',
+        'db_constants_undefined' => '데이터베이스 상수가 정의되어 있지 않습니다 — db_config.php를 확인하십시오',
+        'encryption_key_missing' => '다음 위치에서 찾을 수 없음: {path} — 민감한 설정을 암호화하는 데 필요합니다',
+        'encryption_key_undefined' => 'includes/encryption.php에 ENCRYPTION_KEY_PATH가 정의되어 있지 않습니다',
+        'ssl_enabled' => '사용',
+        'ssl_verified' => '켜져 있고 정상 동작 중 — 실제 HTTPS 요청의 인증서가 검증되었습니다(CA 번들: {bundle})',
+        'ssl_broken' => '켜져 있지만 서버가 인증서를 검증하지 못했습니다 — 외부로 나가는 HTTPS(이메일, AI, 웹훅, 로그인)가 실패합니다. 가장 간단한 해결 방법: 앱의 includes/ 폴더에 cacert.pem 파일을 넣으십시오(https://curl.se/ca/cacert.pem에서 다운로드) — php.ini를 바꿀 필요가 없습니다. 오류: {error}',
+        'ssl_untested' => '켜져 있지만 실제 테스트 요청을 완료하지 못해(외부 네트워크가 없습니까?) 검증을 확인할 수 없습니다. 오류: {error}',
+        'ssl_bundle_system' => '시스템 저장소',
+        'help_link' => '해결 방법 — HTTPS 인증서 가이드 →',
+        'ca_ini_status' => 'curl.cainfo: {curl} · openssl.cafile: {ossl}',
+        'ca_ini_none' => '설정 안 됨',
+        'ca_ini_missing' => '{path}(파일 없음!)',
+        'ca_ini_note_fix' => ' — 경로를 고치거나 php.ini에서 해당 설정을 주석 처리하십시오.',
+        'ca_ini_note_fallback' => ' — 선택 사항: FreeITSM은 함께 제공되는 CA 목록(Windows) 또는 OS 신뢰 저장소(Linux)를 대신 사용합니다. 참고: 이 값은 웹 서버의 PHP 기준이며, 백그라운드 워커는 별도의 CLI php.ini를 사용합니다.',
+        'ssl_disabled' => '사용 안 함 — 운영 환경에서는 켜십시오(config.php에서 SSL_VERIFY_PEER를 true로 설정)',
+        'ssl_undefined' => 'config.php에 SSL_VERIFY_PEER가 정의되어 있지 않습니다',
+        'display_errors_enabled' => '사용 — 운영 환경에서는 끄십시오(config.php에서 display_errors를 0으로 설정)',
+        'display_errors_disabled' => '사용 안 함',
+        'php_version_ok' => '{version}',
+        'php_version_too_low' => '{version} — PHP 8.1 이상이 필요합니다',
+        'php_version_eol' => '{version} — 아직 지원되지만, 이 버전은 수명 종료 이후 보안 업데이트를 받지 못했습니다. PHP 8.3 또는 8.4를 권장합니다.',
+        'extension_loaded' => '로드됨',
+        'extension_not_loaded' => '로드되지 않음 — php.ini에서 활성화하십시오',
+        'pdo_mysql_not_loaded' => '로드되지 않음 — php.ini에서 pdo_mysql을 활성화하십시오',
+        'ldap_not_loaded' => '로드되지 않음 — LDAP / Active Directory 로그인과 디렉터리 동기화를 사용할 때만 필요합니다. 사용한다면 extension=ldap을 활성화하십시오.',
+        'zip_not_loaded' => '로드되지 않음 — LMS 과정(SCORM) 업로드, RFP Builder에서 Word 파일 읽기, .docx와 .xlsx 첨부 파일 내부 검색에 필요합니다.',
+        'intl_not_loaded' => '로드되지 않음 — 도메인에서 국제화 도메인 이름(예: münchen.de)을 사용할 때만 필요합니다.',
+        'db_config_not_found_masked' => 'config.php에 설정된 경로에서 찾을 수 없음',
+        'ssl_verified_masked' => '켜져 있고 정상 동작 중 — 실제 HTTPS 요청의 인증서가 검증되었습니다',
+        'ssl_broken_masked' => '켜져 있지만 서버가 인증서를 검증하지 못했습니다 — 외부로 나가는 HTTPS(이메일, AI, 웹훅, 로그인)가 실패합니다. 오류를 보려면 관리자로 로그인하십시오.',
+        'ssl_untested_masked' => '켜져 있지만 실제 테스트 요청을 완료하지 못해 검증을 확인할 수 없습니다.',
+        'db_error_masked' => '연결할 수 없음 — 전체 오류를 보려면 관리자로 로그인하십시오',
+        'encryption_key_missing_masked' => '찾을 수 없음 — 민감한 설정을 암호화하는 데 필요합니다',
+        'ca_ini_masked_ok' => '구성됨',
+        'ca_ini_masked_broken' => '설정되어 있지만 존재하지 않는 파일을 가리킵니다 — 경로를 고치거나 php.ini에서 해당 설정을 주석 처리하십시오.',
+        'php_version_ok_masked' => '요구 사항을 충족합니다',
+        'php_version_too_low_masked' => '너무 오래됨 — PHP 8.1 이상이 필요합니다',
+        'php_version_eol_masked' => '지원되지만, 이 버전은 수명이 종료되어 더 이상 보안 업데이트를 받지 못합니다. 버전을 보려면 관리자로 로그인하십시오.',
+    ],
+    'locked' => [
+        'notice' => '이 설치는 설치가 완료되어 경로, 연결 오류, 자격 증명이 숨겨져 있습니다. 전체 내용을 보려면 관리자로 로그인하십시오.',
+    ],
+    'db_verify' => [
+        'heading' => '데이터베이스 검증',
+        'intro' => '데이터베이스에서 누락된 테이블이나 열을 확인하고 자동으로 만듭니다.',
+        'run' => '실행',
+    ],
+    'login' => [
+        'heading' => '기본 로그인',
+        'intro' => '데이터베이스 검증을 실행하면 기본 관리자 계정이 만들어집니다.',
+        'username' => '사용자 이름:',
+        'password' => '비밀번호:',
+    ],
+    'footer' => [
+        'warning' => '시스템을 운영 환경에 올린 후에는 보안을 위해 {folder} 폴더를 삭제하십시오.',
+        'signature' => 'FreeITSM 설치 점검',
+    ],
+    'js' => [
+        'running' => '실행 중...',
+        'run' => '실행',
+        'tables_checked' => '테이블 {n}개 확인됨:',
+        'ok' => '{n}개 정상',
+        'created' => '{n}개 생성됨',
+        'updated' => '{n}개 업데이트됨',
+        'errors' => '오류 {n}개',
+        'unknown_error' => '알 수 없는 오류',
+        'verify_failed' => 'DB 검증을 실행하지 못했습니다: {error}',
+    ],
+];

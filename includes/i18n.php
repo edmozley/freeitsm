@@ -73,7 +73,8 @@ class I18n {
         // Korean and Vietnamese, added 2026-12-02 for discussion #490: Tickets, Assets,
         // Knowledge, Tasks, Forms, Checklists, Calendar, Change Management, Problem Management,
         // Service Status, Software, Watchtower, People, Contracts, Files, Morning Checks, Workflows,
-        // Reporting, the LMS, Starters & leavers, Projects, CMDB, Domains, War Room, the self-service portal, sign-in (auth) and the common strings. Every other module is absent in these
+        // Reporting, the LMS, Starters & leavers, Projects, CMDB, Domains, War Room, Network Mapper, Process
+        // Mapper, System Wiki, the case report, Setup, the help assistant, the self-service portal, sign-in (auth) and the common strings. Every other module is absent in these
         // two locales and falls back to English, key by key - a subset is allowed.
         'ko'    => '한국어',
         'vi'    => 'Tiếng Việt',
