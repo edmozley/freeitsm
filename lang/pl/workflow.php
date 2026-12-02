@@ -117,27 +117,30 @@ return [
         'col_status' => 'Status',
         'col_row_actions' => 'Akcje',
         'never_run' => 'Nigdy',
+        'col_runs' => 'Uruchomienia',
+        'run_count' => 'Uruchomień: {n}',
+        'run_count_plural' => 'Uruchomień: {n}',
+        'load_failed' => 'Nie udało się wczytać przepływów pracy.',
         'all_companies' => 'Wszystkie firmy',
         'active' => 'Aktywny',
         'inactive' => 'Nieaktywny',
     ],
     'order' => [
-        'btn'             => 'Kolejność uruchamiania',
-        'title'           => 'Kolejność uruchamiania',
-        'intro'           => 'Gdy kilka przepływów pracy startuje na tym samym wyzwalaczu, uruchamiają się w tej kolejności, od góry do dołu. Przeciągnij je, aby ją zmienić. Przepływ pracy z zaznaczonym Zatrzymaj tutaj, gdy się uruchomi, zatrzymuje te poniżej.',
-        'trigger'         => 'Wyzwalacz',
-        'one_only'        => 'Na tym wyzwalaczu startuje tylko jeden przepływ pracy, więc nie ma kolejności do ustawienia.',
-        'inactive'        => 'Wyłączony',
-        'stops'           => 'Zatrzymuje pozostałe',
-        'drag'            => 'Przeciągnij, aby zmienić kolejność',
-        'saved'           => 'Kolejność zapisana',
-        'save_failed'     => 'Nie udało się zapisać kolejności',
+        'btn' => 'Kolejność uruchamiania',
+        'title' => 'Kolejność uruchamiania',
+        'intro' => 'Gdy kilka przepływów pracy startuje na tym samym wyzwalaczu, uruchamiają się w tej kolejności, od góry do dołu. Przeciągnij je, aby ją zmienić. Przepływ pracy z zaznaczonym Zatrzymaj tutaj, gdy się uruchomi, zatrzymuje te poniżej.',
+        'trigger' => 'Wyzwalacz',
+        'one_only' => 'Na tym wyzwalaczu startuje tylko jeden przepływ pracy, więc nie ma kolejności do ustawienia.',
+        'inactive' => 'Wyłączony',
+        'stops' => 'Zatrzymuje pozostałe',
+        'drag' => 'Przeciągnij, aby zmienić kolejność',
+        'saved' => 'Kolejność zapisana',
+        'save_failed' => 'Nie udało się zapisać kolejności',
         'needs_db_verify' => 'Najpierw uruchom Weryfikację bazy danych (System), a potem ustaw kolejność.',
-        'no_workflows'    => 'Na tym wyzwalaczu nie startuje żaden przepływ pracy.',
-        'not_all_yours'   => 'Kolejność może zmienić tylko ktoś, kto może edytować każdy przepływ pracy na tym wyzwalaczu.',
-        'list_changed'    => 'Przepływy pracy na tym wyzwalaczu zmieniły się - odśwież stronę i spróbuj ponownie.',
+        'no_workflows' => 'Na tym wyzwalaczu nie startuje żaden przepływ pracy.',
+        'not_all_yours' => 'Kolejność może zmienić tylko ktoś, kto może edytować każdy przepływ pracy na tym wyzwalaczu.',
+        'list_changed' => 'Przepływy pracy na tym wyzwalaczu zmieniły się - odśwież stronę i spróbuj ponownie.',
     ],
-
     'editor' => [
         'new_title' => 'Nowy przepływ pracy',
         'edit_title' => 'Edytuj przepływ pracy',
@@ -156,7 +159,7 @@ return [
         'actions_hint' => 'Uruchamiane po kolei, od góry do dołu. Wymagana jest co najmniej jedna akcja.',
         'active_label' => 'Aktywny — uruchamiaj, gdy zadziała wyzwalacz',
         'stop_after_label' => 'Zatrzymaj tutaj, gdy ten się uruchomi',
-        'stop_after_help'  => 'Gdy warunki tego przepływu pracy są spełnione i się on uruchomi, przepływy pracy po nim na tym samym wyzwalaczu nie uruchamiają się dla tego zdarzenia - więc przepływ zbiorczy na końcu łapie tylko to, czego nie obsłużył żaden wcześniejszy. Ustaw kolejność przyciskiem Kolejność uruchamiania na liście Przepływy pracy.',
+        'stop_after_help' => 'Gdy warunki tego przepływu pracy są spełnione i się on uruchomi, przepływy pracy po nim na tym samym wyzwalaczu nie uruchamiają się dla tego zdarzenia - więc przepływ zbiorczy na końcu łapie tylko to, czego nie obsłużył żaden wcześniejszy. Ustaw kolejność przyciskiem Kolejność uruchamiania na liście Przepływy pracy.',
         'company_label' => 'Działa dla',
         'company_shared' => 'Wszystkie firmy (wspólny)',
         'company_help' => 'Przepływ pracy danej firmy działa tylko dla zgłoszeń, zadań i innych rekordów tej firmy, a jego akcje mogą zmieniać tylko rekordy tej firmy. Wspólny działa dla każdej firmy.',
@@ -276,7 +279,7 @@ return [
         'nav_canvas' => 'Wizualna kanwa',
         'nav_conditions' => 'Warunki',
         'nav_actions' => 'Akcje',
-        'nav_branches' => 'Gałęzie',   // GH #364
+        'nav_branches' => 'Gałęzie',
         'nav_variables' => 'Zmienne',
         'nav_ai' => 'Współautor AI',
         'nav_testing' => 'Zapisywanie i testowanie',
@@ -312,15 +315,15 @@ return [
         'conditions_num_heading' => 'Pola liczbowe (identyfikatory, czasy trwania&hellip;)',
         'conditions_num_body' => 'Operatory liczbowe: <strong>równa się / nie równa się / jest jednym z / nie jest jednym z / większe niż / mniejsze niż / jest puste / nie jest puste</strong>. Brak <em>zawiera</em> &mdash; wyszukiwanie podciągu w liczbie nie ma sensu.',
         'actions_heading' => 'Akcje',
-        'branches_heading' => 'Gałęzie: Jeśli / W przeciwnym razie oraz Wybierz według wartości',   // GH #364
-        'branches_intro' => 'Warunki decydują, <em>czy</em> przepływ pracy się uruchomi. <strong>Gałąź</strong> decyduje, <em>co zrobi</em>: różne akcje w różnych sytuacjach, w jednym przepływie pracy. Dodaj ją przyciskiem <strong>Dodaj gałąź</strong> na pasku narzędzi. To krok taki jak akcja, a akcje po nim uruchamiają się niezależnie od tego, którą ścieżkę wybrano.',   // GH #364
-        'branches_if' => '<strong>Jeśli / W przeciwnym razie</strong> - każda gałąź ma własne warunki (wszystkie lub którykolwiek z nich muszą być spełnione) i własne akcje. Uruchamia się pierwsza pasująca gałąź; jeśli żadna nie pasuje, uruchamia się <strong>W przeciwnym razie</strong>. Użyj <strong>Albo jeśli</strong>, aby dodać gałąź.',   // GH #364
-        'branches_switch' => '<strong>Wybierz według wartości</strong> - wybierz jedno pole, na przykład e-mail zgłaszającego, priorytet lub kategorię, i nadaj każdemu <strong>przypadkowi</strong> wartości i akcje. Uruchamia się pierwszy pasujący przypadek; jeśli żaden nie pasuje, uruchamia się <strong>Domyślnie</strong>. Tekst możesz dopasowywać przez <em>zawiera</em>, więc <code>abc.com</code> pasuje do <code>ann@abc.com</code>.',   // GH #364
-        'branches_example' => 'Na przykład, aby kierować nowe zgłoszenia według firmy zgłaszającego: Wybierz według wartości na polu <em>E-mail zgłaszającego</em> (zawiera) - przypadek <code>abc.com</code> przypisuje Zespół A, przypadek <code>xyz.com</code> przypisuje Zespół B, a Domyślnie przypisuje Twój ogólny zespół.',   // GH #364
-        'branches_default' => '<strong>W przeciwnym razie i Domyślnie są zawsze obecne</strong> i nie można ich usunąć. Wartość, której nikt nie przewidział - nowy klient, puste pole - i tak dokądś trafi, a historia uruchomień to pokaże. Zostaw pustą, aby nic nie robić.',   // GH #364
-        'branches_nesting' => 'Ścieżka może zawierać własną gałąź (<strong>+ Jeśli</strong> lub <strong>+ Wybierz</strong> pod jej akcjami), do trzech poziomów w głąb. Głębiej to zwykle już dwa przepływy pracy.',   // GH #364
-        'branches_results' => 'Po gałęzi <code>{{last...}}</code> to ostatni wynik ścieżki, która została uruchomiona, podobnie jak własny numer kroku gałęzi, <code>{{steps.N...}}</code>. Wewnątrz ścieżki <code>{{last...}}</code> to poprzednia akcja.',   // GH #364
-        'branches_runs' => 'Historia uruchomień pokazuje, którą ścieżkę wybrała każda gałąź i dlaczego - dopasowaną wartość albo warunki każdej gałęzi z zaznaczeniem lub krzyżykiem - z akcjami tej ścieżki wciętymi poniżej. <strong>Uruchomienie testowe</strong> naprawdę wybiera ścieżkę, ale niczego nie wykonuje.',   // GH #364
+        'branches_heading' => 'Gałęzie: Jeśli / W przeciwnym razie oraz Wybierz według wartości',
+        'branches_intro' => 'Warunki decydują, <em>czy</em> przepływ pracy się uruchomi. <strong>Gałąź</strong> decyduje, <em>co zrobi</em>: różne akcje w różnych sytuacjach, w jednym przepływie pracy. Dodaj ją przyciskiem <strong>Dodaj gałąź</strong> na pasku narzędzi. To krok taki jak akcja, a akcje po nim uruchamiają się niezależnie od tego, którą ścieżkę wybrano.',
+        'branches_if' => '<strong>Jeśli / W przeciwnym razie</strong> - każda gałąź ma własne warunki (wszystkie lub którykolwiek z nich muszą być spełnione) i własne akcje. Uruchamia się pierwsza pasująca gałąź; jeśli żadna nie pasuje, uruchamia się <strong>W przeciwnym razie</strong>. Użyj <strong>Albo jeśli</strong>, aby dodać gałąź.',
+        'branches_switch' => '<strong>Wybierz według wartości</strong> - wybierz jedno pole, na przykład e-mail zgłaszającego, priorytet lub kategorię, i nadaj każdemu <strong>przypadkowi</strong> wartości i akcje. Uruchamia się pierwszy pasujący przypadek; jeśli żaden nie pasuje, uruchamia się <strong>Domyślnie</strong>. Tekst możesz dopasowywać przez <em>zawiera</em>, więc <code>abc.com</code> pasuje do <code>ann@abc.com</code>.',
+        'branches_example' => 'Na przykład, aby kierować nowe zgłoszenia według firmy zgłaszającego: Wybierz według wartości na polu <em>E-mail zgłaszającego</em> (zawiera) - przypadek <code>abc.com</code> przypisuje Zespół A, przypadek <code>xyz.com</code> przypisuje Zespół B, a Domyślnie przypisuje Twój ogólny zespół.',
+        'branches_default' => '<strong>W przeciwnym razie i Domyślnie są zawsze obecne</strong> i nie można ich usunąć. Wartość, której nikt nie przewidział - nowy klient, puste pole - i tak dokądś trafi, a historia uruchomień to pokaże. Zostaw pustą, aby nic nie robić.',
+        'branches_nesting' => 'Ścieżka może zawierać własną gałąź (<strong>+ Jeśli</strong> lub <strong>+ Wybierz</strong> pod jej akcjami), do trzech poziomów w głąb. Głębiej to zwykle już dwa przepływy pracy.',
+        'branches_results' => 'Po gałęzi <code>{{last...}}</code> to ostatni wynik ścieżki, która została uruchomiona, podobnie jak własny numer kroku gałęzi, <code>{{steps.N...}}</code>. Wewnątrz ścieżki <code>{{last...}}</code> to poprzednia akcja.',
+        'branches_runs' => 'Historia uruchomień pokazuje, którą ścieżkę wybrała każda gałąź i dlaczego - dopasowaną wartość albo warunki każdej gałęzi z zaznaczeniem lub krzyżykiem - z akcjami tej ścieżki wciętymi poniżej. <strong>Uruchomienie testowe</strong> naprawdę wybiera ścieżkę, ale niczego nie wykonuje.',
         'actions_intro' => 'Obecnie dostępne są dwadzieścia dwie procedury obsługi - główne są poniżej; pozostałe tworzą propozycję projektu, otwierają sprawę nowego pracownika, przeniesienia lub odchodzącego, dołączają listy kontrolne SOP oraz zgłaszają lub komentują problem w zewnętrznym systemie śledzenia. Wybierz typ akcji z listy rozwijanej, a poniżej pojawi się opisany formularz z odpowiednim widżetem dla każdego argumentu (pole tekstowe, obszar tekstowy, pole liczbowe, lista wyboru):',
         'actions_th_type' => 'Typ',
         'actions_th_does' => 'Co robi',
@@ -417,8 +420,8 @@ return [
         'triggers_family_forms' => '<strong>Formularze i zgłoszenia z katalogu</strong> &mdash; <code>form.submitted</code> uruchamia się dla zwykłego formularza. Formularz wymagający zatwierdzenia uruchamia zamiast tego <code>catalogue_request.submitted</code>, a następnie <code>catalogue_request.approved</code> lub <code>catalogue_request.rejected</code>, gdy zatwierdzający podejmie decyzję, albo <code>catalogue_request.cancelled</code>, jeśli zgłaszający wycofa go w trakcie oczekiwania (przekazuje powód jako <code>{{request.reason}}</code> oraz osobę, która miała zatwierdzić, więc reguła może ją powiadomić). Osobne zdarzenie jest celowe: reguła nie może utworzyć zgłoszenia dla wniosku, który wciąż oczekuje na zatwierdzenie, został odrzucony lub anulowany przez zgłaszającego &mdash; <strong>Utwórz zgłoszenie</strong> odmawia we wszystkich trzech przypadkach, a dla zatwierdzonego wniosku używa zgłoszenia już utworzonego przez zatwierdzenie, zamiast tworzyć drugie. Wszystkie pięć niesie przesłane odpowiedzi, więc <code>{{submission.fields.Device type}}</code> działa na każdym etapie, a wszystkie pięć można zawęzić do jednego formularza.',
         'triggers_family_crud' => '<strong>Zdarzenia tworzenia / aktualizacji / usuwania</strong> &mdash; każdy rekord wielokrotnego użytku i słownik ustawień emituje <code>&lt;entity&gt;.created</code> / <code>.updated</code> / <code>.deleted</code>: zgłoszenia, zasoby, zmiany, problemy, zadania, CMDB, umowy i dostawcy, kalendarz, licencje oprogramowania, diagramy sieci oraz wszystkie ich listy ustawień (statusy, priorytety, typy, tagi&hellip;).',
         'triggers_picker' => 'Ponieważ lista liczy dziesiątki pozycji, <strong>selektor wyzwalaczy w edytorze można przeszukiwać</strong> &mdash; zacznij pisać (<code>resolved</code>, <code>contract</code>, <code>delete</code>&hellip;), aby ją odfiltrować. Każde zdarzenie uruchamia się z <strong>jednej wspólnej ścieżki zapisu</strong>, więc zachowuje się identycznie, niezależnie od tego, czy zmiana pochodziła z przeglądarki, REST API, czy innego przepływu pracy &mdash; nie może się rozjechać.',
-        'order_heading' => 'Kilka przepływów pracy na jednym wyzwalaczu: kolejność uruchamiania i Zatrzymaj tutaj',   // discussion #304
-        'order_body'    => 'Gdy na tym samym wyzwalaczu uruchamia się więcej niż jeden przepływ pracy, działają one jeden po drugim. <strong>Kolejność uruchamiania</strong> na liście Przepływy pracy ustala kolejność: wybierz wyzwalacz, a potem przeciągnij przepływy pracy albo użyj przycisków strzałek, od góry do dołu. Przepływ, którego nigdy nie ustawiono w kolejce, uruchamia się po ustawionych, od najstarszego. Zaznacz <strong>Zatrzymaj tutaj, gdy ten się uruchomi</strong> w przepływie pracy, a gdy jego warunki są spełnione i się on uruchomi, przepływy pracy po nim nie są uruchamiane dla tego zdarzenia: umieść najpierw konkretne reguły, każdą z Zatrzymaj tutaj, a na końcu przepływ zbiorczy, a przepływ zbiorczy dostanie tylko to, czego nie obsłużył żaden wcześniejszy. Zatrzymany przepływ pracy informuje o tym w swoim dzienniku uruchomień, podając nazwę przepływu, który go zatrzymał. Przepływ, którego warunki nie są spełnione, niczego nie zatrzymuje. Każdy przepływ pracy nadal odczytuje rekord taki, jaki był w chwili zdarzenia, a nie taki, jaki zostawił go wcześniejszy przepływ.',
+        'order_heading' => 'Kilka przepływów pracy na jednym wyzwalaczu: kolejność uruchamiania i Zatrzymaj tutaj',
+        'order_body' => 'Gdy na tym samym wyzwalaczu uruchamia się więcej niż jeden przepływ pracy, działają one jeden po drugim. <strong>Kolejność uruchamiania</strong> na liście Przepływy pracy ustala kolejność: wybierz wyzwalacz, a potem przeciągnij przepływy pracy albo użyj przycisków strzałek, od góry do dołu. Przepływ, którego nigdy nie ustawiono w kolejce, uruchamia się po ustawionych, od najstarszego. Zaznacz <strong>Zatrzymaj tutaj, gdy ten się uruchomi</strong> w przepływie pracy, a gdy jego warunki są spełnione i się on uruchomi, przepływy pracy po nim nie są uruchamiane dla tego zdarzenia: umieść najpierw konkretne reguły, każdą z Zatrzymaj tutaj, a na końcu przepływ zbiorczy, a przepływ zbiorczy dostanie tylko to, czego nie obsłużył żaden wcześniejszy. Zatrzymany przepływ pracy informuje o tym w swoim dzienniku uruchomień, podając nazwę przepływu, który go zatrzymał. Przepływ, którego warunki nie są spełnione, niczego nie zatrzymuje. Każdy przepływ pracy nadal odczytuje rekord taki, jaki był w chwili zdarzenia, a nie taki, jaki zostawił go wcześniejszy przepływ.',
         'failures_heading' => 'Błędy silnika są izolowane',
         'companies_heading' => 'Przepływy pracy i firmy',
         'companies_intro' => 'Każdy przepływ pracy działa albo dla każdej firmy, albo dla jednej. Wybierz to w polu <strong>Działa dla</strong> w edytorze.',
@@ -436,7 +439,6 @@ return [
         'ahead_li7' => '<strong>Wersjonowanie przepływów pracy</strong> &mdash; szkic / publikacja / wycofanie.',
         'ahead_li8' => '<strong>Strumieniowy współautor AI</strong> &mdash; wynik na żywo w stylu claude.ai podczas budowania kanwy.',
     ],
-    // GH #364: branching - If / Otherwise and Choose by value.
     'branch' => [
         'add_branch' => 'Dodaj gałąź',
         'if_title' => 'Jeśli / W przeciwnym razie',

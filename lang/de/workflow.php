@@ -117,27 +117,30 @@ return [
         'col_status' => 'Status',
         'col_row_actions' => 'Aktionen',
         'never_run' => 'Nie',
+        'col_runs' => 'Läufe',
+        'run_count' => '{n} Lauf',
+        'run_count_plural' => '{n} Läufe',
+        'load_failed' => 'Die Workflows konnten nicht geladen werden.',
         'all_companies' => 'Alle Unternehmen',
         'active' => 'Aktiv',
         'inactive' => 'Inaktiv',
     ],
     'order' => [
-        'btn'             => 'Ausführungsreihenfolge',
-        'title'           => 'Ausführungsreihenfolge',
-        'intro'           => 'Wenn mehrere Workflows auf denselben Auslöser starten, werden sie in dieser Reihenfolge ausgeführt, von oben nach unten. Ziehen Sie sie, um die Reihenfolge zu ändern. Ein Workflow mit aktiviertem Hier anhalten hält die darunter an, wenn er ausgeführt wird.',
-        'trigger'         => 'Auslöser',
-        'one_only'        => 'Auf diesen Auslöser startet nur ein Workflow, daher gibt es keine Reihenfolge festzulegen.',
-        'inactive'        => 'Aus',
-        'stops'           => 'Hält den Rest an',
-        'drag'            => 'Ziehen, um die Reihenfolge zu ändern',
-        'saved'           => 'Reihenfolge gespeichert',
-        'save_failed'     => 'Die Reihenfolge konnte nicht gespeichert werden',
+        'btn' => 'Ausführungsreihenfolge',
+        'title' => 'Ausführungsreihenfolge',
+        'intro' => 'Wenn mehrere Workflows auf denselben Auslöser starten, werden sie in dieser Reihenfolge ausgeführt, von oben nach unten. Ziehen Sie sie, um die Reihenfolge zu ändern. Ein Workflow mit aktiviertem Hier anhalten hält die darunter an, wenn er ausgeführt wird.',
+        'trigger' => 'Auslöser',
+        'one_only' => 'Auf diesen Auslöser startet nur ein Workflow, daher gibt es keine Reihenfolge festzulegen.',
+        'inactive' => 'Aus',
+        'stops' => 'Hält den Rest an',
+        'drag' => 'Ziehen, um die Reihenfolge zu ändern',
+        'saved' => 'Reihenfolge gespeichert',
+        'save_failed' => 'Die Reihenfolge konnte nicht gespeichert werden',
         'needs_db_verify' => 'Führen Sie zuerst die Datenbankprüfung (System) aus und legen Sie dann die Reihenfolge fest.',
-        'no_workflows'    => 'Auf diesen Auslöser startet kein Workflow.',
-        'not_all_yours'   => 'Nur wer jeden Workflow auf diesem Auslöser bearbeiten kann, kann die Reihenfolge ändern.',
-        'list_changed'    => 'Die Workflows auf diesem Auslöser haben sich geändert - laden Sie die Seite neu und versuchen Sie es erneut.',
+        'no_workflows' => 'Auf diesen Auslöser startet kein Workflow.',
+        'not_all_yours' => 'Nur wer jeden Workflow auf diesem Auslöser bearbeiten kann, kann die Reihenfolge ändern.',
+        'list_changed' => 'Die Workflows auf diesem Auslöser haben sich geändert - laden Sie die Seite neu und versuchen Sie es erneut.',
     ],
-
     'editor' => [
         'new_title' => 'Neuer Workflow',
         'edit_title' => 'Workflow bearbeiten',
@@ -156,7 +159,7 @@ return [
         'actions_hint' => 'Werden der Reihe nach von oben nach unten ausgeführt. Mindestens eine Aktion ist erforderlich.',
         'active_label' => 'Aktiv — ausführen, wenn der Auslöser feuert',
         'stop_after_label' => 'Hier anhalten, wenn dieser ausgeführt wird',
-        'stop_after_help'  => 'Wenn die Bedingungen dieses Workflows zutreffen und er ausgeführt wird, werden die Workflows danach auf demselben Auslöser für dieses Ereignis nicht ausgeführt - so fängt ein Auffang-Workflow am Ende nur das ab, was keiner davor behandelt hat. Legen Sie die Reihenfolge mit Ausführungsreihenfolge in der Workflow-Liste fest.',
+        'stop_after_help' => 'Wenn die Bedingungen dieses Workflows zutreffen und er ausgeführt wird, werden die Workflows danach auf demselben Auslöser für dieses Ereignis nicht ausgeführt - so fängt ein Auffang-Workflow am Ende nur das ab, was keiner davor behandelt hat. Legen Sie die Reihenfolge mit Ausführungsreihenfolge in der Workflow-Liste fest.',
         'company_label' => 'Läuft für',
         'company_shared' => 'Alle Unternehmen (gemeinsam)',
         'company_help' => 'Der Workflow eines Unternehmens läuft nur für dessen Tickets, Aufgaben und andere Datensätze, und seine Aktionen können nur dessen Datensätze ändern. Ein gemeinsamer Workflow läuft für jedes Unternehmen.',
@@ -276,7 +279,7 @@ return [
         'nav_canvas' => 'Die visuelle Arbeitsfläche',
         'nav_conditions' => 'Bedingungen',
         'nav_actions' => 'Aktionen',
-        'nav_branches' => 'Zweige',   // GH #364
+        'nav_branches' => 'Zweige',
         'nav_variables' => 'Variablen',
         'nav_ai' => 'KI-Co-Autor',
         'nav_testing' => 'Speichern und Testen',
@@ -312,15 +315,15 @@ return [
         'conditions_num_heading' => 'Numerische Felder (IDs, Dauern&hellip;)',
         'conditions_num_body' => 'Numerische Operatoren: <strong>gleich / ungleich / ist eines von / ist keines von / größer als / kleiner als / ist leer / ist nicht leer</strong>. Kein <em>enthält</em> &mdash; eine Teilzeichenfolgen-Suche in einer Zahl ergibt keinen Sinn.',
         'actions_heading' => 'Aktionen',
-        'branches_heading' => 'Zweige: Wenn / Sonst und Nach Wert wählen',   // GH #364
-        'branches_intro' => 'Bedingungen entscheiden, <em>ob</em> ein Workflow ausgeführt wird. Ein <strong>Zweig</strong> entscheidet, <em>was er tut</em>: unterschiedliche Aktionen für unterschiedliche Situationen, in einem Workflow. Fügen Sie einen mit <strong>Zweig hinzufügen</strong> in der Symbolleiste hinzu. Er ist ein Schritt wie eine Aktion, und die Aktionen danach werden ausgeführt, egal welcher Pfad genommen wurde.',   // GH #364
-        'branches_if' => '<strong>Wenn / Sonst</strong> - jeder Zweig hat eigene Bedingungen (alle oder eine davon müssen zutreffen) und eigene Aktionen. Der erste zutreffende Zweig wird ausgeführt; trifft keiner zu, wird <strong>Sonst</strong> ausgeführt. Mit <strong>Sonst wenn</strong> fügen Sie einen Zweig hinzu.',   // GH #364
-        'branches_switch' => '<strong>Nach Wert wählen</strong> - wählen Sie ein Feld, etwa die E-Mail des Anfragenden, die Priorität oder die Kategorie, und geben Sie jedem <strong>Fall</strong> seine Werte und Aktionen. Der erste zutreffende Fall wird ausgeführt; trifft keiner zu, wird <strong>Standard</strong> ausgeführt. Bei Text können Sie mit <em>enthält</em> vergleichen, sodass <code>abc.com</code> auf <code>ann@abc.com</code> zutrifft.',   // GH #364
-        'branches_example' => 'Zum Beispiel, um neue Tickets nach dem Unternehmen des Anfragenden zu verteilen: Nach Wert wählen auf <em>E-Mail des Anfragenden</em> (enthält) - Fall <code>abc.com</code> weist Team A zu, Fall <code>xyz.com</code> weist Team B zu, und Standard weist Ihr allgemeines Team zu.',   // GH #364
-        'branches_default' => '<strong>Sonst und Standard sind immer vorhanden</strong> und können nicht entfernt werden. Ein Wert, mit dem niemand gerechnet hat - ein neuer Kunde, ein leeres Feld -, landet trotzdem irgendwo, und der Ausführungsverlauf zeigt das. Lassen Sie ihn leer, damit nichts geschieht.',   // GH #364
-        'branches_nesting' => 'Ein Pfad kann einen eigenen Zweig enthalten (<strong>+ Wenn</strong> oder <strong>+ Wählen</strong> unter seinen Aktionen), bis zu drei Ebenen tief. Was tiefer geht, sind meist zwei Workflows.',   // GH #364
-        'branches_results' => 'Nach einem Zweig ist <code>{{last...}}</code> das, was der ausgeführte Pfad zuletzt erzeugt hat, und dasselbe gilt für die eigene Schrittnummer des Zweigs, <code>{{steps.N...}}</code>. Innerhalb eines Pfads ist <code>{{last...}}</code> die Aktion davor.',   // GH #364
-        'branches_runs' => 'Der Ausführungsverlauf zeigt, welchen Pfad jeder Zweig genommen hat und warum - den Wert, auf den er zutraf, oder die Bedingungen jedes Zweigs mit Haken oder Kreuz -, mit den Aktionen dieses Pfads eingerückt darunter. Der <strong>Probelauf</strong> bestimmt den Pfad tatsächlich, führt aber nichts aus.',   // GH #364
+        'branches_heading' => 'Zweige: Wenn / Sonst und Nach Wert wählen',
+        'branches_intro' => 'Bedingungen entscheiden, <em>ob</em> ein Workflow ausgeführt wird. Ein <strong>Zweig</strong> entscheidet, <em>was er tut</em>: unterschiedliche Aktionen für unterschiedliche Situationen, in einem Workflow. Fügen Sie einen mit <strong>Zweig hinzufügen</strong> in der Symbolleiste hinzu. Er ist ein Schritt wie eine Aktion, und die Aktionen danach werden ausgeführt, egal welcher Pfad genommen wurde.',
+        'branches_if' => '<strong>Wenn / Sonst</strong> - jeder Zweig hat eigene Bedingungen (alle oder eine davon müssen zutreffen) und eigene Aktionen. Der erste zutreffende Zweig wird ausgeführt; trifft keiner zu, wird <strong>Sonst</strong> ausgeführt. Mit <strong>Sonst wenn</strong> fügen Sie einen Zweig hinzu.',
+        'branches_switch' => '<strong>Nach Wert wählen</strong> - wählen Sie ein Feld, etwa die E-Mail des Anfragenden, die Priorität oder die Kategorie, und geben Sie jedem <strong>Fall</strong> seine Werte und Aktionen. Der erste zutreffende Fall wird ausgeführt; trifft keiner zu, wird <strong>Standard</strong> ausgeführt. Bei Text können Sie mit <em>enthält</em> vergleichen, sodass <code>abc.com</code> auf <code>ann@abc.com</code> zutrifft.',
+        'branches_example' => 'Zum Beispiel, um neue Tickets nach dem Unternehmen des Anfragenden zu verteilen: Nach Wert wählen auf <em>E-Mail des Anfragenden</em> (enthält) - Fall <code>abc.com</code> weist Team A zu, Fall <code>xyz.com</code> weist Team B zu, und Standard weist Ihr allgemeines Team zu.',
+        'branches_default' => '<strong>Sonst und Standard sind immer vorhanden</strong> und können nicht entfernt werden. Ein Wert, mit dem niemand gerechnet hat - ein neuer Kunde, ein leeres Feld -, landet trotzdem irgendwo, und der Ausführungsverlauf zeigt das. Lassen Sie ihn leer, damit nichts geschieht.',
+        'branches_nesting' => 'Ein Pfad kann einen eigenen Zweig enthalten (<strong>+ Wenn</strong> oder <strong>+ Wählen</strong> unter seinen Aktionen), bis zu drei Ebenen tief. Was tiefer geht, sind meist zwei Workflows.',
+        'branches_results' => 'Nach einem Zweig ist <code>{{last...}}</code> das, was der ausgeführte Pfad zuletzt erzeugt hat, und dasselbe gilt für die eigene Schrittnummer des Zweigs, <code>{{steps.N...}}</code>. Innerhalb eines Pfads ist <code>{{last...}}</code> die Aktion davor.',
+        'branches_runs' => 'Der Ausführungsverlauf zeigt, welchen Pfad jeder Zweig genommen hat und warum - den Wert, auf den er zutraf, oder die Bedingungen jedes Zweigs mit Haken oder Kreuz -, mit den Aktionen dieses Pfads eingerückt darunter. Der <strong>Probelauf</strong> bestimmt den Pfad tatsächlich, führt aber nichts aus.',
         'actions_intro' => 'Derzeit werden zweiundzwanzig Handler mitgeliefert - die wichtigsten stehen unten; die übrigen erstellen einen Projektvorschlag, eröffnen einen Eintritts-, Wechsel- oder Austrittsfall, hängen SOP-Checklisten an und eröffnen oder kommentieren ein Problem in einem externen Tracker. Wählen Sie den Typ einer Aktion aus dem Dropdown, und darunter erscheint ein beschriftetes Formular mit dem passenden Element pro Argument (Texteingabe, Textfeld, Zahleneingabe, Nachschlage-Dropdown):',
         'actions_th_type' => 'Typ',
         'actions_th_does' => 'Was sie tut',
@@ -417,8 +420,8 @@ return [
         'triggers_family_forms' => '<strong>Formulare und Katalog-Anfragen</strong> &mdash; <code>form.submitted</code> wird für ein gewöhnliches Formular ausgelöst. Ein Formular, das eine Genehmigung benötigt, löst stattdessen <code>catalogue_request.submitted</code> aus, danach <code>catalogue_request.approved</code> oder <code>catalogue_request.rejected</code>, sobald Ihr Genehmiger entschieden hat, oder <code>catalogue_request.cancelled</code>, wenn der Anfragende sie zurückzieht, während sie wartet (es enthält den Grund als <code>{{request.reason}}</code> und wer sie genehmigen sollte, sodass eine Regel diese Personen informieren kann). Das separate Ereignis ist Absicht: Eine Regel kann kein Ticket für eine Anfrage erstellen, die noch auf Genehmigung wartet, abgelehnt wurde oder vom Anfragenden abgebrochen wurde &mdash; <strong>Ticket erstellen</strong> verweigert alle drei, und bei einer genehmigten Anfrage verwendet es das Ticket, das die Genehmigung bereits erstellt hat, statt ein zweites anzulegen. Alle fünf enthalten die übermittelten Antworten, sodass <code>{{submission.fields.Device type}}</code> in jeder Phase funktioniert, und alle fünf lassen sich auf ein einzelnes Formular eingrenzen.',
         'triggers_family_crud' => '<strong>Erstellen-/Aktualisieren-/Löschen-Ereignisse</strong> &mdash; jeder wiederverwendbare Datensatz und jede Einstellungs-Auswahlliste sendet <code>&lt;entity&gt;.created</code> / <code>.updated</code> / <code>.deleted</code>: Tickets, Assets, Changes, Probleme, Aufgaben, CMDB, Verträge &amp; Lieferanten, Kalender, Softwarelizenzen, Netzwerkdiagramme und all ihre Einstellungslisten (Status, Prioritäten, Typen, Tags&hellip;).',
         'triggers_picker' => 'Da die Liste Dutzende Einträge tief ist, ist die <strong>Auslöser-Auswahl im Editor durchsuchbar</strong> &mdash; tippen Sie los (<code>resolved</code>, <code>contract</code>, <code>delete</code>&hellip;), um sie zu filtern. Jedes Ereignis feuert aus einem <strong>einzigen gemeinsamen Schreibpfad</strong>, sodass es sich identisch verhält, egal ob die Änderung aus dem Browser, der REST-API oder einem anderen Workflow kam &mdash; es kann nicht auseinanderdriften.',
-        'order_heading' => 'Mehrere Workflows auf einem Auslöser: die Ausführungsreihenfolge und Hier anhalten',   // discussion #304
-        'order_body'    => 'Wenn mehr als ein Workflow auf demselben Auslöser startet, werden sie nacheinander ausgeführt. <strong>Ausführungsreihenfolge</strong> in der Workflow-Liste legt die Reihenfolge fest: Wählen Sie den Auslöser und ziehen Sie dann die Workflows, oder verwenden Sie die Pfeilschaltflächen, von oben nach unten. Ein Workflow, den Sie nie eingeordnet haben, läuft nach den eingeordneten, der älteste zuerst. Aktivieren Sie <strong>Hier anhalten, wenn dieser ausgeführt wird</strong> bei einem Workflow, und wenn seine Bedingungen zutreffen und er ausgeführt wird, werden die Workflows danach für dieses Ereignis nicht ausgeführt: Stellen Sie die spezifischen Regeln an den Anfang, jede mit Hier anhalten, und einen Auffang-Workflow ans Ende, dann erhält der Auffang-Workflow nur, was keiner davor behandelt hat. Ein angehaltener Workflow vermerkt das in seinem Ausführungsprotokoll, mit dem Namen des Workflows, der ihn angehalten hat. Ein Workflow, dessen Bedingungen nicht zutreffen, hält nichts an. Jeder Workflow liest den Datensatz weiterhin so, wie er beim Eintreten des Ereignisses war, nicht so, wie ein früherer Workflow ihn hinterlassen hat.',
+        'order_heading' => 'Mehrere Workflows auf einem Auslöser: die Ausführungsreihenfolge und Hier anhalten',
+        'order_body' => 'Wenn mehr als ein Workflow auf demselben Auslöser startet, werden sie nacheinander ausgeführt. <strong>Ausführungsreihenfolge</strong> in der Workflow-Liste legt die Reihenfolge fest: Wählen Sie den Auslöser und ziehen Sie dann die Workflows, oder verwenden Sie die Pfeilschaltflächen, von oben nach unten. Ein Workflow, den Sie nie eingeordnet haben, läuft nach den eingeordneten, der älteste zuerst. Aktivieren Sie <strong>Hier anhalten, wenn dieser ausgeführt wird</strong> bei einem Workflow, und wenn seine Bedingungen zutreffen und er ausgeführt wird, werden die Workflows danach für dieses Ereignis nicht ausgeführt: Stellen Sie die spezifischen Regeln an den Anfang, jede mit Hier anhalten, und einen Auffang-Workflow ans Ende, dann erhält der Auffang-Workflow nur, was keiner davor behandelt hat. Ein angehaltener Workflow vermerkt das in seinem Ausführungsprotokoll, mit dem Namen des Workflows, der ihn angehalten hat. Ein Workflow, dessen Bedingungen nicht zutreffen, hält nichts an. Jeder Workflow liest den Datensatz weiterhin so, wie er beim Eintreten des Ereignisses war, nicht so, wie ein früherer Workflow ihn hinterlassen hat.',
         'failures_heading' => 'Engine-Fehler bleiben isoliert',
         'companies_heading' => 'Workflows und Unternehmen',
         'companies_intro' => 'Jeder Workflow läuft entweder für alle Unternehmen oder für eines. Wählen Sie dies im Editor unter <strong>Läuft für</strong>.',
@@ -436,7 +439,6 @@ return [
         'ahead_li7' => '<strong>Workflow-Versionierung</strong> &mdash; Entwurf / Veröffentlichen / Rollback.',
         'ahead_li8' => '<strong>Streaming-KI-Co-Autor</strong> &mdash; Live-Ausgabe im Stil von claude.ai, während die Arbeitsfläche aufgebaut wird.',
     ],
-    // GH #364: branching - If / Otherwise and Choose by value.
     'branch' => [
         'add_branch' => 'Zweig hinzufügen',
         'if_title' => 'Wenn / Sonst',

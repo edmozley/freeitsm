@@ -36,6 +36,7 @@ return [
         'new_process_tip' => 'Proses baru',
         'search_placeholder' => 'Cari proses...',
         'no_processes_yet' => 'Belum ada proses',
+        'no_match' => 'Proses tidak ditemukan',
         'search_key_tip' => 'Tekan / atau Alt+Shift+O dari mana saja di halaman untuk mencari proses',
     ],
     'preview' => [
@@ -176,6 +177,10 @@ return [
         'mermaid_sub' => 'Markup ramah Markdown untuk GitHub, Notion, Confluence…',
     ],
     'toast' => [
+        'deleted' => 'Dihapus',
+        'delete_failed' => 'Gagal menghapus',
+        'load_failed' => 'Gagal memuat proses',
+        'copy_failed' => 'Gagal menyalin — teks dipilih, gunakan Ctrl+C',
         'no_process_open' => 'Buka atau buat proses terlebih dahulu',
         'saved' => 'Tersimpan',
         'save_failed' => 'Gagal menyimpan',
@@ -202,6 +207,13 @@ return [
         'url_cleared' => 'Tautan dihapus.',
         'url_invalid' => 'Itu bukan URL yang valid.',
         'note_added' => 'Catatan ditambahkan.',
+    ],
+    'tips' => [
+        'reorder' => 'Seret ke atas/bawah untuk mengurutkan. Klik untuk memilih.',
+        'resize' => 'Seret untuk mengubah ukuran',
+    ],
+    'canvas' => [
+        'empty' => 'Pilih proses dari bilah samping atau buat yang baru',
     ],
     'annotation' => [
         'detail_title' => 'Catatan',

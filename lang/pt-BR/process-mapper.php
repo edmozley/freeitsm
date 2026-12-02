@@ -36,6 +36,7 @@ return [
         'new_process_tip' => 'Novo processo',
         'search_placeholder' => 'Pesquisar processos…',
         'no_processes_yet' => 'Ainda não há processos',
+        'no_match' => 'Nenhum processo encontrado',
         'search_key_tip' => 'Pressione / ou Alt+Shift+O em qualquer lugar da página para pesquisar processos',
     ],
     'preview' => [
@@ -176,6 +177,10 @@ return [
         'mermaid_sub' => 'Marcação compatível com Markdown para GitHub, Notion, Confluence…',
     ],
     'toast' => [
+        'deleted' => 'Excluído',
+        'delete_failed' => 'Falha ao excluir',
+        'load_failed' => 'Falha ao carregar o processo',
+        'copy_failed' => 'Falha ao copiar — texto selecionado, use Ctrl+C',
         'no_process_open' => 'Abra ou crie um processo primeiro',
         'saved' => 'Salvo',
         'save_failed' => 'Falha ao salvar',
@@ -202,6 +207,13 @@ return [
         'url_cleared' => 'Link removido.',
         'url_invalid' => 'Isso não parece ser uma URL válida.',
         'note_added' => 'Nota adicionada.',
+    ],
+    'tips' => [
+        'reorder' => 'Arraste para cima/baixo para reordenar. Clique para selecionar.',
+        'resize' => 'Arraste para redimensionar',
+    ],
+    'canvas' => [
+        'empty' => 'Selecione um processo na barra lateral ou crie um novo',
     ],
     'annotation' => [
         'detail_title' => 'Nota',

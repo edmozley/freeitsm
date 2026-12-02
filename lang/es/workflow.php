@@ -117,27 +117,30 @@ return [
         'col_status' => 'Estado',
         'col_row_actions' => 'Acciones',
         'never_run' => 'Nunca',
+        'col_runs' => 'Ejecuciones',
+        'run_count' => '{n} ejecución',
+        'run_count_plural' => '{n} ejecuciones',
+        'load_failed' => 'No se pudieron cargar los flujos de trabajo.',
         'all_companies' => 'Todas las empresas',
         'active' => 'Activo',
         'inactive' => 'Inactivo',
     ],
     'order' => [
-        'btn'             => 'Orden de ejecución',
-        'title'           => 'Orden de ejecución',
-        'intro'           => 'Cuando varios flujos de trabajo se inician con el mismo desencadenador, se ejecutan en este orden, de arriba abajo. Arrástrelos para cambiarlo. Un flujo de trabajo con Detener aquí marcado detiene los que están debajo cuando se ejecuta.',
-        'trigger'         => 'Desencadenador',
-        'one_only'        => 'Solo un flujo de trabajo se inicia con este desencadenador, así que no hay orden que establecer.',
-        'inactive'        => 'Apagado',
-        'stops'           => 'Detiene el resto',
-        'drag'            => 'Arrastre para cambiar el orden',
-        'saved'           => 'Orden guardado',
-        'save_failed'     => 'No se pudo guardar el orden',
+        'btn' => 'Orden de ejecución',
+        'title' => 'Orden de ejecución',
+        'intro' => 'Cuando varios flujos de trabajo se inician con el mismo desencadenador, se ejecutan en este orden, de arriba abajo. Arrástrelos para cambiarlo. Un flujo de trabajo con Detener aquí marcado detiene los que están debajo cuando se ejecuta.',
+        'trigger' => 'Desencadenador',
+        'one_only' => 'Solo un flujo de trabajo se inicia con este desencadenador, así que no hay orden que establecer.',
+        'inactive' => 'Apagado',
+        'stops' => 'Detiene el resto',
+        'drag' => 'Arrastre para cambiar el orden',
+        'saved' => 'Orden guardado',
+        'save_failed' => 'No se pudo guardar el orden',
         'needs_db_verify' => 'Ejecute primero Verificación de la base de datos (Sistema) y después establezca el orden.',
-        'no_workflows'    => 'Ningún flujo de trabajo se inicia con ese desencadenador.',
-        'not_all_yours'   => 'Solo quien puede editar todos los flujos de trabajo de este desencadenador puede cambiar su orden.',
-        'list_changed'    => 'Los flujos de trabajo de este desencadenador han cambiado - vuelva a cargar la página e inténtelo de nuevo.',
+        'no_workflows' => 'Ningún flujo de trabajo se inicia con ese desencadenador.',
+        'not_all_yours' => 'Solo quien puede editar todos los flujos de trabajo de este desencadenador puede cambiar su orden.',
+        'list_changed' => 'Los flujos de trabajo de este desencadenador han cambiado - vuelva a cargar la página e inténtelo de nuevo.',
     ],
-
     'editor' => [
         'new_title' => 'Nuevo flujo de trabajo',
         'edit_title' => 'Editar flujo de trabajo',
@@ -156,7 +159,7 @@ return [
         'actions_hint' => 'Se ejecutan en orden, de arriba abajo. Se requiere al menos una acción.',
         'active_label' => 'Activo — ejecutar cuando se dispare el desencadenador',
         'stop_after_label' => 'Detener aquí cuando este se ejecute',
-        'stop_after_help'  => 'Cuando las condiciones de este flujo de trabajo coinciden y se ejecuta, los flujos de trabajo posteriores del mismo desencadenador no se ejecutan para ese evento - así, uno general al final solo recoge lo que ninguno anterior gestionó. Establezca el orden con Orden de ejecución en la lista de Flujos de trabajo.',
+        'stop_after_help' => 'Cuando las condiciones de este flujo de trabajo coinciden y se ejecuta, los flujos de trabajo posteriores del mismo desencadenador no se ejecutan para ese evento - así, uno general al final solo recoge lo que ninguno anterior gestionó. Establezca el orden con Orden de ejecución en la lista de Flujos de trabajo.',
         'company_label' => 'Se ejecuta para',
         'company_shared' => 'Todas las empresas (compartido)',
         'company_help' => 'El flujo de trabajo propio de una empresa se ejecuta solo para los tickets, tareas y otros registros de esa empresa, y sus acciones solo pueden cambiar los registros de esa empresa. Uno compartido se ejecuta para todas las empresas.',
@@ -276,7 +279,7 @@ return [
         'nav_canvas' => 'El lienzo visual',
         'nav_conditions' => 'Condiciones',
         'nav_actions' => 'Acciones',
-        'nav_branches' => 'Ramas',   // GH #364
+        'nav_branches' => 'Ramas',
         'nav_variables' => 'Variables',
         'nav_ai' => 'Coautor de IA',
         'nav_testing' => 'Guardar y probar',
@@ -312,15 +315,15 @@ return [
         'conditions_num_heading' => 'Campos numéricos (ids, duraciones&hellip;)',
         'conditions_num_body' => 'Operadores numéricos: <strong>igual a / distinto de / es uno de / no es uno de / mayor que / menor que / está vacío / no está vacío</strong>. Sin <em>contiene</em> &mdash; buscar una subcadena en un número no tiene sentido.',
         'actions_heading' => 'Acciones',
-        'branches_heading' => 'Ramas: Si / Si no y Elegir por valor',   // GH #364
-        'branches_intro' => 'Las condiciones deciden <em>si</em> un flujo de trabajo se ejecuta. Una <strong>rama</strong> decide <em>qué hace</em>: acciones distintas para situaciones distintas, en un solo flujo de trabajo. Añade una con <strong>Añadir rama</strong> en la barra de herramientas. Es un paso como una acción, y las acciones posteriores se ejecutan sea cual sea el camino que se tomó.',   // GH #364
-        'branches_if' => '<strong>Si / Si no</strong> - cada rama tiene sus propias condiciones (deben coincidir todas, o cualquiera) y sus propias acciones. Se ejecuta la primera rama que coincide; si ninguna coincide, se ejecuta <strong>Si no</strong>. Usa <strong>Si no, si</strong> para añadir una rama.',   // GH #364
-        'branches_switch' => '<strong>Elegir por valor</strong> - elige un campo, como el correo del solicitante, la prioridad o la categoría, y da a cada <strong>caso</strong> sus valores y acciones. Se ejecuta el primer caso que coincide; si ninguno coincide, se ejecuta <strong>Predeterminado</strong>. Con texto puedes comparar con <em>contiene</em>, así que <code>abc.com</code> coincide con <code>ann@abc.com</code>.',   // GH #364
-        'branches_example' => 'Por ejemplo, para repartir los tickets nuevos según la empresa del solicitante: Elegir por valor sobre <em>Correo del solicitante</em> (contiene) - el caso <code>abc.com</code> asigna el Equipo A, el caso <code>xyz.com</code> asigna el Equipo B, y Predeterminado asigna tu equipo general.',   // GH #364
-        'branches_default' => '<strong>Si no y Predeterminado siempre están</strong> y no se pueden eliminar. Un valor que nadie previó - un cliente nuevo, un campo vacío - sigue yendo a algún sitio, y el historial de ejecuciones lo muestra. Déjalo vacío para no hacer nada.',   // GH #364
-        'branches_nesting' => 'Un camino puede contener su propia rama (<strong>+ Si</strong> o <strong>+ Elegir</strong> bajo sus acciones), hasta tres niveles de profundidad. Más allá de eso, normalmente son dos flujos de trabajo.',   // GH #364
-        'branches_results' => 'Después de una rama, <code>{{last...}}</code> es lo último que produjo el camino que se ejecutó, y lo mismo vale para el número de paso de la propia rama, <code>{{steps.N...}}</code>. Dentro de un camino, <code>{{last...}}</code> es la acción anterior.',   // GH #364
-        'branches_runs' => 'El historial de ejecuciones muestra qué camino tomó cada rama y por qué - el valor con el que coincidió, o las condiciones de cada rama con una marca o una cruz - con las acciones de ese camino sangradas debajo. La <strong>Simulación</strong> decide el camino de verdad pero no ejecuta nada.',   // GH #364
+        'branches_heading' => 'Ramas: Si / Si no y Elegir por valor',
+        'branches_intro' => 'Las condiciones deciden <em>si</em> un flujo de trabajo se ejecuta. Una <strong>rama</strong> decide <em>qué hace</em>: acciones distintas para situaciones distintas, en un solo flujo de trabajo. Añade una con <strong>Añadir rama</strong> en la barra de herramientas. Es un paso como una acción, y las acciones posteriores se ejecutan sea cual sea el camino que se tomó.',
+        'branches_if' => '<strong>Si / Si no</strong> - cada rama tiene sus propias condiciones (deben coincidir todas, o cualquiera) y sus propias acciones. Se ejecuta la primera rama que coincide; si ninguna coincide, se ejecuta <strong>Si no</strong>. Usa <strong>Si no, si</strong> para añadir una rama.',
+        'branches_switch' => '<strong>Elegir por valor</strong> - elige un campo, como el correo del solicitante, la prioridad o la categoría, y da a cada <strong>caso</strong> sus valores y acciones. Se ejecuta el primer caso que coincide; si ninguno coincide, se ejecuta <strong>Predeterminado</strong>. Con texto puedes comparar con <em>contiene</em>, así que <code>abc.com</code> coincide con <code>ann@abc.com</code>.',
+        'branches_example' => 'Por ejemplo, para repartir los tickets nuevos según la empresa del solicitante: Elegir por valor sobre <em>Correo del solicitante</em> (contiene) - el caso <code>abc.com</code> asigna el Equipo A, el caso <code>xyz.com</code> asigna el Equipo B, y Predeterminado asigna tu equipo general.',
+        'branches_default' => '<strong>Si no y Predeterminado siempre están</strong> y no se pueden eliminar. Un valor que nadie previó - un cliente nuevo, un campo vacío - sigue yendo a algún sitio, y el historial de ejecuciones lo muestra. Déjalo vacío para no hacer nada.',
+        'branches_nesting' => 'Un camino puede contener su propia rama (<strong>+ Si</strong> o <strong>+ Elegir</strong> bajo sus acciones), hasta tres niveles de profundidad. Más allá de eso, normalmente son dos flujos de trabajo.',
+        'branches_results' => 'Después de una rama, <code>{{last...}}</code> es lo último que produjo el camino que se ejecutó, y lo mismo vale para el número de paso de la propia rama, <code>{{steps.N...}}</code>. Dentro de un camino, <code>{{last...}}</code> es la acción anterior.',
+        'branches_runs' => 'El historial de ejecuciones muestra qué camino tomó cada rama y por qué - el valor con el que coincidió, o las condiciones de cada rama con una marca o una cruz - con las acciones de ese camino sangradas debajo. La <strong>Simulación</strong> decide el camino de verdad pero no ejecuta nada.',
         'actions_intro' => 'Hoy se incluyen veintidós controladores: los principales están más abajo; los demás crean una propuesta de proyecto, abren un caso de incorporación, traslado o baja, adjuntan listas de comprobación de SOP y crean o comentan una incidencia en un gestor externo. Elige el tipo de una acción en el desplegable y debajo aparece un formulario con etiquetas y el control adecuado para cada argumento (campo de texto, área de texto, campo numérico, desplegable de búsqueda):',
         'actions_th_type' => 'Tipo',
         'actions_th_does' => 'Qué hace',
@@ -417,8 +420,8 @@ return [
         'triggers_family_forms' => '<strong>Formularios y solicitudes del catálogo</strong> &mdash; <code>form.submitted</code> se dispara con un formulario normal. Un formulario que requiere aprobación dispara en su lugar <code>catalogue_request.submitted</code>, y después <code>catalogue_request.approved</code> o <code>catalogue_request.rejected</code> cuando su aprobador ha decidido, o <code>catalogue_request.cancelled</code> si el solicitante la retira mientras espera (incluye el motivo como <code>{{request.reason}}</code> y quién debía aprobarla, para que una regla pueda avisarle). El evento separado es intencionado: una regla no puede crear un ticket para una solicitud que sigue pendiente de aprobación, que fue rechazada o que el solicitante canceló &mdash; <strong>Crear un ticket</strong> rechaza los tres casos y, en una solicitud aprobada, usa el ticket que la aprobación ya creó en lugar de generar un segundo. Los cinco incluyen las respuestas enviadas, así que <code>{{submission.fields.Device type}}</code> funciona en cada etapa, y los cinco pueden limitarse a un solo formulario.',
         'triggers_family_crud' => '<strong>Eventos de creación / actualización / eliminación</strong> &mdash; cada registro reutilizable y cada lista de referencia de configuración emite <code>&lt;entity&gt;.created</code> / <code>.updated</code> / <code>.deleted</code>: tickets, activos, cambios, problemas, tareas, CMDB, contratos y proveedores, calendario, licencias de software, diagramas de red, y todas sus listas de configuración (estados, prioridades, tipos, etiquetas&hellip;).',
         'triggers_picker' => 'Como la lista es larga, el <strong>selector de desencadenadores del editor es buscable</strong> &mdash; empieza a escribir (<code>resolved</code>, <code>contract</code>, <code>delete</code>&hellip;) para filtrarla. Cada evento se dispara desde una <strong>única ruta de escritura compartida</strong>, así que se comporta igual venga el cambio del navegador, de la API REST o de otro flujo de trabajo &mdash; no puede desviarse.',
-        'order_heading' => 'Varios flujos de trabajo en un desencadenador: el orden de ejecución y Detener aquí',   // discussion #304
-        'order_body'    => 'Cuando más de un flujo de trabajo se inicia con el mismo desencadenador, se ejecutan uno tras otro. <strong>Orden de ejecución</strong> en la lista de Flujos de trabajo establece el orden: elija el desencadenador y luego arrastre los flujos de trabajo, o use los botones de flecha, de arriba abajo. Uno que nunca haya colocado se ejecuta después de los colocados, el más antiguo primero. Marque <strong>Detener aquí cuando este se ejecute</strong> en un flujo de trabajo y, cuando sus condiciones coincidan y se ejecute, los flujos de trabajo posteriores no se ejecutarán para ese evento: ponga primero las reglas específicas, cada una con Detener aquí, y uno general al final, y el general solo recibirá lo que ninguno anterior gestionó. Un flujo de trabajo que se detuvo lo indica en su registro de ejecución, con el nombre del que lo detuvo. Uno cuyas condiciones no coinciden no detiene nada. Cada flujo de trabajo sigue leyendo el registro tal como estaba cuando ocurrió el evento, no como lo dejó un flujo de trabajo anterior.',
+        'order_heading' => 'Varios flujos de trabajo en un desencadenador: el orden de ejecución y Detener aquí',
+        'order_body' => 'Cuando más de un flujo de trabajo se inicia con el mismo desencadenador, se ejecutan uno tras otro. <strong>Orden de ejecución</strong> en la lista de Flujos de trabajo establece el orden: elija el desencadenador y luego arrastre los flujos de trabajo, o use los botones de flecha, de arriba abajo. Uno que nunca haya colocado se ejecuta después de los colocados, el más antiguo primero. Marque <strong>Detener aquí cuando este se ejecute</strong> en un flujo de trabajo y, cuando sus condiciones coincidan y se ejecute, los flujos de trabajo posteriores no se ejecutarán para ese evento: ponga primero las reglas específicas, cada una con Detener aquí, y uno general al final, y el general solo recibirá lo que ninguno anterior gestionó. Un flujo de trabajo que se detuvo lo indica en su registro de ejecución, con el nombre del que lo detuvo. Uno cuyas condiciones no coinciden no detiene nada. Cada flujo de trabajo sigue leyendo el registro tal como estaba cuando ocurrió el evento, no como lo dejó un flujo de trabajo anterior.',
         'failures_heading' => 'Los fallos del motor están aislados',
         'companies_heading' => 'Flujos de trabajo y empresas',
         'companies_intro' => 'Cada flujo de trabajo se ejecuta para todas las empresas o para una. Elígelo en <strong>Se ejecuta para</strong> en el editor.',
@@ -436,7 +439,6 @@ return [
         'ahead_li7' => '<strong>Versionado de flujos de trabajo</strong> &mdash; borrador / publicar / revertir.',
         'ahead_li8' => '<strong>Coautor de IA en streaming</strong> &mdash; salida en vivo al estilo claude.ai mientras se construye el lienzo.',
     ],
-    // GH #364: branching - If / Otherwise and Choose by value.
     'branch' => [
         'add_branch' => 'Añadir rama',
         'if_title' => 'Si / Si no',

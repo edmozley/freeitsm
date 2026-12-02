@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3318 | Internationalisation | Improvement | The 13 strings added since 5.17.0 (the Workflows Runs column, the Process Mapper messages and the ticket help on analysts without Tickets access) translated into the 22 other maintained languages, so the release gate is clear. |
 | 3317 | Process Mapper | Fix | The empty canvas, the "No processes found" list, the reorder and resize tooltips and four messages (deleted, failed to delete, failed to load, copy failed) were English in every language; they now come from the language files. |
 | 3316 | Internationalisation | Improvement | Korean and Vietnamese now also cover the Network Mapper, Process Mapper, System Wiki, case report, Setup and help assistant (1,435 more strings each, every chunk verified before merge) - every module except System, 87.2% of FreeITSM (discussion #490). |
 | 3315 | Internationalisation | Improvement | Korean and Vietnamese now also cover Projects, the CMDB, Domains and the War Room (4,622 more strings each, every chunk verified before merge; 81.9% of FreeITSM), with every button name quoted in their help checked against the real button (discussion #490). |
