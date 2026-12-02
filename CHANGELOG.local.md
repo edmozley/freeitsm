@@ -14,21 +14,6 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
-| 3318 | Internationalisation | Improvement | The 13 strings added since 5.17.0 (the Workflows Runs column, the Process Mapper messages and the ticket help on analysts without Tickets access) translated into the 22 other maintained languages, so the release gate is clear. |
-| 3317 | Process Mapper | Fix | The empty canvas, the "No processes found" list, the reorder and resize tooltips and four messages (deleted, failed to delete, failed to load, copy failed) were English in every language; they now come from the language files. |
-| 3316 | Internationalisation | Improvement | Korean and Vietnamese now also cover the Network Mapper, Process Mapper, System Wiki, case report, Setup and help assistant (1,435 more strings each, every chunk verified before merge) - every module except System, 87.2% of FreeITSM (discussion #490). |
-| 3315 | Internationalisation | Improvement | Korean and Vietnamese now also cover Projects, the CMDB, Domains and the War Room (4,622 more strings each, every chunk verified before merge; 81.9% of FreeITSM), with every button name quoted in their help checked against the real button (discussion #490). |
-| 3314 | Workflows | Fix | The Workflows list headed its run-count column "Actions" and wrote "66 runs" in English whatever the reader's language; the column is now "Runs" and the count, like the "could not load" message, is translated. |
-| 3313 | Internationalisation | Improvement | Korean and Vietnamese now also cover Workflows, Reporting, the LMS and Starters & leavers (2,459 more strings each, every chunk verified before merge); Korean workflow actions are 동작 so they no longer read the same as tasks (작업) (discussion #490). |
-| 3312 | Internationalisation | Improvement | Korean and Vietnamese now also cover People, Contracts, Files and Morning Checks (2,480 more strings each, every chunk verified before merge); Vietnamese "amber" made one word (vàng) across Tickets, Assets and Watchtower (discussion #490). |
-| 3311 | Internationalisation | Fix | The sign-in page, Problem Management and its settings, and the change evidence page told the browser they were English whatever the reader's language (a hard-coded lang="en"), which matters to screen readers and to font choice for Korean; they now give the reader's language. |
-| 3310 | Internationalisation | Improvement | Korean and Vietnamese now also cover Problem Management, Service Status, Software and Watchtower (1,152 more strings each, every chunk verified before merge) (discussion #490). |
-| 3309 | Internationalisation | Improvement | Korean and Vietnamese now also cover Forms, Checklists, Calendar and Change Management (2,150 more strings each, every chunk verified before merge) (discussion #490). |
-| 3308 | Internationalisation | Improvement | Korean and Vietnamese now also cover Tasks, the self-service portal and the sign-in screens (1,858 more strings each, every chunk verified before merge) (discussion #490). |
-| 3307 | Internationalisation | Feature | Korean (한국어) and Vietnamese (Tiếng Việt) added as interface languages, covering Tickets, Assets, Knowledge and the shared strings (7,349 strings each, every chunk verified before merge); other modules fall back to English (discussion #490). |
-| 3306 | Workflows | Fix | Saving an active "ticket has waited" workflow now refuses a day above 3650, which the scheduled job would never fire, and a send that fails before it starts logs the subject with its [SDREF] prefix like a real send (GH #504, #502). |
-| 3305 | Tasks | Fix | Tasks -> Settings -> Statuses named the wrong status beside Automatic when two closed statuses share a display order: the label now picks the way the server does, by order then id (GH #495). |
-| 3304 | Documentation | Improvement | Write-up gaps from 5.15.0-5.17.0 filled: help for clearing the notification bell and for analysts without Tickets access, and Feature Bingo cards for team email, Completing a task sets, Hide done's columns and the task history API. |
 
 
 
@@ -1181,6 +1166,27 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 | 317 | Tasks             | Fix         | **Drag-reorder drop indicator invisible in scrolling board columns.** The purple line that shows where a dragged card will land vanished whenever its column had enough cards to scroll. Cause: `.board-cards` is a `flex-direction:column` container and the `.drop-indicator` is an empty `<div>` &mdash; so its min-content height is 0, and when the column overflowed, flexbox's `flex-shrink` compressed the indicator to 0px (the cards resist because their text gives them a min-content height; the empty indicator does not). Fixed by adding `flex-shrink:0` to `.drop-indicator` (and to `.task-card` for good measure, so cards can never be squished either). `tasks.css` bumped to `?v=6`. |
 
 ## Published
+
+### 5.18.0 - 2 December 2026
+
+| ID   | Module            | Type        | Description |
+|------|-------------------|-------------|-------------|
+| 3318 | Internationalisation | Improvement | The 13 strings added since 5.17.0 (the Workflows Runs column, the Process Mapper messages and the ticket help on analysts without Tickets access) translated into the 22 other maintained languages, so the release gate is clear. |
+| 3317 | Process Mapper | Fix | The empty canvas, the "No processes found" list, the reorder and resize tooltips and four messages (deleted, failed to delete, failed to load, copy failed) were English in every language; they now come from the language files. |
+| 3316 | Internationalisation | Improvement | Korean and Vietnamese now also cover the Network Mapper, Process Mapper, System Wiki, case report, Setup and help assistant (1,435 more strings each, every chunk verified before merge) - every module except System, 87.2% of FreeITSM (discussion #490). |
+| 3315 | Internationalisation | Improvement | Korean and Vietnamese now also cover Projects, the CMDB, Domains and the War Room (4,622 more strings each, every chunk verified before merge; 81.9% of FreeITSM), with every button name quoted in their help checked against the real button (discussion #490). |
+| 3314 | Workflows | Fix | The Workflows list headed its run-count column "Actions" and wrote "66 runs" in English whatever the reader's language; the column is now "Runs" and the count, like the "could not load" message, is translated. |
+| 3313 | Internationalisation | Improvement | Korean and Vietnamese now also cover Workflows, Reporting, the LMS and Starters & leavers (2,459 more strings each, every chunk verified before merge); Korean workflow actions are 동작 so they no longer read the same as tasks (작업) (discussion #490). |
+| 3312 | Internationalisation | Improvement | Korean and Vietnamese now also cover People, Contracts, Files and Morning Checks (2,480 more strings each, every chunk verified before merge); Vietnamese "amber" made one word (vàng) across Tickets, Assets and Watchtower (discussion #490). |
+| 3311 | Internationalisation | Fix | The sign-in page, Problem Management and its settings, and the change evidence page told the browser they were English whatever the reader's language (a hard-coded lang="en"), which matters to screen readers and to font choice for Korean; they now give the reader's language. |
+| 3310 | Internationalisation | Improvement | Korean and Vietnamese now also cover Problem Management, Service Status, Software and Watchtower (1,152 more strings each, every chunk verified before merge) (discussion #490). |
+| 3309 | Internationalisation | Improvement | Korean and Vietnamese now also cover Forms, Checklists, Calendar and Change Management (2,150 more strings each, every chunk verified before merge) (discussion #490). |
+| 3308 | Internationalisation | Improvement | Korean and Vietnamese now also cover Tasks, the self-service portal and the sign-in screens (1,858 more strings each, every chunk verified before merge) (discussion #490). |
+| 3307 | Internationalisation | Feature | Korean (한국어) and Vietnamese (Tiếng Việt) added as interface languages, covering Tickets, Assets, Knowledge and the shared strings (7,349 strings each, every chunk verified before merge); other modules fall back to English (discussion #490). |
+| 3306 | Workflows | Fix | Saving an active "ticket has waited" workflow now refuses a day above 3650, which the scheduled job would never fire, and a send that fails before it starts logs the subject with its [SDREF] prefix like a real send (GH #504, #502). |
+| 3305 | Tasks | Fix | Tasks -> Settings -> Statuses named the wrong status beside Automatic when two closed statuses share a display order: the label now picks the way the server does, by order then id (GH #495). |
+| 3304 | Documentation | Improvement | Write-up gaps from 5.15.0-5.17.0 filled: help for clearing the notification bell and for analysts without Tickets access, and Feature Bingo cards for team email, Completing a task sets, Hide done's columns and the task history API. |
+
 
 ### 5.17.0 - 1 December 2026
 
