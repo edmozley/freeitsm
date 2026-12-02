@@ -110,7 +110,7 @@ $rich = function ($html, string $format = 'html') use ($e) {
 $ref = 'CHG-' . str_pad((string)$changeId, 4, '0', STR_PAD_LEFT);
 $fieldLabel = fn($k) => ChangeRevisions::FIELDS[$k][1] ?? ($k === 'comment' ? 'Deleted comment' : $k);
 ?><!doctype html>
-<html lang="en">
+<html lang="<?php echo htmlspecialchars(class_exists('I18n') ? I18n::getLocale() : 'en'); ?>">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
