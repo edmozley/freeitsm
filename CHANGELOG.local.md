@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3307 | Internationalisation | Feature | Korean (한국어) and Vietnamese (Tiếng Việt) added as interface languages, covering Tickets, Assets, Knowledge and the shared strings (7,349 strings each, every chunk verified before merge); other modules fall back to English (discussion #490). |
 | 3306 | Workflows | Fix | Saving an active "ticket has waited" workflow now refuses a day above 3650, which the scheduled job would never fire, and a send that fails before it starts logs the subject with its [SDREF] prefix like a real send (GH #504, #502). |
 | 3305 | Tasks | Fix | Tasks -> Settings -> Statuses named the wrong status beside Automatic when two closed statuses share a display order: the label now picks the way the server does, by order then id (GH #495). |
 | 3304 | Documentation | Improvement | Write-up gaps from 5.15.0-5.17.0 filled: help for clearing the notification bell and for analysts without Tickets access, and Feature Bingo cards for team email, Completing a task sets, Hide done's columns and the task history API. |

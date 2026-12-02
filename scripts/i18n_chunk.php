@@ -106,6 +106,10 @@ const EXPANSION = [
     // Greek: measured x2.18 over the whole first translation (2026-11-11, 22,945 strings) -
     // 2 bytes a character like Cyrillic, and the words run longer than English.
     'el' => 2.18,
+    // Korean and Vietnamese (discussion #490, 2026-12-02): MEASURED over the first run
+    // Hangul is 3 bytes a character but the words are short; Vietnamese is Latin with
+    // a diacritic on most syllables (2-3 bytes each) and longer phrases than English.
+    'ko' => 1.19, 'vi' => 1.25,
     'ms' => 1.12, 'nb' => 1.04,          // measured Latin
 ];
 
