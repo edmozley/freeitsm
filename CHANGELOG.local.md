@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3315 | Internationalisation | Improvement | Korean and Vietnamese now also cover Projects, the CMDB, Domains and the War Room (4,622 more strings each, every chunk verified before merge; 81.9% of FreeITSM), with every button name quoted in their help checked against the real button (discussion #490). |
 | 3314 | Workflows | Fix | The Workflows list headed its run-count column "Actions" and wrote "66 runs" in English whatever the reader's language; the column is now "Runs" and the count, like the "could not load" message, is translated. |
 | 3313 | Internationalisation | Improvement | Korean and Vietnamese now also cover Workflows, Reporting, the LMS and Starters & leavers (2,459 more strings each, every chunk verified before merge); Korean workflow actions are 동작 so they no longer read the same as tasks (작업) (discussion #490). |
 | 3312 | Internationalisation | Improvement | Korean and Vietnamese now also cover People, Contracts, Files and Morning Checks (2,480 more strings each, every chunk verified before merge); Vietnamese "amber" made one word (vàng) across Tickets, Assets and Watchtower (discussion #490). |
