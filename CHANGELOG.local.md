@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3308 | Internationalisation | Improvement | Korean and Vietnamese now also cover Tasks, the self-service portal and the sign-in screens (1,858 more strings each, every chunk verified before merge) (discussion #490). |
 | 3307 | Internationalisation | Feature | Korean (한국어) and Vietnamese (Tiếng Việt) added as interface languages, covering Tickets, Assets, Knowledge and the shared strings (7,349 strings each, every chunk verified before merge); other modules fall back to English (discussion #490). |
 | 3306 | Workflows | Fix | Saving an active "ticket has waited" workflow now refuses a day above 3650, which the scheduled job would never fire, and a send that fails before it starts logs the subject with its [SDREF] prefix like a real send (GH #504, #502). |
 | 3305 | Tasks | Fix | Tasks -> Settings -> Statuses named the wrong status beside Automatic when two closed statuses share a display order: the label now picks the way the server does, by order then id (GH #495). |

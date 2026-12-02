@@ -71,7 +71,7 @@ class I18n {
         // with a hand-made glossary (wiki Adding-a-Language-Developer-Guide).
         'el'    => 'Ελληνικά',
         // Korean and Vietnamese, added 2026-12-02 for discussion #490: Tickets, Assets,
-        // Knowledge and the common strings only. Every other module is absent in these
+        // Knowledge, Tasks, the self-service portal, sign-in (auth) and the common strings. Every other module is absent in these
         // two locales and falls back to English, key by key - a subset is allowed.
         'ko'    => '한국어',
         'vi'    => 'Tiếng Việt',
