@@ -14,6 +14,8 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3317 | Process Mapper | Fix | The empty canvas, the "No processes found" list, the reorder and resize tooltips and four messages (deleted, failed to delete, failed to load, copy failed) were English in every language; they now come from the language files. |
+| 3316 | Internationalisation | Improvement | Korean and Vietnamese now also cover the Network Mapper, Process Mapper, System Wiki, case report, Setup and help assistant (1,435 more strings each, every chunk verified before merge) - every module except System, 87.2% of FreeITSM (discussion #490). |
 | 3315 | Internationalisation | Improvement | Korean and Vietnamese now also cover Projects, the CMDB, Domains and the War Room (4,622 more strings each, every chunk verified before merge; 81.9% of FreeITSM), with every button name quoted in their help checked against the real button (discussion #490). |
 | 3314 | Workflows | Fix | The Workflows list headed its run-count column "Actions" and wrote "66 runs" in English whatever the reader's language; the column is now "Runs" and the count, like the "could not load" message, is translated. |
 | 3313 | Internationalisation | Improvement | Korean and Vietnamese now also cover Workflows, Reporting, the LMS and Starters & leavers (2,459 more strings each, every chunk verified before merge); Korean workflow actions are 동작 so they no longer read the same as tasks (작업) (discussion #490). |
