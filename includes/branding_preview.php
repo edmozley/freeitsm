@@ -73,7 +73,8 @@ $previewDefaultHeading = $previewDefaultHeading ?? '';
         document.body.setAttribute('data-logo-pos', ok(ENUMS.logoPos, d.logoPos));
         var img = document.querySelector('.login-header img');
         if (img && typeof d.logo === 'string' && /^[\w.\/-]+$/.test(d.logo)) img.src = d.logo;
-        setText('h1', d.heading);
+        // The sign-in screens' heading, or the landing page's welcome headline.
+        setText('.login-header h1, .welcome-text h2', d.heading);
         // Landing page only; no other screen has a [data-welcome] block.
         var welcome = document.querySelector('[data-welcome]');
         if (welcome) welcome.setAttribute('data-welcome', ok(ENUMS.welcome, d.welcome));
@@ -103,7 +104,7 @@ $previewDefaultHeading = $previewDefaultHeading ?? '';
     var DEFAULT_HEADING = <?php echo json_encode($previewDefaultHeading); ?>;
 
     function setText(sel, v) {
-        var el = document.querySelector('.login-header ' + sel);
+        var el = document.querySelector(sel);
         if (!el) return;
         /* 🔴 AN EMPTY HEADLINE IS A VALUE, NOT AN ABSENCE. Written as
            `if (el && v)`, clearing the field left the last non-empty text on

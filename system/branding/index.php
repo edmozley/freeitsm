@@ -834,8 +834,8 @@ $translationNamespaces = ['common', 'system'];
             };
             let bg = dirs[d.bg_direction] || dirs['diagonal'];
             if (d.bg_style === 'solid') bg = d.bg_from;
-            return [
-                `--login-bg: ${bg}`,
+            // `theme` sets no background, leaving the page's own, as brandingLoginCss() does.
+            return (d.bg_style === 'theme' ? [] : [`--login-bg: ${bg}`]).concat([
                 `--login-accent: ${d.accent || '#2b88d8'}`,
                 `--login-logo-size: ${parseInt(d.logo_size, 10) || 250}px`,
                 // 0 means no limit — `none` is CSS's own word for it, and the
@@ -848,7 +848,7 @@ $translationNamespaces = ['common', 'system'];
                 `--login-banner-bg: ${d.banner_bg}`,
                 `--login-banner-fg: ${d.banner_fg}`,
                 `--login-footer-fg: ${d.footer_fg}`
-            ].join('; ') + ';';
+            ]).join('; ') + ';';
         }
 
         function lnBroadcast() {
