@@ -36,6 +36,7 @@ return [
         'new_process_tip' => 'Nieuw proces',
         'search_placeholder' => 'Processen zoeken…',
         'no_processes_yet' => 'Nog geen processen',
+        'no_match' => 'Geen processen gevonden',
         'search_key_tip' => 'Druk overal op de pagina op / of Alt+Shift+O om processen te zoeken',
     ],
     'preview' => [
@@ -176,6 +177,10 @@ return [
         'mermaid_sub' => 'Markdown-vriendelijke opmaak voor GitHub, Notion, Confluence…',
     ],
     'toast' => [
+        'deleted' => 'Verwijderd',
+        'delete_failed' => 'Verwijderen mislukt',
+        'load_failed' => 'Proces laden mislukt',
+        'copy_failed' => 'Kopiëren mislukt — tekst geselecteerd, gebruik Ctrl+C',
         'no_process_open' => 'Open of maak eerst een proces',
         'saved' => 'Opgeslagen',
         'save_failed' => 'Opslaan mislukt',
@@ -202,6 +207,13 @@ return [
         'url_cleared' => 'Link verwijderd.',
         'url_invalid' => 'Dat lijkt geen geldige URL.',
         'note_added' => 'Notitie toegevoegd.',
+    ],
+    'tips' => [
+        'reorder' => 'Sleep omhoog/omlaag om te herordenen. Klik om te selecteren.',
+        'resize' => 'Sleep om het formaat te wijzigen',
+    ],
+    'canvas' => [
+        'empty' => 'Selecteer een proces in de zijbalk of maak een nieuw proces',
     ],
     'annotation' => [
         'detail_title' => 'Notitie',

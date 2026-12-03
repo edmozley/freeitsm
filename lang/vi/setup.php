@@ -1,0 +1,122 @@
+<?php
+/**
+ * FreeITSM — setup strings (vi).
+ *
+ * Keys mirror lang/en/setup.php exactly. A key absent here falls back to
+ * English at runtime, so this file may be incomplete without breaking
+ * anything. Check coverage with: php scripts/i18n_audit.php vi
+ *
+ * ⚠️ Placeholders like {name} and %d are substituted at runtime — printf
+ * tokens substitute BY POSITION, so their order must match English.
+ */
+
+return [
+    'title' => 'Thiết lập FreeITSM',
+    'heading' => 'Kiểm tra thiết lập',
+    'storage' => [
+        'heading' => 'Dừng lại — các tệp bạn tải lên sẽ bị xóa mỗi lần cập nhật',
+        'explain' => 'FreeITSM đang chạy trong Docker, và một số thư mục lưu tệp tải lên nằm bên trong container chứ không nằm trên volume Docker. Cập nhật FreeITSM sẽ dựng lại container, và mọi thứ bên trong đều bị loại bỏ khi đó. Cơ sở dữ liệu của bạn nằm trên volume và sẽ được giữ lại, nên sau đó các tệp đính kèm vẫn còn trong danh sách nhưng tệp thực đã mất. Hai phút làm ngay bây giờ sẽ ngăn điều này vĩnh viễn.',
+        'encryption_key' => 'Trong đó có khóa mã hóa của bạn. Nếu mất khóa, mật khẩu hộp thư và thông tin xác thực tích hợp đã lưu không bị hỏng nhưng sẽ không bao giờ đọc lại được, và phải nhập lại từng mục bằng tay.',
+        'existing_install' => 'Bản cài đặt này đã được sử dụng, vì vậy đừng chỉ thêm các mục này rồi dựng lại. Hãy sao chép các thư mục ra khỏi container đang chạy trước — thêm volume không cứu được các tệp đã nằm sẵn bên trong. System → Debug Tools → D013 cung cấp các lệnh theo đúng thứ tự.',
+        'step1' => '1. Tạo một tệp mới tên docker-compose.override.yml, cùng thư mục với docker-compose.yml, với đúng nội dung sau. Đừng sửa chính docker-compose.yml — tệp đó bị thay thế khi bạn cập nhật, và thay đổi của bạn sẽ mất hoặc làm cản trở việc cập nhật. FreeITSM tự động đọc tệp override.',
+        'step2' => '2. Áp dụng:',
+        'foot' => 'Sau đó tải lại trang này — thông báo này sẽ biến mất. Không cần thay đổi gì thêm, và làm ngay bây giờ không tốn gì, vì chưa có gì được lưu trong các thư mục này.',
+        'foot_in_use' => 'Sau đó tải lại trang này — thông báo này sẽ biến mất. Đừng bỏ qua bước sao chép ra ở trên: các thư mục này đã có tệp, và dựng lại mà không sao chép ra trước sẽ xóa chúng vĩnh viễn.',
+    ],
+    'summary' => [
+        'passed' => '{n} đạt',
+        'warning' => '{n} cảnh báo',
+        'warnings' => '{n} cảnh báo',
+        'failed' => '{n} lỗi',
+    ],
+    'checks' => [
+        'config' => 'config.php',
+        'db_config' => 'db_config.php',
+        'db_connection' => 'Kết nối cơ sở dữ liệu',
+        'encryption_key' => 'Khóa mã hóa',
+        'ssl_verify' => 'Xác minh chứng chỉ HTTPS',
+        'ca_bundle_ini' => 'Gói CA trong php.ini',
+        'display_errors' => 'Hiển thị lỗi',
+        'php_version' => 'Phiên bản PHP',
+        'php_extension' => 'Phần mở rộng PHP: {ext}',
+        'php_extension_optional' => 'Phần mở rộng PHP: {ext} (không bắt buộc)',
+        'storage_persistence' => 'Lưu trữ bền vững (Docker)',
+    ],
+    'detail' => [
+        'found' => 'Đã tìm thấy',
+        'storage_persisted' => 'Mọi thư mục chứa tệp tải lên đều nằm trên bộ nhớ được giữ lại sau khi dựng lại',
+        'storage_at_risk' => 'KHÔNG nằm trên volume Docker và bị xóa sạch mỗi lần dựng lại: {dirs} — hãy thêm volume cho từng thư mục này ngay bây giờ, trước khi có gì được lưu vào đó',
+        'storage_at_risk_masked' => '{n} thư mục chứa tệp tải lên sẽ không được giữ lại khi cập nhật',
+        'config_not_found' => 'Không tìm thấy — hãy sao chép config.php vào thư mục gốc của ứng dụng',
+        'db_config_not_found' => 'Không tìm thấy tại: {path}',
+        'db_config_path_unset' => 'Biến $db_config_path chưa được đặt trong config.php',
+        'db_connected' => 'Đã kết nối (trình điều khiển: {driver})',
+        'db_constants_undefined' => 'Các hằng số cơ sở dữ liệu chưa được định nghĩa — hãy kiểm tra db_config.php',
+        'encryption_key_missing' => 'Không tìm thấy tại: {path} — cần thiết để mã hóa các cài đặt nhạy cảm',
+        'encryption_key_undefined' => 'ENCRYPTION_KEY_PATH chưa được định nghĩa trong includes/encryption.php',
+        'ssl_enabled' => 'Đã bật',
+        'ssl_verified' => 'Bật và hoạt động — một yêu cầu HTTPS thực đã được xác minh chứng chỉ (gói CA: {bundle})',
+        'ssl_broken' => 'Đã bật, nhưng máy chủ không thể xác minh chứng chỉ — HTTPS đi ra ngoài (email, AI, webhook, đăng nhập) sẽ thất bại. Cách khắc phục đơn giản nhất: đặt tệp cacert.pem vào thư mục includes/ của ứng dụng (tải từ https://curl.se/ca/cacert.pem) — không cần thay đổi php.ini. Lỗi: {error}',
+        'ssl_untested' => 'Đã bật, nhưng không thể hoàn tất yêu cầu kiểm tra thực (không có mạng đi ra?), nên chưa thể xác nhận việc xác minh. Lỗi: {error}',
+        'ssl_bundle_system' => 'kho của hệ thống',
+        'help_link' => 'Cách khắc phục — hướng dẫn về chứng chỉ HTTPS →',
+        'ca_ini_status' => 'curl.cainfo: {curl} · openssl.cafile: {ossl}',
+        'ca_ini_none' => 'chưa đặt',
+        'ca_ini_missing' => '{path} (thiếu tệp!)',
+        'ca_ini_note_fix' => ' — hãy sửa đường dẫn hoặc chú thích dòng cài đặt này trong php.ini.',
+        'ca_ini_note_fallback' => ' — không bắt buộc: FreeITSM dùng danh sách CA đi kèm (Windows) hoặc kho tin cậy của hệ điều hành (Linux). Lưu ý: đây là PHP của máy chủ web; tiến trình nền dùng php.ini CLI riêng.',
+        'ssl_disabled' => 'Đã tắt — hãy bật cho môi trường vận hành (đặt SSL_VERIFY_PEER thành true trong config.php)',
+        'ssl_undefined' => 'SSL_VERIFY_PEER chưa được định nghĩa trong config.php',
+        'display_errors_enabled' => 'Đã bật — hãy tắt cho môi trường vận hành (đặt display_errors thành 0 trong config.php)',
+        'display_errors_disabled' => 'Đã tắt',
+        'php_version_ok' => '{version}',
+        'php_version_too_low' => '{version} — yêu cầu PHP 8.1 trở lên',
+        'php_version_eol' => '{version} — vẫn được hỗ trợ, nhưng bản phát hành này không còn nhận cập nhật bảo mật kể từ khi hết vòng đời. Khuyến nghị PHP 8.3 hoặc 8.4.',
+        'extension_loaded' => 'Đã nạp',
+        'extension_not_loaded' => 'Chưa nạp — hãy bật trong php.ini',
+        'pdo_mysql_not_loaded' => 'Chưa nạp — hãy bật pdo_mysql trong php.ini',
+        'ldap_not_loaded' => 'Chưa nạp — chỉ cần cho đăng nhập LDAP / Active Directory và đồng bộ thư mục. Hãy bật extension=ldap nếu bạn dùng chúng.',
+        'zip_not_loaded' => 'Chưa nạp — cần để tải lên khóa học LMS (SCORM), đọc tệp Word trong RFP Builder, và tìm kiếm bên trong tệp đính kèm .docx và .xlsx.',
+        'intl_not_loaded' => 'Chưa nạp — chỉ cần cho tên miền quốc tế hóa (như münchen.de) trong Tên miền.',
+        'db_config_not_found_masked' => 'Không tìm thấy tại đường dẫn đặt trong config.php',
+        'ssl_verified_masked' => 'Bật và hoạt động — một yêu cầu HTTPS thực đã được xác minh chứng chỉ',
+        'ssl_broken_masked' => 'Đã bật, nhưng máy chủ không thể xác minh chứng chỉ — HTTPS đi ra ngoài (email, AI, webhook, đăng nhập) sẽ thất bại. Hãy đăng nhập bằng tài khoản quản trị viên để xem lỗi.',
+        'ssl_untested_masked' => 'Đã bật, nhưng không thể hoàn tất yêu cầu kiểm tra thực, nên chưa thể xác nhận việc xác minh.',
+        'db_error_masked' => 'Không thể kết nối — hãy đăng nhập bằng tài khoản quản trị viên để xem lỗi đầy đủ',
+        'encryption_key_missing_masked' => 'Không tìm thấy — cần thiết để mã hóa các cài đặt nhạy cảm',
+        'ca_ini_masked_ok' => 'Đã cấu hình',
+        'ca_ini_masked_broken' => 'Đã đặt, nhưng trỏ tới một tệp không tồn tại — hãy sửa đường dẫn hoặc chú thích dòng cài đặt này trong php.ini.',
+        'php_version_ok_masked' => 'Đáp ứng yêu cầu',
+        'php_version_too_low_masked' => 'Quá cũ — yêu cầu PHP 8.1 trở lên',
+        'php_version_eol_masked' => 'Được hỗ trợ, nhưng bản phát hành này đã hết vòng đời và không còn nhận cập nhật bảo mật. Hãy đăng nhập bằng tài khoản quản trị viên để xem phiên bản.',
+    ],
+    'locked' => [
+        'notice' => 'Thiết lập đã hoàn tất trên bản cài đặt này, nên đường dẫn, lỗi kết nối và thông tin xác thực được ẩn. Hãy đăng nhập bằng tài khoản quản trị viên để xem chi tiết đầy đủ.',
+    ],
+    'db_verify' => [
+        'heading' => 'Database Verify',
+        'intro' => 'Kiểm tra và tự động tạo các bảng hoặc cột còn thiếu trong cơ sở dữ liệu.',
+        'run' => 'Chạy',
+    ],
+    'login' => [
+        'heading' => 'Đăng nhập mặc định',
+        'intro' => 'Một tài khoản quản trị mặc định được tạo khi bạn chạy Database Verify.',
+        'username' => 'Tên đăng nhập:',
+        'password' => 'Mật khẩu:',
+    ],
+    'footer' => [
+        'warning' => 'Khi hệ thống đã vào vận hành, hãy xóa thư mục {folder} để bảo mật.',
+        'signature' => 'Kiểm tra thiết lập FreeITSM',
+    ],
+    'js' => [
+        'running' => 'Đang chạy...',
+        'run' => 'Chạy',
+        'tables_checked' => 'Đã kiểm tra {n} bảng:',
+        'ok' => '{n} đạt',
+        'created' => '{n} đã tạo',
+        'updated' => '{n} đã cập nhật',
+        'errors' => '{n} lỗi',
+        'unknown_error' => 'Lỗi không xác định',
+        'verify_failed' => 'Không chạy được DB verify: {error}',
+    ],
+];

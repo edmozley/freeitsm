@@ -29,7 +29,7 @@ $translationNamespaces = ['common', 'tasks'];
     <title><?php echo htmlspecialchars(pageTitle('tasks', t('tasks.nav.timeline'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=29">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=97">
-    <link rel="stylesheet" href="../../assets/css/tasks.css?v=64">
+    <link rel="stylesheet" href="../../assets/css/tasks.css?v=65">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
     <script src="../../assets/js/tz.js?v=5"></script>
@@ -131,7 +131,7 @@ $translationNamespaces = ['common', 'tasks'];
 
     <script>window.API_BASE = '../../api/tasks/';</script>
     <script src="../../assets/js/tasks-priority.js?v=1"></script>
-    <script src="../../assets/js/tasks-ctx-menu.js?v=8"></script>
+    <script src="../../assets/js/tasks-ctx-menu.js?v=10"></script>
     <script src="../../assets/js/safe-html.js?v=4"></script>
     <script src="../../assets/js/tasks-quick-panel.js?v=5"></script>
     <script src="../../assets/js/tasks-hover-card.js?v=1"></script>

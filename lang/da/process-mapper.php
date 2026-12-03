@@ -36,6 +36,7 @@ return [
         'new_process_tip' => 'Ny proces',
         'search_placeholder' => 'Søg efter processer...',
         'no_processes_yet' => 'Ingen processer endnu',
+        'no_match' => 'Ingen processer fundet',
         'search_key_tip' => 'Tryk på / eller Alt+Shift+O fra hvor som helst på siden for at søge i processer',
     ],
     'preview' => [
@@ -176,6 +177,10 @@ return [
         'mermaid_sub' => 'Markdown-venlig kode til GitHub, Notion, Confluence…',
     ],
     'toast' => [
+        'deleted' => 'Slettet',
+        'delete_failed' => 'Kunne ikke slette',
+        'load_failed' => 'Kunne ikke indlæse processen',
+        'copy_failed' => 'Kopiering mislykkedes — teksten er markeret, brug Ctrl+C',
         'no_process_open' => 'Åbn eller opret en proces først',
         'saved' => 'Gemt',
         'save_failed' => 'Kunne ikke gemme',
@@ -202,6 +207,13 @@ return [
         'url_cleared' => 'Link fjernet.',
         'url_invalid' => 'Det ligner ikke en gyldig URL.',
         'note_added' => 'Note tilføjet.',
+    ],
+    'tips' => [
+        'reorder' => 'Træk op/ned for at ændre rækkefølgen. Klik for at vælge.',
+        'resize' => 'Træk for at ændre størrelsen',
+    ],
+    'canvas' => [
+        'empty' => 'Vælg en proces i sidepanelet, eller opret en ny',
     ],
     'annotation' => [
         'detail_title' => 'Note',

@@ -49,6 +49,7 @@ document.addEventListener('DOMContentLoaded', function() {
     }
     initTinyMCE();
     initTagInput();
+    initSidebarResize();
     loadSidebarModePreference();
 
     // Auto-open AI chat if redirected from Settings/Review
@@ -415,6 +416,41 @@ function kbEditorIsFullScreen() {
     return !!(articleEditor && articleEditor.plugins.fullscreen && articleEditor.plugins.fullscreen.isFullscreen());
 }
 
+// GH #476: Esc closes the topmost Knowledge dialog (History, Permissions, Move, Tags, Share by
+// email, ...) by clicking its own Close or Cancel, the first secondary button in its footer, so it
+// tidies up exactly as a click does. Capture phase: with a dialog open, the list behind must not
+// also take the Esc (clearing a selection). Not while a TinyMCE dialog or menu, or a showConfirm()
+// question on top of the dialog, is open: Esc belongs to that first.
+document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Escape' || document.querySelector('.tox-dialog, .tox-menu, .fitsm-confirm-overlay.active')) return;
+    const modal = Array.from(document.querySelectorAll('.modal.active')).pop();
+    const close = modal && modal.querySelector('.modal-footer .btn-secondary');
+    if (!close) return;
+    e.preventDefault();
+    e.stopPropagation();
+    close.click();
+}, true);
+
+// When a Knowledge dialog closes (Esc, Close, Cancel or its own action), the focus goes back to what
+// opened it, so a keyboard user carries on from there rather than from the top of the page. Recorded
+// per dialog as it opens, so a dialog opened from another one returns into that one. Only when the
+// focus was in the dialog or nowhere, and only to something still on the page: a close that moved the
+// focus on purpose, or an opener that has gone (a right-click menu, a redrawn list), is left alone.
+const kbDialogOpeners = new WeakMap();
+const kbDialogFocus = new MutationObserver(changes => changes.forEach(({ target: modal }) => {
+    const focused = document.activeElement;
+    if (modal.classList.contains('active')) {
+        if (!kbDialogOpeners.has(modal) && focused && focused !== document.body && !modal.contains(focused)) {
+            kbDialogOpeners.set(modal, focused);
+        }
+        return;
+    }
+    const opener = kbDialogOpeners.get(modal);
+    kbDialogOpeners.delete(modal);
+    if (opener && opener.isConnected && (!focused || focused === document.body || modal.contains(focused))) opener.focus();
+}));
+document.querySelectorAll('.modal').forEach(m => kbDialogFocus.observe(m, { attributes: true, attributeFilter: ['class'] }));
+
 // Esc with the focus on the toolbar or a menu rather than in the text. Not
 // while one of TinyMCE's own dialogs is open: Esc belongs to that first.
 document.addEventListener('keydown', function(e) {
@@ -459,6 +495,68 @@ function initTagInput() {
 // the .sidebar-hover class on .knowledge-container. Pattern mirrors the
 // Process Mapper module (#324). Set under Knowledge → Settings → Left panel.
 const KB_SIDEBAR_MODE_KEY = 'knowledge_sidebar_mode';
+
+/** Sizes the folder panel without reloading its contents; follows the ticket-table divider. */
+function initSidebarResize() {
+    const container = document.querySelector('.knowledge-container');
+    const splitter = document.getElementById('kbSidebarResize');
+    if (!container || !splitter) return;
+    const storageKey = 'knowledge_sidebar_width';
+    let preferredWidth = 280, drag = null;
+    // TRAP: blocked browser storage must not disable the panel or its resize control.
+    try {
+        const saved = Number(localStorage.getItem(storageKey));
+        if (Number.isFinite(saved) && saved >= 200 && saved <= 560) preferredWidth = saved;
+    } catch (e) { /* keep the default for this visit */ }
+    const maximum = () => Math.max(200, Math.min(560, Math.floor(container.clientWidth / 2)));
+    const clamp = width => Math.round(Math.max(200, Math.min(maximum(), width)));
+    // Saved once a drag ends (and on each key press) - not on every pointermove, which is dozens of writes a drag.
+    const save = () => {
+        try { localStorage.setItem(storageKey, String(preferredWidth)); } catch (e) { /* kept for this visit */ }
+    };
+    const stop = () => {
+        if (!drag) return;
+        const id = drag.id;
+        drag = null;
+        save();
+        container.classList.remove('kb-sidebar-resizing');
+        if (splitter.hasPointerCapture(id)) splitter.releasePointerCapture(id);
+    };
+    const layout = () => {
+        const width = clamp(preferredWidth);
+        container.style.setProperty('--kb-sidebar-width', width + 'px');
+        splitter.setAttribute('aria-valuemin', '200');
+        splitter.setAttribute('aria-valuemax', String(maximum()));
+        splitter.setAttribute('aria-valuenow', String(width));
+        if (!matchMedia('(min-width: 769px)').matches) stop();
+    };
+    const setWidth = width => {
+        preferredWidth = clamp(width);
+        layout();
+    };
+    splitter.addEventListener('keydown', event => {
+        const current = Number(splitter.getAttribute('aria-valuenow'));
+        const widths = {ArrowLeft: current - 24, ArrowRight: current + 24, Home: 200, End: maximum()};
+        if (!(event.key in widths)) return;
+        event.preventDefault();
+        setWidth(widths[event.key]);
+        save();
+    });
+    splitter.addEventListener('pointerdown', event => {
+        if (event.button !== 0 || drag) return;
+        drag = {id: event.pointerId, x: event.clientX, width: Number(splitter.getAttribute('aria-valuenow'))};
+        splitter.setPointerCapture(event.pointerId);
+        container.classList.add('kb-sidebar-resizing');
+        event.preventDefault();
+    });
+    splitter.addEventListener('pointermove', event => {
+        if (drag && event.pointerId === drag.id) setWidth(drag.width + event.clientX - drag.x);
+    });
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(type => splitter.addEventListener(type, stop));
+    window.addEventListener('blur', stop);
+    new ResizeObserver(layout).observe(container);
+    layout();
+}
 
 /**
  * WHERE you browse folders. Per analyst, like the sidebar mode above.
@@ -560,10 +658,11 @@ function applyLayout(save) {
 
 /**
  * Switches the main pane to another layout; tree and details reset to "All articles" and reload the
- * unfiltered list before applying.
+ * unfiltered list before applying, and leaving the tree reloads too (GH #473).
  */
 function setLayout(mode) {
     if (!['list', 'cards', 'tree', 'details'].includes(mode)) return;
+    const leavingTree = kbLayout === 'tree' && mode !== 'tree';
     kbLayout = mode;
     // The tree draws the WHOLE shape, so it needs every folder's articles rather
     // than the one folder currently selected. Reload unfiltered when switching
@@ -571,6 +670,12 @@ function setLayout(mode) {
     if (mode === 'tree' || mode === 'details') {
         activeFolder = '';
         renderBreadcrumb();
+        loadArticles(document.getElementById('articleSearch').value, activeTagFilters).then(() => applyLayout(true));
+        return;
+    }
+    // GH #473: the tree loaded every article in the knowledge base. List and Cards show only the
+    // current folder's (the top level at "All articles"), so reload rather than draw the tree's set.
+    if (leavingTree) {
         loadArticles(document.getElementById('articleSearch').value, activeTagFilters).then(() => applyLayout(true));
         return;
     }
@@ -639,10 +744,12 @@ function renderDetailsLayout() {
              data-folder="${f.id}"
              oncontextmenu="kbContextMenu(event, 'folder', ${f.id}, ${jsAttr(f.name)})">
             <span></span>
-            <span class="kb-details-name">📁 ${escapeHtml(f.name)}${Number(f.inherits) === 0 ? ' 🔒' : ''}</span>
+            <span class="kb-details-name">📁 ${escapeHtml(f.name)}${Number(f.inherits) === 0 ? ' 🔒' : ''}
+                <span class="kb-folder-count">${(n => n + ' ' + escapeHtml(window.t(
+                    n === 1 ? 'knowledge.folders.item_one' : 'knowledge.folders.items')))(folderTotal(f))}</span></span>
             <span class="kb-details-author">—</span>
             <span class="kb-details-date">—</span>
-            <span class="kb-details-tags">${f.article_count}</span>
+            <span class="kb-details-tags"></span>
         </div>`).join('');
 
     const articleRows = rows.map(a => `
@@ -651,7 +758,7 @@ function renderDetailsLayout() {
              draggable="true" ondragstart="kbDragStart(event, 'article', ${a.id})" ondragend="kbDragEnd()"
              oncontextmenu="kbContextMenu(event, 'article', ${a.id}, ${jsAttr(a.title)})">
             ${kbSelectBox(a.id)}
-            <span class="kb-details-name">📄 ${kbRowIsShortcut(a.id) ? '↗ ' : ''}${Number(a.inherit_permissions) === 0 ? '🔒 ' : ''}${escapeHtml(a.title)}</span>
+            <span class="kb-details-name">📄 ${kbRowIsShortcut(a.id) ? '↗ ' : ''}${Number(a.inherit_permissions) === 0 ? '🔒 ' : ''}${escapeHtml(a.title)}${Number(a.is_published) === 0 ? ' <span class="kb-draft-badge">' + escapeHtml(window.t('knowledge.detail.draft')) + '</span>' : ''}${kbStateBadges(a)}</span>
             <span class="kb-details-author">${escapeHtml(a.author_name || '')}</span>
             <span class="kb-details-date">${formatDate(a.modified_datetime)}</span>
             <span class="kb-details-tags">${(a.tags || []).map(t => `<span class="article-tag">${escapeHtml(t.name)}</span>`).join('')}</span>
@@ -703,22 +810,40 @@ function renderTreeLayout() {
         </div>`;
 
     let html = '';
+    // GH #464: Collapse all / Expand all above the tree, when there are folders to fold.
+    if (kbFolders.length) {
+        html += `<div class="kb-tree-tools">
+            <button type="button" class="kb-tree-tool" data-tree-tool="collapse" onclick="kbTreeCollapseAll()">${escapeHtml(window.t('knowledge.tree.collapse_all'))}</button>
+            <button type="button" class="kb-tree-tool" data-tree-tool="expand" onclick="kbTreeExpandAll()">${escapeHtml(window.t('knowledge.tree.expand_all'))}</button>
+        </div>`;
+    }
     /**
      * Walks the folder tree from a parent, adding each folder row (alphabetical) followed by its
-     * subfolders and then its own articles.
+     * subfolders and then its own articles - unless the folder is collapsed (GH #464).
      */
     const walk = (parent, depth) => {
         for (const f of kbFolders.filter(x => x.parent_id === parent).sort((a, b) => byName(a.name, b.name))) {
+            const hasKids = kbFolders.some(x => x.parent_id === f.id) || (byFolder[String(f.id)] || []).length > 0;
+            const open = !kbTreeCollapsed.has(String(f.id));
+            // A button of its own, so folding never selects the folder, opens anything or
+            // ticks a box - and Tab, Enter and Space reach it like any other control.
+            const toggle = hasKids
+                ? `<button type="button" class="kb-tree-toggle" data-tree-toggle="${f.id}" aria-expanded="${open}"
+                           aria-label="${escapeHtml(window.t(open ? 'knowledge.tree.collapse' : 'knowledge.tree.expand', { name: f.name }))}"
+                           onclick="event.stopPropagation(); kbToggleTreeFolder('${f.id}')"></button>`
+                : '<span class="kb-tree-toggle-gap"></span>';
             html += `
                 <div class="kb-tree-folder${String(activeFolder) === String(f.id) ? ' active' : ''}" style="padding-left:${10 + depth * 18}px"
                      draggable="true" ondragstart="kbDragStart(event, 'folder', ${f.id})" ondragend="kbDragEnd()"
                      ondragover="kbDragOver(event)" ondragleave="kbDragLeave(event)" ondrop="kbDrop(event, ${f.id})"
                      data-folder="${f.id}" onclick="selectFolder('${f.id}')"
                      oncontextmenu="kbContextMenu(event, 'folder', ${f.id}, ${jsAttr(f.name)})">
+                    ${toggle}
                     <span class="kb-tree-icon">📁</span>
                     <span class="kb-tree-label">${escapeHtml(f.name)}${Number(f.inherits) === 0 ? ' 🔒' : ''}</span>
-                    <span class="kb-folder-count">${f.article_count}</span>
+                    <span class="kb-folder-count">${folderTotal(f)}</span>
                 </div>`;
+            if (!open) continue;
             // ⚠️ SUBFOLDERS BEFORE DOCUMENTS. This was the other way round, so a
             // folder's articles came first and its subfolders appeared below
             // them — which puts the way FURTHER IN underneath the contents of
@@ -735,6 +860,73 @@ function renderTreeLayout() {
     for (const a of (byFolder['root'] || [])) html += article(a, 0);
 
     return html || `<div class="no-results">${escapeHtml(window.t('knowledge.list.no_articles'))}</div>`;
+}
+
+/**
+ * GH #464: which folders are folded in the Tree layout, by id. Everything starts open, as
+ * the tree always has. Kept in this browser between visits - a convenience, so it never
+ * needs the server, and an id that no longer exists is simply never asked about.
+ *
+ * TRAP: a collapsed folder's articles are left OUT of the page rather than hidden. The
+ * selection (Shift-click ranges, Ctrl+A) reads the rows on screen - kbVisibleArticleIds() -
+ * so an article you cannot see can never be swept into a bulk move.
+ */
+const KB_TREE_COLLAPSED_KEY = 'knowledge_tree_collapsed';
+const kbTreeCollapsed = new Set((() => {
+    try { const v = JSON.parse(localStorage.getItem(KB_TREE_COLLAPSED_KEY) || '[]'); return Array.isArray(v) ? v.map(String) : []; }
+    catch (e) { return []; }
+})());
+
+/** Remembers the folded folders in this browser; a private window that refuses is fine. */
+function kbSaveTreeCollapsed() {
+    try { localStorage.setItem(KB_TREE_COLLAPSED_KEY, JSON.stringify(Array.from(kbTreeCollapsed))); } catch (e) { /* not remembered */ }
+}
+
+/**
+ * Redraws the tree in place - same filters, same selection, same scroll - and puts the
+ * keyboard focus back on the control that was used, which the redraw replaced.
+ */
+function kbRedrawTree(focusSelector) {
+    const container = document.getElementById('articleList');
+    if (!container || kbLayout !== 'tree') return;
+    container.innerHTML = renderTreeLayout();
+    kbRenderSelection();
+    if (focusSelector) {
+        const el = container.querySelector(focusSelector);
+        if (el) el.focus({ preventScroll: true });
+    }
+}
+
+/** Folds or unfolds one folder of the tree. */
+function kbToggleTreeFolder(id) {
+    id = String(id);
+    if (kbTreeCollapsed.has(id)) kbTreeCollapsed.delete(id); else kbTreeCollapsed.add(id);
+    kbSaveTreeCollapsed();
+    kbRedrawTree('[data-tree-toggle="' + id + '"]');
+}
+
+/** Folds every folder, leaving the top-level folders (and unfiled articles) showing. */
+function kbTreeCollapseAll() {
+    kbFolders.forEach(f => kbTreeCollapsed.add(String(f.id)));
+    kbSaveTreeCollapsed();
+    kbRedrawTree('[data-tree-tool="collapse"]');
+}
+
+/** Unfolds every folder - within the current search and tag filters, which stay as they are. */
+function kbTreeExpandAll() {
+    kbTreeCollapsed.clear();
+    kbSaveTreeCollapsed();
+    kbRedrawTree('[data-tree-tool="expand"]');
+}
+
+/** Unfolds the folders above a folder so its row is on screen; true when anything changed. */
+function kbTreeExpandTo(id) {
+    let changed = false;
+    folderPath(id).slice(0, -1).forEach(f => {
+        if (kbTreeCollapsed.delete(String(f.id))) changed = true;
+    });
+    if (changed) kbSaveTreeCollapsed();
+    return changed;
 }
 
 /** Hides the folder tree in the left panel on the explorer setting and redraws the article list. */
@@ -813,9 +1005,9 @@ function kbPrompt(title, value) {
 
     return new Promise(resolve => {
         kbPromptResolve = resolve;
+        // Esc is the page-wide dialog handler's (GH #476): it clicks this dialog's Cancel.
         input.onkeydown = (e) => {
             if (e.key === 'Enter') { e.preventDefault(); kbPromptAccept(); }
-            if (e.key === 'Escape') { e.preventDefault(); kbPromptCancel(); }
         };
     });
 }
@@ -863,19 +1055,28 @@ async function loadFolders() {
         kbFolders = d.folders || [];
         kbRootArticleCount = d.root_count || 0;
         kbCanManagePerms = !!d.can_manage;
+        if (typeof tags !== 'undefined' && tags.length) renderTagFilters();   // GH #463: the tidy link depends on it
         // ⚠️ REPAINT THE MAIN PANE TOO. The folders and the articles are fetched
         // in parallel, and both the tree layout and the folder rows are drawn
         // from kbFolders — so whichever request finishes second has to redraw,
         // or the pane keeps whatever it rendered while the folders were still in
         // flight. On a fast local install the articles usually lose that race
         // and it looks fine; on a slow one you get a tree with no folders in it.
-        if (typeof articles !== 'undefined' && articles.length >= 0) renderArticleList();
+        if (!isRecycleBinView && typeof articles !== 'undefined' && articles.length >= 0) renderArticleList();
         // The exceptions report is an administrator's tool, so it appears only for
         // someone who can act on what it shows.
         const exSec = document.getElementById('kbExceptionsSection');
         if (exSec) exSec.style.display = kbCanManagePerms ? '' : 'none';
         renderFolderTree(kbRootArticleCount);
         renderFolderPicker();
+        // GH #478: an article opened from a link can arrive before the folders - name its
+        // folder in the breadcrumb and the sidebar now that they are known.
+        const detailView = document.getElementById('articleDetailView');
+        if (currentArticle && detailView && detailView.style.display === 'block') {
+            const crumbs = document.querySelector('#articleContent .kb-article-crumbs');
+            if (crumbs) crumbs.outerHTML = kbArticleBreadcrumb(currentArticle);
+            kbHighlightSidebarFolder(currentArticle.folder_id);
+        }
     } catch (e) {
         // Say so rather than rendering an empty tree: "no folders" and "the
         // folders did not load" look identical, and one of them is a lie that
@@ -889,6 +1090,15 @@ async function loadFolders() {
 /** Children of `parent`, in the order the server sent them (by name). */
 function folderChildren(parent) {
     return kbFolders.filter(f => f.parent_id === parent);
+}
+
+/**
+ * A folder's count: its own articles plus those in every subfolder (GH #472). article_count is the
+ * folder's own; a folder holding only subfolders showed 0. Adds up the folders this analyst may see,
+ * as kbFolders already leaves out the rest.
+ */
+function folderTotal(folder) {
+    return folderChildren(folder.id).reduce((n, child) => n + folderTotal(child), folder.article_count);
 }
 
 /**
@@ -927,9 +1137,9 @@ function renderFolderTree(rootCount) {
                           ondragend="kbDragEnd()"
                           ondragover="kbDragOver(event)" ondragleave="kbDragLeave(event)" ondrop="kbDrop(event, ${f.id})"
                           oncontextmenu="kbContextMenu(event, 'folder', ${f.id}, ${jsAttr(f.name)})">
-                        <span class="kb-folder-name" onclick="selectFolder('${f.id}')">${escapeHtml(f.name)}${ownPermissions ? ' 🔒' : ''}</span>
+                        <span class="kb-folder-name" onclick="selectFolder('${f.id}', true)">${escapeHtml(f.name)}${ownPermissions ? ' 🔒' : ''}</span>
                         ${manage}
-                        <span class="kb-folder-count">${f.article_count}</span>
+                        <span class="kb-folder-count">${folderTotal(f)}</span>
                      </div>`;
             walk(f.id, depth + 1);
         }
@@ -976,12 +1186,14 @@ function goUpOneLevel() {
     if (activeFolder === '' || activeFolder === 'root') return;
     const path = folderPath(activeFolder);
     const parent = path.length >= 2 ? path[path.length - 2].id : '';
-    selectFolder(String(parent));
+    selectFolder(String(parent), true);   // the tree follows you up a level
 }
 
-/** Makes a folder the current one, updates the URL and reloads the folder tree and the article list for it. */
-function selectFolder(value) {
+/** Selects a folder and updates the URL; folder-scoped layouts reload their contents. */
+function selectFolder(value, revealInTree = false) {
     activeFolder = String(value);
+    // GH #464: a folder inside a folded branch of the Tree layout has no row - unfold the branch.
+    const unfolded = kbLayout === 'tree' && kbTreeExpandTo(activeFolder);
     // A folder click leaves an open article detail for the selected folder's list (#250).
     // TRAP: an open editor stays visible, so an unsaved draft is not hidden.
     if (document.getElementById('articleDetailView').style.display === 'block') {
@@ -991,6 +1203,25 @@ function selectFolder(value) {
         // VIEW here - so without this the address bar keeps naming whichever folder
         // you arrived on and every link copied afterwards is wrong.
         syncArticleUrl('list');
+    }
+    if (kbLayout === 'tree' && kbArticlesLoaded && !isRecycleBinView && !kbListNeedsReload) {
+        // TRAP: reloading the whole tree collapses it to a spinner and loses its scroll position.
+        if (unfolded) kbRedrawTree();
+        document.querySelectorAll('#kbFolderTree .kb-folder, #articleList .kb-tree-folder').forEach(row => {
+            row.classList.toggle('active', row.dataset.folder === activeFolder);
+        });
+        renderBreadcrumb();
+        if (revealInTree) {
+            const row = document.querySelector('#articleList .kb-tree-folder.active');
+            if (row) {
+                const bounds = row.getBoundingClientRect();
+                const viewport = row.closest('.knowledge-main').getBoundingClientRect();
+                if (bounds.top < viewport.top || bounds.bottom > viewport.bottom) {
+                    row.scrollIntoView({ block: 'start' });
+                }
+            }
+        }
+        return;
     }
     renderFolderTree(0);   // repaint the selection; counts come back on reload
     loadFolders();
@@ -1039,6 +1270,11 @@ async function folderAction(payload, okKey) {
         const d = await r.json();
         if (!d.success) { showToast(d.error || window.t('knowledge.folders.load_failed'), 'error'); return; }
         showToast(window.t(okKey), 'success');
+        if (payload.action === 'delete' && String(activeFolder) === String(payload.id)) {
+            const folder = kbFolders.find(f => String(f.id) === String(payload.id));
+            activeFolder = folder && folder.parent_id !== null ? String(folder.parent_id) : '';
+            syncArticleUrl('list');
+        }
         await loadFolders();
         loadArticles(document.getElementById('articleSearch').value, activeTagFilters);
     } catch (e) {
@@ -1186,6 +1422,7 @@ function kbContextMenu(e, type, id, name) {
         } else {
             items.push([window.t('knowledge.folders.move_to_root'),
                 () => folderAction({ action: 'move_article', article_id: id, folder_id: null }, 'knowledge.folders.moved_article')]);
+            items.push([window.t('knowledge.confirm.delete_ok'), () => deleteArticle(id)]);
         }
     }
 
@@ -1303,9 +1540,9 @@ function renderBreadcrumb() {
     if (!bar) return;
     if (activeFolder === '' || activeFolder === 'root') { bar.innerHTML = ''; bar.style.display = 'none'; return; }
 
-    const parts = [`<a onclick="selectFolder('')">${escapeHtml(window.t('knowledge.folders.root'))}</a>`];
+    const parts = [`<a onclick="selectFolder('', true)">${escapeHtml(window.t('knowledge.folders.root'))}</a>`];
     for (const f of folderPath(activeFolder)) {
-        parts.push(`<a onclick="selectFolder('${f.id}')">${escapeHtml(f.name)}</a>`);
+        parts.push(`<a onclick="selectFolder('${f.id}', true)">${escapeHtml(f.name)}</a>`);
     }
     bar.style.display = '';
     // An explicit "up one level" as well as the trail. The trail tells you where
@@ -1365,8 +1602,8 @@ function renderFolderRows() {
             <div class="article-card-title">📁 ${escapeHtml(f.name)}${Number(f.inherits) === 0 ? ' 🔒' : ''}</div>
             <div class="article-card-meta">
                 <div class="article-card-info">
-                    <span>${f.article_count} ${escapeHtml(window.t(
-                        f.article_count === 1 ? 'knowledge.folders.item_one' : 'knowledge.folders.items'))}</span>
+                    <span>${(n => n + ' ' + escapeHtml(window.t(
+                        n === 1 ? 'knowledge.folders.item_one' : 'knowledge.folders.items')))(folderTotal(f))}</span>
                 </div>
             </div>
         </div>`).join('');
@@ -1464,21 +1701,67 @@ function closeTagsModal() {
  * Naming the folder on the card fixes it at the source: drag it and the label
  * changes from "Unfiled" to "Service Desk", which is a move, visibly.
  *
- * Only at "All articles". Inside a folder every article is in that folder, so
- * the label would be the same on every row and would say nothing.
+ * Only when the rows come from more than one folder (GH #481 - it was "only at
+ * All articles while searching"). Inside a folder every article is in that
+ * folder, so the label would be the same on every row and would say nothing.
  */
-function kbFolderLabel(article) {
-    // Only worth saying when the list can hold articles from several places —
-    // which, now that the top level shows only the top level, means while
-    // SEARCHING or filtering by tag. Browsing a folder, every row is in that
-    // folder and the label would say the same thing on every one.
-    const searchBox = document.getElementById('articleSearch');
-    const mixed = activeFolder === ''
-        && (((searchBox && searchBox.value) || '') !== '' || activeTagFilters.length > 0);
+function kbFolderLabel(article, mixed) {
+    // GH #481: whenever the list holds articles from more than one folder - a search, a tag
+    // filter, a folder with shortcuts in it - every row names its folder, as a PATH: two
+    // articles called "Installing" in "v4 › Client" and "v5 › Client" looked identical when
+    // only the last folder was named. Browsing one folder, every row would say the same
+    // thing, so nothing is shown.
     if (!mixed) return '';
-    const f = kbFolders.find(x => String(x.id) === String(article.folder_id));
-    const name = f ? f.name : window.t('knowledge.list.unfiled');
-    return `<span class="kb-card-folder" title="${escapeHtml(window.t('knowledge.editor.field_folder'))}">📁 ${escapeHtml(name)}</span>`;
+    let names;
+    if (article.folder_id === null || article.folder_id === undefined) {
+        names = [window.t('knowledge.list.unfiled')];
+    } else {
+        names = folderPath(article.folder_id).map(f => f.name);
+        if (!names.length) return '';   // a folder this analyst cannot see: say nothing rather than guess
+    }
+    // Long paths lose their MIDDLE: the top folder says which area, the last two say where.
+    const shown = names.length > 3 ? [names[0], '…'].concat(names.slice(-2)) : names;
+    return `<span class="kb-card-folder" title="${escapeHtml(window.t('knowledge.editor.field_folder') + ': ' + names.join(' › '))}">📁 ${escapeHtml(shown.join(' › '))}</span>`;
+}
+
+/** GH #481: does the list hold articles from more than one folder (unfiled counting as one)? */
+function kbListIsMixed() {
+    return new Set(articles.map(a => a.folder_id === null || a.folder_id === undefined ? 'root' : String(a.folder_id))).size > 1;
+}
+
+/**
+ * GH #481: the small badges beside Draft - "Review overdue" / "Review due soon" (the
+ * Review page's 30 days, decided on the server), and "Customers" / "Public" for an
+ * article people outside the team can read. Internal articles, the usual case, carry none.
+ */
+function kbStateBadges(article) {
+    let html = '';
+    if (article.review_state === 'overdue') {
+        html += ` <span class="kb-state-badge kb-badge-overdue">${escapeHtml(window.t('knowledge.list.badge_review_overdue'))}</span>`;
+    } else if (article.review_state === 'soon') {
+        html += ` <span class="kb-state-badge kb-badge-soon">${escapeHtml(window.t('knowledge.list.badge_review_soon'))}</span>`;
+    }
+    if (article.audience === 'customer' || article.audience === 'public') {
+        html += ` <span class="kb-state-badge kb-badge-audience">${escapeHtml(window.t('knowledge.list.badge_' + article.audience))}</span>`;
+    }
+    return html;
+}
+
+/**
+ * GH #481: who a card or row names - Knowledge -> Settings -> Display (KB_LIST_PERSON):
+ *   author  "By ..." - today's behaviour and the default
+ *   owner   the owner, falling back to the author when there is none. After an import
+ *           every article's author is whoever ran it; the owner is the person to ask.
+ *   both    the author, and the owner too when there is one who is someone else
+ */
+function kbCardPerson(article) {
+    const by = `<span>${escapeHtml(window.t('knowledge.list.by', { name: article.author_name }))}</span>`;
+    const owner = article.owner_name
+        ? `<span>${escapeHtml(window.t('knowledge.list.owner', { name: article.owner_name }))}</span>` : '';
+    const mode = window.KB_LIST_PERSON || 'author';
+    if (mode === 'owner') return owner || by;
+    if (mode === 'both') return by + (owner && article.owner_name !== article.author_name ? owner : '');
+    return by;
 }
 
 /**
@@ -1486,6 +1769,8 @@ function kbFolderLabel(article) {
  * is a different one.
  */
 function kbRowIsShortcut(articleId) {
+    // The full tree groups originals by their home folder, regardless of sidebar selection.
+    if (kbLayout === 'tree') return false;
     if (activeFolder === '' || activeFolder === 'root') return false;
     const a = articles.find(x => x.id === articleId);
     return !!a && String(a.folder_id) !== String(activeFolder);
@@ -1867,7 +2152,51 @@ function renderTagFilters() {
             ${escapeHtml(tag.name)}
             <span class="tag-count">(${tag.article_count || 0})</span>
         </div>
-    `).join('');
+    `).join('')
+        // GH #463: only a Knowledge administrator may tidy the tags away, and only when the
+        // sidebar suggests there is something to tidy (a 0 count). The server decides what is
+        // really unused - the count leaves out archived articles and ones this analyst cannot see.
+        + (kbCanManagePerms && tags.some(t => Number(t.article_count) === 0)
+            ? '<button type="button" class="kb-tags-tidy" onclick="kbDeleteUnusedTags()">' + escapeHtml(window.t('knowledge.tags.delete_unused')) + '</button>'
+            : '');
+}
+
+/**
+ * GH #463: delete the tags no article uses at all (archived and drafts included). Asks the
+ * server which they are, names them in the confirmation, then sends exactly those ids - the
+ * server re-checks each, so one that gained an article in between is kept.
+ */
+async function kbDeleteUnusedTags() {
+    try {
+        const r = await fetch(API_BASE + 'knowledge_tags.php?action=unused');
+        const d = await r.json();
+        if (!d.success) { showToast(d.error || window.t('knowledge.tags.failed'), 'error'); return; }
+        const unused = d.tags || [];
+        if (!unused.length) { showToast(window.t('knowledge.tags.none_unused'), 'success'); return; }
+        const names = unused.map(t => t.name).join(', ');
+        if (!await kbConfirm({
+            title: window.t('knowledge.tags.delete_unused'),
+            message: window.t(unused.length === 1 ? 'knowledge.tags.delete_unused_one' : 'knowledge.tags.delete_unused_confirm',
+                { count: unused.length, names: names }),
+            okLabel: window.t('knowledge.tags.delete'),
+            okClass: 'danger'
+        })) return;
+        const del = await fetch(API_BASE + 'knowledge_tags.php', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'delete_unused', ids: unused.map(t => t.id) })
+        });
+        const res = await del.json();
+        if (!res.success) { showToast(res.error || window.t('knowledge.tags.failed'), 'error'); return; }
+        showToast(window.t('knowledge.tags.deleted', { count: res.deleted }), 'success');
+        // A deleted tag that was an active filter must stop filtering.
+        const gone = new Set(unused.map(t => Number(t.id)));
+        const before = activeTagFilters.length;
+        activeTagFilters = activeTagFilters.filter(id => !gone.has(Number(id)));
+        await loadTags();
+        if (activeTagFilters.length !== before) loadArticles(document.getElementById('articleSearch').value, activeTagFilters);
+    } catch (e) {
+        showToast(window.t('knowledge.tags.failed'), 'error');
+    }
 }
 
 // Toggle tag filter
@@ -1987,7 +2316,8 @@ function kbToggleOne(id) {
  */
 function kbCheckboxClick(e, id) {
     e.stopPropagation();            // the card underneath opens the article
-    e.preventDefault();             // we set `checked` ourselves, from the Set
+    // TRAP: cancelling an input click restores its old checked state after we repaint it.
+    if (e.target.tagName !== 'INPUT') e.preventDefault(); // a label click must not activate the input again
     if (e.shiftKey) kbSelectRangeTo(id, { add: true });
     else kbToggleOne(id);
 }
@@ -2299,6 +2629,7 @@ function renderArticleList() {
     const ordered = articles.slice().sort((a, b) =>
         String(a.title).localeCompare(String(b.title), undefined, { numeric: true, sensitivity: 'base' }));
 
+    const mixed = kbListIsMixed();   // GH #481: name each row's folder when they differ
     container.innerHTML = folderRows + ordered.map(article => `
         <div class="article-card" onclick="kbRowClick(event, ${article.id})"
              data-article="${article.id}"
@@ -2313,16 +2644,16 @@ function renderArticleList() {
                 // the list is an exception nobody will ever audit.
                 (kbRowIsShortcut(article.id) ? '<span class="kb-badge" title="' + escapeHtml(window.t('knowledge.folders.is_shortcut')) + '">↗</span> ' : '')
               + (Number(article.inherit_permissions) === 0 ? '<span class="kb-badge" title="' + escapeHtml(window.t('knowledge.exceptions.own_rules')) + '">🔒</span> ' : '')
-            }${escapeHtml(article.title)}${Number(article.is_published) === 0 ? ' <span class="kb-draft-badge">' + escapeHtml(window.t('knowledge.detail.draft')) + '</span>' : ''}</div>
+            }${escapeHtml(article.title)}${Number(article.is_published) === 0 ? ' <span class="kb-draft-badge">' + escapeHtml(window.t('knowledge.detail.draft')) + '</span>' : ''}${kbStateBadges(article)}</div>
             <div class="article-card-preview">${escapeHtml(article.preview || '')}</div>
             <div class="article-card-meta">
                 <div class="article-card-tags">
                     ${renderCardTags(article)}
                 </div>
                 <div class="article-card-info">
-                    <span>${escapeHtml(window.t('knowledge.list.by', { name: article.author_name }))}</span>
-                    <span>${formatDate(article.modified_datetime)}</span>
-                    ${kbFolderLabel(article)}
+                    ${kbCardPerson(article)}
+                    <span class="kb-card-date">${formatDate(article.modified_datetime)}</span>
+                    ${kbFolderLabel(article, mixed)}
                 </div>
             </div>
         </div>
@@ -2331,10 +2662,20 @@ function renderArticleList() {
 }
 
 // Debounced search
-function debounceSearch() {
+let kbSearchedFor = '';
+function debounceSearch(e) {
     clearTimeout(searchTimeout);
+    const enter = !!(e && e.key === 'Enter');
     searchTimeout = setTimeout(() => {
-        loadArticles(document.getElementById('articleSearch').value, activeTagFilters);
+        const value = document.getElementById('articleSearch').value;
+        // GH #475: a search from an open article shows its results, as a folder click does (#250).
+        // Only a changed search or Enter: Tab or an arrow key landing in the box keeps the article.
+        // TRAP: an open editor stays visible, so an unsaved draft is not hidden.
+        if ((enter || value !== kbSearchedFor) && document.getElementById('articleDetailView').style.display === 'block') {
+            showView('list');
+        }
+        kbSearchedFor = value;
+        loadArticles(value, activeTagFilters);
     }, 300);
 }
 
@@ -2414,6 +2755,7 @@ function renderArticleDetail() {
 
     container.innerHTML = `
         <div class="article-content-header">
+            ${kbArticleBreadcrumb(currentArticle)}
             <h1 class="article-content-title">${escapeHtml(currentArticle.title)}</h1>
             ${isDraft ? `<div class="kb-draft-note"><span class="kb-draft-badge">${escapeHtml(window.t('knowledge.detail.draft'))}</span> ${escapeHtml(window.t('knowledge.detail.draft_hint'))}</div>` : ''}
             <!-- The four meta lines carry a class each purely so a stylesheet
@@ -2426,13 +2768,18 @@ function renderArticleDetail() {
                 <span class="kb-meta-created">${escapeHtml(window.t('knowledge.detail.created', { date: formatDate(currentArticle.created_datetime), version: currentArticle.version || 1 }))}</span>
                 <span class="kb-meta-modified">${escapeHtml(window.t('knowledge.detail.modified', { date: formatDate(currentArticle.modified_datetime) }))}</span>
                 <span class="kb-meta-views">${escapeHtml(window.t('knowledge.detail.views', { count: currentArticle.view_count }))}</span>
+                ${kbArticleStewardMeta(currentArticle)}
             </div>
             <div class="article-content-tags">
                 ${(currentArticle.tags || []).map(tag => `<span class="article-tag">${escapeHtml(tag.name)}</span>`).join('')}
             </div>
         </div>
-        <div class="article-content-body">
-            ${kbSafeBody(currentArticle.body)}
+        <div class="kb-toc-host">
+            <div class="kb-article-grid">
+                <div class="article-content-body">
+                    ${kbSafeBody(currentArticle.body)}
+                </div>
+            </div>
         </div>
         <div id="kbDocuments" style="margin-top:24px;"></div>
         <div id="kbDomains" style="margin-top:16px;"></div>
@@ -2483,6 +2830,123 @@ function renderArticleDetail() {
     }
     // GH #433: the network diagrams that use this article - linked from the diagram's side.
     if (window.KB_SHOW_DIAGRAMS) kbMountDiagrams(document.getElementById('kbDiagrams'), currentArticle.id);
+    kbInitArticlePictures(container.querySelector('.article-content-body'));
+    kbBuildToc(container);
+    kbHighlightSidebarFolder(currentArticle.folder_id);
+}
+
+/**
+ * GH #478: where the article is filed, above its title - "All articles › A › B". Each part
+ * opens that folder. Only the folders this analyst may see are known (kbFolders), so an
+ * article in a folder they cannot see shows the start alone rather than a name they may
+ * not have.
+ */
+function kbArticleBreadcrumb(article) {
+    const crumb = (id, name) => `<a href="#" onclick="event.preventDefault(); selectFolder('${id}', true)">${escapeHtml(name)}</a>`;
+    const parts = [crumb('', window.t('knowledge.folders.root'))];
+    if (article.folder_id !== null && article.folder_id !== undefined) {
+        folderPath(article.folder_id).forEach(f => parts.push(crumb(f.id, f.name)));
+    }
+    return `<nav class="kb-article-crumbs" aria-label="${escapeHtml(window.t('knowledge.detail.crumbs_label'))}">`
+        + parts.join('<span class="kb-crumb-sep" aria-hidden="true">›</span>') + '</nav>';
+}
+
+/**
+ * GH #478: who looks after the article, when it is due for review and who can read it -
+ * set in the editor and, until now, never shown to the person reading it. The review
+ * state comes from the server (includes/knowledge/review_state.php) so it matches the
+ * Review page; the date has no time of day, so it is shown as it is stored.
+ */
+function kbArticleStewardMeta(article) {
+    let html = '';
+    if (article.owner_name) {
+        html += `<span class="kb-meta-owner">${escapeHtml(window.t('knowledge.detail.owner', { name: article.owner_name }))}</span>`;
+    }
+    if (article.next_review_date) {
+        const date = fmtNaiveDate(article.next_review_date);
+        const state = article.review_state === 'overdue' ? 'overdue' : article.review_state === 'soon' ? 'soon' : '';
+        html += `<span class="kb-meta-review${state ? ' is-' + state : ''}">${escapeHtml(window.t(
+            state === 'overdue' ? 'knowledge.detail.review_overdue' : 'knowledge.detail.review_due', { date }))}</span>`;
+    }
+    const audience = ['internal', 'customer', 'public'].includes(article.audience) ? article.audience : 'internal';
+    html += `<span class="kb-meta-audience">${escapeHtml(window.t('knowledge.detail.audience', {
+        audience: window.t('knowledge.detail.audience_' + audience) }))}</span>`;
+    return html;
+}
+
+/**
+ * GH #478: the sidebar names the folder the open article is filed in, not wherever you
+ * came from. Only the highlight moves - activeFolder stays, so Back still returns to the
+ * list you left - and the next list repaint puts it back (renderFolderTree).
+ */
+function kbHighlightSidebarFolder(folderId) {
+    const want = folderId === null || folderId === undefined ? '' : String(folderId);
+    document.querySelectorAll('#kbFolderTree .kb-folder').forEach(row => {
+        row.classList.toggle('active', row.dataset.folder === want);
+    });
+}
+
+/**
+ * GH #478: a table of contents from the article's H2 and H3 headings, when there are at
+ * least three. Beside the text, and staying in view, when the article is wide enough
+ * for both; a folded "Contents" block above the text when it is not - one rule, a
+ * container query on .kb-toc-host, so a narrow window on a desktop gets it too.
+ *
+ * A personal choice: Knowledge -> Settings -> Left panel -> Table of contents
+ * (knowledge_article_toc, on unless switched off), read into KB_SHOW_TOC by the page.
+ *
+ * TRAP: the header above the article is sticky, so a heading scrolled "to the top" would
+ * sit under it. --kb-head-h carries the header's height into scroll-margin-top and the
+ * column's sticky top.
+ */
+function kbBuildToc(container) {
+    if (container._kbTocObserver) { container._kbTocObserver.disconnect(); container._kbTocObserver = null; }
+    const host = container.querySelector('.kb-toc-host');
+    const body = container.querySelector('.article-content-body');
+    if (!host || !body || window.KB_SHOW_TOC === false) return;
+    const heads = Array.from(body.querySelectorAll('h2, h3')).filter(h => h.textContent.trim() !== '');
+    if (heads.length < 3) return;
+
+    const header = container.querySelector('.article-content-header');
+    const setHead = () => container.style.setProperty('--kb-head-h', ((header ? header.offsetHeight : 0) + 12) + 'px');
+    setHead();
+    // TRAP: the article is drawn while its view is still hidden, so the header measures 0
+    // here - the list then stuck BEHIND the sticky header. Watch the header instead: it
+    // reports its real height once shown, and again whenever it wraps differently.
+    if (header && window.ResizeObserver) {
+        container._kbTocObserver = new ResizeObserver(setHead);
+        container._kbTocObserver.observe(header);
+    }
+
+    const label = window.t('knowledge.toc.title');
+    const list = () => '<ol class="kb-toc-list">' + heads.map((h, i) =>
+        `<li class="kb-toc-${h.tagName.toLowerCase()}"><a href="#" data-toc="${i}">${escapeHtml(h.textContent.trim())}</a></li>`).join('') + '</ol>';
+    host.insertAdjacentHTML('afterbegin',
+        `<details class="kb-toc-top"><summary>${escapeHtml(label)}</summary>${list()}</details>`);
+    host.querySelector('.kb-article-grid').insertAdjacentHTML('beforeend',
+        `<nav class="kb-toc-side" aria-label="${escapeHtml(label)}"><div class="kb-toc-heading">${escapeHtml(label)}</div>${list()}</nav>`);
+    host.classList.add('has-toc');
+
+    host.addEventListener('click', e => {
+        const link = e.target.closest('a[data-toc]');
+        if (!link) return;
+        e.preventDefault();
+        const h = heads[Number(link.dataset.toc)];
+        if (!h) return;
+        setHead();   // the header can wrap differently since the page was drawn
+        h.scrollIntoView({ block: 'start' });
+        // The heading takes the focus, so a keyboard or screen reader user is where the eye is.
+        if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1');
+        h.focus({ preventScroll: true });
+    });
+}
+
+/**
+ * GH #474: a picture in an article opens enlarged in the shared Files viewer. The code is in
+ * assets/js/article-pictures.js, shared with the portal's Help Centre - see the TRAP there.
+ */
+function kbInitArticlePictures(body) {
+    if (window.ArticlePictures) window.ArticlePictures.init(body, n => window.t('knowledge.detail.picture', { n: n }));
 }
 
 /**
@@ -2714,22 +3178,31 @@ async function saveArticle() {
 // Delete current article
 async function deleteCurrentArticle() {
     if (!currentArticle) return;
+    return deleteArticle(currentArticle.id);
+}
 
+// Capture the target before confirmation, whether opened or right-clicked.
+async function deleteArticle(id) {
     if (!(await showConfirm({ title: window.t('knowledge.confirm.delete_title'), message: window.t('knowledge.confirm.delete_message'), okLabel: window.t('knowledge.confirm.delete_ok'), okClass: 'danger' }))) return;
 
     try {
         const response = await fetch(API_BASE + 'knowledge_delete.php', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ id: currentArticle.id })
+            body: JSON.stringify({ id: id })
         });
 
         const data = await response.json();
 
         if (data.success) {
             showToast(window.t('knowledge.toast.archived'), 'success');
+            kbSelected.delete(id);
+            if (kbAnchorId === id) kbAnchorId = null;
+            if (kbFocusId === id) kbFocusId = null;
+            kbRenderSelection();
             loadTags();
-            loadArticles();
+            loadFolders();
+            loadArticles(document.getElementById('articleSearch').value, activeTagFilters);
             showView('list');
         } else {
             showToast(window.t('knowledge.toast.error_archiving', { message: data.error }), 'error');
@@ -2834,6 +3307,7 @@ async function restoreArticle(id) {
         if (data.success) {
             showToast(window.t('knowledge.toast.restored'), 'success');
             loadTags();
+            await loadFolders();
             await loadRecycleBin();
         } else {
             showToast(window.t('knowledge.toast.error_restoring', { message: data.error }), 'error');
@@ -3029,6 +3503,8 @@ function showView(view) {
         if (header) header.textContent = window.t('knowledge.list.heading');
     }
 
+    // GH #478: the article view highlighted the article's folder; the list highlights the list's.
+    if (view === 'list') kbHighlightSidebarFolder(activeFolder);
     syncArticleUrl(view);
 }
 
@@ -3163,6 +3639,55 @@ function escapeHtml(text) {
     return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 }
 
+// ── GH #479: the "⋯" menu above an article (Move, History, Permissions, Archive) ──
+
+/** Opens or closes the "⋯" menu; the first item takes the focus when it opens. */
+function kbToggleMoreMenu() {
+    const menu = document.getElementById('kbMoreMenu');
+    if (!menu) return;
+    if (menu.classList.contains('active')) { kbCloseMoreMenu(); return; }
+    closeShareDropdown();
+    menu.classList.add('active');
+    document.getElementById('kbMoreBtn').setAttribute('aria-expanded', 'true');
+    const first = Array.from(menu.querySelectorAll('[role="menuitem"]')).find(a => a.style.display !== 'none');
+    if (first) first.focus();
+    setTimeout(() => document.addEventListener('click', kbMoreMenuOutside), 0);
+    document.addEventListener('keydown', kbMoreMenuKeys, true);
+}
+
+/** Closes the menu; returnFocus puts the focus back on the "⋯" button (Esc). */
+function kbCloseMoreMenu(returnFocus) {
+    const menu = document.getElementById('kbMoreMenu');
+    if (!menu) return;
+    menu.classList.remove('active');
+    const btn = document.getElementById('kbMoreBtn');
+    if (btn) { btn.setAttribute('aria-expanded', 'false'); if (returnFocus) btn.focus(); }
+    document.removeEventListener('click', kbMoreMenuOutside);
+    document.removeEventListener('keydown', kbMoreMenuKeys, true);
+}
+
+function kbMoreMenuOutside(e) {
+    const box = document.querySelector('.kb-more-dropdown');
+    if (box && !box.contains(e.target)) kbCloseMoreMenu();
+}
+
+/** Esc closes the menu (and nothing behind it); Up / Down move between the items. */
+function kbMoreMenuKeys(e) {
+    const items = Array.from(document.querySelectorAll('#kbMoreMenu [role="menuitem"]')).filter(a => a.style.display !== 'none');
+    if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); kbCloseMoreMenu(true); return; }
+    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+    e.preventDefault();
+    const at = items.indexOf(document.activeElement);
+    const next = e.key === 'ArrowDown' ? (at + 1) % items.length : (at - 1 + items.length) % items.length;
+    if (items[next]) items[next].focus();
+}
+
+/** Runs a menu item's action once the menu has closed. */
+function kbMoreAction(fn) {
+    kbCloseMoreMenu();
+    if (typeof fn === 'function') fn();
+}
+
 // Share dropdown functions
 function toggleShareDropdown() {
     const menu = document.getElementById('shareDropdownMenu');
@@ -3222,20 +3747,58 @@ function shareArticleLink() {
  * and text is measured with the font it is printed in (GH #254).
  */
 async function buildArticlePdf() {
-    // The writer fetches only the fonts the article's text needs, so hand it the text first.
+    // --- GH #493: System -> Branding's header and footer, on every page ---
+    // The same left / centre / right slots and tokens a Network Mapper diagram uses, so
+    // there is one place to brand output rather than a second template for Knowledge.
+    const PT = 25.4 / 72;                 // one point in mm
+    const branding = await kbPdfBranding();
+    const tokens = {
+        title:    currentArticle.title || '',
+        author:   currentArticle.author_name || '',
+        version:  window.t('knowledge.share.pdf_version', { n: currentArticle.version || 1 }),
+        modified: formatDate(currentArticle.modified_datetime),
+    };
+    const slotsOf = row => ['left', 'center', 'right'].map(pos => ({ pos, raw: String(branding[row + '_' + pos] || '') }));
+    const header = slotsOf('header');
+    const footer = slotsOf('footer');
+    const LOGO_TOKEN = /\{\{\s*logo\s*\}\}/i;
+    // "Page X of Y" on every page. Where a slot names {{page}} / {{pages}}, that slot is
+    // where it goes; otherwise it takes the first empty footer slot, right first, or
+    // a second line under the right one when all three are in use.
+    if (![...header, ...footer].some(s => /\{\{\s*pages?\s*\}\}/i.test(s.raw))) {
+        const free = ['right', 'center', 'left'].map(p => footer.find(s => s.pos === p)).find(s => !s.raw.trim());
+        const slot = free || footer[2];
+        slot.raw = (slot.raw.trim() ? slot.raw + '\n' : '') + '{{pagelabel}}';
+    }
+    /** A slot's text for one page: tokens filled in, {{logo}} taken out (it is drawn), empty lines dropped. */
+    const resolveSlot = (raw, page, pages) => raw
+        .replace(/\{\{\s*logo\s*\}\}/gi, '')
+        .replace(/\{\{\s*([a-z]+)\s*\}\}/gi, (m, k) => {
+            k = k.toLowerCase();
+            if (k === 'page') return String(page);
+            if (k === 'pages') return String(pages);
+            if (k === 'pagelabel') return window.t('knowledge.share.pdf_page_of', { page, pages });
+            return Object.prototype.hasOwnProperty.call(tokens, k) ? tokens[k] : m;
+        })
+        .split('\n').map(s => s.trim()).filter(Boolean).join('\n');
+
+    // The writer fetches only the fonts the text needs, so hand it ALL the text first -
+    // the article, and the header and footer as they will print.
     const probe = document.createElement('div');
     probe.innerHTML = kbSafeBody(currentArticle.body);
+    const chromeText = [...header, ...footer].map(s => resolveSlot(s.raw, 1, 9)).join(' ');
     const doc = await FitsmPdf.create({ unit: 'mm', format: 'a4', orientation: 'portrait' },
-        currentArticle.title + ' ' + probe.textContent + ' ' + (currentArticle.author_name || ''));
+        currentArticle.title + ' ' + probe.textContent + ' ' + (currentArticle.author_name || '') + ' ' + chromeText + ' 0123456789');
     const pageW = doc.internal.pageSize.getWidth();
+    const pageH = doc.internal.pageSize.getHeight();
     const margin = 15;
     const contentW = pageW - margin * 2;
-    let y = margin;
 
-    // --- Logo: the organisation's own, or none ---
+    // --- Logo: the organisation's own, where a slot asks for {{logo}}, or none ---
     // TRAP: never a hard-coded file. This used '../assets/images/CompanyLogo.png' -
     // FreeITSM's own logo - on every organisation's articles (GH #254).
-    if (window.KB_PDF_LOGO) {
+    let logo = null;
+    if (window.KB_PDF_LOGO && [...header, ...footer].some(s => LOGO_TOKEN.test(s.raw))) {
         try {
             const img = new Image();
             img.crossOrigin = 'anonymous';
@@ -3244,14 +3807,69 @@ async function buildArticlePdf() {
                 img.onerror = reject;
                 img.src = window.KB_PDF_LOGO;
             });
-            const maxH = 12;
-            const w = Math.min(maxH * (img.width / img.height), contentW);
-            doc.addImage(img, 'PNG', margin, y, w, maxH);
-            y += maxH + 6;
-        } catch (e) { /* continue without logo */ }
+            if (img.width && img.height) logo = img;
+        } catch (e) { /* continue without logo - no broken-image marker */ }
     }
 
+    // --- Header and footer bands: measured once, drawn on every page at the end ---
+    const BAND = { header: { size: 8.5, logoH: 12 }, footer: { size: 8, logoH: 6 } };
+    const slotW = contentW / 3 - 2;
+    const lineH = size => size * PT * 1.3;
+    /** Lays out one slot for one page: its logo (if any) and up to three lines of text. */
+    function layoutSlot(slot, band, page, pages) {
+        const cfg = BAND[band];
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(cfg.size);
+        const hasLogo = !!logo && LOGO_TOKEN.test(slot.raw);
+        let lw = 0, lh = 0;
+        if (hasLogo) {
+            lh = cfg.logoH;
+            lw = lh * logo.width / logo.height;
+            if (lw > slotW) { lh *= slotW / lw; lw = slotW; }
+        }
+        const text = resolveSlot(slot.raw, page, pages);
+        let lines = text ? text.split('\n').flatMap(t => doc.splitTextToSize(t, slotW)) : [];
+        if (lines.length > 3) { lines = lines.slice(0, 3); lines[2] += '…'; }
+        const h = lh + (hasLogo && lines.length ? 1.5 : 0) + lines.length * lineH(cfg.size);
+        return { hasLogo, lw, lh, lines, h };
+    }
+    /** Draws a band's three slots from the given top, for one page. */
+    function drawBand(slots, band, top, page, pages) {
+        const size = BAND[band].size;
+        for (const s of slots) {
+            const L = layoutSlot(s, band, page, pages);
+            const x = s.pos === 'left' ? margin : s.pos === 'center' ? pageW / 2 : pageW - margin;
+            let yy = top;
+            if (L.hasLogo) {
+                const lx = s.pos === 'left' ? x : s.pos === 'center' ? x - L.lw / 2 : x - L.lw;
+                doc.addImage(logo, 'PNG', lx, yy, L.lw, L.lh, 'kb-brand-logo');
+                yy += L.lh + (L.lines.length ? 1.5 : 0);
+            }
+            doc.setFont('helvetica', 'normal');
+            doc.setFontSize(size);
+            doc.setTextColor(110, 110, 110);
+            for (const ln of L.lines) {
+                yy += lineH(size);
+                doc.text(ln, x, yy - lineH(size) * 0.28, { align: s.pos === 'left' ? 'left' : s.pos });
+            }
+        }
+    }
+    // Measured with three-digit page numbers, so a long PDF never outgrows its band.
+    const TOP = 10, BOTTOM = 10;
+    const headerH = Math.max(0, ...header.map(s => layoutSlot(s, 'header', 999, 999).h));
+    const footerH = Math.max(0, ...footer.map(s => layoutSlot(s, 'footer', 999, 999).h));
+    const headerRule = headerH ? TOP + headerH + 2 : 0;
+    const footerRule = footerH ? pageH - BOTTOM - footerH - 2 : 0;
+    // The article never enters the bands: every page break below starts at topLimit and
+    // stops at bottomLimit - paragraphs, pictures and tables alike.
+    const topLimit = headerH ? headerRule + 5 : margin;
+    const bottomLimit = footerH ? footerRule - 4 : pageH - margin;
+    let y = topLimit;
+
     // --- Title ---
+    // GH #493: a clear gap below the header - the title's capitals sat on the logo's
+    // bottom edge, worst with a logo that carries a tagline.
+    y = topLimit + (headerH ? 7 : 5);
     doc.setFontSize(18);
     doc.setFont('helvetica', 'bold');
     doc.setTextColor(30, 30, 30);
@@ -3284,16 +3902,15 @@ async function buildArticlePdf() {
     const temp = document.createElement('div');
     temp.innerHTML = kbSafeBody(currentArticle.body);   // a detached element still fires onerror
 
-    const pageH = doc.internal.pageSize.getHeight();
-    const bottomLimit = pageH - margin;
-    const PT = 25.4 / 72;                 // one point in mm
     const BASE = 10;                      // body text size, pt
     const TEXT = [50, 50, 50];
     const LINK = [37, 99, 235];
 
     /** Starts a new PDF page when the next block would run past the bottom margin. */
     function ensureSpace(needed) {
-        if (y + needed > bottomLimit) { doc.addPage(); y = margin; }
+        // y is a BASELINE: the first line on a new page starts a line's height down, so its
+        // capitals sit below the header rule rather than against it.
+        if (y + needed > bottomLimit) { doc.addPage(); y = topLimit + 4; }
     }
 
     // Pictures are loaded before anything is drawn, because drawing is synchronous.
@@ -3394,10 +4011,10 @@ async function buildArticlePdf() {
         let mmW = (attrW || pic.w) * 25.4 / 96;
         let mmH = attrW && attrH ? attrH * 25.4 / 96 : mmW * ratio;
         if (mmW > w) { mmH *= w / mmW; mmW = w; }
-        const maxH = bottomLimit - margin - 4;
+        const maxH = bottomLimit - topLimit - 4;
         if (mmH > maxH) { mmW *= maxH / mmH; mmH = maxH; }
         const top = y - 3.5;                               // y is the next baseline; pictures hang from the line's top
-        if (top + mmH > bottomLimit) { doc.addPage(); y = margin + 3.5; }
+        if (top + mmH > bottomLimit) { doc.addPage(); y = topLimit + 3.5; }
         doc.addImage(pic.data, 'PNG', x, y - 3.5, mmW, mmH, 'kbimg-' + pic.data.length + '-' + pic.data.slice(-32));
         y += mmH + 2;
     }
@@ -3609,7 +4226,7 @@ async function buildArticlePdf() {
                     styles: { fontSize: 9, cellPadding: 1.8, textColor: [50, 50, 50] },
                     headStyles: { fillColor: [240, 242, 245], textColor: [30, 30, 30], fontStyle: 'bold' },
                     alternateRowStyles: { fillColor: [250, 251, 252] },
-                    margin: { left: x, right: pageW - x - w, top: margin, bottom: margin },
+                    margin: { left: x, right: pageW - x - w, top: topLimit, bottom: pageH - bottomLimit },
                 });
                 y = doc.lastAutoTable.finalY + 4;
                 continue;
@@ -3625,7 +4242,40 @@ async function buildArticlePdf() {
 
     renderBlocks(temp.childNodes, margin, contentW, {});
 
+    // GH #493: the header and footer go on LAST, page by page, because only now is the
+    // number of pages known - so "Page 2 of 3" is right whatever the content did.
+    const pages = doc.getNumberOfPages();
+    for (let p = 1; p <= pages; p++) {
+        doc.setPage(p);
+        doc.setDrawColor(200, 200, 200);
+        doc.setLineWidth(0.2);
+        if (headerH) {
+            drawBand(header, 'header', TOP, p, pages);
+            doc.line(margin, headerRule, pageW - margin, headerRule);
+        }
+        if (footerH) {
+            doc.line(margin, footerRule, pageW - margin, footerRule);
+            drawBand(footer, 'footer', footerRule + 2, p, pages);
+        }
+    }
+
     return doc;
+}
+
+/**
+ * GH #493: System -> Branding's header and footer slots for the article PDF. Fetched once
+ * and kept for the page; a failure is not kept, so the next PDF tries again. With nothing
+ * to go on the PDF still prints - just without the branded text.
+ */
+let kbBrandingCache = null;
+async function kbPdfBranding() {
+    if (kbBrandingCache) return kbBrandingCache;
+    try {
+        const r = await fetch('../api/system/get_branding.php', { credentials: 'same-origin' });
+        const d = await r.json();
+        if (d && d.success && d.branding) kbBrandingCache = d.branding;
+    } catch (e) { /* below */ }
+    return kbBrandingCache || {};
 }
 
 // Export article as PDF
@@ -4172,6 +4822,216 @@ function closeAuditModal() {
     kbAuditFor = null;
 }
 
+// ── Versions (GH #465) ──────────────────────────────────────────────
+//
+// The saved versions of the open article: the current text first, then each one kept by
+// "Save as new version" (or by every save, when Knowledge -> Settings -> Versions says so).
+// Pick one to read it; "Compare with" shows what changed between it and another, words
+// added in green and taken out in red; Restore puts it back. A restore keeps the current
+// text as a version first, so it can always be undone. Server: api/knowledge/versions.php.
+
+let kbVersions = { list: [], selected: null, cache: {} };
+
+/** Opens the Versions window for the open article. */
+async function openArticleVersions() {
+    if (!currentArticle) return;
+    const modal = document.getElementById('kbVersionsModal');
+    if (!modal) return;
+    kbVersions = { list: [], selected: null, cache: {} };
+    document.getElementById('kbVersionsTitle').textContent = window.t('knowledge.versions.title_named', { name: currentArticle.title || '' });
+    document.getElementById('kbVersionsList').innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+    document.getElementById('kbVersionsView').innerHTML = '';
+    modal.classList.add('active');
+    try {
+        const d = await fetch(API_BASE + 'versions.php?article_id=' + encodeURIComponent(currentArticle.id)).then(r => r.json());
+        if (!d.success) throw new Error(d.error || '');
+        kbVersions.list = d.versions || [];
+    } catch (e) {
+        document.getElementById('kbVersionsList').innerHTML = '<div class="kb-versions-empty">' + escapeHtml(window.t('knowledge.versions.failed')) + '</div>';
+        return;
+    }
+    kbVersionsRenderList();
+    // The newest saved version, ready to compare with the current text - the usual question.
+    kbVersionsSelect(kbVersions.list.length > 1 ? kbVersions.list[1].version : kbVersions.list[0].version);
+}
+
+/** Closes the Versions window. */
+function closeArticleVersions() {
+    const modal = document.getElementById('kbVersionsModal');
+    if (modal) modal.classList.remove('active');
+}
+
+/** Draws the list of versions on the left. */
+function kbVersionsRenderList() {
+    const el = document.getElementById('kbVersionsList');
+    if (kbVersions.list.length <= 1) {
+        el.innerHTML = kbVersionsItem(kbVersions.list[0]) + '<div class="kb-versions-empty">' + escapeHtml(window.t('knowledge.versions.none')) + '</div>';
+    } else {
+        el.innerHTML = kbVersions.list.map(kbVersionsItem).join('');
+    }
+    el.querySelectorAll('[data-version]').forEach(b => b.addEventListener('click', () => kbVersionsSelect(Number(b.dataset.version))));
+}
+
+/** One row of the list. */
+function kbVersionsItem(v) {
+    if (!v) return '';
+    const who = v.is_current ? window.t('knowledge.versions.current') : (v.saved_by || '');
+    return `<button type="button" class="kb-versions-item" role="option" data-version="${Number(v.version)}" aria-selected="false">
+        <span class="kb-versions-no">${escapeHtml(window.t('knowledge.versions.version_n', { n: v.version }))}</span>
+        <span class="kb-versions-meta">${escapeHtml(who)}${v.saved_at ? ' &middot; ' + escapeHtml(formatDateTime(v.saved_at)) : ''}</span>
+    </button>`;
+}
+
+/** Fetches one version's title and body, once. */
+async function kbVersionsLoad(version) {
+    if (kbVersions.cache[version]) return kbVersions.cache[version];
+    const d = await fetch(API_BASE + 'versions.php?article_id=' + encodeURIComponent(currentArticle.id) + '&version=' + encodeURIComponent(version)).then(r => r.json());
+    if (!d.success) throw new Error(d.error || '');
+    return (kbVersions.cache[version] = d.version);
+}
+
+/** Selects a version: fills "Compare with" with the others and shows it. */
+function kbVersionsSelect(version) {
+    kbVersions.selected = version;
+    document.querySelectorAll('#kbVersionsList [data-version]').forEach(b => {
+        const on = Number(b.dataset.version) === version;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    const sel = document.getElementById('kbVersionsCompare');
+    const current = kbVersions.list.find(v => v.is_current);
+    const others = kbVersions.list.filter(v => v.version !== version);
+    sel.innerHTML = '<option value="">' + escapeHtml(window.t('knowledge.versions.compare_none')) + '</option>'
+        + others.map(v => `<option value="${Number(v.version)}">${escapeHtml(v.is_current ? window.t('knowledge.versions.compare_current', { n: v.version }) : window.t('knowledge.versions.version_n', { n: v.version }))}</option>`).join('');
+    // A saved version opens compared with the current text; the current one with the version before it.
+    const pick = current && current.version !== version ? current : others[0];
+    sel.value = pick ? String(pick.version) : '';
+    const isCurrent = !!(current && current.version === version);
+    document.getElementById('kbVersionsRestore').style.display = isCurrent ? 'none' : '';
+    kbVersionsShow();
+}
+
+/** Shows the selected version, or what changed between it and the one chosen in "Compare with". */
+async function kbVersionsShow() {
+    const view = document.getElementById('kbVersionsView');
+    const other = document.getElementById('kbVersionsCompare').value;
+    view.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+    try {
+        const a = await kbVersionsLoad(kbVersions.selected);
+        if (!other) {
+            view.innerHTML = `<h2 class="kb-versions-heading">${escapeHtml(a.title)}</h2><div class="article-content-body">${kbSafeBody(a.body_html)}</div>`;
+            return;
+        }
+        const b = await kbVersionsLoad(Number(other));
+        // Older on the left of the comparison, newer on the right: "added" always means added later.
+        const [older, newer] = Number(other) < kbVersions.selected ? [b, a] : [a, b];
+        const titleDiff = kbDiffWords(older.title, newer.title);
+        const bodyDiff = kbDiffWords(kbVersionText(older.body_html), kbVersionText(newer.body_html));
+        view.innerHTML = `<p class="kb-versions-legend">${escapeHtml(window.t('knowledge.versions.legend', { older: older.version, newer: newer.version }))}</p>
+            <h2 class="kb-versions-heading kb-diff">${titleDiff.html}</h2>
+            <div class="kb-diff">${bodyDiff.changed ? bodyDiff.html : escapeHtml(window.t('knowledge.versions.same_text'))}</div>`;
+    } catch (e) {
+        view.innerHTML = '<div class="kb-versions-empty">' + escapeHtml(window.t('knowledge.versions.failed')) + '</div>';
+    }
+}
+
+/**
+ * An article's HTML as plain text for comparing: one line per paragraph, heading, list item
+ * or table row, and the words a picture is described with. Formatting changes do not show -
+ * what #465 asked for is what the text says.
+ */
+function kbVersionText(html) {
+    const div = document.createElement('div');
+    div.innerHTML = kbSafeBody(html || '');
+    div.querySelectorAll('img').forEach(img => img.replaceWith(document.createTextNode(' [' + (img.getAttribute('alt') || window.t('knowledge.versions.picture')) + '] ')));
+    div.querySelectorAll('p, div, li, tr, h1, h2, h3, h4, h5, h6, pre, blockquote, br').forEach(el => el.after(document.createTextNode('\n')));
+    return (div.textContent || '').replace(/[ \t\u00a0]+/g, ' ').replace(/ *\n */g, '\n').replace(/\n{3,}/g, '\n\n').trim();
+}
+
+/**
+ * Word-level difference between two texts (Myers' algorithm on words and the spaces between
+ * them). Returns { html, changed }: escaped text with <ins> for added and <del> for removed.
+ * Past 40,000 words and spaces, or 3,000 edits, it gives up and shows the whole text as replaced -
+ * a rewrite, not an edit - so a huge article cannot hang the page.
+ */
+function kbDiffWords(a, b) {
+    const tok = s => (s || '').match(/\s+|[^\s]+/g) || [];
+    const ops = kbDiff(tok(a), tok(b));
+    let html = '', changed = false;
+    ops.forEach(([op, text]) => {
+        const t = escapeHtml(text);
+        if (op === 0) html += t;
+        else { changed = true; html += op > 0 ? '<ins class="kb-diff-add">' + t + '</ins>' : '<del class="kb-diff-del">' + t + '</del>'; }
+    });
+    return { html: html, changed: changed };
+}
+
+/** Myers' O(ND) difference of two token lists -> [[op, text]] with op -1 removed, 0 same, +1 added. */
+function kbDiff(a, b) {
+    const n = a.length, m = b.length, max = n + m;
+    // Too different to be worth the work: show it all as replaced.
+    if (max > 40000) return [[-1, a.join('')], [1, b.join('')]];
+    const v = new Map([[1, 0]]), trace = [];
+    let found = false;
+    for (let d = 0; d <= max && !found; d++) {
+        trace.push(new Map(v));
+        for (let k = -d; k <= d; k += 2) {
+            let x = (k === -d || (k !== d && (v.get(k - 1) ?? -1) < (v.get(k + 1) ?? -1))) ? (v.get(k + 1) ?? 0) : (v.get(k - 1) ?? 0) + 1;
+            let y = x - k;
+            while (x < n && y < m && a[x] === b[y]) { x++; y++; }
+            v.set(k, x);
+            if (x >= n && y >= m) { found = true; break; }
+        }
+        if (d > 3000) return [[-1, a.join('')], [1, b.join('')]];   // a rewrite, not an edit
+    }
+    // Walk back through the trace to recover the edits.
+    const out = [];
+    let x = n, y = m;
+    for (let d = trace.length - 1; d >= 0; d--) {
+        const vd = trace[d], k = x - y;
+        const prevK = (k === -d || (k !== d && (vd.get(k - 1) ?? -1) < (vd.get(k + 1) ?? -1))) ? k + 1 : k - 1;
+        const prevX = vd.get(prevK) ?? 0, prevY = prevX - prevK;
+        while (x > prevX && y > prevY) { out.push([0, a[x - 1]]); x--; y--; }
+        if (d > 0) {
+            if (x === prevX) out.push([1, b[y - 1]]); else out.push([-1, a[x - 1]]);
+        }
+        x = prevX; y = prevY;
+    }
+    out.reverse();
+    // Join neighbours with the same op, so the markup is words, not single tokens.
+    const merged = [];
+    out.forEach(([op, t]) => {
+        const last = merged[merged.length - 1];
+        if (last && last[0] === op) last[1] += t; else merged.push([op, t]);
+    });
+    return merged;
+}
+
+/** Puts the selected version back, after asking. The current text is kept as a version first. */
+async function kbVersionsRestore() {
+    const v = kbVersions.selected;
+    const current = kbVersions.list.find(x => x.is_current);
+    if (!v || !current || v === current.version) return;
+    const ok = await kbConfirm({
+        title: window.t('knowledge.versions.restore_title', { n: v }),
+        message: window.t('knowledge.versions.restore_message', { n: v, current: current.version }),
+        okLabel: window.t('knowledge.versions.restore'),
+    });
+    if (!ok) return;
+    try {
+        const d = await fetch(API_BASE + 'versions.php', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'restore', article_id: currentArticle.id, version: v })
+        }).then(r => r.json());
+        if (!d.success) throw new Error(d.error || '');
+        closeArticleVersions();
+        showToast(window.t('knowledge.versions.restored', { n: v }), 'success');
+        if (typeof viewArticle === 'function') viewArticle(currentArticle.id);
+    } catch (e) {
+        showToast(window.t('knowledge.versions.restore_failed', { message: e.message }), 'error');
+    }
+}
+
 /** The current article's history, from the article itself. */
 function openArticleAuditModal() {
     if (!currentArticle) return;
@@ -4210,7 +5070,7 @@ async function auditLoad() {
  */
 function renderAuditEntry(e) {
     const known = ['create', 'edit', 'view', 'move', 'rename', 'delete',
-                   'permissions', 'admin_override', 'restore', 'archive'];
+                   'permissions', 'admin_override', 'restore', 'archive', 'version_restore'];   // GH #465
     const label = known.includes(e.action)
         ? window.t('knowledge.audit.action_' + e.action)
         : e.action;

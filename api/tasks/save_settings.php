@@ -61,7 +61,8 @@ try {
                 'evidence_completed_checklist', 'evidence_delete_occurrence', 'evidence_skip_status_id', 'evidence_report_access',
                 'evidence_open_followups',
                 // GH #442: days after completion a task archives itself; 0 = never.
-                'archive_after_days'];
+                'archive_after_days', 'complete_status_id',   // GH #495
+                'hide_done_columns'];                          // GH #460
     // `priority` is absent from this list on purpose — it holds a placement,
     // not a boolean, and is normalised separately below. See get_settings.php.
     $cardFieldKeys = ['assignee', 'team', 'start_date',
@@ -81,6 +82,8 @@ try {
             if (!in_array($value, ['both', 'tasks', 'subtasks', 'off'], true)) continue;
         } elseif ($key === 'evidence_completed_checklist' || $key === 'evidence_delete_occurrence') {
             if (!in_array($value, ['allow', 'refuse'], true)) continue;
+        } elseif ($key === 'hide_done_columns') {
+            if (!in_array($value, ['keep', 'drop'], true)) continue;
         } elseif ($key === 'archive_after_days') {
             if (!is_numeric($value)) continue;
             $value = (string)max(0, min(3650, (int)$value));
@@ -88,8 +91,9 @@ try {
             if (!in_array($value, ['allow', 'warn', 'block'], true)) continue;
         } elseif ($key === 'evidence_report_access') {
             if (!in_array($value, ['anyone', 'permission'], true)) continue;
-        } elseif ($key === 'evidence_skip_status_id') {
-            // Empty = the last closed status; otherwise it must BE an active closed one.
+        } elseif ($key === 'evidence_skip_status_id' || $key === 'complete_status_id') {
+            // Empty = automatic (the skip status: the LAST closed one; the complete status: the
+            // FIRST closed one); otherwise it must BE an active closed one.
             $value = (string)(int)$value === '0' ? '' : (string)(int)$value;
             if ($value !== '') {
                 $chk = $conn->prepare("SELECT 1 FROM task_statuses WHERE id = ? AND is_closed = 1 AND is_active = 1");

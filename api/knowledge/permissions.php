@@ -94,7 +94,7 @@ function requireObject(PDO $conn, array $src): array
         exit;
     }
     $table = $type === 'folder' ? 'knowledge_folders' : 'knowledge_articles';
-    $st = $conn->prepare("SELECT id, is_restricted, inherit_permissions FROM {$table} WHERE id = ?");
+    $st = $conn->prepare("SELECT id, is_restricted, inherit_permissions FROM {$table} WHERE id = ?" . ($type === 'folder' ? knowledgeLiveFolderSql($conn) : ''));
     $st->execute([$id]);
     $row = $st->fetch(PDO::FETCH_ASSOC);
     if (!$row) {

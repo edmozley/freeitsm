@@ -36,6 +36,7 @@ return [
         'new_process_tip' => 'नई प्रक्रिया',
         'search_placeholder' => 'प्रक्रियाएँ खोजें…',
         'no_processes_yet' => 'अभी कोई प्रक्रिया नहीं',
+        'no_match' => 'कोई प्रक्रिया नहीं मिली',
         'search_key_tip' => 'पेज पर कहीं से भी प्रक्रियाएँ खोजने के लिए / या Alt+Shift+O दबाएँ',
     ],
     'preview' => [
@@ -176,6 +177,10 @@ return [
         'mermaid_sub' => 'GitHub, Notion, Confluence… के लिए Markdown-अनुकूल मार्कअप',
     ],
     'toast' => [
+        'deleted' => 'हटाया गया',
+        'delete_failed' => 'हटाना विफल रहा',
+        'load_failed' => 'प्रक्रिया लोड नहीं हो सकी',
+        'copy_failed' => 'कॉपी विफल — टेक्स्ट चुना गया है, Ctrl+C का उपयोग करें',
         'no_process_open' => 'पहले कोई प्रक्रिया खोलें या बनाएँ',
         'saved' => 'सहेजा गया',
         'save_failed' => 'सहेजना विफल',
@@ -202,6 +207,13 @@ return [
         'url_cleared' => 'लिंक हटाया गया।',
         'url_invalid' => 'यह मान्य URL जैसा नहीं लगता।',
         'note_added' => 'नोट जोड़ा गया।',
+    ],
+    'tips' => [
+        'reorder' => 'क्रम बदलने के लिए ऊपर/नीचे खींचें। चुनने के लिए क्लिक करें।',
+        'resize' => 'आकार बदलने के लिए खींचें',
+    ],
+    'canvas' => [
+        'empty' => 'साइडबार से कोई प्रक्रिया चुनें या नई बनाएँ',
     ],
     'annotation' => [
         'detail_title' => 'नोट',

@@ -7,6 +7,7 @@ require_once '../../config.php';
 require_once '../../includes/functions.php';
 require_once '../../includes/tenancy.php';
 require_once '../../includes/knowledge/visibility.php';
+require_once '../../includes/knowledge/review_state.php';   // GH #478 / #481
 
 header('Content-Type: application/json');
 
@@ -38,7 +39,8 @@ try {
                    a.is_archived, a.archived_datetime, a.version, a.is_published,
                    a.tenant_id, a.audience, a.folder_id, a.is_restricted, a.inherit_permissions,
                    COALESCE(an.full_name, '(deleted analyst)') as author_name,
-                   owner.full_name as owner_name
+                   owner.full_name as owner_name,
+                   " . knowledgeReviewStateSql('a') . " AS review_state
             FROM knowledge_articles a
             LEFT JOIN analysts an ON an.id = a.author_id
             LEFT JOIN analysts owner ON owner.id = a.owner_id

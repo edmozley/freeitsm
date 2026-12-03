@@ -117,27 +117,30 @@ return [
         'col_status' => 'Status',
         'col_row_actions' => 'Tindakan',
         'never_run' => 'Tidak pernah',
+        'col_runs' => 'Eksekusi',
+        'run_count' => '{n} eksekusi',
+        'run_count_plural' => '{n} eksekusi',
+        'load_failed' => 'Tidak dapat memuat workflow.',
         'all_companies' => 'Semua perusahaan',
         'active' => 'Aktif',
         'inactive' => 'Nonaktif',
     ],
     'order' => [
-        'btn'             => 'Urutan jalan',
-        'title'           => 'Urutan jalan',
-        'intro'           => 'Saat beberapa workflow dimulai pada pemicu yang sama, workflow tersebut berjalan dalam urutan ini, dari atas ke bawah. Seret untuk mengubahnya. Workflow yang dicentang Berhenti di sini akan menghentikan workflow di bawahnya saat berjalan.',
-        'trigger'         => 'Pemicu',
-        'one_only'        => 'Hanya satu workflow yang dimulai pada pemicu ini, jadi tidak ada urutan yang perlu diatur.',
-        'inactive'        => 'Mati',
-        'stops'           => 'Menghentikan sisanya',
-        'drag'            => 'Seret untuk mengubah urutan',
-        'saved'           => 'Urutan disimpan',
-        'save_failed'     => 'Urutan tidak dapat disimpan',
+        'btn' => 'Urutan jalan',
+        'title' => 'Urutan jalan',
+        'intro' => 'Saat beberapa workflow dimulai pada pemicu yang sama, workflow tersebut berjalan dalam urutan ini, dari atas ke bawah. Seret untuk mengubahnya. Workflow yang dicentang Berhenti di sini akan menghentikan workflow di bawahnya saat berjalan.',
+        'trigger' => 'Pemicu',
+        'one_only' => 'Hanya satu workflow yang dimulai pada pemicu ini, jadi tidak ada urutan yang perlu diatur.',
+        'inactive' => 'Mati',
+        'stops' => 'Menghentikan sisanya',
+        'drag' => 'Seret untuk mengubah urutan',
+        'saved' => 'Urutan disimpan',
+        'save_failed' => 'Urutan tidak dapat disimpan',
         'needs_db_verify' => 'Jalankan Verifikasi Database (Sistem) terlebih dahulu, lalu atur urutannya.',
-        'no_workflows'    => 'Tidak ada workflow yang dimulai pada pemicu itu.',
-        'not_all_yours'   => 'Hanya orang yang dapat mengedit setiap workflow pada pemicu ini yang dapat mengubah urutannya.',
-        'list_changed'    => 'Workflow pada pemicu ini telah berubah - muat ulang halaman dan coba lagi.',
+        'no_workflows' => 'Tidak ada workflow yang dimulai pada pemicu itu.',
+        'not_all_yours' => 'Hanya orang yang dapat mengedit setiap workflow pada pemicu ini yang dapat mengubah urutannya.',
+        'list_changed' => 'Workflow pada pemicu ini telah berubah - muat ulang halaman dan coba lagi.',
     ],
-
     'editor' => [
         'new_title' => 'Workflow baru',
         'edit_title' => 'Edit workflow',
@@ -156,7 +159,7 @@ return [
         'actions_hint' => 'Jalankan ini secara berurutan, dari atas ke bawah. Setidaknya satu tindakan diperlukan.',
         'active_label' => 'Aktif — jalankan saat pemicu menyala',
         'stop_after_label' => 'Berhenti di sini saat yang ini berjalan',
-        'stop_after_help'  => 'Saat kondisi workflow ini cocok dan workflow ini berjalan, workflow setelahnya pada pemicu yang sama tidak berjalan untuk peristiwa itu - jadi workflow penampung di akhir hanya menangkap apa yang tidak ditangani oleh workflow sebelumnya. Atur urutannya dengan Urutan jalan di daftar Workflows.',
+        'stop_after_help' => 'Saat kondisi workflow ini cocok dan workflow ini berjalan, workflow setelahnya pada pemicu yang sama tidak berjalan untuk peristiwa itu - jadi workflow penampung di akhir hanya menangkap apa yang tidak ditangani oleh workflow sebelumnya. Atur urutannya dengan Urutan jalan di daftar Workflows.',
         'company_label' => 'Berjalan untuk',
         'company_shared' => 'Semua perusahaan (bersama)',
         'company_help' => 'Workflow milik suatu perusahaan hanya berjalan untuk tiket, tugas, dan catatan lain milik perusahaan itu, dan tindakannya hanya dapat mengubah catatan perusahaan itu. Workflow bersama berjalan untuk setiap perusahaan.',
@@ -276,7 +279,7 @@ return [
         'nav_canvas' => 'Kanvas visual',
         'nav_conditions' => 'Kondisi',
         'nav_actions' => 'Tindakan',
-        'nav_branches' => 'Cabang',   // GH #364
+        'nav_branches' => 'Cabang',
         'nav_variables' => 'Variabel',
         'nav_ai' => 'Co-author AI',
         'nav_testing' => 'Menyimpan dan menguji',
@@ -312,15 +315,15 @@ return [
         'conditions_num_heading' => 'Bidang numerik (id, durasi&hellip;)',
         'conditions_num_body' => 'Operator numerik: <strong>sama dengan / tidak sama dengan / salah satu dari / bukan salah satu dari / lebih besar dari / lebih kecil dari / kosong / tidak kosong</strong>. Tidak ada <em>mengandung</em> &mdash; pencarian substring pada angka tidak bermakna.',
         'actions_heading' => 'Tindakan',
-        'branches_heading' => 'Cabang: Jika / Selain itu dan Pilih menurut nilai',   // GH #364
-        'branches_intro' => 'Kondisi menentukan <em>apakah</em> workflow dijalankan. <strong>Cabang</strong> menentukan <em>apa yang dilakukannya</em>: tindakan yang berbeda untuk situasi yang berbeda, dalam satu workflow. Tambahkan dengan <strong>Tambah cabang</strong> di bilah alat. Cabang adalah langkah seperti tindakan, dan tindakan sesudahnya tetap dijalankan jalur mana pun yang diambil.',   // GH #364
-        'branches_if' => '<strong>Jika / Selain itu</strong> - setiap cabang memiliki kondisinya sendiri (semua, atau salah satunya, harus cocok) dan tindakannya sendiri. Cabang pertama yang cocok dijalankan; jika tidak ada yang cocok, <strong>Selain itu</strong> dijalankan. Gunakan <strong>Atau jika</strong> untuk menambah cabang.',   // GH #364
-        'branches_switch' => '<strong>Pilih menurut nilai</strong> - pilih satu bidang, misalnya email pemohon, prioritas, atau kategori, lalu beri setiap <strong>kasus</strong> nilai dan tindakannya. Kasus pertama yang cocok dijalankan; jika tidak ada yang cocok, <strong>Default</strong> dijalankan. Untuk teks, Anda dapat mencocokkan dengan <em>mengandung</em>, sehingga <code>abc.com</code> cocok dengan <code>ann@abc.com</code>.',   // GH #364
-        'branches_example' => 'Misalnya, untuk mengarahkan tiket baru menurut perusahaan pemohon: Pilih menurut nilai pada <em>Email pemohon</em> (mengandung) - kasus <code>abc.com</code> menugaskan Tim A, kasus <code>xyz.com</code> menugaskan Tim B, dan Default menugaskan tim umum Anda.',   // GH #364
-        'branches_default' => '<strong>Selain itu dan Default selalu ada</strong> dan tidak dapat dihapus. Nilai yang tidak direncanakan siapa pun - pelanggan baru, bidang kosong - tetap diarahkan ke suatu tempat, dan riwayat eksekusi mencatatnya. Biarkan kosong untuk tidak melakukan apa pun.',   // GH #364
-        'branches_nesting' => 'Sebuah jalur dapat memuat cabangnya sendiri (<strong>+ Jika</strong> atau <strong>+ Pilih</strong> di bawah tindakannya), hingga tiga tingkat. Lebih dalam dari itu biasanya sebaiknya dua workflow.',   // GH #364
-        'branches_results' => 'Setelah cabang, <code>{{last...}}</code> adalah hasil terakhir dari jalur yang dijalankan, begitu pula nomor langkah cabang itu sendiri, <code>{{steps.N...}}</code>. Di dalam jalur, <code>{{last...}}</code> adalah tindakan sebelumnya.',   // GH #364
-        'branches_runs' => 'Riwayat eksekusi menunjukkan jalur mana yang diambil setiap cabang dan alasannya - nilai yang cocok, atau kondisi setiap cabang dengan tanda centang atau silang - dengan tindakan jalur itu menjorok di bawahnya. <strong>Uji coba</strong> benar-benar menentukan jalurnya tetapi tidak menjalankan apa pun.',   // GH #364
+        'branches_heading' => 'Cabang: Jika / Selain itu dan Pilih menurut nilai',
+        'branches_intro' => 'Kondisi menentukan <em>apakah</em> workflow dijalankan. <strong>Cabang</strong> menentukan <em>apa yang dilakukannya</em>: tindakan yang berbeda untuk situasi yang berbeda, dalam satu workflow. Tambahkan dengan <strong>Tambah cabang</strong> di bilah alat. Cabang adalah langkah seperti tindakan, dan tindakan sesudahnya tetap dijalankan jalur mana pun yang diambil.',
+        'branches_if' => '<strong>Jika / Selain itu</strong> - setiap cabang memiliki kondisinya sendiri (semua, atau salah satunya, harus cocok) dan tindakannya sendiri. Cabang pertama yang cocok dijalankan; jika tidak ada yang cocok, <strong>Selain itu</strong> dijalankan. Gunakan <strong>Atau jika</strong> untuk menambah cabang.',
+        'branches_switch' => '<strong>Pilih menurut nilai</strong> - pilih satu bidang, misalnya email pemohon, prioritas, atau kategori, lalu beri setiap <strong>kasus</strong> nilai dan tindakannya. Kasus pertama yang cocok dijalankan; jika tidak ada yang cocok, <strong>Default</strong> dijalankan. Untuk teks, Anda dapat mencocokkan dengan <em>mengandung</em>, sehingga <code>abc.com</code> cocok dengan <code>ann@abc.com</code>.',
+        'branches_example' => 'Misalnya, untuk mengarahkan tiket baru menurut perusahaan pemohon: Pilih menurut nilai pada <em>Email pemohon</em> (mengandung) - kasus <code>abc.com</code> menugaskan Tim A, kasus <code>xyz.com</code> menugaskan Tim B, dan Default menugaskan tim umum Anda.',
+        'branches_default' => '<strong>Selain itu dan Default selalu ada</strong> dan tidak dapat dihapus. Nilai yang tidak direncanakan siapa pun - pelanggan baru, bidang kosong - tetap diarahkan ke suatu tempat, dan riwayat eksekusi mencatatnya. Biarkan kosong untuk tidak melakukan apa pun.',
+        'branches_nesting' => 'Sebuah jalur dapat memuat cabangnya sendiri (<strong>+ Jika</strong> atau <strong>+ Pilih</strong> di bawah tindakannya), hingga tiga tingkat. Lebih dalam dari itu biasanya sebaiknya dua workflow.',
+        'branches_results' => 'Setelah cabang, <code>{{last...}}</code> adalah hasil terakhir dari jalur yang dijalankan, begitu pula nomor langkah cabang itu sendiri, <code>{{steps.N...}}</code>. Di dalam jalur, <code>{{last...}}</code> adalah tindakan sebelumnya.',
+        'branches_runs' => 'Riwayat eksekusi menunjukkan jalur mana yang diambil setiap cabang dan alasannya - nilai yang cocok, atau kondisi setiap cabang dengan tanda centang atau silang - dengan tindakan jalur itu menjorok di bawahnya. <strong>Uji coba</strong> benar-benar menentukan jalurnya tetapi tidak menjalankan apa pun.',
         'actions_intro' => 'Dua puluh dua handler tersedia saat ini - yang utama tercantum di bawah; sisanya membuat proposal proyek, membuka kasus karyawan baru, perpindahan, atau karyawan keluar, melampirkan daftar periksa SOP, serta mengajukan atau mengomentari isu di pelacak eksternal. Pilih tipe tindakan dari dropdown dan formulir berlabel muncul di bawahnya dengan widget yang tepat untuk setiap argumen (input teks, textarea, input angka, dropdown pencarian):',
         'actions_th_type' => 'Tipe',
         'actions_th_does' => 'Fungsinya',
@@ -417,8 +420,8 @@ return [
         'triggers_family_forms' => '<strong>Formulir dan permintaan katalog</strong> &mdash; <code>form.submitted</code> terpicu untuk formulir biasa. Formulir yang memerlukan persetujuan memicu <code>catalogue_request.submitted</code> sebagai gantinya, lalu <code>catalogue_request.approved</code> atau <code>catalogue_request.rejected</code> setelah penyetuju Anda memutuskan, atau <code>catalogue_request.cancelled</code> jika peminta menariknya saat masih menunggu (membawa alasannya sebagai <code>{{request.reason}}</code> dan siapa yang seharusnya menyetujuinya, sehingga aturan dapat memberi tahu mereka). Peristiwa terpisah ini disengaja: aturan tidak dapat membuat tiket untuk permintaan yang masih menunggu persetujuan, yang ditolak, atau yang dibatalkan peminta &mdash; <strong>Create a ticket</strong> menolak ketiganya, dan pada permintaan yang disetujui, aturan memakai tiket yang sudah dibuat oleh persetujuan alih-alih membuat tiket kedua. Kelimanya membawa jawaban yang dikirim, sehingga <code>{{submission.fields.Device type}}</code> berfungsi di setiap tahap, dan kelimanya dapat dipersempit ke satu formulir saja.',
         'triggers_family_crud' => '<strong>Peristiwa buat / perbarui / hapus</strong> &mdash; setiap rekaman yang dapat dipakai ulang dan pencarian pengaturan memancarkan <code>&lt;entity&gt;.created</code> / <code>.updated</code> / <code>.deleted</code>: tiket, aset, perubahan, masalah, tugas, CMDB, kontrak &amp; pemasok, kalender, lisensi perangkat lunak, diagram jaringan, dan semua daftar pengaturannya (status, prioritas, tipe, tag&hellip;).',
         'triggers_picker' => 'Karena daftarnya puluhan baris, <strong>pemilih pemicu pada editor dapat dicari</strong> &mdash; mulai mengetik (<code>resolved</code>, <code>contract</code>, <code>delete</code>&hellip;) untuk memfilternya. Setiap peristiwa aktif dari <strong>satu jalur penulisan bersama</strong>, sehingga berperilaku identik baik perubahan berasal dari browser, REST API, atau workflow lain &mdash; tidak dapat menyimpang.',
-        'order_heading' => 'Beberapa workflow pada satu pemicu: urutan jalan, dan Berhenti di sini',   // discussion #304
-        'order_body'    => 'Saat lebih dari satu workflow dimulai pada pemicu yang sama, workflow tersebut berjalan satu per satu. <strong>Urutan jalan</strong> di daftar Workflows mengatur urutannya: pilih pemicunya, lalu seret workflow-nya, atau gunakan tombol panah, dari atas ke bawah. Workflow yang belum pernah Anda tempatkan berjalan setelah yang sudah ditempatkan, yang terlama lebih dulu. Centang <strong>Berhenti di sini saat yang ini berjalan</strong> pada sebuah workflow dan, saat kondisinya cocok dan workflow itu berjalan, workflow setelahnya tidak dijalankan untuk peristiwa itu: letakkan aturan yang spesifik di awal, masing-masing dengan Berhenti di sini, dan workflow penampung di akhir, sehingga penampung hanya mendapat apa yang tidak ditangani oleh workflow sebelumnya. Workflow yang dihentikan mencatatnya di log eksekusinya, beserta nama workflow yang menghentikannya. Workflow yang kondisinya tidak cocok tidak menghentikan apa pun. Setiap workflow tetap membaca catatan seperti saat peristiwa terjadi, bukan seperti yang ditinggalkan workflow sebelumnya.',
+        'order_heading' => 'Beberapa workflow pada satu pemicu: urutan jalan, dan Berhenti di sini',
+        'order_body' => 'Saat lebih dari satu workflow dimulai pada pemicu yang sama, workflow tersebut berjalan satu per satu. <strong>Urutan jalan</strong> di daftar Workflows mengatur urutannya: pilih pemicunya, lalu seret workflow-nya, atau gunakan tombol panah, dari atas ke bawah. Workflow yang belum pernah Anda tempatkan berjalan setelah yang sudah ditempatkan, yang terlama lebih dulu. Centang <strong>Berhenti di sini saat yang ini berjalan</strong> pada sebuah workflow dan, saat kondisinya cocok dan workflow itu berjalan, workflow setelahnya tidak dijalankan untuk peristiwa itu: letakkan aturan yang spesifik di awal, masing-masing dengan Berhenti di sini, dan workflow penampung di akhir, sehingga penampung hanya mendapat apa yang tidak ditangani oleh workflow sebelumnya. Workflow yang dihentikan mencatatnya di log eksekusinya, beserta nama workflow yang menghentikannya. Workflow yang kondisinya tidak cocok tidak menghentikan apa pun. Setiap workflow tetap membaca catatan seperti saat peristiwa terjadi, bukan seperti yang ditinggalkan workflow sebelumnya.',
         'failures_heading' => 'Kegagalan mesin diisolasi',
         'companies_heading' => 'Workflow dan perusahaan',
         'companies_intro' => 'Setiap workflow berjalan untuk semua perusahaan atau untuk satu perusahaan. Pilih di bawah <strong>Berjalan untuk</strong> di editor.',
@@ -436,7 +439,6 @@ return [
         'ahead_li7' => '<strong>Pembuatan versi workflow</strong> &mdash; draf / publikasi / rollback.',
         'ahead_li8' => '<strong>Co-author AI streaming</strong> &mdash; keluaran langsung ala claude.ai saat kanvas dibangun.',
     ],
-    // GH #364: branching - If / Otherwise and Choose by value.
     'branch' => [
         'add_branch' => 'Tambah cabang',
         'if_title' => 'Jika / Selain itu',

@@ -39,7 +39,7 @@ $translationNamespaces = ['common', 'tasks'];
     <title><?php echo htmlspecialchars(pageTitle('tasks', t('tasks.nav.settings'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=29">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=97">
-    <link rel="stylesheet" href="../../assets/css/tasks.css?v=64">
+    <link rel="stylesheet" href="../../assets/css/tasks.css?v=65">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
     <script src="../../assets/js/tz.js?v=5"></script>
@@ -156,6 +156,14 @@ $translationNamespaces = ['common', 'tasks'];
                 </tr></thead>
                 <tbody id="statuses-list"><tr><td colspan="7" style="text-align:center;"><?php echo htmlspecialchars(t('tasks.settings.loading')); ?></td></tr></tbody>
             </table>
+            <!-- GH #495: which closed status one-click "complete" sets - the Work
+                 view's Complete button and a subtask's tick box - so it no longer depends on the
+                 order of the list above. -->
+            <div class="card-field-row" style="display:block; margin-top: 20px;">
+                <label class="card-field-name" for="completeStatusId"><?php echo htmlspecialchars(t('tasks.settings.complete_status_name')); ?></label>
+                <select id="completeStatusId" disabled onchange="saveCompleteStatus(this)" style="margin:6px 0;"></select>
+                <div class="card-field-desc"><?php echo htmlspecialchars(t('tasks.settings.complete_status_desc')); ?></div>
+            </div>
         </div>
 
         <!-- Priorities Tab -->
@@ -449,6 +457,15 @@ $translationNamespaces = ['common', 'tasks'];
                 </select>
                 <div class="card-field-desc"><?php echo htmlspecialchars(t('tasks.settings.archive_after_desc')); ?></div>
             </div>
+            <?php /* GH #460 */ ?>
+            <div class="card-field-row" style="display:block;">
+                <label class="card-field-name" for="hideDoneColumns"><?php echo htmlspecialchars(t('tasks.settings.hide_done_columns_name')); ?></label>
+                <select id="hideDoneColumns" disabled onchange="saveHideDoneColumns(this)" style="margin:6px 0;">
+                    <option value="keep"><?php echo htmlspecialchars(t('tasks.settings.hide_done_columns_keep')); ?></option>
+                    <option value="drop"><?php echo htmlspecialchars(t('tasks.settings.hide_done_columns_drop')); ?></option>
+                </select>
+                <div class="card-field-desc"><?php echo htmlspecialchars(t('tasks.settings.hide_done_columns_desc')); ?></div>
+            </div>
         </div>
         <?php endif; ?>
 
@@ -663,6 +680,7 @@ $translationNamespaces = ['common', 'tasks'];
             loadCollaboratorCompletion();
             loadTaskChecklistsEnabled();
             loadEvidenceSettings();
+            loadCompleteStatus();
             loadCardFields();
             loadTagSettings();
             loadArchiveAfterDays();
@@ -712,9 +730,13 @@ $translationNamespaces = ['common', 'tasks'];
                 if (![...box.options].some(o => o.value === v)) box.add(new Option(t('tasks.settings.archive_days', { days: v }), v));
                 box.value = v;
                 box.disabled = false;
+                // GH #460: same tab, same load.
+                const cols = document.getElementById('hideDoneColumns');
+                if (cols) { cols.value = data.settings.hide_done_columns === 'drop' ? 'drop' : 'keep'; cols.disabled = false; }
             } catch (e) { console.error(e); }
         }
         function saveArchiveAfterDays(box) { saveEvidenceSetting({ dataset: { key: 'archive_after_days' }, value: box.value }); }
+        function saveHideDoneColumns(box) { saveEvidenceSetting({ dataset: { key: 'hide_done_columns' }, value: box.value }); }   // GH #460
 
         // ── Tag display settings ──
         const TAG_SETTINGS = ['allow_create', 'surface_card', 'surface_filter',
@@ -1014,8 +1036,43 @@ $translationNamespaces = ['common', 'tasks'];
                 if (data.success) {
                     lookupCache[kind] = data[cfg.listKey] || [];
                     renderLookup(kind);
+                    if (kind === 'status') renderCompleteStatus();   // GH #495: its choices are the closed statuses
                 }
             } catch (e) { console.error(e); }
+        }
+
+        // GH #495: which closed status "complete" sets. Saved as an id; empty = automatic, the
+        // first closed status in the order above (today's behaviour), named in the option.
+        let completeStatusSaved = null;
+        async function loadCompleteStatus() {
+            try {
+                const d = await fetch(API_BASE + 'get_settings.php').then(r => r.json());
+                if (d.success) completeStatusSaved = String(d.settings.complete_status_id || '');
+            } catch (e) { console.error(e); }
+            renderCompleteStatus();
+        }
+        function renderCompleteStatus() {
+            const box = document.getElementById('completeStatusId');
+            if (!box || completeStatusSaved === null) return;
+            const closed = (lookupCache.status || []).filter(s => s.is_closed && s.is_active);
+            // The status "Automatic" really uses - TasksService::completeStatusId() breaks a tie on
+            // display_order by id, while the list is sorted by name, so take it the server's way.
+            const first = closed.slice().sort((a, b) => (Number(a.display_order) - Number(b.display_order)) || (Number(a.id) - Number(b.id)))[0];
+            box.innerHTML = `<option value="">${escapeHtml(t('tasks.settings.complete_status_auto', { name: first ? first.name : '-' }))}</option>`
+                + closed.map(s => `<option value="${Number(s.id)}">${escapeHtml(s.name)}</option>`).join('');
+            box.value = closed.some(s => String(s.id) === completeStatusSaved) ? completeStatusSaved : '';
+            box.disabled = false;
+        }
+        async function saveCompleteStatus(box) {
+            try {
+                const res = await fetch(API_BASE + 'save_settings.php', {
+                    method: 'POST', headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ settings: { complete_status_id: box.value } })
+                });
+                const data = await res.json();
+                if (data.success) { completeStatusSaved = box.value; showToast(t('tasks.toast.saved'), 'success'); }
+                else showToast(data.error || t('tasks.toast.save_failed'), 'error');
+            } catch (e) { showToast(t('tasks.toast.save_failed'), 'error'); }
         }
 
         function renderLookup(kind) {

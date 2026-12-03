@@ -14,11 +14,40 @@
 
 /* Sidebar */
 .knowledge-sidebar {
-    width: 280px;
+    width: var(--kb-sidebar-width, 280px);
     background: var(--surface, white);
     border-right: 1px solid var(--border, #ddd);
     padding: 20px;
     overflow-y: auto;
+}
+
+#kbSidebar { flex-shrink: 0; }
+
+/* Outside the scrolling sidebar so the divider remains reachable at every scroll position. */
+.kb-sidebar-resizer {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--kb-sidebar-width, 280px) - 4px);
+    width: 8px;
+    z-index: 31;
+    cursor: col-resize;
+    touch-action: none;
+}
+.kb-sidebar-resizer:hover,
+.kb-sidebar-resizer:focus-visible {
+    background: var(--accent-soft);
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+}
+.kb-sidebar-resizing,
+.kb-sidebar-resizing * { cursor: col-resize !important; user-select: none !important; }
+.knowledge-container.editor-popout .kb-sidebar-resizer { display: none !important; }
+.knowledge-container.sidebar-hover .kb-sidebar-resizer { display: none; }
+.knowledge-container.sidebar-hover:has(> .knowledge-sidebar:is(:hover, :focus-within), > .kb-sidebar-resizer:is(:hover, :focus-visible)) .kb-sidebar-resizer,
+.knowledge-container.sidebar-hover.kb-sidebar-resizing .kb-sidebar-resizer { display: block; }
+@media (max-width: 768px) {
+    .knowledge-container .kb-sidebar-resizer { display: none !important; }
 }
 
 /* Hover mode (Knowledge → Settings → Left panel). The sidebar collapses to a
@@ -46,8 +75,9 @@
     box-shadow: 2px 0 8px var(--shadow, rgba(0, 0, 0, 0.12));
     padding: 0;
 }
-.knowledge-container.sidebar-hover .knowledge-sidebar:hover {
-    width: 280px;
+.knowledge-container.sidebar-hover:has(> .knowledge-sidebar:is(:hover, :focus-within), > .kb-sidebar-resizer:is(:hover, :focus-visible)) .knowledge-sidebar,
+.knowledge-container.sidebar-hover.kb-sidebar-resizing .knowledge-sidebar {
+    width: var(--kb-sidebar-width, 280px);
     padding: 20px;
     overflow-y: auto;
 }
@@ -59,7 +89,8 @@
     pointer-events: none;
     transition: opacity 0.12s ease 0s;
 }
-.knowledge-container.sidebar-hover .knowledge-sidebar:hover > * {
+.knowledge-container.sidebar-hover:has(> .knowledge-sidebar:is(:hover, :focus-within), > .kb-sidebar-resizer:is(:hover, :focus-visible)) .knowledge-sidebar > *,
+.knowledge-container.sidebar-hover.kb-sidebar-resizing .knowledge-sidebar > * {
     opacity: 1;
     pointer-events: auto;
     transition-delay: 0.08s;
@@ -78,7 +109,9 @@
     transition: opacity 0.18s;
     pointer-events: none;
 }
-.knowledge-container.sidebar-hover .knowledge-sidebar:hover::before { opacity: 0; }
+.knowledge-container.sidebar-hover:has(> .knowledge-sidebar:is(:hover, :focus-within), > .kb-sidebar-resizer:is(:hover, :focus-visible)) .knowledge-sidebar::before,
+.knowledge-container.sidebar-hover.kb-sidebar-resizing .knowledge-sidebar::before { opacity: 0; }
+.knowledge-container.kb-sidebar-resizing .knowledge-sidebar { transition: none; }
 
 .sidebar-section {
     margin-bottom: 24px;
@@ -141,6 +174,22 @@
     opacity: 0.7;
 }
 
+/* GH #463: the administrator's "Delete unused tags" link, under the tags - quiet, as a tidy-up is. */
+.kb-tags-tidy {
+    display: block;
+    flex-basis: 100%;
+    margin-top: 4px;
+    padding: 2px 0;
+    background: none;
+    border: none;
+    color: var(--text-muted, #666);
+    font-size: var(--font-size-xs, 11px);
+    text-align: left;
+    text-decoration: underline;
+    cursor: pointer;
+}
+.kb-tags-tidy:hover { color: var(--danger-text, #c62828); }
+
 .btn-full {
     width: 100%;
 }
@@ -148,6 +197,7 @@
 /* Main content area */
 .knowledge-main {
     flex: 1;
+    min-width: 0;
     overflow-y: auto;
     padding: 20px 30px;
 }
@@ -364,6 +414,110 @@
 .article-content-body {
     line-height: 1.7;
     color: var(--text, #333);
+}
+/* GH #474: a picture opens enlarged in the Files viewer. */
+.kb-pictures-zoomable img { cursor: zoom-in; }
+
+/* GH #478: where the article is filed, above its title. One line - a deep path is
+   cut short rather than growing the sticky header. */
+.kb-article-crumbs {
+    margin-bottom: 6px;
+    font-size: var(--font-size-sm, 12px);
+    color: var(--text-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.kb-article-crumbs a { color: var(--text-muted); text-decoration: none; }
+.kb-article-crumbs a:hover,
+.kb-article-crumbs a:focus-visible { color: var(--accent); text-decoration: underline; }
+.kb-article-crumbs .kb-crumb-sep { margin: 0 6px; }
+
+/* GH #481: review and audience badges beside Draft on cards and rows. */
+.kb-state-badge {
+    display: inline-block;
+    padding: 1px 6px;
+    border-radius: 4px;
+    font-size: var(--font-size-xs, 11px);
+    font-weight: 600;
+    vertical-align: middle;
+    white-space: nowrap;
+}
+.kb-badge-overdue { background: var(--danger-bg); color: var(--danger-text); }
+.kb-badge-soon { background: var(--warning-bg); color: var(--warning-text); }
+.kb-badge-audience { background: var(--info-bg); color: var(--info-text); }
+.kb-card-folder { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* GH #478: the meta line gained owner, review and audience - let it wrap. */
+.article-content-meta { flex-wrap: wrap; row-gap: 4px; }
+.kb-meta-review.is-overdue {
+    padding: 0 6px;
+    border-radius: 4px;
+    background: var(--danger-bg);
+    color: var(--danger-text);
+}
+.kb-meta-review.is-soon {
+    padding: 0 6px;
+    border-radius: 4px;
+    background: var(--warning-bg);
+    color: var(--warning-text);
+}
+
+/* GH #478: the table of contents. Folded above the text by default; beside it, staying
+   in view, once the article is wide enough for both (the container query below). */
+.kb-toc-host { container-type: inline-size; container-name: kbtoc; }
+.kb-toc-side { display: none; }
+.kb-toc-top {
+    margin-bottom: 16px;
+    padding: 8px 12px;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+}
+.kb-toc-top > summary {
+    cursor: pointer;
+    font-weight: 600;
+    font-size: var(--font-size-md, 13px);
+    color: var(--text);
+}
+.kb-toc-list {
+    list-style: none;
+    margin: 6px 0 0;
+    padding: 0;
+    font-size: var(--font-size-md, 13px);
+    line-height: 1.45;
+}
+.kb-toc-list li { margin: 3px 0; }
+.kb-toc-list .kb-toc-h3 { padding-left: 14px; }
+.kb-toc-list a { color: var(--text-muted); text-decoration: none; }
+.kb-toc-list a:hover,
+.kb-toc-list a:focus-visible { color: var(--accent); text-decoration: underline; }
+.kb-toc-heading {
+    font-size: var(--font-size-xs, 11px);
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--text-muted);
+}
+.article-content-body h2,
+.article-content-body h3 { scroll-margin-top: var(--kb-head-h, 0px); }
+@container kbtoc (min-width: 860px) {
+    .has-toc > .kb-toc-top { display: none; }
+    .has-toc > .kb-article-grid {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 220px;
+        gap: 32px;
+        align-items: start;
+    }
+    .has-toc .kb-toc-side {
+        display: block;
+        position: sticky;
+        top: var(--kb-head-h, 0px);
+        max-height: calc(100vh - var(--kb-head-h, 0px) - 80px);
+        overflow-y: auto;
+        padding-left: 14px;
+        border-left: 1px solid var(--border);
+    }
 }
 
 .article-content-body h1,
@@ -915,6 +1069,12 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
     color: var(--text-muted, #666);
     flex-shrink: 0;
 }
+
+/* GH #479: the "⋯" menu above an article. Archive sits last, apart and in the danger colour. */
+#kbMoreBtn .kb-act-label { font-weight: 700; letter-spacing: 1px; }
+.kb-more-sep { height: 1px; margin: 4px 0; background: var(--border, #e0e0e0); }
+.share-dropdown-menu a.kb-more-danger { color: var(--danger-text, #c62828); }
+.share-dropdown-menu a:focus-visible { outline: 2px solid var(--kb-accent, #8764b8); outline-offset: -2px; }
 
 /* Toast notification */
 .toast {
@@ -1671,6 +1831,57 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
     color: var(--accent);
 }
 .kb-tree-icon { flex: 0 0 auto; font-size: var(--font-size-sm, 12px); }
+/* GH #464: fold a folder, and Collapse all / Expand all above the tree. The toggle is
+   its own button so folding never selects the folder; a folder with nothing inside
+   keeps the same gap, so the icons stay in one column. */
+.kb-tree-toggle,
+.kb-tree-toggle-gap {
+    flex: 0 0 18px;
+    width: 18px;
+    height: 18px;
+}
+.kb-tree-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    margin-right: -4px;
+    border: none;
+    border-radius: 3px;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+}
+.kb-tree-toggle-gap { margin-right: -4px; }
+/* Drawn with borders, not a ▸ glyph - at this size the glyph was a faint speck in the
+   app's fonts (the same reason as the phone's meta chevron in mobile.css). Points right
+   when folded, down when open. */
+.kb-tree-toggle::before {
+    content: '';
+    border-left: 6px solid currentColor;
+    border-top: 4.5px solid transparent;
+    border-bottom: 4.5px solid transparent;
+    transition: transform 0.15s ease;
+}
+.kb-tree-toggle[aria-expanded="true"]::before { transform: rotate(90deg); }
+.kb-tree-toggle:hover { background: var(--surface-hover); color: var(--text); }
+.kb-tree-toggle:focus-visible,
+.kb-tree-tool:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+.kb-tree-tools {
+    display: flex;
+    gap: 14px;
+    justify-content: flex-end;
+    padding: 0 10px 6px;
+}
+.kb-tree-tool {
+    padding: 2px 0;
+    border: none;
+    background: none;
+    color: var(--accent);
+    font-size: var(--font-size-sm, 12px);
+    cursor: pointer;
+}
+.kb-tree-tool:hover { text-decoration: underline; }
 .kb-tree-label {
     flex: 1 1 auto;
     min-width: 0;
@@ -1727,6 +1938,13 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
     text-overflow: ellipsis;
 }
 .kb-layout-cards .article-card-info > span:last-child { flex: 0 0 auto; }
+/* GH #481: with the owner and a folder path the line no longer fits a card, and cut to
+   "By ... Own..." it said nothing. So it wraps: each part stays whole on its own line
+   where it can, and the folder path takes a line of its own. Cards in a row are still
+   the same height - the grid stretches them (see above). */
+.kb-layout-cards .article-card-info { flex-wrap: wrap; row-gap: 2px; }
+.kb-layout-cards .article-card-info > span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.kb-layout-cards .article-card-info > span.kb-card-folder { flex: 1 0 100%; }
 
 /* Tags run across the full width of the card and wrap as a group, rather than
    being squeezed into the half a space-between row would give them. Bounded by
@@ -1789,6 +2007,8 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
 .kb-details-head:hover { background: var(--surface); }
 
 .kb-details-folder { font-weight: 600; }
+/* GH #473: the item count sits beside the folder name, so it must not shout. */
+.kb-details-name .kb-folder-count { font-weight: normal; margin-left: 6px; }
 
 /* Every cell truncates rather than wrapping: a table whose rows are different
    heights because one title is long stops being scannable, which is the only
@@ -1975,4 +2195,31 @@ body.kb-editor-fullscreen .tox.tox-tinymce-aux { z-index: 100001; }
 /* Desktop only - a phone already gives the editor the whole screen. */
 @media (max-width: 768px) {
     .kb-fullscreen-btn { display: none; }
+}
+
+/* GH #465: the Versions window - the list on the left, the version or the comparison on the right. */
+.kb-versions-content { max-width: 1100px; width: 94vw; height: 84vh; display: flex; flex-direction: column; }
+.kb-versions-content .modal-body { flex: 1 1 auto; min-height: 0; display: flex; }
+.kb-versions-layout { display: flex; gap: 14px; flex: 1 1 auto; min-height: 0; width: 100%; }
+.kb-versions-list { flex: 0 0 230px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; }
+.kb-versions-item { display: block; width: 100%; text-align: left; padding: 9px 12px; background: none; border: none;
+    border-bottom: 1px solid var(--border); cursor: pointer; color: var(--text); font-size: var(--font-size-md, 13px); }
+.kb-versions-item:hover { background: var(--surface-2); }
+.kb-versions-item.active { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--accent); }
+.kb-versions-no { display: block; font-weight: 600; }
+.kb-versions-meta { display: block; color: var(--text-muted); font-size: var(--font-size-sm, 12px); margin-top: 2px; }
+.kb-versions-empty { padding: 12px; color: var(--text-muted); font-size: var(--font-size-md, 13px); }
+.kb-versions-pane { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.kb-versions-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.kb-versions-bar label { font-size: var(--font-size-md, 13px); color: var(--text-muted); }
+.kb-versions-bar #kbVersionsRestore { margin-left: auto; }
+.kb-versions-view { flex: 1 1 auto; min-height: 0; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; padding: 14px 18px; }
+.kb-versions-heading { margin: 0 0 12px; font-size: var(--font-size-4xl, 24px); }
+.kb-versions-legend { margin: 0 0 10px; color: var(--text-muted); font-size: var(--font-size-sm, 12px); }
+.kb-diff { white-space: pre-wrap; line-height: 1.6; font-size: var(--font-size-md, 13px); }
+.kb-diff-add { background: var(--success-bg); color: var(--success-text); text-decoration: none; border-radius: 2px; }
+.kb-diff-del { background: var(--danger-bg); color: var(--danger-text); text-decoration: line-through; border-radius: 2px; }
+@media (max-width: 768px) {
+    .kb-versions-layout { flex-direction: column; }
+    .kb-versions-list { flex: 0 0 auto; max-height: 30vh; }
 }

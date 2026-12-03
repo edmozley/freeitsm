@@ -46,6 +46,16 @@ return [
             'setting_keys' => ['forms_approval_fallback'],
         ],
         [
+            // GH #505: access services - their owners, the groups that give them, and
+            // adding or removing people. Its own capability: it changes who is in a
+            // directory group, and its failures are told to whoever holds it.
+            'id'           => 'access_services',
+            'cap'          => capKey(Cap::FORMS_ACCESS_SERVICES),
+            'label_key'    => 'forms.settings.tab_access_services',
+            'grant'        => 'Manage access services and who has them',
+            'setting_keys' => [],
+        ],
+        [
             'id'           => 'ai',
             'cap'          => capKey(Cap::FORMS_AI),
             'label_key'    => 'forms.settings.tab_ai',

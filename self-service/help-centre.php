@@ -14,6 +14,7 @@ require_once __DIR__ . '/../includes/php_version_guard.php';
  */
 $pageTitleKey = 'self-service.help_centre.title';   // a KEY: i18n starts in header.php
 $activeNav    = 'help_centre';
+$needsPictureViewer = true;   // GH #474: an article's pictures open enlarged
 
 // Deep link to one article: /help-centre.php?id=12. Page-specific VALUES go
 // through $pageData → window.PAGE, never interpolated into $pageScripts (that
@@ -507,6 +508,12 @@ let hcSearchTimer = null;
                     +   '<div class="hc-body">' + safeArticleHtml(a.body) + '</div>'
                     +   documentsHtml(a.documents || [])
                     + '</div>';
+                // GH #474: pictures open enlarged in the viewer analysts use, with the article's
+                // others to step through; a picture wrapped in a link to itself opens there too.
+                if (window.ArticlePictures) {
+                    window.ArticlePictures.init(container.querySelector('.hc-body'),
+                        n => window.t('self-service.help_centre.picture', { n: n }));
+                }
 
                 // Deep links get a real URL to share; in-page navigation doesn't
                 // need one, but Back should still return to the list.

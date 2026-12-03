@@ -689,6 +689,9 @@ return [
             'consumable' => [
                 'low_stock' => 'Kończy się zapas - czas zamówić ponownie',
             ],
+            'knowledge' => [
+                'review_due' => 'Artykuły wiedzy wymagają przeglądu',   // GH #469
+            ],
             'catalogue_request' => [
                 'awaiting' => 'Wniosek czeka na Twoje zatwierdzenie',
             ],
@@ -756,6 +759,9 @@ return [
             ],
             'consumable' => [
                 'low_stock' => 'Materiał eksploatacyjny spada do swojego progu zamówienia (kto dostaje powiadomienie, wybiera się w Zasoby -> Ustawienia -> Materiały eksploatacyjne)',
+            ],
+            'knowledge' => [
+                'review_due' => 'Artykuły wiedzy, których jestem właścicielem, wymagają przeglądu lub są po terminie (gdy przypomnienia są włączone w Wiedza -> Ustawienia -> Przeglądy)',   // GH #469
             ],
             'catalogue_request' => [
                 'awaiting' => 'Wniosek katalogowy dociera do kroku zatwierdzania, o którym decyduję (jako zatwierdzający lub członek zatwierdzającego zespołu)',

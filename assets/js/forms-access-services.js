@@ -1,0 +1,441 @@
+/**
+ * Forms -> Settings -> Access services (GH #505, wiki Access-Services-Design).
+ *
+ * The list of services, the editor (owner, deputy, the groups that give the access
+ * and how each one is changed), and the members window: who has it, Add and Remove,
+ * and every change FreeITSM made or tried - with Try again, Mark done and Cancel.
+ *
+ * Talks to api/forms/access_services.php. Every string is window.t('forms.svc.*').
+ */
+const AccessServices = (function () {
+    const API = '../../api/forms/access_services.php';
+    const T = (k, p) => window.t('forms.svc.' + k, p);
+    const $ = id => document.getElementById(id);
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    const ICON_EDIT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
+    const ICON_PEOPLE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>';
+    const ICON_DELETE = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+
+    let data = null;          // the list GET
+    let editing = null;       // the service being edited (null = new)
+    let groupRows = [];       // the editor's group rows
+    let membersOf = 0;        // the service whose members window is open
+    let removing = 0;         // the grant being removed
+    let ownerPick, deputyPick, addPick;
+
+    const when = v => v ? (window.fmtDateTime ? window.fmtDateTime(v) : String(v).slice(0, 16)) : '';
+
+    async function getJson(url) {
+        const r = await fetch(url, { credentials: 'same-origin' });
+        return r.json();
+    }
+    async function post(body) {
+        const r = await fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+        return r.json();
+    }
+
+    // ── The list ──────────────────────────────────────────────────────────
+    async function load() {
+        try {
+            data = await getJson(API + '?action=list');
+        } catch (e) {
+            showToast(T('load_failed'), 'error');
+            return;
+        }
+        if (!data.success) { showToast(data.error || T('load_failed'), 'error'); return; }
+        $('asUnavailable').style.display = data.ready ? 'none' : '';
+        $('asBody').style.display = data.ready ? '' : 'none';
+        if (!data.ready) return;
+        render();
+        // Opened from a bell notification or a link: ?service=ID opens its members.
+        const want = parseInt(new URLSearchParams(location.search).get('service') || '0', 10);
+        if (want && data.services.some(s => s.id === want) && !membersOf) openMembers(want);
+    }
+
+    function ownerText(s) {
+        const left = x => x && x.left ? '<span class="asv-left">' + esc(T('left')) + '</span>' : '';
+        let out = s.owner ? esc(s.owner.name) + left(s.owner) : s.owner_group ? esc(s.owner_group.name) + ' <small class="asv-small" style="display:inline">(' + esc(T('a_group')) + ')</small>' + left(s.owner_group) : '';
+        if (s.deputy) out += '<span class="asv-small">' + esc(T('deputy_short', { name: s.deputy.name })) + left(s.deputy) + '</span>';
+        if (s.needs_owner) out += '<div><span class="asv-pill bad">' + esc(T('needs_owner')) + '</span></div>';
+        return out || '<span class="asv-small">-</span>';
+    }
+
+    function groupText(g) {
+        let how = g.method === 'entra' ? T('method_entra') : T('method_manual_team', { team: g.team_name || '?' });
+        let warn = '';
+        if (g.method === 'entra' && g.on_prem_synced) warn = '<span class="asv-pill bad">' + esc(T('w_synced_short')) + '</span>';
+        else if (g.method === 'entra' && !g.writes_on) warn = '<span class="asv-pill wait">' + esc(T('w_writes_off_short')) + '</span>';
+        if (g.group_active === false) warn += '<span class="asv-pill bad">' + esc(T('w_group_gone_short')) + '</span>';
+        return '<span class="asv-group">' + esc(g.display) + ' <small>- ' + esc(how) + '</small> ' + warn + '</span>';
+    }
+
+    function render() {
+        const q = ($('asSearch').value || '').trim().toLowerCase();
+        const list = (data.services || []).filter(s => !q || [s.name, s.description, s.owner && s.owner.name, s.owner_group && s.owner_group.name,
+            s.deputy && s.deputy.name, ...s.groups.map(g => g.display)].join(' ').toLowerCase().includes(q));
+        $('asTable').style.display = list.length ? '' : 'none';
+        $('asEmpty').style.display = list.length ? 'none' : '';
+        const many = (data.companies || []).length > 1;
+        $('asRows').innerHTML = list.map(s => {
+            const pills = [];
+            if (s.failed_count) pills.push('<span class="asv-pill bad">' + esc(T('n_failed', { n: s.failed_count })) + '</span>');
+            if (s.grant_without_approval) pills.push('<span class="asv-pill quiet" title="' + esc(T('no_approval_title')) + '">' + esc(T('no_approval_pill')) + '</span>');
+            if (s.waiting_count) pills.push('<span class="asv-pill wait">' + esc(T('n_waiting', { n: s.waiting_count })) + '</span>');
+            if (s.found_count) pills.push('<span class="asv-pill info" title="' + esc(T('found_title')) + '">' + esc(T('n_found', { n: s.found_count })) + '</span>');
+            return '<tr class="' + (s.is_active ? '' : 'asv-row-retired') + '">'
+                + '<td><div class="asv-name">' + esc(s.name) + (s.is_active ? '' : ' <span class="asv-pill quiet">' + esc(T('retired')) + '</span>') + '</div>'
+                + (s.description ? '<div class="asv-desc">' + esc(s.description) + '</div>' : '')
+                + (many ? '<span class="asv-small">' + esc(s.company_name || '') + '</span>' : '') + '</td>'
+                + '<td>' + ownerText(s) + '</td>'
+                + '<td>' + (s.groups.length ? s.groups.map(groupText).join('') : '<span class="asv-pill bad">' + esc(T('no_groups')) + '</span>') + '</td>'
+                + '<td class="asv-num"><a href="#" onclick="AccessServices.openMembers(' + s.id + ');return false;">' + esc(T('n_members', { n: s.member_count })) + '</a><div>' + pills.join('') + '</div></td>'
+                + '<td>' + (s.forms.length ? s.forms.map(f => '<div><a href="../edit/?id=' + f.id + '">' + esc(f.title) + '</a></div>').join('') : '<span class="asv-small">' + esc(T('no_items')) + '</span>') + '</td>'
+                + '<td class="coll-actions">'
+                + '<button class="action-btn" title="' + esc(T('members_title')) + '" onclick="AccessServices.openMembers(' + s.id + ')">' + ICON_PEOPLE + '</button>'
+                + '<button class="action-btn" title="' + esc(T('edit_title_short')) + '" onclick="AccessServices.openEdit(' + s.id + ')">' + ICON_EDIT + '</button>'
+                + '<button class="action-btn delete" title="' + esc(T('delete')) + '" onclick="AccessServices.remove(' + s.id + ')">' + ICON_DELETE + '</button>'
+                + '</td></tr>';
+        }).join('');
+    }
+
+    // ── The person picker (the cost centres one) ──────────────────────────
+    function personPicker(host, companyFn) {
+        const pk = { value: '', person: null };
+        let timer = null;
+        pk.set = function (p) {
+            pk.value = p ? String(p.id) : '';
+            pk.person = p || null;
+            if (p) {
+                host.innerHTML = '<div class="asv-picked"><span></span><button type="button" aria-label="' + esc(T('clear')) + '" title="' + esc(T('clear')) + '">&times;</button></div>';
+                host.querySelector('span').textContent = p.name + (p.email && p.email !== p.name ? ' (' + p.email + ')' : '');
+                host.querySelector('button').addEventListener('click', () => { pk.set(null); host.querySelector('input').focus(); });
+                return;
+            }
+            host.innerHTML = '<input type="text" autocomplete="off" placeholder="' + esc(T('person_search')) + '"><div class="asv-pick-results" hidden></div>';
+            const box = host.querySelector('input'), res = host.querySelector('.asv-pick-results');
+            const search = async () => {
+                try {
+                    const d = await getJson(API + '?action=people&company_id=' + encodeURIComponent(companyFn()) + '&q=' + encodeURIComponent(box.value.trim()));
+                    const list = d.success ? d.people : [];
+                    res.innerHTML = list.length ? list.map((p, n) => '<button type="button" data-n="' + n + '">' + esc(p.name) + (p.email !== p.name ? '<small>' + esc(p.email) + '</small>' : '') + '</button>').join('')
+                        : '<div class="asv-pick-empty">' + esc(T('person_none')) + '</div>';
+                    res.hidden = false;
+                    res.querySelectorAll('button').forEach(b => b.addEventListener('mousedown', ev => { ev.preventDefault(); pk.set(list[+b.dataset.n]); }));
+                } catch (e) { res.hidden = true; }
+            };
+            box.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(search, 220); });
+            box.addEventListener('focus', search);
+            box.addEventListener('blur', () => setTimeout(() => { res.hidden = true; }, 200));
+        };
+        pk.set(null);
+        return pk;
+    }
+
+    // ── The editor ────────────────────────────────────────────────────────
+    function editCompany() {
+        if (editing) return editing.tenant_id;
+        const sel = $('asCompany');
+        return sel && sel.value ? sel.value : ((data.companies || [])[0] || {}).id || 0;
+    }
+
+    function paintOwnerKind() {
+        const kind = (document.querySelector('input[name="asOwnerKind"]:checked') || {}).value || 'none';
+        $('asOwnerPick').hidden = kind !== 'person';
+        $('asOwnerGroup').hidden = kind !== 'group';
+    }
+
+    function openEdit(id) {
+        if (!data || !data.ready) return;
+        editing = id ? data.services.find(s => s.id === id) || null : null;
+        $('asEditTitle').textContent = editing ? T('edit_title', { name: editing.name }) : T('new_title');
+        const companies = data.companies || [];
+        $('asCompanyRow').style.display = !editing && companies.length > 1 ? '' : 'none';
+        $('asCompany').innerHTML = companies.map(c => '<option value="' + c.id + '"' + (c.is_default ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('');
+        $('asName').value = editing ? editing.name : '';
+        $('asDesc').value = editing ? (editing.description || '') : '';
+        $('asActive').checked = editing ? editing.is_active : true;
+        $('asNoApproval').checked = editing ? !!editing.grant_without_approval : false;
+        const kind = editing && editing.owner_group ? 'group' : (editing && !editing.owner ? 'none' : 'person');
+        document.querySelector('input[name="asOwnerKind"][value="' + kind + '"]').checked = true;
+        ownerPick.set(editing && editing.owner ? editing.owner : null);
+        deputyPick.set(editing && editing.deputy ? editing.deputy : null);
+        const gid = editing && editing.owner_group ? editing.owner_group.id : 0;
+        const pg = data.people_groups || [];
+        $('asOwnerGroup').innerHTML = '<option value="">' + esc(T('group_pick')) + '</option>'
+            + pg.map(g => '<option value="' + g.id + '"' + (g.id === gid ? ' selected' : '') + '>' + esc(g.name) + '</option>').join('')
+            + (gid && !pg.some(g => g.id === gid) ? '<option value="' + gid + '" selected>' + esc(editing.owner_group.name) + '</option>' : '');
+        paintOwnerKind();
+        groupRows = editing ? editing.groups.map(g => ({ id: g.id, method: g.method, directory_group_id: g.directory_group_id || '',
+            label: g.label || '', manual_team_id: g.manual_team_id || '' })) : [];
+        if (!groupRows.length) groupRows.push({ id: 0, method: 'entra', directory_group_id: '', label: '', manual_team_id: '' });
+        renderGroups();
+        $('asEditModal').classList.add('active');
+        $('asName').focus();
+    }
+
+    function closeEdit() { $('asEditModal').classList.remove('active'); editing = null; }
+
+    function addGroup() {
+        readGroups();
+        groupRows.push({ id: 0, method: 'entra', directory_group_id: '', label: '', manual_team_id: '' });
+        renderGroups();
+    }
+
+    /** What a group choice can be, for a method: Entra -> Entra groups only; By hand -> any imported group. */
+    function groupOptions(method, selected) {
+        const list = (data.groups || []).filter(g => method !== 'entra' || g.source === 'entra');
+        const opt = g => '<option value="' + g.id + '"' + (String(g.id) === String(selected) ? ' selected' : '') + '>'
+            + esc(g.name + ' (' + T('n_in_group', { n: g.member_count }) + (g.provider_name ? ', ' + g.provider_name : '') + ')') + '</option>';
+        return '<option value="">' + esc(method === 'entra' ? T('pick_entra_group') : T('pick_group_optional')) + '</option>' + list.map(opt).join('');
+    }
+
+    function groupNotes(row) {
+        const g = (data.groups || []).find(x => String(x.id) === String(row.directory_group_id));
+        if (row.method !== 'entra') {
+            return row.directory_group_id ? '<p class="asv-note info">' + esc(T('n_manual_follows')) + '</p>' : '';
+        }
+        if (!g) return '';
+        if (g.on_prem_synced) return '<p class="asv-note bad">' + esc(T('w_synced')) + '</p>';
+        if (g.role_assignable) return '<p class="asv-note bad">' + esc(T('w_role')) + '</p>';
+        if (!g.writes_on) return '<p class="asv-note">' + esc(T('w_writes_off', { name: g.provider_name || '' })) + '</p>';
+        if (g.on_prem_synced === null) return '<p class="asv-note">' + esc(T('w_unknown_kind')) + '</p>';
+        return '';
+    }
+
+    function renderGroups() {
+        const teams = data.teams || [];
+        $('asGroups').innerHTML = groupRows.map((r, i) => '<div class="asv-grow" data-i="' + i + '">'
+            + '<select data-f="method" aria-label="' + esc(T('f_method')) + '">'
+            + '<option value="entra"' + (r.method === 'entra' ? ' selected' : '') + '>' + esc(T('method_entra')) + '</option>'
+            + '<option value="manual"' + (r.method === 'manual' ? ' selected' : '') + '>' + esc(T('method_manual')) + '</option>'
+            + '</select>'
+            + '<div class="asv-gfields">'
+            + '<select data-f="directory_group_id" aria-label="' + esc(T('f_group')) + '">' + groupOptions(r.method, r.directory_group_id) + '</select>'
+            + (r.method === 'manual'
+                ? (r.directory_group_id ? '' : '<input type="text" data-f="label" maxlength="255" placeholder="' + esc(T('f_label_ph')) + '" value="' + esc(r.label) + '" aria-label="' + esc(T('f_label')) + '">')
+                  + '<select data-f="manual_team_id" aria-label="' + esc(T('f_team')) + '"><option value="">' + esc(T('pick_team')) + '</option>'
+                  + teams.map(t => '<option value="' + t.id + '"' + (String(t.id) === String(r.manual_team_id) ? ' selected' : '') + '>' + esc(t.name) + '</option>').join('') + '</select>'
+                  + '<small class="asv-hint" style="margin:0">' + esc(T('method_manual_hint')) + '</small>'
+                : '<small class="asv-hint" style="margin:0">' + esc(T('method_entra_hint')) + '</small>')
+            + groupNotes(r)
+            + '</div>'
+            + '<button type="button" class="asv-gremove" title="' + esc(T('remove_group')) + '" aria-label="' + esc(T('remove_group')) + '"' + (groupRows.length > 1 ? '' : ' hidden') + '>&times;</button>'
+            + '</div>').join('');
+        $('asGroups').querySelectorAll('.asv-grow').forEach(el => {
+            const i = +el.dataset.i;
+            el.querySelectorAll('select, input').forEach(c => c.addEventListener('change', () => {
+                readGroups();
+                if (c.dataset.f === 'method' || c.dataset.f === 'directory_group_id') renderGroups();
+            }));
+            el.querySelector('.asv-gremove').addEventListener('click', () => { readGroups(); groupRows.splice(i, 1); renderGroups(); });
+        });
+    }
+
+    function readGroups() {
+        $('asGroups').querySelectorAll('.asv-grow').forEach(el => {
+            const r = groupRows[+el.dataset.i];
+            if (!r) return;
+            el.querySelectorAll('[data-f]').forEach(c => { r[c.dataset.f] = c.value; });
+        });
+    }
+
+    async function save() {
+        readGroups();
+        const name = $('asName').value.trim();
+        if (!name) { showToast(T('need_name'), 'error'); $('asName').focus(); return; }
+        const kind = (document.querySelector('input[name="asOwnerKind"]:checked') || {}).value || 'none';
+        const body = {
+            action: 'save', id: editing ? editing.id : undefined, tenant_id: editing ? undefined : +editCompany(),
+            name, description: $('asDesc').value, is_active: $('asActive').checked ? 1 : 0,
+            grant_without_approval: $('asNoApproval').checked ? 1 : 0,
+            owner_user_id: kind === 'person' ? (ownerPick.value || null) : null,
+            owner_group_id: kind === 'group' ? ($('asOwnerGroup').value || null) : null,
+            deputy_user_id: deputyPick.value || null,
+            groups: groupRows.map(r => ({ id: r.id || 0, method: r.method, directory_group_id: r.directory_group_id || null,
+                label: r.method === 'manual' && !r.directory_group_id ? r.label : '', manual_team_id: r.method === 'manual' ? (r.manual_team_id || null) : null })),
+        };
+        const btn = $('asSaveBtn');
+        btn.disabled = true;
+        try {
+            const d = await post(body);
+            if (!d.success) { showToast(d.error, 'error'); return; }
+            showToast(T('saved'), 'success');
+            closeEdit();
+            await load();
+        } catch (e) {
+            showToast(T('save_failed'), 'error');
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    async function remove(id) {
+        const s = data.services.find(x => x.id === id);
+        if (!s || !confirm(T('delete_confirm', { name: s.name }))) return;
+        const d = await post({ action: 'delete', id });
+        if (!d.success) { showToast(d.error, 'error'); return; }
+        showToast(T('deleted'), 'success');
+        load();
+    }
+
+    // ── The members window ────────────────────────────────────────────────
+    const STATE_PILL = {
+        active: 'ok', adding: 'wait', removing: 'wait', failed: 'bad', removed: 'quiet',
+        done: 'ok', pending: 'wait', waiting: 'wait', cancelled: 'quiet',
+    };
+    function statePill(state, action) {
+        const key = state === 'failed' && action ? 'st_failed_' + action : 'st_' + state;
+        return '<span class="asv-pill ' + (STATE_PILL[state] || 'quiet') + '">' + esc(T(key)) + '</span>';
+    }
+
+    function whyText(g) {
+        if (g.source === 'directory') return T('why_directory');
+        if (g.source === 'request' && g.submission_id) return T('why_request', { n: g.submission_id });
+        if (g.source === 'owner') return T('why_owner', { name: g.granted_by || '?' });
+        return T('why_analyst', { name: g.granted_by || '?' });
+    }
+
+    async function openMembers(id) {
+        membersOf = id;
+        const s = (data.services || []).find(x => x.id === id);
+        $('asMembersTitle').textContent = s ? T('members_of', { name: s.name }) : T('members_title');
+        $('asMembersIntro').textContent = s && s.groups.length ? T('members_intro', { groups: s.groups.map(g => g.display).join(', ') }) : '';
+        addPick.set(null);
+        $('asAddBtn').disabled = !(s && s.is_active);
+        $('asMembersBody').innerHTML = '<p class="asv-small">' + esc(T('loading')) + '</p>';
+        $('asMembersModal').classList.add('active');
+        await refreshMembers();
+    }
+
+    async function refreshMembers() {
+        if (!membersOf) return;
+        let d;
+        try { d = await getJson(API + '?action=members&id=' + membersOf); } catch (e) { d = { success: false }; }
+        if (!d.success) { $('asMembersBody').innerHTML = '<p class="asv-note bad">' + esc(d.error || T('load_failed')) + '</p>'; return; }
+        const current = d.grants.filter(g => g.state !== 'removed');
+        const past = d.grants.filter(g => g.state === 'removed');
+        // The changes still needing someone: failed, or waiting on a task.
+        const lastChange = {};
+        d.changes.forEach(c => { if (!(c.grant_id in lastChange)) lastChange[c.grant_id] = c; });
+        let html = '<div class="asv-section">' + esc(T('m_current', { n: current.length })) + '</div>';
+        html += current.length ? '<table class="asv-table"><thead><tr><th>' + esc(T('c_person')) + '</th><th>' + esc(T('c_since')) + '</th><th>'
+            + esc(T('c_why')) + '</th><th>' + esc(T('c_state')) + '</th><th></th></tr></thead><tbody>'
+            + current.map(g => {
+                const lc = lastChange[g.id];
+                return '<tr><td>' + esc(g.name) + (g.person_left ? '<span class="asv-left">' + esc(T('left')) + '</span>' : '') + '<span class="asv-small">' + esc(g.email || '') + '</span></td>'
+                    + '<td>' + esc(when(g.granted || g.created)) + '</td>'
+                    + '<td>' + esc(whyText(g)) + '</td>'
+                    + '<td>' + statePill(g.state, lc ? lc.action : '') + '</td>'
+                    + '<td class="asv-act">' + (g.state === 'active' || g.state === 'failed'
+                        ? '<button class="btn btn-secondary btn-sm" onclick="AccessServices.openRemove(' + g.id + ')">' + esc(T('m_remove')) + '</button>' : '') + '</td></tr>';
+            }).join('') + '</tbody></table>'
+            : '<p class="asv-small">' + esc(T('m_none')) + '</p>';
+
+        html += '<div class="asv-section">' + esc(T('m_changes')) + '</div>';
+        html += d.changes.length ? '<table class="asv-table"><thead><tr><th>' + esc(T('c_when')) + '</th><th>' + esc(T('c_change')) + '</th><th>'
+            + esc(T('c_state')) + '</th><th>' + esc(T('c_message')) + '</th><th></th></tr></thead><tbody>'
+            + d.changes.map(c => {
+                const verb = T(c.action === 'add' ? 'ch_add' : 'ch_remove', { person: c.person || '?', group: c.group || '?' });
+                const how = c.method === 'entra' ? T('method_entra') : T('method_manual');
+                let acts = '';
+                if (c.state === 'failed') acts += '<button class="btn btn-primary btn-sm" onclick="AccessServices.changeAct(' + c.id + ',\'retry\')">' + esc(T('retry')) + '</button>';
+                if (c.state === 'failed' || c.state === 'waiting') {
+                    acts += '<button class="btn btn-secondary btn-sm" onclick="AccessServices.changeAct(' + c.id + ',\'done\')" title="' + esc(T('mark_done_title')) + '">' + esc(T('mark_done')) + '</button>';
+                    acts += '<button class="btn btn-secondary btn-sm" onclick="AccessServices.changeAct(' + c.id + ',\'cancel\')">' + esc(T('cancel_change')) + '</button>';
+                }
+                const task = c.task_id ? ' <a href="../../tasks/?task=' + c.task_id + '">' + esc(T('task_n', { n: c.task_id })) + '</a>' : '';
+                const req = c.submission_id ? '<span class="asv-small">' + esc(T('why_request', { n: c.submission_id })) + '</span>' : '';
+                return '<tr><td>' + esc(when(c.created)) + '<span class="asv-small">' + esc(c.by ? T('by', { name: c.by }) : '') + '</span></td>'
+                    + '<td>' + esc(verb) + '<span class="asv-small">' + esc(how) + '</span>' + req + '</td>'
+                    + '<td>' + statePill(c.state, c.action) + '</td>'
+                    + '<td><div class="asv-msg">' + esc(c.message || '') + task + '</div>'
+                    + (c.response ? '<details><summary class="asv-small">' + esc(T('raw_reply', { code: c.http_status || '' })) + '</summary><div class="asv-raw">' + esc(c.response) + '</div></details>' : '') + '</td>'
+                    + '<td class="asv-act">' + acts + '</td></tr>';
+            }).join('') + '</tbody></table>'
+            : '<p class="asv-small">' + esc(T('m_no_changes')) + '</p>';
+
+        if (past.length) {
+            html += '<details class="asv-history"><summary>' + esc(T('m_history', { n: past.length })) + '</summary><table class="asv-table"><thead><tr><th>'
+                + esc(T('c_person')) + '</th><th>' + esc(T('c_had')) + '</th><th>' + esc(T('c_removed_why')) + '</th></tr></thead><tbody>'
+                + past.map(g => '<tr><td>' + esc(g.name) + '<span class="asv-small">' + esc(g.email || '') + '</span></td>'
+                    + '<td>' + esc(T('from_to', { from: when(g.granted || g.created), to: when(g.removed) })) + '<span class="asv-small">' + esc(whyText(g)) + '</span></td>'
+                    + '<td>' + esc(g.removal_source === 'directory' ? T('removed_in_directory') : (g.removed_reason || '')) + (g.removed_by ? '<span class="asv-small">' + esc(T('by', { name: g.removed_by })) + '</span>' : '') + '</td></tr>').join('')
+                + '</tbody></table></details>';
+        }
+        $('asMembersBody').innerHTML = html;
+    }
+
+    function closeMembers() {
+        $('asMembersModal').classList.remove('active');
+        membersOf = 0;
+        // The counts on the list may have moved.
+        load();
+    }
+
+    async function addPerson() {
+        if (!addPick.value) { showToast(T('pick_person_first'), 'error'); return; }
+        const btn = $('asAddBtn');
+        btn.disabled = true;
+        try {
+            const d = await post({ action: 'grant', service_id: membersOf, user_id: +addPick.value });
+            if (!d.success) { showToast(d.error, 'error'); return; }
+            showToast(d.already ? T('already') : (d.ok ? (d.state === 'active' ? T('added') : T('add_waiting')) : T('add_failed')), d.ok ? 'success' : 'error');
+            addPick.set(null);
+            await refreshMembers();
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    function openRemove(grantId) {
+        removing = grantId;
+        $('asRemoveTitle').textContent = T('r_title');
+        $('asRemoveReason').value = '';
+        $('asRemoveModal').classList.add('active');
+        $('asRemoveReason').focus();
+    }
+    function closeRemove() { $('asRemoveModal').classList.remove('active'); removing = 0; }
+
+    async function confirmRemove() {
+        const reason = $('asRemoveReason').value.trim();
+        if (!reason) { showToast(T('r_need_reason'), 'error'); $('asRemoveReason').focus(); return; }
+        const btn = $('asRemoveBtn');
+        btn.disabled = true;
+        try {
+            const d = await post({ action: 'remove', grant_id: removing, reason });
+            if (!d.success) { showToast(d.error, 'error'); return; }
+            showToast(d.ok ? (d.state === 'removed' ? T('removed') : T('remove_waiting')) : T('remove_failed'), d.ok ? 'success' : 'error');
+            closeRemove();
+            await refreshMembers();
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    async function changeAct(changeId, act) {
+        let note = '';
+        if (act === 'done') {
+            if (!confirm(T('mark_done_confirm'))) return;
+        } else if (act === 'cancel') {
+            if (!confirm(T('cancel_confirm'))) return;
+        }
+        const d = await post({ action: act, change_id: changeId, note });
+        if (!d.success) { showToast(d.error, 'error'); return; }
+        if (act === 'retry') showToast(d.state === 'done' ? T('retry_ok') : d.state === 'waiting' ? T('add_waiting') : T('retry_failed'), d.state === 'failed' ? 'error' : 'success');
+        await refreshMembers();
+    }
+
+    function init() {
+        if (!$('asRows')) return;
+        ownerPick = personPicker($('asOwnerPick'), editCompany);
+        deputyPick = personPicker($('asDeputyPick'), editCompany);
+        addPick = personPicker($('asAddPick'), () => ((data && data.services || []).find(s => s.id === membersOf) || {}).tenant_id || 0);
+        document.querySelectorAll('input[name="asOwnerKind"]').forEach(r => r.addEventListener('change', paintOwnerKind));
+        $('asSearch').addEventListener('input', render);
+        load();
+    }
+
+    return { init, load, openEdit, closeEdit, addGroup, save, remove, openMembers, closeMembers, addPerson,
+             openRemove, closeRemove, confirmRemove, changeAct };
+})();
+document.addEventListener('DOMContentLoaded', AccessServices.init);

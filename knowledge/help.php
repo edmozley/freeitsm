@@ -101,7 +101,7 @@ $translationNamespaces = ['common', 'knowledge'];
             </a>
             <a href="#review-workflow" class="help-nav-link" data-section="review-workflow">
                 <span class="help-nav-num">3</span>
-                <?php echo htmlspecialchars(t('knowledge.help.nav_review')); ?>
+                <?php echo htmlspecialchars(t('knowledge.help.nav_reviews')); ?>
             </a>
             <a href="#folders" class="help-nav-link" data-section="folders">
                 <span class="help-nav-num">4</span>
@@ -182,8 +182,8 @@ $translationNamespaces = ['common', 'knowledge'];
                             <div class="help-card-icon">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
                             </div>
-                            <h4><?php echo htmlspecialchars(t('knowledge.help.overview_card2_title')); ?></h4>
-                            <p><?php echo htmlspecialchars(t('knowledge.help.overview_card2_desc')); ?></p>
+                            <h4><?php echo htmlspecialchars(t('knowledge.help.overview_card2b_title')); ?></h4>
+                            <p><?php echo htmlspecialchars(t('knowledge.help.overview_card2b_desc')); ?></p>
                         </div>
                         <div class="help-card">
                             <div class="help-card-icon">
@@ -263,76 +263,79 @@ $translationNamespaces = ['common', 'knowledge'];
                     <p class="help-note"><?php echo t('knowledge.help.writing_link_article'); ?></p>
                     <?php /* GH #424 */ ?>
                     <p class="help-note" id="picture-from-files"><?php echo t('knowledge.help.writing_picture_files'); ?></p>
+                    <p class="help-note"><?php echo t('knowledge.help.writing_versions'); /* GH #465 */ ?></p>
                     <p class="help-note"><?php echo t('knowledge.help.writing_fullscreen'); ?></p>
                     <p class="help-note"><?php echo t('knowledge.help.writing_visibility_callout'); ?></p>
                 </div>
 
-                <!-- Section 3: Review Workflow (highlighted) -->
+                <!-- Section 3: Publishing and reviews. GH #466: this described an approval workflow
+                     (Pending Review, Approved, Changes Requested) that Knowledge does not have; it now
+                     describes what it does. New keys, so no language keeps the old description. -->
                 <div class="help-section" id="review-workflow">
                     <div class="help-section-header">
                         <span class="help-section-num">3</span>
-                        <h3><?php echo htmlspecialchars(t('knowledge.help.review_heading')); ?></h3>
+                        <h3><?php echo htmlspecialchars(t('knowledge.help.kbreview_heading')); ?></h3>
                     </div>
-                    <p><?php echo htmlspecialchars(t('knowledge.help.review_intro')); ?></p>
+                    <p><?php echo htmlspecialchars(t('knowledge.help.kbreview_intro')); ?></p>
                     <p class="help-note"><?php echo t('knowledge.help.review_drafts'); ?></p>
 
                     <div class="help-flow">
-                        <div class="help-flow-step"><?php echo htmlspecialchars(t('knowledge.help.review_flow_draft')); ?></div>
+                        <div class="help-flow-step"><?php echo htmlspecialchars(t('knowledge.help.kbreview_flow_draft')); ?></div>
                         <div class="help-flow-arrow">&rarr;</div>
-                        <div class="help-flow-step"><?php echo htmlspecialchars(t('knowledge.help.review_flow_pending')); ?></div>
+                        <div class="help-flow-step"><?php echo htmlspecialchars(t('knowledge.help.kbreview_flow_published')); ?></div>
                         <div class="help-flow-arrow">&rarr;</div>
-                        <div class="help-flow-step"><?php echo htmlspecialchars(t('knowledge.help.review_flow_approved')); ?></div>
+                        <div class="help-flow-step"><?php echo htmlspecialchars(t('knowledge.help.kbreview_flow_due')); ?></div>
                         <div class="help-flow-arrow">&rarr;</div>
-                        <div class="help-flow-step"><?php echo htmlspecialchars(t('knowledge.help.review_flow_published')); ?></div>
+                        <div class="help-flow-step"><?php echo htmlspecialchars(t('knowledge.help.kbreview_flow_reviewed')); ?></div>
                     </div>
 
                     <div class="help-steps" style="margin-left: 0;">
                         <div class="help-step">
                             <div class="help-step-num">1</div>
                             <div>
-                                <?php echo t('knowledge.help.review_step1'); ?>
+                                <?php echo t('knowledge.help.kbreview_step1'); ?>
                             </div>
                         </div>
                         <div class="help-step">
                             <div class="help-step-num">2</div>
                             <div>
-                                <?php echo t('knowledge.help.review_step2'); ?>
+                                <?php echo t('knowledge.help.kbreview_step2'); ?>
                             </div>
                         </div>
                         <div class="help-step">
                             <div class="help-step-num">3</div>
                             <div>
-                                <?php echo t('knowledge.help.review_step3'); ?>
+                                <?php echo t('knowledge.help.kbreview_step3'); ?>
                             </div>
                         </div>
                         <div class="help-step">
                             <div class="help-step-num">4</div>
                             <div>
-                                <?php echo t('knowledge.help.review_step4'); ?>
+                                <?php echo t('knowledge.help.kbreview_step4'); ?>
                             </div>
                         </div>
                     </div>
 
                     <div class="help-cards" style="margin-top: 20px;">
                         <div class="help-card">
-                            <strong><?php echo htmlspecialchars(t('knowledge.help.review_status_pending_title')); ?></strong>
-                            <span><?php echo htmlspecialchars(t('knowledge.help.review_status_pending_desc')); ?></span>
+                            <strong><?php echo htmlspecialchars(t('knowledge.help.kbreview_card_draft_title')); ?></strong>
+                            <span><?php echo htmlspecialchars(t('knowledge.help.kbreview_card_draft_desc')); ?></span>
                         </div>
                         <div class="help-card">
-                            <strong><?php echo htmlspecialchars(t('knowledge.help.review_status_approved_title')); ?></strong>
-                            <span><?php echo htmlspecialchars(t('knowledge.help.review_status_approved_desc')); ?></span>
+                            <strong><?php echo htmlspecialchars(t('knowledge.help.kbreview_card_published_title')); ?></strong>
+                            <span><?php echo htmlspecialchars(t('knowledge.help.kbreview_card_published_desc')); ?></span>
                         </div>
                         <div class="help-card">
-                            <strong><?php echo htmlspecialchars(t('knowledge.help.review_status_changes_title')); ?></strong>
-                            <span><?php echo htmlspecialchars(t('knowledge.help.review_status_changes_desc')); ?></span>
+                            <strong><?php echo htmlspecialchars(t('knowledge.help.kbreview_card_due_title')); ?></strong>
+                            <span><?php echo htmlspecialchars(t('knowledge.help.kbreview_card_due_desc')); ?></span>
                         </div>
                         <div class="help-card">
-                            <strong><?php echo htmlspecialchars(t('knowledge.help.review_status_scheduled_title')); ?></strong>
-                            <span><?php echo htmlspecialchars(t('knowledge.help.review_status_scheduled_desc')); ?></span>
+                            <strong><?php echo htmlspecialchars(t('knowledge.help.kbreview_card_overdue_title')); ?></strong>
+                            <span><?php echo htmlspecialchars(t('knowledge.help.kbreview_card_overdue_desc')); ?></span>
                         </div>
                     </div>
 
-                    <p class="help-note"><?php echo t('knowledge.help.review_tip'); ?></p>
+                    <p class="help-note"><?php echo t('knowledge.help.kbreview_tip'); ?></p>
                 </div>
 
                 <!-- Section 4: Folders & views -->
@@ -392,6 +395,8 @@ $translationNamespaces = ['common', 'knowledge'];
                             </div>
                         </div>
                         <p class="help-note"><?php echo htmlspecialchars(t('knowledge.help.folders_views_note')); ?></p>
+                        <p class="help-note"><?php echo htmlspecialchars(t('knowledge.help.folders_resize_note')); ?></p>
+                        <p class="help-note"><?php echo htmlspecialchars(t('knowledge.help.folders_badges_note')); ?></p>
                     </div>
 
                     <div class="help-subsection">
@@ -570,6 +575,7 @@ $translationNamespaces = ['common', 'knowledge'];
                         <div><?php echo t('knowledge.help.search_field3'); ?></div>
                         <div><?php echo t('knowledge.help.search_field4'); ?></div>
                         <div><?php echo t('knowledge.help.search_field5'); ?></div>
+                        <div><?php echo t('knowledge.help.search_field_tidy'); ?></div>
                     </div>
                     <p class="help-note"><?php echo htmlspecialchars(t('knowledge.help.search_tip')); ?></p>
                 </div>
@@ -640,6 +646,18 @@ $translationNamespaces = ['common', 'knowledge'];
                         <div class="help-card row">
                             <div class="help-card-icon plain">&#9851;</div>
                             <div><strong><?php echo htmlspecialchars(t('knowledge.help.tip6_title')); ?></strong><br><?php echo htmlspecialchars(t('knowledge.help.tip6_desc')); ?></div>
+                        </div>
+                        <div class="help-card row">
+                            <div class="help-card-icon plain">&#128269;</div>
+                            <div><strong><?php echo htmlspecialchars(t('knowledge.help.tip7_title')); ?></strong><br><?php echo htmlspecialchars(t('knowledge.help.tip7_desc')); ?></div>
+                        </div>
+                        <div class="help-card row">
+                            <div class="help-card-icon plain">&#8943;</div>
+                            <div><strong><?php echo htmlspecialchars(t('knowledge.help.tip8_title')); ?></strong><br><?php echo htmlspecialchars(t('knowledge.help.tip8_desc')); ?></div>
+                        </div>
+                        <div class="help-card row">
+                            <div class="help-card-icon plain">&#128209;</div>
+                            <div><strong><?php echo htmlspecialchars(t('knowledge.help.tip9_title')); ?></strong><br><?php echo htmlspecialchars(t('knowledge.help.tip9_desc')); ?></div>
                         </div>
                     </div>
                 </div>

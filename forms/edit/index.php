@@ -814,6 +814,14 @@ foreach ($formActionDefs as $def) {
                     </div>
                     <p class="fa-note fa-inert" style="display:none;"><?php echo htmlspecialchars(t('forms.actions.needs_gate')); ?></p>
                     <p class="fa-note fa-default-note" id="faApprovedDefault" style="display:none;"><?php echo htmlspecialchars(t('forms.actions.approved_default')); ?></p>
+                    <?php /* GH #505: approval gives the requester an access service. */ ?>
+                    <div class="fa-access" id="faAccessRow" style="display:none;">
+                        <label for="faAccessService"><?php echo htmlspecialchars(t('forms.actions.access_label')); ?></label>
+                        <select id="faAccessService">
+                            <option value=""><?php echo htmlspecialchars(t('forms.actions.access_none')); ?></option>
+                        </select>
+                        <small class="fa-note" id="faAccessHint"></small>
+                    </div>
                     <div class="fa-list" id="faListApproved"></div>
                 </section>
 
@@ -1000,6 +1008,7 @@ foreach ($formActionDefs as $def) {
                 // would be a different instruction entirely.
                 // The server's one rule (GH #160): a person, a team, or steps / a chain.
                 faGated = data.form.is_gated !== undefined ? !!data.form.is_gated : !!(data.form.requires_approval && data.form.approver_id);
+                faRequiresApproval = !!data.form.requires_approval;   // GH #505: the Give access to hint
                 const stored = data.form.submission_actions || {};
                 FA_WHENS.forEach(w => {
                     faActions[w] = Array.isArray(stored[w]) ? stored[w] : null;
@@ -1299,6 +1308,7 @@ foreach ($formActionDefs as $def) {
             cardImagePath = c.image_path || null;
             cardImageSrc = cardImagePath ? API_BASE + 'card_image.php?form=' + encodeURIComponent(currentFormId) + '&t=' + Date.now() : '';
             document.getElementById('cardPortalNote').style.display = c.is_portal_visible ? 'none' : '';
+            accessLoad(c);   // GH #505
             if (ROUTING_READY) {
                 // A team or analyst made inactive since is not in the list: it shows as "Nobody"
                 // and is dropped when the ticket is raised anyway (catalogueRoutingOverrides()).
@@ -1382,12 +1392,47 @@ foreach ($formActionDefs as $def) {
                 catalogue_currency: cardCurrency,
                 catalogue_price_period: document.getElementById('cardPeriod').value,
                 catalogue_image_path: cardImagePath || '',
+                ...(accessReady ? { access_service_id: document.getElementById('faAccessService').value || null } : {}),   // GH #505
                 ...(ROUTING_READY ? {
                     catalogue_ticket_team_id: document.getElementById('cardRouteTeam').value,
                     catalogue_ticket_analyst_id: document.getElementById('cardRouteAnalyst').value,
                     catalogue_ticket_type_id: document.getElementById('cardRouteType').value,
                 } : {}),
             };
+        }
+
+        // GH #505: "Give access to" in When approved - the access services from Forms ->
+        // Settings -> Access services. Sent with Save only once the item and the list loaded.
+        let accessReady = false;
+        let faRequiresApproval = false;
+        let accessWanted = null;
+        let accessServices = [];   // the options list, for each service's "Give it without approval"
+        async function accessLoad(c) {
+            const row = document.getElementById('faAccessRow');
+            if (!row || !c || !c.access_ready) return;
+            accessWanted = c.access_service_id || null;
+            try {
+                const d = await (await fetch(API_BASE + 'access_services.php?action=options')).json();
+                if (!d.success || !d.ready) return;
+                accessServices = d.services || [];
+                const sel = document.getElementById('faAccessService');
+                sel.innerHTML = '<option value="">' + escHtml(window.t('forms.actions.access_none')) + '</option>'
+                    + d.services.filter(s => s.is_active || s.id === accessWanted)
+                        .map(s => '<option value="' + s.id + '">' + escHtml(s.name + (s.company_name && d.services.some(o => o.company_name !== s.company_name) ? ' (' + s.company_name + ')' : '')) + '</option>').join('');
+                sel.value = accessWanted ? String(accessWanted) : '';
+                row.style.display = '';
+                accessReady = true;
+                accessHint();
+                sel.addEventListener('change', () => { markDirty(); accessHint(); });
+            } catch (e) { /* the row stays hidden - nothing is sent, nothing is lost */ }
+        }
+        function accessHint() {
+            const v = document.getElementById('faAccessService').value;
+            document.getElementById('faAccessHint').textContent = !v ? window.t('forms.actions.access_hint_none')
+                : window.t(faGated ? 'forms.actions.access_hint'
+                    : faRequiresApproval ? 'forms.actions.access_hint_no_approver'
+                    : (accessServices.find(s => String(s.id) === String(v)) || {}).grant_without_approval ? 'forms.actions.access_hint_at_once'
+                    : 'forms.actions.access_hint_ungated');
         }
 
         function cardWire() {

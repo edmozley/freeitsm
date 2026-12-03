@@ -48,7 +48,7 @@ const API_V1_RESOURCE_MODULES = [
     'knowledge_images' => ['knowledge'], 'knowledge_imports' => ['knowledge'],
     'knowledge_documents' => ['knowledge'],   // GH #416
     // Tasks
-    'tasks' => ['tasks'], 'task_comments' => ['tasks'], 'task_forms' => ['tasks', 'forms'],
+    'tasks' => ['tasks'], 'task_comments' => ['tasks'], 'task_history' => ['tasks'], 'task_forms' => ['tasks', 'forms'],
     'task_checklists' => ['tasks', 'checklists'],   // GH #273
     // CMDB
     'cmdb_classes' => ['cmdb'], 'cmdb_objects' => ['cmdb'], 'cmdb_relationships' => ['cmdb'],

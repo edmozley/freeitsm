@@ -689,6 +689,9 @@ return [
             'consumable' => [
                 'low_stock' => 'Stok menipis - saatnya memesan ulang',
             ],
+            'knowledge' => [
+                'review_due' => 'Artikel pengetahuan perlu ditinjau',   // GH #469
+            ],
             'catalogue_request' => [
                 'awaiting' => 'Ada permintaan yang menunggu persetujuan Anda',
             ],
@@ -756,6 +759,9 @@ return [
             ],
             'consumable' => [
                 'low_stock' => 'Barang habis pakai turun ke titik pemesanan ulangnya (siapa yang diberi tahu dipilih di Aset -> Pengaturan -> Barang habis pakai)',
+            ],
+            'knowledge' => [
+                'review_due' => 'Artikel pengetahuan milik saya jatuh tempo atau terlambat untuk ditinjau (bila pengingat diaktifkan di Pengetahuan -> Pengaturan -> Tinjauan)',   // GH #469
             ],
             'catalogue_request' => [
                 'awaiting' => 'Permintaan katalog mencapai langkah persetujuan yang saya putuskan (sebagai penyetuju, atau anggota tim penyetuju)',

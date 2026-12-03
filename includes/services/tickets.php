@@ -36,6 +36,7 @@
 require_once __DIR__ . '/../service_context.php';
 require_once __DIR__ . '/../tenancy.php';
 require_once __DIR__ . '/../ticket_numbering.php';
+require_once __DIR__ . '/../ticket_status_since.php';   // GH #504
 require_once __DIR__ . '/../ticket_categories.php';   // category paths + depth cap (#1540)
 require_once dirname(__DIR__, 2) . '/workflow/includes/engine.php';
 require_once __DIR__ . '/../calendar_sync/push.php';   // scheduled work -> the owner's calendar (GH #75)
@@ -459,6 +460,7 @@ class TicketsService
             if ($newStatusId !== (int)$current['status_id']) {
                 $updates[] = 'status_id = ?';
                 $args[]    = $newStatusId;
+                if (ticketStatusSinceReady($conn)) $updates[] = 'status_changed_datetime = UTC_TIMESTAMP()';   // GH #504
                 if ($newIsClosed && !$oldIsClosed)  $updates[] = 'closed_datetime = UTC_TIMESTAMP()';
                 if (!$newIsClosed && $oldIsClosed)  $updates[] = 'closed_datetime = NULL';
                 $audits[] = ['Status', $current['status_name'], $newStatusName];

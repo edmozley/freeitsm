@@ -1063,7 +1063,14 @@ function getWatchtowerData($conn, $analystId = 0, $scope = WT_SCOPE_ALL) {
         $q->execute($weArgs);
         $wfNote = $q->fetch(PDO::FETCH_ASSOC) ?: ['n' => 0, 'last_name' => ''];
 
+        // GH #505: an access service's group change that failed - same as a dead webhook:
+        // nothing else would tell anybody the person never got (or lost) their access.
+        require_once __DIR__ . '/services/access_services.php';
+        [$accFailed, $accLast] = AccessServicesService::failedRecently($conn);
+
         $wf = [
+            'access_failed' => $accFailed,
+            'access_last'   => $accLast,
             'failed_24h'    => (int)$wfFailed,
             'aborted_24h'   => (int)$wfAborted,
             'dead_webhooks' => $wfDead,
@@ -1074,7 +1081,7 @@ function getWatchtowerData($conn, $analystId = 0, $scope = WT_SCOPE_ALL) {
                 'failures'   => (int)$r['failures'],
                 'last_error' => $r['last_error'],
             ], $wfWorst),
-            'all_clear'     => ((int)$wfFailed + (int)$wfAborted + $wfDead + (int)$wfNote['n']) === 0,
+            'all_clear'     => ((int)$wfFailed + (int)$wfAborted + $wfDead + (int)$wfNote['n'] + $accFailed) === 0,
             'available'     => true,
         ];
     } catch (Exception) {

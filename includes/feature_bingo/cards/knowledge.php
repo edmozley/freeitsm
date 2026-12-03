@@ -337,4 +337,43 @@ return [
         'link'     => 'knowledge/settings/',
         'check'    => ['setting', 'knowledge_image_max_mb', 'nonempty'],
     ],
+    [
+        // GH #469: owners are reminded when their articles are due for review.
+        'id'       => 'knowledge.review_reminders',
+        'module'   => 'knowledge',
+        'tier'     => 'recommended',
+        'category' => 'automation',
+        'title'    => 'Remind article owners when a review is due',
+        'what'     => 'Knowledge > Settings > Reviews sends each article owner one notification, daily or weekly, saying how many of their articles are due or overdue for review - and sends the articles with no owner to someone you choose.',
+        'why'      => 'A review date only helps if somebody looks at it. Without a reminder, articles go stale quietly until a reader follows an out-of-date step.',
+        'done'     => 'Review reminders are on (daily or weekly).',
+        'link'     => 'knowledge/settings/',
+        'check'    => ['setting', 'knowledge_review_reminders', 'in', ['daily', 'weekly']],
+    ],
+    [
+        // GH #481: cards and rows name the owner - the person to ask - not only the author.
+        'id'       => 'knowledge.list_shows_owner',
+        'module'   => 'knowledge',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'Show article owners in the list',
+        'what'     => 'Knowledge > Settings > Display makes article cards and rows name the owner (or the author and the owner) instead of only the author.',
+        'why'      => 'After an import every article has the same author. The owner is the person who keeps an article up to date, so it is the name a reader needs.',
+        'done'     => 'Cards and rows name the owner, or both.',
+        'link'     => 'knowledge/settings/',
+        'check'    => ['setting', 'knowledge_list_person', 'in', ['owner', 'both']],
+    ],
+    [
+        // GH #465: open, compare and restore an article's saved versions.
+        'id'       => 'knowledge.version_restored',
+        'module'   => 'knowledge',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'Put an earlier version of an article back',
+        'what'     => 'Versions, in an article\'s ... menu, lists its saved versions: open one, compare it with another to see what changed, and Restore it. Knowledge > Settings > Versions can keep a version on every save.',
+        'why'      => 'A bad edit is undone in two clicks, and you can always see who changed what an article says.',
+        'done'     => 'An earlier version of an article has been restored at least once.',
+        'link'     => 'knowledge/',
+        'check'    => ['rows', 'knowledge_audit', "action = 'version_restore'"],
+    ],
 ];

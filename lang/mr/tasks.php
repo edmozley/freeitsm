@@ -604,8 +604,6 @@ return [
         'due_tomorrow' => 'उद्या',
         'due_next_monday' => 'पुढील सोमवार',
         'due_clear' => 'मुदत तारीख नाही',
-        'mark_complete' => 'पूर्ण म्हणून चिन्हांकित करा',
-        'reopen' => 'पुन्हा उघडा',
         'log_time' => 'वेळ नोंदवा',
         'copy_link' => 'लिंक कॉपी करा',
         'link_copied' => 'लिंक कॉपी केली',

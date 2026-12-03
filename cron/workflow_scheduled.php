@@ -99,7 +99,7 @@ try {
     $partResults = [];
     $counts = workflowScheduledRun($conn, $partResults);
     $pruned = workflowPruneEmissions($conn);
-    $labels = ['expiries' => 'Contract and warranty expiry', 'planned_maintenance' => 'Planned maintenance', 'projects' => 'Project alerts'];
+    $labels = ['tickets_waiting' => 'Tickets waiting', 'expiries' => 'Contract and warranty expiry', 'planned_maintenance' => 'Planned maintenance', 'projects' => 'Project alerts'];
     foreach ($partResults as $key => $r) {
         JobRun::source($conn, $runId, 'workflow_scheduled', 'part:' . $key, $labels[$key] ?? $key, $r['ok'], $r['error']);
     }

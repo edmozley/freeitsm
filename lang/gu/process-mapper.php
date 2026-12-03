@@ -36,6 +36,7 @@ return [
         'new_process_tip' => 'નવી પ્રક્રિયા',
         'search_placeholder' => 'પ્રક્રિયાઓ શોધો…',
         'no_processes_yet' => 'હજુ સુધી કોઈ પ્રક્રિયા નથી',
+        'no_match' => 'કોઈ પ્રક્રિયા મળી નથી',
         'search_key_tip' => 'પ્રક્રિયાઓ શોધવા માટે પેજ પર ગમે ત્યાંથી / અથવા Alt+Shift+O દબાવો',
     ],
     'preview' => [
@@ -176,6 +177,10 @@ return [
         'mermaid_sub' => 'GitHub, Notion, Confluence… માટે Markdown-ફ્રેન્ડલી માર્કઅપ',
     ],
     'toast' => [
+        'deleted' => 'કાઢી નાખ્યું',
+        'delete_failed' => 'કાઢી નાખવામાં નિષ્ફળ',
+        'load_failed' => 'પ્રક્રિયા લોડ કરવામાં નિષ્ફળ',
+        'copy_failed' => 'કૉપિ નિષ્ફળ — ટેક્સ્ટ પસંદ કરેલ છે, Ctrl+C વાપરો',
         'no_process_open' => 'પહેલા પ્રક્રિયા ખોલો અથવા બનાવો',
         'saved' => 'સાચવ્યું',
         'save_failed' => 'સાચવવામાં નિષ્ફળ',
@@ -202,6 +207,13 @@ return [
         'url_cleared' => 'લિંક દૂર થઈ.',
         'url_invalid' => 'તે માન્ય URL લાગતું નથી.',
         'note_added' => 'નોંધ ઉમેરાઈ.',
+    ],
+    'tips' => [
+        'reorder' => 'ક્રમ બદલવા ઉપર/નીચે ખેંચો. પસંદ કરવા ક્લિક કરો.',
+        'resize' => 'કદ બદલવા ખેંચો',
+    ],
+    'canvas' => [
+        'empty' => 'સાઇડબારમાંથી પ્રક્રિયા પસંદ કરો અથવા નવી બનાવો',
     ],
     'annotation' => [
         'detail_title' => 'નોંધ',

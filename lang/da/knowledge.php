@@ -76,6 +76,8 @@ return [
         'email' => 'E-mail (link + PDF)',
         'copy_manually' => 'Din browser kunne ikke kopiere dette automatisk. Her er linket:',
         'pdf_picture_missing' => 'Billedet er ikke tilgængeligt',   // GH #423: a picture the PDF export could not read
+        'pdf_version' => 'Version {n}',   // GH #493
+        'pdf_page_of' => 'Side {page} af {pages}',
     ],
     'bulk' => [
         'select_title' => 'Vælg denne artikel',

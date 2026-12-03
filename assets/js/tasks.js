@@ -300,7 +300,13 @@ function taskMatchesDone(t) {
 /**
  * Hide done on or off: redraws and remembers it. GH #442: the done columns STAY on the board,
  * empty with a count of what is hidden - taking them away left nowhere to drag a card to Done.
+ * GH #460: unless Tasks -> Settings -> Archive says to drop them (hideDoneDropsColumns()).
  */
+/** GH #460: Hide done is on and the setting takes the closed columns off the board. */
+function hideDoneDropsColumns() {
+    return hideDone && window.TASK_HIDE_DONE_COLUMNS === 'drop';
+}
+
 function setHideDone(on) {
     hideDone = !!on;
     saveTaskPreference('tasks_hide_done', hideDone ? 'on' : '');
@@ -603,7 +609,9 @@ function buildBoardColumns() {
     const board = document.getElementById('boardView');
     // GH #442: every status, done ones too. Hide done empties a done column (with a count of
     // what is hidden) rather than removing it, so a card can still be dragged to Done.
-    const cols = statusList.length ? statusList : DEFAULT_STATUSES;
+    const all = statusList.length ? statusList : DEFAULT_STATUSES;
+    // GH #460: ...unless the setting drops them, for boards where they cost the open work its width.
+    const cols = hideDoneDropsColumns() ? all.filter(s => !Number(s.is_closed)) : all;
     board.innerHTML = '';
     cols.forEach(s => {
         const col = document.createElement('div');
@@ -875,6 +883,7 @@ async function dropOnAnalystColumn(taskId, targetColumn) {
  * status column with its filtered cards and count.
  */
 function renderBoard() {
+    updateHideDoneCount();   // GH #460
     if (boardGroup === 'analyst') { renderBoardByAnalyst(); return; }
     document.querySelectorAll('#boardView .board-column').forEach(col => {
         const status = col.dataset.status;
@@ -896,6 +905,20 @@ function renderBoard() {
             card.addEventListener('mousedown', e => startDrag(e, card));
         });
     });
+}
+
+/**
+ * GH #460: "Hide done (12)" - how many done tasks the board's filters let through that Hide done is
+ * hiding. Shown only when the done columns have left the board; otherwise they say it themselves.
+ */
+function updateHideDoneCount() {
+    const el = document.getElementById('hideDoneCount');
+    if (!el) return;
+    const n = hideDoneDropsColumns()
+        ? tasks.filter(t => taskIsDone(t) && taskMatchesSearch(t) && taskMatchesTag(t) && taskMatchesProject(t)
+                         && taskMatchesContractor(t) && taskMatchesStatusLink(t)).length
+        : 0;
+    el.textContent = n ? '(' + n + ')' : '';
 }
 
 /** The tasks in one status column that the board's filters let through, before Hide done. */
@@ -3371,11 +3394,13 @@ function searchTaskFollowUp() {
 function unlinkTaskFollowUp(id) { postTaskFollowUp({ action: 'unlink', follow_up_id: id }); }
 
 /**
- * Complete, from the Work view: the first closed status, through saveField() - so the
+ * Complete, from the Work view: the status flagged is_completion (Tasks -> Settings -> Statuses ->
+ * Completing a task sets, GH #495; else the first closed one), through saveField() - so the
  * same questions are asked (people involved, the completion check) as from the status box.
  */
 async function completeFromWork() {
-    const target = (statusList || []).find(s => Number(s.is_closed) === 1);
+    // GH #495: the status Tasks -> Settings -> Statuses says completing sets.
+    const target = (statusList || []).find(s => s.is_completion) || (statusList || []).find(s => Number(s.is_closed) === 1);
     if (!target) { showToast(window.t('tasks.context.no_status_for_that'), 'error'); return; }
     const id = selectedTaskId;
     await saveField('status', target.name);

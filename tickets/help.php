@@ -202,6 +202,7 @@ try {
                     <!-- Discussion #292: hiding the folder panel. -->
                     <p><?php echo t('tickets.help.inbox.folders_hide'); ?></p>
                     <p><?php echo t('tickets.help.inbox.folders_narrow'); ?></p>   <!-- GH #413 -->
+                    <p><?php echo t('tickets.help.inbox.folders_access'); ?></p>   <!-- GH #497 -->
 
                     <p><?php echo t('tickets.help.inbox.p_actions'); ?></p>
                     <p><?php echo t('tickets.help.inbox.filter_body'); ?></p>

@@ -689,6 +689,9 @@ return [
             'consumable' => [
                 'low_stock' => 'Queda poco: hora de volver a pedir',
             ],
+            'knowledge' => [
+                'review_due' => 'Artículos de conocimiento pendientes de revisión',   // GH #469
+            ],
             'catalogue_request' => [
                 'awaiting' => 'Una solicitud espera tu aprobación',
             ],
@@ -756,6 +759,9 @@ return [
             ],
             'consumable' => [
                 'low_stock' => 'Un consumible baja a su punto de pedido (a quién se avisa se elige en Activos -> Ajustes -> Consumibles)',
+            ],
+            'knowledge' => [
+                'review_due' => 'Artículos de conocimiento de los que soy responsable tienen la revisión pendiente o vencida (cuando los recordatorios están activados en Conocimiento -> Configuración -> Revisiones)',   // GH #469
             ],
             'catalogue_request' => [
                 'awaiting' => 'Una solicitud del catálogo llega a un paso de aprobación que decido yo (como su aprobador o como miembro del equipo aprobador)',

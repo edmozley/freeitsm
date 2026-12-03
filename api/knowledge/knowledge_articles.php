@@ -8,6 +8,7 @@ require_once '../../includes/functions.php';
 require_once '../../includes/tenancy.php';
 require_once '../../includes/knowledge/visibility.php';
 require_once '../../includes/knowledge/article_preview.php';
+require_once '../../includes/knowledge/review_state.php';   // GH #478 / #481
 
 header('Content-Type: application/json');
 
@@ -51,9 +52,12 @@ try {
                    a.tenant_id, a.audience, a.is_published,
                    a.folder_id, a.inherit_permissions, a.is_restricted,
                    LEFT(a.body, 300) as preview, CHAR_LENGTH(a.body) > 300 AS preview_cut,
-                   COALESCE(an.full_name, '(deleted analyst)') as author_name
+                   COALESCE(an.full_name, '(deleted analyst)') as author_name,
+                   ow.full_name AS owner_name,
+                   " . knowledgeReviewStateSql('a') . " AS review_state
             FROM knowledge_articles a
             LEFT JOIN analysts an ON an.id = a.author_id
+            LEFT JOIN analysts ow ON ow.id = a.owner_id
             WHERE 1=1";
 
     // Everything a reader is allowed to see, in one clause: lifecycle, company,

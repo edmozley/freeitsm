@@ -76,6 +76,8 @@ return [
         'email' => 'Email (σύνδεσμος + PDF)',
         'copy_manually' => 'Το πρόγραμμα περιήγησης δεν αντέγραψε αυτόματα τον σύνδεσμο. Ορίστε ο σύνδεσμος:',
         'pdf_picture_missing' => 'Η εικόνα δεν είναι διαθέσιμη',   // GH #423: a picture the PDF export could not read
+        'pdf_version' => 'Έκδοση {n}',   // GH #493
+        'pdf_page_of' => 'Σελίδα {page} από {pages}',
     ],
     'bulk' => [
         'select_title' => 'Επιλογή αυτού του άρθρου',

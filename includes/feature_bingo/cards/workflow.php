@@ -597,4 +597,29 @@ return [
         'link'     => 'workflow/',
         'check'    => ['any', [$action('branch_if'), $action('branch_switch')]],
     ],
+    [
+        'id'       => 'workflow.ticket_waiting',   // GH #504
+        'module'   => 'workflow',
+        'tier'     => 'extra',
+        'category' => 'automation',
+        'title'    => 'Remind, then close, tickets nobody answers',
+        'what'     => 'The time-based trigger "A ticket has waited a number of days in its status". One workflow per step - a reminder after 3 days in Awaiting Response, another after 7, closing with a message after 14 - and {{last_message.text}} quotes what the analyst last asked. An answer from the requester starts the wait again.',
+        'why'      => 'Tickets waiting on the requester stop piling up in the queue, and nobody has to chase them by hand.',
+        'done'     => 'At least one active workflow uses the trigger "A ticket has waited a number of days in its status".',
+        'link'     => 'workflow/',
+        'check'    => $trigger("trigger_event = 'ticket.waiting'"),
+    ],
+    // GH #502: Send an email to a team.
+    [
+        'id'       => 'workflow.team_email',
+        'module'   => 'workflow',
+        'tier'     => 'extra',
+        'category' => 'automation',
+        'title'    => 'Tell a team by email',
+        'what'     => 'Send an email with Also send to a team - the ticket\'s team or one you choose - as one email to everyone or one each. Put it on "A ticket is created" and a queue hears about new work as it arrives.',
+        'why'      => 'People who live in their inbox hear about a new ticket without watching FreeITSM. A send that fails is never silent: the others still get theirs and the run says who missed out.',
+        'done'     => 'At least one active workflow emails a team.',
+        'link'     => 'workflow/',
+        'check'    => $trigger("actions LIKE '%\"team_mode\":\"ticket\"%' OR actions LIKE '%\"team_mode\":\"team\"%'"),
+    ],
 ];

@@ -36,6 +36,7 @@ return [
         'new_process_tip' => 'Nouveau processus',
         'search_placeholder' => 'Rechercher des processus…',
         'no_processes_yet' => 'Aucun processus',
+        'no_match' => 'Aucun processus trouvé',
         'search_key_tip' => 'Appuyez sur / ou Alt+Maj+O depuis n\'importe où sur la page pour rechercher des processus',
     ],
     'preview' => [
@@ -176,6 +177,10 @@ return [
         'mermaid_sub' => 'Balisage compatible Markdown pour GitHub, Notion, Confluence…',
     ],
     'toast' => [
+        'deleted' => 'Supprimé',
+        'delete_failed' => 'Échec de la suppression',
+        'load_failed' => 'Échec du chargement du processus',
+        'copy_failed' => 'Échec de la copie — texte sélectionné, utilisez Ctrl+C',
         'no_process_open' => 'Ouvrez ou créez d\'abord un processus',
         'saved' => 'Enregistré',
         'save_failed' => 'Échec de l\'enregistrement',
@@ -202,6 +207,13 @@ return [
         'url_cleared' => 'Lien supprimé.',
         'url_invalid' => 'Cela ne ressemble pas à une URL valide.',
         'note_added' => 'Note ajoutée.',
+    ],
+    'tips' => [
+        'reorder' => 'Faites glisser vers le haut ou le bas pour réorganiser. Cliquez pour sélectionner.',
+        'resize' => 'Faites glisser pour redimensionner',
+    ],
+    'canvas' => [
+        'empty' => 'Sélectionnez un processus dans la barre latérale ou créez-en un nouveau',
     ],
     'annotation' => [
         'detail_title' => 'Note',

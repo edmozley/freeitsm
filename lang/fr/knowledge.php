@@ -76,6 +76,8 @@ return [
         'email' => 'E-mail (lien + PDF)',
         'copy_manually' => 'Votre navigateur n\'a pas pu copier ceci automatiquement. Voici le lien :',
         'pdf_picture_missing' => 'Image non disponible',   // GH #423: a picture the PDF export could not read
+        'pdf_version' => 'Version {n}',   // GH #493
+        'pdf_page_of' => 'Page {page} sur {pages}',
     ],
     'bulk' => [
         'select_title' => 'Sélectionner cet article',
