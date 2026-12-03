@@ -604,8 +604,6 @@ Completare comunque l\'attività? Verrà registrato nella cronologia dell\'attiv
         'due_tomorrow' => 'Domani',
         'due_next_monday' => 'Lunedì prossimo',
         'due_clear' => 'Nessuna scadenza',
-        'mark_complete' => 'Segna come completata',
-        'reopen' => 'Riapri',
         'log_time' => 'Registra tempo',
         'copy_link' => 'Copia link',
         'link_copied' => 'Link copiato',

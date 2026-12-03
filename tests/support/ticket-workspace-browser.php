@@ -145,11 +145,17 @@ try {
     // them: a virtual-time --dump-dom run never advances them and the checks
     // stall. So the browser runs in real time and is asked for the result over
     // its DevTools socket.
+    // TRAP: match the page WITHOUT its query and hash. A page under test may rewrite its own address
+    // (Knowledge's syncArticleUrl adds ?folder=), and on a slow first DevTools answer (~60s on some
+    // Windows machines) it has done so before the first lookup - an exact match then never succeeds
+    // and the run hangs. Each lookup also gets a short timeout instead of PHP's 60s default.
     $page = null;
+    $bare = static fn(string $url): string => (string)strtok($url, '?#');
+    $listContext = stream_context_create(['http' => ['timeout' => 3]]);
     for ($i = 0; $i < 50 && !$page; $i++) {
-        $list = @file_get_contents('http://127.0.0.1:' . $debugPort . '/json/list');
+        $list = @file_get_contents('http://127.0.0.1:' . $debugPort . '/json/list', false, $listContext);
         foreach ((array)json_decode((string)$list, true) as $p) {
-            if (($p['type'] ?? '') === 'page' && ($p['url'] ?? '') === $startUrl) { $page = $p; break; }
+            if (($p['type'] ?? '') === 'page' && $bare($p['url'] ?? '') === $bare($startUrl)) { $page = $p; break; }
         }
         if (!$page) usleep(100000);
     }

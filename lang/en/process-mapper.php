@@ -37,6 +37,7 @@ return [
         'new_process_tip'    => 'New process',
         'search_placeholder' => 'Search processes...',
         'no_processes_yet'   => 'No processes yet',
+        'no_match' => 'No processes found',
         'search_key_tip'     => 'Press / or Alt+Shift+O from anywhere on the page to search processes',
     ],
 
@@ -188,6 +189,10 @@ return [
     ],
 
     'toast' => [
+        'deleted' => 'Deleted',
+        'delete_failed' => 'Failed to delete',
+        'load_failed' => 'Failed to load process',
+        'copy_failed' => 'Copy failed — text selected, use Ctrl+C',
         'no_process_open'       => 'Open or create a process first',
         'saved'                 => 'Saved',
         'save_failed'           => 'Failed to save',
@@ -214,6 +219,15 @@ return [
         'url_cleared'           => 'Link removed.',
         'url_invalid'           => 'That doesn\'t look like a valid URL.',
         'note_added'            => 'Note added.',
+    ],
+
+    'tips' => [
+        'reorder' => 'Drag up/down to reorder. Click to select.',
+        'resize' => 'Drag to resize',
+    ],
+
+    'canvas' => [
+        'empty' => 'Select a process from the sidebar or create a new one',
     ],
 
     'annotation' => [

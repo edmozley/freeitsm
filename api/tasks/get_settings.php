@@ -59,6 +59,7 @@ try {
     // GH #442: days after completion a task archives itself (0 = never) - the same reading as the board.
     require_once '../../includes/task_archive.php';
     $settings['archive_after_days'] = (string)taskArchiveDays($conn);
+    $settings['hide_done_columns']  = taskHideDoneColumns($conn);   // GH #460
     // Repeating task evidence (#181) - each defaults to the forgiving choice.
     $settings['evidence_completed_checklist'] = ($settings['evidence_completed_checklist'] ?? '') === 'refuse' ? 'refuse' : 'allow';
     $settings['evidence_delete_occurrence']   = ($settings['evidence_delete_occurrence'] ?? '') === 'refuse' ? 'refuse' : 'allow';
@@ -71,6 +72,9 @@ try {
         "SELECT id, name FROM task_statuses WHERE is_closed = 1 AND is_active = 1 ORDER BY display_order, id"
     )->fetchAll(PDO::FETCH_ASSOC);
     $settings['evidence_skip_status_effective'] = TasksService::skipStatusId($conn);
+    // GH #495: the status "complete" sets - chosen, or the first closed one.
+    $settings['complete_status_id']        = (string)($settings['complete_status_id'] ?? '');
+    $settings['complete_status_effective'] = TasksService::completeStatusId($conn);
 
     // card_fields — which extras show on board cards. Stored as JSON;
     // always returned as a complete object so callers needn't merge defaults.

@@ -604,8 +604,6 @@ return [
         'due_tomorrow' => 'कल',
         'due_next_monday' => 'अगला सोमवार',
         'due_clear' => 'कोई नियत तिथि नहीं',
-        'mark_complete' => 'पूर्ण चिह्नित करें',
-        'reopen' => 'पुनः खोलें',
         'log_time' => 'समय दर्ज करें',
         'copy_link' => 'लिंक कॉपी करें',
         'link_copied' => 'लिंक कॉपी हो गया',

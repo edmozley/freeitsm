@@ -529,4 +529,43 @@ return [
         'link'     => 'tasks/help.php#archive',
         'check'    => ['rows', 'tasks', "archived_datetime IS NOT NULL"],
     ],
+    // GH #495: which closed status one-click completion uses.
+    [
+        'id'       => 'tasks.complete_status',
+        'module'   => 'tasks',
+        'tier'     => 'extra',
+        'category' => 'productivity',
+        'title'    => 'Choose what Complete means',
+        'what'     => 'Tasks → Settings → Statuses → Completing a task sets: the status the Work view\'s Complete button and a subtask\'s tick box use.',
+        'why'      => 'Without it they take the first closed status in the list - move Cancelled above Done and one-click completion would cancel tasks.',
+        'done'     => 'A status is chosen for Completing a task sets.',
+        'link'     => 'tasks/settings/?tab=statuses',
+        'check'    => ['setting', 'tasks_complete_status_id', 'nonempty'],
+    ],
+    // GH #460: Hide done can take the empty closed columns off the board.
+    [
+        'id'       => 'tasks.hide_done_columns',
+        'module'   => 'tasks',
+        'tier'     => 'extra',
+        'category' => 'productivity',
+        'title'    => 'Give the open work the whole board',
+        'what'     => 'Tasks → Settings → Archive → With Hide done on, the Done and Cancelled columns → Leave the board. Hide done then drops the empty columns, and the hidden count shows beside the switch.',
+        'why'      => 'Two empty closed columns can take a third of the board\'s width - room the open work needs.',
+        'done'     => 'Hide done takes the closed columns off the board.',
+        'link'     => 'tasks/settings/?tab=archive',
+        'check'    => ['setting', 'tasks_hide_done_columns', 'eq', 'drop'],
+    ],
+    // GH #438 / PR #457: a task's history over the REST API.
+    [
+        'id'       => 'tasks.history_api',
+        'module'   => 'tasks',
+        'tier'     => 'extra',
+        'category' => 'insight',
+        'title'    => 'Read a task\'s history from another system',
+        'what'     => 'GET /api/v1/tasks/{id}/history returns what a task\'s History tab shows, for an API key with the Task history permission.',
+        'why'      => 'A reporting tool or an audit export can see who changed a task, and when, without anybody copying it out by hand.',
+        'done'     => 'An active API key may read task history.',
+        'link'     => 'system/api/',
+        'check'    => ['rows', 'api_keys', "active = 1 AND permissions LIKE '%task_history%'"],
+    ],
 ];

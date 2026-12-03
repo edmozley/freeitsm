@@ -16,7 +16,7 @@ $root = dirname(__DIR__);
 $source = file_get_contents($root . '/assets/js/knowledge.js');
 if ($source === false) throw new RuntimeException('Cannot read the Knowledge script.');
 $code = '';
-foreach (['renderDetailsLayout', 'renderTreeLayout', 'folderChildren', 'renderFolderTree',
+foreach (['renderDetailsLayout', 'renderTreeLayout', 'folderChildren', 'folderTotal', 'renderFolderTree',
           'renderFolderRows', 'renderArticleList', 'escapeHtml', 'jsAttr'] as $name) {
     // Top-level closing braces delimit the existing renderers, not copies of their logic.
     if (!preg_match('/^function ' . preg_quote($name, '/') . '\([^\n]*\).*?^\}/ms', $source, $match)) {
@@ -34,7 +34,7 @@ window.t = key => key;
 let activeFolder = '', kbLayout = 'cards', kbArticlesLoaded = true, kbCanManagePerms = false;
 let kbDetailsSort = {col: 'title', dir: 1};
 const kbSelectBox = () => '', kbRowIsShortcut = () => false, formatDate = () => '';
-const renderCardTags = () => '', kbFolderLabel = () => '';
+const renderCardTags = () => '', kbFolderLabel = () => '', kbListIsMixed = () => false, kbStateBadges = () => '', kbCardPerson = () => '', kbTreeCollapsed = new Set();
 const renderBreadcrumb = () => {}, kbRenderSelection = () => {};
 const cases = [
     {label: 'inherited restricted', inherits: 1, restricted: 1, own: false},

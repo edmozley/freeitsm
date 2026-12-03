@@ -112,6 +112,31 @@ try {
         }
     }
 
+    // GH #505: Directory writes - their OWN app registration, never the import's or the
+    // sign-in one: GroupMember.ReadWrite.All can change almost any group in the tenant.
+    // Only once Database Verification has added the columns, and only when sent.
+    if (array_key_exists('graph_write_enabled', $row) && array_key_exists('graph_write_enabled', $data)) {
+        $wEnabled = !empty($data['graph_write_enabled']) ? 1 : 0;
+        $wClient  = trim((string)($data['graph_write_client_id'] ?? ''));
+        $wSecret  = (string)($data['graph_write_client_secret'] ?? '');
+        if ($wClient !== '' && !entraIsGuid($wClient)) bail('The directory-writes application (client) id is a GUID, from the app registration\'s Overview page.');
+        $importApp = $clientId !== '' ? $clientId : trim((string)$row['client_id']);
+        if ($wClient !== '' && (strcasecmp($wClient, $importApp) === 0 || strcasecmp($wClient, trim((string)$row['client_id'])) === 0)) {
+            bail('Use a separate app registration for directory writes, not the one that signs people in or reads the directory. Changing group membership needs a far stronger permission, and it should sit on an app used for nothing else.');
+        }
+        $cols['graph_write_enabled']   = $wEnabled;
+        $cols['graph_write_client_id'] = $wClient !== '' ? $wClient : null;
+        if (!isMaskedNoChangeValue($wSecret)) {
+            $cols['graph_write_client_secret'] = encryptValue($wSecret);
+        } elseif ($wClient === '') {
+            $cols['graph_write_client_secret'] = null;
+        }
+        $haveSecret = !isMaskedNoChangeValue($wSecret) || ((string)$row['graph_write_client_secret'] !== '' && strcasecmp(trim((string)$row['graph_write_client_id']), $wClient) === 0);
+        if ($wEnabled && ($wClient === '' || !$haveSecret)) {
+            bail('To change group membership, give the client id and secret of the directory-writes app registration.');
+        }
+    }
+
     if ($enabled) {
         // Resolve now so a multi-tenant issuer without a tenant id is caught at save.
         try { entraConfig(array_merge($row, $cols)); } catch (Throwable $e) { bail(entraErrorForAdmin($e, 'save_entra_sync')); }

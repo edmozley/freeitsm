@@ -36,7 +36,7 @@ $html = '<!doctype html><html><body><div class="knowledge-container">'
     . '<button id="recycleBinToggle"></button><h2 id="articleListHeader"></h2>'
     . '</div><pre id="result">RUNNING</pre><script>'
     . 'let activeFolder="3", currentArticle={id:7}, isRecycleBinView=false, articleEditor=null, activeTagFilters=[1], kbArticlesLoaded=true, loads=[];'
-    . 'window.t=k=>k; const kbEditorIsFullScreen=()=>false;'
+    . 'window.t=k=>k; const kbEditorIsFullScreen=()=>false, kbHighlightSidebarFolder=()=>{};'
     . 'function loadArticles(search, tags){ loads.push([search, tags]); }'
     . $code . '</script>' . <<<'HTML'
 <script>

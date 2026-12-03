@@ -119,11 +119,29 @@ function formsHelpTopics(): array
                 'person'   => 'A person decides',
                 'team'     => 'A team decides',
                 'steps'    => 'More than one step',          // GH #160
-                'people'   => 'The manager or a cost centre owner',   // GH #160 C2
+                'people'   => 'The manager, a cost centre owner or an access service owner',   // GH #160 C2, #505
                 'nobody'   => 'If nobody can decide',
                 'chains'   => 'Approval chains',
                 'inbox'    => 'The approvals inbox',
                 'admins'   => 'When an administrator steps in',
+            ],
+        ],
+        // GH #505: an approved request adds the person to a directory group.
+        'access-services' => [
+            'title' => 'Access services',
+            'sub'   => 'An approved request adds the person to a group - in Entra ID, or as a task for your team - and FreeITSM keeps the record of who has what.',
+            'blurb' => 'Owners, groups and how each is changed, Directory writes, Give access to, the owner as an approver, the Members window and failures.',
+            'sections' => [
+                'what'      => 'What an access service is',
+                'setup'     => 'Setting one up',
+                'how'       => 'How a group is changed',
+                'writes'    => 'Turning on Directory writes',
+                'item'      => 'Giving access from a catalogue item',
+                'members'   => 'Who has it - the Members window',
+                'directory' => 'Compared with the directory',
+                'failures'  => 'When a change fails',
+                'who'       => 'Who can manage access services',
+                'next'      => 'Coming next',
             ],
         ],
         'catalogue' => [

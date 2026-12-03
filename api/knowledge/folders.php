@@ -40,8 +40,11 @@ if ($method === 'GET') {
     $action = $input['action'] ?? '';
 }
 
+// Buffer the response until folder/destination locks and their writes have committed.
+ob_start();
 try {
     $conn = connectToDatabase();
+    if ($method !== 'GET') $conn->beginTransaction();
 
     switch ($action) {
         case 'list':   handleList($conn, $analystId); break;
@@ -56,9 +59,16 @@ try {
         default:
             echo json_encode(['success' => false, 'error' => 'Invalid action']);
     }
+    if ($conn->inTransaction()) $conn->commit();
+    $response = ob_get_clean();
+    echo $response;
 } catch (ServiceError $e) {
+    ob_end_clean();
+    if (isset($conn) && $conn->inTransaction()) $conn->rollBack();
     echo json_encode(['success' => false, 'error' => $e->getMessage()]);
 } catch (Throwable $e) {
+    ob_end_clean();
+    if (isset($conn) && $conn->inTransaction()) $conn->rollBack();
     error_log('[Knowledge access] ' . $e->getMessage());
     echo json_encode(['success' => false, 'error' => 'The Knowledge operation could not be completed.']);
 }
@@ -82,7 +92,7 @@ function handleList(PDO $conn, int $analystId): void
 
     $rows = $conn->query(
         "SELECT id, parent_id, name, is_restricted, inherit_permissions, owner_id, tenant_id
-           FROM knowledge_folders ORDER BY name"
+           FROM knowledge_folders WHERE 1 = 1" . knowledgeLiveFolderSql($conn) . " ORDER BY name"
     )->fetchAll(PDO::FETCH_ASSOC);
 
     // Counts for every folder in one query rather than one query per folder.
@@ -148,11 +158,10 @@ function requireFolderAccess(PDO $conn, int $analystId, ?int $folderId): void
 {
     if ($folderId === null) return;   // the root: everyone has it
     $viewer = KnowledgeViewer::forAnalyst($conn, $analystId);
-    $exists = $conn->prepare("SELECT 1 FROM knowledge_folders WHERE id = ?");
+    $exists = $conn->prepare("SELECT 1 FROM knowledge_folders WHERE id = ?" . knowledgeLiveFolderSql($conn) . ($conn->inTransaction() ? " FOR UPDATE" : ""));
     $exists->execute([$folderId]);
     if (!$exists->fetchColumn() || !knowledgeFolderIsReadable($conn, $viewer, $folderId)) {
-        echo json_encode(['success' => false, 'error' => 'Folder not found']);
-        exit;
+        throw new ServiceError('not_found', 'not_found', 'Folder not found');
     }
 }
 
@@ -232,42 +241,10 @@ function handleMove(PDO $conn, int $analystId, array $in): void
     echo json_encode(['success' => true]);
 }
 
-/**
- * Delete a folder.
- *
- * ⚠️ REFUSES WHILE IT HOLDS ANYTHING. Deleting a folder full of documents would
- * either destroy them or orphan them, and neither is something to do on one
- * click. Empty it first — which is a decision about the documents, made
- * deliberately, rather than a side effect of tidying the tree.
- *
- * @param array $in  the decoded JSON request: id of the folder to delete
- */
+/** Remove an empty folder from browsing while retaining recycled articles and their rules. */
 function handleDelete(PDO $conn, int $analystId, array $in): void
 {
-    $id = (int)($in['id'] ?? 0);
-    if (!$id) { echo json_encode(['success' => false, 'error' => 'A folder is required']); return; }
-    requireFolderAccess($conn, $analystId, $id);
-
-    $st = $conn->prepare("SELECT COUNT(*) FROM knowledge_articles WHERE folder_id = ?");
-    $st->execute([$id]);
-    if ((int)$st->fetchColumn() > 0) {
-        echo json_encode(['success' => false, 'error' => 'That folder still has articles in it. Move them out first.']);
-        return;
-    }
-    $st = $conn->prepare("SELECT COUNT(*) FROM knowledge_folders WHERE parent_id = ?");
-    $st->execute([$id]);
-    if ((int)$st->fetchColumn() > 0) {
-        echo json_encode(['success' => false, 'error' => 'That folder still has subfolders in it. Move or delete them first.']);
-        return;
-    }
-
-    // The access rows go with it. They name an object that will not exist, and a
-    // later folder reusing the id would silently inherit somebody else's rules.
-    $conn->prepare("DELETE FROM knowledge_acl WHERE object_type = 'folder' AND object_id = ?")->execute([$id]);
-    $conn->prepare("DELETE FROM knowledge_folders WHERE id = ?")->execute([$id]);
-
-    knowledgeAclResetCaches();
-    knowledgeAudit($conn, 'folder', $id, 'delete', $analystId, null);
+    KnowledgeTransferService::deleteFolder($conn, ActorContext::fromSession($conn), (int)($in['id'] ?? 0));
     echo json_encode(['success' => true]);
 }
 
@@ -407,7 +384,7 @@ function handleExceptions(PDO $conn, int $analystId): void
         "SELECT f.id, f.name, f.is_restricted,
                 (SELECT COUNT(*) FROM knowledge_acl a WHERE a.object_type = 'folder' AND a.object_id = f.id) AS entries
            FROM knowledge_folders f
-          WHERE f.inherit_permissions = 0
+          WHERE f.inherit_permissions = 0" . knowledgeLiveFolderSql($conn, 'f') . "
           ORDER BY f.name"
     );
     foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {

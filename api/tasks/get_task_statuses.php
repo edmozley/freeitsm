@@ -25,7 +25,12 @@ try {
     $stmt->execute();
     $statuses = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+    // GH #495: the one closed status that "complete" sets - the Work view's Complete button
+    // and a subtask's tick box pick it by this flag rather than by the order of the list.
+    require_once '../../includes/services/tasks.php';
+    $completeId = TasksService::completeStatusId($conn);
     foreach ($statuses as &$s) {
+        $s['is_completion'] = $completeId !== null && (int)$s['id'] === $completeId;
         $s['is_closed']  = (bool)$s['is_closed'];
         $s['is_default'] = (bool)$s['is_default'];
         $s['is_active']  = (bool)$s['is_active'];

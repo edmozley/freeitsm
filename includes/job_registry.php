@@ -59,6 +59,17 @@ function jobNeedOne(PDO $conn, string $sql, array $args = []): bool
     }
 }
 
+/** True while offline copies of Files are on the server (Files -> Make available offline). */
+function jobOfflineCopiesLeft(PDO $conn): bool
+{
+    try {
+        require_once __DIR__ . '/files/offline.php';
+        return filesOfflineHasAnyCopy($conn);
+    } catch (Throwable $e) {
+        throw new JobHealthUnknown('requirement', 0, $e);
+    }
+}
+
 /** The source keys a query returns, prefixed; empty when its table does not exist. Throws on any other failure. */
 function jobSourceKeys(PDO $conn, string $prefix, string $sql): array
 {
@@ -139,11 +150,11 @@ function jobRegistry(): array
         'workflow_scheduled' => [
             'command' => 'php cron/workflow_scheduled.php', 'web' => true,
             'interval' => 5, 'grace' => 60, 'max_runtime' => 10,
-            'needed'  => fn(PDO $c) => jobNeedOne($c, "SELECT 1 FROM workflows WHERE is_active = 1 AND trigger_event IN ('contract.expiring','asset.warranty_expiring') LIMIT 1")
+            'needed'  => fn(PDO $c) => jobNeedOne($c, "SELECT 1 FROM workflows WHERE is_active = 1 AND trigger_event IN ('contract.expiring','asset.warranty_expiring','ticket.waiting') LIMIT 1")
                                      || jobNeedOne($c, "SELECT 1 FROM status_planned WHERE state = 'scheduled' LIMIT 1")
                                      || jobNeedOne($c, "SELECT 1 FROM projects LIMIT 1"),
-            // Its three parts, each its own source so one failing part is named.
-            'sources' => fn(PDO $c) => ['part:expiries', 'part:planned_maintenance', 'part:projects'],
+            // Its parts, each its own source so one failing part is named.
+            'sources' => fn(PDO $c) => ['part:tickets_waiting', 'part:expiries', 'part:planned_maintenance', 'part:projects'],
         ],
         'integration_poll' => [
             'command' => 'php cron/integration_poll.php', 'web' => true,
@@ -232,6 +243,26 @@ function jobRegistry(): array
             'interval' => 1440, 'grace' => 360, 'max_runtime' => 1440,
             'needed'  => fn(PDO $c) => jobBackupScheduledToday($c),
         ],
+        // Files offline copies: makes the server copies "Make available offline" asks for,
+        // removes those nothing covers. Needed while something is marked, while copies are
+        // recorded or left on disk, or while an old storage folder (proved to be another
+        // place) still holds copies to delete.
+        'files_offline_sync' => [
+            'command' => 'php cron/files_offline_sync.php', 'web' => false,
+            'interval' => 5, 'grace' => 15, 'max_runtime' => 15,
+            // Marks only matter while Files is (or is moving) in S3; copies left are tidied whatever.
+            'needed'  => fn(PDO $c) => (jobNeedOne($c, "SELECT 1 FROM files_offline LIMIT 1")
+                                        && (jobSettingStrict($c, 'files_storage_driver') === 's3' || jobSettingStrict($c, 'files_storage_previous') !== ''))
+                                     || jobNeedOne($c, "SELECT 1 FROM files_offline_copies LIMIT 1")
+                                     || str_contains(jobSettingStrict($c, 'files_offline_old_roots'), '"proven":true')
+                                     || jobOfflineCopiesLeft($c),
+        ],
+        // GH #469: one reminder per article owner when reviews are due (Knowledge -> Settings -> Reviews).
+        'knowledge_review_reminders' => [
+            'command' => 'php cron/knowledge_review_reminders.php', 'web' => false,
+            'interval' => 1440, 'grace' => 360, 'max_runtime' => 5,
+            'needed'  => fn(PDO $c) => in_array(jobSettingStrict($c, 'knowledge_review_reminders'), ['daily', 'weekly'], true),
+        ],
         'lms_reminders' => [
             'command' => 'php cron/lms_reminders.php', 'web' => true,
             'interval' => 1440, 'grace' => 360, 'max_runtime' => 10,
@@ -289,7 +320,7 @@ function jobRegistry(): array
     // GH #217. A job whose module is switched off for the install is not needed:
     // it skips by design, and health must not call that overdue.
     $jobModules = [
-        'lms_reminders' => 'lms', 'domains' => 'domains', 'task_recurrence' => 'tasks',
+        'lms_reminders' => 'lms', 'knowledge_review_reminders' => 'knowledge', 'domains' => 'domains', 'task_recurrence' => 'tasks',
         'webhook_deliveries' => 'workflow', 'proxmox_sync' => 'assets', 'vcloud_sync' => 'assets',
         'intune_sync' => 'assets', 'intune_app_sync' => 'assets', 'virt_watch' => 'assets',
         'sla_breach' => 'sla',   // a Tickets feature (slice 2)

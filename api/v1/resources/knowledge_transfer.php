@@ -59,7 +59,7 @@ function apiKnowledgeFoldersList(PDO $conn, array $apiKey, array $params, array 
         $ctx = ActorContext::fromApiKey($apiKey);
         KnowledgeTransferService::requireActor($conn, $ctx, false);
         $out = [];
-        foreach ($conn->query('SELECT id FROM knowledge_folders ORDER BY id')->fetchAll(PDO::FETCH_COLUMN) as $id) {
+        foreach ($conn->query('SELECT id FROM knowledge_folders WHERE 1 = 1' . knowledgeLiveFolderSql($conn) . ' ORDER BY id')->fetchAll(PDO::FETCH_COLUMN) as $id) {
             try { $out[] = apiKnowledgeFolderData($conn, $ctx, (int)$id); }
             catch (ServiceError $e) { if ($e->kind !== 'not_found') throw $e; }
         }

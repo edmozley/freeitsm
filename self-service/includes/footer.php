@@ -10,6 +10,8 @@
  *                  so window.t() and API_BASE are already available to it.
  *   $pageData    — page-specific VALUES for that JS, as an array. Emitted as
  *                  window.PAGE, JSON-encoded.
+ *   $needsPictureViewer — true to load the Files viewer and assets/js/article-pictures.js,
+ *                  so an article's pictures open enlarged (GH #474, Help Centre).
  *   $needsRecorder — true to load assets/js/screen-recorder.js. Pair it with
  *                  `require __DIR__ . '/includes/record-modal.php';` in the
  *                  markup; the script binds to that partial's element ids.
@@ -53,6 +55,16 @@ $pageData    = $pageData ?? [];
     <script src="../assets/js/money.js?v=1"></script>
     <script src="../assets/js/form-logic.js?v=11"></script>
     <script src="../assets/js/form-render.js?v=3"></script>
+    <?php endif; ?>
+    <?php if (!empty($needsPictureViewer)): ?>
+    <!-- GH #474: pictures in a Help Centre article open enlarged in the same viewer analysts
+         use (assets/js/article-pictures.js). Only pictures: the viewer is handed the article's
+         own image addresses, never a Files token. -->
+    <link rel="stylesheet" href="../assets/css/float-window.css?v=3">
+    <script src="../assets/js/float-window.js?v=3"></script>
+    <script src="../assets/js/files-icons.js?v=4"></script>
+    <script src="../assets/js/files-viewer.js?v=13"></script>
+    <script src="../assets/js/article-pictures.js?v=1"></script>
     <?php endif; ?>
     <?php if (!empty($needsRecorder)): ?>
     <!-- Screen recording, for the pages that offer it (raising a ticket and

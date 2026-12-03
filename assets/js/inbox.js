@@ -430,9 +430,12 @@ let analystsMultiCompany = false;   // GH #176: set by loadAnalysts()
  * @param {?number} keepId  always kept - the current owner, so a dropdown never loses its value
  */
 function assignableAnalysts(tickets, keepId) {
-    if (!analystsMultiCompany) return analysts;
+    // GH #497: never offer someone who cannot open Tickets (a manager given Forms only,
+    // to approve) - a ticket given to them could not be worked. The server decides.
+    const canWork = analysts.filter(a => (keepId != null && a.id == keepId) || a.can_use_tickets !== false);
+    if (!analystsMultiCompany) return canWork;
     const companies = [...new Set((tickets || []).map(ticketCompanyId).filter(id => id != null))];
-    return analysts.filter(a => (keepId != null && a.id == keepId)
+    return canWork.filter(a => (keepId != null && a.id == keepId)
         || !Array.isArray(a.accessible_tenant_ids)
         || companies.every(c => a.accessible_tenant_ids.includes(c)));
 }
@@ -1403,6 +1406,7 @@ function renderFolders() {
                     <div class="folder-name">
                         <span class="folder-icon">${isMe ? '🙋' : '👤'}</span>
                         <span>${escapeHtml(analystFolderLabel(an))}</span>
+                        ${an.no_tickets_access ? `<span class="folder-warn" title="${escapeHtml(t('tickets.folders.no_access_hint'))}">${escapeHtml(t('tickets.folders.no_access'))}</span>` : ''}
                     </div>
                     <span class="folder-count">${an.count}</span>
                 </div>

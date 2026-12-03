@@ -43,7 +43,7 @@ $translationNamespaces = ['common', 'forms'];
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/inbox.css?v=97">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/forms.css?v=<?= time() ?>">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/forms-approval-steps.css?v=2">
-    <script src="<?php echo BASE_URL; ?>assets/js/forms-approval-steps.js?v=4"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/forms-approval-steps.js?v=5"></script>
     <style>
         /* Module accent (teal). */
         body { --accent: var(--forms-accent, #00897b); --accent-hover: var(--forms-accent-hover, #00695c); }

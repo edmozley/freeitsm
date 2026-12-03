@@ -188,7 +188,7 @@ return [
         'settings_tip' => 'Halten Sie Ihre Kategorieliste übersichtlich. Zu viele Kategorien können die Seitenleiste unübersichtlich machen und die Farbkennzeichnung schwerer lesbar. Streben Sie 5&ndash;10 klar definierte Kategorien an, die die Anforderungen Ihres Teams abdecken.',
         'tips_heading' => 'Schnelltipps',
         'tips_maintenance_title' => 'Wartungsfenster',
-        'tips_maintenance_desc' => 'Erstellen Sie ganztägige Termine oder zeitlich festgelegte Blöcke für geplante Wartungen. Geben Sie die betroffenen Systeme in der Beschreibung an, damit Analysten schnell prüfen können, ob ein Ausfall zu erwarten ist.',
+        'tips_maintenance_desc' => 'Erstellen Sie ganztägige Termine oder zeitlich festgelegte Blöcke für geplante Wartungen. Geben Sie die betroffenen Systeme in der Beschreibung an, damit Agenten schnell prüfen können, ob ein Ausfall zu erwarten ist.',
         'tips_certificates_title' => 'Zertifikatsverlängerungen',
         'tips_certificates_desc' => 'Fügen Sie 30 Tage vor Ablauf jedes Zertifikats einen Termin hinzu. So hat Ihr Team genügend Vorlaufzeit zur Erneuerung, ohne einen Ausfall durch ein abgelaufenes Zertifikat zu riskieren.',
         'tips_contracts_title' => 'Vertragsverfolgung',

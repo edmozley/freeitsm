@@ -101,7 +101,9 @@ function reopenTicketForCustomerReply(PDO $conn, int $ticketId): bool {
         // count as closed everywhere that reads closed_datetime - reports, and
         // the chat lookup, which would open a NEW ticket for the customer's
         // next message rather than continue the one just reopened.
-        $conn->prepare("UPDATE tickets SET status_id = ?, closed_datetime = NULL, updated_datetime = UTC_TIMESTAMP() WHERE id = ?")
+        require_once __DIR__ . '/ticket_status_since.php';
+        $since = ticketStatusSinceReady($conn) ? ', status_changed_datetime = UTC_TIMESTAMP()' : '';   // GH #504
+        $conn->prepare("UPDATE tickets SET status_id = ?, closed_datetime = NULL, updated_datetime = UTC_TIMESTAMP(){$since} WHERE id = ?")
              ->execute([(int)$openId, $ticketId]);
         return true;
     } catch (Exception $e) {

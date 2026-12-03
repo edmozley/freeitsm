@@ -1382,3 +1382,11 @@
 /* A row icon that is currently "on" — the same treatment the portal toggle
    uses, so the two read as the same kind of state. */
 .ft-action-btn.is-on { color: var(--info-accent, #0284c7); }
+
+/* GH #505: "Give access to" in the When approved section. */
+.fa-access { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin: 0 0 12px; padding: 10px 12px;
+    border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); }
+.fa-access label { font-weight: 600; font-size: var(--font-size-md); color: var(--text); }
+.fa-access select { padding: 6px 10px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface);
+    color: var(--text); font-size: var(--font-size-md); min-width: 240px; }
+.fa-access .fa-note { flex-basis: 100%; margin: 0; }

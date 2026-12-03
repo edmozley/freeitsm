@@ -730,8 +730,6 @@ return [
         'due_tomorrow'    => 'Tomorrow',
         'due_next_monday' => 'Next Monday',
         'due_clear'       => 'No due date',
-        'mark_complete'   => 'Mark complete',
-        'reopen'          => 'Reopen',
         'log_time'        => 'Log time',
         'copy_link'       => 'Copy link',
         'link_copied'     => 'Link copied',
@@ -822,6 +820,11 @@ return [
         'archive_after_name' => 'Archive done tasks automatically',
         'archive_never'      => 'Never',
         'archive_days'       => 'After {days} days',
+        // GH #460
+        'hide_done_columns_name' => 'With Hide done on, the Done and Cancelled columns',
+        'hide_done_columns_keep' => 'Stay on the board, empty, so a card can be dragged to them',
+        'hide_done_columns_drop' => 'Leave the board, so the open work has the room',
+        'hide_done_columns_desc' => 'For everyone. When they leave the board, the number of hidden tasks shows beside Hide done, and a task can still be finished from its right-click menu (Status) or its panel.',
         'archive_after_desc' => 'Counted from when the task was finished. Anyone can also archive a done task at once, from its right-click menu or the archive button on a Done column. Reopening a task brings it back.',
         'tab_time'       => 'Time',
         'time_heading'   => 'Time on tasks',
@@ -868,6 +871,10 @@ return [
         'evidence_delete_allow'     => 'Allowed, and kept as Removed',
         'evidence_delete_refuse'    => 'Not allowed - skip it instead',
         'evidence_delete_desc'      => 'Allowed, a frozen copy of the occurrence - its checklist results, exceptions and history - is kept, and the report shows it as Removed.',
+        // GH #495: Settings -> Statuses, the status one-click complete sets.
+        'complete_status_name' => 'Completing a task sets',
+        'complete_status_desc' => 'Used by the Complete button in a task\'s Work view and the tick box on a subtask. Without a choice it is the first closed status in the list above - so moving Cancelled above Done would make them cancel tasks.',
+        'complete_status_auto' => 'Automatic - the first closed status ({name})',
         'evidence_skip_status_name' => 'Status a skipped occurrence moves to',
         'evidence_skip_status_desc' => 'Skipping closes an occurrence, so it needs a closed status. The report knows it was skipped from the record, not from the status name.',
         'evidence_skip_status_auto' => 'The last closed status ({name})',
@@ -1011,6 +1018,7 @@ return [
         // GH #430
         'history_timeline_430' => '<strong>The whole history.</strong> <strong>History</strong> in the task window opens everything that happened to the task, newest first, with a filter for one kind of change - Status, Description, Comments, Time and so on. Besides status, dates and assignment it now records the title, description, priority, estimate, tags, links and scheduled time as they change, with who did it - a person, the API or a workflow. A description change has <strong>View</strong>, which shows the text before and after. Comments and time entries appear as lines that point at them; their text stays in Comments and Time. Removing a time entry is a line of its own and never rewrites the line that logged it. Only changes made from this version on are recorded: a time entry logged before it is shown as it is now, and older descriptions were never kept.',
         'evidence_history_note'    => 'History starts on the day this was added to your FreeITSM. Anything from before - who completed an older task, for example - was never recorded, and the report says <em>not recorded</em> rather than guess.',
+        'evidence_history_api'     => 'The same history is available to integrations through the REST API, at <code>GET /api/v1/tasks/&#123;id&#125;/history</code>. The key needs the <strong>Task history: read</strong> permission. A description change\'s text before and after is at <code>GET /api/v1/tasks/&#123;id&#125;/history/revisions/&#123;revision&#125;</code>, which also needs <strong>Tasks: read</strong>.',
         'evidence_report_heading'  => 'The evidence report',
         'evidence_report_body'     => 'Open it from a repeating task (<strong>Repeats &rarr; Execution history</strong>) or from <strong>Tasks &rarr; Evidence</strong>, which lists every repeating task - including stopped ones and ones whose tasks have all been deleted. Choose a period of <em>scheduled</em> dates. Each occurrence that should have happened gets one row with its outcome, who completed it, its checklist results and any exceptions:',
         'evidence_outcome_on_time'      => '<strong>On time</strong> - completed on or before its original due date (the date the repeat made it for) and any date it was moved to.',
@@ -1093,7 +1101,7 @@ return [
         'board_rightclick_involve' => 'To follow a task without owning it, right-click it and choose <strong>Involve me</strong>: you are added to its <strong>Involved</strong> people and told when it changes. <strong>Stop being involved</strong> takes you off again. It is not offered on your own tasks, which you already own.',
         'board_search_heading' => 'Search and filters',
         // GH #442: Hide done keeps the Done columns; archiving.
-        'board_search_body_442' => 'The sidebar carries a <strong>Search</strong> box (filters as you type, matching the title and description &mdash; and tag names if enabled) plus filters for <strong>My Tasks / All Tasks</strong>, <strong>Team</strong>, <strong>Analyst</strong> and, when enabled, <strong>Tag</strong>. Filters and search apply to the list view too. Tick <strong>Hide done</strong> to leave out every task in a closed status: on the board the Done columns stay, empty, with a count of what is hidden, so you can still drag a card into them. It is remembered for you, and a task that is done never shows as <em>Overdue</em>.',
+        'board_search_body_442' => 'The sidebar carries a <strong>Search</strong> box (filters as you type, matching the title and description &mdash; and tag names if enabled) plus filters for <strong>My Tasks / All Tasks</strong>, <strong>Team</strong>, <strong>Analyst</strong> and, when enabled, <strong>Tag</strong>. Filters and search apply to the list view too. Tick <strong>Hide done</strong> to leave out every task in a closed status: on the board the Done columns stay, empty, with a count of what is hidden, so you can still drag a card into them - or, when <strong>Tasks &rarr; Settings &rarr; Archive</strong> says so, they leave the board and the count shows beside Hide done. It is remembered for you, and a task that is done never shows as <em>Overdue</em>.',
         'board_archive_heading' => 'Archiving done tasks',
         'board_archive_body'    => 'A done or cancelled task can leave the board without being deleted. <strong>Archive</strong> it from its right-click menu, or press the archive button on a Done column to archive every task the column shows. Tasks also archive themselves a while after they were finished - 30 days unless Settings &rarr; Archive says otherwise, or never. <strong>Archived</strong> in the sidebar lists them, searchable by number or title, with <strong>Restore</strong> to put one back; a restored task stays on the board for another full period. Reopening a task brings it back too.',
         'board_archive_note'    => 'Archiving only tidies the board and the list. The task keeps its history, still counts in the evidence report and its project, and its links and follow-ups still open it.',
@@ -1239,6 +1247,8 @@ return [
         'settings_lookups_heading' => 'Statuses &amp; Priorities',
         'settings_lookups_body'    => 'These two tabs manage the lookup lists every task draws from. Each row has a name, a colour and a display order, and you add, edit or delete rows with the buttons on the right.',
         'settings_field_statuses'  => '<strong>Statuses</strong> &mdash; the workflow states, which double as the board columns (shown in display order). One status is the <em>default</em> for new tasks. A status flagged as <em>Closed</em> counts as done &mdash; tasks moved into it stamp a completion time and drop out of open-task counters. A status can also be made inactive to retire it without losing history.',
+        // GH #495
+        'settings_field_complete_status' => '<strong>Completing a task sets</strong> (under the statuses) &mdash; the closed status that the Work view\'s <em>Complete</em> button and a subtask\'s tick box use (on the right-click menu, <em>Status</em> sets whichever status you pick). Left on Automatic it is the first closed status in your order, which is <em>Done</em> on a standard install; choose one so that reordering the statuses can never make them cancel tasks instead.',
         'settings_field_priorities'=> '<strong>Priorities</strong> &mdash; the priority bands shown as a coloured dot on each card. One priority is the default for new tasks.',
         'settings_card_heading' => 'Card',
         'settings_card_body'    => 'The Card tab is a set of checkboxes controlling what extra detail appears on each board and list card, so you can scan tasks without opening them: priority dot, assignee initials, team, start date, due date, a description excerpt, subtask progress, and the linked-item indicator. The task title always shows. Changes take effect the next time the board loads.',

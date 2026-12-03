@@ -381,6 +381,24 @@ try {
         $analystStatusCounts = array_values(array_filter($analystStatusCounts, fn($r) => isset($shown[(int)$r['analyst_id']])));
     }
 
+    // GH #497: an analyst who cannot open Tickets - a manager given Forms only, to approve -
+    // has no folder here: tickets put in it could never be worked. The same exceptions as
+    // above: the viewer, and anyone still holding tickets in scope, who keeps a folder
+    // marked no_tickets_access so the gap is seen and the tickets moved, not hidden.
+    // TRAP: decided by analystCanAccessModule(), which applies the install's module
+    // switches, the analyst's own grants and every team's - never a copy of that rule.
+    $noTicketsAccess = [];
+    foreach ($analystCounts as $row) {
+        $aid = (int)$row['id'];
+        if (!analystCanAccessModule($conn, $aid, 'tickets')) $noTicketsAccess[$aid] = true;
+    }
+    if ($noTicketsAccess) {
+        $analystCounts = array_values(array_filter($analystCounts, fn($r) =>
+            !isset($noTicketsAccess[(int)$r['id']]) || (int)$r['id'] === $analystId || (int)$r['count'] > 0));
+        $kept = array_flip(array_map(fn($r) => (int)$r['id'], $analystCounts));
+        $analystStatusCounts = array_values(array_filter($analystStatusCounts, fn($r) => isset($kept[(int)$r['analyst_id']])));
+    }
+
     // Master list of active statuses — drives the folder UI
     $statusListStmt = $conn->query(
         "SELECT id, name, colour, is_closed, is_default, display_order
@@ -484,7 +502,8 @@ try {
             'id' => (int)$aId,
             'name' => $a['full_name'],
             'count' => (int)$a['count'],
-            'statuses' => $statuses
+            'statuses' => $statuses,
+            'no_tickets_access' => isset($noTicketsAccess[(int)$aId]),   // GH #497
         ];
     }
 

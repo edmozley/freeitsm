@@ -400,6 +400,7 @@ function analystReferenceRegistry(): array {
         ['files_shortcuts', 'created_by', 'history'],
         ['files_thumbnails', 'made_by_id', 'history'],   // GH #424: whose browser drew a PDF thumbnail
         ['report_downloads', 'revoked_by', 'history'],   // 5.3.0: the admin who revoked a report link
+        ['files_offline', 'marked_by', 'history'],
     ];
 }
 

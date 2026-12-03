@@ -169,6 +169,9 @@ return [
         // #149. Your own analyst folder, pinned to the top of the Analyst
         // grouping under this name instead of your own.
         'my_tickets'       => 'My tickets',
+        // GH #497: an analyst who cannot open Tickets but still holds some.
+        'no_access'        => 'no Tickets access',
+        'no_access_hint'   => 'This analyst cannot open the Tickets module, so the tickets here cannot be worked. Move them to someone who can, or give the analyst Tickets access.',
         // Discussion #292: the collapsed column's buttons. [ does the same.
         'show'             => 'Show folders',
         'hide'             => 'Hide folders',
@@ -3600,6 +3603,8 @@ return [
             'switch_body'    => 'A small two-button toggle at the top of the folder panel switches between two views of the same data. <strong>Department</strong> grouping (default) lists tickets under each department with status sub-folders inside; <strong>Analyst</strong> grouping flips it so each top-level folder represents an analyst\'s personal queue with status sub-folders inside. The <strong>Unassigned</strong> folder is context-aware in each view &mdash; in Department view it lists tickets with no department set; in Analyst view it lists tickets with no assignee &mdash; so you can always see what needs picking up. Once your install has teams, a third choice, <strong>Team</strong>, lists the queue each ticket has been handed to. Your choice is saved per-analyst so each team member keeps the view they prefer across sessions. On an install with several companies, the Analyst folders list only people who can work in the company you are viewing, and the <strong>Assign</strong> lists offer only people who can work in that ticket&rsquo;s company. <strong>Tickets &rarr; Settings &rarr; General &rarr; Team folders</strong> can limit the Team folders to the teams each analyst belongs to; it only changes the folder list, never which tickets anyone can open.',
             // Discussion #292
             'folders_hide'   => '<strong>Need more room?</strong> Press <strong>[</strong> (when you are not typing), or the <strong>&laquo;</strong> at the top of the folder panel, to fold it into a thin strip; press <strong>[</strong> or click the strip to bring it back. To have it folded every time, choose <strong>Click to open</strong> or <strong>Show on hover</strong> for <em>Tickets - folders</em> in Preferences &rarr; Display &rarr; Left panels. Folded, the folders open over the ticket list and close again when you pick one. On a phone the folders work as before.',
+            // GH #497
+            'folders_access' => '<strong>Only analysts who can open Tickets</strong> get a folder and are offered when assigning - so a manager given Forms only, to approve requests, is not. One who still holds tickets keeps a folder marked <em>no Tickets access</em>, so those tickets can be seen and moved to someone who can work them.',
             'folders_narrow' => '<strong>On a narrow window</strong> (1100px wide or less, such as a tablet), the folders start folded even on <strong>Always visible</strong>, and the ticket list narrows a little, so the ticket you are reading has room. Make the window wider and they come back.',   // GH #413
             'p_actions'      => 'Above the ticket list, you have four action buttons: <strong>New</strong> to create a ticket, <strong>Search</strong> to find tickets by keyword, reference, or requester, <strong>Filter</strong> to narrow what you see, and <strong>Refresh</strong> to reload the current folder.',
             // #149

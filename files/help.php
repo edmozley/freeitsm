@@ -43,6 +43,7 @@ $sections = [
     'permissions' => 7,
     'inheritance' => 4,
     'recycle'     => 8,
+    'offline'     => 6,
     'audit'       => 3,
     'ownership'   => 3,
     'settings'    => 5,

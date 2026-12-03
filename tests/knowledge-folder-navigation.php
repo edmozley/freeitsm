@@ -16,7 +16,7 @@ function knowledgeNavigationFunction(string $source, string $start, string $end)
     if ($from === false || $to === false) throw new RuntimeException('Knowledge navigation function not found: '.$start);
     return substr($source, $from, $to - $from);
 }
-$navigation = knowledgeNavigationFunction($source, 'function selectFolder(value) {', '/** Asks for a name')
+$navigation = knowledgeNavigationFunction($source, 'function selectFolder(', '/** Asks for a name')
     . knowledgeNavigationFunction($source, 'function syncArticleUrl(view) {', '// Show/hide views')
     . knowledgeNavigationFunction($source, 'function showView(view) {', '// Tag input functions');
 
@@ -28,8 +28,8 @@ $html = '<!doctype html><html><body>'
     . '<div id="articleDetailView"></div>'
     . '<div id="articleEditorView"><input id="draft" value="ZZ unsaved draft"></div>'
     . '</div><pre id="result">RUNNING</pre><script>'
-    . 'let activeFolder="", currentArticle={id:7}, isRecycleBinView=false, articleEditor=null, activeTagFilters=[];'
-    . 'const kbEditorIsFullScreen=()=>false, renderFolderTree=()=>{}, loadFolders=()=>{};'
+    . 'let activeFolder="", currentArticle={id:7}, isRecycleBinView=false, articleEditor=null, activeTagFilters=[], kbLayout="cards";'
+    . 'const kbEditorIsFullScreen=()=>false, renderFolderTree=()=>{}, loadFolders=()=>{}, kbHighlightSidebarFolder=()=>{};'
     . 'function loadArticles(){ document.getElementById("articleList").textContent="Folder "+activeFolder; }'
     . $navigation . '</script>' . <<<'HTML'
 <script>

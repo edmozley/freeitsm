@@ -117,27 +117,30 @@ return [
         'col_status' => 'Statut',
         'col_row_actions' => 'Actions',
         'never_run' => 'Jamais',
+        'col_runs' => 'Exécutions',
+        'run_count' => '{n} exécution',
+        'run_count_plural' => '{n} exécutions',
+        'load_failed' => 'Impossible de charger les workflows.',
         'all_companies' => 'Toutes les entreprises',
         'active' => 'Actif',
         'inactive' => 'Inactif',
     ],
     'order' => [
-        'btn'             => 'Ordre d\'exécution',
-        'title'           => 'Ordre d\'exécution',
-        'intro'           => 'Lorsque plusieurs workflows démarrent sur le même déclencheur, ils s\'exécutent dans cet ordre, de haut en bas. Faites-les glisser pour le modifier. Un workflow avec Arrêter ici coché arrête ceux qui sont en dessous lorsqu\'il s\'exécute.',
-        'trigger'         => 'Déclencheur',
-        'one_only'        => 'Un seul workflow démarre sur ce déclencheur, il n\'y a donc aucun ordre à définir.',
-        'inactive'        => 'Désactivé',
-        'stops'           => 'Arrête les suivants',
-        'drag'            => 'Faites glisser pour modifier l\'ordre',
-        'saved'           => 'Ordre enregistré',
-        'save_failed'     => 'Impossible d\'enregistrer l\'ordre',
+        'btn' => 'Ordre d\'exécution',
+        'title' => 'Ordre d\'exécution',
+        'intro' => 'Lorsque plusieurs workflows démarrent sur le même déclencheur, ils s\'exécutent dans cet ordre, de haut en bas. Faites-les glisser pour le modifier. Un workflow avec Arrêter ici coché arrête ceux qui sont en dessous lorsqu\'il s\'exécute.',
+        'trigger' => 'Déclencheur',
+        'one_only' => 'Un seul workflow démarre sur ce déclencheur, il n\'y a donc aucun ordre à définir.',
+        'inactive' => 'Désactivé',
+        'stops' => 'Arrête les suivants',
+        'drag' => 'Faites glisser pour modifier l\'ordre',
+        'saved' => 'Ordre enregistré',
+        'save_failed' => 'Impossible d\'enregistrer l\'ordre',
         'needs_db_verify' => 'Exécutez d\'abord la Vérification de la base de données (Système), puis définissez l\'ordre.',
-        'no_workflows'    => 'Aucun workflow ne démarre sur ce déclencheur.',
-        'not_all_yours'   => 'Seule une personne pouvant modifier tous les workflows de ce déclencheur peut en changer l\'ordre.',
-        'list_changed'    => 'Les workflows de ce déclencheur ont changé - rechargez la page et réessayez.',
+        'no_workflows' => 'Aucun workflow ne démarre sur ce déclencheur.',
+        'not_all_yours' => 'Seule une personne pouvant modifier tous les workflows de ce déclencheur peut en changer l\'ordre.',
+        'list_changed' => 'Les workflows de ce déclencheur ont changé - rechargez la page et réessayez.',
     ],
-
     'editor' => [
         'new_title' => 'Nouveau workflow',
         'edit_title' => 'Modifier le workflow',
@@ -156,7 +159,7 @@ return [
         'actions_hint' => 'Exécutées dans l\'ordre, de haut en bas. Au moins une action est requise.',
         'active_label' => 'Actif — s\'exécute lorsque le déclencheur se produit',
         'stop_after_label' => 'Arrêter ici lorsque celui-ci s\'exécute',
-        'stop_after_help'  => 'Lorsque les conditions de ce workflow correspondent et qu\'il s\'exécute, les workflows qui le suivent sur le même déclencheur ne s\'exécutent pas pour cet événement - ainsi, un workflow fourre-tout placé à la fin ne traite que ce qu\'aucun autre avant lui n\'a traité. Définissez l\'ordre avec Ordre d\'exécution dans la liste des Workflows.',
+        'stop_after_help' => 'Lorsque les conditions de ce workflow correspondent et qu\'il s\'exécute, les workflows qui le suivent sur le même déclencheur ne s\'exécutent pas pour cet événement - ainsi, un workflow fourre-tout placé à la fin ne traite que ce qu\'aucun autre avant lui n\'a traité. Définissez l\'ordre avec Ordre d\'exécution dans la liste des Workflows.',
         'company_label' => 'S\'exécute pour',
         'company_shared' => 'Toutes les entreprises (partagé)',
         'company_help' => 'Le workflow propre à une entreprise ne s\'exécute que pour les tickets, tâches et autres enregistrements de cette entreprise, et ses actions ne peuvent modifier que les enregistrements de cette entreprise. Un workflow partagé s\'exécute pour toutes les entreprises.',
@@ -276,7 +279,7 @@ return [
         'nav_canvas' => 'Le canevas visuel',
         'nav_conditions' => 'Conditions',
         'nav_actions' => 'Actions',
-        'nav_branches' => 'Branches',   // GH #364
+        'nav_branches' => 'Branches',
         'nav_variables' => 'Variables',
         'nav_ai' => 'Co-auteur IA',
         'nav_testing' => 'Enregistrement et test',
@@ -312,15 +315,15 @@ return [
         'conditions_num_heading' => 'Champs numériques (identifiants, durées&hellip;)',
         'conditions_num_body' => 'Opérateurs numériques : <strong>égal à / différent de / est l\'un de / n\'est aucun de / supérieur à / inférieur à / est vide / n\'est pas vide</strong>. Pas de <em>contient</em> &mdash; une recherche de sous-chaîne sur un nombre n\'a pas de sens.',
         'actions_heading' => 'Actions',
-        'branches_heading' => 'Branches : Si / Sinon et Choisir selon la valeur',   // GH #364
-        'branches_intro' => 'Les conditions décident <em>si</em> un workflow s\'exécute. Une <strong>branche</strong> décide <em>de ce qu\'il fait</em> : des actions différentes pour des situations différentes, dans un seul workflow. Ajoutez-en une avec <strong>Ajouter une branche</strong> dans la barre d\'outils. C\'est une étape comme une action, et les actions qui la suivent s\'exécutent quel que soit le chemin pris.',   // GH #364
-        'branches_if' => '<strong>Si / Sinon</strong> - chaque branche a ses propres conditions (toutes, ou l\'une d\'elles, doivent correspondre) et ses propres actions. La première branche qui correspond s\'exécute ; si aucune ne correspond, <strong>Sinon</strong> s\'exécute. Utilisez <strong>Sinon si</strong> pour ajouter une branche.',   // GH #364
-        'branches_switch' => '<strong>Choisir selon la valeur</strong> - choisissez un champ, comme l\'e-mail du demandeur, la priorité ou la catégorie, et donnez à chaque <strong>cas</strong> ses valeurs et ses actions. Le premier cas qui correspond s\'exécute ; si aucun ne correspond, <strong>Par défaut</strong> s\'exécute. Pour du texte, vous pouvez faire correspondre avec <em>contient</em>, de sorte que <code>abc.com</code> correspond à <code>ann@abc.com</code>.',   // GH #364
-        'branches_example' => 'Par exemple, pour répartir les nouveaux tickets selon l\'entreprise du demandeur : Choisir selon la valeur sur <em>E-mail du demandeur</em> (contient) - le cas <code>abc.com</code> affecte l\'équipe A, le cas <code>xyz.com</code> affecte l\'équipe B, et Par défaut affecte votre équipe générale.',   // GH #364
-        'branches_default' => '<strong>Sinon et Par défaut sont toujours présents</strong> et ne peuvent pas être supprimés. Une valeur que personne n\'avait prévue - un nouveau client, un champ vide - va quand même quelque part, et l\'historique des exécutions l\'indique. Laissez-le vide pour ne rien faire.',   // GH #364
-        'branches_nesting' => 'Un chemin peut contenir sa propre branche (<strong>+ Si</strong> ou <strong>+ Choisir</strong> sous ses actions), jusqu\'à trois niveaux. Au-delà, il s\'agit généralement de deux workflows.',   // GH #364
-        'branches_results' => 'Après une branche, <code>{{last...}}</code> est ce que le chemin exécuté a produit en dernier, tout comme le numéro d\'étape propre à la branche, <code>{{steps.N...}}</code>. À l\'intérieur d\'un chemin, <code>{{last...}}</code> est l\'action qui précède.',   // GH #364
-        'branches_runs' => 'L\'historique des exécutions montre quel chemin chaque branche a pris et pourquoi - la valeur qui a correspondu, ou les conditions de chaque branche avec une coche ou une croix - avec les actions de ce chemin en retrait en dessous. L\'<strong>essai à blanc</strong> détermine réellement le chemin mais n\'exécute rien.',   // GH #364
+        'branches_heading' => 'Branches : Si / Sinon et Choisir selon la valeur',
+        'branches_intro' => 'Les conditions décident <em>si</em> un workflow s\'exécute. Une <strong>branche</strong> décide <em>de ce qu\'il fait</em> : des actions différentes pour des situations différentes, dans un seul workflow. Ajoutez-en une avec <strong>Ajouter une branche</strong> dans la barre d\'outils. C\'est une étape comme une action, et les actions qui la suivent s\'exécutent quel que soit le chemin pris.',
+        'branches_if' => '<strong>Si / Sinon</strong> - chaque branche a ses propres conditions (toutes, ou l\'une d\'elles, doivent correspondre) et ses propres actions. La première branche qui correspond s\'exécute ; si aucune ne correspond, <strong>Sinon</strong> s\'exécute. Utilisez <strong>Sinon si</strong> pour ajouter une branche.',
+        'branches_switch' => '<strong>Choisir selon la valeur</strong> - choisissez un champ, comme l\'e-mail du demandeur, la priorité ou la catégorie, et donnez à chaque <strong>cas</strong> ses valeurs et ses actions. Le premier cas qui correspond s\'exécute ; si aucun ne correspond, <strong>Par défaut</strong> s\'exécute. Pour du texte, vous pouvez faire correspondre avec <em>contient</em>, de sorte que <code>abc.com</code> correspond à <code>ann@abc.com</code>.',
+        'branches_example' => 'Par exemple, pour répartir les nouveaux tickets selon l\'entreprise du demandeur : Choisir selon la valeur sur <em>E-mail du demandeur</em> (contient) - le cas <code>abc.com</code> affecte l\'équipe A, le cas <code>xyz.com</code> affecte l\'équipe B, et Par défaut affecte votre équipe générale.',
+        'branches_default' => '<strong>Sinon et Par défaut sont toujours présents</strong> et ne peuvent pas être supprimés. Une valeur que personne n\'avait prévue - un nouveau client, un champ vide - va quand même quelque part, et l\'historique des exécutions l\'indique. Laissez-le vide pour ne rien faire.',
+        'branches_nesting' => 'Un chemin peut contenir sa propre branche (<strong>+ Si</strong> ou <strong>+ Choisir</strong> sous ses actions), jusqu\'à trois niveaux. Au-delà, il s\'agit généralement de deux workflows.',
+        'branches_results' => 'Après une branche, <code>{{last...}}</code> est ce que le chemin exécuté a produit en dernier, tout comme le numéro d\'étape propre à la branche, <code>{{steps.N...}}</code>. À l\'intérieur d\'un chemin, <code>{{last...}}</code> est l\'action qui précède.',
+        'branches_runs' => 'L\'historique des exécutions montre quel chemin chaque branche a pris et pourquoi - la valeur qui a correspondu, ou les conditions de chaque branche avec une coche ou une croix - avec les actions de ce chemin en retrait en dessous. L\'<strong>essai à blanc</strong> détermine réellement le chemin mais n\'exécute rien.',
         'actions_intro' => 'Vingt-deux gestionnaires sont fournis aujourd\'hui - les principaux figurent ci-dessous ; les autres créent une proposition de projet, ouvrent un dossier d\'arrivée, de mutation ou de départ, joignent des listes de contrôle de procédure et créent ou commentent un problème dans un outil de suivi externe. Choisissez le type d\'une action dans la liste déroulante et un formulaire avec libellés apparaît en dessous, avec le bon composant pour chaque argument (champ texte, zone de texte, champ numérique, liste de recherche) :',
         'actions_th_type' => 'Type',
         'actions_th_does' => 'Ce que ça fait',
@@ -417,8 +420,8 @@ return [
         'triggers_family_forms' => '<strong>Formulaires et demandes du catalogue</strong> &mdash; <code>form.submitted</code> se déclenche pour un formulaire ordinaire. Un formulaire qui nécessite une approbation déclenche à la place <code>catalogue_request.submitted</code>, puis <code>catalogue_request.approved</code> ou <code>catalogue_request.rejected</code> une fois que votre approbateur a décidé, ou <code>catalogue_request.cancelled</code> si le demandeur la retire pendant l\'attente (il porte le motif sous la forme <code>{{request.reason}}</code> et la personne qui devait l\'approuver, pour qu\'une règle puisse la prévenir). Cet événement distinct est voulu : une règle ne peut pas créer de ticket pour une demande encore en attente d\'approbation, rejetée ou annulée par le demandeur &mdash; <strong>Créer un ticket</strong> refuse ces trois cas, et pour une demande approuvée elle utilise le ticket déjà créé par l\'approbation au lieu d\'en faire un second. Les cinq portent les réponses soumises, donc <code>{{submission.fields.Device type}}</code> fonctionne à chaque étape, et les cinq peuvent être limités à un seul formulaire.',
         'triggers_family_crud' => '<strong>Événements de création / mise à jour / suppression</strong> &mdash; chaque enregistrement réutilisable et chaque liste de référence des paramètres émet <code>&lt;entity&gt;.created</code> / <code>.updated</code> / <code>.deleted</code> : tickets, actifs, changements, problèmes, tâches, CMDB, contrats &amp; fournisseurs, calendrier, licences logicielles, diagrammes réseau, et toutes leurs listes de paramètres (statuts, priorités, types, étiquettes&hellip;).',
         'triggers_picker' => 'Comme la liste est très longue, le <strong>sélecteur de déclencheur de l\'éditeur est consultable</strong> &mdash; commencez à taper (<code>resolved</code>, <code>contract</code>, <code>delete</code>&hellip;) pour le filtrer. Chaque événement se déclenche depuis un <strong>chemin d\'écriture unique et partagé</strong>, donc il se comporte de façon identique que le changement vienne du navigateur, de l\'API REST, ou d\'un autre workflow &mdash; il ne peut pas dériver.',
-        'order_heading' => 'Plusieurs workflows sur un même déclencheur : l\'ordre d\'exécution et Arrêter ici',   // discussion #304
-        'order_body'    => 'Lorsque plusieurs workflows démarrent sur le même déclencheur, ils s\'exécutent l\'un après l\'autre. <strong>Ordre d\'exécution</strong> dans la liste des Workflows définit l\'ordre : choisissez le déclencheur, puis faites glisser les workflows, ou utilisez les boutons fléchés, de haut en bas. Un workflow que vous n\'avez jamais placé s\'exécute après ceux qui sont placés, le plus ancien en premier. Cochez <strong>Arrêter ici lorsque celui-ci s\'exécute</strong> sur un workflow et, lorsque ses conditions correspondent et qu\'il s\'exécute, les workflows qui le suivent ne s\'exécutent pas pour cet événement : placez d\'abord les règles spécifiques, chacune avec Arrêter ici, et un workflow fourre-tout en dernier, et le fourre-tout ne reçoit que ce qu\'aucun autre avant lui n\'a traité. Un workflow qui a été arrêté l\'indique dans son journal d\'exécution, avec le nom de celui qui l\'a arrêté. Un workflow dont les conditions ne correspondent pas n\'arrête rien. Chaque workflow lit toujours l\'enregistrement tel qu\'il était au moment de l\'événement, et non tel qu\'un workflow précédent l\'a laissé.',
+        'order_heading' => 'Plusieurs workflows sur un même déclencheur : l\'ordre d\'exécution et Arrêter ici',
+        'order_body' => 'Lorsque plusieurs workflows démarrent sur le même déclencheur, ils s\'exécutent l\'un après l\'autre. <strong>Ordre d\'exécution</strong> dans la liste des Workflows définit l\'ordre : choisissez le déclencheur, puis faites glisser les workflows, ou utilisez les boutons fléchés, de haut en bas. Un workflow que vous n\'avez jamais placé s\'exécute après ceux qui sont placés, le plus ancien en premier. Cochez <strong>Arrêter ici lorsque celui-ci s\'exécute</strong> sur un workflow et, lorsque ses conditions correspondent et qu\'il s\'exécute, les workflows qui le suivent ne s\'exécutent pas pour cet événement : placez d\'abord les règles spécifiques, chacune avec Arrêter ici, et un workflow fourre-tout en dernier, et le fourre-tout ne reçoit que ce qu\'aucun autre avant lui n\'a traité. Un workflow qui a été arrêté l\'indique dans son journal d\'exécution, avec le nom de celui qui l\'a arrêté. Un workflow dont les conditions ne correspondent pas n\'arrête rien. Chaque workflow lit toujours l\'enregistrement tel qu\'il était au moment de l\'événement, et non tel qu\'un workflow précédent l\'a laissé.',
         'failures_heading' => 'Les échecs du moteur sont isolés',
         'companies_heading' => 'Workflows et entreprises',
         'companies_intro' => 'Chaque workflow s\'exécute soit pour toutes les entreprises, soit pour une seule. Choisissez sous <strong>S\'exécute pour</strong> dans l\'éditeur.',
@@ -436,7 +439,6 @@ return [
         'ahead_li7' => '<strong>Gestion des versions de workflow</strong> &mdash; brouillon / publication / retour en arrière.',
         'ahead_li8' => '<strong>Co-auteur IA en streaming</strong> &mdash; sortie en direct façon claude.ai pendant que le canevas se construit.',
     ],
-    // GH #364: branching - If / Otherwise and Choose by value.
     'branch' => [
         'add_branch' => 'Ajouter une branche',
         'if_title' => 'Si / Sinon',

@@ -322,7 +322,7 @@ const PM = (() => {
         const fl = filter.toLowerCase();
         const filtered = fl ? processes.filter(p => p.title.toLowerCase().includes(fl)) : processes;
         if (!filtered.length) {
-            processList.innerHTML = '<div class="pm-empty">No processes found</div>';
+            processList.innerHTML = '<div class="pm-empty">' + esc(t('process-mapper.sidebar.no_match')) + '</div>';
             return;
         }
         // Opening is a real <button> (#202): Tab reaches it, Enter and Space
@@ -565,9 +565,9 @@ const PM = (() => {
                     syncUrl(null);   // drop ?id from the address bar
                 }
                 await loadProcesses();
-                showToast('Deleted', 'success');
+                showToast(t('process-mapper.toast.deleted'), 'success');
             }
-        } catch (e) { showToast('Failed to delete', 'error'); }
+        } catch (e) { showToast(t('process-mapper.toast.delete_failed'), 'error'); }
     }
 
     // =========================================================
@@ -657,7 +657,7 @@ const PM = (() => {
                 if (!preserveDetail) closeDetail();
                 setStatus(autosaveOn ? 'saved' : 'off');
             }
-        } catch (e) { showToast('Failed to load process', 'error'); }
+        } catch (e) { showToast(t('process-mapper.toast.load_failed'), 'error'); }
     }
 
     // =========================================================
@@ -2411,14 +2411,14 @@ const PM = (() => {
         const header = document.createElement('div');
         header.className = 'pm-lane-header';
         header.textContent = lane.label || '(unnamed lane)';
-        header.title = 'Drag up/down to reorder. Click to select.';
+        header.title = t('process-mapper.tips.reorder');
         header.addEventListener('mousedown', e => onLaneHeaderMouseDown(e, lane));
         el.appendChild(header);
         lane.headerEl = header;
 
         const divider = document.createElement('div');
         divider.className = 'pm-lane-divider';
-        divider.title = 'Drag to resize';
+        divider.title = t('process-mapper.tips.resize');
         divider.addEventListener('mousedown', e => onLaneDividerMouseDown(e, lane));
         el.appendChild(divider);
 
@@ -3365,7 +3365,7 @@ const PM = (() => {
     // chooser is visible; the Mermaid markup is collapsed until the user
     // picks "Mermaid".
     function openExportModal() {
-        if (!currentProcessId) { showToast('Open a process first', 'error'); return; }
+        if (!currentProcessId) { showToast(t('process-mapper.toast.no_process_open'), 'error'); return; }
         document.getElementById('pmExportMermaid').style.display = 'none';
         document.querySelector('#exportModal .pm-export-options').style.display = '';
         document.getElementById('exportModal').style.display = 'flex';
@@ -3411,7 +3411,7 @@ const PM = (() => {
         } catch (e) {
             // Fallback: select the textarea so the user can Ctrl-C.
             document.getElementById('exportText').select();
-            showToast('Copy failed — text selected, use Ctrl+C', 'error');
+            showToast(t('process-mapper.toast.copy_failed'), 'error');
         }
     }
 
@@ -3554,7 +3554,7 @@ const PM = (() => {
 
     /** Captures the diagram at 2x and downloads it as a PNG named after the process. */
     async function exportToPng() {
-        if (!currentProcessId) { showToast('Open a process first', 'error'); return; }
+        if (!currentProcessId) { showToast(t('process-mapper.toast.no_process_open'), 'error'); return; }
         closeExportModal();
         const result = await captureCanvas();
         if (!result) return;
@@ -3569,7 +3569,7 @@ const PM = (() => {
 
     /** Captures the diagram and downloads it as an A4 PDF, landscape or portrait to match its shape, scaled to fit inside a 24pt margin. */
     async function exportToPdf() {
-        if (!currentProcessId) { showToast('Open a process first', 'error'); return; }
+        if (!currentProcessId) { showToast(t('process-mapper.toast.no_process_open'), 'error'); return; }
         // The shared PDF writer (assets/js/pdf-writer.js - GH #254).
         if (!window.FitsmPdf) {
             showToast(t('process-mapper.toast.export_lib_missing'), 'error');

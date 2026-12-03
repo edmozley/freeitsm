@@ -99,7 +99,7 @@ class KnowledgeService
         if ($raw === '' || $raw === null) return null;
         $id = (int)$raw;
         if ($id <= 0) return null;
-        $st = $conn->prepare("SELECT 1 FROM knowledge_folders WHERE id = ?");
+        $st = $conn->prepare("SELECT 1 FROM knowledge_folders WHERE id = ?" . knowledgeLiveFolderSql($conn) . " FOR UPDATE");
         $st->execute([$id]);
         // A folder you cannot read is, to you, not a folder - the same words
         // as one that does not exist, so an id gives nothing away. Filing an
@@ -186,6 +186,86 @@ class KnowledgeService
     // ======================================================================
     //  Articles
     // ======================================================================
+
+    // ======================================================================
+    //  Versions (GH #465)
+    // ======================================================================
+
+    /** GH #465: Knowledge -> Settings -> Versions - keep a version on every save that changes the text. */
+    public static function autoVersionOn(PDO $conn): bool
+    {
+        try {
+            $st = $conn->prepare("SELECT setting_value FROM system_settings WHERE setting_key = 'knowledge_auto_version'");
+            $st->execute();
+            return $st->fetchColumn() === '1';
+        } catch (Throwable $e) {
+            return false;
+        }
+    }
+
+    /**
+     * GH #465: an article's versions, newest first - the CURRENT text first (is_current), then
+     * each saved one. A saved version holds the text as it was BEFORE the save that kept it,
+     * under the number it had then; the article row holds the current one.
+     */
+    public static function listVersions(PDO $conn, ActorContext $ctx, int $articleId): array
+    {
+        $cur = self::loadArticleRow($conn, $articleId);
+        self::assertCanAccessArticle($conn, $ctx, $articleId);
+        $st = $conn->prepare(
+            "SELECT v.version, v.title, v.saved_datetime, a.full_name AS saved_by
+               FROM knowledge_article_versions v LEFT JOIN analysts a ON a.id = v.saved_by_id
+              WHERE v.article_id = ? ORDER BY v.version DESC, v.id DESC"
+        );
+        $st->execute([$articleId]);
+        $who = $conn->prepare("SELECT full_name FROM analysts WHERE id = ?");
+        $who->execute([(int)($cur['author_id'] ?? 0)]);
+        $out = [[
+            'version'    => (int)($cur['version'] ?? 1),
+            'title'      => (string)$cur['title'],
+            'is_current' => true,
+            'saved_at'   => $cur['modified_datetime'] ?? null,
+            'saved_by'   => null,   // the article row does not record who saved it last
+        ]];
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $v) {
+            $out[] = ['version' => (int)$v['version'], 'title' => (string)$v['title'], 'is_current' => false,
+                      'saved_at' => $v['saved_datetime'], 'saved_by' => $v['saved_by']];
+        }
+        return $out;
+    }
+
+    /** GH #465: one version's title and body - the current one when $version is the article's own. */
+    public static function getVersion(PDO $conn, ActorContext $ctx, int $articleId, int $version): array
+    {
+        $cur = self::loadArticleRow($conn, $articleId);
+        self::assertCanAccessArticle($conn, $ctx, $articleId);
+        if ($version === (int)($cur['version'] ?? 1)) {
+            return ['version' => $version, 'title' => (string)$cur['title'], 'body_html' => (string)$cur['body'], 'is_current' => true];
+        }
+        $st = $conn->prepare("SELECT version, title, body FROM knowledge_article_versions WHERE article_id = ? AND version = ? ORDER BY id DESC LIMIT 1");
+        $st->execute([$articleId, $version]);
+        $v = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$v) throw new ServiceError('not_found', 'not_found', 'Version not found.');
+        return ['version' => (int)$v['version'], 'title' => (string)$v['title'], 'body_html' => (string)$v['body'], 'is_current' => false];
+    }
+
+    /**
+     * GH #465: put a saved version back. The current text is kept as a version FIRST (the
+     * ordinary "Save as new version" path), so a restore never loses anything and can itself
+     * be undone. Recorded in the article's audit as version_restore, with the version number.
+     *
+     * @return array  saveArticle()'s result, plus 'version' - the article's new version number
+     */
+    public static function restoreVersion(PDO $conn, ActorContext $ctx, int $articleId, int $version): array
+    {
+        $v = self::getVersion($conn, $ctx, $articleId, $version);
+        if ($v['is_current']) throw new ServiceError('validation', 'invalid_field', 'That is already the current version.');
+        $res = self::saveArticle($conn, $ctx, ['id' => $articleId, 'title' => $v['title'], 'body_html' => $v['body_html'], 'save_as_version' => true]);
+        require_once __DIR__ . '/../knowledge/audit.php';
+        knowledgeAuditLog($conn, 'article', $articleId, 'version_restore', $ctx->actorId > 0 ? $ctx->actorId : null, ['version' => $version]);
+        $res['version'] = (int)$conn->query('SELECT version FROM knowledge_articles WHERE id = ' . (int)$articleId)->fetchColumn();
+        return $res;
+    }
 
     /**
      * Create (no id) or update (id present) an article. Returns ['id','created','embedding_generated'].
@@ -314,6 +394,13 @@ class KnowledgeService
             }
 
             $saveAsVersion = !empty($in['save_as_version']);
+            // GH #465: Knowledge -> Settings -> Versions can keep a version on EVERY save that
+            // changes the title or the text. Off by default - only "Save as new version" keeps
+            // one, as before. Needs a person to file it under (saved_by_id is an analyst).
+            if (!$saveAsVersion && $ctx->actorId > 0 && self::autoVersionOn($conn)
+                && ($newTitle !== (string)$current['title'] || $newBody !== (string)$current['body'])) {
+                $saveAsVersion = true;
+            }
 
             if ($saveAsVersion) {
                 $conn->prepare(
@@ -335,7 +422,7 @@ class KnowledgeService
             knowledgeAuditLog($conn, 'article', $articleId, 'edit', $ctx->actorId, [
                 'fields' => array_values(array_intersect(array_keys($in),
                     ['title','body_html','tags','owner_id','next_review_date','tenant_id','audience','folder_id','is_published','access'])),
-                'save_as_version' => !empty($in['save_as_version']),
+                'save_as_version' => $saveAsVersion,
             ]);
             $published = array_key_exists('is_published', $in) ? (bool)$in['is_published'] : (bool)$current['is_published'];
             return ['id' => $articleId, 'created' => false, 'title' => $newTitle, 'body_html' => $newBody,
@@ -474,17 +561,16 @@ class KnowledgeService
      */
     public static function restoreArticle(PDO $conn, ActorContext $ctx, int $id): int
     {
-        self::loadArticleRow($conn, $id);
-        self::assertCanAccessArticle($conn, $ctx, $id);
-        $stmt = $conn->prepare(
-            "UPDATE knowledge_articles
-             SET is_archived = 0, archived_datetime = NULL, archived_by_id = NULL
-             WHERE id = ? AND is_archived = 1"
-        );
-        $stmt->execute([$id]);
-        if ($stmt->rowCount() === 0) {
-            throw new ServiceError('conflict', 'conflict', 'Article is not in the recycle bin.');
-        }
+        KnowledgeTransferService::transaction($conn, static function () use ($conn, $ctx, $id) {
+            $conn->prepare('SELECT id FROM knowledge_articles WHERE id = ? FOR UPDATE')->execute([$id]);
+            $row = self::loadArticleRow($conn, $id);
+            self::assertCanAccessArticle($conn, $ctx, $id);
+            if (!(int)$row['is_archived']) {
+                throw new ServiceError('conflict', 'conflict', 'Article is not in the recycle bin.');
+            }
+            KnowledgeTransferService::restoreFolderPath($conn, $ctx, $row['folder_id'] === null ? null : (int)$row['folder_id']);
+            $conn->prepare('UPDATE knowledge_articles SET is_archived = 0, archived_datetime = NULL, archived_by_id = NULL WHERE id = ?')->execute([$id]);
+        });
         self::reindexForSearch($conn, $id);   // back out of the bin, back into search
         knowledgeAuditLog($conn, 'article', $id, 'restore', $ctx->actorId, null);
         return $id;

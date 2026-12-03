@@ -12,7 +12,10 @@
  *
  * How it keeps the page joined up without getting in the way:
  *  - one request for everything on screen, every 15 seconds (Preferences → Live updates:
- *    15, 30, 60 seconds or off), and none at all while the tab is in the background;
+ *    15, 30, 60 seconds or off), and only one every 10 minutes while the tab is in the
+ *    background - just enough to keep the session alive (GH #501);
+ *  - a session that has ended anyway (the browser restored the tab, the server restarted)
+ *    shows "You have been signed out" with Sign in, instead of failing silently;
  *  - coming back to the tab, or to the window, checks straight away;
  *  - a save in one tab pokes your other tabs, so they catch up within a second;
  *  - info.mine is true when this page itself saved something since the last check: the
@@ -32,18 +35,27 @@
     const sigs = new Map();       // topic -> last hash seen (undefined = not yet baselined)
     let timer = null, inFlight = false, again = false, soonTimer = null;
     let wroteSince = false;       // this page saved something since the last check
+    // GH #501: a hidden tab still checks in this often. TRAP: with no request at all, the
+    // session file ages past PHP's session.gc_maxlifetime (24 minutes) and is deleted while
+    // the tab is open - and every update after that failed silently. Ten minutes is well
+    // inside the 24, and still under browsers' throttling of background timers (1 a minute).
+    const HIDDEN_EVERY_MS = 10 * 60 * 1000;
+    let lastBeat = 0;
 
     const T = (k, fb) => (typeof window.t === 'function' ? window.t(k) : null) || fb;
 
     async function pulse() {
-        if (seconds <= 0 || !watchers.size || document.hidden) return;   // off means off
+        if (seconds <= 0 || !watchers.size) return;   // off means off
+        if (document.hidden && Date.now() - lastBeat < HIDDEN_EVERY_MS) return;
         if (inFlight) { again = true; return; }
         inFlight = true;
+        lastBeat = Date.now();
         const mine = wroteSince;
         wroteSince = false;
         try {
             const topics = [...watchers.keys()];
             const r = await fetch(url + '?topics=' + encodeURIComponent(topics.join(',')), { credentials: 'same-origin' });
+            signedOut(r.status === 401);
             const d = await r.json();
             if (d && d.success && d.sig) {
                 for (const topic of topics) {
@@ -158,6 +170,36 @@
         host.prepend(chip);
     }
     function clearChip(host) { host?.querySelector(':scope > .live-pulse-chip')?.remove(); }
+
+    /**
+     * GH #501: the session has ended - say so, rather than let every update fail quietly
+     * while the page looks live. Sign in comes back to this page (login.php ?return=, #407).
+     * The beat carries on, so signing in from another tab clears the notice by itself.
+     * ("Keep me signed in", when an administrator has switched it on, restores the session
+     * on that same request instead, and this never shows.)
+     */
+    function signedOut(out) {
+        const bar = document.getElementById('livePulseSignedOut');
+        if (!out) { if (bar) bar.remove(); return; }
+        if (bar) return;
+        const el = document.createElement('div');
+        el.id = 'livePulseSignedOut';
+        el.className = 'live-pulse-chip';
+        el.setAttribute('role', 'alert');
+        el.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:10050;display:flex;align-items:center;gap:10px;'
+            + 'padding:8px 14px;border-radius:999px;background:var(--warning-bg,#fff7e6);color:var(--warning-text,#7a4b00);'
+            + 'border:1px solid var(--warning-border,var(--border,#e5c07b));box-shadow:0 4px 14px rgba(0,0,0,.18);'
+            + 'font-size:var(--font-size-md, 13px);max-width:calc(100vw - 32px);';
+        const msg = document.createElement('span');
+        msg.textContent = T('common.live.signed_out', 'You have been signed out, so this page has stopped updating.');
+        const btn = document.createElement('a');
+        btn.className = 'btn btn-primary';
+        btn.style.cssText = 'padding:3px 12px;font-size:var(--font-size-sm, 12px);white-space:nowrap;';
+        btn.textContent = T('common.live.sign_in', 'Sign in');
+        btn.href = (cfg.url || '/') + 'auth/login.php?return=' + encodeURIComponent(location.pathname + location.search + location.hash);
+        el.append(msg, btn);
+        document.body.appendChild(el);
+    }
 
     window.LivePulse = {
         watch, unwatch, rebaseline, busyChip, clearChip,

@@ -76,6 +76,8 @@ return [
         'email' => 'Email (Tautan + PDF)',
         'copy_manually' => 'Browser Anda tidak menyalin ini secara otomatis. Berikut tautannya:',
         'pdf_picture_missing' => 'Gambar tidak tersedia',   // GH #423: a picture the PDF export could not read
+        'pdf_version' => 'Versi {n}',   // GH #493
+        'pdf_page_of' => 'Halaman {page} dari {pages}',
     ],
     'bulk' => [
         'select_title' => 'Pilih artikel ini',

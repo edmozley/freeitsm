@@ -602,6 +602,108 @@ $translationNamespaces = ['common', 'knowledge'];
         </div>
         <?php endif; ?>
 
+        <!-- Review reminders (GH #469) -->
+        <?php if (settingsTabVisible($visibleTabs, 'reviews')):
+            require_once '../../includes/knowledge/review_reminders.php';
+            $kbRevConn = connectToDatabase();
+            $kbRev = knowledgeReviewReminderSettings($kbRevConn);
+            $kbRevAnalysts = $kbRevConn->query("SELECT id, full_name FROM analysts WHERE is_active = 1 ORDER BY full_name")->fetchAll(PDO::FETCH_ASSOC);
+        ?>
+        <div class="tab-content<?php echo $activeTabId === 'reviews' ? ' active' : ''; ?>" id="reviews-tab" data-capability="<?php echo capKey(Cap::KNOWLEDGE_MANAGE); ?>">
+            <div class="section-header">
+                <h2><?php echo htmlspecialchars(t('knowledge.settings.reviews_heading')); ?></h2>
+            </div>
+            <p style="color: var(--text-muted, #666); margin-bottom: 20px;"><?php echo htmlspecialchars(t('knowledge.settings.reviews_intro')); ?></p>
+            <form id="kbReviewsForm">
+                <div class="form-group">
+                    <label for="kbReviewMode"><?php echo htmlspecialchars(t('knowledge.settings.reviews_mode_label')); ?></label>
+                    <select id="kbReviewMode" style="max-width: 320px;">
+                        <?php foreach (KB_REVIEW_MODES as $m): ?>
+                            <option value="<?php echo $m; ?>"<?php echo $kbRev['mode'] === $m ? ' selected' : ''; ?>><?php echo htmlspecialchars(t('knowledge.settings.reviews_mode_' . $m)); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="kbReviewWarn"><?php echo htmlspecialchars(t('knowledge.settings.reviews_warn_label')); ?></label>
+                    <select id="kbReviewWarn" style="max-width: 320px;">
+                        <?php foreach (KB_REVIEW_WARN_DAYS as $d): ?>
+                            <option value="<?php echo $d; ?>"<?php echo $kbRev['warn'] === (int)$d ? ' selected' : ''; ?>><?php echo htmlspecialchars($d === '0' ? t('knowledge.settings.reviews_warn_none') : t('knowledge.settings.reviews_warn_days', ['n' => (int)$d])); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="kbReviewUnowned"><?php echo htmlspecialchars(t('knowledge.settings.reviews_unowned_label')); ?></label>
+                    <select id="kbReviewUnowned" style="max-width: 320px;">
+                        <option value=""><?php echo htmlspecialchars(t('knowledge.settings.reviews_unowned_nobody')); ?></option>
+                        <?php foreach ($kbRevAnalysts as $a): ?>
+                            <option value="<?php echo (int)$a['id']; ?>"<?php echo $kbRev['unowned'] === (int)$a['id'] ? ' selected' : ''; ?>><?php echo htmlspecialchars((string)$a['full_name']); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <small><?php echo htmlspecialchars(t('knowledge.settings.reviews_unowned_help')); ?></small>
+                </div>
+                <div class="form-group">
+                    <small><?php echo htmlspecialchars(t('knowledge.settings.reviews_job_note')); ?></small>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary"><?php echo htmlspecialchars(t('knowledge.settings.save')); ?></button>
+                </div>
+            </form>
+        </div>
+        <?php endif; ?>
+
+        <!-- When a version is kept (GH #465) -->
+        <?php if (settingsTabVisible($visibleTabs, 'versions')):
+            $kbAutoVer = (string)connectToDatabase()->query("SELECT setting_value FROM system_settings WHERE setting_key = 'knowledge_auto_version'")->fetchColumn() === '1';
+        ?>
+        <div class="tab-content<?php echo $activeTabId === 'versions' ? ' active' : ''; ?>" id="versions-tab" data-capability="<?php echo capKey(Cap::KNOWLEDGE_MANAGE); ?>">
+            <div class="section-header">
+                <h2><?php echo htmlspecialchars(t('knowledge.settings.versions_heading')); ?></h2>
+            </div>
+            <p style="color: var(--text-muted, #666); margin-bottom: 20px;"><?php echo htmlspecialchars(t('knowledge.settings.versions_intro')); ?></p>
+            <form id="kbVersionsForm">
+                <div class="form-group">
+                    <label for="kbAutoVersion"><?php echo htmlspecialchars(t('knowledge.settings.versions_label')); ?></label>
+                    <select id="kbAutoVersion" style="max-width: 420px;">
+                        <option value="0"<?php echo $kbAutoVer ? '' : ' selected'; ?>><?php echo htmlspecialchars(t('knowledge.settings.versions_ticked')); ?></option>
+                        <option value="1"<?php echo $kbAutoVer ? ' selected' : ''; ?>><?php echo htmlspecialchars(t('knowledge.settings.versions_every')); ?></option>
+                    </select>
+                    <small><?php echo htmlspecialchars(t('knowledge.settings.versions_help')); ?></small>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary"><?php echo htmlspecialchars(t('knowledge.settings.save')); ?></button>
+                </div>
+            </form>
+        </div>
+        <?php endif; ?>
+
+        <!-- What article cards and rows show (GH #481) -->
+        <?php if (settingsTabVisible($visibleTabs, 'display')):
+            $kbPersonStmt = connectToDatabase()->query("SELECT setting_value FROM system_settings WHERE setting_key = 'knowledge_list_person'");
+            $kbPerson = (string)$kbPersonStmt->fetchColumn();
+            if (!in_array($kbPerson, ['author', 'owner', 'both'], true)) $kbPerson = 'author';
+        ?>
+        <div class="tab-content<?php echo $activeTabId === 'display' ? ' active' : ''; ?>" id="display-tab" data-capability="<?php echo capKey(Cap::KNOWLEDGE_MANAGE); ?>">
+            <div class="section-header">
+                <h2><?php echo htmlspecialchars(t('knowledge.settings.display_heading')); ?></h2>
+            </div>
+            <p style="color: var(--text-muted, #666); margin-bottom: 20px;"><?php echo htmlspecialchars(t('knowledge.settings.display_intro')); ?></p>
+            <form id="kbDisplayForm">
+                <div class="form-group">
+                    <label for="kbListPerson"><?php echo htmlspecialchars(t('knowledge.settings.display_person_label')); ?></label>
+                    <select id="kbListPerson" style="max-width: 320px;">
+                        <?php foreach (['author', 'owner', 'both'] as $p): ?>
+                            <option value="<?php echo $p; ?>"<?php echo $kbPerson === $p ? ' selected' : ''; ?>><?php echo htmlspecialchars(t('knowledge.settings.display_person_' . $p)); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <small><?php echo htmlspecialchars(t('knowledge.settings.display_person_help')); ?></small>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary"><?php echo htmlspecialchars(t('knowledge.settings.save')); ?></button>
+                </div>
+            </form>
+        </div>
+        <?php endif; ?>
+
         <?php if (settingsTabVisible($visibleTabs, 'permissions')): ?>
         <div class="tab-content<?php echo $activeTabId === 'permissions' ? ' active' : ''; ?>" id="permissions-tab" data-capability="<?php echo capKey(Cap::KNOWLEDGE_MANAGE); ?>">
             <div class="section-header">
@@ -689,6 +791,26 @@ $translationNamespaces = ['common', 'knowledge'];
                         </span>
                     </label>
                 </div>
+
+                <!-- GH #478: the table of contents beside a long article. Personal, like the
+                     two above - some people read top to bottom and want the width back. -->
+                <div class="form-group" style="margin-top: 24px;">
+                    <label style="display: block; margin-bottom: 10px; font-weight: 500; color: var(--text, #333);"><?php echo htmlspecialchars(t('knowledge.settings.toc_heading')); ?></label>
+                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: 6px; margin-bottom: 8px; cursor: pointer;">
+                        <input type="radio" name="kbToc" value="show" onchange="saveTocPref(this.value)">
+                        <strong><?php echo htmlspecialchars(t('knowledge.settings.toc_show_title')); ?></strong>
+                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #777); margin-top: 4px; margin-left: 22px;">
+                            <?php echo htmlspecialchars(t('knowledge.settings.toc_show_desc')); ?>
+                        </span>
+                    </label>
+                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: 6px; cursor: pointer;">
+                        <input type="radio" name="kbToc" value="hide" onchange="saveTocPref(this.value)">
+                        <strong><?php echo htmlspecialchars(t('knowledge.settings.toc_hide_title')); ?></strong>
+                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #777); margin-top: 4px; margin-left: 22px;">
+                            <?php echo htmlspecialchars(t('knowledge.settings.toc_hide_desc')); ?>
+                        </span>
+                    </label>
+                </div>
             </form>
         </div>
     </div>
@@ -704,7 +826,7 @@ $translationNamespaces = ['common', 'knowledge'];
             document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
             document.getElementById(tab + '-tab').classList.add('active');
             // Lazy-load the Left panel preference the first time the tab opens.
-            if (tab === 'left-panel') { loadSidebarMode(); loadBrowseMode(); }
+            if (tab === 'left-panel') { loadSidebarMode(); loadBrowseMode(); loadTocPref(); }
         }
 
         // --- Left panel preference ------------------------------------
@@ -844,10 +966,39 @@ $translationNamespaces = ['common', 'knowledge'];
             } catch (e) { /* no-op */ }
         }
 
+        // GH #478: the table of contents beside a long article - on unless switched off.
+        const TOC_KEY = 'knowledge_article_toc';
+        async function loadTocPref() {
+            let value = 'show';
+            try {
+                const r = await fetch('../../api/system/get_user_preference.php?key=' + encodeURIComponent(TOC_KEY), { credentials: 'same-origin' });
+                const d = await r.json();
+                if (d.success && d.value === 'hide') value = 'hide';
+            } catch (e) { /* the default */ }
+            document.querySelectorAll('input[name="kbToc"]').forEach(i => { i.checked = (i.value === value); });
+        }
+        async function saveTocPref(value) {
+            if (value !== 'show' && value !== 'hide') return;
+            try {
+                const r = await fetch('../../api/system/set_user_preference.php', {
+                    method: 'POST',
+                    credentials: 'same-origin',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ key: TOC_KEY, value: value })
+                });
+                const d = await r.json();
+                if (d.success) showToast(window.t('knowledge.settings.toast_saved'), 'success');
+            } catch (e) { /* no-op */ }
+        }
+
         // Load settings on page load
         document.addEventListener('DOMContentLoaded', function() {
             loadMailboxes();
             loadSettings();
+            // An analyst with no Knowledge settings rights lands straight on the personal tab,
+            // which switchTab() never ran for - so its choices showed nothing ticked.
+            const personal = document.getElementById('left-panel-tab');
+            if (personal && personal.classList.contains('active')) { loadSidebarMode(); loadBrowseMode(); loadTocPref(); }
         });
 
         function toggleEmailMethod(method) {
@@ -1317,6 +1468,73 @@ $translationNamespaces = ['common', 'knowledge'];
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ settings: { image_max_mb: parseInt(sel.value, 10) } })
+                    });
+                    const data = await response.json();
+                    if (data.success) showToast(window.t('knowledge.settings.toast_settings_saved'), 'success');
+                    else showToast(window.t('knowledge.settings.toast_error', { message: data.error }), 'error');
+                } catch (error) {
+                    showToast(window.t('knowledge.settings.toast_save_failed'), 'error');
+                }
+            });
+        })();
+
+        // === Review reminders (GH #469) ===
+        (function () {
+            const form = document.getElementById('kbReviewsForm');
+            if (!form) return;
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                try {
+                    const response = await fetch('../../api/settings/save_system_settings.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ settings: {
+                            knowledge_review_reminders:  document.getElementById('kbReviewMode').value,
+                            knowledge_review_warn_days:  document.getElementById('kbReviewWarn').value,
+                            knowledge_review_unowned_to: document.getElementById('kbReviewUnowned').value
+                        } })
+                    });
+                    const data = await response.json();
+                    if (data.success) showToast(window.t('knowledge.settings.toast_settings_saved'), 'success');
+                    else showToast(window.t('knowledge.settings.toast_error', { message: data.error }), 'error');
+                } catch (error) {
+                    showToast(window.t('knowledge.settings.toast_save_failed'), 'error');
+                }
+            });
+        })();
+
+        // GH #465: whether every save keeps a version.
+        (function () {
+            const form = document.getElementById('kbVersionsForm');
+            if (!form) return;
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                try {
+                    const response = await fetch('../../api/settings/save_system_settings.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ settings: { knowledge_auto_version: document.getElementById('kbAutoVersion').value } })
+                    });
+                    const data = await response.json();
+                    if (data.success) showToast(window.t('knowledge.settings.toast_settings_saved'), 'success');
+                    else showToast(window.t('knowledge.settings.toast_error', { message: data.error }), 'error');
+                } catch (error) {
+                    showToast(window.t('knowledge.settings.toast_save_failed'), 'error');
+                }
+            });
+        })();
+
+        // GH #481: who article cards and rows name.
+        (function () {
+            const form = document.getElementById('kbDisplayForm');
+            if (!form) return;
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                try {
+                    const response = await fetch('../../api/settings/save_system_settings.php', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ settings: { knowledge_list_person: document.getElementById('kbListPerson').value } })
                     });
                     const data = await response.json();
                     if (data.success) showToast(window.t('knowledge.settings.toast_settings_saved'), 'success');

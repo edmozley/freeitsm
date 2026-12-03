@@ -98,6 +98,31 @@ return [
             'setting_keys' => ['knowledge_image_max_mb'],
         ],
         [
+            // GH #469: reminders to article owners when a review is due. Who is told about
+            // unowned articles is an analyst's name, so it sits under the umbrella capability.
+            'id'           => 'reviews',
+            'cap'          => capKey(Cap::KNOWLEDGE_MANAGE),
+            'label_key'    => 'knowledge.settings.tab_reviews',
+            'grant'        => 'Turn review reminders on or off and choose who hears about articles with no owner',
+            'setting_keys' => ['knowledge_review_reminders', 'knowledge_review_warn_days', 'knowledge_review_unowned_to'],
+        ],
+        [
+            // GH #481: who an article card or list row names - the author (default), the owner, or both.
+            'id'           => 'display',
+            'cap'          => capKey(Cap::KNOWLEDGE_MANAGE),
+            'label_key'    => 'knowledge.settings.tab_display',
+            'grant'        => 'Choose whether article cards and rows name the author, the owner or both',
+            'setting_keys' => ['knowledge_list_person'],
+        ],
+        [
+            // GH #465: whether every save keeps a version, or only "Save as new version".
+            'id'           => 'versions',
+            'cap'          => capKey(Cap::KNOWLEDGE_MANAGE),
+            'label_key'    => 'knowledge.settings.tab_versions',
+            'grant'        => 'Choose whether every save of an article keeps a version',
+            'setting_keys' => ['knowledge_auto_version'],
+        ],
+        [
             'id'        => 'left-panel',
             'cap'       => null,
             'label_key' => 'knowledge.settings.tab_left_panel',

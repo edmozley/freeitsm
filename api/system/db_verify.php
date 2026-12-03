@@ -2310,6 +2310,10 @@ try {
             'tasks_evidence_completed_checklist' => 'allow',      // allow | refuse
             'tasks_evidence_delete_occurrence'   => 'allow',      // allow | refuse
             'tasks_evidence_skip_status_id'      => '',
+            // GH #495: the status "complete" sets; empty = the first closed status, as before.
+            'tasks_complete_status_id'           => '',
+            // GH #460: Hide done keeps the closed columns (#442) or drops them.
+            'tasks_hide_done_columns'            => 'keep',       // keep | drop
             'tasks_evidence_report_access'       => 'anyone',     // anyone | permission
             // CSAT (customer satisfaction surveys on ticket closure)
             // mode: off | auto | manual

@@ -76,6 +76,8 @@ return [
         'email' => 'Електронна пошта (посилання + PDF)',
         'copy_manually' => 'Ваш браузер не зміг скопіювати це автоматично. Ось посилання:',
         'pdf_picture_missing' => 'Зображення недоступне',   // GH #423: a picture the PDF export could not read
+        'pdf_version' => 'Версія {n}',   // GH #493
+        'pdf_page_of' => 'Сторінка {page} з {pages}',
     ],
     'bulk' => [
         'select_title' => 'Вибрати цю статтю',

@@ -57,6 +57,8 @@ return [
         'as_manager'   => "You decide this as the requester's manager.",
         'as_owner'     => 'You decide this as the owner of {cc}.',
         'as_deputy'    => 'You decide this as the deputy for {cc}.',
+        'as_svc_owner'  => 'You decide this as the owner of {service}.',    // GH #505
+        'as_svc_deputy' => 'You decide this as the deputy for {service}.',
         'note_ph'      => 'A note. Needed to reject - the requester sees it.',
         'approve'      => 'Approve',
         'reject'       => 'Reject',
@@ -515,6 +517,7 @@ return [
         'no_articles_hint'   => 'The IT team has not published any guides here yet. Raise a ticket and they will help you directly.',
         // Documents attached to an article (GH #177).
         'documents'          => 'Documents',
+        'picture'            => 'Picture {n}',   // GH #474: the viewer's name for a picture with no description
         'doc_download'       => 'Download',
         'doc_open'           => 'Open',
         'doc_link'           => 'Link',

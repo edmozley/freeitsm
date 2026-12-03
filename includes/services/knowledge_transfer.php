@@ -38,7 +38,7 @@ class KnowledgeTransferService
         $st = $conn->prepare("SELECT * FROM $table WHERE id = ?" . ($conn->inTransaction() ? ' FOR UPDATE' : ''));
         $st->execute([$id]);
         $row = $st->fetch(PDO::FETCH_ASSOC);
-        $allowed = $row && ($row['tenant_id'] === null || $ctx->companyScope === null
+        $allowed = $row && ($type !== 'folder' || !(int)($row['is_deleted'] ?? 0)) && ($row['tenant_id'] === null || $ctx->companyScope === null
             || in_array((int)$row['tenant_id'], array_map('intval', $ctx->companyScope), true));
         $allowed = $allowed && ($type === 'article'
             ? knowledgeCanRead($conn, $viewer, $id, ['lifecycle' => 'any'])
@@ -177,6 +177,55 @@ class KnowledgeTransferService
         });
     }
 
+    /**
+     * Hide an empty folder without dropping the ancestry that protects recycled articles.
+     * Retained children may be deleted too; restoring an article revives its original path.
+     */
+    public static function deleteFolder(PDO $conn, ActorContext $ctx, int $id): void
+    {
+        if (!knowledgeFoldersHaveDeletedFlag($conn)) {
+            throw new ServiceError('conflict', 'needs_db_verify', 'Folders cannot be deleted until an administrator runs Database Verification (System - Database).');
+        }
+        self::transaction($conn, static function () use ($conn, $ctx, $id) {
+            self::object($conn, $ctx, 'folder', $id, true);
+            // Locking reads see a writer that committed while we waited for the folder lock.
+            $st = $conn->prepare('SELECT id FROM knowledge_articles WHERE folder_id = ? AND (is_archived = 0 OR is_archived IS NULL) LIMIT 1 FOR UPDATE');
+            $st->execute([$id]);
+            if ($st->fetchColumn()) {
+                throw new ServiceError('conflict', 'folder_not_empty', 'That folder still has articles in it. Move them out first.');
+            }
+            $st = $conn->prepare('SELECT id FROM knowledge_folders WHERE parent_id = ? AND is_deleted = 0 LIMIT 1 FOR UPDATE');
+            $st->execute([$id]);
+            if ($st->fetchColumn()) {
+                throw new ServiceError('conflict', 'folder_not_empty', 'That folder still has subfolders in it. Move or delete them first.');
+            }
+            $conn->prepare('UPDATE knowledge_folders SET is_deleted = 1, modified_datetime = UTC_TIMESTAMP() WHERE id = ?')->execute([$id]);
+            $conn->prepare('DELETE FROM knowledge_shortcuts WHERE folder_id = ?')->execute([$id]);
+            knowledgeAuditLog($conn, 'folder', $id, 'delete', $ctx->actorId, null);
+        });
+    }
+
+    /** Called inside article restoration's transaction; ACLs and original IDs never move. */
+    public static function restoreFolderPath(PDO $conn, ActorContext $ctx, ?int $folderId): void
+    {
+        // Before Database Verification no folder can have been deleted, so there is nothing to revive.
+        if (!knowledgeFoldersHaveDeletedFlag($conn)) return;
+        $seen = [];
+        while ($folderId !== null) {
+            if (isset($seen[$folderId])) throw new ServiceError('conflict', 'invalid_folder_path', 'The original folder path needs repair before restoring this article.');
+            $seen[$folderId] = true;
+            $st = $conn->prepare('SELECT parent_id, is_deleted FROM knowledge_folders WHERE id = ? FOR UPDATE');
+            $st->execute([$folderId]);
+            $folder = $st->fetch(PDO::FETCH_ASSOC);
+            if (!$folder) throw new ServiceError('conflict', 'invalid_folder_path', 'The original folder path needs repair before restoring this article.');
+            if ((int)$folder['is_deleted']) {
+                $conn->prepare('UPDATE knowledge_folders SET is_deleted = 0, modified_datetime = UTC_TIMESTAMP() WHERE id = ?')->execute([$folderId]);
+                knowledgeAuditLog($conn, 'folder', $folderId, 'restore', $ctx->actorId, null);
+            }
+            $folderId = $folder['parent_id'] === null ? null : (int)$folder['parent_id'];
+        }
+    }
+
     /** Content token detects same-second UI edits as well as ACL/tag/image edits. */
     public static function revision(PDO $conn, string $type, int $id): string
     {
@@ -187,6 +236,8 @@ class KnowledgeTransferService
         if (!$row) throw new ServiceError('not_found', 'not_found', 'Knowledge object not found.');
         // Reader statistics and asynchronous embeddings do not constitute an edit.
         unset($row['view_count'], $row['embedding'], $row['embedding_updated']);
+        // Adding the internal lifecycle flag must not invalidate existing folder revisions on upgrade.
+        if ($type === 'folder') unset($row['is_deleted']);
         $row['access'] = self::access($conn, $type, $id);
         if ($type === 'article') {
             $st = $conn->prepare('SELECT tag_id FROM knowledge_article_tags WHERE article_id = ? ORDER BY tag_id');

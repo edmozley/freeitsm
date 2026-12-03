@@ -165,8 +165,9 @@ async function apSetAway(until) {
 
 function apAsText(it) {
     if (it.as === 'manager') return apT('as_manager');
-    if (it.as === 'owner') return apT('as_owner', { cc: it.step_cost_centre });
-    if (it.as === 'deputy') return apT('as_deputy', { cc: it.step_cost_centre });
+    // GH #505: the owner (or deputy) of an access service rather than a cost centre.
+    if (it.as === 'owner') return it.step_service ? apT('as_svc_owner', { service: it.step_service }) : apT('as_owner', { cc: it.step_cost_centre });
+    if (it.as === 'deputy') return it.step_service ? apT('as_svc_deputy', { service: it.step_service }) : apT('as_deputy', { cc: it.step_cost_centre });
     return '';
 }
 
