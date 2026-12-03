@@ -213,6 +213,9 @@ class WorkflowEngine
             // crons aren't scheduled, these triggers never fire at all.
             'sla.warning'              => 'A ticket\'s SLA is approaching its deadline (time-based)',
             'sla.breached'             => 'A ticket\'s SLA has been breached (time-based)',
+            // GH #504: reminders and auto-close. The days come from the workflows' own
+            // Waiting · Days conditions - includes/ticket_waiting.php.
+            'ticket.waiting'           => 'A ticket has waited a number of days in its status (time-based)',
             'contract.expiring'        => 'A contract is approaching its end date (time-based)',
             'asset.warranty_expiring'  => 'An asset\'s warranty is approaching expiry (time-based)',
             // Domains (#154). Found by the Domains scheduled run (cron/domains.php, or
@@ -439,6 +442,9 @@ class WorkflowEngine
             // GH #298. Filled in by withTicketCategory() for every ticket event, so
             // "a ticket in Hardware" is a condition on any ticket trigger.
             'ticket.category_id',
+            // GH #504: the last message an analyst sent - filled only when a workflow uses it
+            // (enrichWithLastMessage), the same way as the reply text of discussion #451.
+            'last_message.text', 'last_message.from_name', 'last_message.sent', 'last_message.subject',
         ];
         $jmlFields     = ['jml_case.id', 'jml_case.kind', 'jml_case.person_name', 'jml_case.person_email', 'jml_case.user_id',
                           'jml_case.effective_date', 'jml_case.status', 'jml_case.template_name', 'jml_case.parent_task_id'];
@@ -590,6 +596,9 @@ class WorkflowEngine
             'sla.warning' => array_merge($fullTicket, [
                 'sla.target', 'sla.percent', 'sla.remaining_minutes', 'sla.target_minutes',
             ]),
+            // GH #504. waiting.days is the step that fired (what a condition tests);
+            // waiting.actual is how long it has really waited, waiting.since when it began.
+            'ticket.waiting' => array_merge($fullTicket, ['waiting.days', 'waiting.actual', 'waiting.since']),
             'sla.breached' => array_merge($fullTicket, [
                 'sla.target', 'sla.overdue_minutes', 'sla.target_minutes',
             ]),
@@ -1021,9 +1030,10 @@ class WorkflowEngine
      */
     private static function replyTextForAction(string $type, array $payload): array
     {
-        if ($type === 'send_email' || !isset($payload['reply']) || !is_array($payload['reply'])) return $payload;
+        if ($type === 'send_email') return $payload;
         $has = false;
         foreach (['body', 'new_text'] as $k) if (($payload['reply'][$k] ?? '') !== '') $has = true;
+        if (($payload['last_message']['text'] ?? '') !== '') $has = true;   // GH #504, same rule
         if (!$has) return $payload;
         $tid = (int)($payload['ticket']['id'] ?? ($payload['ticket_id'] ?? 0));
         try {
@@ -1032,7 +1042,31 @@ class WorkflowEngine
         } catch (Throwable) {
             $confidential = true;   // could not check: treat it as confidential
         }
-        if ($confidential) $payload['reply']['body'] = $payload['reply']['new_text'] = '';
+        if ($confidential) {
+            if (isset($payload['reply']) && is_array($payload['reply'])) $payload['reply']['body'] = $payload['reply']['new_text'] = '';
+            if (isset($payload['last_message']) && is_array($payload['last_message'])) $payload['last_message']['text'] = '';
+        }
+        return $payload;
+    }
+
+    /**
+     * GH #504: {{last_message.text}}, .from_name, .sent and .subject - the last message an
+     * analyst sent on the run's ticket (workflowLastAnalystMessage()). Loaded only for a
+     * workflow that uses them, after the run's snapshot, so the text is not copied into the
+     * run history. Never clobbers a value already in the payload.
+     *
+     * @param array $payload  the run's payload
+     */
+    public static function enrichWithLastMessage(PDO $conn, array $payload): array
+    {
+        $tid = (int)($payload['ticket']['id'] ?? ($payload['ticket_id'] ?? 0));
+        if ($tid <= 0 || isset($payload['last_message'])) return $payload;
+        try {
+            require_once dirname(__DIR__, 2) . '/includes/workflow_reply.php';
+            $payload['last_message'] = workflowLastAnalystMessage($conn, $tid);
+        } catch (Throwable $e) {
+            error_log('[WorkflowEngine] last message: ' . $e->getMessage());   // the codes are blank, the run goes on
+        }
         return $payload;
     }
 
@@ -1449,12 +1483,12 @@ class WorkflowEngine
         'ticket.department_id'       => ['table' => 'departments',       'label_col' => 'name',      'where' => 'is_active = 1', 'order' => 'name'],
         'ticket.type_id'             => ['table' => 'ticket_types',      'label_col' => 'name',      'where' => 'is_active = 1', 'order' => 'name'],
         'ticket.assigned_analyst_id' => ['table' => 'analysts',          'label_col' => 'full_name', 'where' => 'is_active = 1', 'order' => 'full_name'],
-        // #1566. Teams have no is_active column, so no WHERE - listing them all
-        // is correct here.
+        // #1566. No WHERE on purpose: every team, retired ones too, because a
+        // condition may need to match a ticket still sitting in a retired team.
         // ⚠️ NO 'where' KEY AT ALL. availableValuesForField() tests isset(), not
         // emptiness, so 'where' => '' builds "... WHERE ORDER BY ..." — invalid
         // SQL, swallowed by the catch, and the dropdown silently comes back
-        // empty. Teams have no is_active column, so there is nothing to filter.
+        // empty. To leave retired teams out, add a real 'where', never an empty one.
         'ticket.assigned_team_id'    => ['table' => 'teams',             'label_col' => 'name',      'order' => 'display_order, name'],
         'ticket.created_by'          => ['table' => 'analysts',          'label_col' => 'full_name', 'where' => 'is_active = 1', 'order' => 'full_name'],
         // Registry gaps closed alongside the _name merge codes: owner and origin
@@ -1522,6 +1556,8 @@ class WorkflowEngine
         'ticket.id'              => 'numeric',
         'ticket.subject'         => 'text',
         'ticket.requester_email' => 'text',
+        'waiting.days'           => 'numeric',   // GH #504
+        'waiting.actual'         => 'numeric',
         'form.name'              => 'text',
         'submission.id'          => 'numeric',
         'submission.email'       => 'text',
@@ -1818,7 +1854,21 @@ class WorkflowEngine
                 'args'        => [
                     'ticket_id'  => $ticketIdArg,
                     'mailbox_id' => ['type' => 'lookup', 'label' => 'Send from (needed when there is no ticket)', 'lookup' => 'mailbox'],
-                    'to'         => ['type' => 'text', 'label' => 'To (blank = ticket requester)', 'supports_vars' => true],
+                    'to'         => ['type' => 'text', 'label' => 'To (blank = ticket requester, or only the team when one is chosen below)', 'supports_vars' => true],
+                    // GH #502: the members of a team - the ticket's, or one chosen here. Empty =
+                    // no team, which is every action saved before this existed.
+                    'team_mode'  => ['type' => 'select', 'label' => 'Also send to a team', 'options' => [
+                        ['value' => '',       'label' => 'No team'],
+                        ['value' => 'ticket', 'label' => 'The members of the ticket\'s team'],
+                        ['value' => 'team',   'label' => 'The members of the team chosen below'],
+                    ]],
+                    'team_id'    => ['type' => 'lookup', 'label' => 'Team (for "the team chosen below")', 'lookup' => 'team'],
+                    // Where opinions differ: one email everyone sees (replies stay in one thread)
+                    // or a separate copy each (nobody sees who else got it).
+                    'team_send'  => ['type' => 'select', 'label' => 'Send the team', 'options' => [
+                        ['value' => '',     'label' => 'One email to everyone'],
+                        ['value' => 'each', 'label' => 'A separate email to each person'],
+                    ]],
                     'subject'    => ['type' => 'text', 'label' => 'Subject', 'required' => true, 'supports_vars' => true],
                     'body'       => ['type' => 'textarea', 'label' => 'Body', 'required' => true, 'supports_vars' => true],
                 ],
@@ -2397,6 +2447,10 @@ class WorkflowEngine
             require_once dirname(__DIR__, 2) . '/includes/workflow_reply.php';
             if (workflowReplyTextWanted($conditions, $actions)) {
                 $payload = self::enrichWithReply($conn, $payload, true);
+            }
+            // GH #504: the last message an analyst sent - same rules as the reply text above.
+            if (workflowLastMessageWanted($conditions, $actions)) {
+                $payload = self::enrichWithLastMessage($conn, $payload);
             }
 
             // Conditions — AND semantics. If any fails the run is "skipped".
@@ -3687,6 +3741,11 @@ class WorkflowEngine
         // changed.
         $sets = ['status_id = ?', 'updated_datetime = UTC_TIMESTAMP()'];
         $params = [$statusId];
+        require_once dirname(__DIR__, 2) . '/includes/ticket_status_since.php';
+        // GH #504 - only when the status really changes, so re-setting the same one does not restart a wait.
+        if (ticketStatusSinceReady($conn) && (int)($curRow['status_id'] ?? 0) !== (int)$statusId) {
+            $sets[] = 'status_changed_datetime = UTC_TIMESTAMP()';
+        }
         if ((int)$sRow['is_closed']) {
             $sets[] = 'closed_datetime = COALESCE(closed_datetime, UTC_TIMESTAMP())';
         } else {
@@ -3869,7 +3928,11 @@ class WorkflowEngine
             $ticketRef = (string)($merge['ticket_reference'] ?? '');
         }
 
-        $recipient = $to !== '' ? $to : (string)($merge['requester_email'] ?? '');
+        // GH #502: who gets it, and in how many sends - see sendEmailRecipients().
+        $rcpt = self::sendEmailRecipients($conn, $args, $payload, (int)$ticketId, $to, (string)($merge['requester_email'] ?? ''));
+        if (isset($rcpt['skip'])) return ['skipped' => true, 'reason' => $rcpt['skip']];
+        $recipient = $rcpt['recipient'];
+        $batches   = $rcpt['batches'];
         if ($recipient === '') {
             throw new Exception($ticketId
                 ? 'No recipient (and ticket has no requester email)'
@@ -3888,56 +3951,69 @@ class WorkflowEngine
                     'ticket_id' => $sensTicket];
         }
 
-        // An explicitly chosen mailbox wins over the ticket's own. On a ticket
-        // that is usually not what you want, so the arg is left blank there; when
-        // there is no ticket it is the only way to know who is sending.
-        if ($mailboxId) {
-            // 🔴 Decrypted, like every other mailbox read. The tenant id, client
-            // secret, IMAP/SMTP logins and the address are stored encrypted, so the
-            // raw row built a token URL with ciphertext for a tenant and Microsoft
-            // answered 404 - "Failed to obtain a valid access token" on every send
-            // from a chosen mailbox, while ticket replies from the same mailbox
-            // worked. Reported by Abdullah31H in GH #216.
-            $mb = $conn->prepare('SELECT * FROM target_mailboxes WHERE id = ?');
-            $mb->execute([$mailboxId]);
-            $mailbox = decryptMailboxRow($mb->fetch(PDO::FETCH_ASSOC) ?: null);
-            if (!$mailbox) throw new Exception("Mailbox not found: {$mailboxId}");
-        } else {
-            $mailbox = templateGetMailboxForTicket($conn, $ticketId);
-            if (!$mailbox) throw new Exception('Ticket has no associated mailbox — cannot send');
-        }
-
-        $provider  = MailboxProvider::fromMailbox($mailbox);
-        $graphBase = '/me';
-        $accessToken = null;
-
-        // 🔴 A basic IMAP/SMTP mailbox has NO OAuth token and never will. Without
-        // this branch it fell through to the Microsoft path below, which asked
-        // templateGraphContext() for a token it could not possibly have and threw
-        // "Failed to obtain a valid access token" — so a workflow that emails from
-        // a basic mailbox failed every time, with a message pointing at OAuth.
-        // template_email.php has had the equivalent branch all along; this one was
-        // simply never given it. Reported by Kraleemil in GH #119.
-        if ($provider === MailboxProvider::Imap) {
-            require_once dirname(dirname(__DIR__)) . '/includes/mailbox_imap.php';
-        } elseif ($provider === MailboxProvider::Google) {
-            $tokenJson = preg_replace('/[\x00-\x1F\x7F]/', '', $mailbox['token_data'] ?? '');
-            $tokenData = $tokenJson ? json_decode($tokenJson, true) : null;
-            if (!$tokenData || !isset($tokenData['access_token'])) {
-                throw new Exception('Mailbox token is missing or invalid');
+        // GH #502: a send that fails before it starts - no mailbox, no token - is logged
+        // too, against everyone it was for, then rethrown so the run is marked failed.
+        // Without this only the send itself reached the email log, and "no failures"
+        // there could mean "never got as far as sending".
+        $mailbox = null;
+        try {
+            // An explicitly chosen mailbox wins over the ticket's own. On a ticket
+            // that is usually not what you want, so the arg is left blank there; when
+            // there is no ticket it is the only way to know who is sending.
+            if ($mailboxId) {
+                // 🔴 Decrypted, like every other mailbox read. The tenant id, client
+                // secret, IMAP/SMTP logins and the address are stored encrypted, so the
+                // raw row built a token URL with ciphertext for a tenant and Microsoft
+                // answered 404 - "Failed to obtain a valid access token" on every send
+                // from a chosen mailbox, while ticket replies from the same mailbox
+                // worked. Reported by Abdullah31H in GH #216.
+                $mb = $conn->prepare('SELECT * FROM target_mailboxes WHERE id = ?');
+                $mb->execute([$mailboxId]);
+                $mailbox = decryptMailboxRow($mb->fetch(PDO::FETCH_ASSOC) ?: null);
+                if (!$mailbox) throw new Exception("Mailbox not found: {$mailboxId}");
+            } else {
+                $mailbox = templateGetMailboxForTicket($conn, $ticketId);
+                if (!$mailbox) throw new Exception('Ticket has no associated mailbox — cannot send');
             }
-            require_once dirname(dirname(__DIR__)) . '/includes/gmail.php';
-            $accessToken = gmailGetValidAccessToken($conn, $mailbox, $tokenData);
-            if (!$accessToken) throw new Exception('Failed to obtain a valid access token');
-        } else {
-            // Microsoft: templateGraphContext() picks the token source AND the send
-            // endpoint from auth_mode. An app-only mailbox has no stored token until it
-            // mints one, so there is deliberately no token_data check in front of this.
-            $graph = templateGraphContext($conn, $mailbox);
-            if (!$graph) throw new Exception('Failed to obtain a valid access token');
-            $accessToken = $graph['token'];
-            $graphBase   = $graph['base'];
-            if (!$accessToken) throw new Exception('Failed to obtain a valid access token');
+
+            $provider  = MailboxProvider::fromMailbox($mailbox);
+            $graphBase = '/me';
+            $accessToken = null;
+
+            // 🔴 A basic IMAP/SMTP mailbox has NO OAuth token and never will. Without
+            // this branch it fell through to the Microsoft path below, which asked
+            // templateGraphContext() for a token it could not possibly have and threw
+            // "Failed to obtain a valid access token" — so a workflow that emails from
+            // a basic mailbox failed every time, with a message pointing at OAuth.
+            // template_email.php has had the equivalent branch all along; this one was
+            // simply never given it. Reported by Kraleemil in GH #119.
+            if ($provider === MailboxProvider::Imap) {
+                require_once dirname(dirname(__DIR__)) . '/includes/mailbox_imap.php';
+            } elseif ($provider === MailboxProvider::Google) {
+                $tokenJson = preg_replace('/[\x00-\x1F\x7F]/', '', $mailbox['token_data'] ?? '');
+                $tokenData = $tokenJson ? json_decode($tokenJson, true) : null;
+                if (!$tokenData || !isset($tokenData['access_token'])) {
+                    throw new Exception('Mailbox token is missing or invalid');
+                }
+                require_once dirname(dirname(__DIR__)) . '/includes/gmail.php';
+                $accessToken = gmailGetValidAccessToken($conn, $mailbox, $tokenData);
+                if (!$accessToken) throw new Exception('Failed to obtain a valid access token');
+            } else {
+                // Microsoft: templateGraphContext() picks the token source AND the send
+                // endpoint from auth_mode. An app-only mailbox has no stored token until it
+                // mints one, so there is deliberately no token_data check in front of this.
+                $graph = templateGraphContext($conn, $mailbox);
+                if (!$graph) throw new Exception('Failed to obtain a valid access token');
+                $accessToken = $graph['token'];
+                $graphBase   = $graph['base'];
+                if (!$accessToken) throw new Exception('Failed to obtain a valid access token');
+            }
+        } catch (Throwable $e) {
+            foreach ($batches as $batch) {
+                // The subject as a real send would log it, so the rows of one email match.
+                emailLogFailed($conn, $mailbox, 'workflow', $batch, $ticketRef !== '' ? "[SDREF:{$ticketRef}] {$subject}" : $subject, $e->getMessage(), $ticketId ?: null);
+            }
+            throw $e;
         }
         // ⚠️ The token check moved INTO the two OAuth branches. Left where it was,
         // it would fire for the IMAP path, which legitimately has no token at all.
@@ -3951,40 +4027,148 @@ class WorkflowEngine
             ? buildTemplateEmailBody($body, $ticketRef, $bodyHtml)
             : self::plainEmailBody($body, $bodyHtml);
 
-        try {
-            if ($provider === MailboxProvider::Imap) {
-                // SMTP, using this mailbox's own sending credentials (or the IMAP
-                // ones when it has none). HTML body, no attachments — the same
-                // parity note as the reply path in send_email.php.
-                imapSmtpSend($mailbox, $recipient, '', $fullSubject, $fullBody);
-            } elseif ($provider === MailboxProvider::Google) {
-                $fromAddress = $mailbox['target_mailbox'] ?? '';
-                gmailSendEmail($accessToken, $recipient, $fullSubject, $fullBody, $fromAddress);
-            } else {
-                $message = [
-                    'message' => [
-                        'subject'      => $fullSubject,
-                        'body'         => ['contentType' => 'HTML', 'content' => $fullBody],
-                        'toRecipients' => [['emailAddress' => ['address' => $recipient]]],
-                    ],
-                    'saveToSentItems' => true,
-                ];
-                templateSendViaGraph($accessToken, $message, $graphBase);
+        // GH #502: every batch is TRIED, even after one fails - a bad address for one
+        // team member must not stop the rest hearing about the ticket. Each outcome is
+        // logged on its own row (like the SLA route), and the run still FAILS at the
+        // end, naming who missed out, so it reaches the run history and Watchtower's
+        // Workflows tile - the same places every other failed workflow is surfaced.
+        $failed = [];
+        $sentAny = false;
+        foreach ($batches as $batch) {
+            try {
+                if ($provider === MailboxProvider::Imap) {
+                    // SMTP, using this mailbox's own sending credentials (or the IMAP
+                    // ones when it has none). HTML body, no attachments — the same
+                    // parity note as the reply path in send_email.php. A list is split there.
+                    imapSmtpSend($mailbox, $batch, '', $fullSubject, $fullBody);
+                } elseif ($provider === MailboxProvider::Google) {
+                    $fromAddress = $mailbox['target_mailbox'] ?? '';
+                    gmailSendEmail($accessToken, $batch, $fullSubject, $fullBody, $fromAddress);   // splits a list itself
+                } else {
+                    // GH #502: Graph takes one recipient object per address - a comma list in
+                    // one address was never valid, so a team goes in as a list.
+                    $message = [
+                        'message' => [
+                            'subject'      => $fullSubject,
+                            'body'         => ['contentType' => 'HTML', 'content' => $fullBody],
+                            'toRecipients' => array_map(fn($a) => ['emailAddress' => ['address' => $a]],
+                                                        preg_split('/[,;]\s*/', $batch, -1, PREG_SPLIT_NO_EMPTY) ?: [$batch]),
+                        ],
+                        'saveToSentItems' => true,
+                    ];
+                    templateSendViaGraph($accessToken, $message, $graphBase);
+                }
+            } catch (Throwable $e) {
+                // Log it; the run is failed below, after the other batches have had
+                // their turn - the email log records the attempt, it does not swallow it.
+                emailLogFailed($conn, $mailbox, 'workflow', $batch, $fullSubject, $e->getMessage(), $ticketId);
+                $failed[] = ['to' => $batch, 'error' => $e->getMessage()];
+                continue;
             }
-        } catch (Exception $e) {
-            // Log it, then rethrow so the workflow run is still marked failed —
-            // the email log records the attempt, it does not swallow the outcome.
-            emailLogFailed($conn, $mailbox, 'workflow', $recipient, $fullSubject, $e->getMessage(), $ticketId);
-            throw $e;
+            emailLogSent($conn, $mailbox, 'workflow', $batch, $fullSubject, $ticketId);
+            $sentAny = true;
         }
-        emailLogSent($conn, $mailbox, 'workflow', $recipient, $fullSubject, $ticketId);
         // Only a ticket has a conversation to file the sent copy against. The
         // email log above records the send either way, so a standalone message
-        // is still auditable — it just isn't attached to anything.
-        if ($ticketId) {
+        // is still auditable — it just isn't attached to anything. Filed when
+        // anyone got it, even if someone else did not.
+        if ($ticketId && $sentAny) {
             templateSaveSentEmail($conn, $ticketId, $mailbox, $recipient, $fullSubject, $body);
         }
+        if ($failed) {
+            throw new Exception(self::sendEmailFailureMessage($failed, count($batches)));
+        }
         return ['ticket_id' => $ticketId, 'to' => $recipient, 'subject' => $subject];
+    }
+
+    /**
+     * GH #502: the run's error when some sends failed. One send keeps the provider's
+     * own message; several name who missed out (up to five) and say the rest went.
+     *
+     * @param array<int,array{to:string,error:string}> $failed  the sends that failed
+     * @param int $total  how many sends were attempted
+     */
+    public static function sendEmailFailureMessage(array $failed, int $total): string
+    {
+        // One send (the usual case): the provider's own words, exactly as before #502.
+        if ($total <= 1) return (string)($failed[0]['error'] ?? 'Email could not be sent');
+        $who = array_map(fn($f) => $f['to'] . ' (' . $f['error'] . ')', array_slice($failed, 0, 5));
+        $more = count($failed) > 5 ? ' and ' . (count($failed) - 5) . ' more' : '';
+        $rest = count($failed) < $total ? ' - the others were sent' : '';
+        return 'Email not sent to ' . count($failed) . ' of ' . $total . ': ' . implode('; ', $who) . $more
+             . $rest . '. See Activity → Outbound on the mailbox in Tickets → Settings → Mailboxes.';
+    }
+
+    /**
+     * GH #502: who a Send an email goes to, and in how many sends.
+     *
+     *   To given           those addresses (+ the team, when one is chosen)
+     *   To blank, no team  the ticket's requester - as it always was
+     *   To blank, a team   the team only: "tell the team a ticket arrived" is not also an
+     *                      email to the person who raised it
+     *
+     * team_send '' sends ONE email to everyone (replies stay in one thread); 'each' sends a
+     * separate copy to every address. Duplicates are dropped, case-insensitively.
+     *
+     * @return array{skip:string}|array{recipient:string,batches:string[]}
+     */
+    public static function sendEmailRecipients(PDO $conn, array $args, array $payload, int $ticketId, string $to, string $requesterEmail): array
+    {
+        $teamMode = (string)($args['team_mode'] ?? '');
+        $teamEmails = [];
+        if ($teamMode === 'ticket' || $teamMode === 'team') {
+            $teamEmails = self::teamMemberEmails($conn, $teamMode, $ticketId, (int)self::argInt($args, 'team_id', $payload));
+            if (!$teamEmails && $to === '') {
+                return ['skip' => $teamMode === 'ticket'
+                    ? 'The ticket has no team, or nobody in it has an email address'
+                    : 'Nobody in the chosen team has an email address'];
+            }
+        } else {
+            $teamMode = '';
+        }
+        $recipient = $to !== '' ? $to : ($teamMode !== '' ? '' : $requesterEmail);
+        if ($teamEmails) {
+            $seen = [];
+            $list = [];
+            foreach (array_merge(preg_split('/[,;]\s*/', $recipient, -1, PREG_SPLIT_NO_EMPTY) ?: [], $teamEmails) as $a) {
+                $a = trim($a);
+                if ($a === '' || isset($seen[strtolower($a)])) continue;
+                $seen[strtolower($a)] = true;
+                $list[] = $a;
+            }
+            $recipient = implode(', ', $list);
+        }
+        $batches = ($teamEmails && ($args['team_send'] ?? '') === 'each')
+            ? (preg_split('/[,;]\s*/', $recipient, -1, PREG_SPLIT_NO_EMPTY) ?: [])
+            : [$recipient];
+        return ['recipient' => $recipient, 'batches' => $batches];
+    }
+
+    /**
+     * GH #502: the email addresses of a team's active members - the ticket's team ('ticket') or
+     * the one chosen on the action ('team'). Members with no address are left out; an empty
+     * list means there is nobody to tell, which the caller reports as a skip.
+     *
+     * @param string $mode  'ticket' or 'team'
+     * @param int $ticketId  the ticket, for 'ticket'
+     * @param int $teamId  the chosen team, for 'team'
+     * @return string[]
+     */
+    private static function teamMemberEmails(PDO $conn, string $mode, int $ticketId, int $teamId): array
+    {
+        if ($mode === 'ticket') {
+            if (!$ticketId) return [];
+            $s = $conn->prepare('SELECT assigned_team_id FROM tickets WHERE id = ?');
+            $s->execute([$ticketId]);
+            $teamId = (int)$s->fetchColumn();
+        }
+        if ($teamId <= 0) return [];
+        $s = $conn->prepare("SELECT DISTINCT a.email FROM analyst_teams at
+                               JOIN analysts a ON a.id = at.analyst_id
+                              WHERE at.team_id = ? AND a.is_active = 1 AND a.email IS NOT NULL AND a.email <> ''
+                              ORDER BY a.email");
+        $s->execute([$teamId]);
+        return array_values(array_filter(array_map('trim', $s->fetchAll(PDO::FETCH_COLUMN))));
     }
 
     /**

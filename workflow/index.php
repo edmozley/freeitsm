@@ -76,7 +76,7 @@ $translationNamespaces = ['common', 'workflow'];
                     <tr>
                         <th><?php echo htmlspecialchars(t('workflow.list.col_name')); ?></th>
                         <th><?php echo htmlspecialchars(t('workflow.list.col_trigger')); ?></th>
-                        <th><?php echo htmlspecialchars(t('workflow.list.col_actions')); ?></th>
+                        <th><?php echo htmlspecialchars(t('workflow.list.col_runs')); ?></th>
                         <th><?php echo htmlspecialchars(t('workflow.list.col_last_run')); ?></th>
                         <th><?php echo htmlspecialchars(t('workflow.list.col_status')); ?></th>
                         <th><?php echo htmlspecialchars(t('workflow.list.col_row_actions')); ?></th>
@@ -172,7 +172,7 @@ $translationNamespaces = ['common', 'workflow'];
                 const r = await fetch(API + 'list.php', { credentials: 'same-origin' });
                 const d = await r.json();
                 if (!d.success) {
-                    tb.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--danger-text, #c33);">' + esc(d.error || 'Load failed') + '</td></tr>';
+                    tb.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--danger-text, #c33);">' + esc(d.error || window.t('workflow.list.load_failed')) + '</td></tr>';
                     return;
                 }
                 if (!d.workflows || !d.workflows.length) {
@@ -188,7 +188,7 @@ $translationNamespaces = ['common', 'workflow'];
                     <tr>
                         <td><strong><a href="editor.php?id=${w.id}" style="color: var(--text, #333); text-decoration: none;">${esc(w.name)}</a></strong>${+w.stop_after ? ' <span class="wf-stop-pill">' + esc(window.t('workflow.order.stops')) + '</span>' : ''}${w.description ? '<br><span style="color:var(--text-dim, #777); font-size: var(--font-size-sm, 12px);">' + esc(w.description) + '</span>' : ''}${companyLine(w)}</td>
                         <td><code style="font-size:var(--font-size-sm, 12px);">${esc(w.trigger_event)}</code></td>
-                        <td style="color:var(--text-muted, #666);">${w.run_count} run${w.run_count == 1 ? '' : 's'}</td>
+                        <td style="color:var(--text-muted, #666);">${esc(window.t(+w.run_count === 1 ? 'workflow.list.run_count' : 'workflow.list.run_count_plural', { n: +w.run_count }))}</td>
                         <td>${fmtDate(w.last_run_datetime)}</td>
                         <td>${statusPill(+w.is_active)}</td>
                         <td>
@@ -305,7 +305,7 @@ $translationNamespaces = ['common', 'workflow'];
                 const r = await fetch(API + 'templates.php', { credentials: 'same-origin' });
                 const d = await r.json();
                 if (!d.success) {
-                    host.innerHTML = '<div style="color: var(--danger-text, #c33);">' + esc(d.error || 'Load failed') + '</div>';
+                    host.innerHTML = '<div style="color: var(--danger-text, #c33);">' + esc(d.error || window.t('workflow.list.load_failed')) + '</div>';
                     return;
                 }
                 templatesLoaded = true;

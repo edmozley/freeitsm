@@ -626,6 +626,10 @@ require __DIR__ . '/_top.php';
     <div class="help-note ok"><strong>Group names in the sign-in mappings.</strong> Entra sends groups at sign-in as object IDs, so the mapping dropdowns under <a href="#sso-groups">Groups from the identity provider</a> used to show strings like <code>4f1c2a…</code>. Every imported group now appears there by name. A label you typed yourself is never overwritten.</div>
     <h4>Laptops from Intune</h4>
     <p>Every person imported from Entra carries their Entra object ID, and so does every device Intune reports. Switch on <strong>Assign assets to their primary user in Intune</strong> under <strong>System &rarr; Integrations &rarr; Microsoft 365 &rarr; Intune</strong> and each asset nobody holds is given to its device's primary user at the next Intune sync &mdash; matched exactly by that ID, never by name. An asset that already has a holder is never changed.</p>
+
+    <h4>Directory writes (access services)</h4>
+    <p>The <strong>Directory writes</strong> tab lets FreeITSM add people to Entra groups and take them out, for <strong>access services</strong> (Forms -> Settings -> Access services): when a request for an access service is approved, the person is added to the service's group. It is off until you tick it, and only the groups chosen on an access service are ever changed.</p>
+    <p>It needs its own app registration with the Microsoft Graph application permission <code>GroupMember.ReadWrite.All</code> and admin consent - never the app people sign in with or the one the import reads with, because that permission can change almost any group in the tenant. Type its client id and secret, press <strong>Test connection</strong> (it signs in and reads the app's permissions, changing nothing) and <strong>Save</strong>. Groups synced from on-premises Active Directory, and groups that can be assigned roles, cannot be changed this way; the import now records which groups those are. See <a href="../../forms/help/access-services.php">Access services</a> in the Forms help.</p>
 </div>
 
 <!-- 4p. Entra safety and scheduling -->

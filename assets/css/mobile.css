@@ -2266,10 +2266,18 @@
     }
     .article-content-header .kb-meta-by,
     .article-content-header .kb-meta-created,
-    .article-content-header .kb-meta-views { display: none; }
+    .article-content-header .kb-meta-views,
+    .article-content-header .kb-meta-owner,
+    .article-content-header .kb-meta-audience,
+    .article-content-header .kb-meta-review:not(.is-overdue) { display: none; }
     .article-content-header.kb-meta-open .kb-meta-by,
     .article-content-header.kb-meta-open .kb-meta-created,
-    .article-content-header.kb-meta-open .kb-meta-views { display: block; }
+    .article-content-header.kb-meta-open .kb-meta-views,
+    .article-content-header.kb-meta-open .kb-meta-owner,
+    .article-content-header.kb-meta-open .kb-meta-audience,
+    .article-content-header.kb-meta-open .kb-meta-review { display: block; }
+    /* GH #478: an OVERDUE review stays in the folded line beside Modified - both answer
+       "is this still current?". Owner, audience and a review not yet due wait for the tap. */
 
     /* Drawn with borders rather than a ▾ glyph: at 11px the character rendered
        as a faint dot in the app's font stack, and a chevron that reads as a

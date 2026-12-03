@@ -178,7 +178,7 @@ $translationNamespaces = ['common', 'tasks'];
     <title><?php echo htmlspecialchars(pageTitle('tasks')); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=29">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/tasks.css?v=63">
+    <link rel="stylesheet" href="../assets/css/tasks.css?v=64">
 <?php
 // The article browser needs Knowledge's picker strings, not the rest of Knowledge's.
 $jsTranslations = I18n::exportForJs($translationNamespaces);
@@ -269,6 +269,8 @@ if ($taskCanKnowledge) {
                 <label class="sidebar-check">
                     <input type="checkbox" id="hideDoneToggle" onchange="setHideDone(this.checked)"<?php echo $taskHideDone ? ' checked' : ''; ?>>
                     <?php echo htmlspecialchars(t('tasks.filter.hide_done')); ?>
+                    <?php /* GH #460: how many Hide done is hiding, when the done columns have left the board. */ ?>
+                    <span id="hideDoneCount"></span>
                 </label>
                 <?php /* GH #442: done tasks that have left the board, to find and restore. */ ?>
                 <button type="button" class="sidebar-archived" id="archivedBtn" onclick="openArchivedTasks()">
@@ -426,13 +428,9 @@ if ($taskCanKnowledge) {
             <div class="ctx-submenu" id="ctxCompany"></div>
         </div>
         <div class="ctx-sep"></div>
-        <!-- Label flips between Mark complete and Reopen, set per task in
-             buildSubmenus() from the status's is_closed FLAG — never by comparing
-             the status name to the English word "Done", which any installation is
-             free to rename. -->
-        <div class="ctx-item" data-action="complete">
-            <span class="ctx-item-label" id="ctxCompleteLabel"><?php echo htmlspecialchars(t('tasks.context.mark_complete')); ?></span>
-        </div>
+        <!-- GH #495: no "Mark complete / Reopen" here - it was the same save as Status ->
+             Done, chosen by the order of the statuses. Status lists every status, the
+             current one ticked, in both directions, as the table and timeline menus do. -->
         <div class="ctx-item" data-action="logtime" id="ctxLogTime">
             <span class="ctx-item-label"><?php echo htmlspecialchars(t('tasks.context.log_time')); ?></span>
         </div>
@@ -475,6 +473,7 @@ if ($taskCanKnowledge) {
     window.TASK_HIDE_DONE = <?php echo json_encode($taskHideDone); ?>;
     <?php require_once dirname(__DIR__) . '/includes/task_archive.php'; ?>
     window.TASK_ARCHIVE_DAYS = <?php echo (int)taskArchiveDays(connectToDatabase()); ?>;   // GH #442
+    window.TASK_HIDE_DONE_COLUMNS = <?php echo json_encode(taskHideDoneColumns(connectToDatabase())); ?>;   // GH #460
     window.TASK_BOARD_SUBTASKS = <?php echo json_encode($taskBoardSubtasks); ?>;
     window.TASK_SUBTASK_CARDS = <?php echo json_encode((object)$taskSubtaskCards); ?>;
     window.TASK_FILTER = <?php echo json_encode($taskFilter); ?>;
@@ -497,13 +496,13 @@ if ($taskCanKnowledge) {
         </div>
     </div>
     <script src="../assets/js/tasks-priority.js?v=1"></script>
-    <script src="../assets/js/tasks-ctx-menu.js?v=8"></script>
+    <script src="../assets/js/tasks-ctx-menu.js?v=10"></script>
     <!-- The one cleaner for HTML from elsewhere: Knowledge procedure bodies and task instructions in the Work view (GH #190). -->
     <script src="../assets/js/safe-html.js?v=4"></script>
     <?php if ($taskEmbedded): ?><script src="../assets/js/task-embed-bridge.js?v=3"></script><?php endif; ?>
     <script src="../assets/js/kb-article-link-picker.js?v=1"></script>
     <script src="../assets/js/history-timeline.js?v=1"></script>   <!-- GH #430 -->
-    <script src="../assets/js/tasks.js?v=85"></script>
+    <script src="../assets/js/tasks.js?v=87"></script>
     <?php if (!$taskEmbedded): ?><script src="../assets/js/mobile.js?v=86"></script><?php endif; ?>
 
 </body>

@@ -223,10 +223,8 @@
             opt('due_date', ymd(nextMonday), T('context.due_next_monday'), task.due_date === ymd(nextMonday)) +
             opt('due_date', '', T('context.due_clear'), !task.due_date);
 
-        // ── Complete / reopen, and whether logging time is offered here ────
+        // ── Whether archiving and logging time are offered here ────
         const closed = !!task.status_is_closed;
-        const lbl = document.getElementById('ctxCompleteLabel');
-        if (lbl) lbl.textContent = T(closed ? 'context.reopen' : 'context.mark_complete');
         // GH #442: Archive, only on a done task and only where the page can archive.
         const arc = document.getElementById('ctxArchive');
         if (arc) arc.style.display = (closed && cfg.onArchive && !task.parent_task_id) ? '' : 'none';
@@ -267,7 +265,7 @@
 
     /**
      * Runs a menu choice - a submenu value is saved (or the task moved company), and the actions
-     * (subtask, open, repeat, assign to me, complete / reopen, log time, copy link, delete) are
+     * (subtask, open, repeat, assign to me, log time, copy link, delete) are
      * carried out or handed to the page.
      */
     function onMenuClick(e) {
@@ -318,22 +316,6 @@
         if (e.target.closest('[data-action="involve-me"]')) {
             const item = document.getElementById('ctxInvolve');
             setInvolved(item && item.dataset.involved === '1' ? 'remove' : 'add');
-            return;
-        }
-        if (e.target.closest('[data-action="complete"]')) {
-            // By the is_closed FLAG, never by the status's name — an installation
-            // that renamed "Done" would otherwise never be able to finish a task.
-            const statuses = (cfg.getLookups() || {}).statuses || [];
-            const closed = task && task.status_is_closed;
-            const target = closed
-                ? (statuses.find(s => !s.is_closed && s.is_default) || statuses.find(s => !s.is_closed))
-                : statuses.find(s => s.is_closed);
-            if (!target) {
-                showToast(window.t('tasks.context.no_status_for_that'), 'error');
-                closeCtx();
-                return;
-            }
-            setField('status', target.name);
             return;
         }
         if (e.target.closest('[data-action="logtime"]')) {

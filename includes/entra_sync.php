@@ -70,7 +70,9 @@ const ESYNC_MAX_SCAN = 200000;
 const ESYNC_USER_SELECT = 'id,userPrincipalName,mail,displayName,givenName,surname,jobTitle,department,'
                         . 'officeLocation,businessPhones,mobilePhone,employeeId,accountEnabled,userType';
 
-const ESYNC_GROUP_SELECT = 'id,displayName,description,mail,groupTypes,securityEnabled,mailEnabled';
+// onPremisesSyncEnabled / isAssignableToRole (GH #505): the two kinds of group Entra will
+// not let an access service change - stored so the picker can say so before anyone tries.
+const ESYNC_GROUP_SELECT = 'id,displayName,description,mail,groupTypes,securityEnabled,mailEnabled,onPremisesSyncEnabled,isAssignableToRole';
 
 /**
  * Which Entra attribute fills each person field when the provider does not say.
@@ -804,6 +806,11 @@ function entraSyncGroups(PDO $conn, array $cfg, array $provider, array $oidToUse
                 )->execute(array_merge($vals, [$pid, $gid]));
                 $groupId = (int)$conn->lastInsertId();
             }
+            // GH #505: what Microsoft will refuse to change, once Verification added the columns.
+            try {
+                $conn->prepare('UPDATE directory_groups SET on_prem_synced = ?, role_assignable = ? WHERE id = ?')
+                     ->execute([(int)!empty($g['onPremisesSyncEnabled']), (int)!empty($g['isAssignableToRole']), $groupId]);
+            } catch (Throwable $e) { /* before Database Verification: the picker says "unknown" */ }
             if ($add) {
                 $ins = $conn->prepare("INSERT IGNORE INTO directory_group_members (group_id, user_id, created_datetime) VALUES (?, ?, UTC_TIMESTAMP())");
                 foreach ($add as $uid) $ins->execute([$groupId, $uid]);
@@ -1125,6 +1132,15 @@ function entraSyncRun(PDO $conn, array $provider, string $mode = 'live', ?int $a
                         $message .= ' (A preview cannot count memberships of people it has not created yet.)';
                     } elseif ($g['outside'] > 0) {
                         $message .= sprintf(' Members not imported as people (outside the people scope, or guests): %d.', $g['outside']);
+                    }
+                    // GH #505: compare the access services that follow these groups with
+                    // who is in them now - "found in the directory" / "removed in the directory".
+                    if (!$preview) {
+                        require_once __DIR__ . '/services/access_services.php';
+                        $rc = AccessServicesService::reconcileProvider($conn, $pid);
+                        if ($rc['found'] || $rc['gone']) {
+                            $message .= sprintf(' Access services: %d found in the directory, %d removed in the directory.', $rc['found'], $rc['gone']);
+                        }
                     }
                 } catch (Throwable $e) {
                     // People are already done and correct; a group failure must

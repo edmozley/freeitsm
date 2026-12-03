@@ -68,9 +68,16 @@ $tabs = [
     ['id' => 'import',     'cap' => null, 'label' => t('system.sso.tab_import')],
     ['id' => 'mapping',    'cap' => null, 'label' => t('system.sso.tab_mapping')],
     ['id' => 'groups',     'cap' => null, 'label' => t('system.sso.entra_tab_groups')],
+    ['id' => 'writes',     'cap' => null, 'label' => t('system.sso.entra_tab_writes')],   // GH #505
     ['id' => 'history',    'cap' => null, 'label' => t('system.sso.tab_history')],
 ];
-$activeTab = in_array($_GET['tab'] ?? '', ['connection', 'import', 'mapping', 'groups', 'history'], true) ? $_GET['tab'] : 'connection';
+$activeTab = in_array($_GET['tab'] ?? '', ['connection', 'import', 'mapping', 'groups', 'writes', 'history'], true) ? $_GET['tab'] : 'connection';
+
+// GH #505: changing group membership for access services - its OWN app registration.
+// The secret never goes to the browser; only whether one is stored.
+$writesReady = array_key_exists('graph_write_enabled', $p);
+$p += ['graph_write_enabled' => 0, 'graph_write_client_id' => null, 'graph_write_client_secret' => null];
+$hasWriteSecret = (string)$p['graph_write_client_secret'] !== '';
 
 /**
  * Print a value into an input safely.
@@ -415,6 +422,37 @@ function et(string $k, array $params = []): string { return htmlspecialchars(t('
             <div id="groupsBox" class="wide" style="overflow-x:auto;"></div>
         </div>
 
+        <!-- ================= Directory writes (GH #505) ================= -->
+        <div class="tab-pane<?php echo $activeTab === 'writes' ? ' active' : ''; ?>" id="writes-pane">
+            <?php if (!$writesReady): ?>
+                <div class="notice"><?php echo et('entra_not_ready'); ?></div>
+            <?php endif; ?>
+            <div class="fld wide">
+                <div class="hint" style="margin-bottom:10px;"><?php echo et('entra_writes_desc'); ?></div>
+                <label class="chk"><input type="checkbox" id="fWriteEnabled"<?php echo (int)$p['graph_write_enabled'] === 1 ? ' checked' : ''; ?><?php echo $writesReady ? '' : ' disabled'; ?>> <?php echo et('entra_writes_enabled'); ?></label>
+            </div>
+            <div class="fld wide">
+                <label><?php echo et('entra_perm_heading'); ?></label>
+                <div class="perm-box"><?php echo t('system.sso.entra_writes_perm', ['perm' => '<code>GroupMember.ReadWrite.All</code>']); ?></div>
+            </div>
+            <div class="fld">
+                <label><?php echo et('entra_client_id'); ?></label>
+                <input type="text" id="fWriteClientId" value="<?php echo v($p, 'graph_write_client_id'); ?>" placeholder="00000000-0000-0000-0000-000000000000"<?php echo $writesReady ? '' : ' disabled'; ?>>
+            </div>
+            <div class="fld">
+                <label><?php echo et('entra_client_secret'); ?></label>
+                <input type="password" id="fWriteSecret" autocomplete="new-password"
+                       placeholder="<?php echo $hasWriteSecret ? et('entra_secret_keep') : ''; ?>"<?php echo $writesReady ? '' : ' disabled'; ?>>
+            </div>
+            <div class="fld wide">
+                <div class="btn-row">
+                    <button class="btn btn-test" id="writeTestBtn" type="button"<?php echo $writesReady ? '' : ' disabled'; ?>><?php echo et('entra_test'); ?></button>
+                </div>
+                <div class="result" id="writeTestResult"></div>
+                <div class="hint" style="margin-top:8px;"><?php echo et('entra_writes_where'); ?></div>
+            </div>
+        </div>
+
         <!-- ================= History ================= -->
         <div class="tab-pane<?php echo $activeTab === 'history' ? ' active' : ''; ?>" id="history-pane">
             <div class="fld wide">
@@ -568,9 +606,34 @@ function payload() {
         graph_groups: groupsPicker.ids(),
         sync_on_conflict: $('fSyncOnConflict').value,
         sync_deactivate_after: parseInt($('fSyncDeactivateAfter').value, 10) || 0,
-        sync_brake_percent: parseInt($('fSyncBrakePercent').value, 10) || 0
+        sync_brake_percent: parseInt($('fSyncBrakePercent').value, 10) || 0,
+        ...writeValues()   // GH #505
     });
 }
+
+/* GH #505: Directory writes - their own app registration. Sent only once the
+   columns exist, so an install that has not run Verification saves as before. */
+const WRITES_READY = <?php echo $writesReady ? 'true' : 'false'; ?>;
+function writeValues() {
+    if (!WRITES_READY) return {};
+    return {
+        graph_write_enabled: $('fWriteEnabled').checked ? 1 : 0,
+        graph_write_client_id: $('fWriteClientId').value.trim(),
+        graph_write_client_secret: $('fWriteSecret').value
+    };
+}
+if (WRITES_READY) $('writeTestBtn').addEventListener('click', async function () {
+    const box = $('writeTestResult');
+    box.className = 'result ok'; box.textContent = window.t('system.sso.testing');
+    this.disabled = true;
+    try {
+        const d = await post('test_entra_write.php', Object.assign({ provider_id: PROVIDER_ID }, connection(), writeValues()));
+        box.className = 'result ' + (d.success ? 'ok' : 'err');
+        box.textContent = d.message || d.error || '';
+    } catch (e) {
+        box.className = 'result err'; box.textContent = String(e.message || e);
+    } finally { this.disabled = false; }
+});
 
 $('saveBtn').addEventListener('click', async function () {
     this.disabled = true;
@@ -578,6 +641,7 @@ $('saveBtn').addEventListener('click', async function () {
         const d = await post('save_entra_sync.php', payload());
         if (!d.success) { showToast(d.error || 'Save failed', 'error'); return; }
         $('fClientSecret').value = '';
+        if (WRITES_READY) $('fWriteSecret').value = '';
         showToast(window.t('common.saved') || 'Saved', 'success');
     } catch (e) {
         showToast(String(e.message || e), 'error');

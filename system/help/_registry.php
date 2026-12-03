@@ -242,7 +242,7 @@ function getHelpTopics() {
             // feature's words: this string, and the landing card's
             // `sso_keywords` in lang/en/system.php. Fixing one leaves the
             // feature half-findable — see #1645.
-            'terms' => 'oidc openid connect saml entra azure ad google okta keycloak login federation'
+            'terms' => 'oidc openid connect saml entra azure ad google okta keycloak login federation directory writes group membership access services'
                      . ' ldap active directory domain controller dc bind base dn service account samba openldap'
                      . ' freeipa 389 memberof samaccountname objectguid starttls ldaps nested groups'
                      . " no such object cannot log in can't sign in invalid credentials directory"

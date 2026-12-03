@@ -607,8 +607,6 @@ Terminer la tâche malgré tout ? Cela sera consigné dans l\'historique de la t
         'due_tomorrow' => 'Demain',
         'due_next_monday' => 'Lundi prochain',
         'due_clear' => 'Aucune date d\'échéance',
-        'mark_complete' => 'Marquer comme terminé',
-        'reopen' => 'Rouvrir',
         'log_time' => 'Enregistrer du temps',
         'copy_link' => 'Copier le lien',
         'link_copied' => 'Lien copié',

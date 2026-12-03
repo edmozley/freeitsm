@@ -59,11 +59,15 @@
             // only (withExclude), never a fallback, which must be somebody fixed.
             const opt = (v, label) => '<option value="' + v + '"' + (p.who === v ? ' selected' : '') + '>' + esc(label) + '</option>';
             const kinds = opt('person', window.t('forms.approval.mode_person')) + opt('team', window.t('forms.approval.mode_team'))
-                + (withExclude && (people || p.who === 'manager' || p.who === 'cc_owner')
-                    ? opt('manager', T('mode_manager')) + opt('cc_owner', T('mode_cc_owner')) : '');
+                + (withExclude && (people || p.who === 'manager' || p.who === 'cc_owner' || p.who === 'svc_owner')
+                    ? opt('manager', T('mode_manager')) + opt('cc_owner', T('mode_cc_owner')) + opt('svc_owner', T('mode_svc_owner')) : '');
             if (withExclude && p.who === 'manager') {
                 return '<div class="as-who"><select data-k="' + prefix + 'who" class="as-sel-who">' + kinds + '</select>'
                     + '<small class="ca-hint">' + esc(T('manager_hint')) + '</small></div>';
+            }
+            if (withExclude && p.who === 'svc_owner') {   // GH #505: the item's access service
+                return '<div class="as-who"><select data-k="' + prefix + 'who" class="as-sel-who">' + kinds + '</select>'
+                    + '<small class="ca-hint">' + esc(T('svc_owner_hint')) + '</small></div>';
             }
             if (withExclude && p.who === 'cc_owner') {
                 const ccs = '<option value="">' + esc(T('cc_own')) + '</option>'
@@ -145,7 +149,7 @@
                 s.who = v('who') || 'person';
                 if (s.who === 'cc_owner') {
                     s.cc_question = v('cc_question') || '';
-                } else if (s.who === 'manager') {
+                } else if (s.who === 'manager' || s.who === 'svc_owner') {
                     // nothing to choose: the requester's manager, worked out at each decision
                 } else if (s.who === 'team') {
                     s.team_id = v('team_id') ? Number(v('team_id')) : null;

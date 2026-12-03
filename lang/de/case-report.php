@@ -94,7 +94,7 @@ return [
     'empty_message' => 'Kein Text',
     'note_internal' => 'Intern',
     'note_shared' => 'Der anfragenden Person angezeigt',
-    'former_analyst' => 'Ehemaliger Analyst',
+    'former_analyst' => 'Ehemaliger Agent',
     'none' => 'Nichts erfasst.',
     'ticket_checklists_note' => 'Ticket-Checklisten behalten jeden Schritt in seinem aktuellen Stand; die Änderungen zwischendurch werden nicht erfasst.',
     'col_step' => 'Schritt',

@@ -1,0 +1,103 @@
+/* Forms -> Settings -> Access services (GH #505). Every colour is a theme token;
+   every font size a --font-size-* token. The list is edge to edge like the other
+   settings tables - no max-width (see the Collections note in forms/settings). */
+
+.asv-intro { color: var(--text-muted); margin-bottom: 20px; max-width: 760px; }
+.asv-toolbar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 14px; }
+.asv-toolbar input[type="search"] {
+    padding: 8px 10px; border: 1px solid var(--border); border-radius: 5px;
+    background: var(--surface); color: var(--text); font-size: var(--font-size-md); min-width: 240px;
+}
+.asv-name { font-weight: 600; color: var(--text); }
+.asv-row-retired .asv-name { color: var(--text-muted); }
+.asv-desc { font-size: var(--font-size-sm); color: var(--text-muted); margin-top: 3px; }
+.asv-small { display: block; font-size: var(--font-size-sm); color: var(--text-dim); }
+.asv-group { display: block; font-size: var(--font-size-md); color: var(--text); }
+.asv-group small { color: var(--text-dim); font-size: var(--font-size-sm); }
+.asv-num { white-space: nowrap; }
+.asv-pill {
+    display: inline-block; font-size: var(--font-size-xs); font-weight: 600; padding: 2px 8px;
+    border-radius: 10px; white-space: nowrap; margin: 2px 4px 2px 0;
+}
+.asv-pill.ok      { background: var(--success-bg); color: var(--success-text); }
+.asv-pill.wait    { background: var(--warning-bg); color: var(--warning-text); }
+.asv-pill.bad     { background: var(--danger-bg); color: var(--danger-text); }
+.asv-pill.quiet   { background: var(--surface-hover); color: var(--text-muted); }
+.asv-pill.info    { background: var(--info-bg); color: var(--info-text); }
+.asv-left { color: var(--danger-text); font-size: var(--font-size-sm); margin-left: 4px; }
+.asv-empty { color: var(--text-dim); font-size: var(--font-size-lg); padding: 24px 12px; }
+.asv-note {
+    margin: 6px 0 0; padding: 8px 10px; border-radius: 6px; font-size: var(--font-size-md);
+    background: var(--warning-bg); color: var(--warning-text);
+}
+.asv-note.bad { background: var(--danger-bg); color: var(--danger-text); }
+
+/* The editor window */
+#asEditModal .modal-content, #asMembersModal .modal-content { max-width: 900px; }
+#asEditModal .form-group label.asv-inline, #asEditModal .asv-kind label {
+    display: inline-flex; gap: 6px; align-items: center; font-weight: 400; margin: 0 14px 0 0;
+}
+#asEditModal .asv-kind { margin-bottom: 6px; font-size: var(--font-size-md); }
+#asEditModal input[type="text"], #asEditModal textarea, #asEditModal select,
+#asMembersModal input[type="text"], #asRemoveModal textarea {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: 5px;
+    background: var(--surface); color: var(--text); font-size: var(--font-size-md); box-sizing: border-box;
+}
+.asv-hint { display: block; margin-top: 4px; color: var(--text-dim); font-size: var(--font-size-sm); }
+.asv-groups { display: flex; flex-direction: column; gap: 10px; margin-bottom: 10px; }
+.asv-grow {
+    border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; background: var(--surface-2);
+    display: grid; grid-template-columns: 170px 1fr auto; gap: 8px 10px; align-items: start;
+}
+.asv-grow .asv-gfields { display: flex; flex-direction: column; gap: 8px; }
+.asv-grow .asv-gremove {
+    background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: var(--font-size-2xl);
+    line-height: 1; padding: 4px 6px;
+}
+.asv-grow .asv-gremove:hover { color: var(--danger-text); }
+
+/* The person picker (the cost centres one) */
+.asv-pick { position: relative; }
+.asv-pick .asv-picked {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 7px 10px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface);
+    font-size: var(--font-size-md); color: var(--text);
+}
+.asv-pick .asv-picked button { background: none; border: none; cursor: pointer; color: var(--text-muted); font-size: var(--font-size-xl); line-height: 1; }
+.asv-pick-results {
+    position: absolute; left: 0; right: 0; top: 100%; z-index: 20; margin-top: 2px; max-height: 240px; overflow-y: auto;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 6px; box-shadow: var(--shadow);
+}
+.asv-pick-results button {
+    display: block; width: 100%; text-align: left; padding: 7px 10px; background: none; border: none; cursor: pointer;
+    color: var(--text); font-size: var(--font-size-md);
+}
+.asv-pick-results button:hover { background: var(--surface-hover); }
+.asv-pick-results small { display: block; color: var(--text-dim); font-size: var(--font-size-sm); }
+.asv-pick-empty { padding: 8px 10px; color: var(--text-dim); font-size: var(--font-size-md); }
+
+/* The members window */
+.asv-add { display: grid; grid-template-columns: 1fr auto; gap: 8px; align-items: start; margin-bottom: 14px; }
+.asv-section { margin: 18px 0 8px; font-size: var(--font-size-lg); font-weight: 600; color: var(--text); }
+.asv-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-md); }
+.asv-table th { text-align: left; color: var(--text-muted); font-weight: 600; font-size: var(--font-size-sm); padding: 6px 8px; border-bottom: 1px solid var(--border); }
+.asv-table td { padding: 7px 8px; border-bottom: 1px solid var(--border-soft); vertical-align: top; color: var(--text); }
+.asv-table td.asv-act { text-align: right; white-space: nowrap; }
+.asv-table .btn-sm { padding: 4px 10px; font-size: var(--font-size-sm); }
+.asv-msg { color: var(--text-muted); font-size: var(--font-size-sm); max-width: 380px; overflow-wrap: anywhere; }
+.asv-raw { margin-top: 4px; font-family: var(--font-mono, monospace); font-size: var(--font-size-xs); color: var(--text-dim); white-space: pre-wrap; max-height: 120px; overflow: auto; }
+details.asv-history summary { cursor: pointer; color: var(--accent); font-size: var(--font-size-md); margin: 14px 0 6px; }
+
+@media (max-width: 700px) {
+    .asv-grow { grid-template-columns: 1fr; }
+    .asv-add { grid-template-columns: 1fr; }
+}
+
+/* Remove: the one red button, and the small table buttons. */
+#asRemoveModal .btn-danger { background: var(--danger-accent); color: var(--on-accent); border: 0; }
+#asRemoveModal .btn-danger:hover { filter: brightness(0.92); }
+.asv-table .btn { margin-left: 4px; }
+.asv-note.info { background: var(--info-bg); color: var(--info-text); }
+/* Links in the list and the members window: the module accent, not browser blue. */
+#access_services-tab td a, #asMembersModal a { color: var(--accent); text-decoration: none; }
+#access_services-tab td a:hover, #asMembersModal a:hover { text-decoration: underline; }

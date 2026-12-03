@@ -45,6 +45,8 @@ return [
         'new_article_tip'    => 'New article',
         'recycle_bin'        => 'Recycle Bin',
         'no_tags'            => 'No tags yet',
+        'resize'             => 'Sidebar width',
+        'resize_hint'        => 'Drag to resize, or use the Left and Right arrow keys',
     ],
 
     'list' => [
@@ -58,6 +60,12 @@ return [
         'unfiled'      => 'Not in a folder',
         'create_first' => 'Create your first article',
         'by'           => 'By {name}',
+        // GH #481: the owner on a card or row, and the badges beside Draft.
+        'owner'        => 'Owner: {name}',
+        'badge_review_overdue' => 'Review overdue',
+        'badge_review_soon'    => 'Review due soon',
+        'badge_customer'       => 'Customers',
+        'badge_public'         => 'Public',
         'error_loading'=> 'Error loading articles',
         'failed_load'  => 'Failed to load articles',
     ],
@@ -65,6 +73,8 @@ return [
     'detail' => [
         'back'      => 'Back to list',
         'share'     => 'Share',
+        // GH #479: the menu holding Move, History, Permissions and Archive.
+        'more'      => 'More actions',
         'edit'      => 'Edit',
         'publish'   => 'Publish',
         'publish_title' => 'Publish this draft so requesters, the Help Centre, web chat and AI answers can see it (if its audience allows)',
@@ -75,6 +85,30 @@ return [
         'created'   => 'Created: {date} (v{version})',
         'modified'  => 'Modified: {date}',
         'views'     => 'Views: {count}',
+        // GH #474: the viewer window's title for a picture with no alt text.
+        'picture'   => 'Picture {n}',
+        // GH #478: where the article is filed, who looks after it, when it is due for review, who can read it.
+        'crumbs_label'   => 'Folder',
+        'owner'          => 'Owner: {name}',
+        'review_due'     => 'Review by {date}',
+        'review_overdue' => 'Review overdue since {date}',
+        'audience'       => 'Audience: {audience}',
+        'audience_internal' => 'Analysts only',
+        'audience_customer' => 'Customers',
+        'audience_public'   => 'Public',
+    ],
+
+    // GH #478: the table of contents beside (or above) a long article.
+    'toc' => [
+        'title' => 'Contents',
+    ],
+
+    // GH #464: folding folders in the Tree layout.
+    'tree' => [
+        'collapse_all' => 'Collapse all',
+        'expand_all'   => 'Expand all',
+        'collapse'     => 'Collapse {name}',
+        'expand'       => 'Expand {name}',
     ],
 
     'share' => [
@@ -83,6 +117,9 @@ return [
         'email'      => 'Email (Link + PDF)',
         'copy_manually' => 'Your browser would not copy this automatically. Here is the link:',
         'pdf_picture_missing' => 'Picture not available',   // GH #423: a picture the PDF export could not read
+        // GH #493: the PDF's {{version}} token and its page counter.
+        'pdf_version' => 'Version {n}',
+        'pdf_page_of' => 'Page {page} of {pages}',
     ],
 
     'bulk' => [
@@ -194,7 +231,7 @@ return [
         'rename_prompt' => 'New name for this folder',
         'rename'        => 'Rename',
         'delete'        => 'Delete',
-        'delete_confirm' => 'Delete the folder "{name}"? It must be empty first.',
+        'delete_confirm' => 'Delete the folder "{name}"? It must have no articles or subfolders in it. Articles in the Recycle Bin do not count - restoring one brings the folder back.',
         'created'       => 'Folder created',
         'renamed'       => 'Folder renamed',
         'rename_article_prompt' => 'New title for this article',
@@ -216,9 +253,42 @@ return [
         'item_one'      => 'article',
     ],
 
+    // GH #463: deleting the tags no article uses.
+    'tags' => [
+        'delete_unused'         => 'Delete unused tags',
+        'delete_unused_confirm' => 'Delete these {count} tags? No article uses them, including archived articles and drafts: {names}',
+        'delete_unused_one'     => 'Delete this tag? No article uses it, including archived articles and drafts: {names}',
+        'delete'                => 'Delete',
+        'deleted'               => 'Unused tags deleted: {count}',
+        'none_unused'           => 'Every tag is in use - some only by archived articles, which the counts leave out.',
+        'failed'                => 'The tags could not be tidied.',
+    ],
+
     'move' => [
         'title'  => 'Move this article',
         'button' => 'Move',
+    ],
+
+    // GH #465: an article's saved versions.
+    'versions' => [
+        'button'           => 'Versions',
+        'title'            => 'Versions',
+        'title_named'      => 'Versions of "{name}"',
+        'current'          => 'Current',
+        'version_n'        => 'Version {n}',
+        'none'             => 'No earlier versions yet. Tick Save as new version when you save, or have every save keep one in Knowledge -> Settings -> Versions.',
+        'compare_label'    => 'Compare with',
+        'compare_none'     => 'Nothing - show this version',
+        'compare_current'  => 'Version {n} (current)',
+        'legend'           => 'What changed from version {older} to version {newer}: added text is green, removed text is struck through in red. Formatting changes are not shown.',
+        'same_text'        => 'The text is the same in both - only formatting or pictures changed.',
+        'picture'          => 'picture',
+        'restore'          => 'Restore',
+        'restore_title'    => 'Restore version {n}?',
+        'restore_message'  => 'Version {n} becomes the current text. The current text (version {current}) is kept as a version first, so you can go back to it.',
+        'restored'         => 'Version {n} restored',
+        'restore_failed'   => 'Could not restore the version: {message}',
+        'failed'           => 'Could not load the versions',
     ],
 
     'audit' => [
@@ -240,6 +310,7 @@ return [
         'action_delete'         => 'Deleted',
         'action_archive'        => 'Archived',
         'action_restore'        => 'Restored',
+        'action_version_restore' => 'Earlier version restored',   // GH #465
         'action_permissions'    => 'Permissions changed',
         'action_admin_override' => 'Opened using administrator access',
 
@@ -426,6 +497,12 @@ return [
         'browse_panel_title'     => 'In the left panel',
         'browse_panel_desc'      => 'The folder tree sits in the panel on the left, and the main list shows every article until you pick one. This is the default.',
         'browse_explorer_title'  => 'In the main pane',
+        // GH #478: the table of contents beside a long article.
+        'toc_heading'            => 'Table of contents',
+        'toc_show_title'         => 'Show for long articles',
+        'toc_show_desc'          => 'An article with three or more headings gets a list of them - beside the text on a wide screen, folded above it on a narrow one. Click a heading to jump to it.',
+        'toc_hide_title'         => 'Hide',
+        'toc_hide_desc'          => 'Articles show only their text, at full width.',
         'browse_explorer_desc'   => 'Folders come out of the left panel, freeing it up, and you browse in the main list instead - folders first, then articles, with a trail across the top. Closer to a file explorer.',
         'tab_permissions'        => 'Folder permissions',
         'perm_model_heading'     => 'How folder permissions apply',
@@ -503,7 +580,7 @@ return [
         'recycle_days_help'  => 'Set to 0 to keep archived articles indefinitely. Range: 0-999 days. Default: 30.',
 
         'left_panel_heading' => 'Left panel',
-        'left_panel_intro'   => 'Choose how the search + tag-filter sidebar on the main Knowledge page behaves. Saved per analyst.',
+        'left_panel_intro'   => 'How the main Knowledge page behaves for you: the search and tag-filter sidebar, where you browse folders, and the contents list beside long articles. Saved per analyst.',
         'visibility'         => 'Visibility',
         'always_title'       => 'Always visible',
         'always_desc'        => 'The sidebar stays pinned open at 280px. Good when you want search and tag filters one click away.',
@@ -570,6 +647,39 @@ return [
         'embed_stopped'       => 'Stopped after {done} of {total} articles: the reason below would stop every one of them. Fix it and press Generate again - finished articles are kept.',
         'embed_reason_count'  => '{reason} ({n} articles)',
         'embed_unknown_error' => 'No reason was given.',
+        // GH #469: Settings -> Reviews, reminders to article owners.
+        'tab_reviews'            => 'Reviews',
+        'reviews_heading'        => 'Review reminders',
+        'reviews_intro'          => 'Each article can have an owner and a next review date. With reminders on, each owner gets one notification listing how many of their articles are due or overdue for review, linked to Knowledge - Review. Archived articles and articles with no review date are never counted.',
+        'reviews_mode_label'     => 'Remind owners',
+        'reviews_mode_off'       => 'Off',
+        'reviews_mode_weekly'    => 'Weekly (the first run of each week)',
+        'reviews_mode_daily'     => 'Daily',
+        'reviews_warn_label'     => 'Include reviews coming up',
+        'reviews_warn_none'      => 'No - only reviews due today or overdue',
+        'reviews_warn_days'      => 'Due within {n} days',
+        'reviews_unowned_label'  => 'Articles with no owner go to',
+        'reviews_unowned_nobody' => 'Nobody',
+        'reviews_unowned_help'   => 'Also used when an article\'s owner has left (is no longer active). The notification gives a count, not titles, and the Review page shows each person only the articles they may read.',
+        'reviews_job_note'       => 'Sent by the "Knowledge review reminders" background job (Reporting - System logs - Background jobs). Each person can switch these notifications off in their Preferences.',
+
+        // GH #481: Settings -> Display, who article cards and rows name.
+        'tab_display'            => 'Display',
+        'tab_versions'     => 'Versions',   // GH #465
+        'versions_heading' => 'Versions of an article',
+        'versions_intro'   => 'An article keeps its earlier versions, so anyone who can edit it can open one, compare it with another and put it back (the Versions item in the article\'s ... menu).',
+        'versions_label'   => 'Keep a version',
+        'versions_ticked'  => 'Only when Save as new version is ticked',
+        'versions_every'   => 'Every time the title or text changes',
+        'versions_help'    => 'Every time keeps one per save, so nothing is ever lost after a bad edit - at the cost of more versions to look through.',
+        'display_heading'        => 'Article lists',
+        'display_intro'          => 'Who the List and Cards layouts name on each article. For everyone who uses Knowledge.',
+        'display_person_label'   => 'Name on each card and row',
+        'display_person_author'  => 'The author',
+        'display_person_owner'   => 'The owner (or the author when there is no owner)',
+        'display_person_both'    => 'The author and the owner',
+        'display_person_help'    => 'The author is whoever wrote or imported the article; the owner is the person who keeps it up to date, set in the editor. After an import every article has the same author, so the owner is usually the more useful name.',
+
         // GH #417: Settings -> Images, the largest image the REST API accepts.
         'tab_images' => 'Images',
         'images_heading' => 'Images uploaded through the API',
@@ -673,6 +783,7 @@ return [
         'nav_overview'   => 'Overview',
         'nav_writing'    => 'Writing articles',
         'nav_review'     => 'Review workflow',
+        'nav_reviews'    => 'Publishing & reviews',   // GH #466
         'nav_ask_ai'     => 'Ask AI',
         'nav_search'     => 'Search & navigation',
         'nav_sharing'    => 'Sharing & export',
@@ -686,7 +797,7 @@ return [
 
         'folders_make_heading' => 'Making and changing folders',
         'folders_step1' => '<strong>Create a folder</strong> &mdash; click <strong>New folder</strong> in the left panel, or right-click an existing folder to create one inside it. New folders are created inside whichever folder you are looking at, so open the parent first and the nesting takes care of itself.',
-        'folders_step2' => '<strong>Rename or delete</strong> &mdash; right-click any folder. A folder must be <strong>empty before it can be deleted</strong>, which is deliberate: deleting a folder full of documents is not a tidying-up action and should not be one click.',
+        'folders_step2' => '<strong>Rename or delete</strong> &mdash; right-click any folder. A folder must be <strong>empty before it can be deleted</strong>, which is deliberate: deleting a folder full of documents is not a tidying-up action and should not be one click. Articles in the Recycle Bin do not count: the folder goes, and restoring one of its articles brings the folder back with its permissions.',
         'folders_step3' => '<strong>File a document</strong> &mdash; drag it onto a folder, in any view. You can also right-click a document and choose <strong>Move out of its folder</strong> to send it back to the top level.',
         'folders_step4' => '<strong>Move a folder</strong> &mdash; drag the folder itself onto another one. Everything inside comes with it, permissions included.',
         'folders_step5' => '<strong>Make a shortcut</strong> &mdash; hold <strong>Ctrl</strong> while dragging. The document stays exactly where it lives and the folder you dropped it on shows a pointer to it. A shortcut is only ever a pointer: it carries no permissions of its own, and it never lets anybody see something they could not already see. Right-click a shortcut to remove it &mdash; that takes away the pointer and leaves the document untouched.',
@@ -697,10 +808,13 @@ return [
         'folders_view_cards'   => 'Cards',
         'folders_view_cards_desc' => 'A grid of tiles showing title, author, date and tags. Best for scanning a folder you already know.',
         'folders_view_tree'    => 'Tree',
-        'folders_view_tree_desc'  => 'The whole shape at once, folders and documents together, sorted by name with folders above documents. Best for finding out how the knowledge base is arranged.',
+        'folders_view_tree_desc'  => 'The whole shape at once, folders and documents together, sorted by name with folders above documents. Best for finding out how the knowledge base is arranged. The arrow beside a folder folds it away; Collapse all and Expand all sit above the tree, and your browser remembers what you folded.',
         'folders_view_details' => 'Details',
         'folders_view_details_desc' => 'A table of name, author, modified date and tags, like the details view in a file browser. Best for spotting what has not been touched in a while.',
         'folders_views_note' => 'Your choice of view is remembered per person, so it is still there next time you come back. It is not shared with anyone else.',
+        'folders_resize_note' => 'Need more room for long folder names? Drag the edge between the folder panel and the articles to make the panel wider or narrower, or click the edge and use the Left and Right arrow keys. The width is remembered in this browser.',
+        // GH #481
+        'folders_badges_note' => 'Beside an article\'s title you may see Draft, Review overdue, Review due soon (within 30 days), Customers or Public. When a list holds articles from more than one folder - a search or a tag filter - each one shows its folder path. Whether articles are labelled with the author, the owner or both is set in Knowledge - Settings - Display.',
 
         'folders_home_heading' => 'Home, breadcrumbs and searching',
         'folders_home' => '<strong>Home shows the top level only</strong> &mdash; what is filed at the top, plus the folders themselves. It does not list everything you own, any more than opening a disk lists every file on it. That is why filing a document makes it leave Home: it has gone somewhere.',
@@ -714,7 +828,7 @@ return [
         'folders_select4' => '<strong>Arrow keys</strong> move down the list, <strong>Shift and an arrow</strong> extends the block, <strong>Ctrl and an arrow</strong> moves without changing what is selected, <strong>Space</strong> ticks, <strong>Ctrl+A</strong> takes everything on screen and <strong>Escape</strong> clears.',
         'folders_select5' => 'A selection <strong>survives searching, filtering and changing view</strong>. Tick six results for <em>VPN</em>, search for <em>printer</em>, tick four more, then move all ten &mdash; that is the point of keeping it.',
         'folders_select6' => 'With anything ticked, a bar appears above the list: <strong>Move them to</strong> files the lot into one folder, and <strong>Set who can see them</strong> changes the audience on all of them at once.',
-        'folders_tip' => '<strong>Right-click is the fast route.</strong> Everything on this page &mdash; new folder, rename, permissions, move, remove shortcut &mdash; is on the right-click menu of a folder or a document, in every view.',
+        'folders_tip' => '<strong>Right-click is the fast route.</strong> Everything on this page &mdash; new folder, rename, permissions, move, delete, remove shortcut &mdash; is on the right-click menu of a folder or a document, in every view.',
 
         // ── Section 5: permissions ───────────────────────────────────────────
         'perms_heading' => 'Who can see what',
@@ -791,6 +905,8 @@ return [
         // GH #424
         'writing_picture_files' => '<strong>A picture from Files.</strong> The <strong>Insert picture from Files</strong> button on the editor toolbar (under <strong>...</strong> on a narrow window) opens Files, showing only pictures. The one you choose goes into the article <strong>as a copy</strong>, scaled like a picture from your computer, so everyone who can read the article sees it - including people who cannot open that Files folder, and portal users. You need Download on the folder. Changing the picture in Files later does not change the article; a PDF or other document you want kept in one place belongs in the Documents of the article instead, attached From Files as a link.',
         'writing_link_article' => '<strong>Linking to another article:</strong> select the words, click <strong>Link</strong>, then the folder icon beside <em>URL</em>. Search for the article and pick it &mdash; the address is filled in for you. The link opens the article in its own folder, and in the Help Centre it opens for requesters who are allowed to read it.',
+        // GH #465
+        'writing_versions' => '<strong>Versions.</strong> Saving with <strong>Save as new version</strong> keeps the text as it was, so you can go back to it. The <strong>Versions</strong> item in an article&rsquo;s <strong>&hellip;</strong> menu lists them: open one to read it, <strong>Compare with</strong> another to see what changed (added words in green, removed ones struck through in red) and <strong>Restore</strong> to put it back - the current text is kept as a version first, so a restore never loses anything. An administrator can have <em>every</em> save keep a version, in <strong>Knowledge &rarr; Settings &rarr; Versions</strong>.',
         'writing_fullscreen' => 'Want more room to write? <strong>Full screen</strong>, beside Save, shows just the editor filling the whole window. Press <strong>Esc</strong> to come back. (Desktop only.)',
 
         'review_heading' => 'Review workflow — getting articles approved',
@@ -813,6 +929,29 @@ return [
         'review_status_scheduled_title'=> 'Scheduled Review',
         'review_status_scheduled_desc' => 'Articles with a review date appear in the queue when that date arrives. This keeps knowledge fresh without anyone having to remember manually.',
         'review_tip'     => "Review isn't just about catching mistakes. It's an opportunity for knowledge sharing &mdash; reviewers often add useful context, alternative approaches, or edge cases the original author didn't consider.",
+        // GH #466: the section above described an approval workflow Knowledge does not have.
+        // These describe what it does; the old review_* keys stay for review_drafts only.
+        'overview_card2b_title' => 'Publishing and reviews',
+        'overview_card2b_desc'  => 'Articles start as drafts or go live straight away. Each can have an owner and a review date, and Knowledge - Review lists what is overdue or coming up, so nothing quietly goes stale.',
+        'kbreview_heading'   => 'Publishing and reviews - keeping articles current',
+        'kbreview_intro'     => 'An article is either a draft, which only analysts can see, or published. Anyone who may edit an article may publish it - there is no separate approval step. What keeps articles accurate afterwards is their owner and their review date.',
+        'kbreview_flow_draft'     => 'Draft',
+        'kbreview_flow_published' => 'Published',
+        'kbreview_flow_due'       => 'Review due',
+        'kbreview_flow_reviewed'  => 'Reviewed',
+        'kbreview_step1' => '<strong>Write or import the article</strong> &mdash; a new article is published when you save it. One written for you by the AI, or imported through the REST API as unpublished, is a draft until somebody clicks <strong>Publish</strong>.',
+        'kbreview_step2' => '<strong>Give it an owner and a review date</strong> &mdash; in the editor, set who is responsible for the article and when it should next be checked. The owner is the person to ask about it.',
+        'kbreview_step3' => '<strong>See what is due</strong> &mdash; <strong>Review</strong> in the top navigation lists every article by its review date, with tabs for overdue, due in the next 30 days, and no review date. If reminders are on (Knowledge &rarr; Settings &rarr; Reviews), each owner is also told when their articles are due.',
+        'kbreview_step4' => '<strong>Review it</strong> &mdash; open the article, correct what has changed, and move its review date on. Use <strong>Save as new version</strong> for a significant change, so the previous text is kept.',
+        'kbreview_card_draft_title'     => 'Draft',
+        'kbreview_card_draft_desc'      => 'Only analysts can see it. Requesters, the Help Centre, web chat and AI answers ignore it until it is published.',
+        'kbreview_card_published_title' => 'Published',
+        'kbreview_card_published_desc'  => 'Live for everyone its audience and permissions allow, and used in search and AI answers.',
+        'kbreview_card_due_title'       => 'Review due',
+        'kbreview_card_due_desc'        => 'Its review date has arrived or is coming up. It shows on the Review page, and its owner is reminded if reminders are on.',
+        'kbreview_card_overdue_title'   => 'Overdue',
+        'kbreview_card_overdue_desc'    => 'The review date has passed and nobody has moved it on. The Review page shows how many days overdue it is.',
+        'kbreview_tip'   => 'A review is not only about catching mistakes. Steps change when software is upgraded, and an article that was right last year can quietly send people the wrong way - the review date is what makes somebody look again.',
 
         'ai_heading' => 'Ask AI — your intelligent assistant',
         'ai_intro'   => 'The Ask AI feature connects you to an AI-powered assistant that has been trained on your published knowledge articles. Instead of searching and reading through multiple articles, you can ask a question in plain English and get a synthesised answer in seconds.',
@@ -831,6 +970,8 @@ return [
         'search_field1'  => "<strong>Full-text search</strong> &mdash; the search box in the sidebar searches across article titles and body content as you type. Results update in real time with a short debounce so it doesn't fire on every keystroke.",
         'search_field2'  => '<strong>Tag filtering</strong> &mdash; the sidebar lists all available tags. Click one or more tags to filter the article list to only those articles that carry the selected tags. This is a powerful way to browse by topic.',
         'search_field3'  => '<strong>Combined search + tags</strong> &mdash; search and tag filters work together. Select a tag to narrow the scope, then type a search term to find specific content within that tag group.',
+        // GH #463
+        'search_field_tidy' => '<strong>Tidying tags</strong> &mdash; a tag stays in the list after its last article stops using it, and shows (0). A Knowledge administrator sees <strong>Delete unused tags</strong> under the list: it names the tags no article uses at all (archived articles and drafts count as using one) and deletes those, after asking.',
         'search_field4'  => '<strong>Article count</strong> &mdash; the header always shows how many articles match your current filters, so you know how broad or narrow your results are.',
         'search_field5'  => '<strong>Recycle bin</strong> &mdash; archived articles are moved to the recycle bin rather than permanently deleted. Click the Recycle Bin button in the sidebar to view and restore archived articles when needed.',
         'search_tip'     => 'Consistent tagging makes a huge difference. Agree on a tagging convention with your team — for example, always using lowercase, hyphen-separated tags like "active-directory" or "network-setup". The tag suggestion feature helps by showing existing tags as you type.',
@@ -838,7 +979,7 @@ return [
         'sharing_heading' => 'Sharing & export',
         'sharing_intro'   => 'Knowledge is most valuable when it reaches the people who need it. The sharing features make it easy to get articles to colleagues, end users, or external stakeholders without requiring them to log into the system.',
         'sharing_step1'   => '<strong>Share Link</strong> &mdash; generates a direct link to the article. Send it to a colleague in chat or paste it into a ticket. Anyone with access to the knowledge base can open it.',
-        'sharing_step2'   => '<strong>Export as PDF</strong> &mdash; converts the article to a clean PDF document. Ideal for sending to people outside the system, including in support emails or attaching to change requests.',
+        'sharing_step2'   => '<strong>Export as PDF</strong> &mdash; converts the article to a clean PDF document. Ideal for sending to people outside the system, including in support emails or attaching to change requests. Every page carries the header and footer set in <strong>System &rarr; Branding</strong> (your logo, the title, the author and so on) and is numbered &ldquo;Page 1 of 3&rdquo;.',
         'sharing_step3'   => '<strong>Email (Link + PDF)</strong> &mdash; opens your email client with both the link and a PDF attachment pre-loaded. This gives the recipient the option to read online or offline.',
         'sharing_note'    => 'All sharing options are accessed from the <strong>Share</strong> dropdown button when viewing an article. Click the share icon to reveal the three options above.',
         'sharing_link_opens' => 'Opening an article link - a shared one, or a link from one article to another - takes you straight to the article with its own folder selected, so <strong>Back to list</strong> shows the articles filed beside it. Opening an article from the list or from search results keeps your place.',
@@ -857,5 +998,13 @@ return [
         'tip5_desc'    => 'When working on a ticket, use the Ask AI button to get contextual suggestions. The AI reads the ticket details and searches your knowledge base for relevant solutions.',
         'tip6_title'   => 'Recycle bin',
         'tip6_desc'    => 'Archived articles go to the recycle bin, not into the void. If you archive something by mistake, you can restore it with a click. Check the bin periodically and clean up articles that are truly no longer needed.',
+        // GH #474 / #479: reading an article.
+        'tip7_title'   => 'Click a picture to enlarge it',
+        'tip7_desc'    => 'A picture in an article opens enlarged in the same viewer Files uses, with zoom, and the arrow keys step through the article\'s other pictures. Esc closes it and you are back where you were.',
+        'tip8_title'   => 'Edit and Share up front, the rest under ...',
+        'tip8_desc'    => 'Above an article, Edit and Share are always there. Move, History, Permissions and Delete are in the ... menu - Delete last, so the button that sends an article to the Recycle Bin is never the one beside Edit.',
+        // GH #478
+        'tip9_title'   => 'Finding your way in a long article',
+        'tip9_desc'    => 'Above the title is the folder the article lives in - click any part to open that folder. Under it: the owner to ask, when it is due for review (marked when overdue) and who can read it. An article with three or more headings gets a contents list beside it; switch that off under Settings - Left panel if you prefer the full width.',
     ],
 ];

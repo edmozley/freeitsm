@@ -5257,3 +5257,6 @@ body .tox-tinymce-aux {
 .ht-compare-h { font-weight: 600; font-size: var(--font-size-md, 13px); margin-bottom: 4px; }
 .ht-compare-box { border: 1px solid var(--border, #ddd); border-radius: 6px; padding: 10px; max-height: 55vh; overflow: auto; font-size: var(--font-size-md, 13px); background: var(--surface, #fff); }
 @media (max-width: 640px) { .ht-compare { grid-template-columns: 1fr; } }
+
+/* GH #497: an analyst folder kept only because it still holds tickets the analyst cannot open. */
+.folder-warn { margin-left: 6px; padding: 0 6px; border-radius: 4px; font-size: var(--font-size-xs, 11px); background: var(--warning-bg); color: var(--warning-text); white-space: nowrap; }

@@ -24,6 +24,7 @@ require_once __DIR__ . '/../../includes/files/api_bootstrap.php';
 require_once __DIR__ . '/../../includes/files/thumbnails.php';
 require_once __DIR__ . '/../../includes/services/files_storage.php';
 require_once __DIR__ . '/../../includes/services/files_versions.php';
+require_once __DIR__ . '/../../includes/services/files_offline.php';
 
 // Changes data: never on a GET, which a link on another site can send (csrf.php).
 csrfRequireWriteMethod();
@@ -162,43 +163,55 @@ filesApiRun(function () use ($conn, $analystId) {
             try { $thumb = FilesThumbs::fromImageFile($part); } catch (Throwable $e) { $thumb = null; }
         }
         $store = filesActiveStore($conn);
+        // Into a folder kept offline: copy the part now (the put may move it away), and put
+        // the copy in place once the upload is saved. Never fails the upload (the job fills it in).
+        $offlineTmp = FilesOfflineService::keepUploadCopy($conn, $folderId, $up['item_id'] !== null ? (int)$up['item_id'] : null, $part, $rel);
         try {
             $store->putFile($rel, $part, true);
         } catch (StorageUnavailable $e) {
             // The .part stays where it is, so finishing again works once the store is back.
+            // The offline copy goes: finishing again makes a new one (filesApiFail exits).
+            if ($offlineTmp !== null) @unlink($offlineTmp);
             error_log('files upload: ' . $e->getMessage());
             filesApiFail($store instanceof LocalDriver ? 'The server could not store the file.' : filesStoreUnavailableMessage());
         }
 
-        $conn->beginTransaction();
-        $itemId = $up['item_id'] !== null ? (int)$up['item_id'] : null;
-        if ($itemId !== null) {
-            // A new version of an existing file - still live, still in this folder?
-            $it = filesItem($conn, $itemId);
-            if (!$it || (int)$it['folder_id'] !== $folderId) $itemId = null;
+        // From here until the upload is saved, a failure must not leave the offline copy.
+        try {
+            $conn->beginTransaction();
+            $itemId = $up['item_id'] !== null ? (int)$up['item_id'] : null;
+            if ($itemId !== null) {
+                // A new version of an existing file - still live, still in this folder?
+                $it = filesItem($conn, $itemId);
+                if (!$it || (int)$it['folder_id'] !== $folderId) $itemId = null;
+            }
+            $isNew = $itemId === null;
+            if ($isNew) {
+                $name = filesNameTaken($conn, $folderId, $up['file_name']) ? filesFreeName($conn, $folderId, $up['file_name']) : $up['file_name'];
+                $conn->prepare("INSERT INTO files_items (folder_id, name, size_bytes, mime_type, created_by, created_datetime)
+                                VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP())")->execute([$folderId, $name, $size, $mime, $analystId]);
+                $itemId = (int)$conn->lastInsertId();
+                $versionNo = 1;
+            } else {
+                $name = $it['name'];
+                $versionNo = 1 + (int)$conn->query("SELECT COALESCE(MAX(version_no), 0) FROM files_versions WHERE item_id = " . (int)$itemId)->fetchColumn();
+            }
+            $conn->prepare("INSERT INTO files_versions (item_id, version_no, storage_path, size_bytes, mime_type, sha256, uploaded_by, uploaded_datetime, note)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(), ?)")
+                 ->execute([$itemId, $versionNo, $rel, $size, $mime, $sha, $analystId, $up['version_note'] ?? null]);
+            $versionId = (int)$conn->lastInsertId();
+            $conn->prepare("UPDATE files_items SET current_version_id = ?, size_bytes = ?, mime_type = ?" .
+                           ($isNew ? "" : ", updated_by = " . (int)$analystId . ", updated_datetime = UTC_TIMESTAMP()") .
+                           " WHERE id = ?")->execute([$versionId, $size, $mime, $itemId]);
+            $conn->prepare("DELETE FROM files_uploads WHERE id = ?")->execute([$up['id']]);
+            $conn->commit();
+        } catch (Throwable $e) {
+            if ($offlineTmp !== null) @unlink($offlineTmp);
+            throw $e;
         }
-        $isNew = $itemId === null;
-        if ($isNew) {
-            $name = filesNameTaken($conn, $folderId, $up['file_name']) ? filesFreeName($conn, $folderId, $up['file_name']) : $up['file_name'];
-            $conn->prepare("INSERT INTO files_items (folder_id, name, size_bytes, mime_type, created_by, created_datetime)
-                            VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP())")->execute([$folderId, $name, $size, $mime, $analystId]);
-            $itemId = (int)$conn->lastInsertId();
-            $versionNo = 1;
-        } else {
-            $name = $it['name'];
-            $versionNo = 1 + (int)$conn->query("SELECT COALESCE(MAX(version_no), 0) FROM files_versions WHERE item_id = " . (int)$itemId)->fetchColumn();
-        }
-        $conn->prepare("INSERT INTO files_versions (item_id, version_no, storage_path, size_bytes, mime_type, sha256, uploaded_by, uploaded_datetime, note)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(), ?)")
-             ->execute([$itemId, $versionNo, $rel, $size, $mime, $sha, $analystId, $up['version_note'] ?? null]);
-        $versionId = (int)$conn->lastInsertId();
-        $conn->prepare("UPDATE files_items SET current_version_id = ?, size_bytes = ?, mime_type = ?" .
-                       ($isNew ? "" : ", updated_by = " . (int)$analystId . ", updated_datetime = UTC_TIMESTAMP()") .
-                       " WHERE id = ?")->execute([$versionId, $size, $mime, $itemId]);
-        $conn->prepare("DELETE FROM files_uploads WHERE id = ?")->execute([$up['id']]);
-        $conn->commit();
         // Someone may have saved a new storage location while this file was being stored.
         FilesStorageService::queueIfMoved($conn, $usedCfg, $rel, $size, $sha);
+        FilesOfflineService::commitUploadCopy($conn, $offlineTmp, $rel, $folderId);
         if ($thumb !== null && !FilesThumbs::row($conn, $sha)) {
             try { FilesThumbs::save($conn, $sha, $thumb, 'server'); } catch (Throwable $e) { error_log('files thumbnail at upload: ' . $e->getMessage()); }
         }

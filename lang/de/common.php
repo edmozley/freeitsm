@@ -591,7 +591,7 @@ return [
             'auto' => 'automatisch',
             'via_api' => 'über die REST-API',
             'by_system' => 'System (automatisch)',
-            'by_former' => 'ein ehemaliger Analyst',
+            'by_former' => 'ein ehemaliger Agent',
             'hist_by' => 'von {who}',
             'hist_note' => 'eine Notiz',
             'hist_email' => 'eine E-Mail',
@@ -689,6 +689,9 @@ return [
             'consumable' => [
                 'low_stock' => 'Bestand wird knapp - Zeit zum Nachbestellen',
             ],
+            'knowledge' => [
+                'review_due' => 'Wissensartikel müssen überprüft werden',   // GH #469
+            ],
             'catalogue_request' => [
                 'awaiting' => 'Eine Anfrage wartet auf Ihre Genehmigung',
             ],
@@ -756,6 +759,9 @@ return [
             ],
             'consumable' => [
                 'low_stock' => 'Ein Verbrauchsmaterial erreicht seinen Meldebestand (wer benachrichtigt wird, legen Sie unter Assets -> Einstellungen -> Verbrauchsmaterial fest)',
+            ],
+            'knowledge' => [
+                'review_due' => 'Wissensartikel, die mir gehören, sind zur Überprüfung fällig oder überfällig (wenn Erinnerungen unter Wissen -> Einstellungen -> Überprüfungen aktiviert sind)',   // GH #469
             ],
             'catalogue_request' => [
                 'awaiting' => 'Eine Kataloganfrage erreicht einen Genehmigungsschritt, den ich entscheide (als Genehmiger oder als Mitglied des genehmigenden Teams)',

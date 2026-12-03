@@ -1722,6 +1722,10 @@ class FormsService
             require_once __DIR__ . '/../catalogue_card.php';
             catalogueCardCopy($conn, $src, $newId);
             catalogueRoutingCopy($conn, $src, $newId);   // GH #348 slice 3
+            // GH #505: the access service the item gives - the same trap: left out, an
+            // edited item would quietly stop giving access the moment somebody pressed Save.
+            require_once __DIR__ . '/access_services.php';
+            AccessServicesService::copyForForm($conn, $src, $newId);
 
             // Copied row by row rather than INSERT..SELECT because a condition stores
             // the form_fields.id it depends on: a bulk copy would leave the new
@@ -2182,8 +2186,12 @@ class FormsService
            steps apply is decided NOW, from these answers, and the whole list is
            snapshotted; the snapshot columns get the first step that applies. */
         $stepPlan = null;
+        // GH #505: the access service this item gives, if any - an "access service's
+        // owner" step decides for it, and approval grants it.
+        require_once __DIR__ . '/access_services.php';
+        $accessServiceId = $portalUserId !== null ? AccessServicesService::forForm($conn, $formId) : null;
         if ($portalUserId !== null && !empty($form['requires_approval']) && $teamColumns) {
-            $stepPlan = catalogueStepsPlan($conn, $form, ['submitted_by_user_id' => $portalUserId], $fieldsById, $normalised);
+            $stepPlan = catalogueStepsPlan($conn, $form, ['submitted_by_user_id' => $portalUserId, 'access_service_id' => $accessServiceId], $fieldsById, $normalised);
             if ($stepPlan !== null) {
                 $gate = array_intersect_key($stepPlan, array_flip(['approver_id', 'approval_team_id', 'approvals_required',
                                                                    'rejections_required', 'approval_exclude_requester',
@@ -2253,6 +2261,16 @@ class FormsService
                 $cols .= ', catalogue_price, catalogue_currency, catalogue_price_period';
                 $vals .= ', ?, ?, ?';
                 array_push($args, ...$price);
+            }
+            /* GH #505: the access service the item gives, AS ASKED FOR - snapshotted like
+               the price, so changing the item later never changes what an approval grants,
+               and a "service owner" step knows whose decision it is. Portal requests only:
+               access is given to the person who asked. */
+            require_once __DIR__ . '/access_services.php';
+            if ($portalUserId !== null && $accessServiceId !== null) {
+                $cols .= ', access_service_id';
+                $vals .= ', ?';
+                $args[] = $accessServiceId;
             }
             if (!empty($link['task_id'])) {
                 $cols .= ', task_id, tenant_id, client_reference';
@@ -2351,6 +2369,15 @@ class FormsService
            Exception and used to walk straight out of here. */
         } catch (Throwable $wfEx) {
             error_log('Workflow dispatch error in form submission: ' . $wfEx->getMessage());
+        }
+
+        // GH #505: an item that asks for NO approval gives its access service at once -
+        // only when the SERVICE says so (Give it without approval; off by default). Never
+        // an item that needs approval but has nobody to give it: that one must not hand
+        // out access unchecked. After the commit; a failure is a failed change, surfaced.
+        if ($approvalStatus === 'not_required' && empty($form['requires_approval']) && $portalUserId !== null
+            && $accessServiceId !== null && AccessServicesService::givesWithoutApproval($conn, $accessServiceId)) {
+            AccessServicesService::afterApproval($conn, ['id' => $submissionId, 'submitted_by_user_id' => $portalUserId, 'access_service_id' => $accessServiceId]);
         }
 
         // GH #160: no step applied, so it was approved at submission - now, after the
@@ -2517,6 +2544,8 @@ class FormsService
         require_once __DIR__ . '/../catalogue_card.php';
         catalogueCardSave($conn, $formId, $in);
         catalogueRoutingSave($conn, $formId, $in);   // GH #348 slice 3
+        require_once __DIR__ . '/access_services.php';
+        AccessServicesService::saveForForm($conn, $formId, $in);   // GH #505
     }
 
     /**

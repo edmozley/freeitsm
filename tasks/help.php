@@ -437,6 +437,7 @@ $translationNamespaces = ['common', 'tasks'];
                     <p class="help-note"><?php echo t('tasks.help.evidence_history_note'); ?></p>
                     <?php /* GH #430 */ ?>
                     <p id="complete-history"><?php echo t('tasks.help.history_timeline_430'); ?></p>
+                    <p><?php echo t('tasks.help.evidence_history_api'); ?></p>
                     <h4><?php echo htmlspecialchars(t('tasks.help.case_report_heading')); ?></h4>
                     <p><?php echo t('tasks.help.case_report_body'); ?></p>
 
@@ -509,6 +510,7 @@ $translationNamespaces = ['common', 'tasks'];
                     <p><?php echo t('tasks.help.settings_lookups_body'); ?></p>
                     <div class="help-list">
                         <div><?php echo t('tasks.help.settings_field_statuses'); ?></div>
+                        <div><?php echo t('tasks.help.settings_field_complete_status'); ?></div>
                         <div><?php echo t('tasks.help.settings_field_priorities'); ?></div>
                     </div>
 

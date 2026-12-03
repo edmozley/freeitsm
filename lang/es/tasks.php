@@ -607,8 +607,6 @@ return [
         'due_tomorrow' => 'Mañana',
         'due_next_monday' => 'El próximo lunes',
         'due_clear' => 'Sin fecha de vencimiento',
-        'mark_complete' => 'Marcar como completada',
-        'reopen' => 'Reabrir',
         'log_time' => 'Registrar tiempo',
         'copy_link' => 'Copiar enlace',
         'link_copied' => 'Enlace copiado',

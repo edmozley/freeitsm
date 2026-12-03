@@ -604,8 +604,6 @@ Voltooi die taak in elk geval? Dit sal in die taak se geskiedenis aangeteken wor
         'due_tomorrow' => 'Môre',
         'due_next_monday' => 'Volgende Maandag',
         'due_clear' => 'Geen sperdatum',
-        'mark_complete' => 'Merk as voltooi',
-        'reopen' => 'Heropen',
         'log_time' => 'Teken tyd aan',
         'copy_link' => 'Kopieer skakel',
         'link_copied' => 'Skakel gekopieer',

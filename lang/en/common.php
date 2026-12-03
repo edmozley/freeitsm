@@ -569,6 +569,9 @@ return [
     'live' => [
         'updated' => 'Updated by someone else just now.',
         'refresh' => 'Refresh',
+        // GH #501: the session ended while the page was open.
+        'signed_out' => 'You have been signed out, so this page has stopped updating.',
+        'sign_in'    => 'Sign in',
     ],
     'notifications' => [
         'title'       => 'Notifications',
@@ -592,6 +595,8 @@ return [
         'desktop_more' => 'And {n} more new notifications',
         'loading'     => 'Loading…',
         'load_failed' => 'Could not load notifications.',
+        'jump_end'    => 'Jump to the end',
+        'jump_top'    => 'Back to the top',
         'someone'     => 'Someone',
         // GH #365: named after "by" when no person did it.
         'actor_workflow' => 'the workflow "{name}"',
@@ -719,8 +724,14 @@ return [
             'consumable' => [
                 'low_stock' => 'Running low - time to reorder',
             ],
+            'knowledge' => [
+                'review_due' => 'Knowledge articles are due for review',   // GH #469
+            ],
             'catalogue_request' => [
                 'awaiting' => 'A request is waiting for your approval',   // GH #160
+            ],
+            'access' => [
+                'change_failed' => 'An access change failed',   // GH #505
             ],
             'hyperv' => [
                 'collector' => 'A Hyper-V collector needs your attention',
@@ -793,8 +804,14 @@ return [
             'consumable' => [
                 'low_stock' => 'A consumable falls to its reorder point (who is told is chosen in Assets -> Settings -> Consumables)',
             ],
+            'knowledge' => [
+                'review_due' => 'Knowledge articles I own are due or overdue for review (when reminders are on in Knowledge -> Settings -> Reviews)',   // GH #469
+            ],
             'catalogue_request' => [
                 'awaiting' => 'A catalogue request reaches an approval step I decide (as its approver, or a member of the approving team)',   // GH #160
+            ],
+            'access' => [
+                'change_failed' => 'Adding somebody to a group, or taking them out, fails for an access service (people who manage access services, and whoever asked)',   // GH #505
             ],
             'hyperv' => [
                 'collector' => 'A Hyper-V collector stops reporting, or a cluster\'s storage cannot be read (people who manage Hyper-V connections)',

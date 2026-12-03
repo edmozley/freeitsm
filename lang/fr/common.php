@@ -689,6 +689,9 @@ return [
             'consumable' => [
                 'low_stock' => 'Stock bas - il est temps de recommander',
             ],
+            'knowledge' => [
+                'review_due' => 'Des articles de connaissance sont à réviser',   // GH #469
+            ],
             'catalogue_request' => [
                 'awaiting' => 'Une demande attend votre approbation',
             ],
@@ -756,6 +759,9 @@ return [
             ],
             'consumable' => [
                 'low_stock' => 'Un consommable atteint son seuil de réapprovisionnement (les personnes prévenues se choisissent dans Actifs -> Paramètres -> Consommables)',
+            ],
+            'knowledge' => [
+                'review_due' => 'Des articles de connaissance dont je suis responsable sont à réviser ou en retard (quand les rappels sont activés dans Connaissances -> Paramètres -> Révisions)',   // GH #469
             ],
             'catalogue_request' => [
                 'awaiting' => 'Une demande du catalogue atteint une étape d\'approbation que je tranche (comme approbateur, ou membre de l\'équipe qui approuve)',

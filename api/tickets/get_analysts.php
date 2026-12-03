@@ -124,6 +124,12 @@ try {
     // its rule here or in the JS - it unions the analyst's grants with every team's.
     $multiCompany = false;
     if (!empty($_GET['with_access'])) {
+        // GH #497: and whether each can open Tickets at all, so the assign lists do not
+        // offer a manager given Forms only. analystCanAccessModule() is the one rule.
+        foreach ($analysts as &$analyst) {
+            $analyst['can_use_tickets'] = $analyst['is_active'] && analystCanAccessModule($conn, (int)$analyst['id'], 'tickets');
+        }
+        unset($analyst);
         require_once '../../includes/tenancy.php';
         $multiCompany = isMultiTenant($conn);
         if ($multiCompany) {

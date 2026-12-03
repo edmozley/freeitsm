@@ -142,7 +142,7 @@ try {
                 <svg class="pm-connectors-svg" id="connectorsSvg"></svg>
                 <!-- Steps are rendered here as absolutely positioned divs -->
                 <div class="pm-canvas-empty" id="canvasEmpty">
-                    <p>Select a process from the sidebar or create a new one</p>
+                    <p><?php echo htmlspecialchars(t('process-mapper.canvas.empty')); ?></p>
                 </div>
             </div>
         </div>
@@ -509,7 +509,7 @@ try {
     <script src="../assets/js/vendor/html2canvas.min.js"></script>
     <script src="../assets/js/pdf-writer.js?v=4"></script>   <!-- the shared PDF writer: PDFKit + bundled fonts (GH #254) -->
     <script src="../assets/js/hover-preview.js?v=1"></script>
-    <script src="../assets/js/process-mapper.js?v=21"></script>
+    <script src="../assets/js/process-mapper.js?v=22"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

@@ -1139,3 +1139,5 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
     .cat-form-grid > [data-width="4"],
     .cat-form-grid > [data-width="3"] { grid-column: span 1; }
 }
+/* GH #474: a picture in a Help Centre article opens enlarged (assets/js/article-pictures.js). */
+.kb-pictures-zoomable img { cursor: zoom-in; }

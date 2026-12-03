@@ -195,3 +195,56 @@ function workflowReplyTextWanted(...$parts): bool
     }
     return false;
 }
+
+/** GH #504: the merge codes for the last message an analyst sent on the ticket. */
+const WORKFLOW_LAST_MESSAGE_PATHS = ['last_message.text', 'last_message.from_name', 'last_message.sent', 'last_message.subject'];
+
+/** Does the workflow use any last_message code? Same shape as workflowReplyTextWanted(). */
+function workflowLastMessageWanted(...$parts): bool
+{
+    foreach ($parts as $p) {
+        $s = is_string($p) ? $p : json_encode($p);
+        if ($s !== false && str_contains((string)$s, 'last_message.')) return true;
+    }
+    return false;
+}
+
+/**
+ * GH #504: the last message an ANALYST sent on a ticket - an email or chat reply
+ * (emails.sent_by_analyst_id, GH #452). FreeITSM's own messages (acknowledgements,
+ * workflow emails such as reminders) are never it, so a second reminder quotes what
+ * the analyst asked, not the first reminder. `text` is plain text without the quoted
+ * emails underneath, cut exactly as {{reply.new_text}} is.
+ *
+ * @return array{text:string, from_name:string, sent:string, subject:string}  all '' when there is none
+ */
+function workflowLastAnalystMessage(PDO $conn, int $ticketId): array
+{
+    $none = ['text' => '', 'from_name' => '', 'sent' => '', 'subject' => ''];
+    if ($ticketId <= 0) return $none;
+    try {
+        $st = $conn->prepare(
+            "SELECT e.subject, e.received_datetime, e.body_content, e.body_type, a.full_name
+               FROM emails e
+          LEFT JOIN analysts a ON a.id = e.sent_by_analyst_id
+              WHERE e.ticket_id = ? AND e.sent_by_analyst_id IS NOT NULL
+           ORDER BY e.received_datetime DESC, e.id DESC LIMIT 1"
+        );
+        $st->execute([$ticketId]);
+        $row = $st->fetch(PDO::FETCH_ASSOC);
+    } catch (Throwable) {
+        return $none;   // before Database Verification added the column
+    }
+    if (!$row) return $none;
+    require_once __DIR__ . '/timezone.php';
+    $html = (string)($row['body_content'] ?? '');
+    $type = (string)($row['body_type'] ?? 'html');
+    $text = workflowReplyCutText(workflowReplyPlain(workflowReplyCutHtml($html), $type));
+    if ($text === '') $text = workflowReplyPlain($html, $type);
+    return [
+        'text'      => workflowReplyCap($text),
+        'from_name' => (string)($row['full_name'] ?? ''),
+        'sent'      => fmt_datetime($row['received_datetime'] ?? null),
+        'subject'   => (string)($row['subject'] ?? ''),
+    ];
+}

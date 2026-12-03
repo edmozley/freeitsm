@@ -70,6 +70,14 @@ class I18n {
         // Greek, added 2026-11-11: a new locale, translated from nothing in one pass
         // with a hand-made glossary (wiki Adding-a-Language-Developer-Guide).
         'el'    => 'Ελληνικά',
+        // Korean and Vietnamese, added 2026-12-02 for discussion #490: Tickets, Assets,
+        // Knowledge, Tasks, Forms, Checklists, Calendar, Change Management, Problem Management,
+        // Service Status, Software, Watchtower, People, Contracts, Files, Morning Checks, Workflows,
+        // Reporting, the LMS, Starters & leavers, Projects, CMDB, Domains, War Room, Network Mapper, Process
+        // Mapper, System Wiki, the case report, Setup, the help assistant, the self-service portal, sign-in (auth) and the common strings. Every other module is absent in these
+        // two locales and falls back to English, key by key - a subset is allowed.
+        'ko'    => '한국어',
+        'vi'    => 'Tiếng Việt',
     ];
 
     const DEFAULT_LOCALE  = 'en';
@@ -123,7 +131,7 @@ class I18n {
         $names = ['en' => 'English', 'de' => 'German', 'es' => 'Spanish', 'fr' => 'French', 'it' => 'Italian', 'nl' => 'Dutch', 'pt-BR' => 'Brazilian Portuguese',
                   'pl' => 'Polish', 'da' => 'Danish', 'nb' => 'Norwegian Bokmål', 'nn' => 'Norwegian Nynorsk', 'af' => 'Afrikaans', 'ru' => 'Russian', 'uk' => 'Ukrainian', 'el' => 'Greek',
                   'id' => 'Indonesian', 'ms' => 'Malay', 'hi' => 'Hindi', 'bn' => 'Bengali', 'ta' => 'Tamil', 'te' => 'Telugu', 'mr' => 'Marathi', 'kn' => 'Kannada',
-                  'ml' => 'Malayalam', 'gu' => 'Gujarati', 'pa' => 'Punjabi'];
+                  'ml' => 'Malayalam', 'gu' => 'Gujarati', 'pa' => 'Punjabi', 'ko' => 'Korean', 'vi' => 'Vietnamese'];
         return $names[$locale] ?? 'English';
     }
 

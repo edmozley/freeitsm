@@ -36,6 +36,7 @@ return [
         'new_process_tip' => 'Ny prosess',
         'search_placeholder' => 'Søk i prosessar…',
         'no_processes_yet' => 'Ingen prosessar enno',
+        'no_match' => 'Fann ingen prosessar',
         'search_key_tip' => 'Trykk / eller Alt+Shift+O kvar som helst på sida for å søkje i prosessar',
     ],
     'preview' => [
@@ -176,6 +177,10 @@ return [
         'mermaid_sub' => 'Markdown-venleg kode for GitHub, Notion, Confluence…',
     ],
     'toast' => [
+        'deleted' => 'Sletta',
+        'delete_failed' => 'Kunne ikkje slette',
+        'load_failed' => 'Kunne ikkje laste prosessen',
+        'copy_failed' => 'Kopiering mislukkast — teksten er markert, bruk Ctrl+C',
         'no_process_open' => 'Opne eller lag ein prosess først',
         'saved' => 'Lagra',
         'save_failed' => 'Klarte ikkje å lagre',
@@ -202,6 +207,13 @@ return [
         'url_cleared' => 'Lenkja er fjerna.',
         'url_invalid' => 'Dette ser ikkje ut som ein gyldig URL.',
         'note_added' => 'Notatet er lagt til.',
+    ],
+    'tips' => [
+        'reorder' => 'Dra opp/ned for å endre rekkjefølgje. Klikk for å velje.',
+        'resize' => 'Dra for å endre storleik',
+    ],
+    'canvas' => [
+        'empty' => 'Vel ei prosess i sidefeltet eller opprett ei ny',
     ],
     'annotation' => [
         'detail_title' => 'Notat',

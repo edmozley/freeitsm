@@ -37,6 +37,8 @@ return [
             'cap'       => capKey(Cap::TASKS_STATUSES),
             'label_key' => 'tasks.settings.tab_statuses',
             'grant'     => 'Manage task statuses, and the order of the board\'s columns',
+            // GH #495: which closed status "complete" sets.
+            'setting_keys' => ['tasks_complete_status_id'],
         ],
         [
             'id'        => 'priorities',
@@ -111,7 +113,7 @@ return [
             'cap'          => capKey(Cap::TASKS_ARCHIVE),
             'label_key'    => 'tasks.settings.tab_archive',
             'grant'        => 'Configure when done tasks archive themselves',
-            'setting_keys' => ['tasks_archive_after_days'],
+            'setting_keys' => ['tasks_archive_after_days', 'tasks_hide_done_columns'],   // GH #460
         ],
         [
             // Deleting tags and configuring them. Creating one inline from the board is

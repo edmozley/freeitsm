@@ -10,6 +10,9 @@
  *   'cc_owner'  the owner of a cost centre - the one chosen in a question, or the
  *               requester's own - and its deputy. The owner is a person or a people
  *               group (any member decides for the group); the deputy is a person.
+ *   'svc_owner' the owner of the access service the item gives (GH #505), and its
+ *               deputy - the same rules as a cost centre's owner. The service is the
+ *               one snapshotted on the request (form_submissions.access_service_id).
  *
  * They decide on the portal's Approvals page (self-service/approvals.php).
  *
@@ -181,6 +184,13 @@ function catalogueStepPeople(PDO $conn, array $sub): array {
         else $out['reason'] = 'no_manager';
         return $out;
     }
+    if ($kind === 'svc_owner') {
+        require_once __DIR__ . '/services/access_services.php';
+        $svc = AccessServicesService::ownersOf($conn, (int)($sub['access_service_id'] ?? 0));
+        $out['service'] = $svc ? ['id' => (int)$svc['id'], 'name' => (string)$svc['name']] : null;
+        if (!$svc) { $out['reason'] = 'no_service'; return $out; }
+        return catalogueOwnerPeople($conn, $sub, $out, $svc);
+    }
     if ($kind !== 'cc_owner') return $out;
 
     $ccId = (int)($sub['approval_cost_centre_id'] ?? 0);
@@ -192,6 +202,28 @@ function catalogueStepPeople(PDO $conn, array $sub): array {
     }
     if (!$cc) { $out['reason'] = 'no_cost_centre'; return $out; }
     $out['cost_centre'] = ['id' => (int)$cc['id'], 'code' => $cc['code'], 'name' => $cc['name']];
+    return catalogueOwnerPeople($conn, $sub, $out, $cc);
+}
+
+/**
+ * The owner rules, shared by a cost centre's owner and an access service's (GH #505):
+ * the owner person, or every current member of the owner people group, never the
+ * requester; the deputy, deciding as an equal or only as cover (Forms -> Settings ->
+ * Approvals). Fills owners / deputy / deputy_decides / decide / reason on $out.
+ *
+ * @param array $sub  the form_submissions row
+ * @param array $out  catalogueStepPeople()'s result so far
+ * @param array $row  owner_user_id, owner_group_id, deputy_user_id
+ */
+function catalogueOwnerPeople(PDO $conn, array $sub, array $out, array $row): array {
+    $requester = (int)($sub['submitted_by_user_id'] ?? 0);
+    $active = function (?int $id) use ($conn, $requester): bool {
+        if (!$id || $id === $requester) return false;   // never the requester
+        $st = $conn->prepare('SELECT 1 FROM users WHERE id = ? AND is_active = 1');
+        $st->execute([$id]);
+        return (bool)$st->fetchColumn();
+    };
+    $cc = $row;
 
     $owners = [];
     if (!empty($cc['owner_user_id'])) {
@@ -276,6 +308,9 @@ function cataloguePeopleRoutingLabel(PDO $conn, array $sub): string {
     $who = implode(', ', array_map(fn($id) => $names[$id] ?? ('#' . $id), $p['decide']));
     if ($p['kind'] === 'manager') {
         return "The requester's manager" . ($who !== '' ? ': ' . $who : ' (none)');
+    }
+    if ($p['kind'] === 'svc_owner') {   // GH #505
+        return 'Owner of the access service ' . (!empty($p['service']) ? $p['service']['name'] : '(none)') . ($who !== '' ? ': ' . $who : ' (none)');
     }
     $cc = $p['cost_centre'] ? $p['cost_centre']['code'] . ' - ' . $p['cost_centre']['name'] : 'no cost centre';
     return 'Owner of ' . $cc . ($who !== '' ? ': ' . $who : ' (none)');
@@ -389,6 +424,7 @@ function catalogueUserApprovalsList(PDO $conn, int $userId, string $filter = 'mi
             'as'             => $people ? ($people['kind'] === 'manager' ? 'manager'
                                     : (in_array($userId, $people['owners'], true) ? 'owner' : 'deputy')) : null,
             'step_cost_centre' => $people && $people['cost_centre'] ? $people['cost_centre']['code'] . ' - ' . $people['cost_centre']['name'] : '',
+            'step_service'   => $people && !empty($people['service']) ? $people['service']['name'] : '',   // GH #505
             'can_decide'     => $filter !== 'decided' || catalogueUserMayDecide($conn, $r, $userId),
             'answers'        => catalogueSubmissionAnswers($conn, (int)$r['id']),
         ];

@@ -68,7 +68,11 @@ function getContributors(): array
                       . 'out, and software columns that say what they count. And Cluster Shared Volumes on '
                       . 'Assets -> Servers (PR #351, 5.4.0): the Hyper-V collector reads each cluster\'s '
                       . 'shared storage once, with every failure case - a failed read, a partial one, an old '
-                      . 'collector - worked out before a line was written and tested with synthetic reports.',
+                      . 'collector - worked out before a line was written and tested with synthetic reports. '
+                      . 'Then nine pull requests for Knowledge at once (PRs #461-#492): folder counts that '
+                      . 'include subfolders, a folder panel you can resize, Delete on the right-click menu, '
+                      . 'Esc for every dialog, and empty folders that can be deleted while their recycled '
+                      . 'articles keep their place and permissions - each with its own browser test.',
         ],
         [
             // Public GitHub handle - they confirmed it on #235 (2026-11-02).

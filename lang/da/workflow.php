@@ -117,27 +117,30 @@ return [
         'col_status' => 'Status',
         'col_row_actions' => 'Handlinger',
         'never_run' => 'Aldrig',
+        'col_runs' => 'Kørsler',
+        'run_count' => '{n} kørsel',
+        'run_count_plural' => '{n} kørsler',
+        'load_failed' => 'Kunne ikke indlæse arbejdsgangene.',
         'all_companies' => 'Alle virksomheder',
         'active' => 'Aktiv',
         'inactive' => 'Inaktiv',
     ],
     'order' => [
-        'btn'             => 'Kørselsrækkefølge',
-        'title'           => 'Kørselsrækkefølge',
-        'intro'           => 'Når flere arbejdsgange starter på den samme udløser, kører de i denne rækkefølge, fra top til bund. Træk dem for at ændre den. En arbejdsgang med Stop her markeret stopper dem under den, når den kører.',
-        'trigger'         => 'Udløser',
-        'one_only'        => 'Kun én arbejdsgang starter på denne udløser, så der er ingen rækkefølge at angive.',
-        'inactive'        => 'Fra',
-        'stops'           => 'Stopper resten',
-        'drag'            => 'Træk for at ændre rækkefølgen',
-        'saved'           => 'Rækkefølge gemt',
-        'save_failed'     => 'Rækkefølgen kunne ikke gemmes',
+        'btn' => 'Kørselsrækkefølge',
+        'title' => 'Kørselsrækkefølge',
+        'intro' => 'Når flere arbejdsgange starter på den samme udløser, kører de i denne rækkefølge, fra top til bund. Træk dem for at ændre den. En arbejdsgang med Stop her markeret stopper dem under den, når den kører.',
+        'trigger' => 'Udløser',
+        'one_only' => 'Kun én arbejdsgang starter på denne udløser, så der er ingen rækkefølge at angive.',
+        'inactive' => 'Fra',
+        'stops' => 'Stopper resten',
+        'drag' => 'Træk for at ændre rækkefølgen',
+        'saved' => 'Rækkefølge gemt',
+        'save_failed' => 'Rækkefølgen kunne ikke gemmes',
         'needs_db_verify' => 'Kør Databasekontrol (System) først, og angiv derefter rækkefølgen.',
-        'no_workflows'    => 'Ingen arbejdsgange starter på den udløser.',
-        'not_all_yours'   => 'Kun en, der kan redigere alle arbejdsgange på denne udløser, kan ændre rækkefølgen.',
-        'list_changed'    => 'Arbejdsgangene på denne udløser er ændret - genindlæs siden, og prøv igen.',
+        'no_workflows' => 'Ingen arbejdsgange starter på den udløser.',
+        'not_all_yours' => 'Kun en, der kan redigere alle arbejdsgange på denne udløser, kan ændre rækkefølgen.',
+        'list_changed' => 'Arbejdsgangene på denne udløser er ændret - genindlæs siden, og prøv igen.',
     ],
-
     'editor' => [
         'new_title' => 'Ny arbejdsgang',
         'edit_title' => 'Redigér arbejdsgang',
@@ -156,7 +159,7 @@ return [
         'actions_hint' => 'Kør disse i rækkefølge, fra top til bund. Mindst én handling er påkrævet.',
         'active_label' => 'Aktiv — kør, når udløseren affyres',
         'stop_after_label' => 'Stop her, når denne kører',
-        'stop_after_help'  => 'Når denne arbejdsgangs betingelser matcher, og den kører, kører arbejdsgangene efter den på samme udløser ikke for den hændelse - så en opsamler til sidst fanger kun det, som intet før den har håndteret. Angiv rækkefølgen med Kørselsrækkefølge på listen Arbejdsgange.',
+        'stop_after_help' => 'Når denne arbejdsgangs betingelser matcher, og den kører, kører arbejdsgangene efter den på samme udløser ikke for den hændelse - så en opsamler til sidst fanger kun det, som intet før den har håndteret. Angiv rækkefølgen med Kørselsrækkefølge på listen Arbejdsgange.',
         'company_label' => 'Kører for',
         'company_shared' => 'Alle virksomheder (delt)',
         'company_help' => 'En virksomheds egen arbejdsgang kører kun for den virksomheds sager, opgaver og andre poster, og dens handlinger kan kun ændre den virksomheds poster. En delt arbejdsgang kører for alle virksomheder.',
@@ -276,7 +279,7 @@ return [
         'nav_canvas' => 'Det visuelle lærred',
         'nav_conditions' => 'Betingelser',
         'nav_actions' => 'Handlinger',
-        'nav_branches' => 'Grene',   // GH #364
+        'nav_branches' => 'Grene',
         'nav_variables' => 'Variabler',
         'nav_ai' => 'AI-medforfatter',
         'nav_testing' => 'Gemning og test',
@@ -312,15 +315,15 @@ return [
         'conditions_num_heading' => 'Numeriske felter (id\'er, varigheder&hellip;)',
         'conditions_num_body' => 'Numeriske operatorer: <strong>er lig med / er ikke lig med / er en af / er ikke en af / større end / mindre end / er tom / er ikke tom</strong>. Ingen <em>indeholder</em> &mdash; delstrengssøgning på et tal er meningsløst.',
         'actions_heading' => 'Handlinger',
-        'branches_heading' => 'Grene: Hvis / Ellers og Vælg efter værdi',   // GH #364
-        'branches_intro' => 'Betingelser afgør, <em>om</em> en arbejdsgang kører. En <strong>gren</strong> afgør, <em>hvad den gør</em>: forskellige handlinger i forskellige situationer, i én arbejdsgang. Tilføj en med <strong>Tilføj gren</strong> i værktøjslinjen. Den er et trin ligesom en handling, og handlingerne efter den kører, uanset hvilken sti der blev taget.',   // GH #364
-        'branches_if' => '<strong>Hvis / Ellers</strong> - hver gren har sine egne betingelser (alle eller en af dem skal matche) og sine egne handlinger. Den første gren, der matcher, kører; hvis ingen gør, kører <strong>Ellers</strong>. Brug <strong>Ellers hvis</strong> til at tilføje en gren.',   // GH #364
-        'branches_switch' => '<strong>Vælg efter værdi</strong> - vælg ét felt, f.eks. anmelderens e-mail, prioriteten eller kategorien, og giv hvert <strong>tilfælde</strong> sine værdier og handlinger. Det første tilfælde, der matcher, kører; hvis ingen gør, kører <strong>Standard</strong>. For tekst kan du matche på <em>indeholder</em>, så <code>abc.com</code> matcher <code>ann@abc.com</code>.',   // GH #364
-        'branches_example' => 'For eksempel, for at fordele nye sager efter anmelderens virksomhed: Vælg efter værdi på <em>Anmelderens e-mail</em> (indeholder) - tilfældet <code>abc.com</code> tildeler Team A, tilfældet <code>xyz.com</code> tildeler Team B, og Standard tildeler dit generelle team.',   // GH #364
-        'branches_default' => '<strong>Ellers og Standard er der altid</strong> og kan ikke fjernes. En værdi, ingen havde planlagt - en ny kunde, et tomt felt - ender stadig et sted, og kørselshistorikken viser det. Lad den være tom for ikke at gøre noget.',   // GH #364
-        'branches_nesting' => 'En sti kan have sin egen gren (<strong>+ Hvis</strong> eller <strong>+ Vælg</strong> under dens handlinger), op til tre niveauer dybt. Dybere end det er som regel to arbejdsgange.',   // GH #364
-        'branches_results' => 'Efter en gren er <code>{{last...}}</code> det, som den sti, der kørte, sidst producerede, og det samme er grenens eget trinnummer, <code>{{steps.N...}}</code>. Inde i en sti er <code>{{last...}}</code> handlingen før den.',   // GH #364
-        'branches_runs' => 'Kørselshistorikken viser, hvilken sti hver gren tog og hvorfor - den værdi, den matchede, eller hver grens betingelser med et flueben eller et kryds - med den stis handlinger indrykket nedenunder. <strong>Prøvekørsel</strong> vælger stien for alvor, men kører intet.',   // GH #364
+        'branches_heading' => 'Grene: Hvis / Ellers og Vælg efter værdi',
+        'branches_intro' => 'Betingelser afgør, <em>om</em> en arbejdsgang kører. En <strong>gren</strong> afgør, <em>hvad den gør</em>: forskellige handlinger i forskellige situationer, i én arbejdsgang. Tilføj en med <strong>Tilføj gren</strong> i værktøjslinjen. Den er et trin ligesom en handling, og handlingerne efter den kører, uanset hvilken sti der blev taget.',
+        'branches_if' => '<strong>Hvis / Ellers</strong> - hver gren har sine egne betingelser (alle eller en af dem skal matche) og sine egne handlinger. Den første gren, der matcher, kører; hvis ingen gør, kører <strong>Ellers</strong>. Brug <strong>Ellers hvis</strong> til at tilføje en gren.',
+        'branches_switch' => '<strong>Vælg efter værdi</strong> - vælg ét felt, f.eks. anmelderens e-mail, prioriteten eller kategorien, og giv hvert <strong>tilfælde</strong> sine værdier og handlinger. Det første tilfælde, der matcher, kører; hvis ingen gør, kører <strong>Standard</strong>. For tekst kan du matche på <em>indeholder</em>, så <code>abc.com</code> matcher <code>ann@abc.com</code>.',
+        'branches_example' => 'For eksempel, for at fordele nye sager efter anmelderens virksomhed: Vælg efter værdi på <em>Anmelderens e-mail</em> (indeholder) - tilfældet <code>abc.com</code> tildeler Team A, tilfældet <code>xyz.com</code> tildeler Team B, og Standard tildeler dit generelle team.',
+        'branches_default' => '<strong>Ellers og Standard er der altid</strong> og kan ikke fjernes. En værdi, ingen havde planlagt - en ny kunde, et tomt felt - ender stadig et sted, og kørselshistorikken viser det. Lad den være tom for ikke at gøre noget.',
+        'branches_nesting' => 'En sti kan have sin egen gren (<strong>+ Hvis</strong> eller <strong>+ Vælg</strong> under dens handlinger), op til tre niveauer dybt. Dybere end det er som regel to arbejdsgange.',
+        'branches_results' => 'Efter en gren er <code>{{last...}}</code> det, som den sti, der kørte, sidst producerede, og det samme er grenens eget trinnummer, <code>{{steps.N...}}</code>. Inde i en sti er <code>{{last...}}</code> handlingen før den.',
+        'branches_runs' => 'Kørselshistorikken viser, hvilken sti hver gren tog og hvorfor - den værdi, den matchede, eller hver grens betingelser med et flueben eller et kryds - med den stis handlinger indrykket nedenunder. <strong>Prøvekørsel</strong> vælger stien for alvor, men kører intet.',
         'actions_intro' => 'Toogtyve handlere følger med i dag - de vigtigste er nedenfor; de øvrige opretter et projektforslag, åbner en starter-, mover- eller leaver-sag, vedhæfter SOP-tjeklister og opretter eller kommenterer et problem i et eksternt sporingssystem. Vælg en handlings type fra dropdown-menuen, og en formular med felter vises nedenfor med den rette widget til hvert argument (tekstfelt, tekstområde, talfelt, opslags-dropdown):',
         'actions_th_type' => 'Type',
         'actions_th_does' => 'Hvad den gør',
@@ -417,8 +420,8 @@ return [
         'triggers_family_forms' => '<strong>Formularer og katalogforespørgsler</strong> &mdash; <code>form.submitted</code> udløses for en almindelig formular. En formular, der kræver godkendelse, udløser i stedet <code>catalogue_request.submitted</code>, derefter <code>catalogue_request.approved</code> eller <code>catalogue_request.rejected</code>, når din godkender har besluttet sig, eller <code>catalogue_request.cancelled</code>, hvis anmelderen trækker den tilbage, mens den afventer (den indeholder årsagen som <code>{{request.reason}}</code> og hvem der skulle godkende den, så en regel kan give dem besked). Den separate hændelse er bevidst: en regel kan ikke oprette en sag for en forespørgsel, der stadig afventer godkendelse, som er afvist, eller som anmelderen har annulleret &mdash; <strong>Opret en sag</strong> afviser alle tre, og for en godkendt forespørgsel bruger den den sag, godkendelsen allerede har oprettet, i stedet for at lave endnu en. Alle fem indeholder de indsendte svar, så <code>{{submission.fields.Device type}}</code> virker på ethvert trin, og alle fem kan afgrænses til en enkelt formular.',
         'triggers_family_crud' => '<strong>Opret/opdatér/slet-begivenheder</strong> &mdash; hver genanvendelig post og opslagsliste i indstillinger udsender <code>&lt;entity&gt;.created</code> / <code>.updated</code> / <code>.deleted</code>: sager, aktiver, ændringer, problemer, opgaver, CMDB, kontrakter &amp; leverandører, kalender, softwarelicenser, netværksdiagrammer og alle deres indstillingslister (statusser, prioriteter, typer, mærkater&hellip;).',
         'triggers_picker' => 'Fordi listen er dusinvis dyb, er editorens <strong>udløservælger søgbar</strong> &mdash; begynd at skrive (<code>resolved</code>, <code>contract</code>, <code>delete</code>&hellip;) for at filtrere den. Hver begivenhed affyrer fra en <strong>enkelt fælles skrivesti</strong>, så den opfører sig identisk, uanset om ændringen kom fra browseren, REST API\'et eller en anden arbejdsgang &mdash; den kan ikke drifte.',
-        'order_heading' => 'Flere arbejdsgange på én udløser: kørselsrækkefølgen og Stop her',   // discussion #304
-        'order_body'    => 'Når mere end én arbejdsgang starter på samme udløser, kører de efter hinanden. <strong>Kørselsrækkefølge</strong> på listen Arbejdsgange bestemmer rækkefølgen: vælg udløseren, og træk så arbejdsgangene, eller brug pileknapperne, fra top til bund. En arbejdsgang, du aldrig har placeret, kører efter de placerede, ældste først. Sæt flueben i <strong>Stop her, når denne kører</strong> på en arbejdsgang, og når dens betingelser matcher, og den kører, køres arbejdsgangene efter den ikke for den hændelse: læg de specifikke regler først, hver med Stop her, og en opsamler til sidst, så får opsamleren kun det, som intet før den har håndteret. En arbejdsgang, der blev stoppet, skriver det i sin kørselslog med navnet på den, der stoppede den. En arbejdsgang, hvis betingelser ikke matcher, stopper ingenting. Hver arbejdsgang læser stadig posten, som den var, da hændelsen skete, ikke som en tidligere arbejdsgang efterlod den.',
+        'order_heading' => 'Flere arbejdsgange på én udløser: kørselsrækkefølgen og Stop her',
+        'order_body' => 'Når mere end én arbejdsgang starter på samme udløser, kører de efter hinanden. <strong>Kørselsrækkefølge</strong> på listen Arbejdsgange bestemmer rækkefølgen: vælg udløseren, og træk så arbejdsgangene, eller brug pileknapperne, fra top til bund. En arbejdsgang, du aldrig har placeret, kører efter de placerede, ældste først. Sæt flueben i <strong>Stop her, når denne kører</strong> på en arbejdsgang, og når dens betingelser matcher, og den kører, køres arbejdsgangene efter den ikke for den hændelse: læg de specifikke regler først, hver med Stop her, og en opsamler til sidst, så får opsamleren kun det, som intet før den har håndteret. En arbejdsgang, der blev stoppet, skriver det i sin kørselslog med navnet på den, der stoppede den. En arbejdsgang, hvis betingelser ikke matcher, stopper ingenting. Hver arbejdsgang læser stadig posten, som den var, da hændelsen skete, ikke som en tidligere arbejdsgang efterlod den.',
         'failures_heading' => 'Motorfejl er isolerede',
         'companies_heading' => 'Arbejdsgange og virksomheder',
         'companies_intro' => 'Hver arbejdsgang kører enten for alle virksomheder eller for én. Vælg, hvilken, under <strong>Kører for</strong> i editoren.',
@@ -436,7 +439,6 @@ return [
         'ahead_li7' => '<strong>Arbejdsgangsversionering</strong> &mdash; kladde/udgiv/rul tilbage.',
         'ahead_li8' => '<strong>Streamende AI-medforfatter</strong> &mdash; claude.ai-agtigt live output, mens lærredet bygges.',
     ],
-    // GH #364: branching - If / Otherwise and Choose by value.
     'branch' => [
         'add_branch' => 'Tilføj gren',
         'if_title' => 'Hvis / Ellers',

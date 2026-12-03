@@ -69,16 +69,18 @@ try {
     // default is for) and otherwise takes the first open one in display order.
     // Completing takes the first closed one in display order, which puts 'Done'
     // ahead of 'Cancelled' — completing a subtask must not cancel it.
+    // GH #495: completing sets the status chosen in Tasks -> Settings -> Statuses
+    // (TasksService::completeStatusId - the first closed one when nothing is chosen).
+    require_once __DIR__ . '/../../includes/services/tasks.php';
     $newStatusStmt = $conn->prepare(
         $task['status_is_closed']
             ? "SELECT id, name, is_closed FROM task_statuses
                WHERE is_closed = 0 AND is_active = 1
                ORDER BY is_default DESC, display_order ASC LIMIT 1"
             : "SELECT id, name, is_closed FROM task_statuses
-               WHERE is_closed = 1 AND is_active = 1
-               ORDER BY display_order ASC LIMIT 1"
+               WHERE id = ? AND is_closed = 1 AND is_active = 1"
     );
-    $newStatusStmt->execute();
+    $newStatusStmt->execute($task['status_is_closed'] ? [] : [(int)TasksService::completeStatusId($conn)]);
     $newStatusRow = $newStatusStmt->fetch(PDO::FETCH_ASSOC);
     if (!$newStatusRow) {
         // Reachable only if an administrator has deactivated every status of

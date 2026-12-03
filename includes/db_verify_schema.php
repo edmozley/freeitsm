@@ -214,6 +214,12 @@ return [
         'graph_include_guests'   => 'TINYINT(1) NOT NULL DEFAULT 0',
         'graph_group_scope'      => "VARCHAR(10) NOT NULL DEFAULT 'none'",
         'graph_groups'           => 'TEXT NULL',
+        // GH #505: changing group membership. Off until an administrator turns it on,
+        // and ALWAYS its own app registration (GroupMember.ReadWrite.All), never the
+        // import's: the import keeps its read-only one. Secret encrypted like the others.
+        'graph_write_enabled'       => 'TINYINT(1) NOT NULL DEFAULT 0',
+        'graph_write_client_id'     => 'VARCHAR(255) NULL',
+        'graph_write_client_secret' => 'VARCHAR(500) NULL',
         // Which Entra attribute fills each person field - the ldap_attr_* idea
         // for Graph. NULL = the default in ESYNC_ATTR_DEFAULTS (entra_sync.php).
         'graph_attr_name'        => 'VARCHAR(128) NULL',
@@ -1031,6 +1037,8 @@ return [
         // schedulers switched off. A past value simply means it has woken.
         'snoozed_until'         => 'DATETIME NULL',
         'snoozed_at'            => 'DATETIME NULL',
+        // GH #504: when the ticket entered its current status - how long it has waited.
+        'status_changed_datetime' => 'DATETIME NULL',
         'snoozed_by'            => 'INT NULL',
         'snooze_reason'         => 'VARCHAR(255) NULL',
         // 'normal' or 'confidential' (discussion #62). Confidential keeps a ticket
@@ -1706,6 +1714,11 @@ return [
         'group_kind'          => 'VARCHAR(20) NULL',
         'member_count'        => 'INT NOT NULL DEFAULT 0',
         'is_active'           => 'TINYINT(1) NOT NULL DEFAULT 1',
+        // GH #505: what Microsoft will refuse to change. A group synced from on-premises
+        // AD can only be changed there; a role-assignable group needs far more than
+        // GroupMember.ReadWrite.All. NULL = not read yet (imported before 5.19.0).
+        'on_prem_synced'      => 'TINYINT(1) NULL',
+        'role_assignable'     => 'TINYINT(1) NULL',
         'last_seen_in_source' => 'DATETIME NULL',
         'created_datetime'    => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
         'updated_datetime'    => 'DATETIME NULL',
@@ -4430,6 +4443,9 @@ return [
         // Same meaning as on an article — see above.
         'is_restricted'       => 'TINYINT(1) NOT NULL DEFAULT 0',
         'inherit_permissions' => 'TINYINT(1) NOT NULL DEFAULT 1',
+        // GH #492: 1 = deleted from the tree, but the row stays so recycled
+        // articles keep their path and access rules; restoring one revives it.
+        'is_deleted'          => 'TINYINT(1) NOT NULL DEFAULT 0',
         // Who to ask when a folder ends up unreachable. Not a permission by
         // itself: recovery is the knowledge.admin floor, which always passes.
         'owner_id'            => 'INT NULL',
@@ -5115,6 +5131,93 @@ return [
         'is_demo'         => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
 
+    // Access services (GH #505, wiki Access-Services-Design): something people can have
+    // access to, with an owner, a deputy and the group(s) that give it. Always one
+    // company's, like cost centres. The removal and owner-change columns are read by the
+    // portal pages (stage 3); their defaults are what @bigtrodat asked for.
+    'access_services' => [
+        'id'                => 'INT NOT NULL AUTO_INCREMENT',
+        'tenant_id'         => 'INT NOT NULL',
+        'name'              => 'VARCHAR(150) NOT NULL',
+        'description'       => 'VARCHAR(1000) NULL',
+        'owner_user_id'     => 'INT NULL',   // a person...
+        'owner_group_id'    => 'INT NULL',   // ...or a people group (knowledge_user_groups), never both
+        'deputy_user_id'    => 'INT NULL',
+        'removal_mode'      => "VARCHAR(10) NOT NULL DEFAULT 'owner'",       // none | owner | form
+        'removal_form_id'   => 'INT NULL',
+        'min_members'       => 'INT NULL',                                   // NULL = no minimum
+        'owner_change_mode' => "VARCHAR(10) NOT NULL DEFAULT 'immediate'",   // immediate | manager
+        // A catalogue item with NO approval step gives this service at once (a free
+        // subscription), or never - access then only follows an approval. Off by default.
+        'grant_without_approval' => 'TINYINT(1) NOT NULL DEFAULT 0',
+        'is_active'         => 'TINYINT(1) NOT NULL DEFAULT 1',
+        'created_by'        => 'INT NULL',
+        'created_datetime'  => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'updated_datetime'  => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
+    ],
+    // The group(s) a service gives, each with HOW its membership is changed:
+    // entra (Graph) | manual (a task for a team) - and, from stage 2, ldap | workflow.
+    // directory_group_id is NULL only for a manual group nobody imports (label says what).
+    'access_service_groups' => [
+        'id'                 => 'INT NOT NULL AUTO_INCREMENT',
+        'service_id'         => 'INT NOT NULL',
+        'directory_group_id' => 'INT NULL',
+        'method'             => 'VARCHAR(10) NOT NULL',
+        'label'              => 'VARCHAR(255) NULL',
+        'manual_team_id'     => 'INT NULL',
+        'sort_order'         => 'INT NOT NULL DEFAULT 0',
+        'created_datetime'   => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+    // Who has what: one row per person per service per spell of access. A removed row is
+    // kept - "who had the finance share in March?" - and a new grant is a new row.
+    // state: adding | active | removing | removed | failed. source: request | analyst |
+    // owner | directory (found in the group, never added by FreeITSM).
+    'access_grants' => [
+        'id'                    => 'INT NOT NULL AUTO_INCREMENT',
+        'service_id'            => 'INT NOT NULL',
+        'user_id'               => 'INT NOT NULL',
+        'state'                 => 'VARCHAR(10) NOT NULL',
+        'source'                => 'VARCHAR(10) NOT NULL',
+        'submission_id'         => 'INT NULL',
+        'granted_by_analyst_id' => 'INT NULL',
+        'granted_by_user_id'    => 'INT NULL',
+        'granted_datetime'      => 'DATETIME NULL',
+        'removed_datetime'      => 'DATETIME NULL',
+        'removed_by_analyst_id' => 'INT NULL',
+        'removed_by_user_id'    => 'INT NULL',
+        'removal_source'        => 'VARCHAR(10) NULL',   // analyst | owner | request | directory
+        'removed_reason'        => 'VARCHAR(500) NULL',
+        'expires_at'            => 'DATETIME NULL',      // unused until time-limited access
+        'created_datetime'      => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'updated_datetime'      => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
+    ],
+    // Every change FreeITSM made, or tried to make, to a group - the work queue and the
+    // log in one (like email_send_log): who, which group, add or remove, why, the result
+    // and the directory's OWN words. 🔴 THE ATTEMPT, NOT THE SUCCESS: a failure is a row.
+    // state: pending | waiting (a task or another system has it) | done | failed | cancelled.
+    'access_changes' => [
+        'id'                      => 'INT NOT NULL AUTO_INCREMENT',
+        'grant_id'                => 'INT NOT NULL',
+        'service_id'              => 'INT NOT NULL',
+        'service_group_id'        => 'INT NULL',
+        'user_id'                 => 'INT NOT NULL',
+        'action'                  => 'VARCHAR(6) NOT NULL',    // add | remove
+        'method'                  => 'VARCHAR(10) NOT NULL',
+        'state'                   => 'VARCHAR(10) NOT NULL',
+        'group_name'              => 'VARCHAR(255) NULL',      // denormalised: still readable after a delete
+        'person_name'             => 'VARCHAR(255) NULL',
+        'task_id'                 => 'INT NULL',
+        'attempts'                => 'INT NOT NULL DEFAULT 0',
+        'http_status'             => 'INT NULL',
+        'server_response'         => 'TEXT NULL',
+        'message'                 => 'VARCHAR(1000) NULL',
+        'triggered_by_analyst_id' => 'INT NULL',
+        'triggered_by_user_id'    => 'INT NULL',
+        'submission_id'           => 'INT NULL',
+        'created_datetime'        => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'completed_datetime'      => 'DATETIME NULL',
+    ],
+
     // Named approval chains (GH #160 Part C): steps chosen on many forms.
     'form_approval_chains' => [
         'id'            => 'INT NOT NULL AUTO_INCREMENT',
@@ -5220,6 +5323,10 @@ return [
         'catalogue_ticket_team_id'    => 'INT NULL',
         'catalogue_ticket_analyst_id' => 'INT NULL',
         'catalogue_ticket_type_id'    => 'INT NULL',
+        // GH #505: approving a request for this item gives the requester this access
+        // service (includes/access_services.php). NULL = none. ⚠️ Carried forward by
+        // createVersion() (accessFormCopy) - a setting left out of that copy is one Save deletes.
+        'access_service_id'           => 'INT NULL',
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer (#1297)
     ],
 
@@ -5305,6 +5412,9 @@ return [
         'catalogue_price'        => 'DECIMAL(18,2) NULL',
         'catalogue_currency'     => 'VARCHAR(3) NULL',
         'catalogue_price_period' => 'VARCHAR(10) NULL',
+        // GH #505: the access service the item granted WHEN IT WAS ASKED FOR - a snapshot,
+        // like the price. Its owner decides a "service owner" step; approval grants it.
+        'access_service_id'      => 'INT NULL',
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer (#1297)
     ],
 
@@ -7660,6 +7770,29 @@ return [
         'made_by_id'          => 'INT NULL',
         'detail'              => 'VARCHAR(255) NULL',
         'created_datetime'    => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+    // Files offline copies: what is kept on the server as well as in S3 - see freeitsm.sql.
+    'files_offline' => [
+        'id'                  => 'INT NOT NULL AUTO_INCREMENT',
+        'target_type'         => 'VARCHAR(10) NOT NULL',
+        'target_id'           => 'INT NOT NULL',
+        'excluded'            => 'TINYINT(1) NOT NULL DEFAULT 0',
+        'marked_by'           => 'INT NULL',
+        'marked_datetime'     => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+    'files_offline_copies' => [
+        'id'                  => 'INT NOT NULL AUTO_INCREMENT',
+        'storage_path'        => 'VARCHAR(255) NOT NULL',
+        'size_bytes'          => 'BIGINT NOT NULL DEFAULT 0',
+        'state'               => 'VARCHAR(10) NOT NULL',
+        'failed_datetime'     => 'DATETIME NULL',
+        'updated_datetime'    => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+    'files_offline_folders' => [
+        'id'                  => 'INT NOT NULL AUTO_INCREMENT',
+        'folder_id'           => 'INT NOT NULL',
+        'state'               => 'TINYINT NOT NULL DEFAULT 2',
+        'updated_datetime'    => 'DATETIME(3) NOT NULL DEFAULT CURRENT_TIMESTAMP(3)',
     ],
     // Starters & leavers (4.6.0) - see freeitsm.sql.
     'jml_templates' => [
