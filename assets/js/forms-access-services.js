@@ -323,7 +323,7 @@ const AccessServices = (function () {
             + current.map(g => {
                 const lc = lastChange[g.id];
                 return '<tr><td>' + esc(g.name) + (g.person_left ? '<span class="asv-left">' + esc(T('left')) + '</span>' : '') + '<span class="asv-small">' + esc(g.email || '') + '</span></td>'
-                    + '<td>' + esc(when(g.granted || g.created)) + '</td>'
+                    + '<td>' + esc(g.granted ? when(g.granted) : '-') + '</td>'   // only once the access was actually given
                     + '<td>' + esc(whyText(g)) + '</td>'
                     + '<td>' + statePill(g.state, lc ? lc.action : '') + '</td>'
                     + '<td class="asv-act">' + (g.state === 'active' || g.state === 'failed'
