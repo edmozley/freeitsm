@@ -31,6 +31,10 @@ eq('an empty subject becomes just the reference', ticketOutboundSubject('   ', $
 $long = str_repeat('word ', 80);
 $out = ticketOutboundSubject($long, $n);
 eq('a long subject fits 255 characters, the reference kept whole', mb_strlen($out) <= 255 && str_ends_with($out, "[SDREF:$n]"), true);
+$longWithRef = ticketOutboundSubject(str_repeat('word ', 60) . "[SDREF:$n]", $n);
+eq('a long subject that already carries the reference is cut to 255 with the reference kept whole', mb_strlen($longWithRef) <= 255 && str_ends_with($longWithRef, "[SDREF:$n]"), true);
+$longRefFirst = ticketOutboundSubject("[SDREF:$n] " . str_repeat('word ', 60), $n);
+eq('the same when the reference leads the subject', mb_strlen($longRefFirst) <= 255 && substr_count($longRefFirst, "[SDREF:$n]") === 1, true);
 eq('multi-byte words are cut on a character, not a byte', mb_check_encoding(ticketOutboundSubject(str_repeat('é', 300), $n), 'UTF-8'), true);
 
 echo "\n$pass passed, $fail failed\n";
