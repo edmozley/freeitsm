@@ -79,6 +79,27 @@ function handleList($conn) {
     $stmt->execute($tenantParams);
     $articles = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+    // Tags explain why an archived article still keeps a sidebar tag in use.
+    // Fetch only for the already-authorised rows, in one query for the whole bin.
+    $tagsByArticle = [];
+    if ($articles) {
+        $ids = array_column($articles, 'id');
+        $placeholders = implode(',', array_fill(0, count($ids), '?'));
+        $tagStmt = $conn->prepare("SELECT kat.article_id, t.id, t.name
+            FROM knowledge_article_tags kat
+            INNER JOIN knowledge_tags t ON t.id = kat.tag_id
+            WHERE kat.article_id IN ($placeholders)
+            ORDER BY t.name, t.id");
+        $tagStmt->execute($ids);
+        while ($tag = $tagStmt->fetch(PDO::FETCH_ASSOC)) {
+            $tagsByArticle[$tag['article_id']][] = ['id' => $tag['id'], 'name' => $tag['name']];
+        }
+    }
+    foreach ($articles as &$article) {
+        $article['tags'] = $tagsByArticle[$article['id']] ?? [];
+    }
+    unset($article);
+
     // Get retention setting
     $retentionDays = getRetentionDays($conn);
 

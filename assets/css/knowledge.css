@@ -1402,6 +1402,19 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
     opacity: 1;
 }
 
+.recycle-bin-title {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px;
+}
+
+.recycle-bin-title > span {
+    min-width: 0;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+}
+
 .recycle-bin-actions {
     display: flex;
     gap: 8px;

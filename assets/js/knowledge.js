@@ -3274,7 +3274,10 @@ async function loadRecycleBin() {
             const archivedBy = item.archived_by_name || window.t('knowledge.recycle.unknown');
             html += `
                 <div class="article-card recycle-bin-card">
-                    <div class="article-card-title">${escapeHtml(item.title)}</div>
+                    <div class="article-card-title recycle-bin-title">
+                        <span>${escapeHtml(item.title)}</span>
+                        ${(item.tags || []).map(tag => `<span class="article-tag">${escapeHtml(tag.name)}</span>`).join('')}
+                    </div>
                     <div class="article-card-meta">
                         ${escapeHtml(window.t('knowledge.recycle.archived_by', { author: item.author_name, date: archivedDate, by: archivedBy }))}
                     </div>
