@@ -53,7 +53,9 @@ $translationNamespaces = ['common', 'forms'];
     <link rel="stylesheet" href="../../assets/css/theme.css?v=29">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=97">
     <link rel="stylesheet" href="../../assets/css/forms-approval-steps.css?v=2">
-    <script src="../../assets/js/forms-approval-steps.js?v=4"></script>
+    <script src="../../assets/js/forms-approval-steps.js?v=5"></script>
+    <link rel="stylesheet" href="../../assets/css/forms-access-services.css?v=2">
+    <script src="../../assets/js/forms-access-services.js?v=2"></script>
     <style>
         /* Module accent (teal) — tabs, toggles, focus rings, shared buttons. */
         body { --accent: var(--forms-accent, #00897b); --accent-hover: var(--forms-accent-hover, #00695c); }
@@ -652,6 +654,126 @@ $translationNamespaces = ['common', 'forms'];
     </div>
         <?php endif; ?>
 
+        <!-- Access services (GH #505): something people can have access to, its owner,
+             and the group(s) that give it. Approving a request for a catalogue item that
+             gives a service adds the requester to its groups. -->
+        <?php if (settingsTabVisible($visibleTabs, 'access_services')): ?>
+        <div class="tab-content<?php echo $activeTabId === 'access_services' ? ' active' : ''; ?>" id="access_services-tab" data-capability="<?php echo capKey(Cap::FORMS_ACCESS_SERVICES); ?>">
+            <div class="section-header">
+                <h2><?php echo htmlspecialchars(t('forms.svc.heading')); ?></h2>
+            </div>
+            <p class="asv-intro"><?php echo htmlspecialchars(t('forms.svc.intro')); ?></p>
+            <div class="coll-unavailable" id="asUnavailable" style="display:none">
+                <strong><?php echo htmlspecialchars(t('forms.collections.unavailable')); ?></strong><br>
+                <?php echo htmlspecialchars(t('forms.collections.unavailable_hint')); ?>
+            </div>
+            <div id="asBody" style="display:none">
+                <div class="asv-toolbar">
+                    <button class="btn btn-primary" onclick="AccessServices.openEdit(0)"><?php echo htmlspecialchars(t('forms.svc.new')); ?></button>
+                    <input type="search" id="asSearch" placeholder="<?php echo htmlspecialchars(t('forms.svc.search')); ?>" aria-label="<?php echo htmlspecialchars(t('forms.svc.search')); ?>">
+                </div>
+                <table class="settings-table" id="asTable">
+                    <thead>
+                        <tr>
+                            <th><?php echo htmlspecialchars(t('forms.svc.col_name')); ?></th>
+                            <th><?php echo htmlspecialchars(t('forms.svc.col_owner')); ?></th>
+                            <th><?php echo htmlspecialchars(t('forms.svc.col_groups')); ?></th>
+                            <th><?php echo htmlspecialchars(t('forms.svc.col_members')); ?></th>
+                            <th><?php echo htmlspecialchars(t('forms.svc.col_items')); ?></th>
+                            <th class="coll-actions"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="asRows"></tbody>
+                </table>
+                <div class="asv-empty" id="asEmpty" style="display:none"><?php echo htmlspecialchars(t('forms.svc.empty')); ?></div>
+            </div>
+        </div>
+
+    <div class="modal" id="asEditModal">
+        <div class="modal-content">
+            <div class="modal-header" id="asEditTitle"></div>
+            <div class="modal-body">
+                <div class="form-group" id="asCompanyRow" style="display:none">
+                    <label for="asCompany"><?php echo htmlspecialchars(t('forms.svc.f_company')); ?></label>
+                    <select id="asCompany"></select>
+                </div>
+                <div class="form-group">
+                    <label for="asName"><?php echo htmlspecialchars(t('forms.svc.f_name')); ?></label>
+                    <input type="text" id="asName" maxlength="150" placeholder="<?php echo htmlspecialchars(t('forms.svc.f_name_ph')); ?>">
+                </div>
+                <div class="form-group">
+                    <label for="asDesc"><?php echo htmlspecialchars(t('forms.svc.f_desc')); ?></label>
+                    <textarea id="asDesc" maxlength="1000" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label><?php echo htmlspecialchars(t('forms.svc.f_owner')); ?></label>
+                    <div class="asv-kind" role="radiogroup">
+                        <label><input type="radio" name="asOwnerKind" value="person"> <?php echo htmlspecialchars(t('forms.svc.owner_person')); ?></label>
+                        <label><input type="radio" name="asOwnerKind" value="group"> <?php echo htmlspecialchars(t('forms.svc.owner_group')); ?></label>
+                        <label><input type="radio" name="asOwnerKind" value="none"> <?php echo htmlspecialchars(t('forms.svc.owner_none')); ?></label>
+                    </div>
+                    <div class="asv-pick" id="asOwnerPick"></div>
+                    <select id="asOwnerGroup" hidden></select>
+                    <small class="asv-hint"><?php echo htmlspecialchars(t('forms.svc.f_owner_hint')); ?></small>
+                </div>
+                <div class="form-group">
+                    <label><?php echo htmlspecialchars(t('forms.svc.f_deputy')); ?></label>
+                    <div class="asv-pick" id="asDeputyPick"></div>
+                    <small class="asv-hint"><?php echo htmlspecialchars(t('forms.svc.f_deputy_hint')); ?></small>
+                </div>
+                <div class="form-group">
+                    <label><?php echo htmlspecialchars(t('forms.svc.f_groups')); ?></label>
+                    <small class="asv-hint" style="margin: 0 0 8px;"><?php echo htmlspecialchars(t('forms.svc.f_groups_hint')); ?></small>
+                    <div class="asv-groups" id="asGroups"></div>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="AccessServices.addGroup()"><?php echo htmlspecialchars(t('forms.svc.add_group')); ?></button>
+                </div>
+                <div class="form-group">
+                    <label class="asv-inline"><input type="checkbox" id="asActive"> <?php echo htmlspecialchars(t('forms.svc.f_active')); ?></label>
+                    <small class="asv-hint"><?php echo htmlspecialchars(t('forms.svc.f_active_hint')); ?></small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="AccessServices.closeEdit()"><?php echo htmlspecialchars(t('common.cancel')); ?></button>
+                <button type="button" class="btn btn-primary" id="asSaveBtn" onclick="AccessServices.save()"><?php echo htmlspecialchars(t('forms.settings.save')); ?></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="asMembersModal">
+        <div class="modal-content">
+            <div class="modal-header" id="asMembersTitle"></div>
+            <div class="modal-body">
+                <p class="asv-intro" id="asMembersIntro" style="margin-bottom: 12px;"></p>
+                <div class="asv-add">
+                    <div class="asv-pick" id="asAddPick"></div>
+                    <button type="button" class="btn btn-primary" id="asAddBtn" onclick="AccessServices.addPerson()"><?php echo htmlspecialchars(t('forms.svc.m_add')); ?></button>
+                </div>
+                <div id="asMembersBody"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="AccessServices.closeMembers()"><?php echo htmlspecialchars(t('forms.svc.close')); ?></button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="asRemoveModal">
+        <div class="modal-content" style="max-width: 520px;">
+            <div class="modal-header" id="asRemoveTitle"></div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="asRemoveReason"><?php echo htmlspecialchars(t('forms.svc.r_reason')); ?></label>
+                    <textarea id="asRemoveReason" rows="3" maxlength="500"></textarea>
+                    <small class="asv-hint"><?php echo htmlspecialchars(t('forms.svc.r_hint')); ?></small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="AccessServices.closeRemove()"><?php echo htmlspecialchars(t('common.cancel')); ?></button>
+                <button type="button" class="btn btn-danger" id="asRemoveBtn" onclick="AccessServices.confirmRemove()"><?php echo htmlspecialchars(t('forms.svc.m_remove')); ?></button>
+            </div>
+        </div>
+    </div>
+        <?php endif; ?>
+
         <?php if (settingsTabVisible($visibleTabs, 'access')): ?>
         <!-- Access (#180) - who may design forms. Designing includes choosing who approves a
              request and what happens next, so an approver role must be able to leave it out. -->
@@ -792,6 +914,7 @@ $translationNamespaces = ['common', 'forms'];
             const named = s.name ? s.name + ' - ' : '';
             if (s.who === 'manager') return named + window.t('forms.steps.mode_manager');
             if (s.who === 'cc_owner') return named + (s.cc_question ? window.t('forms.steps.cc_question', { q: s.cc_question }) : window.t('forms.steps.cc_own'));
+            if (s.who === 'svc_owner') return named + window.t('forms.steps.mode_svc_owner');   // GH #505
             if (s.who === 'team') {
                 const tm = chainData.teams.find(x => x.id === Number(s.team_id));
                 return (s.name ? s.name + ' - ' : '') + (tm ? tm.name : '?') + ' (' + (s.approvals_required || 1) + ')';

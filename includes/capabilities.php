@@ -236,6 +236,7 @@ enum Cap: string
     case FORMS_DESIGN      = 'forms.design';
     case FORMS_COLLECTIONS = 'forms.collections';   // create / close collections — closing can stop forms accepting submissions
     case FORMS_APPROVALS   = 'forms.approvals';     // GH #160: approval chains and the default fallback approver
+    case FORMS_ACCESS_SERVICES = 'forms.access_services';   // GH #505: access services - who gets which group
 
     // ---- Process Mapper ----------------------------------------------------
     case PROCESS_MAPPER_MANAGE     = 'process_mapper.manage';    // umbrella

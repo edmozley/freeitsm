@@ -134,6 +134,8 @@ return [
         'dead_webhooks' => '<span class="wt-attention-bold">{count}</span> webhook(s) gave up retrying — the message never arrived',
         'failures'      => '{count} failure(s)',
         'attention'     => '<span class="wt-attention-bold">{count}</span> run(s) skipped part of their job and left a note - latest: {name}',
+        // GH #505: adding somebody to (or taking them out of) an access service's group failed.
+        'access_failed' => '<span class="wt-attention-bold">{count}</span> access change(s) failed in the last 24h - latest: {name}',
     ],
 
     // Morning Checks card.

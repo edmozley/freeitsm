@@ -62,6 +62,10 @@ function entityLink(string $type, int $id): ?string {
         case 'api_key':
             return 'system/api/?tab=threats';
 
+        // GH #505: an access service opens its members window in Forms settings.
+        case 'access_service':
+            return 'forms/settings/?tab=access_services&service=' . $id;
+
         // Starters & leavers (4.6.0).
         case 'jml_case':
             return 'starters/view.php?id=' . $id;
@@ -150,6 +154,6 @@ function entityLinkTypes(): array {
         'ticket', 'task', 'problem', 'change',
         'asset', 'cmdb_object', 'knowledge_article', 'contract', 'domain', 'project',
         'person', 'company', 'supplier', 'supplier_contact', 'jml_case', 'help_unanswered', 'virt_connection', 'consumable',
-        'catalogue_request', 'portal_registration',
+        'catalogue_request', 'portal_registration', 'access_service',
     ];
 }

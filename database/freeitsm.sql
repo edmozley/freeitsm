@@ -225,6 +225,12 @@ CREATE TABLE IF NOT EXISTS `auth_providers` (
     `graph_group_scope`      VARCHAR(10) NOT NULL DEFAULT 'none',
     -- Group object ids for 'selected', one per line.
     `graph_groups`           TEXT NULL,
+    -- GH #505: changing group membership (access services). Off until turned on, and
+    -- always its OWN app registration (GroupMember.ReadWrite.All) - the import keeps its
+    -- read-only one. The secret is encrypted with encryptValue() and never returned.
+    `graph_write_enabled`       TINYINT(1) NOT NULL DEFAULT 0,
+    `graph_write_client_id`     VARCHAR(255) NULL,
+    `graph_write_client_secret` VARCHAR(500) NULL,
     -- Which Entra attribute fills each person field (the ldap_attr_* idea for
     -- Graph). NULL = the default in ESYNC_ATTR_DEFAULTS, includes/entra_sync.php.
     `graph_attr_name`        VARCHAR(128) NULL,
@@ -3245,6 +3251,10 @@ CREATE TABLE IF NOT EXISTS `directory_groups` (
     `group_kind`          VARCHAR(20) NULL,
     `member_count`        INT NOT NULL DEFAULT 0,
     `is_active`           TINYINT(1) NOT NULL DEFAULT 1,
+    -- GH #505: what Microsoft will refuse to change - a group synced from on-premises AD,
+    -- and a role-assignable one. NULL = not read yet.
+    `on_prem_synced`      TINYINT(1) NULL,
+    `role_assignable`     TINYINT(1) NULL,
     `last_seen_in_source` DATETIME NULL,
     `created_datetime`    DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_datetime`    DATETIME NULL,
@@ -6836,6 +6846,101 @@ CREATE TABLE IF NOT EXISTS `form_collections` (
     CONSTRAINT `fk_form_collections_created_by` FOREIGN KEY (`created_by`) REFERENCES `analysts` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Access services (GH #505, wiki Access-Services-Design): something people can have
+-- access to, with an owner, a deputy and the group(s) that give it. One company's.
+-- removal_mode none | owner | form; owner_change_mode immediate | manager - read by the
+-- portal pages (stage 3).
+CREATE TABLE IF NOT EXISTS `access_services` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `tenant_id`         INT NOT NULL,
+    `name`              VARCHAR(150) NOT NULL,
+    `description`       VARCHAR(1000) NULL,
+    `owner_user_id`     INT NULL,
+    `owner_group_id`    INT NULL,
+    `deputy_user_id`    INT NULL,
+    `removal_mode`      VARCHAR(10) NOT NULL DEFAULT 'owner',
+    `removal_form_id`   INT NULL,
+    `min_members`       INT NULL,
+    `owner_change_mode` VARCHAR(10) NOT NULL DEFAULT 'immediate',
+    `is_active`         TINYINT(1) NOT NULL DEFAULT 1,
+    `created_by`        INT NULL,
+    `created_datetime`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_datetime`  DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_access_services_tenant` (`tenant_id`, `is_active`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- The group(s) a service gives, and how each one's membership is changed:
+-- entra | manual (a task for a team) - ldap | workflow from stage 2.
+CREATE TABLE IF NOT EXISTS `access_service_groups` (
+    `id`                 INT NOT NULL AUTO_INCREMENT,
+    `service_id`         INT NOT NULL,
+    `directory_group_id` INT NULL,
+    `method`             VARCHAR(10) NOT NULL,
+    `label`              VARCHAR(255) NULL,
+    `manual_team_id`     INT NULL,
+    `sort_order`         INT NOT NULL DEFAULT 0,
+    `created_datetime`   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_asg_service` (`service_id`),
+    KEY `idx_asg_group` (`directory_group_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Who has what: one row per person per service per spell of access; removed rows kept.
+-- state adding | active | removing | removed | failed; source request | analyst | owner | directory.
+CREATE TABLE IF NOT EXISTS `access_grants` (
+    `id`                    INT NOT NULL AUTO_INCREMENT,
+    `service_id`            INT NOT NULL,
+    `user_id`               INT NOT NULL,
+    `state`                 VARCHAR(10) NOT NULL,
+    `source`                VARCHAR(10) NOT NULL,
+    `submission_id`         INT NULL,
+    `granted_by_analyst_id` INT NULL,
+    `granted_by_user_id`    INT NULL,
+    `granted_datetime`      DATETIME NULL,
+    `removed_datetime`      DATETIME NULL,
+    `removed_by_analyst_id` INT NULL,
+    `removed_by_user_id`    INT NULL,
+    `removal_source`        VARCHAR(10) NULL,
+    `removed_reason`        VARCHAR(500) NULL,
+    `expires_at`            DATETIME NULL,
+    `created_datetime`      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_datetime`      DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_access_grants_service` (`service_id`, `state`),
+    KEY `idx_access_grants_user` (`user_id`, `state`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Every change FreeITSM made or tried to make to a group: the work queue and the log
+-- in one, keeping the directory's own words. A failure is a row, never silence.
+-- state pending | waiting | done | failed | cancelled.
+CREATE TABLE IF NOT EXISTS `access_changes` (
+    `id`                      INT NOT NULL AUTO_INCREMENT,
+    `grant_id`                INT NOT NULL,
+    `service_id`              INT NOT NULL,
+    `service_group_id`        INT NULL,
+    `user_id`                 INT NOT NULL,
+    `action`                  VARCHAR(6) NOT NULL,
+    `method`                  VARCHAR(10) NOT NULL,
+    `state`                   VARCHAR(10) NOT NULL,
+    `group_name`              VARCHAR(255) NULL,
+    `person_name`             VARCHAR(255) NULL,
+    `task_id`                 INT NULL,
+    `attempts`                INT NOT NULL DEFAULT 0,
+    `http_status`             INT NULL,
+    `server_response`         TEXT NULL,
+    `message`                 VARCHAR(1000) NULL,
+    `triggered_by_analyst_id` INT NULL,
+    `triggered_by_user_id`    INT NULL,
+    `submission_id`           INT NULL,
+    `created_datetime`        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `completed_datetime`      DATETIME NULL,
+    PRIMARY KEY (`id`),
+    KEY `idx_access_changes_grant` (`grant_id`),
+    KEY `idx_access_changes_state` (`state`, `created_datetime`),
+    KEY `idx_access_changes_task` (`task_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Named approval chains (GH #160 Part C): the same steps chosen on many forms
 -- (forms.approval_chain_id) instead of copied onto each. steps is the JSON list a
 -- form's own approval_steps holds. A request snapshots the steps when it is made,
@@ -6947,6 +7052,9 @@ CREATE TABLE IF NOT EXISTS `forms` (
     `catalogue_ticket_team_id`    INT NULL,
     `catalogue_ticket_analyst_id` INT NULL,
     `catalogue_ticket_type_id`    INT NULL,
+    -- GH #505: approving a request for this item gives the requester this access service.
+    -- Carried to a new version by createVersion() (accessFormCopy).
+    `access_service_id`           INT NULL,
     `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer (#1297)
     PRIMARY KEY (`id`),
     KEY `idx_forms_approval_chain` (`approval_chain_id`),
@@ -7075,6 +7183,8 @@ CREATE TABLE IF NOT EXISTS `form_submissions` (
     `catalogue_price`        DECIMAL(18,2) NULL,
     `catalogue_currency`     VARCHAR(3) NULL,
     `catalogue_price_period` VARCHAR(10) NULL,
+    -- GH #505: the access service the item granted when it was asked for (a snapshot).
+    `access_service_id`      INT NULL,
     `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer (#1297)
     PRIMARY KEY (`id`),
     KEY `idx_form_submissions_user` (`submitted_by_user_id`),

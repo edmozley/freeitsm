@@ -294,6 +294,19 @@ return [
         'check'    => ['rows', 'forms', "submission_actions LIKE '%requester_question%' AND is_demo = 0"],
     ],
     [
+        // GH #505: an approved request adds the person to a directory group.
+        'id'       => 'forms.access_services',
+        'module'   => 'forms',
+        'tier'     => 'extra',
+        'category' => 'automation',
+        'title'    => 'Give access on approval',
+        'what'     => 'An access service (Forms -> Settings -> Access services) with an owner and the group that gives it, chosen in a catalogue item\'s Give access to - so approving a request adds the person to the group, in Entra ID or as a task for your team.',
+        'why'      => 'Maintaining group membership by hand is a large share of a service desk\'s day. Now the approval does it, and there is a record of who has which access, since when and why.',
+        'done'     => 'Somebody has been given access through an access service.',
+        'link'     => 'forms/help/access-services.php',
+        'check'    => ['rows', 'access_grants', "source IN ('request', 'analyst', 'owner')"],
+    ],
+    [
         // GH #160 Part A
         'id'       => 'forms.cost_centre_lookup',
         'module'   => 'forms',

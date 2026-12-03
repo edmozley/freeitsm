@@ -14,6 +14,10 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3322 | Watchtower | Improvement | The Workflows card counts access changes that failed in the last 24 hours, naming the latest service, and links to Forms -> Settings -> Access services (GH #505). |
+| 3321 | System | Feature | An Entra connection has a Directory writes tab: its own app registration (GroupMember.ReadWrite.All, never the sign-in or import app) to add people to groups and take them out for access services, off until turned on, with a Test that reads the app's permissions and changes nothing; the import now records which groups are synced from on-premises AD or role-assignable, and compares every access service with its groups after each run (GH #505). |
+| 3320 | Forms | Feature | A new approval step, "The access service's owner": the owner (a person or a people group) of the access service the item gives, or its deputy, decides on the portal's Approvals page, never on their own request (GH #505). |
+| 3319 | Forms | Feature | Access services (Forms -> Settings -> Access services): an owner, a deputy and the group(s) that give the access, each changed in Entra ID or by hand (a task for a team, finished when the task is done); a catalogue item's "Give access to" adds the requester when the request is approved, and the Members window shows who has it, since when and why, every change with the directory's own reply, and Add, Remove (with a reason), Retry, Done and Cancel - failures go to the bell and Watchtower, and people added or removed in Entra directly show as found or removed in the directory (GH #505, stage 1). |
 
 
 

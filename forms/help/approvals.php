@@ -49,12 +49,13 @@ require __DIR__ . '/_top.php';
     <p>Workflows see each step too: <strong>A catalogue request passes an approval step</strong> fires every time a step is approved and the request moves on, with the step it is now on.</p>
 <?php helpSectionEnd(); ?>
 
-<?php helpSection('people', 'The manager or a cost centre owner',
+<?php helpSection('people', 'The manager, a cost centre owner or an access service owner',
     'Steps decided by people who are not service desk staff, on the portal.'); ?>
     <p>A step's <strong>Who decides</strong> can also be:</p>
     <ul>
         <li><strong>The requester's manager</strong> - from the <em>Manager</em> field on the requester's person record.</li>
         <li><strong>The owner of a cost centre</strong> - the requester's own cost centre, or the one chosen in a cost centre question on the form. The owner is a person or a people group (any member decides for the group), with an optional deputy, set under <strong>System -> Cost Centres</strong>.</li>
+        <li><strong>The access service's owner</strong> - the owner (and deputy) of the access service the item gives, chosen in <em>Give access to</em> under What happens next. See <a href="access-services.php#item">Access services</a>.</li>
     </ul>
     <p>They decide on the portal's <strong>Approvals</strong> page, signed in as themselves - no service desk account needed. The tab appears for anybody who manages someone or owns a cost centre. Each one is told by the portal bell, and by email when <strong>Forms -> Settings -> Approvals</strong> names a mailbox. The email has a link, never an approve button, so forwarding it never passes on the decision.</p>
     <ul>

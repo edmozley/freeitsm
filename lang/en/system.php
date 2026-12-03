@@ -2649,6 +2649,12 @@ return [
         'entra_page_sub'         => 'Import people, groups and group membership from Microsoft Entra ID, using this sign-in provider\'s app registration.',
         'entra_not_ready'        => 'Run Database Verification (System → Database) before using this page: the settings and group tables do not exist yet.',
         'entra_tab_groups'       => 'Groups',
+        // GH #505: changing group membership for access services (Forms -> Settings -> Access services).
+        'entra_tab_writes'       => 'Directory writes',
+        'entra_writes_desc'      => 'Let FreeITSM add people to Entra groups and take them out, for access services: when a request for an access service is approved, the person is added to the service\'s group. Only the groups chosen on an access service are ever changed. Off until you turn it on here.',
+        'entra_writes_enabled'   => 'Change group membership for access services',
+        'entra_writes_perm'      => 'Create a SEPARATE app registration for this - not the one people sign in with, nor the one that reads the directory - because changing membership needs a far stronger permission. Give it the Microsoft Graph application permission {perm}, press "Grant admin consent", and add a client secret. Entra will not change groups synced from on-premises Active Directory, nor groups that can be assigned roles.',
+        'entra_writes_where'     => 'Every change, and Microsoft\'s own reply when one fails, is listed in the access service\'s Members window. Test signs in as the app and reads its permissions; it changes nothing.',
         'entra_perm_heading'     => 'Before you start',
         'entra_perm_desc'        => 'In the Microsoft Entra admin centre open the app registration, then API permissions → Add a permission → Microsoft Graph → Application permissions. Add {perms} and press "Grant admin consent". Reading the directory needs a client secret, under Certificates &amp; secrets.',
         'entra_tenant'           => 'Tenant ID',

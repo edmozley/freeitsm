@@ -256,6 +256,10 @@ class NotificationsService
             // person decides - the named approver, or each member of the approving team who
             // may vote. On: a chain waits silently otherwise. catalogueTellStepApprovers().
             'catalogue_request.awaiting' => ['default' => true,  'entity' => 'catalogue_request'],
+            // GH #505: adding somebody to (or taking them out of) a group for an access
+            // service failed - to the analysts who manage access services, and to whoever
+            // asked for it. On: a failed change is never silent (access_services.php).
+            'access.change_failed'       => ['default' => true,  'entity' => 'access_service'],
         ];
     }
 

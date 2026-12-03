@@ -2106,6 +2106,20 @@ class TasksService
         } catch (Exception $wfEx) {
             error_log('Workflow dispatch error in task service: ' . $wfEx->getMessage());
         }
+        // GH #505: a "by hand" access change rides on this task. Closed in the status a
+        // one-click Complete uses ("Done") = the change was made; closed in any other
+        // ("Cancelled") = it was not, and that is a failed change, never left waiting.
+        try {
+            require_once __DIR__ . '/access_services.php';
+            if (AccessServicesService::ready($conn)) {
+                $st = $conn->prepare('SELECT status_id FROM tasks WHERE id = ?');
+                $st->execute([$taskId]);
+                $done = (int)$st->fetchColumn() === (int)self::completeStatusId($conn);
+                AccessServicesService::taskStatusChanged($conn, $taskId, $done, !$done);
+            }
+        } catch (Throwable $e) {
+            error_log('Access change after task ' . $taskId . ': ' . $e->getMessage());
+        }
     }
 
     /** Throws unless the id is an active analyst. */

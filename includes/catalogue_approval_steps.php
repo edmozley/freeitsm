@@ -29,7 +29,7 @@
  *     "No approval step applied", so the form's "when approved" actions still run.
  *
  * Step shape (one entry of the JSON list, as catalogueNormaliseSteps() returns it):
- *   {"name": "Finance", "who": "person"|"team"|"manager"|"cc_owner",
+ *   {"name": "Finance", "who": "person"|"team"|"manager"|"cc_owner"|"svc_owner",
  *    "cc_question": "Cost centre" | "" (the requester's own),          (cc_owner - Part C2)
  *    "approver_id": 12, "exclude_requester": 0|1,                       (person)
  *    "team_id": 4, "approvals_required": 2, "rejections_required": 1,   (team)
@@ -42,7 +42,10 @@
  * The snapshot adds "skipped" (bool) and "skip_detail" to each step, and to an owner
  * step the "cost_centre_id" its question's answer named (Part C2).
  *
- * "manager" and "cc_owner" (Part C2) are decided by PEOPLE in the portal - see
+ * "svc_owner" (GH #505) is the owner of the access service the item gives - the one
+ * snapshotted on the request (form_submissions.access_service_id) - and its deputy.
+ *
+ * "manager", "cc_owner" and "svc_owner" are decided by PEOPLE in the portal - see
  * includes/catalogue_approval_people.php. A fallback is always staff.
  */
 
@@ -128,8 +131,12 @@ function catalogueNormaliseSteps(PDO $conn, $raw, bool $strict = true): array {
  */
 function catalogueNormaliseStepPolicy(PDO $conn, array $s, string $what, callable $fail, bool $allowPeople = false): ?array {
     $who = (string)($s['who'] ?? '');
-    if ($allowPeople && ($who === 'manager' || $who === 'cc_owner')) {
+    if ($allowPeople && ($who === 'manager' || $who === 'cc_owner' || $who === 'svc_owner')) {
         if (!cataloguePeopleAvailable($conn)) $fail("$what: run Database Verification before choosing the manager or a cost centre owner.");
+        if ($who === 'svc_owner') {
+            require_once __DIR__ . '/services/access_services.php';
+            if (!AccessServicesService::formsReady($conn)) $fail("$what: run Database Verification before choosing the access service's owner.");
+        }
         $p = ['who' => $who, 'approver_id' => null, 'team_id' => null, 'approvals_required' => null,
               'rejections_required' => null, 'exclude_requester' => 1];
         if ($who === 'cc_owner') $p['cc_question'] = mb_substr(trim((string)($s['cc_question'] ?? '')), 0, 255);
@@ -281,7 +288,7 @@ function catalogueAnswersByLabel(array $fieldsById, array $valuesByFieldId): arr
  */
 function catalogueStepColumns(array $p): array {
     $team = ($p['who'] ?? '') === 'team';
-    $people = in_array($p['who'] ?? '', ['manager', 'cc_owner'], true);   // Part C2
+    $people = in_array($p['who'] ?? '', ['manager', 'cc_owner', 'svc_owner'], true);   // Part C2, GH #505
     if ($people) {
         return ['approver_id' => null, 'approval_team_id' => null, 'approvals_required' => null, 'rejections_required' => null,
                 'approval_exclude_requester' => 1, 'approver_kind' => $p['who'],

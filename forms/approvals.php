@@ -318,7 +318,9 @@ $translationNamespaces = ['common', 'forms'];
                     const names = (it.people.names || []).join(', ');
                     const whom = it.people.kind === 'manager'
                         ? window.t('forms.steps.people_manager', { names: names || '-' })
-                        : window.t('forms.steps.people_owner', { cc: it.people.cost_centre || '-', names: names || '-' });
+                        : it.people.kind === 'svc_owner'   // GH #505
+                            ? window.t('forms.steps.people_svc_owner', { service: it.people.service || '-', names: names || '-' })
+                            : window.t('forms.steps.people_owner', { cc: it.people.cost_centre || '-', names: names || '-' });
                     teamBlock = `<div class="ca-progress"><span class="lbl">${esc(window.t('forms.steps.people_waiting'))}</span> ${esc(whom)}`
                         + `<div class="ca-event">${esc(window.t('forms.steps.people_portal_hint'))}</div></div>`;
                 }

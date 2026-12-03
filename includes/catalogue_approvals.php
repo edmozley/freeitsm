@@ -198,7 +198,8 @@ function catalogueApprovalProgress(PDO $conn, array $sub): array {
         // Who may decide, now - never stored. Nobody = Stuck, for an administrator.
         $who = catalogueStepPeople($conn, $sub);
         $out['people'] = ['kind' => $who['kind'], 'decide' => $who['decide'], 'deputy' => $who['deputy'],
-                          'deputy_decides' => $who['deputy_decides'], 'cost_centre' => $who['cost_centre']];
+                          'deputy_decides' => $who['deputy_decides'], 'cost_centre' => $who['cost_centre'],
+                          'service' => $who['service'] ?? null];   // GH #505
         if (!$who['decide'] && ($sub['approval_status'] ?? 'pending') === 'pending') {
             $out['stuck'] = true; $out['stuck_reason'] = $who['reason'] ?? 'no_owner';
         }
@@ -668,6 +669,14 @@ function catalogueAfterDecision(PDO $conn, array $sub, string $decision, string 
     $ticketNumber = $done['ticket_number'];
     $decisionList = $done['list'];
 
+    // GH #505: the item gives an access service - add the requester to its groups. After
+    // the commit, and never able to undo the decision: a failed add is a failed change,
+    // recorded and surfaced (includes/services/access_services.php).
+    if ($decision === 'approved') {
+        require_once __DIR__ . '/services/access_services.php';
+        AccessServicesService::afterApproval($conn, $sub);
+    }
+
     // Tell the requester the outcome — best-effort, after commit, never fails a decision.
     if (class_exists('WorkflowEngine')) {
         try {
@@ -763,7 +772,7 @@ function catalogueAfterStepPassed(PDO $conn, array $sub, string $comment, array 
                 ],
             ];
             if (!empty($now['approver_id'])) $payload['approver'] = ['id' => (int)$now['approver_id']];
-            if (!empty($now['approver_kind'])) $payload['step']['approver_kind'] = (string)$now['approver_kind'];   // C2: manager / cc_owner
+            if (!empty($now['approver_kind'])) $payload['step']['approver_kind'] = (string)$now['approver_kind'];   // C2: manager / cc_owner / svc_owner
             if (!empty($now['approval_team_id'])) {
                 $payload['approval_team'] = ['id' => (int)$now['approval_team_id'], 'approvals_required' => (int)$now['approvals_required']];
             }
@@ -1422,7 +1431,8 @@ function catalogueApprovalsList(PDO $conn, int $analystId, string $filter = 'min
             $pp = $it['progress']['people'] ?? ['decide' => [], 'deputy' => null, 'kind' => '', 'cost_centre' => null, 'deputy_decides' => false];
             $names = catalogueUserNames($conn, $pp['decide']);
             $it['people'] = ['kind' => $pp['kind'], 'names' => array_values(array_map(fn($id) => $names[$id] ?? ('#' . $id), $pp['decide'])),
-                             'cost_centre' => $pp['cost_centre'] ? $pp['cost_centre']['code'] . ' - ' . $pp['cost_centre']['name'] : ''];
+                             'cost_centre' => $pp['cost_centre'] ? $pp['cost_centre']['code'] . ' - ' . $pp['cost_centre']['name'] : '',
+                             'service' => !empty($pp['service']) ? $pp['service']['name'] : ''];   // GH #505
         }
         if ($peopleCols) {
             $it['requester_cost_centre'] = catalogueCostCentreLabel($conn, (int)($it['requester_cost_centre_id'] ?? 0) ?: null);
