@@ -2197,7 +2197,8 @@ function renderHeaderRight($analyst_name, $path_prefix) {
             <div class="account-modal-header"><?php echo htmlspecialchars(t('common.account.devices_title')); ?></div>
             <div class="account-modal-body">
                 <p class="kept-intro"><?php echo htmlspecialchars(t('common.account.devices_intro')); ?></p>
-                <div id="devicesList"><?php echo htmlspecialchars(t('common.loading')); ?></div>
+                <?php /* Not "devicesList": this header is on every page, and the asset page's Devices tab has that id. */ ?>
+                <div id="signedInDevicesList"><?php echo htmlspecialchars(t('common.loading')); ?></div>
             </div>
             <div class="account-modal-footer">
                 <button class="acct-btn acct-btn-secondary" id="devicesOthers" onclick="devicesSignOutOthers()"><?php echo htmlspecialchars(t('common.account.devices_sign_out_others')); ?></button>
@@ -2376,7 +2377,7 @@ function renderHeaderRight($analyst_name, $path_prefix) {
     async function openSignedInDevices() {
         closeUserMenu();
         document.getElementById('devicesModal').classList.add('active');
-        const box = document.getElementById('devicesList');
+        const box = document.getElementById('signedInDevicesList');
         box.textContent = window.t('common.loading');
         try {
             const d = await fetch(_pathPrefix + 'api/myaccount/sessions.php', { credentials: 'same-origin' }).then(r => r.json());

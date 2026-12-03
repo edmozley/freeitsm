@@ -16,6 +16,17 @@
      */
     const tt = (k, p) => (window.t ? window.t('asset-management.' + k, p) : k);
 
+    /**
+     * CPU speed and memory are stored as the inventory sends them - Hz and bytes - and shown
+     * as GHz and GB (GiB, as Windows and the disk sizes count). A small value has no known
+     * unit and is shown as it is. Sorting still uses the stored number. Twin of fmtCpuSpeed /
+     * fmtMemory in asset-management/index.php.
+     */
+    const fmtUnit = (v, min, div, digits, unit) => (v === null || v === undefined || v === '') ? ''
+        : (Number(v) >= min ? (Number(v) / div).toFixed(digits) + ' ' + unit : String(v));
+    const fmtCpuSpeed = v => fmtUnit(v, 1e6, 1e9, 2, 'GHz');
+    const fmtMemory = v => fmtUnit(v, 1e6, 1073741824, 1, 'GB');
+
     const COLUMNS = [
         { key: 'hostname',          label: tt('table.col_hostname'),        type: 'string', defaultVisible: true,  defaultOrder: 0  },
         { key: 'asset_type_name',   label: tt('field.type'),                type: 'string', defaultVisible: true,  defaultOrder: 1  },
@@ -27,8 +38,8 @@
         { key: 'build_number',      label: tt('table.col_build'),           type: 'string', defaultVisible: false, defaultOrder: 7  },
         { key: 'service_tag',       label: tt('detail.service_tag'),        type: 'string', defaultVisible: false, defaultOrder: 8  },
         { key: 'cpu_name',          label: tt('field.cpu'),                 type: 'string', defaultVisible: false, defaultOrder: 9  },
-        { key: 'speed',             label: tt('field.cpu_speed'),           type: 'number', defaultVisible: false, defaultOrder: 10 },
-        { key: 'memory',            label: tt('field.memory'),              type: 'number', defaultVisible: false, defaultOrder: 11 },
+        { key: 'speed',             label: tt('field.cpu_speed'),           type: 'number', defaultVisible: false, defaultOrder: 10, format: fmtCpuSpeed },
+        { key: 'memory',            label: tt('field.memory'),              type: 'number', defaultVisible: false, defaultOrder: 11, format: fmtMemory },
         { key: 'bios_version',      label: tt('table.col_bios'),            type: 'string', defaultVisible: false, defaultOrder: 12 },
         { key: 'user_count',        label: tt('table.col_assigned_users'),  type: 'number', defaultVisible: true,  defaultOrder: 13 },
         // GH #310: tickets that name the asset, and how many are open - sort to find the assets (or, with the
