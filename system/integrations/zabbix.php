@@ -204,7 +204,7 @@ $t = fn(string $k) => htmlspecialchars(t('system.integrations.' . $k));
             'act' => [
                 'created' => t('system.integrations.zabbix_act_created'), 'updated' => t('system.integrations.zabbix_act_updated'),
                 'resolved' => t('system.integrations.zabbix_act_resolved'), 'recovery_unmatched' => t('system.integrations.zabbix_act_recovery_unmatched'),
-                'error' => t('system.integrations.zabbix_act_error'),
+                'ignored' => t('system.integrations.zabbix_act_ignored'), 'error' => t('system.integrations.zabbix_act_error'),
             ],
         ], JSON_HEX_TAG | JSON_HEX_AMP); ?>;
         var data = null;

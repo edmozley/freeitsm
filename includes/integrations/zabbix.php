@@ -223,17 +223,37 @@ function zabbixFindCmdbItem(PDO $conn, string $host, ?int $preferTenant): ?array
     return ['id' => (int)$rows[0]['id'], 'tenant_id' => $rows[0]['tenant_id'] !== null ? (int)$rows[0]['tenant_id'] : null];
 }
 
-/** The open ticket this problem already has, or null (none, or it was closed, deleted or merged since). */
-function zabbixOpenTicketFor(PDO $conn, string $problemId): ?int
+/**
+ * The ticket this problem already has, or null when it never raised one: the latest
+ * ticket logged for it, followed through merges to the ticket it ended up in.
+ * 'closed' and 'deleted' say what has happened to that ticket since.
+ *
+ * A problem has ONE ticket. Every later alert for it - a repeat, an acknowledgement, an
+ * escalation step, the recovery - belongs to that ticket, whatever happened to it. Looking
+ * only for an open one made each of them raise a second ticket once somebody had closed
+ * or merged the first.
+ *
+ * @return ?array{id:int, closed:bool, deleted:bool}
+ */
+function zabbixTicketFor(PDO $conn, string $problemId): ?array
 {
     $s = $conn->prepare("SELECT ticket_id FROM zabbix_events WHERE problem_id = ? AND ticket_id IS NOT NULL ORDER BY id DESC LIMIT 1");
     $s->execute([$problemId]);
-    $tid = $s->fetchColumn();
+    $tid = (int)$s->fetchColumn();
     if (!$tid) return null;
-    $t = $conn->prepare("SELECT t.id FROM tickets t LEFT JOIN ticket_statuses s ON s.id = t.status_id
-                          WHERE t.id = ? AND t.deleted_datetime IS NULL AND t.merged_into_id IS NULL AND COALESCE(s.is_closed, 0) = 0");
-    $t->execute([(int)$tid]);
-    return $t->fetchColumn() ? (int)$tid : null;
+    $t = $conn->prepare("SELECT t.merged_into_id, t.deleted_datetime, COALESCE(s.is_closed, 0) AS is_closed
+                           FROM tickets t LEFT JOIN ticket_statuses s ON s.id = t.status_id WHERE t.id = ?");
+    // A few hops at most: a merge chain is short, and a loop must not hang the alert.
+    for ($hop = 0; $hop < 10; $hop++) {
+        $t->execute([$tid]);
+        $row = $t->fetch(PDO::FETCH_ASSOC);
+        if (!$row) return ['id' => $tid, 'closed' => true, 'deleted' => true];   // purged from the trash
+        if ($row['merged_into_id'] === null) {
+            return ['id' => $tid, 'closed' => (int)$row['is_closed'] === 1, 'deleted' => $row['deleted_datetime'] !== null];
+        }
+        $tid = (int)$row['merged_into_id'];
+    }
+    return ['id' => $tid, 'closed' => true, 'deleted' => true];
 }
 
 /**
@@ -301,16 +321,19 @@ function zabbixHandleEvent(PDO $conn, array $p): array
     $lock = 'freeitsm_zabbix_' . md5($e['problem_id']);
     $conn->query("SELECT GET_LOCK(" . $conn->quote($lock) . ", 10)");
     try {
-        $ticketId = zabbixOpenTicketFor($conn, $e['problem_id']);
+        $had = zabbixTicketFor($conn, $e['problem_id']);
+        $ticketId = ($had && !$had['deleted']) ? $had['id'] : null;
 
         if ($e['value'] === 0) {
             if (!$ticketId) {
-                zabbixLog($conn, $e, null, 'recovery_unmatched');
+                zabbixLog($conn, $e, null, 'recovery_unmatched', $had ? 'the ticket was deleted' : '');
                 return ['ok' => true, 'action' => 'recovery_unmatched', 'ticket_id' => null];
             }
             zabbixAddThreadMessage($conn, $ticketId, "[Zabbix] Recovered: {$e['host']}: {$e['trigger']}", $text, $cfg['requester_email'], 'Zabbix');
             $detail = '';
-            if ($cfg['resolve_status_id']) {
+            if ($had['closed']) {
+                $detail = 'the ticket was already closed';
+            } elseif ($cfg['resolve_status_id']) {
                 try {
                     TicketsService::updateTicket($conn, $ctx, $ticketId, ['status_id' => $cfg['resolve_status_id']], true);
                 } catch (Throwable $ex) {
@@ -323,9 +346,16 @@ function zabbixHandleEvent(PDO $conn, array $p): array
             return ['ok' => true, 'action' => 'resolved', 'ticket_id' => $ticketId];
         }
 
+        if ($had && $had['deleted']) {
+            // Somebody deleted the ticket: raising it again on every acknowledgement would undo that.
+            zabbixLog($conn, $e, null, 'ignored', 'the ticket was deleted');
+            return ['ok' => true, 'action' => 'ignored', 'ticket_id' => null];
+        }
         if ($ticketId) {
+            // Closed by hand while Zabbix still has the problem: the message goes on the
+            // record, and the ticket stays closed - that was somebody's decision.
             zabbixAddThreadMessage($conn, $ticketId, "[Zabbix] {$e['host']}: {$e['trigger']}", $text, $cfg['requester_email'], 'Zabbix');
-            zabbixLog($conn, $e, $ticketId, 'updated');
+            zabbixLog($conn, $e, $ticketId, 'updated', $had['closed'] ? 'the ticket is closed and was not reopened' : '');
             return ['ok' => true, 'action' => 'updated', 'ticket_id' => $ticketId];
         }
 
