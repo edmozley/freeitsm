@@ -55,7 +55,7 @@ $translationNamespaces = ['common', 'forms'];
     <link rel="stylesheet" href="../../assets/css/forms-approval-steps.css?v=2">
     <script src="../../assets/js/forms-approval-steps.js?v=5"></script>
     <link rel="stylesheet" href="../../assets/css/forms-access-services.css?v=2">
-    <script src="../../assets/js/forms-access-services.js?v=2"></script>
+    <script src="../../assets/js/forms-access-services.js?v=3"></script>
     <style>
         /* Module accent (teal) — tabs, toggles, focus rings, shared buttons. */
         body { --accent: var(--forms-accent, #00897b); --accent-hover: var(--forms-accent-hover, #00695c); }
@@ -726,6 +726,10 @@ $translationNamespaces = ['common', 'forms'];
                     <small class="asv-hint" style="margin: 0 0 8px;"><?php echo htmlspecialchars(t('forms.svc.f_groups_hint')); ?></small>
                     <div class="asv-groups" id="asGroups"></div>
                     <button type="button" class="btn btn-secondary btn-sm" onclick="AccessServices.addGroup()"><?php echo htmlspecialchars(t('forms.svc.add_group')); ?></button>
+                </div>
+                <div class="form-group">
+                    <label class="asv-inline"><input type="checkbox" id="asNoApproval"> <?php echo htmlspecialchars(t('forms.svc.f_no_approval')); ?></label>
+                    <small class="asv-hint"><?php echo htmlspecialchars(t('forms.svc.f_no_approval_hint')); ?></small>
                 </div>
                 <div class="form-group">
                     <label class="asv-inline"><input type="checkbox" id="asActive"> <?php echo htmlspecialchars(t('forms.svc.f_active')); ?></label>

@@ -94,6 +94,30 @@ class AccessServicesService
         return $ok[$k];
     }
 
+    /** access_services.grant_without_approval - read and written only once Verification added it. */
+    public static function grantColReady(PDO $conn): bool
+    {
+        static $ok = [];
+        $k = spl_object_id($conn);
+        if (!isset($ok[$k])) {
+            try { $conn->query('SELECT grant_without_approval FROM access_services LIMIT 0'); $ok[$k] = true; }
+            catch (Throwable $e) { $ok[$k] = false; }
+        }
+        return $ok[$k];
+    }
+
+    /**
+     * May a catalogue item that asks for NO approval give this service at once? The
+     * service's own choice (a free subscription: yes; the finance share: no). Off by default.
+     */
+    public static function givesWithoutApproval(PDO $conn, int $serviceId): bool
+    {
+        if (!self::ready($conn) || !self::grantColReady($conn) || $serviceId <= 0) return false;
+        $st = $conn->prepare('SELECT grant_without_approval FROM access_services WHERE id = ? AND is_active = 1');
+        $st->execute([$serviceId]);
+        return (bool)(int)$st->fetchColumn();
+    }
+
     /** directory_groups.on_prem_synced / role_assignable (GH #505) - read only when there. */
     public static function groupFlagsReady(PDO $conn): bool
     {
@@ -324,6 +348,7 @@ class AccessServicesService
             'removal_form_id'   => $r['removal_form_id'] !== null ? (int)$r['removal_form_id'] : null,
             'min_members'       => $r['min_members'] !== null ? (int)$r['min_members'] : null,
             'owner_change_mode' => $r['owner_change_mode'],
+            'grant_without_approval' => (bool)(int)($r['grant_without_approval'] ?? 0),
             'is_active'         => (bool)(int)$r['is_active'],
             'groups'            => $groups,
             'forms'             => $forms,
@@ -437,6 +462,7 @@ class AccessServicesService
         $ownerChange = (string)($in['owner_change_mode'] ?? ($current['owner_change_mode'] ?? 'immediate'));
         if (!in_array($ownerChange, self::OWNER_CHANGE_MODES, true)) throw new ServiceError('validation', 'invalid_field', 'Choose how the owner\'s changes take effect.');
         $active = array_key_exists('is_active', $in) ? (int)!empty($in['is_active']) : (int)($current['is_active'] ?? 1);
+        $noApproval = array_key_exists('grant_without_approval', $in) ? (int)!empty($in['grant_without_approval']) : (int)($current['grant_without_approval'] ?? 0);
 
         $groups = array_key_exists('groups', $in) ? self::cleanGroups($conn, $tenantId, $in['groups']) : null;
         if ($groups !== null && !$groups) throw new ServiceError('validation', 'missing_field', 'Add the group that gives this access.');
@@ -456,6 +482,9 @@ class AccessServicesService
                 $id = (int)$conn->lastInsertId();
             }
             if ($groups !== null) self::storeGroups($conn, $id, $groups);
+            if (self::grantColReady($conn)) {
+                $conn->prepare('UPDATE access_services SET grant_without_approval = ? WHERE id = ?')->execute([$noApproval, $id]);
+            }
             $conn->commit();
         } catch (Throwable $e) {
             if ($conn->inTransaction()) $conn->rollBack();

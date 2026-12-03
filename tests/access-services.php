@@ -244,6 +244,18 @@ try {
     $subN = $made['subs'][] = FormsService::submitForm($conn, $actor, $nobody, [], $deputy);
     ok('an item that needs approval but has no approver never hands out access unchecked',
         (int)$conn->query("SELECT COUNT(*) FROM access_grants WHERE service_id = $manual")->fetchColumn() === $before);
+
+    // ---- the service's own choice: Give it without approval ----
+    AccessServicesService::save($conn, $actor, ['id' => $manual, 'grant_without_approval' => 1]);
+    ok('Give it without approval is saved on the service', AccessServicesService::load($conn, $actor, $manual)['grant_without_approval'] === true);
+    $subF2 = $made['subs'][] = FormsService::submitForm($conn, $actor, $free, [], $deputy);
+    $g = $conn->query("SELECT * FROM access_grants WHERE service_id = $manual AND user_id = $deputy AND state <> 'removed'")->fetch(PDO::FETCH_ASSOC);
+    $made['tasks'][] = (int)$conn->query("SELECT task_id FROM access_changes WHERE grant_id = " . (int)($g['id'] ?? 0))->fetchColumn();
+    ok('...then an item with no approval gives it as soon as it is asked for', $g && (int)$g['submission_id'] === $subF2 && $g['source'] === 'request', $g);
+    $before = (int)$conn->query("SELECT COUNT(*) FROM access_grants WHERE service_id = $manual")->fetchColumn();
+    $made['subs'][] = FormsService::submitForm($conn, $actor, $nobody, [], $owner);
+    ok('...but an item that needs approval with nobody to give it still gives nothing',
+        (int)$conn->query("SELECT COUNT(*) FROM access_grants WHERE service_id = $manual")->fetchColumn() === $before);
 } catch (Throwable $e) {
     ok('no exception', false, get_class($e) . ': ' . $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine());
 } finally {

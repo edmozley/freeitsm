@@ -19,6 +19,7 @@ require __DIR__ . '/_top.php';
     <ul>
         <li><strong>Name</strong> and <strong>Description</strong> - what people will recognise.</li>
         <li><strong>Owner</strong> - a person or a people group (anyone in the group counts as the owner), or <em>Nobody yet</em>. The owner does not need a service desk account: they decide on the portal.</li>
+        <li><strong>Give it without approval</strong> - off by default. On, a catalogue item that asks for no approval gives the service as soon as somebody asks.</li>
         <li><strong>Deputy</strong> - a person who stands in for the owner, the same way a cost centre's deputy does. Whether the deputy decides any time or only as cover is the setting under <strong>Forms -> Settings -> Approvals</strong>.</li>
         <li><strong>Groups</strong> - the group whose members have the access, and <strong>how it is changed</strong> (below). Most services have one. Press <strong>Add</strong> when the access means two groups, an application and its VPN, say: a person is added to every group, and taken out of every group.</li>
     </ul>
@@ -54,7 +55,7 @@ require __DIR__ . '/_top.php';
     'Approval adds the person who asked.'); ?>
     <p>In the form designer, open <strong>What happens next</strong> and, under <strong>When approved</strong>, choose the service in <strong>Give access to</strong>. When a request for that item is approved, the person who asked is added to the service's groups. The request and the item are on the record against their access.</p>
     <ul>
-        <li><strong>Access only ever follows an approval.</strong> An item that does not ask for approval gives nothing - turn approval on in Properties. If every approval step is skipped by its <em>Only when</em>, the request is approved at once and the access is given.</li>
+        <li><strong>An item that asks for no approval</strong> gives the access straight away only when the service has <strong>Give it without approval</strong> ticked - for something anyone may have, like a free subscription. It is off by default, so access then only ever follows an approval. If every approval step is skipped by its <em>Only when</em>, the request is approved at once and the access is given.</li>
         <li>The service is fixed on the request when it is made, like the price: changing the item later does not change what an approval gives.</li>
         <li>A failed add never undoes the approval. The decision was right; the directory said no. See <a href="#failures">When a change fails</a>.</li>
     </ul>

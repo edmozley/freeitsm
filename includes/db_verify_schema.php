@@ -5147,6 +5147,9 @@ return [
         'removal_form_id'   => 'INT NULL',
         'min_members'       => 'INT NULL',                                   // NULL = no minimum
         'owner_change_mode' => "VARCHAR(10) NOT NULL DEFAULT 'immediate'",   // immediate | manager
+        // A catalogue item with NO approval step gives this service at once (a free
+        // subscription), or never - access then only follows an approval. Off by default.
+        'grant_without_approval' => 'TINYINT(1) NOT NULL DEFAULT 0',
         'is_active'         => 'TINYINT(1) NOT NULL DEFAULT 1',
         'created_by'        => 'INT NULL',
         'created_datetime'  => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',

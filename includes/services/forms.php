@@ -2371,6 +2371,15 @@ class FormsService
             error_log('Workflow dispatch error in form submission: ' . $wfEx->getMessage());
         }
 
+        // GH #505: an item that asks for NO approval gives its access service at once -
+        // only when the SERVICE says so (Give it without approval; off by default). Never
+        // an item that needs approval but has nobody to give it: that one must not hand
+        // out access unchecked. After the commit; a failure is a failed change, surfaced.
+        if ($approvalStatus === 'not_required' && empty($form['requires_approval']) && $portalUserId !== null
+            && $accessServiceId !== null && AccessServicesService::givesWithoutApproval($conn, $accessServiceId)) {
+            AccessServicesService::afterApproval($conn, ['id' => $submissionId, 'submitted_by_user_id' => $portalUserId, 'access_service_id' => $accessServiceId]);
+        }
+
         // GH #160: no step applied, so it was approved at submission - now, after the
         // commit, the outcome and the form's "when approved" list, as for any decision.
         if ($autoDecided !== null) {

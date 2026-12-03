@@ -39,7 +39,8 @@ try {
     if ($method === 'GET' && $action === 'options') {
         $list = $ready ? AccessServicesService::listServices($conn, $actor) : [];
         echo json_encode(['success' => true, 'ready' => $ready && AccessServicesService::formsReady($conn),
-            'services' => array_map(fn($s) => ['id' => $s['id'], 'name' => $s['name'], 'company_name' => $s['company_name'], 'is_active' => $s['is_active']], $list)]);
+            'services' => array_map(fn($s) => ['id' => $s['id'], 'name' => $s['name'], 'company_name' => $s['company_name'], 'is_active' => $s['is_active'],
+                                               'grant_without_approval' => $s['grant_without_approval']], $list)]);
         exit;
     }
 

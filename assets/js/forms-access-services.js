@@ -79,6 +79,7 @@ const AccessServices = (function () {
         $('asRows').innerHTML = list.map(s => {
             const pills = [];
             if (s.failed_count) pills.push('<span class="asv-pill bad">' + esc(T('n_failed', { n: s.failed_count })) + '</span>');
+            if (s.grant_without_approval) pills.push('<span class="asv-pill quiet" title="' + esc(T('no_approval_title')) + '">' + esc(T('no_approval_pill')) + '</span>');
             if (s.waiting_count) pills.push('<span class="asv-pill wait">' + esc(T('n_waiting', { n: s.waiting_count })) + '</span>');
             if (s.found_count) pills.push('<span class="asv-pill info" title="' + esc(T('found_title')) + '">' + esc(T('n_found', { n: s.found_count })) + '</span>');
             return '<tr class="' + (s.is_active ? '' : 'asv-row-retired') + '">'
@@ -153,6 +154,7 @@ const AccessServices = (function () {
         $('asName').value = editing ? editing.name : '';
         $('asDesc').value = editing ? (editing.description || '') : '';
         $('asActive').checked = editing ? editing.is_active : true;
+        $('asNoApproval').checked = editing ? !!editing.grant_without_approval : false;
         const kind = editing && editing.owner_group ? 'group' : (editing && !editing.owner ? 'none' : 'person');
         document.querySelector('input[name="asOwnerKind"][value="' + kind + '"]').checked = true;
         ownerPick.set(editing && editing.owner ? editing.owner : null);
@@ -245,6 +247,7 @@ const AccessServices = (function () {
         const body = {
             action: 'save', id: editing ? editing.id : undefined, tenant_id: editing ? undefined : +editCompany(),
             name, description: $('asDesc').value, is_active: $('asActive').checked ? 1 : 0,
+            grant_without_approval: $('asNoApproval').checked ? 1 : 0,
             owner_user_id: kind === 'person' ? (ownerPick.value || null) : null,
             owner_group_id: kind === 'group' ? ($('asOwnerGroup').value || null) : null,
             deputy_user_id: deputyPick.value || null,

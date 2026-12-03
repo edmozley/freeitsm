@@ -6862,6 +6862,8 @@ CREATE TABLE IF NOT EXISTS `access_services` (
     `removal_form_id`   INT NULL,
     `min_members`       INT NULL,
     `owner_change_mode` VARCHAR(10) NOT NULL DEFAULT 'immediate',
+    -- 1 = an item with no approval step gives it at once; 0 (default) = only after an approval.
+    `grant_without_approval` TINYINT(1) NOT NULL DEFAULT 0,
     `is_active`         TINYINT(1) NOT NULL DEFAULT 1,
     `created_by`        INT NULL,
     `created_datetime`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

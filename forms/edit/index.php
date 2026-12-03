@@ -1406,6 +1406,7 @@ foreach ($formActionDefs as $def) {
         let accessReady = false;
         let faRequiresApproval = false;
         let accessWanted = null;
+        let accessServices = [];   // the options list, for each service's "Give it without approval"
         async function accessLoad(c) {
             const row = document.getElementById('faAccessRow');
             if (!row || !c || !c.access_ready) return;
@@ -1413,6 +1414,7 @@ foreach ($formActionDefs as $def) {
             try {
                 const d = await (await fetch(API_BASE + 'access_services.php?action=options')).json();
                 if (!d.success || !d.ready) return;
+                accessServices = d.services || [];
                 const sel = document.getElementById('faAccessService');
                 sel.innerHTML = '<option value="">' + escHtml(window.t('forms.actions.access_none')) + '</option>'
                     + d.services.filter(s => s.is_active || s.id === accessWanted)
@@ -1427,7 +1429,10 @@ foreach ($formActionDefs as $def) {
         function accessHint() {
             const v = document.getElementById('faAccessService').value;
             document.getElementById('faAccessHint').textContent = !v ? window.t('forms.actions.access_hint_none')
-                : window.t(faGated ? 'forms.actions.access_hint' : (faRequiresApproval ? 'forms.actions.access_hint_no_approver' : 'forms.actions.access_hint_ungated'));
+                : window.t(faGated ? 'forms.actions.access_hint'
+                    : faRequiresApproval ? 'forms.actions.access_hint_no_approver'
+                    : (accessServices.find(s => String(s.id) === String(v)) || {}).grant_without_approval ? 'forms.actions.access_hint_at_once'
+                    : 'forms.actions.access_hint_ungated');
         }
 
         function cardWire() {
