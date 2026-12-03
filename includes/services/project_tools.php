@@ -2275,8 +2275,6 @@ class ProjectToolsService
         return [
             'mode'     => projectSetting($conn, 'project_disruption'),
             'list'     => statusPlannedList($conn, ['project_id' => $projectId, 'states' => STATUS_PLANNED_STATES, 'limit' => 50]),
-            'services' => $conn->query("SELECT id, name FROM status_services WHERE is_active = 1 ORDER BY display_order, name")->fetchAll(PDO::FETCH_ASSOC),
-            'impacts'  => $conn->query("SELECT id, name, colour, is_default, counts_as_downtime, severity_order FROM service_impact_levels WHERE is_active = 1 ORDER BY severity_order")->fetchAll(PDO::FETCH_ASSOC),
-        ];
+        ] + statusPlannedChoices($conn);
     }
 }

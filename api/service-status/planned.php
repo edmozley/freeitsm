@@ -36,8 +36,9 @@ try {
         exit;
     }
     if ($action !== 'save') throw new ServiceError('validation', 'invalid_field', 'Unknown action.');
-    // A project is attached only by Projects (api/projects/tools.php), which checks it.
-    unset($in['project_id']);
+    // A project or change is attached only by Projects (api/projects/tools.php) or
+    // Changes (api/change-management/announce.php), which check it.
+    unset($in['project_id'], $in['change_id']);
     $id = statusPlannedSave($conn, $ctx, $in);
     echo json_encode(['success' => true, 'id' => $id, 'planned' => statusPlannedList($conn, ['states' => STATUS_PLANNED_STATES])]);
 } catch (Exception $e) {

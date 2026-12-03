@@ -60,6 +60,34 @@ function statusPlannedReady(PDO $conn): bool
 }
 
 /**
+ * Has Database Verification added status_planned.change_id? An install runs the new code
+ * before anyone runs Verification, so nothing may name the column until it is there.
+ */
+function statusPlannedChangeReady(PDO $conn): bool
+{
+    static $ready = null;
+    if ($ready === null) {
+        try { $ready = (bool)$conn->query("SHOW COLUMNS FROM status_planned LIKE 'change_id'")->fetch(PDO::FETCH_ASSOC); }
+        catch (Throwable) { $ready = false; }
+    }
+    return $ready;
+}
+
+/**
+ * The active services and impact levels, for a dialog that announces maintenance
+ * (Projects - Connections, a change's Service Status section).
+ *
+ * @return array{services: array, impacts: array}
+ */
+function statusPlannedChoices(PDO $conn): array
+{
+    return [
+        'services' => $conn->query("SELECT id, name FROM status_services WHERE is_active = 1 ORDER BY display_order, name")->fetchAll(PDO::FETCH_ASSOC),
+        'impacts'  => $conn->query("SELECT id, name, colour, is_default, counts_as_downtime, severity_order FROM service_impact_levels WHERE is_active = 1 ORDER BY severity_order")->fetchAll(PDO::FETCH_ASSOC),
+    ];
+}
+
+/**
  * 'Y-m-d H:i:s' UTC from anything strtotime() reads as UTC (the page sends ISO from inputToUTC()).
  *
  * @param mixed $v  a date and time from the request, UTC unless it carries its own offset; null or '' gives null
@@ -75,10 +103,11 @@ function statusPlannedUtc($v): ?string
 /**
  * Schedule (no id) or change (id, while still scheduled) planned maintenance.
  * $in: title, comment, start, end?, services [{service_id, impact_level_id}],
- *      project_id?. A start that has already passed starts it at once.
+ *      project_id?, change_id?. A start that has already passed starts it at once.
+ * The project or change is set only when it is new; a later edit keeps it.
  * Returns the id.
  *
- * @param array $in  the request fields: id (0 or absent = new), title, comment, start, end, services, project_id
+ * @param array $in  the request fields: id (0 or absent = new), title, comment, start, end, services, project_id, change_id
  */
 function statusPlannedSave(PDO $conn, ActorContext $ctx, array $in): int
 {
@@ -95,6 +124,8 @@ function statusPlannedSave(PDO $conn, ActorContext $ctx, array $in): int
     // The same rule a real incident is held to, so the start can never fail on a service.
     $links = ServiceStatusService::validateIncidentServices($conn, $services);
     $projectId = !empty($in['project_id']) ? (int)$in['project_id'] : null;
+    $changeId  = !empty($in['change_id']) ? (int)$in['change_id'] : null;
+    if ($changeId !== null && !statusPlannedChangeReady($conn)) throw new ServiceError('validation', 'not_ready', 'Run System - Database Verification first.');
 
     $id = (int)($in['id'] ?? 0);
     $conn->beginTransaction();
@@ -110,6 +141,8 @@ function statusPlannedSave(PDO $conn, ActorContext $ctx, array $in): int
                             VALUES (?, ?, ?, ?, 'scheduled', ?, ?, UTC_TIMESTAMP(), UTC_TIMESTAMP())")
                  ->execute([$title, $comment, $start, $end, $projectId, $ctx->actorId > 0 ? $ctx->actorId : null]);
             $id = (int)$conn->lastInsertId();
+            // Its own statement, so a save without a change never names the column.
+            if ($changeId !== null) $conn->prepare("UPDATE status_planned SET change_id = ? WHERE id = ?")->execute([$changeId, $id]);
         }
         $ins = $conn->prepare("INSERT INTO status_planned_services (planned_id, service_id, impact_level_id) VALUES (?, ?, ?)");
         foreach ($links as [$serviceId, $impactId]) $ins->execute([$id, $serviceId, $impactId]);
@@ -151,19 +184,23 @@ function statusPlannedLoad(PDO $conn, int $id): array
 
 /**
  * Planned maintenance for a list: scheduled and in progress by default, soonest
- * first, each with its services. $opts: project_id, states, limit.
+ * first, each with its services. $opts: project_id, change_id, states, limit.
  *
- * @param array $opts  project_id (only that project's), states (default scheduled + started), limit (1-500, default 100)
+ * @param array $opts  project_id (only that project's), change_id (only that change's), states (default scheduled + started), limit (1-500, default 100)
  */
 function statusPlannedList(PDO $conn, array $opts = []): array
 {
     if (!statusPlannedReady($conn)) return [];
+    $changeCol = statusPlannedChangeReady($conn);
+    if (isset($opts['change_id']) && !$changeCol) return [];
     $states = $opts['states'] ?? ['scheduled', 'started'];
     $states = array_values(array_intersect($states, STATUS_PLANNED_STATES)) ?: ['scheduled'];
     $where = 'p.state IN (' . implode(',', array_fill(0, count($states), '?')) . ')';
     $args = $states;
     if (isset($opts['project_id'])) { $where .= ' AND p.project_id = ?'; $args[] = (int)$opts['project_id']; }
+    if (isset($opts['change_id'])) { $where .= ' AND p.change_id = ?'; $args[] = (int)$opts['change_id']; }
     $st = $conn->prepare("SELECT p.id, p.title, p.comment, p.planned_start_datetime, p.planned_end_datetime, p.state, p.incident_id, p.project_id,
+                                 " . ($changeCol ? 'p.change_id' : 'NULL AS change_id') . ",
                                  a.full_name AS created_by_name, pr.name AS project_name
                             FROM status_planned p LEFT JOIN analysts a ON a.id = p.created_by_id
                        LEFT JOIN projects pr ON pr.id = p.project_id
@@ -192,6 +229,7 @@ function statusPlannedList(PDO $conn, array $opts = []): array
         'state' => $r['state'], 'incident_id' => $r['incident_id'] !== null ? (int)$r['incident_id'] : null,
         'project_id' => $r['project_id'] !== null ? (int)$r['project_id'] : null,
         'project_name' => $r['project_name'],
+        'change_id' => $r['change_id'] !== null ? (int)$r['change_id'] : null,
         'created_by' => $r['created_by_name'], 'services' => $by[(int)$r['id']] ?? [],
     ], $rows);
 }

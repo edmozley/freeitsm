@@ -1080,6 +1080,9 @@ $translationNamespaces = ['common', 'service-status'];
                 // GH #217: no link into Projects while it is switched off (or not granted).
                 const from = p.project_id && <?php echo analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id'], 'projects') ? 'true' : 'false'; ?> ? '<a class="planned-from" href="../projects/view.php?id=' + encodeURIComponent(p.project_id) + '">'
                     + escapeHtml(window.t('service-status.planned.from_project', { name: p.project_name || ('#' + p.project_id) })) + '</a>' : '';
+                // The same for a change, while Change Management is reachable.
+                const fromChange = p.change_id && <?php echo analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id'], 'changes') ? 'true' : 'false'; ?> ? '<a class="planned-from" href="../change-management/?change_id=' + encodeURIComponent(p.change_id) + '">'
+                    + escapeHtml(window.t('service-status.planned.from_change', { ref: 'CHG-' + String(p.change_id).padStart(4, '0') })) + '</a>' : '';
                 const action = live
                     ? (p.incident_id ? '<button type="button" class="btn btn-secondary planned-btn" onclick="editIncident(' + p.incident_id + ')">' + escapeHtml(window.t('service-status.planned.open')) + '</button>' : '')
                     : '<button type="button" class="btn btn-secondary planned-btn" onclick="openPlannedModal(' + p.id + ')">' + escapeHtml(window.t('service-status.planned.edit')) + '</button>';
@@ -1087,7 +1090,7 @@ $translationNamespaces = ['common', 'service-status'];
                     + '<div class="planned-main"><div class="planned-name"><span class="planned-state">' + escapeHtml(window.t('service-status.planned.state_' + p.state)) + '</span> ' + escapeHtml(p.title) + '</div>'
                     + '<div class="planned-time">' + escapeHtml(plannedWhen(p)) + '</div>'
                     + (p.comment ? '<div class="planned-comment">' + escapeHtml(p.comment) + '</div>' : '')
-                    + '<div class="planned-chips">' + chips + from + '</div></div>' + action + '</div>';
+                    + '<div class="planned-chips">' + chips + from + fromChange + '</div></div>' + action + '</div>';
             }).join('');
         }
         function addPlannedServiceRow(serviceId, impactId) {

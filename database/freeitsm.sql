@@ -8549,6 +8549,7 @@ CREATE TABLE IF NOT EXISTS `status_incident_update_services` (
 -- planned_end is resolved (backdated to planned_end). state: scheduled |
 -- started | finished | cancelled. planned_end NULL = resolved by hand.
 -- project_id: the project that announced it (Projects -> Connections).
+-- change_id: the change that announced it (a change's Service Status section).
 -- ----------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `status_planned` (
     `id`                      INT NOT NULL AUTO_INCREMENT,
@@ -8559,6 +8560,7 @@ CREATE TABLE IF NOT EXISTS `status_planned` (
     `state`                   VARCHAR(12) NOT NULL DEFAULT 'scheduled',
     `incident_id`             INT NULL,
     `project_id`              INT NULL,
+    `change_id`               INT NULL,
     `created_by_id`           INT NULL,
     `created_datetime`        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_datetime`        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -8566,8 +8568,10 @@ CREATE TABLE IF NOT EXISTS `status_planned` (
     PRIMARY KEY (`id`),
     KEY `ix_sp_state_start` (`state`, `planned_start_datetime`),
     KEY `ix_sp_project` (`project_id`),
+    KEY `ix_sp_change` (`change_id`),
     CONSTRAINT `fk_sp_incident` FOREIGN KEY (`incident_id`) REFERENCES `status_incidents` (`id`) ON DELETE SET NULL,
-    CONSTRAINT `fk_sp_project` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`) ON DELETE SET NULL
+    CONSTRAINT `fk_sp_project` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`) ON DELETE SET NULL,
+    CONSTRAINT `fk_sp_change` FOREIGN KEY (`change_id`) REFERENCES `changes` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `status_planned_services` (

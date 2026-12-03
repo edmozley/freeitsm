@@ -105,6 +105,11 @@ try {
         $change['incidents'] = $incStmt->fetchAll(PDO::FETCH_ASSOC);
     } catch (Exception $e) { /* change_tickets not created yet */ }
 
+    // Planned maintenance announced on Service Status; null without Service Status,
+    // and then the page draws no section.
+    require_once __DIR__ . '/../../includes/services/changes.php';
+    $change['announcements'] = ChangesService::announcements($conn, (int)$_SESSION['analyst_id'], $changeId);
+
     // Get CAB members
     $cabSql = "SELECT m.id, m.analyst_id, m.is_required, m.vote, m.vote_comment,
                       m.vote_datetime, m.added_by_id, m.added_datetime,
