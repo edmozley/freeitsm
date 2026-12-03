@@ -258,10 +258,19 @@ if ($isAdmin) {
 # ─── Device Manager ─────────────────────────────────────────────────────────────
 
 $devices = @()
+# Not all of Device Manager: the hardware people ask about, and every device Windows
+# reports a problem with, whatever its class. Bridges, system devices, HID entries,
+# volumes and the like are left out, and so is everything that is not hardware:
+# devices Windows or a driver made up (ROOT\, SW\, SWD\, a {GUID}\ bus - WAN miniports,
+# print queues, virtual adapters) and the services of paired Bluetooth devices (BTH...\ -
+# a phone brings a dozen). On a laptop with a dock that is about 30 of 330.
+$deviceClasses = @('Display', 'Net', 'DiskDrive', 'Monitor', 'Printer', 'Camera', 'Image', 'Bluetooth', 'MEDIA',
+                   'Keyboard', 'Mouse', 'SmartCardReader', 'Biometric', 'SecurityDevices', 'Battery')
+$notHardware = '^(ROOT|SW|SWD|BTH\w*)\\|^\{'
 try {
-    # Get present PnP devices (matches what Device Manager shows)
     $pnpDevices = Get-PnpDevice -PresentOnly -Status OK, Error, Degraded -ErrorAction Stop |
-        Where-Object { $_.Class -and $_.FriendlyName }
+        Where-Object { $_.Class -and $_.FriendlyName } |
+        Where-Object { $_.Status -ne 'OK' -or (($deviceClasses -contains $_.Class) -and $_.InstanceId -notmatch $notHardware) }
 
     # Build a lookup of driver info from Win32_PnPSignedDriver
     $driverLookup = @{}
@@ -305,19 +314,23 @@ $software = Get-Section -Name 'software' -Noun 'installed software' -Collect {
         Get-ItemProperty -Path $_ -ErrorAction SilentlyContinue
     } | Where-Object {
         $_.DisplayName -and $_.DisplayName.Trim() -ne ''
-    } | Sort-Object DisplayName -Unique | ForEach-Object {
-        # SystemComponent=1 or ParentKeyName set = hidden from Add/Remove Programs
-        $isComponent = ($_.SystemComponent -eq 1) -or ($_.ParentKeyName -and $_.ParentKeyName -ne '')
+    } | Group-Object { $_.DisplayName.Trim() } | Sort-Object Name | ForEach-Object {
+        # SystemComponent=1 or ParentKeyName set = hidden from Add/Remove Programs.
+        # One name twice - an installer bundle and the MSI inside it (STARFACE App) - is one
+        # program: the entry Programs and Features shows wins. Keeping whichever came first
+        # made it a component whenever the hidden MSI did.
+        $visible = @($_.Group | Where-Object { $_.SystemComponent -ne 1 -and -not $_.ParentKeyName })
+        $p = if ($visible.Count) { $visible[0] } else { $_.Group[0] }
 
         @{
-            display_name      = $_.DisplayName
-            publisher         = $_.Publisher
-            display_version   = $_.DisplayVersion
-            install_date      = $_.InstallDate
-            install_location  = $_.InstallLocation
-            uninstall_string  = $_.UninstallString
-            estimated_size    = if ($_.EstimatedSize) { "$($_.EstimatedSize)" } else { $null }
-            system_component  = $isComponent
+            display_name      = $p.DisplayName
+            publisher         = $p.Publisher
+            display_version   = $p.DisplayVersion
+            install_date      = $p.InstallDate
+            install_location  = $p.InstallLocation
+            uninstall_string  = $p.UninstallString
+            estimated_size    = if ($p.EstimatedSize) { "$($p.EstimatedSize)" } else { $null }
+            system_component  = $visible.Count -eq 0
         }
     }
 }
