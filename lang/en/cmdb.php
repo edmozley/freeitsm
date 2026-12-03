@@ -371,6 +371,7 @@ return [
         'heading'                        => 'Details',
         'filled_of'                      => '{filled} of {total} filled in',
         'not_set'                        => 'Not set',
+        'edit_value'                     => 'Edit {label}',
         'no_props_defined'               => 'This class has no properties defined yet.',
         'nothing_filled'                 => 'Nothing has been filled in yet.',
         'empty_count_one'                => '1 field is empty —',

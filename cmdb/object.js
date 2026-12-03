@@ -789,7 +789,35 @@ function propValueHtml(p) {
     // A date is naive — never timezone-converted — but it can come back with a
     // 00:00:00 tail, which reads as spurious precision on a date-only field.
     if (p.property_type === 'date') return esc(dateOnly(p.value));
+    if (p.property_type === 'text') {
+        const html = linkifiedText(p.value);
+        // A click on the link follows it, so a value with a link gets an edit button of its
+        // own. It needs no handler: wireProps() opens the editor for any click not on a link.
+        if (!html.includes('<a ')) return html;
+        const label = esc(window.t('cmdb.details.edit_value', { label: p.label }));
+        return html + '<button type="button" class="o2-edit" title="' + label + '" aria-label="' + label + '">' +
+            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>' +
+            '</button>';
+    }
     return esc(p.value);
+}
+
+/**
+ * A text value with its web addresses as links that open in a new tab - a documentation
+ * URL, a vendor portal. Only http(s): a javascript: or data: address stays text. A full stop
+ * or comma ending the sentence, or a bracket the address did not open, is not part of it.
+ */
+function linkifiedText(text) {
+    const s = String(text ?? '');
+    let html = '', last = 0;
+    for (const m of s.matchAll(/https?:\/\/[^\s<>"']+/gi)) {
+        let url = m[0].replace(/[.,;:!?]+$/, '');
+        if (url.endsWith(')') && !url.includes('(')) url = url.slice(0, -1);
+        html += esc(s.slice(last, m.index)) +
+            '<a class="o2-url" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(url) + '</a>';
+        last = m.index + url.length;
+    }
+    return html + esc(s.slice(last));
 }
 
 /**
