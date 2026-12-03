@@ -1032,12 +1032,12 @@ class AccessServicesService
         foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $c) {
             if ($cancelled) {
                 $conn->prepare("UPDATE access_changes SET state = 'failed', message = ? WHERE id = ?")
-                     ->execute(['Task ' . $taskId . ' was cancelled, so the change was not made.', (int)$c['id']]);
+                     ->execute(['The task was cancelled, so the change was not made.', (int)$c['id']]);
                 $s = $conn->query('SELECT name FROM access_services WHERE id = ' . (int)$c['service_id'])->fetchColumn();
                 self::tellFailure($conn, $c + ['service_name' => $s], 'Task ' . $taskId . ' was cancelled.');
             } else {
                 $conn->prepare("UPDATE access_changes SET state = 'done', message = ?, completed_datetime = UTC_TIMESTAMP() WHERE id = ?")
-                     ->execute(['Task ' . $taskId . ' was completed.', (int)$c['id']]);
+                     ->execute(['The task was completed.', (int)$c['id']]);
                 self::afterManualDone($conn, $c);
             }
             self::settleGrant($conn, (int)$c['grant_id']);
