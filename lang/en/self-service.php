@@ -250,6 +250,10 @@ return [
     ],
 
     'dashboard' => [
+        // Requests waiting for this person's approval - a box on the home page, only when there are some.
+        'approvals_waiting_one' => '{n} request is waiting for your approval',
+        'approvals_waiting'     => '{n} requests are waiting for your approval',
+        'approvals_review'      => 'Review',
         'title'              => 'Self-Service Portal',
         'welcome'            => 'Welcome, {name}',
         'welcome_sub'        => "Here's an overview of your tickets and system status",
