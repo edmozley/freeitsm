@@ -711,6 +711,20 @@ return [
         'check'    => ['rows', 'directory_groups', 'is_active = 1'],
     ],
 
+    [
+        // GH #505: Directory writes - FreeITSM changes Entra group membership for access services.
+        'id'       => 'system.entra_directory_writes',
+        'module'   => 'system',
+        'tier'     => 'extra',
+        'category' => 'automation',
+        'title'    => 'FreeITSM changes Entra groups',
+        'what'     => 'Directory writes on an Entra connection: its own app registration (GroupMember.ReadWrite.All), so an approved request for an access service adds the person to its Entra group with nobody opening the Entra admin centre.',
+        'why'      => 'Adding people to groups by hand is a large share of a service desk\'s day. Only the groups chosen on an access service are ever changed, and every change is on the record.',
+        'done'     => 'Directory writes are on for an Entra connection.',
+        'link'     => 'forms/help/access-services.php#writes',
+        'check'    => ['rows', 'auth_providers', 'graph_write_enabled = 1'],
+    ],
+
     // ───────────────────────── Companies (multi-company) ─────────────────────────
     [
         'id'       => 'system.multi_company',

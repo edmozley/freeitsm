@@ -307,6 +307,19 @@ return [
         'check'    => ['rows', 'access_grants', "source IN ('request', 'analyst', 'owner')"],
     ],
     [
+        // GH #505: "The access service's owner" as an approval step.
+        'id'       => 'forms.access_owner_step',
+        'module'   => 'forms',
+        'tier'     => 'extra',
+        'category' => 'governance',
+        'title'    => 'The service owner approves access',
+        'what'     => 'An approval step decided by the owner of the access service a catalogue item gives - or its deputy - on the portal, with no service desk account.',
+        'why'      => 'Whoever answers for the finance share or the SAP licences decides who gets in, not the service desk guessing on their behalf - and their decision is on the record beside the access.',
+        'done'     => 'At least one form or approval chain has a step decided by the access service\'s owner.',
+        'link'     => 'forms/help/access-services.php#item',
+        'check'    => ['any', [['rows', 'forms', "approval_steps LIKE '%svc_owner%' AND is_demo = 0"], ['rows', 'form_approval_chains', "steps LIKE '%svc_owner%'"]]],
+    ],
+    [
         // GH #160 Part A
         'id'       => 'forms.cost_centre_lookup',
         'module'   => 'forms',
@@ -338,7 +351,7 @@ return [
         'tier'     => 'extra',
         'category' => 'governance',
         'title'    => 'Managers and budget holders approve on the portal',
-        'what'     => "An approval step decided by the requester's manager or a cost centre's owner (or its deputy), on the portal's Approvals page - with no service desk account, told by the bell and by email, and a Remind button for the requester.",
+        'what'     => "An approval step decided by the requester's manager, a cost centre's owner or an access service's owner (or a deputy), on the portal's Approvals page - with no service desk account, told by the bell and by email, and a Remind button for the requester.",
         'why'      => 'The people who say yes to spending are rarely service desk staff. They approve where they already sign in, and who they are is checked at each decision, so a new manager or owner just takes over.',
         'done'     => 'A manager or a cost centre owner has decided a request on the portal.',
         'link'     => 'forms/settings/?tab=approvals',
