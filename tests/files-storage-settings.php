@@ -129,8 +129,8 @@ try {
     $conn->prepare("INSERT INTO rbac_roles (name, is_active) VALUES ('ZZ storage and backups', 1)")->execute();
     $zzRole2 = (int)$conn->lastInsertId();
     $conn->prepare('INSERT INTO rbac_analyst_roles (analyst_id, role_id) VALUES (?, ?)')->execute([$permitted, $zzRole2]);
-    foreach ([Cap::FILES_STORAGE, Cap::FILES_STORAGE_BACKUPS] as $cap) {
-        $conn->prepare('INSERT INTO rbac_role_capabilities (role_id, capability_key) VALUES (?, ?)')->execute([$zzRole2, capKey($cap)]);
+    foreach ([capKey(Cap::FILES_STORAGE), capKey(Cap::FILES_STORAGE_BACKUPS)] as $capKey) {
+        $conn->prepare('INSERT INTO rbac_role_capabilities (role_id, capability_key) VALUES (?, ?)')->execute([$zzRole2, $capKey]);
     }
     ok('describe: with Storage and backups, the location may be changed', FilesStorageService::describe($conn, $permitted)['can_change_location'] === true);
     FilesStorageService::save($conn, $permitted, ['driver' => 'local', 'storage_root' => $b, 'max_upload_mb' => 77]);
