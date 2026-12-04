@@ -56,6 +56,8 @@ ok('http:// to a public address is warned about', $warn('http://8.8.8.8:9000') =
 ok('...not a private (LAN) address', $warn('http://192.168.1.10:9000') === false && $warn('http://10.6.5.13') === false);
 ok('...not the server itself, nor a name that is only local', $warn('http://127.0.0.1:9000') === false && $warn('http://localhost:9000') === false
    && $warn('http://minio:9000') === false && $warn('http://nas.local') === false);
+ok('...not shared address space (100.64.0.0/10: carrier-grade NAT, Tailscale)', $warn('http://100.64.4.4:9000') === false && $warn('http://100.127.255.1') === false);
+ok('...but just outside it is the internet again', $warn('http://100.128.0.1') === true && $warn('http://100.63.255.255') === true);
 ok('...not https', $warn('https://8.8.8.8') === false);
 ok('...nothing for an empty or broken endpoint', $warn('') === false && $warn('not a url') === false);
 $src = (string)file_get_contents("$root/includes/services/files_storage.php");
@@ -92,6 +94,11 @@ try {
     ok('...as the person who pressed Test', (int)$row['analyst_id'] === $actor, (string)$row['analyst_id']);
     ok('...with the endpoint, bucket and step', str_contains($row['detail'], '127.0.0.1') && str_contains($row['detail'], 'zz-test') && str_contains($row['detail'], '"step"'), $row['detail']);
     ok('...never the secret', !str_contains($row['detail'], $secret));
+    FilesStorageService::testAudited($conn, $actor, ['endpoint' => 'http://zzuser:zz-url-pass@127.0.0.1:9', 'region' => 'us-east-1', 'bucket' => 'zz-test',
+        'access_key_id' => 'zzkey', 'secret' => $secret, 'prefix' => '', 'path_style' => true]);
+    $row = $conn->query("SELECT detail FROM files_audit WHERE action = 'settings' AND detail LIKE '%test_failed%' ORDER BY id DESC LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+    ok('...nor a user name and password pasted into the address', !str_contains($row['detail'], 'zz-url-pass') && !str_contains($row['detail'], 'zzuser')
+        && str_contains($row['detail'], '127.0.0.1'), $row['detail']);
     ok('Test answers whether the endpoint is plain http to the internet', array_key_exists('insecure', $t) && $t['insecure'] === false);
 
     echo "\nN1: administrators are told\n";
@@ -174,7 +181,7 @@ ok('the move buttons never use alert()', !str_contains($moveJs, 'alert('));
 ok('...they report into the tab', str_contains($js, "\$('stoMoveMsg')") && str_contains((string)file_get_contents("$root/files/settings/index.php"), 'id="stoMoveMsg"'));
 ok('the page loads a script version past 17 (before these changes)', preg_match('/files-settings\.js\?v=(\d+)/', (string)file_get_contents("$root/files/settings/index.php"), $vm) === 1 && (int)$vm[1] > 17, $vm[0] ?? '');
 
-ok('no email left this test: the recorder took every one', count($zzMails) > 0, (string)count($zzMails));
+ok('CONTROL: the emails went to the recorder (StorageNotify::$mailer), never out', count($zzMails) > 0, (string)count($zzMails));
 
 echo "\n$pass passed, $fail failed\n";
 exit($fail ? 1 : 0);

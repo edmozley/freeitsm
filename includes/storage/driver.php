@@ -144,7 +144,11 @@ function storageEndpointInsecure(string $endpoint): bool
         }
     }
     foreach ($ips as $ip) {
-        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) !== false) return true;
+        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE) === false) continue;
+        // Shared address space (100.64.0.0/10: carrier-grade NAT, Tailscale) is not the internet
+        // either, but PHP's private and reserved ranges do not include it.
+        if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4) && (ip2long($ip) & 0xFFC00000) === (ip2long('100.64.0.0') & 0xFFC00000)) continue;
+        return true;
     }
     return false;
 }
