@@ -531,10 +531,12 @@ final class BackupRestore
 /** An ENC: setting decrypted with a given key (the restored one, not this process's cached key). */
 function backupDecryptWithKey(string $value, string $keyHex): string
 {
-    if (!str_starts_with($value, 'ENC:')) return $value;
-    $raw = base64_decode(substr($value, 4), true);
+    require_once __DIR__ . '/../encryption.php';
     $key = @hex2bin($keyHex);
-    if ($raw === false || $key === false || strlen($key) !== 32 || strlen($raw) < 29) return '';
-    $plain = openssl_decrypt(substr($raw, 28), 'aes-256-gcm', $key, OPENSSL_RAW_DATA, substr($raw, 0, 12), substr($raw, 12, 16));
-    return $plain === false ? '' : $plain;
+    if ($key === false || strlen($key) !== 32) return '';
+    try {
+        return decryptValueWithKey($value, $key);
+    } catch (Throwable $e) {
+        return '';   // not readable with this key: no secret, as for a bad key above
+    }
 }

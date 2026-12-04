@@ -12,8 +12,9 @@
  * a well-formed, shorter dump that replays "successfully" with part of the data, so
  * a dump without its end record is refused (backupCheckDump(), backupReplayDump()).
  *
- * The CALLER owns the transaction: backupDumpDatabase() must run inside
- * START TRANSACTION WITH CONSISTENT SNAPSHOT so every table is read at one moment.
+ * The CALLER owns the transaction: backupDumpDatabase() must run inside one
+ * REPEATABLE READ transaction so every table is read at one moment (InnoDB takes the
+ * snapshot at the first read; runner.php reads nothing else first).
  */
 
 /** The end record's prefix. Never the start of a real statement (those are SET, DROP, CREATE, INSERT). */

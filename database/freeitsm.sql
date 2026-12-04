@@ -11802,6 +11802,7 @@ CREATE TABLE IF NOT EXISTS `backup_runs` (
     PRIMARY KEY (`id`),
     KEY `ix_backup_runs_started` (`started_at`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- Files kept on the server as well as in S3-compatible storage ("Make available offline").
 -- A mark on a folder covers everything in it, now and later; only the current version
 -- of each file is copied, to <storage root>/offline/<key>. See includes/files/offline.php.
