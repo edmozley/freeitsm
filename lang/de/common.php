@@ -695,6 +695,9 @@ return [
             'catalogue_request' => [
                 'awaiting' => 'Eine Anfrage wartet auf Ihre Genehmigung',
             ],
+            'storage' => [
+                'changed' => 'Der Speicherort gespeicherter Dateien hat sich geändert',
+            ],
             'access' => [
                 'change_failed' => 'Eine Zugriffsänderung ist fehlgeschlagen',
             ],
@@ -768,6 +771,9 @@ return [
             ],
             'catalogue_request' => [
                 'awaiting' => 'Eine Kataloganfrage erreicht einen Genehmigungsschritt, den ich entscheide (als Genehmiger oder als Mitglied des genehmigenden Teams)',
+            ],
+            'storage' => [
+                'changed' => 'Der Speicherort gespeicherter Dateien ändert sich, oder ein Umzug zwischen Speicherorten beginnt oder endet (Administratoren)',
             ],
             'access' => [
                 'change_failed' => 'Das Hinzufügen einer Person zu einer Gruppe oder ihr Entfernen schlägt für einen Zugriffsdienst fehl (Personen, die Zugriffsdienste verwalten, und wer es angestoßen hat)',

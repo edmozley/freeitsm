@@ -273,6 +273,14 @@ final class FilesStorageService
             if ($own && $conn->inTransaction()) $conn->rollBack();
             throw $e;
         }
+        if (self::locationKey($current) !== self::locationKey($next)) {
+            // Storage series N1: every other administrator is told (a bell, and an email).
+            require_once __DIR__ . '/../storage/notify.php';
+            storageNotifyAdmins($conn, 'Files storage location changed',
+                'Files are now stored in ' . self::label($next) . ' (were in ' . self::label($current) . ').'
+                . ($queued > 0 ? " Stored files being copied there in the background: $queued. Until each is, it is read from the old place." : ''),
+                'files_storage', $analystId > 0 ? $analystId : null);
+        }
         filesStorageReset();
 
         filesAudit($conn, $analystId, 'settings', ['path' => '(Settings: storage)'], [
@@ -339,7 +347,7 @@ final class FilesStorageService
             filesSaveSetting($conn, 'files_storage_cleanup', '1');
         } elseif ($action === 'finish_keep') {
             if (!$copiedAll) throw new InvalidArgumentException('The move can only be finished once every file has been copied.');
-            storageMigrateEnd($conn, 'finished_kept_old_copies', $m['from_label']);
+            storageMigrateEnd($conn, 'finished_kept_old_copies', $m['from_label'], $analystId > 0 ? $analystId : null);
         } else {
             throw new InvalidArgumentException('Unknown action.');
         }

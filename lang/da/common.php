@@ -695,6 +695,9 @@ return [
             'catalogue_request' => [
                 'awaiting' => 'En forespørgsel venter på din godkendelse',
             ],
+            'storage' => [
+                'changed' => 'Hvor gemte filer opbevares, er ændret',
+            ],
             'hyperv' => [
                 'collector' => 'En Hyper-V-collector kræver din opmærksomhed',
             ],
@@ -765,6 +768,9 @@ return [
             ],
             'catalogue_request' => [
                 'awaiting' => 'En katalogforespørgsel når et godkendelsestrin, jeg afgør (som dets godkender eller som medlem af det godkendende team)',
+            ],
+            'storage' => [
+                'changed' => 'Hvor gemte filer opbevares, ændres, eller en flytning mellem lagringssteder starter eller slutter (administratorer)',
             ],
             'hyperv' => [
                 'collector' => 'En Hyper-V-collector holder op med at rapportere, eller en clusters lager kan ikke læses (personer, der administrerer Hyper-V-forbindelser)',
