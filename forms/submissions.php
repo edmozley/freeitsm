@@ -568,6 +568,12 @@ $translationNamespaces = ['common', 'forms'];
                     document.title = (document.titleBase = document.titleBase || document.title) + ' - ' + formData.title;   // GH #173
 
                     renderTable();
+                    // GH #505: ?sub=ID (from an access service's Members window) opens that request.
+                    const want = parseInt(new URLSearchParams(window.location.search).get('sub') || '0', 10);
+                    if (want) {
+                        const i = filteredSubmissions.findIndex(s => Number(s.id) === want);
+                        if (i >= 0) showDetail(i);
+                    }
                 } else {
                     document.getElementById('subsContent').innerHTML = '<p style="color:var(--danger-text, #c00);text-align:center;padding:20px">' + esc(data.error) + '</p>';
                 }

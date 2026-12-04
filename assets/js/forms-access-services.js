@@ -288,11 +288,20 @@ const AccessServices = (function () {
         return '<span class="asv-pill ' + (STATE_PILL[state] || 'quiet') + '">' + esc(T(key)) + '</span>';
     }
 
-    function whyText(g) {
-        if (g.source === 'directory') return T('why_directory');
-        if (g.source === 'request' && g.submission_id) return T('why_request', { n: g.submission_id });
-        if (g.source === 'owner') return T('why_owner', { name: g.granted_by || '?' });
-        return T('why_analyst', { name: g.granted_by || '?' });
+    /** "Request #496" as a link that opens the request itself (Forms -> its submissions). */
+    function requestLink(id, formId) {
+        const text = esc(T('why_request', { n: id }));
+        return formId ? '<a href="../submissions.php?id=' + formId + '&sub=' + id + '">' + text + '</a>' : text;
+    }
+    /** Why somebody has the access, as HTML: the request (linked, with who approved it), who added them, or the directory. */
+    function whyHtml(g) {
+        if (g.source === 'directory') return esc(T('why_directory'));
+        if (g.source === 'request' && g.submission_id) {
+            return requestLink(g.submission_id, g.request_form_id)
+                + (g.approved_by ? '<span class="asv-small">' + esc(T('approved_by', { name: g.approved_by })) + '</span>' : '');
+        }
+        if (g.source === 'owner') return esc(T('why_owner', { name: g.granted_by || '?' }));
+        return esc(T('why_analyst', { name: g.granted_by || '?' }));
     }
 
     async function openMembers(id) {
@@ -323,8 +332,8 @@ const AccessServices = (function () {
             + current.map(g => {
                 const lc = lastChange[g.id];
                 return '<tr><td>' + esc(g.name) + (g.person_left ? '<span class="asv-left">' + esc(T('left')) + '</span>' : '') + '<span class="asv-small">' + esc(g.email || '') + '</span></td>'
-                    + '<td>' + esc(when(g.granted || g.created)) + '</td>'
-                    + '<td>' + esc(whyText(g)) + '</td>'
+                    + '<td>' + esc(g.granted ? when(g.granted) : '-') + '</td>'   // only once the access was actually given
+                    + '<td>' + whyHtml(g) + '</td>'
                     + '<td>' + statePill(g.state, lc ? lc.action : '') + '</td>'
                     + '<td class="asv-act">' + (g.state === 'active' || g.state === 'failed'
                         ? '<button class="btn btn-secondary btn-sm" onclick="AccessServices.openRemove(' + g.id + ')">' + esc(T('m_remove')) + '</button>' : '') + '</td></tr>';
@@ -344,7 +353,8 @@ const AccessServices = (function () {
                     acts += '<button class="btn btn-secondary btn-sm" onclick="AccessServices.changeAct(' + c.id + ',\'cancel\')">' + esc(T('cancel_change')) + '</button>';
                 }
                 const task = c.task_id ? ' <a href="../../tasks/?task=' + c.task_id + '">' + esc(T('task_n', { n: c.task_id })) + '</a>' : '';
-                const req = c.submission_id ? '<span class="asv-small">' + esc(T('why_request', { n: c.submission_id })) + '</span>' : '';
+                const req = c.submission_id ? '<span class="asv-small">' + requestLink(c.submission_id, c.request_form_id)
+                    + (c.approved_by ? ', ' + esc(T('approved_by', { name: c.approved_by })) : '') + '</span>' : '';
                 return '<tr><td>' + esc(when(c.created)) + '<span class="asv-small">' + esc(c.by ? T('by', { name: c.by }) : '') + '</span></td>'
                     + '<td>' + esc(verb) + '<span class="asv-small">' + esc(how) + '</span>' + req + '</td>'
                     + '<td>' + statePill(c.state, c.action) + '</td>'
@@ -358,7 +368,7 @@ const AccessServices = (function () {
             html += '<details class="asv-history"><summary>' + esc(T('m_history', { n: past.length })) + '</summary><table class="asv-table"><thead><tr><th>'
                 + esc(T('c_person')) + '</th><th>' + esc(T('c_had')) + '</th><th>' + esc(T('c_removed_why')) + '</th></tr></thead><tbody>'
                 + past.map(g => '<tr><td>' + esc(g.name) + '<span class="asv-small">' + esc(g.email || '') + '</span></td>'
-                    + '<td>' + esc(T('from_to', { from: when(g.granted || g.created), to: when(g.removed) })) + '<span class="asv-small">' + esc(whyText(g)) + '</span></td>'
+                    + '<td>' + esc(T('from_to', { from: when(g.granted || g.created), to: when(g.removed) })) + '<span class="asv-small">' + whyHtml(g) + '</span></td>'
                     + '<td>' + esc(g.removal_source === 'directory' ? T('removed_in_directory') : (g.removed_reason || '')) + (g.removed_by ? '<span class="asv-small">' + esc(T('by', { name: g.removed_by })) + '</span>' : '') + '</td></tr>').join('')
                 + '</tbody></table></details>';
         }

@@ -618,6 +618,40 @@ require __DIR__ . "/includes/header.php";
             <p><?php echo htmlspecialchars(t('self-service.dashboard.welcome_sub')); ?></p>
         </div>
 
+        <?php
+        /* Requests waiting for THIS person's decision (managers, cost centre owners, access
+           service owners). Shown only when there are some: an approver should not have to
+           know to open the Approvals tab. Fails closed and quietly, like the nav's tabs. */
+        $apWaiting = 0;
+        if (portalModuleOn('forms')) {
+            try {
+                require_once __DIR__ . '/../includes/catalogue_approvals.php';
+                $apConn = connectToDatabase();
+                if (catalogueUserIsApprover($apConn, (int)$ss_user_id)) {
+                    $apWaiting = (int)(catalogueUserApprovalsList($apConn, (int)$ss_user_id, 'mine')['counts']['mine'] ?? 0);
+                }
+            } catch (Throwable $e) {
+                $apWaiting = 0;
+            }
+        }
+        if ($apWaiting > 0): ?>
+        <style>
+            .ap-waiting { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+                margin: 0 0 18px; padding: 14px 18px; border-radius: 10px; text-decoration: none;
+                background: var(--info-bg); color: var(--info-text); border-left: 4px solid var(--ss-accent, var(--accent)); }
+            .ap-waiting:hover { filter: brightness(0.97); }
+            .ap-waiting-text { font-size: var(--font-size-lg, 14px); }
+            .ap-waiting-text strong { font-size: var(--font-size-xl, 16px); }
+            .ap-waiting-go { font-weight: 600; font-size: var(--font-size-md, 13px); white-space: nowrap; }
+        </style>
+        <a class="ap-waiting" href="approvals.php">
+            <span class="ap-waiting-text"><?php echo $apWaiting === 1
+                ? t('self-service.dashboard.approvals_waiting_one', ['n' => '<strong>1</strong>'])
+                : t('self-service.dashboard.approvals_waiting', ['n' => '<strong>' . $apWaiting . '</strong>']); ?></span>
+            <span class="ap-waiting-go"><?php echo htmlspecialchars(t('self-service.dashboard.approvals_review')); ?> &rarr;</span>
+        </a>
+        <?php endif; ?>
+
         <!-- The two things people come here to do. Moved out of the nav bar:
              they are actions, not destinations. -->
         <div class="portal-actions">
