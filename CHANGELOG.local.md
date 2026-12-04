@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3325 | Internationalisation | Improvement | The 167 strings added for access services and the portal's waiting-approvals box translated into German (every string verified before merge); the other languages show them in English until the next translation pass (GH #505). |
 | 3324 | Self-Service | Improvement | The portal home page shows "N requests are waiting for your approval - Review" to a manager, cost centre owner or access service owner who has something to decide, so they need not know to open the Approvals tab. |
 | 3323 | Forms | Improvement | An access service has "Give it without approval" (off by default): on, a catalogue item that asks for no approval gives the service as soon as somebody asks; off, access only ever follows an approval - and an item that needs approval but has nobody to give it never gives access (GH #505). |
 | 3322 | Watchtower | Improvement | The Workflows card counts access changes that failed in the last 24 hours, naming the latest service, and links to Forms -> Settings -> Access services (GH #505). |

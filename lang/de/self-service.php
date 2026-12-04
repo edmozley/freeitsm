@@ -16,7 +16,6 @@ return [
         'title' => 'Organigramm',
         'subtitle' => 'Wer an wen berichtet. Suchen Sie nach einem Namen, einer Position oder einer Abteilung, oder öffnen Sie ein Team mit dem Pfeil.',
     ],
-    // 5.11.0: Starters & leavers cases, for HR (self-service/starters.php).
     'starters' => [
         'title' => 'Ein- und Austritte',
         'subtitle' => 'Die Personen, die eintreten, wechseln und ausscheiden, und wie weit die IT jeweils ist. Nur lesend: Fragen Sie bei allem hier den Eigentümer.',
@@ -46,6 +45,8 @@ return [
         'as_manager' => 'Sie entscheiden dies als vorgesetzte Person des Anfragenden.',
         'as_owner' => 'Sie entscheiden dies als Verantwortliche(r) für {cc}.',
         'as_deputy' => 'Sie entscheiden dies als Stellvertretung für {cc}.',
+        'as_svc_owner' => 'Sie entscheiden dies als Verantwortliche(r) für {service}.',
+        'as_svc_deputy' => 'Sie entscheiden dies als Stellvertretung für {service}.',
         'note_ph' => 'Eine Notiz. Zum Ablehnen erforderlich - der Anfragende sieht sie.',
         'approve' => 'Genehmigen',
         'reject' => 'Ablehnen',
@@ -108,7 +109,7 @@ return [
         'help_centre' => 'Wissensdatenbank',
         'equipment' => 'Meine Geräte',
         'org_chart' => 'Organisation',
-        'starters'    => 'Ein- und Austritte',
+        'starters' => 'Ein- und Austritte',
         'training' => 'Schulung',
         'help' => 'Hilfe',
         'menu' => 'Menü',
@@ -209,6 +210,9 @@ return [
         'load_failed' => 'Diese Aktualisierungen konnten nicht geladen werden.',
     ],
     'dashboard' => [
+        'approvals_waiting_one' => '{n} Anfrage wartet auf Ihre Genehmigung',
+        'approvals_waiting' => '{n} Anfragen warten auf Ihre Genehmigung',
+        'approvals_review' => 'Prüfen',
         'title' => 'Self-Service-Portal',
         'welcome' => 'Willkommen, {name}',
         'welcome_sub' => 'Hier ist eine Übersicht über Ihre Tickets und den Systemstatus',
