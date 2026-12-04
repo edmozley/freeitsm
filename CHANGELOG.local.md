@@ -14,6 +14,8 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3326 | System | Fix | The import preview ("What this import would do / did") now filters, searches and pages on the server, so every person in a run of more than 1,000 can be seen - before, updates and skips sorted after the first 1,000 never loaded although their counts showed (GH #529); one shared script now serves the Entra and LDAP pages, with "Showing X of Y" and More in place of "Showing the first 1,000 people".
+| 3327 | Core | Fix | The Hide button on the "Run Database Verification" notice passes the version through jsArg-style JSON encoding, the last inline handler the inline-handler guard test flagged.
 
 
 

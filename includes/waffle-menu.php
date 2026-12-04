@@ -818,7 +818,7 @@ function renderDbBehindNotice(): void {
     <div id="dbBehindNotice" class="db-behind-notice" role="status" hidden>
         <span class="db-behind-text"><?php echo htmlspecialchars($text, ENT_QUOTES, 'UTF-8'); ?></span>
         <a class="db-behind-run" href="<?php echo BASE_URL; ?>system/db-verify/"><?php echo htmlspecialchars($run, ENT_QUOTES, 'UTF-8'); ?></a>
-        <button type="button" class="db-behind-hide" onclick="try{sessionStorage.setItem('dbBehindHidden','<?php echo htmlspecialchars($behind['code'], ENT_QUOTES, 'UTF-8'); ?>')}catch(e){}this.parentNode.hidden=true;"><?php echo htmlspecialchars($hide, ENT_QUOTES, 'UTF-8'); ?></button>
+        <button type="button" class="db-behind-hide" onclick="try{sessionStorage.setItem('dbBehindHidden',<?php echo htmlspecialchars(json_encode((string)$behind['code']), ENT_QUOTES, 'UTF-8'); ?>)}catch(e){}this.parentNode.hidden=true;"><?php echo htmlspecialchars($hide, ENT_QUOTES, 'UTF-8'); ?></button>
     </div>
     <style>
         .db-behind-notice{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:10050;max-width:min(760px,calc(100vw - 32px));
