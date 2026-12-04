@@ -123,6 +123,8 @@ final class FilesStorageService
                 'prefix'        => filesSetting($conn, 'files_s3_prefix'),
                 'path_style'    => filesSetting($conn, 'files_s3_path_style', '0') === '1',
                 'secret_set'    => filesSetting($conn, 'files_s3_secret') !== '',
+                // Storage series S1: plain http:// to an address on the internet (a warning, not a block).
+                'insecure'      => storageEndpointInsecure(filesSetting($conn, 'files_s3_endpoint')),
             ],
             'migration'      => (function () use ($conn) {
                 try { return self::migrationSummary($conn); }
@@ -371,6 +373,31 @@ final class FilesStorageService
             ? (string)$conn->query("SELECT last_error FROM storage_migration_items WHERE store = 'files' AND state = 'failed' ORDER BY updated_datetime DESC LIMIT 1")->fetchColumn()
             : null;
         return $m;
+    }
+
+    /**
+     * The Storage tab's Test (api/files/settings.php storage_test): a masked secret means
+     * the saved one. A failure is in the Files audit (storage series S4) - endpoint,
+     * bucket, step and error, never the secret.
+     *
+     * @param array $s  endpoint, region, bucket, access_key_id, secret, prefix, path_style
+     */
+    public static function testAudited(PDO $conn, int $analystId, array $s): array
+    {
+        $stored = settingGetDecrypted($conn, 'files_s3_secret');
+        if (self::secretUnchanged((string)($s['secret'] ?? ''), $stored)) $s['secret'] = $stored;
+        $t = self::test($s);
+        if (!$t['ok']) {
+            $secret = (string)($s['secret'] ?? '');
+            $error  = (string)$t['error'];
+            if ($secret !== '') $error = str_replace($secret, '***', $error);
+            filesAudit($conn, $analystId, 'settings', ['path' => '(Settings: storage)'], ['test_failed' => true,
+                'endpoint' => mb_substr((string)($s['endpoint'] ?? ''), 0, 200), 'bucket' => mb_substr((string)($s['bucket'] ?? ''), 0, 100),
+                'step' => (string)$t['step'], 'error' => mb_substr($error, 0, 300)]);
+        }
+        // Storage series S1: the endpoint just tested, warned about when it is plain http:// to the internet.
+        $t['insecure'] = storageEndpointInsecure((string)($s['endpoint'] ?? ''));
+        return $t;
     }
 
     /** What identifies a location: moving between two different ones moves the files. */

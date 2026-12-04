@@ -199,6 +199,7 @@
                 (r.recycle && r.recycle.files ? ' ' + esc(L('settings.storage_in_bin', 'In the recycle bin (freed when it is emptied): {n}, {size}.', { n: r.recycle.files, size: fmtSize(r.recycle.bytes) })) : '') +
                 offlineText(r.offline) +
                 (r.free_bytes ? ' ' + esc(L('settings.storage_free', '{size} free on that disk.', { size: fmtSize(r.free_bytes) })) : '') +
+                (r.driver === 's3' && r.s3 && r.s3.insecure ? ' <strong>' + esc(L('settings.storage_insecure', 'The storage endpoint uses plain http:// to an address on the internet: files cross it unencrypted. Use https:// if the provider offers it.')) + '</strong>' : '') +
                 (r.writable ? '' : ' <strong>' + esc(L('settings.not_writable', 'The web server cannot write there - uploads will fail.')) + '</strong>');
 
             var m = r.migration;
@@ -233,6 +234,7 @@
                     $('stoMax').value = r.max_upload_mb;
                     document.querySelector('input[name="stoType"][value="' + r.driver + '"]').checked = true;
                     $('s3Endpoint').value = r.s3.endpoint;
+                    $('s3Insecure').hidden = !r.s3.insecure;
                     $('s3Region').value = r.s3.region;
                     $('s3Bucket').value = r.s3.bucket;
                     $('s3Key').value = r.s3.access_key_id;
@@ -304,6 +306,7 @@
             msg.style.color = '';
             msg.textContent = L('settings.testing', 'Testing…');
             api('settings.php', { tab: 'storage_test', s3: s3Values() }).then(function (r) {
+                $('s3Insecure').hidden = !r.insecure;   // storage series S1: a warning, never a block
                 msg.style.color = r.ok ? 'var(--success-text)' : 'var(--danger-text)';
                 msg.textContent = r.ok ? L('settings.test_ok', '✓ Connected - wrote, read and deleted a test file.')
                                        : L('settings.test_failed', '✗ Failed at {step}: {error}', { step: r.step, error: r.error });
@@ -336,25 +339,22 @@
             });
         });
 
-        $('stoRetry').addEventListener('click', function () {
-            api('settings.php', { tab: 'storage_migration', action: 'retry_failed' }).then(function () { return load(false); })
-                .catch(function (e) { alert(e.message); });
-        });
-        $('stoSkip').addEventListener('click', function () {
-            api('settings.php', { tab: 'storage_migration', action: 'skip_missing' }).then(function () { return load(false); })
-                .catch(function (e) { alert(e.message); });
-        });
-        $('stoFinishKeep').addEventListener('click', function () {
-            api('settings.php', { tab: 'storage_migration', action: 'finish_keep' }).then(function () { return load(false); })
-                .catch(function (e) { alert(e.message); });
-        });
+        /** A move button's result, in the tab's own message line (storage series R3: no alert()). */
+        var moveAction = function (action) {
+            var m = $('stoMoveMsg');
+            m.textContent = '';
+            return api('settings.php', { tab: 'storage_migration', action: action }).then(function () { return load(false); })
+                .catch(function (e) { m.style.color = 'var(--danger-text)'; m.textContent = e.message; });
+        };
+        $('stoRetry').addEventListener('click', function () { moveAction('retry_failed'); });
+        $('stoSkip').addEventListener('click', function () { moveAction('skip_missing'); });
+        $('stoFinishKeep').addEventListener('click', function () { moveAction('finish_keep'); });
         $('stoRemoveOld').addEventListener('click', function () {
             var from = state && state.migration ? state.migration.from_label : '';
             confirmThen(L('settings.remove_old', 'Remove old copies'),
                 L('settings.remove_old_confirm', 'This permanently deletes the copies at {from}. Continue?', { from: from }),
                 L('settings.remove_old', 'Remove old copies'), function () {
-                    api('settings.php', { tab: 'storage_migration', action: 'remove_old' }).then(function () { return load(false); })
-                        .catch(function (e) { alert(e.message); });
+                    moveAction('remove_old');
                 }, true);   // deletes for good: the red button
         });
 
