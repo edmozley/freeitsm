@@ -55,7 +55,7 @@ $translationNamespaces = ['common', 'forms'];
     <link rel="stylesheet" href="../../assets/css/forms-approval-steps.css?v=2">
     <script src="../../assets/js/forms-approval-steps.js?v=5"></script>
     <link rel="stylesheet" href="../../assets/css/forms-access-services.css?v=2">
-    <script src="../../assets/js/forms-access-services.js?v=3"></script>
+    <script src="../../assets/js/forms-access-services.js?v=5"></script>
     <style>
         /* Module accent (teal) — tabs, toggles, focus rings, shared buttons. */
         body { --accent: var(--forms-accent, #00897b); --accent-hover: var(--forms-accent-hover, #00695c); }

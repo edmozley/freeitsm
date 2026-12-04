@@ -935,6 +935,7 @@ foreach ($formActionDefs as $def) {
                 loadFormForEdit(currentFormId);
             } else {
                 document.getElementById('editorTitle').textContent = window.t('forms.editor.title_new');
+                accessLoad({ access_ready: true });   // GH #505: a new item can give access too (the list says if it is ready)
                 renderFields();
                 updatePreview();
             }
