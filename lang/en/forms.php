@@ -1123,6 +1123,7 @@ return [
         'by'             => 'by {name}',
         'why_directory'  => 'Found in the directory',
         'why_request'    => 'Request #{n}',
+        'approved_by'    => 'approved by {name}',
         'why_owner'      => 'Added by the owner, {name}',
         'why_analyst'    => 'Added by {name}',
         'removed_in_directory' => 'Removed in the directory',
