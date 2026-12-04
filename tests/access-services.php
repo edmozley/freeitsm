@@ -225,6 +225,7 @@ try {
     $row = $conn->query("SELECT * FROM form_submissions WHERE id = $subE")->fetch(PDO::FETCH_ASSOC);
     ok('a portal request snapshots the service and waits on its owner', $row['approval_status'] === 'pending' && $row['approver_kind'] === 'svc_owner'
         && (int)$row['access_service_id'] === $manual, [$row['approval_status'], $row['approver_kind'], $row['access_service_id']]);
+    ok('the owner of an access service gets the portal Approvals tab', catalogueUserIsApprover($conn, $owner) && catalogueUserIsApprover($conn, $deputy));
     ok('the owner sees it on the portal Approvals page', in_array($subE, array_column(catalogueUserApprovalsList($conn, $owner)['items'], 'id'), true));
     ok('...and it says why: as the owner of the service', (array_values(array_filter(catalogueUserApprovalsList($conn, $owner)['items'], fn($i) => $i['id'] === $subE))[0]['step_service'] ?? '') === "$tag Finance share");
     catalogueDecideAsPerson($conn, $owner, $subE, 'approved', '');

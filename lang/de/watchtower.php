@@ -72,7 +72,7 @@ return [
         'card_projects' => 'Projekte',
         'card_projects_desc' => 'Laufende Projekte, die vom Kurs abweichen oder gefährdet sind, mit Namen, sowie Phasen, die in den nächsten 7 Tagen enden.',
         'card_workflows' => 'Workflows',
-        'card_workflows_desc' => 'Fehlgeschlagene oder abgebrochene Durchläufe, Durchläufe, die einen Teil ihrer Aufgabe übersprungen und einen Hinweis hinterlassen haben, und Webhooks, deren Zustellung gestoppt ist.',
+        'card_workflows_desc' => 'Fehlgeschlagene oder abgebrochene Durchläufe, Durchläufe, die einen Teil ihrer Aufgabe übersprungen und einen Hinweis hinterlassen haben, Webhooks, deren Zustellung gestoppt ist, und fehlgeschlagene Zugriffsänderungen.',
         'configured_elsewhere_assets' => 'Garantie- und Leasingwerte werden unter Assets → Einstellungen → Ablaufwarnungen festgelegt',
         'configured_elsewhere_software' => 'Verlängerungswerte werden unter Software → Einstellungen → Verlängerungen festgelegt',
         'configured_elsewhere_domains' => 'Ob diese Karte angezeigt wird, wird unter Domänen → Einstellungen → Warnungen festgelegt',
@@ -108,6 +108,7 @@ return [
         'dead_webhooks' => '<span class="wt-attention-bold">{count}</span> Webhook(s) haben die Zustellung aufgegeben — die Nachricht kam nie an',
         'failures' => '{count} Fehlschlag/Fehlschläge',
         'attention' => '<span class="wt-attention-bold">{count}</span> Lauf/Läufe haben einen Teil ihrer Aufgabe übersprungen und einen Hinweis hinterlassen - zuletzt: {name}',
+        'access_failed' => '<span class="wt-attention-bold">{count}</span> Zugriffsänderung(en) in den letzten 24 Std. fehlgeschlagen - zuletzt: {name}',
     ],
     'mc' => [
         'metric_done' => 'Erledigt',
@@ -174,7 +175,7 @@ return [
     'projects' => [
         'metric_red' => 'Vom Kurs abgewichen',
         'metric_amber' => 'Gefährdet',
-        'metric_week'    => 'Projekte mit Terminen diese Woche',
+        'metric_week' => 'Projekte mit Terminen diese Woche',
         'off_track' => '{name} weicht vom Kurs ab',
         'more_off_track' => '<span class="wt-attention-bold">{count}</span> weitere(s) Projekt(e) vom Kurs abgewichen',
         'breaches' => '<span class="wt-attention-bold">{count}</span> Projekt(e) jenseits einer Toleranz',
@@ -193,7 +194,7 @@ return [
         'metric_total' => 'Gesamt',
         'metric_offline' => 'Offline',
         'metric_lease' => 'Leasing',
-        'metric_consumables' => 'Niedriger Bestand',   // Consumables (5.8.0)
+        'metric_consumables' => 'Niedriger Bestand',
         'metric_warranty' => 'Garantie',
         'warranty' => '<span class="wt-attention-bold">{count}</span> Asset(s) mit abgelaufener oder innerhalb von {days} Tagen ablaufender Garantie',
         'lease' => '<span class="wt-attention-bold">{count}</span> Asset(s), deren Leasing beendet ist oder innerhalb von {days} Tagen endet',
@@ -335,7 +336,6 @@ return [
         'impersonal_show' => 'Weiter anzeigen',
         'impersonal_hide' => 'Ausblenden',
         'impersonal_note' => 'Servicestatus, Workflows, Geräte, der gemeinsame Kalender, Verträge, Wissen, Software-Lizenzen und Domänen gehören dem Team und nicht einer Person, daher lassen sie sich nicht auf Sie einschränken. Sie zu behalten ist die sicherere Antwort: Ein beeinträchtigter Service sollte als Letztes verschwinden, nur weil Sie zu einer persönlichen Ansicht gewechselt haben.',
-        // Discussion #388
         'refresh_heading' => 'Watchtower aktualisiert alle',
         'refresh_minutes' => '{n} Min.',
         'refresh_note' => 'Kürzer passt zu einem Bildschirm an der Wand: Ein nur dafür angemeldeter Benutzer bleibt angemeldet, und das Dashboard aktualisiert sich selbst.',

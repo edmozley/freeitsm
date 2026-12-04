@@ -620,9 +620,14 @@ class AccessServicesService
         $st = $conn->prepare(
             "SELECT g.*, u.display_name, u.email, u.is_active AS person_active,
                     ga.full_name AS granted_by_analyst, gu.display_name AS granted_by_person,
-                    ra.full_name AS removed_by_analyst, ru.display_name AS removed_by_person
+                    ra.full_name AS removed_by_analyst, ru.display_name AS removed_by_person,
+                    fs.form_id AS request_form_id,
+                    COALESCE(NULLIF(au.display_name, ''), au.email, aa.full_name) AS approved_by
                FROM access_grants g
                JOIN users u ON u.id = g.user_id
+          LEFT JOIN form_submissions fs ON fs.id = g.submission_id
+          LEFT JOIN users au ON au.id = fs.approval_decided_by_user_id
+          LEFT JOIN analysts aa ON aa.id = fs.approval_decided_by_id
           LEFT JOIN analysts ga ON ga.id = g.granted_by_analyst_id
           LEFT JOIN users gu ON gu.id = g.granted_by_user_id
           LEFT JOIN analysts ra ON ra.id = g.removed_by_analyst_id
@@ -642,6 +647,8 @@ class AccessServicesService
                 'state'         => $g['state'],
                 'source'        => $g['source'],
                 'submission_id' => $g['submission_id'] !== null ? (int)$g['submission_id'] : null,
+                'request_form_id' => $g['request_form_id'] !== null ? (int)$g['request_form_id'] : null,
+                'approved_by'   => $g['approved_by'],   // who decided the request (its last step)
                 'granted'       => $g['granted_datetime'],
                 'granted_by'    => $g['granted_by_analyst'] ?: $g['granted_by_person'],
                 'removed'       => $g['removed_datetime'],
@@ -652,10 +659,14 @@ class AccessServicesService
             ];
         }
         $st = $conn->prepare(
-            "SELECT c.*, a.full_name AS by_analyst, u.display_name AS by_person
+            "SELECT c.*, a.full_name AS by_analyst, u.display_name AS by_person, fs.form_id AS request_form_id,
+                    COALESCE(NULLIF(au.display_name, ''), au.email, aa.full_name) AS approved_by
                FROM access_changes c
           LEFT JOIN analysts a ON a.id = c.triggered_by_analyst_id
           LEFT JOIN users u ON u.id = c.triggered_by_user_id
+          LEFT JOIN form_submissions fs ON fs.id = c.submission_id
+          LEFT JOIN users au ON au.id = fs.approval_decided_by_user_id
+          LEFT JOIN analysts aa ON aa.id = fs.approval_decided_by_id
               WHERE c.service_id = ?
            ORDER BY c.id DESC LIMIT 300"
         );
@@ -676,6 +687,8 @@ class AccessServicesService
             'message'     => $c['message'],
             'by'          => $c['by_analyst'] ?: $c['by_person'],
             'submission_id' => $c['submission_id'] !== null ? (int)$c['submission_id'] : null,
+            'request_form_id' => $c['request_form_id'] !== null ? (int)$c['request_form_id'] : null,
+            'approved_by' => $c['approved_by'],
             'created'     => $c['created_datetime'],
             'completed'   => $c['completed_datetime'],
         ], $st->fetchAll(PDO::FETCH_ASSOC));
@@ -1032,12 +1045,12 @@ class AccessServicesService
         foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $c) {
             if ($cancelled) {
                 $conn->prepare("UPDATE access_changes SET state = 'failed', message = ? WHERE id = ?")
-                     ->execute(['Task ' . $taskId . ' was cancelled, so the change was not made.', (int)$c['id']]);
+                     ->execute(['The task was cancelled, so the change was not made.', (int)$c['id']]);
                 $s = $conn->query('SELECT name FROM access_services WHERE id = ' . (int)$c['service_id'])->fetchColumn();
                 self::tellFailure($conn, $c + ['service_name' => $s], 'Task ' . $taskId . ' was cancelled.');
             } else {
                 $conn->prepare("UPDATE access_changes SET state = 'done', message = ?, completed_datetime = UTC_TIMESTAMP() WHERE id = ?")
-                     ->execute(['Task ' . $taskId . ' was completed.', (int)$c['id']]);
+                     ->execute(['The task was completed.', (int)$c['id']]);
                 self::afterManualDone($conn, $c);
             }
             self::settleGrant($conn, (int)$c['grant_id']);

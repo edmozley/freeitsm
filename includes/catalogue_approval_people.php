@@ -365,6 +365,19 @@ function catalogueUserIsApprover(PDO $conn, int $userId): bool {
              LIMIT 1"
         );
         $st->execute([$userId, $userId, $userId, $userId, $userId]);
+        if ($st->fetchColumn()) return true;
+        // GH #505: an access service's owner or deputy (or a member of its owner group)
+        // decides "The access service's owner" steps - so they get the tab too.
+        require_once __DIR__ . '/services/access_services.php';
+        if (!AccessServicesService::ready($conn)) return false;
+        $st = $conn->prepare(
+            "SELECT 1 FROM access_services WHERE is_active = 1 AND (owner_user_id = ? OR deputy_user_id = ?)
+             UNION SELECT 1 FROM access_services s JOIN knowledge_user_group_members m
+                     ON m.group_id = s.owner_group_id AND m.member_type = 'user' AND m.member_id = ?
+                    WHERE s.is_active = 1
+             LIMIT 1"
+        );
+        $st->execute([$userId, $userId, $userId]);
         return (bool)$st->fetchColumn();
     } catch (Throwable $e) {
         return false;

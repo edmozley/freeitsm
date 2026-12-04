@@ -14,11 +14,6 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
-| 3323 | Forms | Improvement | An access service has "Give it without approval" (off by default): on, a catalogue item that asks for no approval gives the service as soon as somebody asks; off, access only ever follows an approval - and an item that needs approval but has nobody to give it never gives access (GH #505). |
-| 3322 | Watchtower | Improvement | The Workflows card counts access changes that failed in the last 24 hours, naming the latest service, and links to Forms -> Settings -> Access services (GH #505). |
-| 3321 | System | Feature | An Entra connection has a Directory writes tab: its own app registration (GroupMember.ReadWrite.All, never the sign-in or import app) to add people to groups and take them out for access services, off until turned on, with a Test that reads the app's permissions and changes nothing; the import now records which groups are synced from on-premises AD or role-assignable, and compares every access service with its groups after each run (GH #505). |
-| 3320 | Forms | Feature | A new approval step, "The access service's owner": the owner (a person or a people group) of the access service the item gives, or its deputy, decides on the portal's Approvals page, never on their own request (GH #505). |
-| 3319 | Forms | Feature | Access services (Forms -> Settings -> Access services): an owner, a deputy and the group(s) that give the access, each changed in Entra ID or by hand (a task for a team, finished when the task is done); a catalogue item's "Give access to" adds the requester when the request is approved, and the Members window shows who has it, since when and why, every change with the directory's own reply, and Add, Remove (with a reason), Retry, Done and Cancel - failures go to the bell and Watchtower, and people added or removed in Entra directly show as found or removed in the directory (GH #505, stage 1). |
 
 
 
@@ -1171,6 +1166,19 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 | 317 | Tasks             | Fix         | **Drag-reorder drop indicator invisible in scrolling board columns.** The purple line that shows where a dragged card will land vanished whenever its column had enough cards to scroll. Cause: `.board-cards` is a `flex-direction:column` container and the `.drop-indicator` is an empty `<div>` &mdash; so its min-content height is 0, and when the column overflowed, flexbox's `flex-shrink` compressed the indicator to 0px (the cards resist because their text gives them a min-content height; the empty indicator does not). Fixed by adding `flex-shrink:0` to `.drop-indicator` (and to `.task-card` for good measure, so cards can never be squished either). `tasks.css` bumped to `?v=6`. |
 
 ## Published
+
+### 5.19.0 - 4 December 2026
+
+| ID   | Module            | Type        | Description |
+|------|-------------------|-------------|-------------|
+| 3325 | Internationalisation | Improvement | The 167 strings added for access services and the portal's waiting-approvals box translated into German (every string verified before merge); the other languages show them in English until the next translation pass (GH #505). |
+| 3324 | Self-Service | Improvement | The portal home page shows "N requests are waiting for your approval - Review" to a manager, cost centre owner or access service owner who has something to decide, so they need not know to open the Approvals tab. |
+| 3323 | Forms | Improvement | An access service has "Give it without approval" (off by default): on, a catalogue item that asks for no approval gives the service as soon as somebody asks; off, access only ever follows an approval - and an item that needs approval but has nobody to give it never gives access (GH #505). |
+| 3322 | Watchtower | Improvement | The Workflows card counts access changes that failed in the last 24 hours, naming the latest service, and links to Forms -> Settings -> Access services (GH #505). |
+| 3321 | System | Feature | An Entra connection has a Directory writes tab: its own app registration (GroupMember.ReadWrite.All, never the sign-in or import app) to add people to groups and take them out for access services, off until turned on, with a Test that reads the app's permissions and changes nothing; the import now records which groups are synced from on-premises AD or role-assignable, and compares every access service with its groups after each run (GH #505). |
+| 3320 | Forms | Feature | A new approval step, "The access service's owner": the owner (a person or a people group) of the access service the item gives, or its deputy, decides on the portal's Approvals page, never on their own request (GH #505). |
+| 3319 | Forms | Feature | Access services (Forms -> Settings -> Access services): an owner, a deputy and the group(s) that give the access, each changed in Entra ID or by hand (a task for a team, finished when the task is done); a catalogue item's "Give access to" adds the requester when the request is approved, and the Members window shows who has it, since when and why, every change with the directory's own reply, and Add, Remove (with a reason), Retry, Done and Cancel - failures go to the bell and Watchtower, and people added or removed in Entra directly show as found or removed in the directory (GH #505, stage 1). |
+
 
 ### 5.18.0 - 2 December 2026
 

@@ -59,12 +59,12 @@ require __DIR__ . '/_top.php';
         <li>The service is fixed on the request when it is made, like the price: changing the item later does not change what an approval gives.</li>
         <li>A failed add never undoes the approval. The decision was right; the directory said no. See <a href="#failures">When a change fails</a>.</li>
     </ul>
-    <p><strong>The access service's owner as an approver.</strong> In the item's approval steps, or a chain, <strong>Who decides</strong> can be <strong>The access service's owner</strong>. The owner (or anyone in the owner group) decides on the portal's <strong>Approvals</strong> page, and the deputy stands in - exactly as for a cost centre's owner. Nobody decides their own request: if the owner asked, the deputy decides. So "the manager says they need it, then the owner agrees" is two steps.</p>
+    <p><strong>The access service's owner as an approver.</strong> In the item's approval steps, or a chain, <strong>Who decides</strong> can be <strong>The access service's owner</strong>. The owner (or anyone in the owner group) decides on the portal's <strong>Approvals</strong> page - their portal home page says when something is waiting, with a <strong>Review</strong> link - and the deputy stands in - exactly as for a cost centre's owner. Nobody decides their own request: if the owner asked, the deputy decides. So "the manager says they need it, then the owner agrees" is two steps.</p>
 <?php helpSectionEnd(); ?>
 
 <?php helpSection('members', 'Who has it - the Members window',
     'The people icon on a service, or its Members count.'); ?>
-    <p><strong>Who has it</strong> lists everybody with the access: since when, and why - a request, an analyst who added them, or <strong>Found in the directory</strong>. The state says where things are: <em>Has access</em>, <em>Being added</em>, <em>Being removed</em>, or <em>Failed - not added / not removed</em>.</p>
+    <p><strong>Who has it</strong> lists everybody with the access: since when (blank until the access has actually been given), and why - a request (<strong>Request #...</strong>, a link that opens the request, with who approved it), an analyst who added them, or <strong>Found in the directory</strong>. The state says where things are: <em>Has access</em>, <em>Being added</em>, <em>Being removed</em>, or <em>Failed - not added / not removed</em>.</p>
     <p><strong>Add</strong> gives somebody the access straight away, recorded as added by you. <strong>Remove</strong> asks why, keeps the reason with your name, and takes them out of every group. Their spell of access stays under <strong>Who had it before</strong>, so "who had the finance share in March?" always has an answer.</p>
     <p><strong>Changes</strong> lists every change FreeITSM made or tried to make, newest first, with what happened - and, when Microsoft refused, its own reply.</p>
     <ul>

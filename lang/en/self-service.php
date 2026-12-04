@@ -42,7 +42,7 @@ return [
     // ── Approvals (GH #160 Part C2): managers and cost centre owners ─────
     'approvals' => [
         'title'        => 'Approvals',
-        'subtitle'     => 'Requests waiting for you to approve, as a manager or as the owner of a cost centre.',
+        'subtitle'     => 'Requests waiting for you to approve, as a manager, the owner of a cost centre or the owner of an access service.',
         'tab_mine'     => 'Waiting for me ({n})',
         'tab_decided'  => 'Decided ({n})',
         'load_failed'  => 'Your approvals could not be loaded. Please try again.',
@@ -250,6 +250,10 @@ return [
     ],
 
     'dashboard' => [
+        // Requests waiting for this person's approval - a box on the home page, only when there are some.
+        'approvals_waiting_one' => '{n} request is waiting for your approval',
+        'approvals_waiting'     => '{n} requests are waiting for your approval',
+        'approvals_review'      => 'Review',
         'title'              => 'Self-Service Portal',
         'welcome'            => 'Welcome, {name}',
         'welcome_sub'        => "Here's an overview of your tickets and system status",
@@ -571,7 +575,7 @@ return [
         'cat_p5'             => 'Changed your mind? While a request is awaiting approval, press <strong>Cancel</strong> beside it and say why - whoever was to approve it is told. Once it has been approved or sent, reply on its ticket or contact the service desk instead.',
         // GH #160 Part C2
         'cat_p6'             => 'Waiting a while? <strong>Remind</strong> beside a request tells its approvers again - once a day. If a manager or a budget holder declines it, their reason is shown under <em>Declined</em>.',
-        'cat_p7'             => '<strong>Approving requests.</strong> If you manage people or own a cost centre, you may be asked to approve what they request. The <strong>Approvals</strong> tab lists what is waiting for you, with every answer; approve, or reject with a reason the requester will see. You are told by the bell, and by email if your IT team has set it up. If a cost centre you own has a deputy who covers for you, set <strong>Away until</strong> there while you are away.',
+        'cat_p7'             => '<strong>Approving requests.</strong> If you manage people, own a cost centre or own an access service, you may be asked to approve requests. Your home page says when something is waiting for you, and the <strong>Approvals</strong> tab lists it, with every answer; approve, or reject with a reason the requester will see. You are told by the bell, and by email if your IT team has set it up. If a cost centre you own has a deputy who covers for you, set <strong>Away until</strong> there while you are away.',
         's3_title'           => 'Raising a ticket',
         's3_p1'              => 'Click <strong>New Ticket</strong> in the top nav. Fill in:',
         's3_li1'             => '<strong>Mailbox</strong> — which support queue the ticket should land in (e.g. <em>IT Support</em>, <em>HR</em>). If your organisation only has one, it\'s pre-selected.',

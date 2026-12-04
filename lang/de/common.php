@@ -690,7 +690,7 @@ return [
                 'low_stock' => 'Bestand wird knapp - Zeit zum Nachbestellen',
             ],
             'knowledge' => [
-                'review_due' => 'Wissensartikel müssen überprüft werden',   // GH #469
+                'review_due' => 'Wissensartikel müssen überprüft werden',
             ],
             'catalogue_request' => [
                 'awaiting' => 'Eine Anfrage wartet auf Ihre Genehmigung',
@@ -698,6 +698,9 @@ return [
             'backup' => [
                 'changed' => 'Eine Sicherungseinstellung wurde geändert',
                 'failed' => 'Eine Sicherung oder ihre Prüfung ist fehlgeschlagen',
+            ],
+            'access' => [
+                'change_failed' => 'Eine Zugriffsänderung ist fehlgeschlagen',
             ],
             'hyperv' => [
                 'collector' => 'Ein Hyper-V-Collector braucht Ihre Aufmerksamkeit',
@@ -765,7 +768,7 @@ return [
                 'low_stock' => 'Ein Verbrauchsmaterial erreicht seinen Meldebestand (wer benachrichtigt wird, legen Sie unter Assets -> Einstellungen -> Verbrauchsmaterial fest)',
             ],
             'knowledge' => [
-                'review_due' => 'Wissensartikel, die mir gehören, sind zur Überprüfung fällig oder überfällig (wenn Erinnerungen unter Wissen -> Einstellungen -> Überprüfungen aktiviert sind)',   // GH #469
+                'review_due' => 'Wissensartikel, die mir gehören, sind zur Überprüfung fällig oder überfällig (wenn Erinnerungen unter Wissen -> Einstellungen -> Überprüfungen aktiviert sind)',
             ],
             'catalogue_request' => [
                 'awaiting' => 'Eine Kataloganfrage erreicht einen Genehmigungsschritt, den ich entscheide (als Genehmiger oder als Mitglied des genehmigenden Teams)',
@@ -773,6 +776,9 @@ return [
             'backup' => [
                 'changed' => 'Das Sicherungsziel, die Sicherungspassphrase oder der Sicherungszeitplan ändert sich (Administratoren und Personen mit Speicher und Sicherungen)',
                 'failed' => 'Eine Sicherung oder die Prüfung einer Sicherung schlägt fehl (Administratoren und Personen mit Speicher und Sicherungen)',
+            ],
+            'access' => [
+                'change_failed' => 'Das Hinzufügen einer Person zu einer Gruppe oder ihr Entfernen schlägt für einen Zugriffsdienst fehl (Personen, die Zugriffsdienste verwalten, und wer es angestoßen hat)',
             ],
             'hyperv' => [
                 'collector' => 'Ein Hyper-V-Collector meldet sich nicht mehr, oder der Speicher eines Clusters kann nicht gelesen werden (Personen, die Hyper-V-Verbindungen verwalten)',
