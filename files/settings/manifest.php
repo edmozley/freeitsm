@@ -38,7 +38,7 @@ return [
             'id'        => 'storage',
             'cap'       => capKey(Cap::FILES_STORAGE),
             'label_key' => 'files.settings.tab_storage',
-            'grant'     => 'Choose where files are stored (a server folder or S3-compatible storage), move them between locations, and the largest file that can be uploaded',
+            'grant'     => 'Choose where files are stored (a server folder or S3-compatible storage), move them between locations, and the largest file that can be uploaded - changing the location also needs Storage and backups',
             'sensitive' => true,   // moves every file's bytes
         ],
         [
@@ -78,7 +78,7 @@ return [
             // of "Manage everything in Files", and not administrator-only. A settings power, not
             // everyday work: 'everyday' => false. Restore stays with administrators.
             'cap'              => capKey(Cap::FILES_STORAGE_BACKUPS),
-            'grant'            => 'Storage and backups: set up System -> Backups - where backups of everything are sent, changing the backup passphrase, the schedule, starting a backup and Verify. A holder can send a copy of everything - every file, the whole database and the encryption key - to a bucket of their choosing, sealed with the passphrase. The first passphrase and restoring a backup stay with administrators',
+            'grant'            => 'Storage and backups: change where Files keeps its files (with Files -> Storage), and set up System -> Backups - where backups of everything are sent, changing the backup passphrase, the schedule, starting a backup and Verify. A holder can send a copy of everything - every file, the whole database and the encryption key - to a bucket of their choosing, sealed with the passphrase. The first passphrase and restoring a backup stay with administrators',
             'everyday'         => false,
             'sensitive'        => true,
             'restrict'         => null,   // always applies

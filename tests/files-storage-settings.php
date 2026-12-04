@@ -22,6 +22,7 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 $root = dirname(__DIR__);
 require_once "$root/config.php";
 require_once "$root/includes/functions.php";
+require_once "$root/includes/capabilities.php";
 require_once "$root/includes/files/audit.php";
 require_once "$root/includes/files/storage.php";
 require_once "$root/includes/services/files_storage.php";
@@ -97,6 +98,49 @@ try {
 
     $e = threw(fn() => FilesStorageService::save($conn, $analystId, ['driver' => 'local', 'storage_root' => '/no/such/zz-folder', 'max_upload_mb' => 100]));
     ok('control: local folder that does not exist is refused', $e instanceof InvalidArgumentException, $e ? $e->getMessage() : 'saved');
+
+    // Storage series S3: changing WHERE files are stored needs Storage and backups as well as
+    // Files -> Storage; "Manage everything in Files" never gives it. All inside this transaction.
+    $conn->prepare("INSERT INTO analysts (username, password_hash, full_name, email, is_active, is_admin, created_datetime)
+                    VALUES ('zzstoragenoperm', 'x', 'ZZ storage no permission', 'zz-storage-noperm@example.invalid', 1, 0, UTC_TIMESTAMP())")->execute();
+    $holder = (int)$conn->lastInsertId();
+    $conn->prepare("INSERT INTO rbac_roles (name, is_active) VALUES ('ZZ files storage', 1)")->execute();
+    $zzRole = (int)$conn->lastInsertId();
+    $conn->prepare('INSERT INTO rbac_analyst_roles (analyst_id, role_id) VALUES (?, ?)')->execute([$holder, $zzRole]);
+    $grant = fn(string $cap) => $conn->prepare('INSERT INTO rbac_role_capabilities (role_id, capability_key) VALUES (?, ?)')->execute([$zzRole, $cap]);
+    $grant(capKey(Cap::FILES_MANAGE));
+    $grant(capKey(Cap::FILES_STORAGE));
+    ok('describe: Files -> Storage alone may not change the location', FilesStorageService::describe($conn, $holder)['can_change_location'] === false);
+    ok('describe: the system (no person) may', FilesStorageService::describe($conn)['can_change_location'] === true);
+    $e = threw(fn() => FilesStorageService::save($conn, $holder, ['driver' => 'local', 'storage_root' => $b, 'max_upload_mb' => 100]));
+    ok('without Storage and backups, another folder is refused', $e instanceof InvalidArgumentException && str_contains($e->getMessage(), 'Storage and backups')
+        && rtrim(filesSetting($conn, 'files_storage_root'), '/') === $a, $e ? $e->getMessage() : 'saved');
+    $e = threw(fn() => FilesStorageService::save($conn, $holder, ['driver' => 's3', 'storage_root' => $a, 'max_upload_mb' => 100,
+        's3' => ['endpoint' => 'https://zz.example.invalid', 'bucket' => 'zz', 'access_key_id' => 'zz', 'secret' => 'zz']]));
+    ok('without Storage and backups, S3 is refused before any request', $e instanceof InvalidArgumentException && str_contains($e->getMessage(), 'Storage and backups'), $e ? $e->getMessage() : 'saved');
+    FilesStorageService::save($conn, $holder, ['driver' => 'local', 'storage_root' => $a, 'max_upload_mb' => 77]);
+    ok('without it, the largest upload can still be changed', filesSetting($conn, 'files_max_upload_mb') === '77');
+    $e = threw(fn() => FilesStorageService::save($conn, 0, ['driver' => 'local', 'storage_root' => $a, 'max_upload_mb' => 78]));
+    ok('a missing session id (0) is refused, never treated as the system', $e instanceof InvalidArgumentException && filesSetting($conn, 'files_max_upload_mb') === '77', $e ? $e->getMessage() : 'saved');
+    // A second person who has it (capabilities are cached per request, so not a late grant).
+    $conn->prepare("INSERT INTO analysts (username, password_hash, full_name, email, is_active, is_admin, created_datetime)
+                    VALUES ('zzstorageperm', 'x', 'ZZ storage permission', 'zz-storage-perm@example.invalid', 1, 0, UTC_TIMESTAMP())")->execute();
+    $permitted = (int)$conn->lastInsertId();
+    $conn->prepare("INSERT INTO rbac_roles (name, is_active) VALUES ('ZZ storage and backups', 1)")->execute();
+    $zzRole2 = (int)$conn->lastInsertId();
+    $conn->prepare('INSERT INTO rbac_analyst_roles (analyst_id, role_id) VALUES (?, ?)')->execute([$permitted, $zzRole2]);
+    foreach ([Cap::FILES_STORAGE, Cap::FILES_STORAGE_BACKUPS] as $cap) {
+        $conn->prepare('INSERT INTO rbac_role_capabilities (role_id, capability_key) VALUES (?, ?)')->execute([$zzRole2, capKey($cap)]);
+    }
+    ok('describe: with Storage and backups, the location may be changed', FilesStorageService::describe($conn, $permitted)['can_change_location'] === true);
+    FilesStorageService::save($conn, $permitted, ['driver' => 'local', 'storage_root' => $b, 'max_upload_mb' => 77]);
+    filesStorageReset();
+    ok('with Storage and backups, another folder is saved', rtrim(filesSetting($conn, 'files_storage_root'), '/') === $b);
+    // Back to the start for the checks below (a move is now queued, so not through save()).
+    setSetting($conn, 'files_storage_root', $a);
+    filesStorageReset();
+    $conn->exec("DELETE FROM storage_migration_items WHERE store = 'files'");
+    setSetting($conn, 'files_storage_previous', null);
 
     FilesStorageService::save($conn, $analystId, ['driver' => 'local', 'storage_root' => $a, 'max_upload_mb' => 123]);
     $n = (int)$conn->query("SELECT COUNT(*) FROM storage_migration_items WHERE store = 'files'")->fetchColumn();
