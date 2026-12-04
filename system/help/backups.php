@@ -66,7 +66,7 @@ require __DIR__ . '/_top.php';
             <h3>Who can use this page, and who is told</h3>
         </div>
     </div>
-    <p>Administrators, and anyone given the <strong>Storage and backups</strong> permission (System &rarr; Roles, with the Files permissions) who can open Files. It is marked sensitive, because whoever holds it can send a copy of every file to a bucket of their choosing, and it is granted only on its own: <em>Manage everything in Files</em> does not include it. Holders can change where backups go, the passphrase and the schedule, start a backup and verify one. Restoring stays with administrators.</p>
+    <p>Administrators, and anyone given the <strong>Storage and backups</strong> permission (System &rarr; Roles, with the Files permissions) who can open Files. It is marked sensitive, because whoever holds it can send a copy of every file to a bucket of their choosing, and it is granted only on its own: <em>Manage everything in Files</em> does not include it. Holders can change where backups go, the passphrase (they must know the current one) and the schedule, start a backup and verify one. The <strong>first</strong> passphrase is set by an administrator, because it decides who can open every backup - and a backup holds the whole database and the encryption key, not just the files. Restoring stays with administrators.</p>
     <p>Each of these people gets a bell and an email (when a mailbox can send) when:</p>
     <ul>
         <li>where backups go changes, the passphrase is set or changed, or the schedule changes (scheduled backups switched off included);</li>

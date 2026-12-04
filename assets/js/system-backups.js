@@ -63,7 +63,11 @@
             }
         }
         showType();
-        $('bkPassStatus').textContent = s.has_passphrase ? t('pass_is_set') : t('pass_not_set');
+        // The first passphrase is an administrator's to set; others see why there is no form.
+        var passLocked = !s.has_passphrase && !s.may_set_passphrase;
+        $('bkPassStatus').textContent = s.has_passphrase ? t('pass_is_set') : passLocked ? t('pass_admin_only') : t('pass_not_set');
+        $('bkPassFields').classList.toggle('bk-hidden', passLocked);
+        $('bkPassActions').classList.toggle('bk-hidden', passLocked);
         $('bkPassCurrentWrap').classList.toggle('bk-hidden', !s.has_passphrase);
         $('bkPassBtn').textContent = s.has_passphrase ? t('pass_change') : t('pass_set');
         $('bkMode').value = s.schedule.mode;

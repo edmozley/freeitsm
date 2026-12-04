@@ -133,12 +133,12 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t($k, $p));
                     <h3><?php echo $h('system.backups.pass_heading'); ?></h3>
                     <div class="bk-warning"><?php echo $h('system.backups.pass_warning'); ?></div>
                     <div id="bkPassStatus" class="bk-status"></div>
-                    <div class="bk-row">
+                    <div class="bk-row" id="bkPassFields">
                         <div class="bk-field bk-hidden" id="bkPassCurrentWrap"><label for="bkPassCurrent"><?php echo $h('system.backups.pass_current'); ?></label><input id="bkPassCurrent" type="password" autocomplete="off"></div>
                         <div class="bk-field"><label for="bkPassNew"><?php echo $h('system.backups.pass_new'); ?></label><input id="bkPassNew" type="password" autocomplete="new-password"></div>
                         <div class="bk-field"><label for="bkPassConfirm"><?php echo $h('system.backups.pass_confirm'); ?></label><input id="bkPassConfirm" type="password" autocomplete="new-password"></div>
                     </div>
-                    <div class="bk-actions">
+                    <div class="bk-actions" id="bkPassActions">
                         <button class="btn btn-primary" id="bkPassBtn" type="button"><?php echo $h('system.backups.pass_set'); ?></button>
                         <span class="bk-msg" id="bkPassMsg"></span>
                     </div>
@@ -206,7 +206,7 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t($k, $p));
     <script>window.BK_API = '<?php echo $path_prefix; ?>api/system/backups.php';</script>
     <script src="../../assets/js/tz.js?v=5"></script>
     <script src="../../assets/js/i18n.js?v=4"></script>
-    <script src="../../assets/js/system-backups.js?v=2"></script>
+    <script src="../../assets/js/system-backups.js?v=3"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

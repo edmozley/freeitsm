@@ -302,7 +302,9 @@ enum Cap: string
     // passphrase, the schedule, Back up now, history and Verify. Whoever holds it can send every
     // file to a bucket of their choosing, past the folder permissions, so it is NEVER part of
     // FILES_MANAGE ('outside_umbrella' in the manifest). Named for System -> Storage too, which
-    // is to use it. Restoring a backup stays administrator-only: it replaces users and roles.
+    // is to use it. Setting the FIRST passphrase is administrator-only (it decides who can open
+    // the database and the encryption key in every backup); a holder changes it only by knowing
+    // it. Restoring a backup stays administrator-only: it replaces users and roles.
     case FILES_STORAGE_BACKUPS = 'files.storage_backups';
 
     // ---- Projects (3.2.0) --------------------------------------------------

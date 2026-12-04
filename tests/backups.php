@@ -485,6 +485,14 @@ try {
     BackupsService::saveTarget($conn, ['type' => 'folder', 'folder' => $folder], $admin);
     ok('save: a good folder is saved', (backupTargetConfig($conn)['folder'] ?? null) === $folder);
 
+    // The first passphrase is an administrator's: it decides who can open the database and the key.
+    $conn->prepare("INSERT INTO analysts (username, password_hash, full_name, email, is_active, is_admin, created_datetime)
+                    VALUES ('zzbackupholder', 'x', 'ZZ backup holder', 'zz-backup-holder@example.invalid', 1, 0, UTC_TIMESTAMP())")->execute();
+    $holder = (int)$conn->lastInsertId();
+    $cleanup[] = fn() => $conn->prepare('DELETE FROM analysts WHERE id = ? AND username = ?')->execute([$holder, 'zzbackupholder']);
+    ok('passphrase: a holder who is not an administrator cannot set the first one',
+       $err(fn() => BackupsService::setPassphrase($conn, 'long enough passphrase', 'long enough passphrase', $holder)) === 'err_passphrase_admin'
+       && backupSetting($conn, 'backup_keyring') === '');
     ok('passphrase: too short is refused', $err(fn() => BackupsService::setPassphrase($conn, 'short', 'short', $admin)) === 'err_passphrase_short');
     ok('passphrase: a mismatch is refused', $err(fn() => BackupsService::setPassphrase($conn, 'long enough passphrase', 'long enough passphrasE', $admin)) === 'err_passphrase_mismatch');
     BackupsService::setPassphrase($conn, 'long enough passphrase', 'long enough passphrase', $admin);

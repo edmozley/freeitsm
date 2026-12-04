@@ -161,7 +161,12 @@ final class BackupsService
         }
     }
 
-    /** First-time passphrase: creates the keypair, the pool name key and this install's id. */
+    /**
+     * First-time passphrase: creates the keypair, the pool name key and this install's id.
+     * Administrators only: the first passphrase decides who can open every backup - the whole
+     * database and the encryption key - so a holder of Storage and backups cannot choose it.
+     * Once one is set, a holder can change it only by knowing it (changePassphrase()).
+     */
     public static function setPassphrase(PDO $conn, string $pass, string $confirm, int $by): void
     {
         self::withSettingsLock($conn, fn() => self::setPassphraseLocked($conn, $pass, $confirm, $by));
@@ -170,6 +175,7 @@ final class BackupsService
     private static function setPassphraseLocked(PDO $conn, string $pass, string $confirm, int $by): void
     {
         if (backupKeyring($conn) !== null) throw new BackupsInputError('err_passphrase_exists');
+        if (!analystIsAdmin($conn, $by)) throw new BackupsInputError('err_passphrase_admin');
         self::checkNewPassphrase($pass, $confirm);
         if (!backupSodiumAvailable()) throw new BackupsInputError('err_sodium');
         $kr = backupNewKeyring($pass, self::$kdfOps, self::$kdfMem);

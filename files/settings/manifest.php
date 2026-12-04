@@ -78,7 +78,7 @@ return [
             // of "Manage everything in Files", and not administrator-only. A settings power, not
             // everyday work: 'everyday' => false. Restore stays with administrators.
             'cap'              => capKey(Cap::FILES_STORAGE_BACKUPS),
-            'grant'            => 'Storage and backups: set up System -> Backups - where backups of everything are sent, the backup passphrase and schedule, starting a backup and Verify. A holder can send a copy of every file to a bucket of their choosing. Restoring a backup stays with administrators',
+            'grant'            => 'Storage and backups: set up System -> Backups - where backups of everything are sent, changing the backup passphrase, the schedule, starting a backup and Verify. A holder can send a copy of everything - every file, the whole database and the encryption key - to a bucket of their choosing, sealed with the passphrase. The first passphrase and restoring a backup stay with administrators',
             'everyday'         => false,
             'sensitive'        => true,
             'restrict'         => null,   // always applies
