@@ -42,7 +42,7 @@ return [
     // ── Approvals (GH #160 Part C2): managers and cost centre owners ─────
     'approvals' => [
         'title'        => 'Approvals',
-        'subtitle'     => 'Requests waiting for you to approve, as a manager or as the owner of a cost centre.',
+        'subtitle'     => 'Requests waiting for you to approve, as a manager, the owner of a cost centre or the owner of an access service.',
         'tab_mine'     => 'Waiting for me ({n})',
         'tab_decided'  => 'Decided ({n})',
         'load_failed'  => 'Your approvals could not be loaded. Please try again.',
