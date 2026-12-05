@@ -560,9 +560,7 @@ return [
         'ai_model_help' => 'Haiku xử lý tốt các bản tóm tắt và gợi ý.',
         'ai_custom' => 'Hướng dẫn tùy chỉnh',
         'ai_custom_optional' => '(không bắt buộc)',
-        'ai_custom_placeholder' => 'ví dụ: Dùng cách viết tiếng Anh Anh.
-Gọi công ty là \'BillCorp\'.
-Khi gợi ý thuộc tính, ưu tiên thuật ngữ ITIL.',
+        'ai_custom_placeholder' => "ví dụ: Dùng cách viết tiếng Anh Anh.\nGọi công ty là 'BillCorp'.\nKhi gợi ý thuộc tính, ưu tiên thuật ngữ ITIL.",
         'ai_custom_help' => 'Được nối vào mọi lời nhắc AI của CMDB. Hãy dùng ngôn ngữ đơn giản — nhãn và động từ trong CMDB được gửi nguyên văn đến mô hình.',
         'ai_save' => 'Lưu',
         'ai_test' => 'Kiểm tra kết nối',
@@ -596,9 +594,7 @@ Khi gợi ý thuộc tính, ưu tiên thuật ngữ ITIL.',
         'class_updated' => 'Đã cập nhật lớp',
         'class_deleted' => 'Đã xóa lớp',
         'class_delete_title' => 'Xóa',
-        'class_delete_confirm' => 'Xóa lớp "{name}"?\\
-\\
-Chỉ được phép khi không có đối tượng nào thuộc lớp này. Các định nghĩa thuộc tính sẽ tự động được gỡ bỏ.',
+        'class_delete_confirm' => "Xóa lớp \"{name}\"?\\\n\\\nChỉ được phép khi không có đối tượng nào thuộc lớp này. Các định nghĩa thuộc tính sẽ tự động được gỡ bỏ.",
         'class_delete_ok' => 'Xóa',
         'props_heading' => 'Thuộc tính của lớp này',
         'props_modal_title' => 'Thuộc tính —',
@@ -644,9 +640,7 @@ Chỉ được phép khi không có đối tượng nào thuộc lớp này. Cá
         'prop_pick_target' => 'Chọn lớp đích cho tham chiếu',
         'prop_add_option' => 'Thêm ít nhất một tùy chọn cho danh sách thả xuống',
         'prop_delete_title' => 'Xóa',
-        'prop_delete_confirm' => 'Xóa thuộc tính "{label}"?\\
-\\
-Chỉ được phép khi không có đối tượng nào có giá trị cho thuộc tính này.',
+        'prop_delete_confirm' => "Xóa thuộc tính \"{label}\"?\\\n\\\nChỉ được phép khi không có đối tượng nào có giá trị cho thuộc tính này.",
         'prop_delete_ok' => 'Xóa',
         'rel_type_modal_add' => 'Thêm loại quan hệ',
         'rel_type_modal_edit' => 'Sửa loại quan hệ',
@@ -676,9 +670,7 @@ Chỉ được phép khi không có đối tượng nào có giá trị cho thu�
         'rel_type_updated' => 'Đã cập nhật',
         'rel_type_deleted' => 'Đã xóa',
         'rel_type_delete_title' => 'Xóa',
-        'rel_type_delete_confirm' => 'Xóa loại quan hệ "{verb}"?\\
-\\
-Chỉ được phép khi hiện không có quan hệ nào dùng loại này.',
+        'rel_type_delete_confirm' => "Xóa loại quan hệ \"{verb}\"?\\\n\\\nChỉ được phép khi hiện không có quan hệ nào dùng loại này.",
         'rel_type_delete_ok' => 'Xóa',
         'save_failed' => 'Lưu không thành công',
         'delete_failed' => 'Xóa không thành công',

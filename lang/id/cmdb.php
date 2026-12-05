@@ -560,9 +560,7 @@ return [
         'ai_model_help' => 'Haiku menangani ringkasan dan saran dengan baik.',
         'ai_custom' => 'Instruksi khusus',
         'ai_custom_optional' => '(opsional)',
-        'ai_custom_placeholder' => 'mis. Gunakan ejaan bahasa Inggris British.
-Sebut perusahaan sebagai \'BillCorp\'.
-Saat menyarankan properti, utamakan terminologi ITIL.',
+        'ai_custom_placeholder' => "mis. Gunakan ejaan bahasa Inggris British.\nSebut perusahaan sebagai 'BillCorp'.\nSaat menyarankan properti, utamakan terminologi ITIL.",
         'ai_custom_help' => 'Ditambahkan ke setiap prompt AI CMDB. Gunakan bahasa Inggris yang jelas — label dan kata kerja di CMDB dikirim ke model apa adanya.',
         'ai_save' => 'Simpan',
         'ai_test' => 'Uji koneksi',

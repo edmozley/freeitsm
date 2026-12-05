@@ -560,9 +560,7 @@ return [
         'ai_model_help' => 'O Haiku lida confortavelmente com resumos e sugestões.',
         'ai_custom' => 'Instruções personalizadas',
         'ai_custom_optional' => '(opcional)',
-        'ai_custom_placeholder' => 'ex.: Use a grafia do português do Brasil.
-Refira-se à empresa como \'BillCorp\'.
-Ao sugerir propriedades, prefira a terminologia ITIL.',
+        'ai_custom_placeholder' => "ex.: Use a grafia do português do Brasil.\nRefira-se à empresa como 'BillCorp'.\nAo sugerir propriedades, prefira a terminologia ITIL.",
         'ai_custom_help' => 'Anexado a cada prompt de IA do CMDB. Use linguagem simples — rótulos e verbos no CMDB são enviados ao modelo literalmente.',
         'ai_save' => 'Salvar',
         'ai_test' => 'Testar conexão',

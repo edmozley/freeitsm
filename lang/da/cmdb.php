@@ -560,9 +560,7 @@ return [
         'ai_model_help' => 'Haiku klarer nemt resuméer og forslag.',
         'ai_custom' => 'Brugerdefinerede instruktioner',
         'ai_custom_optional' => '(valgfrit)',
-        'ai_custom_placeholder' => 'f.eks. Brug britisk engelsk stavning.
-Omtal virksomheden som \'BillCorp\'.
-Foreslå ITIL-terminologi, når du foreslår egenskaber.',
+        'ai_custom_placeholder' => "f.eks. Brug britisk engelsk stavning.\nOmtal virksomheden som 'BillCorp'.\nForeslå ITIL-terminologi, når du foreslår egenskaber.",
         'ai_custom_help' => 'Føjes til hver AI-prompt i CMDB. Brug almindeligt engelsk — etiketter og udsagnsord i CMDB sendes uændret til modellen.',
         'ai_save' => 'Gem',
         'ai_test' => 'Test forbindelse',
@@ -596,9 +594,7 @@ Foreslå ITIL-terminologi, når du foreslår egenskaber.',
         'class_updated' => 'Klasse opdateret',
         'class_deleted' => 'Klasse slettet',
         'class_delete_title' => 'Slet',
-        'class_delete_confirm' => 'Slet klassen "{name}"?\\
-\\
-Dette er kun muligt, når der ikke findes objekter for den. Egenskabsdefinitioner fjernes automatisk.',
+        'class_delete_confirm' => "Slet klassen \"{name}\"?\\\n\\\nDette er kun muligt, når der ikke findes objekter for den. Egenskabsdefinitioner fjernes automatisk.",
         'class_delete_ok' => 'Slet',
         'props_heading' => 'Egenskaber for denne klasse',
         'props_modal_title' => 'Egenskaber —',
@@ -644,9 +640,7 @@ Dette er kun muligt, når der ikke findes objekter for den. Egenskabsdefinitione
         'prop_pick_target' => 'Vælg en målklasse for referencen',
         'prop_add_option' => 'Tilføj mindst én dropdown-valgmulighed',
         'prop_delete_title' => 'Slet',
-        'prop_delete_confirm' => 'Slet egenskaben "{label}"?\\
-\\
-Kun muligt, når ingen objekter har en værdi for den.',
+        'prop_delete_confirm' => "Slet egenskaben \"{label}\"?\\\n\\\nKun muligt, når ingen objekter har en værdi for den.",
         'prop_delete_ok' => 'Slet',
         'rel_type_modal_add' => 'Tilføj relationstype',
         'rel_type_modal_edit' => 'Redigér relationstype',
@@ -676,9 +670,7 @@ Kun muligt, når ingen objekter har en værdi for den.',
         'rel_type_updated' => 'Opdateret',
         'rel_type_deleted' => 'Slettet',
         'rel_type_delete_title' => 'Slet',
-        'rel_type_delete_confirm' => 'Slet relationstypen "{verb}"?\\
-\\
-Kun muligt, når ingen relationer i øjeblikket bruger den.',
+        'rel_type_delete_confirm' => "Slet relationstypen \"{verb}\"?\\\n\\\nKun muligt, når ingen relationer i øjeblikket bruger den.",
         'rel_type_delete_ok' => 'Slet',
         'save_failed' => 'Kunne ikke gemme',
         'delete_failed' => 'Kunne ikke slette',

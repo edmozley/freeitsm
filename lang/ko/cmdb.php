@@ -560,9 +560,7 @@ return [
         'ai_model_help' => '요약과 제안은 Haiku로 충분히 처리할 수 있습니다.',
         'ai_custom' => '사용자 지정 지침',
         'ai_custom_optional' => '(선택 사항)',
-        'ai_custom_placeholder' => '예: 영국식 영어 철자를 사용합니다.
-회사를 \'BillCorp\'라고 부릅니다.
-속성을 제안할 때는 ITIL 용어를 우선합니다.',
+        'ai_custom_placeholder' => "예: 영국식 영어 철자를 사용합니다.\n회사를 'BillCorp'라고 부릅니다.\n속성을 제안할 때는 ITIL 용어를 우선합니다.",
         'ai_custom_help' => '모든 CMDB AI 프롬프트에 덧붙여집니다. 쉬운 영어로 작성하십시오 — CMDB의 라벨과 동사는 모델에 그대로 전송됩니다.',
         'ai_save' => '저장',
         'ai_test' => '연결 테스트',
@@ -596,9 +594,7 @@ return [
         'class_updated' => '클래스가 업데이트되었습니다',
         'class_deleted' => '클래스가 삭제되었습니다',
         'class_delete_title' => '삭제',
-        'class_delete_confirm' => '"{name}" 클래스를 삭제하시겠습니까?\\
-\\
-해당 클래스의 객체가 없는 경우에만 삭제할 수 있습니다. 속성 정의는 자동으로 제거됩니다.',
+        'class_delete_confirm' => "\"{name}\" 클래스를 삭제하시겠습니까?\\\n\\\n해당 클래스의 객체가 없는 경우에만 삭제할 수 있습니다. 속성 정의는 자동으로 제거됩니다.",
         'class_delete_ok' => '삭제',
         'props_heading' => '이 클래스의 속성',
         'props_modal_title' => '속성 —',
@@ -644,9 +640,7 @@ return [
         'prop_pick_target' => '참조할 대상 클래스를 선택하십시오',
         'prop_add_option' => '드롭다운 옵션을 하나 이상 추가하십시오',
         'prop_delete_title' => '삭제',
-        'prop_delete_confirm' => '"{label}" 속성을 삭제하시겠습니까?\\
-\\
-값을 가진 객체가 없는 경우에만 삭제할 수 있습니다.',
+        'prop_delete_confirm' => "\"{label}\" 속성을 삭제하시겠습니까?\\\n\\\n값을 가진 객체가 없는 경우에만 삭제할 수 있습니다.",
         'prop_delete_ok' => '삭제',
         'rel_type_modal_add' => '관계 유형 추가',
         'rel_type_modal_edit' => '관계 유형 편집',
@@ -676,9 +670,7 @@ return [
         'rel_type_updated' => '업데이트되었습니다',
         'rel_type_deleted' => '삭제되었습니다',
         'rel_type_delete_title' => '삭제',
-        'rel_type_delete_confirm' => '"{verb}" 관계 유형을 삭제하시겠습니까?\\
-\\
-현재 이 유형을 사용하는 관계가 없는 경우에만 삭제할 수 있습니다.',
+        'rel_type_delete_confirm' => "\"{verb}\" 관계 유형을 삭제하시겠습니까?\\\n\\\n현재 이 유형을 사용하는 관계가 없는 경우에만 삭제할 수 있습니다.",
         'rel_type_delete_ok' => '삭제',
         'save_failed' => '저장하지 못했습니다',
         'delete_failed' => '삭제하지 못했습니다',

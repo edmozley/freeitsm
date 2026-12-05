@@ -560,9 +560,7 @@ return [
         'ai_model_help' => 'Haiku swobodnie radzi sobie z podsumowaniami i sugestiami.',
         'ai_custom' => 'Instrukcje niestandardowe',
         'ai_custom_optional' => '(opcjonalnie)',
-        'ai_custom_placeholder' => 'np. Używaj brytyjskiej pisowni angielskiej.
-Odwołuj się do firmy jako „BillCorp”.
-Sugerując właściwości, preferuj terminologię ITIL.',
+        'ai_custom_placeholder' => "np. Używaj brytyjskiej pisowni angielskiej.\nOdwołuj się do firmy jako „BillCorp”.\nSugerując właściwości, preferuj terminologię ITIL.",
         'ai_custom_help' => 'Dołączane do każdego polecenia AI CMDB. Używaj prostego języka — etykiety i czasowniki w CMDB są wysyłane do modelu dosłownie.',
         'ai_save' => 'Zapisz',
         'ai_test' => 'Testuj połączenie',

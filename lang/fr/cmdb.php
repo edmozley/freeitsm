@@ -560,9 +560,7 @@ return [
         'ai_model_help' => 'Haiku gère aisément les résumés et les suggestions.',
         'ai_custom' => 'Instructions personnalisées',
         'ai_custom_optional' => '(facultatif)',
-        'ai_custom_placeholder' => 'p. ex. Utiliser l\'orthographe française standard.
-Désigner l\'entreprise par « BillCorp ».
-Lors de la suggestion de propriétés, privilégier la terminologie ITIL.',
+        'ai_custom_placeholder' => "p. ex. Utiliser l'orthographe française standard.\nDésigner l'entreprise par « BillCorp ».\nLors de la suggestion de propriétés, privilégier la terminologie ITIL.",
         'ai_custom_help' => 'Ajouté à chaque invite IA de la CMDB. Utilisez un langage clair — les étiquettes et les verbes de la CMDB sont transmis au modèle tels quels.',
         'ai_save' => 'Enregistrer',
         'ai_test' => 'Tester la connexion',

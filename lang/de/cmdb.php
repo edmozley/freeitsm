@@ -560,9 +560,7 @@ return [
         'ai_model_help' => 'Haiku bewältigt Zusammenfassungen und Vorschläge problemlos.',
         'ai_custom' => 'Benutzerdefinierte Anweisungen',
         'ai_custom_optional' => '(optional)',
-        'ai_custom_placeholder' => 'z. B. Britische Schreibweisen verwenden.
-Das Unternehmen als \'BillCorp\' bezeichnen.
-Beim Vorschlagen von Eigenschaften ITIL-Terminologie bevorzugen.',
+        'ai_custom_placeholder' => "z. B. Britische Schreibweisen verwenden.\nDas Unternehmen als 'BillCorp' bezeichnen.\nBeim Vorschlagen von Eigenschaften ITIL-Terminologie bevorzugen.",
         'ai_custom_help' => 'Wird an jeden CMDB-KI-Prompt angehängt. Verwenden Sie einfaches Deutsch — Bezeichnungen und Verben in der CMDB werden wortwörtlich an das Modell gesendet.',
         'ai_save' => 'Speichern',
         'ai_test' => 'Verbindung testen',

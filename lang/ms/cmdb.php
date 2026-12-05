@@ -560,9 +560,7 @@ return [
         'ai_model_help' => 'Haiku mengendalikan ringkasan dan cadangan dengan selesa.',
         'ai_custom' => 'Arahan tersuai',
         'ai_custom_optional' => '(pilihan)',
-        'ai_custom_placeholder' => 'cth. Guna ejaan bahasa Inggeris British.
-Rujuk syarikat sebagai \'BillCorp\'.
-Apabila mencadangkan sifat, utamakan istilah ITIL.',
+        'ai_custom_placeholder' => "cth. Guna ejaan bahasa Inggeris British.\nRujuk syarikat sebagai 'BillCorp'.\nApabila mencadangkan sifat, utamakan istilah ITIL.",
         'ai_custom_help' => 'Ditambah pada setiap gesaan AI CMDB. Guna bahasa yang mudah — label dan kata kerja dalam CMDB dihantar kepada model sepertimana adanya.',
         'ai_save' => 'Simpan',
         'ai_test' => 'Uji sambungan',

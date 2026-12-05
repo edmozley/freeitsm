@@ -560,9 +560,7 @@ return [
         'ai_model_help' => 'Haiku håndterer sammendrag og forslag uten problemer.',
         'ai_custom' => 'Egne instruksjoner',
         'ai_custom_optional' => '(valgfritt)',
-        'ai_custom_placeholder' => 'f.eks. Skriv på norsk bokmål.
-Omtal selskapet som \'BillCorp\'.
-Bruk ITIL-terminologi når du foreslår egenskaper.',
+        'ai_custom_placeholder' => "f.eks. Skriv på norsk bokmål.\nOmtal selskapet som 'BillCorp'.\nBruk ITIL-terminologi når du foreslår egenskaper.",
         'ai_custom_help' => 'Legges til i hver AI-forespørsel fra CMDB. Bruk klart språk — etiketter og verb i CMDB-en sendes ordrett til modellen.',
         'ai_save' => 'Lagre',
         'ai_test' => 'Test tilkobling',

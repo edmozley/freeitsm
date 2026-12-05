@@ -560,9 +560,7 @@ return [
         'ai_model_help' => 'Haiku verwerkt samenvattingen en suggesties moeiteloos.',
         'ai_custom' => 'Aangepaste instructies',
         'ai_custom_optional' => '(optioneel)',
-        'ai_custom_placeholder' => 'bijv. Gebruik Britse spelling.
-Verwijs naar het bedrijf als \'BillCorp\'.
-Geef bij het voorstellen van eigenschappen de voorkeur aan ITIL-terminologie.',
+        'ai_custom_placeholder' => "bijv. Gebruik Britse spelling.\nVerwijs naar het bedrijf als 'BillCorp'.\nGeef bij het voorstellen van eigenschappen de voorkeur aan ITIL-terminologie.",
         'ai_custom_help' => 'Toegevoegd aan elke CMDB AI-prompt. Gebruik gewone taal — labels en werkwoorden in de CMDB worden woordelijk naar het model gestuurd.',
         'ai_save' => 'Opslaan',
         'ai_test' => 'Verbinding testen',
