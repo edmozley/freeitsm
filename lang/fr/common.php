@@ -690,7 +690,7 @@ return [
                 'low_stock' => 'Stock bas - il est temps de recommander',
             ],
             'knowledge' => [
-                'review_due' => 'Des articles de connaissance sont à réviser',   // GH #469
+                'review_due' => 'Des articles de connaissance sont à réviser',
             ],
             'catalogue_request' => [
                 'awaiting' => 'Une demande attend votre approbation',
@@ -700,6 +700,9 @@ return [
             ],
             'access' => [
                 'change_failed' => 'Une modification d\'accès a échoué',
+            ],
+            'problem' => [
+                'resolved' => 'Un problème lié à vos tickets a été résolu',
             ],
             'hyperv' => [
                 'collector' => 'Un collecteur Hyper-V demande votre attention',
@@ -767,7 +770,7 @@ return [
                 'low_stock' => 'Un consommable atteint son seuil de réapprovisionnement (les personnes prévenues se choisissent dans Actifs -> Paramètres -> Consommables)',
             ],
             'knowledge' => [
-                'review_due' => 'Des articles de connaissance dont je suis responsable sont à réviser ou en retard (quand les rappels sont activés dans Connaissances -> Paramètres -> Révisions)',   // GH #469
+                'review_due' => 'Des articles de connaissance dont je suis responsable sont à réviser ou en retard (quand les rappels sont activés dans Connaissances -> Paramètres -> Révisions)',
             ],
             'catalogue_request' => [
                 'awaiting' => 'Une demande du catalogue atteint une étape d\'approbation que je tranche (comme approbateur, ou membre de l\'équipe qui approuve)',
@@ -777,6 +780,9 @@ return [
             ],
             'access' => [
                 'change_failed' => 'L\'ajout d\'une personne à un groupe, ou son retrait, échoue pour un service d\'accès (les personnes qui gèrent les services d\'accès, et qui l\'a demandé)',
+            ],
+            'problem' => [
+                'resolved' => 'Un problème est résolu alors que des tickets ouverts que je traite y sont liés (une fois par problème)',
             ],
             'hyperv' => [
                 'collector' => 'Un collecteur Hyper-V cesse de remonter des rapports, ou le stockage d\'un cluster est illisible (personnes qui gèrent les connexions Hyper-V)',

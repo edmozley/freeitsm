@@ -690,7 +690,7 @@ return [
                 'low_stock' => 'Lageret er ved at slippe op - tid til at genbestille',
             ],
             'knowledge' => [
-                'review_due' => 'Vidensartikler skal gennemgås',   // GH #469
+                'review_due' => 'Vidensartikler skal gennemgås',
             ],
             'catalogue_request' => [
                 'awaiting' => 'En forespørgsel venter på din godkendelse',
@@ -700,6 +700,9 @@ return [
             ],
             'access' => [
                 'change_failed' => 'En adgangsændring mislykkedes',
+            ],
+            'problem' => [
+                'resolved' => 'Et problem, der er tilknyttet dine sager, blev løst',
             ],
             'hyperv' => [
                 'collector' => 'En Hyper-V-collector kræver din opmærksomhed',
@@ -767,7 +770,7 @@ return [
                 'low_stock' => 'En forbrugsvare falder til sit genbestillingspunkt (hvem der får besked, vælges under Aktiver -> Indstillinger -> Forbrugsvarer)',
             ],
             'knowledge' => [
-                'review_due' => 'Vidensartikler, jeg ejer, skal gennemgås eller er forfaldne (når påmindelser er slået til i Viden -> Indstillinger -> Gennemgange)',   // GH #469
+                'review_due' => 'Vidensartikler, jeg ejer, skal gennemgås eller er forfaldne (når påmindelser er slået til i Viden -> Indstillinger -> Gennemgange)',
             ],
             'catalogue_request' => [
                 'awaiting' => 'En katalogforespørgsel når et godkendelsestrin, jeg afgør (som dets godkender eller som medlem af det godkendende team)',
@@ -777,6 +780,9 @@ return [
             ],
             'access' => [
                 'change_failed' => 'Det mislykkes at føje en person til en gruppe eller fjerne vedkommende for en adgangstjeneste (dem, der administrerer adgangstjenester, og den, der bad om det)',
+            ],
+            'problem' => [
+                'resolved' => 'Et problem løses, mens åbne sager, jeg arbejder på, er tilknyttet det (én gang pr. problem)',
             ],
             'hyperv' => [
                 'collector' => 'En Hyper-V-collector holder op med at rapportere, eller en clusters lager kan ikke læses (personer, der administrerer Hyper-V-forbindelser)',

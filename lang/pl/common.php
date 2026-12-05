@@ -690,7 +690,7 @@ return [
                 'low_stock' => 'Kończy się zapas - czas zamówić ponownie',
             ],
             'knowledge' => [
-                'review_due' => 'Artykuły wiedzy wymagają przeglądu',   // GH #469
+                'review_due' => 'Artykuły wiedzy wymagają przeglądu',
             ],
             'catalogue_request' => [
                 'awaiting' => 'Wniosek czeka na Twoje zatwierdzenie',
@@ -700,6 +700,9 @@ return [
             ],
             'access' => [
                 'change_failed' => 'Zmiana dostępu nie powiodła się',
+            ],
+            'problem' => [
+                'resolved' => 'Problem powiązany z Twoimi zgłoszeniami został rozwiązany',
             ],
             'hyperv' => [
                 'collector' => 'Kolektor Hyper-V wymaga uwagi',
@@ -767,7 +770,7 @@ return [
                 'low_stock' => 'Materiał eksploatacyjny spada do swojego progu zamówienia (kto dostaje powiadomienie, wybiera się w Zasoby -> Ustawienia -> Materiały eksploatacyjne)',
             ],
             'knowledge' => [
-                'review_due' => 'Artykuły wiedzy, których jestem właścicielem, wymagają przeglądu lub są po terminie (gdy przypomnienia są włączone w Wiedza -> Ustawienia -> Przeglądy)',   // GH #469
+                'review_due' => 'Artykuły wiedzy, których jestem właścicielem, wymagają przeglądu lub są po terminie (gdy przypomnienia są włączone w Wiedza -> Ustawienia -> Przeglądy)',
             ],
             'catalogue_request' => [
                 'awaiting' => 'Wniosek katalogowy dociera do kroku zatwierdzania, o którym decyduję (jako zatwierdzający lub członek zatwierdzającego zespołu)',
@@ -777,6 +780,9 @@ return [
             ],
             'access' => [
                 'change_failed' => 'Dodanie osoby do grupy lub jej usunięcie nie powiodło się w usłudze dostępu (osoby zarządzające usługami dostępu i osoba, która o to poprosiła)',
+            ],
+            'problem' => [
+                'resolved' => 'Problem zostaje rozwiązany, gdy są z nim powiązane otwarte zgłoszenia, nad którymi pracuję (raz na problem)',
             ],
             'hyperv' => [
                 'collector' => 'Kolektor Hyper-V przestaje zgłaszać dane lub nie można odczytać pamięci masowej klastra (osoby zarządzające połączeniami Hyper-V)',

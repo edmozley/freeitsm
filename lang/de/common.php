@@ -701,6 +701,9 @@ return [
             'access' => [
                 'change_failed' => 'Eine Zugriffsänderung ist fehlgeschlagen',
             ],
+            'problem' => [
+                'resolved' => 'Ein Problem, das mit Ihren Tickets verknüpft ist, wurde gelöst',
+            ],
             'hyperv' => [
                 'collector' => 'Ein Hyper-V-Collector braucht Ihre Aufmerksamkeit',
             ],
@@ -777,6 +780,9 @@ return [
             ],
             'access' => [
                 'change_failed' => 'Das Hinzufügen einer Person zu einer Gruppe oder ihr Entfernen schlägt für einen Zugriffsdienst fehl (Personen, die Zugriffsdienste verwalten, und wer es angestoßen hat)',
+            ],
+            'problem' => [
+                'resolved' => 'Ein Problem wird gelöst, während offene Tickets, die ich bearbeite, damit verknüpft sind (einmal pro Problem)',
             ],
             'hyperv' => [
                 'collector' => 'Ein Hyper-V-Collector meldet sich nicht mehr, oder der Speicher eines Clusters kann nicht gelesen werden (Personen, die Hyper-V-Verbindungen verwalten)',
