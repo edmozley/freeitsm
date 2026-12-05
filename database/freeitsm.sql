@@ -231,6 +231,14 @@ CREATE TABLE IF NOT EXISTS `auth_providers` (
     `graph_write_enabled`       TINYINT(1) NOT NULL DEFAULT 0,
     `graph_write_client_id`     VARCHAR(255) NULL,
     `graph_write_client_secret` VARCHAR(500) NULL,
+    -- GH #505 stage 2: Active Directory. Import groups (a filter of their own under the
+    -- group base DN), and change their membership - over LDAPS or StartTLS only, with
+    -- the service account or a separate write account (password encrypted like the bind's).
+    `ldap_import_groups`        TINYINT(1) NOT NULL DEFAULT 0,
+    `ldap_import_group_filter`  VARCHAR(500) NULL,
+    `ldap_write_enabled`        TINYINT(1) NOT NULL DEFAULT 0,
+    `ldap_write_bind_dn`        VARCHAR(255) NULL,
+    `ldap_write_bind_password`  VARCHAR(500) NULL,
     -- Which Entra attribute fills each person field (the ldap_attr_* idea for
     -- Graph). NULL = the default in ESYNC_ATTR_DEFAULTS, includes/entra_sync.php.
     `graph_attr_name`        VARCHAR(128) NULL,
@@ -3265,6 +3273,8 @@ CREATE TABLE IF NOT EXISTS `directory_groups` (
     -- and a role-assignable one. NULL = not read yet.
     `on_prem_synced`      TINYINT(1) NULL,
     `role_assignable`     TINYINT(1) NULL,
+    -- GH #505 stage 2: an Active Directory group's distinguished name - where a write goes.
+    `ldap_dn`             VARCHAR(1000) NULL,
     `last_seen_in_source` DATETIME NULL,
     `created_datetime`    DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_datetime`    DATETIME NULL,

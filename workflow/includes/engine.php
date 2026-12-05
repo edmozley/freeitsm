@@ -157,6 +157,10 @@ class WorkflowEngine
             'catalogue_request.submitted' => 'A catalogue request is submitted for approval',
             'catalogue_request.approved'  => 'A catalogue request is approved',
             'catalogue_request.rejected'  => 'A catalogue request is rejected',
+            // GH #505 stage 2: an access service whose group is changed "through a workflow"
+            // - any system FreeITSM has no connection for. The workflow sends it on
+            // (send_webhook); the other system reports back on POST /access-changes/{id}/result.
+            'access.change_approved'      => 'An access change is approved for another system (an access service set to Workflow)',
             // GH #348: the requester withdrew it while it waited for approval.
             'catalogue_request.cancelled' => 'A catalogue request is cancelled by the requester',
             // GH #160 Part C1: one approval step passed and the request moved on to the next.
@@ -280,7 +284,7 @@ class WorkflowEngine
      * TICKET_TRIGGER_SEGMENTS.
      */
     const TRIGGER_MODULES = [
-        'form' => 'forms', 'catalogue_request' => 'forms',
+        'form' => 'forms', 'catalogue_request' => 'forms', 'access' => 'forms',   // GH #505: access services live in Forms
         'task' => 'tasks', 'task_status' => 'tasks', 'task_priority' => 'tasks', 'task_tag' => 'tasks',
         'change' => 'changes', 'change_status' => 'changes', 'change_type' => 'changes',
         'change_priority' => 'changes', 'change_impact' => 'changes',
@@ -484,6 +488,13 @@ class WorkflowEngine
             ],
             'catalogue_request.rejected' => [
                 'form.id', 'form.name', 'request.id', 'request.comment', 'submission.email',
+            ],
+            // GH #505 stage 2. access_change.report_to is the REST path the other system
+            // posts its result to; person.directory_ids holds each connection's id for them.
+            'access.change_approved' => [
+                'access_change.id', 'access_change.action', 'access_change.service.id', 'access_change.service.name',
+                'access_change.group.name', 'access_change.group.external_id', 'access_change.request_id', 'access_change.report_to',
+                'person.id', 'person.email', 'person.username', 'person.name', 'person.employee_id', 'tenant_id',
             ],
             // GH #348: who was going to decide, as on .submitted, and why it was
             // withdrawn (request.reason; request.comment carries the same text so a

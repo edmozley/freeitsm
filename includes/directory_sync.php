@@ -748,6 +748,25 @@ function directorySyncRun(PDO $conn, array $provider, string $mode = 'live', ?in
         // ---- people who were NOT seen this run -----------------------------
         $counts['deactivated'] = dsyncHandleMissing($conn, $provider, $seenUserIds, $runId, $preview);
 
+        // ---- GH #505 stage 2: groups, for access services -------------------
+        // After the people, so every member just created or moved is matched by DN.
+        // A failure here is said in the run's message and never fails the people import.
+        if (!$preview && !empty($provider['ldap_import_groups'])) {
+            try {
+                require_once __DIR__ . '/access_ldap.php';
+                $gs = ldapImportGroups($conn, $ds, $provider);
+                $message = trim($message . sprintf(' Groups: %d imported, %d members added, %d removed.', $gs['groups'], $gs['added'], $gs['removed']));
+                require_once __DIR__ . '/services/access_services.php';
+                $rc = AccessServicesService::reconcileProvider($conn, $pid);
+                if ($rc['found'] || $rc['gone']) {
+                    $message .= sprintf(' Access services: %d found in the directory, %d removed in the directory.', $rc['found'], $rc['gone']);
+                }
+            } catch (Throwable $e) {
+                $message = trim($message . ' Groups could not be imported: ' . $e->getMessage());
+                error_log('[dsync] provider ' . $pid . ' groups: ' . $e->getMessage());
+            }
+        }
+
     } catch (Throwable $e) {
         $status  = 'failed';
         $message = $e->getMessage();

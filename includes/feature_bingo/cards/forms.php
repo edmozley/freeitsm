@@ -307,6 +307,19 @@ return [
         'check'    => ['rows', 'access_grants', "source IN ('request', 'analyst', 'owner')"],
     ],
     [
+        // GH #505 stage 2: on-premises AD groups (also those synced to Entra), and any other system.
+        'id'       => 'forms.access_ad_workflow',
+        'module'   => 'forms',
+        'tier'     => 'extra',
+        'category' => 'automation',
+        'title'    => 'Access in Active Directory or any system',
+        'what'     => 'An access service changes its group in on-premises Active Directory (groups imported from the LDAP connection, membership changed over LDAPS), or in any other system through a workflow that reports back over REST.',
+        'why'      => 'Groups synced from AD cannot be changed in Entra, and many organisations keep access in Okta, Google or their own tools - the approval now reaches them too, with the same record.',
+        'done'     => 'An access service changes a group in Active Directory or through a workflow.',
+        'link'     => 'forms/help/access-services.php#how',
+        'check'    => ['rows', 'access_service_groups', "method IN ('ldap', 'workflow')"],
+    ],
+    [
         // GH #505: "The access service's owner" as an approval step.
         'id'       => 'forms.access_owner_step',
         'module'   => 'forms',

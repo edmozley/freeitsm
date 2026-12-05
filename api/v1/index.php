@@ -207,7 +207,7 @@ function apiHandleRoot(PDO $conn, array $apiKey, array $params, array $body): vo
             'DELETE /morning-checks/checks/{id}', 'GET /morning-checks/board',
             'GET /morning-checks/results', 'POST /morning-checks/results',
             'GET /morning-checks/results/{id}', 'GET /morning-check-statuses',
-            'GET /forms', 'POST /forms', 'GET /forms/{id}', 'PATCH /forms/{id}', 'DELETE /forms/{id}',
+            'POST /access-changes/{id}/result', 'GET /forms', 'POST /forms', 'GET /forms/{id}', 'PATCH /forms/{id}', 'DELETE /forms/{id}',
             'GET /forms/{id}/versions', 'POST /forms/{id}/versions',
             'GET /forms/{id}/submissions', 'POST /forms/{id}/submissions',
             'GET /forms/{id}/submissions/{submission_id}', 'DELETE /forms/{id}/submissions/{submission_id}',

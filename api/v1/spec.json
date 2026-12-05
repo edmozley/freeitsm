@@ -14673,6 +14673,65 @@
             "section": "Forms",
             "items": [
                 {
+                    "m": "POST",
+                    "p": "\/access-changes\/{id}\/result",
+                    "perm": "access_changes.update",
+                    "s": "Report an access change",
+                    "d": "An access service whose group is changed \"through a workflow\" fires the trigger \"Access change approved\" (GH #505) with the change id and access_change.report_to. The other system - Okta, Google Workspace, an in-house script - reports back here once it has added or removed the person: done finishes the change and the person's access; failed shows the reason on the service and tells the people who look after access. Only a change waiting (or failed, to correct it) takes a report.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The access change id (access_change.id in the trigger)",
+                            "req": true
+                        },
+                        {
+                            "name": "result",
+                            "in": "body",
+                            "desc": "\"done\" or \"failed\"",
+                            "req": true
+                        },
+                        {
+                            "name": "message",
+                            "in": "body",
+                            "desc": "What happened, or why it failed - shown on the service",
+                            "req": false
+                        }
+                    ],
+                    "body": {
+                        "result": "done",
+                        "message": "Added to finance-share in Okta"
+                    },
+                    "section": "Forms",
+                    "slug": "post-access-changes-id-result",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "The other system added the person",
+                                "path": {
+                                    "id": 1
+                                },
+                                "body": {
+                                    "result": "done",
+                                    "message": "Added in Okta"
+                                }
+                            }
+                        ],
+                        "errors": [
+                            {
+                                "code": 409,
+                                "slug": "finished",
+                                "when": "The change is not waiting for a report (already done or cancelled)."
+                            },
+                            {
+                                "code": 409,
+                                "slug": "not_workflow",
+                                "when": "The change is made another way (Entra, Active Directory, by hand)."
+                            }
+                        ]
+                    }
+                },
+                {
                     "m": "GET",
                     "p": "\/forms",
                     "perm": "forms.read",

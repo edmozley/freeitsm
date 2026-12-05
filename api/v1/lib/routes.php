@@ -257,6 +257,7 @@ return [
     ['POST',   '#^/morning-checks/results$#',              ['morning_check_results', 'record'], 'apiMorningCheckResultsRecord'],
     ['GET',    '#^/morning-check-statuses$#',              ['reference', 'read'],             'apiMorningCheckStatusesList'],
 
+    ['POST',   '#^/access-changes/(\d+)/result$#',         ['access_changes', 'update'],      'apiAccessChangeResult'],   // GH #505
     ['GET',    '#^/forms$#',                               ['forms', 'read'],                 'apiFormsList'],
     ['POST',   '#^/forms$#',                               ['forms', 'create'],               'apiFormsCreate'],
     ['GET',    '#^/forms/(\d+)$#',                         ['forms', 'read'],                 'apiFormsGet'],

@@ -17839,6 +17839,11 @@ return array (
     ),
     // GH #441
     'POST /tasks/{id}/clone' => ['$ref' => '#/components/schemas/Task'],
+    // GH #505 stage 2
+    'POST /access-changes/{id}/result' => ['type' => 'object', 'properties' => [
+      'id' => ['type' => 'integer'], 'state' => ['type' => 'string', 'enum' => ['done', 'failed']],
+      'grant_state' => ['type' => 'string', 'description' => "The person's access now: active / removed when done, failed when failed, adding / removing while other groups are still on their way"],
+    ]],
     'GET /tasks/{id}/links' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/TaskLink']],
     'POST /tasks/{id}/links' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/TaskLink']],
     'DELETE /tasks/{id}/links/{link_id}' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/TaskLink']],
@@ -18523,6 +18528,11 @@ return array (
   ),
   'requestBodies' => 
   array (
+    // GH #505 stage 2
+    'POST /access-changes/{id}/result' => ['type' => 'object', 'additionalProperties' => false, 'required' => ['result'], 'properties' => [
+      'result' => ['type' => 'string', 'enum' => ['done', 'failed']],
+      'message' => ['type' => 'string', 'description' => 'What the other system did or why it failed - shown on the access service (up to 900 characters)'],
+    ]],
     // GH #441
     'POST /tasks/{id}/links' => ['type' => 'object', 'additionalProperties' => false, 'required' => ['task_id', 'kind'], 'properties' => [
       'task_id' => ['type' => 'integer', 'description' => 'The other task - in the same company'],

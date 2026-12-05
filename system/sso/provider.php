@@ -68,9 +68,13 @@ $tabs = [
     ['id' => 'signin',     'cap' => null, 'label' => t('system.sso.tab_signin')],
     ['id' => 'import',     'cap' => null, 'label' => t('system.sso.tab_import')],
     ['id' => 'mapping',    'cap' => null, 'label' => t('system.sso.tab_mapping')],
+    // GH #505 stage 2: groups for access services, and changing their membership.
+    ['id' => 'access',     'cap' => null, 'label' => t('system.sso.tab_ldap_access')],
     ['id' => 'history',    'cap' => null, 'label' => t('system.sso.tab_history')],
 ];
-$activeTab = in_array($_GET['tab'] ?? '', ['connection','signin','import','mapping','history'], true)
+require_once '../../includes/access_ldap.php';
+$accessReady = accessLdapColumnsReady($conn);
+$activeTab = in_array($_GET['tab'] ?? '', ['connection','signin','import','mapping','access','history'], true)
     ? $_GET['tab'] : 'connection';
 
 /**
@@ -559,6 +563,40 @@ function v($row, string $k): string { return htmlspecialchars((string)($row[$k] 
             </div>
         </div>
 
+        <!-- ================= Groups & access (GH #505 stage 2) ================= -->
+        <div class="tab-pane<?php echo $activeTab === 'access' ? ' active' : ''; ?>" id="access-pane">
+            <?php if (!$accessReady): ?>
+            <div class="fld"><div class="hint"><?php echo htmlspecialchars(t('system.sso.la_not_ready')); ?></div></div>
+            <?php else: ?>
+            <div class="fld">
+                <div class="hint"><?php echo htmlspecialchars(t('system.sso.la_intro')); ?></div>
+            </div>
+            <div class="fld">
+                <label class="chk"><input type="checkbox" id="laImport"<?php echo !empty($p['ldap_import_groups']) ? ' checked' : ''; ?>> <?php echo htmlspecialchars(t('system.sso.la_import')); ?></label>
+                <div class="hint"><?php echo htmlspecialchars(t('system.sso.la_import_hint')); ?></div>
+                <input type="text" id="laFilter" value="<?php echo v($p, 'ldap_import_group_filter'); ?>" placeholder="(objectClass=group)" style="margin-top:6px;">
+            </div>
+            <div class="fld">
+                <label class="chk"><input type="checkbox" id="laWrite"<?php echo !empty($p['ldap_write_enabled']) ? ' checked' : ''; ?>> <?php echo htmlspecialchars(t('system.sso.la_write')); ?></label>
+                <div class="hint"><?php echo htmlspecialchars(t('system.sso.la_write_hint')); ?></div>
+                <?php if (!in_array($p['ldap_encryption'] ?? '', ['ldaps', 'starttls'], true)): ?>
+                <div class="hint" style="color:var(--warning-text, #92400e);"><?php echo htmlspecialchars(t('system.sso.la_needs_tls')); ?></div>
+                <?php endif; ?>
+            </div>
+            <div class="fld">
+                <label for="laDn"><?php echo htmlspecialchars(t('system.sso.la_account')); ?></label>
+                <div class="hint"><?php echo htmlspecialchars(t('system.sso.la_account_hint')); ?></div>
+                <div class="fld-row">
+                    <input type="text" id="laDn" value="<?php echo v($p, 'ldap_write_bind_dn'); ?>" placeholder="CN=svc-freeitsm-writes,OU=Service,DC=example,DC=com" autocomplete="off">
+                    <input type="password" id="laPw" value="" placeholder="<?php echo htmlspecialchars(!empty($p['ldap_write_bind_password']) ? t('system.sso.la_pw_kept') : t('system.sso.la_pw')); ?>" autocomplete="new-password">
+                </div>
+            </div>
+            <div class="fld">
+                <button class="btn btn-primary" id="laSave" type="button"><?php echo htmlspecialchars(t('common.save')); ?></button>
+            </div>
+            <?php endif; ?>
+        </div>
+
         <!-- ================= History ================= -->
         <!-- ⚠️ Both children are .wide. Without it the wide-screen two-column
              rule applies here too, and a nine-column table does not belong in
@@ -620,8 +658,27 @@ function switchProvTab(id) {
     document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === id));
     document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === id + '-pane'));
     history.replaceState(null, '', '?id=' + PROVIDER_ID + '&tab=' + id);
+    // GH #505: Groups & access saves on its own; the connection's Save would only confuse there.
+    const bar = document.querySelector('.save-bar'); if (bar) bar.style.display = (id === 'access') ? 'none' : '';
     if (id === 'history') loadRuns();
 }
+
+/* GH #505 stage 2: Groups & access - saved on its own (api/system/save_ldap_access.php). */
+if (new URLSearchParams(location.search).get('tab') === 'access') { const b = document.querySelector('.save-bar'); if (b) b.style.display = 'none'; }
+if ($('laSave')) $('laSave').addEventListener('click', async () => {
+    const btn = $('laSave');
+    btn.disabled = true;
+    try {
+        const r = await fetch(API + 'save_ldap_access.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+            provider_id: PROVIDER_ID, ldap_import_groups: $('laImport').checked ? 1 : 0, ldap_import_group_filter: $('laFilter').value.trim(),
+            ldap_write_enabled: $('laWrite').checked ? 1 : 0, ldap_write_bind_dn: $('laDn').value.trim(), ldap_write_bind_password: $('laPw').value }) });
+        const d = await r.json();
+        if (!d.success) { showToast(d.error || 'Save failed', 'error'); return; }
+        $('laPw').value = '';
+        showToast(window.t('common.saved') || 'Saved', 'success');
+    } catch (e) { showToast(String(e.message || e), 'error'); }
+    finally { btn.disabled = false; }
+});
 
 function syncToggle() { $('syncFields').style.display = $('fSyncEnabled').checked ? '' : 'none'; }
 $('fSyncEnabled').addEventListener('change', syncToggle);

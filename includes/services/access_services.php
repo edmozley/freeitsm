@@ -49,7 +49,9 @@ class AccessServicesService
     const DESC_MAX = 1000;
     const GROUPS_MAX = 10;
     /** The ways a group's membership can be changed. Stage 2 adds ldap and workflow. */
-    const METHODS = ['entra', 'manual'];
+    // GH #505 stage 2: 'ldap' (Active Directory, includes/access_ldap.php) and 'workflow'
+    // (the trigger "Access change approved" - any other system - reported back over REST).
+    const METHODS = ['entra', 'ldap', 'workflow', 'manual'];
     const REMOVAL_MODES = ['none', 'owner', 'form'];
     const OWNER_CHANGE_MODES = ['immediate', 'manager'];
     /** States in which a person counts as having the service (or about to). */
@@ -259,7 +261,7 @@ class AccessServicesService
     {
         if (!$serviceIds) return [];
         $flags = self::groupFlagsReady($conn) ? 'dg.on_prem_synced, dg.role_assignable' : 'NULL AS on_prem_synced, NULL AS role_assignable';
-        $writes = accessEntraWriteColumnsReadyLight($conn) ? 'ap.graph_write_enabled' : '0 AS graph_write_enabled';
+        $writes = self::writesSql($conn);
         $st = $conn->prepare(
             "SELECT asg.*, dg.display_name AS group_name, dg.external_id, dg.provider_id, dg.is_active AS group_active,
                     dg.member_count AS group_member_count, dg.group_kind, $flags,
@@ -367,7 +369,7 @@ class AccessServicesService
     {
         try {
             $flags = self::groupFlagsReady($conn) ? 'dg.on_prem_synced, dg.role_assignable' : 'NULL AS on_prem_synced, NULL AS role_assignable';
-            $writes = accessEntraWriteColumnsReadyLight($conn) ? 'ap.graph_write_enabled' : '0 AS graph_write_enabled';
+            $writes = self::writesSql($conn);
             $rows = $conn->query(
                 "SELECT dg.id, dg.display_name, dg.description, dg.group_kind, dg.member_count, dg.is_active, $flags,
                         ap.id AS provider_id, ap.display_name AS provider_name, ap.protocol, $writes
@@ -391,6 +393,18 @@ class AccessServicesService
             'source'         => self::providerSource($g),
             'writes_on'      => (bool)(int)$g['graph_write_enabled'],
         ], $rows);
+    }
+
+    /**
+     * Whether a group's connection may change membership, as one column `graph_write_enabled`:
+     * Entra's write app, or (stage 2) an LDAP connection's "Change group membership".
+     */
+    private static function writesSql(PDO $conn): string
+    {
+        $entra = accessEntraWriteColumnsReadyLight($conn) ? 'ap.graph_write_enabled' : '0';
+        require_once __DIR__ . '/../access_ldap.php';
+        $ldap = accessLdapColumnsReady($conn) ? 'ap.ldap_write_enabled' : '0';
+        return "(CASE WHEN ap.protocol = 'ldap' THEN $ldap ELSE $entra END) AS graph_write_enabled";
     }
 
     /**
@@ -526,6 +540,15 @@ class AccessServicesService
                 if (self::providerSource($dg) !== 'entra') throw new ServiceError('validation', 'invalid_field', 'The group ' . $dg['display_name'] . ' does not come from Entra ID.');
                 $team = null;
                 $label = '';
+            } elseif ($method === 'ldap') {   // GH #505 stage 2
+                if ($dg === null) throw new ServiceError('validation', 'invalid_field', "Group $n: choose the Active Directory group.");
+                if (self::providerSource($dg) !== 'ldap') throw new ServiceError('validation', 'invalid_field', 'The group ' . $dg['display_name'] . ' does not come from Active Directory.');
+                $team = null;
+                $label = '';
+            } elseif ($method === 'workflow') {   // GH #505 stage 2: any other system
+                $team = null;
+                if ($dg === null && $label === '') throw new ServiceError('validation', 'invalid_field', "Group $n: choose the directory group, or name the group in the other system.");
+                if ($dg !== null) $label = '';
             } else {   // manual
                 if ($team === null) throw new ServiceError('validation', 'invalid_field', "Group $n: choose the team that makes the change by hand.");
                 $t = $conn->prepare('SELECT 1 FROM teams WHERE id = ? AND is_active = 1');
@@ -849,6 +872,17 @@ class AccessServicesService
                 if ($r['ok']) self::mirrorMembership($conn, (int)$group['directory_group_id'], (int)$c['user_id'], (string)$c['action']);
                 return self::finishChange($conn, $c, $r['ok'] ? 'done' : 'failed', $r['message'], $r['status'], $r['response']);
             }
+            if ($c['method'] === 'ldap') {   // GH #505 stage 2: Active Directory
+                if ($group['directory_group_id'] === null) return self::finishChange($conn, $c, 'failed', 'No Active Directory group is chosen for this service.');
+                $dg = self::directoryGroupRow($conn, (int)$group['directory_group_id']);
+                if (!$dg) return self::finishChange($conn, $c, 'failed', 'That Active Directory group is no longer in FreeITSM.');
+                $r = accessLdapChange($conn, $dg, (int)$c['user_id'], (string)$c['action']);
+                if ($r['ok']) self::mirrorMembership($conn, (int)$group['directory_group_id'], (int)$c['user_id'], (string)$c['action']);
+                return self::finishChange($conn, $c, $r['ok'] ? 'done' : 'failed', $r['message'], $r['status'], $r['response']);
+            }
+            if ($c['method'] === 'workflow') {   // GH #505 stage 2: any other system
+                return self::startWorkflow($conn, $c, $group);
+            }
             if ($c['method'] === 'manual') {
                 return self::startTask($conn, $c, $group);
             }
@@ -864,6 +898,8 @@ class AccessServicesService
     private static function directoryGroupRow(PDO $conn, int $id): ?array
     {
         $flags = self::groupFlagsReady($conn) ? ', on_prem_synced, role_assignable' : '';
+        require_once __DIR__ . '/../access_ldap.php';
+        if (accessLdapColumnsReady($conn)) $flags .= ', ldap_dn';
         $st = $conn->prepare("SELECT id, provider_id, external_id, display_name, is_active$flags FROM directory_groups WHERE id = ?");
         $st->execute([$id]);
         return $st->fetch(PDO::FETCH_ASSOC) ?: null;
@@ -916,6 +952,96 @@ class AccessServicesService
         $conn->prepare("UPDATE access_changes SET state = 'waiting', task_id = ?, message = ? WHERE id = ?")
              ->execute([$taskId, $teamOk ? 'Waiting on ' . $group['team_name'] . '.' : 'Its team is no longer active, so nobody is assigned the task.', (int)$c['id']]);
         return 'waiting';
+    }
+
+    /**
+     * "Workflow" (GH #505 stage 2): fire the trigger "Access change approved" with everything
+     * the other system needs, and wait. A workflow sends it on (send_webhook, with its
+     * retries); the far end reports back with POST /access-changes/{id}/result. No workflow
+     * listening is a failure said at once, never a change waiting for ever.
+     */
+    private static function startWorkflow(PDO $conn, array $c, array $group): string
+    {
+        $u = $conn->prepare('SELECT id, email, username, display_name, preferred_name, employee_id FROM users WHERE id = ?');
+        $u->execute([(int)$c['user_id']]);
+        $person = $u->fetch(PDO::FETCH_ASSOC) ?: ['id' => (int)$c['user_id']];
+        $refs = [];
+        try {
+            $r = $conn->prepare('SELECT provider_id, source_ref FROM user_sso_identities WHERE user_id = ? AND source_ref IS NOT NULL');
+            $r->execute([(int)$c['user_id']]);
+            foreach ($r->fetchAll(PDO::FETCH_ASSOC) as $x) $refs[(string)$x['provider_id']] = $x['source_ref'];
+        } catch (Throwable $e) { /* none */ }
+        $payload = [
+            'access_change' => [
+                'id'         => (int)$c['id'],
+                'action'     => (string)$c['action'],
+                'service'    => ['id' => (int)$c['service_id'], 'name' => (string)$c['service_name']],
+                'group'      => ['name' => (string)$group['display'], 'directory_group_id' => $group['directory_group_id'],
+                                 'external_id' => $group['directory_group_id'] !== null ? (string)(self::directoryGroupRow($conn, (int)$group['directory_group_id'])['external_id'] ?? '') : null],
+                'request_id' => $c['submission_id'] !== null ? (int)$c['submission_id'] : null,
+                'report_to'  => '/api/v1/access-changes/' . (int)$c['id'] . '/result',
+            ],
+            'person' => [
+                'id' => (int)$person['id'], 'email' => $person['email'] ?? null, 'username' => $person['username'] ?? null,
+                'name' => (string)(($person['preferred_name'] ?? '') ?: ($person['display_name'] ?? '')), 'employee_id' => $person['employee_id'] ?? null,
+                'directory_ids' => (object)$refs,
+            ],
+            // The record a company-scoped workflow is matched by (workflowEventRecordTables()).
+            'access_service' => ['id' => (int)$c['service_id'], 'name' => (string)$c['service_name']],
+            'tenant_id' => (int)$c['tenant_id'],
+        ];
+        require_once dirname(__DIR__, 2) . '/workflow/includes/engine.php';
+        // Checked first, so a change nobody will carry out is said at once and no event fires.
+        if (!self::workflowListening($conn)) {
+            return self::finishChange($conn, $c, 'failed', 'No active workflow starts on "Access change approved", so nothing will tell the other system. Make one under Workflows, then press Try again.');
+        }
+        // Waiting BEFORE the event: a workflow may report back at once (REST), and its
+        // report must find the change waiting.
+        $conn->prepare("UPDATE access_changes SET state = 'waiting', message = ? WHERE id = ?")
+             ->execute(['Waiting for the other system to report back.', (int)$c['id']]);
+        try {
+            WorkflowEngine::dispatch('access.change_approved', $payload);
+        } catch (Throwable $e) {
+            error_log('[access] workflow dispatch ' . (int)$c['id'] . ': ' . $e->getMessage());
+            return self::finishChange($conn, $c, 'failed', 'The workflow could not be started: ' . $e->getMessage());
+        }
+        return 'waiting';
+    }
+
+    /** Is there an active workflow on the trigger "Access change approved"? */
+    private static function workflowListening(PDO $conn): bool
+    {
+        try {
+            return (bool)$conn->query("SELECT 1 FROM workflows WHERE is_active = 1 AND trigger_event = 'access.change_approved' LIMIT 1")->fetchColumn();
+        } catch (Throwable $e) {
+            return false;
+        }
+    }
+
+    /**
+     * The other system reports how a Workflow change went (POST /access-changes/{id}/result).
+     * Only a change that is waiting (or failed, to correct it) takes a report.
+     *
+     * @param string $result  'done' | 'failed'
+     */
+    public static function reportResult(PDO $conn, ActorContext $actor, int $changeId, string $result, string $message = ''): array
+    {
+        $c = self::changeFor($conn, $actor, $changeId);
+        if ($c['method'] !== 'workflow') throw new ServiceError('conflict', 'not_workflow', 'Only a change made through a workflow takes a report.');
+        if (!in_array($c['state'], ['waiting', 'failed'], true)) throw new ServiceError('conflict', 'finished', 'This change is not waiting for a report.');
+        if (!in_array($result, ['done', 'failed'], true)) throw new ServiceError('validation', 'invalid_field', "result must be 'done' or 'failed'.");
+        $message = mb_substr(trim($message), 0, 900);
+        $st = $conn->prepare("SELECT c.*, s.name AS service_name, s.tenant_id FROM access_changes c JOIN access_services s ON s.id = c.service_id WHERE c.id = ?");
+        $st->execute([$changeId]);
+        $full = $st->fetch(PDO::FETCH_ASSOC);
+        if ($result === 'done') {
+            self::finishChange($conn, $full, 'done', 'Reported done by the other system' . ($message !== '' ? ": $message" : '.'));
+            self::afterManualDone($conn, $c);
+        } else {
+            self::finishChange($conn, $full, 'failed', 'The other system reported a failure' . ($message !== '' ? ": $message" : '.'));
+        }
+        $grant = self::settleGrant($conn, (int)$c['grant_id']);
+        return ['id' => $changeId, 'state' => $result, 'grant_state' => $grant];
     }
 
     /** Record how a change ended; on failure, tell the people who look after access. */
