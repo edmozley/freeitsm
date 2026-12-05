@@ -375,6 +375,8 @@ function analystReferenceRegistry(): array {
         ['calendar_events', 'created_by', 'history'],
         ['calendar_connections', 'created_by', 'history'],
         ['system_logs', 'analyst_id', 'history'],
+        ['record_bin', 'deleted_by_id', 'history'],    // GH #530: who deleted a record into the bin
+        ['record_bin', 'restored_by_id', 'history'],   // ...and who put it back
         ['lms_courses', 'created_by_id', 'history'],
         ['lms_learning_groups', 'created_by_id', 'history'],
         ['lms_progress', 'analyst_id', 'history'],

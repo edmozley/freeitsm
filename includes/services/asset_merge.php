@@ -71,6 +71,8 @@ final class AssetMergeService
         ['asset_protected_fields',     'asset_id',           'unique', ['field_name']],
         ['asset_field_not_applicable', 'asset_id',           'unique', ['field_key']],   // GH #404: a Not applicable mark follows the merge
         ['asset_ci_links',             'asset_id',           'ci_links'],
+        // GH #437: licence seats given to the device - and their history - follow it.
+        ['software_licence_assignments', 'asset_id',         'move'],
     ];
 
     /** References that are not an asset_id column: handled in polymorphic(). */

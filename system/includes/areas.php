@@ -556,6 +556,8 @@ function systemAreaIcon($key) {
         // A laptop with a "not in" bar: Assets whose Intune device is left out (GH #512).
         'intune_left_out' => '<rect x="2" y="4" width="14" height="10" rx="1.5"></rect><path d="M1 17h16"></path><circle cx="19" cy="12" r="3.5"></circle><path d="M16.5 14.5l5-5"></path>',
         'intune_mismatch' => '<rect x="2" y="4" width="14" height="10" rx="1.5"></rect><path d="M1 17h16"></path><circle cx="19.5" cy="9" r="2"></circle><path d="M16.5 18a3 3 0 0 1 6 0"></path>',
+        // A bin with an arrow back: Delete records, under Maintenance (GH #530).
+        'delete_records' => '<path d="M3 6h18"></path><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path><path d="M10 14l2-2 2 2"></path><path d="M12 12v5"></path>',
         // A folder with a padlock: Deleted folders kept, under Maintenance (GH #293).
         'files_held'  => '<path d="M14 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2v3"></path><rect x="15" y="15" width="7" height="6" rx="1"></rect><path d="M16.5 15v-2a2 2 0 0 1 4 0v2"></path>',
         'orphaned'    => '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line>',

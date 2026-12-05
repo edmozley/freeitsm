@@ -661,6 +661,16 @@ function getHelpTopics() {
             ],
             'terms' => 'custom fields field extra attributes company companies people person erp crm api required dropdown',
         ],
+        'delete-records' => [
+            'hero' => 'Delete records',
+            'sub'  => 'Remove an asset or a person made by mistake or in testing - after seeing everything that depends on it - into a bin you can restore from.',
+            'sections' => [
+                ['id' => 'overview', 'label' => 'Overview'],
+                ['id' => 'retire',   'label' => 'Retire, or delete'],
+                ['id' => 'bin',      'label' => 'The bin, and Restore'],
+            ],
+            'terms' => 'delete remove record mistake test data cleanup asset person people user imported bin restore retire dependencies purge',
+        ],
         'files-held' => [
             'hero' => 'Deleted folders kept',
             'sub'  => 'The Files recycle bin only deletes a folder for good when whoever deleted it could have deleted all of it. The rest are kept, past their date, and listed here with what to do.',

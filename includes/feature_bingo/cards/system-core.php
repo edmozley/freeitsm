@@ -1226,4 +1226,17 @@ return [
         'link'     => 'system/preferences/',
         'check'    => ['rows', 'user_preferences', "preference_key = 'remember_module_section' AND preference_value = 'on'"],
     ],
+    [
+        // GH #530, @bbieganski; the bin was Ed's idea.
+        'id'       => 'system.delete_records',
+        'module'   => 'system',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'Delete records, with a way back',
+        'what'     => 'System -> Maintenance -> Delete records: an asset or a person made by mistake shows everything that depends on it, is retired or deleted with its name typed, and waits in a bin of its own - with everything its delete removed or cleared - to be restored.',
+        'why'      => 'Test data and mistakes come out without anyone editing the database by hand, the effect is seen before it happens, and a wrong delete is put right in one click.',
+        'done'     => 'A record has been deleted into the bin.',
+        'link'     => 'system/delete-records/',
+        'check'    => ['rows', 'record_bin'],
+    ],
 ];

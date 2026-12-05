@@ -7658,6 +7658,22 @@ return [
         'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'is_demo'          => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
+    // GH #530: the Delete records bin - a snapshot of each deleted record and every row its
+    // delete removed or cleared, for Restore. includes/record_delete.php.
+    'record_bin' => [
+        'id'                => 'INT NOT NULL AUTO_INCREMENT',
+        'record_type'       => 'VARCHAR(20) NOT NULL',
+        'record_id'         => 'INT NOT NULL',
+        'record_name'       => 'VARCHAR(255) NULL',
+        'tenant_id'         => 'INT NULL',
+        'snapshot'          => 'LONGTEXT NULL',
+        'rows_touched'      => 'INT NOT NULL DEFAULT 0',
+        'deleted_by_id'     => 'INT NULL',
+        'deleted_datetime'  => 'DATETIME NOT NULL',
+        'restored_by_id'    => 'INT NULL',
+        'restored_datetime' => 'DATETIME NULL',
+        'purged_datetime'   => 'DATETIME NULL',
+    ],
     // GH #441 stage 2: saved boards - a name, which statuses are its columns, and its filter.
     'task_boards' => [
         'id'               => 'INT NOT NULL AUTO_INCREMENT',

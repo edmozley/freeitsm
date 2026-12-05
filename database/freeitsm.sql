@@ -11616,6 +11616,28 @@ CREATE TABLE IF NOT EXISTS `task_boards` (
     KEY `idx_task_boards_owner` (`owner_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- GH #530: the Delete records bin (System -> Maintenance -> Delete records). One row per
+-- delete: the record and every row its delete removed or cleared, as JSON in snapshot,
+-- so Restore can put it all back. snapshot is NULL once restored or purged (after
+-- record_bin_days); the row stays as the record of the delete. includes/record_delete.php
+CREATE TABLE IF NOT EXISTS `record_bin` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `record_type`       VARCHAR(20) NOT NULL,
+    `record_id`         INT NOT NULL,
+    `record_name`       VARCHAR(255) NULL,
+    `tenant_id`         INT NULL,
+    `snapshot`          LONGTEXT NULL,
+    `rows_touched`      INT NOT NULL DEFAULT 0,
+    `deleted_by_id`     INT NULL,
+    `deleted_datetime`  DATETIME NOT NULL,
+    `restored_by_id`    INT NULL,
+    `restored_datetime` DATETIME NULL,
+    `purged_datetime`   DATETIME NULL,
+    PRIMARY KEY (`id`),
+    KEY `idx_record_bin_record` (`record_type`, `record_id`),
+    KEY `idx_record_bin_deleted` (`deleted_datetime`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- GH #441: links between tasks - kind relates | duplicates | clones | causes, read
 -- from both ends (task_id "duplicates" other_task_id; the other end "is duplicated
 -- by"). "Waits for / blocks" stays in task_dependencies, "parent / child" is subtasks.

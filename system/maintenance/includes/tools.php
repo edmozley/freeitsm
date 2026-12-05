@@ -91,6 +91,16 @@ function getMaintenanceTools(): array
             'keywords' => 'system.landing.files_held_keywords',
             'count'    => 'maintenanceCountFilesHeld',
         ],
+        // Delete records (GH #530): an asset or a person made by mistake, after seeing
+        // everything that depends on it, into a bin of its own. No count: nothing is
+        // "left behind" until somebody picks a record.
+        [
+            'url'      => 'delete-records/',
+            'icon'     => 'delete_records',
+            'title'    => 'system.landing.delete_records_title',
+            'desc'     => 'system.landing.delete_records_desc',
+            'keywords' => 'system.landing.delete_records_keywords',
+        ],
     ];
 }
 
