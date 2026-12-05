@@ -16,6 +16,10 @@ let currentArticle = null;
 let articleEditor = null;
 let searchTimeout = null;
 let activeTagFilters = [];
+// GH #477: a search or tag filter is a question about the whole knowledge base - its
+// answer is a ranked list, not a pruned tree. The words to highlight come from the server.
+let kbQueryActive = false;
+let kbSearchTerms = [];
 let isRecycleBinView = false;
 
 // Folders. `activeFolder` is '' for every article, 'root' for the ones filed
@@ -2127,6 +2131,8 @@ async function loadArticles(search = '', tagIds = []) {
         if (data.success) {
             articles = data.articles;
             kbArticlesLoaded = true;
+            kbQueryActive = !!search || tagIds.length > 0;   // GH #477
+            kbSearchTerms = data.terms || [];
             renderArticleList();
         } else {
             articleList.innerHTML = '<div class="no-results">' + escapeHtml(window.t('knowledge.list.error_loading')) + '</div>';
@@ -2592,6 +2598,13 @@ function renderArticleList() {
     // HIGHLIGHT is a class applied afterwards - so without this, changing view
     // or searching left the ticks on and the highlighting off, which reads as a
     // half-selected list.
+    // GH #477: searching or filtering by tag shows the same result list in every layout.
+    if (kbQueryActive) {
+        container.className = 'article-list kb-layout-results';
+        container.innerHTML = kbRenderResults();
+        kbRenderSelection();
+        return;
+    }
     if (kbLayout === 'tree') {
         container.innerHTML = renderTreeLayout();
         kbRenderSelection();
@@ -2659,6 +2672,87 @@ function renderArticleList() {
         </div>
     `).join('');
     kbRenderSelection();
+}
+
+/**
+ * GH #477: the answer to a search or a tag filter - one row per article, best match
+ * first (the server ranks: title hits above body hits), each with its folder path,
+ * tags, date and the text around the hit with the words highlighted. The active
+ * tags are chips that can be removed; tags and words combine.
+ */
+function kbRenderResults() {
+    const chips = activeTagFilters.map(id => {
+        const tg = tags.find(t => Number(t.id) === Number(id));
+        return `<span class="kb-filter-chip">🏷 ${escapeHtml(tg ? tg.name : String(id))}
+            <button type="button" onclick="toggleTagFilter(${Number(id)})" title="${escapeHtml(window.t('knowledge.results.remove_tag'))}" aria-label="${escapeHtml(window.t('knowledge.results.remove_tag'))}">&times;</button></span>`;
+    }).join('');
+    const head = chips ? `<div class="kb-filter-chips">${chips}</div>` : '';
+    if (!articles.length) {
+        return head + `<div class="no-results">${escapeHtml(window.t('knowledge.results.none'))}</div>`;
+    }
+    return head + articles.map(article => `
+        <div class="kb-result article-card" onclick="kbRowClick(event, ${article.id})" data-article="${article.id}"
+             oncontextmenu="kbContextMenu(event, 'article', ${article.id}, ${jsAttr(article.title)})">
+            ${kbSelectBox(article.id)}
+            <div class="kb-result-title">${kbMark(article.title)}${Number(article.is_published) === 0 ? ' <span class="kb-draft-badge">' + escapeHtml(window.t('knowledge.detail.draft')) + '</span>' : ''}${kbStateBadges(article)}</div>
+            <div class="kb-result-meta">${kbFolderLabel(article, true)}<span class="kb-card-date">${formatDate(article.modified_datetime)}</span></div>
+            <div class="kb-result-excerpt">${kbMark(article.excerpt || article.preview || '')}</div>
+            <div class="article-card-tags">${renderCardTags(article)}</div>
+        </div>`).join('');
+}
+
+/**
+ * Escape text and wrap the search words in <mark>. Split on the RAW text and escape
+ * each piece - marking already-escaped HTML could cut through an entity (&amp;).
+ */
+function kbMark(text) {
+    text = String(text == null ? '' : text);
+    const words = (kbSearchTerms || []).map(w => String(w).replace(/\*+$/, '')).filter(w => w.length > 1);
+    if (!words.length) return escapeHtml(text);
+    const re = new RegExp('(' + words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'giu');
+    return text.split(re).map((part, i) => i % 2 ? '<mark class="kb-hit">' + escapeHtml(part) + '</mark>' : escapeHtml(part)).join('');
+}
+
+
+/**
+ * GH #477: an article opened from search results shows the search words highlighted,
+ * with a button above the text to hide (and show) them again. Text nodes only, so no
+ * markup is touched; run again after every render.
+ */
+let kbHighlightOn = true;
+function kbHighlightArticle() {
+    const body = document.querySelector('#articleContent .article-content-body');
+    if (!body) return;
+    body.querySelectorAll('mark.kb-hit').forEach(m => m.replaceWith(document.createTextNode(m.textContent)));
+    body.normalize();
+    const old = document.getElementById('kbHitToggle');
+    if (old) old.remove();
+    const words = (kbSearchTerms || []).map(w => String(w).replace(/\*+$/, '')).filter(w => w.length > 1);
+    if (!kbQueryActive || !words.length) return;
+    if (kbHighlightOn) {
+        const re = new RegExp('(' + words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'giu');
+        const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        // TRAP: a /g regex keeps lastIndex between test() calls - reset it per node or matches are skipped.
+        while (walker.nextNode()) { re.lastIndex = 0; if (re.test(walker.currentNode.nodeValue)) nodes.push(walker.currentNode); }
+        nodes.forEach(node => {
+            re.lastIndex = 0;
+            const frag = document.createDocumentFragment();
+            node.nodeValue.split(re).forEach((part, i) => {
+                if (!part) return;
+                if (i % 2) { const m = document.createElement('mark'); m.className = 'kb-hit'; m.textContent = part; frag.appendChild(m); }
+                else frag.appendChild(document.createTextNode(part));
+            });
+            node.replaceWith(frag);
+        });
+    }
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'kbHitToggle';
+    btn.className = 'kb-hit-toggle';
+    btn.textContent = window.t(kbHighlightOn ? 'knowledge.results.hide_highlights' : 'knowledge.results.show_highlights');
+    btn.onclick = () => { kbHighlightOn = !kbHighlightOn; kbHighlightArticle(); };
+    body.before(btn);
 }
 
 // Debounced search
@@ -2791,6 +2885,7 @@ function renderArticleDetail() {
     if (typeof Prism !== 'undefined') {
         Prism.highlightAll();
     }
+    kbHighlightArticle();   // GH #477: the search words, highlighted, with a way to turn it off
 
     // Attached documents (discussion #76) — the manuals, procedures and PDFs the
     // feature request asked for. Mounted rather than re-pointed because this

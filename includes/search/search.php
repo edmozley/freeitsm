@@ -412,3 +412,43 @@ function searchSnippet(string $body, array $parsed, int $len = 220): string {
     if ($at + $len < mb_strlen($body, 'UTF-8')) $out = rtrim($out) . '…';
     return $out;
 }
+
+/**
+ * Rank Knowledge articles for Knowledge's own search box (GH #477).
+ *
+ * Knowledge's list used to search with `title LIKE ? OR body LIKE ?` on the whole
+ * input as one string, ordered by date: two words matched only side by side and in
+ * that order, a title hit sat below a passing mention, and a word that only
+ * appeared inside the article's HTML matched too. The articles are already in the
+ * corpus as text (searchIndexArticle()), so the ranking comes from here, the one
+ * place a search query is written.
+ *
+ * Returned as a JOIN for the caller's own query rather than a list of ids, so
+ * Knowledge's visibility clause (knowledgeVisibilitySql()) stays INSIDE the same
+ * query - rule 1 above: never filter a ranked list afterwards.
+ *
+ *   [$join, $params, $parsed] = searchKnowledgeRankJoin($conn, $raw, 'a');
+ *   ... FROM knowledge_articles a $join WHERE ... ORDER BY kr.title_score DESC, kr.score DESC
+ *
+ * The join exposes kr.title_score (the words in the title), kr.score (title and
+ * body) and kr.kb_text (the indexed text, for searchSnippet()). Returns null when
+ * the corpus is not ready or nothing searchable is left of the input - the caller
+ * then falls back to its old LIKE search, so a search never goes blank.
+ *
+ * @param string $alias  the caller's alias for knowledge_articles
+ * @return array{0:string,1:array,2:array}|null  join SQL, its params, searchParseQuery()'s result
+ */
+function searchKnowledgeRankJoin(PDO $conn, string $rawQuery, string $alias = 'a'): ?array {
+    if (!searchCorpusReady($conn)) return null;
+    $parsed = searchParseQuery($rawQuery, searchMinTokenSize($conn));
+    if ($parsed['expr'] === '' || ($parsed['terms'] === [] && $parsed['phrases'] === [])) return null;
+    $alias = preg_replace('/[^a-z_]/i', '', $alias) ?: 'a';
+    $join = " JOIN (SELECT sd.source_id AS kb_id,
+                           MATCH(sd.title) AGAINST (? IN BOOLEAN MODE) AS title_score,
+                           MATCH(sd.title, sd.body) AGAINST (? IN BOOLEAN MODE) AS score,
+                           sd.body AS kb_text
+                      FROM search_documents sd
+                     WHERE sd.source_type = ?
+                       AND MATCH(sd.title, sd.body) AGAINST (? IN BOOLEAN MODE)) kr ON kr.kb_id = $alias.id";
+    return [$join, [$parsed['expr'], $parsed['expr'], SEARCH_SOURCE_KB_ARTICLE, $parsed['expr']], $parsed];
+}

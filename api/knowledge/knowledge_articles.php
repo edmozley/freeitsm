@@ -38,6 +38,16 @@ if (isset($_GET['limit'])) {
 try {
     $conn = connectToDatabase();
 
+    // GH #477: a search is ranked by the full-text corpus (includes/search/search.php):
+    // any word order, title hits first, text not markup. The ranking is a JOIN so the
+    // visibility clause below stays inside the same query. null = corpus not ready or
+    // nothing searchable in the input - the old LIKE search then answers instead.
+    $rank = null;
+    if ($search !== '') {
+        require_once '../../includes/search/search.php';
+        $rank = searchKnowledgeRankJoin($conn, $search, 'a');
+    }
+
     // LEFT JOIN (not INNER) so articles authored by a since-deleted analyst
     // still show up — otherwise they vanish from the list but stay counted in
     // the tag sidebar, causing the count mismatch reported in #391.
@@ -55,10 +65,12 @@ try {
                    LEFT(a.body, 300) as preview, CHAR_LENGTH(a.body) > 300 AS preview_cut,
                    COALESCE(an.full_name, '(deleted analyst)') as author_name,
                    ow.full_name AS owner_name,
-                   " . knowledgeReviewStateSql('a') . " AS review_state
+                   " . knowledgeReviewStateSql('a') . " AS review_state"
+          . ($rank ? ", kr.title_score, kr.score, kr.kb_text" : '') . "
             FROM knowledge_articles a
             LEFT JOIN analysts an ON an.id = a.author_id
-            LEFT JOIN analysts ow ON ow.id = a.owner_id
+            LEFT JOIN analysts ow ON ow.id = a.owner_id"
+          . ($rank ? $rank[0] : '') . "
             WHERE 1=1";
 
     // Everything a reader is allowed to see, in one clause: lifecycle, company,
@@ -67,6 +79,7 @@ try {
     $viewer = KnowledgeViewer::forAnalyst($conn, (int)$_SESSION['analyst_id']);
     [$visSql, $params] = knowledgeVisibilitySql($conn, $viewer, 'a', ['lifecycle' => 'unarchived']);
     $sql .= $visSql;
+    if ($rank) $params = array_merge($rank[1], $params);   // the JOIN's placeholders come first
 
     // Folder filter. 'root' means the articles filed nowhere — the folder that
     // is not a row — which is distinct from "no filter at all", so it needs its
@@ -90,8 +103,8 @@ try {
         $params[] = (int)$folder;
     }
 
-    // Search filter
-    if (!empty($search)) {
+    // Search filter - only when the corpus could not rank it (GH #477).
+    if (!empty($search) && !$rank) {
         $sql .= " AND (a.title LIKE ? OR a.body LIKE ?)";
         $params[] = '%' . $search . '%';
         $params[] = '%' . $search . '%';
@@ -104,7 +117,7 @@ try {
         $params = array_merge($params, $tagIds);
     }
 
-    $sql .= " ORDER BY a.modified_datetime DESC";
+    $sql .= $rank ? " ORDER BY kr.title_score DESC, kr.score DESC, a.modified_datetime DESC" : " ORDER BY a.modified_datetime DESC";
     if ($limit !== null) $sql .= " LIMIT " . $limit;
 
     $stmt = $conn->prepare($sql);
@@ -119,11 +132,29 @@ try {
         // Plain text, entities decoded (PR #255); knowledge.js escapes it on render.
         $article['preview'] = knowledgeArticlePreview($article['preview'], 300, (bool) $article['preview_cut']);
         unset($article['preview_cut']);
+        // GH #477: the text around the first hit, from the indexed text (never markup).
+        if ($rank) {
+            $article['excerpt'] = searchSnippet((string)$article['kb_text'], $rank[2], 220);
+            $article['title_hit'] = (float)$article['title_score'] > 0;
+            unset($article['kb_text'], $article['title_score'], $article['score']);
+        }
+    }
+    unset($article);
+
+    // GH #477: the words to highlight - the parsed terms and phrases when ranked, else the
+    // words typed. A highlight is only a highlight: knowledge.js escapes before marking.
+    $terms = [];
+    if ($rank) {
+        $terms = array_values(array_unique(array_merge($rank[2]['phrases'] ?? [], $rank[2]['terms'] ?? [])));
+    } elseif ($search !== '') {
+        $terms = array_values(array_filter(preg_split('/\s+/u', $search), fn($w) => mb_strlen($w) > 1));
     }
 
     echo json_encode([
         'success' => true,
-        'articles' => $articles
+        'articles' => $articles,
+        'ranked' => (bool)$rank,
+        'terms' => $terms,
     ]);
 
 } catch (Exception $e) {

@@ -49,6 +49,14 @@ return [
         'resize_hint'        => 'Drag to resize, or use the Left and Right arrow keys',
     ],
 
+    // GH #477: search and tag results - one ranked list.
+    'results' => [
+        'none'       => 'Nothing found. Try other words, or remove a tag.',
+        'remove_tag' => 'Remove this tag from the filter',
+        'hide_highlights' => 'Hide highlights',
+        'show_highlights' => 'Show highlights',
+    ],
+
     'list' => [
         'heading'      => 'Knowledge Articles',
         'recycle_bin'  => 'Recycle Bin',
@@ -968,6 +976,8 @@ return [
         'search_heading' => 'Search & navigation',
         'search_intro'   => 'Finding the right article quickly is the difference between a knowledge base people actually use and one they ignore. The Knowledge module offers multiple ways to find what you need.',
         'search_field1'  => "<strong>Full-text search</strong> &mdash; the search box in the sidebar searches across article titles and body content as you type. Results update in real time with a short debounce so it doesn't fire on every keystroke.",
+        // GH #477
+        'search_ranked'  => '<strong>Results as one ranked list</strong> &mdash; while a search or a tag filter is on, every layout shows the same list instead of the folder tree: best matches first (a word in the title ranks above a passing mention), each with its folder path, tags, date and the text around the hit, the words highlighted. The words can be in any order, and only the text counts, not the page&rsquo;s formatting. The tags you picked show as chips above the list - &times; removes one. Open a result and the words are highlighted in the article too; <em>Hide highlights</em> turns that off.',
         'search_field2'  => '<strong>Tag filtering</strong> &mdash; the sidebar lists all available tags. Click one or more tags to filter the article list to only those articles that carry the selected tags. This is a powerful way to browse by topic.',
         'search_field3'  => '<strong>Combined search + tags</strong> &mdash; search and tag filters work together. Select a tag to narrow the scope, then type a search term to find specific content within that tag group.',
         // GH #463
