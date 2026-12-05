@@ -1931,6 +1931,13 @@ return [
             'ai_mode_deflect' => 'Hanya naikkan tiket jika dieskalasi (pesong)',
             'ai_offer_agent' => 'Benarkan pelawat meminta ejen langsung',
             'ai_offer_email' => 'Benarkan pelawat menaikkan tiket melalui e-mel (ringkasan + log sembang penuh dilampirkan)',
+            'ai_max_replies' => 'Jawapan AI sebelum menawarkan seseorang',
+            'ai_max_replies_help' => 'Selepas sebanyak ini jawapan, AI berhenti dan menawarkan seseorang sebagai ganti; apa sahaja yang pelawat tulis seterusnya akan menyerahkan mereka. 0 bermaksud tiada had (seperti sebelum ini). 3 sesuai untuk kebanyakan pasukan.',
+            'agent_name_mode' => 'Balasan penganalisis menunjukkan',
+            'agent_name_first' => 'Nama pertama mereka',
+            'agent_name_full' => 'Nama penuh mereka',
+            'agent_name_widget' => 'Nama widget',
+            'agent_name_help' => 'Balasan pertama juga memberitahu pelawat bahawa penganalisis telah menyertai sembang, dan selepas itu AI tidak berkata apa-apa lagi.',
         ],
         'oauth' => [
             'success_title' => 'Pengesahan berjaya!',

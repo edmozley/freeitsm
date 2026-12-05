@@ -2008,6 +2008,13 @@ return [
             'ai_mode_deflect' => 'Chỉ tạo phiếu khi được chuyển lên (giảm tải)',
             'ai_offer_agent' => 'Cho phép khách truy cập yêu cầu gặp nhân viên trực tiếp',
             'ai_offer_email' => 'Cho phép khách truy cập tạo phiếu qua email (kèm bản tóm tắt + toàn bộ nhật ký chat)',
+            'ai_max_replies' => 'Số câu trả lời của AI trước khi đề nghị gặp người',
+            'ai_max_replies_help' => 'Sau chừng này câu trả lời, AI dừng lại và đề nghị chuyển sang người thật; khách truy cập viết gì tiếp theo cũng sẽ được chuyển đi. 0 nghĩa là không giới hạn (như trước). 3 phù hợp với hầu hết các nhóm.',
+            'agent_name_mode' => 'Câu trả lời của nhân viên hỗ trợ hiển thị',
+            'agent_name_first' => 'Tên của họ',
+            'agent_name_full' => 'Họ và tên của họ',
+            'agent_name_widget' => 'Tên của tiện ích',
+            'agent_name_help' => 'Câu trả lời đầu tiên cũng cho khách truy cập biết nhân viên hỗ trợ đã tham gia cuộc trò chuyện, và từ đó AI không nói gì nữa.',
         ],
         'oauth' => [
             'success_title' => 'Xác thực thành công!',

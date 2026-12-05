@@ -1931,6 +1931,13 @@ return [
             'ai_mode_deflect' => 'Opret kun en sag, hvis den eskaleres (afled)',
             'ai_offer_agent' => 'Lad den besøgende bede om en live medarbejder',
             'ai_offer_email' => 'Lad den besøgende oprette en sag pr. e-mail (resumé + fuld chatlog vedhæftet)',
+            'ai_max_replies' => 'AI-svar før en person tilbydes',
+            'ai_max_replies_help' => 'Efter så mange svar stopper AI\'en og tilbyder i stedet en person; uanset hvad den besøgende skriver derefter, bliver de overdraget. 0 betyder ingen grænse (som før). 3 passer til de fleste teams.',
+            'agent_name_mode' => 'En medarbejders svar viser',
+            'agent_name_first' => 'Deres fornavn',
+            'agent_name_full' => 'Deres fulde navn',
+            'agent_name_widget' => 'Widgettens navn',
+            'agent_name_help' => 'Det første svar fortæller også den besøgende, at medarbejderen er kommet med i chatten, og fra da af siger AI\'en ingenting.',
         ],
         'oauth' => [
             'success_title' => 'Godkendelse gennemført!',

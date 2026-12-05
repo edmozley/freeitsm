@@ -1931,6 +1931,13 @@ return [
             'ai_mode_deflect' => 'Buat tiket hanya jika dieskalasi (mengalihkan)',
             'ai_offer_agent' => 'Izinkan pengunjung meminta agen langsung',
             'ai_offer_email' => 'Izinkan pengunjung membuat tiket lewat email (ringkasan + log chat lengkap terlampir)',
+            'ai_max_replies' => 'Jawaban AI sebelum menawarkan seseorang',
+            'ai_max_replies_help' => 'Setelah sekian jawaban, AI berhenti dan menawarkan seseorang sebagai gantinya; apa pun yang ditulis pengunjung berikutnya akan meneruskannya. 0 berarti tanpa batas (seperti sebelumnya). 3 cocok untuk sebagian besar tim.',
+            'agent_name_mode' => 'Balasan analis menampilkan',
+            'agent_name_first' => 'Nama depannya',
+            'agent_name_full' => 'Nama lengkapnya',
+            'agent_name_widget' => 'Nama widget',
+            'agent_name_help' => 'Balasan pertama juga memberi tahu pengunjung bahwa analis telah bergabung dalam chat, dan sejak itu AI tidak berkata apa-apa lagi.',
         ],
         'oauth' => [
             'success_title' => 'Autentikasi berhasil!',

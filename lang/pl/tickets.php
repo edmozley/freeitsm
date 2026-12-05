@@ -1931,6 +1931,13 @@ return [
             'ai_mode_deflect' => 'Zakładaj zgłoszenie tylko po eskalacji (odciążanie)',
             'ai_offer_agent' => 'Pozwól odwiedzającemu poprosić o żywego agenta',
             'ai_offer_email' => 'Pozwól odwiedzającemu założyć zgłoszenie przez e-mail (z podsumowaniem i pełnym dziennikiem czatu w załączniku)',
+            'ai_max_replies' => 'Odpowiedzi AI przed zaproponowaniem człowieka',
+            'ai_max_replies_help' => 'Po tylu odpowiedziach AI przestaje odpowiadać i proponuje zamiast tego człowieka; cokolwiek odwiedzający napisze dalej, przekazuje go dalej. 0 oznacza brak limitu (jak dotąd). 3 pasuje większości zespołów.',
+            'agent_name_mode' => 'Odpowiedź analityka pokazuje',
+            'agent_name_first' => 'Jego imię',
+            'agent_name_full' => 'Jego imię i nazwisko',
+            'agent_name_widget' => 'Nazwę widżetu',
+            'agent_name_help' => 'Pierwsza odpowiedź informuje też odwiedzającego, że analityk dołączył do czatu, a od tej chwili AI nic nie mówi.',
         ],
         'oauth' => [
             'success_title' => 'Uwierzytelnianie zakończone powodzeniem!',

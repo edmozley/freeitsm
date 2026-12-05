@@ -1931,6 +1931,13 @@ return [
             'ai_mode_deflect' => 'Alleen een ticket aanmaken bij escalatie (deflect)',
             'ai_offer_agent' => 'De bezoeker laten vragen om een medewerker',
             'ai_offer_email' => 'De bezoeker een ticket per e-mail laten aanmaken (samenvatting + volledig chatlogboek als bijlage)',
+            'ai_max_replies' => 'AI-antwoorden voordat een persoon wordt aangeboden',
+            'ai_max_replies_help' => 'Na dit aantal antwoorden stopt de AI en biedt in plaats daarvan een persoon aan; wat de bezoeker daarna ook schrijft, draagt hem over. 0 betekent geen limiet (zoals voorheen). 3 past bij de meeste teams.',
+            'agent_name_mode' => 'Het antwoord van een analist toont',
+            'agent_name_first' => 'Diens voornaam',
+            'agent_name_full' => 'Diens volledige naam',
+            'agent_name_widget' => 'De naam van de widget',
+            'agent_name_help' => 'Het eerste antwoord laat de bezoeker ook weten dat de analist aan de chat heeft deelgenomen, en vanaf dan zegt de AI niets meer.',
         ],
         'oauth' => [
             'success_title' => 'Verificatie geslaagd!',

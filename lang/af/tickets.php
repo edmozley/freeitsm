@@ -1931,6 +1931,13 @@ return [
             'ai_mode_deflect' => 'Skep slegs \'n kaartjie as dit geëskaleer word (afwending)',
             'ai_offer_agent' => 'Laat die besoeker toe om vir \'n lewendige agent te vra',
             'ai_offer_email' => 'Laat die besoeker toe om \'n kaartjie per e-pos te skep (opsomming + volledige kletslogboek aangeheg)',
+            'ai_max_replies' => 'KI-antwoorde voordat \'n persoon aangebied word',
+            'ai_max_replies_help' => 'Na soveel antwoorde hou die KI op en bied eerder \'n persoon aan; wat die besoeker ook al daarna skryf, gee hulle oor. 0 beteken geen limiet nie (soos voorheen). 3 pas die meeste spanne.',
+            'agent_name_mode' => '\'n Ontleder se antwoord wys',
+            'agent_name_first' => 'Hul voornaam',
+            'agent_name_full' => 'Hul volle naam',
+            'agent_name_widget' => 'Die legstuk se naam',
+            'agent_name_help' => 'Die eerste antwoord laat die besoeker ook weet dat die ontleder by die klets aangesluit het, en van dan af sê die KI niks meer nie.',
         ],
         'oauth' => [
             'success_title' => 'Verifikasie suksesvol!',

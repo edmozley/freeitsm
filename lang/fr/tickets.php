@@ -1931,6 +1931,13 @@ return [
             'ai_mode_deflect' => 'Créer un ticket uniquement en cas d\'escalade (déviation)',
             'ai_offer_agent' => 'Permettre au visiteur de demander un agent en direct',
             'ai_offer_email' => 'Permettre au visiteur de créer un ticket par e-mail (résumé + journal complet du chat joint)',
+            'ai_max_replies' => 'Réponses de l\'IA avant de proposer une personne',
+            'ai_max_replies_help' => 'Après ce nombre de réponses, l\'IA s\'arrête et propose une personne à la place ; ce que le visiteur écrit ensuite le transfère. 0 signifie aucune limite (comme avant). 3 convient à la plupart des équipes.',
+            'agent_name_mode' => 'La réponse d\'un analyste affiche',
+            'agent_name_first' => 'Son prénom',
+            'agent_name_full' => 'Son nom complet',
+            'agent_name_widget' => 'Le nom du widget',
+            'agent_name_help' => 'La première réponse indique aussi au visiteur que l\'analyste a rejoint la discussion, et à partir de là l\'IA ne dit plus rien.',
         ],
         'oauth' => [
             'success_title' => 'Authentification réussie !',

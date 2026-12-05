@@ -1931,6 +1931,13 @@ return [
             'ai_mode_deflect' => 'Opprett bare en sak ved eskalering (avlastning)',
             'ai_offer_agent' => 'La den besøkende be om en levende analytiker',
             'ai_offer_email' => 'La den besøkende opprette en sak på e-post (oppsummering + hele pratloggen vedlagt)',
+            'ai_max_replies' => 'KI-svar før en person tilbys',
+            'ai_max_replies_help' => 'Etter så mange svar stopper KI-en og tilbyr en person i stedet; uansett hva den besøkende skriver deretter, blir de overført. 0 betyr ingen grense (som før). 3 passer de fleste team.',
+            'agent_name_mode' => 'Svaret fra en analytiker viser',
+            'agent_name_first' => 'Fornavnet deres',
+            'agent_name_full' => 'Det fulle navnet deres',
+            'agent_name_widget' => 'Vinduets navn',
+            'agent_name_help' => 'Det første svaret forteller også den besøkende at analytikeren har blitt med i praten, og fra da av sier KI-en ingenting.',
         ],
         'oauth' => [
             'success_title' => 'Autentiseringen lyktes!',

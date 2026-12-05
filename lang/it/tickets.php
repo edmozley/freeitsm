@@ -1931,6 +1931,13 @@ return [
             'ai_mode_deflect' => 'Apri un ticket solo se escalato (deviazione)',
             'ai_offer_agent' => 'Permetti al visitatore di chiedere un operatore dal vivo',
             'ai_offer_email' => 'Permetti al visitatore di aprire un ticket via email (riepilogo + registro completo della chat in allegato)',
+            'ai_max_replies' => 'Risposte dell\'IA prima di offrire una persona',
+            'ai_max_replies_help' => 'Dopo questo numero di risposte l\'IA si ferma e offre invece una persona; qualunque cosa il visitatore scriva dopo lo passa a un operatore. 0 significa nessun limite (come prima). 3 va bene per la maggior parte dei team.',
+            'agent_name_mode' => 'La risposta di un analista mostra',
+            'agent_name_first' => 'Il suo nome',
+            'agent_name_full' => 'Il suo nome completo',
+            'agent_name_widget' => 'Il nome del widget',
+            'agent_name_help' => 'La prima risposta dice anche al visitatore che l\'analista si è unito alla chat, e da quel momento l\'IA non dice più nulla.',
         ],
         'oauth' => [
             'success_title' => 'Autenticazione riuscita!',

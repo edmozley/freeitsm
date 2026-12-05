@@ -1931,6 +1931,13 @@ return [
             'ai_mode_deflect' => 'Crear un ticket solo si se escala (desvío)',
             'ai_offer_agent' => 'Permitir que el visitante pida un agente en vivo',
             'ai_offer_email' => 'Permitir que el visitante cree un ticket por correo (con resumen y registro completo del chat adjunto)',
+            'ai_max_replies' => 'Respuestas de la IA antes de ofrecer una persona',
+            'ai_max_replies_help' => 'Tras este número de respuestas, la IA se detiene y ofrece una persona en su lugar; lo que el visitante escriba a continuación lo transfiere. 0 significa sin límite (como antes). 3 va bien a la mayoría de los equipos.',
+            'agent_name_mode' => 'La respuesta de un analista muestra',
+            'agent_name_first' => 'Su nombre de pila',
+            'agent_name_full' => 'Su nombre completo',
+            'agent_name_widget' => 'El nombre del widget',
+            'agent_name_help' => 'La primera respuesta también le dice al visitante que el analista se ha unido al chat y, a partir de ahí, la IA no dice nada.',
         ],
         'oauth' => [
             'success_title' => '¡Autenticación correcta!',

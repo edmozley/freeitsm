@@ -1931,6 +1931,13 @@ return [
             'ai_mode_deflect' => 'Nur bei Eskalation ein Ticket eröffnen (abwehrend)',
             'ai_offer_agent' => 'Dem Besucher erlauben, nach einem menschlichen Ansprechpartner zu fragen',
             'ai_offer_email' => 'Dem Besucher erlauben, ein Ticket per E-Mail zu eröffnen (Zusammenfassung + vollständiges Chat-Protokoll angehängt)',
+            'ai_max_replies' => 'KI-Antworten, bevor eine Person angeboten wird',
+            'ai_max_replies_help' => 'Nach so vielen Antworten hört die KI auf und bietet stattdessen eine Person an; was der Besucher als Nächstes schreibt, übergibt ihn. 0 bedeutet kein Limit (wie bisher). 3 passt für die meisten Teams.',
+            'agent_name_mode' => 'Die Antwort eines Agenten zeigt',
+            'agent_name_first' => 'Seinen Vornamen',
+            'agent_name_full' => 'Seinen vollständigen Namen',
+            'agent_name_widget' => 'Den Namen des Widgets',
+            'agent_name_help' => 'Die erste Antwort teilt dem Besucher außerdem mit, dass der Agent dem Chat beigetreten ist, und ab dann sagt die KI nichts mehr.',
         ],
         'oauth' => [
             'success_title' => 'Authentifizierung erfolgreich!',
