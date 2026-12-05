@@ -976,7 +976,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
     <script src="../assets/js/domain-links.js?v=2"></script>
     <script src="../assets/js/project-links.js?v=1"></script>
     <script src="../assets/js/ci-asset-link.js?v=6"></script>
-    <script src="object.js?v=21"></script>
+    <script src="object.js?v=22"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>
 </html>
