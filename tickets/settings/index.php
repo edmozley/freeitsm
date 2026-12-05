@@ -752,14 +752,9 @@ function renderOversizeFields(string $px, bool $withLimits): void
             font-size: var(--font-size-sm, 12px); padding: 1px 8px; border-radius: 999px;
             background: var(--surface-2, #f1f5f9); color: var(--text-muted, #666);
         }
-        /* GH #398: per-company tables list only the companies with their own setting */
-        .co-bar { margin-top: 8px; }
-        .co-note { color: var(--text-muted, #666); font-size: var(--font-size-md, 13px); margin: 6px 0; }
-        .co-add { display: flex; gap: 8px; align-items: center; max-width: 480px; }
-        .co-input { flex: 1; padding: 6px 10px; border: 1px solid var(--border, #ddd); border-radius: 6px; font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); }
-        .co-remove { white-space: nowrap; border: none; background: none; color: var(--accent, #0078d4); cursor: pointer; font-size: var(--font-size-sm, 12px); padding: 0; }
-        .co-remove:hover { text-decoration: underline; }
+        /* GH #398: the per-company tables' look is assets/css/company-overrides.css */
     </style>
+    <link rel="stylesheet" href="../../assets/css/company-overrides.css?v=1">
     <!-- Mobile: LAYER 15e (container, tab strip, fields, all tables scroll).
          data-mobile-shell="own" opts OUT of LAYER 2's flex body — this page
          deliberately keeps <body> unstyled (see the .settings-shell comment

@@ -45,6 +45,8 @@ $translationNamespaces = ['common', 'tasks'];
     <script src="../../assets/js/tz.js?v=5"></script>
     <script src="../../assets/js/i18n.js?v=4"></script>
     <script src="../../assets/js/tasks-priority.js?v=1"></script>
+    <script src="../../assets/js/company-overrides.js?v=1"></script>   <!-- GH #398: only the companies with their own setting -->
+    <link rel="stylesheet" href="../../assets/css/company-overrides.css?v=1">
     <style>
         body { display: block; --accent: var(--tsk-accent, #7c3aed); }
 
@@ -939,6 +941,10 @@ $translationNamespaces = ['common', 'tasks'];
                         </select></td></tr>`;
                     }).join('');
                     table.hidden = false;
+                    // GH #398: only the companies with their own setting are listed; Add and
+                    // Remove manage them. Each change saves on its own, Remove included (the
+                    // helper fires change on the select it resets).
+                    if (window.CompanyOverrides) CompanyOverrides.attach(table.querySelector('tbody'));
                 }
             }).catch(() => {});
             def.addEventListener('change', () => save({ default: def.value === '1' }));
