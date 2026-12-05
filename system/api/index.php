@@ -174,6 +174,12 @@ $mcpUrl = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . BASE_URL . 
         .key-note { display: block; font-size: var(--font-size-xs, 11px); color: var(--text-dim, #888); margin-top: 3px; }
         .key-note.bad { color: #c62828; }
         .perm-action.sensitive { color: #b45309; font-weight: 600; }
+        /* MCP ticket_text: what could go wrong, shown the moment it is ticked. */
+        .perm-warn { margin-top: 10px; padding: 12px 14px; border: 1px solid var(--warning-border); border-left-width: 4px; border-radius: 6px;
+                     background: var(--warning-bg); color: var(--warning-text); font-size: var(--font-size-md, 13px); line-height: 1.5; }
+        .perm-warn strong { display: block; margin-bottom: 4px; font-size: var(--font-size-lg, 14px); }
+        .perm-warn p { margin: 6px 0 0; }
+        .perm-warn ul { margin: 6px 0 0; padding-left: 20px; }
         .tp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0 14px; }
         .tp-section { border-top: 1px solid var(--border-soft, #eee); padding-top: 16px; margin-top: 16px; }
         .tp-section:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
@@ -448,6 +454,19 @@ $mcpUrl = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . BASE_URL . 
                     <div class="hint"><?php echo htmlspecialchars(t('system.api.perms_hint')); ?></div>
                     <div class="perm-toolbar"><a id="permAll"><?php echo htmlspecialchars(t('system.api.select_all')); ?></a><a id="permNone"><?php echo htmlspecialchars(t('system.api.clear_all')); ?></a></div>
                     <div class="perm-matrix" id="permMatrix"></div>
+                    <?php /* Voice assistant stage 1: the MCP server's ticket_text, explained where it is ticked. */ ?>
+                    <div class="perm-warn" id="permTicketTextWarn" style="display:none;" role="alert">
+                        <strong><?php echo htmlspecialchars(t('system.api.tt_warn_title')); ?></strong>
+                        <p><?php echo htmlspecialchars(t('system.api.tt_warn_what')); ?></p>
+                        <p><?php echo htmlspecialchars(t('system.api.tt_warn_example')); ?></p>
+                        <p><?php echo htmlspecialchars(t('system.api.tt_warn_harm')); ?></p>
+                        <p><?php echo htmlspecialchars(t('system.api.tt_warn_only_if')); ?></p>
+                        <ul>
+                            <li><?php echo htmlspecialchars(t('system.api.tt_warn_if1')); ?></li>
+                            <li><?php echo htmlspecialchars(t('system.api.tt_warn_if2')); ?></li>
+                            <li><?php echo htmlspecialchars(t('system.api.tt_warn_if3')); ?></li>
+                        </ul>
+                    </div>
                 </div>
 
                 <div class="form-field" id="scopeField" style="display:none;">
@@ -611,7 +630,16 @@ $mcpUrl = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . BASE_URL . 
             }).join('');
             return `<div class="perm-row"><div class="perm-resource">${esc(def.label)}</div><div class="perm-actions">${actions}</div></div>`;
         }).join('');
+        ticketTextWarn();
     }
+
+    /* The warning under the matrix, shown whenever MCP ticket_text is ticked - on a new key the
+       moment it is ticked, on an existing key as soon as Edit opens. */
+    function ticketTextWarn() {
+        const cb = document.querySelector('#permMatrix input[data-resource="mcp"][data-action="ticket_text"]');
+        document.getElementById('permTicketTextWarn').style.display = cb && cb.checked ? '' : 'none';
+    }
+    document.getElementById('permMatrix').addEventListener('change', ticketTextWarn);
 
     function readMatrix() {
         const perms = {};
@@ -749,7 +777,7 @@ $mcpUrl = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . BASE_URL . 
     document.getElementById('cancelBtn').addEventListener('click', closeModal);
     document.getElementById('saveBtn').addEventListener('click', saveKey);
     document.getElementById('permAll').addEventListener('click', () => document.querySelectorAll('#permMatrix input:not([data-sensitive])').forEach(cb => cb.checked = true));
-    document.getElementById('permNone').addEventListener('click', () => document.querySelectorAll('#permMatrix input').forEach(cb => cb.checked = false));
+    document.getElementById('permNone').addEventListener('click', () => { document.querySelectorAll('#permMatrix input').forEach(cb => cb.checked = false); ticketTextWarn(); });
     document.querySelectorAll('input[name=scope]').forEach(r => r.addEventListener('change', () => {
         document.getElementById('companyChecks').style.display =
             document.querySelector('input[name=scope][value=specific]').checked ? '' : 'none';
