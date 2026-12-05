@@ -52,6 +52,7 @@ $path_prefix = '../';
             <a href="#proactive" class="help-nav-link" data-section="proactive"><span class="help-nav-num">7</span> Reactive vs proactive</a>
             <a href="#ai" class="help-nav-link" data-section="ai"><span class="help-nav-num">8</span> AI helpers</a>
             <a href="#good-practice" class="help-nav-link" data-section="good-practice"><span class="help-nav-num">9</span> Good practice</a>
+            <a href="#review" class="help-nav-link" data-section="review"><span class="help-nav-num">10</span> <?php echo htmlspecialchars(t('problem-management.help.review_nav')); ?></a>
         </div>
 
         <div class="help-main" id="helpMain">
@@ -174,6 +175,16 @@ $path_prefix = '../';
                         <li><strong>Don't close prematurely</strong> — verify recurrence has stopped first.</li>
                         <li><strong>Review proactively</strong> — run Detect problems and review trends on a regular cadence.</li>
                         <li><strong>Watch the numbers</strong> — falling repeat-incident volume is the real sign the practice is working.</li>
+                    </ul>
+                </div>
+
+                <?php /* GH #514: the table view and the Report Packs blocks - the monthly problem review. */ ?>
+                <div class="help-section" id="review">
+                    <div class="help-section-header"><span class="help-section-num">10</span><div><h3><?php echo htmlspecialchars(t('problem-management.help.review_title')); ?></h3><p><?php echo htmlspecialchars(t('problem-management.help.review_lead')); ?></p></div></div>
+                    <ul>
+                        <li><?php echo t('problem-management.help.review_table'); ?></li>
+                        <li><?php echo t('problem-management.help.review_edit'); ?></li>
+                        <li><?php echo t('problem-management.help.review_packs'); ?></li>
                     </ul>
                     <p style="margin-top:18px;"><a href="<?php echo BASE_URL; ?>problem-management/" style="color:var(--pm-accent,#6a1b9a);font-weight:600;text-decoration:none;">← Back to Problems</a></p>
                 </div>

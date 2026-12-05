@@ -164,4 +164,16 @@ return [
         'link'     => 'problem-management/settings/',
         'check'    => ['setting', 'problem_ai_api_key', 'nonempty'],
     ],
+    [
+        'id'       => 'problems.review',   // GH #514
+        'module'   => 'problems',
+        'tier'     => 'extra',
+        'category' => 'insight',
+        'title'    => 'A monthly problem review',
+        'what'     => 'The Problems table - every problem with its status, priority, known error, tickets, changes and days open, filtered, saved as a view and exported as CSV - and the Problem Management blocks in Report Packs: a summary, known errors with workarounds, the problems with most tickets, and the ones still without a root cause.',
+        'why'      => 'The review is no longer a matter of opening each problem: the old, stuck and busiest ones are on one page, and the pack can go to whoever needs it every month.',
+        'done'     => 'A Report Pack uses a Problem Management block.',
+        'link'     => 'reporting/packs/',
+        'check'    => ['rows', 'report_packs', "design LIKE '%\"handler\":\"problems.%'"],
+    ],
 ];
