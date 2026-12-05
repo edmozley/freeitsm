@@ -407,6 +407,14 @@ try {
 
                     <p class="help-note">The &times; on a task pill <strong>unlinks, it does not delete</strong>. The task carries on living in the Tasks module &mdash; it simply stops being connected to this ticket. Deleting a task is done from the task itself, where you can see what you are throwing away. And if you close a ticket that still has unfinished tasks, FreeITSM will say so and let you decide &mdash; it will not stop you, because the remaining work is often somebody else's now.</p>
 
+                    <?php /* PR #515: a linked known error's workaround above the conversation. */ ?>
+                    <h4 id="known-error-banner" style="margin-top: 24px;"><?php echo htmlspecialchars(t('tickets.help.known_error.heading')); ?></h4>
+                    <p><?php echo t('tickets.help.known_error.body'); ?></p>
+                    <ul>
+                        <li><?php echo t('tickets.help.known_error.which'); ?></li>
+                        <li><?php echo t('tickets.help.known_error.live'); ?></li>
+                    </ul>
+
                     <?php /* GH #267: live updates. */ ?>
                     <h4 id="live-updates" style="margin-top: 24px;"><?php echo htmlspecialchars(t('tickets.help.live.heading')); ?></h4>
                     <p><?php echo t('tickets.help.live.body'); ?></p>

@@ -352,6 +352,10 @@ $translationNamespaces = ['common', 'cmdb'];
                     </div>
 
                     <div class="help-note">
+                        <?php echo t('cmdb.help.objects_links'); ?>
+                    </div>
+
+                    <div class="help-note">
                         <?php echo t('cmdb.help.objects_find'); ?>
                     </div>
                 </div>

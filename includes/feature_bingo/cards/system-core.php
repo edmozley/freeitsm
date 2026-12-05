@@ -1034,8 +1034,8 @@ return [
         'tier'     => 'extra',
         'category' => 'look',
         'title'    => 'Home page design',
-        'what'     => 'The background, accent and wording of the landing page at the root of the site.',
-        'why'      => 'If people arrive at the bare address, the first page they see carries your look rather than the theme default.',
+        'what'     => 'The background, accent and wording of the landing page - the page with the module tiles an analyst sees after signing in (System -> Branding -> After sign-in).',
+        'why'      => 'The page your team starts from every day carries your look rather than the theme default.',
         'done'     => 'The home page\'s background, accent or heading has been changed from the default.',
         'link'     => 'system/branding/',
         'check'    => ['any', [
@@ -1043,6 +1043,19 @@ return [
             ['setting', 'branding_home_accent', 'neq', '#2b88d8'],
             ['setting', 'branding_home_heading', 'nonempty'],
         ]],
+    ],
+    [
+        // PR #527 (#458): which of the welcome headline and tagline the landing page shows.
+        'id'       => 'system.branding_home_welcome',
+        'module'   => 'system',
+        'tier'     => 'extra',
+        'category' => 'look',
+        'title'    => 'Home page welcome text',
+        'what'     => 'Choose whether the page an analyst lands on after signing in shows its welcome headline ("What would you like to do?"), the tagline under it, only one of them, or neither. System -> Branding -> After sign-in -> Welcome text.',
+        'why'      => 'Your team sees that page many times a day. Once everyone knows what it is for, dropping the greeting leaves just your logo and the modules, with less to scroll past.',
+        'done'     => 'Welcome text on the After sign-in tab has been saved as something other than Headline and tagline.',
+        'link'     => 'system/branding/',
+        'check'    => ['setting', 'branding_home_welcome', 'neq', 'show'],
     ],
     [
         'id'       => 'system.branding_background_image',

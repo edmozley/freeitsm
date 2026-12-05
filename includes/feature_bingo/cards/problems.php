@@ -62,6 +62,18 @@ return [
         'check'    => ['rows', 'problems', "workaround IS NOT NULL AND workaround <> ''"],
     ],
     [
+        'id'       => 'problems.known_error_on_tickets',
+        'module'   => 'problems',
+        'tier'     => 'recommended',
+        'category' => 'productivity',
+        'title'    => 'Workarounds on the tickets',
+        'what'     => 'A ticket linked to a problem that is a known error with a workaround shows that workaround in a banner above the conversation, with an Open problem button.',
+        'why'      => 'Whoever works the ticket sees the fix the moment they open it, instead of having to know the problem exists, open it and find the workaround.',
+        'done'     => 'At least one ticket is linked to a problem marked as a known error that has a workaround written.',
+        'link'     => 'problem-management/',
+        'check'    => ['sql', "SELECT COUNT(*) FROM problem_tickets pt JOIN problems p ON p.id = pt.problem_id WHERE p.is_known_error = 1 AND p.workaround IS NOT NULL AND TRIM(p.workaround) <> ''"],
+    ],
+    [
         'id'       => 'problems.linked_change',
         'module'   => 'problems',
         'tier'     => 'recommended',

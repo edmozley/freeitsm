@@ -237,6 +237,19 @@ return [
         'check'    => ['rows', 'changes', 'outage_start_datetime IS NOT NULL AND is_demo = 0'],
     ],
     [
+        'id'       => 'changes.announce',   // PR #511
+        'module'   => 'changes',
+        'tier'     => 'extra',
+        'category' => 'communication',
+        'title'    => 'Announce a change\'s outage on Service Status',
+        'what'     => 'Announce in a change\'s Service Status section puts its outage on Service Status as planned maintenance - the change\'s title and outage window filled in - and the change lists what it announced, upcoming, in progress, finished or withdrawn.',
+        'why'      => 'People hear about the outage before it happens, in the place they already look, and it becomes an incident on the services at its start and is resolved at its end by itself.',
+        'done'     => 'At least one change has announced maintenance on Service Status.',
+        'link'     => 'change-management/',
+        // Before Database Verification adds status_planned.change_id this errors, which reads as not configured.
+        'check'    => ['rows', 'status_planned', 'change_id IS NOT NULL'],
+    ],
+    [
         'id'       => 'changes.linked_incidents',
         'module'   => 'changes',
         'tier'     => 'recommended',

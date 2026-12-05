@@ -166,7 +166,7 @@ function getHelpTopics() {
                 ['id' => 'logo',     'label' => 'Logo'],
                 ['id' => 'slots',    'label' => 'Header & footer text'],
                 ['id' => 'tokens',   'label' => 'Tokens'],
-                ['id' => 'screens',  'label' => 'The three sign-in screens'],
+                ['id' => 'screens',  'label' => 'The three branded screens'],
                 ['id' => 'files',    'label' => 'Files desktop logo'],
                 ['id' => 'save',     'label' => 'Saving & resetting'],
             ],

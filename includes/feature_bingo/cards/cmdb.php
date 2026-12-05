@@ -122,6 +122,22 @@ return [
         'check'    => ['rows', 'cmdb_objects', 'is_demo = 0'],
     ],
     [
+        // PR #522: a web address in a text property shows as a link on the CI's page.
+        'id'       => 'cmdb.documentation_links',
+        'module'   => 'cmdb',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'Documentation links on CIs',
+        'what'     => 'A text property holding a web address - the server\'s runbook, the vendor\'s support portal, the network diagram - shows it on the CI\'s page as a link that opens in a new tab. A pencil beside it edits the value.',
+        'why'      => 'When something breaks, the CI page is where people look. A link to the right document there saves hunting through a wiki or a shared drive in the middle of an outage.',
+        'done'     => 'At least one CI has a text property whose value contains an http:// or https:// address (demo data not counted).',
+        'link'     => 'cmdb/',
+        'check'    => ['sql', "SELECT COUNT(*) FROM cmdb_object_properties op
+                               JOIN cmdb_class_properties cp ON cp.id = op.property_id
+                              WHERE cp.property_type = 'text' AND op.is_demo = 0
+                                AND (op.value_text LIKE '%http://%' OR op.value_text LIKE '%https://%')"],
+    ],
+    [
         'id'       => 'cmdb.hierarchy',
         'module'   => 'cmdb',
         'tier'     => 'extra',

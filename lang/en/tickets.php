@@ -3620,6 +3620,13 @@ return [
             'tip'            => 'Click any ticket in the list to load it in the reading pane. From there you can update fields, add comments, reply by email, or attach files &mdash; all without navigating away from the inbox.',
         ],
         // Section 4 — the analyst speed-ups added in #909–#916.
+        // PR #515: a linked known error's workaround above the conversation.
+        'known_error' => [
+            'heading' => 'A known error\'s workaround on the ticket',
+            'body'    => 'When a ticket is linked to a problem that is marked as a <strong>known error</strong> and has a workaround written, the workaround is shown in a warning-coloured banner above the conversation - <em>Known error PRB-…</em> and the problem\'s title, then the workaround - so you can apply it without opening the problem. <strong>Open problem</strong> opens the problem in a new tab. It shows in the classic reading pane and in the workspace.',
+            'which'   => 'Only for a known error with a workaround: a problem not marked as a known error, or a known error whose workaround is empty, shows no banner. Only analysts who can use Problem Management see it.',
+            'live'    => 'It is read from the problem each time the ticket opens, so an edited workaround shows straight away. Unticking <strong>Known error</strong> on the problem, or unlinking the problem, takes the banner away; resolving the problem on its own does not.',
+        ],
         // GH #277
         // GH #267: live updates.
         'live' => [

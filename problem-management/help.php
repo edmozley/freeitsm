@@ -123,8 +123,9 @@ $path_prefix = '../';
                     <ul>
                         <li>Make workarounds <strong>specific and repeatable</strong> — exact steps, not “restart it”.</li>
                         <li>Record a known error <strong>even before</strong> the permanent fix; the value is immediate.</li>
-                        <li>Review known errors periodically — once the permanent fix ships, resolve the problem so it stops being applied unnecessarily.</li>
+                        <li>Review known errors periodically — once the permanent fix ships, resolve the problem and untick <strong>Known error</strong> so it stops being applied unnecessarily.</li>
                     </ul>
+                    <p><strong>The workaround shows on the tickets.</strong> Every ticket linked to a known error that has a workaround shows it in a warning-coloured banner above the conversation - <em>Known error PRB-…</em>, the problem's title, the workaround, and an <strong>Open problem</strong> button - so whoever works the ticket can apply it without opening the problem. The banner reads the problem each time the ticket is opened: edit the workaround and the tickets show the new text. It is not shown for a problem that is not ticked as a known error, or whose workaround is empty, and only analysts who can use Problem Management see it. The problem's status does not affect it, so a resolved problem still ticked as a known error keeps showing its workaround until you untick <strong>Known error</strong>.</p>
                     <p class="help-note">💡 Think of your set of known-error problems as a living knowledge base of “things that break and how to dodge them”.</p>
                 </div>
 
