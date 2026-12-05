@@ -695,6 +695,9 @@ return [
             'catalogue_request' => [
                 'awaiting' => 'Ada permintaan yang menunggu persetujuan Anda',
             ],
+            'storage' => [
+                'changed' => 'Tempat penyimpanan berkas telah berubah',
+            ],
             'hyperv' => [
                 'collector' => 'Collector Hyper-V memerlukan perhatian Anda',
             ],
@@ -765,6 +768,9 @@ return [
             ],
             'catalogue_request' => [
                 'awaiting' => 'Permintaan katalog mencapai langkah persetujuan yang saya putuskan (sebagai penyetuju, atau anggota tim penyetuju)',
+            ],
+            'storage' => [
+                'changed' => 'Tempat penyimpanan berkas berubah, atau pemindahan antar lokasi penyimpanan dimulai atau selesai (administrator)',
             ],
             'hyperv' => [
                 'collector' => 'Collector Hyper-V berhenti melapor, atau penyimpanan sebuah cluster tidak dapat dibaca (orang yang mengelola koneksi Hyper-V)',

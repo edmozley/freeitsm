@@ -123,6 +123,8 @@ final class FilesStorageService
                 'prefix'        => filesSetting($conn, 'files_s3_prefix'),
                 'path_style'    => filesSetting($conn, 'files_s3_path_style', '0') === '1',
                 'secret_set'    => filesSetting($conn, 'files_s3_secret') !== '',
+                // Storage series S1: plain http:// to an address on the internet (a warning, not a block).
+                'insecure'      => $driver === 's3' && storageEndpointInsecure(filesSetting($conn, 'files_s3_endpoint')),
             ],
             'migration'      => (function () use ($conn) {
                 try { return self::migrationSummary($conn); }
@@ -281,6 +283,18 @@ final class FilesStorageService
             'moving_files'   => $moving ? $queued : 0,
             'max_upload_mb'  => $mb,
         ]);
+
+        // Storage series N1: every other administrator is told (a bell, and an email), last, once
+        // the change is saved and audited, and only when files really go somewhere new (another
+        // spelling of the same folder or bucket moves nothing). A caller that holds its own
+        // transaction should commit first: the bells are rows in it, the emails are not.
+        if ($moving) {
+            require_once __DIR__ . '/../storage/notify.php';
+            storageNotifyAdmins($conn, 'Files storage location changed',
+                'Files are now stored in ' . self::label($next) . ' (were in ' . self::label($current) . ').'
+                . ($queued > 0 ? " Stored files being copied there in the background: $queued. Until each is, it is read from the old place." : ''),
+                'files_storage', $analystId > 0 ? $analystId : null);
+        }
     }
 
     /**
@@ -339,7 +353,7 @@ final class FilesStorageService
             filesSaveSetting($conn, 'files_storage_cleanup', '1');
         } elseif ($action === 'finish_keep') {
             if (!$copiedAll) throw new InvalidArgumentException('The move can only be finished once every file has been copied.');
-            storageMigrateEnd($conn, 'finished_kept_old_copies', $m['from_label']);
+            storageMigrateEnd($conn, 'finished_kept_old_copies', $m['from_label'], $analystId > 0 ? $analystId : null);
         } else {
             throw new InvalidArgumentException('Unknown action.');
         }
@@ -363,6 +377,34 @@ final class FilesStorageService
             ? (string)$conn->query("SELECT last_error FROM storage_migration_items WHERE store = 'files' AND state = 'failed' ORDER BY updated_datetime DESC LIMIT 1")->fetchColumn()
             : null;
         return $m;
+    }
+
+    /**
+     * The Storage tab's Test (api/files/settings.php storage_test): a masked secret means
+     * the saved one. A failure is in the Files audit (storage series S4) - endpoint,
+     * bucket, step and error, never the secret.
+     *
+     * @param array $s  endpoint, region, bucket, access_key_id, secret, prefix, path_style
+     */
+    public static function testAudited(PDO $conn, int $analystId, array $s): array
+    {
+        $stored = settingGetDecrypted($conn, 'files_s3_secret');
+        if (self::secretUnchanged((string)($s['secret'] ?? ''), $stored)) $s['secret'] = $stored;
+        $t = self::test($s);
+        if (!$t['ok']) {
+            $secret = (string)($s['secret'] ?? '');
+            $error  = (string)$t['error'];
+            if ($secret !== '') $error = str_replace($secret, '***', $error);
+            // An address pasted with a user name and password in it (http://user:pass@host) keeps
+            // only the address.
+            $endpoint = preg_replace('#^([a-z][a-z0-9+.-]*://)[^/@]*@#i', '$1', trim((string)($s['endpoint'] ?? '')));
+            filesAudit($conn, $analystId, 'settings', ['path' => '(Settings: storage)'], ['test_failed' => true,
+                'endpoint' => mb_substr((string)$endpoint, 0, 200), 'bucket' => mb_substr((string)($s['bucket'] ?? ''), 0, 100),
+                'step' => (string)$t['step'], 'error' => mb_substr($error, 0, 300)]);
+        }
+        // Storage series S1: the endpoint just tested, warned about when it is plain http:// to the internet.
+        $t['insecure'] = storageEndpointInsecure((string)($s['endpoint'] ?? ''));
+        return $t;
     }
 
     /** What identifies a location: moving between two different ones moves the files. */

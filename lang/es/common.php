@@ -695,6 +695,9 @@ return [
             'catalogue_request' => [
                 'awaiting' => 'Una solicitud espera tu aprobación',
             ],
+            'storage' => [
+                'changed' => 'Ha cambiado dónde se guardan los archivos almacenados',
+            ],
             'hyperv' => [
                 'collector' => 'Un recopilador de Hyper-V requiere su atención',
             ],
@@ -765,6 +768,9 @@ return [
             ],
             'catalogue_request' => [
                 'awaiting' => 'Una solicitud del catálogo llega a un paso de aprobación que decido yo (como su aprobador o como miembro del equipo aprobador)',
+            ],
+            'storage' => [
+                'changed' => 'Cambia dónde se guardan los archivos almacenados, o empieza o termina un traslado entre ubicaciones de almacenamiento (administradores)',
             ],
             'hyperv' => [
                 'collector' => 'Un recopilador de Hyper-V deja de informar, o no se puede leer el almacenamiento de un clúster (personas que gestionan conexiones de Hyper-V)',

@@ -695,6 +695,9 @@ return [
             'catalogue_request' => [
                 'awaiting' => 'Wniosek czeka na Twoje zatwierdzenie',
             ],
+            'storage' => [
+                'changed' => 'Zmieniło się miejsce przechowywania zapisanych plików',
+            ],
             'hyperv' => [
                 'collector' => 'Kolektor Hyper-V wymaga uwagi',
             ],
@@ -765,6 +768,9 @@ return [
             ],
             'catalogue_request' => [
                 'awaiting' => 'Wniosek katalogowy dociera do kroku zatwierdzania, o którym decyduję (jako zatwierdzający lub członek zatwierdzającego zespołu)',
+            ],
+            'storage' => [
+                'changed' => 'Zmienia się miejsce przechowywania zapisanych plików albo zaczyna się lub kończy przenoszenie między lokalizacjami (administratorzy)',
             ],
             'hyperv' => [
                 'collector' => 'Kolektor Hyper-V przestaje zgłaszać dane lub nie można odczytać pamięci masowej klastra (osoby zarządzające połączeniami Hyper-V)',
