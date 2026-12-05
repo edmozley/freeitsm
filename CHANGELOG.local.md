@@ -14,6 +14,8 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3344 | Tickets | Fix | Clicking the mail icon says which mailbox could not be checked and why; the timed check stays quiet (GH #507). |
+| 3343 | System | Fix | A page whose CSRF token went out of date - its session replaced while it stayed open, as when a browser restores its tabs with Keep me signed in - fetches the current token from api/system/csrf_token.php and sends a refused request again once, instead of refusing every save until a reload (GH #507); email-report.js lets csrf.js add the token so it is retried too. |
 | 3342 | Documentation | Improvement | In-app help and Feature Bingo for the December pull requests: change announcements, the known-error banner, Zabbix after a close, recycle bin tags, CMDB links, subtask IDs, the welcome text, GHz and GB, and S3 storage; the Branding help now uses the real tab names; four new Bingo cards (changes.announce, problems.known_error_on_tickets, cmdb.documentation_links, system.branding_home_welcome). |
 | 3341 | Tasks | Fix | In the task window's narrow Subtasks layout the Start date fell into the owner's cell as a lone "d": the grid placed cells by position, and date-input.js wraps each date box in a span; the cells are placed by class now. |
 | 3340 | System | Fix | The access services bell and preference labels (access.change_failed, GH #505) in the seven other complete languages - 5.19.0 shipped them in English and German only, which tests/notification-labels.php rejects. |

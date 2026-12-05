@@ -321,7 +321,10 @@ function csrfHeadTags(): string
     if ($token === '') return '';
     $base = defined('BASE_URL') ? BASE_URL : '/';
     $v = @filemtime(dirname(__DIR__) . '/assets/js/csrf.js') ?: 1;
+    // csrf-refresh: where csrf.js asks for the current token when the page's copy is
+    // out of date (GH #507 - api/system/csrf_token.php).
     return '<meta name="csrf-token" content="' . htmlspecialchars($token, ENT_QUOTES) . '">'
+         . '<meta name="csrf-refresh" content="' . htmlspecialchars($base, ENT_QUOTES) . 'api/system/csrf_token.php">'
          . '<script src="' . htmlspecialchars($base, ENT_QUOTES) . 'assets/js/csrf.js?v=' . $v . '"></script>';
 }
 

@@ -1276,6 +1276,10 @@ $jsTranslations['files'] = array_intersect_key($filesStrings, array_flip(['wm', 
                 const mbData = await mbRes.json();
                 const active = mbData.success ? mbData.mailboxes.filter(m => m.is_authenticated && m.is_active) : [];
                 let totalNew = 0;
+                // GH #507: a check somebody clicked for says why it failed. The timed
+                // check stays quiet - a mailbox that is down would toast every minute -
+                // and its failures are in the mailbox's activity log as before.
+                const failures = [];
 
                 for (const mb of active) {
                     try {
@@ -1286,8 +1290,10 @@ $jsTranslations['files'] = array_intersect_key($filesStrings, array_flip(['wm', 
                         });
                         const data = await res.json();
                         if (data.success) totalNew += data.details?.emails_saved || 0;
-                    } catch (e) { /* skip */ }
+                        else if (data.error) failures.push((mb.name ? mb.name + ': ' : '') + data.error);
+                    } catch (e) { failures.push((mb.name ? mb.name + ': ' : '') + (e.message || String(e))); }
                 }
+                if (!auto && failures.length && typeof showToast === 'function') showToast(failures.join(' - '), 'error');
 
                 // Refresh if anything new arrived - from this check, a webhook,
                 // or another analyst's inbox. The first look only sets the baseline:
