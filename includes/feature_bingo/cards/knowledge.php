@@ -389,4 +389,17 @@ return [
         'link'     => 'knowledge/',
         'check'    => ['rows', 'knowledge_pins'],
     ],
+    [
+        // GH #468: a vote or an outdated report in knowledge_feedback.
+        'id'       => 'knowledge.reader_feedback',
+        'module'   => 'knowledge',
+        'tier'     => 'extra',
+        'category' => 'insight',
+        'title'    => 'Hear whether an article helped',
+        'what'     => 'Was this helpful? at the end of every article, in Knowledge and the portal, and Report as outdated for analysts. Owners see the comments and resolve them; the Review page has a Feedback tab.',
+        'why'      => 'A read count says nothing about whether the answer was there. Readers telling you which articles failed them is how the knowledge base gets better.',
+        'done'     => 'A reader has voted on an article, or an analyst has reported one as outdated.',
+        'link'     => 'knowledge/review/',
+        'check'    => ['rows', 'knowledge_feedback'],
+    ],
 ];

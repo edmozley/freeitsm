@@ -1024,6 +1024,8 @@ return [
         'search_heading' => 'Search & navigation',
         'search_intro'   => 'Finding the right article quickly is the difference between a knowledge base people actually use and one they ignore. The Knowledge module offers multiple ways to find what you need.',
         'search_field1'  => "<strong>Full-text search</strong> &mdash; the search box in the sidebar searches across article titles and body content as you type. Results update in real time with a short debounce so it doesn't fire on every keystroke.",
+        // GH #468
+        'feedback_help'  => '<strong>Was this helpful?</strong> &mdash; every article ends with <em>Yes</em> / <em>No</em>, here and in the portal&rsquo;s Help Centre. Each signed-in reader has one vote and can change it; a <em>No</em> can say what was missing. <em>Report as outdated</em> (analysts) needs a comment, makes the article due for review today and tells its owner in the bell. Comments are shown to analysts only, under the article, where the owner or a Knowledge manager can <em>Resolve</em> them. The Review page&rsquo;s <em>Feedback</em> tab lists every article with open feedback.',
         // GH #480
         'search_start'   => '<strong>Start</strong> &mdash; above Home in the folder list: a search box, your <em>Pinned</em> articles, <em>My articles</em> (overdue and soon-due reviews first), <em>Recently changed</em>, <em>Most read in the last 30 days</em> and <em>My drafts</em> - each showing only articles you may read. Pin an article from its <strong>More</strong> menu (<em>Pin</em> / <em>Unpin</em>); pins are yours alone. Tick <em>Open Knowledge here</em> on the Start view to open Knowledge there every time - unticked, it opens at Home as before.',
         // GH #477
