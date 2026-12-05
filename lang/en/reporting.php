@@ -395,6 +395,9 @@ return [
         // GH #514
         'packs_area_problems'      => 'Problem Management',
         'packs_area_problems_body' => 'The monthly problem review: how many problems are open, opened and closed in the period, the open known errors and how old the open problems are; the open problems by status or priority; the known errors with their workarounds; the problems opened or closed in the period; the ones that collected the most tickets; and the open ones still without a root cause after a number of days you choose. Open, known error and root cause are as they are when the pack is run.',
+        // GH #470
+        'packs_area_knowledge'      => 'Knowledge',
+        'packs_area_knowledge_body' => 'How the knowledge base is used and kept: a summary (published articles, reads in the period and how many by portal readers, articles written, overdue reviews, articles with no owner); the most read articles, analysts and portal readers counted apart; the articles nobody read in the period; overdue reviews and articles with no owner; what was written and changed, and by whom; and each article\'s use in tickets with its helpful votes and open outdated reports. A reader is counted once a day per article. Every block shows only articles the person reading the pack may open; each can be narrowed to one audience.',
         'packs_area_checks'        => 'Morning Checks',
         'packs_area_checks_body'   => 'The week\'s or the month\'s Morning Checks: per check, how many days it was given each status and how many due days nobody checked; the days that need a look - every status that asks for notes, with the notes, and the days missed; and a chart of the period by status, in your statuses\' own colours. Only the days each check was due count, up to today.',
         'packs_area_changes_body'  => 'Changes by status, type, risk, priority or impact, and a list of the period\'s changes - raised in the period, or scheduled in it. A change records no completion date, so a status chart shows the period\'s changes as they stand now.',
@@ -660,6 +663,7 @@ return [
             'area' => [
                 'changes'  => 'Change Management',
                 'problems' => 'Problem Management',   // GH #514
+                'knowledge' => 'Knowledge',           // GH #470
                 'layout'   => 'Layout',
                 'tickets'  => 'Tickets',
                 'status'   => 'Service Status',
@@ -919,6 +923,49 @@ return [
             'empty_overdue' => 'No steps are overdue.',
         ],
         // Morning Checks blocks (5.11.0) - includes/report_packs/blocks_checks.php.
+        // Knowledge blocks (GH #470) - includes/report_packs/blocks_knowledge.php.
+        'kb' => [
+            'published'         => 'Published',
+            'reads'             => 'Reads',
+            'portal_reads'      => 'Portal reads',
+            'written'           => 'Written',
+            'overdue'           => 'Overdue reviews',
+            'no_owner'          => 'No owner',
+            'hint_now'          => 'now',
+            'hint_period'       => 'in the period',
+            'opt_audience'      => 'Audience',
+            'audience_any'      => 'Any',
+            'audience_internal' => 'Internal',
+            'audience_customer' => 'Customers',
+            'audience_public'   => 'Public',
+            'opt_show'          => 'Show',
+            'show_both'         => 'Overdue reviews and no owner',
+            'show_overdue'      => 'Overdue reviews',
+            'show_no_owner'     => 'No owner',
+            'col_article'       => 'Article',
+            'col_analysts'      => 'Analysts',
+            'col_portal'        => 'Portal',
+            'col_total'         => 'Total',
+            'col_last_read'     => 'Last read',
+            'col_modified'      => 'Changed',
+            'col_owner'         => 'Owner',
+            'col_review'        => 'Review due',
+            'col_what'          => 'What',
+            'col_who'           => 'By',
+            'col_when'          => 'When',
+            'col_tickets'       => 'Tickets',
+            'col_helpful'       => 'Helpful',
+            'col_reports'       => 'Open reports',
+            'written_one'       => 'Written',
+            'changed_one'       => 'Changed',
+            'never'             => 'Never',
+            'nobody'            => 'Nobody',
+            'empty_reads'       => 'No article was read in this period.',
+            'empty_unread'      => 'Every published article was read in this period.',
+            'empty_upkeep'      => 'Every article has an owner and no review is overdue.',
+            'empty_changes'     => 'No article was written or changed in this period.',
+            'empty_use'         => 'No article was used in a ticket or given feedback.',
+        ],
         // Problem Management blocks (GH #514) - includes/report_packs/blocks_problems.php.
         'problems' => [
             'open'             => 'Open',
@@ -1212,6 +1259,13 @@ return [
             'starters_kpis'       => ['title' => 'Starters & leavers summary', 'desc' => 'Starters, movers and leavers dated in the period, how many were ready on the day, and the open cases and overdue steps now.'],
             'starters_by_kind'    => ['title' => 'Starters & leavers chart',   'desc' => 'The period\'s cases as a chart - by starter, mover or leaver, by status, or by template.'],
             'starters_list'       => ['title' => 'Starters & leavers list',    'desc' => 'The cases dated in the period - person, kind, date, progress of their steps, status and owner.'],
+            // GH #470
+            'knowledge_kpis'         => ['title' => 'Knowledge summary',        'desc' => 'Published articles, reads in the period (and how many by portal readers), articles written in the period, overdue reviews and articles with no owner. Only articles the reader of the pack may open count.'],
+            'knowledge_most_read'    => ['title' => 'Most read articles',       'desc' => 'The articles read most in the period, with analysts and portal readers counted apart. A reader counts once a day per article.'],
+            'knowledge_unread'       => ['title' => 'Articles nobody read',     'desc' => 'Published articles not read in the period - candidates for archiving or merging - with when each was last read, changed, and who owns it.'],
+            'knowledge_upkeep'       => ['title' => 'Overdue reviews and no owner', 'desc' => 'Articles whose review date has passed, or that have no owner - or both.'],
+            'knowledge_changes'      => ['title' => 'Articles written and changed', 'desc' => 'Every article written or changed in the period, with who did it and when.'],
+            'knowledge_use_feedback' => ['title' => 'Use in tickets and feedback', 'desc' => 'Each article\'s tickets in the period (articles sent in replies or linked on tickets), its helpful votes and its open outdated reports.'],
             // GH #514
             'problems_kpis'          => ['title' => 'Problem summary',           'desc' => 'Open problems now, problems opened and closed in the period, open known errors, and the age of the open problems (oldest and median, in days).'],
             'problems_by_status'     => ['title' => 'Open problems by status',   'desc' => 'The problems open now, by status, in your statuses\' own colours.'],
