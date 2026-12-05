@@ -86,8 +86,9 @@ function mcpTools(): array
     $project = ['type' => 'string', 'description' => 'The project: its code (PRJ-0042), its id, or enough of its name to be unique.'];
     $tools += [
         'search_knowledge' => [
-            'description' => 'Search published Knowledge article titles. Use it for "is there a runbook for X" or "how do we do Y". Titles only - open the article in Knowledge to read it.',
-            'schema' => ['type' => 'object', 'properties' => ['query' => ['type' => 'string', 'description' => 'Words in the title.']], 'required' => ['query']],
+            'description' => 'Search published Knowledge articles - titles AND text, any word order, the same search as the Knowledge page - with a line from each showing where the words appear. '
+                           . 'Use it for "do we have an article about X", "is there a runbook for X", "how do we do Y". Try a second search with other words (VPN for remote access) before saying there is none.',
+            'schema' => ['type' => 'object', 'properties' => ['query' => ['type' => 'string', 'description' => 'The words to look for, e.g. remote access.']], 'required' => ['query']],
             'module' => 'knowledge', 'company_safe' => true, 'capability' => null, 'handler' => 'mcpToolSearchKnowledge',
         ],
         'list_projects' => [
@@ -389,15 +390,41 @@ function mcpToolSearchKnowledge(PDO $conn, array $args, int $analystId, array $a
     require_once __DIR__ . '/../knowledge/visibility.php';
     $q = trim((string)($args['query'] ?? ''));
     if ($q === '') return 'Give me something to search for.';
-    $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
-    [$visSql, $visParams] = knowledgeVisibilitySql($conn, KnowledgeViewer::forApiKey($conn, $apiKey), '', ['lifecycle' => 'live']);
-    $st = $conn->prepare("SELECT id, title FROM knowledge_articles WHERE title LIKE ? ESCAPE '\\\\'" . $visSql . " ORDER BY view_count DESC, title LIMIT 8");
-    $st->execute(array_merge([$like], $visParams));
+    [$visSql, $visParams] = knowledgeVisibilitySql($conn, KnowledgeViewer::forApiKey($conn, $apiKey), 'a', ['lifecycle' => 'live']);
+
+    // The Knowledge page's own search (GH #477, includes/search/search.php): the full-text
+    // corpus, titles and text, any word order, title hits first. It used to match TITLES only,
+    // as one exact phrase - Ed asked Talk for articles about "remote access" and was told there
+    // were none, with three published articles saying it in their text (5 Dec 2026).
+    require_once __DIR__ . '/../search/search.php';
+    $rank = searchKnowledgeRankJoin($conn, $q, 'a');
+    if ($rank) {
+        $st = $conn->prepare("SELECT a.id, a.title, f.name AS folder, kr.kb_text FROM knowledge_articles a" . $rank[0] . "
+                         LEFT JOIN knowledge_folders f ON f.id = a.folder_id
+                             WHERE 1 = 1" . $visSql . " ORDER BY kr.title_score DESC, kr.score DESC, a.view_count DESC LIMIT 8");
+        $st->execute(array_merge($rank[1], $visParams));
+    } else {
+        // No corpus yet (or nothing indexable in the words): every word, in the title or the text.
+        $words = array_slice(array_values(array_filter(preg_split('/\s+/u', $q), fn($w) => mb_strlen($w) > 1)), 0, 6) ?: [$q];
+        $where = ''; $wArgs = [];
+        foreach ($words as $w) {
+            $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $w) . '%';
+            $where .= " AND (a.title LIKE ? OR a.body LIKE ?)"; $wArgs[] = $like; $wArgs[] = $like;
+        }
+        $st = $conn->prepare("SELECT a.id, a.title, f.name AS folder, a.body AS kb_text FROM knowledge_articles a
+                         LEFT JOIN knowledge_folders f ON f.id = a.folder_id
+                             WHERE 1 = 1" . $where . $visSql . " ORDER BY a.view_count DESC, a.title LIMIT 8");
+        $st->execute(array_merge($wArgs, $visParams));
+    }
     $rows = $st->fetchAll(PDO::FETCH_ASSOC);
-    if (!$rows) return "No published article title matches \"$q\".";
-    $lines = [count($rows) . " article(s) matching \"$q\":"];
-    foreach ($rows as $r) $lines[] = sprintf('- #%d %s', $r['id'], $r['title']);
-    $lines[] = 'Titles only - open the article in Knowledge to read it.';
+    if (!$rows) return "No published article mentions \"$q\" - in its title or its text. Try other words for the same thing.";
+    $lines = [count($rows) . " article(s) about \"$q\":"];
+    foreach ($rows as $r) {
+        $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string)$r['kb_text']), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+        $snip = $rank ? searchSnippet($text, $rank[2], 160) : mb_substr($text, 0, 160);
+        $lines[] = sprintf('- #%d %s%s%s', $r['id'], $r['title'], $r['folder'] ? ' (folder ' . $r['folder'] . ')' : '', $snip !== '' ? ' - "' . $snip . '"' : '');
+    }
+    $lines[] = 'Open an article in Knowledge to read it in full.';
     return implode("\n", $lines);
 }
 

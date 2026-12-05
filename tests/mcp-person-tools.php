@@ -125,6 +125,17 @@ try {
     $conn->prepare('UPDATE tickets SET ticket_number = ? WHERE id = ?')->execute(["$tag-R", $tr]);
     $conn->prepare('UPDATE tickets SET ticket_number = ? WHERE id = ?')->execute(["$tag-R2", $tr2]);
 
+    echo "\n- search_knowledge: titles AND text, any order (the Knowledge page's search)\n";
+    require_once __DIR__ . '/../includes/search/indexer.php';
+    $kw = 'zz' . strtolower(bin2hex(random_bytes(3)));
+    $conn->prepare("INSERT INTO knowledge_articles (title, body, author_id, is_published, version, created_datetime, modified_datetime) VALUES (?, ?, ?, 1, 1, UTC_TIMESTAMP(), UTC_TIMESTAMP())")
+         ->execute(["$tag Connecting from home", "<p>Make sure your account has $kw gateway rights before you start.</p>", $me]);
+    $made['kb'] = (int)$conn->lastInsertId();
+    searchIndexArticle($conn, $made['kb']);
+    $r = mcpToolSearchKnowledge($conn, ['query' => "gateway $kw"], $me, $ctx);
+    ok('words only in the TEXT, in another order, find it - with the line they are in', str_contains($r, "$tag Connecting from home") && str_contains($r, "$kw gateway rights"), $r);
+    ok('nothing found says so - titles and text', str_contains(mcpToolSearchKnowledge($conn, ['query' => $kw . 'nothere'], $me, $ctx), 'in its title or its text'));
+
     echo "\n- my_approvals\n";
     $awaiting = (int)$conn->query("SELECT id FROM change_statuses WHERE stage = 'awaiting' ORDER BY id LIMIT 1")->fetchColumn();
     $change = function (string $title, ?int $approver) use ($conn, $tag, $awaiting, &$made): int {
@@ -176,6 +187,11 @@ try {
     foreach ($made['keys'] as $id) { foreach (['api_key_activity', 'api_request_log'] as $tb) { try { $conn->exec("DELETE FROM $tb WHERE api_key_id = $id"); } catch (Throwable $e) {} } $conn->exec("DELETE FROM api_keys WHERE id = $id"); }
     foreach ($made['changes'] as $id) { $conn->exec("DELETE FROM change_cab_members WHERE change_id = $id"); try { $conn->exec("DELETE FROM change_audit WHERE change_id = $id"); } catch (Throwable $e) {} $conn->exec("DELETE FROM changes WHERE id = $id"); }
     foreach ($made['tickets'] as $id) { foreach (['ticket_notes', 'ticket_audit'] as $tb) { try { $conn->exec("DELETE FROM $tb WHERE ticket_id = $id"); } catch (Throwable $e) {} } $conn->exec("DELETE FROM tickets WHERE id = $id"); }
+    if (!empty($made['kb'])) {
+        try { $conn->prepare('DELETE FROM search_documents WHERE source_type = ? AND source_id = ?')->execute([SEARCH_SOURCE_KB_ARTICLE, $made['kb']]); } catch (Throwable $e) {}
+        foreach (['knowledge_article_versions', 'knowledge_audit', 'knowledge_article_tags'] as $tb) { try { $conn->exec("DELETE FROM $tb WHERE article_id = {$made['kb']}"); } catch (Throwable $e) {} }
+        $conn->exec("DELETE FROM knowledge_articles WHERE id = {$made['kb']}");
+    }
     if ($made['priority']) $conn->exec("DELETE FROM ticket_priorities WHERE id = {$made['priority']}");
     if ($made['calendar']) { $conn->exec("DELETE FROM sla_calendar_hours WHERE calendar_id = {$made['calendar']}"); $conn->exec("DELETE FROM sla_calendars WHERE id = {$made['calendar']}"); }
     ok('everything it made is gone again', (int)$conn->query("SELECT COUNT(*) FROM tickets WHERE ticket_number LIKE '$tag%'")->fetchColumn() === 0
