@@ -323,8 +323,37 @@ class I18n {
             if (!is_array(self::$cache[$locale][$namespace])) {
                 self::$cache[$locale][$namespace] = [];
             }
+            // GH #329: strings uploaded under System -> Translations, laid on top.
+            if ($locale !== self::FALLBACK_LOCALE && ($up = self::loadUploaded($namespace, $locale))) {
+                self::$cache[$locale][$namespace] = self::deepMerge(self::$cache[$locale][$namespace], $up);
+            }
         }
         return self::$cache[$locale][$namespace];
+    }
+
+    /**
+     * GH #329: a namespace's uploaded strings for a locale, from the cache file
+     * includes/lang_overrides.php writes (uploads/lang/<locale>/<namespace>.json, or the
+     * temp folder when uploads/ is not writable). Plain JSON data - never PHP, never the
+     * database: a page costs one folder check per locale, and a locale with no uploads
+     * looks no further. [] when there is nothing.
+     *
+     * @param string $namespace  already validated by loadNamespace()
+     * @param string $locale     a supported locale, not English
+     */
+    private static function loadUploaded($namespace, $locale) {
+        static $dirs = [];
+        if (!array_key_exists($locale, $dirs)) {
+            $root = dirname(__DIR__);
+            $main = "$root/uploads/lang/$locale";
+            $temp = rtrim(sys_get_temp_dir(), '/\\') . '/freeitsm-lang-' . substr(md5($root), 0, 12) . "/$locale";
+            $dirs[$locale] = is_dir($main) ? $main : (is_dir($temp) ? $temp : null);
+        }
+        if ($dirs[$locale] === null) return [];
+        $f = $dirs[$locale] . "/$namespace.json";
+        if (!is_file($f)) return [];
+        $a = json_decode((string)@file_get_contents($f), true);
+        return is_array($a) ? $a : [];
     }
 
     /**

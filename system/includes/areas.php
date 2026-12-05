@@ -244,6 +244,15 @@ function getSystemAreas() {
             'desc'     => 'system.landing.date_formats_desc',
             'keywords' => 'system.landing.date_formats_keywords',
         ],
+        // GH #329: fill a language's gaps by download / translate / upload.
+        [
+            'icon'     => 'translations',
+            'url'      => 'translations/',
+            'group'    => 'look',
+            'title'    => 'system.landing.translations_title',
+            'desc'     => 'system.landing.translations_desc',
+            'keywords' => 'system.landing.translations_keywords',
+        ],
         [
             'icon'     => 'currencies',
             'url'      => 'currencies/',
@@ -515,6 +524,8 @@ function systemAreaIcon($key) {
         // Distinct from 'calendar_sync', which is a calendar with sync arrows.
         // A coin with a currency mark - GH #189.
         'currencies'  => '<circle cx="12" cy="12" r="10"></circle><path d="M15 8.5a3.5 3.5 0 0 0-6 1.5c0 3 6 2 6 5a3.5 3.5 0 0 1-6 1.5"></path><line x1="12" y1="5.5" x2="12" y2="7"></line><line x1="12" y1="17" x2="12" y2="18.5"></line>',
+        // The "A to character" translate mark: Translations (GH #329).
+        'translations' => '<path d="M5 8l6 6"></path><path d="M4 14l6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="M22 22l-5-10-5 10"></path><path d="M14 18h6"></path>',
         'date_formats' => '<path d="M21 12V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h7"></path><line x1="3" y1="10" x2="21" y2="10"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="16" y1="2" x2="16" y2="6"></line><circle cx="17.5" cy="17.5" r="4.5"></circle><polyline points="17.5 15.5 17.5 17.5 19 18.6"></polyline>',
         'security'    => '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>',
         'sso'         => '<path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path><line x1="8" y1="12" x2="16" y2="12"></line>',

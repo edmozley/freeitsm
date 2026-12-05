@@ -746,6 +746,7 @@ return [
     ['task_dependencies', 'uq_tdep_pair', 'unique', '(`task_id`,`depends_on_id`)'],
     ['task_dependencies', 'ix_tdep_on', 'key', '(`depends_on_id`)'],
     ['task_boards', 'idx_task_boards_owner', 'key', '(`owner_id`)'],
+    ['lang_overrides', 'uq_lang_overrides', 'unique', '(`locale`,`namespace`,`string_key`)'],
     ['user_acts_for', 'uq_user_acts_for', 'unique', '(`user_id`,`tenant_id`)'],
     ['user_acts_for', 'idx_user_acts_for_tenant', 'key', '(`tenant_id`)'],
     ['record_bin', 'idx_record_bin_record', 'key', '(`record_type`,`record_id`)'],

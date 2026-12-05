@@ -11616,6 +11616,21 @@ CREATE TABLE IF NOT EXISTS `task_boards` (
     KEY `idx_task_boards_owner` (`owner_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- GH #329: translations uploaded under System -> Translations - the master copy. Pages
+-- never read this table: includes/lang_overrides.php writes a JSON cache file per locale
+-- and namespace that includes/i18n.php lays over lang/<locale>/<namespace>.php.
+CREATE TABLE IF NOT EXISTS `lang_overrides` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `locale`           VARCHAR(10) NOT NULL,
+    `namespace`        VARCHAR(64) NOT NULL,
+    `string_key`       VARCHAR(255) NOT NULL,
+    `value`            TEXT NOT NULL,
+    `updated_by_id`    INT NULL,
+    `updated_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_lang_overrides` (`locale`, `namespace`, `string_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- GH #398: "May also raise requests for" - other companies a person may raise portal
 -- requests for, besides their own (users.tenant_id). Each ticket stays in one company.
 -- includes/user_acts_for.php

@@ -375,6 +375,7 @@ function analystReferenceRegistry(): array {
         ['calendar_events', 'created_by', 'history'],
         ['calendar_connections', 'created_by', 'history'],
         ['system_logs', 'analyst_id', 'history'],
+        ['lang_overrides', 'updated_by_id', 'history'],   // GH #329: who uploaded a translation
         ['user_acts_for', 'created_by_id', 'history'],   // GH #398: who gave a person another company to raise for
         ['record_bin', 'deleted_by_id', 'history'],    // GH #530: who deleted a record into the bin
         ['record_bin', 'restored_by_id', 'history'],   // ...and who put it back

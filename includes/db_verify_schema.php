@@ -7658,6 +7658,17 @@ return [
         'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'is_demo'          => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
+    // GH #329: translations uploaded under System -> Translations (the master copy; pages
+    // read a JSON cache file, never this table). includes/lang_overrides.php.
+    'lang_overrides' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'locale'           => 'VARCHAR(10) NOT NULL',
+        'namespace'        => 'VARCHAR(64) NOT NULL',
+        'string_key'       => 'VARCHAR(255) NOT NULL',
+        'value'            => 'TEXT NOT NULL',
+        'updated_by_id'    => 'INT NULL',
+        'updated_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
     // GH #398: "May also raise requests for" - other companies a person may raise portal
     // requests for, besides their own. includes/user_acts_for.php.
     'user_acts_for' => [

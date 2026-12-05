@@ -662,6 +662,16 @@ function getHelpTopics() {
             ],
             'terms' => 'custom fields field extra attributes company companies people person erp crm api required dropdown',
         ],
+        'translations' => [
+            'hero' => 'Translations',
+            'sub'  => 'Fill the gaps in a language yourself: download the strings it is missing, translate them anywhere, upload them back - checked and used straight away.',
+            'sections' => [
+                ['id' => 'overview', 'label' => 'Overview'],
+                ['id' => 'steps',    'label' => 'Download, translate, upload'],
+                ['id' => 'manage',   'label' => 'Export and Remove'],
+            ],
+            'terms' => 'translations translate language languages locale i18n missing strings upload download export',
+        ],
         'delete-records' => [
             'hero' => 'Delete records',
             'sub'  => 'Remove an asset or a person made by mistake or in testing - after seeing everything that depends on it - into a bin you can restore from.',

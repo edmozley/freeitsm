@@ -1239,4 +1239,17 @@ return [
         'link'     => 'system/delete-records/',
         'check'    => ['rows', 'record_bin'],
     ],
+    [
+        // GH #329, from @pappas81's idea in #303.
+        'id'       => 'system.translations',
+        'module'   => 'system',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'Translations you upload',
+        'what'     => 'System -> Translations: download the strings a language is missing, translate them anywhere - by hand or with an AI tool - and upload them back. Every line is checked and used straight away; nothing in the application is changed.',
+        'why'      => 'A language that has fallen behind English is filled in by the people who use it, without waiting for a release - and Export offers it back to everyone.',
+        'done'     => 'A translation has been uploaded.',
+        'link'     => 'system/translations/',
+        'check'    => ['rows', 'lang_overrides'],
+    ],
 ];
