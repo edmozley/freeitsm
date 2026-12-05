@@ -40,7 +40,20 @@
 require_once __DIR__ . '/service_context.php';
 require_once __DIR__ . '/tenancy.php';
 
-const RECORD_DELETE_TYPES = ['asset', 'person'];
+const RECORD_DELETE_TYPES = ['asset', 'person', 'company'];
+
+/**
+ * Companies (Ed, 5 Dec 2026): deleted ONLY WHEN EMPTY. A company's own settings - every
+ * table the schema says goes with it (ON DELETE CASCADE: its domains, senders, categories,
+ * fields, access lists...) - go into the bin with it. Anything else that still names it
+ * (tickets, people, assets, articles...) refuses the delete and is listed, to be moved
+ * or deleted first.
+ * TRAP: never "clear" a company reference the way a person's is cleared. For most
+ * records an empty tenant_id MEANS the Default company, so clearing it would quietly
+ * move the record into Default.
+ * Logs that only remember the company as a fact about the past are left as they are.
+ */
+const RECORD_DELETE_COMPANY_LOGS = ['workflow_executions.tenant_id', 'record_bin.tenant_id'];
 const RECORD_BIN_DAYS_CHOICES = [7, 30, 90, 365];
 const RECORD_BIN_DAYS_DEFAULT = 30;
 
@@ -164,7 +177,7 @@ function recordDeleteTableExists(PDO $conn, string $table): bool
 /** The table a record type lives in. */
 function recordDeleteTable(string $type): string
 {
-    return ['asset' => 'assets', 'person' => 'users'][$type] ?? throw new ServiceError('validation', 'invalid_field', 'Unknown kind of record.');
+    return ['asset' => 'assets', 'person' => 'users', 'company' => 'tenants'][$type] ?? throw new ServiceError('validation', 'invalid_field', 'Unknown kind of record.');
 }
 
 /** A record's name, as shown and as typed to confirm. */
@@ -174,6 +187,7 @@ function recordDeleteLabel(string $type, array $row): string
         $n = trim((string)($row['hostname'] ?? ''));
         return $n !== '' ? $n : (trim((string)($row['asset_tag'] ?? '')) ?: (trim((string)($row['service_tag'] ?? '')) ?: 'Asset #' . (int)$row['id']));
     }
+    if ($type === 'company') return trim((string)($row['name'] ?? '')) ?: 'Company #' . (int)$row['id'];
     require_once __DIR__ . '/people.php';
     return peopleName($row);
 }
@@ -181,7 +195,7 @@ function recordDeleteLabel(string $type, array $row): string
 /** Where a record opens in FreeITSM (relative to BASE_URL). */
 function recordDeleteLink(string $type, int $id): string
 {
-    return $type === 'asset' ? 'asset-management/?asset_id=' . $id : 'people/person.php?id=' . $id;
+    return match ($type) { 'asset' => 'asset-management/?asset_id=' . $id, 'company' => 'people/company.php?id=' . $id, default => 'people/person.php?id=' . $id };
 }
 
 /**
@@ -195,6 +209,9 @@ function recordDeleteLoad(PDO $conn, ActorContext $ctx, string $type, int $id): 
     $s->execute([$id]);
     $row = $s->fetch(PDO::FETCH_ASSOC);
     if (!$row) throw new ServiceError('not_found', 'not_found', 'That record no longer exists.');
+    if ($type === 'company' && !in_array((int)$row['id'], getAccessibleTenantIds($conn, $ctx->actorId), true)) {
+        throw new ServiceError('not_found', 'not_found', 'That record no longer exists.');
+    }
     if (isMultiTenant($conn) && array_key_exists('tenant_id', $row)) {
         $t = $row['tenant_id'] === null ? getDefaultTenantId($conn) : (int)$row['tenant_id'];
         if (!in_array($t, getAccessibleTenantIds($conn, $ctx->actorId), true)) throw new ServiceError('not_found', 'not_found', 'That record no longer exists.');
@@ -209,20 +226,24 @@ function recordDeleteFind(PDO $conn, ActorContext $ctx, string $type, string $q)
     $q = trim($q);
     if ($q === '') return [];
     $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
-    $cols = $type === 'asset' ? ['hostname', 'asset_tag', 'service_tag'] : ['display_name', 'preferred_name', 'email', 'username'];
+    $cols = match ($type) { 'asset' => ['hostname', 'asset_tag', 'service_tag'], 'company' => ['name'], default => ['display_name', 'preferred_name', 'email', 'username'] };
     $have = recordDeleteColumns($conn, $table);
     $cols = array_values(array_intersect($cols, $have));
     $where = '(' . implode(' OR ', array_map(fn($c) => "`$c` LIKE ?", $cols)) . (ctype_digit($q) ? ' OR id = ?' : '') . ')';
     $args = array_fill(0, count($cols), $like);
     if (ctype_digit($q)) $args[] = (int)$q;
-    [$scope, $sArgs] = isMultiTenant($conn) ? allAccessibleTenantsFilter($conn, $ctx->actorId, 'tenant_id') : ['', []];
+    [$scope, $sArgs] = $type === 'company'
+        ? [' AND id IN (' . implode(',', array_map('intval', getAccessibleTenantIds($conn, $ctx->actorId) ?: [0])) . ')', []]
+        : (isMultiTenant($conn) ? allAccessibleTenantsFilter($conn, $ctx->actorId, 'tenant_id') : ['', []]);
     $s = $conn->prepare("SELECT * FROM `$table` WHERE $where $scope ORDER BY id DESC LIMIT 20");
     $s->execute(array_merge($args, $sArgs));
     $out = [];
     foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) {
-        $sub = $type === 'asset'
-            ? trim(implode(' · ', array_filter([$r['manufacturer'] ?? '', $r['model'] ?? '', $r['service_tag'] ?? ''])))
-            : (string)($r['email'] ?? '');
+        $sub = match ($type) {
+            'asset'   => trim(implode(' · ', array_filter([$r['manufacturer'] ?? '', $r['model'] ?? '', $r['service_tag'] ?? '']))),
+            'company' => !empty($r['is_default']) ? 'Default' : '',
+            default   => (string)($r['email'] ?? ''),
+        };
         $out[] = ['id' => (int)$r['id'], 'name' => recordDeleteLabel($type, $r), 'sub' => $sub,
                   'inactive' => isset($r['is_active']) && !(int)$r['is_active']];
     }
@@ -247,6 +268,15 @@ function recordDeletePlan(PDO $conn, string $type, int $id): array
         } catch (PDOException $e) { return; }   // a column this install has not got
         if ($n) $steps[$key] = ['table' => $t, 'col' => $c, 'action' => $action, 'where' => $where, 'args' => $args, 'rows' => $n];
     };
+    if ($type === 'company') {
+        // Its own settings: what the schema says goes with it.
+        foreach (recordDeleteSchemaRules('tenants') as $tc => $rule) {
+            if ($rule !== 'CASCADE') continue;
+            [$t, $c] = explode('.', $tc, 2);
+            $add($t, $c, 'delete');
+        }
+        return array_values($steps);
+    }
     if ($type === 'asset') {
         require_once __DIR__ . '/services/asset_merge.php';
         foreach (AssetMergeService::REFERENCES as [$t, $c]) $add($t, $c, in_array("$t.$c", RECORD_DELETE_ASSIGNMENTS, true) ? 'delete' : recordDeleteAction($conn, 'assets', $t, $c));
@@ -279,11 +309,41 @@ function recordDeletePlan(PDO $conn, string $type, int $id): array
 }
 
 /**
+ * What is still IN a company - every column naming it that is not one of its own settings
+ * (CASCADE) or a log: [['table', 'column', 'rows']]. A company is deleted only when this is
+ * empty (Ed, 5 Dec 2026).
+ */
+function recordDeleteCompanyContents(PDO $conn, int $id): array
+{
+    $own = array_keys(array_filter(recordDeleteSchemaRules('tenants'), fn($r) => $r === 'CASCADE'));
+    $cols = $conn->query("SELECT c.TABLE_NAME, c.COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS c
+                            JOIN INFORMATION_SCHEMA.TABLES t ON t.TABLE_SCHEMA = c.TABLE_SCHEMA AND t.TABLE_NAME = c.TABLE_NAME AND t.TABLE_TYPE = 'BASE TABLE'
+                           WHERE c.TABLE_SCHEMA = DATABASE() AND (c.COLUMN_NAME = 'tenant_id' OR c.COLUMN_NAME LIKE '%\\_tenant\\_id')
+                        ORDER BY c.TABLE_NAME, c.COLUMN_NAME")->fetchAll(PDO::FETCH_NUM);
+    $out = [];
+    foreach ($cols as [$t, $c]) {
+        $k = "$t.$c";
+        if ($t === 'tenants' || in_array($k, $own, true) || in_array($k, RECORD_DELETE_COMPANY_LOGS, true)) continue;
+        try {
+            $s = $conn->prepare("SELECT COUNT(*) FROM `$t` WHERE `$c` = ?");
+            $s->execute([$id]);
+            if ($n = (int)$s->fetchColumn()) $out[] = ['table' => $t, 'column' => $c, 'rows' => $n];
+        } catch (Throwable $e) { /* a view or an odd table - skip */ }
+    }
+    return $out;
+}
+
+/**
  * Why this record may not be deleted here, or null. A person who would simply come
  * back (a directory source that still imports them), or who signs in as an analyst.
  */
 function recordDeleteBlocked(PDO $conn, string $type, array $row): ?string
 {
+    if ($type === 'company') {
+        if (!empty($row['is_default'])) return 'default_company';
+        if (recordDeleteCompanyContents($conn, (int)$row['id'])) return 'not_empty';
+        return null;
+    }
     if ($type === 'person' && (int)($row['is_managed'] ?? 0) === 1 && !empty($row['auth_provider_id'])) {
         $s = $conn->prepare("SELECT display_name, enabled, sync_enabled FROM auth_providers WHERE id = ?");
         $s->execute([(int)$row['auth_provider_id']]);
@@ -313,6 +373,9 @@ function recordDeleteRetireOption(PDO $conn, string $type, array $row): ?array
     if ($type === 'person') {
         return (int)($row['is_active'] ?? 1) === 1 ? ['kind' => 'person_left'] : null;
     }
+    if ($type === 'company') {
+        return (int)($row['is_active'] ?? 1) === 1 && empty($row['is_default']) ? ['kind' => 'company_inactive'] : null;
+    }
     try {
         $cur = $conn->prepare("SELECT is_retired FROM asset_status_types WHERE id = ?");
         $cur->execute([(int)($row['asset_status_id'] ?? 0)]);
@@ -325,7 +388,7 @@ function recordDeleteRetireOption(PDO $conn, string $type, array $row): ?array
 /** Is the record retired already - a person marked as left, an asset in a retired status? */
 function recordDeleteIsRetired(PDO $conn, string $type, array $row): bool
 {
-    if ($type === 'person') return (int)($row['is_active'] ?? 1) === 0;
+    if ($type === 'person' || $type === 'company') return (int)($row['is_active'] ?? 1) === 0;
     try {
         $s = $conn->prepare("SELECT is_retired FROM asset_status_types WHERE id = ?");
         $s->execute([(int)($row['asset_status_id'] ?? 0)]);
@@ -350,6 +413,8 @@ function recordDeletePreview(PDO $conn, ActorContext $ctx, string $type, int $id
         // Why Retire is not offered: it already is, or no asset status is ticked as retired.
         'retire_why' => $retire ? null : (recordDeleteIsRetired($conn, $type, $row) ? 'already' : 'no_status'),
         'touches'  => array_map(fn($s) => ['table' => $s['table'], 'column' => $s['col'], 'action' => $s['action'], 'rows' => $s['rows']], $plan),
+        // A company: what is still in it (deleted only when this is empty).
+        'contents' => $type === 'company' ? recordDeleteCompanyContents($conn, $id) : [],
     ];
 }
 
@@ -359,7 +424,9 @@ function recordDeleteRetire(PDO $conn, ActorContext $ctx, string $type, int $id)
     $row = recordDeleteLoad($conn, $ctx, $type, $id);
     $opt = recordDeleteRetireOption($conn, $type, $row);
     if (!$opt) throw new ServiceError('validation', 'invalid_field', 'This record cannot be retired - it already is, or there is no retired status.');
-    if ($opt['kind'] === 'asset_status') {
+    if ($opt['kind'] === 'company_inactive') {
+        $conn->prepare("UPDATE tenants SET is_active = 0 WHERE id = ?")->execute([$id]);
+    } elseif ($opt['kind'] === 'asset_status') {
         require_once __DIR__ . '/services/assets.php';
         AssetsService::updateFields($conn, $ctx, $id, ['asset_status_id' => $opt['status_id']]);
     } else {
@@ -385,9 +452,12 @@ function recordDeleteExecute(PDO $conn, ActorContext $ctx, string $type, int $id
             throw new ServiceError('validation', 'confirm_mismatch', 'Type the name exactly as shown to confirm.');
         }
         if ($why = recordDeleteBlocked($conn, $type, $row)) {
-            throw new ServiceError('conflict', 'blocked', str_starts_with($why, 'source_imports:')
-                ? 'The directory source "' . substr($why, 15) . '" still imports this person: the next run would create them again. Switch its import off, or narrow it, first.'
-                : $why);
+            throw new ServiceError('conflict', 'blocked', match (true) {
+                str_starts_with($why, 'source_imports:') => 'The directory source "' . substr($why, 15) . '" still imports this person: the next run would create them again. Switch its import off, or narrow it, first.',
+                $why === 'default_company' => 'The Default company cannot be deleted.',
+                $why === 'not_empty' => 'This company still has records in it. Move them to another company or delete them first - the preview lists them.',
+                default => $why,
+            });
         }
         $snap = ['v' => 1, 'record' => $row, 'steps' => []];
         foreach (recordDeletePlan($conn, $type, $id) as $s) {
@@ -402,7 +472,8 @@ function recordDeleteExecute(PDO $conn, ActorContext $ctx, string $type, int $id
             $conn->prepare($sql)->execute(array_merge([$id], $s['args']));
         }
         $conn->prepare("DELETE FROM `$table` WHERE id = ?")->execute([$id]);
-        $tenant = array_key_exists('tenant_id', $row) && $row['tenant_id'] !== null ? (int)$row['tenant_id'] : null;
+        // A deleted company is no longer anybody's company: its entry is the Default company's.
+        $tenant = $type === 'company' ? getDefaultTenantId($conn) : (array_key_exists('tenant_id', $row) && $row['tenant_id'] !== null ? (int)$row['tenant_id'] : null);
         $conn->prepare("INSERT INTO record_bin (record_type, record_id, record_name, tenant_id, snapshot, rows_touched, deleted_by_id, deleted_datetime)
                         VALUES (?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())")
              ->execute([$type, $id, mb_substr($name, 0, 255), $tenant, json_encode($snap, JSON_INVALID_UTF8_SUBSTITUTE),
@@ -451,6 +522,12 @@ function recordBinClash(PDO $conn, string $type, array $row): ?string
     $s = $conn->prepare("SELECT COUNT(*) FROM `$table` WHERE id = ?");
     $s->execute([(int)$row['id']]);
     if ((int)$s->fetchColumn()) return 'Its number (#' . (int)$row['id'] . ') is in use again.';
+    if ($type === 'company') {
+        $s = $conn->prepare("SELECT id FROM tenants WHERE LOWER(name) = LOWER(?) LIMIT 1");
+        $s->execute([(string)$row['name']]);
+        if ($other = $s->fetchColumn()) return "Another company (#$other) now has the same name. Rename one first.";
+        return null;
+    }
     if ($type === 'person') {
         foreach (['email', 'username'] as $c) {
             if (empty($row[$c])) continue;

@@ -166,6 +166,33 @@ try {
         && $count("SELECT COUNT(*) FROM record_bin WHERE id = $impBin AND snapshot IS NULL AND purged_datetime IS NOT NULL") === 1, json_encode($r));
     $imported = 0;
 
+    // 9. Companies: only when empty (Ed, 5 Dec 2026).
+    $dflt = (int)getDefaultTenantId($conn);
+    $p = $api($admin, null, "action=preview&type=company&id=$dflt")['preview'] ?? [];
+    ok('the Default company cannot be deleted', ($p['blocked'] ?? '') === 'default_company', json_encode($p['blocked'] ?? $p));
+    $conn->prepare("INSERT INTO tenants (name, is_default, is_active) VALUES (?, 0, 1)")->execute(["ZZ530 Company $tag"]);
+    $company = (int)$conn->lastInsertId();
+    $conn->prepare("INSERT INTO tenant_domains (tenant_id, domain) VALUES (?, ?)")->execute([$company, strtolower("zz530-$tag.example.invalid")]);
+    $conn->prepare("INSERT INTO users (email, display_name, is_active, tenant_id) VALUES (?, 'ZZ530 Company Person', 1, ?)")->execute(["zz530c-$tag@example.invalid", $company]);
+    $cPerson = (int)$conn->lastInsertId();
+    $p = $api($admin, null, "action=preview&type=company&id=$company")['preview'] ?? [];
+    $inIt = array_map(fn($c) => "{$c['table']}.{$c['column']}", $p['contents'] ?? []);
+    ok('a company with a person in it lists them as still in it, and is refused', ($p['blocked'] ?? '') === 'not_empty' && in_array('users.tenant_id', $inIt, true), json_encode($p));
+    ok('...its own domain goes with it (not a reason to refuse)', ($touch($p, 'tenant_domains.tenant_id')['action'] ?? '') === 'delete' && !in_array('tenant_domains.tenant_id', $inIt, true));
+    $r = $api($admin, ['action' => 'delete', 'type' => 'company', 'id' => $company, 'confirm' => "ZZ530 Company $tag"]);
+    ok('...and the delete is refused while it is not empty', empty($r['success']) && str_contains((string)($r['error'] ?? ''), 'still has records'), json_encode($r));
+    $conn->exec("UPDATE users SET tenant_id = $dflt WHERE id = $cPerson");
+    $r = $api($admin, ['action' => 'delete', 'type' => 'company', 'id' => $company, 'confirm' => "ZZ530 Company $tag"]);
+    $coBin = (int)($r['bin_id'] ?? 0);
+    ok('once empty it is deleted, its own settings with it', !empty($r['success']) && $count("SELECT COUNT(*) FROM tenants WHERE id = $company") === 0
+        && $count("SELECT COUNT(*) FROM tenant_domains WHERE tenant_id = $company") === 0, json_encode($r));
+    $r = $api($admin, ['action' => 'restore', 'bin_id' => $coBin]);
+    ok('...and restored with them', !empty($r['success']) && $count("SELECT COUNT(*) FROM tenants WHERE id = $company") === 1
+        && $count("SELECT COUNT(*) FROM tenant_domains WHERE tenant_id = $company") === 1, json_encode($r));
+    $conn->exec("DELETE FROM tenant_domains WHERE tenant_id = $company");
+    $conn->exec("DELETE FROM tenants WHERE id = $company");
+    $conn->exec("DELETE FROM users WHERE id = $cPerson");
+
     $logs = $count("SELECT COUNT(*) FROM system_logs WHERE log_type = 'record_delete' AND details LIKE '%ZZ530%'");
     ok('every retire, delete and restore is in the system log', $logs >= 6, "logs: $logs");
 } catch (Throwable $e) {

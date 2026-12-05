@@ -103,6 +103,7 @@ $e = function (string $k, array $p = []): string { return htmlspecialchars(t('sy
                     <select id="drKind">
                         <option value="asset"><?php echo $e('kind_asset'); ?></option>
                         <option value="person"><?php echo $e('kind_person'); ?></option>
+                        <option value="company"><?php echo $e('kind_company'); ?></option>
                     </select>
                     <input type="search" id="drSearch" placeholder="<?php echo $e('search'); ?>" autocomplete="off">
                 </div>
@@ -125,7 +126,7 @@ $e = function (string $k, array $p = []): string { return htmlspecialchars(t('sy
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;
     window.APP_BASE = <?php echo json_encode(defined('BASE_URL') ? BASE_URL : '/'); ?>;</script>
     <script src="../../assets/js/i18n.js?v=4"></script>
-    <script src="../../assets/js/delete-records.js?v=1"></script>
+    <script src="../../assets/js/delete-records.js?v=2"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

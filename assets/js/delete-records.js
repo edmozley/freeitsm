@@ -76,16 +76,27 @@
               + '</tbody></table>'
             : `<p class="dr-empty">${esc(T('touches_none'))}</p>`;
         html += '</div>';
+        // A company: what is still in it. It is deleted only when this is empty.
+        if (p.type === 'company' && (p.contents || []).length) {
+            html += `<div class="dr-card"><h3>${esc(T('contents_heading'))}</h3><p class="dr-hint">${esc(T('contents_hint'))}</p>`
+                + `<table class="dr"><thead><tr><th>${esc(T('col_table'))}</th><th>${esc(T('col_rows'))}</th></tr></thead><tbody>`
+                + p.contents.map(c => `<tr><td><code>${esc(c.table)}.${esc(c.column)}</code></td><td>${Number(c.rows)}</td></tr>`).join('')
+                + '</tbody></table></div>';
+        }
         if (p.retire) {
             html += `<div class="dr-card"><h3>${esc(T('retire_heading'))}</h3>`
-                + `<p class="dr-hint">${esc(p.retire.kind === 'asset_status' ? T('retire_asset', { status: p.retire.status }) : T('retire_person'))}</p>`
+                + `<p class="dr-hint">${esc(p.retire.kind === 'asset_status' ? T('retire_asset', { status: p.retire.status }) : (p.retire.kind === 'company_inactive' ? T('retire_company') : T('retire_person')))}</p>`
                 + `<button type="button" class="btn btn-primary" id="drRetire">${esc(T('retire'))}</button></div>`;
         }
         else if (p.retire_why) {
             html += `<div class="dr-card"><h3>${esc(T('retire_heading'))}</h3><p class="dr-hint">${esc(T(p.retire_why === 'already' ? 'retire_already' : 'retire_no_status'))}</p></div>`;
         }
         html += `<div class="dr-card"><h3>${esc(T('delete_heading'))}</h3>`;
-        if (p.blocked) {
+        if (p.blocked === 'default_company') {
+            html += `<div class="dr-stop">${esc(T('blocked_default_company'))}</div>`;
+        } else if (p.blocked === 'not_empty') {
+            html += `<div class="dr-stop">${esc(T('blocked_not_empty'))}</div>`;
+        } else if (p.blocked) {
             const src = String(p.blocked).replace(/^source_imports:/, '');
             html += `<div class="dr-stop">${esc(T('blocked_source', { source: src }))}</div>`;
         } else {
@@ -132,7 +143,7 @@
         if (!d.entries.length) { list.innerHTML = `<div class="dr-empty">${esc(T('bin_empty'))}</div>`; return; }
         list.innerHTML = `<table class="dr"><thead><tr><th>${esc(T('col_record'))}</th><th>${esc(T('col_deleted'))}</th><th>${esc(T('col_state'))}</th><th></th></tr></thead><tbody>`
             + d.entries.map(b => {
-                const kind = T(b.type === 'asset' ? 'kind_asset' : 'kind_person');
+                const kind = T(b.type === 'asset' ? 'kind_asset' : (b.type === 'company' ? 'kind_company' : 'kind_person'));
                 const state = b.restored ? T('state_restored', { date: when(b.restored), name: b.restored_by || '' })
                     : b.purged ? T('state_purged', { date: when(b.purged) })
                     : T('state_in_bin', { date: window.fmtNaiveDate ? window.fmtNaiveDate(b.purge_on) : b.purge_on });

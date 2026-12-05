@@ -1303,12 +1303,19 @@ return [
     // GH #530: System -> Maintenance -> Delete records.
     'delete_records' => [
         'heading'        => 'Delete records',
-        'intro'          => 'Remove an asset or a person made by mistake or in testing. First you see everything that depends on the record; where it can be retired instead, that is offered first, because a retired record keeps its history. A deleted record goes into the Bin, with everything its delete removed or cleared, and can be restored from there.',
+        'intro'          => 'Remove an asset, a person or an empty company made by mistake or in testing. First you see everything that depends on the record; where it can be retired instead, that is offered first, because a retired record keeps its history. A deleted record goes into the Bin, with everything its delete removed or cleared, and can be restored from there.',
         'tab_delete'     => 'Delete',
         'tab_bin'        => 'Bin',
         'kind'           => 'Kind of record',
         'kind_asset'     => 'Asset',
         'kind_person'    => 'Person',
+        // Companies are deleted only when empty (Ed, 5 Dec 2026).
+        'kind_company'   => 'Company',
+        'contents_heading' => 'Still in this company',
+        'contents_hint'  => 'A company is deleted only when it is empty. Move these to another company, or delete them, first - its own settings (domains, categories, fields, access lists) go into the bin with it.',
+        'retire_company' => 'Marks the company inactive. Its records stay as they are, and it is no longer offered for new ones.',
+        'blocked_default_company' => 'The Default company cannot be deleted.',
+        'blocked_not_empty' => 'This company still has records in it (listed above). Move them to another company or delete them first.',
         'search'         => 'Name, email, tag or number',
         'no_match'       => 'Nothing matches.',
         'inactive'       => 'inactive',
