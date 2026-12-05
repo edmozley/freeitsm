@@ -4181,6 +4181,18 @@ function buildLinksSection(email, workspace = false) {
         </a>`);
     }
 
+    // GH #426: the request (form submission) that raised this ticket. A link only for
+    // analysts with Forms (the server sends no url otherwise); plain text for the rest.
+    if (email.source_request) {
+        const sr = email.source_request;
+        const text = t('tickets.source_request', { form: sr.form_title, n: sr.id });
+        const tip = escapeHtml(text + ' - ' + t('tickets.source_request_tip'));   // the pill text is cut short; the tip is whole
+        const label = `📝 <span class="pill-text">${escapeHtml(text)}</span>`;
+        pills.push(sr.url
+            ? `<a class="pm-ticket-badge" href="${escapeHtml(sr.url)}" target="_blank" title="${tip}">${label}</a>`
+            : `<span class="pm-ticket-badge" title="${tip}">${label}</span>`);
+    }
+
     // External issue trackers (#950). A Jira issue IS a link, so it belongs in
     // this strip rather than in a panel of its own — an analyst already looks
     // here for "what else is this connected to".

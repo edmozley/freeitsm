@@ -298,6 +298,7 @@ $translationNamespaces = ['common', 'forms'];
                         <div><?php echo t('forms.help.actions_step1'); ?></div>
                         <div><?php echo t('forms.help.actions_step2'); ?></div>
                         <div><?php echo t('forms.help.actions_step3'); ?></div>
+                        <div><?php echo t('forms.help.actions_trace'); ?></div><?php /* GH #426 */ ?>
                         <div><?php echo t('forms.help.actions_step4'); ?></div>
                     </div>
 

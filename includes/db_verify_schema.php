@@ -4843,6 +4843,7 @@ return [
         'assigned_contact_id' => 'INT NULL',
         'parent_task_id'      => 'INT NULL',
         'ticket_id'           => 'INT NULL',
+        'source_submission_id' => 'INT NULL',   // GH #426: the request whose "What happens next" made this task
         'change_id'           => 'INT NULL',
         'contract_id'         => 'INT NULL',
         // SCOPED DATA, like tickets and assets: NULL = the Default company's,

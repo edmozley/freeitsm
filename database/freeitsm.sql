@@ -6404,6 +6404,7 @@ CREATE TABLE IF NOT EXISTS `tasks` (
     `assigned_contact_id` INT NULL,                         -- 3.3.0: the person there (contacts, of that supplier)
     `parent_task_id`      INT NULL,
     `ticket_id`           INT NULL,
+    `source_submission_id` INT NULL,                        -- GH #426: the request (form_submissions.id) whose "What happens next" made this task
     `change_id`           INT NULL,
     `contract_id`         INT NULL,
     `tenant_id`           INT NULL,                 -- NULL = the Default company

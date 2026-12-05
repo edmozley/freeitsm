@@ -1254,6 +1254,8 @@ return [
         'actions_step1'  => '<strong>Open the tab</strong> &mdash; edit a form and choose <strong>What happens next</strong>, next to Fields and Preview.',
         'actions_step2'  => '<strong>Add an action</strong> &mdash; press <strong>Add</strong> on the section you want, then pick what it should do. Each action asks for its own settings: raising a ticket lets you set the priority, the queue, the type and who it goes to.',
         'actions_step3'  => '<strong>Put them in order</strong> &mdash; actions run top to bottom. Use the arrows to move one up or down.',
+        // GH #426
+        'actions_trace'  => '<strong>The way back is kept</strong> &mdash; a ticket raised from a request shows <em>Request: form #N</em> in its Links, and a task made by <em>Create a task</em> shows it under Links. Analysts with Forms can open the submission from there.',
         'actions_step4'  => '<strong>Save the form</strong> &mdash; nothing takes effect until you do.',
         'actions_answers_title' => 'Using the answers',
         'actions_answers_body'  => 'Anywhere you can type, you can drop in what somebody answered by writing the field label in double braces. If your form asks <em>Device type</em>, then <code>{{submission.fields.Device type}}</code> becomes their answer &mdash; so a ticket can be titled after what was actually asked for, rather than being called the same thing every time.',

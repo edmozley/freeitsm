@@ -869,6 +869,9 @@ return [
     'jml_case_mover'   => 'Mover: {name}',
     'jml_case_leaver'  => 'Leaver: {name}',
     'jml_case_tip'     => 'The Starters & leavers case this ticket was raised for',
+    // GH #426: the request (form submission) that raised this ticket.
+    'source_request'     => 'Request: {form} #{n}',
+    'source_request_tip' => 'The form submission this ticket was raised from',
 
     // GH #307: suggestions under To and Cc (assets/js/address-suggest.js).
     'address_suggest' => [

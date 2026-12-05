@@ -58,6 +58,10 @@ function entityLink(string $type, int $id): ?string {
         case 'task':
             return 'tasks/?task=' . $id;
 
+        // GH #426: one form submission (a request) - its page finds the form itself.
+        case 'form_submission':
+            return 'forms/submissions.php?sub=' . $id;
+
         // GH #287: an API security alert opens System -> API -> Security (administrators).
         case 'api_key':
             return 'system/api/?tab=threats';

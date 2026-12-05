@@ -253,6 +253,7 @@ return [
         'links'          => 'Links',
         'link_ticket'    => 'Ticket',
         'link_change'    => 'Change',
+        'link_request'   => 'Request',   // GH #426: the form submission that made this task
         'search_tickets' => 'Search tickets to link...',
         'search_changes' => 'Search changes to link...',
         // A task holds one ticket and one change, so linking a second REPLACES

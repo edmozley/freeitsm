@@ -4299,6 +4299,19 @@ class WorkflowEngine
             $taskTenant,
         ]);
         $newId = (int)$conn->lastInsertId();
+        // GH #426: a task a form's "What happens next" made remembers the request
+        // (submission) it came from, as a raised ticket does (form_submissions.ticket_id).
+        // Only when the run is about a submission, and once Database Verification has
+        // added the column; a task made any other way has none.
+        $fromSubmission = (int)($payload['submission']['id'] ?? 0);
+        if ($fromSubmission > 0) {
+            require_once dirname(__DIR__, 2) . '/includes/db_errors.php';
+            try {
+                $conn->prepare("UPDATE tasks SET source_submission_id = ? WHERE id = ?")->execute([$fromSubmission, $newId]);
+            } catch (PDOException $e) {
+                if (!dbErrorIsUnknownColumn($e)) throw $e;
+            }
+        }
         return [
             'task_id'     => $newId,
             'title'       => $title,

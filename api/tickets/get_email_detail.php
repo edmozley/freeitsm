@@ -280,6 +280,24 @@ try {
         if ($jc = $jq->fetch(PDO::FETCH_ASSOC)) { $jc['id'] = (int)$jc['id']; $email['jml_case'] = $jc; }
     } catch (Throwable $e) { /* table not present yet */ }
 
+    // GH #426: the request (form submission) that raised this ticket - a pill in the
+    // Links strip. Its answers are already in the ticket; the pill keeps the way back.
+    // Opening it needs Forms, so the link is sent only to analysts who have it.
+    $email['source_request'] = null;
+    try {
+        $sq = $conn->prepare("SELECT s.id, f.title AS form_title FROM form_submissions s JOIN forms f ON f.id = s.form_id
+                               WHERE s.ticket_id = ? ORDER BY s.id LIMIT 1");
+        $sq->execute([(int)$email['ticket_id']]);
+        if ($sr = $sq->fetch(PDO::FETCH_ASSOC)) {
+            require_once '../../includes/entity_links.php';
+            $email['source_request'] = [
+                'id'         => (int)$sr['id'],
+                'form_title' => (string)$sr['form_title'],
+                'url'        => analystCanAccessModule($conn, (int)$_SESSION['analyst_id'], 'forms') ? BASE_URL . entityLink('form_submission', (int)$sr['id']) : null,
+            ];
+        }
+    } catch (Throwable $e) { /* forms tables not present */ }
+
     // External issue trackers (#950). Issues this ticket has been escalated to,
     // with the status cached at the last poll. Degrades to an empty list on an
     // install that has not run Database Verification, so "not set up" looks like

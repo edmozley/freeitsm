@@ -2207,6 +2207,7 @@ function renderDetailPanel(task) {
             <h4>${esc(window.t('tasks.detail.links'))}</h4>
             <div id="linkList">
                 ${task.ticket_id ? `<div class="link-item"><span class="link-type">${esc(window.t('tasks.detail.link_ticket'))}</span> ${linkedRecord(task.ticket_url, '#' + (task.ticket_number || task.ticket_id) + ' — ' + (task.ticket_subject || ''))}${taskPreviewBadge('ticket', task.ticket_id)}<button class="link-remove" onclick="removeLink('ticket_id')">&times;</button></div>` : ''}
+                ${task.source_request ? `<div class="link-item"><span class="link-type">${esc(window.t('tasks.detail.link_request'))}</span> ${linkedRecord(task.source_request.url, task.source_request.form_title + ' #' + task.source_request.id)}</div>` : ''}<!-- GH #426: the request that made it; not removable -->
                 ${task.change_id ? `<div class="link-item"><span class="link-type">${esc(window.t('tasks.detail.link_change'))}</span> ${linkedRecord(task.change_url, task.change_title || (window.t('tasks.detail.link_change') + ' #' + task.change_id))}${taskPreviewBadge('change', task.change_id)}<button class="link-remove" onclick="removeLink('change_id')">&times;</button></div>` : ''}
             </div>
             <!--
