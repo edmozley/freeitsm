@@ -65,7 +65,7 @@ function chatLearnList(PDO $conn, int $analystId, string $status): array
     $closed = $answered ? '' : ' AND COALESCE(ts.is_closed, 0) = 1';
     $statusSql = $status === 'open' ? 'l.conversation_id IS NULL' : 'l.status = ' . $conn->quote($status === 'written' ? 'written' : 'dismissed');
     $s = $conn->prepare("SELECT c.id, c.ticket_id, c.visitor_name, c.agent_joined_datetime, t.ticket_number, t.subject,
-                                l.status, l.article_id, an.full_name AS answered_by
+                                l.status, l.article_id, l.decided_datetime, an.full_name AS answered_by
                            FROM webchat_conversations c
                            JOIN tickets t ON t.id = c.ticket_id AND t.deleted_datetime IS NULL
                       LEFT JOIN analysts an ON an.id = t.assigned_analyst_id
@@ -76,7 +76,8 @@ function chatLearnList(PDO $conn, int $analystId, string $status): array
     $s->execute($sArgs);
     return array_map(fn($r) => ['conversation_id' => (int)$r['id'], 'ticket_id' => (int)$r['ticket_id'], 'ticket_ref' => $r['ticket_number'],
         'subject' => $r['subject'], 'visitor' => $r['visitor_name'], 'answered_by' => $r['answered_by'], 'when' => $r['agent_joined_datetime'],
-        'status' => $r['status'] ?? 'open', 'article_id' => $r['article_id'] !== null ? (int)$r['article_id'] : null], $s->fetchAll(PDO::FETCH_ASSOC));
+        'status' => $r['status'] ?? 'open', 'article_id' => $r['article_id'] !== null ? (int)$r['article_id'] : null,
+        'decided' => $r['decided_datetime']], $s->fetchAll(PDO::FETCH_ASSOC));
 }
 
 /** A chat this analyst may see (through its ticket), or null. */
@@ -338,4 +339,68 @@ function chatLearnSaveImprovement(PDO $conn, ActorContext $ctx, int $analystId, 
     chatLearnMark($conn, $analystId, $conversationId, 'written', $articleId);
     $v = (int)$conn->query('SELECT version FROM knowledge_articles WHERE id = ' . (int)$articleId)->fetchColumn();
     return ['saved' => true, 'article_id' => $articleId, 'version' => $v];
+}
+
+
+/* ------------------------------------------------------------------------------------
+ * Stage 3: seeing it work - the hand-offs saved.
+ * ---------------------------------------------------------------------------------- */
+
+/** A chat counts once it has been quiet this long: it might still be handed to a person before then. */
+const CHAT_LEARN_SETTLED_MINUTES = 30;
+
+/**
+ * Hand-offs saved: web chats, since an article was written or improved here, whose CLOSEST
+ * article (rank 1 in webchat_ai_articles - web chat's own embedding search) was that article,
+ * and that never needed a person - no hand-off asked for, none offered, nobody joined - and
+ * have been quiet for CHAT_LEARN_SETTLED_MINUTES.
+ *
+ * TRAP: rank 1 only, and only chats after the article came from here. Counting every chat
+ * the article was merely given to the AI for would claim chats it had nothing to do with,
+ * and counting from before it was written would claim the AI's old successes.
+ *
+ * @param array $since  [article_id => 'Y-m-d H:i:s' (UTC) to count from]
+ * @return array  ['by_article' => [article_id => n], 'total' => distinct chats across them]
+ */
+function chatLearnSavedCounts(PDO $conn, array $since): array
+{
+    $out = ['by_article' => [], 'total' => 0];
+    if (!$since) return $out;
+    try { $conn->query('SELECT 1 FROM webchat_ai_articles LIMIT 0'); } catch (Throwable $e) { return $out; }
+    $from = []; $args = [];
+    foreach ($since as $aid => $when) {
+        $from[] = 'SELECT ? AS article_id, ? AS since_dt';
+        $args[] = (int)$aid; $args[] = (string)$when;
+    }
+    $sql = "SELECT w.article_id, w.conversation_id
+              FROM webchat_ai_articles w
+              JOIN (" . implode(' UNION ALL ', $from) . ") s ON s.article_id = w.article_id AND w.created_datetime >= s.since_dt
+              JOIN webchat_conversations c ON c.id = w.conversation_id
+             WHERE w.article_rank = 1
+               AND c.handoff_datetime IS NULL AND c.handoff_offered_datetime IS NULL AND c.agent_joined_datetime IS NULL
+               AND c.last_activity_datetime < UTC_TIMESTAMP() - INTERVAL " . CHAT_LEARN_SETTLED_MINUTES . " MINUTE
+             GROUP BY w.article_id, w.conversation_id";
+    $st = $conn->prepare($sql);
+    $st->execute($args);
+    $chats = [];
+    foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        $out['by_article'][(int)$r['article_id']] = ($out['by_article'][(int)$r['article_id']] ?? 0) + 1;
+        $chats[(int)$r['conversation_id']] = true;
+    }
+    $out['total'] = count($chats);
+    return $out;
+}
+
+/**
+ * The articles that came from chats this analyst can see, each from when it first did -
+ * the input to chatLearnSavedCounts().
+ */
+function chatLearnArticlesSince(PDO $conn, int $analystId): array
+{
+    $since = [];
+    foreach (chatLearnList($conn, $analystId, 'written') as $r) {
+        if (!$r['article_id'] || !$r['decided']) continue;
+        if (!isset($since[$r['article_id']]) || $r['decided'] < $since[$r['article_id']]) $since[$r['article_id']] = $r['decided'];
+    }
+    return $since;
 }

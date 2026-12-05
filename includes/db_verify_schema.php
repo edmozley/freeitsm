@@ -7676,6 +7676,16 @@ return [
         'decided_by_id'    => 'INT NULL',
         'decided_datetime' => 'DATETIME NULL',
     ],
+    // Learning from web chats, stage 3: the articles web chat's AI was given per answer, closest
+    // first - to count hand-offs an article from a chat has saved. includes/webchat/ai.php
+    'webchat_ai_articles' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'conversation_id'  => 'INT NOT NULL',
+        'article_id'       => 'INT NOT NULL',
+        'article_rank'     => 'TINYINT NOT NULL',
+        'similarity'       => 'DECIMAL(5,4) NULL',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
     // GH #505 stage 3: a portal decision waiting on the owner, or the owner's line manager.
     'access_requests' => [
         'id'                   => 'INT NOT NULL AUTO_INCREMENT',

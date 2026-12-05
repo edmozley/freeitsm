@@ -133,6 +133,8 @@ if ($aiShouldAnswer) {
         $r['answer'] = '';
     }
     if ($r['ok'] && $r['answer'] !== '') {
+        // Learning from web chats, stage 3: which articles this answer came from.
+        webchatAiRecordArticles($conn, (int) $conv['id'], $r);
         if (!empty($conv['ticket_id'])) {
             // Assist mode: post the bot's reply onto the ticket too, so the analyst sees
             // what the visitor was told. Linked by source_email_id so poll's mirror step

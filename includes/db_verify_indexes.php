@@ -747,6 +747,8 @@ return [
     ['task_dependencies', 'ix_tdep_on', 'key', '(`depends_on_id`)'],
     ['task_boards', 'idx_task_boards_owner', 'key', '(`owner_id`)'],
     ['webchat_learn', 'uq_webchat_learn_conversation', 'unique', '(`conversation_id`)'],
+    ['webchat_ai_articles', 'idx_webchat_ai_articles_article', 'key', '(`article_id`,`article_rank`,`created_datetime`)'],
+    ['webchat_ai_articles', 'idx_webchat_ai_articles_conversation', 'key', '(`conversation_id`)'],
     ['access_requests', 'idx_access_requests_service', 'key', '(`service_id`,`state`)'],
     ['access_requests', 'idx_access_requests_approver', 'key', '(`approver_user_id`,`state`)'],
     ['access_requests', 'idx_access_requests_grant', 'key', '(`grant_id`)'],

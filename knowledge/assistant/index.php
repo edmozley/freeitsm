@@ -232,7 +232,9 @@ async function kaLoadChats() {
     const d = await (await fetch(API + 'chat_learn.php?status=' + encodeURIComponent(kaChatView))).json();
     if (!d.success) { list.innerHTML = '<div class="ka-empty">' + esc(d.error || ka('load_failed')) + '</div>'; return; }
     const views = ['open', 'written', 'dismissed'].map(v => '<button class="ka-btn' + (v === kaChatView ? ' ka-btn-primary' : '') + '" data-chatview="' + v + '">' + esc(ka('chats_' + v)) + '</button>').join(' ');
-    const head = '<p class="ka-sub" style="margin:0 0 12px;">' + esc(ka('chats_intro')) + '</p><div style="margin:0 0 12px;">' + views + '</div>';
+    // Stage 3: what it has done - chats later answered by an article from here, with no person needed.
+    const saved = d.saved_total > 0 ? '<div class="ka-say" style="margin:0 0 12px;padding:10px 14px;">' + esc(ka(d.saved_total === 1 ? 'chats_saved_one' : 'chats_saved_many', { n: d.saved_total })) + '</div>' : '';
+    const head = '<p class="ka-sub" style="margin:0 0 12px;">' + esc(ka('chats_intro')) + '</p>' + saved + '<div style="margin:0 0 12px;">' + views + '</div>';
     const rows = d.chats || [];
     list.innerHTML = head + (rows.length ? rows.map(c => {
         let act = '';
@@ -243,7 +245,8 @@ async function kaLoadChats() {
         else if (c.article_id) act = '<a class="ka-btn" href="<?php echo BASE_URL; ?>knowledge/?article=' + c.article_id + '">' + esc(ka('open_article')) + '</a>';
         return '<div class="ka-card"><div class="ka-card-top"><div><h3>' + esc(c.subject || c.ticket_ref) + '</h3>'
             + '<div class="ka-meta"><a href="<?php echo BASE_URL; ?>tickets/?ticket_id=' + c.ticket_id + '" target="_blank">' + esc(c.ticket_ref) + '</a>'
-            + (c.answered_by ? ' &middot; ' + esc(ka('chats_answered_by', { name: c.answered_by })) : '') + ' &middot; ' + esc(kaFmtDate(c.when)) + '</div></div>'
+            + (c.answered_by ? ' &middot; ' + esc(ka('chats_answered_by', { name: c.answered_by })) : '') + ' &middot; ' + esc(kaFmtDate(c.when))
+            + (c.status === 'written' && c.saved > 0 ? ' &middot; <strong>' + esc(ka('chats_row_saved', { n: c.saved })) + '</strong>' : '') + '</div></div>'
             + '<div class="ka-actions">' + act + '</div></div></div>';
     }).join('') : '<div class="ka-empty">' + esc(ka('chats_empty_' + kaChatView)) + '</div>');
 }

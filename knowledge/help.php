@@ -562,6 +562,7 @@ $translationNamespaces = ['common', 'knowledge'];
                     <p class="help-note"><?php echo htmlspecialchars(t('knowledge.help.ai_rules_note')); ?></p><?php /* GH #525 */ ?>
                     <p class="help-note"><?php echo htmlspecialchars(t('knowledge.help.chat_learn_note')); ?></p><?php /* Knowledge from web chats */ ?>
                     <p class="help-note"><?php echo htmlspecialchars(t('knowledge.help.chat_improve_note')); ?></p><?php /* ...stage 2: improve an article */ ?>
+                    <p class="help-note"><?php echo htmlspecialchars(t('knowledge.help.chat_saved_note')); ?></p><?php /* ...stage 3: hand-offs saved */ ?>
                 </div>
 
                 <!-- Section 7: Search & Navigation -->

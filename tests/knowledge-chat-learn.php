@@ -3,7 +3,7 @@
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
 /**
- * Knowledge from web chats a person answered (Ed's idea, 5 Dec 2026; stages 1 and 2).
+ * Knowledge from web chats a person answered (Ed's idea, 5 Dec 2026; stages 1, 2 and 3).
  *
  *   FREEITSM_TEST_DATABASE=<test db> FREEITSM_TEST_URL=http://localhost/<install> php tests/knowledge-chat-learn.php
  *
@@ -19,10 +19,15 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
  *   answer; the closest articles; a proposal for an article that does not exist is refused
  *   before any AI call; Save refuses an article changed meanwhile and personal details, strips
  *   a <script>, keeps the old text as a version and marks the chat written, pointing at it.
+ * Stage 3 (hand-offs saved): web chat records the three closest articles behind an answer only
+ *   from the embedding search and only while the setting is on; a later chat counts as saved
+ *   only when that article was its CLOSEST, it came after the article, nobody was asked for,
+ *   offered or joined, and it has gone quiet.
  */
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/knowledge/chat_learn.php';
+require_once __DIR__ . '/../includes/webchat/ai.php';
 
 $pass = 0; $fail = 0;
 function ok(string $what, bool $cond, $detail = ''): void {
@@ -81,7 +86,7 @@ foreach (['knowledge_chat_learn', 'knowledge_chat_learn_answered'] as $k) {
     $s = $conn->prepare('SELECT setting_value FROM system_settings WHERE setting_key = ?'); $s->execute([$k]); $old[$k] = $s->fetchColumn();
 }
 $tag = 'ZZCL' . strtoupper(bin2hex(random_bytes(2)));
-$made = ['channel' => 0, 'ticket' => 0, 'conv' => 0, 'article' => 0, 'kb' => 0];
+$made = ['channel' => 0, 'ticket' => 0, 'conv' => 0, 'article' => 0, 'kb' => 0, 'later' => []];
 $ids = fn(array $r) => array_column($r['chats'] ?? [], 'conversation_id');
 
 try {
@@ -145,6 +150,43 @@ try {
     ok('...with the <script> taken out', str_contains($row['body'], 'choose Settings, then Reset') && stripos($row['body'], '<script') === false, $row['body']);
     ok('...the old text kept as version 1', (string)$conn->query("SELECT body FROM knowledge_article_versions WHERE article_id = $kb AND version = 1")->fetchColumn() === '<p>Open the zzvpnclient and sign in.</p>');
     ok('...and the chat marked written, pointing at that article', (int)$conn->query("SELECT article_id FROM webchat_learn WHERE conversation_id = $conv")->fetchColumn() === $kb);
+
+    echo "\n- hand-offs saved (stage 3)\n";
+    // Five later chats on the same widget; only the first should count.
+    $later = function (string $what, ?string $handoff, string $quietFor) use ($conn, &$made): int {
+        $conn->prepare("INSERT INTO webchat_conversations (channel_id, token, visitor_name, handoff_datetime, created_datetime, last_activity_datetime)
+                        VALUES (?, ?, ?, $handoff, UTC_TIMESTAMP(), UTC_TIMESTAMP() - INTERVAL $quietFor)")
+             ->execute([$made['channel'], bin2hex(random_bytes(16)), "ZZ $what"]);
+        return $made['later'][] = (int)$conn->lastInsertId();
+    };
+    $reply = fn(array $ids, string $method) => ['ok' => true, 'method' => $method,
+        'articles' => array_map(fn($id) => ['id' => $id, 'title' => 'x', 'similarity' => 0.9], $ids)];
+    $rows = fn(int $c) => (int)$conn->query("SELECT COUNT(*) FROM webchat_ai_articles WHERE conversation_id = $c")->fetchColumn();
+    $a = $later('answered', 'NULL', '2 HOUR');
+    webchatAiRecordArticles($conn, $a, $reply([$kb, 1, 2, 3, 4], 'vector'));
+    ok('an answer from the embedding search records its three closest articles', $rows($a) === 3
+        && (int)$conn->query("SELECT article_id FROM webchat_ai_articles WHERE conversation_id = $a AND article_rank = 1")->fetchColumn() === $kb);
+    $x = $later('no embeddings', 'NULL', '2 HOUR');
+    webchatAiRecordArticles($conn, $x, $reply([$kb], 'all'));
+    ok('...nothing without embeddings (every article was given)', $rows($x) === 0);
+    $setting('knowledge_chat_learn', '0');
+    webchatAiRecordArticles($conn, $x, $reply([$kb], 'vector'));
+    ok('...nothing while the setting is off', $rows($x) === 0);
+    $setting('knowledge_chat_learn', '1');
+    $b = $later('handed to a person', 'UTC_TIMESTAMP()', '2 HOUR');
+    webchatAiRecordArticles($conn, $b, $reply([$kb], 'vector'));
+    $c2 = $later('second closest', 'NULL', '2 HOUR');
+    webchatAiRecordArticles($conn, $c2, $reply([1, $kb], 'vector'));
+    $d = $later('still going', 'NULL', '1 MINUTE');
+    webchatAiRecordArticles($conn, $d, $reply([$kb], 'vector'));
+    $e = $later('before it was improved', 'NULL', '2 HOUR');
+    $conn->prepare("INSERT INTO webchat_ai_articles (conversation_id, article_id, article_rank, created_datetime) VALUES (?, ?, 1, UTC_TIMESTAMP() - INTERVAL 1 DAY)")->execute([$e, $kb]);
+    $r = $http('chat_learn.php?status=written');
+    $mine = array_values(array_filter($r['chats'] ?? [], fn($x) => $x['conversation_id'] === $conv));
+    ok('exactly one chat counts as saved: closest, after, no person, quiet', ($r['saved_total'] ?? null) === 1, $r['saved_total'] ?? $r);
+    ok('...shown on the written-up chat too', ($mine[0]['saved'] ?? null) === 1, $mine);
+    ok('...and the total is on the other views', ($http('chat_learn.php?status=open')['saved_total'] ?? null) === 1);
+
     $setting('knowledge_chat_learn', '0');
     $r = $http('chat_improve.php?conversation_id=' . $conv);
     ok('switched off: nothing offered', empty($r['success']), $r);
@@ -152,6 +194,7 @@ try {
     ok('the scenario runs: ' . $e->getMessage(), false, $e->getFile() . ':' . $e->getLine());
 } finally {
     foreach ($old as $k => $v) $setting($k, $v === false ? null : (string)$v);
+    foreach ($made['later'] as $lc) { $conn->exec("DELETE FROM webchat_ai_articles WHERE conversation_id = $lc"); $conn->exec("DELETE FROM webchat_conversations WHERE id = $lc"); }
     if ($made['kb']) { foreach (['knowledge_article_versions', 'knowledge_audit', 'knowledge_article_tags'] as $t) { try { $conn->exec("DELETE FROM $t WHERE article_id = {$made['kb']}"); } catch (Throwable $e) {} } $conn->exec("DELETE FROM knowledge_articles WHERE id = {$made['kb']}"); }
     if ($made['conv']) { $conn->exec("DELETE FROM webchat_messages WHERE conversation_id = {$made['conv']}"); $conn->exec("DELETE FROM webchat_learn WHERE conversation_id = {$made['conv']}"); $conn->exec("DELETE FROM webchat_conversations WHERE id = {$made['conv']}"); }
     if ($made['article']) { foreach (['knowledge_article_tags', 'knowledge_article_versions', 'knowledge_audit'] as $t) { try { $conn->exec("DELETE FROM $t WHERE article_id = {$made['article']}"); } catch (Throwable $e) {} } $conn->exec("DELETE FROM knowledge_articles WHERE id = {$made['article']}"); }

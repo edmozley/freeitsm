@@ -446,7 +446,7 @@ return [
         'tier'     => 'extra',
         'category' => 'automation',
         'title'    => 'Learn from web chats',
-        'what'     => 'The Assistant lists the web chats a person had to answer; Write turns the answer into a draft article, and Improve revises the article that nearly answered it (saved as a new version) - both checked for personal details before saving.',
+        'what'     => 'The Assistant lists the web chats a person had to answer; Write turns the answer into a draft article, and Improve revises the article that nearly answered it (saved as a new version) - both checked for personal details before saving - and it counts the chats those articles later answered without a person.',
         'why'      => 'Every chat the AI could not answer becomes knowledge it can - so the next visitor with the same question does not wait for a person.',
         'done'     => 'A web chat has been written up as an article.',
         'link'     => 'knowledge/assistant/',

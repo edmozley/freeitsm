@@ -11640,6 +11640,23 @@ CREATE TABLE IF NOT EXISTS `webchat_learn` (
     UNIQUE KEY `uq_webchat_learn_conversation` (`conversation_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Learning from web chats, stage 3: the articles the web chat AI was given for each answer,
+-- closest first (rank 1), so the Assistant can count chats later answered by an article that
+-- came from a chat - without a person. Only written while Suggest articles from web chats is
+-- on, and only from the embedding search (without it every article is given, so none is
+-- "the closest"). includes/webchat/ai.php, includes/knowledge/chat_learn.php
+CREATE TABLE IF NOT EXISTS `webchat_ai_articles` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `conversation_id`  INT NOT NULL,
+    `article_id`       INT NOT NULL,
+    `article_rank`     TINYINT NOT NULL,
+    `similarity`       DECIMAL(5,4) NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_webchat_ai_articles_article` (`article_id`, `article_rank`, `created_datetime`),
+    KEY `idx_webchat_ai_articles_conversation` (`conversation_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- GH #505 stage 3: a portal decision waiting on somebody - a member giving access up
 -- (waits for the owner), or an owner's own change on a service that needs a second
 -- approval (waits for the owner's line manager, approver_user_id). Approved, it becomes
