@@ -284,6 +284,11 @@ function cmdbImpactEdgesFrom(PDO $conn, array $fromIds, ?int $tenantScope = null
         $tenantParams = [(int) getDefaultTenantId($conn), $tenantScope];
     }
 
+    // GH #510: a retired CI has left service - it is not affected, and through it
+    // nothing further is reached. Added to every query below, beside the company gate.
+    require_once __DIR__ . '/cmdb_retired.php';
+    $tenantSql .= cmdbNotRetiredSql($conn, 'o');
+
     $rows = [];
 
     // via_rel_id is the cmdb_object_relationships row an edge came from, where

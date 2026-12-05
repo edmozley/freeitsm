@@ -83,6 +83,7 @@ return [
         'when_range' => '{start} έως {end}',
         'when_open' => 'Από {start}, μέχρι την επίλυση',
         'from_project' => 'Από το έργο {name}',
+        'from_change' => 'Από την αλλαγή {ref}',
         'open' => 'Άνοιγμα',
         'edit' => 'Επεξεργασία',
         'cancel_plan' => 'Απόσυρση',

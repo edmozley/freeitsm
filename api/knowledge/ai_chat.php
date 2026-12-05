@@ -12,6 +12,7 @@ require_once '../../includes/ai_embeddings.php';   // aiEmbed(), aiCosineSimilar
 require_once '../../includes/ai_settings.php';
 require_once '../../includes/tenancy.php';
 require_once '../../includes/knowledge/visibility.php';
+require_once '../../includes/knowledge/ai_rules.php';   // GH #525
 
 header('Content-Type: application/json');
 
@@ -203,7 +204,8 @@ try {
         "If the answer cannot be found in the articles, say so clearly - do not make up information or use outside knowledge. " .
         "When you reference information, always mention the source article by its exact title in quotes, e.g. \"Article Title Here\". " .
         "Keep your answers concise and practical.\n\n" .
-        "KNOWLEDGE BASE ARTICLES:\n" . $context;
+        "KNOWLEDGE BASE ARTICLES:\n" . $context .
+        knowledgeAiRulesPrompt($conn);   // GH #525: the service desk's rules, last so they win
 
     // Call the configured AI provider via the shared client (one-shot, no streaming).
     try {

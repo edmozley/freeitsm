@@ -231,6 +231,14 @@ CREATE TABLE IF NOT EXISTS `auth_providers` (
     `graph_write_enabled`       TINYINT(1) NOT NULL DEFAULT 0,
     `graph_write_client_id`     VARCHAR(255) NULL,
     `graph_write_client_secret` VARCHAR(500) NULL,
+    -- GH #505 stage 2: Active Directory. Import groups (a filter of their own under the
+    -- group base DN), and change their membership - over LDAPS or StartTLS only, with
+    -- the service account or a separate write account (password encrypted like the bind's).
+    `ldap_import_groups`        TINYINT(1) NOT NULL DEFAULT 0,
+    `ldap_import_group_filter`  VARCHAR(500) NULL,
+    `ldap_write_enabled`        TINYINT(1) NOT NULL DEFAULT 0,
+    `ldap_write_bind_dn`        VARCHAR(255) NULL,
+    `ldap_write_bind_password`  VARCHAR(500) NULL,
     -- Which Entra attribute fills each person field (the ldap_attr_* idea for
     -- Graph). NULL = the default in ESYNC_ATTR_DEFAULTS, includes/entra_sync.php.
     `graph_attr_name`        VARCHAR(128) NULL,
@@ -2860,6 +2868,11 @@ CREATE TABLE IF NOT EXISTS `webchat_widgets` (
     `ai_mode`          VARCHAR(10) NOT NULL DEFAULT 'assist',
     `ai_offer_agent`   TINYINT(1) NOT NULL DEFAULT 1,
     `ai_offer_email`   TINYINT(1) NOT NULL DEFAULT 1,
+    -- GH #525: how many answers the AI gives before it offers a person instead; 0 = no limit.
+    `ai_max_replies`   INT NOT NULL DEFAULT 0,
+    -- GH #525: whose name an analyst's reply shows in the chat - their first name, their
+    -- full name, or the widget's name (as before 5.20).
+    `agent_name_mode`  VARCHAR(10) NOT NULL DEFAULT 'first',
     `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_webchat_widget_key` (`widget_key`),
@@ -3105,6 +3118,11 @@ CREATE TABLE IF NOT EXISTS `webchat_conversations` (
     `visitor_ip`             VARCHAR(45) NULL,
     `created_datetime`       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `last_activity_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    -- GH #525: the hand-off to a person - asked for (the AI stops answering), a person
+    -- offered once the AI's limit is reached, and the first analyst reply.
+    `handoff_datetime`         DATETIME NULL,
+    `handoff_offered_datetime` DATETIME NULL,
+    `agent_joined_datetime`    DATETIME NULL,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_webchat_conversation_token` (`token`),
     KEY `ix_webchat_conversation_channel` (`channel_id`),
@@ -3255,6 +3273,8 @@ CREATE TABLE IF NOT EXISTS `directory_groups` (
     -- and a role-assignable one. NULL = not read yet.
     `on_prem_synced`      TINYINT(1) NULL,
     `role_assignable`     TINYINT(1) NULL,
+    -- GH #505 stage 2: an Active Directory group's distinguished name - where a write goes.
+    `ldap_dn`             VARCHAR(1000) NULL,
     `last_seen_in_source` DATETIME NULL,
     `created_datetime`    DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_datetime`    DATETIME NULL,
@@ -4724,6 +4744,7 @@ CREATE TABLE IF NOT EXISTS `intune_devices` (
     `free_storage_bytes`            BIGINT NULL,
     `raw_json`                      LONGTEXT NULL,
     `last_seen_local`               DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
+    `excluded_datetime`             DATETIME NULL,                -- GH #512: when the import filter first left this device out; NULL = imported
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_intune_devices_intune_id` (`intune_id`),
     KEY `ix_intune_devices_asset_id` (`asset_id`),
@@ -5128,6 +5149,19 @@ CREATE TABLE IF NOT EXISTS `change_checklist_items` (
     INDEX `idx_checklist_change` (`change_id`),
     CONSTRAINT `fk_checklist_change` FOREIGN KEY (`change_id`) REFERENCES `changes` (`id`) ON DELETE CASCADE,
     CONSTRAINT `fk_checklist_completed_by` FOREIGN KEY (`completed_by_id`) REFERENCES `analysts` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- GH #509: the configuration items a change touches - its blast radius is shown on
+-- the change, and the CI lists its changes. One company: the link rule (ChangesService::linkCi).
+CREATE TABLE IF NOT EXISTS `change_cmdb_objects` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `change_id`        INT NOT NULL,
+    `cmdb_object_id`   INT NOT NULL,
+    `created_by_id`    INT NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_change_cmdb_objects` (`change_id`, `cmdb_object_id`),
+    KEY `idx_change_cmdb_objects_ci` (`cmdb_object_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `change_relations` (
@@ -5967,6 +6001,55 @@ CREATE TABLE IF NOT EXISTS `knowledge_user_group_members` (
 -- passes are RARE, and are what somebody actually comes looking for -- so views
 -- get sampled, deduped per person per day, or held to a retention window rather
 -- than being allowed to bury them.
+-- GH #468: "Was this helpful?" votes and "Report as outdated" on articles.
+-- kind: 'vote' (helpful 1/0; one per reader, a second replaces the first) or
+-- 'outdated' (an analyst's report; sets the article due for review). Exactly one of
+-- analyst_id / user_id says who. Comments are shown to analysts only, never the portal.
+CREATE TABLE IF NOT EXISTS `knowledge_feedback` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `article_id`        INT NOT NULL,
+    `analyst_id`        INT NULL,
+    `user_id`           INT NULL,
+    `kind`              VARCHAR(12) NOT NULL,
+    `helpful`           TINYINT(1) NULL,
+    `comment`           TEXT NULL,
+    `resolved_datetime` DATETIME NULL,
+    `resolved_by_id`    INT NULL,
+    `created_datetime`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_datetime`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_knowledge_feedback_article` (`article_id`, `kind`),
+    KEY `idx_knowledge_feedback_analyst` (`analyst_id`),
+    KEY `idx_knowledge_feedback_user` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- GH #467: the Knowledge articles a ticket used - recorded when a reply or a note
+-- links one, or linked by hand from the ticket's Links strip. Once per pair.
+-- source: reply, note or manual (the first way it was linked).
+CREATE TABLE IF NOT EXISTS `ticket_knowledge_articles` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `ticket_id`        INT NOT NULL,
+    `article_id`       INT NOT NULL,
+    `source`           VARCHAR(10) NOT NULL DEFAULT 'manual',
+    `created_by_id`    INT NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_ticket_knowledge_article` (`ticket_id`, `article_id`),
+    KEY `idx_ticket_knowledge_articles_article` (`article_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- GH #480: each analyst's pinned Knowledge articles (the start page's Pinned list).
+-- Only theirs; an article they can no longer read simply drops out of the list.
+CREATE TABLE IF NOT EXISTS `knowledge_pins` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `analyst_id`       INT NOT NULL,
+    `article_id`       INT NOT NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_knowledge_pins` (`analyst_id`, `article_id`),
+    KEY `idx_knowledge_pins_article` (`article_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `knowledge_audit` (
     `id`               INT NOT NULL AUTO_INCREMENT,
     `object_type`      VARCHAR(10) NOT NULL,
@@ -6403,6 +6486,7 @@ CREATE TABLE IF NOT EXISTS `tasks` (
     `assigned_contact_id` INT NULL,                         -- 3.3.0: the person there (contacts, of that supplier)
     `parent_task_id`      INT NULL,
     `ticket_id`           INT NULL,
+    `source_submission_id` INT NULL,                        -- GH #426: the request (form_submissions.id) whose "What happens next" made this task
     `change_id`           INT NULL,
     `contract_id`         INT NULL,
     `tenant_id`           INT NULL,                 -- NULL = the Default company
@@ -8661,6 +8745,7 @@ CREATE TABLE IF NOT EXISTS `status_incident_update_services` (
 -- planned_end is resolved (backdated to planned_end). state: scheduled |
 -- started | finished | cancelled. planned_end NULL = resolved by hand.
 -- project_id: the project that announced it (Projects -> Connections).
+-- change_id: the change that announced it (a change's Service Status section).
 -- ----------------------------------------------------------
 CREATE TABLE IF NOT EXISTS `status_planned` (
     `id`                      INT NOT NULL AUTO_INCREMENT,
@@ -8671,6 +8756,7 @@ CREATE TABLE IF NOT EXISTS `status_planned` (
     `state`                   VARCHAR(12) NOT NULL DEFAULT 'scheduled',
     `incident_id`             INT NULL,
     `project_id`              INT NULL,
+    `change_id`               INT NULL,
     `created_by_id`           INT NULL,
     `created_datetime`        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_datetime`        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -8678,8 +8764,10 @@ CREATE TABLE IF NOT EXISTS `status_planned` (
     PRIMARY KEY (`id`),
     KEY `ix_sp_state_start` (`state`, `planned_start_datetime`),
     KEY `ix_sp_project` (`project_id`),
+    KEY `ix_sp_change` (`change_id`),
     CONSTRAINT `fk_sp_incident` FOREIGN KEY (`incident_id`) REFERENCES `status_incidents` (`id`) ON DELETE SET NULL,
-    CONSTRAINT `fk_sp_project` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`) ON DELETE SET NULL
+    CONSTRAINT `fk_sp_project` FOREIGN KEY (`project_id`) REFERENCES `projects` (`id`) ON DELETE SET NULL,
+    CONSTRAINT `fk_sp_change` FOREIGN KEY (`change_id`) REFERENCES `changes` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `status_planned_services` (
@@ -8774,6 +8862,7 @@ CREATE TABLE IF NOT EXISTS `cmdb_objects` (
     `name`              VARCHAR(255) NOT NULL,
     `parent_id`         INT NULL,
     `is_planned`        TINYINT(1) NOT NULL DEFAULT 0,
+    `retired_datetime`  DATETIME NULL,                    -- GH #510: when it left service; NULL = planned or in service (is_planned says which)
     `ai_summary`        LONGTEXT NULL,
     `ai_summary_generated_at` DATETIME NULL,
     -- Multi-tenancy: SCOPED DATA. The company this configuration item belongs
@@ -8859,6 +8948,30 @@ CREATE TABLE IF NOT EXISTS `cmdb_relationship_types` (
     `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer (#1297)
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_cmdb_rel_type_verb` (`verb`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- GH #508: a change history for each CI. field_kind: created | deleted | name |
+-- parent | planned | property | relationship. A relationship is stored once, on its
+-- "from" CI (ref_object_id = the "to" CI), and read from both ends. source: app |
+-- api | discovery | assistant | workflow. No foreign key to cmdb_objects: the rows of
+-- a deleted CI stay, with one 'deleted' row naming its class and descendants.
+CREATE TABLE IF NOT EXISTS `cmdb_object_history` (
+    `id`               BIGINT NOT NULL AUTO_INCREMENT,
+    `object_id`        INT NOT NULL,
+    `field_kind`       VARCHAR(16) NOT NULL,
+    `field_key`        VARCHAR(100) NULL,
+    `old_value`        TEXT NULL,
+    `new_value`        TEXT NULL,
+    `value_ref_kind`   VARCHAR(30) NULL,
+    `ref_object_id`    INT NULL,
+    `analyst_id`       INT NULL,
+    `actor_kind`       VARCHAR(16) NULL,
+    `actor_name`       VARCHAR(255) NULL,
+    `source`           VARCHAR(16) NOT NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_cmdb_object_history_object` (`object_id`, `created_datetime`),
+    KEY `idx_cmdb_object_history_ref` (`ref_object_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `cmdb_object_relationships` (
@@ -11494,6 +11607,149 @@ CREATE TABLE IF NOT EXISTS `task_dependencies` (
     KEY `ix_tdep_on` (`depends_on_id`),
     CONSTRAINT `fk_tdep_task` FOREIGN KEY (`task_id`) REFERENCES `tasks` (`id`) ON DELETE CASCADE,
     CONSTRAINT `fk_tdep_on` FOREIGN KEY (`depends_on_id`) REFERENCES `tasks` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- GH #441 stage 2: saved task boards - a name, the statuses that are its columns and
+-- its filter (config JSON: statuses [ids], filter my|all, tag id, project ''|none|id),
+-- seen by its owner, a team or everyone (visibility private | team | public). Like a
+-- saved view it holds no data, so it needs no company.
+CREATE TABLE IF NOT EXISTS `task_boards` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `name`             VARCHAR(100) NOT NULL,
+    `owner_id`         INT NOT NULL,
+    `visibility`       VARCHAR(10) NOT NULL DEFAULT 'private',
+    `team_id`          INT NULL,
+    `config`           TEXT NOT NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_task_boards_owner` (`owner_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Knowledge from web chats a person answered (Ed's idea, 2026-12-05): what was done
+-- with each chat in the Knowledge assistant's "From web chats" list - written up (the
+-- draft) or dismissed. No row = still to look at. includes/knowledge/chat_learn.php
+CREATE TABLE IF NOT EXISTS `webchat_learn` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `conversation_id`  INT NOT NULL,
+    `status`           VARCHAR(10) NOT NULL,
+    `article_id`       INT NULL,
+    `decided_by_id`    INT NULL,
+    `decided_datetime` DATETIME NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_webchat_learn_conversation` (`conversation_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Learning from web chats, stage 3: the articles the web chat AI was given for each answer,
+-- closest first (rank 1), so the Assistant can count chats later answered by an article that
+-- came from a chat - without a person. Only written while Suggest articles from web chats is
+-- on, and only from the embedding search (without it every article is given, so none is
+-- "the closest"). includes/webchat/ai.php, includes/knowledge/chat_learn.php
+CREATE TABLE IF NOT EXISTS `webchat_ai_articles` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `conversation_id`  INT NOT NULL,
+    `article_id`       INT NOT NULL,
+    `article_rank`     TINYINT NOT NULL,
+    `similarity`       DECIMAL(5,4) NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_webchat_ai_articles_article` (`article_id`, `article_rank`, `created_datetime`),
+    KEY `idx_webchat_ai_articles_conversation` (`conversation_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- GH #505 stage 3: a portal decision waiting on somebody - a member giving access up
+-- (waits for the owner), or an owner's own change on a service that needs a second
+-- approval (waits for the owner's line manager, approver_user_id). Approved, it becomes
+-- the grant or removal through AccessServicesService. includes/services/access_portal.php
+CREATE TABLE IF NOT EXISTS `access_requests` (
+    `id`                   INT NOT NULL AUTO_INCREMENT,
+    `service_id`           INT NOT NULL,
+    `grant_id`             INT NULL,
+    `user_id`              INT NOT NULL,
+    `action`               VARCHAR(10) NOT NULL,
+    `requested_by_user_id` INT NOT NULL,
+    `reason`               VARCHAR(500) NULL,
+    `waits_for`            VARCHAR(10) NOT NULL,
+    `approver_user_id`     INT NULL,
+    `state`                VARCHAR(10) NOT NULL DEFAULT 'pending',
+    `decided_by_user_id`   INT NULL,
+    `decided_datetime`     DATETIME NULL,
+    `decision_note`        VARCHAR(500) NULL,
+    `created_datetime`     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_access_requests_service` (`service_id`, `state`),
+    KEY `idx_access_requests_approver` (`approver_user_id`, `state`),
+    KEY `idx_access_requests_grant` (`grant_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- GH #329: translations uploaded under System -> Translations - the master copy. Pages
+-- never read this table: includes/lang_overrides.php writes a JSON cache file per locale
+-- and namespace that includes/i18n.php lays over lang/<locale>/<namespace>.php.
+CREATE TABLE IF NOT EXISTS `lang_overrides` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `locale`           VARCHAR(10) NOT NULL,
+    `namespace`        VARCHAR(64) NOT NULL,
+    `string_key`       VARCHAR(255) NOT NULL,
+    `value`            TEXT NOT NULL,
+    `updated_by_id`    INT NULL,
+    `updated_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_lang_overrides` (`locale`, `namespace`, `string_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- GH #398: "May also raise requests for" - other companies a person may raise portal
+-- requests for, besides their own (users.tenant_id). Each ticket stays in one company.
+-- includes/user_acts_for.php
+CREATE TABLE IF NOT EXISTS `user_acts_for` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `user_id`          INT NOT NULL,
+    `tenant_id`        INT NOT NULL,
+    `created_by_id`    INT NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_user_acts_for` (`user_id`, `tenant_id`),
+    KEY `idx_user_acts_for_tenant` (`tenant_id`),
+    CONSTRAINT `fk_user_acts_for_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_user_acts_for_tenant` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- GH #530: the Delete records bin (System -> Maintenance -> Delete records). One row per
+-- delete: the record and every row its delete removed or cleared, as JSON in snapshot,
+-- so Restore can put it all back. snapshot is NULL once restored or purged (after
+-- record_bin_days); the row stays as the record of the delete. includes/record_delete.php
+CREATE TABLE IF NOT EXISTS `record_bin` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `record_type`       VARCHAR(20) NOT NULL,
+    `record_id`         INT NOT NULL,
+    `record_name`       VARCHAR(255) NULL,
+    `tenant_id`         INT NULL,
+    `snapshot`          LONGTEXT NULL,
+    `rows_touched`      INT NOT NULL DEFAULT 0,
+    `deleted_by_id`     INT NULL,
+    `deleted_datetime`  DATETIME NOT NULL,
+    `restored_by_id`    INT NULL,
+    `restored_datetime` DATETIME NULL,
+    `purged_datetime`   DATETIME NULL,
+    PRIMARY KEY (`id`),
+    KEY `idx_record_bin_record` (`record_type`, `record_id`),
+    KEY `idx_record_bin_deleted` (`deleted_datetime`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- GH #441: links between tasks - kind relates | duplicates | clones | causes, read
+-- from both ends (task_id "duplicates" other_task_id; the other end "is duplicated
+-- by"). "Waits for / blocks" stays in task_dependencies, "parent / child" is subtasks.
+CREATE TABLE IF NOT EXISTS `task_links` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `task_id`          INT NOT NULL,
+    `other_task_id`    INT NOT NULL,
+    `kind`             VARCHAR(12) NOT NULL,
+    `created_by_id`    INT NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_task_links` (`task_id`, `other_task_id`, `kind`),
+    KEY `idx_task_links_other` (`other_task_id`),
+    CONSTRAINT `fk_task_links_task` FOREIGN KEY (`task_id`) REFERENCES `tasks` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_task_links_other` FOREIGN KEY (`other_task_id`) REFERENCES `tasks` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- A stage gate's checklist (3.3.0) - includes/projects/gatecheck.php. What must

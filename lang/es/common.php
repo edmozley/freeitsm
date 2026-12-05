@@ -690,7 +690,8 @@ return [
                 'low_stock' => 'Queda poco: hora de volver a pedir',
             ],
             'knowledge' => [
-                'review_due' => 'Artículos de conocimiento pendientes de revisión',   // GH #469
+                'review_due' => 'Artículos de conocimiento pendientes de revisión',
+                'feedback' => 'Comentarios sobre un artículo del que es responsable',
             ],
             'catalogue_request' => [
                 'awaiting' => 'Una solicitud espera tu aprobación',
@@ -698,6 +699,15 @@ return [
             'backup' => [
                 'changed' => 'Ha cambiado un ajuste de las copias de seguridad',
                 'failed' => 'Ha fallado una copia de seguridad o su comprobación',
+            ],
+            'storage' => [
+                'changed' => 'Ha cambiado dónde se guardan los archivos almacenados',
+            ],
+            'access' => [
+                'change_failed' => 'Un cambio de acceso ha fallado',
+            ],
+            'problem' => [
+                'resolved' => 'Se ha resuelto un problema asociado a sus tickets',
             ],
             'hyperv' => [
                 'collector' => 'Un recopilador de Hyper-V requiere su atención',
@@ -765,7 +775,8 @@ return [
                 'low_stock' => 'Un consumible baja a su punto de pedido (a quién se avisa se elige en Activos -> Ajustes -> Consumibles)',
             ],
             'knowledge' => [
-                'review_due' => 'Artículos de conocimiento de los que soy responsable tienen la revisión pendiente o vencida (cuando los recordatorios están activados en Conocimiento -> Configuración -> Revisiones)',   // GH #469
+                'review_due' => 'Artículos de conocimiento de los que soy responsable tienen la revisión pendiente o vencida (cuando los recordatorios están activados en Conocimiento -> Configuración -> Revisiones)',
+                'feedback' => 'Un lector indica, con un comentario, que un artículo del que soy responsable no le ayudó, o lo marca como desactualizado',
             ],
             'catalogue_request' => [
                 'awaiting' => 'Una solicitud del catálogo llega a un paso de aprobación que decido yo (como su aprobador o como miembro del equipo aprobador)',
@@ -773,6 +784,15 @@ return [
             'backup' => [
                 'changed' => 'Cambia el destino, la frase de contraseña o la programación de las copias de seguridad (administradores y quienes tienen Almacenamiento y copias de seguridad)',
                 'failed' => 'Falla una copia de seguridad o la comprobación de una (administradores y quienes tienen Almacenamiento y copias de seguridad)',
+            ],
+            'storage' => [
+                'changed' => 'Cambia dónde se guardan los archivos almacenados, o empieza o termina un traslado entre ubicaciones de almacenamiento (administradores)',
+            ],
+            'access' => [
+                'change_failed' => 'Falla añadir a alguien a un grupo, o quitarlo, en un servicio de acceso (quienes gestionan los servicios de acceso y quien lo pidió)',
+            ],
+            'problem' => [
+                'resolved' => 'Se resuelve un problema mientras hay tickets abiertos en los que trabajo asociados a él (una vez por problema)',
             ],
             'hyperv' => [
                 'collector' => 'Un recopilador de Hyper-V deja de informar, o no se puede leer el almacenamiento de un clúster (personas que gestionan conexiones de Hyper-V)',

@@ -1138,6 +1138,29 @@ body {
     margin-bottom: 10px;
 }
 
+/* GH #441 stage 2: saved boards in the sidebar. */
+.board-pick-actions { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+.board-pick-btn { padding: 3px 10px; border: 1px solid var(--border, #d1d5db); border-radius: 6px; background: var(--surface, #fff); color: var(--text, #1a1a1a); font-size: var(--font-size-sm, 12px); cursor: pointer; }
+.board-pick-btn:hover { background: var(--surface-2, #f3f4f6); }
+.board-pick-btn.primary { background: var(--tsk-accent, #7c3aed); border-color: var(--tsk-accent, #7c3aed); color: var(--on-accent, #fff); }
+.board-pick-btn.danger { color: var(--danger, #dc2626); }
+.board-pick-btn[hidden], .board-form[hidden], #boardPickSection[hidden], #boardFormTeam[hidden] { display: none; }
+.board-form { margin-top: 8px; padding: 8px; border: 1px solid var(--border-soft, #e5e7eb); border-radius: 8px; background: var(--surface-2, #fafbfc); }
+.board-form input[type="text"] { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid var(--border, #d1d5db); border-radius: 6px; font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #1a1a1a); }
+.board-form-label { margin: 8px 0 4px; font-size: var(--font-size-xs, 11px); font-weight: 600; text-transform: uppercase; color: var(--text-dim, #888); }
+.board-form-columns { max-height: 160px; overflow-y: auto; }
+.board-form-hint { margin-top: 6px; font-size: var(--font-size-xs, 11px); color: var(--text-dim, #888); }
+
+/* GH #441: links between tasks. */
+.task-links-head { margin: 14px 0 6px; font-size: var(--font-size-xs, 11px); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-dim, #999); }
+.task-link-status { margin-left: auto; color: var(--text-dim, #888); font-size: var(--font-size-xs, 11px); }
+.task-link-blocked { border-left: 3px solid var(--danger, #dc2626); }
+.task-links-add { display: flex; gap: 8px; align-items: flex-start; }
+.task-links-add select { padding: 6px 8px; border: 1px solid var(--border, #d1d5db); border-radius: 6px; background: var(--surface, #fff); color: var(--text, #1a1a1a); font-size: var(--font-size-md, 13px); }
+.task-links-add .link-search-container { flex: 1; }
+.task-card-linkbadge { display: inline-flex; align-items: center; gap: 2px; font-size: var(--font-size-xs, 11px); color: var(--text-dim, #888); }
+.task-card-linkbadge.blocked { color: var(--danger, #dc2626); font-weight: 600; }
+
 .link-item {
     display: flex;
     align-items: center;
@@ -2527,6 +2550,8 @@ body.module-read-only .tp-remove { display: none !important; }
     gap: 6px;
     min-width: 0;
 }
+/* The subtask's ID, styled as on the board card; the row's gap does the spacing. */
+.subtask-name .task-card-id { margin-right: 0; flex: none; }
 .subtask-item .subtask-assignee { max-width: none; }
 .subtask-handle {
     color: var(--text-faint, #bbb);
@@ -2590,9 +2615,13 @@ body.module-read-only .tp-remove { display: none !important; }
     .subtask-item > :nth-child(1), .subtask-head > :nth-child(1) { grid-area: grip; }
     .subtask-item > :nth-child(2), .subtask-head > :nth-child(2) { grid-area: tick; }
     .subtask-item > :nth-child(3), .subtask-head > :nth-child(3) { grid-area: name; }
-    .subtask-item > :nth-child(4), .subtask-head > :nth-child(4) { grid-area: who; }
-    .subtask-item > :nth-child(5), .subtask-head > :nth-child(5) { grid-area: start; }
-    .subtask-item > :nth-child(6), .subtask-head > :nth-child(6) { grid-area: due; }
+    /* TRAP: the row's own cells are placed by class, not by position. date-input.js wraps
+       each date box in a display:contents span, so :nth-child(5) is that span and the
+       visible box fell into whatever cell was left - Start squeezed to a lone "d" in the
+       owner's cell. The headings are plain spans, so they keep :nth-child. */
+    .subtask-item .subtask-assignee, .subtask-head > :nth-child(4) { grid-area: who; }
+    .subtask-item .subtask-start, .subtask-head > :nth-child(5) { grid-area: start; }
+    .subtask-item .subtask-due, .subtask-head > :nth-child(6) { grid-area: due; }
     .subtask-item .subtask-assignee { font-size: var(--font-size-xs, 11px); }
     .subtask-item .subtask-date { font-size: var(--font-size-xs, 11px); padding: 2px 4px; }
     /* The headings now sit on the second line, over the dates. */

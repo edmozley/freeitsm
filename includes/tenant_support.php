@@ -128,21 +128,35 @@ function tenantSupportPortalSupporters(PDO $conn, int $ownCompanyId): array
  * ⚠️ One function for the list AND the check (selfServiceTicketTenant() below):
  * a narrowed dropdown is not a check.
  *
+ * GH #398: and, given the requester, each company they "may also raise requests for"
+ * (includes/user_acts_for.php) - kind 'for', where a supporter is kind 'with'. The
+ * ticket is filed in the company chosen either way; the page words the two apart.
+ *
  * @param ?int $ownCompanyId  the requester's users.tenant_id
- * @return list<array{id:int,name:string,own:bool}>
+ * @param ?int $userId        the requester, for their "may also raise requests for" list
+ * @return list<array{id:int,name:string,own:bool,kind:string}>  kind: own | for | with
  */
-function selfServiceRaiseWithCompanies(PDO $conn, ?int $ownCompanyId): array
+function selfServiceRaiseWithCompanies(PDO $conn, ?int $ownCompanyId, ?int $userId = null): array
 {
     if ($ownCompanyId === null) return [];
-    $supporters = tenantSupportPortalSupporters($conn, $ownCompanyId);
-    if (!$supporters) return [];
-    $own = getTenantById($conn, $ownCompanyId);
-    $out = [['id' => $ownCompanyId, 'name' => (string)($own['name'] ?? ''), 'own' => true]];
-    $others = [];
-    foreach ($supporters as $id) {
-        $t = getTenantById($conn, $id);
-        if ($t) $others[] = ['id' => $id, 'name' => (string)$t['name'], 'own' => false];
+    $seen = [$ownCompanyId => true];
+    $for = [];
+    if ($userId !== null) {
+        require_once __DIR__ . '/user_acts_for.php';
+        foreach (userActsFor($conn, $userId, true) as $c) {
+            if (isset($seen[$c['id']])) continue;
+            $seen[$c['id']] = true;
+            $for[] = ['id' => $c['id'], 'name' => $c['name'], 'own' => false, 'kind' => 'for'];
+        }
     }
-    usort($others, fn($a, $b) => strcasecmp($a['name'], $b['name']));
-    return array_merge($out, $others);
+    $with = [];
+    foreach (tenantSupportPortalSupporters($conn, $ownCompanyId) as $id) {
+        if (isset($seen[$id])) continue;
+        $t = getTenantById($conn, $id);
+        if ($t) { $seen[$id] = true; $with[] = ['id' => $id, 'name' => (string)$t['name'], 'own' => false, 'kind' => 'with']; }
+    }
+    if (!$for && !$with) return [];
+    $own = getTenantById($conn, $ownCompanyId);
+    usort($with, fn($a, $b) => strcasecmp($a['name'], $b['name']));
+    return array_merge([['id' => $ownCompanyId, 'name' => (string)($own['name'] ?? ''), 'own' => true, 'kind' => 'own']], $for, $with);
 }

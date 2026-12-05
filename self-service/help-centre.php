@@ -165,6 +165,17 @@ $pageStyles = <<<'CSS'
         .hc-back svg { width: 16px; height: 16px; flex-shrink: 0; }
         .hc-back:hover { background: var(--ss-accent, #0078d4); color: var(--ss-on-accent, #fff); }
 
+        /* ── GH #468: Was this helpful? ──────────────────────────────────── */
+        .hc-feedback { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border, #e5e7eb); }
+        .hc-fb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
+        .hc-fb-btn { padding: 5px 16px; border: 1px solid var(--border, #d1d5db); border-radius: 999px; background: var(--surface, #fff); color: var(--text, #333); cursor: pointer; font-size: var(--font-size-md, 13px); }
+        .hc-fb-btn.on { background: var(--accent, #2563eb); border-color: var(--accent, #2563eb); color: var(--on-accent, #fff); }
+        .hc-fb-thanks { color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); }
+        .hc-fb-form[hidden] { display: none; }   /* TRAP: display:flex below would beat the hidden attribute */
+        .hc-fb-form { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; }
+        .hc-fb-form textarea { flex: 1; padding: 8px 10px; border: 1px solid var(--border, #d1d5db); border-radius: 6px; font: inherit; font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); }
+        .hc-fb-send { padding: 7px 16px; border: none; border-radius: 6px; background: var(--accent, #2563eb); color: var(--on-accent, #fff); cursor: pointer; font-size: var(--font-size-md, 13px); }
+
         /* ── documents attached to the article (GH #177) ──────────────── */
         .hc-docs { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border, #e5e7eb); }
         .hc-docs h2 { font-size: var(--font-size-lg, 14px); font-weight: 600; color: var(--text, #333); margin: 0 0 10px; }
@@ -299,6 +310,37 @@ let hcSearchTimer = null;
                 });
             }
         });
+
+        // GH #468: "Was this helpful?" - your own vote only; a No may say what was
+        // missing. Other people's votes and every comment stay with the analysts.
+        async function hcLoadFeedback(id, data) {
+            const box = document.getElementById('hcFeedback');
+            if (!box) return;
+            if (!data) {
+                try { data = await (await fetch('../api/self-service/knowledge_feedback.php?article_id=' + encodeURIComponent(id))).json(); } catch (e) { data = null; }
+            }
+            if (!data || !data.success || !data.ready) { box.innerHTML = ''; return; }
+            const T = k => escapeHtml(window.t('self-service.help_centre.' + k));
+            const mine = data.mine;
+            box.innerHTML = '<div class="hc-fb-row"><span>' + T('fb_question') + '</span>'
+                + '<button type="button" class="hc-fb-btn' + (mine && mine.helpful ? ' on' : '') + '" onclick="hcVote(' + Number(id) + ', true)">' + T('fb_yes') + '</button>'
+                + '<button type="button" class="hc-fb-btn' + (mine && !mine.helpful ? ' on' : '') + '" onclick="hcShowNo(' + Number(id) + ')">' + T('fb_no') + '</button>'
+                + (mine ? '<span class="hc-fb-thanks">' + T('fb_thanks') + '</span>' : '') + '</div>'
+                + '<div class="hc-fb-form" id="hcFbForm" hidden><textarea id="hcFbText" rows="2" placeholder="' + T('fb_no_ph') + '"></textarea>'
+                + '<button type="button" class="hc-fb-send" onclick="hcVote(' + Number(id) + ', false)">' + T('fb_send') + '</button></div>';
+        }
+        function hcShowNo(id) {
+            const form = document.getElementById('hcFbForm');
+            if (form) { form.hidden = false; document.getElementById('hcFbText').focus(); }
+        }
+        async function hcVote(id, helpful) {
+            const text = document.getElementById('hcFbText');
+            try {
+                const d = await (await fetch('../api/self-service/knowledge_feedback.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ article_id: Number(id), helpful: helpful, comment: helpful ? '' : (text ? text.value : '') }) })).json();
+                hcLoadFeedback(id, d.success ? Object.assign({ ready: true }, d) : null);
+            } catch (e) { /* the vote is a nicety; the article is still there */ }
+        }
 
         async function loadArticles(query) {
             const container = document.getElementById('hcContent');
@@ -507,7 +549,9 @@ let hcSearchTimer = null;
                     +   (tags ? '<div class="hc-tags" style="margin-bottom:16px">' + tags + '</div>' : '')
                     +   '<div class="hc-body">' + safeArticleHtml(a.body) + '</div>'
                     +   documentsHtml(a.documents || [])
+                    +   '<div class="hc-feedback" id="hcFeedback"></div>'   // GH #468
                     + '</div>';
+                hcLoadFeedback(id);
                 // GH #474: pictures open enlarged in the viewer analysts use, with the article's
                 // others to step through; a picture wrapped in a link to itself opens there too.
                 if (window.ArticlePictures) {

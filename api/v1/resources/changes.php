@@ -400,7 +400,58 @@ function apiChangesGet(PDO $conn, array $apiKey, array $params, array $body): vo
         }, $pr->fetchAll(PDO::FETCH_ASSOC));
     } catch (Exception $e) { /* problems module absent */ }
 
+    // GH #509: the configuration items it works on (the full picture - what else they could
+    // affect, overlapping changes - is GET /changes/{id}/configuration-items).
+    $change['configuration_items'] = [];
+    if (ChangesService::ciLinksReady($conn)) {
+        $ci = $conn->prepare("SELECT o.id, o.name, c.name AS class_name FROM change_cmdb_objects l
+                                JOIN cmdb_objects o ON o.id = l.cmdb_object_id JOIN cmdb_classes c ON c.id = o.class_id
+                               WHERE l.change_id = ? ORDER BY o.name");
+        $ci->execute([(int)$params[0]]);
+        $change['configuration_items'] = array_map(fn($r) => ['id' => (int)$r['id'], 'name' => $r['name'], 'class_name' => $r['class_name']], $ci->fetchAll(PDO::FETCH_ASSOC));
+    }
+
     apiRespond($change);
+}
+
+// ---------------------------------------------------------------------------
+// Configuration items (GH #509) - GET/POST /changes/{id}/configuration-items,
+// DELETE /changes/{id}/configuration-items/{cmdb_object_id}. Through ChangesService,
+// like the change page: the same-company rule, the audit entry, and the picture of
+// what else the CIs could affect (their blast radius) and overlapping changes.
+// ---------------------------------------------------------------------------
+function apiChangeCisList(PDO $conn, array $apiKey, array $params, array $body): void {
+    try {
+        $p = ChangesService::ciPicture($conn, ActorContext::fromApiKey($apiKey), (int)$params[0]);
+    } catch (ServiceError $e) { apiFailFromService($e); }
+    $ci = fn($r) => ['id' => (int)$r['id'], 'name' => $r['name'], 'class_name' => $r['class_name'] ?? null];
+    apiRespond([
+        'ready'    => $p['ready'],
+        'configuration_items' => array_map(fn($r) => $ci($r) + ['retired' => !empty($r['retired_datetime'])], $p['cis']),
+        'could_affect' => array_map($ci, $p['affected']),
+        'overlapping_changes' => array_map(fn($o) => [
+            'id'            => (int)$o['id'],
+            'change_number' => apiChangeNumber((int)$o['id']),
+            'title'         => $o['title'],
+            'work_start_at' => apiWallClockDate($o['work_start_datetime']),
+            'work_end_at'   => apiWallClockDate($o['work_end_datetime']),
+        ], $p['overlaps']),
+    ]);
+}
+
+/** POST /changes/{id}/configuration-items {cmdb_object_id} - links a CI. */
+function apiChangeCisLink(PDO $conn, array $apiKey, array $params, array $body): void {
+    try {
+        apiRespond(ChangesService::linkCi($conn, ActorContext::fromApiKey($apiKey), (int)$params[0], $body), 201);
+    } catch (ServiceError $e) { apiFailFromService($e); }
+}
+
+/** DELETE /changes/{id}/configuration-items/{cmdb_object_id} - unlinks a CI. */
+function apiChangeCisUnlink(PDO $conn, array $apiKey, array $params, array $body): void {
+    try {
+        ChangesService::unlinkCi($conn, ActorContext::fromApiKey($apiKey), (int)$params[0], (int)$params[1]);
+        apiRespond(['change_id' => (int)$params[0], 'cmdb_object_id' => (int)$params[1], 'linked' => false]);
+    } catch (ServiceError $e) { apiFailFromService($e); }
 }
 
 // ---------------------------------------------------------------------------

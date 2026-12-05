@@ -86,6 +86,24 @@ try {
     $task['ticket_url'] = $task['ticket_id'] ? entityLink('ticket', (int) $task['ticket_id']) : null;
     $task['change_url'] = $task['change_id'] ? entityLink('change', (int) $task['change_id']) : null;
 
+    // GH #426: the request (form submission) whose "What happens next" made this task.
+    // The link only for analysts with Forms, as on a ticket; the form's name for everyone.
+    $task['source_request'] = null;
+    if (!empty($task['source_submission_id'])) {
+        try {
+            $sq = $conn->prepare("SELECT f.title FROM form_submissions s JOIN forms f ON f.id = s.form_id WHERE s.id = ?");
+            $sq->execute([(int)$task['source_submission_id']]);
+            $formTitle = $sq->fetchColumn();
+            if ($formTitle !== false) {
+                $task['source_request'] = [
+                    'id'         => (int)$task['source_submission_id'],
+                    'form_title' => (string)$formTitle,
+                    'url'        => analystCanAccessModule($conn, (int)$_SESSION['analyst_id'], 'forms') ? entityLink('form_submission', (int)$task['source_submission_id']) : null,
+                ];
+            }
+        } catch (Throwable $e) { /* forms tables not present */ }
+    }
+
     // Who else is on this task ("Involved", GH #89), and whether the per-person
     // tick is switched on — the panel needs both before it can draw the section.
     require_once '../../includes/services/tasks.php';

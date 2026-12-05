@@ -213,6 +213,16 @@ class ProblemsService
             self::auditWrite($conn, $problemId, $actorId, 'modified', $field, $old, $new);
         }
 
+        // GH #513: resolved (open -> closed) - tell the people working its open
+        // linked tickets, and say so on each ticket. Never blocks the save.
+        if ($statusChangedTo !== null && $newIsClosed && !$oldIsClosed) {
+            try {
+                self::tellLinkedTickets($conn, $ctx, $problemId, $current);
+            } catch (Throwable $e) {
+                error_log('Problem ' . $problemId . ' resolved: telling linked tickets failed: ' . $e->getMessage());
+            }
+        }
+
         if ($statusChangedTo !== null) {
             try {
                 WorkflowEngine::dispatch('problem.status_changed', [
@@ -230,6 +240,137 @@ class ProblemsService
                 error_log('Workflow dispatch error in problem service (status_changed): ' . $wfEx->getMessage());
             }
         }
+    }
+
+    // ======================================================================
+    //  A resolved problem and its linked tickets (GH #513)
+    // ======================================================================
+
+    /**
+     * The open tickets linked to a problem - not in the trash, in a status that
+     * is not closed. $analystId limits it to the tickets that analyst may see
+     * (their departments, as the problem page lists them); null = every one, for
+     * telling their assignees, which is the system's doing, not a person's.
+     *
+     * @return array<int,array{id:int,ticket_number:?string,subject:?string,status:?string,assigned_analyst_id:?int,assignee:?string}>
+     */
+    public static function openLinkedTickets(PDO $conn, int $problemId, ?int $analystId = null): array
+    {
+        $scopeSql = ''; $scopeArgs = [];
+        if ($analystId !== null) {
+            require_once __DIR__ . '/../ticket_department_scope.php';
+            [$scopeSql, $scopeArgs] = ticketDepartmentScopeSql($conn, $analystId, 't');
+        }
+        $st = $conn->prepare(
+            "SELECT t.id, t.ticket_number, t.subject, ts.name AS status,
+                    t.assigned_analyst_id, a.full_name AS assignee
+               FROM problem_tickets pt
+               JOIN tickets t ON t.id = pt.ticket_id
+               JOIN ticket_statuses ts ON ts.id = t.status_id
+               LEFT JOIN analysts a ON a.id = t.assigned_analyst_id
+              WHERE pt.problem_id = ? AND t.deleted_datetime IS NULL AND ts.is_closed = 0" . $scopeSql . "
+              ORDER BY t.created_datetime"
+        );
+        $st->execute(array_merge([$problemId], $scopeArgs));
+        $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($rows as &$r) {
+            $r['id'] = (int)$r['id'];
+            $r['assigned_analyst_id'] = $r['assigned_analyst_id'] !== null ? (int)$r['assigned_analyst_id'] : null;
+        }
+        return $rows;
+    }
+
+    /**
+     * The problem has just been resolved: a line in each open linked ticket's
+     * history, and ONE bell notification per assignee (problem.resolved, which
+     * they can switch off in Preferences) - not one per ticket. Called by
+     * updateProblem() on the open -> closed move only, so reopening and closing
+     * again tells them again.
+     *
+     * @param array $problem  the problem row as loadProblem() read it
+     * @return array{tickets:int,told:int}
+     */
+    private static function tellLinkedTickets(PDO $conn, ActorContext $ctx, int $problemId, array $problem): array
+    {
+        require_once __DIR__ . '/tickets.php';
+        require_once __DIR__ . '/notifications.php';
+        $tickets = self::openLinkedTickets($conn, $problemId);
+        $ref = (string)($problem['problem_number'] ?: ('#' . $problemId));
+        $byAssignee = [];
+        foreach ($tickets as $t) {
+            TicketsService::auditWriteBy($conn, $t['id'], $ctx, 'Problem', null, $ref . ' resolved');
+            if ($t['assigned_analyst_id'] !== null) $byAssignee[$t['assigned_analyst_id']][] = $t;
+        }
+        $told = 0;
+        foreach ($byAssignee as $analystId => $theirs) {
+            $refs = implode(', ', array_map(fn($t) => $t['ticket_number'] ?: ('#' . $t['id']), $theirs));
+            $id = NotificationsService::notify($conn, [
+                'analyst_id'  => $analystId,
+                'event_type'  => 'problem.resolved',
+                'entity_type' => 'problem',
+                'entity_id'   => $problemId,
+                'entity_ref'  => $ref,
+                'title'       => (string)$problem['title'],
+                'body'        => count($theirs) === 1
+                    ? "Resolved. Your open ticket $refs is linked to it."
+                    : 'Resolved. ' . count($theirs) . " of your open tickets are linked to it: $refs.",
+                'actor_id'    => $ctx->actorId,
+                'actor_name'  => $ctx->actorName,
+                'reason'      => 'assignee',
+            ]);
+            if ($id !== null) $told++;
+        }
+        return ['tickets' => count($tickets), 'told' => $told];
+    }
+
+    /**
+     * Close some of a resolved problem's open linked tickets in one go - the
+     * Close dialog on the problem page. Each ticket goes through
+     * TicketsService::updateTicket(), so its own closing rules apply (fields that
+     * must be filled in, access): a ticket that cannot close is reported with the
+     * reason and the rest still close. An internal note naming the problem (and
+     * its root cause) is added first.
+     *
+     * @param int[]  $ticketIds   tickets to close; only those still open and linked are touched
+     * @param int    $statusId    a ticket status that is closed
+     * @param string $note        the internal note; '' adds none
+     * @param bool   $emailRequesters  send the usual closing email and survey (off by default on the page)
+     * @return array{closed:int[],failed:array<int,array{id:int,ticket_number:?string,error:string}>}
+     */
+    public static function closeLinkedTickets(PDO $conn, ActorContext $ctx, int $problemId, array $ticketIds,
+                                              int $statusId, string $note, bool $emailRequesters): array
+    {
+        require_once __DIR__ . '/tickets.php';
+        $problem = self::loadProblem($conn, $ctx, $problemId);   // 404 if gone / out of scope
+        if (empty($problem['status_is_closed'])) {
+            throw new ServiceError('conflict', 'conflict', 'Resolve the problem before closing its tickets.');
+        }
+        $st = $conn->prepare("SELECT is_closed FROM ticket_statuses WHERE id = ?");
+        $st->execute([$statusId]);
+        if ((int)$st->fetchColumn() !== 1) {
+            throw new ServiceError('validation', 'invalid_field', 'Choose a ticket status that closes the ticket.');
+        }
+        // Only tickets still open, still linked to THIS problem: ids from the browser are a wish list.
+        $open = [];
+        foreach (self::openLinkedTickets($conn, $problemId) as $t) $open[$t['id']] = $t;
+        $closed = []; $failed = [];
+        foreach (array_unique(array_map('intval', $ticketIds)) as $id) {
+            if (!isset($open[$id])) continue;
+            try {
+                // Closing rules first, so a ticket that cannot close gets no stray note.
+                TicketsService::updateTicket($conn, $ctx, $id, ['status_id' => $statusId, 'send_close_email' => $emailRequesters], true);
+                if (trim($note) !== '') {
+                    TicketsService::createNote($conn, $ctx, $id, ['text' => $note, 'is_internal' => true]);
+                }
+                $closed[] = $id;
+            } catch (ServiceError $e) {
+                $failed[] = ['id' => $id, 'ticket_number' => $open[$id]['ticket_number'], 'error' => $e->getMessage()];
+            }
+        }
+        if ($closed) {
+            self::auditWrite($conn, $problemId, $ctx->actorId, 'modified', 'Linked tickets closed', null, (string)count($closed));
+        }
+        return ['closed' => $closed, 'failed' => $failed];
     }
 
     /**

@@ -384,6 +384,7 @@ $steps = [
     ['ticket_participants', "DELETE FROM ticket_participants WHERE ticket_id = ?", [$ticketId]],   // GH #432
     ['ticket_forms',        "DELETE FROM ticket_forms WHERE ticket_id = ?", [$ticketId]],      // GH #272
     ['jml_case_tickets',    "DELETE FROM jml_case_tickets WHERE ticket_id = ?", [$ticketId]],  // GH #316
+    ['ticket_knowledge_articles', "DELETE FROM ticket_knowledge_articles WHERE ticket_id = ?", [$ticketId]],  // GH #467
     ['tickets',             "DELETE FROM tickets WHERE id = ?", [$ticketId]],
 ];
 

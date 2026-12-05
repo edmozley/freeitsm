@@ -68,9 +68,13 @@ $tabs = [
     ['id' => 'signin',     'cap' => null, 'label' => t('system.sso.tab_signin')],
     ['id' => 'import',     'cap' => null, 'label' => t('system.sso.tab_import')],
     ['id' => 'mapping',    'cap' => null, 'label' => t('system.sso.tab_mapping')],
+    // GH #505 stage 2: groups for access services, and changing their membership.
+    ['id' => 'access',     'cap' => null, 'label' => t('system.sso.tab_ldap_access')],
     ['id' => 'history',    'cap' => null, 'label' => t('system.sso.tab_history')],
 ];
-$activeTab = in_array($_GET['tab'] ?? '', ['connection','signin','import','mapping','history'], true)
+require_once '../../includes/access_ldap.php';
+$accessReady = accessLdapColumnsReady($conn);
+$activeTab = in_array($_GET['tab'] ?? '', ['connection','signin','import','mapping','access','history'], true)
     ? $_GET['tab'] : 'connection';
 
 /**
@@ -96,6 +100,7 @@ function v($row, string $k): string { return htmlspecialchars((string)($row[$k] 
     <script src="../../assets/js/i18n.js?v=4"></script>
     <script src="../../assets/js/toast.js"></script>
     <script src="../../assets/js/confirm.js?v=7"></script>
+    <script src="../../assets/js/directory-run-detail.js?v=1"></script>
     <style>
         body {
             --accent: var(--sys-accent, #546e7a);
@@ -154,6 +159,7 @@ function v($row, string $k): string { return htmlspecialchars((string)($row[$k] 
         .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 6px; font-size: var(--font-size-md, 13px); font-weight: 600; border: none; cursor: pointer; }
         .btn-primary { background: var(--sys-accent, #546e7a); color: var(--sys-on-accent, #fff); }
         .btn-test { background: var(--surface, #fff); color: var(--sys-accent, #546e7a); border: 1px solid var(--border, #cfd8dc); }
+        .btn-sm { padding: 6px 12px; font-size: var(--font-size-sm, 12px); }
         .btn:disabled { opacity: .5; cursor: not-allowed; }
         .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
         /* Sticky to the bottom of the SCROLLING wrapper, so Save is reachable
@@ -557,6 +563,40 @@ function v($row, string $k): string { return htmlspecialchars((string)($row[$k] 
             </div>
         </div>
 
+        <!-- ================= Groups & access (GH #505 stage 2) ================= -->
+        <div class="tab-pane<?php echo $activeTab === 'access' ? ' active' : ''; ?>" id="access-pane">
+            <?php if (!$accessReady): ?>
+            <div class="fld"><div class="hint"><?php echo htmlspecialchars(t('system.sso.la_not_ready')); ?></div></div>
+            <?php else: ?>
+            <div class="fld">
+                <div class="hint"><?php echo htmlspecialchars(t('system.sso.la_intro')); ?></div>
+            </div>
+            <div class="fld">
+                <label class="chk"><input type="checkbox" id="laImport"<?php echo !empty($p['ldap_import_groups']) ? ' checked' : ''; ?>> <?php echo htmlspecialchars(t('system.sso.la_import')); ?></label>
+                <div class="hint"><?php echo htmlspecialchars(t('system.sso.la_import_hint')); ?></div>
+                <input type="text" id="laFilter" value="<?php echo v($p, 'ldap_import_group_filter'); ?>" placeholder="(objectClass=group)" style="margin-top:6px;">
+            </div>
+            <div class="fld">
+                <label class="chk"><input type="checkbox" id="laWrite"<?php echo !empty($p['ldap_write_enabled']) ? ' checked' : ''; ?>> <?php echo htmlspecialchars(t('system.sso.la_write')); ?></label>
+                <div class="hint"><?php echo htmlspecialchars(t('system.sso.la_write_hint')); ?></div>
+                <?php if (!in_array($p['ldap_encryption'] ?? '', ['ldaps', 'starttls'], true)): ?>
+                <div class="hint" style="color:var(--warning-text, #92400e);"><?php echo htmlspecialchars(t('system.sso.la_needs_tls')); ?></div>
+                <?php endif; ?>
+            </div>
+            <div class="fld">
+                <label for="laDn"><?php echo htmlspecialchars(t('system.sso.la_account')); ?></label>
+                <div class="hint"><?php echo htmlspecialchars(t('system.sso.la_account_hint')); ?></div>
+                <div class="fld-row">
+                    <input type="text" id="laDn" value="<?php echo v($p, 'ldap_write_bind_dn'); ?>" placeholder="CN=svc-freeitsm-writes,OU=Service,DC=example,DC=com" autocomplete="off">
+                    <input type="password" id="laPw" value="" placeholder="<?php echo htmlspecialchars(!empty($p['ldap_write_bind_password']) ? t('system.sso.la_pw_kept') : t('system.sso.la_pw')); ?>" autocomplete="new-password">
+                </div>
+            </div>
+            <div class="fld">
+                <button class="btn btn-primary" id="laSave" type="button"><?php echo htmlspecialchars(t('common.save')); ?></button>
+            </div>
+            <?php endif; ?>
+        </div>
+
         <!-- ================= History ================= -->
         <!-- ⚠️ Both children are .wide. Without it the wide-screen two-column
              rule applies here too, and a nine-column table does not belong in
@@ -618,8 +658,27 @@ function switchProvTab(id) {
     document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === id));
     document.querySelectorAll('.tab-pane').forEach(p => p.classList.toggle('active', p.id === id + '-pane'));
     history.replaceState(null, '', '?id=' + PROVIDER_ID + '&tab=' + id);
+    // GH #505: Groups & access saves on its own; the connection's Save would only confuse there.
+    const bar = document.querySelector('.save-bar'); if (bar) bar.style.display = (id === 'access') ? 'none' : '';
     if (id === 'history') loadRuns();
 }
+
+/* GH #505 stage 2: Groups & access - saved on its own (api/system/save_ldap_access.php). */
+if (new URLSearchParams(location.search).get('tab') === 'access') { const b = document.querySelector('.save-bar'); if (b) b.style.display = 'none'; }
+if ($('laSave')) $('laSave').addEventListener('click', async () => {
+    const btn = $('laSave');
+    btn.disabled = true;
+    try {
+        const r = await fetch(API + 'save_ldap_access.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
+            provider_id: PROVIDER_ID, ldap_import_groups: $('laImport').checked ? 1 : 0, ldap_import_group_filter: $('laFilter').value.trim(),
+            ldap_write_enabled: $('laWrite').checked ? 1 : 0, ldap_write_bind_dn: $('laDn').value.trim(), ldap_write_bind_password: $('laPw').value }) });
+        const d = await r.json();
+        if (!d.success) { showToast(d.error || 'Save failed', 'error'); return; }
+        $('laPw').value = '';
+        showToast(window.t('common.saved') || 'Saved', 'success');
+    } catch (e) { showToast(String(e.message || e), 'error'); }
+    finally { btn.disabled = false; }
+});
 
 function syncToggle() { $('syncFields').style.display = $('fSyncEnabled').checked ? '' : 'none'; }
 $('fSyncEnabled').addEventListener('change', syncToggle);
@@ -983,109 +1042,7 @@ $('browseBtn').addEventListener('click', async function () {
 
 /* ---------------- What one run did, person by person ---------------- */
 
-/* Every action the engine records, in the order somebody cares about them:
-   the things that need attention first, the 400 rows saying "nothing happened"
-   last. `on` is whether the filter starts selected — 'unchanged' does not,
-   because on a healthy run it is nearly everything and says nothing. */
-const RUN_ACTIONS = [
-    { key: 'error',      on: true  },
-    { key: 'conflict',   on: true  },
-    { key: 'create',     on: true  },
-    { key: 'update',     on: true  },
-    { key: 'adopt',      on: true  },
-    { key: 'deactivate', on: true  },
-    { key: 'skip',       on: true  },
-    { key: 'unchanged',  on: false }
-];
-let runShown = new Set();
-
-/* A preview describes the future and an import describes the past. Labelling a
-   preview row "Added" would be a plain lie about something nobody has agreed
-   to yet, so the tense follows the mode. */
-function actionLabel(action, mode) {
-    return window.t('system.sso.act_' + (mode === 'preview' ? 'will_' : 'did_') + action) || action;
-}
-
-async function openRunDetail(runId, mode, startedAt, status) {
-    $('runModalTitle').textContent = window.t('system.sso.run_modal_' + (mode === 'preview' ? 'preview' : 'live'));
-    $('runModalSub').textContent = startedAt
-        ? fmtDateTime(startedAt)
-        : '';
-    $('runPreviewBanner').style.display = mode === 'preview' ? '' : 'none';
-    $('runFilters').innerHTML = '';
-    $('runPeople').innerHTML = '<div class="run-empty">' + esc(window.t('system.sso.run_loading')) + '</div>';
-    $('runFooterNote').textContent = '';
-    $('runModal').classList.add('open');
-
-    try {
-        const d = await (await fetch(API + 'get_directory_sync_log.php?run_id=' + runId + '&action=all')).json();
-        if (!d.success) {
-            $('runPeople').innerHTML = '<div class="run-empty">' + esc(d.error || 'Failed') + '</div>';
-            return;
-        }
-        const counts = d.by_action || {};
-        // A run the brake stopped has counts of zero and no entries at all —
-        // which is correct and needs saying, not an empty table.
-        if (!(d.entries || []).length) {
-            $('runPeople').innerHTML = '<div class="run-empty">' + esc(window.t(
-                status === 'stopped' ? 'system.sso.run_none_stopped' : 'system.sso.run_none')) + '</div>';
-            return;
-        }
-
-        runShown = new Set(RUN_ACTIONS.filter(a => a.on && counts[a.key]).map(a => a.key));
-        $('runFilters').innerHTML = RUN_ACTIONS.filter(a => counts[a.key]).map(a =>
-            '<button type="button" class="chip' + (runShown.has(a.key) ? ' on' : '') + '" data-act="' + a.key + '">'
-            + esc(actionLabel(a.key, mode)) + '<span class="n">' + counts[a.key] + '</span></button>'
-        ).join('') + '<input type="text" class="run-search" id="runSearch" placeholder="'
-            + esc(window.t('system.sso.run_search')) + '">';
-
-        $('runPeople').innerHTML = '<table class="people"><thead><tr>'
-            + '<th style="width:30%;">' + esc(window.t('system.sso.run_col_person')) + '</th>'
-            + '<th style="width:20%;">' + esc(window.t('system.sso.run_col_what')) + '</th>'
-            + '<th>' + esc(window.t('system.sso.run_col_detail')) + '</th>'
-            + '</tr></thead><tbody>'
-            + d.entries.map(e => `<tr data-act="${esc(e.action)}" data-name="${esc(((e.display_name || '') + ' ' + (e.directory_username || '')).toLowerCase())}">
-                <td class="who">${esc(e.display_name || '—')}${e.directory_username ? '<small>' + esc(e.directory_username) + '</small>' : ''}</td>
-                <td><span class="act ${esc(e.action)}">${esc(actionLabel(e.action, mode))}</span></td>
-                <td>${esc(e.detail || '')}</td>
-            </tr>`).join('') + '</tbody></table>';
-
-        $('runFilters').querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
-            const k = c.dataset.act;
-            if (runShown.has(k)) runShown.delete(k); else runShown.add(k);
-            c.classList.toggle('on');
-            applyRunFilter();
-        }));
-        $('runSearch').addEventListener('input', applyRunFilter);
-        applyRunFilter();
-
-        // The API caps at 1000 rows. A bigger directory would otherwise show a
-        // truncated list that looks complete — say so rather than mislead.
-        if (d.entries.length >= 1000) {
-            $('runFooterNote').textContent = window.t('system.sso.run_capped');
-        }
-    } catch (e) {
-        $('runPeople').innerHTML = '<div class="run-empty">' + esc(String(e.message || e)) + '</div>';
-    }
-}
-
-function applyRunFilter() {
-    const q = ($('runSearch') ? $('runSearch').value : '').trim().toLowerCase();
-    let visible = 0;
-    document.querySelectorAll('#runPeople tbody tr').forEach(tr => {
-        const show = runShown.has(tr.dataset.act) && (!q || tr.dataset.name.includes(q));
-        tr.classList.toggle('hide', !show);
-        if (show) visible++;
-    });
-    const empty = $('runPeople').querySelector('.run-empty-filter');
-    if (!visible && !empty) {
-        $('runPeople').insertAdjacentHTML('beforeend',
-            '<div class="run-empty run-empty-filter">' + esc(window.t('system.sso.run_none_shown')) + '</div>');
-    } else if (visible && empty) {
-        empty.remove();
-    }
-}
-
+/* What one run did, person by person: assets/js/directory-run-detail.js (openRunDetail). */
 function closeRunModal() { $('runModal').classList.remove('open'); }
 $('runModal').addEventListener('click', e => { if (e.target === $('runModal')) closeRunModal(); });
 document.addEventListener('keydown', e => {

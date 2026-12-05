@@ -104,6 +104,7 @@ function et(string $k, array $params = []): string { return htmlspecialchars(t('
     <script src="../../assets/js/i18n.js?v=4"></script>
     <script src="../../assets/js/toast.js"></script>
     <script src="../../assets/js/confirm.js?v=7"></script>
+    <script src="../../assets/js/directory-run-detail.js?v=1"></script>
     <style>
         /* The layout, fields, buttons, results, history table and run modal are
            provider.php's, so the three people-source pages look and behave as one. */
@@ -736,66 +737,7 @@ async function toggleMembers(tr) {
     } catch (e) { row.firstChild.textContent = String(e.message || e); }
 }
 
-/* ---------------- What one run did (as provider.php) ---------------- */
-const RUN_ACTIONS = [
-    { key: 'error', on: true }, { key: 'conflict', on: true }, { key: 'create', on: true },
-    { key: 'update', on: true }, { key: 'adopt', on: true }, { key: 'deactivate', on: true },
-    { key: 'group_join', on: true }, { key: 'group_leave', on: true },
-    { key: 'skip', on: true }, { key: 'unchanged', on: false }
-];
-let runShown = new Set();
-const actionLabel = (action, mode) => window.t('system.sso.act_' + (mode === 'preview' ? 'will_' : 'did_') + action) || action;
-
-async function openRunDetail(runId, mode, startedAt, status) {
-    $('runModalTitle').textContent = window.t('system.sso.run_modal_' + (mode === 'preview' ? 'preview' : 'live'));
-    $('runModalSub').textContent = startedAt ? fmtDateTime(startedAt) : '';
-    $('runPreviewBanner').style.display = mode === 'preview' ? '' : 'none';
-    $('runFilters').innerHTML = '';
-    $('runPeople').innerHTML = '<div class="run-empty">' + esc(window.t('system.sso.run_loading')) + '</div>';
-    $('runFooterNote').textContent = '';
-    $('runModal').classList.add('open');
-    try {
-        const d = await (await fetch(API + 'get_directory_sync_log.php?run_id=' + runId + '&action=all')).json();
-        if (!d.success) { $('runPeople').innerHTML = '<div class="run-empty">' + esc(d.error || 'Failed') + '</div>'; return; }
-        const counts = d.by_action || {};
-        if (!(d.entries || []).length) {
-            $('runPeople').innerHTML = '<div class="run-empty">' + esc(window.t(status === 'stopped' ? 'system.sso.run_none_stopped' : 'system.sso.run_none')) + '</div>';
-            return;
-        }
-        runShown = new Set(RUN_ACTIONS.filter(a => a.on && counts[a.key]).map(a => a.key));
-        $('runFilters').innerHTML = RUN_ACTIONS.filter(a => counts[a.key]).map(a =>
-            '<button type="button" class="chip' + (runShown.has(a.key) ? ' on' : '') + '" data-act="' + a.key + '">'
-            + esc(actionLabel(a.key, mode)) + '<span class="n">' + counts[a.key] + '</span></button>'
-        ).join('') + '<input type="text" class="run-search" id="runSearch" placeholder="' + esc(window.t('system.sso.run_search')) + '">';
-        $('runPeople').innerHTML = '<table class="people"><thead><tr>'
-            + '<th style="width:30%;">' + esc(window.t('system.sso.run_col_person')) + '</th>'
-            + '<th style="width:20%;">' + esc(window.t('system.sso.run_col_what')) + '</th>'
-            + '<th>' + esc(window.t('system.sso.run_col_detail')) + '</th></tr></thead><tbody>'
-            + d.entries.map(e => `<tr data-act="${esc(e.action)}" data-name="${esc(((e.display_name || '') + ' ' + (e.directory_username || '')).toLowerCase())}">
-                <td class="who">${esc(e.display_name || '—')}${e.directory_username ? '<small>' + esc(e.directory_username) + '</small>' : ''}</td>
-                <td><span class="act ${esc(e.action)}">${esc(actionLabel(e.action, mode))}</span></td>
-                <td>${esc(e.detail || '')}</td></tr>`).join('') + '</tbody></table>';
-        $('runFilters').querySelectorAll('.chip').forEach(c => c.addEventListener('click', () => {
-            const k = c.dataset.act;
-            if (runShown.has(k)) runShown.delete(k); else runShown.add(k);
-            c.classList.toggle('on');
-            applyRunFilter();
-        }));
-        $('runSearch').addEventListener('input', applyRunFilter);
-        applyRunFilter();
-        if (d.entries.length >= 1000) $('runFooterNote').textContent = window.t('system.sso.run_capped');
-    } catch (e) {
-        $('runPeople').innerHTML = '<div class="run-empty">' + esc(String(e.message || e)) + '</div>';
-    }
-}
-
-function applyRunFilter() {
-    const q = ($('runSearch') ? $('runSearch').value : '').trim().toLowerCase();
-    document.querySelectorAll('#runPeople tbody tr').forEach(tr => {
-        tr.classList.toggle('hide', !(runShown.has(tr.dataset.act) && (!q || tr.dataset.name.includes(q))));
-    });
-}
-
+/* What one run did, person by person: assets/js/directory-run-detail.js (openRunDetail). */
 function closeRunModal() { $('runModal').classList.remove('open'); }
 $('runModal').addEventListener('click', e => { if (e.target === $('runModal')) closeRunModal(); });
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('runModal').classList.contains('open')) closeRunModal(); });

@@ -115,6 +115,11 @@ function writeupSettings(PDO $conn): array
         'knowledge_gap_min_cluster'       => 3,
         // Richness below which the assistant interviews instead of drafting.
         'knowledge_gap_min_richness'      => 35,
+        // Knowledge from web chats a person answered (chat_learn.php): off by default, and
+        // a chat joins the list once its ticket is closed or resolved (0) rather than as
+        // soon as a person has answered (1).
+        'knowledge_chat_learn'            => 0,
+        'knowledge_chat_learn_answered'   => 0,
     ];
 
     $out = $defaults;

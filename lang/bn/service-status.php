@@ -83,6 +83,7 @@ return [
         'when_range' => '{start} থেকে {end}',
         'when_open' => '{start} থেকে, সমাধান না হওয়া পর্যন্ত',
         'from_project' => 'প্রকল্প {name} থেকে',
+        'from_change' => 'পরিবর্তন {ref} থেকে',
         'open' => 'খুলুন',
         'edit' => 'সম্পাদনা',
         'cancel_plan' => 'প্রত্যাহার',

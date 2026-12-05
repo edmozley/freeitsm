@@ -268,6 +268,7 @@ final class VirtualEstateCmdbService
                         $ciOf["$kind:{$o['id']}"] = $s['ci_id'];
                         if ($m['sync_names'] && $o['name'] !== null && $o['name'] !== '' && $s['ci_name'] !== $o['name']) {
                             $conn->prepare('UPDATE cmdb_objects SET name = ?, updated_datetime = UTC_TIMESTAMP() WHERE id = ?')->execute([mb_substr($o['name'], 0, 255), $s['ci_id']]);
+                            cmdbHistoryWrite($conn, (int)$s['ci_id'], $actor, [['kind' => 'name', 'old' => $s['ci_name'], 'new' => mb_substr($o['name'], 0, 255)]]);   // GH #508
                             $renamed[] = $s['ci_id'];
                         }
                         continue;
@@ -358,6 +359,12 @@ final class VirtualEstateCmdbService
         }
         foreach ($have as $key => $relId) {
             if (isset($want[$key]) || isset($keepNotSeen[$key])) { continue; }
+            // GH #508: in each CI's history, as discovery's doing.
+            $rw = $conn->prepare('SELECT from_object_id, to_object_id, relationship_type_id FROM cmdb_object_relationships WHERE id = ?');
+            $rw->execute([$relId]);
+            if ($r0 = $rw->fetch(PDO::FETCH_ASSOC)) {
+                CmdbService::historyRelationship($conn, $actor, (int)$r0['from_object_id'], (int)$r0['to_object_id'], (int)$r0['relationship_type_id'], 'removed');
+            }
             $conn->prepare('DELETE FROM cmdb_object_relationships WHERE id = ?')->execute([$relId]);
             $conn->prepare('DELETE FROM cmdb_relationship_sources WHERE relationship_id = ?')->execute([$relId]);
             $removed++;

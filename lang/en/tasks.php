@@ -253,6 +253,7 @@ return [
         'links'          => 'Links',
         'link_ticket'    => 'Ticket',
         'link_change'    => 'Change',
+        'link_request'   => 'Request',   // GH #426: the form submission that made this task
         'search_tickets' => 'Search tickets to link...',
         'search_changes' => 'Search changes to link...',
         // A task holds one ticket and one change, so linking a second REPLACES
@@ -337,6 +338,42 @@ return [
     ],
 
     // Follow-up tickets and tasks of an occurrence (GH #190 phase 3).
+    // GH #441 stage 2: saved boards.
+    'boards' => [
+        'label'          => 'Board',
+        'all'            => 'All columns',
+        'save'           => 'Save',
+        'edit'           => 'Edit',
+        'name'           => 'Board name',
+        'columns'        => 'Columns',
+        'seen_by'        => 'Seen by',
+        'vis_private'    => 'Only me',
+        'vis_team'       => 'A team',
+        'vis_public'     => 'Everyone',
+        'form_hint'      => 'The board also keeps what is filtered now: My or All tasks, the tag and the project.',
+        'saved'          => 'Board saved',
+        'failed'         => 'The board could not be saved.',
+        'delete_confirm' => 'Delete the board "{name}"? The tasks on it are not touched.',
+    ],
+    // GH #441: links between tasks, each read from the task you are on.
+    'links' => [
+        'heading'          => 'Linked tasks',
+        'search'           => 'Link a task - type its number or title',
+        'none_found'       => 'No tasks match.',
+        'remove'           => 'Remove this link',
+        'failed'           => 'The link could not be saved.',
+        'kind_relates'     => 'Relates to',
+        'kind_waits_for'   => 'Waits for',
+        'kind_blocks'      => 'Blocks',
+        'kind_duplicates'  => 'Duplicates',
+        'kind_duplicated'  => 'Duplicated by',
+        'kind_causes'      => 'Causes',
+        'kind_caused_by'   => 'Caused by',
+        'kind_cloned_from' => 'Cloned from',
+        'kind_cloned_to'   => 'Cloned to',
+        'card_blocked'     => 'Waiting for an open task',
+        'card_links'       => 'Linked to {n} other tasks',
+    ],
     'followups' => [
         'heading'          => 'Follow-ups',
         'none'             => 'No follow-ups.',
@@ -732,6 +769,10 @@ return [
         'due_clear'       => 'No due date',
         'log_time'        => 'Log time',
         'copy_link'       => 'Copy link',
+        // GH #441: a fresh copy of the task with its subtasks, linked "cloned from".
+        'clone'           => 'Clone',
+        'cloned'          => 'Cloned - the copy is open',
+        'clone_failed'    => 'The task could not be cloned.',
         'link_copied'     => 'Link copied',
         'link_copy_failed'=> 'Could not copy the link',
         'delete'          => 'Delete',
@@ -847,6 +888,10 @@ return [
         // Учасники.
         'tab_involved'              => 'Involved',
         'involved_heading'          => 'People involved in a task',
+        // GH #441
+        'block_heading'             => 'Tasks that wait for another',
+        'block_name'                => 'A task cannot be completed while a task it waits for is open',
+        'block_desc'                => 'Applies to every "Waits for" link, on the board and in projects. Off: the waiting is shown (a red sign on the card) but does not stop anyone completing the task, as before.',
         'involved_desc'             => 'A task has one owner, who is accountable for it. Anyone else working on it can be listed as involved, and the task then appears in their own list of tasks. Adding people needs no special permission.',
         'involved_completion_name'  => 'Let each person tick off their own part',
         'involved_completion_desc'  => 'Everyone listed on a task gets a tick of their own, so you can see who has finished and who has not.',
@@ -995,6 +1040,11 @@ return [
     ],
 
     'help' => [
+        // GH #441 stage 2
+        'boards' => '<strong>Boards</strong> (top of the left panel): set up the board you want - My or All tasks, a tag, a project - then <strong>Save</strong>, name it, tick its columns and choose who sees it (only you, a team, or everyone). Choosing a board from the list shows only its columns, with its filter; <em>All columns</em> goes back to everything. Boards are views over the same tasks: a task appears on every board whose filter and columns it fits. The board you last chose opens next time.',
+        // GH #441
+        'clone' => '<strong>Clone</strong> (right-click a task): a fresh copy of the work - title, description, priority, assignee, team, dates, estimate, tags, its ticket, change or contract, project and stage, and its subtasks as new open steps. The copy starts in the first status, opens straight away and is linked <em>Cloned from</em> the original. Comments, time, history, forms, files, other links, the repeat and the contractor stay with the original. A subtask is cloned with its parent, not on its own.',
+        'panel_task_links' => '<strong>Linked tasks</strong> (under Links): link another task as <em>Relates to</em>, <em>Waits for</em> / <em>Blocks</em>, <em>Duplicates</em> / <em>Duplicated by</em>, <em>Causes</em> / <em>Caused by</em> or <em>Cloned from</em> / <em>Cloned to</em> - each link shows on both tasks with the right word, and in both histories. A card waiting for an open task shows &#9940;; one with other links shows &#128279; and a count. <em>Waits for</em> is the same link the project plan uses. Turn on <strong>Settings &rarr; Involved &rarr; A task cannot be completed while a task it waits for is open</strong> to make it a rule rather than a warning.',
         'page_title' => 'Service Desk - Tasks Guide',
         'guide'      => 'Guide',
 
@@ -1189,7 +1239,7 @@ return [
         'panel_field_links'    => '<strong>Links</strong> &mdash; search and attach related tickets or changes.',
         'panel_links_note'     => '<strong>One ticket and one change.</strong> A task can be attached to a single ticket and a single change, so the search boxes stay visible even once something is linked and offer to link one <em>instead</em>. Choosing a different record asks first and names what is about to be unlinked &mdash; nothing is replaced without you agreeing to it. The same warning appears from the ticket end: attaching a task that already belongs to another ticket <em>moves</em> it, and says so before it does.',
         'panel_preview_note'   => '<strong>The &#9432; beside a linked record</strong> opens a card showing the essentials without leaving the task &mdash; a ticket&rsquo;s status, priority, who it is with and who raised it; a change&rsquo;s status, risk and planned window. It is read-only on purpose, so a glance cannot turn into an accidental edit. <strong>Escape</strong> closes it, and <strong>Open</strong> takes you to the record itself. If it says the record cannot be shown, it is one you do not have access to, or it is gone &mdash; the same answer is given to both on purpose.',
-        'panel_field_subtasks' => '<strong>Subtasks</strong> &mdash; break the task into smaller pieces of work, each with its own owner. Each row shows who has it and its <strong>Start</strong> and <strong>Due</strong> dates, which you can change in place; drag a row by its <strong>&#8942;&#8942;</strong> handle to change the order. Progress shows on the parent card, with the subtasks listed underneath it.',
+        'panel_field_subtasks' => '<strong>Subtasks</strong> &mdash; break the task into smaller pieces of work, each with its own owner. Each row shows the subtask\'s own number (<strong>#215</strong>, as on a board card - quote it like any task number), who has it and its <strong>Start</strong> and <strong>Due</strong> dates, which you can change in place; drag a row by its <strong>&#8942;&#8942;</strong> handle to change the order. Progress shows on the parent card, with the subtasks listed underneath it.',
         'panel_field_comments' => '<strong>Comments</strong> &mdash; a running discussion thread on the task. A comment from a workflow shows as written by <strong>System</strong>, and the task\'s History names the workflow that changed it.',
         'panel_field_work'   => '<strong>Work starts &amp; ends</strong> &mdash; when the task is <em>planned</em> to be worked on, with an <strong>All day</strong> option. These read the same for everybody: a 2pm slot is 2pm whoever is looking, like a maintenance window.',
         'panel_field_time'   => '<strong>Time</strong> &mdash; how long the work actually took, recorded as separate sittings with a note on each, and totalled. A parent task also shows the total <em>including its subtasks</em>. Recorded time is a real moment, so it appears in your own timezone.',

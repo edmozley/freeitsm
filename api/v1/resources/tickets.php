@@ -366,6 +366,10 @@ function apiTicketsCreate(PDO $conn, array $apiKey, array $params, array $body):
 // ---------------------------------------------------------------------------
 function apiTicketsUpdate(PDO $conn, array $apiKey, array $params, array $body): void {
     apiLoadTicket($conn, $apiKey, $params[0]);   // a ticket the key may not see is refused before anything is written
+    // GH #513: send_close_email is for FreeITSM's own callers (closing a resolved
+    // problem's tickets), not a documented field - an API client always closes as
+    // a person would, with the requester's email.
+    unset($body['send_close_email']);
     try {
         TicketsService::updateTicket($conn, ActorContext::fromApiKey($apiKey), (int)$params[0], $body, true);
     } catch (ServiceError $e) { apiFailFromService($e); }

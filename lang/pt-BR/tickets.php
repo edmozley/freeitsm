@@ -555,6 +555,11 @@ return [
         'banner_out' => 'Mensagens foram divididas para %d tickets:',
         'done_one' => '1 mensagem movida para %s',
     ],
+    'known_error' => [
+        'title' => 'Erro conhecido {problem}:',
+        'workaround' => 'Solução de contorno:',
+        'open' => 'Abrir problema',
+    ],
     'merge' => [
         'title' => 'Mesclar tickets',
         'need_two' => 'Selecione dois ou mais tickets para mesclar',
@@ -635,6 +640,8 @@ return [
     'jml_case_mover' => 'Transferência: {name}',
     'jml_case_leaver' => 'Desligamento: {name}',
     'jml_case_tip' => 'O caso de Admissões e desligamentos para o qual este ticket foi aberto',
+    'source_request' => 'Solicitação: {form} #{n}',
+    'source_request_tip' => 'O envio de formulário a partir do qual este ticket foi aberto',
     'address_suggest' => [
         'service_desk' => 'Central de serviços',
         'service_desk_of' => 'Central de serviços de {name}',
@@ -851,6 +858,19 @@ return [
         'unlinked_toast' => 'Desvinculado',
         'linked_toast' => 'Adicionado a {name}',
     ],
+    'kb_articles' => [
+        'menu_item' => 'Artigo de conhecimento',
+        'note_btn' => 'Artigo',
+        'search_placeholder' => 'Pesquisar artigos de conhecimento...',
+        'no_matches' => 'Nenhum artigo corresponde.',
+        'linked_toast' => '{title} vinculado',
+        'unlink_title' => 'Retirar este artigo do ticket',
+        'unlink_confirm' => 'Retirar este artigo do ticket? O artigo em si não é alterado.',
+        'restricted' => 'Um artigo que você não pode abrir',
+        'source_reply' => 'Vinculado em uma resposta',
+        'source_note' => 'Vinculado em uma nota',
+        'source_manual' => 'Vinculado manualmente',
+    ],
     'domains' => [
         'menu_item' => 'Domínio',
         'search_placeholder' => 'Digite para pesquisar domínios…',
@@ -946,10 +966,8 @@ return [
         'crit_companies' => 'Empresa',
         'crit_subject' => 'Assunto contém',
         'crit_domains' => 'Domínio de e-mail do solicitante',
-        'ph_subject' => 'redefinição de senha\\
-novo funcionário',
-        'ph_domains' => 'example.com\\
-supplier.co.uk',
+        'ph_subject' => "redefinição de senha\\\nnovo funcionário",
+        'ph_domains' => "example.com\\\nsupplier.co.uk",
         'help_subject' => 'Uma palavra ou frase por linha; qualquer uma delas encontrada no assunto corresponde, sem diferenciar maiúsculas de minúsculas.',
         'help_domains' => 'Um domínio por linha; seus subdomínios também correspondem (example.com corresponde a mail.example.com).',
         'channel_email' => 'E-mail',
@@ -1485,9 +1503,7 @@ supplier.co.uk',
                 'subject_placeholder' => 'ex. Sua solicitação foi recebida',
                 'subject_help' => '[SDREF:...] é adicionado automaticamente para encadeamento de respostas.',
                 'body' => 'Corpo',
-                'body_placeholder' => 'Prezado(a) [requester_name],
-
-Obrigado por entrar em contato conosco…',
+                'body_placeholder' => "Prezado(a) [requester_name],\n\nObrigado por entrar em contato conosco…",
                 'body_help' => '<strong>Sempre disponíveis:</strong> [ticket_reference], [ticket_url], [ticket_subject], [ticket_status], [ticket_priority], [requester_name], [requester_first_name], [requester_email], [analyst_name], [analyst_email], [department_name], [created_date], [closed_date].<br><br><strong>Para um e-mail dirigido ao analista:</strong><br>[assigned_analyst_name], [assigned_analyst_first_name], [assigned_analyst_email] &mdash; o analista a quem o ticket está <em>atribuído</em>.<br>[ticket_url_analyst] &mdash; um link para o ticket na caixa de entrada. Use este em vez de [ticket_url], que abre a visão do próprio cliente e exige uma conta no portal.<br><br>&#9888; <strong>[analyst_name] nem sempre é o analista atribuído.</strong> Ele retorna o <em>responsável</em> pelo ticket quando há um definido e, caso não haja, recorre ao analista a quem o ticket está atribuído &mdash; na maioria das centrais de serviço são duas pessoas diferentes. É o código certo para dizer a um cliente quem está cuidando dele. Quando o e-mail é dirigido <em>a</em> um analista sobre o trabalho que ele acabou de receber, use [assigned_analyst_name].<br><br><strong>Apenas em alguns gatilhos:</strong><br>[note_text] &mdash; em <strong>Nota compartilhada com o solicitante</strong>, a própria nota. Omita-o e o e-mail apenas informará que há uma atualização.<br>[ticket_closed_message] &mdash; em <strong>Ticket fechado</strong>, uma nota pontual que o analista digita ao fechar. Adicione-o e será solicitada uma nota ao fechar; omita-o e não será.<br><br>HTML é aceito (por exemplo, botões estilizados).',
                 'display_order' => 'Ordem de exibição',
                 'active' => 'Ativo',
@@ -1920,6 +1936,13 @@ Obrigado por entrar em contato conosco…',
             'ai_mode_deflect' => 'Só abrir um ticket se escalar (desviar)',
             'ai_offer_agent' => 'Permitir que o visitante peça um agente ao vivo',
             'ai_offer_email' => 'Permitir que o visitante abra um ticket por e-mail (resumo + registro completo do chat anexado)',
+            'ai_max_replies' => 'Respostas da IA antes de oferecer uma pessoa',
+            'ai_max_replies_help' => 'Depois desse número de respostas, a IA para e oferece uma pessoa no lugar; o que o visitante escrever em seguida o transfere. 0 significa sem limite (como antes). 3 serve para a maioria das equipes.',
+            'agent_name_mode' => 'A resposta de um analista mostra',
+            'agent_name_first' => 'O primeiro nome dele',
+            'agent_name_full' => 'O nome completo dele',
+            'agent_name_widget' => 'O nome do widget',
+            'agent_name_help' => 'A primeira resposta também avisa o visitante que o analista entrou no chat e, a partir daí, a IA não diz mais nada.',
         ],
         'oauth' => [
             'success_title' => 'Autenticação bem-sucedida!',
@@ -2076,11 +2099,7 @@ Obrigado por entrar em contato conosco…',
             'renumber_summary' => '{changing} de {total} ticket(s) seriam renumerados. {skipped} já correspondem.',
             'renumber_next_after' => 'O próximo ticket novo seria {number}.',
             'renumber_confirm_title' => 'Renumerar todos os tickets?',
-            'renumber_confirm' => 'Isto reescreve a referência de cada ticket existente.
-
-As referências antigas continuam funcionando, então respostas a e-mails antigos ainda encontram o ticket certo. Mas os números que as pessoas anotaram, colocaram em formulários e salvaram nas próprias planilhas não serão mais os mostrados no FreeITSM.
-
-Isto não pode ser desfeito. Continuar?',
+            'renumber_confirm' => "Isto reescreve a referência de cada ticket existente.\n\nAs referências antigas continuam funcionando, então respostas a e-mails antigos ainda encontram o ticket certo. Mas os números que as pessoas anotaram, colocaram em formulários e salvaram nas próprias planilhas não serão mais os mostrados no FreeITSM.\n\nIsto não pode ser desfeito. Continuar?",
         ],
         'general' => [
             'system_name' => 'Nome do sistema',
@@ -2469,6 +2488,10 @@ Isto não pode ser desfeito. Continuar?',
             'company' => 'Empresa',
             'company_none' => 'Sem empresa (os tickets vão para a triagem)',
             'company_new' => '+ Nova empresa...',
+            'acts_for' => 'Também pode abrir solicitações para',
+            'acts_for_help' => 'Outras empresas para as quais esta pessoa abre solicitações. No portal, ela escolhe para qual empresa é a solicitação - a sua própria, a menos que escolha outra. Cada ticket pertence à única empresa escolhida.',
+            'acts_for_add' => 'Adicionar uma empresa...',
+            'acts_for_remove' => 'Remover',
             'cost_centre' => 'Centro de custo',
             'cost_centre_none' => 'Nenhum',
             'cost_centre_inactive' => 'inativo',
@@ -2931,6 +2954,12 @@ Isto não pode ser desfeito. Continuar?',
         ],
     ],
     'help' => [
+        'kb_articles' => [
+            'title' => 'Artigos de conhecimento em respostas e notas',
+            'reply' => 'Em uma resposta, o ícone de pasta ao lado do endereço na caixa <strong>Link</strong> navega pelo Conhecimento. Ele lista apenas os artigos que <strong>o solicitante pode ler no portal</strong> - os de clientes e os públicos, na empresa dele - e insere o endereço completo do portal, para que o link funcione quando ele o abrir pelo e-mail. Artigos internos nunca são oferecidos ali.',
+            'note' => 'Em uma nota, <strong>Artigo</strong> abaixo da caixa de texto encontra um artigo e insere o título e o endereço dele onde estava o cursor: em uma nota interna, qualquer artigo que você possa ler, com o endereço do Conhecimento; em uma nota compartilhada com o solicitante, apenas o que ele pode ler, com o endereço do portal.',
+            'links' => 'Quando a resposta é enviada ou a nota salva, cada artigo vinculado nela é adicionado à barra <strong>Links</strong> do ticket, marcado com &#128216; - um que você remover do texto antes de enviar não é. <strong>Vincular a&hellip; &rarr; Artigo de conhecimento</strong> adiciona um manualmente (o artigo que resolveu o problema), e o &times; o retira. O próprio artigo mostra <em>Usado em N tickets</em>, com a lista dos que você pode abrir.',
+        ],
         'case' => [
             'nav' => 'Relatórios do caso',
             'heading' => 'Relatórios do caso',
@@ -3014,6 +3043,12 @@ Isto não pode ser desfeito. Continuar?',
             'filter_body' => 'O botão <strong>Filtrar</strong> (o funil) restringe as pastas e a lista ao mesmo tempo, qualquer que seja o agrupamento. <strong>Meus</strong> mostra apenas os tickets atribuídos a você, e <strong>Ocultar fechados</strong> deixa de fora todo ticket cujo status esteja marcado como fechado. Enquanto um filtro está ativo, o funil exibe um ponto e um rótulo aparece ao lado do título da lista, para você saber sempre que não está vendo tudo. Quando as pastas são agrupadas por <strong>Analista</strong>, sua própria pasta fica no topo como <strong>Meus tickets</strong>. A pesquisa tem a própria opção <strong>Incluir tickets fechados</strong>, ativada por padrão, porque uma pesquisa costuma ser a busca por um ticket antigo. As duas escolhas são salvas só para você.',
             'row_name' => 'Cada linha mostra a referência do ticket e depois um nome. Por padrão, esse é <strong>a pessoa que abriu o ticket</strong>, e permanece o mesmo durante toda a vida do ticket. Se você preferir ver quem enviou a mensagem mais recente &mdash; que se torna a sua própria caixa postal depois que você responde &mdash; altere <strong>Nome ao lado do número do ticket</strong> em <strong>Configurações &rarr; Exibição de linhas</strong>, onde também é possível ocultar o nome e deixar apenas a referência. Essa aba é uma configuração sua: ela não muda nada para mais ninguém.',
             'tip' => 'Clique em qualquer ticket na lista para carregá-lo no painel de leitura. A partir dali, você pode atualizar campos, adicionar comentários, responder por e-mail ou anexar arquivos &mdash; tudo sem sair da caixa de entrada.',
+        ],
+        'known_error' => [
+            'heading' => 'A solução de contorno de um erro conhecido no ticket',
+            'body' => 'Quando um ticket está vinculado a um problema marcado como <strong>erro conhecido</strong> e com uma solução de contorno escrita, ela é mostrada em uma faixa na cor de aviso acima da conversa - <em>Erro conhecido PRB-…</em> e o título do problema, depois a solução de contorno - para que você possa aplicá-la sem abrir o problema. <strong>Abrir problema</strong> abre o problema em uma nova aba. Ela aparece no painel de leitura clássico e no espaço de trabalho.',
+            'which' => 'Só para um erro conhecido com solução de contorno: um problema não marcado como erro conhecido, ou um erro conhecido com a solução de contorno vazia, não mostra faixa. Só os analistas que podem usar o Gerenciamento de problemas a veem.',
+            'live' => 'Ela é lida do problema toda vez que o ticket é aberto, então uma solução de contorno editada aparece na hora. Desmarcar <strong>Erro conhecido</strong> no problema, ou desvincular o problema, remove a faixa; resolver o problema por si só não remove.',
         ],
         'live' => [
             'heading' => 'Atualizações ao vivo',
@@ -3568,10 +3603,7 @@ Isto não pode ser desfeito. Continuar?',
             'ex1_tag' => 'fuso horário único',
             'ex1_setup' => '<strong>Configuração:</strong> Um calendário comercial chamado <em>Escritório RU</em> com fuso horário <code>Europe/London</code>, Seg-Sex 09:00-17:00, sem feriados. A prioridade P2 tem uma meta de resposta de 1 hora e uma meta de resolução de 4 horas, ambas rodando contra o calendário <em>Escritório RU</em>.',
             'ex1_scenario' => '<strong>Cenário:</strong> O usuário abre um ticket P2 às <strong>16:30 RU na quarta-feira</strong>.',
-            'ex1_timeline' => 'Qua 16:30 RU &mdash; <strong>ticket criado</strong>, cronômetro de resposta inicia.
-Qua 17:00 RU &mdash; escritório fecha, cronômetro pausa (30 min consumidos de 60 min de meta).
-Qui 09:00 RU &mdash; escritório abre, cronômetro retoma.
-Qui 09:30 RU &mdash; analista responde. SLA de resposta cumprido bem no limite (60 min consumidos, 60 min de meta).',
+            'ex1_timeline' => "Qua 16:30 RU &mdash; <strong>ticket criado</strong>, cronômetro de resposta inicia.\nQua 17:00 RU &mdash; escritório fecha, cronômetro pausa (30 min consumidos de 60 min de meta).\nQui 09:00 RU &mdash; escritório abre, cronômetro retoma.\nQui 09:30 RU &mdash; analista responde. SLA de resposta cumprido bem no limite (60 min consumidos, 60 min de meta).",
             'ex1_outro' => 'Se o analista não tivesse respondido até <strong>quinta-feira 10:00 RU</strong>, a resposta teria <strong>violado por 30 minutos</strong> (90 min consumidos contra a meta de 60 min &mdash; 30 da quarta-feira à noite, 60 da quinta-feira de manhã). O cronômetro de 1 hora só corre durante o horário comercial, mas um ticket de fim de dia ainda consome a maior parte de seu orçamento durante a noite quando o escritório reabre &mdash; é fácil para um analista que chega às 09:00 supor que tem a hora inteira, quando na verdade restam apenas 30 minutos.',
             'ex2_heading' => 'Exemplo 2: Ticket aberto no Reino Unido, central de serviços na Estônia',
             'ex2_title' => 'O caso entre fusos horários',
@@ -3597,12 +3629,7 @@ Qui 09:30 RU &mdash; analista responde. SLA de resposta cumprido bem no limite (
             'ex3_tag' => 'pausar o cronômetro',
             'ex3_setup' => '<strong>Configuração:</strong> Prioridade P3 com meta de resolução de 8 horas úteis, calendário do RU, status "Aguardando Fornecedor" marcado como <em>Pausar SLA</em>.',
             'ex3_scenario' => '<strong>Cenário:</strong> Ticket aberto seg 09:00 RU. O analista escala para a Microsoft seg 11:00 RU e move o ticket para "Aguardando Fornecedor". A Microsoft responde qua 14:00 RU. O analista implementa a correção e fecha qui 10:00 RU.',
-            'ex3_timeline' => 'Seg 09:00 &mdash; ticket criado, cronômetro de resolução correndo.
-Seg 11:00 &mdash; movido para "Aguardando Fornecedor", <strong>cronômetro pausado</strong> (2h consumidas).
-Qua 14:00 &mdash; movido de volta para "Em Andamento", <strong>cronômetro retoma</strong>.
-Qua 17:00 &mdash; escritório fecha (5h consumidas no total).
-Qui 09:00 &mdash; escritório abre.
-Qui 10:00 &mdash; ticket fechado (6h consumidas no total). <strong>SLA cumprido</strong> contra a meta de 8h.',
+            'ex3_timeline' => "Seg 09:00 &mdash; ticket criado, cronômetro de resolução correndo.\nSeg 11:00 &mdash; movido para \"Aguardando Fornecedor\", <strong>cronômetro pausado</strong> (2h consumidas).\nQua 14:00 &mdash; movido de volta para \"Em Andamento\", <strong>cronômetro retoma</strong>.\nQua 17:00 &mdash; escritório fecha (5h consumidas no total).\nQui 09:00 &mdash; escritório abre.\nQui 10:00 &mdash; ticket fechado (6h consumidas no total). <strong>SLA cumprido</strong> contra a meta de 8h.",
             'ex3_outro' => 'Tempo decorrido no relógio de parede: ~3 dias. Tempo decorrido de SLA: 6 horas úteis. Sem o marcador de status de pausa, o SLA teria contado todos os 2 dias de espera por fornecedor + horário comercial, totalizando ~18 horas úteis &mdash; bem acima da violação.',
         ],
         'trouble' => [

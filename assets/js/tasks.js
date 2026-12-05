@@ -72,6 +72,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         await openDetailPanel(window.TASK_EMBED_CONTEXT.taskId);
         return;
     }
+    await loadTaskBoards();   // GH #441: a saved board picks the columns and the filter
     buildBoardColumns();
     applyTagSettings();
     renderStatusLinkChip();   // discussion #388
@@ -102,6 +103,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         onLogTime: id => openTaskAndFocusTime(id),
         onDelete:  (id, task) => deleteTaskById(id, task),
         onArchive: id => archiveTask(id),   // GH #442
+        onClone:   id => cloneTask(id),     // GH #441
         onUpdate: () => loadTasks(),
         apiBase: API_BASE,
         // Open the task and drop the cursor straight into the Add-subtask box
@@ -593,6 +595,115 @@ function switchView(view) {
     saveTaskPreference('tasks_view', view);
 }
 
+// ── Saved boards (GH #441 stage 2) ─────────────────────────────────
+// A board is a name, the statuses that are its columns, and its filter (my / all, a
+// tag, a project) over the one pool of tasks. Rules: includes/tasks/boards.php.
+let taskBoards = [];
+let taskBoardTeams = [];
+let activeBoardId = window.TASK_BOARD_ID ? Number(window.TASK_BOARD_ID) : null;
+
+function activeBoard() { return taskBoards.find(b => b.id === activeBoardId) || null; }
+
+/** Loads the boards this analyst may use; the remembered one is applied (one since deleted is forgotten). */
+async function loadTaskBoards() {
+    try {
+        const d = await (await fetch(API_BASE + 'boards.php')).json();
+        if (!d.success || !d.ready) { const s = document.getElementById('boardPickSection'); if (s) s.hidden = true; return; }
+        taskBoards = d.boards || []; taskBoardTeams = d.teams || [];
+    } catch (e) { return; }
+    if (activeBoardId && !activeBoard()) activeBoardId = null;
+    fillBoardPicker();
+    if (activeBoard()) applyBoardFilter(activeBoard());
+}
+
+function fillBoardPicker() {
+    const sel = document.getElementById('boardPicker');
+    if (!sel) return;
+    sel.innerHTML = `<option value="">${esc(window.t('tasks.boards.all'))}</option>` + taskBoards.map(b =>
+        `<option value="${Number(b.id)}">${esc(b.name)}${b.mine ? '' : ' (' + esc(b.owner_name || '') + ')'}</option>`).join('');
+    sel.value = activeBoardId ? String(activeBoardId) : '';
+    const b = activeBoard();
+    document.getElementById('boardEditBtn').hidden = !(b && b.mine);
+    document.getElementById('boardDeleteBtn').hidden = !(b && b.mine);
+}
+
+/** The board's filter goes into the same controls a person would set by hand. */
+function applyBoardFilter(b) {
+    currentFilter = b.config.filter === 'all' ? 'all' : 'my';
+    currentFilterTeamId = null; currentFilterAnalystId = null;
+    document.querySelectorAll('.filter-btn').forEach(x => x.classList.toggle('active', x.dataset.filter === currentFilter));
+    currentTagFilter = b.config.tag || '';
+    currentProjectFilter = b.config.project || '';
+    const tf = document.getElementById('tagFilter'); if (tf) tf.value = currentTagFilter;
+    const pf = document.getElementById('projectFilter'); if (pf) pf.value = currentProjectFilter;
+}
+
+/** Choose a board (or "" for every column); remembered for next time. */
+function chooseBoard(id) {
+    activeBoardId = id ? Number(id) : null;
+    saveTaskPreference('tasks_board_id', activeBoardId ? String(activeBoardId) : '');
+    fillBoardPicker();
+    const b = activeBoard();
+    if (b) applyBoardFilter(b);
+    buildBoardColumns();
+    loadTasks();
+}
+
+/** Save (a new board from what is on screen now) or Edit (the chosen one). */
+function openBoardForm(edit) {
+    const b = edit ? activeBoard() : null;
+    const form = document.getElementById('boardForm');
+    form.dataset.id = b ? String(b.id) : '';
+    document.getElementById('boardFormName').value = b ? b.name : '';
+    const onBoard = new Set([...document.querySelectorAll('#boardView .board-column')].map(c => c.dataset.status));
+    document.getElementById('boardFormColumns').innerHTML = (statusList || []).map(s => {
+        const on = b ? b.config.statuses.includes(Number(s.id)) : onBoard.has(s.name);
+        return `<label class="sidebar-check"><input type="checkbox" value="${Number(s.id)}"${on ? ' checked' : ''}> ${esc(s.name)}</label>`;
+    }).join('');
+    const vis = document.getElementById('boardFormVisibility');
+    vis.value = b ? b.visibility : 'private';
+    const team = document.getElementById('boardFormTeam');
+    team.innerHTML = taskBoardTeams.map(t => `<option value="${Number(t.id)}">${esc(t.name)}</option>`).join('');
+    if (b && b.team_id) team.value = String(b.team_id);
+    team.hidden = vis.value !== 'team';
+    vis.querySelector('option[value="team"]').disabled = !taskBoardTeams.length;
+    form.hidden = false;
+    document.getElementById('boardFormName').focus();
+}
+
+async function saveBoardForm() {
+    const form = document.getElementById('boardForm');
+    const body = {
+        action: 'save', id: form.dataset.id ? Number(form.dataset.id) : null,
+        name: document.getElementById('boardFormName').value,
+        visibility: document.getElementById('boardFormVisibility').value,
+        team_id: Number(document.getElementById('boardFormTeam').value) || null,
+        // The filter is what is on screen now: my / all, the tag, the project.
+        config: { statuses: [...document.querySelectorAll('#boardFormColumns input:checked')].map(i => Number(i.value)),
+                  filter: currentFilter === 'all' ? 'all' : 'my', tag: currentTagFilter || '', project: currentProjectFilter || '' }
+    };
+    try {
+        const d = await (await fetch(API_BASE + 'boards.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
+        if (!d.success) { showToast(d.error || window.t('tasks.boards.failed'), 'error'); return; }
+        taskBoards = d.boards || [];
+        form.hidden = true;
+        showToast(window.t('tasks.boards.saved'), 'success');
+        chooseBoard(d.id || body.id);
+    } catch (e) { showToast(window.t('tasks.boards.failed'), 'error'); }
+}
+
+async function deleteBoard() {
+    const b = activeBoard();
+    if (!b) return;
+    if (!(await showConfirm({ title: window.t('common.delete'), message: window.t('tasks.boards.delete_confirm', { name: b.name }), okLabel: window.t('common.delete'), okClass: 'danger' }))) return;
+    try {
+        const d = await (await fetch(API_BASE + 'boards.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', id: b.id }) })).json();
+        if (!d.success) { showToast(d.error || window.t('tasks.boards.failed'), 'error'); return; }
+        taskBoards = d.boards || [];
+        chooseBoard('');
+    } catch (e) { showToast(window.t('tasks.boards.failed'), 'error'); }
+}
+
 // ── Board Rendering ────────────────────────────────────────────────
 
 // Fallback if the statuses API is unreachable
@@ -611,7 +722,10 @@ function buildBoardColumns() {
     // what is hidden) rather than removing it, so a card can still be dragged to Done.
     const all = statusList.length ? statusList : DEFAULT_STATUSES;
     // GH #460: ...unless the setting drops them, for boards where they cost the open work its width.
-    const cols = hideDoneDropsColumns() ? all.filter(s => !Number(s.is_closed)) : all;
+    let cols = hideDoneDropsColumns() ? all.filter(s => !Number(s.is_closed)) : all;
+    // GH #441: a saved board shows only its own columns.
+    const saved = activeBoard();
+    if (saved && saved.config.statuses.length) cols = cols.filter(s => saved.config.statuses.includes(Number(s.id)));
     board.innerHTML = '';
     cols.forEach(s => {
         const col = document.createElement('div');
@@ -955,6 +1069,20 @@ async function archiveTaskIds(ids) {
     } catch (e) { showToast(window.t('tasks.archive.failed'), 'error'); return false; }
 }
 
+/** GH #441: clone a task (with its subtasks, linked "cloned from") and open the copy. Rules: TasksService::cloneTask(). */
+async function cloneTask(id) {
+    try {
+        const d = await fetch(API_BASE + 'clone.php', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ task_id: id })
+        }).then(r => r.json());
+        if (!d.success) { showToast(d.error || window.t('tasks.context.clone_failed'), 'error'); return; }
+        showToast(window.t('tasks.context.cloned'), 'success');
+        await loadTasks();
+        openDetailPanel(d.id);
+    } catch (e) { showToast(window.t('tasks.context.clone_failed'), 'error'); }
+}
+
 /** Archive one task, from the right-click menu. */
 async function archiveTask(id) {
     const t = tasks.find(x => x.id === id);
@@ -1079,6 +1207,13 @@ function renderCard(t) {
 
     if (cf.links && (t.ticket_id || t.change_id)) {
         meta.push(`<span class="link-badge"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></span>`);
+    }
+
+    // GH #441: links to other tasks - blocked (waits for an open task) in red, else a count.
+    if (cf.links && t.task_links && (t.task_links.blocked || t.task_links.links)) {
+        meta.push(t.task_links.blocked
+            ? `<span class="task-card-linkbadge blocked" title="${escAttr(window.t('tasks.links.card_blocked'))}">&#9940;</span>`
+            : `<span class="task-card-linkbadge" title="${escAttr(window.t('tasks.links.card_links', { n: t.task_links.links }))}">&#128279; ${Number(t.task_links.links)}</span>`);
     }
 
     let descHtml = '';
@@ -1925,6 +2060,7 @@ async function openDetailPanel(taskId) {
     loadTaskForms(taskId);
     loadTaskProcedures(taskId);
     loadTaskFollowUps(taskId);
+    loadTaskLinks(taskId);   // GH #441
         loadTaskHistory(taskId);
         // Who else is on it (GH #89). Fetched separately from the task itself
         // because the same call returns the CANDIDATE list, which is a different
@@ -2207,6 +2343,7 @@ function renderDetailPanel(task) {
             <h4>${esc(window.t('tasks.detail.links'))}</h4>
             <div id="linkList">
                 ${task.ticket_id ? `<div class="link-item"><span class="link-type">${esc(window.t('tasks.detail.link_ticket'))}</span> ${linkedRecord(task.ticket_url, '#' + (task.ticket_number || task.ticket_id) + ' — ' + (task.ticket_subject || ''))}${taskPreviewBadge('ticket', task.ticket_id)}<button class="link-remove" onclick="removeLink('ticket_id')">&times;</button></div>` : ''}
+                ${task.source_request ? `<div class="link-item"><span class="link-type">${esc(window.t('tasks.detail.link_request'))}</span> ${linkedRecord(task.source_request.url, task.source_request.form_title + ' #' + task.source_request.id)}</div>` : ''}<!-- GH #426: the request that made it; not removable -->
                 ${task.change_id ? `<div class="link-item"><span class="link-type">${esc(window.t('tasks.detail.link_change'))}</span> ${linkedRecord(task.change_url, task.change_title || (window.t('tasks.detail.link_change') + ' #' + task.change_id))}${taskPreviewBadge('change', task.change_id)}<button class="link-remove" onclick="removeLink('change_id')">&times;</button></div>` : ''}
             </div>
             <!--
@@ -2228,6 +2365,8 @@ function renderDetailPanel(task) {
                     oninput="searchLink(this.value, 'change')">
                 <div class="link-search-results" id="changeSearchResults"></div>
             </div>
+            <!-- GH #441: links to other tasks - filled by loadTaskLinks(). -->
+            <div id="taskLinksBox" class="task-links-box"></div>
         </div>
 
 
@@ -3243,6 +3382,79 @@ function dropWorkDrafts(...ids) { ids.forEach(id => delete workDrafts.values[id]
 let followState = { taskId: null, items: [], mayTicket: false, source: null, ref: null };
 
 /** Fetches the occurrence's follow-ups. Shown inside the Work view, so only while that is. */
+// ============================================================
+// GH #441: links between tasks - relates to, duplicates, cloned from, causes, and
+// waits for / blocks (the dependencies Projects already had). Rules in
+// includes/tasks/links.php; one link reads from both ends with each end's word.
+// ============================================================
+const TASK_LINK_KINDS = ['relates', 'waits_for', 'blocks', 'duplicates', 'duplicated', 'causes', 'caused_by', 'cloned_from', 'cloned_to'];
+let taskLinkTimer = null;
+
+/** Fetches and draws a task's links, with the row to add one (not for Read only access). */
+async function loadTaskLinks(taskId) {
+    const box = document.getElementById('taskLinksBox');
+    if (!box) return;
+    let d = null;
+    try { d = await (await fetch(API_BASE + 'links.php?task_id=' + encodeURIComponent(taskId))).json(); } catch (e) { d = null; }
+    if (selectedTaskId !== taskId || !d || !d.success) return;
+    renderTaskLinks(taskId, d.links || []);
+}
+
+function renderTaskLinks(taskId, links) {
+    const box = document.getElementById('taskLinksBox');
+    if (!box) return;
+    const T = (k, p) => window.t('tasks.links.' + k, p);
+    const canWrite = window.MODULE_LEVEL !== 'read';
+    const rows = links.map(l => `<div class="link-item${l.kind === 'waits_for' && !l.other.is_closed ? ' task-link-blocked' : ''}">
+        <span class="link-type">${esc(T('kind_' + l.kind))}</span>
+        <a href="#" onclick="openDetailPanel(${Number(l.other.id)}); return false;">TASK-${Number(l.other.id)} ${esc(l.other.title || '')}</a>
+        <span class="task-link-status">${esc(l.other.status || '')}</span>
+        ${canWrite ? `<button class="link-remove" title="${escAttr(T('remove'))}" onclick="removeTaskLink(${Number(taskId)}, ${jsArg(l.key)})">&times;</button>` : ''}
+    </div>`).join('');
+    box.innerHTML = `<div class="task-links-head">${esc(T('heading'))}</div>${rows}` + (canWrite ? `
+        <div class="task-links-add">
+            <select id="taskLinkKind">${TASK_LINK_KINDS.map(k => `<option value="${k}">${esc(T('kind_' + k))}</option>`).join('')}</select>
+            <div class="link-search-container">
+                <input class="link-search-input" id="taskLinkSearch" placeholder="${escAttr(T('search'))}" oninput="searchTaskLinkTarget(${Number(taskId)})">
+                <div class="link-search-results" id="taskLinkResults"></div>
+            </div>
+        </div>` : '');
+}
+
+/** Searches tasks to link (the board's own company scope; the open task left out). */
+function searchTaskLinkTarget(taskId) {
+    clearTimeout(taskLinkTimer);
+    const q = (document.getElementById('taskLinkSearch') || {}).value || '';
+    const out = document.getElementById('taskLinkResults');
+    if (!out) return;
+    if (!q.trim()) { out.classList.remove('open'); out.innerHTML = ''; return; }
+    taskLinkTimer = setTimeout(async () => {
+        try {
+            const d = await (await fetch(API_BASE + 'search_links.php?type=task&exclude=' + taskId + '&q=' + encodeURIComponent(q.trim()))).json();
+            const rows = (d.success && d.results) || [];
+            out.innerHTML = rows.length
+                ? rows.map(r => `<div class="link-search-result" onclick="addTaskLink(${Number(taskId)}, ${Number(r.id)})"><span class="result-id">TASK-${Number(r.id)}</span> ${esc(r.title || '')}${r.status ? ` <span class="task-link-status">${esc(r.status)}</span>` : ''}</div>`).join('')
+                : `<div class="link-search-empty">${esc(window.t('tasks.links.none_found'))}</div>`;
+            out.classList.add('open');
+        } catch (e) { out.classList.remove('open'); }
+    }, 250);
+}
+
+async function addTaskLink(taskId, otherId) {
+    const kind = (document.getElementById('taskLinkKind') || {}).value || 'relates';
+    await postTaskLink(taskId, { other_task_id: otherId, kind });
+}
+async function removeTaskLink(taskId, key) { await postTaskLink(taskId, { action: 'remove', key }); }
+async function postTaskLink(taskId, body) {
+    try {
+        const d = await (await fetch(API_BASE + 'links.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(Object.assign({ task_id: taskId }, body)) })).json();
+        if (!d.success) { showToast(d.error || window.t('tasks.links.failed'), 'error'); return; }
+        renderTaskLinks(taskId, d.links || []);
+        if (typeof loadTasks === 'function') loadTasks();   // the cards' link icons
+    } catch (e) { showToast(window.t('tasks.links.failed'), 'error'); }
+}
+
 async function loadTaskFollowUps(taskId) {
     const host = document.getElementById('taskFollowUpSection');
     if (!host) return;
@@ -4582,7 +4794,7 @@ async function stopRecurrence() {
  * which carries the overdue colouring this input cannot.
  */
 /**
- * One subtask row in the task window: drag handle, tick box, priority, title,
+ * One subtask row in the task window: drag handle, tick box, ID, priority, title,
  * who has it, then Start and Due as columns that line up down the list.
  *
  * The dates are always editable in place. Changing one saves just that field
@@ -4606,7 +4818,7 @@ function subtaskRowHtml(s) {
      * subtask.
      */
     const dateInput = (field, value, label) =>
-        `<input type="date" class="subtask-date${value ? '' : ' is-empty'}" value="${escAttr(value || '')}"
+        `<input type="date" class="subtask-date subtask-${field === 'start_date' ? 'start' : 'due'}${value ? '' : ' is-empty'}" value="${escAttr(value || '')}"
                 onclick="event.stopPropagation()"
                 onchange="setSubtaskDate(${s.id}, '${field}', this)"
                 title="${escAttr(label)}" aria-label="${escAttr(label)}">`;
@@ -4621,6 +4833,7 @@ function subtaskRowHtml(s) {
                onclick="event.stopPropagation()"
                onchange="toggleSubtask(${s.id}, this.checked)">
         <span class="subtask-name">
+            <span class="task-card-id">#${s.id}</span>
             ${priorityHtml}
             <span class="subtask-title ${s.status_is_closed ? 'completed' : ''}">${esc(s.title)}</span>
         </span>

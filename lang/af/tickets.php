@@ -555,6 +555,11 @@ return [
         'banner_out' => 'Boodskappe is uitgeskei na %d kaartjies:',
         'done_one' => '1 boodskap na %s geskuif',
     ],
+    'known_error' => [
+        'title' => 'Bekende fout {problem}:',
+        'workaround' => 'Omweg:',
+        'open' => 'Maak probleem oop',
+    ],
     'merge' => [
         'title' => 'Voeg kaartjies saam',
         'need_two' => 'Kies twee of meer kaartjies om saam te voeg',
@@ -635,6 +640,8 @@ return [
     'jml_case_mover' => 'Oorplasing: {name}',
     'jml_case_leaver' => 'Vertrekker: {name}',
     'jml_case_tip' => 'Die Intreders en vertrekkers-saak waarvoor hierdie kaartjie geskep is',
+    'source_request' => 'Versoek: {form} #{n}',
+    'source_request_tip' => 'Die vormindiening waaruit hierdie kaartjie geskep is',
     'address_suggest' => [
         'service_desk' => 'Diensburo',
         'service_desk_of' => '{name} diensburo',
@@ -851,6 +858,19 @@ return [
         'unlinked_toast' => 'Ontkoppel',
         'linked_toast' => 'By {name} gevoeg',
     ],
+    'kb_articles' => [
+        'menu_item' => 'Kennisartikel',
+        'note_btn' => 'Artikel',
+        'search_placeholder' => 'Soek kennisartikels...',
+        'no_matches' => 'Geen artikels pas nie.',
+        'linked_toast' => '{title} gekoppel',
+        'unlink_title' => 'Haal hierdie artikel van die kaartjie af',
+        'unlink_confirm' => 'Haal hierdie artikel van die kaartjie af? Die artikel self word nie verander nie.',
+        'restricted' => '\'n Artikel wat jy nie kan oopmaak nie',
+        'source_reply' => 'In \'n antwoord gekoppel',
+        'source_note' => 'In \'n nota gekoppel',
+        'source_manual' => 'Met die hand gekoppel',
+    ],
     'domains' => [
         'menu_item' => 'Domein',
         'search_placeholder' => 'Tik om domeine te soek…',
@@ -946,10 +966,8 @@ return [
         'crit_companies' => 'Maatskappy',
         'crit_subject' => 'Onderwerp bevat',
         'crit_domains' => 'Versoeker se e-posdomein',
-        'ph_subject' => 'wagwoordherstel\\
-intreder',
-        'ph_domains' => 'example.com\\
-supplier.co.uk',
+        'ph_subject' => "wagwoordherstel\\\nintreder",
+        'ph_domains' => "example.com\\\nsupplier.co.uk",
         'help_subject' => 'Een woord of frase per reël; enigeen daarvan wat in die onderwerp gevind word pas, in enige letterhoogte.',
         'help_domains' => 'Een domein per reël; sy subdomeine pas ook (example.com pas by mail.example.com).',
         'channel_email' => 'E-pos',
@@ -1485,9 +1503,7 @@ supplier.co.uk',
                 'subject_placeholder' => 'bv. U aanvraag is ontvang',
                 'subject_help' => '[SDREF:...] word outomaties bygevoeg vir antwoorddraad.',
                 'body' => 'Inhoud',
-                'body_placeholder' => 'Beste [requester_name],
-
-Dankie dat u ons gekontak het...',
+                'body_placeholder' => "Beste [requester_name],\n\nDankie dat u ons gekontak het...",
                 'body_help' => 'Saamvoegkodes: [ticket_reference], [ticket_subject], [ticket_status], [ticket_priority], [requester_name], [requester_email], [analyst_name], [analyst_email], [department_name], [created_date], [closed_date]',
                 'display_order' => 'Vertoonvolgorde',
                 'active' => 'Aktief',
@@ -1920,6 +1936,13 @@ Dankie dat u ons gekontak het...',
             'ai_mode_deflect' => 'Skep slegs \'n kaartjie as dit geëskaleer word (afwending)',
             'ai_offer_agent' => 'Laat die besoeker toe om vir \'n lewendige agent te vra',
             'ai_offer_email' => 'Laat die besoeker toe om \'n kaartjie per e-pos te skep (opsomming + volledige kletslogboek aangeheg)',
+            'ai_max_replies' => 'KI-antwoorde voordat \'n persoon aangebied word',
+            'ai_max_replies_help' => 'Na soveel antwoorde hou die KI op en bied eerder \'n persoon aan; wat die besoeker ook al daarna skryf, gee hulle oor. 0 beteken geen limiet nie (soos voorheen). 3 pas die meeste spanne.',
+            'agent_name_mode' => '\'n Ontleder se antwoord wys',
+            'agent_name_first' => 'Hul voornaam',
+            'agent_name_full' => 'Hul volle naam',
+            'agent_name_widget' => 'Die legstuk se naam',
+            'agent_name_help' => 'Die eerste antwoord laat die besoeker ook weet dat die ontleder by die klets aangesluit het, en van dan af sê die KI niks meer nie.',
         ],
         'oauth' => [
             'success_title' => 'Verifikasie suksesvol!',
@@ -2076,11 +2099,7 @@ Dankie dat u ons gekontak het...',
             'renumber_summary' => '{changing} van {total} kaartjie(s) sou hernommer word. {skipped} stem reeds ooreen.',
             'renumber_next_after' => 'Die volgende nuwe kaartjie sou {number} wees.',
             'renumber_confirm_title' => 'Hernommer elke kaartjie?',
-            'renumber_confirm' => 'Dit skryf die verwysing op elke bestaande kaartjie om.
-
-Ou verwysings bly werk, so antwoorde op ou e-posse vind steeds die regte kaartjie. Maar die nommers wat mense neergeskryf, op vorms geplaas en in hul eie sigblaaie gestoor het, sal nie meer dié wees wat in FreeITSM gewys word nie.
-
-Dit kan nie ontdoen word nie. Gaan voort?',
+            'renumber_confirm' => "Dit skryf die verwysing op elke bestaande kaartjie om.\n\nOu verwysings bly werk, so antwoorde op ou e-posse vind steeds die regte kaartjie. Maar die nommers wat mense neergeskryf, op vorms geplaas en in hul eie sigblaaie gestoor het, sal nie meer dié wees wat in FreeITSM gewys word nie.\n\nDit kan nie ontdoen word nie. Gaan voort?",
         ],
         'general' => [
             'system_name' => 'Stelselnaam',
@@ -2469,6 +2488,10 @@ Dit kan nie ontdoen word nie. Gaan voort?',
             'company' => 'Maatskappy',
             'company_none' => 'Geen maatskappy (kaartjies gaan na triage)',
             'company_new' => '+ Nuwe maatskappy...',
+            'acts_for' => 'Mag ook versoeke indien vir',
+            'acts_for_help' => 'Ander maatskappye vir wie hierdie persoon versoeke indien. Op die portaal kies hulle vir watter een \'n versoek is - hul eie maatskappy tensy hulle \'n ander kies. Elke kaartjie behoort aan die een gekose maatskappy.',
+            'acts_for_add' => 'Voeg \'n maatskappy by...',
+            'acts_for_remove' => 'Verwyder',
             'cost_centre' => 'Kostesentrum',
             'cost_centre_none' => 'Geen',
             'cost_centre_inactive' => 'onaktief',
@@ -2931,6 +2954,12 @@ Dit kan nie ontdoen word nie. Gaan voort?',
         ],
     ],
     'help' => [
+        'kb_articles' => [
+            'title' => 'Kennisartikels in antwoorde en notas',
+            'reply' => 'In \'n antwoord blaai die vouer-ikoon langs die adres in die <strong>Skakel</strong>-dialoog deur Kennis. Dit lys net die artikels wat <strong>die versoeker in die portaal kan lees</strong> - kliënt- en openbare artikels, in hul maatskappy - en sit die volle portaaladres in, sodat die skakel werk wanneer hulle dit uit hul e-pos oopmaak. Interne artikels word nooit daar aangebied nie.',
+            'note' => 'In \'n nota vind <strong>Artikel</strong> onder die teksblok \'n artikel en sit die titel en adres in waar die wyser was: op \'n interne nota enige artikel wat jy mag lees, met die Kennis-adres; op \'n nota wat met die versoeker gedeel word, net wat hulle kan lees, met die portaaladres.',
+            'links' => 'Wanneer die antwoord gestuur of die nota gestoor word, word elke artikel waarna dit skakel by die kaartjie se <strong>Skakels</strong>-balk gevoeg, gemerk &#128216; - een wat jy voor die stuur uit die teks verwyder, word nie. <strong>Skakel aan&hellip; &rarr; Kennisartikel</strong> voeg een met die hand by (die artikel wat dit opgelos het), en die &times; haal dit af. Die artikel self wys <em>Gebruik in N kaartjies</em>, met die lys van dié wat jy mag oopmaak.',
+        ],
         'case' => [
             'nav' => 'Saakverslae',
             'heading' => 'Saakverslae',
@@ -3014,6 +3043,12 @@ Dit kan nie ontdoen word nie. Gaan voort?',
             'filter_body' => 'Die <strong>Filter</strong>-knoppie (die tregter) verfyn die vouers en die lys saam, hoe hulle ook al gegroepeer is. <strong>Myne</strong> wys net kaartjies wat aan jou toegewys is, en <strong>Versteek gesluit</strong> los elke kaartjie uit wie se status as gesluit gemerk is. Terwyl \'n filter aan is, dra die tregter \'n kolletjie en verskyn \'n etiket langs die lystitel, sodat jy altyd weet jy sien nie alles nie. Wanneer vouers volgens <strong>Ontleder</strong> gegroepeer is, sit jou eie vouer bo as <strong>My kaartjies</strong>. Soek het sy eie <strong>Sluit gesluit kaartjies in</strong>-skakelaar, wat by verstek aan is, omdat \'n soektog gewoonlik \'n jag op \'n ou kaartjie is. Albei keuses word net vir jou gestoor.',
             'row_name' => 'Elke ry wys die kaartjieverwysing en dan \'n naam. By verstek is dit <strong>die persoon wat die kaartjie geskep het</strong>, en dit bly dieselfde vir die lewe van die kaartjie. As jy eerder wil sien wie die jongste boodskap gestuur het &mdash; wat jou eie posbus word sodra jy geantwoord het &mdash; verander <strong>Naam langs die kaartjienommer</strong> onder <strong>Instellings &rarr; Ryvertoning</strong>, waar jy ook die naam kan versteek en net die verwysing kan los. Daardie oortjie is jou eie instelling: dit verander niks vir enigiemand anders nie.',
             'tip' => 'Klik op enige kaartjie in die lys om dit in die leesruit te laai. Van daar af kan jy velde bywerk, opmerkings byvoeg, per e-pos antwoord of lêers aanheg &mdash; alles sonder om weg te navigeer van die inkassie.',
+        ],
+        'known_error' => [
+            'heading' => '\'n Bekende fout se omweg op die kaartjie',
+            'body' => 'Wanneer \'n kaartjie gekoppel is aan \'n probleem wat as \'n <strong>bekende fout</strong> gemerk is en \'n omweg geskryf het, word die omweg in \'n baniér in waarskuwingskleur bo die gesprek gewys - <em>Bekende fout PRB-…</em> en die probleem se titel, dan die omweg - sodat jy dit kan toepas sonder om die probleem oop te maak. <strong>Maak probleem oop</strong> maak die probleem in \'n nuwe oortjie oop. Dit wys in die klassieke leespaneel en in die werkruimte.',
+            'which' => 'Net vir \'n bekende fout met \'n omweg: \'n probleem wat nie as \'n bekende fout gemerk is nie, of \'n bekende fout met \'n leë omweg, wys geen baniér nie. Net ontleders wat Probleembestuur kan gebruik, sien dit.',
+            'live' => 'Dit word elke keer as die kaartjie oopmaak uit die probleem gelees, so \'n gewysigde omweg wys dadelik. Om <strong>Bekende fout</strong> op die probleem af te merk, of die probleem te ontkoppel, haal die baniér weg; om die probleem op te los alleen doen dit nie.',
         ],
         'live' => [
             'heading' => 'Lewendige opdaterings',
@@ -3568,10 +3603,7 @@ Dit kan nie ontdoen word nie. Gaan voort?',
             'ex1_tag' => 'enkele tydsone',
             'ex1_setup' => '<strong>Opstelling:</strong> Een sakekalender genaamd <em>VK-kantoor</em> met tydsone <code>Europe/London</code>, Ma-Vr 09:00-17:00, geen vakansiedae. P2-prioriteit het \'n reaksieteiken van 1 uur en \'n oplossingteiken van 4 uur, albei teen die <em>VK-kantoor</em>-kalender.',
             'ex1_scenario' => '<strong>Scenario:</strong> Gebruiker skep \'n P2-kaartjie om <strong>16:30 VK-tyd op Woensdag</strong>.',
-            'ex1_timeline' => 'Woe 16:30 VK &mdash; <strong>kaartjie geskep</strong>, reaksiehorlosie begin.
-Woe 17:00 VK &mdash; kantoor sluit, horlosie onderbreek (30 min verbruik van 60 min teiken).
-Don 09:00 VK &mdash; kantoor open, horlosie hervat.
-Don 09:30 VK &mdash; ontleder antwoord. Reaksie-SLA op die nippertjie gehaal (60 min verbruik, 60 min teiken).',
+            'ex1_timeline' => "Woe 16:30 VK &mdash; <strong>kaartjie geskep</strong>, reaksiehorlosie begin.\nWoe 17:00 VK &mdash; kantoor sluit, horlosie onderbreek (30 min verbruik van 60 min teiken).\nDon 09:00 VK &mdash; kantoor open, horlosie hervat.\nDon 09:30 VK &mdash; ontleder antwoord. Reaksie-SLA op die nippertjie gehaal (60 min verbruik, 60 min teiken).",
             'ex1_outro' => 'As die ontleder nie voor <strong>Donderdag 10:00 VK-tyd</strong> geantwoord het nie, sou die reaksie met <strong>30 minute oortree</strong> gewees het (90 min verbruik teen die 60 min teiken &mdash; 30 van Woensdagaand, 60 van Donderdagoggend). Die 1-uur-horlosie tik net gedurende sakeure, maar \'n kaartjie aan die einde van die dag eet steeds die meeste van sy begroting oornag wanneer die kantoor weer open &mdash; dit is maklik vir \'n ontleder wat om 09:00 aankom om aan te neem hy het die volle uur, terwyl daar in werklikheid net 30 minute oor is.',
             'ex2_heading' => 'Voorbeeld 2: Kaartjie in die VK geskep, diensoonbank in Estland',
             'ex2_title' => 'Die oor-tydsone-geval',
@@ -3597,12 +3629,7 @@ Don 09:30 VK &mdash; ontleder antwoord. Reaksie-SLA op die nippertjie gehaal (60
             'ex3_tag' => 'onderbreek-die-horlosie',
             'ex3_setup' => '<strong>Opstelling:</strong> P3-prioriteit met \'n oplossingteiken van 8 sakeure, VK-kalender, status "Wag vir verkoper" gemerk <em>Onderbreek SLA</em>.',
             'ex3_scenario' => '<strong>Scenario:</strong> Kaartjie geskep Maa 09:00 VK. Ontleder eskaleer na Microsoft om Maa 11:00 VK en skuif die kaartjie na "Wag vir verkoper". Microsoft reageer Woe 14:00 VK. Ontleder implementeer die regstelling en sluit om Don 10:00 VK.',
-            'ex3_timeline' => 'Maa 09:00 &mdash; kaartjie geskep, oplossinghorlosie loop.
-Maa 11:00 &mdash; geskuif na "Wag vir verkoper", <strong>horlosie onderbreek</strong> (2u verbruik).
-Woe 14:00 &mdash; terug geskuif na "In Progress", <strong>horlosie hervat</strong>.
-Woe 17:00 &mdash; kantoor sluit (5u totaal verbruik).
-Don 09:00 &mdash; kantoor open.
-Don 10:00 &mdash; kaartjie gesluit (6u totaal verbruik). <strong>SLA gehaal</strong> teen 8u-teiken.',
+            'ex3_timeline' => "Maa 09:00 &mdash; kaartjie geskep, oplossinghorlosie loop.\nMaa 11:00 &mdash; geskuif na \"Wag vir verkoper\", <strong>horlosie onderbreek</strong> (2u verbruik).\nWoe 14:00 &mdash; terug geskuif na \"In Progress\", <strong>horlosie hervat</strong>.\nWoe 17:00 &mdash; kantoor sluit (5u totaal verbruik).\nDon 09:00 &mdash; kantoor open.\nDon 10:00 &mdash; kaartjie gesluit (6u totaal verbruik). <strong>SLA gehaal</strong> teen 8u-teiken.",
             'ex3_outro' => 'Muurhorlosie verstreke: ~3 dae. SLA verstreke: 6 werksure. Sonder die onderbreekstatus-vlag sou die SLA al 2 dae van die verkoperwag + sakeure getel het, altesaam ~18 werksure &mdash; ver oor die oortreding.',
         ],
         'trouble' => [

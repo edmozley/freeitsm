@@ -32,7 +32,7 @@ $html = '<!doctype html><html><head><meta charset="utf-8"><style>'
     . <<<'JS'
 window.t = key => key;
 let activeFolder = '', kbLayout = 'cards', kbArticlesLoaded = true, kbCanManagePerms = false;
-let kbDetailsSort = {col: 'title', dir: 1};
+let kbDetailsSort = {col: 'title', dir: 1}, kbQueryActive = false, kbSearchTerms = [], kbStartActive = false;   // GH #477, #480
 const kbSelectBox = () => '', kbRowIsShortcut = () => false, formatDate = () => '';
 const renderCardTags = () => '', kbFolderLabel = () => '', kbListIsMixed = () => false, kbStateBadges = () => '', kbCardPerson = () => '', kbTreeCollapsed = new Set();
 const renderBreadcrumb = () => {}, kbRenderSelection = () => {};

@@ -437,3 +437,22 @@ function apiFormSubmissionsDelete(PDO $conn, array $apiKey, array $params, array
         apiRespond(['id' => $params[1], 'deleted' => true]);
     } catch (ServiceError $e) { apiFailFromService($e); }
 }
+
+// ---------------------------------------------------------------------------
+// POST /access-changes/{id}/result - GH #505 stage 2
+// ---------------------------------------------------------------------------
+/**
+ * The other system reports how an access change sent "through a workflow" went:
+ * { "result": "done" | "failed", "message": "..." }. The change was waiting since the
+ * trigger "Access change approved" fired; done finishes it (and the person's access),
+ * failed shows the reason on the service and tells the people who look after access.
+ */
+function apiAccessChangeResult(PDO $conn, array $apiKey, array $params, array $body): void {
+    require_once dirname(__DIR__, 3) . '/includes/services/access_services.php';
+    $result = (string)($body['result'] ?? '');
+    if ($result === '') apiError(422, 'missing_field', "'result' is required: 'done' or 'failed'.");
+    try {
+        $r = AccessServicesService::reportResult($conn, ActorContext::fromApiKey($apiKey), (int)$params[0], $result, (string)($body['message'] ?? ''));
+    } catch (ServiceError $e) { apiFailFromService($e); }
+    apiRespond($r);
+}

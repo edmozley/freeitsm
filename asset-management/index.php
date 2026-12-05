@@ -2653,11 +2653,11 @@ $translationNamespaces = ['common', 'asset-management'];
                         </div>
                         <div class="info-item" data-layout-section="hardware">
                             <span class="info-label">${window.t('asset-management.field.cpu_speed')}</span>
-                            <span class="info-value">${escapeHtml(selectedAsset.speed) || '-'}</span>
+                            <span class="info-value">${escapeHtml(fmtCpuSpeed(selectedAsset.speed)) || '-'}</span>
                         </div>
                         <div class="info-item" data-layout-section="hardware">
                             <span class="info-label">${window.t('asset-management.field.memory')}</span>
-                            <span class="info-value">${escapeHtml(selectedAsset.memory) || '-'}</span>
+                            <span class="info-value">${escapeHtml(fmtMemory(selectedAsset.memory)) || '-'}</span>
                         </div>
                         <div class="info-item" data-layout-section="os">
                             <span class="info-label">${window.t('asset-management.field.operating_system')}</span>
@@ -5019,8 +5019,16 @@ $translationNamespaces = ['common', 'asset-management'];
             const panel = document.createElement('div');
             panel.className = 'detail-tab-panel detail-tab-panel--scroll';
             panel.dataset.dtabPanel = 'intune';
-            panel.innerHTML = renderIntuneUserDiffers(d, users) + renderIntuneTabBody(d) + renderIntuneUserHistory(users);
+            panel.innerHTML = renderIntuneLeftOut(d) + renderIntuneUserDiffers(d, users) + renderIntuneTabBody(d) + renderIntuneUserHistory(users);
             body.appendChild(panel);
+        }
+
+        // GH #512: the Intune import filter now leaves this device out - kept, to be checked.
+        function renderIntuneLeftOut(d) {
+            if (!d.excluded_datetime) return '';
+            const owner = { company: 'intune_owner_company', personal: 'intune_owner_personal' }[String(d.managed_device_owner_type || '').toLowerCase()] || 'intune_owner_unknown';
+            const text = window.t('asset-management.intune.left_out', { owner: window.t('asset-management.settings.' + owner) });
+            return `<div class="intune-left-out" style="margin:0 0 12px;padding:10px 12px;border-radius:6px;font-size:var(--font-size-md, 13px);background:var(--warning-bg,#fff7e6);color:var(--warning-text,#92400e);">${escapeHtml(text)}</div>`;
         }
 
         // GH #335: Intune's primary user is not the asset's holder here.
@@ -5538,6 +5546,16 @@ $translationNamespaces = ['common', 'asset-management'];
             div.textContent = text;
             return div.innerHTML.replace(/"/g, '&quot;').replace(/'/g, '&#39;');
         }
+
+        // CPU speed and memory are stored as the inventory sends them - Hz and bytes - and
+        // shown as GHz and GB (GiB, as Windows and the disk sizes count). A small value has
+        // no known unit and is shown as it is. Twin of the ones in assets/js/asset-table.js.
+        function fmtUnit(v, min, div, digits, unit) {
+            if (v === null || v === undefined || v === '') return '';
+            return Number(v) >= min ? (Number(v) / div).toFixed(digits) + ' ' + unit : String(v);
+        }
+        function fmtCpuSpeed(v) { return fmtUnit(v, 1e6, 1e9, 2, 'GHz'); }
+        function fmtMemory(v) { return fmtUnit(v, 1e6, 1073741824, 1, 'GB'); }
 
         // Format a stored UTC datetime as a date, in the analyst's display zone.
         // Used for true audit/assignment timestamps (e.g. assigned_datetime,

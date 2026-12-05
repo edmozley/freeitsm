@@ -43,7 +43,7 @@ $page = <<<'HTML'
 <script>/*LAYOUT*/
 const API_BASE='api/';
 let articles=[],kbArticlesLoaded=false,kbFoldersSettled=false,kbFolders=[],activeFolder='',kbRootArticleCount=0,currentArticle=null;
-let kbCanManagePerms=false,articleEditor=null,isRecycleBinView=false,activeTagFilters=[];
+let kbCanManagePerms=false,articleEditor=null,isRecycleBinView=false,activeTagFilters=[],kbStartActive=false,kbQueryActive=false,kbSearchTerms=[];   // GH #477, #480
 let kbLayout=window.KB_TEST_LAYOUT;
 window.t=key=>key;
 function escapeHtml(value){return String(value).replaceAll('&','&amp;').replaceAll('<','&lt;');}

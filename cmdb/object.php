@@ -212,6 +212,8 @@ if ($showDomains) $translationNamespaces[] = 'domains';
         }
         .o2-chip.signal { color: #fff; border-color: transparent; background: var(--o2-signal, var(--cmdb-accent, #be185d)); }
         .o2-chip.planned { color: var(--warning-text, #92400e); background: var(--warning-bg, #fffbeb); border-color: var(--warning-border, #fcd34d); }
+        .o2-chip.retired { color: var(--text-muted, #666); background: var(--surface-2, #f1f5f9); border-color: var(--border, #e5e7eb); }   /* GH #510 */
+        .o2-retired-band { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; color: var(--text, #333); font-size: var(--font-size-md, 13px); }
         .o2-chip.stale { color: var(--warning-text, #92400e); background: var(--warning-bg, #fffbeb); border-color: var(--warning-border, #fcd34d); }
         .o2-chip a { color: inherit; text-decoration: none; }
         .o2-chip a:hover { text-decoration: underline; }
@@ -527,6 +529,17 @@ if ($showDomains) $translationNamespaces[] = 'domains';
             font-size: var(--font-size-lg, 14px); font-weight: 600;
         }
         .o2-ref:hover { text-decoration: underline; }
+        /* A web address in a text value (object.js linkifiedText), and the button that
+           edits such a value - a click on the address itself opens it. */
+        .o2-url { color: var(--cmdb-accent, #be185d); text-decoration: none; font-size: var(--font-size-lg, 14px); overflow-wrap: anywhere; }
+        .o2-url:hover { text-decoration: underline; }
+        .o2-edit {
+            background: none; border: none; padding: 2px; margin-left: 6px;
+            cursor: pointer; line-height: 1; vertical-align: middle;
+            color: var(--text-dim, #6b7280);
+            border-radius: 4px;
+        }
+        .o2-edit:hover, .o2-edit:focus-visible { color: var(--cmdb-accent, #be185d); }
         /* GH #312: a person / team / location ... - the record's live name */
         .o2-rec { color: var(--text, #111827); font-size: var(--font-size-lg, 14px); font-weight: 600; text-decoration: none; }
         a.o2-rec { color: var(--cmdb-accent, #be185d); }
@@ -573,6 +586,15 @@ if ($showDomains) $translationNamespaces[] = 'domains';
         .o2-ai-txt { flex: 1 1 auto; font-size: var(--font-size-xl, 16px); line-height: 1.6; color: var(--text, #111827); max-width: 100ch; }
         .o2-ai-txt.muted { color: var(--text-muted, #6b7280); font-style: italic; }
         .o2-ai-when { font-size: var(--font-size-xs, 11px); color: var(--text-dim, #9ca3af); margin-top: 6px; }
+
+        /* ---------------- History (GH #508) ---------------- */
+        .o2-hist { list-style: none; margin: 0 0 10px; padding: 0; }
+        .o2-hist li { display: flex; flex-direction: column; gap: 2px; padding: 8px 0; border-bottom: 1px solid var(--border-soft, #eee); font-size: var(--font-size-md, 13px); }
+        .o2-hist li:last-child { border-bottom: none; }
+        .o2-hist-what { color: var(--text, #333); }
+        .o2-hist-meta { color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); }
+        .o2-hist a { color: var(--cmdb-accent, #be185d); text-decoration: none; }
+        .o2-hist a:hover { text-decoration: underline; }
 
         /* ---------------- Tickets ---------------- */
         .o2-tix { display: flex; flex-direction: column; gap: 8px; }
@@ -965,7 +987,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
     <script src="../assets/js/domain-links.js?v=2"></script>
     <script src="../assets/js/project-links.js?v=1"></script>
     <script src="../assets/js/ci-asset-link.js?v=6"></script>
-    <script src="object.js?v=20"></script>
+    <script src="object.js?v=25"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

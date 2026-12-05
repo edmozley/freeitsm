@@ -190,6 +190,10 @@ function ingestInboundMessage(PDO $conn, array $channel, array $msg): array
         // it, so a default added later cannot be missed on this one.
         require_once __DIR__ . '/../ticket_sensitivity.php';
         ticketSensitivityApplyDefaults($conn, $ticketId);
+        // GH #525: a ticket that arrives by WhatsApp, Teams or another channel is a new
+        // ticket like an emailed one - workflows and the bell hear about it. It never did.
+        require_once __DIR__ . '/../ticket_events.php';
+        ticketDispatchCreated($conn, (int)$ticketId, null);
     } else {
         $conn->prepare("UPDATE tickets SET updated_datetime = UTC_TIMESTAMP(), last_inbound_at = UTC_TIMESTAMP() WHERE id = ?")
              ->execute([$ticketId]);

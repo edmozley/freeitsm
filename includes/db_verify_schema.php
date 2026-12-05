@@ -220,6 +220,13 @@ return [
         'graph_write_enabled'       => 'TINYINT(1) NOT NULL DEFAULT 0',
         'graph_write_client_id'     => 'VARCHAR(255) NULL',
         'graph_write_client_secret' => 'VARCHAR(500) NULL',
+        // GH #505 stage 2: Active Directory - import groups, and change their membership
+        // (LDAPS / StartTLS only; the service account or a separate write account).
+        'ldap_import_groups'        => 'TINYINT(1) NOT NULL DEFAULT 0',
+        'ldap_import_group_filter'  => 'VARCHAR(500) NULL',
+        'ldap_write_enabled'        => 'TINYINT(1) NOT NULL DEFAULT 0',
+        'ldap_write_bind_dn'        => 'VARCHAR(255) NULL',
+        'ldap_write_bind_password'  => 'VARCHAR(500) NULL',
         // Which Entra attribute fills each person field - the ldap_attr_* idea
         // for Graph. NULL = the default in ESYNC_ATTR_DEFAULTS (entra_sync.php).
         'graph_attr_name'        => 'VARCHAR(128) NULL',
@@ -1282,6 +1289,8 @@ return [
         'ai_mode'          => "VARCHAR(10) NOT NULL DEFAULT 'assist'",
         'ai_offer_agent'   => 'TINYINT(1) NOT NULL DEFAULT 1',
         'ai_offer_email'   => 'TINYINT(1) NOT NULL DEFAULT 1',
+        'ai_max_replies'   => 'INT NOT NULL DEFAULT 0',   // GH #525: AI answers before it offers a person; 0 = no limit
+        'agent_name_mode'  => "VARCHAR(10) NOT NULL DEFAULT 'first'",   // GH #525: an analyst's reply is shown as first / full / widget
         'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
     ],
 
@@ -1441,6 +1450,11 @@ return [
         'visitor_ip'             => 'VARCHAR(45) NULL',
         'created_datetime'       => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'last_activity_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        // GH #525: the hand-off to a person. Asked for (the AI stops answering), the AI's
+        // limit reached and a person offered, and the first analyst reply (named in the chat).
+        'handoff_datetime'         => 'DATETIME NULL',
+        'handoff_offered_datetime' => 'DATETIME NULL',
+        'agent_joined_datetime'    => 'DATETIME NULL',
     ],
 
     // Which analysts may access which tenants (only consulted when an analyst
@@ -1719,6 +1733,8 @@ return [
         // GroupMember.ReadWrite.All. NULL = not read yet (imported before 5.19.0).
         'on_prem_synced'      => 'TINYINT(1) NULL',
         'role_assignable'     => 'TINYINT(1) NULL',
+        // GH #505 stage 2: an Active Directory group's distinguished name - where a write goes.
+        'ldap_dn'             => 'VARCHAR(1000) NULL',
         'last_seen_in_source' => 'DATETIME NULL',
         'created_datetime'    => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
         'updated_datetime'    => 'DATETIME NULL',
@@ -3143,6 +3159,9 @@ return [
         'free_storage_bytes'            => 'BIGINT NULL',
         'raw_json'                      => 'LONGTEXT NULL',
         'last_seen_local'               => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
+        // GH #512: when the import filter (company-owned only, say) first left out this
+        // device, imported before; NULL = imported. includes/intune_device_filter.php.
+        'excluded_datetime'             => 'DATETIME NULL',
     ],
 
     // Every primary user a device has had in Intune, as the sync saw it (GH #335).
@@ -3421,6 +3440,15 @@ return [
         'completed_datetime'    => 'DATETIME NULL',
         'display_order'         => 'INT NOT NULL DEFAULT 0',
         'created_datetime'      => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+
+    // GH #509: the configuration items a change touches (as ticket_cmdb_objects for tickets).
+    'change_cmdb_objects' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'change_id'        => 'INT NOT NULL',
+        'cmdb_object_id'   => 'INT NOT NULL',
+        'created_by_id'    => 'INT NULL',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
     ],
 
     'change_relations' => [
@@ -4532,6 +4560,40 @@ return [
     // millions a year. Creates, edits, permission changes, deletes and
     // administrator-floor passes are rare and are what somebody actually comes
     // looking for — do not let view spam bury them.
+    // GH #468: "Was this helpful?" votes and "Report as outdated" on articles.
+    // kind 'vote' (helpful 1/0, one per reader) | 'outdated'. Comments: analysts only.
+    // GH #467: the Knowledge articles a ticket used.
+    'ticket_knowledge_articles' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'ticket_id'        => 'INT NOT NULL',
+        'article_id'       => 'INT NOT NULL',
+        'source'           => "VARCHAR(10) NOT NULL DEFAULT 'manual'",
+        'created_by_id'    => 'INT NULL',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+
+    'knowledge_feedback' => [
+        'id'                => 'INT NOT NULL AUTO_INCREMENT',
+        'article_id'        => 'INT NOT NULL',
+        'analyst_id'        => 'INT NULL',
+        'user_id'           => 'INT NULL',
+        'kind'              => 'VARCHAR(12) NOT NULL',
+        'helpful'           => 'TINYINT(1) NULL',
+        'comment'           => 'TEXT NULL',
+        'resolved_datetime' => 'DATETIME NULL',
+        'resolved_by_id'    => 'INT NULL',
+        'created_datetime'  => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'updated_datetime'  => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+
+    // GH #480: each analyst's pinned Knowledge articles, for the start page.
+    'knowledge_pins' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'analyst_id'       => 'INT NOT NULL',
+        'article_id'       => 'INT NOT NULL',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+
     'knowledge_audit' => [
         'id'               => 'INT NOT NULL AUTO_INCREMENT',
         // 'folder' | 'article'
@@ -4840,6 +4902,7 @@ return [
         'assigned_contact_id' => 'INT NULL',
         'parent_task_id'      => 'INT NULL',
         'ticket_id'           => 'INT NULL',
+        'source_submission_id' => 'INT NULL',   // GH #426: the request whose "What happens next" made this task
         'change_id'           => 'INT NULL',
         'contract_id'         => 'INT NULL',
         // SCOPED DATA, like tickets and assets: NULL = the Default company's,
@@ -5912,6 +5975,7 @@ return [
         'state'                  => "VARCHAR(12) NOT NULL DEFAULT 'scheduled'",
         'incident_id'            => 'INT NULL',
         'project_id'             => 'INT NULL',
+        'change_id'              => 'INT NULL',   // the change that announced it
         'created_by_id'          => 'INT NULL',
         'created_datetime'       => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'updated_datetime'       => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
@@ -5998,6 +6062,7 @@ return [
         'name'              => 'VARCHAR(255) NOT NULL',
         'parent_id'         => 'INT NULL',
         'is_planned'        => 'TINYINT(1) NOT NULL DEFAULT 0',
+        'retired_datetime'  => 'DATETIME NULL',   // GH #510: left service (kept, out of lists, pickers and blast radius); NULL = in use
         'ai_summary'        => 'LONGTEXT NULL',
         'ai_summary_generated_at' => 'DATETIME NULL',
         // Multi-tenancy SCOPED DATA: the company this CI belongs to, NULL =
@@ -6039,6 +6104,24 @@ return [
         'is_active'         => 'TINYINT(1) NULL DEFAULT 1',
         'created_datetime'  => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer (#1297)
+    ],
+
+    // GH #508: every change to a CI - who, when, which field, old and new, and where from.
+    // No foreign key to cmdb_objects on purpose: a deleted CI's history outlives it.
+    'cmdb_object_history' => [
+        'id'               => 'BIGINT NOT NULL AUTO_INCREMENT',
+        'object_id'        => 'INT NOT NULL',
+        'field_kind'       => 'VARCHAR(16) NOT NULL',
+        'field_key'        => 'VARCHAR(100) NULL',
+        'old_value'        => 'TEXT NULL',
+        'new_value'        => 'TEXT NULL',
+        'value_ref_kind'   => 'VARCHAR(30) NULL',
+        'ref_object_id'    => 'INT NULL',
+        'analyst_id'       => 'INT NULL',
+        'actor_kind'       => 'VARCHAR(16) NULL',
+        'actor_name'       => 'VARCHAR(255) NULL',
+        'source'           => 'VARCHAR(16) NOT NULL',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
     ],
 
     'cmdb_object_relationships' => [
@@ -7583,6 +7666,99 @@ return [
         'created_by_id'    => 'INT NULL',
         'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'is_demo'          => 'TINYINT(1) NOT NULL DEFAULT 0',
+    ],
+    // Knowledge from web chats a person answered (Ed's idea): written up or dismissed.
+    'webchat_learn' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'conversation_id'  => 'INT NOT NULL',
+        'status'           => 'VARCHAR(10) NOT NULL',
+        'article_id'       => 'INT NULL',
+        'decided_by_id'    => 'INT NULL',
+        'decided_datetime' => 'DATETIME NULL',
+    ],
+    // Learning from web chats, stage 3: the articles web chat's AI was given per answer, closest
+    // first - to count hand-offs an article from a chat has saved. includes/webchat/ai.php
+    'webchat_ai_articles' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'conversation_id'  => 'INT NOT NULL',
+        'article_id'       => 'INT NOT NULL',
+        'article_rank'     => 'TINYINT NOT NULL',
+        'similarity'       => 'DECIMAL(5,4) NULL',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+    // GH #505 stage 3: a portal decision waiting on the owner, or the owner's line manager.
+    'access_requests' => [
+        'id'                   => 'INT NOT NULL AUTO_INCREMENT',
+        'service_id'           => 'INT NOT NULL',
+        'grant_id'             => 'INT NULL',
+        'user_id'              => 'INT NOT NULL',
+        'action'               => 'VARCHAR(10) NOT NULL',
+        'requested_by_user_id' => 'INT NOT NULL',
+        'reason'               => 'VARCHAR(500) NULL',
+        'waits_for'            => 'VARCHAR(10) NOT NULL',
+        'approver_user_id'     => 'INT NULL',
+        'state'                => "VARCHAR(10) NOT NULL DEFAULT 'pending'",
+        'decided_by_user_id'   => 'INT NULL',
+        'decided_datetime'     => 'DATETIME NULL',
+        'decision_note'        => 'VARCHAR(500) NULL',
+        'created_datetime'     => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+    // GH #329: translations uploaded under System -> Translations (the master copy; pages
+    // read a JSON cache file, never this table). includes/lang_overrides.php.
+    'lang_overrides' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'locale'           => 'VARCHAR(10) NOT NULL',
+        'namespace'        => 'VARCHAR(64) NOT NULL',
+        'string_key'       => 'VARCHAR(255) NOT NULL',
+        'value'            => 'TEXT NOT NULL',
+        'updated_by_id'    => 'INT NULL',
+        'updated_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+    // GH #398: "May also raise requests for" - other companies a person may raise portal
+    // requests for, besides their own. includes/user_acts_for.php.
+    'user_acts_for' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'user_id'          => 'INT NOT NULL',
+        'tenant_id'        => 'INT NOT NULL',
+        'created_by_id'    => 'INT NULL',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+    // GH #530: the Delete records bin - a snapshot of each deleted record and every row its
+    // delete removed or cleared, for Restore. includes/record_delete.php.
+    'record_bin' => [
+        'id'                => 'INT NOT NULL AUTO_INCREMENT',
+        'record_type'       => 'VARCHAR(20) NOT NULL',
+        'record_id'         => 'INT NOT NULL',
+        'record_name'       => 'VARCHAR(255) NULL',
+        'tenant_id'         => 'INT NULL',
+        'snapshot'          => 'LONGTEXT NULL',
+        'rows_touched'      => 'INT NOT NULL DEFAULT 0',
+        'deleted_by_id'     => 'INT NULL',
+        'deleted_datetime'  => 'DATETIME NOT NULL',
+        'restored_by_id'    => 'INT NULL',
+        'restored_datetime' => 'DATETIME NULL',
+        'purged_datetime'   => 'DATETIME NULL',
+    ],
+    // GH #441 stage 2: saved boards - a name, which statuses are its columns, and its filter.
+    'task_boards' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'name'             => 'VARCHAR(100) NOT NULL',
+        'owner_id'         => 'INT NOT NULL',
+        'visibility'       => "VARCHAR(10) NOT NULL DEFAULT 'private'",
+        'team_id'          => 'INT NULL',
+        'config'           => 'TEXT NOT NULL',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'updated_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+    // GH #441: links between tasks - relates to, duplicates, cloned from, causes.
+    // "Waits for / blocks" is task_dependencies above, "parent / child" is subtasks.
+    'task_links' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'task_id'          => 'INT NOT NULL',
+        'other_task_id'    => 'INT NOT NULL',
+        'kind'             => 'VARCHAR(12) NOT NULL',
+        'created_by_id'    => 'INT NULL',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
     ],
     // Gate checklists (3.3.0) - includes/projects/gatecheck.php.
     'project_gate_items' => [

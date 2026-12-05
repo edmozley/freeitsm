@@ -46,7 +46,6 @@ return [
         'board' => 'Tablero',
         'list' => 'Lista',
     ],
-    // A board or list opened from a Watchtower count (discussion #388).
     'link_filter' => [
         'status' => 'Estado: {status}',
         'open' => 'Tareas abiertas, según el recuento de Watchtower',
@@ -115,14 +114,12 @@ return [
         'col_team' => 'Equipo',
         'col_due' => 'Vencimiento',
         'col_subtasks' => 'Subtareas',
-        'col_id' => 'ID',   // GH #405
         'no_tasks' => 'No se encontraron tareas',
+        'col_id' => 'ID',
     ],
-
-    // GH #405: the details card on hovering a task (Calendar, Timeline).
     'hover' => [
         'subtask_of' => 'Subtarea de',
-        'repeating'  => 'Se repite',
+        'repeating' => 'Se repite',
     ],
     'detail' => [
         'heading' => 'Detalles de la tarea',
@@ -205,12 +202,8 @@ return [
         'checklist_value_needed' => 'Introduzca un valor antes de marcar este paso.',
         'checklist_value_placeholder' => 'Valor',
         'checklist_done_by' => '{name}, {when}',
-        'checklist_block' => 'Esta tarea aún no se puede completar. Primero hay que terminar este trabajo:
-{list}',
-        'checklist_warn' => 'Este trabajo aún no está hecho:
-{list}
-
-¿Completar la tarea de todos modos? Quedará registrado en el historial de la tarea.',
+        'checklist_block' => "Esta tarea aún no se puede completar. Primero hay que terminar este trabajo:\n{list}",
+        'checklist_warn' => "Este trabajo aún no está hecho:\n{list}\n\n¿Completar la tarea de todos modos? Quedará registrado en el historial de la tarea.",
         'checklist_failed' => 'No se pudo actualizar la lista de comprobación',
         'start_date' => 'Fecha de inicio',
         'work_start' => 'El trabajo empieza',
@@ -224,6 +217,7 @@ return [
         'links' => 'Enlaces',
         'link_ticket' => 'Ticket',
         'link_change' => 'Cambio',
+        'link_request' => 'Solicitud',
         'search_tickets' => 'Buscar tickets para vincular...',
         'search_changes' => 'Buscar cambios para vincular...',
         'replace_ticket' => 'Buscar tickets para vincular en su lugar...',
@@ -297,6 +291,40 @@ return [
         'back_to_task' => 'Tarea',
         'close' => 'Cerrar',
         'new_tab' => 'Abrir en una pestaña nueva',
+    ],
+    'boards' => [
+        'label' => 'Tablero',
+        'all' => 'Todas las columnas',
+        'save' => 'Guardar',
+        'edit' => 'Editar',
+        'name' => 'Nombre del tablero',
+        'columns' => 'Columnas',
+        'seen_by' => 'Visible para',
+        'vis_private' => 'Solo yo',
+        'vis_team' => 'Un equipo',
+        'vis_public' => 'Todos',
+        'form_hint' => 'El tablero también guarda el filtro actual: Mis tareas o Todas las tareas, la etiqueta y el proyecto.',
+        'saved' => 'Tablero guardado',
+        'failed' => 'No se pudo guardar el tablero.',
+        'delete_confirm' => '¿Eliminar el tablero «{name}»? Las tareas que contiene no se modifican.',
+    ],
+    'links' => [
+        'heading' => 'Tareas enlazadas',
+        'search' => 'Enlazar una tarea - escriba su número o título',
+        'none_found' => 'Ninguna tarea coincide.',
+        'remove' => 'Quitar este enlace',
+        'failed' => 'No se pudo guardar el enlace.',
+        'kind_relates' => 'Relacionada con',
+        'kind_waits_for' => 'Espera a',
+        'kind_blocks' => 'Bloquea',
+        'kind_duplicates' => 'Duplica',
+        'kind_duplicated' => 'Duplicada por',
+        'kind_causes' => 'Causa',
+        'kind_caused_by' => 'Causada por',
+        'kind_cloned_from' => 'Clonada de',
+        'kind_cloned_to' => 'Clonada a',
+        'card_blocked' => 'En espera de una tarea abierta',
+        'card_links' => 'Enlazada con otras {n} tareas',
     ],
     'followups' => [
         'heading' => 'Seguimientos',
@@ -609,6 +637,9 @@ return [
         'due_clear' => 'Sin fecha de vencimiento',
         'log_time' => 'Registrar tiempo',
         'copy_link' => 'Copiar enlace',
+        'clone' => 'Clonar',
+        'cloned' => 'Clonada - la copia está abierta',
+        'clone_failed' => 'No se pudo clonar la tarea.',
         'link_copied' => 'Enlace copiado',
         'link_copy_failed' => 'No se ha podido copiar el enlace',
         'delete' => 'Eliminar',
@@ -699,6 +730,9 @@ return [
         'time_note' => 'Restringirlo solo oculta el tiempo ya registrado. No se elimina nada y reaparece si vuelve a ampliar el ajuste.',
         'tab_involved' => 'Implicados',
         'involved_heading' => 'Personas implicadas en una tarea',
+        'block_heading' => 'Tareas que esperan a otra',
+        'block_name' => 'Una tarea no se puede completar mientras una tarea a la que espera esté abierta',
+        'block_desc' => 'Se aplica a todos los enlaces "Espera a", en el tablero y en los proyectos. Desactivado: la espera se muestra (una señal roja en la tarjeta) pero no impide que nadie complete la tarea, como hasta ahora.',
         'involved_desc' => 'Una tarea tiene una persona asignada, responsable de ella. Cualquier otra persona que trabaje en ella puede figurar como implicada, y entonces la tarea aparece también en su propia lista de tareas. Añadir personas no requiere ningún permiso especial.',
         'involved_completion_name' => 'Dejar que cada persona marque su propia parte',
         'involved_completion_desc' => 'Todas las personas que figuran en una tarea obtienen su propia marca, así puede ver quién ha terminado y quién no.',
@@ -832,6 +866,9 @@ return [
         'kind_tag' => 'Etiqueta',
     ],
     'help' => [
+        'boards' => '<strong>Tableros</strong> (arriba del panel izquierdo): prepare el tablero que quiera - Mis tareas o Todas las tareas, una etiqueta, un proyecto - y luego pulse <strong>Guardar</strong>, póngale un nombre, marque sus columnas y elija quién lo ve (solo usted, un equipo o todos). Al elegir un tablero de la lista se muestran solo sus columnas, con su filtro; <em>Todas las columnas</em> vuelve a mostrarlo todo. Los tableros son vistas de las mismas tareas: una tarea aparece en cada tablero cuyo filtro y columnas encajan con ella. El último tablero que eligió se abre la próxima vez.',
+        'clone' => '<strong>Clonar</strong> (clic derecho en una tarea): una copia nueva del trabajo - título, descripción, prioridad, asignado, equipo, fechas, estimación, etiquetas, su ticket, cambio o contrato, proyecto y fase, y sus subtareas como nuevos pasos abiertos. La copia empieza en el primer estado, se abre al instante y queda enlazada al original como <em>Clonada de</em>. Los comentarios, el tiempo, el historial, los formularios, los archivos, los demás enlaces, la repetición y el contratista se quedan en el original. Una subtarea se clona con su tarea principal, no por separado.',
+        'panel_task_links' => '<strong>Tareas enlazadas</strong> (en Enlaces): enlace otra tarea como <em>Relacionada con</em>, <em>Espera a</em> / <em>Bloquea</em>, <em>Duplica</em> / <em>Duplicada por</em>, <em>Causa</em> / <em>Causada por</em> o <em>Clonada de</em> / <em>Clonada a</em> - cada enlace aparece en ambas tareas con la palabra adecuada, y en ambos historiales. Una tarjeta que espera a una tarea abierta muestra &#9940;; una con otros enlaces muestra &#128279; y un número. <em>Espera a</em> es el mismo enlace que usa el plan del proyecto. Active <strong>Ajustes &rarr; Implicados &rarr; Una tarea no se puede completar mientras una tarea a la que espera esté abierta</strong> para convertirlo en una regla en lugar de un aviso.',
         'page_title' => 'Service Desk - Guía de Tareas',
         'guide' => 'Guía',
         'nav_overview' => 'Resumen',
@@ -930,14 +967,14 @@ return [
         'list_heading' => 'Vista de lista',
         'list_intro' => 'La lista es el gemelo de datos del tablero &mdash; las mismas tareas en forma de tabla ordenable. Cambie a ella con el interruptor de Vista en la barra lateral.',
         'list_body' => 'Haga clic en cualquier cabecera de columna &mdash; Título, Estado, Prioridad, Asignado, Equipo, Vencimiento &mdash; para ordenar por ella; haga clic de nuevo para invertir la dirección. La búsqueda y los filtros de la barra lateral funcionan exactamente igual que en el tablero, así que puede acotar la lista y luego ordenar lo que quede. Haga clic en una fila para abrir la tarea.',
-        'list_id' => 'La primera columna es el <strong>ID</strong> de la tarea, el mismo número que aparece como #ID en cada tarjeta del tablero. Ordena por ella para ver primero las tareas más recientes.',   // GH #405
+        'list_id' => 'La primera columna es el <strong>ID</strong> de la tarea, el mismo número que aparece como #ID en cada tarjeta del tablero. Ordena por ella para ver primero las tareas más recientes.',
         'list_tip' => 'La lista es el lugar para encontrar una tarea cuyo estado no tiene columna en el tablero (por ejemplo, un estado personalizado «Icebox») &mdash; la lista muestra todas las tareas sin importar el estado.',
         'calendar_heading' => 'Vista de calendario',
         'calendar_intro' => 'El calendario coloca las tareas en una cuadrícula de fechas para que pueda ver los plazos y la carga de trabajo de un vistazo. Las tareas se colorean según su estado.',
         'calendar_body' => 'La barra de herramientas tiene <strong>Hoy</strong>, anterior / siguiente, y un selector de vista <strong>Mes / Semana / Día</strong> a la derecha. <em>Mes</em> es la cuadrícula habitual de 4&ndash;6 semanas; <em>Semana</em> se centra en una única fila de siete días que se estira para llenar la pantalla; <em>Día</em> baja a una sola fecha y enumera cada tarea que cae en ella como una fila de tarjeta. Anterior / siguiente avanza por mes, semana o día según la vista activa.',
         'calendar_sidebar' => 'La barra lateral muestra una leyenda de colores, los mismos filtros Mío / Todos / Equipo / Analista que el tablero, y un panel de <strong>Modo de varios días</strong> con un enlace Cambiar directo a los ajustes de Calendario.',
         'calendar_click_heading' => 'Hacer clic en una tarea',
-        'calendar_hover_body' => 'Deja el puntero sobre una tarea en la vista Mes o Semana y una tarjeta muestra sus detalles: número, estado, prioridad, responsable, equipo, proyecto, fechas (con Vencida cuando va tarde), subtareas, etiquetas y el comienzo de la descripción. La tarjeta siempre queda dentro de la ventana.',   // GH #405
+        'calendar_hover_body' => 'Deja el puntero sobre una tarea en la vista Mes o Semana y una tarjeta muestra sus detalles: número, estado, prioridad, responsable, equipo, proyecto, fechas (con Vencida cuando va tarde), subtareas, etiquetas y el comienzo de la descripción. La tarjeta siempre queda dentro de la ventana.',
         'calendar_click_body' => 'Hacer clic en una marca, barra o fila de tarea de la vista diaria abre un <strong>panel rápido</strong> deslizante a la derecha del calendario &mdash; usted se queda donde está. El título, el estado, la prioridad, el asignado, el equipo y las fechas son editables en el panel; el icono de apertura en la parte superior abre el editor completo del tablero cuando necesita descripción con formato, subtareas o comentarios.',
         'calendar_multiday_heading' => 'Cómo se dibujan las tareas de varios días',
         'calendar_multiday_body' => 'Una tarea cuya fecha de inicio es anterior a la de vencimiento cubre un rango de días. Cómo se muestra ese rango se define una sola vez, por instalación, en Ajustes &rarr; Calendario:',
@@ -957,7 +994,7 @@ return [
         'timeline_rightclick_heading' => 'Clic derecho para acciones rápidas',
         'timeline_rightclick_body' => 'Haga clic con el botón derecho en cualquier barra para obtener el mismo menú contextual que usa el tablero &mdash; <strong>Asignar analista</strong>, <strong>Asignar equipo</strong>, <strong>Cambiar estado</strong>, <strong>Cambiar prioridad</strong> &mdash; sin abrir nada. Cada submenú marca con una marca de verificación el valor actual de la tarea.',
         'timeline_click_heading' => 'Hacer clic en una barra',
-        'timeline_hover_body' => 'Deja el puntero sobre una barra o el nombre de una tarea para ver la misma tarjeta de detalles que en el calendario. No aparece mientras arrastras una barra.',   // GH #405
+        'timeline_hover_body' => 'Deja el puntero sobre una barra o el nombre de una tarea para ver la misma tarjeta de detalles que en el calendario. No aparece mientras arrastras una barra.',
         'timeline_click_body' => 'Un clic normal sobre una barra (o sobre la columna de nombre de tarea de la izquierda) abre el mismo panel rápido deslizante que usa el calendario, a la derecha de la cronología. Edite los campos habituales directamente ahí, o pulse el icono de apertura en la parte superior del panel para saltar al editor completo del tablero.',
         'table_heading' => 'Vista de tabla',
         'table_intro' => 'La vista de tabla es una cuadrícula de estilo Excel a pantalla completa &mdash; una fila por tarea, con celdas editables. Es el lugar más rápido para triar una lista, ajustar campos en bloque, o construir exactamente el diseño de columnas en el que quiere vivir.',
@@ -967,10 +1004,10 @@ return [
         'table_edit_body' => 'La mayoría de las columnas muestran un control editable en lugar de texto estático. Elija un nuevo estado o prioridad en su desplegable, cambie el asignado o el equipo, escriba un nuevo título, escriba o elija una nueva fecha de inicio / vencimiento &mdash; cada celda se guarda al cambiarla, sin ningún botón Guardar que buscar. El estado y la prioridad muestran un punto de color que se actualiza en el sitio tras guardar.',
         'table_views_heading' => 'Vistas guardadas',
         'table_views_body' => 'Cuando la tabla tiene el aspecto que quiere &mdash; las columnas correctas, ordenada y filtrada &mdash; <strong>Guardar vista</strong> en la barra de herramientas conserva esa disposición con un nombre, y <strong>Vistas</strong>, justo al lado, abre la biblioteca. Una vista puede ser visible <strong>solo para usted</strong>, para <strong>uno de sus equipos</strong>, o para <strong>todos</strong>; la estrella convierte una en su predeterminada, así la tabla se abre con ella. La biblioteca puede buscarse por nombre, descripción o quién la creó, y mostrarse como lista o como tarjetas.',
-        'table_views_remember'     => 'La tabla recuerda la última vista que elegiste y se abre con ella la próxima vez, en cualquier navegador &mdash; hasta que elijas otra o uses <strong>Restablecer</strong>; después vuelve a abrirse con tu vista predeterminada.',   // GH #408
+        'table_views_remember' => 'La tabla recuerda la última vista que elegiste y se abre con ella la próxima vez, en cualquier navegador &mdash; hasta que elijas otra o uses <strong>Restablecer</strong>; después vuelve a abrirse con tu vista predeterminada.',
         'table_views_note' => 'Las columnas, el orden y los filtros se guardan; el cuadro de búsqueda deliberadamente no, porque una búsqueda es una pregunta que hizo una vez, no una forma en la que le gusta ver las cosas. Las mismas vistas existen en las tablas de Activos, Calendario y Gestión de cambios, cada una con las suyas propias.',
         'table_columns_heading' => 'Columnas: mostrar, ocultar, reordenar',
-        'table_columns_extra' => 'Además de las columnas que se muestran al principio, el panel ofrece Inicio, Creada, Subtareas, <strong>ID</strong> (el número de tarea que aparece como #ID en las tarjetas del tablero) y <strong>Empresa</strong>.',   // GH #405
+        'table_columns_extra' => 'Además de las columnas que se muestran al principio, el panel ofrece Inicio, Creada, Subtareas, <strong>ID</strong> (el número de tarea que aparece como #ID en las tarjetas del tablero) y <strong>Empresa</strong>.',
         'table_columns_body' => 'Haga clic en el botón <strong>Columnas</strong> de la barra de herramientas para abrir un panel con todas las columnas que conoce la tabla. Marque las que quiera visibles; arrastre las filas para reordenarlas. El asa de arrastre de una cabecera de columna también reordena las columnas directamente. Su visibilidad y orden se guardan en su cuenta, así que la próxima vez que abra la tabla estará como la dejó.',
         'table_sort_heading' => 'Ordenar, filtrar, buscar',
         'table_field_sort' => '<strong>Ordenar</strong> &mdash; haga clic en cualquier cabecera de columna para ordenar por ella. Haga clic de nuevo para invertir la dirección. El orden activo se guarda por analista junto con el diseño de columnas.',

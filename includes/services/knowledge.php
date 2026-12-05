@@ -187,6 +187,33 @@ class KnowledgeService
     //  Articles
     // ======================================================================
 
+    /**
+     * The tags of several articles in one query, keyed by article id, each list in name
+     * order: [articleId => [['id' => .., 'name' => ..], ..]]. An article with no tags is
+     * absent, so callers default it to []. It reads only the ids it is given - the caller
+     * has already applied visibility, so a hidden article's tags never come back.
+     * Used by the article list and the recycle bin (PR #517).
+     *
+     * @param int[] $articleIds  articles the caller may show
+     * @return array<int, array<int, array{id:int, name:string}>>
+     */
+    public static function tagsForArticles(PDO $conn, array $articleIds): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $articleIds))));
+        if (!$ids) return [];
+        $st = $conn->prepare("SELECT kat.article_id, t.id, t.name
+                                FROM knowledge_article_tags kat
+                                JOIN knowledge_tags t ON t.id = kat.tag_id
+                               WHERE kat.article_id IN (" . implode(',', array_fill(0, count($ids), '?')) . ")
+                               ORDER BY t.name, t.id");
+        $st->execute($ids);
+        $out = [];
+        while ($r = $st->fetch(PDO::FETCH_ASSOC)) {
+            $out[(int)$r['article_id']][] = ['id' => (int)$r['id'], 'name' => $r['name']];
+        }
+        return $out;
+    }
+
     // ======================================================================
     //  Versions (GH #465)
     // ======================================================================
@@ -593,6 +620,8 @@ class KnowledgeService
         // Children explicitly, not via cascade (versions FK has no cascade; grown installs may lack FKs).
         $conn->prepare("DELETE FROM knowledge_article_versions WHERE article_id = ?")->execute([$id]);
         $conn->prepare("DELETE FROM knowledge_article_tags WHERE article_id = ?")->execute([$id]);
+        // GH #467: the tickets' record of it (the table may not exist before Database Verification).
+        try { $conn->prepare("DELETE FROM ticket_knowledge_articles WHERE article_id = ?")->execute([$id]); } catch (PDOException $e) { if ((string)$e->getCode() !== '42S02') throw $e; }
         $conn->prepare("DELETE FROM knowledge_articles WHERE id = ? AND is_archived = 1")->execute([$id]);
         $conn->exec("DELETE FROM knowledge_tags WHERE id NOT IN (SELECT DISTINCT tag_id FROM knowledge_article_tags)");
         // The article row has gone, so this removes the corpus row rather than

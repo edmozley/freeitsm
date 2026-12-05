@@ -61,7 +61,7 @@ const API_V1_RESOURCE_MODULES = [
     'software_inventory' => ['software'], 'software_licences' => ['software'],
     'services' => ['service-status'], 'service_incidents' => ['service-status'],
     'morning_checks' => ['morning-checks'], 'morning_check_results' => ['morning-checks'],
-    'forms' => ['forms'], 'form_submissions' => ['forms'],
+    'forms' => ['forms'], 'form_submissions' => ['forms'], 'access_changes' => ['forms'],
     'workflows' => ['workflow'], 'workflow_executions' => ['workflow'],
     'network_diagrams' => ['network-mapper'],
     'domains' => ['domains'],

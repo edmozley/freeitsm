@@ -37,7 +37,7 @@ try {
         $ssRwStmt = $ssRwConn->prepare('SELECT tenant_id FROM users WHERE id = ?');
         $ssRwStmt->execute([(int)$_SESSION['ss_user_id']]);
         $ssRwOwn = $ssRwStmt->fetchColumn();
-        if ($ssRwOwn !== false && $ssRwOwn !== null) $ssRaiseWith = selfServiceRaiseWithCompanies($ssRwConn, (int)$ssRwOwn);
+        if ($ssRwOwn !== false && $ssRwOwn !== null) $ssRaiseWith = selfServiceRaiseWithCompanies($ssRwConn, (int)$ssRwOwn, (int)$_SESSION['ss_user_id']);
     }
 } catch (Throwable $e) { $ssRaiseWith = []; }
 // Loads assets/js/screen-recorder.js — shared with the reply composer on
@@ -1241,15 +1241,26 @@ $ssQuestions = function () { ?>
                     </div>
 
                     <aside class="compose-side">
-                <?php if (count($ssRaiseWith) > 1): ?>
+                <?php if (count($ssRaiseWith) > 1):
+                    // GH #398: companies the person raises FOR (their own, those they may also
+                    // raise for) read "This request is for"; companies that support theirs (#228)
+                    // stay "Raise with" - in their own group when both kinds are offered.
+                    $ssRwFor  = array_filter($ssRaiseWith, fn($c) => ($c['kind'] ?? '') !== 'with');
+                    $ssRwWith = array_filter($ssRaiseWith, fn($c) => ($c['kind'] ?? '') === 'with');
+                    $ssRwHasFor = count($ssRwFor) > 1;
+                    $ssRwOpt = fn($rw) => '<option value="' . (int)$rw['id'] . '"' . ($rw['own'] ? ' selected' : '') . '>' . htmlspecialchars($rw['name']) . '</option>';
+                ?>
                 <div class="form-group" id="raiseWithGroup">
-                    <label for="raiseWith"><?php echo htmlspecialchars(t('self-service.new_ticket.raise_with')); ?></label>
+                    <label for="raiseWith"><?php echo htmlspecialchars(t($ssRwHasFor ? 'self-service.new_ticket.request_for' : 'self-service.new_ticket.raise_with')); ?></label>
                     <select id="raiseWith" onchange="onRaiseWithChange()">
-                        <?php foreach ($ssRaiseWith as $rw): ?>
-                        <option value="<?php echo (int)$rw['id']; ?>"<?php echo $rw['own'] ? ' selected' : ''; ?>><?php echo htmlspecialchars($rw['name']); ?></option>
-                        <?php endforeach; ?>
+                        <?php foreach ($ssRwFor as $rw) echo $ssRwOpt($rw); ?>
+                        <?php if ($ssRwWith): ?>
+                            <?php if ($ssRwHasFor): ?><optgroup label="<?php echo htmlspecialchars(t('self-service.new_ticket.raise_with')); ?>"><?php endif; ?>
+                            <?php foreach ($ssRwWith as $rw) echo $ssRwOpt($rw); ?>
+                            <?php if ($ssRwHasFor): ?></optgroup><?php endif; ?>
+                        <?php endif; ?>
                     </select>
-                    <div class="field-hint"><?php echo htmlspecialchars(t('self-service.new_ticket.raise_with_hint')); ?></div>
+                    <div class="field-hint"><?php echo htmlspecialchars(t($ssRwHasFor ? 'self-service.new_ticket.request_for_hint' : 'self-service.new_ticket.raise_with_hint')); ?></div>
                 </div>
                 <?php endif; ?>
                 <div class="form-group">

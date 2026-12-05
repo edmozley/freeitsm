@@ -83,6 +83,7 @@ return [
         'when_range' => '{start} til {end}',
         'when_open' => 'Fra {start}, indtil det er løst',
         'from_project' => 'Fra projektet {name}',
+        'from_change' => 'Fra ændringen {ref}',
         'open' => 'Åbn',
         'edit' => 'Redigér',
         'cancel_plan' => 'Træk tilbage',

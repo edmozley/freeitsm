@@ -51,6 +51,7 @@ $taskModalLayout = 'columns';
 // that is there, beyond the ordinary meaning of the button you pressed.
 $taskView   = 'board';
 $taskFilter = 'my';
+$taskBoardId = null;   // GH #441
 $taskBoardGroup = 'status';
 // Card order on the board (GH #191): manual (the shared board positions) or by due date.
 // A personal choice; it orders the DISPLAY only and never rewrites board_position.
@@ -94,6 +95,8 @@ try {
         // that does not exist and renders as a blank page.
         if ($__k === 'tasks_view'   && $__v === 'list') { $taskView   = 'list'; }
         if ($__k === 'tasks_filter' && $__v === 'all')  { $taskFilter = 'all'; }
+        // GH #441: the saved board last chosen (an id; one that no longer exists is ignored by tasks.js).
+        if ($__k === 'tasks_board_id' && ctype_digit((string)$__v)) { $taskBoardId = (int)$__v; }
         // Board columns by status (default) or by analyst (2.10.0). No schema
         // change: a user_preferences row, like the board/list choice above.
         if ($__k === 'tasks_board_group' && $__v === 'analyst') { $taskBoardGroup = 'analyst'; }
@@ -178,7 +181,7 @@ $translationNamespaces = ['common', 'tasks'];
     <title><?php echo htmlspecialchars(pageTitle('tasks')); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=29">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/tasks.css?v=64">
+    <link rel="stylesheet" href="../assets/css/tasks.css?v=68">
 <?php
 // The article browser needs Knowledge's picker strings, not the rest of Knowledge's.
 $jsTranslations = I18n::exportForJs($translationNamespaces);
@@ -220,6 +223,36 @@ if ($taskCanKnowledge) {
                     <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                     <input type="text" id="taskSearch" class="search-input" placeholder="<?php echo htmlspecialchars(t('tasks.search.placeholder')); ?>" oninput="setSearch(this.value)" autocomplete="off">
                     <button type="button" class="search-clear" id="searchClear" onclick="clearSearch()" title="<?php echo htmlspecialchars(t('tasks.search.clear')); ?>">&times;</button>
+                </div>
+            </div>
+
+            <?php /* GH #441: saved boards - a name, its columns and its filter over the one pool of tasks. */ ?>
+            <div class="sidebar-section" id="boardPickSection">
+                <div class="sidebar-label"><?php echo htmlspecialchars(t('tasks.boards.label')); ?></div>
+                <select id="boardPicker" class="sidebar-select" onchange="chooseBoard(this.value)">
+                    <option value=""><?php echo htmlspecialchars(t('tasks.boards.all')); ?></option>
+                </select>
+                <div class="board-pick-actions">
+                    <button type="button" class="board-pick-btn" onclick="openBoardForm(false)"><?php echo htmlspecialchars(t('tasks.boards.save')); ?></button>
+                    <button type="button" class="board-pick-btn" id="boardEditBtn" onclick="openBoardForm(true)" hidden><?php echo htmlspecialchars(t('tasks.boards.edit')); ?></button>
+                    <button type="button" class="board-pick-btn danger" id="boardDeleteBtn" onclick="deleteBoard()" hidden><?php echo htmlspecialchars(t('common.delete')); ?></button>
+                </div>
+                <div id="boardForm" class="board-form" hidden>
+                    <input type="text" id="boardFormName" maxlength="100" placeholder="<?php echo htmlspecialchars(t('tasks.boards.name')); ?>">
+                    <div class="board-form-label"><?php echo htmlspecialchars(t('tasks.boards.columns')); ?></div>
+                    <div id="boardFormColumns" class="board-form-columns"></div>
+                    <div class="board-form-label"><?php echo htmlspecialchars(t('tasks.boards.seen_by')); ?></div>
+                    <select id="boardFormVisibility" class="sidebar-select" onchange="document.getElementById('boardFormTeam').hidden = this.value !== 'team'">
+                        <option value="private"><?php echo htmlspecialchars(t('tasks.boards.vis_private')); ?></option>
+                        <option value="team"><?php echo htmlspecialchars(t('tasks.boards.vis_team')); ?></option>
+                        <option value="public"><?php echo htmlspecialchars(t('tasks.boards.vis_public')); ?></option>
+                    </select>
+                    <select id="boardFormTeam" class="sidebar-select" hidden></select>
+                    <div class="board-form-hint"><?php echo htmlspecialchars(t('tasks.boards.form_hint')); ?></div>
+                    <div class="board-pick-actions">
+                        <button type="button" class="board-pick-btn primary" onclick="saveBoardForm()"><?php echo htmlspecialchars(t('tasks.boards.save')); ?></button>
+                        <button type="button" class="board-pick-btn" onclick="document.getElementById('boardForm').hidden = true"><?php echo htmlspecialchars(t('common.cancel')); ?></button>
+                    </div>
                 </div>
             </div>
 
@@ -448,6 +481,10 @@ if ($taskCanKnowledge) {
         <div class="ctx-item" data-action="archive" id="ctxArchive" style="display:none">
             <span class="ctx-item-label"><?php echo htmlspecialchars(t('tasks.archive.archive')); ?></span>
         </div>
+        <?php /* GH #441: hidden on a subtask by the menu's own code - it is cloned with its parent. */ ?>
+        <div class="ctx-item" data-action="clone" id="ctxClone" style="display:none">
+            <span class="ctx-item-label"><?php echo htmlspecialchars(t('tasks.context.clone')); ?></span>
+        </div>
         <div class="ctx-item" data-action="copylink">
             <span class="ctx-item-label"><?php echo htmlspecialchars(t('tasks.context.copy_link')); ?></span>
         </div>
@@ -477,6 +514,7 @@ if ($taskCanKnowledge) {
     window.TASK_BOARD_SUBTASKS = <?php echo json_encode($taskBoardSubtasks); ?>;
     window.TASK_SUBTASK_CARDS = <?php echo json_encode((object)$taskSubtaskCards); ?>;
     window.TASK_FILTER = <?php echo json_encode($taskFilter); ?>;
+    window.TASK_BOARD_ID = <?php echo json_encode($taskBoardId); ?>;   // GH #441
     window.TASK_FILTER_SAVED = <?php echo json_encode($taskFilterSaved); ?>;
     window.TASK_STATUS_LINK = <?php echo json_encode($taskStatusLink, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;
     window.TASK_CAN_PROJECTS = <?php echo json_encode($taskCanProjects); ?>;
@@ -496,13 +534,13 @@ if ($taskCanKnowledge) {
         </div>
     </div>
     <script src="../assets/js/tasks-priority.js?v=1"></script>
-    <script src="../assets/js/tasks-ctx-menu.js?v=10"></script>
+    <script src="../assets/js/tasks-ctx-menu.js?v=11"></script>
     <!-- The one cleaner for HTML from elsewhere: Knowledge procedure bodies and task instructions in the Work view (GH #190). -->
     <script src="../assets/js/safe-html.js?v=4"></script>
     <?php if ($taskEmbedded): ?><script src="../assets/js/task-embed-bridge.js?v=3"></script><?php endif; ?>
-    <script src="../assets/js/kb-article-link-picker.js?v=1"></script>
+    <script src="../assets/js/kb-article-link-picker.js?v=2"></script>
     <script src="../assets/js/history-timeline.js?v=1"></script>   <!-- GH #430 -->
-    <script src="../assets/js/tasks.js?v=87"></script>
+    <script src="../assets/js/tasks.js?v=93"></script>
     <?php if (!$taskEmbedded): ?><script src="../assets/js/mobile.js?v=86"></script><?php endif; ?>
 
 </body>

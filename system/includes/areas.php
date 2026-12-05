@@ -252,6 +252,15 @@ function getSystemAreas() {
             'desc'     => 'system.landing.date_formats_desc',
             'keywords' => 'system.landing.date_formats_keywords',
         ],
+        // GH #329: fill a language's gaps by download / translate / upload.
+        [
+            'icon'     => 'translations',
+            'url'      => 'translations/',
+            'group'    => 'look',
+            'title'    => 'system.landing.translations_title',
+            'desc'     => 'system.landing.translations_desc',
+            'keywords' => 'system.landing.translations_keywords',
+        ],
         [
             'icon'     => 'currencies',
             'url'      => 'currencies/',
@@ -524,6 +533,8 @@ function systemAreaIcon($key) {
         // Distinct from 'calendar_sync', which is a calendar with sync arrows.
         // A coin with a currency mark - GH #189.
         'currencies'  => '<circle cx="12" cy="12" r="10"></circle><path d="M15 8.5a3.5 3.5 0 0 0-6 1.5c0 3 6 2 6 5a3.5 3.5 0 0 1-6 1.5"></path><line x1="12" y1="5.5" x2="12" y2="7"></line><line x1="12" y1="17" x2="12" y2="18.5"></line>',
+        // The "A to character" translate mark: Translations (GH #329).
+        'translations' => '<path d="M5 8l6 6"></path><path d="M4 14l6-6 2-3"></path><path d="M2 5h12"></path><path d="M7 2h1"></path><path d="M22 22l-5-10-5 10"></path><path d="M14 18h6"></path>',
         'date_formats' => '<path d="M21 12V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2h7"></path><line x1="3" y1="10" x2="21" y2="10"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="16" y1="2" x2="16" y2="6"></line><circle cx="17.5" cy="17.5" r="4.5"></circle><polyline points="17.5 15.5 17.5 17.5 19 18.6"></polyline>',
         'security'    => '<rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path>',
         'sso'         => '<path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path><line x1="8" y1="12" x2="16" y2="12"></line>',
@@ -562,7 +573,11 @@ function systemAreaIcon($key) {
         // A person crossed out: Imported people, under Maintenance (#261).
         'imported_people' => '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><line x1="17" y1="8" x2="22" y2="13"></line><line x1="22" y1="8" x2="17" y2="13"></line>',
         // A laptop with two people: Assets whose Intune user differs (GH #335).
+        // A laptop with a "not in" bar: Assets whose Intune device is left out (GH #512).
+        'intune_left_out' => '<rect x="2" y="4" width="14" height="10" rx="1.5"></rect><path d="M1 17h16"></path><circle cx="19" cy="12" r="3.5"></circle><path d="M16.5 14.5l5-5"></path>',
         'intune_mismatch' => '<rect x="2" y="4" width="14" height="10" rx="1.5"></rect><path d="M1 17h16"></path><circle cx="19.5" cy="9" r="2"></circle><path d="M16.5 18a3 3 0 0 1 6 0"></path>',
+        // A bin with an arrow back: Delete records, under Maintenance (GH #530).
+        'delete_records' => '<path d="M3 6h18"></path><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"></path><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"></path><path d="M10 14l2-2 2 2"></path><path d="M12 12v5"></path>',
         // A folder with a padlock: Deleted folders kept, under Maintenance (GH #293).
         'files_held'  => '<path d="M14 20H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2v3"></path><rect x="15" y="15" width="7" height="6" rx="1"></rect><path d="M16.5 15v-2a2 2 0 0 1 4 0v2"></path>',
         'orphaned'    => '<path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line>',

@@ -691,6 +691,7 @@ return [
             ],
             'knowledge' => [
                 'review_due' => 'Wissensartikel müssen überprüft werden',
+                'feedback' => 'Feedback zu einem Artikel, für den Sie verantwortlich sind',
             ],
             'catalogue_request' => [
                 'awaiting' => 'Eine Anfrage wartet auf Ihre Genehmigung',
@@ -699,8 +700,14 @@ return [
                 'changed' => 'Eine Sicherungseinstellung wurde geändert',
                 'failed' => 'Eine Sicherung oder ihre Prüfung ist fehlgeschlagen',
             ],
+            'storage' => [
+                'changed' => 'Der Speicherort gespeicherter Dateien hat sich geändert',
+            ],
             'access' => [
                 'change_failed' => 'Eine Zugriffsänderung ist fehlgeschlagen',
+            ],
+            'problem' => [
+                'resolved' => 'Ein Problem, das mit Ihren Tickets verknüpft ist, wurde gelöst',
             ],
             'hyperv' => [
                 'collector' => 'Ein Hyper-V-Collector braucht Ihre Aufmerksamkeit',
@@ -769,6 +776,7 @@ return [
             ],
             'knowledge' => [
                 'review_due' => 'Wissensartikel, die mir gehören, sind zur Überprüfung fällig oder überfällig (wenn Erinnerungen unter Wissen -> Einstellungen -> Überprüfungen aktiviert sind)',
+                'feedback' => 'Ein Leser meldet mit einem Kommentar, dass ein Artikel, für den ich verantwortlich bin, nicht geholfen hat, oder meldet ihn als veraltet',
             ],
             'catalogue_request' => [
                 'awaiting' => 'Eine Kataloganfrage erreicht einen Genehmigungsschritt, den ich entscheide (als Genehmiger oder als Mitglied des genehmigenden Teams)',
@@ -777,8 +785,14 @@ return [
                 'changed' => 'Das Sicherungsziel, die Sicherungspassphrase oder der Sicherungszeitplan ändert sich (Administratoren und Personen mit Speicher und Sicherungen)',
                 'failed' => 'Eine Sicherung oder die Prüfung einer Sicherung schlägt fehl (Administratoren und Personen mit Speicher und Sicherungen)',
             ],
+            'storage' => [
+                'changed' => 'Der Speicherort gespeicherter Dateien ändert sich, oder ein Umzug zwischen Speicherorten beginnt oder endet (Administratoren)',
+            ],
             'access' => [
                 'change_failed' => 'Das Hinzufügen einer Person zu einer Gruppe oder ihr Entfernen schlägt für einen Zugriffsdienst fehl (Personen, die Zugriffsdienste verwalten, und wer es angestoßen hat)',
+            ],
+            'problem' => [
+                'resolved' => 'Ein Problem wird gelöst, während offene Tickets, die ich bearbeite, damit verknüpft sind (einmal pro Problem)',
             ],
             'hyperv' => [
                 'collector' => 'Ein Hyper-V-Collector meldet sich nicht mehr, oder der Speicher eines Clusters kann nicht gelesen werden (Personen, die Hyper-V-Verbindungen verwalten)',

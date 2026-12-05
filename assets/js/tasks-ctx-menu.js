@@ -228,6 +228,9 @@
         // GH #442: Archive, only on a done task and only where the page can archive.
         const arc = document.getElementById('ctxArchive');
         if (arc) arc.style.display = (closed && cfg.onArchive && !task.parent_task_id) ? '' : 'none';
+        // GH #441: Clone, on a top-level task where the page can clone.
+        const cln = document.getElementById('ctxClone');
+        if (cln) cln.style.display = (cfg.onClone && !task.parent_task_id) ? '' : 'none';
 
         // Hidden rather than shown-and-refused when the administrator has
         // switched time off for this kind of task (GH #112).
@@ -340,6 +343,11 @@
         if (e.target.closest('[data-action="archive"]')) {
             closeCtx();
             if (id && cfg.onArchive) cfg.onArchive(id);
+            return;
+        }
+        if (e.target.closest('[data-action="clone"]')) {
+            closeCtx();
+            if (id && cfg.onClone) cfg.onClone(id);
             return;
         }
         if (e.target.closest('[data-action="delete"]')) {

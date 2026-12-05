@@ -13,6 +13,17 @@
  * Only same-origin requests get the token: it must never be sent to another site.
  * GET and HEAD are left alone, except for EventSource, whose streams can write.
  *
+ * A TOKEN THAT WENT OUT OF DATE (GH #507). The token is read once, when the page
+ * loads. If the session behind the page changes while it stays open - "Keep me
+ * signed in" starts a new session after the browser restores its tabs - the server
+ * refuses the page's old token (403, X-CSRF-Refused: token). A refused fetch() then
+ * asks api/system/csrf_token.php for the session's current token (one request,
+ * however many calls were refused at once), sends the same request again once with
+ * it, and every later request uses the new token. A refused XMLHttpRequest is not
+ * sent again - it cannot be replayed safely from here - but it fetches the new
+ * token, so the next click works. A refusal for a request from another site
+ * (X-CSRF-Refused: origin), and a signed-out session, are never retried.
+ *
  * @wiki CSRF-Protection-Developer-Guide
  */
 (function () {
@@ -21,6 +32,8 @@
     var meta = document.querySelector('meta[name="csrf-token"]');
     var TOKEN = meta ? meta.getAttribute('content') : '';
     if (!TOKEN) return;
+    var refreshMeta = document.querySelector('meta[name="csrf-refresh"]');
+    var REFRESH_URL = refreshMeta ? refreshMeta.getAttribute('content') : '';
     window.__freeitsmCsrf = { token: TOKEN };
 
     var HEADER = 'X-CSRF-Token', FIELD = '_csrf_token', QUERY = '_csrf';
@@ -40,6 +53,35 @@
         } catch (e) { return url; }
     }
 
+    // ── a token that went out of date (GH #507) ──────────────────────────────
+    var refreshing = null;
+    /**
+     * Asks the server for the session's current token and starts using it. Resolves
+     * true when the token changed (worth sending the refused request again). Calls
+     * that are refused together share one request.
+     */
+    function refreshToken(fetchFn) {
+        if (!REFRESH_URL || !fetchFn) return Promise.resolve(false);
+        if (refreshing) return refreshing;
+        var before = TOKEN;
+        refreshing = fetchFn(REFRESH_URL, { method: 'GET', credentials: 'same-origin', cache: 'no-store' })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) {
+                if (!d || !d.success || typeof d.token !== 'string' || !d.token) return false;
+                TOKEN = d.token;
+                window.__freeitsmCsrf.token = TOKEN;
+                if (meta) meta.setAttribute('content', TOKEN);
+                return TOKEN !== before;
+            })
+            .catch(function () { return false; })
+            .then(function (changed) { refreshing = null; return changed; });
+        return refreshing;
+    }
+    /** Was this response the server refusing an out-of-date token (not another site)? */
+    function refusedForToken(status, header) {
+        return status === 403 && String(header || '').toLowerCase() === 'token';
+    }
+
     // ── fetch ────────────────────────────────────────────────────────────────
     if (window.fetch) {
         var origFetch = window.fetch;
@@ -47,6 +89,7 @@
          * Wraps fetch() to add the X-CSRF-Token header to same-origin requests that are not GET, HEAD or OPTIONS.
          */
         window.fetch = function (input, init) {
+            var self = this, stamped = false, replayable = false;
             try {
                 var isReq = typeof Request !== 'undefined' && input instanceof Request;
                 var url = isReq ? input.url : String(input);
@@ -54,11 +97,27 @@
                 if (!SAFE[method] && sameOrigin(url)) {
                     init = Object.assign({}, init || {});
                     var h = new Headers(init.headers || (isReq ? input.headers : undefined));
-                    if (!h.has(HEADER)) h.set(HEADER, TOKEN);
+                    // A header the caller set itself is theirs to keep, so it is never refreshed.
+                    if (!h.has(HEADER)) { h.set(HEADER, TOKEN); stamped = true; }
                     init.headers = h;
+                    // Only a body that can be sent twice: a string, FormData, a Blob,
+                    // URLSearchParams or none - never a stream, nor a Request whose body is spent.
+                    replayable = !isReq && !(typeof ReadableStream !== 'undefined' && init.body instanceof ReadableStream);
                 }
             } catch (e) { /* never break a request over the token */ }
-            return origFetch.call(this, input, init);
+            var sent = origFetch.call(self, input, init);
+            if (!stamped) return sent;
+            return sent.then(function (res) {
+                if (!refusedForToken(res.status, res.headers.get('X-CSRF-Refused'))) return res;
+                return refreshToken(origFetch).then(function (changed) {
+                    if (!changed || !replayable) return res;
+                    var again = Object.assign({}, init);
+                    var h2 = new Headers(again.headers);
+                    h2.set(HEADER, TOKEN);
+                    again.headers = h2;
+                    return origFetch.call(self, input, again);
+                });
+            });
         };
     }
 
@@ -78,7 +137,13 @@
         };
         /** Adds the X-CSRF-Token header before sending, when open() decided it was needed. */
         proto.send = function () {
-            if (this.__csrf && !this.__csrfSet) { try { origSet.call(this, HEADER, TOKEN); } catch (e) {} }
+            if (this.__csrf && !this.__csrfSet) {
+                try { origSet.call(this, HEADER, TOKEN); } catch (e) {}
+                // Refused for an out-of-date token: fetch the current one, so the next try works.
+                this.addEventListener('loadend', function () {
+                    try { if (refusedForToken(this.status, this.getResponseHeader('X-CSRF-Refused'))) refreshToken(origFetch); } catch (e) {}
+                });
+            }
             return origSend.apply(this, arguments);
         };
     }

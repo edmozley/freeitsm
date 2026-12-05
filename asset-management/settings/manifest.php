@@ -165,7 +165,7 @@ return [
             'moved_to'     => 'system/integrations/microsoft365/intune.php',
             'grant'        => 'Configure the Intune connection and run syncs, including its credentials',
             'sensitive'    => true,
-            'setting_keys' => ['intune_tenant_id', 'intune_client_id', 'intune_client_secret', 'intune_verify_ssl', 'intune_app_batch_size', 'intune_company_id', 'intune_sync_hostnames', 'intune_assign_primary_user', 'intune_follow_primary_user', 'intune_type_map'],
+            'setting_keys' => ['intune_tenant_id', 'intune_client_id', 'intune_client_secret', 'intune_verify_ssl', 'intune_app_batch_size', 'intune_company_id', 'intune_sync_hostnames', 'intune_assign_primary_user', 'intune_follow_primary_user', 'intune_type_map', 'intune_device_owners'],
         ],
         [
             // Several Proxmox VE servers. Their credentials live in proxmox_connections,

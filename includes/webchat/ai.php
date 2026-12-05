@@ -13,6 +13,8 @@ require_once __DIR__ . '/../ai_settings.php';
 require_once __DIR__ . '/../ai_provider.php';
 require_once __DIR__ . '/../knowledge/kb_ai.php';
 require_once __DIR__ . '/../knowledge/audience.php';   // Audience:: is used directly below
+require_once __DIR__ . '/../knowledge/ai_rules.php';   // GH #525: the service desk's rules
+require_once __DIR__ . '/handoff.php';                 // GH #525: WEBCHAT_HANDOFF_TOKEN
 
 /** Is a Knowledge AI provider/key configured? (Cheap check before spending the budget.) */
 function webchatAiConfigured(PDO $conn): bool
@@ -40,8 +42,10 @@ function webchatAiConfigured(PDO $conn): bool
  *
  * @param string $question  the visitor's latest message - untrusted
  * @param array $history  earlier messages, each ['sender' => 'visitor'|..., 'body' => text]; the last six are used
+ * @param bool $personOffered  the widget lets visitors ask for a person (GH #525): the AI is told to answer
+ *                             WEBCHAT_HANDOFF_TOKEN when they ask for one or agree to one
  */
-function webchatAiReply(PDO $conn, string $question, array $history = [], ?int $tenantId = null): array
+function webchatAiReply(PDO $conn, string $question, array $history = [], ?int $tenantId = null, bool $personOffered = false): array
 {
     $cfg = aiSettingsLoad($conn, 'knowledge_ai');
     if (!aiConfigured($cfg)) {
@@ -58,7 +62,13 @@ function webchatAiReply(PDO $conn, string $question, array $history = [], ?int $
         . "knowledge base articles below. If the answer is not clearly in them, say you're not certain and suggest "
         . "they speak to a person or raise a request — never invent details or use outside knowledge. Keep replies "
         . "short, warm and practical (2 to 4 sentences). Do not mention the words 'article' or 'knowledge base', "
-        . "and do not add a sign-off.\n\nKNOWLEDGE BASE ARTICLES:\n" . $context;
+        . "and do not add a sign-off."
+        // GH #525: a request for a person is handled by the code, not by words.
+        . ($personOffered ? " If the visitor asks to speak to a person, a human or an agent, or says yes when you have "
+            . "offered one, reply with exactly " . WEBCHAT_HANDOFF_TOKEN . " and nothing else." : "")
+        . "\n\nKNOWLEDGE BASE ARTICLES:\n" . $context
+        // GH #525: the service desk's own rules (Knowledge -> Settings -> AI), last so they win.
+        . knowledgeAiRulesPrompt($conn);
 
     $userMsg = $question;
     if (!empty($history)) {
@@ -81,10 +91,40 @@ function webchatAiReply(PDO $conn, string $question, array $history = [], ?int $
         $answer = "I'm not certain about that one — would you like to speak to a person?";
     }
     $articles = array_map(function ($a) {
-        return ['id' => (int) $a['id'], 'title' => $a['title']];
+        return ['id' => (int) $a['id'], 'title' => $a['title'], 'similarity' => isset($a['similarity']) ? (float) $a['similarity'] : null];
     }, $ret['articles']);
 
-    return ['ok' => true, 'answer' => $answer, 'articles' => $articles, 'error' => null];
+    // 'method' = 'vector' when the articles are the closest by embedding, closest first;
+    // 'all' when there are no embeddings and the AI was simply given every article.
+    return ['ok' => true, 'answer' => $answer, 'articles' => $articles, 'method' => $ret['method'], 'error' => null];
+}
+
+/**
+ * Learning from web chats, stage 3: remember which articles an AI answer was built from -
+ * the three closest, closest first - so the Knowledge assistant can count the chats an
+ * article that came from a chat later answered without a person.
+ *
+ * Only while Knowledge -> Settings -> AI -> Suggest articles from web chats is on (no change
+ * for anyone else), and only from the embedding search: without embeddings the AI is given
+ * every article, so none of them is "the one that answered". Never stops the chat.
+ *
+ * @param array $reply  webchatAiReply()'s result
+ */
+function webchatAiRecordArticles(PDO $conn, int $conversationId, array $reply): void
+{
+    if (empty($reply['ok']) || ($reply['method'] ?? '') !== 'vector' || empty($reply['articles'])) return;
+    try {
+        $on = $conn->query("SELECT setting_value FROM system_settings WHERE setting_key = 'knowledge_chat_learn'")->fetchColumn();
+        if ((string) $on !== '1') return;
+        $ins = $conn->prepare('INSERT INTO webchat_ai_articles (conversation_id, article_id, article_rank, similarity, created_datetime) VALUES (?, ?, ?, ?, UTC_TIMESTAMP())');
+        foreach (array_slice($reply['articles'], 0, 3) as $i => $a) {
+            $sim = $a['similarity'] ?? null;
+            $ins->execute([$conversationId, (int) $a['id'], $i + 1, $sim === null ? null : round(max(-1, min(1, (float) $sim)), 4)]);
+        }
+    } catch (Throwable $e) {
+        // Before Database Verification has made the table - the visitor still gets their answer.
+        error_log('[webchat] could not record the articles behind an answer: ' . $e->getMessage());
+    }
 }
 
 /**

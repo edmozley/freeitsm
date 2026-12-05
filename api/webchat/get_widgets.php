@@ -28,11 +28,13 @@ requireCapabilityJson(Cap::TICKETS_WEBCHAT);
 try {
     $conn = connectToDatabase();
 
+    // GH #525: read once Database Verification has added them.
+    $handoffCols = tenancyColumnExists($conn, 'webchat_widgets', 'agent_name_mode') ? ', w.ai_max_replies, w.agent_name_mode' : '';
     $rows = $conn->query(
         "SELECT w.id, w.channel_id, w.widget_key, w.allowed_origins, w.greeting,
                 w.accent_colour, w.launcher_text, w.offline_message, w.require_email,
                 w.business_calendar_id, w.email_when_away, w.ai_enabled, w.ai_mode,
-                w.ai_offer_agent, w.ai_offer_email,
+                w.ai_offer_agent, w.ai_offer_email" . $handoffCols . ",
                 w.created_datetime, c.name, c.tenant_id, c.is_active
          FROM webchat_widgets w
          JOIN messaging_channels c ON c.id = w.channel_id
@@ -74,6 +76,8 @@ try {
             'ai_mode'         => $r['ai_mode'] ?: 'assist',
             'ai_offer_agent'  => (bool) $r['ai_offer_agent'],
             'ai_offer_email'  => (bool) $r['ai_offer_email'],
+            'ai_max_replies'  => (int) ($r['ai_max_replies'] ?? 0),                 // GH #525
+            'agent_name_mode' => (string) ($r['agent_name_mode'] ?? 'first'),        // GH #525
             'tenant_id'       => $r['tenant_id'] !== null ? (int) $r['tenant_id'] : null,
             'is_active'       => (bool) $r['is_active'],
             'created_datetime'=> $r['created_datetime'],

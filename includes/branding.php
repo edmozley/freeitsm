@@ -130,8 +130,11 @@ function brandingPathIsSafe(string $rel): bool
 function brandingScopes(): array
 {
     return [
-        'login'  => ['prefix' => 'branding_login_',  'page' => 'auth/login.php'],
-        'portal' => ['prefix' => 'branding_portal_', 'page' => 'self-service/login.php'],
+        // The welcome block (heading + line) is the landing page's alone.
+        'login'  => ['prefix' => 'branding_login_',  'page' => 'auth/login.php',
+                     'omit'   => ['welcome']],
+        'portal' => ['prefix' => 'branding_portal_', 'page' => 'self-service/login.php',
+                     'omit'   => ['welcome']],
         // No form on this one, so no form position and no panel style.
         'home'   => ['prefix' => 'branding_home_',   'page' => 'index.php',
                      // …and one line under the welcome heading is all that page has.
@@ -225,6 +228,11 @@ function brandingLoginFields(string $scope = 'login'): array
         // A second line under the first (GH #150). On the portal it replaces
         // "Sign in to view your tickets" when set; empty keeps that default.
         'subheading2'     => ['type' => 'text',   'default' => '', 'max' => 160],
+        // Landing page only: which of the heading and the line under it to show.
+        // An empty heading cannot hide it - it falls back to "What would you
+        // like to do?" - so hiding is its own choice. `show` = both, as the page
+        // always was; `headline` / `tagline` = that one only; `hidden` = neither.
+        'welcome'         => ['type' => 'enum',   'default' => 'show', 'values' => ['show', 'headline', 'tagline', 'hidden']],
         'accent'          => ['type' => 'colour', 'default' => '#2b88d8'],
 
         // ---- banner strip ----

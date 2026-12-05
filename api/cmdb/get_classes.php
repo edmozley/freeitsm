@@ -7,6 +7,7 @@ require_once '../../config.php';
 require_once '../../includes/functions.php';
 require_once '../../includes/rbac.php';
 require_once '../../includes/tenancy.php';
+require_once '../../includes/cmdb_retired.php';   // GH #510
 
 header('Content-Type: application/json');
 
@@ -35,7 +36,7 @@ try {
                    c.display_order, c.is_active,
                    (SELECT COUNT(*) FROM cmdb_class_properties WHERE class_id = c.id) AS property_count,
                    (SELECT COUNT(*) FROM cmdb_objects oc
-                     WHERE oc.class_id = c.id" . $tCount . ") AS object_count
+                     WHERE oc.class_id = c.id" . $tCount . cmdbNotRetiredSql($conn, 'oc') . ") AS object_count
               FROM cmdb_classes c
          LEFT JOIN cmdb_icons i ON i.id = c.icon_id
              ORDER BY c.display_order, c.name";

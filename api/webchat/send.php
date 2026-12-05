@@ -102,13 +102,39 @@ $aiShouldAnswer = $isOpen && ($mode === 'assist' || !$hasTicket);
 // switched off for the install - the visitor reaches a person as usual.
 if (!moduleIsEnabled($conn, 'knowledge')) $aiShouldAnswer = false;
 
+// GH #525: hard limits, in code. Once a person has been asked for or has joined, the AI
+// says nothing more (assist mode too). Once it has offered a person after its last
+// allowed answer, the visitor writing again IS the answer: they are handed over -
+// so a "yes" no longer goes nowhere.
+require_once '../../includes/webchat/handoff.php';
+$personOffered = !empty($widget['ai_offer_agent']);
+if ($aiShouldAnswer && !webchatAiMayAnswer($conv)) $aiShouldAnswer = false;
+if ($aiShouldAnswer && !empty($conv['handoff_offered_datetime'])) {
+    $resp['ticket_id'] = webchatHandOff($conn, $conv, $channel, $personOffered);
+    // In deflect mode the ticket was made just now from the transcript, this message included.
+    $aiShouldAnswer = false;
+}
+$maxReplies = (int) ($widget['ai_max_replies'] ?? 0);
+if ($aiShouldAnswer && $maxReplies > 0 && webchatAiReplyCount($conn, (int) $conv['id']) >= $maxReplies) {
+    webchatOfferHandOff($conn, $conv, $personOffered);
+    $aiShouldAnswer = false;
+}
+
 if ($aiShouldAnswer) {
     // Scope the knowledge search to the widget's company — the same tenant_id that
     // already routes the ticket (see webchatIngestMessage). Otherwise this client's
     // visitor can be answered out of another client's knowledge base.
     $aiTenantId = ($channel['tenant_id'] ?? null) !== null ? (int) $channel['tenant_id'] : null;
-    $r = webchatAiReply($conn, $message, $history, $aiTenantId);
+    $r = webchatAiReply($conn, $message, $history, $aiTenantId, $personOffered);
+    // GH #525: the visitor asked for a person, or agreed to one - the AI answers with the
+    // hand-off token instead of words, and the code does the handing over.
+    if ($r['ok'] && str_contains($r['answer'], WEBCHAT_HANDOFF_TOKEN)) {
+        $resp['ticket_id'] = webchatHandOff($conn, $conv, $channel, $personOffered);
+        $r['answer'] = '';
+    }
     if ($r['ok'] && $r['answer'] !== '') {
+        // Learning from web chats, stage 3: which articles this answer came from.
+        webchatAiRecordArticles($conn, (int) $conv['id'], $r);
         if (!empty($conv['ticket_id'])) {
             // Assist mode: post the bot's reply onto the ticket too, so the analyst sees
             // what the visitor was told. Linked by source_email_id so poll's mirror step

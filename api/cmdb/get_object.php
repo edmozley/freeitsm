@@ -17,6 +17,7 @@ require_once '../../config.php';
 require_once '../../includes/functions.php';
 require_once '../../includes/rbac.php';
 require_once '../../includes/tenancy.php';
+require_once '../../includes/cmdb_retired.php';   // GH #510
 require_once '../../includes/cmdb_record_refs.php';   // GH #312
 
 header('Content-Type: application/json');
@@ -59,7 +60,7 @@ try {
     $stmt = $conn->prepare(
         "SELECT o.id, o.name, o.class_id, c.name AS class_name, c.class_key,
                 o.parent_id, p.name AS parent_name, pc.id AS parent_class_id, pc.name AS parent_class_name,
-                o.is_planned,
+                o.is_planned," . (cmdbRetiredReady($conn) ? " o.retired_datetime," : " NULL AS retired_datetime,") . "   -- GH #510
                 o.ai_summary, o.ai_summary_generated_at,
                 o.created_datetime, o.updated_datetime
            FROM cmdb_objects o

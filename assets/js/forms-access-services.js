@@ -60,11 +60,16 @@ const AccessServices = (function () {
         return out || '<span class="asv-small">-</span>';
     }
 
+    // GH #505 stage 2: the four ways a group is changed, as shown.
+    const METHOD_LABEL = { entra: 'method_entra', ldap: 'method_ldap', workflow: 'method_workflow', manual: 'method_manual' };
+    /** Which directory groups a method can change: Entra's for Entra, AD's for Active Directory, any for the rest. */
+    const methodSource = m => (m === 'entra' ? 'entra' : (m === 'ldap' ? 'ldap' : null));
+
     function groupText(g) {
-        let how = g.method === 'entra' ? T('method_entra') : T('method_manual_team', { team: g.team_name || '?' });
+        let how = g.method === 'manual' ? T('method_manual_team', { team: g.team_name || '?' }) : T(METHOD_LABEL[g.method] || 'method_manual');
         let warn = '';
         if (g.method === 'entra' && g.on_prem_synced) warn = '<span class="asv-pill bad">' + esc(T('w_synced_short')) + '</span>';
-        else if (g.method === 'entra' && !g.writes_on) warn = '<span class="asv-pill wait">' + esc(T('w_writes_off_short')) + '</span>';
+        else if ((g.method === 'entra' || g.method === 'ldap') && !g.writes_on) warn = '<span class="asv-pill wait">' + esc(T('w_writes_off_short')) + '</span>';
         if (g.group_active === false) warn += '<span class="asv-pill bad">' + esc(T('w_group_gone_short')) + '</span>';
         return '<span class="asv-group">' + esc(g.display) + ' <small>- ' + esc(how) + '</small> ' + warn + '</span>';
     }
@@ -144,6 +149,10 @@ const AccessServices = (function () {
         $('asOwnerGroup').hidden = kind !== 'group';
     }
 
+    document.addEventListener('change', e => {
+        if (e.target && e.target.id === 'asRemoval') $('asRemovalForm').hidden = e.target.value !== 'form';
+    });
+
     function openEdit(id) {
         if (!data || !data.ready) return;
         editing = id ? data.services.find(s => s.id === id) || null : null;
@@ -155,6 +164,13 @@ const AccessServices = (function () {
         $('asDesc').value = editing ? (editing.description || '') : '';
         $('asActive').checked = editing ? editing.is_active : true;
         $('asNoApproval').checked = editing ? !!editing.grant_without_approval : false;
+        // GH #505 stage 3: giving it up, keep at least N, the owner's own changes.
+        $('asRemoval').value = editing ? (editing.removal_mode || 'owner') : 'owner';
+        $('asRemovalForm').innerHTML = '<option value="">' + esc(T('pick_removal_form')) + '</option>'
+            + (data.forms || []).map(f => '<option value="' + f.id + '"' + (editing && editing.removal_form_id === f.id ? ' selected' : '') + '>' + esc(f.title) + '</option>').join('');
+        $('asRemovalForm').hidden = $('asRemoval').value !== 'form';
+        $('asMinMembers').value = editing && editing.min_members ? editing.min_members : '';
+        $('asOwnerChange').value = editing ? (editing.owner_change_mode || 'immediate') : 'immediate';
         const kind = editing && editing.owner_group ? 'group' : (editing && !editing.owner ? 'none' : 'person');
         document.querySelector('input[name="asOwnerKind"][value="' + kind + '"]').checked = true;
         ownerPick.set(editing && editing.owner ? editing.owner : null);
@@ -181,20 +197,26 @@ const AccessServices = (function () {
         renderGroups();
     }
 
-    /** What a group choice can be, for a method: Entra -> Entra groups only; By hand -> any imported group. */
+    /** What a group choice can be, for a method: Entra -> Entra groups, Active Directory -> AD groups; Workflow / By hand -> any imported group. */
     function groupOptions(method, selected) {
-        const list = (data.groups || []).filter(g => method !== 'entra' || g.source === 'entra');
+        const src = methodSource(method);
+        const list = (data.groups || []).filter(g => !src || g.source === src);
         const opt = g => '<option value="' + g.id + '"' + (String(g.id) === String(selected) ? ' selected' : '') + '>'
             + esc(g.name + ' (' + T('n_in_group', { n: g.member_count }) + (g.provider_name ? ', ' + g.provider_name : '') + ')') + '</option>';
-        return '<option value="">' + esc(method === 'entra' ? T('pick_entra_group') : T('pick_group_optional')) + '</option>' + list.map(opt).join('');
+        return '<option value="">' + esc(method === 'entra' ? T('pick_entra_group') : (method === 'ldap' ? T('pick_ldap_group') : T('pick_group_optional'))) + '</option>' + list.map(opt).join('');
     }
 
     function groupNotes(row) {
         const g = (data.groups || []).find(x => String(x.id) === String(row.directory_group_id));
+        if (row.method === 'ldap') {   // GH #505 stage 2
+            if (!g) return '';
+            return g.writes_on ? '' : '<p class="asv-note">' + esc(T('w_ldap_writes_off', { name: g.provider_name || '' })) + '</p>';
+        }
         if (row.method !== 'entra') {
             return row.directory_group_id ? '<p class="asv-note info">' + esc(T('n_manual_follows')) + '</p>' : '';
         }
         if (!g) return '';
+        if (g.on_prem_synced && (data.groups || []).some(x => x.source === 'ldap')) return '<p class="asv-note bad">' + esc(T('w_synced_use_ldap')) + '</p>';
         if (g.on_prem_synced) return '<p class="asv-note bad">' + esc(T('w_synced')) + '</p>';
         if (g.role_assignable) return '<p class="asv-note bad">' + esc(T('w_role')) + '</p>';
         if (!g.writes_on) return '<p class="asv-note">' + esc(T('w_writes_off', { name: g.provider_name || '' })) + '</p>';
@@ -206,8 +228,7 @@ const AccessServices = (function () {
         const teams = data.teams || [];
         $('asGroups').innerHTML = groupRows.map((r, i) => '<div class="asv-grow" data-i="' + i + '">'
             + '<select data-f="method" aria-label="' + esc(T('f_method')) + '">'
-            + '<option value="entra"' + (r.method === 'entra' ? ' selected' : '') + '>' + esc(T('method_entra')) + '</option>'
-            + '<option value="manual"' + (r.method === 'manual' ? ' selected' : '') + '>' + esc(T('method_manual')) + '</option>'
+            + ['entra', 'ldap', 'workflow', 'manual'].map(m => '<option value="' + m + '"' + (r.method === m ? ' selected' : '') + '>' + esc(T(METHOD_LABEL[m])) + '</option>').join('')
             + '</select>'
             + '<div class="asv-gfields">'
             + '<select data-f="directory_group_id" aria-label="' + esc(T('f_group')) + '">' + groupOptions(r.method, r.directory_group_id) + '</select>'
@@ -216,7 +237,10 @@ const AccessServices = (function () {
                   + '<select data-f="manual_team_id" aria-label="' + esc(T('f_team')) + '"><option value="">' + esc(T('pick_team')) + '</option>'
                   + teams.map(t => '<option value="' + t.id + '"' + (String(t.id) === String(r.manual_team_id) ? ' selected' : '') + '>' + esc(t.name) + '</option>').join('') + '</select>'
                   + '<small class="asv-hint" style="margin:0">' + esc(T('method_manual_hint')) + '</small>'
-                : '<small class="asv-hint" style="margin:0">' + esc(T('method_entra_hint')) + '</small>')
+                : r.method === 'workflow'
+                ? (r.directory_group_id ? '' : '<input type="text" data-f="label" maxlength="255" placeholder="' + esc(T('f_label_ph_workflow')) + '" value="' + esc(r.label) + '" aria-label="' + esc(T('f_label')) + '">')
+                  + '<small class="asv-hint" style="margin:0">' + esc(T('method_workflow_hint')) + '</small>'
+                : '<small class="asv-hint" style="margin:0">' + esc(T(r.method === 'ldap' ? 'method_ldap_hint' : 'method_entra_hint')) + '</small>')
             + groupNotes(r)
             + '</div>'
             + '<button type="button" class="asv-gremove" title="' + esc(T('remove_group')) + '" aria-label="' + esc(T('remove_group')) + '"' + (groupRows.length > 1 ? '' : ' hidden') + '>&times;</button>'
@@ -248,11 +272,15 @@ const AccessServices = (function () {
             action: 'save', id: editing ? editing.id : undefined, tenant_id: editing ? undefined : +editCompany(),
             name, description: $('asDesc').value, is_active: $('asActive').checked ? 1 : 0,
             grant_without_approval: $('asNoApproval').checked ? 1 : 0,
+            removal_mode: $('asRemoval').value,
+            removal_form_id: $('asRemoval').value === 'form' ? ($('asRemovalForm').value || null) : null,
+            min_members: $('asMinMembers').value === '' ? null : Math.max(0, parseInt($('asMinMembers').value, 10) || 0),
+            owner_change_mode: $('asOwnerChange').value,
             owner_user_id: kind === 'person' ? (ownerPick.value || null) : null,
             owner_group_id: kind === 'group' ? ($('asOwnerGroup').value || null) : null,
             deputy_user_id: deputyPick.value || null,
             groups: groupRows.map(r => ({ id: r.id || 0, method: r.method, directory_group_id: r.directory_group_id || null,
-                label: r.method === 'manual' && !r.directory_group_id ? r.label : '', manual_team_id: r.method === 'manual' ? (r.manual_team_id || null) : null })),
+                label: (r.method === 'manual' || r.method === 'workflow') && !r.directory_group_id ? r.label : '', manual_team_id: r.method === 'manual' ? (r.manual_team_id || null) : null })),
         };
         const btn = $('asSaveBtn');
         btn.disabled = true;
@@ -345,7 +373,7 @@ const AccessServices = (function () {
             + esc(T('c_state')) + '</th><th>' + esc(T('c_message')) + '</th><th></th></tr></thead><tbody>'
             + d.changes.map(c => {
                 const verb = T(c.action === 'add' ? 'ch_add' : 'ch_remove', { person: c.person || '?', group: c.group || '?' });
-                const how = c.method === 'entra' ? T('method_entra') : T('method_manual');
+                const how = T(METHOD_LABEL[c.method] || 'method_manual');
                 let acts = '';
                 if (c.state === 'failed') acts += '<button class="btn btn-primary btn-sm" onclick="AccessServices.changeAct(' + c.id + ',\'retry\')">' + esc(T('retry')) + '</button>';
                 if (c.state === 'failed' || c.state === 'waiting') {

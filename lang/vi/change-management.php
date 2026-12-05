@@ -48,6 +48,20 @@ return [
         'open' => 'Thay đổi đang mở, theo số liệu trên Watchtower',
         'remove' => 'Bỏ bộ lọc',
     ],
+    'cis' => [
+        'heading' => 'Mục cấu hình',
+        'none' => 'Chưa liên kết mục cấu hình nào.',
+        'not_ready' => 'Hãy chạy Database Verification để liên kết mục cấu hình.',
+        'retired' => 'Đã ngừng dùng',
+        'add_ph' => 'Liên kết một mục cấu hình - nhập tên của nó',
+        'no_match' => 'Không có mục cấu hình nào khớp.',
+        'could_affect' => 'Có thể ảnh hưởng đến {n} mục cấu hình khác',
+        'could_affect_one' => 'Có thể ảnh hưởng đến 1 mục cấu hình khác',
+        'affects_nothing' => 'Không có gì khác phụ thuộc vào các mục cấu hình này.',
+        'overlaps' => 'Lưu ý: {n} thay đổi đang mở khác tác động lên cùng các mục cấu hình trong khoảng thời gian chồng lấn.',
+        'overlaps_one' => 'Lưu ý: một thay đổi đang mở khác tác động lên cùng các mục cấu hình trong khoảng thời gian chồng lấn.',
+        'failed' => 'Không thể liên kết mục cấu hình.',
+    ],
     'detail' => [
         'back' => 'Quay lại',
         'share' => 'Chia sẻ',
@@ -713,12 +727,8 @@ return [
         'modal_save' => 'Lưu',
         'delete_confirm' => 'Xóa "{name}"?',
         'delete_section_confirm' => 'Xóa "{name}"?',
-        'delete_section_fields_one' => 'Xóa "{name}"?
-
-1 trường sẽ trở thành chưa được xếp và sẽ không xuất hiện trên biểu mẫu thay đổi cho đến khi bạn kéo nó vào một phần khác.',
-        'delete_section_fields_many' => 'Xóa "{name}"?
-
-{count} trường sẽ trở thành chưa được xếp và sẽ không xuất hiện trên biểu mẫu thay đổi cho đến khi bạn kéo chúng vào một phần khác.',
+        'delete_section_fields_one' => "Xóa \"{name}\"?\n\n1 trường sẽ trở thành chưa được xếp và sẽ không xuất hiện trên biểu mẫu thay đổi cho đến khi bạn kéo nó vào một phần khác.",
+        'delete_section_fields_many' => "Xóa \"{name}\"?\n\n{count} trường sẽ trở thành chưa được xếp và sẽ không xuất hiện trên biểu mẫu thay đổi cho đến khi bạn kéo chúng vào một phần khác.",
     ],
     'toast' => [
         'change_saved' => 'Đã lưu thay đổi thành công',
@@ -895,6 +905,8 @@ return [
         'tip_labels_desc' => 'Danh sách thay đổi hiển thị Rủi ro, Mức ưu tiên, Loại và Trạng thái trong các cột có nhãn (trên điện thoại là một nhãn nhỏ trước mỗi giá trị). Bạn tự chọn hiển thị giá trị có màu kèm chấm hoặc văn bản thuần trong Tùy chọn → Nhãn danh sách thay đổi.',
         'tip_pdf' => 'Tệp PDF của một thay đổi',
         'tip_pdf_desc' => 'Chia sẻ → Xuất PDF cho ra một tài liệu có đầu trang là logo của tổ chức bạn (khi đã đặt trong Branding) và tên, rồi đến chi tiết, các kế hoạch, ma trận rủi ro, phê duyệt, đánh giá sau triển khai, phiếu liên kết, tên tệp đính kèm và hoạt động. Tài liệu luôn được vẽ theo giao diện sáng, dù bạn dùng giao diện nào.',
+        'tip_cis' => 'Mục cấu hình trên một thay đổi',
+        'tip_cis_desc' => 'Bên dưới Phiếu liên kết, nhập tên của máy chủ, ứng dụng hoặc mục cấu hình khác để liên kết nó với thay đổi. Thay đổi sau đó liệt kê mọi thứ khác mà các mục đó có thể ảnh hưởng, nhóm theo lớp - cùng cách duyệt như Nếu mục này hỏng trong CMDB - để bạn đánh giá Tác động và biết cần báo cho ai. Nếu một thay đổi đang mở khác tác động lên cùng các mục trong khoảng thời gian chồng lấn, một ghi chú màu vàng sẽ nêu tên nó; đây là cảnh báo, không phải chặn. Mỗi lần liên kết và bỏ liên kết đều có trong dòng thời gian Hoạt động, và trang của mục cấu hình liệt kê các thay đổi của nó. Hiển thị cho những người có thể mở CMDB.',
         'tip_views' => 'Chế độ xem bảng đã lưu',
         'tip_views_desc' => 'Trên bảng, Lưu chế độ xem giữ các cột, cách sắp xếp và bộ lọc dưới một tên và Chế độ xem mở thư viện. Bảng nhớ chế độ xem bạn chọn gần nhất và mở bằng chế độ đó lần sau, trên mọi trình duyệt - cho đến khi bạn chọn chế độ khác hoặc dùng Đặt lại, sau đó bảng sẽ mở lại bằng chế độ xem mặc định của bạn.',
     ],

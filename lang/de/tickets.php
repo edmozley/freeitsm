@@ -555,6 +555,11 @@ return [
         'banner_out' => 'Nachrichten wurden auf %d Tickets aufgeteilt:',
         'done_one' => '1 Nachricht nach %s verschoben',
     ],
+    'known_error' => [
+        'title' => 'Bekannter Fehler {problem}:',
+        'workaround' => 'Workaround:',
+        'open' => 'Problem öffnen',
+    ],
     'merge' => [
         'title' => 'Tickets zusammenführen',
         'need_two' => 'Wählen Sie zwei oder mehr Tickets zum Zusammenführen aus',
@@ -635,6 +640,8 @@ return [
     'jml_case_mover' => 'Wechsel: {name}',
     'jml_case_leaver' => 'Austritt: {name}',
     'jml_case_tip' => 'Der Eintritts-/Austrittsfall, für den dieses Ticket angelegt wurde',
+    'source_request' => 'Anforderung: {form} #{n}',
+    'source_request_tip' => 'Die Formulareinreichung, aus der dieses Ticket erstellt wurde',
     'address_suggest' => [
         'service_desk' => 'Service Desk',
         'service_desk_of' => 'Service Desk von {name}',
@@ -851,6 +858,19 @@ return [
         'unlinked_toast' => 'Verknüpfung aufgehoben',
         'linked_toast' => 'Zu {name} hinzugefügt',
     ],
+    'kb_articles' => [
+        'menu_item' => 'Wissensartikel',
+        'note_btn' => 'Artikel',
+        'search_placeholder' => 'Wissensartikel suchen...',
+        'no_matches' => 'Keine passenden Artikel.',
+        'linked_toast' => '{title} verknüpft',
+        'unlink_title' => 'Diesen Artikel vom Ticket entfernen',
+        'unlink_confirm' => 'Diesen Artikel vom Ticket entfernen? Der Artikel selbst wird nicht geändert.',
+        'restricted' => 'Ein Artikel, den Sie nicht öffnen können',
+        'source_reply' => 'In einer Antwort verknüpft',
+        'source_note' => 'In einer Notiz verknüpft',
+        'source_manual' => 'Von Hand verknüpft',
+    ],
     'domains' => [
         'menu_item' => 'Domäne',
         'search_placeholder' => 'Tippen, um Domänen zu suchen…',
@@ -946,10 +966,8 @@ return [
         'crit_companies' => 'Firma',
         'crit_subject' => 'Betreff enthält',
         'crit_domains' => 'E-Mail-Domain des Anfragenden',
-        'ph_subject' => 'Passwort zurücksetzen
-neuer Mitarbeiter',
-        'ph_domains' => 'example.com
-lieferant.de',
+        'ph_subject' => "Passwort zurücksetzen\nneuer Mitarbeiter",
+        'ph_domains' => "example.com\nlieferant.de",
         'help_subject' => 'Ein Wort oder Ausdruck pro Zeile; einer davon im Betreff, in beliebiger Schreibweise, genügt.',
         'help_domains' => 'Eine Domain pro Zeile; ihre Subdomains passen auch (example.com passt zu mail.example.com).',
         'channel_email' => 'E-Mail',
@@ -1485,9 +1503,7 @@ lieferant.de',
                 'subject_placeholder' => 'z. B. Ihre Anfrage wurde empfangen',
                 'subject_help' => '[SDREF:...] wird automatisch für die Antwort-Verkettung hinzugefügt.',
                 'body' => 'Inhalt',
-                'body_placeholder' => 'Hallo [requester_name],
-
-vielen Dank für Ihre Kontaktaufnahme…',
+                'body_placeholder' => "Hallo [requester_name],\n\nvielen Dank für Ihre Kontaktaufnahme…",
                 'body_help' => '<strong>Immer verfügbar:</strong> [ticket_reference], [ticket_url], [ticket_subject], [ticket_status], [ticket_priority], [requester_name], [requester_first_name], [requester_email], [analyst_name], [analyst_email], [department_name], [created_date], [closed_date].<br><br><strong>Für eine E-Mail an den Agenten:</strong><br>[assigned_analyst_name], [assigned_analyst_first_name], [assigned_analyst_email] &mdash; der Agent, dem das Ticket <em>zugewiesen</em> ist.<br>[ticket_url_analyst] &mdash; ein Link zum Ticket im Posteingang. Verwenden Sie ihn anstelle von [ticket_url], der die eigene Ansicht des Kunden öffnet und ein Portalkonto voraussetzt.<br><br>&#9888; <strong>[analyst_name] ist nicht immer der zugewiesene Agent.</strong> Der Code gibt den <em>Bearbeiter</em> des Tickets aus, sofern einer gesetzt ist, und sonst die Person, der das Ticket zugewiesen ist &mdash; bei den meisten Service-Desks sind das zwei verschiedene Personen. Er ist der richtige Code, um einem Kunden mitzuteilen, wer sich um ihn kümmert. Wenn die E-Mail <em>an</em> einen Agenten geht und die Arbeit betrifft, die er gerade erhalten hat, verwenden Sie [assigned_analyst_name].<br><br><strong>Nur bei bestimmten Auslösern:</strong><br>[note_text] &mdash; bei <strong>Notiz für Anfragenden freigegeben</strong> die Notiz selbst. Lassen Sie ihn weg, teilt die E-Mail nur mit, dass es eine Aktualisierung gibt.<br>[ticket_closed_message] &mdash; bei <strong>Ticket geschlossen</strong> eine einmalige Notiz, die der Agent beim Schließen eingibt. Fügen Sie ihn ein, wird beim Schließen danach gefragt; lassen Sie ihn weg, wird nicht danach gefragt.<br><br>HTML wird unterstützt (z. B. gestaltete Schaltflächen).',
                 'display_order' => 'Anzeigereihenfolge',
                 'active' => 'Aktiv',
@@ -1920,6 +1936,13 @@ vielen Dank für Ihre Kontaktaufnahme…',
             'ai_mode_deflect' => 'Nur bei Eskalation ein Ticket eröffnen (abwehrend)',
             'ai_offer_agent' => 'Dem Besucher erlauben, nach einem menschlichen Ansprechpartner zu fragen',
             'ai_offer_email' => 'Dem Besucher erlauben, ein Ticket per E-Mail zu eröffnen (Zusammenfassung + vollständiges Chat-Protokoll angehängt)',
+            'ai_max_replies' => 'KI-Antworten, bevor eine Person angeboten wird',
+            'ai_max_replies_help' => 'Nach so vielen Antworten hört die KI auf und bietet stattdessen eine Person an; was der Besucher als Nächstes schreibt, übergibt ihn. 0 bedeutet kein Limit (wie bisher). 3 passt für die meisten Teams.',
+            'agent_name_mode' => 'Die Antwort eines Agenten zeigt',
+            'agent_name_first' => 'Seinen Vornamen',
+            'agent_name_full' => 'Seinen vollständigen Namen',
+            'agent_name_widget' => 'Den Namen des Widgets',
+            'agent_name_help' => 'Die erste Antwort teilt dem Besucher außerdem mit, dass der Agent dem Chat beigetreten ist, und ab dann sagt die KI nichts mehr.',
         ],
         'oauth' => [
             'success_title' => 'Authentifizierung erfolgreich!',
@@ -2076,11 +2099,7 @@ vielen Dank für Ihre Kontaktaufnahme…',
             'renumber_summary' => '{changing} von {total} Ticket(s) würden neu nummeriert. {skipped} passen bereits.',
             'renumber_next_after' => 'Das nächste neue Ticket wäre {number}.',
             'renumber_confirm_title' => 'Jedes Ticket neu nummerieren?',
-            'renumber_confirm' => 'Dies schreibt die Referenz auf jedem bestehenden Ticket neu.
-
-Alte Referenzen funktionieren weiter, sodass Antworten auf alte E-Mails weiterhin das richtige Ticket finden. Aber die Nummern, die Menschen aufgeschrieben, auf Formulare übertragen und in ihren eigenen Tabellen gespeichert haben, sind nicht mehr die, die FreeITSM anzeigt.
-
-Das lässt sich nicht rückgängig machen. Fortfahren?',
+            'renumber_confirm' => "Dies schreibt die Referenz auf jedem bestehenden Ticket neu.\n\nAlte Referenzen funktionieren weiter, sodass Antworten auf alte E-Mails weiterhin das richtige Ticket finden. Aber die Nummern, die Menschen aufgeschrieben, auf Formulare übertragen und in ihren eigenen Tabellen gespeichert haben, sind nicht mehr die, die FreeITSM anzeigt.\n\nDas lässt sich nicht rückgängig machen. Fortfahren?",
         ],
         'general' => [
             'system_name' => 'Systemname',
@@ -2469,6 +2488,10 @@ Das lässt sich nicht rückgängig machen. Fortfahren?',
             'company' => 'Unternehmen',
             'company_none' => 'Kein Unternehmen (Tickets gehen in die Triage)',
             'company_new' => '+ Neues Unternehmen...',
+            'acts_for' => 'Darf auch Anfragen einreichen für',
+            'acts_for_help' => 'Weitere Unternehmen, für die diese Person Anfragen einreicht. Im Portal wählt sie aus, für welches eine Anfrage ist - ihr eigenes Unternehmen, sofern sie kein anderes wählt. Jedes Ticket gehört zu dem einen gewählten Unternehmen.',
+            'acts_for_add' => 'Unternehmen hinzufügen...',
+            'acts_for_remove' => 'Entfernen',
             'cost_centre' => 'Kostenstelle',
             'cost_centre_none' => 'Keine',
             'cost_centre_inactive' => 'inaktiv',
@@ -2931,6 +2954,12 @@ Das lässt sich nicht rückgängig machen. Fortfahren?',
         ],
     ],
     'help' => [
+        'kb_articles' => [
+            'title' => 'Wissensartikel in Antworten und Notizen',
+            'reply' => 'In einer Antwort durchsucht das Ordnersymbol neben der Adresse im Dialog <strong>Link</strong> das Wissen. Es listet nur die Artikel auf, die <strong>der Anfragende im Portal lesen kann</strong> - Kunden- und öffentliche Artikel in seiner Firma - und setzt die vollständige Portaladresse ein, sodass der Link funktioniert, wenn er ihn aus seiner E-Mail öffnet. Interne Artikel werden dort nie angeboten.',
+            'note' => 'In einer Notiz findet <strong>Artikel</strong> unter dem Textfeld einen Artikel und setzt dessen Titel und Adresse an der Cursorposition ein: bei einer internen Notiz jeden Artikel, den Sie lesen dürfen, mit der Wissensadresse; bei einer mit dem Anfragenden geteilten Notiz nur, was er lesen kann, mit der Portaladresse.',
+            'links' => 'Wenn die Antwort gesendet oder die Notiz gespeichert wird, wird jeder darin verknüpfte Artikel zur Leiste <strong>Verknüpfungen</strong> des Tickets hinzugefügt, markiert mit &#128216; - einer, den Sie vor dem Senden aus dem Text entfernen, nicht. <strong>Verknüpfen mit&hellip; &rarr; Wissensartikel</strong> fügt einen von Hand hinzu (den Artikel, der das Problem gelöst hat), und das &times; entfernt ihn wieder. Der Artikel selbst zeigt <em>In N Tickets verwendet</em>, mit einer Liste derer, die Sie öffnen dürfen.',
+        ],
         'case' => [
             'nav' => 'Fallberichte',
             'heading' => 'Fallberichte',
@@ -3014,6 +3043,12 @@ Das lässt sich nicht rückgängig machen. Fortfahren?',
             'filter_body' => 'Die Schaltfläche <strong>Filter</strong> (der Trichter) schränkt Ordner und Liste gemeinsam ein, egal wie sie gruppiert sind. <strong>Meine</strong> zeigt nur Tickets, die Ihnen zugewiesen sind, und <strong>Geschlossene ausblenden</strong> lässt jedes Ticket weg, dessen Status als geschlossen markiert ist. Solange ein Filter aktiv ist, trägt der Trichter einen Punkt und neben dem Listentitel erscheint eine Bezeichnung, damit Sie immer wissen, dass Sie nicht alles sehen. Wenn die Ordner nach <strong>Agent</strong> gruppiert sind, steht stattdessen Ihr eigener Ordner als <strong>Meine Tickets</strong> ganz oben. Die Suche hat einen eigenen Schalter <strong>Geschlossene Tickets einbeziehen</strong>, der standardmäßig an ist, weil eine Suche meist der Suche nach einem alten Ticket dient. Beide Einstellungen werden nur für Sie gespeichert.',
             'row_name' => 'Jede Zeile zeigt die Ticketreferenz und dann einen Namen. Standardmäßig ist das <strong>die Person, die das Ticket gemeldet hat</strong>, und das bleibt für die Lebensdauer des Tickets so. Möchten Sie stattdessen sehen, wer die letzte Nachricht gesendet hat &mdash; was zu Ihrem eigenen Postfach wird, sobald Sie geantwortet haben &mdash;, ändern Sie <strong>Name neben der Ticketnummer</strong> unter <strong>Einstellungen &rarr; Zeilenanzeige</strong>, wo Sie den Namen auch ausblenden und nur die Referenz stehen lassen können. Dieser Tab ist Ihre eigene Einstellung: Sie ändert nichts für andere.',
             'tip' => 'Klicken Sie auf ein Ticket in der Liste, um es im Lesefenster zu laden. Von dort aus können Sie Felder aktualisieren, Kommentare hinzufügen, per E-Mail antworten oder Dateien anhängen &mdash; alles, ohne den Posteingang zu verlassen.',
+        ],
+        'known_error' => [
+            'heading' => 'Der Workaround eines bekannten Fehlers am Ticket',
+            'body' => 'Ist ein Ticket mit einem Problem verknüpft, das als <strong>bekannter Fehler</strong> markiert ist und einen Workaround hat, wird der Workaround in einem Banner in Warnfarbe über der Konversation angezeigt – <em>Bekannter Fehler PRB-…</em> und der Titel des Problems, dann der Workaround –, sodass Sie ihn anwenden können, ohne das Problem zu öffnen. <strong>Problem öffnen</strong> öffnet das Problem in einem neuen Tab. Das Banner erscheint im klassischen Lesebereich und im Arbeitsbereich.',
+            'which' => 'Nur bei einem bekannten Fehler mit Workaround: Ein Problem, das nicht als bekannter Fehler markiert ist, oder ein bekannter Fehler ohne Workaround zeigt kein Banner. Nur Analysten, die Problemmanagement verwenden können, sehen es.',
+            'live' => 'Es wird bei jedem Öffnen des Tickets aus dem Problem gelesen, sodass ein geänderter Workaround sofort erscheint. Wird <strong>Bekannter Fehler</strong> beim Problem abgewählt oder die Verknüpfung zum Problem aufgehoben, verschwindet das Banner; das Lösen des Problems allein entfernt es nicht.',
         ],
         'live' => [
             'heading' => 'Live-Aktualisierung',
@@ -3568,10 +3603,7 @@ Das lässt sich nicht rückgängig machen. Fortfahren?',
             'ex1_tag' => 'eine Zeitzone',
             'ex1_setup' => '<strong>Aufbau:</strong> Ein Geschäftskalender namens <em>Büro DE</em> mit der Zeitzone <code>Europe/Berlin</code>, Mo–Fr 09:00–17:00 Uhr, keine Feiertage. Die Priorität P2 hat ein Reaktionsziel von 1 Stunde und ein Lösungsziel von 4 Stunden, beide gegen den Kalender <em>Büro DE</em>.',
             'ex1_scenario' => '<strong>Szenario:</strong> Ein Benutzer erstellt am <strong>Mittwoch um 16:30 Uhr</strong> ein P2-Ticket.',
-            'ex1_timeline' => 'Mi 16:30 &mdash; <strong>Ticket erstellt</strong>, die Reaktionsuhr startet.
-Mi 17:00 &mdash; Büro schließt, die Uhr hält an (30 von 60 Minuten des Ziels verbraucht).
-Do 09:00 &mdash; Büro öffnet, die Uhr läuft weiter.
-Do 09:30 &mdash; ein Agent antwortet. Reaktions-SLA punktgenau eingehalten (60 Minuten verbraucht, 60 Minuten Ziel).',
+            'ex1_timeline' => "Mi 16:30 &mdash; <strong>Ticket erstellt</strong>, die Reaktionsuhr startet.\nMi 17:00 &mdash; Büro schließt, die Uhr hält an (30 von 60 Minuten des Ziels verbraucht).\nDo 09:00 &mdash; Büro öffnet, die Uhr läuft weiter.\nDo 09:30 &mdash; ein Agent antwortet. Reaktions-SLA punktgenau eingehalten (60 Minuten verbraucht, 60 Minuten Ziel).",
             'ex1_outro' => 'Hätte der Agent erst am <strong>Donnerstag um 10:00 Uhr</strong> geantwortet, wäre die Reaktion <strong>um 30 Minuten verletzt</strong> worden (90 verbrauchte Minuten gegen ein Ziel von 60 — 30 vom Mittwochabend, 60 vom Donnerstagmorgen). Die Ein-Stunden-Uhr läuft nur während der Geschäftszeiten, aber ein Ticket vom Feierabend frisst über Nacht dennoch den größten Teil seines Budgets, sobald das Büro wieder öffnet — ein Agent, der um 09:00 Uhr kommt, nimmt leicht an, er habe die volle Stunde, obwohl nur noch 30 Minuten übrig sind.',
             'ex2_heading' => 'Beispiel 2: Ticket aus Deutschland, Service Desk in Estland',
             'ex2_title' => 'Der zeitzonenübergreifende Fall',
@@ -3597,12 +3629,7 @@ Do 09:30 &mdash; ein Agent antwortet. Reaktions-SLA punktgenau eingehalten (60 M
             'ex3_tag' => 'Uhr anhalten',
             'ex3_setup' => '<strong>Aufbau:</strong> Priorität P3 mit einem Lösungsziel von 8 Geschäftsstunden, deutscher Kalender, Status „Wartet auf Hersteller“ mit dem Kennzeichen <em>SLA anhalten</em>.',
             'ex3_scenario' => '<strong>Szenario:</strong> Ticket am Montag um 09:00 Uhr erstellt. Der Agent eskaliert am Montag um 11:00 Uhr zu Microsoft und setzt das Ticket auf „Wartet auf Hersteller“. Microsoft antwortet am Mittwoch um 14:00 Uhr. Der Agent setzt die Lösung um und schließt am Donnerstag um 10:00 Uhr.',
-            'ex3_timeline' => 'Mo 09:00 &mdash; Ticket erstellt, die Lösungsuhr läuft.
-Mo 11:00 &mdash; auf „Wartet auf Hersteller“ gesetzt, <strong>Uhr angehalten</strong> (2 Std. verbraucht).
-Mi 14:00 &mdash; zurück auf „In Bearbeitung“, <strong>Uhr läuft weiter</strong>.
-Mi 17:00 &mdash; Büro schließt (insgesamt 5 Std. verbraucht).
-Do 09:00 &mdash; Büro öffnet.
-Do 10:00 &mdash; Ticket geschlossen (insgesamt 6 Std. verbraucht). <strong>SLA eingehalten</strong> gegen das 8-Stunden-Ziel.',
+            'ex3_timeline' => "Mo 09:00 &mdash; Ticket erstellt, die Lösungsuhr läuft.\nMo 11:00 &mdash; auf „Wartet auf Hersteller“ gesetzt, <strong>Uhr angehalten</strong> (2 Std. verbraucht).\nMi 14:00 &mdash; zurück auf „In Bearbeitung“, <strong>Uhr läuft weiter</strong>.\nMi 17:00 &mdash; Büro schließt (insgesamt 5 Std. verbraucht).\nDo 09:00 &mdash; Büro öffnet.\nDo 10:00 &mdash; Ticket geschlossen (insgesamt 6 Std. verbraucht). <strong>SLA eingehalten</strong> gegen das 8-Stunden-Ziel.",
             'ex3_outro' => 'Tatsächlich verstrichen: rund 3 Tage. Auf die SLA angerechnet: 6 Arbeitsstunden. Ohne das Pausenkennzeichen hätte die SLA die 2 Tage Herstellerwartezeit samt Geschäftszeiten mitgezählt — insgesamt rund 18 Arbeitsstunden und damit deutlich über der Verletzungsgrenze.',
         ],
         'trouble' => [

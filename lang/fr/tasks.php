@@ -46,7 +46,6 @@ return [
         'board' => 'Tableau',
         'list' => 'Liste',
     ],
-    // A board or list opened from a Watchtower count (discussion #388).
     'link_filter' => [
         'status' => 'Statut : {status}',
         'open' => 'Tâches ouvertes, telles que comptées sur Watchtower',
@@ -115,14 +114,12 @@ return [
         'col_team' => 'Équipe',
         'col_due' => 'Échéance',
         'col_subtasks' => 'Sous-tâches',
-        'col_id' => 'ID',   // GH #405
         'no_tasks' => 'Aucune tâche trouvée',
+        'col_id' => 'ID',
     ],
-
-    // GH #405: the details card on hovering a task (Calendar, Timeline).
     'hover' => [
         'subtask_of' => 'Sous-tâche de',
-        'repeating'  => 'Se répète',
+        'repeating' => 'Se répète',
     ],
     'detail' => [
         'heading' => 'Détails de la tâche',
@@ -205,12 +202,8 @@ return [
         'checklist_value_needed' => 'Saisissez une valeur avant de cocher cette étape.',
         'checklist_value_placeholder' => 'Valeur',
         'checklist_done_by' => '{name}, {when}',
-        'checklist_block' => 'Cette tâche ne peut pas encore être terminée. Terminez d\'abord ce travail :
-{list}',
-        'checklist_warn' => 'Ce travail n\'est pas encore terminé :
-{list}
-
-Terminer la tâche malgré tout ? Cela sera consigné dans l\'historique de la tâche.',
+        'checklist_block' => "Cette tâche ne peut pas encore être terminée. Terminez d'abord ce travail :\n{list}",
+        'checklist_warn' => "Ce travail n'est pas encore terminé :\n{list}\n\nTerminer la tâche malgré tout ? Cela sera consigné dans l'historique de la tâche.",
         'checklist_failed' => 'Impossible de mettre à jour la liste de contrôle',
         'start_date' => 'Date de début',
         'work_start' => 'Début des travaux',
@@ -224,6 +217,7 @@ Terminer la tâche malgré tout ? Cela sera consigné dans l\'historique de la t
         'links' => 'Liens',
         'link_ticket' => 'Ticket',
         'link_change' => 'Changement',
+        'link_request' => 'Demande',
         'search_tickets' => 'Rechercher des tickets à lier...',
         'search_changes' => 'Rechercher des changements à lier...',
         'replace_ticket' => 'Rechercher un autre ticket à lier...',
@@ -297,6 +291,40 @@ Terminer la tâche malgré tout ? Cela sera consigné dans l\'historique de la t
         'back_to_task' => 'Tâche',
         'close' => 'Fermer',
         'new_tab' => 'Ouvrir dans un nouvel onglet',
+    ],
+    'boards' => [
+        'label' => 'Tableau',
+        'all' => 'Toutes les colonnes',
+        'save' => 'Enregistrer',
+        'edit' => 'Modifier',
+        'name' => 'Nom du tableau',
+        'columns' => 'Colonnes',
+        'seen_by' => 'Visible par',
+        'vis_private' => 'Moi seul',
+        'vis_team' => 'Une équipe',
+        'vis_public' => 'Tout le monde',
+        'form_hint' => 'Le tableau garde aussi le filtre actuel : Mes tâches ou Toutes les tâches, l\'étiquette et le projet.',
+        'saved' => 'Tableau enregistré',
+        'failed' => 'Le tableau n\'a pas pu être enregistré.',
+        'delete_confirm' => 'Supprimer le tableau « {name} » ? Les tâches qu\'il contient ne sont pas modifiées.',
+    ],
+    'links' => [
+        'heading' => 'Tâches liées',
+        'search' => 'Lier une tâche - saisissez son numéro ou son titre',
+        'none_found' => 'Aucune tâche ne correspond.',
+        'remove' => 'Supprimer ce lien',
+        'failed' => 'Le lien n\'a pas pu être enregistré.',
+        'kind_relates' => 'Liée à',
+        'kind_waits_for' => 'Attend',
+        'kind_blocks' => 'Bloque',
+        'kind_duplicates' => 'Duplique',
+        'kind_duplicated' => 'Dupliquée par',
+        'kind_causes' => 'Cause',
+        'kind_caused_by' => 'Causée par',
+        'kind_cloned_from' => 'Clonée depuis',
+        'kind_cloned_to' => 'Clonée vers',
+        'card_blocked' => 'En attente d\'une tâche ouverte',
+        'card_links' => 'Liée à {n} autres tâches',
     ],
     'followups' => [
         'heading' => 'Actions de suivi',
@@ -609,6 +637,9 @@ Terminer la tâche malgré tout ? Cela sera consigné dans l\'historique de la t
         'due_clear' => 'Aucune date d\'échéance',
         'log_time' => 'Enregistrer du temps',
         'copy_link' => 'Copier le lien',
+        'clone' => 'Cloner',
+        'cloned' => 'Clonée - la copie est ouverte',
+        'clone_failed' => 'La tâche n\'a pas pu être clonée.',
         'link_copied' => 'Lien copié',
         'link_copy_failed' => 'Impossible de copier le lien',
         'delete' => 'Supprimer',
@@ -699,6 +730,9 @@ Terminer la tâche malgré tout ? Cela sera consigné dans l\'historique de la t
         'time_note' => 'Restreindre ce paramètre masque seulement le temps déjà enregistré. Rien n\'est supprimé, et il réapparaît si vous élargissez à nouveau le paramètre.',
         'tab_involved' => 'Impliqués',
         'involved_heading' => 'Personnes impliquées dans une tâche',
+        'block_heading' => 'Tâches qui en attendent une autre',
+        'block_name' => 'Une tâche ne peut pas être terminée tant qu\'une tâche qu\'elle attend est ouverte',
+        'block_desc' => 'S\'applique à chaque lien "Attend", sur le tableau et dans les projets. Désactivé : l\'attente est affichée (un signe rouge sur la carte) mais n\'empêche personne de terminer la tâche, comme auparavant.',
         'involved_desc' => 'Une tâche a un seul propriétaire, qui en est responsable. Toute autre personne y travaillant peut être indiquée comme impliquée, et la tâche apparaît alors dans sa propre liste de tâches. Ajouter des personnes ne nécessite aucune permission particulière.',
         'involved_completion_name' => 'Laisser chaque personne cocher sa propre part',
         'involved_completion_desc' => 'Chaque personne indiquée sur une tâche dispose de sa propre case à cocher, afin de voir qui a terminé et qui n\'a pas terminé.',
@@ -832,6 +866,9 @@ Terminer la tâche malgré tout ? Cela sera consigné dans l\'historique de la t
         'kind_tag' => 'Étiquette',
     ],
     'help' => [
+        'boards' => '<strong>Tableaux</strong> (en haut du panneau de gauche) : préparez le tableau voulu - Mes tâches ou Toutes les tâches, une étiquette, un projet - puis cliquez sur <strong>Enregistrer</strong>, donnez-lui un nom, cochez ses colonnes et choisissez qui le voit (vous seul, une équipe ou tout le monde). Choisir un tableau dans la liste n\'affiche que ses colonnes, avec son filtre ; <em>Toutes les colonnes</em> réaffiche tout. Les tableaux sont des vues sur les mêmes tâches : une tâche apparaît sur chaque tableau dont elle correspond au filtre et aux colonnes. Le dernier tableau choisi s\'ouvre la fois suivante.',
+        'clone' => '<strong>Cloner</strong> (clic droit sur une tâche) : une nouvelle copie du travail - titre, description, priorité, assigné, équipe, dates, estimation, étiquettes, son ticket, changement ou contrat, projet et étape, et ses sous-tâches comme nouvelles étapes ouvertes. La copie démarre au premier statut, s\'ouvre aussitôt et est liée à l\'original comme <em>Clonée depuis</em>. Les commentaires, le temps, l\'historique, les formulaires, les fichiers, les autres liens, la répétition et le prestataire restent sur l\'original. Une sous-tâche est clonée avec sa tâche parente, pas seule.',
+        'panel_task_links' => '<strong>Tâches liées</strong> (sous Liens) : liez une autre tâche comme <em>Liée à</em>, <em>Attend</em> / <em>Bloque</em>, <em>Duplique</em> / <em>Dupliquée par</em>, <em>Cause</em> / <em>Causée par</em> ou <em>Clonée depuis</em> / <em>Clonée vers</em> - chaque lien s\'affiche sur les deux tâches avec le bon mot, et dans les deux historiques. Une carte qui attend une tâche ouverte affiche &#9940; ; une carte avec d\'autres liens affiche &#128279; et un nombre. <em>Attend</em> est le même lien que celui utilisé par le plan de projet. Activez <strong>Paramètres &rarr; Impliqués &rarr; Une tâche ne peut pas être terminée tant qu\'une tâche qu\'elle attend est ouverte</strong> pour en faire une règle plutôt qu\'un avertissement.',
         'page_title' => 'Service Desk - Guide des tâches',
         'guide' => 'Guide',
         'nav_overview' => 'Vue d\'ensemble',
@@ -930,14 +967,14 @@ Terminer la tâche malgré tout ? Cela sera consigné dans l\'historique de la t
         'list_heading' => 'Vue en liste',
         'list_intro' => 'La liste est le jumeau de données du tableau &mdash; les mêmes tâches sous forme de tableau triable. Basculez vers elle avec le sélecteur de vue dans le panneau latéral.',
         'list_body' => 'Cliquez sur un en-tête de colonne &mdash; Titre, Statut, Priorité, Assigné, Équipe, Échéance &mdash; pour trier selon celui-ci ; cliquez à nouveau pour inverser le sens. La recherche et les filtres du panneau latéral fonctionnent exactement comme sur le tableau, ce qui vous permet de réduire la liste puis de trier ce qui reste. Cliquez sur une ligne pour ouvrir la tâche.',
-        'list_id' => 'La première colonne est l\'<strong>ID</strong> de la tâche, le même numéro qu\'affiche #ID sur chaque carte du tableau. Triez dessus pour voir les tâches les plus récentes en premier.',   // GH #405
+        'list_id' => 'La première colonne est l\'<strong>ID</strong> de la tâche, le même numéro qu\'affiche #ID sur chaque carte du tableau. Triez dessus pour voir les tâches les plus récentes en premier.',
         'list_tip' => 'La liste est l\'endroit où trouver une tâche dont le statut n\'a pas de colonne sur le tableau (par exemple un statut personnalisé « Icebox ») &mdash; la liste affiche toutes les tâches quel que soit leur statut.',
         'calendar_heading' => 'Vue Calendrier',
         'calendar_intro' => 'Le calendrier place les tâches sur une grille de dates afin de voir les échéances et la charge de travail en un coup d\'œil. Les tâches sont colorées selon leur statut.',
         'calendar_body' => 'La barre d\'outils comporte <strong>Aujourd\'hui</strong>, précédent / suivant, et un sélecteur de vue <strong>Mois / Semaine / Jour</strong> à droite. <em>Mois</em> est la grille habituelle de 4&ndash;6 semaines ; <em>Semaine</em> zoome sur une seule ligne de sept jours qui s\'étire pour remplir l\'écran ; <em>Jour</em> se limite à une seule date et liste chaque tâche qui s\'y trouve sous forme de ligne-carte. Précédent / suivant avance par mois, semaine ou jour selon la vue active.',
         'calendar_sidebar' => 'Le panneau latéral affiche une légende de couleurs, les mêmes filtres Mes / Toutes / Équipe / Analyste que le tableau, et un panneau <strong>Mode d\'étalement</strong> avec un lien Modifier menant directement aux paramètres du calendrier.',
         'calendar_click_heading' => 'Cliquer sur une tâche',
-        'calendar_hover_body' => 'Laissez le pointeur sur une tâche dans la vue Mois ou Semaine et une carte affiche ses détails : numéro, statut, priorité, responsable, équipe, projet, dates (avec En retard quand elle l\'est), sous-tâches, étiquettes et le début de la description. La carte reste toujours dans la fenêtre.',   // GH #405
+        'calendar_hover_body' => 'Laissez le pointeur sur une tâche dans la vue Mois ou Semaine et une carte affiche ses détails : numéro, statut, priorité, responsable, équipe, projet, dates (avec En retard quand elle l\'est), sous-tâches, étiquettes et le début de la description. La carte reste toujours dans la fenêtre.',
         'calendar_click_body' => 'Cliquer sur une puce, une barre ou une ligne de la vue jour ouvre un <strong>panneau rapide</strong> coulissant à droite du calendrier &mdash; vous restez où vous êtes. Le titre, le statut, la priorité, l\'assigné, l\'équipe et les dates sont tous modifiables dans le panneau ; l\'icône de lancement en haut ouvre l\'éditeur complet du tableau de bord lorsque vous avez besoin de la description en texte enrichi, des sous-tâches ou des commentaires.',
         'calendar_multiday_heading' => 'Comment les tâches sur plusieurs jours sont affichées',
         'calendar_multiday_body' => 'Une tâche dont la date de début est antérieure à sa date d\'échéance couvre une plage de jours. La façon dont cette plage est affichée est définie une fois, par installation, dans Paramètres &rarr; Calendrier :',
@@ -957,7 +994,7 @@ Terminer la tâche malgré tout ? Cela sera consigné dans l\'historique de la t
         'timeline_rightclick_heading' => 'Clic droit pour les actions rapides',
         'timeline_rightclick_body' => 'Faites un clic droit sur une barre pour obtenir le même menu contextuel que le tableau &mdash; <strong>Attribuer un analyste</strong>, <strong>Attribuer une équipe</strong>, <strong>Changer le statut</strong>, <strong>Changer la priorité</strong> &mdash; sans rien ouvrir. Chaque sous-menu marque d\'une coche la valeur actuelle de la tâche.',
         'timeline_click_heading' => 'Cliquer sur une barre',
-        'timeline_hover_body' => 'Laissez le pointeur sur une barre ou un nom de tâche pour voir la même carte de détails que dans le calendrier. Elle n\'apparaît pas pendant que vous faites glisser une barre.',   // GH #405
+        'timeline_hover_body' => 'Laissez le pointeur sur une barre ou un nom de tâche pour voir la même carte de détails que dans le calendrier. Elle n\'apparaît pas pendant que vous faites glisser une barre.',
         'timeline_click_body' => 'Un clic normal sur une barre (ou sur la colonne des noms de tâches à gauche) ouvre le même panneau rapide coulissant que le calendrier, à droite de la chronologie. Modifiez les champs courants sur place, ou cliquez sur l\'icône de lancement en haut du panneau pour accéder à l\'éditeur complet du tableau de bord.',
         'table_heading' => 'Vue Grille',
         'table_intro' => 'La vue Grille est une grille façon Excel en plein écran &mdash; une ligne par tâche, avec des cellules modifiables. C\'est l\'endroit le plus rapide pour trier une liste, ajuster des champs en masse, ou construire exactement la disposition de colonnes dans laquelle vous voulez travailler.',
@@ -967,10 +1004,10 @@ Terminer la tâche malgré tout ? Cela sera consigné dans l\'historique de la t
         'table_edit_body' => 'La plupart des colonnes affichent un contrôle modifiable plutôt qu\'un texte statique. Choisissez un nouveau statut ou une nouvelle priorité dans sa liste déroulante, changez l\'assigné ou l\'équipe, saisissez un nouveau titre, saisissez ou choisissez une nouvelle date de début / d\'échéance &mdash; chaque cellule s\'enregistre au changement, sans bouton Enregistrer à chercher. Le statut et la priorité affichent un point coloré qui se met à jour sur place après l\'enregistrement.',
         'table_views_heading' => 'Vues enregistrées',
         'table_views_body' => 'Une fois que la grille a l\'apparence voulue &mdash; les bonnes colonnes, triée et filtrée &mdash; <strong>Enregistrer la vue</strong> dans la barre d\'outils conserve cette disposition sous un nom, et <strong>Vues</strong> à côté ouvre la bibliothèque. Une vue peut être visible <strong>seulement par vous</strong>, par <strong>une de vos équipes</strong>, ou par <strong>tout le monde</strong> ; l\'étoile en fait votre vue par défaut, de sorte que la grille s\'ouvre avec elle. La bibliothèque peut être recherchée par nom, description ou auteur, et affichée en liste ou en cartes.',
-        'table_views_remember'     => 'Le tableau retient la dernière vue choisie et s\'ouvre avec elle la fois suivante, dans n\'importe quel navigateur &mdash; jusqu\'à ce que vous en choisissiez une autre ou utilisiez <strong>Réinitialiser</strong> ; il s\'ouvre alors de nouveau avec votre vue par défaut.',   // GH #408
+        'table_views_remember' => 'Le tableau retient la dernière vue choisie et s\'ouvre avec elle la fois suivante, dans n\'importe quel navigateur &mdash; jusqu\'à ce que vous en choisissiez une autre ou utilisiez <strong>Réinitialiser</strong> ; il s\'ouvre alors de nouveau avec votre vue par défaut.',
         'table_views_note' => 'Les colonnes, le tri et les filtres sont enregistrés ; la zone de recherche ne l\'est délibérément pas, car une recherche est une question posée une fois plutôt qu\'une façon habituelle de voir les choses. Les mêmes vues existent sur les grilles Actifs, Calendrier et Gestion des changements, chacune conservant les siennes.',
         'table_columns_heading' => 'Colonnes : afficher, masquer, réorganiser',
-        'table_columns_extra' => 'En plus des colonnes affichées au départ, le panneau propose Début, Créée, Sous-tâches, <strong>ID</strong> (le numéro de tâche affiché en #ID sur les cartes du tableau) et <strong>Entreprise</strong>.',   // GH #405
+        'table_columns_extra' => 'En plus des colonnes affichées au départ, le panneau propose Début, Créée, Sous-tâches, <strong>ID</strong> (le numéro de tâche affiché en #ID sur les cartes du tableau) et <strong>Entreprise</strong>.',
         'table_columns_body' => 'Cliquez sur le bouton <strong>Colonnes</strong> de la barre d\'outils pour ouvrir un panneau listant toutes les colonnes connues de la grille. Cochez celles que vous voulez voir ; faites glisser les lignes pour les réorganiser. La poignée de glissement sur un en-tête de colonne permet aussi de réorganiser directement les colonnes. Votre visibilité et votre ordre sont enregistrés dans votre compte, de sorte que la prochaine fois que vous ouvrez la grille, elle est telle que vous l\'avez laissée.',
         'table_sort_heading' => 'Trier, filtrer, rechercher',
         'table_field_sort' => '<strong>Trier</strong> &mdash; cliquez sur un en-tête de colonne pour trier selon celui-ci. Cliquez à nouveau pour inverser le sens. Le tri actif est enregistré par analyste, avec la disposition des colonnes.',

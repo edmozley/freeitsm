@@ -69,6 +69,7 @@ function workflowEventRecordTables(): array
         'domain'         => ['domains',            'default'],
         'contract'       => ['contracts',          'default'],
         'submission'     => ['form_submissions',   'default'],   // form.submitted, catalogue_request.*
+        'access_service' => ['access_services',    'default'],   // GH #505: access.change_approved
         'article'        => ['knowledge_articles', 'shared'],
         // Settings that are per company (a company's own type or origin); a shared one is no company's.
         'ticket_type'    => ['ticket_types',       'shared'],

@@ -104,6 +104,10 @@ $portalNav = [
     // worse answer than no tab. The page re-checks the setting itself, because
     // a hidden link is not a permission.
     'equipment'   => ['href' => 'my-equipment.php', 'label' => t('self-service.nav.equipment'), 'cap' => 'has_equipment'],
+    // GH #505 stage 3: shown only to somebody with access (or a second approval waiting
+    // for them), and to the owners of access services. Each page asks again.
+    'my_access'      => ['href' => 'my-access.php',      'label' => t('self-service.nav.my_access'),      'cap' => 'has_access'],
+    'services_i_own' => ['href' => 'services-i-own.php', 'label' => t('self-service.nav.services_i_own'), 'cap' => 'owns_service'],
     // GH #414: OFF unless an administrator switches it on, for everybody or only
     // chosen People groups (System -> Self-service portal). The page and its
     // endpoint ask portalOrgChartAllowed() again - a hidden tab is not a permission.
@@ -160,6 +164,15 @@ $portalNavCap = function (string $cap) use ($ss_user_id) {
             return false;   // fails closed and quietly, like the others
         }
     }
+    if ($cap === 'has_access' || $cap === 'owns_service') {   // GH #505 stage 3
+        try {
+            require_once __DIR__ . '/../../includes/services/access_portal.php';
+            $c = connectToDatabase();
+            return $cap === 'has_access' ? AccessPortal::hasMyAccess($c, (int)$ss_user_id) : (bool)AccessPortal::ownedServiceIds($c, (int)$ss_user_id);
+        } catch (Throwable) {
+            return false;   // fails closed and quietly, like the others
+        }
+    }
     if ($cap === 'has_equipment') {
         try {
             $conn = connectToDatabase();
@@ -208,6 +221,8 @@ $portalNavModules = [
     'org_chart'   => 'people',
     'starters'    => 'starters',
     'approvals'   => 'forms',
+    'my_access'      => 'forms',   // GH #505: access services live in Forms
+    'services_i_own' => 'forms',
 ];
 foreach ($portalNav as $navKey => $navItem) {
     if (!empty($navItem['cap']) && !$portalNavCap($navItem['cap'])) {

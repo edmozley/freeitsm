@@ -351,9 +351,7 @@ return [
                 'subject_placeholder' => 'ಉದಾ. ನಿಮ್ಮ ವಿನಂತಿಯನ್ನು ಸ್ವೀಕರಿಸಲಾಗಿದೆ',
                 'subject_help' => 'ಉತ್ತರ ಥ್ರೆಡಿಂಗ್‌ಗಾಗಿ [SDREF:...] ಸ್ವಯಂಚಾಲಿತವಾಗಿ ಸೇರಿಸಲಾಗುತ್ತದೆ.',
                 'body' => 'ಮುಖ್ಯ ಭಾಗ',
-                'body_placeholder' => 'ಪ್ರಿಯ [requester_name],
-
-ನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿದ್ದಕ್ಕಾಗಿ ಧನ್ಯವಾದಗಳು…',
+                'body_placeholder' => "ಪ್ರಿಯ [requester_name],\n\nನಮ್ಮನ್ನು ಸಂಪರ್ಕಿಸಿದ್ದಕ್ಕಾಗಿ ಧನ್ಯವಾದಗಳು…",
                 'body_help' => 'ಮರ್ಜ್ ಕೋಡ್‌ಗಳು: [ticket_reference], [ticket_subject], [ticket_status], [ticket_priority], [requester_name], [requester_email], [analyst_name], [analyst_email], [department_name], [created_date], [closed_date]',
                 'display_order' => 'ಪ್ರದರ್ಶನ ಕ್ರಮ',
                 'active' => 'ಸಕ್ರಿಯ',

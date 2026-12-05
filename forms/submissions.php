@@ -18,6 +18,19 @@ requireModuleAccess('forms');
 $current_page = 'forms';
 $path_prefix = '../';
 $translationNamespaces = ['common', 'forms'];
+
+// GH #426: ?sub=ID on its own (a ticket's or task's "Request" link) - the page needs
+// the form too, so it is found here by the submission's id, never passed by name.
+$subFormId = 0;
+if (empty($_GET['id']) && !empty($_GET['sub'])) {
+    try {
+        $sf = connectToDatabase()->prepare("SELECT form_id FROM form_submissions WHERE id = ?");
+        $sf->execute([(int)$_GET['sub']]);
+        $subFormId = (int)$sf->fetchColumn();
+    } catch (Throwable $e) {
+        error_log('forms/submissions.php ?sub: ' . $e->getMessage());
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="<?php echo htmlspecialchars(I18n::getLocale()); ?>" data-theme="<?php echo htmlspecialchars(Theme::active()); ?>" data-theme-mode="<?php echo htmlspecialchars(Theme::mode()); ?>">
@@ -545,7 +558,7 @@ $translationNamespaces = ['common', 'forms'];
 
         document.addEventListener('DOMContentLoaded', function() {
             const params = new URLSearchParams(window.location.search);
-            const id = params.get('id');
+            const id = params.get('id') || <?php echo $subFormId ?: 'null'; ?>;   // GH #426: ?sub= alone
             if (id) {
                 loadSubmissions(id);
             } else {

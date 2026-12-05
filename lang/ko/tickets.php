@@ -707,6 +707,8 @@ return [
     'jml_case_mover' => '이동자: {name}',
     'jml_case_leaver' => '퇴사자: {name}',
     'jml_case_tip' => '이 티켓이 생성된 계기인 Starters & leavers 케이스',
+    'source_request' => '요청: {form} #{n}',
+    'source_request_tip' => '이 티켓이 생성된 양식 제출 내역',
     'address_suggest' => [
         'service_desk' => '서비스 데스크',
         'service_desk_of' => '{name} 서비스 데스크',
@@ -923,6 +925,19 @@ return [
         'unlinked_toast' => '연결 해제됨',
         'linked_toast' => '{name}에 추가됨',
     ],
+    'kb_articles' => [
+        'menu_item' => '지식 베이스 문서',
+        'note_btn' => '문서',
+        'search_placeholder' => '지식 베이스 문서 검색...',
+        'no_matches' => '일치하는 문서가 없습니다.',
+        'linked_toast' => '{title} 연결됨',
+        'unlink_title' => '이 문서를 티켓에서 제외',
+        'unlink_confirm' => '이 문서를 티켓에서 제외하시겠습니까? 문서 자체는 변경되지 않습니다.',
+        'restricted' => '열 수 없는 문서',
+        'source_reply' => '회신에서 연결됨',
+        'source_note' => '메모에서 연결됨',
+        'source_manual' => '직접 연결함',
+    ],
     'domains' => [
         'menu_item' => '도메인',
         'search_placeholder' => '도메인을 검색하려면 입력하십시오…',
@@ -1018,10 +1033,8 @@ return [
         'crit_companies' => '회사',
         'crit_subject' => '제목에 포함',
         'crit_domains' => '요청자 이메일 도메인',
-        'ph_subject' => '비밀번호 재설정\\
-신규 입사자',
-        'ph_domains' => 'example.com\\
-supplier.co.uk',
+        'ph_subject' => "비밀번호 재설정\\\n신규 입사자",
+        'ph_domains' => "example.com\\\nsupplier.co.uk",
         'help_subject' => '한 줄에 단어 또는 구절 하나씩 입력합니다. 제목에서 그중 하나라도 발견되면 대소문자와 관계없이 일치합니다.',
         'help_domains' => '한 줄에 도메인 하나씩 입력합니다. 하위 도메인도 일치합니다(example.com은 mail.example.com과 일치).',
         'channel_email' => '이메일',
@@ -1557,9 +1570,7 @@ supplier.co.uk',
                 'subject_placeholder' => '예: 요청이 접수되었습니다',
                 'subject_help' => '회신 스레드 연결을 위해 [SDREF:...]가 자동으로 추가됩니다.',
                 'body' => '본문',
-                'body_placeholder' => '[requester_name]님, 안녕하십니까.
-
-문의해 주셔서 감사합니다...',
+                'body_placeholder' => "[requester_name]님, 안녕하십니까.\n\n문의해 주셔서 감사합니다...",
                 'body_help' => '<strong>항상 사용 가능:</strong> [ticket_reference], [ticket_url], [ticket_subject], [ticket_status], [ticket_priority], [requester_name], [requester_first_name], [requester_email], [analyst_name], [analyst_email], [department_name], [created_date], [closed_date].<br><br><strong>에이전트에게 보내는 이메일:</strong><br>[assigned_analyst_name], [assigned_analyst_first_name], [assigned_analyst_email] &mdash; 티켓이 <em>할당된</em> 에이전트입니다.<br>[ticket_url_analyst] &mdash; 받은 편지함의 티켓으로 연결되는 링크입니다. 고객 본인의 보기를 열며 포털 계정이 필요한 [ticket_url] 대신 이것을 사용하십시오.<br><br>&#9888; <strong>[analyst_name]은(는) 항상 담당 에이전트가 아닙니다.</strong> 티켓의 <em>소유자</em>가 지정되어 있으면 소유자를, 없으면 담당자를 나타내며, 대부분의 데스크에서는 두 사람이 다릅니다. 고객에게 누가 담당하고 있는지 알릴 때 적합한 코드입니다. 방금 업무를 받은 에이전트에게 <em>보내는</em> 이메일에는 [assigned_analyst_name]을 사용하십시오.<br><br><strong>일부 트리거에서만:</strong><br>[note_text] &mdash; <strong>요청자와 공유된 메모</strong>에서는 메모 자체입니다. 빼면 이메일에는 업데이트가 있다는 내용만 표시됩니다.<br>[ticket_closed_message] &mdash; <strong>티켓 종료됨</strong>에서는 에이전트가 종료할 때 입력하는 일회성 메모입니다. 추가하면 종료 시 입력을 요청하고, 빼면 요청하지 않습니다.<br><br>HTML을 지원합니다(예: 스타일이 적용된 버튼).',
                 'display_order' => '표시 순서',
                 'active' => '활성',
@@ -1997,6 +2008,13 @@ supplier.co.uk',
             'ai_mode_deflect' => '에스컬레이션할 때만 티켓 생성 (자체 해결)',
             'ai_offer_agent' => '방문자가 실시간 에이전트를 요청할 수 있도록 허용',
             'ai_offer_email' => '방문자가 이메일로 티켓을 생성할 수 있도록 허용 (요약 및 전체 채팅 기록 첨부)',
+            'ai_max_replies' => '사람을 연결해 주기 전 AI 답변 수',
+            'ai_max_replies_help' => '이 횟수만큼 답변한 뒤 AI는 멈추고 대신 사람을 연결해 주겠다고 제안합니다. 방문자가 그다음에 무엇을 쓰든 사람에게 넘겨집니다. 0은 제한 없음(이전과 같음)입니다. 대부분의 팀에는 3이 적당합니다.',
+            'agent_name_mode' => '에이전트의 답변에 표시할 이름',
+            'agent_name_first' => '이름',
+            'agent_name_full' => '전체 이름',
+            'agent_name_widget' => '위젯 이름',
+            'agent_name_help' => '첫 답변은 에이전트가 채팅에 참여했다는 사실도 방문자에게 알리며, 그 뒤로 AI는 아무 말도 하지 않습니다.',
         ],
         'oauth' => [
             'success_title' => '인증되었습니다!',
@@ -2153,11 +2171,7 @@ supplier.co.uk',
             'renumber_summary' => '전체 {total}개 중 {changing}개 티켓의 번호가 바뀝니다. {skipped}개는 이미 일치합니다.',
             'renumber_next_after' => '다음 새 티켓의 번호는 {number}입니다.',
             'renumber_confirm_title' => '모든 티켓의 번호를 다시 매기시겠습니까?',
-            'renumber_confirm' => '기존 모든 티켓의 참조 번호를 다시 씁니다.
-
-예전 참조 번호도 계속 작동하므로 예전 이메일에 대한 회신은 올바른 티켓을 찾아갑니다. 하지만 사람들이 적어 두거나 양식에 기재하거나 자신의 스프레드시트에 저장한 번호는 더 이상 FreeITSM에 표시되는 번호와 다르게 됩니다.
-
-이 작업은 되돌릴 수 없습니다. 계속하시겠습니까?',
+            'renumber_confirm' => "기존 모든 티켓의 참조 번호를 다시 씁니다.\n\n예전 참조 번호도 계속 작동하므로 예전 이메일에 대한 회신은 올바른 티켓을 찾아갑니다. 하지만 사람들이 적어 두거나 양식에 기재하거나 자신의 스프레드시트에 저장한 번호는 더 이상 FreeITSM에 표시되는 번호와 다르게 됩니다.\n\n이 작업은 되돌릴 수 없습니다. 계속하시겠습니까?",
         ],
         'general' => [
             'system_name' => '시스템 이름',
@@ -2552,6 +2566,10 @@ supplier.co.uk',
             'company' => '회사',
             'company_none' => '회사 없음 (티켓이 분류 대기로 이동)',
             'company_new' => '+ 새 회사...',
+            'acts_for' => '다음 회사의 요청도 접수 가능',
+            'acts_for_help' => '이 사람이 요청을 접수하는 다른 회사입니다. 포털에서 요청이 어느 회사를 위한 것인지 선택하며, 다른 회사를 선택하지 않으면 본인 회사가 됩니다. 각 티켓은 선택된 한 회사에 속합니다.',
+            'acts_for_add' => '회사 추가...',
+            'acts_for_remove' => '제거',
             'cost_centre' => '비용 센터',
             'cost_centre_none' => '없음',
             'cost_centre_inactive' => '비활성',
@@ -3014,6 +3032,12 @@ supplier.co.uk',
         ],
     ],
     'help' => [
+        'kb_articles' => [
+            'title' => '회신과 메모의 지식 베이스 문서',
+            'reply' => '회신에서 <strong>연결</strong> 대화 상자의 주소 옆 폴더 아이콘을 누르면 지식 베이스를 찾아볼 수 있습니다. <strong>요청자가 포털에서 읽을 수 있는</strong> 문서만 표시되며 - 요청자 회사의 고객용 및 공개 문서 - 전체 포털 주소를 넣어 요청자가 이메일에서 열어도 링크가 작동합니다. 내부 문서는 여기에 절대 표시되지 않습니다.',
+            'note' => '메모에서는 입력란 아래의 <strong>문서</strong>로 문서를 찾아 커서가 있던 자리에 제목과 주소를 넣습니다. 내부 메모에는 읽을 수 있는 모든 문서가 지식 베이스 주소로 들어가고, 요청자와 공유하는 메모에는 요청자가 읽을 수 있는 문서만 포털 주소로 들어갑니다.',
+            'links' => '회신을 보내거나 메모를 저장하면 그 안에 연결된 각 문서가 티켓의 <strong>연결</strong> 막대에 &#128216; 표시와 함께 추가됩니다 - 보내기 전에 본문에서 지운 문서는 추가되지 않습니다. <strong>연결&hellip; &rarr; 지식 베이스 문서</strong>로 직접 추가할 수 있고(문제를 해결한 문서), &times;로 제외합니다. 문서 자체에는 <em>N개 티켓에서 사용됨</em>이 표시되며, 열 수 있는 티켓 목록이 함께 나옵니다.',
+        ],
         'case' => [
             'nav' => '케이스 보고서',
             'heading' => '케이스 보고서',
@@ -3665,10 +3689,7 @@ supplier.co.uk',
             'ex1_tag' => '단일 시간대',
             'ex1_setup' => '<strong>설정:</strong> 시간대가 <code>Europe/London</code>이고 월~금 09:00-17:00, 휴일이 없는 <em>UK Office</em> 업무 달력 하나. P2 우선순위의 응답 목표는 1시간, 해결 목표는 4시간이며, 둘 다 <em>UK Office</em> 달력을 따릅니다.',
             'ex1_scenario' => '<strong>시나리오:</strong> 사용자가 <strong>수요일 영국 시간 16:30</strong>에 P2 티켓을 접수합니다.',
-            'ex1_timeline' => '수 16:30 영국 &mdash; <strong>티켓 생성</strong>, 응답 시계 시작.
-수 17:00 영국 &mdash; 사무실 종료, 시계 일시 중지(목표 60분 중 30분 소진).
-목 09:00 영국 &mdash; 사무실 시작, 시계 재개.
-목 09:30 영국 &mdash; 에이전트 회신. 응답 SLA를 아슬아슬하게 충족(60분 소진, 목표 60분).',
+            'ex1_timeline' => "수 16:30 영국 &mdash; <strong>티켓 생성</strong>, 응답 시계 시작.\n수 17:00 영국 &mdash; 사무실 종료, 시계 일시 중지(목표 60분 중 30분 소진).\n목 09:00 영국 &mdash; 사무실 시작, 시계 재개.\n목 09:30 영국 &mdash; 에이전트 회신. 응답 SLA를 아슬아슬하게 충족(60분 소진, 목표 60분).",
             'ex1_outro' => '에이전트가 <strong>목요일 영국 시간 10:00</strong>까지 회신하지 않았다면 응답은 <strong>30분 초과로 위반</strong>되었을 것입니다(목표 60분 대비 90분 소진 &mdash; 수요일 저녁 30분, 목요일 아침 60분). 1시간짜리 시계는 업무 시간에만 진행되지만, 퇴근 무렵에 접수된 티켓은 사무실이 다시 열릴 때 이미 시간 대부분을 쓴 상태입니다 &mdash; 09:00에 출근한 에이전트가 1시간이 모두 남았다고 착각하기 쉽지만 실제로는 30분만 남아 있습니다.',
             'ex2_heading' => '사례 2: 영국에서 접수되고 서비스 데스크는 에스토니아에 있는 티켓',
             'ex2_title' => '다중 시간대 경우',
@@ -3694,12 +3715,7 @@ supplier.co.uk',
             'ex3_tag' => '시계 일시 중지',
             'ex3_setup' => '<strong>설정:</strong> 해결 목표가 8 업무 시간인 P3 우선순위, 영국 달력, <em>SLA 일시 중지</em>로 표시된 "공급업체 대기" 상태.',
             'ex3_scenario' => '<strong>시나리오:</strong> 월요일 영국 시간 09:00에 티켓이 접수됩니다. 에이전트가 월요일 영국 시간 11:00에 Microsoft에 에스컬레이션하고 티켓을 "공급업체 대기"로 옮깁니다. Microsoft가 수요일 영국 시간 14:00에 응답합니다. 에이전트가 수정 사항을 적용하고 목요일 영국 시간 10:00에 종료합니다.',
-            'ex3_timeline' => '월 09:00 &mdash; 티켓 생성, 해결 시계 진행 중.
-월 11:00 &mdash; "공급업체 대기"로 이동, <strong>시계 일시 중지</strong>(2시간 소진).
-수 14:00 &mdash; "진행 중"으로 복귀, <strong>시계 재개</strong>.
-수 17:00 &mdash; 사무실 종료(누적 5시간 소진).
-목 09:00 &mdash; 사무실 시작.
-목 10:00 &mdash; 티켓 종료(누적 6시간 소진). 목표 8시간 대비 <strong>SLA 충족</strong>.',
+            'ex3_timeline' => "월 09:00 &mdash; 티켓 생성, 해결 시계 진행 중.\n월 11:00 &mdash; \"공급업체 대기\"로 이동, <strong>시계 일시 중지</strong>(2시간 소진).\n수 14:00 &mdash; \"진행 중\"으로 복귀, <strong>시계 재개</strong>.\n수 17:00 &mdash; 사무실 종료(누적 5시간 소진).\n목 09:00 &mdash; 사무실 시작.\n목 10:00 &mdash; 티켓 종료(누적 6시간 소진). 목표 8시간 대비 <strong>SLA 충족</strong>.",
             'ex3_outro' => '실제 경과 시간은 약 3일이고 SLA 경과 시간은 6 업무 시간입니다. 일시 중지 상태 표시가 없었다면 SLA는 공급업체 대기 2일 전체를 업무 시간으로 계산하여 총 약 18 업무 시간이 되었을 것이고 &mdash; 위반을 크게 넘어섭니다.',
         ],
         'trouble' => [

@@ -555,6 +555,11 @@ return [
         'banner_out' => 'Mesej telah dipisahkan kepada %d tiket:',
         'done_one' => '1 mesej dipindahkan ke %s',
     ],
+    'known_error' => [
+        'title' => 'Ralat diketahui {problem}:',
+        'workaround' => 'Penyelesaian sementara:',
+        'open' => 'Buka masalah',
+    ],
     'merge' => [
         'title' => 'Gabungkan tiket',
         'need_two' => 'Pilih dua atau lebih tiket untuk digabungkan',
@@ -635,6 +640,8 @@ return [
     'jml_case_mover' => 'Pertukaran: {name}',
     'jml_case_leaver' => 'Pekerja berhenti: {name}',
     'jml_case_tip' => 'Kes Pekerja baharu & berhenti yang menjadi sebab tiket ini dibangkitkan',
+    'source_request' => 'Permintaan: {form} #{n}',
+    'source_request_tip' => 'Penyerahan borang yang menjadi asal tiket ini dibangkitkan',
     'address_suggest' => [
         'service_desk' => 'Meja perkhidmatan',
         'service_desk_of' => 'Meja perkhidmatan {name}',
@@ -851,6 +858,19 @@ return [
         'unlinked_toast' => 'Dinyahpaut',
         'linked_toast' => 'Ditambah ke {name}',
     ],
+    'kb_articles' => [
+        'menu_item' => 'Artikel Pengetahuan',
+        'note_btn' => 'Artikel',
+        'search_placeholder' => 'Cari artikel Pengetahuan...',
+        'no_matches' => 'Tiada artikel yang sepadan.',
+        'linked_toast' => '{title} dipautkan',
+        'unlink_title' => 'Keluarkan artikel ini daripada tiket',
+        'unlink_confirm' => 'Keluarkan artikel ini daripada tiket? Artikel itu sendiri tidak diubah.',
+        'restricted' => 'Artikel yang anda tidak boleh buka',
+        'source_reply' => 'Dipautkan dalam balasan',
+        'source_note' => 'Dipautkan dalam nota',
+        'source_manual' => 'Dipautkan secara manual',
+    ],
     'domains' => [
         'menu_item' => 'Domain',
         'search_placeholder' => 'Taip untuk mencari domain…',
@@ -946,10 +966,8 @@ return [
         'crit_companies' => 'Syarikat',
         'crit_subject' => 'Subjek mengandungi',
         'crit_domains' => 'Domain e-mel pemohon',
-        'ph_subject' => 'tetapan semula kata laluan\\
-pekerja baharu',
-        'ph_domains' => 'example.com\\
-supplier.co.uk',
+        'ph_subject' => "tetapan semula kata laluan\\\npekerja baharu",
+        'ph_domains' => "example.com\\\nsupplier.co.uk",
         'help_subject' => 'Satu perkataan atau frasa setiap baris; mana-mana satu yang terdapat dalam subjek sepadan, tanpa mengira huruf besar atau kecil.',
         'help_domains' => 'Satu domain setiap baris; subdomainnya turut sepadan (example.com sepadan dengan mail.example.com).',
         'channel_email' => 'E-mel',
@@ -1485,9 +1503,7 @@ supplier.co.uk',
                 'subject_placeholder' => 'cth., Permintaan anda telah diterima',
                 'subject_help' => '[SDREF:...] ditambah secara automatik untuk pengebenangan balasan.',
                 'body' => 'Kandungan',
-                'body_placeholder' => 'Salam sejahtera [requester_name],
-
-Terima kasih kerana menghubungi kami...',
+                'body_placeholder' => "Salam sejahtera [requester_name],\n\nTerima kasih kerana menghubungi kami...",
                 'body_help' => '<strong>Sentiasa tersedia:</strong> [ticket_reference], [ticket_url], [ticket_subject], [ticket_status], [ticket_priority], [requester_name], [requester_first_name], [requester_email], [analyst_name], [analyst_email], [department_name], [created_date], [closed_date].<br><br><strong>Untuk e-mel kepada penganalisis:</strong><br>[assigned_analyst_name], [assigned_analyst_first_name], [assigned_analyst_email] &mdash; penganalisis yang tiket itu <em>ditugaskan</em> kepadanya.<br>[ticket_url_analyst] &mdash; pautan ke tiket di dalam peti masuk. Gunakan ini dan bukan [ticket_url], yang membuka paparan pelanggan sendiri dan memerlukan akaun portal.<br><br>&#9888; <strong>[analyst_name] tidak semestinya penganalisis yang ditugaskan.</strong> Ia memberikan <em>pemilik</em> tiket apabila ada yang ditetapkan, dan jika tiada ia kembali kepada penganalisis yang ditugaskan &mdash; di kebanyakan meja perkhidmatan, mereka ialah dua orang yang berbeza. Ia kod yang betul untuk memberitahu pelanggan siapa yang menguruskan mereka. Apabila e-mel itu ditujukan <em>kepada</em> penganalisis tentang kerja yang baru diberikan kepadanya, gunakan [assigned_analyst_name].<br><br><strong>Hanya pada pencetus tertentu:</strong><br>[note_text] &mdash; pada <strong>Nota dikongsi dengan pemohon</strong>, nota itu sendiri. Tinggalkan ia dan e-mel hanya menyatakan bahawa ada kemas kini.<br>[ticket_closed_message] &mdash; pada <strong>Tiket ditutup</strong>, nota sekali sahaja yang ditaip oleh penganalisis semasa menutup. Tambahkan ia dan mereka akan diminta menulis satu; tinggalkan ia dan mereka tidak akan diminta.<br><br>HTML disokong (cth. butang bergaya).',
                 'display_order' => 'Susunan paparan',
                 'active' => 'Aktif',
@@ -1920,6 +1936,13 @@ Terima kasih kerana menghubungi kami...',
             'ai_mode_deflect' => 'Hanya naikkan tiket jika dieskalasi (pesong)',
             'ai_offer_agent' => 'Benarkan pelawat meminta ejen langsung',
             'ai_offer_email' => 'Benarkan pelawat menaikkan tiket melalui e-mel (ringkasan + log sembang penuh dilampirkan)',
+            'ai_max_replies' => 'Jawapan AI sebelum menawarkan seseorang',
+            'ai_max_replies_help' => 'Selepas sebanyak ini jawapan, AI berhenti dan menawarkan seseorang sebagai ganti; apa sahaja yang pelawat tulis seterusnya akan menyerahkan mereka. 0 bermaksud tiada had (seperti sebelum ini). 3 sesuai untuk kebanyakan pasukan.',
+            'agent_name_mode' => 'Balasan penganalisis menunjukkan',
+            'agent_name_first' => 'Nama pertama mereka',
+            'agent_name_full' => 'Nama penuh mereka',
+            'agent_name_widget' => 'Nama widget',
+            'agent_name_help' => 'Balasan pertama juga memberitahu pelawat bahawa penganalisis telah menyertai sembang, dan selepas itu AI tidak berkata apa-apa lagi.',
         ],
         'oauth' => [
             'success_title' => 'Pengesahan berjaya!',
@@ -2076,11 +2099,7 @@ Terima kasih kerana menghubungi kami...',
             'renumber_summary' => '{changing} daripada {total} tiket akan dinomborkan semula. {skipped} sudah sepadan.',
             'renumber_next_after' => 'Tiket baharu seterusnya akan menjadi {number}.',
             'renumber_confirm_title' => 'Nomborkan semula setiap tiket?',
-            'renumber_confirm' => 'Ini menulis semula rujukan pada setiap tiket sedia ada.
-
-Rujukan lama terus berfungsi, jadi balasan kepada e-mel lama masih akan menemui tiket yang betul. Tetapi nombor yang telah ditulis oleh orang, diletakkan pada borang dan disimpan dalam hamparan mereka sendiri tidak akan lagi menjadi nombor yang dipaparkan dalam FreeITSM.
-
-Ini tidak boleh dibuat asal. Teruskan?',
+            'renumber_confirm' => "Ini menulis semula rujukan pada setiap tiket sedia ada.\n\nRujukan lama terus berfungsi, jadi balasan kepada e-mel lama masih akan menemui tiket yang betul. Tetapi nombor yang telah ditulis oleh orang, diletakkan pada borang dan disimpan dalam hamparan mereka sendiri tidak akan lagi menjadi nombor yang dipaparkan dalam FreeITSM.\n\nIni tidak boleh dibuat asal. Teruskan?",
         ],
         'general' => [
             'system_name' => 'Nama sistem',
@@ -2469,6 +2488,10 @@ Ini tidak boleh dibuat asal. Teruskan?',
             'company' => 'Syarikat',
             'company_none' => 'Tiada syarikat (tiket pergi ke triaj)',
             'company_new' => '+ Syarikat baharu...',
+            'acts_for' => 'Juga boleh membangkitkan permintaan untuk',
+            'acts_for_help' => 'Syarikat lain yang orang ini bangkitkan permintaan untuknya. Di portal, mereka memilih untuk syarikat mana sesuatu permintaan - syarikat mereka sendiri melainkan mereka memilih yang lain. Setiap tiket milik satu syarikat yang dipilih.',
+            'acts_for_add' => 'Tambah syarikat...',
+            'acts_for_remove' => 'Buang',
             'cost_centre' => 'Pusat kos',
             'cost_centre_none' => 'Tiada',
             'cost_centre_inactive' => 'tidak aktif',
@@ -2931,6 +2954,12 @@ Ini tidak boleh dibuat asal. Teruskan?',
         ],
     ],
     'help' => [
+        'kb_articles' => [
+            'title' => 'Artikel Pengetahuan dalam balasan dan nota',
+            'reply' => 'Dalam balasan, ikon folder di sebelah alamat dalam dialog <strong>Pautan</strong> menyemak imbas Pengetahuan. Ia hanya menyenaraikan artikel yang <strong>boleh dibaca oleh pemohon di portal</strong> - artikel pelanggan dan awam, dalam syarikat mereka - dan memasukkan alamat portal penuh, supaya pautan berfungsi apabila mereka membukanya daripada e-mel mereka. Artikel dalaman tidak pernah ditawarkan di situ.',
+            'note' => 'Dalam nota, <strong>Artikel</strong> di bawah kotak teks mencari artikel dan memasukkan tajuk serta alamatnya di tempat kursor berada: pada nota dalaman, mana-mana artikel yang anda boleh baca, dengan alamat Pengetahuan; pada nota yang dikongsi dengan pemohon, hanya yang boleh dibaca oleh mereka, dengan alamat portal.',
+            'links' => 'Apabila balasan dihantar atau nota disimpan, setiap artikel yang dipautkannya ditambah pada bar <strong>Pautan</strong> tiket, ditanda &#128216; - artikel yang anda buang daripada teks sebelum menghantar tidak ditambah. <strong>Pautkan ke&hellip; &rarr; Artikel Pengetahuan</strong> menambah satu secara manual (artikel yang menyelesaikannya), dan &times; mengeluarkannya. Artikel itu sendiri menunjukkan <em>Digunakan dalam N tiket</em>, dengan senarai tiket yang anda boleh buka.',
+        ],
         'case' => [
             'nav' => 'Laporan kes',
             'heading' => 'Laporan kes',
@@ -3014,6 +3043,12 @@ Ini tidak boleh dibuat asal. Teruskan?',
             'filter_body' => 'Butang <strong>Tapis</strong> (corong) mengecilkan folder dan senarai bersama-sama, walau bagaimana ia dikumpulkan. <strong>Saya</strong> hanya menunjukkan tiket yang ditugaskan kepada anda, dan <strong>Sembunyikan yang ditutup</strong> mengecualikan setiap tiket yang statusnya ditandakan sebagai ditutup. Semasa penapis dihidupkan, corong membawa titik dan label muncul di sebelah tajuk senarai, supaya anda sentiasa tahu anda tidak melihat semuanya. Apabila folder dikumpulkan mengikut <strong>Penganalisis</strong>, folder anda sendiri berada di atas sebagai <strong>Tiket saya</strong> sebagai gantinya. Carian mempunyai suis <strong>Termasuk tiket yang ditutup</strong> tersendiri, dihidupkan secara lalai, kerana carian biasanya memburu tiket lama. Kedua-dua pilihan disimpan untuk anda sahaja.',
             'row_name' => 'Setiap baris memaparkan rujukan tiket dan kemudian satu nama. Secara lalai, itu adalah <strong>orang yang menaikkan tiket</strong>, dan ia kekal sama sepanjang hayat tiket itu. Jika anda lebih suka melihat sesiapa yang menghantar mesej terkini &mdash; yang menjadi peti mel anda sendiri sebaik sahaja anda membalas &mdash; ubah <strong>Nama di sebelah nombor tiket</strong> di bawah <strong>Tetapan &rarr; Paparan baris</strong>, di mana anda juga boleh menyembunyikan nama dan hanya meninggalkan rujukan. Tab itu adalah tetapan anda sendiri: ia tidak mengubah apa-apa untuk sesiapa yang lain.',
             'tip' => 'Klik mana-mana tiket dalam senarai untuk memuatkannya dalam anak tetingkap bacaan. Dari sana anda boleh mengemas kini medan, menambah ulasan, membalas melalui e-mel atau melampirkan fail &mdash; semuanya tanpa beralih daripada peti masuk.',
+        ],
+        'known_error' => [
+            'heading' => 'Penyelesaian sementara ralat diketahui pada tiket',
+            'body' => 'Apabila tiket dipautkan ke masalah yang ditanda sebagai <strong>ralat diketahui</strong> dan mempunyai penyelesaian sementara yang ditulis, penyelesaian sementara itu dipaparkan dalam sepanduk berwarna amaran di atas perbualan - <em>Ralat diketahui PRB-…</em> dan tajuk masalah, kemudian penyelesaian sementara - supaya anda boleh menggunakannya tanpa membuka masalah. <strong>Buka masalah</strong> membuka masalah dalam tab baharu. Ia dipaparkan dalam anak tetingkap bacaan klasik dan dalam ruang kerja.',
+            'which' => 'Hanya untuk ralat diketahui dengan penyelesaian sementara: masalah yang tidak ditanda sebagai ralat diketahui, atau ralat diketahui yang penyelesaian sementaranya kosong, tidak memaparkan sepanduk. Hanya penganalisis yang boleh menggunakan Pengurusan Masalah melihatnya.',
+            'live' => 'Ia dibaca daripada masalah setiap kali tiket dibuka, jadi penyelesaian sementara yang diedit dipaparkan serta-merta. Menyahtanda <strong>Ralat diketahui</strong> pada masalah, atau menyahpaut masalah, menghilangkan sepanduk; menyelesaikan masalah itu sahaja tidak.',
         ],
         'live' => [
             'heading' => 'Kemas kini langsung',
@@ -3568,10 +3603,7 @@ Ini tidak boleh dibuat asal. Teruskan?',
             'ex1_tag' => 'zon waktu tunggal',
             'ex1_setup' => '<strong>Persediaan:</strong> Satu kalendar perniagaan dipanggil <em>UK Office</em> dengan zon waktu <code>Europe/London</code>, Isnin-Jumaat 09:00-17:00, tiada cuti. Keutamaan P2 mempunyai sasaran respons 1 jam dan sasaran resolusi 4 jam, kedua-duanya berjalan mengikut kalendar <em>UK Office</em>.',
             'ex1_scenario' => '<strong>Senario:</strong> Pengguna menaikkan tiket P2 pada <strong>16:30 UK pada hari Rabu</strong>.',
-            'ex1_timeline' => 'Rab 16:30 UK &mdash; <strong>tiket dicipta</strong>, jam respons bermula.
-Rab 17:00 UK &mdash; pejabat tutup, jam dijeda (30 minit digunakan daripada sasaran 60 minit).
-Kha 09:00 UK &mdash; pejabat buka, jam disambung semula.
-Kha 09:30 UK &mdash; penganalisis membalas. SLA respons dipenuhi tepat pada saat akhir (60 minit digunakan, sasaran 60 minit).',
+            'ex1_timeline' => "Rab 16:30 UK &mdash; <strong>tiket dicipta</strong>, jam respons bermula.\nRab 17:00 UK &mdash; pejabat tutup, jam dijeda (30 minit digunakan daripada sasaran 60 minit).\nKha 09:00 UK &mdash; pejabat buka, jam disambung semula.\nKha 09:30 UK &mdash; penganalisis membalas. SLA respons dipenuhi tepat pada saat akhir (60 minit digunakan, sasaran 60 minit).",
             'ex1_outro' => 'Jika penganalisis tidak membalas sehingga <strong>Khamis 10:00 UK</strong>, respons itu akan <strong>melanggar SLA sebanyak 30 minit</strong> (90 minit digunakan berbanding sasaran 60 minit &mdash; 30 daripada petang Rabu, 60 daripada pagi Khamis). Jam 1 jam itu hanya berdetik semasa waktu bekerja, tetapi tiket hujung hari tetap menghabiskan sebahagian besar bajetnya semalaman apabila pejabat dibuka semula &mdash; mudah bagi penganalisis yang tiba pada 09:00 untuk menyangka mereka mempunyai sejam penuh, sedangkan sebenarnya hanya 30 minit yang berbaki.',
             'ex2_heading' => 'Contoh 2: Tiket dinaikkan di UK, meja perkhidmatan di Estonia',
             'ex2_title' => 'Kes rentas zon waktu',
@@ -3597,12 +3629,7 @@ Kha 09:30 UK &mdash; penganalisis membalas. SLA respons dipenuhi tepat pada saat
             'ex3_tag' => 'jeda-jam',
             'ex3_setup' => '<strong>Persediaan:</strong> Keutamaan P3 dengan sasaran resolusi 8 jam bekerja, kalendar UK, status "Menunggu Pembekal" ditandakan <em>Jeda SLA</em>.',
             'ex3_scenario' => '<strong>Senario:</strong> Tiket dinaikkan Isnin 09:00 UK. Penganalisis meningkatkan kepada Microsoft pada Isnin 11:00 UK dan mengalihkan tiket ke "Menunggu Pembekal". Microsoft memberi respons pada Rabu 14:00 UK. Penganalisis melaksanakan pembaikan dan menutup tiket pada Khamis 10:00 UK.',
-            'ex3_timeline' => 'Isn 09:00 &mdash; tiket dicipta, jam resolusi berjalan.
-Isn 11:00 &mdash; dialihkan ke "Menunggu Pembekal", <strong>jam dijeda</strong> (2j digunakan).
-Rab 14:00 &mdash; dialihkan kembali ke "Sedang Dijalankan", <strong>jam disambung semula</strong>.
-Rab 17:00 &mdash; pejabat tutup (5j digunakan secara keseluruhan).
-Kha 09:00 &mdash; pejabat buka.
-Kha 10:00 &mdash; tiket ditutup (6j digunakan secara keseluruhan). <strong>SLA dipenuhi</strong> berbanding sasaran 8j.',
+            'ex3_timeline' => "Isn 09:00 &mdash; tiket dicipta, jam resolusi berjalan.\nIsn 11:00 &mdash; dialihkan ke \"Menunggu Pembekal\", <strong>jam dijeda</strong> (2j digunakan).\nRab 14:00 &mdash; dialihkan kembali ke \"Sedang Dijalankan\", <strong>jam disambung semula</strong>.\nRab 17:00 &mdash; pejabat tutup (5j digunakan secara keseluruhan).\nKha 09:00 &mdash; pejabat buka.\nKha 10:00 &mdash; tiket ditutup (6j digunakan secara keseluruhan). <strong>SLA dipenuhi</strong> berbanding sasaran 8j.",
             'ex3_outro' => 'Masa sebenar berlalu: ~3 hari. Masa SLA berlalu: 6 jam bekerja. Tanpa tanda status-jeda, SLA akan mengira keseluruhan 2 hari menunggu pembekal + jam bekerja, berjumlah ~18 jam bekerja &mdash; jauh melebihi had pelanggaran.',
         ],
         'trouble' => [

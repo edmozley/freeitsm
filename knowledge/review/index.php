@@ -30,7 +30,7 @@ $translationNamespaces = ['common', 'knowledge'];
     <title><?php echo htmlspecialchars(pageTitle('knowledge', t('knowledge.nav.review'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=29">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=97">
-    <link rel="stylesheet" href="../../assets/css/knowledge.css?v=36">
+    <link rel="stylesheet" href="../../assets/css/knowledge.css?v=42">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
     <script src="../../assets/js/tz.js?v=5"></script>
@@ -319,6 +319,10 @@ $translationNamespaces = ['common', 'knowledge'];
             <button class="filter-tab" data-filter="no_date" onclick="filterArticles('no_date')">
                 <?php echo htmlspecialchars(t('knowledge.review.tab_no_date')); ?> <span class="badge" id="countNoDate">0</span>
             </button>
+            <?php /* GH #468: articles readers said did not help, or reported as outdated */ ?>
+            <button class="filter-tab overdue" data-filter="feedback" onclick="filterArticles('feedback')">
+                <?php echo htmlspecialchars(t('knowledge.review.tab_feedback')); ?> <span class="badge" id="countFeedback">0</span>
+            </button>
         </div>
 
         <div id="reviewContent" class="review-content">
@@ -464,6 +468,7 @@ $translationNamespaces = ['common', 'knowledge'];
             document.getElementById('countOverdue').textContent = counts.overdue || 0;
             document.getElementById('countUpcoming').textContent = counts.upcoming || 0;
             document.getElementById('countNoDate').textContent = counts.no_date || 0;
+            document.getElementById('countFeedback').textContent = counts.feedback || 0;   // GH #468
         }
 
         function filterArticles(filter) {

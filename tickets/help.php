@@ -377,6 +377,12 @@ try {
 
                     <p class="help-note">Requesters can link equipment themselves when raising a ticket in the self-service portal, but only equipment assigned to <em>them</em>. Shared items &mdash; meeting room screens, printers, anything nobody holds &mdash; can only be attached by an analyst, so expect to add those yourself when a ticket describes one.</p>
 
+                    <?php /* GH #467: Knowledge articles in replies and notes, and on the ticket. */ ?>
+                    <h4><?php echo htmlspecialchars(t('tickets.help.kb_articles.title')); ?></h4>
+                    <p><?php echo t('tickets.help.kb_articles.reply'); ?></p>
+                    <p><?php echo t('tickets.help.kb_articles.note'); ?></p>
+                    <p><?php echo t('tickets.help.kb_articles.links'); ?></p>
+
                     <h4>Tasks that come out of a ticket</h4>
 
                     <p>Plenty of tickets lead to follow-up work &mdash; order the part, book the engineer, write it up afterwards. Choose <strong>Link to&hellip; &rarr; Task</strong> and that work becomes a task attached to the ticket, shown as a pill marked &#9744; while it is outstanding and &#9745; once it is done. A ticket can have as many tasks as it needs.</p>
@@ -406,6 +412,14 @@ try {
                     <p class="help-note">If a card says the record <strong>cannot be shown</strong>, that is the honest answer rather than a fault: it means the record is not one you have access to, or it is no longer there. FreeITSM deliberately gives the same answer to both, because saying which would tell you something about a record you are not entitled to see.</p>
 
                     <p class="help-note">The &times; on a task pill <strong>unlinks, it does not delete</strong>. The task carries on living in the Tasks module &mdash; it simply stops being connected to this ticket. Deleting a task is done from the task itself, where you can see what you are throwing away. And if you close a ticket that still has unfinished tasks, FreeITSM will say so and let you decide &mdash; it will not stop you, because the remaining work is often somebody else's now.</p>
+
+                    <?php /* PR #515: a linked known error's workaround above the conversation. */ ?>
+                    <h4 id="known-error-banner" style="margin-top: 24px;"><?php echo htmlspecialchars(t('tickets.help.known_error.heading')); ?></h4>
+                    <p><?php echo t('tickets.help.known_error.body'); ?></p>
+                    <ul>
+                        <li><?php echo t('tickets.help.known_error.which'); ?></li>
+                        <li><?php echo t('tickets.help.known_error.live'); ?></li>
+                    </ul>
 
                     <?php /* GH #267: live updates. */ ?>
                     <h4 id="live-updates" style="margin-top: 24px;"><?php echo htmlspecialchars(t('tickets.help.live.heading')); ?></h4>

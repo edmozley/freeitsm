@@ -2047,6 +2047,23 @@ body.module-read-only #fileUploadArea { display: none !important; }
 .link-incident-title { font-weight: 600; color: var(--text, #1a1a1a); font-size: var(--font-size-lg, 14px); }
 .link-incident-meta { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #6b7280); }
 
+/* ── Configuration items on a change (GH #509) ─────────────────────────────────── */
+.cm-ci-affected { margin-top: 10px; font-size: var(--font-size-md, 13px); }
+.cm-ci-affected summary { cursor: pointer; font-weight: 600; color: var(--text, #1a1a1a); }
+.cm-ci-class { margin: 6px 0 0 14px; color: var(--text-muted, #6b7280); }
+.cm-ci-class strong { color: var(--text, #1a1a1a); }
+.cm-ci-class a, .cm-ci-overlap a { color: var(--primary, #2563eb); text-decoration: none; }
+.cm-ci-class a:hover, .cm-ci-overlap a:hover { text-decoration: underline; }
+.cm-ci-note { margin-top: 10px; font-size: var(--font-size-md, 13px); color: var(--text-muted, #6b7280); }
+.cm-ci-overlap { margin: 8px 0; padding: 10px 12px; border: 1px solid var(--warning-border, #f0d9a8); border-radius: 8px;
+    background: var(--warning-bg, #fef3c7); color: var(--warning-text, #92400e); font-size: var(--font-size-md, 13px); }
+.cm-ci-overlap div { margin-top: 4px; }
+.cm-ci-add { margin-top: 10px; }
+.cm-ci-add input { width: 100%; max-width: 420px; padding: 7px 10px; border: 1px solid var(--border, #d1d5db); border-radius: 6px;
+    background: var(--surface, #fff); color: var(--text, #1a1a1a); font-size: var(--font-size-md, 13px); }
+.cm-ci-results { max-width: 420px; }
+.cm-ci-results:not(:empty) { margin-top: 4px; border: 1px solid var(--border-soft, #eee); border-radius: 8px; max-height: 280px; overflow-y: auto; }
+
 /* ── The changes list: labelled columns (Ed, 2026-11-20) ──────────────────────────
    Risk, Priority, Type and Status were four unlabelled pills; "MEDIUM" next to "Medium"
    was risk then priority. Now: a header row and aligned columns on a desktop, a small

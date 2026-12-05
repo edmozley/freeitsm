@@ -27,11 +27,16 @@ try {
 
     $sql = "SELECT p.id, p.problem_number, p.title, p.status_id, p.priority_id,
                    p.assigned_analyst_id, p.is_known_error, p.tenant_id,
-                   p.created_datetime, p.updated_datetime,
+                   p.created_datetime, p.updated_datetime, p.closed_datetime,
+                   (p.workaround IS NOT NULL AND p.workaround <> '') AS has_workaround,
+                   (p.root_cause IS NOT NULL AND p.root_cause <> '') AS has_root_cause,
                    s.name AS status_name, s.colour AS status_colour, s.is_closed,
                    pr.name AS priority_name, pr.colour AS priority_colour,
                    a.full_name AS assignee_name,
-                   (SELECT COUNT(*) FROM problem_tickets pt WHERE pt.problem_id = p.id) AS incident_count
+                   (SELECT COUNT(*) FROM problem_tickets pt WHERE pt.problem_id = p.id) AS incident_count,
+                   -- GH #514: the table's Change column - the changes linked to the problem.
+                   (SELECT GROUP_CONCAT(cr.change_id ORDER BY cr.change_id SEPARATOR ',') FROM change_relations cr
+                     WHERE cr.related_type = 'problem' AND cr.related_id = p.id) AS change_ids
             FROM problems p
             LEFT JOIN problem_statuses s ON s.id = p.status_id
             LEFT JOIN problem_priorities pr ON pr.id = p.priority_id

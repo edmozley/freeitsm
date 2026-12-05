@@ -133,7 +133,12 @@ function ticketOutboundSubject(string $subject, string $ticketNumber): string
         return '';
     }, $subject) ?? $subject;
     $subject = trim(preg_replace('/\s{2,}/u', ' ', $subject) ?? $subject);
-    if ($hasOurs) return mb_substr($subject, 0, 255);
+    if ($hasOurs) {
+        if (mb_strlen($subject) <= 255) return $subject;
+        // Too long: cutting at 255 could slice our reference off, so take it out
+        // (it is the only kind left) and let it be added back at the end below.
+        $subject = trim(preg_replace('/\s{2,}/u', ' ', preg_replace(TicketNumbering::REF_PATTERN, '', $subject)) ?? $subject);
+    }
     $room = 255 - mb_strlen($ref) - 1;
     $words = $room > 0 ? rtrim(mb_substr($subject, 0, $room)) : '';
     return $words === '' ? $ref : $words . ' ' . $ref;

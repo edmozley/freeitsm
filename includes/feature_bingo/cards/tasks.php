@@ -568,4 +568,40 @@ return [
         'link'     => 'system/api/',
         'check'    => ['rows', 'api_keys', "active = 1 AND permissions LIKE '%task_history%'"],
     ],
+    [
+        'id'       => 'tasks.links',   // GH #441
+        'module'   => 'tasks',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'Link tasks to each other',
+        'what'     => 'Relates to, waits for / blocks, duplicates, causes and cloned from, shown on both tasks; a card waiting for an open task is marked, and a setting can stop it being completed until that one is done.',
+        'why'      => 'How pieces of work depend on each other is on the board, not in somebody\'s head - and nothing gets closed while what it relies on is still open.',
+        'done'     => 'Two tasks have been linked.',
+        'link'     => 'tasks/',
+        'check'    => ['rows', 'task_links'],
+    ],
+    [
+        'id'       => 'tasks.boards',   // GH #441
+        'module'   => 'tasks',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'Several task boards',
+        'what'     => 'Save the board you have set up - its columns, My or All tasks, a tag, a project - under a name, for yourself, a team or everyone, and switch between boards from the left panel.',
+        'why'      => 'Quick status-only work and data-heavy work no longer share one crowded board, without splitting the tasks themselves.',
+        'done'     => 'A task board has been saved.',
+        'link'     => 'tasks/',
+        'check'    => ['rows', 'task_boards'],
+    ],
+    [
+        'id'       => 'tasks.clone',   // GH #441
+        'module'   => 'tasks',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'Clone a task',
+        'what'     => 'Right-click a task and Clone it: a fresh, open copy with its subtasks, tags and dates, linked "cloned from" the original.',
+        'why'      => 'Work that comes round again - the same steps, the same people - is set up in one click instead of retyped.',
+        'done'     => 'A task has been cloned.',
+        'link'     => 'tasks/',
+        'check'    => ['rows', 'task_links', "kind = 'clones'"],
+    ],
 ];

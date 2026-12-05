@@ -484,6 +484,13 @@ function apiV1PermissionCatalog(): array {
                 'delete' => 'Delete a form version (or a whole chain with its submissions)',
             ],
         ],
+        // GH #505 stage 2: the other system's report on an access change sent through a workflow.
+        'access_changes' => [
+            'label'   => 'Access changes',
+            'actions' => [
+                'update' => 'Report how an access change sent through a workflow went (done or failed) - POST /access-changes/{id}/result',
+            ],
+        ],
         'form_submissions' => [
             'label'   => 'Form submissions',
             'actions' => [

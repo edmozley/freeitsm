@@ -690,7 +690,8 @@ return [
                 'low_stock' => 'Stok menipis - saatnya memesan ulang',
             ],
             'knowledge' => [
-                'review_due' => 'Artikel pengetahuan perlu ditinjau',   // GH #469
+                'review_due' => 'Artikel pengetahuan perlu ditinjau',
+                'feedback' => 'Masukan untuk artikel milik Anda',
             ],
             'catalogue_request' => [
                 'awaiting' => 'Ada permintaan yang menunggu persetujuan Anda',
@@ -698,6 +699,15 @@ return [
             'backup' => [
                 'changed' => 'Pengaturan cadangan berubah',
                 'failed' => 'Pencadangan atau pemeriksaannya gagal',
+            ],
+            'storage' => [
+                'changed' => 'Tempat penyimpanan berkas telah berubah',
+            ],
+            'access' => [
+                'change_failed' => 'Perubahan akses gagal',
+            ],
+            'problem' => [
+                'resolved' => 'Masalah yang ditautkan ke tiket Anda telah diselesaikan',
             ],
             'hyperv' => [
                 'collector' => 'Collector Hyper-V memerlukan perhatian Anda',
@@ -765,7 +775,8 @@ return [
                 'low_stock' => 'Barang habis pakai turun ke titik pemesanan ulangnya (siapa yang diberi tahu dipilih di Aset -> Pengaturan -> Barang habis pakai)',
             ],
             'knowledge' => [
-                'review_due' => 'Artikel pengetahuan milik saya jatuh tempo atau terlambat untuk ditinjau (bila pengingat diaktifkan di Pengetahuan -> Pengaturan -> Tinjauan)',   // GH #469
+                'review_due' => 'Artikel pengetahuan milik saya jatuh tempo atau terlambat untuk ditinjau (bila pengingat diaktifkan di Pengetahuan -> Pengaturan -> Tinjauan)',
+                'feedback' => 'Pembaca menyatakan, dengan komentar, bahwa artikel milik saya tidak membantu, atau melaporkannya sebagai usang',
             ],
             'catalogue_request' => [
                 'awaiting' => 'Permintaan katalog mencapai langkah persetujuan yang saya putuskan (sebagai penyetuju, atau anggota tim penyetuju)',
@@ -773,6 +784,15 @@ return [
             'backup' => [
                 'changed' => 'Tujuan cadangan, frasa sandi cadangan, atau jadwal cadangan berubah (administrator dan pemegang izin Penyimpanan dan cadangan)',
                 'failed' => 'Pencadangan atau pemeriksaan cadangan gagal (administrator dan pemegang izin Penyimpanan dan cadangan)',
+            ],
+            'storage' => [
+                'changed' => 'Tempat penyimpanan berkas berubah, atau pemindahan antar lokasi penyimpanan dimulai atau selesai (administrator)',
+            ],
+            'access' => [
+                'change_failed' => 'Menambahkan seseorang ke grup, atau mengeluarkannya, gagal untuk layanan akses (orang yang mengelola layanan akses, dan yang memintanya)',
+            ],
+            'problem' => [
+                'resolved' => 'Sebuah masalah diselesaikan saat tiket terbuka yang saya kerjakan ditautkan ke masalah itu (sekali per masalah)',
             ],
             'hyperv' => [
                 'collector' => 'Collector Hyper-V berhenti melapor, atau penyimpanan sebuah cluster tidak dapat dibaca (orang yang mengelola koneksi Hyper-V)',

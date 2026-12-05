@@ -815,6 +815,9 @@ function renderChangeDetail() {
 
     // Linked incidents section
     html += renderLinkedIncidents(c);
+    // GH #509: the CIs it touches - filled in by loadChangeCis() once the view is drawn.
+    if (window.CHG_SHOW_CMDB) html += '<div class="linked-incidents-section" id="cmCisSection"></div>';
+    html += renderChangeAnnouncements(c);
 
     // Activity section (comments + audit trail)
     html += `
@@ -834,6 +837,7 @@ function renderChangeDetail() {
 
     document.getElementById('changeDetailContent').innerHTML = html;
     if (window.CHG_SHOW_PROJECTS && window.ProjectLinks) ProjectLinks.mount(document.getElementById('changeProjects'), { kind: 'change', id: c.id, base: window.CHG_BASE });
+    if (window.CHG_SHOW_CMDB) loadChangeCis();   // GH #509
 
     // Attached documents (discussion #76). Mounted, not re-pointed: this content
     // is rebuilt for every change, so the previous element is already gone.
@@ -893,6 +897,81 @@ function renderLinkedIncidents(c) {
             </table>
         </div>
     `;
+}
+
+/* ---------- Configuration items (GH #509) ---------- */
+
+/**
+ * The CIs this change touches, what else they could affect (their blast radius, shown
+ * only - Impact and the risk score stay the analyst's call), and other changes working
+ * on the same CIs in an overlapping window (a warning, never a block). From
+ * api/change-management/change_cis.php; refreshed after every link and unlink.
+ */
+async function loadChangeCis(data) {
+    const box = document.getElementById('cmCisSection');
+    if (!box || !currentChange) return;
+    const id = currentChange.id;
+    if (!data) {
+        try { data = await (await fetch(API_BASE + 'change_cis.php?change_id=' + id)).json(); } catch (e) { data = null; }
+    }
+    if (!currentChange || currentChange.id !== id) return;
+    const T = (k, p) => window.t('change-management.cis.' + k, p);
+    if (!data || !data.success || !data.ready) { box.innerHTML = data && data.success ? '<div class="link-incident-empty">' + escapeHtml(T('not_ready')) + '</div>' : ''; return; }
+    const cis = data.cis || [], affected = data.affected || [], overlaps = data.overlaps || [];
+    const canWrite = window.MODULE_LEVEL !== 'read';   // Read only (#180): no link or unlink
+    const ciRows = cis.map(o => `
+        <tr>
+            <td><a href="../cmdb/object.php?id=${Number(o.id)}" target="_blank" rel="noopener">${escapeHtml(o.name)}</a>${o.retired_datetime ? ' <span class="linked-ticket-type">' + escapeHtml(T('retired')) + '</span>' : ''}</td>
+            <td>${escapeHtml(o.class_name || '')}</td>
+            <td class="linked-incidents-actions">${canWrite ? `<button class="linked-incident-btn danger" onclick="unlinkChangeCi(${Number(o.id)})" title="${escapeHtml(window.t('change-management.detail.unlink'))}">${CM_UNLINK_SVG}</button>` : ''}</td>
+        </tr>`).join('') || `<tr class="linked-incidents-empty"><td colspan="3">${escapeHtml(T('none'))}</td></tr>`;
+    // Group what else is affected by class, as the request asked.
+    const byClass = {};
+    affected.forEach(a => { (byClass[a.class_name || '-'] = byClass[a.class_name || '-'] || []).push(a); });
+    const affectedHtml = affected.length ? `<details class="cm-ci-affected"><summary>${escapeHtml(T(affected.length === 1 ? 'could_affect_one' : 'could_affect', { n: affected.length }))}</summary>
+        ${Object.keys(byClass).sort().map(k => `<div class="cm-ci-class"><strong>${escapeHtml(k)}</strong>: ${byClass[k].map(a => `<a href="../cmdb/object.php?id=${Number(a.id)}" target="_blank" rel="noopener">${escapeHtml(a.name)}</a>`).join(', ')}</div>`).join('')}</details>`
+        : (cis.length ? `<div class="cm-ci-note">${escapeHtml(T('affects_nothing'))}</div>` : '');
+    const overlapHtml = overlaps.length ? `<div class="cm-ci-overlap">${escapeHtml(overlaps.length === 1 ? T('overlaps_one') : T('overlaps', { n: overlaps.length }))}
+        ${overlaps.map(o => `<div><a href="index.php?change_id=${Number(o.id)}" target="_blank" rel="noopener">${escapeHtml(o.title)}</a> &middot; ${escapeHtml(formatDateTime(o.work_start_datetime))} - ${escapeHtml(formatDateTime(o.work_end_datetime))}</div>`).join('')}</div>` : '';
+    box.innerHTML = `
+        <div class="linked-incidents-head">
+            <h3>${escapeHtml(T('heading'))} (${cis.length})</h3>
+        </div>
+        ${overlapHtml}
+        <table class="linked-incidents-table"><tbody>${ciRows}</tbody></table>
+        ${affectedHtml}
+        ${canWrite ? `<div class="cm-ci-add"><input type="text" id="cmCiSearch" placeholder="${escapeHtml(T('add_ph'))}" oninput="cmCiSearchDebounced()" autocomplete="off"><div id="cmCiResults" class="cm-ci-results"></div></div>` : ''}`;
+}
+
+let cmCiSearchTimer = null;
+function cmCiSearchDebounced() {
+    clearTimeout(cmCiSearchTimer);
+    cmCiSearchTimer = setTimeout(cmCiSearch, 250);
+}
+/** CIs matching the box (retired ones are not offered - search_objects.php leaves them out). */
+async function cmCiSearch() {
+    const q = (document.getElementById('cmCiSearch') || {}).value || '';
+    const out = document.getElementById('cmCiResults');
+    if (!out) return;
+    if (q.trim().length < 2) { out.innerHTML = ''; return; }
+    try {
+        const d = await (await fetch('../api/cmdb/search_objects.php?q=' + encodeURIComponent(q.trim()))).json();
+        const list = d.objects || d.results || [];
+        out.innerHTML = list.slice(0, 12).map(o => `<button type="button" class="link-incident-row" onclick="linkChangeCi(${Number(o.id)})">
+            <span class="link-incident-title">${escapeHtml(o.name)}</span><span class="link-incident-meta">${escapeHtml(o.class_name || '')}</span></button>`).join('')
+            || `<div class="link-incident-empty">${escapeHtml(window.t('change-management.cis.no_match'))}</div>`;
+    } catch (e) { out.innerHTML = ''; }
+}
+async function linkChangeCi(ciId) { await cmCiPost({ action: 'link', cmdb_object_id: ciId }); }
+async function unlinkChangeCi(ciId) { await cmCiPost({ action: 'unlink', cmdb_object_id: ciId }); }
+async function cmCiPost(body) {
+    if (!currentChange) return;
+    try {
+        const d = await (await fetch(API_BASE + 'change_cis.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(Object.assign({ change_id: currentChange.id }, body)) })).json();
+        if (!d.success) { showToast(d.error || window.t('change-management.cis.failed'), 'error'); return; }
+        loadChangeCis(d);
+    } catch (e) { showToast(window.t('change-management.cis.failed'), 'error'); }
 }
 
 let cmLinkIncidentSearchTimer = null;
@@ -959,6 +1038,118 @@ async function unlinkChangeIncident(ticketId) {
         showToast(window.t('change-management.toast.incident_unlinked'), 'success');
         viewChange(currentChange.id);
     } catch (e) { showToast(window.t('change-management.toast.unlink_failed'), 'error'); }
+}
+
+// ============ Planned maintenance on Service Status ============
+
+/**
+ * The change's announcements on Service Status and the Announce button. c.announcements
+ * is null for somebody who cannot open Service Status - then there is no section. Planned
+ * maintenance is not an incident until it starts; the server turns it into one at its
+ * start and resolves it at its end (includes/service_status_planned.php).
+ */
+function renderChangeAnnouncements(c) {
+    const a = c.announcements;
+    if (!a) return '';
+    const canWrite = window.MODULE_LEVEL !== 'read';
+    const T = (k, p) => window.t('change-management.announce.' + k, p);
+    const rows = (a.list || []).map(p => `
+        <tr>
+            <td>${escapeHtml(p.title)}</td>
+            <td>${escapeHtml(p.end ? T('when_range', { start: formatDateTime(p.start), end: formatDateTime(p.end) }) : T('when_open', { start: formatDateTime(p.start) }))}
+                <div class="linked-ticket-type">${escapeHtml((p.services || []).map(s => s.name + (s.impact ? ' (' + s.impact + ')' : '')).join(', '))}</div></td>
+            <td>${escapeHtml(T('state_' + p.state))}</td>
+            <td class="linked-incidents-actions">
+                ${canWrite && p.state === 'scheduled' ? `<button class="linked-incident-btn danger" onclick="withdrawAnnouncement(${p.id})" title="${escapeHtml(T('withdraw'))}" aria-label="${escapeHtml(T('withdraw'))}">${CM_UNLINK_SVG}</button>` : ''}
+            </td>
+        </tr>`).join('');
+    const body = rows || `<tr class="linked-incidents-empty"><td colspan="4">${escapeHtml(T('none'))}</td></tr>`;
+    return `
+        <div class="linked-incidents-section">
+            <div class="linked-incidents-head">
+                <h3>${escapeHtml(T('title'))} (${(a.list || []).length})</h3>
+                ${canWrite && (a.services || []).length ? `<button class="btn btn-secondary btn-sm" onclick="openAnnounceModal()">${escapeHtml(T('button'))}</button>` : ''}
+            </div>
+            <table class="linked-incidents-table">
+                <tbody>${body}</tbody>
+            </table>
+        </div>
+    `;
+}
+
+/**
+ * Adds a service-and-impact row to the announce dialog. The impact defaults by meaning, as
+ * on Service Status and in Projects: the most serious level that does not count as downtime
+ * and is not the all-clear - Maintenance on a stock install.
+ */
+function addAnnounceServiceRow(serviceId, impactId) {
+    const a = currentChange && currentChange.announcements;
+    if (!a) return;
+    const maint = (a.impacts || []).filter(l => !Number(l.counts_as_downtime) && !Number(l.is_default)).sort((x, y) => x.severity_order - y.severity_order)[0];
+    const pick = impactId || (maint && maint.id);
+    const row = document.createElement('div');
+    row.className = 'announce-service-row';
+    row.style.cssText = 'display:flex; gap:8px; margin-bottom:8px;';
+    row.innerHTML = '<select class="form-input announce-svc">' + a.services.map(s => '<option value="' + s.id + '"' + (String(s.id) === String(serviceId) ? ' selected' : '') + '>' + escapeHtml(s.name) + '</option>').join('') + '</select>'
+        + '<select class="form-input announce-impact">' + (a.impacts || []).map(l => '<option value="' + l.id + '"' + (String(l.id) === String(pick) ? ' selected' : '') + '>' + escapeHtml(l.name) + '</option>').join('') + '</select>'
+        + '<button type="button" class="linked-incident-btn danger" aria-label="' + escapeHtml(window.t('change-management.announce.remove_service')) + '">' + CM_UNLINK_SVG + '</button>';
+    row.querySelector('button').addEventListener('click', () => row.remove());
+    document.getElementById('announceServices').appendChild(row);
+}
+
+/** Opens the announce dialog with the change's title and outage window (the work window when there is none). */
+function openAnnounceModal() {
+    const c = currentChange;
+    if (!c || !c.announcements) return;
+    document.getElementById('announceTitle').value = c.title || '';
+    document.getElementById('announceStart').value = toDatetimeLocal(c.outage_start_datetime || c.work_start_datetime);
+    document.getElementById('announceEnd').value = toDatetimeLocal(c.outage_start_datetime ? c.outage_end_datetime : c.work_end_datetime);
+    document.getElementById('announceComment').value = '';
+    document.getElementById('announceServices').innerHTML = '';
+    addAnnounceServiceRow();
+    document.getElementById('announceModal').classList.add('active');
+}
+/** Closes the announce dialog. */
+function closeAnnounceModal() {
+    document.getElementById('announceModal').classList.remove('active');
+}
+
+/** Sends one action to announce.php; on success reloads the change, so the section and the history show it. */
+async function postAnnouncement(body) {
+    const res = await fetch(API_BASE + 'announce.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ change_id: currentChange.id }, body)) });
+    const data = await res.json();
+    if (!data.success) throw new Error(data.error || window.t('change-management.announce.failed'));
+    viewChange(currentChange.id);
+}
+
+/** Announces the maintenance on Service Status from the dialog. */
+async function saveAnnouncement() {
+    if (!currentChange) return;
+    const services = Array.from(document.querySelectorAll('#announceServices .announce-service-row')).map(r => ({
+        service_id: parseInt(r.querySelector('.announce-svc').value, 10), impact_level_id: parseInt(r.querySelector('.announce-impact').value, 10) }));
+    try {
+        await postAnnouncement({ action: 'announce', services: services,
+            title: document.getElementById('announceTitle').value.trim(), comment: document.getElementById('announceComment').value.trim(),
+            start: window.inputToUTC(document.getElementById('announceStart').value), end: window.inputToUTC(document.getElementById('announceEnd').value) });
+        closeAnnounceModal();
+        showToast(window.t('change-management.announce.saved'), 'success');
+    } catch (e) { showToast(e.message, 'error'); }
+}
+
+/** Asks, then withdraws an announcement that has not started. */
+async function withdrawAnnouncement(id) {
+    if (!currentChange || !currentChange.announcements) return;
+    const p = (currentChange.announcements.list || []).find(x => String(x.id) === String(id));
+    if (!p) return;
+    const T = (k, v) => window.t('change-management.announce.' + k, v);
+    const ok = window.showConfirm
+        ? await showConfirm({ title: T('withdraw_title'), message: T('withdraw_message', { name: p.title }), okLabel: T('withdraw'), okClass: 'danger' })
+        : confirm(T('withdraw_message', { name: p.title }));
+    if (!ok) return;
+    try {
+        await postAnnouncement({ action: 'withdraw', id: p.id });
+        showToast(T('withdrawn'), 'success');
+    } catch (e) { showToast(e.message, 'error'); }
 }
 
 /**
@@ -1143,6 +1334,10 @@ function renderActivityTimeline(timeline, container) {
                 description = `<strong>${escapeHtml(entry.field_name || 'CAB')}</strong>`;
                 if (entry.new_value) description += `: <span class="new-val">${escapeHtml(entry.new_value)}</span>`;
                 if (entry.old_value) description += ` <span class="old-val">(${escapeHtml(entry.old_value)})</span>`;
+            } else if (entry.action_type === 'announcement') {
+                description = entry.new_value
+                    ? `${escapeHtml(window.t('change-management.announce.timeline_announced'))} <span class="new-val">${escapeHtml(entry.new_value)}</span>`
+                    : `${escapeHtml(window.t('change-management.announce.timeline_withdrawn'))} <span class="old-val">${escapeHtml(entry.old_value || '')}</span>`;
             } else if (entry.field_name === 'Linked incident') {
                 description = entry.new_value
                     ? `${window.t('change-management.detail.linked_incident')} <span class="new-val">${escapeHtml(entry.new_value)}</span>`

@@ -28,8 +28,8 @@
     <ul>
         <li><strong>A problem opens an incident</strong>, titled with the host and the problem, at the priority you map its severity to.</li>
         <li><strong>The server is linked.</strong> If a CMDB item has the same name as the Zabbix host, the ticket is linked to it - and filed in that item's company.</li>
-        <li><strong>A repeat is not a second ticket.</strong> An update to the same problem - an acknowledgement, a comment - is added to the ticket's thread.</li>
-        <li><strong>A recovery resolves it.</strong> When the problem clears, a "recovered" message is added and the ticket is moved to Resolved (or whatever you choose).</li>
+        <li><strong>A repeat is not a second ticket.</strong> An update to the same problem - an acknowledgement, a comment - is added to the ticket's thread. That holds after the ticket is closed (it stays closed) or merged (it goes to the ticket it was merged into). Once the ticket is deleted, further alerts for that problem are only listed below.</li>
+        <li><strong>A recovery resolves it.</strong> When the problem clears, a "recovered" message is added and the ticket is moved to Resolved (or whatever you choose). A ticket somebody has already closed is left as it is, and a merged one's recovery goes to the ticket it was merged into.</li>
     </ul>
     <p>Every alert received is listed at the bottom of the Zabbix page, with what was done with it.</p>
     <p>
@@ -133,7 +133,8 @@
         <li><strong>"FreeITSM answered 403".</strong> The token in Zabbix does not match. Copy it again from the FreeITSM page - after <strong>New token</strong>, the old one stops working at once.</li>
         <li><strong>A problem arrives but its recovery never does.</strong> The action has no recovery operation.</li>
         <li><strong>Updates never reach the ticket.</strong> The action has no update operation - or the update was made by the very user the alerts go to. Zabbix never notifies the user who made an update, so send the alerts to a user of their own.</li>
+        <li><strong>An alert says "Not added".</strong> Its problem's ticket was deleted. FreeITSM does not raise a deleted ticket again, so further alerts for that problem - and its recovery, as "Recovery with no ticket" - are only listed. Restore the ticket from the trash if you want them on it again.</li>
         <li><strong>The ticket is not linked to the server.</strong> No CMDB item has the host's name (or its short name, without the domain) - or two companies both have one, in which case none is linked rather than the wrong one.</li>
-        <li><strong>The status did not change on recovery.</strong> Recent alerts says why - usually a closure rule (a mandatory field, a checklist) that a person has to satisfy.</li>
+        <li><strong>The status did not change on recovery.</strong> Recent alerts says why - usually a closure rule (a mandatory field, a checklist) that a person has to satisfy, or "the ticket was already closed".</li>
     </ul>
 </div>

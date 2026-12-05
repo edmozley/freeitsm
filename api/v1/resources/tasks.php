@@ -518,6 +518,62 @@ function apiTasksDelete(PDO $conn, array $apiKey, array $params, array $body): v
 // ---------------------------------------------------------------------------
 // Comments — create-only, like the UI
 // ---------------------------------------------------------------------------
+// ---------------------------------------------------------------------------
+// Links between tasks (GH #441) - GET/POST /tasks/{id}/links,
+// DELETE /tasks/{id}/links/{link_id} and /tasks/{id}/dependencies/{dependency_id}
+// (each listed link says which: via "link" or "dependency", with its id).
+// The rules are in includes/tasks/links.php; both tasks go through the key's
+// company gate (apiLoadTask), and the list leaves out tasks the key cannot reach.
+// ---------------------------------------------------------------------------
+function apiTaskLinksOut(PDO $conn, array $apiKey, int $taskId): array {
+    require_once dirname(__DIR__, 3) . '/includes/tasks/links.php';
+    $out = [];
+    foreach (taskLinksFor($conn, $taskId, (int)$apiKey['analyst_id']) as $l) {
+        if (!apiKeyCanAccessTenantRow($conn, $apiKey, 'tasks', $l['other']['id'])) continue;
+        [$via, $lid] = explode(':', $l['key']);
+        $out[] = ['id' => (int)$lid, 'via' => $via === 'dep' ? 'dependency' : 'link', 'kind' => $l['kind'], 'task' => $l['other']];
+    }
+    return $out;
+}
+function apiTaskLinksList(PDO $conn, array $apiKey, array $params, array $body): void {
+    apiLoadTask($conn, (int)$params[0], $apiKey);
+    apiRespond(apiTaskLinksOut($conn, $apiKey, (int)$params[0]));
+}
+function apiTaskLinksCreate(PDO $conn, array $apiKey, array $params, array $body): void {
+    require_once dirname(__DIR__, 3) . '/includes/tasks/links.php';
+    apiLoadTask($conn, (int)$params[0], $apiKey);
+    $other = (int)($body['task_id'] ?? 0);
+    if ($other <= 0) apiError(422, 'missing_field', "'task_id' (the other task) is required.");
+    apiLoadTask($conn, $other, $apiKey);
+    try {
+        taskLinkAdd($conn, ActorContext::fromApiKey($apiKey), (int)$params[0], $other, (string)($body['kind'] ?? ''));
+    } catch (ServiceError $e) { apiFailFromService($e); }
+    apiRespond(apiTaskLinksOut($conn, $apiKey, (int)$params[0]), 201);
+}
+function apiTaskLinksDelete(PDO $conn, array $apiKey, array $params, array $body): void {
+    require_once dirname(__DIR__, 3) . '/includes/tasks/links.php';
+    apiLoadTask($conn, (int)$params[0], $apiKey);
+    try {
+        taskLinkRemove($conn, ActorContext::fromApiKey($apiKey), (int)$params[0], ($params['via'] ?? 'link') . ':' . (int)$params[1]);
+    } catch (ServiceError $e) { apiFailFromService($e); }
+    apiRespond(apiTaskLinksOut($conn, $apiKey, (int)$params[0]));
+}
+
+/** POST /tasks/{id}/clone - a fresh copy with its subtasks, linked "cloned from" the original (GH #441). */
+function apiTasksClone(PDO $conn, array $apiKey, array $params, array $body): void {
+    apiLoadTask($conn, (int)$params[0], $apiKey);
+    try {
+        $res = TasksService::cloneTask($conn, ActorContext::fromApiKey($apiKey), (int)$params[0]);
+        apiRespond(apiSerializeTask($conn, apiLoadTask($conn, $res['id'])), 201);
+    } catch (ServiceError $e) { apiFailFromService($e); }
+}
+
+/** DELETE /tasks/{id}/dependencies/{dependency_id} - a "waits for / blocks" link. */
+function apiTaskDependencyDelete(PDO $conn, array $apiKey, array $params, array $body): void {
+    $params['via'] = 'dep';
+    apiTaskLinksDelete($conn, $apiKey, $params, $body);
+}
+
 function apiTaskCommentsList(PDO $conn, array $apiKey, array $params, array $body): void {
     // Child read: comments are addressed by task id, so they need the task's gate.
     apiLoadTask($conn, $params[0], $apiKey);

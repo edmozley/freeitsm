@@ -29,7 +29,7 @@ function selfServiceTicketTenant(PDO $conn, int $userId, ?int $wanted = null): ?
     if ($t !== false && $t !== null) {
         $own = (int)$t;
         if ($wanted !== null && $wanted !== $own) {
-            foreach (selfServiceRaiseWithCompanies($conn, $own) as $c) {
+            foreach (selfServiceRaiseWithCompanies($conn, $own, $userId) as $c) {
                 if ($c['id'] === $wanted) return $wanted;
             }
         }

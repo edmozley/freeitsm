@@ -169,6 +169,7 @@ function apiKnowledgePurgeExpired(PDO $conn): void {
             $placeholders = implode(',', array_fill(0, count($idList), '?'));
             $conn->prepare("DELETE FROM knowledge_article_versions WHERE article_id IN ($placeholders)")->execute($idList);
             $conn->prepare("DELETE FROM knowledge_article_tags WHERE article_id IN ($placeholders)")->execute($idList);
+            try { $conn->prepare("DELETE FROM ticket_knowledge_articles WHERE article_id IN ($placeholders)")->execute($idList); } catch (PDOException $e) { if ((string)$e->getCode() !== '42S02') throw $e; }   // GH #467
             $conn->prepare("DELETE FROM knowledge_articles WHERE id IN ($placeholders)")->execute($idList);
             $conn->exec("DELETE FROM knowledge_tags WHERE id NOT IN (SELECT DISTINCT tag_id FROM knowledge_article_tags)");
         }

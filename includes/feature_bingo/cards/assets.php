@@ -334,6 +334,19 @@ return [
         'check'    => ['setting', 'intune_type_map', 'nonempty'],
     ],
     [
+        // GH #512: '' (all three ticked) is no filter, so "set" means a filter is on.
+        'id'       => 'assets.intune_device_filter',
+        'module'   => 'assets',
+        'tier'     => 'extra',
+        'category' => 'integrations',
+        'title'    => 'Only company devices from Intune',
+        'what'     => 'Devices to import on the Intune Import page: untick Personal and only company-owned devices become assets - phones and tablets people own themselves stay out.',
+        'why'      => 'An Intune tenant holds every enrolled device, BYOD phones included, and they do not belong in your asset register. Devices imported before are kept and listed on Maintenance to check, never deleted.',
+        'done'     => 'The Intune import leaves at least one kind of device out.',
+        'link'     => 'system/integrations/microsoft365/intune_import.php?tab=devices',
+        'check'    => ['setting', 'intune_device_owners', 'nonempty'],
+    ],
+    [
         'id'       => 'assets.intune_batch_size',
         'module'   => 'assets',
         'tier'     => 'extra',

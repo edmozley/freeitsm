@@ -16,6 +16,13 @@ let currentArticle = null;
 let articleEditor = null;
 let searchTimeout = null;
 let activeTagFilters = [];
+// GH #477: a search or tag filter is a question about the whole knowledge base - its
+// answer is a ranked list, not a pruned tree. The words to highlight come from the server.
+let kbQueryActive = false;
+// GH #480: the Start view is showing (not a folder, not a search).
+let kbStartActive = false;
+const KB_OPEN_AT_KEY = 'knowledge_open_at';   // 'start' | '' (Home - today's behaviour)
+let kbSearchTerms = [];
 let isRecycleBinView = false;
 
 // Folders. `activeFolder` is '' for every article, 'root' for the ones filed
@@ -47,6 +54,12 @@ document.addEventListener('DOMContentLoaded', function() {
         audienceSel.addEventListener('change', updateAudienceHint);
         updateAudienceHint();
     }
+    // GH #480: open at Start if this analyst chose it - not when a link names an article or folder.
+    (async () => {
+        const p = new URLSearchParams(window.location.search);
+        if (p.get('article') || p.get('id') || p.get('folder') || p.get('askai')) return;
+        if (await kbGetOpenAt() === 'start') kbShowStart();
+    })();
     initTinyMCE();
     initTagInput();
     initSidebarResize();
@@ -1112,7 +1125,11 @@ function renderFolderTree(rootCount) {
     // "All articles" is the no-filter state, not a folder — hence value ''. It
     // IS a drop target though: dropping here means "take it out of its folder",
     // which is the only way back to the top level without opening the editor.
-    let html = `<div class="kb-folder${activeFolder === '' ? ' active' : ''}" data-folder=""
+    // GH #480: Start, above Home - search, recent changes, mine, drafts, most read, pinned.
+    let html = `<div class="kb-folder kb-start-row${kbStartActive ? ' active' : ''}">
+                    <span class="kb-folder-name" onclick="kbShowStart()">⭐ ${escapeHtml(window.t('knowledge.start.nav'))}</span>
+                 </div>`;
+    html += `<div class="kb-folder${activeFolder === '' && !kbStartActive ? ' active' : ''}" data-folder=""
                      ondragover="kbDragOver(event)" ondragleave="kbDragLeave(event)" ondrop="kbDrop(event, null)">
                     <span class="kb-folder-name" onclick="selectFolder('')">${escapeHtml(window.t('knowledge.folders.root'))}</span>
                     <span class="kb-folder-count">${rootCount + kbFolders.reduce((n, f) => n + f.article_count, 0)}</span>
@@ -1191,6 +1208,8 @@ function goUpOneLevel() {
 
 /** Selects a folder and updates the URL; folder-scoped layouts reload their contents. */
 function selectFolder(value, revealInTree = false) {
+    // GH #480: leaving Start - the tree's "just highlight" shortcut below would keep it on screen.
+    if (kbStartActive) { kbStartActive = false; kbListNeedsReload = true; }
     activeFolder = String(value);
     // GH #464: a folder inside a folded branch of the Tree layout has no row - unfold the branch.
     const unfolded = kbLayout === 'tree' && kbTreeExpandTo(activeFolder);
@@ -2074,8 +2093,11 @@ async function loadTags() {
 // Load articles
 async function loadArticles(search = '', tagIds = []) {
     if (isRecycleBinView) return;
+    // GH #480: a search or a tag filter leaves Start; a plain reload (after a save, the
+    // tree's second fetch at start-up) keeps it - renderArticleList() leaves Start alone.
+    if (kbStartActive && (search || tagIds.length)) { kbStartActive = false; renderFolderTree(kbRootArticleCount); }
     const articleList = document.getElementById('articleList');
-    articleList.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+    if (!kbStartActive) articleList.innerHTML = '<div class="loading"><div class="spinner"></div></div>';   // GH #480: never over Start
 
     try {
         let url = API_BASE + 'knowledge_articles.php?';
@@ -2127,6 +2149,8 @@ async function loadArticles(search = '', tagIds = []) {
         if (data.success) {
             articles = data.articles;
             kbArticlesLoaded = true;
+            kbQueryActive = !!search || tagIds.length > 0;   // GH #477
+            kbSearchTerms = data.terms || [];
             renderArticleList();
         } else {
             articleList.innerHTML = '<div class="no-results">' + escapeHtml(window.t('knowledge.list.error_loading')) + '</div>';
@@ -2581,6 +2605,7 @@ function renderArticleList() {
         return;
     }
 
+    if (kbStartActive) return;   // GH #480: the Start view owns the pane until you leave it
     countEl.textContent = window.t(articles.length === 1 ? 'knowledge.list.count_one' : 'knowledge.list.count', { count: articles.length });
     renderBreadcrumb();
 
@@ -2592,6 +2617,13 @@ function renderArticleList() {
     // HIGHLIGHT is a class applied afterwards - so without this, changing view
     // or searching left the ticks on and the highlighting off, which reads as a
     // half-selected list.
+    // GH #477: searching or filtering by tag shows the same result list in every layout.
+    if (kbQueryActive) {
+        container.className = 'article-list kb-layout-results';
+        container.innerHTML = kbRenderResults();
+        kbRenderSelection();
+        return;
+    }
     if (kbLayout === 'tree') {
         container.innerHTML = renderTreeLayout();
         kbRenderSelection();
@@ -2661,6 +2693,257 @@ function renderArticleList() {
     kbRenderSelection();
 }
 
+/**
+ * GH #477: the answer to a search or a tag filter - one row per article, best match
+ * first (the server ranks: title hits above body hits), each with its folder path,
+ * tags, date and the text around the hit with the words highlighted. The active
+ * tags are chips that can be removed; tags and words combine.
+ */
+function kbRenderResults() {
+    const chips = activeTagFilters.map(id => {
+        const tg = tags.find(t => Number(t.id) === Number(id));
+        return `<span class="kb-filter-chip">🏷 ${escapeHtml(tg ? tg.name : String(id))}
+            <button type="button" onclick="toggleTagFilter(${Number(id)})" title="${escapeHtml(window.t('knowledge.results.remove_tag'))}" aria-label="${escapeHtml(window.t('knowledge.results.remove_tag'))}">&times;</button></span>`;
+    }).join('');
+    const head = chips ? `<div class="kb-filter-chips">${chips}</div>` : '';
+    if (!articles.length) {
+        return head + `<div class="no-results">${escapeHtml(window.t('knowledge.results.none'))}</div>`;
+    }
+    return head + articles.map(article => `
+        <div class="kb-result article-card" onclick="kbRowClick(event, ${article.id})" data-article="${article.id}"
+             oncontextmenu="kbContextMenu(event, 'article', ${article.id}, ${jsAttr(article.title)})">
+            ${kbSelectBox(article.id)}
+            <div class="kb-result-title">${kbMark(article.title)}${Number(article.is_published) === 0 ? ' <span class="kb-draft-badge">' + escapeHtml(window.t('knowledge.detail.draft')) + '</span>' : ''}${kbStateBadges(article)}</div>
+            <div class="kb-result-meta">${kbFolderLabel(article, true)}<span class="kb-card-date">${formatDate(article.modified_datetime)}</span></div>
+            <div class="kb-result-excerpt">${kbMark(article.excerpt || article.preview || '')}</div>
+            <div class="article-card-tags">${renderCardTags(article)}</div>
+        </div>`).join('');
+}
+
+/**
+ * Escape text and wrap the search words in <mark>. Split on the RAW text and escape
+ * each piece - marking already-escaped HTML could cut through an entity (&amp;).
+ */
+function kbMark(text) {
+    text = String(text == null ? '' : text);
+    const words = (kbSearchTerms || []).map(w => String(w).replace(/\*+$/, '')).filter(w => w.length > 1);
+    if (!words.length) return escapeHtml(text);
+    const re = new RegExp('(' + words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'giu');
+    return text.split(re).map((part, i) => i % 2 ? '<mark class="kb-hit">' + escapeHtml(part) + '</mark>' : escapeHtml(part)).join('');
+}
+
+
+/**
+ * GH #477: an article opened from search results shows the search words highlighted,
+ * with a button above the text to hide (and show) them again. Text nodes only, so no
+ * markup is touched; run again after every render.
+ */
+let kbHighlightOn = true;
+function kbHighlightArticle() {
+    const body = document.querySelector('#articleContent .article-content-body');
+    if (!body) return;
+    body.querySelectorAll('mark.kb-hit').forEach(m => m.replaceWith(document.createTextNode(m.textContent)));
+    body.normalize();
+    const old = document.getElementById('kbHitToggle');
+    if (old) old.remove();
+    const words = (kbSearchTerms || []).map(w => String(w).replace(/\*+$/, '')).filter(w => w.length > 1);
+    if (!kbQueryActive || !words.length) return;
+    if (kbHighlightOn) {
+        const re = new RegExp('(' + words.map(w => w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')', 'giu');
+        const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT);
+        const nodes = [];
+        // TRAP: a /g regex keeps lastIndex between test() calls - reset it per node or matches are skipped.
+        while (walker.nextNode()) { re.lastIndex = 0; if (re.test(walker.currentNode.nodeValue)) nodes.push(walker.currentNode); }
+        nodes.forEach(node => {
+            re.lastIndex = 0;
+            const frag = document.createDocumentFragment();
+            node.nodeValue.split(re).forEach((part, i) => {
+                if (!part) return;
+                if (i % 2) { const m = document.createElement('mark'); m.className = 'kb-hit'; m.textContent = part; frag.appendChild(m); }
+                else frag.appendChild(document.createTextNode(part));
+            });
+            node.replaceWith(frag);
+        });
+    }
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.id = 'kbHitToggle';
+    btn.className = 'kb-hit-toggle';
+    btn.textContent = window.t(kbHighlightOn ? 'knowledge.results.hide_highlights' : 'knowledge.results.show_highlights');
+    btn.onclick = () => { kbHighlightOn = !kbHighlightOn; kbHighlightArticle(); };
+    body.before(btn);
+}
+
+
+/**
+ * GH #480: the Start view - what an analyst usually wants first: a search box, the
+ * articles changed lately, my articles (reviews due first), my drafts, the most
+ * read in 30 days and my pinned articles. Every list comes from
+ * api/knowledge/knowledge_start.php, which applies the same visibility clause as
+ * the article list. "Open Knowledge here" is each analyst's own preference
+ * (knowledge_open_at); unset, Knowledge opens at Home as before.
+ */
+async function kbShowStart() {
+    kbStartActive = true;
+    if (document.getElementById('articleDetailView').style.display === 'block') showView('list');
+    const box = document.getElementById('articleSearch');
+    if (box) box.value = '';
+    activeTagFilters = [];
+    renderTagFilters();
+    renderFolderTree(kbRootArticleCount);
+    const container = document.getElementById('articleList');
+    container.className = 'article-list kb-start';
+    container.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+    const countEl = document.getElementById('articleCount');
+    if (countEl) countEl.textContent = '';
+    let d = null;
+    try { d = await (await fetch(API_BASE + 'knowledge_start.php')).json(); } catch (e) { d = null; }
+    if (!kbStartActive) return;   // left Start while it loaded
+    if (!d || !d.success) {
+        container.innerHTML = '<div class="no-results">' + escapeHtml(window.t('knowledge.start.failed')) + '</div>';
+        return;
+    }
+    const openAt = await kbGetOpenAt();
+    const row = (a, extra) => `<a href="#" class="kb-start-item" onclick="event.preventDefault();viewArticle(${Number(a.id)})">
+            <span class="kb-start-title">${escapeHtml(a.title)}${Number(a.is_published) === 0 ? ' <span class="kb-draft-badge">' + escapeHtml(window.t('knowledge.detail.draft')) + '</span>' : ''}${kbStateBadges(a)}</span>
+            <span class="kb-start-meta">${extra || formatDate(a.modified_datetime)}</span></a>`;
+    const section = (key, items, extra) => `<section class="kb-start-section">
+            <h3>${escapeHtml(window.t('knowledge.start.' + key))}</h3>
+            ${items.length ? items.map(a => row(a, extra ? extra(a) : '')).join('') : '<div class="kb-start-empty">' + escapeHtml(window.t('knowledge.start.' + key + '_none')) + '</div>'}
+        </section>`;
+    container.innerHTML = `
+        <div class="kb-start-search">
+            <input type="search" id="kbStartSearch" placeholder="${escapeHtml(window.t('knowledge.start.search_ph'))}"
+                   onkeydown="if (event.key === 'Enter') { document.getElementById('articleSearch').value = this.value; debounceSearch({ key: 'Enter' }); }">
+        </div>
+        <div class="kb-start-grid">
+            ${section('pinned', d.pinned || [])}
+            ${section('mine', d.mine || [])}
+            ${section('recent', d.recent || [])}
+            ${section('most_read', d.most_read || [], a => window.t('knowledge.start.reads', { n: a.read_count }))}
+            ${section('drafts', d.drafts || [])}
+        </div>
+        <label class="kb-start-pref"><input type="checkbox" id="kbOpenAtStart" ${openAt === 'start' ? 'checked' : ''}
+               onchange="kbSetOpenAt(this.checked ? 'start' : '')"> ${escapeHtml(window.t('knowledge.start.open_here'))}</label>`;
+    const input = document.getElementById('kbStartSearch');
+    if (input) input.focus();
+}
+
+/** The analyst's own "open Knowledge at" preference: 'start' or '' (Home). */
+async function kbGetOpenAt() {
+    try {
+        const d = await (await fetch('../api/system/get_user_preference.php?key=' + encodeURIComponent(KB_OPEN_AT_KEY), { credentials: 'same-origin' })).json();
+        return d.success && d.value === 'start' ? 'start' : '';
+    } catch (e) { return ''; }
+}
+
+function kbSetOpenAt(value) {
+    fetch('../api/system/set_user_preference.php', {
+        method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: KB_OPEN_AT_KEY, value: value })
+    }).then(r => r.json()).then(d => showToast(window.t(d.success ? 'knowledge.start.pref_saved' : 'knowledge.toast.load_failed'), d.success ? 'success' : 'error'))
+      .catch(() => showToast(window.t('knowledge.toast.load_failed'), 'error'));
+}
+
+/** GH #480: Pin / Unpin in the open article's More menu - my own list, nobody else's. */
+async function kbRefreshPinItem() {
+    const item = document.getElementById('kbArticlePinBtn');
+    if (!item || !currentArticle) return;
+    item.dataset.pinned = '';
+    try {
+        const d = await (await fetch(API_BASE + 'knowledge_pin.php?article_id=' + Number(currentArticle.id))).json();
+        if (!d.success) { item.style.display = 'none'; return; }
+        item.dataset.pinned = d.pinned ? '1' : '';
+        item.querySelector('.kb-pin-label').textContent = window.t(d.pinned ? 'knowledge.start.unpin' : 'knowledge.start.pin');
+        item.style.display = '';
+    } catch (e) { item.style.display = 'none'; }
+}
+
+async function kbTogglePin() {
+    const item = document.getElementById('kbArticlePinBtn');
+    if (!item || !currentArticle) return;
+    const want = item.dataset.pinned !== '1';
+    try {
+        const d = await (await fetch(API_BASE + 'knowledge_pin.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ article_id: Number(currentArticle.id), pinned: want }) })).json();
+        if (!d.success) { showToast(d.error || window.t('knowledge.toast.load_failed'), 'error'); return; }
+        showToast(window.t(d.pinned ? 'knowledge.start.pinned_toast' : 'knowledge.start.unpinned_toast'), 'success');
+    } catch (e) { showToast(window.t('knowledge.toast.load_failed'), 'error'); }
+    kbRefreshPinItem();
+}
+
+
+/**
+ * GH #468: "Was this helpful?" at the end of an article, "Report as outdated", and -
+ * for analysts only - the comments readers left, which the article's owner (or a
+ * Knowledge manager) can mark resolved. api/knowledge/article_feedback.php.
+ */
+async function kbLoadFeedback(data) {
+    const box = document.getElementById('kbFeedback');
+    if (!box || !currentArticle) return;
+    const articleId = Number(currentArticle.id);
+    if (!data) {
+        try { data = await (await fetch(API_BASE + 'article_feedback.php?article_id=' + articleId)).json(); } catch (e) { data = null; }
+    }
+    if (!currentArticle || Number(currentArticle.id) !== articleId) return;   // moved on while it loaded
+    if (!data || !data.success || !data.ready) { box.innerHTML = ''; return; }
+    const T = (k, p) => window.t('knowledge.feedback.' + k, p);
+    const mine = data.mine;
+    const comments = (data.comments || []).map(c => `
+        <li class="kb-fb-comment${c.resolved_datetime ? ' resolved' : ''}">
+            <span class="kb-fb-kind">${escapeHtml(T(c.kind === 'outdated' ? 'kind_outdated' : 'kind_no'))}</span>
+            <span class="kb-fb-text">${escapeHtml(c.comment)}</span>
+            <span class="kb-fb-meta">${escapeHtml(c.who || T('someone'))}${c.who_kind === 'portal' ? ' (' + escapeHtml(T('portal')) + ')' : ''} · ${formatDate(c.updated_datetime)}${c.resolved_datetime ? ' · ' + escapeHtml(T('resolved_by', { name: c.resolved_by || '' })) : ''}</span>
+            ${data.can_resolve ? `<button type="button" class="kb-fb-resolve" onclick="kbFeedbackPost({ action: 'resolve', feedback_id: ${Number(c.id)}, resolved: ${c.resolved_datetime ? 'false' : 'true'} })">${escapeHtml(T(c.resolved_datetime ? 'reopen' : 'resolve'))}</button>` : ''}
+        </li>`).join('');
+    box.innerHTML = `
+        <div class="kb-fb-vote">
+            <span>${escapeHtml(T('question'))}</span>
+            <button type="button" class="kb-fb-btn${mine && mine.helpful ? ' on' : ''}" onclick="kbFeedbackPost({ action: 'vote', helpful: true })">${escapeHtml(T('yes'))}</button>
+            <button type="button" class="kb-fb-btn${mine && !mine.helpful ? ' on' : ''}" onclick="kbFeedbackNo()">${escapeHtml(T('no'))}</button>
+            <span class="kb-fb-count">${escapeHtml(T('counts', { yes: data.yes, no: data.no }))}</span>
+            <button type="button" class="kb-fb-link" onclick="kbFeedbackOutdated()">${escapeHtml(T('report'))}</button>
+        </div>
+        <div class="kb-fb-form" id="kbFbForm" hidden>
+            <textarea id="kbFbText" rows="2" placeholder=""></textarea>
+            <button type="button" class="btn btn-primary btn-sm" id="kbFbSend"></button>
+        </div>
+        ${comments ? `<details class="kb-fb-list"${data.open ? ' open' : ''}><summary>${escapeHtml(T('comments', { n: data.comments.length, open: data.open }))}</summary><ul>${comments}</ul></details>` : ''}`;
+}
+
+/** Open the comment box for a No (optional comment) or an outdated report (comment needed). */
+function kbFeedbackForm(kind) {
+    const form = document.getElementById('kbFbForm');
+    const text = document.getElementById('kbFbText');
+    const send = document.getElementById('kbFbSend');
+    if (!form) return;
+    form.hidden = false;
+    text.value = '';
+    text.placeholder = window.t(kind === 'outdated' ? 'knowledge.feedback.outdated_ph' : 'knowledge.feedback.no_ph');
+    send.textContent = window.t('knowledge.feedback.send');
+    send.onclick = () => kind === 'outdated'
+        ? kbFeedbackPost({ action: 'outdated', comment: text.value })
+        : kbFeedbackPost({ action: 'vote', helpful: false, comment: text.value });
+    text.focus();
+}
+function kbFeedbackNo() { kbFeedbackForm('no'); }
+function kbFeedbackOutdated() { kbFeedbackForm('outdated'); }
+
+async function kbFeedbackPost(body) {
+    if (!currentArticle) return;
+    if (body.action === 'outdated' && !String(body.comment || '').trim()) {
+        showToast(window.t('knowledge.feedback.outdated_need'), 'error');
+        return;
+    }
+    try {
+        const d = await (await fetch(API_BASE + 'article_feedback.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(Object.assign({ article_id: Number(currentArticle.id) }, body)) })).json();
+        if (!d.success) { showToast(d.error || window.t('knowledge.toast.load_failed'), 'error'); return; }
+        if (body.action !== 'resolve') showToast(window.t(body.action === 'outdated' ? 'knowledge.feedback.reported' : 'knowledge.feedback.thanks'), 'success');
+        kbLoadFeedback(d);
+    } catch (e) { showToast(window.t('knowledge.toast.load_failed'), 'error'); }
+}
+
 // Debounced search
 let kbSearchedFor = '';
 function debounceSearch(e) {
@@ -2680,6 +2963,32 @@ function debounceSearch(e) {
 }
 
 // View article detail
+/**
+ * GH #467: "Used in N tickets" under an article - every ticket a reply or note
+ * linked it in, or that was linked to it by hand. The count is every ticket; the
+ * list only the ones this analyst may open (api/knowledge/article_tickets.php).
+ * Nothing is drawn while no ticket has used it.
+ */
+async function kbLoadTickets() {
+    const box = document.getElementById('kbTickets');
+    if (!box || !currentArticle) return;
+    const articleId = currentArticle.id;
+    let data = null;
+    try { data = await (await fetch(API_BASE + 'article_tickets.php?id=' + articleId)).json(); } catch (e) { data = null; }
+    if (!currentArticle || currentArticle.id !== articleId) return;
+    if (!data || !data.success || !data.total) { box.innerHTML = ''; return; }
+    const T = (k, p) => window.t('knowledge.tickets.' + k, p);
+    const head = escapeHtml(T(data.total === 1 ? 'used_one' : 'used_many', { n: data.total }));
+    const list = data.tickets || [];
+    const rows = list.map(tk => `<li><a href="../tickets/?ticket_id=${Number(tk.id)}" target="_blank" rel="noopener">${escapeHtml(tk.ticket_number || ('#' + tk.id))}</a>
+        <span class="kb-tickets-subject">${escapeHtml(tk.subject || '')}</span>
+        <span class="kb-tickets-meta">${escapeHtml(tk.status || '')} &middot; ${escapeHtml(T('source_' + (tk.source || 'manual')))}</span></li>`).join('');
+    const hidden = data.total - list.length;
+    box.innerHTML = list.length
+        ? `<details><summary>${head}</summary><ul class="kb-tickets-list">${rows}</ul>${hidden > 0 ? `<p class="kb-tickets-note">${escapeHtml(T('not_shown', { n: hidden }))}</p>` : ''}</details>`
+        : `<p class="kb-tickets-head">${head}</p>`;
+}
+
 async function viewArticle(articleId) {
     try {
         const response = await fetch(`${API_BASE}knowledge_article.php?id=${articleId}`);
@@ -2785,12 +3094,18 @@ function renderArticleDetail() {
         <div id="kbDomains" style="margin-top:16px;"></div>
         <div id="kbProjects" style="margin-top:16px;"></div>
         <div id="kbDiagrams" style="margin-top:16px;"></div>
+        <div id="kbFeedback" class="kb-feedback"></div>
+        <div id="kbTickets" class="kb-tickets"></div>
     `;
 
     // Apply syntax highlighting to any code blocks
     if (typeof Prism !== 'undefined') {
         Prism.highlightAll();
     }
+    kbHighlightArticle();   // GH #477: the search words, highlighted, with a way to turn it off
+    kbRefreshPinItem();     // GH #480: Pin or Unpin in the More menu
+    kbLoadFeedback();       // GH #468: Was this helpful? and the feedback for analysts
+    kbLoadTickets();        // GH #467: the tickets that used it
 
     // Attached documents (discussion #76) — the manuals, procedures and PDFs the
     // feature request asked for. Mounted rather than re-pointed because this
@@ -3274,7 +3589,10 @@ async function loadRecycleBin() {
             const archivedBy = item.archived_by_name || window.t('knowledge.recycle.unknown');
             html += `
                 <div class="article-card recycle-bin-card">
-                    <div class="article-card-title">${escapeHtml(item.title)}</div>
+                    <div class="article-card-title recycle-bin-title">
+                        <span>${escapeHtml(item.title)}</span>
+                        ${(item.tags || []).map(tag => `<span class="article-tag">${escapeHtml(tag.name)}</span>`).join('')}
+                    </div>
                     <div class="article-card-meta">
                         ${escapeHtml(window.t('knowledge.recycle.archived_by', { author: item.author_name, date: archivedDate, by: archivedBy }))}
                     </div>

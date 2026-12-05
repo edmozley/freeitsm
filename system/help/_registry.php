@@ -180,11 +180,11 @@ function getHelpTopics() {
                 ['id' => 'logo',     'label' => 'Logo'],
                 ['id' => 'slots',    'label' => 'Header & footer text'],
                 ['id' => 'tokens',   'label' => 'Tokens'],
-                ['id' => 'screens',  'label' => 'The three sign-in screens'],
+                ['id' => 'screens',  'label' => 'The three branded screens'],
                 ['id' => 'files',    'label' => 'Files desktop logo'],
                 ['id' => 'save',     'label' => 'Saving & resetting'],
             ],
-            'terms' => 'logo brand company name system name service desk page title browser tab bookmark letterhead export pdf watermark login screen background image portal home wallpaper sign-in files desktop corner',
+            'terms' => 'logo brand company name system name service desk page title browser tab bookmark letterhead export pdf watermark login screen background image portal home wallpaper sign-in files desktop corner welcome heading headline what would you like to do',
         ],
         'security' => [
             'hero' => 'Security',
@@ -370,6 +370,7 @@ function getHelpTopics() {
                 ['id' => 'summary',  'label' => 'How email reaches a company'],
                 ['id' => 'references', 'label' => 'Outside reference, tax ID and ERP sync'],
                 ['id' => 'support',  'label' => 'One company supporting another'],
+                ['id' => 'acts-for', 'label' => 'One person, several companies'],   // GH #398
                 ['id' => 'lists',    'label' => 'Many companies: searching the lists'],   // GH #358
             ],
             'terms' => 'tenant msp client customer search box dropdown long list thousands switch company'
@@ -654,6 +655,16 @@ function getHelpTopics() {
             ],
             'terms' => 'intune primary user holder mismatch differs handed on reassigned laptop custody follow entra',
         ],
+        'intune-left-out' => [
+            'hero' => 'Assets whose Intune device is left out',
+            'sub'  => 'The Intune import can bring in only company-owned devices. A device imported before that the filter now leaves out is kept, not deleted - and its asset is listed here to check.',
+            'sections' => [
+                ['id' => 'overview', 'label' => 'Overview'],
+                ['id' => 'filter',   'label' => 'The filter'],
+                ['id' => 'before',   'label' => 'Devices imported before'],
+            ],
+            'terms' => 'intune filter left out excluded personal byod company owned owner device to be checked',
+        ],
         'custom-fields' => [
             'hero' => 'Custom fields',
             'sub'  => 'Make up the fields your companies and people need - an account manager, a support tier, a badge number - and fill them in on the company and the person, or through the REST API.',
@@ -664,6 +675,26 @@ function getHelpTopics() {
                 ['id' => 'api',      'label' => 'The REST API'],
             ],
             'terms' => 'custom fields field extra attributes company companies people person erp crm api required dropdown',
+        ],
+        'translations' => [
+            'hero' => 'Translations',
+            'sub'  => 'Fill the gaps in a language yourself: download the strings it is missing, translate them anywhere, upload them back - checked and used straight away.',
+            'sections' => [
+                ['id' => 'overview', 'label' => 'Overview'],
+                ['id' => 'steps',    'label' => 'Download, translate, upload'],
+                ['id' => 'manage',   'label' => 'Export and Remove'],
+            ],
+            'terms' => 'translations translate language languages locale i18n missing strings upload download export',
+        ],
+        'delete-records' => [
+            'hero' => 'Delete records',
+            'sub'  => 'Remove an asset or a person made by mistake or in testing - after seeing everything that depends on it - into a bin you can restore from.',
+            'sections' => [
+                ['id' => 'overview', 'label' => 'Overview'],
+                ['id' => 'retire',   'label' => 'Retire, or delete'],
+                ['id' => 'bin',      'label' => 'The bin, and Restore'],
+            ],
+            'terms' => 'delete remove record mistake test data cleanup asset person people user imported bin restore retire dependencies purge',
         ],
         'files-held' => [
             'hero' => 'Deleted folders kept',

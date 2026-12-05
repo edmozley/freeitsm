@@ -64,7 +64,7 @@ $translationNamespaces = ['common', 'tickets'];
     <title><?php echo htmlspecialchars(pageTitle('tickets', t('tickets.nav.inbox'))); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=29">
     <link rel="stylesheet" href="../checklists/ticket_checklist.css?v=4">
-    <link rel="stylesheet" href="../assets/css/inbox.css?v=105">
+    <link rel="stylesheet" href="../assets/css/inbox.css?v=107">
     <link rel="stylesheet" href="../assets/css/address-suggest.css?v=1">   <!-- GH #307 -->
     <link rel="stylesheet" href="../assets/css/save-to-files.css?v=1">
     <link rel="stylesheet" href="../assets/css/files-picker.css?v=1">
@@ -82,6 +82,11 @@ $jsTranslations = I18n::exportForJs($translationNamespaces);
 $filesStrings = I18n::exportForJs(['files'])['files'] ?? [];
 $jsTranslations['files'] = array_intersect_key($filesStrings, array_flip(['wm', 'viewer', 'loading']))
     + ['ex' => ['download' => $filesStrings['ex']['download'] ?? 'Download']];
+// GH #467: the article browser in the reply editor needs Knowledge's picker strings, not the rest.
+if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
+    $jsTranslations['knowledge']['editor'] = array_intersect_key(I18n::exportForJs(['knowledge'])['knowledge']['editor'] ?? [],
+        array_flip(['link_picker_title', 'link_picker_search', 'link_picker_loading', 'link_picker_count', 'link_picker_empty', 'link_picker_error']));
+}
 ?>
     <script>window.translations = <?php echo json_encode($jsTranslations, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
@@ -246,6 +251,16 @@ $jsTranslations['files'] = array_intersect_key($filesStrings, array_flip(['wm', 
                          aria-label="<?php echo htmlspecialchars(t('tickets.note_modal.note_label')); ?>"
                          data-placeholder="<?php echo htmlspecialchars(t('tickets.note_modal.placeholder')); ?>"></div>
                     <div class="form-hint note-editor-hint"><?php echo htmlspecialchars(t('tickets.note_modal.paste_hint')); ?></div>
+                    <?php /* GH #467: link a Knowledge article - what an analyst may read on an internal
+                             note, what the requester can read (with the portal address) on a shared one.
+                             Shown only with Knowledge; inbox.js hides it otherwise. */ ?>
+                    <div class="note-article-row">
+                        <button type="button" class="btn btn-secondary btn-sm" id="noteArticleBtn" onclick="toggleNoteArticlePicker()" hidden><?php echo htmlspecialchars(t('tickets.kb_articles.note_btn')); ?></button>
+                        <div class="strip-picker" id="noteArticlePicker" hidden>
+                            <input type="text" id="noteArticleSearch" placeholder="<?php echo htmlspecialchars(t('tickets.kb_articles.search_placeholder')); ?>" autocomplete="off">
+                            <div class="strip-picker-results" id="noteArticleResults"></div>
+                        </div>
+                    </div>
                 </div>
                 <?php /* Notes have ALWAYS supported being shared with the requester — the
                          column, the API and the portal all handle it — but the inbox
@@ -1210,6 +1225,7 @@ $jsTranslations['files'] = array_intersect_key($filesStrings, array_flip(['wm', 
     <script src="../assets/js/files-icons.js?v=4"></script>
     <script src="../assets/js/files-viewer.js?v=13"></script>
     <script src="../assets/js/note-images.js?v=2"></script>
+    <script src="../assets/js/kb-article-link-picker.js?v=2"></script>
     <script src="../assets/js/save-to-files.js?v=3"></script>
     <script src="../assets/js/files-picker.js?v=4"></script>
     <script src="../assets/js/address-suggest.js?v=1"></script>   <!-- GH #307: before inbox.js, which attaches it to To and Cc -->
@@ -1226,7 +1242,7 @@ $jsTranslations['files'] = array_intersect_key($filesStrings, array_flip(['wm', 
     } ?>
     <script>window.TICKET_LINK_STATUS = <?php echo json_encode($__linkStatus, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;</script>
     <script src="../assets/js/history-timeline.js?v=1"></script>   <!-- GH #430 -->
-    <script src="../assets/js/inbox.js?v=230"></script>
+    <script src="../assets/js/inbox.js?v=233"></script>
     <script src="../assets/js/ticket-folders-pane.js?v=2"></script>   <!-- discussion #292 -->
     <script src="../assets/js/ticket-watchers.js?v=2"></script>
     <script src="../assets/js/ticket-participants.js?v=5"></script>
@@ -1276,6 +1292,10 @@ $jsTranslations['files'] = array_intersect_key($filesStrings, array_flip(['wm', 
                 const mbData = await mbRes.json();
                 const active = mbData.success ? mbData.mailboxes.filter(m => m.is_authenticated && m.is_active) : [];
                 let totalNew = 0;
+                // GH #507: a check somebody clicked for says why it failed. The timed
+                // check stays quiet - a mailbox that is down would toast every minute -
+                // and its failures are in the mailbox's activity log as before.
+                const failures = [];
 
                 for (const mb of active) {
                     try {
@@ -1286,8 +1306,10 @@ $jsTranslations['files'] = array_intersect_key($filesStrings, array_flip(['wm', 
                         });
                         const data = await res.json();
                         if (data.success) totalNew += data.details?.emails_saved || 0;
-                    } catch (e) { /* skip */ }
+                        else if (data.error) failures.push((mb.name ? mb.name + ': ' : '') + data.error);
+                    } catch (e) { failures.push((mb.name ? mb.name + ': ' : '') + (e.message || String(e))); }
                 }
+                if (!auto && failures.length && typeof showToast === 'function') showToast(failures.join(' - '), 'error');
 
                 // Refresh if anything new arrived - from this check, a webhook,
                 // or another analyst's inbox. The first look only sets the baseline:

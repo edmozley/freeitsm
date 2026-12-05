@@ -555,6 +555,11 @@ return [
         'banner_out' => 'I messaggi sono stati divisi in %d ticket:',
         'done_one' => '1 messaggio spostato in %s',
     ],
+    'known_error' => [
+        'title' => 'Errore noto {problem}:',
+        'workaround' => 'Soluzione temporanea:',
+        'open' => 'Apri problema',
+    ],
     'merge' => [
         'title' => 'Unisci ticket',
         'need_two' => 'Seleziona due o più ticket da unire',
@@ -635,6 +640,8 @@ return [
     'jml_case_mover' => 'Trasferimento: {name}',
     'jml_case_leaver' => 'Uscita: {name}',
     'jml_case_tip' => 'Il caso Nuovi arrivi e uscite per cui è stato aperto questo ticket',
+    'source_request' => 'Richiesta: {form} #{n}',
+    'source_request_tip' => 'L\'invio del modulo da cui è stato aperto questo ticket',
     'address_suggest' => [
         'service_desk' => 'Service desk',
         'service_desk_of' => 'Service desk di {name}',
@@ -851,6 +858,19 @@ return [
         'unlinked_toast' => 'Scollegato',
         'linked_toast' => 'Aggiunto a {name}',
     ],
+    'kb_articles' => [
+        'menu_item' => 'Articolo della Knowledge',
+        'note_btn' => 'Articolo',
+        'search_placeholder' => 'Cerca articoli della Knowledge...',
+        'no_matches' => 'Nessun articolo corrisponde.',
+        'linked_toast' => '{title} collegato',
+        'unlink_title' => 'Togli questo articolo dal ticket',
+        'unlink_confirm' => 'Togliere questo articolo dal ticket? L\'articolo in sé non viene modificato.',
+        'restricted' => 'Un articolo che non puoi aprire',
+        'source_reply' => 'Collegato in una risposta',
+        'source_note' => 'Collegato in una nota',
+        'source_manual' => 'Collegato a mano',
+    ],
     'domains' => [
         'menu_item' => 'Dominio',
         'search_placeholder' => 'Digita per cercare domini…',
@@ -946,10 +966,8 @@ return [
         'crit_companies' => 'Azienda',
         'crit_subject' => 'L\'oggetto contiene',
         'crit_domains' => 'Dominio email del richiedente',
-        'ph_subject' => 'reimpostazione password\\
-nuovo arrivo',
-        'ph_domains' => 'example.com\\
-fornitore.co.uk',
+        'ph_subject' => "reimpostazione password\\\nnuovo arrivo",
+        'ph_domains' => "example.com\\\nfornitore.co.uk",
         'help_subject' => 'Una parola o frase per riga; basta che una qualsiasi si trovi nell\'oggetto per corrispondere, senza distinguere maiuscole e minuscole.',
         'help_domains' => 'Un dominio per riga; corrispondono anche i suoi sottodomini (example.com corrisponde a mail.example.com).',
         'channel_email' => 'Email',
@@ -1485,9 +1503,7 @@ fornitore.co.uk',
                 'subject_placeholder' => 'es. La tua richiesta è stata ricevuta',
                 'subject_help' => '[SDREF:...] viene aggiunto automaticamente per il threading delle risposte.',
                 'body' => 'Corpo',
-                'body_placeholder' => 'Gentile [requester_name],
-
-grazie per averci contattato…',
+                'body_placeholder' => "Gentile [requester_name],\n\ngrazie per averci contattato…",
                 'body_help' => 'Codici di unione: [ticket_reference], [ticket_subject], [ticket_status], [ticket_priority], [requester_name], [requester_email], [analyst_name], [analyst_email], [department_name], [created_date], [closed_date]',
                 'display_order' => 'Ordine di visualizzazione',
                 'active' => 'Attivo',
@@ -1920,6 +1936,13 @@ grazie per averci contattato…',
             'ai_mode_deflect' => 'Apri un ticket solo se escalato (deviazione)',
             'ai_offer_agent' => 'Permetti al visitatore di chiedere un operatore dal vivo',
             'ai_offer_email' => 'Permetti al visitatore di aprire un ticket via email (riepilogo + registro completo della chat in allegato)',
+            'ai_max_replies' => 'Risposte dell\'IA prima di offrire una persona',
+            'ai_max_replies_help' => 'Dopo questo numero di risposte l\'IA si ferma e offre invece una persona; qualunque cosa il visitatore scriva dopo lo passa a un operatore. 0 significa nessun limite (come prima). 3 va bene per la maggior parte dei team.',
+            'agent_name_mode' => 'La risposta di un analista mostra',
+            'agent_name_first' => 'Il suo nome',
+            'agent_name_full' => 'Il suo nome completo',
+            'agent_name_widget' => 'Il nome del widget',
+            'agent_name_help' => 'La prima risposta dice anche al visitatore che l\'analista si è unito alla chat, e da quel momento l\'IA non dice più nulla.',
         ],
         'oauth' => [
             'success_title' => 'Autenticazione riuscita!',
@@ -2076,11 +2099,7 @@ grazie per averci contattato…',
             'renumber_summary' => '{changing} di {total} ticket verrebbero rinumerati. {skipped} corrispondono già.',
             'renumber_next_after' => 'Il prossimo nuovo ticket sarebbe {number}.',
             'renumber_confirm_title' => 'Rinumerare tutti i ticket?',
-            'renumber_confirm' => 'Questo riscrive il riferimento di ogni ticket esistente.
-
-I vecchi riferimenti continuano a funzionare, quindi le risposte a vecchie email trovano comunque il ticket giusto. Ma i numeri che le persone hanno annotato, messo su moduli e salvato nei propri fogli di calcolo non saranno più quelli mostrati in FreeITSM.
-
-L\'operazione non può essere annullata. Continuare?',
+            'renumber_confirm' => "Questo riscrive il riferimento di ogni ticket esistente.\n\nI vecchi riferimenti continuano a funzionare, quindi le risposte a vecchie email trovano comunque il ticket giusto. Ma i numeri che le persone hanno annotato, messo su moduli e salvato nei propri fogli di calcolo non saranno più quelli mostrati in FreeITSM.\n\nL'operazione non può essere annullata. Continuare?",
         ],
         'general' => [
             'system_name' => 'Nome del sistema',
@@ -2469,6 +2488,10 @@ L\'operazione non può essere annullata. Continuare?',
             'company' => 'Azienda',
             'company_none' => 'Nessuna azienda (i ticket vanno allo smistamento)',
             'company_new' => '+ Nuova azienda...',
+            'acts_for' => 'Può aprire richieste anche per',
+            'acts_for_help' => 'Altre aziende per cui questa persona apre richieste. Nel portale sceglie per quale è una richiesta - la propria azienda, a meno che non ne scelga un\'altra. Ogni ticket appartiene all\'unica azienda scelta.',
+            'acts_for_add' => 'Aggiungi un\'azienda...',
+            'acts_for_remove' => 'Rimuovi',
             'cost_centre' => 'Centro di costo',
             'cost_centre_none' => 'Nessuno',
             'cost_centre_inactive' => 'inattivo',
@@ -2931,6 +2954,12 @@ L\'operazione non può essere annullata. Continuare?',
         ],
     ],
     'help' => [
+        'kb_articles' => [
+            'title' => 'Articoli della Knowledge nelle risposte e nelle note',
+            'reply' => 'In una risposta, l\'icona della cartella accanto all\'indirizzo nella finestra <strong>Link</strong> sfoglia la Knowledge. Elenca solo gli articoli che <strong>il richiedente può leggere nel portale</strong> - quelli per i clienti e quelli pubblici, nella sua azienda - e inserisce l\'indirizzo completo del portale, così il link funziona quando lo apre dalla sua email. Gli articoli interni non vengono mai proposti lì.',
+            'note' => 'In una nota, <strong>Articolo</strong> sotto la casella di testo trova un articolo e ne inserisce titolo e indirizzo dove si trovava il cursore: in una nota interna, qualsiasi articolo che puoi leggere, con l\'indirizzo della Knowledge; in una nota condivisa con il richiedente, solo ciò che lui può leggere, con l\'indirizzo del portale.',
+            'links' => 'Quando la risposta viene inviata o la nota salvata, ogni articolo a cui rimanda viene aggiunto alla barra <strong>Collegamenti</strong> del ticket, contrassegnato da &#128216; - uno che togli dal testo prima dell\'invio no. <strong>Collega a&hellip; &rarr; Articolo della Knowledge</strong> ne aggiunge uno a mano (l\'articolo che ha risolto il problema), e la &times; lo toglie. L\'articolo stesso mostra <em>Usato in N ticket</em>, con l\'elenco di quelli che puoi aprire.',
+        ],
         'case' => [
             'nav' => 'Report del caso',
             'heading' => 'Report del caso',
@@ -3014,6 +3043,12 @@ L\'operazione non può essere annullata. Continuare?',
             'filter_body' => 'Il pulsante <strong>Filtro</strong> (l\'imbuto) restringe insieme cartelle ed elenco, in qualunque modo siano raggruppati. <strong>Miei</strong> mostra solo i ticket assegnati a te e <strong>Nascondi chiusi</strong> esclude ogni ticket il cui stato è contrassegnato come chiuso. Finché un filtro è attivo, l\'imbuto riporta un puntino e accanto al titolo dell\'elenco compare un\'etichetta, così sai sempre che non stai vedendo tutto. Quando le cartelle sono raggruppate per <strong>Analista</strong>, la tua cartella sta invece in cima come <strong>I miei ticket</strong>. La ricerca ha un proprio interruttore <strong>Includi ticket chiusi</strong>, attivo per impostazione predefinita, perché una ricerca è di solito la caccia a un vecchio ticket. Entrambe le scelte sono salvate solo per te.',
             'row_name' => 'Ogni riga mostra il riferimento del ticket e poi un nome. Per impostazione predefinita è <strong>la persona che ha aperto il ticket</strong>, e resta lo stesso per tutta la vita del ticket. Se preferisci vedere chi ha inviato il messaggio più recente &mdash; che diventa la tua casella di posta una volta che hai risposto &mdash; cambia <strong>Nome accanto al numero del ticket</strong> in <strong>Impostazioni &rarr; Visualizzazione righe</strong>, dove puoi anche nascondere il nome e lasciare solo il riferimento. Quella scheda è un\'impostazione tua: non cambia nulla per gli altri.',
             'tip' => 'Clicca su un ticket dell\'elenco per caricarlo nel riquadro di lettura. Da lì puoi aggiornare i campi, aggiungere commenti, rispondere via email o allegare file &mdash; senza uscire dalla casella.',
+        ],
+        'known_error' => [
+            'heading' => 'La soluzione temporanea di un errore noto sul ticket',
+            'body' => 'Quando un ticket è collegato a un problema contrassegnato come <strong>errore noto</strong> e con una soluzione temporanea scritta, questa viene mostrata in un banner color avviso sopra la conversazione - <em>Errore noto PRB-…</em> e il titolo del problema, poi la soluzione temporanea - così puoi applicarla senza aprire il problema. <strong>Apri problema</strong> apre il problema in una nuova scheda. Appare nel riquadro di lettura classico e nell\'area di lavoro.',
+            'which' => 'Solo per un errore noto con una soluzione temporanea: un problema non contrassegnato come errore noto, o un errore noto con la soluzione temporanea vuota, non mostra alcun banner. Lo vedono solo gli analisti che possono usare Gestione dei problemi.',
+            'live' => 'Viene letto dal problema ogni volta che il ticket si apre, quindi una soluzione temporanea modificata appare subito. Togliere la spunta a <strong>Errore noto</strong> sul problema, o scollegare il problema, rimuove il banner; risolvere il problema da solo no.',
         ],
         'live' => [
             'heading' => 'Aggiornamenti in tempo reale',
@@ -3568,10 +3603,7 @@ L\'operazione non può essere annullata. Continuare?',
             'ex1_tag' => 'fuso orario unico',
             'ex1_setup' => '<strong>Configurazione:</strong> Un calendario lavorativo chiamato <em>UK Office</em> con fuso orario <code>Europe/London</code>, lun-ven 09:00-17:00, senza festività. La priorità P2 ha un obiettivo di risposta di 1 ora e un obiettivo di risoluzione di 4 ore, entrambi sul calendario <em>UK Office</em>.',
             'ex1_scenario' => '<strong>Scenario:</strong> un utente apre un ticket P2 alle <strong>16:30 UK di mercoledì</strong>.',
-            'ex1_timeline' => 'Mer 16:30 UK &mdash; <strong>ticket creato</strong>, parte il conteggio della risposta.
-Mer 17:00 UK &mdash; l\'ufficio chiude, il conteggio si sospende (30 min consumati su 60 min di obiettivo).
-Gio 09:00 UK &mdash; l\'ufficio apre, il conteggio riprende.
-Gio 09:30 UK &mdash; l\'analista risponde. SLA di risposta rispettato per un soffio (60 min consumati, 60 min di obiettivo).',
+            'ex1_timeline' => "Mer 16:30 UK &mdash; <strong>ticket creato</strong>, parte il conteggio della risposta.\nMer 17:00 UK &mdash; l'ufficio chiude, il conteggio si sospende (30 min consumati su 60 min di obiettivo).\nGio 09:00 UK &mdash; l'ufficio apre, il conteggio riprende.\nGio 09:30 UK &mdash; l'analista risponde. SLA di risposta rispettato per un soffio (60 min consumati, 60 min di obiettivo).",
             'ex1_outro' => 'Se l\'analista non avesse risposto fino a <strong>giovedì alle 10:00 UK</strong>, la risposta sarebbe andata in <strong>violazione di 30 minuti</strong> (90 min consumati contro i 60 min di obiettivo &mdash; 30 dal mercoledì sera, 60 dal giovedì mattina). Il conteggio di 1 ora scorre solo durante l\'orario lavorativo, ma un ticket di fine giornata consuma comunque gran parte del suo budget durante la notte, alla riapertura dell\'ufficio &mdash; è facile per un analista che arriva alle 09:00 credere di avere l\'ora intera, quando in realtà restano solo 30 minuti.',
             'ex2_heading' => 'Esempio 2: ticket aperto nel Regno Unito, service desk in Estonia',
             'ex2_title' => 'Il caso con fusi orari diversi',
@@ -3597,12 +3629,7 @@ Gio 09:30 UK &mdash; l\'analista risponde. SLA di risposta rispettato per un sof
             'ex3_tag' => 'sospensione del conteggio',
             'ex3_setup' => '<strong>Configurazione:</strong> priorità P3 con obiettivo di risoluzione di 8 ore lavorative, calendario UK, stato "In attesa del fornitore" contrassegnato <em>Sospendi SLA</em>.',
             'ex3_scenario' => '<strong>Scenario:</strong> ticket aperto lunedì alle 09:00 UK. L\'analista lo inoltra a Microsoft lunedì alle 11:00 UK e sposta il ticket in "In attesa del fornitore". Microsoft risponde mercoledì alle 14:00 UK. L\'analista applica la correzione e chiude giovedì alle 10:00 UK.',
-            'ex3_timeline' => 'Lun 09:00 &mdash; ticket creato, il conteggio della risoluzione corre.
-Lun 11:00 &mdash; spostato in "In attesa del fornitore", <strong>conteggio sospeso</strong> (2h consumate).
-Mer 14:00 &mdash; riportato in "In lavorazione", <strong>il conteggio riprende</strong>.
-Mer 17:00 &mdash; l\'ufficio chiude (5h consumate in totale).
-Gio 09:00 &mdash; l\'ufficio apre.
-Gio 10:00 &mdash; ticket chiuso (6h consumate in totale). <strong>SLA rispettato</strong> rispetto all\'obiettivo di 8h.',
+            'ex3_timeline' => "Lun 09:00 &mdash; ticket creato, il conteggio della risoluzione corre.\nLun 11:00 &mdash; spostato in \"In attesa del fornitore\", <strong>conteggio sospeso</strong> (2h consumate).\nMer 14:00 &mdash; riportato in \"In lavorazione\", <strong>il conteggio riprende</strong>.\nMer 17:00 &mdash; l'ufficio chiude (5h consumate in totale).\nGio 09:00 &mdash; l'ufficio apre.\nGio 10:00 &mdash; ticket chiuso (6h consumate in totale). <strong>SLA rispettato</strong> rispetto all'obiettivo di 8h.",
             'ex3_outro' => 'Tempo reale trascorso: ~3 giorni. Tempo SLA trascorso: 6 ore lavorative. Senza l\'indicatore di stato di sospensione, l\'SLA avrebbe contato tutti i 2 giorni di attesa del fornitore + l\'orario lavorativo, per un totale di ~18 ore lavorative &mdash; ben oltre la violazione.',
         ],
         'trouble' => [

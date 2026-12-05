@@ -54,6 +54,21 @@ return [
         'open' => 'Open changes, as counted on Watchtower',
         'remove' => 'Remove filter',
     ],
+    // GH #509: the configuration items a change touches.
+    'cis' => [
+        'heading'          => 'Configuration items',
+        'none'             => 'No configuration items linked yet.',
+        'not_ready'        => 'Run Database Verification to link configuration items.',
+        'retired'          => 'Retired',
+        'add_ph'           => 'Link a configuration item - type its name',
+        'no_match'         => 'No configuration items match.',
+        'could_affect'     => 'Could affect {n} other configuration items',
+        'could_affect_one' => 'Could affect 1 other configuration item',
+        'affects_nothing'  => 'Nothing else depends on these configuration items.',
+        'overlaps'         => 'Heads up: {n} other open changes work on the same configuration items at an overlapping time.',
+        'overlaps_one'     => 'Heads up: another open change works on the same configuration items at an overlapping time.',
+        'failed'           => 'The configuration item could not be linked.',
+    ],
     'detail' => [
         'back'      => 'Back',
         'share'     => 'Share',
@@ -655,6 +670,38 @@ return [
         'off_note'         => 'Standard changes from approved templates are switched off in Settings → Approvals, so templates only pre-fill changes.',
     ],
 
+    // A change's outage announced on Service Status as planned maintenance.
+    'announce' => [
+        'title'          => 'Service Status',
+        'button'         => 'Announce',
+        'none'           => 'Nothing announced on Service Status yet.',
+        'heading'        => 'Announce maintenance on Service Status',
+        'intro'          => 'People see it on Service Status (and the portal, if incidents are shown there) as soon as you save, so word the title for them. It shows as upcoming until it starts, then as an incident on the services you choose until it ends.',
+        'what'           => 'Title',
+        'start'          => 'Starts',
+        'end'            => 'Ends',
+        'end_hint'       => 'Leave empty to resolve the incident by hand.',
+        'comment'        => 'Details for customers (optional)',
+        'services'       => 'Affected services',
+        'add_service'    => 'Add',
+        'remove_service' => 'Remove this service',
+        'save'           => 'Announce',
+        'saved'          => 'Announced on Service Status.',
+        'failed'         => 'Could not announce the maintenance.',
+        'when_range'     => '{start} to {end}',
+        'when_open'      => 'From {start}',
+        'state_scheduled' => 'Upcoming',
+        'state_started'  => 'In progress',
+        'state_finished' => 'Finished',
+        'state_cancelled' => 'Withdrawn',
+        'withdraw'       => 'Withdraw',
+        'withdraw_title' => 'Withdraw the announcement?',
+        'withdraw_message' => '"{name}" is taken off Service Status. Customers no longer see it.',
+        'withdrawn'      => 'Announcement withdrawn.',
+        'timeline_announced' => 'announced on Service Status',
+        'timeline_withdrawn' => 'withdrew from Service Status',
+    ],
+
     // Timeline lines for the records #180 added.
     'timeline' => [
         'edited_text'      => 'edited the {field}',
@@ -909,6 +956,7 @@ return [
         'rec_5' => '<strong>Assess risk</strong> &mdash; pick Risk likelihood (1&ndash;5) and Risk impact (1&ndash;5). The risk score auto-calculates from your risk policy. A colour-coded matrix shows where it falls. The Impact field near the top is separate: it says how widely the change reaches, and does not change the score.',
         'rec_6' => '<strong>Write the plans</strong> &mdash; use the tabs to fill in Description, Reason, Risk Evaluation, Test Plan, and Rollback Plan.',
         'rec_7' => '<strong>Save</strong> as Draft. You can come back and edit anytime before submitting for approval.',
+        'rec_announce_note' => 'Will customers notice the outage? <strong>Announce</strong> in the change&rsquo;s <strong>Service Status</strong> section (under Linked tickets) puts it on Service Status (and the portal, if incidents are shown there), with the change&rsquo;s title and outage window filled in &mdash; or its work window, when it has no outage window. Choose the affected services (<strong>Add</strong> for another); each gets the Maintenance impact unless you pick another. It shows as upcoming until it starts, then as an incident on those services until it ends. The section lists everything the change has announced &mdash; Upcoming, In progress, Finished or Withdrawn &mdash; and announcing and withdrawing both go into the change&rsquo;s activity. You need Service Status to see the section, and write access to Changes to announce. Withdraw it with the &times; on its row if the change does not go ahead; to move it, edit it on Service Status.',
         'rec_preview_note' => 'Each ticket linked to a change carries a small <strong>&#9432;</strong> in its actions column. Click it for a card with the ticket&rsquo;s status, priority, who it is with and who raised it &mdash; enough to check that the tickets attached to a change really are the ones it addresses, without opening each in turn. The card is read-only, and <strong>Open</strong> takes you to the ticket itself.',
 
         'cab_heading'   => 'CAB review &mdash; when you need multiple approvers',
@@ -969,6 +1017,9 @@ return [
         'tip_labels_desc' => 'The changes list shows Risk, Priority, Type and Status in labelled columns (on a phone, a small label before each value). Choose coloured values with a dot or plain text for yourself under Preferences → Change list labels.',
         'tip_pdf' => 'A PDF of a change',
         'tip_pdf_desc' => 'Share → Export as PDF gives a document headed with your organisation\'s logo (when one is set in Branding) and name, then the details, plans, risk matrix, approvals, post-implementation review, linked tickets, attachment names and activity. It is always drawn in the light theme, whichever theme you use.',
+        // GH #509
+        'tip_cis' => 'Configuration items on a change',
+        'tip_cis_desc' => 'Below Linked tickets, type the name of a server, application or other configuration item to link it to the change. The change then lists everything else those items could affect, grouped by class - the same walk as If this failed in the CMDB - so you can judge Impact and who to tell. If another open change works on the same items at an overlapping time, a yellow note names it; it is a warning, not a block. Each link and unlink is in the Activity timeline, and the configuration item page lists its changes. Shown to people who can open the CMDB.',
         'tip_views' => 'Saved table views',
         'tip_views_desc' => 'On the table, Save view keeps the columns, sort and filters under a name and Views opens the library. The table remembers the view you last picked and opens with it next time, on any browser - until you pick another or use Reset, after which it opens with your default view again.',
     ],

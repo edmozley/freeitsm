@@ -348,6 +348,7 @@ return [
         'move_removing' => 'Usuwanie starych kopii z {from}…',
         'move_last_error' => 'Ostatni błąd: {error}',
         'move_locked' => 'Lokalizacji nie można zmienić podczas przenoszenia plików.',
+        'storage_insecure' => 'Punkt końcowy pamięci używa zwykłego http:// do adresu w internecie: pliki są przesyłane bez szyfrowania. Użyj https://, jeśli dostawca to umożliwia.',
         'retry_failed' => 'Ponów',
         'skip_missing' => 'Pomiń',
         'finish_keep' => 'Zakończ',
@@ -626,6 +627,7 @@ return [
             'p3' => 'System -> Branding -> Pulpit Plików określa, czy pulpit pokazuje logo i w którym rogu. Logo to logo firmy danej osoby (System -> Firmy), a w razie jego braku - logo organizacji.',
             'p4' => 'Każda osoba wybiera własny kolor pulpitu i zachowanie górnego paska w Personalizacji. Nic innego na pulpicie nie jest osobiste.',
             'p5' => '**Magazyn zgodny z S3** działa z każdym dostawcą obsługującym API S3 - AWS S3, Backblaze B2, Wasabi, Cloudflare R2, MinIO i innymi. Zachowaj bucket jako prywatny: pobieranie zawsze przechodzi przez FreeITSM, który najpierw sprawdza uprawnienia folderu. **Testuj** zapisuje, odczytuje i usuwa mały plik, a ustawienia S3 są zapisywane dopiero, gdy to się powiedzie. Zmiana miejsca przechowywania plików kopiuje istniejące pliki do nowej lokalizacji w tle (Raportowanie -> Dzienniki systemowe -> Zadania w tle, Przenoszenie magazynu Plików); każdy plik jest odczytywany ze starej lokalizacji, dopóki jego kopia nie zostanie sprawdzona, a stare kopie pozostają, dopóki nie wybierzesz **Usuń** (lub **Zakończ**, co kończy przenoszenie i je zachowuje). Przed usunięciem czegokolwiek FreeITSM ponownie sprawdza, czy stara i nowa lokalizacja naprawdę są różnymi miejscami oraz czy każda nowa kopia istnieje; jeśli nie ma pewności, niczego nie usuwa i próbuje później. Ponieważ ustawienia S3 decydują, dokąd wysyłany jest każdy plik, nadaj uprawnienie Pamięć masowa (System -> Role) tylko osobom, którym ufasz w tym zakresie.',
+            'p6' => 'W S3 nadaj kluczowi dostępu uprawnienie do listowania zasobnika (`s3:ListBucket`), a także do odczytu i zapisu w nim: bez niego S3 odpowiada „access denied” dla brakującego pliku, więc **Pomiń** nie może stwierdzić, że go brakuje. Jeśli punkt końcowy to zwykłe `http://` do adresu w internecie, karta Pamięć masowa ostrzega, że pliki są przesyłane bez szyfrowania (serwer w Twojej własnej sieci jest w porządku). Pozostali administratorzy są powiadamiani dzwonkiem i (gdy skrzynka pocztowa może wysyłać) e-mailem, gdy lokalizacja faktycznie się zmienia lub przenoszenie się kończy; nieudany **Test** jest zapisywany w dzienniku audytu Plików, nigdy z sekretem.',
         ],
         'phone' => [
             'nav' => 'Na telefonie',

@@ -29,7 +29,7 @@ $html = '<!doctype html><html><head><meta charset="utf-8"></head><body>'
 window.t = (key, values) => key + (values ? JSON.stringify(values) : '');
 const API_BASE = '../api/knowledge/';
 let activeFolder = '7', kbLayout = 'list', kbArticlesLoaded = true, kbCanManagePerms = false;
-let kbDetailsSort = {col: 'title', dir: 1}, activeTagFilters = [3];
+let kbDetailsSort = {col: 'title', dir: 1}, activeTagFilters = [3], kbQueryActive = false, kbSearchTerms = [], kbStartActive = false;   // GH #477, #480
 const kbFolders = [{id: 7, parent_id: null, name: 'ZZ Folder', article_count: 2, inherits: 1}];
 const original = [
     {id: 11, folder_id: 7, title: 'ZZ "quoted" <article> & owner\'s guide', tags: [], inherit_permissions: 1},

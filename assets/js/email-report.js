@@ -90,9 +90,9 @@
             if (!blob || !blob.size) return fail('bad_request');
             if (blob.size > MAX_BYTES) return fail('too_large');
             return toBase64(blob).then(function (b64) {
-                var meta = document.querySelector('meta[name="csrf-token"]');
+                // No X-CSRF-Token of our own: csrf.js adds it, and only a token it added is
+                // refreshed and the request sent again when the page's copy is out of date (GH #507).
                 var headers = { 'Content-Type': 'application/json' };
-                if (meta && meta.content) headers['X-CSRF-Token'] = meta.content;
                 return fetch(ENDPOINT, {
                     method: 'POST',
                     credentials: 'same-origin',

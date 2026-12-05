@@ -555,6 +555,11 @@ return [
         'banner_out' => 'Des messages ont été scindés vers %d tickets :',
         'done_one' => '1 message déplacé vers %s',
     ],
+    'known_error' => [
+        'title' => 'Erreur connue {problem} :',
+        'workaround' => 'Solution de contournement :',
+        'open' => 'Ouvrir le problème',
+    ],
     'merge' => [
         'title' => 'Fusionner des tickets',
         'need_two' => 'Sélectionnez deux tickets ou plus à fusionner',
@@ -635,6 +640,8 @@ return [
     'jml_case_mover' => 'Mutation : {name}',
     'jml_case_leaver' => 'Partant : {name}',
     'jml_case_tip' => 'Le dossier Arrivants et partants pour lequel ce ticket a été créé',
+    'source_request' => 'Demande : {form} #{n}',
+    'source_request_tip' => 'La soumission de formulaire à partir de laquelle ce ticket a été créé',
     'address_suggest' => [
         'service_desk' => 'Service desk',
         'service_desk_of' => 'Service desk {name}',
@@ -851,6 +858,19 @@ return [
         'unlinked_toast' => 'Délié',
         'linked_toast' => 'Ajouté à {name}',
     ],
+    'kb_articles' => [
+        'menu_item' => 'Article de connaissances',
+        'note_btn' => 'Article',
+        'search_placeholder' => 'Rechercher des articles de connaissances...',
+        'no_matches' => 'Aucun article ne correspond.',
+        'linked_toast' => '{title} lié',
+        'unlink_title' => 'Retirer cet article du ticket',
+        'unlink_confirm' => 'Retirer cet article du ticket ? L\'article lui-même n\'est pas modifié.',
+        'restricted' => 'Un article que vous ne pouvez pas ouvrir',
+        'source_reply' => 'Lié dans une réponse',
+        'source_note' => 'Lié dans une note',
+        'source_manual' => 'Lié à la main',
+    ],
     'domains' => [
         'menu_item' => 'Domaine',
         'search_placeholder' => 'Saisissez pour rechercher des domaines…',
@@ -946,10 +966,8 @@ return [
         'crit_companies' => 'Entreprise',
         'crit_subject' => 'Le sujet contient',
         'crit_domains' => 'Domaine e-mail du demandeur',
-        'ph_subject' => 'réinitialisation du mot de passe\\
-nouvel arrivant',
-        'ph_domains' => 'exemple.com\\
-fournisseur.fr',
+        'ph_subject' => "réinitialisation du mot de passe\\\nnouvel arrivant",
+        'ph_domains' => "exemple.com\\\nfournisseur.fr",
         'help_subject' => 'Un mot ou une expression par ligne ; l\'un quelconque d\'entre eux trouvé dans le sujet correspond, quelle que soit la casse.',
         'help_domains' => 'Un domaine par ligne ; ses sous-domaines correspondent aussi (exemple.com correspond à mail.exemple.com).',
         'channel_email' => 'E-mail',
@@ -1485,9 +1503,7 @@ fournisseur.fr',
                 'subject_placeholder' => 'p. ex. Votre demande a bien été reçue',
                 'subject_help' => '[SDREF:...] est ajouté automatiquement pour le suivi des réponses.',
                 'body' => 'Corps',
-                'body_placeholder' => 'Bonjour [requester_name],
-
-Merci de nous avoir contactés…',
+                'body_placeholder' => "Bonjour [requester_name],\n\nMerci de nous avoir contactés…",
                 'body_help' => '<strong>Toujours disponibles :</strong> [ticket_reference], [ticket_url], [ticket_subject], [ticket_status], [ticket_priority], [requester_name], [requester_first_name], [requester_email], [analyst_name], [analyst_email], [department_name], [created_date], [closed_date].<br><br><strong>Pour un e-mail destiné à l\'analyste :</strong><br>[assigned_analyst_name], [assigned_analyst_first_name], [assigned_analyst_email] &mdash; l\'analyste à qui le ticket est <em>attribué</em>.<br>[ticket_url_analyst] &mdash; un lien vers le ticket dans la boîte de réception. Utilisez-le à la place de [ticket_url], qui ouvre la vue propre du client et nécessite un compte du portail.<br><br>&#9888; <strong>[analyst_name] n\'est pas toujours l\'analyste attribué.</strong> Ce code renvoie le <em>propriétaire</em> du ticket lorsqu\'il y en a un, et à défaut la personne à qui le ticket est attribué &mdash; sur la plupart des centres de services, ce sont deux personnes différentes. C\'est le bon code pour indiquer à un client qui s\'occupe de lui. Lorsque l\'e-mail est adressé <em>à</em> un analyste au sujet du travail qui vient de lui être confié, utilisez [assigned_analyst_name].<br><br><strong>Uniquement sur certains déclencheurs :</strong><br>[note_text] &mdash; sur <strong>Note partagée avec le demandeur</strong>, la note elle-même. Omettez-le et l\'e-mail indiquera simplement qu\'il y a une mise à jour.<br>[ticket_closed_message] &mdash; sur <strong>Ticket fermé</strong>, une note ponctuelle que l\'analyste saisit à la fermeture. Ajoutez-le et une note lui sera demandée ; omettez-le et elle ne le sera pas.<br><br>Le HTML est pris en charge (par exemple des boutons stylés).',
                 'display_order' => 'Ordre d\'affichage',
                 'active' => 'Actif',
@@ -1920,6 +1936,13 @@ Merci de nous avoir contactés…',
             'ai_mode_deflect' => 'Créer un ticket uniquement en cas d\'escalade (déviation)',
             'ai_offer_agent' => 'Permettre au visiteur de demander un agent en direct',
             'ai_offer_email' => 'Permettre au visiteur de créer un ticket par e-mail (résumé + journal complet du chat joint)',
+            'ai_max_replies' => 'Réponses de l\'IA avant de proposer une personne',
+            'ai_max_replies_help' => 'Après ce nombre de réponses, l\'IA s\'arrête et propose une personne à la place ; ce que le visiteur écrit ensuite le transfère. 0 signifie aucune limite (comme avant). 3 convient à la plupart des équipes.',
+            'agent_name_mode' => 'La réponse d\'un analyste affiche',
+            'agent_name_first' => 'Son prénom',
+            'agent_name_full' => 'Son nom complet',
+            'agent_name_widget' => 'Le nom du widget',
+            'agent_name_help' => 'La première réponse indique aussi au visiteur que l\'analyste a rejoint la discussion, et à partir de là l\'IA ne dit plus rien.',
         ],
         'oauth' => [
             'success_title' => 'Authentification réussie !',
@@ -2076,11 +2099,7 @@ Merci de nous avoir contactés…',
             'renumber_summary' => '{changing} ticket(s) sur {total} seraient renumérotés. {skipped} correspondent déjà.',
             'renumber_next_after' => 'Le prochain nouveau ticket serait {number}.',
             'renumber_confirm_title' => 'Renuméroter tous les tickets ?',
-            'renumber_confirm' => 'Ceci réécrit la référence de chaque ticket existant.
-
-Les anciennes références continuent de fonctionner, donc les réponses aux anciens e-mails trouveront toujours le bon ticket. Mais les numéros que les gens ont notés, mis sur des formulaires et enregistrés dans leurs propres tableurs ne seront plus ceux affichés dans FreeITSM.
-
-Ceci ne peut pas être annulé. Continuer ?',
+            'renumber_confirm' => "Ceci réécrit la référence de chaque ticket existant.\n\nLes anciennes références continuent de fonctionner, donc les réponses aux anciens e-mails trouveront toujours le bon ticket. Mais les numéros que les gens ont notés, mis sur des formulaires et enregistrés dans leurs propres tableurs ne seront plus ceux affichés dans FreeITSM.\n\nCeci ne peut pas être annulé. Continuer ?",
         ],
         'general' => [
             'system_name' => 'Nom du système',
@@ -2469,6 +2488,10 @@ Ceci ne peut pas être annulé. Continuer ?',
             'company' => 'Entreprise',
             'company_none' => 'Aucune entreprise (les tickets partent en triage)',
             'company_new' => '+ Nouvelle entreprise...',
+            'acts_for' => 'Peut aussi créer des demandes pour',
+            'acts_for_help' => 'Autres entreprises pour lesquelles cette personne crée des demandes. Sur le portail, elle choisit pour laquelle est une demande - sa propre entreprise, sauf si elle en choisit une autre. Chaque ticket appartient à l\'unique entreprise choisie.',
+            'acts_for_add' => 'Ajouter une entreprise...',
+            'acts_for_remove' => 'Retirer',
             'cost_centre' => 'Centre de coûts',
             'cost_centre_none' => 'Aucun',
             'cost_centre_inactive' => 'inactif',
@@ -2931,6 +2954,12 @@ Ceci ne peut pas être annulé. Continuer ?',
         ],
     ],
     'help' => [
+        'kb_articles' => [
+            'title' => 'Articles de connaissances dans les réponses et les notes',
+            'reply' => 'Dans une réponse, l\'icône de dossier à côté de l\'adresse dans la boîte de dialogue <strong>Lien</strong> parcourt les Connaissances. Elle ne liste que les articles que <strong>le demandeur peut lire dans le portail</strong> - ceux destinés aux clients et les publics, dans son entreprise - et insère l\'adresse complète du portail, pour que le lien fonctionne quand il l\'ouvre depuis son e-mail. Les articles internes n\'y sont jamais proposés.',
+            'note' => 'Dans une note, <strong>Article</strong> sous la zone de texte trouve un article et insère son titre et son adresse là où se trouvait le curseur : sur une note interne, tout article que vous pouvez lire, avec l\'adresse des Connaissances ; sur une note partagée avec le demandeur, uniquement ce qu\'il peut lire, avec l\'adresse du portail.',
+            'links' => 'Quand la réponse est envoyée ou la note enregistrée, chaque article qu\'elle contient en lien est ajouté à la barre <strong>Liens</strong> du ticket, marqué &#128216; - un article que vous retirez du texte avant l\'envoi ne l\'est pas. <strong>Lier à&hellip; &rarr; Article de connaissances</strong> en ajoute un à la main (l\'article qui a résolu le problème), et le &times; le retire. L\'article lui-même affiche <em>Utilisé dans N tickets</em>, avec la liste de ceux que vous pouvez ouvrir.',
+        ],
         'case' => [
             'nav' => 'Rapports de dossier',
             'heading' => 'Rapports de dossier',
@@ -3014,6 +3043,12 @@ Ceci ne peut pas être annulé. Continuer ?',
             'filter_body' => 'Le bouton <strong>Filtrer</strong> (l\'entonnoir) restreint ensemble les dossiers et la liste, quel que soit leur regroupement. <strong>Mes tickets</strong> n\'affiche que les tickets qui vous sont attribués, et <strong>Masquer les fermés</strong> écarte tous les tickets dont le statut est marqué comme fermé. Tant qu\'un filtre est actif, l\'entonnoir porte un point et une étiquette apparaît à côté du titre de la liste, pour que vous sachiez toujours que vous ne voyez pas tout. Lorsque les dossiers sont regroupés par <strong>Analyste</strong>, votre propre dossier se place en haut sous le nom <strong>Mes tickets</strong>. La recherche a son propre interrupteur <strong>Inclure les tickets fermés</strong>, activé par défaut, car on cherche le plus souvent un ancien ticket. Ces deux choix sont enregistrés pour vous seul.',
             'row_name' => 'Chaque ligne affiche la référence du ticket suivie d\'un nom. Par défaut, il s\'agit de <strong>la personne qui a créé le ticket</strong>, et cela ne change pas pendant toute la durée de vie du ticket. Si vous préférez voir l\'auteur du message le plus récent &mdash; qui devient votre propre boîte aux lettres dès que vous avez répondu &mdash; modifiez <strong>Nom à côté du numéro de ticket</strong> dans <strong>Paramètres &rarr; Affichage des lignes</strong>, où vous pouvez aussi masquer le nom pour ne laisser que la référence. Cet onglet est propre à vous : il ne change rien pour les autres.',
             'tip' => 'Cliquez sur un ticket dans la liste pour le charger dans le volet de lecture. Vous pouvez alors mettre à jour les champs, ajouter des commentaires, répondre par e-mail ou joindre des fichiers &mdash; le tout sans quitter la boîte de réception.',
+        ],
+        'known_error' => [
+            'heading' => 'La solution de contournement d\'une erreur connue sur le ticket',
+            'body' => 'Lorsqu\'un ticket est lié à un problème marqué comme <strong>erreur connue</strong> et doté d\'une solution de contournement rédigée, celle-ci s\'affiche dans un bandeau couleur avertissement au-dessus de la conversation - <em>Erreur connue PRB-…</em> et le titre du problème, puis la solution de contournement - pour que vous puissiez l\'appliquer sans ouvrir le problème. <strong>Ouvrir le problème</strong> ouvre le problème dans un nouvel onglet. Il s\'affiche dans le volet de lecture classique et dans l\'espace de travail.',
+            'which' => 'Uniquement pour une erreur connue avec une solution de contournement : un problème non marqué comme erreur connue, ou une erreur connue dont la solution de contournement est vide, n\'affiche aucun bandeau. Seuls les analystes qui peuvent utiliser la Gestion des problèmes le voient.',
+            'live' => 'Il est lu à partir du problème à chaque ouverture du ticket : une solution de contournement modifiée s\'affiche donc immédiatement. Décocher <strong>Erreur connue</strong> sur le problème, ou délier le problème, retire le bandeau ; résoudre le problème seul ne le retire pas.',
         ],
         'live' => [
             'heading' => 'Mises à jour en direct',
@@ -3568,10 +3603,7 @@ Ceci ne peut pas être annulé. Continuer ?',
             'ex1_tag' => 'fuseau horaire unique',
             'ex1_setup' => '<strong>Configuration :</strong> un calendrier d\'heures ouvrées appelé <em>UK Office</em> avec le fuseau horaire <code>Europe/London</code>, du lundi au vendredi 09:00-17:00, aucun jour férié. La priorité P2 a un objectif de réponse de 1 heure et un objectif de résolution de 4 heures, tous deux calculés sur le calendrier <em>UK Office</em>.',
             'ex1_scenario' => '<strong>Scénario :</strong> un utilisateur crée un ticket P2 à <strong>16h30 (Royaume-Uni), un mercredi</strong>.',
-            'ex1_timeline' => 'Mer 16h30 (RU) &mdash; <strong>ticket créé</strong>, le chronomètre de réponse démarre.
-Mer 17h00 (RU) &mdash; fermeture du bureau, le chronomètre se met en pause (30 min consommées sur 60 min d\'objectif).
-Jeu 09h00 (RU) &mdash; ouverture du bureau, le chronomètre reprend.
-Jeu 09h30 (RU) &mdash; l\'analyste répond. Objectif de réponse atteint tout juste à temps (60 min consommées, 60 min d\'objectif).',
+            'ex1_timeline' => "Mer 16h30 (RU) &mdash; <strong>ticket créé</strong>, le chronomètre de réponse démarre.\nMer 17h00 (RU) &mdash; fermeture du bureau, le chronomètre se met en pause (30 min consommées sur 60 min d'objectif).\nJeu 09h00 (RU) &mdash; ouverture du bureau, le chronomètre reprend.\nJeu 09h30 (RU) &mdash; l'analyste répond. Objectif de réponse atteint tout juste à temps (60 min consommées, 60 min d'objectif).",
             'ex1_outro' => 'Si l\'analyste n\'avait répondu qu\'à <strong>10h00 (RU) le jeudi</strong>, la réponse aurait <strong>dépassé son objectif de 30 minutes</strong> (90 min consommées contre 60 min d\'objectif &mdash; 30 depuis mercredi soir, 60 depuis jeudi matin). Le chronomètre d\'une heure ne tourne que pendant les heures ouvrées, mais un ticket créé en fin de journée consomme malgré tout la majeure partie de son budget dès la réouverture du bureau &mdash; un analyste qui arrive à 09h00 peut facilement croire qu\'il dispose de l\'heure complète, alors qu\'il ne reste en réalité que 30 minutes.',
             'ex2_heading' => 'Exemple 2 : ticket créé au Royaume-Uni, centre de support en Estonie',
             'ex2_title' => 'Le cas multi-fuseaux',
@@ -3597,12 +3629,7 @@ Jeu 09h30 (RU) &mdash; l\'analyste répond. Objectif de réponse atteint tout ju
             'ex3_tag' => 'pause du chronomètre',
             'ex3_setup' => '<strong>Configuration :</strong> priorité P3 avec un objectif de résolution de 8 heures ouvrées, calendrier RU, statut « En attente du fournisseur » marqué <em>Pause SLA</em>.',
             'ex3_scenario' => '<strong>Scénario :</strong> ticket créé le lundi à 09h00 RU. L\'analyste escalade auprès de Microsoft le lundi à 11h00 RU et passe le ticket en « En attente du fournisseur ». Microsoft répond le mercredi à 14h00 RU. L\'analyste applique le correctif et ferme le ticket le jeudi à 10h00 RU.',
-            'ex3_timeline' => 'Lun 09h00 &mdash; ticket créé, le chronomètre de résolution tourne.
-Lun 11h00 &mdash; passage en « En attente du fournisseur », <strong>chronomètre en pause</strong> (2h consommées).
-Mer 14h00 &mdash; retour en « En cours », <strong>le chronomètre reprend</strong>.
-Mer 17h00 &mdash; fermeture du bureau (5h consommées au total).
-Jeu 09h00 &mdash; ouverture du bureau.
-Jeu 10h00 &mdash; ticket fermé (6h consommées au total). <strong>SLA respecté</strong> contre un objectif de 8h.',
+            'ex3_timeline' => "Lun 09h00 &mdash; ticket créé, le chronomètre de résolution tourne.\nLun 11h00 &mdash; passage en « En attente du fournisseur », <strong>chronomètre en pause</strong> (2h consommées).\nMer 14h00 &mdash; retour en « En cours », <strong>le chronomètre reprend</strong>.\nMer 17h00 &mdash; fermeture du bureau (5h consommées au total).\nJeu 09h00 &mdash; ouverture du bureau.\nJeu 10h00 &mdash; ticket fermé (6h consommées au total). <strong>SLA respecté</strong> contre un objectif de 8h.",
             'ex3_outro' => 'Temps réel écoulé : ~3 jours. Temps SLA écoulé : 6 heures ouvrées. Sans le marquage du statut de pause, le SLA aurait compté les 2 jours d\'attente du fournisseur en plus des heures ouvrées, soit environ 18 heures ouvrées au total &mdash; largement au-delà du dépassement.',
         ],
         'trouble' => [

@@ -818,7 +818,7 @@ function renderDbBehindNotice(): void {
     <div id="dbBehindNotice" class="db-behind-notice" role="status" hidden>
         <span class="db-behind-text"><?php echo htmlspecialchars($text, ENT_QUOTES, 'UTF-8'); ?></span>
         <a class="db-behind-run" href="<?php echo BASE_URL; ?>system/db-verify/"><?php echo htmlspecialchars($run, ENT_QUOTES, 'UTF-8'); ?></a>
-        <button type="button" class="db-behind-hide" onclick="try{sessionStorage.setItem('dbBehindHidden','<?php echo htmlspecialchars($behind['code'], ENT_QUOTES, 'UTF-8'); ?>')}catch(e){}this.parentNode.hidden=true;"><?php echo htmlspecialchars($hide, ENT_QUOTES, 'UTF-8'); ?></button>
+        <button type="button" class="db-behind-hide" onclick="try{sessionStorage.setItem('dbBehindHidden',<?php echo htmlspecialchars(json_encode((string)$behind['code']), ENT_QUOTES, 'UTF-8'); ?>)}catch(e){}this.parentNode.hidden=true;"><?php echo htmlspecialchars($hide, ENT_QUOTES, 'UTF-8'); ?></button>
     </div>
     <style>
         .db-behind-notice{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:10050;max-width:min(760px,calc(100vw - 32px));
@@ -2197,7 +2197,8 @@ function renderHeaderRight($analyst_name, $path_prefix) {
             <div class="account-modal-header"><?php echo htmlspecialchars(t('common.account.devices_title')); ?></div>
             <div class="account-modal-body">
                 <p class="kept-intro"><?php echo htmlspecialchars(t('common.account.devices_intro')); ?></p>
-                <div id="devicesList"><?php echo htmlspecialchars(t('common.loading')); ?></div>
+                <?php /* Not "devicesList": this header is on every page, and the asset page's Devices tab has that id. */ ?>
+                <div id="signedInDevicesList"><?php echo htmlspecialchars(t('common.loading')); ?></div>
             </div>
             <div class="account-modal-footer">
                 <button class="acct-btn acct-btn-secondary" id="devicesOthers" onclick="devicesSignOutOthers()"><?php echo htmlspecialchars(t('common.account.devices_sign_out_others')); ?></button>
@@ -2376,7 +2377,7 @@ function renderHeaderRight($analyst_name, $path_prefix) {
     async function openSignedInDevices() {
         closeUserMenu();
         document.getElementById('devicesModal').classList.add('active');
-        const box = document.getElementById('devicesList');
+        const box = document.getElementById('signedInDevicesList');
         box.textContent = window.t('common.loading');
         try {
             const d = await fetch(_pathPrefix + 'api/myaccount/sessions.php', { credentials: 'same-origin' }).then(r => r.json());

@@ -348,6 +348,7 @@ return [
         'move_removing' => 'Quitando las copias antiguas de {from}…',
         'move_last_error' => 'Último error: {error}',
         'move_locked' => 'La ubicación no se puede cambiar mientras se trasladan archivos.',
+        'storage_insecure' => 'El endpoint de almacenamiento usa http:// sin cifrar hacia una dirección de internet: los archivos pasan por él sin cifrar. Use https:// si el proveedor lo ofrece.',
         'retry_failed' => 'Reintentar',
         'skip_missing' => 'Omitir',
         'finish_keep' => 'Finalizar',
@@ -626,6 +627,7 @@ return [
             'p3' => 'Sistema -> Marca -> Escritorio de Archivos establece si el escritorio muestra un logotipo y en qué esquina. El logotipo es el de la empresa de la persona (Sistema -> Empresas), y si no existe, el de la organización.',
             'p4' => 'Cada persona elige su propio color de escritorio y el comportamiento de la barra superior en Personalizar. Nada más en el escritorio es personal.',
             'p5' => 'El **almacenamiento compatible con S3** funciona con cualquier proveedor que hable la API de S3 - AWS S3, Backblaze B2, Wasabi, Cloudflare R2, MinIO y otros. Mantenga el bucket privado: las descargas siempre pasan por FreeITSM, que comprueba antes los permisos de la carpeta. **Probar** escribe, lee y elimina un archivo pequeño, y los ajustes de S3 solo se guardan cuando eso funciona. Cambiar dónde se almacenan los archivos copia los archivos existentes a la nueva ubicación en segundo plano (Informes -> Registros del sistema -> Tareas en segundo plano, Traslado del almacenamiento de Archivos); cada archivo se lee de la ubicación antigua hasta que se ha comprobado su copia, y las copias antiguas permanecen hasta que elija **Quitar** (o **Finalizar**, que termina el traslado y las conserva). Antes de quitar nada, FreeITSM comprueba de nuevo que las ubicaciones antigua y nueva son realmente lugares distintos y que cada copia nueva existe; si no puede estar seguro, no quita nada y lo intenta más tarde. Como los ajustes de S3 deciden adónde se envía cada archivo, conceda el permiso de Almacenamiento (Sistema -> Roles) solo a las personas en las que confiaría con todos ellos.',
+            'p6' => 'Con S3, dé a la clave de acceso permiso para listar el bucket (`s3:ListBucket`) además de leer y escribir en él: sin ese permiso, S3 responde «acceso denegado» para un archivo que falta, así que **Omitir** no puede saber que falta. Si el endpoint es `http://` sin cifrar hacia una dirección de internet, la pestaña Almacenamiento advierte que los archivos pasan sin cifrar (un servidor de su propia red está bien). A los demás administradores se les avisa, con una campana y (cuando un buzón puede enviar) un correo electrónico, cuando la ubicación cambia de verdad o termina un traslado; una **Prueba** fallida queda registrada en la auditoría de Archivos, nunca con el secreto.',
         ],
         'phone' => [
             'nav' => 'En el teléfono',

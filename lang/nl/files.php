@@ -348,6 +348,7 @@ return [
         'move_removing' => 'De oude kopieën van {from} worden verwijderd…',
         'move_last_error' => 'Laatste fout: {error}',
         'move_locked' => 'De locatie kan niet worden gewijzigd terwijl bestanden worden verplaatst.',
+        'storage_insecure' => 'Het opslag-endpoint gebruikt gewoon http:// naar een adres op internet: bestanden gaan er onversleuteld overheen. Gebruik https:// als de aanbieder dat biedt.',
         'retry_failed' => 'Opnieuw proberen',
         'skip_missing' => 'Overslaan',
         'finish_keep' => 'Afronden',
@@ -626,6 +627,7 @@ return [
             'p3' => 'Systeem -> Huisstijl -> Bestandenbureaublad bepaalt of het bureaublad een logo toont en in welke hoek. Het logo is het bedrijfslogo van de persoon (Systeem -> Bedrijven), met het logo van de organisatie als terugval.',
             'p4' => 'Iedereen kiest zelf de kleur van het bureaublad en het gedrag van de bovenbalk in Personaliseren. Verder is niets op het bureaublad persoonlijk.',
             'p5' => '**S3-compatibele opslag** werkt met elke provider die de S3-API spreekt - AWS S3, Backblaze B2, Wasabi, Cloudflare R2, MinIO en andere. Houd de bucket privé: downloads lopen altijd via FreeITSM, dat eerst de machtigingen van de map controleert. **Testen** schrijft, leest en verwijdert een klein bestand, en S3-instellingen worden pas opgeslagen als dat lukt. Als je wijzigt waar bestanden worden opgeslagen, worden de bestaande bestanden op de achtergrond naar de nieuwe locatie gekopieerd (Rapportage -> Systeemlogboeken -> Achtergrondjobs, Verplaatsing van Bestanden-opslag); elk bestand wordt van de oude locatie gelezen totdat de kopie is gecontroleerd, en de oude kopieën blijven staan totdat je **Verwijderen** kiest (of **Afronden**, dat de verplaatsing beëindigt en ze laat staan). Voordat iets wordt verwijderd, controleert FreeITSM nogmaals dat de oude en nieuwe locatie echt verschillende plekken zijn en dat elke nieuwe kopie er is; als het dat niet zeker weet, verwijdert het niets en probeert het later opnieuw. Omdat S3-instellingen bepalen waarheen elk bestand wordt gestuurd, geef je de machtiging Opslag (Systeem -> Rollen) alleen aan personen die je met al die instellingen vertrouwt.',
+            'p6' => 'Geef bij S3 de toegangssleutel ook het recht om de bucket te tonen (`s3:ListBucket`), naast lezen en schrijven erin: zonder dat antwoordt S3 "access denied" voor een bestand dat ontbreekt, zodat **Overslaan** niet kan zien dat het ontbreekt. Is het endpoint gewoon `http://` naar een adres op internet, dan waarschuwt het tabblad Opslag dat bestanden er onversleuteld overheen gaan (een server op je eigen netwerk is prima). De andere beheerders krijgen een melding via een bel en (als een mailbox kan verzenden) een e-mail wanneer de locatie echt verandert of een verplaatsing eindigt; een mislukte **Test** wordt vastgelegd in de Bestanden-audit, nooit met het geheim.',
         ],
         'phone' => [
             'nav' => 'Op een telefoon',

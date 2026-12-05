@@ -976,6 +976,22 @@ function initTinyMCE() {
         // (pointer: fine) are unchanged.
         content_style: 'body { font-family: Segoe UI, Tahoma, Geneva, Verdana, sans-serif; font-size: 14px; } @media (pointer: coarse) { body { font-size: 16px; } }',
         extended_valid_elements: 'div[style|data-reply-marker|data-signature]',
+        // GH #467: the folder icon beside the Link dialog's URL browses Knowledge. A reply goes
+        // to the requester, so on a ticket it lists only what THEY can read in the portal and
+        // inserts the full portal address; sending it records the article on the ticket.
+        ...(ticketModuleOn('knowledge') && typeof kbOpenArticleLinkPicker === 'function' ? {
+            file_picker_types: 'file',
+            file_picker_callback: (callback, value, meta) => {
+                const tid = currentEmail && currentEmail.ticket_id;
+                kbOpenArticleLinkPicker(emailEditor, callback, meta, tid ? {
+                    searchUrl: q => API_BASE + 'ticket_articles.php?pick=1&for=requester&ticket_id=' + encodeURIComponent(tid) + '&q=' + encodeURIComponent(q),
+                    href: article => article.url
+                } : {
+                    api: '../api/knowledge/',
+                    href: article => new URL('../knowledge/?article=' + article.id, location.href).href
+                });
+            }
+        } : {}),
         /** Keeps a reference to the TinyMCE editor in emailEditor once it is created. */
         setup: function(editor) {
             emailEditor = editor;
@@ -3649,6 +3665,7 @@ function displayEmail(email, recordings) {
 `;
     const bannersHtml = `        ${buildSnoozeBanner(email)}
         ${buildMergeBanner(email)}
+        ${buildKnownErrorBanners(email)}
         <!-- Collision detection (#934). Left empty by the render and filled by the
              presence poll, so a re-render never flashes a stale set of faces. -->
         <div class="presence-strip" id="presenceStrip" hidden></div>
@@ -3742,6 +3759,7 @@ function displayEmail(email, recordings) {
     loadTicketAttachments(email.ticket_id);
     loadCmdbObjects(email.ticket_id);
     loadTicketDomains(email.ticket_id);
+    loadTicketArticles(email.ticket_id);   // GH #467: the Knowledge articles it used
     loadTicketProjects(email.ticket_id);
     loadTicketAssets(email.ticket_id);
     loadTicketConsumables(email.ticket_id);   // Consumables (5.8.0)
@@ -3960,6 +3978,24 @@ async function unlinkTicketFromChange(changeId) {
 // separate strips — far better use of space on a wide reading pane.
 // ============================================================
 /**
+ * One banner per linked problem that is a known error with a workaround, so whoever works
+ * the ticket can apply the workaround without opening the problem. Shown to the same people
+ * as the problem pills in the Links strip: none while Problems is switched off or not granted.
+ */
+function buildKnownErrorBanners(email) {
+    if (!ticketModuleOn('problems')) return '';
+    return (email.problems || []).filter(p => Number(p.is_known_error) === 1 && String(p.workaround || '').trim()).map(p => `
+        <div class="merge-banner merge-banner-known-error">
+            <span class="merge-banner-icon">⚠</span>
+            <div class="merge-banner-text">
+                <strong>${escapeHtml(t('tickets.known_error.title', { problem: p.problem_number || ('#' + p.id) }))}</strong> ${escapeHtml(p.title || '')}
+                <div class="known-error-workaround"><strong>${escapeHtml(t('tickets.known_error.workaround'))}</strong> ${escapeHtml(String(p.workaround).trim())}</div>
+            </div>
+            <a class="btn btn-secondary merge-banner-btn" href="../problem-management/index.php?id=${encodeURIComponent(p.id)}" target="_blank" rel="noopener">${escapeHtml(t('tickets.known_error.open'))}</a>
+        </div>`).join('');
+}
+
+/**
  * The merge banner, in both directions.
  *
  * On a MERGED-AWAY ticket this is the most important thing on the screen: the
@@ -4162,6 +4198,18 @@ function buildLinksSection(email, workspace = false) {
         </a>`);
     }
 
+    // GH #426: the request (form submission) that raised this ticket. A link only for
+    // analysts with Forms (the server sends no url otherwise); plain text for the rest.
+    if (email.source_request) {
+        const sr = email.source_request;
+        const text = t('tickets.source_request', { form: sr.form_title, n: sr.id });
+        const tip = escapeHtml(text + ' - ' + t('tickets.source_request_tip'));   // the pill text is cut short; the tip is whole
+        const label = `📝 <span class="pill-text">${escapeHtml(text)}</span>`;
+        pills.push(sr.url
+            ? `<a class="pm-ticket-badge" href="${escapeHtml(sr.url)}" target="_blank" title="${tip}">${label}</a>`
+            : `<span class="pm-ticket-badge" title="${tip}">${label}</span>`);
+    }
+
     // External issue trackers (#950). A Jira issue IS a link, so it belongs in
     // this strip rather than in a panel of its own — an analyst already looks
     // here for "what else is this connected to".
@@ -4202,6 +4250,7 @@ function buildLinksSection(email, workspace = false) {
             <span class="strip-pill-group" id="stripConsumablePills"></span>
             <span class="strip-pill-group" id="stripCmdbPills"></span>
             <span class="strip-pill-group" id="stripDomainPills"></span>
+            <span class="strip-pill-group" id="stripArticlePills"></span>
             <span class="strip-pill-group" id="stripProjectPills"></span>
             <span class="strip-pill-group" id="stripTaskPills"></span>
         </span>
@@ -4234,6 +4283,7 @@ function buildLinkActions() {
                 ${ticketModuleOn('assets') ? `<button type="button" onclick="linkAddChoose('consumables')">${escapeHtml(t('tickets.consumables.menu_item'))}</button>` : ''}
                 ${ticketModuleOn('cmdb') ? `<button type="button" onclick="linkAddChoose('cmdb')">${escapeHtml(t('tickets.cmdb.menu_item'))}</button>` : ''}
                 ${window.TICKETS_SHOW_DOMAINS ? `<button type="button" onclick="linkAddChoose('domain')">${escapeHtml(t('tickets.domains.menu_item'))}</button>` : ''}
+                ${ticketModuleOn('knowledge') ? `<button type="button" onclick="linkAddChoose('article')">${escapeHtml(t('tickets.kb_articles.menu_item'))}</button>` : ''}
                 ${window.TICKETS_SHOW_PROJECTS ? `<button type="button" onclick="linkAddChoose('project')">${escapeHtml(t('tickets.projects.menu_item'))}</button>` : ''}
                 <button type="button" onclick="linkAddChoose('tracker')">${escapeHtml(t('tickets.tracker.menu_item'))}</button>
                 ${ticketModuleOn('tasks') ? `<button type="button" onclick="linkAddChoose('task')">${escapeHtml(t('tickets.tasks.menu_item'))}</button>` : ''}
@@ -4255,7 +4305,8 @@ function syncLinksStripEmpty() {
     const dm = document.getElementById('stripDomainPills');
     const pj = document.getElementById('stripProjectPills');
     const cs = document.getElementById('stripConsumablePills');
-    const has = (a && a.children.length) || (c && c.children.length) || (dm && dm.children.length) || (pj && pj.children.length) || (cs && cs.children.length);
+    const ka = document.getElementById('stripArticlePills');   // GH #467
+    const has = (a && a.children.length) || (c && c.children.length) || (dm && dm.children.length) || (pj && pj.children.length) || (cs && cs.children.length) || (ka && ka.children.length);
     note.hidden = !!has;
 }
 
@@ -4321,6 +4372,7 @@ function linkAddChoose(kind) {
     else if (kind === 'consumables') window.open('../asset-management/consumables/?ticket=' + encodeURIComponent(id), '_blank');
     else if (kind === 'cmdb') openLinkCmdbPicker(id);
     else if (kind === 'domain') openLinkDomainPicker(id);
+    else if (kind === 'article') openLinkArticlePicker(id);   // GH #467
     else if (kind === 'project') openLinkProjectPicker(id);
     else if (kind === 'task') openLinkTaskPicker(id);
     else openLinkTicketModal(id, ref, subj);
@@ -6738,6 +6790,112 @@ function openLinkCmdbPicker(ticketId) {
 // is server-side in includes/domains/links.php; for an analyst who cannot open
 // Domains none of this is drawn at all.
 // ============================================================
+// ============================================================
+// Knowledge articles on a ticket (GH #467) - the articles a reply or a note linked
+// (recorded by the server from what was sent) and any linked by hand, as pills in
+// the Links strip, with "Knowledge article" in the Link to... menu. The rules are in
+// includes/knowledge/ticket_articles.php; without Knowledge none of this is drawn.
+// ============================================================
+let articlesForTicket = [];
+let articleAcTimer = null;
+
+/** Fetches the ticket's articles and draws them. Cleared first, so a failed fetch never shows the last ticket's. */
+async function loadTicketArticles(ticketId) {
+    const isCurrent = ticketReadGuard(ticketId);
+    const host = document.getElementById('stripArticlePills');
+    if (!host || !ticketModuleOn('knowledge')) return;
+    articlesForTicket = [];
+    try {
+        const data = await (await fetch(API_BASE + 'ticket_articles.php?ticket_id=' + encodeURIComponent(ticketId))).json();
+        if (!isCurrent()) return;
+        articlesForTicket = data.success ? (data.articles || []) : [];
+    } catch (e) { if (!isCurrent()) return; }
+    renderTicketArticles(ticketId);
+}
+
+/** Draws articlesForTicket as pills; one the analyst cannot read shows without its title or link. */
+function renderTicketArticles(ticketId) {
+    const host = document.getElementById('stripArticlePills');
+    if (!host) return;
+    host.innerHTML = articlesForTicket.map(a => {
+        const title = a.readable ? a.title : t('tickets.kb_articles.restricted');
+        const tip = t('tickets.kb_articles.source_' + (a.source || 'manual'));
+        const inner = `📘 <span class="pill-text">${escapeHtml(title)}</span>
+            <span class="pm-ticket-unlink" title="${escapeHtml(t('tickets.kb_articles.unlink_title'))}" onclick="event.preventDefault();event.stopPropagation();removeTicketArticle(event, ${Number(a.id)}, ${Number(ticketId)});">✕</span>`;
+        return a.readable
+            ? `<a class="pm-ticket-badge" href="../knowledge/?article=${Number(a.id)}" target="_blank" rel="noopener" title="${escapeHtml(tip)}">${inner}</a>`
+            : `<span class="pm-ticket-badge" title="${escapeHtml(tip)}">${inner}</span>`;
+    }).join('');
+    syncLinksStripEmpty();
+}
+
+/** Link to... -> Knowledge article: search what this analyst may read and link one by hand ("Solved with"). */
+function openLinkArticlePicker(ticketId) {
+    const ui = openStripPicker(t('tickets.kb_articles.search_placeholder'));
+    if (!ui) return;
+    const { input, results, close } = ui;
+    let current = [], hi = -1;
+    const renderResults = () => {
+        if (!current.length) {
+            results.innerHTML = `<div class="cmdb-picker-empty">${escapeHtml(t('tickets.kb_articles.no_matches'))}</div>`;
+            results.classList.add('active');
+            return;
+        }
+        results.innerHTML = current.map((r, i) => `
+            <div class="cmdb-picker-result ${i === hi ? 'highlighted' : ''}" data-idx="${i}"><span>${escapeHtml(r.title)}</span></div>`).join('');
+        results.classList.add('active');
+        results.querySelectorAll('.cmdb-picker-result').forEach(el => {
+            el.addEventListener('mousedown', e => { e.preventDefault(); pick(current[parseInt(el.dataset.idx, 10)]); });
+        });
+    };
+    const pick = async (r) => {
+        try {
+            const data = await (await fetch(API_BASE + 'ticket_articles.php', {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'link', ticket_id: ticketId, article_id: r.id })
+            })).json();
+            if (!data.success) throw new Error(data.error || 'Link failed');
+            showToast(t('tickets.kb_articles.linked_toast', { title: r.title }), 'success');
+            close();
+            articlesForTicket = data.articles || [];
+            renderTicketArticles(ticketId);
+        } catch (err) { showToast('Error: ' + err.message, 'error'); }
+    };
+    const search = async () => {
+        try {
+            const data = await (await fetch(API_BASE + 'ticket_articles.php?pick=1&for=analyst&ticket_id=' + encodeURIComponent(ticketId) + '&q=' + encodeURIComponent(input.value.trim()))).json();
+            current = data.success ? (data.articles || []) : [];
+            hi = -1;
+            renderResults();
+        } catch (e) { /* silent */ }
+    };
+    input.oninput = () => { if (articleAcTimer) clearTimeout(articleAcTimer); articleAcTimer = setTimeout(search, 200); };
+    input.onkeydown = e => {
+        if (!results.classList.contains('active')) return;
+        if (e.key === 'ArrowDown') { e.preventDefault(); hi = Math.min(current.length - 1, hi + 1); renderResults(); }
+        else if (e.key === 'ArrowUp') { e.preventDefault(); hi = Math.max(0, hi - 1); renderResults(); }
+        else if (e.key === 'Enter' && hi >= 0) { e.preventDefault(); pick(current[hi]); }
+        else if (e.key === 'Escape') { close(); }
+    };
+    search();
+}
+
+/** Asks, then takes an article off the ticket. The article itself is untouched. */
+async function removeTicketArticle(ev, articleId, ticketId) {
+    ev.preventDefault();
+    ev.stopPropagation();
+    if (!(await showConfirm({ title: 'Confirm', message: t('tickets.kb_articles.unlink_confirm'), okLabel: 'OK', okClass: 'primary' }))) return;
+    try {
+        const data = await (await fetch(API_BASE + 'ticket_articles.php', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'unlink', ticket_id: ticketId, article_id: articleId })
+        })).json();
+        if (!data.success) throw new Error(data.error || 'Unlink failed');
+        articlesForTicket = data.articles || [];
+        renderTicketArticles(ticketId);
+    } catch (err) { showToast('Error: ' + err.message, 'error'); }
+}
+
 let domainsForTicket = [];
 let domainAcTimer = null;
 
@@ -7824,6 +7982,63 @@ let noteFromFilesTimer = null;
  * right, a search, Link / Copy (assets/js/files-picker.js). The pick joins the note's files
  * and is attached when the note is saved.
  */
+// GH #467: an article in a note. The caret is remembered when the box opens (typing in
+// the search box moves the focus away) and the article goes back in at that spot.
+let noteArticleRange = null;
+let noteArticleTimer = null;
+
+/** Opens or closes the note's article search. */
+function toggleNoteArticlePicker() {
+    const box = document.getElementById('noteArticlePicker');
+    if (!box || !currentEmail) return;
+    if (!box.hidden) { box.hidden = true; return; }
+    const ed = document.getElementById('noteText');
+    const sel = window.getSelection();
+    noteArticleRange = sel && sel.rangeCount && ed && ed.contains(sel.getRangeAt(0).commonAncestorContainer) ? sel.getRangeAt(0).cloneRange() : null;
+    box.hidden = false;
+    const input = document.getElementById('noteArticleSearch');
+    if (!input.dataset.wired) {
+        input.dataset.wired = '1';
+        input.addEventListener('input', () => { clearTimeout(noteArticleTimer); noteArticleTimer = setTimeout(searchNoteArticles, 200); });
+        input.addEventListener('keydown', e => { if (e.key === 'Escape') { e.stopPropagation(); box.hidden = true; } });
+    }
+    input.focus();
+    searchNoteArticles();
+}
+
+/** A shared note goes to the requester, so it offers what they can read, with the portal address. */
+async function searchNoteArticles() {
+    const out = document.getElementById('noteArticleResults');
+    if (!out || !currentEmail) return;
+    const forWho = document.getElementById('noteShared')?.checked ? 'requester' : 'analyst';
+    const q = document.getElementById('noteArticleSearch').value.trim();
+    try {
+        const data = await (await fetch(API_BASE + 'ticket_articles.php?pick=1&for=' + forWho + '&ticket_id=' + encodeURIComponent(currentEmail.ticket_id) + '&q=' + encodeURIComponent(q))).json();
+        const list = data.success ? (data.articles || []) : [];
+        out.innerHTML = list.length
+            ? list.map((a, i) => `<div class="cmdb-picker-result" data-idx="${i}"><span>${escapeHtml(a.title)}</span></div>`).join('')
+            : `<div class="cmdb-picker-empty">${escapeHtml(t('tickets.kb_articles.no_matches'))}</div>`;
+        out.classList.add('active');
+        out.querySelectorAll('.cmdb-picker-result').forEach(el => {
+            el.addEventListener('mousedown', e => { e.preventDefault(); insertNoteArticle(list[parseInt(el.dataset.idx, 10)]); });
+        });
+    } catch (e) { out.innerHTML = ''; }
+}
+
+/** Puts "Title - address" into the note where the caret was; saving the note records the article. */
+function insertNoteArticle(a) {
+    if (!a) return;
+    const ed = document.getElementById('noteText');
+    document.getElementById('noteArticlePicker').hidden = true;
+    ed.focus();
+    const sel = window.getSelection();
+    if (noteArticleRange) { sel.removeAllRanges(); sel.addRange(noteArticleRange); }
+    else { const r = document.createRange(); r.selectNodeContents(ed); r.collapse(false); sel.removeAllRanges(); sel.addRange(r); }
+    const text = a.title + ' - ' + a.url + ' ';
+    if (!document.execCommand('insertText', false, text)) ed.appendChild(document.createTextNode(text));
+    ed.dispatchEvent(new Event('input', { bubbles: true }));
+}
+
 function toggleNoteFromFiles() {
     if (!window.FilesPicker || !currentEmail) return;
     window.FilesPicker.open({
@@ -7889,6 +8104,12 @@ function openNoteModal() {
     // somebody shares an internal remark with a customer by accident.
     const shared = document.getElementById('noteShared');
     if (shared) shared.checked = false;
+
+    // GH #467: the Article button, for analysts with Knowledge; its box starts closed.
+    const artBtn = document.getElementById('noteArticleBtn');
+    if (artBtn) artBtn.hidden = !ticketModuleOn('knowledge');
+    const artBox = document.getElementById('noteArticlePicker');
+    if (artBox) { artBox.hidden = true; document.getElementById('noteArticleSearch').value = ''; document.getElementById('noteArticleResults').innerHTML = ''; }
 
     // If the requester has no mailbox, a shared note is the only way to reach
     // them at all — so say so here rather than leaving them to work it out.

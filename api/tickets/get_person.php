@@ -65,6 +65,14 @@ try {
     $u['is_active'] = (int)($u['is_active'] ?? 1) === 1;
     // GH #279: their custom fields - the shared ones plus their company's own.
     require_once '../../includes/services/record_fields.php';
+    // GH #398: the other companies they may raise requests for.
+    require_once '../../includes/user_acts_for.php';
+    // Only companies this analyst can work in are named; the rest are counted (and kept on save).
+    $reach = array_flip(getAccessibleTenantIds($conn, (int)$_SESSION['analyst_id']));
+    $all = userActsFor($conn, (int)$u['id']);
+    $u['acts_for'] = array_values(array_filter($all, fn($c) => isset($reach[$c['id']])));
+    $u['acts_for_hidden'] = count($all) - count($u['acts_for']);
+    $u['acts_for_ready'] = userActsForReady($conn);
     $u['custom_fields'] = RecordFieldsService::forRecord($conn, 'person', (int)$u['id'], $u['tenant_id'] !== null ? (int)$u['tenant_id'] : null);
     // GH #311: where they sit, with its full path for the editor.
     $u['location_id']   = !empty($u['location_id']) ? (int)$u['location_id'] : null;

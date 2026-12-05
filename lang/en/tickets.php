@@ -770,6 +770,13 @@ return [
         'done_one'          => 'Moved 1 message to %s',
     ],
 
+    // A linked problem that is a known error: its workaround, above the conversation.
+    'known_error' => [
+        'title'      => 'Known error {problem}:',
+        'workaround' => 'Workaround:',
+        'open'       => 'Open problem',
+    ],
+
     // Merging tickets (#912)
     'merge' => [
         'title'                 => 'Merge tickets',
@@ -862,6 +869,9 @@ return [
     'jml_case_mover'   => 'Mover: {name}',
     'jml_case_leaver'  => 'Leaver: {name}',
     'jml_case_tip'     => 'The Starters & leavers case this ticket was raised for',
+    // GH #426: the request (form submission) that raised this ticket.
+    'source_request'     => 'Request: {form} #{n}',
+    'source_request_tip' => 'The form submission this ticket was raised from',
 
     // GH #307: suggestions under To and Cc (assets/js/address-suggest.js).
     'address_suggest' => [
@@ -1108,6 +1118,20 @@ return [
         'linked_toast'       => 'Added to {name}',
     ],
 
+    // GH #467: Knowledge articles on a ticket.
+    'kb_articles' => [
+        'menu_item'          => 'Knowledge article',
+        'note_btn'           => 'Article',
+        'search_placeholder' => 'Search Knowledge articles...',
+        'no_matches'         => 'No articles match.',
+        'linked_toast'       => 'Linked {title}',
+        'unlink_title'       => 'Take this article off the ticket',
+        'unlink_confirm'     => 'Take this article off the ticket? The article itself is not changed.',
+        'restricted'         => 'An article you cannot open',
+        'source_reply'       => 'Linked in a reply',
+        'source_note'        => 'Linked in a note',
+        'source_manual'      => 'Linked by hand',
+    ],
     'domains' => [
         'menu_item'          => 'Domain',
         'search_placeholder' => 'Type to search domains…',
@@ -2317,6 +2341,14 @@ return [
             'ai_mode_deflect'      => 'Only raise a ticket if escalated (deflect)',
             'ai_offer_agent'       => 'Let the visitor ask for a live agent',
             'ai_offer_email'       => 'Let the visitor raise a ticket by email (summary + full chat log attached)',
+            // GH #525
+            'ai_max_replies'       => 'AI answers before offering a person',
+            'ai_max_replies_help'  => 'After this many answers the AI stops and offers a person instead; whatever the visitor writes next hands them over. 0 means no limit (as before). 3 suits most teams.',
+            'agent_name_mode'      => 'An analyst\'s reply shows',
+            'agent_name_first'     => 'Their first name',
+            'agent_name_full'      => 'Their full name',
+            'agent_name_widget'    => 'The widget\'s name',
+            'agent_name_help'      => 'The first reply also tells the visitor that the analyst has joined the chat, and from then on the AI says nothing.',
         ],
 
         // Mailboxes tab — OAuth success banner.
@@ -2973,6 +3005,11 @@ return [
             'company_none'               => 'No company (tickets go to triage)',
             // GH #398: add a company from the person editor
             'company_new' => '+ New company...',
+            // GH #398: other companies this person may raise portal requests for.
+            'acts_for'                   => 'May also raise requests for',
+            'acts_for_help'              => 'Other companies this person raises requests for. On the portal they choose which one a request is for - their own company unless they pick another. Each ticket belongs to the one company chosen.',
+            'acts_for_add'               => 'Add a company...',
+            'acts_for_remove'            => 'Remove',
             'cost_centre'                => 'Cost centre',
             'cost_centre_none'           => 'None',
             'cost_centre_inactive'       => 'inactive',
@@ -3523,6 +3560,13 @@ return [
     // tickets/help.php — Tickets module help guide. Prose values contain inline
     // HTML markup (strong/em/code/a/&mdash; etc.) and are echoed unescaped.
     'help' => [
+        // GH #467
+        'kb_articles' => [
+            'title' => 'Knowledge articles in replies and notes',
+            'reply' => 'In a reply, the folder icon beside the address in the <strong>Link</strong> dialog browses Knowledge. It lists only the articles <strong>the requester can read in the portal</strong> - customer and public ones, in their company - and puts in the full portal address, so the link works when they open it from their email. Internal articles are never offered there.',
+            'note'  => 'In a note, <strong>Article</strong> under the text box finds an article and puts its title and address where the cursor was: on an internal note, any article you may read, with the Knowledge address; on a note shared with the requester, only what they can read, with the portal address.',
+            'links' => 'When the reply is sent or the note saved, each article it links to is added to the ticket&rsquo;s <strong>Links</strong> bar, marked &#128216; - one you remove from the text before sending is not. <strong>Link to&hellip; &rarr; Knowledge article</strong> adds one by hand (the article that solved it), and the &times; takes it off. The article itself shows <em>Used in N tickets</em>, with the ones you may open listed.',
+        ],
         // Case reports (GH #204)
         'case' => [
             'nav'      => 'Case reports',
@@ -3592,7 +3636,7 @@ return [
         'inbox' => [
             'heading' => 'The inbox',
             'intro'   => 'The inbox is the primary workspace for analysts. It uses a three-pane layout &mdash; folders on the left, a ticket list in the centre, and a reading pane on the right &mdash; so you can triage and respond without ever leaving the page.',
-            'p_live'         => '<strong>It keeps itself up to date.</strong> Every minute the inbox checks your mailboxes for new email. Anything new on a ticket you can see - an email collected in the background, a WhatsApp, Telegram, Slack, Teams or Mattermost message, a colleague\'s reply - then shows in the list and folder counts on its own: within about 15 seconds with live updates on (see <strong>Live updates</strong>), or at the next minute\'s check if you have switched them off. A reply you are typing is never thrown away.',
+            'p_live'         => '<strong>It keeps itself up to date.</strong> Every minute the inbox checks your mailboxes for new email. Anything new on a ticket you can see - an email collected in the background, a WhatsApp, Telegram, Slack, Teams or Mattermost message, a colleague\'s reply - then shows in the list and folder counts on its own: within about 15 seconds with live updates on (see <strong>Live updates</strong>), or at the next minute\'s check if you have switched them off. A reply you are typing is never thrown away. Click the mail icon (top right) to check straight away; if a mailbox cannot be checked, a message says which and why.',
             'p_folders'      => 'The folder panel organises tickets into logical groups. Each folder shows an unread count so you can spot new work immediately:',
             'field_my'       => '<strong>My Tickets</strong> &mdash; tickets assigned to you. This is your personal queue and the best place to start each day.',
             'field_unassigned' => '<strong>Unassigned</strong> &mdash; tickets that have arrived but have no analyst yet. Pick items from here to take ownership.',
@@ -3613,6 +3657,13 @@ return [
             'tip'            => 'Click any ticket in the list to load it in the reading pane. From there you can update fields, add comments, reply by email, or attach files &mdash; all without navigating away from the inbox.',
         ],
         // Section 4 — the analyst speed-ups added in #909–#916.
+        // PR #515: a linked known error's workaround above the conversation.
+        'known_error' => [
+            'heading' => 'A known error\'s workaround on the ticket',
+            'body'    => 'When a ticket is linked to a problem that is marked as a <strong>known error</strong> and has a workaround written, the workaround is shown in a warning-coloured banner above the conversation - <em>Known error PRB-…</em> and the problem\'s title, then the workaround - so you can apply it without opening the problem. <strong>Open problem</strong> opens the problem in a new tab. It shows in the classic reading pane and in the workspace.',
+            'which'   => 'Only for a known error with a workaround: a problem not marked as a known error, or a known error whose workaround is empty, shows no banner. Only analysts who can use Problem Management see it.',
+            'live'    => 'It is read from the problem each time the ticket opens, so an edited workaround shows straight away. Unticking <strong>Known error</strong> on the problem, or unlinking the problem, takes the banner away; resolving the problem on its own does not.',
+        ],
         // GH #277
         // GH #267: live updates.
         'live' => [

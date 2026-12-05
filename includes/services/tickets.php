@@ -906,7 +906,12 @@ class TicketsService
                     sendTemplateEmail($conn, $ticketId, 'analyst_assigned');
                 }
             }
-            if ($newIsClosed && !$oldIsClosed) {
+            // GH #513: a caller closing tickets for a reason the requester did not
+            // ask about (a resolved problem's tickets) may leave the requester out.
+            // TRAP: only an explicit false skips it - every other caller (the UI, bulk,
+            // the REST API, workflows) never sends the key, and must keep emailing.
+            $emailRequester = !(array_key_exists('send_close_email', $in) && $in['send_close_email'] === false);
+            if ($newIsClosed && !$oldIsClosed && $emailRequester) {
                 // A one-off note for THIS closure, typed by the analyst as they
                 // close (#142, asked for by mbsouth). Not a setting and not
                 // stored: it exists only for this email.

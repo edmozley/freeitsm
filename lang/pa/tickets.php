@@ -351,9 +351,7 @@ return [
                 'subject_placeholder' => 'ਜਿਵੇਂ ਤੁਹਾਡੀ ਬੇਨਤੀ ਪ੍ਰਾਪਤ ਹੋਈ ਹੈ',
                 'subject_help' => 'ਜਵਾਬ ਥਰੈਡਿੰਗ ਲਈ [SDREF:...] ਆਪਣੇ ਆਪ ਜੋੜਿਆ ਜਾਂਦਾ ਹੈ।',
                 'body' => 'ਮੁੱਖ ਭਾਗ',
-                'body_placeholder' => 'ਪਿਆਰੇ [requester_name],
-
-ਸਾਡੇ ਨਾਲ ਸੰਪਰਕ ਕਰਨ ਲਈ ਧੰਨਵਾਦ…',
+                'body_placeholder' => "ਪਿਆਰੇ [requester_name],\n\nਸਾਡੇ ਨਾਲ ਸੰਪਰਕ ਕਰਨ ਲਈ ਧੰਨਵਾਦ…",
                 'body_help' => 'ਮਰਜ ਕੋਡ: [ticket_reference], [ticket_subject], [ticket_status], [ticket_priority], [requester_name], [requester_email], [analyst_name], [analyst_email], [department_name], [created_date], [closed_date]',
                 'display_order' => 'ਪ੍ਰਦਰਸ਼ਨ ਕ੍ਰਮ',
                 'active' => 'ਸਰਗਰਮ',

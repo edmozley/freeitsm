@@ -306,6 +306,61 @@ return [
         'diagram_failed'   => 'Could not build the diagram.',
     ],
 
+    // GH #510: retiring a CI - it has left service, nothing is lost.
+    'retire' => [
+        'chip'            => 'Retired',
+        'retire'          => 'Retire',
+        'restore'         => 'Restore',
+        'note'            => 'Left service? Retire it: everything is kept - its properties, links, tickets and history - but it leaves the lists, the pickers and If this failed. You can restore it at any time.',
+        'band'            => 'Retired on {date}. It is out of the lists, the pickers and If this failed, and keeps everything.',
+        'confirm_title'   => 'Retire {name}?',
+        'confirm_body'    => 'It is kept with everything about it, but leaves the lists, the pickers and If this failed.',
+        'with_children'   => 'The {count} objects beneath it are retired too.',
+        'restore_title'   => 'Restore {name} to service?',
+        'restore_body'    => 'It comes back into the lists, the pickers and If this failed.',
+        'restore_children'=> 'The {count} objects beneath it come back too.',
+        'done'            => 'Retired ({count})',
+        'restored'        => 'Restored to service ({count})',
+        'failed'          => 'It could not be changed.',
+        'instead'         => 'It has tickets or a history - Retire keeps all of that; Delete loses it.',
+        'show'            => 'Show retired',
+    ],
+
+    // GH #508: the CI's change history.
+    // GH #509: the changes a CI is linked to (linked from the change).
+    'changes' => [
+        'heading'   => 'Changes',
+        'empty'     => 'No changes are linked to this configuration item. Link one from the change.',
+        'no_window' => 'No work window yet',
+    ],
+    'history' => [
+        'heading'          => 'History',
+        'empty'            => 'No changes recorded yet. Every change from now on is listed here.',
+        'failed'           => 'The history could not be read.',
+        'not_ready'        => 'Run Database Verification to start keeping a history of this CI.',
+        'created'          => 'Created',
+        'name'             => 'Name',
+        'parent'           => 'Parent',
+        'planned_on'       => 'Marked as planned',
+        'planned_off'      => 'Marked as in service',
+        'retired_on'       => 'Retired',            // GH #510
+        'retired_off'      => 'Returned to service',
+        'rel_added'        => 'Added: {verb}',
+        'rel_removed'      => 'Removed: {verb}',
+        'none'             => '(none)',
+        'removed'          => '(removed)',
+        'not_visible'      => '(not visible to you)',
+        'empty_value'      => '(empty)',
+        'someone'          => 'Someone',
+        'source_app'       => 'in FreeITSM',
+        'source_api'       => 'through the REST API',
+        'source_discovery' => 'by discovery',
+        'source_assistant' => 'by the CMDB assistant',
+        'source_workflow'  => 'by a workflow',
+        'source_system'    => 'by FreeITSM',
+        'show_all'         => 'Show all {n}',
+    ],
+
     'activity' => [
         'heading'        => 'Activity',
         'empty'          => 'No tickets reference this object yet. Linking happens from the ticket reading pane → Affected CMDB Objects → + Link object.',
@@ -371,6 +426,7 @@ return [
         'heading'                        => 'Details',
         'filled_of'                      => '{filled} of {total} filled in',
         'not_set'                        => 'Not set',
+        'edit_value'                     => 'Edit {label}',
         'no_props_defined'               => 'This class has no properties defined yet.',
         'nothing_filled'                 => 'Nothing has been filled in yet.',
         'empty_count_one'                => '1 field is empty —',
@@ -831,7 +887,15 @@ return [
         'objects_step3'    => 'You\'re taken straight to the object detail page. Click any property value to edit it in place. Saves on <kbd>Enter</kbd> or blur. Press <kbd>Escape</kbd> to cancel.',
         'objects_step4'    => 'Object Reference properties open an autocomplete scoped to the target class &mdash; type a few characters to find the linked object. Person, team, location and the other record properties work the same way, offering only what that object may point at.',
         'objects_tip'      => 'The detail page leads with a hero band: the class icon, the name (click to edit), and chips for the class, how critical it is, whether it is in service or only planned, and its parent. Fields live in <strong>Details</strong> as cards &mdash; only the ones with a value are shown, and empty ones collapse behind a single line you can expand.',
+        // PR #522 / #532
+        'objects_links'    => '<strong>Web addresses are links.</strong> A text property holding an address that starts <code>http://</code> or <code>https://</code> - a documentation page, a vendor portal - shows it as a link that opens in a new tab. A full stop or bracket ending the sentence is left out of the link. Because a click on the link opens it, a value with a link gets a pencil beside it: click the pencil, or anywhere else on the field, to edit the value. The class in the breadcrumb at the top of the page opens the browse list on that class.',
         'objects_find'     => '<strong>Finding objects.</strong> The search box matches names and any text or drop-down value of the class. <strong>Filter</strong> narrows the list by a property: pick the property, a condition (contains, is, at least, on or before, is set, is empty...) and a value - for a person, a location or another object you search and pick one. Add as many as you need; an object must match them all. Each filter shows as a chip you can remove. <strong>Columns</strong> adds up to three property values to the table. The address bar keeps the search, filters and columns, so you can bookmark a list or send the link to someone.',
+        // GH #509
+        'objects_changes'  => '<strong>Changes.</strong> The <em>Changes</em> card on an object lists the changes it is linked to, open ones first, each with its work window. Link an object from the change itself (<em>Configuration items</em>, below Linked tickets); the change then shows what else the object could affect and warns about other changes on it at the same time. The card shows to people who can open Change Management.',
+        // GH #510
+        'objects_retire'   => '<strong>Retiring.</strong> A server decommissioned, a subscription cancelled: <strong>Retire</strong> (at the bottom of the object) instead of deleting. It keeps everything - properties, relationships, tickets and its history - but leaves the list, the pickers, the counts and <em>If this failed</em>, so it no longer counts as something that could break. Everything beneath it is retired with it. A retired object shows a <em>Retired</em> chip; tick <em>Show retired</em> on the list to see them, and <strong>Restore</strong> brings one back. Delete is for objects made by mistake.',
+        // GH #508
+        'objects_history'  => '<strong>History.</strong> The <strong>History</strong> card near the bottom of an object lists every change: who made it, when, and from where - in FreeITSM, through the REST API, by discovery (Hyper-V), by the CMDB assistant or by a workflow. It covers the name, the parent, Planned, every property (the old and the new value) and every relationship added or removed, which shows on both objects. A related object since deleted reads <em>(removed)</em>. When an object is deleted, its history is kept, with one last line naming its class and how many objects beneath it went too; the REST API still returns it (<code>GET /cmdb/objects/{id}/history</code>).',
 
         // 6. Hierarchy
         'hierarchy_heading' => 'Parent &amp; children &mdash; the hierarchy',

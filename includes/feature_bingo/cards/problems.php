@@ -62,6 +62,18 @@ return [
         'check'    => ['rows', 'problems', "workaround IS NOT NULL AND workaround <> ''"],
     ],
     [
+        'id'       => 'problems.known_error_on_tickets',
+        'module'   => 'problems',
+        'tier'     => 'recommended',
+        'category' => 'productivity',
+        'title'    => 'Workarounds on the tickets',
+        'what'     => 'A ticket linked to a problem that is a known error with a workaround shows that workaround in a banner above the conversation, with an Open problem button.',
+        'why'      => 'Whoever works the ticket sees the fix the moment they open it, instead of having to know the problem exists, open it and find the workaround.',
+        'done'     => 'At least one ticket is linked to a problem marked as a known error that has a workaround written.',
+        'link'     => 'problem-management/',
+        'check'    => ['sql', "SELECT COUNT(*) FROM problem_tickets pt JOIN problems p ON p.id = pt.problem_id WHERE p.is_known_error = 1 AND p.workaround IS NOT NULL AND TRIM(p.workaround) <> ''"],
+    ],
+    [
         'id'       => 'problems.linked_change',
         'module'   => 'problems',
         'tier'     => 'recommended',
@@ -96,6 +108,19 @@ return [
         'done'     => 'At least one problem has been closed.',
         'link'     => 'problem-management/',
         'check'    => ['rows', 'problems', 'closed_datetime IS NOT NULL'],
+    ],
+    [
+        // GH #513: the audit row closeLinkedTickets() writes.
+        'id'       => 'problems.close_linked_tickets',
+        'module'   => 'problems',
+        'tier'     => 'extra',
+        'category' => 'insight',
+        'title'    => 'Close the tickets a problem fixed',
+        'what'     => 'When a problem is resolved, the people working its open linked tickets are told, and Close on the problem closes those tickets in one go with a note naming the root cause.',
+        'why'      => 'The tickets waiting for a permanent fix are the ones nobody looks at again. Closing them from the problem ends the wait for the people who raised them.',
+        'done'     => 'The linked tickets of a resolved problem have been closed from the problem.',
+        'link'     => 'problem-management/',
+        'check'    => ['rows', 'problem_audit', "field_name = 'Linked tickets closed'"],
     ],
     [
         'id'       => 'problems.statuses_tailored',
@@ -138,5 +163,17 @@ return [
         'done'     => 'An API key has been saved for Problem AI.',
         'link'     => 'problem-management/settings/',
         'check'    => ['setting', 'problem_ai_api_key', 'nonempty'],
+    ],
+    [
+        'id'       => 'problems.review',   // GH #514
+        'module'   => 'problems',
+        'tier'     => 'extra',
+        'category' => 'insight',
+        'title'    => 'A monthly problem review',
+        'what'     => 'The Problems table - every problem with its status, priority, known error, tickets, changes and days open, filtered, saved as a view and exported as CSV - and the Problem Management blocks in Report Packs: a summary, known errors with workarounds, the problems with most tickets, and the ones still without a root cause.',
+        'why'      => 'The review is no longer a matter of opening each problem: the old, stuck and busiest ones are on one page, and the pack can go to whoever needs it every month.',
+        'done'     => 'A Report Pack uses a Problem Management block.',
+        'link'     => 'reporting/packs/',
+        'check'    => ['rows', 'report_packs', "design LIKE '%\"handler\":\"problems.%'"],
     ],
 ];

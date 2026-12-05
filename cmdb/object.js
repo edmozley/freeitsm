@@ -19,6 +19,9 @@ let obj = null;
 let impact = null;            // {descendants, referenced_by_property, referenced_by_relationship}
 let blastRadius = null;       // {nodes:[{id,name,class_name,depth,via_kind,via_label,via_name}], truncated, no_impact_edges_configured}
 let activity = null;          // {open, closed, total_closed}
+let history = null;           // GH #508: {ready, history: [...]} from get_object_history.php
+let historyAll = false;       // GH #508: Show all pressed
+let ciChanges = null;         // GH #509: {ready, changes, no_access} from get_object_changes.php
 let classesById = {};         // class_id -> {name, icon_key}
 let classesByName = {};       // class_name -> icon_key  (related objects only carry the name)
 let allClasses = [];          // for the property-definition target-class picker
@@ -127,7 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
             esc(window.t('cmdb.object.missing_id')) + '</div>';
         return;
     }
-    Promise.all([loadObject(), loadImpact(), loadActivity(), loadClasses(), loadRelationshipTypes()]).then(() => {
+    Promise.all([loadObject(), loadImpact(), loadActivity(), loadHistory(), loadCiChanges(), loadClasses(), loadRelationshipTypes()]).then(() => {
         if (obj) render();
         // GH #201: the asset card's "Show" links here at #o2Blast, which only exists after render().
         if (obj && location.hash === '#o2Blast') { const b = document.getElementById('o2Blast'); if (b) b.scrollIntoView({ block: 'start' }); }
@@ -147,7 +150,7 @@ async function loadRelationshipTypes() {
    refresh the object but forget the impact panel and leave the blast radius
    and the connection tally disagreeing. */
 async function reloadAndRender() {
-    await Promise.all([loadObject(), loadImpact(), loadActivity()]);
+    await Promise.all([loadObject(), loadImpact(), loadActivity(), loadHistory(), loadCiChanges()]);
     render();
 }
 
@@ -176,6 +179,20 @@ async function loadActivity() {
         const data = await (await fetch(API + 'get_object_tickets.php?id=' + OBJECT_ID)).json();
         if (data.success) activity = data;
     } catch (e) { /* panel degrades to its empty state */ }
+}
+/** GH #508: the CI's change history from get_object_history.php. */
+async function loadHistory() {
+    try {
+        const data = await (await fetch(API + 'get_object_history.php?id=' + OBJECT_ID)).json();
+        if (data.success) history = data;
+    } catch (e) { /* the card says it could not be read */ }
+}
+/** GH #509: the changes this CI is linked to, from get_object_changes.php. */
+async function loadCiChanges() {
+    try {
+        const data = await (await fetch(API + 'get_object_changes.php?id=' + OBJECT_ID)).json();
+        if (data.success) ciChanges = data;
+    } catch (e) { /* the card is left out */ }
 }
 /** Loads the classes for icons by id and by name, and the active ones for the target-class picker. */
 async function loadClasses() {
@@ -267,6 +284,8 @@ function render() {
             (window.SHOW_DOMAINS ? '<div class="o2-sec"><div id="cmdbDomains"></div></div>' : '') +
             (window.SHOW_PROJECTS ? '<div class="o2-sec"><div id="cmdbProjects"></div></div>' : '') +
             '<div class="o2-sec">' + activityHtml() + '</div>' +
+            changesHtml() +   // GH #509: a whole section, or nothing
+            '<div class="o2-sec">' + historyHtml() + '</div>' +   // GH #508
             '<div class="o2-sec">' + dangerHtml() + '</div>' +
         '</div>';
 
@@ -349,7 +368,8 @@ async function loadDiscovery(id) {
 function breadcrumbHtml() {
     return '<div class="o2-breadcrumb">' +
         '<a href="./">' + esc(window.t('cmdb.object.breadcrumb_browse')) + '</a><span class="sep">›</span>' +
-        '<a href="./#class-' + obj.class_id + '">' + esc(obj.class_name) + '</a>' +
+        // The list reads its class from ?class= (browse.js readUrlState); a #class- link opened it on no class.
+        '<a href="./?class=' + encodeURIComponent(obj.class_id) + '">' + esc(obj.class_name) + '</a>' +
         (obj.parent_id ? '<span class="sep">›</span><a href="object.php?id=' + obj.parent_id + '">' + esc(obj.parent_name) + '</a>' : '') +
         '<span class="sep">›</span><span class="here">' + esc(obj.name) + '</span>' +
         '</div>';
@@ -369,6 +389,8 @@ function heroHtml(signal) {
     chips.push('<button class="o2-chip act' + (obj.is_planned ? ' planned' : '') + '" onclick="togglePlanned()" ' +
         'title="' + esc(window.t(obj.is_planned ? 'cmdb.object.state_make_real' : 'cmdb.object.state_make_planned')) + '">' +
         esc(window.t(obj.is_planned ? 'cmdb.object.state_planned' : 'cmdb.object.state_real')) + '</button>');
+    // GH #510: left service - loud, like Planned.
+    if (obj.retired_datetime) chips.push('<span class="o2-chip retired">' + esc(window.t('cmdb.retire.chip')) + '</span>');
 
     chips.push(obj.parent_id
         ? '<span class="o2-chip">' + esc(window.t('cmdb.object.part_of')) +
@@ -789,7 +811,35 @@ function propValueHtml(p) {
     // A date is naive — never timezone-converted — but it can come back with a
     // 00:00:00 tail, which reads as spurious precision on a date-only field.
     if (p.property_type === 'date') return esc(dateOnly(p.value));
+    if (p.property_type === 'text') {
+        const html = linkifiedText(p.value);
+        // A click on the link follows it, so a value with a link gets an edit button of its
+        // own. It needs no handler: wireProps() opens the editor for any click not on a link.
+        if (!html.includes('<a ')) return html;
+        const label = esc(window.t('cmdb.details.edit_value', { label: p.label }));
+        return html + '<button type="button" class="o2-edit" title="' + label + '" aria-label="' + label + '">' +
+            '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/></svg>' +
+            '</button>';
+    }
     return esc(p.value);
+}
+
+/**
+ * A text value with its web addresses as links that open in a new tab - a documentation
+ * URL, a vendor portal. Only http(s): a javascript: or data: address stays text. A full stop
+ * or comma ending the sentence, or a bracket the address did not open, is not part of it.
+ */
+function linkifiedText(text) {
+    const s = String(text ?? '');
+    let html = '', last = 0;
+    for (const m of s.matchAll(/https?:\/\/[^\s<>"']+/gi)) {
+        let url = m[0].replace(/[.,;:!?]+$/, '');
+        if (url.endsWith(')') && !url.includes('(')) url = url.slice(0, -1);
+        html += esc(s.slice(last, m.index)) +
+            '<a class="o2-url" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' + esc(url) + '</a>';
+        last = m.index + url.length;
+    }
+    return html + esc(s.slice(last));
 }
 
 /**
@@ -845,13 +895,108 @@ function activityHtml() {
     '</div>';
 }
 
-/** Returns the delete strip, warning when the object has children. */
+/**
+ * GH #509: the Changes card - the changes this CI is linked to, open ones first, each
+ * with its work window. Left out entirely for an analyst without Changes access, or
+ * before Database Verification has made the link table.
+ */
+function changesHtml() {
+    if (!ciChanges || !ciChanges.ready || ciChanges.no_access) return '';
+    const T = (k, p) => window.t('cmdb.changes.' + k, p);
+    const head = '<div class="o2-card-head"><span class="o2-card-title">' + esc(T('heading')) + '</span></div>';
+    const list = ciChanges.changes || [];
+    const when = (c) => c.work_start_datetime ? esc(fmtWhen(c.work_start_datetime)) + (c.work_end_datetime ? ' - ' + esc(fmtWhen(c.work_end_datetime)) : '') : esc(T('no_window'));
+    const body = list.length
+        ? '<div class="o2-tix">' + list.map(c =>
+            '<a class="o2-tik" href="../change-management/index.php?change_id=' + Number(c.id) + '">' +
+                '<span class="o2-tik-ref">' + esc('CHG-' + String(c.id).padStart(4, '0')) + '</span>' +
+                '<span class="o2-tik-sub">' + esc(c.title || '') + '</span>' +
+                '<span class="o2-tik-meta">' + esc(c.status || '') + ' · ' + when(c) + '</span>' +
+            '</a>').join('') + '</div>'
+        : '<div class="o2-empty">' + esc(T('empty')) + '</div>';
+    return '<div class="o2-sec"><div class="o2-card" id="o2Changes">' + head + body + '</div></div>';
+}
+
+/**
+ * GH #508: the History card - who changed what on this CI, when, and from where
+ * (the app, the REST API, discovery, the assistant, a workflow). Newest first; the
+ * last 15 until Show all. A CI or record since deleted reads "(removed)", one in a
+ * company this analyst cannot see "(not visible)".
+ */
+function historyHtml() {
+    const T = (k, p) => window.t('cmdb.history.' + k, p);
+    const head = '<div class="o2-card-head"><span class="o2-card-title">' + esc(T('heading')) + '</span></div>';
+    if (!history) return '<div class="o2-card" id="o2History">' + head + '<div class="o2-empty">' + esc(T('failed')) + '</div></div>';
+    if (!history.ready) return '<div class="o2-card" id="o2History">' + head + '<div class="o2-empty">' + esc(T('not_ready')) + '</div></div>';
+    const rows = history.history || [];
+    if (!rows.length) return '<div class="o2-card" id="o2History">' + head + '<div class="o2-empty">' + esc(T('empty')) + '</div></div>';
+    const named = (name, hidden, id) => id ? (name ? esc(name) : '<em>' + esc(T(hidden ? 'not_visible' : 'removed')) + '</em>') : '<em>' + esc(T('none')) + '</em>';
+    const val = (v) => (v === null || v === '') ? '<em>' + esc(T('empty_value')) + '</em>' : esc(v);
+    const line = (h) => {
+        switch (h.kind) {
+            case 'created':  return esc(T('created'));
+            case 'name':     return esc(T('name')) + ': ' + val(h.old) + ' &rarr; ' + val(h.new);
+            case 'parent':   return esc(T('parent')) + ': ' + named(h.old_name, h.old_hidden, h.old_id) + ' &rarr; ' + named(h.new_name, h.new_hidden, h.new_id);
+            case 'planned':  return esc(T(h.new === '1' ? 'planned_on' : 'planned_off'));
+            case 'retired':  return esc(T(h.new === '1' ? 'retired_on' : 'retired_off'));   // GH #510
+            case 'property': {
+                // A CI reference reads as the CI's name now; anything else as it was stored.
+                const show = (v, which) => h[which + '_id'] !== undefined ? named(h[which + '_name'], h[which + '_hidden'], h[which + '_id']) : val(v);
+                return esc(h.label || h.field) + ': ' + show(h.old, 'old') + ' &rarr; ' + show(h.new, 'new');
+            }
+            case 'relationship':
+                return esc(T(h.action === 'removed' ? 'rel_removed' : 'rel_added', { verb: h.verb || '' })) + ' '
+                    + (h.other_name ? '<a href="object.php?id=' + Number(h.other_id) + '">' + esc(h.other_name) + '</a>' : named(null, h.other_hidden, h.other_id));
+            default:         return esc(h.kind);
+        }
+    };
+    const shown = historyAll ? rows : rows.slice(0, 15);
+    return '<div class="o2-card" id="o2History">' + head +
+        '<ul class="o2-hist">' + shown.map(h =>
+            '<li><span class="o2-hist-what">' + line(h) + '</span>' +
+            '<span class="o2-hist-meta">' + esc(h.who || T('someone')) + ' &middot; ' + esc(T('source_' + (h.source || 'system'))) + ' &middot; ' + esc(fmtWhen(h.when)) + '</span></li>').join('') +
+        '</ul>' +
+        (rows.length > shown.length ? '<button class="o2-btn" onclick="historyAll = true; render();">' + esc(T('show_all', { n: rows.length })) + '</button>' : '') +
+    '</div>';
+}
+
+/** Returns the delete strip, warning when the object has children - and, GH #510, Retire. */
 function dangerHtml() {
     const kids = (obj.children || []).length;
-    return '<div class="o2-danger">' +
+    // GH #510: a retired CI says so, with the way back to service; Delete stays for mistakes.
+    const retire = obj.retired_datetime
+        ? '<div class="o2-retired-band">' + esc(window.t('cmdb.retire.band', { date: fmtWhen(obj.retired_datetime) })) +
+          ' <button class="o2-btn" onclick="retireObject(false)">' + esc(window.t('cmdb.retire.restore')) + '</button></div>'
+        : '<div class="o2-danger-txt">' + esc(window.t('cmdb.retire.note')) + '</div>' +
+          '<button class="o2-btn" onclick="retireObject(true)">' + esc(window.t('cmdb.retire.retire')) + '</button>';
+    return '<div class="o2-danger">' + retire + '</div>' +
+        '<div class="o2-danger">' +
         '<div class="o2-danger-txt">' + window.t(kids ? 'cmdb.danger.note_children' : 'cmdb.danger.note') + '</div>' +
         '<button class="o2-btn danger" onclick="deleteObject()">' + esc(window.t('cmdb.danger.delete')) + '</button>' +
     '</div>';
+}
+
+/**
+ * GH #510: retire the CI - and everything beneath it, since in this CMDB a child cannot
+ * outlive its parent - or return it (and them) to service. Everything is kept.
+ */
+async function retireObject(retire) {
+    const desc = (impact && impact.descendants) ? impact.descendants.length : (obj.children || []).length;
+    const ok = await confirmAction({
+        title: window.t(retire ? 'cmdb.retire.confirm_title' : 'cmdb.retire.restore_title', { name: obj.name }),
+        message: window.t(retire ? 'cmdb.retire.confirm_body' : 'cmdb.retire.restore_body') +
+            (desc ? ' ' + window.t(retire ? 'cmdb.retire.with_children' : 'cmdb.retire.restore_children', { count: desc }) : ''),
+        okLabel: window.t(retire ? 'cmdb.retire.retire' : 'cmdb.retire.restore')
+    });
+    if (!ok) return;
+    try {
+        const data = await postJson(API + 'retire_object.php', { id: obj.id, retire: retire, with_descendants: true });
+        if (!data.success) throw new Error(data.error || window.t('cmdb.retire.failed'));
+        toast(window.t(retire ? 'cmdb.retire.done' : 'cmdb.retire.restored', { count: data.changed }));
+        await reloadAndRender();
+    } catch (err) {
+        toast(err.message || window.t('cmdb.retire.failed'), 'error');
+    }
 }
 
 /* ---------------- animation ---------------- */
@@ -1466,9 +1611,13 @@ async function deleteObject() {
     // all the way down, so a warning that says "2 objects" when it will remove
     // nine is worse than no warning.
     const desc = (impact && impact.descendants) ? impact.descendants.length : (obj.children || []).length;
-    const msg = desc
+    let msg = desc
         ? window.t(desc === 1 ? 'cmdb.object.delete_confirm_children_one' : 'cmdb.object.delete_confirm_children_other', { count: desc })
         : window.t('cmdb.object.delete_confirm_undone');
+    // GH #510: with tickets or a history to lose, Retire keeps everything - say so first.
+    const hasTickets = activity && ((activity.open || []).length || (activity.closed || []).length);
+    const hasHistory = history && (history.history || []).length > 1;
+    if (!obj.retired_datetime && (hasTickets || hasHistory)) msg = window.t('cmdb.retire.instead') + ' ' + msg;
     const ok = await confirmAction({
         title: window.t('cmdb.object.delete_confirm', { name: obj.name }),
         message: msg,

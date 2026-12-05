@@ -690,7 +690,8 @@ return [
                 'low_stock' => 'Kończy się zapas - czas zamówić ponownie',
             ],
             'knowledge' => [
-                'review_due' => 'Artykuły wiedzy wymagają przeglądu',   // GH #469
+                'review_due' => 'Artykuły wiedzy wymagają przeglądu',
+                'feedback' => 'Opinia o artykule, którego jesteś właścicielem',
             ],
             'catalogue_request' => [
                 'awaiting' => 'Wniosek czeka na Twoje zatwierdzenie',
@@ -698,6 +699,15 @@ return [
             'backup' => [
                 'changed' => 'Zmieniono ustawienie kopii zapasowych',
                 'failed' => 'Kopia zapasowa lub jej sprawdzenie nie powiodły się',
+            ],
+            'storage' => [
+                'changed' => 'Zmieniło się miejsce przechowywania zapisanych plików',
+            ],
+            'access' => [
+                'change_failed' => 'Zmiana dostępu nie powiodła się',
+            ],
+            'problem' => [
+                'resolved' => 'Problem powiązany z Twoimi zgłoszeniami został rozwiązany',
             ],
             'hyperv' => [
                 'collector' => 'Kolektor Hyper-V wymaga uwagi',
@@ -765,7 +775,8 @@ return [
                 'low_stock' => 'Materiał eksploatacyjny spada do swojego progu zamówienia (kto dostaje powiadomienie, wybiera się w Zasoby -> Ustawienia -> Materiały eksploatacyjne)',
             ],
             'knowledge' => [
-                'review_due' => 'Artykuły wiedzy, których jestem właścicielem, wymagają przeglądu lub są po terminie (gdy przypomnienia są włączone w Wiedza -> Ustawienia -> Przeglądy)',   // GH #469
+                'review_due' => 'Artykuły wiedzy, których jestem właścicielem, wymagają przeglądu lub są po terminie (gdy przypomnienia są włączone w Wiedza -> Ustawienia -> Przeglądy)',
+                'feedback' => 'Czytelnik pisze w komentarzu, że artykuł, którego jestem właścicielem, nie pomógł, lub zgłasza go jako nieaktualny',
             ],
             'catalogue_request' => [
                 'awaiting' => 'Wniosek katalogowy dociera do kroku zatwierdzania, o którym decyduję (jako zatwierdzający lub członek zatwierdzającego zespołu)',
@@ -773,6 +784,15 @@ return [
             'backup' => [
                 'changed' => 'Zmienia się miejsce docelowe, hasło lub harmonogram kopii zapasowych (administratorzy i osoby z uprawnieniem Magazyn i kopie zapasowe)',
                 'failed' => 'Kopia zapasowa lub sprawdzenie kopii zapasowej kończy się niepowodzeniem (administratorzy i osoby z uprawnieniem Magazyn i kopie zapasowe)',
+            ],
+            'storage' => [
+                'changed' => 'Zmienia się miejsce przechowywania zapisanych plików albo zaczyna się lub kończy przenoszenie między lokalizacjami (administratorzy)',
+            ],
+            'access' => [
+                'change_failed' => 'Dodanie osoby do grupy lub jej usunięcie nie powiodło się w usłudze dostępu (osoby zarządzające usługami dostępu i osoba, która o to poprosiła)',
+            ],
+            'problem' => [
+                'resolved' => 'Problem zostaje rozwiązany, gdy są z nim powiązane otwarte zgłoszenia, nad którymi pracuję (raz na problem)',
             ],
             'hyperv' => [
                 'collector' => 'Kolektor Hyper-V przestaje zgłaszać dane lub nie można odczytać pamięci masowej klastra (osoby zarządzające połączeniami Hyper-V)',

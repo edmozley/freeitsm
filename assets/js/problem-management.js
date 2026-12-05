@@ -361,6 +361,7 @@ function pmRenderDetail(data) {
 
             <div class="pm-section">
                 <h3>${pmEsc(pmT('detail.incidents', 'Linked incidents ({n})', { n: (data.incidents || []).length }))}</h3>
+                ${pmStillOpenBand(p, data.incidents || [])}
                 ${incidents}
             </div>
             ${window.PM_SHOW_CHANGES === false ? '' : `<div class="pm-section">
@@ -398,6 +399,75 @@ function pmRenderDetail(data) {
             apiBase:    '../api/documents/'
         });
     }
+}
+
+// ----- A resolved problem's open tickets (GH #513) -----
+/**
+ * Once the problem is resolved (a closed status), the linked tickets still open,
+ * with Close - offered, never done for you. Only the tickets this analyst can see
+ * are counted, as the table above lists them.
+ */
+function pmStillOpenBand(p, incidents) {
+    const open = incidents.filter(i => String(i.is_closed) !== '1');
+    if (String(p.is_closed) !== '1' || !open.length) return '';
+    const text = open.length === 1
+        ? pmT('close.still_open_one', '1 linked ticket is still open.')
+        : pmT('close.still_open', '{n} linked tickets are still open.', { n: open.length });
+    return `<div class="pm-still-open"><span>${pmEsc(text)}</span>
+        <button class="pm-btn pm-btn-primary" onclick="pmOpenCloseTickets()" title="${pmEsc(pmT('close.button_title', 'Close the linked tickets that are still open'))}">${pmEsc(pmT('close.button', 'Close'))}</button></div>`;
+}
+
+/** The Close dialog: the open tickets (all ticked), a closed status, the note, and whether to email the requesters. */
+async function pmOpenCloseTickets() {
+    const p = pmDetailCache.problem;
+    const open = (pmDetailCache.incidents || []).filter(i => String(i.is_closed) !== '1');
+    document.getElementById('pmCloseList').innerHTML = open.map(i => `
+        <label class="pm-close-row"><input type="checkbox" value="${i.id}" checked>
+            <span class="pm-close-ref">${pmEsc(i.ticket_number || ('#' + i.id))}</span>
+            <span class="pm-close-subj">${pmEsc(i.subject || '')}</span>
+            <span class="pm-close-status">${pmEsc(i.status || '')}</span></label>`).join('');
+    const note = [pmT('close.note_text', 'Problem {ref} was resolved: {title}', { ref: p.problem_number || ('#' + p.id), title: p.title })];
+    if (p.root_cause) note.push(pmT('close.note_cause', 'Root cause: {cause}', { cause: p.root_cause }));
+    document.getElementById('pmCloseNote').value = note.join('\n');
+    document.getElementById('pmCloseEmail').checked = false;
+    document.getElementById('pmCloseResult').innerHTML = '';
+    const sel = document.getElementById('pmCloseStatus');
+    sel.innerHTML = '';
+    try {
+        const data = await (await fetch('../api/tickets/get_ticket_statuses.php')).json();
+        const closed = (data.statuses || []).filter(s => s.is_closed && s.is_active != 0);
+        sel.innerHTML = closed.map(s => `<option value="${s.id}">${pmEsc(s.name)}</option>`).join('');
+    } catch (e) { /* the empty list says so below */ }
+    document.getElementById('pmCloseGo').disabled = !sel.options.length;
+    if (!sel.options.length) document.getElementById('pmCloseResult').innerHTML = `<div class="pm-close-fail">${pmEsc(pmT('close.no_status', 'No ticket status closes a ticket. Add one in Tickets → Settings → Statuses.'))}</div>`;
+    document.getElementById('pmCloseModal').classList.add('active');
+}
+
+/** Closes the ticked tickets through the service; says how many closed and which could not, with why. */
+async function pmCloseTicketsGo() {
+    const ids = [...document.querySelectorAll('#pmCloseList input:checked')].map(c => parseInt(c.value, 10));
+    if (!ids.length) { pmToast(pmT('close.none_ticked', 'Tick at least one ticket.'), 'error'); return; }
+    const btn = document.getElementById('pmCloseGo');
+    btn.disabled = true;
+    try {
+        const data = await (await fetch(PM_API + 'close_linked_tickets.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ problem_id: pmCurrentId, ticket_ids: ids, status_id: parseInt(document.getElementById('pmCloseStatus').value, 10),
+                note: document.getElementById('pmCloseNote').value, email_requesters: document.getElementById('pmCloseEmail').checked }) })).json();
+        if (!data.success) { pmToast(data.error || pmT('close.failed', 'The tickets could not be closed.'), 'error'); return; }
+        const closed = (data.closed || []).length, failed = data.failed || [];
+        if (!failed.length) {
+            document.getElementById('pmCloseModal').classList.remove('active');
+            pmToast(pmT('close.done', '{n} tickets closed.', { n: closed }), 'success');
+        } else {
+            // Keep the dialog open on what is left, with each reason.
+            document.getElementById('pmCloseResult').innerHTML = `<div class="pm-close-fail"><strong>${pmEsc(pmT('close.done', '{n} tickets closed.', { n: closed }))} ${pmEsc(pmT('close.not_closed', 'Not closed:'))}</strong>
+                <ul>${failed.map(f => `<li>${pmEsc(f.ticket_number || ('#' + f.id))} - ${pmEsc(f.error)}</li>`).join('')}</ul></div>`;
+            (data.closed || []).forEach(id => { const cb = document.querySelector('#pmCloseList input[value="' + id + '"]'); if (cb) cb.closest('label').remove(); });
+        }
+        pmOpenDetail(pmCurrentId, true);
+    } catch (e) {
+        pmToast(pmT('close.failed', 'The tickets could not be closed.'), 'error');
+    } finally { btn.disabled = false; }
 }
 
 // ----- Editor -----

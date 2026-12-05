@@ -352,7 +352,26 @@ $translationNamespaces = ['common', 'cmdb'];
                     </div>
 
                     <div class="help-note">
+                        <?php echo t('cmdb.help.objects_links'); ?>
+                    </div>
+
+                    <div class="help-note">
                         <?php echo t('cmdb.help.objects_find'); ?>
+                    </div>
+
+                    <?php /* GH #508 */ ?>
+                    <div class="help-note">
+                        <?php echo t('cmdb.help.objects_history'); ?>
+                    </div>
+
+                    <?php /* GH #509 */ ?>
+                    <div class="help-note">
+                        <?php echo t('cmdb.help.objects_changes'); ?>
+                    </div>
+
+                    <?php /* GH #510 */ ?>
+                    <div class="help-note">
+                        <?php echo t('cmdb.help.objects_retire'); ?>
                     </div>
                 </div>
 

@@ -83,6 +83,7 @@ return [
         'when_range' => '{start} முதல் {end} வரை',
         'when_open' => '{start} முதல், தீர்க்கப்படும் வரை',
         'from_project' => 'திட்டப்பணி {name} இலிருந்து',
+        'from_change' => 'மாற்றம் {ref} இலிருந்து',
         'open' => 'திற',
         'edit' => 'திருத்து',
         'cancel_plan' => 'திரும்பப்பெறு',

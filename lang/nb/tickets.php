@@ -555,6 +555,11 @@ return [
         'banner_out' => 'Meldinger ble delt ut til %d saker:',
         'done_one' => 'Flyttet 1 melding til %s',
     ],
+    'known_error' => [
+        'title' => 'Kjent feil {problem}:',
+        'workaround' => 'Midlertidig løsning:',
+        'open' => 'Åpne problem',
+    ],
     'merge' => [
         'title' => 'Slå sammen saker',
         'need_two' => 'Velg to eller flere saker å slå sammen',
@@ -635,6 +640,8 @@ return [
     'jml_case_mover' => 'Bytter stilling: {name}',
     'jml_case_leaver' => 'Slutter: {name}',
     'jml_case_tip' => 'Saken for nyansatte og avslutninger denne saken ble opprettet for',
+    'source_request' => 'Bestilling: {form} #{n}',
+    'source_request_tip' => 'Skjemainnsendingen denne saken ble opprettet fra',
     'address_suggest' => [
         'service_desk' => 'Servicedesk',
         'service_desk_of' => 'Servicedesk hos {name}',
@@ -851,6 +858,19 @@ return [
         'unlinked_toast' => 'Koblingen er fjernet',
         'linked_toast' => 'Lagt til i {name}',
     ],
+    'kb_articles' => [
+        'menu_item' => 'Kunnskapsartikkel',
+        'note_btn' => 'Artikkel',
+        'search_placeholder' => 'Søk i kunnskapsartikler...',
+        'no_matches' => 'Ingen artikler passer.',
+        'linked_toast' => 'Koblet {title}',
+        'unlink_title' => 'Ta denne artikkelen av saken',
+        'unlink_confirm' => 'Ta denne artikkelen av saken? Selve artikkelen endres ikke.',
+        'restricted' => 'En artikkel du ikke kan åpne',
+        'source_reply' => 'Koblet i et svar',
+        'source_note' => 'Koblet i et notat',
+        'source_manual' => 'Koblet manuelt',
+    ],
     'domains' => [
         'menu_item' => 'Domene',
         'search_placeholder' => 'Skriv for å søke i domener…',
@@ -946,10 +966,8 @@ return [
         'crit_companies' => 'Selskap',
         'crit_subject' => 'Emnet inneholder',
         'crit_domains' => 'Bestillerens e-postdomene',
-        'ph_subject' => 'tilbakestilling av passord\\
-ny ansatt',
-        'ph_domains' => 'eksempel.no\\
-leverandor.no',
+        'ph_subject' => "tilbakestilling av passord\\\nny ansatt",
+        'ph_domains' => "eksempel.no\\\nleverandor.no",
         'help_subject' => 'Ett ord eller én frase per linje; hvilken som helst av dem funnet i emnet gir treff, uansett store og små bokstaver.',
         'help_domains' => 'Ett domene per linje; underdomenene passer også (example.com passer med mail.example.com).',
         'channel_email' => 'E-post',
@@ -1485,9 +1503,7 @@ leverandor.no',
                 'subject_placeholder' => 'f.eks. Vi har mottatt henvendelsen din',
                 'subject_help' => '[SDREF:...] legges til automatisk for å tråde svar riktig.',
                 'body' => 'Brødtekst',
-                'body_placeholder' => 'Hei [requester_name],
-
-Takk for at du tok kontakt med oss ...',
+                'body_placeholder' => "Hei [requester_name],\n\nTakk for at du tok kontakt med oss ...",
                 'body_help' => '<strong>Alltid tilgjengelig:</strong> [ticket_reference], [ticket_url], [ticket_subject], [ticket_status], [ticket_priority], [requester_name], [requester_first_name], [requester_email], [analyst_name], [analyst_email], [department_name], [created_date], [closed_date].<br><br><strong>For en e-post til analytikeren:</strong><br>[assigned_analyst_name], [assigned_analyst_first_name], [assigned_analyst_email] &mdash; analytikeren saken er <em>tildelt</em>.<br>[ticket_url_analyst] &mdash; en lenke til saken i innboksen. Bruk denne i stedet for [ticket_url], som åpner kundens egen visning og krever en portalkonto.<br><br>&#9888; <strong>[analyst_name] er ikke alltid den tildelte analytikeren.</strong> Den gir sakens <em>eier</em> når en er satt, og faller ellers tilbake til den saken er tildelt &mdash; på de fleste servicedesker er dette to forskjellige personer. Det er riktig kode når du skal fortelle en kunde hvem som tar seg av dem. Når e-posten går <em>til</em> en analytiker om arbeid vedkommende nettopp har fått, bruk [assigned_analyst_name].<br><br><strong>Bare på enkelte utløsere:</strong><br>[note_text] &mdash; på <strong>Notat delt med innmelder</strong>, selve notatet. Utelat den, og e-posten sier bare at det finnes en oppdatering.<br>[ticket_closed_message] &mdash; på <strong>Sak lukket</strong>, en engangsmelding analytikeren skriver ved lukking. Legg den til, og de blir bedt om en; utelat den, og de blir ikke det.<br><br>HTML støttes (f.eks. utformede knapper).',
                 'display_order' => 'Visningsrekkefølge',
                 'active' => 'Aktiv',
@@ -1920,6 +1936,13 @@ Takk for at du tok kontakt med oss ...',
             'ai_mode_deflect' => 'Opprett bare en sak ved eskalering (avlastning)',
             'ai_offer_agent' => 'La den besøkende be om en levende analytiker',
             'ai_offer_email' => 'La den besøkende opprette en sak på e-post (oppsummering + hele pratloggen vedlagt)',
+            'ai_max_replies' => 'KI-svar før en person tilbys',
+            'ai_max_replies_help' => 'Etter så mange svar stopper KI-en og tilbyr en person i stedet; uansett hva den besøkende skriver deretter, blir de overført. 0 betyr ingen grense (som før). 3 passer de fleste team.',
+            'agent_name_mode' => 'Svaret fra en analytiker viser',
+            'agent_name_first' => 'Fornavnet deres',
+            'agent_name_full' => 'Det fulle navnet deres',
+            'agent_name_widget' => 'Vinduets navn',
+            'agent_name_help' => 'Det første svaret forteller også den besøkende at analytikeren har blitt med i praten, og fra da av sier KI-en ingenting.',
         ],
         'oauth' => [
             'success_title' => 'Autentiseringen lyktes!',
@@ -2076,11 +2099,7 @@ Takk for at du tok kontakt med oss ...',
             'renumber_summary' => '{changing} av {total} sak(er) ville blitt nummerert på nytt. {skipped} stemmer allerede.',
             'renumber_next_after' => 'Den neste nye saken ville blitt {number}.',
             'renumber_confirm_title' => 'Nummerer alle saker på nytt?',
-            'renumber_confirm' => 'Dette skriver om referansen på hver eksisterende sak.
-
-Gamle referanser fortsetter å fungere, så svar på gamle e-poster finner fortsatt riktig sak. Men tallene folk har skrevet ned, satt på skjemaer og lagret i sine egne regneark, vil ikke lenger være de som vises i FreeITSM.
-
-Dette kan ikke angres. Fortsette?',
+            'renumber_confirm' => "Dette skriver om referansen på hver eksisterende sak.\n\nGamle referanser fortsetter å fungere, så svar på gamle e-poster finner fortsatt riktig sak. Men tallene folk har skrevet ned, satt på skjemaer og lagret i sine egne regneark, vil ikke lenger være de som vises i FreeITSM.\n\nDette kan ikke angres. Fortsette?",
         ],
         'general' => [
             'system_name' => 'Systemnavn',
@@ -2469,6 +2488,10 @@ Dette kan ikke angres. Fortsette?',
             'company' => 'Firma',
             'company_none' => 'Ingen firma (saker går til triage)',
             'company_new' => '+ Nytt selskap...',
+            'acts_for' => 'Kan også opprette forespørsler for',
+            'acts_for_help' => 'Andre selskaper denne personen oppretter forespørsler for. På portalen velger de hvilket en forespørsel gjelder - sitt eget selskap, med mindre de velger et annet. Hver sak hører til det ene valgte selskapet.',
+            'acts_for_add' => 'Legg til et selskap...',
+            'acts_for_remove' => 'Fjern',
             'cost_centre' => 'Kostnadssted',
             'cost_centre_none' => 'Ingen',
             'cost_centre_inactive' => 'inaktiv',
@@ -2931,6 +2954,12 @@ Dette kan ikke angres. Fortsette?',
         ],
     ],
     'help' => [
+        'kb_articles' => [
+            'title' => 'Kunnskapsartikler i svar og notater',
+            'reply' => 'I et svar blar mappeikonet ved siden av adressen i dialogen <strong>Lenke</strong> gjennom Kunnskap. Det viser bare artiklene <strong>bestilleren kan lese i portalen</strong> - kunde- og offentlige artikler i firmaet deres - og setter inn hele portaladressen, slik at lenken virker når de åpner den fra e-posten. Interne artikler tilbys aldri der.',
+            'note' => 'I et notat finner <strong>Artikkel</strong> under tekstfeltet en artikkel og setter inn tittelen og adressen der markøren stod: i et internt notat enhver artikkel du kan lese, med Kunnskap-adressen; i et notat delt med bestilleren bare det de kan lese, med portaladressen.',
+            'links' => 'Når svaret sendes eller notatet lagres, legges hver artikkel det lenker til inn i sakens <strong>Lenker</strong>-felt, merket &#128216; - en du fjerner fra teksten før sending, blir ikke det. <strong>Koble til&hellip; &rarr; Kunnskapsartikkel</strong> legger til en manuelt (artikkelen som løste det), og &times; tar den av. Selve artikkelen viser <em>Brukt i N saker</em>, med en liste over dem du kan åpne.',
+        ],
         'case' => [
             'nav' => 'Saksrapporter',
             'heading' => 'Saksrapporter',
@@ -3014,6 +3043,12 @@ Dette kan ikke angres. Fortsette?',
             'filter_body' => 'Knappen <strong>Filter</strong> (traktsymbolet) begrenser mappene og listen samtidig, uansett hvordan de er gruppert. <strong>Mine</strong> viser bare saker som er tildelt deg, og <strong>Skjul lukkede</strong> utelater alle saker med en status som er merket som lukket. Mens et filter er på, har traktsymbolet en prikk og en etikett vises ved siden av listetittelen, så du alltid vet at du ikke ser alt. Når mappene er gruppert etter <strong>Analytiker</strong>, ligger din egen mappe øverst som <strong>Mine saker</strong> i stedet. Søk har sin egen bryter, <strong>Ta med lukkede saker</strong>, som er på som standard, fordi et søk som regel er jakt på en gammel sak. Begge valgene lagres bare for deg.',
             'row_name' => 'Hver rad viser saksreferansen og deretter et navn. Som standard er det <strong>personen som meldte saken</strong>, og det er det samme gjennom hele sakens levetid. Hvis du heller vil se hvem som sendte den siste meldingen &mdash; som blir din egen postkasse når du har svart &mdash; endrer du <strong>Navn ved siden av saksnummeret</strong> under <strong>Innstillinger &rarr; Radvisning</strong>, der du også kan skjule navnet og bare vise referansen. Den fanen er din egen innstilling: den endrer ingenting for andre.',
             'tip' => 'Klikk en sak i listen for å laste den i lesefeltet. Derfra kan du oppdatere felt, legge til kommentarer, svare på e-post eller legge ved filer &mdash; alt uten å navigere bort fra innboksen.',
+        ],
+        'known_error' => [
+            'heading' => 'En kjent feils midlertidige løsning på saken',
+            'body' => 'Når en sak er knyttet til et problem som er merket som en <strong>kjent feil</strong> og har en midlertidig løsning skrevet inn, vises den midlertidige løsningen i et varselfarget banner over samtalen - <em>Kjent feil PRB-…</em> og problemets tittel, deretter den midlertidige løsningen - slik at du kan bruke den uten å åpne problemet. <strong>Åpne problem</strong> åpner problemet i en ny fane. Det vises i den klassiske leseruten og i arbeidsområdet.',
+            'which' => 'Bare for en kjent feil med en midlertidig løsning: et problem som ikke er merket som kjent feil, eller en kjent feil uten midlertidig løsning, viser ikke noe banner. Bare analytikere som kan bruke Problemhåndtering, ser det.',
+            'live' => 'Det leses fra problemet hver gang saken åpnes, så en redigert midlertidig løsning vises med en gang. Å fjerne haken for <strong>Kjent feil</strong> på problemet, eller å fjerne koblingen til problemet, fjerner banneret; å løse problemet alene gjør det ikke.',
         ],
         'live' => [
             'heading' => 'Direkteoppdateringer',
@@ -3568,10 +3603,7 @@ Dette kan ikke angres. Fortsette?',
             'ex1_tag' => 'én tidssone',
             'ex1_setup' => '<strong>Oppsett:</strong> Én arbeidskalender kalt <em>Britisk kontor</em> med tidssonen <code>Europe/London</code>, man–fre 09.00–17.00, ingen helligdager. Prioriteten P2 har et responsmål på 1 time og et løsningsmål på 4 timer, begge mot kalenderen <em>Britisk kontor</em>.',
             'ex1_scenario' => '<strong>Scenario:</strong> Brukeren melder en P2-sak <strong>16.30 britisk tid på onsdag</strong>.',
-            'ex1_timeline' => 'Ons. 16.30 britisk tid &mdash; <strong>saken opprettes</strong>, responsklokken starter.
-Ons. 17.00 britisk tid &mdash; kontoret stenger, klokken settes på pause (30 min brukt av målet på 60 min).
-Tors. 09.00 britisk tid &mdash; kontoret åpner, klokken går videre.
-Tors. 09.30 britisk tid &mdash; analytikeren svarer. Respons-SLA-en er akkurat nådd (60 min brukt, mål på 60 min).',
+            'ex1_timeline' => "Ons. 16.30 britisk tid &mdash; <strong>saken opprettes</strong>, responsklokken starter.\nOns. 17.00 britisk tid &mdash; kontoret stenger, klokken settes på pause (30 min brukt av målet på 60 min).\nTors. 09.00 britisk tid &mdash; kontoret åpner, klokken går videre.\nTors. 09.30 britisk tid &mdash; analytikeren svarer. Respons-SLA-en er akkurat nådd (60 min brukt, mål på 60 min).",
             'ex1_outro' => 'Hadde ikke analytikeren svart før <strong>torsdag klokken 10.00 britisk tid</strong>, ville responsen vært <strong>i brudd med 30 minutter</strong> (90 min brukt mot målet på 60 min &mdash; 30 fra onsdag kveld, 60 fra torsdag morgen). Klokken på 1 time går bare i arbeidstiden, men en sak som kommer ved dagens slutt, spiser likevel opp mesteparten av budsjettet sitt over natten når kontoret åpner igjen &mdash; det er lett for en analytiker som kommer klokken 09.00, å tro at de har hele timen, når det i virkeligheten bare er 30 minutter igjen.',
             'ex2_heading' => 'Eksempel 2: Sak meldt i Storbritannia, servicedesk i Estland',
             'ex2_title' => 'Tilfellet på tvers av tidssoner',
@@ -3597,12 +3629,7 @@ Tors. 09.30 britisk tid &mdash; analytikeren svarer. Respons-SLA-en er akkurat n
             'ex3_tag' => 'pause på klokken',
             'ex3_setup' => '<strong>Oppsett:</strong> Prioriteten P3 med et løsningsmål på 8 arbeidstimer, britisk kalender, og statusen «Venter på leverandør» merket <em>Setter SLA på pause</em>.',
             'ex3_scenario' => '<strong>Scenario:</strong> Saken meldes mandag 09.00 britisk tid. Analytikeren eskalerer til Microsoft mandag 11.00 britisk tid og flytter saken til «Venter på leverandør». Microsoft svarer onsdag 14.00 britisk tid. Analytikeren gjennomfører løsningen og lukker saken torsdag 10.00 britisk tid.',
-            'ex3_timeline' => 'Man. 09.00 &mdash; saken opprettes, løsningsklokken går.
-Man. 11.00 &mdash; flyttet til «Venter på leverandør», <strong>klokken settes på pause</strong> (2t brukt).
-Ons. 14.00 &mdash; flyttet tilbake til «Under arbeid», <strong>klokken går videre</strong>.
-Ons. 17.00 &mdash; kontoret stenger (5t brukt til sammen).
-Tors. 09.00 &mdash; kontoret åpner.
-Tors. 10.00 &mdash; saken lukkes (6t brukt til sammen). <strong>SLA nådd</strong> mot målet på 8t.',
+            'ex3_timeline' => "Man. 09.00 &mdash; saken opprettes, løsningsklokken går.\nMan. 11.00 &mdash; flyttet til «Venter på leverandør», <strong>klokken settes på pause</strong> (2t brukt).\nOns. 14.00 &mdash; flyttet tilbake til «Under arbeid», <strong>klokken går videre</strong>.\nOns. 17.00 &mdash; kontoret stenger (5t brukt til sammen).\nTors. 09.00 &mdash; kontoret åpner.\nTors. 10.00 &mdash; saken lukkes (6t brukt til sammen). <strong>SLA nådd</strong> mot målet på 8t.",
             'ex3_outro' => 'Tid på klokken: omtrent 3 dager. Tid på SLA-en: 6 arbeidstimer. Uten merket for pausestatus ville SLA-en telt med alle de 2 dagene med venting på leverandøren, i tillegg til arbeidstiden, til sammen omtrent 18 arbeidstimer &mdash; godt over brudd.',
         ],
         'trouble' => [

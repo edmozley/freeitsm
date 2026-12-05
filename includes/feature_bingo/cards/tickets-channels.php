@@ -737,6 +737,18 @@ return [
         'check'    => ['rows', 'webchat_widgets'],
     ],
     [
+        'id'       => 'tickets.webchat_handoff',   // GH #525
+        'module'   => 'tickets',
+        'tier'     => 'extra',
+        'category' => 'customer',
+        'title'    => 'AI hands over to a person',
+        'what'     => 'A web chat widget\'s "AI answers before offering a person": after that many answers the AI offers a person, and whatever the visitor writes next hands them over. The analyst who replies is named in the chat, and the AI goes quiet.',
+        'why'      => 'Visitors are not left in a loop of ever-wilder troubleshooting, and they know when a real person has joined.',
+        'done'     => 'A web chat widget has a limit on the AI\'s answers.',
+        'link'     => 'tickets/settings/#webchat',
+        'check'    => ['rows', 'webchat_widgets', 'ai_max_replies > 0'],
+    ],
+    [
         'id'       => 'tickets.webchat_origins',
         'module'   => 'tickets',
         'tier'     => 'extra',

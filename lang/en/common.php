@@ -726,6 +726,7 @@ return [
             ],
             'knowledge' => [
                 'review_due' => 'Knowledge articles are due for review',   // GH #469
+                'feedback'   => 'Feedback on an article you own',   // GH #468
             ],
             'catalogue_request' => [
                 'awaiting' => 'A request is waiting for your approval',   // GH #160
@@ -735,8 +736,15 @@ return [
                 'changed' => 'A backup setting changed',
                 'failed' => 'A backup, or a check of one, failed',
             ],
+            // Storage series N1 - administrators only.
+            'storage' => [
+                'changed' => 'Where stored files are kept has changed',
+            ],
             'access' => [
                 'change_failed' => 'An access change failed',   // GH #505
+            ],
+            'problem' => [
+                'resolved' => 'A problem linked to your tickets was resolved',   // GH #513
             ],
             'hyperv' => [
                 'collector' => 'A Hyper-V collector needs your attention',
@@ -811,6 +819,7 @@ return [
             ],
             'knowledge' => [
                 'review_due' => 'Knowledge articles I own are due or overdue for review (when reminders are on in Knowledge -> Settings -> Reviews)',   // GH #469
+                'feedback'   => 'A reader says an article I own did not help, with a comment, or reports it as outdated',   // GH #468
             ],
             'catalogue_request' => [
                 'awaiting' => 'A catalogue request reaches an approval step I decide (as its approver, or a member of the approving team)',   // GH #160
@@ -819,8 +828,14 @@ return [
                 'changed' => 'Where backups go, the backup passphrase or the backup schedule changes (administrators, and people with Storage and backups)',
                 'failed' => 'A backup, or a check of a backup (Verify), fails (administrators, and people with Storage and backups)',
             ],
+            'storage' => [
+                'changed' => 'Where stored files are kept changes, or a move between storage locations starts or ends (administrators)',
+            ],
             'access' => [
                 'change_failed' => 'Adding somebody to a group, or taking them out, fails for an access service (people who manage access services, and whoever asked)',   // GH #505
+            ],
+            'problem' => [
+                'resolved' => 'A problem is resolved while open tickets I am working are linked to it (once per problem)',   // GH #513
             ],
             'hyperv' => [
                 'collector' => 'A Hyper-V collector stops reporting, or a cluster\'s storage cannot be read (people who manage Hyper-V connections)',

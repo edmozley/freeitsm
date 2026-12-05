@@ -348,6 +348,7 @@ return [
         'move_removing' => 'Fjerner de gamle kopier fra {from}…',
         'move_last_error' => 'Seneste fejl: {error}',
         'move_locked' => 'Placeringen kan ikke ændres, mens filer flyttes.',
+        'storage_insecure' => 'Lager-endpointet bruger almindelig http:// til en adresse på internettet: filer sendes ukrypteret. Brug https://, hvis udbyderen tilbyder det.',
         'retry_failed' => 'Prøv igen',
         'skip_missing' => 'Spring over',
         'finish_keep' => 'Afslut',
@@ -626,6 +627,7 @@ return [
             'p3' => 'System -> Branding -> Filer-skrivebord angiver, om skrivebordet viser et logo, og i hvilket hjørne. Logoet er personens virksomhedslogo (System -> Virksomheder) med organisationens logo som reserve.',
             'p4' => 'Hver person vælger selv sin skrivebordsfarve og topbjælkens adfærd under Tilpas. Intet andet på skrivebordet er personligt.',
             'p5' => '**S3-kompatibelt lager** fungerer med enhver udbyder, der taler S3-API\'et - AWS S3, Backblaze B2, Wasabi, Cloudflare R2, MinIO og andre. Hold bucket\'en privat: Downloads går altid via FreeITSM, som først kontrollerer mappens rettigheder. **Test** skriver, læser og sletter en lille fil, og S3-indstillinger gemmes først, når det virker. Når du ændrer, hvor filer gemmes, kopieres de eksisterende filer til den nye placering i baggrunden (Rapportering -> Systemlogs -> Baggrundsjob, Flytning af Filer-lager); hver fil læses fra den gamle placering, indtil kopien er kontrolleret, og de gamle kopier bliver, indtil du vælger **Fjern** (eller **Afslut**, som afslutter flytningen og beholder dem). Før noget fjernes, kontrollerer FreeITSM igen, at den gamle og den nye placering virkelig er forskellige steder, og at hver ny kopi findes; hvis den ikke kan være sikker, fjerner den intet og prøver igen senere. Fordi S3-indstillinger afgør, hvor hver fil sendes hen, bør du kun give rettigheden Lager (System -> Roller) til personer, du stoler på med dem alle.',
+            'p6' => 'Med S3 skal adgangsnøglen have tilladelse til at liste bucketen (`s3:ListBucket`) samt til at læse og skrive i den: uden den svarer S3 "access denied" for en fil, der mangler, så **Spring over** ikke kan se, at den mangler. Hvis endpointet er almindelig `http://` til en adresse på internettet, advarer fanen Lager om, at filer sendes ukrypteret (en server på dit eget netværk er fint). De andre administratorer får besked via en klokke og (når en postkasse kan sende) en e-mail, når placeringen faktisk ændres, eller en flytning slutter; en mislykket **Test** registreres i Filer-revisionen, aldrig med hemmeligheden.',
         ],
         'phone' => [
             'nav' => 'På en telefon',

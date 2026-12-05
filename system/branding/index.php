@@ -552,6 +552,15 @@ $translationNamespaces = ['common', 'system'];
                                 <input type="text" id="ln_subheading2" class="slot-input" maxlength="160"
                                        placeholder="<?php echo htmlspecialchars(t('system.branding.login_subheading2_ph')); ?>">
                             </label>
+                            <label class="dlabel"><?php echo htmlspecialchars(t('system.branding.home_welcome')); ?>
+                                <select id="ln_welcome" class="slot-input">
+                                    <option value="show"><?php echo htmlspecialchars(t('system.branding.home_welcome_show')); ?></option>
+                                    <option value="headline"><?php echo htmlspecialchars(t('system.branding.home_welcome_headline')); ?></option>
+                                    <option value="tagline"><?php echo htmlspecialchars(t('system.branding.home_welcome_tagline')); ?></option>
+                                    <option value="hidden"><?php echo htmlspecialchars(t('system.branding.home_welcome_hide')); ?></option>
+                                </select>
+                                <span class="logo-hint"><?php echo htmlspecialchars(t('system.branding.home_welcome_hint')); ?></span>
+                            </label>
                         </div>
 
                         <div class="dgroup">
@@ -782,9 +791,15 @@ $translationNamespaces = ['common', 'system'];
         const LN_PAGES    = <?php echo json_encode(array_map(fn($x) => $x['page'], brandingScopes()), JSON_HEX_TAG | JSON_HEX_AMP); ?>;
         const LN_FIELDSET = <?php echo json_encode(['login' => brandingLoginFields('login'), 'portal' => brandingLoginFields('portal'), 'home' => brandingLoginFields('home')], JSON_HEX_TAG | JSON_HEX_AMP); ?>;
         const LN_ALL      = <?php echo json_encode(['login' => brandingLoginDesign(null, 'login'), 'portal' => brandingLoginDesign(null, 'portal'), 'home' => brandingLoginDesign(null, 'home')], JSON_HEX_TAG | JSON_HEX_AMP); ?>;
+        // Every screen's fields together. Some (welcome) exist on one screen only,
+        // so the login screen's list is not the list of controls on the page.
+        const LN_ALL_FIELDS = [...new Set(LN_SCOPES.flatMap(sc => Object.keys(LN_FIELDSET[sc])))];
         let   LN_SCOPE    = 'login';
-        const LN_SAVED    = LN_ALL[LN_SCOPE];
         const LN_LOGO     = <?php echo json_encode(brandingLogoUrl(), JSON_HEX_TAG | JSON_HEX_AMP); ?>;
+        const LN_BASE     = <?php echo json_encode(defined('BASE_URL') ? BASE_URL : '/', JSON_HEX_TAG | JSON_HEX_AMP); ?>;
+        // A background picture chosen but not saved yet, per screen: a blob: URL, so
+        // the preview can show it before Save uploads it.
+        const LN_PICKED   = {};
 
         /* Same-origin only, which is what makes it safe to let the preview tab
            listen: no other site can post here. */
@@ -795,7 +810,9 @@ $translationNamespaces = ['common', 'system'];
             const d = {};
             for (const f in LN_FIELDS) {
                 const el = lnEl(f);
-                d[f] = el ? el.value : LN_SAVED[f];
+                // A field with no control (the saved background picture) keeps this
+                // screen's value, not the analyst sign-in screen's.
+                d[f] = el ? el.value : LN_ALL[LN_SCOPE][f];
             }
             return d;
         }
@@ -822,8 +839,13 @@ $translationNamespaces = ['common', 'system'];
             };
             let bg = dirs[d.bg_direction] || dirs['diagonal'];
             if (d.bg_style === 'solid') bg = d.bg_from;
-            return [
-                `--login-bg: ${bg}`,
+            // A picture: one just chosen, else this screen's saved one. With none the
+            // page keeps the gradient, as brandingLoginCss() does.
+            const saved = (typeof d.bg_image_path === 'string' && /^[A-Za-z0-9._\/-]+$/.test(d.bg_image_path)) ? LN_BASE + d.bg_image_path : '';
+            const img   = LN_PICKED[LN_SCOPE] || saved;
+            if (d.bg_style === 'image' && img) bg = `url('${img}') center/cover no-repeat`;
+            // `theme` sets no background, leaving the page's own, as brandingLoginCss() does.
+            return (d.bg_style === 'theme' ? [] : [`--login-bg: ${bg}`]).concat([
                 `--login-accent: ${d.accent || '#2b88d8'}`,
                 `--login-logo-size: ${parseInt(d.logo_size, 10) || 250}px`,
                 // 0 means no limit — `none` is CSS's own word for it, and the
@@ -836,7 +858,7 @@ $translationNamespaces = ['common', 'system'];
                 `--login-banner-bg: ${d.banner_bg}`,
                 `--login-banner-fg: ${d.banner_fg}`,
                 `--login-footer-fg: ${d.footer_fg}`
-            ].join('; ') + ';';
+            ]).join('; ') + ';';
         }
 
         function lnBroadcast() {
@@ -845,6 +867,7 @@ $translationNamespaces = ['common', 'system'];
                 css: lnCss(d), formPos: d.form_position, card: d.card_style,
                 logoPos: d.logo_position, logo: LN_LOGO,
                 heading: d.heading, subheading: d.subheading, subheading2: d.subheading2,
+                welcome: d.welcome,
                 bannerText: d.banner_text, bannerAt: d.banner_position,
                 footerText: d.footer_text
             };
@@ -913,7 +936,7 @@ $translationNamespaces = ['common', 'system'];
             lnWrite(defaults);
         });
 
-        for (const f in LN_FIELDS) {
+        for (const f of LN_ALL_FIELDS) {
             const el = lnEl(f);
             if (el) el.addEventListener('input', lnSync);
         }
@@ -964,7 +987,7 @@ $translationNamespaces = ['common', 'system'];
                 t('system.branding.scope_' + scope + '_desc');
 
             // Hide the controls this screen has no use for.
-            for (const f of Object.keys(LN_FIELDSET.login)) {
+            for (const f of LN_ALL_FIELDS) {
                 const el = lnEl(f);
                 if (!el) continue;
                 const holder = el.closest('.dlabel') || el.parentElement;
@@ -981,6 +1004,15 @@ $translationNamespaces = ['common', 'system'];
                 input.style.display = (input.dataset.scope === scope) ? 'block' : 'none';
             });
         }
+
+        // Choosing a background picture shows it in the preview straight away.
+        document.querySelectorAll('.ln-bg-input').forEach(input => input.addEventListener('change', () => {
+            const sc = input.dataset.scope;
+            if (LN_PICKED[sc]) URL.revokeObjectURL(LN_PICKED[sc]);
+            const file = input.files && input.files[0];
+            if (file) LN_PICKED[sc] = URL.createObjectURL(file); else delete LN_PICKED[sc];
+            if (sc === LN_SCOPE) lnBroadcast();
+        }));
 
         document.querySelectorAll('.scope').forEach(b =>
             b.addEventListener('click', () => lnSwitch(b.dataset.scope)));

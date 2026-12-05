@@ -182,6 +182,9 @@ function apiCmdbSerializeObject(array $r): array {
         'class'      => ['id' => (int)$r['class_id'], 'class_key' => $r['class_key'], 'name' => $r['class_name']],
         'parent_id'  => $r['parent_id'] !== null ? (int)$r['parent_id'] : null,
         'is_planned' => (bool)$r['is_planned'],
+        // GH #510: left service - kept, but out of lists, pickers and blast radius.
+        'retired'    => !empty($r['retired_datetime']),
+        'retired_at' => !empty($r['retired_datetime']) ? apiIsoDate($r['retired_datetime']) : null,
         'created_at' => apiIsoDate($r['created_datetime']),
         'updated_at' => apiIsoDate($r['updated_datetime']),
     ];
@@ -265,6 +268,12 @@ function apiCmdbObjectsList(PDO $conn, array $apiKey, array $params, array $body
     }
     $orderSql = $sortable[$sortKey] . ($desc ? ' DESC' : ' ASC');
 
+    // GH #510: retired objects are left out unless ?include_retired=1 - as on the screen.
+    if (empty($_GET['include_retired'])) {
+        require_once __DIR__ . '/../../../includes/cmdb_retired.php';
+        $nr = cmdbNotRetiredSql($conn, 'o');
+        if ($nr !== '') $where[] = substr($nr, 5);   // ' AND o.retired_datetime IS NULL' -> the condition
+    }
     [$page, $perPage, $offset] = apiPagination();
     $whereSql = implode(' AND ', $where);
 
@@ -467,7 +476,19 @@ function apiCmdbObjectsCreate(PDO $conn, array $apiKey, array $params, array $bo
 // ---------------------------------------------------------------------------
 function apiCmdbObjectsUpdate(PDO $conn, array $apiKey, array $params, array $body): void {
     try {
-        $res = CmdbService::saveObject($conn, ActorContext::fromApiKey($apiKey), array_merge($body, ['id' => (int)$params[0]]));
+        $ctx = ActorContext::fromApiKey($apiKey);
+        // GH #510: "retired": true|false retires the object (and everything beneath it,
+        // unless "retire_descendants": false) or returns it to service.
+        if (array_key_exists('retired', $body)) {
+            apiCmdbLoadObject($conn, (int)$params[0], $apiKey);
+            CmdbService::retireObject($conn, $ctx, (int)$params[0], (bool)$body['retired'], !array_key_exists('retire_descendants', $body) || (bool)$body['retire_descendants']);
+            unset($body['retired'], $body['retire_descendants']);
+            if (!$body) {
+                apiRespond(apiCmdbSerializeObject(apiCmdbLoadObject($conn, (int)$params[0], $apiKey)));
+                return;
+            }
+        }
+        $res = CmdbService::saveObject($conn, $ctx, array_merge($body, ['id' => (int)$params[0]]));
         apiRespond(apiCmdbSerializeObject(apiCmdbLoadObject($conn, (int)$res['id'], $apiKey)));
     } catch (ServiceError $e) { apiFailFromService($e); }
 }
@@ -513,6 +534,48 @@ function apiCmdbObjectImpact(PDO $conn, array $apiKey, array $params, array $bod
         // unknown_via; this says whether redundancy rules were used and what the model does not know.
         'blast_radius_grades' => ['used' => $blast['grades_used'], 'counts' => $blast['grade_counts'], 'limits' => $blast['limits']],
     ]);
+}
+
+// ---------------------------------------------------------------------------
+// GET /cmdb/objects/{id}/history — the CI's change history (GH #508), read-only,
+// like GET /tickets/{id}/audit. Changes made through this API are recorded with
+// source "api". Other CIs are named only within the key's companies.
+// ---------------------------------------------------------------------------
+function apiCmdbObjectHistory(PDO $conn, array $apiKey, array $params, array $body): void {
+    apiCmdbLoadObject($conn, (int)$params[0], $apiKey);
+    require_once __DIR__ . '/../../../includes/cmdb_history.php';
+    $rows = cmdbHistoryFor($conn, (int)$params[0], fn(int $other) => apiKeyCanAccessTenantRow($conn, $apiKey, 'cmdb_objects', $other));
+    apiRespond($rows);   // a list, as the spec says - not {data: {data: ...}}
+}
+
+// ---------------------------------------------------------------------------
+// GET /cmdb/objects/{id}/changes — the changes this CI is linked to (GH #509),
+// read-only; link and unlink from the change (/changes/{id}/configuration-items).
+// Both the CI and each change are limited to the key's companies.
+// ---------------------------------------------------------------------------
+function apiCmdbObjectChanges(PDO $conn, array $apiKey, array $params, array $body): void {
+    apiCmdbLoadObject($conn, (int)$params[0], $apiKey);
+    try { $conn->query("SELECT 1 FROM change_cmdb_objects LIMIT 0"); }
+    catch (Throwable $e) { apiRespond([]); }   // before Database Verification: none
+    [$tSql, $tArgs] = apiKeyTenantFilter($conn, $apiKey, 'ch');
+    $st = $conn->prepare(
+        "SELECT ch.id, ch.title, cs.name AS status, COALESCE(cs.is_closed, 0) AS is_closed,
+                ch.work_start_datetime, ch.work_end_datetime
+           FROM change_cmdb_objects l
+           JOIN changes ch ON ch.id = l.change_id
+      LEFT JOIN change_statuses cs ON cs.id = ch.status_id
+          WHERE l.cmdb_object_id = ?" . $tSql . "
+          ORDER BY COALESCE(cs.is_closed, 0), COALESCE(ch.work_start_datetime, ch.created_datetime) DESC");
+    $st->execute(array_merge([(int)$params[0]], $tArgs));
+    apiRespond(array_map(fn($r) => [
+        'id'            => (int)$r['id'],
+        'change_number' => 'CHG-' . str_pad((string)$r['id'], 4, '0', STR_PAD_LEFT),
+        'title'         => $r['title'],
+        'status'        => $r['status'],
+        'is_closed'     => (bool)$r['is_closed'],
+        'work_start_at' => apiWallClockDate($r['work_start_datetime']),
+        'work_end_at'   => apiWallClockDate($r['work_end_datetime']),
+    ], $st->fetchAll(PDO::FETCH_ASSOC)));
 }
 
 // ---------------------------------------------------------------------------

@@ -55,7 +55,7 @@ $translationNamespaces = ['common', 'forms'];
     <link rel="stylesheet" href="../../assets/css/forms-approval-steps.css?v=2">
     <script src="../../assets/js/forms-approval-steps.js?v=5"></script>
     <link rel="stylesheet" href="../../assets/css/forms-access-services.css?v=2">
-    <script src="../../assets/js/forms-access-services.js?v=5"></script>
+    <script src="../../assets/js/forms-access-services.js?v=7"></script>
     <style>
         /* Module accent (teal) — tabs, toggles, focus rings, shared buttons. */
         body { --accent: var(--forms-accent, #00897b); --accent-hover: var(--forms-accent-hover, #00695c); }
@@ -730,6 +730,31 @@ $translationNamespaces = ['common', 'forms'];
                 <div class="form-group">
                     <label class="asv-inline"><input type="checkbox" id="asNoApproval"> <?php echo htmlspecialchars(t('forms.svc.f_no_approval')); ?></label>
                     <small class="asv-hint"><?php echo htmlspecialchars(t('forms.svc.f_no_approval_hint')); ?></small>
+                </div>
+                <?php /* GH #505 stage 3: how a member gives it up on the portal, and how the owner's own
+                         changes take effect. Stored since stage 1 (AccessServicesService::save()). */ ?>
+                <div class="form-group">
+                    <label for="asRemoval"><?php echo htmlspecialchars(t('forms.svc.f_removal')); ?></label>
+                    <select id="asRemoval">
+                        <option value="none"><?php echo htmlspecialchars(t('forms.svc.removal_none')); ?></option>
+                        <option value="owner"><?php echo htmlspecialchars(t('forms.svc.removal_owner')); ?></option>
+                        <option value="form"><?php echo htmlspecialchars(t('forms.svc.removal_form')); ?></option>
+                    </select>
+                    <select id="asRemovalForm" hidden style="margin-top:6px;"></select>
+                    <small class="asv-hint"><?php echo htmlspecialchars(t('forms.svc.f_removal_hint')); ?></small>
+                </div>
+                <div class="form-group">
+                    <label for="asMinMembers"><?php echo htmlspecialchars(t('forms.svc.f_min_members')); ?></label>
+                    <input type="number" id="asMinMembers" min="0" max="10000" step="1" style="max-width:120px;" placeholder="0">
+                    <small class="asv-hint"><?php echo htmlspecialchars(t('forms.svc.f_min_members_hint')); ?></small>
+                </div>
+                <div class="form-group">
+                    <label for="asOwnerChange"><?php echo htmlspecialchars(t('forms.svc.f_owner_change')); ?></label>
+                    <select id="asOwnerChange">
+                        <option value="immediate"><?php echo htmlspecialchars(t('forms.svc.owner_change_immediate')); ?></option>
+                        <option value="manager"><?php echo htmlspecialchars(t('forms.svc.owner_change_manager')); ?></option>
+                    </select>
+                    <small class="asv-hint"><?php echo htmlspecialchars(t('forms.svc.f_owner_change_hint')); ?></small>
                 </div>
                 <div class="form-group">
                     <label class="asv-inline"><input type="checkbox" id="asActive"> <?php echo htmlspecialchars(t('forms.svc.f_active')); ?></label>

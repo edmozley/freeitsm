@@ -11,6 +11,7 @@ require_once __DIR__ . '/asset_retirement.php';   // retired assets are not rena
 require_once __DIR__ . '/encryption.php';
 require_once __DIR__ . '/intune_user_history.php';   // every primary user a device has had (GH #335)
 require_once __DIR__ . '/intune_asset_type.php';     // a type for each asset from what its device is (GH #336)
+require_once __DIR__ . '/intune_device_filter.php';  // which devices are imported - company-owned only, say (GH #512)
 
 /**
  * Load the InTune connection settings from system_settings, decrypting
@@ -19,7 +20,7 @@ require_once __DIR__ . '/intune_asset_type.php';     // a type for each asset fr
 function intuneGetSettings(PDO $conn): ?array {
     $stmt = $conn->prepare(
         "SELECT setting_key, setting_value FROM system_settings
-          WHERE setting_key IN ('intune_tenant_id','intune_client_id','intune_client_secret','intune_verify_ssl','intune_php_exe','intune_company_id','intune_sync_hostnames','intune_assign_primary_user','intune_follow_primary_user')"
+          WHERE setting_key IN ('intune_tenant_id','intune_client_id','intune_client_secret','intune_verify_ssl','intune_php_exe','intune_company_id','intune_sync_hostnames','intune_assign_primary_user','intune_follow_primary_user','intune_device_owners')"
     );
     $stmt->execute();
 
@@ -46,6 +47,8 @@ function intuneGetSettings(PDO $conn): ?array {
         'sync_hostnames' => ($values['intune_sync_hostnames'] ?? '0') === '1',
         'assign_primary_user' => ($values['intune_assign_primary_user'] ?? '0') === '1',
         'follow_primary_user' => ($values['intune_follow_primary_user'] ?? '0') === '1',
+        // GH #512: the owners to import (company, personal, unknown); null = every device.
+        'device_owners' => intuneAllowedOwnerTypes($values['intune_device_owners'] ?? null),
     ];
 }
 
@@ -338,6 +341,8 @@ function intuneLinkDevicesToAssets(PDO $conn, ?int $companyId = null): array {
           WHERE asset_id IS NULL
             AND device_name IS NOT NULL
             AND device_name <> ''"
+          // GH #512: a device the import filter leaves out never becomes an asset.
+          . (intuneExcludedColumnReady($conn) ? " AND excluded_datetime IS NULL" : '')
     )->fetchAll(PDO::FETCH_ASSOC);
 
     $stubsCreated = 0;
@@ -645,12 +650,24 @@ function intuneRunSync(PDO $conn, int $jobId): array {
         $url = 'https://graph.microsoft.com/beta/deviceManagement/managedDevices?$top=100';
         $setProgress(0, 0, 'running', 'Fetching first page from Graph...', false);
 
+        // GH #512: what this run writes is stamped no earlier than this. The database's
+        // clock, not PHP's: last_seen_local is written with UTC_TIMESTAMP().
+        $runStart = (string)$conn->query('SELECT UTC_TIMESTAMP()')->fetchColumn();
         $first = intuneGraphGet($url, $settings);
         $processed = 0;
         $failed    = 0;
         $log('first page returned with ' . count($first['value'] ?? []) . ' devices');
 
-        $upsertOne = function (array $row) use ($conn, &$processed, &$failed, $log, $setProgress) {
+        // GH #512: devices the import filter leaves out are not written at all. The
+        // ones imported before are remembered, to be stamped once paging is done.
+        $owners  = $settings['device_owners'] ?? null;
+        $leftOut = [];   // Intune ids of the devices left out this run
+
+        $upsertOne = function (array $row) use ($conn, &$processed, &$failed, &$leftOut, $owners, $log, $setProgress) {
+            if (!intuneDeviceAllowed($row, $owners)) {
+                if (!empty($row['id'])) $leftOut[] = (string)$row['id'];
+                return;   // never written: not new, not refreshed
+            }
             try {
                 intuneUpsertDevice($conn, $row);
                 $processed++;
@@ -674,6 +691,14 @@ function intuneRunSync(PDO $conn, int $jobId): array {
             foreach (($page['value'] ?? []) as $row) $upsertOne($row);
             $log("page $pageNum processed (running total $processed, failed $failed)");
             $next = $page['@odata.nextLink'] ?? null;
+        }
+
+        // GH #512: stamp the devices imported before that the filter now leaves
+        // out (their assets go on System -> Maintenance), and clear the stamp on
+        // any this run imported again. Never deletes a device or touches its asset.
+        $excluded = intuneSettleExcluded($conn, $leftOut, $runStart);
+        if ($owners !== null) {
+            $log("filter (" . implode(',', $owners) . "): left_out={$excluded['left_out']}, newly_marked={$excluded['newly']}, imported_again={$excluded['back']}");
         }
 
         $setProgress($processed, $processed, 'running', 'Linking to assets...', false);
@@ -717,6 +742,12 @@ function intuneRunSync(PDO $conn, int $jobId): array {
             $msg .= " {$followed['moved']} asset(s) moved to their device's new primary user.";
             if ($followed['failed'] > 0) $msg .= " {$followed['failed']} could not be moved — see the PHP error log.";
         }
+        if ($excluded['left_out'] > 0) {
+            $msg .= " {$excluded['left_out']} device(s) left out by the import filter.";
+            if ($excluded['newly'] > 0) $msg .= " {$excluded['newly']} of them had been imported before: their assets are kept and listed on System → Maintenance → Assets whose Intune device is left out.";
+            if (!intuneExcludedColumnReady($conn)) $msg .= " Run Database Verification so devices imported before can be listed for checking.";
+        }
+        if ($excluded['back'] > 0) $msg .= " {$excluded['back']} device(s) left out before were imported again.";
         if ($failed > 0) $msg .= " ($failed failed — see logs/intune_sync.log)";
         $setProgress($processed, $processed, 'done', $msg, true);
         $log("done, processed=$processed, failed=$failed");

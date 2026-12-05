@@ -116,129 +116,17 @@ exit($res['ok'] ? 0 : 1);
  */
 function i18nVerifyChunk(string $enPath, string $trPath): array
 {
-    $errors = []; $warnings = [];
-
     if (!is_file($enPath)) return ['ok'=>false,'errors'=>["missing English source $enPath"],'warnings'=>[],'checked'=>0];
     if (!is_file($trPath)) return ['ok'=>false,'errors'=>["missing translation $trPath"],'warnings'=>[],'checked'=>0];
 
     $enProb = []; $trProb = [];
     $en = i18nReadTsv($enPath, $enProb);
     $tr = i18nReadTsv($trPath, $trProb);
-
+    $errors = [];
     foreach ($enProb as $p) $errors[] = "English source malformed: $p";
     foreach ($trProb as $p) $errors[] = "translation malformed: $p";
-
-    // 1. key set
-    $missing = array_keys(array_diff_key($en, $tr));
-    $extra   = array_keys(array_diff_key($tr, $en));
-    if ($missing) $errors[] = count($missing) . ' key(s) not translated: ' . implode(', ', array_slice($missing, 0, 6));
-    if ($extra)   $errors[] = count($extra) . ' key(s) invented: ' . implode(', ', array_slice($extra, 0, 6));
-
-    // 2. key order (only meaningful when the sets match)
-    if (!$missing && !$extra && array_keys($en) !== array_keys($tr)) {
-        $errors[] = 'keys are in a different order than English';
-    }
-
-    $identical = 0; $checked = 0;
-    foreach ($en as $k => $enV) {
-        if (!isset($tr[$k])) continue;
-        $trV = $tr[$k];
-        $checked++;
-
-        // 3. placeholders
-        $ep = i18nPlaceholders($enV); $tp = i18nPlaceholders($trV);
-        $ec = $ep['curly']; $tc = $tp['curly'];
-        sort($ec); sort($tc);
-        if ($ec !== $tc) {
-            $errors[] = "$k: placeholders differ — English has [" . implode(' ', $ep['curly'])
-                      . '] translation has [' . implode(' ', $tp['curly']) . ']';
-        }
-        if ($ep['printf'] !== $tp['printf']) {
-            $errors[] = "$k: printf tokens differ or are reordered — English [" . implode(' ', $ep['printf'])
-                      . '] translation [' . implode(' ', $tp['printf']) . '] (they substitute by POSITION)';
-        }
-
-        // 4. HTML — the multiset and the nesting, NOT the linear order
-        $em = i18nHtmlMultiset($enV); $tm = i18nHtmlMultiset($trV);
-        if ($em !== $tm) {
-            $fmt = function (array $c) {
-                $p = []; foreach ($c as $n => $x) $p[] = "$n x$x";
-                return $p ? implode(', ', $p) : 'none';
-            };
-            $errors[] = "$k: HTML tags lost or gained — English has [" . $fmt($em) . '] translation has [' . $fmt($tm) . ']';
-        } elseif (i18nHtmlBalanced($enV) && !i18nHtmlBalanced($trV)) {
-            /* Only when the English IS balanced. `yyyy/mm/dd/<random>.bin` in
-               files.settings.storage_root_desc is not HTML at all, but it reads
-               as an unclosed <random> tag - in the English and in every faithful
-               translation alike. Flagging that sent a translator off to invent
-               ‹random› to get past the gate (2026-10-18, de). The multiset check
-               above still demands the translation carry the same <random>. */
-            $errors[] = "$k: HTML is not balanced — a tag is left open or closed out of order";
-        } elseif (i18nHtmlTags($enV) !== i18nHtmlTags($trV)) {
-            /* Same tags, same counts, balanced, different sequence. Legitimate
-               in a subject-object-verb language; noted so it stays visible. */
-            $warnings[] = "$k: HTML tags reordered (same tags, still balanced) — normal for SOV word order";
-        }
-
-        // 4b. A PUNCTUATION ENTITY THE TRANSLATION INVENTED.
-        //
-        // Narrow on purpose, and the narrowness is the whole design. See the
-        // header: comparing entities generally was measured across 39 French
-        // chunks and produced 34 false positives and zero findings, because
-        // `&rsquo;`, `&ldquo;`, `&laquo;` and `&amp;` all differ legitimately —
-        // a language rephrases away a possessive, or uses its own quotation
-        // marks, or writes "and" as a word.
-        //
-        // The opposite case is real, and cost 23 defects in one Malayalam run:
-        // English writes a literal `—`, the translation writes `&mdash;`. That
-        // string is not always rendered as HTML, so it shows on screen as the
-        // text "&mdash;".
-        //
-        // 🔑 Two restrictions make it precise enough to keep:
-        //
-        //   DIRECTION — only an entity the translation has and English does
-        //               NOT. Dropping one is a punctuation choice and none of
-        //               this script's business.
-        //   SET       — only these four. Each stands for a character anyone can
-        //               type directly, so there is never a reason to introduce
-        //               the entity form. Quote and ampersand entities are
-        //               deliberately absent: those are the false positives.
-        //
-        // Add to the set only with the same evidence: check a real multi-locale
-        // run and confirm the entity is never legitimately introduced.
-        static $INVENTABLE = ['&mdash;', '&ndash;', '&hellip;', '&times;'];
-        $invented = [];
-        foreach ($INVENTABLE as $ent) {
-            if (substr_count($trV, $ent) > 0 && substr_count($enV, $ent) === 0) $invented[] = $ent;
-        }
-        if ($invented) {
-            $errors[] = "$k: the translation introduces " . implode(', ', $invented)
-                      . ' where English uses the character itself — write the character,'
-                      . ' or it renders as literal text wherever the string is escaped';
-        }
-
-        // 5. newlines
-        $en_nl = substr_count($enV, "\n"); $tr_nl = substr_count($trV, "\n");
-        if ($en_nl !== $tr_nl) $errors[] = "$k: $en_nl line break(s) in English, $tr_nl in the translation";
-
-        // 6. empty
-        /* ⚠️ Guarded on English being non-empty. A blank column header is
-           legitimately blank in every language, and flagging those was a false
-           positive that cost real time the first time round. */
-        if (trim($enV) !== '' && trim($trV) === '') $errors[] = "$k: English is not empty but the translation is";
-
-        if ($enV === $trV && trim($enV) !== '') $identical++;
-    }
-
-    // 7. identical — a signal, never a failure
-    if ($checked > 0) {
-        $pct = round($identical / $checked * 100);
-        if ($pct > 25) {
-            $warnings[] = "$pct% of values came back byte-identical to English ($identical of $checked) — read a sample before merging";
-        }
-    }
-
-    return ['ok' => !$errors, 'errors' => $errors, 'warnings' => $warnings, 'checked' => $checked];
+    // The checks themselves: includes/i18n_check.php (shared with the upload, GH #329).
+    return i18nVerifyRows($en, $tr, $errors);
 }
 
 

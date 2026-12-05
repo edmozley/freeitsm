@@ -23,7 +23,7 @@ $tree = knowledgeFolderFunction($source, 'function folderChildren(parent) {', "\
     . "\n    box.innerHTML = html;\n}\n";
 
 $html = '<!doctype html><html><body><div id="kbFolderTree"></div><pre id="result">RUNNING</pre><script>'
-    . 'let activeFolder="", kbCanManagePerms=false;'
+    . 'let activeFolder="", kbCanManagePerms=false, kbStartActive=false;'
     // A (own 0) > B (own 3) > C (own 2); D (own 1) at the top level. 4 articles in no folder.
     . 'let kbFolders=[{id:1,parent_id:null,name:"A",inherits:1,article_count:0},{id:2,parent_id:1,name:"B",inherits:1,article_count:3},'
     . '{id:3,parent_id:2,name:"C",inherits:1,article_count:2},{id:4,parent_id:null,name:"D",inherits:1,article_count:1}];'

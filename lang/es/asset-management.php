@@ -249,8 +249,8 @@ return [
         'dashboard' => 'Panel',
         'servers' => 'Servidores',
         'leases' => 'Arrendamientos',
-        'missing' => 'Información que falta',   // GH #404
-        'consumables' => 'Consumibles',   // 5.8.0
+        'missing' => 'Información que falta',
+        'consumables' => 'Consumibles',
         'settings' => 'Ajustes',
         'help' => 'Ayuda',
     ],
@@ -369,7 +369,6 @@ return [
         'none_option' => '-- Ninguno --',
         'unknown' => 'Desconocido',
     ],
-    // GH #403: whether a purchase cost includes tax. Stored as net / gross / NULL.
     'cost_basis' => [
         'unspecified' => 'Sin especificar',
         'net' => 'Neto (sin impuestos)',
@@ -394,7 +393,7 @@ return [
         'bios_version' => 'Versión de BIOS',
         'purchase_date' => 'Fecha de compra',
         'purchase_cost' => 'Coste de compra',
-        'purchase_cost_basis' => 'Base del coste de compra',   // GH #403
+        'purchase_cost_basis' => 'Base del coste de compra',
         'supplier' => 'Proveedor',
         'cost_centre' => 'Centro de coste',
         'cost_centre_inactive' => 'inactivo',
@@ -674,6 +673,7 @@ Hay dos formas de evitarlo: cambie también el nombre en la hoja de cálculo, o 
         'outcome_skipped' => 'No movido: es una baja, otra empresa, o sus dispositivos no coinciden',
         'differs' => 'Intune indica a {intune} como usuario principal de este dispositivo, que no es su responsable aquí.',
         'differs_unknown' => 'Intune indica a {upn} como usuario principal de este dispositivo, que no se ha importado desde Entra ID.',
+        'left_out' => 'La importación de Intune ya no trae este dispositivo: su propietario en Intune es {owner}, y la importación solo toma los tipos marcados en Sistema → Integraciones → Microsoft 365 → Intune → Importación. Los datos siguientes son de la última vez que se importó. Compruebe si este activo sigue perteneciendo aquí.',
     ],
     'history' => [
         'heading' => 'Historial del activo',
@@ -1419,6 +1419,12 @@ Hay dos formas de evitarlo: cambie también el nombre en la hoja de cálculo, o 
         'intune_kind_other_mobile' => 'Otro dispositivo móvil',
         'intune_follow_primary_user_label' => 'Seguir los cambios de usuario principal',
         'intune_follow_primary_user_hint' => 'Cuando cambia el usuario principal de un dispositivo en Intune, su activo pasa a la nueva persona, y queda registrado en el historial de custodia como cualquier entrega. Solo un activo que el propio Intune asignó a alguien: un responsable elegido aquí nunca se mueve. Requiere el ajuste anterior. Desactivado hasta que usted lo elija.',
+        'intune_owners_label' => 'Dispositivos a importar',
+        'intune_owner_company' => 'De la empresa',
+        'intune_owner_personal' => 'Personal',
+        'intune_owner_unknown' => 'Propietario desconocido',
+        'intune_owners_hint' => 'Solo se convierten en activos los dispositivos cuyo propietario en Intune está marcado - desmarque Personal para dejar fuera los teléfonos y tabletas que son de las propias personas (BYOD). Un dispositivo importado antes que el filtro ahora deja fuera no se elimina: su activo se conserva y aparece en Sistema → Mantenimiento → Activos cuyo dispositivo de Intune queda fuera, para que lo revise. Todos marcados hasta que lo cambie.',
+        'intune_owners_none' => 'Marque al menos un tipo de dispositivo a importar.',
         'intune_assign_primary_user_hint' => 'Un activo que nadie tiene asignado se asigna al usuario principal de su dispositivo en Intune, emparejado por el ID de objeto de Entra, lo que requiere que las personas se importen desde Microsoft Entra ID (Sistema → Autenticación). Un activo que ya está asignado a alguien nunca se cambia, y no se desasigna nada. Desactivado hasta que usted lo elija.',
         'intune_assign_primary_user_when' => 'Se hace después de cada sincronización de Intune y de cada importación de Entra, así que da igual cuál de las dos se ejecute primero.',
         'tab_asset_tags' => 'Etiquetas de activo',
@@ -1835,7 +1841,7 @@ Hay dos formas de evitarlo: cambie también el nombre en la hoja de cálculo, o 
         'counter' => '{n} escaneados',
     ],
     'help' => [
-        'missing' => [   // GH #404
+        'missing' => [
             'nav' => 'Información que falta',
             'heading' => 'Información que falta',
             'intro' => 'Un activo puede registrarse con lo que se sabe el primer día - su nombre, tipo y número de serie - y el resto rellenarse más tarde. <strong>Información esperada</strong> indica qué campos debería tener con el tiempo cada tipo de activo, e <strong>Información que falta</strong> lista todos los activos a los que aún les falta alguno, con el nombre del campo. Nunca se rechaza nada: la página, las importaciones, la API REST y el agente de inventario guardan exactamente igual que antes.',
@@ -1976,6 +1982,8 @@ Hay dos formas de evitarlo: cambie también el nombre en la hoja de cálculo, o 
             'intune_holder_strong' => 'Asignaciones desde Intune',
             'intune_holder_text' => '<strong>Sistema &rarr; Integraciones &rarr; Microsoft 365 &rarr; Intune</strong> también puede asignar cada activo sin responsable al usuario principal de su dispositivo, emparejado exactamente por el id de objeto de Entra una vez importadas las personas desde Microsoft Entra ID. Un activo que ya tiene responsable nunca se modifica, y está desactivado hasta que lo active.',
             'intune_holder_when' => 'Se hace después de cada sincronización de Intune y de cada importación de Entra, así que da igual cuál de las dos se ejecute primero.',
+            'intune_filter_strong' => 'Solo algunos dispositivos de Intune',
+            'intune_filter_text' => 'En <strong>Sistema &rarr; Integraciones &rarr; Microsoft 365 &rarr; Intune &rarr; Importación &rarr; Dispositivos a importar</strong>, desmarque <strong>Personal</strong> (o <strong>Propietario desconocido</strong>) y solo los dispositivos propiedad de la empresa se convierten en activos - los teléfonos y tabletas que son de las propias personas quedan fuera. Un dispositivo importado antes que el filtro ahora deja fuera nunca se elimina: su activo se conserva tal como estaba y aparece en <strong>Sistema &rarr; Mantenimiento &rarr; Activos cuyo dispositivo de Intune queda fuera</strong>, y su pestaña <strong>Intune</strong> lo indica. Las tres opciones están marcadas hasta que las cambie.',
             'companies_strong' => 'Varias empresas',
             'companies_text' => 'El agente de inventario solo asocia dentro de la empresa de su clave, de modo que dos empresas con el mismo nombre de equipo o número de serie nunca se confunden.',
         ],
@@ -2138,7 +2146,6 @@ Hay dos formas de evitarlo: cambie también el nombre en la hoja de cálculo, o 
         'panel_was_on' => 'Estuvo en arrendamiento',
         'panel_own_dates' => 'con fechas propias',
     ],
-    // GH #404: Missing information.
     'missing' => [
         'title' => 'Información que falta',
         'intro' => 'Activos a los que aún les falta información que su tipo espera. Nada de esto impide guardar o actualizar un activo - rellene un campo, desde cualquier lugar, y sale de esta lista. No aplicable aparta un campo para un activo, y se puede deshacer en el activo.',
@@ -2184,7 +2191,6 @@ Hay dos formas de evitarlo: cambie también el nombre en la hoja de cálculo, o 
         'field_order_number' => 'Número de pedido',
         'field_warranty_expiry' => 'Vencimiento de garantía',
     ],
-    // Assets -> Consumables (5.8.0). wiki Consumables-Design.
     'consumables' => [
         'title' => 'Consumibles',
         'intro' => 'Lo que se cuenta en lugar de seguirse uno por uno: tóner, papel, ratones, RAM. Si anotaría su número de serie, es un activo; si lo contaría, es un consumible.',
@@ -2359,7 +2365,6 @@ Hay dos formas de evitarlo: cambie también el nombre en la hoja de cálculo, o 
         'set_map_note' => 'Una nota de lo que queda',
         'set_map_skip' => '(no se usa)',
         'set_saved' => 'Guardado',
-        // Deliveries (5.8.0): one order, several items, its documents
         'deliveries' => 'Recepciones',
         'deliveries_intro' => 'Una recepción es un pedido: su proveedor, número de pedido, factura y documentos, con una línea por artículo. Al registrarla, cada línea entra en el stock.',
         'delivery_title' => 'Recepción {ref}',

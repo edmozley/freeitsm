@@ -27,7 +27,7 @@ $translationNamespaces = ['common', 'change-management'];
     <title><?php echo htmlspecialchars(pageTitle('changes')); ?></title>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/theme.css?v=29">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/inbox.css?v=97">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/change-management.css?v=20">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/change-management.css?v=21">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/mobile.css?v=196">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
@@ -564,6 +564,45 @@ $translationNamespaces = ['common', 'change-management'];
         </div>
     </div>
 
+    <!-- Announce on Service Status: planned maintenance from the change's outage window
+         (ChangesService::announce via announce.php). Filled by openAnnounceModal(). -->
+    <div class="modal" id="announceModal">
+        <div class="modal-content" style="max-width: 560px;">
+            <div class="modal-header">
+                <h3><?php echo htmlspecialchars(t('change-management.announce.heading')); ?></h3>
+            </div>
+            <div class="modal-body">
+                <p class="approval-note"><?php echo htmlspecialchars(t('change-management.announce.intro')); ?></p>
+                <div class="form-group">
+                    <label class="form-label" for="announceTitle"><?php echo htmlspecialchars(t('change-management.announce.what')); ?></label>
+                    <input type="text" class="form-input" id="announceTitle" maxlength="255">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="announceStart"><?php echo htmlspecialchars(t('change-management.announce.start')); ?></label>
+                    <input type="datetime-local" class="form-input" id="announceStart">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="announceEnd"><?php echo htmlspecialchars(t('change-management.announce.end')); ?></label>
+                    <input type="datetime-local" class="form-input" id="announceEnd">
+                    <p class="approval-note"><?php echo htmlspecialchars(t('change-management.announce.end_hint')); ?></p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="announceComment"><?php echo htmlspecialchars(t('change-management.announce.comment')); ?></label>
+                    <textarea class="form-input" id="announceComment" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label"><?php echo htmlspecialchars(t('change-management.announce.services')); ?></label>
+                    <div id="announceServices"></div>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="addAnnounceServiceRow()"><?php echo htmlspecialchars(t('change-management.announce.add_service')); ?></button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeAnnounceModal()"><?php echo htmlspecialchars(t('change-management.editor.cancel')); ?></button>
+                <button class="btn btn-primary" onclick="saveAnnouncement()"><?php echo htmlspecialchars(t('change-management.announce.save')); ?></button>
+            </div>
+        </div>
+    </div>
+
     <!-- Text history viewer (#180 Part 2) - assets/js/change-revisions.js. A .modal-content,
          so mobile.css LAYER 3 makes it a full-screen sheet on a phone. -->
     <div class="modal" id="revisionModal">
@@ -623,6 +662,8 @@ $translationNamespaces = ['common', 'change-management'];
     <?php require_once __DIR__ . '/../includes/branding.php'; require_once __DIR__ . '/../includes/system_name.php'; ?>
     <script>window.CHG_BRAND = <?php echo json_encode(['logo' => brandingCustomLogoUrl(), 'name' => systemName()], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;   /* the PDF's header (Ed, 2026-11-20) */</script>
     <script>window.CHG_SHOW_PROJECTS = <?php echo analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id'], 'projects') ? 'true' : 'false'; ?>; window.CHG_BASE = <?php echo json_encode(BASE_URL); ?>;
+        // GH #509: the Configuration items section shows only to analysts who can open the CMDB.
+        window.CHG_SHOW_CMDB = <?php echo analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id'], 'cmdb') ? 'true' : 'false'; ?>;
         // "Choose approvers" (#180): comfort for the editor; ChangesService enforces it.
         // Read only (#180): the page leaves out what the server would refuse.
         window.MODULE_LEVEL = <?php echo json_encode($cmLevel ?: 'full'); ?>;
@@ -632,7 +673,7 @@ $translationNamespaces = ['common', 'change-management'];
     <script src="<?php echo BASE_URL; ?>assets/js/change-revisions.js?v=3"></script>
     <?php require_once __DIR__ . '/../includes/changes/risk_policy.php'; echo ChangeRiskPolicy::jsBootstrap(connectToDatabase()); ?>
     <script src="<?php echo BASE_URL; ?>assets/js/change-risk.js?v=1"></script>
-    <script src="<?php echo BASE_URL; ?>assets/js/change-management.js?v=51"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/change-management.js?v=53"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=83"></script>
 </body>
 </html>

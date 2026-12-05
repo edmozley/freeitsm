@@ -72,7 +72,11 @@ function getContributors(): array
                       . 'Then nine pull requests for Knowledge at once (PRs #461-#492): folder counts that '
                       . 'include subfolders, a folder panel you can resize, Delete on the right-click menu, '
                       . 'Esc for every dialog, and empty folders that can be deleted while their recycled '
-                      . 'articles keep their place and permissions - each with its own browser test.',
+                      . 'articles keep their place and permissions - each with its own browser test. '
+                      . 'And eight for 6.0.0 (PRs #511-#532): a change that announces its outage on Service '
+                      . 'Status, a known error\'s workaround on its tickets, Zabbix alerts that stay on the '
+                      . 'problem\'s ticket after it is closed or merged, an inventory agent that sends real '
+                      . 'hardware - measured from 333 devices down to 31 - and links in CMDB properties.',
         ],
         [
             // Public GitHub handle - they confirmed it on #235 (2026-11-02).

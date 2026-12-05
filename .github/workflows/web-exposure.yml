@@ -90,6 +90,12 @@ jobs:
       - name: templates balance their divs
         run: php tests/template-div-balance.php
 
+      # PR #520: no page reuses an element id of the shared header. The signed-in
+      # devices dialog took "devicesList" from the asset page's Devices tab, which then
+      # drew into the hidden dialog and spun for ever. Files only.
+      - name: no page reuses the header's element ids
+        run: php tests/header-ids-unique.php
+
       # The API script library (System -> API -> Scripts): every script exists in
       # PowerShell and Python, calls only real endpoints with the permissions it
       # declares, carries no key, previews before it writes, Python uses only the

@@ -54,6 +54,7 @@ function ticketDispatchCreated(PDO $conn, int $ticketId, ?int $createdBy = null,
         $stmt = $conn->prepare(
             "SELECT t.id, t.subject, t.status_id, t.priority_id, t.department_id,
                     t.ticket_type_id, t.assigned_analyst_id, t.assigned_team_id, t.user_id, t.category_id,
+                    t.owner_id, t.origin_id,
                     u.email AS user_email
                FROM tickets t
           LEFT JOIN users u ON u.id = t.user_id
@@ -81,6 +82,11 @@ function ticketDispatchCreated(PDO $conn, int $ticketId, ?int $createdBy = null,
                 'assigned_team_id'    => $t['assigned_team_id']    !== null ? (int)$t['assigned_team_id']    : null,
                 // GH #298: route a new ticket by its category.
                 'category_id'         => $t['category_id']         !== null ? (int)$t['category_id']         : null,
+                // GH #525: the editor has always offered Origin and Owner as conditions on
+                // this trigger (availableFields), and every other ticket event sends them -
+                // this one did not, so "Origin is Web chat" could never match.
+                'owner_id'            => $t['owner_id']            !== null ? (int)$t['owner_id']            : null,
+                'origin_id'           => $t['origin_id']           !== null ? (int)$t['origin_id']           : null,
                 'created_by'          => $createdBy,
                 'requester_email'     => $requesterEmail !== null && $requesterEmail !== ''
                                             ? $requesterEmail

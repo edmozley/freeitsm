@@ -630,6 +630,9 @@ require __DIR__ . '/_top.php';
     <h4>Directory writes (access services)</h4>
     <p>The <strong>Directory writes</strong> tab lets FreeITSM add people to Entra groups and take them out, for <strong>access services</strong> (Forms -> Settings -> Access services): when a request for an access service is approved, the person is added to the service's group. It is off until you tick it, and only the groups chosen on an access service are ever changed.</p>
     <p>It needs its own app registration with the Microsoft Graph application permission <code>GroupMember.ReadWrite.All</code> and admin consent - never the app people sign in with or the one the import reads with, because that permission can change almost any group in the tenant. Type its client id and secret, press <strong>Test connection</strong> (it signs in and reads the app's permissions, changing nothing) and <strong>Save</strong>. Groups synced from on-premises Active Directory, and groups that can be assigned roles, cannot be changed this way; the import now records which groups those are. See <a href="../../forms/help/access-services.php">Access services</a> in the Forms help.</p>
+
+    <h4>Groups &amp; access (an LDAP / Active Directory connection)</h4>
+    <p>An LDAP connection's <strong>Groups &amp; access</strong> tab does the same for on-premises Active Directory. <strong>Import groups</strong> brings in the groups under the group base DN that match its filter, with their members, at the end of each live import. <strong>Change group membership</strong> lets FreeITSM add and remove members of the groups chosen on an access service - only over LDAPS or StartTLS, with the service account or a separate <strong>write account</strong> that has <em>Write Members</em> delegated on those groups. Both are off until ticked. Groups synced to Entra are changed this way, and the sync carries the change to Entra.</p>
 </div>
 
 <!-- 4p. Entra safety and scheduling -->

@@ -36,6 +36,8 @@ require_once __DIR__ . '/blocks_software.php';
 require_once __DIR__ . '/blocks_assets.php';
 require_once __DIR__ . '/blocks_projects.php';
 require_once __DIR__ . '/blocks_changes.php';   // Change Management
+require_once __DIR__ . '/blocks_problems.php';  // Problem Management (GH #514)
+require_once __DIR__ . '/blocks_knowledge.php'; // Knowledge (GH #470)
 require_once __DIR__ . '/blocks_starters.php';  // Starters & leavers (GH #324)
 require_once __DIR__ . '/blocks_checks.php';    // Morning Checks (5.11.0)
 require_once __DIR__ . '/blocks_asset_tickets.php';   // assets and their tickets (GH #310)
@@ -109,6 +111,9 @@ function rpHandlers(): array
 
     $changeBy = [];
     foreach (RP_CHANGE_DIMENSIONS as $k => $_) $changeBy[$k] = t('reporting.packs.dim.change_' . $k);
+    $problemBy = [];
+    foreach (RP_PROBLEM_DIMENSIONS as $k => $_) $problemBy[$k] = t('reporting.packs.problems.by_' . $k);
+    $problemBasis = ['opened' => t('reporting.packs.problems.basis_opened'), 'closed' => t('reporting.packs.problems.basis_closed')];
     $changeBasis = [
         'created'   => t('reporting.packs.change_basis.created'),
         'scheduled' => t('reporting.packs.change_basis.scheduled'),
@@ -302,6 +307,74 @@ function rpHandlers(): array
             'module' => 'changes', 'kind' => 'table', 'fn' => 'rpChangesList',
             'opts' => [
                 'basis' => rpOptSelect(t('reporting.packs.opt.change_basis'), $changeBasis, 'scheduled'),
+                'limit' => rpOptInt(t('reporting.packs.opt.rows'), 10, 2000, 200),
+            ],
+        ],
+
+        // ── Knowledge (GH #470) - includes/report_packs/blocks_knowledge.php ──
+        'knowledge.kpis' => [
+            'module' => 'knowledge', 'kind' => 'kpi', 'fn' => 'rpKbKpis', 'opts' => ['audience' => rpKbAudienceOpt()],
+        ],
+        'knowledge.most_read' => [
+            'module' => 'knowledge', 'kind' => 'table', 'fn' => 'rpKbMostRead',
+            'opts' => ['audience' => rpKbAudienceOpt(), 'limit' => rpOptInt(t('reporting.packs.opt.rows'), 3, 500, 20)],
+        ],
+        'knowledge.unread' => [
+            'module' => 'knowledge', 'kind' => 'table', 'fn' => 'rpKbUnread',
+            'opts' => ['audience' => rpKbAudienceOpt(), 'limit' => rpOptInt(t('reporting.packs.opt.rows'), 10, 2000, 200)],
+        ],
+        'knowledge.upkeep' => [
+            'module' => 'knowledge', 'kind' => 'table', 'fn' => 'rpKbUpkeep',
+            'opts' => [
+                'show'     => rpOptSelect(t('reporting.packs.kb.opt_show'), [
+                    'both'     => t('reporting.packs.kb.show_both'),
+                    'overdue'  => t('reporting.packs.kb.show_overdue'),
+                    'no_owner' => t('reporting.packs.kb.show_no_owner'),
+                ], 'both'),
+                'audience' => rpKbAudienceOpt(),
+                'limit'    => rpOptInt(t('reporting.packs.opt.rows'), 10, 2000, 200),
+            ],
+        ],
+        'knowledge.changes' => [
+            'module' => 'knowledge', 'kind' => 'table', 'fn' => 'rpKbChanges',
+            'opts' => ['audience' => rpKbAudienceOpt(), 'limit' => rpOptInt(t('reporting.packs.opt.rows'), 10, 2000, 300)],
+        ],
+        'knowledge.use_feedback' => [
+            'module' => 'knowledge', 'kind' => 'table', 'fn' => 'rpKbUseAndFeedback',
+            'opts' => ['audience' => rpKbAudienceOpt(), 'limit' => rpOptInt(t('reporting.packs.opt.rows'), 3, 500, 25)],
+        ],
+
+        // ── Problem Management (GH #514) - includes/report_packs/blocks_problems.php ──
+        'problems.kpis' => [
+            'module' => 'problems', 'kind' => 'kpi', 'fn' => 'rpProblemsKpis', 'opts' => [],
+        ],
+        'problems.breakdown' => [
+            'module' => 'problems', 'kind' => 'chart', 'fn' => 'rpProblemsBreakdown',
+            'opts' => [
+                'by'    => rpOptSelect(t('reporting.packs.opt.by'), $problemBy, 'status'),
+                'chart' => rpChartOpt('doughnut'),
+                'limit' => rpOptInt(t('reporting.packs.opt.limit'), 3, 50, 12),
+            ],
+        ],
+        'problems.known_errors' => [
+            'module' => 'problems', 'kind' => 'table', 'fn' => 'rpProblemsKnownErrors',
+            'opts' => ['limit' => rpOptInt(t('reporting.packs.opt.rows'), 10, 2000, 200)],
+        ],
+        'problems.list' => [
+            'module' => 'problems', 'kind' => 'table', 'fn' => 'rpProblemsList',
+            'opts' => [
+                'basis' => rpOptSelect(t('reporting.packs.problems.opt_basis'), $problemBasis, 'opened'),
+                'limit' => rpOptInt(t('reporting.packs.opt.rows'), 10, 2000, 200),
+            ],
+        ],
+        'problems.top_tickets' => [
+            'module' => 'problems', 'kind' => 'table', 'fn' => 'rpProblemsTopTickets',
+            'opts' => ['limit' => rpOptInt(t('reporting.packs.opt.rows'), 3, 200, 10)],
+        ],
+        'problems.no_root_cause' => [
+            'module' => 'problems', 'kind' => 'table', 'fn' => 'rpProblemsNoRootCause',
+            'opts' => [
+                'days'  => rpOptInt(t('reporting.packs.problems.opt_days'), 1, 3650, 30),
                 'limit' => rpOptInt(t('reporting.packs.opt.rows'), 10, 2000, 200),
             ],
         ],
@@ -505,6 +578,23 @@ function rpToolboxItems(): array
         'changes_by_type'    => ['handler' => 'changes.breakdown', 'area' => 'changes', 'span' => 6,  'opts' => ['by' => 'type',   'chart' => 'doughnut'], 'kw' => 'change type standard normal emergency'],
         'changes_by_risk'    => ['handler' => 'changes.breakdown', 'area' => 'changes', 'span' => 6,  'opts' => ['by' => 'risk',   'chart' => 'bar'], 'kw' => 'change risk high low'],
         'changes_list'       => ['handler' => 'changes.list',      'area' => 'changes', 'span' => 12, 'opts' => [], 'kw' => 'changes list schedule cab'],
+
+        // Knowledge (GH #470)
+        'knowledge_kpis'         => ['handler' => 'knowledge.kpis',         'area' => 'knowledge', 'span' => 12, 'opts' => [], 'kw' => 'knowledge base articles summary reads views published overdue reviews owner'],
+        'knowledge_most_read'    => ['handler' => 'knowledge.most_read',    'area' => 'knowledge', 'span' => 12, 'opts' => [], 'kw' => 'most read popular articles views analysts portal readers'],
+        'knowledge_unread'       => ['handler' => 'knowledge.unread',       'area' => 'knowledge', 'span' => 12, 'opts' => [], 'kw' => 'unread unused stale articles nobody read archive merge'],
+        'knowledge_upkeep'       => ['handler' => 'knowledge.upkeep',       'area' => 'knowledge', 'span' => 12, 'opts' => [], 'kw' => 'overdue reviews no owner ownerless articles upkeep'],
+        'knowledge_changes'      => ['handler' => 'knowledge.changes',      'area' => 'knowledge', 'span' => 12, 'opts' => [], 'kw' => 'articles written created changed edited authors'],
+        'knowledge_use_feedback' => ['handler' => 'knowledge.use_feedback', 'area' => 'knowledge', 'span' => 12, 'opts' => [], 'kw' => 'articles used in tickets helpful feedback outdated reports'],
+
+        // Problem Management (GH #514)
+        'problems_kpis'          => ['handler' => 'problems.kpis',          'area' => 'problems', 'span' => 12, 'opts' => [], 'kw' => 'problem summary open closed known errors age oldest median review'],
+        'problems_by_status'     => ['handler' => 'problems.breakdown',     'area' => 'problems', 'span' => 6,  'opts' => ['by' => 'status', 'chart' => 'doughnut'], 'kw' => 'open problems status chart'],
+        'problems_by_priority'   => ['handler' => 'problems.breakdown',     'area' => 'problems', 'span' => 6,  'opts' => ['by' => 'priority', 'chart' => 'doughnut'], 'kw' => 'open problems priority chart'],
+        'problems_known_errors'  => ['handler' => 'problems.known_errors',  'area' => 'problems', 'span' => 12, 'opts' => [], 'kw' => 'known errors workaround kedb list'],
+        'problems_list'          => ['handler' => 'problems.list',          'area' => 'problems', 'span' => 12, 'opts' => [], 'kw' => 'problems opened closed raised resolved list period'],
+        'problems_top_tickets'   => ['handler' => 'problems.top_tickets',   'area' => 'problems', 'span' => 12, 'opts' => [], 'kw' => 'problems most tickets incidents recurring linked top'],
+        'problems_no_root_cause' => ['handler' => 'problems.no_root_cause', 'area' => 'problems', 'span' => 12, 'opts' => [], 'kw' => 'problems no root cause old stuck overdue investigation'],
         'intune_kpis'        => ['handler' => 'intune.kpis',      'area' => 'assets', 'span' => 12, 'opts' => [], 'kw' => 'intune devices compliance encrypted stale'],
         'intune_compliance'  => ['handler' => 'intune.breakdown', 'area' => 'assets', 'span' => 6,  'opts' => ['by' => 'compliance', 'chart' => 'doughnut'], 'kw' => 'intune compliance compliant'],
         'intune_os'          => ['handler' => 'intune.breakdown', 'area' => 'assets', 'span' => 6,  'opts' => ['by' => 'os', 'chart' => 'bar'], 'kw' => 'intune operating system'],

@@ -94,7 +94,8 @@ ok('POSITIVE CONTROL: with ?_csrf= it is let through', $reached(req($stream . '&
 echo "\nPages get the token:\n";
 [$c, $html] = req($base . 'people/help.php', ['session' => 'signed', 'method' => 'GET']);
 ok('a page carries the meta tag with this session\'s token', str_contains($html, '<meta name="csrf-token" content="' . $tok . '">'));
-ok('...and loads csrf.js before anything else in <head>', (bool)preg_match('/<head[^>]*><meta name="csrf-token"[^>]*><script src="[^"]*csrf\.js/i', $html));
+ok('...and loads csrf.js before anything else in <head>', (bool)preg_match('/<head[^>]*><meta name="csrf-token"[^>]*>(<meta name="csrf-refresh"[^>]*>)?<script src="[^"]*csrf\.js/i', $html));
+ok('...and says where to ask for a fresh token (GH #507)', str_contains($html, '<meta name="csrf-refresh" content="') && str_contains($html, 'api/system/csrf_token.php">'));
 
 echo "\nThe exempt list points at real files:\n";
 foreach (CSRF_EXEMPT_PATHS as $p) {

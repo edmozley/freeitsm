@@ -31,12 +31,25 @@ require __DIR__ . '/_top.php';
     'Each group says how FreeITSM changes its membership.'); ?>
     <ul>
         <li><strong>Entra ID</strong> - FreeITSM adds and removes people itself, through Microsoft Graph. Choose the group from the ones the Entra import brought in (System -> Authentication -> the Entra connection -> <em>Groups</em>).</li>
+        <li><strong>Active Directory</strong> - FreeITSM adds and removes people itself, in on-premises AD over LDAPS or StartTLS. Choose the group from the ones the AD connection imported (System -> Authentication -> the LDAP connection -> <em>Groups &amp; access</em> -> <em>Import groups</em>). A group synced to Entra follows on the next sync - so this is the way for every synced group.</li>
+        <li><strong>Workflow</strong> - for any other system (Okta, Google Workspace, an in-house script). FreeITSM fires the workflow trigger <em>Access change approved</em> with the person, the group and the change's number; a workflow sends it on - with <em>Send a webhook</em>, say - and the other system reports back through the REST API, <code>POST /access-changes/{id}/result</code> with <code>done</code> or <code>failed</code>. Until then the change shows as waiting. With no active workflow on that trigger the change fails at once, saying so.</li>
         <li><strong>By hand</strong> - FreeITSM makes a task for the team you choose, "Add Ana Silva to SG-Finance-Share", and records the change when the task is done. For a group in a system FreeITSM cannot change, or one you would rather change yourselves. Choose the imported group if there is one, so FreeITSM still follows its members, or say in words what people are added to.</li>
     </ul>
-    <p>You can move a group from <em>By hand</em> to <em>Entra ID</em> at any time; nothing changes for the people who use the service. Active Directory, and a workflow for any other system, come in the next stage.</p>
+    <p>You can move a group from one way to another at any time - from <em>By hand</em> to <em>Active Directory</em>, say; nothing changes for the people who use the service.</p>
     <div class="help-note">
-        <strong>Two kinds of Entra group cannot be changed through Microsoft Graph,</strong> and the editor says so when you pick one: a group synced from on-premises Active Directory (change it in AD), and a group that can be assigned Entra roles. Use <em>By hand</em> for those.
+        <strong>Two kinds of Entra group cannot be changed through Microsoft Graph,</strong> and the editor says so when you pick one: a group synced from on-premises Active Directory (change it in AD), and a group that can be assigned Entra roles. Use <em>Active Directory</em> for a synced group, and <em>By hand</em> for a role-assignable one.
     </div>
+<?php helpSectionEnd(); ?>
+
+<?php helpSection('ad', 'Turning on Active Directory',
+    'Once, by an administrator, for each AD connection.'); ?>
+    <ol>
+        <li>Make sure the connection is <strong>encrypted</strong> - LDAPS or StartTLS on its <em>Connection</em> tab. FreeITSM never sends a membership change in clear text.</li>
+        <li>In Active Directory, give the account FreeITSM writes with <strong>Write Members</strong> on the groups (or the OU that holds them) - delegated, nothing more. It can be the connection's service account, or a separate one so the import's stays read-only.</li>
+        <li>In FreeITSM, open <strong>System -> Authentication</strong>, the LDAP connection, then <strong>Groups &amp; access</strong>. Tick <strong>Import groups</strong> (with a filter if you only want some), tick <strong>Change group membership</strong>, fill in the write account if you use one, and <strong>Save</strong>.</li>
+        <li>Run the connection's import (<em>Importing people</em> -> Run now). The groups arrive with their members, matched to the people it imported - and the access services are compared with them, as after an Entra import.</li>
+    </ol>
+    <div class="help-note">A person can only be added if the same connection imported them: FreeITSM needs their place in the directory. Someone imported from elsewhere gets a failed change saying so.</div>
 <?php helpSectionEnd(); ?>
 
 <?php helpSection('writes', 'Turning on Directory writes',
@@ -101,9 +114,20 @@ require __DIR__ . '/_top.php';
     <p>The <strong>Access services</strong> tab, the Members window, and adding and removing people need <strong>Manage access services and who has them</strong> (System -> Roles, under Forms), or the Forms settings umbrella. Choosing a service in <em>Give access to</em> is part of designing a form.</p>
 <?php helpSectionEnd(); ?>
 
+<?php helpSection('portal', 'On the portal: My access and Services I own',
+    'People manage their own access, and owners theirs, without an analyst account.'); ?>
+    <ul>
+        <li><strong>My access</strong> lists what a person has been given, since when and why. <strong>Remove</strong> gives it up the way the service says under <em>Giving it up</em>: straight away, after the owner approves, or through a catalogue item's approval steps. The tab only appears for somebody who has access.</li>
+        <li><strong>Services I own</strong> is for the owner, the deputy, or anyone in the owning people group: each service's members, the requests waiting for them (<strong>Approve</strong> / <strong>Reject</strong>), <strong>Add</strong> a person from the service's company, and <strong>Remove</strong> with a reason.</li>
+        <li><strong>Keep at least</strong> is never broken: a giving-up that would go below it goes to the owner, and the owner cannot remove the last members it keeps.</li>
+        <li><strong>When the owner adds or removes someone</strong> it happens straight away - or, if the service needs a second approval, it waits for the owner's line manager, who approves it under <em>Waiting for you</em> on their own My access. An owner with no manager on record is told so; nothing waits for nobody.</li>
+    </ul>
+    <p>Every change still goes through the service's groups exactly as an approved request does - Entra, Active Directory, a workflow or by hand - and is in the service's Members window.</p>
+<?php helpSectionEnd(); ?>
+
 <?php helpSection('next', 'Coming next',
     'Built in stages.'); ?>
-    <p>The next stages add Active Directory and a workflow (for any other system) as ways to change a group, and two portal pages: <strong>My access</strong>, where people see what they have and ask for it to be removed, and <strong>Services I own</strong>, where owners see the members and add or remove people. Each service already stores who approves a removal (by default the owner), a <em>keep at least</em> number of members, and whether the owner's own changes need a second approval; those pages will use them. The design is on the wiki: <em>Access-Services-Design</em>.</p>
+    <p>All three stages are built. Later, when wanted: time-limited access and regular access reviews. The portal pages: <strong>My access</strong>, where people see what they have and ask for it to be removed, and <strong>Services I own</strong>, where owners see the members and add or remove people. Each service already stores who approves a removal (by default the owner), a <em>keep at least</em> number of members, and whether the owner's own changes need a second approval; those pages will use them. The design is on the wiki: <em>Access-Services-Design</em>.</p>
 <?php helpSectionEnd(); ?>
 
 <?php require __DIR__ . '/_bottom.php'; ?>

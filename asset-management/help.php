@@ -226,12 +226,12 @@ $translationNamespaces = ['common', 'asset-management'];
                     <p>Click any asset in the list to open its detail panel. The view is split into sections:</p>
                     <div class="help-list">
                         <div><strong>Header</strong> &mdash; Hostname, service tag, assigned user, and a View History button for the full audit trail</div>
-                        <div><strong>Info grid</strong> &mdash; Type, status, manufacturer, model, CPU, memory, operating system, feature release, build number, and BIOS</div>
+                        <div><strong>Info grid</strong> &mdash; Type, status, manufacturer, model, CPU, CPU speed (in GHz), memory (in GB, counted as Windows counts it), operating system, feature release, build number, and BIOS. A CPU speed or memory too small to be hertz or bytes is shown exactly as stored.</div>
                         <div><strong>Other details</strong> &mdash; your own <a href="help-custom-fields.php">custom fields</a> for this kind of asset, grouped by set with a &ldquo;3 of 3 filled in&rdquo; count. Only appears when the asset&rsquo;s type records something extra.</div>
                         <div><strong>Financial tab</strong> &mdash; Purchase date and cost, supplier, cost centre, order number, warranty expiry and the lease dates, with the lease the asset is on (see <a href="#leases">Leases</a>)</div>
                         <div><strong>Storage</strong> &mdash; Drive cards showing capacity, usage percentage with colour-coded bars (green &lt; 75%, amber 75&ndash;90%, red &gt; 90%), and file system</div>
-                        <div><strong>Devices tab</strong> &mdash; Every device from Windows Device Manager, grouped by category (Display adapters, Network adapters, etc.) with driver info and status badges. Use the search box to filter.</div>
-                        <div><strong>Software tab</strong> &mdash; All installed applications and system components with publisher and version. Toggle between Applications, Components, and All.</div>
+                        <div><strong>Devices tab</strong> &mdash; The hardware from Windows Device Manager that people ask about (graphics, network, disks, monitors, printers, cameras, audio, Bluetooth, keyboards, mice, card readers, the TPM and the battery), plus any device Windows reports a problem with, grouped by category with driver info and status badges. Use the search box to filter. To send every device instead, run the script with <strong>-AllDevices</strong>.</div>
+                        <div><strong>Software tab</strong> &mdash; All installed applications and system components with publisher and version. Toggle between Applications, Components, and All. Runtime libraries &mdash; the Visual C++ redistributables, the .NET runtimes and the WebView2 runtime &mdash; are counted as components, whichever tool reported them.</div>
                     </div>
                     <p class="help-note">Type and Status are editable inline &mdash; click the dropdown in the info grid to change them. Changes are recorded in the history.</p>
                     <?php /* GH #200: per-type layouts. */ ?>
@@ -286,7 +286,7 @@ $translationNamespaces = ['common', 'asset-management'];
                     <p class="help-note">Editing a view changes its name, description and who can see it &mdash; not what it shows. Renaming something should not silently change what it does. To capture the table as it looks now, use <strong>Save view</strong> again.</p>
                     <p class="help-note">The same views exist on the Tasks, Calendar and Change Management tables, because all four share one table engine. Each table has its own views, so an asset view never turns up on the tasks table.</p>
                     <p style="margin-top: 14px;"><strong>Customise the columns</strong></p>
-                    <p>The default visible set is Hostname, Type, Status, Manufacturer, Model, OS and Assigned users. Click the <strong>Columns</strong> button on the toolbar to open a drawer where you can tick to show / hide and drag the ⋮⋮ handles to reorder. You can also drag the table headers themselves to reorder columns directly. The available hidden-by-default columns include Feature release, Build, Serial number, CPU, CPU speed, Memory and BIOS.</p>
+                    <p>The default visible set is Hostname, Type, Status, Manufacturer, Model, OS and Assigned users. Click the <strong>Columns</strong> button on the toolbar to open a drawer where you can tick to show / hide and drag the ⋮⋮ handles to reorder. You can also drag the table headers themselves to reorder columns directly. The available hidden-by-default columns include Feature release, Build, Serial number, CPU, CPU speed, Memory and BIOS. CPU speed and Memory show GHz and GB, and still sort by the number underneath.</p>
                     <p><strong>Your own fields appear here too.</strong> Any <a href="help-custom-fields.php">custom field</a> marked <em>Offer as a column</em> joins the same drawer, and sorts, filters and exports exactly like a built-in one. Filtering a yes/no field keeps <em>Yes</em>, <em>No</em> and <em>not filled in</em> as three separate choices, so filtering to <em>No</em> never sweeps up assets that simply have not got the field.</p>
                     <p>Visible columns, column order and sort direction <strong>persist per analyst</strong> &mdash; saved against your account via <code>user_preferences</code> so you keep the same layout when you sign in on another machine. Search and active filters are deliberately transient session state.</p>
 
@@ -406,7 +406,7 @@ $translationNamespaces = ['common', 'asset-management'];
                         </div>
                         <div class="help-card">
                             <strong>Device Manager</strong>
-                            <span>All present devices grouped by category, with driver manufacturer, version, and date</span>
+                            <span>The hardware people ask about, and every device with a problem, grouped by category, with driver manufacturer, version, and date (<strong>-AllDevices</strong> sends every present device)</span>
                         </div>
                         <div class="help-card">
                             <strong>Installed Software</strong>
@@ -506,6 +506,8 @@ $translationNamespaces = ['common', 'asset-management'];
                         <div><strong><?php echo htmlspecialchars(t('asset-management.help.reconciliation.refresh_strong')); ?></strong> &mdash; <?php echo t('asset-management.help.reconciliation.refresh_text'); ?></div>
                         <div><strong><?php echo htmlspecialchars(t('asset-management.help.reconciliation.intune_strong')); ?></strong> &mdash; <?php echo t('asset-management.help.reconciliation.intune_text'); ?></div>
                         <div><strong><?php echo htmlspecialchars(t('asset-management.help.reconciliation.intune_holder_strong')); ?></strong> &mdash; <?php echo t('asset-management.help.reconciliation.intune_holder_text'); ?> <?php /* PR #334 */ echo t('asset-management.help.reconciliation.intune_holder_when'); ?></div>
+                        <?php /* GH #512 */ ?>
+                        <div><strong><?php echo htmlspecialchars(t('asset-management.help.reconciliation.intune_filter_strong')); ?></strong> &mdash; <?php echo t('asset-management.help.reconciliation.intune_filter_text'); ?></div>
                         <div><strong><?php echo htmlspecialchars(t('asset-management.help.reconciliation.companies_strong')); ?></strong> &mdash; <?php echo t('asset-management.help.reconciliation.companies_text'); ?></div>
                     </div>
                 </div>
@@ -971,7 +973,7 @@ $translationNamespaces = ['common', 'asset-management'];
                         </div>
                         <div class="help-card row">
                             <div class="help-card-icon">&#128187;</div>
-                            <div><strong>Device Manager</strong><br>The Devices tab shows exactly what Windows Device Manager shows. Use the filter box to quickly find a specific driver or device class.</div>
+                            <div><strong>Device Manager</strong><br>The Devices tab shows the real hardware from Windows Device Manager - not the bridges, system devices and Bluetooth services that make up most of it - and any device Windows reports a problem with. Run the script with <strong>-AllDevices</strong> to see everything Device Manager shows. Use the filter box to quickly find a specific driver or device class.</div>
                         </div>
                         <div class="help-card row">
                             <div class="help-card-icon">&#128230;</div>

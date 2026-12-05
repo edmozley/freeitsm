@@ -66,6 +66,7 @@ function analystReferenceRegistry(): array {
         ['rbac_analyst_roles', 'analyst_id', 'personal'],
         ['rbac_roles', 'managed_for_analyst_id', 'personal'],
         ['user_preferences', 'analyst_id', 'personal'],
+        ['knowledge_pins', 'analyst_id', 'personal'],   // GH #480: their pinned articles
         ['ticket_presence', 'analyst_id', 'personal'],
         ['ticket_reply_templates', 'analyst_id', 'personal'],
         ['analyst_dashboard_widgets', 'analyst_id', 'personal'],
@@ -374,6 +375,11 @@ function analystReferenceRegistry(): array {
         ['calendar_events', 'created_by', 'history'],
         ['calendar_connections', 'created_by', 'history'],
         ['system_logs', 'analyst_id', 'history'],
+        ['lang_overrides', 'updated_by_id', 'history'],
+        ['webchat_learn', 'decided_by_id', 'history'],   // who wrote up or dismissed a web chat   // GH #329: who uploaded a translation
+        ['user_acts_for', 'created_by_id', 'history'],   // GH #398: who gave a person another company to raise for
+        ['record_bin', 'deleted_by_id', 'history'],    // GH #530: who deleted a record into the bin
+        ['record_bin', 'restored_by_id', 'history'],   // ...and who put it back
         ['lms_courses', 'created_by_id', 'history'],
         ['lms_learning_groups', 'created_by_id', 'history'],
         ['lms_progress', 'analyst_id', 'history'],
@@ -401,6 +407,19 @@ function analystReferenceRegistry(): array {
         ['files_thumbnails', 'made_by_id', 'history'],   // GH #424: whose browser drew a PDF thumbnail
         ['report_downloads', 'revoked_by', 'history'],   // 5.3.0: the admin who revoked a report link
         ['files_offline', 'marked_by', 'history'],
+        // GH #505 (5.19.0, found missing 2026-12-05): who made an access service, granted or removed
+        // somebody's access, and whose action started a directory change - kept as history.
+        ['access_services', 'created_by', 'history'],
+        ['access_grants', 'granted_by_analyst_id', 'history'],
+        ['access_grants', 'removed_by_analyst_id', 'history'],
+        ['access_changes', 'triggered_by_analyst_id', 'history'],
+        ['knowledge_feedback', 'analyst_id', 'history'],      // GH #468: an analyst's vote or outdated report
+        ['knowledge_feedback', 'resolved_by_id', 'history'],  // GH #468: who marked a comment resolved
+        ['cmdb_object_history', 'analyst_id', 'history'],     // GH #508: who changed a CI
+        ['change_cmdb_objects', 'created_by_id', 'history'],  // GH #509: who linked a CI to a change
+        ['ticket_knowledge_articles', 'created_by_id', 'history'],  // GH #467: who linked an article to a ticket
+        ['task_links', 'created_by_id', 'history'],                 // GH #441: who linked two tasks
+        ['task_boards', 'owner_id', 'personal'],                     // GH #441: their saved boards
     ];
 }
 

@@ -348,6 +348,7 @@ return [
         'move_removing' => 'Rimozione delle vecchie copie da {from}…',
         'move_last_error' => 'Ultimo errore: {error}',
         'move_locked' => 'La posizione non può essere cambiata mentre i file vengono spostati.',
+        'storage_insecure' => 'L\'endpoint di archiviazione usa http:// semplice verso un indirizzo su internet: i file lo attraversano senza cifratura. Usa https:// se il fornitore lo offre.',
         'retry_failed' => 'Riprova',
         'skip_missing' => 'Salta',
         'finish_keep' => 'Termina',
@@ -626,6 +627,7 @@ return [
             'p3' => 'Sistema -> Branding -> Desktop di File imposta se il desktop mostra un logo e in quale angolo. Il logo è quello aziendale della persona (Sistema -> Aziende), con ripiego sul logo dell\'organizzazione.',
             'p4' => 'Ogni persona sceglie il proprio colore del desktop e il comportamento della barra superiore in Personalizza. Nient\'altro sul desktop è personale.',
             'p5' => 'L\'**archiviazione compatibile con S3** funziona con qualsiasi provider che parli l\'API S3 - AWS S3, Backblaze B2, Wasabi, Cloudflare R2, MinIO e altri. Mantieni privato il bucket: i download passano sempre da FreeITSM, che controlla prima i permessi della cartella. **Prova** scrive, legge ed elimina un piccolo file, e le impostazioni S3 vengono salvate solo quando funziona. Cambiare dove sono archiviati i file copia i file esistenti nella nuova posizione in background (Reportistica -> Log di sistema -> Processi in background, Spostamento archiviazione File); ogni file viene letto dalla posizione precedente finché la sua copia non è stata verificata, e le vecchie copie restano finché non scegli **Rimuovi** (oppure **Termina**, che conclude lo spostamento e le conserva). Prima di rimuovere qualsiasi cosa FreeITSM verifica di nuovo che la posizione vecchia e quella nuova siano davvero posti diversi e che ogni nuova copia sia presente; se non può esserne certo, non rimuove nulla e riprova più tardi. Poiché le impostazioni S3 decidono dove viene inviato ogni file, assegna il permesso Archiviazione (Sistema -> Ruoli) solo a persone di cui ti fideresti per tutte.',
+            'p6' => 'Con S3, dai alla chiave di accesso il permesso di elencare il bucket (`s3:ListBucket`) oltre che di leggere e scrivere al suo interno: senza, S3 risponde "accesso negato" per un file mancante, quindi **Salta** non può capire che manca. Se l\'endpoint è `http://` semplice verso un indirizzo su internet, la scheda Archiviazione avverte che i file lo attraversano senza cifratura (un server nella tua rete va bene). Gli altri amministratori vengono avvisati, con una campanella e (quando una casella di posta può inviare) un\'email, quando la posizione cambia davvero o uno spostamento finisce; un **Test** non riuscito viene registrato nell\'audit dei File, mai con il segreto.',
         ],
         'phone' => [
             'nav' => 'Su telefono',

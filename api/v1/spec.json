@@ -3721,6 +3721,116 @@
                             }
                         ]
                     }
+                },
+                {
+                    "m": "GET",
+                    "p": "\/changes\/{id}\/configuration-items",
+                    "perm": "changes.read",
+                    "s": "Configuration items",
+                    "d": "The CIs this change touches, what else they could affect (the union of their blast radius, minus the linked CIs) and other open changes working on the same CIs in an overlapping work window. ready is false before Database Verification.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Change id",
+                            "req": true
+                        }
+                    ],
+                    "section": "Changes",
+                    "slug": "get-changes-id-configuration-items",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "What a change touches",
+                                "note": "Linked CIs, what else they could affect, and overlapping changes.",
+                                "path": {
+                                    "id": 1
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "POST",
+                    "p": "\/changes\/{id}\/configuration-items",
+                    "perm": "changes.update",
+                    "s": "Link a configuration item",
+                    "d": "Links a CI to this change. The CI must be in the same company as the change; already linked -> 409. Recorded in the change's audit.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Change id",
+                            "req": true
+                        },
+                        {
+                            "name": "cmdb_object_id",
+                            "in": "body",
+                            "desc": "The CI to link",
+                            "req": true
+                        }
+                    ],
+                    "body": {
+                        "cmdb_object_id": 1
+                    },
+                    "section": "Changes",
+                    "slug": "post-changes-id-configuration-items",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "Link a CI to a change",
+                                "note": "Same company as the change.",
+                                "path": {
+                                    "id": 1
+                                },
+                                "body": {
+                                    "cmdb_object_id": 1
+                                }
+                            }
+                        ],
+                        "errors": [
+                            {
+                                "code": 409,
+                                "slug": "conflict",
+                                "when": "This configuration item is already linked to this change."
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "DELETE",
+                    "p": "\/changes\/{id}\/configuration-items\/{cmdb_object_id}",
+                    "perm": "changes.update",
+                    "s": "Unlink a configuration item",
+                    "d": "Unlinks a CI from this change; 404 if it was not linked. Recorded in the change's audit.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Change id",
+                            "req": true
+                        },
+                        {
+                            "name": "cmdb_object_id",
+                            "in": "path",
+                            "desc": "The CI to unlink",
+                            "req": true
+                        }
+                    ],
+                    "section": "Changes",
+                    "slug": "delete-changes-id-configuration-items-cmdb_object_id",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "Unlink a CI",
+                                "note": "Removes the link only.",
+                                "path": {
+                                    "id": 1,
+                                    "cmdb_object_id": 1
+                                }
+                            }
+                        ]
+                    }
                 }
             ]
         },
@@ -6668,6 +6778,41 @@
                     }
                 },
                 {
+                    "m": "POST",
+                    "p": "\/tasks\/{id}\/clone",
+                    "perm": "tasks.create",
+                    "s": "Clone a task",
+                    "d": "A fresh copy of a top-level task, in the default status, linked \"cloned_from\" the original: title, description, priority, assignee (if still active), team, dates, estimate, tags, its ticket \/ change \/ contract, project and stage, and its subtasks as fresh open steps. Comments, time, history, forms, files, other links, the repeat and the contractor are not copied. A subtask cannot be cloned on its own (422).",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Task id",
+                            "req": true
+                        }
+                    ],
+                    "section": "Tasks",
+                    "slug": "post-tasks-id-clone",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "Clone a task",
+                                "note": "Returns the new task (201). GET \/tasks\/{new id}\/links shows it as cloned_from the original.",
+                                "path": {
+                                    "id": 1
+                                }
+                            }
+                        ],
+                        "errors": [
+                            {
+                                "code": 422,
+                                "slug": "invalid_field",
+                                "when": "The task is a subtask - it is cloned with its parent."
+                            }
+                        ]
+                    }
+                },
+                {
                     "m": "DELETE",
                     "p": "\/tasks\/{id}",
                     "perm": "tasks.delete",
@@ -6690,6 +6835,159 @@
                                 "note": "Permanently removes the task along with its subtasks, comments and tag links — there is no trash to restore from.",
                                 "path": {
                                     "id": 340
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "GET",
+                    "p": "\/tasks\/{id}\/links",
+                    "perm": "tasks.read",
+                    "s": "Linked tasks",
+                    "d": "The tasks this one is linked to, each read from this task: relates, waits_for \/ blocks, duplicates \/ duplicated, causes \/ caused_by, cloned_from \/ cloned_to. Only tasks the key can reach.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Task id",
+                            "req": true
+                        }
+                    ],
+                    "section": "Tasks",
+                    "slug": "get-tasks-id-links",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "A task's links",
+                                "note": "Each with the word that applies from this task.",
+                                "path": {
+                                    "id": 1
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "POST",
+                    "p": "\/tasks\/{id}\/links",
+                    "perm": "tasks.update",
+                    "s": "Link a task",
+                    "d": "Links another task in the same company. kind is read from the task in the path (\"waits_for\" task_id). A loop of waits for, a link to itself or a link that already exists is refused. Recorded in both tasks' history.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Task id",
+                            "req": true
+                        },
+                        {
+                            "name": "task_id",
+                            "in": "body",
+                            "desc": "The other task",
+                            "req": true
+                        },
+                        {
+                            "name": "kind",
+                            "in": "body",
+                            "desc": "relates, waits_for, blocks, duplicates, duplicated, causes, caused_by, cloned_from, cloned_to",
+                            "req": true
+                        }
+                    ],
+                    "body": {
+                        "task_id": 2,
+                        "kind": "waits_for"
+                    },
+                    "section": "Tasks",
+                    "slug": "post-tasks-id-links",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "This task waits for another",
+                                "note": "With the setting on, it cannot be completed until task 2 is.",
+                                "path": {
+                                    "id": 1
+                                },
+                                "body": {
+                                    "task_id": 2,
+                                    "kind": "waits_for"
+                                }
+                            }
+                        ],
+                        "errors": [
+                            {
+                                "code": 409,
+                                "slug": "conflict",
+                                "when": "These tasks are already linked that way."
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "DELETE",
+                    "p": "\/tasks\/{id}\/links\/{link_id}",
+                    "perm": "tasks.update",
+                    "s": "Remove a link",
+                    "d": "Removes a link whose via is \"link\" (relates, duplicates, causes, clones), by its id from the list. Recorded in both tasks' history.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Task id",
+                            "req": true
+                        },
+                        {
+                            "name": "link_id",
+                            "in": "path",
+                            "desc": "The link id from the list",
+                            "req": true
+                        }
+                    ],
+                    "section": "Tasks",
+                    "slug": "delete-tasks-id-links-link_id",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "Remove a link",
+                                "note": "The tasks themselves are untouched.",
+                                "path": {
+                                    "id": 1,
+                                    "link_id": 5
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "DELETE",
+                    "p": "\/tasks\/{id}\/dependencies\/{dependency_id}",
+                    "perm": "tasks.update",
+                    "s": "Remove a waits-for link",
+                    "d": "Removes a \"waits for \/ blocks\" link (via \"dependency\" - the same dependencies Projects use), by its id from the list.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Task id",
+                            "req": true
+                        },
+                        {
+                            "name": "dependency_id",
+                            "in": "path",
+                            "desc": "The dependency id from the list",
+                            "req": true
+                        }
+                    ],
+                    "section": "Tasks",
+                    "slug": "delete-tasks-id-dependencies-dependency_id",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "Remove a waits-for link",
+                                "note": "The tasks themselves are untouched.",
+                                "path": {
+                                    "id": 1,
+                                    "dependency_id": 3
                                 }
                             }
                         ]
@@ -7435,6 +7733,62 @@
                                 "note": "Descendants, objects referencing this one via a property, and things that depend on it — run this before DELETE.",
                                 "path": {
                                     "id": 2
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "GET",
+                    "p": "\/cmdb\/objects\/{id}\/history",
+                    "perm": "cmdb_objects.read",
+                    "s": "Change history",
+                    "d": "Every change to the object, newest first: created, deleted, name, parent, planned, retired, property and relationship changes, who made each and from where (app, api, discovery, assistant, workflow). Works for a deleted object too. Other objects are named only within the key's companies.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Object id",
+                            "req": true
+                        }
+                    ],
+                    "section": "CMDB",
+                    "slug": "get-cmdb-objects-id-history",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "Read a CI's history",
+                                "note": "Newest first.",
+                                "path": {
+                                    "id": 1
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "GET",
+                    "p": "\/cmdb\/objects\/{id}\/changes",
+                    "perm": "changes.read",
+                    "s": "Linked changes",
+                    "d": "The changes this CI is linked to, open ones first, each with its status and work window - scoped to the key's companies. Link and unlink from the change: POST \/ DELETE \/changes\/{id}\/configuration-items.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Object id",
+                            "req": true
+                        }
+                    ],
+                    "section": "CMDB",
+                    "slug": "get-cmdb-objects-id-changes",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "Changes on a CI",
+                                "note": "Open changes first.",
+                                "path": {
+                                    "id": 1
                                 }
                             }
                         ]
@@ -14319,6 +14673,65 @@
             "section": "Forms",
             "items": [
                 {
+                    "m": "POST",
+                    "p": "\/access-changes\/{id}\/result",
+                    "perm": "access_changes.update",
+                    "s": "Report an access change",
+                    "d": "An access service whose group is changed \"through a workflow\" fires the trigger \"Access change approved\" (GH #505) with the change id and access_change.report_to. The other system - Okta, Google Workspace, an in-house script - reports back here once it has added or removed the person: done finishes the change and the person's access; failed shows the reason on the service and tells the people who look after access. Only a change waiting (or failed, to correct it) takes a report.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The access change id (access_change.id in the trigger)",
+                            "req": true
+                        },
+                        {
+                            "name": "result",
+                            "in": "body",
+                            "desc": "\"done\" or \"failed\"",
+                            "req": true
+                        },
+                        {
+                            "name": "message",
+                            "in": "body",
+                            "desc": "What happened, or why it failed - shown on the service",
+                            "req": false
+                        }
+                    ],
+                    "body": {
+                        "result": "done",
+                        "message": "Added to finance-share in Okta"
+                    },
+                    "section": "Forms",
+                    "slug": "post-access-changes-id-result",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "The other system added the person",
+                                "path": {
+                                    "id": 1
+                                },
+                                "body": {
+                                    "result": "done",
+                                    "message": "Added in Okta"
+                                }
+                            }
+                        ],
+                        "errors": [
+                            {
+                                "code": 409,
+                                "slug": "finished",
+                                "when": "The change is not waiting for a report (already done or cancelled)."
+                            },
+                            {
+                                "code": 409,
+                                "slug": "not_workflow",
+                                "when": "The change is made another way (Entra, Active Directory, by hand)."
+                            }
+                        ]
+                    }
+                },
+                {
                     "m": "GET",
                     "p": "\/forms",
                     "perm": "forms.read",
@@ -16797,6 +17210,12 @@
                             "name": "custom_fields",
                             "in": "body",
                             "desc": "Custom fields - the shared person fields and their company's own (System -> Custom fields): an object of field key -> value; \"\" or null clears one. Unknown keys and values a field does not accept are refused (422); a required field must be given when creating",
+                            "req": false
+                        },
+                        {
+                            "name": "acts_for",
+                            "in": "body",
+                            "desc": "GH #398: the whole list of other companies this person may raise portal requests for (company ids the key can reach); [] clears it. Their own company is never on it. Each ticket still belongs to the one company chosen on the portal.",
                             "req": false
                         }
                     ],

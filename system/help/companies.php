@@ -152,6 +152,23 @@ require __DIR__ . '/_top.php';
     <div class="help-note"><strong>Dismiss is remembered.</strong> Pressing <strong>Dismiss</strong> on a wrong-company warning hides it on that ticket for good - unless it would later suggest a different company. To stop the warning for every ticket from a company you support, use <strong>Don't warn</strong> instead.</div>
     <div class="help-note warn"><strong>Why not let a person belong to two companies?</strong> Almost everything on the portal follows a person's company - which Knowledge articles they read, the catalogue, the mailboxes, who their manager can see. A person in two companies would need a second answer to every one of those, and different organisations would want different answers. A link between companies keeps all of that exactly as it is, and only changes where a ticket goes.</div>
 </div>
+<!-- GH #398: one person raising requests for several companies -->
+<div class="help-section" id="acts-for">
+    <div class="help-section-header"><?php echo helpSectionNum('acts-for'); ?>
+        <div>
+            <h3>One person raising requests for several companies</h3>
+            <p>Sometimes one person raises - and pays for - requests for several companies: an accounts team looking after nine satellite companies, say. Give that person their own company as usual, then list the others under <strong>May also raise requests for</strong> when you edit them (People or Tickets &rarr; Users). Only companies you can work in yourself can be added.</p>
+        </div>
+    </div>
+    <ul>
+        <li>On the portal's New ticket page they get <strong>This request is for</strong>: their own company, chosen to begin with, then the others on their list. The ticket is filed under the company chosen - with that company's mailboxes, categories, ticket types and questions - and appears in their <strong>My tickets</strong> with all the rest.</li>
+        <li><strong>Each ticket still belongs to one company</strong>, so who can see it, reporting, SLAs and company-scoped analysts work exactly as before. Everything else on their portal (Knowledge, the catalogue) stays their own company's.</li>
+        <li>The list is the permission: a company receives portal requests only from its own people and from people who have it on their list. A company that is no longer active is not offered.</li>
+        <li>Each change is in the person's history. The REST API reads and replaces the list as <code>acts_for</code> on <code>/users/{id}</code>.</li>
+    </ul>
+    <div class="help-note">Where a whole company is supported by another, use <a href="#support">One company supporting another</a> instead: every person in it gets the choice, with no list to keep.</div>
+</div>
+
 <!-- GH #358: many companies -->
 <div class="help-section" id="lists">
     <div class="help-section-header"><?php echo helpSectionNum('lists'); ?>

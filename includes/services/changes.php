@@ -810,6 +810,7 @@ class ChangesService
             $att->execute([$changeId]);
             $files = $att->fetchAll(PDO::FETCH_COLUMN);
             $conn->prepare("DELETE FROM change_attachments WHERE change_id = ?")->execute([$changeId]);
+            if (self::ciLinksReady($conn)) $conn->prepare("DELETE FROM change_cmdb_objects WHERE change_id = ?")->execute([$changeId]);   // GH #509
             $conn->prepare("DELETE FROM changes WHERE id = ?")->execute([$changeId]);
             return [$files, $row['title'] ?? null];
         });
@@ -1278,6 +1279,226 @@ class ChangesService
         }
         self::auditWrite($conn, $changeId, $ctx->actorId, 'field_change', 'Linked incident', $ticketNumber, null);
         $conn->prepare("UPDATE changes SET modified_datetime = UTC_TIMESTAMP() WHERE id = ?")->execute([$changeId]);
+    }
+
+    // ======================================================================
+    //  Configuration items a change touches (GH #509)
+    // ======================================================================
+
+    /** Has Database Verification made change_cmdb_objects yet? Cached per connection. */
+    public static function ciLinksReady(PDO $conn): bool
+    {
+        static $ready = [];
+        $k = spl_object_id($conn);
+        if (!isset($ready[$k])) {
+            try { $conn->query("SELECT 1 FROM change_cmdb_objects LIMIT 0"); $ready[$k] = true; }
+            catch (Throwable $e) { $ready[$k] = false; }
+        }
+        return $ready[$k];
+    }
+
+    /**
+     * Link a CI to a change - the way tickets name their Affected CMDB Objects. The
+     * actor must see both, and they must belong to one company. Recorded in the change's
+     * history; on the CI's side the link shows in its Changes list.
+     *
+     * @param array $in  cmdb_object_id (required)
+     */
+    public static function linkCi(PDO $conn, ActorContext $ctx, int $changeId, array $in): array
+    {
+        self::assertCanWrite($conn, $ctx);
+        if (!self::ciLinksReady($conn)) {
+            throw new ServiceError('validation', 'invalid_field', 'Run System -> Database Verification before linking configuration items.');
+        }
+        $change = self::loadJoined($conn, $ctx, $changeId);   // 404 if gone / out of scope
+        $ciId = isset($in['cmdb_object_id']) ? (int)$in['cmdb_object_id'] : 0;
+        if ($ciId <= 0) {
+            throw new ServiceError('validation', 'missing_field', "'cmdb_object_id' is required.");
+        }
+        if (!self::canAccessTenantRow($conn, $ctx, 'cmdb_objects', $ciId)) {
+            throw new ServiceError('not_found', 'not_found', 'Configuration item not found.');
+        }
+        $ci = $conn->prepare("SELECT name, tenant_id FROM cmdb_objects WHERE id = ?");
+        $ci->execute([$ciId]);
+        $ci = $ci->fetch(PDO::FETCH_ASSOC);
+        if (!$ci) {
+            throw new ServiceError('not_found', 'not_found', 'Configuration item not found.');
+        }
+        // Same-company rule, as for ticket links: NULL normalises to Default.
+        if (isMultiTenant($conn)) {
+            $default = getDefaultTenantId($conn);
+            $cTid = $change['tenant_id'] === null ? $default : (int)$change['tenant_id'];
+            $oTid = $ci['tenant_id'] === null ? $default : (int)$ci['tenant_id'];
+            if ($cTid !== $oTid) {
+                throw new ServiceError('validation', 'invalid_field', 'That configuration item belongs to a different company than this change.');
+            }
+        }
+        try {
+            $conn->prepare("INSERT INTO change_cmdb_objects (change_id, cmdb_object_id, created_by_id, created_datetime) VALUES (?, ?, ?, UTC_TIMESTAMP())")
+                 ->execute([$changeId, $ciId, $ctx->actorId > 0 ? $ctx->actorId : null]);
+        } catch (PDOException $e) {
+            if (($e->errorInfo[1] ?? 0) == 1062) {
+                throw new ServiceError('conflict', 'conflict', 'This configuration item is already linked to this change.');
+            }
+            throw $e;
+        }
+        self::auditWrite($conn, $changeId, $ctx->actorId, 'field_change', 'Configuration item', null, (string)$ci['name']);
+        $conn->prepare("UPDATE changes SET modified_datetime = UTC_TIMESTAMP() WHERE id = ?")->execute([$changeId]);
+        return ['change_id' => $changeId, 'cmdb_object_id' => $ciId, 'linked' => true];
+    }
+
+    /** Unlink a CI from a change. 404 if not linked. Audited. */
+    public static function unlinkCi(PDO $conn, ActorContext $ctx, int $changeId, int $ciId): void
+    {
+        self::assertCanWrite($conn, $ctx);
+        self::loadJoined($conn, $ctx, $changeId);
+        $n = $conn->prepare("SELECT name FROM cmdb_objects WHERE id = ?");
+        $n->execute([$ciId]);
+        $name = $n->fetchColumn() ?: ('#' . $ciId);
+        $st = $conn->prepare("DELETE FROM change_cmdb_objects WHERE change_id = ? AND cmdb_object_id = ?");
+        $st->execute([$changeId, $ciId]);
+        if ($st->rowCount() === 0) {
+            throw new ServiceError('not_found', 'not_found', 'Link not found.');
+        }
+        self::auditWrite($conn, $changeId, $ctx->actorId, 'field_change', 'Configuration item', (string)$name, null);
+        $conn->prepare("UPDATE changes SET modified_datetime = UTC_TIMESTAMP() WHERE id = ?")->execute([$changeId]);
+    }
+
+    /**
+     * A change's CIs, what else they could affect, and other changes working on them at
+     * the same time - the Configuration items section of a change.
+     *
+     *   cis       the linked CIs (id, name, class, retired)
+     *   affected  the union of their blast radii (cmdbBlastRadius()), minus the linked
+     *             CIs themselves, each with its class - shown only, it sets no impact
+     *   overlaps  other changes that name any of the same CIs and whose work window
+     *             (work_start_datetime .. work_end_datetime) overlaps this one's; a
+     *             warning, never a block. Changes in a closed status are left out.
+     *
+     * The caller has already checked the actor may see the change; every CI listed is in
+     * the change's company (the link rule), and the blast radius is walked within it.
+     */
+    public static function ciPicture(PDO $conn, ActorContext $ctx, int $changeId): array
+    {
+        $change = self::loadJoined($conn, $ctx, $changeId);
+        if (!self::ciLinksReady($conn)) return ['ready' => false, 'cis' => [], 'affected' => [], 'overlaps' => []];
+        require_once __DIR__ . '/../cmdb_impact.php';
+        require_once __DIR__ . '/../cmdb_retired.php';
+        $retCol = cmdbRetiredReady($conn) ? 'o.retired_datetime' : 'NULL';
+        $st = $conn->prepare("SELECT o.id, o.name, c.name AS class_name, $retCol AS retired_datetime
+                                FROM change_cmdb_objects l JOIN cmdb_objects o ON o.id = l.cmdb_object_id JOIN cmdb_classes c ON c.id = o.class_id
+                               WHERE l.change_id = ? ORDER BY o.name");
+        $st->execute([$changeId]);
+        $cis = $st->fetchAll(PDO::FETCH_ASSOC);
+        $linked = array_map(fn($r) => (int)$r['id'], $cis);
+        $affected = [];
+        foreach ($linked as $id) {
+            $blast = cmdbBlastRadius($conn, $id, cmdbImpactTenantScope($conn, $id));
+            foreach ($blast['nodes'] as $n) {
+                $nid = (int)$n['id'];
+                if (in_array($nid, $linked, true) || isset($affected[$nid])) continue;
+                $affected[$nid] = ['id' => $nid, 'name' => $n['name'], 'class_name' => $n['class_name'] ?? null];
+            }
+        }
+        $overlaps = [];
+        if ($linked && !empty($change['work_start_datetime']) && !empty($change['work_end_datetime'])) {
+            $ph = implode(',', array_fill(0, count($linked), '?'));
+            $ov = $conn->prepare(
+                "SELECT DISTINCT ch.id, ch.title, ch.work_start_datetime, ch.work_end_datetime, ch.tenant_id
+                   FROM change_cmdb_objects l
+                   JOIN changes ch ON ch.id = l.change_id
+                   LEFT JOIN change_statuses cs ON cs.id = ch.status_id
+                  WHERE l.cmdb_object_id IN ($ph) AND ch.id <> ?
+                    AND COALESCE(cs.is_closed, 0) = 0
+                    AND ch.work_start_datetime IS NOT NULL AND ch.work_end_datetime IS NOT NULL
+                    AND ch.work_start_datetime < ? AND ch.work_end_datetime > ?
+                  ORDER BY ch.work_start_datetime");
+            $ov->execute(array_merge($linked, [$changeId, $change['work_end_datetime'], $change['work_start_datetime']]));
+            // TRAP: a CI with no company can be linked from changes in several companies -
+            // never name another company's change here.
+            $scoped = $ctx->companyScope !== null && isMultiTenant($conn);
+            $def = $scoped ? getDefaultTenantId($conn) : 0;
+            foreach ($ov->fetchAll(PDO::FETCH_ASSOC) as $o) {
+                $tid = $o['tenant_id'] === null ? $def : (int)$o['tenant_id'];
+                unset($o['tenant_id']);
+                if (!$scoped || in_array($tid, $ctx->companyScope, true)) $overlaps[] = $o;
+            }
+        }
+        return ['ready' => true, 'cis' => $cis, 'affected' => array_values($affected), 'overlaps' => $overlaps];
+    }
+
+    // ======================================================================
+    //  Planned maintenance on Service Status - twin of ProjectToolsService::announce
+    // ======================================================================
+
+    /**
+     * Announce a change's outage on Service Status as planned maintenance: upcoming
+     * until its start, then an incident on the chosen services until its end (see
+     * includes/service_status_planned.php). Needs write access to Changes and Service
+     * Status. Service Status is install-wide, as for projects: no company check on the
+     * services. Returns the planned maintenance id.
+     *
+     * @param array $in  title, comment, start and end (as statusPlannedUtc() reads them), services - a list of {service_id, impact_level_id}
+     */
+    public static function announce(PDO $conn, ActorContext $ctx, int $changeId, array $in): int
+    {
+        self::assertCanWrite($conn, $ctx);
+        self::loadJoined($conn, $ctx, $changeId);   // 404 if gone / out of scope
+        self::assertServiceStatus($conn, $ctx);
+        require_once __DIR__ . '/../service_status_planned.php';
+        if (empty($in['start'])) throw new ServiceError('validation', 'missing_field', 'Say when it starts.');
+        $id = statusPlannedSave($conn, $ctx, [
+            'title'     => $in['title'] ?? '',
+            'comment'   => $in['comment'] ?? null,
+            'start'     => $in['start'],
+            'end'       => $in['end'] ?? null,
+            'services'  => is_array($in['services'] ?? null) ? $in['services'] : [],
+            'change_id' => $changeId,
+        ]);
+        self::auditWrite($conn, $changeId, $ctx->actorId, 'announcement', 'Service Status', null, trim((string)($in['title'] ?? '')));
+        $conn->prepare("UPDATE changes SET modified_datetime = UTC_TIMESTAMP() WHERE id = ?")->execute([$changeId]);
+        return $id;
+    }
+
+    /**
+     * Withdraw an announcement that has not started. It must belong to this change.
+     *
+     * @param int $plannedId  the planned maintenance (status_planned.id) to withdraw
+     */
+    public static function withdrawAnnouncement(PDO $conn, ActorContext $ctx, int $changeId, int $plannedId): void
+    {
+        self::assertCanWrite($conn, $ctx);
+        self::loadJoined($conn, $ctx, $changeId);
+        self::assertServiceStatus($conn, $ctx);
+        require_once __DIR__ . '/../service_status_planned.php';
+        $row = statusPlannedLoad($conn, $plannedId);
+        if ((int)($row['change_id'] ?? 0) !== $changeId) throw new ServiceError('not_found', 'not_found', 'Planned maintenance not found.');
+        statusPlannedCancel($conn, $ctx, $plannedId);
+        self::auditWrite($conn, $changeId, $ctx->actorId, 'announcement', 'Service Status', $row['title'], null);
+        $conn->prepare("UPDATE changes SET modified_datetime = UTC_TIMESTAMP() WHERE id = ?")->execute([$changeId]);
+    }
+
+    /**
+     * What a change's Service Status section needs: its announcements, and the services
+     * and impact levels for the dialog. null when the analyst cannot open Service Status,
+     * or Database Verification has not added the column yet - then there is no section.
+     */
+    public static function announcements(PDO $conn, int $analystId, int $changeId): ?array
+    {
+        if ($analystId <= 0 || !analystCanAccessModule($conn, $analystId, 'service-status')) return null;
+        require_once __DIR__ . '/../service_status_planned.php';
+        if (!statusPlannedReady($conn) || !statusPlannedChangeReady($conn)) return null;
+        statusPlannedDue($conn);
+        return ['list' => statusPlannedList($conn, ['change_id' => $changeId, 'states' => STATUS_PLANNED_STATES, 'limit' => 50])]
+            + statusPlannedChoices($conn);
+    }
+
+    /** Announcing needs Service Status as well as Changes. */
+    private static function assertServiceStatus(PDO $conn, ActorContext $ctx): void
+    {
+        if ($ctx->actorId > 0 && !analystCanAccessModule($conn, $ctx->actorId, 'service-status')) {
+            throw new ServiceError('forbidden', 'forbidden', 'You need Service Status to announce maintenance.');
+        }
     }
 
     // ======================================================================

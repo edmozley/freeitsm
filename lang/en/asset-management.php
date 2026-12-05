@@ -796,6 +796,8 @@ return [
         'outcome_skipped'        => 'Not moved: a leaver, another company, or its devices disagree',
         'differs'                => 'Intune names {intune} as this device\'s primary user, who is not its holder here.',
         'differs_unknown'        => 'Intune names {upn} as this device\'s primary user, who has not been imported from Entra ID.',
+        // GH #512: the import filter now leaves this device out.
+        'left_out'               => 'The Intune import no longer brings this device in: its owner in Intune is {owner}, and the import only takes the kinds ticked under System → Integrations → Microsoft 365 → Intune → Import. The details below are from the last time it was imported. Check whether this asset still belongs here.',
     ],
 
     // Asset history modal
@@ -1727,6 +1729,13 @@ return [
         'intune_kind_other_mobile'=> 'Other mobile device',
         'intune_follow_primary_user_label' => 'Follow changes of primary user',
         'intune_follow_primary_user_hint'  => 'When a device\'s primary user changes in Intune, its asset moves to the new person - recorded in the custody trail like any handover. Only an asset Intune itself gave to somebody: a holder chosen here is never moved. Needs the setting above. Off until you choose.',
+        // GH #512: which Intune devices the sync imports, by the owner Intune reports.
+        'intune_owners_label'              => 'Devices to import',
+        'intune_owner_company'             => 'Company-owned',
+        'intune_owner_personal'            => 'Personal',
+        'intune_owner_unknown'             => 'Owner not known',
+        'intune_owners_hint'               => 'Only devices whose owner in Intune is ticked become assets - untick Personal to keep out the phones and tablets people own themselves (BYOD). A device imported before that the filter now leaves out is not deleted: its asset is kept and listed on System → Maintenance → Assets whose Intune device is left out, for you to check. All ticked until you change it.',
+        'intune_owners_none'               => 'Tick at least one kind of device to import.',
         'intune_assign_primary_user_hint'  => 'An asset nobody holds is given to the primary user of its device in Intune, matched by Entra object id - which needs people imported from Microsoft Entra ID (System → Authentication). An asset that already has a holder is never changed, and nothing is unassigned. Off until you choose.',
         'intune_assign_primary_user_when' => 'It runs after every Intune sync and every Entra import, so it does not matter which of the two runs first.',   // PR #334
         'tab_asset_tags'              => 'Asset tags',
@@ -2317,6 +2326,9 @@ return [
             'intune_holder_strong' => 'Holders from Intune',
             'intune_holder_text'   => '<strong>System &rarr; Integrations &rarr; Microsoft 365 &rarr; Intune</strong> can also assign each asset nobody holds to its device\'s primary user, matched exactly by Entra object id once people are imported from Microsoft Entra ID. An asset that already has a holder is never changed, and it is off until you switch it on.',
             'intune_holder_when' => 'It runs after every Intune sync and every Entra import, so it does not matter which of the two runs first.',   // PR #334
+            // GH #512
+            'intune_filter_strong' => 'Only some Intune devices',
+            'intune_filter_text'   => 'Under <strong>System &rarr; Integrations &rarr; Microsoft 365 &rarr; Intune &rarr; Import &rarr; Devices to import</strong>, untick <strong>Personal</strong> (or <strong>Owner not known</strong>) and only company-owned devices become assets - phones and tablets people own themselves stay out. A device imported before that the filter now leaves out is never deleted: its asset is kept as it was and listed on <strong>System &rarr; Maintenance &rarr; Assets whose Intune device is left out</strong>, and its <strong>Intune</strong> tab says so. All three are ticked until you change them.',
             'companies_strong' => 'Multiple companies',
             'companies_text'   => 'The inventory agent only matches within its key\'s company, so two companies with the same computer name or serial are never confused.',
         ],

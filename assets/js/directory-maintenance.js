@@ -296,7 +296,7 @@
         if (window.emailReportToMe) return Promise.resolve(window.emailReportToMe);
         return new Promise((ok, fail) => {
             const s = document.createElement('script');
-            s.src = ROOT + 'assets/js/email-report.js?v=1';
+            s.src = ROOT + 'assets/js/email-report.js?v=2';
             s.onload = () => ok(window.emailReportToMe);
             s.onerror = fail;
             document.head.appendChild(s);

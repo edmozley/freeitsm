@@ -69,6 +69,28 @@ final class AssetInventoryService
     /** What an attempt at a section came to (asset_inventory_sections.last_outcome). */
     public const OUTCOMES = ['succeeded', 'empty', 'skipped', 'failed'];
 
+    /**
+     * Runtime libraries that Windows lists in Programs and Features, so every source reports
+     * them as applications: the Visual C++ redistributables, the .NET runtimes, hosts, shared
+     * frameworks and targeting packs, and the WebView2 runtime. They are kept with the
+     * components, whatever the source says. An SDK stays an application.
+     */
+    private const RUNTIMES = [
+        '/^Microsoft Visual C\+\+ .*\b(Redistributable|Runtime)\b/i',
+        '/^Microsoft (\.NET|ASP\.NET Core)\b.*\b(Runtime|Host|Shared Framework|Targeting Pack)\b/i',
+        '/^Microsoft Windows Desktop Runtime\b/i',
+        '/^Microsoft Edge WebView2\b/i',   // "WebView2 Runtime", "WebView2-Laufzeit" in German
+    ];
+
+    /** Is this installed program one of the runtime libraries above? */
+    public static function isRuntime(string $displayName): bool
+    {
+        foreach (self::RUNTIMES as $pattern) {
+            if (preg_match($pattern, $displayName)) return true;
+        }
+        return false;
+    }
+
     /** The stored source tag for a REST source name. */
     public static function storedSource(string $source): string
     {
@@ -666,6 +688,7 @@ final class AssetInventoryService
         $now = gmdate('Y-m-d H:i:s');
         foreach ($section['items'] as $item) {
             if ($name === 'software') {
+                if (self::isRuntime($item['display_name'])) { $item['system_component'] = 1; }
                 $appId = self::appId($conn, $item['display_name'], $item['publisher'], $discovered, $catalogueSource);
                 if (isset($seen[(string)$appId])) {
                     if ($strict) { self::invalid('Two software items resolve to the same application in the catalogue.'); }

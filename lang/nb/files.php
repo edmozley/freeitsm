@@ -348,6 +348,7 @@ return [
         'move_removing' => 'Fjerner de gamle kopiene fra {from}…',
         'move_last_error' => 'Siste feil: {error}',
         'move_locked' => 'Stedet kan ikke endres mens filer flyttes.',
+        'storage_insecure' => 'Lagringsendepunktet bruker ren http:// til en adresse på internett: filene sendes ukryptert. Bruk https:// hvis leverandøren tilbyr det.',
         'retry_failed' => 'Prøv igjen',
         'skip_missing' => 'Hopp over',
         'finish_keep' => 'Fullfør',
@@ -626,6 +627,7 @@ return [
             'p3' => 'System -> Merkevare -> Filer-skrivebord bestemmer om skrivebordet viser en logo, og i hvilket hjørne. Logoen er personens firmalogo (System -> Selskaper), med organisasjonens logo som reserve.',
             'p4' => 'Hver person velger sin egen skrivebordsfarge og toppfeltoppførsel i Tilpass. Ingenting annet på skrivebordet er personlig.',
             'p5' => '**S3-kompatibel lagring** fungerer med alle leverandører som snakker S3-API-et - AWS S3, Backblaze B2, Wasabi, Cloudflare R2, MinIO og andre. Hold bucketen privat: nedlastinger går alltid via FreeITSM, som kontrollerer mappens tillatelser først. **Test** skriver, leser og sletter en liten fil, og S3-innstillinger lagres først når det fungerer. Når du endrer hvor filene lagres, kopieres de eksisterende filene til det nye stedet i bakgrunnen (Reporting -> System logs -> Background jobs, Files storage move); hver fil leses fra det gamle stedet til kopien er kontrollert, og de gamle kopiene blir liggende til du velger **Fjern** (eller **Fullfør**, som avslutter flyttingen og beholder dem). Før noe fjernes kontrollerer FreeITSM på nytt at det gamle og det nye stedet virkelig er forskjellige steder, og at hver nye kopi finnes; hvis den ikke kan være sikker, fjerner den ingenting og prøver igjen senere. Fordi S3-innstillingene avgjør hvor hver fil sendes, bør du gi Lagring-tillatelsen (System -> Roles) bare til personer du stoler på med alle sammen.',
+            'p6' => 'Med S3 må tilgangsnøkkelen få tillatelse til å liste bøtta (`s3:ListBucket`) i tillegg til å lese og skrive i den: uten den svarer S3 «access denied» for en fil som mangler, så **Hopp over** kan ikke se at den mangler. Hvis endepunktet er ren `http://` til en adresse på internett, advarer Lagring-fanen om at filene sendes ukryptert (en server på ditt eget nettverk er greit). De andre administratorene får beskjed, med en bjelle og (når en postboks kan sende) en e-post, når plasseringen faktisk endres eller en flytting avsluttes; en mislykket **Test** registreres i Filer-revisjonsloggen, aldri med hemmeligheten.',
         ],
         'phone' => [
             'nav' => 'På en telefon',

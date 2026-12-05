@@ -206,6 +206,12 @@ try {
     // GH #452: who sent it - on the message, and in the ticket's audit.
     require_once __DIR__ . '/../../includes/reply_sender.php';
     if ($ticketId) replySenderRecord($conn, (int)$sentId, (int)$ticketId, (int)$_SESSION['analyst_id'], (string)($mailbox['target_mailbox'] ?? 'email'));
+    // GH #467: the Knowledge articles this reply links to are recorded on the ticket.
+    // Read from what was sent, so an article taken out before sending does not count.
+    if ($ticketId) {
+        require_once __DIR__ . '/../../includes/knowledge/ticket_articles.php';
+        ticketArticlesRecord($conn, (int)$ticketId, ticketArticleIdsInHtml((string)$body), 'reply', (int)$_SESSION['analyst_id']);
+    }
 
     echo json_encode([
         'success' => true,

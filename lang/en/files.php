@@ -382,6 +382,7 @@ return [
         'move_last_error' => 'Last error: {error}',
         'move_locked' => 'The location cannot be changed while files are being moved.',
         'location_no_permission' => 'Changing where files are stored needs the Storage and backups permission (System -> Roles). The largest upload can still be changed.',
+        'storage_insecure' => 'The storage endpoint uses plain http:// to an address on the internet: files cross it unencrypted. Use https:// if the provider offers it.',
         'retry_failed' => 'Retry',
         'skip_missing' => 'Skip',
         'finish_keep' => 'Finish',
@@ -674,6 +675,7 @@ return [
             'p3' => 'System -> Branding -> Files desktop sets whether the desktop shows a logo, and in which corner. The logo is the person\'s company logo (System -> Companies), falling back to the organisation logo.',
             'p4' => 'Each person chooses their own desktop colour and top-bar behaviour in Personalise. Nothing else on the desktop is personal.',
             'p5' => '**S3-compatible storage** works with any provider that speaks the S3 API - AWS S3, Backblaze B2, Wasabi, Cloudflare R2, MinIO and others. Keep the bucket private: downloads always go through FreeITSM, which checks the folder\'s permissions first. **Test** writes, reads and deletes a small file, and S3 settings are only saved once that works. Changing where files are stored copies the existing files to the new location in the background (Reporting -> System logs -> Background jobs, Files storage move); each file is read from the old location until its copy has been checked, and the old copies stay until you choose **Remove** (or **Finish**, which ends the move and keeps them). Before removing anything FreeITSM checks again that the old and new locations really are different places, and that each new copy is there; if it cannot be sure, it removes nothing and tries again later. Because S3 settings decide where every file is sent, give the Storage permission (System -> Roles) only to people you would trust with all of them. Changing **where** files are stored - another folder, another bucket or other S3 keys - also needs the **Storage and backups** permission, because it can send every file somewhere new, past the folder permissions. It is never part of "Manage everything in Files". Without it the Storage tab shows the location read-only, and the largest upload can still be changed.',
+            'p6' => 'With S3, give the access key permission to list the bucket (`s3:ListBucket`) as well as to read and write in it: without it, S3 answers "access denied" for a file that is missing, so **Skip** cannot tell that it is missing. If the endpoint is plain `http://` to an address on the internet, the Storage tab warns that files cross it unencrypted (a server on your own network is fine). The other administrators are told, by a bell and (when a mailbox can send) an email, when the location really changes or a move ends; a failed **Test** is recorded in the Files audit, never with the secret.',
         ],
         'phone' => [
             'nav' => 'On a phone',

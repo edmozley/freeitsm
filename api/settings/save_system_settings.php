@@ -101,6 +101,19 @@ try {
         $settings['intune_type_map'] = $clean ? json_encode($clean) : '';
     }
 
+    // GH #512: which Intune devices the sync imports - known owners only, '' for all
+    // of them. None ticked is refused: it would import nothing.
+    if (array_key_exists('intune_device_owners', $settings)) {
+        require_once '../../includes/intune_device_filter.php';
+        try {
+            $settings['intune_device_owners'] = intuneCleanOwnerSetting($settings['intune_device_owners']);
+        } catch (InvalidArgumentException $e) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+            exit;
+        }
+    }
+
     // TRAP: a kept secret belongs to the server it was typed for. A blank password
     // field means "keep the saved one" (below) - so without this, changing the
     // vCenter server and pressing Save left the old password in place, and the next

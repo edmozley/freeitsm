@@ -79,6 +79,14 @@ function handleList($conn) {
     $stmt->execute($tenantParams);
     $articles = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
+    // Tags explain why an archived article still keeps a sidebar tag in use. Only the
+    // rows the visibility filter above already allowed, in one query (PR #517).
+    $tagsByArticle = KnowledgeService::tagsForArticles($conn, array_column($articles, 'id'));
+    foreach ($articles as &$article) {
+        $article['tags'] = $tagsByArticle[(int)$article['id']] ?? [];
+    }
+    unset($article);
+
     // Get retention setting
     $retentionDays = getRetentionDays($conn);
 
@@ -138,6 +146,7 @@ function purgeExpired($conn) {
         $placeholders = implode(',', array_fill(0, count($ids), '?'));
         $conn->prepare("DELETE FROM knowledge_article_versions WHERE article_id IN ($placeholders)")->execute($ids);
         $conn->prepare("DELETE FROM knowledge_article_tags WHERE article_id IN ($placeholders)")->execute($ids);
+        try { $conn->prepare("DELETE FROM ticket_knowledge_articles WHERE article_id IN ($placeholders)")->execute($ids); } catch (PDOException $e) { if ((string)$e->getCode() !== '42S02') throw $e; }   // GH #467
         $conn->prepare("DELETE FROM knowledge_articles WHERE id IN ($placeholders)")->execute($ids);
 
         // Clean up orphaned tags after purge

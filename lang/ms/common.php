@@ -689,8 +689,17 @@ return [
             'consumable' => [
                 'low_stock' => 'Hampir habis - masa untuk memesan semula',
             ],
+            'knowledge' => [
+                'feedback' => 'Maklum balas tentang artikel milik anda',
+            ],
             'catalogue_request' => [
                 'awaiting' => 'Satu permohonan menunggu kelulusan anda',
+            ],
+            'storage' => [
+                'changed' => 'Lokasi simpanan fail telah berubah',
+            ],
+            'problem' => [
+                'resolved' => 'Masalah yang dipautkan ke tiket anda telah diselesaikan',
             ],
             'hyperv' => [
                 'collector' => 'Pengumpul Hyper-V memerlukan perhatian anda',
@@ -754,8 +763,17 @@ return [
             'consumable' => [
                 'low_stock' => 'Bahan guna habis jatuh ke titik pesanan semula (siapa yang diberitahu dipilih dalam Aset -> Tetapan -> Bahan guna habis)',
             ],
+            'knowledge' => [
+                'feedback' => 'Pembaca mengatakan artikel milik saya tidak membantu, dengan ulasan, atau melaporkannya sebagai lapuk',
+            ],
             'catalogue_request' => [
                 'awaiting' => 'Permohonan katalog sampai ke langkah kelulusan yang saya putuskan (sebagai pelulusnya, atau ahli pasukan yang meluluskan)',
+            ],
+            'storage' => [
+                'changed' => 'Lokasi simpanan fail berubah, atau pemindahan antara lokasi storan bermula atau tamat (pentadbir)',
+            ],
+            'problem' => [
+                'resolved' => 'Masalah diselesaikan semasa tiket terbuka yang saya kendalikan dipautkan kepadanya (sekali bagi setiap masalah)',
             ],
             'hyperv' => [
                 'collector' => 'Pengumpul Hyper-V berhenti melaporkan, atau storan kluster tidak dapat dibaca (orang yang menguruskan sambungan Hyper-V)',

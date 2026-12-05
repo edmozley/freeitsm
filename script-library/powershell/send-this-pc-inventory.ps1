@@ -215,15 +215,21 @@ try {
         if (-not $name) { continue }
         $publisher = Get-Text $p.Publisher 512
         $key = $name.ToLower() + '|' + ([string]$publisher).ToLower()
-        if ($seen.ContainsKey($key)) { continue }
-        $seen[$key] = $true
-        $software += [ordered]@{
+        $item = [ordered]@{
             display_name     = $name
             publisher        = $publisher
             display_version  = Get-Text $p.DisplayVersion 100
             install_date     = Get-Text $p.InstallDate 50
             system_component = [bool](($p.SystemComponent -eq 1) -or $p.ParentKeyName)
         }
+        # One name twice - an installer bundle and the MSI inside it - is one program:
+        # the entry Programs and Features shows wins over a hidden one that came first.
+        if ($seen.ContainsKey($key)) {
+            if (-not $item.system_component -and $software[$seen[$key]].system_component) { $software[$seen[$key]] = $item }
+            continue
+        }
+        $seen[$key] = $software.Count
+        $software += $item
     }
     $sections.software = [ordered]@{ complete = $true; items = $software }
 } catch { Write-Host "Software not read: $($_.Exception.Message) - left out of the report." -ForegroundColor DarkYellow }

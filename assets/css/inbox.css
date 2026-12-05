@@ -4070,6 +4070,10 @@ body .tox-tinymce-aux {
    stays one line until a picker is open. See openStripPicker() for why it is a
    child rather than a sibling — mobile.js relocates the strip by selector. */
 .strip-picker-host { flex: 0 0 100%; margin-top: 8px; }
+/* GH #467: the note's Article button and its search box (the strip picker's look). */
+.note-article-row { margin-top: 8px; }
+.note-article-row .strip-picker { margin-top: 6px; }
+.note-article-row .strip-picker[hidden], .note-article-row [hidden] { display: none; }
 .strip-picker-host[hidden] { display: none; }
 .strip-picker { position: relative; }
 .strip-picker input {
@@ -4419,6 +4423,16 @@ body .tox-tinymce-aux {
     color: var(--text-muted, #555);
     font-size: var(--font-size-md, 13px);
 }
+/* A linked known error's workaround (inbox.js buildKnownErrorBanners): worth reading
+   before replying, so the warning colours, but the workaround itself in body text. */
+.merge-banner-known-error {
+    background: var(--warning-bg);
+    border-bottom: 1px solid var(--warning-border);
+    color: var(--text);
+}
+.merge-banner-known-error > .merge-banner-icon,
+.merge-banner-known-error .merge-banner-text > strong { color: var(--warning-text); }
+.known-error-workaround { margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .merge-banner-icon { font-size: var(--font-size-2xl, 18px); line-height: 1; flex: 0 0 auto; }
 .merge-banner-text { flex: 1 1 auto; min-width: 0; }
 .merge-banner-refs { font-weight: 600; color: var(--text, #333); }

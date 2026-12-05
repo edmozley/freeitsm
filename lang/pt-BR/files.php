@@ -348,6 +348,7 @@ return [
         'move_removing' => 'Removendo as cópias antigas de {from}…',
         'move_last_error' => 'Último erro: {error}',
         'move_locked' => 'O local não pode ser alterado enquanto os arquivos estão sendo movidos.',
+        'storage_insecure' => 'O endpoint de armazenamento usa http:// simples para um endereço na internet: os arquivos trafegam por ele sem criptografia. Use https:// se o provedor oferecer.',
         'retry_failed' => 'Tentar de novo',
         'skip_missing' => 'Ignorar',
         'finish_keep' => 'Concluir',
@@ -626,6 +627,7 @@ return [
             'p3' => 'Sistema -> Marca -> Área de trabalho de Arquivos define se a área de trabalho mostra um logotipo e em qual canto. O logotipo é o da empresa da pessoa (Sistema -> Empresas), recorrendo ao logotipo da organização.',
             'p4' => 'Cada pessoa escolhe a própria cor da área de trabalho e o comportamento da barra superior em Personalizar. Nada mais na área de trabalho é pessoal.',
             'p5' => 'O **armazenamento compatível com S3** funciona com qualquer provedor que fale a API S3 - AWS S3, Backblaze B2, Wasabi, Cloudflare R2, MinIO e outros. Mantenha o bucket privado: os downloads sempre passam pelo FreeITSM, que verifica antes as permissões da pasta. **Testar** grava, lê e exclui um pequeno arquivo, e as configurações do S3 só são salvas quando isso funciona. Mudar onde os arquivos são armazenados copia os arquivos existentes para o novo local em segundo plano (Relatórios -> Logs do sistema -> Tarefas em segundo plano, Mudança do armazenamento de Arquivos); cada arquivo é lido do local antigo até que sua cópia seja verificada, e as cópias antigas permanecem até você escolher **Remover** (ou **Concluir**, que encerra a mudança e as mantém). Antes de remover qualquer coisa, o FreeITSM verifica de novo se os locais antigo e novo são realmente lugares diferentes e se cada nova cópia existe; se não puder ter certeza, não remove nada e tenta de novo mais tarde. Como as configurações do S3 definem para onde cada arquivo é enviado, conceda a permissão de Armazenamento (Sistema -> Funções) apenas a pessoas em quem você confiaria para todas elas.',
+            'p6' => 'Com o S3, dê à chave de acesso permissão para listar o bucket (`s3:ListBucket`) além de ler e gravar nele: sem isso, o S3 responde "acesso negado" para um arquivo que está faltando, então **Pular** não consegue saber que ele está faltando. Se o endpoint for `http://` simples para um endereço na internet, a aba Armazenamento avisa que os arquivos trafegam sem criptografia (um servidor na sua própria rede não tem problema). Os outros administradores são avisados, por um sino e (quando uma caixa de correio pode enviar) um e-mail, quando o local realmente muda ou uma movimentação termina; um **Teste** com falha é registrado na auditoria de Arquivos, nunca com o segredo.',
         ],
         'phone' => [
             'nav' => 'No telefone',

@@ -42,7 +42,7 @@ $canAnalyse = analystHasCapability(connectToDatabase(), (int)$_SESSION['analyst_
     <title><?php echo htmlspecialchars(pageTitle('knowledge', t('knowledge.assistant.browser_title'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=29">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=97">
-    <link rel="stylesheet" href="../../assets/css/knowledge.css?v=36">
+    <link rel="stylesheet" href="../../assets/css/knowledge.css?v=42">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
     <script src="../../assets/js/tz.js?v=5"></script>
@@ -121,9 +121,22 @@ $canAnalyse = analystHasCapability(connectToDatabase(), (int)$_SESSION['analyst_
         .ka-preview h2 { font-size:var(--font-size-xl, 16px); margin:18px 0 8px; }
         .ka-preview h3 { font-size:var(--font-size-lg, 14px); margin:14px 0 6px; }
         .ka-preview p, .ka-preview li { line-height:1.6; }
+        .ka-preview ol, .ka-preview ul { padding-left:24px; }
         .ka-preview code { background:var(--surface-hover); padding:1px 5px; border-radius:4px; font-size:var(--font-size-md, 13px); }
         .ka-preview pre { background:var(--surface-hover); padding:10px 12px; border-radius:6px; overflow-x:auto; }
         .ka-draft-note { font-size:var(--font-size-sm, 12px); color:var(--text-muted); margin-top:12px; }
+        /* Improve an article from a web chat: a wider box for the before / after. */
+        .ka-modal-box.ka-wide { width:min(1180px,96vw); }
+        .ka-pick { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 12px;
+                   border:1px solid var(--border); border-radius:8px; margin-bottom:8px; }
+        .ka-pick-close { font-size:var(--font-size-sm, 12px); color:var(--text-muted); margin-left:8px; }
+        .ka-ba { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+        .ka-ba h4 { margin:0 0 6px; font-size:var(--font-size-md, 13px); color:var(--text-muted); font-weight:600; }
+        .ka-ba .ka-preview[contenteditable] { outline:none; border-color:var(--accent); min-height:200px; }
+        .ka-ba-title { width:100%; padding:7px 10px; border:1px solid var(--border); border-radius:6px; margin-bottom:8px;
+                       background:var(--surface); color:var(--text); font-size:var(--font-size-lg, 14px); box-sizing:border-box; }
+        .ka-warn { border-left:3px solid var(--warning-border); background:var(--warning-bg); color:var(--warning-text); padding:6px 10px 6px 12px; margin-bottom:12px; font-size:var(--font-size-md, 13px); }
+        @media (max-width: 760px) { .ka-ba { grid-template-columns:1fr; } }
     </style>
     <!-- Mobile: LAYER 17g. -->
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
@@ -154,6 +167,9 @@ $canAnalyse = analystHasCapability(connectToDatabase(), (int)$_SESSION['analyst_
         <button class="ka-tab active" data-status="open"      onclick="kaTab('open', this)"><?php echo htmlspecialchars(t('knowledge.assistant.tab_open')); ?></button>
         <button class="ka-tab"        data-status="written"   onclick="kaTab('written', this)"><?php echo htmlspecialchars(t('knowledge.assistant.tab_written')); ?></button>
         <button class="ka-tab"        data-status="dismissed" onclick="kaTab('dismissed', this)"><?php echo htmlspecialchars(t('knowledge.assistant.tab_dismissed')); ?></button>
+        <?php /* Knowledge from web chats a person answered (Ed's idea) - shown once the
+                 setting is on (Knowledge -> Settings -> AI -> Assistant). */ ?>
+        <button class="ka-tab" data-status="chats" id="kaChatsTab" hidden onclick="kaTab('chats', this)"><?php echo htmlspecialchars(t('knowledge.assistant.tab_chats')); ?></button>
     </div>
 
     <div class="ka-list" id="kaList"></div>
@@ -185,6 +201,7 @@ const CAN_ANALYSE = <?php echo $canAnalyse ? 'true' : 'false'; ?>;
 let kaStatus = 'open';
 let kaCtx = null;      // { clusterId, ticketId, label } for the open modal
 let kaDraftHtml = '';  // accumulated article HTML from the stream
+let kaSaveAnyway = false;   // the analyst confirmed what the privacy check found
 
 function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
@@ -202,7 +219,134 @@ function kaFmtDate(s) {
 /* ---------------------------------------------------------------- *
  * Loading what the assistant already knows
  * ---------------------------------------------------------------- */
+/* Knowledge from web chats a person answered (includes/knowledge/chat_learn.php). */
+let kaChatView = 'open';
+async function kaChatsInit() {
+    try {
+        const d = await (await fetch(API + 'chat_learn.php?status=open')).json();
+        if (d.success && d.enabled) document.getElementById('kaChatsTab').hidden = false;
+    } catch (e) { /* the tab simply stays hidden */ }
+}
+async function kaLoadChats() {
+    const list = document.getElementById('kaList');
+    const d = await (await fetch(API + 'chat_learn.php?status=' + encodeURIComponent(kaChatView))).json();
+    if (!d.success) { list.innerHTML = '<div class="ka-empty">' + esc(d.error || ka('load_failed')) + '</div>'; return; }
+    const views = ['open', 'written', 'dismissed'].map(v => '<button class="ka-btn' + (v === kaChatView ? ' ka-btn-primary' : '') + '" data-chatview="' + v + '">' + esc(ka('chats_' + v)) + '</button>').join(' ');
+    // Stage 3: what it has done - chats later answered by an article from here, with no person needed.
+    const saved = d.saved_total > 0 ? '<div class="ka-say" style="margin:0 0 12px;padding:10px 14px;">' + esc(ka(d.saved_total === 1 ? 'chats_saved_one' : 'chats_saved_many', { n: d.saved_total })) + '</div>' : '';
+    const head = '<p class="ka-sub" style="margin:0 0 12px;">' + esc(ka('chats_intro')) + '</p>' + saved + '<div style="margin:0 0 12px;">' + views + '</div>';
+    const rows = d.chats || [];
+    list.innerHTML = head + (rows.length ? rows.map(c => {
+        let act = '';
+        if (c.status === 'open') act = '<button class="ka-btn ka-btn-primary" data-chatdraft="' + c.conversation_id + '" data-ticket="' + c.ticket_id + '" data-label="' + esc(c.subject || c.ticket_ref) + '">' + esc(ka('chats_write')) + '</button>'
+            + '<button class="ka-btn" data-chatimprove="' + c.conversation_id + '" data-label="' + esc(c.subject || c.ticket_ref) + '">' + esc(ka('chats_improve')) + '</button>'
+            + '<button class="ka-btn" data-chatmark="' + c.conversation_id + '" data-action="dismiss">' + esc(ka('dismiss')) + '</button>';
+        else if (c.status === 'dismissed') act = '<button class="ka-btn" data-chatmark="' + c.conversation_id + '" data-action="restore">' + esc(ka('restore')) + '</button>';
+        else if (c.article_id) act = '<a class="ka-btn" href="<?php echo BASE_URL; ?>knowledge/?article=' + c.article_id + '">' + esc(ka('open_article')) + '</a>';
+        return '<div class="ka-card"><div class="ka-card-top"><div><h3>' + esc(c.subject || c.ticket_ref) + '</h3>'
+            + '<div class="ka-meta"><a href="<?php echo BASE_URL; ?>tickets/?ticket_id=' + c.ticket_id + '" target="_blank">' + esc(c.ticket_ref) + '</a>'
+            + (c.answered_by ? ' &middot; ' + esc(ka('chats_answered_by', { name: c.answered_by })) : '') + ' &middot; ' + esc(kaFmtDate(c.when))
+            + (c.status === 'written' && c.saved > 0 ? ' &middot; <strong>' + esc(ka('chats_row_saved', { n: c.saved })) + '</strong>' : '') + '</div></div>'
+            + '<div class="ka-actions">' + act + '</div></div></div>';
+    }).join('') : '<div class="ka-empty">' + esc(ka('chats_empty_' + kaChatView)) + '</div>');
+}
+document.addEventListener('click', async e => {
+    const v = e.target.closest('[data-chatview]');
+    if (v) { kaChatView = v.dataset.chatview; kaLoadChats(); return; }
+    const m = e.target.closest('[data-chatmark]');
+    if (m) {
+        const r = await (await fetch(API + 'chat_learn.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ conversation_id: Number(m.dataset.chatmark), action: m.dataset.action }) })).json();
+        if (!r.success) { alert(r.error || ka('save_failed')); return; }
+        kaLoadChats(); return;
+    }
+    const im = e.target.closest('[data-chatimprove]');
+    if (im) { kaImproveOpen(Number(im.dataset.chatimprove), im.dataset.label); return; }
+    const pk = e.target.closest('[data-improvearticle]');
+    if (pk) { kaImprovePropose(Number(pk.dataset.improvearticle)); return; }
+    const w = e.target.closest('[data-chatdraft]');
+    if (w) {
+        kaCtx = { ticketId: Number(w.dataset.ticket), conversationId: Number(w.dataset.chatdraft), label: w.dataset.label };
+        document.getElementById('kaModalTitle').textContent = w.dataset.label;
+        document.getElementById('kaModalStatus').textContent = ka('reading_best');
+        document.getElementById('kaModalContent').innerHTML = '';
+        document.getElementById('kaModalFoot').innerHTML = '';
+        document.getElementById('kaModal').classList.add('open');
+        kaStream({ ticket_id: kaCtx.ticketId });
+    }
+});
+
+/* Stage 2: improve the article that was NEARLY about the chat (api/knowledge/chat_improve.php).
+   Pick one of the closest articles, the AI proposes a revised version from the person's
+   answer, the analyst edits it beside the current text and saves it as a new version. */
+let kaImp = null;   // { conversationId, label, articleId, version }
+function kaImproveShell(status) {
+    document.getElementById('kaModalStatus').textContent = status;
+    document.getElementById('kaModalContent').innerHTML = '';
+    document.getElementById('kaModalFoot').innerHTML = '';
+}
+async function kaImproveOpen(conversationId, label) {
+    kaImp = { conversationId, label };
+    document.getElementById('kaModalTitle').textContent = label;
+    document.querySelector('#kaModal .ka-modal-box').classList.remove('ka-wide');
+    kaImproveShell(ka('improve_finding'));
+    document.getElementById('kaModal').classList.add('open');
+    const d = await (await fetch(API + 'chat_improve.php?conversation_id=' + conversationId)).json();
+    if (!d.success) { kaImproveShell(d.error || ka('load_failed')); return; }
+    const arts = d.articles || [];
+    document.getElementById('kaModalStatus').textContent = arts.length ? ka('improve_pick') : ka('improve_none');
+    document.getElementById('kaModalContent').innerHTML = arts.map(a => '<div class="ka-pick"><div><strong>' + esc(a.title) + '</strong>'
+        + (a.closeness != null ? '<span class="ka-pick-close">' + esc(ka('improve_close', { n: a.closeness })) + '</span>' : '') + '</div>'
+        + '<button class="ka-btn ka-btn-primary" data-improvearticle="' + a.id + '">' + esc(ka('chats_improve')) + '</button></div>').join('');
+    document.getElementById('kaModalFoot').innerHTML = '<button class="ka-btn" onclick="kaCloseModal()">' + esc(t('common.close')) + '</button>';
+}
+async function kaImprovePropose(articleId) {
+    kaImproveShell(ka('improve_reading'));
+    const d = await (await fetch(API + 'chat_improve.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'propose', conversation_id: kaImp.conversationId, article_id: articleId }) })).json();
+    const back = '<button class="ka-btn" onclick="kaImproveOpen(' + kaImp.conversationId + ', kaImp.label)">' + esc(t('common.back')) + '</button>';
+    if (!d.success) { kaImproveShell(d.error || ka('load_failed')); document.getElementById('kaModalFoot').innerHTML = back; return; }
+    kaImp.articleId = articleId; kaImp.version = d.before.version;
+    if (d.verdict !== 'improve') {
+        kaImproveShell(d.verdict === 'no_change' ? ka('improve_no_change', { reason: d.reason || '' }) : ka('improve_unreadable'));
+        document.getElementById('kaModalFoot').innerHTML = back
+            + '<button class="ka-btn" data-chatmark="' + kaImp.conversationId + '" data-action="dismiss" onclick="kaCloseModal()">' + esc(ka('dismiss')) + '</button>';
+        return;
+    }
+    document.querySelector('#kaModal .ka-modal-box').classList.add('ka-wide');
+    document.getElementById('kaModalStatus').textContent = d.change || '';
+    // Both sides were sanitised on the server; safeHtmlFragment() again here, as every
+    // AI-written HTML on this page is.
+    document.getElementById('kaModalContent').innerHTML =
+        ((d.privacy || []).length ? '<div class="ka-warn">' + esc(ka('improve_privacy_seen', { found: d.privacy.join(', ') })) + '</div>' : '')
+        + '<div class="ka-ba"><div><h4>' + esc(ka('improve_before', { v: d.before.version })) + '</h4>'
+        + '<div class="ka-ba-title" style="border-color:transparent;padding-left:0;">' + esc(d.before.title) + '</div>'
+        + '<div class="ka-preview">' + safeHtmlFragment(d.before.body_html) + '</div></div>'
+        + '<div><h4>' + esc(ka('improve_after')) + '</h4><input class="ka-ba-title" id="kaImpTitle" maxlength="255">'
+        + '<div class="ka-preview" id="kaImpBody" contenteditable="true">' + safeHtmlFragment(d.body_html) + '</div></div></div>'
+        + '<p class="ka-draft-note">' + esc(ka('improve_note', { v: d.before.version })) + '</p>';
+    document.getElementById('kaImpTitle').value = d.title;
+    document.getElementById('kaModalFoot').innerHTML = back + '<button class="ka-btn ka-btn-primary" id="kaImpSave" onclick="kaImproveSave(false)">' + esc(t('common.save')) + '</button>';
+}
+async function kaImproveSave(anyway) {
+    const btn = document.getElementById('kaImpSave');
+    btn.disabled = true; btn.textContent = t('common.saving');
+    const d = await (await fetch(API + 'chat_improve.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ action: 'save', conversation_id: kaImp.conversationId, article_id: kaImp.articleId, version: kaImp.version,
+            title: document.getElementById('kaImpTitle').value, body_html: document.getElementById('kaImpBody').innerHTML, save_anyway: anyway ? 1 : 0 }) })).json();
+    btn.disabled = false; btn.textContent = t('common.save');
+    if (!d.success && d.privacy) {
+        if (confirm(ka('chats_privacy', { found: d.privacy.join(', ') }))) kaImproveSave(true);
+        return;
+    }
+    if (!d.success) { alert(d.error || ka('save_failed')); return; }
+    kaCloseModal();
+    alert(ka('improve_saved', { v: d.version }));
+    kaLoadChats();
+}
+
 async function kaLoad() {
+    if (kaStatus === 'chats') { kaLoadChats(); return; }
     const res = await fetch(API + 'gap_clusters.php?status=' + encodeURIComponent(kaStatus));
     const data = await res.json();
     const list = document.getElementById('kaList');
@@ -365,6 +509,7 @@ async function kaDismiss(clusterId, undo) {
  * ---------------------------------------------------------------- */
 function kaCloseModal() {
     document.getElementById('kaModal').classList.remove('open');
+    document.querySelector('#kaModal .ka-modal-box').classList.remove('ka-wide');
     kaCtx = null;
 }
 
@@ -390,7 +535,7 @@ function kaRetryWithAnswers() {
     document.getElementById('kaModalStatus').textContent = ka('writing_up');
     document.getElementById('kaModalContent').innerHTML = '';
     document.getElementById('kaModalFoot').innerHTML = '';
-    kaStream({ cluster_id: kaCtx.clusterId, answers });
+    kaStream(kaCtx.clusterId ? { cluster_id: kaCtx.clusterId, answers } : { ticket_id: kaCtx.ticketId, answers });
 }
 
 /**
@@ -525,11 +670,21 @@ async function kaSaveDraft() {
         body: JSON.stringify({
             title,
             body_html: tmp.innerHTML,
-            cluster_id: kaCtx ? kaCtx.clusterId : 0,
-            ticket_id: kaCtx ? (kaCtx.ticketId || 0) : 0
+            cluster_id: kaCtx ? (kaCtx.clusterId || 0) : 0,
+            ticket_id: kaCtx ? (kaCtx.ticketId || 0) : 0,
+            conversation_id: kaCtx ? (kaCtx.conversationId || 0) : 0,
+            save_anyway: kaSaveAnyway ? 1 : 0
         })
     });
     const data = await res.json();
+    kaSaveAnyway = false;
+    // A draft from a web chat with what looks like personal details: say what, and save
+    // only if the analyst confirms they are fine (a support address, say).
+    if (!data.success && data.privacy) {
+        if (btn) { btn.disabled = false; btn.textContent = ka('save_draft'); }
+        if (confirm(ka('chats_privacy', { found: data.privacy.join(', ') }))) { kaSaveAnyway = true; kaSaveDraft(); }
+        return;
+    }
     if (!data.success) {
         if (btn) { btn.disabled = false; btn.textContent = ka('save_draft'); }
         alert(data.error || ka('save_failed'));
@@ -545,6 +700,7 @@ async function kaSaveDraft() {
  * Boot
  * ---------------------------------------------------------------- */
 (async function init() {
+    kaChatsInit();
     await kaLoad();
     // The status call sits behind the same capability as running the analysis,
     // so don't make it for someone who could only be told "no".

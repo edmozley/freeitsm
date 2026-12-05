@@ -707,6 +707,8 @@ return [
     'jml_case_mover' => 'Chuyển vị trí: {name}',
     'jml_case_leaver' => 'Nghỉ việc: {name}',
     'jml_case_tip' => 'Hồ sơ Starters & leavers mà phiếu này được tạo cho',
+    'source_request' => 'Yêu cầu: {form} #{n}',
+    'source_request_tip' => 'Lượt gửi biểu mẫu mà phiếu này được tạo từ đó',
     'address_suggest' => [
         'service_desk' => 'Bộ phận hỗ trợ',
         'service_desk_of' => 'Bộ phận hỗ trợ {name}',
@@ -923,6 +925,19 @@ return [
         'unlinked_toast' => 'Đã bỏ liên kết',
         'linked_toast' => 'Đã thêm vào {name}',
     ],
+    'kb_articles' => [
+        'menu_item' => 'Bài viết cơ sở tri thức',
+        'note_btn' => 'Bài viết',
+        'search_placeholder' => 'Tìm bài viết cơ sở tri thức...',
+        'no_matches' => 'Không có bài viết nào khớp.',
+        'linked_toast' => 'Đã liên kết {title}',
+        'unlink_title' => 'Gỡ bài viết này khỏi phiếu',
+        'unlink_confirm' => 'Gỡ bài viết này khỏi phiếu? Bản thân bài viết không bị thay đổi.',
+        'restricted' => 'Một bài viết bạn không thể mở',
+        'source_reply' => 'Được liên kết trong một trả lời',
+        'source_note' => 'Được liên kết trong một ghi chú',
+        'source_manual' => 'Được liên kết thủ công',
+    ],
     'domains' => [
         'menu_item' => 'Tên miền',
         'search_placeholder' => 'Nhập để tìm tên miền…',
@@ -1018,10 +1033,8 @@ return [
         'crit_companies' => 'Công ty',
         'crit_subject' => 'Tiêu đề chứa',
         'crit_domains' => 'Tên miền email của người yêu cầu',
-        'ph_subject' => 'đặt lại mật khẩu\\
-nhân viên mới',
-        'ph_domains' => 'example.com\\
-supplier.co.uk',
+        'ph_subject' => "đặt lại mật khẩu\\\nnhân viên mới",
+        'ph_domains' => "example.com\\\nsupplier.co.uk",
         'help_subject' => 'Mỗi dòng một từ hoặc cụm từ; chỉ cần tìm thấy một trong số đó trong tiêu đề là khớp, không phân biệt hoa thường.',
         'help_domains' => 'Mỗi dòng một tên miền; các tên miền phụ của nó cũng khớp (example.com khớp với mail.example.com).',
         'channel_email' => 'Email',
@@ -1557,9 +1570,7 @@ supplier.co.uk',
                 'subject_placeholder' => 'VD: Yêu cầu của bạn đã được tiếp nhận',
                 'subject_help' => '[SDREF:...] được thêm tự động để nối các thư trả lời thành một chuỗi.',
                 'body' => 'Nội dung',
-                'body_placeholder' => 'Kính gửi [requester_name],
-
-Cảm ơn bạn đã liên hệ với chúng tôi...',
+                'body_placeholder' => "Kính gửi [requester_name],\n\nCảm ơn bạn đã liên hệ với chúng tôi...",
                 'body_help' => '<strong>Luôn dùng được:</strong> [ticket_reference], [ticket_url], [ticket_subject], [ticket_status], [ticket_priority], [requester_name], [requester_first_name], [requester_email], [analyst_name], [analyst_email], [department_name], [created_date], [closed_date].<br><br><strong>Cho email gửi đến nhân viên hỗ trợ:</strong><br>[assigned_analyst_name], [assigned_analyst_first_name], [assigned_analyst_email] &mdash; nhân viên hỗ trợ mà phiếu được <em>giao</em> cho.<br>[ticket_url_analyst] &mdash; liên kết vào phiếu trong hộp thư đến. Dùng mã này thay cho [ticket_url], vì mã đó mở chế độ xem riêng của khách hàng và cần tài khoản cổng thông tin.<br><br>&#9888; <strong>[analyst_name] không phải lúc nào cũng là nhân viên được giao.</strong> Mã này cho ra <em>người phụ trách</em> của phiếu nếu có, và nếu không thì dùng người được giao &mdash; ở hầu hết các bộ phận hỗ trợ đó là hai người khác nhau. Đây là mã phù hợp để cho khách hàng biết ai đang chăm sóc họ. Khi email gửi <em>đến</em> một nhân viên hỗ trợ về công việc vừa được giao, hãy dùng [assigned_analyst_name].<br><br><strong>Chỉ dùng được với một số sự kiện:</strong><br>[note_text] &mdash; với <strong>Ghi chú chia sẻ với người yêu cầu</strong>, là chính ghi chú đó. Nếu bỏ mã này, email chỉ nói rằng có cập nhật.<br>[ticket_closed_message] &mdash; với <strong>Phiếu đã đóng</strong>, là một ghi chú một lần mà nhân viên hỗ trợ nhập khi đóng phiếu. Thêm mã này thì họ sẽ được yêu cầu nhập; bỏ đi thì không.<br><br>Hỗ trợ HTML (ví dụ nút có định dạng).',
                 'display_order' => 'Thứ tự hiển thị',
                 'active' => 'Đang hoạt động',
@@ -1997,6 +2008,13 @@ Cảm ơn bạn đã liên hệ với chúng tôi...',
             'ai_mode_deflect' => 'Chỉ tạo phiếu khi được chuyển lên (giảm tải)',
             'ai_offer_agent' => 'Cho phép khách truy cập yêu cầu gặp nhân viên trực tiếp',
             'ai_offer_email' => 'Cho phép khách truy cập tạo phiếu qua email (kèm bản tóm tắt + toàn bộ nhật ký chat)',
+            'ai_max_replies' => 'Số câu trả lời của AI trước khi đề nghị gặp người',
+            'ai_max_replies_help' => 'Sau chừng này câu trả lời, AI dừng lại và đề nghị chuyển sang người thật; khách truy cập viết gì tiếp theo cũng sẽ được chuyển đi. 0 nghĩa là không giới hạn (như trước). 3 phù hợp với hầu hết các nhóm.',
+            'agent_name_mode' => 'Câu trả lời của nhân viên hỗ trợ hiển thị',
+            'agent_name_first' => 'Tên của họ',
+            'agent_name_full' => 'Họ và tên của họ',
+            'agent_name_widget' => 'Tên của tiện ích',
+            'agent_name_help' => 'Câu trả lời đầu tiên cũng cho khách truy cập biết nhân viên hỗ trợ đã tham gia cuộc trò chuyện, và từ đó AI không nói gì nữa.',
         ],
         'oauth' => [
             'success_title' => 'Xác thực thành công!',
@@ -2153,11 +2171,7 @@ Cảm ơn bạn đã liên hệ với chúng tôi...',
             'renumber_summary' => '{changing} trên {total} phiếu sẽ được đánh số lại. {skipped} phiếu đã khớp sẵn.',
             'renumber_next_after' => 'Phiếu mới tiếp theo sẽ là {number}.',
             'renumber_confirm_title' => 'Đánh số lại mọi phiếu?',
-            'renumber_confirm' => 'Thao tác này ghi lại mã tham chiếu của mọi phiếu hiện có.
-
-Mã cũ vẫn hoạt động, nên trả lời cho các email cũ vẫn tìm đúng phiếu. Nhưng những số mà mọi người đã ghi lại, đã điền vào biểu mẫu hay lưu trong bảng tính riêng sẽ không còn là số hiển thị trong FreeITSM.
-
-Không thể hoàn tác. Tiếp tục?',
+            'renumber_confirm' => "Thao tác này ghi lại mã tham chiếu của mọi phiếu hiện có.\n\nMã cũ vẫn hoạt động, nên trả lời cho các email cũ vẫn tìm đúng phiếu. Nhưng những số mà mọi người đã ghi lại, đã điền vào biểu mẫu hay lưu trong bảng tính riêng sẽ không còn là số hiển thị trong FreeITSM.\n\nKhông thể hoàn tác. Tiếp tục?",
         ],
         'general' => [
             'system_name' => 'Tên hệ thống',
@@ -2552,6 +2566,10 @@ Không thể hoàn tác. Tiếp tục?',
             'company' => 'Công ty',
             'company_none' => 'Không có công ty (phiếu chuyển vào phân loại)',
             'company_new' => '+ Công ty mới...',
+            'acts_for' => 'Cũng có thể gửi yêu cầu cho',
+            'acts_for_help' => 'Các công ty khác mà người này gửi yêu cầu thay mặt. Trên cổng thông tin, họ chọn yêu cầu dành cho công ty nào - công ty của chính họ trừ khi họ chọn công ty khác. Mỗi phiếu thuộc về một công ty đã chọn.',
+            'acts_for_add' => 'Thêm công ty...',
+            'acts_for_remove' => 'Gỡ bỏ',
             'cost_centre' => 'Trung tâm chi phí',
             'cost_centre_none' => 'Không có',
             'cost_centre_inactive' => 'ngừng hoạt động',
@@ -3014,6 +3032,12 @@ Không thể hoàn tác. Tiếp tục?',
         ],
     ],
     'help' => [
+        'kb_articles' => [
+            'title' => 'Bài viết cơ sở tri thức trong trả lời và ghi chú',
+            'reply' => 'Trong một trả lời, biểu tượng thư mục cạnh địa chỉ trong hộp thoại <strong>Liên kết</strong> cho phép duyệt cơ sở tri thức. Nó chỉ liệt kê những bài viết mà <strong>người yêu cầu có thể đọc trên cổng</strong> - bài dành cho khách hàng và bài công khai, trong công ty của họ - và chèn địa chỉ cổng đầy đủ, để liên kết hoạt động khi họ mở từ email. Bài viết nội bộ không bao giờ được đưa ra ở đó.',
+            'note' => 'Trong một ghi chú, nút <strong>Bài viết</strong> dưới ô văn bản tìm một bài viết và chèn tiêu đề cùng địa chỉ của nó vào vị trí con trỏ: với ghi chú nội bộ, bất kỳ bài viết nào bạn được đọc, kèm địa chỉ cơ sở tri thức; với ghi chú chia sẻ cho người yêu cầu, chỉ những gì họ có thể đọc, kèm địa chỉ cổng.',
+            'links' => 'Khi trả lời được gửi hoặc ghi chú được lưu, mỗi bài viết được liên kết trong đó sẽ được thêm vào thanh <strong>Liên kết</strong> của phiếu, đánh dấu &#128216; - bài bạn xóa khỏi văn bản trước khi gửi thì không. <strong>Liên kết&hellip; &rarr; Bài viết cơ sở tri thức</strong> thêm một bài thủ công (bài đã giải quyết vấn đề), và dấu &times; gỡ nó ra. Bản thân bài viết hiển thị <em>Đã dùng trong N phiếu</em>, kèm danh sách những phiếu bạn được mở.',
+        ],
         'case' => [
             'nav' => 'Báo cáo vụ việc',
             'heading' => 'Báo cáo vụ việc',
@@ -3665,10 +3689,7 @@ Không thể hoàn tác. Tiếp tục?',
             'ex1_tag' => 'một múi giờ',
             'ex1_setup' => '<strong>Thiết lập:</strong> Một lịch làm việc tên <em>UK Office</em> với múi giờ <code>Europe/London</code>, Thứ Hai đến Thứ Sáu 09:00-17:00, không có ngày nghỉ lễ. Mức ưu tiên P2 có mục tiêu phản hồi 1 giờ và mục tiêu giải quyết 4 giờ, cả hai chạy theo lịch <em>UK Office</em>.',
             'ex1_scenario' => '<strong>Tình huống:</strong> Người dùng tạo một phiếu P2 lúc <strong>16:30 giờ Anh Thứ Tư</strong>.',
-            'ex1_timeline' => 'Thứ Tư 16:30 giờ Anh &mdash; <strong>phiếu được tạo</strong>, đồng hồ phản hồi bắt đầu.
-Thứ Tư 17:00 giờ Anh &mdash; văn phòng đóng cửa, đồng hồ tạm dừng (đã dùng 30 phút trong mục tiêu 60 phút).
-Thứ Năm 09:00 giờ Anh &mdash; văn phòng mở cửa, đồng hồ chạy tiếp.
-Thứ Năm 09:30 giờ Anh &mdash; nhân viên hỗ trợ trả lời. SLA phản hồi đạt sát giờ (đã dùng 60 phút, mục tiêu 60 phút).',
+            'ex1_timeline' => "Thứ Tư 16:30 giờ Anh &mdash; <strong>phiếu được tạo</strong>, đồng hồ phản hồi bắt đầu.\nThứ Tư 17:00 giờ Anh &mdash; văn phòng đóng cửa, đồng hồ tạm dừng (đã dùng 30 phút trong mục tiêu 60 phút).\nThứ Năm 09:00 giờ Anh &mdash; văn phòng mở cửa, đồng hồ chạy tiếp.\nThứ Năm 09:30 giờ Anh &mdash; nhân viên hỗ trợ trả lời. SLA phản hồi đạt sát giờ (đã dùng 60 phút, mục tiêu 60 phút).",
             'ex1_outro' => 'Nếu nhân viên hỗ trợ không trả lời cho đến <strong>10:00 giờ Anh Thứ Năm</strong>, phản hồi sẽ <strong>vi phạm 30 phút</strong> (đã dùng 90 phút so với mục tiêu 60 phút &mdash; 30 phút từ tối Thứ Tư, 60 phút từ sáng Thứ Năm). Đồng hồ 1 giờ chỉ chạy trong giờ làm việc, nhưng một phiếu cuối ngày vẫn mất phần lớn ngân sách thời gian qua đêm khi văn phòng mở lại &mdash; nhân viên hỗ trợ đến lúc 09:00 rất dễ tưởng mình còn đủ một giờ, trong khi thực tế chỉ còn 30 phút.',
             'ex2_heading' => 'Ví dụ 2: Phiếu tạo ở Anh, bộ phận hỗ trợ ở Estonia',
             'ex2_title' => 'Trường hợp nhiều múi giờ',
@@ -3694,12 +3715,7 @@ Thứ Năm 09:30 giờ Anh &mdash; nhân viên hỗ trợ trả lời. SLA phả
             'ex3_tag' => 'tạm dừng đồng hồ',
             'ex3_setup' => '<strong>Thiết lập:</strong> Mức ưu tiên P3 với mục tiêu giải quyết 8 giờ làm việc, lịch của Anh, trạng thái "Awaiting Vendor" được gắn cờ <em>Pause SLA</em>.',
             'ex3_scenario' => '<strong>Tình huống:</strong> Phiếu được tạo lúc 09:00 giờ Anh Thứ Hai. Nhân viên hỗ trợ chuyển lên Microsoft lúc 11:00 giờ Anh Thứ Hai và đưa phiếu sang "Awaiting Vendor". Microsoft phản hồi lúc 14:00 giờ Anh Thứ Tư. Nhân viên hỗ trợ triển khai bản sửa và đóng phiếu lúc 10:00 giờ Anh Thứ Năm.',
-            'ex3_timeline' => 'Thứ Hai 09:00 &mdash; phiếu được tạo, đồng hồ giải quyết đang chạy.
-Thứ Hai 11:00 &mdash; chuyển sang "Awaiting Vendor", <strong>đồng hồ tạm dừng</strong> (đã dùng 2 giờ).
-Thứ Tư 14:00 &mdash; chuyển lại "In Progress", <strong>đồng hồ chạy tiếp</strong>.
-Thứ Tư 17:00 &mdash; văn phòng đóng cửa (tổng cộng đã dùng 5 giờ).
-Thứ Năm 09:00 &mdash; văn phòng mở cửa.
-Thứ Năm 10:00 &mdash; phiếu được đóng (tổng cộng đã dùng 6 giờ). <strong>SLA đạt</strong> so với mục tiêu 8 giờ.',
+            'ex3_timeline' => "Thứ Hai 09:00 &mdash; phiếu được tạo, đồng hồ giải quyết đang chạy.\nThứ Hai 11:00 &mdash; chuyển sang \"Awaiting Vendor\", <strong>đồng hồ tạm dừng</strong> (đã dùng 2 giờ).\nThứ Tư 14:00 &mdash; chuyển lại \"In Progress\", <strong>đồng hồ chạy tiếp</strong>.\nThứ Tư 17:00 &mdash; văn phòng đóng cửa (tổng cộng đã dùng 5 giờ).\nThứ Năm 09:00 &mdash; văn phòng mở cửa.\nThứ Năm 10:00 &mdash; phiếu được đóng (tổng cộng đã dùng 6 giờ). <strong>SLA đạt</strong> so với mục tiêu 8 giờ.",
             'ex3_outro' => 'Thời gian thực tế đã trôi qua: khoảng 3 ngày. Thời gian SLA đã trôi qua: 6 giờ làm việc. Nếu không có cờ trạng thái tạm dừng, SLA sẽ tính cả 2 ngày chờ nhà cung cấp cộng giờ làm việc, tổng khoảng 18 giờ làm việc &mdash; vượt xa mức vi phạm.',
         ],
         'trouble' => [

@@ -58,6 +58,10 @@ function entityLink(string $type, int $id): ?string {
         case 'task':
             return 'tasks/?task=' . $id;
 
+        // GH #426: one form submission (a request) - its page finds the form itself.
+        case 'form_submission':
+            return 'forms/submissions.php?sub=' . $id;
+
         // GH #287: an API security alert opens System -> API -> Security (administrators).
         case 'api_key':
             return 'system/api/?tab=threats';
@@ -142,6 +146,9 @@ function entityLink(string $type, int $id): ?string {
         // Backups (#286): a setting changed, or a backup or a Verify failed - one page, whatever the id.
         case 'backup':
             return 'system/backups/';
+        // Files storage changes (storage series N1) - one page, whatever the id.
+        case 'files_storage':
+            return 'files/settings/?tab=storage';
     }
 
     return null;
@@ -159,5 +166,6 @@ function entityLinkTypes(): array {
         'asset', 'cmdb_object', 'knowledge_article', 'contract', 'domain', 'project',
         'person', 'company', 'supplier', 'supplier_contact', 'jml_case', 'help_unanswered', 'virt_connection', 'consumable',
         'catalogue_request', 'portal_registration', 'access_service', 'backup',
+        'files_storage',
     ];
 }

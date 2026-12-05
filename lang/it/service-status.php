@@ -83,6 +83,7 @@ return [
         'when_range' => 'Dal {start} al {end}',
         'when_open' => 'Dal {start}, fino alla risoluzione',
         'from_project' => 'Dal progetto {name}',
+        'from_change' => 'Dalla modifica {ref}',
         'open' => 'Apri',
         'edit' => 'Modifica',
         'cancel_plan' => 'Ritira',

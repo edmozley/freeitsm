@@ -689,8 +689,17 @@ return [
             'consumable' => [
                 'low_stock' => 'Estoque baixo - hora de repor',
             ],
+            'knowledge' => [
+                'feedback' => 'Feedback sobre um artigo do qual você é proprietário',
+            ],
             'catalogue_request' => [
                 'awaiting' => 'Uma solicitação aguarda a sua aprovação',
+            ],
+            'storage' => [
+                'changed' => 'O local onde os arquivos armazenados ficam mudou',
+            ],
+            'problem' => [
+                'resolved' => 'Um problema vinculado aos seus tickets foi resolvido',
             ],
             'hyperv' => [
                 'collector' => 'Um coletor do Hyper-V precisa da sua atenção',
@@ -754,8 +763,17 @@ return [
             'consumable' => [
                 'low_stock' => 'Um consumível chega ao seu ponto de reposição (quem é avisado é definido em Ativos -> Configurações -> Consumíveis)',
             ],
+            'knowledge' => [
+                'feedback' => 'Um leitor diz que um artigo do qual sou proprietário não ajudou, com um comentário, ou o marca como desatualizado',
+            ],
             'catalogue_request' => [
                 'awaiting' => 'Uma solicitação do catálogo chega a uma etapa de aprovação que eu decido (como aprovador ou membro da equipe aprovadora)',
+            ],
+            'storage' => [
+                'changed' => 'O local onde os arquivos armazenados ficam muda, ou uma movimentação entre locais de armazenamento começa ou termina (administradores)',
+            ],
+            'problem' => [
+                'resolved' => 'Um problema é resolvido enquanto tickets abertos em que estou trabalhando estão vinculados a ele (uma vez por problema)',
             ],
             'hyperv' => [
                 'collector' => 'Um coletor do Hyper-V para de reportar ou o armazenamento de um cluster não pode ser lido (pessoas que gerenciam conexões do Hyper-V)',

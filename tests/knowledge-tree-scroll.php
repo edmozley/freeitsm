@@ -35,7 +35,7 @@ window.t = key => key;
 const API_BASE = '/zz-api/';
 let activeFolder = '1', kbLayout = 'tree', kbArticlesLoaded = true, kbFoldersSettled = true;
 let kbCanManagePerms = false, kbRootArticleCount = 1, isRecycleBinView = false;
-let currentArticle = null, articleEditor = null, kbListNeedsReload = false, activeTagFilters = [];
+let currentArticle = null, articleEditor = null, kbListNeedsReload = false, activeTagFilters = [], kbQueryActive = false, kbSearchTerms = [], kbStartActive = false;   // GH #477, #480
 const kbEditorIsFullScreen = () => false, kbSelectBox = () => '', kbRenderSelection = () => {};
 const kbTreeCollapsed = new Set();   // GH #464: every folder open, as the tree starts
 const fixtureFolders = Array.from({length: 80}, (_, i) => ({

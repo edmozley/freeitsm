@@ -42,6 +42,9 @@ const GAP_SETTING_BOUNDS = [
     'knowledge_gap_article_threshold' => [0.30, 0.95, true],
     'knowledge_gap_cluster_threshold' => [0.50, 0.99, true],
     'knowledge_gap_min_richness'      => [0,    100,  false],
+    // Knowledge from web chats a person answered (Ed's idea): on/off, and when a chat joins.
+    'knowledge_chat_learn'            => [0,    1,    false],
+    'knowledge_chat_learn_answered'   => [0,    1,    false],
 ];
 
 try {

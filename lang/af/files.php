@@ -348,6 +348,7 @@ return [
         'move_removing' => 'Verwyder tans die ou kopieë vanaf {from}…',
         'move_last_error' => 'Laaste fout: {error}',
         'move_locked' => 'Die ligging kan nie verander word terwyl lêers geskuif word nie.',
+        'storage_insecure' => 'Die bergingseindpunt gebruik gewone http:// na \'n adres op die internet: lêers gaan onversleuteld daaroor. Gebruik https:// as die verskaffer dit bied.',
         'retry_failed' => 'Probeer weer',
         'skip_missing' => 'Slaan oor',
         'finish_keep' => 'Voltooi',
@@ -626,6 +627,7 @@ return [
             'p3' => 'System -> Branding -> Files desktop stel of die werkskerm \'n logo wys, en in watter hoek. Die logo is die persoon se maatskappylogo (System -> Companies), met die organisasielogo as terugval.',
             'p4' => 'Elke persoon kies sy eie werkskermkleur en boonste-balk-gedrag in Verpersoonlik. Niks anders op die werkskerm is persoonlik nie.',
             'p5' => '**S3-versoenbare berging** werk met enige verskaffer wat die S3-API praat - AWS S3, Backblaze B2, Wasabi, Cloudflare R2, MinIO en ander. Hou die emmer privaat: aflaaie gaan altyd deur FreeITSM, wat eers die vouer se toestemmings nagaan. **Toets** skryf, lees en skrap \'n klein lêer, en S3-instellings word eers gestoor sodra dit werk. As jy verander waar lêers gebêre word, kopieer dit die bestaande lêers in die agtergrond na die nuwe ligging (Verslagdoening -> Stelsellogboeke -> Agtergrondtake, Lêerberging-skuif); elke lêer word vanaf die ou ligging gelees totdat sy kopie nagegaan is, en die ou kopieë bly totdat jy **Verwyder** kies (of **Voltooi**, wat die skuif beëindig en hulle behou). Voordat iets verwyder word, gaan FreeITSM weer na dat die ou en nuwe ligging werklik verskillende plekke is, en dat elke nuwe kopie daar is; as dit nie seker kan wees nie, verwyder dit niks en probeer later weer. Omdat S3-instellings bepaal waarheen elke lêer gestuur word, gee die Berging-toestemming (Stelsel -> Rolle) net aan mense wat jy met almal daarvan sou vertrou.',
+            'p6' => 'Gee by S3 die toegangsleutel toestemming om die bucket te lys (`s3:ListBucket`) sowel as om daarin te lees en te skryf: daarsonder antwoord S3 "access denied" vir \'n lêer wat ontbreek, sodat **Slaan oor** nie kan sien dat dit ontbreek nie. As die eindpunt gewone `http://` na \'n adres op die internet is, waarsku die Berging-oortjie dat lêers onversleuteld daaroor gaan (\'n bediener op jou eie netwerk is in orde). Die ander administrateurs word per klokkie en (wanneer \'n posbus kan stuur) e-pos laat weet wanneer die ligging werklik verander of \'n skuif eindig; \'n mislukte **Toets** word in die Lêers-oudit aangeteken, nooit met die geheim nie.',
         ],
         'phone' => [
             'nav' => 'Op \'n foon',

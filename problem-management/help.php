@@ -52,6 +52,7 @@ $path_prefix = '../';
             <a href="#proactive" class="help-nav-link" data-section="proactive"><span class="help-nav-num">7</span> Reactive vs proactive</a>
             <a href="#ai" class="help-nav-link" data-section="ai"><span class="help-nav-num">8</span> AI helpers</a>
             <a href="#good-practice" class="help-nav-link" data-section="good-practice"><span class="help-nav-num">9</span> Good practice</a>
+            <a href="#review" class="help-nav-link" data-section="review"><span class="help-nav-num">10</span> <?php echo htmlspecialchars(t('problem-management.help.review_nav')); ?></a>
         </div>
 
         <div class="help-main" id="helpMain">
@@ -123,8 +124,9 @@ $path_prefix = '../';
                     <ul>
                         <li>Make workarounds <strong>specific and repeatable</strong> — exact steps, not “restart it”.</li>
                         <li>Record a known error <strong>even before</strong> the permanent fix; the value is immediate.</li>
-                        <li>Review known errors periodically — once the permanent fix ships, resolve the problem so it stops being applied unnecessarily.</li>
+                        <li>Review known errors periodically — once the permanent fix ships, resolve the problem and untick <strong>Known error</strong> so it stops being applied unnecessarily.</li>
                     </ul>
+                    <p><strong>The workaround shows on the tickets.</strong> Every ticket linked to a known error that has a workaround shows it in a warning-coloured banner above the conversation - <em>Known error PRB-…</em>, the problem's title, the workaround, and an <strong>Open problem</strong> button - so whoever works the ticket can apply it without opening the problem. The banner reads the problem each time the ticket is opened: edit the workaround and the tickets show the new text. It is not shown for a problem that is not ticked as a known error, or whose workaround is empty, and only analysts who can use Problem Management see it. The problem's status does not affect it, so a resolved problem still ticked as a known error keeps showing its workaround until you untick <strong>Known error</strong>.</p>
                     <p class="help-note">💡 Think of your set of known-error problems as a living knowledge base of “things that break and how to dodge them”.</p>
                 </div>
 
@@ -139,6 +141,9 @@ $path_prefix = '../';
                     <p>Each linked incident carries a small <strong>&#9432;</strong> in its actions column. Click it for a card with the ticket&rsquo;s status, priority, who it is with and who raised it &mdash; which is usually enough to judge whether an incident really belongs to this problem, without opening ten tickets in ten tabs to find out. The card is read-only, and <strong>Open</strong> takes you to the ticket when you do want to work on it. The linked change carries one too.</p>
                     <p><strong>Link the fix.</strong> A permanent fix is almost always a change to the live environment — so raise it in <a href="<?php echo BASE_URL; ?>change-management/">Change Management</a> and use <em>Link change</em> on the problem to connect it. That keeps the audit trail intact: the incidents that hurt, the problem that explained them, and the change that fixed them. After the change is implemented, confirm the incidents have stopped, then move the problem to <strong>Resolved</strong>.</p>
                     <p class="help-note warn">⚠ Don't close a problem the moment the change is deployed — wait until you're confident the incidents have actually stopped recurring. Closing too early is the classic way problems quietly come back.</p>
+                    <?php /* GH #513 */ ?>
+                    <p><strong>When the problem is resolved, its tickets hear about it.</strong> The moment a problem moves into a closed status (<em>Resolved</em> or <em>Closed</em> by default), whoever is working each of its <em>open</em> linked tickets gets one bell notification for the problem &mdash; not one per ticket &mdash; and each open ticket&rsquo;s history says <em>Problem PRB-00003 resolved</em>. Each analyst can switch the notification off in <strong>Preferences</strong> (<em>A problem is resolved while open tickets I am working are linked to it</em>). Reopen the problem and resolve it again, and they are told again.</p>
+                    <p><strong>Closing the tickets is offered, never done for you.</strong> A resolved problem with open linked tickets shows <em>N linked tickets are still open</em> above the list, with <strong>Close</strong>. It opens a list of those tickets, all ticked, the closed status to use, and an internal note naming the problem and its root cause for each ticket. <strong>Emailing the requesters is off</strong> unless you tick it (it sends the usual closing email and satisfaction survey). Each ticket closes by its own rules, so one with a field that must be filled in first stays open and is listed with the reason; the problem&rsquo;s history records how many were closed.</p>
                 </div>
 
                 <div class="help-section" id="proactive">
@@ -170,6 +175,16 @@ $path_prefix = '../';
                         <li><strong>Don't close prematurely</strong> — verify recurrence has stopped first.</li>
                         <li><strong>Review proactively</strong> — run Detect problems and review trends on a regular cadence.</li>
                         <li><strong>Watch the numbers</strong> — falling repeat-incident volume is the real sign the practice is working.</li>
+                    </ul>
+                </div>
+
+                <?php /* GH #514: the table view and the Report Packs blocks - the monthly problem review. */ ?>
+                <div class="help-section" id="review">
+                    <div class="help-section-header"><span class="help-section-num">10</span><div><h3><?php echo htmlspecialchars(t('problem-management.help.review_title')); ?></h3><p><?php echo htmlspecialchars(t('problem-management.help.review_lead')); ?></p></div></div>
+                    <ul>
+                        <li><?php echo t('problem-management.help.review_table'); ?></li>
+                        <li><?php echo t('problem-management.help.review_edit'); ?></li>
+                        <li><?php echo t('problem-management.help.review_packs'); ?></li>
                     </ul>
                     <p style="margin-top:18px;"><a href="<?php echo BASE_URL; ?>problem-management/" style="color:var(--pm-accent,#6a1b9a);font-weight:600;text-decoration:none;">← Back to Problems</a></p>
                 </div>

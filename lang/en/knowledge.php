@@ -49,6 +49,70 @@ return [
         'resize_hint'        => 'Drag to resize, or use the Left and Right arrow keys',
     ],
 
+    // GH #468: "Was this helpful?", "Report as outdated", and readers' comments (analysts only).
+    // GH #467: the tickets that used an article.
+    'tickets' => [
+        'used_one'      => 'Used in 1 ticket',
+        'used_many'     => 'Used in {n} tickets',
+        'not_shown'     => '{n} more in tickets you cannot open.',
+        'source_reply'  => 'in a reply',
+        'source_note'   => 'in a note',
+        'source_manual' => 'linked by hand',
+    ],
+    'feedback' => [
+        'question'      => 'Was this helpful?',
+        'yes'           => 'Yes',
+        'no'            => 'No',
+        'counts'        => '{yes} found it helpful, {no} did not',
+        'report'        => 'Report as outdated',
+        'no_ph'         => 'What was missing or wrong? (optional)',
+        'outdated_ph'   => 'What is out of date, or wrong?',
+        'outdated_need' => 'Say what is out of date.',
+        'send'          => 'Send',
+        'thanks'        => 'Thank you for your feedback',
+        'reported'      => 'Reported - the article is now due for review and its owner has been told',
+        'comments'      => 'Feedback ({n}, {open} open)',
+        'kind_no'       => 'Not helpful',
+        'kind_outdated' => 'Outdated',
+        'someone'       => 'Someone',
+        'portal'        => 'portal',
+        'resolved_by'   => 'resolved by {name}',
+        'resolve'       => 'Resolve',
+        'reopen'        => 'Reopen',
+    ],
+
+    // GH #480: the Start view - what an analyst wants first - and pinned articles.
+    'start' => [
+        'nav'            => 'Start',
+        'search_ph'      => 'Search the knowledge base...',
+        'pinned'         => 'Pinned',
+        'pinned_none'    => 'Nothing pinned yet. Open an article and choose Pin from its More menu.',
+        'mine'           => 'My articles',
+        'mine_none'      => 'You do not own any articles.',
+        'recent'         => 'Recently changed',
+        'recent_none'    => 'Nothing has changed yet.',
+        'most_read'      => 'Most read in the last 30 days',
+        'most_read_none' => 'No reads recorded in the last 30 days.',
+        'drafts'         => 'My drafts',
+        'drafts_none'    => 'No drafts.',
+        'reads'          => '{n} reads',
+        'open_here'      => 'Open Knowledge here',
+        'pref_saved'     => 'Saved',
+        'failed'         => 'The start page could not be loaded.',
+        'pin'            => 'Pin',
+        'unpin'          => 'Unpin',
+        'pinned_toast'   => 'Pinned to your start page',
+        'unpinned_toast' => 'Unpinned',
+    ],
+
+    // GH #477: search and tag results - one ranked list.
+    'results' => [
+        'none'       => 'Nothing found. Try other words, or remove a tag.',
+        'remove_tag' => 'Remove this tag from the filter',
+        'hide_highlights' => 'Hide highlights',
+        'show_highlights' => 'Show highlights',
+    ],
+
     'list' => [
         'heading'      => 'Knowledge Articles',
         'recycle_bin'  => 'Recycle Bin',
@@ -472,6 +536,7 @@ return [
         'tab_overdue'       => 'Overdue',
         'tab_upcoming'      => 'Due in 30 days',
         'tab_no_date'       => 'No review date',
+        'tab_feedback'      => 'Feedback',   // GH #468: open 'not helpful' comments and outdated reports
         'col_title'         => 'Article title',
         'col_owner'         => 'Owner',
         'col_review_date'   => 'Next review date',
@@ -561,6 +626,20 @@ return [
         'ai_intro'       => 'Configure the AI-powered assistant that answers questions based on your knowledge base articles.',
         'ai_claude_heading' => 'Claude API (chat)',
         'ai_chat_heading'   => 'Assistant model (chat)',
+        // GH #525
+        'ai_rules_heading'     => 'Rules the assistant must follow',
+        'ai_rules_label'       => 'Your rules, one per line',
+        'ai_rules_placeholder' => 'Never suggest installing or uninstalling software - offer to put the person through to the service desk instead.',
+        'ai_rules_help'        => 'Added to every answer the Knowledge AI gives - the web chat assistant and Ask AI - and they win over anything else it is told. Leave it empty for none. Rules ask the AI; they cannot force it - the web chat limit on answers and the hand-off to a person are enforced in the code itself.',
+        'ai_rules_saved'       => 'Rules saved',
+        // Knowledge from web chats a person answered (Ed's idea, 5 Dec 2026).
+        'chat_learn_label'        => 'Suggest articles from web chats a person answered',
+        'chat_learn_off'          => 'Off',
+        'chat_learn_on'           => 'On',
+        'chat_learn_help'         => 'Adds a From web chats list to the assistant: chats the AI could not answer and a person did, each ready to write up as a draft article from the person\'s answer. Drafts are checked for personal details and never published without someone reviewing them.',
+        'chat_learn_when_label'   => 'A chat joins the list',
+        'chat_learn_when_closed'  => 'Once its ticket is closed or resolved',
+        'chat_learn_when_answered' => 'As soon as a person has answered',
         'ai_anthropic_key'  => 'Anthropic API key',
         'ai_anthropic_help' => 'Get your API key from {link}. Used for answering questions.',
         'ai_openai_heading' => 'OpenAI API (embeddings)',
@@ -706,6 +785,36 @@ return [
         'tab_open'        => 'To write',
         'tab_written'     => 'Written',
         'tab_dismissed'   => 'Not needed',
+        // Knowledge from web chats a person answered (Ed's idea, 5 Dec 2026).
+        'tab_chats'       => 'From web chats',
+        'chats_intro'     => 'Web chats a person had to answer - the AI did not know. Write one up to turn the answer into an article (a draft, reviewed before anyone sees it), so the next visitor gets it from the AI. General how-to only: nothing about the visitor.',
+        'chats_open'      => 'To look at',
+        'chats_written'   => 'Written up',
+        'chats_dismissed' => 'Not needed',
+        'chats_write'     => 'Write',
+        'chats_answered_by' => 'answered by {name}',
+        'chats_empty_open'      => 'No chats to look at: nobody has had to answer one that is finished yet.',
+        'chats_empty_written'   => 'No chat has been written up yet.',
+        'chats_empty_dismissed' => 'No chat has been set aside.',
+        'chats_privacy'   => 'The draft may contain personal details: {found}. Articles must be general how-to only. Press OK only if these are fine to publish (a support address, say) - otherwise Cancel and edit the draft first.',
+        // Learning from web chats, stage 2: improve an existing article.
+        'chats_improve'       => 'Improve',
+        'improve_finding'     => 'Finding the articles closest to this chat...',
+        'improve_pick'        => 'Which article should this chat improve? The closest ones you can see:',
+        'improve_close'       => '{n}% close',
+        'improve_none'        => 'No article is close to this chat - use Write to make a new one.',
+        'improve_reading'     => 'Reading the chat and the article...',
+        'improve_no_change'   => 'No change suggested: {reason}',
+        'improve_unreadable'  => 'The AI did not answer in the expected form. Try again, or choose another article.',
+        'improve_before'      => 'Now (version {v})',
+        'improve_after'       => 'Proposed - you can edit it',
+        'improve_note'        => 'Save keeps the current text as version {v}, so it can be compared and restored under Versions. A published article changes straight away.',
+        'improve_privacy_seen' => 'The privacy check found: {found}. Take it out before saving, unless it belongs in the article.',
+        'improve_saved'       => 'Saved. The article is now version {v}.',
+        // Learning from web chats, stage 3: hand-offs saved.
+        'chats_saved_one'  => 'Articles written or improved here have since answered 1 web chat without a person.',
+        'chats_saved_many' => 'Articles written or improved here have since answered {n} web chats without a person.',
+        'chats_row_saved'  => 'answered {n} chats since',
         'modal_title'     => 'Writing this up',
         'modal_reading'   => 'Reading the ticket…',
 
@@ -968,12 +1077,26 @@ return [
         'search_heading' => 'Search & navigation',
         'search_intro'   => 'Finding the right article quickly is the difference between a knowledge base people actually use and one they ignore. The Knowledge module offers multiple ways to find what you need.',
         'search_field1'  => "<strong>Full-text search</strong> &mdash; the search box in the sidebar searches across article titles and body content as you type. Results update in real time with a short debounce so it doesn't fire on every keystroke.",
+        // GH #468
+        // GH #525
+        // Knowledge from web chats a person answered (Ed's idea, 5 Dec 2026).
+        'chat_learn_note' => 'Learning from web chats: turn on Settings -> AI -> Assistant -> Suggest articles from web chats a person answered, and the Assistant gets a From web chats tab - every chat the AI could not answer and a person did. Write turns the person\'s answer into a draft article (general how-to, never about the visitor); before it is saved, FreeITSM checks it for the visitor\'s name and email and for any email address, phone number or IP address, and asks you first if it finds one. Drafts are never published until you publish them - so the next visitor with the same question gets the answer from the AI.',
+        'chat_improve_note' => 'Improve, beside Write, is for when an article nearly answered the chat: it finds the closest articles you can see, and the AI proposes a revised version of the one you choose, using the person\'s answer - or says there is nothing to add. You edit it beside the current text and Save keeps the old text as a version you can compare and restore. The same privacy check runs first.',
+        'chat_saved_note' => 'Seeing it work: the From web chats tab counts the web chats an article written or improved there later answered without a person - chats where it was the closest article to the question, nobody asked for or was offered a person, and the chat has been quiet for half an hour. It needs search embeddings (Settings -> AI), and counts from when the setting is on.',
+        'ai_rules_note'  => 'Settings -> AI -> Rules the assistant must follow: your own rules, one per line (for example "Never suggest installing or uninstalling software"), added to every Knowledge AI answer - here and in the web chat - and winning over anything else it is told. Rules ask the AI; they cannot force it.',
+        // GH #467
+        'tickets_help'   => '<strong>Used in tickets</strong> &mdash; when a reply or a note links an article, or an analyst links it by hand from the ticket&rsquo;s <em>Link to&hellip;</em> menu, the article shows <em>Used in N tickets</em> under it. The number counts every ticket; the list shows the ones you may open. In a reply, the article picker offers only what the requester can read in the portal, with the full portal address.',
+        'feedback_help'  => '<strong>Was this helpful?</strong> &mdash; every article ends with <em>Yes</em> / <em>No</em>, here and in the portal&rsquo;s Help Centre. Each signed-in reader has one vote and can change it; a <em>No</em> can say what was missing. <em>Report as outdated</em> (analysts) needs a comment, makes the article due for review today and tells its owner in the bell. Comments are shown to analysts only, under the article, where the owner or a Knowledge manager can <em>Resolve</em> them. The Review page&rsquo;s <em>Feedback</em> tab lists every article with open feedback.',
+        // GH #480
+        'search_start'   => '<strong>Start</strong> &mdash; above Home in the folder list: a search box, your <em>Pinned</em> articles, <em>My articles</em> (overdue and soon-due reviews first), <em>Recently changed</em>, <em>Most read in the last 30 days</em> and <em>My drafts</em> - each showing only articles you may read. Pin an article from its <strong>More</strong> menu (<em>Pin</em> / <em>Unpin</em>); pins are yours alone. Tick <em>Open Knowledge here</em> on the Start view to open Knowledge there every time - unticked, it opens at Home as before.',
+        // GH #477
+        'search_ranked'  => '<strong>Results as one ranked list</strong> &mdash; while a search or a tag filter is on, every layout shows the same list instead of the folder tree: best matches first (a word in the title ranks above a passing mention), each with its folder path, tags, date and the text around the hit, the words highlighted. The words can be in any order, and only the text counts, not the page&rsquo;s formatting. The tags you picked show as chips above the list - &times; removes one. Open a result and the words are highlighted in the article too; <em>Hide highlights</em> turns that off.',
         'search_field2'  => '<strong>Tag filtering</strong> &mdash; the sidebar lists all available tags. Click one or more tags to filter the article list to only those articles that carry the selected tags. This is a powerful way to browse by topic.',
         'search_field3'  => '<strong>Combined search + tags</strong> &mdash; search and tag filters work together. Select a tag to narrow the scope, then type a search term to find specific content within that tag group.',
         // GH #463
-        'search_field_tidy' => '<strong>Tidying tags</strong> &mdash; a tag stays in the list after its last article stops using it, and shows (0). A Knowledge administrator sees <strong>Delete unused tags</strong> under the list: it names the tags no article uses at all (archived articles and drafts count as using one) and deletes those, after asking.',
+        'search_field_tidy' => '<strong>Tidying tags</strong> &mdash; a tag stays in the list after its last article stops using it, and shows (0). A Knowledge administrator sees <strong>Delete unused tags</strong> under the list: it names the tags no article uses at all (archived articles and drafts count as using one) and deletes those, after asking. To find the archived article keeping a (0) tag, open the Recycle Bin: each article there shows its tags after its title.',
         'search_field4'  => '<strong>Article count</strong> &mdash; the header always shows how many articles match your current filters, so you know how broad or narrow your results are.',
-        'search_field5'  => '<strong>Recycle bin</strong> &mdash; archived articles are moved to the recycle bin rather than permanently deleted. Click the Recycle Bin button in the sidebar to view and restore archived articles when needed.',
+        'search_field5'  => '<strong>Recycle bin</strong> &mdash; archived articles are moved to the recycle bin rather than permanently deleted. Click the Recycle Bin button in the sidebar to view and restore archived articles when needed. Each article in the bin shows its tags after its title.',
         'search_tip'     => 'Consistent tagging makes a huge difference. Agree on a tagging convention with your team — for example, always using lowercase, hyphen-separated tags like "active-directory" or "network-setup". The tag suggestion feature helps by showing existing tags as you type.',
 
         'sharing_heading' => 'Sharing & export',

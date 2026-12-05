@@ -752,14 +752,9 @@ function renderOversizeFields(string $px, bool $withLimits): void
             font-size: var(--font-size-sm, 12px); padding: 1px 8px; border-radius: 999px;
             background: var(--surface-2, #f1f5f9); color: var(--text-muted, #666);
         }
-        /* GH #398: per-company tables list only the companies with their own setting */
-        .co-bar { margin-top: 8px; }
-        .co-note { color: var(--text-muted, #666); font-size: var(--font-size-md, 13px); margin: 6px 0; }
-        .co-add { display: flex; gap: 8px; align-items: center; max-width: 480px; }
-        .co-input { flex: 1; padding: 6px 10px; border: 1px solid var(--border, #ddd); border-radius: 6px; font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); }
-        .co-remove { white-space: nowrap; border: none; background: none; color: var(--accent, #0078d4); cursor: pointer; font-size: var(--font-size-sm, 12px); padding: 0; }
-        .co-remove:hover { text-decoration: underline; }
+        /* GH #398: the per-company tables' look is assets/css/company-overrides.css */
     </style>
+    <link rel="stylesheet" href="../../assets/css/company-overrides.css?v=1">
     <!-- Mobile: LAYER 15e (container, tab strip, fields, all tables scroll).
          data-mobile-shell="own" opts OUT of LAYER 2's flex body — this page
          deliberately keeps <body> unstyled (see the .settings-shell comment
@@ -3593,6 +3588,21 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     <div class="form-group widget-ai-fields" style="grid-column: span 2;">
                         <label><input type="checkbox" id="widgetAiOfferEmail"> <?php echo htmlspecialchars(t('tickets.settings.webchat.ai_offer_email')); ?></label>
                     </div>
+                    <?php /* GH #525: a limit on the AI's answers, and whose name an analyst's reply shows. */ ?>
+                    <div class="form-group widget-ai-fields">
+                        <label for="widgetAiMaxReplies"><?php echo htmlspecialchars(t('tickets.settings.webchat.ai_max_replies')); ?></label>
+                        <input type="number" id="widgetAiMaxReplies" min="0" max="50" step="1" value="0">
+                        <small style="color:var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.webchat.ai_max_replies_help')); ?></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="widgetAgentNameMode"><?php echo htmlspecialchars(t('tickets.settings.webchat.agent_name_mode')); ?></label>
+                        <select id="widgetAgentNameMode">
+                            <option value="first"><?php echo htmlspecialchars(t('tickets.settings.webchat.agent_name_first')); ?></option>
+                            <option value="full"><?php echo htmlspecialchars(t('tickets.settings.webchat.agent_name_full')); ?></option>
+                            <option value="widget"><?php echo htmlspecialchars(t('tickets.settings.webchat.agent_name_widget')); ?></option>
+                        </select>
+                        <small style="color:var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.webchat.agent_name_help')); ?></small>
+                    </div>
 
                     <div class="form-group">
                         <label><input type="checkbox" id="widgetActive" checked> <?php echo htmlspecialchars(t('tickets.settings.webchat.active')); ?></label>
@@ -5877,6 +5887,8 @@ function renderOversizeFields(string $px, bool $withLimits): void
             document.getElementById('widgetAiMode').value = (widget && widget.ai_mode) ? widget.ai_mode : 'assist';
             document.getElementById('widgetAiOfferAgent').checked = widget ? !!widget.ai_offer_agent : true;
             document.getElementById('widgetAiOfferEmail').checked = widget ? !!widget.ai_offer_email : true;
+            document.getElementById('widgetAiMaxReplies').value = widget ? (widget.ai_max_replies || 0) : 0;            // GH #525
+            document.getElementById('widgetAgentNameMode').value = widget ? (widget.agent_name_mode || 'first') : 'first';
             toggleWidgetAiFields();
 
             const embedGroup = document.getElementById('widgetEmbedGroup');
@@ -5951,7 +5963,9 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 ai_enabled: document.getElementById('widgetAiEnabled').checked,
                 ai_mode: document.getElementById('widgetAiMode').value,
                 ai_offer_agent: document.getElementById('widgetAiOfferAgent').checked,
-                ai_offer_email: document.getElementById('widgetAiOfferEmail').checked
+                ai_offer_email: document.getElementById('widgetAiOfferEmail').checked,
+                ai_max_replies: parseInt(document.getElementById('widgetAiMaxReplies').value, 10) || 0,   // GH #525
+                agent_name_mode: document.getElementById('widgetAgentNameMode').value
             };
             if (!payload.name) { showToast('Name is required', 'error'); return; }
             try {

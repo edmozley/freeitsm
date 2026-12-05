@@ -83,6 +83,7 @@ return [
         'when_range' => '{start} hingga {end}',
         'when_open' => 'Dari {start}, sehingga diselesaikan',
         'from_project' => 'Daripada projek {name}',
+        'from_change' => 'Daripada perubahan {ref}',
         'open' => 'Buka',
         'edit' => 'Sunting',
         'cancel_plan' => 'Tarik balik',

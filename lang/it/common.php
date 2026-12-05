@@ -689,8 +689,17 @@ return [
             'consumable' => [
                 'low_stock' => 'Scorte in esaurimento: è ora di riordinare',
             ],
+            'knowledge' => [
+                'feedback' => 'Feedback su un articolo di cui sei proprietario',
+            ],
             'catalogue_request' => [
                 'awaiting' => 'Una richiesta attende la tua approvazione',
+            ],
+            'storage' => [
+                'changed' => 'Il luogo in cui sono conservati i file archiviati è cambiato',
+            ],
+            'problem' => [
+                'resolved' => 'Un problema collegato ai tuoi ticket è stato risolto',
             ],
             'hyperv' => [
                 'collector' => 'Un collettore Hyper-V richiede la tua attenzione',
@@ -754,8 +763,17 @@ return [
             'consumable' => [
                 'low_stock' => 'Un consumabile scende al suo punto di riordino (chi viene avvisato si sceglie in Asset -> Impostazioni -> Consumabili)',
             ],
+            'knowledge' => [
+                'feedback' => 'Un lettore dice che un articolo di cui sono proprietario non lo ha aiutato, con un commento, o lo segnala come obsoleto',
+            ],
             'catalogue_request' => [
                 'awaiting' => 'Una richiesta del catalogo raggiunge un passaggio di approvazione che decido io (come approvatore, o come membro del team che approva)',
+            ],
+            'storage' => [
+                'changed' => 'Il luogo in cui sono conservati i file archiviati cambia, o uno spostamento tra posizioni di archiviazione inizia o finisce (amministratori)',
+            ],
+            'problem' => [
+                'resolved' => 'Un problema viene risolto mentre vi sono collegati ticket aperti su cui lavoro (una volta per problema)',
             ],
             'hyperv' => [
                 'collector' => 'Un collettore Hyper-V smette di inviare dati, oppure lo storage di un cluster non può essere letto (chi gestisce le connessioni Hyper-V)',

@@ -1034,8 +1034,8 @@ return [
         'tier'     => 'extra',
         'category' => 'look',
         'title'    => 'Home page design',
-        'what'     => 'The background, accent and wording of the landing page at the root of the site.',
-        'why'      => 'If people arrive at the bare address, the first page they see carries your look rather than the theme default.',
+        'what'     => 'The background, accent and wording of the landing page - the page with the module tiles an analyst sees after signing in (System -> Branding -> After sign-in).',
+        'why'      => 'The page your team starts from every day carries your look rather than the theme default.',
         'done'     => 'The home page\'s background, accent or heading has been changed from the default.',
         'link'     => 'system/branding/',
         'check'    => ['any', [
@@ -1043,6 +1043,19 @@ return [
             ['setting', 'branding_home_accent', 'neq', '#2b88d8'],
             ['setting', 'branding_home_heading', 'nonempty'],
         ]],
+    ],
+    [
+        // PR #527 (#458): which of the welcome headline and tagline the landing page shows.
+        'id'       => 'system.branding_home_welcome',
+        'module'   => 'system',
+        'tier'     => 'extra',
+        'category' => 'look',
+        'title'    => 'Home page welcome text',
+        'what'     => 'Choose whether the page an analyst lands on after signing in shows its welcome headline ("What would you like to do?"), the tagline under it, only one of them, or neither. System -> Branding -> After sign-in -> Welcome text.',
+        'why'      => 'Your team sees that page many times a day. Once everyone knows what it is for, dropping the greeting leaves just your logo and the modules, with less to scroll past.',
+        'done'     => 'Welcome text on the After sign-in tab has been saved as something other than Headline and tagline.',
+        'link'     => 'system/branding/',
+        'check'    => ['setting', 'branding_home_welcome', 'neq', 'show'],
     ],
     [
         'id'       => 'system.branding_background_image',
@@ -1212,5 +1225,31 @@ return [
         'done'     => 'At least one analyst has switched it on.',
         'link'     => 'system/preferences/',
         'check'    => ['rows', 'user_preferences', "preference_key = 'remember_module_section' AND preference_value = 'on'"],
+    ],
+    [
+        // GH #530, @bbieganski; the bin was Ed's idea.
+        'id'       => 'system.delete_records',
+        'module'   => 'system',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'Delete records, with a way back',
+        'what'     => 'System -> Maintenance -> Delete records: an asset or a person made by mistake shows everything that depends on it, is retired or deleted with its name typed, and waits in a bin of its own - with everything its delete removed or cleared - to be restored.',
+        'why'      => 'Test data and mistakes come out without anyone editing the database by hand, the effect is seen before it happens, and a wrong delete is put right in one click.',
+        'done'     => 'A record has been deleted into the bin.',
+        'link'     => 'system/delete-records/',
+        'check'    => ['rows', 'record_bin'],
+    ],
+    [
+        // GH #329, from @pappas81's idea in #303.
+        'id'       => 'system.translations',
+        'module'   => 'system',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'Translations you upload',
+        'what'     => 'System -> Translations: download the strings a language is missing, translate them anywhere - by hand or with an AI tool - and upload them back. Every line is checked and used straight away; nothing in the application is changed.',
+        'why'      => 'A language that has fallen behind English is filled in by the people who use it, without waiting for a release - and Export offers it back to everyone.',
+        'done'     => 'A translation has been uploaded.',
+        'link'     => 'system/translations/',
+        'check'    => ['rows', 'lang_overrides'],
     ],
 ];

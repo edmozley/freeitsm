@@ -348,6 +348,7 @@ return [
         'move_removing' => 'Membuang salinan lama daripada {from}…',
         'move_last_error' => 'Ralat terakhir: {error}',
         'move_locked' => 'Lokasi tidak boleh ditukar semasa fail sedang dialihkan.',
+        'storage_insecure' => 'Titik akhir storan menggunakan http:// biasa ke alamat di internet: fail dihantar tanpa penyulitan. Gunakan https:// jika penyedia menawarkannya.',
         'retry_failed' => 'Cuba lagi',
         'skip_missing' => 'Langkau',
         'finish_keep' => 'Selesai',
@@ -626,6 +627,7 @@ return [
             'p3' => 'Sistem -> Penjenamaan -> Desktop Fail menetapkan sama ada desktop menunjukkan logo, dan di penjuru mana. Logo ialah logo syarikat orang itu (Sistem -> Syarikat), dengan logo organisasi sebagai pilihan sandaran.',
             'p4' => 'Setiap orang memilih warna desktop dan kelakuan bar atas mereka sendiri dalam Peribadikan. Tiada apa-apa lagi pada desktop yang bersifat peribadi.',
             'p5' => '**Storan serasi S3** berfungsi dengan mana-mana pembekal yang menggunakan API S3 - AWS S3, Backblaze B2, Wasabi, Cloudflare R2, MinIO dan lain-lain. Pastikan baldi peribadi: muat turun sentiasa melalui FreeITSM, yang menyemak kebenaran folder dahulu. **Uji** menulis, membaca dan memadam fail kecil, dan tetapan S3 hanya disimpan setelah itu berjaya. Menukar tempat fail disimpan menyalin fail sedia ada ke lokasi baharu di latar belakang (Pelaporan -> Log sistem -> Kerja latar belakang, Pemindahan storan Fail); setiap fail dibaca daripada lokasi lama sehingga salinannya disemak, dan salinan lama kekal sehingga anda memilih **Buang** (atau **Selesai**, yang menamatkan pemindahan dan mengekalkannya). Sebelum membuang apa-apa FreeITSM menyemak semula bahawa lokasi lama dan baharu benar-benar tempat yang berbeza, dan setiap salinan baharu ada; jika ia tidak pasti, ia tidak membuang apa-apa dan mencuba lagi kemudian. Memandangkan tetapan S3 menentukan ke mana setiap fail dihantar, berikan kebenaran Storan (Sistem -> Peranan) hanya kepada orang yang anda percayai dengan kesemuanya.',
+            'p6' => 'Dengan S3, beri kunci akses kebenaran untuk menyenaraikan bucket (`s3:ListBucket`) serta membaca dan menulis di dalamnya: tanpanya, S3 menjawab "access denied" bagi fail yang tiada, jadi **Langkau** tidak dapat mengetahui bahawa fail itu tiada. Jika titik akhir ialah `http://` biasa ke alamat di internet, tab Storan memberi amaran bahawa fail dihantar tanpa penyulitan (pelayan dalam rangkaian anda sendiri tidak mengapa). Pentadbir lain dimaklumkan, melalui loceng dan (apabila peti mel boleh menghantar) e-mel, apabila lokasi benar-benar berubah atau pemindahan tamat; **Uji** yang gagal direkodkan dalam audit Fail, tidak sekali-kali bersama rahsia.',
         ],
         'phone' => [
             'nav' => 'Pada telefon',

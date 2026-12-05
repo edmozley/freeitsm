@@ -105,6 +105,9 @@ return [
     ['POST',   '#^/changes/(\d+)/approval/decide$#',       ['change_approvals', 'decide'],    'apiChangeApprovalDecide'],
     ['POST',   '#^/changes/(\d+)/cancel$#',                ['changes', 'update'],             'apiChangesCancel'],
     ['POST',   '#^/changes/(\d+)/move-to-company$#',       ['changes', 'update'],             'apiChangesMoveToCompany'],   // GH #390
+    ['GET',    '#^/changes/(\d+)/configuration-items$#',  ['changes', 'read'],               'apiChangeCisList'],     // GH #509
+    ['POST',   '#^/changes/(\d+)/configuration-items$#',  ['changes', 'update'],             'apiChangeCisLink'],     // GH #509
+    ['DELETE', '#^/changes/(\d+)/configuration-items/(\d+)$#', ['changes', 'update'],      'apiChangeCisUnlink'],   // GH #509
     ['GET',    '#^/changes/(\d+)/revisions$#',             ['change_revisions', 'read'],      'apiChangeRevisionsList'],
     ['GET',    '#^/changes/(\d+)/revisions/(\d+)$#',       ['change_revisions', 'read'],      'apiChangeRevisionGet'],
     ['GET',    '#^/change-statuses$#',                     ['reference', 'read'],             'apiChangeStatusesList'],
@@ -156,6 +159,11 @@ return [
     ['PATCH',  '#^/tasks/(\d+)$#',                         ['tasks', 'update'],               'apiTasksUpdate'],
     ['DELETE', '#^/tasks/(\d+)$#',                         ['tasks', 'delete'],               'apiTasksDelete'],
     ['POST',   '#^/tasks/(\d+)/move$#',                    ['tasks', 'update'],               'apiTasksMove'],
+    ['POST',   '#^/tasks/(\d+)/clone$#',                   ['tasks', 'create'],               'apiTasksClone'],        // GH #441
+    ['GET',    '#^/tasks/(\d+)/links$#',                   ['tasks', 'read'],                 'apiTaskLinksList'],     // GH #441
+    ['POST',   '#^/tasks/(\d+)/links$#',                   ['tasks', 'update'],               'apiTaskLinksCreate'],   // GH #441
+    ['DELETE', '#^/tasks/(\d+)/links/(\d+)$#',             ['tasks', 'update'],               'apiTaskLinksDelete'],      // GH #441
+    ['DELETE', '#^/tasks/(\d+)/dependencies/(\d+)$#',      ['tasks', 'update'],               'apiTaskDependencyDelete'], // GH #441
     ['GET',    '#^/tasks/(\d+)/comments$#',                ['task_comments', 'read'],         'apiTaskCommentsList'],
     ['POST',   '#^/tasks/(\d+)/comments$#',                ['task_comments', 'create'],       'apiTaskCommentsCreate'],
     // #181: the task's history, as on its History tab.
@@ -179,6 +187,8 @@ return [
     ['PATCH',  '#^/cmdb/objects/(\d+)$#',                  ['cmdb_objects', 'update'],        'apiCmdbObjectsUpdate'],
     ['DELETE', '#^/cmdb/objects/(\d+)$#',                  ['cmdb_objects', 'delete'],        'apiCmdbObjectsDelete'],
     ['GET',    '#^/cmdb/objects/(\d+)/impact$#',           ['cmdb_objects', 'read'],          'apiCmdbObjectImpact'],
+    ['GET',    '#^/cmdb/objects/(\d+)/history$#',          ['cmdb_objects', 'read'],          'apiCmdbObjectHistory'],   // GH #508
+    ['GET',    '#^/cmdb/objects/(\d+)/changes$#',          ['changes', 'read'],               'apiCmdbObjectChanges'],   // GH #509
     ['POST',   '#^/cmdb/objects/(\d+)/relationships$#',    ['cmdb_relationships', 'create'],  'apiCmdbRelationshipsCreate'],
     ['DELETE', '#^/cmdb/objects/(\d+)/relationships/(\d+)$#', ['cmdb_relationships', 'delete'], 'apiCmdbRelationshipsDelete'],
     ['GET',    '#^/cmdb/objects/(\d+)/tickets$#',          ['cmdb_ticket_links', 'read'],     'apiCmdbObjectTicketsList'],
@@ -247,6 +257,7 @@ return [
     ['POST',   '#^/morning-checks/results$#',              ['morning_check_results', 'record'], 'apiMorningCheckResultsRecord'],
     ['GET',    '#^/morning-check-statuses$#',              ['reference', 'read'],             'apiMorningCheckStatusesList'],
 
+    ['POST',   '#^/access-changes/(\d+)/result$#',         ['access_changes', 'update'],      'apiAccessChangeResult'],   // GH #505
     ['GET',    '#^/forms$#',                               ['forms', 'read'],                 'apiFormsList'],
     ['POST',   '#^/forms$#',                               ['forms', 'create'],               'apiFormsCreate'],
     ['GET',    '#^/forms/(\d+)$#',                         ['forms', 'read'],                 'apiFormsGet'],

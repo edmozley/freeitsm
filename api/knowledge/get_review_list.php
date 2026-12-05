@@ -28,6 +28,10 @@ try {
     $viewer = KnowledgeViewer::forAnalyst($conn, (int)$_SESSION["analyst_id"]);
     [$tenantSql, $tenantParams] = knowledgeVisibilitySql($conn, $viewer, "ka", ["lifecycle" => "live"]);
 
+    // GH #468: the Feedback tab - articles with an open "not helpful" comment or outdated report.
+    require_once '../../includes/knowledge/feedback.php';
+    $feedbackReady = knowledgeFeedbackReady($conn);
+
     // Get filter parameter (all, overdue, upcoming, no_date)
     $filter = $_GET['filter'] ?? 'all';
 
@@ -54,6 +58,9 @@ try {
             break;
         case 'no_date':
             $sql .= " AND ka.next_review_date IS NULL";
+            break;
+        case 'feedback':   // GH #468
+            $sql .= $feedbackReady ? " AND " . knowledgeFeedbackOpenSql('ka') : " AND 1=0";
             break;
         // 'all' shows everything
     }
@@ -89,7 +96,9 @@ try {
         COUNT(*) as total,
         SUM(CASE WHEN next_review_date < DATE(UTC_TIMESTAMP()) THEN 1 ELSE 0 END) as overdue,
         SUM(CASE WHEN next_review_date >= DATE(UTC_TIMESTAMP()) AND next_review_date <= DATE_ADD(UTC_TIMESTAMP(), INTERVAL 30 DAY) THEN 1 ELSE 0 END) as upcoming,
-        SUM(CASE WHEN next_review_date IS NULL THEN 1 ELSE 0 END) as no_date
+        SUM(CASE WHEN next_review_date IS NULL THEN 1 ELSE 0 END) as no_date"
+        . ($feedbackReady ? ",
+        SUM(CASE WHEN " . knowledgeFeedbackOpenSql('ka') . " THEN 1 ELSE 0 END) as feedback" : ", 0 as feedback") . "
     FROM knowledge_articles ka
     WHERE 1=1" . $tenantSql;
     $countsStmt = $conn->prepare($countsSql);

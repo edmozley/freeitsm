@@ -83,6 +83,7 @@ return [
         'when_range' => '{start} ते {end}',
         'when_open' => '{start} पासून, निराकरण होईपर्यंत',
         'from_project' => 'प्रकल्प {name} कडून',
+        'from_change' => 'बदल {ref} मधून',
         'open' => 'उघडा',
         'edit' => 'संपादित करा',
         'cancel_plan' => 'मागे घ्या',

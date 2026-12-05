@@ -67,6 +67,68 @@ class TasksService
     }
 
     /**
+     * Clone a task (GH #441): a fresh copy of the piece of work, linked "cloned from" the
+     * original. Copies the title, description, priority, assignee, team, dates, estimate,
+     * tags, the ticket / change / contract it belongs to, its project and stage - and its
+     * subtasks, as fresh open steps. Starts in the default status. Not copied: comments,
+     * time, history, forms, files, other links, the repeat, the contractor. A subtask is
+     * not cloned on its own (it is a step of its parent). Returns ['id', 'subtasks'].
+     */
+    public static function cloneTask(PDO $conn, ActorContext $ctx, int $taskId): array
+    {
+        self::assertCanWrite($conn, $ctx);
+        $src = self::loadTaskRow($conn, $ctx, $taskId);   // 🔒 company scope
+        if (!empty($src['parent_task_id'])) {
+            throw new ServiceError('validation', 'invalid_field', 'A subtask is cloned with its parent task.');
+        }
+        $tags = $conn->prepare("SELECT tag_id FROM task_tag_map WHERE task_id = ?");
+        $tags->execute([$taskId]);
+        // An assignee who has since left is not carried over: createTask() refuses an
+        // inactive analyst, and the copy is new work that needs a current owner.
+        $active = $conn->prepare("SELECT 1 FROM analysts WHERE id = ? AND is_active = 1");
+        $assignee = function ($id) use ($active) {
+            if (empty($id)) return '';
+            $active->execute([(int)$id]);
+            return $active->fetchColumn() ? (int)$id : '';
+        };
+        $copy = fn(array $r, array $extra) => $extra + [
+            'title'               => $r['title'],
+            'description'         => $r['description'],
+            'priority_id'         => $r['priority_id'],
+            'assigned_analyst_id' => $assignee($r['assigned_analyst_id'] ?? null),
+            'assigned_team_id'    => $r['assigned_team_id'],
+            'start_date'          => $r['start_date'],
+            'due_date'            => $r['due_date'],
+            'estimate_hours'      => $r['estimate_hours'] ?? null,
+        ];
+        // TRAP: no transaction around this. createTask() fires task.created, and a
+        // workflow it starts can open its own transaction - PDO cannot nest them.
+        // Everything that could refuse (scope, a subtask) is checked above, first.
+        $newId = self::createTask($conn, $ctx, $copy($src, [
+            'ticket_id'   => $src['ticket_id'],
+            'change_id'   => $src['change_id'],
+            'contract_id' => $src['contract_id'],
+            'tenant_id'   => $src['tenant_id'],
+            'tags'        => array_map('intval', $tags->fetchAll(PDO::FETCH_COLUMN)),
+        ]));
+        // The project and stage it sat in - same company, so copied as they are.
+        if (!empty($src['project_id'])) {
+            $conn->prepare("UPDATE tasks SET project_id = ?, project_stage_id = ? WHERE id = ?")
+                 ->execute([(int)$src['project_id'], $src['project_stage_id'] ?: null, $newId]);
+        }
+        $subs = $conn->prepare("SELECT * FROM tasks WHERE parent_task_id = ? ORDER BY board_position, id");
+        $subs->execute([$taskId]);
+        $n = 0;
+        foreach ($subs->fetchAll(PDO::FETCH_ASSOC) as $s) {
+            self::createTask($conn, $ctx, $copy($s, ['parent_task_id' => $newId]));
+            $n++;
+        }
+        require_once __DIR__ . '/../tasks/links.php';
+        taskLinkAdd($conn, $ctx, $newId, $taskId, 'cloned_from');
+        return ['id' => $newId, 'subtasks' => $n];
+    }
+
+    /**
      * Creates a task with its status, priority, assignee, team or contractor, links, dates
      * and tags, and fires task.created. Returns the new id.
      *
@@ -676,6 +738,10 @@ class TasksService
         }
         $conn->prepare("DELETE FROM task_comments WHERE task_id IN ($ph)")->execute($ids);
         $conn->prepare("DELETE FROM task_tag_map WHERE task_id IN ($ph)")->execute($ids);
+        // GH #441: its links to other tasks, from both ends (an install whose FKs never
+        // arrived would otherwise keep them pointing at nothing).
+        try { $conn->prepare("DELETE FROM task_links WHERE task_id IN ($ph) OR other_task_id IN ($ph)")->execute(array_merge($ids, $ids)); }
+        catch (Throwable) { /* before Database Verification */ }
         // The links to attached documents went nowhere once the task was gone
         // (#181 section 5). The documents themselves stay; the tidy-up job
         // collects any that nothing links to any more.

@@ -129,18 +129,20 @@ function formsHelpTopics(): array
         // GH #505: an approved request adds the person to a directory group.
         'access-services' => [
             'title' => 'Access services',
-            'sub'   => 'An approved request adds the person to a group - in Entra ID, or as a task for your team - and FreeITSM keeps the record of who has what.',
+            'sub'   => 'An approved request adds the person to a group - in Entra ID, Active Directory, another system through a workflow, or as a task for your team - and FreeITSM keeps the record of who has what.',
             'blurb' => 'Owners, groups and how each is changed, Directory writes, Give access to, the owner as an approver, the Members window and failures.',
             'sections' => [
                 'what'      => 'What an access service is',
                 'setup'     => 'Setting one up',
                 'how'       => 'How a group is changed',
+                'ad'        => 'Turning on Active Directory',
                 'writes'    => 'Turning on Directory writes',
                 'item'      => 'Giving access from a catalogue item',
                 'members'   => 'Who has it - the Members window',
                 'directory' => 'Compared with the directory',
                 'failures'  => 'When a change fails',
                 'who'       => 'Who can manage access services',
+                'portal'    => 'On the portal: My access and Services I own',
                 'next'      => 'Coming next',
             ],
         ],

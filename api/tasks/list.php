@@ -282,7 +282,11 @@ try {
     $collaboratorsByTask = TasksService::collaboratorsForMany($conn, $taskIds);
 
     // Attach subtask counts, tags and collaborators
+    // GH #441: links between tasks, for the card icons - one query for the whole list.
+    require_once '../../includes/tasks/links.php';
+    $linkSummary = taskLinkSummary($conn, array_column($tasks, 'id'));
     foreach ($tasks as &$task) {
+        $task['task_links'] = $linkSummary[(int)$task['id']] ?? null;
         // A number, as for subtasks: some drivers return "0", which JavaScript reads as true (GH #184).
         $task['status_is_closed'] = $task['status_is_closed'] === null ? null : (int)$task['status_is_closed'];
         $task['subtasks']      = $subtaskCounts[$task['id']] ?? ['total' => 0, 'done' => 0];

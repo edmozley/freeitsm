@@ -3544,6 +3544,8 @@ try {
         ['project_ai_messages', 'fk_paim_thread', "ALTER TABLE project_ai_messages ADD CONSTRAINT fk_paim_thread FOREIGN KEY (thread_id) REFERENCES project_ai_threads (id) ON DELETE CASCADE"],
         ['project_ai_messages', 'fk_paim_analyst', "ALTER TABLE project_ai_messages ADD CONSTRAINT fk_paim_analyst FOREIGN KEY (analyst_id) REFERENCES analysts (id) ON DELETE SET NULL"],
         ['status_planned', 'fk_sp_project', "ALTER TABLE status_planned ADD CONSTRAINT fk_sp_project FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE SET NULL"],
+        // The same for a change's announcement: it stays on Service Status if the change goes.
+        ['status_planned', 'fk_sp_change', "ALTER TABLE status_planned ADD CONSTRAINT fk_sp_change FOREIGN KEY (change_id) REFERENCES changes (id) ON DELETE SET NULL"],
         ['project_reports', 'fk_prep_project',"ALTER TABLE project_reports ADD CONSTRAINT fk_prep_project FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE"],
         ['project_problems', 'fk_ppr_analyst', "ALTER TABLE project_problems ADD CONSTRAINT fk_ppr_analyst FOREIGN KEY (created_by_analyst_id) REFERENCES analysts (id) ON DELETE SET NULL"],
     ];

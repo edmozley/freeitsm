@@ -26,6 +26,7 @@
  * standalone CI.
  */
 
+require_once __DIR__ . '/cmdb_retired.php';   // GH #510
 require_once __DIR__ . '/tenancy.php';
 
 /** Objects untouched for longer than this are reported as stale. */
@@ -246,7 +247,7 @@ function cmdbAuditStale(PDO $conn, int $analystId): array {
     $from = "FROM cmdb_objects o
              JOIN cmdb_classes c ON c.id = o.class_id
             WHERE COALESCE(o.updated_datetime, o.created_datetime) < DATE_SUB(UTC_TIMESTAMP(), INTERVAL "
-                  . CMDB_AUDIT_STALE_MONTHS . " MONTH) $tSql";
+                  . CMDB_AUDIT_STALE_MONTHS . " MONTH) $tSql" . cmdbNotRetiredSql($conn, 'o');   // GH #510: retired is meant to be untouched
 
     $st = $conn->prepare("SELECT COUNT(*) $from");
     $st->execute($tArgs);

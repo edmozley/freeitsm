@@ -2946,6 +2946,10 @@ return array (
             '$ref' => '#/components/schemas/ChangeLinkedProblem',
           ),
         ),
+        // GH #509
+        'configuration_items' => ['type' => 'array', 'description' => 'The CMDB objects this change works on. What else they could affect: GET /changes/{id}/configuration-items.', 'items' => ['type' => 'object', 'properties' => [
+          'id' => ['type' => 'integer'], 'name' => ['type' => 'string'], 'class_name' => ['type' => 'string', 'nullable' => true],
+        ]]],
       ),
     ),
     'ChangeLinkedProblem' => 
@@ -3493,7 +3497,75 @@ return array (
         ),
       ),
     ),
-    'CmdbLinkedTicket' => 
+    // GH #441
+    'TaskLink' => [
+      'type' => 'object',
+      'description' => 'A link between two tasks, read from the task in the path.',
+      'properties' => [
+        'id' => ['type' => 'integer', 'description' => 'The link\'s id - DELETE /tasks/{id}/links/{id} or /tasks/{id}/dependencies/{id}, by via'],
+        'via' => ['type' => 'string', 'enum' => ['link', 'dependency'], 'description' => 'dependency for waits_for / blocks (shared with Projects), link for the rest'],
+        'kind' => ['type' => 'string', 'enum' => ['relates', 'waits_for', 'blocks', 'duplicates', 'duplicated', 'causes', 'caused_by', 'cloned_from', 'cloned_to']],
+        'task' => ['type' => 'object', 'properties' => [
+          'id' => ['type' => 'integer'], 'title' => ['type' => 'string'], 'status' => ['type' => 'string', 'nullable' => true], 'is_closed' => ['type' => 'boolean'],
+        ]],
+      ],
+    ],
+    // GH #509
+    'CmdbLinkedChange' => [
+      'type' => 'object',
+      'description' => 'A change a CMDB object is linked to, scoped to the API key\'s companies.',
+      'properties' => [
+        'id' => ['type' => 'integer'],
+        'change_number' => ['type' => 'string'],
+        'title' => ['type' => 'string'],
+        'status' => ['type' => 'string', 'nullable' => true],
+        'is_closed' => ['type' => 'boolean'],
+        'work_start_at' => ['type' => 'string', 'nullable' => true],
+        'work_end_at' => ['type' => 'string', 'nullable' => true],
+      ],
+    ],
+    'ChangeConfigurationItems' => [
+      'type' => 'object',
+      'description' => 'The CIs a change touches, what else they could affect (their blast radius, minus the linked CIs), and other open changes on the same CIs with an overlapping work window.',
+      'properties' => [
+        'ready' => ['type' => 'boolean', 'description' => 'False before Database Verification has made the link table'],
+        'configuration_items' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+          'id' => ['type' => 'integer'], 'name' => ['type' => 'string'], 'class_name' => ['type' => 'string', 'nullable' => true], 'retired' => ['type' => 'boolean'],
+        ]]],
+        'could_affect' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+          'id' => ['type' => 'integer'], 'name' => ['type' => 'string'], 'class_name' => ['type' => 'string', 'nullable' => true],
+        ]]],
+        'overlapping_changes' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+          'id' => ['type' => 'integer'], 'change_number' => ['type' => 'string'], 'title' => ['type' => 'string'],
+          'work_start_at' => ['type' => 'string', 'nullable' => true], 'work_end_at' => ['type' => 'string', 'nullable' => true],
+        ]]],
+      ],
+    ],
+    'ChangeCiLinkResult' => [
+      'type' => 'object',
+      'properties' => ['change_id' => ['type' => 'integer'], 'cmdb_object_id' => ['type' => 'integer'], 'linked' => ['type' => 'boolean']],
+    ],
+    // GH #508
+    'CmdbHistoryEntry' => [
+      'type' => 'object',
+      'description' => 'One change to a CMDB object. kind: created, deleted, name, parent, planned, property, relationship. Other CIs are named only within the API key\'s companies; a CI since deleted, or not visible, has a null name.',
+      'properties' => [
+        'id' => ['type' => 'integer'],
+        'kind' => ['type' => 'string', 'enum' => ['created', 'deleted', 'name', 'parent', 'planned', 'retired', 'property', 'relationship']],
+        'when' => ['type' => 'string', 'description' => 'UTC, Y-m-d H:i:s'],
+        'who' => ['type' => 'string', 'nullable' => true, 'description' => 'The person, API key, workflow or discovery source that made the change'],
+        'who_kind' => ['type' => 'string', 'nullable' => true],
+        'source' => ['type' => 'string', 'enum' => ['app', 'api', 'discovery', 'assistant', 'workflow', 'system']],
+        'field' => ['type' => 'string', 'nullable' => true, 'description' => 'The property key (property), the relationship type id (relationship), or the class name (deleted)'],
+        'label' => ['type' => 'string', 'nullable' => true, 'description' => 'The property\'s current label'],
+        'old' => ['type' => 'string', 'nullable' => true],
+        'new' => ['type' => 'string', 'nullable' => true, 'description' => 'For relationship: added or removed. For deleted: how many descendants went with it'],
+        'verb' => ['type' => 'string', 'nullable' => true, 'description' => 'relationship only: the verb as read from this CI'],
+        'other_id' => ['type' => 'integer', 'nullable' => true],
+        'other_name' => ['type' => 'string', 'nullable' => true],
+      ],
+    ],
+    'CmdbLinkedTicket' =>
     array (
       'type' => 'object',
       'description' => 'A ticket linked to a CMDB object, scoped to the API key\'s companies.',
@@ -3564,11 +3636,14 @@ return array (
           'type' => 'integer',
           'nullable' => true,
         ),
-        'is_planned' => 
+        'is_planned' =>
         array (
           'type' => 'boolean',
           'description' => 'True for a staged/not-yet-live CI.',
         ),
+        // GH #510
+        'retired' => ['type' => 'boolean', 'description' => 'True when the CI has left service: kept with everything about it, but out of lists, pickers and blast radius. PATCH {"retired": true|false} retires it (and everything beneath it unless "retire_descendants": false) or returns it to service. GET /cmdb/objects leaves retired ones out unless ?include_retired=1.'],
+        'retired_at' => ['type' => 'string', 'format' => 'date-time', 'nullable' => true],
         'created_at' => 
         array (
           'type' => 'string',
@@ -3665,6 +3740,8 @@ return array (
         array (
           'type' => 'boolean',
         ),
+        'retired' => ['type' => 'boolean', 'description' => 'GH #510: left service (see CmdbObject.retired).'],
+        'retired_at' => ['type' => 'string', 'format' => 'date-time', 'nullable' => true],
         'created_at' => 
         array (
           'type' => 'string',
@@ -9400,6 +9477,8 @@ return array (
       'type' => 'object',
       'properties' =>
       array (
+        // GH #398: other companies they may raise portal requests for - on GET /users/{id} and PATCH.
+        'acts_for' => ['type' => 'array', 'description' => 'Other companies this person may raise portal requests for, besides their own (only those the key can reach). Each ticket still belongs to one company.', 'items' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer'], 'name' => ['type' => 'string'], 'is_active' => ['type' => 'boolean']]]],
         'id' =>
         array (
           'type' => 'integer',
@@ -16780,14 +16859,21 @@ return array (
     array (
       '$ref' => '#/components/schemas/CmdbImpact',
     ),
-    'GET /cmdb/objects/{id}/tickets' => 
+    'GET /cmdb/objects/{id}/tickets' =>
     array (
       'type' => 'array',
-      'items' => 
+      'items' =>
       array (
         '$ref' => '#/components/schemas/CmdbLinkedTicket',
       ),
     ),
+    // GH #508: a CI's change history, newest first.
+    'GET /cmdb/objects/{id}/history' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/CmdbHistoryEntry']],
+    // GH #509: the changes a CI is linked to; and on the change, its CIs.
+    'GET /cmdb/objects/{id}/changes' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/CmdbLinkedChange']],
+    'GET /changes/{id}/configuration-items' => ['$ref' => '#/components/schemas/ChangeConfigurationItems'],
+    'POST /changes/{id}/configuration-items' => ['$ref' => '#/components/schemas/ChangeCiLinkResult'],
+    'DELETE /changes/{id}/configuration-items/{cmdb_object_id}' => ['$ref' => '#/components/schemas/ChangeCiLinkResult'],
     'GET /companies' => 
     array (
       'type' => 'array',
@@ -17751,6 +17837,17 @@ return array (
     array (
       '$ref' => '#/components/schemas/TaskDetail',
     ),
+    // GH #441
+    'POST /tasks/{id}/clone' => ['$ref' => '#/components/schemas/Task'],
+    // GH #505 stage 2
+    'POST /access-changes/{id}/result' => ['type' => 'object', 'properties' => [
+      'id' => ['type' => 'integer'], 'state' => ['type' => 'string', 'enum' => ['done', 'failed']],
+      'grant_state' => ['type' => 'string', 'description' => "The person's access now: active / removed when done, failed when failed, adding / removing while other groups are still on their way"],
+    ]],
+    'GET /tasks/{id}/links' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/TaskLink']],
+    'POST /tasks/{id}/links' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/TaskLink']],
+    'DELETE /tasks/{id}/links/{link_id}' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/TaskLink']],
+    'DELETE /tasks/{id}/dependencies/{dependency_id}' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/TaskLink']],
     'GET /tasks/{id}/comments' =>
     array (
       'type' => 'array',
@@ -18431,6 +18528,20 @@ return array (
   ),
   'requestBodies' => 
   array (
+    // GH #505 stage 2
+    'POST /access-changes/{id}/result' => ['type' => 'object', 'additionalProperties' => false, 'required' => ['result'], 'properties' => [
+      'result' => ['type' => 'string', 'enum' => ['done', 'failed']],
+      'message' => ['type' => 'string', 'description' => 'What the other system did or why it failed - shown on the access service (up to 900 characters)'],
+    ]],
+    // GH #441
+    'POST /tasks/{id}/links' => ['type' => 'object', 'additionalProperties' => false, 'required' => ['task_id', 'kind'], 'properties' => [
+      'task_id' => ['type' => 'integer', 'description' => 'The other task - in the same company'],
+      'kind' => ['type' => 'string', 'enum' => ['relates', 'waits_for', 'blocks', 'duplicates', 'duplicated', 'causes', 'caused_by', 'cloned_from', 'cloned_to'], 'description' => 'Read from the task in the path: it waits for / duplicates / causes... task_id'],
+    ]],
+    // GH #509
+    'POST /changes/{id}/configuration-items' => ['type' => 'object', 'additionalProperties' => false, 'required' => ['cmdb_object_id'], 'properties' => [
+      'cmdb_object_id' => ['type' => 'integer', 'description' => 'The CI to link - in the same company as the change'],
+    ]],
     'POST /knowledge/articles' => ['allOf' => [['$ref' => '#/components/schemas/KnowledgeArticleWrite'], ['type' => 'object', 'required' => ['title']]]],
     'PATCH /knowledge/articles/{id}' => ['$ref' => '#/components/schemas/KnowledgeArticleWrite'],
     // GH #416. A file goes as multipart/form-data with a part named file and the same fields as text.

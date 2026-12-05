@@ -199,6 +199,11 @@ class NotificationsService
             // reaching its limit, used from a new address or where or when it may not be.
             // On: this is exactly what a bell is for, and nobody causes it by their own hand.
             'api.security'            => ['default' => true,  'entity' => 'api_key'],
+            // Storage series N1 - to ADMINISTRATORS: Files' storage location changed, or a
+            // move between locations ended. On: it can send every stored file somewhere new;
+            // never the reader's own doing. admin_only: Preferences does not offer it to
+            // anyone who could never get it.
+            'storage.changed'         => ['default' => true,  'entity' => 'files_storage', 'admin_only' => true],
             'domain.changed'          => ['default' => true,  'entity' => 'domain'],
             // Projects (3.2.0) - to the PROJECT MANAGER (projects.owner_analyst_id).
             // Health and tolerances fire on a change only (includes/projects/alerts.php),
@@ -268,6 +273,14 @@ class NotificationsService
             // service failed - to the analysts who manage access services, and to whoever
             // asked for it. On: a failed change is never silent (access_services.php).
             'access.change_failed'       => ['default' => true,  'entity' => 'access_service'],
+            // GH #513: a problem was resolved while tickets you are working are linked to it -
+            // one per problem per assignee, not one per ticket (ProblemsService::tellLinkedTickets()).
+            // On: those are the tickets nobody looks at again otherwise.
+            'problem.resolved'           => ['default' => true,  'entity' => 'problem'],
+            // GH #468: a reader said an article I own did not help (with a comment), or an
+            // analyst reported it as outdated (includes/knowledge/feedback.php). On: that is
+            // the reason the feedback exists.
+            'knowledge.feedback'         => ['default' => true,  'entity' => 'knowledge_article'],
         ];
     }
 

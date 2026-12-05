@@ -106,6 +106,18 @@ $translationNamespaces = ['common', 'problem-management'];
         .pm-modal-head { padding: 16px 20px; border-bottom: 1px solid var(--border-soft, #eee); font-size: 1.1rem; font-weight: 600; }
         .pm-modal-body { padding: 20px; }
         .pm-modal-foot { padding: 14px 20px; border-top: 1px solid var(--border-soft, #eee); display: flex; justify-content: flex-end; gap: 10px; }
+        /* GH #513: a resolved problem's open linked tickets, and the Close dialog. */
+        .pm-still-open { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; padding: 10px 12px; border-radius: 8px; background: var(--warning-bg, #fff7e6); color: var(--warning-text, #92400e); font-size: var(--font-size-md, 13px); }
+        .pm-close-intro { margin: 0 0 10px; font-size: var(--font-size-md, 13px); color: var(--text-muted, #555); }
+        .pm-close-list { max-height: 34vh; overflow-y: auto; border: 1px solid var(--border-soft, #eee); border-radius: 8px; margin-bottom: 12px; }
+        .pm-close-row { display: grid; grid-template-columns: auto auto 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--border-soft, #eee); font-size: var(--font-size-md, 13px); }
+        .pm-close-row:last-child { border-bottom: none; }
+        .pm-close-ref { font-weight: 600; white-space: nowrap; }
+        .pm-close-status { color: var(--text-muted, #555); white-space: nowrap; }
+        .pm-close-input { width: 100%; box-sizing: border-box; margin: 4px 0 12px; padding: 8px 10px; border: 1px solid var(--border, #cfd8dc); border-radius: 6px; font: inherit; font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); }
+        .pm-close-email { display: flex; align-items: center; gap: 8px; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
+        .pm-close-fail { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--danger-bg, #fdecea); color: var(--danger-text, #b91c1c); font-size: var(--font-size-md, 13px); }
+        .pm-close-fail ul { margin: 6px 0 0 18px; padding: 0; }
         .pm-form-row { margin-bottom: 14px; }
         .pm-form-row label { display: block; font-size: var(--font-size-md, 13px); font-weight: 600; margin-bottom: 4px; color: var(--text-muted, #374151); }
         .pm-form-row input[type=text], .pm-form-row select, .pm-form-row textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--border, #cfd8dc); border-radius: 6px; font: inherit; }
@@ -248,6 +260,27 @@ $translationNamespaces = ['common', 'problem-management'];
         </div>
     </div>
 
+    <!-- GH #513: close a resolved problem's open linked tickets -->
+    <div class="pm-modal" id="pmCloseModal">
+        <div class="pm-modal-content" style="max-width: 720px;">
+            <div class="pm-modal-head"><?php echo htmlspecialchars(t('problem-management.close.heading')); ?></div>
+            <div class="pm-modal-body">
+                <p class="pm-close-intro"><?php echo htmlspecialchars(t('problem-management.close.intro')); ?></p>
+                <div id="pmCloseList" class="pm-close-list"></div>
+                <label class="pm-field-label" for="pmCloseStatus"><?php echo htmlspecialchars(t('problem-management.close.status')); ?></label>
+                <select id="pmCloseStatus" class="pm-close-input"></select>
+                <label class="pm-field-label" for="pmCloseNote"><?php echo htmlspecialchars(t('problem-management.close.note')); ?></label>
+                <textarea id="pmCloseNote" rows="3" class="pm-close-input"></textarea>
+                <label class="pm-close-email"><input type="checkbox" id="pmCloseEmail"> <?php echo htmlspecialchars(t('problem-management.close.email')); ?></label>
+                <div id="pmCloseResult"></div>
+            </div>
+            <div class="pm-modal-foot">
+                <button class="pm-btn" onclick="document.getElementById('pmCloseModal').classList.remove('active')"><?php echo htmlspecialchars(t('common.cancel')); ?></button>
+                <button class="pm-btn pm-btn-primary" id="pmCloseGo" onclick="pmCloseTicketsGo()"><?php echo htmlspecialchars(t('problem-management.close.button')); ?></button>
+            </div>
+        </div>
+    </div>
+
     <!-- AI suggestions modal -->
     <div class="pm-modal" id="pmSuggestModal">
         <div class="pm-modal-content">
@@ -264,7 +297,7 @@ $translationNamespaces = ['common', 'problem-management'];
     // access: linking a change has only ever needed Problems (api/problem-management/link_change.php).
     window.PM_SHOW_CHANGES = <?php echo moduleIsEnabled(connectToDatabase(), 'changes') ? 'true' : 'false'; ?>; window.PM_BASE = <?php echo json_encode(BASE_URL); ?>;</script>
     <script src="<?php echo BASE_URL; ?>assets/js/project-links.js?v=1"></script>
-    <script src="<?php echo BASE_URL; ?>assets/js/problem-management.js?v=24"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/problem-management.js?v=25"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=87"></script>
 </body>
 </html>

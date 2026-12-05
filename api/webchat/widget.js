@@ -394,6 +394,8 @@
                 if (!d.success) { return; }
                 if ((d.messages || []).length) { hideTyping(); }
                 (d.messages || []).forEach(function (m) { addMessage(m); });
+                // GH #525: once a person has been asked for (or has joined), the offer goes.
+                if (d.handed_off) { hideEscBar(); }
                 if (typeof d.last_id === 'number') { lastId = d.last_id; }
                 if (d.closed && !closed) {
                     closed = true;
