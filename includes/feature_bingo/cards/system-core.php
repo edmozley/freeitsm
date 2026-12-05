@@ -2,6 +2,20 @@
 /** Feature Bingo cards - System core: analysts, teams, roles, module access, security, sign-in (SSO, LDAP, CardDAV), companies, encryption, database verification, date formats, colours, branding and search. See includes/feature_bingo.php for the format. */
 return [
 
+    // ───────────────────────── Talk (voice assistant stage 2) ─────────────────────────
+    [
+        'id'       => 'system.talk',
+        'module'   => 'system',
+        'tier'     => 'extra',
+        'category' => 'ai',
+        'title'    => 'Ask FreeITSM out loud',
+        'what'     => 'System -> Talk: a page where people ask "what is in my queue?", "is anything about to breach?", "what is waiting for my approval?" by voice or by typing, and hear a short answer - read-only, as themselves. Hands-free for the car.',
+        'why'      => 'A manager away from a screen gets the state of the service desk in a sentence, without opening five pages.',
+        'done'     => 'Talk is switched on, on for at least one analyst, and someone has asked it something.',
+        'link'     => 'system/talk/',
+        'check'    => ['all', [['setting', 'talk_enabled', 'eq', '1'], ['rows', 'analysts', 'talk_access = 1 AND is_active = 1'], ['rows', 'talk_usage', 'questions > 0']]],
+    ],
+
     // ───────────────────────── Help assistant ─────────────────────────
     [
         'id'       => 'system.help_assistant',

@@ -34,6 +34,7 @@ try {
             'api_failed_auth_limit'    => [0, 10000],  'api_failed_auth_minutes' => [1, 1440],
             'api_refusal_alert'        => [0, 100000], 'api_refusal_limit' => [0, 100000],
             'api_log_keep_days'        => [1, 3650],
+            'ai_text_reads_per_hour'   => [1, 1000],   // voice assistant stage 2 - includes/ai_untrusted.php
         ];
         $choices = ['api_download_limit_action' => ['refuse', 'suspend'], 'api_new_ip_alert' => ['bell_email', 'bell', 'off'],
                     'api_admin_keys' => ['allow', 'require_ips', 'forbid'], 'api_log_successes' => ['1', '0'], 'api_log_old_rows' => ['delete', 'archive'],

@@ -70,6 +70,9 @@ return [
         // Record this analyst's name with a question the help assistant could not
         // answer - an admin's choice, per analyst, and the analyst is told.
         'help_assistant_named'   => 'TINYINT(1) NOT NULL DEFAULT 0',
+        // Talk (voice assistant stage 2): on for this analyst - nobody until an admin ticks
+        // them under System -> Talk. includes/talk.php.
+        'talk_access'            => 'TINYINT(1) NOT NULL DEFAULT 0',
         // Make this analyst change their password before they can do anything else.
         // Set on the seeded `admin` account, because admin/freeitsm was permanent:
         // there was no column like this and nothing anywhere forced, warned about or
@@ -7675,6 +7678,27 @@ return [
         'article_id'       => 'INT NULL',
         'decided_by_id'    => 'INT NULL',
         'decided_datetime' => 'DATETIME NULL',
+    ],
+    // Talk (voice assistant stage 2): questions asked per person per day - the daily limit, and
+    // what the AI cost. Never the questions themselves (Ed: no transcripts). includes/talk.php
+    'talk_usage' => [
+        'id'         => 'INT NOT NULL AUTO_INCREMENT',
+        'analyst_id' => 'INT NOT NULL',
+        'day'        => 'DATE NOT NULL',
+        'questions'  => 'INT NOT NULL DEFAULT 0',
+        'tokens_in'  => 'INT NOT NULL DEFAULT 0',
+        'tokens_out' => 'INT NOT NULL DEFAULT 0',
+    ],
+    // Voice assistant stage 2: each ticket whose text a door (an MCP key, or a person on the Talk
+    // page) read for an AI - the reading limit and the record. includes/ai_untrusted.php
+    'ai_text_reads' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'door'             => 'VARCHAR(10) NOT NULL',
+        'api_key_id'       => 'INT NULL',
+        'analyst_id'       => 'INT NOT NULL',
+        'ticket_id'        => 'INT NOT NULL',
+        'level'            => 'VARCHAR(10) NOT NULL',
+        'created_datetime' => 'DATETIME NOT NULL',
     ],
     // Learning from web chats, stage 3: the articles web chat's AI was given per answer, closest
     // first - to count hand-offs an article from a chat has saved. includes/webchat/ai.php

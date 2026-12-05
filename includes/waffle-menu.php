@@ -2077,6 +2077,8 @@ function renderHeaderRight($analyst_name, $path_prefix) {
         <?php echo $__tenantSwitcherHtml; ?>
         <?php // The help assistant - nothing unless it is on for the install and this analyst (wiki Help-Assistant-Design).
         try { require_once __DIR__ . '/help_assistant_widget.php'; helpAssistantWidgetRender($GLOBALS['current_module'] ?? null); } catch (Throwable) {} ?>
+        <?php // Talk (voice assistant stage 2) - nothing unless it is on for the install and this analyst.
+        try { require_once __DIR__ . '/talk_widget.php'; talkWidgetRender(); } catch (Throwable) {} ?>
         <?php renderNotificationBell($path_prefix); ?>
         <?php renderWarRoomAlerts($path_prefix); ?>
         <button class="mail-check-btn" id="mailCheckBtn" onclick="triggerMailCheck()" title="<?php echo htmlspecialchars(t('common.account.mail_check')); ?>" style="display:none;">

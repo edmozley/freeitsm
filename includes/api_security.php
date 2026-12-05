@@ -56,6 +56,9 @@ const API_SECURITY_DEFAULTS = [
     'api_log_keep_days'         => '30',          // ... for this many days, then
     'api_log_old_rows'          => 'delete',      // delete | archive (zips in uploads/api-log-archive/, a CSV per day inside)
     'api_log_archive_period'    => 'month',       // one zip per day | week | month - however often the job runs
+    // Voice assistant stage 2 (includes/ai_untrusted.php): tickets whose TEXT one MCP key - or one
+    // person on the Talk page - may read in an hour, so a hijacked AI app cannot read them all.
+    'ai_text_reads_per_hour'    => '30',
 ];
 
 /**

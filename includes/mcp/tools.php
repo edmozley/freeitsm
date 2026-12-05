@@ -450,22 +450,30 @@ function mcpTicketScopeSql(PDO $conn, array $apiKey, string $alias = 't'): array
 function mcpPersonContext(PDO $conn, int $analystId): array
 {
     require_once __DIR__ . '/../../api/v1/lib/auth.php';
-    // ticket_text: FreeITSM's own door, answered by FreeITSM's own AI settings for the person
-    // signed in - the same reading the Tickets AI panel already does for them.
-    return ['analyst_id' => $analystId, 'company_scope' => apiEffectiveCompanyScope($conn, $analystId, null), 'ticket_text' => true];
+    // ticket_text 'messages': FreeITSM's own door, answered by FreeITSM's own AI settings for
+    // the person signed in - the same reading the Tickets AI panel already does for them. The
+    // defences in includes/ai_untrusted.php still apply (cleaned, fenced, limited, recorded).
+    return ['analyst_id' => $analystId, 'company_scope' => apiEffectiveCompanyScope($conn, $analystId, null), 'ticket_text' => 'messages'];
 }
 
 /**
- * May ticket_summary quote the ticket (messages, notes, requester)? A signed-in person's door:
- * yes. An API key: only with mcp.ticket_text, which is off unless ticked.
+ * How much of a ticket ticket_summary may quote - two levels, because nearly all the risk is
+ * in what CUSTOMERS wrote:
+ *   'none'     the header only (subject, status, owner, SLA);
+ *   'notes'    + the requester, the ticket's AI summary and staff notes - mcp.ticket_text;
+ *   'messages' + the messages themselves, customers' emails included - mcp.ticket_messages.
+ * A signed-in person's door (mcpPersonContext) is 'messages'.
  *
- * TRAP: do not default this to yes for keys. The text is written by customers; an AI app that
- * can also run commands or send email can be steered by a sentence planted in a ticket, and keys
- * made before this tool existed must not start receiving it on upgrade.
+ * TRAP: never default a key to more than 'none'. The text is written by customers; an AI app
+ * that can also run commands or send email can be steered by a sentence planted in a ticket,
+ * and keys made before these existed must not start receiving it on upgrade.
  */
-function mcpMayReadTicketText(array $apiKey): bool
+function mcpTicketTextLevel(array $apiKey): string
 {
-    return !empty($apiKey['ticket_text']) || in_array('ticket_text', $apiKey['permissions']['mcp'] ?? [], true);
+    if (in_array($apiKey['ticket_text'] ?? null, ['notes', 'messages'], true)) return $apiKey['ticket_text'];
+    $mcp = $apiKey['permissions']['mcp'] ?? [];
+    if (in_array('ticket_messages', $mcp, true)) return 'messages';
+    return in_array('ticket_text', $mcp, true) ? 'notes' : 'none';
 }
 
 /** "40 minutes", "3 hours", "2 days" since a UTC datetime - spoken, so no dates. */
@@ -615,8 +623,8 @@ function mcpToolTicketSummary(PDO $conn, array $args, int $analystId, array $api
     $id = (int)$t['id'];
     require_once __DIR__ . '/../ticket_sensitivity.php';
     $aiOk = ticketAiAllowed($conn, $id);
-    $full = mcpMayReadTicketText($apiKey);
-    if (!$aiOk || !$full) $t['requester'] = 'someone';   // a confidential ticket's header names nobody either
+    $level = mcpTicketTextLevel($apiKey);
+    if (!$aiOk || $level === 'none') $t['requester'] = 'someone';   // a confidential ticket's header names nobody either
     $sla = mcpSlaLine($conn, $id);
     $out = [sprintf('%s "%s" - %s, %s%s. Owner %s; raised by %s %s ago, last updated %s ago.%s',
         $t['ticket_number'], $t['subject'], $t['priority'] ?? 'no priority', $t['status'] ?? '?', $t['ticket_type'] ? ', ' . $t['ticket_type'] : '',
@@ -626,22 +634,43 @@ function mcpToolTicketSummary(PDO $conn, array $args, int $analystId, array $api
         $out[] = 'It is confidential, so I cannot read its messages to you - open it in Tickets.';
         return implode("\n", $out);
     }
-    if (!$full) {
-        $out[] = 'Its messages are not shared with this app (the API key does not have the MCP "ticket text" permission) - open it in Tickets.';
+    if ($level === 'none') {
+        $out[] = 'Its messages are not shared with this app (the API key does not have the MCP "ticket_text" permission) - open it in Tickets.';
         return implode("\n", $out);
     }
+    // The reading limit and the record (includes/ai_untrusted.php): a hijacked app cannot quietly
+    // read every ticket, and an administrator can see afterwards which ones it read.
+    require_once __DIR__ . '/../ai_untrusted.php';
+    $door = ['api_key_id' => isset($apiKey['id']) ? (int)$apiKey['id'] : null, 'analyst_id' => $analystId];
+    if (!aiTextReadAllowed($conn, $door, $id)) {
+        $out[] = 'I have read as many tickets\' text as I may in an hour (' . aiTextReadLimit($conn) . '). Try again later, or open it in Tickets.';
+        return implode("\n", $out);
+    }
+    aiTextReadRecord($conn, $door, $id, $level);
+
     require_once __DIR__ . '/../ticket_ai.php';
+    $text = '';
     $latest = ticketAiLatestSummary($conn, $id);
+    $behind = 0;
     if ($latest) {
         $behind = ticketAiMessagesSince($conn, $id, $latest['last_email_id'] !== null ? (int)$latest['last_email_id'] : null);
-        $out[] = 'Summary (written ' . mcpAgo((string)$latest['created_at']) . ' ago' . ($behind > 0 ? ", $behind message" . ($behind === 1 ? '' : 's') . ' since' : '') . '):';
-        $out[] = trim((string)$latest['summary']);
-        if ($behind === 0) return implode("\n", $out);
-        $out[] = 'Since then:';
+        $text .= 'Summary (written ' . mcpAgo((string)$latest['created_at']) . ' ago' . ($behind > 0 ? ", $behind message" . ($behind === 1 ? '' : 's') . ' since' : '') . "):\n"
+               . trim((string)$latest['summary']) . "\n\n";
     }
-    $tr = ticketAiTranscript($conn, $id, ['max_messages' => $latest ? min(5, $behind) : 5, 'max_notes' => 3]);
-    $text = trim($tr['text']);
-    $out[] = $text !== '' ? mb_substr($text, 0, 4000) : 'No messages or notes yet.';
+    if ($level === 'messages') {
+        if (!$latest || $behind > 0) {
+            $tr = ticketAiTranscript($conn, $id, ['max_messages' => $latest ? min(5, $behind) : 5, 'max_notes' => 3]);
+            $text .= ($latest ? "Since then:\n" : '') . trim($tr['text']);
+        }
+    } else {
+        // 'notes': staff notes only - never a customer's message.
+        $tr = ticketAiTranscript($conn, $id, ['include_messages' => false, 'max_notes' => 3]);
+        $text .= trim($tr['text']) !== '' ? "Latest staff notes:\n" . trim($tr['text']) : '';
+        $out[] = '(Customers\' messages are not shared with this app - the API key has "ticket_text" but not "ticket_messages".)';
+    }
+    $text = trim($text);
+    // Cleaned and fenced, whoever wrote it: a summary or a note can quote a customer too.
+    $out[] = $text !== '' ? aiUntrustedWrap(mb_substr($text, 0, 4000)) : 'No messages or notes yet.';
     return implode("\n", $out);
 }
 

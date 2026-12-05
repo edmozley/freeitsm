@@ -142,7 +142,7 @@ try {
     ok('my_tickets answers over MCP', str_contains($r['result']['content'][0]['text'] ?? '', "$tag-1"), $r);
     $r = $rpc('tools/call', ['name' => 'ticket_summary', 'arguments' => ['ticket' => "$tag-1"]]);
     $txt = $r['result']['content'][0]['text'] ?? '';
-    ok('a key without "ticket text": the header, but no messages or notes', str_contains($txt, 'VPN down for the sales team') && !str_contains($txt, 'Restarted the VPN') && str_contains($txt, 'ticket text'), $txt);
+    ok('a key without "ticket text": the header, but no messages or notes', str_contains($txt, 'VPN down for the sales team') && !str_contains($txt, 'Restarted the VPN') && str_contains($txt, '"ticket_text" permission'), $txt);
     $conn->prepare('UPDATE api_keys SET permissions = ? WHERE id = ?')->execute([json_encode(['mcp' => ['read', 'ticket_text']]), end($made['keys'])]);
     $r = $rpc('tools/call', ['name' => 'ticket_summary', 'arguments' => ['ticket' => "$tag-1"]]);
     ok('...with it ticked: the note too', str_contains($r['result']['content'][0]['text'] ?? '', 'Restarted the VPN'), $r);

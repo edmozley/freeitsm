@@ -103,6 +103,14 @@ function aiSettingsRegistry(): array
             'default_provider'=> 'anthropic',
             'default_model'   => 'claude-haiku-4-5-20251001',
         ],
+        // Talk (voice assistant stage 2, wiki Voice-Assistant-Design) - its own provider, model
+        // and key, so switching it on changes no module's AI and its cost shows on its own. It
+        // calls tools, several rounds, so a capable model. includes/talk.php.
+        'voice_ai' => [
+            'label'           => 'Talk',
+            'default_provider'=> 'anthropic',
+            'default_model'   => 'claude-sonnet-4-6',
+        ],
         // The help assistant's EMBEDDING model (wiki Help-Assistant-Design, step 4) - its
         // own key so its cost shows on its own. Only OpenAI, Azure OpenAI and an
         // OpenAI-compatible server can embed (AI_EMBEDDING_PROVIDERS); System -> Help

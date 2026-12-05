@@ -147,6 +147,9 @@ function analystReferenceRegistry(): array {
         // chose to record it), and who dealt with it - the question is kept either way.
         ['help_assistant_unanswered', 'analyst_id', 'history'],
         ['help_assistant_unanswered', 'dealt_by', 'history'],
+        // Talk and the AI doors (voice assistant stage 2): what they read and how much they asked.
+        ['ai_text_reads', 'analyst_id', 'history'],
+        ['talk_usage', 'analyst_id', 'history'],
         ['tickets', 'assigned_analyst_id', 'history', "NOT ($openTicket)"],
         ['tickets', 'owner_id', 'history', "NOT ($openTicket)"],
         ['problems', 'assigned_analyst_id', 'history', "status_id IN (SELECT id FROM problem_statuses WHERE is_closed = 1)"],

@@ -1,0 +1,230 @@
+<?php
+/**
+ * Talk - ask FreeITSM anything, by voice or by typing (voice assistant stage 2, Ed's idea;
+ * wiki Voice-Assistant-Design). The page is the conversation; api/talk/ask.php answers with the
+ * shared tools (includes/talk.php). Nothing said is kept by FreeITSM: the conversation lives
+ * here, in the page, and is sent back with each question.
+ *
+ * Speech: the browser's own speech recognition (when System -> Talk allows it) and its own
+ * voices to read answers aloud. Hands-free listens again after each answer - for the car.
+ */
+session_start();
+require_once '../config.php';
+require_once '../includes/functions.php';
+require_once '../includes/i18n.php';
+require_once '../includes/timezone.php';
+require_once '../includes/theme.php';
+require_once '../includes/talk.php';
+I18n::initFromSession();
+Tz::init();
+
+if (!isset($_SESSION['analyst_id'])) {
+    header('Location: ../auth/login.php');
+    exit;
+}
+$path_prefix = '../';
+$translationNamespaces = ['common', 'talk'];
+$conn = connectToDatabase();
+$analystId = (int)$_SESSION['analyst_id'];
+$allowed = talkAllowed($conn, $analystId);
+$speech = $allowed && talkSpeechInput($conn);
+$first = trim(explode(' ', (string)($_SESSION['analyst_name'] ?? ''))[0] ?? '');
+$h = fn(string $k, array $p = []) => htmlspecialchars(t('talk.' . $k, $p));
+?>
+<!DOCTYPE html>
+<html lang="<?php echo htmlspecialchars(I18n::getLocale()); ?>" data-theme="<?php echo htmlspecialchars(Theme::active()); ?>" data-theme-mode="<?php echo htmlspecialchars(Theme::mode()); ?>">
+<head>
+    <link rel="icon" type="image/svg+xml" href="<?php echo defined('BASE_URL') ? BASE_URL : '/'; ?>favicon.svg">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?php echo htmlspecialchars(t('talk.title')); ?> - FreeITSM</title>
+    <link rel="stylesheet" href="../assets/css/theme.css?v=29">
+    <link rel="stylesheet" href="../assets/css/inbox.css?v=97">
+    <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
+    <script src="../assets/js/i18n.js?v=4"></script>
+    <style>
+        body { --accent: var(--talk-accent, #4338ca); --on-accent: var(--talk-on-accent, #fff); }
+        .tk-page { height: calc(100vh - 64px); display: flex; flex-direction: column; max-width: 820px; margin: 0 auto; padding: 16px 20px 12px; box-sizing: border-box; }
+        .tk-intro { font-size: var(--font-size-md, 13px); color: var(--text-muted); line-height: 1.5; margin: 0 0 4px; }
+        .tk-ro { font-size: var(--font-size-sm, 12px); color: var(--text-muted); margin: 0 0 12px; }
+        .tk-log { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 2px 12px; }
+        .tk-msg { max-width: 85%; margin: 8px 0; padding: 10px 14px; border-radius: 14px; font-size: var(--font-size-lg, 14px); line-height: 1.55; white-space: pre-wrap; word-wrap: break-word; }
+        .tk-me { margin-left: auto; background: var(--accent); color: var(--on-accent); border-bottom-right-radius: 4px; }
+        .tk-ai { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 4px; }
+        .tk-ai a { color: var(--accent); font-weight: 600; }
+        .tk-meta { font-size: var(--font-size-xs, 11px); color: var(--text-muted); margin-top: 6px; white-space: normal; }
+        .tk-err { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
+        .tk-wait { color: var(--text-muted); font-style: italic; }
+        .tk-examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
+        .tk-chip { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font-size: var(--font-size-md, 13px); }
+        .tk-chip:hover { border-color: var(--accent); }
+        .tk-compose { display: flex; gap: 10px; align-items: center; padding-top: 10px; border-top: 1px solid var(--border); }
+        .tk-mic { flex: none; width: 64px; height: 64px; border-radius: 50%; border: none; cursor: pointer; background: var(--accent); color: var(--on-accent);
+                  display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
+        .tk-mic.tk-on { background: var(--danger-text); animation: tk-pulse 1.2s ease-in-out infinite; }
+        @keyframes tk-pulse { 50% { transform: scale(1.06); } }
+        @media (prefers-reduced-motion: reduce) { .tk-mic.tk-on { animation: none; } }
+        .tk-input { flex: 1; min-width: 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font-size: var(--font-size-lg, 14px); }
+        .tk-send { padding: 11px 18px; border-radius: 10px; border: none; background: var(--accent); color: var(--on-accent); font-weight: 600; cursor: pointer; font-size: var(--font-size-md, 13px); }
+        .tk-send:disabled { opacity: .5; cursor: progress; }
+        .tk-opts { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin-top: 8px; font-size: var(--font-size-sm, 12px); color: var(--text-muted); }
+        .tk-opts label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
+        .tk-opts button { margin-left: auto; background: none; border: none; color: var(--text-muted); cursor: pointer; text-decoration: underline; font-size: var(--font-size-sm, 12px); }
+        .tk-note { font-size: var(--font-size-xs, 11px); color: var(--text-muted); margin-top: 6px; }
+        .tk-off { margin: 40px auto; max-width: 520px; text-align: center; color: var(--text-muted); font-size: var(--font-size-lg, 14px); }
+        @media (max-width: 600px) { .tk-page { padding: 10px 10px 8px; } .tk-msg { max-width: 92%; } .tk-mic { width: 56px; height: 56px; } }
+    </style>
+</head>
+<body>
+<?php include __DIR__ . '/includes/header.php'; ?>
+<main class="tk-page">
+<?php if (!$allowed): ?>
+    <p class="tk-off"><?php echo $h('not_on'); ?></p>
+<?php else: ?>
+    <p class="tk-intro"><?php echo $h('intro'); ?></p>
+    <p class="tk-ro"><?php echo $h('readonly'); ?></p>
+    <div class="tk-log" id="tkLog" aria-live="polite">
+        <div class="tk-msg tk-ai"><?php echo $h('greeting', ['name' => $first !== '' ? $first : t('talk.title')]); ?></div>
+        <div class="tk-examples" id="tkExamples">
+            <?php for ($i = 1; $i <= 4; $i++): ?><button type="button" class="tk-chip" data-ask="<?php echo $h('example' . $i); ?>"><?php echo $h('example' . $i); ?></button><?php endfor; ?>
+        </div>
+    </div>
+    <div class="tk-compose">
+        <?php if ($speech): ?>
+        <button type="button" class="tk-mic" id="tkMic" title="<?php echo $h('speak'); ?>" aria-label="<?php echo $h('speak'); ?>">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
+        </button>
+        <?php endif; ?>
+        <input type="text" class="tk-input" id="tkInput" placeholder="<?php echo $h('placeholder'); ?>" aria-label="<?php echo $h('placeholder'); ?>" maxlength="2000" autocomplete="off">
+        <button type="button" class="tk-send" id="tkSend"><?php echo $h('send'); ?></button>
+    </div>
+    <div class="tk-opts">
+        <label><input type="checkbox" id="tkAloud"> <?php echo $h('read_aloud'); ?></label>
+        <?php if ($speech): ?><label><input type="checkbox" id="tkHands"> <?php echo $h('hands_free'); ?></label><?php endif; ?>
+        <button type="button" id="tkClear"><?php echo $h('clear'); ?></button>
+    </div>
+    <?php if ($speech): ?><p class="tk-note" id="tkSpeechNote"><?php echo $h('speech_note'); ?></p><?php endif; ?>
+<?php endif; ?>
+</main>
+<?php if ($allowed): ?>
+<script>
+(function () {
+    const API = '<?php echo BASE_URL; ?>api/talk/ask.php';
+    const TICKET_URL = '<?php echo BASE_URL; ?>tickets/?ticket_id=';
+    const tk = (k, p) => t('talk.' + k, p);
+    const log = document.getElementById('tkLog'), input = document.getElementById('tkInput'), send = document.getElementById('tkSend');
+    const aloud = document.getElementById('tkAloud'), hands = document.getElementById('tkHands'), mic = document.getElementById('tkMic');
+    let history = [];      // the conversation - in this page only; FreeITSM keeps no transcript
+    let busy = false;
+
+    // Personal choices, remembered in this browser only.
+    aloud.checked = localStorage.getItem('talk.aloud') === '1';
+    aloud.addEventListener('change', () => { localStorage.setItem('talk.aloud', aloud.checked ? '1' : '0'); if (!aloud.checked) speechSynthesis.cancel(); });
+    if (hands) {
+        hands.checked = localStorage.getItem('talk.hands') === '1';
+        hands.addEventListener('change', () => { localStorage.setItem('talk.hands', hands.checked ? '1' : '0'); if (hands.checked) { aloud.checked = true; localStorage.setItem('talk.aloud', '1'); } });
+    }
+
+    const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    function add(cls, html) {
+        const d = document.createElement('div');
+        d.className = 'tk-msg ' + cls;
+        d.innerHTML = html;
+        log.appendChild(d);
+        log.scrollTop = log.scrollHeight;
+        return d;
+    }
+    // The answer as text, with the tickets it names (ones this person may open) as links by id.
+    function answerHtml(text, tickets) {
+        let html = esc(text);
+        (tickets || []).forEach(tc => {
+            const n = esc(tc.number).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+            html = html.replace(new RegExp('\\b' + n + '\\b', 'g'), '<a href="' + TICKET_URL + encodeURIComponent(tc.id) + '" target="_blank" rel="noopener">' + esc(tc.number) + '</a>');
+        });
+        return html;
+    }
+
+    async function ask(q) {
+        q = (q || '').trim();
+        if (!q || busy) return;
+        busy = true; send.disabled = true;
+        const ex = document.getElementById('tkExamples'); if (ex) ex.remove();
+        add('tk-me', esc(q));
+        const wait = add('tk-ai tk-wait', esc(tk('thinking')));
+        input.value = '';
+        try {
+            const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ question: q, history }) });
+            const d = await r.json();
+            wait.remove();
+            if (!d.success) { add('tk-ai tk-err', esc(d.error || tk('error'))); speak(d.error || tk('error')); return; }
+            const names = (d.tools || []).map(n => { const k = 'talk.tool.' + n, v = t(k); return v === k ? n : v; });
+            add('tk-ai', answerHtml(d.answer, d.tickets) + (names.length ? '<div class="tk-meta">' + esc(tk('checked', { tools: names.join(', ') })) + '</div>' : ''));
+            history.push({ role: 'user', content: q }, { role: 'assistant', content: d.answer });
+            history = history.slice(-20);
+            speak(d.answer);
+        } catch (e) {
+            wait.remove();
+            add('tk-ai tk-err', esc(tk('error')));
+        } finally {
+            busy = false; send.disabled = false;
+            if (!mic) input.focus();
+        }
+    }
+
+    /* Reading aloud: the browser's own voices, nothing sent anywhere. Hands-free listens
+       again when it has finished speaking. */
+    function speak(text) {
+        if (!aloud.checked || !('speechSynthesis' in window)) { if (hands && hands.checked) listen(); return; }
+        speechSynthesis.cancel();
+        const u = new SpeechSynthesisUtterance(text);
+        u.lang = document.documentElement.lang || 'en';
+        u.onend = () => { if (hands && hands.checked) listen(); };
+        speechSynthesis.speak(u);
+    }
+
+    /* Listening: the browser's speech recognition (System -> Talk can switch the button off). */
+    const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let rec = null, listening = false;
+    function listen() {
+        if (!mic || listening || busy) return;
+        if (!SR) { add('tk-ai tk-err', esc(tk('no_speech'))); return; }
+        speechSynthesis.cancel();
+        rec = new SR();
+        rec.lang = navigator.language && navigator.language.toLowerCase().startsWith((document.documentElement.lang || 'en').toLowerCase()) ? navigator.language : (document.documentElement.lang || 'en');
+        rec.interimResults = true;
+        rec.continuous = false;
+        let final = '';
+        rec.onstart = () => { listening = true; mic.classList.add('tk-on'); mic.title = tk('stop'); input.placeholder = tk('listening'); };
+        rec.onresult = e => {
+            let interim = '';
+            for (let i = e.resultIndex; i < e.results.length; i++) {
+                if (e.results[i].isFinal) final += e.results[i][0].transcript; else interim += e.results[i][0].transcript;
+            }
+            input.value = (final + interim).trim();
+        };
+        rec.onerror = e => {
+            if (e.error === 'not-allowed' || e.error === 'service-not-allowed') { if (hands) hands.checked = false; add('tk-ai tk-err', esc(tk('mic_blocked'))); }
+        };
+        rec.onend = () => {
+            listening = false; mic.classList.remove('tk-on'); mic.title = tk('speak'); input.placeholder = tk('placeholder');
+            if (final.trim()) ask(final);
+        };
+        rec.start();
+    }
+    if (mic) {
+        if (!SR) { mic.disabled = true; mic.title = tk('no_speech'); }
+        mic.addEventListener('click', () => { if (listening && rec) rec.stop(); else listen(); });
+    }
+
+    send.addEventListener('click', () => ask(input.value));
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); ask(input.value); } });
+    log.addEventListener('click', e => { const c = e.target.closest('[data-ask]'); if (c) ask(c.dataset.ask); });
+    document.getElementById('tkClear').addEventListener('click', () => {
+        history = []; speechSynthesis.cancel();
+        [...log.querySelectorAll('.tk-msg')].slice(1).forEach(m => m.remove());
+    });
+})();
+</script>
+<?php endif; ?>
+</body>
+</html>

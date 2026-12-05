@@ -1,0 +1,12 @@
+/* Talk's header button (includes/talk_widget.php) - the help assistant's button, as a link.
+   Theme tokens only: the header's own text colour, dimmed, and a tint of it on hover. */
+.tk-launch {
+    color: var(--on-accent); opacity: .75; text-decoration: none;
+    width: 32px; height: 32px; border-radius: 50%; margin-right: 6px;
+    display: flex; align-items: center; justify-content: center;
+    transition: opacity .15s, background .15s;
+}
+.tk-launch:hover, .tk-launch.tk-launch-on { opacity: 1; background: color-mix(in srgb, var(--on-accent) 14%, transparent); }
+@media (max-width: 768px) {
+    .tk-launch { margin-right: 2px; }
+}

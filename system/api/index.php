@@ -335,6 +335,12 @@ $mcpUrl = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . BASE_URL . 
                         <div class="form-field"><label for="tp_api_failed_auth_minutes"><?php echo htmlspecialchars(t('system.api.tp_failed_minutes')); ?></label><input type="number" min="1" id="tp_api_failed_auth_minutes"></div>
                     </div>
                 </div>
+                <?php /* Voice assistant stage 2: the reading limit on ticket text (includes/ai_untrusted.php). */ ?>
+                <div class="tp-section">
+                    <h4><?php echo htmlspecialchars(t('system.api.tp_text_reads')); ?></h4>
+                    <p><?php echo htmlspecialchars(t('system.api.tp_text_reads_desc')); ?></p>
+                    <div class="form-field" style="max-width:360px;"><label for="tp_ai_text_reads_per_hour"><?php echo htmlspecialchars(t('system.api.tp_text_reads_limit')); ?></label><input type="number" min="1" max="1000" id="tp_ai_text_reads_per_hour"></div>
+                </div>
                 <div class="tp-section">
                     <h4><?php echo htmlspecialchars(t('system.api.tp_admin')); ?></h4>
                     <p><?php echo htmlspecialchars(t('system.api.tp_admin_desc')); ?></p>
@@ -466,6 +472,7 @@ $mcpUrl = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . BASE_URL . 
                             <li><?php echo htmlspecialchars(t('system.api.tt_warn_if2')); ?></li>
                             <li><?php echo htmlspecialchars(t('system.api.tt_warn_if3')); ?></li>
                         </ul>
+                        <p><?php echo htmlspecialchars(t('system.api.tt_warn_defences')); ?></p>
                     </div>
                 </div>
 
@@ -623,7 +630,7 @@ $mcpUrl = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . BASE_URL . 
                 const checked = selected && selected[resource] && selected[resource].includes(action) ? 'checked' : '';
                 // GH #287: downloading documents is never ticked by Select all. Nor is the MCP server's
                 // ticket_text (voice assistant stage 1): customer-written text reaching an AI app.
-                const sensitive = (resource === 'documents' && action === 'download') || (resource === 'mcp' && action === 'ticket_text');
+                const sensitive = (resource === 'documents' && action === 'download') || (resource === 'mcp' && (action === 'ticket_text' || action === 'ticket_messages'));
                 return `<label class="perm-action${sensitive ? ' sensitive' : ''}" title="${esc(desc + (sensitive && resource === 'documents' ? ' - ' + ap('sensitive') : ''))}">
                     <input type="checkbox" data-resource="${esc(resource)}" data-action="${esc(action)}"${sensitive ? ' data-sensitive="1"' : ''} ${checked}> ${esc(action)}
                 </label>`;
@@ -633,11 +640,11 @@ $mcpUrl = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . BASE_URL . 
         ticketTextWarn();
     }
 
-    /* The warning under the matrix, shown whenever MCP ticket_text is ticked - on a new key the
+    /* The warning under the matrix, shown whenever MCP ticket_text or ticket_messages is ticked - on a new key the
        moment it is ticked, on an existing key as soon as Edit opens. */
     function ticketTextWarn() {
-        const cb = document.querySelector('#permMatrix input[data-resource="mcp"][data-action="ticket_text"]');
-        document.getElementById('permTicketTextWarn').style.display = cb && cb.checked ? '' : 'none';
+        const on = [...document.querySelectorAll('#permMatrix input[data-resource="mcp"]')].some(cb => cb.checked && cb.dataset.action !== 'read');
+        document.getElementById('permTicketTextWarn').style.display = on ? '' : 'none';
     }
     document.getElementById('permMatrix').addEventListener('change', ticketTextWarn);
 
@@ -807,7 +814,7 @@ $mcpUrl = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . BASE_URL . 
 
     // ---- GH #287: tabs and Threat protection ----
     document.getElementById('fHoursOn').addEventListener('change', e => { document.getElementById('fHoursBox').style.display = e.target.checked ? '' : 'none'; });
-    const TP_KEYS = ['api_admin_keys','api_download_alert_files','api_download_alert_mb','api_download_limit_files','api_download_limit_mb','api_download_limit_action','api_refusal_alert','api_refusal_limit','api_failed_auth_limit','api_failed_auth_minutes','api_new_ip_alert'];
+    const TP_KEYS = ['api_admin_keys','api_download_alert_files','api_download_alert_mb','api_download_limit_files','api_download_limit_mb','api_download_limit_action','api_refusal_alert','api_refusal_limit','api_failed_auth_limit','api_failed_auth_minutes','api_new_ip_alert','ai_text_reads_per_hour'];
     const TP_EVENTS = ['download_alert','download_limit','key_suspended','refused','ip_refused','outside_hours','admin_key_refused','new_ip','auth_failed','address_blocked','alert_not_emailed'];
     let tpPage = 1, tpLoaded = false, acPage = 1, acLoaded = false;
     const AC_KEYS = ['api_log_successes', 'api_log_keep_days', 'api_log_old_rows', 'api_log_archive_period'];
