@@ -727,15 +727,9 @@ return [
         'modal_save' => 'Lagre',
         'delete_confirm' => 'Slette "{name}"?',
         'delete_section_confirm' => 'Slette "{name}"?',
-        'delete_section_fields_one' => 'Slette "{name}"?
-
-1 felt vert uplassert og vil ikkje visast på endringsskjemaet før du dreg det inn i ein annan seksjon.',
-        'delete_section_fields_many' => 'Slette "{name}"?
-
-{count} felt vert uplasserte og vil ikkje visast på endringsskjemaet før du dreg dei inn i ein annan seksjon.',
-        'delete_section_fields' => 'Slette "{name}"?
-
-{count} felt{plural} blir uplassert og kjem ikkje fram i endringsskjemaet før du dreg {them} inn i ein annan seksjon.',
+        'delete_section_fields_one' => "Slette \"{name}\"?\n\n1 felt vert uplassert og vil ikkje visast på endringsskjemaet før du dreg det inn i ein annan seksjon.",
+        'delete_section_fields_many' => "Slette \"{name}\"?\n\n{count} felt vert uplasserte og vil ikkje visast på endringsskjemaet før du dreg dei inn i ein annan seksjon.",
+        'delete_section_fields' => "Slette \"{name}\"?\n\n{count} felt{plural} blir uplassert og kjem ikkje fram i endringsskjemaet før du dreg {them} inn i ein annan seksjon.",
     ],
     'toast' => [
         'change_saved' => 'Endringa er lagra',

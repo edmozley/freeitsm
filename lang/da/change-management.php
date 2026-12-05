@@ -727,12 +727,8 @@ return [
         'modal_save' => 'Gem',
         'delete_confirm' => 'Slet "{name}"?',
         'delete_section_confirm' => 'Slet "{name}"?',
-        'delete_section_fields_one' => 'Slet "{name}"?
-
-1 felt bliver ikke-placeret og vises ikke på ændringsformularen, før du trækker det ind i en anden sektion.',
-        'delete_section_fields_many' => 'Slet "{name}"?
-
-{count} felter bliver ikke-placerede og vises ikke på ændringsformularen, før du trækker dem ind i en anden sektion.',
+        'delete_section_fields_one' => "Slet \"{name}\"?\n\n1 felt bliver ikke-placeret og vises ikke på ændringsformularen, før du trækker det ind i en anden sektion.",
+        'delete_section_fields_many' => "Slet \"{name}\"?\n\n{count} felter bliver ikke-placerede og vises ikke på ændringsformularen, før du trækker dem ind i en anden sektion.",
     ],
     'toast' => [
         'change_saved' => 'Ændring gemt',

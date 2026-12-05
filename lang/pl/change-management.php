@@ -727,15 +727,9 @@ return [
         'modal_save' => 'Zapisz',
         'delete_confirm' => 'Usunąć „{name}”?',
         'delete_section_confirm' => 'Usunąć „{name}”?',
-        'delete_section_fields_one' => 'Usunąć „{name}”?
-
-1 pole stanie się nieprzypisane i nie pojawi się na formularzu zmiany, dopóki nie przeciągniesz go do innej sekcji.',
-        'delete_section_fields_many' => 'Usunąć „{name}”?
-
-{count} pól stanie się nieprzypisanych i nie pojawi się na formularzu zmiany, dopóki nie przeciągniesz ich do innej sekcji.',
-        'delete_section_fields' => 'Usunąć "{name}"?
-
-{count} pól{plural} stanie się nieprzypisanych i nie pojawi się na formularzu zmiany, dopóki nie przeciągniesz {them} do innej sekcji.',
+        'delete_section_fields_one' => "Usunąć „{name}”?\n\n1 pole stanie się nieprzypisane i nie pojawi się na formularzu zmiany, dopóki nie przeciągniesz go do innej sekcji.",
+        'delete_section_fields_many' => "Usunąć „{name}”?\n\n{count} pól stanie się nieprzypisanych i nie pojawi się na formularzu zmiany, dopóki nie przeciągniesz ich do innej sekcji.",
+        'delete_section_fields' => "Usunąć \"{name}\"?\n\n{count} pól{plural} stanie się nieprzypisanych i nie pojawi się na formularzu zmiany, dopóki nie przeciągniesz {them} do innej sekcji.",
     ],
     'toast' => [
         'change_saved' => 'Zmiana zapisana pomyślnie',

@@ -727,15 +727,9 @@ return [
         'modal_save' => 'Salvar',
         'delete_confirm' => 'Excluir "{name}"?',
         'delete_section_confirm' => 'Excluir "{name}"?',
-        'delete_section_fields_one' => 'Excluir "{name}"?
-
-1 campo ficará sem seção e não aparecerá no formulário de mudança até que você o arraste para outra seção.',
-        'delete_section_fields_many' => 'Excluir "{name}"?
-
-{count} campos ficarão sem seção e não aparecerão no formulário de mudança até que você os arraste para outra seção.',
-        'delete_section_fields' => 'Excluir "{name}"?
-
-{count} campo{plural} ficará sem posição e não aparecerá no formulário de mudança até que você o{them} arraste para outra seção.',
+        'delete_section_fields_one' => "Excluir \"{name}\"?\n\n1 campo ficará sem seção e não aparecerá no formulário de mudança até que você o arraste para outra seção.",
+        'delete_section_fields_many' => "Excluir \"{name}\"?\n\n{count} campos ficarão sem seção e não aparecerão no formulário de mudança até que você os arraste para outra seção.",
+        'delete_section_fields' => "Excluir \"{name}\"?\n\n{count} campo{plural} ficará sem posição e não aparecerá no formulário de mudança até que você o{them} arraste para outra seção.",
     ],
     'toast' => [
         'change_saved' => 'Mudança salva com sucesso',

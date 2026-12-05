@@ -727,15 +727,9 @@ return [
         'modal_save' => 'Simpan',
         'delete_confirm' => 'Hapus "{name}"?',
         'delete_section_confirm' => 'Hapus "{name}"?',
-        'delete_section_fields_one' => 'Hapus "{name}"?
-
-1 bidang akan tidak ditempatkan dan tidak muncul pada formulir perubahan sampai Anda menyeretnya ke bagian lain.',
-        'delete_section_fields_many' => 'Hapus "{name}"?
-
-{count} bidang akan tidak ditempatkan dan tidak muncul pada formulir perubahan sampai Anda menyeretnya ke bagian lain.',
-        'delete_section_fields' => 'Hapus "{name}"?
-
-{count} bidang{plural} akan menjadi tidak ditempatkan dan tidak akan muncul pada formulir perubahan sampai Anda menyeret {them} ke bagian lain.',
+        'delete_section_fields_one' => "Hapus \"{name}\"?\n\n1 bidang akan tidak ditempatkan dan tidak muncul pada formulir perubahan sampai Anda menyeretnya ke bagian lain.",
+        'delete_section_fields_many' => "Hapus \"{name}\"?\n\n{count} bidang akan tidak ditempatkan dan tidak muncul pada formulir perubahan sampai Anda menyeretnya ke bagian lain.",
+        'delete_section_fields' => "Hapus \"{name}\"?\n\n{count} bidang{plural} akan menjadi tidak ditempatkan dan tidak akan muncul pada formulir perubahan sampai Anda menyeret {them} ke bagian lain.",
     ],
     'toast' => [
         'change_saved' => 'Perubahan berhasil disimpan',

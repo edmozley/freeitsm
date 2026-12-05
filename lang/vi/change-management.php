@@ -727,12 +727,8 @@ return [
         'modal_save' => 'Lưu',
         'delete_confirm' => 'Xóa "{name}"?',
         'delete_section_confirm' => 'Xóa "{name}"?',
-        'delete_section_fields_one' => 'Xóa "{name}"?
-
-1 trường sẽ trở thành chưa được xếp và sẽ không xuất hiện trên biểu mẫu thay đổi cho đến khi bạn kéo nó vào một phần khác.',
-        'delete_section_fields_many' => 'Xóa "{name}"?
-
-{count} trường sẽ trở thành chưa được xếp và sẽ không xuất hiện trên biểu mẫu thay đổi cho đến khi bạn kéo chúng vào một phần khác.',
+        'delete_section_fields_one' => "Xóa \"{name}\"?\n\n1 trường sẽ trở thành chưa được xếp và sẽ không xuất hiện trên biểu mẫu thay đổi cho đến khi bạn kéo nó vào một phần khác.",
+        'delete_section_fields_many' => "Xóa \"{name}\"?\n\n{count} trường sẽ trở thành chưa được xếp và sẽ không xuất hiện trên biểu mẫu thay đổi cho đến khi bạn kéo chúng vào một phần khác.",
     ],
     'toast' => [
         'change_saved' => 'Đã lưu thay đổi thành công',

@@ -727,15 +727,9 @@ return [
         'modal_save' => 'Salva',
         'delete_confirm' => 'Eliminare "{name}"?',
         'delete_section_confirm' => 'Eliminare "{name}"?',
-        'delete_section_fields_one' => 'Eliminare "{name}"?
-
-1 campo diventerà non posizionato e non apparirà nel modulo del cambiamento finché non lo trascini in un\'altra sezione.',
-        'delete_section_fields_many' => 'Eliminare "{name}"?
-
-{count} campi diventeranno non posizionati e non appariranno nel modulo del cambiamento finché non li trascini in un\'altra sezione.',
-        'delete_section_fields' => 'Eliminare "{name}"?
-
-{count} campo{plural} diventerà non posizionato e non apparirà nel modulo del cambiamento finché non lo trascini in un\\\'altra sezione.',
+        'delete_section_fields_one' => "Eliminare \"{name}\"?\n\n1 campo diventerà non posizionato e non apparirà nel modulo del cambiamento finché non lo trascini in un'altra sezione.",
+        'delete_section_fields_many' => "Eliminare \"{name}\"?\n\n{count} campi diventeranno non posizionati e non appariranno nel modulo del cambiamento finché non li trascini in un'altra sezione.",
+        'delete_section_fields' => "Eliminare \"{name}\"?\n\n{count} campo{plural} diventerà non posizionato e non apparirà nel modulo del cambiamento finché non lo trascini in un\\'altra sezione.",
     ],
     'toast' => [
         'change_saved' => 'Cambiamento salvato correttamente',

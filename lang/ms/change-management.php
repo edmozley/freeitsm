@@ -727,15 +727,9 @@ return [
         'modal_save' => 'Simpan',
         'delete_confirm' => 'Padam "{name}"?',
         'delete_section_confirm' => 'Padam "{name}"?',
-        'delete_section_fields_one' => 'Padam "{name}"?
-
-1 medan akan menjadi tidak ditempatkan dan tidak akan muncul pada borang perubahan sehingga anda seretnya ke seksyen lain.',
-        'delete_section_fields_many' => 'Padam "{name}"?
-
-{count} medan akan menjadi tidak ditempatkan dan tidak akan muncul pada borang perubahan sehingga anda menyeretnya ke seksyen lain.',
-        'delete_section_fields' => 'Padam "{name}"?
-
-{count} medan{plural} akan menjadi tidak diletakkan dan tidak akan muncul pada borang perubahan sehingga anda menyeret {them} ke bahagian lain.',
+        'delete_section_fields_one' => "Padam \"{name}\"?\n\n1 medan akan menjadi tidak ditempatkan dan tidak akan muncul pada borang perubahan sehingga anda seretnya ke seksyen lain.",
+        'delete_section_fields_many' => "Padam \"{name}\"?\n\n{count} medan akan menjadi tidak ditempatkan dan tidak akan muncul pada borang perubahan sehingga anda menyeretnya ke seksyen lain.",
+        'delete_section_fields' => "Padam \"{name}\"?\n\n{count} medan{plural} akan menjadi tidak diletakkan dan tidak akan muncul pada borang perubahan sehingga anda menyeret {them} ke bahagian lain.",
     ],
     'toast' => [
         'change_saved' => 'Perubahan berjaya disimpan',

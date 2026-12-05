@@ -727,12 +727,8 @@ return [
         'modal_save' => '저장',
         'delete_confirm' => '"{name}"을(를) 삭제하시겠습니까?',
         'delete_section_confirm' => '"{name}"을(를) 삭제하시겠습니까?',
-        'delete_section_fields_one' => '"{name}"을(를) 삭제하시겠습니까?
-
-필드 1개가 배치되지 않은 상태가 되어, 다른 섹션으로 끌어 놓기 전까지 변경 양식에 나타나지 않습니다.',
-        'delete_section_fields_many' => '"{name}"을(를) 삭제하시겠습니까?
-
-필드 {count}개가 배치되지 않은 상태가 되어, 다른 섹션으로 끌어 놓기 전까지 변경 양식에 나타나지 않습니다.',
+        'delete_section_fields_one' => "\"{name}\"을(를) 삭제하시겠습니까?\n\n필드 1개가 배치되지 않은 상태가 되어, 다른 섹션으로 끌어 놓기 전까지 변경 양식에 나타나지 않습니다.",
+        'delete_section_fields_many' => "\"{name}\"을(를) 삭제하시겠습니까?\n\n필드 {count}개가 배치되지 않은 상태가 되어, 다른 섹션으로 끌어 놓기 전까지 변경 양식에 나타나지 않습니다.",
     ],
     'toast' => [
         'change_saved' => '변경이 저장되었습니다',

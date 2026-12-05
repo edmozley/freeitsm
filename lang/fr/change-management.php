@@ -727,15 +727,9 @@ return [
         'modal_save' => 'Enregistrer',
         'delete_confirm' => 'Supprimer « {name} » ?',
         'delete_section_confirm' => 'Supprimer « {name} » ?',
-        'delete_section_fields_one' => 'Supprimer « {name} » ?
-
-1 champ deviendra non placé et n\'apparaîtra plus sur le formulaire de changement tant que vous ne l\'aurez pas glissé dans une autre section.',
-        'delete_section_fields_many' => 'Supprimer « {name} » ?
-
-{count} champs deviendront non placés et n\'apparaîtront plus sur le formulaire de changement tant que vous ne les aurez pas glissés dans une autre section.',
-        'delete_section_fields' => 'Supprimer « {name} » ?
-
-{count} champ{plural} deviendra non placé et n\'apparaîtra pas sur le formulaire de changement tant que vous ne l\'aurez pas glissé dans une autre section.',
+        'delete_section_fields_one' => "Supprimer « {name} » ?\n\n1 champ deviendra non placé et n'apparaîtra plus sur le formulaire de changement tant que vous ne l'aurez pas glissé dans une autre section.",
+        'delete_section_fields_many' => "Supprimer « {name} » ?\n\n{count} champs deviendront non placés et n'apparaîtront plus sur le formulaire de changement tant que vous ne les aurez pas glissés dans une autre section.",
+        'delete_section_fields' => "Supprimer « {name} » ?\n\n{count} champ{plural} deviendra non placé et n'apparaîtra pas sur le formulaire de changement tant que vous ne l'aurez pas glissé dans une autre section.",
     ],
     'toast' => [
         'change_saved' => 'Changement enregistré avec succès',

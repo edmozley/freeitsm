@@ -727,15 +727,9 @@ return [
         'modal_save' => 'Opslaan',
         'delete_confirm' => '"{name}" verwijderen?',
         'delete_section_confirm' => '"{name}" verwijderen?',
-        'delete_section_fields_one' => '"{name}" verwijderen?
-
-1 veld wordt niet-geplaatst en verschijnt niet op het wijzigingsformulier totdat je het naar een andere sectie sleept.',
-        'delete_section_fields_many' => '"{name}" verwijderen?
-
-{count} velden worden niet-geplaatst en verschijnen niet op het wijzigingsformulier totdat je ze naar een andere sectie sleept.',
-        'delete_section_fields' => '"{name}" verwijderen?
-
-{count} veld{plural} wordt niet-geplaatst en verschijnt niet op het wijzigingsformulier totdat u {them} naar een andere sectie sleept.',
+        'delete_section_fields_one' => "\"{name}\" verwijderen?\n\n1 veld wordt niet-geplaatst en verschijnt niet op het wijzigingsformulier totdat je het naar een andere sectie sleept.",
+        'delete_section_fields_many' => "\"{name}\" verwijderen?\n\n{count} velden worden niet-geplaatst en verschijnen niet op het wijzigingsformulier totdat je ze naar een andere sectie sleept.",
+        'delete_section_fields' => "\"{name}\" verwijderen?\n\n{count} veld{plural} wordt niet-geplaatst en verschijnt niet op het wijzigingsformulier totdat u {them} naar een andere sectie sleept.",
     ],
     'toast' => [
         'change_saved' => 'Wijziging succesvol opgeslagen',

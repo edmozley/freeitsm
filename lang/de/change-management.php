@@ -727,12 +727,8 @@ return [
         'modal_save' => 'Speichern',
         'delete_confirm' => '"{name}" löschen?',
         'delete_section_confirm' => '"{name}" löschen?',
-        'delete_section_fields_one' => '„{name}“ löschen?
-
-1 Feld wird nicht mehr zugeordnet sein und erscheint erst wieder im Änderungsformular, wenn Sie es in einen anderen Abschnitt ziehen.',
-        'delete_section_fields_many' => '„{name}“ löschen?
-
-{count} Felder werden nicht mehr zugeordnet sein und erscheinen erst wieder im Änderungsformular, wenn Sie sie in einen anderen Abschnitt ziehen.',
+        'delete_section_fields_one' => "„{name}“ löschen?\n\n1 Feld wird nicht mehr zugeordnet sein und erscheint erst wieder im Änderungsformular, wenn Sie es in einen anderen Abschnitt ziehen.",
+        'delete_section_fields_many' => "„{name}“ löschen?\n\n{count} Felder werden nicht mehr zugeordnet sein und erscheinen erst wieder im Änderungsformular, wenn Sie sie in einen anderen Abschnitt ziehen.",
     ],
     'toast' => [
         'change_saved' => 'Change erfolgreich gespeichert',

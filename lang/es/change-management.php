@@ -727,12 +727,8 @@ return [
         'modal_save' => 'Guardar',
         'delete_confirm' => '¿Eliminar "{name}"?',
         'delete_section_confirm' => '¿Eliminar "{name}"?',
-        'delete_section_fields_one' => '¿Eliminar «{name}»?
-
-1 campo quedará sin ubicar y no aparecerá en el formulario de cambio hasta que lo arrastre a otra sección.',
-        'delete_section_fields_many' => '¿Eliminar «{name}»?
-
-{count} campos quedarán sin ubicar y no aparecerán en el formulario de cambio hasta que los arrastre a otra sección.',
+        'delete_section_fields_one' => "¿Eliminar «{name}»?\n\n1 campo quedará sin ubicar y no aparecerá en el formulario de cambio hasta que lo arrastre a otra sección.",
+        'delete_section_fields_many' => "¿Eliminar «{name}»?\n\n{count} campos quedarán sin ubicar y no aparecerán en el formulario de cambio hasta que los arrastre a otra sección.",
     ],
     'toast' => [
         'change_saved' => 'Cambio guardado correctamente',

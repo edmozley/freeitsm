@@ -727,15 +727,9 @@ return [
         'modal_save' => 'Stoor',
         'delete_confirm' => 'Skrap "{name}"?',
         'delete_section_confirm' => 'Skrap "{name}"?',
-        'delete_section_fields_one' => 'Skrap "{name}"?
-
-1 veld sal ongeplaas raak en sal nie op die veranderingsvorm verskyn totdat jy dit na \'n ander afdeling sleep nie.',
-        'delete_section_fields_many' => 'Skrap "{name}"?
-
-{count} velde sal ongeplaas raak en sal nie op die veranderingsvorm verskyn totdat jy hulle na \'n ander afdeling sleep nie.',
-        'delete_section_fields' => 'Skrap "{name}"?
-
-{count} veld{plural} sal ongeplaas word en sal nie op die veranderingsvorm verskyn nie totdat jy {them} in \\\'n ander afdeling sleep.',
+        'delete_section_fields_one' => "Skrap \"{name}\"?\n\n1 veld sal ongeplaas raak en sal nie op die veranderingsvorm verskyn totdat jy dit na 'n ander afdeling sleep nie.",
+        'delete_section_fields_many' => "Skrap \"{name}\"?\n\n{count} velde sal ongeplaas raak en sal nie op die veranderingsvorm verskyn totdat jy hulle na 'n ander afdeling sleep nie.",
+        'delete_section_fields' => "Skrap \"{name}\"?\n\n{count} veld{plural} sal ongeplaas word en sal nie op die veranderingsvorm verskyn nie totdat jy {them} in \\'n ander afdeling sleep.",
     ],
     'toast' => [
         'change_saved' => 'Verandering suksesvol gestoor',
