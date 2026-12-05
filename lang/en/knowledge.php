@@ -629,8 +629,7 @@ return [
         // GH #525
         'ai_rules_heading'     => 'Rules the assistant must follow',
         'ai_rules_label'       => 'Your rules, one per line',
-        'ai_rules_placeholder' => "Never suggest installing or uninstalling software - offer to put the person through to the service desk instead.
-Do not ask for passwords.",
+        'ai_rules_placeholder' => 'Never suggest installing or uninstalling software - offer to put the person through to the service desk instead.',
         'ai_rules_help'        => 'Added to every answer the Knowledge AI gives - the web chat assistant and Ask AI - and they win over anything else it is told. Leave it empty for none. Rules ask the AI; they cannot force it - the web chat limit on answers and the hand-off to a person are enforced in the code itself.',
         'ai_rules_saved'       => 'Rules saved',
         'ai_anthropic_key'  => 'Anthropic API key',
