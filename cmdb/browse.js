@@ -110,6 +110,9 @@ function stateQuery(forApi) {
     if (search) q.set('search', search);
     filters.forEach(f => q.append(forApi ? 'f[]' : 'f', f.pid + '~' + f.op + '~' + (f.value ?? '')));
     if (columns.length) q.set('cols', columns.join(','));
+    // GH #510: retired CIs only when asked for.
+    const showRetired = document.getElementById('showRetired');
+    if (showRetired && showRetired.checked) q.set(forApi ? 'include_retired' : 'retired', '1');
     return q.toString();
 }
 
@@ -511,7 +514,7 @@ function renderObjects() {
             <tbody>
                 ${objects.map(o => `
                     <tr onclick="openObject(${o.id})"${o.is_planned ? ' class="is-planned"' : ''}>
-                        <td><span class="object-name">${escapeHtml(o.name)}</span>${o.is_planned ? ` <span class="planned-pill" title="${escapeHtml(window.t('cmdb.list.planned_title'))}">${escapeHtml(window.t('cmdb.list.planned_pill'))}</span>` : ''}</td>
+                        <td><span class="object-name">${escapeHtml(o.name)}</span>${o.is_planned ? ` <span class="planned-pill" title="${escapeHtml(window.t('cmdb.list.planned_title'))}">${escapeHtml(window.t('cmdb.list.planned_pill'))}</span>` : ''}${o.retired_datetime ? ` <span class="planned-pill retired-pill">${escapeHtml(window.t('cmdb.retire.chip'))}</span>` : ''}</td>
                         ${colProps.map(p => `<td>${columnCellHtml((o.columns || {})[p.id], p)}</td>`).join('')}
                         <td>${o.parent_id
                             ? `<span class="parent-link"><strong>${escapeHtml(o.parent_name || '?')}</strong> <span style="color:#9ca3af">(${escapeHtml(o.parent_class_name || '')})</span></span>`

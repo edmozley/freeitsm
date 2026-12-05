@@ -6027,6 +6027,7 @@ return [
         'name'              => 'VARCHAR(255) NOT NULL',
         'parent_id'         => 'INT NULL',
         'is_planned'        => 'TINYINT(1) NOT NULL DEFAULT 0',
+        'retired_datetime'  => 'DATETIME NULL',   // GH #510: left service (kept, out of lists, pickers and blast radius); NULL = in use
         'ai_summary'        => 'LONGTEXT NULL',
         'ai_summary_generated_at' => 'DATETIME NULL',
         // Multi-tenancy SCOPED DATA: the company this CI belongs to, NULL =

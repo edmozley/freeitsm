@@ -8814,6 +8814,7 @@ CREATE TABLE IF NOT EXISTS `cmdb_objects` (
     `name`              VARCHAR(255) NOT NULL,
     `parent_id`         INT NULL,
     `is_planned`        TINYINT(1) NOT NULL DEFAULT 0,
+    `retired_datetime`  DATETIME NULL,                    -- GH #510: when it left service; NULL = planned or in service (is_planned says which)
     `ai_summary`        LONGTEXT NULL,
     `ai_summary_generated_at` DATETIME NULL,
     -- Multi-tenancy: SCOPED DATA. The company this configuration item belongs

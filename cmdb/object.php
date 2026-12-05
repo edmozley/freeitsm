@@ -212,6 +212,8 @@ if ($showDomains) $translationNamespaces[] = 'domains';
         }
         .o2-chip.signal { color: #fff; border-color: transparent; background: var(--o2-signal, var(--cmdb-accent, #be185d)); }
         .o2-chip.planned { color: var(--warning-text, #92400e); background: var(--warning-bg, #fffbeb); border-color: var(--warning-border, #fcd34d); }
+        .o2-chip.retired { color: var(--text-muted, #666); background: var(--surface-2, #f1f5f9); border-color: var(--border, #e5e7eb); }   /* GH #510 */
+        .o2-retired-band { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; color: var(--text, #333); font-size: var(--font-size-md, 13px); }
         .o2-chip.stale { color: var(--warning-text, #92400e); background: var(--warning-bg, #fffbeb); border-color: var(--warning-border, #fcd34d); }
         .o2-chip a { color: inherit; text-decoration: none; }
         .o2-chip a:hover { text-decoration: underline; }
@@ -985,7 +987,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
     <script src="../assets/js/domain-links.js?v=2"></script>
     <script src="../assets/js/project-links.js?v=1"></script>
     <script src="../assets/js/ci-asset-link.js?v=6"></script>
-    <script src="object.js?v=23"></script>
+    <script src="object.js?v=24"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

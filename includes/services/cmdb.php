@@ -39,6 +39,7 @@ require_once __DIR__ . '/../tenancy.php';
 require_once __DIR__ . '/../typed_fields.php';
 require_once __DIR__ . '/../cmdb_record_refs.php';   // GH #312: person / team / location ... properties
 require_once __DIR__ . '/../cmdb_history.php';       // GH #508: who changed what on a CI, and where from
+require_once __DIR__ . '/../cmdb_retired.php';       // GH #510: retired CIs kept out of lists, pickers, blast radius
 require_once __DIR__ . '/asset_ci_links.php';
 require_once dirname(__DIR__, 2) . '/workflow/includes/engine.php';
 
@@ -509,6 +510,60 @@ class CmdbService
             self::historyRelationship($conn, $ctx, (int)$was['from_object_id'], (int)$was['to_object_id'], (int)$was['relationship_type_id'], 'removed');
         }
         return $relId;
+    }
+
+    // ======================================================================
+    //  Retiring (GH #510)
+    // ======================================================================
+
+    /** GH #510: see includes/cmdb_retired.php. */
+    public static function retiredReady(PDO $conn): bool { return cmdbRetiredReady($conn); }
+
+    /** GH #510: ' AND <alias>.retired_datetime IS NULL' (or '' before Database Verification). */
+    public static function notRetiredSql(PDO $conn, string $alias = 'o'): string { return cmdbNotRetiredSql($conn, $alias); }
+
+    /**
+     * Retire a CI - it has left service - or put it back. Retired keeps everything (the
+     * CI, its properties, relationships, ticket links and history) but takes it out of the
+     * default lists, the pickers, the counts, "If this failed" and data quality's
+     * staleness check. $withDescendants retires (or restores) everything beneath it too:
+     * in this CMDB a child cannot outlive its parent. Undoable; each CI changed gets a
+     * history row. Returns how many CIs changed.
+     *
+     * @param bool $retire  true to retire, false to return to service
+     */
+    public static function retireObject(PDO $conn, ActorContext $ctx, int $objectId, bool $retire, bool $withDescendants = true): int
+    {
+        if (!self::retiredReady($conn)) {
+            throw new ServiceError('validation', 'invalid_field', 'Run System -> Database Verification before retiring CIs.');
+        }
+        $row = self::loadObjectRow($conn, $objectId);
+        self::assertScope($conn, $ctx, $row);
+        $ids = array_merge([$objectId], $withDescendants ? self::descendantIds($conn, $objectId) : []);
+        $ph = implode(',', array_fill(0, count($ids), '?'));
+        $changing = $conn->prepare("SELECT id FROM cmdb_objects WHERE id IN ($ph) AND retired_datetime IS " . ($retire ? 'NULL' : 'NOT NULL'));
+        $changing->execute($ids);
+        $changing = array_map('intval', $changing->fetchAll(PDO::FETCH_COLUMN));
+        if (!$changing) return 0;
+        $cph = implode(',', array_fill(0, count($changing), '?'));
+        $conn->beginTransaction();
+        try {
+            $conn->prepare("UPDATE cmdb_objects SET retired_datetime = " . ($retire ? 'UTC_TIMESTAMP()' : 'NULL') . ", updated_datetime = UTC_TIMESTAMP() WHERE id IN ($cph)")
+                 ->execute($changing);
+            foreach ($changing as $id) {
+                cmdbHistoryWrite($conn, $id, $ctx, [['kind' => 'retired', 'old' => $retire ? 0 : 1, 'new' => $retire ? 1 : 0]]);
+            }
+            $conn->commit();
+        } catch (Exception $e) {
+            if ($conn->inTransaction()) $conn->rollBack();
+            throw $e;
+        }
+        try {
+            WorkflowEngine::dispatch('cmdb.object.updated', ['object' => ['id' => $objectId, 'name' => $row['name'], 'class_id' => (int)$row['class_id']]]);
+        } catch (Exception $wfEx) {
+            error_log('Workflow dispatch error in cmdb service (retire): ' . $wfEx->getMessage());
+        }
+        return count($changing);
     }
 
     /**

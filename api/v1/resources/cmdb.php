@@ -182,6 +182,9 @@ function apiCmdbSerializeObject(array $r): array {
         'class'      => ['id' => (int)$r['class_id'], 'class_key' => $r['class_key'], 'name' => $r['class_name']],
         'parent_id'  => $r['parent_id'] !== null ? (int)$r['parent_id'] : null,
         'is_planned' => (bool)$r['is_planned'],
+        // GH #510: left service - kept, but out of lists, pickers and blast radius.
+        'retired'    => !empty($r['retired_datetime']),
+        'retired_at' => !empty($r['retired_datetime']) ? apiIsoDate($r['retired_datetime']) : null,
         'created_at' => apiIsoDate($r['created_datetime']),
         'updated_at' => apiIsoDate($r['updated_datetime']),
     ];
@@ -265,6 +268,12 @@ function apiCmdbObjectsList(PDO $conn, array $apiKey, array $params, array $body
     }
     $orderSql = $sortable[$sortKey] . ($desc ? ' DESC' : ' ASC');
 
+    // GH #510: retired objects are left out unless ?include_retired=1 - as on the screen.
+    if (empty($_GET['include_retired'])) {
+        require_once __DIR__ . '/../../../includes/cmdb_retired.php';
+        $nr = cmdbNotRetiredSql($conn, 'o');
+        if ($nr !== '') $where[] = substr($nr, 5);   // ' AND o.retired_datetime IS NULL' -> the condition
+    }
     [$page, $perPage, $offset] = apiPagination();
     $whereSql = implode(' AND ', $where);
 
@@ -467,7 +476,19 @@ function apiCmdbObjectsCreate(PDO $conn, array $apiKey, array $params, array $bo
 // ---------------------------------------------------------------------------
 function apiCmdbObjectsUpdate(PDO $conn, array $apiKey, array $params, array $body): void {
     try {
-        $res = CmdbService::saveObject($conn, ActorContext::fromApiKey($apiKey), array_merge($body, ['id' => (int)$params[0]]));
+        $ctx = ActorContext::fromApiKey($apiKey);
+        // GH #510: "retired": true|false retires the object (and everything beneath it,
+        // unless "retire_descendants": false) or returns it to service.
+        if (array_key_exists('retired', $body)) {
+            apiCmdbLoadObject($conn, (int)$params[0], $apiKey);
+            CmdbService::retireObject($conn, $ctx, (int)$params[0], (bool)$body['retired'], !array_key_exists('retire_descendants', $body) || (bool)$body['retire_descendants']);
+            unset($body['retired'], $body['retire_descendants']);
+            if (!$body) {
+                apiRespond(apiCmdbSerializeObject(apiCmdbLoadObject($conn, (int)$params[0], $apiKey)));
+                return;
+            }
+        }
+        $res = CmdbService::saveObject($conn, $ctx, array_merge($body, ['id' => (int)$params[0]]));
         apiRespond(apiCmdbSerializeObject(apiCmdbLoadObject($conn, (int)$res['id'], $apiKey)));
     } catch (ServiceError $e) { apiFailFromService($e); }
 }

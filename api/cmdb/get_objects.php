@@ -37,6 +37,7 @@ require_once '../../config.php';
 require_once '../../includes/functions.php';
 require_once '../../includes/rbac.php';
 require_once '../../includes/tenancy.php';
+require_once '../../includes/cmdb_retired.php';   // GH #510
 require_once '../../includes/cmdb_record_refs.php';
 
 header('Content-Type: application/json');
@@ -141,7 +142,7 @@ try {
     // blank parent — never vanish from its own company's view.
     $sql = "SELECT o.id, o.name, o.class_id, c.name AS class_name,
                    o.parent_id, p.name AS parent_name, pc.name AS parent_class_name,
-                   o.is_planned,
+                   o.is_planned," . (cmdbRetiredReady($conn) ? " o.retired_datetime," : " NULL AS retired_datetime,") . "
                    o.created_datetime, o.updated_datetime,
                    (SELECT COUNT(*) FROM cmdb_objects ch
                      WHERE ch.parent_id = o.id" . $tChild . ") AS child_count
@@ -149,7 +150,9 @@ try {
               JOIN cmdb_classes c ON c.id = o.class_id
          LEFT JOIN cmdb_objects p ON p.id = o.parent_id" . $tParent . "
          LEFT JOIN cmdb_classes pc ON pc.id = p.class_id
-             WHERE 1 = 1" . $tSql;
+             WHERE 1 = 1" . $tSql
+          // GH #510: retired CIs are out of the list unless "Show retired" is ticked.
+          . (empty($_GET['include_retired']) ? cmdbNotRetiredSql($conn, 'o') : '');
     $params = array_merge($aChild, $aParent, $tArgs);
 
     if ($classId !== null) {

@@ -3499,7 +3499,7 @@ return array (
       'description' => 'One change to a CMDB object. kind: created, deleted, name, parent, planned, property, relationship. Other CIs are named only within the API key\'s companies; a CI since deleted, or not visible, has a null name.',
       'properties' => [
         'id' => ['type' => 'integer'],
-        'kind' => ['type' => 'string', 'enum' => ['created', 'deleted', 'name', 'parent', 'planned', 'property', 'relationship']],
+        'kind' => ['type' => 'string', 'enum' => ['created', 'deleted', 'name', 'parent', 'planned', 'retired', 'property', 'relationship']],
         'when' => ['type' => 'string', 'description' => 'UTC, Y-m-d H:i:s'],
         'who' => ['type' => 'string', 'nullable' => true, 'description' => 'The person, API key, workflow or discovery source that made the change'],
         'who_kind' => ['type' => 'string', 'nullable' => true],
@@ -3584,11 +3584,14 @@ return array (
           'type' => 'integer',
           'nullable' => true,
         ),
-        'is_planned' => 
+        'is_planned' =>
         array (
           'type' => 'boolean',
           'description' => 'True for a staged/not-yet-live CI.',
         ),
+        // GH #510
+        'retired' => ['type' => 'boolean', 'description' => 'True when the CI has left service: kept with everything about it, but out of lists, pickers and blast radius. PATCH {"retired": true|false} retires it (and everything beneath it unless "retire_descendants": false) or returns it to service. GET /cmdb/objects leaves retired ones out unless ?include_retired=1.'],
+        'retired_at' => ['type' => 'string', 'format' => 'date-time', 'nullable' => true],
         'created_at' => 
         array (
           'type' => 'string',
@@ -3685,6 +3688,8 @@ return array (
         array (
           'type' => 'boolean',
         ),
+        'retired' => ['type' => 'boolean', 'description' => 'GH #510: left service (see CmdbObject.retired).'],
+        'retired_at' => ['type' => 'string', 'format' => 'date-time', 'nullable' => true],
         'created_at' => 
         array (
           'type' => 'string',

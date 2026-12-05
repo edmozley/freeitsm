@@ -18,6 +18,7 @@ require_once '../../config.php';
 require_once '../../includes/functions.php';
 require_once '../../includes/rbac.php';
 require_once '../../includes/tenancy.php';
+require_once '../../includes/cmdb_retired.php';   // GH #510
 
 header('Content-Type: application/json');
 
@@ -50,7 +51,7 @@ try {
     $sql = "SELECT o.id, o.name, c.id AS class_id, c.name AS class_name, o.is_planned
               FROM cmdb_objects o
               JOIN cmdb_classes c ON c.id = o.class_id
-             WHERE o.name LIKE ?" . $tSql;
+             WHERE o.name LIKE ?" . $tSql . cmdbNotRetiredSql($conn, 'o');   // GH #510: a retired CI is not offered
     $params = array_merge(['%' . $q . '%'], $tArgs);
 
     if ($classId !== null) {

@@ -306,6 +306,26 @@ return [
         'diagram_failed'   => 'Could not build the diagram.',
     ],
 
+    // GH #510: retiring a CI - it has left service, nothing is lost.
+    'retire' => [
+        'chip'            => 'Retired',
+        'retire'          => 'Retire',
+        'restore'         => 'Restore',
+        'note'            => 'Left service? Retire it: everything is kept - its properties, links, tickets and history - but it leaves the lists, the pickers and If this failed. You can restore it at any time.',
+        'band'            => 'Retired on {date}. It is out of the lists, the pickers and If this failed, and keeps everything.',
+        'confirm_title'   => 'Retire {name}?',
+        'confirm_body'    => 'It is kept with everything about it, but leaves the lists, the pickers and If this failed.',
+        'with_children'   => 'The {count} objects beneath it are retired too.',
+        'restore_title'   => 'Restore {name} to service?',
+        'restore_body'    => 'It comes back into the lists, the pickers and If this failed.',
+        'restore_children'=> 'The {count} objects beneath it come back too.',
+        'done'            => 'Retired ({count})',
+        'restored'        => 'Restored to service ({count})',
+        'failed'          => 'It could not be changed.',
+        'instead'         => 'It has tickets or a history - Retire keeps all of that; Delete loses it.',
+        'show'            => 'Show retired',
+    ],
+
     // GH #508: the CI's change history.
     'history' => [
         'heading'          => 'History',
@@ -317,6 +337,8 @@ return [
         'parent'           => 'Parent',
         'planned_on'       => 'Marked as planned',
         'planned_off'      => 'Marked as in service',
+        'retired_on'       => 'Retired',            // GH #510
+        'retired_off'      => 'Returned to service',
         'rel_added'        => 'Added: {verb}',
         'rel_removed'      => 'Removed: {verb}',
         'none'             => '(none)',

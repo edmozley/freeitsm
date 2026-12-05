@@ -137,6 +137,9 @@ $oneCompany = oneCompanyNoteName(connectToDatabase(), (int)($_SESSION['analyst_i
 
         /* Planned-state styling — pill rendered next to the name everywhere
            planned objects appear so the future-state distinction reads at a glance. */
+        /* GH #510 */
+        .planned-pill.retired-pill { color: var(--text-muted, #666); background: var(--surface-2, #f1f5f9); border-color: var(--border, #e5e7eb); }
+        .cmdb-show-retired { display: inline-flex; align-items: center; gap: 6px; font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); white-space: nowrap; }
         .planned-pill {
             display: inline-block;
             background: var(--warning-bg, #fef3c7);
@@ -339,7 +342,10 @@ $oneCompany = oneCompanyNoteName(connectToDatabase(), (int)($_SESSION['analyst_i
                         . '<button type="button" class="action-row-btn" id="filterBtn" hidden onclick="openFilterBuilder()" title="'
                         . htmlspecialchars(t('cmdb.list.filter_title')) . '">' . htmlspecialchars(t('cmdb.list.filter_button')) . '</button>'
                         . '<button type="button" class="action-row-btn" id="columnsBtn" hidden onclick="toggleColumnsMenu(event)" title="'
-                        . htmlspecialchars(t('cmdb.list.columns_title')) . '">' . htmlspecialchars(t('cmdb.list.columns_button')) . '</button>']); ?>
+                        . htmlspecialchars(t('cmdb.list.columns_title')) . '">' . htmlspecialchars(t('cmdb.list.columns_button')) . '</button>'
+                        // GH #510: retired CIs are out of the list until this is ticked.
+                        . '<label class="cmdb-show-retired"><input type="checkbox" id="showRetired" onchange="loadObjects()"> '
+                        . htmlspecialchars(t('cmdb.retire.show')) . '</label>']); ?>
     <div class="col-menu" id="columnsMenu" hidden></div>
 
     <div class="browse-container">
@@ -409,7 +415,7 @@ $oneCompany = oneCompanyNoteName(connectToDatabase(), (int)($_SESSION['analyst_i
     </div>
 
     <script>window.CMDB_RECORD_TYPES = <?php require_once __DIR__ . '/../includes/cmdb_record_refs.php'; echo json_encode(array_keys(cmdbRecordTypes())); ?>;</script>
-    <script src="browse.js?v=7"></script>
+    <script src="browse.js?v=8"></script>
     <!-- The mobile layer's JS. Without it the module nav has no hamburger and
          sits off-screen — a CSS-only opt-in is not an opt-in (Techniques §25). -->
     <script src="../assets/js/mobile.js?v=87"></script>

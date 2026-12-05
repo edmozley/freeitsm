@@ -380,6 +380,8 @@ function heroHtml(signal) {
     chips.push('<button class="o2-chip act' + (obj.is_planned ? ' planned' : '') + '" onclick="togglePlanned()" ' +
         'title="' + esc(window.t(obj.is_planned ? 'cmdb.object.state_make_real' : 'cmdb.object.state_make_planned')) + '">' +
         esc(window.t(obj.is_planned ? 'cmdb.object.state_planned' : 'cmdb.object.state_real')) + '</button>');
+    // GH #510: left service - loud, like Planned.
+    if (obj.retired_datetime) chips.push('<span class="o2-chip retired">' + esc(window.t('cmdb.retire.chip')) + '</span>');
 
     chips.push(obj.parent_id
         ? '<span class="o2-chip">' + esc(window.t('cmdb.object.part_of')) +
@@ -905,6 +907,7 @@ function historyHtml() {
             case 'name':     return esc(T('name')) + ': ' + val(h.old) + ' &rarr; ' + val(h.new);
             case 'parent':   return esc(T('parent')) + ': ' + named(h.old_name, h.old_hidden, h.old_id) + ' &rarr; ' + named(h.new_name, h.new_hidden, h.new_id);
             case 'planned':  return esc(T(h.new === '1' ? 'planned_on' : 'planned_off'));
+            case 'retired':  return esc(T(h.new === '1' ? 'retired_on' : 'retired_off'));   // GH #510
             case 'property': {
                 // A CI reference reads as the CI's name now; anything else as it was stored.
                 const show = (v, which) => h[which + '_id'] !== undefined ? named(h[which + '_name'], h[which + '_hidden'], h[which + '_id']) : val(v);
@@ -926,13 +929,43 @@ function historyHtml() {
     '</div>';
 }
 
-/** Returns the delete strip, warning when the object has children. */
+/** Returns the delete strip, warning when the object has children - and, GH #510, Retire. */
 function dangerHtml() {
     const kids = (obj.children || []).length;
-    return '<div class="o2-danger">' +
+    // GH #510: a retired CI says so, with the way back to service; Delete stays for mistakes.
+    const retire = obj.retired_datetime
+        ? '<div class="o2-retired-band">' + esc(window.t('cmdb.retire.band', { date: fmtWhen(obj.retired_datetime) })) +
+          ' <button class="o2-btn" onclick="retireObject(false)">' + esc(window.t('cmdb.retire.restore')) + '</button></div>'
+        : '<div class="o2-danger-txt">' + esc(window.t('cmdb.retire.note')) + '</div>' +
+          '<button class="o2-btn" onclick="retireObject(true)">' + esc(window.t('cmdb.retire.retire')) + '</button>';
+    return '<div class="o2-danger">' + retire + '</div>' +
+        '<div class="o2-danger">' +
         '<div class="o2-danger-txt">' + window.t(kids ? 'cmdb.danger.note_children' : 'cmdb.danger.note') + '</div>' +
         '<button class="o2-btn danger" onclick="deleteObject()">' + esc(window.t('cmdb.danger.delete')) + '</button>' +
     '</div>';
+}
+
+/**
+ * GH #510: retire the CI - and everything beneath it, since in this CMDB a child cannot
+ * outlive its parent - or return it (and them) to service. Everything is kept.
+ */
+async function retireObject(retire) {
+    const desc = (impact && impact.descendants) ? impact.descendants.length : (obj.children || []).length;
+    const ok = await confirmAction({
+        title: window.t(retire ? 'cmdb.retire.confirm_title' : 'cmdb.retire.restore_title', { name: obj.name }),
+        message: window.t(retire ? 'cmdb.retire.confirm_body' : 'cmdb.retire.restore_body') +
+            (desc ? ' ' + window.t(retire ? 'cmdb.retire.with_children' : 'cmdb.retire.restore_children', { count: desc }) : ''),
+        okLabel: window.t(retire ? 'cmdb.retire.retire' : 'cmdb.retire.restore')
+    });
+    if (!ok) return;
+    try {
+        const data = await postJson(API + 'retire_object.php', { id: obj.id, retire: retire, with_descendants: true });
+        if (!data.success) throw new Error(data.error || window.t('cmdb.retire.failed'));
+        toast(window.t(retire ? 'cmdb.retire.done' : 'cmdb.retire.restored', { count: data.changed }));
+        await reloadAndRender();
+    } catch (err) {
+        toast(err.message || window.t('cmdb.retire.failed'), 'error');
+    }
 }
 
 /* ---------------- animation ---------------- */
@@ -1547,9 +1580,13 @@ async function deleteObject() {
     // all the way down, so a warning that says "2 objects" when it will remove
     // nine is worse than no warning.
     const desc = (impact && impact.descendants) ? impact.descendants.length : (obj.children || []).length;
-    const msg = desc
+    let msg = desc
         ? window.t(desc === 1 ? 'cmdb.object.delete_confirm_children_one' : 'cmdb.object.delete_confirm_children_other', { count: desc })
         : window.t('cmdb.object.delete_confirm_undone');
+    // GH #510: with tickets or a history to lose, Retire keeps everything - say so first.
+    const hasTickets = activity && ((activity.open || []).length || (activity.closed || []).length);
+    const hasHistory = history && (history.history || []).length > 1;
+    if (!obj.retired_datetime && (hasTickets || hasHistory)) msg = window.t('cmdb.retire.instead') + ' ' + msg;
     const ok = await confirmAction({
         title: window.t('cmdb.object.delete_confirm', { name: obj.name }),
         message: msg,
