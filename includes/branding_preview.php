@@ -48,7 +48,8 @@ $previewDefaultHeading = $previewDefaultHeading ?? '';
         formPos:  ['left', 'centre', 'right'],
         card:     ['solid', 'glass', 'flat'],
         logoPos:  ['above', 'top-left', 'top-centre', 'hidden'],
-        bannerAt: ['off', 'top', 'bottom']
+        bannerAt: ['off', 'top', 'bottom'],
+        welcome:  ['show', 'headline', 'tagline', 'hidden']
     };
     function ok(list, v) { return list.indexOf(v) > -1 ? v : list[0]; }
     /* Two ways in, because the preview is shown BOTH embedded in the settings
@@ -72,7 +73,11 @@ $previewDefaultHeading = $previewDefaultHeading ?? '';
         document.body.setAttribute('data-logo-pos', ok(ENUMS.logoPos, d.logoPos));
         var img = document.querySelector('.login-header img');
         if (img && typeof d.logo === 'string' && /^[\w.\/-]+$/.test(d.logo)) img.src = d.logo;
-        setText('h1', d.heading);
+        // The sign-in screens' heading, or the landing page's welcome headline.
+        setText('.login-header h1, .welcome-text h2', d.heading);
+        // Landing page only; no other screen has a [data-welcome] block.
+        var welcome = document.querySelector('[data-welcome]');
+        if (welcome) welcome.setAttribute('data-welcome', ok(ENUMS.welcome, d.welcome));
         strip('banner', d.bannerText, ok(ENUMS.bannerAt, d.bannerAt));
         strip('footer', d.footerText, 'bottom');
         /* 🔴 GH #150. This used to CREATE the tagline when the page had none and
@@ -99,7 +104,7 @@ $previewDefaultHeading = $previewDefaultHeading ?? '';
     var DEFAULT_HEADING = <?php echo json_encode($previewDefaultHeading); ?>;
 
     function setText(sel, v) {
-        var el = document.querySelector('.login-header ' + sel);
+        var el = document.querySelector(sel);
         if (!el) return;
         /* 🔴 AN EMPTY HEADLINE IS A VALUE, NOT AN ABSENCE. Written as
            `if (el && v)`, clearing the field left the last non-empty text on
