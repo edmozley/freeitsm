@@ -555,6 +555,11 @@ return [
         'banner_out' => 'Berichten zijn gesplitst naar %d tickets:',
         'done_one' => '1 bericht verplaatst naar %s',
     ],
+    'known_error' => [
+        'title' => 'Bekende fout {problem}:',
+        'workaround' => 'Workaround:',
+        'open' => 'Probleem openen',
+    ],
     'merge' => [
         'title' => 'Tickets samenvoegen',
         'need_two' => 'Selecteer twee of meer tickets om samen te voegen',
@@ -3038,6 +3043,12 @@ return [
             'filter_body' => 'De knop <strong>Filter</strong> (de trechter) beperkt de mappen en de lijst samen, hoe ze ook gegroepeerd zijn. <strong>Mijn</strong> toont alleen tickets die aan jou zijn toegewezen en <strong>Gesloten verbergen</strong> laat elk ticket weg waarvan de status als gesloten is gemarkeerd. Zolang een filter aan staat, heeft de trechter een stip en verschijnt er een label naast de lijsttitel, zodat je altijd weet dat je niet alles ziet. Als de mappen op <strong>Analist</strong> zijn gegroepeerd, staat je eigen map bovenaan als <strong>Mijn tickets</strong>. Zoeken heeft een eigen schakelaar, <strong>Gesloten tickets opnemen</strong>, die standaard aan staat, omdat zoeken meestal een speurtocht naar een oud ticket is. Beide keuzes worden alleen voor jou opgeslagen.',
             'row_name' => 'Elke rij toont de ticketreferentie en daarna een naam. Standaard is dat <strong>de persoon die het ticket heeft aangemaakt</strong>, en die blijft hetzelfde zolang het ticket bestaat. Wil je liever zien wie het meest recente bericht stuurde &mdash; wat je eigen postvak wordt zodra je hebt geantwoord &mdash; wijzig dan <strong>Naam naast het ticketnummer</strong> onder <strong>Instellingen &rarr; Rijweergave</strong>, waar je de naam ook kunt verbergen en alleen de referentie overhoudt. Dat tabblad is je eigen instelling: het verandert niets voor anderen.',
             'tip' => 'Klik op een ticket in de lijst om het in het leesvenster te laden. Van daaruit kun je velden bijwerken, opmerkingen toevoegen, per e-mail antwoorden of bestanden bijvoegen &mdash; allemaal zonder de inbox te verlaten.',
+        ],
+        'known_error' => [
+            'heading' => 'De workaround van een bekende fout op het ticket',
+            'body' => 'Wanneer een ticket gekoppeld is aan een probleem dat als <strong>bekende fout</strong> is gemarkeerd en een workaround heeft, wordt de workaround getoond in een banner in waarschuwingskleur boven het gesprek - <em>Bekende fout PRB-…</em> en de titel van het probleem, dan de workaround - zodat je hem kunt toepassen zonder het probleem te openen. <strong>Probleem openen</strong> opent het probleem in een nieuw tabblad. De banner verschijnt in het klassieke leesvenster en in de werkruimte.',
+            'which' => 'Alleen bij een bekende fout met een workaround: een probleem dat niet als bekende fout is gemarkeerd, of een bekende fout zonder workaround, toont geen banner. Alleen analisten die Probleembeheer kunnen gebruiken zien hem.',
+            'live' => 'Hij wordt elke keer dat het ticket opent uit het probleem gelezen, dus een gewijzigde workaround verschijnt meteen. <strong>Bekende fout</strong> uitvinken op het probleem, of het probleem ontkoppelen, haalt de banner weg; alleen het probleem oplossen doet dat niet.',
         ],
         'live' => [
             'heading' => 'Live-updates',

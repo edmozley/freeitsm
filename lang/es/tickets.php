@@ -555,6 +555,11 @@ return [
         'banner_out' => 'Se dividieron mensajes hacia %d tickets:',
         'done_one' => '1 mensaje movido a %s',
     ],
+    'known_error' => [
+        'title' => 'Error conocido {problem}:',
+        'workaround' => 'Solución temporal:',
+        'open' => 'Abrir problema',
+    ],
     'merge' => [
         'title' => 'Fusionar tickets',
         'need_two' => 'Seleccione dos o más tickets para fusionar',
@@ -3038,6 +3043,12 @@ return [
             'filter_body' => 'El botón <strong>Filtrar</strong> (el embudo) acota a la vez las carpetas y la lista, sea cual sea la forma en que estén agrupadas. <strong>Míos</strong> muestra solo los tickets que tiene asignados, y <strong>Ocultar cerrados</strong> deja fuera todos los tickets cuyo estado está marcado como cerrado. Mientras hay un filtro activo, el embudo lleva un punto y junto al título de la lista aparece una etiqueta, para que siempre sepa que no está viendo todo. Cuando las carpetas se agrupan por <strong>Analista</strong>, su propia carpeta aparece arriba como <strong>Mis tickets</strong>. La búsqueda tiene su propio interruptor <strong>Incluir tickets cerrados</strong>, activado por defecto, porque una búsqueda suele ser la caza de un ticket antiguo. Ambas opciones se guardan solo para usted.',
             'row_name' => 'Cada fila muestra la referencia del ticket y luego un nombre. De forma predeterminada es <strong>la persona que creó el ticket</strong>, y se mantiene igual durante toda la vida del ticket. Si prefiere ver a quien envió el mensaje más reciente &mdash; que se convierte en su propio buzón en cuanto responda &mdash; cambie <strong>Nombre junto al número de ticket</strong> en <strong>Configuración &rarr; Visualización de filas</strong>, donde también puede ocultar el nombre y dejar solo la referencia. Esa pestaña es su propio ajuste: no cambia nada para nadie más.',
             'tip' => 'Haga clic en cualquier ticket de la lista para cargarlo en el panel de lectura. Desde allí puede actualizar campos, añadir comentarios, responder por correo o adjuntar archivos &mdash; todo sin salir de la bandeja de entrada.',
+        ],
+        'known_error' => [
+            'heading' => 'La solución temporal de un error conocido en el ticket',
+            'body' => 'Cuando un ticket está vinculado a un problema marcado como <strong>error conocido</strong> que tiene escrita una solución temporal, esta se muestra en un banner de color de advertencia encima de la conversación - <em>Error conocido PRB-…</em> y el título del problema, y luego la solución temporal - para que pueda aplicarla sin abrir el problema. <strong>Abrir problema</strong> abre el problema en una pestaña nueva. Se muestra en el panel de lectura clásico y en el espacio de trabajo.',
+            'which' => 'Solo para un error conocido con solución temporal: un problema no marcado como error conocido, o un error conocido cuya solución temporal está vacía, no muestra ningún banner. Solo lo ven los analistas que pueden usar Gestión de problemas.',
+            'live' => 'Se lee del problema cada vez que se abre el ticket, así que una solución temporal editada se muestra al instante. Desmarcar <strong>Error conocido</strong> en el problema, o desvincular el problema, quita el banner; resolver el problema por sí solo no lo quita.',
         ],
         'live' => [
             'heading' => 'Actualizaciones en vivo',

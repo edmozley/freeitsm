@@ -83,6 +83,7 @@ return [
         'when_range' => '{start} tot {end}',
         'when_open' => 'Vanaf {start}, totdat dit opgelos is',
         'from_project' => 'Vanaf die projek {name}',
+        'from_change' => 'Uit die verandering {ref}',
         'open' => 'Maak oop',
         'edit' => 'Wysig',
         'cancel_plan' => 'Trek terug',

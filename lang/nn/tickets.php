@@ -555,6 +555,11 @@ return [
         'banner_out' => 'Meldingar vart delte ut til %d saker:',
         'done_one' => 'Flytte 1 melding til %s',
     ],
+    'known_error' => [
+        'title' => 'Kjend feil {problem}:',
+        'workaround' => 'Mellombels løysing:',
+        'open' => 'Opne problem',
+    ],
     'merge' => [
         'title' => 'Slå saman saker',
         'need_two' => 'Vel to eller fleire saker å slå saman',
@@ -3038,6 +3043,12 @@ return [
             'filter_body' => 'Knappen <strong>Filter</strong> (trakta) avgrensar mappene og lista saman, uansett korleis dei er grupperte. <strong>Mine</strong> viser berre saker som er tildelte deg, og <strong>Skjul lukka</strong> utelèt alle saker der statusen er markert som lukka. Medan eit filter er på, har trakta ein prikk og ein etikett blir viste ved sida av listetittelen, så du alltid veit at du ikkje ser alt. Når mappene er grupperte etter <strong>Analytikar</strong>, ligg din eigen mappe øverst som <strong>Mine saker</strong> i staden. Søket har sin eigen bryter, <strong>Inkluder lukka saker</strong>, som er på som standard, fordi eit søk som regel er ein jakt på ei gammal sak. Begge vala blir lagra berre for deg.',
             'row_name' => 'Kvar rad viser sakreferansen og deretter eit namn. Som standard er det <strong>personen som melde inn saka</strong>, og det held seg det same gjennom heile levetida til saka. Viss du heller vil sjå kven som sende den siste meldinga &mdash; som blir postkassen din når du har svara &mdash; kan du endre <strong>Namn ved sida av saksnummeret</strong> under <strong>Innstillingar &rarr; Radvising</strong>, der du òg kan skjule namnet og berre la referansen stå att. Den fana er di eiga innstilling: ho endrar ingenting for nokon andre.',
             'tip' => 'Klikk ei sak i lista for å laste henne i lesefeltet. Derifrå kan du oppdatere felt, leggje til kommentarar, svare på e-post eller leggje ved filer &mdash; alt utan å navigere bort frå innboksen.',
+        ],
+        'known_error' => [
+            'heading' => 'Den mellombelse løysinga for ein kjend feil på saka',
+            'body' => 'Når ei sak er knytt til eit problem som er merkt som ein <strong>kjend feil</strong> og har ei mellombels løysing skriven inn, blir den mellombelse løysinga vist i eit banner i varselfarge over samtalen - <em>Kjend feil PRB-…</em> og tittelen på problemet, deretter den mellombelse løysinga - slik at du kan bruke ho utan å opne problemet. <strong>Opne problem</strong> opnar problemet i ei ny fane. Det blir vist i den klassiske leseruta og i arbeidsområdet.',
+            'which' => 'Berre for ein kjend feil med ei mellombels løysing: eit problem som ikkje er merkt som kjend feil, eller ein kjend feil utan mellombels løysing, viser ikkje noko banner. Berre analytikarar som kan bruke Problemhandtering, ser det.',
+            'live' => 'Det blir lese frå problemet kvar gong saka blir opna, så ei redigert mellombels løysing blir vist med ein gong. Å fjerne haken for <strong>Kjend feil</strong> på problemet, eller å fjerne koplinga til problemet, fjernar banneret; å løyse problemet åleine gjer det ikkje.',
         ],
         'live' => [
             'heading' => 'Direkteoppdateringar',

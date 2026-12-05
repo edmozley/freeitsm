@@ -555,6 +555,11 @@ return [
         'banner_out' => 'Meldinger ble delt ut til %d saker:',
         'done_one' => 'Flyttet 1 melding til %s',
     ],
+    'known_error' => [
+        'title' => 'Kjent feil {problem}:',
+        'workaround' => 'Midlertidig løsning:',
+        'open' => 'Åpne problem',
+    ],
     'merge' => [
         'title' => 'Slå sammen saker',
         'need_two' => 'Velg to eller flere saker å slå sammen',
@@ -3038,6 +3043,12 @@ return [
             'filter_body' => 'Knappen <strong>Filter</strong> (traktsymbolet) begrenser mappene og listen samtidig, uansett hvordan de er gruppert. <strong>Mine</strong> viser bare saker som er tildelt deg, og <strong>Skjul lukkede</strong> utelater alle saker med en status som er merket som lukket. Mens et filter er på, har traktsymbolet en prikk og en etikett vises ved siden av listetittelen, så du alltid vet at du ikke ser alt. Når mappene er gruppert etter <strong>Analytiker</strong>, ligger din egen mappe øverst som <strong>Mine saker</strong> i stedet. Søk har sin egen bryter, <strong>Ta med lukkede saker</strong>, som er på som standard, fordi et søk som regel er jakt på en gammel sak. Begge valgene lagres bare for deg.',
             'row_name' => 'Hver rad viser saksreferansen og deretter et navn. Som standard er det <strong>personen som meldte saken</strong>, og det er det samme gjennom hele sakens levetid. Hvis du heller vil se hvem som sendte den siste meldingen &mdash; som blir din egen postkasse når du har svart &mdash; endrer du <strong>Navn ved siden av saksnummeret</strong> under <strong>Innstillinger &rarr; Radvisning</strong>, der du også kan skjule navnet og bare vise referansen. Den fanen er din egen innstilling: den endrer ingenting for andre.',
             'tip' => 'Klikk en sak i listen for å laste den i lesefeltet. Derfra kan du oppdatere felt, legge til kommentarer, svare på e-post eller legge ved filer &mdash; alt uten å navigere bort fra innboksen.',
+        ],
+        'known_error' => [
+            'heading' => 'En kjent feils midlertidige løsning på saken',
+            'body' => 'Når en sak er knyttet til et problem som er merket som en <strong>kjent feil</strong> og har en midlertidig løsning skrevet inn, vises den midlertidige løsningen i et varselfarget banner over samtalen - <em>Kjent feil PRB-…</em> og problemets tittel, deretter den midlertidige løsningen - slik at du kan bruke den uten å åpne problemet. <strong>Åpne problem</strong> åpner problemet i en ny fane. Det vises i den klassiske leseruten og i arbeidsområdet.',
+            'which' => 'Bare for en kjent feil med en midlertidig løsning: et problem som ikke er merket som kjent feil, eller en kjent feil uten midlertidig løsning, viser ikke noe banner. Bare analytikere som kan bruke Problemhåndtering, ser det.',
+            'live' => 'Det leses fra problemet hver gang saken åpnes, så en redigert midlertidig løsning vises med en gang. Å fjerne haken for <strong>Kjent feil</strong> på problemet, eller å fjerne koblingen til problemet, fjerner banneret; å løse problemet alene gjør det ikke.',
         ],
         'live' => [
             'heading' => 'Direkteoppdateringer',

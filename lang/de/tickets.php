@@ -555,6 +555,11 @@ return [
         'banner_out' => 'Nachrichten wurden auf %d Tickets aufgeteilt:',
         'done_one' => '1 Nachricht nach %s verschoben',
     ],
+    'known_error' => [
+        'title' => 'Bekannter Fehler {problem}:',
+        'workaround' => 'Workaround:',
+        'open' => 'Problem öffnen',
+    ],
     'merge' => [
         'title' => 'Tickets zusammenführen',
         'need_two' => 'Wählen Sie zwei oder mehr Tickets zum Zusammenführen aus',
@@ -3038,6 +3043,12 @@ return [
             'filter_body' => 'Die Schaltfläche <strong>Filter</strong> (der Trichter) schränkt Ordner und Liste gemeinsam ein, egal wie sie gruppiert sind. <strong>Meine</strong> zeigt nur Tickets, die Ihnen zugewiesen sind, und <strong>Geschlossene ausblenden</strong> lässt jedes Ticket weg, dessen Status als geschlossen markiert ist. Solange ein Filter aktiv ist, trägt der Trichter einen Punkt und neben dem Listentitel erscheint eine Bezeichnung, damit Sie immer wissen, dass Sie nicht alles sehen. Wenn die Ordner nach <strong>Agent</strong> gruppiert sind, steht stattdessen Ihr eigener Ordner als <strong>Meine Tickets</strong> ganz oben. Die Suche hat einen eigenen Schalter <strong>Geschlossene Tickets einbeziehen</strong>, der standardmäßig an ist, weil eine Suche meist der Suche nach einem alten Ticket dient. Beide Einstellungen werden nur für Sie gespeichert.',
             'row_name' => 'Jede Zeile zeigt die Ticketreferenz und dann einen Namen. Standardmäßig ist das <strong>die Person, die das Ticket gemeldet hat</strong>, und das bleibt für die Lebensdauer des Tickets so. Möchten Sie stattdessen sehen, wer die letzte Nachricht gesendet hat &mdash; was zu Ihrem eigenen Postfach wird, sobald Sie geantwortet haben &mdash;, ändern Sie <strong>Name neben der Ticketnummer</strong> unter <strong>Einstellungen &rarr; Zeilenanzeige</strong>, wo Sie den Namen auch ausblenden und nur die Referenz stehen lassen können. Dieser Tab ist Ihre eigene Einstellung: Sie ändert nichts für andere.',
             'tip' => 'Klicken Sie auf ein Ticket in der Liste, um es im Lesefenster zu laden. Von dort aus können Sie Felder aktualisieren, Kommentare hinzufügen, per E-Mail antworten oder Dateien anhängen &mdash; alles, ohne den Posteingang zu verlassen.',
+        ],
+        'known_error' => [
+            'heading' => 'Der Workaround eines bekannten Fehlers am Ticket',
+            'body' => 'Ist ein Ticket mit einem Problem verknüpft, das als <strong>bekannter Fehler</strong> markiert ist und einen Workaround hat, wird der Workaround in einem Banner in Warnfarbe über der Konversation angezeigt – <em>Bekannter Fehler PRB-…</em> und der Titel des Problems, dann der Workaround –, sodass Sie ihn anwenden können, ohne das Problem zu öffnen. <strong>Problem öffnen</strong> öffnet das Problem in einem neuen Tab. Das Banner erscheint im klassischen Lesebereich und im Arbeitsbereich.',
+            'which' => 'Nur bei einem bekannten Fehler mit Workaround: Ein Problem, das nicht als bekannter Fehler markiert ist, oder ein bekannter Fehler ohne Workaround zeigt kein Banner. Nur Analysten, die Problemmanagement verwenden können, sehen es.',
+            'live' => 'Es wird bei jedem Öffnen des Tickets aus dem Problem gelesen, sodass ein geänderter Workaround sofort erscheint. Wird <strong>Bekannter Fehler</strong> beim Problem abgewählt oder die Verknüpfung zum Problem aufgehoben, verschwindet das Banner; das Lösen des Problems allein entfernt es nicht.',
         ],
         'live' => [
             'heading' => 'Live-Aktualisierung',

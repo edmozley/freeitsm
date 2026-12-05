@@ -555,6 +555,11 @@ return [
         'banner_out' => 'Boodskappe is uitgeskei na %d kaartjies:',
         'done_one' => '1 boodskap na %s geskuif',
     ],
+    'known_error' => [
+        'title' => 'Bekende fout {problem}:',
+        'workaround' => 'Omweg:',
+        'open' => 'Maak probleem oop',
+    ],
     'merge' => [
         'title' => 'Voeg kaartjies saam',
         'need_two' => 'Kies twee of meer kaartjies om saam te voeg',
@@ -3038,6 +3043,12 @@ return [
             'filter_body' => 'Die <strong>Filter</strong>-knoppie (die tregter) verfyn die vouers en die lys saam, hoe hulle ook al gegroepeer is. <strong>Myne</strong> wys net kaartjies wat aan jou toegewys is, en <strong>Versteek gesluit</strong> los elke kaartjie uit wie se status as gesluit gemerk is. Terwyl \'n filter aan is, dra die tregter \'n kolletjie en verskyn \'n etiket langs die lystitel, sodat jy altyd weet jy sien nie alles nie. Wanneer vouers volgens <strong>Ontleder</strong> gegroepeer is, sit jou eie vouer bo as <strong>My kaartjies</strong>. Soek het sy eie <strong>Sluit gesluit kaartjies in</strong>-skakelaar, wat by verstek aan is, omdat \'n soektog gewoonlik \'n jag op \'n ou kaartjie is. Albei keuses word net vir jou gestoor.',
             'row_name' => 'Elke ry wys die kaartjieverwysing en dan \'n naam. By verstek is dit <strong>die persoon wat die kaartjie geskep het</strong>, en dit bly dieselfde vir die lewe van die kaartjie. As jy eerder wil sien wie die jongste boodskap gestuur het &mdash; wat jou eie posbus word sodra jy geantwoord het &mdash; verander <strong>Naam langs die kaartjienommer</strong> onder <strong>Instellings &rarr; Ryvertoning</strong>, waar jy ook die naam kan versteek en net die verwysing kan los. Daardie oortjie is jou eie instelling: dit verander niks vir enigiemand anders nie.',
             'tip' => 'Klik op enige kaartjie in die lys om dit in die leesruit te laai. Van daar af kan jy velde bywerk, opmerkings byvoeg, per e-pos antwoord of lêers aanheg &mdash; alles sonder om weg te navigeer van die inkassie.',
+        ],
+        'known_error' => [
+            'heading' => '\'n Bekende fout se omweg op die kaartjie',
+            'body' => 'Wanneer \'n kaartjie gekoppel is aan \'n probleem wat as \'n <strong>bekende fout</strong> gemerk is en \'n omweg geskryf het, word die omweg in \'n baniér in waarskuwingskleur bo die gesprek gewys - <em>Bekende fout PRB-…</em> en die probleem se titel, dan die omweg - sodat jy dit kan toepas sonder om die probleem oop te maak. <strong>Maak probleem oop</strong> maak die probleem in \'n nuwe oortjie oop. Dit wys in die klassieke leespaneel en in die werkruimte.',
+            'which' => 'Net vir \'n bekende fout met \'n omweg: \'n probleem wat nie as \'n bekende fout gemerk is nie, of \'n bekende fout met \'n leë omweg, wys geen baniér nie. Net ontleders wat Probleembestuur kan gebruik, sien dit.',
+            'live' => 'Dit word elke keer as die kaartjie oopmaak uit die probleem gelees, so \'n gewysigde omweg wys dadelik. Om <strong>Bekende fout</strong> op die probleem af te merk, of die probleem te ontkoppel, haal die baniér weg; om die probleem op te los alleen doen dit nie.',
         ],
         'live' => [
             'heading' => 'Lewendige opdaterings',

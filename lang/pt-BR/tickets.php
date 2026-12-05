@@ -555,6 +555,11 @@ return [
         'banner_out' => 'Mensagens foram divididas para %d tickets:',
         'done_one' => '1 mensagem movida para %s',
     ],
+    'known_error' => [
+        'title' => 'Erro conhecido {problem}:',
+        'workaround' => 'Solução de contorno:',
+        'open' => 'Abrir problema',
+    ],
     'merge' => [
         'title' => 'Mesclar tickets',
         'need_two' => 'Selecione dois ou mais tickets para mesclar',
@@ -3038,6 +3043,12 @@ return [
             'filter_body' => 'O botão <strong>Filtrar</strong> (o funil) restringe as pastas e a lista ao mesmo tempo, qualquer que seja o agrupamento. <strong>Meus</strong> mostra apenas os tickets atribuídos a você, e <strong>Ocultar fechados</strong> deixa de fora todo ticket cujo status esteja marcado como fechado. Enquanto um filtro está ativo, o funil exibe um ponto e um rótulo aparece ao lado do título da lista, para você saber sempre que não está vendo tudo. Quando as pastas são agrupadas por <strong>Analista</strong>, sua própria pasta fica no topo como <strong>Meus tickets</strong>. A pesquisa tem a própria opção <strong>Incluir tickets fechados</strong>, ativada por padrão, porque uma pesquisa costuma ser a busca por um ticket antigo. As duas escolhas são salvas só para você.',
             'row_name' => 'Cada linha mostra a referência do ticket e depois um nome. Por padrão, esse é <strong>a pessoa que abriu o ticket</strong>, e permanece o mesmo durante toda a vida do ticket. Se você preferir ver quem enviou a mensagem mais recente &mdash; que se torna a sua própria caixa postal depois que você responde &mdash; altere <strong>Nome ao lado do número do ticket</strong> em <strong>Configurações &rarr; Exibição de linhas</strong>, onde também é possível ocultar o nome e deixar apenas a referência. Essa aba é uma configuração sua: ela não muda nada para mais ninguém.',
             'tip' => 'Clique em qualquer ticket na lista para carregá-lo no painel de leitura. A partir dali, você pode atualizar campos, adicionar comentários, responder por e-mail ou anexar arquivos &mdash; tudo sem sair da caixa de entrada.',
+        ],
+        'known_error' => [
+            'heading' => 'A solução de contorno de um erro conhecido no ticket',
+            'body' => 'Quando um ticket está vinculado a um problema marcado como <strong>erro conhecido</strong> e com uma solução de contorno escrita, ela é mostrada em uma faixa na cor de aviso acima da conversa - <em>Erro conhecido PRB-…</em> e o título do problema, depois a solução de contorno - para que você possa aplicá-la sem abrir o problema. <strong>Abrir problema</strong> abre o problema em uma nova aba. Ela aparece no painel de leitura clássico e no espaço de trabalho.',
+            'which' => 'Só para um erro conhecido com solução de contorno: um problema não marcado como erro conhecido, ou um erro conhecido com a solução de contorno vazia, não mostra faixa. Só os analistas que podem usar o Gerenciamento de problemas a veem.',
+            'live' => 'Ela é lida do problema toda vez que o ticket é aberto, então uma solução de contorno editada aparece na hora. Desmarcar <strong>Erro conhecido</strong> no problema, ou desvincular o problema, remove a faixa; resolver o problema por si só não remove.',
         ],
         'live' => [
             'heading' => 'Atualizações ao vivo',

@@ -689,8 +689,17 @@ return [
             'consumable' => [
                 'low_stock' => 'Snart tomt - på tide å bestille på nytt',
             ],
+            'knowledge' => [
+                'feedback' => 'Tilbakemelding på en artikkel du eier',
+            ],
             'catalogue_request' => [
                 'awaiting' => 'En bestilling venter på din godkjenning',
+            ],
+            'storage' => [
+                'changed' => 'Hvor lagrede filer oppbevares, er endret',
+            ],
+            'problem' => [
+                'resolved' => 'Et problem knyttet til sakene dine ble løst',
             ],
             'hyperv' => [
                 'collector' => 'En Hyper-V-innsamler trenger oppmerksomheten din',
@@ -754,8 +763,17 @@ return [
             'consumable' => [
                 'low_stock' => 'Et forbruksmateriell faller til bestillingspunktet (hvem som varsles, velges i Ressurser -> Innstillinger -> Forbruksmateriell)',
             ],
+            'knowledge' => [
+                'feedback' => 'En leser sier at en artikkel jeg eier ikke hjalp, med en kommentar, eller melder den som utdatert',
+            ],
             'catalogue_request' => [
                 'awaiting' => 'En katalogbestilling når et godkjenningstrinn jeg avgjør (som godkjenner, eller som medlem av godkjenningsteamet)',
+            ],
+            'storage' => [
+                'changed' => 'Hvor lagrede filer oppbevares endres, eller en flytting mellom lagringssteder starter eller slutter (administratorer)',
+            ],
+            'problem' => [
+                'resolved' => 'Et problem blir løst mens åpne saker jeg jobber med er knyttet til det (én gang per problem)',
             ],
             'hyperv' => [
                 'collector' => 'En Hyper-V-innsamler slutter å rapportere, eller lagringen i en klynge kan ikke leses (de som administrerer Hyper-V-tilkoblinger)',

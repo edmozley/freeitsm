@@ -555,6 +555,11 @@ return [
         'banner_out' => 'Des messages ont été scindés vers %d tickets :',
         'done_one' => '1 message déplacé vers %s',
     ],
+    'known_error' => [
+        'title' => 'Erreur connue {problem} :',
+        'workaround' => 'Solution de contournement :',
+        'open' => 'Ouvrir le problème',
+    ],
     'merge' => [
         'title' => 'Fusionner des tickets',
         'need_two' => 'Sélectionnez deux tickets ou plus à fusionner',
@@ -3038,6 +3043,12 @@ return [
             'filter_body' => 'Le bouton <strong>Filtrer</strong> (l\'entonnoir) restreint ensemble les dossiers et la liste, quel que soit leur regroupement. <strong>Mes tickets</strong> n\'affiche que les tickets qui vous sont attribués, et <strong>Masquer les fermés</strong> écarte tous les tickets dont le statut est marqué comme fermé. Tant qu\'un filtre est actif, l\'entonnoir porte un point et une étiquette apparaît à côté du titre de la liste, pour que vous sachiez toujours que vous ne voyez pas tout. Lorsque les dossiers sont regroupés par <strong>Analyste</strong>, votre propre dossier se place en haut sous le nom <strong>Mes tickets</strong>. La recherche a son propre interrupteur <strong>Inclure les tickets fermés</strong>, activé par défaut, car on cherche le plus souvent un ancien ticket. Ces deux choix sont enregistrés pour vous seul.',
             'row_name' => 'Chaque ligne affiche la référence du ticket suivie d\'un nom. Par défaut, il s\'agit de <strong>la personne qui a créé le ticket</strong>, et cela ne change pas pendant toute la durée de vie du ticket. Si vous préférez voir l\'auteur du message le plus récent &mdash; qui devient votre propre boîte aux lettres dès que vous avez répondu &mdash; modifiez <strong>Nom à côté du numéro de ticket</strong> dans <strong>Paramètres &rarr; Affichage des lignes</strong>, où vous pouvez aussi masquer le nom pour ne laisser que la référence. Cet onglet est propre à vous : il ne change rien pour les autres.',
             'tip' => 'Cliquez sur un ticket dans la liste pour le charger dans le volet de lecture. Vous pouvez alors mettre à jour les champs, ajouter des commentaires, répondre par e-mail ou joindre des fichiers &mdash; le tout sans quitter la boîte de réception.',
+        ],
+        'known_error' => [
+            'heading' => 'La solution de contournement d\'une erreur connue sur le ticket',
+            'body' => 'Lorsqu\'un ticket est lié à un problème marqué comme <strong>erreur connue</strong> et doté d\'une solution de contournement rédigée, celle-ci s\'affiche dans un bandeau couleur avertissement au-dessus de la conversation - <em>Erreur connue PRB-…</em> et le titre du problème, puis la solution de contournement - pour que vous puissiez l\'appliquer sans ouvrir le problème. <strong>Ouvrir le problème</strong> ouvre le problème dans un nouvel onglet. Il s\'affiche dans le volet de lecture classique et dans l\'espace de travail.',
+            'which' => 'Uniquement pour une erreur connue avec une solution de contournement : un problème non marqué comme erreur connue, ou une erreur connue dont la solution de contournement est vide, n\'affiche aucun bandeau. Seuls les analystes qui peuvent utiliser la Gestion des problèmes le voient.',
+            'live' => 'Il est lu à partir du problème à chaque ouverture du ticket : une solution de contournement modifiée s\'affiche donc immédiatement. Décocher <strong>Erreur connue</strong> sur le problème, ou délier le problème, retire le bandeau ; résoudre le problème seul ne le retire pas.',
         ],
         'live' => [
             'heading' => 'Mises à jour en direct',

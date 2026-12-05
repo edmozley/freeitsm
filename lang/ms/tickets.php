@@ -555,6 +555,11 @@ return [
         'banner_out' => 'Mesej telah dipisahkan kepada %d tiket:',
         'done_one' => '1 mesej dipindahkan ke %s',
     ],
+    'known_error' => [
+        'title' => 'Ralat diketahui {problem}:',
+        'workaround' => 'Penyelesaian sementara:',
+        'open' => 'Buka masalah',
+    ],
     'merge' => [
         'title' => 'Gabungkan tiket',
         'need_two' => 'Pilih dua atau lebih tiket untuk digabungkan',
@@ -3038,6 +3043,12 @@ return [
             'filter_body' => 'Butang <strong>Tapis</strong> (corong) mengecilkan folder dan senarai bersama-sama, walau bagaimana ia dikumpulkan. <strong>Saya</strong> hanya menunjukkan tiket yang ditugaskan kepada anda, dan <strong>Sembunyikan yang ditutup</strong> mengecualikan setiap tiket yang statusnya ditandakan sebagai ditutup. Semasa penapis dihidupkan, corong membawa titik dan label muncul di sebelah tajuk senarai, supaya anda sentiasa tahu anda tidak melihat semuanya. Apabila folder dikumpulkan mengikut <strong>Penganalisis</strong>, folder anda sendiri berada di atas sebagai <strong>Tiket saya</strong> sebagai gantinya. Carian mempunyai suis <strong>Termasuk tiket yang ditutup</strong> tersendiri, dihidupkan secara lalai, kerana carian biasanya memburu tiket lama. Kedua-dua pilihan disimpan untuk anda sahaja.',
             'row_name' => 'Setiap baris memaparkan rujukan tiket dan kemudian satu nama. Secara lalai, itu adalah <strong>orang yang menaikkan tiket</strong>, dan ia kekal sama sepanjang hayat tiket itu. Jika anda lebih suka melihat sesiapa yang menghantar mesej terkini &mdash; yang menjadi peti mel anda sendiri sebaik sahaja anda membalas &mdash; ubah <strong>Nama di sebelah nombor tiket</strong> di bawah <strong>Tetapan &rarr; Paparan baris</strong>, di mana anda juga boleh menyembunyikan nama dan hanya meninggalkan rujukan. Tab itu adalah tetapan anda sendiri: ia tidak mengubah apa-apa untuk sesiapa yang lain.',
             'tip' => 'Klik mana-mana tiket dalam senarai untuk memuatkannya dalam anak tetingkap bacaan. Dari sana anda boleh mengemas kini medan, menambah ulasan, membalas melalui e-mel atau melampirkan fail &mdash; semuanya tanpa beralih daripada peti masuk.',
+        ],
+        'known_error' => [
+            'heading' => 'Penyelesaian sementara ralat diketahui pada tiket',
+            'body' => 'Apabila tiket dipautkan ke masalah yang ditanda sebagai <strong>ralat diketahui</strong> dan mempunyai penyelesaian sementara yang ditulis, penyelesaian sementara itu dipaparkan dalam sepanduk berwarna amaran di atas perbualan - <em>Ralat diketahui PRB-…</em> dan tajuk masalah, kemudian penyelesaian sementara - supaya anda boleh menggunakannya tanpa membuka masalah. <strong>Buka masalah</strong> membuka masalah dalam tab baharu. Ia dipaparkan dalam anak tetingkap bacaan klasik dan dalam ruang kerja.',
+            'which' => 'Hanya untuk ralat diketahui dengan penyelesaian sementara: masalah yang tidak ditanda sebagai ralat diketahui, atau ralat diketahui yang penyelesaian sementaranya kosong, tidak memaparkan sepanduk. Hanya penganalisis yang boleh menggunakan Pengurusan Masalah melihatnya.',
+            'live' => 'Ia dibaca daripada masalah setiap kali tiket dibuka, jadi penyelesaian sementara yang diedit dipaparkan serta-merta. Menyahtanda <strong>Ralat diketahui</strong> pada masalah, atau menyahpaut masalah, menghilangkan sepanduk; menyelesaikan masalah itu sahaja tidak.',
         ],
         'live' => [
             'heading' => 'Kemas kini langsung',

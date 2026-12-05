@@ -555,6 +555,11 @@ return [
         'banner_out' => 'Pesan dipisahkan ke %d tiket:',
         'done_one' => '1 pesan dipindahkan ke %s',
     ],
+    'known_error' => [
+        'title' => 'Known error {problem}:',
+        'workaround' => 'Solusi sementara:',
+        'open' => 'Buka masalah',
+    ],
     'merge' => [
         'title' => 'Gabungkan tiket',
         'need_two' => 'Pilih dua tiket atau lebih untuk digabungkan',
@@ -3038,6 +3043,12 @@ return [
             'filter_body' => 'Tombol <strong>Filter</strong> (corong) mempersempit folder dan daftar sekaligus, apa pun cara pengelompokannya. <strong>Saya</strong> hanya menampilkan tiket yang ditugaskan kepada Anda, dan <strong>Sembunyikan yang ditutup</strong> menyingkirkan setiap tiket yang statusnya ditandai sebagai ditutup. Saat filter aktif, corong diberi titik dan sebuah label muncul di samping judul daftar, sehingga Anda selalu tahu bahwa Anda tidak melihat semuanya. Saat folder dikelompokkan menurut <strong>Analis</strong>, folder Anda sendiri berada di paling atas sebagai <strong>Tiket saya</strong>. Pencarian punya sakelar <strong>Sertakan tiket yang ditutup</strong> sendiri, aktif secara default, karena pencarian biasanya untuk menemukan tiket lama. Kedua pilihan ini disimpan hanya untuk Anda.',
             'row_name' => 'Setiap baris menampilkan referensi tiket lalu sebuah nama. Secara default itu adalah <strong>orang yang membuat tiket</strong>, dan tetap sama selama tiket ada. Jika Anda lebih suka melihat pengirim pesan terbaru &mdash; yang menjadi kotak surat Anda sendiri setelah Anda membalas &mdash; ubah <strong>Nama di samping nomor tiket</strong> di <strong>Pengaturan &rarr; Tampilan baris</strong>, tempat Anda juga dapat menyembunyikan nama dan menyisakan referensinya saja. Tab itu adalah pengaturan Anda sendiri: tidak mengubah apa pun bagi orang lain.',
             'tip' => 'Klik tiket mana pun di daftar untuk memuatnya di panel baca. Dari sana Anda dapat memperbarui bidang, menambahkan komentar, membalas lewat email, atau melampirkan berkas &mdash; semuanya tanpa meninggalkan kotak masuk.',
+        ],
+        'known_error' => [
+            'heading' => 'Solusi sementara known error pada tiket',
+            'body' => 'Saat tiket tertaut ke masalah yang ditandai sebagai <strong>known error</strong> dan memiliki solusi sementara tertulis, solusi sementara itu ditampilkan dalam banner berwarna peringatan di atas percakapan - <em>Known error PRB-…</em> dan judul masalah, lalu solusi sementaranya - sehingga Anda dapat menerapkannya tanpa membuka masalah. <strong>Buka masalah</strong> membuka masalah di tab baru. Banner ini tampil di panel baca klasik dan di ruang kerja.',
+            'which' => 'Hanya untuk known error dengan solusi sementara: masalah yang tidak ditandai sebagai known error, atau known error yang solusi sementaranya kosong, tidak menampilkan banner. Hanya analis yang dapat menggunakan Manajemen Masalah yang melihatnya.',
+            'live' => 'Banner dibaca dari masalah setiap kali tiket dibuka, sehingga solusi sementara yang diedit langsung tampil. Menghapus centang <strong>Known error</strong> pada masalah, atau melepas tautan masalah, menghilangkan banner; menyelesaikan masalah saja tidak.',
         ],
         'live' => [
             'heading' => 'Pembaruan langsung',

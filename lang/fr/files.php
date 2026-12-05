@@ -348,6 +348,7 @@ return [
         'move_removing' => 'Suppression des anciennes copies depuis {from}…',
         'move_last_error' => 'Dernière erreur : {error}',
         'move_locked' => 'L\'emplacement ne peut pas être changé pendant le déplacement des fichiers.',
+        'storage_insecure' => 'Le point de terminaison de stockage utilise du http:// simple vers une adresse sur Internet : les fichiers y transitent sans chiffrement. Utilisez https:// si le fournisseur le propose.',
         'retry_failed' => 'Réessayer',
         'skip_missing' => 'Ignorer',
         'finish_keep' => 'Terminer',
@@ -626,6 +627,7 @@ return [
             'p3' => 'Système -> Image de marque -> Bureau Fichiers indique si le bureau affiche un logo, et dans quel coin. Le logo est celui de l\'entreprise de la personne (Système -> Entreprises), à défaut celui de l\'organisation.',
             'p4' => 'Chaque personne choisit sa propre couleur de bureau et le comportement de la barre supérieure dans Personnaliser. Rien d\'autre sur le bureau n\'est personnel.',
             'p5' => 'Le **stockage compatible S3** fonctionne avec tout fournisseur qui parle l\'API S3 - AWS S3, Backblaze B2, Wasabi, Cloudflare R2, MinIO et d\'autres. Gardez le bucket privé : les téléchargements passent toujours par FreeITSM, qui vérifie d\'abord les permissions du dossier. **Tester** écrit, lit et supprime un petit fichier, et les paramètres S3 ne sont enregistrés que lorsque cela fonctionne. Changer l\'emplacement de stockage copie les fichiers existants vers le nouvel emplacement en arrière-plan (Rapports -> Journaux système -> Travaux d\'arrière-plan, Déplacement du stockage de Fichiers) ; chaque fichier est lu depuis l\'ancien emplacement jusqu\'à la vérification de sa copie, et les anciennes copies restent jusqu\'à ce que vous choisissiez **Retirer** (ou **Terminer**, qui met fin au déplacement et les conserve). Avant de retirer quoi que ce soit, FreeITSM vérifie à nouveau que l\'ancien et le nouvel emplacement sont bien des endroits différents, et que chaque nouvelle copie est présente ; s\'il n\'en est pas sûr, il ne retire rien et réessaie plus tard. Comme les paramètres S3 décident de l\'endroit où chaque fichier est envoyé, ne donnez la permission Stockage (Système -> Rôles) qu\'aux personnes à qui vous confieriez l\'ensemble de ces paramètres.',
+            'p6' => 'Avec S3, donnez à la clé d\'accès la permission de lister le bucket (`s3:ListBucket`) ainsi que de lire et d\'écrire dedans : sans cela, S3 répond « accès refusé » pour un fichier manquant, et **Ignorer** ne peut donc pas savoir qu\'il manque. Si le point de terminaison est en `http://` simple vers une adresse sur Internet, l\'onglet Stockage avertit que les fichiers y transitent sans chiffrement (un serveur sur votre propre réseau ne pose pas de problème). Les autres administrateurs sont prévenus, par une cloche et (quand une boîte aux lettres peut envoyer) un e-mail, lorsque l\'emplacement change réellement ou qu\'un déplacement se termine ; un **Test** échoué est consigné dans l\'audit des Fichiers, jamais avec le secret.',
         ],
         'phone' => [
             'nav' => 'Sur téléphone',

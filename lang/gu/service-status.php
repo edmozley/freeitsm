@@ -83,6 +83,7 @@ return [
         'when_range' => '{start} થી {end}',
         'when_open' => '{start} થી, ઉકેલાય ત્યાં સુધી',
         'from_project' => 'પ્રોજેક્ટ {name} તરફથી',
+        'from_change' => 'ચેન્જ {ref} માંથી',
         'open' => 'ખોલો',
         'edit' => 'સંપાદિત કરો',
         'cancel_plan' => 'પાછું ખેંચો',

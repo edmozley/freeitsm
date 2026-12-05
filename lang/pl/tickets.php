@@ -555,6 +555,11 @@ return [
         'banner_out' => 'Wiadomości zostały wydzielone do %d zgłoszeń:',
         'done_one' => 'Przeniesiono 1 wiadomość do %s',
     ],
+    'known_error' => [
+        'title' => 'Znany błąd {problem}:',
+        'workaround' => 'Obejście:',
+        'open' => 'Otwórz problem',
+    ],
     'merge' => [
         'title' => 'Scal zgłoszenia',
         'need_two' => 'Wybierz co najmniej dwa zgłoszenia do scalenia',
@@ -3038,6 +3043,12 @@ return [
             'filter_body' => 'Przycisk <strong>Filtruj</strong> (lejek) zawęża foldery i listę jednocześnie, niezależnie od sposobu ich grupowania. <strong>Moje</strong> pokazuje tylko zgłoszenia przypisane do Ciebie, a <strong>Ukryj zamknięte</strong> pomija każde zgłoszenie, którego status jest oznaczony jako zamknięty. Gdy filtr jest włączony, lejek ma kropkę, a obok tytułu listy pojawia się etykieta, więc zawsze wiesz, że nie widzisz wszystkiego. Gdy foldery są pogrupowane według <strong>Analityka</strong>, Twój własny folder znajduje się na górze jako <strong>Moje zgłoszenia</strong>. Wyszukiwanie ma własny przełącznik <strong>Uwzględnij zamknięte zgłoszenia</strong>, domyślnie włączony, ponieważ wyszukiwanie to zwykle polowanie na stare zgłoszenie. Oba wybory są zapisywane tylko dla Ciebie.',
             'row_name' => 'Każdy wiersz pokazuje numer zgłoszenia, a potem nazwę. Domyślnie jest to <strong>osoba, która zgłosiła sprawę</strong>, i pozostaje taka sama przez cały czas trwania zgłoszenia. Jeśli wolisz widzieć osobę, która wysłała ostatnią wiadomość &mdash; co po Twojej odpowiedzi staje się Twoją własną skrzynką &mdash; zmień <strong>Nazwa obok numeru zgłoszenia</strong> w <strong>Ustawienia &rarr; Wyświetlanie wierszy</strong>, gdzie możesz też ukryć nazwę i zostawić sam numer. Ta zakładka to Twoje własne ustawienie: nie zmienia niczego u nikogo innego.',
             'tip' => 'Kliknij dowolne zgłoszenie na liście, aby wczytać je w panelu podglądu. Stamtąd możesz aktualizować pola, dodawać notatki, odpowiadać e-mailem lub dołączać pliki &mdash; wszystko bez opuszczania skrzynki odbiorczej.',
+        ],
+        'known_error' => [
+            'heading' => 'Obejście znanego błędu w zgłoszeniu',
+            'body' => 'Gdy zgłoszenie jest powiązane z problemem oznaczonym jako <strong>znany błąd</strong>, który ma wpisane obejście, obejście jest pokazywane na banerze w kolorze ostrzeżenia nad konwersacją – <em>Znany błąd PRB-…</em> i tytuł problemu, a potem obejście – dzięki czemu możesz je zastosować bez otwierania problemu. <strong>Otwórz problem</strong> otwiera problem w nowej karcie. Baner pojawia się w klasycznym panelu odczytu i w obszarze roboczym.',
+            'which' => 'Tylko dla znanego błędu z obejściem: problem nieoznaczony jako znany błąd lub znany błąd z pustym obejściem nie pokazuje banera. Widzą go tylko analitycy, którzy mogą korzystać z Zarządzania problemami.',
+            'live' => 'Jest odczytywany z problemu przy każdym otwarciu zgłoszenia, więc zmienione obejście pojawia się od razu. Odznaczenie <strong>Znany błąd</strong> w problemie lub odłączenie problemu usuwa baner; samo rozwiązanie problemu tego nie robi.',
         ],
         'live' => [
             'heading' => 'Aktualizacje na żywo',

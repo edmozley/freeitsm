@@ -348,6 +348,7 @@ return [
         'move_removing' => 'Die alten Kopien werden von {from} entfernt…',
         'move_last_error' => 'Letzter Fehler: {error}',
         'move_locked' => 'Der Speicherort kann nicht geändert werden, solange Dateien verschoben werden.',
+        'storage_insecure' => 'Der Speicher-Endpunkt nutzt einfaches http:// zu einer Adresse im Internet: Dateien werden unverschlüsselt übertragen. Verwenden Sie https://, wenn der Anbieter es unterstützt.',
         'retry_failed' => 'Wiederholen',
         'skip_missing' => 'Überspringen',
         'finish_keep' => 'Fertigstellen',
@@ -626,6 +627,7 @@ return [
             'p3' => 'System -> Branding -> Dateien-Desktop legt fest, ob der Desktop ein Logo zeigt und in welcher Ecke. Das Logo ist das Firmenlogo der Person (System -> Unternehmen), ersatzweise das Logo der Organisation.',
             'p4' => 'Jede Person wählt ihre eigene Desktopfarbe und das Verhalten der oberen Leiste unter Personalisieren. Sonst ist auf dem Desktop nichts persönlich.',
             'p5' => '**S3-kompatibler Speicher** funktioniert mit jedem Anbieter, der die S3-API spricht - AWS S3, Backblaze B2, Wasabi, Cloudflare R2, MinIO und andere. Halten Sie den Bucket privat: Downloads laufen immer über FreeITSM, das zuerst die Berechtigungen des Ordners prüft. **Testen** schreibt, liest und löscht eine kleine Datei, und S3-Einstellungen werden erst gespeichert, wenn das funktioniert. Wenn Sie ändern, wo Dateien gespeichert werden, werden die vorhandenen Dateien im Hintergrund an den neuen Ort kopiert (Reporting -> Systemprotokolle -> Hintergrundjobs, Verschieben des Dateispeichers); jede Datei wird vom alten Ort gelesen, bis ihre Kopie geprüft wurde, und die alten Kopien bleiben, bis Sie **Entfernen** wählen (oder **Fertigstellen**, was das Verschieben beendet und sie behält). Bevor etwas entfernt wird, prüft FreeITSM erneut, dass alter und neuer Ort wirklich verschiedene Orte sind und dass jede neue Kopie vorhanden ist; ist es nicht sicher, entfernt es nichts und versucht es später erneut. Da die S3-Einstellungen bestimmen, wohin jede Datei gesendet wird, vergeben Sie die Berechtigung Speicher (System -> Rollen) nur an Personen, denen Sie alle diese Einstellungen anvertrauen würden.',
+            'p6' => 'Geben Sie bei S3 dem Zugriffsschlüssel die Berechtigung, den Bucket aufzulisten (`s3:ListBucket`), sowie darin zu lesen und zu schreiben: Ohne sie antwortet S3 bei einer fehlenden Datei mit „access denied“, sodass **Überspringen** nicht erkennen kann, dass sie fehlt. Ist der Endpunkt einfaches `http://` zu einer Adresse im Internet, warnt der Tab Speicher, dass Dateien unverschlüsselt übertragen werden (ein Server im eigenen Netzwerk ist in Ordnung). Die anderen Administratoren werden per Glocke und (wenn ein Postfach senden kann) per E-Mail informiert, wenn sich der Speicherort tatsächlich ändert oder ein Umzug endet; ein fehlgeschlagener **Test** wird im Datei-Audit festgehalten, nie mit dem Geheimnis.',
         ],
         'phone' => [
             'nav' => 'Auf dem Handy',

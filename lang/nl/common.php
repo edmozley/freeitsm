@@ -689,8 +689,17 @@ return [
             'consumable' => [
                 'low_stock' => 'Raakt op - tijd om bij te bestellen',
             ],
+            'knowledge' => [
+                'feedback' => 'Feedback op een artikel van jou',
+            ],
             'catalogue_request' => [
                 'awaiting' => 'Een aanvraag wacht op jouw goedkeuring',
+            ],
+            'storage' => [
+                'changed' => 'De opslaglocatie van bestanden is gewijzigd',
+            ],
+            'problem' => [
+                'resolved' => 'Een probleem dat aan je tickets is gekoppeld, is opgelost',
             ],
             'hyperv' => [
                 'collector' => 'Een Hyper-V-collector heeft je aandacht nodig',
@@ -754,8 +763,17 @@ return [
             'consumable' => [
                 'low_stock' => 'Een verbruiksartikel bereikt zijn bestelpunt (wie dit hoort, kies je in Assets -> Instellingen -> Verbruiksartikelen)',
             ],
+            'knowledge' => [
+                'feedback' => 'Een lezer zegt dat een artikel van mij niet hielp, met een opmerking, of meldt het als verouderd',
+            ],
             'catalogue_request' => [
                 'awaiting' => 'Een aanvraag uit de catalogus bereikt een goedkeuringsstap waarover ik beslis (als goedkeurder, of als lid van het goedkeurende team)',
+            ],
+            'storage' => [
+                'changed' => 'De opslaglocatie van bestanden verandert, of een verplaatsing tussen opslaglocaties begint of eindigt (beheerders)',
+            ],
+            'problem' => [
+                'resolved' => 'Een probleem wordt opgelost terwijl er open tickets waaraan ik werk aan gekoppeld zijn (één keer per probleem)',
             ],
             'hyperv' => [
                 'collector' => 'Een Hyper-V-collector meldt niets meer, of de opslag van een cluster kan niet worden gelezen (mensen die Hyper-V-verbindingen beheren)',

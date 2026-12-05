@@ -83,6 +83,7 @@ return [
         'when_range' => '{start} — {end}',
         'when_open' => 'З {start}, до вирішення',
         'from_project' => 'З проєкту {name}',
+        'from_change' => 'Зі зміни {ref}',
         'open' => 'Відкрити',
         'edit' => 'Редагувати',
         'cancel_plan' => 'Відкликати',

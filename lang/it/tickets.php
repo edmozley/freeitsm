@@ -555,6 +555,11 @@ return [
         'banner_out' => 'I messaggi sono stati divisi in %d ticket:',
         'done_one' => '1 messaggio spostato in %s',
     ],
+    'known_error' => [
+        'title' => 'Errore noto {problem}:',
+        'workaround' => 'Soluzione temporanea:',
+        'open' => 'Apri problema',
+    ],
     'merge' => [
         'title' => 'Unisci ticket',
         'need_two' => 'Seleziona due o più ticket da unire',
@@ -3038,6 +3043,12 @@ return [
             'filter_body' => 'Il pulsante <strong>Filtro</strong> (l\'imbuto) restringe insieme cartelle ed elenco, in qualunque modo siano raggruppati. <strong>Miei</strong> mostra solo i ticket assegnati a te e <strong>Nascondi chiusi</strong> esclude ogni ticket il cui stato è contrassegnato come chiuso. Finché un filtro è attivo, l\'imbuto riporta un puntino e accanto al titolo dell\'elenco compare un\'etichetta, così sai sempre che non stai vedendo tutto. Quando le cartelle sono raggruppate per <strong>Analista</strong>, la tua cartella sta invece in cima come <strong>I miei ticket</strong>. La ricerca ha un proprio interruttore <strong>Includi ticket chiusi</strong>, attivo per impostazione predefinita, perché una ricerca è di solito la caccia a un vecchio ticket. Entrambe le scelte sono salvate solo per te.',
             'row_name' => 'Ogni riga mostra il riferimento del ticket e poi un nome. Per impostazione predefinita è <strong>la persona che ha aperto il ticket</strong>, e resta lo stesso per tutta la vita del ticket. Se preferisci vedere chi ha inviato il messaggio più recente &mdash; che diventa la tua casella di posta una volta che hai risposto &mdash; cambia <strong>Nome accanto al numero del ticket</strong> in <strong>Impostazioni &rarr; Visualizzazione righe</strong>, dove puoi anche nascondere il nome e lasciare solo il riferimento. Quella scheda è un\'impostazione tua: non cambia nulla per gli altri.',
             'tip' => 'Clicca su un ticket dell\'elenco per caricarlo nel riquadro di lettura. Da lì puoi aggiornare i campi, aggiungere commenti, rispondere via email o allegare file &mdash; senza uscire dalla casella.',
+        ],
+        'known_error' => [
+            'heading' => 'La soluzione temporanea di un errore noto sul ticket',
+            'body' => 'Quando un ticket è collegato a un problema contrassegnato come <strong>errore noto</strong> e con una soluzione temporanea scritta, questa viene mostrata in un banner color avviso sopra la conversazione - <em>Errore noto PRB-…</em> e il titolo del problema, poi la soluzione temporanea - così puoi applicarla senza aprire il problema. <strong>Apri problema</strong> apre il problema in una nuova scheda. Appare nel riquadro di lettura classico e nell\'area di lavoro.',
+            'which' => 'Solo per un errore noto con una soluzione temporanea: un problema non contrassegnato come errore noto, o un errore noto con la soluzione temporanea vuota, non mostra alcun banner. Lo vedono solo gli analisti che possono usare Gestione dei problemi.',
+            'live' => 'Viene letto dal problema ogni volta che il ticket si apre, quindi una soluzione temporanea modificata appare subito. Togliere la spunta a <strong>Errore noto</strong> sul problema, o scollegare il problema, rimuove il banner; risolvere il problema da solo no.',
         ],
         'live' => [
             'heading' => 'Aggiornamenti in tempo reale',

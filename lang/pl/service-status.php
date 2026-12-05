@@ -83,6 +83,7 @@ return [
         'when_range' => '{start} do {end}',
         'when_open' => 'Od {start}, do rozwiązania',
         'from_project' => 'Z projektu {name}',
+        'from_change' => 'Ze zmiany {ref}',
         'open' => 'Otwórz',
         'edit' => 'Edytuj',
         'cancel_plan' => 'Wycofaj',

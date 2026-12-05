@@ -555,6 +555,11 @@ return [
         'banner_out' => 'Beskeder blev opdelt ud til %d sager:',
         'done_one' => 'Flyttede 1 besked til %s',
     ],
+    'known_error' => [
+        'title' => 'Kendt fejl {problem}:',
+        'workaround' => 'Midlertidig løsning:',
+        'open' => 'Åbn problem',
+    ],
     'merge' => [
         'title' => 'Flet sager',
         'need_two' => 'Vælg to eller flere sager, der skal flettes',
@@ -3038,6 +3043,12 @@ return [
             'filter_body' => 'Knappen <strong>Filter</strong> (tragten) indsnævrer mapperne og listen sammen, uanset hvordan de er grupperet. <strong>Mine</strong> viser kun sager, der er tildelt dig, og <strong>Skjul lukkede</strong> udelader alle sager, hvis status er markeret som lukket. Mens et filter er slået til, har tragten en prik, og en etiket vises ved siden af listens titel, så du altid ved, at du ikke ser det hele. Når mapperne er grupperet efter <strong>Medarbejder</strong>, ligger din egen mappe øverst som <strong>Mine sager</strong> i stedet. Søgning har sin egen kontakt, <strong>Medtag lukkede sager</strong>, som er slået til som standard, fordi en søgning som regel er jagten på en gammel sag. Begge valg gemmes kun for dig.',
             'row_name' => 'Hver række viser sagsreferencen og derefter et navn. Som standard er det <strong>den person, der oprettede sagen</strong>, og det forbliver det samme i hele sagens levetid. Hvis du hellere vil se den, der sendte den seneste besked &mdash; hvilket bliver din egen postkasse, når du har svaret &mdash; skal du ændre <strong>Navn ved siden af sagsnummeret</strong> under <strong>Indstillinger &rarr; Rækkevisning</strong>, hvor du også kan skjule navnet og kun lade referencen stå. Den fane er din egen indstilling: den ændrer intet for andre.',
             'tip' => 'Klik på en sag i listen for at indlæse den i læsevinduet. Herfra kan du opdatere felter, tilføje kommentarer, svare via e-mail eller vedhæfte filer &mdash; alt sammen uden at forlade indbakken.',
+        ],
+        'known_error' => [
+            'heading' => 'En kendt fejls midlertidige løsning på sagen',
+            'body' => 'Når en sag er knyttet til et problem, der er markeret som en <strong>kendt fejl</strong> og har en midlertidig løsning skrevet, vises løsningen i et banner i advarselsfarve over samtalen - <em>Kendt fejl PRB-…</em> og problemets titel, derefter den midlertidige løsning - så du kan anvende den uden at åbne problemet. <strong>Åbn problem</strong> åbner problemet i en ny fane. Det vises i den klassiske læserude og i arbejdsområdet.',
+            'which' => 'Kun for en kendt fejl med en midlertidig løsning: et problem, der ikke er markeret som kendt fejl, eller en kendt fejl uden midlertidig løsning, viser intet banner. Kun analytikere, der kan bruge Problemstyring, ser det.',
+            'live' => 'Det læses fra problemet, hver gang sagen åbnes, så en redigeret midlertidig løsning vises med det samme. Fjerner du fluebenet i <strong>Kendt fejl</strong> på problemet eller fjerner tilknytningen til problemet, forsvinder banneret; at løse problemet alene fjerner det ikke.',
         ],
         'live' => [
             'heading' => 'Liveopdateringer',

@@ -348,6 +348,7 @@ return [
         'move_removing' => 'Menghapus salinan lama dari {from}…',
         'move_last_error' => 'Kesalahan terakhir: {error}',
         'move_locked' => 'Lokasi tidak dapat diubah selama berkas sedang dipindahkan.',
+        'storage_insecure' => 'Endpoint penyimpanan menggunakan http:// biasa ke alamat di internet: berkas dikirim tanpa enkripsi. Gunakan https:// jika penyedia menyediakannya.',
         'retry_failed' => 'Coba lagi',
         'skip_missing' => 'Lewati',
         'finish_keep' => 'Selesai',
@@ -626,6 +627,7 @@ return [
             'p3' => 'Sistem -> Branding -> Desktop Berkas menentukan apakah desktop menampilkan logo, dan di sudut mana. Logonya adalah logo perusahaan orang tersebut (Sistem -> Perusahaan), dengan logo organisasi sebagai cadangan.',
             'p4' => 'Setiap orang memilih sendiri warna desktop dan perilaku bilah atas di Personalisasi. Tidak ada hal lain di desktop yang bersifat pribadi.',
             'p5' => '**Penyimpanan kompatibel S3** berfungsi dengan penyedia mana pun yang mendukung API S3 - AWS S3, Backblaze B2, Wasabi, Cloudflare R2, MinIO, dan lainnya. Jaga bucket tetap privat: unduhan selalu melalui FreeITSM, yang memeriksa izin folder terlebih dahulu. **Uji** menulis, membaca, dan menghapus berkas kecil, dan pengaturan S3 baru disimpan setelah itu berhasil. Mengubah tempat berkas disimpan menyalin berkas yang ada ke lokasi baru di latar belakang (Pelaporan -> Log sistem -> Job latar belakang, Pemindahan penyimpanan Berkas); setiap berkas dibaca dari lokasi lama sampai salinannya diperiksa, dan salinan lama tetap ada sampai Anda memilih **Hapus** (atau **Selesai**, yang mengakhiri pemindahan dan mempertahankannya). Sebelum menghapus apa pun, FreeITSM memeriksa lagi bahwa lokasi lama dan baru memang tempat yang berbeda, dan bahwa setiap salinan baru ada; jika tidak yakin, FreeITSM tidak menghapus apa pun dan mencoba lagi nanti. Karena pengaturan S3 menentukan ke mana setiap berkas dikirim, berikan izin Penyimpanan (Sistem -> Peran) hanya kepada orang yang Anda percaya untuk mengelola semuanya.',
+            'p6' => 'Dengan S3, beri kunci akses izin untuk menampilkan isi bucket (`s3:ListBucket`) serta membaca dan menulis di dalamnya: tanpa itu, S3 menjawab "access denied" untuk berkas yang tidak ada, sehingga **Lewati** tidak dapat mengetahui bahwa berkas itu tidak ada. Jika endpoint menggunakan `http://` biasa ke alamat di internet, tab Penyimpanan memperingatkan bahwa berkas dikirim tanpa enkripsi (server di jaringan Anda sendiri tidak masalah). Administrator lain diberi tahu, melalui lonceng dan (jika ada kotak surat yang bisa mengirim) email, saat lokasi benar-benar berubah atau pemindahan selesai; **Uji** yang gagal dicatat di audit Berkas, tidak pernah bersama rahasianya.',
         ],
         'phone' => [
             'nav' => 'Di ponsel',
