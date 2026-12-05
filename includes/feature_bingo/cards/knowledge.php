@@ -420,7 +420,7 @@ return [
         'tier'     => 'extra',
         'category' => 'insight',
         'title'    => 'Report on the knowledge base',
-        'what'     => 'The Knowledge blocks in Report Packs: the most read articles (analysts and portal readers apart), the ones nobody read, overdue reviews and articles with no owner, what was written and changed, and each article's use in tickets and its feedback - only ever what the reader may open.',
+        'what'     => 'The Knowledge blocks in Report Packs: the most read articles (analysts and portal readers apart), the ones nobody read, overdue reviews and articles with no owner, what was written and changed, and each article\'s use in tickets and its feedback - only ever what the reader may open.',
         'why'      => 'Stale and unused articles are found in one report instead of by opening each one, and the pack can go to the knowledge owner every month.',
         'done'     => 'A Report Pack uses a Knowledge block.',
         'link'     => 'reporting/packs/',
