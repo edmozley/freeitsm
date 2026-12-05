@@ -853,6 +853,19 @@ return [
         'unlinked_toast' => 'Desvinculado',
         'linked_toast' => 'Adicionado a {name}',
     ],
+    'kb_articles' => [
+        'menu_item' => 'Artigo de conhecimento',
+        'note_btn' => 'Artigo',
+        'search_placeholder' => 'Pesquisar artigos de conhecimento...',
+        'no_matches' => 'Nenhum artigo corresponde.',
+        'linked_toast' => '{title} vinculado',
+        'unlink_title' => 'Retirar este artigo do ticket',
+        'unlink_confirm' => 'Retirar este artigo do ticket? O artigo em si não é alterado.',
+        'restricted' => 'Um artigo que você não pode abrir',
+        'source_reply' => 'Vinculado em uma resposta',
+        'source_note' => 'Vinculado em uma nota',
+        'source_manual' => 'Vinculado manualmente',
+    ],
     'domains' => [
         'menu_item' => 'Domínio',
         'search_placeholder' => 'Digite para pesquisar domínios…',
@@ -948,10 +961,8 @@ return [
         'crit_companies' => 'Empresa',
         'crit_subject' => 'Assunto contém',
         'crit_domains' => 'Domínio de e-mail do solicitante',
-        'ph_subject' => 'redefinição de senha\\
-novo funcionário',
-        'ph_domains' => 'example.com\\
-supplier.co.uk',
+        'ph_subject' => "redefinição de senha\\\nnovo funcionário",
+        'ph_domains' => "example.com\\\nsupplier.co.uk",
         'help_subject' => 'Uma palavra ou frase por linha; qualquer uma delas encontrada no assunto corresponde, sem diferenciar maiúsculas de minúsculas.',
         'help_domains' => 'Um domínio por linha; seus subdomínios também correspondem (example.com corresponde a mail.example.com).',
         'channel_email' => 'E-mail',
@@ -1487,9 +1498,7 @@ supplier.co.uk',
                 'subject_placeholder' => 'ex. Sua solicitação foi recebida',
                 'subject_help' => '[SDREF:...] é adicionado automaticamente para encadeamento de respostas.',
                 'body' => 'Corpo',
-                'body_placeholder' => 'Prezado(a) [requester_name],
-
-Obrigado por entrar em contato conosco…',
+                'body_placeholder' => "Prezado(a) [requester_name],\n\nObrigado por entrar em contato conosco…",
                 'body_help' => '<strong>Sempre disponíveis:</strong> [ticket_reference], [ticket_url], [ticket_subject], [ticket_status], [ticket_priority], [requester_name], [requester_first_name], [requester_email], [analyst_name], [analyst_email], [department_name], [created_date], [closed_date].<br><br><strong>Para um e-mail dirigido ao analista:</strong><br>[assigned_analyst_name], [assigned_analyst_first_name], [assigned_analyst_email] &mdash; o analista a quem o ticket está <em>atribuído</em>.<br>[ticket_url_analyst] &mdash; um link para o ticket na caixa de entrada. Use este em vez de [ticket_url], que abre a visão do próprio cliente e exige uma conta no portal.<br><br>&#9888; <strong>[analyst_name] nem sempre é o analista atribuído.</strong> Ele retorna o <em>responsável</em> pelo ticket quando há um definido e, caso não haja, recorre ao analista a quem o ticket está atribuído &mdash; na maioria das centrais de serviço são duas pessoas diferentes. É o código certo para dizer a um cliente quem está cuidando dele. Quando o e-mail é dirigido <em>a</em> um analista sobre o trabalho que ele acabou de receber, use [assigned_analyst_name].<br><br><strong>Apenas em alguns gatilhos:</strong><br>[note_text] &mdash; em <strong>Nota compartilhada com o solicitante</strong>, a própria nota. Omita-o e o e-mail apenas informará que há uma atualização.<br>[ticket_closed_message] &mdash; em <strong>Ticket fechado</strong>, uma nota pontual que o analista digita ao fechar. Adicione-o e será solicitada uma nota ao fechar; omita-o e não será.<br><br>HTML é aceito (por exemplo, botões estilizados).',
                 'display_order' => 'Ordem de exibição',
                 'active' => 'Ativo',
@@ -2078,11 +2087,7 @@ Obrigado por entrar em contato conosco…',
             'renumber_summary' => '{changing} de {total} ticket(s) seriam renumerados. {skipped} já correspondem.',
             'renumber_next_after' => 'O próximo ticket novo seria {number}.',
             'renumber_confirm_title' => 'Renumerar todos os tickets?',
-            'renumber_confirm' => 'Isto reescreve a referência de cada ticket existente.
-
-As referências antigas continuam funcionando, então respostas a e-mails antigos ainda encontram o ticket certo. Mas os números que as pessoas anotaram, colocaram em formulários e salvaram nas próprias planilhas não serão mais os mostrados no FreeITSM.
-
-Isto não pode ser desfeito. Continuar?',
+            'renumber_confirm' => "Isto reescreve a referência de cada ticket existente.\n\nAs referências antigas continuam funcionando, então respostas a e-mails antigos ainda encontram o ticket certo. Mas os números que as pessoas anotaram, colocaram em formulários e salvaram nas próprias planilhas não serão mais os mostrados no FreeITSM.\n\nIsto não pode ser desfeito. Continuar?",
         ],
         'general' => [
             'system_name' => 'Nome do sistema',
@@ -2933,6 +2938,12 @@ Isto não pode ser desfeito. Continuar?',
         ],
     ],
     'help' => [
+        'kb_articles' => [
+            'title' => 'Artigos de conhecimento em respostas e notas',
+            'reply' => 'Em uma resposta, o ícone de pasta ao lado do endereço na caixa <strong>Link</strong> navega pelo Conhecimento. Ele lista apenas os artigos que <strong>o solicitante pode ler no portal</strong> - os de clientes e os públicos, na empresa dele - e insere o endereço completo do portal, para que o link funcione quando ele o abrir pelo e-mail. Artigos internos nunca são oferecidos ali.',
+            'note' => 'Em uma nota, <strong>Artigo</strong> abaixo da caixa de texto encontra um artigo e insere o título e o endereço dele onde estava o cursor: em uma nota interna, qualquer artigo que você possa ler, com o endereço do Conhecimento; em uma nota compartilhada com o solicitante, apenas o que ele pode ler, com o endereço do portal.',
+            'links' => 'Quando a resposta é enviada ou a nota salva, cada artigo vinculado nela é adicionado à barra <strong>Links</strong> do ticket, marcado com &#128216; - um que você remover do texto antes de enviar não é. <strong>Vincular a&hellip; &rarr; Artigo de conhecimento</strong> adiciona um manualmente (o artigo que resolveu o problema), e o &times; o retira. O próprio artigo mostra <em>Usado em N tickets</em>, com a lista dos que você pode abrir.',
+        ],
         'case' => [
             'nav' => 'Relatórios do caso',
             'heading' => 'Relatórios do caso',
@@ -3570,10 +3581,7 @@ Isto não pode ser desfeito. Continuar?',
             'ex1_tag' => 'fuso horário único',
             'ex1_setup' => '<strong>Configuração:</strong> Um calendário comercial chamado <em>Escritório RU</em> com fuso horário <code>Europe/London</code>, Seg-Sex 09:00-17:00, sem feriados. A prioridade P2 tem uma meta de resposta de 1 hora e uma meta de resolução de 4 horas, ambas rodando contra o calendário <em>Escritório RU</em>.',
             'ex1_scenario' => '<strong>Cenário:</strong> O usuário abre um ticket P2 às <strong>16:30 RU na quarta-feira</strong>.',
-            'ex1_timeline' => 'Qua 16:30 RU &mdash; <strong>ticket criado</strong>, cronômetro de resposta inicia.
-Qua 17:00 RU &mdash; escritório fecha, cronômetro pausa (30 min consumidos de 60 min de meta).
-Qui 09:00 RU &mdash; escritório abre, cronômetro retoma.
-Qui 09:30 RU &mdash; analista responde. SLA de resposta cumprido bem no limite (60 min consumidos, 60 min de meta).',
+            'ex1_timeline' => "Qua 16:30 RU &mdash; <strong>ticket criado</strong>, cronômetro de resposta inicia.\nQua 17:00 RU &mdash; escritório fecha, cronômetro pausa (30 min consumidos de 60 min de meta).\nQui 09:00 RU &mdash; escritório abre, cronômetro retoma.\nQui 09:30 RU &mdash; analista responde. SLA de resposta cumprido bem no limite (60 min consumidos, 60 min de meta).",
             'ex1_outro' => 'Se o analista não tivesse respondido até <strong>quinta-feira 10:00 RU</strong>, a resposta teria <strong>violado por 30 minutos</strong> (90 min consumidos contra a meta de 60 min &mdash; 30 da quarta-feira à noite, 60 da quinta-feira de manhã). O cronômetro de 1 hora só corre durante o horário comercial, mas um ticket de fim de dia ainda consome a maior parte de seu orçamento durante a noite quando o escritório reabre &mdash; é fácil para um analista que chega às 09:00 supor que tem a hora inteira, quando na verdade restam apenas 30 minutos.',
             'ex2_heading' => 'Exemplo 2: Ticket aberto no Reino Unido, central de serviços na Estônia',
             'ex2_title' => 'O caso entre fusos horários',
@@ -3599,12 +3607,7 @@ Qui 09:30 RU &mdash; analista responde. SLA de resposta cumprido bem no limite (
             'ex3_tag' => 'pausar o cronômetro',
             'ex3_setup' => '<strong>Configuração:</strong> Prioridade P3 com meta de resolução de 8 horas úteis, calendário do RU, status "Aguardando Fornecedor" marcado como <em>Pausar SLA</em>.',
             'ex3_scenario' => '<strong>Cenário:</strong> Ticket aberto seg 09:00 RU. O analista escala para a Microsoft seg 11:00 RU e move o ticket para "Aguardando Fornecedor". A Microsoft responde qua 14:00 RU. O analista implementa a correção e fecha qui 10:00 RU.',
-            'ex3_timeline' => 'Seg 09:00 &mdash; ticket criado, cronômetro de resolução correndo.
-Seg 11:00 &mdash; movido para "Aguardando Fornecedor", <strong>cronômetro pausado</strong> (2h consumidas).
-Qua 14:00 &mdash; movido de volta para "Em Andamento", <strong>cronômetro retoma</strong>.
-Qua 17:00 &mdash; escritório fecha (5h consumidas no total).
-Qui 09:00 &mdash; escritório abre.
-Qui 10:00 &mdash; ticket fechado (6h consumidas no total). <strong>SLA cumprido</strong> contra a meta de 8h.',
+            'ex3_timeline' => "Seg 09:00 &mdash; ticket criado, cronômetro de resolução correndo.\nSeg 11:00 &mdash; movido para \"Aguardando Fornecedor\", <strong>cronômetro pausado</strong> (2h consumidas).\nQua 14:00 &mdash; movido de volta para \"Em Andamento\", <strong>cronômetro retoma</strong>.\nQua 17:00 &mdash; escritório fecha (5h consumidas no total).\nQui 09:00 &mdash; escritório abre.\nQui 10:00 &mdash; ticket fechado (6h consumidas no total). <strong>SLA cumprido</strong> contra a meta de 8h.",
             'ex3_outro' => 'Tempo decorrido no relógio de parede: ~3 dias. Tempo decorrido de SLA: 6 horas úteis. Sem o marcador de status de pausa, o SLA teria contado todos os 2 dias de espera por fornecedor + horário comercial, totalizando ~18 horas úteis &mdash; bem acima da violação.',
         ],
         'trouble' => [

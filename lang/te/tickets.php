@@ -351,9 +351,7 @@ return [
                 'subject_placeholder' => 'ఉదా. మీ అభ్యర్థన అందుకోబడింది',
                 'subject_help' => 'ప్రత్యుత్తర థ్రెడింగ్ కోసం [SDREF:...] స్వయంచాలకంగా జోడించబడుతుంది.',
                 'body' => 'బాడీ',
-                'body_placeholder' => 'ప్రియమైన [requester_name],
-
-మమ్మల్ని సంప్రదించినందుకు ధన్యవాదాలు…',
+                'body_placeholder' => "ప్రియమైన [requester_name],\n\nమమ్మల్ని సంప్రదించినందుకు ధన్యవాదాలు…",
                 'body_help' => 'మెర్జ్ కోడ్‌లు: [ticket_reference], [ticket_subject], [ticket_status], [ticket_priority], [requester_name], [requester_email], [analyst_name], [analyst_email], [department_name], [created_date], [closed_date]',
                 'display_order' => 'ప్రదర్శన క్రమం',
                 'active' => 'క్రియాశీలం',

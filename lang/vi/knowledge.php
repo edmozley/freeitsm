@@ -44,6 +44,14 @@ return [
         'resize' => 'Chiều rộng thanh bên',
         'resize_hint' => 'Kéo để đổi kích thước, hoặc dùng phím mũi tên Trái và Phải',
     ],
+    'tickets' => [
+        'used_one' => 'Đã dùng trong 1 phiếu',
+        'used_many' => 'Đã dùng trong {n} phiếu',
+        'not_shown' => 'Thêm {n} trong các phiếu bạn không thể mở.',
+        'source_reply' => 'trong một trả lời',
+        'source_note' => 'trong một ghi chú',
+        'source_manual' => 'liên kết thủ công',
+    ],
     'feedback' => [
         'question' => 'Thông tin này có hữu ích không?',
         'yes' => 'Có',
@@ -357,16 +365,8 @@ return [
         'wipe_people' => '{count} người',
         'wipe_title_restrict' => 'Giới hạn mục này cho những người được chọn?',
         'wipe_title_open' => 'Mở lại mục này cho mọi người?',
-        'wipe_to_restricted' => 'Hiện tại mọi người vào được thư mục bên trên đều xem được mục này, trừ {people} bạn đã liệt kê - danh sách đó là những người bị CHẶN.
-
-Giới hạn sẽ đảo ngược danh sách: nó trở thành những người DUY NHẤT xem được mục này, và mọi người khác mất quyền truy cập.
-
-Vì hai danh sách mang ý nghĩa ngược nhau, {people} đang có trong danh sách sẽ bị xóa và bạn sẽ bắt đầu lại bằng cách thêm những ai cần có quyền.',
-        'wipe_to_open' => 'Hiện tại chỉ {people} bạn đã liệt kê xem được mục này - danh sách đó là những người được CHO VÀO.
-
-Mở ra sẽ đảo ngược danh sách: nó trở thành những người bị CHẶN, và mọi người khác được quyền truy cập.
-
-Vì hai danh sách mang ý nghĩa ngược nhau, {people} đang có trong danh sách sẽ bị xóa.',
+        'wipe_to_restricted' => "Hiện tại mọi người vào được thư mục bên trên đều xem được mục này, trừ {people} bạn đã liệt kê - danh sách đó là những người bị CHẶN.\n\nGiới hạn sẽ đảo ngược danh sách: nó trở thành những người DUY NHẤT xem được mục này, và mọi người khác mất quyền truy cập.\n\nVì hai danh sách mang ý nghĩa ngược nhau, {people} đang có trong danh sách sẽ bị xóa và bạn sẽ bắt đầu lại bằng cách thêm những ai cần có quyền.",
+        'wipe_to_open' => "Hiện tại chỉ {people} bạn đã liệt kê xem được mục này - danh sách đó là những người được CHO VÀO.\n\nMở ra sẽ đảo ngược danh sách: nó trở thành những người bị CHẶN, và mọi người khác được quyền truy cập.\n\nVì hai danh sách mang ý nghĩa ngược nhau, {people} đang có trong danh sách sẽ bị xóa.",
         'wipe_ok_restrict' => 'Giới hạn',
         'wipe_ok_open' => 'Mở ra',
         'now_unreachable' => 'Hiện chưa có ai trong danh sách, nên chỉ quản trị viên xem được mục này.',
@@ -897,6 +897,7 @@ Vì hai danh sách mang ý nghĩa ngược nhau, {people} đang có trong danh s
         'search_heading' => 'Tìm kiếm & điều hướng',
         'search_intro' => 'Tìm đúng bài viết nhanh chóng là khác biệt giữa một cơ sở tri thức mọi người thực sự dùng và một cơ sở bị bỏ qua. Mô-đun Cơ sở tri thức cung cấp nhiều cách để tìm thứ bạn cần.',
         'search_field1' => '<strong>Tìm kiếm toàn văn</strong> &mdash; ô tìm kiếm ở thanh bên tìm trên tiêu đề và nội dung bài viết khi bạn gõ. Kết quả cập nhật theo thời gian thực với độ trễ ngắn để không chạy ở mỗi lần nhấn phím.',
+        'tickets_help' => '<strong>Đã dùng trong phiếu</strong> &mdash; khi một trả lời hoặc ghi chú liên kết đến một bài viết, hoặc nhân viên hỗ trợ liên kết thủ công từ menu <em>Liên kết&hellip;</em> của phiếu, bài viết sẽ hiển thị <em>Đã dùng trong N phiếu</em> bên dưới. Con số đếm mọi phiếu; danh sách chỉ hiện những phiếu bạn được mở. Trong một trả lời, bộ chọn bài viết chỉ đưa ra những gì người yêu cầu có thể đọc trên cổng, kèm địa chỉ cổng đầy đủ.',
         'feedback_help' => '<strong>Thông tin này có hữu ích không?</strong> &mdash; mỗi bài viết kết thúc bằng <em>Có</em> / <em>Không</em>, tại đây và trong Trung tâm trợ giúp của cổng thông tin. Mỗi người đọc đã đăng nhập có một phiếu và có thể thay đổi; khi chọn <em>Không</em> có thể ghi rõ điều còn thiếu. <em>Báo đã lỗi thời</em> (chuyên viên) cần có nhận xét, khiến bài viết đến hạn xem xét ngay hôm nay và báo cho chủ sở hữu qua chuông. Nhận xét chỉ hiển thị cho chuyên viên, bên dưới bài viết, nơi chủ sở hữu hoặc người quản lý tri thức có thể đóng chúng bằng <em>Giải quyết</em>. Thẻ <em>Phản hồi</em> trên trang Xem xét liệt kê mọi bài viết có phản hồi đang mở.',
         'search_start' => '<strong>Bắt đầu</strong> &mdash; phía trên Trang chủ trong danh sách thư mục: một ô tìm kiếm, các bài viết <em>Đã ghim</em> của bạn, <em>Bài viết của tôi</em> (các lần xem xét quá hạn và sắp đến hạn được xếp trước), <em>Thay đổi gần đây</em>, <em>Đọc nhiều nhất trong 30 ngày qua</em> và <em>Bản nháp của tôi</em> - mỗi danh sách chỉ hiển thị bài viết bạn được phép đọc. Ghim bài viết từ menu <strong>Thêm thao tác</strong> (<em>Ghim</em> / <em>Bỏ ghim</em>); mục ghim chỉ của riêng bạn. Đánh dấu <em>Mở Cơ sở tri thức tại đây</em> trong chế độ xem Bắt đầu để luôn mở Cơ sở tri thức tại đó - nếu bỏ chọn, mô-đun mở ở Trang chủ như trước.',
         'search_ranked' => '<strong>Kết quả trong một danh sách xếp hạng</strong> &mdash; khi đang tìm kiếm hoặc lọc theo thẻ, mọi bố cục đều hiển thị cùng một danh sách thay cho cây thư mục: kết quả khớp nhất đứng trước (một từ trong tiêu đề xếp trên một lần nhắc thoáng qua), mỗi kết quả kèm đường dẫn thư mục, thẻ, ngày và đoạn văn bản quanh chỗ khớp, các từ được đánh dấu. Các từ có thể theo bất kỳ thứ tự nào, và chỉ văn bản được tính, không tính định dạng của trang. Các thẻ bạn đã chọn hiển thị dưới dạng chip phía trên danh sách - &times; bỏ một thẻ. Mở một kết quả và các từ cũng được đánh dấu trong bài viết; <em>Ẩn đánh dấu</em> sẽ tắt việc này.',

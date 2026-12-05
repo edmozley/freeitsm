@@ -42,6 +42,14 @@ return [
         'recycle_bin' => 'Corbeille',
         'no_tags' => 'Aucune étiquette pour le moment',
     ],
+    'tickets' => [
+        'used_one' => 'Utilisé dans 1 ticket',
+        'used_many' => 'Utilisé dans {n} tickets',
+        'not_shown' => '{n} de plus dans des tickets que vous ne pouvez pas ouvrir.',
+        'source_reply' => 'dans une réponse',
+        'source_note' => 'dans une note',
+        'source_manual' => 'lié à la main',
+    ],
     'feedback' => [
         'question' => 'Cet article vous a-t-il été utile ?',
         'yes' => 'Oui',
@@ -296,16 +304,8 @@ return [
         'wipe_people' => '{count} personnes',
         'wipe_title_restrict' => 'Restreindre ceci à des personnes choisies ?',
         'wipe_title_open' => 'Rouvrir ceci à tout le monde ?',
-        'wipe_to_restricted' => 'Actuellement, toute personne pouvant accéder au dossier au-dessus peut voir ceci, à l\'exception des {people} que vous avez listées — cette liste indique qui est EXCLU.
-
-Restreindre inverse la liste : elle devient les seules personnes qui PEUVENT voir ceci, et tout le monde d\'autre perd l\'accès.
-
-Comme les deux listes signifient le contraire l\'une de l\'autre, les {people} listées actuellement seront effacées et vous recommencerez en ajoutant qui doit avoir accès.',
-        'wipe_to_open' => 'Actuellement, seules les {people} que vous avez listées peuvent voir ceci — cette liste indique qui est ADMIS.
-
-Ouvrir inverse la liste : elle devient les personnes qui sont EXCLUES, et tout le monde d\'autre gagne l\'accès.
-
-Comme les deux listes signifient le contraire l\'une de l\'autre, les {people} listées actuellement seront effacées.',
+        'wipe_to_restricted' => "Actuellement, toute personne pouvant accéder au dossier au-dessus peut voir ceci, à l'exception des {people} que vous avez listées — cette liste indique qui est EXCLU.\n\nRestreindre inverse la liste : elle devient les seules personnes qui PEUVENT voir ceci, et tout le monde d'autre perd l'accès.\n\nComme les deux listes signifient le contraire l'une de l'autre, les {people} listées actuellement seront effacées et vous recommencerez en ajoutant qui doit avoir accès.",
+        'wipe_to_open' => "Actuellement, seules les {people} que vous avez listées peuvent voir ceci — cette liste indique qui est ADMIS.\n\nOuvrir inverse la liste : elle devient les personnes qui sont EXCLUES, et tout le monde d'autre gagne l'accès.\n\nComme les deux listes signifient le contraire l'une de l'autre, les {people} listées actuellement seront effacées.",
         'wipe_ok_restrict' => 'Restreindre',
         'wipe_ok_open' => 'Ouvrir',
         'now_unreachable' => 'Personne n\'est listé désormais, donc seul un administrateur peut voir ceci.',
@@ -742,6 +742,7 @@ Comme les deux listes signifient le contraire l\'une de l\'autre, les {people} l
         'search_heading' => 'Recherche et navigation',
         'search_intro' => 'Trouver rapidement le bon article fait la différence entre une base de connaissances que les gens utilisent réellement et une qu\'ils ignorent. Le module Connaissances offre plusieurs moyens de trouver ce dont vous avez besoin.',
         'search_field1' => '<strong>Recherche en texte intégral</strong> &mdash; le champ de recherche de la barre latérale parcourt les titres et le contenu des articles au fur et à mesure que vous tapez. Les résultats se mettent à jour en temps réel avec un court délai pour éviter de se déclencher à chaque frappe.',
+        'tickets_help' => '<strong>Utilisé dans des tickets</strong> &mdash; quand une réponse ou une note contient un lien vers un article, ou qu\'un analyste le lie à la main depuis le menu <em>Lier à&hellip;</em> du ticket, l\'article affiche <em>Utilisé dans N tickets</em> en dessous. Le nombre compte tous les tickets ; la liste montre ceux que vous pouvez ouvrir. Dans une réponse, le sélecteur d\'articles ne propose que ce que le demandeur peut lire dans le portail, avec l\'adresse complète du portail.',
         'feedback_help' => '<strong>Cet article vous a-t-il été utile ?</strong> &mdash; chaque article se termine par <em>Oui</em> / <em>Non</em>, ici et dans le Centre d\'aide du portail. Chaque lecteur connecté dispose d\'un vote et peut le modifier ; un <em>Non</em> peut préciser ce qui manquait. <em>Signaler comme obsolète</em> (analystes) exige un commentaire, rend l\'article à réviser dès aujourd\'hui et prévient son responsable via la cloche. Les commentaires ne sont visibles que des analystes, sous l\'article, où le responsable ou un gestionnaire des connaissances peut les <em>Résoudre</em>. L\'onglet <em>Retours</em> de la page Révision liste chaque article ayant des retours ouverts.',
         'search_start' => '<strong>Démarrage</strong> &mdash; au-dessus d\'Accueil dans la liste des dossiers : un champ de recherche, vos articles <em>Épinglés</em>, <em>Mes articles</em> (révisions en retard et bientôt dues en premier), <em>Modifiés récemment</em>, <em>Les plus lus des 30 derniers jours</em> et <em>Mes brouillons</em> - chacun n\'affiche que les articles que vous pouvez lire. Épinglez un article depuis son menu <strong>Plus</strong> (<em>Épingler</em> / <em>Désépingler</em>) ; les épingles ne concernent que vous. Cochez <em>Ouvrir Connaissances ici</em> dans la vue Démarrage pour ouvrir Connaissances à cet endroit à chaque fois - décoché, le module s\'ouvre sur Accueil comme avant.',
         'search_ranked' => '<strong>Les résultats en une seule liste classée</strong> &mdash; tant qu\'une recherche ou un filtre d\'étiquettes est actif, chaque disposition affiche la même liste au lieu de l\'arborescence des dossiers : les meilleures correspondances d\'abord (un mot dans le titre passe avant une simple mention), chacune avec son chemin de dossier, ses étiquettes, sa date et le texte autour de la correspondance, les mots surlignés. Les mots peuvent être dans n\'importe quel ordre, et seul le texte compte, pas la mise en forme de la page. Les étiquettes choisies s\'affichent en puces au-dessus de la liste - &times; en retire une. Ouvrez un résultat et les mots sont aussi surlignés dans l&rsquo;article ; <em>Masquer les surlignages</em> désactive cela.',

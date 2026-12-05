@@ -42,6 +42,14 @@ return [
         'recycle_bin' => 'Kosz',
         'no_tags' => 'Brak tagów',
     ],
+    'tickets' => [
+        'used_one' => 'Użyty w 1 zgłoszeniu',
+        'used_many' => 'Użyty w {n} zgłoszeniach',
+        'not_shown' => 'Jeszcze {n} w zgłoszeniach, których nie możesz otworzyć.',
+        'source_reply' => 'w odpowiedzi',
+        'source_note' => 'w notatce',
+        'source_manual' => 'powiązany ręcznie',
+    ],
     'feedback' => [
         'question' => 'Czy to było pomocne?',
         'yes' => 'Tak',
@@ -296,16 +304,8 @@ return [
         'wipe_people' => '{count} osób',
         'wipe_title_restrict' => 'Ograniczyć to do wybranych osób?',
         'wipe_title_open' => 'Otworzyć to ponownie dla wszystkich?',
-        'wipe_to_restricted' => 'W tej chwili może to zobaczyć każdy, kto ma dostęp do folderu nadrzędnego, z wyjątkiem {people} wymienionych na liście — ta lista określa, kto jest WYKLUCZONY.
-
-Ograniczenie odwraca znaczenie listy: staje się listą jedynych osób, które MOGĄ to zobaczyć, a wszyscy pozostali tracą dostęp.
-
-Ponieważ obie listy oznaczają coś przeciwnego, {people} wymienionych obecnie zostanie wyczyszczonych i zaczniesz od nowa, dodając te osoby, które powinny mieć dostęp.',
-        'wipe_to_open' => 'W tej chwili może to zobaczyć tylko {people} wymienionych na liście — ta lista określa, kto jest WPUSZCZONY.
-
-Otwarcie odwraca znaczenie listy: staje się listą osób WYKLUCZONYCH, a wszyscy pozostali zyskują dostęp.
-
-Ponieważ obie listy oznaczają coś przeciwnego, {people} wymienionych obecnie zostanie wyczyszczonych.',
+        'wipe_to_restricted' => "W tej chwili może to zobaczyć każdy, kto ma dostęp do folderu nadrzędnego, z wyjątkiem {people} wymienionych na liście — ta lista określa, kto jest WYKLUCZONY.\n\nOgraniczenie odwraca znaczenie listy: staje się listą jedynych osób, które MOGĄ to zobaczyć, a wszyscy pozostali tracą dostęp.\n\nPonieważ obie listy oznaczają coś przeciwnego, {people} wymienionych obecnie zostanie wyczyszczonych i zaczniesz od nowa, dodając te osoby, które powinny mieć dostęp.",
+        'wipe_to_open' => "W tej chwili może to zobaczyć tylko {people} wymienionych na liście — ta lista określa, kto jest WPUSZCZONY.\n\nOtwarcie odwraca znaczenie listy: staje się listą osób WYKLUCZONYCH, a wszyscy pozostali zyskują dostęp.\n\nPonieważ obie listy oznaczają coś przeciwnego, {people} wymienionych obecnie zostanie wyczyszczonych.",
         'wipe_ok_restrict' => 'Ogranicz',
         'wipe_ok_open' => 'Otwórz',
         'now_unreachable' => 'Lista jest teraz pusta, więc może to zobaczyć tylko administrator.',
@@ -742,6 +742,7 @@ Ponieważ obie listy oznaczają coś przeciwnego, {people} wymienionych obecnie 
         'search_heading' => 'Wyszukiwanie i nawigacja',
         'search_intro' => 'Szybkie znalezienie właściwego artykułu to różnica między bazą wiedzy, z której ludzie faktycznie korzystają, a taką, którą ignorują. Moduł Baza wiedzy oferuje wiele sposobów na znalezienie tego, czego potrzebujesz.',
         'search_field1' => '<strong>Wyszukiwanie pełnotekstowe</strong> &mdash; pole wyszukiwania na pasku bocznym przeszukuje tytuły artykułów i treść w miarę pisania. Wyniki aktualizują się w czasie rzeczywistym z krótkim opóźnieniem, aby nie uruchamiać się przy każdym naciśnięciu klawisza.',
+        'tickets_help' => '<strong>Użyty w zgłoszeniach</strong> &mdash; gdy odpowiedź lub notatka zawiera link do artykułu albo analityk powiąże go ręcznie z menu <em>Powiąż z&hellip;</em> zgłoszenia, pod artykułem pojawia się <em>Użyty w N zgłoszeniach</em>. Liczba obejmuje wszystkie zgłoszenia; lista pokazuje te, które możesz otworzyć. W odpowiedzi wybór artykułów oferuje tylko to, co zgłaszający może czytać w portalu, z pełnym adresem portalu.',
         'feedback_help' => '<strong>Czy to było pomocne?</strong> &mdash; każdy artykuł kończy się przyciskami <em>Tak</em> / <em>Nie</em>, tutaj i w Bazie wiedzy portalu. Każdy zalogowany czytelnik ma jeden głos i może go zmienić; przy <em>Nie</em> można napisać, czego brakowało. <em>Zgłoś jako nieaktualny</em> (analitycy) wymaga komentarza, ustawia przegląd artykułu na dziś i powiadamia jego właściciela przez dzwonek. Komentarze widzą tylko analitycy, pod artykułem, gdzie właściciel lub menedżer wiedzy może je zamknąć przyciskiem <em>Rozwiąż</em>. Karta <em>Opinie</em> na stronie Przegląd pokazuje każdy artykuł z otwartymi opiniami.',
         'search_start' => '<strong>Start</strong> &mdash; nad Stroną główną na liście folderów: pole wyszukiwania, Twoje artykuły <em>Przypięte</em>, <em>Moje artykuły</em> (najpierw zaległe i wkrótce wymagane przeglądy), <em>Ostatnio zmienione</em>, <em>Najczęściej czytane w ostatnich 30 dniach</em> i <em>Moje wersje robocze</em> - każda lista pokazuje tylko artykuły, które możesz czytać. Przypnij artykuł z jego menu <strong>Więcej</strong> (<em>Przypnij</em> / <em>Odepnij</em>); przypięcia są tylko Twoje. Zaznacz <em>Otwieraj Bazę wiedzy tutaj</em> w widoku Start, aby Baza wiedzy za każdym razem otwierała się tam - bez zaznaczenia otwiera się na Stronie głównej jak dotąd.',
         'search_ranked' => '<strong>Wyniki jako jedna uszeregowana lista</strong> &mdash; gdy włączone jest wyszukiwanie lub filtr tagów, każdy układ pokazuje tę samą listę zamiast drzewa folderów: najlepsze dopasowania najpierw (słowo w tytule plasuje się wyżej niż przelotna wzmianka), każde ze ścieżką folderu, tagami, datą i tekstem wokół trafienia, ze słowami wyróżnionymi. Słowa mogą być w dowolnej kolejności i liczy się tylko tekst, nie formatowanie strony. Wybrane tagi są widoczne jako etykiety nad listą - &times; usuwa jeden. Otwórz wynik, a słowa zostaną wyróżnione także w artykule; <em>Ukryj wyróżnienia</em> to wyłącza.',

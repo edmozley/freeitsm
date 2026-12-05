@@ -42,6 +42,14 @@ return [
         'recycle_bin' => 'Cestino',
         'no_tags' => 'Nessun tag ancora',
     ],
+    'tickets' => [
+        'used_one' => 'Usato in 1 ticket',
+        'used_many' => 'Usato in {n} ticket',
+        'not_shown' => 'Altri {n} in ticket che non puoi aprire.',
+        'source_reply' => 'in una risposta',
+        'source_note' => 'in una nota',
+        'source_manual' => 'collegato a mano',
+    ],
     'feedback' => [
         'question' => 'Ti è stato utile?',
         'yes' => 'Sì',
@@ -294,16 +302,8 @@ return [
         'wipe_people' => '{count} persone',
         'wipe_title_restrict' => 'Riservarlo a persone scelte?',
         'wipe_title_open' => 'Aprirlo di nuovo a tutti?',
-        'wipe_to_restricted' => 'Al momento tutti coloro che possono raggiungere la cartella superiore possono vederlo, a parte le {people} che hai elencato — quell\'elenco indica chi è ESCLUSO.
-
-Riservarlo capovolge l\'elenco: diventa l\'unico gruppo di persone che PUÒ vederlo e tutti gli altri perdono l\'accesso.
-
-Poiché i due elenchi significano cose opposte, le {people} elencate ora verranno cancellate e ripartirai aggiungendo chi deve avere accesso.',
-        'wipe_to_open' => 'Al momento solo le {people} che hai elencato possono vederlo — quell\'elenco indica chi è AMMESSO.
-
-Aprirlo capovolge l\'elenco: diventa l\'insieme delle persone ESCLUSE e tutti gli altri ottengono l\'accesso.
-
-Poiché i due elenchi significano cose opposte, le {people} elencate ora verranno cancellate.',
+        'wipe_to_restricted' => "Al momento tutti coloro che possono raggiungere la cartella superiore possono vederlo, a parte le {people} che hai elencato — quell'elenco indica chi è ESCLUSO.\n\nRiservarlo capovolge l'elenco: diventa l'unico gruppo di persone che PUÒ vederlo e tutti gli altri perdono l'accesso.\n\nPoiché i due elenchi significano cose opposte, le {people} elencate ora verranno cancellate e ripartirai aggiungendo chi deve avere accesso.",
+        'wipe_to_open' => "Al momento solo le {people} che hai elencato possono vederlo — quell'elenco indica chi è AMMESSO.\n\nAprirlo capovolge l'elenco: diventa l'insieme delle persone ESCLUSE e tutti gli altri ottengono l'accesso.\n\nPoiché i due elenchi significano cose opposte, le {people} elencate ora verranno cancellate.",
         'wipe_ok_restrict' => 'Riservalo',
         'wipe_ok_open' => 'Aprilo',
         'now_unreachable' => 'Ora nessuno è in elenco, quindi solo un amministratore può vederlo.',
@@ -740,6 +740,7 @@ Poiché i due elenchi significano cose opposte, le {people} elencate ora verrann
         'search_heading' => 'Ricerca e navigazione',
         'search_intro' => 'Trovare rapidamente l\'articolo giusto fa la differenza tra una knowledge base che le persone usano davvero e una che ignorano. Il modulo Knowledge offre diversi modi per trovare ciò che ti serve.',
         'search_field1' => '<strong>Ricerca full-text</strong> &mdash; il campo di ricerca nella barra laterale cerca tra i titoli e il corpo degli articoli mentre digiti. I risultati si aggiornano in tempo reale con un breve debounce così non si attiva a ogni tasto premuto.',
+        'tickets_help' => '<strong>Usato nei ticket</strong> &mdash; quando una risposta o una nota rimanda a un articolo, o un analista lo collega a mano dal menu <em>Collega a&hellip;</em> del ticket, l\'articolo mostra <em>Usato in N ticket</em> sotto di sé. Il numero conta tutti i ticket; l\'elenco mostra quelli che puoi aprire. In una risposta, il selettore di articoli propone solo ciò che il richiedente può leggere nel portale, con l\'indirizzo completo del portale.',
         'feedback_help' => '<strong>Ti è stato utile?</strong> &mdash; ogni articolo termina con <em>Sì</em> / <em>No</em>, qui e nel Centro assistenza del portale. Ogni lettore che ha effettuato l\'accesso ha un voto e può cambiarlo; un <em>No</em> può indicare cosa mancava. <em>Segnala come obsoleto</em> (analisti) richiede un commento, rende l\'articolo da revisionare oggi stesso e avvisa il responsabile tramite la campanella. I commenti sono visibili solo agli analisti, sotto l\'articolo, dove il responsabile o un gestore della knowledge base può chiuderli con <em>Risolvi</em>. La scheda <em>Feedback</em> della pagina Revisione elenca ogni articolo con feedback aperti.',
         'search_start' => '<strong>Inizio</strong> &mdash; sopra Home nell\'elenco cartelle: una casella di ricerca, i tuoi articoli <em>Fissati</em>, <em>I miei articoli</em> (prima le revisioni in ritardo e in scadenza), <em>Modificati di recente</em>, <em>Più letti negli ultimi 30 giorni</em> e <em>Le mie bozze</em> - ciascuno mostra solo gli articoli che puoi leggere. Fissa un articolo dal suo menu <strong>Altro</strong> (<em>Fissa</em> / <em>Sblocca</em>); gli elementi fissati sono solo tuoi. Spunta <em>Apri Knowledge qui</em> nella vista Inizio per aprire Knowledge lì ogni volta - senza spunta, si apre su Home come prima.',
         'search_ranked' => '<strong>Risultati in un unico elenco ordinato</strong> &mdash; finché è attiva una ricerca o un filtro per tag, ogni layout mostra lo stesso elenco al posto dell\'albero delle cartelle: prima le corrispondenze migliori (una parola nel titolo si posiziona sopra una menzione di passaggio), ognuna con il percorso della cartella, i tag, la data e il testo attorno alla corrispondenza, con le parole evidenziate. Le parole possono essere in qualsiasi ordine, e conta solo il testo, non la formattazione della pagina. I tag scelti appaiono come chip sopra l\'elenco - &times; ne rimuove uno. Apri un risultato e le parole sono evidenziate anche nell&rsquo;articolo; <em>Nascondi evidenziazioni</em> lo disattiva.',

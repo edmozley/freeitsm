@@ -42,6 +42,14 @@ return [
         'recycle_bin' => 'Papelera de reciclaje',
         'no_tags' => 'Aún no hay etiquetas',
     ],
+    'tickets' => [
+        'used_one' => 'Usado en 1 ticket',
+        'used_many' => 'Usado en {n} tickets',
+        'not_shown' => '{n} más en tickets que no puede abrir.',
+        'source_reply' => 'en una respuesta',
+        'source_note' => 'en una nota',
+        'source_manual' => 'vinculado a mano',
+    ],
     'feedback' => [
         'question' => '¿Le ha resultado útil?',
         'yes' => 'Sí',
@@ -296,16 +304,8 @@ return [
         'wipe_people' => '{count} personas',
         'wipe_title_restrict' => '¿Restringir esto a personas concretas?',
         'wipe_title_open' => '¿Volver a abrir esto a todos?',
-        'wipe_to_restricted' => 'Ahora mismo todos los que pueden llegar a la carpeta superior pueden ver esto, salvo las {people} que ha incluido en la lista: esa lista es quién queda EXCLUIDO.
-
-Restringirlo le da la vuelta a la lista: pasa a ser las únicas personas que PUEDEN ver esto, y todos los demás pierden el acceso.
-
-Como las dos listas significan lo contrario, las {people} que figuran ahora se borrarán y empezará de nuevo añadiendo a quien deba tener acceso.',
-        'wipe_to_open' => 'Ahora mismo solo las {people} que ha incluido en la lista pueden ver esto: esa lista es quién queda ADMITIDO.
-
-Abrirlo le da la vuelta a la lista: pasa a ser las personas que quedan EXCLUIDAS, y todos los demás ganan acceso.
-
-Como las dos listas significan lo contrario, las {people} que figuran ahora se borrarán.',
+        'wipe_to_restricted' => "Ahora mismo todos los que pueden llegar a la carpeta superior pueden ver esto, salvo las {people} que ha incluido en la lista: esa lista es quién queda EXCLUIDO.\n\nRestringirlo le da la vuelta a la lista: pasa a ser las únicas personas que PUEDEN ver esto, y todos los demás pierden el acceso.\n\nComo las dos listas significan lo contrario, las {people} que figuran ahora se borrarán y empezará de nuevo añadiendo a quien deba tener acceso.",
+        'wipe_to_open' => "Ahora mismo solo las {people} que ha incluido en la lista pueden ver esto: esa lista es quién queda ADMITIDO.\n\nAbrirlo le da la vuelta a la lista: pasa a ser las personas que quedan EXCLUIDAS, y todos los demás ganan acceso.\n\nComo las dos listas significan lo contrario, las {people} que figuran ahora se borrarán.",
         'wipe_ok_restrict' => 'Restringir',
         'wipe_ok_open' => 'Abrir',
         'now_unreachable' => 'Ahora no hay nadie en la lista, así que solo un administrador puede ver esto.',
@@ -742,6 +742,7 @@ Como las dos listas significan lo contrario, las {people} que figuran ahora se b
         'search_heading' => 'Búsqueda y navegación',
         'search_intro' => 'Encontrar el artículo adecuado rápidamente marca la diferencia entre una base de conocimiento que la gente usa de verdad y una que ignora. El módulo de Conocimiento ofrece varias formas de encontrar lo que necesitas.',
         'search_field1' => '<strong>Búsqueda de texto completo</strong> &mdash; el cuadro de búsqueda de la barra lateral busca en los títulos y el contenido de los artículos mientras escribes. Los resultados se actualizan en tiempo real con un breve retardo para que no se ejecute con cada pulsación de tecla.',
+        'tickets_help' => '<strong>Usado en tickets</strong> &mdash; cuando una respuesta o una nota enlaza un artículo, o un analista lo vincula a mano desde el menú <em>Vincular a&hellip;</em> del ticket, el artículo muestra <em>Usado en N tickets</em> debajo. El número cuenta todos los tickets; la lista muestra los que puede abrir. En una respuesta, el selector de artículos solo ofrece lo que el solicitante puede leer en el portal, con la dirección completa del portal.',
         'feedback_help' => '<strong>¿Le ha resultado útil?</strong> &mdash; cada artículo termina con <em>Sí</em> / <em>No</em>, aquí y en el Centro de ayuda del portal. Cada lector con sesión iniciada tiene un voto y puede cambiarlo; un <em>No</em> puede indicar qué faltaba. <em>Marcar como desactualizado</em> (analistas) requiere un comentario, deja el artículo pendiente de revisión hoy mismo y avisa a su responsable en la campana. Los comentarios solo los ven los analistas, debajo del artículo, donde el responsable o un gestor de conocimiento puede usar <em>Resolver</em>. La pestaña <em>Comentarios</em> de la página Revisión muestra todos los artículos con comentarios abiertos.',
         'search_start' => '<strong>Portada</strong> &mdash; encima de Inicio en la lista de carpetas: un cuadro de búsqueda, tus artículos <em>Fijados</em>, <em>Mis artículos</em> (primero las revisiones vencidas y las que vencen pronto), <em>Cambiados recientemente</em>, <em>Más leídos en los últimos 30 días</em> y <em>Mis borradores</em> - cada uno muestra solo los artículos que puedes leer. Fija un artículo desde su menú <strong>Más</strong> (<em>Fijar</em> / <em>Soltar</em>); los fijados son solo tuyos. Marca <em>Abrir Conocimiento aquí</em> en la vista Portada para abrir Conocimiento ahí cada vez - sin marcar, se abre en la carpeta Inicio como antes.',
         'search_ranked' => '<strong>Resultados en una sola lista ordenada</strong> &mdash; mientras hay una búsqueda o un filtro de etiquetas activo, todos los diseños muestran la misma lista en lugar del árbol de carpetas: primero las mejores coincidencias (una palabra en el título se sitúa por encima de una mención de pasada), cada una con su ruta de carpeta, etiquetas, fecha y el texto alrededor de la coincidencia, con las palabras resaltadas. Las palabras pueden ir en cualquier orden, y solo cuenta el texto, no el formato de la página. Las etiquetas que eligió aparecen como fichas encima de la lista - &times; quita una. Abra un resultado y las palabras también se resaltan en el artículo; <em>Ocultar resaltados</em> lo desactiva.',

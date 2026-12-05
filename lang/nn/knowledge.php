@@ -42,6 +42,14 @@ return [
         'recycle_bin' => 'Papirkorg',
         'no_tags' => 'Ingen merkelappar enno',
     ],
+    'tickets' => [
+        'used_one' => 'Brukt i 1 sak',
+        'used_many' => 'Brukt i {n} saker',
+        'not_shown' => '{n} til i saker du ikkje kan opne.',
+        'source_reply' => 'i eit svar',
+        'source_note' => 'i eit notat',
+        'source_manual' => 'kopla for hand',
+    ],
     'feedback' => [
         'question' => 'Var dette nyttig?',
         'yes' => 'Ja',
@@ -295,16 +303,8 @@ return [
         'wipe_people' => '{count} personar',
         'wipe_title_restrict' => 'Avgrense dette til utvalde personar?',
         'wipe_title_open' => 'Opne dette for alle att?',
-        'wipe_to_restricted' => 'For augneblinken kan alle som kan nå mappa over, sjå dette, bortsett frå dei {people} du har lista — den lista er kven som er STENGDE UTE.
-
-Å avgrense det snur lista om: ho blir dei einaste som KAN sjå dette, og alle andre mistar tilgang.
-
-Fordi dei to listene tyder motsette ting, blir dei {people} som er lista no, tømde, og du startar på nytt ved å leggje til alle som skal ha tilgang.',
-        'wipe_to_open' => 'For augneblinken kan berre dei {people} du har lista, sjå dette — den lista er kven som er SLOPNE INN.
-
-Å opne det snur lista om: ho blir dei som er STENGDE UTE, og alle andre får tilgang.
-
-Fordi dei to listene tyder motsette ting, blir dei {people} som er lista no, tømde.',
+        'wipe_to_restricted' => "For augneblinken kan alle som kan nå mappa over, sjå dette, bortsett frå dei {people} du har lista — den lista er kven som er STENGDE UTE.\n\nÅ avgrense det snur lista om: ho blir dei einaste som KAN sjå dette, og alle andre mistar tilgang.\n\nFordi dei to listene tyder motsette ting, blir dei {people} som er lista no, tømde, og du startar på nytt ved å leggje til alle som skal ha tilgang.",
+        'wipe_to_open' => "For augneblinken kan berre dei {people} du har lista, sjå dette — den lista er kven som er SLOPNE INN.\n\nÅ opne det snur lista om: ho blir dei som er STENGDE UTE, og alle andre får tilgang.\n\nFordi dei to listene tyder motsette ting, blir dei {people} som er lista no, tømde.",
         'wipe_ok_restrict' => 'Avgrens det',
         'wipe_ok_open' => 'Opne det',
         'now_unreachable' => 'Ingen er lista no, så berre ein administrator kan sjå dette.',
@@ -741,6 +741,7 @@ Fordi dei to listene tyder motsette ting, blir dei {people} som er lista no, tø
         'search_heading' => 'Søk og navigasjon',
         'search_intro' => 'Å finne rett artikkel raskt er skilnaden på ein kunnskapsbase folk faktisk brukar, og ein dei ignorerer. Kunnskap-modulen gir deg fleire måtar å finne det du treng på.',
         'search_field1' => '<strong>Fritekstsøk</strong> &mdash; søkjefeltet i sidepanelet søkjer i både titlar og brødtekst medan du skriv. Resultata blir oppdaterte fortløpande, med ei kort forseinking så det ikkje skjer for kvart tastetrykk.',
+        'tickets_help' => '<strong>Brukt i saker</strong> &mdash; når eit svar eller eit notat lenkjer til ein artikkel, eller ein analytikar koplar han for hand frå menyen <em>Lenk til&hellip;</em> på saka, viser artikkelen <em>Brukt i N saker</em> under seg. Talet tel alle saker; lista viser dei du kan opne. I eit svar tilbyr artikkelveljaren berre det bestillaren kan lese i portalen, med heile portaladressa.',
         'feedback_help' => '<strong>Var dette nyttig?</strong> &mdash; kvar artikkel sluttar med <em>Ja</em> / <em>Nei</em>, her og i Hjelpesenteret i portalen. Kvar innlogga lesar har éi stemme og kan endre ho; eit <em>Nei</em> kan seie kva som mangla. <em>Meld som utdatert</em> (analytikarar) krev ein kommentar, gjer artikkelen klar for gjennomgang i dag og gir eigaren melding i bjølla. Kommentarar blir berre viste for analytikarar, under artikkelen, der eigaren eller ein kunnskapsansvarleg kan lukke dei med <em>Løys</em>. Fana <em>Tilbakemeldingar</em> på Gjennomgang-sida viser alle artiklar med opne tilbakemeldingar.',
         'search_start' => '<strong>Start</strong> &mdash; over Heim i mappelista: eit søkjefelt, artiklane dine under <em>Festa</em>, <em>Artiklane mine</em> (forfalne og snart forfalne gjennomgangar først), <em>Nyleg endra</em>, <em>Mest lese siste 30 dagar</em> og <em>Utkasta mine</em> - kvar viser berre artiklar du har lov til å lese. Fest ein artikkel frå <strong>Meir</strong>-menyen (<em>Fest</em> / <em>Løys</em>); festingar gjeld berre deg. Kryss av for <em>Opne Kunnskap her</em> i Start-visinga for å opne Kunnskap der kvar gong - utan avkryssing blir han opna på Heim som før.',
         'search_ranked' => '<strong>Resultat som éi rangert liste</strong> &mdash; medan eit søk eller eit merkelappfilter er på, viser alle oppsett den same lista i staden for mappetreet: beste treff først (eit ord i tittelen vert rangert over ei kort omtale), kvart med mappesti, merkelappar, dato og teksten rundt treffet, med orda utheva. Orda kan stå i kva rekkjefølgje som helst, og berre teksten tel, ikkje formateringa til sida. Merkelappane du har valt, vert viste som brikker over lista - &times; fjernar éin. Opna eit resultat, så vert orda utheva i artikkelen òg; <em>Skjul uthevingar</em> slår det av.',

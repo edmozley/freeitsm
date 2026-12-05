@@ -853,6 +853,19 @@ return [
         'unlinked_toast' => 'Lenka er fjerna',
         'linked_toast' => 'Lagd til i {name}',
     ],
+    'kb_articles' => [
+        'menu_item' => 'Kunnskapsartikkel',
+        'note_btn' => 'Artikkel',
+        'search_placeholder' => 'Søk i kunnskapsartiklar...',
+        'no_matches' => 'Ingen artiklar passar.',
+        'linked_toast' => 'Kopla {title}',
+        'unlink_title' => 'Ta denne artikkelen av saka',
+        'unlink_confirm' => 'Ta denne artikkelen av saka? Sjølve artikkelen vert ikkje endra.',
+        'restricted' => 'Ein artikkel du ikkje kan opne',
+        'source_reply' => 'Kopla i eit svar',
+        'source_note' => 'Kopla i eit notat',
+        'source_manual' => 'Kopla for hand',
+    ],
     'domains' => [
         'menu_item' => 'Domene',
         'search_placeholder' => 'Skriv for å søkje i domene…',
@@ -948,10 +961,8 @@ return [
         'crit_companies' => 'Selskap',
         'crit_subject' => 'Emnet inneheld',
         'crit_domains' => 'E-postdomenet til bestillaren',
-        'ph_subject' => 'tilbakestilling av passord\\
-ny tilsett',
-        'ph_domains' => 'example.com\\
-supplier.co.uk',
+        'ph_subject' => "tilbakestilling av passord\\\nny tilsett",
+        'ph_domains' => "example.com\\\nsupplier.co.uk",
         'help_subject' => 'Eitt ord eller uttrykk per linje; kva som helst av dei funne i emnet samsvarar, uansett store og små bokstavar.',
         'help_domains' => 'Eitt domene per linje; underdomena samsvarar òg (example.com samsvarar med mail.example.com).',
         'channel_email' => 'E-post',
@@ -1487,9 +1498,7 @@ supplier.co.uk',
                 'subject_placeholder' => 't.d. Vi har motteke førespurnaden din',
                 'subject_help' => '[SDREF:...] blir lagt til automatisk for å tråde svar rett.',
                 'body' => 'Brødtekst',
-                'body_placeholder' => 'Hei [requester_name],
-
-Takk for at du tok kontakt med oss ...',
+                'body_placeholder' => "Hei [requester_name],\n\nTakk for at du tok kontakt med oss ...",
                 'body_help' => '<strong>Alltid tilgjengeleg:</strong> [ticket_reference], [ticket_url], [ticket_subject], [ticket_status], [ticket_priority], [requester_name], [requester_first_name], [requester_email], [analyst_name], [analyst_email], [department_name], [created_date], [closed_date].<br><br><strong>For ein e-post til analytikaren:</strong><br>[assigned_analyst_name], [assigned_analyst_first_name], [assigned_analyst_email] &mdash; analytikaren saka er <em>tildelt</em>.<br>[ticket_url_analyst] &mdash; ei lenkje til saka i innboksen. Bruk denne i staden for [ticket_url], som opnar kunden si eiga vising og krev ein portalkonto.<br><br>&#9888; <strong>[analyst_name] er ikkje alltid den tildelte analytikaren.</strong> Han gir <em>eigaren</em> av saka når ein er sett, og fell elles tilbake til den saka er tildelt &mdash; på dei fleste servicedeskar er dette to ulike personar. Det er rett kode når du skal fortelje ein kunde kven som tek seg av dei. Når e-posten går <em>til</em> ein analytikar om arbeid vedkomande nettopp har fått, bruk [assigned_analyst_name].<br><br><strong>Berre på enkelte utløysarar:</strong><br>[note_text] &mdash; på <strong>Notat delt med innmeldar</strong>, sjølve notatet. Utelat det, og e-posten seier berre at det finst ei oppdatering.<br>[ticket_closed_message] &mdash; på <strong>Sak lukka</strong>, ei eingongsmelding analytikaren skriv ved lukking. Legg det til, og dei blir bedne om ei; utelat det, og dei blir ikkje det.<br><br>HTML er støtta (t.d. utforma knappar).',
                 'display_order' => 'Visingsrekkjefølgje',
                 'active' => 'Aktiv',
@@ -2078,11 +2087,7 @@ Takk for at du tok kontakt med oss ...',
             'renumber_summary' => '{changing} av {total} sak(er) ville blitt nummererte på nytt. {skipped} stemmer alt.',
             'renumber_next_after' => 'Den neste nye saka ville vore {number}.',
             'renumber_confirm_title' => 'Nummerer alle saker på nytt?',
-            'renumber_confirm' => 'Dette skriv referansen på kvar eksisterande sak om.
-
-Gamle referansar held fram med å fungere, så svar på gamle e-postar finn framleis rett sak. Men numra folk har skrive ned, sett på skjema og lagra i sine eigne rekneark, vil ikkje lenger vere dei som vert viste i FreeITSM.
-
-Dette kan ikkje angrast. Halde fram?',
+            'renumber_confirm' => "Dette skriv referansen på kvar eksisterande sak om.\n\nGamle referansar held fram med å fungere, så svar på gamle e-postar finn framleis rett sak. Men numra folk har skrive ned, sett på skjema og lagra i sine eigne rekneark, vil ikkje lenger vere dei som vert viste i FreeITSM.\n\nDette kan ikkje angrast. Halde fram?",
         ],
         'general' => [
             'system_name' => 'Systemnamn',
@@ -2933,6 +2938,12 @@ Dette kan ikkje angrast. Halde fram?',
         ],
     ],
     'help' => [
+        'kb_articles' => [
+            'title' => 'Kunnskapsartiklar i svar og notat',
+            'reply' => 'I eit svar blar mappeikonet ved sida av adressa i dialogen <strong>Lenke</strong> gjennom Kunnskap. Det viser berre artiklane <strong>bestillaren kan lese i portalen</strong> - kunde- og offentlege artiklar i firmaet deira - og set inn heile portaladressa, slik at lenka verkar når dei opnar ho frå e-posten. Interne artiklar vert aldri tilbodne der.',
+            'note' => 'I eit notat finn <strong>Artikkel</strong> under tekstfeltet ein artikkel og set inn tittelen og adressa der markøren stod: i eit internt notat kva artikkel som helst du kan lese, med Kunnskap-adressa; i eit notat delt med bestillaren berre det dei kan lese, med portaladressa.',
+            'links' => 'Når svaret vert sendt eller notatet lagra, vert kvar artikkel det lenkjer til lagd inn i <strong>Lenker</strong>-feltet til saka, merkt &#128216; - ein du fjernar frå teksten før sending, vert ikkje det. <strong>Lenk til&hellip; &rarr; Kunnskapsartikkel</strong> legg til ein for hand (artikkelen som løyste det), og &times; tek han av. Sjølve artikkelen viser <em>Brukt i N saker</em>, med ei liste over dei du kan opne.',
+        ],
         'case' => [
             'nav' => 'Saksrapportar',
             'heading' => 'Saksrapportar',
@@ -3570,10 +3581,7 @@ Dette kan ikkje angrast. Halde fram?',
             'ex1_tag' => 'éi tidssone',
             'ex1_setup' => '<strong>Oppsett:</strong> Éin arbeidskalender kalla <em>Britisk kontor</em> med tidssona <code>Europe/London</code>, mån–fre 09.00–17.00, ingen heilagdagar. Prioriteten P2 har eit responsmål på 1 time og eit løysingsmål på 4 timar, begge mot kalenderen <em>Britisk kontor</em>.',
             'ex1_scenario' => '<strong>Scenario:</strong> Brukaren melder ei P2-sak <strong>16.30 britisk tid på onsdag</strong>.',
-            'ex1_timeline' => 'Ons. 16.30 britisk tid &mdash; <strong>saka blir oppretta</strong>, responsklokka startar.
-Ons. 17.00 britisk tid &mdash; kontoret stengjer, klokka blir sett på pause (30 min brukt av målet på 60 min).
-Tors. 09.00 britisk tid &mdash; kontoret opnar, klokka går vidare.
-Tors. 09.30 britisk tid &mdash; analytikaren svarar. Respons-SLA-en er akkurat nådd (60 min brukt, mål på 60 min).',
+            'ex1_timeline' => "Ons. 16.30 britisk tid &mdash; <strong>saka blir oppretta</strong>, responsklokka startar.\nOns. 17.00 britisk tid &mdash; kontoret stengjer, klokka blir sett på pause (30 min brukt av målet på 60 min).\nTors. 09.00 britisk tid &mdash; kontoret opnar, klokka går vidare.\nTors. 09.30 britisk tid &mdash; analytikaren svarar. Respons-SLA-en er akkurat nådd (60 min brukt, mål på 60 min).",
             'ex1_outro' => 'Hadde ikkje analytikaren svart før <strong>torsdag klokka 10.00 britisk tid</strong>, ville responsen vore <strong>i brot med 30 minutt</strong> (90 min brukt mot målet på 60 min &mdash; 30 frå onsdag kveld, 60 frå torsdag morgon). Klokka på 1 time går berre i arbeidstida, men ei sak som kjem ved slutten av dagen, et likevel opp mesteparten av budsjettet sitt over natta når kontoret opnar att &mdash; det er lett for ein analytikar som kjem klokka 09.00, å tru at dei har heile timen, når det i verkelegheita berre er 30 minutt att.',
             'ex2_heading' => 'Døme 2: Sak meld i Storbritannia, servicedesk i Estland',
             'ex2_title' => 'Tilfellet på tvers av tidssoner',
@@ -3599,12 +3607,7 @@ Tors. 09.30 britisk tid &mdash; analytikaren svarar. Respons-SLA-en er akkurat n
             'ex3_tag' => 'pause på klokka',
             'ex3_setup' => '<strong>Oppsett:</strong> Prioriteten P3 med eit løysingsmål på 8 arbeidstimar, britisk kalender, og statusen «Ventar på leverandør» merkt <em>Set SLA på pause</em>.',
             'ex3_scenario' => '<strong>Scenario:</strong> Saka blir meld måndag 09.00 britisk tid. Analytikaren eskalerer til Microsoft måndag 11.00 britisk tid og flyttar saka til «Ventar på leverandør». Microsoft svarar onsdag 14.00 britisk tid. Analytikaren gjennomfører løysinga og lukkar saka torsdag 10.00 britisk tid.',
-            'ex3_timeline' => 'Mån. 09.00 &mdash; saka blir oppretta, løysingsklokka går.
-Mån. 11.00 &mdash; flytt til «Ventar på leverandør», <strong>klokka blir sett på pause</strong> (2t brukt).
-Ons. 14.00 &mdash; flytt tilbake til «Under arbeid», <strong>klokka går vidare</strong>.
-Ons. 17.00 &mdash; kontoret stengjer (5t brukt til saman).
-Tors. 09.00 &mdash; kontoret opnar.
-Tors. 10.00 &mdash; saka blir lukka (6t brukt til saman). <strong>SLA nådd</strong> mot målet på 8t.',
+            'ex3_timeline' => "Mån. 09.00 &mdash; saka blir oppretta, løysingsklokka går.\nMån. 11.00 &mdash; flytt til «Ventar på leverandør», <strong>klokka blir sett på pause</strong> (2t brukt).\nOns. 14.00 &mdash; flytt tilbake til «Under arbeid», <strong>klokka går vidare</strong>.\nOns. 17.00 &mdash; kontoret stengjer (5t brukt til saman).\nTors. 09.00 &mdash; kontoret opnar.\nTors. 10.00 &mdash; saka blir lukka (6t brukt til saman). <strong>SLA nådd</strong> mot målet på 8t.",
             'ex3_outro' => 'Tid på klokka: omtrent 3 dagar. Tid på SLA-en: 6 arbeidstimar. Utan merket for pausestatus ville SLA-en telt med alle dei 2 dagane med venting på leverandøren, i tillegg til arbeidstida, til saman omtrent 18 arbeidstimar &mdash; godt over brot.',
         ],
         'trouble' => [

@@ -853,6 +853,19 @@ return [
         'unlinked_toast' => 'Odłączono',
         'linked_toast' => 'Dodano do: {name}',
     ],
+    'kb_articles' => [
+        'menu_item' => 'Artykuł bazy wiedzy',
+        'note_btn' => 'Artykuł',
+        'search_placeholder' => 'Szukaj artykułów bazy wiedzy...',
+        'no_matches' => 'Brak pasujących artykułów.',
+        'linked_toast' => 'Powiązano {title}',
+        'unlink_title' => 'Usuń ten artykuł ze zgłoszenia',
+        'unlink_confirm' => 'Usunąć ten artykuł ze zgłoszenia? Sam artykuł nie zostanie zmieniony.',
+        'restricted' => 'Artykuł, którego nie możesz otworzyć',
+        'source_reply' => 'Powiązany w odpowiedzi',
+        'source_note' => 'Powiązany w notatce',
+        'source_manual' => 'Powiązany ręcznie',
+    ],
     'domains' => [
         'menu_item' => 'Domena',
         'search_placeholder' => 'Wpisz, aby wyszukać domeny…',
@@ -948,10 +961,8 @@ return [
         'crit_companies' => 'Firma',
         'crit_subject' => 'Temat zawiera',
         'crit_domains' => 'Domena e-mail zgłaszającego',
-        'ph_subject' => 'reset hasła\\
-nowy pracownik',
-        'ph_domains' => 'example.com\\
-supplier.co.uk',
+        'ph_subject' => "reset hasła\\\nnowy pracownik",
+        'ph_domains' => "example.com\\\nsupplier.co.uk",
         'help_subject' => 'Jedno słowo lub fraza w wierszu; pasuje, jeśli którakolwiek z nich występuje w temacie, bez względu na wielkość liter.',
         'help_domains' => 'Jedna domena w wierszu; jej poddomeny też pasują (example.com pasuje do mail.example.com).',
         'channel_email' => 'E-mail',
@@ -1487,9 +1498,7 @@ supplier.co.uk',
                 'subject_placeholder' => 'np. Twoje zgłoszenie zostało odebrane',
                 'subject_help' => '[SDREF:...] jest dodawany automatycznie w celu wątkowania odpowiedzi.',
                 'body' => 'Treść',
-                'body_placeholder' => 'Szanowny/a [requester_name],
-
-dziękujemy za kontakt…',
+                'body_placeholder' => "Szanowny/a [requester_name],\n\ndziękujemy za kontakt…",
                 'body_help' => '<strong>Zawsze dostępne:</strong> [ticket_reference], [ticket_url], [ticket_subject], [ticket_status], [ticket_priority], [requester_name], [requester_first_name], [requester_email], [analyst_name], [analyst_email], [department_name], [created_date], [closed_date].<br><br><strong>Do wiadomości kierowanej do analityka:</strong><br>[assigned_analyst_name], [assigned_analyst_first_name], [assigned_analyst_email] &mdash; analityk, do którego zgłoszenie jest <em>przypisane</em>.<br>[ticket_url_analyst] &mdash; link do zgłoszenia w skrzynce odbiorczej. Użyj go zamiast [ticket_url], który otwiera własny widok klienta i wymaga konta w portalu.<br><br>&#9888; <strong>[analyst_name] nie zawsze oznacza przypisanego analityka.</strong> Zwraca <em>właściciela</em> zgłoszenia, jeśli jest ustawiony, a w przeciwnym razie osobę, do której zgłoszenie jest przypisane &mdash; w większości działów wsparcia to dwie różne osoby. To właściwy kod, gdy chcesz powiedzieć klientowi, kto się nim zajmuje. Gdy wiadomość jest kierowana <em>do</em> analityka i dotyczy pracy, którą właśnie dostał, użyj [assigned_analyst_name].<br><br><strong>Tylko przy niektórych wyzwalaczach:</strong><br>[note_text] &mdash; przy <strong>Notatka udostępniona zgłaszającemu</strong>, sama notatka. Pomiń go, a wiadomość powie tylko, że jest aktualizacja.<br>[ticket_closed_message] &mdash; przy <strong>Zgłoszenie zamknięte</strong>, jednorazowa notatka, którą analityk wpisuje przy zamykaniu. Dodaj go, a analityk zostanie o nią poproszony; pomiń go, a nie zostanie.<br><br>HTML jest obsługiwany (np. stylizowane przyciski).',
                 'display_order' => 'Kolejność wyświetlania',
                 'active' => 'Aktywny',
@@ -2078,11 +2087,7 @@ dziękujemy za kontakt…',
             'renumber_summary' => 'Przenumerowane zostanie {changing} z {total} zgłoszeń. {skipped} już pasuje.',
             'renumber_next_after' => 'Następne nowe zgłoszenie otrzyma numer {number}.',
             'renumber_confirm_title' => 'Przenumerować wszystkie zgłoszenia?',
-            'renumber_confirm' => 'To nadpisuje numer referencyjny każdego istniejącego zgłoszenia.
-
-Stare numery nadal działają, więc odpowiedzi na stare e-maile nadal trafiają na właściwe zgłoszenie. Ale numery, które ludzie zapisali, umieścili na formularzach i zachowali we własnych arkuszach, nie będą już tymi pokazywanymi w FreeITSM.
-
-Tej operacji nie da się cofnąć. Kontynuować?',
+            'renumber_confirm' => "To nadpisuje numer referencyjny każdego istniejącego zgłoszenia.\n\nStare numery nadal działają, więc odpowiedzi na stare e-maile nadal trafiają na właściwe zgłoszenie. Ale numery, które ludzie zapisali, umieścili na formularzach i zachowali we własnych arkuszach, nie będą już tymi pokazywanymi w FreeITSM.\n\nTej operacji nie da się cofnąć. Kontynuować?",
         ],
         'general' => [
             'system_name' => 'Nazwa systemu',
@@ -2933,6 +2938,12 @@ Tej operacji nie da się cofnąć. Kontynuować?',
         ],
     ],
     'help' => [
+        'kb_articles' => [
+            'title' => 'Artykuły bazy wiedzy w odpowiedziach i notatkach',
+            'reply' => 'W odpowiedzi ikona folderu obok adresu w oknie <strong>Link</strong> przegląda bazę wiedzy. Pokazuje tylko artykuły, które <strong>zgłaszający może czytać w portalu</strong> - dla klientów i publiczne, w jego firmie - i wstawia pełny adres portalu, aby link działał, gdy otworzy go z wiadomości e-mail. Artykuły wewnętrzne nigdy nie są tam oferowane.',
+            'note' => 'W notatce przycisk <strong>Artykuł</strong> pod polem tekstowym znajduje artykuł i wstawia jego tytuł i adres w miejscu kursora: w notatce wewnętrznej dowolny artykuł, który możesz czytać, z adresem bazy wiedzy; w notatce udostępnionej zgłaszającemu tylko to, co on może czytać, z adresem portalu.',
+            'links' => 'Po wysłaniu odpowiedzi lub zapisaniu notatki każdy artykuł, do którego prowadzi link, jest dodawany do paska <strong>Powiązania</strong> zgłoszenia, oznaczony &#128216; - artykuł usunięty z tekstu przed wysłaniem nie jest dodawany. <strong>Powiąż z&hellip; &rarr; Artykuł bazy wiedzy</strong> dodaje go ręcznie (artykuł, który rozwiązał problem), a &times; go usuwa. Sam artykuł pokazuje <em>Użyty w N zgłoszeniach</em>, z listą tych, które możesz otworzyć.',
+        ],
         'case' => [
             'nav' => 'Raporty ze spraw',
             'heading' => 'Raporty ze spraw',
@@ -3570,10 +3581,7 @@ Tej operacji nie da się cofnąć. Kontynuować?',
             'ex1_tag' => 'jedna strefa czasowa',
             'ex1_setup' => '<strong>Konfiguracja:</strong> Jeden kalendarz biznesowy o nazwie <em>Biuro UK</em> ze strefą czasową <code>Europe/London</code>, pon.-pt. 09:00-17:00, bez świąt. Priorytet P2 ma cel odpowiedzi 1 godzina i cel rozwiązania 4 godziny, oba działające według kalendarza <em>Biuro UK</em>.',
             'ex1_scenario' => '<strong>Scenariusz:</strong> Użytkownik zgłasza problem P2 o <strong>16:30 czasu UK w środę</strong>.',
-            'ex1_timeline' => 'Śr. 16:30 UK &mdash; <strong>zgłoszenie utworzone</strong>, zegar odpowiedzi startuje.
-Śr. 17:00 UK &mdash; biuro się zamyka, zegar wstrzymany (zużyto 30 z 60 min celu).
-Czw. 09:00 UK &mdash; biuro się otwiera, zegar wznawia się.
-Czw. 09:30 UK &mdash; analityk odpowiada. Cel odpowiedzi osiągnięty tuż na styk (zużyto 60 min, cel 60 min).',
+            'ex1_timeline' => "Śr. 16:30 UK &mdash; <strong>zgłoszenie utworzone</strong>, zegar odpowiedzi startuje.\nŚr. 17:00 UK &mdash; biuro się zamyka, zegar wstrzymany (zużyto 30 z 60 min celu).\nCzw. 09:00 UK &mdash; biuro się otwiera, zegar wznawia się.\nCzw. 09:30 UK &mdash; analityk odpowiada. Cel odpowiedzi osiągnięty tuż na styk (zużyto 60 min, cel 60 min).",
             'ex1_outro' => 'Gdyby analityk nie odpowiedział aż do <strong>czwartku 10:00 UK</strong>, odpowiedź zostałaby <strong>naruszona o 30 minut</strong> (zużyto 90 min wobec celu 60 min &mdash; 30 ze środowego wieczoru, 60 z czwartkowego poranka). Godzinny zegar tyka tylko w godzinach pracy, ale zgłoszenie z końca dnia i tak zużywa większość swojego budżetu przez noc do momentu ponownego otwarcia biura &mdash; analityk przychodzący o 9:00 łatwo może założyć, że ma całą godzinę, gdy w rzeczywistości zostało tylko 30 minut.',
             'ex2_heading' => 'Przykład 2: Zgłoszenie utworzone w Wielkiej Brytanii, dział obsługi w Estonii',
             'ex2_title' => 'Przypadek międzystrefowy',
@@ -3599,12 +3607,7 @@ Czw. 09:30 UK &mdash; analityk odpowiada. Cel odpowiedzi osiągnięty tuż na st
             'ex3_tag' => 'wstrzymanie zegara',
             'ex3_setup' => '<strong>Konfiguracja:</strong> Priorytet P3 z celem rozwiązania 8 godzin roboczych, kalendarz UK, status „Oczekuje na dostawcę” oznaczony jako <em>Wstrzymaj SLA</em>.',
             'ex3_scenario' => '<strong>Scenariusz:</strong> Zgłoszenie utworzone w poniedziałek 09:00 UK. Analityk eskaluje do Microsoftu w poniedziałek 11:00 UK i przenosi zgłoszenie do statusu „Oczekuje na dostawcę”. Microsoft odpowiada w środę 14:00 UK. Analityk wdraża poprawkę i zamyka zgłoszenie w czwartek 10:00 UK.',
-            'ex3_timeline' => 'Pon. 09:00 &mdash; zgłoszenie utworzone, zegar rozwiązania działa.
-Pon. 11:00 &mdash; przeniesione do „Oczekuje na dostawcę”, <strong>zegar wstrzymany</strong> (zużyto 2 godz.).
-Śr. 14:00 &mdash; przeniesione z powrotem do „W trakcie realizacji”, <strong>zegar wznawia się</strong>.
-Śr. 17:00 &mdash; biuro się zamyka (łącznie zużyto 5 godz.).
-Czw. 09:00 &mdash; biuro się otwiera.
-Czw. 10:00 &mdash; zgłoszenie zamknięte (łącznie zużyto 6 godz.). <strong>SLA dotrzymane</strong> wobec celu 8 godz.',
+            'ex3_timeline' => "Pon. 09:00 &mdash; zgłoszenie utworzone, zegar rozwiązania działa.\nPon. 11:00 &mdash; przeniesione do „Oczekuje na dostawcę”, <strong>zegar wstrzymany</strong> (zużyto 2 godz.).\nŚr. 14:00 &mdash; przeniesione z powrotem do „W trakcie realizacji”, <strong>zegar wznawia się</strong>.\nŚr. 17:00 &mdash; biuro się zamyka (łącznie zużyto 5 godz.).\nCzw. 09:00 &mdash; biuro się otwiera.\nCzw. 10:00 &mdash; zgłoszenie zamknięte (łącznie zużyto 6 godz.). <strong>SLA dotrzymane</strong> wobec celu 8 godz.",
             'ex3_outro' => 'Czas rzeczywisty: ~3 dni. Czas SLA: 6 godzin roboczych. Bez flagi statusu wstrzymania, SLA policzyłoby wszystkie 2 dni oczekiwania na dostawcę plus godziny pracy, w sumie ~18 godzin roboczych &mdash; znacznie ponad naruszenie.',
         ],
         'trouble' => [

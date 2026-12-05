@@ -853,6 +853,19 @@ return [
         'unlinked_toast' => 'Ontkoppeld',
         'linked_toast' => 'Toegevoegd aan {name}',
     ],
+    'kb_articles' => [
+        'menu_item' => 'Kennisartikel',
+        'note_btn' => 'Artikel',
+        'search_placeholder' => 'Kennisartikelen zoeken...',
+        'no_matches' => 'Geen artikelen gevonden.',
+        'linked_toast' => '{title} gekoppeld',
+        'unlink_title' => 'Dit artikel van het ticket halen',
+        'unlink_confirm' => 'Dit artikel van het ticket halen? Het artikel zelf verandert niet.',
+        'restricted' => 'Een artikel dat je niet kunt openen',
+        'source_reply' => 'Gekoppeld in een antwoord',
+        'source_note' => 'Gekoppeld in een notitie',
+        'source_manual' => 'Met de hand gekoppeld',
+    ],
     'domains' => [
         'menu_item' => 'Domein',
         'search_placeholder' => 'Typ om domeinen te zoeken…',
@@ -948,10 +961,8 @@ return [
         'crit_companies' => 'Bedrijf',
         'crit_subject' => 'Onderwerp bevat',
         'crit_domains' => 'E-maildomein van aanvrager',
-        'ph_subject' => 'wachtwoord resetten\\
-nieuwe medewerker',
-        'ph_domains' => 'example.com\\
-supplier.co.uk',
+        'ph_subject' => "wachtwoord resetten\\\nnieuwe medewerker",
+        'ph_domains' => "example.com\\\nsupplier.co.uk",
         'help_subject' => 'Eén woord of zin per regel; elk daarvan dat in het onderwerp voorkomt, komt overeen, ongeacht hoofdletters.',
         'help_domains' => 'Eén domein per regel; subdomeinen komen ook overeen (example.com komt overeen met mail.example.com).',
         'channel_email' => 'E-mail',
@@ -1487,9 +1498,7 @@ supplier.co.uk',
                 'subject_placeholder' => 'bv. Uw aanvraag is ontvangen',
                 'subject_help' => '[SDREF:...] wordt automatisch toegevoegd voor de antwoordthread.',
                 'body' => 'Inhoud',
-                'body_placeholder' => 'Beste [requester_name],
-
-Bedankt voor uw bericht…',
+                'body_placeholder' => "Beste [requester_name],\n\nBedankt voor uw bericht…",
                 'body_help' => 'Samenvoegcodes: [ticket_reference], [ticket_subject], [ticket_status], [ticket_priority], [requester_name], [requester_email], [analyst_name], [analyst_email], [department_name], [created_date], [closed_date]',
                 'display_order' => 'Weergavevolgorde',
                 'active' => 'Actief',
@@ -2078,11 +2087,7 @@ Bedankt voor uw bericht…',
             'renumber_summary' => '{changing} van {total} ticket(s) zou(den) worden hernummerd. {skipped} komen al overeen.',
             'renumber_next_after' => 'Het volgende nieuwe ticket zou {number} zijn.',
             'renumber_confirm_title' => 'Elk ticket hernummeren?',
-            'renumber_confirm' => 'Dit schrijft de referentie van elk bestaand ticket om.
-
-Oude referenties blijven werken, dus antwoorden op oude e-mails vinden nog steeds het juiste ticket. Maar de nummers die mensen hebben opgeschreven, op formulieren hebben gezet en in hun eigen spreadsheets hebben opgeslagen, zijn niet meer de nummers die in FreeITSM worden getoond.
-
-Dit kan niet ongedaan worden gemaakt. Doorgaan?',
+            'renumber_confirm' => "Dit schrijft de referentie van elk bestaand ticket om.\n\nOude referenties blijven werken, dus antwoorden op oude e-mails vinden nog steeds het juiste ticket. Maar de nummers die mensen hebben opgeschreven, op formulieren hebben gezet en in hun eigen spreadsheets hebben opgeslagen, zijn niet meer de nummers die in FreeITSM worden getoond.\n\nDit kan niet ongedaan worden gemaakt. Doorgaan?",
         ],
         'general' => [
             'system_name' => 'Systeemnaam',
@@ -2933,6 +2938,12 @@ Dit kan niet ongedaan worden gemaakt. Doorgaan?',
         ],
     ],
     'help' => [
+        'kb_articles' => [
+            'title' => 'Kennisartikelen in antwoorden en notities',
+            'reply' => 'In een antwoord bladert het mappictogram naast het adres in het venster <strong>Link</strong> door Kennis. Het toont alleen de artikelen die <strong>de aanvrager in het portaal kan lezen</strong> - klant- en openbare artikelen, binnen zijn bedrijf - en vult het volledige portaaladres in, zodat de link werkt als hij die vanuit zijn e-mail opent. Interne artikelen worden daar nooit aangeboden.',
+            'note' => 'In een notitie zoekt <strong>Artikel</strong> onder het tekstvak een artikel en zet de titel en het adres op de plek van de cursor: bij een interne notitie elk artikel dat je mag lezen, met het Kennis-adres; bij een notitie die met de aanvrager wordt gedeeld alleen wat hij kan lezen, met het portaaladres.',
+            'links' => 'Als het antwoord wordt verzonden of de notitie opgeslagen, wordt elk artikel waarnaar het linkt toegevoegd aan de balk <strong>Koppelingen</strong> van het ticket, gemarkeerd met &#128216; - een artikel dat je vóór het verzenden uit de tekst haalt niet. <strong>Koppelen aan&hellip; &rarr; Kennisartikel</strong> voegt er met de hand een toe (het artikel dat het oploste), en het &times; haalt het weer weg. Het artikel zelf toont <em>Gebruikt in N tickets</em>, met een lijst van de tickets die je mag openen.',
+        ],
         'case' => [
             'nav' => 'Dossierrapporten',
             'heading' => 'Dossierrapporten',
@@ -3570,10 +3581,7 @@ Dit kan niet ongedaan worden gemaakt. Doorgaan?',
             'ex1_tag' => 'één tijdzone',
             'ex1_setup' => '<strong>Opzet:</strong> Eén kantooragenda genaamd <em>UK Office</em> met tijdzone <code>Europe/London</code>, ma-vr 09:00-17:00, geen feestdagen. Prioriteit P2 heeft een reactiedoel van 1 uur en een oplosdoel van 4 uur, beide lopend tegen de agenda <em>UK Office</em>.',
             'ex1_scenario' => '<strong>Scenario:</strong> Een gebruiker maakt een P2-ticket aan om <strong>16:30 VK-tijd op woensdag</strong>.',
-            'ex1_timeline' => 'Wo 16:30 VK &mdash; <strong>ticket aangemaakt</strong>, reactieklok start.
-Wo 17:00 VK &mdash; kantoor sluit, klok pauzeert (30 min verbruikt van 60 min doel).
-Do 09:00 VK &mdash; kantoor opent, klok loopt door.
-Do 09:30 VK &mdash; analist antwoordt. Reactie-SLA op het nippertje gehaald (60 min verbruikt, 60 min doel).',
+            'ex1_timeline' => "Wo 16:30 VK &mdash; <strong>ticket aangemaakt</strong>, reactieklok start.\nWo 17:00 VK &mdash; kantoor sluit, klok pauzeert (30 min verbruikt van 60 min doel).\nDo 09:00 VK &mdash; kantoor opent, klok loopt door.\nDo 09:30 VK &mdash; analist antwoordt. Reactie-SLA op het nippertje gehaald (60 min verbruikt, 60 min doel).",
             'ex1_outro' => 'Als de analist pas om <strong>donderdag 10:00 VK-tijd</strong> had geantwoord, was de reactie <strong>met 30 minuten geschonden</strong> (90 min verbruikt tegen het doel van 60 min &mdash; 30 van woensdagavond, 60 van donderdagochtend). De klok van 1 uur tikt alleen tijdens kantooruren, maar een ticket aan het eind van de dag verbruikt toch het grootste deel van zijn budget \'s nachts wanneer het kantoor weer opent &mdash; een analist die om 09:00 binnenkomt, denkt makkelijk dat hij het hele uur heeft, terwijl er in werkelijkheid nog maar 30 minuten over zijn.',
             'ex2_heading' => 'Voorbeeld 2: ticket aangemaakt in het VK, servicedesk in Estland',
             'ex2_title' => 'Het geval met meerdere tijdzones',
@@ -3599,12 +3607,7 @@ Do 09:30 VK &mdash; analist antwoordt. Reactie-SLA op het nippertje gehaald (60 
             'ex3_tag' => 'klok pauzeren',
             'ex3_setup' => '<strong>Opzet:</strong> Prioriteit P3 met een oplosdoel van 8 kantooruren, VK-agenda, status "Wacht op leverancier" gemarkeerd met <em>SLA pauzeren</em>.',
             'ex3_scenario' => '<strong>Scenario:</strong> Ticket aangemaakt op ma 09:00 VK-tijd. De analist escaleert naar Microsoft op ma 11:00 VK-tijd en zet het ticket op "Wacht op leverancier". Microsoft reageert op wo 14:00 VK-tijd. De analist voert de oplossing door en sluit af op do 10:00 VK-tijd.',
-            'ex3_timeline' => 'Ma 09:00 &mdash; ticket aangemaakt, oplosklok loopt.
-Ma 11:00 &mdash; verplaatst naar "Wacht op leverancier", <strong>klok gepauzeerd</strong> (2u verbruikt).
-Wo 14:00 &mdash; terug verplaatst naar "In behandeling", <strong>klok loopt door</strong>.
-Wo 17:00 &mdash; kantoor sluit (in totaal 5u verbruikt).
-Do 09:00 &mdash; kantoor opent.
-Do 10:00 &mdash; ticket gesloten (in totaal 6u verbruikt). <strong>SLA gehaald</strong> tegen het doel van 8u.',
+            'ex3_timeline' => "Ma 09:00 &mdash; ticket aangemaakt, oplosklok loopt.\nMa 11:00 &mdash; verplaatst naar \"Wacht op leverancier\", <strong>klok gepauzeerd</strong> (2u verbruikt).\nWo 14:00 &mdash; terug verplaatst naar \"In behandeling\", <strong>klok loopt door</strong>.\nWo 17:00 &mdash; kantoor sluit (in totaal 5u verbruikt).\nDo 09:00 &mdash; kantoor opent.\nDo 10:00 &mdash; ticket gesloten (in totaal 6u verbruikt). <strong>SLA gehaald</strong> tegen het doel van 8u.",
             'ex3_outro' => 'Verstreken op de klok aan de muur: ~3 dagen. Verstreken SLA-tijd: 6 werkuren. Zonder de vlag voor de pauzestatus zou de SLA alle 2 dagen wachten op de leverancier + kantooruren hebben geteld, samen ~18 werkuren &mdash; ruim over de schending heen.',
         ],
         'trouble' => [

@@ -42,6 +42,14 @@ return [
         'recycle_bin' => 'Tong Kitar Semula',
         'no_tags' => 'Belum ada tag',
     ],
+    'tickets' => [
+        'used_one' => 'Digunakan dalam 1 tiket',
+        'used_many' => 'Digunakan dalam {n} tiket',
+        'not_shown' => '{n} lagi dalam tiket yang anda tidak boleh buka.',
+        'source_reply' => 'dalam balasan',
+        'source_note' => 'dalam nota',
+        'source_manual' => 'dipautkan secara manual',
+    ],
     'feedback' => [
         'question' => 'Adakah ini membantu?',
         'yes' => 'Ya',
@@ -295,16 +303,8 @@ return [
         'wipe_people' => '{count} orang',
         'wipe_title_restrict' => 'Hadkan ini kepada orang yang dipilih?',
         'wipe_title_open' => 'Buka ini kepada semua orang semula?',
-        'wipe_to_restricted' => 'Pada masa ini semua orang yang boleh mencapai folder di atas boleh melihat ini, kecuali {people} yang telah anda senaraikan — senarai itu adalah siapa yang DISEKAT.
-
-Menghadkannya membalikkan senarai itu: ia menjadi satu-satunya orang yang BOLEH melihat ini, dan semua orang lain kehilangan akses.
-
-Kerana kedua-dua senarai membawa maksud yang bertentangan, {people} yang disenaraikan sekarang akan dikosongkan dan anda akan bermula semula dengan menambah sesiapa sahaja yang sepatutnya mempunyai akses.',
-        'wipe_to_open' => 'Pada masa ini hanya {people} yang telah anda senaraikan boleh melihat ini — senarai itu adalah siapa yang DIBENARKAN MASUK.
-
-Membukanya membalikkan senarai itu: ia menjadi orang yang DISEKAT, dan semua orang lain memperoleh akses.
-
-Kerana kedua-dua senarai membawa maksud yang bertentangan, {people} yang disenaraikan sekarang akan dikosongkan.',
+        'wipe_to_restricted' => "Pada masa ini semua orang yang boleh mencapai folder di atas boleh melihat ini, kecuali {people} yang telah anda senaraikan — senarai itu adalah siapa yang DISEKAT.\n\nMenghadkannya membalikkan senarai itu: ia menjadi satu-satunya orang yang BOLEH melihat ini, dan semua orang lain kehilangan akses.\n\nKerana kedua-dua senarai membawa maksud yang bertentangan, {people} yang disenaraikan sekarang akan dikosongkan dan anda akan bermula semula dengan menambah sesiapa sahaja yang sepatutnya mempunyai akses.",
+        'wipe_to_open' => "Pada masa ini hanya {people} yang telah anda senaraikan boleh melihat ini — senarai itu adalah siapa yang DIBENARKAN MASUK.\n\nMembukanya membalikkan senarai itu: ia menjadi orang yang DISEKAT, dan semua orang lain memperoleh akses.\n\nKerana kedua-dua senarai membawa maksud yang bertentangan, {people} yang disenaraikan sekarang akan dikosongkan.",
         'wipe_ok_restrict' => 'Hadkannya',
         'wipe_ok_open' => 'Bukanya',
         'now_unreachable' => 'Tiada sesiapa disenaraikan sekarang, jadi hanya pentadbir boleh melihat ini.',
@@ -741,6 +741,7 @@ Kerana kedua-dua senarai membawa maksud yang bertentangan, {people} yang disenar
         'search_heading' => 'Carian & navigasi',
         'search_intro' => 'Mencari artikel yang betul dengan cepat ialah perbezaan antara pangkalan pengetahuan yang benar-benar digunakan oleh orang ramai dan satu yang mereka abaikan. Modul Pengetahuan menawarkan pelbagai cara untuk mencari apa yang anda perlukan.',
         'search_field1' => '<strong>Carian teks penuh</strong> &mdash; kotak carian pada bar sisi mencari merentasi tajuk artikel dan kandungan badan semasa anda menaip. Hasil dikemas kini secara masa nyata dengan lengah singkat supaya ia tidak berfungsi pada setiap ketukan kekunci.',
+        'tickets_help' => '<strong>Digunakan dalam tiket</strong> &mdash; apabila balasan atau nota memautkan artikel, atau penganalisis memautkannya secara manual daripada menu <em>Pautkan ke&hellip;</em> tiket, artikel menunjukkan <em>Digunakan dalam N tiket</em> di bawahnya. Nombor itu mengira setiap tiket; senarai menunjukkan tiket yang anda boleh buka. Dalam balasan, pemilih artikel hanya menawarkan apa yang boleh dibaca oleh pemohon di portal, dengan alamat portal penuh.',
         'feedback_help' => '<strong>Adakah ini membantu?</strong> &mdash; setiap artikel berakhir dengan <em>Ya</em> / <em>Tidak</em>, di sini dan di Pusat Bantuan portal. Setiap pembaca yang log masuk mempunyai satu undi dan boleh mengubahnya; jawapan <em>Tidak</em> boleh menyatakan apa yang kurang. <em>Laporkan lapuk</em> (penganalisis) memerlukan ulasan, menjadikan artikel perlu disemak hari ini dan memaklumkan pemiliknya melalui loceng. Ulasan hanya dipaparkan kepada penganalisis, di bawah artikel, di mana pemilik atau pengurus pengetahuan boleh menutupnya dengan <em>Selesaikan</em>. Tab <em>Maklum balas</em> di halaman Semakan menyenaraikan setiap artikel yang mempunyai maklum balas terbuka.',
         'search_start' => '<strong>Mula</strong> &mdash; di atas Utama dalam senarai folder: kotak carian, artikel <em>Disemat</em> anda, <em>Artikel saya</em> (semakan tertunggak dan yang hampir tiba tempoh dahulu), <em>Diubah baru-baru ini</em>, <em>Paling banyak dibaca dalam 30 hari lepas</em> dan <em>Draf saya</em> - setiap satu hanya menunjukkan artikel yang boleh anda baca. Semat artikel daripada menu <strong>Lagi</strong> (<em>Semat</em> / <em>Nyahsemat</em>); sematan hanya untuk anda. Tandakan <em>Buka Pengetahuan di sini</em> pada paparan Mula untuk membuka Pengetahuan di situ setiap kali - jika tidak ditanda, ia dibuka di Utama seperti sebelum ini.',
         'search_ranked' => '<strong>Hasil sebagai satu senarai berkedudukan</strong> &mdash; semasa carian atau penapis tag aktif, setiap susun atur menunjukkan senarai yang sama dan bukannya pepohon folder: padanan terbaik dahulu (perkataan dalam tajuk diletakkan di atas sebutan sepintas lalu), setiap satu dengan laluan folder, tag, tarikh dan teks di sekitar padanan, dengan perkataan diserlahkan. Perkataan boleh dalam apa-apa susunan, dan hanya teks yang dikira, bukan format halaman. Tag yang anda pilih dipaparkan sebagai cip di atas senarai - &times; membuang satu. Buka satu hasil dan perkataan itu turut diserlahkan dalam artikel; <em>Sembunyikan serlahan</em> mematikannya.',

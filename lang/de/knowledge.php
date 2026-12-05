@@ -42,6 +42,14 @@ return [
         'recycle_bin' => 'Papierkorb',
         'no_tags' => 'Noch keine Tags',
     ],
+    'tickets' => [
+        'used_one' => 'In 1 Ticket verwendet',
+        'used_many' => 'In {n} Tickets verwendet',
+        'not_shown' => '{n} weitere in Tickets, die Sie nicht öffnen können.',
+        'source_reply' => 'in einer Antwort',
+        'source_note' => 'in einer Notiz',
+        'source_manual' => 'von Hand verknüpft',
+    ],
     'feedback' => [
         'question' => 'War das hilfreich?',
         'yes' => 'Ja',
@@ -296,16 +304,8 @@ return [
         'wipe_people' => '{count} Personen',
         'wipe_title_restrict' => 'Dies auf ausgewählte Personen beschränken?',
         'wipe_title_open' => 'Dies wieder für alle öffnen?',
-        'wipe_to_restricted' => 'Derzeit können alle, die den übergeordneten Ordner erreichen, dies sehen — außer den {people}, die Sie aufgeführt haben. Diese Liste ist also, wer AUSGESCHLOSSEN ist.
-
-Eine Beschränkung dreht die Liste um: Sie wird zu den einzigen Personen, die dies sehen KÖNNEN, und alle anderen verlieren den Zugriff.
-
-Weil die beiden Listen genau das Gegenteil bedeuten, werden die jetzt aufgeführten {people} gelöscht. Sie beginnen neu und fügen hinzu, wer Zugriff haben soll.',
-        'wipe_to_open' => 'Derzeit können nur die {people}, die Sie aufgeführt haben, dies sehen — diese Liste ist also, wer ZUGELASSEN ist.
-
-Eine Öffnung dreht die Liste um: Sie wird zu den Personen, die AUSGESCHLOSSEN sind, und alle anderen erhalten Zugriff.
-
-Weil die beiden Listen genau das Gegenteil bedeuten, werden die jetzt aufgeführten {people} gelöscht.',
+        'wipe_to_restricted' => "Derzeit können alle, die den übergeordneten Ordner erreichen, dies sehen — außer den {people}, die Sie aufgeführt haben. Diese Liste ist also, wer AUSGESCHLOSSEN ist.\n\nEine Beschränkung dreht die Liste um: Sie wird zu den einzigen Personen, die dies sehen KÖNNEN, und alle anderen verlieren den Zugriff.\n\nWeil die beiden Listen genau das Gegenteil bedeuten, werden die jetzt aufgeführten {people} gelöscht. Sie beginnen neu und fügen hinzu, wer Zugriff haben soll.",
+        'wipe_to_open' => "Derzeit können nur die {people}, die Sie aufgeführt haben, dies sehen — diese Liste ist also, wer ZUGELASSEN ist.\n\nEine Öffnung dreht die Liste um: Sie wird zu den Personen, die AUSGESCHLOSSEN sind, und alle anderen erhalten Zugriff.\n\nWeil die beiden Listen genau das Gegenteil bedeuten, werden die jetzt aufgeführten {people} gelöscht.",
         'wipe_ok_restrict' => 'Beschränken',
         'wipe_ok_open' => 'Öffnen',
         'now_unreachable' => 'Es ist jetzt niemand aufgeführt. Daher kann nur ein Administrator dies sehen.',
@@ -742,6 +742,7 @@ Weil die beiden Listen genau das Gegenteil bedeuten, werden die jetzt aufgeführ
         'search_heading' => 'Suche & Navigation',
         'search_intro' => 'Den richtigen Artikel schnell zu finden, ist der Unterschied zwischen einer Wissensdatenbank, die tatsächlich genutzt wird, und einer, die ignoriert wird. Das Wissensmodul bietet mehrere Möglichkeiten, das Gesuchte zu finden.',
         'search_field1' => '<strong>Volltextsuche</strong> &mdash; das Suchfeld in der Seitenleiste durchsucht beim Tippen Artikeltitel und -inhalte. Die Ergebnisse werden in Echtzeit mit einer kurzen Verzögerung aktualisiert, damit nicht bei jedem Tastenanschlag gesucht wird.',
+        'tickets_help' => '<strong>In Tickets verwendet</strong> &mdash; wenn eine Antwort oder eine Notiz einen Artikel verlinkt oder ein Agent ihn von Hand über das Menü <em>Verknüpfen mit&hellip;</em> des Tickets verknüpft, zeigt der Artikel darunter <em>In N Tickets verwendet</em>. Die Zahl zählt jedes Ticket; die Liste zeigt die, die Sie öffnen dürfen. In einer Antwort bietet die Artikelauswahl nur an, was der Anfragende im Portal lesen kann, mit der vollständigen Portaladresse.',
         'feedback_help' => '<strong>War das hilfreich?</strong> &mdash; jeder Artikel endet mit <em>Ja</em> / <em>Nein</em>, hier und in der Wissensdatenbank des Portals. Jeder angemeldete Leser hat eine Stimme und kann sie ändern; bei <em>Nein</em> kann er angeben, was gefehlt hat. <em>Als veraltet melden</em> (Analysten) erfordert einen Kommentar, macht den Artikel heute zur Prüfung fällig und benachrichtigt den Verantwortlichen über die Glocke. Kommentare sehen nur Analysten, unter dem Artikel, wo der Verantwortliche oder ein Wissensmanager sie mit <em>Erledigen</em> abschließen kann. Der Reiter <em>Feedback</em> auf der Prüfungsseite listet jeden Artikel mit offenem Feedback auf.',
         'search_start' => '<strong>Übersicht</strong> &mdash; über Start in der Ordnerliste: ein Suchfeld, Ihre Artikel unter <em>Angeheftet</em>, <em>Meine Artikel</em> (überfällige und bald fällige Prüfungen zuerst), <em>Kürzlich geändert</em>, <em>Meistgelesen in den letzten 30 Tagen</em> und <em>Meine Entwürfe</em> - jeweils nur Artikel, die Sie lesen dürfen. Heften Sie einen Artikel über sein Menü <strong>Mehr</strong> an (<em>Anheften</em> / <em>Lösen</em>); angeheftete Artikel gelten nur für Sie. Aktivieren Sie <em>Wissen hier öffnen</em> in der Ansicht Übersicht, damit Wissen jedes Mal dort öffnet - ohne Häkchen öffnet es wie bisher bei Start.',
         'search_ranked' => '<strong>Ergebnisse als eine sortierte Liste</strong> &mdash; solange eine Suche oder ein Tag-Filter aktiv ist, zeigt jedes Layout dieselbe Liste statt des Ordnerbaums: die besten Treffer zuerst (ein Wort im Titel steht über einer beiläufigen Erwähnung), jeweils mit Ordnerpfad, Tags, Datum und dem Text um den Treffer, die Wörter markiert. Die Wörter können in beliebiger Reihenfolge stehen, und nur der Text zählt, nicht die Formatierung der Seite. Die ausgewählten Tags erscheinen als Chips über der Liste - &times; entfernt einen. Öffnen Sie ein Ergebnis, und die Wörter sind auch im Artikel markiert; <em>Markierungen ausblenden</em> schaltet das ab.',

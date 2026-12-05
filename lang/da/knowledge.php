@@ -42,6 +42,14 @@ return [
         'recycle_bin' => 'Papirkurv',
         'no_tags' => 'Ingen tags endnu',
     ],
+    'tickets' => [
+        'used_one' => 'Brugt i 1 sag',
+        'used_many' => 'Brugt i {n} sager',
+        'not_shown' => '{n} mere i sager, du ikke kan åbne.',
+        'source_reply' => 'i et svar',
+        'source_note' => 'i en note',
+        'source_manual' => 'tilknyttet manuelt',
+    ],
     'feedback' => [
         'question' => 'Var dette nyttigt?',
         'yes' => 'Ja',
@@ -296,16 +304,8 @@ return [
         'wipe_people' => '{count} personer',
         'wipe_title_restrict' => 'Begræns dette til udvalgte personer?',
         'wipe_title_open' => 'Åbn dette for alle igen?',
-        'wipe_to_restricted' => 'Lige nu kan alle, der kan nå mappen ovenfor, se dette, bortset fra de {people}, du har angivet — den liste er dem, der er LUKKET UDE.
-
-At begrænse den vender listen om: den bliver de eneste, der KAN se dette, og alle andre mister adgang.
-
-Fordi de to lister betyder det modsatte, ryddes de {people}, der er angivet nu, og du starter forfra med at tilføje dem, der skal have adgang.',
-        'wipe_to_open' => 'Lige nu er det kun de {people}, du har angivet, der kan se dette — den liste er dem, der er LUKKET IND.
-
-At åbne den vender listen om: den bliver dem, der er LUKKET UDE, og alle andre får adgang.
-
-Fordi de to lister betyder det modsatte, ryddes de {people}, der er angivet nu.',
+        'wipe_to_restricted' => "Lige nu kan alle, der kan nå mappen ovenfor, se dette, bortset fra de {people}, du har angivet — den liste er dem, der er LUKKET UDE.\n\nAt begrænse den vender listen om: den bliver de eneste, der KAN se dette, og alle andre mister adgang.\n\nFordi de to lister betyder det modsatte, ryddes de {people}, der er angivet nu, og du starter forfra med at tilføje dem, der skal have adgang.",
+        'wipe_to_open' => "Lige nu er det kun de {people}, du har angivet, der kan se dette — den liste er dem, der er LUKKET IND.\n\nAt åbne den vender listen om: den bliver dem, der er LUKKET UDE, og alle andre får adgang.\n\nFordi de to lister betyder det modsatte, ryddes de {people}, der er angivet nu.",
         'wipe_ok_restrict' => 'Begræns den',
         'wipe_ok_open' => 'Åbn den',
         'now_unreachable' => 'Ingen er angivet nu, så kun en administrator kan se dette.',
@@ -742,6 +742,7 @@ Fordi de to lister betyder det modsatte, ryddes de {people}, der er angivet nu.'
         'search_heading' => 'Søgning og navigation',
         'search_intro' => 'At finde den rette artikel hurtigt er forskellen på en videnbase, folk rent faktisk bruger, og en, de ignorerer. Modulet Viden tilbyder flere måder at finde det, du har brug for.',
         'search_field1' => '<strong>Fuldtekstsøgning</strong> &mdash; søgefeltet i sidepanelet søger på tværs af artikeltitler og indhold, mens du skriver. Resultaterne opdateres i realtid med en kort forsinkelse, så det ikke udløses ved hvert tastetryk.',
+        'tickets_help' => '<strong>Brugt i sager</strong> &mdash; når et svar eller en note linker til en artikel, eller en medarbejder tilknytter den manuelt fra sagens menu <em>Link til&hellip;</em>, viser artiklen <em>Brugt i N sager</em> under sig. Tallet tæller alle sager; listen viser dem, du må åbne. I et svar tilbyder artikelvælgeren kun det, anmelderen kan læse i portalen, med den fulde portaladresse.',
         'feedback_help' => '<strong>Var dette nyttigt?</strong> &mdash; hver artikel slutter med <em>Ja</em> / <em>Nej</em>, her og i portalens Hjælpecenter. Hver indlogget læser har én stemme og kan ændre den; et <em>Nej</em> kan fortælle, hvad der manglede. <em>Meld som forældet</em> (analytikere) kræver en kommentar, gør artiklen klar til gennemgang i dag og giver dens ejer besked via klokken. Kommentarer vises kun for analytikere, under artiklen, hvor ejeren eller en vidensansvarlig kan lukke dem med <em>Løs</em>. Fanen <em>Feedback</em> på siden Gennemgang viser alle artikler med åben feedback.',
         'search_start' => '<strong>Start</strong> &mdash; over Hjem i mappelisten: et søgefelt, dine artikler under <em>Fastgjort</em>, <em>Mine artikler</em> (overskredne og snart forfaldne gennemgange først), <em>Senest ændret</em>, <em>Mest læst de seneste 30 dage</em> og <em>Mine kladder</em> - hver viser kun artikler, du må læse. Fastgør en artikel fra dens <strong>Mere</strong>-menu (<em>Fastgør</em> / <em>Frigør</em>); fastgørelser er kun dine. Markér <em>Åbn Viden her</em> i visningen Start for at åbne Viden der hver gang - uden markering åbner den ved Hjem som før.',
         'search_ranked' => '<strong>Resultater som én rangeret liste</strong> &mdash; mens en søgning eller et tagfilter er aktivt, viser alle layouts den samme liste i stedet for mappetræet: bedste match først (et ord i titlen rangerer over en kort omtale), hver med sin mappesti, tags, dato og teksten omkring træffet, med ordene fremhævet. Ordene kan stå i vilkårlig rækkefølge, og kun teksten tæller, ikke sidens formatering. De tags, du har valgt, vises som chips over listen - &times; fjerner et. Åbn et resultat, og ordene fremhæves også i artiklen; <em>Skjul fremhævninger</em> slår det fra.',

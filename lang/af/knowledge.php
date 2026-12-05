@@ -42,6 +42,14 @@ return [
         'recycle_bin' => 'Herwinningsmandjie',
         'no_tags' => 'Nog geen etikette nie',
     ],
+    'tickets' => [
+        'used_one' => 'Gebruik in 1 kaartjie',
+        'used_many' => 'Gebruik in {n} kaartjies',
+        'not_shown' => 'Nog {n} in kaartjies wat jy nie kan oopmaak nie.',
+        'source_reply' => 'in \'n antwoord',
+        'source_note' => 'in \'n nota',
+        'source_manual' => 'met die hand gekoppel',
+    ],
     'feedback' => [
         'question' => 'Was dit nuttig?',
         'yes' => 'Ja',
@@ -294,16 +302,8 @@ return [
         'wipe_people' => '{count} mense',
         'wipe_title_restrict' => 'Beperk dit tot gekose mense?',
         'wipe_title_open' => 'Maak dit weer oop vir almal?',
-        'wipe_to_restricted' => 'Op die oomblik kan almal wat die vouer hierbo kan bereik dit sien, behalwe die {people} wat jy gelys het — daardie lys is wie UITGESLUIT is.
-
-Om dit te beperk draai die lys om: dit word die enigste mense wat dit KAN sien, en almal anders verloor toegang.
-
-Omdat die twee lyste teenoorgestelde dinge beteken, sal die {people} wat nou gelys is skoongemaak word en begin jy weer deur by te voeg wie toegang moet hê.',
-        'wipe_to_open' => 'Op die oomblik kan slegs die {people} wat jy gelys het dit sien — daardie lys is wie INGELAAT word.
-
-Om dit oop te maak draai die lys om: dit word die mense wat UITGESLUIT is, en almal anders kry toegang.
-
-Omdat die twee lyste teenoorgestelde dinge beteken, sal die {people} wat nou gelys is skoongemaak word.',
+        'wipe_to_restricted' => "Op die oomblik kan almal wat die vouer hierbo kan bereik dit sien, behalwe die {people} wat jy gelys het — daardie lys is wie UITGESLUIT is.\n\nOm dit te beperk draai die lys om: dit word die enigste mense wat dit KAN sien, en almal anders verloor toegang.\n\nOmdat die twee lyste teenoorgestelde dinge beteken, sal die {people} wat nou gelys is skoongemaak word en begin jy weer deur by te voeg wie toegang moet hê.",
+        'wipe_to_open' => "Op die oomblik kan slegs die {people} wat jy gelys het dit sien — daardie lys is wie INGELAAT word.\n\nOm dit oop te maak draai die lys om: dit word die mense wat UITGESLUIT is, en almal anders kry toegang.\n\nOmdat die twee lyste teenoorgestelde dinge beteken, sal die {people} wat nou gelys is skoongemaak word.",
         'wipe_ok_restrict' => 'Beperk dit',
         'wipe_ok_open' => 'Maak dit oop',
         'now_unreachable' => 'Niemand is nou gelys nie, so slegs \'n administrateur kan dit sien.',
@@ -740,6 +740,7 @@ Omdat die twee lyste teenoorgestelde dinge beteken, sal die {people} wat nou gel
         'search_heading' => 'Soek en navigasie',
         'search_intro' => 'Om die regte artikel vinnig te vind is die verskil tussen \'n kennisbasis wat mense werklik gebruik en een wat hulle ignoreer. Die Kennis-module bied verskeie maniere om te vind wat jy nodig het.',
         'search_field1' => '<strong>Volteks-soektog</strong> &mdash; die soekblokkie in die kantbalk soek oor artikeltitels en lyfinhoud soos jy tik. Resultate werk intyds op met \'n kort vertraging sodat dit nie by elke toetsdruk afgaan nie.',
+        'tickets_help' => '<strong>Gebruik in kaartjies</strong> &mdash; wanneer \'n antwoord of \'n nota na \'n artikel skakel, of \'n ontleder dit met die hand koppel uit die kaartjie se <em>Skakel aan&hellip;</em>-kieslys, wys die artikel <em>Gebruik in N kaartjies</em> daaronder. Die getal tel elke kaartjie; die lys wys dié wat jy mag oopmaak. In \'n antwoord bied die artikelkieser net aan wat die versoeker in die portaal kan lees, met die volle portaaladres.',
         'feedback_help' => '<strong>Was dit nuttig?</strong> &mdash; elke artikel eindig met <em>Ja</em> / <em>Nee</em>, hier en in die portaal se Hulpsentrum. Elke aangemelde leser het een stem en kan dit verander; \'n <em>Nee</em> kan sê wat ontbreek het. <em>Meld as verouderd</em> (ontleders) vereis \'n opmerking, maak die artikel vandag gereed vir hersiening en laat die eienaar by die klokkie weet. Opmerkings word net aan ontleders gewys, onder die artikel, waar die eienaar of \'n kennisbestuurder dit met <em>Handel af</em> kan afsluit. Die <em>Terugvoer</em>-oortjie op die Hersien-bladsy lys elke artikel met oop terugvoer.',
         'search_start' => '<strong>Begin</strong> &mdash; bo Tuis in die vouerlys: \'n soekkassie, jou <em>Vasgespeld</em> artikels, <em>My artikels</em> (agterstallige en binnekort-verskuldigde hersienings eerste), <em>Onlangs verander</em>, <em>Meeste gelees in die afgelope 30 dae</em> en <em>My konsepte</em> - elk wys net artikels wat jy mag lees. Speld \'n artikel vas vanuit sy <strong>Meer</strong>-kieslys (<em>Speld vas</em> / <em>Maak los</em>); spelde is net joune. Merk <em>Maak Kennis hier oop</em> in die Begin-aansig om Kennis elke keer daar oop te maak - ongemerk maak dit soos voorheen by Tuis oop.',
         'search_ranked' => '<strong>Resultate as een gerangskikte lys</strong> &mdash; terwyl \'n soektog of \'n etiketfilter aan is, wys elke uitleg dieselfde lys in plaas van die vouerboom: beste treffers eerste (\'n woord in die titel rangskik hoër as \'n terloopse vermelding), elk met sy vouerpad, etikette, datum en die teks rondom die treffer, met die woorde uitgelig. Die woorde kan in enige volgorde wees, en net die teks tel, nie die bladsy se formatering nie. Die etikette wat jy gekies het, wys as skyfies bo die lys - &times; verwyder een. Maak &rsquo;n resultaat oop en die woorde word ook in die artikel uitgelig; <em>Versteek uitlignings</em> skakel dit af.',

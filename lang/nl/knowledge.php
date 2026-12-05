@@ -42,6 +42,14 @@ return [
         'recycle_bin' => 'Prullenbak',
         'no_tags' => 'Nog geen tags',
     ],
+    'tickets' => [
+        'used_one' => 'Gebruikt in 1 ticket',
+        'used_many' => 'Gebruikt in {n} tickets',
+        'not_shown' => 'Nog {n} in tickets die je niet kunt openen.',
+        'source_reply' => 'in een antwoord',
+        'source_note' => 'in een notitie',
+        'source_manual' => 'met de hand gekoppeld',
+    ],
     'feedback' => [
         'question' => 'Was dit nuttig?',
         'yes' => 'Ja',
@@ -294,16 +302,8 @@ return [
         'wipe_people' => '{count} personen',
         'wipe_title_restrict' => 'Dit beperken tot gekozen personen?',
         'wipe_title_open' => 'Dit weer voor iedereen openen?',
-        'wipe_to_restricted' => 'Op dit moment kan iedereen die bij de map erboven kan, dit zien, behalve de {people} die je hebt vermeld — die lijst is wie BUITENGESLOTEN is.
-
-Beperken draait de lijst om: het worden de enige personen die dit KUNNEN zien, en alle anderen verliezen toegang.
-
-Omdat de twee lijsten het tegenovergestelde betekenen, worden de {people} die nu zijn vermeld gewist en begin je opnieuw door toe te voegen wie toegang moet hebben.',
-        'wipe_to_open' => 'Op dit moment kunnen alleen de {people} die je hebt vermeld dit zien — die lijst is wie wordt TOEGELATEN.
-
-Openen draait de lijst om: het worden de personen die BUITENGESLOTEN zijn, en alle anderen krijgen toegang.
-
-Omdat de twee lijsten het tegenovergestelde betekenen, worden de {people} die nu zijn vermeld gewist.',
+        'wipe_to_restricted' => "Op dit moment kan iedereen die bij de map erboven kan, dit zien, behalve de {people} die je hebt vermeld — die lijst is wie BUITENGESLOTEN is.\n\nBeperken draait de lijst om: het worden de enige personen die dit KUNNEN zien, en alle anderen verliezen toegang.\n\nOmdat de twee lijsten het tegenovergestelde betekenen, worden de {people} die nu zijn vermeld gewist en begin je opnieuw door toe te voegen wie toegang moet hebben.",
+        'wipe_to_open' => "Op dit moment kunnen alleen de {people} die je hebt vermeld dit zien — die lijst is wie wordt TOEGELATEN.\n\nOpenen draait de lijst om: het worden de personen die BUITENGESLOTEN zijn, en alle anderen krijgen toegang.\n\nOmdat de twee lijsten het tegenovergestelde betekenen, worden de {people} die nu zijn vermeld gewist.",
         'wipe_ok_restrict' => 'Beperken',
         'wipe_ok_open' => 'Openen',
         'now_unreachable' => 'Er is nu niemand vermeld, dus alleen een beheerder kan dit zien.',
@@ -740,6 +740,7 @@ Omdat de twee lijsten het tegenovergestelde betekenen, worden de {people} die nu
         'search_heading' => 'Zoeken & navigatie',
         'search_intro' => 'Snel het juiste artikel vinden is het verschil tussen een kennisbank die mensen daadwerkelijk gebruiken en een die ze negeren. De Kennis-module biedt meerdere manieren om te vinden wat je nodig hebt.',
         'search_field1' => '<strong>Full-text zoeken</strong> &mdash; het zoekvak in de zijbalk doorzoekt artikeltitels en bodyinhoud terwijl je typt. Resultaten worden in realtime bijgewerkt met een korte vertraging zodat het niet bij elke toetsaanslag wordt geactiveerd.',
+        'tickets_help' => '<strong>Gebruikt in tickets</strong> &mdash; als een antwoord of notitie naar een artikel linkt, of een analist het met de hand koppelt via het menu <em>Koppelen aan&hellip;</em> van het ticket, toont het artikel eronder <em>Gebruikt in N tickets</em>. Het getal telt elk ticket; de lijst toont de tickets die je mag openen. In een antwoord biedt de artikelkiezer alleen aan wat de aanvrager in het portaal kan lezen, met het volledige portaaladres.',
         'feedback_help' => '<strong>Was dit nuttig?</strong> &mdash; elk artikel eindigt met <em>Ja</em> / <em>Nee</em>, hier en in het Helpcentrum van het portaal. Elke aangemelde lezer heeft één stem en kan die wijzigen; bij <em>Nee</em> kan worden aangegeven wat er ontbrak. <em>Melden als verouderd</em> (analisten) vereist een opmerking, maakt het artikel vandaag nog toe aan beoordeling en brengt de eigenaar op de hoogte via de bel. Opmerkingen zijn alleen zichtbaar voor analisten, onder het artikel, waar de eigenaar of een kennisbeheerder ze kan sluiten met <em>Afhandelen</em>. Het tabblad <em>Feedback</em> op de pagina Beoordeling toont elk artikel met openstaande feedback.',
         'search_start' => '<strong>Overzicht</strong> &mdash; boven Start in de mappenlijst: een zoekvak, uw artikelen onder <em>Vastgepind</em>, <em>Mijn artikelen</em> (verlopen en binnenkort vervallende beoordelingen eerst), <em>Recent gewijzigd</em>, <em>Meest gelezen in de laatste 30 dagen</em> en <em>Mijn concepten</em> - telkens alleen artikelen die u mag lezen. Pin een artikel vast via het menu <strong>Meer</strong> (<em>Vastpinnen</em> / <em>Losmaken</em>); vastgepinde artikelen zijn alleen van u. Vink <em>Kennis hier openen</em> aan in de weergave Overzicht om Kennis daar altijd te openen - zonder vinkje opent het zoals voorheen bij Start.',
         'search_ranked' => '<strong>Resultaten als één gerangschikte lijst</strong> &mdash; zolang een zoekopdracht of tagfilter actief is, toont elke indeling dezelfde lijst in plaats van de mappenstructuur: beste treffers eerst (een woord in de titel staat boven een terloopse vermelding), elk met het mappad, tags, datum en de tekst rond de treffer, met de woorden gemarkeerd. De woorden mogen in elke volgorde staan, en alleen de tekst telt, niet de opmaak van de pagina. De tags die u koos, verschijnen als chips boven de lijst - &times; verwijdert er een. Open een resultaat en de woorden worden ook in het artikel gemarkeerd; <em>Markeringen verbergen</em> zet dat uit.',

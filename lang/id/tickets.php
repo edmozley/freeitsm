@@ -853,6 +853,19 @@ return [
         'unlinked_toast' => 'Tautan dilepas',
         'linked_toast' => 'Ditambahkan ke {name}',
     ],
+    'kb_articles' => [
+        'menu_item' => 'Artikel Pengetahuan',
+        'note_btn' => 'Artikel',
+        'search_placeholder' => 'Cari artikel Pengetahuan...',
+        'no_matches' => 'Tidak ada artikel yang cocok.',
+        'linked_toast' => '{title} ditautkan',
+        'unlink_title' => 'Lepaskan artikel ini dari tiket',
+        'unlink_confirm' => 'Lepaskan artikel ini dari tiket? Artikelnya sendiri tidak diubah.',
+        'restricted' => 'Artikel yang tidak dapat Anda buka',
+        'source_reply' => 'Ditautkan dalam balasan',
+        'source_note' => 'Ditautkan dalam catatan',
+        'source_manual' => 'Ditautkan secara manual',
+    ],
     'domains' => [
         'menu_item' => 'Domain',
         'search_placeholder' => 'Ketik untuk mencari domain…',
@@ -948,10 +961,8 @@ return [
         'crit_companies' => 'Perusahaan',
         'crit_subject' => 'Subjek mengandung',
         'crit_domains' => 'Domain email peminta',
-        'ph_subject' => 'reset kata sandi\\
-karyawan baru',
-        'ph_domains' => 'example.com\\
-supplier.co.uk',
+        'ph_subject' => "reset kata sandi\\\nkaryawan baru",
+        'ph_domains' => "example.com\\\nsupplier.co.uk",
         'help_subject' => 'Satu kata atau frasa per baris; salah satunya ditemukan di subjek berarti cocok, tanpa membedakan huruf besar dan kecil.',
         'help_domains' => 'Satu domain per baris; subdomainnya juga cocok (example.com cocok dengan mail.example.com).',
         'channel_email' => 'Email',
@@ -1487,9 +1498,7 @@ supplier.co.uk',
                 'subject_placeholder' => 'misal, Permintaan Anda telah diterima',
                 'subject_help' => '[SDREF:...] ditambahkan secara otomatis untuk threading balasan.',
                 'body' => 'Isi',
-                'body_placeholder' => 'Yth. [requester_name],
-
-Terima kasih telah menghubungi kami...',
+                'body_placeholder' => "Yth. [requester_name],\n\nTerima kasih telah menghubungi kami...",
                 'body_help' => 'Kode merge: [ticket_reference], [ticket_subject], [ticket_status], [ticket_priority], [requester_name], [requester_email], [analyst_name], [analyst_email], [department_name], [created_date], [closed_date]',
                 'display_order' => 'Urutan Tampilan',
                 'active' => 'Aktif',
@@ -2078,11 +2087,7 @@ Terima kasih telah menghubungi kami...',
             'renumber_summary' => '{changing} dari {total} tiket akan dinomori ulang. {skipped} sudah sesuai.',
             'renumber_next_after' => 'Tiket baru berikutnya akan bernomor {number}.',
             'renumber_confirm_title' => 'Nomori ulang setiap tiket?',
-            'renumber_confirm' => 'Ini menulis ulang referensi pada setiap tiket yang ada.
-
-Referensi lama tetap berfungsi, sehingga balasan terhadap email lama tetap menemukan tiket yang benar. Namun nomor yang telah dituliskan orang, ditaruh di formulir, dan disimpan di spreadsheet mereka sendiri tidak akan lagi sama dengan yang ditampilkan di FreeITSM.
-
-Ini tidak dapat dibatalkan. Lanjutkan?',
+            'renumber_confirm' => "Ini menulis ulang referensi pada setiap tiket yang ada.\n\nReferensi lama tetap berfungsi, sehingga balasan terhadap email lama tetap menemukan tiket yang benar. Namun nomor yang telah dituliskan orang, ditaruh di formulir, dan disimpan di spreadsheet mereka sendiri tidak akan lagi sama dengan yang ditampilkan di FreeITSM.\n\nIni tidak dapat dibatalkan. Lanjutkan?",
         ],
         'general' => [
             'system_name' => 'Nama sistem',
@@ -2933,6 +2938,12 @@ Ini tidak dapat dibatalkan. Lanjutkan?',
         ],
     ],
     'help' => [
+        'kb_articles' => [
+            'title' => 'Artikel Pengetahuan dalam balasan dan catatan',
+            'reply' => 'Dalam balasan, ikon folder di samping alamat pada dialog <strong>Tautan</strong> menelusuri Pengetahuan. Ikon ini hanya menampilkan artikel yang <strong>dapat dibaca pemohon di portal</strong> - artikel untuk pelanggan dan publik, di perusahaannya - dan memasukkan alamat portal lengkap, sehingga tautan berfungsi saat dibuka dari emailnya. Artikel internal tidak pernah ditawarkan di sana.',
+            'note' => 'Dalam catatan, <strong>Artikel</strong> di bawah kotak teks mencari artikel dan memasukkan judul serta alamatnya di posisi kursor: pada catatan internal, artikel apa pun yang boleh Anda baca, dengan alamat Pengetahuan; pada catatan yang dibagikan kepada pemohon, hanya yang dapat dibacanya, dengan alamat portal.',
+            'links' => 'Saat balasan dikirim atau catatan disimpan, setiap artikel yang ditautkannya ditambahkan ke bilah <strong>Tautan</strong> tiket, ditandai &#128216; - artikel yang Anda hapus dari teks sebelum mengirim tidak ditambahkan. <strong>Tautkan ke&hellip; &rarr; Artikel Pengetahuan</strong> menambahkannya secara manual (artikel yang menyelesaikan masalahnya), dan &times; melepaskannya. Artikel itu sendiri menampilkan <em>Digunakan di N tiket</em>, dengan daftar tiket yang boleh Anda buka.',
+        ],
         'case' => [
             'nav' => 'Laporan kasus',
             'heading' => 'Laporan kasus',
@@ -3570,10 +3581,7 @@ Ini tidak dapat dibatalkan. Lanjutkan?',
             'ex1_tag' => 'satu zona waktu',
             'ex1_setup' => '<strong>Pengaturan:</strong> Satu kalender bisnis bernama <em>UK Office</em> dengan zona waktu <code>Europe/London</code>, Sen-Jum 09.00-17.00, tanpa hari libur. Prioritas P2 memiliki target respons 1 jam dan target resolusi 4 jam, keduanya berjalan terhadap kalender <em>UK Office</em>.',
             'ex1_scenario' => '<strong>Skenario:</strong> Pengguna membuat tiket P2 pada <strong>pukul 16.30 waktu Inggris hari Rabu</strong>.',
-            'ex1_timeline' => 'Rab 16.30 Inggris &mdash; <strong>tiket dibuat</strong>, jam respons mulai.
-Rab 17.00 Inggris &mdash; kantor tutup, jam dijeda (30 menit terpakai dari target 60 menit).
-Kam 09.00 Inggris &mdash; kantor buka, jam berjalan lagi.
-Kam 09.30 Inggris &mdash; analis membalas. SLA respons terpenuhi tepat di batas (60 menit terpakai, target 60 menit).',
+            'ex1_timeline' => "Rab 16.30 Inggris &mdash; <strong>tiket dibuat</strong>, jam respons mulai.\nRab 17.00 Inggris &mdash; kantor tutup, jam dijeda (30 menit terpakai dari target 60 menit).\nKam 09.00 Inggris &mdash; kantor buka, jam berjalan lagi.\nKam 09.30 Inggris &mdash; analis membalas. SLA respons terpenuhi tepat di batas (60 menit terpakai, target 60 menit).",
             'ex1_outro' => 'Jika analis baru membalas pada <strong>Kamis pukul 10.00 Inggris</strong>, respons akan <strong>melanggar sebesar 30 menit</strong> (90 menit terpakai terhadap target 60 menit &mdash; 30 dari Rabu sore, 60 dari Kamis pagi). Jam 1 jam hanya berjalan selama jam kerja, tetapi tiket di akhir hari tetap menghabiskan sebagian besar anggarannya semalaman saat kantor buka lagi &mdash; analis yang tiba pukul 09.00 mudah mengira masih punya satu jam penuh, padahal hanya tersisa 30 menit.',
             'ex2_heading' => 'Contoh 2: Tiket dibuat di Inggris, service desk di Estonia',
             'ex2_title' => 'Kasus lintas zona waktu',
@@ -3599,12 +3607,7 @@ Kam 09.30 Inggris &mdash; analis membalas. SLA respons terpenuhi tepat di batas 
             'ex3_tag' => 'jeda jam',
             'ex3_setup' => '<strong>Pengaturan:</strong> Prioritas P3 dengan target resolusi 8 jam kerja, kalender Inggris, status "Menunggu Vendor" ditandai <em>Jeda SLA</em>.',
             'ex3_scenario' => '<strong>Skenario:</strong> Tiket dibuat Sen 09.00 Inggris. Analis mengeskalasi ke Microsoft pada Sen 11.00 Inggris dan memindahkan tiket ke "Menunggu Vendor". Microsoft merespons Rab 14.00 Inggris. Analis menerapkan perbaikan dan menutup pada Kam 10.00 Inggris.',
-            'ex3_timeline' => 'Sen 09.00 &mdash; tiket dibuat, jam resolusi berjalan.
-Sen 11.00 &mdash; dipindahkan ke "Menunggu Vendor", <strong>jam dijeda</strong> (2 jam terpakai).
-Rab 14.00 &mdash; dipindahkan kembali ke "Sedang Dikerjakan", <strong>jam berjalan lagi</strong>.
-Rab 17.00 &mdash; kantor tutup (total 5 jam terpakai).
-Kam 09.00 &mdash; kantor buka.
-Kam 10.00 &mdash; tiket ditutup (total 6 jam terpakai). <strong>SLA terpenuhi</strong> terhadap target 8 jam.',
+            'ex3_timeline' => "Sen 09.00 &mdash; tiket dibuat, jam resolusi berjalan.\nSen 11.00 &mdash; dipindahkan ke \"Menunggu Vendor\", <strong>jam dijeda</strong> (2 jam terpakai).\nRab 14.00 &mdash; dipindahkan kembali ke \"Sedang Dikerjakan\", <strong>jam berjalan lagi</strong>.\nRab 17.00 &mdash; kantor tutup (total 5 jam terpakai).\nKam 09.00 &mdash; kantor buka.\nKam 10.00 &mdash; tiket ditutup (total 6 jam terpakai). <strong>SLA terpenuhi</strong> terhadap target 8 jam.",
             'ex3_outro' => 'Waktu sebenarnya yang berlalu: ~3 hari. Waktu SLA yang berlalu: 6 jam kerja. Tanpa tanda status jeda, SLA akan menghitung seluruh 2 hari menunggu vendor + jam kerja, totalnya ~18 jam kerja &mdash; jauh melewati batas pelanggaran.',
         ],
         'trouble' => [

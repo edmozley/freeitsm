@@ -42,6 +42,14 @@ return [
         'recycle_bin' => 'Papirkurv',
         'no_tags' => 'Ingen emneord ennå',
     ],
+    'tickets' => [
+        'used_one' => 'Brukt i 1 sak',
+        'used_many' => 'Brukt i {n} saker',
+        'not_shown' => '{n} til i saker du ikke kan åpne.',
+        'source_reply' => 'i et svar',
+        'source_note' => 'i et notat',
+        'source_manual' => 'koblet manuelt',
+    ],
     'feedback' => [
         'question' => 'Var dette nyttig?',
         'yes' => 'Ja',
@@ -295,16 +303,8 @@ return [
         'wipe_people' => '{count} personer',
         'wipe_title_restrict' => 'Begrense denne til utvalgte personer?',
         'wipe_title_open' => 'Åpne denne for alle igjen?',
-        'wipe_to_restricted' => 'Akkurat nå kan alle som kan nå mappen over, se dette, bortsett fra de {people} du har oppført — den listen er hvem som er STENGT UTE.
-
-Å begrense den snur listen om: den blir de eneste som KAN se dette, og alle andre mister tilgang.
-
-Fordi de to listene betyr motsatte ting, blir de {people} som er oppført nå, tømt, og du starter på nytt ved å legge til de som skal ha tilgang.',
-        'wipe_to_open' => 'Akkurat nå kan bare de {people} du har oppført, se dette — den listen er hvem som er SLUPPET INN.
-
-Å åpne den snur listen om: den blir personene som er STENGT UTE, og alle andre får tilgang.
-
-Fordi de to listene betyr motsatte ting, blir de {people} som er oppført nå, tømt.',
+        'wipe_to_restricted' => "Akkurat nå kan alle som kan nå mappen over, se dette, bortsett fra de {people} du har oppført — den listen er hvem som er STENGT UTE.\n\nÅ begrense den snur listen om: den blir de eneste som KAN se dette, og alle andre mister tilgang.\n\nFordi de to listene betyr motsatte ting, blir de {people} som er oppført nå, tømt, og du starter på nytt ved å legge til de som skal ha tilgang.",
+        'wipe_to_open' => "Akkurat nå kan bare de {people} du har oppført, se dette — den listen er hvem som er SLUPPET INN.\n\nÅ åpne den snur listen om: den blir personene som er STENGT UTE, og alle andre får tilgang.\n\nFordi de to listene betyr motsatte ting, blir de {people} som er oppført nå, tømt.",
         'wipe_ok_restrict' => 'Begrens den',
         'wipe_ok_open' => 'Åpne den',
         'now_unreachable' => 'Ingen er oppført nå, så bare en administrator kan se dette.',
@@ -741,6 +741,7 @@ Fordi de to listene betyr motsatte ting, blir de {people} som er oppført nå, t
         'search_heading' => 'Søk og navigasjon',
         'search_intro' => 'Å finne riktig artikkel raskt er forskjellen på en kunnskapsbase folk faktisk bruker og en de overser. Kunnskap-modulen gir deg flere måter å finne det du trenger på.',
         'search_field1' => '<strong>Fritekstsøk</strong> &mdash; søkefeltet i sidepanelet søker i artikkeltitler og brødtekst mens du skriver. Treffene oppdateres fortløpende med en kort forsinkelse, så søket ikke kjøres for hvert tastetrykk.',
+        'tickets_help' => '<strong>Brukt i saker</strong> &mdash; når et svar eller et notat lenker til en artikkel, eller en analytiker kobler den manuelt fra sakens meny <em>Koble til&hellip;</em>, viser artikkelen <em>Brukt i N saker</em> under seg. Tallet teller alle saker; listen viser dem du kan åpne. I et svar tilbyr artikkelvelgeren bare det bestilleren kan lese i portalen, med hele portaladressen.',
         'feedback_help' => '<strong>Var dette nyttig?</strong> &mdash; hver artikkel slutter med <em>Ja</em> / <em>Nei</em>, her og i portalens Hjelpesenter. Hver innlogget leser har én stemme og kan endre den; et <em>Nei</em> kan si hva som manglet. <em>Meld som utdatert</em> (analytikere) krever en kommentar, gjør artikkelen klar for gjennomgang i dag og gir eieren beskjed i bjella. Kommentarer vises bare for analytikere, under artikkelen, der eieren eller en kunnskapsansvarlig kan lukke dem med <em>Løs</em>. Fanen <em>Tilbakemeldinger</em> på Gjennomgang-siden viser alle artikler med åpne tilbakemeldinger.',
         'search_start' => '<strong>Start</strong> &mdash; over Hjem i mappelisten: et søkefelt, artiklene dine under <em>Festet</em>, <em>Mine artikler</em> (forfalte og snart forfalte gjennomganger først), <em>Nylig endret</em>, <em>Mest lest siste 30 dager</em> og <em>Mine utkast</em> - hver viser bare artikler du har lov til å lese. Fest en artikkel fra <strong>Mer</strong>-menyen (<em>Fest</em> / <em>Løsne</em>); festinger gjelder bare deg. Kryss av for <em>Åpne Kunnskap her</em> i Start-visningen for å åpne Kunnskap der hver gang - uten avkrysning åpnes den på Hjem som før.',
         'search_ranked' => '<strong>Resultater som én rangert liste</strong> &mdash; mens et søk eller et emneordfilter er på, viser alle oppsett den samme listen i stedet for mappetreet: beste treff først (et ord i tittelen rangeres over en kort omtale), hvert med mappesti, emneord, dato og teksten rundt treffet, med ordene uthevet. Ordene kan stå i hvilken som helst rekkefølge, og bare teksten teller, ikke sidens formatering. Emneordene du har valgt, vises som brikker over listen - &times; fjerner ett. Åpne et resultat, så utheves ordene også i artikkelen; <em>Skjul uthevinger</em> slår det av.',

@@ -42,6 +42,14 @@ return [
         'recycle_bin' => 'Tempat Sampah',
         'no_tags' => 'Belum ada tag',
     ],
+    'tickets' => [
+        'used_one' => 'Digunakan di 1 tiket',
+        'used_many' => 'Digunakan di {n} tiket',
+        'not_shown' => '{n} lagi di tiket yang tidak dapat Anda buka.',
+        'source_reply' => 'dalam balasan',
+        'source_note' => 'dalam catatan',
+        'source_manual' => 'ditautkan secara manual',
+    ],
     'feedback' => [
         'question' => 'Apakah ini membantu?',
         'yes' => 'Ya',
@@ -296,16 +304,8 @@ return [
         'wipe_people' => '{count} orang',
         'wipe_title_restrict' => 'Batasi ini untuk orang tertentu?',
         'wipe_title_open' => 'Buka ini untuk semua orang lagi?',
-        'wipe_to_restricted' => 'Saat ini semua orang yang dapat menjangkau folder di atasnya dapat melihat ini, selain {people} yang Anda daftarkan — daftar itu adalah siapa yang DIKELUARKAN.
-
-Membatasinya membalik daftar: daftar menjadi satu-satunya orang yang DAPAT melihat ini, dan semua orang lain kehilangan akses.
-
-Karena kedua daftar berarti kebalikan satu sama lain, {people} yang terdaftar sekarang akan dibersihkan dan Anda mulai lagi dengan menambahkan siapa pun yang harus memiliki akses.',
-        'wipe_to_open' => 'Saat ini hanya {people} yang Anda daftarkan yang dapat melihat ini — daftar itu adalah siapa yang DIIZINKAN MASUK.
-
-Membukanya membalik daftar: daftar menjadi orang yang DIKELUARKAN, dan semua orang lain mendapat akses.
-
-Karena kedua daftar berarti kebalikan satu sama lain, {people} yang terdaftar sekarang akan dibersihkan.',
+        'wipe_to_restricted' => "Saat ini semua orang yang dapat menjangkau folder di atasnya dapat melihat ini, selain {people} yang Anda daftarkan — daftar itu adalah siapa yang DIKELUARKAN.\n\nMembatasinya membalik daftar: daftar menjadi satu-satunya orang yang DAPAT melihat ini, dan semua orang lain kehilangan akses.\n\nKarena kedua daftar berarti kebalikan satu sama lain, {people} yang terdaftar sekarang akan dibersihkan dan Anda mulai lagi dengan menambahkan siapa pun yang harus memiliki akses.",
+        'wipe_to_open' => "Saat ini hanya {people} yang Anda daftarkan yang dapat melihat ini — daftar itu adalah siapa yang DIIZINKAN MASUK.\n\nMembukanya membalik daftar: daftar menjadi orang yang DIKELUARKAN, dan semua orang lain mendapat akses.\n\nKarena kedua daftar berarti kebalikan satu sama lain, {people} yang terdaftar sekarang akan dibersihkan.",
         'wipe_ok_restrict' => 'Batasi',
         'wipe_ok_open' => 'Buka',
         'now_unreachable' => 'Belum ada yang tercantum sekarang, jadi hanya administrator yang dapat melihat ini.',
@@ -742,6 +742,7 @@ Karena kedua daftar berarti kebalikan satu sama lain, {people} yang terdaftar se
         'search_heading' => 'Pencarian & navigasi',
         'search_intro' => 'Menemukan artikel yang tepat dengan cepat adalah perbedaan antara basis pengetahuan yang benar-benar digunakan orang dan yang mereka abaikan. Modul Pengetahuan menawarkan beberapa cara untuk menemukan apa yang Anda butuhkan.',
         'search_field1' => '<strong>Pencarian teks lengkap</strong> &mdash; kotak pencarian di sidebar mencari di seluruh judul dan konten isi artikel saat Anda mengetik. Hasil diperbarui secara waktu nyata dengan jeda singkat sehingga tidak terpicu pada setiap ketukan tombol.',
+        'tickets_help' => '<strong>Digunakan di tiket</strong> &mdash; saat balasan atau catatan menautkan artikel, atau analis menautkannya secara manual dari menu <em>Tautkan ke&hellip;</em> pada tiket, artikel menampilkan <em>Digunakan di N tiket</em> di bawahnya. Angka ini menghitung setiap tiket; daftarnya menampilkan tiket yang boleh Anda buka. Dalam balasan, pemilih artikel hanya menawarkan apa yang dapat dibaca pemohon di portal, dengan alamat portal lengkap.',
         'feedback_help' => '<strong>Apakah ini membantu?</strong> &mdash; setiap artikel diakhiri dengan <em>Ya</em> / <em>Tidak</em>, di sini dan di Pusat Bantuan portal. Setiap pembaca yang masuk punya satu suara dan dapat mengubahnya; jawaban <em>Tidak</em> dapat menyebutkan apa yang kurang. <em>Laporkan usang</em> (analis) memerlukan komentar, membuat artikel perlu ditinjau hari ini, dan memberi tahu pemiliknya lewat lonceng. Komentar hanya ditampilkan kepada analis, di bawah artikel, tempat pemilik atau pengelola pengetahuan dapat menutupnya dengan <em>Selesaikan</em>. Tab <em>Masukan</em> di halaman Tinjauan mencantumkan setiap artikel dengan masukan terbuka.',
         'search_start' => '<strong>Mulai</strong> &mdash; di atas Beranda dalam daftar folder: kotak pencarian, artikel <em>Disematkan</em> Anda, <em>Artikel saya</em> (tinjauan yang terlambat dan segera jatuh tempo lebih dulu), <em>Baru diubah</em>, <em>Paling banyak dibaca dalam 30 hari terakhir</em> dan <em>Draf saya</em> - masing-masing hanya menampilkan artikel yang boleh Anda baca. Sematkan artikel dari menu <strong>Lainnya</strong> (<em>Sematkan</em> / <em>Lepas sematan</em>); sematan hanya milik Anda. Centang <em>Buka Pengetahuan di sini</em> di tampilan Mulai untuk selalu membuka Pengetahuan di sana - tanpa centang, terbuka di Beranda seperti sebelumnya.',
         'search_ranked' => '<strong>Hasil sebagai satu daftar berperingkat</strong> &mdash; selama pencarian atau filter tag aktif, setiap tata letak menampilkan daftar yang sama, bukan pohon folder: kecocokan terbaik lebih dulu (kata di judul berperingkat di atas sebutan sekilas), masing-masing dengan jalur folder, tag, tanggal, dan teks di sekitar kecocokan, dengan kata-katanya disorot. Kata-kata boleh dalam urutan apa pun, dan hanya teks yang dihitung, bukan format halaman. Tag yang Anda pilih tampil sebagai chip di atas daftar - &times; menghapus satu. Buka sebuah hasil dan kata-katanya juga disorot di artikel; <em>Sembunyikan sorotan</em> mematikannya.',
