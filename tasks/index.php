@@ -178,7 +178,7 @@ $translationNamespaces = ['common', 'tasks'];
     <title><?php echo htmlspecialchars(pageTitle('tasks')); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=29">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/tasks.css?v=66">
+    <link rel="stylesheet" href="../assets/css/tasks.css?v=67">
 <?php
 // The article browser needs Knowledge's picker strings, not the rest of Knowledge's.
 $jsTranslations = I18n::exportForJs($translationNamespaces);
@@ -502,7 +502,7 @@ if ($taskCanKnowledge) {
     <?php if ($taskEmbedded): ?><script src="../assets/js/task-embed-bridge.js?v=3"></script><?php endif; ?>
     <script src="../assets/js/kb-article-link-picker.js?v=2"></script>
     <script src="../assets/js/history-timeline.js?v=1"></script>   <!-- GH #430 -->
-    <script src="../assets/js/tasks.js?v=90"></script>
+    <script src="../assets/js/tasks.js?v=91"></script>
     <?php if (!$taskEmbedded): ?><script src="../assets/js/mobile.js?v=86"></script><?php endif; ?>
 
 </body>

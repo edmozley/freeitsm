@@ -568,4 +568,16 @@ return [
         'link'     => 'system/api/',
         'check'    => ['rows', 'api_keys', "active = 1 AND permissions LIKE '%task_history%'"],
     ],
+    [
+        'id'       => 'tasks.links',   // GH #441
+        'module'   => 'tasks',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'Link tasks to each other',
+        'what'     => 'Relates to, waits for / blocks, duplicates, causes and cloned from, shown on both tasks; a card waiting for an open task is marked, and a setting can stop it being completed until that one is done.',
+        'why'      => 'How pieces of work depend on each other is on the board, not in somebody\'s head - and nothing gets closed while what it relies on is still open.',
+        'done'     => 'Two tasks have been linked.',
+        'link'     => 'tasks/',
+        'check'    => ['rows', 'task_links'],
+    ],
 ];

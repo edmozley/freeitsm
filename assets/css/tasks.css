@@ -1138,6 +1138,16 @@ body {
     margin-bottom: 10px;
 }
 
+/* GH #441: links between tasks. */
+.task-links-head { margin: 14px 0 6px; font-size: var(--font-size-xs, 11px); font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-dim, #999); }
+.task-link-status { margin-left: auto; color: var(--text-dim, #888); font-size: var(--font-size-xs, 11px); }
+.task-link-blocked { border-left: 3px solid var(--danger, #dc2626); }
+.task-links-add { display: flex; gap: 8px; align-items: flex-start; }
+.task-links-add select { padding: 6px 8px; border: 1px solid var(--border, #d1d5db); border-radius: 6px; background: var(--surface, #fff); color: var(--text, #1a1a1a); font-size: var(--font-size-md, 13px); }
+.task-links-add .link-search-container { flex: 1; }
+.task-card-linkbadge { display: inline-flex; align-items: center; gap: 2px; font-size: var(--font-size-xs, 11px); color: var(--text-dim, #888); }
+.task-card-linkbadge.blocked { color: var(--danger, #dc2626); font-weight: 600; }
+
 .link-item {
     display: flex;
     align-items: center;

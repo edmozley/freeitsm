@@ -676,6 +676,10 @@ class TasksService
         }
         $conn->prepare("DELETE FROM task_comments WHERE task_id IN ($ph)")->execute($ids);
         $conn->prepare("DELETE FROM task_tag_map WHERE task_id IN ($ph)")->execute($ids);
+        // GH #441: its links to other tasks, from both ends (an install whose FKs never
+        // arrived would otherwise keep them pointing at nothing).
+        try { $conn->prepare("DELETE FROM task_links WHERE task_id IN ($ph) OR other_task_id IN ($ph)")->execute(array_merge($ids, $ids)); }
+        catch (Throwable) { /* before Database Verification */ }
         // The links to attached documents went nowhere once the task was gone
         // (#181 section 5). The documents themselves stay; the tidy-up job
         // collects any that nothing links to any more.

@@ -3497,6 +3497,19 @@ return array (
         ),
       ),
     ),
+    // GH #441
+    'TaskLink' => [
+      'type' => 'object',
+      'description' => 'A link between two tasks, read from the task in the path.',
+      'properties' => [
+        'id' => ['type' => 'integer', 'description' => 'The link\'s id - DELETE /tasks/{id}/links/{id} or /tasks/{id}/dependencies/{id}, by via'],
+        'via' => ['type' => 'string', 'enum' => ['link', 'dependency'], 'description' => 'dependency for waits_for / blocks (shared with Projects), link for the rest'],
+        'kind' => ['type' => 'string', 'enum' => ['relates', 'waits_for', 'blocks', 'duplicates', 'duplicated', 'causes', 'caused_by', 'cloned_from', 'cloned_to']],
+        'task' => ['type' => 'object', 'properties' => [
+          'id' => ['type' => 'integer'], 'title' => ['type' => 'string'], 'status' => ['type' => 'string', 'nullable' => true], 'is_closed' => ['type' => 'boolean'],
+        ]],
+      ],
+    ],
     // GH #509
     'CmdbLinkedChange' => [
       'type' => 'object',
@@ -17822,6 +17835,11 @@ return array (
     array (
       '$ref' => '#/components/schemas/TaskDetail',
     ),
+    // GH #441
+    'GET /tasks/{id}/links' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/TaskLink']],
+    'POST /tasks/{id}/links' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/TaskLink']],
+    'DELETE /tasks/{id}/links/{link_id}' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/TaskLink']],
+    'DELETE /tasks/{id}/dependencies/{dependency_id}' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/TaskLink']],
     'GET /tasks/{id}/comments' =>
     array (
       'type' => 'array',
@@ -18502,6 +18520,11 @@ return array (
   ),
   'requestBodies' => 
   array (
+    // GH #441
+    'POST /tasks/{id}/links' => ['type' => 'object', 'additionalProperties' => false, 'required' => ['task_id', 'kind'], 'properties' => [
+      'task_id' => ['type' => 'integer', 'description' => 'The other task - in the same company'],
+      'kind' => ['type' => 'string', 'enum' => ['relates', 'waits_for', 'blocks', 'duplicates', 'duplicated', 'causes', 'caused_by', 'cloned_from', 'cloned_to'], 'description' => 'Read from the task in the path: it waits for / duplicates / causes... task_id'],
+    ]],
     // GH #509
     'POST /changes/{id}/configuration-items' => ['type' => 'object', 'additionalProperties' => false, 'required' => ['cmdb_object_id'], 'properties' => [
       'cmdb_object_id' => ['type' => 'integer', 'description' => 'The CI to link - in the same company as the change'],

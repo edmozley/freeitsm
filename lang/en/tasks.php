@@ -338,6 +338,25 @@ return [
     ],
 
     // Follow-up tickets and tasks of an occurrence (GH #190 phase 3).
+    // GH #441: links between tasks, each read from the task you are on.
+    'links' => [
+        'heading'          => 'Linked tasks',
+        'search'           => 'Link a task - type its number or title',
+        'none_found'       => 'No tasks match.',
+        'remove'           => 'Remove this link',
+        'failed'           => 'The link could not be saved.',
+        'kind_relates'     => 'Relates to',
+        'kind_waits_for'   => 'Waits for',
+        'kind_blocks'      => 'Blocks',
+        'kind_duplicates'  => 'Duplicates',
+        'kind_duplicated'  => 'Duplicated by',
+        'kind_causes'      => 'Causes',
+        'kind_caused_by'   => 'Caused by',
+        'kind_cloned_from' => 'Cloned from',
+        'kind_cloned_to'   => 'Cloned to',
+        'card_blocked'     => 'Waiting for an open task',
+        'card_links'       => 'Linked to {n} other tasks',
+    ],
     'followups' => [
         'heading'          => 'Follow-ups',
         'none'             => 'No follow-ups.',
@@ -848,6 +867,10 @@ return [
         // Учасники.
         'tab_involved'              => 'Involved',
         'involved_heading'          => 'People involved in a task',
+        // GH #441
+        'block_heading'             => 'Tasks that wait for another',
+        'block_name'                => 'A task cannot be completed while a task it waits for is open',
+        'block_desc'                => 'Applies to every "Waits for" link, on the board and in projects. Off: the waiting is shown (a red sign on the card) but does not stop anyone completing the task, as before.',
         'involved_desc'             => 'A task has one owner, who is accountable for it. Anyone else working on it can be listed as involved, and the task then appears in their own list of tasks. Adding people needs no special permission.',
         'involved_completion_name'  => 'Let each person tick off their own part',
         'involved_completion_desc'  => 'Everyone listed on a task gets a tick of their own, so you can see who has finished and who has not.',
@@ -996,6 +1019,8 @@ return [
     ],
 
     'help' => [
+        // GH #441
+        'panel_task_links' => '<strong>Linked tasks</strong> (under Links): link another task as <em>Relates to</em>, <em>Waits for</em> / <em>Blocks</em>, <em>Duplicates</em> / <em>Duplicated by</em>, <em>Causes</em> / <em>Caused by</em> or <em>Cloned from</em> / <em>Cloned to</em> - each link shows on both tasks with the right word, and in both histories. A card waiting for an open task shows &#9940;; one with other links shows &#128279; and a count. <em>Waits for</em> is the same link the project plan uses. Turn on <strong>Settings &rarr; Involved &rarr; A task cannot be completed while a task it waits for is open</strong> to make it a rule rather than a warning.',
         'page_title' => 'Service Desk - Tasks Guide',
         'guide'      => 'Guide',
 

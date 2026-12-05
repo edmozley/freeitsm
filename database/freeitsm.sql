@@ -11599,6 +11599,23 @@ CREATE TABLE IF NOT EXISTS `task_dependencies` (
     CONSTRAINT `fk_tdep_on` FOREIGN KEY (`depends_on_id`) REFERENCES `tasks` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- GH #441: links between tasks - kind relates | duplicates | clones | causes, read
+-- from both ends (task_id "duplicates" other_task_id; the other end "is duplicated
+-- by"). "Waits for / blocks" stays in task_dependencies, "parent / child" is subtasks.
+CREATE TABLE IF NOT EXISTS `task_links` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `task_id`          INT NOT NULL,
+    `other_task_id`    INT NOT NULL,
+    `kind`             VARCHAR(12) NOT NULL,
+    `created_by_id`    INT NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_task_links` (`task_id`, `other_task_id`, `kind`),
+    KEY `idx_task_links_other` (`other_task_id`),
+    CONSTRAINT `fk_task_links_task` FOREIGN KEY (`task_id`) REFERENCES `tasks` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_task_links_other` FOREIGN KEY (`other_task_id`) REFERENCES `tasks` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- A stage gate's checklist (3.3.0) - includes/projects/gatecheck.php. What must
 -- be true before a go: a tick (check), a document attached to the project
 -- (document), a named analyst's sign-off (signoff) or a linked change approved

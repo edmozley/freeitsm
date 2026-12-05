@@ -62,7 +62,8 @@ try {
                 'evidence_open_followups',
                 // GH #442: days after completion a task archives itself; 0 = never.
                 'archive_after_days', 'complete_status_id',   // GH #495
-                'hide_done_columns'];                          // GH #460
+                'hide_done_columns',                           // GH #460
+                'block_completion'];                           // GH #441
     // `priority` is absent from this list on purpose — it holds a placement,
     // not a boolean, and is normalised separately below. See get_settings.php.
     $cardFieldKeys = ['assignee', 'team', 'start_date',
@@ -103,6 +104,9 @@ try {
         } elseif ($key === 'checklists_enabled' || $key === 'forms_enabled' || $key === 'procedures_enabled') {
             // Checklists on tasks (discussion #138). '1'/'0' only, read by
             // ChecklistsService::tasksEnabled() as exactly '1'.
+            $value = !empty($value) && $value !== '0' && $value !== 'false' ? '1' : '0';
+        } elseif ($key === 'block_completion') {
+            // GH #441: a task waiting for an open task cannot be completed. '1'/'0' only.
             $value = !empty($value) && $value !== '0' && $value !== 'false' ? '1' : '0';
         } elseif ($key === 'collaborator_completion') {
             // Whether each person on a task ticks off their own part (GH #89).

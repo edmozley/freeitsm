@@ -1081,6 +1081,13 @@ function renderCard(t) {
         meta.push(`<span class="link-badge"><svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"></path><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"></path></svg></span>`);
     }
 
+    // GH #441: links to other tasks - blocked (waits for an open task) in red, else a count.
+    if (cf.links && t.task_links && (t.task_links.blocked || t.task_links.links)) {
+        meta.push(t.task_links.blocked
+            ? `<span class="task-card-linkbadge blocked" title="${escAttr(window.t('tasks.links.card_blocked'))}">&#9940;</span>`
+            : `<span class="task-card-linkbadge" title="${escAttr(window.t('tasks.links.card_links', { n: t.task_links.links }))}">&#128279; ${Number(t.task_links.links)}</span>`);
+    }
+
     let descHtml = '';
     if (cf.description) {
         const excerpt = descExcerpt(t.description);
@@ -1925,6 +1932,7 @@ async function openDetailPanel(taskId) {
     loadTaskForms(taskId);
     loadTaskProcedures(taskId);
     loadTaskFollowUps(taskId);
+    loadTaskLinks(taskId);   // GH #441
         loadTaskHistory(taskId);
         // Who else is on it (GH #89). Fetched separately from the task itself
         // because the same call returns the CANDIDATE list, which is a different
@@ -2229,6 +2237,8 @@ function renderDetailPanel(task) {
                     oninput="searchLink(this.value, 'change')">
                 <div class="link-search-results" id="changeSearchResults"></div>
             </div>
+            <!-- GH #441: links to other tasks - filled by loadTaskLinks(). -->
+            <div id="taskLinksBox" class="task-links-box"></div>
         </div>
 
 
@@ -3244,6 +3254,79 @@ function dropWorkDrafts(...ids) { ids.forEach(id => delete workDrafts.values[id]
 let followState = { taskId: null, items: [], mayTicket: false, source: null, ref: null };
 
 /** Fetches the occurrence's follow-ups. Shown inside the Work view, so only while that is. */
+// ============================================================
+// GH #441: links between tasks - relates to, duplicates, cloned from, causes, and
+// waits for / blocks (the dependencies Projects already had). Rules in
+// includes/tasks/links.php; one link reads from both ends with each end's word.
+// ============================================================
+const TASK_LINK_KINDS = ['relates', 'waits_for', 'blocks', 'duplicates', 'duplicated', 'causes', 'caused_by', 'cloned_from', 'cloned_to'];
+let taskLinkTimer = null;
+
+/** Fetches and draws a task's links, with the row to add one (not for Read only access). */
+async function loadTaskLinks(taskId) {
+    const box = document.getElementById('taskLinksBox');
+    if (!box) return;
+    let d = null;
+    try { d = await (await fetch(API_BASE + 'links.php?task_id=' + encodeURIComponent(taskId))).json(); } catch (e) { d = null; }
+    if (selectedTaskId !== taskId || !d || !d.success) return;
+    renderTaskLinks(taskId, d.links || []);
+}
+
+function renderTaskLinks(taskId, links) {
+    const box = document.getElementById('taskLinksBox');
+    if (!box) return;
+    const T = (k, p) => window.t('tasks.links.' + k, p);
+    const canWrite = window.MODULE_LEVEL !== 'read';
+    const rows = links.map(l => `<div class="link-item${l.kind === 'waits_for' && !l.other.is_closed ? ' task-link-blocked' : ''}">
+        <span class="link-type">${esc(T('kind_' + l.kind))}</span>
+        <a href="#" onclick="openDetailPanel(${Number(l.other.id)}); return false;">TASK-${Number(l.other.id)} ${esc(l.other.title || '')}</a>
+        <span class="task-link-status">${esc(l.other.status || '')}</span>
+        ${canWrite ? `<button class="link-remove" title="${escAttr(T('remove'))}" onclick="removeTaskLink(${Number(taskId)}, ${jsArg(l.key)})">&times;</button>` : ''}
+    </div>`).join('');
+    box.innerHTML = `<div class="task-links-head">${esc(T('heading'))}</div>${rows}` + (canWrite ? `
+        <div class="task-links-add">
+            <select id="taskLinkKind">${TASK_LINK_KINDS.map(k => `<option value="${k}">${esc(T('kind_' + k))}</option>`).join('')}</select>
+            <div class="link-search-container">
+                <input class="link-search-input" id="taskLinkSearch" placeholder="${escAttr(T('search'))}" oninput="searchTaskLinkTarget(${Number(taskId)})">
+                <div class="link-search-results" id="taskLinkResults"></div>
+            </div>
+        </div>` : '');
+}
+
+/** Searches tasks to link (the board's own company scope; the open task left out). */
+function searchTaskLinkTarget(taskId) {
+    clearTimeout(taskLinkTimer);
+    const q = (document.getElementById('taskLinkSearch') || {}).value || '';
+    const out = document.getElementById('taskLinkResults');
+    if (!out) return;
+    if (!q.trim()) { out.classList.remove('open'); out.innerHTML = ''; return; }
+    taskLinkTimer = setTimeout(async () => {
+        try {
+            const d = await (await fetch(API_BASE + 'search_links.php?type=task&exclude=' + taskId + '&q=' + encodeURIComponent(q.trim()))).json();
+            const rows = (d.success && d.results) || [];
+            out.innerHTML = rows.length
+                ? rows.map(r => `<div class="link-search-result" onclick="addTaskLink(${Number(taskId)}, ${Number(r.id)})"><span class="result-id">TASK-${Number(r.id)}</span> ${esc(r.title || '')}${r.status ? ` <span class="task-link-status">${esc(r.status)}</span>` : ''}</div>`).join('')
+                : `<div class="link-search-empty">${esc(window.t('tasks.links.none_found'))}</div>`;
+            out.classList.add('open');
+        } catch (e) { out.classList.remove('open'); }
+    }, 250);
+}
+
+async function addTaskLink(taskId, otherId) {
+    const kind = (document.getElementById('taskLinkKind') || {}).value || 'relates';
+    await postTaskLink(taskId, { other_task_id: otherId, kind });
+}
+async function removeTaskLink(taskId, key) { await postTaskLink(taskId, { action: 'remove', key }); }
+async function postTaskLink(taskId, body) {
+    try {
+        const d = await (await fetch(API_BASE + 'links.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(Object.assign({ task_id: taskId }, body)) })).json();
+        if (!d.success) { showToast(d.error || window.t('tasks.links.failed'), 'error'); return; }
+        renderTaskLinks(taskId, d.links || []);
+        if (typeof loadTasks === 'function') loadTasks();   // the cards' link icons
+    } catch (e) { showToast(window.t('tasks.links.failed'), 'error'); }
+}
+
 async function loadTaskFollowUps(taskId) {
     const host = document.getElementById('taskFollowUpSection');
     if (!host) return;

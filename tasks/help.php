@@ -359,6 +359,7 @@ $translationNamespaces = ['common', 'tasks'];
                     <p style="margin-top:10px;"><?php echo t('tasks.help.panel_context_note'); ?></p>
                     <p style="margin-top:10px;"><?php echo t('tasks.help.panel_contractor_note'); ?></p>
                     <p style="margin-top:10px;"><?php echo t('tasks.help.panel_links_note'); ?></p>
+                    <p style="margin-top:10px;"><?php echo t('tasks.help.panel_task_links'); ?></p><?php /* GH #441 */ ?>
                     <p style="margin-top:10px;"><?php echo t('tasks.help.panel_preview_note'); ?></p>
                     <p style="margin-top:10px;"><?php echo t('tasks.help.panel_delete_note'); ?></p>
                 </div>

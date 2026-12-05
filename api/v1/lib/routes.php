@@ -159,6 +159,10 @@ return [
     ['PATCH',  '#^/tasks/(\d+)$#',                         ['tasks', 'update'],               'apiTasksUpdate'],
     ['DELETE', '#^/tasks/(\d+)$#',                         ['tasks', 'delete'],               'apiTasksDelete'],
     ['POST',   '#^/tasks/(\d+)/move$#',                    ['tasks', 'update'],               'apiTasksMove'],
+    ['GET',    '#^/tasks/(\d+)/links$#',                   ['tasks', 'read'],                 'apiTaskLinksList'],     // GH #441
+    ['POST',   '#^/tasks/(\d+)/links$#',                   ['tasks', 'update'],               'apiTaskLinksCreate'],   // GH #441
+    ['DELETE', '#^/tasks/(\d+)/links/(\d+)$#',             ['tasks', 'update'],               'apiTaskLinksDelete'],      // GH #441
+    ['DELETE', '#^/tasks/(\d+)/dependencies/(\d+)$#',      ['tasks', 'update'],               'apiTaskDependencyDelete'], // GH #441
     ['GET',    '#^/tasks/(\d+)/comments$#',                ['task_comments', 'read'],         'apiTaskCommentsList'],
     ['POST',   '#^/tasks/(\d+)/comments$#',                ['task_comments', 'create'],       'apiTaskCommentsCreate'],
     // #181: the task's history, as on its History tab.

@@ -39,7 +39,7 @@ $translationNamespaces = ['common', 'tasks'];
     <title><?php echo htmlspecialchars(pageTitle('tasks', t('tasks.nav.settings'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=29">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=97">
-    <link rel="stylesheet" href="../../assets/css/tasks.css?v=66">
+    <link rel="stylesheet" href="../../assets/css/tasks.css?v=67">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
     <script src="../../assets/js/tz.js?v=5"></script>
@@ -272,6 +272,16 @@ $translationNamespaces = ['common', 'tasks'];
             <!-- Said plainly, because "does this stop me closing the task?" is the
                  first thing anybody switching it on will want to know. -->
             <p style="color: var(--text-muted, #666); margin-top: 16px;"><?php echo htmlspecialchars(t('tasks.settings.involved_note')); ?></p>
+
+            <!-- GH #441: a task waiting for an open task cannot be completed. Off by default. -->
+            <h3 style="margin: 28px 0 6px;"><?php echo htmlspecialchars(t('tasks.settings.block_heading')); ?></h3>
+            <label class="card-field-row">
+                <input type="checkbox" id="blockCompletion" onchange="saveTasksBoolSetting('block_completion', this.checked)" disabled>
+                <div>
+                    <div class="card-field-name"><?php echo htmlspecialchars(t('tasks.settings.block_name')); ?></div>
+                    <div class="card-field-desc"><?php echo htmlspecialchars(t('tasks.settings.block_desc')); ?></div>
+                </div>
+            </label>
 
             <!-- GH #218: the Contractor and Contact there pair. Saved on change, like the tick above. -->
             <h3 style="margin: 28px 0 6px;"><?php echo htmlspecialchars(t('tasks.settings.contractor_fields_heading')); ?></h3>
@@ -680,6 +690,7 @@ $translationNamespaces = ['common', 'tasks'];
             loadSpanMode();
             loadTimeScope();
             loadCollaboratorCompletion();
+            loadBlockCompletion();   // GH #441
             loadTaskChecklistsEnabled();
             loadEvidenceSettings();
             loadCompleteStatus();
@@ -894,6 +905,28 @@ $translationNamespaces = ['common', 'tasks'];
                     body: JSON.stringify({ settings: { forms_enabled: on ? '1' : '0' } })
                 });
                 const data = await res.json();
+                if (data.success) showToast(t('tasks.toast.saved'), 'success');
+                else showToast(data.error || t('tasks.toast.save_failed'), 'error');
+            } catch (e) { showToast(t('tasks.toast.save_failed'), 'error'); }
+        }
+
+        // GH #441: disabled until the real value has loaded (an unloaded box looks like "off").
+        async function loadBlockCompletion() {
+            const box = document.getElementById('blockCompletion');
+            if (!box) return;
+            try {
+                const data = await fetch(API_BASE + 'get_settings.php').then(r => r.json());
+                if (!data.success) return;
+                box.checked  = String(data.settings.block_completion || '0') === '1';
+                box.disabled = false;
+            } catch (e) { console.error(e); }
+        }
+        async function saveTasksBoolSetting(key, on) {
+            try {
+                const data = await (await fetch(API_BASE + 'save_settings.php', {
+                    method: 'POST', headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({ settings: { [key]: on ? '1' : '0' } })
+                })).json();
                 if (data.success) showToast(t('tasks.toast.saved'), 'success');
                 else showToast(data.error || t('tasks.toast.save_failed'), 'error');
             } catch (e) { showToast(t('tasks.toast.save_failed'), 'error'); }

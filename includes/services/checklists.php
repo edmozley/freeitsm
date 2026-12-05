@@ -1066,6 +1066,12 @@ class ChecklistsService
      */
     public static function assertTaskCompletionAllowed(PDO $conn, int $taskId): void
     {
+        // GH #441: every completion path (save, move, reorder, subtask tick) calls this
+        // gate, so the "waits for an open task" rule lives here too. Off unless
+        // Tasks -> Settings -> Involved -> "A task cannot be completed while a task it
+        // waits for is open" is ticked.
+        require_once __DIR__ . '/../tasks/links.php';
+        taskAssertNotBlocked($conn, $taskId);
         $check = self::taskCompletionCheck($conn, $taskId);
         if (!$check['blocking']) return;
         $parts = [];

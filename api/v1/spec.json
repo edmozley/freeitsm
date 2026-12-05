@@ -6807,6 +6807,159 @@
                 },
                 {
                     "m": "GET",
+                    "p": "\/tasks\/{id}\/links",
+                    "perm": "tasks.read",
+                    "s": "Linked tasks",
+                    "d": "The tasks this one is linked to, each read from this task: relates, waits_for \/ blocks, duplicates \/ duplicated, causes \/ caused_by, cloned_from \/ cloned_to. Only tasks the key can reach.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Task id",
+                            "req": true
+                        }
+                    ],
+                    "section": "Tasks",
+                    "slug": "get-tasks-id-links",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "A task's links",
+                                "note": "Each with the word that applies from this task.",
+                                "path": {
+                                    "id": 1
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "POST",
+                    "p": "\/tasks\/{id}\/links",
+                    "perm": "tasks.update",
+                    "s": "Link a task",
+                    "d": "Links another task in the same company. kind is read from the task in the path (\"waits_for\" task_id). A loop of waits for, a link to itself or a link that already exists is refused. Recorded in both tasks' history.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Task id",
+                            "req": true
+                        },
+                        {
+                            "name": "task_id",
+                            "in": "body",
+                            "desc": "The other task",
+                            "req": true
+                        },
+                        {
+                            "name": "kind",
+                            "in": "body",
+                            "desc": "relates, waits_for, blocks, duplicates, duplicated, causes, caused_by, cloned_from, cloned_to",
+                            "req": true
+                        }
+                    ],
+                    "body": {
+                        "task_id": 2,
+                        "kind": "waits_for"
+                    },
+                    "section": "Tasks",
+                    "slug": "post-tasks-id-links",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "This task waits for another",
+                                "note": "With the setting on, it cannot be completed until task 2 is.",
+                                "path": {
+                                    "id": 1
+                                },
+                                "body": {
+                                    "task_id": 2,
+                                    "kind": "waits_for"
+                                }
+                            }
+                        ],
+                        "errors": [
+                            {
+                                "code": 409,
+                                "slug": "conflict",
+                                "when": "These tasks are already linked that way."
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "DELETE",
+                    "p": "\/tasks\/{id}\/links\/{link_id}",
+                    "perm": "tasks.update",
+                    "s": "Remove a link",
+                    "d": "Removes a link whose via is \"link\" (relates, duplicates, causes, clones), by its id from the list. Recorded in both tasks' history.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Task id",
+                            "req": true
+                        },
+                        {
+                            "name": "link_id",
+                            "in": "path",
+                            "desc": "The link id from the list",
+                            "req": true
+                        }
+                    ],
+                    "section": "Tasks",
+                    "slug": "delete-tasks-id-links-link_id",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "Remove a link",
+                                "note": "The tasks themselves are untouched.",
+                                "path": {
+                                    "id": 1,
+                                    "link_id": 5
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "DELETE",
+                    "p": "\/tasks\/{id}\/dependencies\/{dependency_id}",
+                    "perm": "tasks.update",
+                    "s": "Remove a waits-for link",
+                    "d": "Removes a \"waits for \/ blocks\" link (via \"dependency\" - the same dependencies Projects use), by its id from the list.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Task id",
+                            "req": true
+                        },
+                        {
+                            "name": "dependency_id",
+                            "in": "path",
+                            "desc": "The dependency id from the list",
+                            "req": true
+                        }
+                    ],
+                    "section": "Tasks",
+                    "slug": "delete-tasks-id-dependencies-dependency_id",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "Remove a waits-for link",
+                                "note": "The tasks themselves are untouched.",
+                                "path": {
+                                    "id": 1,
+                                    "dependency_id": 3
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "GET",
                     "p": "\/tasks\/{id}\/comments",
                     "perm": "task_comments.read",
                     "s": "List comments",
