@@ -136,6 +136,17 @@ try {
     ok('words only in the TEXT, in another order, find it - with the line they are in', str_contains($r, "$tag Connecting from home") && str_contains($r, "$kw gateway rights"), $r);
     ok('nothing found says so - titles and text', str_contains(mcpToolSearchKnowledge($conn, ['query' => $kw . 'nothere'], $me, $ctx), 'in its title or its text'));
 
+    echo "\n- read_article: the steps, to walk someone through\n";
+    $conn->prepare('UPDATE knowledge_articles SET body = ? WHERE id = ?')->execute(["<h2>Before you start</h2><p>Make sure your account has $kw gateway rights.</p><ol><li>Open the client.</li><li>Choose <strong>Home</strong>.</li><li>Sign in.</li></ol><script>alert(1)</script>", $made['kb']]);
+    $r = mcpToolReadArticle($conn, ['article' => (string)$made['kb']], $me, $ctx);
+    ok('by number: headings and NUMBERED steps, as plain text', str_contains($r, '## Before you start') && str_contains($r, "1. Open the client.") && str_contains($r, '3. Sign in.') && !str_contains($r, '<') && !str_contains($r, 'alert'), $r);
+    ok('by words from its title', str_contains(mcpToolReadArticle($conn, ['article' => "$tag Connecting from home"], $me, $ctx), "#{$made['kb']} "));
+    $conn->exec("UPDATE knowledge_articles SET is_published = 0 WHERE id = {$made['kb']}");
+    ok('a draft (unpublished) is not read', str_contains(mcpToolReadArticle($conn, ['article' => (string)$made['kb']], $me, $ctx), "can't find"));
+    $conn->exec("UPDATE knowledge_articles SET is_published = 1 WHERE id = {$made['kb']}");
+    require_once __DIR__ . '/../includes/talk.php';
+    ok('Talk links "article N" only when the person may read it', talkArticleLinks($conn, $ctx, "See article {$made['kb']} and article 99999999.") === [['id' => $made['kb']]]);
+
     echo "\n- my_approvals\n";
     $awaiting = (int)$conn->query("SELECT id FROM change_statuses WHERE stage = 'awaiting' ORDER BY id LIMIT 1")->fetchColumn();
     $change = function (string $title, ?int $approver) use ($conn, $tag, $awaiting, &$made): int {

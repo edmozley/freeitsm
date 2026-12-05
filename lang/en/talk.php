@@ -46,6 +46,7 @@ return [
         'supplier_contact' => 'suppliers',
         'morning_checks'   => 'morning checks',
         'search_knowledge' => 'Knowledge',
+        'read_article'     => 'the article',
         'list_projects'    => 'projects',
         'project_overview' => 'the project',
         'project_raid'     => 'the RAID log',

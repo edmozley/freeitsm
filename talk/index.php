@@ -111,6 +111,7 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('talk.' . $k, $p));
 (function () {
     const API = '<?php echo BASE_URL; ?>api/talk/ask.php';
     const TICKET_URL = '<?php echo BASE_URL; ?>tickets/?ticket_id=';
+    const ARTICLE_URL = '<?php echo BASE_URL; ?>knowledge/?article=';
     const tk = (k, p) => t('talk.' + k, p);
     const log = document.getElementById('tkLog'), input = document.getElementById('tkInput'), send = document.getElementById('tkSend');
     const aloud = document.getElementById('tkAloud'), hands = document.getElementById('tkHands'), mic = document.getElementById('tkMic');
@@ -135,8 +136,11 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('talk.' . $k, $p));
         return d;
     }
     // The answer as text, with the tickets it names (ones this person may open) as links by id.
-    function answerHtml(text, tickets) {
+    function answerHtml(text, tickets, articles) {
         let html = esc(text);
+        // "article 15" - linked when the server says this person may read it.
+        const ok = new Set((articles || []).map(a => String(a.id)));
+        html = html.replace(/\b(article\s+#?)(\d+)\b/gi, (m, pre, id) => ok.has(id) ? '<a href="' + ARTICLE_URL + id + '" target="_blank" rel="noopener">' + pre + id + '</a>' : m);
         (tickets || []).forEach(tc => {
             const n = esc(tc.number).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
             html = html.replace(new RegExp('\\b' + n + '\\b', 'g'), '<a href="' + TICKET_URL + encodeURIComponent(tc.id) + '" target="_blank" rel="noopener">' + esc(tc.number) + '</a>');
@@ -158,7 +162,7 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('talk.' . $k, $p));
             wait.remove();
             if (!d.success) { add('tk-ai tk-err', esc(d.error || tk('error'))); speak(d.error || tk('error')); return; }
             const names = (d.tools || []).map(n => { const k = 'talk.tool.' + n, v = t(k); return v === k ? n : v; });
-            add('tk-ai', answerHtml(d.answer, d.tickets) + (names.length ? '<div class="tk-meta">' + esc(tk('checked', { tools: names.join(', ') })) + '</div>' : ''));
+            add('tk-ai', answerHtml(d.answer, d.tickets, d.articles) + (names.length ? '<div class="tk-meta">' + esc(tk('checked', { tools: names.join(', ') })) + '</div>' : ''));
             history.push({ role: 'user', content: q }, { role: 'assistant', content: d.answer });
             history = history.slice(-20);
             speak(d.answer);

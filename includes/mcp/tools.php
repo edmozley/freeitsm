@@ -85,6 +85,16 @@ function mcpTools(): array
     }
     $project = ['type' => 'string', 'description' => 'The project: its code (PRJ-0042), its id, or enough of its name to be unique.'];
     $tools += [
+        // Talk (5 Dec 2026): Ed asked how to fix MFA prompts and was told to go and read article
+        // 15 - the tools could find an article but not read it. Now the steps can be given.
+        'read_article' => [
+            'description' => 'Read one Knowledge article in full - its steps as plain text. Use it after search_knowledge when the person wants to know HOW to do something, '
+                           . 'so you can walk them through it instead of sending them to read it.',
+            'schema' => ['type' => 'object', 'properties' => [
+                'article' => ['type' => 'string', 'description' => 'The article number from search_knowledge (15), or words from its title.'],
+            ], 'required' => ['article']],
+            'module' => 'knowledge', 'company_safe' => true, 'capability' => null, 'handler' => 'mcpToolReadArticle',
+        ],
         'search_knowledge' => [
             'description' => 'Search published Knowledge articles - titles AND text, any word order, the same search as the Knowledge page - with a line from each showing where the words appear. '
                            . 'Use it for "do we have an article about X", "is there a runbook for X", "how do we do Y". Try a second search with other words (VPN for remote access) before saying there is none.',
@@ -740,4 +750,55 @@ function mcpToolMyApprovals(PDO $conn, array $args, int $analystId, array $apiKe
     }
     $out[] = 'Approving is done in Changes - I can only tell you about them.';
     return implode("\n", $out);
+}
+/**
+ * MCP tool: one Knowledge article, as plain text a model can walk someone through - headings on
+ * their own lines, list items as "1." / "-" lines. Only an article this key / person may read
+ * (KnowledgeViewer::forApiKey, live: published and not archived) - the same rule as
+ * search_knowledge. By number, or failing that the best title match from the Knowledge search.
+ *
+ * Not fenced as untrusted: articles are written and published by the service desk. Talk and
+ * MCP are read-only either way.
+ */
+function mcpToolReadArticle(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../knowledge/visibility.php';
+    $ref = trim((string)($args['article'] ?? ''));
+    if ($ref === '') return 'Which article? Give its number or words from its title.';
+    $viewer = KnowledgeViewer::forApiKey($conn, $apiKey);
+    $id = 0;
+    if (preg_match('/^#?(\d+)$/', $ref, $m)) {
+        $id = (int)$m[1];
+    } else {
+        // Words from the title: the Knowledge search's best match.
+        $found = mcpToolSearchKnowledge($conn, ['query' => $ref], $analystId, $apiKey);
+        if (preg_match('/^- #(\d+) /m', $found, $m)) $id = (int)$m[1];
+    }
+    if ($id <= 0 || !knowledgeCanRead($conn, $viewer, $id, ['lifecycle' => 'live'])) {
+        return "I can't find article $ref among the published articles you can read.";
+    }
+    $st = $conn->prepare('SELECT a.id, a.title, a.body, a.modified_datetime, f.name AS folder FROM knowledge_articles a LEFT JOIN knowledge_folders f ON f.id = a.folder_id WHERE a.id = ?');
+    $st->execute([$id]);
+    $a = $st->fetch(PDO::FETCH_ASSOC);
+    if (!$a) return "I can't find article $ref.";
+    return sprintf("Article #%d \"%s\"%s, last changed %s ago:\n%s", $a['id'], $a['title'], $a['folder'] ? ' (folder ' . $a['folder'] . ')' : '',
+        mcpAgo($a['modified_datetime']), mcpArticleText((string)$a['body']));
+}
+
+/** An article's HTML as plain lines: headings, numbered and bulleted steps, paragraphs. Capped. */
+function mcpArticleText(string $html): string
+{
+    $html = preg_replace('~<(script|style)\b.*?</\1>~is', '', $html);
+    // Number the items of each ordered list, so "step 3" means something when spoken.
+    $html = preg_replace_callback('~<ol\b[^>]*>(.*?)</ol>~is', function ($m) {
+        $i = 0;
+        return "\n" . preg_replace_callback('~<li\b[^>]*>~i', function () use (&$i) { return "\n" . (++$i) . '. '; }, $m[1]) . "\n";
+    }, $html);
+    $html = preg_replace('~<li\b[^>]*>~i', "\n- ", $html);
+    $html = preg_replace('~<h[1-6]\b[^>]*>~i', "\n\n## ", $html);
+    $html = preg_replace('~</(p|div|h[1-6]|li|tr|pre|blockquote)>|<br\s*/?>~i', "\n", $html);
+    $text = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $text = preg_replace('/[ \t]+/u', ' ', $text);
+    $text = trim(preg_replace('/\n\s*\n\s*\n+/u', "\n\n", preg_replace('/ *\n */u', "\n", $text)));
+    return mb_strlen($text) > 6000 ? mb_substr($text, 0, 6000) . "\n[... the rest is in the article]" : $text;
 }

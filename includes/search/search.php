@@ -48,6 +48,39 @@ function searchMinTokenSize(PDO $conn): int {
 }
 
 /**
+ * The words MySQL leaves out of its full-text index (its stopword list) - "the", "how", "from",
+ * "what"... Read from the server, so it matches however the server is set up: none when
+ * stopwords are switched off, the server's own table when one is set, else InnoDB's default list.
+ *
+ * Why it matters: searchParseQuery() makes every word REQUIRED (+word*). A required word that
+ * is never indexed can only match by accident - "+the*" happens to find "there" or "these" - so a
+ * natural question ("how do I reset my password") found NOTHING while "reset password" found two
+ * articles (found 5 Dec 2026, through Talk). Stopwords are dropped like words that are too short.
+ *
+ * @return string[] lower-case
+ */
+function searchStopwords(PDO $conn): array {
+    static $words = null;
+    if ($words !== null) return $words;
+    $default = ['a', 'about', 'an', 'are', 'as', 'at', 'be', 'by', 'com', 'de', 'en', 'for', 'from', 'how', 'i', 'in', 'is', 'it', 'la',
+                'of', 'on', 'or', 'that', 'the', 'this', 'to', 'was', 'what', 'when', 'where', 'who', 'will', 'with', 'und', 'www'];
+    try {
+        if ((string)$conn->query('SELECT @@innodb_ft_enable_stopword')->fetchColumn() === '0') return $words = [];
+        $table = (string)$conn->query('SELECT @@innodb_ft_server_stopword_table')->fetchColumn();
+        if ($table !== '' && preg_match('~^[A-Za-z0-9_$]+/[A-Za-z0-9_$]+$~', $table)) {
+            [$db, $tb] = explode('/', $table);
+            $rows = $conn->query("SELECT value FROM `$db`.`$tb`")->fetchAll(PDO::FETCH_COLUMN);
+        } else {
+            $rows = $conn->query('SELECT value FROM INFORMATION_SCHEMA.INNODB_FT_DEFAULT_STOPWORD')->fetchAll(PDO::FETCH_COLUMN);
+        }
+        $words = array_values(array_unique(array_map(fn($w) => mb_strtolower((string)$w, 'UTF-8'), $rows)));
+    } catch (Throwable) {
+        $words = $default;   // no rights to read the list - InnoDB's stock one
+    }
+    return $words;
+}
+
+/**
  * Turn what a person typed into a MySQL boolean-mode query.
  *
  * The user-facing language is deliberately tiny — words, "quoted phrases" and
@@ -60,9 +93,10 @@ function searchMinTokenSize(PDO $conn): int {
  *
  * @param string $raw  the search text as the user typed it - untrusted
  * @param int $minToken  the shortest word MySQL indexes (innodb_ft_min_token_size); shorter words are dropped
+ * @param string[] $stopwords  words MySQL does not index (searchStopwords()) - dropped too, never required
  * @return array{expr:string,terms:array,phrases:array,excluded:array,dropped:array}
  */
-function searchParseQuery(string $raw, int $minToken = 3): array {
+function searchParseQuery(string $raw, int $minToken = 3, array $stopwords = []): array {
     $raw = trim($raw);
     $phrases = $terms = $excluded = $dropped = [];
 
@@ -100,6 +134,8 @@ function searchParseQuery(string $raw, int $minToken = 3): array {
 
         foreach ($bits as $clean) {
             if (mb_strlen($clean, 'UTF-8') < max(1, $minToken)) { $dropped[] = $clean; continue; }
+            // TRAP: a stopword is never indexed, so requiring it (+how*) made a natural question match nothing.
+            if (!$negate && $stopwords && in_array(mb_strtolower($clean, 'UTF-8'), $stopwords, true)) { $dropped[] = $clean; continue; }
             if ($negate) $excluded[] = $clean; else $terms[] = $clean;
         }
     }
@@ -272,7 +308,7 @@ function searchCorpusQuery(PDO $conn, string $rawQuery, array $scope, array $opt
         return array_merge($empty, ['reason' => 'not_ready']);   // Database Verification not run
     }
 
-    $parsed = searchParseQuery($rawQuery, searchMinTokenSize($conn));
+    $parsed = searchParseQuery($rawQuery, searchMinTokenSize($conn), searchStopwords($conn));
     $empty['query'] = $parsed;
     if ($parsed['expr'] === '' || ($parsed['terms'] === [] && $parsed['phrases'] === [])) {
         // Nothing searchable survived. Saying so beats returning "no results",
@@ -440,7 +476,7 @@ function searchSnippet(string $body, array $parsed, int $len = 220): string {
  */
 function searchKnowledgeRankJoin(PDO $conn, string $rawQuery, string $alias = 'a'): ?array {
     if (!searchCorpusReady($conn)) return null;
-    $parsed = searchParseQuery($rawQuery, searchMinTokenSize($conn));
+    $parsed = searchParseQuery($rawQuery, searchMinTokenSize($conn), searchStopwords($conn));
     if ($parsed['expr'] === '' || ($parsed['terms'] === [] && $parsed['phrases'] === [])) return null;
     $alias = preg_replace('/[^a-z_]/i', '', $alias) ?: 'a';
     $join = " JOIN (SELECT sd.source_id AS kb_id,

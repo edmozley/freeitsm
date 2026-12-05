@@ -483,7 +483,7 @@ function ticketListSql(PDO $conn, int $analystId, array $query, ?string $omitFil
             // nothing the analyst could not find there.
             require_once __DIR__ . '/search/search.php';
             if (!searchCorpusReady($conn)) throw new RuntimeException('Content search is unavailable');
-            $parsed = searchParseQuery($query['search'], searchMinTokenSize($conn));
+            $parsed = searchParseQuery($query['search'], searchMinTokenSize($conn), searchStopwords($conn));
             if (!$parsed['terms'] && !$parsed['phrases']) {
                 throw new InvalidArgumentException('No searchable words; use longer words');
             }
