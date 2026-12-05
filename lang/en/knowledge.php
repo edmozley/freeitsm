@@ -626,6 +626,13 @@ return [
         'ai_intro'       => 'Configure the AI-powered assistant that answers questions based on your knowledge base articles.',
         'ai_claude_heading' => 'Claude API (chat)',
         'ai_chat_heading'   => 'Assistant model (chat)',
+        // GH #525
+        'ai_rules_heading'     => 'Rules the assistant must follow',
+        'ai_rules_label'       => 'Your rules, one per line',
+        'ai_rules_placeholder' => "Never suggest installing or uninstalling software - offer to put the person through to the service desk instead.
+Do not ask for passwords.",
+        'ai_rules_help'        => 'Added to every answer the Knowledge AI gives - the web chat assistant and Ask AI - and they win over anything else it is told. Leave it empty for none. Rules ask the AI; they cannot force it - the web chat limit on answers and the hand-off to a person are enforced in the code itself.',
+        'ai_rules_saved'       => 'Rules saved',
         'ai_anthropic_key'  => 'Anthropic API key',
         'ai_anthropic_help' => 'Get your API key from {link}. Used for answering questions.',
         'ai_openai_heading' => 'OpenAI API (embeddings)',
@@ -1034,6 +1041,8 @@ return [
         'search_intro'   => 'Finding the right article quickly is the difference between a knowledge base people actually use and one they ignore. The Knowledge module offers multiple ways to find what you need.',
         'search_field1'  => "<strong>Full-text search</strong> &mdash; the search box in the sidebar searches across article titles and body content as you type. Results update in real time with a short debounce so it doesn't fire on every keystroke.",
         // GH #468
+        // GH #525
+        'ai_rules_note'  => 'Settings -> AI -> Rules the assistant must follow: your own rules, one per line (for example "Never suggest installing or uninstalling software"), added to every Knowledge AI answer - here and in the web chat - and winning over anything else it is told. Rules ask the AI; they cannot force it.',
         // GH #467
         'tickets_help'   => '<strong>Used in tickets</strong> &mdash; when a reply or a note links an article, or an analyst links it by hand from the ticket&rsquo;s <em>Link to&hellip;</em> menu, the article shows <em>Used in N tickets</em> under it. The number counts every ticket; the list shows the ones you may open. In a reply, the article picker offers only what the requester can read in the portal, with the full portal address.',
         'feedback_help'  => '<strong>Was this helpful?</strong> &mdash; every article ends with <em>Yes</em> / <em>No</em>, here and in the portal&rsquo;s Help Centre. Each signed-in reader has one vote and can change it; a <em>No</em> can say what was missing. <em>Report as outdated</em> (analysts) needs a comment, makes the article due for review today and tells its owner in the bell. Comments are shown to analysts only, under the article, where the owner or a Knowledge manager can <em>Resolve</em> them. The Review page&rsquo;s <em>Feedback</em> tab lists every article with open feedback.',

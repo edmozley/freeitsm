@@ -3588,6 +3588,21 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     <div class="form-group widget-ai-fields" style="grid-column: span 2;">
                         <label><input type="checkbox" id="widgetAiOfferEmail"> <?php echo htmlspecialchars(t('tickets.settings.webchat.ai_offer_email')); ?></label>
                     </div>
+                    <?php /* GH #525: a limit on the AI's answers, and whose name an analyst's reply shows. */ ?>
+                    <div class="form-group widget-ai-fields">
+                        <label for="widgetAiMaxReplies"><?php echo htmlspecialchars(t('tickets.settings.webchat.ai_max_replies')); ?></label>
+                        <input type="number" id="widgetAiMaxReplies" min="0" max="50" step="1" value="0">
+                        <small style="color:var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.webchat.ai_max_replies_help')); ?></small>
+                    </div>
+                    <div class="form-group">
+                        <label for="widgetAgentNameMode"><?php echo htmlspecialchars(t('tickets.settings.webchat.agent_name_mode')); ?></label>
+                        <select id="widgetAgentNameMode">
+                            <option value="first"><?php echo htmlspecialchars(t('tickets.settings.webchat.agent_name_first')); ?></option>
+                            <option value="full"><?php echo htmlspecialchars(t('tickets.settings.webchat.agent_name_full')); ?></option>
+                            <option value="widget"><?php echo htmlspecialchars(t('tickets.settings.webchat.agent_name_widget')); ?></option>
+                        </select>
+                        <small style="color:var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.webchat.agent_name_help')); ?></small>
+                    </div>
 
                     <div class="form-group">
                         <label><input type="checkbox" id="widgetActive" checked> <?php echo htmlspecialchars(t('tickets.settings.webchat.active')); ?></label>
@@ -5872,6 +5887,8 @@ function renderOversizeFields(string $px, bool $withLimits): void
             document.getElementById('widgetAiMode').value = (widget && widget.ai_mode) ? widget.ai_mode : 'assist';
             document.getElementById('widgetAiOfferAgent').checked = widget ? !!widget.ai_offer_agent : true;
             document.getElementById('widgetAiOfferEmail').checked = widget ? !!widget.ai_offer_email : true;
+            document.getElementById('widgetAiMaxReplies').value = widget ? (widget.ai_max_replies || 0) : 0;            // GH #525
+            document.getElementById('widgetAgentNameMode').value = widget ? (widget.agent_name_mode || 'first') : 'first';
             toggleWidgetAiFields();
 
             const embedGroup = document.getElementById('widgetEmbedGroup');
@@ -5946,7 +5963,9 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 ai_enabled: document.getElementById('widgetAiEnabled').checked,
                 ai_mode: document.getElementById('widgetAiMode').value,
                 ai_offer_agent: document.getElementById('widgetAiOfferAgent').checked,
-                ai_offer_email: document.getElementById('widgetAiOfferEmail').checked
+                ai_offer_email: document.getElementById('widgetAiOfferEmail').checked,
+                ai_max_replies: parseInt(document.getElementById('widgetAiMaxReplies').value, 10) || 0,   // GH #525
+                agent_name_mode: document.getElementById('widgetAgentNameMode').value
             };
             if (!payload.name) { showToast('Name is required', 'error'); return; }
             try {

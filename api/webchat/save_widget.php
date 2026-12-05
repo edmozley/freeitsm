@@ -17,6 +17,7 @@ require_once '../../config.php';
 require_once '../../includes/functions.php';
 require_once '../../includes/rbac.php';
 require_once '../../includes/webchat/webchat.php';
+require_once '../../includes/tenancy.php';   // tenancyColumnExists (GH #525)
 require_once '../../includes/tenancy.php';
 require_once '../../includes/i18n.php';
 require_once '../../includes/ticket_priorities.php';
@@ -60,6 +61,15 @@ try {
     $aiMode      = ($data['ai_mode'] ?? 'assist') === 'deflect' ? 'deflect' : 'assist';
     $aiOfferAgent = !empty($data['ai_offer_agent']) ? 1 : 0;
     $aiOfferEmail = !empty($data['ai_offer_email']) ? 1 : 0;
+    // GH #525: the AI's answers before it offers a person (0 = no limit), and whose name an analyst's reply shows.
+    $aiMaxReplies  = max(0, min(50, (int) ($data['ai_max_replies'] ?? 0)));
+    $agentNameMode = in_array($data['agent_name_mode'] ?? '', ['first', 'full', 'widget'], true) ? $data['agent_name_mode'] : 'first';
+    // Written apart, and only once Database Verification has added the columns.
+    $saveHandoffSettings = function (int $widgetId) use ($conn, $aiMaxReplies, $agentNameMode): void {
+        if (!tenancyColumnExists($conn, 'webchat_widgets', 'agent_name_mode')) return;
+        $conn->prepare("UPDATE webchat_widgets SET ai_max_replies = ?, agent_name_mode = ? WHERE id = ?")
+             ->execute([$aiMaxReplies, $agentNameMode, $widgetId]);
+    };
 
     if ($name === '') {
         throw new Exception('Name is required');
@@ -150,6 +160,7 @@ try {
             $calendarId, $emailAway, $aiEnabled, $aiMode, $aiOfferAgent, $aiOfferEmail,
             (int) $id,
         ]);
+        $saveHandoffSettings((int) $id);
 
         $conn->commit();
         echo json_encode(['success' => true, 'id' => (int) $id, 'message' => 'Widget saved']);
@@ -181,6 +192,7 @@ try {
             $calendarId, $emailAway, $aiEnabled, $aiMode, $aiOfferAgent, $aiOfferEmail,
         ]);
         $newId = (int) $conn->lastInsertId();
+        $saveHandoffSettings($newId);
 
         $conn->commit();
         echo json_encode([

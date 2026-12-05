@@ -414,6 +414,19 @@ $translationNamespaces = ['common', 'knowledge'];
             <h3 style="font-size: var(--font-size-xl, 16px); margin-bottom: 15px;"><?php echo htmlspecialchars(t('knowledge.settings.ai_chat_heading')); ?></h3>
             <?php renderAiSettingsPanel('knowledge_ai'); ?>
 
+            <?php /* GH #525: house rules every Knowledge AI answer must follow - web chat and Ask AI. */ ?>
+            <h3 style="font-size: var(--font-size-xl, 16px); margin: 25px 0 15px 0; padding-top: 20px; border-top: 1px solid var(--border, #e0e0e0);"><?php echo htmlspecialchars(t('knowledge.settings.ai_rules_heading')); ?></h3>
+            <form id="aiRulesForm">
+                <div class="form-group">
+                    <label for="aiRules"><?php echo htmlspecialchars(t('knowledge.settings.ai_rules_label')); ?></label>
+                    <textarea id="aiRules" rows="6" maxlength="4000" placeholder="<?php echo htmlspecialchars(t('knowledge.settings.ai_rules_placeholder')); ?>"></textarea>
+                    <small><?php echo htmlspecialchars(t('knowledge.settings.ai_rules_help')); ?></small>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn btn-primary"><?php echo htmlspecialchars(t('common.save')); ?></button>
+                </div>
+            </form>
+
             <!-- The assistant: judging whether a ticket contains an article, and
                  drafting it. Its own provider/model/key so the spend is its own
                  line on the bill — but it falls back to the chat key above if
@@ -1163,6 +1176,24 @@ $translationNamespaces = ['common', 'knowledge'];
 
         /* The assistant's tunables. Values are clamped server-side too — the
            number inputs' min/max are a convenience, not the guard. */
+        // GH #525: the rules the Knowledge AI must follow.
+        (function initAiRules() {
+            const form = document.getElementById('aiRulesForm');
+            if (!form) return;
+            const box = document.getElementById('aiRules');
+            fetch(API_BASE + 'ai_rules.php').then(r => r.json()).then(d => { if (d.success) box.value = d.rules || ''; }).catch(() => {});
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                try {
+                    const d = await (await fetch(API_BASE + 'ai_rules.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ rules: box.value }) })).json();
+                    if (!d.success) { showToast(d.error || 'Could not save', 'error'); return; }
+                    box.value = d.rules || '';
+                    showToast(<?php echo json_encode(t('knowledge.settings.ai_rules_saved')); ?>, 'success');
+                } catch (err) { showToast('Could not save', 'error'); }
+            });
+        })();
+
         (function initAssistantSettings() {
             const form = document.getElementById('assistantSettingsForm');
             if (!form) return;

@@ -1282,6 +1282,8 @@ return [
         'ai_mode'          => "VARCHAR(10) NOT NULL DEFAULT 'assist'",
         'ai_offer_agent'   => 'TINYINT(1) NOT NULL DEFAULT 1',
         'ai_offer_email'   => 'TINYINT(1) NOT NULL DEFAULT 1',
+        'ai_max_replies'   => 'INT NOT NULL DEFAULT 0',   // GH #525: AI answers before it offers a person; 0 = no limit
+        'agent_name_mode'  => "VARCHAR(10) NOT NULL DEFAULT 'first'",   // GH #525: an analyst's reply is shown as first / full / widget
         'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
     ],
 
@@ -1441,6 +1443,11 @@ return [
         'visitor_ip'             => 'VARCHAR(45) NULL',
         'created_datetime'       => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'last_activity_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        // GH #525: the hand-off to a person. Asked for (the AI stops answering), the AI's
+        // limit reached and a person offered, and the first analyst reply (named in the chat).
+        'handoff_datetime'         => 'DATETIME NULL',
+        'handoff_offered_datetime' => 'DATETIME NULL',
+        'agent_joined_datetime'    => 'DATETIME NULL',
     ],
 
     // Which analysts may access which tenants (only consulted when an analyst

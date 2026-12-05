@@ -426,4 +426,17 @@ return [
         'link'     => 'reporting/packs/',
         'check'    => ['rows', 'report_packs', "design LIKE '%\"handler\":\"knowledge.%'"],
     ],
+
+    [
+        'id'       => 'knowledge.ai_rules',   // GH #525
+        'module'   => 'knowledge',
+        'tier'     => 'extra',
+        'category' => 'ai',
+        'title'    => 'House rules for the AI',
+        'what'     => 'Knowledge -> Settings -> AI -> Rules the assistant must follow: your own rules, one per line, added to every Knowledge AI answer - Ask AI and the web chat assistant.',
+        'why'      => 'The AI answers the way your service desk would: no "reinstall it", no asking for passwords, a person offered instead.',
+        'done'     => 'Rules for the assistant have been written.',
+        'link'     => 'knowledge/settings/?tab=ai',
+        'check'    => ['setting', 'knowledge_ai_rules', 'nonempty'],
+    ],
 ];

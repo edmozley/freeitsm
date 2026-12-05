@@ -2860,6 +2860,11 @@ CREATE TABLE IF NOT EXISTS `webchat_widgets` (
     `ai_mode`          VARCHAR(10) NOT NULL DEFAULT 'assist',
     `ai_offer_agent`   TINYINT(1) NOT NULL DEFAULT 1,
     `ai_offer_email`   TINYINT(1) NOT NULL DEFAULT 1,
+    -- GH #525: how many answers the AI gives before it offers a person instead; 0 = no limit.
+    `ai_max_replies`   INT NOT NULL DEFAULT 0,
+    -- GH #525: whose name an analyst's reply shows in the chat - their first name, their
+    -- full name, or the widget's name (as before 5.20).
+    `agent_name_mode`  VARCHAR(10) NOT NULL DEFAULT 'first',
     `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_webchat_widget_key` (`widget_key`),
@@ -3105,6 +3110,11 @@ CREATE TABLE IF NOT EXISTS `webchat_conversations` (
     `visitor_ip`             VARCHAR(45) NULL,
     `created_datetime`       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `last_activity_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    -- GH #525: the hand-off to a person - asked for (the AI stops answering), a person
+    -- offered once the AI's limit is reached, and the first analyst reply.
+    `handoff_datetime`         DATETIME NULL,
+    `handoff_offered_datetime` DATETIME NULL,
+    `agent_joined_datetime`    DATETIME NULL,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_webchat_conversation_token` (`token`),
     KEY `ix_webchat_conversation_channel` (`channel_id`),

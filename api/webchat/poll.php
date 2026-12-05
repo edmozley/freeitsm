@@ -34,15 +34,28 @@ if ($aiEnabled) {
     // AI widget: webchat_messages is the visitor's transcript. Pull any new analyst
     // replies (Outbound emails) into it first, then read the transcript. The `after`
     // cursor is a webchat_messages id, not an emails id, in this mode.
-    webchatMirrorAgentReplies($conn, $conv);
-    $botName = (string) ($widget['name'] ?? 'Assistant');
+    $botName  = (string) ($widget['name'] ?? 'Assistant');
+    $nameMode = (string) ($widget['agent_name_mode'] ?? 'first');
+    webchatMirrorAgentReplies($conn, $conv, $nameMode, $botName);
+    // GH #525: an analyst's reply is shown under the analyst's name (the widget's setting),
+    // not the widget's - the AI's answers keep the widget's name.
+    require_once '../../includes/webchat/handoff.php';
+    $agentNames = [];
+    try {
+        $an = $conn->prepare("SELECT m.id, a.full_name FROM webchat_messages m
+                                JOIN emails e ON e.id = m.source_email_id
+                                JOIN analysts a ON a.id = e.sent_by_analyst_id
+                               WHERE m.conversation_id = ? AND m.sender = 'agent' AND m.id > ?");
+        $an->execute([(int) $conv['id'], $after]);
+        foreach ($an->fetchAll(PDO::FETCH_ASSOC) as $r) $agentNames[(int) $r['id']] = webchatAgentDisplayName($r['full_name'], $botName, $nameMode);
+    } catch (PDOException $e) { /* before Database Verification: the widget's name, as before */ }
     foreach (webchatGetMessages($conn, (int) $conv['id'], $after) as $m) {
         $sender = (string) $m['sender'];
         $messages[] = [
             'id'   => (int) $m['id'],
             'from' => $sender === 'visitor' ? 'visitor' : 'agent',
             'kind' => $sender, // visitor|ai|agent|system — lets the widget style it
-            'name' => ($sender === 'ai' || $sender === 'agent') ? $botName : '',
+            'name' => $sender === 'agent' ? ($agentNames[(int) $m['id']] ?? $botName) : ($sender === 'ai' ? $botName : ''),
             'body' => (string) $m['body'],
             'at'   => $m['created_datetime'],
         ];
@@ -86,4 +99,6 @@ echo json_encode([
     'messages' => $messages,
     'last_id'  => $lastId,
     'closed'   => $closed,
+    // GH #525: a person was asked for - the widget takes its Talk to a person offer away.
+    'handed_off' => !empty($conv['handoff_datetime']) || !empty($conv['agent_joined_datetime']),
 ]);

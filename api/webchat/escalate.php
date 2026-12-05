@@ -49,6 +49,17 @@ if (!$channel) {
     webchatFail('This chat widget is no longer available', 410);
 }
 
+// GH #525: asking for a person goes through webchatHandOff() in BOTH modes - it makes
+// the ticket if there is none yet (deflect), stops the AI (assist kept answering
+// before), and tells the visitor someone is being asked rather than that they are
+// already through. Idempotent.
+if ($mode === 'agent') {
+    require_once '../../includes/webchat/handoff.php';
+    $ticketId = webchatHandOff($conn, $conv, $channel, true);
+    echo json_encode(['success' => true, 'ticket_id' => $ticketId, 'mode' => $mode]);
+    exit;
+}
+
 // Already escalated → nothing to do, report the existing ticket.
 if (!empty($conv['ticket_id'])) {
     echo json_encode(['success' => true, 'ticket_id' => (int) $conv['ticket_id'], 'mode' => $mode]);
@@ -63,9 +74,8 @@ if ($mode === 'email') {
 $ticketId = webchatPromoteToTicket($conn, $conv, $channel, $mode, $aiSummary ?: null);
 
 // A persistent transcript note so the visitor sees the outcome (and it survives a reload).
-$note = $mode === 'email'
-    ? "Thanks — we've logged your enquiry and someone will reply to you by email."
-    : "You're through to our team now — a person will reply here shortly.";
+// (Only the email route reaches here - asking for a person returned above, GH #525.)
+$note = "Thanks — we've logged your enquiry and someone will reply to you by email.";
 webchatAddMessage($conn, (int) $conv['id'], 'system', $note);
 
 echo json_encode([

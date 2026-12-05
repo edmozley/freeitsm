@@ -559,6 +559,7 @@ $translationNamespaces = ['common', 'knowledge'];
                         </div>
                     </div>
                     <p class="help-note"><?php echo htmlspecialchars(t('knowledge.help.ai_tip')); ?></p>
+                    <p class="help-note"><?php echo htmlspecialchars(t('knowledge.help.ai_rules_note')); ?></p><?php /* GH #525 */ ?>
                 </div>
 
                 <!-- Section 7: Search & Navigation -->

@@ -2341,6 +2341,14 @@ return [
             'ai_mode_deflect'      => 'Only raise a ticket if escalated (deflect)',
             'ai_offer_agent'       => 'Let the visitor ask for a live agent',
             'ai_offer_email'       => 'Let the visitor raise a ticket by email (summary + full chat log attached)',
+            // GH #525
+            'ai_max_replies'       => 'AI answers before offering a person',
+            'ai_max_replies_help'  => 'After this many answers the AI stops and offers a person instead; whatever the visitor writes next hands them over. 0 means no limit (as before). 3 suits most teams.',
+            'agent_name_mode'      => 'An analyst\'s reply shows',
+            'agent_name_first'     => 'Their first name',
+            'agent_name_full'      => 'Their full name',
+            'agent_name_widget'    => 'The widget\'s name',
+            'agent_name_help'      => 'The first reply also tells the visitor that the analyst has joined the chat, and from then on the AI says nothing.',
         ],
 
         // Mailboxes tab — OAuth success banner.

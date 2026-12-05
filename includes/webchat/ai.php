@@ -13,6 +13,8 @@ require_once __DIR__ . '/../ai_settings.php';
 require_once __DIR__ . '/../ai_provider.php';
 require_once __DIR__ . '/../knowledge/kb_ai.php';
 require_once __DIR__ . '/../knowledge/audience.php';   // Audience:: is used directly below
+require_once __DIR__ . '/../knowledge/ai_rules.php';   // GH #525: the service desk's rules
+require_once __DIR__ . '/handoff.php';                 // GH #525: WEBCHAT_HANDOFF_TOKEN
 
 /** Is a Knowledge AI provider/key configured? (Cheap check before spending the budget.) */
 function webchatAiConfigured(PDO $conn): bool
@@ -40,8 +42,10 @@ function webchatAiConfigured(PDO $conn): bool
  *
  * @param string $question  the visitor's latest message - untrusted
  * @param array $history  earlier messages, each ['sender' => 'visitor'|..., 'body' => text]; the last six are used
+ * @param bool $personOffered  the widget lets visitors ask for a person (GH #525): the AI is told to answer
+ *                             WEBCHAT_HANDOFF_TOKEN when they ask for one or agree to one
  */
-function webchatAiReply(PDO $conn, string $question, array $history = [], ?int $tenantId = null): array
+function webchatAiReply(PDO $conn, string $question, array $history = [], ?int $tenantId = null, bool $personOffered = false): array
 {
     $cfg = aiSettingsLoad($conn, 'knowledge_ai');
     if (!aiConfigured($cfg)) {
@@ -58,7 +62,13 @@ function webchatAiReply(PDO $conn, string $question, array $history = [], ?int $
         . "knowledge base articles below. If the answer is not clearly in them, say you're not certain and suggest "
         . "they speak to a person or raise a request — never invent details or use outside knowledge. Keep replies "
         . "short, warm and practical (2 to 4 sentences). Do not mention the words 'article' or 'knowledge base', "
-        . "and do not add a sign-off.\n\nKNOWLEDGE BASE ARTICLES:\n" . $context;
+        . "and do not add a sign-off."
+        // GH #525: a request for a person is handled by the code, not by words.
+        . ($personOffered ? " If the visitor asks to speak to a person, a human or an agent, or says yes when you have "
+            . "offered one, reply with exactly " . WEBCHAT_HANDOFF_TOKEN . " and nothing else." : "")
+        . "\n\nKNOWLEDGE BASE ARTICLES:\n" . $context
+        // GH #525: the service desk's own rules (Knowledge -> Settings -> AI), last so they win.
+        . knowledgeAiRulesPrompt($conn);
 
     $userMsg = $question;
     if (!empty($history)) {

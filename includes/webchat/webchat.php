@@ -263,6 +263,11 @@ function webchatOpenTicket(PDO $conn, array $conversation, array $channel, strin
     $conn->prepare("UPDATE webchat_conversations SET ticket_id = ?, last_activity_datetime = UTC_TIMESTAMP() WHERE id = ?")
          ->execute([$ticketId, (int) $conversation['id']]);
 
+    // GH #525: workflows on "a ticket is created" (with Origin = Web chat) and the bell
+    // never heard about web chat tickets - the event was never sent from here.
+    require_once __DIR__ . '/../ticket_events.php';
+    ticketDispatchCreated($conn, $ticketId, null, $email !== '' ? $email : null);
+
     return $ticketId;
 }
 
@@ -505,9 +510,15 @@ function webchatTranscriptText(PDO $conn, int $conversationId): string
  * emails table — shows them to the visitor. Deduped by source_email_id, so AI answers
  * already recorded with their source email (and previously mirrored replies) are skipped.
  *
+ * GH #525: the first reply an ANALYST sent (emails.sent_by_analyst_id, GH #452) adds
+ * "<name> has joined the chat" before it and records agent_joined_datetime, from which
+ * the AI says nothing more. The AI's own replies are skipped by source_email_id.
+ *
  * @param array $conversation  the webchat_conversations row; nothing happens until it has a ticket_id
+ * @param string $nameMode  the widget's agent_name_mode (first / full / widget)
+ * @param string $widgetName  the widget's name, for 'widget' and as the fallback
  */
-function webchatMirrorAgentReplies(PDO $conn, array $conversation): void
+function webchatMirrorAgentReplies(PDO $conn, array &$conversation, string $nameMode = 'first', string $widgetName = 'Support'): void
 {
     $ticketId = (int) ($conversation['ticket_id'] ?? 0);
     if ($ticketId <= 0) {
@@ -519,16 +530,30 @@ function webchatMirrorAgentReplies(PDO $conn, array $conversation): void
     $have->execute([$convId]);
     $seen = array_flip(array_map('intval', $have->fetchAll(PDO::FETCH_COLUMN)));
 
-    $q = $conn->prepare(
-        "SELECT id, body_content FROM emails
-         WHERE ticket_id = ? AND channel = 'webchat' AND direction = 'Outbound'
-         ORDER BY id ASC"
-    );
-    $q->execute([$ticketId]);
+    // sent_by_analyst_id arrives with Database Verification (GH #452); without it no reply is named.
+    try {
+        $q = $conn->prepare(
+            "SELECT e.id, e.body_content, e.sent_by_analyst_id, a.full_name
+               FROM emails e LEFT JOIN analysts a ON a.id = e.sent_by_analyst_id
+              WHERE e.ticket_id = ? AND e.channel = 'webchat' AND e.direction = 'Outbound'
+              ORDER BY e.id ASC"
+        );
+        $q->execute([$ticketId]);
+    } catch (PDOException $e) {
+        $q = $conn->prepare("SELECT id, body_content, NULL AS sent_by_analyst_id, NULL AS full_name FROM emails
+                              WHERE ticket_id = ? AND channel = 'webchat' AND direction = 'Outbound' ORDER BY id ASC");
+        $q->execute([$ticketId]);
+    }
+    require_once __DIR__ . '/handoff.php';
     foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $row) {
         $eid = (int) $row['id'];
         if (isset($seen[$eid])) {
             continue;
+        }
+        if (!empty($row['sent_by_analyst_id']) && empty($conversation['agent_joined_datetime']) && webchatHandoffReady($conn)) {
+            $conn->prepare("UPDATE webchat_conversations SET agent_joined_datetime = UTC_TIMESTAMP() WHERE id = ? AND agent_joined_datetime IS NULL")->execute([$convId]);
+            $conversation['agent_joined_datetime'] = gmdate('Y-m-d H:i:s');
+            webchatAddMessage($conn, $convId, 'system', webchatAgentDisplayName($row['full_name'], $widgetName, $nameMode) . ' has joined the chat.');
         }
         webchatAddMessage($conn, $convId, 'agent', (string) $row['body_content'], $eid);
     }
