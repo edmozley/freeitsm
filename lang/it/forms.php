@@ -908,6 +908,7 @@ return [
         'actions_step1' => '<strong>Apri la scheda</strong> &mdash; modifica un modulo e scegli <strong>Cosa succede dopo</strong>, accanto a Campi e Anteprima.',
         'actions_step2' => '<strong>Aggiungi un\'azione</strong> &mdash; premi <strong>Aggiungi</strong> nella sezione che ti serve, poi scegli cosa deve fare. Ogni azione chiede le sue impostazioni: aprire un ticket permette di impostare priorità, coda, tipo e a chi assegnarlo.',
         'actions_step3' => '<strong>Mettile in ordine</strong> &mdash; le azioni vengono eseguite dall\'alto verso il basso. Usa le frecce per spostarne una su o giù.',
+        'actions_trace' => '<strong>La strada per tornare indietro resta</strong> &mdash; un ticket aperto da una richiesta mostra <em>Richiesta: modulo #N</em> nei suoi Collegamenti, e un\'attività creata da <em>Crea un\'attività</em> la mostra sotto Collegamenti. Gli analisti con accesso ai Moduli possono aprire l\'invio da lì.',
         'actions_step4' => '<strong>Salva il modulo</strong> &mdash; nulla ha effetto finché non lo fai.',
         'actions_answers_title' => 'Usare le risposte',
         'actions_answers_body' => 'Ovunque tu possa scrivere, puoi inserire ciò che qualcuno ha risposto scrivendo l\'etichetta del campo tra doppie parentesi graffe. Se il modulo chiede <em>Device type</em>, allora <code>{{submission.fields.Device type}}</code> diventa la risposta &mdash; così un ticket può avere come titolo ciò che è stato davvero richiesto, invece di chiamarsi sempre allo stesso modo.',

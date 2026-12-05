@@ -221,6 +221,7 @@ Completare comunque l\'attività? Verrà registrato nella cronologia dell\'attiv
         'links' => 'Collegamenti',
         'link_ticket' => 'Ticket',
         'link_change' => 'Modifica',
+        'link_request' => 'Richiesta',
         'search_tickets' => 'Cerca ticket da collegare...',
         'search_changes' => 'Cerca modifiche da collegare...',
         'replace_ticket' => 'Cerca ticket da collegare al suo posto...',

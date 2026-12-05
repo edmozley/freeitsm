@@ -635,6 +635,8 @@ return [
     'jml_case_mover' => 'Flyttar: {name}',
     'jml_case_leaver' => 'Sluttar: {name}',
     'jml_case_tip' => 'Saka for nytilsette og sluttarar som denne saka vart oppretta for',
+    'source_request' => 'Førespurnad: {form} #{n}',
+    'source_request_tip' => 'Skjemainnsendinga denne saka vart oppretta frå',
     'address_suggest' => [
         'service_desk' => 'Servicedesk',
         'service_desk_of' => 'Servicedesken til {name}',

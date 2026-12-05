@@ -635,6 +635,8 @@ return [
     'jml_case_mover' => 'Oorplasing: {name}',
     'jml_case_leaver' => 'Vertrekker: {name}',
     'jml_case_tip' => 'Die Intreders en vertrekkers-saak waarvoor hierdie kaartjie geskep is',
+    'source_request' => 'Versoek: {form} #{n}',
+    'source_request_tip' => 'Die vormindiening waaruit hierdie kaartjie geskep is',
     'address_suggest' => [
         'service_desk' => 'Diensburo',
         'service_desk_of' => '{name} diensburo',

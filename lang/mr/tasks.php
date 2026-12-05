@@ -221,6 +221,7 @@ return [
         'links' => 'दुवे',
         'link_ticket' => 'तिकीट',
         'link_change' => 'बदल',
+        'link_request' => 'विनंती',
         'search_tickets' => 'जोडण्यासाठी तिकिटे शोधा...',
         'search_changes' => 'जोडण्यासाठी बदल शोधा...',
         'replace_ticket' => 'त्याऐवजी जोडण्यासाठी तिकिटे शोधा...',

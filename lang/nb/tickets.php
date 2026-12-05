@@ -635,6 +635,8 @@ return [
     'jml_case_mover' => 'Bytter stilling: {name}',
     'jml_case_leaver' => 'Slutter: {name}',
     'jml_case_tip' => 'Saken for nyansatte og avslutninger denne saken ble opprettet for',
+    'source_request' => 'Bestilling: {form} #{n}',
+    'source_request_tip' => 'Skjemainnsendingen denne saken ble opprettet fra',
     'address_suggest' => [
         'service_desk' => 'Servicedesk',
         'service_desk_of' => 'Servicedesk hos {name}',

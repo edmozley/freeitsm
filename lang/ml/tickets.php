@@ -635,6 +635,8 @@ return [
     'jml_case_mover' => 'മൂവർ: {name}',
     'jml_case_leaver' => 'ലീവർ: {name}',
     'jml_case_tip' => 'ഈ ടിക്കറ്റ് ഉണ്ടാക്കിയ Starters & leavers കേസ്',
+    'source_request' => 'അഭ്യർത്ഥന: {form} #{n}',
+    'source_request_tip' => 'ഈ ടിക്കറ്റ് ഉണ്ടാക്കിയ ഫോം സമർപ്പണം',
     'address_suggest' => [
         'service_desk' => 'സർവീസ് ഡെസ്ക്',
         'service_desk_of' => '{name} സർവീസ് ഡെസ്ക്',

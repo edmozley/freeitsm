@@ -908,6 +908,7 @@ return [
         'actions_step1' => '<strong>Åbn fanen</strong> &mdash; redigér en formular, og vælg <strong>Hvad der sker derefter</strong>, ved siden af Felter og Forhåndsvisning.',
         'actions_step2' => '<strong>Tilføj en handling</strong> &mdash; tryk på <strong>Tilføj</strong> på det afsnit, du vil bruge, og vælg derefter, hvad den skal gøre. Hver handling beder om sine egne indstillinger: at oprette en sag lader dig sætte prioritet, kø, type og hvem den går til.',
         'actions_step3' => '<strong>Sæt dem i rækkefølge</strong> &mdash; handlinger kører fra top til bund. Brug pilene til at flytte en op eller ned.',
+        'actions_trace' => '<strong>Vejen tilbage bevares</strong> &mdash; en sag oprettet ud fra en anmodning viser <em>Anmodning: formular #N</em> under sine Links, og en opgave lavet af <em>Opret en opgave</em> viser den under Links. Medarbejdere med adgang til Formularer kan åbne besvarelsen derfra.',
         'actions_step4' => '<strong>Gem formularen</strong> &mdash; intet træder i kraft, før du gør det.',
         'actions_answers_title' => 'Brug af svarene',
         'actions_answers_body' => 'Overalt hvor du kan skrive, kan du sætte det, nogen har svaret, ind ved at skrive feltetiketten i dobbelte krøllede parenteser. Hvis din formular spørger om <em>Device type</em>, bliver <code>{{submission.fields.Device type}}</code> til deres svar &mdash; så en sag kan få en titel efter det, der reelt blev spurgt om, i stedet for at hedde det samme hver gang.',

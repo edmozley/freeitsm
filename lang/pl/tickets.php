@@ -635,6 +635,8 @@ return [
     'jml_case_mover' => 'Przeniesienie: {name}',
     'jml_case_leaver' => 'Odejście: {name}',
     'jml_case_tip' => 'Sprawa nowych i odchodzących pracowników, dla której utworzono to zgłoszenie',
+    'source_request' => 'Prośba: {form} #{n}',
+    'source_request_tip' => 'Przesłany formularz, z którego utworzono to zgłoszenie',
     'address_suggest' => [
         'service_desk' => 'Dział obsługi',
         'service_desk_of' => 'Dział obsługi {name}',

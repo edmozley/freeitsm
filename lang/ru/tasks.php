@@ -221,6 +221,7 @@ return [
         'links' => 'Связи',
         'link_ticket' => 'Заявка',
         'link_change' => 'Изменение',
+        'link_request' => 'Запрос',
         'search_tickets' => 'Поиск заявок для связи...',
         'search_changes' => 'Поиск изменений для связи...',
         'replace_ticket' => 'Найти заявку для связи вместо этой...',

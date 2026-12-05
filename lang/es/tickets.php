@@ -635,6 +635,8 @@ return [
     'jml_case_mover' => 'Traslado: {name}',
     'jml_case_leaver' => 'Baja: {name}',
     'jml_case_tip' => 'El caso de Altas y bajas para el que se creó este ticket',
+    'source_request' => 'Solicitud: {form} #{n}',
+    'source_request_tip' => 'El envío de formulario a partir del cual se creó este ticket',
     'address_suggest' => [
         'service_desk' => 'Servicio de asistencia',
         'service_desk_of' => 'Servicio de asistencia de {name}',

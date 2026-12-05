@@ -222,6 +222,7 @@ Vẫn hoàn thành tác vụ? Việc này sẽ được ghi vào lịch sử c�
         'links' => 'Liên kết',
         'link_ticket' => 'Phiếu',
         'link_change' => 'Thay đổi',
+        'link_request' => 'Yêu cầu',
         'search_tickets' => 'Tìm phiếu để liên kết...',
         'search_changes' => 'Tìm thay đổi để liên kết...',
         'replace_ticket' => 'Tìm phiếu để liên kết thay thế...',

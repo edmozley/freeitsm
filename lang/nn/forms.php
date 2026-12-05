@@ -908,6 +908,7 @@ return [
         'actions_step1' => '<strong>Opne fana</strong> &mdash; rediger eit skjema og vel <strong>Kva som skjer vidare</strong>, ved sida av Felt og Førehandsvising.',
         'actions_step2' => '<strong>Legg til ei handling</strong> &mdash; trykk <strong>Legg til</strong> på delen du vil ha, og vel så kva han skal gjere. Kvar handling spør om sine eigne innstillingar: å opprette ei sak lèt deg setje prioritet, kø, type og kven ho går til.',
         'actions_step3' => '<strong>Set dei i rekkjefølgje</strong> &mdash; handlingar køyrer ovanfrå og ned. Bruk pilene til å flytte ei opp eller ned.',
+        'actions_trace' => '<strong>Vegen tilbake blir teken vare på</strong> &mdash; ei sak oppretta frå ein førespurnad viser <em>Førespurnad: skjema #N</em> under Lenker, og ei oppgåve laga av <em>Opprett ei oppgåve</em> viser han under Koplingar. Analytikarar med tilgang til Skjema kan opne innsendinga derifrå.',
         'actions_step4' => '<strong>Lagre skjemaet</strong> &mdash; ingenting får verknad før du gjer det.',
         'actions_answers_title' => 'Bruke svara',
         'actions_answers_body' => 'Overalt der du kan skrive, kan du setje inn det nokon svarte, ved å skrive feltetiketten i doble krøllparentesar. Viss skjemaet ditt spør <em>Device type</em>, blir <code>{{submission.fields.Device type}}</code> til svaret deira &mdash; så ei sak kan få tittel etter det som faktisk blei bedt om, i staden for å heite det same kvar gong.',

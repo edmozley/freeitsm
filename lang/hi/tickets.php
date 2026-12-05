@@ -635,6 +635,8 @@ return [
     'jml_case_mover' => 'मूवर: {name}',
     'jml_case_leaver' => 'लीवर: {name}',
     'jml_case_tip' => 'वह Starters & leavers केस जिसके लिए यह टिकट बनाया गया था',
+    'source_request' => 'अनुरोध: {form} #{n}',
+    'source_request_tip' => 'वह फ़ॉर्म सबमिशन जिससे यह टिकट बनाया गया था',
     'address_suggest' => [
         'service_desk' => 'सर्विस डेस्क',
         'service_desk_of' => '{name} सर्विस डेस्क',

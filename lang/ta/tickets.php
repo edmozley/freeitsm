@@ -635,6 +635,8 @@ return [
     'jml_case_mover' => 'Mover: {name}',
     'jml_case_leaver' => 'Leaver: {name}',
     'jml_case_tip' => 'இந்த டிக்கெட் எழுப்பப்பட்ட Starters & leavers கேஸ்',
+    'source_request' => 'கோரிக்கை: {form} #{n}',
+    'source_request_tip' => 'இந்த டிக்கெட் எழுப்பப்பட்ட படிவச் சமர்ப்பிப்பு',
     'address_suggest' => [
         'service_desk' => 'சேவை மையம்',
         'service_desk_of' => '{name} சேவை மையம்',

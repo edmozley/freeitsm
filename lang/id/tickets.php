@@ -635,6 +635,8 @@ return [
     'jml_case_mover' => 'Karyawan pindah: {name}',
     'jml_case_leaver' => 'Karyawan keluar: {name}',
     'jml_case_tip' => 'Kasus Karyawan baru & keluar tempat tiket ini dibuat',
+    'source_request' => 'Permintaan: {form} #{n}',
+    'source_request_tip' => 'Kiriman formulir tempat tiket ini dibuat',
     'address_suggest' => [
         'service_desk' => 'Service desk',
         'service_desk_of' => 'Service desk {name}',

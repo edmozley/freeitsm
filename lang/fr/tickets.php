@@ -635,6 +635,8 @@ return [
     'jml_case_mover' => 'Mutation : {name}',
     'jml_case_leaver' => 'Partant : {name}',
     'jml_case_tip' => 'Le dossier Arrivants et partants pour lequel ce ticket a été créé',
+    'source_request' => 'Demande : {form} #{n}',
+    'source_request_tip' => 'La soumission de formulaire à partir de laquelle ce ticket a été créé',
     'address_suggest' => [
         'service_desk' => 'Service desk',
         'service_desk_of' => 'Service desk {name}',

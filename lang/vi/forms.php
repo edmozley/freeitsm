@@ -915,6 +915,7 @@ return [
         'actions_step1' => '<strong>Mở thẻ</strong> &mdash; sửa một biểu mẫu và chọn <strong>Bước tiếp theo</strong>, nằm cạnh Trường và Xem trước.',
         'actions_step2' => '<strong>Thêm một hành động</strong> &mdash; nhấn <strong>Thêm</strong> ở phần bạn muốn, rồi chọn việc nó cần làm. Mỗi hành động có cài đặt riêng: tạo phiếu cho phép đặt mức ưu tiên, hàng đợi, loại phiếu và người nhận.',
         'actions_step3' => '<strong>Sắp xếp thứ tự</strong> &mdash; các hành động chạy từ trên xuống dưới. Dùng các mũi tên để di chuyển một hành động lên hoặc xuống.',
+        'actions_trace' => '<strong>Đường quay lại luôn được giữ</strong> &mdash; phiếu được tạo từ một yêu cầu sẽ hiển thị <em>Yêu cầu: biểu mẫu #N</em> trong mục Liên kết, và tác vụ được tạo bằng <em>Tạo tác vụ</em> sẽ hiển thị nó trong mục Liên kết. Nhân viên hỗ trợ có quyền truy cập Biểu mẫu có thể mở lượt gửi từ đó.',
         'actions_step4' => '<strong>Lưu biểu mẫu</strong> &mdash; chưa lưu thì chưa có gì có hiệu lực.',
         'actions_answers_title' => 'Dùng các câu trả lời',
         'actions_answers_body' => 'Ở bất cứ chỗ nào gõ được, bạn có thể chèn câu trả lời của người điền bằng cách viết nhãn trường trong hai cặp ngoặc nhọn. Nếu biểu mẫu hỏi <em>Device type</em>, thì <code>{{submission.fields.Device type}}</code> sẽ thành câu trả lời của họ &mdash; nhờ vậy tiêu đề phiếu có thể đặt theo đúng điều được yêu cầu, thay vì lần nào cũng giống nhau.',

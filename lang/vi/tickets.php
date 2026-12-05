@@ -707,6 +707,8 @@ return [
     'jml_case_mover' => 'Chuyển vị trí: {name}',
     'jml_case_leaver' => 'Nghỉ việc: {name}',
     'jml_case_tip' => 'Hồ sơ Starters & leavers mà phiếu này được tạo cho',
+    'source_request' => 'Yêu cầu: {form} #{n}',
+    'source_request_tip' => 'Lượt gửi biểu mẫu mà phiếu này được tạo từ đó',
     'address_suggest' => [
         'service_desk' => 'Bộ phận hỗ trợ',
         'service_desk_of' => 'Bộ phận hỗ trợ {name}',

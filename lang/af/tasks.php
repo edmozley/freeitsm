@@ -221,6 +221,7 @@ Voltooi die taak in elk geval? Dit sal in die taak se geskiedenis aangeteken wor
         'links' => 'Skakels',
         'link_ticket' => 'Kaartjie',
         'link_change' => 'Verandering',
+        'link_request' => 'Versoek',
         'search_tickets' => 'Soek kaartjies om te skakel...',
         'search_changes' => 'Soek veranderinge om te skakel...',
         'replace_ticket' => 'Soek kaartjies om eerder te koppel...',

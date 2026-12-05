@@ -635,6 +635,8 @@ return [
     'jml_case_mover' => 'Перевод: {name}',
     'jml_case_leaver' => 'Увольнение: {name}',
     'jml_case_tip' => 'Дело «Приём и увольнение», для которого создана эта заявка',
+    'source_request' => 'Запрос: {form} #{n}',
+    'source_request_tip' => 'Ответ на форму, из которого создана эта заявка',
     'address_suggest' => [
         'service_desk' => 'Служба поддержки',
         'service_desk_of' => 'Служба поддержки {name}',

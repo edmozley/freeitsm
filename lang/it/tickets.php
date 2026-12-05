@@ -635,6 +635,8 @@ return [
     'jml_case_mover' => 'Trasferimento: {name}',
     'jml_case_leaver' => 'Uscita: {name}',
     'jml_case_tip' => 'Il caso Nuovi arrivi e uscite per cui è stato aperto questo ticket',
+    'source_request' => 'Richiesta: {form} #{n}',
+    'source_request_tip' => 'L\'invio del modulo da cui è stato aperto questo ticket',
     'address_suggest' => [
         'service_desk' => 'Service desk',
         'service_desk_of' => 'Service desk di {name}',

@@ -635,6 +635,8 @@ return [
     'jml_case_mover' => 'Mover: {name}',
     'jml_case_leaver' => 'Vertrekker: {name}',
     'jml_case_tip' => 'Het dossier Starters & vertrekkers waarvoor dit ticket is aangemaakt',
+    'source_request' => 'Aanvraag: {form} #{n}',
+    'source_request_tip' => 'De formulierinzending waaruit dit ticket is aangemaakt',
     'address_suggest' => [
         'service_desk' => 'Servicedesk',
         'service_desk_of' => 'Servicedesk van {name}',

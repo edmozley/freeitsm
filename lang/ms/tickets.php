@@ -635,6 +635,8 @@ return [
     'jml_case_mover' => 'Pertukaran: {name}',
     'jml_case_leaver' => 'Pekerja berhenti: {name}',
     'jml_case_tip' => 'Kes Pekerja baharu & berhenti yang menjadi sebab tiket ini dibangkitkan',
+    'source_request' => 'Permintaan: {form} #{n}',
+    'source_request_tip' => 'Penyerahan borang yang menjadi asal tiket ini dibangkitkan',
     'address_suggest' => [
         'service_desk' => 'Meja perkhidmatan',
         'service_desk_of' => 'Meja perkhidmatan {name}',

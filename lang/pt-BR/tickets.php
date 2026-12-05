@@ -635,6 +635,8 @@ return [
     'jml_case_mover' => 'Transferência: {name}',
     'jml_case_leaver' => 'Desligamento: {name}',
     'jml_case_tip' => 'O caso de Admissões e desligamentos para o qual este ticket foi aberto',
+    'source_request' => 'Solicitação: {form} #{n}',
+    'source_request_tip' => 'O envio de formulário a partir do qual este ticket foi aberto',
     'address_suggest' => [
         'service_desk' => 'Central de serviços',
         'service_desk_of' => 'Central de serviços de {name}',

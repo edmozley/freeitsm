@@ -908,6 +908,7 @@ return [
         'actions_step1' => '<strong>Abre la pestaña</strong> &mdash; edita un formulario y elige <strong>Qué ocurre después</strong>, junto a Campos y Vista previa.',
         'actions_step2' => '<strong>Añade una acción</strong> &mdash; pulsa <strong>Añadir</strong> en la sección que quieras, y elige qué debe hacer. Cada acción pide su propia configuración: crear un ticket te permite establecer la prioridad, la cola, el tipo y a quién va dirigido.',
         'actions_step3' => '<strong>Ponlas en orden</strong> &mdash; las acciones se ejecutan de arriba abajo. Usa las flechas para subir o bajar una.',
+        'actions_trace' => '<strong>Se conserva el camino de vuelta</strong> &mdash; un ticket creado a partir de una solicitud muestra <em>Solicitud: formulario #N</em> en sus Enlaces, y una tarea creada con <em>Crear una tarea</em> la muestra en Enlaces. Los analistas con acceso a Formularios pueden abrir el envío desde ahí.',
         'actions_step4' => '<strong>Guarda el formulario</strong> &mdash; nada surte efecto hasta que lo hagas.',
         'actions_answers_title' => 'Usar las respuestas',
         'actions_answers_body' => 'En cualquier lugar donde puedas escribir, puedes insertar lo que alguien respondió escribiendo la etiqueta del campo entre llaves dobles. Si tu formulario pregunta <em>Device type</em>, entonces <code>{{submission.fields.Device type}}</code> se convierte en su respuesta &mdash; así que un ticket puede titularse según lo que realmente se pidió, en lugar de llamarse siempre lo mismo.',

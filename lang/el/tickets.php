@@ -635,6 +635,8 @@ return [
     'jml_case_mover' => 'Μετακινούμενος: {name}',
     'jml_case_leaver' => 'Αποχωρήσας: {name}',
     'jml_case_tip' => 'Η υπόθεση Νεοεισερχομένων και αποχωρησάντων για την οποία δημιουργήθηκε αυτό το αίτημα',
+    'source_request' => 'Αίτηση: {form} #{n}',
+    'source_request_tip' => 'Η υποβολή φόρμας από την οποία δημιουργήθηκε αυτό το αίτημα',
     'address_suggest' => [
         'service_desk' => 'Service desk',
         'service_desk_of' => 'Service desk {name}',

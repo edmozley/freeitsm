@@ -635,6 +635,8 @@ return [
     'jml_case_mover' => 'Flytter: {name}',
     'jml_case_leaver' => 'Fratrådt: {name}',
     'jml_case_tip' => 'Forløbet for nyansatte og fratrådte, som denne sag blev oprettet til',
+    'source_request' => 'Anmodning: {form} #{n}',
+    'source_request_tip' => 'Den formularbesvarelse, som denne sag blev oprettet ud fra',
     'address_suggest' => [
         'service_desk' => 'Servicedesk',
         'service_desk_of' => '{name} servicedesk',

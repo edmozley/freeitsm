@@ -635,6 +635,8 @@ return [
     'jml_case_mover' => 'મૂવર: {name}',
     'jml_case_leaver' => 'લીવર: {name}',
     'jml_case_tip' => 'જે Starters & leavers કેસ માટે આ ટિકિટ બનાવાઈ હતી',
+    'source_request' => 'વિનંતી: {form} #{n}',
+    'source_request_tip' => 'જે ફોર્મ સબમિશનમાંથી આ ટિકિટ બનાવાઈ હતી',
     'address_suggest' => [
         'service_desk' => 'સર્વિસ ડેસ્ક',
         'service_desk_of' => '{name} સર્વિસ ડેસ્ક',

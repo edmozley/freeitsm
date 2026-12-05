@@ -635,6 +635,8 @@ return [
     'jml_case_mover' => 'मूव्हर: {name}',
     'jml_case_leaver' => 'लीव्हर: {name}',
     'jml_case_tip' => 'हे तिकीट ज्या स्टार्टर्स आणि लीव्हर्स केससाठी तयार केले होते',
+    'source_request' => 'विनंती: {form} #{n}',
+    'source_request_tip' => 'हे तिकीट ज्या फॉर्म सबमिशनमधून तयार केले होते',
     'address_suggest' => [
         'service_desk' => 'सर्व्हिस डेस्क',
         'service_desk_of' => '{name} सर्व्हिस डेस्क',

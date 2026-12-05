@@ -915,6 +915,7 @@ return [
         'actions_step1' => '<strong>탭 열기</strong> &mdash; 양식을 편집하고 필드 및 미리 보기 옆에 있는 <strong>다음 동작</strong>를 선택합니다.',
         'actions_step2' => '<strong>동작 추가</strong> &mdash; 원하는 구역의 <strong>추가</strong>를 누르고 수행할 동작을 고릅니다. 동작마다 고유한 설정을 묻습니다. 예를 들어 티켓 생성에서는 우선순위, 큐, 유형, 담당자를 설정할 수 있습니다.',
         'actions_step3' => '<strong>순서 정하기</strong> &mdash; 동작은 위에서 아래로 실행됩니다. 화살표로 위아래로 옮깁니다.',
+        'actions_trace' => '<strong>되돌아가는 길이 남습니다</strong> &mdash; 요청에서 생성된 티켓은 연결에 <em>요청: 양식 #N</em>을 표시하고, <em>작업 생성</em>으로 만든 작업은 링크 아래에 이를 표시합니다. 양식 권한이 있는 에이전트는 그곳에서 제출 내역을 열 수 있습니다.',
         'actions_step4' => '<strong>양식 저장</strong> &mdash; 저장하기 전에는 아무것도 적용되지 않습니다.',
         'actions_answers_title' => '답변 활용하기',
         'actions_answers_body' => '입력할 수 있는 모든 곳에 필드 레이블을 이중 중괄호로 감싸 작성하면 제출자의 답변이 들어갑니다. 양식에 <em>Device type</em>을 묻는 필드가 있다면 <code>{{submission.fields.Device type}}</code>가 그 답변이 되므로, 티켓 제목을 매번 같은 이름으로 두지 않고 실제로 요청된 내용으로 붙일 수 있습니다.',

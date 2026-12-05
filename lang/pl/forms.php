@@ -908,6 +908,7 @@ return [
         'actions_step1' => '<strong>Otwórz kartę</strong> &mdash; edytuj formularz i wybierz <strong>Co się stanie dalej</strong>, obok Pól i Podglądu.',
         'actions_step2' => '<strong>Dodaj akcję</strong> &mdash; naciśnij <strong>Dodaj</strong> w wybranej sekcji, a następnie wybierz, co ma robić. Każda akcja pyta o własne ustawienia: utworzenie zgłoszenia pozwala ustawić priorytet, kolejkę, typ i do kogo trafi.',
         'actions_step3' => '<strong>Ustaw kolejność</strong> &mdash; akcje uruchamiane są od góry do dołu. Użyj strzałek, aby przesunąć jedną w górę lub w dół.',
+        'actions_trace' => '<strong>Droga powrotna zostaje zachowana</strong> &mdash; zgłoszenie utworzone z prośby pokazuje <em>Prośba: formularz #N</em> w swoich Powiązaniach, a zadanie utworzone przez <em>Utwórz zadanie</em> pokazuje ją w Powiązaniach. Analitycy z dostępem do Formularzy mogą stamtąd otworzyć przesłany formularz.',
         'actions_step4' => '<strong>Zapisz formularz</strong> &mdash; nic nie zacznie obowiązywać, dopóki tego nie zrobisz.',
         'actions_answers_title' => 'Korzystanie z odpowiedzi',
         'actions_answers_body' => 'Wszędzie tam, gdzie możesz coś wpisać, możesz wstawić to, co ktoś odpowiedział, pisząc etykietę pola w podwójnych nawiasach klamrowych. Jeśli Twój formularz pyta o <em>Device type</em>, wtedy <code>{{submission.fields.Device type}}</code> staje się jego odpowiedzią &mdash; dzięki czemu zgłoszenie może być zatytułowane zgodnie z tym, o co faktycznie proszono, zamiast nazywać się tak samo za każdym razem.',

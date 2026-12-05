@@ -908,6 +908,7 @@ return [
         'actions_step1' => '<strong>Åpne fanen</strong> &mdash; rediger et skjema og velg <strong>Hva som skjer videre</strong>, ved siden av Felter og Forhåndsvisning.',
         'actions_step2' => '<strong>Legg til en handling</strong> &mdash; trykk <strong>Legg til</strong> på seksjonen du vil, og velg deretter hva den skal gjøre. Hver handling ber om sine egne innstillinger: å opprette en sak lar deg sette prioritet, kø, type og hvem den går til.',
         'actions_step3' => '<strong>Sett dem i rekkefølge</strong> &mdash; handlinger kjøres ovenfra og ned. Bruk pilene for å flytte en opp eller ned.',
+        'actions_trace' => '<strong>Veien tilbake tas vare på</strong> &mdash; en sak opprettet fra en bestilling viser <em>Bestilling: skjema #N</em> under sine Lenker, og en oppgave laget av <em>Opprett en oppgave</em> viser den under Koblinger. Analytikere med tilgang til Skjemaer kan åpne innsendingen derfra.',
         'actions_step4' => '<strong>Lagre skjemaet</strong> &mdash; ingenting trer i kraft før du gjør det.',
         'actions_answers_title' => 'Bruke svarene',
         'actions_answers_body' => 'Overalt hvor du kan skrive, kan du sette inn det noen svarte, ved å skrive feltetiketten i doble krøllparenteser. Hvis skjemaet ditt spør <em>Device type</em>, blir <code>{{submission.fields.Device type}}</code> til svaret deres &mdash; slik at en sak kan få tittel etter hva som faktisk ble bedt om, i stedet for å hete det samme hver gang.',

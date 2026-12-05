@@ -221,6 +221,7 @@ return [
         'links' => 'लिंक',
         'link_ticket' => 'टिकट',
         'link_change' => 'परिवर्तन',
+        'link_request' => 'अनुरोध',
         'search_tickets' => 'लिंक करने हेतु टिकट खोजें...',
         'search_changes' => 'लिंक करने हेतु परिवर्तन खोजें...',
         'replace_ticket' => 'इसके बजाय लिंक करने हेतु टिकट खोजें...',

@@ -222,6 +222,7 @@ return [
         'links' => '링크',
         'link_ticket' => '티켓',
         'link_change' => '변경',
+        'link_request' => '요청',
         'search_tickets' => '연결할 티켓 검색...',
         'search_changes' => '연결할 변경 검색...',
         'replace_ticket' => '대신 연결할 티켓 검색...',

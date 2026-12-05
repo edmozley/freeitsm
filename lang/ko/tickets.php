@@ -707,6 +707,8 @@ return [
     'jml_case_mover' => '이동자: {name}',
     'jml_case_leaver' => '퇴사자: {name}',
     'jml_case_tip' => '이 티켓이 생성된 계기인 Starters & leavers 케이스',
+    'source_request' => '요청: {form} #{n}',
+    'source_request_tip' => '이 티켓이 생성된 양식 제출 내역',
     'address_suggest' => [
         'service_desk' => '서비스 데스크',
         'service_desk_of' => '{name} 서비스 데스크',

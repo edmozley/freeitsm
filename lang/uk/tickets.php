@@ -635,6 +635,8 @@ return [
     'jml_case_mover' => 'Переведення: {name}',
     'jml_case_leaver' => 'Звільнення: {name}',
     'jml_case_tip' => 'Справа «Нові та звільнені», для якої створено цю заявку',
+    'source_request' => 'Запит: {form} #{n}',
+    'source_request_tip' => 'Відповідь на форму, з якої створено цю заявку',
     'address_suggest' => [
         'service_desk' => 'Служба підтримки',
         'service_desk_of' => 'Служба підтримки {name}',

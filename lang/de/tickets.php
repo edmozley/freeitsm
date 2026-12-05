@@ -635,6 +635,8 @@ return [
     'jml_case_mover' => 'Wechsel: {name}',
     'jml_case_leaver' => 'Austritt: {name}',
     'jml_case_tip' => 'Der Eintritts-/Austrittsfall, für den dieses Ticket angelegt wurde',
+    'source_request' => 'Anforderung: {form} #{n}',
+    'source_request_tip' => 'Die Formulareinreichung, aus der dieses Ticket erstellt wurde',
     'address_suggest' => [
         'service_desk' => 'Service Desk',
         'service_desk_of' => 'Service Desk von {name}',

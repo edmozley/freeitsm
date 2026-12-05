@@ -635,6 +635,8 @@ return [
     'jml_case_mover' => 'মুভার: {name}',
     'jml_case_leaver' => 'লিভার: {name}',
     'jml_case_tip' => 'যে স্টার্টার ও লিভার কেসের জন্য এই টিকিট তৈরি হয়েছিল',
+    'source_request' => 'অনুরোধ: {form} #{n}',
+    'source_request_tip' => 'যে ফর্ম জমা থেকে এই টিকিট তৈরি হয়েছিল',
     'address_suggest' => [
         'service_desk' => 'সার্ভিস ডেস্ক',
         'service_desk_of' => '{name} সার্ভিস ডেস্ক',

@@ -908,6 +908,7 @@ return [
         'actions_step1' => '<strong>Abra a aba</strong> &mdash; edite um formulário e escolha <strong>O que acontece a seguir</strong>, ao lado de Campos e Pré-visualização.',
         'actions_step2' => '<strong>Adicione uma ação</strong> &mdash; pressione <strong>Adicionar</strong> na seção desejada e escolha o que ela deve fazer. Cada ação pede suas próprias configurações: abrir um ticket permite definir a prioridade, a fila, o tipo e para quem ele vai.',
         'actions_step3' => '<strong>Coloque-as em ordem</strong> &mdash; as ações são executadas de cima para baixo. Use as setas para mover uma para cima ou para baixo.',
+        'actions_trace' => '<strong>O caminho de volta é mantido</strong> &mdash; um ticket aberto a partir de uma solicitação mostra <em>Solicitação: formulário #N</em> em seus Links, e uma tarefa criada por <em>Criar uma tarefa</em> a mostra em Vínculos. Analistas com acesso a Formulários podem abrir o envio a partir dali.',
         'actions_step4' => '<strong>Salve o formulário</strong> &mdash; nada tem efeito até que você faça isso.',
         'actions_answers_title' => 'Usando as respostas',
         'actions_answers_body' => 'Em qualquer lugar onde você possa digitar, é possível inserir o que alguém respondeu escrevendo o rótulo do campo entre chaves duplas. Se o seu formulário pergunta <em>Device type</em>, então <code>{{submission.fields.Device type}}</code> se torna a resposta dada &mdash; assim, um ticket pode ser nomeado de acordo com o que foi realmente pedido, em vez de ter sempre o mesmo título.',

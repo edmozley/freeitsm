@@ -908,6 +908,7 @@ return [
         'actions_step1' => '<strong>Maak die oortjie oop</strong> &mdash; wysig \'n vorm en kies <strong>Wat daarna gebeur</strong>, langs Velde en Voorskou.',
         'actions_step2' => '<strong>Voeg \'n aksie by</strong> &mdash; druk <strong>Voeg by</strong> op die afdeling wat jy wil hê, kies dan wat dit moet doen. Elke aksie vra vir sy eie instellings: om \'n kaartjie te skep laat jou die prioriteit, die tou, die tipe en aan wie dit gaan, stel.',
         'actions_step3' => '<strong>Sit hulle in volgorde</strong> &mdash; aksies loop van bo na onder. Gebruik die pyle om een op of af te skuif.',
+        'actions_trace' => '<strong>Die pad terug word behou</strong> &mdash; \'n kaartjie wat uit \'n versoek geskep is, wys <em>Versoek: vorm #N</em> onder sy Skakels, en \'n taak wat deur <em>Skep \'n taak</em> gemaak is, wys dit onder Skakels. Ontleders met Vorms kan die indiening van daar af oopmaak.',
         'actions_step4' => '<strong>Stoor die vorm</strong> &mdash; niks tree in werking totdat jy dit doen nie.',
         'actions_answers_title' => 'Die antwoorde gebruik',
         'actions_answers_body' => 'Oral waar jy kan tik, kan jy in plaas daarvan wat iemand geantwoord het, invoeg deur die veldetiket in dubbele krulhakies te skryf. As jou vorm <em>Device type</em> vra, word <code>{{submission.fields.Device type}}</code> hul antwoord &mdash; so \'n kaartjie kan na dit wat werklik gevra is, getitel word, in plaas daarvan om elke keer dieselfde ding genoem te word.',
