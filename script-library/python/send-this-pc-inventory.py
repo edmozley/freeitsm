@@ -339,15 +339,21 @@ def tidy(name, items):
     a list that names one row twice (software: name + publisher; others: external_id)."""
     sizes = {"display_name": 512, "publisher": 512, "display_version": 100, "install_date": 50, "external_id": 128,
              "drive": 10, "label": 100, "file_system": 20, "name": 255, "mac_address": 17}
-    out, seen = [], set()
+    out, seen = [], {}
     for item in items:
         item = {k: (text(v, sizes[k]) if k in sizes else v) for k, v in item.items()}
         item = {k: v for k, v in item.items() if v is not None}
         key = (item.get("display_name", "").lower(), (item.get("publisher") or "").lower()) if name == "software" \
             else item.get("external_id")
-        if not key or key in seen or (name == "software" and not item.get("display_name")):
+        if not key or (name == "software" and not item.get("display_name")):
             continue
-        seen.add(key)
+        if key in seen:
+            # One name twice - an installer bundle and the MSI inside it - is one program:
+            # the entry Programs and Features shows wins over a hidden one that came first.
+            if name == "software" and not item.get("system_component") and out[seen[key]].get("system_component"):
+                out[seen[key]] = item
+            continue
+        seen[key] = len(out)
         out.append(item)
     return out
 
