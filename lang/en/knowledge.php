@@ -797,6 +797,20 @@ return [
         'chats_empty_written'   => 'No chat has been written up yet.',
         'chats_empty_dismissed' => 'No chat has been set aside.',
         'chats_privacy'   => 'The draft may contain personal details: {found}. Articles must be general how-to only. Press OK only if these are fine to publish (a support address, say) - otherwise Cancel and edit the draft first.',
+        // Learning from web chats, stage 2: improve an existing article.
+        'chats_improve'       => 'Improve',
+        'improve_finding'     => 'Finding the articles closest to this chat...',
+        'improve_pick'        => 'Which article should this chat improve? The closest ones you can see:',
+        'improve_close'       => '{n}% close',
+        'improve_none'        => 'No article is close to this chat - use Write to make a new one.',
+        'improve_reading'     => 'Reading the chat and the article...',
+        'improve_no_change'   => 'No change suggested: {reason}',
+        'improve_unreadable'  => 'The AI did not answer in the expected form. Try again, or choose another article.',
+        'improve_before'      => 'Now (version {v})',
+        'improve_after'       => 'Proposed - you can edit it',
+        'improve_note'        => 'Save keeps the current text as version {v}, so it can be compared and restored under Versions. A published article changes straight away.',
+        'improve_privacy_seen' => 'The privacy check found: {found}. Take it out before saving, unless it belongs in the article.',
+        'improve_saved'       => 'Saved. The article is now version {v}.',
         'modal_title'     => 'Writing this up',
         'modal_reading'   => 'Reading the ticket…',
 
@@ -1063,6 +1077,7 @@ return [
         // GH #525
         // Knowledge from web chats a person answered (Ed's idea, 5 Dec 2026).
         'chat_learn_note' => 'Learning from web chats: turn on Settings -> AI -> Assistant -> Suggest articles from web chats a person answered, and the Assistant gets a From web chats tab - every chat the AI could not answer and a person did. Write turns the person\'s answer into a draft article (general how-to, never about the visitor); before it is saved, FreeITSM checks it for the visitor\'s name and email and for any email address, phone number or IP address, and asks you first if it finds one. Drafts are never published until you publish them - so the next visitor with the same question gets the answer from the AI.',
+        'chat_improve_note' => 'Improve, beside Write, is for when an article nearly answered the chat: it finds the closest articles you can see, and the AI proposes a revised version of the one you choose, using the person\'s answer - or says there is nothing to add. You edit it beside the current text and Save keeps the old text as a version you can compare and restore. The same privacy check runs first.',
         'ai_rules_note'  => 'Settings -> AI -> Rules the assistant must follow: your own rules, one per line (for example "Never suggest installing or uninstalling software"), added to every Knowledge AI answer - here and in the web chat - and winning over anything else it is told. Rules ask the AI; they cannot force it.',
         // GH #467
         'tickets_help'   => '<strong>Used in tickets</strong> &mdash; when a reply or a note links an article, or an analyst links it by hand from the ticket&rsquo;s <em>Link to&hellip;</em> menu, the article shows <em>Used in N tickets</em> under it. The number counts every ticket; the list shows the ones you may open. In a reply, the article picker offers only what the requester can read in the portal, with the full portal address.',

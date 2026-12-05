@@ -3,7 +3,7 @@
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
 /**
- * Knowledge from web chats a person answered (Ed's idea, 5 Dec 2026; stage 1).
+ * Knowledge from web chats a person answered (Ed's idea, 5 Dec 2026; stages 1 and 2).
  *
  *   FREEITSM_TEST_DATABASE=<test db> FREEITSM_TEST_URL=http://localhost/<install> php tests/knowledge-chat-learn.php
  *
@@ -15,6 +15,10 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
  *     phone numbers - in code, whatever the AI wrote - and a draft with them is not
  *     saved until confirmed; a clean draft is saved unpublished and the chat marked written;
  *   - Dismiss and Restore.
+ * Stage 2 (improve an existing article, api/knowledge/chat_improve.php): reading the AI's
+ *   answer; the closest articles; a proposal for an article that does not exist is refused
+ *   before any AI call; Save refuses an article changed meanwhile and personal details, strips
+ *   a <script>, keeps the old text as a version and marks the chat written, pointing at it.
  */
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../includes/functions.php';
@@ -46,6 +50,17 @@ ok('an IP address is found', (bool)array_filter(chatLearnPrivacyHits($conv, '<p>
 ok('a phone number is found', (bool)array_filter(chatLearnPrivacyHits($conv, '<p>Call +44 20 7946 0123 now.</p>'), fn($x) => str_contains($x, 'phone')));
 ok('a version number is not a phone number', chatLearnPrivacyHits($conv, '<p>Install version 6.0.0 or later.</p>') === []);
 
+echo "\n- reading the AI's answer (stage 2)\n";
+$pr = chatLearnParseImprove("NO_CHANGE: The person reset the account; nothing general to add.\nmore");
+ok('NO_CHANGE is read, with its reason', $pr['verdict'] === 'no_change' && $pr['reason'] === 'The person reset the account; nothing general to add.', $pr);
+$pr = chatLearnParseImprove("TITLE: Connect to the VPN from home\nCHANGE: Added the reset step.\n<p>Open the client.</p><p>Choose Reset.</p>");
+ok('an improvement is read: title, change and body', $pr['verdict'] === 'improve' && $pr['title'] === 'Connect to the VPN from home'
+    && $pr['change'] === 'Added the reset step.' && str_starts_with($pr['body_html'], '<p>Open the client.</p>'), $pr);
+$pr = chatLearnParseImprove("```html\nTITLE: X\n<p>Body</p>\n```");
+ok('...also inside a code fence, and without a CHANGE line', $pr['verdict'] === 'improve' && $pr['body_html'] === '<p>Body</p>', $pr);
+ok('anything else is unreadable - never saved', chatLearnParseImprove('Sure! Here is the article.')['verdict'] === 'unreadable');
+ok('a title with no body is unreadable', chatLearnParseImprove("TITLE: X\n")['verdict'] === 'unreadable');
+
 $admin = (int)$conn->query("SELECT id FROM analysts WHERE is_active = 1 AND is_admin = 1 ORDER BY id LIMIT 1")->fetchColumn();
 $sessDir = getenv('FREEITSM_SESS_DIR') ?: 'C:/wamp64/tmp';
 $sid = 'zzcl' . bin2hex(random_bytes(6)); $csrf = bin2hex(random_bytes(32));
@@ -66,7 +81,7 @@ foreach (['knowledge_chat_learn', 'knowledge_chat_learn_answered'] as $k) {
     $s = $conn->prepare('SELECT setting_value FROM system_settings WHERE setting_key = ?'); $s->execute([$k]); $old[$k] = $s->fetchColumn();
 }
 $tag = 'ZZCL' . strtoupper(bin2hex(random_bytes(2)));
-$made = ['channel' => 0, 'ticket' => 0, 'conv' => 0, 'article' => 0];
+$made = ['channel' => 0, 'ticket' => 0, 'conv' => 0, 'article' => 0, 'kb' => 0];
 $ids = fn(array $r) => array_column($r['chats'] ?? [], 'conversation_id');
 
 try {
@@ -106,11 +121,39 @@ try {
     ok('a clean draft is saved - unpublished', !empty($r['success']) && $pub === 0, $r);
     ok('...and the chat is marked written, pointing at it', in_array($conv, $ids($http('chat_learn.php?status=written')), true)
         && (int)$conn->query("SELECT article_id FROM webchat_learn WHERE conversation_id = $conv")->fetchColumn() === $made['article']);
+
+    echo "\n- improving an existing article (stage 2)\n";
+    $conn->prepare("INSERT INTO webchat_messages (conversation_id, sender, body) VALUES (?, 'visitor', ?), (?, 'ai', ?), (?, 'analyst', ?)")
+         ->execute([$conv, "$tag my zzvpnclient will not connect from home", $conv, 'I do not know.', $conv, 'Choose Settings, then Reset, and sign in again.']);
+    $conn->prepare("INSERT INTO knowledge_articles (title, body, author_id, is_published, version, created_datetime, modified_datetime) VALUES (?, ?, ?, 1, 1, UTC_TIMESTAMP(), UTC_TIMESTAMP())")
+         ->execute(["$tag Using the zzvpnclient from home", '<p>Open the zzvpnclient and sign in.</p>', $admin]);
+    $kb = $made['kb'] = (int)$conn->lastInsertId();
+    $r = $http('chat_improve.php?conversation_id=' . $conv);
+    ok('the closest articles include the one about it', !empty($r['success']) && in_array($kb, array_column($r['articles'] ?? [], 'id'), true), $r);
+    ok('transcript says who said what, never the visitor\'s name', str_contains(chatLearnTranscript($conn, $conv), 'Support person: Choose Settings')
+        && !str_contains(chatLearnTranscript($conn, $conv), 'Jordan'));
+    $r = $http('chat_improve.php', ['action' => 'propose', 'conversation_id' => $conv, 'article_id' => 99999999]);
+    ok('a proposal for an article that is not there is refused (before any AI call)', empty($r['success']) && ($r['error'] ?? '') === 'Article not found.', $r);
+    $save = fn(array $x) => $http('chat_improve.php', $x + ['action' => 'save', 'conversation_id' => $conv, 'article_id' => $kb, 'title' => "$tag Using the zzvpnclient from home"]);
+    $r = $save(['version' => 7, 'body_html' => '<p>Open it.</p>']);
+    ok('Save refuses when the article changed since the proposal', empty($r['success']) && str_contains($r['error'] ?? '', 'while you were looking'), $r);
+    $r = $save(['version' => 1, 'body_html' => '<p>Jordan should reset it.</p>']);
+    ok('Save refuses personal details, saying what', empty($r['success']) && !empty($r['privacy']), $r);
+    $r = $save(['version' => 1, 'body_html' => '<p>Open the zzvpnclient and sign in.</p><p>If it will not connect, choose Settings, then Reset.</p><script>alert(1)</script>']);
+    $row = $conn->query("SELECT body, version FROM knowledge_articles WHERE id = $kb")->fetch(PDO::FETCH_ASSOC);
+    ok('a clean improvement is saved as version 2', !empty($r['success']) && (int)$r['version'] === 2 && (int)$row['version'] === 2, $r);
+    ok('...with the <script> taken out', str_contains($row['body'], 'choose Settings, then Reset') && stripos($row['body'], '<script') === false, $row['body']);
+    ok('...the old text kept as version 1', (string)$conn->query("SELECT body FROM knowledge_article_versions WHERE article_id = $kb AND version = 1")->fetchColumn() === '<p>Open the zzvpnclient and sign in.</p>');
+    ok('...and the chat marked written, pointing at that article', (int)$conn->query("SELECT article_id FROM webchat_learn WHERE conversation_id = $conv")->fetchColumn() === $kb);
+    $setting('knowledge_chat_learn', '0');
+    $r = $http('chat_improve.php?conversation_id=' . $conv);
+    ok('switched off: nothing offered', empty($r['success']), $r);
 } catch (Throwable $e) {
     ok('the scenario runs: ' . $e->getMessage(), false, $e->getFile() . ':' . $e->getLine());
 } finally {
     foreach ($old as $k => $v) $setting($k, $v === false ? null : (string)$v);
-    if ($made['conv']) { $conn->exec("DELETE FROM webchat_learn WHERE conversation_id = {$made['conv']}"); $conn->exec("DELETE FROM webchat_conversations WHERE id = {$made['conv']}"); }
+    if ($made['kb']) { foreach (['knowledge_article_versions', 'knowledge_audit', 'knowledge_article_tags'] as $t) { try { $conn->exec("DELETE FROM $t WHERE article_id = {$made['kb']}"); } catch (Throwable $e) {} } $conn->exec("DELETE FROM knowledge_articles WHERE id = {$made['kb']}"); }
+    if ($made['conv']) { $conn->exec("DELETE FROM webchat_messages WHERE conversation_id = {$made['conv']}"); $conn->exec("DELETE FROM webchat_learn WHERE conversation_id = {$made['conv']}"); $conn->exec("DELETE FROM webchat_conversations WHERE id = {$made['conv']}"); }
     if ($made['article']) { foreach (['knowledge_article_tags', 'knowledge_article_versions', 'knowledge_audit'] as $t) { try { $conn->exec("DELETE FROM $t WHERE article_id = {$made['article']}"); } catch (Throwable $e) {} } $conn->exec("DELETE FROM knowledge_articles WHERE id = {$made['article']}"); }
     if ($made['ticket']) { try { $conn->exec("DELETE FROM ticket_audit WHERE ticket_id = {$made['ticket']}"); } catch (Throwable $e) {} $conn->exec("DELETE FROM tickets WHERE id = {$made['ticket']}"); }
     if ($made['channel']) $conn->exec("DELETE FROM messaging_channels WHERE id = {$made['channel']}");
