@@ -128,6 +128,13 @@ function apiUserCostCentre(PDO $conn, array $body, ?int $tenantId, ?int $current
  *
  * @param array $u  a users row selected with apiUserColumns(), including the cost centre code and name when present
  */
+/** GH #398: the other companies a person may raise requests for - those this key can see. */
+function apiUserActsFor(PDO $conn, array $apiKey, int $userId): array {
+    require_once dirname(__DIR__, 3) . '/includes/user_acts_for.php';
+    return array_values(array_map(fn($c) => ['id' => $c['id'], 'name' => $c['name'], 'is_active' => $c['is_active']],
+        array_filter(userActsFor($conn, $userId), fn($c) => apiKeyCanAccessTenant($conn, $apiKey, $c['id']))));
+}
+
 function apiSerializeUser(array $u): array {
     return [
         'id'             => (int)$u['id'],
@@ -239,6 +246,7 @@ function apiUsersGet(PDO $conn, array $apiKey, array $params, array $body): void
     }
     $data = apiSerializeUser($user);
     $data['custom_fields'] = apiUserCustomMap($conn, $user);   // GH #279
+    $data['acts_for'] = apiUserActsFor($conn, $apiKey, (int)$user['id']);   // GH #398
 
     // Ticket counts, scoped to the key's companies.
     [$scopeSql, $scopeArgs] = apiKeyTicketFilter($conn, $apiKey);
@@ -453,7 +461,18 @@ function apiUsersUpdate(PDO $conn, array $apiKey, array $params, array $body): v
     }
     // GH #279: custom fields, checked against the company they will be in.
     [$cfSent, $cfDefs, $cfValues] = apiUserCustomFields($conn, $body, $targetTenant, false);
-    if (!$updates && !$cfSent) {
+    // GH #398: "may also raise requests for" - the whole list, companies the key can reach.
+    $actsSent = array_key_exists('acts_for', $body);
+    if ($actsSent) {
+        require_once dirname(__DIR__, 3) . '/includes/user_acts_for.php';
+        if (!is_array($body['acts_for'])) apiError(422, 'invalid_field', "'acts_for' must be a list of company ids.");
+        if (!userActsForReady($conn)) apiError(409, 'not_ready', 'Run Database Verification first.');
+        foreach ($body['acts_for'] as $t) {
+            if ((int)$t <= 0 || !getTenantById($conn, (int)$t)) apiError(422, 'invalid_field', "Unknown company id in 'acts_for': " . (is_scalar($t) ? $t : '?'));
+            if (!apiKeyCanAccessTenant($conn, $apiKey, (int)$t)) apiError(403, 'forbidden', 'This API key is not scoped to every company in acts_for.');
+        }
+    }
+    if (!$updates && !$cfSent && !$actsSent) {
         apiError(422, 'missing_field', 'No fields to update.');
     }
     if ($updates) {
@@ -461,9 +480,13 @@ function apiUsersUpdate(PDO $conn, array $apiKey, array $params, array $body): v
         $conn->prepare('UPDATE users SET ' . implode(', ', $updates) . ' WHERE id = ?')->execute($args);
     }
     if ($cfSent && $cfValues) RecordFieldsService::write($conn, ActorContext::fromApiKey($apiKey), 'person', (int)$params[0], $cfDefs, $cfValues);
+    if ($actsSent) {
+        try { userActsForSet($conn, ActorContext::fromApiKey($apiKey)->actorId, (int)$params[0], array_map('intval', $body['acts_for'])); }
+        catch (ServiceError $e) { apiFailFromService($e); }
+    }
 
     $get = $conn->prepare("SELECT " . apiUserColumns($conn) . " FROM users WHERE id = ?");
     $get->execute([$params[0]]);
     $row = $get->fetch(PDO::FETCH_ASSOC);
-    apiRespond(apiSerializeUser($row) + ['custom_fields' => apiUserCustomMap($conn, $row)]);
+    apiRespond(apiSerializeUser($row) + ['custom_fields' => apiUserCustomMap($conn, $row), 'acts_for' => apiUserActsFor($conn, $apiKey, (int)$row['id'])]);
 }

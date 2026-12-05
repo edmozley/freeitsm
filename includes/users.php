@@ -306,6 +306,7 @@ const USER_DELETE_CASCADE = [
     'directory_group_members'    => 'user_id',
     'project_members'            => 'user_id',
     'ticket_participants'        => 'user_id',   // GH #432: copied on tickets' emails - goes with them
+    'user_acts_for'              => 'user_id',   // GH #398: the other companies they may raise requests for
     // No foreign key in the schema, but theirs all the same.
     'user_password_reset_tokens' => 'user_id',
     'manager_grants'             => 'manager_user_id',

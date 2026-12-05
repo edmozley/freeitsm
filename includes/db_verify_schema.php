@@ -7658,6 +7658,15 @@ return [
         'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'is_demo'          => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
+    // GH #398: "May also raise requests for" - other companies a person may raise portal
+    // requests for, besides their own. includes/user_acts_for.php.
+    'user_acts_for' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'user_id'          => 'INT NOT NULL',
+        'tenant_id'        => 'INT NOT NULL',
+        'created_by_id'    => 'INT NULL',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
     // GH #530: the Delete records bin - a snapshot of each deleted record and every row its
     // delete removed or cleared, for Restore. includes/record_delete.php.
     'record_bin' => [

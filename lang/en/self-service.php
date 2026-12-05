@@ -363,6 +363,9 @@ return [
         // the portal (System -> Companies). Their own company is first.
         'raise_with'         => 'Raise with',
         'raise_with_hint'    => 'The company that will handle this request.',
+        // GH #398: a person who may also raise requests for other companies.
+        'request_for'        => 'This request is for',
+        'request_for_hint'   => 'Your own company, unless you are raising it for another one you look after.',
         'mailbox_loading'    => 'Loading...',
         'mailbox_none'       => 'No mailboxes available',
         'mailbox_failed'     => 'Failed to load mailboxes',

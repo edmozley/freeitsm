@@ -238,6 +238,23 @@ try {
         }
     }
 
+    // GH #398: "May also raise requests for" - checked now, before anything is written,
+    // so a company the analyst cannot reach refuses the whole save rather than half of it.
+    $actsFor = null;
+    if (array_key_exists('acts_for', $data)) {
+        require_once '../../includes/user_acts_for.php';
+        if (!is_array($data['acts_for'])) { echo json_encode(['success' => false, 'error' => 'acts_for must be a list of company ids.']); exit; }
+        $actsFor = array_values(array_unique(array_filter(array_map('intval', $data['acts_for']), fn($t) => $t > 0)));
+        $reach = array_flip(getAccessibleTenantIds($conn, (int)$_SESSION['analyst_id']));
+        foreach ($actsFor as $t) {
+            if (!isset($reach[$t]) || !getTenantById($conn, $t)) {
+                echo json_encode(['success' => false, 'error' => 'You can only add companies you can work in yourself.']);
+                exit;
+            }
+        }
+        if (!userActsForReady($conn)) { echo json_encode(['success' => false, 'error' => 'Run Database Verification first: "May also raise requests for" is not there yet.']); exit; }
+    }
+
     // Is this record owned by a directory, and by WHICH KIND of directory? Both
     // halves matter: `is_managed` says somebody else maintains this person, and
     // the provider's protocol says which parts of them. An address book owns a
@@ -364,6 +381,7 @@ try {
             $conn->prepare("UPDATE users SET " . implode(', ', $sets) . " WHERE id = ?")->execute($args);
         }
         if ($cfValues) RecordFieldsService::write($conn, ActorContext::fromSession($conn), 'person', (int)$id, $cfDefs, $cfValues);   // GH #279
+        if ($actsFor !== null) userActsForSet($conn, (int)$_SESSION['analyst_id'], (int)$id, $actsFor);   // GH #398
 
         // --- CardDAV write-back -------------------------------------------
         //
@@ -426,6 +444,7 @@ try {
         $stmt->execute($vals);
         $newId = (int)$conn->lastInsertId();
         if ($cfValues) RecordFieldsService::write($conn, ActorContext::fromSession($conn), 'person', $newId, $cfDefs, $cfValues);   // GH #279
+        if ($actsFor) userActsForSet($conn, (int)$_SESSION['analyst_id'], $newId, $actsFor);   // GH #398
         echo json_encode(['success' => true, 'id' => $newId, 'message' => 'User created']);
     }
 

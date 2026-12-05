@@ -11616,6 +11616,22 @@ CREATE TABLE IF NOT EXISTS `task_boards` (
     KEY `idx_task_boards_owner` (`owner_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- GH #398: "May also raise requests for" - other companies a person may raise portal
+-- requests for, besides their own (users.tenant_id). Each ticket stays in one company.
+-- includes/user_acts_for.php
+CREATE TABLE IF NOT EXISTS `user_acts_for` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `user_id`          INT NOT NULL,
+    `tenant_id`        INT NOT NULL,
+    `created_by_id`    INT NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_user_acts_for` (`user_id`, `tenant_id`),
+    KEY `idx_user_acts_for_tenant` (`tenant_id`),
+    CONSTRAINT `fk_user_acts_for_user` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_user_acts_for_tenant` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- GH #530: the Delete records bin (System -> Maintenance -> Delete records). One row per
 -- delete: the record and every row its delete removed or cleared, as JSON in snapshot,
 -- so Restore can put it all back. snapshot is NULL once restored or purged (after

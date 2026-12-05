@@ -67,6 +67,8 @@ function personEditorRender(): void
         'company_auto'       => $m('company_auto'),
         'company_none'       => $m('company_none'),
         'company_new'        => $m('company_new'),        // GH #398
+        'acts_for_add'       => $m('acts_for_add'),       // GH #398: May also raise requests for
+        'acts_for_remove'    => $m('acts_for_remove'),
         'cost_centre_none'   => $m('cost_centre_none'),
         'location_none'      => $m('location_none'),
         'cost_centre_inactive' => $m('cost_centre_inactive'),
@@ -99,6 +101,12 @@ function personEditorRender(): void
             color: var(--text, #333);
         }
         #personEditor .pe-help { color: var(--text-muted, #666); display: block; margin-top: 4px; }
+        /* GH #398: the companies a person may also raise requests for. */
+        #personEditor .pe-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
+        #personEditor .pe-chips:empty { display: none; }
+        #personEditor .pe-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border-radius: 12px; background: var(--surface-3, #f1f3f5); color: var(--text, #333); font-size: var(--font-size-sm, 12px); }
+        #personEditor .pe-chip-x { border: none; background: none; cursor: pointer; color: var(--text-dim, #888); font-size: var(--font-size-lg, 14px); line-height: 1; padding: 0 4px; }
+        #personEditor .pe-chip-x:hover { color: var(--danger-accent, #d13438); }
         /* Manager type-ahead: searched on the server a few rows at a time,
            because on a large organisation a <select> of everyone is thousands
            of options (and was a full list download every time it opened). */
@@ -180,6 +188,15 @@ function personEditorRender(): void
                         <label for="peCompany"><?php echo htmlspecialchars($m('company')); ?></label>
                         <select id="peCompany"></select>
                         <small class="pe-help"><?php echo htmlspecialchars($m('company_help')); ?></small>
+                    </div>
+
+                    <!-- GH #398: other companies this person may raise portal requests for. Each
+                         ticket still belongs to one company - chosen on the portal's New ticket. -->
+                    <div class="form-group" id="peActsForGroup" hidden>
+                        <label for="peActsForAdd"><?php echo htmlspecialchars($m('acts_for')); ?></label>
+                        <div class="pe-chips" id="peActsForChips"></div>
+                        <select id="peActsForAdd"></select>
+                        <small class="pe-help"><?php echo htmlspecialchars($m('acts_for_help')); ?></small>
                     </div>
 
                     <!-- GH #160: the cost centre this person is charged to - one of their
@@ -291,6 +308,38 @@ function personEditorRender(): void
                 });
             }, true);
         }
+
+        // ── May also raise requests for (GH #398) ───────────────────────────
+        // Chips for the companies on the list, and a picker of the rest. Shown while
+        // there are companies to choose from and the table exists.
+        let actsFor = [], actsForShown = false;
+        function paintActsFor() {
+            const group = $('peActsForGroup');
+            const own = $('peCompany').value;
+            const on = new Set(actsFor.map(c => String(c.id)));
+            $('peActsForChips').innerHTML = actsFor.map(c => '<span class="pe-chip">' + esc(c.name)
+                + ' <button type="button" class="pe-chip-x" data-id="' + Number(c.id) + '" aria-label="' + esc(T.acts_for_remove) + '">&times;</button></span>').join('');
+            let html = '<option value="">' + esc(T.acts_for_add) + '</option>';
+            (companies || []).forEach(c => {
+                if (!c.is_active || on.has(String(c.id)) || String(c.id) === own) return;
+                html += '<option value="' + Number(c.id) + '">' + esc(c.name) + '</option>';
+            });
+            $('peActsForAdd').innerHTML = html;
+            group.hidden = !actsForShown;
+        }
+        $('peActsForAdd').addEventListener('change', e => {
+            const id = e.target.value;
+            const c = (companies || []).find(x => String(x.id) === id);
+            if (c) actsFor.push({ id: Number(c.id), name: c.name });
+            paintActsFor();
+        });
+        $('peActsForChips').addEventListener('click', e => {
+            const b = e.target.closest('.pe-chip-x');
+            if (!b) return;
+            actsFor = actsFor.filter(c => String(c.id) !== b.dataset.id);
+            paintActsFor();
+        });
+        $('peCompany').addEventListener('change', () => { if (actsForShown) paintActsFor(); });
 
         // ── Cost centre (GH #160) ───────────────────────────────────────────
         // The company the person is (or will be) in decides the list; changing
@@ -506,6 +555,9 @@ function personEditorRender(): void
                 $('peMgrClear').disabled = owned.includes('manager_id');
             }
             paintCompanies(person.tenant_id ?? null);
+            actsFor = (person.acts_for || []).map(c => ({ id: Number(c.id), name: c.name }));
+            actsForShown = !!(companies && companies.length >= 2) && (isNew || person.acts_for_ready !== false);
+            paintActsFor();
             ccCurrent = person.cost_centre_id || null;
             await paintCostCentres(false);
             locCurrent = person.location_id || null;
@@ -550,6 +602,8 @@ function personEditorRender(): void
                 if (c || id) payload.tenant_id = c || null;
             }
 
+            // GH #398: the whole list, whenever the box is in play.
+            if (actsForShown) payload.acts_for = actsFor.map(c => c.id);
             // The cost centre, whenever the box is in play (GH #160).
             if (!$('peCostCentreGroup').hidden) payload.cost_centre_id = $('peCostCentre').value || null;
             // Custom fields, whenever there are any (GH #279). An empty box is sent as

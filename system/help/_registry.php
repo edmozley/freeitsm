@@ -356,6 +356,7 @@ function getHelpTopics() {
                 ['id' => 'summary',  'label' => 'How email reaches a company'],
                 ['id' => 'references', 'label' => 'Outside reference, tax ID and ERP sync'],
                 ['id' => 'support',  'label' => 'One company supporting another'],
+                ['id' => 'acts-for', 'label' => 'One person, several companies'],   // GH #398
                 ['id' => 'lists',    'label' => 'Many companies: searching the lists'],   // GH #358
             ],
             'terms' => 'tenant msp client customer search box dropdown long list thousands switch company'

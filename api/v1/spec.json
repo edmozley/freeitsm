@@ -17152,6 +17152,12 @@
                             "in": "body",
                             "desc": "Custom fields - the shared person fields and their company's own (System -> Custom fields): an object of field key -> value; \"\" or null clears one. Unknown keys and values a field does not accept are refused (422); a required field must be given when creating",
                             "req": false
+                        },
+                        {
+                            "name": "acts_for",
+                            "in": "body",
+                            "desc": "GH #398: the whole list of other companies this person may raise portal requests for (company ids the key can reach); [] clears it. Their own company is never on it. Each ticket still belongs to the one company chosen on the portal.",
+                            "req": false
                         }
                     ],
                     "body": {

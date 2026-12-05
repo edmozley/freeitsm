@@ -43,4 +43,16 @@ return [
         'link'     => 'people/',
         'check'    => ['rows', 'users', "(job_title IS NOT NULL AND job_title <> '') OR (department IS NOT NULL AND department <> '')", 5],
     ],
+    [
+        'id'       => 'people.acts_for',   // GH #398, @pappas81
+        'module'   => 'people',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'One person, several companies',
+        'what'     => 'A person keeps their own company and can be given others they may raise requests for; on the portal they choose which company each request is for.',
+        'why'      => 'Group accounts teams and shared services raise requests for many companies without being copied into each one - and every ticket still belongs to exactly one company.',
+        'done'     => 'Somebody may raise requests for another company.',
+        'link'     => 'people/',
+        'check'    => ['rows', 'user_acts_for'],
+    ],
 ];

@@ -3005,6 +3005,11 @@ return [
             'company_none'               => 'No company (tickets go to triage)',
             // GH #398: add a company from the person editor
             'company_new' => '+ New company...',
+            // GH #398: other companies this person may raise portal requests for.
+            'acts_for'                   => 'May also raise requests for',
+            'acts_for_help'              => 'Other companies this person raises requests for. On the portal they choose which one a request is for - their own company unless they pick another. Each ticket belongs to the one company chosen.',
+            'acts_for_add'               => 'Add a company...',
+            'acts_for_remove'            => 'Remove',
             'cost_centre'                => 'Cost centre',
             'cost_centre_none'           => 'None',
             'cost_centre_inactive'       => 'inactive',

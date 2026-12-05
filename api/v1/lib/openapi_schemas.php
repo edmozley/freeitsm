@@ -9477,6 +9477,8 @@ return array (
       'type' => 'object',
       'properties' =>
       array (
+        // GH #398: other companies they may raise portal requests for - on GET /users/{id} and PATCH.
+        'acts_for' => ['type' => 'array', 'description' => 'Other companies this person may raise portal requests for, besides their own (only those the key can reach). Each ticket still belongs to one company.', 'items' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer'], 'name' => ['type' => 'string'], 'is_active' => ['type' => 'boolean']]]],
         'id' =>
         array (
           'type' => 'integer',
