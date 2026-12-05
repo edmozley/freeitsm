@@ -28,7 +28,7 @@
     <ul>
         <li><strong>A problem opens an incident</strong>, titled with the host and the problem, at the priority you map its severity to.</li>
         <li><strong>The server is linked.</strong> If a CMDB item has the same name as the Zabbix host, the ticket is linked to it - and filed in that item's company.</li>
-        <li><strong>A repeat is not a second ticket.</strong> An update to the same problem - an acknowledgement, a comment - is added to the ticket's thread.</li>
+        <li><strong>A repeat is not a second ticket.</strong> An update to the same problem - an acknowledgement, a comment - is added to the ticket's thread. That holds after the ticket is closed (it stays closed) or merged (it goes to the ticket it was merged into). Once the ticket is deleted, further alerts for that problem are only listed below.</li>
         <li><strong>A recovery resolves it.</strong> When the problem clears, a "recovered" message is added and the ticket is moved to Resolved (or whatever you choose).</li>
     </ul>
     <p>Every alert received is listed at the bottom of the Zabbix page, with what was done with it.</p>

@@ -149,6 +149,50 @@ try {
     $logged = (int)$conn->query("SELECT COUNT(*) FROM zabbix_events WHERE problem_id LIKE '$tag-%'")->fetchColumn();
     ok('every event processed is in the log the settings page shows (6)', $logged === 6, (string)$logged);
 
+    echo "\nAfter the ticket was closed, merged or deleted\n";
+    // A problem has ONE ticket: later alerts for it go there, whatever happened to it,
+    // and never raise a second one.
+    $closedStatus = (int)$conn->query("SELECT id FROM ticket_statuses WHERE is_closed = 1 ORDER BY display_order, id LIMIT 1")->fetchColumn();
+    $statusOf = function (int $id) use ($conn): int { $s = $conn->prepare("SELECT status_id FROM tickets WHERE id = ?"); $s->execute([$id]); return (int)$s->fetchColumn(); };
+    $messages = function (int $id) use ($conn): int { $s = $conn->prepare("SELECT COUNT(*) FROM emails WHERE ticket_id = ?"); $s->execute([$id]); return (int)$s->fetchColumn(); };
+    $ticketsFor = function (string $host) use ($conn): int { $s = $conn->prepare("SELECT COUNT(*) FROM tickets WHERE subject LIKE ?"); $s->execute(["[Zabbix] $host:%"]); return (int)$s->fetchColumn(); };
+    $raise = function (string $problem, string $host) use ($endpoint, $event, $token, &$tickets): int {
+        [, $r] = send($endpoint, $event($problem, ['host' => $host]) + ['token' => $token]);
+        $id = (int)($r['ticket_id'] ?? 0); if ($id) $tickets[] = $id;
+        return $id;
+    };
+
+    $p4 = $pid('closed'); $h4 = "$tag-db01";
+    $t4 = $raise($p4, $h4);
+    $conn->prepare("UPDATE tickets SET status_id = ? WHERE id = ?")->execute([$closedStatus, $t4]);
+    [$c, $r] = send($endpoint, $event($p4, ['host' => $h4, 'message' => 'Acknowledged by ZZ']) + ['token' => $token]);
+    ok('closed by hand, an acknowledgement still goes to that ticket', ($r['action'] ?? '') === 'updated' && (int)($r['ticket_id'] ?? 0) === $t4, json_encode($r));
+    ok('...which stays closed', $statusOf($t4) === $closedStatus);
+    ok('...and no second ticket is raised', $ticketsFor($h4) === 1, (string)$ticketsFor($h4));
+    [$c, $r] = send($endpoint, $event($p4, ['host' => $h4, 'event_value' => '0']) + ['token' => $token]);
+    ok('the recovery goes to it too, its status left alone', ($r['action'] ?? '') === 'resolved' && (int)($r['ticket_id'] ?? 0) === $t4 && $statusOf($t4) === $closedStatus, json_encode($r));
+    ok('...with all three messages on its thread', $messages($t4) === 3, (string)$messages($t4));
+
+    $p5 = $pid('merged'); $h5 = "$tag-app01";
+    $t5 = $raise($p5, $h5);
+    $conn->prepare("INSERT INTO tickets (ticket_number, subject, tenant_id) VALUES (?, ?, NULL)")->execute(["$tag-SURV", "[Zabbix] $tag-survivor: merged into"]);
+    $survivor = $tickets[] = (int)$conn->lastInsertId();
+    $conn->prepare("UPDATE tickets SET merged_into_id = ?, status_id = ? WHERE id = ?")->execute([$survivor, $closedStatus, $t5]);
+    [$c, $r] = send($endpoint, $event($p5, ['host' => $h5, 'message' => 'Still failing']) + ['token' => $token]);
+    ok('merged, an update goes to the ticket it was merged into', ($r['action'] ?? '') === 'updated' && (int)($r['ticket_id'] ?? 0) === $survivor, json_encode($r));
+    ok('...and no second ticket is raised', $ticketsFor($h5) === 1, (string)$ticketsFor($h5));
+    [$c, $r] = send($endpoint, $event($p5, ['host' => $h5, 'event_value' => '0']) + ['token' => $token]);
+    ok('...and the recovery resolves that one', ($r['action'] ?? '') === 'resolved' && (int)($r['ticket_id'] ?? 0) === $survivor
+       && $statusOf($survivor) === (int)zabbixDefaultResolveStatusId($conn), json_encode($r));
+
+    $p6 = $pid('deleted'); $h6 = "$tag-mail01";
+    $t6 = $raise($p6, $h6);
+    $conn->prepare("UPDATE tickets SET deleted_datetime = UTC_TIMESTAMP() WHERE id = ?")->execute([$t6]);
+    [$c, $r] = send($endpoint, $event($p6, ['host' => $h6]) + ['token' => $token]);
+    ok('deleted, a further alert is logged but raises nothing', ($r['action'] ?? '') === 'ignored' && empty($r['ticket_id']) && $ticketsFor($h6) === 1, json_encode($r));
+    [$c, $r] = send($endpoint, $event($p6, ['host' => $h6, 'event_value' => '0']) + ['token' => $token]);
+    ok('...and so is its recovery', ($r['action'] ?? '') === 'recovery_unmatched' && empty($r['ticket_id']), json_encode($r));
+
     echo "\nThe settings page's API\n";
     $dir = rtrim(ini_get('session.save_path') ?: 'c:/wamp64/tmp', '/\\');
     $csrf = bin2hex(random_bytes(32));

@@ -446,6 +446,7 @@ return [
         'zabbix_act_updated'    => 'Added to the ticket',
         'zabbix_act_resolved'   => 'Recovered',
         'zabbix_act_recovery_unmatched' => 'Recovery with no ticket',
+        'zabbix_act_ignored'    => 'Not added',
         'zabbix_act_error'      => 'Failed',
         'zabbix_recovery'       => 'recovery',
         'zabbix_test'           => 'Try it',
