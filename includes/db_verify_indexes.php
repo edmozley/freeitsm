@@ -745,6 +745,7 @@ return [
     ['project_benefits', 'ix_pben_owner', 'key', '(`owner_analyst_id`)'],
     ['task_dependencies', 'uq_tdep_pair', 'unique', '(`task_id`,`depends_on_id`)'],
     ['task_dependencies', 'ix_tdep_on', 'key', '(`depends_on_id`)'],
+    ['task_boards', 'idx_task_boards_owner', 'key', '(`owner_id`)'],
     ['task_links', 'uq_task_links', 'unique', '(`task_id`,`other_task_id`,`kind`)'],
     ['task_links', 'idx_task_links_other', 'key', '(`other_task_id`)'],
     ['project_gate_items', 'idx_pgi_stage', 'key', '(`stage_id`,`position`)'],

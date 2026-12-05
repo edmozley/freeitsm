@@ -412,6 +412,7 @@ function analystReferenceRegistry(): array {
         ['change_cmdb_objects', 'created_by_id', 'history'],  // GH #509: who linked a CI to a change
         ['ticket_knowledge_articles', 'created_by_id', 'history'],  // GH #467: who linked an article to a ticket
         ['task_links', 'created_by_id', 'history'],                 // GH #441: who linked two tasks
+        ['task_boards', 'owner_id', 'personal'],                     // GH #441: their saved boards
     ];
 }
 

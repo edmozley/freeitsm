@@ -338,6 +338,23 @@ return [
     ],
 
     // Follow-up tickets and tasks of an occurrence (GH #190 phase 3).
+    // GH #441 stage 2: saved boards.
+    'boards' => [
+        'label'          => 'Board',
+        'all'            => 'All columns',
+        'save'           => 'Save',
+        'edit'           => 'Edit',
+        'name'           => 'Board name',
+        'columns'        => 'Columns',
+        'seen_by'        => 'Seen by',
+        'vis_private'    => 'Only me',
+        'vis_team'       => 'A team',
+        'vis_public'     => 'Everyone',
+        'form_hint'      => 'The board also keeps what is filtered now: My or All tasks, the tag and the project.',
+        'saved'          => 'Board saved',
+        'failed'         => 'The board could not be saved.',
+        'delete_confirm' => 'Delete the board "{name}"? The tasks on it are not touched.',
+    ],
     // GH #441: links between tasks, each read from the task you are on.
     'links' => [
         'heading'          => 'Linked tasks',
@@ -1019,6 +1036,8 @@ return [
     ],
 
     'help' => [
+        // GH #441 stage 2
+        'boards' => '<strong>Boards</strong> (top of the left panel): set up the board you want - My or All tasks, a tag, a project - then <strong>Save</strong>, name it, tick its columns and choose who sees it (only you, a team, or everyone). Choosing a board from the list shows only its columns, with its filter; <em>All columns</em> goes back to everything. Boards are views over the same tasks: a task appears on every board whose filter and columns it fits. The board you last chose opens next time.',
         // GH #441
         'panel_task_links' => '<strong>Linked tasks</strong> (under Links): link another task as <em>Relates to</em>, <em>Waits for</em> / <em>Blocks</em>, <em>Duplicates</em> / <em>Duplicated by</em>, <em>Causes</em> / <em>Caused by</em> or <em>Cloned from</em> / <em>Cloned to</em> - each link shows on both tasks with the right word, and in both histories. A card waiting for an open task shows &#9940;; one with other links shows &#128279; and a count. <em>Waits for</em> is the same link the project plan uses. Turn on <strong>Settings &rarr; Involved &rarr; A task cannot be completed while a task it waits for is open</strong> to make it a rule rather than a warning.',
         'page_title' => 'Service Desk - Tasks Guide',

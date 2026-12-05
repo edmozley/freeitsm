@@ -72,6 +72,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         await openDetailPanel(window.TASK_EMBED_CONTEXT.taskId);
         return;
     }
+    await loadTaskBoards();   // GH #441: a saved board picks the columns and the filter
     buildBoardColumns();
     applyTagSettings();
     renderStatusLinkChip();   // discussion #388
@@ -593,6 +594,115 @@ function switchView(view) {
     saveTaskPreference('tasks_view', view);
 }
 
+// ── Saved boards (GH #441 stage 2) ─────────────────────────────────
+// A board is a name, the statuses that are its columns, and its filter (my / all, a
+// tag, a project) over the one pool of tasks. Rules: includes/tasks/boards.php.
+let taskBoards = [];
+let taskBoardTeams = [];
+let activeBoardId = window.TASK_BOARD_ID ? Number(window.TASK_BOARD_ID) : null;
+
+function activeBoard() { return taskBoards.find(b => b.id === activeBoardId) || null; }
+
+/** Loads the boards this analyst may use; the remembered one is applied (one since deleted is forgotten). */
+async function loadTaskBoards() {
+    try {
+        const d = await (await fetch(API_BASE + 'boards.php')).json();
+        if (!d.success || !d.ready) { const s = document.getElementById('boardPickSection'); if (s) s.hidden = true; return; }
+        taskBoards = d.boards || []; taskBoardTeams = d.teams || [];
+    } catch (e) { return; }
+    if (activeBoardId && !activeBoard()) activeBoardId = null;
+    fillBoardPicker();
+    if (activeBoard()) applyBoardFilter(activeBoard());
+}
+
+function fillBoardPicker() {
+    const sel = document.getElementById('boardPicker');
+    if (!sel) return;
+    sel.innerHTML = `<option value="">${esc(window.t('tasks.boards.all'))}</option>` + taskBoards.map(b =>
+        `<option value="${Number(b.id)}">${esc(b.name)}${b.mine ? '' : ' (' + esc(b.owner_name || '') + ')'}</option>`).join('');
+    sel.value = activeBoardId ? String(activeBoardId) : '';
+    const b = activeBoard();
+    document.getElementById('boardEditBtn').hidden = !(b && b.mine);
+    document.getElementById('boardDeleteBtn').hidden = !(b && b.mine);
+}
+
+/** The board's filter goes into the same controls a person would set by hand. */
+function applyBoardFilter(b) {
+    currentFilter = b.config.filter === 'all' ? 'all' : 'my';
+    currentFilterTeamId = null; currentFilterAnalystId = null;
+    document.querySelectorAll('.filter-btn').forEach(x => x.classList.toggle('active', x.dataset.filter === currentFilter));
+    currentTagFilter = b.config.tag || '';
+    currentProjectFilter = b.config.project || '';
+    const tf = document.getElementById('tagFilter'); if (tf) tf.value = currentTagFilter;
+    const pf = document.getElementById('projectFilter'); if (pf) pf.value = currentProjectFilter;
+}
+
+/** Choose a board (or "" for every column); remembered for next time. */
+function chooseBoard(id) {
+    activeBoardId = id ? Number(id) : null;
+    saveTaskPreference('tasks_board_id', activeBoardId ? String(activeBoardId) : '');
+    fillBoardPicker();
+    const b = activeBoard();
+    if (b) applyBoardFilter(b);
+    buildBoardColumns();
+    loadTasks();
+}
+
+/** Save (a new board from what is on screen now) or Edit (the chosen one). */
+function openBoardForm(edit) {
+    const b = edit ? activeBoard() : null;
+    const form = document.getElementById('boardForm');
+    form.dataset.id = b ? String(b.id) : '';
+    document.getElementById('boardFormName').value = b ? b.name : '';
+    const onBoard = new Set([...document.querySelectorAll('#boardView .board-column')].map(c => c.dataset.status));
+    document.getElementById('boardFormColumns').innerHTML = (statusList || []).map(s => {
+        const on = b ? b.config.statuses.includes(Number(s.id)) : onBoard.has(s.name);
+        return `<label class="sidebar-check"><input type="checkbox" value="${Number(s.id)}"${on ? ' checked' : ''}> ${esc(s.name)}</label>`;
+    }).join('');
+    const vis = document.getElementById('boardFormVisibility');
+    vis.value = b ? b.visibility : 'private';
+    const team = document.getElementById('boardFormTeam');
+    team.innerHTML = taskBoardTeams.map(t => `<option value="${Number(t.id)}">${esc(t.name)}</option>`).join('');
+    if (b && b.team_id) team.value = String(b.team_id);
+    team.hidden = vis.value !== 'team';
+    vis.querySelector('option[value="team"]').disabled = !taskBoardTeams.length;
+    form.hidden = false;
+    document.getElementById('boardFormName').focus();
+}
+
+async function saveBoardForm() {
+    const form = document.getElementById('boardForm');
+    const body = {
+        action: 'save', id: form.dataset.id ? Number(form.dataset.id) : null,
+        name: document.getElementById('boardFormName').value,
+        visibility: document.getElementById('boardFormVisibility').value,
+        team_id: Number(document.getElementById('boardFormTeam').value) || null,
+        // The filter is what is on screen now: my / all, the tag, the project.
+        config: { statuses: [...document.querySelectorAll('#boardFormColumns input:checked')].map(i => Number(i.value)),
+                  filter: currentFilter === 'all' ? 'all' : 'my', tag: currentTagFilter || '', project: currentProjectFilter || '' }
+    };
+    try {
+        const d = await (await fetch(API_BASE + 'boards.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
+        if (!d.success) { showToast(d.error || window.t('tasks.boards.failed'), 'error'); return; }
+        taskBoards = d.boards || [];
+        form.hidden = true;
+        showToast(window.t('tasks.boards.saved'), 'success');
+        chooseBoard(d.id || body.id);
+    } catch (e) { showToast(window.t('tasks.boards.failed'), 'error'); }
+}
+
+async function deleteBoard() {
+    const b = activeBoard();
+    if (!b) return;
+    if (!(await showConfirm({ title: window.t('common.delete'), message: window.t('tasks.boards.delete_confirm', { name: b.name }), okLabel: window.t('common.delete'), okClass: 'danger' }))) return;
+    try {
+        const d = await (await fetch(API_BASE + 'boards.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'delete', id: b.id }) })).json();
+        if (!d.success) { showToast(d.error || window.t('tasks.boards.failed'), 'error'); return; }
+        taskBoards = d.boards || [];
+        chooseBoard('');
+    } catch (e) { showToast(window.t('tasks.boards.failed'), 'error'); }
+}
+
 // ── Board Rendering ────────────────────────────────────────────────
 
 // Fallback if the statuses API is unreachable
@@ -611,7 +721,10 @@ function buildBoardColumns() {
     // what is hidden) rather than removing it, so a card can still be dragged to Done.
     const all = statusList.length ? statusList : DEFAULT_STATUSES;
     // GH #460: ...unless the setting drops them, for boards where they cost the open work its width.
-    const cols = hideDoneDropsColumns() ? all.filter(s => !Number(s.is_closed)) : all;
+    let cols = hideDoneDropsColumns() ? all.filter(s => !Number(s.is_closed)) : all;
+    // GH #441: a saved board shows only its own columns.
+    const saved = activeBoard();
+    if (saved && saved.config.statuses.length) cols = cols.filter(s => saved.config.statuses.includes(Number(s.id)));
     board.innerHTML = '';
     cols.forEach(s => {
         const col = document.createElement('div');

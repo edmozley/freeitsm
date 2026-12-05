@@ -11599,6 +11599,23 @@ CREATE TABLE IF NOT EXISTS `task_dependencies` (
     CONSTRAINT `fk_tdep_on` FOREIGN KEY (`depends_on_id`) REFERENCES `tasks` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- GH #441 stage 2: saved task boards - a name, the statuses that are its columns and
+-- its filter (config JSON: statuses [ids], filter my|all, tag id, project ''|none|id),
+-- seen by its owner, a team or everyone (visibility private | team | public). Like a
+-- saved view it holds no data, so it needs no company.
+CREATE TABLE IF NOT EXISTS `task_boards` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `name`             VARCHAR(100) NOT NULL,
+    `owner_id`         INT NOT NULL,
+    `visibility`       VARCHAR(10) NOT NULL DEFAULT 'private',
+    `team_id`          INT NULL,
+    `config`           TEXT NOT NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_task_boards_owner` (`owner_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- GH #441: links between tasks - kind relates | duplicates | clones | causes, read
 -- from both ends (task_id "duplicates" other_task_id; the other end "is duplicated
 -- by"). "Waits for / blocks" stays in task_dependencies, "parent / child" is subtasks.

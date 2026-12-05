@@ -580,4 +580,16 @@ return [
         'link'     => 'tasks/',
         'check'    => ['rows', 'task_links'],
     ],
+    [
+        'id'       => 'tasks.boards',   // GH #441
+        'module'   => 'tasks',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'Several task boards',
+        'what'     => 'Save the board you have set up - its columns, My or All tasks, a tag, a project - under a name, for yourself, a team or everyone, and switch between boards from the left panel.',
+        'why'      => 'Quick status-only work and data-heavy work no longer share one crowded board, without splitting the tasks themselves.',
+        'done'     => 'A task board has been saved.',
+        'link'     => 'tasks/',
+        'check'    => ['rows', 'task_boards'],
+    ],
 ];

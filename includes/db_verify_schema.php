@@ -7658,6 +7658,17 @@ return [
         'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'is_demo'          => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
+    // GH #441 stage 2: saved boards - a name, which statuses are its columns, and its filter.
+    'task_boards' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'name'             => 'VARCHAR(100) NOT NULL',
+        'owner_id'         => 'INT NOT NULL',
+        'visibility'       => "VARCHAR(10) NOT NULL DEFAULT 'private'",
+        'team_id'          => 'INT NULL',
+        'config'           => 'TEXT NOT NULL',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'updated_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
     // GH #441: links between tasks - relates to, duplicates, cloned from, causes.
     // "Waits for / blocks" is task_dependencies above, "parent / child" is subtasks.
     'task_links' => [
