@@ -2946,6 +2946,10 @@ return array (
             '$ref' => '#/components/schemas/ChangeLinkedProblem',
           ),
         ),
+        // GH #509
+        'configuration_items' => ['type' => 'array', 'description' => 'The CMDB objects this change works on. What else they could affect: GET /changes/{id}/configuration-items.', 'items' => ['type' => 'object', 'properties' => [
+          'id' => ['type' => 'integer'], 'name' => ['type' => 'string'], 'class_name' => ['type' => 'string', 'nullable' => true],
+        ]]],
       ),
     ),
     'ChangeLinkedProblem' => 

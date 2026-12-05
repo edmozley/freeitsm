@@ -15,7 +15,7 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
  *     one with a window that does not overlap is not;
  *   - the CI page lists the changes it is linked to;
  *   - unlinking, deleting the change and deleting the CI leave no links behind;
- *   - the REST routes exist.
+ *   - the REST API links, unlinks and lists, with a throwaway key it removes.
  *
  * @wiki Change-Management-Developer-Guide
  */
@@ -60,7 +60,7 @@ $http = function (string $path, ?array $post = null) use ($url, $sid, $csrf): ar
     return json_decode((string)curl_exec($ch), true) ?: [];
 };
 
-$classId = 0; $made = []; $allCis = []; $changes = [];
+$classId = 0; $made = []; $allCis = []; $changes = []; $keyId = 0;
 try {
     $conn->prepare("INSERT INTO cmdb_classes (class_key, name, is_active) VALUES (?, 'ZZ509 Kit', 1)")->execute(['zz509_' . bin2hex(random_bytes(3))]);
     $classId = (int)$conn->lastInsertId();
@@ -106,6 +106,39 @@ try {
     $none = $http('cmdb/get_object_changes.php?id=' . $far);
     ok('...and a CI with none lists none', ($none['success'] ?? false) && ($none['changes'] ?? null) === [], json_encode($none));
 
+    // The REST API, with a throwaway key that can read and update changes.
+    $key = 'fitsm_' . bin2hex(random_bytes(24));
+    $conn->prepare('INSERT INTO api_keys (name, key_prefix, key_hash, analyst_id, permissions, company_ids, created_datetime) VALUES (?, ?, ?, ?, ?, NULL, UTC_TIMESTAMP())')
+         ->execute(['ZZ509 key', substr($key, 0, 12), hash('sha256', $key), $admin, json_encode(['changes' => ['read', 'update'], 'cmdb_objects' => ['read']])]);
+    $keyId = (int)$conn->lastInsertId();
+    $rest = function (string $method, string $path, ?array $body = null) use ($url, $key): array {
+        $ch = curl_init("$url/api/v1/index.php?path=" . rawurlencode($path));
+        $o = [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 60, CURLOPT_CUSTOMREQUEST => $method,
+              CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $key, 'Content-Type: application/json']];
+        if ($body !== null) $o[CURLOPT_POSTFIELDS] = json_encode($body);
+        curl_setopt_array($ch, $o);
+        $raw = (string)curl_exec($ch);
+        return [(int)curl_getinfo($ch, CURLINFO_HTTP_CODE), json_decode($raw, true) ?: ['raw' => substr($raw, 0, 300)]];
+    };
+    [$st, $j] = $rest('GET', "/changes/$a/configuration-items");
+    ok('REST: GET .../configuration-items gives the CIs, could_affect and overlapping changes', $st === 200
+        && array_column($j['data']['configuration_items'] ?? [], 'name') === ['ZZ509-SRV']
+        && in_array($app, array_map('intval', array_column($j['data']['could_affect'] ?? [], 'id')), true)
+        && in_array($b, array_map('intval', array_column($j['data']['overlapping_changes'] ?? [], 'id')), true), json_encode($j));
+    [$st, $j] = $rest('POST', "/changes/$a/configuration-items", ['cmdb_object_id' => $far]);
+    [$st2] = $rest('POST', "/changes/$a/configuration-items", ['cmdb_object_id' => $far]);
+    ok('REST: POST links (201), twice is 409', $st === 201 && ($j['data']['linked'] ?? false) === true && $st2 === 409, "$st $st2 " . json_encode($j));
+    [$st, $j] = $rest('GET', "/changes/$a");
+    ok('REST: GET /changes/{id} carries configuration_items', $st === 200 && array_column($j['data']['configuration_items'] ?? [], 'name') === ['ZZ509-ELSEWHERE', 'ZZ509-SRV'], json_encode($j['data']['configuration_items'] ?? $j));
+    [$st] = $rest('DELETE', "/changes/$a/configuration-items/$far");
+    [$st2] = $rest('DELETE', "/changes/$a/configuration-items/$far");
+    ok('REST: DELETE unlinks, then 404', $st === 200 && $st2 === 404, "$st $st2");
+    [$st, $j] = $rest('GET', "/cmdb/objects/$srv/changes");
+    ok('REST: GET /cmdb/objects/{id}/changes is a plain list of its changes', $st === 200 && array_is_list($j['data'] ?? null)
+        && !array_diff([$a, $b, $c], array_map('intval', array_column($j['data'], 'id'))), json_encode($j));
+    [$st, $j] = $rest('GET', "/cmdb/objects/$srv/history");
+    ok('REST: GET /cmdb/objects/{id}/history is a plain list too (not data.data)', $st === 200 && array_is_list($j['data'] ?? null) && isset($j['data'][0]['kind']), json_encode(array_slice($j['data'] ?? [], 0, 1)));
+
     $r = $http('change-management/change_cis.php', ['change_id' => $a, 'cmdb_object_id' => $srv, 'action' => 'unlink']);
     ok('unlinking removes it', !empty($r['success']) && ($r['cis'] ?? null) === [] && ($r['affected'] ?? null) === [], json_encode($r));
 
@@ -116,9 +149,6 @@ try {
     $made = array_values(array_diff($made, [$srv]));
     ok('deleting a CI removes its links', (int)$conn->query("SELECT COUNT(*) FROM change_cmdb_objects WHERE cmdb_object_id = $srv")->fetchColumn() === 0);
 
-    $routes = file_get_contents(__DIR__ . '/../api/v1/lib/routes.php');
-    ok('the REST routes are there', str_contains($routes, "'apiChangeCisList'") && str_contains($routes, "'apiChangeCisLink'")
-        && str_contains($routes, "'apiChangeCisUnlink'") && str_contains($routes, "'apiCmdbObjectChanges'"));
 } catch (Throwable $e) {
     ok('the scenario runs: ' . $e->getMessage(), false, $e->getFile() . ':' . $e->getLine());
 } finally {
@@ -126,6 +156,7 @@ try {
     foreach (array_merge($changes, [$b ?? 0]) as $id) { if ($id) $conn->exec("DELETE FROM change_audit WHERE change_id = " . (int)$id); }
     foreach (array_reverse($made) as $id) { try { CmdbService::deleteObject($conn, $ctx, $id); } catch (Throwable $e) {} }
     if ($allCis) $conn->exec("DELETE FROM cmdb_object_history WHERE object_id IN (" . implode(',', array_map('intval', $allCis)) . ")");
+    if ($keyId) { $conn->exec("DELETE FROM api_keys WHERE id = $keyId"); }
     if ($classId) $conn->prepare("DELETE FROM cmdb_classes WHERE id = ?")->execute([$classId]);
     @unlink("$sessDir/sess_$sid");
     ok('everything it made is gone again', (int)$conn->query("SELECT COUNT(*) FROM cmdb_objects WHERE name LIKE 'ZZ509%'")->fetchColumn() === 0

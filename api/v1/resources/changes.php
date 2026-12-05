@@ -400,6 +400,17 @@ function apiChangesGet(PDO $conn, array $apiKey, array $params, array $body): vo
         }, $pr->fetchAll(PDO::FETCH_ASSOC));
     } catch (Exception $e) { /* problems module absent */ }
 
+    // GH #509: the configuration items it works on (the full picture - what else they could
+    // affect, overlapping changes - is GET /changes/{id}/configuration-items).
+    $change['configuration_items'] = [];
+    if (ChangesService::ciLinksReady($conn)) {
+        $ci = $conn->prepare("SELECT o.id, o.name, c.name AS class_name FROM change_cmdb_objects l
+                                JOIN cmdb_objects o ON o.id = l.cmdb_object_id JOIN cmdb_classes c ON c.id = o.class_id
+                               WHERE l.change_id = ? ORDER BY o.name");
+        $ci->execute([(int)$params[0]]);
+        $change['configuration_items'] = array_map(fn($r) => ['id' => (int)$r['id'], 'name' => $r['name'], 'class_name' => $r['class_name']], $ci->fetchAll(PDO::FETCH_ASSOC));
+    }
+
     apiRespond($change);
 }
 
