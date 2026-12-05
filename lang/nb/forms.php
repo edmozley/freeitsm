@@ -827,6 +827,16 @@ return [
         'csv_yes' => 'Ja',
         'csv_no' => 'Nei',
     ],
+    'svc' => [
+        'method_ldap' => 'Active Directory',
+        'method_workflow' => 'Arbeidsflyt',
+        'method_ldap_hint' => 'FreeITSM legger til og fjerner personer selv, i Active Directory over LDAPS eller StartTLS. Importer grupper og Endre gruppemedlemskap må være slått på for tilkoblingen (System -> Autentisering). En gruppe som synkroniseres til Entra, følger etter ved neste synkronisering.',
+        'method_workflow_hint' => 'For alle andre systemer: FreeITSM utløser arbeidsflytutløseren "Access change approved". En arbeidsflyt sender den videre - for eksempel med Send en webhook - og det andre systemet rapporterer tilbake gjennom REST-API-et (POST /access-changes/{id}/result). Inntil da vises endringen som ventende.',
+        'pick_ldap_group' => 'Velg Active Directory-gruppen',
+        'f_label_ph_workflow' => 'f.eks. finance-share i Okta',
+        'w_ldap_writes_off' => 'Endre gruppemedlemskap er slått av for tilkoblingen {name}, så endringer vil mislykkes til en administrator slår det på under System -> Autentisering.',
+        'w_synced_use_ldap' => 'Denne gruppen synkroniseres fra lokal Active Directory, så Entra kan ikke endre den. Velg Active Directory og den samme gruppen slik den er importert fra AD-tilkoblingen din - synkroniseringen tar så med seg endringen til Entra.',
+    ],
     'settings' => [
         'page_title' => 'Servicedesk - Skjemainnstillinger',
         'tab_layout' => 'Utseende',

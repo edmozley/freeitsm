@@ -827,6 +827,16 @@ return [
         'csv_yes' => 'അതെ',
         'csv_no' => 'അല്ല',
     ],
+    'svc' => [
+        'method_ldap' => 'Active Directory',
+        'method_workflow' => 'വർക്ക്ഫ്ലോ',
+        'method_ldap_hint' => 'FreeITSM സ്വയം LDAPS അല്ലെങ്കിൽ StartTLS വഴി Active Directory-യിൽ ആളുകളെ ചേർക്കുകയും നീക്കം ചെയ്യുകയും ചെയ്യുന്നു. Connection-ന് Groups ഇംപോർട്ട് ചെയ്യുക, Group membership മാറ്റുക എന്നിവ ഓണായിരിക്കണം (System -> Authentication). Entra-യിലേക്ക് sync ചെയ്യുന്ന group അടുത്ത sync-ൽ മാറ്റം പിന്തുടരും.',
+        'method_workflow_hint' => 'മറ്റേതൊരു സിസ്റ്റത്തിനും: FreeITSM വർക്ക്ഫ്ലോ trigger "Access change approved" പ്രവർത്തിപ്പിക്കുന്നു. ഒരു വർക്ക്ഫ്ലോ അത് മുന്നോട്ട് അയയ്ക്കുന്നു - ഉദാഹരണത്തിന് Send a webhook ഉപയോഗിച്ച് - മറ്റേ സിസ്റ്റം REST API വഴി ഫലം അറിയിക്കുന്നു (POST /access-changes/{id}/result). അതുവരെ മാറ്റം കാത്തിരിക്കുന്നതായി കാണിക്കും.',
+        'pick_ldap_group' => 'Active Directory group തിരഞ്ഞെടുക്കുക',
+        'f_label_ph_workflow' => 'ഉദാ. Okta-യിലെ finance-share',
+        'w_ldap_writes_off' => '{name} connection-ന് Group membership മാറ്റുക ഓഫാണ്, അതിനാൽ ഒരു അഡ്മിനിസ്ട്രേറ്റർ System -> Authentication-ൽ അത് ഓണാക്കുന്നതുവരെ മാറ്റങ്ങൾ പരാജയപ്പെടും.',
+        'w_synced_use_ldap' => 'ഈ group on-premises Active Directory-യിൽ നിന്ന് sync ചെയ്യുന്നതാണ്, അതിനാൽ Entra-യ്ക്ക് അത് മാറ്റാനാകില്ല. Active Directory-യും നിങ്ങളുടെ AD connection-ൽ നിന്ന് ഇംപോർട്ട് ചെയ്ത അതേ group-ഉം തിരഞ്ഞെടുക്കുക - തുടർന്ന് sync മാറ്റം Entra-യിലെത്തിക്കും.',
+    ],
     'settings' => [
         'page_title' => 'സർവീസ് ഡെസ്ക് - ഫോംസ് ക്രമീകരണങ്ങൾ',
         'tab_layout' => 'ലേഔട്ട്',

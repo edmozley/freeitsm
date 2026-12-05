@@ -827,6 +827,16 @@ return [
         'csv_yes' => 'হ্যাঁ',
         'csv_no' => 'না',
     ],
+    'svc' => [
+        'method_ldap' => 'Active Directory',
+        'method_workflow' => 'ওয়ার্কফ্লো',
+        'method_ldap_hint' => 'FreeITSM নিজেই LDAPS বা StartTLS-এর মাধ্যমে Active Directory-তে লোক যোগ করে ও সরায়। সংযোগটির জন্য গ্রুপ ইমপোর্ট ও গ্রুপ সদস্যপদ পরিবর্তন চালু থাকতে হবে (System -> Authentication)। Entra-তে সিঙ্ক হওয়া গ্রুপ পরের সিঙ্কে অনুসরণ করে।',
+        'method_workflow_hint' => 'অন্য যেকোনো সিস্টেমের জন্য: FreeITSM ওয়ার্কফ্লো ট্রিগার "Access change approved" চালু করে। একটি ওয়ার্কফ্লো এটি এগিয়ে পাঠায় - যেমন ওয়েবহুক পাঠান দিয়ে - এবং অন্য সিস্টেমটি REST API-এর মাধ্যমে ফলাফল জানায় (POST /access-changes/{id}/result)। ততক্ষণ পরিবর্তনটি অপেক্ষমাণ হিসেবে দেখায়।',
+        'pick_ldap_group' => 'Active Directory গ্রুপ বেছে নিন',
+        'f_label_ph_workflow' => 'যেমন Okta-তে finance-share',
+        'w_ldap_writes_off' => '{name} সংযোগের জন্য গ্রুপ সদস্যপদ পরিবর্তন বন্ধ আছে, তাই একজন অ্যাডমিনিস্ট্রেটর System -> Authentication-এ এটি চালু না করা পর্যন্ত পরিবর্তনগুলো ব্যর্থ হবে।',
+        'w_synced_use_ldap' => 'এই গ্রুপটি অন-প্রিমিসেস Active Directory থেকে সিঙ্ক হয়, তাই Entra এটি পরিবর্তন করতে পারে না। Active Directory এবং আপনার AD সংযোগ থেকে ইমপোর্ট করা একই গ্রুপটি বেছে নিন - তারপর সিঙ্ক পরিবর্তনটি Entra-তে নিয়ে যায়।',
+    ],
     'settings' => [
         'page_title' => 'সার্ভিস ডেস্ক - ফর্ম সেটিংস',
         'tab_layout' => 'লেআউট',

@@ -827,6 +827,16 @@ return [
         'csv_yes' => 'Ya',
         'csv_no' => 'Tidak',
     ],
+    'svc' => [
+        'method_ldap' => 'Active Directory',
+        'method_workflow' => 'Aliran kerja',
+        'method_ldap_hint' => 'FreeITSM menambah dan mengeluarkan orang sendiri, dalam Active Directory melalui LDAPS atau StartTLS. Import kumpulan dan Tukar keahlian kumpulan mesti dihidupkan untuk sambungan itu (Sistem -> Pengesahan). Kumpulan yang disegerakkan ke Entra akan menyusul pada penyegerakan seterusnya.',
+        'method_workflow_hint' => 'Untuk sebarang sistem lain: FreeITSM mencetuskan pencetus aliran kerja "Access change approved". Aliran kerja menghantarnya ke hadapan - dengan Hantar webhook, contohnya - dan sistem lain melaporkan semula melalui REST API (POST /access-changes/{id}/result). Sehingga itu, perubahan ditunjukkan sebagai menunggu.',
+        'pick_ldap_group' => 'Pilih kumpulan Active Directory',
+        'f_label_ph_workflow' => 'cth. finance-share dalam Okta',
+        'w_ldap_writes_off' => 'Tukar keahlian kumpulan dimatikan untuk sambungan {name}, jadi perubahan akan gagal sehingga pentadbir menghidupkannya di bawah Sistem -> Pengesahan.',
+        'w_synced_use_ldap' => 'Kumpulan ini disegerakkan daripada Active Directory di premis, jadi Entra tidak boleh mengubahnya. Pilih Active Directory dan kumpulan yang sama seperti yang diimport daripada sambungan AD anda - penyegerakan kemudian membawa perubahan itu ke Entra.',
+    ],
     'settings' => [
         'page_title' => 'Service Desk - Tetapan Borang',
         'tab_layout' => 'Susun Atur',

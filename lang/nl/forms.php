@@ -827,6 +827,16 @@ return [
         'csv_yes' => 'Ja',
         'csv_no' => 'Nee',
     ],
+    'svc' => [
+        'method_ldap' => 'Active Directory',
+        'method_workflow' => 'Workflow',
+        'method_ldap_hint' => 'FreeITSM voegt zelf mensen toe en verwijdert ze, in Active Directory via LDAPS of StartTLS. Groepen importeren en Groepslidmaatschap wijzigen moeten aan staan voor de verbinding (Systeem -> Authenticatie). Een groep die naar Entra wordt gesynchroniseerd, volgt bij de volgende synchronisatie.',
+        'method_workflow_hint' => 'Voor elk ander systeem: FreeITSM activeert de workflowtrigger "Access change approved". Een workflow stuurt die door - met Een webhook verzenden, bijvoorbeeld - en het andere systeem meldt het resultaat terug via de REST API (POST /access-changes/{id}/result). Tot die tijd staat de wijziging als wachtend.',
+        'pick_ldap_group' => 'Kies de Active Directory-groep',
+        'f_label_ph_workflow' => 'bijv. finance-share in Okta',
+        'w_ldap_writes_off' => 'Groepslidmaatschap wijzigen staat uit voor de verbinding {name}, dus wijzigingen mislukken totdat een beheerder het aanzet onder Systeem -> Authenticatie.',
+        'w_synced_use_ldap' => 'Deze groep wordt gesynchroniseerd vanuit on-premises Active Directory, dus Entra kan hem niet wijzigen. Kies Active Directory en dezelfde groep zoals geïmporteerd via je AD-verbinding - de synchronisatie brengt de wijziging daarna naar Entra.',
+    ],
     'settings' => [
         'page_title' => 'Service Desk - Formulierinstellingen',
         'tab_layout' => 'Lay-out',

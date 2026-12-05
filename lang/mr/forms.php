@@ -827,6 +827,16 @@ return [
         'csv_yes' => 'होय',
         'csv_no' => 'नाही',
     ],
+    'svc' => [
+        'method_ldap' => 'Active Directory',
+        'method_workflow' => 'वर्कफ्लो',
+        'method_ldap_hint' => 'FreeITSM स्वतःच LDAPS किंवा StartTLS द्वारे Active Directory मध्ये लोकांना जोडते आणि काढते. कनेक्शनसाठी गट आयात करा आणि गट सदस्यत्व बदला चालू असणे आवश्यक आहे (सिस्टम -> Authentication). Entra सोबत सिंक होणारा गट पुढील सिंकमध्ये बदल स्वीकारतो.',
+        'method_workflow_hint' => 'इतर कोणत्याही सिस्टमसाठी: FreeITSM वर्कफ्लो ट्रिगर "Access change approved" चालवते. एक वर्कफ्लो तो पुढे पाठवतो - उदाहरणार्थ वेबहूक पाठवा वापरून - आणि दुसरी सिस्टम REST API द्वारे निकाल कळवते (POST /access-changes/{id}/result). तोपर्यंत बदल प्रतीक्षेत असल्याचे दिसते.',
+        'pick_ldap_group' => 'Active Directory गट निवडा',
+        'f_label_ph_workflow' => 'उदा. Okta मधील finance-share',
+        'w_ldap_writes_off' => '{name} कनेक्शनसाठी गट सदस्यत्व बदला बंद आहे, त्यामुळे प्रशासक सिस्टम -> Authentication अंतर्गत ते चालू करेपर्यंत बदल अयशस्वी होतील.',
+        'w_synced_use_ldap' => 'हा गट ऑन-प्रिमायसेस Active Directory मधून सिंक होतो, त्यामुळे Entra तो बदलू शकत नाही. Active Directory आणि तुमच्या AD कनेक्शनमधून आयात केलेला तोच गट निवडा - त्यानंतर सिंक तो बदल Entra पर्यंत पोहोचवतो.',
+    ],
     'settings' => [
         'page_title' => 'सर्व्हिस डेस्क - फॉर्म सेटिंग्ज',
         'tab_layout' => 'मांडणी',

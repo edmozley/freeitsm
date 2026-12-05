@@ -827,6 +827,16 @@ return [
         'csv_yes' => 'Ja',
         'csv_no' => 'Nee',
     ],
+    'svc' => [
+        'method_ldap' => 'Active Directory',
+        'method_workflow' => 'Werkvloei',
+        'method_ldap_hint' => 'FreeITSM voeg mense self by en verwyder hulle, in Active Directory oor LDAPS of StartTLS. Voer groepe in en Verander groeplidmaatskap moet vir die verbinding aan wees (Stelsel -> Verifikasie). \'n Groep wat met Entra gesinchroniseer word, volg met die volgende sinchronisasie.',
+        'method_workflow_hint' => 'Vir enige ander stelsel: FreeITSM aktiveer die werkvloei-sneller "Access change approved". \'n Werkvloei stuur dit aan - met Stuur \'n webhaak, byvoorbeeld - en die ander stelsel rapporteer terug deur die REST API (POST /access-changes/{id}/result). Tot dan wys die verandering as wagtend.',
+        'pick_ldap_group' => 'Kies die Active Directory-groep',
+        'f_label_ph_workflow' => 'bv. finance-share in Okta',
+        'w_ldap_writes_off' => 'Verander groeplidmaatskap is af vir die {name}-verbinding, dus sal veranderinge misluk totdat \'n administrateur dit onder Stelsel -> Verifikasie aanskakel.',
+        'w_synced_use_ldap' => 'Hierdie groep word vanaf plaaslike Active Directory gesinchroniseer, dus kan Entra dit nie verander nie. Kies Active Directory en dieselfde groep soos ingevoer vanaf jou AD-verbinding - die sinchronisasie dra die verandering dan na Entra oor.',
+    ],
     'settings' => [
         'page_title' => 'Diensbalie - Vorm-instellings',
         'tab_layout' => 'Uitleg',

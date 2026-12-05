@@ -827,6 +827,16 @@ return [
         'csv_yes' => 'હા',
         'csv_no' => 'ના',
     ],
+    'svc' => [
+        'method_ldap' => 'Active Directory',
+        'method_workflow' => 'વર્કફ્લો',
+        'method_ldap_hint' => 'FreeITSM પોતે જ LDAPS અથવા StartTLS દ્વારા Active Directory માં લોકોને ઉમેરે અને દૂર કરે છે. કનેક્શન માટે ગ્રુપ ઇમ્પોર્ટ અને ગ્રુપ સભ્યપદ બદલો ચાલુ હોવા જોઈએ (System -> Authentication). Entra સાથે સિંક થતું ગ્રુપ આગલા સિંકમાં અનુસરે છે.',
+        'method_workflow_hint' => 'કોઈપણ અન્ય સિસ્ટમ માટે: FreeITSM વર્કફ્લો ટ્રિગર "Access change approved" ચલાવે છે. એક વર્કફ્લો તેને આગળ મોકલે છે - દાખલા તરીકે Send a webhook વડે - અને બીજી સિસ્ટમ REST API દ્વારા પરિણામ જણાવે છે (POST /access-changes/{id}/result). ત્યાં સુધી ફેરફાર રાહ જોતો દેખાય છે.',
+        'pick_ldap_group' => 'Active Directory ગ્રુપ પસંદ કરો',
+        'f_label_ph_workflow' => 'દા.ત. Okta માં finance-share',
+        'w_ldap_writes_off' => '{name} કનેક્શન માટે ગ્રુપ સભ્યપદ બદલો બંધ છે, તેથી કોઈ એડમિનિસ્ટ્રેટર System -> Authentication હેઠળ તેને ચાલુ ન કરે ત્યાં સુધી ફેરફારો નિષ્ફળ જશે.',
+        'w_synced_use_ldap' => 'આ ગ્રુપ ઓન-પ્રિમાઇસિસ Active Directory માંથી સિંક થાય છે, તેથી Entra તેને બદલી શકતું નથી. Active Directory અને તમારા AD કનેક્શનમાંથી ઇમ્પોર્ટ થયેલું એ જ ગ્રુપ પસંદ કરો - પછી સિંક ફેરફારને Entra સુધી પહોંચાડે છે.',
+    ],
     'settings' => [
         'page_title' => 'સર્વિસ ડેસ્ક - ફોર્મ સેટિંગ્સ',
         'tab_layout' => 'લેઆઉટ',

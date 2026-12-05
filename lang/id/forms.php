@@ -827,6 +827,16 @@ return [
         'csv_yes' => 'Ya',
         'csv_no' => 'Tidak',
     ],
+    'svc' => [
+        'method_ldap' => 'Active Directory',
+        'method_workflow' => 'Workflow',
+        'method_ldap_hint' => 'FreeITSM menambahkan dan menghapus orang sendiri, di Active Directory melalui LDAPS atau StartTLS. Impor grup dan Ubah keanggotaan grup harus aktif untuk koneksi tersebut (Sistem -> Autentikasi). Grup yang disinkronkan ke Entra akan mengikuti pada sinkronisasi berikutnya.',
+        'method_workflow_hint' => 'Untuk sistem lain apa pun: FreeITSM menjalankan pemicu workflow "Access change approved". Sebuah workflow meneruskannya - dengan Kirim webhook, misalnya - dan sistem lain melaporkan kembali melalui REST API (POST /access-changes/{id}/result). Sampai saat itu, perubahan ditampilkan sebagai menunggu.',
+        'pick_ldap_group' => 'Pilih grup Active Directory',
+        'f_label_ph_workflow' => 'mis. finance-share di Okta',
+        'w_ldap_writes_off' => 'Ubah keanggotaan grup nonaktif untuk koneksi {name}, jadi perubahan akan gagal sampai administrator mengaktifkannya di Sistem -> Autentikasi.',
+        'w_synced_use_ldap' => 'Grup ini disinkronkan dari Active Directory lokal, jadi Entra tidak dapat mengubahnya. Pilih Active Directory dan grup yang sama seperti yang diimpor dari koneksi AD Anda - sinkronisasi kemudian membawa perubahan itu ke Entra.',
+    ],
     'settings' => [
         'page_title' => 'Service Desk - Pengaturan Formulir',
         'tab_layout' => 'Tata Letak',

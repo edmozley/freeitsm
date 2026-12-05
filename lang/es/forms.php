@@ -827,6 +827,16 @@ return [
         'csv_yes' => 'Sí',
         'csv_no' => 'No',
     ],
+    'svc' => [
+        'method_ldap' => 'Active Directory',
+        'method_workflow' => 'Flujo de trabajo',
+        'method_ldap_hint' => 'FreeITSM añade y quita personas por sí mismo, en Active Directory mediante LDAPS o StartTLS. Importar grupos y Cambiar la pertenencia a grupos deben estar activados para la conexión (Sistema -> Autenticación). Un grupo sincronizado con Entra se actualiza en la siguiente sincronización.',
+        'method_workflow_hint' => 'Para cualquier otro sistema: FreeITSM dispara el desencadenador de flujo de trabajo "Access change approved". Un flujo de trabajo lo reenvía - con Enviar un webhook, por ejemplo - y el otro sistema informa del resultado a través de la API REST (POST /access-changes/{id}/result). Hasta entonces, el cambio aparece como en espera.',
+        'pick_ldap_group' => 'Elija el grupo de Active Directory',
+        'f_label_ph_workflow' => 'p. ej., finance-share en Okta',
+        'w_ldap_writes_off' => 'Cambiar la pertenencia a grupos está desactivado para la conexión {name}, así que los cambios fallarán hasta que un administrador lo active en Sistema -> Autenticación.',
+        'w_synced_use_ldap' => 'Este grupo se sincroniza desde Active Directory local, así que Entra no puede cambiarlo. Elija Active Directory y el mismo grupo tal como se importó desde su conexión de AD; después, la sincronización lleva el cambio a Entra.',
+    ],
     'settings' => [
         'page_title' => 'Service Desk - Ajustes de Formularios',
         'tab_layout' => 'Diseño',
