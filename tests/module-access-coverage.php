@@ -76,6 +76,12 @@ $EXEMPT = [
     'api/system/get_branding.php'          => 'logo and header text only',
     'api/system/email_report.php'          => 'emails a PDF the analyst just built to their OWN address only (5.3.0) - any module can offer it, and it reads no records',
     'api/system/report_download.php'       => 'the download link in that email (5.3.0): hands the file only to the analyst it was sent to, and audits every attempt',
+    // Listed 2026-12-05 (the test had been failing on these since they were added):
+    'api/knowledge/document.php'           => 'a document on a Knowledge article, for analysts AND portal readers (GH #416): the reader must be able to read the article now, and the document must be on it',
+    'api/knowledge/image.php'              => 'a picture in a Knowledge article, for analysts AND portal readers: refused while Knowledge is off, and the article must be readable by the caller',
+    'api/notifications/explain.php'        => 'your own notifications (the bell on every page): 404 for anybody else\'s',
+    'api/system/csrf_token.php'            => 'the CSRF token of the page for any signed-in analyst on any page (GH #507): same-origin only, reads no records',
+    'api/tickets/log_ticket_audit.php'     => 'retired (GH #430): writes nothing, kept so an inbox open since before the upgrade does not error',
     'api/system/global_search.php'         => 'search bar on every page; filters each result type by module and company',
     'api/system/recent_trail.php'          => 'your own recent items; checks each type by module',
     'api/system/recent_trail_visit.php'    => 'records your own recent items',
@@ -142,6 +148,8 @@ $WRITE_EXEMPT = [
     'api/change-management/submit_cab_vote.php'  => 'a CAB vote - needs a change_cab_members row, not write access',
     'api/change-management/decide_approval.php'  => 'the named approver deciding - identity, not write access',
     'api/forms/decide_catalogue_approval.php'    => 'the named approver deciding - identity, not write access',
+    // A read: the match is "ChangesService::linkTicket" in a comment (2026-12-05).
+    'api/change-management/list.php'             => 'a read - the pattern matches a comment',
 ];
 $writeShaped = '/INSERT INTO|UPDATE [a-z_]+ SET|DELETE FROM|Service::(create|update|delete|save|link|unlink|cancel|override|move|set|submit)|uploadStoreFile|saveDraft|deleteDraft/';
 $checked = 0; $holes = [];

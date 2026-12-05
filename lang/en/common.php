@@ -737,6 +737,9 @@ return [
             'access' => [
                 'change_failed' => 'An access change failed',   // GH #505
             ],
+            'problem' => [
+                'resolved' => 'A problem linked to your tickets was resolved',   // GH #513
+            ],
             'hyperv' => [
                 'collector' => 'A Hyper-V collector needs your attention',
             ],
@@ -819,6 +822,9 @@ return [
             ],
             'access' => [
                 'change_failed' => 'Adding somebody to a group, or taking them out, fails for an access service (people who manage access services, and whoever asked)',   // GH #505
+            ],
+            'problem' => [
+                'resolved' => 'A problem is resolved while open tickets I am working are linked to it (once per problem)',   // GH #513
             ],
             'hyperv' => [
                 'collector' => 'A Hyper-V collector stops reporting, or a cluster\'s storage cannot be read (people who manage Hyper-V connections)',

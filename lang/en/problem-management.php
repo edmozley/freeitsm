@@ -135,6 +135,26 @@ return [
         'deleted'         => 'Problem deleted',
     ],
 
+    // ── A resolved problem's open linked tickets (GH #513) ─────────────
+    'close' => [
+        'still_open'   => '{n} linked tickets are still open.',
+        'still_open_one' => '1 linked ticket is still open.',
+        'button'       => 'Close',
+        'button_title' => 'Close the linked tickets that are still open',
+        'heading'      => 'Close the linked tickets',
+        'intro'        => 'The problem is resolved. Close the tickets that were waiting for it - each one follows its usual closing rules, so a ticket with a field that must be filled in first stays open and is listed with the reason.',
+        'status'       => 'Close them as',
+        'note'         => 'Internal note added to each ticket',
+        'note_text'    => 'Problem {ref} was resolved: {title}',
+        'note_cause'   => 'Root cause: {cause}',
+        'email'        => 'Email the requesters (the usual closing email and satisfaction survey)',
+        'none_ticked'  => 'Tick at least one ticket.',
+        'no_status'    => 'No ticket status closes a ticket. Add one in Tickets → Settings → Statuses.',
+        'done'         => '{n} tickets closed.',
+        'not_closed'   => 'Not closed:',
+        'failed'       => 'The tickets could not be closed.',
+    ],
+
     // ── The two link pickers ────────────────────────────────────────────
     'link' => [
         'incidents_heading' => 'Link incidents to this problem',

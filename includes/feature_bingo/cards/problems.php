@@ -110,6 +110,19 @@ return [
         'check'    => ['rows', 'problems', 'closed_datetime IS NOT NULL'],
     ],
     [
+        // GH #513: the audit row closeLinkedTickets() writes.
+        'id'       => 'problems.close_linked_tickets',
+        'module'   => 'problems',
+        'tier'     => 'extra',
+        'category' => 'insight',
+        'title'    => 'Close the tickets a problem fixed',
+        'what'     => 'When a problem is resolved, the people working its open linked tickets are told, and Close on the problem closes those tickets in one go with a note naming the root cause.',
+        'why'      => 'The tickets waiting for a permanent fix are the ones nobody looks at again. Closing them from the problem ends the wait for the people who raised them.',
+        'done'     => 'The linked tickets of a resolved problem have been closed from the problem.',
+        'link'     => 'problem-management/',
+        'check'    => ['rows', 'problem_audit', "field_name = 'Linked tickets closed'"],
+    ],
+    [
         'id'       => 'problems.statuses_tailored',
         'module'   => 'problems',
         'tier'     => 'extra',

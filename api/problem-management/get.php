@@ -37,7 +37,7 @@ try {
     require_once __DIR__ . '/../../includes/ticket_department_scope.php';
     [$dSql, $dParams] = ticketDepartmentScopeSql($conn, $analystId, 't');
     $inc = $conn->prepare(
-        "SELECT t.id, t.ticket_number, t.subject, ts.name AS status
+        "SELECT t.id, t.ticket_number, t.subject, ts.name AS status, COALESCE(ts.is_closed, 0) AS is_closed   -- is_closed: GH #513
          FROM problem_tickets pt
          JOIN tickets t ON t.id = pt.ticket_id
          LEFT JOIN ticket_statuses ts ON ts.id = t.status_id
