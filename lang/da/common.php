@@ -698,6 +698,9 @@ return [
             'storage' => [
                 'changed' => 'Hvor gemte filer opbevares, er ændret',
             ],
+            'access' => [
+                'change_failed' => 'En adgangsændring mislykkedes',
+            ],
             'hyperv' => [
                 'collector' => 'En Hyper-V-collector kræver din opmærksomhed',
             ],
@@ -771,6 +774,9 @@ return [
             ],
             'storage' => [
                 'changed' => 'Hvor gemte filer opbevares, ændres, eller en flytning mellem lagringssteder starter eller slutter (administratorer)',
+            ],
+            'access' => [
+                'change_failed' => 'Det mislykkes at føje en person til en gruppe eller fjerne vedkommende for en adgangstjeneste (dem, der administrerer adgangstjenester, og den, der bad om det)',
             ],
             'hyperv' => [
                 'collector' => 'En Hyper-V-collector holder op med at rapportere, eller en clusters lager kan ikke læses (personer, der administrerer Hyper-V-forbindelser)',

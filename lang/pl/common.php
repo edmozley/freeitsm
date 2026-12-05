@@ -698,6 +698,9 @@ return [
             'storage' => [
                 'changed' => 'Zmieniło się miejsce przechowywania zapisanych plików',
             ],
+            'access' => [
+                'change_failed' => 'Zmiana dostępu nie powiodła się',
+            ],
             'hyperv' => [
                 'collector' => 'Kolektor Hyper-V wymaga uwagi',
             ],
@@ -771,6 +774,9 @@ return [
             ],
             'storage' => [
                 'changed' => 'Zmienia się miejsce przechowywania zapisanych plików albo zaczyna się lub kończy przenoszenie między lokalizacjami (administratorzy)',
+            ],
+            'access' => [
+                'change_failed' => 'Dodanie osoby do grupy lub jej usunięcie nie powiodło się w usłudze dostępu (osoby zarządzające usługami dostępu i osoba, która o to poprosiła)',
             ],
             'hyperv' => [
                 'collector' => 'Kolektor Hyper-V przestaje zgłaszać dane lub nie można odczytać pamięci masowej klastra (osoby zarządzające połączeniami Hyper-V)',

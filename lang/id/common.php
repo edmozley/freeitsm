@@ -698,6 +698,9 @@ return [
             'storage' => [
                 'changed' => 'Tempat penyimpanan berkas telah berubah',
             ],
+            'access' => [
+                'change_failed' => 'Perubahan akses gagal',
+            ],
             'hyperv' => [
                 'collector' => 'Collector Hyper-V memerlukan perhatian Anda',
             ],
@@ -771,6 +774,9 @@ return [
             ],
             'storage' => [
                 'changed' => 'Tempat penyimpanan berkas berubah, atau pemindahan antar lokasi penyimpanan dimulai atau selesai (administrator)',
+            ],
+            'access' => [
+                'change_failed' => 'Menambahkan seseorang ke grup, atau mengeluarkannya, gagal untuk layanan akses (orang yang mengelola layanan akses, dan yang memintanya)',
             ],
             'hyperv' => [
                 'collector' => 'Collector Hyper-V berhenti melapor, atau penyimpanan sebuah cluster tidak dapat dibaca (orang yang mengelola koneksi Hyper-V)',

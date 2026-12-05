@@ -698,6 +698,9 @@ return [
             'storage' => [
                 'changed' => 'L\'emplacement des fichiers stockés a changé',
             ],
+            'access' => [
+                'change_failed' => 'Une modification d\'accès a échoué',
+            ],
             'hyperv' => [
                 'collector' => 'Un collecteur Hyper-V demande votre attention',
             ],
@@ -771,6 +774,9 @@ return [
             ],
             'storage' => [
                 'changed' => 'L\'emplacement des fichiers stockés change, ou un déplacement entre emplacements de stockage commence ou se termine (administrateurs)',
+            ],
+            'access' => [
+                'change_failed' => 'L\'ajout d\'une personne à un groupe, ou son retrait, échoue pour un service d\'accès (les personnes qui gèrent les services d\'accès, et qui l\'a demandé)',
             ],
             'hyperv' => [
                 'collector' => 'Un collecteur Hyper-V cesse de remonter des rapports, ou le stockage d\'un cluster est illisible (personnes qui gèrent les connexions Hyper-V)',
