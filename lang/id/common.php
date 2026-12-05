@@ -691,6 +691,7 @@ return [
             ],
             'knowledge' => [
                 'review_due' => 'Artikel pengetahuan perlu ditinjau',
+                'feedback' => 'Masukan untuk artikel milik Anda',
             ],
             'catalogue_request' => [
                 'awaiting' => 'Ada permintaan yang menunggu persetujuan Anda',
@@ -771,6 +772,7 @@ return [
             ],
             'knowledge' => [
                 'review_due' => 'Artikel pengetahuan milik saya jatuh tempo atau terlambat untuk ditinjau (bila pengingat diaktifkan di Pengetahuan -> Pengaturan -> Tinjauan)',
+                'feedback' => 'Pembaca menyatakan, dengan komentar, bahwa artikel milik saya tidak membantu, atau melaporkannya sebagai usang',
             ],
             'catalogue_request' => [
                 'awaiting' => 'Permintaan katalog mencapai langkah persetujuan yang saya putuskan (sebagai penyetuju, atau anggota tim penyetuju)',

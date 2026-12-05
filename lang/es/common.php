@@ -691,6 +691,7 @@ return [
             ],
             'knowledge' => [
                 'review_due' => 'Artículos de conocimiento pendientes de revisión',
+                'feedback' => 'Comentarios sobre un artículo del que es responsable',
             ],
             'catalogue_request' => [
                 'awaiting' => 'Una solicitud espera tu aprobación',
@@ -771,6 +772,7 @@ return [
             ],
             'knowledge' => [
                 'review_due' => 'Artículos de conocimiento de los que soy responsable tienen la revisión pendiente o vencida (cuando los recordatorios están activados en Conocimiento -> Configuración -> Revisiones)',
+                'feedback' => 'Un lector indica, con un comentario, que un artículo del que soy responsable no le ayudó, o lo marca como desactualizado',
             ],
             'catalogue_request' => [
                 'awaiting' => 'Una solicitud del catálogo llega a un paso de aprobación que decido yo (como su aprobador o como miembro del equipo aprobador)',

@@ -691,6 +691,7 @@ return [
             ],
             'knowledge' => [
                 'review_due' => 'Artykuły wiedzy wymagają przeglądu',
+                'feedback' => 'Opinia o artykule, którego jesteś właścicielem',
             ],
             'catalogue_request' => [
                 'awaiting' => 'Wniosek czeka na Twoje zatwierdzenie',
@@ -771,6 +772,7 @@ return [
             ],
             'knowledge' => [
                 'review_due' => 'Artykuły wiedzy, których jestem właścicielem, wymagają przeglądu lub są po terminie (gdy przypomnienia są włączone w Wiedza -> Ustawienia -> Przeglądy)',
+                'feedback' => 'Czytelnik pisze w komentarzu, że artykuł, którego jestem właścicielem, nie pomógł, lub zgłasza go jako nieaktualny',
             ],
             'catalogue_request' => [
                 'awaiting' => 'Wniosek katalogowy dociera do kroku zatwierdzania, o którym decyduję (jako zatwierdzający lub członek zatwierdzającego zespołu)',

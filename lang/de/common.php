@@ -691,6 +691,7 @@ return [
             ],
             'knowledge' => [
                 'review_due' => 'Wissensartikel müssen überprüft werden',
+                'feedback' => 'Feedback zu einem Artikel, für den Sie verantwortlich sind',
             ],
             'catalogue_request' => [
                 'awaiting' => 'Eine Anfrage wartet auf Ihre Genehmigung',
@@ -771,6 +772,7 @@ return [
             ],
             'knowledge' => [
                 'review_due' => 'Wissensartikel, die mir gehören, sind zur Überprüfung fällig oder überfällig (wenn Erinnerungen unter Wissen -> Einstellungen -> Überprüfungen aktiviert sind)',
+                'feedback' => 'Ein Leser meldet mit einem Kommentar, dass ein Artikel, für den ich verantwortlich bin, nicht geholfen hat, oder meldet ihn als veraltet',
             ],
             'catalogue_request' => [
                 'awaiting' => 'Eine Kataloganfrage erreicht einen Genehmigungsschritt, den ich entscheide (als Genehmiger oder als Mitglied des genehmigenden Teams)',

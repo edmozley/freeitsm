@@ -691,6 +691,7 @@ return [
             ],
             'knowledge' => [
                 'review_due' => 'Des articles de connaissance sont à réviser',
+                'feedback' => 'Commentaire sur un article dont vous êtes responsable',
             ],
             'catalogue_request' => [
                 'awaiting' => 'Une demande attend votre approbation',
@@ -771,6 +772,7 @@ return [
             ],
             'knowledge' => [
                 'review_due' => 'Des articles de connaissance dont je suis responsable sont à réviser ou en retard (quand les rappels sont activés dans Connaissances -> Paramètres -> Révisions)',
+                'feedback' => 'Un lecteur indique, avec un commentaire, qu\'un article dont je suis responsable ne l\'a pas aidé, ou le signale comme obsolète',
             ],
             'catalogue_request' => [
                 'awaiting' => 'Une demande du catalogue atteint une étape d\'approbation que je tranche (comme approbateur, ou membre de l\'équipe qui approuve)',

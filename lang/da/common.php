@@ -691,6 +691,7 @@ return [
             ],
             'knowledge' => [
                 'review_due' => 'Vidensartikler skal gennemgås',
+                'feedback' => 'Feedback på en artikel, du ejer',
             ],
             'catalogue_request' => [
                 'awaiting' => 'En forespørgsel venter på din godkendelse',
@@ -771,6 +772,7 @@ return [
             ],
             'knowledge' => [
                 'review_due' => 'Vidensartikler, jeg ejer, skal gennemgås eller er forfaldne (når påmindelser er slået til i Viden -> Indstillinger -> Gennemgange)',
+                'feedback' => 'En læser siger med en kommentar, at en artikel, jeg ejer, ikke hjalp, eller melder den som forældet',
             ],
             'catalogue_request' => [
                 'awaiting' => 'En katalogforespørgsel når et godkendelsestrin, jeg afgør (som dets godkender eller som medlem af det godkendende team)',
