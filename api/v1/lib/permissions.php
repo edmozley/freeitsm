@@ -503,6 +503,9 @@ function apiV1PermissionCatalog(): array {
             'label'   => 'MCP server',
             'actions' => [
                 'read' => 'Connect an AI assistant through the MCP server (api/mcp/) - read-only tools, each limited to what the key\'s analyst may open and the key\'s companies',
+                // Voice assistant stage 1: ticket_summary can quote a ticket. Off unless ticked, so an
+                // existing key gives its AI app no customer-written text it did not give before.
+                'ticket_text' => 'Let ticket_summary read a ticket\'s messages and notes and name its requester - text customers wrote then reaches the AI app, which may have powers of its own (running commands, say): tick only for an app you trust with that',
             ],
         ],
         'workflows' => [

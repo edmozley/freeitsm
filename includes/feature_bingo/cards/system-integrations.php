@@ -32,7 +32,7 @@ return [
         'tier'     => 'extra',
         'category' => 'ai',
         'title'    => 'An AI assistant connected through MCP',
-        'what'     => 'An API key with the MCP server permission, so an assistant such as Claude Code can read FreeITSM - projects, incidents, service status, changes - read-only and as one analyst.',
+        'what'     => 'An API key with the MCP server permission, so an assistant such as Claude Code can read FreeITSM - projects, incidents, service status, changes, your own queue, SLAs about to breach and approvals waiting for you - read-only and as one analyst.',
         'why'      => 'Ask "which projects are off track and why" or "what changed this morning" in plain words, and get the answer from your own data.',
         'done'     => 'An active API key has the MCP server permission.',
         'link'     => 'system/api/',

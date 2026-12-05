@@ -602,9 +602,10 @@ $mcpUrl = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . BASE_URL . 
         matrix.innerHTML = Object.entries(catalog).map(([resource, def]) => {
             const actions = Object.entries(def.actions).map(([action, desc]) => {
                 const checked = selected && selected[resource] && selected[resource].includes(action) ? 'checked' : '';
-                // GH #287: downloading documents is never ticked by Select all.
-                const sensitive = resource === 'documents' && action === 'download';
-                return `<label class="perm-action${sensitive ? ' sensitive' : ''}" title="${esc(desc + (sensitive ? ' - ' + ap('sensitive') : ''))}">
+                // GH #287: downloading documents is never ticked by Select all. Nor is the MCP server's
+                // ticket_text (voice assistant stage 1): customer-written text reaching an AI app.
+                const sensitive = (resource === 'documents' && action === 'download') || (resource === 'mcp' && action === 'ticket_text');
+                return `<label class="perm-action${sensitive ? ' sensitive' : ''}" title="${esc(desc + (sensitive && resource === 'documents' ? ' - ' + ap('sensitive') : ''))}">
                     <input type="checkbox" data-resource="${esc(resource)}" data-action="${esc(action)}"${sensitive ? ' data-sensitive="1"' : ''} ${checked}> ${esc(action)}
                 </label>`;
             }).join('');
