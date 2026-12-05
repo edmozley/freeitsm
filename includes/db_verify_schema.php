@@ -4535,6 +4535,22 @@ return [
     // millions a year. Creates, edits, permission changes, deletes and
     // administrator-floor passes are rare and are what somebody actually comes
     // looking for — do not let view spam bury them.
+    // GH #468: "Was this helpful?" votes and "Report as outdated" on articles.
+    // kind 'vote' (helpful 1/0, one per reader) | 'outdated'. Comments: analysts only.
+    'knowledge_feedback' => [
+        'id'                => 'INT NOT NULL AUTO_INCREMENT',
+        'article_id'        => 'INT NOT NULL',
+        'analyst_id'        => 'INT NULL',
+        'user_id'           => 'INT NULL',
+        'kind'              => 'VARCHAR(12) NOT NULL',
+        'helpful'           => 'TINYINT(1) NULL',
+        'comment'           => 'TEXT NULL',
+        'resolved_datetime' => 'DATETIME NULL',
+        'resolved_by_id'    => 'INT NULL',
+        'created_datetime'  => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'updated_datetime'  => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+
     // GH #480: each analyst's pinned Knowledge articles, for the start page.
     'knowledge_pins' => [
         'id'               => 'INT NOT NULL AUTO_INCREMENT',

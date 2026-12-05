@@ -5968,6 +5968,28 @@ CREATE TABLE IF NOT EXISTS `knowledge_user_group_members` (
 -- passes are RARE, and are what somebody actually comes looking for -- so views
 -- get sampled, deduped per person per day, or held to a retention window rather
 -- than being allowed to bury them.
+-- GH #468: "Was this helpful?" votes and "Report as outdated" on articles.
+-- kind: 'vote' (helpful 1/0; one per reader, a second replaces the first) or
+-- 'outdated' (an analyst's report; sets the article due for review). Exactly one of
+-- analyst_id / user_id says who. Comments are shown to analysts only, never the portal.
+CREATE TABLE IF NOT EXISTS `knowledge_feedback` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `article_id`        INT NOT NULL,
+    `analyst_id`        INT NULL,
+    `user_id`           INT NULL,
+    `kind`              VARCHAR(12) NOT NULL,
+    `helpful`           TINYINT(1) NULL,
+    `comment`           TEXT NULL,
+    `resolved_datetime` DATETIME NULL,
+    `resolved_by_id`    INT NULL,
+    `created_datetime`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_datetime`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_knowledge_feedback_article` (`article_id`, `kind`),
+    KEY `idx_knowledge_feedback_analyst` (`analyst_id`),
+    KEY `idx_knowledge_feedback_user` (`user_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- GH #480: each analyst's pinned Knowledge articles (the start page's Pinned list).
 -- Only theirs; an article they can no longer read simply drops out of the list.
 CREATE TABLE IF NOT EXISTS `knowledge_pins` (

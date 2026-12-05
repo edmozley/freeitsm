@@ -49,6 +49,29 @@ return [
         'resize_hint'        => 'Drag to resize, or use the Left and Right arrow keys',
     ],
 
+    // GH #468: "Was this helpful?", "Report as outdated", and readers' comments (analysts only).
+    'feedback' => [
+        'question'      => 'Was this helpful?',
+        'yes'           => 'Yes',
+        'no'            => 'No',
+        'counts'        => '{yes} found it helpful, {no} did not',
+        'report'        => 'Report as outdated',
+        'no_ph'         => 'What was missing or wrong? (optional)',
+        'outdated_ph'   => 'What is out of date, or wrong?',
+        'outdated_need' => 'Say what is out of date.',
+        'send'          => 'Send',
+        'thanks'        => 'Thank you for your feedback',
+        'reported'      => 'Reported - the article is now due for review and its owner has been told',
+        'comments'      => 'Feedback ({n}, {open} open)',
+        'kind_no'       => 'Not helpful',
+        'kind_outdated' => 'Outdated',
+        'someone'       => 'Someone',
+        'portal'        => 'portal',
+        'resolved_by'   => 'resolved by {name}',
+        'resolve'       => 'Resolve',
+        'reopen'        => 'Reopen',
+    ],
+
     // GH #480: the Start view - what an analyst wants first - and pinned articles.
     'start' => [
         'nav'            => 'Start',
@@ -504,6 +527,7 @@ return [
         'tab_overdue'       => 'Overdue',
         'tab_upcoming'      => 'Due in 30 days',
         'tab_no_date'       => 'No review date',
+        'tab_feedback'      => 'Feedback',   // GH #468: open 'not helpful' comments and outdated reports
         'col_title'         => 'Article title',
         'col_owner'         => 'Owner',
         'col_review_date'   => 'Next review date',

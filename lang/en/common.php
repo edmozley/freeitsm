@@ -726,6 +726,7 @@ return [
             ],
             'knowledge' => [
                 'review_due' => 'Knowledge articles are due for review',   // GH #469
+                'feedback'   => 'Feedback on an article you own',   // GH #468
             ],
             'catalogue_request' => [
                 'awaiting' => 'A request is waiting for your approval',   // GH #160
@@ -813,6 +814,7 @@ return [
             ],
             'knowledge' => [
                 'review_due' => 'Knowledge articles I own are due or overdue for review (when reminders are on in Knowledge -> Settings -> Reviews)',   // GH #469
+                'feedback'   => 'A reader says an article I own did not help, with a comment, or reports it as outdated',   // GH #468
             ],
             'catalogue_request' => [
                 'awaiting' => 'A catalogue request reaches an approval step I decide (as its approver, or a member of the approving team)',   // GH #160

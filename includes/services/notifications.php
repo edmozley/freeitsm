@@ -269,6 +269,10 @@ class NotificationsService
             // one per problem per assignee, not one per ticket (ProblemsService::tellLinkedTickets()).
             // On: those are the tickets nobody looks at again otherwise.
             'problem.resolved'           => ['default' => true,  'entity' => 'problem'],
+            // GH #468: a reader said an article I own did not help (with a comment), or an
+            // analyst reported it as outdated (includes/knowledge/feedback.php). On: that is
+            // the reason the feedback exists.
+            'knowledge.feedback'         => ['default' => true,  'entity' => 'knowledge_article'],
         ];
     }
 

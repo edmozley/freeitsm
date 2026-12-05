@@ -513,6 +513,13 @@ return [
         'load_failed'        => 'Failed to load articles. Please try again.',
         'back'               => 'Back to all articles',
         'updated'            => 'Updated {date}',
+        // GH #468: Was this helpful?
+        'fb_question'        => 'Was this helpful?',
+        'fb_yes'             => 'Yes',
+        'fb_no'              => 'No',
+        'fb_no_ph'           => 'What was missing or wrong? (optional)',
+        'fb_send'            => 'Send',
+        'fb_thanks'          => 'Thank you - you can change your answer at any time.',
         'not_found'          => 'Article not available',
         'not_found_hint'     => 'It may have been withdrawn, or it may not be shared with you.',
         'no_results'         => 'Nothing found for "{query}"',

@@ -406,6 +406,8 @@ function analystReferenceRegistry(): array {
         ['access_grants', 'granted_by_analyst_id', 'history'],
         ['access_grants', 'removed_by_analyst_id', 'history'],
         ['access_changes', 'triggered_by_analyst_id', 'history'],
+        ['knowledge_feedback', 'analyst_id', 'history'],      // GH #468: an analyst's vote or outdated report
+        ['knowledge_feedback', 'resolved_by_id', 'history'],  // GH #468: who marked a comment resolved
     ];
 }
 

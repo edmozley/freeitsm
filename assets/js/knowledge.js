@@ -2872,6 +2872,78 @@ async function kbTogglePin() {
     kbRefreshPinItem();
 }
 
+
+/**
+ * GH #468: "Was this helpful?" at the end of an article, "Report as outdated", and -
+ * for analysts only - the comments readers left, which the article's owner (or a
+ * Knowledge manager) can mark resolved. api/knowledge/article_feedback.php.
+ */
+async function kbLoadFeedback(data) {
+    const box = document.getElementById('kbFeedback');
+    if (!box || !currentArticle) return;
+    const articleId = Number(currentArticle.id);
+    if (!data) {
+        try { data = await (await fetch(API_BASE + 'article_feedback.php?article_id=' + articleId)).json(); } catch (e) { data = null; }
+    }
+    if (!currentArticle || Number(currentArticle.id) !== articleId) return;   // moved on while it loaded
+    if (!data || !data.success || !data.ready) { box.innerHTML = ''; return; }
+    const T = (k, p) => window.t('knowledge.feedback.' + k, p);
+    const mine = data.mine;
+    const comments = (data.comments || []).map(c => `
+        <li class="kb-fb-comment${c.resolved_datetime ? ' resolved' : ''}">
+            <span class="kb-fb-kind">${escapeHtml(T(c.kind === 'outdated' ? 'kind_outdated' : 'kind_no'))}</span>
+            <span class="kb-fb-text">${escapeHtml(c.comment)}</span>
+            <span class="kb-fb-meta">${escapeHtml(c.who || T('someone'))}${c.who_kind === 'portal' ? ' (' + escapeHtml(T('portal')) + ')' : ''} · ${formatDate(c.updated_datetime)}${c.resolved_datetime ? ' · ' + escapeHtml(T('resolved_by', { name: c.resolved_by || '' })) : ''}</span>
+            ${data.can_resolve ? `<button type="button" class="kb-fb-resolve" onclick="kbFeedbackPost({ action: 'resolve', feedback_id: ${Number(c.id)}, resolved: ${c.resolved_datetime ? 'false' : 'true'} })">${escapeHtml(T(c.resolved_datetime ? 'reopen' : 'resolve'))}</button>` : ''}
+        </li>`).join('');
+    box.innerHTML = `
+        <div class="kb-fb-vote">
+            <span>${escapeHtml(T('question'))}</span>
+            <button type="button" class="kb-fb-btn${mine && mine.helpful ? ' on' : ''}" onclick="kbFeedbackPost({ action: 'vote', helpful: true })">${escapeHtml(T('yes'))}</button>
+            <button type="button" class="kb-fb-btn${mine && !mine.helpful ? ' on' : ''}" onclick="kbFeedbackNo()">${escapeHtml(T('no'))}</button>
+            <span class="kb-fb-count">${escapeHtml(T('counts', { yes: data.yes, no: data.no }))}</span>
+            <button type="button" class="kb-fb-link" onclick="kbFeedbackOutdated()">${escapeHtml(T('report'))}</button>
+        </div>
+        <div class="kb-fb-form" id="kbFbForm" hidden>
+            <textarea id="kbFbText" rows="2" placeholder=""></textarea>
+            <button type="button" class="btn btn-primary btn-sm" id="kbFbSend"></button>
+        </div>
+        ${comments ? `<details class="kb-fb-list"${data.open ? ' open' : ''}><summary>${escapeHtml(T('comments', { n: data.comments.length, open: data.open }))}</summary><ul>${comments}</ul></details>` : ''}`;
+}
+
+/** Open the comment box for a No (optional comment) or an outdated report (comment needed). */
+function kbFeedbackForm(kind) {
+    const form = document.getElementById('kbFbForm');
+    const text = document.getElementById('kbFbText');
+    const send = document.getElementById('kbFbSend');
+    if (!form) return;
+    form.hidden = false;
+    text.value = '';
+    text.placeholder = window.t(kind === 'outdated' ? 'knowledge.feedback.outdated_ph' : 'knowledge.feedback.no_ph');
+    send.textContent = window.t('knowledge.feedback.send');
+    send.onclick = () => kind === 'outdated'
+        ? kbFeedbackPost({ action: 'outdated', comment: text.value })
+        : kbFeedbackPost({ action: 'vote', helpful: false, comment: text.value });
+    text.focus();
+}
+function kbFeedbackNo() { kbFeedbackForm('no'); }
+function kbFeedbackOutdated() { kbFeedbackForm('outdated'); }
+
+async function kbFeedbackPost(body) {
+    if (!currentArticle) return;
+    if (body.action === 'outdated' && !String(body.comment || '').trim()) {
+        showToast(window.t('knowledge.feedback.outdated_need'), 'error');
+        return;
+    }
+    try {
+        const d = await (await fetch(API_BASE + 'article_feedback.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(Object.assign({ article_id: Number(currentArticle.id) }, body)) })).json();
+        if (!d.success) { showToast(d.error || window.t('knowledge.toast.load_failed'), 'error'); return; }
+        if (body.action !== 'resolve') showToast(window.t(body.action === 'outdated' ? 'knowledge.feedback.reported' : 'knowledge.feedback.thanks'), 'success');
+        kbLoadFeedback(d);
+    } catch (e) { showToast(window.t('knowledge.toast.load_failed'), 'error'); }
+}
+
 // Debounced search
 let kbSearchedFor = '';
 function debounceSearch(e) {
@@ -2996,6 +3068,7 @@ function renderArticleDetail() {
         <div id="kbDomains" style="margin-top:16px;"></div>
         <div id="kbProjects" style="margin-top:16px;"></div>
         <div id="kbDiagrams" style="margin-top:16px;"></div>
+        <div id="kbFeedback" class="kb-feedback"></div>
     `;
 
     // Apply syntax highlighting to any code blocks
@@ -3004,6 +3077,7 @@ function renderArticleDetail() {
     }
     kbHighlightArticle();   // GH #477: the search words, highlighted, with a way to turn it off
     kbRefreshPinItem();     // GH #480: Pin or Unpin in the More menu
+    kbLoadFeedback();       // GH #468: Was this helpful? and the feedback for analysts
 
     // Attached documents (discussion #76) — the manuals, procedures and PDFs the
     // feature request asked for. Mounted rather than re-pointed because this
