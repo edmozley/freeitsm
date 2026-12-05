@@ -2771,7 +2771,11 @@ function kbHighlightArticle() {
     btn.className = 'kb-hit-toggle';
     btn.textContent = window.t(kbHighlightOn ? 'knowledge.results.hide_highlights' : 'knowledge.results.show_highlights');
     btn.onclick = () => { kbHighlightOn = !kbHighlightOn; kbHighlightArticle(); };
-    body.before(btn);
+    // TRAP: above the table-of-contents host, never just before the body. The body sits in
+    // .kb-article-grid, which on a long article is a two-column grid (text | contents): a
+    // button inserted there became the first grid cell, took the text's column and pushed
+    // the article into the narrow contents column (found 2026-12-05).
+    (body.closest('.kb-toc-host') || body).before(btn);
 }
 
 

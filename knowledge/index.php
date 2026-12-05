@@ -70,7 +70,7 @@ try {
     <title><?php echo htmlspecialchars(pageTitle('knowledge')); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=29">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=97">
-    <link rel="stylesheet" href="../assets/css/knowledge.css?v=42">
+    <link rel="stylesheet" href="../assets/css/knowledge.css?v=43">
     <link rel="stylesheet" href="../assets/css/domain-links.css?v=1">
     <link rel="stylesheet" href="../assets/css/project-links.css?v=1">
     <!-- Prism.js for code syntax highlighting -->
@@ -643,7 +643,7 @@ try {
     <script src="../assets/js/safe-html.js?v=4"></script>   <!-- article bodies are cleaned before display -->
     <script src="../assets/js/kb-article-link-picker.js?v=2"></script>
     <script src="../assets/js/article-pictures.js?v=1"></script>   <?php /* GH #474, shared with the Help Centre */ ?>
-    <script src="../assets/js/knowledge.js?v=96"></script>
+    <script src="../assets/js/knowledge.js?v=97"></script>
     <!-- Prism.js for code syntax highlighting when viewing articles -->
     <script src="../assets/js/vendor/prism.min.js?v=1.30.0"></script>
     <script src="../assets/js/vendor/prism-powershell.min.js"></script>
