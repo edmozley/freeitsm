@@ -11626,6 +11626,31 @@ CREATE TABLE IF NOT EXISTS `task_boards` (
     KEY `idx_task_boards_owner` (`owner_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- GH #505 stage 3: a portal decision waiting on somebody - a member giving access up
+-- (waits for the owner), or an owner's own change on a service that needs a second
+-- approval (waits for the owner's line manager, approver_user_id). Approved, it becomes
+-- the grant or removal through AccessServicesService. includes/services/access_portal.php
+CREATE TABLE IF NOT EXISTS `access_requests` (
+    `id`                   INT NOT NULL AUTO_INCREMENT,
+    `service_id`           INT NOT NULL,
+    `grant_id`             INT NULL,
+    `user_id`              INT NOT NULL,
+    `action`               VARCHAR(10) NOT NULL,
+    `requested_by_user_id` INT NOT NULL,
+    `reason`               VARCHAR(500) NULL,
+    `waits_for`            VARCHAR(10) NOT NULL,
+    `approver_user_id`     INT NULL,
+    `state`                VARCHAR(10) NOT NULL DEFAULT 'pending',
+    `decided_by_user_id`   INT NULL,
+    `decided_datetime`     DATETIME NULL,
+    `decision_note`        VARCHAR(500) NULL,
+    `created_datetime`     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_access_requests_service` (`service_id`, `state`),
+    KEY `idx_access_requests_approver` (`approver_user_id`, `state`),
+    KEY `idx_access_requests_grant` (`grant_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- GH #329: translations uploaded under System -> Translations - the master copy. Pages
 -- never read this table: includes/lang_overrides.php writes a JSON cache file per locale
 -- and namespace that includes/i18n.php lays over lang/<locale>/<namespace>.php.

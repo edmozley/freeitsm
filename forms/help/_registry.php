@@ -142,6 +142,7 @@ function formsHelpTopics(): array
                 'directory' => 'Compared with the directory',
                 'failures'  => 'When a change fails',
                 'who'       => 'Who can manage access services',
+                'portal'    => 'On the portal: My access and Services I own',
                 'next'      => 'Coming next',
             ],
         ],

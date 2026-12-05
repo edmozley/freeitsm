@@ -114,9 +114,20 @@ require __DIR__ . '/_top.php';
     <p>The <strong>Access services</strong> tab, the Members window, and adding and removing people need <strong>Manage access services and who has them</strong> (System -> Roles, under Forms), or the Forms settings umbrella. Choosing a service in <em>Give access to</em> is part of designing a form.</p>
 <?php helpSectionEnd(); ?>
 
+<?php helpSection('portal', 'On the portal: My access and Services I own',
+    'People manage their own access, and owners theirs, without an analyst account.'); ?>
+    <ul>
+        <li><strong>My access</strong> lists what a person has been given, since when and why. <strong>Remove</strong> gives it up the way the service says under <em>Giving it up</em>: straight away, after the owner approves, or through a catalogue item's approval steps. The tab only appears for somebody who has access.</li>
+        <li><strong>Services I own</strong> is for the owner, the deputy, or anyone in the owning people group: each service's members, the requests waiting for them (<strong>Approve</strong> / <strong>Reject</strong>), <strong>Add</strong> a person from the service's company, and <strong>Remove</strong> with a reason.</li>
+        <li><strong>Keep at least</strong> is never broken: a giving-up that would go below it goes to the owner, and the owner cannot remove the last members it keeps.</li>
+        <li><strong>When the owner adds or removes someone</strong> it happens straight away - or, if the service needs a second approval, it waits for the owner's line manager, who approves it under <em>Waiting for you</em> on their own My access. An owner with no manager on record is told so; nothing waits for nobody.</li>
+    </ul>
+    <p>Every change still goes through the service's groups exactly as an approved request does - Entra, Active Directory, a workflow or by hand - and is in the service's Members window.</p>
+<?php helpSectionEnd(); ?>
+
 <?php helpSection('next', 'Coming next',
     'Built in stages.'); ?>
-    <p>Active Directory and a workflow (for any other system) are here. The next stage adds two portal pages: <strong>My access</strong>, where people see what they have and ask for it to be removed, and <strong>Services I own</strong>, where owners see the members and add or remove people. Each service already stores who approves a removal (by default the owner), a <em>keep at least</em> number of members, and whether the owner's own changes need a second approval; those pages will use them. The design is on the wiki: <em>Access-Services-Design</em>.</p>
+    <p>All three stages are built. Later, when wanted: time-limited access and regular access reviews. The portal pages: <strong>My access</strong>, where people see what they have and ask for it to be removed, and <strong>Services I own</strong>, where owners see the members and add or remove people. Each service already stores who approves a removal (by default the owner), a <em>keep at least</em> number of members, and whether the owner's own changes need a second approval; those pages will use them. The design is on the wiki: <em>Access-Services-Design</em>.</p>
 <?php helpSectionEnd(); ?>
 
 <?php require __DIR__ . '/_bottom.php'; ?>

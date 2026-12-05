@@ -149,6 +149,10 @@ const AccessServices = (function () {
         $('asOwnerGroup').hidden = kind !== 'group';
     }
 
+    document.addEventListener('change', e => {
+        if (e.target && e.target.id === 'asRemoval') $('asRemovalForm').hidden = e.target.value !== 'form';
+    });
+
     function openEdit(id) {
         if (!data || !data.ready) return;
         editing = id ? data.services.find(s => s.id === id) || null : null;
@@ -160,6 +164,13 @@ const AccessServices = (function () {
         $('asDesc').value = editing ? (editing.description || '') : '';
         $('asActive').checked = editing ? editing.is_active : true;
         $('asNoApproval').checked = editing ? !!editing.grant_without_approval : false;
+        // GH #505 stage 3: giving it up, keep at least N, the owner's own changes.
+        $('asRemoval').value = editing ? (editing.removal_mode || 'owner') : 'owner';
+        $('asRemovalForm').innerHTML = '<option value="">' + esc(T('pick_removal_form')) + '</option>'
+            + (data.forms || []).map(f => '<option value="' + f.id + '"' + (editing && editing.removal_form_id === f.id ? ' selected' : '') + '>' + esc(f.title) + '</option>').join('');
+        $('asRemovalForm').hidden = $('asRemoval').value !== 'form';
+        $('asMinMembers').value = editing && editing.min_members ? editing.min_members : '';
+        $('asOwnerChange').value = editing ? (editing.owner_change_mode || 'immediate') : 'immediate';
         const kind = editing && editing.owner_group ? 'group' : (editing && !editing.owner ? 'none' : 'person');
         document.querySelector('input[name="asOwnerKind"][value="' + kind + '"]').checked = true;
         ownerPick.set(editing && editing.owner ? editing.owner : null);
@@ -261,6 +272,10 @@ const AccessServices = (function () {
             action: 'save', id: editing ? editing.id : undefined, tenant_id: editing ? undefined : +editCompany(),
             name, description: $('asDesc').value, is_active: $('asActive').checked ? 1 : 0,
             grant_without_approval: $('asNoApproval').checked ? 1 : 0,
+            removal_mode: $('asRemoval').value,
+            removal_form_id: $('asRemoval').value === 'form' ? ($('asRemovalForm').value || null) : null,
+            min_members: $('asMinMembers').value === '' ? null : Math.max(0, parseInt($('asMinMembers').value, 10) || 0),
+            owner_change_mode: $('asOwnerChange').value,
             owner_user_id: kind === 'person' ? (ownerPick.value || null) : null,
             owner_group_id: kind === 'group' ? ($('asOwnerGroup').value || null) : null,
             deputy_user_id: deputyPick.value || null,
