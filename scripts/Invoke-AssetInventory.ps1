@@ -41,6 +41,13 @@
     connection can read it. Prefer -CertificateThumbprint, or install the
     issuing CA into the machine's Trusted Root store.
 
+.PARAMETER AllDevices
+    Send every present device in Device Manager, as before PR #519, instead of the
+    hardware people ask about (graphics, network, disks, monitors, printers, cameras,
+    audio, Bluetooth, keyboards, mice, card readers, fingerprint readers, the TPM and the
+    battery) plus any device Windows reports a problem with. On a typical laptop that is
+    about 330 devices instead of about 30 - use it if you track USB devices or similar.
+
 .EXAMPLE
     .\Invoke-AssetInventory.ps1 -ApiUrl "https://itsm.yourcompany.com" -ApiKey "abc123"
 
@@ -62,7 +69,8 @@ param(
     [string]$ApiKey,
     [string]$OutputFile,
     [string]$CertificateThumbprint,
-    [switch]$SkipCertificateCheck
+    [switch]$SkipCertificateCheck,
+    [switch]$AllDevices
 )
 
 # Require at least one output destination
@@ -264,13 +272,14 @@ $devices = @()
 # devices Windows or a driver made up (ROOT\, SW\, SWD\, a {GUID}\ bus - WAN miniports,
 # print queues, virtual adapters) and the services of paired Bluetooth devices (BTH...\ -
 # a phone brings a dozen). On a laptop with a dock that is about 30 of 330.
+# -AllDevices sends the whole list, as before, for anyone who tracks USB devices and the like.
 $deviceClasses = @('Display', 'Net', 'DiskDrive', 'Monitor', 'Printer', 'Camera', 'Image', 'Bluetooth', 'MEDIA',
                    'Keyboard', 'Mouse', 'SmartCardReader', 'Biometric', 'SecurityDevices', 'Battery')
 $notHardware = '^(ROOT|SW|SWD|BTH\w*)\\|^\{'
 try {
     $pnpDevices = Get-PnpDevice -PresentOnly -Status OK, Error, Degraded -ErrorAction Stop |
         Where-Object { $_.Class -and $_.FriendlyName } |
-        Where-Object { $_.Status -ne 'OK' -or (($deviceClasses -contains $_.Class) -and $_.InstanceId -notmatch $notHardware) }
+        Where-Object { $AllDevices -or $_.Status -ne 'OK' -or (($deviceClasses -contains $_.Class) -and $_.InstanceId -notmatch $notHardware) }
 
     # Build a lookup of driver info from Win32_PnPSignedDriver
     $driverLookup = @{}
