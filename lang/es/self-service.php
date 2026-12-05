@@ -299,6 +299,8 @@ return [
         'mailbox' => 'Buzón *',
         'raise_with' => 'Enviar a',
         'raise_with_hint' => 'La empresa que atenderá esta solicitud.',
+        'request_for' => 'Esta solicitud es para',
+        'request_for_hint' => 'Su propia empresa, salvo que la envíe para otra de la que se ocupe.',
         'mailbox_loading' => 'Cargando...',
         'mailbox_none' => 'No hay buzones disponibles',
         'mailbox_failed' => 'No se han podido cargar los buzones',

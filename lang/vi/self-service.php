@@ -302,6 +302,8 @@ return [
         'mailbox' => 'Hộp thư *',
         'raise_with' => 'Gửi tới',
         'raise_with_hint' => 'Công ty sẽ xử lý yêu cầu này.',
+        'request_for' => 'Yêu cầu này dành cho',
+        'request_for_hint' => 'Công ty của chính bạn, trừ khi bạn gửi yêu cầu cho một công ty khác mà bạn phụ trách.',
         'mailbox_loading' => 'Đang tải...',
         'mailbox_none' => 'Không có hộp thư nào',
         'mailbox_failed' => 'Không tải được danh sách hộp thư',

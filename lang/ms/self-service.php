@@ -299,6 +299,8 @@ return [
         'mailbox' => 'Peti Mel *',
         'raise_with' => 'Bangkitkan dengan',
         'raise_with_hint' => 'Syarikat yang akan mengendalikan permintaan ini.',
+        'request_for' => 'Permintaan ini untuk',
+        'request_for_hint' => 'Syarikat anda sendiri, melainkan anda membangkitkannya untuk syarikat lain yang anda jaga.',
         'mailbox_loading' => 'Memuatkan...',
         'mailbox_none' => 'Tiada peti mel tersedia',
         'mailbox_failed' => 'Gagal memuatkan peti mel',

@@ -299,6 +299,8 @@ return [
         'mailbox' => 'Postkasse *',
         'raise_with' => 'Opprett hos',
         'raise_with_hint' => 'Selskapet som skal behandle denne forespørselen.',
+        'request_for' => 'Denne forespørselen gjelder',
+        'request_for_hint' => 'Ditt eget selskap, med mindre du oppretter den for et annet selskap du har ansvar for.',
         'mailbox_loading' => 'Laster...',
         'mailbox_none' => 'Ingen postkasser er tilgjengelige',
         'mailbox_failed' => 'Kunne ikke laste postkassene',

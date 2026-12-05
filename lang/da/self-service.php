@@ -299,6 +299,8 @@ return [
         'mailbox' => 'Postkasse *',
         'raise_with' => 'Opret hos',
         'raise_with_hint' => 'Den virksomhed, der skal håndtere denne anmodning.',
+        'request_for' => 'Denne anmodning er for',
+        'request_for_hint' => 'Din egen virksomhed, medmindre du opretter den for en anden, som du tager dig af.',
         'mailbox_loading' => 'Indlæser...',
         'mailbox_none' => 'Ingen postkasser tilgængelige',
         'mailbox_failed' => 'Kunne ikke indlæse postkasser',

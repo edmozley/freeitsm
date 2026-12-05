@@ -299,6 +299,8 @@ return [
         'mailbox' => 'Postkasse *',
         'raise_with' => 'Opprett hos',
         'raise_with_hint' => 'Selskapet som skal handtere denne førespurnaden.',
+        'request_for' => 'Denne førespurnaden gjeld',
+        'request_for_hint' => 'Ditt eige selskap, med mindre du opprettar han for eit anna selskap du har ansvar for.',
         'mailbox_loading' => 'Lastar ...',
         'mailbox_none' => 'Ingen postkassar er tilgjengelege',
         'mailbox_failed' => 'Kunne ikkje laste postkassane',

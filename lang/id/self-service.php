@@ -299,6 +299,8 @@ return [
         'mailbox' => 'Kotak Surat *',
         'raise_with' => 'Ajukan melalui',
         'raise_with_hint' => 'Perusahaan yang akan menangani permintaan ini.',
+        'request_for' => 'Permintaan ini untuk',
+        'request_for_hint' => 'Perusahaan Anda sendiri, kecuali Anda mengajukannya untuk perusahaan lain yang Anda tangani.',
         'mailbox_loading' => 'Memuat...',
         'mailbox_none' => 'Tidak ada kotak surat tersedia',
         'mailbox_failed' => 'Gagal memuat kotak surat',

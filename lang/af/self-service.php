@@ -299,6 +299,8 @@ return [
         'mailbox' => 'Posbus *',
         'raise_with' => 'Dien in by',
         'raise_with_hint' => 'Die maatskappy wat hierdie versoek sal hanteer.',
+        'request_for' => 'Hierdie versoek is vir',
+        'request_for_hint' => 'Jou eie maatskappy, tensy jy dit indien vir \'n ander een wat jy versorg.',
         'mailbox_loading' => 'Laai tans...',
         'mailbox_none' => 'Geen posbusse beskikbaar nie',
         'mailbox_failed' => 'Kon nie posbusse laai nie',

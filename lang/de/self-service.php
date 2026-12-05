@@ -304,6 +304,8 @@ return [
         'mailbox' => 'Postfach *',
         'raise_with' => 'Einreichen bei',
         'raise_with_hint' => 'Das Unternehmen, das diese Anfrage bearbeitet.',
+        'request_for' => 'Diese Anfrage ist für',
+        'request_for_hint' => 'Ihr eigenes Unternehmen, es sei denn, Sie reichen sie für ein anderes ein, das Sie betreuen.',
         'mailbox_loading' => 'Wird geladen...',
         'mailbox_none' => 'Keine Postfächer verfügbar',
         'mailbox_failed' => 'Postfächer konnten nicht geladen werden',

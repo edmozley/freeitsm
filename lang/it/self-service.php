@@ -299,6 +299,8 @@ return [
         'mailbox' => 'Casella di posta *',
         'raise_with' => 'Apri con',
         'raise_with_hint' => 'L\'azienda che gestirà questa richiesta.',
+        'request_for' => 'Questa richiesta è per',
+        'request_for_hint' => 'La tua azienda, a meno che tu non la stia aprendo per un\'altra di cui ti occupi.',
         'mailbox_loading' => 'Caricamento...',
         'mailbox_none' => 'Nessuna casella di posta disponibile',
         'mailbox_failed' => 'Caricamento delle caselle di posta non riuscito',

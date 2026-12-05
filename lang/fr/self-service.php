@@ -299,6 +299,8 @@ return [
         'mailbox' => 'Boîte aux lettres *',
         'raise_with' => 'Créer auprès de',
         'raise_with_hint' => 'L\'entreprise qui traitera cette demande.',
+        'request_for' => 'Cette demande concerne',
+        'request_for_hint' => 'Votre propre entreprise, sauf si vous la créez pour une autre dont vous vous occupez.',
         'mailbox_loading' => 'Chargement...',
         'mailbox_none' => 'Aucune boîte aux lettres disponible',
         'mailbox_failed' => 'Échec du chargement des boîtes aux lettres',

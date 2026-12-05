@@ -302,6 +302,8 @@ return [
         'mailbox' => '메일함 *',
         'raise_with' => '접수 대상',
         'raise_with_hint' => '이 요청을 처리할 회사입니다.',
+        'request_for' => '이 요청의 대상 회사',
+        'request_for_hint' => '다른 담당 회사를 위해 접수하는 경우가 아니면 본인 회사입니다.',
         'mailbox_loading' => '불러오는 중...',
         'mailbox_none' => '사용할 수 있는 메일함이 없습니다',
         'mailbox_failed' => '메일함을 불러오지 못했습니다',

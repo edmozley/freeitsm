@@ -299,6 +299,8 @@ return [
         'mailbox' => 'Caixa de correio *',
         'raise_with' => 'Abrir com',
         'raise_with_hint' => 'A empresa que vai tratar esta solicitação.',
+        'request_for' => 'Esta solicitação é para',
+        'request_for_hint' => 'A sua própria empresa, a menos que você a esteja abrindo para outra que você atende.',
         'mailbox_loading' => 'Carregando...',
         'mailbox_none' => 'Nenhuma caixa de correio disponível',
         'mailbox_failed' => 'Falha ao carregar as caixas de correio',

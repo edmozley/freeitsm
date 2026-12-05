@@ -299,6 +299,8 @@ return [
         'mailbox' => 'Skrzynka pocztowa *',
         'raise_with' => 'Zgłoś do',
         'raise_with_hint' => 'Firma, która zajmie się tym wnioskiem.',
+        'request_for' => 'Ten wniosek dotyczy',
+        'request_for_hint' => 'Twojej własnej firmy, chyba że składasz go dla innej firmy, którą się opiekujesz.',
         'mailbox_loading' => 'Ładowanie...',
         'mailbox_none' => 'Brak dostępnych skrzynek pocztowych',
         'mailbox_failed' => 'Nie udało się wczytać skrzynek pocztowych',

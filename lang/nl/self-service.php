@@ -299,6 +299,8 @@ return [
         'mailbox' => 'Postvak *',
         'raise_with' => 'Aanmaken bij',
         'raise_with_hint' => 'Het bedrijf dat deze aanvraag afhandelt.',
+        'request_for' => 'Deze aanvraag is voor',
+        'request_for_hint' => 'Je eigen bedrijf, tenzij je hem indient voor een ander bedrijf waar je voor zorgt.',
         'mailbox_loading' => 'Laden...',
         'mailbox_none' => 'Geen postvakken beschikbaar',
         'mailbox_failed' => 'Postvakken laden mislukt',
