@@ -3493,6 +3493,41 @@ return array (
         ),
       ),
     ),
+    // GH #509
+    'CmdbLinkedChange' => [
+      'type' => 'object',
+      'description' => 'A change a CMDB object is linked to, scoped to the API key\'s companies.',
+      'properties' => [
+        'id' => ['type' => 'integer'],
+        'change_number' => ['type' => 'string'],
+        'title' => ['type' => 'string'],
+        'status' => ['type' => 'string', 'nullable' => true],
+        'is_closed' => ['type' => 'boolean'],
+        'work_start_at' => ['type' => 'string', 'nullable' => true],
+        'work_end_at' => ['type' => 'string', 'nullable' => true],
+      ],
+    ],
+    'ChangeConfigurationItems' => [
+      'type' => 'object',
+      'description' => 'The CIs a change touches, what else they could affect (their blast radius, minus the linked CIs), and other open changes on the same CIs with an overlapping work window.',
+      'properties' => [
+        'ready' => ['type' => 'boolean', 'description' => 'False before Database Verification has made the link table'],
+        'configuration_items' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+          'id' => ['type' => 'integer'], 'name' => ['type' => 'string'], 'class_name' => ['type' => 'string', 'nullable' => true], 'retired' => ['type' => 'boolean'],
+        ]]],
+        'could_affect' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+          'id' => ['type' => 'integer'], 'name' => ['type' => 'string'], 'class_name' => ['type' => 'string', 'nullable' => true],
+        ]]],
+        'overlapping_changes' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+          'id' => ['type' => 'integer'], 'change_number' => ['type' => 'string'], 'title' => ['type' => 'string'],
+          'work_start_at' => ['type' => 'string', 'nullable' => true], 'work_end_at' => ['type' => 'string', 'nullable' => true],
+        ]]],
+      ],
+    ],
+    'ChangeCiLinkResult' => [
+      'type' => 'object',
+      'properties' => ['change_id' => ['type' => 'integer'], 'cmdb_object_id' => ['type' => 'integer'], 'linked' => ['type' => 'boolean']],
+    ],
     // GH #508
     'CmdbHistoryEntry' => [
       'type' => 'object',
@@ -16815,6 +16850,11 @@ return array (
     ),
     // GH #508: a CI's change history, newest first.
     'GET /cmdb/objects/{id}/history' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/CmdbHistoryEntry']],
+    // GH #509: the changes a CI is linked to; and on the change, its CIs.
+    'GET /cmdb/objects/{id}/changes' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/CmdbLinkedChange']],
+    'GET /changes/{id}/configuration-items' => ['$ref' => '#/components/schemas/ChangeConfigurationItems'],
+    'POST /changes/{id}/configuration-items' => ['$ref' => '#/components/schemas/ChangeCiLinkResult'],
+    'DELETE /changes/{id}/configuration-items/{cmdb_object_id}' => ['$ref' => '#/components/schemas/ChangeCiLinkResult'],
     'GET /companies' => 
     array (
       'type' => 'array',
@@ -18458,6 +18498,10 @@ return array (
   ),
   'requestBodies' => 
   array (
+    // GH #509
+    'POST /changes/{id}/configuration-items' => ['type' => 'object', 'additionalProperties' => false, 'required' => ['cmdb_object_id'], 'properties' => [
+      'cmdb_object_id' => ['type' => 'integer', 'description' => 'The CI to link - in the same company as the change'],
+    ]],
     'POST /knowledge/articles' => ['allOf' => [['$ref' => '#/components/schemas/KnowledgeArticleWrite'], ['type' => 'object', 'required' => ['title']]]],
     'PATCH /knowledge/articles/{id}' => ['$ref' => '#/components/schemas/KnowledgeArticleWrite'],
     // GH #416. A file goes as multipart/form-data with a part named file and the same fields as text.

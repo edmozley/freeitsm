@@ -327,6 +327,12 @@ return [
     ],
 
     // GH #508: the CI's change history.
+    // GH #509: the changes a CI is linked to (linked from the change).
+    'changes' => [
+        'heading'   => 'Changes',
+        'empty'     => 'No changes are linked to this configuration item. Link one from the change.',
+        'no_window' => 'No work window yet',
+    ],
     'history' => [
         'heading'          => 'History',
         'empty'            => 'No changes recorded yet. Every change from now on is listed here.',
@@ -884,6 +890,8 @@ return [
         // PR #522 / #532
         'objects_links'    => '<strong>Web addresses are links.</strong> A text property holding an address that starts <code>http://</code> or <code>https://</code> - a documentation page, a vendor portal - shows it as a link that opens in a new tab. A full stop or bracket ending the sentence is left out of the link. Because a click on the link opens it, a value with a link gets a pencil beside it: click the pencil, or anywhere else on the field, to edit the value. The class in the breadcrumb at the top of the page opens the browse list on that class.',
         'objects_find'     => '<strong>Finding objects.</strong> The search box matches names and any text or drop-down value of the class. <strong>Filter</strong> narrows the list by a property: pick the property, a condition (contains, is, at least, on or before, is set, is empty...) and a value - for a person, a location or another object you search and pick one. Add as many as you need; an object must match them all. Each filter shows as a chip you can remove. <strong>Columns</strong> adds up to three property values to the table. The address bar keeps the search, filters and columns, so you can bookmark a list or send the link to someone.',
+        // GH #509
+        'objects_changes'  => '<strong>Changes.</strong> The <em>Changes</em> card on an object lists the changes it is linked to, open ones first, each with its work window. Link an object from the change itself (<em>Configuration items</em>, below Linked tickets); the change then shows what else the object could affect and warns about other changes on it at the same time. The card shows to people who can open Change Management.',
         // GH #510
         'objects_retire'   => '<strong>Retiring.</strong> A server decommissioned, a subscription cancelled: <strong>Retire</strong> (at the bottom of the object) instead of deleting. It keeps everything - properties, relationships, tickets and its history - but leaves the list, the pickers, the counts and <em>If this failed</em>, so it no longer counts as something that could break. Everything beneath it is retired with it. A retired object shows a <em>Retired</em> chip; tick <em>Show retired</em> on the list to see them, and <strong>Restore</strong> brings one back. Delete is for objects made by mistake.',
         // GH #508

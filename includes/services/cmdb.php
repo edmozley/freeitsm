@@ -403,6 +403,9 @@ class CmdbService
             $conn->prepare("DELETE FROM network_diagram_nodes WHERE cmdb_object_id IN ($ph)")->execute($ids);
             $conn->prepare("DELETE FROM cmdb_object_relationships WHERE from_object_id IN ($ph) OR to_object_id IN ($ph)")->execute(array_merge($ids, $ids));
             $conn->prepare("DELETE FROM ticket_cmdb_objects WHERE cmdb_object_id IN ($ph)")->execute($ids);
+            // GH #509: and its links to changes (the change's audit keeps the name).
+            try { $conn->prepare("DELETE FROM change_cmdb_objects WHERE cmdb_object_id IN ($ph)")->execute($ids); }
+            catch (PDOException $e) { if (($e->errorInfo[1] ?? 0) != 1146) throw $e; }   // before Database Verification
             foreach (array_reverse($ids) as $oid) {
                 $conn->prepare("DELETE FROM cmdb_objects WHERE id = ?")->execute([$oid]);
             }

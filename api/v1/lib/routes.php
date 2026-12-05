@@ -105,6 +105,9 @@ return [
     ['POST',   '#^/changes/(\d+)/approval/decide$#',       ['change_approvals', 'decide'],    'apiChangeApprovalDecide'],
     ['POST',   '#^/changes/(\d+)/cancel$#',                ['changes', 'update'],             'apiChangesCancel'],
     ['POST',   '#^/changes/(\d+)/move-to-company$#',       ['changes', 'update'],             'apiChangesMoveToCompany'],   // GH #390
+    ['GET',    '#^/changes/(\d+)/configuration-items$#',  ['changes', 'read'],               'apiChangeCisList'],     // GH #509
+    ['POST',   '#^/changes/(\d+)/configuration-items$#',  ['changes', 'update'],             'apiChangeCisLink'],     // GH #509
+    ['DELETE', '#^/changes/(\d+)/configuration-items/(\d+)$#', ['changes', 'update'],      'apiChangeCisUnlink'],   // GH #509
     ['GET',    '#^/changes/(\d+)/revisions$#',             ['change_revisions', 'read'],      'apiChangeRevisionsList'],
     ['GET',    '#^/changes/(\d+)/revisions/(\d+)$#',       ['change_revisions', 'read'],      'apiChangeRevisionGet'],
     ['GET',    '#^/change-statuses$#',                     ['reference', 'read'],             'apiChangeStatusesList'],
@@ -180,6 +183,7 @@ return [
     ['DELETE', '#^/cmdb/objects/(\d+)$#',                  ['cmdb_objects', 'delete'],        'apiCmdbObjectsDelete'],
     ['GET',    '#^/cmdb/objects/(\d+)/impact$#',           ['cmdb_objects', 'read'],          'apiCmdbObjectImpact'],
     ['GET',    '#^/cmdb/objects/(\d+)/history$#',          ['cmdb_objects', 'read'],          'apiCmdbObjectHistory'],   // GH #508
+    ['GET',    '#^/cmdb/objects/(\d+)/changes$#',          ['changes', 'read'],               'apiCmdbObjectChanges'],   // GH #509
     ['POST',   '#^/cmdb/objects/(\d+)/relationships$#',    ['cmdb_relationships', 'create'],  'apiCmdbRelationshipsCreate'],
     ['DELETE', '#^/cmdb/objects/(\d+)/relationships/(\d+)$#', ['cmdb_relationships', 'delete'], 'apiCmdbRelationshipsDelete'],
     ['GET',    '#^/cmdb/objects/(\d+)/tickets$#',          ['cmdb_ticket_links', 'read'],     'apiCmdbObjectTicketsList'],

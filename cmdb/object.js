@@ -21,6 +21,7 @@ let blastRadius = null;       // {nodes:[{id,name,class_name,depth,via_kind,via_
 let activity = null;          // {open, closed, total_closed}
 let history = null;           // GH #508: {ready, history: [...]} from get_object_history.php
 let historyAll = false;       // GH #508: Show all pressed
+let ciChanges = null;         // GH #509: {ready, changes, no_access} from get_object_changes.php
 let classesById = {};         // class_id -> {name, icon_key}
 let classesByName = {};       // class_name -> icon_key  (related objects only carry the name)
 let allClasses = [];          // for the property-definition target-class picker
@@ -129,7 +130,7 @@ document.addEventListener('DOMContentLoaded', () => {
             esc(window.t('cmdb.object.missing_id')) + '</div>';
         return;
     }
-    Promise.all([loadObject(), loadImpact(), loadActivity(), loadHistory(), loadClasses(), loadRelationshipTypes()]).then(() => {
+    Promise.all([loadObject(), loadImpact(), loadActivity(), loadHistory(), loadCiChanges(), loadClasses(), loadRelationshipTypes()]).then(() => {
         if (obj) render();
         // GH #201: the asset card's "Show" links here at #o2Blast, which only exists after render().
         if (obj && location.hash === '#o2Blast') { const b = document.getElementById('o2Blast'); if (b) b.scrollIntoView({ block: 'start' }); }
@@ -149,7 +150,7 @@ async function loadRelationshipTypes() {
    refresh the object but forget the impact panel and leave the blast radius
    and the connection tally disagreeing. */
 async function reloadAndRender() {
-    await Promise.all([loadObject(), loadImpact(), loadActivity(), loadHistory()]);
+    await Promise.all([loadObject(), loadImpact(), loadActivity(), loadHistory(), loadCiChanges()]);
     render();
 }
 
@@ -185,6 +186,13 @@ async function loadHistory() {
         const data = await (await fetch(API + 'get_object_history.php?id=' + OBJECT_ID)).json();
         if (data.success) history = data;
     } catch (e) { /* the card says it could not be read */ }
+}
+/** GH #509: the changes this CI is linked to, from get_object_changes.php. */
+async function loadCiChanges() {
+    try {
+        const data = await (await fetch(API + 'get_object_changes.php?id=' + OBJECT_ID)).json();
+        if (data.success) ciChanges = data;
+    } catch (e) { /* the card is left out */ }
 }
 /** Loads the classes for icons by id and by name, and the active ones for the target-class picker. */
 async function loadClasses() {
@@ -276,6 +284,7 @@ function render() {
             (window.SHOW_DOMAINS ? '<div class="o2-sec"><div id="cmdbDomains"></div></div>' : '') +
             (window.SHOW_PROJECTS ? '<div class="o2-sec"><div id="cmdbProjects"></div></div>' : '') +
             '<div class="o2-sec">' + activityHtml() + '</div>' +
+            changesHtml() +   // GH #509: a whole section, or nothing
             '<div class="o2-sec">' + historyHtml() + '</div>' +   // GH #508
             '<div class="o2-sec">' + dangerHtml() + '</div>' +
         '</div>';
@@ -884,6 +893,28 @@ function activityHtml() {
                 : window.t('cmdb.activity.recent_closed')) + '</div>' +
             '<div class="o2-tix">' + closed.map(t => row(t, false)).join('') + '</div>' : '') +
     '</div>';
+}
+
+/**
+ * GH #509: the Changes card - the changes this CI is linked to, open ones first, each
+ * with its work window. Left out entirely for an analyst without Changes access, or
+ * before Database Verification has made the link table.
+ */
+function changesHtml() {
+    if (!ciChanges || !ciChanges.ready || ciChanges.no_access) return '';
+    const T = (k, p) => window.t('cmdb.changes.' + k, p);
+    const head = '<div class="o2-card-head"><span class="o2-card-title">' + esc(T('heading')) + '</span></div>';
+    const list = ciChanges.changes || [];
+    const when = (c) => c.work_start_datetime ? esc(fmtWhen(c.work_start_datetime)) + (c.work_end_datetime ? ' - ' + esc(fmtWhen(c.work_end_datetime)) : '') : esc(T('no_window'));
+    const body = list.length
+        ? '<div class="o2-tix">' + list.map(c =>
+            '<a class="o2-tik" href="../change-management/index.php?change_id=' + Number(c.id) + '">' +
+                '<span class="o2-tik-ref">' + esc('CHG-' + String(c.id).padStart(4, '0')) + '</span>' +
+                '<span class="o2-tik-sub">' + esc(c.title || '') + '</span>' +
+                '<span class="o2-tik-meta">' + esc(c.status || '') + ' · ' + when(c) + '</span>' +
+            '</a>').join('') + '</div>'
+        : '<div class="o2-empty">' + esc(T('empty')) + '</div>';
+    return '<div class="o2-sec"><div class="o2-card" id="o2Changes">' + head + body + '</div></div>';
 }
 
 /**

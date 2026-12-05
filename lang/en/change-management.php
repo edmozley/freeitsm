@@ -54,6 +54,21 @@ return [
         'open' => 'Open changes, as counted on Watchtower',
         'remove' => 'Remove filter',
     ],
+    // GH #509: the configuration items a change touches.
+    'cis' => [
+        'heading'          => 'Configuration items',
+        'none'             => 'No configuration items linked yet.',
+        'not_ready'        => 'Run Database Verification to link configuration items.',
+        'retired'          => 'Retired',
+        'add_ph'           => 'Link a configuration item - type its name',
+        'no_match'         => 'No configuration items match.',
+        'could_affect'     => 'Could affect {n} other configuration items',
+        'could_affect_one' => 'Could affect 1 other configuration item',
+        'affects_nothing'  => 'Nothing else depends on these configuration items.',
+        'overlaps'         => 'Heads up: {n} other open changes work on the same configuration items at an overlapping time.',
+        'overlaps_one'     => 'Heads up: another open change works on the same configuration items at an overlapping time.',
+        'failed'           => 'The configuration item could not be linked.',
+    ],
     'detail' => [
         'back'      => 'Back',
         'share'     => 'Share',
@@ -1002,6 +1017,9 @@ return [
         'tip_labels_desc' => 'The changes list shows Risk, Priority, Type and Status in labelled columns (on a phone, a small label before each value). Choose coloured values with a dot or plain text for yourself under Preferences → Change list labels.',
         'tip_pdf' => 'A PDF of a change',
         'tip_pdf_desc' => 'Share → Export as PDF gives a document headed with your organisation\'s logo (when one is set in Branding) and name, then the details, plans, risk matrix, approvals, post-implementation review, linked tickets, attachment names and activity. It is always drawn in the light theme, whichever theme you use.',
+        // GH #509
+        'tip_cis' => 'Configuration items on a change',
+        'tip_cis_desc' => 'Below Linked tickets, type the name of a server, application or other configuration item to link it to the change. The change then lists everything else those items could affect, grouped by class - the same walk as If this failed in the CMDB - so you can judge Impact and who to tell. If another open change works on the same items at an overlapping time, a yellow note names it; it is a warning, not a block. Each link and unlink is in the Activity timeline, and the configuration item page lists its changes. Shown to people who can open the CMDB.',
         'tip_views' => 'Saved table views',
         'tip_views_desc' => 'On the table, Save view keeps the columns, sort and filters under a name and Views opens the library. The table remembers the view you last picked and opens with it next time, on any browser - until you pick another or use Reset, after which it opens with your default view again.',
     ],

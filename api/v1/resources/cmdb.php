@@ -545,7 +545,37 @@ function apiCmdbObjectHistory(PDO $conn, array $apiKey, array $params, array $bo
     apiCmdbLoadObject($conn, (int)$params[0], $apiKey);
     require_once __DIR__ . '/../../../includes/cmdb_history.php';
     $rows = cmdbHistoryFor($conn, (int)$params[0], fn(int $other) => apiKeyCanAccessTenantRow($conn, $apiKey, 'cmdb_objects', $other));
-    apiRespond(['data' => $rows, 'ready' => cmdbHistoryReady($conn)]);
+    apiRespond($rows);   // a list, as the spec says - not {data: {data: ...}}
+}
+
+// ---------------------------------------------------------------------------
+// GET /cmdb/objects/{id}/changes — the changes this CI is linked to (GH #509),
+// read-only; link and unlink from the change (/changes/{id}/configuration-items).
+// Both the CI and each change are limited to the key's companies.
+// ---------------------------------------------------------------------------
+function apiCmdbObjectChanges(PDO $conn, array $apiKey, array $params, array $body): void {
+    apiCmdbLoadObject($conn, (int)$params[0], $apiKey);
+    try { $conn->query("SELECT 1 FROM change_cmdb_objects LIMIT 0"); }
+    catch (Throwable $e) { apiRespond([]); }   // before Database Verification: none
+    [$tSql, $tArgs] = apiKeyTenantFilter($conn, $apiKey, 'ch');
+    $st = $conn->prepare(
+        "SELECT ch.id, ch.title, cs.name AS status, COALESCE(cs.is_closed, 0) AS is_closed,
+                ch.work_start_datetime, ch.work_end_datetime
+           FROM change_cmdb_objects l
+           JOIN changes ch ON ch.id = l.change_id
+      LEFT JOIN change_statuses cs ON cs.id = ch.status_id
+          WHERE l.cmdb_object_id = ?" . $tSql . "
+          ORDER BY COALESCE(cs.is_closed, 0), COALESCE(ch.work_start_datetime, ch.created_datetime) DESC");
+    $st->execute(array_merge([(int)$params[0]], $tArgs));
+    apiRespond(array_map(fn($r) => [
+        'id'            => (int)$r['id'],
+        'change_number' => 'CHG-' . str_pad((string)$r['id'], 4, '0', STR_PAD_LEFT),
+        'title'         => $r['title'],
+        'status'        => $r['status'],
+        'is_closed'     => (bool)$r['is_closed'],
+        'work_start_at' => apiWallClockDate($r['work_start_datetime']),
+        'work_end_at'   => apiWallClockDate($r['work_end_datetime']),
+    ], $st->fetchAll(PDO::FETCH_ASSOC)));
 }
 
 // ---------------------------------------------------------------------------

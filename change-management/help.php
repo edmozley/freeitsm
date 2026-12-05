@@ -421,6 +421,11 @@ $translationNamespaces = ['common', 'change-management'];
                             <div class="help-card-icon plain">&#128190;</div>
                             <div><strong><?php echo htmlspecialchars(t('change-management.help.tip_views')); ?></strong><br><?php echo htmlspecialchars(t('change-management.help.tip_views_desc')); ?></div>
                         </div>
+                        <?php /* The configuration items a change touches, what else they could affect, overlapping changes (GH #509). */ ?>
+                        <div class="help-card row">
+                            <div class="help-card-icon plain">&#128279;</div>
+                            <div><strong><?php echo htmlspecialchars(t('change-management.help.tip_cis')); ?></strong><br><?php echo htmlspecialchars(t('change-management.help.tip_cis_desc')); ?></div>
+                        </div>
                     </div>
                 </div>
 

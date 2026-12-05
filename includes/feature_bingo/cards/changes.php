@@ -309,4 +309,16 @@ return [
         'link'     => 'change-management/',
         'check'    => ['rows', 'change_audit', "field_name = 'Company'"],
     ],
+    [
+        'id'       => 'changes.configuration_items',   // GH #509
+        'module'   => 'changes',
+        'tier'     => 'extra',
+        'category' => 'insight',
+        'title'    => 'See what a change could affect',
+        'what'     => 'Link the servers, applications and other configuration items a change touches, and the change lists everything else they could take down - grouped by class - and warns when another open change works on the same items at the same time.',
+        'why'      => 'Impact is judged from the CMDB rather than from memory, and two teams no longer patch the same server in the same evening without knowing.',
+        'done'     => 'At least one configuration item is linked to a change.',
+        'link'     => 'change-management/',
+        'check'    => ['rows', 'change_cmdb_objects'],
+    ],
 ];

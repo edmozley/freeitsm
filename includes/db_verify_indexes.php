@@ -321,6 +321,8 @@ return [
     ['change_comments', 'idx_change_comments_change', 'key', '(`change_id`)'],
     ['change_cab_members', 'uq_cab_change_analyst', 'unique', '(`change_id`,`analyst_id`)'],
     ['change_checklist_items', 'idx_checklist_change', 'key', '(`change_id`)'],
+    ['change_cmdb_objects', 'uq_change_cmdb_objects', 'unique', '(`change_id`,`cmdb_object_id`)'],
+    ['change_cmdb_objects', 'idx_change_cmdb_objects_ci', 'key', '(`cmdb_object_id`)'],
     ['change_relations', 'idx_relations_change', 'key', '(`change_id`)'],
     ['change_relations', 'idx_relations_related', 'key', '(`related_type`,`related_id`)'],
     ['change_tickets', 'uq_change_ticket', 'unique', '(`change_id`,`ticket_id`)'],

@@ -5131,6 +5131,19 @@ CREATE TABLE IF NOT EXISTS `change_checklist_items` (
     CONSTRAINT `fk_checklist_completed_by` FOREIGN KEY (`completed_by_id`) REFERENCES `analysts` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- GH #509: the configuration items a change touches - its blast radius is shown on
+-- the change, and the CI lists its changes. One company: the link rule (ChangesService::linkCi).
+CREATE TABLE IF NOT EXISTS `change_cmdb_objects` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `change_id`        INT NOT NULL,
+    `cmdb_object_id`   INT NOT NULL,
+    `created_by_id`    INT NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_change_cmdb_objects` (`change_id`, `cmdb_object_id`),
+    KEY `idx_change_cmdb_objects_ci` (`cmdb_object_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `change_relations` (
     `id`                INT NOT NULL AUTO_INCREMENT,
     `change_id`         INT NOT NULL,

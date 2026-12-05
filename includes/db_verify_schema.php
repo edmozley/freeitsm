@@ -3426,6 +3426,15 @@ return [
         'created_datetime'      => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
     ],
 
+    // GH #509: the configuration items a change touches (as ticket_cmdb_objects for tickets).
+    'change_cmdb_objects' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'change_id'        => 'INT NOT NULL',
+        'cmdb_object_id'   => 'INT NOT NULL',
+        'created_by_id'    => 'INT NULL',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+
     'change_relations' => [
         'id'                => 'INT NOT NULL AUTO_INCREMENT',
         'change_id'         => 'INT NOT NULL',

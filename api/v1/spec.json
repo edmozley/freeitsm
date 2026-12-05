@@ -3721,6 +3721,116 @@
                             }
                         ]
                     }
+                },
+                {
+                    "m": "GET",
+                    "p": "\/changes\/{id}\/configuration-items",
+                    "perm": "changes.read",
+                    "s": "Configuration items",
+                    "d": "The CIs this change touches, what else they could affect (the union of their blast radius, minus the linked CIs) and other open changes working on the same CIs in an overlapping work window. ready is false before Database Verification.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Change id",
+                            "req": true
+                        }
+                    ],
+                    "section": "Changes",
+                    "slug": "get-changes-id-configuration-items",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "What a change touches",
+                                "note": "Linked CIs, what else they could affect, and overlapping changes.",
+                                "path": {
+                                    "id": 1
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "POST",
+                    "p": "\/changes\/{id}\/configuration-items",
+                    "perm": "changes.update",
+                    "s": "Link a configuration item",
+                    "d": "Links a CI to this change. The CI must be in the same company as the change; already linked -> 409. Recorded in the change's audit.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Change id",
+                            "req": true
+                        },
+                        {
+                            "name": "cmdb_object_id",
+                            "in": "body",
+                            "desc": "The CI to link",
+                            "req": true
+                        }
+                    ],
+                    "body": {
+                        "cmdb_object_id": 1
+                    },
+                    "section": "Changes",
+                    "slug": "post-changes-id-configuration-items",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "Link a CI to a change",
+                                "note": "Same company as the change.",
+                                "path": {
+                                    "id": 1
+                                },
+                                "body": {
+                                    "cmdb_object_id": 1
+                                }
+                            }
+                        ],
+                        "errors": [
+                            {
+                                "code": 409,
+                                "slug": "conflict",
+                                "when": "This configuration item is already linked to this change."
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "DELETE",
+                    "p": "\/changes\/{id}\/configuration-items\/{cmdb_object_id}",
+                    "perm": "changes.update",
+                    "s": "Unlink a configuration item",
+                    "d": "Unlinks a CI from this change; 404 if it was not linked. Recorded in the change's audit.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Change id",
+                            "req": true
+                        },
+                        {
+                            "name": "cmdb_object_id",
+                            "in": "path",
+                            "desc": "The CI to unlink",
+                            "req": true
+                        }
+                    ],
+                    "section": "Changes",
+                    "slug": "delete-changes-id-configuration-items-cmdb_object_id",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "Unlink a CI",
+                                "note": "Removes the link only.",
+                                "path": {
+                                    "id": 1,
+                                    "cmdb_object_id": 1
+                                }
+                            }
+                        ]
+                    }
                 }
             ]
         },
@@ -7435,6 +7545,62 @@
                                 "note": "Descendants, objects referencing this one via a property, and things that depend on it — run this before DELETE.",
                                 "path": {
                                     "id": 2
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "GET",
+                    "p": "\/cmdb\/objects\/{id}\/history",
+                    "perm": "cmdb_objects.read",
+                    "s": "Change history",
+                    "d": "Every change to the object, newest first: created, deleted, name, parent, planned, retired, property and relationship changes, who made each and from where (app, api, discovery, assistant, workflow). Works for a deleted object too. Other objects are named only within the key's companies.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Object id",
+                            "req": true
+                        }
+                    ],
+                    "section": "CMDB",
+                    "slug": "get-cmdb-objects-id-history",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "Read a CI's history",
+                                "note": "Newest first.",
+                                "path": {
+                                    "id": 1
+                                }
+                            }
+                        ]
+                    }
+                },
+                {
+                    "m": "GET",
+                    "p": "\/cmdb\/objects\/{id}\/changes",
+                    "perm": "changes.read",
+                    "s": "Linked changes",
+                    "d": "The changes this CI is linked to, open ones first, each with its status and work window - scoped to the key's companies. Link and unlink from the change: POST \/ DELETE \/changes\/{id}\/configuration-items.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Object id",
+                            "req": true
+                        }
+                    ],
+                    "section": "CMDB",
+                    "slug": "get-cmdb-objects-id-changes",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "Changes on a CI",
+                                "note": "Open changes first.",
+                                "path": {
+                                    "id": 1
                                 }
                             }
                         ]
