@@ -202,12 +202,8 @@ return [
         'checklist_value_needed' => 'Introduzca un valor antes de marcar este paso.',
         'checklist_value_placeholder' => 'Valor',
         'checklist_done_by' => '{name}, {when}',
-        'checklist_block' => 'Esta tarea aún no se puede completar. Primero hay que terminar este trabajo:
-{list}',
-        'checklist_warn' => 'Este trabajo aún no está hecho:
-{list}
-
-¿Completar la tarea de todos modos? Quedará registrado en el historial de la tarea.',
+        'checklist_block' => "Esta tarea aún no se puede completar. Primero hay que terminar este trabajo:\n{list}",
+        'checklist_warn' => "Este trabajo aún no está hecho:\n{list}\n\n¿Completar la tarea de todos modos? Quedará registrado en el historial de la tarea.",
         'checklist_failed' => 'No se pudo actualizar la lista de comprobación',
         'start_date' => 'Fecha de inicio',
         'work_start' => 'El trabajo empieza',
@@ -295,6 +291,24 @@ return [
         'back_to_task' => 'Tarea',
         'close' => 'Cerrar',
         'new_tab' => 'Abrir en una pestaña nueva',
+    ],
+    'links' => [
+        'heading' => 'Tareas enlazadas',
+        'search' => 'Enlazar una tarea - escriba su número o título',
+        'none_found' => 'Ninguna tarea coincide.',
+        'remove' => 'Quitar este enlace',
+        'failed' => 'No se pudo guardar el enlace.',
+        'kind_relates' => 'Relacionada con',
+        'kind_waits_for' => 'Espera a',
+        'kind_blocks' => 'Bloquea',
+        'kind_duplicates' => 'Duplica',
+        'kind_duplicated' => 'Duplicada por',
+        'kind_causes' => 'Causa',
+        'kind_caused_by' => 'Causada por',
+        'kind_cloned_from' => 'Clonada de',
+        'kind_cloned_to' => 'Clonada a',
+        'card_blocked' => 'En espera de una tarea abierta',
+        'card_links' => 'Enlazada con otras {n} tareas',
     ],
     'followups' => [
         'heading' => 'Seguimientos',
@@ -697,6 +711,9 @@ return [
         'time_note' => 'Restringirlo solo oculta el tiempo ya registrado. No se elimina nada y reaparece si vuelve a ampliar el ajuste.',
         'tab_involved' => 'Implicados',
         'involved_heading' => 'Personas implicadas en una tarea',
+        'block_heading' => 'Tareas que esperan a otra',
+        'block_name' => 'Una tarea no se puede completar mientras una tarea a la que espera esté abierta',
+        'block_desc' => 'Se aplica a todos los enlaces "Espera a", en el tablero y en los proyectos. Desactivado: la espera se muestra (una señal roja en la tarjeta) pero no impide que nadie complete la tarea, como hasta ahora.',
         'involved_desc' => 'Una tarea tiene una persona asignada, responsable de ella. Cualquier otra persona que trabaje en ella puede figurar como implicada, y entonces la tarea aparece también en su propia lista de tareas. Añadir personas no requiere ningún permiso especial.',
         'involved_completion_name' => 'Dejar que cada persona marque su propia parte',
         'involved_completion_desc' => 'Todas las personas que figuran en una tarea obtienen su propia marca, así puede ver quién ha terminado y quién no.',
@@ -830,6 +847,7 @@ return [
         'kind_tag' => 'Etiqueta',
     ],
     'help' => [
+        'panel_task_links' => '<strong>Tareas enlazadas</strong> (en Enlaces): enlace otra tarea como <em>Relacionada con</em>, <em>Espera a</em> / <em>Bloquea</em>, <em>Duplica</em> / <em>Duplicada por</em>, <em>Causa</em> / <em>Causada por</em> o <em>Clonada de</em> / <em>Clonada a</em> - cada enlace aparece en ambas tareas con la palabra adecuada, y en ambos historiales. Una tarjeta que espera a una tarea abierta muestra &#9940;; una con otros enlaces muestra &#128279; y un número. <em>Espera a</em> es el mismo enlace que usa el plan del proyecto. Active <strong>Ajustes &rarr; Implicados &rarr; Una tarea no se puede completar mientras una tarea a la que espera esté abierta</strong> para convertirlo en una regla en lugar de un aviso.',
         'page_title' => 'Service Desk - Guía de Tareas',
         'guide' => 'Guía',
         'nav_overview' => 'Resumen',

@@ -202,12 +202,8 @@ return [
         'checklist_value_needed' => 'Voer \'n waarde in voordat jy hierdie stap afmerk.',
         'checklist_value_placeholder' => 'Waarde',
         'checklist_done_by' => '{name}, {when}',
-        'checklist_block' => 'Hierdie taak kan nog nie voltooi word nie. Voltooi eers hierdie werk:
-{list}',
-        'checklist_warn' => 'Hierdie werk is nog nie klaar nie:
-{list}
-
-Voltooi die taak in elk geval? Dit sal in die taak se geskiedenis aangeteken word.',
+        'checklist_block' => "Hierdie taak kan nog nie voltooi word nie. Voltooi eers hierdie werk:\n{list}",
+        'checklist_warn' => "Hierdie werk is nog nie klaar nie:\n{list}\n\nVoltooi die taak in elk geval? Dit sal in die taak se geskiedenis aangeteken word.",
         'checklist_failed' => 'Kon nie die kontrolelys bywerk nie',
         'start_date' => 'Begindatum',
         'work_start' => 'Werk begin',
@@ -295,6 +291,24 @@ Voltooi die taak in elk geval? Dit sal in die taak se geskiedenis aangeteken wor
         'back_to_task' => 'Taak',
         'close' => 'Maak toe',
         'new_tab' => 'Maak in \'n nuwe oortjie oop',
+    ],
+    'links' => [
+        'heading' => 'Gekoppelde take',
+        'search' => 'Koppel \'n taak - tik sy nommer of titel',
+        'none_found' => 'Geen take pas nie.',
+        'remove' => 'Verwyder hierdie skakel',
+        'failed' => 'Die skakel kon nie gestoor word nie.',
+        'kind_relates' => 'Hou verband met',
+        'kind_waits_for' => 'Wag vir',
+        'kind_blocks' => 'Blokkeer',
+        'kind_duplicates' => 'Dupliseer',
+        'kind_duplicated' => 'Gedupliseer deur',
+        'kind_causes' => 'Veroorsaak',
+        'kind_caused_by' => 'Veroorsaak deur',
+        'kind_cloned_from' => 'Gekloon van',
+        'kind_cloned_to' => 'Gekloon na',
+        'card_blocked' => 'Wag vir \'n oop taak',
+        'card_links' => 'Gekoppel aan {n} ander take',
     ],
     'followups' => [
         'heading' => 'Opvolgings',
@@ -697,6 +711,9 @@ Voltooi die taak in elk geval? Dit sal in die taak se geskiedenis aangeteken wor
         'time_note' => 'Om dit te vernou versteek net tyd wat reeds aangeteken is. Niks word geskrap nie, en dit verskyn weer as jy die instelling weer verbreed.',
         'tab_involved' => 'Betrokke',
         'involved_heading' => 'Mense betrokke by \'n taak',
+        'block_heading' => 'Take wat vir \'n ander wag',
+        'block_name' => '\'n Taak kan nie voltooi word terwyl \'n taak waarvoor dit wag oop is nie',
+        'block_desc' => 'Geld vir elke "Wag vir"-skakel, op die bord en in projekte. Af: die wag word gewys (\'n rooi teken op die kaart), maar keer niemand om die taak te voltooi nie, soos voorheen.',
         'involved_desc' => '\'n Taak het een eienaar, wat daarvoor verantwoordelik is. Enigiemand anders wat daaraan werk, kan as betrokke gelys word, en die taak verskyn dan in hul eie lys van take. Om mense by te voeg vereis geen spesiale toestemming nie.',
         'involved_completion_name' => 'Laat elke persoon sy eie deel afmerk',
         'involved_completion_desc' => 'Almal wat op \'n taak gelys is, kry \'n eie regmerkie, sodat jy kan sien wie klaar is en wie nie.',
@@ -830,6 +847,7 @@ Voltooi die taak in elk geval? Dit sal in die taak se geskiedenis aangeteken wor
         'kind_tag' => 'Etiket',
     ],
     'help' => [
+        'panel_task_links' => '<strong>Gekoppelde take</strong> (onder Skakels): koppel \'n ander taak as <em>Hou verband met</em>, <em>Wag vir</em> / <em>Blokkeer</em>, <em>Dupliseer</em> / <em>Gedupliseer deur</em>, <em>Veroorsaak</em> / <em>Veroorsaak deur</em> of <em>Gekloon van</em> / <em>Gekloon na</em> - elke skakel wys op albei take met die regte woord, en in albei geskiedenisse. \'n Kaart wat vir \'n oop taak wag, wys &#9940;; een met ander skakels wys &#128279; en \'n telling. <em>Wag vir</em> is dieselfde skakel wat die projekplan gebruik. Skakel <strong>Instellings &rarr; Betrokke &rarr; \'n Taak kan nie voltooi word terwyl \'n taak waarvoor dit wag oop is nie</strong> aan om dit \'n reël eerder as \'n waarskuwing te maak.',
         'page_title' => 'Dienstoonbank - Takegids',
         'guide' => 'Gids',
         'nav_overview' => 'Oorsig',

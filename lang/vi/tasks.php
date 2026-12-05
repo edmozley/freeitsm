@@ -203,12 +203,8 @@ return [
         'checklist_value_needed' => 'Hãy nhập giá trị trước khi tích bước này.',
         'checklist_value_placeholder' => 'Giá trị',
         'checklist_done_by' => '{name}, {when}',
-        'checklist_block' => 'Chưa thể hoàn thành tác vụ này. Hãy hoàn tất các việc sau trước:
-{list}',
-        'checklist_warn' => 'Các việc sau chưa xong:
-{list}
-
-Vẫn hoàn thành tác vụ? Việc này sẽ được ghi vào lịch sử của tác vụ.',
+        'checklist_block' => "Chưa thể hoàn thành tác vụ này. Hãy hoàn tất các việc sau trước:\n{list}",
+        'checklist_warn' => "Các việc sau chưa xong:\n{list}\n\nVẫn hoàn thành tác vụ? Việc này sẽ được ghi vào lịch sử của tác vụ.",
         'checklist_failed' => 'Không thể cập nhật danh sách kiểm tra',
         'start_date' => 'Ngày bắt đầu',
         'work_start' => 'Bắt đầu làm việc',
@@ -296,6 +292,24 @@ Vẫn hoàn thành tác vụ? Việc này sẽ được ghi vào lịch sử c�
         'back_to_task' => 'Tác vụ',
         'close' => 'Đóng',
         'new_tab' => 'Mở trong tab mới',
+    ],
+    'links' => [
+        'heading' => 'Tác vụ liên kết',
+        'search' => 'Liên kết một tác vụ - nhập số hoặc tiêu đề',
+        'none_found' => 'Không có tác vụ nào khớp.',
+        'remove' => 'Xóa liên kết này',
+        'failed' => 'Không thể lưu liên kết.',
+        'kind_relates' => 'Liên quan đến',
+        'kind_waits_for' => 'Chờ',
+        'kind_blocks' => 'Chặn',
+        'kind_duplicates' => 'Trùng lặp với',
+        'kind_duplicated' => 'Bị trùng lặp bởi',
+        'kind_causes' => 'Gây ra',
+        'kind_caused_by' => 'Bị gây ra bởi',
+        'kind_cloned_from' => 'Nhân bản từ',
+        'kind_cloned_to' => 'Nhân bản thành',
+        'card_blocked' => 'Đang chờ một tác vụ đang mở',
+        'card_links' => 'Liên kết với {n} tác vụ khác',
     ],
     'followups' => [
         'heading' => 'Việc theo dõi',
@@ -772,6 +786,9 @@ Vẫn hoàn thành tác vụ? Việc này sẽ được ghi vào lịch sử c�
         'time_note' => 'Thu hẹp mục này chỉ ẩn thời gian đã ghi lại. Không có gì bị xóa, và nó sẽ hiện lại nếu bạn mở rộng cài đặt.',
         'tab_involved' => 'Tham gia',
         'involved_heading' => 'Người tham gia một tác vụ',
+        'block_heading' => 'Tác vụ chờ một tác vụ khác',
+        'block_name' => 'Không thể hoàn thành tác vụ khi một tác vụ mà nó chờ vẫn đang mở',
+        'block_desc' => 'Áp dụng cho mọi liên kết "Chờ", trên bảng và trong dự án. Tắt: việc chờ vẫn được hiển thị (một dấu đỏ trên thẻ) nhưng không ngăn ai hoàn thành tác vụ, như trước đây.',
         'involved_desc' => 'Một tác vụ có một người phụ trách, người chịu trách nhiệm về nó. Bất kỳ ai khác cùng làm có thể được liệt kê là người tham gia, và tác vụ sẽ xuất hiện trong danh sách tác vụ của họ. Thêm người không cần quyền đặc biệt.',
         'involved_completion_name' => 'Cho mỗi người tự đánh dấu phần việc của mình',
         'involved_completion_desc' => 'Mỗi người được liệt kê trên tác vụ có một dấu đánh dấu riêng, để bạn thấy ai đã xong và ai chưa.',
@@ -908,6 +925,7 @@ Vẫn hoàn thành tác vụ? Việc này sẽ được ghi vào lịch sử c�
         'kind_tag' => 'Thẻ',
     ],
     'help' => [
+        'panel_task_links' => '<strong>Tác vụ liên kết</strong> (trong Liên kết): liên kết một tác vụ khác theo kiểu <em>Liên quan đến</em>, <em>Chờ</em> / <em>Chặn</em>, <em>Trùng lặp với</em> / <em>Bị trùng lặp bởi</em>, <em>Gây ra</em> / <em>Bị gây ra bởi</em> hoặc <em>Nhân bản từ</em> / <em>Nhân bản thành</em> - mỗi liên kết hiển thị trên cả hai tác vụ với từ phù hợp, và trong cả hai lịch sử. Thẻ đang chờ một tác vụ đang mở hiển thị &#9940;; thẻ có liên kết khác hiển thị &#128279; và số lượng. <em>Chờ</em> là cùng loại liên kết mà kế hoạch dự án sử dụng. Bật <strong>Cài đặt &rarr; Tham gia &rarr; Không thể hoàn thành tác vụ khi một tác vụ mà nó chờ vẫn đang mở</strong> để biến nó thành quy tắc thay vì cảnh báo.',
         'page_title' => 'Service Desk - Hướng dẫn Tác vụ',
         'guide' => 'Hướng dẫn',
         'nav_overview' => 'Tổng quan',

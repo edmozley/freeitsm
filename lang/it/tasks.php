@@ -202,12 +202,8 @@ return [
         'checklist_value_needed' => 'Inserisci un valore prima di spuntare questo passaggio.',
         'checklist_value_placeholder' => 'Valore',
         'checklist_done_by' => '{name}, {when}',
-        'checklist_block' => 'Questa attività non può ancora essere completata. Termina prima questo lavoro:
-{list}',
-        'checklist_warn' => 'Questo lavoro non è ancora terminato:
-{list}
-
-Completare comunque l\'attività? Verrà registrato nella cronologia dell\'attività.',
+        'checklist_block' => "Questa attività non può ancora essere completata. Termina prima questo lavoro:\n{list}",
+        'checklist_warn' => "Questo lavoro non è ancora terminato:\n{list}\n\nCompletare comunque l'attività? Verrà registrato nella cronologia dell'attività.",
         'checklist_failed' => 'Impossibile aggiornare la checklist',
         'start_date' => 'Data di inizio',
         'work_start' => 'Il lavoro inizia',
@@ -295,6 +291,24 @@ Completare comunque l\'attività? Verrà registrato nella cronologia dell\'attiv
         'back_to_task' => 'Attività',
         'close' => 'Chiudi',
         'new_tab' => 'Apri in una nuova scheda',
+    ],
+    'links' => [
+        'heading' => 'Attività collegate',
+        'search' => 'Collega un\'attività - digita il numero o il titolo',
+        'none_found' => 'Nessuna attività corrisponde.',
+        'remove' => 'Rimuovi questo collegamento',
+        'failed' => 'Impossibile salvare il collegamento.',
+        'kind_relates' => 'Correlata a',
+        'kind_waits_for' => 'Attende',
+        'kind_blocks' => 'Blocca',
+        'kind_duplicates' => 'Duplica',
+        'kind_duplicated' => 'Duplicata da',
+        'kind_causes' => 'Causa',
+        'kind_caused_by' => 'Causata da',
+        'kind_cloned_from' => 'Clonata da',
+        'kind_cloned_to' => 'Clonata in',
+        'card_blocked' => 'In attesa di un\'attività aperta',
+        'card_links' => 'Collegata ad altre {n} attività',
     ],
     'followups' => [
         'heading' => 'Azioni di follow-up',
@@ -697,6 +711,9 @@ Completare comunque l\'attività? Verrà registrato nella cronologia dell\'attiv
         'time_note' => 'Restringere questa impostazione nasconde soltanto il tempo già registrato. Non viene eliminato nulla e riappare se allarghi di nuovo l\'impostazione.',
         'tab_involved' => 'Coinvolti',
         'involved_heading' => 'Persone coinvolte in un\'attività',
+        'block_heading' => 'Attività che ne attendono un\'altra',
+        'block_name' => 'Un\'attività non può essere completata finché un\'attività che attende è aperta',
+        'block_desc' => 'Si applica a ogni collegamento "Attende", sulla bacheca e nei progetti. Disattivato: l\'attesa viene mostrata (un segno rosso sulla scheda) ma non impedisce a nessuno di completare l\'attività, come prima.',
         'involved_desc' => 'Un\'attività ha un solo responsabile, che ne risponde. Chiunque altro ci lavori può essere elencato come coinvolto e l\'attività compare allora nel suo elenco di attività. Aggiungere persone non richiede alcun permesso speciale.',
         'involved_completion_name' => 'Lascia che ogni persona spunti la propria parte',
         'involved_completion_desc' => 'Ogni persona elencata in un\'attività ha una propria spunta, così puoi vedere chi ha finito e chi no.',
@@ -830,6 +847,7 @@ Completare comunque l\'attività? Verrà registrato nella cronologia dell\'attiv
         'kind_tag' => 'Etichetta',
     ],
     'help' => [
+        'panel_task_links' => '<strong>Attività collegate</strong> (in Collegamenti): collega un\'altra attività come <em>Correlata a</em>, <em>Attende</em> / <em>Blocca</em>, <em>Duplica</em> / <em>Duplicata da</em>, <em>Causa</em> / <em>Causata da</em> o <em>Clonata da</em> / <em>Clonata in</em> - ogni collegamento compare su entrambe le attività con la parola giusta, e in entrambe le cronologie. Una scheda in attesa di un\'attività aperta mostra &#9940;; una con altri collegamenti mostra &#128279; e un numero. <em>Attende</em> è lo stesso collegamento usato dal piano di progetto. Attiva <strong>Impostazioni &rarr; Coinvolti &rarr; Un\'attività non può essere completata finché un\'attività che attende è aperta</strong> per farne una regola invece di un avviso.',
         'page_title' => 'Service Desk - Guida alle attività',
         'guide' => 'Guida',
         'nav_overview' => 'Panoramica',

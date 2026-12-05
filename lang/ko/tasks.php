@@ -203,12 +203,8 @@ return [
         'checklist_value_needed' => '이 단계를 체크하기 전에 값을 입력하십시오.',
         'checklist_value_placeholder' => '값',
         'checklist_done_by' => '{name}, {when}',
-        'checklist_block' => '이 작업은 아직 완료할 수 없습니다. 먼저 다음 작업을 끝내십시오.
-{list}',
-        'checklist_warn' => '다음 작업이 아직 끝나지 않았습니다.
-{list}
-
-그래도 작업을 완료하시겠습니까? 작업 기록에 남게 됩니다.',
+        'checklist_block' => "이 작업은 아직 완료할 수 없습니다. 먼저 다음 작업을 끝내십시오.\n{list}",
+        'checklist_warn' => "다음 작업이 아직 끝나지 않았습니다.\n{list}\n\n그래도 작업을 완료하시겠습니까? 작업 기록에 남게 됩니다.",
         'checklist_failed' => '체크리스트를 업데이트할 수 없습니다',
         'start_date' => '시작일',
         'work_start' => '작업 시작',
@@ -296,6 +292,24 @@ return [
         'back_to_task' => '작업',
         'close' => '닫기',
         'new_tab' => '새 탭에서 열기',
+    ],
+    'links' => [
+        'heading' => '연결된 작업',
+        'search' => '작업 연결 - 번호나 제목을 입력하세요',
+        'none_found' => '일치하는 작업이 없습니다.',
+        'remove' => '이 링크 제거',
+        'failed' => '링크를 저장할 수 없습니다.',
+        'kind_relates' => '관련됨',
+        'kind_waits_for' => '대기 중',
+        'kind_blocks' => '차단 중',
+        'kind_duplicates' => '중복함',
+        'kind_duplicated' => '중복됨',
+        'kind_causes' => '유발함',
+        'kind_caused_by' => '유발됨',
+        'kind_cloned_from' => '복제 원본',
+        'kind_cloned_to' => '복제본',
+        'card_blocked' => '열린 작업을 기다리는 중',
+        'card_links' => '다른 작업 {n}개와 연결됨',
     ],
     'followups' => [
         'heading' => '후속 조치',
@@ -772,6 +786,9 @@ return [
         'time_note' => '범위를 좁혀도 이미 기록된 시간이 숨겨질 뿐입니다. 삭제되는 것은 없으며, 설정을 다시 넓히면 다시 표시됩니다.',
         'tab_involved' => '참여자',
         'involved_heading' => '작업 참여자',
+        'block_heading' => '다른 작업을 기다리는 작업',
+        'block_name' => '기다리는 작업이 열려 있는 동안에는 작업을 완료할 수 없음',
+        'block_desc' => '보드와 프로젝트의 모든 "대기 중" 링크에 적용됩니다. 끄면 대기 상태가 표시되지만(카드에 빨간 표시) 이전처럼 누구나 작업을 완료할 수 있습니다.',
         'involved_desc' => '작업에는 책임을 지는 소유자가 한 명 있습니다. 그 밖에 작업에 참여하는 사람은 참여자로 등록할 수 있으며, 이 경우 해당 작업이 그 사람의 작업 목록에 표시됩니다. 참여자를 추가하는 데는 별도의 권한이 필요하지 않습니다.',
         'involved_completion_name' => '각자 자신의 몫을 직접 체크하게 하기',
         'involved_completion_desc' => '작업에 등록된 모든 사람에게 각자의 체크 표시가 생기므로 누가 끝냈고 누가 끝내지 않았는지 확인할 수 있습니다.',
@@ -908,6 +925,7 @@ return [
         'kind_tag' => '태그',
     ],
     'help' => [
+        'panel_task_links' => '<strong>연결된 작업</strong>(링크 아래): 다른 작업을 <em>관련됨</em>, <em>대기 중</em> / <em>차단 중</em>, <em>중복함</em> / <em>중복됨</em>, <em>유발함</em> / <em>유발됨</em> 또는 <em>복제 원본</em> / <em>복제본</em>으로 연결합니다. 각 링크는 두 작업 모두에 알맞은 단어로 표시되고 두 작업의 기록에도 남습니다. 열린 작업을 기다리는 카드에는 &#9940;, 다른 링크가 있는 카드에는 &#128279;와 개수가 표시됩니다. <em>대기 중</em>은 프로젝트 계획에서 쓰는 것과 같은 링크입니다. 경고가 아닌 규칙으로 만들려면 <strong>설정 &rarr; 참여자 &rarr; 기다리는 작업이 열려 있는 동안에는 작업을 완료할 수 없음</strong>을 켜세요.',
         'page_title' => 'Service Desk - 작업 가이드',
         'guide' => '가이드',
         'nav_overview' => '개요',

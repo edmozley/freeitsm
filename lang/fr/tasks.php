@@ -202,12 +202,8 @@ return [
         'checklist_value_needed' => 'Saisissez une valeur avant de cocher cette étape.',
         'checklist_value_placeholder' => 'Valeur',
         'checklist_done_by' => '{name}, {when}',
-        'checklist_block' => 'Cette tâche ne peut pas encore être terminée. Terminez d\'abord ce travail :
-{list}',
-        'checklist_warn' => 'Ce travail n\'est pas encore terminé :
-{list}
-
-Terminer la tâche malgré tout ? Cela sera consigné dans l\'historique de la tâche.',
+        'checklist_block' => "Cette tâche ne peut pas encore être terminée. Terminez d'abord ce travail :\n{list}",
+        'checklist_warn' => "Ce travail n'est pas encore terminé :\n{list}\n\nTerminer la tâche malgré tout ? Cela sera consigné dans l'historique de la tâche.",
         'checklist_failed' => 'Impossible de mettre à jour la liste de contrôle',
         'start_date' => 'Date de début',
         'work_start' => 'Début des travaux',
@@ -295,6 +291,24 @@ Terminer la tâche malgré tout ? Cela sera consigné dans l\'historique de la t
         'back_to_task' => 'Tâche',
         'close' => 'Fermer',
         'new_tab' => 'Ouvrir dans un nouvel onglet',
+    ],
+    'links' => [
+        'heading' => 'Tâches liées',
+        'search' => 'Lier une tâche - saisissez son numéro ou son titre',
+        'none_found' => 'Aucune tâche ne correspond.',
+        'remove' => 'Supprimer ce lien',
+        'failed' => 'Le lien n\'a pas pu être enregistré.',
+        'kind_relates' => 'Liée à',
+        'kind_waits_for' => 'Attend',
+        'kind_blocks' => 'Bloque',
+        'kind_duplicates' => 'Duplique',
+        'kind_duplicated' => 'Dupliquée par',
+        'kind_causes' => 'Cause',
+        'kind_caused_by' => 'Causée par',
+        'kind_cloned_from' => 'Clonée depuis',
+        'kind_cloned_to' => 'Clonée vers',
+        'card_blocked' => 'En attente d\'une tâche ouverte',
+        'card_links' => 'Liée à {n} autres tâches',
     ],
     'followups' => [
         'heading' => 'Actions de suivi',
@@ -697,6 +711,9 @@ Terminer la tâche malgré tout ? Cela sera consigné dans l\'historique de la t
         'time_note' => 'Restreindre ce paramètre masque seulement le temps déjà enregistré. Rien n\'est supprimé, et il réapparaît si vous élargissez à nouveau le paramètre.',
         'tab_involved' => 'Impliqués',
         'involved_heading' => 'Personnes impliquées dans une tâche',
+        'block_heading' => 'Tâches qui en attendent une autre',
+        'block_name' => 'Une tâche ne peut pas être terminée tant qu\'une tâche qu\'elle attend est ouverte',
+        'block_desc' => 'S\'applique à chaque lien "Attend", sur le tableau et dans les projets. Désactivé : l\'attente est affichée (un signe rouge sur la carte) mais n\'empêche personne de terminer la tâche, comme auparavant.',
         'involved_desc' => 'Une tâche a un seul propriétaire, qui en est responsable. Toute autre personne y travaillant peut être indiquée comme impliquée, et la tâche apparaît alors dans sa propre liste de tâches. Ajouter des personnes ne nécessite aucune permission particulière.',
         'involved_completion_name' => 'Laisser chaque personne cocher sa propre part',
         'involved_completion_desc' => 'Chaque personne indiquée sur une tâche dispose de sa propre case à cocher, afin de voir qui a terminé et qui n\'a pas terminé.',
@@ -830,6 +847,7 @@ Terminer la tâche malgré tout ? Cela sera consigné dans l\'historique de la t
         'kind_tag' => 'Étiquette',
     ],
     'help' => [
+        'panel_task_links' => '<strong>Tâches liées</strong> (sous Liens) : liez une autre tâche comme <em>Liée à</em>, <em>Attend</em> / <em>Bloque</em>, <em>Duplique</em> / <em>Dupliquée par</em>, <em>Cause</em> / <em>Causée par</em> ou <em>Clonée depuis</em> / <em>Clonée vers</em> - chaque lien s\'affiche sur les deux tâches avec le bon mot, et dans les deux historiques. Une carte qui attend une tâche ouverte affiche &#9940; ; une carte avec d\'autres liens affiche &#128279; et un nombre. <em>Attend</em> est le même lien que celui utilisé par le plan de projet. Activez <strong>Paramètres &rarr; Impliqués &rarr; Une tâche ne peut pas être terminée tant qu\'une tâche qu\'elle attend est ouverte</strong> pour en faire une règle plutôt qu\'un avertissement.',
         'page_title' => 'Service Desk - Guide des tâches',
         'guide' => 'Guide',
         'nav_overview' => 'Vue d\'ensemble',
