@@ -11650,6 +11650,7 @@ CREATE TABLE IF NOT EXISTS `talk_usage` (
     `questions`  INT NOT NULL DEFAULT 0,
     `tokens_in`  INT NOT NULL DEFAULT 0,
     `tokens_out` INT NOT NULL DEFAULT 0,
+    `live_seconds` INT NOT NULL DEFAULT 0,   -- stage 2b: seconds of live voice (paid per minute)
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_talk_usage_day` (`analyst_id`, `day`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

@@ -707,6 +707,7 @@ function systemAreaSettings(): array
         ],
         'talk/' => [
             ['switch', 'system.talk.switch_heading'],
+            ['voice',  'system.talk.voice_heading'],
             ['who',    'system.talk.who_heading'],
             ['ai',     'system.talk.ai_heading'],
             ['reads',  'system.talk.reads_heading'],

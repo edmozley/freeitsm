@@ -14,7 +14,7 @@ require_once '../includes/functions.php';
 require_once '../includes/i18n.php';
 require_once '../includes/timezone.php';
 require_once '../includes/theme.php';
-require_once '../includes/talk.php';
+require_once '../includes/talk_live.php';
 I18n::initFromSession();
 Tz::init();
 
@@ -27,7 +27,9 @@ $translationNamespaces = ['common', 'talk'];
 $conn = connectToDatabase();
 $analystId = (int)$_SESSION['analyst_id'];
 $allowed = talkAllowed($conn, $analystId);
-$speech = $allowed && talkSpeechInput($conn);
+// Stage 2b: OpenAI live voice replaces the browser's speech when System -> Talk chooses it.
+$live = $allowed && talkMode($conn) === 'live';
+$speech = $allowed && !$live && talkSpeechInput($conn);
 $first = trim(explode(' ', (string)($_SESSION['analyst_name'] ?? ''))[0] ?? '');
 $h = fn(string $k, array $p = []) => htmlspecialchars(t('talk.' . $k, $p));
 ?>
@@ -62,6 +64,8 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('talk.' . $k, $p));
         .tk-mic { flex: none; width: 64px; height: 64px; border-radius: 50%; border: none; cursor: pointer; background: var(--accent); color: var(--on-accent);
                   display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
         .tk-mic.tk-on { background: var(--danger-text); animation: tk-pulse 1.2s ease-in-out infinite; }
+        .tk-mic.tk-call-on { background: var(--danger-text); }
+        .tk-status { font-size: var(--font-size-md, 13px); color: var(--text-muted); margin: 6px 0 0; min-height: 1.2em; }
         @keyframes tk-pulse { 50% { transform: scale(1.06); } }
         @media (prefers-reduced-motion: reduce) { .tk-mic.tk-on { animation: none; } }
         .tk-input { flex: 1; min-width: 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font-size: var(--font-size-lg, 14px); }
@@ -95,6 +99,11 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('talk.' . $k, $p));
             <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line></svg>
         </button>
         <?php endif; ?>
+        <?php if ($live): ?>
+        <button type="button" class="tk-mic" id="tkCall" title="<?php echo $h('call'); ?>" aria-label="<?php echo $h('call'); ?>">
+            <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"></path></svg>
+        </button>
+        <?php endif; ?>
         <input type="text" class="tk-input" id="tkInput" placeholder="<?php echo $h('placeholder'); ?>" aria-label="<?php echo $h('placeholder'); ?>" maxlength="2000" autocomplete="off">
         <button type="button" class="tk-send" id="tkSend"><?php echo $h('send'); ?></button>
     </div>
@@ -104,6 +113,7 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('talk.' . $k, $p));
         <button type="button" id="tkClear"><?php echo $h('clear'); ?></button>
     </div>
     <?php if ($speech): ?><p class="tk-note" id="tkSpeechNote"><?php echo $h('speech_note'); ?></p><?php endif; ?>
+    <?php if ($live): ?><p class="tk-status" id="tkCallStatus"><?php echo $h('call_hint'); ?></p><p class="tk-note"><?php echo $h('live_note'); ?></p><?php endif; ?>
 <?php endif; ?>
 </main>
 <?php if ($allowed): ?>
@@ -147,6 +157,8 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('talk.' . $k, $p));
         });
         return html;
     }
+
+    window.tkTranscript = { add, esc };   // the live-voice script below writes into the same transcript
 
     async function ask(q) {
         q = (q || '').trim();
@@ -227,6 +239,129 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('talk.' . $k, $p));
         history = []; speechSynthesis.cancel();
         [...log.querySelectorAll('.tk-msg')].slice(1).forEach(m => m.remove());
     });
+})();
+</script>
+<?php endif; ?>
+<?php if ($live): ?>
+<script>
+/* Stage 2b - OpenAI live voice over WebRTC (includes/talk_live.php). The browser sends its offer
+   to OUR server, which calls OpenAI with the key and the session and returns the answer; the
+   sound flows straight between the browser and OpenAI. Tool calls arrive on the data channel
+   and are run on our server, as this person (api/talk/live.php action=tool). */
+(function () {
+    const API = '<?php echo BASE_URL; ?>api/talk/live.php';
+    const tk = (k, p) => t('talk.' + k, p);
+    const { add, esc } = window.tkTranscript;
+    const btn = document.getElementById('tkCall'), status = document.getElementById('tkCallStatus');
+    let pc = null, dc = null, stream = null, audio = null, beat = null, lastBeat = 0, family = 'realtime', busyTools = 0;
+    let liveUser = null, liveBot = null;   // gpt-live: the bubbles its transcript deltas grow
+    const post = (body) => fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).then(r => r.json());
+    const say = (k, p) => { status.textContent = tk(k, p); };
+    const send = (ev) => { if (dc && dc.readyState === 'open') dc.send(JSON.stringify(ev)); };
+
+    async function start() {
+        btn.disabled = true; say('call_connecting');
+        try {
+            stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        } catch (e) { btn.disabled = false; say('mic_blocked'); return; }
+        pc = new RTCPeerConnection();
+        audio = new Audio(); audio.autoplay = true;
+        pc.ontrack = e => { audio.srcObject = e.streams[0]; };
+        stream.getTracks().forEach(tr => pc.addTrack(tr, stream));
+        dc = pc.createDataChannel('oai-events');
+        dc.onmessage = e => { try { onEvent(JSON.parse(e.data)); } catch (x) { console.warn('[talk live]', x); } };
+        pc.onconnectionstatechange = () => { if (['failed', 'closed', 'disconnected'].includes(pc && pc.connectionState)) stop(tk('call_dropped')); };
+        try {
+            const offer = await pc.createOffer();
+            await pc.setLocalDescription(offer);
+            const d = await post({ action: 'connect', sdp: offer.sdp });
+            if (!d.success) { stop(d.error || tk('error')); return; }
+            family = d.family;
+            await pc.setRemoteDescription({ type: 'answer', sdp: d.sdp });
+        } catch (e) { stop(tk('error')); return; }
+        btn.disabled = false; btn.classList.add('tk-call-on'); btn.title = tk('hang_up'); btn.setAttribute('aria-label', tk('hang_up'));
+        say('call_on');
+        lastBeat = Date.now();
+        beat = setInterval(async () => {
+            const secs = Math.round((Date.now() - lastBeat) / 1000); lastBeat = Date.now();
+            const r = await post({ action: 'beat', seconds: secs }).catch(() => null);
+            if (r && r.success && r.seconds_left <= 0) stop(tk('call_limit'));
+        }, 30000);
+    }
+
+    function stop(why) {
+        if (beat) { clearInterval(beat); beat = null; post({ action: 'beat', seconds: Math.round((Date.now() - lastBeat) / 1000) }).catch(() => {}); }
+        try { if (dc) dc.close(); } catch (e) {}
+        try { if (pc) pc.close(); } catch (e) {}
+        if (stream) stream.getTracks().forEach(tr => tr.stop());
+        pc = dc = stream = null; liveUser = liveBot = null;
+        btn.disabled = false; btn.classList.remove('tk-call-on'); btn.title = tk('call'); btn.setAttribute('aria-label', tk('call'));
+        status.textContent = why || tk('call_hint');
+    }
+
+    // Runs a tool the model asked for - on our server, as this person - and returns its text.
+    async function runTool(name, args) {
+        busyTools++; say('call_checking');
+        try {
+            const r = await post({ action: 'tool', name, arguments: typeof args === 'string' ? args : JSON.stringify(args || {}) });
+            return r.success ? r.output : (r.error || 'That lookup failed.');
+        } catch (e) { return 'That lookup failed.'; }
+        finally { if (--busyTools === 0 && pc) say('call_on'); }
+    }
+
+    async function onEvent(ev) {
+        switch (ev.type) {
+            /* gpt-realtime: it calls the tools itself. */
+            case 'response.done': {
+                const calls = ((ev.response && ev.response.output) || []).filter(o => o.type === 'function_call');
+                if (!calls.length) break;
+                for (const c of calls) {
+                    const output = await runTool(c.name, c.arguments);
+                    send({ type: 'conversation.item.create', item: { type: 'function_call_output', call_id: c.call_id, output } });
+                }
+                send({ type: 'response.create' });
+                break;
+            }
+            case 'conversation.item.input_audio_transcription.completed':
+                if (ev.transcript) add('tk-me', esc(ev.transcript));
+                break;
+            case 'response.output_audio_transcript.done':
+                if (ev.transcript) add('tk-ai', esc(ev.transcript));
+                break;
+
+            /* gpt-live: a voice that talks; its backend model (delegation) calls the tools. */
+            case 'session.input_transcript.delta':
+                liveBot = null;
+                if (!liveUser) liveUser = add('tk-me', '');
+                liveUser.textContent += ev.delta || '';
+                break;
+            case 'session.output_transcript.delta':
+                liveUser = null;
+                if (!liveBot) liveBot = add('tk-ai', '');
+                liveBot.textContent += ev.delta || '';
+                break;
+            case 'response.event': {
+                const inner = ev.event || {};
+                if (inner.type === 'response.output_item.done' && inner.item && inner.item.type === 'function_call') {
+                    const output = await runTool(inner.item.name, inner.item.arguments);
+                    send({ type: 'response.item.create', delegation_id: ev.delegation_id, item: { type: 'function_call_output', call_id: inner.item.call_id, output } });
+                    send({ type: 'response.create', delegation_id: ev.delegation_id });
+                }
+                break;
+            }
+
+            case 'error':
+                add('tk-ai tk-err', esc((ev.error && ev.error.message) || tk('error')));
+                break;
+            default:
+                // Everything else is the call's own housekeeping - kept in the console for diagnosis.
+                if (window.TALK_DEBUG) console.debug('[talk live]', ev.type, ev);
+        }
+    }
+
+    btn.addEventListener('click', () => { if (pc) stop(); else start(); });
+    window.addEventListener('beforeunload', () => { if (pc) stop(); });
+    window.TALK_LIVE = { start, stop, onEvent };   // for diagnosis from the console (set window.TALK_DEBUG = true to log every event)
 })();
 </script>
 <?php endif; ?>

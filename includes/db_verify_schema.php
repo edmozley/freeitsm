@@ -7688,6 +7688,8 @@ return [
         'questions'  => 'INT NOT NULL DEFAULT 0',
         'tokens_in'  => 'INT NOT NULL DEFAULT 0',
         'tokens_out' => 'INT NOT NULL DEFAULT 0',
+        // Stage 2b: seconds of live voice (OpenAI, paid per minute) - the daily allowance.
+        'live_seconds' => 'INT NOT NULL DEFAULT 0',
     ],
     // Voice assistant stage 2: each ticket whose text a door (an MCP key, or a person on the Talk
     // page) read for an AI - the reading limit and the record. includes/ai_untrusted.php

@@ -58,7 +58,8 @@ function talkReady(PDO $conn): bool
     if (!isset($r[$k])) {
         try {
             $r[$k] = (bool)$conn->query("SHOW COLUMNS FROM analysts LIKE 'talk_access'")->fetch()
-                  && (bool)$conn->query("SHOW TABLES LIKE 'talk_usage'")->fetch();
+                  && (bool)$conn->query("SHOW TABLES LIKE 'talk_usage'")->fetch()
+                  && (bool)$conn->query("SHOW COLUMNS FROM talk_usage LIKE 'live_seconds'")->fetch();
         } catch (Throwable $e) { $r[$k] = false; }
     }
     return $r[$k];

@@ -95,6 +95,7 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('system.talk.' . $k, $p)
             <ul>
                 <li><?php echo $h('leaves_ai'); ?></li>
                 <li><?php echo $h('leaves_speech'); ?></li>
+                <li><?php echo $h('leaves_live'); ?></li>
                 <li><?php echo $h('leaves_kept'); ?></li>
                 <li><?php echo $h('leaves_readonly'); ?></li>
             </ul>
@@ -114,6 +115,30 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('system.talk.' . $k, $p)
                 <label for="tkaLimit"><?php echo $h('limit_label'); ?></label>
                 <input type="number" id="tkaLimit" min="1" max="10000">
                 <span class="tka-hint"><?php echo $h('limit_hint'); ?></span>
+            </div>
+        </div>
+
+        <?php /* Stage 2b: how Talk speaks - the browser's speech (any AI) or OpenAI live voice. */ ?>
+        <div class="tka-panel">
+            <h3 id="voice"><?php echo $h('voice_heading'); ?></h3>
+            <p><?php echo $h('voice_hint'); ?></p>
+            <label class="tka-toggle"><input type="radio" name="tkaMode" value="chain"><span><span class="tka-toggle-label"><?php echo $h('mode_chain'); ?></span><span class="tka-hint"><?php echo $h('mode_chain_hint'); ?></span></span></label>
+            <label class="tka-toggle"><input type="radio" name="tkaMode" value="live"><span><span class="tka-toggle-label"><?php echo $h('mode_live'); ?></span><span class="tka-hint"><?php echo $h('mode_live_hint'); ?></span></span></label>
+            <div id="tkaLiveBox">
+                <div class="tka-field">
+                    <label for="tkaLiveModel"><?php echo $h('live_model_label'); ?></label>
+                    <select id="tkaLiveModel"></select>
+                    <span class="tka-hint" id="tkaLiveModelHint"></span>
+                </div>
+                <div class="tka-field" id="tkaVoiceField">
+                    <label for="tkaLiveVoice"><?php echo $h('live_voice_label'); ?></label>
+                    <select id="tkaLiveVoice"></select>
+                </div>
+                <div class="tka-field">
+                    <label for="tkaLiveMinutes"><?php echo $h('live_minutes_label'); ?></label>
+                    <input type="number" id="tkaLiveMinutes" min="1" max="1440">
+                    <span class="tka-hint"><?php echo $h('live_minutes_hint'); ?></span>
+                </div>
             </div>
         </div>
 
@@ -160,7 +185,7 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('system.talk.' . $k, $p)
             document.getElementById('tkaList').innerHTML = rows.map(a =>
                 '<label class="tka-row"><input type="checkbox" data-id="' + a.id + '"' + (a.on ? ' checked' : '') + '> ' + esc(a.name)
                 + ' <span class="tka-user">' + esc(a.username) + '</span>'
-                + '<span class="tka-use">' + esc(tt('usage', { today: a.today, month: a.last30 })) + '</span></label>').join('');
+                + '<span class="tka-use">' + esc(tt('usage', { today: a.today, month: a.last30 })) + (a.live_minutes30 ? ' · ' + esc(tt('usage_live', { n: a.live_minutes30 })) : '') + '</span></label>').join('');
             document.getElementById('tkaCount').textContent = tt('count', { n: analysts.filter(a => a.on).length });
         }
         function renderReads(reads) {
@@ -183,9 +208,26 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('system.talk.' . $k, $p)
             document.getElementById('tkaLimit').value = d.daily_limit;
             analysts = d.analysts;
             renderList();
+            document.querySelectorAll('input[name=tkaMode]').forEach(r => r.checked = r.value === d.mode);
+            document.getElementById('tkaLiveModel').innerHTML = d.live_models.map(m => '<option value="' + esc(m) + '"' + (m === d.live_model ? ' selected' : '') + '>' + esc(m) + '</option>').join('');
+            document.getElementById('tkaLiveVoice').innerHTML = d.live_voices.map(v => '<option value="' + esc(v) + '"' + (v === d.live_voice ? ' selected' : '') + '>' + esc(v) + '</option>').join('');
+            document.getElementById('tkaLiveMinutes').value = d.live_minutes;
+            syncLive();
             renderReads(d.reads || []);
             document.getElementById('tkaWho').classList.toggle('tka-off', !d.enabled);
         }
+        /* Live voice: the options only while it is chosen; the voice only for gpt-realtime
+           (gpt-live uses its own); the hint says what "The AI it uses" means for each. */
+        function syncLive() {
+            const live = (document.querySelector('input[name=tkaMode]:checked') || {}).value === 'live';
+            document.getElementById('tkaLiveBox').style.display = live ? '' : 'none';
+            const m = document.getElementById('tkaLiveModel').value || '';
+            const isLive = m.indexOf('gpt-live') === 0;
+            document.getElementById('tkaVoiceField').style.display = isLive ? 'none' : '';
+            document.getElementById('tkaLiveModelHint').textContent = tt(isLive ? 'live_model_live_hint' : 'live_model_realtime_hint');
+        }
+        document.querySelectorAll('input[name=tkaMode]').forEach(r => r.addEventListener('change', syncLive));
+        document.getElementById('tkaLiveModel').addEventListener('change', syncLive);
         document.getElementById('tkaList').addEventListener('change', e => {
             const cb = e.target.closest('input[data-id]'); if (!cb) return;
             const a = analysts.find(x => x.id === Number(cb.dataset.id)); if (a) a.on = cb.checked;
@@ -200,7 +242,10 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('system.talk.' . $k, $p)
             try {
                 const d = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
                     action: 'save', enabled: document.getElementById('tkaEnabled').checked, speech_input: document.getElementById('tkaSpeech').checked,
-                    daily_limit: Number(document.getElementById('tkaLimit').value || 100), analysts: analysts.filter(a => a.on).map(a => a.id) }) })).json();
+                    daily_limit: Number(document.getElementById('tkaLimit').value || 100), analysts: analysts.filter(a => a.on).map(a => a.id),
+                    mode: (document.querySelector('input[name=tkaMode]:checked') || {}).value || 'chain',
+                    live_model: document.getElementById('tkaLiveModel').value, live_voice: document.getElementById('tkaLiveVoice').value,
+                    live_minutes: Number(document.getElementById('tkaLiveMinutes').value || 30) }) })).json();
                 if (!d.success) { alert(d.error || tt('save_failed')); return; }
                 apply(d);
                 const s = document.getElementById('tkaSaved'); s.style.display = ''; setTimeout(() => { s.style.display = 'none'; }, 2500);
