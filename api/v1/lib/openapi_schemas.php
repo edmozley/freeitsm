@@ -3493,7 +3493,27 @@ return array (
         ),
       ),
     ),
-    'CmdbLinkedTicket' => 
+    // GH #508
+    'CmdbHistoryEntry' => [
+      'type' => 'object',
+      'description' => 'One change to a CMDB object. kind: created, deleted, name, parent, planned, property, relationship. Other CIs are named only within the API key\'s companies; a CI since deleted, or not visible, has a null name.',
+      'properties' => [
+        'id' => ['type' => 'integer'],
+        'kind' => ['type' => 'string', 'enum' => ['created', 'deleted', 'name', 'parent', 'planned', 'property', 'relationship']],
+        'when' => ['type' => 'string', 'description' => 'UTC, Y-m-d H:i:s'],
+        'who' => ['type' => 'string', 'nullable' => true, 'description' => 'The person, API key, workflow or discovery source that made the change'],
+        'who_kind' => ['type' => 'string', 'nullable' => true],
+        'source' => ['type' => 'string', 'enum' => ['app', 'api', 'discovery', 'assistant', 'workflow', 'system']],
+        'field' => ['type' => 'string', 'nullable' => true, 'description' => 'The property key (property), the relationship type id (relationship), or the class name (deleted)'],
+        'label' => ['type' => 'string', 'nullable' => true, 'description' => 'The property\'s current label'],
+        'old' => ['type' => 'string', 'nullable' => true],
+        'new' => ['type' => 'string', 'nullable' => true, 'description' => 'For relationship: added or removed. For deleted: how many descendants went with it'],
+        'verb' => ['type' => 'string', 'nullable' => true, 'description' => 'relationship only: the verb as read from this CI'],
+        'other_id' => ['type' => 'integer', 'nullable' => true],
+        'other_name' => ['type' => 'string', 'nullable' => true],
+      ],
+    ],
+    'CmdbLinkedTicket' =>
     array (
       'type' => 'object',
       'description' => 'A ticket linked to a CMDB object, scoped to the API key\'s companies.',
@@ -16780,14 +16800,16 @@ return array (
     array (
       '$ref' => '#/components/schemas/CmdbImpact',
     ),
-    'GET /cmdb/objects/{id}/tickets' => 
+    'GET /cmdb/objects/{id}/tickets' =>
     array (
       'type' => 'array',
-      'items' => 
+      'items' =>
       array (
         '$ref' => '#/components/schemas/CmdbLinkedTicket',
       ),
     ),
+    // GH #508: a CI's change history, newest first.
+    'GET /cmdb/objects/{id}/history' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/CmdbHistoryEntry']],
     'GET /companies' => 
     array (
       'type' => 'array',

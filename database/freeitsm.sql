@@ -8901,6 +8901,30 @@ CREATE TABLE IF NOT EXISTS `cmdb_relationship_types` (
     UNIQUE KEY `uq_cmdb_rel_type_verb` (`verb`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- GH #508: a change history for each CI. field_kind: created | deleted | name |
+-- parent | planned | property | relationship. A relationship is stored once, on its
+-- "from" CI (ref_object_id = the "to" CI), and read from both ends. source: app |
+-- api | discovery | assistant | workflow. No foreign key to cmdb_objects: the rows of
+-- a deleted CI stay, with one 'deleted' row naming its class and descendants.
+CREATE TABLE IF NOT EXISTS `cmdb_object_history` (
+    `id`               BIGINT NOT NULL AUTO_INCREMENT,
+    `object_id`        INT NOT NULL,
+    `field_kind`       VARCHAR(16) NOT NULL,
+    `field_key`        VARCHAR(100) NULL,
+    `old_value`        TEXT NULL,
+    `new_value`        TEXT NULL,
+    `value_ref_kind`   VARCHAR(30) NULL,
+    `ref_object_id`    INT NULL,
+    `analyst_id`       INT NULL,
+    `actor_kind`       VARCHAR(16) NULL,
+    `actor_name`       VARCHAR(255) NULL,
+    `source`           VARCHAR(16) NOT NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_cmdb_object_history_object` (`object_id`, `created_datetime`),
+    KEY `idx_cmdb_object_history_ref` (`ref_object_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `cmdb_object_relationships` (
     `id`                    INT NOT NULL AUTO_INCREMENT,
     `from_object_id`        INT NOT NULL,

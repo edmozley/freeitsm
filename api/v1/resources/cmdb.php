@@ -516,6 +516,18 @@ function apiCmdbObjectImpact(PDO $conn, array $apiKey, array $params, array $bod
 }
 
 // ---------------------------------------------------------------------------
+// GET /cmdb/objects/{id}/history — the CI's change history (GH #508), read-only,
+// like GET /tickets/{id}/audit. Changes made through this API are recorded with
+// source "api". Other CIs are named only within the key's companies.
+// ---------------------------------------------------------------------------
+function apiCmdbObjectHistory(PDO $conn, array $apiKey, array $params, array $body): void {
+    apiCmdbLoadObject($conn, (int)$params[0], $apiKey);
+    require_once __DIR__ . '/../../../includes/cmdb_history.php';
+    $rows = cmdbHistoryFor($conn, (int)$params[0], fn(int $other) => apiKeyCanAccessTenantRow($conn, $apiKey, 'cmdb_objects', $other));
+    apiRespond(['data' => $rows, 'ready' => cmdbHistoryReady($conn)]);
+}
+
+// ---------------------------------------------------------------------------
 // Relationships — POST /cmdb/objects/{id}/relationships, DELETE .../{rel_id}
 // ---------------------------------------------------------------------------
 function apiCmdbRelationshipsCreate(PDO $conn, array $apiKey, array $params, array $body): void {

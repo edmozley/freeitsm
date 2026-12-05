@@ -169,7 +169,7 @@ function apiHandleRoot(PDO $conn, array $apiKey, array $params, array $body): vo
             'GET /task-statuses', 'GET /task-priorities', 'GET /task-tags',
             'GET /cmdb/classes', 'GET /cmdb/classes/{id}', 'GET /cmdb/objects', 'POST /cmdb/objects',
             'GET /cmdb/objects/{id}', 'PATCH /cmdb/objects/{id}', 'DELETE /cmdb/objects/{id}',
-            'GET /cmdb/objects/{id}/impact', 'POST /cmdb/objects/{id}/relationships',
+            'GET /cmdb/objects/{id}/impact', 'GET /cmdb/objects/{id}/history', 'POST /cmdb/objects/{id}/relationships',
             'DELETE /cmdb/objects/{id}/relationships/{rel_id}', 'GET /cmdb/objects/{id}/tickets',
             'POST /cmdb/objects/{id}/tickets', 'DELETE /cmdb/objects/{id}/tickets/{ticket_id}',
             'GET /cmdb-relationship-types',

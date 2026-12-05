@@ -676,6 +676,8 @@ function cmdbAssistObjectsApply(PDO $conn, ActorContext $ctx, array $company, ar
     $skipped = []; $existing = 0;
     foreach ($r['objects'] as $ob) if ($ob['action'] === 'exists') $ids[$ob['line']] = (int)$ob['existing_id'];
 
+    // GH #508: the CI history says the assistant made these, not just the analyst who said yes.
+    $GLOBALS['cmdb_history_source'] = 'assistant';
     $conn->beginTransaction();
     try {
         $todo = [];
@@ -732,6 +734,8 @@ function cmdbAssistObjectsApply(PDO $conn, ActorContext $ctx, array $company, ar
     } catch (Throwable $e) {
         if ($conn->inTransaction()) $conn->rollBack();
         throw $e;
+    } finally {
+        unset($GLOBALS['cmdb_history_source']);
     }
     foreach ($created['objects'] as $id) CmdbService::announceCreated($conn, $id);
     return ['created' => $created, 'counts' => array_map('count', $created), 'skipped' => $skipped, 'existing' => $existing];

@@ -545,6 +545,8 @@ return [
     ['cmdb_object_properties', 'ix_cmdb_op_value_object_id', 'key', '(`value_object_id`)'],
     ['cmdb_object_properties', 'ix_cmdb_op_value_ref_id', 'key', '(`value_ref_id`)'],
     ['cmdb_relationship_types', 'uq_cmdb_rel_type_verb', 'unique', '(`verb`)'],
+    ['cmdb_object_history', 'idx_cmdb_object_history_object', 'key', '(`object_id`,`created_datetime`)'],
+    ['cmdb_object_history', 'idx_cmdb_object_history_ref', 'key', '(`ref_object_id`)'],
     ['cmdb_object_relationships', 'uq_cmdb_or_triple', 'unique', '(`from_object_id`,`to_object_id`,`relationship_type_id`)'],
     ['cmdb_object_relationships', 'ix_cmdb_or_to_object_id', 'key', '(`to_object_id`)'],
     ['ticket_cmdb_objects', 'uq_ticket_cmdb_obj', 'unique', '(`ticket_id`,`cmdb_object_id`)'],

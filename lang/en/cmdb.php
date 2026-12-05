@@ -306,6 +306,33 @@ return [
         'diagram_failed'   => 'Could not build the diagram.',
     ],
 
+    // GH #508: the CI's change history.
+    'history' => [
+        'heading'          => 'History',
+        'empty'            => 'No changes recorded yet. Every change from now on is listed here.',
+        'failed'           => 'The history could not be read.',
+        'not_ready'        => 'Run Database Verification to start keeping a history of this CI.',
+        'created'          => 'Created',
+        'name'             => 'Name',
+        'parent'           => 'Parent',
+        'planned_on'       => 'Marked as planned',
+        'planned_off'      => 'Marked as in service',
+        'rel_added'        => 'Added: {verb}',
+        'rel_removed'      => 'Removed: {verb}',
+        'none'             => '(none)',
+        'removed'          => '(removed)',
+        'not_visible'      => '(not visible to you)',
+        'empty_value'      => '(empty)',
+        'someone'          => 'Someone',
+        'source_app'       => 'in FreeITSM',
+        'source_api'       => 'through the REST API',
+        'source_discovery' => 'by discovery',
+        'source_assistant' => 'by the CMDB assistant',
+        'source_workflow'  => 'by a workflow',
+        'source_system'    => 'by FreeITSM',
+        'show_all'         => 'Show all {n}',
+    ],
+
     'activity' => [
         'heading'        => 'Activity',
         'empty'          => 'No tickets reference this object yet. Linking happens from the ticket reading pane → Affected CMDB Objects → + Link object.',

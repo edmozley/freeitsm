@@ -38,6 +38,7 @@ require_once __DIR__ . '/../service_context.php';
 require_once __DIR__ . '/../tenancy.php';
 require_once __DIR__ . '/../typed_fields.php';
 require_once __DIR__ . '/../cmdb_record_refs.php';   // GH #312: person / team / location ... properties
+require_once __DIR__ . '/../cmdb_history.php';       // GH #508: who changed what on a CI, and where from
 require_once __DIR__ . '/asset_ci_links.php';
 require_once dirname(__DIR__, 2) . '/workflow/includes/engine.php';
 
@@ -259,6 +260,7 @@ class CmdbService
             )->execute([$classId, $name, $parentId, $isPlanned, $storeTenant]);
             $objectId = (int)$conn->lastInsertId();
             self::writeProperties($conn, $objectId, $classId, $values);
+            cmdbHistoryWrite($conn, $objectId, $ctx, [['kind' => 'created', 'new' => $name]]);   // GH #508
             if ($own) $conn->commit();
         } catch (Exception $e) {
             if ($own && $conn->inTransaction()) $conn->rollBack();
@@ -322,6 +324,9 @@ class CmdbService
         self::assertRecordRefsAllowed($conn, $ctx, $classId, $values,
             $current['tenant_id'] !== null ? (int)$current['tenant_id'] : null, $objectId);
 
+        // GH #508: what it was, for the history written below in the same transaction.
+        $beforeProps = $values ? self::propertyValuesOf($conn, $objectId, $classId) : [];
+
         $conn->beginTransaction();
         try {
             if (array_key_exists('is_planned', $in)) {
@@ -334,6 +339,20 @@ class CmdbService
             if ($values) {
                 self::writeProperties($conn, $objectId, $classId, $values);
             }
+            // GH #508: one row per field that really changed.
+            $hist = [];
+            if ($newName !== $current['name']) $hist[] = ['kind' => 'name', 'old' => $current['name'], 'new' => $newName];
+            $oldParent = $current['parent_id'] !== null ? (int)$current['parent_id'] : null;
+            if ($newParent !== $oldParent) $hist[] = ['kind' => 'parent', 'old' => $oldParent, 'new' => $newParent];
+            if (array_key_exists('is_planned', $in) && (int)!empty($in['is_planned']) !== (int)($current['is_planned'] ?? 0)) {
+                $hist[] = ['kind' => 'planned', 'old' => (int)($current['is_planned'] ?? 0), 'new' => (int)!empty($in['is_planned'])];
+            }
+            if ($values) {
+                $defs = [];
+                foreach (self::classDefs($conn, $classId) as $k => $d) $defs[$k] = $d;
+                $hist = array_merge($hist, cmdbHistoryPropertyRows($beforeProps, self::propertyValuesOf($conn, $objectId, $classId), array_keys($values), $defs));
+            }
+            cmdbHistoryWrite($conn, $objectId, $ctx, $hist);
             $conn->commit();
         } catch (Exception $e) {
             if ($conn->inTransaction()) $conn->rollBack();
@@ -359,6 +378,10 @@ class CmdbService
 
         $conn->beginTransaction();
         try {
+            // GH #508: the delete is recorded on the CI itself, and its rows outlive it.
+            $cls = $conn->prepare("SELECT name FROM cmdb_classes WHERE id = ?");
+            $cls->execute([(int)$row['class_id']]);
+            cmdbHistoryWrite($conn, $objectId, $ctx, [['kind' => 'deleted', 'key' => (string)$cls->fetchColumn(), 'old' => $row['name'], 'new' => count($descendants)]]);
             // GH #201: a linked asset is kept; its link ends here, with the CI's name kept on
             // the row. Before the deletes below, so the name and class can still be read.
             AssetCiLinkService::ciDeleted($conn, $ctx, $ids);
@@ -444,7 +467,9 @@ class CmdbService
             }
             throw $e;
         }
-        return ['id' => (int)$conn->lastInsertId(), 'to_object_id' => $toId, 'verb' => $type['verb']];
+        $relId = (int)$conn->lastInsertId();
+        self::historyRelationship($conn, $ctx, $fromId, $toId, (int)$type['id'], 'added');   // GH #508
+        return ['id' => $relId, 'to_object_id' => $toId, 'verb' => $type['verb']];
     }
 
     /**
@@ -457,6 +482,10 @@ class CmdbService
      */
     public static function deleteRelationship(PDO $conn, ActorContext $ctx, int $relId, ?int $objectId = null): int
     {
+        // GH #508: both ends and the type, read before the row goes, for the history.
+        $was = $conn->prepare("SELECT from_object_id, to_object_id, relationship_type_id FROM cmdb_object_relationships WHERE id = ?");
+        $was->execute([$relId]);
+        $was = $was->fetch(PDO::FETCH_ASSOC) ?: null;
         if ($objectId !== null) {
             self::assertScope($conn, $ctx, self::loadObjectRow($conn, $objectId));
             $stmt = $conn->prepare("DELETE FROM cmdb_object_relationships WHERE id = ? AND (from_object_id = ? OR to_object_id = ?)");
@@ -476,7 +505,29 @@ class CmdbService
             self::assertScope($conn, $ctx, self::loadObjectRow($conn, (int)$row['from_object_id']));
             $conn->prepare("DELETE FROM cmdb_object_relationships WHERE id = ?")->execute([$relId]);
         }
+        if ($was) {
+            self::historyRelationship($conn, $ctx, (int)$was['from_object_id'], (int)$was['to_object_id'], (int)$was['relationship_type_id'], 'removed');
+        }
         return $relId;
+    }
+
+    /**
+     * GH #508: a relationship added or removed, recorded ONCE on its "from" CI with the
+     * "to" CI as ref_object_id - cmdbHistoryFor() shows it on both, each with its own verb.
+     * Public for VirtualEstateCmdbService, which removes discovered relationships itself.
+     */
+    public static function historyRelationship(PDO $conn, ?ActorContext $ctx, int $fromId, int $toId, int $typeId, string $action): void
+    {
+        cmdbHistoryWrite($conn, $fromId, $ctx, [['kind' => 'relationship', 'key' => (string)$typeId, 'new' => $action, 'ref_object_id' => $toId]]);
+    }
+
+    /**
+     * GH #508: a CI's property values as TypedFields reads them ([key => value]), for
+     * the before / after of its history.
+     */
+    private static function propertyValuesOf(PDO $conn, int $objectId, int $classId): array
+    {
+        return TypedFields::readValues($conn, self::valueSchema($classId), self::classDefs($conn, $classId), [$objectId])[$objectId] ?? [];
     }
 
     // ======================================================================

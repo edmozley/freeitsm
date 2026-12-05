@@ -585,6 +585,13 @@ if ($showDomains) $translationNamespaces[] = 'domains';
         .o2-ai-txt.muted { color: var(--text-muted, #6b7280); font-style: italic; }
         .o2-ai-when { font-size: var(--font-size-xs, 11px); color: var(--text-dim, #9ca3af); margin-top: 6px; }
 
+        /* ---------------- History (GH #508) ---------------- */
+        .o2-hist { list-style: none; margin: 0 0 10px; padding: 0; }
+        .o2-hist li { display: flex; flex-direction: column; gap: 2px; padding: 8px 0; border-bottom: 1px solid var(--border-soft, #eee); font-size: var(--font-size-md, 13px); }
+        .o2-hist li:last-child { border-bottom: none; }
+        .o2-hist-what { color: var(--text, #333); }
+        .o2-hist-meta { color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); }
+
         /* ---------------- Tickets ---------------- */
         .o2-tix { display: flex; flex-direction: column; gap: 8px; }
         .o2-tik {
@@ -976,7 +983,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
     <script src="../assets/js/domain-links.js?v=2"></script>
     <script src="../assets/js/project-links.js?v=1"></script>
     <script src="../assets/js/ci-asset-link.js?v=6"></script>
-    <script src="object.js?v=22"></script>
+    <script src="object.js?v=23"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

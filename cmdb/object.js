@@ -19,6 +19,8 @@ let obj = null;
 let impact = null;            // {descendants, referenced_by_property, referenced_by_relationship}
 let blastRadius = null;       // {nodes:[{id,name,class_name,depth,via_kind,via_label,via_name}], truncated, no_impact_edges_configured}
 let activity = null;          // {open, closed, total_closed}
+let history = null;           // GH #508: {ready, history: [...]} from get_object_history.php
+let historyAll = false;       // GH #508: Show all pressed
 let classesById = {};         // class_id -> {name, icon_key}
 let classesByName = {};       // class_name -> icon_key  (related objects only carry the name)
 let allClasses = [];          // for the property-definition target-class picker
@@ -127,7 +129,7 @@ document.addEventListener('DOMContentLoaded', () => {
             esc(window.t('cmdb.object.missing_id')) + '</div>';
         return;
     }
-    Promise.all([loadObject(), loadImpact(), loadActivity(), loadClasses(), loadRelationshipTypes()]).then(() => {
+    Promise.all([loadObject(), loadImpact(), loadActivity(), loadHistory(), loadClasses(), loadRelationshipTypes()]).then(() => {
         if (obj) render();
         // GH #201: the asset card's "Show" links here at #o2Blast, which only exists after render().
         if (obj && location.hash === '#o2Blast') { const b = document.getElementById('o2Blast'); if (b) b.scrollIntoView({ block: 'start' }); }
@@ -147,7 +149,7 @@ async function loadRelationshipTypes() {
    refresh the object but forget the impact panel and leave the blast radius
    and the connection tally disagreeing. */
 async function reloadAndRender() {
-    await Promise.all([loadObject(), loadImpact(), loadActivity()]);
+    await Promise.all([loadObject(), loadImpact(), loadActivity(), loadHistory()]);
     render();
 }
 
@@ -176,6 +178,13 @@ async function loadActivity() {
         const data = await (await fetch(API + 'get_object_tickets.php?id=' + OBJECT_ID)).json();
         if (data.success) activity = data;
     } catch (e) { /* panel degrades to its empty state */ }
+}
+/** GH #508: the CI's change history from get_object_history.php. */
+async function loadHistory() {
+    try {
+        const data = await (await fetch(API + 'get_object_history.php?id=' + OBJECT_ID)).json();
+        if (data.success) history = data;
+    } catch (e) { /* the card says it could not be read */ }
 }
 /** Loads the classes for icons by id and by name, and the active ones for the target-class picker. */
 async function loadClasses() {
@@ -267,6 +276,7 @@ function render() {
             (window.SHOW_DOMAINS ? '<div class="o2-sec"><div id="cmdbDomains"></div></div>' : '') +
             (window.SHOW_PROJECTS ? '<div class="o2-sec"><div id="cmdbProjects"></div></div>' : '') +
             '<div class="o2-sec">' + activityHtml() + '</div>' +
+            '<div class="o2-sec">' + historyHtml() + '</div>' +   // GH #508
             '<div class="o2-sec">' + dangerHtml() + '</div>' +
         '</div>';
 
@@ -871,6 +881,48 @@ function activityHtml() {
                 ? window.t('cmdb.activity.recent_closed_showing', { shown: closed.length, total: activity.total_closed })
                 : window.t('cmdb.activity.recent_closed')) + '</div>' +
             '<div class="o2-tix">' + closed.map(t => row(t, false)).join('') + '</div>' : '') +
+    '</div>';
+}
+
+/**
+ * GH #508: the History card - who changed what on this CI, when, and from where
+ * (the app, the REST API, discovery, the assistant, a workflow). Newest first; the
+ * last 15 until Show all. A CI or record since deleted reads "(removed)", one in a
+ * company this analyst cannot see "(not visible)".
+ */
+function historyHtml() {
+    const T = (k, p) => window.t('cmdb.history.' + k, p);
+    const head = '<div class="o2-card-head"><span class="o2-card-title">' + esc(T('heading')) + '</span></div>';
+    if (!history) return '<div class="o2-card" id="o2History">' + head + '<div class="o2-empty">' + esc(T('failed')) + '</div></div>';
+    if (!history.ready) return '<div class="o2-card" id="o2History">' + head + '<div class="o2-empty">' + esc(T('not_ready')) + '</div></div>';
+    const rows = history.history || [];
+    if (!rows.length) return '<div class="o2-card" id="o2History">' + head + '<div class="o2-empty">' + esc(T('empty')) + '</div></div>';
+    const named = (name, hidden, id) => id ? (name ? esc(name) : '<em>' + esc(T(hidden ? 'not_visible' : 'removed')) + '</em>') : '<em>' + esc(T('none')) + '</em>';
+    const val = (v) => (v === null || v === '') ? '<em>' + esc(T('empty_value')) + '</em>' : esc(v);
+    const line = (h) => {
+        switch (h.kind) {
+            case 'created':  return esc(T('created'));
+            case 'name':     return esc(T('name')) + ': ' + val(h.old) + ' &rarr; ' + val(h.new);
+            case 'parent':   return esc(T('parent')) + ': ' + named(h.old_name, h.old_hidden, h.old_id) + ' &rarr; ' + named(h.new_name, h.new_hidden, h.new_id);
+            case 'planned':  return esc(T(h.new === '1' ? 'planned_on' : 'planned_off'));
+            case 'property': {
+                // A CI reference reads as the CI's name now; anything else as it was stored.
+                const show = (v, which) => h[which + '_id'] !== undefined ? named(h[which + '_name'], h[which + '_hidden'], h[which + '_id']) : val(v);
+                return esc(h.label || h.field) + ': ' + show(h.old, 'old') + ' &rarr; ' + show(h.new, 'new');
+            }
+            case 'relationship':
+                return esc(T(h.action === 'removed' ? 'rel_removed' : 'rel_added', { verb: h.verb || '' })) + ' '
+                    + (h.other_name ? '<a href="object.php?id=' + Number(h.other_id) + '">' + esc(h.other_name) + '</a>' : named(null, h.other_hidden, h.other_id));
+            default:         return esc(h.kind);
+        }
+    };
+    const shown = historyAll ? rows : rows.slice(0, 15);
+    return '<div class="o2-card" id="o2History">' + head +
+        '<ul class="o2-hist">' + shown.map(h =>
+            '<li><span class="o2-hist-what">' + line(h) + '</span>' +
+            '<span class="o2-hist-meta">' + esc(h.who || T('someone')) + ' &middot; ' + esc(T('source_' + (h.source || 'system'))) + ' &middot; ' + esc(fmtWhen(h.when)) + '</span></li>').join('') +
+        '</ul>' +
+        (rows.length > shown.length ? '<button class="o2-btn" onclick="historyAll = true; render();">' + esc(T('show_all', { n: rows.length })) + '</button>' : '') +
     '</div>';
 }
 
