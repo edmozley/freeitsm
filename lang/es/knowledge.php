@@ -42,6 +42,12 @@ return [
         'recycle_bin' => 'Papelera de reciclaje',
         'no_tags' => 'Aún no hay etiquetas',
     ],
+    'results' => [
+        'none' => 'No se encontró nada. Pruebe con otras palabras o quite una etiqueta.',
+        'remove_tag' => 'Quitar esta etiqueta del filtro',
+        'hide_highlights' => 'Ocultar resaltados',
+        'show_highlights' => 'Mostrar resaltados',
+    ],
     'list' => [
         'heading' => 'Artículos de conocimiento',
         'recycle_bin' => 'Papelera de reciclaje',
@@ -75,8 +81,8 @@ return [
         'pdf' => 'Exportar como PDF',
         'email' => 'Correo (enlace + PDF)',
         'copy_manually' => 'Su navegador no ha permitido copiarlo automáticamente. Aquí tiene el enlace:',
-        'pdf_picture_missing' => 'Imagen no disponible',   // GH #423: a picture the PDF export could not read
-        'pdf_version' => 'Versión {n}',   // GH #493
+        'pdf_picture_missing' => 'Imagen no disponible',
+        'pdf_version' => 'Versión {n}',
         'pdf_page_of' => 'Página {page} de {pages}',
     ],
     'bulk' => [
@@ -97,7 +103,7 @@ return [
         'move_failed' => 'No se han podido mover los artículos seleccionados',
     ],
     'editor' => [
-        'image_type' => 'Elija una imagen PNG, JPEG, GIF o WebP.',   // GH #391
+        'image_type' => 'Elija una imagen PNG, JPEG, GIF o WebP.',
         'image_too_big' => 'La imagen es demasiado grande para añadirla, incluso reducida. Pruebe con una más pequeña.',
         'image_unreadable' => 'No se pudo leer la imagen.',
         'new_title' => 'Nuevo artículo',
@@ -133,12 +139,12 @@ return [
         'fullscreen' => 'Pantalla completa',
         'fullscreen_title' => 'Solo el editor, ocupando toda la pantalla. Pulse Esc para volver.',
         'create_tag' => 'Crear "{name}"',
-        'link_picker_title'   => 'Seleccionar un artículo',
-        'link_picker_search'  => 'Buscar artículos...',
+        'link_picker_title' => 'Seleccionar un artículo',
+        'link_picker_search' => 'Buscar artículos...',
         'link_picker_loading' => 'Cargando artículos...',
-        'link_picker_count'   => 'Artículos encontrados: {count}',
-        'link_picker_empty'   => 'No se encontraron artículos',
-        'link_picker_error'   => 'No se pudieron cargar los artículos. Inténtalo de nuevo.',
+        'link_picker_count' => 'Artículos encontrados: {count}',
+        'link_picker_empty' => 'No se encontraron artículos',
+        'link_picker_error' => 'No se pudieron cargar los artículos. Inténtalo de nuevo.',
     ],
     'layout' => [
         'list' => 'Lista',
@@ -478,7 +484,6 @@ Como las dos listas significan lo contrario, las {people} que figuran ahora se b
         'embed_success' => '¡Se generaron embeddings correctamente para {count} artículos!',
         'embed_errors' => 'Completado con {errors} errores de {total} artículos.',
         'embed_get_failed' => 'No se pudieron obtener los artículos',
-        // GH #417: Settings -> Images, the largest image the REST API accepts.
         'tab_images' => 'Imágenes',
         'images_heading' => 'Imágenes subidas mediante la API',
         'images_intro' => 'Las integraciones - por ejemplo, un script que trae artículos desde otra base de conocimiento - suben las imágenes de un artículo mediante la API REST. Este es el tamaño máximo de imagen que pueden enviar. Las imágenes añadidas en el editor de artículos no se ven afectadas: el editor las reduce por sí mismo.',
@@ -545,13 +550,11 @@ Como las dos listas significan lo contrario, las {people} que figuran ahora se b
         'press_run' => 'Pulse «Buscar lagunas».',
         'none_to_read' => 'No hay tickets cerrados en los últimos {days} días que leer.',
     ],
-    // GH #433: network diagrams that use an article
     'diagrams' => [
-        'title'   => 'Diagramas de red',
+        'title' => 'Diagramas de red',
         'related' => 'Relacionado con el diagrama',
-        'item'    => 'Vinculado desde un elemento del diagrama',
+        'item' => 'Vinculado desde un elemento del diagrama',
     ],
-
     'help' => [
         'guide' => 'Guía',
         'topics_title' => 'En profundidad',
@@ -695,6 +698,7 @@ Como las dos listas significan lo contrario, las {people} que figuran ahora se b
         'search_heading' => 'Búsqueda y navegación',
         'search_intro' => 'Encontrar el artículo adecuado rápidamente marca la diferencia entre una base de conocimiento que la gente usa de verdad y una que ignora. El módulo de Conocimiento ofrece varias formas de encontrar lo que necesitas.',
         'search_field1' => '<strong>Búsqueda de texto completo</strong> &mdash; el cuadro de búsqueda de la barra lateral busca en los títulos y el contenido de los artículos mientras escribes. Los resultados se actualizan en tiempo real con un breve retardo para que no se ejecute con cada pulsación de tecla.',
+        'search_ranked' => '<strong>Resultados en una sola lista ordenada</strong> &mdash; mientras hay una búsqueda o un filtro de etiquetas activo, todos los diseños muestran la misma lista en lugar del árbol de carpetas: primero las mejores coincidencias (una palabra en el título se sitúa por encima de una mención de pasada), cada una con su ruta de carpeta, etiquetas, fecha y el texto alrededor de la coincidencia, con las palabras resaltadas. Las palabras pueden ir en cualquier orden, y solo cuenta el texto, no el formato de la página. Las etiquetas que eligió aparecen como fichas encima de la lista - &times; quita una. Abra un resultado y las palabras también se resaltan en el artículo; <em>Ocultar resaltados</em> lo desactiva.',
         'search_field2' => '<strong>Filtrado por etiquetas</strong> &mdash; la barra lateral muestra todas las etiquetas disponibles. Haz clic en una o más etiquetas para filtrar la lista de artículos y mostrar solo aquellos que llevan las etiquetas seleccionadas. Es una forma potente de navegar por temas.',
         'search_field3' => '<strong>Búsqueda + etiquetas combinadas</strong> &mdash; la búsqueda y los filtros de etiquetas funcionan juntos. Selecciona una etiqueta para acotar el alcance y luego escribe un término de búsqueda para encontrar contenido específico dentro de ese grupo de etiquetas.',
         'search_field4' => '<strong>Recuento de artículos</strong> &mdash; el encabezado siempre muestra cuántos artículos coinciden con tus filtros actuales, para que sepas lo amplios o acotados que son tus resultados.',
@@ -705,8 +709,8 @@ Como las dos listas significan lo contrario, las {people} que figuran ahora se b
         'sharing_step1' => '<strong>Compartir enlace</strong> &mdash; genera un enlace directo al artículo. Envíalo a un compañero por chat o pégalo en un ticket. Cualquier persona con acceso a la base de conocimiento puede abrirlo.',
         'sharing_step2' => '<strong>Exportar como PDF</strong> &mdash; convierte el artículo en un documento PDF limpio. Ideal para enviarlo a personas fuera del sistema, incluso en correos de soporte o adjuntándolo a solicitudes de cambio.',
         'sharing_step3' => '<strong>Correo (enlace + PDF)</strong> &mdash; abre tu cliente de correo con el enlace y un adjunto PDF precargados. Esto le da al destinatario la opción de leerlo en línea o sin conexión.',
-        'sharing_link_opens' => 'Un enlace a un artículo - uno compartido o un enlace de un artículo a otro - abre el artículo directamente con su propia carpeta seleccionada, así que <strong>Volver a la lista</strong> muestra los artículos que tiene al lado. Si abres un artículo desde la lista o desde los resultados de búsqueda, te quedas donde estabas.',
         'sharing_note' => 'Todas las opciones de uso compartido se acceden desde el botón desplegable <strong>Compartir</strong> al ver un artículo. Haz clic en el icono de compartir para mostrar las tres opciones anteriores.',
+        'sharing_link_opens' => 'Un enlace a un artículo - uno compartido o un enlace de un artículo a otro - abre el artículo directamente con su propia carpeta seleccionada, así que <strong>Volver a la lista</strong> muestra los artículos que tiene al lado. Si abres un artículo desde la lista o desde los resultados de búsqueda, te quedas donde estabas.',
         'sharing_tip' => 'Al resolver un ticket, compartir un artículo de conocimiento relevante con el usuario final le ayuda a resolver problemas similares en el futuro sin necesidad de abrir otro ticket. Es una de las mejores formas de reducir los contactos repetidos.',
         'tips_heading' => 'Consejos rápidos',
         'tip1_title' => 'Redacta para ojear',

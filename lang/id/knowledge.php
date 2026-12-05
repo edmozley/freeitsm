@@ -42,6 +42,12 @@ return [
         'recycle_bin' => 'Tempat Sampah',
         'no_tags' => 'Belum ada tag',
     ],
+    'results' => [
+        'none' => 'Tidak ada yang ditemukan. Coba kata lain, atau hapus sebuah tag.',
+        'remove_tag' => 'Hapus tag ini dari filter',
+        'hide_highlights' => 'Sembunyikan sorotan',
+        'show_highlights' => 'Tampilkan sorotan',
+    ],
     'list' => [
         'heading' => 'Artikel Pengetahuan',
         'recycle_bin' => 'Tempat Sampah',
@@ -75,8 +81,8 @@ return [
         'pdf' => 'Ekspor sebagai PDF',
         'email' => 'Email (Tautan + PDF)',
         'copy_manually' => 'Browser Anda tidak menyalin ini secara otomatis. Berikut tautannya:',
-        'pdf_picture_missing' => 'Gambar tidak tersedia',   // GH #423: a picture the PDF export could not read
-        'pdf_version' => 'Versi {n}',   // GH #493
+        'pdf_picture_missing' => 'Gambar tidak tersedia',
+        'pdf_version' => 'Versi {n}',
         'pdf_page_of' => 'Halaman {page} dari {pages}',
     ],
     'bulk' => [
@@ -97,7 +103,7 @@ return [
         'move_failed' => 'Artikel yang dipilih tidak dapat dipindahkan',
     ],
     'editor' => [
-        'image_type' => 'Pilih gambar PNG, JPEG, GIF, atau WebP.',   // GH #391
+        'image_type' => 'Pilih gambar PNG, JPEG, GIF, atau WebP.',
         'image_too_big' => 'Gambar terlalu besar untuk ditambahkan, bahkan setelah diperkecil. Coba yang lebih kecil.',
         'image_unreadable' => 'Gambar tidak dapat dibaca.',
         'new_title' => 'Artikel baru',
@@ -478,7 +484,6 @@ Karena kedua daftar berarti kebalikan satu sama lain, {people} yang terdaftar se
         'embed_success' => 'Berhasil menghasilkan embedding untuk {count} artikel!',
         'embed_errors' => 'Selesai dengan {errors} kesalahan dari {total} artikel.',
         'embed_get_failed' => 'Gagal mendapatkan artikel',
-        // GH #417: Settings -> Images, the largest image the REST API accepts.
         'tab_images' => 'Gambar',
         'images_heading' => 'Gambar yang diunggah melalui API',
         'images_intro' => 'Integrasi - misalnya skrip yang memindahkan artikel dari basis pengetahuan lain - mengunggah gambar artikel melalui REST API. Ini adalah ukuran gambar terbesar yang boleh mereka kirim. Gambar yang ditambahkan di editor artikel tidak terpengaruh: editor mengecilkannya sendiri.',
@@ -545,13 +550,11 @@ Karena kedua daftar berarti kebalikan satu sama lain, {people} yang terdaftar se
         'press_run' => 'Tekan “Cari kekurangan”.',
         'none_to_read' => 'Tidak ada tiket tertutup dalam {days} hari terakhir untuk dibaca.',
     ],
-    // GH #433: network diagrams that use an article
     'diagrams' => [
-        'title'   => 'Diagram jaringan',
+        'title' => 'Diagram jaringan',
         'related' => 'Terkait dengan diagram',
-        'item'    => 'Ditautkan dari salah satu item di dalamnya',
+        'item' => 'Ditautkan dari salah satu item di dalamnya',
     ],
-
     'help' => [
         'guide' => 'Panduan',
         'topics_title' => 'Secara mendalam',
@@ -695,6 +698,7 @@ Karena kedua daftar berarti kebalikan satu sama lain, {people} yang terdaftar se
         'search_heading' => 'Pencarian & navigasi',
         'search_intro' => 'Menemukan artikel yang tepat dengan cepat adalah perbedaan antara basis pengetahuan yang benar-benar digunakan orang dan yang mereka abaikan. Modul Pengetahuan menawarkan beberapa cara untuk menemukan apa yang Anda butuhkan.',
         'search_field1' => '<strong>Pencarian teks lengkap</strong> &mdash; kotak pencarian di sidebar mencari di seluruh judul dan konten isi artikel saat Anda mengetik. Hasil diperbarui secara waktu nyata dengan jeda singkat sehingga tidak terpicu pada setiap ketukan tombol.',
+        'search_ranked' => '<strong>Hasil sebagai satu daftar berperingkat</strong> &mdash; selama pencarian atau filter tag aktif, setiap tata letak menampilkan daftar yang sama, bukan pohon folder: kecocokan terbaik lebih dulu (kata di judul berperingkat di atas sebutan sekilas), masing-masing dengan jalur folder, tag, tanggal, dan teks di sekitar kecocokan, dengan kata-katanya disorot. Kata-kata boleh dalam urutan apa pun, dan hanya teks yang dihitung, bukan format halaman. Tag yang Anda pilih tampil sebagai chip di atas daftar - &times; menghapus satu. Buka sebuah hasil dan kata-katanya juga disorot di artikel; <em>Sembunyikan sorotan</em> mematikannya.',
         'search_field2' => '<strong>Penyaringan tag</strong> &mdash; sidebar mencantumkan semua tag yang tersedia. Klik satu atau lebih tag untuk menyaring daftar artikel hanya pada artikel yang memiliki tag yang dipilih. Ini adalah cara ampuh untuk menjelajah berdasarkan topik.',
         'search_field3' => '<strong>Gabungan pencarian + tag</strong> &mdash; filter pencarian dan tag bekerja bersama. Pilih tag untuk mempersempit cakupan, lalu ketik istilah pencarian untuk menemukan konten spesifik dalam grup tag tersebut.',
         'search_field4' => '<strong>Jumlah artikel</strong> &mdash; header selalu menampilkan berapa banyak artikel yang cocok dengan filter Anda saat ini, sehingga Anda tahu seberapa luas atau sempit hasil Anda.',

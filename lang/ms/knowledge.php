@@ -42,6 +42,12 @@ return [
         'recycle_bin' => 'Tong Kitar Semula',
         'no_tags' => 'Belum ada tag',
     ],
+    'results' => [
+        'none' => 'Tiada apa-apa ditemui. Cuba perkataan lain, atau buang satu tag.',
+        'remove_tag' => 'Buang tag ini daripada penapis',
+        'hide_highlights' => 'Sembunyikan serlahan',
+        'show_highlights' => 'Tunjukkan serlahan',
+    ],
     'list' => [
         'heading' => 'Artikel Pengetahuan',
         'recycle_bin' => 'Tong Kitar Semula',
@@ -75,7 +81,7 @@ return [
         'pdf' => 'Eksport sebagai PDF',
         'email' => 'E-mel (Pautan + PDF)',
         'copy_manually' => 'Pelayar anda tidak dapat menyalin ini secara automatik. Berikut ialah pautannya:',
-        'pdf_picture_missing' => 'Gambar tidak tersedia',   // GH #423: a picture the PDF export could not read
+        'pdf_picture_missing' => 'Gambar tidak tersedia',
     ],
     'bulk' => [
         'select_title' => 'Pilih artikel ini',
@@ -543,13 +549,11 @@ Kerana kedua-dua senarai membawa maksud yang bertentangan, {people} yang disenar
         'press_run' => 'Tekan “Cari jurang”.',
         'none_to_read' => 'Tiada tiket ditutup dalam {days} hari lepas untuk dibaca.',
     ],
-    // GH #433: network diagrams that use an article
     'diagrams' => [
-        'title'   => 'Rajah rangkaian',
+        'title' => 'Rajah rangkaian',
         'related' => 'Berkaitan dengan rajah',
-        'item'    => 'Dipautkan daripada item di dalamnya',
+        'item' => 'Dipautkan daripada item di dalamnya',
     ],
-
     'help' => [
         'guide' => 'Panduan',
         'topics_title' => 'Secara mendalam',
@@ -693,6 +697,7 @@ Kerana kedua-dua senarai membawa maksud yang bertentangan, {people} yang disenar
         'search_heading' => 'Carian & navigasi',
         'search_intro' => 'Mencari artikel yang betul dengan cepat ialah perbezaan antara pangkalan pengetahuan yang benar-benar digunakan oleh orang ramai dan satu yang mereka abaikan. Modul Pengetahuan menawarkan pelbagai cara untuk mencari apa yang anda perlukan.',
         'search_field1' => '<strong>Carian teks penuh</strong> &mdash; kotak carian pada bar sisi mencari merentasi tajuk artikel dan kandungan badan semasa anda menaip. Hasil dikemas kini secara masa nyata dengan lengah singkat supaya ia tidak berfungsi pada setiap ketukan kekunci.',
+        'search_ranked' => '<strong>Hasil sebagai satu senarai berkedudukan</strong> &mdash; semasa carian atau penapis tag aktif, setiap susun atur menunjukkan senarai yang sama dan bukannya pepohon folder: padanan terbaik dahulu (perkataan dalam tajuk diletakkan di atas sebutan sepintas lalu), setiap satu dengan laluan folder, tag, tarikh dan teks di sekitar padanan, dengan perkataan diserlahkan. Perkataan boleh dalam apa-apa susunan, dan hanya teks yang dikira, bukan format halaman. Tag yang anda pilih dipaparkan sebagai cip di atas senarai - &times; membuang satu. Buka satu hasil dan perkataan itu turut diserlahkan dalam artikel; <em>Sembunyikan serlahan</em> mematikannya.',
         'search_field2' => '<strong>Penapisan tag</strong> &mdash; bar sisi menyenaraikan semua tag yang tersedia. Klik satu atau lebih tag untuk menapis senarai artikel supaya hanya artikel yang membawa tag yang dipilih dipaparkan. Ini cara yang berkesan untuk melayari mengikut topik.',
         'search_field3' => '<strong>Carian + tag digabungkan</strong> &mdash; penapis carian dan tag berfungsi bersama. Pilih tag untuk mempersempit skop, kemudian taip istilah carian untuk mencari kandungan khusus dalam kumpulan tag itu.',
         'search_field4' => '<strong>Bilangan artikel</strong> &mdash; pengepala sentiasa menunjukkan berapa banyak artikel yang sepadan dengan penapis semasa anda, supaya anda tahu betapa luas atau sempit hasil anda.',

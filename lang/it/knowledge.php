@@ -42,6 +42,12 @@ return [
         'recycle_bin' => 'Cestino',
         'no_tags' => 'Nessun tag ancora',
     ],
+    'results' => [
+        'none' => 'Nessun risultato. Prova altre parole o rimuovi un tag.',
+        'remove_tag' => 'Rimuovi questo tag dal filtro',
+        'hide_highlights' => 'Nascondi evidenziazioni',
+        'show_highlights' => 'Mostra evidenziazioni',
+    ],
     'list' => [
         'heading' => 'Articoli knowledge',
         'recycle_bin' => 'Cestino',
@@ -75,7 +81,7 @@ return [
         'pdf' => 'Esporta come PDF',
         'email' => 'Email (link + PDF)',
         'copy_manually' => 'Il browser non ha copiato il link automaticamente. Ecco il link:',
-        'pdf_picture_missing' => 'Immagine non disponibile',   // GH #423: a picture the PDF export could not read
+        'pdf_picture_missing' => 'Immagine non disponibile',
     ],
     'bulk' => [
         'select_title' => 'Seleziona questo articolo',
@@ -542,13 +548,11 @@ Poiché i due elenchi significano cose opposte, le {people} elencate ora verrann
         'press_run' => 'Premi “Cerca lacune”.',
         'none_to_read' => 'Nessun ticket chiuso negli ultimi {days} giorni da leggere.',
     ],
-    // GH #433: network diagrams that use an article
     'diagrams' => [
-        'title'   => 'Diagrammi di rete',
+        'title' => 'Diagrammi di rete',
         'related' => 'Correlato al diagramma',
-        'item'    => 'Collegato da un elemento del diagramma',
+        'item' => 'Collegato da un elemento del diagramma',
     ],
-
     'help' => [
         'guide' => 'Guida',
         'topics_title' => 'Approfondimenti',
@@ -692,6 +696,7 @@ Poiché i due elenchi significano cose opposte, le {people} elencate ora verrann
         'search_heading' => 'Ricerca e navigazione',
         'search_intro' => 'Trovare rapidamente l\'articolo giusto fa la differenza tra una knowledge base che le persone usano davvero e una che ignorano. Il modulo Knowledge offre diversi modi per trovare ciò che ti serve.',
         'search_field1' => '<strong>Ricerca full-text</strong> &mdash; il campo di ricerca nella barra laterale cerca tra i titoli e il corpo degli articoli mentre digiti. I risultati si aggiornano in tempo reale con un breve debounce così non si attiva a ogni tasto premuto.',
+        'search_ranked' => '<strong>Risultati in un unico elenco ordinato</strong> &mdash; finché è attiva una ricerca o un filtro per tag, ogni layout mostra lo stesso elenco al posto dell\'albero delle cartelle: prima le corrispondenze migliori (una parola nel titolo si posiziona sopra una menzione di passaggio), ognuna con il percorso della cartella, i tag, la data e il testo attorno alla corrispondenza, con le parole evidenziate. Le parole possono essere in qualsiasi ordine, e conta solo il testo, non la formattazione della pagina. I tag scelti appaiono come chip sopra l\'elenco - &times; ne rimuove uno. Apri un risultato e le parole sono evidenziate anche nell&rsquo;articolo; <em>Nascondi evidenziazioni</em> lo disattiva.',
         'search_field2' => '<strong>Filtro per tag</strong> &mdash; la barra laterale elenca tutti i tag disponibili. Clicca uno o più tag per filtrare l\'elenco degli articoli mostrando solo quelli che portano i tag selezionati. È un modo potente per sfogliare per argomento.',
         'search_field3' => '<strong>Ricerca combinata + tag</strong> &mdash; la ricerca e i filtri per tag funzionano insieme. Seleziona un tag per restringere l\'ambito, poi digita un termine di ricerca per trovare contenuti specifici all\'interno di quel gruppo di tag.',
         'search_field4' => '<strong>Conteggio degli articoli</strong> &mdash; l\'intestazione mostra sempre quanti articoli corrispondono ai filtri attuali, così sai quanto ampi o ristretti sono i tuoi risultati.',

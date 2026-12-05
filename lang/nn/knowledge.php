@@ -42,6 +42,12 @@ return [
         'recycle_bin' => 'Papirkorg',
         'no_tags' => 'Ingen merkelappar enno',
     ],
+    'results' => [
+        'none' => 'Fann ingenting. Prøv andre ord, eller fjern ein merkelapp.',
+        'remove_tag' => 'Fjern denne merkelappen frå filteret',
+        'hide_highlights' => 'Skjul uthevingar',
+        'show_highlights' => 'Vis uthevingar',
+    ],
     'list' => [
         'heading' => 'Kunnskapsartiklar',
         'recycle_bin' => 'Papirkorg',
@@ -75,7 +81,7 @@ return [
         'pdf' => 'Eksporter som PDF',
         'email' => 'E-post (lenke + PDF)',
         'copy_manually' => 'Nettlesaren din kopierte ikkje dette automatisk. Her er lenkja:',
-        'pdf_picture_missing' => 'Biletet er ikkje tilgjengeleg',   // GH #423: a picture the PDF export could not read
+        'pdf_picture_missing' => 'Biletet er ikkje tilgjengeleg',
     ],
     'bulk' => [
         'select_title' => 'Vel denne artikkelen',
@@ -543,13 +549,11 @@ Fordi dei to listene tyder motsette ting, blir dei {people} som er lista no, tø
         'press_run' => 'Trykk på “Sjå etter hol”.',
         'none_to_read' => 'Ingen lukka saker frå dei siste {days} dagane å lese.',
     ],
-    // GH #433: network diagrams that use an article
     'diagrams' => [
-        'title'   => 'Nettverksdiagram',
+        'title' => 'Nettverksdiagram',
         'related' => 'Knytt til diagrammet',
-        'item'    => 'Kopla frå eit element i det',
+        'item' => 'Kopla frå eit element i det',
     ],
-
     'help' => [
         'guide' => 'Rettleiing',
         'topics_title' => 'Grundigare',
@@ -693,6 +697,7 @@ Fordi dei to listene tyder motsette ting, blir dei {people} som er lista no, tø
         'search_heading' => 'Søk og navigasjon',
         'search_intro' => 'Å finne rett artikkel raskt er skilnaden på ein kunnskapsbase folk faktisk brukar, og ein dei ignorerer. Kunnskap-modulen gir deg fleire måtar å finne det du treng på.',
         'search_field1' => '<strong>Fritekstsøk</strong> &mdash; søkjefeltet i sidepanelet søkjer i både titlar og brødtekst medan du skriv. Resultata blir oppdaterte fortløpande, med ei kort forseinking så det ikkje skjer for kvart tastetrykk.',
+        'search_ranked' => '<strong>Resultat som éi rangert liste</strong> &mdash; medan eit søk eller eit merkelappfilter er på, viser alle oppsett den same lista i staden for mappetreet: beste treff først (eit ord i tittelen vert rangert over ei kort omtale), kvart med mappesti, merkelappar, dato og teksten rundt treffet, med orda utheva. Orda kan stå i kva rekkjefølgje som helst, og berre teksten tel, ikkje formateringa til sida. Merkelappane du har valt, vert viste som brikker over lista - &times; fjernar éin. Opna eit resultat, så vert orda utheva i artikkelen òg; <em>Skjul uthevingar</em> slår det av.',
         'search_field2' => '<strong>Merkelappfilter</strong> &mdash; sidepanelet listar alle tilgjengelege merkelappar. Klikk på ein eller fleire for å avgrense artikkellista til dei artiklane som har dei valde merkelappane. Det er ein kraftig måte å bla etter tema på.',
         'search_field3' => '<strong>Søk og merkelappar saman</strong> &mdash; søk og merkelappfilter verkar saman. Vel ein merkelapp for å avgrense omfanget, og skriv så eit søkjeord for å finne konkret innhald i den gruppa.',
         'search_field4' => '<strong>Artikkeltal</strong> &mdash; overskrifta viser alltid kor mange artiklar som treffer filtera dine, så du veit kor breitt eller smalt resultatet er.',

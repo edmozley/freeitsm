@@ -42,6 +42,12 @@ return [
         'recycle_bin' => 'Kosz',
         'no_tags' => 'Brak tagów',
     ],
+    'results' => [
+        'none' => 'Nic nie znaleziono. Spróbuj innych słów lub usuń tag.',
+        'remove_tag' => 'Usuń ten tag z filtra',
+        'hide_highlights' => 'Ukryj wyróżnienia',
+        'show_highlights' => 'Pokaż wyróżnienia',
+    ],
     'list' => [
         'heading' => 'Artykuły bazy wiedzy',
         'recycle_bin' => 'Kosz',
@@ -75,8 +81,8 @@ return [
         'pdf' => 'Eksportuj do PDF',
         'email' => 'E-mail (link + PDF)',
         'copy_manually' => 'Twoja przeglądarka nie skopiowała tego automatycznie. Oto link:',
-        'pdf_picture_missing' => 'Obraz niedostępny',   // GH #423: a picture the PDF export could not read
-        'pdf_version' => 'Wersja {n}',   // GH #493
+        'pdf_picture_missing' => 'Obraz niedostępny',
+        'pdf_version' => 'Wersja {n}',
         'pdf_page_of' => 'Strona {page} z {pages}',
     ],
     'bulk' => [
@@ -97,7 +103,7 @@ return [
         'move_failed' => 'Nie udało się przenieść zaznaczonych artykułów',
     ],
     'editor' => [
-        'image_type' => 'Wybierz obraz PNG, JPEG, GIF lub WebP.',   // GH #391
+        'image_type' => 'Wybierz obraz PNG, JPEG, GIF lub WebP.',
         'image_too_big' => 'Ten obraz jest za duży, nawet po zmniejszeniu. Spróbuj mniejszego.',
         'image_unreadable' => 'Nie udało się odczytać obrazu.',
         'new_title' => 'Nowy artykuł',
@@ -478,7 +484,6 @@ Ponieważ obie listy oznaczają coś przeciwnego, {people} wymienionych obecnie 
         'embed_success' => 'Pomyślnie wygenerowano osadzenia dla {count} artykułów!',
         'embed_errors' => 'Zakończono z {errors} błędami na {total} artykułów.',
         'embed_get_failed' => 'Nie udało się pobrać artykułów',
-        // GH #417: Settings -> Images, the largest image the REST API accepts.
         'tab_images' => 'Obrazy',
         'images_heading' => 'Obrazy przesyłane przez API',
         'images_intro' => 'Integracje - na przykład skrypt przenoszący artykuły z innej bazy wiedzy - przesyłają obrazy artykułu przez REST API. To największy obraz, jaki mogą wysłać. Nie dotyczy to obrazów dodawanych w edytorze artykułów: edytor sam je zmniejsza.',
@@ -545,13 +550,11 @@ Ponieważ obie listy oznaczają coś przeciwnego, {people} wymienionych obecnie 
         'press_run' => 'Naciśnij „Szukaj luk”.',
         'none_to_read' => 'Brak zamkniętych zgłoszeń z ostatnich {days} dni do przeczytania.',
     ],
-    // GH #433: network diagrams that use an article
     'diagrams' => [
-        'title'   => 'Diagramy sieci',
+        'title' => 'Diagramy sieci',
         'related' => 'Powiązane z diagramem',
-        'item'    => 'Połączone z elementu na diagramie',
+        'item' => 'Połączone z elementu na diagramie',
     ],
-
     'help' => [
         'guide' => 'Przewodnik',
         'topics_title' => 'Dogłębnie',
@@ -695,6 +698,7 @@ Ponieważ obie listy oznaczają coś przeciwnego, {people} wymienionych obecnie 
         'search_heading' => 'Wyszukiwanie i nawigacja',
         'search_intro' => 'Szybkie znalezienie właściwego artykułu to różnica między bazą wiedzy, z której ludzie faktycznie korzystają, a taką, którą ignorują. Moduł Baza wiedzy oferuje wiele sposobów na znalezienie tego, czego potrzebujesz.',
         'search_field1' => '<strong>Wyszukiwanie pełnotekstowe</strong> &mdash; pole wyszukiwania na pasku bocznym przeszukuje tytuły artykułów i treść w miarę pisania. Wyniki aktualizują się w czasie rzeczywistym z krótkim opóźnieniem, aby nie uruchamiać się przy każdym naciśnięciu klawisza.',
+        'search_ranked' => '<strong>Wyniki jako jedna uszeregowana lista</strong> &mdash; gdy włączone jest wyszukiwanie lub filtr tagów, każdy układ pokazuje tę samą listę zamiast drzewa folderów: najlepsze dopasowania najpierw (słowo w tytule plasuje się wyżej niż przelotna wzmianka), każde ze ścieżką folderu, tagami, datą i tekstem wokół trafienia, ze słowami wyróżnionymi. Słowa mogą być w dowolnej kolejności i liczy się tylko tekst, nie formatowanie strony. Wybrane tagi są widoczne jako etykiety nad listą - &times; usuwa jeden. Otwórz wynik, a słowa zostaną wyróżnione także w artykule; <em>Ukryj wyróżnienia</em> to wyłącza.',
         'search_field2' => '<strong>Filtrowanie według tagów</strong> &mdash; pasek boczny wyświetla wszystkie dostępne tagi. Kliknij jeden lub więcej tagów, aby przefiltrować listę artykułów tylko do tych, które mają wybrane tagi. To skuteczny sposób na przeglądanie według tematu.',
         'search_field3' => '<strong>Połączone wyszukiwanie i tagi</strong> &mdash; filtry wyszukiwania i tagów działają razem. Wybierz tag, aby zawęzić zakres, a następnie wpisz wyszukiwane hasło, aby znaleźć konkretną treść w obrębie tej grupy tagów.',
         'search_field4' => '<strong>Liczba artykułów</strong> &mdash; nagłówek zawsze pokazuje, ile artykułów pasuje do bieżących filtrów, więc wiesz, jak szerokie lub wąskie są Twoje wyniki.',

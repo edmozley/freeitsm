@@ -42,6 +42,12 @@ return [
         'recycle_bin' => 'Corbeille',
         'no_tags' => 'Aucune étiquette pour le moment',
     ],
+    'results' => [
+        'none' => 'Aucun résultat. Essayez d\'autres mots ou retirez une étiquette.',
+        'remove_tag' => 'Retirer cette étiquette du filtre',
+        'hide_highlights' => 'Masquer les surlignages',
+        'show_highlights' => 'Afficher les surlignages',
+    ],
     'list' => [
         'heading' => 'Articles de connaissances',
         'recycle_bin' => 'Corbeille',
@@ -75,8 +81,8 @@ return [
         'pdf' => 'Exporter en PDF',
         'email' => 'E-mail (lien + PDF)',
         'copy_manually' => 'Votre navigateur n\'a pas pu copier ceci automatiquement. Voici le lien :',
-        'pdf_picture_missing' => 'Image non disponible',   // GH #423: a picture the PDF export could not read
-        'pdf_version' => 'Version {n}',   // GH #493
+        'pdf_picture_missing' => 'Image non disponible',
+        'pdf_version' => 'Version {n}',
         'pdf_page_of' => 'Page {page} sur {pages}',
     ],
     'bulk' => [
@@ -97,7 +103,7 @@ return [
         'move_failed' => 'Impossible de déplacer les articles sélectionnés',
     ],
     'editor' => [
-        'image_type' => 'Choisissez une image PNG, JPEG, GIF ou WebP.',   // GH #391
+        'image_type' => 'Choisissez une image PNG, JPEG, GIF ou WebP.',
         'image_too_big' => 'Cette image est trop lourde, même réduite. Essayez-en une plus petite.',
         'image_unreadable' => 'Impossible de lire cette image.',
         'new_title' => 'Nouvel article',
@@ -478,7 +484,6 @@ Comme les deux listes signifient le contraire l\'une de l\'autre, les {people} l
         'embed_success' => 'Embeddings générés avec succès pour {count} articles !',
         'embed_errors' => 'Terminé avec {errors} erreurs sur {total} articles.',
         'embed_get_failed' => 'Échec de la récupération des articles',
-        // GH #417: Settings -> Images, the largest image the REST API accepts.
         'tab_images' => 'Images',
         'images_heading' => 'Images envoyées via l\'API',
         'images_intro' => 'Les intégrations - par exemple un script qui importe des articles d\'une autre base de connaissances - envoient les images d\'un article via l\'API REST. Voici la taille maximale d\'image qu\'elles peuvent envoyer. Les images ajoutées dans l\'éditeur d\'articles ne sont pas concernées : l\'éditeur les réduit lui-même.',
@@ -545,13 +550,11 @@ Comme les deux listes signifient le contraire l\'une de l\'autre, les {people} l
         'press_run' => 'Appuyez sur « Chercher les lacunes ».',
         'none_to_read' => 'Aucun ticket fermé à lire au cours des {days} derniers jours.',
     ],
-    // GH #433: network diagrams that use an article
     'diagrams' => [
-        'title'   => 'Diagrammes réseau',
+        'title' => 'Diagrammes réseau',
         'related' => 'Lié au diagramme',
-        'item'    => 'Lié depuis un élément du diagramme',
+        'item' => 'Lié depuis un élément du diagramme',
     ],
-
     'help' => [
         'guide' => 'Guide',
         'topics_title' => 'En détail',
@@ -695,6 +698,7 @@ Comme les deux listes signifient le contraire l\'une de l\'autre, les {people} l
         'search_heading' => 'Recherche et navigation',
         'search_intro' => 'Trouver rapidement le bon article fait la différence entre une base de connaissances que les gens utilisent réellement et une qu\'ils ignorent. Le module Connaissances offre plusieurs moyens de trouver ce dont vous avez besoin.',
         'search_field1' => '<strong>Recherche en texte intégral</strong> &mdash; le champ de recherche de la barre latérale parcourt les titres et le contenu des articles au fur et à mesure que vous tapez. Les résultats se mettent à jour en temps réel avec un court délai pour éviter de se déclencher à chaque frappe.',
+        'search_ranked' => '<strong>Les résultats en une seule liste classée</strong> &mdash; tant qu\'une recherche ou un filtre d\'étiquettes est actif, chaque disposition affiche la même liste au lieu de l\'arborescence des dossiers : les meilleures correspondances d\'abord (un mot dans le titre passe avant une simple mention), chacune avec son chemin de dossier, ses étiquettes, sa date et le texte autour de la correspondance, les mots surlignés. Les mots peuvent être dans n\'importe quel ordre, et seul le texte compte, pas la mise en forme de la page. Les étiquettes choisies s\'affichent en puces au-dessus de la liste - &times; en retire une. Ouvrez un résultat et les mots sont aussi surlignés dans l&rsquo;article ; <em>Masquer les surlignages</em> désactive cela.',
         'search_field2' => '<strong>Filtrage par étiquettes</strong> &mdash; la barre latérale liste toutes les étiquettes disponibles. Cliquez sur une ou plusieurs étiquettes pour filtrer la liste des articles afin de n\'afficher que ceux portant les étiquettes sélectionnées. C\'est un moyen puissant de parcourir par thème.',
         'search_field3' => '<strong>Recherche + étiquettes combinées</strong> &mdash; la recherche et les filtres par étiquettes fonctionnent ensemble. Sélectionnez une étiquette pour réduire la portée, puis saisissez un terme de recherche pour trouver un contenu spécifique au sein de ce groupe d\'étiquettes.',
         'search_field4' => '<strong>Nombre d\'articles</strong> &mdash; l\'en-tête indique toujours combien d\'articles correspondent à vos filtres actuels, pour que vous sachiez à quel point vos résultats sont larges ou restreints.',

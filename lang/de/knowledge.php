@@ -42,6 +42,12 @@ return [
         'recycle_bin' => 'Papierkorb',
         'no_tags' => 'Noch keine Tags',
     ],
+    'results' => [
+        'none' => 'Nichts gefunden. Versuchen Sie andere Wörter oder entfernen Sie einen Tag.',
+        'remove_tag' => 'Diesen Tag aus dem Filter entfernen',
+        'hide_highlights' => 'Markierungen ausblenden',
+        'show_highlights' => 'Markierungen einblenden',
+    ],
     'list' => [
         'heading' => 'Wissensartikel',
         'recycle_bin' => 'Papierkorb',
@@ -75,8 +81,8 @@ return [
         'pdf' => 'Als PDF exportieren',
         'email' => 'E-Mail (Link + PDF)',
         'copy_manually' => 'Ihr Browser hat das automatische Kopieren verhindert. Hier ist der Link:',
-        'pdf_picture_missing' => 'Bild nicht verfügbar',   // GH #423: a picture the PDF export could not read
-        'pdf_version' => 'Version {n}',   // GH #493
+        'pdf_picture_missing' => 'Bild nicht verfügbar',
+        'pdf_version' => 'Version {n}',
         'pdf_page_of' => 'Seite {page} von {pages}',
     ],
     'bulk' => [
@@ -97,7 +103,7 @@ return [
         'move_failed' => 'Die ausgewählten Artikel konnten nicht verschoben werden',
     ],
     'editor' => [
-        'image_type' => 'Wählen Sie ein PNG-, JPEG-, GIF- oder WebP-Bild.',   // GH #391
+        'image_type' => 'Wählen Sie ein PNG-, JPEG-, GIF- oder WebP-Bild.',
         'image_too_big' => 'Das Bild ist auch verkleinert zu groß. Versuchen Sie ein kleineres.',
         'image_unreadable' => 'Das Bild konnte nicht gelesen werden.',
         'new_title' => 'Neuer Artikel',
@@ -133,12 +139,12 @@ return [
         'fullscreen' => 'Vollbild',
         'fullscreen_title' => 'Nur der Editor, der den Bildschirm füllt. Mit Esc kehren Sie zurück.',
         'create_tag' => '"{name}" erstellen',
-        'link_picker_title'   => 'Artikel auswählen',
-        'link_picker_search'  => 'Artikel suchen...',
+        'link_picker_title' => 'Artikel auswählen',
+        'link_picker_search' => 'Artikel suchen...',
         'link_picker_loading' => 'Artikel werden geladen...',
-        'link_picker_count'   => 'Gefundene Artikel: {count}',
-        'link_picker_empty'   => 'Keine Artikel gefunden',
-        'link_picker_error'   => 'Artikel konnten nicht geladen werden. Versuchen Sie es erneut.',
+        'link_picker_count' => 'Gefundene Artikel: {count}',
+        'link_picker_empty' => 'Keine Artikel gefunden',
+        'link_picker_error' => 'Artikel konnten nicht geladen werden. Versuchen Sie es erneut.',
     ],
     'layout' => [
         'list' => 'Liste',
@@ -478,7 +484,6 @@ Weil die beiden Listen genau das Gegenteil bedeuten, werden die jetzt aufgeführ
         'embed_success' => 'Embeddings für {count} Artikel erfolgreich erzeugt!',
         'embed_errors' => 'Abgeschlossen mit {errors} Fehlern von {total} Artikeln.',
         'embed_get_failed' => 'Artikel konnten nicht abgerufen werden',
-        // GH #417: Settings -> Images, the largest image the REST API accepts.
         'tab_images' => 'Bilder',
         'images_heading' => 'Über die API hochgeladene Bilder',
         'images_intro' => 'Integrationen - etwa ein Skript, das Artikel aus einer anderen Wissensdatenbank übernimmt - laden die Bilder eines Artikels über die REST-API hoch. Dies ist das größte Bild, das sie senden dürfen. Bilder, die im Artikeleditor eingefügt werden, sind nicht betroffen: Der Editor verkleinert sie selbst.',
@@ -545,13 +550,11 @@ Weil die beiden Listen genau das Gegenteil bedeuten, werden die jetzt aufgeführ
         'press_run' => 'Klicken Sie auf „Lücken suchen“.',
         'none_to_read' => 'Keine geschlossenen Tickets aus den letzten {days} Tagen zum Lesen.',
     ],
-    // GH #433: network diagrams that use an article
     'diagrams' => [
-        'title'   => 'Netzwerkdiagramme',
+        'title' => 'Netzwerkdiagramme',
         'related' => 'Bezieht sich auf das Diagramm',
-        'item'    => 'Verknüpft von einem Element darin',
+        'item' => 'Verknüpft von einem Element darin',
     ],
-
     'help' => [
         'guide' => 'Leitfaden',
         'topics_title' => 'Im Detail',
@@ -695,6 +698,7 @@ Weil die beiden Listen genau das Gegenteil bedeuten, werden die jetzt aufgeführ
         'search_heading' => 'Suche & Navigation',
         'search_intro' => 'Den richtigen Artikel schnell zu finden, ist der Unterschied zwischen einer Wissensdatenbank, die tatsächlich genutzt wird, und einer, die ignoriert wird. Das Wissensmodul bietet mehrere Möglichkeiten, das Gesuchte zu finden.',
         'search_field1' => '<strong>Volltextsuche</strong> &mdash; das Suchfeld in der Seitenleiste durchsucht beim Tippen Artikeltitel und -inhalte. Die Ergebnisse werden in Echtzeit mit einer kurzen Verzögerung aktualisiert, damit nicht bei jedem Tastenanschlag gesucht wird.',
+        'search_ranked' => '<strong>Ergebnisse als eine sortierte Liste</strong> &mdash; solange eine Suche oder ein Tag-Filter aktiv ist, zeigt jedes Layout dieselbe Liste statt des Ordnerbaums: die besten Treffer zuerst (ein Wort im Titel steht über einer beiläufigen Erwähnung), jeweils mit Ordnerpfad, Tags, Datum und dem Text um den Treffer, die Wörter markiert. Die Wörter können in beliebiger Reihenfolge stehen, und nur der Text zählt, nicht die Formatierung der Seite. Die ausgewählten Tags erscheinen als Chips über der Liste - &times; entfernt einen. Öffnen Sie ein Ergebnis, und die Wörter sind auch im Artikel markiert; <em>Markierungen ausblenden</em> schaltet das ab.',
         'search_field2' => '<strong>Tag-Filterung</strong> &mdash; die Seitenleiste listet alle verfügbaren Tags auf. Klicken Sie ein oder mehrere Tags an, um die Artikelliste auf nur jene Artikel zu filtern, die die ausgewählten Tags tragen. Dies ist eine leistungsstarke Möglichkeit, nach Thema zu stöbern.',
         'search_field3' => '<strong>Kombinierte Suche + Tags</strong> &mdash; Suche und Tag-Filter wirken zusammen. Wählen Sie ein Tag, um den Umfang einzugrenzen, und tippen Sie dann einen Suchbegriff, um bestimmte Inhalte innerhalb dieser Tag-Gruppe zu finden.',
         'search_field4' => '<strong>Artikelanzahl</strong> &mdash; die Kopfzeile zeigt stets an, wie viele Artikel Ihren aktuellen Filtern entsprechen, sodass Sie wissen, wie breit oder eng Ihre Ergebnisse sind.',
@@ -705,8 +709,8 @@ Weil die beiden Listen genau das Gegenteil bedeuten, werden die jetzt aufgeführ
         'sharing_step1' => '<strong>Link teilen</strong> &mdash; erzeugt einen direkten Link zum Artikel. Senden Sie ihn einer Kollegin im Chat oder fügen Sie ihn in ein Ticket ein. Jeder mit Zugang zur Wissensdatenbank kann ihn öffnen.',
         'sharing_step2' => '<strong>Als PDF exportieren</strong> &mdash; wandelt den Artikel in ein sauberes PDF-Dokument um. Ideal zum Versenden an Personen außerhalb des Systems, auch in Support-E-Mails oder als Anhang zu Änderungsanträgen.',
         'sharing_step3' => '<strong>E-Mail (Link + PDF)</strong> &mdash; öffnet Ihr E-Mail-Programm mit dem Link und einem PDF-Anhang vorausgefüllt. So hat der Empfänger die Wahl, online oder offline zu lesen.',
-        'sharing_link_opens' => 'Ein Artikel-Link - ein geteilter oder ein Link von einem Artikel zu einem anderen - öffnet den Artikel direkt und wählt seinen eigenen Ordner aus, sodass <strong>Zurück zur Liste</strong> die Artikel daneben zeigt. Wenn Sie einen Artikel aus der Liste oder den Suchergebnissen öffnen, bleiben Sie, wo Sie waren.',
         'sharing_note' => 'Alle Teilen-Optionen sind über die Dropdown-Schaltfläche <strong>Teilen</strong> beim Ansehen eines Artikels zugänglich. Klicken Sie auf das Teilen-Symbol, um die drei oben genannten Optionen einzublenden.',
+        'sharing_link_opens' => 'Ein Artikel-Link - ein geteilter oder ein Link von einem Artikel zu einem anderen - öffnet den Artikel direkt und wählt seinen eigenen Ordner aus, sodass <strong>Zurück zur Liste</strong> die Artikel daneben zeigt. Wenn Sie einen Artikel aus der Liste oder den Suchergebnissen öffnen, bleiben Sie, wo Sie waren.',
         'sharing_tip' => 'Beim Lösen eines Tickets hilft das Teilen eines relevanten Wissensartikels mit dem Endbenutzer, ähnliche Probleme künftig selbst zu lösen, ohne ein weiteres Ticket eröffnen zu müssen. Dies ist eine der besten Möglichkeiten, wiederholte Kontakte zu reduzieren.',
         'tips_heading' => 'Schnelle Tipps',
         'tip1_title' => 'Zum Überfliegen schreiben',

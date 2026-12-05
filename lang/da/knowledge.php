@@ -42,6 +42,12 @@ return [
         'recycle_bin' => 'Papirkurv',
         'no_tags' => 'Ingen tags endnu',
     ],
+    'results' => [
+        'none' => 'Intet fundet. Prøv andre ord, eller fjern et tag.',
+        'remove_tag' => 'Fjern dette tag fra filteret',
+        'hide_highlights' => 'Skjul fremhævninger',
+        'show_highlights' => 'Vis fremhævninger',
+    ],
     'list' => [
         'heading' => 'Videnartikler',
         'recycle_bin' => 'Papirkurv',
@@ -75,8 +81,8 @@ return [
         'pdf' => 'Eksportér som PDF',
         'email' => 'E-mail (link + PDF)',
         'copy_manually' => 'Din browser kunne ikke kopiere dette automatisk. Her er linket:',
-        'pdf_picture_missing' => 'Billedet er ikke tilgængeligt',   // GH #423: a picture the PDF export could not read
-        'pdf_version' => 'Version {n}',   // GH #493
+        'pdf_picture_missing' => 'Billedet er ikke tilgængeligt',
+        'pdf_version' => 'Version {n}',
         'pdf_page_of' => 'Side {page} af {pages}',
     ],
     'bulk' => [
@@ -97,7 +103,7 @@ return [
         'move_failed' => 'Kunne ikke flytte de valgte artikler',
     ],
     'editor' => [
-        'image_type' => 'Vælg et PNG-, JPEG-, GIF- eller WebP-billede.',   // GH #391
+        'image_type' => 'Vælg et PNG-, JPEG-, GIF- eller WebP-billede.',
         'image_too_big' => 'Billedet er for stort til at blive tilføjet, selv nedskaleret. Prøv et mindre.',
         'image_unreadable' => 'Billedet kunne ikke læses.',
         'new_title' => 'Ny artikel',
@@ -478,7 +484,6 @@ Fordi de to lister betyder det modsatte, ryddes de {people}, der er angivet nu.'
         'embed_success' => 'Genererede embeddings for {count} artikler!',
         'embed_errors' => 'Afsluttet med {errors} fejl ud af {total} artikler.',
         'embed_get_failed' => 'Kunne ikke hente artikler',
-        // GH #417: Settings -> Images, the largest image the REST API accepts.
         'tab_images' => 'Billeder',
         'images_heading' => 'Billeder uploadet via API\'et',
         'images_intro' => 'Integrationer - for eksempel et script, der flytter artikler ind fra en anden vidensbase - uploader en artikels billeder via REST API\'et. Dette er det største billede, de må sende. Billeder, der tilføjes i artikeleditoren, berøres ikke: editoren skalerer dem selv ned.',
@@ -545,13 +550,11 @@ Fordi de to lister betyder det modsatte, ryddes de {people}, der er angivet nu.'
         'press_run' => 'Tryk på “Find huller”.',
         'none_to_read' => 'Ingen lukkede sager i de seneste {days} dage at læse.',
     ],
-    // GH #433: network diagrams that use an article
     'diagrams' => [
-        'title'   => 'Netværksdiagrammer',
+        'title' => 'Netværksdiagrammer',
         'related' => 'Relateret til diagrammet',
-        'item'    => 'Tilknyttet fra et element i det',
+        'item' => 'Tilknyttet fra et element i det',
     ],
-
     'help' => [
         'guide' => 'Vejledning',
         'topics_title' => 'I dybden',
@@ -695,6 +698,7 @@ Fordi de to lister betyder det modsatte, ryddes de {people}, der er angivet nu.'
         'search_heading' => 'Søgning og navigation',
         'search_intro' => 'At finde den rette artikel hurtigt er forskellen på en videnbase, folk rent faktisk bruger, og en, de ignorerer. Modulet Viden tilbyder flere måder at finde det, du har brug for.',
         'search_field1' => '<strong>Fuldtekstsøgning</strong> &mdash; søgefeltet i sidepanelet søger på tværs af artikeltitler og indhold, mens du skriver. Resultaterne opdateres i realtid med en kort forsinkelse, så det ikke udløses ved hvert tastetryk.',
+        'search_ranked' => '<strong>Resultater som én rangeret liste</strong> &mdash; mens en søgning eller et tagfilter er aktivt, viser alle layouts den samme liste i stedet for mappetræet: bedste match først (et ord i titlen rangerer over en kort omtale), hver med sin mappesti, tags, dato og teksten omkring træffet, med ordene fremhævet. Ordene kan stå i vilkårlig rækkefølge, og kun teksten tæller, ikke sidens formatering. De tags, du har valgt, vises som chips over listen - &times; fjerner et. Åbn et resultat, og ordene fremhæves også i artiklen; <em>Skjul fremhævninger</em> slår det fra.',
         'search_field2' => '<strong>Tag-filtrering</strong> &mdash; sidepanelet lister alle tilgængelige tags. Klik på ét eller flere tags for at filtrere artikellisten, så kun de artikler, der har de valgte tags, vises. Det er en effektiv måde at gennemse efter emne på.',
         'search_field3' => '<strong>Kombineret søgning + tags</strong> &mdash; søgning og tag-filtre arbejder sammen. Vælg et tag for at indsnævre omfanget, og skriv derefter et søgeord for at finde bestemt indhold inden for den tag-gruppe.',
         'search_field4' => '<strong>Antal artikler</strong> &mdash; overskriften viser altid, hvor mange artikler der matcher dine nuværende filtre, så du ved, hvor brede eller snævre dine resultater er.',

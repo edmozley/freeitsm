@@ -42,6 +42,12 @@ return [
         'recycle_bin' => 'Lixeira',
         'no_tags' => 'Nenhuma etiqueta ainda',
     ],
+    'results' => [
+        'none' => 'Nada encontrado. Tente outras palavras ou remova uma etiqueta.',
+        'remove_tag' => 'Remover esta etiqueta do filtro',
+        'hide_highlights' => 'Ocultar destaques',
+        'show_highlights' => 'Mostrar destaques',
+    ],
     'list' => [
         'heading' => 'Artigos de conhecimento',
         'recycle_bin' => 'Lixeira',
@@ -75,7 +81,7 @@ return [
         'pdf' => 'Exportar como PDF',
         'email' => 'E-mail (link + PDF)',
         'copy_manually' => 'Seu navegador não copiou isso automaticamente. Aqui está o link:',
-        'pdf_picture_missing' => 'Imagem indisponível',   // GH #423: a picture the PDF export could not read
+        'pdf_picture_missing' => 'Imagem indisponível',
     ],
     'bulk' => [
         'select_title' => 'Selecionar este artigo',
@@ -543,13 +549,11 @@ Como as duas listas significam coisas opostas, as {people} listadas agora serão
         'press_run' => 'Pressione “Procurar lacunas”.',
         'none_to_read' => 'Nenhum ticket fechado nos últimos {days} dias para ler.',
     ],
-    // GH #433: network diagrams that use an article
     'diagrams' => [
-        'title'   => 'Diagramas de rede',
+        'title' => 'Diagramas de rede',
         'related' => 'Relacionado ao diagrama',
-        'item'    => 'Vinculado a partir de um item dele',
+        'item' => 'Vinculado a partir de um item dele',
     ],
-
     'help' => [
         'guide' => 'Guia',
         'topics_title' => 'Em detalhe',
@@ -693,6 +697,7 @@ Como as duas listas significam coisas opostas, as {people} listadas agora serão
         'search_heading' => 'Pesquisa e navegação',
         'search_intro' => 'Encontrar o artigo certo rapidamente é a diferença entre uma base de conhecimento que as pessoas realmente usam e uma que elas ignoram. O módulo de Conhecimento oferece várias maneiras de encontrar o que você precisa.',
         'search_field1' => '<strong>Pesquisa de texto completo</strong> &mdash; a caixa de pesquisa na barra lateral pesquisa nos títulos e no conteúdo dos artigos conforme você digita. Os resultados são atualizados em tempo real com um pequeno atraso para não disparar a cada tecla pressionada.',
+        'search_ranked' => '<strong>Resultados em uma única lista classificada</strong> &mdash; enquanto uma pesquisa ou um filtro de etiquetas estiver ativo, todos os layouts mostram a mesma lista em vez da árvore de pastas: as melhores correspondências primeiro (uma palavra no título fica acima de uma menção de passagem), cada uma com o caminho da pasta, etiquetas, data e o texto ao redor da correspondência, com as palavras destacadas. As palavras podem estar em qualquer ordem, e só o texto conta, não a formatação da página. As etiquetas que você escolheu aparecem como fichas acima da lista - &times; remove uma. Abra um resultado e as palavras também ficam destacadas no artigo; <em>Ocultar destaques</em> desativa isso.',
         'search_field2' => '<strong>Filtragem por etiquetas</strong> &mdash; a barra lateral lista todas as etiquetas disponíveis. Clique em uma ou mais etiquetas para filtrar a lista apenas com os artigos que carregam as etiquetas selecionadas. Esta é uma forma poderosa de navegar por tópico.',
         'search_field3' => '<strong>Pesquisa + etiquetas combinadas</strong> &mdash; a pesquisa e os filtros de etiquetas funcionam juntos. Selecione uma etiqueta para restringir o escopo e, em seguida, digite um termo de pesquisa para encontrar conteúdo específico dentro daquele grupo de etiquetas.',
         'search_field4' => '<strong>Contagem de artigos</strong> &mdash; o cabeçalho sempre mostra quantos artigos correspondem aos seus filtros atuais, para que você saiba o quão amplos ou restritos são seus resultados.',

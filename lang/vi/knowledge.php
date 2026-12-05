@@ -44,6 +44,12 @@ return [
         'resize' => 'Chiều rộng thanh bên',
         'resize_hint' => 'Kéo để đổi kích thước, hoặc dùng phím mũi tên Trái và Phải',
     ],
+    'results' => [
+        'none' => 'Không tìm thấy gì. Hãy thử từ khác hoặc bỏ một thẻ.',
+        'remove_tag' => 'Bỏ thẻ này khỏi bộ lọc',
+        'hide_highlights' => 'Ẩn đánh dấu',
+        'show_highlights' => 'Hiện đánh dấu',
+    ],
     'list' => [
         'heading' => 'Bài viết tri thức',
         'recycle_bin' => 'Thùng rác',
@@ -847,6 +853,7 @@ Vì hai danh sách mang ý nghĩa ngược nhau, {people} đang có trong danh s
         'search_heading' => 'Tìm kiếm & điều hướng',
         'search_intro' => 'Tìm đúng bài viết nhanh chóng là khác biệt giữa một cơ sở tri thức mọi người thực sự dùng và một cơ sở bị bỏ qua. Mô-đun Cơ sở tri thức cung cấp nhiều cách để tìm thứ bạn cần.',
         'search_field1' => '<strong>Tìm kiếm toàn văn</strong> &mdash; ô tìm kiếm ở thanh bên tìm trên tiêu đề và nội dung bài viết khi bạn gõ. Kết quả cập nhật theo thời gian thực với độ trễ ngắn để không chạy ở mỗi lần nhấn phím.',
+        'search_ranked' => '<strong>Kết quả trong một danh sách xếp hạng</strong> &mdash; khi đang tìm kiếm hoặc lọc theo thẻ, mọi bố cục đều hiển thị cùng một danh sách thay cho cây thư mục: kết quả khớp nhất đứng trước (một từ trong tiêu đề xếp trên một lần nhắc thoáng qua), mỗi kết quả kèm đường dẫn thư mục, thẻ, ngày và đoạn văn bản quanh chỗ khớp, các từ được đánh dấu. Các từ có thể theo bất kỳ thứ tự nào, và chỉ văn bản được tính, không tính định dạng của trang. Các thẻ bạn đã chọn hiển thị dưới dạng chip phía trên danh sách - &times; bỏ một thẻ. Mở một kết quả và các từ cũng được đánh dấu trong bài viết; <em>Ẩn đánh dấu</em> sẽ tắt việc này.',
         'search_field2' => '<strong>Lọc theo thẻ</strong> &mdash; thanh bên liệt kê mọi thẻ hiện có. Nhấp một hoặc nhiều thẻ để lọc danh sách bài viết chỉ còn những bài mang các thẻ đã chọn. Đây là cách mạnh để duyệt theo chủ đề.',
         'search_field3' => '<strong>Kết hợp tìm kiếm + thẻ</strong> &mdash; tìm kiếm và bộ lọc thẻ hoạt động cùng nhau. Chọn một thẻ để thu hẹp phạm vi, rồi gõ từ khóa để tìm nội dung cụ thể trong nhóm thẻ đó.',
         'search_field_tidy' => '<strong>Dọn dẹp thẻ</strong> &mdash; một thẻ vẫn nằm trong danh sách sau khi bài viết cuối cùng ngừng dùng nó, và hiển thị (0). Quản trị viên Cơ sở tri thức thấy <strong>Xóa thẻ không dùng</strong> dưới danh sách: nó nêu tên các thẻ không bài viết nào dùng (bài viết lưu trữ và bản nháp được tính là đang dùng) và xóa chúng, sau khi hỏi xác nhận.',

@@ -42,6 +42,12 @@ return [
         'recycle_bin' => 'Papirkurv',
         'no_tags' => 'Ingen emneord ennå',
     ],
+    'results' => [
+        'none' => 'Fant ingenting. Prøv andre ord, eller fjern et emneord.',
+        'remove_tag' => 'Fjern dette emneordet fra filteret',
+        'hide_highlights' => 'Skjul uthevinger',
+        'show_highlights' => 'Vis uthevinger',
+    ],
     'list' => [
         'heading' => 'Kunnskapsartikler',
         'recycle_bin' => 'Papirkurv',
@@ -75,7 +81,7 @@ return [
         'pdf' => 'Eksporter som PDF',
         'email' => 'E-post (lenke + PDF)',
         'copy_manually' => 'Nettleseren din kopierte ikke dette automatisk. Her er lenken:',
-        'pdf_picture_missing' => 'Bildet er ikke tilgjengelig',   // GH #423: a picture the PDF export could not read
+        'pdf_picture_missing' => 'Bildet er ikke tilgjengelig',
     ],
     'bulk' => [
         'select_title' => 'Velg denne artikkelen',
@@ -543,13 +549,11 @@ Fordi de to listene betyr motsatte ting, blir de {people} som er oppført nå, t
         'press_run' => 'Trykk “Se etter hull”.',
         'none_to_read' => 'Ingen lukkede saker de siste {days} dagene å lese.',
     ],
-    // GH #433: network diagrams that use an article
     'diagrams' => [
-        'title'   => 'Nettverksdiagrammer',
+        'title' => 'Nettverksdiagrammer',
         'related' => 'Knyttet til diagrammet',
-        'item'    => 'Koblet fra et element i det',
+        'item' => 'Koblet fra et element i det',
     ],
-
     'help' => [
         'guide' => 'Veiledning',
         'topics_title' => 'I dybden',
@@ -693,6 +697,7 @@ Fordi de to listene betyr motsatte ting, blir de {people} som er oppført nå, t
         'search_heading' => 'Søk og navigasjon',
         'search_intro' => 'Å finne riktig artikkel raskt er forskjellen på en kunnskapsbase folk faktisk bruker og en de overser. Kunnskap-modulen gir deg flere måter å finne det du trenger på.',
         'search_field1' => '<strong>Fritekstsøk</strong> &mdash; søkefeltet i sidepanelet søker i artikkeltitler og brødtekst mens du skriver. Treffene oppdateres fortløpende med en kort forsinkelse, så søket ikke kjøres for hvert tastetrykk.',
+        'search_ranked' => '<strong>Resultater som én rangert liste</strong> &mdash; mens et søk eller et emneordfilter er på, viser alle oppsett den samme listen i stedet for mappetreet: beste treff først (et ord i tittelen rangeres over en kort omtale), hvert med mappesti, emneord, dato og teksten rundt treffet, med ordene uthevet. Ordene kan stå i hvilken som helst rekkefølge, og bare teksten teller, ikke sidens formatering. Emneordene du har valgt, vises som brikker over listen - &times; fjerner ett. Åpne et resultat, så utheves ordene også i artikkelen; <em>Skjul uthevinger</em> slår det av.',
         'search_field2' => '<strong>Emneordsfiltrering</strong> &mdash; sidepanelet viser alle tilgjengelige emneord. Klikk på ett eller flere emneord for å filtrere artikkellisten ned til bare de artiklene som har de valgte emneordene. Dette er en effektiv måte å bla etter tema på.',
         'search_field3' => '<strong>Søk og emneord kombinert</strong> &mdash; søk og emneordsfiltre virker sammen. Velg et emneord for å snevre inn omfanget, og skriv så et søkeord for å finne bestemt innhold i den gruppen.',
         'search_field4' => '<strong>Artikkeltelling</strong> &mdash; toppen viser alltid hvor mange artikler som treffer filtrene dine, så du vet hvor bredt eller smalt resultatet er.',

@@ -42,6 +42,12 @@ return [
         'recycle_bin' => 'Prullenbak',
         'no_tags' => 'Nog geen tags',
     ],
+    'results' => [
+        'none' => 'Niets gevonden. Probeer andere woorden of verwijder een tag.',
+        'remove_tag' => 'Deze tag uit het filter verwijderen',
+        'hide_highlights' => 'Markeringen verbergen',
+        'show_highlights' => 'Markeringen tonen',
+    ],
     'list' => [
         'heading' => 'Kennisartikelen',
         'recycle_bin' => 'Prullenbak',
@@ -75,7 +81,7 @@ return [
         'pdf' => 'Exporteren als PDF',
         'email' => 'E-mail (link + PDF)',
         'copy_manually' => 'Je browser kon dit niet automatisch kopiëren. Hier is de link:',
-        'pdf_picture_missing' => 'Afbeelding niet beschikbaar',   // GH #423: a picture the PDF export could not read
+        'pdf_picture_missing' => 'Afbeelding niet beschikbaar',
     ],
     'bulk' => [
         'select_title' => 'Dit artikel selecteren',
@@ -542,13 +548,11 @@ Omdat de twee lijsten het tegenovergestelde betekenen, worden de {people} die nu
         'press_run' => 'Druk op “Zoeken naar hiaten”.',
         'none_to_read' => 'Geen gesloten tickets in de afgelopen {days} dagen om te lezen.',
     ],
-    // GH #433: network diagrams that use an article
     'diagrams' => [
-        'title'   => 'Netwerkdiagrammen',
+        'title' => 'Netwerkdiagrammen',
         'related' => 'Gerelateerd aan het diagram',
-        'item'    => 'Gekoppeld vanaf een item erin',
+        'item' => 'Gekoppeld vanaf een item erin',
     ],
-
     'help' => [
         'guide' => 'Handleiding',
         'topics_title' => 'Diepgaand',
@@ -692,6 +696,7 @@ Omdat de twee lijsten het tegenovergestelde betekenen, worden de {people} die nu
         'search_heading' => 'Zoeken & navigatie',
         'search_intro' => 'Snel het juiste artikel vinden is het verschil tussen een kennisbank die mensen daadwerkelijk gebruiken en een die ze negeren. De Kennis-module biedt meerdere manieren om te vinden wat je nodig hebt.',
         'search_field1' => '<strong>Full-text zoeken</strong> &mdash; het zoekvak in de zijbalk doorzoekt artikeltitels en bodyinhoud terwijl je typt. Resultaten worden in realtime bijgewerkt met een korte vertraging zodat het niet bij elke toetsaanslag wordt geactiveerd.',
+        'search_ranked' => '<strong>Resultaten als één gerangschikte lijst</strong> &mdash; zolang een zoekopdracht of tagfilter actief is, toont elke indeling dezelfde lijst in plaats van de mappenstructuur: beste treffers eerst (een woord in de titel staat boven een terloopse vermelding), elk met het mappad, tags, datum en de tekst rond de treffer, met de woorden gemarkeerd. De woorden mogen in elke volgorde staan, en alleen de tekst telt, niet de opmaak van de pagina. De tags die u koos, verschijnen als chips boven de lijst - &times; verwijdert er een. Open een resultaat en de woorden worden ook in het artikel gemarkeerd; <em>Markeringen verbergen</em> zet dat uit.',
         'search_field2' => '<strong>Filteren op tags</strong> &mdash; de zijbalk toont alle beschikbare tags. Klik op een of meer tags om de artikellijst te filteren op alleen de artikelen met de geselecteerde tags. Dit is een krachtige manier om per onderwerp te bladeren.',
         'search_field3' => '<strong>Gecombineerd zoeken + tags</strong> &mdash; zoek- en tagfilters werken samen. Selecteer een tag om de reikwijdte te beperken en typ vervolgens een zoekterm om specifieke inhoud binnen die taggroep te vinden.',
         'search_field4' => '<strong>Artikeltelling</strong> &mdash; de kop toont altijd hoeveel artikelen overeenkomen met je huidige filters, zodat je weet hoe breed of smal je resultaten zijn.',

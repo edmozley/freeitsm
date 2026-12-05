@@ -42,6 +42,12 @@ return [
         'recycle_bin' => 'Herwinningsmandjie',
         'no_tags' => 'Nog geen etikette nie',
     ],
+    'results' => [
+        'none' => 'Niks gevind nie. Probeer ander woorde, of verwyder \'n etiket.',
+        'remove_tag' => 'Verwyder hierdie etiket uit die filter',
+        'hide_highlights' => 'Versteek uitlignings',
+        'show_highlights' => 'Wys uitlignings',
+    ],
     'list' => [
         'heading' => 'Kennisartikels',
         'recycle_bin' => 'Herwinningsmandjie',
@@ -75,7 +81,7 @@ return [
         'pdf' => 'Voer uit as PDF',
         'email' => 'E-pos (skakel + PDF)',
         'copy_manually' => 'Jou blaaier wou dit nie outomaties kopieer nie. Hier is die skakel:',
-        'pdf_picture_missing' => 'Prent nie beskikbaar nie',   // GH #423: a picture the PDF export could not read
+        'pdf_picture_missing' => 'Prent nie beskikbaar nie',
     ],
     'bulk' => [
         'select_title' => 'Kies hierdie artikel',
@@ -542,13 +548,11 @@ Omdat die twee lyste teenoorgestelde dinge beteken, sal die {people} wat nou gel
         'press_run' => 'Druk “Soek na gapings”.',
         'none_to_read' => 'Geen geslote kaartjies in die laaste {days} dae om te lees nie.',
     ],
-    // GH #433: network diagrams that use an article
     'diagrams' => [
-        'title'   => 'Netwerkdiagramme',
+        'title' => 'Netwerkdiagramme',
         'related' => 'Verwant aan die diagram',
-        'item'    => 'Gekoppel vanaf \'n item daarop',
+        'item' => 'Gekoppel vanaf \'n item daarop',
     ],
-
     'help' => [
         'guide' => 'Gids',
         'topics_title' => 'In diepte',
@@ -692,6 +696,7 @@ Omdat die twee lyste teenoorgestelde dinge beteken, sal die {people} wat nou gel
         'search_heading' => 'Soek en navigasie',
         'search_intro' => 'Om die regte artikel vinnig te vind is die verskil tussen \'n kennisbasis wat mense werklik gebruik en een wat hulle ignoreer. Die Kennis-module bied verskeie maniere om te vind wat jy nodig het.',
         'search_field1' => '<strong>Volteks-soektog</strong> &mdash; die soekblokkie in die kantbalk soek oor artikeltitels en lyfinhoud soos jy tik. Resultate werk intyds op met \'n kort vertraging sodat dit nie by elke toetsdruk afgaan nie.',
+        'search_ranked' => '<strong>Resultate as een gerangskikte lys</strong> &mdash; terwyl \'n soektog of \'n etiketfilter aan is, wys elke uitleg dieselfde lys in plaas van die vouerboom: beste treffers eerste (\'n woord in die titel rangskik hoër as \'n terloopse vermelding), elk met sy vouerpad, etikette, datum en die teks rondom die treffer, met die woorde uitgelig. Die woorde kan in enige volgorde wees, en net die teks tel, nie die bladsy se formatering nie. Die etikette wat jy gekies het, wys as skyfies bo die lys - &times; verwyder een. Maak &rsquo;n resultaat oop en die woorde word ook in die artikel uitgelig; <em>Versteek uitlignings</em> skakel dit af.',
         'search_field2' => '<strong>Etiketfiltrering</strong> &mdash; die kantbalk lys alle beskikbare etikette. Klik een of meer etikette om die artikellys te filtreer na slegs daardie artikels wat die gekose etikette dra. Dit is \'n kragtige manier om volgens onderwerp te blaai.',
         'search_field3' => '<strong>Gekombineerde soektog + etikette</strong> &mdash; soek- en etiketfilters werk saam. Kies \'n etiket om die omvang te vernou, tik dan \'n soekterm om spesifieke inhoud binne daardie etiketgroep te vind.',
         'search_field4' => '<strong>Artikeltelling</strong> &mdash; die kopstuk wys altyd hoeveel artikels by jou huidige filters pas, sodat jy weet hoe breed of nou jou resultate is.',
