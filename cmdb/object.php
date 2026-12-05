@@ -591,6 +591,8 @@ if ($showDomains) $translationNamespaces[] = 'domains';
         .o2-hist li:last-child { border-bottom: none; }
         .o2-hist-what { color: var(--text, #333); }
         .o2-hist-meta { color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); }
+        .o2-hist a { color: var(--cmdb-accent, #be185d); text-decoration: none; }
+        .o2-hist a:hover { text-decoration: underline; }
 
         /* ---------------- Tickets ---------------- */
         .o2-tix { display: flex; flex-direction: column; gap: 8px; }

@@ -358,6 +358,11 @@ $translationNamespaces = ['common', 'cmdb'];
                     <div class="help-note">
                         <?php echo t('cmdb.help.objects_find'); ?>
                     </div>
+
+                    <?php /* GH #508 */ ?>
+                    <div class="help-note">
+                        <?php echo t('cmdb.help.objects_history'); ?>
+                    </div>
                 </div>
 
                 <!-- 7. Hierarchy -->

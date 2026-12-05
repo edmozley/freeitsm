@@ -238,4 +238,17 @@ return [
         'link'     => 'cmdb/',
         'check'    => ['rows', 'cmdb_objects', 'ai_summary IS NOT NULL AND is_demo = 0'],
     ],
+    [
+        // GH #508: a change after the object was created (anything but 'created').
+        'id'       => 'cmdb.object_history',
+        'module'   => 'cmdb',
+        'tier'     => 'extra',
+        'category' => 'insight',
+        'title'    => 'See what changed on a CI',
+        'what'     => 'The History card on an object lists every change - who, when, the old and new value, and whether it came from a person, the REST API, discovery, the assistant or a workflow. A deleted object keeps its history.',
+        'why'      => 'In an incident the first question is what changed on this server last week, and who changed it. Now the CMDB answers it.',
+        'done'     => 'At least one object has been changed since it was created.',
+        'link'     => 'cmdb/',
+        'check'    => ['rows', 'cmdb_object_history', "field_kind <> 'created'"],
+    ],
 ];
