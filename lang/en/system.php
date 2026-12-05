@@ -121,6 +121,9 @@ return [
         'intune_mismatch_title'    => 'Assets whose Intune user differs',
         'intune_mismatch_desc'     => 'Assets held by one person here while Intune names another as the device\'s primary user',
         'intune_mismatch_keywords' => 'intune primary user holder differs mismatch laptop handed on reassigned device entra',
+        'intune_left_out_title'    => 'Assets whose Intune device is left out',
+        'intune_left_out_desc'     => 'Assets whose device the Intune import filter now leaves out - a personal phone, say - to check',
+        'intune_left_out_keywords' => 'intune filter left out excluded personal byod company owned device to be checked',
         'locations_in_use_title'    => 'Locations in use',
         'locations_in_use_desc'     => 'Everything that points at a location - assets, people, tickets, contracts, projects - moved to another location or cleared in one go',
         'locations_in_use_keywords' => 'location site office room building delete move clear in use people tickets contracts projects',
@@ -1107,6 +1110,24 @@ return [
         'count'        => 'Assets: {n}',
         'more'         => 'Showing the first {n} of {total}.',
         'load_failed'  => 'The list could not be read. Run Database Verification if Intune has never been set up here.',
+    ],
+
+    // System -> Maintenance -> Assets whose Intune device is left out (GH #512)
+    'intune_left_out' => [
+        'heading'        => 'Assets whose Intune device is left out',
+        'intro'          => 'Assets whose device the Intune import no longer brings in, because its owner in Intune is not one of the kinds ticked under System → Integrations → Microsoft 365 → Intune → Import → Devices to import. Nothing was deleted: each asset is kept as it was. Check each one - retire it, move it, or tick its kind again if it should be imported.',
+        'none'           => 'None: every Intune device with an asset is still imported.',
+        'col_asset'      => 'Asset',
+        'col_device'     => 'Device in Intune',
+        'col_owner'      => 'Owner in Intune',
+        'col_since'      => 'Left out since',
+        'col_seen'       => 'Last check-in',
+        'owner_company'  => 'Company-owned',
+        'owner_personal' => 'Personal',
+        'owner_unknown'  => 'Not known',
+        'count'          => 'Assets: {n}',
+        'more'           => 'Showing the first {n} of {total}.',
+        'load_failed'    => 'The list could not be read. Run Database Verification after upgrading.',
     ],
 
     // System -> Custom fields (system/custom-fields/, GH #279)

@@ -4724,6 +4724,7 @@ CREATE TABLE IF NOT EXISTS `intune_devices` (
     `free_storage_bytes`            BIGINT NULL,
     `raw_json`                      LONGTEXT NULL,
     `last_seen_local`               DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
+    `excluded_datetime`             DATETIME NULL,                -- GH #512: when the import filter first left this device out; NULL = imported
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_intune_devices_intune_id` (`intune_id`),
     KEY `ix_intune_devices_asset_id` (`asset_id`),

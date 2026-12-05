@@ -60,6 +60,16 @@ function getMaintenanceTools(): array
             'keywords' => 'system.landing.intune_mismatch_keywords',
             'count'    => 'maintenanceCountIntuneMismatch',
         ],
+        // Assets whose Intune device is left out (GH #512): imported before, now
+        // left out by the import filter - kept, not deleted, to be checked.
+        [
+            'url'      => 'intune-left-out/',
+            'icon'     => 'intune_left_out',
+            'title'    => 'system.landing.intune_left_out_title',
+            'desc'     => 'system.landing.intune_left_out_desc',
+            'keywords' => 'system.landing.intune_left_out_keywords',
+            'count'    => 'maintenanceCountIntuneLeftOut',
+        ],
         // Locations in use (GH #311): where a refused location delete is resolved -
         // everything that points at a location, moved or cleared at once. No count:
         // a location in use is normal, not something left behind.
@@ -93,6 +103,16 @@ function maintenanceCountFilesHeld(PDO $conn): int
 {
     require_once __DIR__ . '/../../../includes/services/files_recycle.php';
     return count(array_filter(FilesRecycleService::heldEntries($conn), fn($h) => $h['due']));
+}
+
+/**
+ * Assets whose Intune device is left out: one COUNT, the rule the page lists by
+ * (intuneExcludedAssets()).
+ */
+function maintenanceCountIntuneLeftOut(PDO $conn): int
+{
+    require_once __DIR__ . '/../../../includes/intune_device_filter.php';
+    return intuneCountExcludedAssets($conn);
 }
 
 /**

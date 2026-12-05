@@ -506,6 +506,8 @@ $translationNamespaces = ['common', 'asset-management'];
                         <div><strong><?php echo htmlspecialchars(t('asset-management.help.reconciliation.refresh_strong')); ?></strong> &mdash; <?php echo t('asset-management.help.reconciliation.refresh_text'); ?></div>
                         <div><strong><?php echo htmlspecialchars(t('asset-management.help.reconciliation.intune_strong')); ?></strong> &mdash; <?php echo t('asset-management.help.reconciliation.intune_text'); ?></div>
                         <div><strong><?php echo htmlspecialchars(t('asset-management.help.reconciliation.intune_holder_strong')); ?></strong> &mdash; <?php echo t('asset-management.help.reconciliation.intune_holder_text'); ?> <?php /* PR #334 */ echo t('asset-management.help.reconciliation.intune_holder_when'); ?></div>
+                        <?php /* GH #512 */ ?>
+                        <div><strong><?php echo htmlspecialchars(t('asset-management.help.reconciliation.intune_filter_strong')); ?></strong> &mdash; <?php echo t('asset-management.help.reconciliation.intune_filter_text'); ?></div>
                         <div><strong><?php echo htmlspecialchars(t('asset-management.help.reconciliation.companies_strong')); ?></strong> &mdash; <?php echo t('asset-management.help.reconciliation.companies_text'); ?></div>
                     </div>
                 </div>

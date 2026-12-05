@@ -30,6 +30,11 @@ try {
         exit;
     }
 
+    // GH #512: when the import filter left this device out (NULL = still imported),
+    // once Database Verification has added the column.
+    require_once '../../includes/intune_device_filter.php';
+    $excludedCol = intuneExcludedColumnReady($conn) ? ', excluded_datetime' : ', NULL AS excluded_datetime';
+
     $stmt = $conn->prepare(
         "SELECT id, intune_id, device_name, user_principal_name, user_display_name,
                 operating_system, os_version, compliance_state, management_state,
@@ -37,7 +42,7 @@ try {
                 enrolled_datetime, last_sync_datetime, model, manufacturer, serial_number,
                 imei, meid, wifi_mac_address, ethernet_mac_address, azure_ad_device_id,
                 is_encrypted, is_supervised, jail_broken,
-                total_storage_bytes, free_storage_bytes, last_seen_local
+                total_storage_bytes, free_storage_bytes, last_seen_local$excludedCol
            FROM intune_devices
           WHERE asset_id = ?
           LIMIT 1"

@@ -640,6 +640,16 @@ function getHelpTopics() {
             ],
             'terms' => 'intune primary user holder mismatch differs handed on reassigned laptop custody follow entra',
         ],
+        'intune-left-out' => [
+            'hero' => 'Assets whose Intune device is left out',
+            'sub'  => 'The Intune import can bring in only company-owned devices. A device imported before that the filter now leaves out is kept, not deleted - and its asset is listed here to check.',
+            'sections' => [
+                ['id' => 'overview', 'label' => 'Overview'],
+                ['id' => 'filter',   'label' => 'The filter'],
+                ['id' => 'before',   'label' => 'Devices imported before'],
+            ],
+            'terms' => 'intune filter left out excluded personal byod company owned owner device to be checked',
+        ],
         'custom-fields' => [
             'hero' => 'Custom fields',
             'sub'  => 'Make up the fields your companies and people need - an account manager, a support tier, a badge number - and fill them in on the company and the person, or through the REST API.',

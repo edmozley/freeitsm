@@ -3143,6 +3143,9 @@ return [
         'free_storage_bytes'            => 'BIGINT NULL',
         'raw_json'                      => 'LONGTEXT NULL',
         'last_seen_local'               => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
+        // GH #512: when the import filter (company-owned only, say) first left out this
+        // device, imported before; NULL = imported. includes/intune_device_filter.php.
+        'excluded_datetime'             => 'DATETIME NULL',
     ],
 
     // Every primary user a device has had in Intune, as the sync saw it (GH #335).

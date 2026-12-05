@@ -5019,8 +5019,16 @@ $translationNamespaces = ['common', 'asset-management'];
             const panel = document.createElement('div');
             panel.className = 'detail-tab-panel detail-tab-panel--scroll';
             panel.dataset.dtabPanel = 'intune';
-            panel.innerHTML = renderIntuneUserDiffers(d, users) + renderIntuneTabBody(d) + renderIntuneUserHistory(users);
+            panel.innerHTML = renderIntuneLeftOut(d) + renderIntuneUserDiffers(d, users) + renderIntuneTabBody(d) + renderIntuneUserHistory(users);
             body.appendChild(panel);
+        }
+
+        // GH #512: the Intune import filter now leaves this device out - kept, to be checked.
+        function renderIntuneLeftOut(d) {
+            if (!d.excluded_datetime) return '';
+            const owner = { company: 'intune_owner_company', personal: 'intune_owner_personal' }[String(d.managed_device_owner_type || '').toLowerCase()] || 'intune_owner_unknown';
+            const text = window.t('asset-management.intune.left_out', { owner: window.t('asset-management.settings.' + owner) });
+            return `<div class="intune-left-out" style="margin:0 0 12px;padding:10px 12px;border-radius:6px;font-size:var(--font-size-md, 13px);background:var(--warning-bg,#fff7e6);color:var(--warning-text,#92400e);">${escapeHtml(text)}</div>`;
         }
 
         // GH #335: Intune's primary user is not the asset's holder here.

@@ -186,6 +186,19 @@ $activeTab = in_array($_GET['tab'] ?? '', ['devices', 'types', 'software'], true
                         <div class="form-hint"><?php echo htmlspecialchars(t('asset-management.settings.intune_company_hint')); ?></div>
                     </div>
                     <?php endif; ?>
+                    <?php /* GH #512: which devices are imported, by the owner Intune reports. All ticked = every device, as before. */ ?>
+                    <div class="form-group">
+                        <label class="form-label"><?php echo htmlspecialchars(t('asset-management.settings.intune_owners_label')); ?></label>
+                        <div id="intuneOwners" style="display:flex; flex-wrap:wrap; gap:6px 18px; margin:2px 0 6px;">
+                            <?php foreach (['company', 'personal', 'unknown'] as $owner): ?>
+                            <label style="display:inline-flex; align-items:center; gap:6px; font-size:var(--font-size-md, 13px);">
+                                <input type="checkbox" data-intune-owner="<?php echo $owner; ?>" checked>
+                                <?php echo htmlspecialchars(t('asset-management.settings.intune_owner_' . $owner)); ?>
+                            </label>
+                            <?php endforeach; ?>
+                        </div>
+                        <div class="form-hint"><?php echo htmlspecialchars(t('asset-management.settings.intune_owners_hint')); ?></div>
+                    </div>
                     <div class="form-group">
                         <label class="form-label" style="display:flex; align-items:center; gap:10px;">
                             <label class="toggle-switch">
@@ -334,6 +347,11 @@ $activeTab = in_array($_GET['tab'] ?? '', ['devices', 'types', 'software'], true
             history.replaceState(null, '', '?tab=' + id);
         }
 
+        // GH #512. TRAP: Save sends intune_device_owners only once it has loaded - the
+        // ticks start all on, and saving them after a failed load would quietly
+        // switch off a "company-owned only" filter somebody set.
+        let intuneOwnersLoaded = false;
+
         // What it imports. The connection's keys are not touched here.
         async function loadIntuneImport() {
             try {
@@ -347,6 +365,12 @@ $activeTab = in_array($_GET['tab'] ?? '', ['devices', 'types', 'software'], true
                 document.getElementById('intuneSyncHostnames').checked = data.settings.intune_sync_hostnames === '1';
                 document.getElementById('intuneAssignPrimaryUser').checked = data.settings.intune_assign_primary_user === '1';
                 document.getElementById('intuneFollowPrimaryUser').checked = data.settings.intune_follow_primary_user === '1';
+                // GH #512: '' (never saved, or all ticked) imports every device.
+                const owners = (data.settings.intune_device_owners || '').split(',').filter(Boolean);
+                document.querySelectorAll('[data-intune-owner]').forEach(cb => {
+                    cb.checked = !owners.length || owners.includes(cb.dataset.intuneOwner);
+                });
+                intuneOwnersLoaded = true;
                 fillIntuneTypeMap();
             } catch (e) {
                 console.error('Error loading the Intune import settings:', e);
@@ -357,6 +381,12 @@ $activeTab = in_array($_GET['tab'] ?? '', ['devices', 'types', 'software'], true
         // One Save for every tab: what the import does, never the connection.
         async function saveIntuneImport(e) {
             e.preventDefault();
+            // GH #512: at least one kind of device - none would import nothing.
+            const owners = [...document.querySelectorAll('[data-intune-owner]')].filter(cb => cb.checked).map(cb => cb.dataset.intuneOwner);
+            if (intuneOwnersLoaded && !owners.length) {
+                showToast(window.t('asset-management.settings.intune_owners_none'), 'error');
+                return;
+            }
             const btn = document.getElementById('intuneSaveBtn');
             btn.disabled = true;
             try {
@@ -369,6 +399,7 @@ $activeTab = in_array($_GET['tab'] ?? '', ['devices', 'types', 'software'], true
                         intune_sync_hostnames: document.getElementById('intuneSyncHostnames').checked ? '1' : '0',
                         intune_assign_primary_user: document.getElementById('intuneAssignPrimaryUser').checked ? '1' : '0',
                         intune_follow_primary_user: document.getElementById('intuneFollowPrimaryUser').checked ? '1' : '0',
+                        ...(intuneOwnersLoaded ? { intune_device_owners: owners.join(',') } : {}),
                         // Only once the mapping has loaded - see intuneTypeMapLoaded.
                         ...(intuneTypeMapLoaded ? { intune_type_map: readIntuneTypeMap() } : {})
                     } })
