@@ -6778,6 +6778,41 @@
                     }
                 },
                 {
+                    "m": "POST",
+                    "p": "\/tasks\/{id}\/clone",
+                    "perm": "tasks.create",
+                    "s": "Clone a task",
+                    "d": "A fresh copy of a top-level task, in the default status, linked \"cloned_from\" the original: title, description, priority, assignee (if still active), team, dates, estimate, tags, its ticket \/ change \/ contract, project and stage, and its subtasks as fresh open steps. Comments, time, history, forms, files, other links, the repeat and the contractor are not copied. A subtask cannot be cloned on its own (422).",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "Task id",
+                            "req": true
+                        }
+                    ],
+                    "section": "Tasks",
+                    "slug": "post-tasks-id-clone",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "Clone a task",
+                                "note": "Returns the new task (201). GET \/tasks\/{new id}\/links shows it as cloned_from the original.",
+                                "path": {
+                                    "id": 1
+                                }
+                            }
+                        ],
+                        "errors": [
+                            {
+                                "code": 422,
+                                "slug": "invalid_field",
+                                "when": "The task is a subtask - it is cloned with its parent."
+                            }
+                        ]
+                    }
+                },
+                {
                     "m": "DELETE",
                     "p": "\/tasks\/{id}",
                     "perm": "tasks.delete",

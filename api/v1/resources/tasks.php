@@ -559,6 +559,15 @@ function apiTaskLinksDelete(PDO $conn, array $apiKey, array $params, array $body
     apiRespond(apiTaskLinksOut($conn, $apiKey, (int)$params[0]));
 }
 
+/** POST /tasks/{id}/clone - a fresh copy with its subtasks, linked "cloned from" the original (GH #441). */
+function apiTasksClone(PDO $conn, array $apiKey, array $params, array $body): void {
+    apiLoadTask($conn, (int)$params[0], $apiKey);
+    try {
+        $res = TasksService::cloneTask($conn, ActorContext::fromApiKey($apiKey), (int)$params[0]);
+        apiRespond(apiSerializeTask($conn, apiLoadTask($conn, $res['id'])), 201);
+    } catch (ServiceError $e) { apiFailFromService($e); }
+}
+
 /** DELETE /tasks/{id}/dependencies/{dependency_id} - a "waits for / blocks" link. */
 function apiTaskDependencyDelete(PDO $conn, array $apiKey, array $params, array $body): void {
     $params['via'] = 'dep';

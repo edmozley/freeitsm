@@ -17836,6 +17836,7 @@ return array (
       '$ref' => '#/components/schemas/TaskDetail',
     ),
     // GH #441
+    'POST /tasks/{id}/clone' => ['$ref' => '#/components/schemas/Task'],
     'GET /tasks/{id}/links' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/TaskLink']],
     'POST /tasks/{id}/links' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/TaskLink']],
     'DELETE /tasks/{id}/links/{link_id}' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/TaskLink']],

@@ -103,6 +103,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         onLogTime: id => openTaskAndFocusTime(id),
         onDelete:  (id, task) => deleteTaskById(id, task),
         onArchive: id => archiveTask(id),   // GH #442
+        onClone:   id => cloneTask(id),     // GH #441
         onUpdate: () => loadTasks(),
         apiBase: API_BASE,
         // Open the task and drop the cursor straight into the Add-subtask box
@@ -1066,6 +1067,20 @@ async function archiveTaskIds(ids) {
         loadTasks();
         return true;
     } catch (e) { showToast(window.t('tasks.archive.failed'), 'error'); return false; }
+}
+
+/** GH #441: clone a task (with its subtasks, linked "cloned from") and open the copy. Rules: TasksService::cloneTask(). */
+async function cloneTask(id) {
+    try {
+        const d = await fetch(API_BASE + 'clone.php', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ task_id: id })
+        }).then(r => r.json());
+        if (!d.success) { showToast(d.error || window.t('tasks.context.clone_failed'), 'error'); return; }
+        showToast(window.t('tasks.context.cloned'), 'success');
+        await loadTasks();
+        openDetailPanel(d.id);
+    } catch (e) { showToast(window.t('tasks.context.clone_failed'), 'error'); }
 }
 
 /** Archive one task, from the right-click menu. */

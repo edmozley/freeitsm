@@ -159,6 +159,7 @@ return [
     ['PATCH',  '#^/tasks/(\d+)$#',                         ['tasks', 'update'],               'apiTasksUpdate'],
     ['DELETE', '#^/tasks/(\d+)$#',                         ['tasks', 'delete'],               'apiTasksDelete'],
     ['POST',   '#^/tasks/(\d+)/move$#',                    ['tasks', 'update'],               'apiTasksMove'],
+    ['POST',   '#^/tasks/(\d+)/clone$#',                   ['tasks', 'create'],               'apiTasksClone'],        // GH #441
     ['GET',    '#^/tasks/(\d+)/links$#',                   ['tasks', 'read'],                 'apiTaskLinksList'],     // GH #441
     ['POST',   '#^/tasks/(\d+)/links$#',                   ['tasks', 'update'],               'apiTaskLinksCreate'],   // GH #441
     ['DELETE', '#^/tasks/(\d+)/links/(\d+)$#',             ['tasks', 'update'],               'apiTaskLinksDelete'],      // GH #441

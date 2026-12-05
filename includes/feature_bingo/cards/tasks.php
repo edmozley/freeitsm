@@ -592,4 +592,16 @@ return [
         'link'     => 'tasks/',
         'check'    => ['rows', 'task_boards'],
     ],
+    [
+        'id'       => 'tasks.clone',   // GH #441
+        'module'   => 'tasks',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'Clone a task',
+        'what'     => 'Right-click a task and Clone it: a fresh, open copy with its subtasks, tags and dates, linked "cloned from" the original.',
+        'why'      => 'Work that comes round again - the same steps, the same people - is set up in one click instead of retyped.',
+        'done'     => 'A task has been cloned.',
+        'link'     => 'tasks/',
+        'check'    => ['rows', 'task_links', "kind = 'clones'"],
+    ],
 ];

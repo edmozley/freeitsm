@@ -769,6 +769,10 @@ return [
         'due_clear'       => 'No due date',
         'log_time'        => 'Log time',
         'copy_link'       => 'Copy link',
+        // GH #441: a fresh copy of the task with its subtasks, linked "cloned from".
+        'clone'           => 'Clone',
+        'cloned'          => 'Cloned - the copy is open',
+        'clone_failed'    => 'The task could not be cloned.',
         'link_copied'     => 'Link copied',
         'link_copy_failed'=> 'Could not copy the link',
         'delete'          => 'Delete',
@@ -1039,6 +1043,7 @@ return [
         // GH #441 stage 2
         'boards' => '<strong>Boards</strong> (top of the left panel): set up the board you want - My or All tasks, a tag, a project - then <strong>Save</strong>, name it, tick its columns and choose who sees it (only you, a team, or everyone). Choosing a board from the list shows only its columns, with its filter; <em>All columns</em> goes back to everything. Boards are views over the same tasks: a task appears on every board whose filter and columns it fits. The board you last chose opens next time.',
         // GH #441
+        'clone' => '<strong>Clone</strong> (right-click a task): a fresh copy of the work - title, description, priority, assignee, team, dates, estimate, tags, its ticket, change or contract, project and stage, and its subtasks as new open steps. The copy starts in the first status, opens straight away and is linked <em>Cloned from</em> the original. Comments, time, history, forms, files, other links, the repeat and the contractor stay with the original. A subtask is cloned with its parent, not on its own.',
         'panel_task_links' => '<strong>Linked tasks</strong> (under Links): link another task as <em>Relates to</em>, <em>Waits for</em> / <em>Blocks</em>, <em>Duplicates</em> / <em>Duplicated by</em>, <em>Causes</em> / <em>Caused by</em> or <em>Cloned from</em> / <em>Cloned to</em> - each link shows on both tasks with the right word, and in both histories. A card waiting for an open task shows &#9940;; one with other links shows &#128279; and a count. <em>Waits for</em> is the same link the project plan uses. Turn on <strong>Settings &rarr; Involved &rarr; A task cannot be completed while a task it waits for is open</strong> to make it a rule rather than a warning.',
         'page_title' => 'Service Desk - Tasks Guide',
         'guide'      => 'Guide',

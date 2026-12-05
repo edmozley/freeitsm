@@ -163,7 +163,7 @@ function apiHandleRoot(PDO $conn, array $apiKey, array $params, array $body): vo
             'GET /knowledge/articles/{id}/versions', 'GET /knowledge/articles/{id}/versions/{version}',
             'GET /knowledge/tags',
             'GET /tasks', 'POST /tasks', 'GET /tasks/{id}', 'PATCH /tasks/{id}', 'DELETE /tasks/{id}',
-            'POST /tasks/{id}/move', 'GET /tasks/{id}/links', 'POST /tasks/{id}/links', 'DELETE /tasks/{id}/links/{link_id}', 'DELETE /tasks/{id}/dependencies/{dependency_id}', 'GET /tasks/{id}/comments', 'POST /tasks/{id}/comments',
+            'POST /tasks/{id}/move', 'POST /tasks/{id}/clone', 'GET /tasks/{id}/links', 'POST /tasks/{id}/links', 'DELETE /tasks/{id}/links/{link_id}', 'DELETE /tasks/{id}/dependencies/{dependency_id}', 'GET /tasks/{id}/comments', 'POST /tasks/{id}/comments',
             'GET /tasks/{id}/forms', 'POST /tasks/{id}/forms/{task_form_id}/submissions',
             'GET /tasks/{id}/checklists', 'PATCH /tasks/{id}/checklists/steps/{step_id}',
             'GET /tasks/{id}/history', 'GET /tasks/{id}/history/revisions/{revision}',

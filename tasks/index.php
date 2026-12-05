@@ -481,6 +481,10 @@ if ($taskCanKnowledge) {
         <div class="ctx-item" data-action="archive" id="ctxArchive" style="display:none">
             <span class="ctx-item-label"><?php echo htmlspecialchars(t('tasks.archive.archive')); ?></span>
         </div>
+        <?php /* GH #441: hidden on a subtask by the menu's own code - it is cloned with its parent. */ ?>
+        <div class="ctx-item" data-action="clone" id="ctxClone" style="display:none">
+            <span class="ctx-item-label"><?php echo htmlspecialchars(t('tasks.context.clone')); ?></span>
+        </div>
         <div class="ctx-item" data-action="copylink">
             <span class="ctx-item-label"><?php echo htmlspecialchars(t('tasks.context.copy_link')); ?></span>
         </div>
@@ -530,13 +534,13 @@ if ($taskCanKnowledge) {
         </div>
     </div>
     <script src="../assets/js/tasks-priority.js?v=1"></script>
-    <script src="../assets/js/tasks-ctx-menu.js?v=10"></script>
+    <script src="../assets/js/tasks-ctx-menu.js?v=11"></script>
     <!-- The one cleaner for HTML from elsewhere: Knowledge procedure bodies and task instructions in the Work view (GH #190). -->
     <script src="../assets/js/safe-html.js?v=4"></script>
     <?php if ($taskEmbedded): ?><script src="../assets/js/task-embed-bridge.js?v=3"></script><?php endif; ?>
     <script src="../assets/js/kb-article-link-picker.js?v=2"></script>
     <script src="../assets/js/history-timeline.js?v=1"></script>   <!-- GH #430 -->
-    <script src="../assets/js/tasks.js?v=92"></script>
+    <script src="../assets/js/tasks.js?v=93"></script>
     <?php if (!$taskEmbedded): ?><script src="../assets/js/mobile.js?v=86"></script><?php endif; ?>
 
 </body>
