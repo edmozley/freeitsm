@@ -11626,6 +11626,20 @@ CREATE TABLE IF NOT EXISTS `task_boards` (
     KEY `idx_task_boards_owner` (`owner_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- Knowledge from web chats a person answered (Ed's idea, 2026-12-05): what was done
+-- with each chat in the Knowledge assistant's "From web chats" list - written up (the
+-- draft) or dismissed. No row = still to look at. includes/knowledge/chat_learn.php
+CREATE TABLE IF NOT EXISTS `webchat_learn` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `conversation_id`  INT NOT NULL,
+    `status`           VARCHAR(10) NOT NULL,
+    `article_id`       INT NULL,
+    `decided_by_id`    INT NULL,
+    `decided_datetime` DATETIME NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_webchat_learn_conversation` (`conversation_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- GH #505 stage 3: a portal decision waiting on somebody - a member giving access up
 -- (waits for the owner), or an owner's own change on a service that needs a second
 -- approval (waits for the owner's line manager, approver_user_id). Approved, it becomes

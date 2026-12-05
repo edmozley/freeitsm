@@ -461,6 +461,22 @@ $translationNamespaces = ['common', 'knowledge'];
                     <input type="number" id="gapClusterThreshold" min="0.5" max="0.99" step="0.01">
                     <small>Higher means tighter groups. Too low and unrelated tickets get lumped together. Only used when an OpenAI key is set.</small>
                 </div>
+                <?php /* Knowledge from web chats a person answered (Ed's idea, 5 Dec 2026). */ ?>
+                <div class="form-group">
+                    <label for="chatLearn"><?php echo htmlspecialchars(t('knowledge.settings.chat_learn_label')); ?></label>
+                    <select id="chatLearn">
+                        <option value="0"><?php echo htmlspecialchars(t('knowledge.settings.chat_learn_off')); ?></option>
+                        <option value="1"><?php echo htmlspecialchars(t('knowledge.settings.chat_learn_on')); ?></option>
+                    </select>
+                    <small><?php echo htmlspecialchars(t('knowledge.settings.chat_learn_help')); ?></small>
+                </div>
+                <div class="form-group">
+                    <label for="chatLearnAnswered"><?php echo htmlspecialchars(t('knowledge.settings.chat_learn_when_label')); ?></label>
+                    <select id="chatLearnAnswered">
+                        <option value="0"><?php echo htmlspecialchars(t('knowledge.settings.chat_learn_when_closed')); ?></option>
+                        <option value="1"><?php echo htmlspecialchars(t('knowledge.settings.chat_learn_when_answered')); ?></option>
+                    </select>
+                </div>
                 <div class="form-actions">
                     <button type="submit" class="btn btn-primary">Save</button>
                 </div>
@@ -1202,7 +1218,9 @@ $translationNamespaces = ['common', 'knowledge'];
                 gapMinCluster:       'knowledge_gap_min_cluster',
                 gapLookback:         'knowledge_gap_lookback_days',
                 gapArticleThreshold: 'knowledge_gap_article_threshold',
-                gapClusterThreshold: 'knowledge_gap_cluster_threshold'
+                gapClusterThreshold: 'knowledge_gap_cluster_threshold',
+                chatLearn:           'knowledge_chat_learn',
+                chatLearnAnswered:   'knowledge_chat_learn_answered'
             };
 
             fetch(API_BASE + 'assistant_settings.php')

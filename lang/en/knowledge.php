@@ -632,6 +632,14 @@ return [
         'ai_rules_placeholder' => 'Never suggest installing or uninstalling software - offer to put the person through to the service desk instead.',
         'ai_rules_help'        => 'Added to every answer the Knowledge AI gives - the web chat assistant and Ask AI - and they win over anything else it is told. Leave it empty for none. Rules ask the AI; they cannot force it - the web chat limit on answers and the hand-off to a person are enforced in the code itself.',
         'ai_rules_saved'       => 'Rules saved',
+        // Knowledge from web chats a person answered (Ed's idea, 5 Dec 2026).
+        'chat_learn_label'        => 'Suggest articles from web chats a person answered',
+        'chat_learn_off'          => 'Off',
+        'chat_learn_on'           => 'On',
+        'chat_learn_help'         => 'Adds a From web chats list to the assistant: chats the AI could not answer and a person did, each ready to write up as a draft article from the person\'s answer. Drafts are checked for personal details and never published without someone reviewing them.',
+        'chat_learn_when_label'   => 'A chat joins the list',
+        'chat_learn_when_closed'  => 'Once its ticket is closed or resolved',
+        'chat_learn_when_answered' => 'As soon as a person has answered',
         'ai_anthropic_key'  => 'Anthropic API key',
         'ai_anthropic_help' => 'Get your API key from {link}. Used for answering questions.',
         'ai_openai_heading' => 'OpenAI API (embeddings)',
@@ -777,6 +785,18 @@ return [
         'tab_open'        => 'To write',
         'tab_written'     => 'Written',
         'tab_dismissed'   => 'Not needed',
+        // Knowledge from web chats a person answered (Ed's idea, 5 Dec 2026).
+        'tab_chats'       => 'From web chats',
+        'chats_intro'     => 'Web chats a person had to answer - the AI did not know. Write one up to turn the answer into an article (a draft, reviewed before anyone sees it), so the next visitor gets it from the AI. General how-to only: nothing about the visitor.',
+        'chats_open'      => 'To look at',
+        'chats_written'   => 'Written up',
+        'chats_dismissed' => 'Not needed',
+        'chats_write'     => 'Write',
+        'chats_answered_by' => 'answered by {name}',
+        'chats_empty_open'      => 'No chats to look at: nobody has had to answer one that is finished yet.',
+        'chats_empty_written'   => 'No chat has been written up yet.',
+        'chats_empty_dismissed' => 'No chat has been set aside.',
+        'chats_privacy'   => 'The draft may contain personal details: {found}. Articles must be general how-to only. Press OK only if these are fine to publish (a support address, say) - otherwise Cancel and edit the draft first.',
         'modal_title'     => 'Writing this up',
         'modal_reading'   => 'Reading the ticket…',
 
@@ -1041,6 +1061,8 @@ return [
         'search_field1'  => "<strong>Full-text search</strong> &mdash; the search box in the sidebar searches across article titles and body content as you type. Results update in real time with a short debounce so it doesn't fire on every keystroke.",
         // GH #468
         // GH #525
+        // Knowledge from web chats a person answered (Ed's idea, 5 Dec 2026).
+        'chat_learn_note' => 'Learning from web chats: turn on Settings -> AI -> Assistant -> Suggest articles from web chats a person answered, and the Assistant gets a From web chats tab - every chat the AI could not answer and a person did. Write turns the person\'s answer into a draft article (general how-to, never about the visitor); before it is saved, FreeITSM checks it for the visitor\'s name and email and for any email address, phone number or IP address, and asks you first if it finds one. Drafts are never published until you publish them - so the next visitor with the same question gets the answer from the AI.',
         'ai_rules_note'  => 'Settings -> AI -> Rules the assistant must follow: your own rules, one per line (for example "Never suggest installing or uninstalling software"), added to every Knowledge AI answer - here and in the web chat - and winning over anything else it is told. Rules ask the AI; they cannot force it.',
         // GH #467
         'tickets_help'   => '<strong>Used in tickets</strong> &mdash; when a reply or a note links an article, or an analyst links it by hand from the ticket&rsquo;s <em>Link to&hellip;</em> menu, the article shows <em>Used in N tickets</em> under it. The number counts every ticket; the list shows the ones you may open. In a reply, the article picker offers only what the requester can read in the portal, with the full portal address.',

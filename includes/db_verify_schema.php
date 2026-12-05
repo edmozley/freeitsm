@@ -7667,6 +7667,15 @@ return [
         'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'is_demo'          => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
+    // Knowledge from web chats a person answered (Ed's idea): written up or dismissed.
+    'webchat_learn' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'conversation_id'  => 'INT NOT NULL',
+        'status'           => 'VARCHAR(10) NOT NULL',
+        'article_id'       => 'INT NULL',
+        'decided_by_id'    => 'INT NULL',
+        'decided_datetime' => 'DATETIME NULL',
+    ],
     // GH #505 stage 3: a portal decision waiting on the owner, or the owner's line manager.
     'access_requests' => [
         'id'                   => 'INT NOT NULL AUTO_INCREMENT',

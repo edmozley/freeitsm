@@ -154,6 +154,9 @@ $canAnalyse = analystHasCapability(connectToDatabase(), (int)$_SESSION['analyst_
         <button class="ka-tab active" data-status="open"      onclick="kaTab('open', this)"><?php echo htmlspecialchars(t('knowledge.assistant.tab_open')); ?></button>
         <button class="ka-tab"        data-status="written"   onclick="kaTab('written', this)"><?php echo htmlspecialchars(t('knowledge.assistant.tab_written')); ?></button>
         <button class="ka-tab"        data-status="dismissed" onclick="kaTab('dismissed', this)"><?php echo htmlspecialchars(t('knowledge.assistant.tab_dismissed')); ?></button>
+        <?php /* Knowledge from web chats a person answered (Ed's idea) - shown once the
+                 setting is on (Knowledge -> Settings -> AI -> Assistant). */ ?>
+        <button class="ka-tab" data-status="chats" id="kaChatsTab" hidden onclick="kaTab('chats', this)"><?php echo htmlspecialchars(t('knowledge.assistant.tab_chats')); ?></button>
     </div>
 
     <div class="ka-list" id="kaList"></div>
@@ -185,6 +188,7 @@ const CAN_ANALYSE = <?php echo $canAnalyse ? 'true' : 'false'; ?>;
 let kaStatus = 'open';
 let kaCtx = null;      // { clusterId, ticketId, label } for the open modal
 let kaDraftHtml = '';  // accumulated article HTML from the stream
+let kaSaveAnyway = false;   // the analyst confirmed what the privacy check found
 
 function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"']/g, c =>
@@ -202,7 +206,57 @@ function kaFmtDate(s) {
 /* ---------------------------------------------------------------- *
  * Loading what the assistant already knows
  * ---------------------------------------------------------------- */
+/* Knowledge from web chats a person answered (includes/knowledge/chat_learn.php). */
+let kaChatView = 'open';
+async function kaChatsInit() {
+    try {
+        const d = await (await fetch(API + 'chat_learn.php?status=open')).json();
+        if (d.success && d.enabled) document.getElementById('kaChatsTab').hidden = false;
+    } catch (e) { /* the tab simply stays hidden */ }
+}
+async function kaLoadChats() {
+    const list = document.getElementById('kaList');
+    const d = await (await fetch(API + 'chat_learn.php?status=' + encodeURIComponent(kaChatView))).json();
+    if (!d.success) { list.innerHTML = '<div class="ka-empty">' + esc(d.error || ka('load_failed')) + '</div>'; return; }
+    const views = ['open', 'written', 'dismissed'].map(v => '<button class="ka-btn' + (v === kaChatView ? ' ka-btn-primary' : '') + '" data-chatview="' + v + '">' + esc(ka('chats_' + v)) + '</button>').join(' ');
+    const head = '<p class="ka-sub" style="margin:0 0 12px;">' + esc(ka('chats_intro')) + '</p><div style="margin:0 0 12px;">' + views + '</div>';
+    const rows = d.chats || [];
+    list.innerHTML = head + (rows.length ? rows.map(c => {
+        let act = '';
+        if (c.status === 'open') act = '<button class="ka-btn ka-btn-primary" data-chatdraft="' + c.conversation_id + '" data-ticket="' + c.ticket_id + '" data-label="' + esc(c.subject || c.ticket_ref) + '">' + esc(ka('chats_write')) + '</button>'
+            + '<button class="ka-btn" data-chatmark="' + c.conversation_id + '" data-action="dismiss">' + esc(ka('dismiss')) + '</button>';
+        else if (c.status === 'dismissed') act = '<button class="ka-btn" data-chatmark="' + c.conversation_id + '" data-action="restore">' + esc(ka('restore')) + '</button>';
+        else if (c.article_id) act = '<a class="ka-btn" href="<?php echo BASE_URL; ?>knowledge/?article=' + c.article_id + '">' + esc(ka('open_article')) + '</a>';
+        return '<div class="ka-card"><div class="ka-card-top"><div><h3>' + esc(c.subject || c.ticket_ref) + '</h3>'
+            + '<div class="ka-meta"><a href="<?php echo BASE_URL; ?>tickets/?ticket_id=' + c.ticket_id + '" target="_blank">' + esc(c.ticket_ref) + '</a>'
+            + (c.answered_by ? ' &middot; ' + esc(ka('chats_answered_by', { name: c.answered_by })) : '') + ' &middot; ' + esc(kaFmtDate(c.when)) + '</div></div>'
+            + '<div class="ka-actions">' + act + '</div></div></div>';
+    }).join('') : '<div class="ka-empty">' + esc(ka('chats_empty_' + kaChatView)) + '</div>');
+}
+document.addEventListener('click', async e => {
+    const v = e.target.closest('[data-chatview]');
+    if (v) { kaChatView = v.dataset.chatview; kaLoadChats(); return; }
+    const m = e.target.closest('[data-chatmark]');
+    if (m) {
+        const r = await (await fetch(API + 'chat_learn.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ conversation_id: Number(m.dataset.chatmark), action: m.dataset.action }) })).json();
+        if (!r.success) { alert(r.error || ka('save_failed')); return; }
+        kaLoadChats(); return;
+    }
+    const w = e.target.closest('[data-chatdraft]');
+    if (w) {
+        kaCtx = { ticketId: Number(w.dataset.ticket), conversationId: Number(w.dataset.chatdraft), label: w.dataset.label };
+        document.getElementById('kaModalTitle').textContent = w.dataset.label;
+        document.getElementById('kaModalStatus').textContent = ka('reading_best');
+        document.getElementById('kaModalContent').innerHTML = '';
+        document.getElementById('kaModalFoot').innerHTML = '';
+        document.getElementById('kaModal').classList.add('open');
+        kaStream({ ticket_id: kaCtx.ticketId });
+    }
+});
+
 async function kaLoad() {
+    if (kaStatus === 'chats') { kaLoadChats(); return; }
     const res = await fetch(API + 'gap_clusters.php?status=' + encodeURIComponent(kaStatus));
     const data = await res.json();
     const list = document.getElementById('kaList');
@@ -390,7 +444,7 @@ function kaRetryWithAnswers() {
     document.getElementById('kaModalStatus').textContent = ka('writing_up');
     document.getElementById('kaModalContent').innerHTML = '';
     document.getElementById('kaModalFoot').innerHTML = '';
-    kaStream({ cluster_id: kaCtx.clusterId, answers });
+    kaStream(kaCtx.clusterId ? { cluster_id: kaCtx.clusterId, answers } : { ticket_id: kaCtx.ticketId, answers });
 }
 
 /**
@@ -525,11 +579,21 @@ async function kaSaveDraft() {
         body: JSON.stringify({
             title,
             body_html: tmp.innerHTML,
-            cluster_id: kaCtx ? kaCtx.clusterId : 0,
-            ticket_id: kaCtx ? (kaCtx.ticketId || 0) : 0
+            cluster_id: kaCtx ? (kaCtx.clusterId || 0) : 0,
+            ticket_id: kaCtx ? (kaCtx.ticketId || 0) : 0,
+            conversation_id: kaCtx ? (kaCtx.conversationId || 0) : 0,
+            save_anyway: kaSaveAnyway ? 1 : 0
         })
     });
     const data = await res.json();
+    kaSaveAnyway = false;
+    // A draft from a web chat with what looks like personal details: say what, and save
+    // only if the analyst confirms they are fine (a support address, say).
+    if (!data.success && data.privacy) {
+        if (btn) { btn.disabled = false; btn.textContent = ka('save_draft'); }
+        if (confirm(ka('chats_privacy', { found: data.privacy.join(', ') }))) { kaSaveAnyway = true; kaSaveDraft(); }
+        return;
+    }
     if (!data.success) {
         if (btn) { btn.disabled = false; btn.textContent = ka('save_draft'); }
         alert(data.error || ka('save_failed'));
@@ -545,6 +609,7 @@ async function kaSaveDraft() {
  * Boot
  * ---------------------------------------------------------------- */
 (async function init() {
+    kaChatsInit();
     await kaLoad();
     // The status call sits behind the same capability as running the analysis,
     // so don't make it for someone who could only be told "no".
