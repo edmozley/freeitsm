@@ -49,6 +49,30 @@ return [
         'resize_hint'        => 'Drag to resize, or use the Left and Right arrow keys',
     ],
 
+    // GH #480: the Start view - what an analyst wants first - and pinned articles.
+    'start' => [
+        'nav'            => 'Start',
+        'search_ph'      => 'Search the knowledge base...',
+        'pinned'         => 'Pinned',
+        'pinned_none'    => 'Nothing pinned yet. Open an article and choose Pin from its More menu.',
+        'mine'           => 'My articles',
+        'mine_none'      => 'You do not own any articles.',
+        'recent'         => 'Recently changed',
+        'recent_none'    => 'Nothing has changed yet.',
+        'most_read'      => 'Most read in the last 30 days',
+        'most_read_none' => 'No reads recorded in the last 30 days.',
+        'drafts'         => 'My drafts',
+        'drafts_none'    => 'No drafts.',
+        'reads'          => '{n} reads',
+        'open_here'      => 'Open Knowledge here',
+        'pref_saved'     => 'Saved',
+        'failed'         => 'The start page could not be loaded.',
+        'pin'            => 'Pin',
+        'unpin'          => 'Unpin',
+        'pinned_toast'   => 'Pinned to your start page',
+        'unpinned_toast' => 'Unpinned',
+    ],
+
     // GH #477: search and tag results - one ranked list.
     'results' => [
         'none'       => 'Nothing found. Try other words, or remove a tag.',

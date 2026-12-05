@@ -2248,3 +2248,17 @@ body.kb-editor-fullscreen .tox.tox-tinymce-aux { z-index: 100001; }
 .kb-result .kb-result-excerpt { font-size: var(--font-size-md, 13px); color: var(--text-muted, #555); line-height: 1.5; }
 mark.kb-hit { background: var(--warning-bg, #fff3cd); color: var(--warning-text, #7a4b00); padding: 0 1px; border-radius: 2px; }
 .kb-hit-toggle { display: inline-block; margin: 0 0 10px; padding: 3px 10px; border: 1px solid var(--warning-border, #f0d9a8); border-radius: 999px; background: var(--warning-bg, #fef3c7); color: var(--warning-text, #92400e); font-size: var(--font-size-sm, 12px); cursor: pointer; }
+
+/* GH #480: the Start view. */
+.kb-start { display: block; }
+.kb-start-search { display: flex; justify-content: center; margin: 8px 0 20px; }
+.kb-start-search input { width: min(640px, 100%); padding: 12px 16px; border: 1px solid var(--border, #d1d5db); border-radius: 999px; font-size: var(--font-size-lg, 14px); background: var(--surface, #fff); color: var(--text, #333); }
+.kb-start-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+.kb-start-section { background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: 10px; padding: 12px 14px; }
+.kb-start-section h3 { margin: 0 0 8px; font-size: var(--font-size-md, 13px); text-transform: uppercase; letter-spacing: .03em; color: var(--text-muted, #666); }
+.kb-start-item { display: flex; justify-content: space-between; gap: 10px; padding: 6px 4px; border-radius: 6px; text-decoration: none; color: var(--text, #333); font-size: var(--font-size-md, 13px); }
+.kb-start-item:hover { background: var(--surface-2, #f1f5f9); }
+.kb-start-title { overflow: hidden; text-overflow: ellipsis; }
+.kb-start-meta { flex-shrink: 0; color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); }
+.kb-start-empty { color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); padding: 4px; }
+.kb-start-pref { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }

@@ -4535,6 +4535,14 @@ return [
     // millions a year. Creates, edits, permission changes, deletes and
     // administrator-floor passes are rare and are what somebody actually comes
     // looking for — do not let view spam bury them.
+    // GH #480: each analyst's pinned Knowledge articles, for the start page.
+    'knowledge_pins' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'analyst_id'       => 'INT NOT NULL',
+        'article_id'       => 'INT NOT NULL',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+
     'knowledge_audit' => [
         'id'               => 'INT NOT NULL AUTO_INCREMENT',
         // 'folder' | 'article'

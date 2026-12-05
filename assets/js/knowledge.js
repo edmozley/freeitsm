@@ -19,6 +19,9 @@ let activeTagFilters = [];
 // GH #477: a search or tag filter is a question about the whole knowledge base - its
 // answer is a ranked list, not a pruned tree. The words to highlight come from the server.
 let kbQueryActive = false;
+// GH #480: the Start view is showing (not a folder, not a search).
+let kbStartActive = false;
+const KB_OPEN_AT_KEY = 'knowledge_open_at';   // 'start' | '' (Home - today's behaviour)
 let kbSearchTerms = [];
 let isRecycleBinView = false;
 
@@ -51,6 +54,12 @@ document.addEventListener('DOMContentLoaded', function() {
         audienceSel.addEventListener('change', updateAudienceHint);
         updateAudienceHint();
     }
+    // GH #480: open at Start if this analyst chose it - not when a link names an article or folder.
+    (async () => {
+        const p = new URLSearchParams(window.location.search);
+        if (p.get('article') || p.get('id') || p.get('folder') || p.get('askai')) return;
+        if (await kbGetOpenAt() === 'start') kbShowStart();
+    })();
     initTinyMCE();
     initTagInput();
     initSidebarResize();
@@ -1116,7 +1125,11 @@ function renderFolderTree(rootCount) {
     // "All articles" is the no-filter state, not a folder — hence value ''. It
     // IS a drop target though: dropping here means "take it out of its folder",
     // which is the only way back to the top level without opening the editor.
-    let html = `<div class="kb-folder${activeFolder === '' ? ' active' : ''}" data-folder=""
+    // GH #480: Start, above Home - search, recent changes, mine, drafts, most read, pinned.
+    let html = `<div class="kb-folder kb-start-row${kbStartActive ? ' active' : ''}">
+                    <span class="kb-folder-name" onclick="kbShowStart()">⭐ ${escapeHtml(window.t('knowledge.start.nav'))}</span>
+                 </div>`;
+    html += `<div class="kb-folder${activeFolder === '' && !kbStartActive ? ' active' : ''}" data-folder=""
                      ondragover="kbDragOver(event)" ondragleave="kbDragLeave(event)" ondrop="kbDrop(event, null)">
                     <span class="kb-folder-name" onclick="selectFolder('')">${escapeHtml(window.t('knowledge.folders.root'))}</span>
                     <span class="kb-folder-count">${rootCount + kbFolders.reduce((n, f) => n + f.article_count, 0)}</span>
@@ -1195,6 +1208,8 @@ function goUpOneLevel() {
 
 /** Selects a folder and updates the URL; folder-scoped layouts reload their contents. */
 function selectFolder(value, revealInTree = false) {
+    // GH #480: leaving Start - the tree's "just highlight" shortcut below would keep it on screen.
+    if (kbStartActive) { kbStartActive = false; kbListNeedsReload = true; }
     activeFolder = String(value);
     // GH #464: a folder inside a folded branch of the Tree layout has no row - unfold the branch.
     const unfolded = kbLayout === 'tree' && kbTreeExpandTo(activeFolder);
@@ -2078,8 +2093,11 @@ async function loadTags() {
 // Load articles
 async function loadArticles(search = '', tagIds = []) {
     if (isRecycleBinView) return;
+    // GH #480: a search or a tag filter leaves Start; a plain reload (after a save, the
+    // tree's second fetch at start-up) keeps it - renderArticleList() leaves Start alone.
+    if (kbStartActive && (search || tagIds.length)) { kbStartActive = false; renderFolderTree(kbRootArticleCount); }
     const articleList = document.getElementById('articleList');
-    articleList.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+    if (!kbStartActive) articleList.innerHTML = '<div class="loading"><div class="spinner"></div></div>';   // GH #480: never over Start
 
     try {
         let url = API_BASE + 'knowledge_articles.php?';
@@ -2587,6 +2605,7 @@ function renderArticleList() {
         return;
     }
 
+    if (kbStartActive) return;   // GH #480: the Start view owns the pane until you leave it
     countEl.textContent = window.t(articles.length === 1 ? 'knowledge.list.count_one' : 'knowledge.list.count', { count: articles.length });
     renderBreadcrumb();
 
@@ -2755,6 +2774,104 @@ function kbHighlightArticle() {
     body.before(btn);
 }
 
+
+/**
+ * GH #480: the Start view - what an analyst usually wants first: a search box, the
+ * articles changed lately, my articles (reviews due first), my drafts, the most
+ * read in 30 days and my pinned articles. Every list comes from
+ * api/knowledge/knowledge_start.php, which applies the same visibility clause as
+ * the article list. "Open Knowledge here" is each analyst's own preference
+ * (knowledge_open_at); unset, Knowledge opens at Home as before.
+ */
+async function kbShowStart() {
+    kbStartActive = true;
+    if (document.getElementById('articleDetailView').style.display === 'block') showView('list');
+    const box = document.getElementById('articleSearch');
+    if (box) box.value = '';
+    activeTagFilters = [];
+    renderTagFilters();
+    renderFolderTree(kbRootArticleCount);
+    const container = document.getElementById('articleList');
+    container.className = 'article-list kb-start';
+    container.innerHTML = '<div class="loading"><div class="spinner"></div></div>';
+    const countEl = document.getElementById('articleCount');
+    if (countEl) countEl.textContent = '';
+    let d = null;
+    try { d = await (await fetch(API_BASE + 'knowledge_start.php')).json(); } catch (e) { d = null; }
+    if (!kbStartActive) return;   // left Start while it loaded
+    if (!d || !d.success) {
+        container.innerHTML = '<div class="no-results">' + escapeHtml(window.t('knowledge.start.failed')) + '</div>';
+        return;
+    }
+    const openAt = await kbGetOpenAt();
+    const row = (a, extra) => `<a href="#" class="kb-start-item" onclick="event.preventDefault();viewArticle(${Number(a.id)})">
+            <span class="kb-start-title">${escapeHtml(a.title)}${Number(a.is_published) === 0 ? ' <span class="kb-draft-badge">' + escapeHtml(window.t('knowledge.detail.draft')) + '</span>' : ''}${kbStateBadges(a)}</span>
+            <span class="kb-start-meta">${extra || formatDate(a.modified_datetime)}</span></a>`;
+    const section = (key, items, extra) => `<section class="kb-start-section">
+            <h3>${escapeHtml(window.t('knowledge.start.' + key))}</h3>
+            ${items.length ? items.map(a => row(a, extra ? extra(a) : '')).join('') : '<div class="kb-start-empty">' + escapeHtml(window.t('knowledge.start.' + key + '_none')) + '</div>'}
+        </section>`;
+    container.innerHTML = `
+        <div class="kb-start-search">
+            <input type="search" id="kbStartSearch" placeholder="${escapeHtml(window.t('knowledge.start.search_ph'))}"
+                   onkeydown="if (event.key === 'Enter') { document.getElementById('articleSearch').value = this.value; debounceSearch({ key: 'Enter' }); }">
+        </div>
+        <div class="kb-start-grid">
+            ${section('pinned', d.pinned || [])}
+            ${section('mine', d.mine || [])}
+            ${section('recent', d.recent || [])}
+            ${section('most_read', d.most_read || [], a => window.t('knowledge.start.reads', { n: a.read_count }))}
+            ${section('drafts', d.drafts || [])}
+        </div>
+        <label class="kb-start-pref"><input type="checkbox" id="kbOpenAtStart" ${openAt === 'start' ? 'checked' : ''}
+               onchange="kbSetOpenAt(this.checked ? 'start' : '')"> ${escapeHtml(window.t('knowledge.start.open_here'))}</label>`;
+    const input = document.getElementById('kbStartSearch');
+    if (input) input.focus();
+}
+
+/** The analyst's own "open Knowledge at" preference: 'start' or '' (Home). */
+async function kbGetOpenAt() {
+    try {
+        const d = await (await fetch('../api/system/get_user_preference.php?key=' + encodeURIComponent(KB_OPEN_AT_KEY), { credentials: 'same-origin' })).json();
+        return d.success && d.value === 'start' ? 'start' : '';
+    } catch (e) { return ''; }
+}
+
+function kbSetOpenAt(value) {
+    fetch('../api/system/set_user_preference.php', {
+        method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ key: KB_OPEN_AT_KEY, value: value })
+    }).then(r => r.json()).then(d => showToast(window.t(d.success ? 'knowledge.start.pref_saved' : 'knowledge.toast.load_failed'), d.success ? 'success' : 'error'))
+      .catch(() => showToast(window.t('knowledge.toast.load_failed'), 'error'));
+}
+
+/** GH #480: Pin / Unpin in the open article's More menu - my own list, nobody else's. */
+async function kbRefreshPinItem() {
+    const item = document.getElementById('kbArticlePinBtn');
+    if (!item || !currentArticle) return;
+    item.dataset.pinned = '';
+    try {
+        const d = await (await fetch(API_BASE + 'knowledge_pin.php?article_id=' + Number(currentArticle.id))).json();
+        if (!d.success) { item.style.display = 'none'; return; }
+        item.dataset.pinned = d.pinned ? '1' : '';
+        item.querySelector('.kb-pin-label').textContent = window.t(d.pinned ? 'knowledge.start.unpin' : 'knowledge.start.pin');
+        item.style.display = '';
+    } catch (e) { item.style.display = 'none'; }
+}
+
+async function kbTogglePin() {
+    const item = document.getElementById('kbArticlePinBtn');
+    if (!item || !currentArticle) return;
+    const want = item.dataset.pinned !== '1';
+    try {
+        const d = await (await fetch(API_BASE + 'knowledge_pin.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ article_id: Number(currentArticle.id), pinned: want }) })).json();
+        if (!d.success) { showToast(d.error || window.t('knowledge.toast.load_failed'), 'error'); return; }
+        showToast(window.t(d.pinned ? 'knowledge.start.pinned_toast' : 'knowledge.start.unpinned_toast'), 'success');
+    } catch (e) { showToast(window.t('knowledge.toast.load_failed'), 'error'); }
+    kbRefreshPinItem();
+}
+
 // Debounced search
 let kbSearchedFor = '';
 function debounceSearch(e) {
@@ -2886,6 +3003,7 @@ function renderArticleDetail() {
         Prism.highlightAll();
     }
     kbHighlightArticle();   // GH #477: the search words, highlighted, with a way to turn it off
+    kbRefreshPinItem();     // GH #480: Pin or Unpin in the More menu
 
     // Attached documents (discussion #76) — the manuals, procedures and PDFs the
     // feature request asked for. Mounted rather than re-pointed because this

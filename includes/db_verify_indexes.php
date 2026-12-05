@@ -363,6 +363,8 @@ return [
     ['knowledge_user_groups', 'uq_knowledge_user_groups_name', 'unique', '(`name`)'],
     ['knowledge_user_group_members', 'uq_knowledge_group_member', 'unique', '(`group_id`,`member_type`,`member_id`)'],
     ['knowledge_user_group_members', 'idx_knowledge_group_member', 'key', '(`member_type`,`member_id`)'],
+    ['knowledge_pins', 'uq_knowledge_pins', 'unique', '(`analyst_id`,`article_id`)'],
+    ['knowledge_pins', 'idx_knowledge_pins_article', 'key', '(`article_id`)'],
     ['knowledge_audit', 'idx_knowledge_audit_object', 'key', '(`object_type`,`object_id`)'],
     ['knowledge_audit', 'idx_knowledge_audit_action', 'key', '(`action`,`created_datetime`)'],
     ['knowledge_tags', 'uq_knowledge_tags_name', 'unique', '(`name`)'],

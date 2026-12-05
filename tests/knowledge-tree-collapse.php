@@ -39,7 +39,7 @@ $html = '<!doctype html><html><head><meta charset="utf-8"><style>'
 try { localStorage.removeItem('knowledge_tree_collapsed'); } catch (e) {}
 window.t = (key, p) => key + (p && p.name ? ':' + p.name : '');
 let activeFolder = '', kbLayout = 'tree', kbArticlesLoaded = true, isRecycleBinView = false, kbListNeedsReload = false;
-let activeTagFilters = [], selections = 0;
+let activeTagFilters = [], selections = 0, kbStartActive = false, kbQueryActive = false, kbSearchTerms = [];   // GH #477, #480
 const kbSelectBox = () => '', kbRenderSelection = () => { selections++; }, syncArticleUrl = () => {};
 const showView = () => {}, renderFolderTree = () => {}, loadFolders = () => {}, loadArticles = () => {};
 // ZZ A (1) holds ZZ A1 (2), which holds ZZ A1x (3). ZZ B (4) is empty.

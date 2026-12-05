@@ -5968,6 +5968,18 @@ CREATE TABLE IF NOT EXISTS `knowledge_user_group_members` (
 -- passes are RARE, and are what somebody actually comes looking for -- so views
 -- get sampled, deduped per person per day, or held to a retention window rather
 -- than being allowed to bury them.
+-- GH #480: each analyst's pinned Knowledge articles (the start page's Pinned list).
+-- Only theirs; an article they can no longer read simply drops out of the list.
+CREATE TABLE IF NOT EXISTS `knowledge_pins` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `analyst_id`       INT NOT NULL,
+    `article_id`       INT NOT NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_knowledge_pins` (`analyst_id`, `article_id`),
+    KEY `idx_knowledge_pins_article` (`article_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `knowledge_audit` (
     `id`               INT NOT NULL AUTO_INCREMENT,
     `object_type`      VARCHAR(10) NOT NULL,

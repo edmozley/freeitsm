@@ -66,6 +66,7 @@ function analystReferenceRegistry(): array {
         ['rbac_analyst_roles', 'analyst_id', 'personal'],
         ['rbac_roles', 'managed_for_analyst_id', 'personal'],
         ['user_preferences', 'analyst_id', 'personal'],
+        ['knowledge_pins', 'analyst_id', 'personal'],   // GH #480: their pinned articles
         ['ticket_presence', 'analyst_id', 'personal'],
         ['ticket_reply_templates', 'analyst_id', 'personal'],
         ['analyst_dashboard_widgets', 'analyst_id', 'personal'],
@@ -399,6 +400,12 @@ function analystReferenceRegistry(): array {
         ['files_thumbnails', 'made_by_id', 'history'],   // GH #424: whose browser drew a PDF thumbnail
         ['report_downloads', 'revoked_by', 'history'],   // 5.3.0: the admin who revoked a report link
         ['files_offline', 'marked_by', 'history'],
+        // GH #505 (5.19.0, found missing 2026-12-05): who made an access service, granted or removed
+        // somebody's access, and whose action started a directory change - kept as history.
+        ['access_services', 'created_by', 'history'],
+        ['access_grants', 'granted_by_analyst_id', 'history'],
+        ['access_grants', 'removed_by_analyst_id', 'history'],
+        ['access_changes', 'triggered_by_analyst_id', 'history'],
     ];
 }
 
