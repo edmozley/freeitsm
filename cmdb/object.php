@@ -527,6 +527,17 @@ if ($showDomains) $translationNamespaces[] = 'domains';
             font-size: var(--font-size-lg, 14px); font-weight: 600;
         }
         .o2-ref:hover { text-decoration: underline; }
+        /* A web address in a text value (object.js linkifiedText), and the button that
+           edits such a value - a click on the address itself opens it. */
+        .o2-url { color: var(--cmdb-accent, #be185d); text-decoration: none; font-size: var(--font-size-lg, 14px); overflow-wrap: anywhere; }
+        .o2-url:hover { text-decoration: underline; }
+        .o2-edit {
+            background: none; border: none; padding: 2px; margin-left: 6px;
+            cursor: pointer; line-height: 1; vertical-align: middle;
+            color: var(--text-dim, #6b7280);
+            border-radius: 4px;
+        }
+        .o2-edit:hover, .o2-edit:focus-visible { color: var(--cmdb-accent, #be185d); }
         /* GH #312: a person / team / location ... - the record's live name */
         .o2-rec { color: var(--text, #111827); font-size: var(--font-size-lg, 14px); font-weight: 600; text-decoration: none; }
         a.o2-rec { color: var(--cmdb-accent, #be185d); }
@@ -965,7 +976,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
     <script src="../assets/js/domain-links.js?v=2"></script>
     <script src="../assets/js/project-links.js?v=1"></script>
     <script src="../assets/js/ci-asset-link.js?v=6"></script>
-    <script src="object.js?v=20"></script>
+    <script src="object.js?v=21"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>
 </html>
