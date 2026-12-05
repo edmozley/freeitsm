@@ -571,6 +571,7 @@ $translationNamespaces = ['common', 'knowledge'];
 
                     <div class="help-list">
                         <div><?php echo t('knowledge.help.search_field1'); ?></div>
+                        <div><?php echo t('knowledge.help.search_start'); ?></div><?php /* GH #480 */ ?>
                         <div><?php echo t('knowledge.help.search_ranked'); ?></div><?php /* GH #477 */ ?>
                         <div><?php echo t('knowledge.help.search_field2'); ?></div>
                         <div><?php echo t('knowledge.help.search_field3'); ?></div>

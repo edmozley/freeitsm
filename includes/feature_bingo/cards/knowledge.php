@@ -376,4 +376,17 @@ return [
         'link'     => 'knowledge/',
         'check'    => ['rows', 'knowledge_audit', "action = 'version_restore'"],
     ],
+    [
+        // GH #480: Start view, pins in knowledge_pins.
+        'id'       => 'knowledge.start_pins',
+        'module'   => 'knowledge',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'Pin the articles you use most',
+        'what'     => 'Start, above Home in Knowledge, shows a search box, your pinned articles, the ones you own (reviews due first), recent changes, the most read and your drafts. Pin an article from its More menu.',
+        'why'      => 'The handful of articles you open every day are one click away, instead of somewhere in the folder tree.',
+        'done'     => 'Somebody has pinned an article.',
+        'link'     => 'knowledge/',
+        'check'    => ['rows', 'knowledge_pins'],
+    ],
 ];
