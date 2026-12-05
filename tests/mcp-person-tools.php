@@ -107,6 +107,24 @@ try {
     ok('confidential: no subject, no text, says why', !str_contains($r, 'Disciplinary') && !str_contains($r, 'Sensitive note') && str_contains($r, 'confidential'), $r);
     ok('an unknown number is not found', str_contains(mcpToolTicketSummary($conn, ['ticket' => "$tag-99"], $me, $ctx), "can't find"));
 
+    echo "
+- a ticket as a person says it
+";
+    $num = (string)random_int(7000000, 7999999);
+    $tr = $ticket('R', 'Ref test', $me, $open, $low, '1 HOUR');
+    $conn->prepare('UPDATE tickets SET ticket_number = ? WHERE id = ?')->execute(["ZZREF-000$num", $tr]);
+    foreach ([$num, "ticket $num", "#$num", "ZZREF-$num", "ZZREF-000$num"] as $say) {
+        ok("\"$say\" finds ZZREF-000$num", str_contains(mcpToolTicketSummary($conn, ['ticket' => $say], $me, $ctx), "ZZREF-000$num \""), $say);
+    }
+    $tr2 = $ticket('R2', 'Ref twin', $me, $open, $low, '1 HOUR');
+    $conn->prepare('UPDATE tickets SET ticket_number = ? WHERE id = ?')->execute(["ZZOTHER-$num", $tr2]);
+    $r = mcpToolTicketSummary($conn, ['ticket' => $num], $me, $ctx);
+    ok('two tickets ending in the same number: asks which', str_contains($r, 'Which one?') && str_contains($r, "ZZREF-000$num") && str_contains($r, "ZZOTHER-$num"), $r);
+    ok('...but the full number still finds just the one', str_contains(mcpToolTicketSummary($conn, ['ticket' => "ZZOTHER-$num"], $me, $ctx), 'Ref twin'));
+    ok('ending in the number, not containing it: 1' . $num . ' is not ' . $num, !str_contains(mcpToolTicketSummary($conn, ['ticket' => '1' . $num], $me, $ctx), 'ZZREF'));
+    $conn->prepare('UPDATE tickets SET ticket_number = ? WHERE id = ?')->execute(["$tag-R", $tr]);
+    $conn->prepare('UPDATE tickets SET ticket_number = ? WHERE id = ?')->execute(["$tag-R2", $tr2]);
+
     echo "\n- my_approvals\n";
     $awaiting = (int)$conn->query("SELECT id FROM change_statuses WHERE stage = 'awaiting' ORDER BY id LIMIT 1")->fetchColumn();
     $change = function (string $title, ?int $approver) use ($conn, $tag, $awaiting, &$made): int {

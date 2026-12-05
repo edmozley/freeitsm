@@ -153,7 +153,7 @@ function mcpTools(): array
             'description' => 'One ticket: subject, priority, status, owner, age, SLA, and - where this connection may read ticket text - its requester and what has happened '
                            . '(the latest AI summary from the ticket, or its last few messages and notes). Use it for "tell me about ticket 1234", "where are we with the VPN ticket" (find its number first).',
             'schema' => ['type' => 'object', 'properties' => [
-                'ticket' => ['type' => 'string', 'description' => 'The ticket number as shown in FreeITSM, or its id.'],
+                'ticket' => ['type' => 'string', 'description' => 'The ticket as the person said it - the full number (TICKET-000146) or just its number (146).'],
             ], 'required' => ['ticket']],
             'module' => 'tickets', 'company_safe' => true, 'capability' => null, 'handler' => 'mcpToolTicketSummary',
         ],
@@ -611,15 +611,22 @@ function mcpToolTicketSummary(PDO $conn, array $args, int $analystId, array $api
     $ref = trim((string)($args['ticket'] ?? ''));
     if ($ref === '') return 'Which ticket? Give its number.';
     [$scope, $sArgs] = mcpTicketScopeSql($conn, $apiKey);
+    // As a person says it: "146" finds TICKET-000146 (includes/ticket_reference.php).
+    require_once __DIR__ . '/../ticket_reference.php';
     $st = $conn->prepare("SELECT " . mcpTicketSelect($conn) . ", tt.name AS ticket_type,
                                  COALESCE(u.preferred_name, u.display_name) AS requester
                             FROM tickets t " . MCP_TICKET_JOINS . "
                        LEFT JOIN ticket_types tt ON tt.id = t.ticket_type_id
                        LEFT JOIN users u ON u.id = t.user_id
-                           WHERE (t.ticket_number = ? OR t.id = ?) $scope LIMIT 1");
-    $st->execute(array_merge([$ref, ctype_digit($ref) ? (int)$ref : 0], $sArgs));
-    $t = $st->fetch(PDO::FETCH_ASSOC);
-    if (!$t) return "I can't find ticket $ref among the tickets you can see.";
+                           WHERE 1 = 1" . ticketRefIdSql(ticketRefCandidates($conn, $ref)) . " $scope ORDER BY t.id DESC LIMIT 6");
+    $st->execute($sArgs);
+    $found = $st->fetchAll(PDO::FETCH_ASSOC);
+    if (!$found) return "I can't find ticket $ref among the tickets you can see.";
+    if (count($found) > 1) {
+        return "More than one ticket you can see matches \"$ref\": "
+            . implode(', ', array_map(fn($r) => $r['ticket_number'] . ' "' . $r['subject'] . '"', $found)) . '. Which one?';
+    }
+    $t = $found[0];
     $id = (int)$t['id'];
     require_once __DIR__ . '/../ticket_sensitivity.php';
     $aiOk = ticketAiAllowed($conn, $id);
