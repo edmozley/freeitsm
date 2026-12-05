@@ -349,7 +349,8 @@ async function loadDiscovery(id) {
 function breadcrumbHtml() {
     return '<div class="o2-breadcrumb">' +
         '<a href="./">' + esc(window.t('cmdb.object.breadcrumb_browse')) + '</a><span class="sep">›</span>' +
-        '<a href="./#class-' + obj.class_id + '">' + esc(obj.class_name) + '</a>' +
+        // The list reads its class from ?class= (browse.js readUrlState); a #class- link opened it on no class.
+        '<a href="./?class=' + encodeURIComponent(obj.class_id) + '">' + esc(obj.class_name) + '</a>' +
         (obj.parent_id ? '<span class="sep">›</span><a href="object.php?id=' + obj.parent_id + '">' + esc(obj.parent_name) + '</a>' : '') +
         '<span class="sep">›</span><span class="here">' + esc(obj.name) + '</span>' +
         '</div>';
