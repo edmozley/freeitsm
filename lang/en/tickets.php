@@ -770,6 +770,13 @@ return [
         'done_one'          => 'Moved 1 message to %s',
     ],
 
+    // A linked problem that is a known error: its workaround, above the conversation.
+    'known_error' => [
+        'title'      => 'Known error {problem}:',
+        'workaround' => 'Workaround:',
+        'open'       => 'Open problem',
+    ],
+
     // Merging tickets (#912)
     'merge' => [
         'title'                 => 'Merge tickets',

@@ -232,11 +232,12 @@ try {
     }
 
     // Problem Management: problems this incident is linked to (badge + link in the
-    // reading pane). Degrades to [] if the module's tables aren't present yet.
+    // reading pane, and a known error's workaround under it). Degrades to [] if the
+    // module's tables aren't present yet.
     $email['problems'] = [];
     if (moduleIsEnabled($conn, 'problems')) try {   // GH #217: none while Problems is switched off
         $pq = $conn->prepare(
-            "SELECT p.id, p.problem_number, p.title, ps.name AS status
+            "SELECT p.id, p.problem_number, p.title, ps.name AS status, p.is_known_error, p.workaround
              FROM problem_tickets pt
              JOIN problems p ON p.id = pt.problem_id
              LEFT JOIN problem_statuses ps ON ps.id = p.status_id

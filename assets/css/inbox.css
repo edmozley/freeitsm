@@ -4419,6 +4419,16 @@ body .tox-tinymce-aux {
     color: var(--text-muted, #555);
     font-size: var(--font-size-md, 13px);
 }
+/* A linked known error's workaround (inbox.js buildKnownErrorBanners): worth reading
+   before replying, so the warning colours, but the workaround itself in body text. */
+.merge-banner-known-error {
+    background: var(--warning-bg);
+    border-bottom: 1px solid var(--warning-border);
+    color: var(--text);
+}
+.merge-banner-known-error > .merge-banner-icon,
+.merge-banner-known-error .merge-banner-text > strong { color: var(--warning-text); }
+.known-error-workaround { margin-top: 4px; white-space: pre-wrap; overflow-wrap: anywhere; }
 .merge-banner-icon { font-size: var(--font-size-2xl, 18px); line-height: 1; flex: 0 0 auto; }
 .merge-banner-text { flex: 1 1 auto; min-width: 0; }
 .merge-banner-refs { font-weight: 600; color: var(--text, #333); }

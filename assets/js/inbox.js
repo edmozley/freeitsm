@@ -3649,6 +3649,7 @@ function displayEmail(email, recordings) {
 `;
     const bannersHtml = `        ${buildSnoozeBanner(email)}
         ${buildMergeBanner(email)}
+        ${buildKnownErrorBanners(email)}
         <!-- Collision detection (#934). Left empty by the render and filled by the
              presence poll, so a re-render never flashes a stale set of faces. -->
         <div class="presence-strip" id="presenceStrip" hidden></div>
@@ -3971,6 +3972,24 @@ async function unlinkTicketFromChange(changeId) {
  * here, so an analyst asked about ABC can see at a glance that they are already
  * looking at the right conversation.
  */
+/**
+ * One banner per linked problem that is a known error with a workaround, so whoever works
+ * the ticket can apply the workaround without opening the problem. Shown to the same people
+ * as the problem pills in the Links strip: none while Problems is switched off or not granted.
+ */
+function buildKnownErrorBanners(email) {
+    if (!ticketModuleOn('problems')) return '';
+    return (email.problems || []).filter(p => Number(p.is_known_error) === 1 && String(p.workaround || '').trim()).map(p => `
+        <div class="merge-banner merge-banner-known-error">
+            <span class="merge-banner-icon">⚠</span>
+            <div class="merge-banner-text">
+                <strong>${escapeHtml(t('tickets.known_error.title', { problem: p.problem_number || ('#' + p.id) }))}</strong> ${escapeHtml(p.title || '')}
+                <div class="known-error-workaround"><strong>${escapeHtml(t('tickets.known_error.workaround'))}</strong> ${escapeHtml(String(p.workaround).trim())}</div>
+            </div>
+            <a class="btn btn-secondary merge-banner-btn" href="../problem-management/index.php?id=${encodeURIComponent(p.id)}" target="_blank" rel="noopener">${escapeHtml(t('tickets.known_error.open'))}</a>
+        </div>`).join('');
+}
+
 function buildMergeBanner(email) {
     if (email.merged_away && email.merged_away.merged_into_id) {
         const ref = email.merged_away.ticket_number || ('#' + email.merged_away.merged_into_id);
