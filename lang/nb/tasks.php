@@ -637,6 +637,9 @@ return [
         'due_clear' => 'Ingen frist',
         'log_time' => 'Registrer tid',
         'copy_link' => 'Kopier lenke',
+        'clone' => 'Klon',
+        'cloned' => 'Klonet - kopien er åpen',
+        'clone_failed' => 'Oppgaven kunne ikke klones.',
         'link_copied' => 'Lenke kopiert',
         'link_copy_failed' => 'Kunne ikke kopiere lenken',
         'delete' => 'Slett',
@@ -864,6 +867,7 @@ return [
     ],
     'help' => [
         'boards' => '<strong>Tavler</strong> (øverst i venstre panel): sett opp tavlen du vil ha - Mine oppgaver eller Alle oppgaver, en merkelapp, et prosjekt - og velg så <strong>Lagre</strong>, gi den et navn, kryss av for kolonnene og velg hvem som ser den (bare deg, et team eller alle). Når du velger en tavle i listen, vises bare kolonnene dens, med filteret dens; <em>Alle kolonner</em> viser alt igjen. Tavler er visninger av de samme oppgavene: en oppgave vises på hver tavle der den passer til filteret og kolonnene. Tavlen du valgte sist, åpnes neste gang.',
+        'clone' => '<strong>Klon</strong> (høyreklikk på en oppgave): en fersk kopi av arbeidet - tittel, beskrivelse, prioritet, tildelt person, team, datoer, estimat, merkelapper, saken, endringen eller kontrakten, prosjekt og fase, og deloppgavene som nye åpne trinn. Kopien starter i den første statusen, åpnes med en gang og er lenket til originalen som <em>Klonet fra</em>. Kommentarer, tid, historikk, skjemaer, filer, andre lenker, gjentakelsen og underleverandøren blir værende på originalen. En deloppgave klones sammen med overordnet oppgave, ikke alene.',
         'panel_task_links' => '<strong>Lenkede oppgaver</strong> (under Lenker): lenk en annen oppgave som <em>Relatert til</em>, <em>Venter på</em> / <em>Blokkerer</em>, <em>Dupliserer</em> / <em>Duplisert av</em>, <em>Forårsaker</em> / <em>Forårsaket av</em> eller <em>Klonet fra</em> / <em>Klonet til</em> - hver lenke vises på begge oppgavene med riktig ord, og i begge historikkene. Et kort som venter på en åpen oppgave, viser &#9940;; et med andre lenker viser &#128279; og et antall. <em>Venter på</em> er den samme lenken som prosjektplanen bruker. Slå på <strong>Innstillinger &rarr; Involverte &rarr; En oppgave kan ikke fullføres mens en oppgave den venter på, er åpen</strong> for å gjøre det til en regel i stedet for en advarsel.',
         'page_title' => 'Service Desk - Veiledning for Oppgaver',
         'guide' => 'Veiledning',

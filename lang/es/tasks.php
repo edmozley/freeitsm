@@ -637,6 +637,9 @@ return [
         'due_clear' => 'Sin fecha de vencimiento',
         'log_time' => 'Registrar tiempo',
         'copy_link' => 'Copiar enlace',
+        'clone' => 'Clonar',
+        'cloned' => 'Clonada - la copia está abierta',
+        'clone_failed' => 'No se pudo clonar la tarea.',
         'link_copied' => 'Enlace copiado',
         'link_copy_failed' => 'No se ha podido copiar el enlace',
         'delete' => 'Eliminar',
@@ -864,6 +867,7 @@ return [
     ],
     'help' => [
         'boards' => '<strong>Tableros</strong> (arriba del panel izquierdo): prepare el tablero que quiera - Mis tareas o Todas las tareas, una etiqueta, un proyecto - y luego pulse <strong>Guardar</strong>, póngale un nombre, marque sus columnas y elija quién lo ve (solo usted, un equipo o todos). Al elegir un tablero de la lista se muestran solo sus columnas, con su filtro; <em>Todas las columnas</em> vuelve a mostrarlo todo. Los tableros son vistas de las mismas tareas: una tarea aparece en cada tablero cuyo filtro y columnas encajan con ella. El último tablero que eligió se abre la próxima vez.',
+        'clone' => '<strong>Clonar</strong> (clic derecho en una tarea): una copia nueva del trabajo - título, descripción, prioridad, asignado, equipo, fechas, estimación, etiquetas, su ticket, cambio o contrato, proyecto y fase, y sus subtareas como nuevos pasos abiertos. La copia empieza en el primer estado, se abre al instante y queda enlazada al original como <em>Clonada de</em>. Los comentarios, el tiempo, el historial, los formularios, los archivos, los demás enlaces, la repetición y el contratista se quedan en el original. Una subtarea se clona con su tarea principal, no por separado.',
         'panel_task_links' => '<strong>Tareas enlazadas</strong> (en Enlaces): enlace otra tarea como <em>Relacionada con</em>, <em>Espera a</em> / <em>Bloquea</em>, <em>Duplica</em> / <em>Duplicada por</em>, <em>Causa</em> / <em>Causada por</em> o <em>Clonada de</em> / <em>Clonada a</em> - cada enlace aparece en ambas tareas con la palabra adecuada, y en ambos historiales. Una tarjeta que espera a una tarea abierta muestra &#9940;; una con otros enlaces muestra &#128279; y un número. <em>Espera a</em> es el mismo enlace que usa el plan del proyecto. Active <strong>Ajustes &rarr; Implicados &rarr; Una tarea no se puede completar mientras una tarea a la que espera esté abierta</strong> para convertirlo en una regla en lugar de un aviso.',
         'page_title' => 'Service Desk - Guía de Tareas',
         'guide' => 'Guía',

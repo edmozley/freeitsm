@@ -637,6 +637,9 @@ return [
         'due_clear' => 'Geen vervaldatum',
         'log_time' => 'Tijd registreren',
         'copy_link' => 'Link kopiëren',
+        'clone' => 'Klonen',
+        'cloned' => 'Gekloond - de kopie is geopend',
+        'clone_failed' => 'De taak kon niet worden gekloond.',
         'link_copied' => 'Link gekopieerd',
         'link_copy_failed' => 'Kon de link niet kopiëren',
         'delete' => 'Verwijderen',
@@ -864,6 +867,7 @@ return [
     ],
     'help' => [
         'boards' => '<strong>Borden</strong> (boven in het linkerpaneel): stel het bord in dat je wilt - Mijn taken of Alle taken, een label, een project - klik dan op <strong>Opslaan</strong>, geef het een naam, vink de kolommen aan en kies wie het ziet (alleen jij, een team of iedereen). Als je een bord uit de lijst kiest, zie je alleen de kolommen ervan, met het filter ervan; <em>Alle kolommen</em> toont weer alles. Borden zijn weergaven van dezelfde taken: een taak verschijnt op elk bord waarvan het filter en de kolommen erbij passen. Het bord dat je het laatst koos, opent de volgende keer.',
+        'clone' => '<strong>Klonen</strong> (klik met rechts op een taak): een verse kopie van het werk - titel, beschrijving, prioriteit, toegewezen persoon, team, datums, schatting, labels, het ticket, de wijziging of het contract, project en fase, en de subtaken als nieuwe open stappen. De kopie begint in de eerste status, opent meteen en is aan het origineel gekoppeld als <em>Gekloond van</em>. Opmerkingen, tijd, geschiedenis, formulieren, bestanden, andere koppelingen, de herhaling en de aannemer blijven bij het origineel. Een subtaak wordt samen met de bovenliggende taak gekloond, niet los.',
         'panel_task_links' => '<strong>Gekoppelde taken</strong> (onder Koppelingen): koppel een andere taak als <em>Hangt samen met</em>, <em>Wacht op</em> / <em>Blokkeert</em>, <em>Dupliceert</em> / <em>Gedupliceerd door</em>, <em>Veroorzaakt</em> / <em>Veroorzaakt door</em> of <em>Gekloond van</em> / <em>Gekloond naar</em> - elke koppeling staat op beide taken met het juiste woord, en in beide geschiedenissen. Een kaart die op een open taak wacht, toont &#9940;; een kaart met andere koppelingen toont &#128279; en een aantal. <em>Wacht op</em> is dezelfde koppeling die het projectplan gebruikt. Zet <strong>Instellingen &rarr; Betrokkenen &rarr; Een taak kan niet worden voltooid zolang een taak waarop hij wacht open is</strong> aan om er een regel van te maken in plaats van een waarschuwing.',
         'page_title' => 'Servicedesk - Handleiding Taken',
         'guide' => 'Handleiding',

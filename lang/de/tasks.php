@@ -701,6 +701,9 @@ return [
         'due_clear' => 'Kein Fälligkeitsdatum',
         'log_time' => 'Zeit erfassen',
         'copy_link' => 'Link kopieren',
+        'clone' => 'Klonen',
+        'cloned' => 'Geklont - die Kopie ist geöffnet',
+        'clone_failed' => 'Die Aufgabe konnte nicht geklont werden.',
         'link_copied' => 'Link kopiert',
         'link_copy_failed' => 'Der Link konnte nicht kopiert werden',
         'delete' => 'Löschen',
@@ -935,6 +938,7 @@ return [
     ],
     'help' => [
         'boards' => '<strong>Boards</strong> (oben im linken Bereich): Richten Sie das gewünschte Board ein - Meine Aufgaben oder Alle Aufgaben, ein Schlagwort, ein Projekt - und klicken Sie dann auf <strong>Speichern</strong>, geben Sie ihm einen Namen, haken Sie seine Spalten an und wählen Sie, wer es sieht (nur Sie, ein Team oder alle). Wenn Sie ein Board aus der Liste wählen, werden nur seine Spalten mit seinem Filter angezeigt; <em>Alle Spalten</em> zeigt wieder alles. Boards sind Ansichten auf dieselben Aufgaben: Eine Aufgabe erscheint auf jedem Board, zu dessen Filter und Spalten sie passt. Das zuletzt gewählte Board öffnet sich beim nächsten Mal.',
+        'clone' => '<strong>Klonen</strong> (Rechtsklick auf eine Aufgabe): eine frische Kopie der Arbeit - Titel, Beschreibung, Priorität, zugewiesene Person, Team, Termine, Schätzung, Schlagwörter, das Ticket, die Änderung oder der Vertrag, Projekt und Phase sowie die Teilaufgaben als neue offene Schritte. Die Kopie beginnt im ersten Status, öffnet sich sofort und ist mit dem Original als <em>Geklont von</em> verknüpft. Kommentare, Zeit, Verlauf, Formulare, Dateien, andere Verknüpfungen, die Wiederholung und der Auftragnehmer bleiben beim Original. Eine Teilaufgabe wird mit ihrer übergeordneten Aufgabe geklont, nicht allein.',
         'panel_task_links' => '<strong>Verknüpfte Aufgaben</strong> (unter Links): Verknüpfen Sie eine andere Aufgabe als <em>Bezieht sich auf</em>, <em>Wartet auf</em> / <em>Blockiert</em>, <em>Dupliziert</em> / <em>Dupliziert von</em>, <em>Verursacht</em> / <em>Verursacht durch</em> oder <em>Geklont von</em> / <em>Geklont nach</em> - jede Verknüpfung erscheint bei beiden Aufgaben mit dem passenden Wort und in beiden Verläufen. Eine Karte, die auf eine offene Aufgabe wartet, zeigt &#9940;; eine mit anderen Verknüpfungen zeigt &#128279; und eine Anzahl. <em>Wartet auf</em> ist dieselbe Verknüpfung, die der Projektplan verwendet. Schalten Sie <strong>Einstellungen &rarr; Beteiligt &rarr; Eine Aufgabe kann nicht abgeschlossen werden, solange eine Aufgabe, auf die sie wartet, offen ist</strong> ein, um daraus eine Regel statt einer Warnung zu machen.',
         'page_title' => 'Service Desk - Aufgaben-Leitfaden',
         'guide' => 'Leitfaden',

@@ -637,6 +637,9 @@ return [
         'due_clear' => 'Ingen fristdato',
         'log_time' => 'Registrer tid',
         'copy_link' => 'Kopier lenke',
+        'clone' => 'Klon',
+        'cloned' => 'Klona - kopien er open',
+        'clone_failed' => 'Oppgåva kunne ikkje klonast.',
         'link_copied' => 'Lenkja er kopiert',
         'link_copy_failed' => 'Klarte ikkje å kopiere lenkja',
         'delete' => 'Slett',
@@ -864,6 +867,7 @@ return [
     ],
     'help' => [
         'boards' => '<strong>Tavler</strong> (øvst i venstre panel): set opp tavla du vil ha - Mine oppgåver eller Alle oppgåver, ein merkelapp, eit prosjekt - og vel så <strong>Lagre</strong>, gi ho eit namn, kryss av for kolonnane og vel kven som ser ho (berre deg, eit team eller alle). Når du vel ei tavle i lista, blir berre kolonnane hennar viste, med filteret hennar; <em>Alle kolonnar</em> viser alt att. Tavler er visningar av dei same oppgåvene: ei oppgåve blir vist på kvar tavle der ho passar til filteret og kolonnane. Tavla du valde sist, opnar seg neste gong.',
+        'clone' => '<strong>Klon</strong> (høgreklikk på ei oppgåve): ein fersk kopi av arbeidet - tittel, skildring, prioritet, ansvarleg, team, datoar, estimat, merkelappar, saka, endringa eller kontrakten, prosjekt og fase, og deloppgåvene som nye opne steg. Kopien startar i den første statusen, blir opna med ein gong og er lenka til originalen som <em>Klona frå</em>. Kommentarar, tid, historikk, skjema, filer, andre lenker, gjentakinga og entreprenøren blir verande på originalen. Ei deloppgåve blir klona saman med overordna oppgåve, ikkje åleine.',
         'panel_task_links' => '<strong>Lenka oppgåver</strong> (under Lenker): lenk ei anna oppgåve som <em>Relatert til</em>, <em>Ventar på</em> / <em>Blokkerer</em>, <em>Dupliserer</em> / <em>Duplisert av</em>, <em>Forårsakar</em> / <em>Forårsaka av</em> eller <em>Klona frå</em> / <em>Klona til</em> - kvar lenke blir vist på begge oppgåvene med rett ord, og i begge historikkane. Eit kort som ventar på ei open oppgåve, viser &#9940;; eit med andre lenker viser &#128279; og eit tal. <em>Ventar på</em> er den same lenka som prosjektplanen brukar. Slå på <strong>Innstillingar &rarr; Involverte &rarr; Ei oppgåve kan ikkje fullførast medan ei oppgåve ho ventar på, er open</strong> for å gjere det til ein regel i staden for ei åtvaring.',
         'page_title' => 'Service Desk - Rettleiing for oppgåver',
         'guide' => 'Rettleiing',

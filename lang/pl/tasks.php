@@ -637,6 +637,9 @@ return [
         'due_clear' => 'Bez terminu',
         'log_time' => 'Zarejestruj czas',
         'copy_link' => 'Kopiuj link',
+        'clone' => 'Klonuj',
+        'cloned' => 'Sklonowano - kopia jest otwarta',
+        'clone_failed' => 'Nie udało się sklonować zadania.',
         'link_copied' => 'Skopiowano link',
         'link_copy_failed' => 'Nie udało się skopiować linku',
         'delete' => 'Usuń',
@@ -864,6 +867,7 @@ return [
     ],
     'help' => [
         'boards' => '<strong>Tablice</strong> (u góry lewego panelu): ustaw tablicę tak, jak chcesz - Moje zadania lub Wszystkie zadania, tag, projekt - a następnie kliknij <strong>Zapisz</strong>, nadaj jej nazwę, zaznacz jej kolumny i wybierz, kto ją widzi (tylko ty, zespół lub wszyscy). Wybranie tablicy z listy pokazuje tylko jej kolumny, z jej filtrem; <em>Wszystkie kolumny</em> znów pokazuje wszystko. Tablice to widoki tych samych zadań: zadanie pojawia się na każdej tablicy, do której filtra i kolumn pasuje. Ostatnio wybrana tablica otworzy się następnym razem.',
+        'clone' => '<strong>Klonuj</strong> (kliknij zadanie prawym przyciskiem): nowa kopia pracy - tytuł, opis, priorytet, osoba przypisana, zespół, daty, szacunek, tagi, jego zgłoszenie, zmiana lub umowa, projekt i etap oraz podzadania jako nowe otwarte kroki. Kopia zaczyna w pierwszym statusie, otwiera się od razu i jest powiązana z oryginałem jako <em>Sklonowane z</em>. Komentarze, czas, historia, formularze, pliki, inne powiązania, powtarzanie i wykonawca zostają przy oryginale. Podzadanie jest klonowane razem z zadaniem nadrzędnym, nie osobno.',
         'panel_task_links' => '<strong>Powiązane zadania</strong> (w sekcji Powiązania): powiąż inne zadanie jako <em>Powiązane z</em>, <em>Czeka na</em> / <em>Blokuje</em>, <em>Duplikuje</em> / <em>Zduplikowane przez</em>, <em>Powoduje</em> / <em>Spowodowane przez</em> lub <em>Sklonowane z</em> / <em>Sklonowane do</em> - każde powiązanie widać w obu zadaniach z właściwym słowem i w obu historiach. Karta czekająca na otwarte zadanie pokazuje &#9940;; karta z innymi powiązaniami pokazuje &#128279; i ich liczbę. <em>Czeka na</em> to to samo powiązanie, którego używa plan projektu. Włącz <strong>Ustawienia &rarr; Uczestnicy &rarr; Zadania nie można ukończyć, dopóki zadanie, na które czeka, jest otwarte</strong>, aby zrobić z tego regułę zamiast ostrzeżenia.',
         'page_title' => 'Service Desk - Przewodnik po zadaniach',
         'guide' => 'Przewodnik',

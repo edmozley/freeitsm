@@ -637,6 +637,9 @@ return [
         'due_clear' => 'Nessuna scadenza',
         'log_time' => 'Registra tempo',
         'copy_link' => 'Copia link',
+        'clone' => 'Clona',
+        'cloned' => 'Clonata - la copia è aperta',
+        'clone_failed' => 'Impossibile clonare l\'attività.',
         'link_copied' => 'Link copiato',
         'link_copy_failed' => 'Impossibile copiare il link',
         'delete' => 'Elimina',
@@ -864,6 +867,7 @@ return [
     ],
     'help' => [
         'boards' => '<strong>Bacheche</strong> (in alto nel pannello di sinistra): imposta la bacheca che vuoi - Le mie attività o Tutte le attività, un\'etichetta, un progetto - poi fai clic su <strong>Salva</strong>, dalle un nome, spunta le sue colonne e scegli chi la vede (solo tu, un team o tutti). Scegliendo una bacheca dall\'elenco si vedono solo le sue colonne, con il suo filtro; <em>Tutte le colonne</em> torna a mostrare tutto. Le bacheche sono viste sulle stesse attività: un\'attività compare su ogni bacheca di cui rispetta filtro e colonne. L\'ultima bacheca scelta si apre la volta successiva.',
+        'clone' => '<strong>Clona</strong> (clic destro su un\'attività): una nuova copia del lavoro - titolo, descrizione, priorità, assegnatario, team, date, stima, etichette, il suo ticket, modifica o contratto, progetto e fase, e le sue sottoattività come nuovi passaggi aperti. La copia parte dal primo stato, si apre subito ed è collegata all\'originale come <em>Clonata da</em>. Commenti, tempo, cronologia, moduli, file, altri collegamenti, la ripetizione e l\'appaltatore restano sull\'originale. Una sottoattività viene clonata con la sua attività principale, non da sola.',
         'panel_task_links' => '<strong>Attività collegate</strong> (in Collegamenti): collega un\'altra attività come <em>Correlata a</em>, <em>Attende</em> / <em>Blocca</em>, <em>Duplica</em> / <em>Duplicata da</em>, <em>Causa</em> / <em>Causata da</em> o <em>Clonata da</em> / <em>Clonata in</em> - ogni collegamento compare su entrambe le attività con la parola giusta, e in entrambe le cronologie. Una scheda in attesa di un\'attività aperta mostra &#9940;; una con altri collegamenti mostra &#128279; e un numero. <em>Attende</em> è lo stesso collegamento usato dal piano di progetto. Attiva <strong>Impostazioni &rarr; Coinvolti &rarr; Un\'attività non può essere completata finché un\'attività che attende è aperta</strong> per farne una regola invece di un avviso.',
         'page_title' => 'Service Desk - Guida alle attività',
         'guide' => 'Guida',

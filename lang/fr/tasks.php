@@ -637,6 +637,9 @@ return [
         'due_clear' => 'Aucune date d\'échéance',
         'log_time' => 'Enregistrer du temps',
         'copy_link' => 'Copier le lien',
+        'clone' => 'Cloner',
+        'cloned' => 'Clonée - la copie est ouverte',
+        'clone_failed' => 'La tâche n\'a pas pu être clonée.',
         'link_copied' => 'Lien copié',
         'link_copy_failed' => 'Impossible de copier le lien',
         'delete' => 'Supprimer',
@@ -864,6 +867,7 @@ return [
     ],
     'help' => [
         'boards' => '<strong>Tableaux</strong> (en haut du panneau de gauche) : préparez le tableau voulu - Mes tâches ou Toutes les tâches, une étiquette, un projet - puis cliquez sur <strong>Enregistrer</strong>, donnez-lui un nom, cochez ses colonnes et choisissez qui le voit (vous seul, une équipe ou tout le monde). Choisir un tableau dans la liste n\'affiche que ses colonnes, avec son filtre ; <em>Toutes les colonnes</em> réaffiche tout. Les tableaux sont des vues sur les mêmes tâches : une tâche apparaît sur chaque tableau dont elle correspond au filtre et aux colonnes. Le dernier tableau choisi s\'ouvre la fois suivante.',
+        'clone' => '<strong>Cloner</strong> (clic droit sur une tâche) : une nouvelle copie du travail - titre, description, priorité, assigné, équipe, dates, estimation, étiquettes, son ticket, changement ou contrat, projet et étape, et ses sous-tâches comme nouvelles étapes ouvertes. La copie démarre au premier statut, s\'ouvre aussitôt et est liée à l\'original comme <em>Clonée depuis</em>. Les commentaires, le temps, l\'historique, les formulaires, les fichiers, les autres liens, la répétition et le prestataire restent sur l\'original. Une sous-tâche est clonée avec sa tâche parente, pas seule.',
         'panel_task_links' => '<strong>Tâches liées</strong> (sous Liens) : liez une autre tâche comme <em>Liée à</em>, <em>Attend</em> / <em>Bloque</em>, <em>Duplique</em> / <em>Dupliquée par</em>, <em>Cause</em> / <em>Causée par</em> ou <em>Clonée depuis</em> / <em>Clonée vers</em> - chaque lien s\'affiche sur les deux tâches avec le bon mot, et dans les deux historiques. Une carte qui attend une tâche ouverte affiche &#9940; ; une carte avec d\'autres liens affiche &#128279; et un nombre. <em>Attend</em> est le même lien que celui utilisé par le plan de projet. Activez <strong>Paramètres &rarr; Impliqués &rarr; Une tâche ne peut pas être terminée tant qu\'une tâche qu\'elle attend est ouverte</strong> pour en faire une règle plutôt qu\'un avertissement.',
         'page_title' => 'Service Desk - Guide des tâches',
         'guide' => 'Guide',

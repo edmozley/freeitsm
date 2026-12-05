@@ -637,6 +637,9 @@ return [
         'due_clear' => 'Sem data de vencimento',
         'log_time' => 'Registrar tempo',
         'copy_link' => 'Copiar link',
+        'clone' => 'Clonar',
+        'cloned' => 'Clonada - a cópia está aberta',
+        'clone_failed' => 'Não foi possível clonar a tarefa.',
         'link_copied' => 'Link copiado',
         'link_copy_failed' => 'Não foi possível copiar o link',
         'delete' => 'Excluir',
@@ -864,6 +867,7 @@ return [
     ],
     'help' => [
         'boards' => '<strong>Quadros</strong> (no topo do painel esquerdo): monte o quadro que você quer - Minhas tarefas ou Todas as tarefas, uma etiqueta, um projeto - depois clique em <strong>Salvar</strong>, dê um nome a ele, marque as colunas e escolha quem o vê (só você, uma equipe ou todos). Ao escolher um quadro na lista, aparecem só as colunas dele, com o filtro dele; <em>Todas as colunas</em> volta a mostrar tudo. Quadros são visões das mesmas tarefas: uma tarefa aparece em cada quadro cujo filtro e colunas combinam com ela. O último quadro que você escolheu abre na próxima vez.',
+        'clone' => '<strong>Clonar</strong> (clique com o botão direito em uma tarefa): uma cópia nova do trabalho - título, descrição, prioridade, responsável, equipe, datas, estimativa, etiquetas, seu chamado, mudança ou contrato, projeto e etapa, e suas subtarefas como novos passos abertos. A cópia começa no primeiro status, abre na hora e fica vinculada à original como <em>Clonada de</em>. Comentários, tempo, histórico, formulários, arquivos, outros vínculos, a repetição e a terceirizada ficam com a original. Uma subtarefa é clonada junto com a tarefa principal, não sozinha.',
         'panel_task_links' => '<strong>Tarefas vinculadas</strong> (em Links): vincule outra tarefa como <em>Relacionada a</em>, <em>Aguarda</em> / <em>Bloqueia</em>, <em>Duplica</em> / <em>Duplicada por</em>, <em>Causa</em> / <em>Causada por</em> ou <em>Clonada de</em> / <em>Clonada para</em> - cada vínculo aparece nas duas tarefas com a palavra certa, e nos dois históricos. Um cartão que aguarda uma tarefa aberta mostra &#9940;; um com outros vínculos mostra &#128279; e uma contagem. <em>Aguarda</em> é o mesmo vínculo que o plano do projeto usa. Ative <strong>Configurações &rarr; Envolvidos &rarr; Uma tarefa não pode ser concluída enquanto uma tarefa que ela aguarda estiver aberta</strong> para torná-lo uma regra em vez de um aviso.',
         'page_title' => 'Service Desk - Guia de Tarefas',
         'guide' => 'Guia',

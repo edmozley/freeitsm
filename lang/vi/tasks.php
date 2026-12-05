@@ -701,6 +701,9 @@ return [
         'due_clear' => 'Không có hạn chót',
         'log_time' => 'Ghi thời gian',
         'copy_link' => 'Sao chép liên kết',
+        'clone' => 'Nhân bản',
+        'cloned' => 'Đã nhân bản - bản sao đang mở',
+        'clone_failed' => 'Không thể nhân bản tác vụ.',
         'link_copied' => 'Đã sao chép liên kết',
         'link_copy_failed' => 'Không thể sao chép liên kết',
         'delete' => 'Xóa',
@@ -942,6 +945,7 @@ return [
     ],
     'help' => [
         'boards' => '<strong>Bảng</strong> (ở đầu khung bên trái): thiết lập bảng bạn muốn - Tác vụ của tôi hoặc Tất cả tác vụ, một thẻ, một dự án - rồi bấm <strong>Lưu</strong>, đặt tên, đánh dấu các cột của bảng và chọn ai được xem (chỉ bạn, một nhóm hoặc mọi người). Chọn một bảng trong danh sách sẽ chỉ hiện các cột của bảng đó, kèm bộ lọc của nó; <em>Tất cả cột</em> sẽ hiện lại mọi thứ. Các bảng là những góc nhìn khác nhau trên cùng các tác vụ: một tác vụ xuất hiện trên mọi bảng có bộ lọc và cột phù hợp với nó. Bảng bạn chọn lần trước sẽ mở vào lần sau.',
+        'clone' => '<strong>Nhân bản</strong> (nhấp chuột phải vào một tác vụ): một bản sao mới của công việc - tiêu đề, mô tả, mức ưu tiên, người được giao, nhóm, ngày, ước tính, thẻ, phiếu, thay đổi hoặc hợp đồng của nó, dự án và giai đoạn, cùng các tác vụ con dưới dạng các bước mở mới. Bản sao bắt đầu ở trạng thái đầu tiên, mở ngay và được liên kết với bản gốc theo kiểu <em>Nhân bản từ</em>. Bình luận, thời gian, lịch sử, biểu mẫu, tệp, các liên kết khác, chế độ lặp lại và nhà thầu vẫn ở lại bản gốc. Tác vụ con được nhân bản cùng tác vụ cha, không nhân bản riêng.',
         'panel_task_links' => '<strong>Tác vụ liên kết</strong> (trong Liên kết): liên kết một tác vụ khác theo kiểu <em>Liên quan đến</em>, <em>Chờ</em> / <em>Chặn</em>, <em>Trùng lặp với</em> / <em>Bị trùng lặp bởi</em>, <em>Gây ra</em> / <em>Bị gây ra bởi</em> hoặc <em>Nhân bản từ</em> / <em>Nhân bản thành</em> - mỗi liên kết hiển thị trên cả hai tác vụ với từ phù hợp, và trong cả hai lịch sử. Thẻ đang chờ một tác vụ đang mở hiển thị &#9940;; thẻ có liên kết khác hiển thị &#128279; và số lượng. <em>Chờ</em> là cùng loại liên kết mà kế hoạch dự án sử dụng. Bật <strong>Cài đặt &rarr; Tham gia &rarr; Không thể hoàn thành tác vụ khi một tác vụ mà nó chờ vẫn đang mở</strong> để biến nó thành quy tắc thay vì cảnh báo.',
         'page_title' => 'Service Desk - Hướng dẫn Tác vụ',
         'guide' => 'Hướng dẫn',

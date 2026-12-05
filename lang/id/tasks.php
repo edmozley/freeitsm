@@ -637,6 +637,9 @@ return [
         'due_clear' => 'Tanpa tanggal jatuh tempo',
         'log_time' => 'Catat waktu',
         'copy_link' => 'Salin tautan',
+        'clone' => 'Kloning',
+        'cloned' => 'Dikloning - salinan sudah terbuka',
+        'clone_failed' => 'Tugas tidak dapat dikloning.',
         'link_copied' => 'Tautan disalin',
         'link_copy_failed' => 'Tidak dapat menyalin tautan',
         'delete' => 'Hapus',
@@ -864,6 +867,7 @@ return [
     ],
     'help' => [
         'boards' => '<strong>Papan</strong> (di bagian atas panel kiri): atur papan yang Anda inginkan - Tugas saya atau Semua tugas, sebuah tag, sebuah proyek - lalu klik <strong>Simpan</strong>, beri nama, centang kolomnya, dan pilih siapa yang dapat melihatnya (hanya Anda, satu tim, atau semua orang). Memilih papan dari daftar hanya menampilkan kolomnya, dengan filternya; <em>Semua kolom</em> kembali menampilkan semuanya. Papan adalah tampilan atas tugas yang sama: sebuah tugas muncul di setiap papan yang filter dan kolomnya cocok dengan tugas itu. Papan yang terakhir Anda pilih akan terbuka lain kali.',
+        'clone' => '<strong>Kloning</strong> (klik kanan sebuah tugas): salinan baru dari pekerjaan tersebut - judul, deskripsi, prioritas, penerima tugas, tim, tanggal, estimasi, tag, tiket, perubahan atau kontraknya, proyek dan tahap, serta subtugasnya sebagai langkah terbuka yang baru. Salinan dimulai pada status pertama, langsung terbuka, dan ditautkan ke aslinya sebagai <em>Dikloning dari</em>. Komentar, waktu, riwayat, formulir, file, tautan lain, pengulangan, dan kontraktor tetap pada aslinya. Subtugas dikloning bersama induknya, tidak sendiri.',
         'panel_task_links' => '<strong>Tugas tertaut</strong> (di bawah Tautan): tautkan tugas lain sebagai <em>Terkait dengan</em>, <em>Menunggu</em> / <em>Memblokir</em>, <em>Menduplikasi</em> / <em>Diduplikasi oleh</em>, <em>Menyebabkan</em> / <em>Disebabkan oleh</em> atau <em>Dikloning dari</em> / <em>Dikloning ke</em> - setiap tautan tampil di kedua tugas dengan kata yang tepat, dan di kedua riwayat. Kartu yang menunggu tugas terbuka menampilkan &#9940;; kartu dengan tautan lain menampilkan &#128279; dan jumlahnya. <em>Menunggu</em> adalah tautan yang sama dengan yang dipakai rencana proyek. Aktifkan <strong>Pengaturan &rarr; Terlibat &rarr; Tugas tidak dapat diselesaikan selama tugas yang ditunggunya masih terbuka</strong> untuk menjadikannya aturan, bukan sekadar peringatan.',
         'page_title' => 'Service Desk - Panduan Tugas',
         'guide' => 'Panduan',

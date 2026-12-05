@@ -637,6 +637,9 @@ return [
         'due_clear' => 'Tiada tarikh akhir',
         'log_time' => 'Log masa',
         'copy_link' => 'Salin pautan',
+        'clone' => 'Klon',
+        'cloned' => 'Diklon - salinan sudah dibuka',
+        'clone_failed' => 'Tugasan tidak dapat diklon.',
         'link_copied' => 'Pautan disalin',
         'link_copy_failed' => 'Gagal menyalin pautan',
         'delete' => 'Padam',
@@ -864,6 +867,7 @@ return [
     ],
     'help' => [
         'boards' => '<strong>Papan</strong> (di bahagian atas panel kiri): sediakan papan yang anda mahu - Tugasan Saya atau Semua Tugasan, satu tag, satu projek - kemudian klik <strong>Simpan</strong>, namakannya, tandakan lajurnya dan pilih siapa yang boleh melihatnya (anda sahaja, satu pasukan atau semua orang). Memilih papan daripada senarai hanya memaparkan lajurnya, dengan penapisnya; <em>Semua lajur</em> kembali memaparkan semuanya. Papan ialah paparan bagi tugasan yang sama: sesuatu tugasan muncul pada setiap papan yang penapis dan lajurnya sepadan dengannya. Papan yang terakhir anda pilih dibuka pada kali seterusnya.',
+        'clone' => '<strong>Klon</strong> (klik kanan pada tugasan): salinan baharu kerja tersebut - tajuk, penerangan, keutamaan, penerima tugasan, pasukan, tarikh, anggaran, tag, tiket, perubahan atau kontraknya, projek dan peringkat, serta subtugasannya sebagai langkah terbuka yang baharu. Salinan bermula pada status pertama, dibuka serta-merta dan dipautkan kepada yang asal sebagai <em>Diklon daripada</em>. Komen, masa, sejarah, borang, fail, pautan lain, ulangan dan kontraktor kekal pada yang asal. Subtugasan diklon bersama induknya, bukan secara bersendirian.',
         'panel_task_links' => '<strong>Tugasan terpaut</strong> (di bawah Pautan): pautkan tugasan lain sebagai <em>Berkaitan dengan</em>, <em>Menunggu</em> / <em>Menyekat</em>, <em>Menduplikasi</em> / <em>Diduplikasi oleh</em>, <em>Menyebabkan</em> / <em>Disebabkan oleh</em> atau <em>Diklon daripada</em> / <em>Diklon ke</em> - setiap pautan dipaparkan pada kedua-dua tugasan dengan perkataan yang betul, dan dalam kedua-dua sejarah. Kad yang menunggu tugasan terbuka memaparkan &#9940;; kad dengan pautan lain memaparkan &#128279; dan bilangannya. <em>Menunggu</em> ialah pautan yang sama yang digunakan oleh pelan projek. Hidupkan <strong>Tetapan &rarr; Terlibat &rarr; Tugasan tidak boleh diselesaikan selagi tugasan yang ditunggunya masih terbuka</strong> untuk menjadikannya peraturan, bukan amaran.',
         'page_title' => 'Service Desk - Panduan Tugasan',
         'guide' => 'Panduan',

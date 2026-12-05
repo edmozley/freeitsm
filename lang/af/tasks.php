@@ -637,6 +637,9 @@ return [
         'due_clear' => 'Geen sperdatum',
         'log_time' => 'Teken tyd aan',
         'copy_link' => 'Kopieer skakel',
+        'clone' => 'Kloon',
+        'cloned' => 'Gekloon - die kopie is oop',
+        'clone_failed' => 'Die taak kon nie gekloon word nie.',
         'link_copied' => 'Skakel gekopieer',
         'link_copy_failed' => 'Kon nie die skakel kopieer nie',
         'delete' => 'Skrap',
@@ -864,6 +867,7 @@ return [
     ],
     'help' => [
         'boards' => '<strong>Borde</strong> (bo-aan die linkerpaneel): stel die bord op wat jy wil hê - My take of Alle take, \'n etiket, \'n projek - en klik dan <strong>Stoor</strong>, gee dit \'n naam, merk sy kolomme en kies wie dit sien (net jy, \'n span of almal). As jy \'n bord uit die lys kies, wys dit net sy kolomme, met sy filter; <em>Alle kolomme</em> gaan terug na alles. Borde is aansigte oor dieselfde take: \'n taak verskyn op elke bord by wie se filter en kolomme dit pas. Die bord wat jy laaste gekies het, maak volgende keer oop.',
+        'clone' => '<strong>Kloon</strong> (regskliek op \'n taak): \'n vars kopie van die werk - titel, beskrywing, prioriteit, toegewysde persoon, span, datums, skatting, etikette, sy kaartjie, verandering of kontrak, projek en fase, en sy subtake as nuwe oop stappe. Die kopie begin in die eerste status, maak dadelik oop en is aan die oorspronklike gekoppel as <em>Gekloon van</em>. Kommentaar, tyd, geskiedenis, vorms, lêers, ander skakels, die herhaling en die kontrakteur bly by die oorspronklike. \'n Subtaak word saam met sy ouertaak gekloon, nie op sy eie nie.',
         'panel_task_links' => '<strong>Gekoppelde take</strong> (onder Skakels): koppel \'n ander taak as <em>Hou verband met</em>, <em>Wag vir</em> / <em>Blokkeer</em>, <em>Dupliseer</em> / <em>Gedupliseer deur</em>, <em>Veroorsaak</em> / <em>Veroorsaak deur</em> of <em>Gekloon van</em> / <em>Gekloon na</em> - elke skakel wys op albei take met die regte woord, en in albei geskiedenisse. \'n Kaart wat vir \'n oop taak wag, wys &#9940;; een met ander skakels wys &#128279; en \'n telling. <em>Wag vir</em> is dieselfde skakel wat die projekplan gebruik. Skakel <strong>Instellings &rarr; Betrokke &rarr; \'n Taak kan nie voltooi word terwyl \'n taak waarvoor dit wag oop is nie</strong> aan om dit \'n reël eerder as \'n waarskuwing te maak.',
         'page_title' => 'Dienstoonbank - Takegids',
         'guide' => 'Gids',

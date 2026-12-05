@@ -637,6 +637,9 @@ return [
         'due_clear' => 'Ingen frist',
         'log_time' => 'Registrér tid',
         'copy_link' => 'Kopiér link',
+        'clone' => 'Klon',
+        'cloned' => 'Klonet - kopien er åben',
+        'clone_failed' => 'Opgaven kunne ikke klones.',
         'link_copied' => 'Link kopieret',
         'link_copy_failed' => 'Kunne ikke kopiere linket',
         'delete' => 'Slet',
@@ -864,6 +867,7 @@ return [
     ],
     'help' => [
         'boards' => '<strong>Tavler</strong> (øverst i venstre panel): sæt tavlen op, som du vil have den - Mine opgaver eller Alle opgaver, et mærke, et projekt - og vælg så <strong>Gem</strong>, giv den et navn, sæt flueben ved dens kolonner og vælg, hvem der ser den (kun dig, et team eller alle). Når du vælger en tavle på listen, vises kun dens kolonner med dens filter; <em>Alle kolonner</em> går tilbage til det hele. Tavler er visninger af de samme opgaver: en opgave vises på hver tavle, hvis filter og kolonner den passer til. Den tavle, du valgte sidst, åbner næste gang.',
+        'clone' => '<strong>Klon</strong> (højreklik på en opgave): en frisk kopi af arbejdet - titel, beskrivelse, prioritet, tildelt person, team, datoer, estimat, mærker, dens sag, ændring eller kontrakt, projekt og fase, og dens delopgaver som nye åbne trin. Kopien starter i den første status, åbnes med det samme og er linket til originalen som <em>Klonet fra</em>. Kommentarer, tid, historik, formularer, filer, andre links, gentagelsen og underleverandøren bliver på originalen. En delopgave klones sammen med sin overordnede opgave, ikke alene.',
         'panel_task_links' => '<strong>Linkede opgaver</strong> (under Links): link en anden opgave som <em>Relaterer til</em>, <em>Venter på</em> / <em>Blokerer</em>, <em>Duplikerer</em> / <em>Duplikeret af</em>, <em>Forårsager</em> / <em>Forårsaget af</em> eller <em>Klonet fra</em> / <em>Klonet til</em> - hvert link vises på begge opgaver med det rette ord og i begge historikker. Et kort, der venter på en åben opgave, viser &#9940;; et med andre links viser &#128279; og et antal. <em>Venter på</em> er det samme link, som projektplanen bruger. Slå <strong>Indstillinger &rarr; Involverede &rarr; En opgave kan ikke fuldføres, mens en opgave, den venter på, er åben</strong> til for at gøre det til en regel i stedet for en advarsel.',
         'page_title' => 'Service Desk - Opgaveguide',
         'guide' => 'Guide',
