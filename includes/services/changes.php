@@ -1281,6 +1281,80 @@ class ChangesService
     }
 
     // ======================================================================
+    //  Planned maintenance on Service Status - twin of ProjectToolsService::announce
+    // ======================================================================
+
+    /**
+     * Announce a change's outage on Service Status as planned maintenance: upcoming
+     * until its start, then an incident on the chosen services until its end (see
+     * includes/service_status_planned.php). Needs write access to Changes and Service
+     * Status. Service Status is install-wide, as for projects: no company check on the
+     * services. Returns the planned maintenance id.
+     *
+     * @param array $in  title, comment, start and end (as statusPlannedUtc() reads them), services - a list of {service_id, impact_level_id}
+     */
+    public static function announce(PDO $conn, ActorContext $ctx, int $changeId, array $in): int
+    {
+        self::assertCanWrite($conn, $ctx);
+        self::loadJoined($conn, $ctx, $changeId);   // 404 if gone / out of scope
+        self::assertServiceStatus($conn, $ctx);
+        require_once __DIR__ . '/../service_status_planned.php';
+        if (empty($in['start'])) throw new ServiceError('validation', 'missing_field', 'Say when it starts.');
+        $id = statusPlannedSave($conn, $ctx, [
+            'title'     => $in['title'] ?? '',
+            'comment'   => $in['comment'] ?? null,
+            'start'     => $in['start'],
+            'end'       => $in['end'] ?? null,
+            'services'  => is_array($in['services'] ?? null) ? $in['services'] : [],
+            'change_id' => $changeId,
+        ]);
+        self::auditWrite($conn, $changeId, $ctx->actorId, 'announcement', 'Service Status', null, trim((string)($in['title'] ?? '')));
+        $conn->prepare("UPDATE changes SET modified_datetime = UTC_TIMESTAMP() WHERE id = ?")->execute([$changeId]);
+        return $id;
+    }
+
+    /**
+     * Withdraw an announcement that has not started. It must belong to this change.
+     *
+     * @param int $plannedId  the planned maintenance (status_planned.id) to withdraw
+     */
+    public static function withdrawAnnouncement(PDO $conn, ActorContext $ctx, int $changeId, int $plannedId): void
+    {
+        self::assertCanWrite($conn, $ctx);
+        self::loadJoined($conn, $ctx, $changeId);
+        self::assertServiceStatus($conn, $ctx);
+        require_once __DIR__ . '/../service_status_planned.php';
+        $row = statusPlannedLoad($conn, $plannedId);
+        if ((int)($row['change_id'] ?? 0) !== $changeId) throw new ServiceError('not_found', 'not_found', 'Planned maintenance not found.');
+        statusPlannedCancel($conn, $ctx, $plannedId);
+        self::auditWrite($conn, $changeId, $ctx->actorId, 'announcement', 'Service Status', $row['title'], null);
+        $conn->prepare("UPDATE changes SET modified_datetime = UTC_TIMESTAMP() WHERE id = ?")->execute([$changeId]);
+    }
+
+    /**
+     * What a change's Service Status section needs: its announcements, and the services
+     * and impact levels for the dialog. null when the analyst cannot open Service Status,
+     * or Database Verification has not added the column yet - then there is no section.
+     */
+    public static function announcements(PDO $conn, int $analystId, int $changeId): ?array
+    {
+        if ($analystId <= 0 || !analystCanAccessModule($conn, $analystId, 'service-status')) return null;
+        require_once __DIR__ . '/../service_status_planned.php';
+        if (!statusPlannedReady($conn) || !statusPlannedChangeReady($conn)) return null;
+        statusPlannedDue($conn);
+        return ['list' => statusPlannedList($conn, ['change_id' => $changeId, 'states' => STATUS_PLANNED_STATES, 'limit' => 50])]
+            + statusPlannedChoices($conn);
+    }
+
+    /** Announcing needs Service Status as well as Changes. */
+    private static function assertServiceStatus(PDO $conn, ActorContext $ctx): void
+    {
+        if ($ctx->actorId > 0 && !analystCanAccessModule($conn, $ctx->actorId, 'service-status')) {
+            throw new ServiceError('forbidden', 'forbidden', 'You need Service Status to announce maintenance.');
+        }
+    }
+
+    // ======================================================================
     //  Company
     // ======================================================================
 

@@ -564,6 +564,45 @@ $translationNamespaces = ['common', 'change-management'];
         </div>
     </div>
 
+    <!-- Announce on Service Status: planned maintenance from the change's outage window
+         (ChangesService::announce via announce.php). Filled by openAnnounceModal(). -->
+    <div class="modal" id="announceModal">
+        <div class="modal-content" style="max-width: 560px;">
+            <div class="modal-header">
+                <h3><?php echo htmlspecialchars(t('change-management.announce.heading')); ?></h3>
+            </div>
+            <div class="modal-body">
+                <p class="approval-note"><?php echo htmlspecialchars(t('change-management.announce.intro')); ?></p>
+                <div class="form-group">
+                    <label class="form-label" for="announceTitle"><?php echo htmlspecialchars(t('change-management.announce.what')); ?></label>
+                    <input type="text" class="form-input" id="announceTitle" maxlength="255">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="announceStart"><?php echo htmlspecialchars(t('change-management.announce.start')); ?></label>
+                    <input type="datetime-local" class="form-input" id="announceStart">
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="announceEnd"><?php echo htmlspecialchars(t('change-management.announce.end')); ?></label>
+                    <input type="datetime-local" class="form-input" id="announceEnd">
+                    <p class="approval-note"><?php echo htmlspecialchars(t('change-management.announce.end_hint')); ?></p>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="announceComment"><?php echo htmlspecialchars(t('change-management.announce.comment')); ?></label>
+                    <textarea class="form-input" id="announceComment" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label class="form-label"><?php echo htmlspecialchars(t('change-management.announce.services')); ?></label>
+                    <div id="announceServices"></div>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="addAnnounceServiceRow()"><?php echo htmlspecialchars(t('change-management.announce.add_service')); ?></button>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeAnnounceModal()"><?php echo htmlspecialchars(t('change-management.editor.cancel')); ?></button>
+                <button class="btn btn-primary" onclick="saveAnnouncement()"><?php echo htmlspecialchars(t('change-management.announce.save')); ?></button>
+            </div>
+        </div>
+    </div>
+
     <!-- Text history viewer (#180 Part 2) - assets/js/change-revisions.js. A .modal-content,
          so mobile.css LAYER 3 makes it a full-screen sheet on a phone. -->
     <div class="modal" id="revisionModal">
@@ -632,7 +671,7 @@ $translationNamespaces = ['common', 'change-management'];
     <script src="<?php echo BASE_URL; ?>assets/js/change-revisions.js?v=3"></script>
     <?php require_once __DIR__ . '/../includes/changes/risk_policy.php'; echo ChangeRiskPolicy::jsBootstrap(connectToDatabase()); ?>
     <script src="<?php echo BASE_URL; ?>assets/js/change-risk.js?v=1"></script>
-    <script src="<?php echo BASE_URL; ?>assets/js/change-management.js?v=51"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/change-management.js?v=52"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=83"></script>
 </body>
 </html>

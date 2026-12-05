@@ -5912,6 +5912,7 @@ return [
         'state'                  => "VARCHAR(12) NOT NULL DEFAULT 'scheduled'",
         'incident_id'            => 'INT NULL',
         'project_id'             => 'INT NULL',
+        'change_id'              => 'INT NULL',   // the change that announced it
         'created_by_id'          => 'INT NULL',
         'created_datetime'       => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'updated_datetime'       => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',

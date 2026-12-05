@@ -258,6 +258,7 @@ $translationNamespaces = ['common', 'change-management'];
                         </div>
                     </div>
                     <p class="help-note"><?php echo t('change-management.help.rec_preview_note'); ?></p>
+                    <p class="help-note"><?php echo t('change-management.help.rec_announce_note'); ?></p>
                 </div>
 
                 <!-- Section 5: CAB -->

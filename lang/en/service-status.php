@@ -96,6 +96,7 @@ return [
         'when_range'     => '{start} to {end}',
         'when_open'      => 'From {start}, until resolved',
         'from_project'   => 'From the project {name}',
+        'from_change'    => 'From the change {ref}',
         'open'           => 'Open',
         'edit'           => 'Edit',
         'cancel_plan'    => 'Withdraw',

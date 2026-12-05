@@ -524,6 +524,7 @@ return [
     ['status_incident_update_services', 'ix_sius_service_id', 'key', '(`service_id`)'],
     ['status_planned', 'ix_sp_state_start', 'key', '(`state`,`planned_start_datetime`)'],
     ['status_planned', 'ix_sp_project', 'key', '(`project_id`)'],
+    ['status_planned', 'ix_sp_change', 'key', '(`change_id`)'],
     ['status_planned_services', 'ix_sps_planned', 'key', '(`planned_id`)'],
     ['cmdb_icons', 'uq_cmdb_icons_key', 'unique', '(`icon_key`)'],
     ['cmdb_classes', 'uq_cmdb_classes_key', 'unique', '(`class_key`)'],

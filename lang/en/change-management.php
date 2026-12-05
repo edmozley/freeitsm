@@ -655,6 +655,38 @@ return [
         'off_note'         => 'Standard changes from approved templates are switched off in Settings → Approvals, so templates only pre-fill changes.',
     ],
 
+    // A change's outage announced on Service Status as planned maintenance.
+    'announce' => [
+        'title'          => 'Service Status',
+        'button'         => 'Announce maintenance',
+        'none'           => 'Nothing announced on Service Status yet.',
+        'heading'        => 'Announce maintenance on Service Status',
+        'intro'          => 'People see it on Service Status (and the portal, if incidents are shown there) as soon as you save, so word the title for them. It shows as upcoming until it starts, then as an incident on the services you choose until it ends.',
+        'what'           => 'Title',
+        'start'          => 'Starts',
+        'end'            => 'Ends',
+        'end_hint'       => 'Leave empty to resolve the incident by hand.',
+        'comment'        => 'Details for customers (optional)',
+        'services'       => 'Affected services',
+        'add_service'    => 'Add a service',
+        'remove_service' => 'Remove this service',
+        'save'           => 'Announce',
+        'saved'          => 'Announced on Service Status.',
+        'failed'         => 'Could not announce the maintenance.',
+        'when_range'     => '{start} to {end}',
+        'when_open'      => 'From {start}',
+        'state_scheduled' => 'Upcoming',
+        'state_started'  => 'In progress',
+        'state_finished' => 'Finished',
+        'state_cancelled' => 'Withdrawn',
+        'withdraw'       => 'Withdraw',
+        'withdraw_title' => 'Withdraw the announcement?',
+        'withdraw_message' => '"{name}" is taken off Service Status. Customers no longer see it.',
+        'withdrawn'      => 'Announcement withdrawn.',
+        'timeline_announced' => 'announced on Service Status',
+        'timeline_withdrawn' => 'withdrew from Service Status',
+    ],
+
     // Timeline lines for the records #180 added.
     'timeline' => [
         'edited_text'      => 'edited the {field}',
@@ -909,6 +941,7 @@ return [
         'rec_5' => '<strong>Assess risk</strong> &mdash; pick Risk likelihood (1&ndash;5) and Risk impact (1&ndash;5). The risk score auto-calculates from your risk policy. A colour-coded matrix shows where it falls. The Impact field near the top is separate: it says how widely the change reaches, and does not change the score.',
         'rec_6' => '<strong>Write the plans</strong> &mdash; use the tabs to fill in Description, Reason, Risk Evaluation, Test Plan, and Rollback Plan.',
         'rec_7' => '<strong>Save</strong> as Draft. You can come back and edit anytime before submitting for approval.',
+        'rec_announce_note' => 'Will customers notice the outage? <strong>Announce maintenance</strong> in the change&rsquo;s <strong>Service Status</strong> section puts it on Service Status (and the portal, if incidents are shown there), with the changeputs it on Service Status and the portal, with the change&rsquo;s titlersquo;s title and outage window filled in. It shows as upcoming until it starts, then as an incident on the services you chose until it ends. You need Service Status for this. Withdraw it there if the change does not go ahead; to move it, edit it on Service Status.',
         'rec_preview_note' => 'Each ticket linked to a change carries a small <strong>&#9432;</strong> in its actions column. Click it for a card with the ticket&rsquo;s status, priority, who it is with and who raised it &mdash; enough to check that the tickets attached to a change really are the ones it addresses, without opening each in turn. The card is read-only, and <strong>Open</strong> takes you to the ticket itself.',
 
         'cab_heading'   => 'CAB review &mdash; when you need multiple approvers',
