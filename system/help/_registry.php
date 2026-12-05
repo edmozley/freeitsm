@@ -454,6 +454,7 @@ function getHelpTopics() {
                 ['id' => 'overview',   'label' => 'What it is'],
                 ['id' => 'leaves',     'label' => 'What leaves the server'],
                 ['id' => 'turning-on', 'label' => 'Turning it on'],
+                ['id' => 'live',       'label' => 'OpenAI live voice'],
                 ['id' => 'defences',   'label' => 'Text written by outsiders'],
             ],
             'terms' => 'talk voice speak speech microphone hands free car assistant ai ask question queue sla breach approval read aloud',

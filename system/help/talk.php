@@ -54,6 +54,22 @@ require __DIR__ . '/_top.php';
     </ol>
 </div>
 
+<!-- 3b. Live voice -->
+<div class="help-section" id="live">
+    <div class="help-section-header"><?php echo helpSectionNum('live'); ?>
+        <div>
+            <h3>OpenAI live voice</h3>
+            <p>A natural conversation, like a phone call - answers start in under a second and you can interrupt.</p>
+        </div>
+    </div>
+    <p>Under <strong>How Talk speaks</strong>, choose <strong>OpenAI live voice</strong>. The AI under <em>The AI it uses</em> must be OpenAI, with a key. Then pick the <strong>live model</strong>:</p>
+    <ul>
+        <li><strong>gpt-realtime</strong> - one model listens, talks and looks things up itself. Choose its <strong>voice</strong> (OpenAI recommends marin or cedar).</li>
+        <li><strong>gpt-live</strong> - a voice that talks, handing the thinking to the model under <em>The AI it uses</em> (an OpenAI model, such as gpt-6-luna), which looks things up.</li>
+    </ul>
+    <p>On the Talk page the big button becomes a <strong>phone</strong>: press it, allow the microphone, and just talk; press it again to hang up. Live voice is paid per minute: <strong>Live minutes per person per day</strong> (default 30) hangs up the call when they run out - typing still works. While a call is open the sound goes to OpenAI; your key never reaches the browser - FreeITSM makes the call to OpenAI and runs every lookup itself, as the person talking.</p>
+</div>
+
 <!-- 4. Defences -->
 <div class="help-section" id="defences">
     <div class="help-section-header"><?php echo helpSectionNum('defences'); ?>
