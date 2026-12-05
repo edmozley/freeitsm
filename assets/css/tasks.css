@@ -2592,9 +2592,13 @@ body.module-read-only .tp-remove { display: none !important; }
     .subtask-item > :nth-child(1), .subtask-head > :nth-child(1) { grid-area: grip; }
     .subtask-item > :nth-child(2), .subtask-head > :nth-child(2) { grid-area: tick; }
     .subtask-item > :nth-child(3), .subtask-head > :nth-child(3) { grid-area: name; }
-    .subtask-item > :nth-child(4), .subtask-head > :nth-child(4) { grid-area: who; }
-    .subtask-item > :nth-child(5), .subtask-head > :nth-child(5) { grid-area: start; }
-    .subtask-item > :nth-child(6), .subtask-head > :nth-child(6) { grid-area: due; }
+    /* TRAP: the row's own cells are placed by class, not by position. date-input.js wraps
+       each date box in a display:contents span, so :nth-child(5) is that span and the
+       visible box fell into whatever cell was left - Start squeezed to a lone "d" in the
+       owner's cell. The headings are plain spans, so they keep :nth-child. */
+    .subtask-item .subtask-assignee, .subtask-head > :nth-child(4) { grid-area: who; }
+    .subtask-item .subtask-start, .subtask-head > :nth-child(5) { grid-area: start; }
+    .subtask-item .subtask-due, .subtask-head > :nth-child(6) { grid-area: due; }
     .subtask-item .subtask-assignee { font-size: var(--font-size-xs, 11px); }
     .subtask-item .subtask-date { font-size: var(--font-size-xs, 11px); padding: 2px 4px; }
     /* The headings now sit on the second line, over the dates. */

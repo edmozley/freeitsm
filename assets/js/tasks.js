@@ -4606,7 +4606,7 @@ function subtaskRowHtml(s) {
      * subtask.
      */
     const dateInput = (field, value, label) =>
-        `<input type="date" class="subtask-date${value ? '' : ' is-empty'}" value="${escAttr(value || '')}"
+        `<input type="date" class="subtask-date subtask-${field === 'start_date' ? 'start' : 'due'}${value ? '' : ' is-empty'}" value="${escAttr(value || '')}"
                 onclick="event.stopPropagation()"
                 onchange="setSubtaskDate(${s.id}, '${field}', this)"
                 title="${escAttr(label)}" aria-label="${escAttr(label)}">`;
