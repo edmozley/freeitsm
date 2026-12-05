@@ -251,4 +251,17 @@ return [
         'link'     => 'cmdb/',
         'check'    => ['rows', 'cmdb_object_history', "field_kind <> 'created'"],
     ],
+    [
+        // GH #510
+        'id'       => 'cmdb.retired',
+        'module'   => 'cmdb',
+        'tier'     => 'extra',
+        'category' => 'governance',
+        'title'    => 'Retire a CI instead of deleting it',
+        'what'     => 'Retire on an object keeps it with everything about it - properties, relationships, tickets, history - but takes it out of the lists, the pickers and If this failed. Restore brings it back.',
+        'why'      => 'A decommissioned server deleted takes its history and its ticket links with it; left alone, it shows in every blast radius as if it were still running.',
+        'done'     => 'At least one object has been retired.',
+        'link'     => 'cmdb/',
+        'check'    => ['rows', 'cmdb_objects', 'retired_datetime IS NOT NULL'],
+    ],
 ];
