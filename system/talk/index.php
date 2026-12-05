@@ -162,6 +162,8 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('system.talk.' . $k, $p)
         <div class="tka-panel">
             <h3 id="ai"><?php echo $h('ai_heading'); ?></h3>
             <p><?php echo $h('ai_hint'); ?></p>
+            <?php /* Ed typed gpt-live-1.1 here (5 Dec 2026): live models are chosen under How Talk speaks. */ ?>
+            <p class="tka-leaves" style="padding:10px 14px;"><?php echo $h('ai_not_live'); ?></p>
             <div data-sys-cap="shared AI provider/model/key form - its own 640px cap"><?php renderAiSettingsPanel('voice_ai'); ?></div>
         </div>
 

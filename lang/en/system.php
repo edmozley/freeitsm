@@ -854,6 +854,7 @@ return [
         'saved'         => 'Saved',
         'save_failed'   => 'Could not save',
         'ai_heading'    => 'The AI it uses',
+        'ai_not_live'   => 'The Model here is a TEXT model - never a live-voice one. Live-voice models (gpt-live, gpt-realtime) are chosen under How Talk speaks, above. With gpt-live, put its thinking model here (an OpenAI model such as gpt-6-luna); otherwise any chat model (it answers typed questions). Model names are lower-case.',
         'ai_hint'       => 'Its own provider, model and key, so it changes nothing about any module\'s AI and its cost shows on its own. It looks things up with several tools for one question, so pick a capable model.',
         'reads_heading' => 'Ticket text read for an AI',
         'reads_hint'    => 'Every time Talk - or an MCP key with ticket_text - read a ticket\'s text for an AI, newest first. Shared with System -> API -> Threat protection, where the limit per hour is set.',

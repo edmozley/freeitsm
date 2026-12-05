@@ -134,6 +134,10 @@ function talkAnswer(PDO $conn, int $analystId, string $question, array $history)
     if (mb_strlen($question) > 2000) $question = mb_substr($question, 0, 2000);
     $cfg = talkAiConfig($conn);
     if (!$cfg) throw new ServiceError('validation', 'not_configured', 'Talk has no AI set up yet - an administrator sets it up under System -> Talk.');
+    // A live-voice model typed into the text model box (Ed, 5 Dec 2026) - say so, not OpenAI's "does not exist".
+    if (preg_match('/^gpt-(live|realtime)/i', (string)($cfg['model'] ?? ''))) {
+        throw new ServiceError('validation', 'not_configured', 'The model under System -> Talk -> The AI it uses is a live-voice model (' . $cfg['model'] . '). That box needs a text model (for gpt-live, its thinking model, e.g. gpt-6-luna); live-voice models are chosen under How Talk speaks.');
+    }
     if (talkUsedToday($conn, $analystId) >= talkDailyLimit($conn)) {
         throw new ServiceError('validation', 'limit', 'You have reached today\'s limit of ' . talkDailyLimit($conn) . ' questions. It resets at midnight UTC.');
     }
