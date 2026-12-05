@@ -9,6 +9,7 @@ require_once '../../includes/tenancy.php';
 require_once '../../includes/knowledge/visibility.php';
 require_once '../../includes/knowledge/article_preview.php';
 require_once '../../includes/knowledge/review_state.php';   // GH #478 / #481
+require_once '../../includes/services/knowledge.php';   // tagsForArticles() (PR #517)
 
 header('Content-Type: application/json');
 
@@ -110,15 +111,10 @@ try {
     $stmt->execute($params);
     $articles = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
-    // Get tags for each article
+    // Tags for the whole page in one query, not one per article (PR #517 follow-up).
+    $tagsByArticle = KnowledgeService::tagsForArticles($conn, array_column($articles, 'id'));
     foreach ($articles as &$article) {
-        $tagSql = "SELECT t.id, t.name
-                   FROM knowledge_tags t
-                   INNER JOIN knowledge_article_tags kat ON kat.tag_id = t.id
-                   WHERE kat.article_id = ?";
-        $tagStmt = $conn->prepare($tagSql);
-        $tagStmt->execute([$article['id']]);
-        $article['tags'] = $tagStmt->fetchAll(PDO::FETCH_ASSOC);
+        $article['tags'] = $tagsByArticle[(int)$article['id']] ?? [];
 
         // Plain text, entities decoded (PR #255); knowledge.js escapes it on render.
         $article['preview'] = knowledgeArticlePreview($article['preview'], 300, (bool) $article['preview_cut']);

@@ -187,6 +187,33 @@ class KnowledgeService
     //  Articles
     // ======================================================================
 
+    /**
+     * The tags of several articles in one query, keyed by article id, each list in name
+     * order: [articleId => [['id' => .., 'name' => ..], ..]]. An article with no tags is
+     * absent, so callers default it to []. It reads only the ids it is given - the caller
+     * has already applied visibility, so a hidden article's tags never come back.
+     * Used by the article list and the recycle bin (PR #517).
+     *
+     * @param int[] $articleIds  articles the caller may show
+     * @return array<int, array<int, array{id:int, name:string}>>
+     */
+    public static function tagsForArticles(PDO $conn, array $articleIds): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $articleIds))));
+        if (!$ids) return [];
+        $st = $conn->prepare("SELECT kat.article_id, t.id, t.name
+                                FROM knowledge_article_tags kat
+                                JOIN knowledge_tags t ON t.id = kat.tag_id
+                               WHERE kat.article_id IN (" . implode(',', array_fill(0, count($ids), '?')) . ")
+                               ORDER BY t.name, t.id");
+        $st->execute($ids);
+        $out = [];
+        while ($r = $st->fetch(PDO::FETCH_ASSOC)) {
+            $out[(int)$r['article_id']][] = ['id' => (int)$r['id'], 'name' => $r['name']];
+        }
+        return $out;
+    }
+
     // ======================================================================
     //  Versions (GH #465)
     // ======================================================================
