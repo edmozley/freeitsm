@@ -761,6 +761,7 @@ return [
         'saved' => 'Disimpan',
         'save_failed' => 'Tidak dapat menyimpan',
         'ai_heading' => 'AI yang digunakannya',
+        'ai_not_live' => 'Model di sini ialah model TEKS - tidak sekali-kali model suara langsung. Model suara langsung (gpt-live, gpt-realtime) dipilih di bawah Cara Bual bercakap, di atas. Dengan gpt-live, letakkan model pemikirannya di sini (model OpenAI seperti gpt-6-luna); jika tidak, mana-mana model sembang (ia menjawab soalan yang ditaip). Nama model ditulis dalam huruf kecil.',
         'ai_hint' => 'Pembekal, model dan kuncinya sendiri, jadi ia tidak mengubah apa-apa pada AI mana-mana modul dan kosnya ditunjukkan secara berasingan. Ia mencari maklumat dengan beberapa alat untuk satu soalan, jadi pilih model yang berkebolehan.',
         'reads_heading' => 'Teks tiket yang dibaca untuk AI',
         'reads_hint' => 'Setiap kali Bual - atau kunci MCP dengan ticket_text - membaca teks tiket untuk AI, yang terbaru dahulu. Dikongsi dengan Sistem -> API -> Perlindungan ancaman, tempat had sejam ditetapkan.',

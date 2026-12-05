@@ -761,6 +761,7 @@ return [
         'saved' => 'Enregistré',
         'save_failed' => 'Échec de l\'enregistrement',
         'ai_heading' => 'L\'IA utilisée',
+        'ai_not_live' => 'Le Modèle ici est un modèle de TEXTE - jamais un modèle de voix en direct. Les modèles de voix en direct (gpt-live, gpt-realtime) se choisissent plus haut, sous Comment Dialogue parle. Avec gpt-live, indiquez ici son modèle de réflexion (un modèle OpenAI tel que gpt-6-luna) ; sinon n\'importe quel modèle de chat (il répond aux questions tapées). Les noms de modèle s\'écrivent en minuscules.',
         'ai_hint' => 'Son propre fournisseur, modèle et clé : il ne change rien à l\'IA des modules, et son coût apparaît séparément. Il consulte plusieurs outils pour une seule question, choisissez donc un modèle performant.',
         'reads_heading' => 'Texte de ticket lu pour une IA',
         'reads_hint' => 'Chaque fois que Dialogue - ou une clé MCP avec ticket_text - a lu le texte d\'un ticket pour une IA, du plus récent au plus ancien. Partagé avec Système -> API -> Protection contre les menaces, où la limite par heure est définie.',

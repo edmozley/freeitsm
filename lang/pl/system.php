@@ -761,6 +761,7 @@ return [
         'saved' => 'Zapisano',
         'save_failed' => 'Nie udało się zapisać',
         'ai_heading' => 'Używana AI',
+        'ai_not_live' => 'Model tutaj to model TEKSTOWY - nigdy model głosu na żywo. Modele głosu na żywo (gpt-live, gpt-realtime) wybiera się powyżej, w sekcji Jak mówi Rozmowa. Przy gpt-live wpisz tu jego model myślący (model OpenAI, np. gpt-6-luna); w przeciwnym razie dowolny model czatu (odpowiada na wpisane pytania). Nazwy modeli pisze się małymi literami.',
         'ai_hint' => 'Własny dostawca, model i klucz, więc nie zmienia niczego w AI żadnego modułu, a jej koszt widać osobno. Do jednego pytania sięga po kilka narzędzi, więc wybierz model o dużych możliwościach.',
         'reads_heading' => 'Tekst zgłoszeń odczytany dla AI',
         'reads_hint' => 'Każdy przypadek, gdy Rozmowa - lub klucz MCP z ticket_text - odczytała tekst zgłoszenia dla AI, od najnowszych. Wspólne z System -> API -> Ochrona przed zagrożeniami, gdzie ustawia się limit na godzinę.',

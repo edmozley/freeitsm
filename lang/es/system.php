@@ -761,6 +761,7 @@ return [
         'saved' => 'Guardado',
         'save_failed' => 'No se pudo guardar',
         'ai_heading' => 'La IA que usa',
+        'ai_not_live' => 'El Modelo de aquí es un modelo de TEXTO, nunca uno de voz en directo. Los modelos de voz en directo (gpt-live, gpt-realtime) se eligen arriba, en Cómo habla Conversar. Con gpt-live, ponga aquí su modelo de razonamiento (un modelo de OpenAI como gpt-6-luna); en otro caso, cualquier modelo de chat (responde a las preguntas escritas). Los nombres de modelo van en minúsculas.',
         'ai_hint' => 'Su propio proveedor, modelo y clave, así que no cambia nada de la IA de ningún módulo y su coste aparece por separado. Consulta varias herramientas para una sola pregunta, así que elija un modelo capaz.',
         'reads_heading' => 'Texto de tickets leído para una IA',
         'reads_hint' => 'Cada vez que Conversar, o una clave MCP con ticket_text, leyó el texto de un ticket para una IA, lo más reciente primero. Compartido con Sistema -> API -> Protección frente a amenazas, donde se fija el límite por hora.',

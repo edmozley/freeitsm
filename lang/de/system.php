@@ -761,6 +761,7 @@ return [
         'saved' => 'Gespeichert',
         'save_failed' => 'Speichern fehlgeschlagen',
         'ai_heading' => 'Die verwendete KI',
+        'ai_not_live' => 'Das Modell hier ist ein TEXT-Modell - niemals eines für Live-Sprache. Live-Sprachmodelle (gpt-live, gpt-realtime) werden oben unter Wie Gespräch spricht gewählt. Bei gpt-live tragen Sie hier dessen Denkmodell ein (ein OpenAI-Modell wie gpt-6-luna); sonst ein beliebiges Chatmodell (es beantwortet getippte Fragen). Modellnamen werden kleingeschrieben.',
         'ai_hint' => 'Eigener Anbieter, eigenes Modell und eigener Schlüssel - es ändert nichts an der KI eines Moduls, und seine Kosten sind getrennt sichtbar. Es nutzt für eine Frage mehrere Werkzeuge, wählen Sie also ein leistungsfähiges Modell.',
         'reads_heading' => 'Für eine KI gelesener Tickettext',
         'reads_hint' => 'Jedes Mal, wenn Gespräch - oder ein MCP-Schlüssel mit ticket_text - den Text eines Tickets für eine KI gelesen hat, neueste zuerst. Geteilt mit System -> API -> Bedrohungsschutz, wo das Limit pro Stunde festgelegt wird.',

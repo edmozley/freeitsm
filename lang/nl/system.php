@@ -761,6 +761,7 @@ return [
         'saved' => 'Opgeslagen',
         'save_failed' => 'Kon niet opslaan',
         'ai_heading' => 'De AI die het gebruikt',
+        'ai_not_live' => 'Het Model hier is een TEKST-model - nooit een model voor live spraak. Modellen voor live spraak (gpt-live, gpt-realtime) kiest u hierboven onder Hoe Praat spreekt. Bij gpt-live zet u hier het denkmodel ervan (een OpenAI-model zoals gpt-6-luna); anders een willekeurig chatmodel (het beantwoordt getypte vragen). Modelnamen zijn in kleine letters.',
         'ai_hint' => 'Een eigen provider, model en sleutel, dus het verandert niets aan de AI van welke module dan ook en de kosten staan apart. Het zoekt voor één vraag dingen op met meerdere tools, dus kies een capabel model.',
         'reads_heading' => 'Tickettekst gelezen voor een AI',
         'reads_hint' => 'Elke keer dat Praat - of een MCP-sleutel met ticket_text - de tekst van een ticket voor een AI las, nieuwste eerst. Gedeeld met Systeem -> API -> Dreigingsbescherming, waar de limiet per uur wordt ingesteld.',

@@ -761,6 +761,7 @@ return [
         'saved' => 'Gemt',
         'save_failed' => 'Kunne ikke gemme',
         'ai_heading' => 'Den AI, den bruger',
+        'ai_not_live' => 'Model her er en TEKST-model - aldrig en model til live-stemme. Live-stemme-modeller (gpt-live, gpt-realtime) vælges under Sådan taler Samtale ovenfor. Med gpt-live skal dens tænkemodel stå her (en OpenAI-model såsom gpt-6-luna); ellers en hvilken som helst chatmodel (den besvarer skrevne spørgsmål). Modelnavne skrives med små bogstaver.',
         'ai_hint' => 'Sin egen udbyder, model og nøgle, så den ændrer intet ved noget moduls AI, og dens omkostning vises for sig. Den slår op med flere værktøjer til ét spørgsmål, så vælg en dygtig model.',
         'reads_heading' => 'Sagstekst læst til en AI',
         'reads_hint' => 'Hver gang Samtale - eller en MCP-nøgle med ticket_text - læste en sags tekst til en AI, nyeste først. Delt med System -> API -> Trusselsbeskyttelse, hvor grænsen pr. time sættes.',

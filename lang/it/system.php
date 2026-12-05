@@ -761,6 +761,7 @@ return [
         'saved' => 'Salvato',
         'save_failed' => 'Impossibile salvare',
         'ai_heading' => 'L\'IA che usa',
+        'ai_not_live' => 'Il Modello qui è un modello di TESTO - mai uno per la voce dal vivo. I modelli per la voce dal vivo (gpt-live, gpt-realtime) si scelgono sopra, in Come parla Dialogo. Con gpt-live, inserisci qui il suo modello di ragionamento (un modello OpenAI come gpt-6-luna); altrimenti qualsiasi modello di chat (risponde alle domande scritte). I nomi dei modelli sono in minuscolo.',
         'ai_hint' => 'Provider, modello e chiave propri, quindi non cambia nulla dell\'IA di alcun modulo e il suo costo appare separatamente. Per una domanda consulta diversi strumenti, quindi scegli un modello capace.',
         'reads_heading' => 'Testo dei ticket letto per un\'IA',
         'reads_hint' => 'Ogni volta che Dialogo - o una chiave MCP con ticket_text - ha letto il testo di un ticket per un\'IA, dal più recente. Condiviso con Sistema -> API -> Protezione dalle minacce, dove si imposta il limite orario.',

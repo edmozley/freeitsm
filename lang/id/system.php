@@ -761,6 +761,7 @@ return [
         'saved' => 'Tersimpan',
         'save_failed' => 'Tidak dapat menyimpan',
         'ai_heading' => 'AI yang digunakan',
+        'ai_not_live' => 'Model di sini adalah model TEKS - tidak pernah model suara langsung. Model suara langsung (gpt-live, gpt-realtime) dipilih di Cara Percakapan berbicara, di atas. Dengan gpt-live, isi model berpikirnya di sini (model OpenAI seperti gpt-6-luna); selain itu, model chat apa pun (model ini menjawab pertanyaan yang diketik). Nama model ditulis dengan huruf kecil.',
         'ai_hint' => 'Penyedia, model, dan key sendiri, jadi tidak mengubah apa pun pada AI modul mana pun dan biayanya tampil terpisah. Ia mencari dengan beberapa alat untuk satu pertanyaan, jadi pilih model yang mumpuni.',
         'reads_heading' => 'Teks tiket yang dibaca untuk AI',
         'reads_hint' => 'Setiap kali Percakapan - atau key MCP dengan ticket_text - membaca teks tiket untuk AI, terbaru lebih dulu. Dibagikan dengan Sistem -> API -> Perlindungan ancaman, tempat batas per jam diatur.',

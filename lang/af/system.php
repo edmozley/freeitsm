@@ -761,6 +761,7 @@ return [
         'saved' => 'Gestoor',
         'save_failed' => 'Kon nie stoor nie',
         'ai_heading' => 'Die KI wat dit gebruik',
+        'ai_not_live' => 'Die Model hier is \'n TEKS-model - nooit een vir regstreekse stem nie. Regstreekse-stem-modelle (gpt-live, gpt-realtime) word hierbo onder Hoe Praat spreek gekies. Met gpt-live, sit sy denkmodel hier (\'n OpenAI-model soos gpt-6-luna); anders enige kletsmodel (dit beantwoord getikte vrae). Modelname is in kleinletters.',
         'ai_hint' => 'Sy eie verskaffer, model en sleutel, so dit verander niks aan enige module se KI nie en sy koste wys apart. Dit soek met verskeie gereedskap vir een vraag, so kies \'n bekwame model.',
         'reads_heading' => 'Kaartjieteks gelees vir \'n KI',
         'reads_hint' => 'Elke keer wat Praat - of \'n MCP-sleutel met ticket_text - \'n kaartjie se teks vir \'n KI gelees het, nuutste eerste. Gedeel met Stelsel -> API -> Bedreigingsbeskerming, waar die limiet per uur gestel word.',

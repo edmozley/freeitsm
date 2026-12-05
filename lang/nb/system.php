@@ -761,6 +761,7 @@ return [
         'saved' => 'Lagret',
         'save_failed' => 'Kunne ikke lagre',
         'ai_heading' => 'AI-en det bruker',
+        'ai_not_live' => 'Modell her er en TEKST-modell - aldri en modell for direkte tale. Modeller for direkte tale (gpt-live, gpt-realtime) velges under Slik snakker Prat ovenfor. Med gpt-live legger du tenkemodellen dens her (en OpenAI-modell som gpt-6-luna); ellers en hvilken som helst chatmodell (den svarer på skrevne spørsmål). Modellnavn skrives med små bokstaver.',
         'ai_hint' => 'Egen leverandør, modell og nøkkel, så det endrer ingenting ved AI-en i noen modul, og kostnaden vises for seg. Det slår opp med flere verktøy for ett spørsmål, så velg en dyktig modell.',
         'reads_heading' => 'Sakstekst lest for en AI',
         'reads_hint' => 'Hver gang Prat - eller en MCP-nøkkel med ticket_text - leste teksten i en sak for en AI, nyeste først. Delt med System -> API -> Trusselbeskyttelse, der grensen per time settes.',

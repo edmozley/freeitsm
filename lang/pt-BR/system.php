@@ -761,6 +761,7 @@ return [
         'saved' => 'Salvo',
         'save_failed' => 'Não foi possível salvar',
         'ai_heading' => 'A IA que ela usa',
+        'ai_not_live' => 'O Modelo aqui é um modelo de TEXTO - nunca um de voz ao vivo. Os modelos de voz ao vivo (gpt-live, gpt-realtime) são escolhidos acima, em Como a Conversa fala. Com gpt-live, coloque aqui o modelo de raciocínio dele (um modelo da OpenAI como gpt-6-luna); caso contrário, qualquer modelo de chat (ele responde às perguntas digitadas). Os nomes de modelo são em letras minúsculas.',
         'ai_hint' => 'Seu próprio provedor, modelo e chave, então não muda nada na IA de nenhum módulo e seu custo aparece separado. Ela consulta várias ferramentas para uma única pergunta, então escolha um modelo capaz.',
         'reads_heading' => 'Texto de ticket lido para uma IA',
         'reads_hint' => 'Cada vez que a Conversa - ou uma chave MCP com ticket_text - leu o texto de um ticket para uma IA, mais recentes primeiro. Compartilhado com Sistema -> API -> Proteção contra ameaças, onde o limite por hora é definido.',
