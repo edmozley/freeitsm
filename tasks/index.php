@@ -500,7 +500,7 @@ if ($taskCanKnowledge) {
     <!-- The one cleaner for HTML from elsewhere: Knowledge procedure bodies and task instructions in the Work view (GH #190). -->
     <script src="../assets/js/safe-html.js?v=4"></script>
     <?php if ($taskEmbedded): ?><script src="../assets/js/task-embed-bridge.js?v=3"></script><?php endif; ?>
-    <script src="../assets/js/kb-article-link-picker.js?v=1"></script>
+    <script src="../assets/js/kb-article-link-picker.js?v=2"></script>
     <script src="../assets/js/history-timeline.js?v=1"></script>   <!-- GH #430 -->
     <script src="../assets/js/tasks.js?v=90"></script>
     <?php if (!$taskEmbedded): ?><script src="../assets/js/mobile.js?v=86"></script><?php endif; ?>

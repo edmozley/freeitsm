@@ -368,6 +368,8 @@ return [
     ['knowledge_feedback', 'idx_knowledge_feedback_article', 'key', '(`article_id`,`kind`)'],
     ['knowledge_feedback', 'idx_knowledge_feedback_analyst', 'key', '(`analyst_id`)'],
     ['knowledge_feedback', 'idx_knowledge_feedback_user', 'key', '(`user_id`)'],
+    ['ticket_knowledge_articles', 'uq_ticket_knowledge_article', 'unique', '(`ticket_id`,`article_id`)'],
+    ['ticket_knowledge_articles', 'idx_ticket_knowledge_articles_article', 'key', '(`article_id`)'],
     ['knowledge_pins', 'uq_knowledge_pins', 'unique', '(`analyst_id`,`article_id`)'],
     ['knowledge_pins', 'idx_knowledge_pins_article', 'key', '(`article_id`)'],
     ['knowledge_audit', 'idx_knowledge_audit_object', 'key', '(`object_type`,`object_id`)'],

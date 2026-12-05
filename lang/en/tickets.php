@@ -1118,6 +1118,20 @@ return [
         'linked_toast'       => 'Added to {name}',
     ],
 
+    // GH #467: Knowledge articles on a ticket.
+    'kb_articles' => [
+        'menu_item'          => 'Knowledge article',
+        'note_btn'           => 'Article',
+        'search_placeholder' => 'Search Knowledge articles...',
+        'no_matches'         => 'No articles match.',
+        'linked_toast'       => 'Linked {title}',
+        'unlink_title'       => 'Take this article off the ticket',
+        'unlink_confirm'     => 'Take this article off the ticket? The article itself is not changed.',
+        'restricted'         => 'An article you cannot open',
+        'source_reply'       => 'Linked in a reply',
+        'source_note'        => 'Linked in a note',
+        'source_manual'      => 'Linked by hand',
+    ],
     'domains' => [
         'menu_item'          => 'Domain',
         'search_placeholder' => 'Type to search domains…',
@@ -3533,6 +3547,13 @@ return [
     // tickets/help.php — Tickets module help guide. Prose values contain inline
     // HTML markup (strong/em/code/a/&mdash; etc.) and are echoed unescaped.
     'help' => [
+        // GH #467
+        'kb_articles' => [
+            'title' => 'Knowledge articles in replies and notes',
+            'reply' => 'In a reply, the folder icon beside the address in the <strong>Link</strong> dialog browses Knowledge. It lists only the articles <strong>the requester can read in the portal</strong> - customer and public ones, in their company - and puts in the full portal address, so the link works when they open it from their email. Internal articles are never offered there.',
+            'note'  => 'In a note, <strong>Article</strong> under the text box finds an article and puts its title and address where the cursor was: on an internal note, any article you may read, with the Knowledge address; on a note shared with the requester, only what they can read, with the portal address.',
+            'links' => 'When the reply is sent or the note saved, each article it links to is added to the ticket&rsquo;s <strong>Links</strong> bar, marked &#128216; - one you remove from the text before sending is not. <strong>Link to&hellip; &rarr; Knowledge article</strong> adds one by hand (the article that solved it), and the &times; takes it off. The article itself shows <em>Used in N tickets</em>, with the ones you may open listed.',
+        ],
         // Case reports (GH #204)
         'case' => [
             'nav'      => 'Case reports',

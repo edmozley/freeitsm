@@ -402,4 +402,16 @@ return [
         'link'     => 'knowledge/review/',
         'check'    => ['rows', 'knowledge_feedback'],
     ],
+    [
+        'id'       => 'knowledge.used_in_tickets',   // GH #467
+        'module'   => 'knowledge',
+        'tier'     => 'extra',
+        'category' => 'insight',
+        'title'    => 'Send an article in a reply',
+        'what'     => 'The Link dialog of a ticket reply browses Knowledge - only what the requester can read in the portal, with the full portal address - and a note has an Article button. Each article sent is recorded on the ticket, and the article shows how many tickets it was used in.',
+        'why'      => 'No more copying addresses from another tab, no internal article sent to a customer, and a count that shows which articles are doing the work.',
+        'done'     => 'An article has been recorded on a ticket.',
+        'link'     => 'tickets/',
+        'check'    => ['rows', 'ticket_knowledge_articles'],
+    ],
 ];

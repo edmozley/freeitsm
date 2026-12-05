@@ -4070,6 +4070,10 @@ body .tox-tinymce-aux {
    stays one line until a picker is open. See openStripPicker() for why it is a
    child rather than a sibling — mobile.js relocates the strip by selector. */
 .strip-picker-host { flex: 0 0 100%; margin-top: 8px; }
+/* GH #467: the note's Article button and its search box (the strip picker's look). */
+.note-article-row { margin-top: 8px; }
+.note-article-row .strip-picker { margin-top: 6px; }
+.note-article-row .strip-picker[hidden], .note-article-row [hidden] { display: none; }
 .strip-picker-host[hidden] { display: none; }
 .strip-picker { position: relative; }
 .strip-picker input {

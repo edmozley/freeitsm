@@ -2265,6 +2265,17 @@ mark.kb-hit { background: var(--warning-bg, #fff3cd); color: var(--warning-text,
 
 /* GH #468: Was this helpful? and readers' feedback (analysts only). */
 .kb-feedback { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border, #e5e7eb); }
+/* GH #467: "Used in N tickets" under an article. */
+.kb-tickets:empty { display: none; }
+.kb-tickets { margin-top: 16px; font-size: var(--font-size-md, 13px); color: var(--text, #1a1a1a); }
+.kb-tickets summary, .kb-tickets-head { cursor: pointer; font-weight: 600; margin: 0; }
+.kb-tickets-list { margin: 8px 0 0; padding-left: 18px; }
+.kb-tickets-list li { margin: 4px 0; }
+.kb-tickets-list a { color: var(--accent, #0078d4); text-decoration: none; font-weight: 600; }
+.kb-tickets-list a:hover { text-decoration: underline; }
+.kb-tickets-subject { margin-left: 6px; }
+.kb-tickets-meta, .kb-tickets-note { color: var(--text-muted, #6b7280); font-size: var(--font-size-sm, 12px); margin-left: 6px; }
+.kb-tickets-note { margin: 6px 0 0; }
 .kb-fb-vote { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
 .kb-fb-btn { padding: 4px 14px; border: 1px solid var(--border, #d1d5db); border-radius: 999px; background: var(--surface, #fff); color: var(--text, #333); cursor: pointer; font-size: var(--font-size-md, 13px); }
 .kb-fb-btn.on { background: var(--accent, #6d28d9); border-color: var(--accent, #6d28d9); color: var(--on-accent, #fff); }

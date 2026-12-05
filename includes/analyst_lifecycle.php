@@ -410,6 +410,7 @@ function analystReferenceRegistry(): array {
         ['knowledge_feedback', 'resolved_by_id', 'history'],  // GH #468: who marked a comment resolved
         ['cmdb_object_history', 'analyst_id', 'history'],     // GH #508: who changed a CI
         ['change_cmdb_objects', 'created_by_id', 'history'],  // GH #509: who linked a CI to a change
+        ['ticket_knowledge_articles', 'created_by_id', 'history'],  // GH #467: who linked an article to a ticket
     ];
 }
 

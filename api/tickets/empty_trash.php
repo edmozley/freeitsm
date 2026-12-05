@@ -86,7 +86,8 @@ try {
               "DELETE FROM ticket_watchers WHERE ticket_id IN ($place)",
               "DELETE FROM ticket_participants WHERE ticket_id IN ($place)",   // GH #432
               "DELETE FROM ticket_forms WHERE ticket_id IN ($place)",   // GH #272
-              "DELETE FROM jml_case_tickets WHERE ticket_id IN ($place)"] as $sql) {   // GH #316
+              "DELETE FROM jml_case_tickets WHERE ticket_id IN ($place)",   // GH #316
+              "DELETE FROM ticket_knowledge_articles WHERE ticket_id IN ($place)"] as $sql) {   // GH #467
         try { $conn->prepare($sql)->execute($ids); } catch (PDOException $e) { if ((string)$e->getCode() !== '42S02') throw $e; }
     }
     $conn->prepare("DELETE FROM tickets WHERE id IN ($place)")->execute($ids);

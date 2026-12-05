@@ -48,7 +48,10 @@ function kbArticleLinkDialogSpec(picker, items, status) {
  * @param {Function} callback  TinyMCE's picker callback, given the chosen link
  * @param {object}   meta      TinyMCE's picker meta; meta.text is display text already typed
  * @param {object}   opts      api: URL of api/knowledge/; href(article): the link to insert;
- *                             place(article), optional: the folder shown after the title
+ *                             place(article), optional: the folder shown after the title;
+ *                             searchUrl(query), optional: the URL to search instead of
+ *                             knowledge_articles.php - GH #467's ticket reply lists only what
+ *                             the requester can read (api/tickets/ticket_articles.php)
  */
 function kbOpenArticleLinkPicker(editor, callback, meta, opts) {
     const picker = { callback: callback, meta: meta, opts: opts, query: '', articles: [], request: 0, timer: null, dialog: null };
@@ -69,7 +72,9 @@ function kbScheduleArticleLinkSearch(picker, query) {
 async function kbSearchArticleLinks(picker) {
     const request = ++picker.request;
     try {
-        const response = await fetch(picker.opts.api + 'knowledge_articles.php?limit=40&search=' + encodeURIComponent(picker.query));
+        const response = await fetch(picker.opts.searchUrl
+            ? picker.opts.searchUrl(picker.query)
+            : picker.opts.api + 'knowledge_articles.php?limit=40&search=' + encodeURIComponent(picker.query));
         if (!response.ok) throw new Error('Article search failed');
         const data = await response.json();
         if (!data.success || !Array.isArray(data.articles)) throw new Error('Article search failed');

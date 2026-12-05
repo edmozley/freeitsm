@@ -4546,6 +4546,16 @@ return [
     // looking for — do not let view spam bury them.
     // GH #468: "Was this helpful?" votes and "Report as outdated" on articles.
     // kind 'vote' (helpful 1/0, one per reader) | 'outdated'. Comments: analysts only.
+    // GH #467: the Knowledge articles a ticket used.
+    'ticket_knowledge_articles' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'ticket_id'        => 'INT NOT NULL',
+        'article_id'       => 'INT NOT NULL',
+        'source'           => "VARCHAR(10) NOT NULL DEFAULT 'manual'",
+        'created_by_id'    => 'INT NULL',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+
     'knowledge_feedback' => [
         'id'                => 'INT NOT NULL AUTO_INCREMENT',
         'article_id'        => 'INT NOT NULL',

@@ -620,6 +620,8 @@ class KnowledgeService
         // Children explicitly, not via cascade (versions FK has no cascade; grown installs may lack FKs).
         $conn->prepare("DELETE FROM knowledge_article_versions WHERE article_id = ?")->execute([$id]);
         $conn->prepare("DELETE FROM knowledge_article_tags WHERE article_id = ?")->execute([$id]);
+        // GH #467: the tickets' record of it (the table may not exist before Database Verification).
+        try { $conn->prepare("DELETE FROM ticket_knowledge_articles WHERE article_id = ?")->execute([$id]); } catch (PDOException $e) { if ((string)$e->getCode() !== '42S02') throw $e; }
         $conn->prepare("DELETE FROM knowledge_articles WHERE id = ? AND is_archived = 1")->execute([$id]);
         $conn->exec("DELETE FROM knowledge_tags WHERE id NOT IN (SELECT DISTINCT tag_id FROM knowledge_article_tags)");
         // The article row has gone, so this removes the corpus row rather than

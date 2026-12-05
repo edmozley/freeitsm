@@ -377,6 +377,12 @@ try {
 
                     <p class="help-note">Requesters can link equipment themselves when raising a ticket in the self-service portal, but only equipment assigned to <em>them</em>. Shared items &mdash; meeting room screens, printers, anything nobody holds &mdash; can only be attached by an analyst, so expect to add those yourself when a ticket describes one.</p>
 
+                    <?php /* GH #467: Knowledge articles in replies and notes, and on the ticket. */ ?>
+                    <h4><?php echo htmlspecialchars(t('tickets.help.kb_articles.title')); ?></h4>
+                    <p><?php echo t('tickets.help.kb_articles.reply'); ?></p>
+                    <p><?php echo t('tickets.help.kb_articles.note'); ?></p>
+                    <p><?php echo t('tickets.help.kb_articles.links'); ?></p>
+
                     <h4>Tasks that come out of a ticket</h4>
 
                     <p>Plenty of tickets lead to follow-up work &mdash; order the part, book the engineer, write it up afterwards. Choose <strong>Link to&hellip; &rarr; Task</strong> and that work becomes a task attached to the ticket, shown as a pill marked &#9744; while it is outstanding and &#9745; once it is done. A ticket can have as many tasks as it needs.</p>

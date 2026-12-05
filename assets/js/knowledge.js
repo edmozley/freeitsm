@@ -2963,6 +2963,32 @@ function debounceSearch(e) {
 }
 
 // View article detail
+/**
+ * GH #467: "Used in N tickets" under an article - every ticket a reply or note
+ * linked it in, or that was linked to it by hand. The count is every ticket; the
+ * list only the ones this analyst may open (api/knowledge/article_tickets.php).
+ * Nothing is drawn while no ticket has used it.
+ */
+async function kbLoadTickets() {
+    const box = document.getElementById('kbTickets');
+    if (!box || !currentArticle) return;
+    const articleId = currentArticle.id;
+    let data = null;
+    try { data = await (await fetch(API_BASE + 'article_tickets.php?id=' + articleId)).json(); } catch (e) { data = null; }
+    if (!currentArticle || currentArticle.id !== articleId) return;
+    if (!data || !data.success || !data.total) { box.innerHTML = ''; return; }
+    const T = (k, p) => window.t('knowledge.tickets.' + k, p);
+    const head = escapeHtml(T(data.total === 1 ? 'used_one' : 'used_many', { n: data.total }));
+    const list = data.tickets || [];
+    const rows = list.map(tk => `<li><a href="../tickets/?ticket_id=${Number(tk.id)}" target="_blank" rel="noopener">${escapeHtml(tk.ticket_number || ('#' + tk.id))}</a>
+        <span class="kb-tickets-subject">${escapeHtml(tk.subject || '')}</span>
+        <span class="kb-tickets-meta">${escapeHtml(tk.status || '')} &middot; ${escapeHtml(T('source_' + (tk.source || 'manual')))}</span></li>`).join('');
+    const hidden = data.total - list.length;
+    box.innerHTML = list.length
+        ? `<details><summary>${head}</summary><ul class="kb-tickets-list">${rows}</ul>${hidden > 0 ? `<p class="kb-tickets-note">${escapeHtml(T('not_shown', { n: hidden }))}</p>` : ''}</details>`
+        : `<p class="kb-tickets-head">${head}</p>`;
+}
+
 async function viewArticle(articleId) {
     try {
         const response = await fetch(`${API_BASE}knowledge_article.php?id=${articleId}`);
@@ -3069,6 +3095,7 @@ function renderArticleDetail() {
         <div id="kbProjects" style="margin-top:16px;"></div>
         <div id="kbDiagrams" style="margin-top:16px;"></div>
         <div id="kbFeedback" class="kb-feedback"></div>
+        <div id="kbTickets" class="kb-tickets"></div>
     `;
 
     // Apply syntax highlighting to any code blocks
@@ -3078,6 +3105,7 @@ function renderArticleDetail() {
     kbHighlightArticle();   // GH #477: the search words, highlighted, with a way to turn it off
     kbRefreshPinItem();     // GH #480: Pin or Unpin in the More menu
     kbLoadFeedback();       // GH #468: Was this helpful? and the feedback for analysts
+    kbLoadTickets();        // GH #467: the tickets that used it
 
     // Attached documents (discussion #76) — the manuals, procedures and PDFs the
     // feature request asked for. Mounted rather than re-pointed because this

@@ -6003,6 +6003,21 @@ CREATE TABLE IF NOT EXISTS `knowledge_feedback` (
     KEY `idx_knowledge_feedback_user` (`user_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- GH #467: the Knowledge articles a ticket used - recorded when a reply or a note
+-- links one, or linked by hand from the ticket's Links strip. Once per pair.
+-- source: reply, note or manual (the first way it was linked).
+CREATE TABLE IF NOT EXISTS `ticket_knowledge_articles` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `ticket_id`        INT NOT NULL,
+    `article_id`       INT NOT NULL,
+    `source`           VARCHAR(10) NOT NULL DEFAULT 'manual',
+    `created_by_id`    INT NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_ticket_knowledge_article` (`ticket_id`, `article_id`),
+    KEY `idx_ticket_knowledge_articles_article` (`article_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- GH #480: each analyst's pinned Knowledge articles (the start page's Pinned list).
 -- Only theirs; an article they can no longer read simply drops out of the list.
 CREATE TABLE IF NOT EXISTS `knowledge_pins` (
