@@ -3961,18 +3961,6 @@ async function unlinkTicketFromChange(changeId) {
 // separate strips — far better use of space on a wide reading pane.
 // ============================================================
 /**
- * The merge banner, in both directions.
- *
- * On a MERGED-AWAY ticket this is the most important thing on the screen: the
- * conversation has moved, this ticket is a redirect, and an analyst who starts
- * typing a reply here is talking into a closed ticket nobody is watching. It says
- * so first, before anything else in the pane.
- *
- * On a SURVIVING ticket it is quieter — a note of which references now resolve
- * here, so an analyst asked about ABC can see at a glance that they are already
- * looking at the right conversation.
- */
-/**
  * One banner per linked problem that is a known error with a workaround, so whoever works
  * the ticket can apply the workaround without opening the problem. Shown to the same people
  * as the problem pills in the Links strip: none while Problems is switched off or not granted.
@@ -3990,6 +3978,18 @@ function buildKnownErrorBanners(email) {
         </div>`).join('');
 }
 
+/**
+ * The merge banner, in both directions.
+ *
+ * On a MERGED-AWAY ticket this is the most important thing on the screen: the
+ * conversation has moved, this ticket is a redirect, and an analyst who starts
+ * typing a reply here is talking into a closed ticket nobody is watching. It says
+ * so first, before anything else in the pane.
+ *
+ * On a SURVIVING ticket it is quieter — a note of which references now resolve
+ * here, so an analyst asked about ABC can see at a glance that they are already
+ * looking at the right conversation.
+ */
 function buildMergeBanner(email) {
     if (email.merged_away && email.merged_away.merged_into_id) {
         const ref = email.merged_away.ticket_number || ('#' + email.merged_away.merged_into_id);
