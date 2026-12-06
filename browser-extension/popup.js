@@ -110,6 +110,16 @@ function updateTimestamp(iso) {
 }
 
 const HELP_URL = 'https://github.com/edmozley/freeitsm/wiki/Browser-Extension';
+
+/**
+ * Where this copy was installed from, by its extension id - each store gives its own. Used
+ * for the "Rate it" line in About: a copy from the Chrome Web Store (Edge users included)
+ * goes to Chrome's reviews, one from Edge Add-ons to Edge's. An unpacked copy has an id of
+ * its own and gets no line. TRAP: add the Edge Add-ons id once Microsoft publishes it.
+ */
+const STORES = {
+    okhdbabgfimeikcmfcnkhdoncifpinjl: { name: 'the Chrome Web Store', url: 'https://chromewebstore.google.com/detail/okhdbabgfimeikcmfcnkhdoncifpinjl/reviews' },
+};
 const POPUP = { serverUrl: '', hidden: [], data: null };
 
 /**
@@ -152,7 +162,10 @@ function toggleAbout() {
         ['Talk', a.talk ? 'On for you' : 'Not switched on for you'],
     ];
     box.innerHTML = '<dl>' + rows.map(r => '<dt>' + escapeHtml(r[0]) + '</dt><dd>' + escapeHtml(r[1]) + '</dd>').join('') + '</dl>'
+        + (STORES[chrome.runtime.id] ? '<div class="about-rate">Finding it useful? <a href="#" id="aboutRate">Rate it on ' + escapeHtml(STORES[chrome.runtime.id].name) + '</a></div>' : '')
         + '<div class="about-publisher">Published by FreeITSM Services Ltd &middot; <a href="#" id="aboutSite">freeitsm.co.uk</a></div>';
+    const rate = document.getElementById('aboutRate');
+    if (rate) rate.addEventListener('click', (e) => { e.preventDefault(); chrome.tabs.create({ url: STORES[chrome.runtime.id].url }); });
     document.getElementById('aboutSite').addEventListener('click', (e) => { e.preventDefault(); chrome.tabs.create({ url: 'https://freeitsm.co.uk/' }); });
     box.style.display = '';
     btn.classList.add('active');

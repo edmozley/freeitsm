@@ -334,3 +334,7 @@ body { display: flex; flex-direction: column; height: 590px; }
 .about-publisher { margin-top: 6px; padding-top: 6px; border-top: 1px solid #eee; color: #888; font-size: 11px; }
 .about-publisher a { color: #0078d4; text-decoration: none; }
 .about-publisher a:hover { text-decoration: underline; }
+
+.about-rate { margin-top: 6px; color: #555; font-size: 12px; }
+.about-rate a { color: #0078d4; text-decoration: none; font-weight: 600; }
+.about-rate a:hover { text-decoration: underline; }
