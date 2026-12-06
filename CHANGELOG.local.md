@@ -14,6 +14,12 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3398 | Tests             | Fix         | Tests that failed on MySQL strict mode or anywhere but one install now run everywhere: required columns filled in, the Knowledge visibility harnesses make their own two ZZ companies, and module-access-coverage lists the Talk endpoints (reported by @cloudcogsio in PR #537). |
+| 3397 | Search            | Improvement | A search scope's company list can only narrow what an analyst sees, never widen it, wherever the scope is built; and the index rebuild also clears rows of Knowledge articles that no longer exist (PR #537 review). |
+| 3396 | Documents         | Fix         | A project's documents are listed by the same rule as opening the project, members-only projects included. |
+| 3395 | Documents         | Improvement | Documents can be judged across every company an analyst can access, through the record they are attached to - groundwork for Global Search (PR #537 by @cloudcogsio, design D12). |
+| 3394 | Search            | Fix         | Ctrl-K no longer lists Knowledge articles restricted to other analysts or teams, or archived ones (PR #537 by @cloudcogsio, design D9). |
+| 3393 | Search            | Improvement | The search index also holds tasks, changes, problems, contracts and projects, with who may see each judged in the query, and System → Search rebuilds it in stages - Global Search part 1 of 2 (PR #537 by @cloudcogsio, #536). |
 
 
 
