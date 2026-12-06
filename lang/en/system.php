@@ -77,6 +77,9 @@ return [
         'ai_title' => 'AI thinking',
         'ai_desc' => 'Whether each AI feature may use a model\'s extended thinking. Off is usually faster and no worse.',
         'ai_keywords' => 'ai reasoning thinking model tokens slow speed openrouter latency cost',
+        'ai_tools_title' => 'AI tools',
+        'ai_tools_desc' => 'Which questions Talk and Warbot may answer through your AI provider. Sensitive ones - personal details, ticket text - start off.',
+        'ai_tools_keywords' => 'ai tools talk warbot mcp provider privacy sensitive people details allow block',
         'contributors_title' => 'Contributors',
         'contributors_desc' => 'The people who have made a substantial contribution to FreeITSM, and what they did.',
         'contributors_keywords' => 'contributors thanks credit community github pull request open source volunteers acknowledgements',
@@ -828,6 +831,32 @@ return [
     // Service status on the self-service portal (#99)
     // System -> Help assistant (wiki Help-Assistant-Design).
     // System -> Talk (voice assistant stage 2, system/talk/index.php).
+    // System -> AI tools (MCP expansion Wave 1).
+    'ai_tools' => [
+        'heading'          => 'AI tools',
+        'intro'            => 'A tool is one ready-made question FreeITSM can answer for an AI - "what is due today?", "who uses Visio?". Choose which tools Talk and Warbot may use. Every tool still answers only with what the person asking could see on screen.',
+        'leaves_title'     => 'What this decides',
+        'leaves_body'      => 'Talk and Warbot send the answer of each tool they use to the AI provider set up for them (OpenAI, Anthropic, ...). Untick a tool and they cannot use it, so its answers never reach that provider.',
+        'leaves_sensitive' => 'Tools marked Sensitive carry personal details or ticket text. They start unticked.',
+        'leaves_new'       => 'A tool added by a later release appears here by itself - ticked, unless it is sensitive.',
+        'leaves_warbot'    => 'Warbot answers a whole channel, so it only has tools whose answers everyone in the channel may read.',
+        'leaves_mcp'       => 'MCP is not here: an outside AI app brings its own AI, and what each API key may use is ticked on the key (System -> API).',
+        'col_tool'         => 'Tool',
+        'col_what'         => 'What it answers',
+        'col_talk'         => 'Talk',
+        'col_warbot'       => 'Warbot',
+        'module_other'     => 'Other',
+        'sensitive'        => 'Sensitive',
+        'sensitive_hint'   => 'Its answers can include personal details or ticket text. Off until you tick it.',
+        'na_warbot'        => 'Not for a channel',
+        'na_talk'          => 'Warbot only',
+        'defaults'         => 'Defaults',
+        'defaults_hint'    => 'Put every tick back to how it starts (sensitive tools off). Nothing is saved until you click Save.',
+        'saved'            => 'Saved - {n} changed.',
+        'save_failed'      => 'Could not save. Try again.',
+        'load_failed'      => 'The tools could not be read. Try again, or see the PHP error log.',
+    ],
+
     'talk' => [
         'heading'       => 'Talk',
         'intro'         => 'Ask FreeITSM anything you can see, by voice or by typing - "what is in my queue?", "is anything about to breach?", "tell me about ticket 1234". It answers from the same tools as the MCP server, as the person asking. Off until you switch it on and choose who has it.',

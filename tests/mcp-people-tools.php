@@ -37,8 +37,10 @@ $tag = 'ZZMP' . strtoupper(bin2hex(random_bytes(2)));
 $made = ['tenants' => [], 'analysts' => [], 'users' => [], 'tickets' => []];
 $get = fn(string $k) => $conn->query("SELECT setting_value FROM system_settings WHERE setting_key = " . $conn->quote($k))->fetchColumn();
 $put = function (string $k, $v) use ($conn) {
-    if ($v === false) { $conn->prepare("DELETE FROM system_settings WHERE setting_key = ?")->execute([$k]); return; }
-    $conn->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)")->execute([$k, $v]);
+    if ($v === false) $conn->prepare("DELETE FROM system_settings WHERE setting_key = ?")->execute([$k]);
+    else $conn->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)")->execute([$k, $v]);
+    // The choices are read once per request (aiDoorToolChoices); written behind its back here, so re-read.
+    if ($k === AI_DOOR_TOOLS_SETTING) aiDoorToolChoices($conn, true);
 };
 $oldPolicy = $get('ticket_ai_confidential');
 $oldDoors  = $get(AI_DOOR_TOOLS_SETTING);

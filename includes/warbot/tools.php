@@ -356,8 +356,11 @@ function warbotToolAllowed(PDO $conn, int $analystId, array $t): bool
 function warbotToolsFor(PDO $conn, int $analystId): array
 {
     $out = [];
+    require_once __DIR__ . '/../ai_tool_doors.php';
     foreach (warbotTools() as $name => $t) {
         if (!warbotToolAllowed($conn, $analystId, $t)) continue;
+        // System -> AI -> Tools: an administrator may keep a tool's answers away from the provider.
+        if (!aiDoorToolAllowed($conn, 'warbot', $name, $t)) continue;
         $out[] = ['name' => $name, 'description' => $t['description'], 'schema' => $t['schema']];
     }
     return $out;
@@ -380,6 +383,10 @@ function warbotRunTool(PDO $conn, int $analystId, string $name, array $args): st
     if (!empty($t['feature']) && !moduleIsEnabled($conn, $t['feature'])) return moduleDisabledMessage($t['feature']);
     if (!warbotToolAllowed($conn, $analystId, $t)) {
         return 'You do not have permission to use that.';
+    }
+    require_once __DIR__ . '/../ai_tool_doors.php';
+    if (!aiDoorToolAllowed($conn, 'warbot', $name, $t)) {
+        return 'An administrator has switched that off for Warbot (System -> AI -> Tools).';
     }
     try {
         return (string) call_user_func($t['handler'], $conn, $args, $analystId);
