@@ -418,6 +418,11 @@ function peopleCompanyCards(PDO $conn, int $analystId): array
     $tickets = null;
     if ($can('tickets')) {
         [$scope, $args] = peopleScope($conn, $analystId, 't.tenant_id');
+        // Departments are access too: the count is of tickets the reader may open.
+        require_once __DIR__ . '/ticket_department_scope.php';
+        [$dept, $dArgs] = ticketDepartmentScopeSql($conn, $analystId, 't');
+        $scope .= $dept;
+        $args = array_merge($args, $dArgs);
         $tickets = $grouped(
             "SELECT COALESCE(t.tenant_id, $default), SUM(COALESCE(ts.is_closed, 0) = 0)
                FROM tickets t LEFT JOIN ticket_statuses ts ON ts.id = t.status_id
@@ -606,6 +611,13 @@ function peopleTickets(PDO $conn, int $analystId, array $who): array
     } else {
         [$match, $mArgs] = peopleCompanyMatch($conn, (int)$who['company'], 't.tenant_id');
     }
+    // TRAP: departments are access too (includes/ticket_department_scope.php) - a
+    // ticket list must apply the department rule beside the company one, or a person's
+    // page lists tickets (subject, status, owner) the reader may not open.
+    require_once __DIR__ . '/ticket_department_scope.php';
+    [$dept, $dArgs] = ticketDepartmentScopeSql($conn, $analystId, 't');
+    $scope .= $dept;
+    $args = array_merge($args, $dArgs);
     $base = "FROM tickets t LEFT JOIN ticket_statuses ts ON ts.id = t.status_id
              WHERE t.deleted_datetime IS NULL $match $scope";
     $all = array_merge($mArgs, $args);
