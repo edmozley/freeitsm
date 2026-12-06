@@ -180,6 +180,17 @@ That is the whole of the backport policy: name the affected versions, plainly, i
 
 ---
 
+### The one exception: a security fix that cannot wait for unfinished work
+
+*First used for 6.0.3, 6 December 2026.* A security fix is shipped the same day (section 2). When main already carries work that is not ready to release, the fix is not held back with it, and the unfinished work is not rushed out with the fix:
+
+1. Branch from the **latest** tag: `git worktree add -b release/6.0.x <dir> v6.0.2`.
+2. `git cherry-pick` the fix commit (and its test) - nothing else.
+3. Bump `includes/version.php`, add `releases/6.0.3.md`, test the branch on prtest, tag `v6.0.3` **on the branch**, push the branch and the tag, and `gh release create v6.0.3 --verify-tag --latest`.
+4. On main: copy `releases/6.0.3.md` (so the website page lists it), move its changelog row under a `### 6.0.3` heading, and regenerate the releases page. The next release from main includes the fix anyway.
+
+This is still "only the latest release is supported": the patch is cut from the latest release, never from an older line.
+
 ## 4. Rollback: what can honestly be promised
 
 FreeITSM has **no down-migrations**. Schema changes are applied by

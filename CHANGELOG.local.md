@@ -14,7 +14,6 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
-| 3402 | People            | Fix         | A person's and a company's tickets on the People pages follow the same department rule as opening a ticket. |
 | 3401 | People            | Feature     | MCP can answer "who is this person": person_summary (job, department, company, manager, contact details, and their tickets, assets, licences, courses, projects, requests, starters cases) from the People page's own reads - only for an API key with the new people_details tick (off by default) and, for Talk, only once allowed (sensitive tools start off - includes/ai_tool_doors.php). A confidential ticket is listed without its subject. MCP expansion Wave 1. |
 | 3400 | Tasks             | Feature     | MCP and Talk can answer about tasks: my_tasks (assigned to me or collaborating, optionally my teams'), tasks_due (overdue or due within N days - mine, my teams' or any) and task_summary (one task with subtasks, collaborators, project and history) - read through new TasksService::listFor() / summaryFor() / canRead(), which the Tasks screen's task view now shares; a key's companies narrow, never widen (readerCompanyScope(), shared with the REST API). MCP expansion Wave 1. |
 | 3399 | System            | Improvement | scripts/gen_ai_tools_dictionary.php writes the wiki's AI tools dictionary from the code: every tool an AI can call (MCP and Talk, Warbot, the Projects and CMDB assistants), by module, with the modules that have none. |
@@ -1170,6 +1169,12 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 | 317 | Tasks             | Fix         | **Drag-reorder drop indicator invisible in scrolling board columns.** The purple line that shows where a dragged card will land vanished whenever its column had enough cards to scroll. Cause: `.board-cards` is a `flex-direction:column` container and the `.drop-indicator` is an empty `<div>` &mdash; so its min-content height is 0, and when the column overflowed, flexbox's `flex-shrink` compressed the indicator to 0px (the cards resist because their text gives them a min-content height; the empty indicator does not). Fixed by adding `flex-shrink:0` to `.drop-indicator` (and to `.task-card` for good measure, so cards can never be squished either). `tasks.css` bumped to `?v=6`. |
 
 ## Published
+
+### 6.0.3 - 6 December 2026 (from release/6.0.x - the People fix only)
+
+| ID   | Module            | Type        | Description |
+|------|-------------------|-------------|-------------|
+| 3402 | People            | Fix         | A person's and a company's tickets on the People pages follow the same department rule as opening a ticket. |
 
 ### 6.0.2 - 6 December 2026
 
