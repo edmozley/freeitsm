@@ -135,6 +135,19 @@ try {
         $conn->prepare('UPDATE asset_types SET cmdb_class_id = ? WHERE id = ?')->execute([$classId, $id]);
     }
 
+    // Discussion #521: the {TYPE} code in generated asset tags - only when sent, like the CMDB
+    // class. Letters and digits, up to 10; blank = the first three letters of the name.
+    if (array_key_exists('tag_code', $data)) {
+        $code = strtoupper(trim((string)$data['tag_code']));
+        if ($code !== '' && !preg_match('/^[A-Z0-9]{1,10}$/', $code)) {
+            throw new Exception('The tag code can only be letters and numbers, up to 10.');
+        }
+        try {
+            $conn->prepare('UPDATE asset_types SET tag_code = ? WHERE id = ?')->execute([$code === '' ? null : $code, $id]);
+        } catch (PDOException $e) {
+            throw new Exception('Run Database Verification first (System -> Database Verification) to save a tag code.');
+        }
+    }
     wf_emit('asset_type', empty($created) ? 'updated' : 'created', (int)$id, $name);
     echo json_encode(['success' => true]);
 

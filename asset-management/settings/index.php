@@ -1251,6 +1251,7 @@ $translationNamespaces = ['common', 'asset-management'];
                             <label class="form-label" for="tagFormat"><?php echo htmlspecialchars(t('asset-management.settings.asset_tags_format_label')); ?></label>
                             <input type="text" class="form-input" id="tagFormat" maxlength="64" value="AST-{#####}" autocomplete="off" spellcheck="false" oninput="updateTagPreview()" style="font-family:monospace;">
                             <div class="form-hint"><?php echo htmlspecialchars(t('asset-management.settings.asset_tags_format_hint')); ?></div>
+                            <div class="form-hint"><?php echo htmlspecialchars(t('asset-management.settings.asset_tags_format_type_hint')); ?></div>
                         </div>
 
                         <div class="form-row" style="display:flex; gap:16px; flex-wrap:wrap;">
@@ -1264,8 +1265,18 @@ $translationNamespaces = ['common', 'asset-management'];
                                 <select class="form-input" id="tagScope">
                                     <option value="per_company"><?php echo htmlspecialchars(t('asset-management.settings.asset_tags_scope_per_company')); ?></option>
                                     <option value="global"><?php echo htmlspecialchars(t('asset-management.settings.asset_tags_scope_global')); ?></option>
+                                    <option value="per_type"><?php echo htmlspecialchars(t('asset-management.settings.asset_tags_scope_per_type')); ?></option>
                                 </select>
                                 <div class="form-hint"><?php echo htmlspecialchars(t('asset-management.settings.asset_tags_scope_hint')); ?></div>
+                            </div>
+                            <?php /* Discussion #521: restart the count each year. */ ?>
+                            <div class="form-group" style="flex:1; min-width:180px;">
+                                <label class="form-label" for="tagReset"><?php echo htmlspecialchars(t('asset-management.settings.asset_tags_reset_label')); ?></label>
+                                <select class="form-input" id="tagReset">
+                                    <option value="never"><?php echo htmlspecialchars(t('asset-management.settings.asset_tags_reset_never')); ?></option>
+                                    <option value="yearly"><?php echo htmlspecialchars(t('asset-management.settings.asset_tags_reset_yearly')); ?></option>
+                                </select>
+                                <div class="form-hint"><?php echo htmlspecialchars(t('asset-management.settings.asset_tags_reset_hint')); ?></div>
                             </div>
                         </div>
 
@@ -2005,6 +2016,12 @@ $translationNamespaces = ['common', 'asset-management'];
                     </div>
                     <div class="ic-grid" id="itemIconGrid"></div>
                     <div class="form-hint"><?php echo htmlspecialchars(t('asset-management.settings.type_icon_hint')); ?></div>
+                </div>
+                <?php /* Discussion #521: the {TYPE} code in generated asset tags. Asset TYPES only. */ ?>
+                <div class="form-group" id="itemTagCodeRow" style="display:none;">
+                    <label for="itemTagCode"><?php echo htmlspecialchars(t('asset-management.settings.type_tag_code')); ?></label>
+                    <input type="text" id="itemTagCode" maxlength="10" autocomplete="off" spellcheck="false" style="font-family:monospace; text-transform:uppercase; max-width:160px;">
+                    <div class="form-hint"><?php echo htmlspecialchars(t('asset-management.settings.type_tag_code_hint')); ?></div>
                 </div>
                 <?php /* GH #201: the CMDB class "Create linked CI" makes for this type. Asset TYPES
                          only. Mapping it never creates a CI by itself. */ ?>
@@ -2884,6 +2901,13 @@ $translationNamespaces = ['common', 'asset-management'];
 
         // GH #201: the CMDB class dropdown, filled from the active classes get_asset_types.php sent.
         let cmdbClassesForTypes = [];
+        // Discussion #521: the tag code row, asset types only.
+        function tagCodeSetup(type, code) {
+            const row = document.getElementById('itemTagCodeRow');
+            if (!row) return;
+            row.style.display = type === 'asset-type' ? '' : 'none';
+            document.getElementById('itemTagCode').value = type === 'asset-type' ? (code || '') : '';
+        }
         function cmdbClassSetup(type, classId) {
             const row = document.getElementById('itemCmdbRow');
             if (!row) return;
@@ -2910,6 +2934,7 @@ $translationNamespaces = ['common', 'asset-management'];
             atlSetup(type, null);
             expSetup(type, null);   // GH #404
             cmdbClassSetup(type, null);
+            tagCodeSetup(type, '');
             leaseKindSetup(type, null);
             retiredTickSetup(type, null);
             document.getElementById('editModal').classList.add('active');
@@ -2931,6 +2956,7 @@ $translationNamespaces = ['common', 'asset-management'];
             atlSetup(type, item.layout || null);
             expSetup(type, item);   // GH #404
             cmdbClassSetup(type, item.cmdb_class_id || null);
+            tagCodeSetup(type, item.tag_code || '');
             leaseKindSetup(type, item);
             retiredTickSetup(type, item);
             document.getElementById('editModal').classList.add('active');
@@ -2982,6 +3008,7 @@ $translationNamespaces = ['common', 'asset-management'];
                 payload.layout = atlCollect();
                 if (document.getElementById('itemExpectedRow')) payload.expected = expCollect();   // GH #404
                 payload.cmdb_class_id = document.getElementById('itemCmdbClass').value || null;
+                payload.tag_code = document.getElementById('itemTagCode').value.trim().toUpperCase();   // discussion #521
             }
             if (type === 'asset-status') {
                 payload.is_retired = document.getElementById('itemRetired').checked ? 1 : 0;
@@ -3035,6 +3062,7 @@ $translationNamespaces = ['common', 'asset-management'];
                     document.getElementById('tagNextNumber').value = s.next_number || 1;
                     document.getElementById('tagNextNumber').min = s.next_number || 1;
                     document.getElementById('tagScope').value = s.scope || 'per_company';
+                    document.getElementById('tagReset').value = s.reset || 'never';
                     showTagPreview(s.examples || [], []);
                 }
             } catch (err) {
@@ -3082,6 +3110,7 @@ $translationNamespaces = ['common', 'asset-management'];
                         enabled: document.getElementById('tagAutogenEnabled').checked,
                         format: document.getElementById('tagFormat').value.trim(),
                         scope: document.getElementById('tagScope').value,
+                        reset: document.getElementById('tagReset').value,
                         next_number: parseInt(document.getElementById('tagNextNumber').value, 10) || 1
                     })
                 });

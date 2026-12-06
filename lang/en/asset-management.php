@@ -1341,6 +1341,8 @@ return [
         'type_cmdb_class'      => 'CMDB class',
         'type_cmdb_class_none' => 'None - no Create linked CI',
         'type_cmdb_class_hint' => 'Assets of this type offer Create linked CI, which makes a configuration item of this class and links it. Choosing a class never creates anything by itself, and changes nothing on existing assets.',
+        'type_tag_code'      => 'Tag code',
+        'type_tag_code_hint' => 'Used for {TYPE} in generated asset tags (Asset tags settings), e.g. PC or SVR - letters and numbers, up to 10. Give two types the same code (Laptop and Desktop both PC) and they share one run of numbers. Blank: the first three letters of the name.',
 
         'tab_locations'        => 'Locations',
         'tab_suppliers'        => 'Suppliers',
@@ -1751,6 +1753,13 @@ return [
         'asset_tags_scope_per_company' => 'Separately for each company',
         'asset_tags_scope_global'     => 'Once across all companies',
         'asset_tags_scope_hint'       => 'Applies to every company. Tags only have to be unique within a company, so counting separately is usual.',
+        // Discussion #521.
+        'asset_tags_scope_per_type'   => 'Each asset type counts on its own',
+        'asset_tags_reset_label'      => 'Restart the count',
+        'asset_tags_reset_never'      => 'Never',
+        'asset_tags_reset_yearly'     => 'Every year',
+        'asset_tags_reset_hint'       => 'Every year: the count starts again from the beginning each new year - PC270001 after PC260036. Pair it with {YY} or {YYYY} in the format so tags from different years never clash.',
+        'asset_tags_format_type_hint' => '{TYPE} is the asset type code (Asset types -> Tag code, e.g. PC for Computers). With {TYPE} in the format, an asset with no type yet waits for its tag and gets it as soon as it has a type - for example when Intune sets it.',
         'asset_tags_preview_label'    => 'The next tags will be',
         'asset_tags_saved'            => 'Asset tag settings saved.',
         'tab_asset_labels'            => 'Asset labels & QR',

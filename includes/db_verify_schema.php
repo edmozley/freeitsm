@@ -2252,6 +2252,7 @@ return [
     'asset_types' => [
         'id'                => 'INT NOT NULL AUTO_INCREMENT',
         'name'              => 'VARCHAR(100) NOT NULL',
+        'tag_code'          => 'VARCHAR(10) NULL',   // discussion #521: {TYPE} in generated asset tags
         'description'       => 'VARCHAR(255) NULL',
         'is_active'         => 'TINYINT(1) NOT NULL DEFAULT 1',
         'display_order'     => 'INT NOT NULL DEFAULT 0',

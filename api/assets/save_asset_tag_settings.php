@@ -50,7 +50,8 @@ try {
     $enabled = !empty($data['enabled']) ? '1' : '0';
     $format  = trim((string)($data['format'] ?? AssetTagsService::DEFAULTS['asset_tag_format']));
     $start   = max(1, (int)($data['start'] ?? 1));
-    $scope   = ($data['scope'] ?? 'per_company') === 'global' ? 'global' : 'per_company';
+    $scope   = in_array($data['scope'] ?? '', ['global', 'per_type'], true) ? $data['scope'] : 'per_company';
+    $reset   = ($data['reset'] ?? 'never') === 'yearly' ? 'yearly' : 'never';   // discussion #521
 
     $problems = AssetTagsService::validateFormat($format);
     if ($problems) {
@@ -81,6 +82,11 @@ try {
          VALUES ('asset_tag_scope', ?, UTC_TIMESTAMP())
          ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), updated_datetime = UTC_TIMESTAMP()"
     )->execute([$scope]);
+    $conn->prepare(
+        "INSERT INTO system_settings (setting_key, setting_value, updated_datetime)
+         VALUES ('asset_tag_reset', ?, UTC_TIMESTAMP())
+         ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value), updated_datetime = UTC_TIMESTAMP()"
+    )->execute([$reset]);
     AssetTagsService::forget();
 
     if (isset($data['next_number']) && $data['next_number'] !== '') {
@@ -96,6 +102,7 @@ try {
             'format'      => $cfg['asset_tag_format'],
             'start'       => (int)$cfg['asset_tag_start'],
             'scope'       => $cfg['asset_tag_scope'],
+            'reset'       => $cfg['asset_tag_reset'],
             'next_number' => $next,
             'examples'    => AssetTagsService::preview($cfg, $next),
         ],

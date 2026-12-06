@@ -47,7 +47,8 @@ ok('the default is AST-{#####}', AssetTagsService::DEFAULTS['asset_tag_format'] 
 ok('...and auto-generation is OFF until switched on', AssetTagsService::DEFAULTS['asset_tag_autogen_enabled'] === '0');
 ok('a format needs a number', (bool)AssetTagsService::validateFormat('AST-'));
 ok('...exactly one', (bool)AssetTagsService::validateFormat('{###}-{###}'));
-ok('{TYPE} is a ticket token, not an asset one', (bool)AssetTagsService::validateFormat('{TYPE}-{####}'));
+ok('{TYPE} is the asset type code (discussion #521) - accepted', AssetTagsService::validateFormat('{TYPE}-{####}') === []);
+ok('...and the preview shows it as PC', AssetTagsService::preview(['asset_tag_format' => '{TYPE}{###}'], 4, 1) === ['PC004']);
 ok('spaces are refused', (bool)AssetTagsService::validateFormat('AST {####}'));
 ok('POSITIVE CONTROL: {COMPANY}-LT-{YY}{####} is fine', AssetTagsService::validateFormat('{COMPANY}-LT-{YY}{####}') === []);
 ok('the preview fills in {COMPANY} with a stand-in', AssetTagsService::preview(['asset_tag_format' => '{COMPANY}-{###}'], 7, 1) === ['ACME-007']);
@@ -115,6 +116,38 @@ try {
     $d = AssetsService::createDiscoveredAsset($conn, $ctx, ['hostname' => 'ZZTAG-AGENT'], null, 'the test');
     $dt = (string)$conn->query("SELECT asset_tag FROM assets WHERE id = $d")->fetchColumn();
     ok('an agent-found asset gets the next tag too', preg_match('/^ZZTAG-\d{4,}$/', $dt) === 1, $dt);
+
+    echo "
+Asset types in the tag, counted per type, restarting each year (discussion #521)
+";
+    $type = function (string $name, ?string $code) use ($conn): int {
+        $conn->prepare("INSERT INTO asset_types (name, tag_code, is_active) VALUES (?, ?, 1)")->execute([$name, $code]);
+        return (int)$conn->lastInsertId();
+    };
+    $laptop = $type('ZZTAG Laptop', 'ZPC'); $desktop = $type('ZZTAG Desktop', 'ZPC'); $server = $type('ZZTAG Server', 'ZSVR'); $printer = $type('Zprinter', null);
+    $byType = ['asset_tag_format' => '{TYPE}{YY}{####}', 'asset_tag_scope' => 'per_type', 'asset_tag_reset' => 'yearly'] + $on;
+    AssetTagsService::withSettings($byType);
+    $createT = fn(string $host, ?int $typeId, ?string $typed = null) => AssetTagsService::createWithTag($conn, null, $typed, function (?string $tag) use ($conn, $host, $typeId): int {
+        $conn->prepare("INSERT INTO assets (hostname, asset_tag, asset_type_id, first_seen) VALUES (?, ?, ?, UTC_TIMESTAMP())")->execute([$host, $tag, $typeId]);
+        return (int)$conn->lastInsertId();
+    }, $typeId);
+    $yy = gmdate('y');
+    ok('the type code and the year go in the tag', ($a = $createT('ZZTAG-L1', $laptop)['tag']) === "ZPC{$yy}0001", (string)$a);
+    ok('two types with the same code share one run of numbers', ($a = $createT('ZZTAG-D1', $desktop)['tag']) === "ZPC{$yy}0002", (string)$a);
+    ok('another code counts on its own', ($a = $createT('ZZTAG-S1', $server)['tag']) === "ZSVR{$yy}0001", (string)$a);
+    ok('a type without a code uses the first three letters of its name', ($a = $createT('ZZTAG-P1', $printer)['tag']) === "ZPR{$yy}0001", (string)$a);
+    ok('the counter key has the code and the year (a new year = a new counter)', AssetTagsService::counterKey($conn, $byType, null, $laptop) === 'asset:co0:tyZPC:' . gmdate('Y'));
+    ok('POSITIVE CONTROL: with the defaults the key is what it always was', AssetTagsService::counterKey($conn, $on, null, $laptop) === 'asset:co0');
+    $createT('ZZTAG-L2', $laptop, "ZPC{$yy}0500");
+    ok('a typed tag of that shape winds the counter for THAT type', ($a = $createT('ZZTAG-L3', $laptop)['tag']) === "ZPC{$yy}0501" && $createT('ZZTAG-S2', $server)['tag'] === "ZSVR{$yy}0002", (string)$a);
+    $w = $createT('ZZTAG-WAIT', null);
+    ok('no type yet: the asset waits for its tag (never an X tag)', $w['tag'] === null);
+    AssetsService::updateFields($conn, $ctx, $w['id'], ['asset_type_id' => $server]);
+    $wt = (string)$conn->query("SELECT asset_tag FROM assets WHERE id = {$w['id']}")->fetchColumn();
+    ok('...and gets one the moment it has a type', $wt === "ZSVR{$yy}0003", $wt);
+    ok('...recorded in its history', (int)$conn->query("SELECT COUNT(*) FROM asset_history WHERE asset_id = {$w['id']} AND field_name = 'Asset tag' AND new_value = '$wt'")->fetchColumn() === 1);
+    AssetsService::updateFields($conn, $ctx, $w['id'], ['asset_type_id' => $laptop]);
+    ok('a later type change never re-tags it', (string)$conn->query("SELECT asset_tag FROM assets WHERE id = {$w['id']}")->fetchColumn() === $wt);
 } catch (Throwable $e) {
     ok('the run completed', false, get_class($e) . ': ' . $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine());
 } finally {

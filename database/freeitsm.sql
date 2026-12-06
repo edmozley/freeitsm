@@ -3659,6 +3659,9 @@ CREATE TABLE IF NOT EXISTS `ticket_rota_entries` (
 CREATE TABLE IF NOT EXISTS `asset_types` (
     `id`                INT NOT NULL AUTO_INCREMENT,
     `name`              VARCHAR(100) NOT NULL,
+    -- Discussion #521: the {TYPE} code in generated asset tags (PC, SVR). NULL = the first
+    -- three letters of the name. Types may share a code - then they share a counter.
+    `tag_code`          VARCHAR(10) NULL,
     `description`       VARCHAR(255) NULL,
     `is_active`         TINYINT(1) NOT NULL DEFAULT 1,
     `display_order`     INT NOT NULL DEFAULT 0,

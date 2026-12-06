@@ -80,7 +80,19 @@ try {
         }
     }
 
+    // Discussion #521: each type's tag code, read on its own like the class (before Database Verification there is none).
+    $tagCodes = [];
+    if ($rows) {
+        try {
+            $in = implode(',', array_map('intval', array_column($rows, 'id')));
+            $tagCodes = $conn->query("SELECT id, tag_code FROM asset_types WHERE id IN ($in) AND tag_code IS NOT NULL")->fetchAll(PDO::FETCH_KEY_PAIR);
+        } catch (PDOException $e) {
+            $tagCodes = [];
+        }
+    }
+
     foreach ($rows as &$r) {
+        $r['tag_code'] = $tagCodes[$r['id']] ?? null;
         $r['cmdb_class_id'] = isset($classOf[$r['id']]) ? (int)$classOf[$r['id']] : null;
         $r['layout']    = $layouts[(int)$r['id']] ?? AssetTypeLayout::defaults();
         $r['expected']  = $expected[(int)$r['id']] ?? [];

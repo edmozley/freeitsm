@@ -49,6 +49,7 @@ try {
             'format'      => $cfg['asset_tag_format'],
             'start'       => (int)$cfg['asset_tag_start'],
             'scope'       => $cfg['asset_tag_scope'],
+            'reset'       => $cfg['asset_tag_reset'],
             'next_number' => $next,
             'examples'    => AssetTagsService::preview($cfg, $next),
         ],
