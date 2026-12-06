@@ -165,9 +165,18 @@
             background: #e3f2fd;
             color: #1565c0;
         }
-            .card-list { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; padding: 8px 0; }
-        .card-list label { display: flex; align-items: center; gap: 6px; font-weight: normal; font-size: 13px; margin: 0; }
+            /* Card toggles: a switch, then the name, left-aligned in two columns. The page's
+           general ".form-group input" rule (full width, padding, border) must not reach them. */
+        .card-list { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 24px; padding: 6px 0 4px; }
         .card-list .empty { grid-column: 1 / -1; color: #888; font-size: 12px; }
+        .form-group .card-list label.card-toggle { display: flex; align-items: center; gap: 10px; margin: 0; font-weight: normal; font-size: 13px; color: #333; cursor: pointer; }
+        .form-group .card-list input.card-input { position: absolute; opacity: 0; width: 1px; height: 1px; padding: 0; margin: 0; border: 0; pointer-events: none; }
+        .card-switch { position: relative; flex: 0 0 34px; width: 34px; height: 20px; border-radius: 10px; background: #c8c8c8; transition: background .15s; }
+        .card-switch::after { content: ''; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgba(0,0,0,.25); transition: transform .15s; }
+        .card-input:checked + .card-switch { background: #0078d4; }
+        .card-input:checked + .card-switch::after { transform: translateX(14px); }
+        .card-input:focus-visible + .card-switch { outline: 2px solid #0078d4; outline-offset: 2px; }
+        .card-name { line-height: 1.3; }
     </style>
 </head>
 <body>
@@ -204,7 +213,7 @@
             <div class="form-group">
                 <label>Cards</label>
                 <div id="cardList" class="card-list"></div>
-                <div class="hint">Untick a card to leave it out of the popup. The list comes from your FreeITSM, so new cards appear here by themselves. Changes are saved straight away.</div>
+                <div class="hint">Switch a card off to leave it out of the popup. The list comes from your FreeITSM, so new cards appear here by themselves. Changes are saved straight away.</div>
             </div>
 
             <div class="form-group">

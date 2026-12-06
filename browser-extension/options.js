@@ -175,12 +175,19 @@ async function renderCardList() {
     }
     cards.forEach(c => {
         const label = document.createElement('label');
+        label.className = 'card-toggle';
         const input = document.createElement('input');
         input.type = 'checkbox';
+        input.className = 'card-input';
+        input.setAttribute('role', 'switch');
         input.dataset.card = c.id;
         input.checked = !hiddenCards.includes(c.id);
-        label.appendChild(input);
-        label.appendChild(document.createTextNode(' ' + c.title));
+        const sw = document.createElement('span');
+        sw.className = 'card-switch';
+        const name = document.createElement('span');
+        name.className = 'card-name';
+        name.textContent = c.title;
+        label.append(input, sw, name);
         box.appendChild(label);
     });
 }
