@@ -330,3 +330,7 @@ body { display: flex; flex-direction: column; height: 590px; }
 .sc-line.blue::before { background: #0078d4; }
 .sc-time { color: #888; font-size: 11px; white-space: nowrap; }
 .sc-empty { padding: 24px 16px; text-align: center; color: #888; font-size: 12px; }
+
+.about-publisher { margin-top: 6px; padding-top: 6px; border-top: 1px solid #eee; color: #888; font-size: 11px; }
+.about-publisher a { color: #0078d4; text-decoration: none; }
+.about-publisher a:hover { text-decoration: underline; }

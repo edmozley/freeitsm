@@ -151,7 +151,9 @@ function toggleAbout() {
         ['Showing', scopes[a.scope || d.scope] || '-'],
         ['Talk', a.talk ? 'On for you' : 'Not switched on for you'],
     ];
-    box.innerHTML = '<dl>' + rows.map(r => '<dt>' + escapeHtml(r[0]) + '</dt><dd>' + escapeHtml(r[1]) + '</dd>').join('') + '</dl>';
+    box.innerHTML = '<dl>' + rows.map(r => '<dt>' + escapeHtml(r[0]) + '</dt><dd>' + escapeHtml(r[1]) + '</dd>').join('') + '</dl>'
+        + '<div class="about-publisher">Published by FreeITSM Services Ltd &middot; <a href="#" id="aboutSite">freeitsm.co.uk</a></div>';
+    document.getElementById('aboutSite').addEventListener('click', (e) => { e.preventDefault(); chrome.tabs.create({ url: 'https://freeitsm.co.uk/' }); });
     box.style.display = '';
     btn.classList.add('active');
 }
