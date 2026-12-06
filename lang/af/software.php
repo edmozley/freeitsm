@@ -273,7 +273,7 @@ return [
         'heading' => 'API-sleutels',
         'label_input' => 'Etiket (opsioneel)',
         'generate' => 'Genereer',
-        'intro_line1' => 'API-sleutels staaf versoeke aan eksterne API\'s (sagteware-inventaris, toestelbestuurder, Watchtower-uitbreiding).',
+        'intro_line1' => 'API-sleutels staaf die inventarisagente (sagteware-inventaris, toestelbestuurder, stelselinligting). Die Watchtower-blaaieruitbreiding gebruik hulle nie meer nie: elke persoon koppel hul eie - sien Stelsel -> Blaaieruitbreiding.',
         'intro_line2' => 'Kliënte stuur die sleutel in die {header}-kopskrif. Elke sleutel is gekoppel aan die ontleder wat dit geskep het.',
         'banner_new' => 'Nuwe API-sleutel gegenereer. Kopieer dit nou — dit sal nie weer volledig gewys word nie.',
         'banner_copy' => 'Kopieer na knipbord',

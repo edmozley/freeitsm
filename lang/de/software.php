@@ -273,7 +273,7 @@ return [
         'heading' => 'API-Schlüssel',
         'label_input' => 'Bezeichnung (optional)',
         'generate' => 'Erstellen',
-        'intro_line1' => 'API-Schlüssel authentifizieren Anfragen an externe APIs (Software-Inventar, Geräte-Manager, Watchtower-Erweiterung).',
+        'intro_line1' => 'API-Schlüssel authentifizieren die Inventar-Agenten (Software-Inventar, Geräte-Manager, Systeminformationen). Die Watchtower-Browsererweiterung verwendet sie nicht mehr: Jede Person verbindet ihre eigene - siehe System -> Browsererweiterung.',
         'intro_line2' => 'Clients senden den Schlüssel im {header}-Header. Jeder Schlüssel ist an den Agenten gebunden, der ihn erstellt hat.',
         'banner_new' => 'Neuer API-Schlüssel erstellt. Kopieren Sie ihn jetzt — er wird nicht erneut vollständig angezeigt.',
         'banner_copy' => 'In die Zwischenablage kopieren',

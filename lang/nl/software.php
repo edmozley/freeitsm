@@ -273,7 +273,7 @@ return [
         'heading' => 'API-sleutels',
         'label_input' => 'Label (optioneel)',
         'generate' => 'Genereren',
-        'intro_line1' => 'API-sleutels authenticeren verzoeken aan externe API\'s (software-inventaris, apparaatbeheer, Watchtower-extensie).',
+        'intro_line1' => 'API-sleutels authenticeren de inventarisagents (software-inventaris, apparaatbeheer, systeeminformatie). De Watchtower-browserextensie gebruikt ze niet meer: ieder koppelt zijn eigen - zie Systeem -> Browserextensie.',
         'intro_line2' => 'Clients sturen de sleutel mee in de {header}-header. Elke sleutel is gekoppeld aan de analist die deze heeft aangemaakt.',
         'banner_new' => 'Nieuwe API-sleutel gegenereerd. Kopieer deze nu — hij wordt niet meer volledig getoond.',
         'banner_copy' => 'Naar klembord kopiëren',

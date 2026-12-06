@@ -273,7 +273,7 @@ return [
         'heading' => 'Kunci API',
         'label_input' => 'Label (pilihan)',
         'generate' => 'Jana',
-        'intro_line1' => 'Kunci API mengesahkan permintaan kepada API luaran (inventori perisian, pengurus peranti, sambungan Watchtower).',
+        'intro_line1' => 'Kunci API mengesahkan ejen inventori (inventori perisian, pengurus peranti, maklumat sistem). Sambungan pelayar Watchtower tidak lagi menggunakannya: setiap orang menyambungkan sambungan mereka sendiri - lihat Sistem -> Sambungan pelayar.',
         'intro_line2' => 'Klien menghantar kunci dalam pengepala {header}. Setiap kunci diikat kepada penganalisis yang menciptanya.',
         'banner_new' => 'Kunci API baharu dijana. Salin sekarang — ia tidak akan dipaparkan sepenuhnya lagi.',
         'banner_copy' => 'Salin ke papan keratan',

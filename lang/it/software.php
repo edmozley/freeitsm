@@ -273,7 +273,7 @@ return [
         'heading' => 'API key',
         'label_input' => 'Etichetta (opzionale)',
         'generate' => 'Genera',
-        'intro_line1' => 'Le API key autenticano le richieste alle API esterne (inventario software, gestione dispositivi, estensione Watchtower).',
+        'intro_line1' => 'Le API key autenticano gli agenti di inventario (inventario software, gestione dispositivi, informazioni di sistema). L\'estensione del browser Watchtower non le usa più: ogni persona collega la propria - vedi Sistema -> Estensione del browser.',
         'intro_line2' => 'I client inviano la chiave nell\'header {header}. Ogni chiave è associata all\'analista che l\'ha creata.',
         'banner_new' => 'Nuova API key generata. Copiala ora: non verrà più mostrata per intero.',
         'banner_copy' => 'Copia negli appunti',

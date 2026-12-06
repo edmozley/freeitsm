@@ -273,7 +273,7 @@ return [
         'heading' => 'Klucze API',
         'label_input' => 'Etykieta (opcjonalnie)',
         'generate' => 'Generuj',
-        'intro_line1' => 'Klucze API uwierzytelniają żądania do zewnętrznych API (spis oprogramowania, menedżer urządzeń, rozszerzenie Watchtower).',
+        'intro_line1' => 'Klucze API uwierzytelniają agentów inwentaryzacji (spis oprogramowania, menedżer urządzeń, informacje o systemie). Rozszerzenie przeglądarki Watchtower już ich nie używa: każda osoba łączy własne - zobacz System -> Rozszerzenie przeglądarki.',
         'intro_line2' => 'Klienci wysyłają klucz w nagłówku {header}. Każdy klucz jest przypisany do analityka, który go utworzył.',
         'banner_new' => 'Wygenerowano nowy klucz API. Skopiuj go teraz — nie zostanie ponownie pokazany w całości.',
         'banner_copy' => 'Kopiuj do schowka',

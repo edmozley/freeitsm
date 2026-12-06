@@ -273,7 +273,7 @@ return [
         'heading' => 'Chaves de API',
         'label_input' => 'Rótulo (opcional)',
         'generate' => 'Gerar',
-        'intro_line1' => 'As chaves de API autenticam requisições a APIs externas (inventário de software, gerenciador de dispositivos, extensão Watchtower).',
+        'intro_line1' => 'As chaves de API autenticam os agentes de inventário (inventário de software, gerenciador de dispositivos, informações do sistema). A extensão de navegador Watchtower não as usa mais: cada pessoa conecta a sua - veja Sistema -> Extensão do navegador.',
         'intro_line2' => 'Os clientes enviam a chave no cabeçalho {header}. Cada chave fica vinculada ao analista que a criou.',
         'banner_new' => 'Nova chave de API gerada. Copie-a agora — ela não será exibida por completo novamente.',
         'banner_copy' => 'Copiar para a área de transferência',

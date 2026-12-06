@@ -273,7 +273,7 @@ return [
         'heading' => 'API key',
         'label_input' => 'Label (opsional)',
         'generate' => 'Hasilkan',
-        'intro_line1' => 'API key mengautentikasi permintaan ke API eksternal (inventaris perangkat lunak, pengelola perangkat, ekstensi Watchtower).',
+        'intro_line1' => 'API key mengautentikasi agen inventaris (inventaris perangkat lunak, pengelola perangkat, info sistem). Ekstensi browser Watchtower tidak lagi menggunakannya: setiap orang menghubungkan miliknya sendiri - lihat Sistem -> Ekstensi browser.',
         'intro_line2' => 'Klien mengirim kunci di header {header}. Setiap kunci terikat pada analis yang membuatnya.',
         'banner_new' => 'API key baru telah dihasilkan. Salin sekarang — kunci tidak akan ditampilkan secara penuh lagi.',
         'banner_copy' => 'Salin ke papan klip',

@@ -273,7 +273,7 @@ return [
         'heading' => 'Clés API',
         'label_input' => 'Libellé (facultatif)',
         'generate' => 'Générer',
-        'intro_line1' => 'Les clés API authentifient les requêtes vers les API externes (inventaire logiciel, gestionnaire d\'appareils, extension Watchtower).',
+        'intro_line1' => 'Les clés API authentifient les agents d\'inventaire (inventaire logiciel, gestionnaire d\'appareils, informations système). L\'extension de navigateur Watchtower ne les utilise plus : chaque personne connecte la sienne - voir Système -> Extension de navigateur.',
         'intro_line2' => 'Les clients envoient la clé dans l\'en-tête {header}. Chaque clé est liée à l\'analyste qui l\'a créée.',
         'banner_new' => 'Nouvelle clé API générée. Copiez-la maintenant — elle ne sera plus affichée en entier.',
         'banner_copy' => 'Copier dans le presse-papiers',

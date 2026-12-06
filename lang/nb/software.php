@@ -273,7 +273,7 @@ return [
         'heading' => 'API-nøkler',
         'label_input' => 'Etikett (valgfritt)',
         'generate' => 'Generer',
-        'intro_line1' => 'API-nøkler autentiserer forespørsler til eksterne API-er (programvareinventar, enhetsbehandler, Watchtower-utvidelsen).',
+        'intro_line1' => 'API-nøkler autentiserer inventaragentene (programvareinventar, enhetsbehandler, systeminformasjon). Watchtower-nettleserutvidelsen bruker dem ikke lenger: hver person kobler til sin egen - se System -> Nettleserutvidelse.',
         'intro_line2' => 'Klienter sender nøkkelen i {header}-headeren. Hver nøkkel er knyttet til analytikeren som opprettet den.',
         'banner_new' => 'Ny API-nøkkel generert. Kopier den nå — den vises ikke i sin helhet igjen.',
         'banner_copy' => 'Kopier til utklippstavlen',

@@ -273,7 +273,7 @@ return [
         'heading' => 'API-nøgler',
         'label_input' => 'Label (valgfrit)',
         'generate' => 'Generér',
-        'intro_line1' => 'API-nøgler godkender forespørgsler til eksterne API\'er (softwareoversigt, enhedshåndtering, Vagttårn-udvidelsen).',
+        'intro_line1' => 'API-nøgler godkender inventaragenterne (softwareoversigt, enhedshåndtering, systeminfo). Watchtower-browserudvidelsen bruger dem ikke længere: hver person forbinder sin egen - se System -> Browserudvidelse.',
         'intro_line2' => 'Klienter sender nøglen i {header}-headeren. Hver nøgle er bundet til den medarbejder, der oprettede den.',
         'banner_new' => 'Ny API-nøgle genereret. Kopiér den nu — den vises ikke i sin fulde længde igen.',
         'banner_copy' => 'Kopiér til udklipsholder',
