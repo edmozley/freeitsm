@@ -179,6 +179,34 @@ function mcpTools(): array
             'schema' => ['type' => 'object', 'properties' => ['days' => ['type' => 'integer', 'description' => 'How far ahead (default 14, max 90).']], 'required' => []],
             'module' => 'projects', 'company_safe' => true, 'capability' => null, 'handler' => 'mcpToolProjectDates',
         ],
+        // MCP expansion Wave 1 - Tasks (wiki MCP-Expansion-Design). Each handler asks
+        // TasksService, the same reads the Tasks screens use; this file only shapes words.
+        'my_tasks' => [
+            'description' => 'The open tasks the person is working on - assigned to them or where they are a collaborator - soonest due first, with status, priority and due date. '
+                           . 'Use it for "what tasks have I got", "what am I working on", "what is on my plate".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'include_team' => ['type' => 'boolean', 'description' => 'Also tasks assigned to the person\'s teams (default false).'],
+                'limit'        => ['type' => 'integer', 'description' => 'How many to list (default 10, max 30); the count covers them all.'],
+            ], 'required' => []],
+            'module' => 'tasks', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolMyTasks',
+        ],
+        'tasks_due' => [
+            'description' => 'Open tasks that are overdue or due soon - the person\'s own, their teams\', or every task they may see. '
+                           . 'Use it for "what tasks are overdue", "what is due this week", "is my team behind".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'days' => ['type' => 'integer', 'description' => 'Due within this many days from today, overdue included (default 7, max 90). 0 = overdue and due today only.'],
+                'who'  => ['type' => 'string', 'enum' => ['mine', 'team', 'any'], 'description' => 'Whose tasks: mine (default), team, or any task the person may see.'],
+            ], 'required' => []],
+            'module' => 'tasks', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolTasksDue',
+        ],
+        'task_summary' => [
+            'description' => 'One task in full: status, priority, dates, who it is assigned to, its description, subtasks done and outstanding, collaborators, project and stage, and its latest history. '
+                           . 'Use it for "tell me about task 512" (find its number with my_tasks or tasks_due first if the person names it by title).',
+            'schema' => ['type' => 'object', 'properties' => [
+                'task' => ['type' => 'integer', 'description' => 'The task number.'],
+            ], 'required' => ['task']],
+            'module' => 'tasks', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolTaskSummary',
+        ],
     ];
     return $tools;
 }
@@ -801,4 +829,105 @@ function mcpArticleText(string $html): string
     $text = preg_replace('/[ \t]+/u', ' ', $text);
     $text = trim(preg_replace('/\n\s*\n\s*\n+/u', "\n\n", preg_replace('/ *\n */u', "\n", $text)));
     return mb_strlen($text) > 6000 ? mb_substr($text, 0, 6000) . "\n[... the rest is in the article]" : $text;
+}
+
+// ── Tasks (MCP expansion Wave 1) ──────────────────────────────────────────────
+// TRAP: no SQL here. The reading is TasksService::listFor() / summaryFor(), shared
+// with the Tasks screens, and the reader carries the key's narrowed companies - so
+// the tool, the board and the REST API cannot disagree about who sees a task.
+
+/** The reader a task tool asks as: the key's analyst, narrowed to the key's companies. */
+function mcpTaskReader(int $analystId, array $apiKey): array
+{
+    require_once __DIR__ . '/../services/tasks.php';
+    return ['analyst_id' => $analystId, 'company_scope' => $apiKey['company_scope'] ?? null];
+}
+
+/** One task as a line: "#512 Renew the SSL certificate - In progress, High, due 8 Dec (2 days overdue), Jane Smith". */
+function mcpTaskLine(array $t, bool $withAssignee = false): string
+{
+    $bits = [$t['status'] ?? 'No status'];
+    if (!empty($t['priority'])) $bits[] = $t['priority'];
+    if (!empty($t['due_date'])) {
+        $days = (int)floor((strtotime($t['due_date']) - strtotime(gmdate('Y-m-d'))) / 86400);
+        $when = 'due ' . date('j M', strtotime($t['due_date']));
+        if ($days < 0) $when .= ' (' . (-$days) . ' day' . ($days === -1 ? '' : 's') . ' overdue)';
+        elseif ($days === 0) $when .= ' (today)';
+        $bits[] = $when;
+    }
+    if ($withAssignee) $bits[] = $t['assignee'] ?: ($t['team'] ? 'team ' . $t['team'] : 'unassigned');
+    $parent = !empty($t['parent_title']) ? ' (subtask of "' . $t['parent_title'] . '")' : '';
+    return '#' . (int)$t['id'] . ' ' . $t['title'] . $parent . ' - ' . implode(', ', $bits);
+}
+
+function mcpToolMyTasks(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    $reader = mcpTaskReader($analystId, $apiKey);
+    $limit  = max(1, min(30, (int)($args['limit'] ?? 10)));
+    $mine   = TasksService::listFor($conn, $reader, ['who' => 'mine', 'limit' => $limit]);
+    $out    = [$mine['total']
+        ? 'You have ' . $mine['total'] . ' open task' . ($mine['total'] === 1 ? '' : 's') . ($mine['total'] > count($mine['tasks']) ? ' (the first ' . count($mine['tasks']) . ' below)' : '') . ':'
+        : 'You have no open tasks assigned to you.'];
+    foreach ($mine['tasks'] as $t) $out[] = '- ' . mcpTaskLine($t);
+    if (!empty($args['include_team'])) {
+        $team = TasksService::listFor($conn, $reader, ['who' => 'team', 'limit' => $limit]);
+        $out[] = '';
+        $out[] = $team['total'] ? 'Your teams have ' . $team['total'] . ' open task' . ($team['total'] === 1 ? '' : 's') . ':' : 'Your teams have no open tasks.';
+        foreach ($team['tasks'] as $t) $out[] = '- ' . mcpTaskLine($t, true);
+    }
+    return implode("\n", $out);
+}
+
+function mcpToolTasksDue(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    $who  = in_array($args['who'] ?? 'mine', ['mine', 'team', 'any'], true) ? ($args['who'] ?? 'mine') : 'mine';
+    $days = max(0, min(90, (int)($args['days'] ?? 7)));
+    $res  = TasksService::listFor($conn, mcpTaskReader($analystId, $apiKey), ['who' => $who, 'days' => $days, 'limit' => 30]);
+    $whose = ['mine' => 'your', 'team' => 'your teams\'', 'any' => 'the'][$who];
+    if (!$res['total']) return 'None of ' . $whose . ' open tasks are overdue or due ' . ($days === 0 ? 'today' : 'in the next ' . $days . ' day' . ($days === 1 ? '' : 's')) . '.';
+    $overdue = count(array_filter($res['tasks'], fn($t) => $t['due_date'] < gmdate('Y-m-d')));
+    $out = [ucfirst($whose) . ' tasks overdue or due ' . ($days === 0 ? 'today' : 'within ' . $days . ' day' . ($days === 1 ? '' : 's')) . ': ' . $res['total']
+            . ($overdue ? ' (' . $overdue . ($res['total'] > count($res['tasks']) ? '+' : '') . ' overdue)' : '')
+            . ($res['total'] > count($res['tasks']) ? ' - the first ' . count($res['tasks']) . ' below.' : '.')];
+    foreach ($res['tasks'] as $t) $out[] = '- ' . mcpTaskLine($t, $who !== 'mine');
+    return implode("\n", $out);
+}
+
+function mcpToolTaskSummary(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    $id = (int)($args['task'] ?? 0);
+    if ($id <= 0) return 'Which task? Give its number.';
+    $t = TasksService::summaryFor($conn, mcpTaskReader($analystId, $apiKey), $id);
+    if (!$t) return 'There is no task #' . $id . ' that you can see.';
+    $out = [mcpTaskLine($t, true)];
+    if (!empty($t['start_date'])) $out[] = 'Starts ' . date('j M Y', strtotime($t['start_date'])) . '.';
+    if (!empty($t['project'])) $out[] = 'Project: ' . $t['project']['name'] . (!empty($t['project']['stage']) ? ', stage ' . $t['project']['stage'] : '') . '.';
+    if (!empty($t['ticket_id'])) $out[] = 'Linked to ticket ' . ($t['ticket_number'] ?: ('id ' . (int)$t['ticket_id'])) . '.';
+    if ($t['description_text'] !== '') {
+        // Task text can be copied from a form a customer filled in: cleaned and fenced
+        // as outsider text, like ticket text (includes/ai_untrusted.php).
+        require_once __DIR__ . '/../ai_untrusted.php';
+        $out[] = '';
+        $out[] = 'Description:';
+        $out[] = aiUntrustedWrap(mb_substr($t['description_text'], 0, 1500));
+    }
+    if ($t['subtasks']) {
+        $done = count(array_filter($t['subtasks'], fn($s) => !empty($s['done'])));
+        $out[] = '';
+        $out[] = 'Subtasks: ' . $done . ' of ' . count($t['subtasks']) . ' done.';
+        foreach ($t['subtasks'] as $s) $out[] = '- ' . (!empty($s['done']) ? '[done] ' : '[open] ') . '#' . (int)$s['id'] . ' ' . $s['title'] . (!empty($s['assignee']) ? ' (' . $s['assignee'] . ')' : '');
+    }
+    if ($t['collaborators']) {
+        $out[] = '';
+        $out[] = 'Collaborators: ' . implode(', ', array_map(fn($c) => $c['name'] . ($c['done'] ? ' (done)' : ''), $t['collaborators'])) . '.';
+    }
+    if ($t['history']) {
+        $out[] = '';
+        $out[] = 'Latest history:';
+        foreach ($t['history'] as $h) {
+            $change = ($h['from'] !== null || $h['to'] !== null) ? ': ' . ($h['from'] ?? '-') . ' -> ' . ($h['to'] ?? '-') : '';
+            $out[] = '- ' . ($h['at'] ? date('j M H:i', strtotime($h['at'])) : '') . ' ' . str_replace('_', ' ', (string)$h['type']) . $change . (!empty($h['who']) ? ' (' . $h['who'] . ')' : '');
+        }
+    }
+    return implode("\n", $out);
 }

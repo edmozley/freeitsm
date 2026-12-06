@@ -199,17 +199,9 @@ function apiRateLimit(PDO $conn, int $keyId, ?int $override): void {
  * @param ?array $keyScope  the company ids the key itself is limited to; null means no limit of its own
  */
 function apiEffectiveCompanyScope(PDO $conn, int $analystId, ?array $keyScope): ?array {
-    if (!isMultiTenant($conn)) {
-        return null;
-    }
-    $theirs = array_values(array_unique(array_map('intval', getAccessibleTenantIds($conn, $analystId))));
-    $all = array_map('intval', $conn->query("SELECT id FROM tenants")->fetchAll(PDO::FETCH_COLUMN));
-    $analystAll = !array_diff($all, $theirs);   // reaches every company (directly or through a team)
-    if ($keyScope === null) {
-        return $analystAll ? null : $theirs;
-    }
-    $keyScope = array_values(array_map('intval', $keyScope));
-    return $analystAll ? $keyScope : array_values(array_intersect($keyScope, $theirs));
+    // The one rule, shared with the service read functions (includes/tenancy.php).
+    require_once __DIR__ . '/../../../includes/tenancy.php';
+    return readerCompanyScope($conn, $analystId, $keyScope);
 }
 
 /**

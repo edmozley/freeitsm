@@ -42,7 +42,9 @@ try {
     // 🔒 Company scope. Framed as not-found so the existence of another company's
     // task is not confirmed. This gate also covers the comments and subtasks read
     // further down, since they are fetched by this task's id.
-    if (!analystCanAccessTask($conn, (int) $_SESSION['analyst_id'], $id)) {
+    // The same question task_summary (MCP, Talk) asks - one rule in the service (MCP expansion, Wave 1).
+    require_once '../../includes/services/tasks.php';
+    if (!TasksService::canRead($conn, ['analyst_id' => (int) $_SESSION['analyst_id'], 'company_scope' => null], (int) $id)) {
         echo json_encode(['success' => false, 'error' => 'Task not found']);
         exit;
     }
