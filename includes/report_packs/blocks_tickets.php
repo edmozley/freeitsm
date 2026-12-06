@@ -30,6 +30,10 @@ const RP_TICKET_DIMENSIONS = [
     'origin'     => ["COALESCE(o.name, 'Unknown')", 'LEFT JOIN ticket_origins o ON o.id = t.origin_id', null],
     'resolution' => ["COALESCE(rc.name, 'Not recorded')", 'LEFT JOIN ticket_resolution_codes rc ON rc.id = t.resolution_code_id', null],
     'first_time_fix' => ["CASE WHEN t.first_time_fix = 1 THEN 'Yes' WHEN t.first_time_fix = 0 THEN 'No' ELSE 'Not set' END", '', null],
+    // Discussion #382: the REQUESTER's department, as People holds it (typed, or brought in from
+    // Entra / AD / LDAP by the directory import) - not the service desk department the ticket
+    // is filed in ('department' above). "How many tickets did Accounting raise?"
+    'requester_department' => ["COALESCE(NULLIF(TRIM(ru.department), ''), 'Not recorded')", 'LEFT JOIN users ru ON ru.id = t.user_id', null],
 ];
 
 const RP_TICKET_LOOKUPS = 'LEFT JOIN ticket_statuses ts ON ts.id = t.status_id LEFT JOIN ticket_priorities tp ON tp.id = t.priority_id';
