@@ -162,6 +162,28 @@ try {
     require_once '../../includes/talk.php';
     $data['about'] = ['freeitsm_version' => defined('FREEITSM_VERSION') ? FREEITSM_VERSION : null, 'analyst' => (string)$nameSt->fetchColumn(), 'scope' => $scope,
                       'talk' => talkAllowed($conn, (int)$auth['analyst_id'])];
+    // The notification bell (the same NotificationsService read as the header's bell). Only
+    // for a PERSONAL key: an old shared key belongs to whoever made it, and their bell is
+    // theirs alone - never shown to everyone sharing the key. Read-only: nothing is marked read.
+    if ($auth['kind'] === 'personal') {
+        try {
+            require_once '../../includes/services/notifications.php';
+            $data['bell'] = [
+                'unread' => NotificationsService::unreadCount($conn, (int)$auth['analyst_id']),
+                'items'  => array_map(fn($n) => [
+                    'title'  => wtExtText((string)$n['title']),
+                    'body'   => mb_substr(wtExtText((string)($n['body'] ?? '')), 0, 240),
+                    'ref'    => (string)($n['entity_ref'] ?? ''),
+                    'link'   => $n['link'] ?: null,
+                    'when'   => $n['updated_datetime'] ?: $n['created_datetime'],
+                    'unread' => !$n['is_read'],
+                    'count'  => (int)$n['event_count'],
+                ], NotificationsService::listFor($conn, (int)$auth['analyst_id'], 20)),
+            ];
+        } catch (Throwable $e) {
+            error_log('[watchtower/get_dashboard_ext] bell: ' . $e->getMessage());
+        }
+    }
     $data['key_kind'] = $auth['kind'];
     $data['scope'] = $scope;
     if ($auth['until'] !== null) $data['legacy_key_until'] = $auth['until'];

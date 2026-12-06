@@ -136,6 +136,15 @@ try {
     ok('...links are paths, never another site', !preg_match('#"link":"(https?:|//|javascript:)#i', $flat));
     ok('the About panel: version, who, scope', !empty($r['json']['about']['freeitsm_version']) && ($r['json']['about']['analyst'] ?? '') === 'ZZ alice' && ($r['json']['about']['scope'] ?? '') === 'mine', $r['json']['about'] ?? null);
     ok('...Talk icon not offered when Talk is not on for them', ($r['json']['about']['talk'] ?? null) === false);
+    // The bell: the same read as the header's bell, for a personal key only.
+    $conn->prepare("INSERT INTO notifications (analyst_id, event_type, entity_type, entity_id, entity_ref, title, body, created_datetime, updated_datetime)
+                    VALUES (?, 'ticket.assigned', 'ticket', 999999, 'ZZ-REF', 'ZZ <b>bell</b> title', 'ZZ bell body', UTC_TIMESTAMP(), UTC_TIMESTAMP())")->execute([$alice]);
+    $b = $dash($key, '?scope=mine')['json']['bell'] ?? null;
+    ok('the bell: unread count and the item, as FreeITSM\'s bell has it', is_array($b) && (int)$b['unread'] >= 1 && ($b['items'][0]['title'] ?? '') === 'ZZ bell title' && !empty($b['items'][0]['unread']), $b);
+    ok('...its link a path into FreeITSM', ($b['items'][0]['link'] ?? '') === 'tickets/?ticket_id=999999', $b['items'][0] ?? null);
+    $conn->exec("UPDATE notifications SET read_datetime = UTC_TIMESTAMP() WHERE analyst_id = $alice");
+    ok('...read ones show as read and leave the count', ($dash($key, '?scope=mine')['json']['bell']['unread'] ?? -1) === 0);
+    ok('a shared key never shows a bell (it would be its maker\'s)', !array_key_exists('bell', $dash($sharedKey)['json'] ?? ['bell' => 1]) || $dash($sharedKey)['code'] !== 200);
     $talkWas = extSetting($conn, 'talk_enabled');
     try {
         extSetSetting($conn, 'talk_enabled', '1');
@@ -200,6 +209,7 @@ try {
     foreach ($made['analysts'] as $id) {
         $conn->prepare('DELETE FROM extension_keys WHERE analyst_id = ?')->execute([$id]);
         $conn->prepare('DELETE FROM user_preferences WHERE analyst_id = ?')->execute([$id]);
+        $conn->prepare('DELETE FROM notifications WHERE analyst_id = ?')->execute([$id]);
         $conn->prepare('DELETE FROM system_logs WHERE analyst_id = ? AND id > ?')->execute([$id, $logFrom]);
     }
     $conn->prepare("DELETE FROM system_logs WHERE log_type LIKE 'extension\\_%' AND id > ?")->execute([$logFrom]);

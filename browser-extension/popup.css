@@ -338,3 +338,21 @@ body { display: flex; flex-direction: column; height: 590px; }
 .about-rate { margin-top: 6px; color: #555; font-size: 12px; }
 .about-rate a { color: #0078d4; text-decoration: none; font-weight: 600; }
 .about-rate a:hover { text-decoration: underline; }
+
+/* The notification bell (FreeITSM 6.1+, personal connections) */
+.bell-btn { position: relative; }
+.bell-btn.active { background: rgba(255, 255, 255, 0.25); }
+.bell-count { position: absolute; top: -3px; right: -5px; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: #dc3545; color: #fff; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; }
+.bell-list { padding: 8px 10px; display: flex; flex-direction: column; gap: 6px; }
+.bell-head { display: flex; justify-content: space-between; align-items: baseline; padding: 2px 2px 4px; }
+.bell-head strong { font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; color: #555; }
+.bell-head span { font-size: 11px; color: #888; }
+.bell-item { background: #fff; border-radius: 8px; padding: 8px 10px; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08); border-left: 3px solid transparent; }
+.bell-item.unread { border-left-color: #0078d4; }
+.bell-item[data-link] { cursor: pointer; }
+.bell-item[data-link]:hover { background: #f4f8fd; }
+.bell-title { font-size: 12px; font-weight: 600; color: #333; line-height: 1.35; }
+.bell-item.unread .bell-title::before { content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #0078d4; margin-right: 6px; transform: translateY(-1px); }
+.bell-body { font-size: 12px; color: #555; margin-top: 2px; line-height: 1.4; }
+.bell-meta { font-size: 11px; color: #999; margin-top: 3px; }
+.bell-note { font-size: 11px; color: #888; text-align: center; padding: 4px 8px 8px; }

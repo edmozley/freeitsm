@@ -48,6 +48,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('openHelp').addEventListener('click', () => chrome.tabs.create({ url: HELP_URL }));
     document.getElementById('openAbout').addEventListener('click', toggleAbout);
     document.getElementById('openTalk').addEventListener('click', openTalk);
+    document.getElementById('bellBtn').addEventListener('click', toggleBell);
 
     // Every number, line and card title FreeITSM sent with a link opens it in a new tab.
     document.getElementById('content').addEventListener('click', (e) => {
@@ -120,7 +121,7 @@ const HELP_URL = 'https://github.com/edmozley/freeitsm/wiki/Browser-Extension';
 const STORES = {
     okhdbabgfimeikcmfcnkhdoncifpinjl: { name: 'the Chrome Web Store', url: 'https://chromewebstore.google.com/detail/okhdbabgfimeikcmfcnkhdoncifpinjl/reviews' },
 };
-const POPUP = { serverUrl: '', hidden: [], data: null };
+const POPUP = { serverUrl: '', hidden: [], data: null, bellOpen: false };
 
 /**
  * Opens a page of the user's FreeITSM in a new tab. Links come from the server as paths
@@ -142,6 +143,41 @@ function openInFreeITSM(path) {
 function openTalk() {
     if (!POPUP.serverUrl) return;
     chrome.windows.create({ url: POPUP.serverUrl + '/talk/', type: 'popup', width: 440, height: 720 });
+}
+
+/** A time as "5m ago", "3h ago" or a date, in the browser's own locale. Server times are UTC. */
+function agoText(utc) {
+    const d = new Date(String(utc || '').replace(' ', 'T') + 'Z');
+    if (isNaN(d)) return '';
+    const min = Math.floor((Date.now() - d) / 60000);
+    if (min < 1) return 'Just now';
+    if (min < 60) return min + 'm ago';
+    if (min < 24 * 60) return Math.floor(min / 60) + 'h ago';
+    return d.toLocaleDateString([], { day: 'numeric', month: 'short' });
+}
+
+/** The bell's list - what FreeITSM's own bell shows, newest first. Read-only. */
+function renderBell(bell) {
+    const items = bell.items || [];
+    let h = '<div class="bell-list"><div class="bell-head"><strong>Notifications</strong><span>' + (bell.unread ? escapeHtml(bell.unread + ' unread') : 'All read') + '</span></div>';
+    if (!items.length) h += '<div class="sc-empty">Nothing in your bell.</div>';
+    items.forEach(n => {
+        h += '<div class="bell-item' + (n.unread ? ' unread' : '') + '"' + (n.link ? ' data-link="' + escapeHtml(n.link) + '"' : '') + '>'
+            + '<div class="bell-title">' + escapeHtml(n.title) + (n.count > 1 ? ' <span class="bell-meta">(' + escapeHtml(n.count) + ')</span>' : '') + '</div>'
+            + (n.body ? '<div class="bell-body">' + escapeHtml(n.body) + '</div>' : '')
+            + '<div class="bell-meta">' + escapeHtml([n.ref, agoText(n.when)].filter(Boolean).join(' · ')) + '</div></div>';
+    });
+    return h + '<div class="bell-note">Mark them read from the bell in FreeITSM.</div></div>';
+}
+
+/** The bell button: swaps the cards for the notifications, and back. */
+function toggleBell() {
+    if (!POPUP.data || !POPUP.data.bell) return;
+    POPUP.bellOpen = !POPUP.bellOpen;
+    document.getElementById('bellBtn').classList.toggle('active', POPUP.bellOpen);
+    if (POPUP.bellOpen) document.getElementById('content').innerHTML = renderBell(POPUP.data.bell);
+    else renderDashboard(POPUP.data);
+    document.getElementById('content').scrollTop = 0;
 }
 
 /** About: this extension, the FreeITSM it talks to, who it is connected as and what it shows. */
@@ -198,6 +234,15 @@ function renderServerCards(cards) {
 function renderDashboard(data) {
     POPUP.data = data;
     document.getElementById('openTalk').style.display = data.about && data.about.talk ? '' : 'none';
+    // The bell: only for a personal connection on FreeITSM 6.1+ (the server sends it or not).
+    const bell = data.bell;
+    document.getElementById('bellBtn').style.display = bell ? '' : 'none';
+    const count = document.getElementById('bellCount');
+    count.style.display = bell && bell.unread > 0 ? '' : 'none';
+    count.textContent = bell && bell.unread > 99 ? '99+' : String(bell ? bell.unread : 0);
+    if (POPUP.bellOpen && bell) { document.getElementById('content').innerHTML = renderBell(bell); return; }
+    POPUP.bellOpen = false;
+    document.getElementById('bellBtn').classList.remove('active');
     // An old shared key from Software -> Settings: FreeITSM says the last day it works.
     const legacyNote = data.legacy_key_until
         ? `<div class="legacy-note">This shared key stops working on ${escapeHtml(data.legacy_key_until)}. Open the settings and click Connect to use your own.</div>`
