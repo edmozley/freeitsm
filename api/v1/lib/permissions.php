@@ -509,7 +509,7 @@ function apiV1PermissionCatalog(): array {
                 'ticket_messages' => 'MORE RISKY - read the warning. Also lets ticket_summary read the ticket\'s messages, customers\' emails included. Anyone who can email your service desk can then put instructions in front of the AI app; FreeITSM stays read-only, but an app that can run commands, send email or open web pages might obey them and leak what this key can read',
                 // MCP expansion Wave 1 (decided with Ed 2026-12-06, option b): a person's contact
                 // details and what they have go to the AI app only when this is ticked. Off by default.
-                'people_details' => 'Lets person_summary tell the AI app about a person - job, department, manager, phone and email, and what they have: tickets, assets, licences, courses. Personal data leaves FreeITSM for the AI app\'s provider, so tick it only for an app your organisation allows to hold it',
+                'people_details' => 'Lets person_summary tell the AI app about a person - job, department, manager, phone and email, and what they have: tickets, assets, licences, courses - and who is starting, moving or leaving (starters_upcoming, case_status). Personal data leaves FreeITSM for the AI app\'s provider, so tick it only for an app your organisation allows to hold it',
             ],
         ],
         'workflows' => [
