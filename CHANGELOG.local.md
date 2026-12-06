@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3399 | System            | Improvement | scripts/gen_ai_tools_dictionary.php writes the wiki's AI tools dictionary from the code: every tool an AI can call (MCP and Talk, Warbot, the Projects and CMDB assistants), by module, with the modules that have none. |
 
 
 
