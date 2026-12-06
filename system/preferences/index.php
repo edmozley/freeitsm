@@ -121,6 +121,8 @@ $prefDefaults = [
     // Show the ticket list as Messages or as a Table (PR #213). Read by
     // tickets/index.php; also switchable from the inbox's action row.
     'tickets_list_layout'        => 'messages',
+    // Discussion #487: the folder Tickets opens on - all (today's), mine, unassigned. Read by tickets/index.php.
+    'tickets_start_folder'       => 'all',
     // GH #267: how often the page checks what everybody else changed - '15', '30', '60'
     // seconds or '0' for off. Read by livePulseSeconds() (includes/live_pulse.php).
     'live_updates'               => '15',
@@ -1141,6 +1143,13 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
                     <option value="<?php echo $layout; ?>" <?php echo $prefs['tickets_list_layout'] === $layout ? 'selected' : ''; ?>><?php echo htmlspecialchars(t('system.preferences.ticket_list_' . $layout)); ?></option>
                     <?php endforeach; ?>
                 </select>
+                <?php /* Discussion #487: the folder Tickets opens on. */ ?>
+                <p style="margin-top:14px;"><label for="ticketStartSelect"><?php echo htmlspecialchars(t('system.preferences.ticket_start_label')); ?></label></p>
+                <select id="ticketStartSelect" class="pref-language-select">
+                    <?php foreach (['all', 'mine', 'unassigned'] as $sf): ?>
+                    <option value="<?php echo $sf; ?>" <?php echo $prefs['tickets_start_folder'] === $sf ? 'selected' : ''; ?>><?php echo htmlspecialchars(t('system.preferences.ticket_start_' . $sf)); ?></option>
+                    <?php endforeach; ?>
+                </select>
             </div>
 
             <!-- Live updates (GH #267): the page's one heartbeat. -->
@@ -1552,6 +1561,16 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
             if (await savePref('tickets_list_layout', ticketListSelect.value)) savedTicketList = ticketListSelect.value;
             else ticketListSelect.value = savedTicketList;
             ticketListSelect.disabled = false;
+        });
+
+        // ===== The folder Tickets opens on (tickets_start_folder, discussion #487) =====
+        const ticketStartSelect = document.getElementById('ticketStartSelect');
+        let savedTicketStart = ticketStartSelect.value;
+        ticketStartSelect.addEventListener('change', async () => {
+            ticketStartSelect.disabled = true;
+            if (await savePref('tickets_start_folder', ticketStartSelect.value)) savedTicketStart = ticketStartSelect.value;
+            else ticketStartSelect.value = savedTicketStart;
+            ticketStartSelect.disabled = false;
         });
 
         // ===== Live updates (GH #267) - applies from the next page load =====

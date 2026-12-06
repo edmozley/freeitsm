@@ -778,7 +778,7 @@ document.addEventListener('DOMContentLoaded', function() {
         expandedFolders['all'] = true;
         inboxPrefsReady.then(() => selectAllStatus(startStatus));   // loads the list itself
     } else {
-        inboxPrefsReady.then(loadEmails);
+        inboxPrefsReady.then(openStartFolder);
     }
 
     // Check for ticket_id in URL and auto-load that ticket
@@ -789,6 +789,25 @@ document.addEventListener('DOMContentLoaded', function() {
         setTimeout(() => loadTicketById(ticketId), 500);
     }
 });
+
+/**
+ * Discussion #487: the folder Tickets opens on, chosen under Preferences -> Ticket list
+ * (tickets_start_folder): All tickets (the default - what it always did), My tickets
+ * (the tickets assigned to me, whatever the folders are grouped by) or Unassigned.
+ */
+function openStartFolder() {
+    const start = window.TICKETS_START_FOLDER || 'all';
+    if (start === 'mine' && window.CURRENT_ANALYST_ID) {
+        currentFilter = { type: 'analyst', id: window.CURRENT_ANALYST_ID };
+        document.getElementById('emailListTitle').textContent = t('tickets.folders.my_tickets');
+        updateActiveFolderClasses();
+    } else if (start === 'unassigned') {
+        currentFilter = { type: 'unassigned' };
+        document.getElementById('emailListTitle').textContent = t('tickets.list.unassigned_tickets');
+        updateActiveFolderClasses();
+    }
+    loadEmails();
+}
 
 // Initialize attachment drag/drop and file input handlers
 function initAttachmentHandlers() {

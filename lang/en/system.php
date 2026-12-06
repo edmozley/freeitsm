@@ -1867,6 +1867,11 @@ return [
         'ticket_list_desc'         => 'Open tickets as a message list or as a paginated work queue.',
         'ticket_list_messages'     => 'Messages',
         'ticket_list_table'        => 'Table',
+        // Discussion #487.
+        'ticket_start_label'       => 'Open Tickets on',
+        'ticket_start_all'         => 'All tickets',
+        'ticket_start_mine'        => 'My tickets',
+        'ticket_start_unassigned'  => 'Unassigned',
         'title'    => 'Preferences',
         'subtitle' => 'Personal settings saved to your account — they follow you across browsers.',
 

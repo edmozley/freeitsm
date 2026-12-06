@@ -46,7 +46,7 @@ const PREF_TEMPLATE_SECTIONS = [
     'week-start'     => ['system.preferences.weekstart_heading',       ['week_start']],   // GH #355
     'money'          => ['system.preferences.money_heading',           ['currency_format', 'currency_formats']],
     'task-view'      => ['system.preferences.task_view_heading',       ['tasks_detail_view', 'tasks_open_panel']],
-    'ticket-list'    => ['system.preferences.ticket_list_heading',     ['tickets_list_layout']],
+    'ticket-list'    => ['system.preferences.ticket_list_heading',     ['tickets_list_layout', 'tickets_start_folder']],
     'live-updates'   => ['system.preferences.live_heading',            ['live_updates']],   // GH #267
     'search-panel'   => ['system.preferences.search_dismiss_heading',  ['search_panel_close_outside']],
     'module-sections' => ['system.preferences.section_memory_heading', ['remember_module_section']],   // GH #376
@@ -73,6 +73,11 @@ const PREF_TEMPLATE_SECTIONS = [
     'ticket-workspace' => ['system.preferences.ticket_workspace_heading', ['ticket_workspace']],
     'new-ticket-company' => ['system.preferences.nt_company_heading', ['tickets_new_ticket_company']],
     'morning-checks' => ['system.preferences.mc_heading',              ['mc_chart_fill_style']],
+    // War room (5.9.0): its three preferences, in page order - they had been left out, which
+    // tests/preference-templates.php caught (learned 2026-12-06).
+    'war-room-mentions'  => ['war-room.prefs.mentions_heading',  ['warroom_desktop_alerts']],
+    'war-room-translate' => ['war-room.prefs.translate_heading', ['warroom_translate']],
+    'war-room-names'     => ['war-room.prefs.names_heading',     ['warroom_mention_style']],
 ];
 
 /** Preferences page keys that are each person's own and never go in a template. */
