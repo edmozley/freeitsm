@@ -2721,6 +2721,11 @@ return [
         'sync_run'             => 'Import now',
         'sync_preview_prefix'  => 'Preview only — nothing was changed.',
         'sync_running'         => 'Working…',
+        // A live import is followed through its run record (it can take minutes on thousands of people).
+        'sync_working_for'     => 'Importing - still working ({time}). You can leave this page; the import carries on and appears in the history below.',
+        'sync_no_start'        => 'The import did not start. See System → Background jobs for the reason.',
+        'sync_still_running'   => 'The import is still running after 4 hours. Check the history below, or System → Background jobs.',
+        'sync_not_json'        => 'The server answered with {status} instead of a result - often a time-out in front of FreeITSM. The page it sent: "{page}". The import may still be running: check the history below.',
         'sync_save_first'      => 'Save this directory first, then import.',
         'sync_confirm'         => 'Import people from this directory now? This will add and update people, and may mark people as having left. Nobody is ever deleted.',
         'sync_found'           => '{n} found',

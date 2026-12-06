@@ -100,7 +100,7 @@ function v($row, string $k): string { return htmlspecialchars((string)($row[$k] 
     <script src="../../assets/js/i18n.js?v=4"></script>
     <script src="../../assets/js/toast.js"></script>
     <script src="../../assets/js/confirm.js?v=7"></script>
-    <script src="../../assets/js/directory-run-detail.js?v=1"></script>
+    <script src="../../assets/js/directory-run-detail.js?v=2"></script>
     <style>
         body {
             --accent: var(--sys-accent, #546e7a);
@@ -781,12 +781,9 @@ async function runSync(mode) {
     }
     box.className = 'result ok'; box.textContent = window.t('system.sso.sync_running');
     try {
-        const d = await (await fetch(API + 'run_directory_sync.php', {
-            method: 'POST', headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ provider_id: PROVIDER_ID, mode: mode })
-        })).json();
-        if (!d.success) { box.className = 'result err'; box.textContent = d.error || 'Failed'; return; }
-        const r = d.run || {};
+        // A live import is followed through its run record, not one long request
+        // (assets/js/directory-run-detail.js, runDirectorySync - see its TRAP).
+        const r = await runDirectorySync(API, PROVIDER_ID, mode, text => { box.textContent = text; });
         const line = [
             window.t('system.sso.sync_found',   { n: r.seen_count }),
             window.t('system.sso.sync_created', { n: r.created_count }),
