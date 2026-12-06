@@ -169,6 +169,9 @@ class ProjectTemplatesService
                 try { $conn->prepare("DELETE FROM $t WHERE project_id = ?")->execute([$pid]); } catch (Throwable) { /* table may predate Verification */ }
             }
             $conn->prepare("DELETE FROM projects WHERE id = ?")->execute([$pid]);
+            // Global Search: the half-built project and its tasks were indexed as they were made.
+            foreach ($taskIds as $tid) searchUnindexRecordSafe($conn, SEARCH_SOURCE_TASK, (int)$tid);
+            searchUnindexRecordSafe($conn, SEARCH_SOURCE_PROJECT, $pid);
         } catch (Throwable) { /* best effort - the original error is what matters */ }
         ProjectsService::syncCalendar($conn);   // its end date was already drawn
     }

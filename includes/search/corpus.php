@@ -28,6 +28,13 @@ const SEARCH_SOURCE_EMAIL      = 'email';        // one message in the conversat
 const SEARCH_SOURCE_NOTE       = 'note';         // an internal or shared note
 const SEARCH_SOURCE_ATTACHMENT = 'attachment';   // text extracted from a file
 const SEARCH_SOURCE_KB_ARTICLE = 'kb_article';   // a knowledge article
+// Records that are not tickets (Global Search). One row per record, written by
+// searchIndexRecord() in records.php from the registry there.
+const SEARCH_SOURCE_TASK       = 'task';
+const SEARCH_SOURCE_CHANGE     = 'change';
+const SEARCH_SOURCE_PROBLEM    = 'problem';
+const SEARCH_SOURCE_CONTRACT   = 'contract';
+const SEARCH_SOURCE_PROJECT    = 'project';
 
 /**
  * How a row's company scope should be read.

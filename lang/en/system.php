@@ -1073,6 +1073,19 @@ return [
         'prob_ticket'          => 'Ticket',
         'prob_why'             => 'Why not',
         'att_unsupported_note' => 'PDFs and older Office formats need an extraction service, which is not part of FreeITSM yet. Word, Excel, PowerPoint and plain text files are read without one.',
+
+        // The record types Global Search adds to the index.
+        'src_task'            => 'Tasks',
+        'src_change'          => 'Changes',
+        'src_problem'         => 'Problems',
+        'src_contract'        => 'Contracts',
+        'src_project'         => 'Projects',
+        'src_document'        => 'Document text',
+        'records'             => 'tasks, changes, problems, contracts and projects indexed',
+        'not_indexed_records' => '{records} tasks, changes, problems, contracts and projects are not in the index. Rebuild to add them.',
+        'rebuilding_records'  => 'Rebuilding… {what}: {done} indexed.',
+        'rebuilding_final'    => 'Rebuilding… knowledge articles, then tidying up.',
+        'rebuilt_records'     => 'Also indexed {records} tasks, changes, problems, contracts and projects.',
     ],
 
     // Database verification page (system/db-verify/index.php)

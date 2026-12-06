@@ -103,3 +103,20 @@ function ticketScopeFilter(PDO $conn, int $analystId, string $alias = 't', bool 
     [$dSql, $dParams] = ticketDepartmentScopeSql($conn, $analystId, $alias);
     return [$tSql . $dSql, array_merge($tParams, $dParams)];
 }
+
+/**
+ * ticketScopeFilter() over an explicit list of companies instead of the active
+ * one: tickets of those companies (NULL = the Default company's), and the
+ * department rule as always.
+ *
+ * @param int[] $companyIds  the companies; an empty list matches nothing
+ * @param string $alias  the tickets table's alias; '' for the bare table name
+ */
+function ticketScopeFilterForCompanies(PDO $conn, int $analystId, array $companyIds, string $alias = 't'): array
+{
+    [$tSql, $tParams] = isMultiTenant($conn)
+        ? tenantIdsFilter($conn, $companyIds, $alias === '' ? 'tenant_id' : "$alias.tenant_id")
+        : ['', []];
+    [$dSql, $dParams] = ticketDepartmentScopeSql($conn, $analystId, $alias);
+    return [$tSql . $dSql, array_merge($tParams, $dParams)];
+}

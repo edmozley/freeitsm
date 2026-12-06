@@ -40,6 +40,7 @@ require_once __DIR__ . '/../projects/settings.php';
 
 require_once __DIR__ . '/../record_locations.php';   // GH #311
 require_once __DIR__ . '/../db_errors.php';         // dbErrorIsMissingSchema() - GH #370 move
+require_once __DIR__ . '/../search/records.php';    // Global Search: keep each project's corpus row current
 
 class ProjectsService
 {
@@ -314,6 +315,7 @@ class ProjectsService
             if ($conn->inTransaction()) $conn->rollBack();
             throw $e;
         }
+        searchUnindexRecordSafe($conn, SEARCH_SOURCE_PROJECT, $id);
         self::syncCalendar($conn);
         if ($event) {
             require_once __DIR__ . '/../projects/alerts.php';
@@ -457,6 +459,7 @@ class ProjectsService
                                VALUES (?, ?, 'Company', ?, ?, ?, UTC_TIMESTAMP())");
         foreach ($ids as $tid) {
             try { $aud->execute([$tid, $ctx->actorId ?: null, $oldName, $target['name'], self::source($ctx)]); } catch (Throwable) { /* best-effort, as elsewhere */ }
+            searchIndexRecordSafe($conn, SEARCH_SOURCE_TASK, (int)$tid);
         }
         self::syncCalendar($conn);
         self::dispatch($conn, 'project.updated', $id, ['changed' => 'company']);
@@ -760,6 +763,7 @@ class ProjectsService
         $taskId = (int)$res['id'];
         $conn->prepare("UPDATE tasks SET tenant_id = ?, project_id = ?, project_stage_id = ?" . self::clearPlanPosition($conn) . " WHERE id = ?")
              ->execute([$project['tenant_id'], $projectId, $stageId, $taskId]);
+        searchIndexRecordSafe($conn, SEARCH_SOURCE_TASK, $taskId);   // saveTask() indexed it before the company above was set
         if (array_filter($contractor)) TasksService::saveTask($conn, $ctx, ['id' => $taskId] + $contractor);
         self::touch($conn, $projectId);
         return $taskId;
@@ -1020,6 +1024,9 @@ class ProjectsService
      */
     public static function afterChange(PDO $conn, int $projectId): void
     {
+        // Global Search: every project write ends here (create, update, move, proposal
+        // decision), so this is the one place its corpus row is refreshed. Never throws.
+        searchIndexRecordSafe($conn, SEARCH_SOURCE_PROJECT, $projectId);
         try {
             require_once __DIR__ . '/../projects/alerts.php';
             projectAlertsScan($conn, $projectId);

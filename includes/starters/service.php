@@ -918,6 +918,8 @@ final class StartersService
             self::taskDescription($caseId, $answers, $loc),
             (int)$c['parent_task_id'],
         ]);
+        require_once __DIR__ . '/../search/records.php';   // Global Search: the task's words just changed
+        searchIndexRecordSafe($conn, SEARCH_SOURCE_TASK, (int)$c['parent_task_id']);
     }
 
     /** The task title a case's work is filed under - "Leaver: Jane Smith (31 Oct 2026)", in the case's language. */

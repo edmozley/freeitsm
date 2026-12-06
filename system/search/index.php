@@ -157,6 +157,11 @@ if (!isset($_SESSION['analyst_id'])) {
             'prob_file'    => t('system.search.prob_file'),
             'prob_ticket'  => t('system.search.prob_ticket'),
             'prob_why'     => t('system.search.prob_why'),
+            'records'             => t('system.search.records'),
+            'not_indexed_records' => t('system.search.not_indexed_records'),
+            'rebuilding_records'  => t('system.search.rebuilding_records'),
+            'rebuilding_final'    => t('system.search.rebuilding_final'),
+            'rebuilt_records'     => t('system.search.rebuilt_records'),
         ], JSON_UNESCAPED_UNICODE); ?>;
 
         var ATT_LABEL = <?php echo json_encode([
@@ -174,7 +179,13 @@ if (!isset($_SESSION['analyst_id'])) {
             email: <?php echo json_encode(t('system.search.src_email')); ?>,
             note: <?php echo json_encode(t('system.search.src_note')); ?>,
             kb_article: <?php echo json_encode(t('system.search.src_article')); ?>,
-            attachment: <?php echo json_encode(t('system.search.src_attachment')); ?>
+            attachment: <?php echo json_encode(t('system.search.src_attachment')); ?>,
+            task: <?php echo json_encode(t('system.search.src_task')); ?>,
+            change: <?php echo json_encode(t('system.search.src_change')); ?>,
+            problem: <?php echo json_encode(t('system.search.src_problem')); ?>,
+            contract: <?php echo json_encode(t('system.search.src_contract')); ?>,
+            project: <?php echo json_encode(t('system.search.src_project')); ?>,
+            document: <?php echo json_encode(t('system.search.src_document')); ?>
         };
 
         function esc(s) {
@@ -199,12 +210,14 @@ if (!isset($_SESSION['analyst_id'])) {
 
                 var missingT = Math.max(0, d.tickets_total - d.tickets_indexed);
                 var missingA = Math.max(0, d.articles_total - d.articles_indexed);
+                var missingR = Math.max(0, (d.records_total || 0) - (d.records_indexed || 0));
 
                 var html =
                     '<div class="srch-figures">' +
                         '<div class="srch-figure"><div class="n">' + n(d.total_rows) + '</div><div class="l">' + esc(T.rows) + '</div></div>' +
                         '<div class="srch-figure"><div class="n">' + n(d.tickets_indexed) + ' / ' + n(d.tickets_total) + '</div><div class="l">' + esc(T.tickets) + '</div></div>' +
                         '<div class="srch-figure"><div class="n">' + n(d.articles_indexed) + ' / ' + n(d.articles_total) + '</div><div class="l">' + esc(T.articles) + '</div></div>' +
+                        '<div class="srch-figure"><div class="n">' + n(d.records_indexed) + ' / ' + n(d.records_total) + '</div><div class="l">' + esc(T.records) + '</div></div>' +
                         '<div class="srch-figure"><div class="n">' + esc(d.last_indexed || T.never) + '</div><div class="l">' + esc(T.last_indexed) + '</div></div>' +
                     '</div>';
 
@@ -220,12 +233,17 @@ if (!isset($_SESSION['analyst_id'])) {
                 }
 
                 // The reassurance an administrator actually wants: is anything missing?
-                if (missingT === 0 && missingA === 0) {
+                if (missingT === 0 && missingA === 0 && missingR === 0) {
                     html += '<div class="srch-note ok">' + esc(T.all_indexed) + '</div>';
                 } else {
-                    html += '<div class="srch-note">' +
-                        esc(T.not_indexed.replace('{tickets}', n(missingT)).replace('{articles}', n(missingA))) +
-                        '</div>';
+                    if (missingT > 0 || missingA > 0) {
+                        html += '<div class="srch-note">' +
+                            esc(T.not_indexed.replace('{tickets}', n(missingT)).replace('{articles}', n(missingA))) +
+                            '</div>';
+                    }
+                    if (missingR > 0) {
+                        html += '<div class="srch-note">' + esc(T.not_indexed_records.replace('{records}', n(missingR))) + '</div>';
+                    }
                 }
 
                 // Attachment outcomes. Shown even when everything worked, because
@@ -290,14 +308,19 @@ if (!isset($_SESSION['analyst_id'])) {
             wrap.classList.add('on');
             bar.style.width = '0%';
 
-            var since = 0, total = null, totals = { tickets: 0, emails: 0, notes: 0, articles: 0 };
+            // Stages: tickets, then tasks, changes, problems, contracts and
+            // projects, then a final call (articles + tidy-up). Each response
+            // names the next stage and where to resume it.
+            var stage = 'tickets', since = 0, total = null, stageDone = 0, records = 0,
+                totals = { tickets: 0, emails: 0, notes: 0, articles: 0 };
 
             try {
                 for (;;) {
+                    var asked = stage;
                     var r = await fetch('../../api/system/search_rebuild.php', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
-                        body: JSON.stringify({ since_ticket_id: since })
+                        body: JSON.stringify({ stage: stage, since_id: since })
                     });
                     var d = await r.json();
                     if (!d.success) throw new Error(d.error || 'failed');
@@ -306,23 +329,38 @@ if (!isset($_SESSION['analyst_id'])) {
                     totals.emails   += d.indexed.emails;
                     totals.notes    += d.indexed.notes;
                     totals.articles += d.indexed.articles;
+                    records         += d.indexed.records || 0;
 
-                    if (total === null) total = totals.tickets + d.tickets_remaining;
-                    var pct = total > 0 ? Math.round(totals.tickets * 100 / total) : 100;
-                    bar.style.width = (d.done ? 100 : pct) + '%';
-                    stat.textContent = T.rebuilding
-                        .replace('{done}', n(totals.tickets))
-                        .replace('{total}', n(total));
+                    if (asked === 'tickets') {
+                        if (total === null) total = totals.tickets + d.tickets_remaining;
+                        var pct = total > 0 ? Math.round(totals.tickets * 100 / total) : 100;
+                        bar.style.width = (d.done ? 100 : pct) + '%';
+                        stat.textContent = T.rebuilding
+                            .replace('{done}', n(totals.tickets))
+                            .replace('{total}', n(total));
+                    } else if (asked !== 'final') {
+                        stageDone += d.indexed.records || 0;
+                        stat.textContent = T.rebuilding_records
+                            .replace('{what}', SOURCE_LABEL[asked] || asked)
+                            .replace('{done}', n(stageDone));
+                    }
 
                     if (d.done) break;
-                    since = d.last_ticket_id;
+                    if (d.stage !== asked) {
+                        stageDone = 0;
+                        if (d.stage === 'final') stat.textContent = T.rebuilding_final;
+                    }
+                    stage = d.stage;
+                    since = d.since_id;
                 }
+                bar.style.width = '100%';
 
                 stat.textContent = T.rebuilt
                     .replace('{tickets}', n(totals.tickets))
                     .replace('{messages}', n(totals.emails))
                     .replace('{notes}', n(totals.notes))
-                    .replace('{articles}', n(totals.articles));
+                    .replace('{articles}', n(totals.articles))
+                    + ' ' + T.rebuilt_records.replace('{records}', n(records));
                 await loadStatus();
             } catch (e) {
                 stat.textContent = T.failed;

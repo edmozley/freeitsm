@@ -81,6 +81,18 @@ try {
         if ($b['source_type'] === SEARCH_SOURCE_KB_ARTICLE) $articlesIndexed = $b['rows'];
     }
 
+    // Tasks, changes, problems, contracts and projects (Global Search): how many
+    // exist and how many have a row, per type - the same "is anything missing"
+    // answer as tickets and articles.
+    $records = ['total' => 0, 'indexed' => 0];
+    $rowsBySource = array_column($bySource, 'rows', 'source_type');
+    foreach (searchRecordTypes() as $type => $def) {
+        try {
+            $records['total'] += (int)$conn->query("SELECT COUNT(*) FROM `{$def['table']}`")->fetchColumn();
+            $records['indexed'] += (int)($rowsBySource[$type] ?? 0);
+        } catch (Exception $e) { /* module table absent */ }
+    }
+
     // Attachment extraction, by outcome. §3.4 of the design: the status is shown
     // rather than kept internal, because a search that silently finds nothing —
     // when the file was never readable in the first place — is worse than one
@@ -136,6 +148,8 @@ try {
         'tickets_total'    => $ticketsTotal,
         'articles_indexed' => $articlesIndexed,
         'articles_total'   => $articlesTotal,
+        'records_indexed'  => $records['indexed'],
+        'records_total'    => $records['total'],
         // The server's own minimum word length. It is the single most common
         // cause of "search finds nothing" and is invisible from the application.
         'min_word_length'  => searchMinTokenSize($conn),

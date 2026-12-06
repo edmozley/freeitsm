@@ -29,6 +29,7 @@ require_once __DIR__ . '/../contract_party.php';   // supplier or customer, and 
 require_once __DIR__ . '/../cost_centre_assign.php';   // GH #160: the cost centre it is charged to
 require_once __DIR__ . '/../record_locations.php';     // GH #311: the site it covers
 require_once __DIR__ . '/../tenancy.php';   // GH #307: tenancyColumnExists() for suppliers.ticket_email
+require_once __DIR__ . '/../search/records.php';   // Global Search: keep each contract's corpus row current
 
 class ContractsService
 {
@@ -74,6 +75,7 @@ class ContractsService
             self::writeTenant($conn, $id, $tenant);
             self::writeCostCentre($conn, $id, $ccId);
             if ($locSet) self::writeLocation($conn, $id, $locId);
+            searchIndexRecordSafe($conn, SEARCH_SOURCE_CONTRACT, $id);   // Global Search; never fails the save
             WorkflowEngine::dispatch('contract.updated', ['contract' => ['id' => $id, 'title' => $f['title'] ?? null, 'status_id' => $f['contract_status_id'] ?? null, 'supplier_id' => $f['supplier_id'] ?? null] + self::partyPayload($party)]);
             return ['id' => $id, 'created' => false];
         }
@@ -100,6 +102,7 @@ class ContractsService
         self::writeTenant($conn, $newId, $tenant);
         self::writeCostCentre($conn, $newId, $ccId);
         if ($locSet) self::writeLocation($conn, $newId, $locId);
+        searchIndexRecordSafe($conn, SEARCH_SOURCE_CONTRACT, $newId);
         WorkflowEngine::dispatch('contract.created', ['contract' => ['id' => $newId, 'title' => $f['title'] ?? null, 'status_id' => $f['contract_status_id'] ?? null, 'supplier_id' => $f['supplier_id'] ?? null] + self::partyPayload($party)]);
         return ['id' => $newId, 'created' => true];
     }
@@ -127,6 +130,7 @@ class ContractsService
             if ($conn->inTransaction()) $conn->rollBack();
             throw $e;
         }
+        searchUnindexRecordSafe($conn, SEARCH_SOURCE_CONTRACT, $id);
         WorkflowEngine::dispatch('contract.deleted', ['contract' => ['id' => $id, 'title' => $row['title'] ?? null, 'status_id' => isset($row['contract_status_id']) ? (int)$row['contract_status_id'] : null, 'supplier_id' => isset($row['supplier_id']) ? (int)$row['supplier_id'] : null,
             'party_type' => $row['party_type'] ?? 'supplier',
             'customer_tenant_id' => isset($row['customer_tenant_id']) ? (int)$row['customer_tenant_id'] : null,
