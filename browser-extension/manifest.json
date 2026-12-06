@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "FreeITSM Watchtower",
   "version": "1.2.0",
-  "description": "Watchtower dashboard summary from your FreeITSM instance",
+  "description": "Your FreeITSM Watchtower in the browser toolbar - every card, clickable, for your own account",
   "permissions": [
     "storage",
     "alarms"

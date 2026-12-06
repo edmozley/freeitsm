@@ -17,6 +17,14 @@ document.addEventListener('DOMContentLoaded', async () => {
     // New set-ups start on Mine; someone already using the extension keeps Everything, as before.
     document.getElementById('scope').value = settings.scope || (settings.apiKey ? 'all' : 'mine');
 
+    // Cards: whatever FreeITSM last sent (6.1+), ticked unless hidden. Saved as soon as changed.
+    renderCardList();
+    document.getElementById('cardList').addEventListener('change', async () => {
+        const hiddenCards = Array.from(document.querySelectorAll('#cardList input[data-card]')).filter(c => !c.checked).map(c => c.dataset.card);
+        await chrome.storage.sync.set({ hiddenCards });
+        showStatus('Cards saved.', 'success');
+    });
+
     // Connect: FreeITSM makes this person's own key and hands it back to connected.html.
     document.getElementById('connectBtn').addEventListener('click', async () => {
         const serverUrl = document.getElementById('serverUrl').value.trim().replace(/\/+$/, '');
@@ -149,6 +157,32 @@ async function requestServerAccess(serverUrl) {
     } catch (e) {
         return false;
     }
+}
+
+/** The card ticks: from the last summary FreeITSM sent, so they match that server. */
+async function renderCardList() {
+    const box = document.getElementById('cardList');
+    const { dashboardData } = await chrome.storage.local.get('dashboardData');
+    const { hiddenCards } = await chrome.storage.sync.get({ hiddenCards: [] });
+    const cards = dashboardData && Array.isArray(dashboardData.ext_cards) ? dashboardData.ext_cards : null;
+    box.textContent = '';
+    if (!cards) {
+        const p = document.createElement('div');
+        p.className = 'empty';
+        p.textContent = 'Connect to a FreeITSM 6.1 or later to choose cards.';
+        box.appendChild(p);
+        return;
+    }
+    cards.forEach(c => {
+        const label = document.createElement('label');
+        const input = document.createElement('input');
+        input.type = 'checkbox';
+        input.dataset.card = c.id;
+        input.checked = !hiddenCards.includes(c.id);
+        label.appendChild(input);
+        label.appendChild(document.createTextNode(' ' + c.title));
+        box.appendChild(label);
+    });
 }
 
 /** A random value the Connect round trip must bring back, so only the tab this page opened can connect. */

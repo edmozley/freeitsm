@@ -165,6 +165,9 @@
             background: #e3f2fd;
             color: #1565c0;
         }
+            .card-list { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 16px; padding: 8px 0; }
+        .card-list label { display: flex; align-items: center; gap: 6px; font-weight: normal; font-size: 13px; margin: 0; }
+        .card-list .empty { grid-column: 1 / -1; color: #888; font-size: 12px; }
     </style>
 </head>
 <body>
@@ -196,6 +199,12 @@
                     <option value="all">Everything I can see</option>
                 </select>
                 <div class="hint">Whose work the summary and the badge count - the same choice as on the Watchtower page.</div>
+            </div>
+
+            <div class="form-group">
+                <label>Cards</label>
+                <div id="cardList" class="card-list"></div>
+                <div class="hint">Untick a card to leave it out of the popup. The list comes from your FreeITSM, so new cards appear here by themselves. Changes are saved straight away.</div>
             </div>
 
             <div class="form-group">

@@ -142,6 +142,22 @@ try {
     $scope = WT_SCOPE_ALL;
     if ($auth['kind'] === 'personal' && wtScopeIsValid((string)($_GET['scope'] ?? ''))) $scope = (string)$_GET['scope'];
     $data = getWatchtowerData($conn, (int)$auth['analyst_id'], $scope);
+    // The extension's own cards (1.2.0+), in the reader's language - their Preferences
+    // choice, else the browser's - from the same payload. An older extension ignores them.
+    require_once '../../includes/i18n.php';
+    require_once '../../includes/version.php';
+    require_once '../../includes/watchtower_extension_cards.php';
+    try {
+        $lang = $conn->prepare("SELECT preference_value FROM user_preferences WHERE analyst_id = ? AND preference_key = 'interface_language' LIMIT 1");
+        $lang->execute([(int)$auth['analyst_id']]);
+        $loc = (string)$lang->fetchColumn();
+        if ($loc !== '' && array_key_exists($loc, I18n::getSupportedLocales())) I18n::setLocale($loc);
+        else I18n::initFromSession();
+    } catch (Throwable) { /* English */ }
+    $data['ext_cards'] = wtExtCards($conn, $data, $scope, (int)$auth['analyst_id']);
+    $nameSt = $conn->prepare('SELECT full_name FROM analysts WHERE id = ?');
+    $nameSt->execute([(int)$auth['analyst_id']]);
+    $data['about'] = ['freeitsm_version' => defined('FREEITSM_VERSION') ? FREEITSM_VERSION : null, 'analyst' => (string)$nameSt->fetchColumn(), 'scope' => $scope];
     $data['key_kind'] = $auth['kind'];
     $data['scope'] = $scope;
     if ($auth['until'] !== null) $data['legacy_key_until'] = $auth['until'];

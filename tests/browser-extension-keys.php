@@ -124,6 +124,23 @@ try {
     ok('opens Alice\'s summary', $r['code'] === 200 && ($r['json']['key_kind'] ?? '') === 'personal' && !isset($r['json']['legacy_key_until']), $r['body']);
     ok('...for Mine, as the extension asked', ($r['json']['scope'] ?? '') === 'mine');
     ok('...a scope it does not know means everything', ($dash($key, '?scope=nonsense')['json']['scope'] ?? '') === 'all');
+    // The extension's own cards (stage 4-5): described by the server, linked, plain text.
+    $cards = $r['json']['ext_cards'] ?? null;
+    $byId = is_array($cards) ? array_column($cards, null, 'id') : [];
+    ok('the server describes the cards', is_array($cards) && count($cards) >= 5, is_array($cards) ? count($cards) : 'none');
+    ok('...each with a title, a dot and a link into FreeITSM', $cards && !array_filter($cards, fn($c) => empty($c['title']) || !in_array($c['dot'] ?? '', ['red', 'amber', 'green'], true) || empty($c['link'])), $cards);
+    ok('...Tickets: an open count that opens the ticket list', isset($byId['tickets']) && ($byId['tickets']['metrics'][0]['link'] ?? '') === 'tickets/', $byId['tickets'] ?? null);
+    ok('...a ticket status number opens that status', isset($byId['tickets']) && (bool)array_filter($byId['tickets']['metrics'], fn($m) => str_starts_with((string)$m['link'], 'tickets/?status_id=')));
+    $flat = json_encode($cards);
+    ok('...no HTML in any text', !preg_match('/<\/?(strong|span|a|b)\b/i', $flat));
+    ok('...links are paths, never another site', !preg_match('#"link":"(https?:|//|javascript:)#i', $flat));
+    ok('the About panel: version, who, scope', !empty($r['json']['about']['freeitsm_version']) && ($r['json']['about']['analyst'] ?? '') === 'ZZ alice' && ($r['json']['about']['scope'] ?? '') === 'mine', $r['json']['about'] ?? null);
+    $conn->prepare("INSERT INTO user_preferences (analyst_id, preference_key, preference_value) VALUES (?, 'interface_language', 'de')")->execute([$alice]);
+    $de = $dash($key, '?scope=mine')['json']['ext_cards'] ?? [];
+    $deT = array_column($de, null, 'id');
+    $titles = fn(array $cs) => implode('|', array_column($cs, 'title'));
+    ok('...in the reader\'s own language (German)', $de && $titles($de) !== $titles($cards) && count($de) === count($cards), [$titles($de), $titles($cards)]);
+    $conn->prepare("DELETE FROM user_preferences WHERE analyst_id = ? AND preference_key = 'interface_language'")->execute([$alice]);
     ok('Preferences lists it for Alice', count($http('api/watchtower/extension_keys.php', $sa)['json']['keys'] ?? []) === 1);
     ok('...and not for Bob', count($http('api/watchtower/extension_keys.php', $sb)['json']['keys'] ?? [1]) === 0);
     $conn->exec("UPDATE extension_keys SET rate_window = '" . gmdate('Y-m-d H:i:00') . "', rate_count = 100000 WHERE analyst_id = $alice");
@@ -172,6 +189,7 @@ try {
     foreach ($saved as $k => $v) $setOrDelete($k, $v);
     foreach ($made['analysts'] as $id) {
         $conn->prepare('DELETE FROM extension_keys WHERE analyst_id = ?')->execute([$id]);
+        $conn->prepare('DELETE FROM user_preferences WHERE analyst_id = ?')->execute([$id]);
         $conn->prepare('DELETE FROM system_logs WHERE analyst_id = ? AND id > ?')->execute([$id, $logFrom]);
     }
     $conn->prepare("DELETE FROM system_logs WHERE log_type LIKE 'extension\\_%' AND id > ?")->execute([$logFrom]);
