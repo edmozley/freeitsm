@@ -39,6 +39,18 @@ return [
         'check'    => ['rows', 'api_keys', "active = 1 AND permissions LIKE '%\"mcp\"%'"],
     ],
     [
+        'id'       => 'system.browser_extension',
+        'module'   => 'system',
+        'tier'     => 'extra',
+        'category' => 'integrations',
+        'title'    => 'Watchtower in the browser toolbar',
+        'what'     => 'The FreeITSM Watchtower extension for Chrome and Edge, connected by each person to their own account with Connect - Mine, My teams or Everything.',
+        'why'      => 'What needs you is a glance at the toolbar away, with a badge that turns red when something is on fire - without keeping a FreeITSM tab open.',
+        'done'     => 'At least one browser is connected (System -> Browser extension).',
+        'link'     => 'system/browser-extension/',
+        'check'    => ['rows', 'extension_keys', 'active = 1'],
+    ],
+    [
         'id'       => 'system.ai_tools',
         'module'   => 'system',
         'tier'     => 'extra',
