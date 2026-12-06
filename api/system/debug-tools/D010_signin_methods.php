@@ -158,11 +158,18 @@ function emit_and_exit($sections) {
 // ---- 1. HEADER ----------------------------------------------------------
 
 $now = gmdate('Y-m-d H:i:s') . ' UTC';
+@include_once __DIR__ . '/../../../includes/version.php';
+@include_once __DIR__ . '/../../../includes/oidc.php';
 addSection($sections, 'REPORT HEADER', [
     "Diagnostic   : {$DIAG_ID} — {$DIAG_NAME}",
     "Generated    : {$now}",
+    "FreeITSM     : " . (defined('FREEITSM_VERSION') ? FREEITSM_VERSION : '(unknown)'),
     "PHP          : " . PHP_VERSION . ' on ' . PHP_OS,
     "Server       : " . ($_SERVER['SERVER_SOFTWARE'] ?? '(unknown)'),
+    "Opened at    : " . (function_exists('requestScheme') ? requestScheme() : '?') . '://' . ($_SERVER['HTTP_HOST'] ?? '?') . (defined('BASE_URL') ? BASE_URL : ''),
+    "Redirect URI : " . (function_exists('oidcRedirectUri') ? oidcRedirectUri() : '(unknown)'),
+    "               (what FreeITSM sends to an identity provider when the login page is",
+    "               opened at this address - it must be registered with the provider)",
     "Mode         : READ-ONLY. Safe to send on — usernames, email addresses, bind",
     "               accounts and DNs are masked, and secrets are reported only as",
     "               present or absent. Every check below is computed on the real",
@@ -289,9 +296,41 @@ if ($analystId && tableExists($conn, 'analysts')) {
 }
 addSection($sections, 'HOW YOU ARE SIGNED IN', $me);
 
-// ---- 4. WHAT THE LOGIN PAGE WILL OFFER ----------------------------------
-// Mirrors auth/login.php: sso_enabled gates the provider buttons, and
-// local_login_enabled ABSENT means ON — the safe reading, deliberately.
+// ---- 4. COMPANIES ---------------------------------------------------------
+// A provider with a company is that company's own sign-in: it is offered on the
+// self-service portal to that company's people, and NEVER on the analyst login
+// (auth/login.php only lists providers with no company). Choosing your own
+// organisation as a provider's Company is the commonest way to lose the button.
+
+$tenants = [];
+$multiTenant = false;
+if (tableExists($conn, 'tenants')) {
+    try {
+        foreach ($conn->query("SELECT * FROM tenants ORDER BY id") as $t) $tenants[(int)$t['id']] = $t;
+    } catch (Throwable $e) { /* reported below */ }
+}
+$multiTenant = count($tenants) > 1;   // the same test as isMultiTenant()
+/** "#3 Me****** (default)" - a company as this report names it. */
+$companyLabel = function ($id) use ($tenants) {
+    if ($id === null || $id === '' || (int)$id === 0) return 'Global (no company)';
+    $t = $tenants[(int)$id] ?? null;
+    if (!$t) return '#' . (int)$id . ' (NO SUCH COMPANY - deleted?)';
+    return '#' . (int)$id . ' ' . mask($t['name'] ?? '') . (!empty($t['is_default']) ? ' (the default company)' : '')
+         . ((array_key_exists('is_active', $t) && !$t['is_active']) ? ' (INACTIVE)' : '');
+};
+$co = [
+    'Companies            : ' . count($tenants) . ($tenants ? '' : ' (tenants table missing or empty)'),
+    'Multi-company install: ' . yn($multiTenant) . '   (only then does the provider form show a Company field)',
+];
+foreach ($tenants as $id => $t) $co[] = '  ' . $companyLabel($id);
+addSection($sections, 'COMPANIES', $co);
+
+// ---- 5. WHAT EACH LOGIN PAGE WILL OFFER ---------------------------------
+// Mirrors auth/login.php and self-service/login.php query for query - if either
+// page changes its rules, change them here too, or this report lies.
+// TRAP: count only what the PAGE counts. This section once counted every
+// enabled provider (LDAP and company-owned ones too) and said "Provider
+// buttons: YES" on an install whose analyst login showed none.
 
 $cfg = [];
 try {
@@ -306,25 +345,58 @@ $localOn  = ($cfg['local_login_enabled'] ?? '1') !== '0';
 $ssoRaw   = array_key_exists('sso_enabled', $cfg) ? "'" . $cfg['sso_enabled'] . "'" : 'NOT STORED (treated as off)';
 $localRaw = array_key_exists('local_login_enabled', $cfg) ? "'" . $cfg['local_login_enabled'] . "'" : 'NOT STORED (treated as ON)';
 
-$enabledProviders = 0;
+$providers = [];
 if ($hasProviders) {
-    try { $enabledProviders = (int)$conn->query("SELECT COUNT(*) FROM auth_providers WHERE enabled = 1")->fetchColumn(); }
-    catch (Throwable $e) { $enabledProviders = 0; }
+    try { $providers = $conn->query("SELECT * FROM auth_providers ORDER BY sort_order, display_name, id")->fetchAll(PDO::FETCH_ASSOC); }
+    catch (Throwable $e) { $providers = []; }
 }
+$enabledProviders = count(array_filter($providers, fn($p) => !empty($p['enabled'])));
+$isOidc   = fn($p) => ($p['protocol'] ?? null) === 'oidc';          // the pages compare exactly
+$isGlobal = fn($p) => empty($p['tenant_id']);
+$domainsOf = fn($p) => trim((string)($p['portal_email_domains'] ?? ''));
 
+// The analyst login (auth/login.php).
+$anaAll     = array_values(array_filter($providers, fn($p) => !empty($p['enabled']) && $isGlobal($p) && $isOidc($p)));
+$anaButtons = array_values(array_filter($anaAll, fn($p) => !array_key_exists('analyst_show_button', $p) || (int)$p['analyst_show_button'] === 1));
+$anaRouter  = $ssoOn && $anaAll;
+$anaLdap    = (bool)array_filter($providers, fn($p) => !empty($p['enabled']) && $isGlobal($p) && ($p['protocol'] ?? '') === 'ldap');
+
+// The self-service portal (self-service/login.php).
+$porButtons = array_values(array_filter($providers, fn($p) => !empty($p['enabled']) && $isGlobal($p) && $isOidc($p)
+                  && (!array_key_exists('portal_show_button', $p) || (int)$p['portal_show_button'] === 1)));
+$porRouted  = array_values(array_filter($providers, fn($p) => !empty($p['enabled']) && $isOidc($p)
+                  && ($isGlobal($p) || $domainsOf($p) !== '')));
+$porRouter  = $ssoOn && ($multiTenant || $porRouted);
+$porLdap    = (bool)array_filter($providers, fn($p) => !empty($p['enabled']) && ($p['protocol'] ?? '') === 'ldap');
+
+$names = fn($list) => $list ? implode(', ', array_map(fn($p) => '#' . (int)$p['id'] . ' "' . ($p['display_name'] ?? '') . '"', $list)) : '(none)';
 $g = [
     "sso_enabled (stored)        : {$ssoRaw}   -> single sign-on " . ($ssoOn ? 'ON' : 'OFF'),
     "local_login_enabled (stored): {$localRaw}   -> password form " . ($localOn ? 'ON' : 'OFF'),
-    "Providers marked Enabled    : {$enabledProviders}",
+    "Providers marked Enabled    : {$enabledProviders} of " . count($providers),
     '',
-    'So the login page will show:',
-    '  Password form             : ' . yn($localOn),
-    '  Provider buttons          : ' . yn($ssoOn && $enabledProviders > 0)
-        . (!$ssoOn && $enabledProviders > 0 ? '   (providers exist but the master switch is off)' : ''),
+    'ANALYST LOGIN (auth/login.php) - lists only providers that are Enabled, OpenID',
+    'Connect, and Global (no company). A directory (LDAP) never has a button.',
+    '  Provider buttons          : ' . ($ssoOn ? $names($anaButtons) : '(none - single sign-on is off)'),
+    '  Email box ("Continue")    : ' . yn($anaRouter) . ($anaRouter ? '   - routes only analysts ASSIGNED to a provider' : ''),
+    '  Password form             : ' . ($localOn ? ($anaRouter ? 'YES, behind a "sign in with a password" link' : 'YES, on the page') : 'NO (?local=1 still reaches it)'),
+    '  Password form label       : ' . ($anaLdap ? 'Username or email (a Global directory is enabled)' : 'Username'),
 ];
-if (!$localOn && !(($ssoOn) && $enabledProviders > 0)) {
+if ($ssoOn && !$anaAll && array_filter($providers, fn($p) => !empty($p['enabled']) && $isOidc($p))) {
+    $g[] = '  >> Single sign-on is ON and OpenID Connect providers are enabled, but NONE is';
+    $g[] = '  >> Global - so the analyst login shows only the password form. A provider with';
+    $g[] = '  >> a company is that company\'s portal sign-in. To offer it to analysts, set its';
+    $g[] = '  >> Company to "Global (internal / all)" on the Portal and company tab.';
+}
+$g[] = '';
+$g[] = 'SELF-SERVICE PORTAL (self-service/login.php):';
+$g[] = '  Provider buttons          : ' . ($ssoOn ? $names($porButtons) : '(none - single sign-on is off)');
+$g[] = '  Email box                 : ' . yn($porRouter)
+     . ($porRouter ? '   - routes by assignment, then a provider\'s Email domains' . ($multiTenant ? ', then the person\'s company' : '') : '');
+$g[] = '  Password form label       : ' . ($porLdap ? 'Username or email (a directory is enabled)' : 'Email');
+if (!$localOn && !($ssoOn && ($anaButtons || $anaRouter))) {
     $g[] = '';
-    $g[] = '>> WARNING: the login page currently offers NO way in.';
+    $g[] = '>> WARNING: the ANALYST login currently offers NO way in.';
     $g[] = '>> Break-glass: /auth/login.php?local=1 still reaches the password form.';
     $g[] = '>> Anyone already signed in (including whoever ran this) stays signed in until';
     $g[] = '>> their session expires, which is why this can go unnoticed for days.';
@@ -334,9 +406,9 @@ if (!$ssoOn && $enabledProviders > 0) {
     $g[] = 'NOTE: single sign-on being off does NOT stop a directory importing people.';
     $g[] = 'Importing is governed by the provider\'s own sync settings — see D011.';
 }
-addSection($sections, 'WHAT THE LOGIN PAGE WILL OFFER', $g);
+addSection($sections, 'WHAT EACH LOGIN PAGE WILL OFFER', $g);
 
-// ---- 5. EVERY SIGN-IN METHOD --------------------------------------------
+// ---- 6. EVERY SIGN-IN METHOD --------------------------------------------
 
 if (!$hasProviders) {
     addSection($sections, 'SIGN-IN METHODS', 'auth_providers table is missing — cannot list.');
@@ -369,8 +441,11 @@ if (!$providers) {
         $b[] = '  Protocol             : ' . strtoupper((string)($p['protocol'] ?? '?'));
         $b[] = '  Enabled              : ' . yn(!empty($p['enabled']));
         $b[] = '  Sort order           : ' . (int)($p['sort_order'] ?? 0);
+        foreach (['created_datetime' => 'Created', 'last_modified_datetime' => 'Last changed'] as $col => $lbl) {
+            if (array_key_exists($col, $p)) $b[] = str_pad('  ' . $lbl, 23) . ': ' . (($p[$col] ?? '') ?: '(not recorded)') . ($p[$col] ? ' UTC' : '');
+        }
         if (array_key_exists('tenant_id', $p)) {
-            $b[] = '  Company              : ' . ($p['tenant_id'] ? ('#' . (int)$p['tenant_id']) : 'all companies');
+            $b[] = '  Company              : ' . $companyLabel($p['tenant_id']);
         }
         $b[] = '  Create portal requesters on first sign-in (JIT): ' . yn(!empty($p['auto_create_users']));
         // Split out of the switch above in discussion #155. Absent until
@@ -417,6 +492,49 @@ if (!$providers) {
             $b[] = '  Actions column shows : Edit  (OIDC keeps the dialog)';
         }
 
+        // WHERE IT IS OFFERED - the same rules as section 5, per provider, with the reasons.
+        $pid = (int)$p['id'];
+        if ($isOidc($p)) {
+            $why = [];
+            if (empty($p['enabled']))  $why[] = 'not Enabled';
+            if (!$ssoOn)               $why[] = 'single sign-on is off';
+            if (!$isGlobal($p))        $why[] = 'it has a Company, so it is only that company\'s portal sign-in';
+            $anaHidden = array_key_exists('analyst_show_button', $p) && (int)$p['analyst_show_button'] !== 1;
+            if (!$why && $anaHidden)   $why[] = 'its button is hidden (Signing in tab) - assigned analysts still reach it through the email box';
+            $b[] = '  Button on ANALYST login            : ' . ($why ? 'NO - ' . implode('; ', $why) : 'YES');
+            $pwhy = [];
+            if (empty($p['enabled']))  $pwhy[] = 'not Enabled';
+            if (!$ssoOn)               $pwhy[] = 'single sign-on is off';
+            if (!$isGlobal($p))        $pwhy[] = 'it has a Company (reached through the email box instead)';
+            if (!$pwhy && array_key_exists('portal_show_button', $p) && (int)$p['portal_show_button'] !== 1) $pwhy[] = 'its portal button is hidden';
+            $b[] = '  Button on SELF-SERVICE portal      : ' . ($pwhy ? 'NO - ' . implode('; ', $pwhy) : 'YES');
+            $route = [];
+            if ($domainsOf($p) !== '')                  $route[] = 'Email domains: ' . $domainsOf($p);
+            if (!$isGlobal($p) && $multiTenant)         $route[] = 'people whose email domain belongs to ' . $companyLabel($p['tenant_id']);
+            $b[] = '  Portal email box sends here        : ' . ($route ? implode(' | ', $route) : 'only people assigned to it');
+        } else {
+            $b[] = '  Button on either login page        : NO - a directory never has a button; its people type their directory password into the ordinary form';
+        }
+        // Who is positioned to use it, and when it was last used.
+        try {
+            if (colExists($conn, 'analysts', 'auth_provider_id')) {
+                $st = $conn->prepare("SELECT COUNT(*), SUM(is_active = 1) FROM analysts WHERE auth_provider_id = ?"); $st->execute([$pid]);
+                [$n, $act] = $st->fetch(PDO::FETCH_NUM);
+                $b[] = '  Analysts assigned to it            : ' . (int)$n . ' (' . (int)$act . ' active)';
+            }
+            if (colExists($conn, 'users', 'auth_provider_id')) {
+                $st = $conn->prepare("SELECT COUNT(*) FROM users WHERE auth_provider_id = ?"); $st->execute([$pid]);
+                $b[] = '  Portal users assigned to it        : ' . (int)$st->fetchColumn();
+            }
+            foreach (['analyst_sso_identities' => 'Analysts', 'user_sso_identities' => 'Portal users'] as $tbl => $lbl) {
+                if (!tableExists($conn, $tbl)) continue;
+                $last = colExists($conn, $tbl, 'last_login_datetime') ? 'MAX(last_login_datetime)' : 'NULL';
+                $st = $conn->prepare("SELECT COUNT(*), $last FROM $tbl WHERE provider_id = ?"); $st->execute([$pid]);
+                [$n, $when] = $st->fetch(PDO::FETCH_NUM);
+                $b[] = str_pad('  ' . $lbl . ' linked / last sign-in', 37) . ': ' . (int)$n . ' / ' . ($when ? $when . ' UTC' : 'never');
+            }
+        } catch (Throwable $e) { $b[] = '  (counts unavailable: ' . $e->getMessage() . ')'; }
+
         // The bit people actually want: will this method work right now?
         $blockers = [];
         if (empty($p['enabled']))                   $blockers[] = 'the provider is not Enabled';
@@ -431,7 +549,7 @@ if (!$providers) {
     addSection($sections, 'SIGN-IN METHODS', $blocks);
 }
 
-// ---- 6. WHO CAN ACTUALLY GET IN -----------------------------------------
+// ---- 7. WHO CAN ACTUALLY GET IN -----------------------------------------
 // Counts only. A method being enabled says nothing about whether anybody is
 // positioned to use it.
 
@@ -462,14 +580,35 @@ try {
 } catch (Throwable $e) { $who[] = 'users: ' . $e->getMessage(); }
 addSection($sections, 'WHO CAN ACTUALLY GET IN', $who);
 
-// ---- 7. VERDICT ---------------------------------------------------------
+// People assigned to a provider that is switched off or gone, and links left
+// behind by a deleted one. An analyst assigned to a disabled provider cannot use
+// the email box (it only routes to ENABLED providers) and has no password form
+// route either if they have no local password.
+$loose = [];
+try {
+    foreach (['analysts' => 'Analysts', 'users' => 'Portal users'] as $tbl => $lbl) {
+        if (!colExists($conn, $tbl, 'auth_provider_id')) continue;
+        $n = (int)$conn->query("SELECT COUNT(*) FROM $tbl x LEFT JOIN auth_providers p ON p.id = x.auth_provider_id
+                                 WHERE x.auth_provider_id IS NOT NULL AND (p.id IS NULL OR p.enabled = 0)")->fetchColumn();
+        $loose[] = str_pad($lbl . ' assigned to a disabled or missing provider', 52) . ': ' . $n;
+    }
+    foreach (['analyst_sso_identities' => 'Analyst', 'user_sso_identities' => 'Portal user'] as $tbl => $lbl) {
+        if (!tableExists($conn, $tbl)) continue;
+        $n = (int)$conn->query("SELECT COUNT(*) FROM $tbl i LEFT JOIN auth_providers p ON p.id = i.provider_id WHERE p.id IS NULL")->fetchColumn();
+        $loose[] = str_pad($lbl . ' sign-in links to a provider that no longer exists', 52) . ': ' . $n;
+    }
+} catch (Throwable $e) { $loose[] = 'check failed: ' . $e->getMessage(); }
+addSection($sections, 'LEFT BEHIND', $loose ?: ['(nothing to check on this version)']);
+
+// ---- 8. VERDICT ---------------------------------------------------------
 
 $v = [];
-if (!$localOn && !($ssoOn && $enabledProviders > 0)) {
+$anaSso = $ssoOn && ($anaButtons || $anaRouter);   // the analyst login offers a provider route
+if (!$localOn && !$anaSso) {
     $v[] = 'CRITICAL: no sign-in method is currently offered. Use ?local=1 to reach the';
     $v[] = '          password form, then turn "Allow local login" back on.';
 }
-if (!$localOn && $ssoOn && $enabledProviders > 0) {
+if (!$localOn && $anaSso) {
     $v[] = 'The password form is off, so every sign-in depends on a provider. If that';
     $v[] = 'provider stops answering, nobody gets in. ?local=1 is the break-glass.';
 }
@@ -478,11 +617,26 @@ if ($localOn && !$ssoOn && $enabledProviders > 0) {
     $v[] = 'which is a perfectly normal setup if the directory is there to IMPORT people';
     $v[] = 'rather than to sign them in. Run D011 to check the import side.';
 }
-if ($localOn && $ssoOn && $enabledProviders > 0) {
-    $v[] = 'Both local logins and provider sign-in are available.';
+if ($localOn && $anaSso) {
+    $v[] = 'Analyst login: both the password form and provider sign-in are offered.';
+}
+if ($localOn && $ssoOn && $enabledProviders > 0 && !$anaSso) {
+    $v[] = 'Analyst login: password form ONLY - no enabled provider qualifies for it (see below).';
 }
 if ($enabledProviders === 0) {
     $v[] = 'No provider is enabled, so sign-in is local accounts only.';
+}
+// Name every OpenID Connect provider that is NOT on the analyst login, and why -
+// "my button has gone" is the question this tool is most often run for.
+foreach ($providers as $p) {
+    if (!$isOidc($p) || empty($p['enabled'])) continue;
+    $why = !$ssoOn ? 'single sign-on is off'
+         : (!$isGlobal($p) ? 'it has a Company (' . $companyLabel($p['tenant_id']) . ') - set it to Global (internal / all) on the Portal and company tab'
+         : ((array_key_exists('analyst_show_button', $p) && (int)$p['analyst_show_button'] !== 1) ? 'its button is hidden on the Signing in tab' : ''));
+    if ($why !== '') {
+        $v[] = '';
+        $v[] = 'BUTTON NOT ON THE ANALYST LOGIN: #' . (int)$p['id'] . ' "' . ($p['display_name'] ?? '') . '" - because ' . $why . '.';
+    }
 }
 if ($missingSync) {
     $v[] = '';

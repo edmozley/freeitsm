@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3391 | System            | Improvement | Debug tool D010 now works out what each login page offers with the pages' own rules (it counted every enabled provider, so it said "provider buttons: YES" on an analyst login that showed none) and, per provider, says whether its button is on the analyst login and the portal and why not - a provider with a Company never shows on the analyst login - plus companies, the redirect URI, version, last change, assigned people, last sign-in and anything left behind by a deleted provider. |
 | 3390 | Workflow          | Fix         | An action box on the workflow canvas with no summary of its own showed its first value - "Assign ticket to team" read {{ticket.id}} - it now shows the chosen team, status or person, and never a bare merge code. |
 | 3389 | Tickets           | Fix         | Closing a ticket with a required form set to "warns on closing" and not submitted closed without asking, though the help says it asks - it now asks (Close anyway / Cancel), and a "blocks closing" form shows which forms to submit first, with View to open them. |
 
