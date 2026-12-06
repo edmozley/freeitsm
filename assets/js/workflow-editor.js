@@ -472,7 +472,14 @@ const WFE = (() => {
                     break;
                 }
                 default: {
-                    const first = Object.values(args).find(v => v != null && v !== '');
+                    // The chosen lookup (a team, a status, a person) says most about the
+                    // action, so it goes first, as its label. Otherwise the first value that
+                    // is not a bare merge code: "Assign ticket to team" showed {{ticket.id}}
+                    // (its pre-filled Ticket ID) instead of the team.
+                    const defArgs = (def && def.args) || {};
+                    const lk = Object.keys(args).find(k => defArgs[k] && defArgs[k].type === 'lookup' && defArgs[k].lookup && args[k] != null && args[k] !== '');
+                    if (lk) { snippet = '→ ' + lookupLabel(defArgs[lk].lookup, args[lk]); break; }
+                    const first = Object.values(args).find(v => v != null && v !== '' && !/^\s*\{\{[^}]+\}\}\s*$/.test(String(v)));
                     if (first != null) snippet = String(first);
                 }
             }
