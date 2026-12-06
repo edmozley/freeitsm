@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3389 | Tickets           | Fix         | Closing a ticket with a required form set to "warns on closing" and not submitted closed without asking, though the help says it asks - it now asks (Close anyway / Cancel), and a "blocks closing" form shows which forms to submit first, with View to open them. |
 
 
 

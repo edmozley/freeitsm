@@ -295,6 +295,13 @@ return [
         'submitted' => 'Modulo inviato.',
         'failed' => 'Non è stato possibile aggiornare i moduli del ticket.',
         'explain' => 'Un modulo obbligatorio deve essere inviato prima della chiusura del ticket: "blocca" rifiuta la chiusura, "avvisa" chiede conferma e la registra. Le risposte sono visibili a chi ha accesso a Moduli o il permesso "leggere le risposte dei moduli sui ticket".',
+        'close_warn_title' => 'Chiudere con moduli non inviati?',
+        'close_warn_message' => 'Questi moduli obbligatori non sono stati inviati:',
+        'close_warn_recorded' => 'Chiudendolo ora, nelle note del ticket verrà registrato quali moduli mancavano e chi lo ha chiuso.',
+        'close_anyway' => 'Chiudi comunque',
+        'close_block_title' => 'Prima invia questi',
+        'close_block_message' => 'Questo ticket non può essere chiuso finché questi moduli non sono inviati:',
+        'view' => 'Visualizza',
     ],
     'context' => [
         'change_subject' => 'Cambia oggetto…',

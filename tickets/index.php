@@ -1251,11 +1251,11 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     } ?>
     <script>window.TICKET_LINK_STATUS = <?php echo json_encode($__linkStatus, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;</script>
     <script src="../assets/js/history-timeline.js?v=1"></script>   <!-- GH #430 -->
-    <script src="../assets/js/inbox.js?v=234"></script>
+    <script src="../assets/js/inbox.js?v=235"></script>
     <script src="../assets/js/ticket-folders-pane.js?v=2"></script>   <!-- discussion #292 -->
     <script src="../assets/js/ticket-watchers.js?v=2"></script>
     <script src="../assets/js/ticket-participants.js?v=5"></script>
-    <script src="../assets/js/ticket-forms.js?v=5"></script>
+    <script src="../assets/js/ticket-forms.js?v=6"></script>
     <script src="../assets/js/tickets-table.js?v=7"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
     <script>

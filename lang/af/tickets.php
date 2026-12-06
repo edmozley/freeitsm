@@ -295,6 +295,13 @@ return [
         'submitted' => 'Vorm ingedien.',
         'failed' => 'Kon nie die kaartjie se vorms bywerk nie.',
         'explain' => '\'n Vereiste vorm moet ingedien word voordat die kaartjie sluit: "blokkeer" weier die sluiting, "waarsku" vra en teken dit aan. Antwoorde is sigbaar vir mense met Vorms-toegang of die toestemming "lees vormantwoorde op kaartjies".',
+        'close_warn_title' => 'Sluit met vorms nie ingedien nie?',
+        'close_warn_message' => 'Hierdie vereiste vorms is nog nie ingedien nie:',
+        'close_warn_recorded' => 'As jy dit nou sluit, word aangeteken watter vorms ontbreek het, en wie dit gesluit het, in die kaartjienotas.',
+        'close_anyway' => 'Sluit in elk geval',
+        'close_block_title' => 'Dien hierdie eers in',
+        'close_block_message' => 'Hierdie kaartjie kan nie gesluit word voordat hierdie vorms ingedien is nie:',
+        'view' => 'Bekyk',
     ],
     'context' => [
         'change_subject' => 'Verander onderwerp…',

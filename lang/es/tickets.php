@@ -295,6 +295,13 @@ return [
         'submitted' => 'Formulario enviado.',
         'failed' => 'No se pudieron actualizar los formularios del ticket.',
         'explain' => 'Un formulario obligatorio debe enviarse antes de cerrar el ticket: «bloquea» rechaza el cierre, «avisa» pregunta y lo registra. Ven las respuestas quienes tienen acceso a Formularios o el permiso de leer las respuestas de formularios en tickets.',
+        'close_warn_title' => '¿Cerrar con formularios sin enviar?',
+        'close_warn_message' => 'Estos formularios obligatorios no se han enviado:',
+        'close_warn_recorded' => 'Si lo cierra ahora, quedará registrado en las notas del ticket qué formularios faltaban y quién lo cerró.',
+        'close_anyway' => 'Cerrar de todos modos',
+        'close_block_title' => 'Envíe estos primero',
+        'close_block_message' => 'Este ticket no se puede cerrar hasta que se envíen estos formularios:',
+        'view' => 'Ver',
     ],
     'context' => [
         'change_subject' => 'Cambiar asunto…',

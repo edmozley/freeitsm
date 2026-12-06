@@ -295,6 +295,13 @@ return [
         'submitted' => 'Skjema sendt inn.',
         'failed' => 'Kunne ikke oppdatere sakens skjemaer.',
         'explain' => 'Et obligatorisk skjema må sendes inn før saken lukkes: «hindrer» nekter lukkingen, «advarer» spør og registrerer det. Svarene er synlige for personer med tilgang til Skjemaer eller tillatelsen «lese skjemasvar på saker».',
+        'close_warn_title' => 'Lukke med skjemaer som ikke er sendt inn?',
+        'close_warn_message' => 'Disse obligatoriske skjemaene er ikke sendt inn:',
+        'close_warn_recorded' => 'Lukker du den nå, registreres det i saksnotatene hvilke skjemaer som manglet, og hvem som lukket den.',
+        'close_anyway' => 'Lukk likevel',
+        'close_block_title' => 'Send inn disse først',
+        'close_block_message' => 'Denne saken kan ikke lukkes før disse skjemaene er sendt inn:',
+        'view' => 'Vis',
     ],
     'context' => [
         'change_subject' => 'Endre emne…',

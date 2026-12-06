@@ -295,6 +295,13 @@ return [
         'submitted' => 'Borang diserahkan.',
         'failed' => 'Tidak dapat mengemas kini borang tiket.',
         'explain' => 'Borang yang wajib mesti diserahkan sebelum tiket ditutup: "menghalang" menolak penutupan, "beramaran" bertanya dan merekodkannya. Jawapan boleh dilihat oleh orang yang mempunyai akses Borang atau kebenaran "baca jawapan borang pada tiket".',
+        'close_warn_title' => 'Tutup dengan borang belum dihantar?',
+        'close_warn_message' => 'Borang wajib ini belum dihantar:',
+        'close_warn_recorded' => 'Jika ditutup sekarang, nota tiket akan merekodkan borang mana yang tiada dan siapa yang menutupnya.',
+        'close_anyway' => 'Tutup juga',
+        'close_block_title' => 'Hantar ini dahulu',
+        'close_block_message' => 'Tiket ini tidak boleh ditutup sehingga borang ini dihantar:',
+        'view' => 'Lihat',
     ],
     'context' => [
         'change_subject' => 'Tukar subjek…',

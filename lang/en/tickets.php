@@ -431,6 +431,15 @@ return [
         'submitted' => 'Form submitted.',
         'failed' => 'Could not update the ticket\'s forms.',
         'explain' => 'A required form must be submitted before the ticket closes: "blocks" refuses the close, "warns" asks and records it. Answers are visible to people with Forms access or the "read form answers on tickets" permission.',
+        // Closing a ticket with required forms not submitted. close_warn_* is a WARNING -
+        // the ticket does close; close_block_* is the refusal. Form names follow on their own lines.
+        'close_warn_title'    => 'Close with forms not submitted?',
+        'close_warn_message'  => 'These required forms have not been submitted:',
+        'close_warn_recorded' => 'Closing it now records which forms were missing, and who closed it, in the ticket notes.',
+        'close_anyway'        => 'Close anyway',
+        'close_block_title'   => 'Submit these first',
+        'close_block_message' => 'This ticket cannot be closed until these forms are submitted:',
+        'view'                => 'View',
     ],
     'context' => [
         'change_subject'   => 'Change subject…',

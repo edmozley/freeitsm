@@ -5763,6 +5763,37 @@ async function assignStatus() {
         }
     }
 
+    // GH #272 follow-up: required forms with no submission. The server refuses "block" and
+    // records "warn" (Checklists::assertClosureAllowed) - but "warn" closed without a word,
+    // though the help says it asks. So ask here, as the checklist check above does.
+    if (closing && currentEmail && typeof getOutstandingTicketForms === "function") {
+        const missing = getOutstandingTicketForms(currentEmail.ticket_id);
+        if (missing.length > 0) {
+            const tf = (k) => t('tickets.forms.' + k);
+            const blocking = missing.filter(f => f.mode === 'block');
+            const listOf = (fs) => fs.map(f => "    • " + f.title).join("\n");
+            if (blocking.length > 0) {
+                const viewNow = await showConfirm({
+                    title: tf('close_block_title'),
+                    message: tf('close_block_message') + "\n\n" + listOf(blocking),
+                    okLabel: tf('view'), okClass: 'primary'
+                });
+                select.value = oldValue;   // or the dropdown shows a status never applied
+                if (viewNow && typeof openTicketFormsPanel === "function") openTicketFormsPanel();
+                return;
+            }
+            const ok = await showConfirm({
+                title: tf('close_warn_title'),
+                message: tf('close_warn_message') + "\n\n" + listOf(missing) + "\n\n" + tf('close_warn_recorded'),
+                okLabel: tf('close_anyway'), okClass: 'danger'
+            });
+            if (!ok) {
+                select.value = oldValue;
+                return;
+            }
+        }
+    }
+
     const openTasks = (tasksForTicket || []).filter(tk => !tk.status_is_closed).length;
     if (closing && openTasks > 0) {
         const ok = await showConfirm({
