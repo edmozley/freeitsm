@@ -45,7 +45,7 @@ final class FilesStorageService
      * service, which hands out the server's own credentials. Private-network
      * addresses (a MinIO on the LAN) stay allowed.
      */
-    private static function endpointRefusal(string $endpoint): ?string
+    public static function endpointRefusal(string $endpoint): ?string
     {
         // A quick answer for the person typing. The real guard is in every request
         // (S3Driver::once -> storageCheckedAddress), which also sees the bucket's own
@@ -94,7 +94,7 @@ final class FilesStorageService
     }
 
     /** The Storage tab's data. The S3 secret is reported as set or not, never sent. */
-    public static function describe(PDO $conn): array
+    public static function describe(PDO $conn, ?int $analystId = null): array
     {
         $root  = rtrim(str_replace('\\', '/', filesSetting($conn, 'files_storage_root', filesDefaultStorageRoot())), '/');
         $usage = $conn->query("SELECT COUNT(DISTINCT storage_path) AS n, COALESCE(SUM(size_bytes), 0) AS bytes
@@ -102,6 +102,8 @@ final class FilesStorageService
         $driver = filesSetting($conn, 'files_storage_driver', 'local') === 's3' ? 's3' : 'local';
         $out = [
             'driver'         => $driver,
+            // Storage and backups: without it the location is shown read-only (storage series S3).
+            'can_change_location' => self::canChangeLocation($conn, $analystId),
             'location'       => self::label(filesStorageConfig($conn)),
             'storage_root'   => $root,
             'default_root'   => filesDefaultStorageRoot(),
@@ -180,6 +182,7 @@ final class FilesStorageService
      */
     public static function save(PDO $conn, int $analystId, array $in): void
     {
+        if ($analystId < 1) throw new InvalidArgumentException('Not signed in.');
         $driver = ($in['driver'] ?? 'local') === 's3' ? 's3' : 'local';
         $mb = (int)($in['max_upload_mb'] ?? 0);
         if ($mb < 1 || $mb > 1024 * 1024) throw new InvalidArgumentException('The largest upload must be between 1 MB and 1 TB.');
@@ -216,6 +219,7 @@ final class FilesStorageService
             foreach (['bucket' => 'the bucket', 'access_key_id' => 'the access key ID', 'secret' => 'the secret access key'] as $k => $what) {
                 if ($s3[$k] === '') throw new InvalidArgumentException('Enter ' . $what . '.');
             }
+            self::requireLocationPermission($conn, $analystId, $s3);
             $t = self::test($s3);
             if (!$t['ok']) throw new InvalidArgumentException('Those S3 settings did not work (failed at ' . $t['step'] . '): ' . $t['error']);
         }
@@ -223,6 +227,7 @@ final class FilesStorageService
         $current = filesStorageConfig($conn);
         $oldRoot = rtrim(str_replace('\\', '/', filesSetting($conn, 'files_storage_root', filesDefaultStorageRoot())), '/');
         $next    = $s3 ?? ['driver' => 'local', 'root' => $rootAbs];
+        if ($s3 === null) self::requireLocationPermission($conn, $analystId, $next);
         $moving  = self::locationKey($current) !== self::locationKey($next)
                    // Different settings, same place (another spelling of one folder or bucket):
                    // nothing to move - and a "move" onto itself must never reach cleanup.
@@ -377,6 +382,42 @@ final class FilesStorageService
             ? (string)$conn->query("SELECT last_error FROM storage_migration_items WHERE store = 'files' AND state = 'failed' ORDER BY updated_datetime DESC LIMIT 1")->fetchColumn()
             : null;
         return $m;
+    }
+
+    /**
+     * Changing WHERE Files is stored - another folder or bucket, or other S3 credentials -
+     * needs Storage and backups (Cap::FILES_STORAGE_BACKUPS) beside Files -> Storage: it can
+     * send every file somewhere new, past the folder permissions (storage series S3). The
+     * rest of the tab (the largest upload) does not. save() has already refused an id below 1.
+     *
+     * @param array $next  the location the save would leave in place
+     * @throws InvalidArgumentException
+     */
+    private static function requireLocationPermission(PDO $conn, int $analystId, array $next): void
+    {
+        if (self::canChangeLocation($conn, $analystId)) return;
+        $cur  = filesStorageConfig($conn);
+        $same = self::locationKey($cur) === self::locationKey($next);
+        if ($same && ($next['driver'] ?? 'local') === 's3') {
+            foreach (['region', 'access_key_id', 'secret', 'path_style'] as $k) {
+                if ((string)($cur[$k] ?? '') !== (string)($next[$k] ?? '')) { $same = false; break; }
+            }
+        }
+        if (!$same) throw new InvalidArgumentException('Changing where files are stored needs the Storage and backups permission (System -> Roles).');
+    }
+
+    /**
+     * May this analyst change where Files is stored (Storage and backups)? null is the system
+     * (no person, no check); an id below 1 is what (int) of a missing session id gives, so it
+     * is refused - never "the system".
+     */
+    public static function canChangeLocation(PDO $conn, ?int $analystId): bool
+    {
+        if ($analystId === null) return true;
+        if ($analystId < 1) return false;
+        require_once __DIR__ . '/../rbac.php';
+        try { return analystHasCapability($conn, $analystId, Cap::FILES_STORAGE_BACKUPS); }
+        catch (Throwable $e) { return false; }
     }
 
     /**

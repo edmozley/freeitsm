@@ -224,6 +224,8 @@ return [
         'affects_storage_migrate'    => 'Copying files to a new storage location (files not copied yet are read from the old one)',
         'name_files_recycle_purge'   => 'Files recycle bin',
         'affects_files_recycle_purge' => 'Deleting files for good once they have been in the recycle bin longer than the retention period',
+        'name_backup'                => 'Backups',
+        'affects_backup'             => 'Scheduled backups of the database, stored files and the encryption key (System -> Backups)',
         'name_files_offline_sync'    => 'Files offline copies',
         'name_knowledge_review_reminders'    => 'Knowledge review reminders',   // GH #469
         'affects_knowledge_review_reminders' => 'Telling article owners when their Knowledge reviews are due',

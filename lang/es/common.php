@@ -696,6 +696,10 @@ return [
             'catalogue_request' => [
                 'awaiting' => 'Una solicitud espera tu aprobación',
             ],
+            'backup' => [
+                'changed' => 'Ha cambiado un ajuste de las copias de seguridad',
+                'failed' => 'Ha fallado una copia de seguridad o su comprobación',
+            ],
             'storage' => [
                 'changed' => 'Ha cambiado dónde se guardan los archivos almacenados',
             ],
@@ -776,6 +780,10 @@ return [
             ],
             'catalogue_request' => [
                 'awaiting' => 'Una solicitud del catálogo llega a un paso de aprobación que decido yo (como su aprobador o como miembro del equipo aprobador)',
+            ],
+            'backup' => [
+                'changed' => 'Cambia el destino, la frase de contraseña o la programación de las copias de seguridad (administradores y quienes tienen Almacenamiento y copias de seguridad)',
+                'failed' => 'Falla una copia de seguridad o la comprobación de una (administradores y quienes tienen Almacenamiento y copias de seguridad)',
             ],
             'storage' => [
                 'changed' => 'Cambia dónde se guardan los archivos almacenados, o empieza o termina un traslado entre ubicaciones de almacenamiento (administradores)',

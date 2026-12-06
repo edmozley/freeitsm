@@ -696,6 +696,10 @@ return [
             'catalogue_request' => [
                 'awaiting' => 'Wniosek czeka na Twoje zatwierdzenie',
             ],
+            'backup' => [
+                'changed' => 'Zmieniono ustawienie kopii zapasowych',
+                'failed' => 'Kopia zapasowa lub jej sprawdzenie nie powiodły się',
+            ],
             'storage' => [
                 'changed' => 'Zmieniło się miejsce przechowywania zapisanych plików',
             ],
@@ -776,6 +780,10 @@ return [
             ],
             'catalogue_request' => [
                 'awaiting' => 'Wniosek katalogowy dociera do kroku zatwierdzania, o którym decyduję (jako zatwierdzający lub członek zatwierdzającego zespołu)',
+            ],
+            'backup' => [
+                'changed' => 'Zmienia się miejsce docelowe, hasło lub harmonogram kopii zapasowych (administratorzy i osoby z uprawnieniem Magazyn i kopie zapasowe)',
+                'failed' => 'Kopia zapasowa lub sprawdzenie kopii zapasowej kończy się niepowodzeniem (administratorzy i osoby z uprawnieniem Magazyn i kopie zapasowe)',
             ],
             'storage' => [
                 'changed' => 'Zmienia się miejsce przechowywania zapisanych plików albo zaczyna się lub kończy przenoszenie między lokalizacjami (administratorzy)',

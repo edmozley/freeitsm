@@ -38,7 +38,7 @@ return [
             'id'        => 'storage',
             'cap'       => capKey(Cap::FILES_STORAGE),
             'label_key' => 'files.settings.tab_storage',
-            'grant'     => 'Choose where files are stored (a server folder or S3-compatible storage), move them between locations, and the largest file that can be uploaded',
+            'grant'     => 'Choose where files are stored (a server folder or S3-compatible storage), move them between locations, and the largest file that can be uploaded - changing the location also needs Storage and backups',
             'sensitive' => true,   // moves every file's bytes
         ],
         [
@@ -68,6 +68,21 @@ return [
             'label_key' => 'files.settings.tab_thumbnails',
             'grant'     => 'Switch thumbnails of pictures and PDFs on or off, and make the ones still missing',
             'sensitive' => false,   // makes small pictures; never shows a file the person could not open
+        ],
+    ],
+
+    'actions' => [
+        [
+            // #286 (wiki Storage-Series-Follow-Ups S3): where a copy of every stored file goes is
+            // its own grant. Opens System -> Backups; System -> Storage is to use it too. NOT part
+            // of "Manage everything in Files", and not administrator-only. A settings power, not
+            // everyday work: 'everyday' => false. Restore stays with administrators.
+            'cap'              => capKey(Cap::FILES_STORAGE_BACKUPS),
+            'grant'            => 'Storage and backups: change where Files keeps its files (with Files -> Storage), and set up System -> Backups - where backups of everything are sent, changing the backup passphrase, the schedule, starting a backup and Verify. A holder can send a copy of everything - every file, the whole database and the encryption key - to a bucket of their choosing, sealed with the passphrase. The first passphrase and restoring a backup stay with administrators',
+            'everyday'         => false,
+            'sensitive'        => true,
+            'restrict'         => null,   // always applies
+            'outside_umbrella' => true,
         ],
     ],
 ];

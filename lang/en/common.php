@@ -731,6 +731,11 @@ return [
             'catalogue_request' => [
                 'awaiting' => 'A request is waiting for your approval',   // GH #160
             ],
+            // Backups (#286) - administrators and holders of Storage and backups.
+            'backup' => [
+                'changed' => 'A backup setting changed',
+                'failed' => 'A backup, or a check of one, failed',
+            ],
             // Storage series N1 - administrators only.
             'storage' => [
                 'changed' => 'Where stored files are kept has changed',
@@ -818,6 +823,10 @@ return [
             ],
             'catalogue_request' => [
                 'awaiting' => 'A catalogue request reaches an approval step I decide (as its approver, or a member of the approving team)',   // GH #160
+            ],
+            'backup' => [
+                'changed' => 'Where backups go, the backup passphrase or the backup schedule changes (administrators, and people with Storage and backups)',
+                'failed' => 'A backup, or a check of a backup (Verify), fails (administrators, and people with Storage and backups)',
             ],
             'storage' => [
                 'changed' => 'Where stored files are kept changes, or a move between storage locations starts or ends (administrators)',

@@ -696,6 +696,10 @@ return [
             'catalogue_request' => [
                 'awaiting' => 'En forespørgsel venter på din godkendelse',
             ],
+            'backup' => [
+                'changed' => 'En indstilling for sikkerhedskopier er ændret',
+                'failed' => 'En sikkerhedskopi eller en kontrol af den mislykkedes',
+            ],
             'storage' => [
                 'changed' => 'Hvor gemte filer opbevares, er ændret',
             ],
@@ -776,6 +780,10 @@ return [
             ],
             'catalogue_request' => [
                 'awaiting' => 'En katalogforespørgsel når et godkendelsestrin, jeg afgør (som dets godkender eller som medlem af det godkendende team)',
+            ],
+            'backup' => [
+                'changed' => 'Hvor sikkerhedskopier sendes hen, adgangsudtrykket eller tidsplanen for sikkerhedskopier ændres (administratorer og personer med Lager og sikkerhedskopier)',
+                'failed' => 'En sikkerhedskopi eller en kontrol af en sikkerhedskopi (Bekræft) mislykkes (administratorer og personer med Lager og sikkerhedskopier)',
             ],
             'storage' => [
                 'changed' => 'Hvor gemte filer opbevares, ændres, eller en flytning mellem lagringssteder starter eller slutter (administratorer)',
