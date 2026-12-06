@@ -108,6 +108,7 @@ return [
         'dead_webhooks' => '<span class="wt-attention-bold">{count}</span> вебхуков прекратили повторные попытки — сообщение не доставлено',
         'failures' => 'Сбоев: {count}',
         'attention' => '<span class="wt-attention-bold">{count}</span> запуск(ов) пропустили часть работы и оставили заметку - последний: {name}',
+        'access_failed' => 'Не выполнено изменений доступа за последние 24 ч: <span class="wt-attention-bold">{count}</span> - последнее: {name}',
     ],
     'mc' => [
         'metric_done' => 'Готово',

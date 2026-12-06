@@ -1948,6 +1948,8 @@ return [
             'monotonic_text' => 'Eén regel, met dezelfde tokens als de ticketnummering: <code>AST-{#####}</code>, <code>{COMPANY}-LT-{####}</code>, <code>IT{YY}-{######}</code>. Het aantal # is het minimum aantal cijfers, nooit een limiet. Elk bedrijf telt apart, tenzij je ervoor kiest één keer over alle bedrijven te tellen.',
             'lifecycle_strong' => 'Nummers worden nooit hergebruikt',
             'lifecycle_text' => 'Een tag komt op een sticker, een factuur en een spreadsheet terecht, dus een nummer dat eenmaal is uitgegeven, wordt nooit opnieuw uitgegeven - ook niet nadat het asset is verwijderd, en niet als je de teller verplaatst. Je kunt de teller vooruit zetten, nooit terug. Een tag kan nog steeds op het asset zelf worden gewijzigd, en de wijziging staat in de geschiedenis; de QR-code blijft werken, omdat hij de tag nooit bevatte.',
+            'bytype_strong' => 'Per assettype',
+            'bytype_text' => 'Geef elk assettype een tagcode (Assettypes: PC, SVR) en zet {TYPE} in de indeling: {TYPE}{YY}{####} geeft PC260001. Tel elk type apart en begin desgewenst elk jaar opnieuw te tellen (PC270001 in 2027). Types met dezelfde code delen één nummerreeks. Met {TYPE} in de indeling wacht een asset zonder type (Intune voegt ze zonder type toe) op zijn tag en krijgt die zodra het type is ingesteld.',
         ],
         'asset_labels' => [
             'nav' => 'Fysieke assetlabels &amp; QR-aanpassing',

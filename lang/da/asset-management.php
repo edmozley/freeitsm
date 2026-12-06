@@ -1948,6 +1948,8 @@ return [
             'monotonic_text' => 'Én linje, de samme tokens som ved sagsnummerering: <code>AST-{#####}</code>, <code>{COMPANY}-LT-{####}</code>, <code>IT{YY}-{######}</code>. Antallet af # er det mindste antal cifre, aldrig en grænse. Hver virksomhed tæller for sig, medmindre du vælger at tælle én gang på tværs af dem alle.',
             'lifecycle_strong' => 'Numre genbruges aldrig',
             'lifecycle_text' => 'Et mærke ender på en mærkat, en faktura og et regneark, så et nummer, der én gang er givet ud, gives aldrig ud igen - ikke efter at aktivet er slettet, og ikke hvis du flytter tælleren. Du kan flytte den fremad, aldrig tilbage. Et mærke kan stadig ændres på selve aktivet, og ændringen står i dets historik; QR-koden virker fortsat, fordi den aldrig indeholdt mærket.',
+            'bytype_strong' => 'Efter aktivtype',
+            'bytype_text' => 'Giv hver aktivtype en Mærkekode (Aktivtyper: PC, SVR), og sæt {TYPE} i formatet: {TYPE}{YY}{####} giver PC260001. Tæl hver type for sig, og start tællingen forfra hvert år, hvis du vil (PC270001 i 2027). Typer med samme kode deler én nummerrække. Med {TYPE} i formatet venter et aktiv uden type endnu (Intune tilføjer dem uden type) på sit mærke og får det, så snart dets type er sat.',
         ],
         'asset_labels' => [
             'nav' => 'Fysiske aktivmærkater &amp; tilpasning af QR',

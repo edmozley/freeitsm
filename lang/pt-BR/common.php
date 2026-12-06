@@ -698,6 +698,9 @@ return [
             'storage' => [
                 'changed' => 'O local onde os arquivos armazenados ficam mudou',
             ],
+            'access' => [
+                'change_failed' => 'Uma alteração de acesso falhou',
+            ],
             'problem' => [
                 'resolved' => 'Um problema vinculado aos seus tickets foi resolvido',
             ],
@@ -771,6 +774,9 @@ return [
             ],
             'storage' => [
                 'changed' => 'O local onde os arquivos armazenados ficam muda, ou uma movimentação entre locais de armazenamento começa ou termina (administradores)',
+            ],
+            'access' => [
+                'change_failed' => 'Adicionar alguém a um grupo, ou retirá-lo, falha em um serviço de acesso (quem gerencia os serviços de acesso e quem fez o pedido)',
             ],
             'problem' => [
                 'resolved' => 'Um problema é resolvido enquanto tickets abertos em que estou trabalhando estão vinculados a ele (uma vez por problema)',

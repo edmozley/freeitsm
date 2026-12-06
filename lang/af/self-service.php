@@ -45,6 +45,8 @@ return [
         'as_manager' => 'Jy besluit dit as die versoeker se bestuurder.',
         'as_owner' => 'Jy besluit dit as die eienaar van {cc}.',
         'as_deputy' => 'Jy besluit dit as die plaasvervanger vir {cc}.',
+        'as_svc_owner' => 'Jy besluit dit as die eienaar van {service}.',
+        'as_svc_deputy' => 'Jy besluit dit as die plaasvervanger vir {service}.',
         'note_ph' => '\'n Nota. Nodig om te verwerp - die versoeker sien dit.',
         'approve' => 'Keur goed',
         'reject' => 'Verwerp',
@@ -259,6 +261,9 @@ return [
         'load_failed' => 'Daardie opdaterings kon nie gelaai word nie.',
     ],
     'dashboard' => [
+        'approvals_waiting_one' => '{n} versoek wag vir jou goedkeuring',
+        'approvals_waiting' => '{n} versoeke wag vir jou goedkeuring',
+        'approvals_review' => 'Hersien',
         'title' => 'Selfdiensportaal',
         'welcome' => 'Welkom, {name}',
         'welcome_sub' => 'Hier is \'n oorsig van jou kaartjies en stelselstatus',

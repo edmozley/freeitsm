@@ -108,6 +108,7 @@ return [
         'dead_webhooks' => '<span class="wt-attention-bold">{count}</span> webhook berhenti mencoba ulang — pesan tidak pernah sampai',
         'failures' => '{count} kegagalan',
         'attention' => '<span class="wt-attention-bold">{count}</span> eksekusi melewatkan sebagian tugasnya dan meninggalkan catatan - terakhir: {name}',
+        'access_failed' => '<span class="wt-attention-bold">{count}</span> perubahan akses gagal dalam 24 jam terakhir - terbaru: {name}',
     ],
     'mc' => [
         'metric_done' => 'Selesai',
@@ -186,7 +187,7 @@ return [
     'projects' => [
         'metric_red' => 'Menyimpang',
         'metric_amber' => 'Berisiko',
-        'metric_week'    => 'Proyek dengan tanggal minggu ini',
+        'metric_week' => 'Proyek dengan tanggal minggu ini',
         'off_track' => '{name} menyimpang dari rencana',
         'more_off_track' => '<span class="wt-attention-bold">{count}</span> proyek lagi menyimpang dari rencana',
         'breaches' => '<span class="wt-attention-bold">{count}</span> proyek melampaui toleransi',
@@ -205,7 +206,7 @@ return [
         'metric_total' => 'Total',
         'metric_offline' => 'Luring',
         'metric_lease' => 'Sewa',
-        'metric_consumables' => 'Stok menipis',   // Consumables (5.8.0)
+        'metric_consumables' => 'Stok menipis',
         'metric_warranty' => 'Garansi',
         'warranty' => '<span class="wt-attention-bold">{count}</span> aset dengan garansi yang sudah atau akan berakhir dalam {days} hari',
         'lease' => '<span class="wt-attention-bold">{count}</span> aset dengan sewa yang berakhir atau akan berakhir dalam {days} hari',
@@ -349,7 +350,6 @@ return [
         'impersonal_show' => 'Tetap tampilkan',
         'impersonal_hide' => 'Sembunyikan',
         'impersonal_note' => 'Status layanan, workflow, peralatan, kalender bersama, kontrak, pengetahuan, lisensi perangkat lunak, dan domain milik tim, bukan milik seseorang, jadi tidak dapat menyempit ke Anda. Tetap menampilkannya adalah jawaban yang lebih aman: layanan yang terdegradasi adalah hal terakhir yang seharusnya hilang hanya karena Anda beralih ke tampilan pribadi.',
-        // Discussion #388
         'refresh_heading' => 'Watchtower diperbarui setiap',
         'refresh_minutes' => '{n} mnt',
         'refresh_note' => 'Lebih sering cocok untuk layar di dinding: pengguna yang masuk khusus untuk itu tetap masuk, dan dasbor memperbarui dirinya sendiri.',

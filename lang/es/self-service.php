@@ -45,6 +45,8 @@ return [
         'as_manager' => 'Usted decide esto como superior directo del solicitante.',
         'as_owner' => 'Usted decide esto como responsable de {cc}.',
         'as_deputy' => 'Usted decide esto como suplente de {cc}.',
+        'as_svc_owner' => 'Decides esto como responsable de {service}.',
+        'as_svc_deputy' => 'Decides esto como suplente de {service}.',
         'note_ph' => 'Una nota. Necesaria para rechazar: el solicitante la verá.',
         'approve' => 'Aprobar',
         'reject' => 'Rechazar',
@@ -259,6 +261,9 @@ return [
         'load_failed' => 'No se han podido cargar esas actualizaciones.',
     ],
     'dashboard' => [
+        'approvals_waiting_one' => '{n} solicitud espera tu aprobación',
+        'approvals_waiting' => '{n} solicitudes esperan tu aprobación',
+        'approvals_review' => 'Revisar',
         'title' => 'Portal de autoservicio',
         'welcome' => 'Bienvenido/a, {name}',
         'welcome_sub' => 'Aquí tiene un resumen de sus tickets y del estado del sistema',

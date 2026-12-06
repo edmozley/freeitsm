@@ -45,6 +45,8 @@ return [
         'as_manager' => 'Decydujesz o tym jako przełożony zgłaszającego.',
         'as_owner' => 'Decydujesz o tym jako właściciel {cc}.',
         'as_deputy' => 'Decydujesz o tym jako zastępca dla {cc}.',
+        'as_svc_owner' => 'Decydujesz o tym jako właściciel usługi {service}.',
+        'as_svc_deputy' => 'Decydujesz o tym jako zastępca dla usługi {service}.',
         'note_ph' => 'Notatka. Wymagana przy odrzuceniu - zgłaszający ją zobaczy.',
         'approve' => 'Zatwierdź',
         'reject' => 'Odrzuć',
@@ -259,6 +261,9 @@ return [
         'load_failed' => 'Nie udało się wczytać tych aktualizacji.',
     ],
     'dashboard' => [
+        'approvals_waiting_one' => 'Wnioski czekające na Twoje zatwierdzenie: {n}',
+        'approvals_waiting' => 'Wnioski czekające na Twoje zatwierdzenie: {n}',
+        'approvals_review' => 'Przejrzyj',
         'title' => 'Portal Samoobsługowy',
         'welcome' => 'Witaj, {name}',
         'welcome_sub' => 'Oto przegląd Twoich zgłoszeń i stanu systemu',

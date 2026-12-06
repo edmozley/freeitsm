@@ -1947,6 +1947,8 @@ return [
             'monotonic_text' => 'Eine Zeile, mit denselben Platzhaltern wie bei der Ticketnummerierung: <code>AST-{#####}</code>, <code>{COMPANY}-LT-{####}</code>, <code>IT{YY}-{######}</code>. Die Anzahl der # ist die geringste Stellenzahl, nie eine Obergrenze. Jedes Unternehmen zählt für sich, es sei denn, Sie wählen, einmal über alle zu zählen.',
             'lifecycle_strong' => 'Nummern werden nie wiederverwendet',
             'lifecycle_text' => 'Eine Inventarnummer landet auf einem Aufkleber, einer Rechnung und einer Tabelle, daher wird eine einmal vergebene Nummer nie ein zweites Mal vergeben – auch nicht, nachdem das Asset gelöscht wurde, und nicht, wenn Sie den Zähler verschieben. Sie können ihn vorwärts verschieben, nie zurück. Eine Inventarnummer kann weiterhin am Asset selbst geändert werden, und die Änderung steht in seinem Verlauf; der QR-Code funktioniert weiter, weil er die Nummer nie enthielt.',
+            'bytype_strong' => 'Nach Asset-Typ',
+            'bytype_text' => 'Geben Sie jedem Asset-Typ ein Nummernkürzel (Asset-Typen: PC, SVR) und setzen Sie {TYPE} in das Format: {TYPE}{YY}{####} ergibt PC260001. Jeder Typ wird für sich gezählt, und auf Wunsch beginnt die Zählung jedes Jahr neu (PC270001 im Jahr 2027). Typen mit demselben Kürzel teilen sich eine Nummernreihe. Steht {TYPE} im Format, wartet ein Asset ohne Typ (Intune legt sie ohne Typ an) auf seine Nummer und erhält sie, sobald sein Typ gesetzt ist.',
         ],
         'asset_labels' => [
             'nav' => 'Physische Asset-Etiketten &amp; QR-Anpassung',

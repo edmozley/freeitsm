@@ -45,6 +45,8 @@ return [
         'as_manager' => 'Du afgør dette som anmelderens leder.',
         'as_owner' => 'Du afgør dette som ejer af {cc}.',
         'as_deputy' => 'Du afgør dette som stedfortræder for {cc}.',
+        'as_svc_owner' => 'Du afgør dette som ejer af {service}.',
+        'as_svc_deputy' => 'Du afgør dette som stedfortræder for {service}.',
         'note_ph' => 'En note. Påkrævet for at afvise - anmelderen kan se den.',
         'approve' => 'Godkend',
         'reject' => 'Afvis',
@@ -259,6 +261,9 @@ return [
         'load_failed' => 'Opdateringerne kunne ikke indlæses.',
     ],
     'dashboard' => [
+        'approvals_waiting_one' => '{n} anmodning venter på din godkendelse',
+        'approvals_waiting' => '{n} anmodninger venter på din godkendelse',
+        'approvals_review' => 'Gennemse',
         'title' => 'Selvbetjeningsportal',
         'welcome' => 'Velkommen, {name}',
         'welcome_sub' => 'Her er et overblik over dine sager og systemstatus',

@@ -1948,6 +1948,8 @@ return [
             'monotonic_text' => 'Una riga, con gli stessi token della numerazione dei ticket: <code>AST-{#####}</code>, <code>{COMPANY}-LT-{####}</code>, <code>IT{YY}-{######}</code>. Il numero di # indica il minimo di cifre, mai un limite. Ogni azienda conta per conto proprio, a meno che tu scelga di contare una sola volta per tutte.',
             'lifecycle_strong' => 'I numeri non vengono mai riutilizzati',
             'lifecycle_text' => 'Un tag finisce su un adesivo, su una fattura e in un foglio di calcolo, quindi un numero assegnato una volta non viene assegnato di nuovo - nemmeno dopo l\'eliminazione dell\'asset, e nemmeno se sposti il contatore. Puoi farlo avanzare, mai tornare indietro. Un tag può comunque essere modificato sull\'asset stesso, e la modifica compare nella sua cronologia; il codice QR continua a funzionare, perché non ha mai contenuto il tag.',
+            'bytype_strong' => 'Per tipo di asset',
+            'bytype_text' => 'Assegna a ogni tipo di asset un codice etichetta (Tipi di asset: PC, SVR) e metti {TYPE} nel formato: {TYPE}{YY}{####} dà PC260001. Conta ogni tipo separatamente e, se vuoi, ricomincia il conteggio ogni anno (PC270001 nel 2027). I tipi con lo stesso codice condividono un\'unica serie di numeri. Con {TYPE} nel formato, un asset ancora senza tipo (Intune li aggiunge senza tipo) attende la sua etichetta e la riceve non appena il tipo viene impostato.',
         ],
         'asset_labels' => [
             'nav' => 'Etichette fisiche degli asset e personalizzazione QR',

@@ -1948,6 +1948,8 @@ return [
             'monotonic_text' => 'Satu baris, dengan token yang sama seperti penomoran tiket: <code>AST-{#####}</code>, <code>{COMPANY}-LT-{####}</code>, <code>IT{YY}-{######}</code>. Jumlah # adalah jumlah digit minimum, bukan batas. Setiap perusahaan menghitung sendiri kecuali Anda memilih menghitung sekali untuk semuanya.',
             'lifecycle_strong' => 'Nomor tidak pernah dipakai ulang',
             'lifecycle_text' => 'Tag berakhir di stiker, faktur, dan spreadsheet, jadi nomor yang sudah diberikan tidak pernah diberikan lagi - tidak setelah aset dihapus, dan tidak jika Anda memindahkan penghitung. Anda dapat memajukannya, tidak pernah memundurkannya. Tag tetap dapat diubah pada aset itu sendiri, dan perubahannya tercatat di riwayat; kode QR tetap berfungsi, karena tidak pernah memuat tag.',
+            'bytype_strong' => 'Menurut jenis aset',
+            'bytype_text' => 'Beri setiap jenis aset sebuah Kode tag (Jenis aset: PC, SVR) dan masukkan {TYPE} ke dalam format: {TYPE}{YY}{####} menghasilkan PC260001. Hitung setiap jenis secara terpisah, dan mulai ulang hitungan setiap tahun jika Anda mau (PC270001 pada 2027). Jenis yang memakai kode yang sama berbagi satu urutan nomor. Dengan {TYPE} di format, aset yang belum punya jenis (Intune menambahkannya tanpa jenis) menunggu tag-nya dan langsung mendapatkannya begitu jenisnya diatur.',
         ],
         'asset_labels' => [
             'nav' => 'Label aset fisik &amp; kustomisasi QR',

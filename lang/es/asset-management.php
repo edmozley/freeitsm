@@ -1947,6 +1947,8 @@ return [
             'monotonic_text' => 'Una línea, con los mismos tokens que la numeración de tickets: <code>AST-{#####}</code>, <code>{COMPANY}-LT-{####}</code>, <code>IT{YY}-{######}</code>. El número de # es el mínimo de dígitos, nunca un límite. Cada empresa cuenta por su cuenta salvo que elija contar una sola vez para todas.',
             'lifecycle_strong' => 'Los números nunca se reutilizan',
             'lifecycle_text' => 'Una etiqueta acaba en una pegatina, una factura y una hoja de cálculo, así que un número ya entregado no se vuelve a entregar nunca, ni después de eliminar el activo ni si mueve el contador. Puede avanzarlo, nunca retrocederlo. Una etiqueta se puede seguir cambiando en el propio activo y el cambio queda en su historial; el código QR sigue funcionando porque nunca contuvo la etiqueta.',
+            'bytype_strong' => 'Por tipo de activo',
+            'bytype_text' => 'Da a cada tipo de activo un Código de etiqueta (Tipos de activo: PC, SVR) y pon {TYPE} en el formato: {TYPE}{YY}{####} da PC260001. Cuenta cada tipo por separado y, si quieres, reinicia la cuenta cada año (PC270001 en 2027). Los tipos que comparten un código comparten una misma serie de números. Con {TYPE} en el formato, un activo que aún no tiene tipo (Intune los añade sin tipo) espera su etiqueta y la recibe en cuanto se le asigna el tipo.',
         ],
         'asset_labels' => [
             'nav' => 'Etiquetas físicas de activos y personalización del QR',

@@ -1948,6 +1948,8 @@ return [
             'monotonic_text' => 'Jeden wiersz, te same znaczniki co w numeracji zgłoszeń: <code>AST-{#####}</code>, <code>{COMPANY}-LT-{####}</code>, <code>IT{YY}-{######}</code>. Liczba znaków # to najmniejsza liczba cyfr, nigdy limit. Każda firma liczy osobno, chyba że wybierzesz jedną numerację dla wszystkich.',
             'lifecycle_strong' => 'Numery nigdy nie są używane ponownie',
             'lifecycle_text' => 'Tag trafia na naklejkę, fakturę i do arkusza, więc numer raz nadany nie zostanie nadany ponownie - ani po usunięciu zasobu, ani po przesunięciu licznika. Licznik możesz przesunąć do przodu, nigdy wstecz. Tag nadal można zmienić na samym zasobie, a zmiana trafia do jego historii; kod QR dalej działa, bo nigdy nie zawierał tagu.',
+            'bytype_strong' => 'Według typu zasobu',
+            'bytype_text' => 'Nadaj każdemu typowi zasobu kod tagu (Typy zasobów: PC, SVR) i wstaw {TYPE} do formatu: {TYPE}{YY}{####} daje PC260001. Każdy typ jest liczony osobno, a licznik można zerować co roku (PC270001 w 2027). Typy o tym samym kodzie dzielą jedną serię numerów. Gdy format zawiera {TYPE}, zasób bez typu (Intune dodaje je bez typu) czeka na tag i otrzymuje go, gdy tylko zostanie mu ustawiony typ.',
         ],
         'asset_labels' => [
             'nav' => 'Fizyczne etykiety zasobów i dostosowanie kodów QR',

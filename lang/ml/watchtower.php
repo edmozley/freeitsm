@@ -108,6 +108,7 @@ return [
         'dead_webhooks' => '<span class="wt-attention-bold">{count}</span> വെബ്‌ഹുക്ക്(കൾ) വീണ്ടും ശ്രമിക്കുന്നത് നിർത്തി — സന്ദേശം ഒരിക്കലും എത്തിയില്ല',
         'failures' => '{count} പരാജയം(ങ്ങൾ)',
         'attention' => '<span class="wt-attention-bold">{count}</span> റൺ(കൾ) അവയുടെ ജോലിയുടെ ഒരു ഭാഗം ഒഴിവാക്കി ഒരു കുറിപ്പ് ഇട്ടു - ഏറ്റവും പുതിയത്: {name}',
+        'access_failed' => 'കഴിഞ്ഞ 24 മണിക്കൂറിൽ <span class="wt-attention-bold">{count}</span> ആക്സസ് മാറ്റം(ങ്ങൾ) പരാജയപ്പെട്ടു - ഏറ്റവും പുതിയത്: {name}',
     ],
     'mc' => [
         'metric_done' => 'പൂർത്തിയായി',

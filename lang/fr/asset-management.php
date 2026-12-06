@@ -1948,6 +1948,8 @@ return [
             'monotonic_text' => 'Une seule ligne, avec les mêmes jetons que la numérotation des tickets : <code>AST-{#####}</code>, <code>{COMPANY}-LT-{####}</code>, <code>IT{YY}-{######}</code>. Le nombre de # est le minimum de chiffres, jamais une limite. Chaque entreprise compte de son côté, sauf si vous choisissez de compter une seule fois pour toutes.',
             'lifecycle_strong' => 'Les numéros ne sont jamais réutilisés',
             'lifecycle_text' => 'Une étiquette finit sur un autocollant, une facture et un tableur, donc un numéro déjà attribué n\'est jamais attribué de nouveau - pas même après la suppression de l\'actif, ni si vous déplacez le compteur. Vous pouvez l\'avancer, jamais le reculer. Une étiquette peut toujours être modifiée sur l\'actif lui-même, et le changement figure dans son historique ; le QR code continue de fonctionner, car il n\'a jamais contenu l\'étiquette.',
+            'bytype_strong' => 'Par type d\'actif',
+            'bytype_text' => 'Donnez à chaque type d\'actif un code d\'étiquette (Types d\'actifs : PC, SVR) et mettez {TYPE} dans le format : {TYPE}{YY}{####} donne PC260001. Comptez chaque type séparément, et recommencez le compte chaque année si vous le souhaitez (PC270001 en 2027). Les types qui partagent un code partagent une même série de numéros. Avec {TYPE} dans le format, un actif encore sans type (Intune les ajoute sans type) attend son étiquette et la reçoit dès que son type est défini.',
         ],
         'asset_labels' => [
             'nav' => 'Étiquettes physiques d\'actifs &amp; personnalisation des QR',

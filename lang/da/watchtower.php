@@ -108,6 +108,7 @@ return [
         'dead_webhooks' => '<span class="wt-attention-bold">{count}</span> webhook(s) opgav at prøve igen — beskeden nåede aldrig frem',
         'failures' => '{count} fejl',
         'attention' => '<span class="wt-attention-bold">{count}</span> kørsel(er) sprang en del af deres opgave over og efterlod en note - seneste: {name}',
+        'access_failed' => '<span class="wt-attention-bold">{count}</span> adgangsændring(er) mislykkedes de seneste 24 t - seneste: {name}',
     ],
     'mc' => [
         'metric_done' => 'Udført',
@@ -174,7 +175,7 @@ return [
     'projects' => [
         'metric_red' => 'Af kurs',
         'metric_amber' => 'I fare',
-        'metric_week'    => 'Projekter med datoer denne uge',
+        'metric_week' => 'Projekter med datoer denne uge',
         'off_track' => '{name} er af kurs',
         'more_off_track' => '<span class="wt-attention-bold">{count}</span> projekt(er) mere er af kurs',
         'breaches' => '<span class="wt-attention-bold">{count}</span> projekt(er) ud over en tolerance',
@@ -193,7 +194,7 @@ return [
         'metric_total' => 'I alt',
         'metric_offline' => 'Offline',
         'metric_lease' => 'Leasing',
-        'metric_consumables' => 'Lav beholdning',   // Consumables (5.8.0)
+        'metric_consumables' => 'Lav beholdning',
         'metric_warranty' => 'Garanti',
         'warranty' => '<span class="wt-attention-bold">{count}</span> aktiv(er) med garanti, der er udløbet eller udløber inden for {days} dage',
         'lease' => '<span class="wt-attention-bold">{count}</span> aktiv(er) med leasing, der er udløbet eller udløber inden for {days} dage',
@@ -335,7 +336,6 @@ return [
         'impersonal_show' => 'Bliv ved med at vise dem',
         'impersonal_hide' => 'Skjul dem',
         'impersonal_note' => 'Servicestatus, arbejdsgange, udstyr, den fælles kalender, kontrakter, viden, softwarelicenser og domæner tilhører teamet frem for en person, så de kan ikke indsnævres til dig. At beholde dem er det sikreste svar: en forringet tjeneste er det sidste, der bør forsvinde, fordi du skiftede til en personlig visning.',
-        // Discussion #388
         'refresh_heading' => 'Watchtower opdateres hvert',
         'refresh_minutes' => '{n} min.',
         'refresh_note' => 'Oftere passer til en skærm på væggen: en bruger, der kun er logget ind til den, forbliver logget ind, og dashboardet opdaterer sig selv.',

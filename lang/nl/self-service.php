@@ -45,6 +45,8 @@ return [
         'as_manager' => 'Je beslist hierover als manager van de aanvrager.',
         'as_owner' => 'Je beslist hierover als eigenaar van {cc}.',
         'as_deputy' => 'Je beslist hierover als plaatsvervanger voor {cc}.',
+        'as_svc_owner' => 'Je beslist hierover als eigenaar van {service}.',
+        'as_svc_deputy' => 'Je beslist hierover als plaatsvervanger voor {service}.',
         'note_ph' => 'Een notitie. Nodig om af te wijzen - de aanvrager ziet hem.',
         'approve' => 'Goedkeuren',
         'reject' => 'Afwijzen',
@@ -259,6 +261,9 @@ return [
         'load_failed' => 'Die updates konden niet worden geladen.',
     ],
     'dashboard' => [
+        'approvals_waiting_one' => '{n} aanvraag wacht op jouw goedkeuring',
+        'approvals_waiting' => '{n} aanvragen wachten op jouw goedkeuring',
+        'approvals_review' => 'Bekijken',
         'title' => 'Selfserviceportaal',
         'welcome' => 'Welkom, {name}',
         'welcome_sub' => 'Hier is een overzicht van je tickets en de systeemstatus',

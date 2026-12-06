@@ -45,6 +45,8 @@ return [
         'as_manager' => 'Anda memutuskan ini sebagai manajer peminta.',
         'as_owner' => 'Anda memutuskan ini sebagai pemilik {cc}.',
         'as_deputy' => 'Anda memutuskan ini sebagai wakil untuk {cc}.',
+        'as_svc_owner' => 'Anda memutuskan ini sebagai pemilik {service}.',
+        'as_svc_deputy' => 'Anda memutuskan ini sebagai wakil untuk {service}.',
         'note_ph' => 'Catatan. Wajib untuk menolak - peminta dapat melihatnya.',
         'approve' => 'Setujui',
         'reject' => 'Tolak',
@@ -259,6 +261,9 @@ return [
         'load_failed' => 'Pembaruan tersebut tidak dapat dimuat.',
     ],
     'dashboard' => [
+        'approvals_waiting_one' => '{n} permintaan menunggu persetujuan Anda',
+        'approvals_waiting' => '{n} permintaan menunggu persetujuan Anda',
+        'approvals_review' => 'Tinjau',
         'title' => 'Portal Layanan Mandiri',
         'welcome' => 'Selamat datang, {name}',
         'welcome_sub' => 'Berikut ikhtisar tiket dan status sistem Anda',

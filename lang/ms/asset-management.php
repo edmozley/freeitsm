@@ -1948,6 +1948,8 @@ return [
             'monotonic_text' => 'Satu baris, token yang sama seperti penomboran tiket: <code>AST-{#####}</code>, <code>{COMPANY}-LT-{####}</code>, <code>IT{YY}-{######}</code>. Bilangan # ialah digit paling sedikit, bukan had. Setiap syarikat mengira sendiri melainkan anda memilih untuk mengira sekali merentas semuanya.',
             'lifecycle_strong' => 'Nombor tidak pernah digunakan semula',
             'lifecycle_text' => 'Tag berakhir pada pelekat, invois dan hamparan, jadi nombor yang telah diberikan tidak akan diberikan lagi - tidak selepas aset dipadam, dan tidak jika anda mengalihkan pembilang. Anda boleh mengalihkannya ke hadapan, tidak pernah ke belakang. Tag masih boleh ditukar pada aset itu sendiri, dan perubahan itu ada dalam sejarahnya; kod QR terus berfungsi, kerana ia tidak pernah mengandungi tag.',
+            'bytype_strong' => 'Mengikut jenis aset',
+            'bytype_text' => 'Berikan setiap jenis aset satu Kod tag (Jenis aset: PC, SVR) dan letakkan {TYPE} dalam format: {TYPE}{YY}{####} menghasilkan PC260001. Kira setiap jenis secara berasingan, dan mulakan semula kiraan setiap tahun jika anda mahu (PC270001 pada 2027). Jenis yang berkongsi kod berkongsi satu siri nombor. Dengan {TYPE} dalam format, aset yang belum ada jenis (Intune menambahnya tanpa jenis) menunggu tagnya dan mendapatnya sebaik sahaja jenisnya ditetapkan.',
         ],
         'asset_labels' => [
             'nav' => 'Label aset fizikal &amp; penyesuaian QR',

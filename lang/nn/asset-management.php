@@ -1948,6 +1948,8 @@ return [
             'monotonic_text' => 'Ei linje, same tokens som for saksnummerering: <code>AST-{#####}</code>, <code>{COMPANY}-LT-{####}</code>, <code>IT{YY}-{######}</code>. Talet på # er det minste talet siffer, aldri ei grense. Kvart selskap tel for seg, med mindre du vel å telje éin gong på tvers av alle.',
             'lifecycle_strong' => 'Nummer blir aldri gjenbrukte',
             'lifecycle_text' => 'Ein tagg hamnar på ein klistrelapp, ei faktura og eit rekneark, så eit nummer som er delt ut, blir aldri delt ut igjen - ikkje etter at ressursen er sletta, og ikkje viss du flyttar teljaren. Du kan flytte han framover, aldri bakover. Ein tagg kan framleis endrast på sjølve ressursen, og endringa står i historikken hans; QR-koden held fram med å fungere, fordi han aldri inneheldt taggen.',
+            'bytype_strong' => 'Etter ressurstype',
+            'bytype_text' => 'Gi kvar ressurstype ein merkekode (Ressurstypar: PC, SVR) og set {TYPE} i formatet: {TYPE}{YY}{####} gir PC260001. Tel kvar type for seg, og start teljinga på nytt kvart år om du vil (PC270001 i 2027). Typar som deler kode, deler éi nummerrekkje. Med {TYPE} i formatet ventar ein ressurs utan type (Intune legg dei til utan type) på taggen sin og får han så snart typen er sett.',
         ],
         'asset_labels' => [
             'nav' => 'Fysiske ressursetikettar og tilpassing av QR',

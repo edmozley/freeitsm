@@ -108,6 +108,7 @@ return [
         'dead_webhooks' => '<span class="wt-attention-bold">{count}</span> webhook(s) desistiram após novas tentativas — a mensagem nunca chegou',
         'failures' => '{count} falha(s)',
         'attention' => '<span class="wt-attention-bold">{count}</span> execução(ões) ignoraram parte do trabalho e deixaram uma nota - mais recente: {name}',
+        'access_failed' => '<span class="wt-attention-bold">{count}</span> alteração(ões) de acesso falharam nas últimas 24h - a mais recente: {name}',
     ],
     'mc' => [
         'metric_done' => 'Concluídas',

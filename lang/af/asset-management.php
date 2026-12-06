@@ -1948,6 +1948,8 @@ return [
             'monotonic_text' => 'Een reël, dieselfde tekens as kaartjienommering: <code>AST-{#####}</code>, <code>{COMPANY}-LT-{####}</code>, <code>IT{YY}-{######}</code>. Die aantal # is die minste syfers, nooit \'n limiet nie. Elke maatskappy tel op sy eie tensy jy kies om een keer oor almal heen te tel.',
             'lifecycle_strong' => 'Nommers word nooit hergebruik nie',
             'lifecycle_text' => '\'n Etiket beland op \'n kleefstrokie, \'n faktuur en \'n sigblad, dus word \'n nommer wat een keer uitgegee is nooit weer uitgegee nie - nie nadat die bate geskrap is nie, en nie as jy die teller skuif nie. Jy kan dit vorentoe skuif, nooit terug nie. \'n Etiket kan steeds op die bate self verander word, en die verandering is in sy geskiedenis; die QR-kode bly werk, omdat dit nooit die etiket bevat het nie.',
+            'bytype_strong' => 'Volgens batetipe',
+            'bytype_text' => 'Gee elke batetipe \'n Etiketkode (Batetipes: PC, SVR) en sit {TYPE} in die formaat: {TYPE}{YY}{####} gee PC260001. Tel elke tipe apart, en begin die telling elke jaar oor as jy wil (PC270001 in 2027). Tipes wat \'n kode deel, deel een reeks nommers. Met {TYPE} in die formaat wag \'n bate wat nog geen tipe het nie (Intune voeg hulle sonder tipe by) vir sy etiket en kry dit sodra sy tipe gestel is.',
         ],
         'asset_labels' => [
             'nav' => 'Fisiese bate-etikette &amp; QR-aanpassing',
