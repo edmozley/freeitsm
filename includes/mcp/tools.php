@@ -219,6 +219,28 @@ function mcpTools(): array
             'module' => 'people', 'company_safe' => false, 'analyst_scoped' => true, 'capability' => null,
             'sensitive' => true, 'key_tick' => 'people_details', 'handler' => 'mcpToolPersonSummary',
         ],
+        // MCP expansion Wave 1 - Software. Licences are install-wide (names nobody), so
+        // licence_status suits any key; who_uses names people and machines as the analyst
+        // sees them, so it is analyst_scoped like person_summary.
+        'licence_status' => [
+            'description' => 'Software licences: seats used and free, any over their quantity, and renewal dates - optionally for one application or publisher, or only those renewing soon. '
+                           . 'Use it for "how many Visio licences are left", "which licences renew this quarter", "are we over on anything".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'app'             => ['type' => 'string', 'description' => 'Only licences for this application or publisher (words from its name).'],
+                'renewing_within' => ['type' => 'integer', 'description' => 'Only licences renewing within this many days (max 730).'],
+                'over_only'       => ['type' => 'boolean', 'description' => 'Only licences with more seats given out than bought.'],
+            ], 'required' => []],
+            'module' => 'software', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolLicenceStatus',
+        ],
+        'who_uses' => [
+            'description' => 'Who uses an application: the people and devices holding its licence seats, and the machines it is installed on (as the inventory reports them). '
+                           . 'Use it for "who has Visio", "which machines have Chrome 119", "who is using our Adobe seats".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'app'     => ['type' => 'string', 'description' => 'The application, as the person said it (words from its name).'],
+                'version' => ['type' => 'string', 'description' => 'Only machines with this version.'],
+            ], 'required' => ['app']],
+            'module' => 'software', 'company_safe' => false, 'analyst_scoped' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolWhoUses',
+        ],
     ];
     // Every tool knows its own name and says whether it is sensitive (System -> AI -> Tools).
     foreach ($tools as $n => &$def) { $def['name'] = $n; $def['sensitive'] = $def['sensitive'] ?? false; }
@@ -1038,5 +1060,70 @@ function mcpToolPersonSummary(PDO $conn, array $args, int $analystId, array $api
         $n = (int)($s[$key]['total'] ?? count($s[$key]['rows'] ?? []));
         $out[] = $label . ': ' . ($n ? $n . ' - ' . mcpPeopleList($s[$key], $fmt) : 'none') . '.';
     }
+    return implode("\n", $out);
+}
+
+// ── Software (MCP expansion Wave 1) ───────────────────────────────────────────
+// No SQL here: SoftwareSeats::licenceStatus(), ::forLicence() and ::machinesFor() -
+// the Software screens' own reads. Machines and seat holders follow the seat rule:
+// every one COUNTED, only the reader's NAMED.
+
+function mcpToolLicenceStatus(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../services/software_seats.php';
+    $f = ['q' => (string)($args['app'] ?? ''), 'over_only' => !empty($args['over_only'])];
+    if (isset($args['renewing_within'])) $f['renewing_within'] = (int)$args['renewing_within'];
+    $rows = SoftwareSeats::licenceStatus($conn, $f);
+    if (!$rows) return 'No active licences' . ($f['q'] !== '' ? ' for "' . $f['q'] . '"' : '') . (isset($f['renewing_within']) ? ' renewing within ' . (int)$f['renewing_within'] . ' days' : '') . ($f['over_only'] ? ' over their quantity' : '') . '.';
+    $out = [count($rows) . ' licence' . (count($rows) === 1 ? '' : 's') . ':'];
+    foreach (array_slice($rows, 0, 30) as $r) {
+        $seats = $r['quantity'] === null ? 'no quantity recorded' : ($r['used'] === null ? (int)$r['quantity'] . ' seats' : (int)$r['used'] . ' of ' . (int)$r['quantity'] . ' seats used' . ($r['over'] ? ' - OVER by ' . ((int)$r['used'] - (int)$r['quantity']) : ', ' . ((int)$r['quantity'] - (int)$r['used']) . ' free'));
+        $renew = $r['renewal_date'] ? ', renews ' . date('j M Y', strtotime($r['renewal_date'])) : '';
+        $out[] = '- ' . $r['app'] . ($r['licence_type'] ? ' (' . $r['licence_type'] . ($r['licence_term'] ? ', ' . $r['licence_term'] : '') . ')' : '') . ': ' . $seats . $renew . '.';
+    }
+    if (count($rows) > 30) $out[] = '(and ' . (count($rows) - 30) . ' more)';
+    return implode("\n", $out);
+}
+
+function mcpToolWhoUses(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../services/software_seats.php';
+    $q = trim((string)($args['app'] ?? ''));
+    $apps = SoftwareSeats::searchApps($conn, $q);
+    if (!$apps) return 'I can\'t find an application matching "' . $q . '" in the software inventory.';
+    if (count($apps) > 1) {
+        $exact = array_values(array_filter($apps, fn($a) => strcasecmp($a['name'], $q) === 0));
+        if (count($exact) !== 1) {
+            return 'More than one application matches "' . $q . '" - which one?' . "\n- " . implode("\n- ", array_map(fn($a) => $a['name'] . ($a['publisher'] ? ' (' . $a['publisher'] . ')' : ''), array_slice($apps, 0, 8)));
+        }
+        $apps = $exact;
+    }
+    $app = $apps[0];
+    $out = [$app['name'] . ($app['publisher'] ? ' (' . $app['publisher'] . ')' : '') . ':'];
+
+    if (SoftwareSeats::ready($conn)) {
+        $lic = $conn->prepare("SELECT id FROM software_licences WHERE app_id = ? AND status = 'Active' ORDER BY id");
+        $lic->execute([$app['id']]);
+        foreach ($lic->fetchAll(PDO::FETCH_COLUMN) as $licId) {
+            $l = SoftwareSeats::forLicence($conn, $analystId, (int)$licId);
+            $named = array_values(array_filter($l['seats'], fn($x) => $x['name'] !== null));
+            $hidden = count($l['seats']) - count($named);
+            $out[] = 'Licence seats' . ($l['licence']['licence_type'] ? ' (' . $l['licence']['licence_type'] . ')' : '') . ': ' . count($l['seats'])
+                   . ($l['licence']['quantity'] !== null ? ' of ' . $l['licence']['quantity'] : '') . ($l['licence']['over'] ? ' - over the quantity' : '') . '.';
+            foreach (array_slice($named, 0, 25) as $x) $out[] = '- ' . $x['name'] . ($x['kind'] === 'asset' ? ' (device)' : '');
+            if (count($named) > 25) $out[] = '- (and ' . (count($named) - 25) . ' more)';
+            if ($hidden) $out[] = '- and ' . $hidden . ' in companies you cannot see';
+        }
+    }
+
+    $m = SoftwareSeats::machinesFor($conn, ['analyst_id' => $analystId, 'company_scope' => $apiKey['company_scope'] ?? null], (int)$app['id'],
+                                    trim((string)($args['version'] ?? '')) !== '' ? trim((string)$args['version']) : null);
+    $hosts = array_values(array_unique(array_column($m['rows'], 'hostname')));
+    $out[] = 'Installed on ' . (count($hosts) + $m['hidden']) . ' machine' . (count($hosts) + $m['hidden'] === 1 ? '' : 's') . (trim((string)($args['version'] ?? '')) !== '' ? ' at version ' . trim((string)$args['version']) : '') . (count($hosts) ? ':' : '.');
+    $versions = [];
+    foreach ($m['rows'] as $r) $versions[$r['hostname']] = $r['display_version'];
+    foreach (array_slice($hosts, 0, 25) as $h) $out[] = '- ' . $h . ($versions[$h] ? ' (' . $versions[$h] . ')' : '');
+    if (count($hosts) > 25) $out[] = '- (and ' . (count($hosts) - 25) . ' more)';
+    if ($m['hidden']) $out[] = '- and ' . $m['hidden'] . ' in companies you cannot see';
     return implode("\n", $out);
 }

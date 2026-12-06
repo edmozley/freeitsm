@@ -815,7 +815,8 @@ $translationNamespaces = ['common', 'software'];
                     currentMachines = data.machines;
                     const machineCount = new Set(data.machines.map(m => m.asset_id)).size;
                     document.getElementById('modalCount').textContent =
-                        window.t(machineCount !== 1 ? 'software.inventory.installed_on_many' : 'software.inventory.installed_on_one', { count: machineCount });
+                        window.t(machineCount !== 1 ? 'software.inventory.installed_on_many' : 'software.inventory.installed_on_one', { count: machineCount })
+                        + (data.hidden ? ' · ' + window.t('software.inventory.hidden_machines', { count: data.hidden }) : '');
                     document.getElementById('modalToolbar').style.display = 'flex';
                     document.getElementById('modalBody').innerHTML = `
                         <table class="machine-table">
@@ -842,8 +843,9 @@ $translationNamespaces = ['common', 'software'];
                         </table>
                     `;
                 } else if (data.success) {
+                    // Machines in companies the reader may not see are counted, never named.
                     document.getElementById('modalBody').innerHTML =
-                        '<div class="detail-loading">' + window.t('software.inventory.no_machines') + '</div>';
+                        '<div class="detail-loading">' + escapeHtml(data.hidden ? window.t('software.inventory.hidden_only', { count: data.hidden }) : window.t('software.inventory.no_machines')) + '</div>';
                 } else {
                     document.getElementById('modalBody').innerHTML =
                         '<div class="detail-loading">' + window.t('software.inventory.machine_error') + '</div>';

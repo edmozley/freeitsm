@@ -25,24 +25,15 @@ if (empty($app_id)) {
 try {
     $conn = connectToDatabase();
 
-    $sql = "SELECT
-                h.id AS asset_id, d.source,
-                h.hostname,
-                d.display_version,
-                d.install_date,
-                DATE_FORMAT(d.last_seen, '%Y-%m-%d') as last_seen
-            FROM software_inventory_detail d
-            INNER JOIN assets h ON h.id = d.host_id
-            WHERE d.app_id = ?
-            ORDER BY h.hostname ASC";
-
-    $stmt = $conn->prepare($sql);
-    $stmt->execute([$app_id]);
-    $machines = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    // The machines the reader may see, and how many others exist - one rule, in the
+    // service, shared with the who_uses tool (SoftwareSeats::machinesFor()).
+    require_once '../../includes/services/software_seats.php';
+    $res = SoftwareSeats::machinesFor($conn, ['analyst_id' => (int)$_SESSION['analyst_id'], 'company_scope' => null], (int)$app_id);
 
     echo json_encode([
-        'success' => true,
-        'machines' => $machines
+        'success'  => true,
+        'machines' => $res['rows'],
+        'hidden'   => $res['hidden'],   // in companies the reader may not see: counted, not named
     ]);
 
 } catch (Exception $e) {

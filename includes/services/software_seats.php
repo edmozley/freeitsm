@@ -288,4 +288,73 @@ final class SoftwareSeats
         $r['quantity'] = $r['quantity'] !== null ? (int)$r['quantity'] : null;
         return $r;
     }
+
+    /**
+     * Licences with their seats used and free, and renewal dates - install-wide, as the
+     * licence list shows them (licences belong to no company). Names nobody. For the
+     * licence_status tool (MCP expansion Wave 1).
+     *
+     * @param array $f  q: application or publisher words; renewing_within: days (only licences
+     *                  renewing by then); over_only: bool; include_inactive: bool (default only Active)
+     */
+    public static function licenceStatus(PDO $conn, array $f = []): array
+    {
+        $where = []; $args = [];
+        if (empty($f['include_inactive'])) $where[] = "l.status = 'Active'";
+        $q = trim((string)($f['q'] ?? ''));
+        if ($q !== '') { $where[] = '(a.display_name LIKE ? OR a.publisher LIKE ?)'; array_push($args, "%$q%", "%$q%"); }
+        if (isset($f['renewing_within'])) {
+            $where[] = 'l.renewal_date IS NOT NULL AND l.renewal_date <= ?';
+            $args[] = gmdate('Y-m-d', strtotime('+' . max(0, min(730, (int)$f['renewing_within'])) . ' days'));
+        }
+        $st = $conn->prepare("SELECT l.id, a.display_name AS app, a.publisher, l.licence_type, l.licence_term, l.quantity,
+                                     l.renewal_date, l.status
+                                FROM software_licences l JOIN software_inventory_apps a ON a.id = l.app_id"
+                           . ($where ? ' WHERE ' . implode(' AND ', $where) : '') . "
+                            ORDER BY (l.renewal_date IS NULL), l.renewal_date, a.display_name LIMIT 200");
+        $st->execute($args);
+        $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+        $used = self::ready($conn) ? self::used($conn, array_column($rows, 'id')) : [];
+        $out = [];
+        foreach ($rows as $r) {
+            $n = $used[(int)$r['id']] ?? 0;
+            $qty = $r['quantity'] !== null ? (int)$r['quantity'] : null;
+            $r['used'] = self::ready($conn) ? $n : null;
+            $r['over'] = $qty !== null && $r['used'] !== null && $n > $qty;
+            if (!empty($f['over_only']) && !$r['over']) continue;
+            $out[] = $r;
+        }
+        return $out;
+    }
+
+    /**
+     * The machines an application is installed on, as a reader may see them - the Software
+     * screens' machine lists and the who_uses tool share this (MCP expansion Wave 1).
+     *
+     * TRAP: an application is install-wide, its machines are not - assets belong to a
+     * company. The same rule as seats (header): every machine is COUNTED, only the
+     * reader's are NAMED. Before this, the machine lists named every company's machines.
+     *
+     * @param array $reader  ['analyst_id' => int, 'company_scope' => ?int[]] - company_scope narrows
+     * @param ?string $version  only this version ('Unknown' = none recorded), or null for all
+     * @return array{rows: array, hidden: int}  hidden = machines in companies the reader may not see
+     */
+    public static function machinesFor(PDO $conn, array $reader, int $appId, ?string $version = null): array
+    {
+        $where = 'd.app_id = ?'; $args = [$appId];
+        if ($version !== null) { $where .= " AND COALESCE(d.display_version, 'Unknown') = ?"; $args[] = $version; }
+        [$cSql, $cArgs] = readerCompanySql($conn, $reader, 'h.tenant_id');
+        $all = $conn->prepare("SELECT COUNT(DISTINCT d.host_id) FROM software_inventory_detail d INNER JOIN assets h ON h.id = d.host_id WHERE $where");
+        $all->execute($args);
+        $st = $conn->prepare("SELECT h.id AS asset_id, d.source, h.hostname, d.display_version, d.install_date,
+                                     DATE_FORMAT(d.last_seen, '%Y-%m-%d') AS last_seen
+                                FROM software_inventory_detail d
+                          INNER JOIN assets h ON h.id = d.host_id
+                               WHERE $where $cSql
+                            ORDER BY h.hostname ASC");
+        $st->execute(array_merge($args, $cArgs));
+        $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+        $seen = count(array_unique(array_column($rows, 'asset_id')));
+        return ['rows' => $rows, 'hidden' => max(0, (int)$all->fetchColumn() - $seen)];
+    }
 }

@@ -77,6 +77,9 @@ return [
         'machine_install_date' => 'Install Date',
         'machine_last_seen'    => 'Last Seen',
         'no_machines'     => 'No machines found for this application',
+        // Machines in companies the reader may not see: counted, never named (6.1.0).
+        'hidden_machines' => 'and {count} more in companies you cannot see',
+        'hidden_only'     => 'Installed on {count} machine(s) in companies you cannot see',
         'machine_error'   => 'Error loading machine data',
         'machine_failed'  => 'Failed to load machine data',
         'csv_machines_suffix' => ' - Machines',
