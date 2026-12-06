@@ -28,7 +28,7 @@ require __DIR__ . '/_top.php';
     <div class="help-section-header"><?php echo helpSectionNum('index'); ?>
         <div>
             <h3>What the index holds</h3>
-            <p>Five kinds of entry, counted separately, so you can see at a glance whether a whole category is missing.</p>
+            <p>Six kinds of entry, counted separately, so you can see at a glance whether a whole category is missing.</p>
         </div>
     </div>
     <div class="help-table"><table>
@@ -39,9 +39,10 @@ require __DIR__ . '/_top.php';
             <tr><td><strong>Notes</strong></td><td>notes your team adds to tickets</td></tr>
             <tr><td><strong>Knowledge articles</strong></td><td>the knowledge base</td></tr>
             <tr><td><strong>Attachment text</strong></td><td>the text read out of files attached to tickets — see below</td></tr>
+            <tr><td><strong>Tasks, changes, problems, contracts and projects</strong></td><td>each record's title and main text - kept ready for Global Search, which searches every module at once (a later release). Who may see each one is decided when you search, from the record itself, so a record moved to another company or made members-only is never shown to the wrong person, even before the index catches up.</td></tr>
         </tbody>
     </table></div>
-    <p>The page also reports when the index was last updated, and how many tickets and articles are <em>not</em> in it. Either <strong>"Everything is indexed. Nothing to do."</strong> or a count that tells you exactly how much a rebuild would pick up.</p>
+    <p>The page also reports when the index was last updated, and how many tickets, articles and other records are <em>not</em> in it. Either <strong>"Everything is indexed. Nothing to do."</strong> or a count that tells you exactly how much a rebuild would pick up.</p>
     <div class="help-note warn"><strong>"The search index has not been created yet."</strong> The table is missing, which happens on an install that has not been through a database check since search was added. Run <a href="db-verify.php">Database Verification</a>, come back, and rebuild.</div>
 </div>
 
@@ -91,11 +92,11 @@ require __DIR__ . '/_top.php';
             <p>Safe, resumable, and not something to do out of habit.</p>
         </div>
     </div>
-    <p><strong>Rebuild index</strong> re-reads every ticket, message, note and article and writes the index again from scratch. It reports progress as it goes — <em>"Rebuilding… 400 of 2,100 tickets"</em> — and finishes with a count of everything it indexed.</p>
+    <p><strong>Rebuild index</strong> re-reads every ticket, message, note and article, and every task, change, problem, contract and project, and writes the index again from scratch. It works in stages - tickets first, then each kind of record, then the knowledge articles and a tidy-up of entries whose record no longer exists - and reports progress as it goes (<em>"Rebuilding… 400 of 2,100 tickets"</em>, <em>"Rebuilding… Tasks: 300 indexed"</em>), finishing with a count of everything it indexed. Each stage is short, so even a very large install never runs into a time limit, and a rebuild that is interrupted simply carries on from where it got to next time.</p>
     <p>Do it when:</p>
     <ul>
         <li>You have changed the database's search settings (the section above).</li>
-        <li>The page says tickets or articles are not in the index.</li>
+        <li>The page says tickets, articles or other records are not in the index - after upgrading to a release that indexes more kinds of record, it will, once.</li>
         <li>You genuinely suspect the index has drifted — results that feel stale, or a ticket you know exists that search cannot find.</li>
     </ul>
     <div class="help-note"><strong>Search keeps working while it runs.</strong> Results may be incomplete until it finishes, which on a large install takes a while — but nothing is taken away and no ticket data is touched. The index is derived; it can always be thrown away and rebuilt.</div>
