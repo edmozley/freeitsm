@@ -379,8 +379,22 @@ function documentEntityRegistry(): array {
             'title'  => 'name',
             'alive'  => null,
             'can'    => function (PDO $c, int $a, int $id) { return analystCanAccessProject($c, $a, $id); },
-            'filter' => function (PDO $c, int $a, string $alias) { return activeTenantFilter($c, $a, $alias); },
-            'companies' => $byCompanies,
+            // TRAP: the list rules must be as narrow as 'can'. Company alone let a
+            // members-only project's documents (title, snippet) into search and the
+            // documents finder for colleagues outside the project, though 'can'
+            // refused the download. projectVisibleSql() is the members-only rule.
+            'filter' => function (PDO $c, int $a, string $alias) {
+                require_once __DIR__ . '/projects/visibility.php';
+                [$t, $tp] = activeTenantFilter($c, $a, $alias);
+                [$m, $mp] = projectVisibleSql($c, $a, $alias, false);
+                return [$t . $m, array_merge($tp, $mp)];
+            },
+            'companies' => function (PDO $c, int $a, string $alias, array $ids) use ($byCompanies) {
+                require_once __DIR__ . '/projects/visibility.php';
+                [$t, $tp] = $byCompanies($c, $a, $alias, $ids);
+                [$m, $mp] = projectVisibleSql($c, $a, $alias, false);
+                return [$t . $m, array_merge($tp, $mp)];
+            },
         ],
         'cmdb_object' => [
             'module' => 'cmdb',
