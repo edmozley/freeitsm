@@ -106,7 +106,7 @@ $o[] = '';
 // The shared tools.
 $o[] = '## Shared tools (MCP and Talk)';
 $o[] = '';
-$o[] = 'Each is offered only to a caller with access to its module. **Per company** = scoped to the companies the caller can reach; **install-wide** = the same for everyone (a rota, the services list). **Key tick** = the API key needs that tick as well. **Sensitive** = it starts off for Talk and Warbot until allowed (System -> AI -> Tools).';
+$o[] = 'Each is offered only to a caller with access to its module. **Per company** = scoped to the companies the caller can reach; **install-wide** = the same for everyone (a rota, the services list). **Key tick** = the API key needs that tick as well. **Sensitive** = it starts off for Talk and Warbot until allowed on [System -> AI tools](AI-Tools-Settings).';
 $o[] = '';
 $grouped = [];
 foreach ($shared as $name => $t) $grouped[$t['module'] ?? '-'][$name] = $t;
@@ -148,9 +148,11 @@ foreach ([['Projects assistant', $projects, 'projects'], ['CMDB assistant', $cmd
     }
     $o[] = '';
     $sharedHere = $byModule[$mod]['shared'];
-    $o[] = $sharedHere
+    $o[] = $mod === 'projects' && $sharedHere
+        ? '**Overlap:** the shared set also has ' . count($sharedHere) . ' Projects tools (' . implode(', ', array_map(fn($n) => '`' . $n . '`', $sharedHere)) . '). Since Wave 1 the assistant\'s `list_tasks`, `list_stages`, `list_raid` and `list_milestones` read through the same functions, keeping the ids its proposals need - see *Two untidy spots* on [How AI fits together](How-AI-Fits-Together).'
+        : ($sharedHere
         ? '**Overlap:** the shared set also has ' . count($sharedHere) . ' ' . $modName($mod) . ' tools (' . implode(', ', array_map(fn($n) => '`' . $n . '`', $sharedHere)) . '). The assistant\'s read tools and these answer much the same questions in two places - see *Two untidy spots* on [How AI fits together](How-AI-Fits-Together).'
-        : '**Overlap:** none - nothing in the shared set covers ' . $modName($mod) . ' beyond what is listed above, so MCP and Talk cannot use what this assistant knows.';
+        : '**Overlap:** none - nothing in the shared set covers ' . $modName($mod) . ' beyond what is listed above, so MCP and Talk cannot use what this assistant knows.');
     $o[] = '';
 }
 
