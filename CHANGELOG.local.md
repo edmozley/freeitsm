@@ -14,6 +14,8 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3402 | People            | Fix         | A person's and a company's tickets on the People pages follow the same department rule as opening a ticket. |
+| 3401 | People            | Feature     | MCP can answer "who is this person": person_summary (job, department, company, manager, contact details, and their tickets, assets, licences, courses, projects, requests, starters cases) from the People page's own reads - only for an API key with the new people_details tick (off by default) and, for Talk, only once allowed (sensitive tools start off - includes/ai_tool_doors.php). A confidential ticket is listed without its subject. MCP expansion Wave 1. |
 | 3400 | Tasks             | Feature     | MCP and Talk can answer about tasks: my_tasks (assigned to me or collaborating, optionally my teams'), tasks_due (overdue or due within N days - mine, my teams' or any) and task_summary (one task with subtasks, collaborators, project and history) - read through new TasksService::listFor() / summaryFor() / canRead(), which the Tasks screen's task view now shares; a key's companies narrow, never widen (readerCompanyScope(), shared with the REST API). MCP expansion Wave 1. |
 | 3399 | System            | Improvement | scripts/gen_ai_tools_dictionary.php writes the wiki's AI tools dictionary from the code: every tool an AI can call (MCP and Talk, Warbot, the Projects and CMDB assistants), by module, with the modules that have none. |
 

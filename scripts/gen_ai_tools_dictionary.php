@@ -106,7 +106,7 @@ $o[] = '';
 // The shared tools.
 $o[] = '## Shared tools (MCP and Talk)';
 $o[] = '';
-$o[] = 'Each is offered only to a caller with access to its module. **Per company** = scoped to the companies the caller can reach; **install-wide** = the same for everyone (a rota, the services list). An extra permission, where there is one, is a tick on the API key.';
+$o[] = 'Each is offered only to a caller with access to its module. **Per company** = scoped to the companies the caller can reach; **install-wide** = the same for everyone (a rota, the services list). **Key tick** = the API key needs that tick as well. **Sensitive** = it starts off for Talk and Warbot until allowed (System -> AI -> Tools).';
 $o[] = '';
 $grouped = [];
 foreach ($shared as $name => $t) $grouped[$t['module'] ?? '-'][$name] = $t;
@@ -117,7 +117,8 @@ foreach ($grouped as $m => $tools) {
     $o[] = '| Tool | What it answers | Scope | Extra permission | Warbot |';
     $o[] = '|---|---|---|---|---|';
     foreach ($tools as $name => $t) {
-        $extra = array_filter([$t['capability'] ?? null, !empty($t['feature']) ? 'feature: ' . $t['feature'] : null]);
+        $extra = array_filter([$t['capability'] ?? null, !empty($t['feature']) ? 'feature: ' . $t['feature'] : null,
+                               !empty($t['key_tick']) ? 'key tick: mcp.' . $t['key_tick'] : null, !empty($t['sensitive']) ? 'sensitive' : null]);
         $o[] = '| `' . $name . '` | ' . $what((string)($t['description'] ?? '')) . ' | ' . (!empty($t['company_safe']) ? 'install-wide' : 'per company')
              . ' | ' . ($extra ? implode(', ', array_map(fn($x) => '`' . $x . '`', $extra)) : '-') . ' | ' . (isset($warbot[$name]) ? 'yes' : '-') . ' |';
     }

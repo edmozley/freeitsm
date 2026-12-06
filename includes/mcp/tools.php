@@ -207,7 +207,22 @@ function mcpTools(): array
             ], 'required' => ['task']],
             'module' => 'tasks', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolTaskSummary',
         ],
+        // MCP expansion Wave 1 - People. SENSITIVE: personal data. An MCP key needs its own
+        // tick (key_tick, mcp.people_details - decided with Ed 2026-12-06); Talk starts without
+        // it (includes/ai_tool_doors.php). Reads personDetail() - the People page's own read.
+        'person_summary' => [
+            'description' => 'One person: job title, department, company, manager, email and phone, and what they have - open tickets, assets, licences, courses, access and projects. '
+                           . 'Use it for "who is Jane Smith", "what does Sam have", "who is her manager". Give a name, email address, username or employee ID.',
+            'schema' => ['type' => 'object', 'properties' => [
+                'person' => ['type' => 'string', 'description' => 'The person as it was said - a name, an email address, a username or an employee ID.'],
+            ], 'required' => ['person']],
+            'module' => 'people', 'company_safe' => false, 'analyst_scoped' => true, 'capability' => null,
+            'sensitive' => true, 'key_tick' => 'people_details', 'handler' => 'mcpToolPersonSummary',
+        ],
     ];
+    // Every tool knows its own name and says whether it is sensitive (System -> AI -> Tools).
+    foreach ($tools as $n => &$def) { $def['name'] = $n; $def['sensitive'] = $def['sensitive'] ?? false; }
+    unset($def);
     return $tools;
 }
 
@@ -247,7 +262,27 @@ function mcpToolAllowed(PDO $conn, array $apiKey, array $t): bool
     if (!analystCanAccessModule($conn, $analystId, $t['module'])) return false;
     if (!empty($t['feature']) && !moduleIsEnabled($conn, $t['feature'])) return false;   // GH #217: a switched-off Tickets feature
     if ($t['capability'] !== null && !analystHasCapability($conn, $analystId, Cap::from($t['capability']))) return false;
-    if (!$t['company_safe'] && isMultiTenant($conn) && $apiKey['company_scope'] !== null) return false;
+    if (!$t['company_safe'] && isMultiTenant($conn) && $apiKey['company_scope'] !== null) {
+        // An 'analyst_scoped' tool reads as the analyst (every company they may open), so it
+        // may answer a key whose companies are exactly the analyst's own - never one that
+        // narrows below them, which it could not honour. Other tools: no company-limited key.
+        if (empty($t['analyst_scoped'])) return false;
+        $own = readerCompanyScope($conn, $analystId, null);
+        $key = array_map('intval', $apiKey['company_scope']);
+        if ($own === null) return false;
+        sort($own); sort($key);
+        if ($own !== $key) return false;
+    }
+    // TRAP: the per-tool rules (MCP expansion design). FreeITSM's own doors (Talk, Warbot)
+    // carry 'door' and follow System -> AI -> Tools - sensitive tools start off there. An MCP
+    // key follows its own ticks: a tool with a key_tick needs that tick under mcp.
+    $door = $apiKey['door'] ?? 'mcp';
+    if ($door === 'mcp') {
+        if (!empty($t['key_tick']) && !in_array($t['key_tick'], (array)($apiKey['permissions']['mcp'] ?? []), true)) return false;
+    } else {
+        require_once __DIR__ . '/../ai_tool_doors.php';
+        if (!aiDoorToolAllowed($conn, $door, (string)($t['name'] ?? ''), $t)) return false;
+    }
     return true;
 }
 
@@ -518,7 +553,7 @@ function mcpPersonContext(PDO $conn, int $analystId): array
     // ticket_text 'messages': FreeITSM's own door, answered by FreeITSM's own AI settings for
     // the person signed in - the same reading the Tickets AI panel already does for them. The
     // defences in includes/ai_untrusted.php still apply (cleaned, fenced, limited, recorded).
-    return ['analyst_id' => $analystId, 'company_scope' => apiEffectiveCompanyScope($conn, $analystId, null), 'ticket_text' => 'messages'];
+    return ['analyst_id' => $analystId, 'company_scope' => apiEffectiveCompanyScope($conn, $analystId, null), 'ticket_text' => 'messages', 'door' => 'talk'];
 }
 
 /**
@@ -928,6 +963,80 @@ function mcpToolTaskSummary(PDO $conn, array $args, int $analystId, array $apiKe
             $change = ($h['from'] !== null || $h['to'] !== null) ? ': ' . ($h['from'] ?? '-') . ' -> ' . ($h['to'] ?? '-') : '';
             $out[] = '- ' . ($h['at'] ? date('j M H:i', strtotime($h['at'])) : '') . ' ' . str_replace('_', ' ', (string)$h['type']) . $change . (!empty($h['who']) ? ' (' . $h['who'] . ')' : '');
         }
+    }
+    return implode("\n", $out);
+}
+
+// ── People (MCP expansion Wave 1) ─────────────────────────────────────────────
+// TRAP: no SQL here either. The person is found with the People page's own search
+// (peopleListRows) and read with its own personDetail() - the same two gates as the
+// page: each section only for a module the analyst may open, each by its module's
+// company rule (and tickets by department too). This only turns it into words.
+
+/** A section's first few rows as "a, b, c (and N more)". */
+function mcpPeopleList(array $section, callable $label, int $max = 5): string
+{
+    $rows = array_slice($section['rows'] ?? [], 0, $max);
+    $names = array_values(array_filter(array_map($label, $rows), fn($x) => $x !== ''));
+    $more = (int)($section['total'] ?? count($section['rows'] ?? [])) - count($rows);
+    return implode('; ', $names) . ($more > 0 ? " (and $more more)" : '');
+}
+
+function mcpToolPersonSummary(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../people.php';
+    $q = trim((string)($args['person'] ?? ''));
+    if ($q === '') return 'Who? Give a name, an email address, a username or an employee ID.';
+
+    $found = peopleListRows($conn, $analystId, ['q' => $q, 'status' => 'all'], 6);
+    if (!$found) return 'I can\'t find anyone matching "' . $q . '" that you can see.';
+    if (count($found) > 1) {
+        $exact = array_values(array_filter($found, fn($p) => strcasecmp((string)($p['email'] ?? ''), $q) === 0 || strcasecmp((string)$p['name'], $q) === 0));
+        if (count($exact) !== 1) {
+            $out = ['More than one person matches "' . $q . '" - which one?'];
+            foreach (array_slice($found, 0, 5) as $p) $out[] = '- ' . $p['name'] . ($p['job_title'] ?? '' ? ', ' . $p['job_title'] : '') . (!empty($p['company']) ? ' (' . $p['company'] . ')' : '') . (empty($p['is_active']) ? ' - has left' : '');
+            return implode("\n", $out);
+        }
+        $found = $exact;
+    }
+    $d = personDetail($conn, $analystId, (int)$found[0]['id']);
+    if (!$d) return 'I can\'t find anyone matching "' . $q . '" that you can see.';
+    $p = $d['person']; $s = $d['sections'];
+
+    $line = $p['name'];
+    $role = array_filter([$p['job_title'], $p['department'] ? 'in ' . $p['department'] : null]);
+    if ($role) $line .= ' - ' . implode(' ', $role);
+    if (!empty($p['company'])) $line .= ', ' . $p['company'];
+    $out = [$line . ($p['is_active'] ? '.' : '. Has left (deactivated).')];
+    $contact = array_filter(['email ' . ($p['email'] ?? '') => !empty($p['email']), 'phone ' . ($p['phone'] ?? '') => !empty($p['phone']), 'mobile ' . ($p['mobile'] ?? '') => !empty($p['mobile']), 'office ' . ($p['office'] ?? '') => !empty($p['office'])]);
+    if ($contact) $out[] = ucfirst(implode(', ', array_keys($contact))) . '.';
+    if (!empty($p['manager'])) $out[] = 'Manager: ' . $p['manager']['name'] . '.';
+    if (!empty($p['reports'])) $out[] = count($p['reports']) . ' direct report' . (count($p['reports']) === 1 ? '' : 's') . ': ' . implode(', ', array_slice(array_column($p['reports'], 'name'), 0, 8)) . (count($p['reports']) > 8 ? ', ...' : '') . '.';
+
+    if (isset($s['tickets'])) {
+        // A confidential ticket's subject is not sent to an AI (Tickets -> Settings).
+        require_once __DIR__ . '/../ticket_sensitivity.php';
+        $open = array_values(array_filter($s['tickets']['rows'], fn($t) => empty($t['is_closed'])));
+        $out[] = '';
+        $out[] = 'Tickets: ' . (int)$s['tickets']['open'] . ' open of ' . (int)$s['tickets']['total'] . ($open ? ':' : '.');
+        foreach (array_slice($open, 0, 5) as $t) {
+            $subject = ticketAiAllowed($conn, (int)$t['id']) ? $t['subject'] : 'Confidential ticket';
+            $out[] = '- ' . $t['number'] . ' "' . $subject . '" - ' . ($t['status'] ?? '') . ($t['analyst'] ? ', with ' . $t['analyst'] : '');
+        }
+    }
+    $sections = [
+        'assets'    => ['Assets',    fn($r) => trim($r['name'] . ($r['type'] ? ' (' . $r['type'] . ')' : ''))],
+        'licences'  => ['Licences',  fn($r) => trim(($r['app'] ?? '') . (!empty($r['via_asset']) ? ' (through ' . $r['via_asset'] . ')' : ''))],
+        'starters'  => ['Starters & leavers', fn($r) => trim(($r['kind'] ?? '') . ' ' . ($r['effective_date'] ?? '') . ' - ' . ($r['status'] ?? '') . (isset($r['steps_total']) ? ', ' . (int)$r['steps_done'] . ' of ' . (int)$r['steps_total'] . ' steps' : ''))],
+        'courses'   => ['Courses',   fn($r) => trim(($r['title'] ?? '') . ' - ' . ($r['status'] ?? ''))],
+        'projects'  => ['Projects',  fn($r) => trim(($r['name'] ?? '') . (!empty($r['role']) ? ' (' . $r['role'] . ')' : ''))],
+        'contracts' => ['Contracts', fn($r) => trim(($r['title'] ?? '') . (!empty($r['end']) ? ', ends ' . $r['end'] : ''))],
+        'forms'     => ['Requests',  fn($r) => trim(($r['form'] ?? '') . (!empty($r['approval']) ? ' - ' . $r['approval'] : ''))],
+    ];
+    foreach ($sections as $key => [$label, $fmt]) {
+        if (!isset($s[$key])) continue;   // a module the reader may not open: absent, not "none"
+        $n = (int)($s[$key]['total'] ?? count($s[$key]['rows'] ?? []));
+        $out[] = $label . ': ' . ($n ? $n . ' - ' . mcpPeopleList($s[$key], $fmt) : 'none') . '.';
     }
     return implode("\n", $out);
 }
