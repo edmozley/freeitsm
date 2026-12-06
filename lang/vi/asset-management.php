@@ -505,18 +505,8 @@ return [
         'name_required' => 'Tài sản cần có tên.',
         'rename_title' => 'Đổi tên tài sản này?',
         'rename_ok' => 'Đổi tên',
-        'rename_reported_confirm' => 'Tài sản này tự động báo cáo và được nhận diện qua tên.
-
-Đổi tên tại đây nghĩa là lần báo cáo tiếp theo sẽ không tìm thấy nó và sẽ tạo ra một bản ghi thứ hai bị trùng. Hãy đổi tên trực tiếp trên máy.
-
-Vẫn đổi tên?',
-        'rename_imported_confirm' => 'Tài sản này được nhập từ tệp.
-
-Nếu cùng tệp đó được nhập lại với tên cũ, tài sản này sẽ không được tìm thấy và một bản ghi thứ hai bị trùng sẽ được tạo.
-
-Có hai cách để tránh: đổi tên trong bảng tính, hoặc chọn số sê-ri hay mã tài sản làm cột thứ hai "dùng để nhận diện một dòng" khi nhập, để tài sản vẫn được nhận ra sau khi đổi tên.
-
-Vẫn đổi tên?',
+        'rename_reported_confirm' => "Tài sản này tự động báo cáo và được nhận diện qua tên.\n\nĐổi tên tại đây nghĩa là lần báo cáo tiếp theo sẽ không tìm thấy nó và sẽ tạo ra một bản ghi thứ hai bị trùng. Hãy đổi tên trực tiếp trên máy.\n\nVẫn đổi tên?",
+        'rename_imported_confirm' => "Tài sản này được nhập từ tệp.\n\nNếu cùng tệp đó được nhập lại với tên cũ, tài sản này sẽ không được tìm thấy và một bản ghi thứ hai bị trùng sẽ được tạo.\n\nCó hai cách để tránh: đổi tên trong bảng tính, hoặc chọn số sê-ri hay mã tài sản làm cột thứ hai \"dùng để nhận diện một dòng\" khi nhập, để tài sản vẫn được nhận ra sau khi đổi tên.\n\nVẫn đổi tên?",
         'cf_heading' => 'Thông tin khác',
         'cf_filled' => 'Đã điền {filled}/{total}',
         'cf_none' => 'Không có thông tin bổ sung nào được ghi cho loại tài sản này.',

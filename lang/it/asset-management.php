@@ -505,18 +505,8 @@ return [
         'name_required' => 'Un asset ha bisogno di un nome.',
         'rename_title' => 'Rinominare questo asset?',
         'rename_ok' => 'Rinomina',
-        'rename_reported_confirm' => 'Questo asset si segnala automaticamente ed è riconosciuto dal suo nome.
-
-Rinominarlo qui significa che il prossimo report non lo troverà e creerà un secondo record duplicato. Rinominalo invece sulla macchina stessa.
-
-Rinominarlo comunque?',
-        'rename_imported_confirm' => 'Questo asset proviene da un\'importazione.
-
-Se lo stesso file viene importato di nuovo con il vecchio nome, questo asset non verrà trovato e verrà creato un secondo record duplicato.
-
-Due modi per evitarlo: cambia il nome anche nel foglio di calcolo, oppure seleziona un numero di serie o un asset tag come seconda colonna "che identifica una riga" nell\'importazione, così viene riconosciuto anche dopo la rinomina.
-
-Rinominarlo comunque?',
+        'rename_reported_confirm' => "Questo asset si segnala automaticamente ed è riconosciuto dal suo nome.\n\nRinominarlo qui significa che il prossimo report non lo troverà e creerà un secondo record duplicato. Rinominalo invece sulla macchina stessa.\n\nRinominarlo comunque?",
+        'rename_imported_confirm' => "Questo asset proviene da un'importazione.\n\nSe lo stesso file viene importato di nuovo con il vecchio nome, questo asset non verrà trovato e verrà creato un secondo record duplicato.\n\nDue modi per evitarlo: cambia il nome anche nel foglio di calcolo, oppure seleziona un numero di serie o un asset tag come seconda colonna \"che identifica una riga\" nell'importazione, così viene riconosciuto anche dopo la rinomina.\n\nRinominarlo comunque?",
         'cf_heading' => 'Altri dettagli',
         'cf_filled' => '{filled} di {total} compilati',
         'cf_none' => 'Per questo tipo di asset non è registrato nulla di extra.',
@@ -1089,6 +1079,8 @@ Rinominarlo comunque?',
         'type_cmdb_class' => 'Classe CMDB',
         'type_cmdb_class_none' => 'Nessuna: niente Crea CI collegato',
         'type_cmdb_class_hint' => 'Gli asset di questo tipo offrono Crea CI collegato, che crea un elemento di configurazione di questa classe e lo collega. Scegliere una classe non crea mai nulla da solo e non cambia nulla negli asset esistenti.',
+        'type_tag_code' => 'Codice tag',
+        'type_tag_code_hint' => 'Usato per {TYPE} nei tag asset generati (impostazioni Tag asset), ad es. PC o SVR - lettere e numeri, fino a 10. Dai lo stesso codice a due tipi (Laptop e Desktop entrambi PC) e condivideranno un\'unica serie di numeri. Vuoto: le prime tre lettere del nome.',
         'tab_locations' => 'Posizioni',
         'tab_suppliers' => 'Fornitori',
         'tab_import' => 'Importazione',
@@ -1441,6 +1433,12 @@ Rinominarlo comunque?',
         'asset_tags_scope_per_company' => 'Separato per ogni azienda',
         'asset_tags_scope_global' => 'Unico per tutte le aziende',
         'asset_tags_scope_hint' => 'Vale per tutte le aziende. I tag devono essere univoci solo all\'interno di un\'azienda, quindi di solito si conta separatamente.',
+        'asset_tags_scope_per_type' => 'Ogni tipo di asset conta per conto suo',
+        'asset_tags_reset_label' => 'Ricomincia il conteggio',
+        'asset_tags_reset_never' => 'Mai',
+        'asset_tags_reset_yearly' => 'Ogni anno',
+        'asset_tags_reset_hint' => 'Ogni anno: il conteggio riparte dall\'inizio a ogni nuovo anno - PC270001 dopo PC260036. Abbinalo a {YY} o {YYYY} nel formato, così i tag di anni diversi non si sovrappongono mai.',
+        'asset_tags_format_type_hint' => '{TYPE} è il codice del tipo di asset (Tipi di asset -> Codice tag, ad es. PC per Computer). Con {TYPE} nel formato, un asset che non ha ancora un tipo attende il suo tag e lo riceve non appena ha un tipo - per esempio quando lo imposta Intune.',
         'asset_tags_preview_label' => 'I prossimi tag saranno',
         'asset_tags_saved' => 'Impostazioni dei tag asset salvate.',
         'tab_asset_labels' => 'Etichette asset e QR',

@@ -505,18 +505,8 @@ return [
         'name_required' => 'Un activo necesita un nombre.',
         'rename_title' => '¿Renombrar este activo?',
         'rename_ok' => 'Renombrar',
-        'rename_reported_confirm' => 'Este activo informa automáticamente y se reconoce por su nombre.
-
-Renombrarlo aquí hará que el siguiente informe no lo encuentre y se cree un segundo registro duplicado. Renómbrelo en el propio equipo en su lugar.
-
-¿Renombrarlo de todos modos?',
-        'rename_imported_confirm' => 'Este activo procede de una importación.
-
-Si el mismo archivo se vuelve a importar con el nombre antiguo, este activo no se encontrará y se creará un segundo registro duplicado.
-
-Hay dos formas de evitarlo: cambie también el nombre en la hoja de cálculo, o marque un número de serie o una etiqueta de activo como segunda columna de «qué identifica una fila» en la importación, para que se siga reconociendo después de renombrarlo.
-
-¿Renombrarlo de todos modos?',
+        'rename_reported_confirm' => "Este activo informa automáticamente y se reconoce por su nombre.\n\nRenombrarlo aquí hará que el siguiente informe no lo encuentre y se cree un segundo registro duplicado. Renómbrelo en el propio equipo en su lugar.\n\n¿Renombrarlo de todos modos?",
+        'rename_imported_confirm' => "Este activo procede de una importación.\n\nSi el mismo archivo se vuelve a importar con el nombre antiguo, este activo no se encontrará y se creará un segundo registro duplicado.\n\nHay dos formas de evitarlo: cambie también el nombre en la hoja de cálculo, o marque un número de serie o una etiqueta de activo como segunda columna de «qué identifica una fila» en la importación, para que se siga reconociendo después de renombrarlo.\n\n¿Renombrarlo de todos modos?",
         'cf_heading' => 'Otros detalles',
         'cf_filled' => '{filled} de {total} completados',
         'cf_none' => 'No hay nada adicional registrado para este tipo de activo.',
@@ -1088,6 +1078,8 @@ Hay dos formas de evitarlo: cambie también el nombre en la hoja de cálculo, o 
         'type_cmdb_class' => 'Clase de CMDB',
         'type_cmdb_class_none' => 'Ninguna: sin Crear CI vinculado',
         'type_cmdb_class_hint' => 'Los activos de este tipo ofrecen Crear CI vinculado, que crea un elemento de configuración de esta clase y lo vincula. Elegir una clase nunca crea nada por sí solo y no cambia nada en los activos existentes.',
+        'type_tag_code' => 'Código de etiqueta',
+        'type_tag_code_hint' => 'Se usa para {TYPE} en las etiquetas de activo generadas (ajustes de Etiquetas de activo), p. ej. PC o SVR - letras y números, hasta 10. Si da el mismo código a dos tipos (Portátil y Sobremesa, ambos PC), comparten una misma serie de números. En blanco: las tres primeras letras del nombre.',
         'tab_locations' => 'Ubicaciones',
         'tab_suppliers' => 'Proveedores',
         'tab_import' => 'Importar',
@@ -1440,6 +1432,12 @@ Hay dos formas de evitarlo: cambie también el nombre en la hoja de cálculo, o 
         'asset_tags_scope_per_company' => 'Por separado para cada empresa',
         'asset_tags_scope_global' => 'Una vez para todas las empresas',
         'asset_tags_scope_hint' => 'Se aplica a todas las empresas. Las etiquetas solo tienen que ser únicas dentro de una empresa, así que lo habitual es contar por separado.',
+        'asset_tags_scope_per_type' => 'Cada tipo de activo cuenta por separado',
+        'asset_tags_reset_label' => 'Reiniciar el contador',
+        'asset_tags_reset_never' => 'Nunca',
+        'asset_tags_reset_yearly' => 'Cada año',
+        'asset_tags_reset_hint' => 'Cada año: el contador vuelve a empezar desde el principio cada año nuevo - PC270001 después de PC260036. Combínelo con {YY} o {YYYY} en el formato para que las etiquetas de años distintos nunca coincidan.',
+        'asset_tags_format_type_hint' => '{TYPE} es el código del tipo de activo (Tipos de activos -> Código de etiqueta, p. ej. PC para Ordenadores). Con {TYPE} en el formato, un activo que aún no tiene tipo espera su etiqueta y la recibe en cuanto tiene un tipo - por ejemplo, cuando Intune lo asigna.',
         'asset_tags_preview_label' => 'Las siguientes etiquetas serán',
         'asset_tags_saved' => 'Ajustes de etiquetas de activo guardados.',
         'tab_asset_labels' => 'Etiquetas de activos y QR',

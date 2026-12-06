@@ -505,18 +505,8 @@ return [
         'name_required' => 'Um ativo precisa de um nome.',
         'rename_title' => 'Renomear este ativo?',
         'rename_ok' => 'Renomear',
-        'rename_reported_confirm' => 'Este ativo se reporta automaticamente, e é reconhecido pelo nome.
-
-Renomeá-lo aqui significa que o próximo relatório não o encontrará e criará um segundo registro duplicado. Renomeie-o na própria máquina em vez disso.
-
-Renomear mesmo assim?',
-        'rename_imported_confirm' => 'Este ativo veio de uma importação.
-
-Se o mesmo arquivo for importado novamente com o nome antigo, este ativo não será encontrado e um segundo registro duplicado será criado.
-
-Duas formas de evitar isso: altere o nome também na planilha, ou marque um número de série ou etiqueta do ativo como uma segunda coluna de "o que identifica uma linha" na importação, para que continue sendo reconhecido após a renomeação.
-
-Renomear mesmo assim?',
+        'rename_reported_confirm' => "Este ativo se reporta automaticamente, e é reconhecido pelo nome.\n\nRenomeá-lo aqui significa que o próximo relatório não o encontrará e criará um segundo registro duplicado. Renomeie-o na própria máquina em vez disso.\n\nRenomear mesmo assim?",
+        'rename_imported_confirm' => "Este ativo veio de uma importação.\n\nSe o mesmo arquivo for importado novamente com o nome antigo, este ativo não será encontrado e um segundo registro duplicado será criado.\n\nDuas formas de evitar isso: altere o nome também na planilha, ou marque um número de série ou etiqueta do ativo como uma segunda coluna de \"o que identifica uma linha\" na importação, para que continue sendo reconhecido após a renomeação.\n\nRenomear mesmo assim?",
         'cf_heading' => 'Outros detalhes',
         'cf_filled' => '{filled} de {total} preenchidos',
         'cf_none' => 'Nada de extra está registrado para este tipo de ativo.',
@@ -1089,6 +1079,8 @@ Renomear mesmo assim?',
         'type_cmdb_class' => 'Classe da CMDB',
         'type_cmdb_class_none' => 'Nenhuma - sem Criar CI vinculado',
         'type_cmdb_class_hint' => 'Os ativos deste tipo oferecem Criar CI vinculado, que cria um item de configuração desta classe e o vincula. Escolher uma classe nunca cria nada por si só e não altera nada nos ativos existentes.',
+        'type_tag_code' => 'Código da etiqueta',
+        'type_tag_code_hint' => 'Usado para {TYPE} nas etiquetas de ativos geradas (configurações de Etiquetas de ativos), por ex. PC ou SVR - letras e números, até 10. Dê o mesmo código a dois tipos (Notebook e Desktop, ambos PC) e eles compartilham uma única sequência de números. Em branco: as três primeiras letras do nome.',
         'tab_locations' => 'Localizações',
         'tab_suppliers' => 'Fornecedores',
         'tab_import' => 'Importar',
@@ -1441,6 +1433,12 @@ Renomear mesmo assim?',
         'asset_tags_scope_per_company' => 'Separada para cada empresa',
         'asset_tags_scope_global' => 'Única para todas as empresas',
         'asset_tags_scope_hint' => 'Vale para todas as empresas. As etiquetas só precisam ser únicas dentro de uma empresa, então contar separadamente é o usual.',
+        'asset_tags_scope_per_type' => 'Cada tipo de ativo conta separadamente',
+        'asset_tags_reset_label' => 'Reiniciar a contagem',
+        'asset_tags_reset_never' => 'Nunca',
+        'asset_tags_reset_yearly' => 'Todo ano',
+        'asset_tags_reset_hint' => 'Todo ano: a contagem recomeça do início a cada novo ano - PC270001 depois de PC260036. Combine com {YY} ou {YYYY} no formato para que etiquetas de anos diferentes nunca entrem em conflito.',
+        'asset_tags_format_type_hint' => '{TYPE} é o código do tipo de ativo (Tipos de ativo -> Código da etiqueta, por ex. PC para Computadores). Com {TYPE} no formato, um ativo que ainda não tem tipo aguarda sua etiqueta e a recebe assim que tiver um tipo - por exemplo, quando o Intune o define.',
         'asset_tags_preview_label' => 'As próximas etiquetas serão',
         'asset_tags_saved' => 'Configurações de etiquetas de ativos salvas.',
         'tab_asset_labels' => 'Etiquetas de ativos e QR',

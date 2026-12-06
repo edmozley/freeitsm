@@ -505,18 +505,8 @@ return [
         'name_required' => 'Un actif doit avoir un nom.',
         'rename_title' => 'Renommer cet actif ?',
         'rename_ok' => 'Renommer',
-        'rename_reported_confirm' => 'Cet actif se signale automatiquement, et il est reconnu par son nom.
-
-Le renommer ici signifie que le prochain rapport ne le trouvera pas et créera un second enregistrement en double. Renommez-le plutôt sur la machine elle-même.
-
-Le renommer quand même ?',
-        'rename_imported_confirm' => 'Cet actif provient d\'un import.
-
-Si le même fichier est importé à nouveau avec l\'ancien nom, cet actif ne sera pas trouvé et un second enregistrement en double sera créé.
-
-Deux façons d\'éviter cela : modifier aussi le nom dans le tableur, ou cocher un numéro de série ou une étiquette d\'actif comme seconde colonne « ce qui identifie une ligne » lors de l\'import, afin qu\'il soit toujours reconnu après un renommage.
-
-Le renommer quand même ?',
+        'rename_reported_confirm' => "Cet actif se signale automatiquement, et il est reconnu par son nom.\n\nLe renommer ici signifie que le prochain rapport ne le trouvera pas et créera un second enregistrement en double. Renommez-le plutôt sur la machine elle-même.\n\nLe renommer quand même ?",
+        'rename_imported_confirm' => "Cet actif provient d'un import.\n\nSi le même fichier est importé à nouveau avec l'ancien nom, cet actif ne sera pas trouvé et un second enregistrement en double sera créé.\n\nDeux façons d'éviter cela : modifier aussi le nom dans le tableur, ou cocher un numéro de série ou une étiquette d'actif comme seconde colonne « ce qui identifie une ligne » lors de l'import, afin qu'il soit toujours reconnu après un renommage.\n\nLe renommer quand même ?",
         'cf_heading' => 'Autres informations',
         'cf_filled' => '{filled} sur {total} renseigné(s)',
         'cf_none' => 'Rien de plus n\'est enregistré pour ce type d\'actif.',
@@ -1089,6 +1079,8 @@ Le renommer quand même ?',
         'type_cmdb_class' => 'Classe CMDB',
         'type_cmdb_class_none' => 'Aucune - pas de Créer un CI lié',
         'type_cmdb_class_hint' => 'Les actifs de ce type proposent Créer un CI lié, qui crée un élément de configuration de cette classe et le lie. Choisir une classe ne crée jamais rien de lui-même et ne modifie rien sur les actifs existants.',
+        'type_tag_code' => 'Code d\'étiquette',
+        'type_tag_code_hint' => 'Utilisé pour {TYPE} dans les étiquettes d\'actifs générées (paramètres Étiquettes d\'actifs), par ex. PC ou SVR - lettres et chiffres, jusqu\'à 10. Donnez le même code à deux types (Ordinateur portable et Ordinateur de bureau, tous deux PC) et ils partagent une même série de numéros. Vide : les trois premières lettres du nom.',
         'tab_locations' => 'Emplacements',
         'tab_suppliers' => 'Fournisseurs',
         'tab_import' => 'Import',
@@ -1441,6 +1433,12 @@ Le renommer quand même ?',
         'asset_tags_scope_per_company' => 'Séparément pour chaque entreprise',
         'asset_tags_scope_global' => 'Une seule fois pour toutes les entreprises',
         'asset_tags_scope_hint' => 'S\'applique à toutes les entreprises. Les étiquettes doivent seulement être uniques au sein d\'une entreprise, donc compter séparément est le plus courant.',
+        'asset_tags_scope_per_type' => 'Chaque type d\'actif compte séparément',
+        'asset_tags_reset_label' => 'Recommencer le compte',
+        'asset_tags_reset_never' => 'Jamais',
+        'asset_tags_reset_yearly' => 'Chaque année',
+        'asset_tags_reset_hint' => 'Chaque année : le compte repart du début à chaque nouvelle année - PC270001 après PC260036. Associez-le à {YY} ou {YYYY} dans le format pour que les étiquettes d\'années différentes n\'entrent jamais en conflit.',
+        'asset_tags_format_type_hint' => '{TYPE} est le code du type d\'actif (Types d\'actifs -> Code d\'étiquette, par ex. PC pour Ordinateurs). Avec {TYPE} dans le format, un actif qui n\'a pas encore de type attend son étiquette et la reçoit dès qu\'il a un type - par exemple quand Intune le définit.',
         'asset_tags_preview_label' => 'Les prochaines étiquettes seront',
         'asset_tags_saved' => 'Paramètres des étiquettes d\'actifs enregistrés.',
         'tab_asset_labels' => 'Étiquettes d\'actifs & QR',

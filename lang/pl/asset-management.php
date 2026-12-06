@@ -505,18 +505,8 @@ return [
         'name_required' => 'Zasób musi mieć nazwę.',
         'rename_title' => 'Zmienić nazwę tego zasobu?',
         'rename_ok' => 'Zmień nazwę',
-        'rename_reported_confirm' => 'Ten zasób zgłasza się automatycznie i jest rozpoznawany po swojej nazwie.
-
-Zmiana nazwy tutaj oznacza, że kolejne zgłoszenie go nie znajdzie i utworzy drugi, zduplikowany rekord. Zamiast tego zmień nazwę na samym urządzeniu.
-
-Czy mimo to zmienić nazwę?',
-        'rename_imported_confirm' => 'Ten zasób pochodzi z importu.
-
-Jeśli ten sam plik zostanie zaimportowany ponownie ze starą nazwą, ten zasób nie zostanie znaleziony i zostanie utworzony drugi, zduplikowany rekord.
-
-Są dwa sposoby, aby tego uniknąć: zmień nazwę również w arkuszu kalkulacyjnym albo zaznacz numer seryjny lub numer inwentarzowy jako drugą kolumnę „co identyfikuje wiersz” w imporcie, aby zasób był rozpoznawany także po zmianie nazwy.
-
-Czy mimo to zmienić nazwę?',
+        'rename_reported_confirm' => "Ten zasób zgłasza się automatycznie i jest rozpoznawany po swojej nazwie.\n\nZmiana nazwy tutaj oznacza, że kolejne zgłoszenie go nie znajdzie i utworzy drugi, zduplikowany rekord. Zamiast tego zmień nazwę na samym urządzeniu.\n\nCzy mimo to zmienić nazwę?",
+        'rename_imported_confirm' => "Ten zasób pochodzi z importu.\n\nJeśli ten sam plik zostanie zaimportowany ponownie ze starą nazwą, ten zasób nie zostanie znaleziony i zostanie utworzony drugi, zduplikowany rekord.\n\nSą dwa sposoby, aby tego uniknąć: zmień nazwę również w arkuszu kalkulacyjnym albo zaznacz numer seryjny lub numer inwentarzowy jako drugą kolumnę „co identyfikuje wiersz” w imporcie, aby zasób był rozpoznawany także po zmianie nazwy.\n\nCzy mimo to zmienić nazwę?",
         'cf_heading' => 'Dodatkowe informacje',
         'cf_filled' => 'Wypełniono {filled} z {total}',
         'cf_none' => 'Dla tego typu zasobu nie zapisano żadnych dodatkowych informacji.',
@@ -1089,6 +1079,8 @@ Czy mimo to zmienić nazwę?',
         'type_cmdb_class' => 'Klasa CMDB',
         'type_cmdb_class_none' => 'Brak - bez Utwórz powiązany element konfiguracji',
         'type_cmdb_class_hint' => 'Zasoby tego typu oferują Utwórz powiązany element konfiguracji, który tworzy element konfiguracji tej klasy i łączy go z zasobem. Wybranie klasy nigdy samo niczego nie tworzy i nie zmienia niczego w istniejących zasobach.',
+        'type_tag_code' => 'Kod tagu',
+        'type_tag_code_hint' => 'Używany jako {TYPE} w generowanych tagach zasobów (ustawienia Tagi zasobów), np. PC lub SVR - litery i cyfry, do 10 znaków. Nadaj dwóm typom ten sam kod (Laptop i Komputer stacjonarny - oba PC), a będą dzielić jedną serię numerów. Puste: pierwsze trzy litery nazwy.',
         'tab_locations' => 'Lokalizacje',
         'tab_suppliers' => 'Dostawcy',
         'tab_import' => 'Import',
@@ -1441,6 +1433,12 @@ Czy mimo to zmienić nazwę?',
         'asset_tags_scope_per_company' => 'Osobno dla każdej firmy',
         'asset_tags_scope_global' => 'Jedna numeracja dla wszystkich firm',
         'asset_tags_scope_hint' => 'Dotyczy każdej firmy. Tagi muszą być unikalne tylko w obrębie firmy, więc zwykle liczy się osobno.',
+        'asset_tags_scope_per_type' => 'Każdy typ zasobu liczy osobno',
+        'asset_tags_reset_label' => 'Zaczynaj liczenie od nowa',
+        'asset_tags_reset_never' => 'Nigdy',
+        'asset_tags_reset_yearly' => 'Co roku',
+        'asset_tags_reset_hint' => 'Co roku: liczenie zaczyna się od początku w każdym nowym roku - PC270001 po PC260036. Połącz to z {YY} lub {YYYY} w formacie, aby tagi z różnych lat nigdy się nie powtórzyły.',
+        'asset_tags_format_type_hint' => '{TYPE} to kod typu zasobu (Typy zasobów -> Kod tagu, np. PC dla Komputerów). Gdy format zawiera {TYPE}, zasób, który nie ma jeszcze typu, czeka na swój tag i dostaje go, gdy tylko otrzyma typ - na przykład gdy ustawi go Intune.',
         'asset_tags_preview_label' => 'Następne tagi to',
         'asset_tags_saved' => 'Zapisano ustawienia tagów zasobów.',
         'tab_asset_labels' => 'Etykiety zasobów i QR',

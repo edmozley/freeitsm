@@ -505,18 +505,8 @@ return [
         'name_required' => 'Et aktiv skal have et navn.',
         'rename_title' => 'Omdøb dette aktiv?',
         'rename_ok' => 'Omdøb',
-        'rename_reported_confirm' => 'Dette aktiv indberetter sig selv automatisk, og det genkendes på sit navn.
-
-Omdøber du det her, vil den næste indberetning ikke finde det og i stedet oprette en ny, dobbelt post. Omdøb det på selve maskinen i stedet.
-
-Omdøb det alligevel?',
-        'rename_imported_confirm' => 'Dette aktiv stammer fra en import.
-
-Importeres den samme fil igen med det gamle navn i, vil dette aktiv ikke blive fundet, og der oprettes en ny, dobbelt post.
-
-Der er to måder at undgå det på: ret navnet i regnearket også, eller markér et serienummer eller et aktivmærke som en ekstra "hvad identificerer en række"-kolonne på importen, så det stadig genkendes efter en omdøbning.
-
-Omdøb det alligevel?',
+        'rename_reported_confirm' => "Dette aktiv indberetter sig selv automatisk, og det genkendes på sit navn.\n\nOmdøber du det her, vil den næste indberetning ikke finde det og i stedet oprette en ny, dobbelt post. Omdøb det på selve maskinen i stedet.\n\nOmdøb det alligevel?",
+        'rename_imported_confirm' => "Dette aktiv stammer fra en import.\n\nImporteres den samme fil igen med det gamle navn i, vil dette aktiv ikke blive fundet, og der oprettes en ny, dobbelt post.\n\nDer er to måder at undgå det på: ret navnet i regnearket også, eller markér et serienummer eller et aktivmærke som en ekstra \"hvad identificerer en række\"-kolonne på importen, så det stadig genkendes efter en omdøbning.\n\nOmdøb det alligevel?",
         'cf_heading' => 'Andre detaljer',
         'cf_filled' => '{filled} af {total} udfyldt',
         'cf_none' => 'Der er ikke registreret noget ekstra for denne type aktiv.',
@@ -1089,6 +1079,8 @@ Omdøb det alligevel?',
         'type_cmdb_class' => 'CMDB-klasse',
         'type_cmdb_class_none' => 'Ingen - ingen Opret tilknyttet CI',
         'type_cmdb_class_hint' => 'Aktiver af denne type tilbyder Opret tilknyttet CI, som laver et konfigurationselement af denne klasse og knytter det. At vælge en klasse opretter aldrig noget af sig selv og ændrer intet på eksisterende aktiver.',
+        'type_tag_code' => 'Mærkekode',
+        'type_tag_code_hint' => 'Bruges til {TYPE} i genererede aktivmærker (indstillingerne under Aktivmærker), f.eks. PC eller SVR - bogstaver og tal, op til 10. Giv to typer samme kode (Bærbar og Stationær begge PC), så deler de én nummerrække. Tom: de første tre bogstaver i navnet.',
         'tab_locations' => 'Lokationer',
         'tab_suppliers' => 'Leverandører',
         'tab_import' => 'Import',
@@ -1441,6 +1433,12 @@ Omdøb det alligevel?',
         'asset_tags_scope_per_company' => 'Separat for hver virksomhed',
         'asset_tags_scope_global' => 'Én gang på tværs af alle virksomheder',
         'asset_tags_scope_hint' => 'Gælder for alle virksomheder. Mærker skal kun være unikke inden for en virksomhed, så det er almindeligt at tælle separat.',
+        'asset_tags_scope_per_type' => 'Hver aktivtype tæller for sig',
+        'asset_tags_reset_label' => 'Start tællingen forfra',
+        'asset_tags_reset_never' => 'Aldrig',
+        'asset_tags_reset_yearly' => 'Hvert år',
+        'asset_tags_reset_hint' => 'Hvert år: tællingen starter forfra hvert nyt år - PC270001 efter PC260036. Kombinér det med {YY} eller {YYYY} i formatet, så mærker fra forskellige år aldrig støder sammen.',
+        'asset_tags_format_type_hint' => '{TYPE} er aktivtypens kode (Aktivtyper -> Mærkekode, f.eks. PC for Computere). Med {TYPE} i formatet venter et aktiv uden type endnu på sit mærke og får det, så snart det har en type - for eksempel når Intune sætter den.',
         'asset_tags_preview_label' => 'De næste mærker bliver',
         'asset_tags_saved' => 'Indstillinger for aktivmærker gemt.',
         'tab_asset_labels' => 'Aktivmærkater og QR',
