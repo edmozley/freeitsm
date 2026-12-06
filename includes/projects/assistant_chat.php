@@ -254,39 +254,30 @@ function projectChatRead(PDO $conn, int $pid, string $name, array $a): string
 {
     try {
         switch ($name) {
+            // MCP expansion Wave 1: tasks, stages, RAID and milestones are read through the same
+            // functions as the shared project tools (MCP, Talk, Warbot) - one read, one fix. Only
+            // the lines differ: these keep each record's id, which the propose_* tools need.
             case 'list_tasks':
-                $f = (string)($a['filter'] ?? 'open');
-                $w = ['open' => 'COALESCE(s.is_closed, 0) = 0', 'overdue' => 'COALESCE(s.is_closed, 0) = 0 AND t.due_date < UTC_DATE()', 'done' => 's.is_closed = 1', 'all' => '1=1'][$f] ?? 'COALESCE(s.is_closed, 0) = 0';
-                require_once __DIR__ . '/../task_contractors.php';
-                $ctr = tasksContractorReady($conn) ? "(SELECT " . tasksSupplierNameSql('sp') . " FROM suppliers sp WHERE sp.id = t.assigned_supplier_id)" : 'NULL';
-                $st = $conn->prepare("SELECT t.id, t.title, t.start_date, t.due_date, t.estimate_hours, s.name AS status, st.name AS stage, a.full_name AS who, $ctr AS contractor
-                                        FROM tasks t LEFT JOIN task_statuses s ON s.id = t.status_id LEFT JOIN project_stages st ON st.id = t.project_stage_id
-                                   LEFT JOIN analysts a ON a.id = t.assigned_analyst_id
-                                       WHERE t.project_id = ? AND t.parent_task_id IS NULL AND $w ORDER BY t.due_date IS NULL, t.due_date, t.id LIMIT 80");
-                $st->execute([$pid]);
-                $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+                require_once __DIR__ . '/assistant.php';
+                $rows = projectAssistTaskRows($conn, $pid, (string)($a['filter'] ?? 'open'), 80);
                 if (!$rows) return 'No tasks match.';
                 return implode("\n", array_map(fn($r) => sprintf('#%d %s [%s] stage: %s; start %s; due %s; estimate %s; %s', $r['id'], $r['title'], $r['status'] ?: '?', $r['stage'] ?: '-',
-                    $r['start_date'] ?: '-', $r['due_date'] ?: '-', $r['estimate_hours'] !== null ? $r['estimate_hours'] . 'h' : '-', $r['who'] ? 'assigned to ' . $r['who'] : 'unassigned') . ($r['contractor'] ? '; contractor ' . $r['contractor'] : ''), $rows));
+                    $r['start_date'] ?: '-', $r['due_date'] ?: '-', $r['estimate_hours'] !== null ? $r['estimate_hours'] . 'h' : '-', $r['assignee'] ? 'assigned to ' . $r['assignee'] : 'unassigned') . ($r['contractor'] ? '; contractor ' . $r['contractor'] : ''), $rows));
             case 'list_stages':
-                $st = $conn->prepare("SELECT id, name, kind, status, start_date, end_date, goal FROM project_stages WHERE project_id = ? ORDER BY position, id");
-                $st->execute([$pid]);
-                $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+                require_once __DIR__ . '/assistant.php';
+                $rows = projectAssistStageRows($conn, $pid);
                 return $rows ? implode("\n", array_map(fn($r) => sprintf('#%d %s [%s, %s] %s to %s%s', $r['id'], $r['name'], $r['kind'], $r['status'], $r['start_date'] ?: '?', $r['end_date'] ?: '?', $r['goal'] ? ' - ' . $r['goal'] : ''), $rows)) : 'No stages yet.';
             case 'list_raid':
+                require_once __DIR__ . '/../services/project_tools.php';
                 $open = !array_key_exists('open_only', $a) || !empty($a['open_only']);
-                $st = $conn->prepare("SELECT r.id, r.type, r.title, r.status, r.probability, r.impact, r.response, r.due_date, a.full_name AS owner FROM project_raid r
-                                   LEFT JOIN analysts a ON a.id = r.owner_analyst_id WHERE r.project_id = ?" . ($open ? " AND r.status = 'open'" : '') . " ORDER BY r.probability * r.impact DESC, r.id LIMIT 60");
-                $st->execute([$pid]);
-                $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+                $rows = array_slice(array_values(array_filter(ProjectToolsService::raid($conn, $pid), fn($r) => !$open || $r['status'] === 'open')), 0, 60);
                 return $rows ? implode("\n", array_map(fn($r) => sprintf('#%d [%s, %s] %s%s%s%s', $r['id'], $r['type'], $r['status'], $r['title'],
-                    $r['probability'] && $r['impact'] ? ' - score ' . ((int)$r['probability'] * (int)$r['impact']) : '', $r['owner'] ? ', owner ' . $r['owner'] : ', no owner', $r['due_date'] ? ', due ' . $r['due_date'] : ''), $rows)) : 'The RAID log is empty.';
+                    $r['score'] !== null ? ' - score ' . (int)$r['score'] : '', $r['owner_name'] ? ', owner ' . $r['owner_name'] : ', no owner', $r['due_date'] ? ', due ' . $r['due_date'] : ''), $rows)) : 'The RAID log is empty.';
             case 'list_milestones':
-                $st = $conn->prepare("SELECT m.id, m.name, m.due_date, m.done_date, s.name AS stage FROM project_milestones m LEFT JOIN project_stages s ON s.id = m.stage_id WHERE m.project_id = ? ORDER BY m.due_date");
-                $st->execute([$pid]);
-                $rows = $st->fetchAll(PDO::FETCH_ASSOC);
-                return $rows ? implode("\n", array_map(fn($r) => sprintf('#%d %s, due %s%s - %s', $r['id'], $r['name'], $r['due_date'], $r['stage'] ? ' (' . $r['stage'] . ')' : '',
-                    $r['done_date'] ? 'reached ' . $r['done_date'] : ($r['due_date'] < gmdate('Y-m-d') ? 'MISSED' : 'to come')), $rows)) : 'No milestones yet.';
+                require_once __DIR__ . '/milestones.php';
+                $rows = projectMilestones($conn, $pid);
+                return $rows ? implode("\n", array_map(fn($r) => sprintf('#%d %s, due %s%s - %s', $r['id'], $r['name'], $r['due_date'], $r['stage_name'] ? ' (' . $r['stage_name'] . ')' : '',
+                    $r['state'] === 'done' ? 'reached ' . $r['done_date'] : ($r['state'] === 'missed' ? 'MISSED' : 'to come')), $rows)) : 'No milestones yet.';
             case 'list_suppliers':
                 require_once __DIR__ . '/../task_contractors.php';
                 if (!tasksContractorReady($conn)) return 'Contractors are not set up yet (Database Verification).';
