@@ -381,7 +381,7 @@ return [
         'packs_blocks_heading' => 'What you can put in a pack',
         'packs_area_tickets'       => 'Tickets',
         // Discussion #382.
-        'packs_requester_department' => 'Tickets by Requester's department counts tickets by the department of the person who raised them, as People holds it - typed in, or brought in from Entra, Active Directory or LDAP by the directory import. That is different from Department, the service desk department a ticket is filed in. Tickets from someone with no department show as Not recorded.',
+        'packs_requester_department' => 'Tickets by Requester\'s department counts tickets by the department of the person who raised them, as People holds it - typed in, or brought in from Entra, Active Directory or LDAP by the directory import. That is different from Department, the service desk department a ticket is filed in. Tickets from someone with no department show as Not recorded.',
         'packs_area_tickets_body'  => 'A summary of created, closed and open tickets, tickets over time, tickets by status, priority, category, analyst, team, department or origin, and a list of the period\'s tickets.',
         'packs_area_status'        => 'Service Status',
         'packs_area_status_body'   => 'Each service\'s uptime with a bar for every day and the incidents that affected it, an uptime table, the incident log with every update, an incident summary, and headline figures.',
