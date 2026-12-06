@@ -39,6 +39,18 @@ return [
         'check'    => ['rows', 'api_keys', "active = 1 AND permissions LIKE '%\"mcp\"%'"],
     ],
     [
+        'id'       => 'system.ai_tools',
+        'module'   => 'system',
+        'tier'     => 'extra',
+        'category' => 'ai',
+        'title'    => 'Chosen which tools Talk and Warbot may use',
+        'what'     => 'System -> AI tools: every question Talk and Warbot can answer, with a tick for each. Tools that carry personal details or ticket text start unticked.',
+        'why'      => 'Their answers go to your AI provider. Deciding once, tool by tool, means only what your organisation is happy to send ever leaves the install.',
+        'done'     => 'Someone has saved a choice on System -> AI tools.',
+        'link'     => 'system/ai-tools/',
+        'check'    => ['rows', 'system_settings', "setting_key = 'ai_door_tools' AND setting_value <> '{}'"],
+    ],
+    [
         'id'       => 'system.api_key_expiry',
         'module'   => 'system',
         'tier'     => 'extra',
