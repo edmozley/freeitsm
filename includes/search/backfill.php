@@ -298,5 +298,18 @@ function searchBackfillPrune(PDO $conn): int {
             error_log('[searchBackfillPrune] ' . $type . ': ' . $e->getMessage());
         }
     }
+    // Knowledge articles deleted without being taken out of the index (a direct
+    // delete, an old test fixture): never shown - visibility is judged on the live
+    // table - but they made System -> Search read "202 indexed of 2" and bloated
+    // the corpus. Same sweep as the record types above (PR #537 review).
+    try {
+        $st = $conn->prepare("DELETE sd FROM search_documents sd
+                               WHERE sd.source_type = ?
+                                 AND NOT EXISTS (SELECT 1 FROM knowledge_articles x WHERE x.id = sd.source_id)");
+        $st->execute([SEARCH_SOURCE_KB_ARTICLE]);
+        $n += $st->rowCount();
+    } catch (Throwable $e) {
+        error_log('[searchBackfillPrune] kb_article: ' . $e->getMessage());
+    }
     return $n;
 }
