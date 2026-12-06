@@ -45,6 +45,8 @@ return [
         'as_manager' => 'Anda memutuskan ini sebagai pengurus pemohon.',
         'as_owner' => 'Anda memutuskan ini sebagai pemilik {cc}.',
         'as_deputy' => 'Anda memutuskan ini sebagai timbalan bagi {cc}.',
+        'as_svc_owner' => 'Anda memutuskan ini sebagai pemilik {service}.',
+        'as_svc_deputy' => 'Anda memutuskan ini sebagai timbalan bagi {service}.',
         'note_ph' => 'Nota. Diperlukan untuk menolak - pemohon dapat melihatnya.',
         'approve' => 'Luluskan',
         'reject' => 'Tolak',
@@ -259,6 +261,9 @@ return [
         'load_failed' => 'Kemas kini tersebut tidak dapat dimuatkan.',
     ],
     'dashboard' => [
+        'approvals_waiting_one' => '{n} permintaan sedang menunggu kelulusan anda',
+        'approvals_waiting' => '{n} permintaan sedang menunggu kelulusan anda',
+        'approvals_review' => 'Semak',
         'title' => 'Portal Layan Diri',
         'welcome' => 'Selamat datang, {name}',
         'welcome_sub' => 'Berikut ialah gambaran keseluruhan tiket dan status sistem anda',

@@ -45,6 +45,8 @@ return [
         'as_manager' => 'Decidi come responsabile del richiedente.',
         'as_owner' => 'Decidi come proprietario di {cc}.',
         'as_deputy' => 'Decidi come vice per {cc}.',
+        'as_svc_owner' => 'Decidi come proprietario di {service}.',
+        'as_svc_deputy' => 'Decidi come vice per {service}.',
         'note_ph' => 'Una nota. Obbligatoria per rifiutare - il richiedente la vede.',
         'approve' => 'Approva',
         'reject' => 'Rifiuta',
@@ -259,6 +261,9 @@ return [
         'load_failed' => 'Non è stato possibile caricare questi aggiornamenti.',
     ],
     'dashboard' => [
+        'approvals_waiting_one' => '{n} richiesta attende la tua approvazione',
+        'approvals_waiting' => '{n} richieste attendono la tua approvazione',
+        'approvals_review' => 'Rivedi',
         'title' => 'Portale self-service',
         'welcome' => 'Benvenuto, {name}',
         'welcome_sub' => 'Ecco una panoramica dei tuoi ticket e dello stato del sistema',

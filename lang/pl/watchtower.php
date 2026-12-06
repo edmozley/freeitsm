@@ -108,6 +108,7 @@ return [
         'dead_webhooks' => '<span class="wt-attention-bold">{count}</span> webhooków zrezygnowało z ponawiania — wiadomość nigdy nie dotarła',
         'failures' => '{count} niepowodzeń',
         'attention' => '<span class="wt-attention-bold">{count}</span> uruchomień pominęło część zadania i zostawiło notatkę - ostatnie: {name}',
+        'access_failed' => 'Nieudane zmiany dostępu w ciągu ostatnich 24 godz.: <span class="wt-attention-bold">{count}</span> - ostatnia: {name}',
     ],
     'mc' => [
         'metric_done' => 'Wykonane',
@@ -186,7 +187,7 @@ return [
     'projects' => [
         'metric_red' => 'Poza planem',
         'metric_amber' => 'Zagrożone',
-        'metric_week'    => 'Projekty z terminami w tym tygodniu',
+        'metric_week' => 'Projekty z terminami w tym tygodniu',
         'off_track' => '{name} jest poza planem',
         'more_off_track' => '<span class="wt-attention-bold">{count}</span> kolejnych projektów poza planem',
         'breaches' => '<span class="wt-attention-bold">{count}</span> projektów poza tolerancją',
@@ -205,7 +206,7 @@ return [
         'metric_total' => 'Łącznie',
         'metric_offline' => 'Offline',
         'metric_lease' => 'Leasing',
-        'metric_consumables' => 'Niski stan',   // Consumables (5.8.0)
+        'metric_consumables' => 'Niski stan',
         'metric_warranty' => 'Gwarancja',
         'warranty' => '<span class="wt-attention-bold">{count}</span> zasobów z gwarancją wygasłą lub wygasającą w ciągu {days} dni',
         'lease' => '<span class="wt-attention-bold">{count}</span> zasobów z leasingiem zakończonym lub kończącym się w ciągu {days} dni',
@@ -349,7 +350,6 @@ return [
         'impersonal_show' => 'Pokazuj je nadal',
         'impersonal_hide' => 'Ukryj je',
         'impersonal_note' => 'Status usług, przepływy pracy, sprzęt, wspólny kalendarz, kontrakty, baza wiedzy, licencje oprogramowania i domeny należą do zespołu, a nie do osoby, więc nie mogą się zawęzić do Ciebie. Ich zachowanie jest bezpieczniejszą odpowiedzią: zdegradowana usługa to ostatnia rzecz, która powinna zniknąć dlatego, że przełączasz się na widok osobisty.',
-        // Discussion #388
         'refresh_heading' => 'Watchtower odświeża się co',
         'refresh_minutes' => '{n} min',
         'refresh_note' => 'Częściej sprawdza się na ekranie na ścianie: użytkownik zalogowany tylko do niego pozostaje zalogowany, a pulpit sam się aktualizuje.',

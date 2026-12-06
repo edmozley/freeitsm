@@ -698,6 +698,9 @@ return [
             'storage' => [
                 'changed' => 'De opslaglocatie van bestanden is gewijzigd',
             ],
+            'access' => [
+                'change_failed' => 'Een toegangswijziging is mislukt',
+            ],
             'problem' => [
                 'resolved' => 'Een probleem dat aan je tickets is gekoppeld, is opgelost',
             ],
@@ -771,6 +774,9 @@ return [
             ],
             'storage' => [
                 'changed' => 'De opslaglocatie van bestanden verandert, of een verplaatsing tussen opslaglocaties begint of eindigt (beheerders)',
+            ],
+            'access' => [
+                'change_failed' => 'Iemand toevoegen aan een groep, of eruit halen, mislukt voor een toegangsdienst (mensen die toegangsdiensten beheren, en wie erom vroeg)',
             ],
             'problem' => [
                 'resolved' => 'Een probleem wordt opgelost terwijl er open tickets waaraan ik werk aan gekoppeld zijn (één keer per probleem)',

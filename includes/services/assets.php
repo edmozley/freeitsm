@@ -232,7 +232,9 @@ class AssetsService
                     AssetFieldsService::saveValues($conn, $ctx, $assetId, $customValues);
                 }
                 return $assetId;
-            }
+            },
+            // Discussion #521: the type, for a {TYPE} tag and a per-type counter.
+            !empty($in['asset_type_id']) ? (int)$in['asset_type_id'] : null
         );
         $assetId = $created['id'];
 
@@ -365,6 +367,11 @@ class AssetsService
         // the whole estate and swallows its own errors - neither belongs inside the
         // asset's transaction (holding its locks, or committing a half-done sync with it).
         if ($warrantyChanged) { self::syncWarranty($conn); }
+        // Discussion #521: an asset that waited for its type to get a {TYPE} tag gets it now.
+        if (!empty($in['asset_type_id']) && trim((string)($current['asset_tag'] ?? '')) === '') {
+            require_once __DIR__ . '/asset_tags.php';
+            AssetTagsService::fillWaitingTag($conn, $ctx, $assetId);
+        }
     }
 
     /**

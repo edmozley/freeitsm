@@ -295,6 +295,13 @@ return [
         'submitted' => 'Formulier ingediend.',
         'failed' => 'De formulieren van het ticket konden niet worden bijgewerkt.',
         'explain' => 'Een verplicht formulier moet zijn ingediend voordat het ticket wordt gesloten: "blokkeert" weigert het sluiten, "waarschuwt" vraagt erom en legt het vast. Antwoorden zijn zichtbaar voor personen met toegang tot Formulieren of de machtiging "formulierantwoorden bij tickets lezen".',
+        'close_warn_title' => 'Sluiten met formulieren die niet zijn ingediend?',
+        'close_warn_message' => 'Deze verplichte formulieren zijn niet ingediend:',
+        'close_warn_recorded' => 'Als u het nu sluit, wordt in de ticketnotities vastgelegd welke formulieren ontbraken en wie het heeft gesloten.',
+        'close_anyway' => 'Toch sluiten',
+        'close_block_title' => 'Dien deze eerst in',
+        'close_block_message' => 'Dit ticket kan pas worden gesloten als deze formulieren zijn ingediend:',
+        'view' => 'Bekijken',
     ],
     'context' => [
         'change_subject' => 'Onderwerp wijzigen…',

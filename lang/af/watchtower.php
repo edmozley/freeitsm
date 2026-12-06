@@ -108,6 +108,7 @@ return [
         'dead_webhooks' => '<span class="wt-attention-bold">{count}</span> webhaak(ies) het opgehou probeer — die boodskap het nooit aangekom nie',
         'failures' => '{count} mislukking(s)',
         'attention' => '<span class="wt-attention-bold">{count}</span> uitvoering(e) het deel van hul werk oorgeslaan en \'n nota gelaat - laaste: {name}',
+        'access_failed' => '<span class="wt-attention-bold">{count}</span> toegangsverandering(e) het in die afgelope 24 uur misluk - nuutste: {name}',
     ],
     'mc' => [
         'metric_done' => 'Klaar',

@@ -108,6 +108,7 @@ return [
         'dead_webhooks' => '<span class="wt-attention-bold">{count}</span> webhook τα οποία εγκατέλειψαν τις επαναλήψεις - το μήνυμα δεν έφτασε ποτέ',
         'failures' => '{count} αποτυχία(ες)',
         'attention' => '<span class="wt-attention-bold">{count}</span> εκτέλεση(εις) παρέλειψαν μέρος της εργασίας τους και άφησαν σημείωση - πιο πρόσφατη: {name}',
+        'access_failed' => '<span class="wt-attention-bold">{count}</span> αλλαγή(-ές) πρόσβασης απέτυχαν τις τελευταίες 24 ώρες - πιο πρόσφατη: {name}',
     ],
     'mc' => [
         'metric_done' => 'Ολοκληρώθηκαν',
@@ -174,7 +175,7 @@ return [
     'projects' => [
         'metric_red' => 'Εκτός πορείας',
         'metric_amber' => 'Σε κίνδυνο',
-        'metric_week'    => 'Έργα με ημερομηνίες αυτή την εβδομάδα',
+        'metric_week' => 'Έργα με ημερομηνίες αυτή την εβδομάδα',
         'off_track' => 'Το έργο {name} είναι εκτός πορείας',
         'more_off_track' => '<span class="wt-attention-bold">{count}</span> ακόμη έργο(α) εκτός πορείας',
         'breaches' => '<span class="wt-attention-bold">{count}</span> έργο(α) πέρα από ένα όριο ανοχής',
@@ -193,7 +194,7 @@ return [
         'metric_total' => 'Σύνολο',
         'metric_offline' => 'Εκτός σύνδεσης',
         'metric_lease' => 'Μίσθωση',
-        'metric_consumables' => 'Χαμηλό απόθεμα',   // Consumables (5.8.0)
+        'metric_consumables' => 'Χαμηλό απόθεμα',
         'metric_warranty' => 'Εγγύηση',
         'warranty' => '<span class="wt-attention-bold">{count}</span> πάγιο(α) με εγγύηση που έληξε ή λήγει εντός {days} ημερών',
         'lease' => '<span class="wt-attention-bold">{count}</span> πάγιο(α) με μίσθωση που έληξε ή λήγει εντός {days} ημερών',
@@ -335,7 +336,6 @@ return [
         'impersonal_show' => 'Να εμφανίζονται',
         'impersonal_hide' => 'Απόκρυψη',
         'impersonal_note' => 'Η κατάσταση υπηρεσιών, οι ροές εργασιών, ο εξοπλισμός, το κοινό ημερολόγιο, οι συμβάσεις, η γνωσιακή βάση, οι άδειες λογισμικού και οι τομείς ανήκουν στην ομάδα και όχι σε ένα άτομο, επομένως δεν μπορούν να περιοριστούν σε εσάς. Η διατήρησή τους είναι η ασφαλέστερη επιλογή: μια υπηρεσία με υποβαθμισμένη λειτουργία είναι το τελευταίο πράγμα που πρέπει να εξαφανιστεί επειδή περάσατε σε προσωπική προβολή.',
-        // Discussion #388
         'refresh_heading' => 'Το Watchtower ανανεώνεται κάθε',
         'refresh_minutes' => '{n} λεπ.',
         'refresh_note' => 'Πιο συχνά ταιριάζει σε μια οθόνη στον τοίχο: ένας χρήστης συνδεδεμένος μόνο γι’ αυτήν παραμένει συνδεδεμένος και ο πίνακας ενημερώνεται μόνος του.',

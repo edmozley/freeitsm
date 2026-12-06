@@ -356,4 +356,16 @@
     window.addFormFromContext = addFormFromContext;
     window.openFormsFromContext = openFormsFromContext;
     window.loadTicketForms = loadTicketForms;
+    /**
+     * Required forms on the open ticket with no submission, for inbox.js's close check:
+     * [{title, mode: 'warn'|'block'}]. Empty while Forms on tickets is off. The server
+     * (Checklists::assertClosureAllowed) is still the rule - it refuses "block" and records
+     * "warn" - this only lets the screen ASK first, as the help promises.
+     */
+    window.getOutstandingTicketForms = (ticketId) => {
+        if (!state.enabled || String(state.ticketId) !== String(ticketId)) return [];
+        return state.forms.filter(f => f.is_required && !f.submission_id)
+                          .map(f => ({ title: f.title || '', mode: f.requirement_mode === 'block' ? 'block' : 'warn' }));
+    };
+    window.openTicketFormsPanel = () => { if (state.enabled) openPanel(); };
 })();

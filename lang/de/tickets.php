@@ -295,6 +295,13 @@ return [
         'submitted' => 'Formular eingereicht.',
         'failed' => 'Die Formulare des Tickets konnten nicht aktualisiert werden.',
         'explain' => 'Ein erforderliches Formular muss eingereicht sein, bevor das Ticket geschlossen wird: „blockiert" verweigert das Schließen, „warnt" fragt nach und protokolliert es. Antworten sehen Personen mit Zugriff auf Formulare oder der Berechtigung, Formularantworten an Tickets zu lesen.',
+        'close_warn_title' => 'Mit nicht eingereichten Formularen schließen?',
+        'close_warn_message' => 'Diese Pflichtformulare wurden noch nicht eingereicht:',
+        'close_warn_recorded' => 'Wenn Sie es jetzt schließen, wird in den Ticketnotizen festgehalten, welche Formulare fehlten und wer es geschlossen hat.',
+        'close_anyway' => 'Trotzdem schließen',
+        'close_block_title' => 'Zuerst einreichen',
+        'close_block_message' => 'Dieses Ticket kann erst geschlossen werden, wenn diese Formulare eingereicht sind:',
+        'view' => 'Anzeigen',
     ],
     'context' => [
         'change_subject' => 'Betreff ändern…',

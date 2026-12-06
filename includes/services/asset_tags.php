@@ -56,11 +56,17 @@ class AssetTagsService
         'asset_tag_start'           => '1',
         // per_company: each company counts on its own (tags are unique per
         // company anyway). global: one run of numbers across the install.
+        // per_type (discussion #521): each asset type CODE counts on its own, per
+        // company - so PC00001 and SVR00001 can both exist, and two types sharing a
+        // code (Laptop and Desktop both "PC") share one run of numbers.
         'asset_tag_scope'           => 'per_company',
+        // never (today's) | yearly - a yearly restart is simply a different counter
+        // each year (the year is part of the counter's key, as ticket numbering does).
+        'asset_tag_reset'           => 'never',
     ];
 
-    /** Tokens a tag format may use. {TYPE} is a ticket type, so it is not one. */
-    const TOKENS = ['{#}', '{YYYY}', '{YY}', '{MM}', '{DD}', '{COMPANY}'];
+    /** Tokens a tag format may use. {TYPE} is the asset type's tag code (discussion #521). */
+    const TOKENS = ['{#}', '{YYYY}', '{YY}', '{MM}', '{DD}', '{COMPANY}', '{TYPE}'];
 
     /** @var array|null test / preview override, bypassing the stored settings */
     private static $override = null;
@@ -94,7 +100,7 @@ class AssetTagsService
         }
         $cfg = [];
         foreach (self::DEFAULTS as $key => $default) {
-            $cfg[$key] = $key === 'asset_tag_scope'
+            $cfg[$key] = in_array($key, ['asset_tag_scope', 'asset_tag_reset'], true)
                 ? (string)tenantSetting($conn, null, $key, $default)
                 : (string)tenantSetting($conn, $tenantId, $key, $default);
         }
@@ -124,17 +130,17 @@ class AssetTagsService
             $problems[] = 'The format needs exactly one number - for example {#####} where the digits should go.';
         }
         $rest = preg_replace('/\{#+\}/', '', $format);
-        foreach (['{YYYY}', '{YY}', '{MM}', '{DD}', '{COMPANY}'] as $token) {
+        foreach (['{YYYY}', '{YY}', '{MM}', '{DD}', '{COMPANY}', '{TYPE}'] as $token) {
             $rest = str_replace($token, '', $rest);
         }
         if (str_contains($rest, '{') || str_contains($rest, '}')) {
-            $problems[] = 'Only these tokens can be used: {#####}, {YYYY}, {YY}, {MM}, {DD} and {COMPANY}.';
+            $problems[] = 'Only these tokens can be used: {#####}, {YYYY}, {YY}, {MM}, {DD}, {COMPANY} and {TYPE}.';
         }
         if (!preg_match('/^[A-Za-z0-9_\-\.\/]*$/', $rest)) {
             // The tag is printed, typed into searches and read out on the phone.
             $problems[] = 'Use letters, numbers, hyphens, underscores, dots and slashes only.';
         }
-        if (mb_strlen(TicketNumbering::render(str_replace('{COMPANY}', 'ACMECO', $format), 999999)) > 64) {
+        if (mb_strlen(TicketNumbering::render(str_replace(['{COMPANY}', '{TYPE}'], ['ACMECO', 'TYPECODEXX'], $format), 999999)) > 64) {
             $problems[] = 'That format is too long - an asset tag can be at most 64 characters.';
         }
         return $problems;
@@ -151,7 +157,8 @@ class AssetTagsService
     {
         // A preview has no company, so {COMPANY} gets a stand-in: an empty one
         // would show "-00001" and look like a broken token.
-        $format = str_replace('{COMPANY}', 'ACME', $cfg['asset_tag_format'] ?? self::DEFAULTS['asset_tag_format']);
+        // {TYPE} likewise: an asset type's code, shown as PC.
+        $format = str_replace(['{COMPANY}', '{TYPE}'], ['ACME', 'PC'], $cfg['asset_tag_format'] ?? self::DEFAULTS['asset_tag_format']);
         $out = [];
         for ($i = 0; $i < $count; $i++) {
             $out[] = TicketNumbering::render($format, max(1, $start) + $i);
@@ -173,14 +180,59 @@ class AssetTagsService
     /**
      * Which counter a company draws from.
      *
+     * Discussion #521: per_type adds the type's CODE (two types sharing a code share a counter),
+     * and a yearly restart adds the year - so a new year is simply a new counter, and nothing
+     * has to notice midnight on 31 December (ticket numbering's way). With the defaults (per
+     * company, never) the key is exactly what it always was, so no counter moves on upgrade.
+     *
      * @param array $cfg  the company's settings from config(); asset_tag_scope 'global' shares one counter
+     * @param ?int $typeId  the asset's type, for per_type
      */
-    public static function counterKey(PDO $conn, array $cfg, ?int $tenantId): string
+    public static function counterKey(PDO $conn, array $cfg, ?int $tenantId, ?int $typeId = null): string
     {
-        if (($cfg['asset_tag_scope'] ?? 'per_company') === 'global') {
-            return 'asset';
+        $scope = $cfg['asset_tag_scope'] ?? 'per_company';
+        $key = $scope === 'global' ? 'asset' : 'asset:co' . (int)(self::storeTenant($conn, $tenantId) ?? 0);
+        if ($scope === 'per_type') $key .= ':ty' . self::typeCode($conn, $typeId);
+        if (($cfg['asset_tag_reset'] ?? 'never') === 'yearly') $key .= ':' . gmdate('Y');
+        return $key;
+    }
+
+    /**
+     * The asset type's tag code for {TYPE} (discussion #521) - Assets -> Settings -> Asset types
+     * -> Tag code ("PC", "SVR"). A type without one uses the first three letters of its name, so
+     * a tag never has a hole in it; an asset with no type at all never gets a {TYPE} tag
+     * (formatUsesType() - it waits for its type, see fillWaitingTag()).
+     */
+    public static function typeCode(PDO $conn, ?int $typeId): string
+    {
+        static $cache = [];
+        if (!$typeId) return 'X';
+        if (isset($cache[$typeId])) return $cache[$typeId];
+        $row = null;
+        try {
+            $st = $conn->prepare('SELECT name, tag_code FROM asset_types WHERE id = ?');
+            $st->execute([$typeId]);
+            $row = $st->fetch(PDO::FETCH_ASSOC);
+        } catch (Throwable) {
+            $st = $conn->prepare('SELECT name FROM asset_types WHERE id = ?');   // before Database Verification
+            $st->execute([$typeId]);
+            $row = $st->fetch(PDO::FETCH_ASSOC);
         }
-        return 'asset:co' . (int)(self::storeTenant($conn, $tenantId) ?? 0);
+        $code = strtoupper(preg_replace('/[^A-Za-z0-9]/', '', (string)($row['tag_code'] ?? '')));
+        if ($code === '') $code = strtoupper(substr(preg_replace('/[^A-Za-z0-9]/', '', (string)($row['name'] ?? '')), 0, 3));
+        return $cache[$typeId] = ($code !== '' ? $code : 'X');
+    }
+
+    /** Whether the format has {TYPE} - then an asset without a type waits for its tag. */
+    public static function formatUsesType(array $cfg): bool
+    {
+        return str_contains((string)($cfg['asset_tag_format'] ?? ''), '{TYPE}');
+    }
+
+    /** The format with {TYPE} filled in for one asset type. */
+    private static function formatFor(PDO $conn, array $cfg, ?int $typeId): string
+    {
+        return str_replace('{TYPE}', self::typeCode($conn, $typeId), (string)$cfg['asset_tag_format']);
     }
 
     /** The number the next generated tag will carry. Reads only. */
@@ -254,10 +306,11 @@ class AssetTagsService
      * back. Uniqueness is proven against the assets, never assumed from the
      * counter: a counter can be behind (a restored backup, tags typed by hand).
      */
-    public static function generate(PDO $conn, ?int $tenantId): string
+    public static function generate(PDO $conn, ?int $tenantId, ?int $typeId = null): string
     {
         $cfg   = self::config($conn, $tenantId);
-        $key   = self::counterKey($conn, $cfg, $tenantId);
+        $key   = self::counterKey($conn, $cfg, $tenantId, $typeId);
+        $format = self::formatFor($conn, $cfg, $typeId);
         $start = max(1, (int)$cfg['asset_tag_start']);
         $store = self::storeTenant($conn, $tenantId);
         $renderTenant = $store ?? getDefaultTenantId($conn);
@@ -265,7 +318,7 @@ class AssetTagsService
         $step = 1;
         for ($attempt = 0; $attempt < 40; $attempt++) {
             $seq = self::claimNext($conn, $key, $start);
-            $tag = TicketNumbering::render($cfg['asset_tag_format'], $seq, $conn, null, null, $renderTenant);
+            $tag = TicketNumbering::render($format, $seq, $conn, null, null, $renderTenant);
             if (assetTagAvailable($conn, $store, $tag)) {
                 return $tag;
             }
@@ -289,23 +342,26 @@ class AssetTagsService
      *
      * @param string $tag  the tag that was typed by hand
      */
-    public static function noteManualTag(PDO $conn, ?int $tenantId, string $tag): void
+    public static function noteManualTag(PDO $conn, ?int $tenantId, string $tag, ?int $typeId = null): void
     {
         $cfg = self::config($conn, $tenantId);
         $store = self::storeTenant($conn, $tenantId);
-        $rendered = TicketNumbering::render($cfg['asset_tag_format'], 0, $conn, null, null, $store ?? getDefaultTenantId($conn));
+        $format = self::formatFor($conn, $cfg, $typeId);
+        $rendered = TicketNumbering::render($format, 0, $conn, null, null, $store ?? getDefaultTenantId($conn));
         // Turn the rendered shape back into a pattern: the number becomes \d+.
 
-        if (!preg_match('/\{(#+)\}/', $cfg['asset_tag_format'], $m)) return;
+        if (!preg_match('/\{(#+)\}/', $format, $m)) return;
         $zeroes = str_repeat('0', strlen($m[1]));
         $pos = strpos($rendered, $zeroes);
         if ($pos === false) return;
         $pattern = '/^' . preg_quote(substr($rendered, 0, $pos), '/') . '(\d+)' . preg_quote(substr($rendered, $pos + strlen($zeroes)), '/') . '$/i';
         if (!preg_match($pattern, $tag, $hit)) return;
         $number = (int)$hit[1];
-        if ($number >= self::nextNumber($conn, $tenantId)) {
-            self::windCounterTo($conn, self::counterKey($conn, $cfg, $tenantId), $number);
-        }
+        $key = self::counterKey($conn, $cfg, $tenantId, $typeId);
+        $st = $conn->prepare("SELECT next_value FROM asset_tag_counters WHERE counter_key = ?");
+        $st->execute([$key]);
+        $last = $st->fetchColumn();
+        if ($last === false || $number > (int)$last) self::windCounterTo($conn, $key, $number);
     }
 
     /**
@@ -361,7 +417,7 @@ class AssetTagsService
      * @param callable(?string):int $insert writes the asset with the given tag, returns its id
      * @return array{id:int, tag:?string}
      */
-    public static function createWithTag(PDO $conn, ?int $tenantId, ?string $manualTag, callable $insert): array
+    public static function createWithTag(PDO $conn, ?int $tenantId, ?string $manualTag, callable $insert, ?int $typeId = null): array
     {
         $manualTag = $manualTag !== null ? trim($manualTag) : '';
         if (mb_strlen($manualTag) > 64) {
@@ -369,8 +425,12 @@ class AssetTagsService
         }
         $store = self::storeTenant($conn, $tenantId);
         $auto  = $manualTag === '' && self::isAutogenEnabled($conn, $store);
+        // Discussion #521: a {TYPE} format and no type yet (Intune creates assets untyped and
+        // types them a moment later) - no tag now; fillWaitingTag() gives it one when the type
+        // arrives, rather than an "X" tag that would never match the rest.
+        if ($auto && !$typeId && self::formatUsesType(self::config($conn, $store))) $auto = false;
 
-        $run = function () use ($conn, $tenantId, $store, $manualTag, $auto, $insert): array {
+        $run = function () use ($conn, $tenantId, $store, $manualTag, $auto, $insert, $typeId): array {
             $ownsTx = !$conn->inTransaction();
             if ($ownsTx) $conn->beginTransaction();
             try {
@@ -380,9 +440,9 @@ class AssetTagsService
                         throw new ServiceError('conflict', 'conflict', self::clashMessage($conn, $store, $manualTag));
                     }
                     $tag = $manualTag;
-                    self::noteManualTag($conn, $tenantId, $manualTag);
+                    self::noteManualTag($conn, $tenantId, $manualTag, $typeId);
                 } elseif ($auto) {
-                    $tag = self::generate($conn, $tenantId);
+                    $tag = self::generate($conn, $tenantId, $typeId);
                 }
                 $id = $insert($tag);
                 if ($ownsTx) $conn->commit();
@@ -433,6 +493,46 @@ class AssetTagsService
                 )->execute([$assetId, $ctx->actorId > 0 ? $ctx->actorId : null, $old === '' ? null : $old, $tag === '' ? null : $tag]);
             } catch (Throwable) { /* history is best-effort, as it always was here */ }
             return ['asset_tag' => $tag, 'unchanged' => false];
+        });
+    }
+    /**
+     * Discussion #521: an asset that was created without a type while the format uses {TYPE}
+     * waited for its tag; once it has a type (set by hand, by an import or by Intune's type
+     * mapping), it gets one - only if it still has none and tags are generated for its company.
+     * Called by AssetsService::updateFields() after a type change. Recorded in the asset's
+     * history like any tag change.
+     *
+     * @return ?string  the tag given, or null when nothing was due
+     */
+    public static function fillWaitingTag(PDO $conn, ActorContext $ctx, int $assetId): ?string
+    {
+        $st = $conn->prepare('SELECT tenant_id, asset_type_id, asset_tag FROM assets WHERE id = ?');
+        $st->execute([$assetId]);
+        $a = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$a || trim((string)$a['asset_tag']) !== '' || empty($a['asset_type_id'])) return null;
+        $store = $a['tenant_id'] === null ? null : (int)$a['tenant_id'];
+        $cfg = self::config($conn, $store);
+        if (($cfg['asset_tag_autogen_enabled'] ?? '0') !== '1' || !self::formatUsesType($cfg)) return null;
+        $typeId = (int)$a['asset_type_id'];
+        return self::withLock($conn, $store, function () use ($conn, $ctx, $assetId, $store, $typeId) {
+            $owns = !$conn->inTransaction();
+            if ($owns) $conn->beginTransaction();
+            try {
+                $tag = self::generate($conn, $store, $typeId);
+                $up = $conn->prepare("UPDATE assets SET asset_tag = ? WHERE id = ? AND (asset_tag IS NULL OR asset_tag = '')");
+                $up->execute([$tag, $assetId]);
+                if ($up->rowCount() !== 1) { if ($owns) $conn->rollBack(); return null; }   // given one meanwhile
+                try {
+                    $conn->prepare("INSERT INTO asset_history (asset_id, analyst_id, field_name, old_value, new_value, created_datetime)
+                                    VALUES (?, ?, 'Asset tag', NULL, ?, UTC_TIMESTAMP())")
+                         ->execute([$assetId, $ctx->actorId > 0 ? $ctx->actorId : null, $tag]);
+                } catch (Throwable) { /* history is best-effort, as in assign() */ }
+                if ($owns) $conn->commit();
+                return $tag;
+            } catch (Throwable $e) {
+                if ($owns && $conn->inTransaction()) $conn->rollBack();
+                throw $e;
+            }
         });
     }
 }

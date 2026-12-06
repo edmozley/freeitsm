@@ -162,6 +162,7 @@ $translationNamespaces = ['common', 'reporting'];
                         </div>
                         <?php endforeach; ?>
                     </div>
+                    <p class="help-note"><?php echo htmlspecialchars(t('reporting.help.packs_requester_department')); ?></p><?php /* discussion #382 */ ?>
 
                     <h4><?php echo htmlspecialchars(t('reporting.help.packs_keys_heading')); ?></h4>
                     <div class="help-table">

@@ -236,6 +236,15 @@ function getSystemAreas() {
             'desc'     => 'system.landing.help_assistant_desc',
             'keywords' => 'system.landing.help_assistant_keywords',
         ],
+        // Talk - ask FreeITSM by voice or typing (voice assistant stage 2, wiki Voice-Assistant-Design).
+        [
+            'icon'     => 'talk',
+            'url'      => 'talk/',
+            'group'    => 'integrations',
+            'title'    => 'system.landing.talk_title',
+            'desc'     => 'system.landing.talk_desc',
+            'keywords' => 'system.landing.talk_keywords',
+        ],
         [
             'icon'     => 'integrations',
             'url'      => 'integrations/',
@@ -540,6 +549,7 @@ function systemAreaIcon($key) {
         'sso'         => '<path d="M15 7h3a5 5 0 0 1 5 5 5 5 0 0 1-5 5h-3m-6 0H6a5 5 0 0 1-5-5 5 5 0 0 1 5-5h3"></path><line x1="8" y1="12" x2="16" y2="12"></line>',
         'api'         => '<polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline>',
         'webhooks'    => '<path d="M18 16.98h-5.99c-1.66 0-3.01-1.34-3.01-3S10.34 11 12 11h.05"></path><path d="M8.5 9.5 12 6l3.5 3.5"></path><circle cx="18" cy="17" r="3"></circle><circle cx="6" cy="7" r="3"></circle><circle cx="15" cy="20" r="1.5" fill="currentColor" stroke="none"></circle>',
+        'talk' => '<path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" y1="19" x2="12" y2="23"></line><line x1="8" y1="23" x2="16" y2="23"></line>',
         'help_assistant' => '<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"></path><path d="M9.6 9.2a2.5 2.5 0 0 1 4.8.8c0 1.7-2.4 2.3-2.4 2.3"></path><line x1="12" y1="15.5" x2="12.01" y2="15.5"></line>',
         'ai_thinking' => '<path d="M9.5 3A2.5 2.5 0 0 1 12 5.5v13a2.5 2.5 0 0 1-4.96.44A2.5 2.5 0 0 1 4 16.5a2.5 2.5 0 0 1-.9-4.34A2.5 2.5 0 0 1 4.6 7.2 2.5 2.5 0 0 1 7 4.5 2.5 2.5 0 0 1 9.5 3z"></path><path d="M14.5 3A2.5 2.5 0 0 0 12 5.5v13a2.5 2.5 0 0 0 4.96.44A2.5 2.5 0 0 0 20 16.5a2.5 2.5 0 0 0 .9-4.34 2.5 2.5 0 0 0-1.5-4.96A2.5 2.5 0 0 0 17 4.5 2.5 2.5 0 0 0 14.5 3z"></path>',
         'calendar_sync' => '<rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><polyline points="9 15 11 17 15 13"></polyline>',
@@ -703,6 +713,13 @@ function systemAreaSettings(): array
             ['global',    'system.sso.global_heading'],
             ['redirect',  'system.sso.redirect_heading'],
             ['providers', 'system.sso.providers_heading'],
+        ],
+        'talk/' => [
+            ['switch', 'system.talk.switch_heading'],
+            ['voice',  'system.talk.voice_heading'],
+            ['who',    'system.talk.who_heading'],
+            ['ai',     'system.talk.ai_heading'],
+            ['reads',  'system.talk.reads_heading'],
         ],
         'help-assistant/' => [
             ['switch', 'system.help_assistant.switch_heading'],

@@ -115,7 +115,7 @@ const TICKET_AI_NS = 'tickets_reply_cleanup';
  * noise that costs tokens, and stripping it also means no HTML from a stranger's
  * email is ever echoed back into anything FreeITSM renders.
  *
- * @param array $opts ['max_messages'=>int, 'max_notes'=>int, 'include_notes'=>bool]
+ * @param array $opts ['max_messages'=>int, 'max_notes'=>int, 'include_notes'=>bool, 'include_messages'=>bool]
  * @return array ['text','messages','notes','last_email_id','truncated']
  */
 function ticketAiTranscript(PDO $conn, int $ticketId, array $opts = []): array
@@ -123,6 +123,8 @@ function ticketAiTranscript(PDO $conn, int $ticketId, array $opts = []): array
     $maxMessages  = max(1, min(500, (int)($opts['max_messages'] ?? 120)));
     $maxNotes     = max(0, min(200, (int)($opts['max_notes'] ?? 60)));
     $includeNotes = array_key_exists('include_notes', $opts) ? (bool)$opts['include_notes'] : true;
+    // Voice assistant stage 2: the MCP server's 'notes' level - staff notes, no customer messages.
+    $includeMessages = array_key_exists('include_messages', $opts) ? (bool)$opts['include_messages'] : true;
 
     /* The most RECENT messages, not the first ones. A ticket that overflows the
        cap overflows it at the old end, and the old end is the part somebody
@@ -137,7 +139,7 @@ function ticketAiTranscript(PDO $conn, int $ticketId, array $opts = []): array
           LIMIT $maxMessages"
     );
     $stmt->execute([$ticketId]);
-    $messages = array_reverse($stmt->fetchAll(PDO::FETCH_ASSOC));
+    $messages = $includeMessages ? array_reverse($stmt->fetchAll(PDO::FETCH_ASSOC)) : [];
 
     // Did we leave anything behind? Worth saying out loud in the prompt, so the
     // model does not confidently describe a beginning it never saw.

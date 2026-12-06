@@ -52,6 +52,7 @@ CREATE TABLE IF NOT EXISTS `analysts` (
     -- Record this analyst's name with a question the help assistant could not answer
     -- (System -> Help assistant -> Record who asked). They are told in the window when it is on.
     `help_assistant_named`      TINYINT(1) NOT NULL DEFAULT 0,
+    `talk_access`             TINYINT(1) NOT NULL DEFAULT 0,   -- Talk (voice assistant stage 2): on for this analyst
     -- Force a password change before this analyst can do anything else. Set on the
     -- seeded `admin` account, whose admin/freeitsm credentials were otherwise
     -- permanent — nothing forced, warned about or nagged on the change.
@@ -3658,6 +3659,9 @@ CREATE TABLE IF NOT EXISTS `ticket_rota_entries` (
 CREATE TABLE IF NOT EXISTS `asset_types` (
     `id`                INT NOT NULL AUTO_INCREMENT,
     `name`              VARCHAR(100) NOT NULL,
+    -- Discussion #521: the {TYPE} code in generated asset tags (PC, SVR). NULL = the first
+    -- three letters of the name. Types may share a code - then they share a counter.
+    `tag_code`          VARCHAR(10) NULL,
     `description`       VARCHAR(255) NULL,
     `is_active`         TINYINT(1) NOT NULL DEFAULT 1,
     `display_order`     INT NOT NULL DEFAULT 0,
@@ -11638,6 +11642,36 @@ CREATE TABLE IF NOT EXISTS `webchat_learn` (
     `decided_datetime` DATETIME NULL,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_webchat_learn_conversation` (`conversation_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Talk (voice assistant stage 2): questions asked per person per day - the daily limit and the
+-- AI's cost. Never the questions themselves: no transcripts are kept. includes/talk.php
+CREATE TABLE IF NOT EXISTS `talk_usage` (
+    `id`         INT NOT NULL AUTO_INCREMENT,
+    `analyst_id` INT NOT NULL,
+    `day`        DATE NOT NULL,
+    `questions`  INT NOT NULL DEFAULT 0,
+    `tokens_in`  INT NOT NULL DEFAULT 0,
+    `tokens_out` INT NOT NULL DEFAULT 0,
+    `live_seconds` INT NOT NULL DEFAULT 0,   -- stage 2b: seconds of live voice (paid per minute)
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_talk_usage_day` (`analyst_id`, `day`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Voice assistant stage 2 (includes/ai_untrusted.php): every time a door read a ticket's TEXT for
+-- an AI - an MCP key (api_key_id) or a person on the Talk page (api_key_id NULL) - so the
+-- reading limit can count it and an administrator can see afterwards what was read.
+CREATE TABLE IF NOT EXISTS `ai_text_reads` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `door`             VARCHAR(10) NOT NULL,
+    `api_key_id`       INT NULL,
+    `analyst_id`       INT NOT NULL,
+    `ticket_id`        INT NOT NULL,
+    `level`            VARCHAR(10) NOT NULL,
+    `created_datetime` DATETIME NOT NULL,
+    PRIMARY KEY (`id`),
+    KEY `idx_ai_text_reads_key` (`api_key_id`, `created_datetime`),
+    KEY `idx_ai_text_reads_analyst` (`analyst_id`, `created_datetime`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Learning from web chats, stage 3: the articles the web chat AI was given for each answer,

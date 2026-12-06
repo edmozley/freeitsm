@@ -45,6 +45,8 @@ return [
         'as_manager' => 'Vous décidez en tant que responsable du demandeur.',
         'as_owner' => 'Vous décidez en tant que propriétaire de {cc}.',
         'as_deputy' => 'Vous décidez en tant que suppléant pour {cc}.',
+        'as_svc_owner' => 'Vous décidez en tant que propriétaire de {service}.',
+        'as_svc_deputy' => 'Vous décidez en tant que suppléant pour {service}.',
         'note_ph' => 'Une note. Obligatoire pour refuser - le demandeur la voit.',
         'approve' => 'Approuver',
         'reject' => 'Refuser',
@@ -259,6 +261,9 @@ return [
         'load_failed' => 'Ces mises à jour n\'ont pas pu être chargées.',
     ],
     'dashboard' => [
+        'approvals_waiting_one' => '{n} demande attend votre approbation',
+        'approvals_waiting' => '{n} demandes attendent votre approbation',
+        'approvals_review' => 'Examiner',
         'title' => 'Portail libre-service',
         'welcome' => 'Bienvenue, {name}',
         'welcome_sub' => 'Voici un aperçu de vos tickets et de l\'état du système',

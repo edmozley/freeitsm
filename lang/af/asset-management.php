@@ -505,18 +505,8 @@ return [
         'name_required' => '\'n Bate het \'n naam nodig.',
         'rename_title' => 'Hernoem hierdie bate?',
         'rename_ok' => 'Hernoem',
-        'rename_reported_confirm' => 'Hierdie bate rapporteer outomaties, en word aan sy naam herken.
-
-As jy dit hier hernoem, sal die volgende verslag dit nie vind nie en \'n tweede, dubbele rekord skep. Hernoem dit eerder op die masjien self.
-
-Hernoem dit tog?',
-        'rename_imported_confirm' => 'Hierdie bate het uit \'n invoer gekom.
-
-As dieselfde lêer weer ingevoer word met die ou naam daarin, sal hierdie bate nie gevind word nie en \'n tweede, dubbele rekord geskep word.
-
-Twee maniere om dit te vermy: verander die naam ook in die sigblad, of merk \'n reeksnommer of bate-etiket as \'n tweede "wat \'n ry identifiseer"-kolom by die invoer, sodat dit na \'n hernoeming steeds herken word.
-
-Hernoem dit tog?',
+        'rename_reported_confirm' => "Hierdie bate rapporteer outomaties, en word aan sy naam herken.\n\nAs jy dit hier hernoem, sal die volgende verslag dit nie vind nie en 'n tweede, dubbele rekord skep. Hernoem dit eerder op die masjien self.\n\nHernoem dit tog?",
+        'rename_imported_confirm' => "Hierdie bate het uit 'n invoer gekom.\n\nAs dieselfde lêer weer ingevoer word met die ou naam daarin, sal hierdie bate nie gevind word nie en 'n tweede, dubbele rekord geskep word.\n\nTwee maniere om dit te vermy: verander die naam ook in die sigblad, of merk 'n reeksnommer of bate-etiket as 'n tweede \"wat 'n ry identifiseer\"-kolom by die invoer, sodat dit na 'n hernoeming steeds herken word.\n\nHernoem dit tog?",
         'cf_heading' => 'Ander besonderhede',
         'cf_filled' => '{filled} van {total} ingevul',
         'cf_none' => 'Niks ekstra word vir hierdie soort bate aangeteken nie.',
@@ -1089,6 +1079,8 @@ Hernoem dit tog?',
         'type_cmdb_class' => 'CMDB-klas',
         'type_cmdb_class_none' => 'Geen - geen Skep gekoppelde CI nie',
         'type_cmdb_class_hint' => 'Bates van hierdie tipe bied Skep gekoppelde CI aan, wat \'n konfigurasie-item van hierdie klas maak en dit koppel. Om \'n klas te kies skep nooit self iets nie, en verander niks aan bestaande bates nie.',
+        'type_tag_code' => 'Etiketkode',
+        'type_tag_code_hint' => 'Gebruik vir {TYPE} in gegenereerde bate-etikette (instellings onder Bate-etikette), bv. PC of SVR - letters en syfers, tot 10. Gee twee tipes dieselfde kode (Skootrekenaar en Lessenaarrekenaar albei PC) en hulle deel een reeks nommers. Leeg: die eerste drie letters van die naam.',
         'tab_locations' => 'Liggings',
         'tab_suppliers' => 'Verskaffers',
         'tab_import' => 'Invoer',
@@ -1441,6 +1433,12 @@ Hernoem dit tog?',
         'asset_tags_scope_per_company' => 'Apart vir elke maatskappy',
         'asset_tags_scope_global' => 'Een keer oor alle maatskappye',
         'asset_tags_scope_hint' => 'Geld vir elke maatskappy. Etikette hoef net binne \'n maatskappy uniek te wees, so apart tel is gebruiklik.',
+        'asset_tags_scope_per_type' => 'Elke batetipe tel apart',
+        'asset_tags_reset_label' => 'Begin die telling oor',
+        'asset_tags_reset_never' => 'Nooit',
+        'asset_tags_reset_yearly' => 'Elke jaar',
+        'asset_tags_reset_hint' => 'Elke jaar: die telling begin elke nuwe jaar weer van voor af - PC270001 na PC260036. Kombineer dit met {YY} of {YYYY} in die formaat sodat etikette van verskillende jare nooit bots nie.',
+        'asset_tags_format_type_hint' => '{TYPE} is die batetipe se kode (Batetipes -> Etiketkode, bv. PC vir Rekenaars). Met {TYPE} in die formaat wag \'n bate wat nog geen tipe het nie vir sy etiket en kry dit sodra dit \'n tipe het - byvoorbeeld wanneer Intune dit stel.',
         'asset_tags_preview_label' => 'Die volgende etikette sal wees',
         'asset_tags_saved' => 'Bate-etiket-instellings gestoor.',
         'tab_asset_labels' => 'Bate-etikette en QR',
@@ -1950,6 +1948,8 @@ Hernoem dit tog?',
             'monotonic_text' => 'Een reël, dieselfde tekens as kaartjienommering: <code>AST-{#####}</code>, <code>{COMPANY}-LT-{####}</code>, <code>IT{YY}-{######}</code>. Die aantal # is die minste syfers, nooit \'n limiet nie. Elke maatskappy tel op sy eie tensy jy kies om een keer oor almal heen te tel.',
             'lifecycle_strong' => 'Nommers word nooit hergebruik nie',
             'lifecycle_text' => '\'n Etiket beland op \'n kleefstrokie, \'n faktuur en \'n sigblad, dus word \'n nommer wat een keer uitgegee is nooit weer uitgegee nie - nie nadat die bate geskrap is nie, en nie as jy die teller skuif nie. Jy kan dit vorentoe skuif, nooit terug nie. \'n Etiket kan steeds op die bate self verander word, en die verandering is in sy geskiedenis; die QR-kode bly werk, omdat dit nooit die etiket bevat het nie.',
+            'bytype_strong' => 'Volgens batetipe',
+            'bytype_text' => 'Gee elke batetipe \'n Etiketkode (Batetipes: PC, SVR) en sit {TYPE} in die formaat: {TYPE}{YY}{####} gee PC260001. Tel elke tipe apart, en begin die telling elke jaar oor as jy wil (PC270001 in 2027). Tipes wat \'n kode deel, deel een reeks nommers. Met {TYPE} in die formaat wag \'n bate wat nog geen tipe het nie (Intune voeg hulle sonder tipe by) vir sy etiket en kry dit sodra sy tipe gestel is.',
         ],
         'asset_labels' => [
             'nav' => 'Fisiese bate-etikette &amp; QR-aanpassing',

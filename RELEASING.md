@@ -85,6 +85,10 @@ milestone with a major number. What must never change is the opening line - a ma
 number that does not break anything has to say so first, so an operator never has to
 guess.
 
+### The third: 6.0.0
+
+**6.0.0 adds only** - mechanically it was 5.20.0, and its rollback to 5.19.0 is safe. Ed chose the number for **Talk**, asking FreeITSM questions out loud (with OpenAI live voice), and the round of requests that shipped with it. Its notes open with **"Nothing breaks."**, as the rule above requires.
+
 ### The mechanical rule
 
 `CHANGELOG.local.md` already types every entry. Take the rows added **since the previous

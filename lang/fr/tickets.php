@@ -295,6 +295,13 @@ return [
         'submitted' => 'Formulaire soumis.',
         'failed' => 'Impossible de mettre à jour les formulaires du ticket.',
         'explain' => 'Un formulaire obligatoire doit être soumis avant la fermeture du ticket : « bloque » refuse la fermeture, « avertit » demande confirmation et l\'enregistre. Les réponses sont visibles des personnes ayant accès à Formulaires ou disposant de la permission « lire les réponses aux formulaires des tickets ».',
+        'close_warn_title' => 'Fermer avec des formulaires non envoyés ?',
+        'close_warn_message' => 'Ces formulaires obligatoires n\'ont pas été envoyés :',
+        'close_warn_recorded' => 'Si vous le fermez maintenant, les notes du ticket indiqueront quels formulaires manquaient et qui l\'a fermé.',
+        'close_anyway' => 'Fermer quand même',
+        'close_block_title' => 'Envoyez-les d\'abord',
+        'close_block_message' => 'Ce ticket ne peut pas être fermé tant que ces formulaires ne sont pas envoyés :',
+        'view' => 'Voir',
     ],
     'context' => [
         'change_subject' => 'Modifier le sujet…',

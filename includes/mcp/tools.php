@@ -85,9 +85,20 @@ function mcpTools(): array
     }
     $project = ['type' => 'string', 'description' => 'The project: its code (PRJ-0042), its id, or enough of its name to be unique.'];
     $tools += [
+        // Talk (5 Dec 2026): Ed asked how to fix MFA prompts and was told to go and read article
+        // 15 - the tools could find an article but not read it. Now the steps can be given.
+        'read_article' => [
+            'description' => 'Read one Knowledge article in full - its steps as plain text. Use it after search_knowledge when the person wants to know HOW to do something, '
+                           . 'so you can walk them through it instead of sending them to read it.',
+            'schema' => ['type' => 'object', 'properties' => [
+                'article' => ['type' => 'string', 'description' => 'The article number from search_knowledge (15), or words from its title.'],
+            ], 'required' => ['article']],
+            'module' => 'knowledge', 'company_safe' => true, 'capability' => null, 'handler' => 'mcpToolReadArticle',
+        ],
         'search_knowledge' => [
-            'description' => 'Search published Knowledge article titles. Use it for "is there a runbook for X" or "how do we do Y". Titles only - open the article in Knowledge to read it.',
-            'schema' => ['type' => 'object', 'properties' => ['query' => ['type' => 'string', 'description' => 'Words in the title.']], 'required' => ['query']],
+            'description' => 'Search published Knowledge articles - titles AND text, any word order, the same search as the Knowledge page - with a line from each showing where the words appear. '
+                           . 'Use it for "do we have an article about X", "is there a runbook for X", "how do we do Y". Try a second search with other words (VPN for remote access) before saying there is none.',
+            'schema' => ['type' => 'object', 'properties' => ['query' => ['type' => 'string', 'description' => 'The words to look for, e.g. remote access.']], 'required' => ['query']],
             'module' => 'knowledge', 'company_safe' => true, 'capability' => null, 'handler' => 'mcpToolSearchKnowledge',
         ],
         'list_projects' => [
@@ -128,6 +139,40 @@ function mcpTools(): array
                 'open_only' => ['type' => 'boolean', 'description' => 'Only tasks not yet done (default true).'],
             ], 'required' => ['project']],
             'module' => 'projects', 'company_safe' => true, 'capability' => null, 'handler' => 'mcpToolProjectTasks',
+        ],
+        // Voice assistant stage 1 (5 Dec 2026): what a manager asks first. One-to-one only -
+        // they name requesters and quote tickets - so here, not in Warbot's registry.
+        'my_tickets' => [
+            'description' => 'The open tickets the person owns, most urgent priority first, with how long each has been open and where it stands against its SLA. '
+                           . 'Use it for "what is in my queue", "what am I working on", "do I have any P1s".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'priority' => ['type' => 'string', 'description' => 'Only this priority, by its name as the service desk uses it (e.g. P1, High).'],
+                'limit'    => ['type' => 'integer', 'description' => 'How many to list (default 10, max 30); the count covers them all.'],
+            ], 'required' => []],
+            'module' => 'tickets', 'company_safe' => true, 'capability' => null, 'handler' => 'mcpToolMyTickets',
+        ],
+        'sla_watch' => [
+            'description' => 'Open tickets that have breached their SLA target, or will within the next N hours - every ticket the person may see, or only their own. '
+                           . 'Use it for "what is about to breach", "are we missing any SLAs", "anything urgent".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'hours' => ['type' => 'integer', 'description' => 'How far ahead (default 4, max 72).'],
+                'mine'  => ['type' => 'boolean', 'description' => 'Only tickets the person owns (default false: all they may see).'],
+            ], 'required' => []],
+            'module' => 'tickets', 'company_safe' => true, 'capability' => null, 'handler' => 'mcpToolSlaWatch',
+        ],
+        'ticket_summary' => [
+            'description' => 'One ticket: subject, priority, status, owner, age, SLA, and - where this connection may read ticket text - its requester and what has happened '
+                           . '(the latest AI summary from the ticket, or its last few messages and notes). Use it for "tell me about ticket 1234", "where are we with the VPN ticket" (find its number first).',
+            'schema' => ['type' => 'object', 'properties' => [
+                'ticket' => ['type' => 'string', 'description' => 'The ticket as the person said it - the full number (TICKET-000146) or just its number (146).'],
+            ], 'required' => ['ticket']],
+            'module' => 'tickets', 'company_safe' => true, 'capability' => null, 'handler' => 'mcpToolTicketSummary',
+        ],
+        'my_approvals' => [
+            'description' => 'Changes waiting for the person: those where they are the approver, and those where they sit on the CAB and have not voted yet. '
+                           . 'Use it for "what is waiting for my approval", "do I have any CAB votes".',
+            'schema' => ['type' => 'object', 'properties' => [], 'required' => []],
+            'module' => 'changes', 'company_safe' => true, 'capability' => null, 'handler' => 'mcpToolMyApprovals',
         ],
         'project_dates' => [
             'description' => 'Project dates coming up across every project - stage ends, milestones and target finishes in the next N days - and milestones already missed. Use it for "is any project doing something big this week".',
@@ -252,13 +297,7 @@ function mcpProjectScopeSql(PDO $conn, array $apiKey): array
  */
 function mcpProjectCompanySql(PDO $conn, array $apiKey): array
 {
-    if (!isMultiTenant($conn) || $apiKey['company_scope'] === null) return ['', []];
-    $ids = array_map('intval', $apiKey['company_scope']);
-    if (!$ids) return [' AND 1 = 0', []];
-    $ph = implode(',', array_fill(0, count($ids), '?'));
-    return in_array((int)getDefaultTenantId($conn), $ids, true)
-        ? [" AND (p.tenant_id IN ($ph) OR p.tenant_id IS NULL)", $ids]
-        : [" AND p.tenant_id IN ($ph)", $ids];
+    return mcpCompanySql($conn, $apiKey, 'p.tenant_id');
 }
 
 /**
@@ -361,14 +400,405 @@ function mcpToolSearchKnowledge(PDO $conn, array $args, int $analystId, array $a
     require_once __DIR__ . '/../knowledge/visibility.php';
     $q = trim((string)($args['query'] ?? ''));
     if ($q === '') return 'Give me something to search for.';
-    $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
-    [$visSql, $visParams] = knowledgeVisibilitySql($conn, KnowledgeViewer::forApiKey($conn, $apiKey), '', ['lifecycle' => 'live']);
-    $st = $conn->prepare("SELECT id, title FROM knowledge_articles WHERE title LIKE ? ESCAPE '\\\\'" . $visSql . " ORDER BY view_count DESC, title LIMIT 8");
-    $st->execute(array_merge([$like], $visParams));
+    [$visSql, $visParams] = knowledgeVisibilitySql($conn, KnowledgeViewer::forApiKey($conn, $apiKey), 'a', ['lifecycle' => 'live']);
+
+    // The Knowledge page's own search (GH #477, includes/search/search.php): the full-text
+    // corpus, titles and text, any word order, title hits first. It used to match TITLES only,
+    // as one exact phrase - Ed asked Talk for articles about "remote access" and was told there
+    // were none, with three published articles saying it in their text (5 Dec 2026).
+    require_once __DIR__ . '/../search/search.php';
+    $rank = searchKnowledgeRankJoin($conn, $q, 'a');
+    if ($rank) {
+        $st = $conn->prepare("SELECT a.id, a.title, f.name AS folder, kr.kb_text FROM knowledge_articles a" . $rank[0] . "
+                         LEFT JOIN knowledge_folders f ON f.id = a.folder_id
+                             WHERE 1 = 1" . $visSql . " ORDER BY kr.title_score DESC, kr.score DESC, a.view_count DESC LIMIT 8");
+        $st->execute(array_merge($rank[1], $visParams));
+    } else {
+        // No corpus yet (or nothing indexable in the words): every word, in the title or the text.
+        $words = array_slice(array_values(array_filter(preg_split('/\s+/u', $q), fn($w) => mb_strlen($w) > 1)), 0, 6) ?: [$q];
+        $where = ''; $wArgs = [];
+        foreach ($words as $w) {
+            $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $w) . '%';
+            $where .= " AND (a.title LIKE ? OR a.body LIKE ?)"; $wArgs[] = $like; $wArgs[] = $like;
+        }
+        $st = $conn->prepare("SELECT a.id, a.title, f.name AS folder, a.body AS kb_text FROM knowledge_articles a
+                         LEFT JOIN knowledge_folders f ON f.id = a.folder_id
+                             WHERE 1 = 1" . $where . $visSql . " ORDER BY a.view_count DESC, a.title LIMIT 8");
+        $st->execute(array_merge($wArgs, $visParams));
+    }
     $rows = $st->fetchAll(PDO::FETCH_ASSOC);
-    if (!$rows) return "No published article title matches \"$q\".";
-    $lines = [count($rows) . " article(s) matching \"$q\":"];
-    foreach ($rows as $r) $lines[] = sprintf('- #%d %s', $r['id'], $r['title']);
-    $lines[] = 'Titles only - open the article in Knowledge to read it.';
+    if (!$rows) return "No published article mentions \"$q\" - in its title or its text. Try other words for the same thing.";
+    $lines = [count($rows) . " article(s) about \"$q\":"];
+    foreach ($rows as $r) {
+        $text = trim(preg_replace('/\s+/u', ' ', html_entity_decode(strip_tags((string)$r['kb_text']), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+        $snip = $rank ? searchSnippet($text, $rank[2], 160) : mb_substr($text, 0, 160);
+        $lines[] = sprintf('- #%d %s%s%s', $r['id'], $r['title'], $r['folder'] ? ' (folder ' . $r['folder'] . ')' : '', $snip !== '' ? ' - "' . $snip . '"' : '');
+    }
+    $lines[] = 'Open an article in Knowledge to read it in full.';
     return implode("\n", $lines);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   ONE-TO-ONE TICKET AND APPROVAL TOOLS (voice assistant stage 1, 5 Dec 2026;
+   wiki Voice-Assistant-Design, How-AI-Fits-Together). The questions a manager
+   asks first - my queue, what is about to breach, tell me about ticket N, what
+   is waiting for me - for every door onto this set: the MCP server now, the
+   Talk page next. Not Warbot's: they name requesters and quote tickets, which
+   is for one person, never a channel.
+
+   Scoped HERE, like the project tools: the key's (or person's) companies via
+   mcpCompanySql(), and the analyst's departments via ticketDepartmentScopeSql()
+   - the same department rule the ticket list uses. Hence company_safe = true.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/**
+ * " AND <col> IN (...)" for the key's companies - a NULL company counts as the Default one.
+ * ['', []] when multi-tenancy is off or the key covers every company; no companies = nothing.
+ *
+ * @param array  $apiKey  analyst_id + company_scope (narrowed by mcpEffectiveScope(), or mcpPersonContext())
+ * @param string $col     the qualified tenant column, e.g. 't.tenant_id' - a developer literal
+ */
+function mcpCompanySql(PDO $conn, array $apiKey, string $col): array
+{
+    if (!isMultiTenant($conn) || $apiKey['company_scope'] === null) return ['', []];
+    $ids = array_map('intval', $apiKey['company_scope']);
+    if (!$ids) return [' AND 1 = 0', []];
+    $ph = implode(',', array_fill(0, count($ids), '?'));
+    return in_array((int)getDefaultTenantId($conn), $ids, true)
+        ? [" AND ($col IN ($ph) OR $col IS NULL)", $ids]
+        : [" AND $col IN ($ph)", $ids];
+}
+
+/** The tickets this key's analyst may see: live (not deleted, not merged away), their companies, their departments. */
+function mcpTicketScopeSql(PDO $conn, array $apiKey, string $alias = 't'): array
+{
+    require_once __DIR__ . '/../ticket_department_scope.php';
+    [$cSql, $cArgs] = mcpCompanySql($conn, $apiKey, "$alias.tenant_id");
+    [$dSql, $dArgs] = ticketDepartmentScopeSql($conn, (int)$apiKey['analyst_id'], $alias);
+    return [" AND $alias.deleted_datetime IS NULL AND $alias.merged_into_id IS NULL" . $cSql . $dSql, array_merge($cArgs, $dArgs)];
+}
+
+/**
+ * The context a signed-in person's door (the Talk page) passes to these tools in place of an
+ * API key: their analyst id, and every company they may see - the same narrowing an API key
+ * acting as them would get. Not their header's active company: a question asked out loud is
+ * about everything they look after.
+ */
+function mcpPersonContext(PDO $conn, int $analystId): array
+{
+    require_once __DIR__ . '/../../api/v1/lib/auth.php';
+    // ticket_text 'messages': FreeITSM's own door, answered by FreeITSM's own AI settings for
+    // the person signed in - the same reading the Tickets AI panel already does for them. The
+    // defences in includes/ai_untrusted.php still apply (cleaned, fenced, limited, recorded).
+    return ['analyst_id' => $analystId, 'company_scope' => apiEffectiveCompanyScope($conn, $analystId, null), 'ticket_text' => 'messages'];
+}
+
+/**
+ * How much of a ticket ticket_summary may quote - two levels, because nearly all the risk is
+ * in what CUSTOMERS wrote:
+ *   'none'     the header only (subject, status, owner, SLA);
+ *   'notes'    + the requester, the ticket's AI summary and staff notes - mcp.ticket_text;
+ *   'messages' + the messages themselves, customers' emails included - mcp.ticket_messages.
+ * A signed-in person's door (mcpPersonContext) is 'messages'.
+ *
+ * TRAP: never default a key to more than 'none'. The text is written by customers; an AI app
+ * that can also run commands or send email can be steered by a sentence planted in a ticket,
+ * and keys made before these existed must not start receiving it on upgrade.
+ */
+function mcpTicketTextLevel(array $apiKey): string
+{
+    if (in_array($apiKey['ticket_text'] ?? null, ['notes', 'messages'], true)) return $apiKey['ticket_text'];
+    $mcp = $apiKey['permissions']['mcp'] ?? [];
+    if (in_array('ticket_messages', $mcp, true)) return 'messages';
+    return in_array('ticket_text', $mcp, true) ? 'notes' : 'none';
+}
+
+/** "40 minutes", "3 hours", "2 days" since a UTC datetime - spoken, so no dates. */
+function mcpAgo(?string $utc): string
+{
+    if (!$utc) return 'unknown';
+    $m = max(0, (int)floor((time() - strtotime($utc . ' UTC')) / 60));
+    if ($m < 60) return $m . ' minute' . ($m === 1 ? '' : 's');
+    $h = intdiv($m, 60);
+    if ($h < 48) return $h . ' hour' . ($h === 1 ? '' : 's');
+    $d = intdiv($h, 24);
+    return $d . ' days';
+}
+
+/** One line on where a ticket stands against its resolution target (or response, before the first response). */
+function mcpSlaLine(PDO $conn, int $ticketId): string
+{
+    require_once __DIR__ . '/../sla.php';
+    try { $s = sla_get_state($conn, $ticketId); } catch (Throwable $e) { return ''; }
+    if (empty($s['enabled'])) return '';
+    foreach (['response' => 'response', 'resolution' => 'resolution'] as $k => $word) {
+        $t = $s[$k] ?? null;
+        if (!$t || !empty($t['achieved_at'])) continue;
+        if (!empty($t['breached'])) return "$word target breached";
+        if (isset($t['remaining_minutes'])) return "$word due in " . mcpMinutesWords((int)$t['remaining_minutes']);
+    }
+    return '';
+}
+
+/** SLA minutes as words: "25 minutes", "3 hours", "2 days". */
+function mcpMinutesWords(int $m): string
+{
+    if ($m < 60) return $m . ' minute' . ($m === 1 ? '' : 's');
+    $h = intdiv($m, 60);
+    return $h < 48 ? $h . ' hour' . ($h === 1 ? '' : 's') : intdiv($h, 24) . ' days';
+}
+
+/**
+ * The columns every ticket line reads. The subject through ticketAiSubjectSql(): a confidential
+ * ticket's is "Confidential ticket" (under the default block policy) - these answers go to an AI.
+ */
+function mcpTicketSelect(PDO $conn): string
+{
+    require_once __DIR__ . '/../ticket_sensitivity.php';
+    return "t.id, t.ticket_number, " . ticketAiSubjectSql($conn, 't') . " AS subject, t.created_datetime, t.updated_datetime,
+            tp.name AS priority, ts.name AS status, own.full_name AS owner";
+}
+const MCP_TICKET_JOINS  = "LEFT JOIN ticket_priorities tp ON tp.id = t.priority_id
+                           LEFT JOIN ticket_statuses ts ON ts.id = t.status_id
+                           LEFT JOIN analysts own ON own.id = t.owner_id";
+
+/**
+ * MCP tool: the open tickets the analyst owns, most urgent priority first, oldest first within it.
+ * "Most urgent" = highest display_order: the order set in Tickets -> Settings runs Low ... Urgent, the rule
+ * Watchtower's needs-attention tile reads (ranked above the default = more urgent).
+ *
+ * TRAP: owner_id, not assigned_analyst_id - tickets store the assignee twice, and owner_id is the
+ * one the screen shows ("Owner:"); the other column carries stale data. Never reconcile them.
+ */
+function mcpToolMyTickets(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    [$scope, $sArgs] = mcpTicketScopeSql($conn, $apiKey);
+    $limit = max(1, min(30, (int)($args['limit'] ?? 10)));
+    $where = 't.owner_id = ? AND COALESCE(ts.is_closed, 0) = 0';
+    $wArgs = [$analystId];
+    if (trim((string)($args['priority'] ?? '')) !== '') { $where .= ' AND tp.name = ?'; $wArgs[] = trim((string)$args['priority']); }
+    $st = $conn->prepare("SELECT " . mcpTicketSelect($conn) . " FROM tickets t " . MCP_TICKET_JOINS . "
+                          WHERE $where $scope ORDER BY COALESCE(tp.display_order, -1) DESC, t.created_datetime LIMIT 200");
+    $st->execute(array_merge($wArgs, $sArgs));
+    $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+    if (!$rows) return 'You have no open tickets' . (isset($wArgs[1]) ? ' at that priority' : '') . '.';
+    $byPriority = [];
+    foreach ($rows as $r) $byPriority[$r['priority'] ?? 'No priority'] = ($byPriority[$r['priority'] ?? 'No priority'] ?? 0) + 1;
+    $out = ['You have ' . count($rows) . ' open ticket' . (count($rows) === 1 ? '' : 's') . (count($rows) === 200 ? ' or more' : '') . ': '
+        . implode(', ', array_map(fn($p, $n) => "$n $p", array_keys($byPriority), $byPriority)) . '.'];
+    foreach (array_slice($rows, 0, $limit) as $r) {
+        $sla = mcpSlaLine($conn, (int)$r['id']);
+        $out[] = sprintf('- %s "%s" - %s, %s, open %s%s', $r['ticket_number'], $r['subject'], $r['priority'] ?? 'no priority', $r['status'] ?? '?',
+            mcpAgo($r['created_datetime']), $sla !== '' ? ", $sla" : '');
+    }
+    if (count($rows) > $limit) $out[] = '(' . (count($rows) - $limit) . ' more not listed.)';
+    return implode("\n", $out);
+}
+
+/**
+ * MCP tool: open tickets that have breached a target or will within N hours - all the analyst may
+ * see, or only their own. The SLA engine computes on read, ticket by ticket, so this reads the
+ * oldest 150 open tickets that have a priority with a target, and says so when it stopped there.
+ */
+function mcpToolSlaWatch(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    [$scope, $sArgs] = mcpTicketScopeSql($conn, $apiKey);
+    $hours = max(1, min(72, (int)($args['hours'] ?? 4)));
+    $mine  = !empty($args['mine']);
+    $st = $conn->prepare("SELECT " . mcpTicketSelect($conn) . " FROM tickets t " . MCP_TICKET_JOINS . "
+                          WHERE COALESCE(ts.is_closed, 0) = 0 AND COALESCE(ts.pauses_sla, 0) = 0
+                            AND (tp.sla_response_minutes IS NOT NULL OR tp.sla_resolution_minutes IS NOT NULL)"
+                          . ($mine ? ' AND t.owner_id = ?' : '') . " $scope
+                          ORDER BY t.created_datetime LIMIT 151");
+    $st->execute(array_merge($mine ? [$analystId] : [], $sArgs));
+    $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+    $capped = count($rows) > 150;
+    require_once __DIR__ . '/../sla.php';
+    $breached = []; $soon = [];
+    foreach (array_slice($rows, 0, 150) as $r) {
+        try { $s = sla_get_state($conn, (int)$r['id']); } catch (Throwable $e) { continue; }
+        if (empty($s['enabled'])) continue;
+        foreach (['response', 'resolution'] as $k) {
+            $t = $s[$k] ?? null;
+            if (!$t || !empty($t['achieved_at'])) continue;
+            if (!empty($t['breached'])) { $breached[] = [$r, $k]; break; }
+            if (isset($t['remaining_minutes']) && (int)$t['remaining_minutes'] <= $hours * 60) { $soon[] = [$r, $k, (int)$t['remaining_minutes']]; break; }
+        }
+    }
+    $who = $mine ? 'your' : 'the';
+    if (!$breached && !$soon) return "None of $who open tickets has breached a target or will in the next $hours hours." . ($capped ? ' (I checked the oldest 150.)' : '');
+    usort($soon, fn($a, $b) => $a[2] <=> $b[2]);
+    $out = [count($breached) . " breached, " . count($soon) . " due within $hours hours" . ($capped ? ' (of the oldest 150 open tickets I checked)' : '') . '.'];
+    foreach (array_slice($breached, 0, 8) as [$r, $k]) $out[] = sprintf('- BREACHED %s: %s "%s" - %s, owner %s', $k, $r['ticket_number'], $r['subject'], $r['priority'] ?? '?', $r['owner'] ?? 'nobody');
+    foreach (array_slice($soon, 0, 8) as [$r, $k, $m]) $out[] = sprintf('- %s due in %s: %s "%s" - %s, owner %s', $k, mcpMinutesWords($m), $r['ticket_number'], $r['subject'], $r['priority'] ?? '?', $r['owner'] ?? 'nobody');
+    return implode("\n", $out);
+}
+
+/**
+ * MCP tool: one ticket - where it stands, and what has happened. The latest summary the Tickets
+ * AI panel already wrote when there is one (with how many messages have come since), else the
+ * last few messages and notes from the same transcript builder the panel uses
+ * (includes/ticket_ai.php) - never a second copy of that logic.
+ *
+ * A confidential ticket gives its header only: its text is not sent to an AI provider unless
+ * Tickets -> Settings allows it, and this answer goes straight to one.
+ */
+function mcpToolTicketSummary(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    $ref = trim((string)($args['ticket'] ?? ''));
+    if ($ref === '') return 'Which ticket? Give its number.';
+    [$scope, $sArgs] = mcpTicketScopeSql($conn, $apiKey);
+    // As a person says it: "146" finds TICKET-000146 (includes/ticket_reference.php).
+    require_once __DIR__ . '/../ticket_reference.php';
+    $st = $conn->prepare("SELECT " . mcpTicketSelect($conn) . ", tt.name AS ticket_type,
+                                 COALESCE(u.preferred_name, u.display_name) AS requester
+                            FROM tickets t " . MCP_TICKET_JOINS . "
+                       LEFT JOIN ticket_types tt ON tt.id = t.ticket_type_id
+                       LEFT JOIN users u ON u.id = t.user_id
+                           WHERE 1 = 1" . ticketRefIdSql(ticketRefCandidates($conn, $ref)) . " $scope ORDER BY t.id DESC LIMIT 6");
+    $st->execute($sArgs);
+    $found = $st->fetchAll(PDO::FETCH_ASSOC);
+    if (!$found) return "I can't find ticket $ref among the tickets you can see.";
+    if (count($found) > 1) {
+        return "More than one ticket you can see matches \"$ref\": "
+            . implode(', ', array_map(fn($r) => $r['ticket_number'] . ' "' . $r['subject'] . '"', $found)) . '. Which one?';
+    }
+    $t = $found[0];
+    $id = (int)$t['id'];
+    require_once __DIR__ . '/../ticket_sensitivity.php';
+    $aiOk = ticketAiAllowed($conn, $id);
+    $level = mcpTicketTextLevel($apiKey);
+    if (!$aiOk || $level === 'none') $t['requester'] = 'someone';   // a confidential ticket's header names nobody either
+    $sla = mcpSlaLine($conn, $id);
+    $out = [sprintf('%s "%s" - %s, %s%s. Owner %s; raised by %s %s ago, last updated %s ago.%s',
+        $t['ticket_number'], $t['subject'], $t['priority'] ?? 'no priority', $t['status'] ?? '?', $t['ticket_type'] ? ', ' . $t['ticket_type'] : '',
+        $t['owner'] ?? 'nobody', $t['requester'] ?? 'an unknown requester', mcpAgo($t['created_datetime']), mcpAgo($t['updated_datetime']),
+        $sla !== '' ? " SLA: $sla." : '')];
+    if (!$aiOk) {
+        $out[] = 'It is confidential, so I cannot read its messages to you - open it in Tickets.';
+        return implode("\n", $out);
+    }
+    if ($level === 'none') {
+        $out[] = 'Its messages are not shared with this app (the API key does not have the MCP "ticket_text" permission) - open it in Tickets.';
+        return implode("\n", $out);
+    }
+    // The reading limit and the record (includes/ai_untrusted.php): a hijacked app cannot quietly
+    // read every ticket, and an administrator can see afterwards which ones it read.
+    require_once __DIR__ . '/../ai_untrusted.php';
+    $door = ['api_key_id' => isset($apiKey['id']) ? (int)$apiKey['id'] : null, 'analyst_id' => $analystId];
+    if (!aiTextReadAllowed($conn, $door, $id)) {
+        $out[] = 'I have read as many tickets\' text as I may in an hour (' . aiTextReadLimit($conn) . '). Try again later, or open it in Tickets.';
+        return implode("\n", $out);
+    }
+    aiTextReadRecord($conn, $door, $id, $level);
+
+    require_once __DIR__ . '/../ticket_ai.php';
+    $text = '';
+    $latest = ticketAiLatestSummary($conn, $id);
+    $behind = 0;
+    if ($latest) {
+        $behind = ticketAiMessagesSince($conn, $id, $latest['last_email_id'] !== null ? (int)$latest['last_email_id'] : null);
+        $text .= 'Summary (written ' . mcpAgo((string)$latest['created_at']) . ' ago' . ($behind > 0 ? ", $behind message" . ($behind === 1 ? '' : 's') . ' since' : '') . "):\n"
+               . trim((string)$latest['summary']) . "\n\n";
+    }
+    if ($level === 'messages') {
+        if (!$latest || $behind > 0) {
+            $tr = ticketAiTranscript($conn, $id, ['max_messages' => $latest ? min(5, $behind) : 5, 'max_notes' => 3]);
+            $text .= ($latest ? "Since then:\n" : '') . trim($tr['text']);
+        }
+    } else {
+        // 'notes': staff notes only - never a customer's message.
+        $tr = ticketAiTranscript($conn, $id, ['include_messages' => false, 'max_notes' => 3]);
+        $text .= trim($tr['text']) !== '' ? "Latest staff notes:\n" . trim($tr['text']) : '';
+        $out[] = '(Customers\' messages are not shared with this app - the API key has "ticket_text" but not "ticket_messages".)';
+    }
+    $text = trim($text);
+    // Cleaned and fenced, whoever wrote it: a summary or a note can quote a customer too.
+    $out[] = $text !== '' ? aiUntrustedWrap(mb_substr($text, 0, 4000)) : 'No messages or notes yet.';
+    return implode("\n", $out);
+}
+
+/**
+ * MCP tool: changes waiting for the analyst's decision - those naming them as the approver, and
+ * those where they sit on the CAB and have not voted. The same two questions the Changes
+ * Approvals page asks (api/change-management/get_approvals.php, filters assigned + cab), by
+ * the status's STAGE, never its name.
+ */
+function mcpToolMyApprovals(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    [$cSql, $cArgs] = mcpCompanySql($conn, $apiKey, 'c.tenant_id');
+    $st = $conn->prepare("SELECT c.id, c.title, c.created_datetime, c.work_start_datetime, cp.name AS priority,
+                                 req.full_name AS requester,
+                                 (c.approver_id = ?) AS as_approver,
+                                 EXISTS (SELECT 1 FROM change_cab_members m WHERE m.change_id = c.id AND m.analyst_id = ? AND m.vote IS NULL) AS as_cab
+                            FROM changes c
+                       LEFT JOIN change_statuses cs ON cs.id = c.status_id
+                       LEFT JOIN change_priorities cp ON cp.id = c.priority_id
+                       LEFT JOIN analysts req ON req.id = c.requester_id
+                           WHERE cs.stage = 'awaiting'
+                             AND (c.approver_id = ? OR EXISTS (SELECT 1 FROM change_cab_members m2 WHERE m2.change_id = c.id AND m2.analyst_id = ? AND m2.vote IS NULL))
+                             $cSql
+                        ORDER BY c.work_start_datetime IS NULL, c.work_start_datetime, c.created_datetime LIMIT 25");
+    $st->execute(array_merge([$analystId, $analystId, $analystId, $analystId], $cArgs));
+    $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+    if (!$rows) return 'No change is waiting for your approval or your CAB vote.';
+    $out = [count($rows) . ' change' . (count($rows) === 1 ? ' is' : 's are') . ' waiting for you:'];
+    foreach ($rows as $r) {
+        $out[] = sprintf('- CHG-%04d "%s" - %s, %s, requested by %s %s ago%s', $r['id'], $r['title'], $r['priority'] ?? 'no priority',
+            $r['as_approver'] ? 'you are the approver' : 'your CAB vote', $r['requester'] ?? 'someone', mcpAgo($r['created_datetime']),
+            $r['work_start_datetime'] ? ', work planned ' . substr((string)$r['work_start_datetime'], 0, 16) . ' UTC' : '');
+    }
+    $out[] = 'Approving is done in Changes - I can only tell you about them.';
+    return implode("\n", $out);
+}
+/**
+ * MCP tool: one Knowledge article, as plain text a model can walk someone through - headings on
+ * their own lines, list items as "1." / "-" lines. Only an article this key / person may read
+ * (KnowledgeViewer::forApiKey, live: published and not archived) - the same rule as
+ * search_knowledge. By number, or failing that the best title match from the Knowledge search.
+ *
+ * Not fenced as untrusted: articles are written and published by the service desk. Talk and
+ * MCP are read-only either way.
+ */
+function mcpToolReadArticle(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../knowledge/visibility.php';
+    $ref = trim((string)($args['article'] ?? ''));
+    if ($ref === '') return 'Which article? Give its number or words from its title.';
+    $viewer = KnowledgeViewer::forApiKey($conn, $apiKey);
+    $id = 0;
+    if (preg_match('/^#?(\d+)$/', $ref, $m)) {
+        $id = (int)$m[1];
+    } else {
+        // Words from the title: the Knowledge search's best match.
+        $found = mcpToolSearchKnowledge($conn, ['query' => $ref], $analystId, $apiKey);
+        if (preg_match('/^- #(\d+) /m', $found, $m)) $id = (int)$m[1];
+    }
+    if ($id <= 0 || !knowledgeCanRead($conn, $viewer, $id, ['lifecycle' => 'live'])) {
+        return "I can't find article $ref among the published articles you can read.";
+    }
+    $st = $conn->prepare('SELECT a.id, a.title, a.body, a.modified_datetime, f.name AS folder FROM knowledge_articles a LEFT JOIN knowledge_folders f ON f.id = a.folder_id WHERE a.id = ?');
+    $st->execute([$id]);
+    $a = $st->fetch(PDO::FETCH_ASSOC);
+    if (!$a) return "I can't find article $ref.";
+    return sprintf("Article #%d \"%s\"%s, last changed %s ago:\n%s", $a['id'], $a['title'], $a['folder'] ? ' (folder ' . $a['folder'] . ')' : '',
+        mcpAgo($a['modified_datetime']), mcpArticleText((string)$a['body']));
+}
+
+/** An article's HTML as plain lines: headings, numbered and bulleted steps, paragraphs. Capped. */
+function mcpArticleText(string $html): string
+{
+    $html = preg_replace('~<(script|style)\b.*?</\1>~is', '', $html);
+    // Number the items of each ordered list, so "step 3" means something when spoken.
+    $html = preg_replace_callback('~<ol\b[^>]*>(.*?)</ol>~is', function ($m) {
+        $i = 0;
+        return "\n" . preg_replace_callback('~<li\b[^>]*>~i', function () use (&$i) { return "\n" . (++$i) . '. '; }, $m[1]) . "\n";
+    }, $html);
+    $html = preg_replace('~<li\b[^>]*>~i', "\n- ", $html);
+    $html = preg_replace('~<h[1-6]\b[^>]*>~i', "\n\n## ", $html);
+    $html = preg_replace('~</(p|div|h[1-6]|li|tr|pre|blockquote)>|<br\s*/?>~i', "\n", $html);
+    $text = html_entity_decode(strip_tags($html), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $text = preg_replace('/[ \t]+/u', ' ', $text);
+    $text = trim(preg_replace('/\n\s*\n\s*\n+/u', "\n\n", preg_replace('/ *\n */u', "\n", $text)));
+    return mb_strlen($text) > 6000 ? mb_substr($text, 0, 6000) . "\n[... the rest is in the article]" : $text;
 }

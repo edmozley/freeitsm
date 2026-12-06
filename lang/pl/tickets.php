@@ -295,6 +295,13 @@ return [
         'submitted' => 'Formularz przesłany.',
         'failed' => 'Nie udało się zaktualizować formularzy zgłoszenia.',
         'explain' => 'Wymagany formularz trzeba przesłać przed zamknięciem zgłoszenia: „blokuje" odmawia zamknięcia, „ostrzega" pyta i zapisuje to. Odpowiedzi widzą osoby z dostępem do Formularzy lub z uprawnieniem do czytania odpowiedzi formularzy w zgłoszeniach.',
+        'close_warn_title' => 'Zamknąć z niewysłanymi formularzami?',
+        'close_warn_message' => 'Te wymagane formularze nie zostały wysłane:',
+        'close_warn_recorded' => 'Jeśli zamkniesz je teraz, w notatkach zgłoszenia zostanie zapisane, których formularzy brakowało i kto je zamknął.',
+        'close_anyway' => 'Zamknij mimo to',
+        'close_block_title' => 'Najpierw wyślij te',
+        'close_block_message' => 'Tego zgłoszenia nie można zamknąć, dopóki te formularze nie zostaną wysłane:',
+        'view' => 'Pokaż',
     ],
     'context' => [
         'change_subject' => 'Zmień temat…',

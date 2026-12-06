@@ -2247,6 +2247,8 @@ body.kb-editor-fullscreen .tox.tox-tinymce-aux { z-index: 100001; }
 .kb-result .kb-result-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin-bottom: 4px; }
 .kb-result .kb-result-excerpt { font-size: var(--font-size-md, 13px); color: var(--text-muted, #555); line-height: 1.5; }
 mark.kb-hit { background: var(--warning-bg, #fff3cd); color: var(--warning-text, #7a4b00); padding: 0 1px; border-radius: 2px; }
+/* Never a grid cell of the article/contents grid, even if a later edit puts it back inside (see kbHighlightArticle). */
+.kb-article-grid > .kb-hit-toggle { grid-column: 1 / -1; justify-self: start; }
 .kb-hit-toggle { display: inline-block; margin: 0 0 10px; padding: 3px 10px; border: 1px solid var(--warning-border, #f0d9a8); border-radius: 999px; background: var(--warning-bg, #fef3c7); color: var(--warning-text, #92400e); font-size: var(--font-size-sm, 12px); cursor: pointer; }
 
 /* GH #480: the Start view. */

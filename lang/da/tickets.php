@@ -295,6 +295,13 @@ return [
         'submitted' => 'Formular indsendt.',
         'failed' => 'Kunne ikke opdatere sagens formularer.',
         'explain' => 'En påkrævet formular skal indsendes, før sagen lukkes: "blokerer" afviser lukningen, "advarer" spørger og registrerer det. Svar kan ses af personer med adgang til Formularer eller rettigheden "læs formularsvar på sager".',
+        'close_warn_title' => 'Luk med formularer, der ikke er indsendt?',
+        'close_warn_message' => 'Disse påkrævede formularer er ikke indsendt:',
+        'close_warn_recorded' => 'Lukker du den nu, registreres det i sagens noter, hvilke formularer der manglede, og hvem der lukkede den.',
+        'close_anyway' => 'Luk alligevel',
+        'close_block_title' => 'Indsend disse først',
+        'close_block_message' => 'Denne sag kan ikke lukkes, før disse formularer er indsendt:',
+        'view' => 'Vis',
     ],
     'context' => [
         'change_subject' => 'Skift emne…',

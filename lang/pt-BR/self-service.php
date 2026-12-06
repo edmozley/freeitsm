@@ -45,6 +45,8 @@ return [
         'as_manager' => 'Você decide isto como gestor do solicitante.',
         'as_owner' => 'Você decide isto como responsável por {cc}.',
         'as_deputy' => 'Você decide isto como substituto de {cc}.',
+        'as_svc_owner' => 'Você decide isto como responsável por {service}.',
+        'as_svc_deputy' => 'Você decide isto como substituto para {service}.',
         'note_ph' => 'Uma nota. Necessária para recusar - o solicitante a verá.',
         'approve' => 'Aprovar',
         'reject' => 'Recusar',
@@ -259,6 +261,9 @@ return [
         'load_failed' => 'Não foi possível carregar essas atualizações.',
     ],
     'dashboard' => [
+        'approvals_waiting_one' => '{n} solicitação aguardando sua aprovação',
+        'approvals_waiting' => '{n} solicitações aguardando sua aprovação',
+        'approvals_review' => 'Revisar',
         'title' => 'Portal de Autoatendimento',
         'welcome' => 'Bem-vindo(a), {name}',
         'welcome_sub' => 'Aqui está uma visão geral dos seus tickets e do status do sistema',

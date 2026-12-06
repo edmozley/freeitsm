@@ -505,18 +505,8 @@ return [
         'name_required' => 'Een asset heeft een naam nodig.',
         'rename_title' => 'Deze asset hernoemen?',
         'rename_ok' => 'Hernoemen',
-        'rename_reported_confirm' => 'Deze asset meldt zichzelf automatisch aan en wordt herkend aan zijn naam.
-
-Als je hem hier hernoemt, vindt de volgende melding hem niet meer en wordt er een tweede, dubbel record aangemaakt. Hernoem hem in plaats daarvan op de machine zelf.
-
-Toch hernoemen?',
-        'rename_imported_confirm' => 'Deze asset komt uit een import.
-
-Als hetzelfde bestand opnieuw wordt geïmporteerd met de oude naam erin, wordt deze asset niet gevonden en wordt er een tweede, dubbel record aangemaakt.
-
-Twee manieren om dat te voorkomen: wijzig de naam ook in het spreadsheet, of vink een serienummer of assettag aan als tweede kolom voor "wat een rij identificeert" bij de import, zodat hij na een hernoeming nog steeds wordt herkend.
-
-Toch hernoemen?',
+        'rename_reported_confirm' => "Deze asset meldt zichzelf automatisch aan en wordt herkend aan zijn naam.\n\nAls je hem hier hernoemt, vindt de volgende melding hem niet meer en wordt er een tweede, dubbel record aangemaakt. Hernoem hem in plaats daarvan op de machine zelf.\n\nToch hernoemen?",
+        'rename_imported_confirm' => "Deze asset komt uit een import.\n\nAls hetzelfde bestand opnieuw wordt geïmporteerd met de oude naam erin, wordt deze asset niet gevonden en wordt er een tweede, dubbel record aangemaakt.\n\nTwee manieren om dat te voorkomen: wijzig de naam ook in het spreadsheet, of vink een serienummer of assettag aan als tweede kolom voor \"wat een rij identificeert\" bij de import, zodat hij na een hernoeming nog steeds wordt herkend.\n\nToch hernoemen?",
         'cf_heading' => 'Overige gegevens',
         'cf_filled' => '{filled} van {total} ingevuld',
         'cf_none' => 'Voor dit soort asset wordt niets extra\'s vastgelegd.',
@@ -1089,6 +1079,8 @@ Toch hernoemen?',
         'type_cmdb_class' => 'CMDB-klasse',
         'type_cmdb_class_none' => 'Geen - geen Gekoppeld CI aanmaken',
         'type_cmdb_class_hint' => 'Assets van dit type bieden Gekoppeld CI aanmaken, waarmee een configuratie-item van deze klasse wordt gemaakt en gekoppeld. Een klasse kiezen maakt zelf nooit iets aan en wijzigt niets aan bestaande assets.',
+        'type_tag_code' => 'Tagcode',
+        'type_tag_code_hint' => 'Gebruikt voor {TYPE} in gegenereerde assettags (instellingen onder Assettags), bijv. PC of SVR - letters en cijfers, maximaal 10. Geef twee types dezelfde code (Laptop en Desktop allebei PC) en ze delen één nummerreeks. Leeg: de eerste drie letters van de naam.',
         'tab_locations' => 'Locaties',
         'tab_suppliers' => 'Leveranciers',
         'tab_import' => 'Importeren',
@@ -1441,6 +1433,12 @@ Toch hernoemen?',
         'asset_tags_scope_per_company' => 'Apart per bedrijf',
         'asset_tags_scope_global' => 'Eén keer over alle bedrijven',
         'asset_tags_scope_hint' => 'Geldt voor elk bedrijf. Tags hoeven alleen binnen een bedrijf uniek te zijn, dus apart tellen is gebruikelijk.',
+        'asset_tags_scope_per_type' => 'Elk assettype telt apart',
+        'asset_tags_reset_label' => 'Telling opnieuw beginnen',
+        'asset_tags_reset_never' => 'Nooit',
+        'asset_tags_reset_yearly' => 'Elk jaar',
+        'asset_tags_reset_hint' => 'Elk jaar: de telling begint elk nieuw jaar weer bij het begin - PC270001 na PC260036. Combineer het met {YY} of {YYYY} in de indeling, zodat tags uit verschillende jaren nooit botsen.',
+        'asset_tags_format_type_hint' => '{TYPE} is de code van het assettype (Assettypes -> Tagcode, bijv. PC voor Computers). Met {TYPE} in de indeling wacht een asset dat nog geen type heeft op zijn tag en krijgt het die zodra het een type heeft - bijvoorbeeld wanneer Intune het instelt.',
         'asset_tags_preview_label' => 'De volgende tags worden',
         'asset_tags_saved' => 'Instellingen voor assettags opgeslagen.',
         'tab_asset_labels' => 'Assetlabels & QR',
@@ -1950,6 +1948,8 @@ Toch hernoemen?',
             'monotonic_text' => 'Eén regel, met dezelfde tokens als de ticketnummering: <code>AST-{#####}</code>, <code>{COMPANY}-LT-{####}</code>, <code>IT{YY}-{######}</code>. Het aantal # is het minimum aantal cijfers, nooit een limiet. Elk bedrijf telt apart, tenzij je ervoor kiest één keer over alle bedrijven te tellen.',
             'lifecycle_strong' => 'Nummers worden nooit hergebruikt',
             'lifecycle_text' => 'Een tag komt op een sticker, een factuur en een spreadsheet terecht, dus een nummer dat eenmaal is uitgegeven, wordt nooit opnieuw uitgegeven - ook niet nadat het asset is verwijderd, en niet als je de teller verplaatst. Je kunt de teller vooruit zetten, nooit terug. Een tag kan nog steeds op het asset zelf worden gewijzigd, en de wijziging staat in de geschiedenis; de QR-code blijft werken, omdat hij de tag nooit bevatte.',
+            'bytype_strong' => 'Per assettype',
+            'bytype_text' => 'Geef elk assettype een tagcode (Assettypes: PC, SVR) en zet {TYPE} in de indeling: {TYPE}{YY}{####} geeft PC260001. Tel elk type apart en begin desgewenst elk jaar opnieuw te tellen (PC270001 in 2027). Types met dezelfde code delen één nummerreeks. Met {TYPE} in de indeling wacht een asset zonder type (Intune voegt ze zonder type toe) op zijn tag en krijgt die zodra het type is ingesteld.',
         ],
         'asset_labels' => [
             'nav' => 'Fysieke assetlabels &amp; QR-aanpassing',

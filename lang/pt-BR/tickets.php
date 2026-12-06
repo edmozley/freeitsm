@@ -295,6 +295,13 @@ return [
         'submitted' => 'Formulário enviado.',
         'failed' => 'Não foi possível atualizar os formulários do ticket.',
         'explain' => 'Um formulário obrigatório deve ser enviado antes de o ticket ser fechado: "impede" recusa o fechamento, "avisa" pergunta e registra. As respostas ficam visíveis para quem tem acesso a Formulários ou a permissão "ler respostas de formulários em tickets".',
+        'close_warn_title' => 'Fechar com formulários não enviados?',
+        'close_warn_message' => 'Estes formulários obrigatórios não foram enviados:',
+        'close_warn_recorded' => 'Se fechar agora, as notas do chamado registrarão quais formulários faltaram e quem o fechou.',
+        'close_anyway' => 'Fechar mesmo assim',
+        'close_block_title' => 'Envie estes primeiro',
+        'close_block_message' => 'Este chamado não pode ser fechado até que estes formulários sejam enviados:',
+        'view' => 'Ver',
     ],
     'context' => [
         'change_subject' => 'Alterar assunto…',

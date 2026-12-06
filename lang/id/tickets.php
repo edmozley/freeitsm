@@ -295,6 +295,13 @@ return [
         'submitted' => 'Formulir dikirim.',
         'failed' => 'Tidak dapat memperbarui formulir tiket.',
         'explain' => 'Formulir wajib harus dikirim sebelum tiket ditutup: "memblokir" menolak penutupan, "memperingatkan" bertanya dan mencatatnya. Jawaban terlihat oleh orang yang memiliki akses Formulir atau izin membaca jawaban formulir pada tiket.',
+        'close_warn_title' => 'Tutup dengan formulir yang belum dikirim?',
+        'close_warn_message' => 'Formulir wajib ini belum dikirim:',
+        'close_warn_recorded' => 'Jika ditutup sekarang, catatan tiket akan mencatat formulir mana yang belum ada dan siapa yang menutupnya.',
+        'close_anyway' => 'Tetap tutup',
+        'close_block_title' => 'Kirim ini dulu',
+        'close_block_message' => 'Tiket ini tidak dapat ditutup sampai formulir ini dikirim:',
+        'view' => 'Lihat',
     ],
     'context' => [
         'change_subject' => 'Ubah subjek…',

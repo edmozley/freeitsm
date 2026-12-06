@@ -505,18 +505,8 @@ return [
         'name_required' => 'Ein Asset benötigt einen Namen.',
         'rename_title' => 'Dieses Asset umbenennen?',
         'rename_ok' => 'Umbenennen',
-        'rename_reported_confirm' => 'Dieses Asset meldet sich automatisch, und es wird anhand seines Namens erkannt.
-
-Wenn Sie es hier umbenennen, findet der nächste Bericht es nicht mehr und legt einen zweiten, doppelten Datensatz an. Benennen Sie es stattdessen auf dem Gerät selbst um.
-
-Trotzdem umbenennen?',
-        'rename_imported_confirm' => 'Dieses Asset stammt aus einem Import.
-
-Wird dieselbe Datei erneut mit dem alten Namen importiert, wird dieses Asset nicht gefunden, und es wird ein zweiter, doppelter Datensatz angelegt.
-
-Es gibt zwei Möglichkeiten, das zu vermeiden: Ändern Sie den Namen auch in der Tabelle, oder markieren Sie beim Import eine Seriennummer oder Inventarnummer als zweite Spalte, die eine Zeile identifiziert, damit das Asset auch nach einer Umbenennung wiedererkannt wird.
-
-Trotzdem umbenennen?',
+        'rename_reported_confirm' => "Dieses Asset meldet sich automatisch, und es wird anhand seines Namens erkannt.\n\nWenn Sie es hier umbenennen, findet der nächste Bericht es nicht mehr und legt einen zweiten, doppelten Datensatz an. Benennen Sie es stattdessen auf dem Gerät selbst um.\n\nTrotzdem umbenennen?",
+        'rename_imported_confirm' => "Dieses Asset stammt aus einem Import.\n\nWird dieselbe Datei erneut mit dem alten Namen importiert, wird dieses Asset nicht gefunden, und es wird ein zweiter, doppelter Datensatz angelegt.\n\nEs gibt zwei Möglichkeiten, das zu vermeiden: Ändern Sie den Namen auch in der Tabelle, oder markieren Sie beim Import eine Seriennummer oder Inventarnummer als zweite Spalte, die eine Zeile identifiziert, damit das Asset auch nach einer Umbenennung wiedererkannt wird.\n\nTrotzdem umbenennen?",
         'cf_heading' => 'Weitere Details',
         'cf_filled' => '{filled} von {total} ausgefüllt',
         'cf_none' => 'Für diese Art von Asset sind keine zusätzlichen Angaben hinterlegt.',
@@ -1088,6 +1078,8 @@ Trotzdem umbenennen?',
         'type_cmdb_class' => 'CMDB-Klasse',
         'type_cmdb_class_none' => 'Keine - kein Verknüpftes CI erstellen',
         'type_cmdb_class_hint' => 'Assets dieses Typs bieten Verknüpftes CI erstellen an, wodurch ein Konfigurationselement dieser Klasse angelegt und verknüpft wird. Die Wahl einer Klasse erstellt nie von selbst etwas und ändert nichts an vorhandenen Assets.',
+        'type_tag_code' => 'Nummernkürzel',
+        'type_tag_code_hint' => 'Wird für {TYPE} in erzeugten Inventarnummern verwendet (Einstellungen unter Inventarnummern), z. B. PC oder SVR - Buchstaben und Ziffern, bis zu 10. Geben Sie zwei Typen dasselbe Kürzel (Laptop und Desktop beide PC), dann teilen sie sich eine Nummernreihe. Leer: die ersten drei Buchstaben des Namens.',
         'tab_locations' => 'Standorte',
         'tab_suppliers' => 'Lieferanten',
         'tab_import' => 'Import',
@@ -1440,6 +1432,12 @@ Trotzdem umbenennen?',
         'asset_tags_scope_per_company' => 'Getrennt für jedes Unternehmen',
         'asset_tags_scope_global' => 'Einmal über alle Unternehmen',
         'asset_tags_scope_hint' => 'Gilt für jedes Unternehmen. Inventarnummern müssen nur innerhalb eines Unternehmens eindeutig sein, daher ist getrenntes Zählen üblich.',
+        'asset_tags_scope_per_type' => 'Jeder Asset-Typ zählt für sich',
+        'asset_tags_reset_label' => 'Zählung neu beginnen',
+        'asset_tags_reset_never' => 'Nie',
+        'asset_tags_reset_yearly' => 'Jedes Jahr',
+        'asset_tags_reset_hint' => 'Jedes Jahr: Die Zählung beginnt in jedem neuen Jahr wieder von vorn - PC270001 nach PC260036. Kombinieren Sie dies mit {YY} oder {YYYY} im Format, damit sich Nummern aus verschiedenen Jahren nie überschneiden.',
+        'asset_tags_format_type_hint' => '{TYPE} ist das Kürzel des Asset-Typs (Asset-Typen -> Nummernkürzel, z. B. PC für Computer). Mit {TYPE} im Format wartet ein Asset, das noch keinen Typ hat, auf seine Nummer und erhält sie, sobald es einen Typ hat - zum Beispiel, wenn Intune ihn setzt.',
         'asset_tags_preview_label' => 'Die nächsten Inventarnummern lauten',
         'asset_tags_saved' => 'Einstellungen für Inventarnummern gespeichert.',
         'tab_asset_labels' => 'Asset-Etiketten & QR',
@@ -1949,6 +1947,8 @@ Trotzdem umbenennen?',
             'monotonic_text' => 'Eine Zeile, mit denselben Platzhaltern wie bei der Ticketnummerierung: <code>AST-{#####}</code>, <code>{COMPANY}-LT-{####}</code>, <code>IT{YY}-{######}</code>. Die Anzahl der # ist die geringste Stellenzahl, nie eine Obergrenze. Jedes Unternehmen zählt für sich, es sei denn, Sie wählen, einmal über alle zu zählen.',
             'lifecycle_strong' => 'Nummern werden nie wiederverwendet',
             'lifecycle_text' => 'Eine Inventarnummer landet auf einem Aufkleber, einer Rechnung und einer Tabelle, daher wird eine einmal vergebene Nummer nie ein zweites Mal vergeben – auch nicht, nachdem das Asset gelöscht wurde, und nicht, wenn Sie den Zähler verschieben. Sie können ihn vorwärts verschieben, nie zurück. Eine Inventarnummer kann weiterhin am Asset selbst geändert werden, und die Änderung steht in seinem Verlauf; der QR-Code funktioniert weiter, weil er die Nummer nie enthielt.',
+            'bytype_strong' => 'Nach Asset-Typ',
+            'bytype_text' => 'Geben Sie jedem Asset-Typ ein Nummernkürzel (Asset-Typen: PC, SVR) und setzen Sie {TYPE} in das Format: {TYPE}{YY}{####} ergibt PC260001. Jeder Typ wird für sich gezählt, und auf Wunsch beginnt die Zählung jedes Jahr neu (PC270001 im Jahr 2027). Typen mit demselben Kürzel teilen sich eine Nummernreihe. Steht {TYPE} im Format, wartet ein Asset ohne Typ (Intune legt sie ohne Typ an) auf seine Nummer und erhält sie, sobald sein Typ gesetzt ist.',
         ],
         'asset_labels' => [
             'nav' => 'Physische Asset-Etiketten &amp; QR-Anpassung',

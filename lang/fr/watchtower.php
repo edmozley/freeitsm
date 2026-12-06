@@ -108,6 +108,7 @@ return [
         'dead_webhooks' => '<span class="wt-attention-bold">{count}</span> webhook(s) ont abandonné après plusieurs tentatives — le message n\'est jamais arrivé',
         'failures' => '{count} échec(s)',
         'attention' => '<span class="wt-attention-bold">{count}</span> exécution(s) ont ignoré une partie de leur travail et laissé une note - la plus récente : {name}',
+        'access_failed' => '<span class="wt-attention-bold">{count}</span> modification(s) d\'accès ont échoué au cours des dernières 24h - dernière : {name}',
     ],
     'mc' => [
         'metric_done' => 'Faites',
@@ -186,7 +187,7 @@ return [
     'projects' => [
         'metric_red' => 'Hors trajectoire',
         'metric_amber' => 'À risque',
-        'metric_week'    => 'Projets avec des échéances cette semaine',
+        'metric_week' => 'Projets avec des échéances cette semaine',
         'off_track' => '{name} est hors trajectoire',
         'more_off_track' => '<span class="wt-attention-bold">{count}</span> autre(s) projet(s) hors trajectoire',
         'breaches' => '<span class="wt-attention-bold">{count}</span> projet(s) au-delà d\'une tolérance',
@@ -205,7 +206,7 @@ return [
         'metric_total' => 'Total',
         'metric_offline' => 'Hors ligne',
         'metric_lease' => 'Location',
-        'metric_consumables' => 'Stock bas',   // Consumables (5.8.0)
+        'metric_consumables' => 'Stock bas',
         'metric_warranty' => 'Garantie',
         'warranty' => '<span class="wt-attention-bold">{count}</span> actif(s) avec garantie expirée ou expirant sous {days} jours',
         'lease' => '<span class="wt-attention-bold">{count}</span> actif(s) dont la location a pris fin ou prend fin sous {days} jours',
@@ -349,7 +350,6 @@ return [
         'impersonal_show' => 'Continuer à les afficher',
         'impersonal_hide' => 'Les masquer',
         'impersonal_note' => 'L\'état des services, les workflows, l\'équipement, le calendrier partagé, les contrats, les connaissances, les licences logicielles et les domaines appartiennent à l\'équipe plutôt qu\'à une personne, ils ne peuvent donc pas se restreindre à vous. Les conserver est la réponse la plus sûre : un service dégradé est la dernière chose qui devrait disparaître parce que vous êtes passé à une vue personnelle.',
-        // Discussion #388
         'refresh_heading' => 'Watchtower s\'actualise toutes les',
         'refresh_minutes' => '{n} min',
         'refresh_note' => 'Plus souvent convient à un écran mural : un utilisateur connecté uniquement pour lui reste connecté, et le tableau de bord se met à jour seul.',

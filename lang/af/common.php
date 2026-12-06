@@ -698,6 +698,9 @@ return [
             'storage' => [
                 'changed' => 'Waar gebergde lêers gehou word, het verander',
             ],
+            'access' => [
+                'change_failed' => '\'n Toegangsverandering het misluk',
+            ],
             'problem' => [
                 'resolved' => '\'n Probleem gekoppel aan jou kaartjies is opgelos',
             ],
@@ -771,6 +774,9 @@ return [
             ],
             'storage' => [
                 'changed' => 'Waar gebergde lêers gehou word verander, of \'n skuif tussen bergingsplekke begin of eindig (administrateurs)',
+            ],
+            'access' => [
+                'change_failed' => 'Om iemand by \'n groep te voeg, of hulle daaruit te haal, misluk vir \'n toegangsdiens (mense wat toegangsdienste bestuur, en wie ook al gevra het)',
             ],
             'problem' => [
                 'resolved' => '\'n Probleem word opgelos terwyl oop kaartjies waaraan ek werk daaraan gekoppel is (een keer per probleem)',

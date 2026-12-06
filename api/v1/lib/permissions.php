@@ -503,6 +503,10 @@ function apiV1PermissionCatalog(): array {
             'label'   => 'MCP server',
             'actions' => [
                 'read' => 'Connect an AI assistant through the MCP server (api/mcp/) - read-only tools, each limited to what the key\'s analyst may open and the key\'s companies',
+                // Voice assistant stage 1: ticket_summary can quote a ticket. Off unless ticked, so an
+                // existing key gives its AI app no customer-written text it did not give before.
+                'ticket_text' => 'RISKY - read the warning that appears when you tick it. Lets ticket_summary name a ticket\'s requester and read its AI summary and staff notes (not customers\' messages - that is ticket_messages). A summary or note can still quote a customer',
+                'ticket_messages' => 'MORE RISKY - read the warning. Also lets ticket_summary read the ticket\'s messages, customers\' emails included. Anyone who can email your service desk can then put instructions in front of the AI app; FreeITSM stays read-only, but an app that can run commands, send email or open web pages might obey them and leak what this key can read',
             ],
         ],
         'workflows' => [

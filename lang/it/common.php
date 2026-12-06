@@ -698,6 +698,9 @@ return [
             'storage' => [
                 'changed' => 'Il luogo in cui sono conservati i file archiviati è cambiato',
             ],
+            'access' => [
+                'change_failed' => 'Una modifica di accesso non è riuscita',
+            ],
             'problem' => [
                 'resolved' => 'Un problema collegato ai tuoi ticket è stato risolto',
             ],
@@ -771,6 +774,9 @@ return [
             ],
             'storage' => [
                 'changed' => 'Il luogo in cui sono conservati i file archiviati cambia, o uno spostamento tra posizioni di archiviazione inizia o finisce (amministratori)',
+            ],
+            'access' => [
+                'change_failed' => 'Aggiungere qualcuno a un gruppo, o toglierlo, non riesce per un servizio di accesso (chi gestisce i servizi di accesso e chi ha fatto la richiesta)',
             ],
             'problem' => [
                 'resolved' => 'Un problema viene risolto mentre vi sono collegati ticket aperti su cui lavoro (una volta per problema)',

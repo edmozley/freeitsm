@@ -778,7 +778,7 @@ document.addEventListener('DOMContentLoaded', function() {
         expandedFolders['all'] = true;
         inboxPrefsReady.then(() => selectAllStatus(startStatus));   // loads the list itself
     } else {
-        inboxPrefsReady.then(loadEmails);
+        inboxPrefsReady.then(openStartFolder);
     }
 
     // Check for ticket_id in URL and auto-load that ticket
@@ -789,6 +789,25 @@ document.addEventListener('DOMContentLoaded', function() {
         setTimeout(() => loadTicketById(ticketId), 500);
     }
 });
+
+/**
+ * Discussion #487: the folder Tickets opens on, chosen under Preferences -> Ticket list
+ * (tickets_start_folder): All tickets (the default - what it always did), My tickets
+ * (the tickets assigned to me, whatever the folders are grouped by) or Unassigned.
+ */
+function openStartFolder() {
+    const start = window.TICKETS_START_FOLDER || 'all';
+    if (start === 'mine' && window.CURRENT_ANALYST_ID) {
+        currentFilter = { type: 'analyst', id: window.CURRENT_ANALYST_ID };
+        document.getElementById('emailListTitle').textContent = t('tickets.folders.my_tickets');
+        updateActiveFolderClasses();
+    } else if (start === 'unassigned') {
+        currentFilter = { type: 'unassigned' };
+        document.getElementById('emailListTitle').textContent = t('tickets.list.unassigned_tickets');
+        updateActiveFolderClasses();
+    }
+    loadEmails();
+}
 
 // Initialize attachment drag/drop and file input handlers
 function initAttachmentHandlers() {
@@ -5739,6 +5758,37 @@ async function assignStatus() {
             if (!ok) {
                 select.value = oldValue;   // or the dropdown shows a status never applied
                 openChecklist();
+                return;
+            }
+        }
+    }
+
+    // GH #272 follow-up: required forms with no submission. The server refuses "block" and
+    // records "warn" (Checklists::assertClosureAllowed) - but "warn" closed without a word,
+    // though the help says it asks. So ask here, as the checklist check above does.
+    if (closing && currentEmail && typeof getOutstandingTicketForms === "function") {
+        const missing = getOutstandingTicketForms(currentEmail.ticket_id);
+        if (missing.length > 0) {
+            const tf = (k) => t('tickets.forms.' + k);
+            const blocking = missing.filter(f => f.mode === 'block');
+            const listOf = (fs) => fs.map(f => "    • " + f.title).join("\n");
+            if (blocking.length > 0) {
+                const viewNow = await showConfirm({
+                    title: tf('close_block_title'),
+                    message: tf('close_block_message') + "\n\n" + listOf(blocking),
+                    okLabel: tf('view'), okClass: 'primary'
+                });
+                select.value = oldValue;   // or the dropdown shows a status never applied
+                if (viewNow && typeof openTicketFormsPanel === "function") openTicketFormsPanel();
+                return;
+            }
+            const ok = await showConfirm({
+                title: tf('close_warn_title'),
+                message: tf('close_warn_message') + "\n\n" + listOf(missing) + "\n\n" + tf('close_warn_recorded'),
+                okLabel: tf('close_anyway'), okClass: 'danger'
+            });
+            if (!ok) {
+                select.value = oldValue;
                 return;
             }
         }

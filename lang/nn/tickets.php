@@ -295,6 +295,13 @@ return [
         'submitted' => 'Skjemaet er sendt inn.',
         'failed' => 'Klarte ikkje å oppdatere skjemaa til saka.',
         'explain' => 'Eit påkravd skjema må sendast inn før saka blir lukka: «hindrar» nektar lukkinga, «åtvarar» spør og registrerer det. Svara er synlege for personar med tilgang til Skjema eller løyvet «les skjemasvar på saker».',
+        'close_warn_title' => 'Lukke med skjema som ikkje er sende inn?',
+        'close_warn_message' => 'Desse obligatoriske skjemaa er ikkje sende inn:',
+        'close_warn_recorded' => 'Lukkar du saka no, blir det registrert i saksnotata kva skjema som mangla, og kven som lukka ho.',
+        'close_anyway' => 'Lukk likevel',
+        'close_block_title' => 'Send inn desse først',
+        'close_block_message' => 'Denne saka kan ikkje lukkast før desse skjemaa er sende inn:',
+        'view' => 'Vis',
     ],
     'context' => [
         'change_subject' => 'Endre emne…',

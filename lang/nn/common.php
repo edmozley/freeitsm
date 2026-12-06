@@ -698,6 +698,9 @@ return [
             'storage' => [
                 'changed' => 'Kvar lagra filer blir haldne, er endra',
             ],
+            'access' => [
+                'change_failed' => 'Ei tilgangsendring feila',
+            ],
             'problem' => [
                 'resolved' => 'Eit problem knytt til sakene dine vart løyst',
             ],
@@ -771,6 +774,9 @@ return [
             ],
             'storage' => [
                 'changed' => 'Kvar lagra filer blir haldne blir endra, eller ei flytting mellom lagringsstader startar eller sluttar (administratorar)',
+            ],
+            'access' => [
+                'change_failed' => 'Å leggje nokon til i ei gruppe, eller ta dei ut, feilar for ei tilgangsteneste (dei som styrer tilgangstenester, og den som bad om det)',
             ],
             'problem' => [
                 'resolved' => 'Eit problem blir løyst medan opne saker eg arbeider med er knytte til det (éin gong per problem)',

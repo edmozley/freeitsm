@@ -108,6 +108,7 @@ return [
         'dead_webhooks' => '<span class="wt-attention-bold">{count}</span> webhookar gav opp å prøve på nytt — meldinga kom aldri fram',
         'failures' => '{count} feil',
         'attention' => '<span class="wt-attention-bold">{count}</span> køyring(ar) hoppa over ein del av jobben og la att eit notat - siste: {name}',
+        'access_failed' => '<span class="wt-attention-bold">{count}</span> tilgangsendring(ar) feila dei siste 24 timane - sist: {name}',
     ],
     'mc' => [
         'metric_done' => 'Utførte',

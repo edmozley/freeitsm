@@ -505,18 +505,8 @@ return [
         'name_required' => 'Aset memerlukan nama.',
         'rename_title' => 'Namakan semula aset ini?',
         'rename_ok' => 'Namakan semula',
-        'rename_reported_confirm' => 'Aset ini melapor secara automatik, dan ia dikenal pasti mengikut namanya.
-
-Menamakannya semula di sini bermakna laporan seterusnya tidak akan menjumpainya dan akan mencipta rekod pendua yang kedua. Namakan semula pada mesin itu sendiri sebaliknya.
-
-Namakan semula juga?',
-        'rename_imported_confirm' => 'Aset ini datang daripada import.
-
-Jika fail yang sama diimport semula dengan nama lama di dalamnya, aset ini tidak akan dijumpai dan rekod pendua yang kedua akan dicipta.
-
-Dua cara untuk mengelakkan itu: tukar nama dalam hamparan juga, atau tandakan nombor siri atau tag aset sebagai lajur "apa yang mengenal pasti baris" kedua pada import, supaya ia masih dikenal pasti selepas penamaan semula.
-
-Namakan semula juga?',
+        'rename_reported_confirm' => "Aset ini melapor secara automatik, dan ia dikenal pasti mengikut namanya.\n\nMenamakannya semula di sini bermakna laporan seterusnya tidak akan menjumpainya dan akan mencipta rekod pendua yang kedua. Namakan semula pada mesin itu sendiri sebaliknya.\n\nNamakan semula juga?",
+        'rename_imported_confirm' => "Aset ini datang daripada import.\n\nJika fail yang sama diimport semula dengan nama lama di dalamnya, aset ini tidak akan dijumpai dan rekod pendua yang kedua akan dicipta.\n\nDua cara untuk mengelakkan itu: tukar nama dalam hamparan juga, atau tandakan nombor siri atau tag aset sebagai lajur \"apa yang mengenal pasti baris\" kedua pada import, supaya ia masih dikenal pasti selepas penamaan semula.\n\nNamakan semula juga?",
         'cf_heading' => 'Butiran lain',
         'cf_filled' => '{filled} daripada {total} diisi',
         'cf_none' => 'Tiada apa-apa tambahan direkodkan untuk jenis aset ini.',
@@ -1089,6 +1079,8 @@ Namakan semula juga?',
         'type_cmdb_class' => 'Kelas CMDB',
         'type_cmdb_class_none' => 'Tiada - tiada Cipta CI berpaut',
         'type_cmdb_class_hint' => 'Aset jenis ini menawarkan Cipta CI berpaut, yang mencipta item konfigurasi bagi kelas ini dan memautkannya. Memilih kelas tidak pernah mencipta apa-apa dengan sendirinya, dan tidak mengubah apa-apa pada aset sedia ada.',
+        'type_tag_code' => 'Kod tag',
+        'type_tag_code_hint' => 'Digunakan untuk {TYPE} dalam tag aset yang dijana (tetapan Tag aset), cth. PC atau SVR - huruf dan nombor, sehingga 10. Beri dua jenis kod yang sama (Komputer riba dan Komputer meja kedua-duanya PC) dan kedua-duanya berkongsi satu siri nombor. Kosong: tiga huruf pertama nama.',
         'tab_locations' => 'Lokasi',
         'tab_suppliers' => 'Pembekal',
         'tab_import' => 'Import',
@@ -1441,6 +1433,12 @@ Namakan semula juga?',
         'asset_tags_scope_per_company' => 'Berasingan untuk setiap syarikat',
         'asset_tags_scope_global' => 'Sekali merentas semua syarikat',
         'asset_tags_scope_hint' => 'Terpakai kepada setiap syarikat. Tag hanya perlu unik dalam sesebuah syarikat, jadi mengira secara berasingan adalah lazim.',
+        'asset_tags_scope_per_type' => 'Setiap jenis aset mengira sendiri',
+        'asset_tags_reset_label' => 'Mulakan semula kiraan',
+        'asset_tags_reset_never' => 'Tidak pernah',
+        'asset_tags_reset_yearly' => 'Setiap tahun',
+        'asset_tags_reset_hint' => 'Setiap tahun: kiraan bermula semula dari awal setiap tahun baharu - PC270001 selepas PC260036. Gandingkan dengan {YY} atau {YYYY} dalam format supaya tag dari tahun berlainan tidak pernah bertembung.',
+        'asset_tags_format_type_hint' => '{TYPE} ialah kod jenis aset (Jenis aset -> Kod tag, cth. PC untuk Komputer). Dengan {TYPE} dalam format, aset yang belum mempunyai jenis menunggu tagnya dan mendapatnya sebaik sahaja ia mempunyai jenis - contohnya apabila Intune menetapkannya.',
         'asset_tags_preview_label' => 'Tag seterusnya ialah',
         'asset_tags_saved' => 'Tetapan tag aset disimpan.',
         'tab_asset_labels' => 'Label aset & QR',
@@ -1950,6 +1948,8 @@ Namakan semula juga?',
             'monotonic_text' => 'Satu baris, token yang sama seperti penomboran tiket: <code>AST-{#####}</code>, <code>{COMPANY}-LT-{####}</code>, <code>IT{YY}-{######}</code>. Bilangan # ialah digit paling sedikit, bukan had. Setiap syarikat mengira sendiri melainkan anda memilih untuk mengira sekali merentas semuanya.',
             'lifecycle_strong' => 'Nombor tidak pernah digunakan semula',
             'lifecycle_text' => 'Tag berakhir pada pelekat, invois dan hamparan, jadi nombor yang telah diberikan tidak akan diberikan lagi - tidak selepas aset dipadam, dan tidak jika anda mengalihkan pembilang. Anda boleh mengalihkannya ke hadapan, tidak pernah ke belakang. Tag masih boleh ditukar pada aset itu sendiri, dan perubahan itu ada dalam sejarahnya; kod QR terus berfungsi, kerana ia tidak pernah mengandungi tag.',
+            'bytype_strong' => 'Mengikut jenis aset',
+            'bytype_text' => 'Berikan setiap jenis aset satu Kod tag (Jenis aset: PC, SVR) dan letakkan {TYPE} dalam format: {TYPE}{YY}{####} menghasilkan PC260001. Kira setiap jenis secara berasingan, dan mulakan semula kiraan setiap tahun jika anda mahu (PC270001 pada 2027). Jenis yang berkongsi kod berkongsi satu siri nombor. Dengan {TYPE} dalam format, aset yang belum ada jenis (Intune menambahnya tanpa jenis) menunggu tagnya dan mendapatnya sebaik sahaja jenisnya ditetapkan.',
         ],
         'asset_labels' => [
             'nav' => 'Label aset fizikal &amp; penyesuaian QR',

@@ -45,6 +45,8 @@ return [
         'as_manager' => 'Du avgjer denne som leiaren til bestillaren.',
         'as_owner' => 'Du avgjer denne som eigar av {cc}.',
         'as_deputy' => 'Du avgjer denne som stedfortredar for {cc}.',
+        'as_svc_owner' => 'Du avgjer dette som eigar av {service}.',
+        'as_svc_deputy' => 'Du avgjer dette som stedfortredar for {service}.',
         'note_ph' => 'Eit notat. Krevst for å avvise - bestillaren ser det.',
         'approve' => 'Godkjenn',
         'reject' => 'Avvis',
@@ -259,6 +261,9 @@ return [
         'load_failed' => 'Desse oppdateringane kunne ikkje lastast.',
     ],
     'dashboard' => [
+        'approvals_waiting_one' => '{n} bestilling ventar på godkjenninga di',
+        'approvals_waiting' => '{n} bestillingar ventar på godkjenninga di',
+        'approvals_review' => 'Sjå over',
         'title' => 'Sjølvbetjeningsportal',
         'welcome' => 'Velkomen, {name}',
         'welcome_sub' => 'Her er ei oversikt over sakene dine og systemstatusen',

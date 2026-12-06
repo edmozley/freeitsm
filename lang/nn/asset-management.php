@@ -505,18 +505,8 @@ return [
         'name_required' => 'Ein ressurs treng eit namn.',
         'rename_title' => 'Endre namn på denne ressursen?',
         'rename_ok' => 'Endre namn',
-        'rename_reported_confirm' => 'Denne ressursen rapporterer inn automatisk, og han blir gjenkjend på namnet.
-
-Om du endrar namn her, vil neste rapport ikkje finne han og opprette ein andre, duplisert post. Endre namnet på maskina sjølv i staden.
-
-Endre namn likevel?',
-        'rename_imported_confirm' => 'Denne ressursen kom frå ein import.
-
-Om den same fila blir importert igjen med det gamle namnet i seg, vil ikkje denne ressursen bli funnen, og ein andre, duplisert post blir oppretta.
-
-To måtar å unngå det på: endre namnet i rekneark også, eller kryss av eit serienummer eller ein ressurskode som ein andre "kva identifiserer ein rad"-kolonne på importen, slik at han framleis blir gjenkjend etter eit namneskifte.
-
-Endre namn likevel?',
+        'rename_reported_confirm' => "Denne ressursen rapporterer inn automatisk, og han blir gjenkjend på namnet.\n\nOm du endrar namn her, vil neste rapport ikkje finne han og opprette ein andre, duplisert post. Endre namnet på maskina sjølv i staden.\n\nEndre namn likevel?",
+        'rename_imported_confirm' => "Denne ressursen kom frå ein import.\n\nOm den same fila blir importert igjen med det gamle namnet i seg, vil ikkje denne ressursen bli funnen, og ein andre, duplisert post blir oppretta.\n\nTo måtar å unngå det på: endre namnet i rekneark også, eller kryss av eit serienummer eller ein ressurskode som ein andre \"kva identifiserer ein rad\"-kolonne på importen, slik at han framleis blir gjenkjend etter eit namneskifte.\n\nEndre namn likevel?",
         'cf_heading' => 'Andre detaljar',
         'cf_filled' => '{filled} av {total} fylt ut',
         'cf_none' => 'Ingenting ekstra er registrert for denne typen ressurs.',
@@ -1089,6 +1079,8 @@ Endre namn likevel?',
         'type_cmdb_class' => 'CMDB-klasse',
         'type_cmdb_class_none' => 'Ingen - ingen Opprett lenkt KE',
         'type_cmdb_class_hint' => 'Ressursar av denne typen tilbyr Opprett lenkt KE, som lagar eit konfigurasjonselement av denne klassen og lenkjer til det. Å velje ein klasse opprettar aldri noko av seg sjølv, og endrar ingenting på eksisterande ressursar.',
+        'type_tag_code' => 'Merkekode',
+        'type_tag_code_hint' => 'Blir brukt for {TYPE} i genererte ressurstaggar (innstillingane under Ressurstaggar), t.d. PC eller SVR - bokstavar og tal, opptil 10. Gje to typar same kode (Berbar PC og Stasjonær PC begge PC), så deler dei éin nummerserie. Tom: dei tre første bokstavane i namnet.',
         'tab_locations' => 'Plasseringar',
         'tab_suppliers' => 'Leverandørar',
         'tab_import' => 'Import',
@@ -1441,6 +1433,12 @@ Endre namn likevel?',
         'asset_tags_scope_per_company' => 'Separat for kvart selskap',
         'asset_tags_scope_global' => 'Éin gong på tvers av alle selskap',
         'asset_tags_scope_hint' => 'Gjeld alle selskap. Taggar må berre vere unike innanfor eit selskap, så separat telling er vanleg.',
+        'asset_tags_scope_per_type' => 'Kvar ressurstype tel for seg',
+        'asset_tags_reset_label' => 'Start teljinga på nytt',
+        'asset_tags_reset_never' => 'Aldri',
+        'asset_tags_reset_yearly' => 'Kvart år',
+        'asset_tags_reset_hint' => 'Kvart år: teljinga startar frå byrjinga att kvart nytt år - PC270001 etter PC260036. Kombiner det med {YY} eller {YYYY} i formatet, så taggar frå ulike år aldri kolliderer.',
+        'asset_tags_format_type_hint' => '{TYPE} er koden til ressurstypen (Ressurstypar -> Merkekode, t.d. PC for Datamaskiner). Med {TYPE} i formatet ventar ein ressurs som enno ikkje har type på taggen sin, og får han så snart han har ein type - til dømes når Intune set han.',
         'asset_tags_preview_label' => 'Dei neste taggane blir',
         'asset_tags_saved' => 'Innstillingane for ressurstaggar er lagra.',
         'tab_asset_labels' => 'Ressursetikettar og QR',
@@ -1950,6 +1948,8 @@ Endre namn likevel?',
             'monotonic_text' => 'Ei linje, same tokens som for saksnummerering: <code>AST-{#####}</code>, <code>{COMPANY}-LT-{####}</code>, <code>IT{YY}-{######}</code>. Talet på # er det minste talet siffer, aldri ei grense. Kvart selskap tel for seg, med mindre du vel å telje éin gong på tvers av alle.',
             'lifecycle_strong' => 'Nummer blir aldri gjenbrukte',
             'lifecycle_text' => 'Ein tagg hamnar på ein klistrelapp, ei faktura og eit rekneark, så eit nummer som er delt ut, blir aldri delt ut igjen - ikkje etter at ressursen er sletta, og ikkje viss du flyttar teljaren. Du kan flytte han framover, aldri bakover. Ein tagg kan framleis endrast på sjølve ressursen, og endringa står i historikken hans; QR-koden held fram med å fungere, fordi han aldri inneheldt taggen.',
+            'bytype_strong' => 'Etter ressurstype',
+            'bytype_text' => 'Gi kvar ressurstype ein merkekode (Ressurstypar: PC, SVR) og set {TYPE} i formatet: {TYPE}{YY}{####} gir PC260001. Tel kvar type for seg, og start teljinga på nytt kvart år om du vil (PC270001 i 2027). Typar som deler kode, deler éi nummerrekkje. Med {TYPE} i formatet ventar ein ressurs utan type (Intune legg dei til utan type) på taggen sin og får han så snart typen er sett.',
         ],
         'asset_labels' => [
             'nav' => 'Fysiske ressursetikettar og tilpassing av QR',

@@ -189,6 +189,11 @@ require __DIR__ . '/_top.php';
             <p>How often an open page checks for changes other people make - the ticket list and folder counts, the ticket you have open, the tasks board, an open task and the bell - and catches up on its own: every <strong>15 seconds</strong> (the default), <strong>30 seconds</strong>, <strong>every minute</strong>, or <strong>Off</strong>. It pauses while the tab is in the background and catches up as soon as you come back, and a reply or note you are writing is never thrown away. A new choice applies from the next page you open.</p>
             <p>With it <strong>Off</strong> you refresh by hand, although the ticket list still checks for new email and chat messages once a minute.</p>
         </div>
+        <?php /* Discussion #487 */ ?>
+        <div class="help-card">
+            <h4>Open Tickets on</h4>
+            <p>Under <strong>Ticket list</strong>: the folder Tickets opens on - <strong>All tickets</strong> (the default), <strong>My tickets</strong> (the tickets assigned to you, however the folders are grouped) or <strong>Unassigned</strong>. A link that opens a particular ticket or status still goes straight there. To see only your own tickets in every folder, use <strong>Mine</strong> in the view filter above the ticket list - it is remembered too.</p>
+        </div>
         <div class="help-card">
             <h4>My company for new tickets</h4>
             <p>Shown only when you can reach more than one company. In the all-companies view, <strong>New ticket</strong> asks which company a ticket is for; choose one here to have it chosen for you. You can still change it on the form, and if you can no longer reach that company, nothing is chosen.</p>

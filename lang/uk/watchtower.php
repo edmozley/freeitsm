@@ -108,6 +108,7 @@ return [
         'dead_webhooks' => '<span class="wt-attention-bold">{count}</span> webhook\'ів припинили повторні спроби — повідомлення так і не надійшло',
         'failures' => '{count} збоїв',
         'attention' => '<span class="wt-attention-bold">{count}</span> запуск(ів) пропустили частину своєї роботи й залишили примітку - останній: {name}',
+        'access_failed' => 'Невдалих змін доступу за останні 24 год: <span class="wt-attention-bold">{count}</span> - остання: {name}',
     ],
     'mc' => [
         'metric_done' => 'Виконано',
@@ -186,7 +187,7 @@ return [
     'projects' => [
         'metric_red' => 'Відстають',
         'metric_amber' => 'Під загрозою',
-        'metric_week'    => 'Проєкти з датами цього тижня',
+        'metric_week' => 'Проєкти з датами цього тижня',
         'off_track' => '{name} відстає від плану',
         'more_off_track' => 'Ще <span class="wt-attention-bold">{count}</span> проєктів відстають від плану',
         'breaches' => '<span class="wt-attention-bold">{count}</span> проєктів поза допуском',
@@ -205,7 +206,7 @@ return [
         'metric_total' => 'Всього',
         'metric_offline' => 'Офлайн',
         'metric_lease' => 'Оренда',
-        'metric_consumables' => 'Низький запас',   // Consumables (5.8.0)
+        'metric_consumables' => 'Низький запас',
         'metric_warranty' => 'Гарантія',
         'warranty' => '<span class="wt-attention-bold">{count}</span> активів з гарантією, що закінчилась або закінчується протягом {days} днів',
         'lease' => '<span class="wt-attention-bold">{count}</span> активів з орендою, що закінчилась або закінчується протягом {days} днів',
@@ -349,7 +350,6 @@ return [
         'impersonal_show' => 'Продовжувати показувати',
         'impersonal_hide' => 'Сховати їх',
         'impersonal_note' => 'Статус сервісів, процеси, обладнання, спільний календар, контракти, база знань, ліцензії на ПЗ та домени належать команді, а не особі, тож їх не можна звузити до вас. Залишити їх — безпечніша відповідь: погіршений сервіс — останнє, що має зникнути лише тому, що ви перейшли до особистого перегляду.',
-        // Discussion #388
         'refresh_heading' => 'Watchtower оновлюється кожні',
         'refresh_minutes' => '{n} хв',
         'refresh_note' => 'Частіше підходить для екрана на стіні: користувач, що увійшов лише для нього, лишається в системі, а панель оновлюється сама.',

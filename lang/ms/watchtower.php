@@ -108,6 +108,7 @@ return [
         'dead_webhooks' => '<span class="wt-attention-bold">{count}</span> webhook berhenti mencuba semula — mesej tidak pernah sampai',
         'failures' => '{count} kegagalan',
         'attention' => '<span class="wt-attention-bold">{count}</span> larian terlangkau sebahagian tugasnya dan meninggalkan nota - terkini: {name}',
+        'access_failed' => '<span class="wt-attention-bold">{count}</span> perubahan akses gagal dalam 24 jam lepas - terkini: {name}',
     ],
     'mc' => [
         'metric_done' => 'Selesai',

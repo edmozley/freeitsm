@@ -698,6 +698,9 @@ return [
             'storage' => [
                 'changed' => 'Lokasi simpanan fail telah berubah',
             ],
+            'access' => [
+                'change_failed' => 'Satu perubahan akses gagal',
+            ],
             'problem' => [
                 'resolved' => 'Masalah yang dipautkan ke tiket anda telah diselesaikan',
             ],
@@ -771,6 +774,9 @@ return [
             ],
             'storage' => [
                 'changed' => 'Lokasi simpanan fail berubah, atau pemindahan antara lokasi storan bermula atau tamat (pentadbir)',
+            ],
+            'access' => [
+                'change_failed' => 'Menambah seseorang ke dalam kumpulan, atau mengeluarkannya, gagal bagi perkhidmatan akses (orang yang mengurus perkhidmatan akses, dan sesiapa yang meminta)',
             ],
             'problem' => [
                 'resolved' => 'Masalah diselesaikan semasa tiket terbuka yang saya kendalikan dipautkan kepadanya (sekali bagi setiap masalah)',

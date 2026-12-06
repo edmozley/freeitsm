@@ -932,11 +932,18 @@ function warbotToolRelatedTickets(PDO $conn, array $args, int $analystId): strin
     if ($ref === '') return 'Give me a ticket number.';
 
     require_once __DIR__ . '/../ticket_sensitivity.php';
-    $find = $conn->prepare("SELECT id, ticket_number, " . ticketAiSubjectSql($conn, 'tickets') . " AS subject FROM tickets WHERE ticket_number = :r AND deleted_datetime IS NULL LIMIT 1");
-    $find->execute([':r' => $ref]);
-    $t = $find->fetch(PDO::FETCH_ASSOC);
+    // As a person says it: "146" finds TICKET-000146 (includes/ticket_reference.php).
+    require_once __DIR__ . '/../ticket_reference.php';
     require_once __DIR__ . '/../tenancy.php';
-    if (!$t || !analystCanAccessTicket($conn, $analystId, (int)$t['id'])) return "No ticket numbered \"$ref\".";
+    $t = null;
+    foreach (ticketRefCandidates($conn, $ref) as $cid) {
+        if (!analystCanAccessTicket($conn, $analystId, $cid)) continue;
+        if ($t) return "More than one ticket matches \"$ref\" - give its full number.";
+        $find = $conn->prepare("SELECT id, ticket_number, " . ticketAiSubjectSql($conn, 'tickets') . " AS subject FROM tickets WHERE id = ?");
+        $find->execute([$cid]);
+        $t = $find->fetch(PDO::FETCH_ASSOC);
+    }
+    if (!$t) return "No ticket numbered \"$ref\".";
 
     $stmt = $conn->prepare(
         "SELECT l.relation_type, o.id,

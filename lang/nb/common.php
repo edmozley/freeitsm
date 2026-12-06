@@ -698,6 +698,9 @@ return [
             'storage' => [
                 'changed' => 'Hvor lagrede filer oppbevares, er endret',
             ],
+            'access' => [
+                'change_failed' => 'En tilgangsendring mislyktes',
+            ],
             'problem' => [
                 'resolved' => 'Et problem knyttet til sakene dine ble løst',
             ],
@@ -771,6 +774,9 @@ return [
             ],
             'storage' => [
                 'changed' => 'Hvor lagrede filer oppbevares endres, eller en flytting mellom lagringssteder starter eller slutter (administratorer)',
+            ],
+            'access' => [
+                'change_failed' => 'Å legge noen til i en gruppe, eller ta dem ut, mislykkes for en tilgangstjeneste (de som administrerer tilgangstjenester, og den som ba om det)',
             ],
             'problem' => [
                 'resolved' => 'Et problem blir løst mens åpne saker jeg jobber med er knyttet til det (én gang per problem)',

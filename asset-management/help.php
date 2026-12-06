@@ -523,6 +523,8 @@ $translationNamespaces = ['common', 'asset-management'];
                     <div class="help-list">
                         <div><strong><?php echo htmlspecialchars(t('asset-management.help.asset_tags.monotonic_strong')); ?></strong> &mdash; <?php echo t('asset-management.help.asset_tags.monotonic_text'); ?></div>
                         <div><strong><?php echo htmlspecialchars(t('asset-management.help.asset_tags.lifecycle_strong')); ?></strong> &mdash; <?php echo t('asset-management.help.asset_tags.lifecycle_text'); ?></div>
+                        <?php /* Discussion #521 */ ?>
+                        <div><strong><?php echo htmlspecialchars(t('asset-management.help.asset_tags.bytype_strong')); ?></strong> &mdash; <?php echo htmlspecialchars(t('asset-management.help.asset_tags.bytype_text')); ?></div>
                     </div>
                 </div>
 

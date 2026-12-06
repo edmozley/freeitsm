@@ -505,18 +505,8 @@ return [
         'name_required' => 'Aset memerlukan nama.',
         'rename_title' => 'Ganti nama aset ini?',
         'rename_ok' => 'Ganti nama',
-        'rename_reported_confirm' => 'Aset ini melapor secara otomatis, dan dikenali dari namanya.
-
-Mengganti namanya di sini berarti laporan berikutnya tidak akan menemukannya dan akan membuat catatan kedua yang duplikat. Ganti nama langsung pada mesinnya.
-
-Tetap ganti nama?',
-        'rename_imported_confirm' => 'Aset ini berasal dari impor.
-
-Jika file yang sama diimpor lagi dengan nama lama di dalamnya, aset ini tidak akan ditemukan dan catatan kedua yang duplikat akan dibuat.
-
-Ada dua cara menghindarinya: ubah juga nama di spreadsheet, atau centang nomor seri atau tag aset sebagai kolom kedua "pengenal baris" pada impor, sehingga tetap dikenali setelah diganti nama.
-
-Tetap ganti nama?',
+        'rename_reported_confirm' => "Aset ini melapor secara otomatis, dan dikenali dari namanya.\n\nMengganti namanya di sini berarti laporan berikutnya tidak akan menemukannya dan akan membuat catatan kedua yang duplikat. Ganti nama langsung pada mesinnya.\n\nTetap ganti nama?",
+        'rename_imported_confirm' => "Aset ini berasal dari impor.\n\nJika file yang sama diimpor lagi dengan nama lama di dalamnya, aset ini tidak akan ditemukan dan catatan kedua yang duplikat akan dibuat.\n\nAda dua cara menghindarinya: ubah juga nama di spreadsheet, atau centang nomor seri atau tag aset sebagai kolom kedua \"pengenal baris\" pada impor, sehingga tetap dikenali setelah diganti nama.\n\nTetap ganti nama?",
         'cf_heading' => 'Detail lainnya',
         'cf_filled' => '{filled} dari {total} terisi',
         'cf_none' => 'Tidak ada tambahan yang dicatat untuk jenis aset ini.',
@@ -1089,6 +1079,8 @@ Tetap ganti nama?',
         'type_cmdb_class' => 'Kelas CMDB',
         'type_cmdb_class_none' => 'Tidak ada - tanpa Buat CI tertaut',
         'type_cmdb_class_hint' => 'Aset bertipe ini menawarkan Buat CI tertaut, yang membuat configuration item berkelas ini dan menautkannya. Memilih kelas tidak pernah membuat apa pun dengan sendirinya, dan tidak mengubah apa pun pada aset yang ada.',
+        'type_tag_code' => 'Kode tag',
+        'type_tag_code_hint' => 'Dipakai untuk {TYPE} dalam tag aset yang dibuat (pengaturan Tag aset), mis. PC atau SVR - huruf dan angka, hingga 10. Beri dua tipe kode yang sama (Laptop dan Desktop sama-sama PC) dan keduanya berbagi satu urutan nomor. Kosong: tiga huruf pertama dari nama.',
         'tab_locations' => 'Lokasi',
         'tab_suppliers' => 'Pemasok',
         'tab_import' => 'Impor',
@@ -1441,6 +1433,12 @@ Tetap ganti nama?',
         'asset_tags_scope_per_company' => 'Terpisah untuk setiap perusahaan',
         'asset_tags_scope_global' => 'Sekali untuk semua perusahaan',
         'asset_tags_scope_hint' => 'Berlaku untuk setiap perusahaan. Tag hanya perlu unik dalam satu perusahaan, jadi penghitungan terpisah lazim digunakan.',
+        'asset_tags_scope_per_type' => 'Setiap tipe aset menghitung sendiri',
+        'asset_tags_reset_label' => 'Mulai ulang hitungan',
+        'asset_tags_reset_never' => 'Tidak pernah',
+        'asset_tags_reset_yearly' => 'Setiap tahun',
+        'asset_tags_reset_hint' => 'Setiap tahun: hitungan dimulai lagi dari awal setiap tahun baru - PC270001 setelah PC260036. Pasangkan dengan {YY} atau {YYYY} dalam format agar tag dari tahun yang berbeda tidak pernah bentrok.',
+        'asset_tags_format_type_hint' => '{TYPE} adalah kode tipe aset (Tipe aset -> Kode tag, mis. PC untuk Komputer). Dengan {TYPE} dalam format, aset yang belum memiliki tipe menunggu tag-nya dan mendapatkannya begitu memiliki tipe - misalnya saat Intune menetapkannya.',
         'asset_tags_preview_label' => 'Tag berikutnya akan menjadi',
         'asset_tags_saved' => 'Pengaturan tag aset disimpan.',
         'tab_asset_labels' => 'Label aset & QR',
@@ -1950,6 +1948,8 @@ Tetap ganti nama?',
             'monotonic_text' => 'Satu baris, dengan token yang sama seperti penomoran tiket: <code>AST-{#####}</code>, <code>{COMPANY}-LT-{####}</code>, <code>IT{YY}-{######}</code>. Jumlah # adalah jumlah digit minimum, bukan batas. Setiap perusahaan menghitung sendiri kecuali Anda memilih menghitung sekali untuk semuanya.',
             'lifecycle_strong' => 'Nomor tidak pernah dipakai ulang',
             'lifecycle_text' => 'Tag berakhir di stiker, faktur, dan spreadsheet, jadi nomor yang sudah diberikan tidak pernah diberikan lagi - tidak setelah aset dihapus, dan tidak jika Anda memindahkan penghitung. Anda dapat memajukannya, tidak pernah memundurkannya. Tag tetap dapat diubah pada aset itu sendiri, dan perubahannya tercatat di riwayat; kode QR tetap berfungsi, karena tidak pernah memuat tag.',
+            'bytype_strong' => 'Menurut jenis aset',
+            'bytype_text' => 'Beri setiap jenis aset sebuah Kode tag (Jenis aset: PC, SVR) dan masukkan {TYPE} ke dalam format: {TYPE}{YY}{####} menghasilkan PC260001. Hitung setiap jenis secara terpisah, dan mulai ulang hitungan setiap tahun jika Anda mau (PC270001 pada 2027). Jenis yang memakai kode yang sama berbagi satu urutan nomor. Dengan {TYPE} di format, aset yang belum punya jenis (Intune menambahkannya tanpa jenis) menunggu tag-nya dan langsung mendapatkannya begitu jenisnya diatur.',
         ],
         'asset_labels' => [
             'nav' => 'Label aset fisik &amp; kustomisasi QR',

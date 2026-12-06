@@ -108,6 +108,7 @@ return [
         'dead_webhooks' => '<span class="wt-attention-bold">{count}</span>টি ওয়েবহুক পুনরায় চেষ্টা ছেড়ে দিয়েছে — বার্তাটি কখনো পৌঁছায়নি',
         'failures' => '{count}টি ব্যর্থতা',
         'attention' => '<span class="wt-attention-bold">{count}</span>টি রান তাদের কাজের একটি অংশ বাদ দিয়েছে এবং একটি নোট রেখেছে - সর্বশেষ: {name}',
+        'access_failed' => 'গত 24 ঘণ্টায় <span class="wt-attention-bold">{count}</span>টি অ্যাক্সেস পরিবর্তন ব্যর্থ হয়েছে - সর্বশেষ: {name}',
     ],
     'mc' => [
         'metric_done' => 'সম্পন্ন',

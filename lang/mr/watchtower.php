@@ -108,6 +108,7 @@ return [
         'dead_webhooks' => '<span class="wt-attention-bold">{count}</span> वेबहुकने पुन्हा प्रयत्न करणे सोडले — संदेश कधीच पोहोचला नाही',
         'failures' => '{count} अपयश',
         'attention' => '<span class="wt-attention-bold">{count}</span> रन(स) ने त्यांच्या कामाचा काही भाग वगळला आणि नोंद ठेवली - ताजे: {name}',
+        'access_failed' => 'मागील 24 तासांत <span class="wt-attention-bold">{count}</span> प्रवेश बदल अयशस्वी - सर्वात अलीकडील: {name}',
     ],
     'mc' => [
         'metric_done' => 'पूर्ण',
