@@ -241,6 +241,26 @@ function mcpTools(): array
             ], 'required' => ['app']],
             'module' => 'software', 'company_safe' => false, 'analyst_scoped' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolWhoUses',
         ],
+        // MCP expansion Wave 1 - Starters & leavers. Joining, moving and LEAVING are HR facts
+        // about named people, so both tools are sensitive and need the people_details tick,
+        // like person_summary. They read StartersService::listCasesFor() / getCase().
+        'starters_upcoming' => [
+            'description' => 'Open starter, mover and leaver cases due within the next N days (overdue ones included): who, which company, the date, how many steps are done, and who owns the case. '
+                           . 'Use it for "who starts on Monday", "who is leaving this month", "are we ready for the new starters".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'days' => ['type' => 'integer', 'description' => 'How far ahead (default 14, max 90).'],
+                'kind' => ['type' => 'string', 'enum' => ['starter', 'mover', 'leaver', 'any'], 'description' => 'Only starters, movers or leavers (default any).'],
+            ], 'required' => []],
+            'module' => 'starters', 'company_safe' => true, 'capability' => null, 'sensitive' => true, 'key_tick' => 'people_details', 'handler' => 'mcpToolStartersUpcoming',
+        ],
+        'case_status' => [
+            'description' => 'One starter, mover or leaver case: the person, date, status, its steps done and outstanding (with who has each), and its tickets. '
+                           . 'Use it for "is Sam\'s starter case ready", "what is left for the leaver on Friday". Give the case number or the person\'s name.',
+            'schema' => ['type' => 'object', 'properties' => [
+                'case' => ['type' => 'string', 'description' => 'The case number, or the person\'s name or email as it was said.'],
+            ], 'required' => ['case']],
+            'module' => 'starters', 'company_safe' => true, 'capability' => null, 'sensitive' => true, 'key_tick' => 'people_details', 'handler' => 'mcpToolCaseStatus',
+        ],
     ];
     // Every tool knows its own name and says whether it is sensitive (System -> AI -> Tools).
     foreach ($tools as $n => &$def) { $def['name'] = $n; $def['sensitive'] = $def['sensitive'] ?? false; }
@@ -1125,5 +1145,71 @@ function mcpToolWhoUses(PDO $conn, array $args, int $analystId, array $apiKey): 
     foreach (array_slice($hosts, 0, 25) as $h) $out[] = '- ' . $h . ($versions[$h] ? ' (' . $versions[$h] . ')' : '');
     if (count($hosts) > 25) $out[] = '- (and ' . (count($hosts) - 25) . ' more)';
     if ($m['hidden']) $out[] = '- and ' . $m['hidden'] . ' in companies you cannot see';
+    return implode("\n", $out);
+}
+
+// ── Starters & leavers (MCP expansion Wave 1) ─────────────────────────────────
+// No SQL here: StartersService::listCasesFor() / canReadCase() / getCase(). A case is
+// checked against the READER's companies before it is loaded (getCase() itself scopes by
+// the session's active company, which an MCP or Talk call does not have).
+
+/** "Starter Sam Jones (Acme), 8 Dec - 3 of 7 steps done, owner Pat". */
+function mcpCaseLine(array $c): string
+{
+    $total = (int)($c['steps_total'] ?? 0);
+    $date = $c['effective_date'] ? date('j M', strtotime($c['effective_date'])) : 'no date';
+    $late = $c['effective_date'] && $c['effective_date'] < gmdate('Y-m-d') && ($c['status'] ?? '') === 'open' ? ' (date passed)' : '';
+    return '#' . (int)$c['id'] . ' ' . ucfirst((string)$c['kind']) . ' ' . ($c['person_name'] ?: ($c['person_email'] ?: 'unnamed'))
+         . (!empty($c['company_name']) ? ' (' . $c['company_name'] . ')' : '') . ', ' . $date . $late
+         . ($total ? ' - ' . (int)($c['steps_done'] ?? 0) . ' of ' . $total . ' steps done' : ' - no steps yet')
+         . (!empty($c['owner_name']) ? ', owner ' . $c['owner_name'] : '');
+}
+
+function mcpToolStartersUpcoming(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../starters/service.php';
+    $days = max(0, min(90, (int)($args['days'] ?? 14)));
+    $kind = in_array($args['kind'] ?? 'any', ['starter', 'mover', 'leaver'], true) ? $args['kind'] : null;
+    $rows = StartersService::listCasesFor($conn, ['analyst_id' => $analystId, 'company_scope' => $apiKey['company_scope'] ?? null],
+                                          ['within_days' => $days] + ($kind ? ['kind' => $kind] : []));
+    $what = $kind ? $kind . ($kind === 'mover' ? '' : '') . ' cases' : 'starter, mover or leaver cases';
+    if (!$rows) return 'No open ' . $what . ' due in the next ' . $days . ' day' . ($days === 1 ? '' : 's') . '.';
+    $out = [count($rows) . ' open ' . $what . ' due in the next ' . $days . ' day' . ($days === 1 ? '' : 's') . ' (or already past their date):'];
+    foreach (array_slice($rows, 0, 30) as $c) $out[] = '- ' . mcpCaseLine($c);
+    if (count($rows) > 30) $out[] = '(and ' . (count($rows) - 30) . ' more)';
+    return implode("\n", $out);
+}
+
+function mcpToolCaseStatus(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../starters/service.php';
+    $reader = ['analyst_id' => $analystId, 'company_scope' => $apiKey['company_scope'] ?? null];
+    $q = trim((string)($args['case'] ?? ''));
+    if ($q === '') return 'Which case? Give its number or the person\'s name.';
+    $id = ctype_digit(ltrim($q, '#')) ? (int)ltrim($q, '#') : 0;
+    if (!$id) {
+        $found = StartersService::listCasesFor($conn, $reader, ['q' => $q]);
+        if (!$found) $found = StartersService::listCasesFor($conn, $reader, ['q' => $q, 'status' => 'done']);
+        if (!$found) return 'I can\'t find a case for "' . $q . '" that you can see.';
+        if (count($found) > 1) return 'More than one case matches "' . $q . '" - which one?' . "\n- " . implode("\n- ", array_map('mcpCaseLine', array_slice($found, 0, 8)));
+        $id = (int)$found[0]['id'];
+    }
+    if (!StartersService::canReadCase($conn, $reader, $id)) return 'There is no case #' . $id . ' that you can see.';
+    // Visibility is settled above, by the reader's companies; the system context only loads.
+    $c = StartersService::getCase($conn, ActorContext::system(), $id);
+    $steps = $c['steps'] ?? [];
+    $done = count(array_filter($steps, fn($x) => !empty($x['is_closed'])));
+    $out = [mcpCaseLine(array_merge($c, ['steps_total' => count($steps), 'steps_done' => $done])) . '. Status: ' . $c['status'] . '.'];
+    $open = array_values(array_filter($steps, fn($x) => empty($x['is_closed'])));
+    if ($open) {
+        $out[] = 'Outstanding steps:';
+        foreach (array_slice($open, 0, 20) as $x) $out[] = '- ' . ($x['title'] ?? '') . (!empty($x['analyst_name']) ? ' (' . $x['analyst_name'] . ')' : (!empty($x['team_name']) ? ' (team ' . $x['team_name'] . ')' : '')) . (!empty($x['due_date']) ? ', due ' . date('j M', strtotime($x['due_date'])) : '');
+    } elseif ($steps) {
+        $out[] = 'Every step is done.';
+    }
+    $tickets = array_values(array_filter($c['tickets'] ?? [], fn($t) => empty($t['in_trash'])));
+    if ($tickets) {
+        $out[] = 'Tickets: ' . implode('; ', array_map(fn($t) => ($t['ticket_number'] ?? ('#' . $t['id'])) . (!empty($t['is_closed']) ? ' (closed)' : ' (open)'), array_slice($tickets, 0, 10))) . '.';
+    }
     return implode("\n", $out);
 }
