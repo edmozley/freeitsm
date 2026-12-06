@@ -969,6 +969,9 @@ class TaskRecurrence
             $t['created_by_id'],
         ]);
         $newId = (int)$conn->lastInsertId();
+        // Global Search: this INSERT bypasses TasksService, so it indexes the task itself.
+        require_once __DIR__ . '/../search/records.php';
+        searchIndexRecordSafe($conn, SEARCH_SOURCE_TASK, $newId);
 
         // Its own statement, so an install that has not run Database Verification
         // (no #181 columns yet) still gets its occurrence.
@@ -1015,6 +1018,7 @@ class TaskRecurrence
                     (int)$rule['copy_assignee'] ? $s2['assigned_team_id']    : null,
                     $newId, $t['tenant_id'], $t['created_by_id'],
                 ]);
+                searchIndexRecordSafe($conn, SEARCH_SOURCE_TASK, (int)$conn->lastInsertId());
             }
         }
 

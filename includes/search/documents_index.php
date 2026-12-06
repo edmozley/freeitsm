@@ -281,11 +281,13 @@ function documentTextDrain(PDO $conn, int $limit = 5, float $deadline = 0): arra
  *
  * @param ?array $allowedModules  the analyst's allowed module keys ($_SESSION['allowed_modules']); null means all
  * @param string $alias  the alias the search query gives the search_documents table
+ * @param ?array $companyIds  null = parents in the active company; a list = parents in
+ *                            any of those companies (documentVisibilityClause())
  * @return array [sqlFragment, params]
  */
-function documentSearchVisibilityClause(PDO $conn, int $analystId, ?array $allowedModules, string $alias = 'sd'): array
+function documentSearchVisibilityClause(PDO $conn, int $analystId, ?array $allowedModules, string $alias = 'sd', ?array $companyIds = null): array
 {
-    list($vis, $params) = documentVisibilityClause($conn, $analystId, $allowedModules, '__d');
+    list($vis, $params) = documentVisibilityClause($conn, $analystId, $allowedModules, '__d', $companyIds);
 
     // documentVisibilityClause() returns a fragment starting " AND ("; here it has
     // to stand alone inside an EXISTS, so the leading AND is trimmed.

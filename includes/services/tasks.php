@@ -45,6 +45,7 @@ require_once __DIR__ . '/../tenancy.php';                       // isMultiTenant
 require_once __DIR__ . '/checklists.php';                        // the checklist completion gate (discussion #138)
 require_once dirname(__DIR__, 2) . '/workflow/includes/engine.php';
 require_once __DIR__ . '/task_history.php';   // the record a task keeps (#181) - and THE status hook
+require_once __DIR__ . '/../search/records.php';   // Global Search: keep each task's corpus row current
 
 class TasksService
 {
@@ -60,10 +61,10 @@ class TasksService
     public static function saveTask(PDO $conn, ActorContext $ctx, array $in): array
     {
         self::assertCanWrite($conn, $ctx);
-        if (!empty($in['id'])) {
-            return ['id' => self::updateTask($conn, $ctx, (int)$in['id'], $in), 'created' => false];
-        }
-        return ['id' => self::createTask($conn, $ctx, $in), 'created' => true];
+        $created = empty($in['id']);
+        $id = $created ? self::createTask($conn, $ctx, $in) : self::updateTask($conn, $ctx, (int)$in['id'], $in);
+        searchIndexRecordSafe($conn, SEARCH_SOURCE_TASK, $id);   // Global Search; never fails the save
+        return ['id' => $id, 'created' => $created];
     }
 
     /**
@@ -119,10 +120,14 @@ class TasksService
         $subs = $conn->prepare("SELECT * FROM tasks WHERE parent_task_id = ? ORDER BY board_position, id");
         $subs->execute([$taskId]);
         $n = 0;
+        $made = [$newId];
         foreach ($subs->fetchAll(PDO::FETCH_ASSOC) as $s) {
-            self::createTask($conn, $ctx, $copy($s, ['parent_task_id' => $newId]));
+            $made[] = self::createTask($conn, $ctx, $copy($s, ['parent_task_id' => $newId]));
             $n++;
         }
+        // createTask() is private and does not index; saveTask() does that for
+        // its own callers. Index the clone and its subtasks here.
+        foreach ($made as $id) searchIndexRecordSafe($conn, SEARCH_SOURCE_TASK, (int)$id);
         require_once __DIR__ . '/../tasks/links.php';
         taskLinkAdd($conn, $ctx, $newId, $taskId, 'cloned_from');
         return ['id' => $newId, 'subtasks' => $n];
@@ -765,6 +770,7 @@ class TasksService
             if ($own && $conn->inTransaction()) $conn->rollBack();
             throw $e;
         }
+        foreach ($ids as $id) searchUnindexRecordSafe($conn, SEARCH_SOURCE_TASK, (int)$id);
         WorkflowEngine::dispatch('task.deleted', ['task' => [
             'id'          => $taskId,
             'title'       => $row['title'] ?? null,
@@ -1414,6 +1420,7 @@ class TasksService
             }
 
             if ($ownTransaction) { $conn->commit(); }
+            foreach ($ids as $id) searchIndexRecordSafe($conn, SEARCH_SOURCE_TASK, (int)$id);
             return ['moved' => count($ids), 'from' => $oldName, 'to' => $target['name']];
         } catch (Throwable $t) {
             if ($ownTransaction && $conn->inTransaction()) { $conn->rollBack(); }

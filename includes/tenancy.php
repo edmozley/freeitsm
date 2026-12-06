@@ -918,7 +918,20 @@ function activeTenantFilter(PDO $conn, int $analystId, string $alias = 't', stri
  * @param string $qualified the already-qualified column, e.g. "t.tenant_id"
  */
 function allAccessibleTenantsFilter(PDO $conn, int $analystId, string $qualified): array {
-    $ids = array_values(array_unique(array_map('intval', getAccessibleTenantIds($conn, $analystId))));
+    return tenantIdsFilter($conn, getAccessibleTenantIds($conn, $analystId), $qualified);
+}
+
+/**
+ * The same predicate for an explicit list of companies: rows of those companies,
+ * plus NULL-company rows when the Default company is one of them. For a caller
+ * that already holds the list (an API key's company scope, a search across
+ * every company the analyst may see).
+ *
+ * @param int[] $ids  the companies; an empty list matches nothing
+ * @param string $qualified the already-qualified column, e.g. "t.tenant_id"
+ */
+function tenantIdsFilter(PDO $conn, array $ids, string $qualified): array {
+    $ids = array_values(array_unique(array_map('intval', $ids)));
 
     // 🔴 FAIL CLOSED. An empty scope is not "everything" — it is an analyst
     // with no companies at all, and `IN ()` is not even valid SQL. Match
@@ -1628,6 +1641,9 @@ function ticketsFollowCompanyMove(PDO $conn, array $ticketIds, ?int $tenantId): 
         if ($taskIds) {
             $tp = implode(',', array_fill(0, count($taskIds), '?'));
             $conn->prepare("UPDATE tasks SET tenant_id = ? WHERE id IN ($tp)")->execute(array_merge([$tenantId], $taskIds));
+            // Global Search: the moved tasks' rows carry the company they had.
+            require_once __DIR__ . '/search/records.php';
+            foreach ($taskIds as $tid) searchIndexRecordSafe($conn, SEARCH_SOURCE_TASK, $tid);
         }
     } catch (Exception $e) {
         error_log('ticketsFollowCompanyMove (tasks): ' . $e->getMessage());
