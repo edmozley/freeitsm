@@ -261,6 +261,23 @@ function mcpTools(): array
             ], 'required' => ['case']],
             'module' => 'starters', 'company_safe' => true, 'capability' => null, 'sensitive' => true, 'key_tick' => 'people_details', 'handler' => 'mcpToolCaseStatus',
         ],
+        // MCP expansion Wave 1 - Forms (requests). The approvals inbox's own read,
+        // catalogueApprovalsList(); requests have no company, so these read as the analyst
+        // (analyst_scoped). A request's ANSWERS are never sent - only where it has got to.
+        'requests_waiting' => [
+            'description' => 'Requests (form submissions) waiting for the person\'s approval - as their approver, a member of the approving team who has not voted, or the current step of a multi-step approval: the form, who asked, when, and which step. '
+                           . 'Use it for "what requests need my approval", "is anything waiting for me in Forms". Changes waiting for approval are my_approvals.',
+            'schema' => ['type' => 'object', 'properties' => [], 'required' => []],
+            'module' => 'forms', 'company_safe' => false, 'analyst_scoped' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolRequestsWaiting',
+        ],
+        'request_status' => [
+            'description' => 'Where one request (form submission) has got to: approved, rejected or waiting - and if waiting, on whom and at which step - plus the ticket it raised. '
+                           . 'Use it for "where has request 812 got to", "has the laptop request been approved". Give the request number.',
+            'schema' => ['type' => 'object', 'properties' => [
+                'request' => ['type' => 'integer', 'description' => 'The request (submission) number.'],
+            ], 'required' => ['request']],
+            'module' => 'forms', 'company_safe' => false, 'analyst_scoped' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolRequestStatus',
+        ],
     ];
     // Every tool knows its own name and says whether it is sensitive (System -> AI -> Tools).
     foreach ($tools as $n => &$def) { $def['name'] = $n; $def['sensitive'] = $def['sensitive'] ?? false; }
@@ -1211,5 +1228,60 @@ function mcpToolCaseStatus(PDO $conn, array $args, int $analystId, array $apiKey
     if ($tickets) {
         $out[] = 'Tickets: ' . implode('; ', array_map(fn($t) => ($t['ticket_number'] ?? ('#' . $t['id'])) . (!empty($t['is_closed']) ? ' (closed)' : ' (open)'), array_slice($tickets, 0, 10))) . '.';
     }
+    return implode("\n", $out);
+}
+
+// ── Forms / requests (MCP expansion Wave 1) ───────────────────────────────────
+// No SQL here: catalogueApprovalsList() - 'mine' is the approvals inbox, 'one' the same
+// work for one request. A request's answers are left out on purpose.
+
+/** "#812 Laptop request from Sam Jones, 3 Dec - step 2 of 3 (Finance)". */
+function mcpRequestLine(array $it): string
+{
+    $step = !empty($it['steps']) && ($it['steps']['total'] ?? 0) > 1
+        ? ' - step ' . (int)$it['steps']['step_no'] . ' of ' . (int)$it['steps']['total'] . ($it['steps']['name'] !== '' ? ' (' . $it['steps']['name'] . ')' : '')
+        : '';
+    return '#' . (int)$it['id'] . ' ' . $it['form_title'] . ' from ' . ($it['requester_name'] ?: ($it['requester_username'] ?: 'someone'))
+         . ', ' . date('j M', strtotime((string)$it['submitted_date'])) . $step . (!empty($it['price_label']) ? ', ' . $it['price_label'] : '');
+}
+
+function mcpToolRequestsWaiting(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../catalogue_approvals.php';
+    $items = catalogueApprovalsList($conn, $analystId, 'mine')['items'] ?? [];
+    if (!$items) return 'No requests are waiting for your approval.';
+    $out = [count($items) . ' request' . (count($items) === 1 ? '' : 's') . ' waiting for your approval:'];
+    foreach (array_slice($items, 0, 25) as $it) $out[] = '- ' . mcpRequestLine($it) . ($it['mode'] === 'team' ? ' - your team\'s vote' : '');
+    if (count($items) > 25) $out[] = '(and ' . (count($items) - 25) . ' more)';
+    return implode("\n", $out);
+}
+
+function mcpToolRequestStatus(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../catalogue_approvals.php';
+    $id = (int)($args['request'] ?? 0);
+    if ($id <= 0) return 'Which request? Give its number.';
+    $it = (catalogueApprovalsList($conn, $analystId, 'one', $id)['items'] ?? [])[0] ?? null;
+    if (!$it) return 'There is no request #' . $id . '.';
+    $out = [mcpRequestLine($it) . '.'];
+    $status = (string)$it['approval_status'];
+    if ($status === 'pending') {
+        $who = [];
+        if (!empty($it['people']['names'])) $who = $it['people']['names'];
+        elseif (!empty($it['progress']['waiting_on'])) {
+            $in = implode(',', array_map('intval', $it['progress']['waiting_on']));
+            $who = $conn->query("SELECT full_name FROM analysts WHERE id IN ($in) ORDER BY full_name")->fetchAll(PDO::FETCH_COLUMN);
+        } elseif (!empty($it['approver_name'])) $who = [$it['approver_name']];
+        $out[] = 'Waiting for approval' . ($who ? ' from ' . implode(', ', array_slice($who, 0, 8)) . (count($who) > 8 ? ' and others' : '') : '') . '.';
+        if ($it['mode'] === 'team') $out[] = (int)$it['progress']['approvals'] . ' of ' . (int)$it['progress']['approvals_required'] . ' approvals so far.';
+        if (!empty($it['progress']['stuck'])) $out[] = 'It is stuck: ' . ($it['progress']['stuck_reason'] ?: 'nobody can decide it') . '.';
+    } elseif ($status === 'approved' || $status === 'rejected') {
+        $by = $it['decided_by_name'] ?? ($it['decided_by_person'] ?? null);
+        $out[] = ucfirst($status) . ($by ? ' by ' . $by : '') . (!empty($it['approval_decided_datetime']) ? ' on ' . date('j M Y', strtotime($it['approval_decided_datetime'])) : '') . '.'
+               . (!empty($it['approval_comment']) ? ' Comment: "' . mb_substr((string)$it['approval_comment'], 0, 300) . '"' : '');
+    } else {
+        $out[] = 'Status: ' . ($status !== '' ? $status : 'no approval needed') . '.';
+    }
+    if (!empty($it['ticket_number'])) $out[] = 'It raised ticket ' . $it['ticket_number'] . '.';
     return implode("\n", $out);
 }

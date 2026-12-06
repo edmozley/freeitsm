@@ -1358,10 +1358,15 @@ function catalogueAnalystApprovesAsTeam(PDO $conn, int $analystId): bool {
  * administrator's actions on it, so the card can show "1 of 2 approvals", who decided
  * what, and a request that is stuck.
  *
+ * 'one' (MCP expansion Wave 1, the request_status tool): just $submissionId, through the
+ * same query and the same per-request work, so the tool and the inbox cannot disagree.
+ * Not offered by api/forms/catalogue_approvals.php, which accepts only its three filters.
+ *
  * @param int $analystId  the analyst the inbox is for
- * @param string $filter  'mine', 'all' or 'decided'
+ * @param string $filter  'mine', 'all', 'decided' or 'one'
+ * @param int $submissionId  for 'one': the request
  */
-function catalogueApprovalsList(PDO $conn, int $analystId, string $filter = 'mine'): array {
+function catalogueApprovalsList(PDO $conn, int $analystId, string $filter = 'mine', int $submissionId = 0): array {
     $team = catalogueTeamApprovalAvailable($conn);
     $teamCols = $team
         ? ", s.approval_team_id, s.approvals_required, s.rejections_required, s.approval_exclude_requester, s.approval_round,
@@ -1397,7 +1402,10 @@ function catalogueApprovalsList(PDO $conn, int $analystId, string $filter = 'min
         . ($team ? " OR s.id IN (SELECT submission_id FROM form_submission_approval_events WHERE analyst_id = ? AND action = 'step_passed')" : '');
     $decidedArgs = $team ? [$analystId, $analystId, $analystId] : [$analystId];
 
-    if ($filter === 'all') {
+    if ($filter === 'one') {
+        $where = "WHERE s.id = ?";
+        $params = [$submissionId];
+    } elseif ($filter === 'all') {
         $where = "WHERE s.approval_status = 'pending' ORDER BY s.submitted_date ASC";
         $params = [];
     } elseif ($filter === 'decided') {
