@@ -157,7 +157,11 @@ try {
     $data['ext_cards'] = wtExtCards($conn, $data, $scope, (int)$auth['analyst_id']);
     $nameSt = $conn->prepare('SELECT full_name FROM analysts WHERE id = ?');
     $nameSt->execute([(int)$auth['analyst_id']]);
-    $data['about'] = ['freeitsm_version' => defined('FREEITSM_VERSION') ? FREEITSM_VERSION : null, 'analyst' => (string)$nameSt->fetchColumn(), 'scope' => $scope];
+    // talk: whether to offer the Talk icon. It only opens FreeITSM's own Talk page (signed in
+    // as usual) in a small window - the extension's key itself never asks Talk anything.
+    require_once '../../includes/talk.php';
+    $data['about'] = ['freeitsm_version' => defined('FREEITSM_VERSION') ? FREEITSM_VERSION : null, 'analyst' => (string)$nameSt->fetchColumn(), 'scope' => $scope,
+                      'talk' => talkAllowed($conn, (int)$auth['analyst_id'])];
     $data['key_kind'] = $auth['kind'];
     $data['scope'] = $scope;
     if ($auth['until'] !== null) $data['legacy_key_until'] = $auth['until'];

@@ -47,6 +47,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     document.getElementById('openSettings').addEventListener('click', () => chrome.runtime.openOptionsPage());
     document.getElementById('openHelp').addEventListener('click', () => chrome.tabs.create({ url: HELP_URL }));
     document.getElementById('openAbout').addEventListener('click', toggleAbout);
+    document.getElementById('openTalk').addEventListener('click', openTalk);
 
     // Every number, line and card title FreeITSM sent with a link opens it in a new tab.
     document.getElementById('content').addEventListener('click', (e) => {
@@ -122,6 +123,17 @@ function openInFreeITSM(path) {
     chrome.tabs.create({ url: POPUP.serverUrl + '/' + path.replace(/^\/+/, '') });
 }
 
+/**
+ * Talk: FreeITSM's own Talk page in a small window beside the browser - signed in as usual,
+ * with the microphone permission FreeITSM already has. The window outlives the popup, so a
+ * conversation (or hands-free) is not cut off when the popup closes. Offered only when
+ * FreeITSM says Talk is on for this person (about.talk).
+ */
+function openTalk() {
+    if (!POPUP.serverUrl) return;
+    chrome.windows.create({ url: POPUP.serverUrl + '/talk/', type: 'popup', width: 440, height: 720 });
+}
+
 /** About: this extension, the FreeITSM it talks to, who it is connected as and what it shows. */
 function toggleAbout() {
     const box = document.getElementById('about');
@@ -137,6 +149,7 @@ function toggleAbout() {
         ['Connected as', a.analyst || '-'],
         ['Connection', d.key_kind === 'personal' ? 'Your own (Connect)' : (d.key_kind === 'legacy' ? 'A shared key from Software settings' : '-')],
         ['Showing', scopes[a.scope || d.scope] || '-'],
+        ['Talk', a.talk ? 'On for you' : 'Not switched on for you'],
     ];
     box.innerHTML = '<dl>' + rows.map(r => '<dt>' + escapeHtml(r[0]) + '</dt><dd>' + escapeHtml(r[1]) + '</dd>').join('') + '</dl>';
     box.style.display = '';
@@ -169,6 +182,7 @@ function renderServerCards(cards) {
 /** Draws every Watchtower card into the popup from the stored dashboard data. */
 function renderDashboard(data) {
     POPUP.data = data;
+    document.getElementById('openTalk').style.display = data.about && data.about.talk ? '' : 'none';
     // An old shared key from Software -> Settings: FreeITSM says the last day it works.
     const legacyNote = data.legacy_key_until
         ? `<div class="legacy-note">This shared key stops working on ${escapeHtml(data.legacy_key_until)}. Open the settings and click Connect to use your own.</div>`

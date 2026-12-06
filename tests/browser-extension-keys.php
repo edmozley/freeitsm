@@ -135,6 +135,16 @@ try {
     ok('...no HTML in any text', !preg_match('/<\/?(strong|span|a|b)\b/i', $flat));
     ok('...links are paths, never another site', !preg_match('#"link":"(https?:|//|javascript:)#i', $flat));
     ok('the About panel: version, who, scope', !empty($r['json']['about']['freeitsm_version']) && ($r['json']['about']['analyst'] ?? '') === 'ZZ alice' && ($r['json']['about']['scope'] ?? '') === 'mine', $r['json']['about'] ?? null);
+    ok('...Talk icon not offered when Talk is not on for them', ($r['json']['about']['talk'] ?? null) === false);
+    $talkWas = extSetting($conn, 'talk_enabled');
+    try {
+        extSetSetting($conn, 'talk_enabled', '1');
+        $conn->exec("UPDATE analysts SET talk_access = 1 WHERE id = $alice");
+        ok('...offered once Talk is on for them', ($dash($key, '?scope=mine')['json']['about']['talk'] ?? null) === true);
+    } finally {
+        $conn->exec("UPDATE analysts SET talk_access = 0 WHERE id = $alice");
+        $setOrDelete('talk_enabled', $talkWas);
+    }
     $conn->prepare("INSERT INTO user_preferences (analyst_id, preference_key, preference_value) VALUES (?, 'interface_language', 'de')")->execute([$alice]);
     $de = $dash($key, '?scope=mine')['json']['ext_cards'] ?? [];
     $deT = array_column($de, null, 'id');
