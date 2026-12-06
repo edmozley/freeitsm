@@ -203,6 +203,28 @@ function searchScopeForAnalyst(PDO $conn, int $analystId, array $overrides = [])
     }
     $scope = array_merge($scope, $overrides);
 
+    // TRAP: a caller's company list NARROWS, never widens (hardening from the
+    // PR #537 review). Global Search passes every company the analyst may see;
+    // a later front door (REST, MCP) must not be able to pass more, or a NULL
+    // list meaning "every company", or include_default for an analyst without
+    // the Default company. Cut down to what the analyst can reach, here, where
+    // every scope is built.
+    if (function_exists('isMultiTenant') && isMultiTenant($conn)) {
+        $reach   = array_map('intval', getAccessibleTenantIds($conn, (int)$analystId));
+        $default = getDefaultTenantId($conn);
+        if (isset($scope['tenant_ids']) && is_array($scope['tenant_ids'])) {
+            $scope['tenant_ids'] = array_values(array_intersect(array_map('intval', $scope['tenant_ids']), $reach));
+            $scope['include_default'] = !empty($scope['include_default']) && in_array($default, $scope['tenant_ids'], true);
+        } elseif (empty($scope['tenant_id'])) {
+            // tenant_id null with no list would render as "no company filter at all".
+            $scope['tenant_ids'] = $reach;
+            $scope['include_default'] = !empty($scope['include_default']) && in_array($default, $reach, true);
+        } elseif ((int)$scope['tenant_id'] !== -1 && !in_array((int)$scope['tenant_id'], $reach, true)) {
+            $scope['tenant_id'] = -1;
+            $scope['include_default'] = false;
+        }
+    }
+
     /*
      * ⚠️ ATTACHED DOCUMENTS NEED MORE THAN THE ROW SAYS (discussion #76).
      *
@@ -350,6 +372,11 @@ function searchScopeToSql(array $scope, string $alias = 'sd'): array {
         $sql .= $scope['record_clause'][0];
         foreach ($scope['record_clause'][1] as $p) $params[] = $p;
     }
+    // TRAP: a scope WITHOUT record_clause (built by hand - a test, a script) judges
+    // no task, change, problem, contract or project at all, members-only projects
+    // included. Never search for a PERSON with a hand-built scope: always
+    // searchScopeForAnalyst() / searchScopeForAnalystAllCompanies(), which always
+    // add the clause (noted in the PR #537 review).
 
     if (empty($scope['include_internal'])) {
         $sql .= " AND $alias.is_internal = 0";

@@ -23,12 +23,16 @@ function check(string $label, $got, $want): void {
     echo "  FAIL $label\n         got:  " . var_export($got, true) . "\n         want: " . var_export($want, true) . "\n";
 }
 
-if (!isMultiTenant($conn)) { echo "SKIP: needs a multi-company install (the fixtures add two companies, so run once more)\n"; }
+// TRAP: isMultiTenant() is cached for the whole run, so it is asked only AFTER the
+// fixtures have added their two companies (below). Asked first, as it was, a
+// single-company install stayed "single company" for the whole run and the
+// cross-company checks failed falsely.
 
 $W = 'zzgsquartz';
 $f = [];
 try {
     $f = gsFixtures($conn, $W);
+    if (!isMultiTenant($conn)) { echo "SKIP: the fixtures could not make this a multi-company install\n"; }
     $full   = $f['analyst']['full'];
     $onlyA  = $f['analyst']['onlyA'];
     $member = $f['analyst']['member'];
@@ -74,7 +78,12 @@ try {
     check('document_clause_cannot_be_widened_by_the_caller', $finds($widened, SEARCH_SOURCE_DOCUMENT, $f['document']['B']), false);
     check('POSITIVE CONTROL: ...the A document is still found that way', $finds($widened, SEARCH_SOURCE_DOCUMENT, $f['document']['live']), true);
     $conn->prepare("UPDATE tasks SET tenant_id = ? WHERE id = ?")->execute([$f['tenant']['A'], $f['task']['B']]);
-    check('document_follows_its_parent_now: B task moved to A, onlyA finds its document', $finds(gsAllCompaniesScope($conn, $onlyA, ['tenant_ids' => [$f['tenant']['A'], $f['tenant']['B']]]), SEARCH_SOURCE_DOCUMENT, $f['document']['B']), true);
+    // The document is still company B's own (D12: its row keeps its company), so
+    // onlyA does not get it through a parent that moved to A - not even by naming
+    // B, which the scope builder now cuts back to A (PR #537 review). This check
+    // used to expect true, which only held because naming B widened the scope.
+    check('document_keeps_its_own_company: B task moved to A, onlyA still cannot get the B document', $finds(gsAllCompaniesScope($conn, $onlyA, ['tenant_ids' => [$f['tenant']['A'], $f['tenant']['B']]]), SEARCH_SOURCE_DOCUMENT, $f['document']['B']), false);
+    check('POSITIVE CONTROL: full still finds the B document through its moved parent', $finds($allMods, SEARCH_SOURCE_DOCUMENT, $f['document']['B']), true);
     $conn->prepare("UPDATE tasks SET tenant_id = ? WHERE id = ?")->execute([$f['tenant']['B'], $f['task']['B']]);
 
     echo "Knowledge access lists (the article's own list, in every search)\n";

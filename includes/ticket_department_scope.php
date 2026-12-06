@@ -109,11 +109,20 @@ function ticketScopeFilter(PDO $conn, int $analystId, string $alias = 't', bool 
  * one: tickets of those companies (NULL = the Default company's), and the
  * department rule as always.
  *
+ * TRAP: the list is cut down to the companies this analyst can reach, here -
+ * not left to the caller. A caller can narrow the list, never widen it
+ * (hardening from the PR #537 review; ticketTenantFilter() refuses an
+ * unreachable active company the same way).
+ *
  * @param int[] $companyIds  the companies; an empty list matches nothing
  * @param string $alias  the tickets table's alias; '' for the bare table name
  */
 function ticketScopeFilterForCompanies(PDO $conn, int $analystId, array $companyIds, string $alias = 't'): array
 {
+    if (isMultiTenant($conn)) {
+        $companyIds = array_values(array_intersect(array_map('intval', $companyIds),
+                                                   array_map('intval', getAccessibleTenantIds($conn, $analystId))));
+    }
     [$tSql, $tParams] = isMultiTenant($conn)
         ? tenantIdsFilter($conn, $companyIds, $alias === '' ? 'tenant_id' : "$alias.tenant_id")
         : ['', []];
