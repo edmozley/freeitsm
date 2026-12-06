@@ -40,15 +40,15 @@ function hit(string $url, string $sid, ?array $post = null) {
     return json_decode($r, true);
 }
 
-$dream = (int)$c->query("SELECT id FROM tenants WHERE name LIKE 'Dream Holidays%' LIMIT 1")->fetchColumn();
+[, $coTwo] = kvCompanies($c);
 
 $mk = function (string $title, ?int $tenant) use ($c) {
     $st = $c->prepare("INSERT INTO knowledge_articles (title, body, author_id, is_published, is_archived, created_datetime, modified_datetime, tenant_id, audience)
                        VALUES (?, ?, 1, 1, 0, UTC_TIMESTAMP(), UTC_TIMESTAMP(), ?, 'internal')");
-    $st->execute([$title, '<p>The Dream Holidays booking admin password is s3cr3t-lms.</p>', $tenant]);
+    $st->execute([$title, '<p>The Company Two booking admin password is s3cr3t-lms.</p>', $tenant]);
     return (int)$c->lastInsertId();
 };
-$owned  = $mk('ZZ-LMS-DREAM-ONLY', $dream);
+$owned  = $mk('ZZ-LMS-COTWO-ONLY', $coTwo);
 $shared = $mk('ZZ-LMS-SHARED',     null);
 echo "articles: company-owned=#$owned  shared=#$shared\n\n";
 
@@ -66,7 +66,7 @@ echo "\n=== the picker ===\n";
 $d = hit('api/lms/knowledge_articles.php', $sid);
 $titles = array_column($d['data'] ?? [], 'title');
 check('offers the shared article', in_array('ZZ-LMS-SHARED', $titles), implode(',', array_filter($titles, function($t){ return str_starts_with($t,'ZZ-LMS'); })));
-check('does NOT offer the company-owned one', !in_array('ZZ-LMS-DREAM-ONLY', $titles), 'LEAK in the picker');
+check('does NOT offer the company-owned one', !in_array('ZZ-LMS-COTWO-ONLY', $titles), 'LEAK in the picker');
 
 echo "\n=== posting the hidden id anyway (the real test) ===\n";
 $d = hit('api/lms/ai_author.php', $sid, ['mode' => 'lesson', 'article_id' => $owned]);

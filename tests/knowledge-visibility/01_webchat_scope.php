@@ -29,44 +29,43 @@ function ids(array $r): array {
 }
 
 // Two companies to play with.
-$edMozley = (int)$c->query("SELECT id FROM tenants WHERE name LIKE 'Ed Mozley%' LIMIT 1")->fetchColumn();
-$dream    = (int)$c->query("SELECT id FROM tenants WHERE name LIKE 'Dream Holidays%' LIMIT 1")->fetchColumn();
-echo "companies: Ed Mozley Ltd=#$edMozley  Dream Holidays=#$dream\n\n";
+[$coOne, $coTwo] = kvCompanies($c);
+echo "companies: Company One=#$coOne  Company Two=#$coTwo\n\n";
 
 // Borrow a real embedding so all three test articles are found by the vector path.
 $src = $c->query("SELECT embedding FROM knowledge_articles WHERE embedding IS NOT NULL AND LENGTH(embedding) > 0 LIMIT 1")->fetchColumn();
 
 $mk = function (string $title, string $body, ?int $tenant, string $audience) use ($c, $src) {
-    $st = $c->prepare("INSERT INTO knowledge_articles (title, body, is_published, is_archived, created_datetime, embedding, embedding_updated, tenant_id, audience)
-                       VALUES (?,?,1,0,UTC_TIMESTAMP(),?,UTC_TIMESTAMP(),?,?)");
+    $st = $c->prepare("INSERT INTO knowledge_articles (title, body, author_id, is_published, is_archived, created_datetime, embedding, embedding_updated, tenant_id, audience)
+                       VALUES (?,?,(SELECT MIN(id) FROM analysts),1,0,UTC_TIMESTAMP(),?,UTC_TIMESTAMP(),?,?)");
     $st->execute([$title, $body, $src, $tenant, $audience]);
     return (int)$c->lastInsertId();
 };
 
-$secret = $mk('ZZ-EDMOZLEY-VPN',   'The Ed Mozley Ltd VPN shared key is hunter2.', $edMozley, 'public');
-$theirs = $mk('ZZ-DREAM-BOOKING',  'How to change your Dream Holidays booking.',   $dream,    'public');
+$secret = $mk('ZZ-COONE-VPN',   'The Company One VPN shared key is hunter2.', $coOne, 'public');
+$theirs = $mk('ZZ-COTWO-BOOKING',  'How to change your Company Two booking.',   $coTwo,    'public');
 $shared = $mk('ZZ-SHARED-RESET',   'How to reset your password: click Forgot.',    null,      'public');
-$intern = $mk('ZZ-DREAM-INTERNAL', 'Dream Holidays admin console password is s3cr3t.', $dream, 'internal');
-echo "seeded: edMozley-public=#$secret  dream-public=#$theirs  shared=#$shared  dream-INTERNAL=#$intern\n\n";
+$intern = $mk('ZZ-COTWO-INTERNAL', 'Company Two admin console password is s3cr3t.', $coTwo, 'internal');
+echo "seeded: coOne-public=#$secret  cotwo-public=#$theirs  shared=#$shared  cotwo-INTERNAL=#$intern\n\n";
 
-// --- What a Dream Holidays website visitor may be told ---
-echo "=== anonymous visitor on the DREAM HOLIDAYS widget ===\n";
-$r = kbRetrieveArticles($c, 'ZZ', 50, $dream, Audience::PUBLIC);
+// --- What a Company Two website visitor may be told ---
+echo "=== anonymous visitor on the COMPANY TWO widget ===\n";
+$r = kbRetrieveArticles($c, 'ZZ', 50, $coTwo, Audience::PUBLIC);
 $got = ids($r);
-check('CANNOT see Ed Mozley Ltd\'s article', !in_array($secret, $got, true), 'LEAK: got #' . $secret);
-check('CAN see Dream Holidays\' own public article', in_array($theirs, $got, true));
+check('CANNOT see Company One\'s article', !in_array($secret, $got, true), 'LEAK: got #' . $secret);
+check('CAN see Company Two\' own public article', in_array($theirs, $got, true));
 check('CAN see the shared (tenant NULL) article', in_array($shared, $got, true));
-check('CANNOT see Dream Holidays\' own INTERNAL article', !in_array($intern, $got, true),
+check('CANNOT see Company Two\' own INTERNAL article', !in_array($intern, $got, true),
       'LEAK: internal article served to the public');
 $ctx = kbBuildContext($r['articles']);
 check('"hunter2" is not in the AI prompt', !str_contains($ctx, 'hunter2'));
 check('"s3cr3t" is not in the AI prompt', !str_contains($ctx, 's3cr3t'));
 
 // --- The mirror image ---
-echo "\n=== anonymous visitor on the ED MOZLEY widget ===\n";
-$r = kbRetrieveArticles($c, 'ZZ', 50, $edMozley, Audience::PUBLIC);
+echo "\n=== anonymous visitor on the COMPANY ONE widget ===\n";
+$r = kbRetrieveArticles($c, 'ZZ', 50, $coOne, Audience::PUBLIC);
 $got = ids($r);
-check('CANNOT see Dream Holidays\' article', !in_array($theirs, $got, true), 'LEAK: got #' . $theirs);
+check('CANNOT see Company Two\' article', !in_array($theirs, $got, true), 'LEAK: got #' . $theirs);
 check('CAN see its own article', in_array($secret, $got, true));
 check('CAN see the shared article', in_array($shared, $got, true));
 
@@ -80,15 +79,15 @@ check('sees ONLY shared articles', in_array($shared, $got, true) && !in_array($s
 // NOTE: tenantId=null means "no company context => shared only", so an analyst read
 // must still name the company it is looking at. A helper that scopes to "every
 // company this analyst can access" is step 6, not built yet.
-echo "\n=== Dream Holidays company, read at ANALYST level ===\n";
-$r = kbRetrieveArticles($c, 'ZZ', 50, $dream, Audience::INTERNAL);
+echo "\n=== Company Two company, read at ANALYST level ===\n";
+$r = kbRetrieveArticles($c, 'ZZ', 50, $coTwo, Audience::INTERNAL);
 $got = ids($r);
 check('the SAME internal article IS visible at analyst level', in_array($intern, $got, true),
       'the audience ladder is not letting analysts through');
 check('  (and its public sibling too)', in_array($theirs, $got, true));
 
-echo "\n=== Dream Holidays company, read at CUSTOMER level ===\n";
-$r = kbRetrieveArticles($c, 'ZZ', 50, $dream, Audience::CUSTOMER);
+echo "\n=== Company Two company, read at CUSTOMER level ===\n";
+$r = kbRetrieveArticles($c, 'ZZ', 50, $coTwo, Audience::CUSTOMER);
 $got = ids($r);
 check('a signed-in customer does NOT see the internal article', !in_array($intern, $got, true));
 check('but DOES see the public one', in_array($theirs, $got, true));

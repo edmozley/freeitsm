@@ -67,8 +67,8 @@ function series(PDO $conn, array $rule, array $task, int $openStatus): array {
     $rid = (int)$conn->lastInsertId();
     $rules[] = $rid;
 
-    $conn->prepare("INSERT INTO tasks (title, description, status_id, due_date, start_date, assigned_analyst_id, recurrence_id, created_datetime, updated_datetime)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, UTC_TIMESTAMP(), UTC_TIMESTAMP())")
+    $conn->prepare("INSERT INTO tasks (title, description, status_id, due_date, start_date, assigned_analyst_id, recurrence_id, created_by_id, created_datetime, updated_datetime)
+                    VALUES (?, ?, ?, ?, ?, ?, ?, (SELECT MIN(id) FROM analysts), UTC_TIMESTAMP(), UTC_TIMESTAMP())")
          ->execute([$task['title'], $task['description'] ?? null, $openStatus,
                     $task['due_date'] ?? null, $task['start_date'] ?? null,
                     $task['assigned_analyst_id'] ?? null, $rid]);
@@ -225,7 +225,7 @@ try {
 
     // ---- 6. A task with no rule is untouched -------------------------------
     echo "\nNegative control:\n";
-    $conn->prepare("INSERT INTO tasks (title, status_id, created_datetime, updated_datetime) VALUES ('ZZREC ordinary task', ?, UTC_TIMESTAMP(), UTC_TIMESTAMP())")
+    $conn->prepare("INSERT INTO tasks (title, status_id, created_by_id, created_datetime, updated_datetime) VALUES ('ZZREC ordinary task', ?, (SELECT MIN(id) FROM analysts), UTC_TIMESTAMP(), UTC_TIMESTAMP())")
          ->execute([$openStatus]);
     $plain = (int)$conn->lastInsertId(); $made[] = $plain;
     $before = (int)$conn->query("SELECT COUNT(*) FROM tasks")->fetchColumn();

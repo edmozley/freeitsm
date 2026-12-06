@@ -55,7 +55,7 @@ try {
     if (!$analyst) { exit("No analyst to test with.\n"); }
 
     // A parent of each kind we can create cheaply and roll back.
-    $conn->prepare("INSERT INTO contracts (title) VALUES ('ZZ doc-test contract')")->execute();
+    $conn->prepare("INSERT INTO contracts (contract_number, title) VALUES ('ZZ-DOCTEST', 'ZZ doc-test contract')")->execute();
     $contractId = (int) $conn->lastInsertId();
 
     $conn->prepare("INSERT INTO documents (kind, title, description, uploaded_by_id)
@@ -137,7 +137,7 @@ try {
     // document is invisible from that instant, but without a sweep it is never
     // collected and its file stays on disk for ever.
     echo "\nA deleted PARENT must not leave the document stranded\n";
-    $conn->prepare("INSERT INTO contracts (title) VALUES ('ZZ orphan-sweep')")->execute();
+    $conn->prepare("INSERT INTO contracts (contract_number, title) VALUES ('ZZ-ORPHAN', 'ZZ orphan-sweep')")->execute();
     $cid2 = (int) $conn->lastInsertId();
     $conn->prepare("INSERT INTO documents (kind,title,uploaded_by_id) VALUES ('link','ZZ orphan-sweep-doc',?)")
          ->execute([$analyst]);
