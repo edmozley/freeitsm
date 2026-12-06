@@ -430,11 +430,14 @@ function getWatchtowerData($conn, $analystId = 0, $scope = WT_SCOPE_ALL) {
 
     // -- Calendar --
 
+    // TRAP: an all-day event with no end date is ONE day, as the Calendar page draws it -
+    // not "still going". Read as open-ended, a one-off all-day event (a licence renewal on
+    // 11 March) was counted as today on every day after it, on Watchtower and the extension.
     $calTodayStmt = $conn->query(
         "SELECT id, title, start_datetime, end_datetime, all_day
          FROM calendar_events
          WHERE DATE(start_datetime) = {$todaySql}
-            OR (all_day = 1 AND DATE(start_datetime) <= {$todaySql} AND (DATE(end_datetime) >= {$todaySql} OR end_datetime IS NULL))
+            OR (all_day = 1 AND DATE(start_datetime) <= {$todaySql} AND DATE(COALESCE(end_datetime, start_datetime)) >= {$todaySql})
          ORDER BY all_day DESC, start_datetime
          LIMIT 10"
     );
