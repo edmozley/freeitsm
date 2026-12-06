@@ -90,6 +90,9 @@ $EXEMPT = [
     'api/table-views/use.php'              => 'marks your own saved view as used',
     'api/table-views/delete.php'           => 'deletes only views you own',
     'api/tickets/list_timezones.php'       => 'the list of world timezones - nothing to protect',
+    // Listed 2026-12-06 (failing since 6.0.0; spotted by @cloudcogsio in PR #537):
+    'api/talk/ask.php'                     => 'Talk is not a module: talkAllowed() lets in only analysts an administrator ticked (analysts.talk_access), and every tool it answers with checks module access and company itself (the same tools as MCP)',
+    'api/talk/live.php'                    => 'live voice for Talk: talkAllowed() as above on connect, beat and tool; tool calls go through the same module-checked tools',
 ];
 
 $pass = 0; $fail = 0;
