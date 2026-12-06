@@ -23,9 +23,9 @@ chrome.alarms.onAlarm.addListener((alarm) => {
 
 // Listen for settings changes
 chrome.storage.onChanged.addListener((changes, area) => {
-    if (area === 'sync' && (changes.pollInterval || changes.serverUrl || changes.apiKey)) {
+    if (area === 'sync' && (changes.pollInterval || changes.serverUrl || changes.apiKey || changes.scope)) {
         setupAlarm();
-        if (changes.serverUrl || changes.apiKey) {
+        if (changes.serverUrl || changes.apiKey || changes.scope) {
             fetchDashboard();
         }
     }
@@ -57,7 +57,7 @@ async function setupAlarm() {
  * Fetches get_dashboard_ext.php with the saved API key, stores the result (or the error) in chrome.storage.local for the popup, and sets the toolbar badge to the attention count or '!'.
  */
 async function fetchDashboard() {
-    const settings = await chrome.storage.sync.get(['serverUrl', 'apiKey']);
+    const settings = await chrome.storage.sync.get(['serverUrl', 'apiKey', 'scope']);
 
     if (!settings.serverUrl || !settings.apiKey) {
         await chrome.storage.local.set({
@@ -70,7 +70,9 @@ async function fetchDashboard() {
         return;
     }
 
-    const url = settings.serverUrl.replace(/\/+$/, '') + '/api/watchtower/get_dashboard_ext.php';
+    // Whose work (Mine / My teams / Everything). An older FreeITSM ignores the parameter.
+    const url = settings.serverUrl.replace(/\/+$/, '') + '/api/watchtower/get_dashboard_ext.php'
+        + (settings.scope ? '?scope=' + encodeURIComponent(settings.scope) : '');
 
     // Access to the server is granted on the options page (optional host permission). If an upgrade from
     // 1.0.0 did not carry the old blanket access over, pressing Save once in the settings grants it.
@@ -98,9 +100,11 @@ async function fetchDashboard() {
         });
 
         if (response.status === 401 || response.status === 403) {
+            // A FreeITSM from 6.1 on says why (an agent's key, a shared key past its date, not allowed).
+            const body = await response.json().catch(() => ({}));
             await chrome.storage.local.set({
                 dashboardData: null,
-                lastError: response.status === 401 ? 'API key missing.' : 'Invalid or revoked API key.',
+                lastError: body.error || (response.status === 401 ? 'API key missing.' : 'Invalid or revoked API key.'),
                 lastFetch: new Date().toISOString()
             });
             chrome.action.setBadgeText({ text: '!' });

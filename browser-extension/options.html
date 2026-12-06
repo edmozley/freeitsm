@@ -184,7 +184,22 @@
             </div>
 
             <div class="form-group">
-                <label for="apiKey">API Key</label>
+                <button class="btn btn-primary" id="connectBtn">Connect</button>
+                <div class="hint">Opens FreeITSM in a new tab: sign in if asked and click Allow. The extension then shows your own Watchtower summary - nothing to copy.</div>
+            </div>
+
+            <div class="form-group">
+                <label for="scope">Show</label>
+                <select id="scope">
+                    <option value="mine">Mine</option>
+                    <option value="team">My teams</option>
+                    <option value="all">Everything I can see</option>
+                </select>
+                <div class="hint">Whose work the summary and the badge count - the same choice as on the Watchtower page.</div>
+            </div>
+
+            <div class="form-group">
+                <label for="apiKey">Or paste a key</label>
                 <div class="api-key-field">
                     <input type="password" id="apiKey" placeholder="Paste your API key here">
                     <button class="toggle-visibility" id="toggleKey" title="Show/hide">
@@ -194,7 +209,7 @@
                         </svg>
                     </button>
                 </div>
-                <div class="hint">Generate an API key in FreeITSM under Software &gt; Settings &gt; API Keys.</div>
+                <div class="hint">Only if Connect does not work in this browser: make a key in FreeITSM under Preferences &gt; Browser extension, paste it here and click Save.</div>
             </div>
 
             <div class="form-group">

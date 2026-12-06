@@ -73,6 +73,9 @@ return [
         // Talk (voice assistant stage 2): on for this analyst - nobody until an admin ticks
         // them under System -> Talk. includes/talk.php.
         'talk_access'            => 'TINYINT(1) NOT NULL DEFAULT 0',
+        // May connect the browser extension, when System -> Browser extension allows only
+        // those an administrator ticks. includes/extension_keys.php.
+        'extension_access'       => 'TINYINT(1) NOT NULL DEFAULT 0',
         // Make this analyst change their password before they can do anything else.
         // Set on the seeded `admin` account, because admin/freeitsm was permanent:
         // there was no column like this and nothing anywhere forced, warned about or
@@ -4781,6 +4784,25 @@ return [
         'active'     => 'TINYINT(1) NULL DEFAULT 1',
         // Multi-tenancy: the company an ingest key belongs to (NULL = Default).
         'tenant_id'  => 'INT NULL',
+        // When an inventory agent / the browser extension last used the key. A key an agent
+        // has used never opens the extension dashboard. includes/extension_keys.php.
+        'agent_used_datetime'     => 'DATETIME NULL',
+        'extension_used_datetime' => 'DATETIME NULL',
+    ],
+
+    // The browser extension's personal keys (includes/extension_keys.php) - only the hash kept.
+    'extension_keys' => [
+        'id'                 => 'INT NOT NULL AUTO_INCREMENT',
+        'analyst_id'         => 'INT NOT NULL',
+        'key_hash'           => 'CHAR(64) NOT NULL',
+        'key_hint'           => 'VARCHAR(12) NULL',
+        'label'              => 'VARCHAR(100) NULL',
+        'created_datetime'   => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'last_used_datetime' => 'DATETIME NULL',
+        'active'             => 'TINYINT(1) NOT NULL DEFAULT 1',
+        // The per-minute limit, counted here: api_rate_limits has a foreign key to apikeys.
+        'rate_window'        => 'DATETIME NULL',
+        'rate_count'         => 'INT NOT NULL DEFAULT 0',
     ],
 
     'api_rate_limits' => [

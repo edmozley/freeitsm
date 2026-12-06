@@ -248,3 +248,15 @@ body {
 .not-configured .setup-btn:hover {
     background: #005a9e;
 }
+
+/* An old shared key's last day (FreeITSM 6.1+): yellow, above the cards. */
+.legacy-note {
+    margin: 8px 10px 0;
+    padding: 8px 10px;
+    border-radius: 6px;
+    background: #fff8e1;
+    border: 1px solid #ffe082;
+    color: #8a6d00;
+    font-size: 12px;
+    line-height: 1.45;
+}

@@ -77,6 +77,9 @@ return [
         'ai_title' => 'AI thinking',
         'ai_desc' => 'Whether each AI feature may use a model\'s extended thinking. Off is usually faster and no worse.',
         'ai_keywords' => 'ai reasoning thinking model tokens slow speed openrouter latency cost',
+        'browser_extension_title' => 'Browser extension',
+        'browser_extension_desc' => 'Who may connect the Watchtower browser extension, and every browser connected.',
+        'browser_extension_keywords' => 'browser extension chrome edge watchtower connect key toolbar popup badge',
         'ai_tools_title' => 'AI tools',
         'ai_tools_desc' => 'Which questions Talk and Warbot may answer through your AI provider. Sensitive ones - personal details, ticket text - start off.',
         'ai_tools_keywords' => 'ai tools talk warbot mcp provider privacy sensitive people details allow block',
@@ -831,6 +834,41 @@ return [
     // Service status on the self-service portal (#99)
     // System -> Help assistant (wiki Help-Assistant-Design).
     // System -> Talk (voice assistant stage 2, system/talk/index.php).
+    // System -> Browser extension (includes/extension_keys.php).
+    'browser_extension' => [
+        'heading'             => 'Browser extension',
+        'intro'               => 'The Watchtower browser extension shows each person their Watchtower summary in the browser toolbar. Each person connects it to their own account with Connect - choose who may.',
+        'policy_heading'      => 'Who may connect',
+        'policy_hint'         => 'A connected extension reads only what that person sees on the Watchtower page, and stops working as soon as they are deactivated, lose Watchtower or are no longer allowed.',
+        'policy_allowed'      => 'Only the people ticked below',
+        'policy_allowed_hint' => 'Nobody can connect until you tick them. The default, as an administrator used to hand out the keys.',
+        'policy_anyone'       => 'Anyone with Watchtower access',
+        'policy_anyone_hint'  => 'Everyone who can open Watchtower may connect their own browser.',
+        'policy_nobody'       => 'Nobody',
+        'policy_nobody_hint'  => 'The extension is switched off for this install, and every connected browser stops.',
+        'allowed_heading'     => 'Allowed',
+        'allowed_hint'        => 'Used when Who may connect is Only the people ticked below.',
+        'all'                 => 'All',
+        'none'                => 'None',
+        'filter'              => 'Filter by name',
+        'count'               => '{n} allowed',
+        'no_watchtower'       => 'No Watchtower access',
+        'saved'               => 'Saved.',
+        'save_failed'         => 'Could not save. Try again.',
+        'connected_heading'   => 'Connected browsers',
+        'connected_hint'      => 'Every browser connected to an account here. Remove one and it stops at its next refresh.',
+        'connected_none'      => 'No browser is connected yet.',
+        'col_who'             => 'Who',
+        'col_browser'         => 'Browser',
+        'col_connected'       => 'Connected',
+        'col_last_used'       => 'Last used',
+        'never'               => 'Never',
+        'remove'              => 'Remove',
+        'remove_confirm'      => 'Remove this connection? That browser stops showing Watchtower until its owner connects again.',
+        'legacy_title'        => '{n} shared keys from Software -> Settings are still used by the browser extension',
+        'legacy_body'         => 'They stop working with the extension on {date} (last used {last}). Allow the people who use it above, then ask them to click Connect in the extension settings. Inventory agents are not affected.',
+    ],
+
     // System -> AI tools (MCP expansion Wave 1).
     'ai_tools' => [
         'heading'          => 'AI tools',

@@ -336,7 +336,7 @@ return [
         'heading'     => 'API Keys',
         'label_input' => 'Label (optional)',
         'generate'    => 'Generate',
-        'intro_line1' => 'API keys authenticate requests to external APIs (software inventory, device manager, Watchtower extension).',
+        'intro_line1' => 'API keys authenticate the inventory agents (software inventory, device manager, system info). The Watchtower browser extension no longer uses them: each person connects their own - see System -> Browser extension.',
         'intro_line2' => 'Clients send the key in the {header} header. Each key is bound to the analyst who created it.',
         'banner_new'  => "New API key generated. Copy it now — it won't be shown in full again.",
         'banner_copy' => 'Copy to clipboard',

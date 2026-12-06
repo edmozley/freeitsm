@@ -796,6 +796,22 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
                 </p>
             </div>
 
+            <?php /* The browser extension's connections (includes/extension_keys.php): yours only. */ ?>
+            <div class="pref-section" id="extSection">
+                <h3 id="browser-extension"><?php echo htmlspecialchars(t('watchtower.extension.prefs_heading')); ?></h3>
+                <p class="pref-hint" style="margin:0 0 10px;color:var(--text-muted);font-size:var(--font-size-sm, 12px);"><?php echo htmlspecialchars(t('watchtower.extension.prefs_intro')); ?></p>
+                <div id="extList" style="font-size:var(--font-size-md, 13px);"></div>
+                <div id="extMakeRow" style="display:none;margin-top:10px;">
+                    <button type="button" class="btn btn-secondary" id="extMake"><?php echo htmlspecialchars(t('watchtower.extension.prefs_make')); ?></button>
+                    <span style="color:var(--text-muted);font-size:var(--font-size-sm, 12px);margin-left:8px;"><?php echo htmlspecialchars(t('watchtower.extension.prefs_make_hint')); ?></span>
+                </div>
+                <div id="extKeyShown" style="display:none;margin-top:10px;">
+                    <input type="text" readonly id="extKeyValue" aria-label="<?php echo htmlspecialchars(t('watchtower.extension.prefs_key_once')); ?>" style="width:100%;max-width:460px;padding:7px 10px;font-family:var(--font-mono, monospace);font-size:var(--font-size-md, 13px);border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);">
+                    <p style="margin:6px 0 0;color:var(--warning-text);font-size:var(--font-size-sm, 12px);"><?php echo htmlspecialchars(t('watchtower.extension.prefs_key_once')); ?></p>
+                </div>
+                <p id="extNotAllowed" style="display:none;margin-top:10px;color:var(--text-muted);font-size:var(--font-size-sm, 12px);"><?php echo htmlspecialchars(t('watchtower.extension.not_allowed')); ?></p>
+            </div>
+
             <?php /* The Changes list's Risk / Priority / Type / Status (Ed, 2026-11-20). */ ?>
             <div class="pref-section">
                 <h3 id="change-labels"><?php echo htmlspecialchars(t('change-management.list_labels.heading')); ?></h3>
@@ -2862,6 +2878,47 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
         })();
 
         document.addEventListener('DOMContentLoaded', loadSignatures);
+    </script>
+    <script>
+    /* Preferences -> Browser extension: my connections (api/watchtower/extension_keys.php). */
+    (function () {
+        const API = '../../api/watchtower/extension_keys.php';
+        const tx = (k, p) => t('watchtower.extension.' + k, p);
+        const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const when = v => { if (!v) return tx('prefs_never'); const d = window.parseUTCDate ? parseUTCDate(v) : null; return d && window.fmtDateTime ? fmtDateTime(d) : v; };
+        function apply(d) {
+            if (!d || !d.success) { document.getElementById('extSection').style.display = 'none'; return; }
+            const list = document.getElementById('extList');
+            list.innerHTML = d.keys.length ? d.keys.map(k => '<div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--border-soft);">'
+                + '<span style="flex:1;min-width:0;"><strong>' + esc(k.label) + '</strong> <span style="color:var(--text-faint);">…' + esc(k.hint || '') + '</span><br><span style="color:var(--text-muted);font-size:var(--font-size-sm, 12px);">'
+                + esc(tx('prefs_used', { connected: when(k.created), used: when(k.last_used) })) + '</span></span>'
+                + '<button type="button" class="btn btn-secondary" data-ext-revoke="' + k.id + '">' + esc(tx('prefs_remove')) + '</button></div>').join('')
+                : '<span style="color:var(--text-muted);">' + esc(tx('prefs_none')) + '</span>';
+            document.getElementById('extMakeRow').style.display = d.may_connect ? '' : 'none';
+            document.getElementById('extNotAllowed').style.display = d.may_connect ? 'none' : '';
+        }
+        async function post(body) {
+            const d = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
+            if (!d.success) { alert(d.error || ''); return null; }
+            apply(d);
+            return d;
+        }
+        document.getElementById('extList').addEventListener('click', async e => {
+            const b = e.target.closest('button[data-ext-revoke]'); if (!b) return;
+            if (!confirm(tx('prefs_remove_confirm'))) return;
+            b.disabled = true;
+            await post({ action: 'revoke', id: Number(b.dataset.extRevoke) });
+        });
+        document.getElementById('extMake').addEventListener('click', async () => {
+            const d = await post({ action: 'connect', label: 'Key made in Preferences' });
+            if (d && d.key) {
+                document.getElementById('extKeyValue').value = d.key;
+                document.getElementById('extKeyShown').style.display = '';
+                document.getElementById('extKeyValue').select();
+            }
+        });
+        fetch(API).then(r => r.json()).then(apply).catch(() => apply(null));
+    })();
     </script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>

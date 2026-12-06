@@ -7,12 +7,36 @@ document.addEventListener('DOMContentLoaded', async () => {
     const settings = await chrome.storage.sync.get({
         serverUrl: '',
         apiKey: '',
-        pollInterval: 5
+        pollInterval: 5,
+        scope: ''
     });
 
     document.getElementById('serverUrl').value = settings.serverUrl;
     document.getElementById('apiKey').value = settings.apiKey;
     document.getElementById('pollInterval').value = settings.pollInterval;
+    // New set-ups start on Mine; someone already using the extension keeps Everything, as before.
+    document.getElementById('scope').value = settings.scope || (settings.apiKey ? 'all' : 'mine');
+
+    // Connect: FreeITSM makes this person's own key and hands it back to connected.html.
+    document.getElementById('connectBtn').addEventListener('click', async () => {
+        const serverUrl = document.getElementById('serverUrl').value.trim().replace(/\/+$/, '');
+        if (!serverUrl) {
+            showStatus('Enter your FreeITSM address first.', 'error');
+            return;
+        }
+        // TRAP: the permission request must be the first await (it needs the click).
+        if (!await requestServerAccess(serverUrl)) {
+            showStatus('Enter a full address such as https://helpdesk.example.com, and choose Allow when the browser asks for access to it.', 'error');
+            return;
+        }
+        const state = randomState();
+        await chrome.storage.local.set({ pendingConnect: { state, serverUrl, scope: document.getElementById('scope').value, at: Date.now() } });
+        const browser = navigator.userAgent.includes('Edg/') ? 'Edge' : 'Chrome';
+        const url = serverUrl + '/watchtower/connect.php?return=' + encodeURIComponent(chrome.runtime.getURL('connected.html'))
+            + '&state=' + encodeURIComponent(state) + '&browser=' + encodeURIComponent(browser);
+        chrome.tabs.create({ url });
+        showStatus('Finish in the FreeITSM tab: click Allow.', 'testing');
+    });
 
     // Toggle API key visibility
     document.getElementById('toggleKey').addEventListener('click', () => {
@@ -41,7 +65,7 @@ document.addEventListener('DOMContentLoaded', async () => {
             return;
         }
 
-        await chrome.storage.sync.set({ serverUrl, apiKey, pollInterval });
+        await chrome.storage.sync.set({ serverUrl, apiKey, pollInterval, scope: document.getElementById('scope').value });
         showStatus('Settings saved.' + httpWarning(serverUrl), 'success');
     });
 
@@ -62,7 +86,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
         showStatus('Testing connection...', 'testing');
 
-        const url = serverUrl + '/api/watchtower/get_dashboard_ext.php';
+        const url = serverUrl + '/api/watchtower/get_dashboard_ext.php?scope=' + encodeURIComponent(document.getElementById('scope').value);
 
         try {
             const response = await fetch(url, {
@@ -76,7 +100,9 @@ document.addEventListener('DOMContentLoaded', async () => {
             }
 
             if (response.status === 403) {
-                showStatus('Failed: Invalid or revoked API key.', 'error');
+                // The server says why (an agent's key, an old shared key past its date, not allowed).
+                const body = await response.json().catch(() => ({}));
+                showStatus('Failed: ' + (body.error || 'Invalid or revoked API key.'), 'error');
                 return;
             }
 
@@ -123,6 +149,13 @@ async function requestServerAccess(serverUrl) {
     } catch (e) {
         return false;
     }
+}
+
+/** A random value the Connect round trip must bring back, so only the tab this page opened can connect. */
+function randomState() {
+    const b = new Uint8Array(24);
+    crypto.getRandomValues(b);
+    return Array.from(b, x => x.toString(16).padStart(2, '0')).join('');
 }
 
 /** Warning shown with the save message when the server address is plain http. */

@@ -68,6 +68,11 @@ try {
     exit;
 }
 
+// The browser extension (includes/extension_keys.php): an agent has used this key, so it never
+// opens the Watchtower summary - it sits on every PC. Never throws, never stops the report.
+require_once '../../../../includes/extension_keys.php';
+extStampAgentUse($conn, $authKey);
+
 // GH #217: an agent's report is refused while its module is switched off for the
 // install - the device is not recorded, and nothing is queued to arrive later.
 requireModuleOnJson($conn, 'assets');

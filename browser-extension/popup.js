@@ -108,7 +108,12 @@ function updateTimestamp(iso) {
 
 /** Draws every Watchtower card into the popup from the stored dashboard data. */
 function renderDashboard(data) {
+    // An old shared key from Software -> Settings: FreeITSM says the last day it works.
+    const legacy = data.legacy_key_until
+        ? `<div class="legacy-note">This shared key stops working on ${escapeHtml(data.legacy_key_until)}. Open the settings and click Connect to use your own.</div>`
+        : '';
     const html = `
+        ${legacy}
         <div class="cards">
             ${renderMorningChecks(data.morning_checks)}
             ${renderTickets(data.tickets)}
