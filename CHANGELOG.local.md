@@ -14,10 +14,6 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
-| 3392 | System            | Fix         | Import now on an Entra, LDAP or CardDAV source with thousands of people could show "Unexpected token '<' ... is not valid JSON": the import outlasted whatever waits in front of PHP, which sent its own error page. The server now answers at once and carries on, the page follows the run until it finishes, and a server error page is reported in words (#529). |
-| 3391 | System            | Improvement | Debug tool D010 now works out what each login page offers with the pages' own rules (it counted every enabled provider, so it said "provider buttons: YES" on an analyst login that showed none) and, per provider, says whether its button is on the analyst login and the portal and why not - a provider with a Company never shows on the analyst login - plus companies, the redirect URI, version, last change, assigned people, last sign-in and anything left behind by a deleted provider. |
-| 3390 | Workflow          | Fix         | An action box on the workflow canvas with no summary of its own showed its first value - "Assign ticket to team" read {{ticket.id}} - it now shows the chosen team, status or person, and never a bare merge code. |
-| 3389 | Tickets           | Fix         | Closing a ticket with a required form set to "warns on closing" and not submitted closed without asking, though the help says it asks - it now asks (Close anyway / Cancel), and a "blocks closing" form shows which forms to submit first, with View to open them. |
 
 
 
@@ -1170,6 +1166,15 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 | 317 | Tasks             | Fix         | **Drag-reorder drop indicator invisible in scrolling board columns.** The purple line that shows where a dragged card will land vanished whenever its column had enough cards to scroll. Cause: `.board-cards` is a `flex-direction:column` container and the `.drop-indicator` is an empty `<div>` &mdash; so its min-content height is 0, and when the column overflowed, flexbox's `flex-shrink` compressed the indicator to 0px (the cards resist because their text gives them a min-content height; the empty indicator does not). Fixed by adding `flex-shrink:0` to `.drop-indicator` (and to `.task-card` for good measure, so cards can never be squished either). `tasks.css` bumped to `?v=6`. |
 
 ## Published
+
+### 6.0.1 - 6 December 2026
+
+| ID   | Module            | Type        | Description |
+|------|-------------------|-------------|-------------|
+| 3392 | System            | Fix         | Import now on an Entra, LDAP or CardDAV source with thousands of people could show "Unexpected token '<' ... is not valid JSON": the import outlasted whatever waits in front of PHP, which sent its own error page. The server now answers at once and carries on, the page follows the run until it finishes, and a server error page is reported in words (#529). |
+| 3391 | System            | Improvement | Debug tool D010 now works out what each login page offers with the pages' own rules (it counted every enabled provider, so it said "provider buttons: YES" on an analyst login that showed none) and, per provider, says whether its button is on the analyst login and the portal and why not - a provider with a Company never shows on the analyst login - plus companies, the redirect URI, version, last change, assigned people, last sign-in and anything left behind by a deleted provider. |
+| 3390 | Workflow          | Fix         | An action box on the workflow canvas with no summary of its own showed its first value - "Assign ticket to team" read {{ticket.id}} - it now shows the chosen team, status or person, and never a bare merge code. |
+| 3389 | Tickets           | Fix         | Closing a ticket with a required form set to "warns on closing" and not submitted closed without asking, though the help says it asks - it now asks (Close anyway / Cancel), and a "blocks closing" form shows which forms to submit first, with View to open them. |
 
 ### 6.0.0 - 6 December 2026
 
