@@ -2302,6 +2302,9 @@ return [
             'monotonic_text'     => 'One line, the same tokens as ticket numbering: <code>AST-{#####}</code>, <code>{COMPANY}-LT-{####}</code>, <code>IT{YY}-{######}</code>. The number of # is the fewest digits, never a limit. Each company counts on its own unless you choose to count once across all of them.',
             'lifecycle_strong' => 'Numbers are never reused',
             'lifecycle_text'     => 'A tag ends up on a sticker, an invoice and a spreadsheet, so a number once given out is never given out again - not after the asset is deleted, and not if you move the counter. You can move it forward, never back. A tag can still be changed on the asset itself, and the change is in its history; the QR code keeps working, because it never contained the tag.',
+            // Discussion #521.
+            'bytype_strong'      => 'By asset type',
+            'bytype_text'        => 'Give each asset type a Tag code (Asset types: PC, SVR) and put {TYPE} in the format: {TYPE}{YY}{####} gives PC260001. Count each type on its own, and restart the count every year if you like (PC270001 in 2027). Types sharing a code share one run of numbers. With {TYPE} in the format, an asset with no type yet (Intune adds them untyped) waits for its tag and gets it as soon as its type is set.',
         ],
         'asset_labels' => [
             'nav'              => 'Physical asset labels &amp; QR customisation',
