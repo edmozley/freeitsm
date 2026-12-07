@@ -214,6 +214,17 @@ function mcpTools(): array
             ], 'required' => []],
             'module' => 'changes', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolUpcomingChanges',
         ],
+        // MCP expansion Wave 2 - Problems. Reads ProblemsService::summaryFor() / findFor() with the
+        // key's narrowed companies (unlike Warbot's known_errors, which is not company_safe);
+        // linked tickets follow the department rule and the AI rule.
+        'problem_summary' => [
+            'description' => 'One problem record in full: status, priority, whether it is a known error, who has it, its description, root cause and WORKAROUND, '
+                           . 'the linked tickets (open ones first), linked changes and the latest notes. Use it for "tell me about PRB-00012", "is there a workaround for the printer problem".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'problem' => ['type' => 'string', 'description' => 'The problem: PRB-00012, just 12, or words from its title.'],
+            ], 'required' => ['problem']],
+            'module' => 'problems', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolProblemSummary',
+        ],
         'project_dates' => [
             'description' => 'Project dates coming up across every project - stage ends, milestones and target finishes in the next N days - and milestones already missed. Use it for "is any project doing something big this week".',
             'schema' => ['type' => 'object', 'properties' => ['days' => ['type' => 'integer', 'description' => 'How far ahead (default 14, max 90).']], 'required' => []],
@@ -987,7 +998,7 @@ function mcpToolChangeSummary(PDO $conn, array $args, int $analystId, array $api
     // outsider text, as task descriptions are (includes/ai_untrusted.php).
     require_once __DIR__ . '/../ai_untrusted.php';
     foreach (['description_text' => 'Description', 'reason_text' => 'Reason for the change', 'rollback_text' => 'Rollback plan'] as $k => $label) {
-        if ($c[$k] !== '') { $out[] = ''; $out[] = $label . ':'; $out[] = aiUntrustedWrap(mb_substr($c[$k], 0, 1200)); }
+        if ($c[$k] !== '') { $out[] = ''; $out[] = $label . ':'; $out[] = aiUntrustedWrap(mb_substr($c[$k], 0, 1200), 'change'); }
     }
     if ($c['tickets']) {
         require_once __DIR__ . '/../ticket_sensitivity.php';
@@ -1038,6 +1049,76 @@ function mcpChangeLine(array $r): string
         $r['outage_start_datetime'] ? '; outage ' . mcpWindow($r['outage_start_datetime'], $r['outage_end_datetime']) : '',
         ($r['risk_level'] ? '; risk ' . $r['risk_level'] : '') . ($r['assignee'] ? '; ' . $r['assignee'] : ''));
 }
+/**
+ * MCP tool: one problem in full (ProblemsService::summaryFor). By number, or by words from its
+ * title - one match is read, several are listed so the person can say which.
+ *
+ * @param array $args  problem - untrusted
+ */
+function mcpToolProblemSummary(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../services/problems.php';
+    $reader = ['analyst_id' => $analystId, 'company_scope' => $apiKey['company_scope'] ?? null];
+    $ask = trim((string)($args['problem'] ?? ''));
+    if ($ask === '') return 'Which problem? Give its number, like PRB-00012, or words from its title.';
+    $id = ProblemsService::idFromReference($ask);
+    if ($id <= 0) {
+        $found = ProblemsService::findFor($conn, $reader, $ask);
+        if (!$found) return "No problem you can see has \"$ask\" in its title.";
+        if (count($found) > 1) {
+            $out = [count($found) . " problems match \"$ask\" - which one?"];
+            foreach ($found as $f) $out[] = sprintf('- %s "%s" - %s%s', $f['reference'], $f['title'], $f['status'] ?? '?', (int)$f['is_known_error'] ? ', known error' : '');
+            return implode("
+", $out);
+        }
+        $id = (int)$found[0]['id'];
+    }
+    $p = ProblemsService::summaryFor($conn, $reader, $id);
+    if (!$p) return 'There is no problem ' . ProblemsService::reference($id) . ' that you can see.';
+
+    $out = [sprintf('%s "%s" - %s%s%s.', $p['reference'], $p['title'], $p['status'] ?? 'no status', (int)$p['is_closed'] ? ' (closed)' : '', (int)$p['is_known_error'] ? ', KNOWN ERROR' : '')];
+    $out[] = 'Priority: ' . ($p['priority'] ?: 'none') . '. Assigned to ' . ($p['assignee'] ?: 'nobody') . '. Raised ' . date('j M Y', strtotime($p['created_datetime']))
+           . ($p['closed_datetime'] ? ', closed ' . date('j M Y', strtotime($p['closed_datetime'])) : '') . '.';
+    // Problem text is written by staff but often pasted from vendor notes or emails: cleaned and
+    // fenced as outsider text (includes/ai_untrusted.php). The workaround is the reason most
+    // people ask, so it comes first and is not cut short as much.
+    require_once __DIR__ . '/../ai_untrusted.php';
+    foreach (['workaround_text' => ['Workaround', 2000], 'root_cause_text' => ['Root cause', 1200], 'description_text' => ['Description', 1200]] as $k => [$label, $max]) {
+        if ($p[$k] !== '') { $out[] = ''; $out[] = $label . ':'; $out[] = aiUntrustedWrap(mb_substr($p[$k], 0, $max), 'problem'); }
+    }
+    if ($p['workaround_text'] === '') { $out[] = ''; $out[] = 'No workaround has been written down.'; }
+
+    $out[] = '';
+    if ($p['tickets']) {
+        require_once __DIR__ . '/../ticket_sensitivity.php';
+        $block = ticketAiConfidentialPolicy($conn) !== 'allow';
+        $open = count(array_filter($p['tickets'], fn($t) => !(int)$t['is_closed']));
+        $out[] = 'Linked tickets (' . $open . ' open):';
+        foreach ($p['tickets'] as $t) {
+            $subject = ($block && $t['sensitivity'] === 'confidential') ? 'Confidential ticket' : $t['subject'];
+            $out[] = '- ' . ($t['ticket_number'] ?: '#' . (int)$t['id']) . ' "' . $subject . '" - ' . ($t['status'] ?: '?');
+        }
+    }
+    $hidden = $p['ticket_count'] - count($p['tickets']);
+    if ($hidden > 0) $out[] = ($p['tickets'] ? 'And ' : '') . $hidden . ' linked ticket(s) you cannot see (another department or company).';
+    elseif (!$p['tickets']) $out[] = 'No tickets are linked.';
+
+    if ($p['changes']) {
+        $out[] = '';
+        $out[] = 'Linked changes: ' . implode('; ', array_map(fn($c) => $c['reference'] . ' "' . $c['title'] . '" (' . ($c['status'] ?: '?') . ')', $p['changes'])) . '.';
+    }
+    if ($p['notes']) {
+        $out[] = '';
+        $out[] = 'Latest notes:';
+        foreach ($p['notes'] as $n) {
+            $out[] = '- ' . date('j M Y', strtotime($n['created_datetime'])) . ', ' . ($n['author'] ?: 'someone') . ':';
+            $out[] = aiUntrustedWrap(mb_substr($n['text'], 0, 600), 'problem');
+        }
+    }
+    return implode("
+", $out);
+}
+
 /**
  * MCP tool: one Knowledge article, as plain text a model can walk someone through - headings on
  * their own lines, list items as "1." / "-" lines. Only an article this key / person may read
@@ -1168,7 +1249,7 @@ function mcpToolTaskSummary(PDO $conn, array $args, int $analystId, array $apiKe
         require_once __DIR__ . '/../ai_untrusted.php';
         $out[] = '';
         $out[] = 'Description:';
-        $out[] = aiUntrustedWrap(mb_substr($t['description_text'], 0, 1500));
+        $out[] = aiUntrustedWrap(mb_substr($t['description_text'], 0, 1500), 'task');
     }
     if ($t['subtasks']) {
         $done = count(array_filter($t['subtasks'], fn($s) => !empty($s['done'])));

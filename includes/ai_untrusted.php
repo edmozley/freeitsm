@@ -69,8 +69,12 @@ function aiUntrustedClean(string $text): array
     return [implode(' ', $parts), $taken];
 }
 
-/** aiUntrustedClean() and the markers, ready to go into a tool answer. */
-function aiUntrustedWrap(string $text): string
+/**
+ * aiUntrustedClean() and the markers, ready to go into a tool answer.
+ *
+ * @param string $record  what to open to see what was taken out: 'ticket' (default), 'task', 'change', 'problem'
+ */
+function aiUntrustedWrap(string $text, string $record = 'ticket'): string
 {
     [$clean, $taken] = aiUntrustedClean($text);
     $note = [];
@@ -78,7 +82,7 @@ function aiUntrustedWrap(string $text): string
     if ($taken['emails'])       $note[] = $taken['emails'] . ' email address(es)';
     if ($taken['instructions']) $note[] = $taken['instructions'] . ' sentence(s) that read like instructions to an AI';
     return AI_UNTRUSTED_OPEN . "\n" . trim($clean) . "\n" . AI_UNTRUSTED_CLOSE
-        . ($note ? "\n(Taken out for safety: " . implode(', ', $note) . '. Open the ticket in FreeITSM to see them.)' : '');
+        . ($note ? "\n(Taken out for safety: " . implode(', ', $note) . '. Open the ' . $record . ' in FreeITSM to see them.)' : '');
 }
 
 /* ── The reading limit and the record (defences 5 and 6) ─────────────────────────── */

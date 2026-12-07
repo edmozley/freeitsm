@@ -698,6 +698,121 @@ class ProblemsService
         return [(int)$row['id'], $row['name']];
     }
 
+    // ------------------------------------------------------------------
+    //  Reads for the AI tools (MCP expansion Wave 2 - problem_summary).
+    //  Each takes a reader ['analyst_id' => int, 'company_scope' => ?int[]]
+    //  and scopes itself: the reader's companies, narrowed by the key's,
+    //  never widened (readerCompanySql()). A NULL company is the Default one.
+    // ------------------------------------------------------------------
+
+    /** PRB-00012 for problem 12 - the same number createProblem() stores. */
+    public static function reference(int $id): string
+    {
+        return 'PRB-' . str_pad((string)$id, 5, '0', STR_PAD_LEFT);
+    }
+
+    /** A problem id from "12", "PRB-12", "prb-00012"; 0 when it is not one. */
+    public static function idFromReference(string $ref): int
+    {
+        return preg_match('/^\s*(?:prb-?)?0*(\d{1,9})\s*$/i', $ref, $m) ? (int)$m[1] : 0;
+    }
+
+    /**
+     * Problems the reader may see whose title contains the words - for "the printer problem".
+     *
+     * @return array rows: id, reference, title, status, is_closed, is_known_error (open ones first, newest first, up to 10)
+     */
+    public static function findFor(PDO $conn, array $reader, string $words): array
+    {
+        $words = trim($words);
+        if ($words === '') return [];
+        [$cSql, $cArgs] = readerCompanySql($conn, $reader, 'p.tenant_id');
+        $st = $conn->prepare("SELECT p.id, p.title, ps.name AS status, COALESCE(ps.is_closed, 0) AS is_closed, p.is_known_error
+                                FROM problems p LEFT JOIN problem_statuses ps ON ps.id = p.status_id
+                               WHERE p.title LIKE ? ESCAPE '\\\\'$cSql
+                            ORDER BY COALESCE(ps.is_closed, 0), p.id DESC LIMIT 10");
+        $st->execute(array_merge(['%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $words) . '%'], $cArgs));
+        $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($rows as &$r) $r['reference'] = self::reference((int)$r['id']);
+        return $rows;
+    }
+
+    /** May this reader read this problem? Its company, within the reader's (and key's) companies. */
+    public static function canRead(PDO $conn, array $reader, int $id): bool
+    {
+        if ($id <= 0) return false;
+        [$cSql, $cArgs] = readerCompanySql($conn, $reader, 'p.tenant_id');
+        $st = $conn->prepare("SELECT 1 FROM problems p WHERE p.id = ?$cSql");
+        $st->execute(array_merge([$id], $cArgs));
+        return (bool)$st->fetchColumn();
+    }
+
+    /**
+     * One problem in full, or null when the reader may not see it.
+     *
+     * @return ?array the problem's fields (names, not ids), 'description_text', 'root_cause_text',
+     *                'workaround_text' (plain text), 'tickets' (number, subject, status, is_closed,
+     *                sensitivity - the reader's departments and companies only, open first),
+     *                'ticket_count' (every linked ticket, so the AI can say "and 3 you cannot see"),
+     *                'changes' (reference, title, status - the reader's companies only),
+     *                'notes' (the newest three: who, when, plain text)
+     */
+    public static function summaryFor(PDO $conn, array $reader, int $id): ?array
+    {
+        if (!self::canRead($conn, $reader, $id)) return null;
+        $st = $conn->prepare("SELECT p.id, p.problem_number, p.title, p.description, p.root_cause, p.workaround, p.is_known_error,
+                                     ps.name AS status, COALESCE(ps.is_closed, 0) AS is_closed, pp.name AS priority,
+                                     a.full_name AS assignee, p.created_datetime, p.updated_datetime, p.closed_datetime
+                                FROM problems p
+                           LEFT JOIN problem_statuses ps ON ps.id = p.status_id
+                           LEFT JOIN problem_priorities pp ON pp.id = p.priority_id
+                           LEFT JOIN analysts a ON a.id = p.assigned_analyst_id
+                               WHERE p.id = ?");
+        $st->execute([$id]);
+        $p = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$p) return null;
+        $plain = fn($html) => trim(preg_replace('/[ \t]+/', ' ', html_entity_decode(strip_tags(str_replace(['<br>', '<br/>', '<br />', '</p>', '</li>'], "\n", (string)$html)), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+        $p['reference'] = $p['problem_number'] ?: self::reference($id);
+        $p['description_text'] = $plain($p['description']);
+        $p['root_cause_text'] = $plain($p['root_cause']);
+        $p['workaround_text'] = $plain($p['workaround']);
+        unset($p['description'], $p['root_cause'], $p['workaround']);
+
+        // Seeing a problem does not mean seeing every ticket on it: the department rule and
+        // the reader's companies apply to each ticket, as on the ticket list.
+        require_once __DIR__ . '/../ticket_department_scope.php';
+        require_once __DIR__ . '/../ticket_sensitivity.php';
+        [$dSql, $dArgs] = ticketDepartmentScopeSql($conn, (int)$reader['analyst_id'], 't');
+        [$tSql, $tArgs] = readerCompanySql($conn, $reader, 't.tenant_id');
+        $sens = ticketSensitivityReady($conn) ? 't.sensitivity' : "'normal'";
+        $tk = $conn->prepare("SELECT t.id, t.ticket_number, t.subject, ts.name AS status, COALESCE(ts.is_closed, 0) AS is_closed, $sens AS sensitivity
+                                FROM problem_tickets x JOIN tickets t ON t.id = x.ticket_id
+                           LEFT JOIN ticket_statuses ts ON ts.id = t.status_id
+                               WHERE x.problem_id = ? AND t.deleted_datetime IS NULL$dSql$tSql
+                            ORDER BY COALESCE(ts.is_closed, 0), t.created_datetime DESC LIMIT 25");
+        $tk->execute(array_merge([$id], $dArgs, $tArgs));
+        $p['tickets'] = $tk->fetchAll(PDO::FETCH_ASSOC);
+        $n = $conn->prepare("SELECT COUNT(*) FROM problem_tickets x JOIN tickets t ON t.id = x.ticket_id WHERE x.problem_id = ? AND t.deleted_datetime IS NULL");
+        $n->execute([$id]);
+        $p['ticket_count'] = (int)$n->fetchColumn();
+
+        [$cSql, $cArgs] = readerCompanySql($conn, $reader, 'c.tenant_id');
+        $ch = $conn->prepare("SELECT c.id, c.title, cs.name AS status
+                                FROM change_relations r JOIN changes c ON c.id = r.change_id
+                           LEFT JOIN change_statuses cs ON cs.id = c.status_id
+                               WHERE r.related_type = 'problem' AND r.related_id = ?$cSql
+                            ORDER BY c.id DESC LIMIT 10");
+        $ch->execute(array_merge([$id], $cArgs));
+        $p['changes'] = array_map(fn($r) => $r + ['reference' => 'CHG-' . str_pad((string)$r['id'], 4, '0', STR_PAD_LEFT)], $ch->fetchAll(PDO::FETCH_ASSOC));
+
+        $nt = $conn->prepare("SELECT a.full_name AS author, n.created_datetime, n.note
+                                FROM problem_notes n LEFT JOIN analysts a ON a.id = n.analyst_id
+                               WHERE n.problem_id = ? ORDER BY n.created_datetime DESC, n.id DESC LIMIT 3");
+        $nt->execute([$id]);
+        $p['notes'] = array_map(fn($r) => ['author' => $r['author'], 'created_datetime' => $r['created_datetime'], 'text' => $plain($r['note'])], $nt->fetchAll(PDO::FETCH_ASSOC));
+        return $p;
+    }
+
     /** Validate an analyst id (active); returns full_name. */
     private static function resolveAnalyst(PDO $conn, int $analystId): string
     {
