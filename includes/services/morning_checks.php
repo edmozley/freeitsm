@@ -641,4 +641,63 @@ class MorningChecksService
         }
         return $totalUpdated;
     }
+
+    /**
+     * Results over the last $days days, per check, worst first - for the AI tool
+     * morning_check_history ("which checks keep going amber?"). A check counts as "not clear"
+     * on a day whose status is not the FIRST status in Morning Checks -> Settings' order
+     * (Green on a new install): the statuses are an install's own, so their names are not
+     * guessed at. Only active checks.
+     *
+     * TRAP: the tables are morningChecks_Results / _Checks / _Statuses in this exact case. On
+     * Linux, MySQL and MariaDB table names are case-sensitive: morningchecks_results is a
+     * table that does not exist (the War Room tool had it so until it was fixed after 6.1.0).
+     *
+     * @param int    $days   1-90
+     * @param string $check  part of a check name; '' = every check
+     * @return array{clear: ?string, days: int, checks: array} checks rows: id, name, recorded
+     *               (days with a result), not_clear (days not clear), by_status [label => n],
+     *               last_not_clear ['date', 'status', 'notes'] or null
+     */
+    public static function historyFor(PDO $conn, int $days = 7, string $check = ''): array
+    {
+        $days = max(1, min(90, $days));
+        $order = $conn->query("SELECT StatusID, Label FROM morningChecks_Statuses WHERE IsActive = 1 ORDER BY SortOrder, StatusID")->fetchAll(PDO::FETCH_ASSOC);
+        $clear = $order[0] ?? null;
+        $rank = array_flip(array_column($order, 'Label'));   // by_status in Settings' order, clear first
+        $from = date('Y-m-d', strtotime('-' . ($days - 1) . ' days'));
+        $sql = "SELECT c.CheckID, c.CheckName, DATE(r.CheckDate) AS d, r.StatusID, COALESCE(st.Label, r.Status) AS label, r.Notes
+                  FROM morningChecks_Checks c
+                  LEFT JOIN morningChecks_Results r ON r.CheckID = c.CheckID AND r.CheckDate >= ?
+                  LEFT JOIN morningChecks_Statuses st ON st.StatusID = r.StatusID
+                 WHERE c.IsActive = 1";
+        $args = [$from . ' 00:00:00'];
+        if (trim($check) !== '') {
+            $sql .= " AND c.CheckName LIKE ?";
+            $args[] = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim($check)) . '%';
+        }
+        $st = $conn->prepare($sql . " ORDER BY c.SortOrder, c.CheckName, r.CheckDate");
+        $st->execute($args);
+        $checks = [];
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            $id = (int)$r['CheckID'];
+            $checks[$id] ??= ['id' => $id, 'name' => $r['CheckName'], 'recorded' => 0, 'not_clear' => 0, 'by_status' => [], 'last_not_clear' => null];
+            if ($r['d'] === null) continue;   // no result in the window
+            $c = &$checks[$id];
+            $c['recorded']++;
+            $label = (string)($r['label'] ?: '?');
+            $c['by_status'][$label] = ($c['by_status'][$label] ?? 0) + 1;
+            $isClear = $clear !== null && (int)$r['StatusID'] === (int)$clear['StatusID'];
+            if (!$isClear) {
+                $c['not_clear']++;
+                $c['last_not_clear'] = ['date' => $r['d'], 'status' => $label, 'notes' => trim((string)$r['Notes'])];
+            }
+            unset($c);
+        }
+        foreach ($checks as &$c) uksort($c['by_status'], fn($x, $y) => [$rank[$x] ?? 99, $x] <=> [$rank[$y] ?? 99, $y]);
+        unset($c);
+        $checks = array_values($checks);
+        usort($checks, fn($a, $b) => [$b['not_clear'], $a['name']] <=> [$a['not_clear'], $b['name']]);
+        return ['clear' => $clear['Label'] ?? null, 'days' => $days, 'checks' => $checks];
+    }
 }

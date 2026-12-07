@@ -655,4 +655,35 @@ class ServiceUptime
         $d = intdiv($h, 24); $h = $h % 24;
         return $h ? "{$d}d {$h}h" : "{$d}d";
     }
+
+    /**
+     * Every active service's history over the last $days days (or the services whose name
+     * contains $service), worst first: uptime and downtime from summaryFor(), and the
+     * incidents that touched it from incidentsFor() - one calculation, shared with the
+     * Service Status page, the portal and the AI tool status_history.
+     *
+     * @param int    $days     1-365
+     * @param string $service  part of a service name; '' = every active service
+     * @return array rows: id, name, summary (summaryFor()'s), incidents (incidentsFor()'s, newest first)
+     */
+    public static function historyAll(PDO $conn, int $days, string $service = ''): array
+    {
+        $days = max(1, min(365, $days));
+        $sql = "SELECT id, name FROM status_services WHERE is_active = 1";
+        $args = [];
+        if (trim($service) !== '') {
+            $sql .= " AND name LIKE ?";
+            $args[] = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim($service)) . '%';
+        }
+        $st = $conn->prepare($sql . " ORDER BY COALESCE(display_order, 0), name");
+        $st->execute($args);
+        $out = [];
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $s) {
+            $out[] = ['id' => (int)$s['id'], 'name' => $s['name'],
+                      'summary' => self::summaryFor($conn, (int)$s['id'], $days),
+                      'incidents' => self::incidentsFor($conn, (int)$s['id'], $days)];
+        }
+        usort($out, fn($a, $b) => [$a['summary']['uptime_percent'], -count($a['incidents'])] <=> [$b['summary']['uptime_percent'], -count($b['incidents'])]);
+        return $out;
+    }
 }

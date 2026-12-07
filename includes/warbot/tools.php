@@ -887,11 +887,14 @@ function warbotToolMorningChecks(PDO $conn, array $args, int $analystId): string
     // lookup table in the schema uses) produced an outright SQL error, which is
     // the LUCKY version of this mistake: the CMDB one returned no rows and would
     // have lied quietly forever.
+    // TRAP: and the TABLE names are mixed case too - morningChecks_Results. On Linux MySQL /
+    // MariaDB table names are case-sensitive, so the lower-case spelling this once had worked
+    // on Windows and failed on Docker and Linux installs (fixed after 6.1.0).
     $stmt = $conn->prepare(
         "SELECT c.CheckName, r.Status, r.Notes, st.Label AS state
-           FROM morningchecks_results r
-           LEFT JOIN morningchecks_checks   c  ON c.CheckID  = r.CheckID
-           LEFT JOIN morningchecks_statuses st ON st.StatusID = r.StatusID
+           FROM morningChecks_Results r
+           LEFT JOIN morningChecks_Checks   c  ON c.CheckID  = r.CheckID
+           LEFT JOIN morningChecks_Statuses st ON st.StatusID = r.StatusID
           WHERE DATE(r.CheckDate) = :d
           ORDER BY c.SortOrder, c.CheckName"
     );

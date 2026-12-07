@@ -278,6 +278,26 @@ function mcpTools(): array
             ], 'required' => []],
             'module' => 'assets', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolWarrantyExpiring',
         ],
+        // MCP expansion Wave 2 - trends, not just today. Install-wide data, like morning_checks and
+        // service_status. MorningChecksService::historyFor(), ServiceUptime::historyAll().
+        'morning_check_history' => [
+            'description' => 'Morning check results over the last N days, per check, worst first: how many days each was not clear, its results by status, and the last time it was not clear with the note. '
+                           . 'Use it for "which checks keep failing", "how has the backup check done this month". For one day use morning_checks.',
+            'schema' => ['type' => 'object', 'properties' => [
+                'days'  => ['type' => 'integer', 'description' => 'How far back (default 7, max 90).'],
+                'check' => ['type' => 'string', 'description' => 'Part of a check name, to look at one; leave out for all.'],
+            ], 'required' => []],
+            'module' => 'morning-checks', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolMorningCheckHistory',
+        ],
+        'status_history' => [
+            'description' => 'Service Status history over the last N days: each service\'s uptime and downtime and the incidents that touched it, worst first - the same figures as the Service Status page. '
+                           . 'Use it for "how reliable was email this month", "which services had outages this quarter". For right now use service_status.',
+            'schema' => ['type' => 'object', 'properties' => [
+                'days'    => ['type' => 'integer', 'description' => 'How far back (default 30, max 365).'],
+                'service' => ['type' => 'string', 'description' => 'Part of a service name, to look at one; leave out for all.'],
+            ], 'required' => []],
+            'module' => 'service-status', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolStatusHistory',
+        ],
         'project_dates' => [
             'description' => 'Project dates coming up across every project - stage ends, milestones and target finishes in the next N days - and milestones already missed. Use it for "is any project doing something big this week".',
             'schema' => ['type' => 'object', 'properties' => ['days' => ['type' => 'integer', 'description' => 'How far ahead (default 14, max 90).']], 'required' => []],
@@ -1394,6 +1414,56 @@ function mcpToolWarrantyExpiring(PDO $conn, array $args, int $analystId, array $
     foreach ($rows as $r) {
         $ends = array_filter([$r['warranty_due'] ? 'warranty ends ' . $d($r['warranty_expiry']) : null, $r['lease_due'] ? 'LEASE ends ' . $d($r['lease_expiry']) . ' (to hand back)' : null]);
         $out[] = sprintf('- %s%s [%s] - %s; %s', $r['hostname'] ?: '(no hostname)', $r['asset_tag'] ? ' tag ' . $r['asset_tag'] : '', $r['type'] ?: '?', implode(', ', $ends), $r['holder'] ? 'held by ' . $r['holder'] : 'not assigned');
+    }
+    return implode("\n", $out);
+}
+
+/**
+ * MCP tool: morning checks over a period (MorningChecksService::historyFor).
+ *
+ * @param array $args  days (1-90, default 7), check (part of a name) - untrusted
+ */
+function mcpToolMorningCheckHistory(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../services/morning_checks.php';
+    $h = MorningChecksService::historyFor($conn, (int)($args['days'] ?? 7), (string)($args['check'] ?? ''));
+    $span = 'the last ' . $h['days'] . ' day' . ($h['days'] === 1 ? '' : 's');
+    if (!$h['checks']) return trim((string)($args['check'] ?? '')) !== '' ? 'No active morning check has that in its name.' : 'There are no active morning checks.';
+    $bad = array_filter($h['checks'], fn($c) => $c['not_clear'] > 0);
+    $out = [count($h['checks']) . " check(s) over $span; " . count($bad) . (count($bad) === 1 ? ' was' : ' were') . ' not ' . ($h['clear'] ?: 'clear') . ' at least once.'];
+    require_once __DIR__ . '/../ai_untrusted.php';
+    foreach ($h['checks'] as $c) {
+        if (!$c['recorded']) { $out[] = '- ' . $c['name'] . ': nothing recorded'; continue; }
+        $counts = implode(', ', array_map(fn($k, $v) => "$k $v", array_keys($c['by_status']), $c['by_status']));
+        $line = sprintf('- %s: %s (recorded on %d day%s)', $c['name'], $counts, $c['recorded'], $c['recorded'] === 1 ? '' : 's');
+        if ($c['last_not_clear']) $line .= '; last not clear ' . date('j M', strtotime($c['last_not_clear']['date'])) . ' (' . $c['last_not_clear']['status'] . ')';
+        $out[] = $line;
+        if ($c['last_not_clear'] && $c['last_not_clear']['notes'] !== '') $out[] = aiUntrustedWrap(mb_substr($c['last_not_clear']['notes'], 0, 300), 'check');
+    }
+    return implode("\n", $out);
+}
+
+/**
+ * MCP tool: Service Status over a period (ServiceUptime::historyAll - the page's own figures).
+ *
+ * @param array $args  days (1-365, default 30), service (part of a name) - untrusted
+ */
+function mcpToolStatusHistory(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../services/service_uptime.php';
+    $days = max(1, min(365, (int)($args['days'] ?? 30)));
+    $rows = ServiceUptime::historyAll($conn, $days, (string)($args['service'] ?? ''));
+    if (!$rows) return trim((string)($args['service'] ?? '')) !== '' ? 'No active service has that in its name.' : 'There are no services on Service Status.';
+    $out = ["Service history over the last $days day" . ($days === 1 ? '' : 's') . ':'];
+    foreach ($rows as $s) {
+        $sum = $s['summary'];
+        $out[] = sprintf('- %s: %s%% up%s, %d incident(s)', $s['name'], rtrim(rtrim(number_format($sum['uptime_percent'], 3), '0'), '.'),
+            $sum['downtime_seconds'] ? ', down ' . ServiceUptime::humanDuration((int)$sum['downtime_seconds']) : '', count($s['incidents']));
+        foreach (array_slice($s['incidents'], 0, 5) as $i) {
+            $out[] = sprintf('    %s "%s" - %s, %s%s', date('j M', strtotime($i['started'] . ' UTC')), $i['title'], $i['impact'],
+                $i['ongoing'] ? 'still going' : 'lasted ' . ServiceUptime::humanDuration((int)$i['seconds']), $i['counts'] ? '' : ' (not counted as downtime)');
+        }
+        if (count($s['incidents']) > 5) $out[] = '    and ' . (count($s['incidents']) - 5) . ' more';
     }
     return implode("\n", $out);
 }
