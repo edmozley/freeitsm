@@ -730,7 +730,8 @@ $translationNamespaces = ['common', 'software'];
             drilldownRows = res.rows || [];
 
             if (drilldownRows.length === 0) {
-                body.innerHTML = '<p style="color:var(--text-faint,#999);">' + window.t('software.dashboard.no_records') + '</p>';
+                // Machines in companies the reader may not see are counted, never named.
+                body.innerHTML = '<p style="color:var(--text-faint,#999);">' + escapeHtml(res.hidden ? window.t('software.inventory.hidden_only', { count: res.hidden }) : window.t('software.dashboard.no_records')) + '</p>';
                 toolbar.style.display = 'none';
                 return;
             }
@@ -746,7 +747,8 @@ $translationNamespaces = ['common', 'software'];
                 html += '</tbody></table>';
                 body.innerHTML = html;
             } else {
-                document.getElementById('drilldownCount').textContent = window.t(drilldownRows.length !== 1 ? 'software.dashboard.count_machines' : 'software.dashboard.count_machine', { count: drilldownRows.length });
+                document.getElementById('drilldownCount').textContent = window.t(drilldownRows.length !== 1 ? 'software.dashboard.count_machines' : 'software.dashboard.count_machine', { count: drilldownRows.length })
+                    + (res.hidden ? ' · ' + window.t('software.inventory.hidden_machines', { count: res.hidden }) : '');
                 let html = '<table class="drilldown-table"><thead><tr><th>' + window.t('software.dashboard.col_hostname') + '</th><th>' + window.t('software.dashboard.col_version') + '</th><th>' + window.t('software.dashboard.col_install_date') + '</th><th>' + window.t('software.dashboard.col_last_seen') + '</th></tr></thead><tbody>';
                 drilldownRows.forEach(r => {
                     html += `<tr><td>${escapeHtml(r.hostname)}</td><td>${escapeHtml(r.display_version || '')}</td><td>${escapeHtml(r.install_date || '')}</td><td>${escapeHtml(r.last_seen || '')}</td></tr>`;

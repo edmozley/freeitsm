@@ -17,7 +17,7 @@ require __DIR__ . '/_top.php';
             <p>One page where you ask FreeITSM about anything you look after - by voice or by typing - and get a short spoken-style answer.</p>
         </div>
     </div>
-    <p><em>"What is in my queue?"</em>, <em>"Is anything about to breach?"</em>, <em>"Tell me about ticket 1234"</em>, <em>"What is waiting for my approval?"</em>, <em>"Which projects are off track?"</em>, <em>"Who is on call?"</em> Talk looks the answer up with the same tools the MCP server offers, <strong>as the person asking</strong>: only what they can open, in their companies and departments.</p>
+    <p><em>"What is in my queue?"</em>, <em>"Is anything about to breach?"</em>, <em>"Tell me about ticket 1234"</em>, <em>"What is waiting for my approval?"</em>, <em>"Which projects are off track?"</em>, <em>"Who is on call?"</em>, <em>"What is due this week?"</em>, <em>"How many Visio licences are left?"</em> Talk looks the answer up with the same tools the MCP server offers, <strong>as the person asking</strong>: only what they can open, in their companies and departments.</p>
     <div class="help-cards cols-3">
         <div class="help-card"><strong>Read-only</strong><span>It cannot change, assign, approve or close anything - it tells you where to do that.</span></div>
         <div class="help-card"><strong>Hands-free</strong><span>Tick <em>Read answers aloud</em> and <em>Hands-free</em>, and it listens again after each answer - for the car.</span></div>
@@ -35,6 +35,7 @@ require __DIR__ . '/_top.php';
     </div>
     <ul>
         <li><strong>To your AI provider:</strong> each question, and what FreeITSM finds to answer it - ticket subjects and owners, and the text of a ticket someone asks about. Confidential tickets are never sent (unless Tickets -&gt; Settings allows it).</li>
+        <li><strong>Which answers may go at all</strong> is yours to choose on <a href="ai-tools.php">System -&gt; AI tools</a>: untick a tool and Talk cannot use it. Tools that carry personal details (who someone is, starters and leavers) start unticked.</li>
         <li><strong>To Google or Microsoft (Speak button only):</strong> Chrome and Edge turn speech into text on their servers. Switch <em>Offer the Speak button</em> off for typing only. Answers are read aloud by the browser itself.</li>
     </ul>
 </div>

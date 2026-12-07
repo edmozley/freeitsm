@@ -179,7 +179,109 @@ function mcpTools(): array
             'schema' => ['type' => 'object', 'properties' => ['days' => ['type' => 'integer', 'description' => 'How far ahead (default 14, max 90).']], 'required' => []],
             'module' => 'projects', 'company_safe' => true, 'capability' => null, 'handler' => 'mcpToolProjectDates',
         ],
+        // MCP expansion Wave 1 - Tasks (wiki MCP-Expansion-Design). Each handler asks
+        // TasksService, the same reads the Tasks screens use; this file only shapes words.
+        'my_tasks' => [
+            'description' => 'The open tasks the person is working on - assigned to them or where they are a collaborator - soonest due first, with status, priority and due date. '
+                           . 'Use it for "what tasks have I got", "what am I working on", "what is on my plate".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'include_team' => ['type' => 'boolean', 'description' => 'Also tasks assigned to the person\'s teams (default false).'],
+                'limit'        => ['type' => 'integer', 'description' => 'How many to list (default 10, max 30); the count covers them all.'],
+            ], 'required' => []],
+            'module' => 'tasks', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolMyTasks',
+        ],
+        'tasks_due' => [
+            'description' => 'Open tasks that are overdue or due soon - the person\'s own, their teams\', or every task they may see. '
+                           . 'Use it for "what tasks are overdue", "what is due this week", "is my team behind".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'days' => ['type' => 'integer', 'description' => 'Due within this many days from today, overdue included (default 7, max 90). 0 = overdue and due today only.'],
+                'who'  => ['type' => 'string', 'enum' => ['mine', 'team', 'any'], 'description' => 'Whose tasks: mine (default), team, or any task the person may see.'],
+            ], 'required' => []],
+            'module' => 'tasks', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolTasksDue',
+        ],
+        'task_summary' => [
+            'description' => 'One task in full: status, priority, dates, who it is assigned to, its description, subtasks done and outstanding, collaborators, project and stage, and its latest history. '
+                           . 'Use it for "tell me about task 512" (find its number with my_tasks or tasks_due first if the person names it by title).',
+            'schema' => ['type' => 'object', 'properties' => [
+                'task' => ['type' => 'integer', 'description' => 'The task number.'],
+            ], 'required' => ['task']],
+            'module' => 'tasks', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolTaskSummary',
+        ],
+        // MCP expansion Wave 1 - People. SENSITIVE: personal data. An MCP key needs its own
+        // tick (key_tick, mcp.people_details - decided with Ed 2026-12-06); Talk starts without
+        // it (includes/ai_tool_doors.php). Reads personDetail() - the People page's own read.
+        'person_summary' => [
+            'description' => 'One person: job title, department, company, manager, email and phone, and what they have - open tickets, assets, licences, courses, access and projects. '
+                           . 'Use it for "who is Jane Smith", "what does Sam have", "who is her manager". Give a name, email address, username or employee ID.',
+            'schema' => ['type' => 'object', 'properties' => [
+                'person' => ['type' => 'string', 'description' => 'The person as it was said - a name, an email address, a username or an employee ID.'],
+            ], 'required' => ['person']],
+            'module' => 'people', 'company_safe' => false, 'analyst_scoped' => true, 'capability' => null,
+            'sensitive' => true, 'key_tick' => 'people_details', 'handler' => 'mcpToolPersonSummary',
+        ],
+        // MCP expansion Wave 1 - Software. Licences are install-wide (names nobody), so
+        // licence_status suits any key; who_uses names people and machines as the analyst
+        // sees them, so it is analyst_scoped like person_summary.
+        'licence_status' => [
+            'description' => 'Software licences: seats used and free, any over their quantity, and renewal dates - optionally for one application or publisher, or only those renewing soon. '
+                           . 'Use it for "how many Visio licences are left", "which licences renew this quarter", "are we over on anything".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'app'             => ['type' => 'string', 'description' => 'Only licences for this application or publisher (words from its name).'],
+                'renewing_within' => ['type' => 'integer', 'description' => 'Only licences renewing within this many days (max 730).'],
+                'over_only'       => ['type' => 'boolean', 'description' => 'Only licences with more seats given out than bought.'],
+            ], 'required' => []],
+            'module' => 'software', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolLicenceStatus',
+        ],
+        'who_uses' => [
+            'description' => 'Who uses an application: the people and devices holding its licence seats, and the machines it is installed on (as the inventory reports them). '
+                           . 'Use it for "who has Visio", "which machines have Chrome 119", "who is using our Adobe seats".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'app'     => ['type' => 'string', 'description' => 'The application, as the person said it (words from its name).'],
+                'version' => ['type' => 'string', 'description' => 'Only machines with this version.'],
+            ], 'required' => ['app']],
+            'module' => 'software', 'company_safe' => false, 'analyst_scoped' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolWhoUses',
+        ],
+        // MCP expansion Wave 1 - Starters & leavers. Joining, moving and LEAVING are HR facts
+        // about named people, so both tools are sensitive and need the people_details tick,
+        // like person_summary. They read StartersService::listCasesFor() / getCase().
+        'starters_upcoming' => [
+            'description' => 'Open starter, mover and leaver cases due within the next N days (overdue ones included): who, which company, the date, how many steps are done, and who owns the case. '
+                           . 'Use it for "who starts on Monday", "who is leaving this month", "are we ready for the new starters".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'days' => ['type' => 'integer', 'description' => 'How far ahead (default 14, max 90).'],
+                'kind' => ['type' => 'string', 'enum' => ['starter', 'mover', 'leaver', 'any'], 'description' => 'Only starters, movers or leavers (default any).'],
+            ], 'required' => []],
+            'module' => 'starters', 'company_safe' => true, 'capability' => null, 'sensitive' => true, 'key_tick' => 'people_details', 'handler' => 'mcpToolStartersUpcoming',
+        ],
+        'case_status' => [
+            'description' => 'One starter, mover or leaver case: the person, date, status, its steps done and outstanding (with who has each), and its tickets. '
+                           . 'Use it for "is Sam\'s starter case ready", "what is left for the leaver on Friday". Give the case number or the person\'s name.',
+            'schema' => ['type' => 'object', 'properties' => [
+                'case' => ['type' => 'string', 'description' => 'The case number, or the person\'s name or email as it was said.'],
+            ], 'required' => ['case']],
+            'module' => 'starters', 'company_safe' => true, 'capability' => null, 'sensitive' => true, 'key_tick' => 'people_details', 'handler' => 'mcpToolCaseStatus',
+        ],
+        // MCP expansion Wave 1 - Forms (requests). The approvals inbox's own read,
+        // catalogueApprovalsList(); requests have no company, so these read as the analyst
+        // (analyst_scoped). A request's ANSWERS are never sent - only where it has got to.
+        'requests_waiting' => [
+            'description' => 'Requests (form submissions) waiting for the person\'s approval - as their approver, a member of the approving team who has not voted, or the current step of a multi-step approval: the form, who asked, when, and which step. '
+                           . 'Use it for "what requests need my approval", "is anything waiting for me in Forms". Changes waiting for approval are my_approvals.',
+            'schema' => ['type' => 'object', 'properties' => [], 'required' => []],
+            'module' => 'forms', 'company_safe' => false, 'analyst_scoped' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolRequestsWaiting',
+        ],
+        'request_status' => [
+            'description' => 'Where one request (form submission) has got to: approved, rejected or waiting - and if waiting, on whom and at which step - plus the ticket it raised. '
+                           . 'Use it for "where has request 812 got to", "has the laptop request been approved". Give the request number.',
+            'schema' => ['type' => 'object', 'properties' => [
+                'request' => ['type' => 'integer', 'description' => 'The request (submission) number.'],
+            ], 'required' => ['request']],
+            'module' => 'forms', 'company_safe' => false, 'analyst_scoped' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolRequestStatus',
+        ],
     ];
+    // Every tool knows its own name and says whether it is sensitive (System -> AI -> Tools).
+    foreach ($tools as $n => &$def) { $def['name'] = $n; $def['sensitive'] = $def['sensitive'] ?? false; }
+    unset($def);
     return $tools;
 }
 
@@ -219,7 +321,27 @@ function mcpToolAllowed(PDO $conn, array $apiKey, array $t): bool
     if (!analystCanAccessModule($conn, $analystId, $t['module'])) return false;
     if (!empty($t['feature']) && !moduleIsEnabled($conn, $t['feature'])) return false;   // GH #217: a switched-off Tickets feature
     if ($t['capability'] !== null && !analystHasCapability($conn, $analystId, Cap::from($t['capability']))) return false;
-    if (!$t['company_safe'] && isMultiTenant($conn) && $apiKey['company_scope'] !== null) return false;
+    if (!$t['company_safe'] && isMultiTenant($conn) && $apiKey['company_scope'] !== null) {
+        // An 'analyst_scoped' tool reads as the analyst (every company they may open), so it
+        // may answer a key whose companies are exactly the analyst's own - never one that
+        // narrows below them, which it could not honour. Other tools: no company-limited key.
+        if (empty($t['analyst_scoped'])) return false;
+        $own = readerCompanyScope($conn, $analystId, null);
+        $key = array_map('intval', $apiKey['company_scope']);
+        if ($own === null) return false;
+        sort($own); sort($key);
+        if ($own !== $key) return false;
+    }
+    // TRAP: the per-tool rules (MCP expansion design). FreeITSM's own doors (Talk, Warbot)
+    // carry 'door' and follow System -> AI -> Tools - sensitive tools start off there. An MCP
+    // key follows its own ticks: a tool with a key_tick needs that tick under mcp.
+    $door = $apiKey['door'] ?? 'mcp';
+    if ($door === 'mcp') {
+        if (!empty($t['key_tick']) && !in_array($t['key_tick'], (array)($apiKey['permissions']['mcp'] ?? []), true)) return false;
+    } else {
+        require_once __DIR__ . '/../ai_tool_doors.php';
+        if (!aiDoorToolAllowed($conn, $door, (string)($t['name'] ?? ''), $t)) return false;
+    }
     return true;
 }
 
@@ -490,7 +612,7 @@ function mcpPersonContext(PDO $conn, int $analystId): array
     // ticket_text 'messages': FreeITSM's own door, answered by FreeITSM's own AI settings for
     // the person signed in - the same reading the Tickets AI panel already does for them. The
     // defences in includes/ai_untrusted.php still apply (cleaned, fenced, limited, recorded).
-    return ['analyst_id' => $analystId, 'company_scope' => apiEffectiveCompanyScope($conn, $analystId, null), 'ticket_text' => 'messages'];
+    return ['analyst_id' => $analystId, 'company_scope' => apiEffectiveCompanyScope($conn, $analystId, null), 'ticket_text' => 'messages', 'door' => 'talk'];
 }
 
 /**
@@ -801,4 +923,365 @@ function mcpArticleText(string $html): string
     $text = preg_replace('/[ \t]+/u', ' ', $text);
     $text = trim(preg_replace('/\n\s*\n\s*\n+/u', "\n\n", preg_replace('/ *\n */u', "\n", $text)));
     return mb_strlen($text) > 6000 ? mb_substr($text, 0, 6000) . "\n[... the rest is in the article]" : $text;
+}
+
+// ── Tasks (MCP expansion Wave 1) ──────────────────────────────────────────────
+// TRAP: no SQL here. The reading is TasksService::listFor() / summaryFor(), shared
+// with the Tasks screens, and the reader carries the key's narrowed companies - so
+// the tool, the board and the REST API cannot disagree about who sees a task.
+
+/** The reader a task tool asks as: the key's analyst, narrowed to the key's companies. */
+function mcpTaskReader(int $analystId, array $apiKey): array
+{
+    require_once __DIR__ . '/../services/tasks.php';
+    return ['analyst_id' => $analystId, 'company_scope' => $apiKey['company_scope'] ?? null];
+}
+
+/** One task as a line: "#512 Renew the SSL certificate - In progress, High, due 8 Dec (2 days overdue), Jane Smith". */
+function mcpTaskLine(array $t, bool $withAssignee = false): string
+{
+    $bits = [$t['status'] ?? 'No status'];
+    if (!empty($t['priority'])) $bits[] = $t['priority'];
+    if (!empty($t['due_date'])) {
+        $days = (int)floor((strtotime($t['due_date']) - strtotime(gmdate('Y-m-d'))) / 86400);
+        $when = 'due ' . date('j M', strtotime($t['due_date']));
+        if ($days < 0) $when .= ' (' . (-$days) . ' day' . ($days === -1 ? '' : 's') . ' overdue)';
+        elseif ($days === 0) $when .= ' (today)';
+        $bits[] = $when;
+    }
+    if ($withAssignee) $bits[] = $t['assignee'] ?: ($t['team'] ? 'team ' . $t['team'] : 'unassigned');
+    $parent = !empty($t['parent_title']) ? ' (subtask of "' . $t['parent_title'] . '")' : '';
+    return '#' . (int)$t['id'] . ' ' . $t['title'] . $parent . ' - ' . implode(', ', $bits);
+}
+
+function mcpToolMyTasks(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    $reader = mcpTaskReader($analystId, $apiKey);
+    $limit  = max(1, min(30, (int)($args['limit'] ?? 10)));
+    $mine   = TasksService::listFor($conn, $reader, ['who' => 'mine', 'limit' => $limit]);
+    $out    = [$mine['total']
+        ? 'You have ' . $mine['total'] . ' open task' . ($mine['total'] === 1 ? '' : 's') . ($mine['total'] > count($mine['tasks']) ? ' (the first ' . count($mine['tasks']) . ' below)' : '') . ':'
+        : 'You have no open tasks assigned to you.'];
+    foreach ($mine['tasks'] as $t) $out[] = '- ' . mcpTaskLine($t);
+    if (!empty($args['include_team'])) {
+        $team = TasksService::listFor($conn, $reader, ['who' => 'team', 'limit' => $limit]);
+        $out[] = '';
+        $out[] = $team['total'] ? 'Your teams have ' . $team['total'] . ' open task' . ($team['total'] === 1 ? '' : 's') . ':' : 'Your teams have no open tasks.';
+        foreach ($team['tasks'] as $t) $out[] = '- ' . mcpTaskLine($t, true);
+    }
+    return implode("\n", $out);
+}
+
+function mcpToolTasksDue(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    $who  = in_array($args['who'] ?? 'mine', ['mine', 'team', 'any'], true) ? ($args['who'] ?? 'mine') : 'mine';
+    $days = max(0, min(90, (int)($args['days'] ?? 7)));
+    $res  = TasksService::listFor($conn, mcpTaskReader($analystId, $apiKey), ['who' => $who, 'days' => $days, 'limit' => 30]);
+    $whose = ['mine' => 'your', 'team' => 'your teams\'', 'any' => 'the'][$who];
+    if (!$res['total']) return 'None of ' . $whose . ' open tasks are overdue or due ' . ($days === 0 ? 'today' : 'in the next ' . $days . ' day' . ($days === 1 ? '' : 's')) . '.';
+    $overdue = count(array_filter($res['tasks'], fn($t) => $t['due_date'] < gmdate('Y-m-d')));
+    $out = [ucfirst($whose) . ' tasks overdue or due ' . ($days === 0 ? 'today' : 'within ' . $days . ' day' . ($days === 1 ? '' : 's')) . ': ' . $res['total']
+            . ($overdue ? ' (' . $overdue . ($res['total'] > count($res['tasks']) ? '+' : '') . ' overdue)' : '')
+            . ($res['total'] > count($res['tasks']) ? ' - the first ' . count($res['tasks']) . ' below.' : '.')];
+    foreach ($res['tasks'] as $t) $out[] = '- ' . mcpTaskLine($t, $who !== 'mine');
+    return implode("\n", $out);
+}
+
+function mcpToolTaskSummary(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    $id = (int)($args['task'] ?? 0);
+    if ($id <= 0) return 'Which task? Give its number.';
+    $t = TasksService::summaryFor($conn, mcpTaskReader($analystId, $apiKey), $id);
+    if (!$t) return 'There is no task #' . $id . ' that you can see.';
+    $out = [mcpTaskLine($t, true)];
+    if (!empty($t['start_date'])) $out[] = 'Starts ' . date('j M Y', strtotime($t['start_date'])) . '.';
+    if (!empty($t['project'])) $out[] = 'Project: ' . $t['project']['name'] . (!empty($t['project']['stage']) ? ', stage ' . $t['project']['stage'] : '') . '.';
+    if (!empty($t['ticket_id'])) $out[] = 'Linked to ticket ' . ($t['ticket_number'] ?: ('id ' . (int)$t['ticket_id'])) . '.';
+    if ($t['description_text'] !== '') {
+        // Task text can be copied from a form a customer filled in: cleaned and fenced
+        // as outsider text, like ticket text (includes/ai_untrusted.php).
+        require_once __DIR__ . '/../ai_untrusted.php';
+        $out[] = '';
+        $out[] = 'Description:';
+        $out[] = aiUntrustedWrap(mb_substr($t['description_text'], 0, 1500));
+    }
+    if ($t['subtasks']) {
+        $done = count(array_filter($t['subtasks'], fn($s) => !empty($s['done'])));
+        $out[] = '';
+        $out[] = 'Subtasks: ' . $done . ' of ' . count($t['subtasks']) . ' done.';
+        foreach ($t['subtasks'] as $s) $out[] = '- ' . (!empty($s['done']) ? '[done] ' : '[open] ') . '#' . (int)$s['id'] . ' ' . $s['title'] . (!empty($s['assignee']) ? ' (' . $s['assignee'] . ')' : '');
+    }
+    if ($t['collaborators']) {
+        $out[] = '';
+        $out[] = 'Collaborators: ' . implode(', ', array_map(fn($c) => $c['name'] . ($c['done'] ? ' (done)' : ''), $t['collaborators'])) . '.';
+    }
+    if ($t['history']) {
+        $out[] = '';
+        $out[] = 'Latest history:';
+        foreach ($t['history'] as $h) {
+            $change = ($h['from'] !== null || $h['to'] !== null) ? ': ' . ($h['from'] ?? '-') . ' -> ' . ($h['to'] ?? '-') : '';
+            $out[] = '- ' . ($h['at'] ? date('j M H:i', strtotime($h['at'])) : '') . ' ' . str_replace('_', ' ', (string)$h['type']) . $change . (!empty($h['who']) ? ' (' . $h['who'] . ')' : '');
+        }
+    }
+    return implode("\n", $out);
+}
+
+// ── People (MCP expansion Wave 1) ─────────────────────────────────────────────
+// TRAP: no SQL here either. The person is found with the People page's own search
+// (peopleListRows) and read with its own personDetail() - the same two gates as the
+// page: each section only for a module the analyst may open, each by its module's
+// company rule (and tickets by department too). This only turns it into words.
+
+/** A section's first few rows as "a, b, c (and N more)". */
+function mcpPeopleList(array $section, callable $label, int $max = 5): string
+{
+    $rows = array_slice($section['rows'] ?? [], 0, $max);
+    $names = array_values(array_filter(array_map($label, $rows), fn($x) => $x !== ''));
+    $more = (int)($section['total'] ?? count($section['rows'] ?? [])) - count($rows);
+    return implode('; ', $names) . ($more > 0 ? " (and $more more)" : '');
+}
+
+function mcpToolPersonSummary(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../people.php';
+    $q = trim((string)($args['person'] ?? ''));
+    if ($q === '') return 'Who? Give a name, an email address, a username or an employee ID.';
+
+    $found = peopleListRows($conn, $analystId, ['q' => $q, 'status' => 'all'], 6);
+    if (!$found) return 'I can\'t find anyone matching "' . $q . '" that you can see.';
+    if (count($found) > 1) {
+        $exact = array_values(array_filter($found, fn($p) => strcasecmp((string)($p['email'] ?? ''), $q) === 0 || strcasecmp((string)$p['name'], $q) === 0));
+        if (count($exact) !== 1) {
+            $out = ['More than one person matches "' . $q . '" - which one?'];
+            foreach (array_slice($found, 0, 5) as $p) $out[] = '- ' . $p['name'] . ($p['job_title'] ?? '' ? ', ' . $p['job_title'] : '') . (!empty($p['company']) ? ' (' . $p['company'] . ')' : '') . (empty($p['is_active']) ? ' - has left' : '');
+            return implode("\n", $out);
+        }
+        $found = $exact;
+    }
+    $d = personDetail($conn, $analystId, (int)$found[0]['id']);
+    if (!$d) return 'I can\'t find anyone matching "' . $q . '" that you can see.';
+    $p = $d['person']; $s = $d['sections'];
+
+    $line = $p['name'];
+    $role = array_filter([$p['job_title'], $p['department'] ? 'in ' . $p['department'] : null]);
+    if ($role) $line .= ' - ' . implode(' ', $role);
+    if (!empty($p['company'])) $line .= ', ' . $p['company'];
+    $out = [$line . ($p['is_active'] ? '.' : '. Has left (deactivated).')];
+    $contact = array_filter(['email ' . ($p['email'] ?? '') => !empty($p['email']), 'phone ' . ($p['phone'] ?? '') => !empty($p['phone']), 'mobile ' . ($p['mobile'] ?? '') => !empty($p['mobile']), 'office ' . ($p['office'] ?? '') => !empty($p['office'])]);
+    if ($contact) $out[] = ucfirst(implode(', ', array_keys($contact))) . '.';
+    if (!empty($p['manager'])) $out[] = 'Manager: ' . $p['manager']['name'] . '.';
+    if (!empty($p['reports'])) $out[] = count($p['reports']) . ' direct report' . (count($p['reports']) === 1 ? '' : 's') . ': ' . implode(', ', array_slice(array_column($p['reports'], 'name'), 0, 8)) . (count($p['reports']) > 8 ? ', ...' : '') . '.';
+
+    if (isset($s['tickets'])) {
+        // A confidential ticket's subject is not sent to an AI (Tickets -> Settings).
+        require_once __DIR__ . '/../ticket_sensitivity.php';
+        $open = array_values(array_filter($s['tickets']['rows'], fn($t) => empty($t['is_closed'])));
+        $out[] = '';
+        $out[] = 'Tickets: ' . (int)$s['tickets']['open'] . ' open of ' . (int)$s['tickets']['total'] . ($open ? ':' : '.');
+        foreach (array_slice($open, 0, 5) as $t) {
+            $subject = ticketAiAllowed($conn, (int)$t['id']) ? $t['subject'] : 'Confidential ticket';
+            $out[] = '- ' . $t['number'] . ' "' . $subject . '" - ' . ($t['status'] ?? '') . ($t['analyst'] ? ', with ' . $t['analyst'] : '');
+        }
+    }
+    $sections = [
+        'assets'    => ['Assets',    fn($r) => trim($r['name'] . ($r['type'] ? ' (' . $r['type'] . ')' : ''))],
+        'licences'  => ['Licences',  fn($r) => trim(($r['app'] ?? '') . (!empty($r['via_asset']) ? ' (through ' . $r['via_asset'] . ')' : ''))],
+        'starters'  => ['Starters & leavers', fn($r) => trim(($r['kind'] ?? '') . ' ' . ($r['effective_date'] ?? '') . ' - ' . ($r['status'] ?? '') . (isset($r['steps_total']) ? ', ' . (int)$r['steps_done'] . ' of ' . (int)$r['steps_total'] . ' steps' : ''))],
+        'courses'   => ['Courses',   fn($r) => trim(($r['title'] ?? '') . ' - ' . ($r['status'] ?? ''))],
+        'projects'  => ['Projects',  fn($r) => trim(($r['name'] ?? '') . (!empty($r['role']) ? ' (' . $r['role'] . ')' : ''))],
+        'contracts' => ['Contracts', fn($r) => trim(($r['title'] ?? '') . (!empty($r['end']) ? ', ends ' . $r['end'] : ''))],
+        'forms'     => ['Requests',  fn($r) => trim(($r['form'] ?? '') . (!empty($r['approval']) ? ' - ' . $r['approval'] : ''))],
+    ];
+    foreach ($sections as $key => [$label, $fmt]) {
+        if (!isset($s[$key])) continue;   // a module the reader may not open: absent, not "none"
+        $n = (int)($s[$key]['total'] ?? count($s[$key]['rows'] ?? []));
+        $out[] = $label . ': ' . ($n ? $n . ' - ' . mcpPeopleList($s[$key], $fmt) : 'none') . '.';
+    }
+    return implode("\n", $out);
+}
+
+// ── Software (MCP expansion Wave 1) ───────────────────────────────────────────
+// No SQL here: SoftwareSeats::licenceStatus(), ::forLicence() and ::machinesFor() -
+// the Software screens' own reads. Machines and seat holders follow the seat rule:
+// every one COUNTED, only the reader's NAMED.
+
+function mcpToolLicenceStatus(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../services/software_seats.php';
+    $f = ['q' => (string)($args['app'] ?? ''), 'over_only' => !empty($args['over_only'])];
+    if (isset($args['renewing_within'])) $f['renewing_within'] = (int)$args['renewing_within'];
+    $rows = SoftwareSeats::licenceStatus($conn, $f);
+    if (!$rows) return 'No active licences' . ($f['q'] !== '' ? ' for "' . $f['q'] . '"' : '') . (isset($f['renewing_within']) ? ' renewing within ' . (int)$f['renewing_within'] . ' days' : '') . ($f['over_only'] ? ' over their quantity' : '') . '.';
+    $out = [count($rows) . ' licence' . (count($rows) === 1 ? '' : 's') . ':'];
+    foreach (array_slice($rows, 0, 30) as $r) {
+        $seats = $r['quantity'] === null ? 'no quantity recorded' : ($r['used'] === null ? (int)$r['quantity'] . ' seats' : (int)$r['used'] . ' of ' . (int)$r['quantity'] . ' seats used' . ($r['over'] ? ' - OVER by ' . ((int)$r['used'] - (int)$r['quantity']) : ', ' . ((int)$r['quantity'] - (int)$r['used']) . ' free'));
+        $renew = $r['renewal_date'] ? ', renews ' . date('j M Y', strtotime($r['renewal_date'])) : '';
+        $out[] = '- ' . $r['app'] . ($r['licence_type'] ? ' (' . $r['licence_type'] . ($r['licence_term'] ? ', ' . $r['licence_term'] : '') . ')' : '') . ': ' . $seats . $renew . '.';
+    }
+    if (count($rows) > 30) $out[] = '(and ' . (count($rows) - 30) . ' more)';
+    return implode("\n", $out);
+}
+
+function mcpToolWhoUses(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../services/software_seats.php';
+    $q = trim((string)($args['app'] ?? ''));
+    $apps = SoftwareSeats::searchApps($conn, $q);
+    if (!$apps) return 'I can\'t find an application matching "' . $q . '" in the software inventory.';
+    if (count($apps) > 1) {
+        $exact = array_values(array_filter($apps, fn($a) => strcasecmp($a['name'], $q) === 0));
+        if (count($exact) !== 1) {
+            return 'More than one application matches "' . $q . '" - which one?' . "\n- " . implode("\n- ", array_map(fn($a) => $a['name'] . ($a['publisher'] ? ' (' . $a['publisher'] . ')' : ''), array_slice($apps, 0, 8)));
+        }
+        $apps = $exact;
+    }
+    $app = $apps[0];
+    $out = [$app['name'] . ($app['publisher'] ? ' (' . $app['publisher'] . ')' : '') . ':'];
+
+    if (SoftwareSeats::ready($conn)) {
+        $lic = $conn->prepare("SELECT id FROM software_licences WHERE app_id = ? AND status = 'Active' ORDER BY id");
+        $lic->execute([$app['id']]);
+        foreach ($lic->fetchAll(PDO::FETCH_COLUMN) as $licId) {
+            $l = SoftwareSeats::forLicence($conn, $analystId, (int)$licId);
+            $named = array_values(array_filter($l['seats'], fn($x) => $x['name'] !== null));
+            $hidden = count($l['seats']) - count($named);
+            $out[] = 'Licence seats' . ($l['licence']['licence_type'] ? ' (' . $l['licence']['licence_type'] . ')' : '') . ': ' . count($l['seats'])
+                   . ($l['licence']['quantity'] !== null ? ' of ' . $l['licence']['quantity'] : '') . ($l['licence']['over'] ? ' - over the quantity' : '') . '.';
+            foreach (array_slice($named, 0, 25) as $x) $out[] = '- ' . $x['name'] . ($x['kind'] === 'asset' ? ' (device)' : '');
+            if (count($named) > 25) $out[] = '- (and ' . (count($named) - 25) . ' more)';
+            if ($hidden) $out[] = '- and ' . $hidden . ' in companies you cannot see';
+        }
+    }
+
+    $m = SoftwareSeats::machinesFor($conn, ['analyst_id' => $analystId, 'company_scope' => $apiKey['company_scope'] ?? null], (int)$app['id'],
+                                    trim((string)($args['version'] ?? '')) !== '' ? trim((string)$args['version']) : null);
+    $hosts = array_values(array_unique(array_column($m['rows'], 'hostname')));
+    $out[] = 'Installed on ' . (count($hosts) + $m['hidden']) . ' machine' . (count($hosts) + $m['hidden'] === 1 ? '' : 's') . (trim((string)($args['version'] ?? '')) !== '' ? ' at version ' . trim((string)$args['version']) : '') . (count($hosts) ? ':' : '.');
+    $versions = [];
+    foreach ($m['rows'] as $r) $versions[$r['hostname']] = $r['display_version'];
+    foreach (array_slice($hosts, 0, 25) as $h) $out[] = '- ' . $h . ($versions[$h] ? ' (' . $versions[$h] . ')' : '');
+    if (count($hosts) > 25) $out[] = '- (and ' . (count($hosts) - 25) . ' more)';
+    if ($m['hidden']) $out[] = '- and ' . $m['hidden'] . ' in companies you cannot see';
+    return implode("\n", $out);
+}
+
+// ── Starters & leavers (MCP expansion Wave 1) ─────────────────────────────────
+// No SQL here: StartersService::listCasesFor() / canReadCase() / getCase(). A case is
+// checked against the READER's companies before it is loaded (getCase() itself scopes by
+// the session's active company, which an MCP or Talk call does not have).
+
+/** "Starter Sam Jones (Acme), 8 Dec - 3 of 7 steps done, owner Pat". */
+function mcpCaseLine(array $c): string
+{
+    $total = (int)($c['steps_total'] ?? 0);
+    $date = $c['effective_date'] ? date('j M', strtotime($c['effective_date'])) : 'no date';
+    $late = $c['effective_date'] && $c['effective_date'] < gmdate('Y-m-d') && ($c['status'] ?? '') === 'open' ? ' (date passed)' : '';
+    return '#' . (int)$c['id'] . ' ' . ucfirst((string)$c['kind']) . ' ' . ($c['person_name'] ?: ($c['person_email'] ?: 'unnamed'))
+         . (!empty($c['company_name']) ? ' (' . $c['company_name'] . ')' : '') . ', ' . $date . $late
+         . ($total ? ' - ' . (int)($c['steps_done'] ?? 0) . ' of ' . $total . ' steps done' : ' - no steps yet')
+         . (!empty($c['owner_name']) ? ', owner ' . $c['owner_name'] : '');
+}
+
+function mcpToolStartersUpcoming(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../starters/service.php';
+    $days = max(0, min(90, (int)($args['days'] ?? 14)));
+    $kind = in_array($args['kind'] ?? 'any', ['starter', 'mover', 'leaver'], true) ? $args['kind'] : null;
+    $rows = StartersService::listCasesFor($conn, ['analyst_id' => $analystId, 'company_scope' => $apiKey['company_scope'] ?? null],
+                                          ['within_days' => $days] + ($kind ? ['kind' => $kind] : []));
+    $what = $kind ? $kind . ($kind === 'mover' ? '' : '') . ' cases' : 'starter, mover or leaver cases';
+    if (!$rows) return 'No open ' . $what . ' due in the next ' . $days . ' day' . ($days === 1 ? '' : 's') . '.';
+    $out = [count($rows) . ' open ' . $what . ' due in the next ' . $days . ' day' . ($days === 1 ? '' : 's') . ' (or already past their date):'];
+    foreach (array_slice($rows, 0, 30) as $c) $out[] = '- ' . mcpCaseLine($c);
+    if (count($rows) > 30) $out[] = '(and ' . (count($rows) - 30) . ' more)';
+    return implode("\n", $out);
+}
+
+function mcpToolCaseStatus(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../starters/service.php';
+    $reader = ['analyst_id' => $analystId, 'company_scope' => $apiKey['company_scope'] ?? null];
+    $q = trim((string)($args['case'] ?? ''));
+    if ($q === '') return 'Which case? Give its number or the person\'s name.';
+    $id = ctype_digit(ltrim($q, '#')) ? (int)ltrim($q, '#') : 0;
+    if (!$id) {
+        $found = StartersService::listCasesFor($conn, $reader, ['q' => $q]);
+        if (!$found) $found = StartersService::listCasesFor($conn, $reader, ['q' => $q, 'status' => 'done']);
+        if (!$found) return 'I can\'t find a case for "' . $q . '" that you can see.';
+        if (count($found) > 1) return 'More than one case matches "' . $q . '" - which one?' . "\n- " . implode("\n- ", array_map('mcpCaseLine', array_slice($found, 0, 8)));
+        $id = (int)$found[0]['id'];
+    }
+    if (!StartersService::canReadCase($conn, $reader, $id)) return 'There is no case #' . $id . ' that you can see.';
+    // Visibility is settled above, by the reader's companies; the system context only loads.
+    $c = StartersService::getCase($conn, ActorContext::system(), $id);
+    $steps = $c['steps'] ?? [];
+    $done = count(array_filter($steps, fn($x) => !empty($x['is_closed'])));
+    $out = [mcpCaseLine(array_merge($c, ['steps_total' => count($steps), 'steps_done' => $done])) . '. Status: ' . $c['status'] . '.'];
+    $open = array_values(array_filter($steps, fn($x) => empty($x['is_closed'])));
+    if ($open) {
+        $out[] = 'Outstanding steps:';
+        foreach (array_slice($open, 0, 20) as $x) $out[] = '- ' . ($x['title'] ?? '') . (!empty($x['analyst_name']) ? ' (' . $x['analyst_name'] . ')' : (!empty($x['team_name']) ? ' (team ' . $x['team_name'] . ')' : '')) . (!empty($x['due_date']) ? ', due ' . date('j M', strtotime($x['due_date'])) : '');
+    } elseif ($steps) {
+        $out[] = 'Every step is done.';
+    }
+    $tickets = array_values(array_filter($c['tickets'] ?? [], fn($t) => empty($t['in_trash'])));
+    if ($tickets) {
+        $out[] = 'Tickets: ' . implode('; ', array_map(fn($t) => ($t['ticket_number'] ?? ('#' . $t['id'])) . (!empty($t['is_closed']) ? ' (closed)' : ' (open)'), array_slice($tickets, 0, 10))) . '.';
+    }
+    return implode("\n", $out);
+}
+
+// ── Forms / requests (MCP expansion Wave 1) ───────────────────────────────────
+// No SQL here: catalogueApprovalsList() - 'mine' is the approvals inbox, 'one' the same
+// work for one request. A request's answers are left out on purpose.
+
+/** "#812 Laptop request from Sam Jones, 3 Dec - step 2 of 3 (Finance)". */
+function mcpRequestLine(array $it): string
+{
+    $step = !empty($it['steps']) && ($it['steps']['total'] ?? 0) > 1
+        ? ' - step ' . (int)$it['steps']['step_no'] . ' of ' . (int)$it['steps']['total'] . ($it['steps']['name'] !== '' ? ' (' . $it['steps']['name'] . ')' : '')
+        : '';
+    return '#' . (int)$it['id'] . ' ' . $it['form_title'] . ' from ' . ($it['requester_name'] ?: ($it['requester_username'] ?: 'someone'))
+         . ', ' . date('j M', strtotime((string)$it['submitted_date'])) . $step . (!empty($it['price_label']) ? ', ' . $it['price_label'] : '');
+}
+
+function mcpToolRequestsWaiting(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../catalogue_approvals.php';
+    $items = catalogueApprovalsList($conn, $analystId, 'mine')['items'] ?? [];
+    if (!$items) return 'No requests are waiting for your approval.';
+    $out = [count($items) . ' request' . (count($items) === 1 ? '' : 's') . ' waiting for your approval:'];
+    foreach (array_slice($items, 0, 25) as $it) $out[] = '- ' . mcpRequestLine($it) . ($it['mode'] === 'team' ? ' - your team\'s vote' : '');
+    if (count($items) > 25) $out[] = '(and ' . (count($items) - 25) . ' more)';
+    return implode("\n", $out);
+}
+
+function mcpToolRequestStatus(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../catalogue_approvals.php';
+    $id = (int)($args['request'] ?? 0);
+    if ($id <= 0) return 'Which request? Give its number.';
+    $it = (catalogueApprovalsList($conn, $analystId, 'one', $id)['items'] ?? [])[0] ?? null;
+    if (!$it) return 'There is no request #' . $id . '.';
+    $out = [mcpRequestLine($it) . '.'];
+    $status = (string)$it['approval_status'];
+    if ($status === 'pending') {
+        $who = [];
+        if (!empty($it['people']['names'])) $who = $it['people']['names'];
+        elseif (!empty($it['progress']['waiting_on'])) {
+            $in = implode(',', array_map('intval', $it['progress']['waiting_on']));
+            $who = $conn->query("SELECT full_name FROM analysts WHERE id IN ($in) ORDER BY full_name")->fetchAll(PDO::FETCH_COLUMN);
+        } elseif (!empty($it['approver_name'])) $who = [$it['approver_name']];
+        $out[] = 'Waiting for approval' . ($who ? ' from ' . implode(', ', array_slice($who, 0, 8)) . (count($who) > 8 ? ' and others' : '') : '') . '.';
+        if ($it['mode'] === 'team') $out[] = (int)$it['progress']['approvals'] . ' of ' . (int)$it['progress']['approvals_required'] . ' approvals so far.';
+        if (!empty($it['progress']['stuck'])) $out[] = 'It is stuck: ' . ($it['progress']['stuck_reason'] ?: 'nobody can decide it') . '.';
+    } elseif ($status === 'approved' || $status === 'rejected') {
+        $by = $it['decided_by_name'] ?? ($it['decided_by_person'] ?? null);
+        $out[] = ucfirst($status) . ($by ? ' by ' . $by : '') . (!empty($it['approval_decided_datetime']) ? ' on ' . date('j M Y', strtotime($it['approval_decided_datetime'])) : '') . '.'
+               . (!empty($it['approval_comment']) ? ' Comment: "' . mb_substr((string)$it['approval_comment'], 0, 300) . '"' : '');
+    } else {
+        $out[] = 'Status: ' . ($status !== '' ? $status : 'no approval needed') . '.';
+    }
+    if (!empty($it['ticket_number'])) $out[] = 'It raised ticket ' . $it['ticket_number'] . '.';
+    return implode("\n", $out);
 }

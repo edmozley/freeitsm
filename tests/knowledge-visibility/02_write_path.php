@@ -26,11 +26,11 @@ function row(PDO $c, int $id): array {
     $s->execute([$id]); return $s->fetch(PDO::FETCH_ASSOC);
 }
 
-$dream = (int)$c->query("SELECT id FROM tenants WHERE name LIKE 'Dream Holidays%' LIMIT 1")->fetchColumn();
+[, $coTwo] = kvCompanies($c);
 
 // An all-access actor (companyScope null = every company).
 $all = new ActorContext(actorId: 1, companyScope: null, source: 'ui', locale: 'en', actorName: 'Admin');
-// An actor restricted to ONE company that is NOT Dream Holidays.
+// An actor restricted to ONE company that is NOT Company Two.
 $restricted = new ActorContext(actorId: 1, companyScope: [1], source: 'ui', locale: 'en', actorName: 'Limited');
 
 $made = [];
@@ -42,26 +42,26 @@ check('a new article defaults to shared (tenant NULL)', $got['tenant_id'] === nu
 check('a new article defaults to internal', $got['audience'] === 'internal', $got['audience']);
 
 echo "\n=== setting both ===\n";
-$r = KnowledgeService::saveArticle($c, $all, ['title' => 'ZZ-SET', 'body_html' => 'x', 'tenant_id' => $dream, 'audience' => 'public']);
+$r = KnowledgeService::saveArticle($c, $all, ['title' => 'ZZ-SET', 'body_html' => 'x', 'tenant_id' => $coTwo, 'audience' => 'public']);
 $made[] = $r['id']; $got = row($c, $r['id']);
-check('company stored', (int)$got['tenant_id'] === $dream, var_export($got['tenant_id'], true));
+check('company stored', (int)$got['tenant_id'] === $coTwo, var_export($got['tenant_id'], true));
 check('audience stored', $got['audience'] === 'public', $got['audience']);
 
 echo "\n=== update ===\n";
 KnowledgeService::saveArticle($c, $all, ['id' => $made[1], 'audience' => 'customer']);
 $got = row($c, $made[1]);
 check('audience updated', $got['audience'] === 'customer', $got['audience']);
-check('company left alone when not sent', (int)$got['tenant_id'] === $dream, var_export($got['tenant_id'], true));
+check('company left alone when not sent', (int)$got['tenant_id'] === $coTwo, var_export($got['tenant_id'], true));
 
 KnowledgeService::saveArticle($c, $all, ['id' => $made[1], 'tenant_id' => '']);
 $got = row($c, $made[1]);
 check('empty company => back to shared', $got['tenant_id'] === null, var_export($got['tenant_id'], true));
 
 echo "\n=== a partial save must NOT silently reset visibility ===\n";
-KnowledgeService::saveArticle($c, $all, ['id' => $made[1], 'tenant_id' => $dream, 'audience' => 'public']);
+KnowledgeService::saveArticle($c, $all, ['id' => $made[1], 'tenant_id' => $coTwo, 'audience' => 'public']);
 KnowledgeService::saveArticle($c, $all, ['id' => $made[1], 'title' => 'ZZ-SET-RENAMED']);   // no visibility keys
 $got = row($c, $made[1]);
-check('title-only update keeps the company', (int)$got['tenant_id'] === $dream, var_export($got['tenant_id'], true));
+check('title-only update keeps the company', (int)$got['tenant_id'] === $coTwo, var_export($got['tenant_id'], true));
 check('title-only update keeps the audience', $got['audience'] === 'public', $got['audience']);
 
 echo "\n=== validation ===\n";
@@ -78,7 +78,7 @@ try {
     check('an unknown company is rejected', $e->kind === 'validation', $e->kind);
 }
 try {
-    KnowledgeService::saveArticle($c, $restricted, ['title' => 'ZZ-BAD3', 'tenant_id' => $dream]);
+    KnowledgeService::saveArticle($c, $restricted, ['title' => 'ZZ-BAD3', 'tenant_id' => $coTwo]);
     check('filing against a company you cannot access is rejected', false, 'IT WAS ACCEPTED');
 } catch (ServiceError $e) {
     check('filing against a company you cannot access is rejected', $e->kind === 'forbidden', $e->kind);

@@ -180,9 +180,7 @@ function projectAssistOverview(PDO $conn, array $scope, int $analystId, array $a
     if ($p['summary']) $out[] = 'Summary: ' . mb_substr($p['summary'], 0, 600);
     $out[] = 'Runs as: ' . $p['methodology'] . '. Start ' . ($p['start_date'] ?: '-') . ', target finish ' . ($p['target_end_date'] ?: '-') . '.';
 
-    $st = $conn->prepare("SELECT name, kind, status, start_date, end_date, gate_decision, gate_notes FROM project_stages WHERE project_id = ? ORDER BY position, id");
-    $st->execute([$pid]);
-    $stages = $st->fetchAll(PDO::FETCH_ASSOC);
+    $stages = projectAssistStageRows($conn, $pid);
     if ($stages) {
         $out[] = 'Stages:';
         foreach ($stages as $s) $out[] = sprintf('- %s (%s) %s%s%s', $s['name'], $s['kind'], $s['status'],
@@ -286,16 +284,7 @@ function projectAssistTasks(PDO $conn, array $scope, array $args): string
 {
     $p = projectAssistFind($conn, $scope, $args['project'] ?? '');
     $openOnly = !array_key_exists('open_only', $args) || (bool)$args['open_only'];
-    $st = $conn->prepare("SELECT t.title, t.due_date, ts.name AS status, COALESCE(ts.is_closed, 0) AS done, an.full_name AS assignee, s.name AS stage
-                            FROM tasks t
-                       LEFT JOIN task_statuses ts ON ts.id = t.status_id
-                       LEFT JOIN analysts an ON an.id = t.assigned_analyst_id
-                       LEFT JOIN project_stages s ON s.id = t.project_stage_id
-                           WHERE t.project_id = ? AND t.parent_task_id IS NULL" . ($openOnly ? ' AND COALESCE(ts.is_closed, 0) = 0' : '') . "
-                        ORDER BY (t.due_date IS NOT NULL AND t.due_date < UTC_DATE() AND COALESCE(ts.is_closed, 0) = 0) DESC, t.due_date IS NULL, t.due_date, t.id
-                           LIMIT 100");
-    $st->execute([(int)$p['id']]);
-    $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+    $rows = projectAssistTaskRows($conn, (int)$p['id'], $openOnly ? 'open' : 'all');
     if (!$rows) return $p['code'] . ' has no ' . ($openOnly ? 'open ' : '') . 'tasks.';
     $today = gmdate('Y-m-d');
     $lines = [$p['code'] . ' ' . $p['name'] . ' - ' . count($rows) . ($openOnly ? ' open' : '') . ' task(s):'];
@@ -305,6 +294,47 @@ function projectAssistTasks(PDO $conn, array $scope, array $args): string
             $r['due_date'] ? ', due ' . $r['due_date'] : '', ($r['assignee'] ? ', ' . $r['assignee'] : ', unassigned') . ($r['stage'] ? ', ' . $r['stage'] : ''));
     }
     return implode("\n", $lines);
+}
+
+/**
+ * One project's top-level tasks as rows - the one read behind the shared project_tasks tool
+ * and the Projects assistant's list_tasks (MCP expansion Wave 1: the assistant moved onto the
+ * shared reads; each formats its own lines, the assistant keeping ids for its proposals).
+ * Overdue first, then by due date. The caller has already checked the project is visible.
+ *
+ * @param string $filter  'open' (default), 'overdue', 'done' or 'all'
+ * @return array  rows: id, title, start_date, due_date, estimate_hours, status, done, stage, assignee, contractor
+ */
+function projectAssistTaskRows(PDO $conn, int $projectId, string $filter = 'open', int $limit = 100): array
+{
+    require_once __DIR__ . '/../task_contractors.php';
+    $w = ['open' => ' AND COALESCE(ts.is_closed, 0) = 0', 'overdue' => ' AND COALESCE(ts.is_closed, 0) = 0 AND t.due_date < UTC_DATE()',
+          'done' => ' AND ts.is_closed = 1', 'all' => ''][$filter] ?? ' AND COALESCE(ts.is_closed, 0) = 0';
+    $ctr = tasksContractorReady($conn) ? '(SELECT ' . tasksSupplierNameSql('sp') . ' FROM suppliers sp WHERE sp.id = t.assigned_supplier_id)' : 'NULL';
+    $st = $conn->prepare("SELECT t.id, t.title, t.start_date, t.due_date, t.estimate_hours, ts.name AS status, COALESCE(ts.is_closed, 0) AS done,
+                                 an.full_name AS assignee, s.name AS stage, $ctr AS contractor
+                            FROM tasks t
+                       LEFT JOIN task_statuses ts ON ts.id = t.status_id
+                       LEFT JOIN analysts an ON an.id = t.assigned_analyst_id
+                       LEFT JOIN project_stages s ON s.id = t.project_stage_id
+                           WHERE t.project_id = ? AND t.parent_task_id IS NULL$w
+                        ORDER BY (t.due_date IS NOT NULL AND t.due_date < UTC_DATE() AND COALESCE(ts.is_closed, 0) = 0) DESC, t.due_date IS NULL, t.due_date, t.id
+                           LIMIT " . max(1, min(200, $limit)));
+    $st->execute([$projectId]);
+    return $st->fetchAll(PDO::FETCH_ASSOC);
+}
+
+/**
+ * One project's stages (or phases, or sprints) in order - the one read behind
+ * project_overview and the Projects assistant's list_stages.
+ *
+ * @return array  rows: id, name, kind, status, start_date, end_date, goal, gate_decision, gate_notes
+ */
+function projectAssistStageRows(PDO $conn, int $projectId): array
+{
+    $st = $conn->prepare("SELECT id, name, kind, status, start_date, end_date, goal, gate_decision, gate_notes FROM project_stages WHERE project_id = ? ORDER BY position, id");
+    $st->execute([$projectId]);
+    return $st->fetchAll(PDO::FETCH_ASSOC);
 }
 
 /**

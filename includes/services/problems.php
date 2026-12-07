@@ -27,6 +27,7 @@
 require_once __DIR__ . '/../service_context.php';
 require_once __DIR__ . '/../tenancy.php';
 require_once dirname(__DIR__, 2) . '/workflow/includes/engine.php';
+require_once __DIR__ . '/../search/records.php';   // Global Search: keep each problem's corpus row current
 
 class ProblemsService
 {
@@ -85,6 +86,7 @@ class ProblemsService
              ->execute(['PRB-' . str_pad((string)$problemId, 5, '0', STR_PAD_LEFT), $problemId]);
 
         self::auditWrite($conn, $problemId, $actorId, 'created', null, null, null);
+        searchIndexRecordSafe($conn, SEARCH_SOURCE_PROBLEM, $problemId);   // Global Search; never fails the save
 
         try {
             WorkflowEngine::dispatch('problem.created', [
@@ -208,6 +210,7 @@ class ProblemsService
         $updates[] = 'updated_datetime = UTC_TIMESTAMP()';
         $args[]    = $problemId;
         $conn->prepare('UPDATE problems SET ' . implode(', ', $updates) . ' WHERE id = ?')->execute($args);
+        searchIndexRecordSafe($conn, SEARCH_SOURCE_PROBLEM, $problemId);
 
         foreach ($audits as [$field, $old, $new]) {
             self::auditWrite($conn, $problemId, $actorId, 'modified', $field, $old, $new);
@@ -386,6 +389,7 @@ class ProblemsService
                  ->execute([$problemId]);
         } catch (Exception) { /* change module absent */ }
         $conn->prepare("DELETE FROM problems WHERE id = ?")->execute([$problemId]);
+        searchUnindexRecordSafe($conn, SEARCH_SOURCE_PROBLEM, $problemId);
         WorkflowEngine::dispatch('problem.deleted', ['problem' => ['id' => $problemId, 'problem_number' => $row['problem_number'] ?? null, 'title' => $row['title'] ?? null]]);
     }
 

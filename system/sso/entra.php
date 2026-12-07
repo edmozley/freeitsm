@@ -104,7 +104,7 @@ function et(string $k, array $params = []): string { return htmlspecialchars(t('
     <script src="../../assets/js/i18n.js?v=4"></script>
     <script src="../../assets/js/toast.js"></script>
     <script src="../../assets/js/confirm.js?v=7"></script>
-    <script src="../../assets/js/directory-run-detail.js?v=1"></script>
+    <script src="../../assets/js/directory-run-detail.js?v=2"></script>
     <style>
         /* The layout, fields, buttons, results, history table and run modal are
            provider.php's, so the three people-source pages look and behave as one. */
@@ -497,9 +497,10 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c =>
     ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c]));
 const radio = name => (document.querySelector('input[name="' + name + '"]:checked') || {}).value;
-const post = async (url, body) => (await fetch(API + url, {
+// directoryReadJson: a non-JSON answer (a web server's error page) is reported in words.
+const post = async (url, body) => directoryReadJson(await fetch(API + url, {
     method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
-})).json();
+}));
 
 function switchProvTab(id) {
     document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === id));
@@ -676,9 +677,9 @@ async function runSync(mode) {
     try {
         const s = await post('save_entra_sync.php', payload());
         if (!s.success) { box.className = 'result err'; box.textContent = s.error || 'Save failed'; return; }
-        const d = await post('run_directory_sync.php', { provider_id: PROVIDER_ID, mode: mode });
-        if (!d.success) { box.className = 'result err'; box.textContent = d.error || 'Failed'; return; }
-        const r = d.run || {};
+        // A live import is followed through its run record, not one long request
+        // (assets/js/directory-run-detail.js, runDirectorySync - see its TRAP).
+        const r = await runDirectorySync(API, PROVIDER_ID, mode, text => { box.textContent = text; });
         const line = [
             window.t('system.sso.sync_found',   { n: r.seen_count }),
             window.t('system.sso.sync_created', { n: r.created_count }),

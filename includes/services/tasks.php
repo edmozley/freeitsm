@@ -45,6 +45,7 @@ require_once __DIR__ . '/../tenancy.php';                       // isMultiTenant
 require_once __DIR__ . '/checklists.php';                        // the checklist completion gate (discussion #138)
 require_once dirname(__DIR__, 2) . '/workflow/includes/engine.php';
 require_once __DIR__ . '/task_history.php';   // the record a task keeps (#181) - and THE status hook
+require_once __DIR__ . '/../search/records.php';   // Global Search: keep each task's corpus row current
 
 class TasksService
 {
@@ -60,10 +61,10 @@ class TasksService
     public static function saveTask(PDO $conn, ActorContext $ctx, array $in): array
     {
         self::assertCanWrite($conn, $ctx);
-        if (!empty($in['id'])) {
-            return ['id' => self::updateTask($conn, $ctx, (int)$in['id'], $in), 'created' => false];
-        }
-        return ['id' => self::createTask($conn, $ctx, $in), 'created' => true];
+        $created = empty($in['id']);
+        $id = $created ? self::createTask($conn, $ctx, $in) : self::updateTask($conn, $ctx, (int)$in['id'], $in);
+        searchIndexRecordSafe($conn, SEARCH_SOURCE_TASK, $id);   // Global Search; never fails the save
+        return ['id' => $id, 'created' => $created];
     }
 
     /**
@@ -119,10 +120,14 @@ class TasksService
         $subs = $conn->prepare("SELECT * FROM tasks WHERE parent_task_id = ? ORDER BY board_position, id");
         $subs->execute([$taskId]);
         $n = 0;
+        $made = [$newId];
         foreach ($subs->fetchAll(PDO::FETCH_ASSOC) as $s) {
-            self::createTask($conn, $ctx, $copy($s, ['parent_task_id' => $newId]));
+            $made[] = self::createTask($conn, $ctx, $copy($s, ['parent_task_id' => $newId]));
             $n++;
         }
+        // createTask() is private and does not index; saveTask() does that for
+        // its own callers. Index the clone and its subtasks here.
+        foreach ($made as $id) searchIndexRecordSafe($conn, SEARCH_SOURCE_TASK, (int)$id);
         require_once __DIR__ . '/../tasks/links.php';
         taskLinkAdd($conn, $ctx, $newId, $taskId, 'cloned_from');
         return ['id' => $newId, 'subtasks' => $n];
@@ -765,6 +770,7 @@ class TasksService
             if ($own && $conn->inTransaction()) $conn->rollBack();
             throw $e;
         }
+        foreach ($ids as $id) searchUnindexRecordSafe($conn, SEARCH_SOURCE_TASK, (int)$id);
         WorkflowEngine::dispatch('task.deleted', ['task' => [
             'id'          => $taskId,
             'title'       => $row['title'] ?? null,
@@ -1414,6 +1420,7 @@ class TasksService
             }
 
             if ($ownTransaction) { $conn->commit(); }
+            foreach ($ids as $id) searchIndexRecordSafe($conn, SEARCH_SOURCE_TASK, (int)$id);
             return ['moved' => count($ids), 'from' => $oldName, 'to' => $target['name']];
         } catch (Throwable $t) {
             if ($ownTransaction && $conn->inTransaction()) { $conn->rollBack(); }
@@ -2445,5 +2452,165 @@ class TasksService
         $s = $conn->prepare("SELECT name FROM teams WHERE id = ?");
         $s->execute([(int)$id]);
         return (string)($s->fetchColumn() ?: ('#' . (int)$id));
+    }
+
+    // ── Reading (MCP expansion, Wave 1) ──────────────────────────────────────
+    //
+    // The reads a screen, the REST API and the AI doors share. Each takes a READER -
+    // ['analyst_id' => int, 'company_scope' => ?int[]] - and does the scoping
+    // itself, so no door can ask for more than its analyst may see: company_scope
+    // NARROWS (an API key limited to some companies), never widens
+    // (readerCompanySql() / readerCompanyScope() in includes/tenancy.php).
+    //
+    // TRAP: a task is seen by whoever Tasks lets see it - its company. A task on a
+    // members-only project is NOT hidden by the project (Projects-Internals §8:
+    // "tasks stay Tasks records"), and these reads must not start hiding it either,
+    // or the AI would disagree with the board.
+
+    /**
+     * May this reader see this task? The rule get.php and task_summary share.
+     *
+     * @param array $reader  ['analyst_id' => int, 'company_scope' => ?int[]]
+     */
+    public static function canRead(PDO $conn, array $reader, int $taskId): bool
+    {
+        if ($taskId <= 0) return false;
+        [$cSql, $cArgs] = readerCompanySql($conn, $reader, 't.tenant_id');
+        $st = $conn->prepare("SELECT 1 FROM tasks t WHERE t.id = ? $cSql");
+        $st->execute(array_merge([$taskId], $cArgs));
+        return (bool)$st->fetchColumn();
+    }
+
+    /**
+     * Tasks for a reader: their own (assigned or collaborating), their teams', or any
+     * they may see; open only by default; optionally by due date. Archived tasks are
+     * left out, as on the board.
+     *
+     * @param array $reader  ['analyst_id' => int, 'company_scope' => ?int[]]
+     * @param array $f  who: mine|team|any (default mine); due: overdue|today|week|all
+     *                  (default all); days: due within N days (overrides due);
+     *                  include_done: bool; limit: 1-100 (default 20)
+     * @return array{total:int, tasks:array}  total counts every match, tasks is the first page
+     */
+    public static function listFor(PDO $conn, array $reader, array $f = []): array
+    {
+        require_once __DIR__ . '/../task_archive.php';
+        $me    = (int)($reader['analyst_id'] ?? 0);
+        $limit = max(1, min(100, (int)($f['limit'] ?? 20)));
+        $where = []; $args = [];
+
+        $who = $f['who'] ?? 'mine';
+        if ($who === 'mine') {
+            $where[] = '(t.assigned_analyst_id = ? OR EXISTS (SELECT 1 FROM task_collaborators tc WHERE tc.task_id = t.id AND tc.analyst_id = ?))';
+            array_push($args, $me, $me);
+        } elseif ($who === 'team') {
+            $where[] = 't.assigned_team_id IN (SELECT team_id FROM analyst_teams WHERE analyst_id = ?)';
+            $args[] = $me;
+        }
+        if (empty($f['include_done'])) $where[] = '(ts.is_closed = 0 OR ts.id IS NULL)';
+
+        $today = gmdate('Y-m-d');
+        if (isset($f['days'])) {
+            $where[] = 't.due_date IS NOT NULL AND t.due_date <= ?';
+            $args[] = gmdate('Y-m-d', strtotime('+' . max(0, min(366, (int)$f['days'])) . ' days'));
+        } else {
+            switch ($f['due'] ?? 'all') {
+                case 'overdue': $where[] = 't.due_date < ?';  $args[] = $today; break;
+                case 'today':   $where[] = 't.due_date <= ?'; $args[] = $today; break;
+                case 'week':    $where[] = 't.due_date IS NOT NULL AND t.due_date <= ?'; $args[] = gmdate('Y-m-d', strtotime('+7 days')); break;
+            }
+        }
+
+        $arch = taskArchivedSql($conn, 't', 'ts');
+        if ($arch !== '0') $where[] = "NOT $arch";
+        [$cSql, $cArgs] = readerCompanySql($conn, $reader, 't.tenant_id');
+        $whereSql = ($where ? implode(' AND ', $where) : '1=1') . $cSql;
+        $args = array_merge($args, $cArgs);
+
+        $from = "FROM tasks t
+                 LEFT JOIN task_statuses ts ON ts.id = t.status_id
+                 LEFT JOIN task_priorities tp ON tp.id = t.priority_id
+                 LEFT JOIN analysts a ON a.id = t.assigned_analyst_id
+                 LEFT JOIN teams tm ON tm.id = t.assigned_team_id
+                 LEFT JOIN tasks pt ON pt.id = t.parent_task_id";
+        $n = $conn->prepare("SELECT COUNT(*) $from WHERE $whereSql");
+        $n->execute($args);
+        $st = $conn->prepare("SELECT t.id, t.title, t.due_date, t.start_date, t.parent_task_id, t.ticket_id, t.project_id,
+                                     ts.name AS status, COALESCE(ts.is_closed, 0) AS status_is_closed,
+                                     tp.name AS priority, a.full_name AS assignee, tm.name AS team, pt.title AS parent_title
+                                $from WHERE $whereSql
+                               ORDER BY (t.due_date IS NULL), t.due_date, COALESCE(tp.display_order, 999), t.id
+                               LIMIT $limit");
+        $st->execute($args);
+        return ['total' => (int)$n->fetchColumn(), 'tasks' => $st->fetchAll(PDO::FETCH_ASSOC)];
+    }
+
+    /**
+     * One task as a reader may see it: its header, description, subtasks and progress,
+     * collaborators, project and stage, and the latest history. Null when the reader
+     * may not see it (or it does not exist - the same answer, on purpose).
+     *
+     * @param array $reader  ['analyst_id' => int, 'company_scope' => ?int[]]
+     */
+    public static function summaryFor(PDO $conn, array $reader, int $taskId): ?array
+    {
+        if (!self::canRead($conn, $reader, $taskId)) return null;
+        $st = $conn->prepare("SELECT t.id, t.title, t.description, t.due_date, t.start_date, t.created_datetime, t.completed_datetime,
+                                     t.parent_task_id, t.ticket_id, t.project_id, t.project_stage_id,
+                                     ts.name AS status, COALESCE(ts.is_closed, 0) AS status_is_closed,
+                                     tp.name AS priority, a.full_name AS assignee, tm.name AS team, pt.title AS parent_title
+                                FROM tasks t
+                           LEFT JOIN task_statuses ts ON ts.id = t.status_id
+                           LEFT JOIN task_priorities tp ON tp.id = t.priority_id
+                           LEFT JOIN analysts a ON a.id = t.assigned_analyst_id
+                           LEFT JOIN teams tm ON tm.id = t.assigned_team_id
+                           LEFT JOIN tasks pt ON pt.id = t.parent_task_id
+                               WHERE t.id = ?");
+        $st->execute([$taskId]);
+        $task = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$task) return null;
+
+        // A ticket the reader may not open is not named (the same rule as api/tasks/get.php).
+        $task['ticket_number'] = null;
+        if (!empty($task['ticket_id']) && !analystCanAccessTicket($conn, (int)$reader['analyst_id'], (int)$task['ticket_id'])) {
+            $task['ticket_id'] = null;
+        } elseif (!empty($task['ticket_id'])) {
+            $tn = $conn->prepare("SELECT ticket_number FROM tickets WHERE id = ?");
+            $tn->execute([(int)$task['ticket_id']]);
+            $task['ticket_number'] = $tn->fetchColumn() ?: null;
+        }
+        $task['description_text'] = trim(html_entity_decode(strip_tags(str_replace(['<br>', '<br/>', '<br />', '</p>', '</li>'], "\n", (string)$task['description'])), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        unset($task['description']);
+
+        $sub = $conn->prepare("SELECT t.id, t.title, t.due_date, a.full_name AS assignee, COALESCE(ts.is_closed, 0) AS done
+                                 FROM tasks t LEFT JOIN task_statuses ts ON ts.id = t.status_id
+                            LEFT JOIN analysts a ON a.id = t.assigned_analyst_id
+                                WHERE t.parent_task_id = ? ORDER BY t.id");
+        $sub->execute([$taskId]);
+        $task['subtasks'] = $sub->fetchAll(PDO::FETCH_ASSOC);
+        $task['collaborators'] = array_map(fn($c) => ['name' => $c['analyst_name'] ?? '', 'done' => !empty($c['is_completed'])], self::collaboratorsFor($conn, $taskId));
+
+        $task['project'] = null;
+        if (!empty($task['project_id'])) {
+            // The project is named only when the reader may see it (members-only projects).
+            require_once __DIR__ . '/../projects/visibility.php';
+            try {
+                if (projectIdVisibleTo($conn, (int)$reader['analyst_id'], (int)$task['project_id'])) {
+                    $p = $conn->prepare("SELECT p.name, s.name AS stage FROM projects p LEFT JOIN project_stages s ON s.id = ? WHERE p.id = ?");
+                    $p->execute([(int)$task['project_stage_id'], (int)$task['project_id']]);
+                    $task['project'] = $p->fetch(PDO::FETCH_ASSOC) ?: null;
+                }
+            } catch (Throwable) { /* projects not installed - no project line */ }
+        }
+        unset($task['project_id'], $task['project_stage_id']);
+
+        $task['history'] = [];
+        try {
+            foreach (array_slice(TaskHistory::forTask($conn, $taskId), 0, 8) as $e) {
+                $task['history'][] = ['at' => $e['at'] ?? null, 'who' => $e['who'] ?? null, 'type' => $e['type'] ?? '',
+                                      'from' => $e['from'] ?? null, 'to' => $e['to'] ?? null];
+            }
+        } catch (Throwable) { /* history not ready - none */ }
+        return $task;
     }
 }

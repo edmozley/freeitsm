@@ -581,6 +581,31 @@ function getHelpTopics() {
                      . ' slow expensive tokens budget cost summarise summarize draft extract'
                      . ' no effect no api key why is the ai slow ai answers are bad',
         ],
+        'browser-extension' => [
+            'hero' => 'Browser extension',
+            'sub'  => 'Who may connect the Watchtower browser extension, how each person connects their own, and what happens to the old shared keys.',
+            'sections' => [
+                ['id' => 'overview', 'label' => 'What it is'],
+                ['id' => 'who',      'label' => 'Who may connect'],
+                ['id' => 'connect',  'label' => 'Connecting a browser'],
+                ['id' => 'old-keys', 'label' => 'Old shared keys'],
+                ['id' => 'remove',   'label' => 'Removing a browser'],
+            ],
+            'terms' => 'browser extension chrome edge watchtower toolbar popup badge connect allow api key software settings shared key inventory agent stopped working',
+        ],
+        'ai-tools' => [
+            'hero' => 'AI tools',
+            'sub'  => 'Which ready-made questions Talk and Warbot may answer through your AI provider. Sensitive ones - personal details, ticket text - start off.',
+            'sections' => [
+                ['id' => 'overview',  'label' => 'What a tool is'],
+                ['id' => 'choosing',  'label' => 'Choosing the tools'],
+                ['id' => 'sensitive', 'label' => 'Sensitive tools'],
+                ['id' => 'warbot',    'label' => 'Warbot and channels'],
+                ['id' => 'mcp',       'label' => 'Why MCP is not here'],
+            ],
+            'terms' => 'ai tools talk warbot mcp provider openai anthropic privacy gdpr personal data people details phone email'
+                     . ' sensitive allow block untick switch off tool list what does the ai see war room channel',
+        ],
         'integrations' => [
             'hero' => 'Integrations',
             'sub'  => 'Connections to the systems FreeITSM talks to — Jira and Azure DevOps for bugs, Slack for intake, and Apache Tika for reading documents.',

@@ -66,12 +66,20 @@ const DOCUMENT_KIND_FILES = 'files';
  *             "module + filter is the whole rule"
  *   filter  — fn(PDO,int $analystId,string $alias): [sql,params]  the SET form,
  *             or null when the entity has no per-row scoping at all
+ *   companies — fn(PDO,int $analystId,string $alias,int[] $companyIds): [sql,params]
+ *             the SET form judged over an explicit list of companies rather than
+ *             the active one (a search across every company the analyst may see).
+ *             Optional: an entry without it keeps `filter`, which is never wider.
  *   alive   — extra SQL keeping deleted parents out (a deleted parent must not
  *             keep a document visible)
  */
 function documentEntityRegistry(): array {
     static $reg = null;
     if ($reg !== null) return $reg;
+
+    // Rows of these companies, NULL read as the Default company's: the same
+    // rule as activeTenantFilter(), over a list instead of the active company.
+    $byCompanies = function (PDO $c, int $a, string $alias, array $ids) { return tenantIdsFilter($c, $ids, "$alias.tenant_id"); };
 
     $reg = [
         'ticket' => [
@@ -83,6 +91,7 @@ function documentEntityRegistry(): array {
             'alive'  => 'deleted_datetime IS NULL',
             'can'    => function (PDO $c, int $a, int $id) { return analystCanAccessTicket($c, $a, $id); },
             'filter' => function (PDO $c, int $a, string $alias) { return ticketScopeFilter($c, $a, $alias); },
+            'companies' => function (PDO $c, int $a, string $alias, array $ids) { return ticketScopeFilterForCompanies($c, $a, $ids, $alias); },
         ],
         // A note on a ticket (discussion #69). The entity is the NOTE, not the
         // ticket, so a file lands on the note somebody wrote rather than in one
@@ -140,6 +149,14 @@ function documentEntityRegistry(): array {
                     $tParams,
                 ];
             },
+            'companies' => function (PDO $c, int $a, string $alias, array $ids) {
+                list($tSql, $tParams) = ticketScopeFilterForCompanies($c, $a, $ids, 'dnt');
+                return [
+                    " AND EXISTS (SELECT 1 FROM tickets dnt WHERE dnt.id = $alias.ticket_id"
+                    . " AND dnt.deleted_datetime IS NULL" . $tSql . ")",
+                    $tParams,
+                ];
+            },
         ],
         'asset' => [
             'module' => 'assets',
@@ -150,6 +167,7 @@ function documentEntityRegistry(): array {
             'alive'  => null,
             'can'    => function (PDO $c, int $a, int $id) { return analystCanAccessAsset($c, $a, $id); },
             'filter' => function (PDO $c, int $a, string $alias) { return activeTenantFilter($c, $a, $alias); },
+            'companies' => $byCompanies,
         ],
         'contract' => [
             // No tenant_id column: a SUPPLIER contract is install-wide, so module
@@ -163,6 +181,7 @@ function documentEntityRegistry(): array {
             'alive'  => null,
             'can'    => function (PDO $c, int $a, int $id) { require_once __DIR__ . '/contract_party.php'; return contractCanView($c, $a, $id); },
             'filter' => function (PDO $c, int $a, string $alias) { require_once __DIR__ . '/contract_party.php'; return contractVisibilitySql($c, $a, $alias); },
+            'companies' => function (PDO $c, int $a, string $alias, array $ids) { require_once __DIR__ . '/contract_party.php'; return contractVisibilitySqlForScope($c, $ids, $alias); },
         ],
         'domain' => [
             // Registrar invoices, transfer authorisations, the letter from the
@@ -176,6 +195,7 @@ function documentEntityRegistry(): array {
             'alive'  => null,
             'can'    => function (PDO $c, int $a, int $id) { return analystCanAccessDomain($c, $a, $id); },
             'filter' => function (PDO $c, int $a, string $alias) { return activeTenantFilter($c, $a, $alias); },
+            'companies' => $byCompanies,
         ],
         'jml_case' => [
             // Starters & leavers (4.6.0): a signed returns form, an equipment
@@ -188,6 +208,7 @@ function documentEntityRegistry(): array {
             'alive'  => null,
             'can'    => function (PDO $c, int $a, int $id) { [$sql, $args] = activeTenantFilter($c, $a, 'x'); $st = $c->prepare('SELECT 1 FROM jml_cases x WHERE x.id = ?' . $sql); $st->execute(array_merge([$id], $args)); return (bool)$st->fetchColumn(); },
             'filter' => function (PDO $c, int $a, string $alias) { return activeTenantFilter($c, $a, $alias); },
+            'companies' => $byCompanies,
         ],
         'knowledge_article' => [
             // ⚠️ Knowledge is the module that does NOT follow the others:
@@ -216,6 +237,10 @@ function documentEntityRegistry(): array {
             'filter' => function (PDO $c, int $a, string $alias) {
                 return knowledgeVisibilitySql($c, KnowledgeViewer::forAnalyst($c, $a), $alias, ['lifecycle' => 'any']);
             },
+            'companies' => function (PDO $c, int $a, string $alias, array $ids) {
+                $viewer = KnowledgeViewer::forApiKey($c, ['analyst_id' => $a, 'company_scope' => $ids]);
+                return knowledgeVisibilitySql($c, $viewer, $alias, ['lifecycle' => 'any']);
+            },
         ],
         'change' => [
             'module' => 'changes',
@@ -226,6 +251,7 @@ function documentEntityRegistry(): array {
             'alive'  => null,
             'can'    => function (PDO $c, int $a, int $id) { return analystCanAccessChange($c, $a, $id); },
             'filter' => function (PDO $c, int $a, string $alias) { return activeTenantFilter($c, $a, $alias); },
+            'companies' => $byCompanies,
         ],
         'problem' => [
             'module' => 'problems',
@@ -236,6 +262,7 @@ function documentEntityRegistry(): array {
             'alive'  => null,
             'can'    => function (PDO $c, int $a, int $id) { return analystCanAccessProblem($c, $a, $id); },
             'filter' => function (PDO $c, int $a, string $alias) { return activeTenantFilter($c, $a, $alias); },
+            'companies' => $byCompanies,
         ],
         'task' => [
             // Tasks belong to a company (they gained tenant_id in GH #83), so a
@@ -249,6 +276,7 @@ function documentEntityRegistry(): array {
             'alive'  => null,
             'can'    => function (PDO $c, int $a, int $id) { return analystCanAccessTask($c, $a, $id); },
             'filter' => function (PDO $c, int $a, string $alias) { return activeTenantFilter($c, $a, $alias); },
+            'companies' => $byCompanies,
         ],
         'supplier' => [
             // Sits beside contracts and wants the same things — due diligence,
@@ -292,6 +320,7 @@ function documentEntityRegistry(): array {
             'alive'  => null,
             'can'    => function (PDO $c, int $a, int $id) { require_once __DIR__ . '/leases.php'; return leaseCanView($c, $a, $id); },
             'filter' => function (PDO $c, int $a, string $alias) { return activeTenantFilter($c, $a, $alias); },
+            'companies' => $byCompanies,
         ],
         'consumable_delivery' => [
             // Assets -> Consumables -> Deliveries (5.8.0): the order confirmation, invoice or
@@ -311,6 +340,7 @@ function documentEntityRegistry(): array {
                 return analystCanAccessTenant($c, $a, (int)$t ?: getDefaultTenantId($c));
             },
             'filter'    => function (PDO $c, int $a, string $alias) { return activeTenantFilter($c, $a, $alias); },
+            'companies' => $byCompanies,
         ],
         'software_licence' => [
             // ⚠️ THE ONLY ENTRY THAT NEEDS `title_sql`. A licence has no name of
@@ -349,7 +379,22 @@ function documentEntityRegistry(): array {
             'title'  => 'name',
             'alive'  => null,
             'can'    => function (PDO $c, int $a, int $id) { return analystCanAccessProject($c, $a, $id); },
-            'filter' => function (PDO $c, int $a, string $alias) { return activeTenantFilter($c, $a, $alias); },
+            // TRAP: the list rules must be as narrow as 'can'. Company alone let a
+            // members-only project's documents (title, snippet) into search and the
+            // documents finder for colleagues outside the project, though 'can'
+            // refused the download. projectVisibleSql() is the members-only rule.
+            'filter' => function (PDO $c, int $a, string $alias) {
+                require_once __DIR__ . '/projects/visibility.php';
+                [$t, $tp] = activeTenantFilter($c, $a, $alias);
+                [$m, $mp] = projectVisibleSql($c, $a, $alias, false);
+                return [$t . $m, array_merge($tp, $mp)];
+            },
+            'companies' => function (PDO $c, int $a, string $alias, array $ids) use ($byCompanies) {
+                require_once __DIR__ . '/projects/visibility.php';
+                [$t, $tp] = $byCompanies($c, $a, $alias, $ids);
+                [$m, $mp] = projectVisibleSql($c, $a, $alias, false);
+                return [$t . $m, array_merge($tp, $mp)];
+            },
         ],
         'cmdb_object' => [
             'module' => 'cmdb',
@@ -360,6 +405,7 @@ function documentEntityRegistry(): array {
             'alive'  => null,
             'can'    => function (PDO $c, int $a, int $id) { return analystCanAccessCmdbObject($c, $a, $id); },
             'filter' => function (PDO $c, int $a, string $alias) { return activeTenantFilter($c, $a, $alias); },
+            'companies' => $byCompanies,
         ],
     ];
     return $reg;
@@ -469,15 +515,29 @@ function documentCanWriteParent(PDO $conn, int $analystId, ?array $allowedModule
  * ⚠️ Returns ' AND 0=1' when the analyst can reach no entity type at all. An
  * empty string would mean "no constraint", i.e. every document in the system.
  *
+ * Parents are judged in the analyst's active company, or - given $companyIds -
+ * in each of those companies the analyst may access (each entry's `companies`
+ * rule). The list is intersected with the analyst's own companies here, so a
+ * caller can narrow it but never widen it.
+ *
  * @param ?array $allowedModules  the analyst's allowed module keys ($_SESSION['allowed_modules']); null means all
  * @param string $docAlias        the alias the calling query gives the documents table; '' for no alias
+ * @param ?array $companyIds      null = the active company (as always); a list = those companies
  *
  * @return array [sqlFragment, params] — the [sql, params] shape every other
  *               filter in includes/tenancy.php uses.
  */
-function documentVisibilityClause(PDO $conn, int $analystId, ?array $allowedModules, string $docAlias = 'd'): array {
+function documentVisibilityClause(PDO $conn, int $analystId, ?array $allowedModules, string $docAlias = 'd', ?array $companyIds = null): array {
     $types = documentAccessibleTypes($allowedModules);
     if (!$types) return [' AND 0=1', []];
+
+    // One company install: there is nothing to widen. Otherwise never more than
+    // the analyst may reach, whatever the caller passed.
+    if ($companyIds !== null) {
+        $companyIds = isMultiTenant($conn)
+            ? array_values(array_intersect(array_map('intval', $companyIds), getAccessibleTenantIds($conn, $analystId)))
+            : null;
+    }
 
     $doc    = $docAlias === '' ? 'id' : "$docAlias.id";
     $parts  = [];
@@ -499,7 +559,9 @@ function documentVisibilityClause(PDO $conn, int $analystId, ?array $allowedModu
 
         if (is_callable($def['filter'])) {
             try {
-                list($fSql, $fParams) = $def['filter']($conn, $analystId, $pa);
+                list($fSql, $fParams) = ($companyIds !== null && is_callable($def['companies'] ?? null))
+                    ? $def['companies']($conn, $analystId, $pa, $companyIds)
+                    : $def['filter']($conn, $analystId, $pa);
                 if ($fSql !== '') {
                     $sql   .= ' ' . $fSql;               // already begins " AND "
                     $params = array_merge($params, $fParams);

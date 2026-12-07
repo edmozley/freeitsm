@@ -53,6 +53,7 @@ CREATE TABLE IF NOT EXISTS `analysts` (
     -- (System -> Help assistant -> Record who asked). They are told in the window when it is on.
     `help_assistant_named`      TINYINT(1) NOT NULL DEFAULT 0,
     `talk_access`             TINYINT(1) NOT NULL DEFAULT 0,   -- Talk (voice assistant stage 2): on for this analyst
+    `extension_access`        TINYINT(1) NOT NULL DEFAULT 0,   -- may connect the browser extension (when System -> Browser extension says 'only those allowed')
     -- Force a password change before this analyst can do anything else. Set on the
     -- seeded `admin` account, whose admin/freeitsm credentials were otherwise
     -- permanent — nothing forced, warned about or nagged on the change.
@@ -6304,6 +6305,10 @@ CREATE TABLE IF NOT EXISTS `apikeys` (
     -- company (the "pinned mailbox" equivalent for asset ingest). NULL = the
     -- Default company, so existing keys keep working unchanged at N=1.
     `tenant_id`  INT NULL,
+    -- When an inventory agent / the browser extension last used this key. A key an agent has
+    -- used never opens the extension dashboard (it sits on every PC); see includes/extension_keys.php.
+    `agent_used_datetime`     DATETIME NULL,
+    `extension_used_datetime` DATETIME NULL,
     PRIMARY KEY (`id`),
     CONSTRAINT `fk_apikeys_analyst` FOREIGN KEY (`analyst_id`) REFERENCES `analysts` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -11656,6 +11661,25 @@ CREATE TABLE IF NOT EXISTS `talk_usage` (
     `live_seconds` INT NOT NULL DEFAULT 0,   -- stage 2b: seconds of live voice (paid per minute)
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_talk_usage_day` (`analyst_id`, `day`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- The browser extension's personal keys (includes/extension_keys.php): one per connected browser,
+-- made by the analyst themselves (Connect, or Preferences). Only the SHA-256 of the key is kept.
+-- A key reads that analyst's Watchtower summary and nothing else.
+CREATE TABLE IF NOT EXISTS `extension_keys` (
+    `id`                 INT NOT NULL AUTO_INCREMENT,
+    `analyst_id`         INT NOT NULL,
+    `key_hash`           CHAR(64) NOT NULL,
+    `key_hint`           VARCHAR(12) NULL,          -- the last characters, to tell keys apart
+    `label`              VARCHAR(100) NULL,
+    `created_datetime`   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `last_used_datetime` DATETIME NULL,
+    `active`             TINYINT(1) NOT NULL DEFAULT 1,
+    `rate_window`        DATETIME NULL,             -- the per-minute limit, counted here (api_rate_limits is keyed to apikeys)
+    `rate_count`         INT NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_extension_keys_hash` (`key_hash`),
+    KEY `idx_extension_keys_analyst` (`analyst_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Voice assistant stage 2 (includes/ai_untrusted.php): every time a door read a ticket's TEXT for

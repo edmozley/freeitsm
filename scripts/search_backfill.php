@@ -68,9 +68,12 @@ printf("\n\nindexed %s ticket subjects, %s messages, %s notes, %s articles in %s
     number_format($res['tickets']), number_format($res['emails']),
     number_format($res['notes']), number_format($res['articles'] ?? 0),
     $res['seconds'], number_format($res['skipped']));
+foreach (($res['records'] ?? []) as $type => $n) {
+    printf("indexed %s %s records\n", number_format($n), $type);
+}
 
 if ($opt('prune')) {
-    printf("pruned %s rows belonging to trashed tickets\n", number_format(searchBackfillPrune($conn)));
+    printf("pruned %s rows belonging to trashed tickets or deleted records\n", number_format(searchBackfillPrune($conn)));
 }
 
 echo "\n";

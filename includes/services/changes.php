@@ -43,6 +43,7 @@ require_once __DIR__ . '/../changes/templates.php';
 require_once __DIR__ . '/../changes/risk_policy.php';
 require_once __DIR__ . '/../contract_party.php';   // contractTenantOf() - the change move (#390)
 require_once __DIR__ . '/tasks.php';               // TasksService::assertCanWrite() - the change move (#390)
+require_once __DIR__ . '/../search/records.php';  // Global Search: keep the change's corpus row current
 require_once dirname(__DIR__, 2) . '/workflow/includes/engine.php';
 
 class ChangesService
@@ -60,6 +61,7 @@ class ChangesService
     public static function createChange(PDO $conn, ActorContext $ctx, int $tenantId, array $in): int
     {
         [$changeId, $after] = self::inTransaction($conn, fn() => self::applyCreate($conn, $ctx, $tenantId, $in));
+        searchIndexRecordSafe($conn, SEARCH_SOURCE_CHANGE, (int)$changeId);
         self::afterCommit($after);
         return $changeId;
     }
@@ -265,6 +267,7 @@ class ChangesService
     public static function updateChange(PDO $conn, ActorContext $ctx, int $changeId, array $in): void
     {
         $after = self::inTransaction($conn, fn() => self::applyUpdate($conn, $ctx, $changeId, $in));
+        searchIndexRecordSafe($conn, SEARCH_SOURCE_CHANGE, $changeId);
         self::afterCommit($after);
     }
 
@@ -825,6 +828,7 @@ class ChangesService
         if (is_dir($dir)) {
             @rmdir($dir);
         }
+        searchUnindexRecordSafe($conn, SEARCH_SOURCE_CHANGE, $changeId);
         WorkflowEngine::dispatch('change.deleted', ['change' => ['id' => $changeId, 'title' => $title]]);
     }
 
@@ -1574,7 +1578,7 @@ class ChangesService
         $oldName = getTenantById($conn, $oldTenant)['name'] ?? 'Unknown';
         $source  = $ctx->source === 'api' ? 'api' : 'app';
 
-        return self::inTransaction($conn, function () use ($conn, $ctx, $changeId, $change, $targetTenantId, $target, $oldName, $norm, $source) {
+        $moved = self::inTransaction($conn, function () use ($conn, $ctx, $changeId, $change, $targetTenantId, $target, $oldName, $norm, $source) {
             // Lock first, then read what we act on: the FIRST statement is a locking
             // read, so later reads see rows committed before the lock, not a snapshot
             // taken earlier. A change moved meanwhile by someone else is a conflict.
@@ -1710,6 +1714,9 @@ class ChangesService
             }
             return ['moved' => 1, 'from' => $oldName, 'to' => $target['name'], 'tasks_moved' => count($movedTasks), 'task_ids' => $movedTasks];
         });
+        searchIndexRecordSafe($conn, SEARCH_SOURCE_CHANGE, $changeId);
+        foreach ($moved['task_ids'] as $tid) searchIndexRecordSafe($conn, SEARCH_SOURCE_TASK, (int)$tid);
+        return $moved;
     }
 
     // ======================================================================

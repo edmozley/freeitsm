@@ -19,10 +19,10 @@ FREEITSM_TEST_URL=http://localhost/freeitsm-app   # where the app is served
 FREEITSM_SESS_DIR=C:/wamp64/tmp                   # where PHP writes sessions
 ```
 
-Best run on a **multi-company** install with at least "Ed Mozley Ltd" and "Dream
-Holidays" (they're looked up by name). On a single-company install most company
-checks are no-ops by design — which is itself the point, but it means they prove
-less.
+Each harness makes two companies of its own (`kvCompanies()` in `_bootstrap.php`,
+named `ZZ KV ...`) and removes them when it ends, so it runs on any install -
+single-company ones included - and in MySQL strict mode. Never look a company up
+by name in a test (they used to, and died before their first check anywhere else).
 
 ## What each one covers
 

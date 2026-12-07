@@ -109,13 +109,7 @@ function contractVisibilitySqlForScope(PDO $conn, ?array $scope, string $c = 'c'
     if ($scope === null || !contractTenantReady($conn) || !isMultiTenant($conn)) {
         return ['', []];
     }
-    $ids = array_values(array_unique(array_map('intval', $scope)));
-    if (!$ids) {
-        return [" AND 1 = 0", []];   // fail closed: no companies, no contracts
-    }
-    $in = implode(',', array_fill(0, count($ids), '?'));
-    $nullOk = in_array(getDefaultTenantId($conn), $ids, true) ? " OR $c.tenant_id IS NULL" : '';
-    return [" AND ($c.tenant_id IN ($in)$nullOk)", $ids];
+    return tenantIdsFilter($conn, $scope, "$c.tenant_id");   // empty: no companies, no contracts (fail closed)
 }
 
 /**

@@ -66,7 +66,7 @@ $docId   = 0; $contractId = 0;
 try {
     // Committed rather than rolled back: FULLTEXT is what is being exercised, and
     // the point is to search the real index. Cleaned up in the finally.
-    $conn->prepare("INSERT INTO contracts (title) VALUES ('ZZ search-acl contract')")->execute();
+    $conn->prepare("INSERT INTO contracts (contract_number, title) VALUES ('ZZ-SEARCHACL', 'ZZ search-acl contract')")->execute();
     $contractId = (int) $conn->lastInsertId();
 
     $conn->prepare("INSERT INTO documents (kind, title, description, uploaded_by_id)

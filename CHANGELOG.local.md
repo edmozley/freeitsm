@@ -14,8 +14,6 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
-| 3390 | Workflow          | Fix         | An action box on the workflow canvas with no summary of its own showed its first value - "Assign ticket to team" read {{ticket.id}} - it now shows the chosen team, status or person, and never a bare merge code. |
-| 3389 | Tickets           | Fix         | Closing a ticket with a required form set to "warns on closing" and not submitted closed without asking, though the help says it asks - it now asks (Close anyway / Cancel), and a "blocks closing" form shows which forms to submit first, with View to open them. |
 
 
 
@@ -1168,6 +1166,52 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 | 317 | Tasks             | Fix         | **Drag-reorder drop indicator invisible in scrolling board columns.** The purple line that shows where a dragged card will land vanished whenever its column had enough cards to scroll. Cause: `.board-cards` is a `flex-direction:column` container and the `.drop-indicator` is an empty `<div>` &mdash; so its min-content height is 0, and when the column overflowed, flexbox's `flex-shrink` compressed the indicator to 0px (the cards resist because their text gives them a min-content height; the empty indicator does not). Fixed by adding `flex-shrink:0` to `.drop-indicator` (and to `.task-card` for good measure, so cards can never be squished either). `tasks.css` bumped to `?v=6`. |
 
 ## Published
+
+### 6.1.0 - 6 December 2026
+
+| ID   | Module            | Type        | Description |
+|------|-------------------|-------------|-------------|
+| 3414 | Watchtower        | Feature     | The browser extension shows the notification bell: a bell in its header with the unread count, opening the same list as FreeITSM's bell (NotificationsService::listFor/unreadCount), each item opening its record. Only for a personal connection - a shared Software key belongs to its maker, so their bell is never shown to others. Read-only: items are marked read in FreeITSM. |
+| 3413 | Watchtower        | Fix         | The Calendar card counted an all-day event with no end date as today on every day after it (a one-off renewal from March still showed as today in December); such an event is one day, as the Calendar page draws it - on the Watchtower page and in the browser extension. |
+| 3412 | Watchtower        | Feature     | The browser extension shows every Watchtower card - Software, Domains, Projects and Workflows as well - described by FreeITSM (includes/watchtower_extension_cards.php from the same payload, in the reader's language and the install's card order, only modules they can open), and every number, line and title opens that list or record in FreeITSM; an older FreeITSM still gets the old cards. Extension 1.2.0 also has a fixed icon bar (Open Watchtower, Talk - FreeITSM's own Talk page in a small window, offered only when Talk is on for the person (about.talk) - Settings, Help, About - extension and FreeITSM versions, who it is connected as, what it shows) and a tick list of cards in its settings. |
+| 3411 | Watchtower        | Improvement | Browser extension 1.2.0: Connect (no key to copy - FreeITSM hands the person's own key back to the extension's connected.html, checked against a one-time state), a Mine / My teams / Everything choice (new set-ups start on Mine; existing users keep Everything), the server's own reason shown when a key is refused, and a yellow line with the date an old shared key stops. |
+| 3410 | System            | Feature     | Personal browser extension keys: System -> Browser extension (who may connect - only the analysts ticked, the default; anyone with Watchtower; nobody - every connected browser with Remove, and a banner while old shared keys are still in use), Preferences -> Browser extension (your connections, Remove, make a key to paste), and watchtower/connect.php (Allow). Only the key's hash is stored; every request re-checks the person, their Watchtower access and the policy; each change is logged. |
+| 3409 | Watchtower        | Fix         | A Software -> Settings key that an inventory agent has used no longer opens the browser extension's Watchtower summary (the agent endpoints record their use); other Software keys keep working with the extension for 30 days after the upgrade, then stop. Inventory is unaffected. |
+| 3408 | Projects          | Improvement | The Projects assistant reads tasks, stages, RAID and milestones through the same functions as the shared project tools (projectAssistTaskRows(), projectAssistStageRows(), ProjectToolsService::raid(), projectMilestones()), so it and MCP, Talk and Warbot cannot disagree about a project; its own lines keep the ids its proposals need, and its proposals and pickers stay its own. MCP expansion Wave 1. |
+| 3407 | System            | Feature     | System -> AI tools: every tool Talk and Warbot can use, grouped by module, with a tick for each - sensitive tools (personal details, ticket text) start unticked, a tool added by a later release appears by itself, Warbot only has tools safe for a channel, MCP keys keep their own ticks; only changes from the default are stored (ai_door_tools) and each is written to the system log; read by Talk (typed and live voice) and Warbot. MCP expansion Wave 1. |
+| 3406 | Forms             | Feature     | MCP and Talk can answer about requests: requests_waiting (requests waiting for my approval) and request_status (where one request has got to - waiting on whom, at which step, decided by whom, the ticket it raised) - from the approvals inbox's own catalogueApprovalsList() (a new 'one' filter for a single request). A request's answers are never sent. MCP expansion Wave 1. |
+| 3405 | Starters          | Feature     | MCP can answer about starters and leavers: starters_upcoming (open cases due within N days, with progress and owner) and case_status (one case's outstanding steps and tickets, by number or name) - over new StartersService::listCasesFor() / canReadCase() (the screen's list query shared). Sensitive: they need the people_details key tick, and start off for Talk. MCP expansion Wave 1. |
+| 3404 | Software          | Feature     | MCP and Talk can answer about software: licence_status (seats used and free, any over, renewals - for one application or all, or only those renewing soon) and who_uses (seat holders and the machines an application is on), over new SoftwareSeats::licenceStatus() / machinesFor(). MCP expansion Wave 1. |
+| 3403 | Software          | Fix         | An application's machine list and the dashboard drill-down name only machines in companies the reader can see, and count the others ("and 3 more in companies you cannot see") - the same rule as licence seats; both now read SoftwareSeats::machinesFor(). |
+| 3401 | People            | Feature     | MCP can answer "who is this person": person_summary (job, department, company, manager, contact details, and their tickets, assets, licences, courses, projects, requests, starters cases) from the People page's own reads - only for an API key with the new people_details tick (off by default) and, for Talk, only once allowed (sensitive tools start off - includes/ai_tool_doors.php). A confidential ticket is listed without its subject. MCP expansion Wave 1. |
+| 3400 | Tasks             | Feature     | MCP and Talk can answer about tasks: my_tasks (assigned to me or collaborating, optionally my teams'), tasks_due (overdue or due within N days - mine, my teams' or any) and task_summary (one task with subtasks, collaborators, project and history) - read through new TasksService::listFor() / summaryFor() / canRead(), which the Tasks screen's task view now shares; a key's companies narrow, never widen (readerCompanyScope(), shared with the REST API). MCP expansion Wave 1. |
+| 3399 | System            | Improvement | scripts/gen_ai_tools_dictionary.php writes the wiki's AI tools dictionary from the code: every tool an AI can call (MCP and Talk, Warbot, the Projects and CMDB assistants), by module, with the modules that have none. |
+
+### 6.0.3 - 6 December 2026 (from release/6.0.x - the People fix only)
+
+| ID   | Module            | Type        | Description |
+|------|-------------------|-------------|-------------|
+| 3402 | People            | Fix         | A person's and a company's tickets on the People pages follow the same department rule as opening a ticket. |
+
+### 6.0.2 - 6 December 2026
+
+| ID   | Module            | Type        | Description |
+|------|-------------------|-------------|-------------|
+| 3398 | Tests             | Fix         | Tests that failed on MySQL strict mode or anywhere but one install now run everywhere: required columns filled in, the Knowledge visibility harnesses make their own two ZZ companies, and module-access-coverage lists the Talk endpoints (reported by @cloudcogsio in PR #537). |
+| 3397 | Search            | Improvement | A search scope's company list can only narrow what an analyst sees, never widen it, wherever the scope is built; and the index rebuild also clears rows of Knowledge articles that no longer exist (PR #537 review). |
+| 3396 | Documents         | Fix         | A project's documents are listed by the same rule as opening the project, members-only projects included. |
+| 3395 | Documents         | Improvement | Documents can be judged across every company an analyst can access, through the record they are attached to - groundwork for Global Search (PR #537 by @cloudcogsio, design D12). |
+| 3394 | Search            | Fix         | Ctrl-K no longer lists Knowledge articles restricted to other analysts or teams, or archived ones (PR #537 by @cloudcogsio, design D9). |
+| 3393 | Search            | Improvement | The search index also holds tasks, changes, problems, contracts and projects, with who may see each judged in the query, and System → Search rebuilds it in stages - Global Search part 1 of 2 (PR #537 by @cloudcogsio, #536). |
+
+### 6.0.1 - 6 December 2026
+
+| ID   | Module            | Type        | Description |
+|------|-------------------|-------------|-------------|
+| 3392 | System            | Fix         | Import now on an Entra, LDAP or CardDAV source with thousands of people could show "Unexpected token '<' ... is not valid JSON": the import outlasted whatever waits in front of PHP, which sent its own error page. The server now answers at once and carries on, the page follows the run until it finishes, and a server error page is reported in words (#529). |
+| 3391 | System            | Improvement | Debug tool D010 now works out what each login page offers with the pages' own rules (it counted every enabled provider, so it said "provider buttons: YES" on an analyst login that showed none) and, per provider, says whether its button is on the analyst login and the portal and why not - a provider with a Company never shows on the analyst login - plus companies, the redirect URI, version, last change, assigned people, last sign-in and anything left behind by a deleted provider. |
+| 3390 | Workflow          | Fix         | An action box on the workflow canvas with no summary of its own showed its first value - "Assign ticket to team" read {{ticket.id}} - it now shows the chosen team, status or person, and never a bare merge code. |
+| 3389 | Tickets           | Fix         | Closing a ticket with a required form set to "warns on closing" and not submitted closed without asking, though the help says it asks - it now asks (Close anyway / Cancel), and a "blocks closing" form shows which forms to submit first, with View to open them. |
 
 ### 6.0.0 - 6 December 2026
 

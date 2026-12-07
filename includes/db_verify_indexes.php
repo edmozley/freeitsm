@@ -748,6 +748,8 @@ return [
     ['task_boards', 'idx_task_boards_owner', 'key', '(`owner_id`)'],
     ['webchat_learn', 'uq_webchat_learn_conversation', 'unique', '(`conversation_id`)'],
     ['talk_usage', 'uq_talk_usage_day', 'unique', '(`analyst_id`,`day`)'],
+    ['extension_keys', 'uq_extension_keys_hash', 'unique', '(`key_hash`)'],
+    ['extension_keys', 'idx_extension_keys_analyst', 'key', '(`analyst_id`)'],
     ['ai_text_reads', 'idx_ai_text_reads_key', 'key', '(`api_key_id`,`created_datetime`)'],
     ['ai_text_reads', 'idx_ai_text_reads_analyst', 'key', '(`analyst_id`,`created_datetime`)'],
     ['webchat_ai_articles', 'idx_webchat_ai_articles_article', 'key', '(`article_id`,`article_rank`,`created_datetime`)'],

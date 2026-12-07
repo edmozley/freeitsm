@@ -918,6 +918,8 @@ final class StartersService
             self::taskDescription($caseId, $answers, $loc),
             (int)$c['parent_task_id'],
         ]);
+        require_once __DIR__ . '/../search/records.php';   // Global Search: the task's words just changed
+        searchIndexRecordSafe($conn, SEARCH_SOURCE_TASK, (int)$c['parent_task_id']);
     }
 
     /** The task title a case's work is filed under - "Leaver: Jane Smith (31 Oct 2026)", in the case's language. */
@@ -1030,10 +1032,49 @@ final class StartersService
      */
     public static function listCases(PDO $conn, int $analystId, array $f = []): array
     {
+        // The screen: the ACTIVE company (the header's picker), as before.
         [$tSql, $tArgs] = activeTenantFilter($conn, $analystId, 'c');
+        return self::casesQuery($conn, $tSql, $tArgs, $f, 1000);
+    }
+
+    /**
+     * Cases for a READER - ['analyst_id' => int, 'company_scope' => ?int[]] - across every
+     * company they may see, narrowed by company_scope, never widened (readerCompanySql()).
+     * For the AI doors (MCP expansion Wave 1), which have no session and so no active company.
+     *
+     * @param array $f  kind, status (default open), within_days (effective date by then,
+     *                  overdue included), q (person's name or email)
+     */
+    public static function listCasesFor(PDO $conn, array $reader, array $f = []): array
+    {
+        [$tSql, $tArgs] = readerCompanySql($conn, $reader, 'c.tenant_id');
+        return self::casesQuery($conn, $tSql, $tArgs, $f + ['status' => 'open'], 200);
+    }
+
+    /** May this reader see this case? (company only - the same rule as the list). */
+    public static function canReadCase(PDO $conn, array $reader, int $id): bool
+    {
+        [$tSql, $tArgs] = readerCompanySql($conn, $reader, 'c.tenant_id');
+        $st = $conn->prepare("SELECT 1 FROM jml_cases c WHERE c.id = ? $tSql");
+        $st->execute(array_merge([$id], $tArgs));
+        return (bool)$st->fetchColumn();
+    }
+
+    /** The one case list query behind listCases() and listCasesFor(); $tSql is the company rule. */
+    private static function casesQuery(PDO $conn, string $tSql, array $tArgs, array $f, int $limit): array
+    {
         $where = ['1=1']; $args = [];
         if (!empty($f['kind']) && JmlKind::tryFrom($f['kind'])) { $where[] = 'c.kind = ?'; $args[] = $f['kind']; }
         if (!empty($f['status']) && JmlStatus::tryFrom($f['status'])) { $where[] = 'c.status = ?'; $args[] = $f['status']; }
+        if (isset($f['within_days'])) {
+            $where[] = 'c.effective_date IS NOT NULL AND c.effective_date <= ?';
+            $args[] = gmdate('Y-m-d', strtotime('+' . max(0, min(366, (int)$f['within_days'])) . ' days'));
+        }
+        if (trim((string)($f['q'] ?? '')) !== '') {
+            $where[] = '(c.person_name LIKE ? OR c.person_email LIKE ?)';
+            $like = '%' . trim((string)$f['q']) . '%';
+            array_push($args, $like, $like);
+        }
         $st = $conn->prepare(
             "SELECT c.id, c.kind, c.person_name, c.person_email, c.user_id, c.effective_date, c.status, c.tenant_id, c.steps_pending,
                     tn.name AS company_name, tp.name AS template_name, own.full_name AS owner_name,
@@ -1044,7 +1085,7 @@ final class StartersService
           LEFT JOIN analysts own ON own.id = c.owner_analyst_id
               WHERE " . implode(' AND ', $where) . $tSql . "
            ORDER BY c.status = 'open' DESC, c.effective_date ASC, c.id DESC
-              LIMIT 1000"
+              LIMIT " . (int)$limit
         );
         $st->execute(array_merge($args, $tArgs));
         return array_map(function ($r) {

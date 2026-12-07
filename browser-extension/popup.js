@@ -3,7 +3,9 @@
  */
 
 document.addEventListener('DOMContentLoaded', async () => {
-    const settings = await chrome.storage.sync.get(['serverUrl', 'apiKey']);
+    const settings = await chrome.storage.sync.get(['serverUrl', 'apiKey', 'scope', 'hiddenCards']);
+    POPUP.serverUrl = (settings.serverUrl || '').replace(/\/+$/, '');
+    POPUP.hidden = Array.isArray(settings.hiddenCards) ? settings.hiddenCards : [];
 
     if (!settings.serverUrl || !settings.apiKey) {
         showNotConfigured();
@@ -40,16 +42,18 @@ document.addEventListener('DOMContentLoaded', async () => {
         btn.classList.remove('spinning');
     });
 
-    // Bind footer links
-    document.getElementById('openDashboard').addEventListener('click', (e) => {
-        e.preventDefault();
-        const url = settings.serverUrl.replace(/\/+$/, '') + '/watchtower/';
-        chrome.tabs.create({ url });
-    });
+    // The icon bar (always at the bottom).
+    document.getElementById('openDashboard').addEventListener('click', () => openInFreeITSM('watchtower/'));
+    document.getElementById('openSettings').addEventListener('click', () => chrome.runtime.openOptionsPage());
+    document.getElementById('openHelp').addEventListener('click', () => chrome.tabs.create({ url: HELP_URL }));
+    document.getElementById('openAbout').addEventListener('click', toggleAbout);
+    document.getElementById('openTalk').addEventListener('click', openTalk);
+    document.getElementById('bellBtn').addEventListener('click', toggleBell);
 
-    document.getElementById('openSettings').addEventListener('click', (e) => {
-        e.preventDefault();
-        chrome.runtime.openOptionsPage();
+    // Every number, line and card title FreeITSM sent with a link opens it in a new tab.
+    document.getElementById('content').addEventListener('click', (e) => {
+        const el = e.target.closest('[data-link]');
+        if (el) openInFreeITSM(el.dataset.link);
     });
 });
 
@@ -106,9 +110,150 @@ function updateTimestamp(iso) {
     document.getElementById('lastUpdated').textContent = text;
 }
 
+const HELP_URL = 'https://github.com/edmozley/freeitsm/wiki/Browser-Extension';
+
+/**
+ * Where this copy was installed from, by its extension id - each store gives its own. Used
+ * for the "Rate it" line in About: a copy from the Chrome Web Store (Edge users included)
+ * goes to Chrome's reviews, one from Edge Add-ons to Edge's. An unpacked copy has an id of
+ * its own and gets no line. TRAP: add the Edge Add-ons id once Microsoft publishes it.
+ */
+const STORES = {
+    okhdbabgfimeikcmfcnkhdoncifpinjl: { name: 'the Chrome Web Store', url: 'https://chromewebstore.google.com/detail/okhdbabgfimeikcmfcnkhdoncifpinjl/reviews' },
+};
+const POPUP = { serverUrl: '', hidden: [], data: null, bellOpen: false };
+
+/**
+ * Opens a page of the user's FreeITSM in a new tab. Links come from the server as paths
+ * ("tickets/?status_id=3"); anything that is not a plain path is refused, so a link can
+ * never take the user to another site.
+ */
+function openInFreeITSM(path) {
+    path = String(path || '');
+    if (!POPUP.serverUrl || /^[a-z][a-z0-9+.-]*:|^\/\/|\\/i.test(path)) return;
+    chrome.tabs.create({ url: POPUP.serverUrl + '/' + path.replace(/^\/+/, '') });
+}
+
+/**
+ * Talk: FreeITSM's own Talk page in a small window beside the browser - signed in as usual,
+ * with the microphone permission FreeITSM already has. The window outlives the popup, so a
+ * conversation (or hands-free) is not cut off when the popup closes. Offered only when
+ * FreeITSM says Talk is on for this person (about.talk).
+ */
+function openTalk() {
+    if (!POPUP.serverUrl) return;
+    chrome.windows.create({ url: POPUP.serverUrl + '/talk/', type: 'popup', width: 440, height: 720 });
+}
+
+/** A time as "5m ago", "3h ago" or a date, in the browser's own locale. Server times are UTC. */
+function agoText(utc) {
+    const d = new Date(String(utc || '').replace(' ', 'T') + 'Z');
+    if (isNaN(d)) return '';
+    const min = Math.floor((Date.now() - d) / 60000);
+    if (min < 1) return 'Just now';
+    if (min < 60) return min + 'm ago';
+    if (min < 24 * 60) return Math.floor(min / 60) + 'h ago';
+    return d.toLocaleDateString([], { day: 'numeric', month: 'short' });
+}
+
+/** The bell's list - what FreeITSM's own bell shows, newest first. Read-only. */
+function renderBell(bell) {
+    const items = bell.items || [];
+    let h = '<div class="bell-list"><div class="bell-head"><strong>Notifications</strong><span>' + (bell.unread ? escapeHtml(bell.unread + ' unread') : 'All read') + '</span></div>';
+    if (!items.length) h += '<div class="sc-empty">Nothing in your bell.</div>';
+    items.forEach(n => {
+        h += '<div class="bell-item' + (n.unread ? ' unread' : '') + '"' + (n.link ? ' data-link="' + escapeHtml(n.link) + '"' : '') + '>'
+            + '<div class="bell-title">' + escapeHtml(n.title) + (n.count > 1 ? ' <span class="bell-meta">(' + escapeHtml(n.count) + ')</span>' : '') + '</div>'
+            + (n.body ? '<div class="bell-body">' + escapeHtml(n.body) + '</div>' : '')
+            + '<div class="bell-meta">' + escapeHtml([n.ref, agoText(n.when)].filter(Boolean).join(' · ')) + '</div></div>';
+    });
+    return h + '<div class="bell-note">Mark them read from the bell in FreeITSM.</div></div>';
+}
+
+/** The bell button: swaps the cards for the notifications, and back. */
+function toggleBell() {
+    if (!POPUP.data || !POPUP.data.bell) return;
+    POPUP.bellOpen = !POPUP.bellOpen;
+    document.getElementById('bellBtn').classList.toggle('active', POPUP.bellOpen);
+    if (POPUP.bellOpen) document.getElementById('content').innerHTML = renderBell(POPUP.data.bell);
+    else renderDashboard(POPUP.data);
+    document.getElementById('content').scrollTop = 0;
+}
+
+/** About: this extension, the FreeITSM it talks to, who it is connected as and what it shows. */
+function toggleAbout() {
+    const box = document.getElementById('about');
+    const btn = document.getElementById('openAbout');
+    if (box.style.display !== 'none') { box.style.display = 'none'; btn.classList.remove('active'); return; }
+    const d = POPUP.data || {};
+    const a = d.about || {};
+    const scopes = { mine: 'Mine', team: 'My teams', all: 'Everything' };
+    const rows = [
+        ['Extension', 'FreeITSM Watchtower ' + chrome.runtime.getManifest().version],
+        ['FreeITSM', a.freeitsm_version ? 'Version ' + a.freeitsm_version : 'An older version (before 6.1)'],
+        ['Server', POPUP.serverUrl || '-'],
+        ['Connected as', a.analyst || '-'],
+        ['Connection', d.key_kind === 'personal' ? 'Your own (Connect)' : (d.key_kind === 'legacy' ? 'A shared key from Software settings' : '-')],
+        ['Showing', scopes[a.scope || d.scope] || '-'],
+        ['Talk', a.talk ? 'On for you' : 'Not switched on for you'],
+    ];
+    box.innerHTML = '<dl>' + rows.map(r => '<dt>' + escapeHtml(r[0]) + '</dt><dd>' + escapeHtml(r[1]) + '</dd>').join('') + '</dl>'
+        + (STORES[chrome.runtime.id] ? '<div class="about-rate">Finding it useful? <a href="#" id="aboutRate">Rate it on ' + escapeHtml(STORES[chrome.runtime.id].name) + '</a></div>' : '')
+        + '<div class="about-publisher">Published by FreeITSM Services Ltd &middot; <a href="#" id="aboutSite">freeitsm.co.uk</a></div>';
+    const rate = document.getElementById('aboutRate');
+    if (rate) rate.addEventListener('click', (e) => { e.preventDefault(); chrome.tabs.create({ url: STORES[chrome.runtime.id].url }); });
+    document.getElementById('aboutSite').addEventListener('click', (e) => { e.preventDefault(); chrome.tabs.create({ url: 'https://freeitsm.co.uk/' }); });
+    box.style.display = '';
+    btn.classList.add('active');
+}
+
+/** Cards FreeITSM described itself (6.1+): any module, in its order, already in the user's language. */
+function renderServerCards(cards) {
+    const shown = cards.filter(c => !POPUP.hidden.includes(c.id));
+    if (!shown.length) return '<div class="sc-empty">No cards to show. Choose cards in Settings.</div>';
+    const link = l => l ? ' data-link="' + escapeHtml(l) + '"' : '';
+    const tone = t => ['red', 'amber', 'green', 'blue', 'neutral', 'muted', 'plain'].includes(t) ? t : 'neutral';
+    const colour = c => /^#[0-9a-fA-F]{3,8}$/.test(c || '') ? ' style="color:' + c + '"' : '';
+    return '<div class="sc-cards">' + shown.map(c => {
+        let h = '<div class="sc-card"><div class="sc-head"' + link(c.link) + '><span class="sc-dot ' + tone(c.dot) + '"></span><span class="sc-title">' + escapeHtml(c.title) + '</span></div>';
+        if (c.metrics && c.metrics.length) {
+            h += '<div class="sc-metrics">' + c.metrics.map(m => '<div class="sc-metric ' + tone(m.tone) + '"' + link(m.link) + ' title="' + escapeHtml(m.label) + '">'
+                + '<span class="sc-value"' + colour(m.colour) + '>' + escapeHtml(m.value) + '</span><span class="sc-label">' + escapeHtml(m.label) + '</span></div>').join('') + '</div>';
+        }
+        (c.lines || []).forEach(l => {
+            let time = '';
+            if (l.all_day) time = l.all_day_label || 'All day';
+            else if (l.time) { const d = new Date(String(l.time).replace(' ', 'T') + 'Z'); if (!isNaN(d)) time = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+            h += '<div class="sc-line ' + tone(l.tone) + '"' + link(l.link) + '>' + (time ? '<span class="sc-time">' + escapeHtml(time) + '</span>' : '') + '<span>' + escapeHtml(l.text) + '</span></div>';
+        });
+        return h + '</div>';
+    }).join('') + '</div>';
+}
+
 /** Draws every Watchtower card into the popup from the stored dashboard data. */
 function renderDashboard(data) {
+    POPUP.data = data;
+    document.getElementById('openTalk').style.display = data.about && data.about.talk ? '' : 'none';
+    // The bell: only for a personal connection on FreeITSM 6.1+ (the server sends it or not).
+    const bell = data.bell;
+    document.getElementById('bellBtn').style.display = bell ? '' : 'none';
+    const count = document.getElementById('bellCount');
+    count.style.display = bell && bell.unread > 0 ? '' : 'none';
+    count.textContent = bell && bell.unread > 99 ? '99+' : String(bell ? bell.unread : 0);
+    if (POPUP.bellOpen && bell) { document.getElementById('content').innerHTML = renderBell(bell); return; }
+    POPUP.bellOpen = false;
+    document.getElementById('bellBtn').classList.remove('active');
+    // An old shared key from Software -> Settings: FreeITSM says the last day it works.
+    const legacyNote = data.legacy_key_until
+        ? `<div class="legacy-note">This shared key stops working on ${escapeHtml(data.legacy_key_until)}. Open the settings and click Connect to use your own.</div>`
+        : '';
+    // FreeITSM 6.1+ describes its own cards; an older one sends the fixed payload below.
+    if (Array.isArray(data.ext_cards)) {
+        document.getElementById('content').innerHTML = legacyNote + renderServerCards(data.ext_cards);
+        return;
+    }
     const html = `
+        ${legacyNote}
         <div class="cards">
             ${renderMorningChecks(data.morning_checks)}
             ${renderTickets(data.tickets)}

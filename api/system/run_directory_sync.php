@@ -35,6 +35,12 @@ try {
     $data = json_decode(file_get_contents('php://input'), true) ?: [];
     $pid  = (int)($data['provider_id'] ?? 0);
     $mode = ($data['mode'] ?? 'preview') === 'live' ? 'live' : 'preview';
+    // A live import of thousands of people takes minutes. It must finish even if
+    // the browser, a proxy or the web server stops waiting for this request.
+    if ($mode === 'live') {
+        ignore_user_abort(true);
+        @set_time_limit(0);
+    }
 
     // 🔑 Both kinds of people-source run through here, because "run the import
     // for provider N" is one action and the caller should not have to know
@@ -60,6 +66,7 @@ try {
             echo json_encode(['success' => false, 'error' => 'Directory sync is switched off for this provider. Turn it on and save first.']);
             exit;
         }
+        dsyncReplyEarlyIfAsked($mode, $data);
         $run = directorySyncRecorded($conn, $provider, $mode, fn() => entraSyncRun($conn, $provider, $mode, (int)$_SESSION['analyst_id']));
         echo json_encode(['success' => true, 'run' => $run]);
         exit;
@@ -82,6 +89,7 @@ try {
         }
         // The password is encrypted at rest; cardDavConfigFromProvider()
         // unwraps it at the point of use, so nothing is decrypted here.
+        dsyncReplyEarlyIfAsked($mode, $data);
         $run = directorySyncRecorded($conn, $provider, $mode, fn() => cardDavSyncRun($conn, $provider, $mode, (int)$_SESSION['analyst_id']));
         echo json_encode(['success' => true, 'run' => $run]);
         exit;
@@ -100,13 +108,47 @@ try {
     // like a wrong password rather than an un-decrypted one.
     $provider['ldap_bind_password'] = decryptValue($provider['ldap_bind_password'] ?? '');
 
+    dsyncReplyEarlyIfAsked($mode, $data);
     $run = directorySyncRecorded($conn, $provider, $mode, fn() => directorySyncRun($conn, $provider, $mode, (int)$_SESSION['analyst_id']));
 
     echo json_encode(['success' => true, 'run' => $run]);
 
 } catch (Throwable $e) {
-    http_response_code(500);
-    echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+    if (empty($GLOBALS['dsyncRepliedEarly'])) {
+        http_response_code(500);
+        echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+    }
+}
+
+/**
+ * A LIVE import asked for with "background": answer the browser now and carry on.
+ *
+ * TRAP: on a few thousand people the import outlasts whatever waits in front of
+ * PHP (a reverse proxy, php-fpm), which then sends its own HTML error page - the
+ * page read "Unexpected token '<'" while the import ran on. The page follows the
+ * run in directory_sync_runs instead (assets/js/directory-run-detail.js,
+ * runDirectorySync). Everything after this point is recorded there and in the
+ * job run, never echoed: the browser has gone.
+ */
+function dsyncReplyEarlyIfAsked(string $mode, array $data): void
+{
+    if ($mode !== 'live' || empty($data['background'])) return;
+    $body = json_encode(['success' => true, 'background' => true]);
+    $GLOBALS['dsyncRepliedEarly'] = true;
+    if (function_exists('fastcgi_finish_request')) {        // php-fpm
+        echo $body;
+        fastcgi_finish_request();
+    } elseif (function_exists('litespeed_finish_request')) { // LiteSpeed
+        echo $body;
+        litespeed_finish_request();
+    } else {                                                 // mod_php: close the response ourselves
+        while (ob_get_level() > 0) ob_end_clean();
+        header('Connection: close');
+        header('Content-Length: ' . strlen($body));
+        echo $body;
+        flush();
+    }
+    ob_start(fn($b) => '');   // swallow the final echo of the result - it has nowhere to go
 }
 
 /**

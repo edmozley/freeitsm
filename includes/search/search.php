@@ -28,6 +28,7 @@
  */
 
 require_once __DIR__ . '/corpus.php';
+require_once __DIR__ . '/records.php';   // the record-type registry and its visibility clause
 
 /**
  * The shortest word this server will index. Read from the server rather than
@@ -202,6 +203,28 @@ function searchScopeForAnalyst(PDO $conn, int $analystId, array $overrides = [])
     }
     $scope = array_merge($scope, $overrides);
 
+    // TRAP: a caller's company list NARROWS, never widens (hardening from the
+    // PR #537 review). Global Search passes every company the analyst may see;
+    // a later front door (REST, MCP) must not be able to pass more, or a NULL
+    // list meaning "every company", or include_default for an analyst without
+    // the Default company. Cut down to what the analyst can reach, here, where
+    // every scope is built.
+    if (function_exists('isMultiTenant') && isMultiTenant($conn)) {
+        $reach   = array_map('intval', getAccessibleTenantIds($conn, (int)$analystId));
+        $default = getDefaultTenantId($conn);
+        if (isset($scope['tenant_ids']) && is_array($scope['tenant_ids'])) {
+            $scope['tenant_ids'] = array_values(array_intersect(array_map('intval', $scope['tenant_ids']), $reach));
+            $scope['include_default'] = !empty($scope['include_default']) && in_array($default, $scope['tenant_ids'], true);
+        } elseif (empty($scope['tenant_id'])) {
+            // tenant_id null with no list would render as "no company filter at all".
+            $scope['tenant_ids'] = $reach;
+            $scope['include_default'] = !empty($scope['include_default']) && in_array($default, $reach, true);
+        } elseif ((int)$scope['tenant_id'] !== -1 && !in_array((int)$scope['tenant_id'], $reach, true)) {
+            $scope['tenant_id'] = -1;
+            $scope['include_default'] = false;
+        }
+    }
+
     /*
      * ⚠️ ATTACHED DOCUMENTS NEED MORE THAN THE ROW SAYS (discussion #76).
      *
@@ -214,18 +237,91 @@ function searchScopeForAnalyst(PDO $conn, int $analystId, array $overrides = [])
      * searchScopeToSql() with everything else. Computed once per search rather
      * than per row: it is a join, not a loop.
      */
-    try {
-        require_once __DIR__ . '/documents_index.php';
-        $scope['document_clause'] = documentSearchVisibilityClause(
-            $conn, $analystId, $scope['allowed_modules'], 'sd'
-        );
-    } catch (Throwable) {
-        // If the clause cannot be built, exclude documents entirely rather than
-        // letting them through unfiltered. Fail closed.
-        $scope['document_clause'] = [" AND sd.source_type <> 'document'", []];
-    }
+    $scope['document_clause'] = searchDocumentClause($conn, (int)$analystId, $scope);
+
+    // Tasks, changes, problems, contracts, projects and articles: judged on
+    // their own table at query time (searchRecordVisibilityClause() fails
+    // closed per type on its own).
+    $scope['analyst_id']    = (int)$analystId;
+    $scope['record_clause'] = searchRecordVisibilityClause($conn, (int)$analystId, $scope, 'sd');
 
     return $scope;
+}
+
+/** The document clause that leaves documents out altogether. */
+const SEARCH_NO_DOCUMENTS_CLAUSE = " AND sd.source_type <> 'document'";
+
+/**
+ * The attached-documents clause for a scope: a document is found when the
+ * analyst can see at least one record it is attached to. In the active company,
+ * or - for a scope across several companies (tenant_ids) - in any of them.
+ * Documents are left out entirely when the clause cannot be built. Fail closed.
+ *
+ * @param int $analystId  who is searching
+ * @param array $scope  the scope so far: allowed_modules, optional tenant_ids
+ * @return array{0:string,1:array}
+ */
+function searchDocumentClause(PDO $conn, int $analystId, array $scope): array {
+    try {
+        require_once __DIR__ . '/documents_index.php';
+        $companies = (isset($scope['tenant_ids']) && is_array($scope['tenant_ids'])) ? $scope['tenant_ids'] : null;
+        return documentSearchVisibilityClause($conn, $analystId, $scope['allowed_modules'] ?? null, 'sd', $companies);
+    } catch (Throwable) {
+        return [SEARCH_NO_DOCUMENTS_CLAUSE, []];
+    }
+}
+
+/** Does this scope leave documents out altogether? */
+function searchScopeExcludesDocuments(array $scope): bool {
+    return ($scope['document_clause'][0] ?? '') === SEARCH_NO_DOCUMENTS_CLAUSE;
+}
+
+/**
+ * The company rule of a scope for one company column, NULL read as the Default
+ * company: " AND (col IN (...) OR col IS NULL)". ['', []] when the scope does
+ * no company filtering; " AND 1 = 0" for an empty company set.
+ *
+ * @param array $scope  a search scope (tenant_ids, else tenant_id, plus include_default)
+ * @param string $col  the qualified column, e.g. 't.tenant_id' (trusted); 'NULL' for a table without one
+ * @return array{0:string,1:array}
+ */
+function searchScopeCompanySql(array $scope, string $col): array {
+    $nullOk = !empty($scope['include_default']) ? " OR $col IS NULL" : '';
+    if (isset($scope['tenant_ids']) && is_array($scope['tenant_ids'])) {
+        $ids = array_values(array_unique(array_map('intval', $scope['tenant_ids'])));
+        if (!$ids) return [" AND 1 = 0", []];
+        return [" AND ($col IN (" . implode(',', array_fill(0, count($ids), '?')) . ")$nullOk)", $ids];
+    }
+    if (!empty($scope['tenant_id'])) {
+        return [" AND ($col = ?$nullOk)", [(int)$scope['tenant_id']]];
+    }
+    return ['', []];
+}
+
+/**
+ * The source types a caller with these modules may see, as SQL.
+ *
+ * Tickets carry their messages, notes and attachments; Knowledge its articles;
+ * each record type its own module (searchRecordTypes()). Documents are always
+ * listed here because their own clause (documentSearchVisibilityClause) judges
+ * them by the records they hang off. Anything else - a type added later and not
+ * mapped - is left out. Fail closed.
+ *
+ * @param ?array $allowedModules  module keys; null = every module
+ * @param string $alias  the alias the calling query gives search_documents
+ * @return array{0:string,1:array}
+ */
+function searchModuleTypeClause(?array $allowedModules, string $alias = 'sd'): array {
+    if ($allowedModules === null) return ['', []];
+    $types = ['document'];   // SEARCH_SOURCE_DOCUMENT; that constant lives in documents_index.php, loaded only when needed
+    if (in_array('tickets', $allowedModules, true)) {
+        array_push($types, SEARCH_SOURCE_TICKET, SEARCH_SOURCE_EMAIL, SEARCH_SOURCE_NOTE, SEARCH_SOURCE_ATTACHMENT);
+    }
+    if (in_array('knowledge', $allowedModules, true)) $types[] = SEARCH_SOURCE_KB_ARTICLE;
+    foreach (searchRecordTypes() as $type => $def) {
+        if (in_array($def['module'], $allowedModules, true)) $types[] = $type;
+    }
+    return [" AND $alias.source_type IN (" . implode(',', array_fill(0, count($types), '?')) . ")", $types];
 }
 
 /**
@@ -239,7 +335,19 @@ function searchScopeToSql(array $scope, string $alias = 'sd'): array {
     $sql = '';
     $params = [];
 
-    if (!empty($scope['tenant_id'])) {
+    if (isset($scope['tenant_ids']) && is_array($scope['tenant_ids'])) {
+        // Every company this caller may see (Global Search). An empty set is a
+        // caller with no company at all: nothing, not even shared rows. Fail closed.
+        $ids = array_values(array_unique(array_map('intval', $scope['tenant_ids'])));
+        if (!$ids) {
+            $sql .= " AND 1 = 0";
+        } else {
+            $clause = "($alias.tenant_scope = 'shared' OR $alias.tenant_id IN (" . implode(',', array_fill(0, count($ids), '?')) . ")";
+            $params = array_merge($params, $ids);
+            if (!empty($scope['include_default'])) $clause .= " OR $alias.tenant_scope = 'default'";
+            $sql .= " AND " . $clause . ")";
+        }
+    } elseif (!empty($scope['tenant_id'])) {
         // 'shared' is always visible; 'default' only when this caller is in the
         // default company; otherwise the company must match exactly.
         $clause = "($alias.tenant_scope = 'shared' OR $alias.tenant_id = ?";
@@ -248,8 +356,37 @@ function searchScopeToSql(array $scope, string $alias = 'sd'): array {
         $sql .= " AND " . $clause . ")";
     }
 
+    // Module access: only source types whose module this caller may open. Only
+    // when the scope names its modules - a scope without the key (a test, a
+    // script) filters no types, as it always has.
+    if (array_key_exists('allowed_modules', $scope)) {
+        [$mSql, $mParams] = searchModuleTypeClause($scope['allowed_modules'], $alias);
+        $sql .= $mSql;
+        $params = array_merge($params, $mParams);
+    }
+
+    // Records that are not tickets (and knowledge articles): judged on their own
+    // table NOW - its company, members-only projects, knowledge visibility.
+    // Built in searchScopeForAnalyst(), where the reader is known.
+    if (!empty($scope['record_clause']) && is_array($scope['record_clause'])) {
+        $sql .= $scope['record_clause'][0];
+        foreach ($scope['record_clause'][1] as $p) $params[] = $p;
+    }
+    // TRAP: a scope WITHOUT record_clause (built by hand - a test, a script) judges
+    // no task, change, problem, contract or project at all, members-only projects
+    // included. Never search for a PERSON with a hand-built scope: always
+    // searchScopeForAnalyst() / searchScopeForAnalystAllCompanies(), which always
+    // add the clause (noted in the PR #537 review).
+
     if (empty($scope['include_internal'])) {
         $sql .= " AND $alias.is_internal = 0";
+    } elseif (!empty($scope['exclude_internal_notes'])) {
+        // Internal NOTES out, everything else as it is. is_internal also marks an
+        // internal-audience knowledge article, whose visibility is the article
+        // clause's job - so this only touches a ticket's own rows (an API key
+        // without ticket_notes.read).
+        $sql .= " AND NOT ($alias.is_internal = 1 AND $alias.source_type IN ('"
+              . implode("','", searchTicketSourceTypes()) . "'))";
     }
 
     // Attached documents: "not a document, OR a document you can see". Built in
@@ -295,8 +432,9 @@ function searchScopeToSql(array $scope, string $alias = 'sd'): array {
  *
  * @param string $rawQuery  the search text as the user typed it - untrusted
  * @param array $scope  the scope structure built by searchScopeForAnalyst()
- * @param array $opts limit, offset, title_only, snippet_chars
- * @return array{total:int,results:array,query:array,ok:bool,reason:?string}
+ * @param array $opts limit, offset, title_only, snippet_chars, group_by ('ticket' | 'record'),
+ *                    skip_count (true: no COUNT query and total is null - for a caller that already counted)
+ * @return array{total:?int,results:array,query:array,ok:bool,reason:?string}
  */
 function searchCorpusQuery(PDO $conn, string $rawQuery, array $scope, array $opts = []): array {
     $limit   = max(1, min(100, (int)($opts['limit']  ?? 20)));
@@ -316,8 +454,107 @@ function searchCorpusQuery(PDO $conn, string $rawQuery, array $scope, array $opt
         return array_merge($empty, ['reason' => 'no_usable_terms']);
     }
 
+    $titleOnly = !empty($opts['title_only']);
+    $cols = $titleOnly ? 'sd.title' : 'sd.title, sd.body';
+    ['join' => $joinSql, 'where' => $where, 'args' => $args] = searchCorpusWhere($conn, $parsed, $scope, $titleOnly);
+
+    // What one result is: a ticket (every row on it collapses to the ticket, and
+    // a row on no ticket stands alone) - or, for Global Search, a record of any
+    // type, where documents stay documents even when attached to a ticket.
+    $byRecord = ($opts['group_by'] ?? 'ticket') === 'record';
+    $grpExpr  = $byRecord ? searchRecordKeySql('sd') : 'COALESCE(sd.ticket_id, -sd.id)';
+
+    // --- 1. how many match, and which page of them ---------------------------
+    $total = null;
+    if (empty($opts['skip_count'])) {
+        $countSql = "SELECT COUNT(DISTINCT $grpExpr)
+                       FROM search_documents sd $joinSql WHERE $where";
+        $st = $conn->prepare($countSql);
+        $st->execute($args);
+        $total = (int)$st->fetchColumn();
+    }
+    if ($total === 0) return array_merge($empty, ['ok' => true, 'query' => $parsed]);
+
+    $rankSql = "SELECT $grpExpr AS grp,
+                       MAX(MATCH($cols) AGAINST (? IN BOOLEAN MODE)) AS score
+                  FROM search_documents sd $joinSql
+                 WHERE $where
+                 GROUP BY grp
+                 ORDER BY score DESC, grp DESC
+                 LIMIT $limit OFFSET $offset";
+    $st = $conn->prepare($rankSql);
+    $st->execute(array_merge([$parsed['expr']], $args));
+    $groups = $st->fetchAll(PDO::FETCH_ASSOC);
+    if (!$groups) return array_merge($empty, ['ok' => true, 'query' => $parsed, 'total' => $total]);
+
+    // --- 2. the matching rows for just that page -----------------------------
+    $grpIds = array_map(fn($g) => $byRecord ? (string)$g['grp'] : (int)$g['grp'], $groups);
+    $in     = implode(',', array_fill(0, count($grpIds), '?'));
+    $hitSql = "SELECT sd.id, sd.source_type, sd.source_id, sd.ticket_id, sd.title, sd.body,
+                      sd.is_internal, sd.source_datetime,
+                      $grpExpr AS grp,
+                      MATCH($cols) AGAINST (? IN BOOLEAN MODE) AS score
+                 FROM search_documents sd $joinSql
+                WHERE $where AND $grpExpr IN ($in)
+                ORDER BY score DESC";
+    $st = $conn->prepare($hitSql);
+    $st->execute(array_merge([$parsed['expr']], $args, $grpIds));
+
+    $byGroup = [];
+    foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        $g = $byRecord ? (string)$r['grp'] : (int)$r['grp'];
+        $byGroup[$g][] = [
+            'source_type'     => $r['source_type'],
+            'source_id'       => (int)$r['source_id'],
+            'title'           => (string)$r['title'],
+            'snippet'         => searchSnippet((string)$r['body'], $parsed, $snipLen),
+            'is_internal'     => (bool)$r['is_internal'],
+            'source_datetime' => $r['source_datetime'],
+            'score'           => (float)$r['score'],
+        ];
+    }
+
+    $results = [];
+    foreach ($groups as $g) {
+        $id   = $byRecord ? (string)$g['grp'] : (int)$g['grp'];
+        $hits = $byGroup[$id] ?? [];
+        if ($byRecord) {
+            [$rType, $rId] = explode(':', $id, 2);
+            $results[] = [
+                'record_type' => $rType,
+                'record_id'   => (int)$rId,
+                'ticket_id'   => $rType === SEARCH_SOURCE_TICKET ? (int)$rId : null,
+                'score'       => (float)$g['score'],
+                'matched'     => array_values(array_unique(array_column($hits, 'source_type'))),
+                'hits'        => $hits,
+            ];
+            continue;
+        }
+        $results[] = [
+            'ticket_id' => $id > 0 ? $id : null,
+            'score'     => (float)$g['score'],
+            'matched'   => array_values(array_unique(array_column($hits, 'source_type'))),
+            'hits'      => $hits,
+        ];
+    }
+
+    return ['total' => $total, 'results' => $results, 'query' => $parsed, 'ok' => true, 'reason' => null];
+}
+
+/**
+ * The WHERE every corpus query shares: the MATCH, the scope, and the rules
+ * judged on the live tickets table (deleted, closed, company, department,
+ * created date). searchCorpusQuery() and searchCorpusModuleCounts() both use it,
+ * so a count can never be taken over a different set from its list.
+ *
+ * @param array $parsed  searchParseQuery()'s result (its expr is the first arg)
+ * @param array $scope  the scope structure
+ * @param bool $titleOnly  match the title index only
+ * @return array{join:string, where:string, args:array}
+ */
+function searchCorpusWhere(PDO $conn, array $parsed, array $scope, bool $titleOnly = false): array {
     // MATCH must name exactly the columns of a FULLTEXT index — hence two indexes.
-    $cols = !empty($opts['title_only']) ? 'sd.title' : 'sd.title, sd.body';
+    $cols = $titleOnly ? 'sd.title' : 'sd.title, sd.body';
     [$scopeSql, $scopeParams] = searchScopeToSql($scope, 'sd');
 
     // Deleted tickets stay out. The join is also what keeps ticket-level truth in
@@ -341,10 +578,10 @@ function searchCorpusQuery(PDO $conn, string $rawQuery, array $scope, array $opt
     // button, PATCH, the bulk triage sweeps) is covered here, in the one query they
     // all go through. Reported privately, October 2026.
     $liveParams = [];
-    if (!empty($scope['tenant_id'])) {
-        $delSql .= " AND (sd.ticket_id IS NULL OR t.tenant_id = ?"
-                 . (!empty($scope['include_default']) ? " OR t.tenant_id IS NULL" : '') . ")";
-        $liveParams[] = (int)$scope['tenant_id'];
+    [$cSql, $cParams] = searchScopeCompanySql($scope, 't.tenant_id');
+    if ($cSql !== '') {
+        $delSql .= " AND (sd.ticket_id IS NULL OR (1 = 1" . $cSql . "))";
+        $liveParams = array_merge($liveParams, $cParams);
     }
     // The department rule, judged on the ticket NOW, like the company above.
     if (!empty($scope['department_analyst'])) {
@@ -356,69 +593,124 @@ function searchCorpusQuery(PDO $conn, string $rawQuery, array $scope, array $opt
         }
     }
 
+    // The created date of the PARENT record (Global Search's after:/before:):
+    // for a ticket's messages, notes and attachments that is the ticket's, so one
+    // ticket is never split across a date range. Records, articles and documents
+    // apply theirs inside record_clause (searchRecordVisibilityClause()).
+    [$dtSql, $dtParams] = searchScopeDateSql($scope, 't.created_datetime');
+    if ($dtSql !== '') {
+        $delSql .= " AND (sd.source_type NOT IN ('" . implode("','", searchTicketSourceTypes()) . "') OR (1 = 1" . $dtSql . "))";
+        $liveParams = array_merge($liveParams, $dtParams);
+    }
+
     $where = "MATCH($cols) AGAINST (? IN BOOLEAN MODE)" . $scopeSql . $delSql;
     $args  = array_merge([$parsed['expr']], $scopeParams, $liveParams);
+    return ['join' => $joinSql, 'where' => $where, 'args' => $args];
+}
 
-    // --- 1. how many tickets match, and which page of them ------------------
-    $countSql = "SELECT COUNT(DISTINCT COALESCE(sd.ticket_id, -sd.id))
-                   FROM search_documents sd $joinSql WHERE $where";
-    $st = $conn->prepare($countSql);
-    $st->execute($args);
-    $total = (int)$st->fetchColumn();
-    if ($total === 0) return array_merge($empty, ['ok' => true, 'query' => $parsed]);
+/** The source types that belong to a ticket: its subject, messages, notes and attachment text. */
+function searchTicketSourceTypes(): array {
+    return [SEARCH_SOURCE_TICKET, SEARCH_SOURCE_EMAIL, SEARCH_SOURCE_NOTE, SEARCH_SOURCE_ATTACHMENT];
+}
 
-    $rankSql = "SELECT COALESCE(sd.ticket_id, -sd.id) AS grp,
-                       MAX(MATCH($cols) AGAINST (? IN BOOLEAN MODE)) AS score
-                  FROM search_documents sd $joinSql
-                 WHERE $where
-                 GROUP BY grp
-                 ORDER BY score DESC, grp DESC
-                 LIMIT $limit OFFSET $offset";
-    $st = $conn->prepare($rankSql);
-    $st->execute(array_merge([$parsed['expr']], $args));
-    $groups = $st->fetchAll(PDO::FETCH_ASSOC);
-    if (!$groups) return array_merge($empty, ['ok' => true, 'query' => $parsed]);
+/**
+ * The results-page groups and the source types in each. Documents are their own
+ * group: they belong to no single module, so they are not counted under the
+ * record they hang off.
+ *
+ * @return array<string,string[]>  group => source types, in display order
+ */
+function searchGroups(): array {
+    $groups = ['tickets' => searchTicketSourceTypes()];
+    foreach (searchRecordTypes() as $type => $def) $groups[$def['group']][] = $type;
+    $groups['knowledge'] = [SEARCH_SOURCE_KB_ARTICLE];
+    $groups['documents'] = ['document'];   // SEARCH_SOURCE_DOCUMENT
+    return $groups;
+}
 
-    // --- 2. the matching documents for just those tickets --------------------
-    $grpIds = array_map(fn($g) => (int)$g['grp'], $groups);
-    $in     = implode(',', array_fill(0, count($grpIds), '?'));
-    $hitSql = "SELECT sd.id, sd.source_type, sd.source_id, sd.ticket_id, sd.title, sd.body,
-                      sd.is_internal, sd.source_datetime,
-                      COALESCE(sd.ticket_id, -sd.id) AS grp,
-                      MATCH($cols) AGAINST (? IN BOOLEAN MODE) AS score
-                 FROM search_documents sd $joinSql
-                WHERE $where AND COALESCE(sd.ticket_id, -sd.id) IN ($in)
-                ORDER BY score DESC";
-    $st = $conn->prepare($hitSql);
-    $st->execute(array_merge([$parsed['expr']], $args, $grpIds));
+/** @return string[] the source types of one group; [] for an unknown group */
+function searchSourceTypesForGroup(string $group): array {
+    return searchGroups()[$group] ?? [];
+}
 
-    $byGroup = [];
+/** @return ?string the group a source type belongs to, or null */
+function searchGroupForSourceType(string $type): ?string {
+    foreach (searchGroups() as $g => $types) if (in_array($type, $types, true)) return $g;
+    return null;
+}
+
+/**
+ * SQL naming the record a corpus row belongs to, e.g. 'ticket:42', 'task:7',
+ * 'document:3'. A ticket's own rows collapse to the ticket; a document stays a
+ * document even when it is attached to one.
+ *
+ * @param string $alias  the alias the calling query gives search_documents
+ */
+function searchRecordKeySql(string $alias = 'sd'): string {
+    $t = "'" . implode("','", searchTicketSourceTypes()) . "'";
+    return "(CASE WHEN $alias.source_type IN ($t) AND $alias.ticket_id IS NOT NULL"
+         . " THEN CONCAT('ticket:', $alias.ticket_id)"
+         . " ELSE CONCAT($alias.source_type, ':', $alias.source_id) END)";
+}
+
+/**
+ * The created-date range of a scope for one column: created_from_utc
+ * (inclusive) and created_to_utc (exclusive), both 'Y-m-d H:i:s' UTC.
+ *
+ * @param array $scope  a search scope
+ * @param string $col  the qualified column (trusted)
+ * @return array{0:string,1:array}
+ */
+function searchScopeDateSql(array $scope, string $col): array {
+    $sql = ''; $params = [];
+    if (!empty($scope['created_from_utc'])) { $sql .= " AND $col >= ?"; $params[] = (string)$scope['created_from_utc']; }
+    if (!empty($scope['created_to_utc']))   { $sql .= " AND $col < ?";  $params[] = (string)$scope['created_to_utc']; }
+    return [$sql, $params];
+}
+
+/**
+ * How many RECORDS match in each results-page group, and the best score in
+ * each, in one query over the same WHERE as searchCorpusQuery(). Groups are
+ * sorted strongest first.
+ *
+ * @param string $rawQuery  the search text - untrusted
+ * @param array $scope  the scope structure
+ * @return array{ok:bool, reason:?string, query:array, groups:array<string, array{total:int, best:float}>}
+ */
+function searchCorpusModuleCounts(PDO $conn, string $rawQuery, array $scope): array {
+    $out = ['ok' => false, 'reason' => null, 'query' => [], 'groups' => []];
+    if (!searchCorpusReady($conn)) return array_merge($out, ['reason' => 'not_ready']);
+    // Parsed exactly as searchCorpusQuery() parses it (stopwords included), or a
+    // count and the list under it would be taken over different queries.
+    $parsed = searchParseQuery($rawQuery, searchMinTokenSize($conn), searchStopwords($conn));
+    $out['query'] = $parsed;
+    if ($parsed['expr'] === '' || ($parsed['terms'] === [] && $parsed['phrases'] === [])) {
+        return array_merge($out, ['reason' => 'no_usable_terms']);
+    }
+
+    $case = 'CASE';
+    $caseArgs = [];
+    foreach (searchGroups() as $g => $types) {
+        $case .= " WHEN sd.source_type IN (" . implode(',', array_fill(0, count($types), '?')) . ") THEN ?";
+        $caseArgs = array_merge($caseArgs, $types, [$g]);
+    }
+    $case .= ' END';
+
+    ['join' => $joinSql, 'where' => $where, 'args' => $args] = searchCorpusWhere($conn, $parsed, $scope);
+    $sql = "SELECT $case AS grp, COUNT(DISTINCT " . searchRecordKeySql('sd') . ") AS total,
+                   MAX(MATCH(sd.title, sd.body) AGAINST (? IN BOOLEAN MODE)) AS best
+              FROM search_documents sd $joinSql
+             WHERE $where
+             GROUP BY grp
+             HAVING grp IS NOT NULL
+             ORDER BY best DESC";
+    $st = $conn->prepare($sql);
+    $st->execute(array_merge($caseArgs, [$parsed['expr']], $args));
     foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
-        $g = (int)$r['grp'];
-        $byGroup[$g][] = [
-            'source_type'     => $r['source_type'],
-            'source_id'       => (int)$r['source_id'],
-            'title'           => (string)$r['title'],
-            'snippet'         => searchSnippet((string)$r['body'], $parsed, $snipLen),
-            'is_internal'     => (bool)$r['is_internal'],
-            'source_datetime' => $r['source_datetime'],
-            'score'           => (float)$r['score'],
-        ];
+        $out['groups'][(string)$r['grp']] = ['total' => (int)$r['total'], 'best' => (float)$r['best']];
     }
-
-    $results = [];
-    foreach ($groups as $g) {
-        $id   = (int)$g['grp'];
-        $hits = $byGroup[$id] ?? [];
-        $results[] = [
-            'ticket_id' => $id > 0 ? $id : null,
-            'score'     => (float)$g['score'],
-            'matched'   => array_values(array_unique(array_column($hits, 'source_type'))),
-            'hits'      => $hits,
-        ];
-    }
-
-    return ['total' => $total, 'results' => $results, 'query' => $parsed, 'ok' => true, 'reason' => null];
+    $out['ok'] = true;
+    return $out;
 }
 
 /**

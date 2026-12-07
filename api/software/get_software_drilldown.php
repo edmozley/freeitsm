@@ -43,29 +43,15 @@ try {
 
     } elseif (!empty($app_id) && !empty($version)) {
         // Version drill-down: machines with this specific version
-        $stmt = $conn->prepare("SELECT h.hostname, d.display_version, d.install_date,
-                                       DATE_FORMAT(d.last_seen, '%Y-%m-%d') AS last_seen
-                                FROM software_inventory_detail d
-                                INNER JOIN assets h ON h.id = d.host_id
-                                WHERE d.app_id = ? AND COALESCE(d.display_version, 'Unknown') = ?
-                                ORDER BY h.hostname ASC");
-        $stmt->execute([$app_id, $version]);
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-        echo json_encode(['success' => true, 'type' => 'machines', 'rows' => $rows]);
+        require_once '../../includes/services/software_seats.php';
+        $res = SoftwareSeats::machinesFor($conn, ['analyst_id' => (int)$_SESSION['analyst_id'], 'company_scope' => null], (int)$app_id, (string)$version);
+        echo json_encode(['success' => true, 'type' => 'machines', 'rows' => $res['rows'], 'hidden' => $res['hidden']]);
 
     } elseif (!empty($app_id)) {
         // App drill-down: all machines with this app
-        $stmt = $conn->prepare("SELECT h.hostname, d.display_version, d.install_date,
-                                       DATE_FORMAT(d.last_seen, '%Y-%m-%d') AS last_seen
-                                FROM software_inventory_detail d
-                                INNER JOIN assets h ON h.id = d.host_id
-                                WHERE d.app_id = ?
-                                ORDER BY h.hostname ASC");
-        $stmt->execute([$app_id]);
-        $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
-        echo json_encode(['success' => true, 'type' => 'machines', 'rows' => $rows]);
+        require_once '../../includes/services/software_seats.php';
+        $res = SoftwareSeats::machinesFor($conn, ['analyst_id' => (int)$_SESSION['analyst_id'], 'company_scope' => null], (int)$app_id);
+        echo json_encode(['success' => true, 'type' => 'machines', 'rows' => $res['rows'], 'hidden' => $res['hidden']]);
 
     } else {
         echo json_encode(['success' => false, 'error' => 'Provide app_id, version, or publisher parameter']);

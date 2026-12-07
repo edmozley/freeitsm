@@ -630,7 +630,7 @@ $mcpUrl = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . BASE_URL . 
                 const checked = selected && selected[resource] && selected[resource].includes(action) ? 'checked' : '';
                 // GH #287: downloading documents is never ticked by Select all. Nor is the MCP server's
                 // ticket_text (voice assistant stage 1): customer-written text reaching an AI app.
-                const sensitive = (resource === 'documents' && action === 'download') || (resource === 'mcp' && (action === 'ticket_text' || action === 'ticket_messages'));
+                const sensitive = (resource === 'documents' && action === 'download') || (resource === 'mcp' && (action === 'ticket_text' || action === 'ticket_messages' || action === 'people_details'));
                 return `<label class="perm-action${sensitive ? ' sensitive' : ''}" title="${esc(desc + (sensitive && resource === 'documents' ? ' - ' + ap('sensitive') : ''))}">
                     <input type="checkbox" data-resource="${esc(resource)}" data-action="${esc(action)}"${sensitive ? ' data-sensitive="1"' : ''} ${checked}> ${esc(action)}
                 </label>`;
@@ -643,7 +643,7 @@ $mcpUrl = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . BASE_URL . 
     /* The warning under the matrix, shown whenever MCP ticket_text or ticket_messages is ticked - on a new key the
        moment it is ticked, on an existing key as soon as Edit opens. */
     function ticketTextWarn() {
-        const on = [...document.querySelectorAll('#permMatrix input[data-resource="mcp"]')].some(cb => cb.checked && cb.dataset.action !== 'read');
+        const on = [...document.querySelectorAll('#permMatrix input[data-resource="mcp"]')].some(cb => cb.checked && (cb.dataset.action === 'ticket_text' || cb.dataset.action === 'ticket_messages'));
         document.getElementById('permTicketTextWarn').style.display = on ? '' : 'none';
     }
     document.getElementById('permMatrix').addEventListener('change', ticketTextWarn);

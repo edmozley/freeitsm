@@ -536,7 +536,14 @@ try {
                 if (($r['type'] ?? '') === 'ticket') $already[(int)$r['id']] = true;
             }
 
-            $scope = searchScopeForAnalyst($conn, $analystId, ['include_internal' => true]);
+            // Only what this block shows: a ticket's own rows and articles. The corpus
+            // also holds tasks, changes and other records (Global Search); left in,
+            // they would rank among these and take the handful of places, then be
+            // dropped below - and the ticket hits would never be shown.
+            $scope = searchScopeForAnalyst($conn, $analystId, [
+                'include_internal' => true,
+                'source_types'     => array_merge(searchTicketSourceTypes(), [SEARCH_SOURCE_KB_ARTICLE]),
+            ]);
             $res   = searchCorpusQuery($conn, $q, $scope, ['limit' => $perType + count($already)]);
 
             if (!empty($res['ok']) && !empty($res['results'])) {

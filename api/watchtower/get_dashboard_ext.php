@@ -49,35 +49,24 @@ try {
     exit;
 }
 
+// A personal key (Connect / Preferences) or, for a grace period, an old Software key that no
+// inventory agent has used - includes/extension_keys.php decides, on every request.
+require_once '../../includes/extension_keys.php';
 try {
-    $stmt = $conn->prepare("SELECT id, analyst_id FROM apikeys WHERE apikey = ? AND active = 1");
-    $stmt->execute([$authKey]);
-    $apiKeyRow = $stmt->fetch(PDO::FETCH_ASSOC);
-} catch (PDOException $e) {
+    $auth = extAuthenticate($conn, (string)$authKey);
+} catch (Throwable $e) {
+    error_log('[watchtower/get_dashboard_ext] ' . $e->getMessage());
     http_response_code(500);
     echo json_encode(['success' => false, 'error' => 'Failed to validate API key']);
     exit;
 }
-
-if (!$apiKeyRow) {
-    http_response_code(403);
-    echo json_encode(['success' => false, 'error' => 'Invalid authorization key']);
+if (!$auth['ok']) {
+    http_response_code($auth['code']);
+    echo json_encode(['success' => false, 'error' => $auth['error']]);
     exit;
 }
-
-// 🔴 The key must belong to an analyst who may use Watchtower NOW. It did not
-// check the owner was still active, or had the module - and these keys live in the
-// same table as the software inventory agents' keys, which are deployed onto
-// machines, so an agent's key opened the whole dashboard; one with no analyst saw
-// every company. Reported privately, October 2026.
-$keyOwner = (int)($apiKeyRow['analyst_id'] ?? 0);
-if ($keyOwner <= 0 || !analystCanAccessModule($conn, $keyOwner, 'watchtower')) {
-    http_response_code(403);
-    echo json_encode(['success' => false, 'error' => 'Invalid authorization key']);
-    exit;
-}
-
-$apikeyId = (int)$apiKeyRow['id'];
+$apiKeyRow = ['analyst_id' => $auth['analyst_id']];
+$apikeyId = (int)($auth['rate_id'] ?? 0);
 
 // --------------------------------------------------
 // Rate limiting — 60 requests per minute per key
@@ -99,6 +88,8 @@ try {
 $windowStart = date('Y-m-d H:i:00');
 
 try {
+    // A personal key is counted in extAuthenticate() (its own row); this counter is the old keys'.
+    if ($apikeyId <= 0) throw new PDOException('personal key');
     // Increment counter for current window
     $stmt = $conn->prepare(
         "INSERT INTO api_rate_limits (apikey_id, request_count, window_start)
@@ -145,7 +136,57 @@ if ($requestCount > $rateLimitMax) {
 try {
     // Scope the Knowledge card to the company the key's owning analyst can see —
     // an external dashboard is no reason to widen it.
-    $data = getWatchtowerData($conn, (int)($apiKeyRow['analyst_id'] ?? 0));
+    // Whose work: a personal key may ask for mine / team / all (the extension's own setting,
+    // Watchtower's #58 switch); an old shared key answers for everything, as it always did.
+    require_once '../../includes/watchtower_settings.php';
+    $scope = WT_SCOPE_ALL;
+    if ($auth['kind'] === 'personal' && wtScopeIsValid((string)($_GET['scope'] ?? ''))) $scope = (string)$_GET['scope'];
+    $data = getWatchtowerData($conn, (int)$auth['analyst_id'], $scope);
+    // The extension's own cards (1.2.0+), in the reader's language - their Preferences
+    // choice, else the browser's - from the same payload. An older extension ignores them.
+    require_once '../../includes/i18n.php';
+    require_once '../../includes/version.php';
+    require_once '../../includes/watchtower_extension_cards.php';
+    try {
+        $lang = $conn->prepare("SELECT preference_value FROM user_preferences WHERE analyst_id = ? AND preference_key = 'interface_language' LIMIT 1");
+        $lang->execute([(int)$auth['analyst_id']]);
+        $loc = (string)$lang->fetchColumn();
+        if ($loc !== '' && array_key_exists($loc, I18n::getSupportedLocales())) I18n::setLocale($loc);
+        else I18n::initFromSession();
+    } catch (Throwable) { /* English */ }
+    $data['ext_cards'] = wtExtCards($conn, $data, $scope, (int)$auth['analyst_id']);
+    $nameSt = $conn->prepare('SELECT full_name FROM analysts WHERE id = ?');
+    $nameSt->execute([(int)$auth['analyst_id']]);
+    // talk: whether to offer the Talk icon. It only opens FreeITSM's own Talk page (signed in
+    // as usual) in a small window - the extension's key itself never asks Talk anything.
+    require_once '../../includes/talk.php';
+    $data['about'] = ['freeitsm_version' => defined('FREEITSM_VERSION') ? FREEITSM_VERSION : null, 'analyst' => (string)$nameSt->fetchColumn(), 'scope' => $scope,
+                      'talk' => talkAllowed($conn, (int)$auth['analyst_id'])];
+    // The notification bell (the same NotificationsService read as the header's bell). Only
+    // for a PERSONAL key: an old shared key belongs to whoever made it, and their bell is
+    // theirs alone - never shown to everyone sharing the key. Read-only: nothing is marked read.
+    if ($auth['kind'] === 'personal') {
+        try {
+            require_once '../../includes/services/notifications.php';
+            $data['bell'] = [
+                'unread' => NotificationsService::unreadCount($conn, (int)$auth['analyst_id']),
+                'items'  => array_map(fn($n) => [
+                    'title'  => wtExtText((string)$n['title']),
+                    'body'   => mb_substr(wtExtText((string)($n['body'] ?? '')), 0, 240),
+                    'ref'    => (string)($n['entity_ref'] ?? ''),
+                    'link'   => $n['link'] ?: null,
+                    'when'   => $n['updated_datetime'] ?: $n['created_datetime'],
+                    'unread' => !$n['is_read'],
+                    'count'  => (int)$n['event_count'],
+                ], NotificationsService::listFor($conn, (int)$auth['analyst_id'], 20)),
+            ];
+        } catch (Throwable $e) {
+            error_log('[watchtower/get_dashboard_ext] bell: ' . $e->getMessage());
+        }
+    }
+    $data['key_kind'] = $auth['kind'];
+    $data['scope'] = $scope;
+    if ($auth['until'] !== null) $data['legacy_key_until'] = $auth['until'];
 
     echo json_encode(array_merge(
         ['success' => true, 'generated_at' => gmdate('Y-m-d\TH:i:s\Z')],

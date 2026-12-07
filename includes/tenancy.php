@@ -918,7 +918,62 @@ function activeTenantFilter(PDO $conn, int $analystId, string $alias = 't', stri
  * @param string $qualified the already-qualified column, e.g. "t.tenant_id"
  */
 function allAccessibleTenantsFilter(PDO $conn, int $analystId, string $qualified): array {
-    $ids = array_values(array_unique(array_map('intval', getAccessibleTenantIds($conn, $analystId))));
+    return tenantIdsFilter($conn, getAccessibleTenantIds($conn, $analystId), $qualified);
+}
+
+/**
+ * The companies a READER may reach: an analyst, optionally narrowed (an API key's
+ * own list). The one rule behind apiEffectiveCompanyScope() (REST, MCP) and the
+ * service read functions (MCP expansion design, "who decides what").
+ *
+ *   single-company install              -> null (nothing to narrow)
+ *   analyst who may see every company   -> $narrowTo (null = all)
+ *   analyst limited to some companies   -> $narrowTo ∩ theirs (no list = theirs)
+ *
+ * TRAP: a list passed in NARROWS, never widens - it is always cut back to the
+ * analyst's own companies here, so no caller can hand a service more.
+ * An empty result reaches no company: reads find nothing.
+ *
+ * @param int $analystId  the analyst the reader is (for an API key, the key's analyst)
+ * @param ?array $narrowTo  company ids to narrow to; null = no narrowing of its own
+ */
+function readerCompanyScope(PDO $conn, int $analystId, ?array $narrowTo): ?array {
+    if (!isMultiTenant($conn)) {
+        return null;
+    }
+    $theirs = array_values(array_unique(array_map('intval', getAccessibleTenantIds($conn, $analystId))));
+    $all = array_map('intval', $conn->query("SELECT id FROM tenants")->fetchAll(PDO::FETCH_COLUMN));
+    $analystAll = !array_diff($all, $theirs);   // reaches every company (directly or through a team)
+    if ($narrowTo === null) {
+        return $analystAll ? null : $theirs;
+    }
+    $narrowTo = array_values(array_map('intval', $narrowTo));
+    return $analystAll ? $narrowTo : array_values(array_intersect($narrowTo, $theirs));
+}
+
+/**
+ * SQL limiting $qualified (e.g. "t.tenant_id") to a reader's companies - readerCompanyScope()
+ * rendered: nothing on a single-company install or for an all-companies reader, else
+ * tenantIdsFilter() (NULL rows = the Default company's).
+ *
+ * @param array $reader  ['analyst_id' => int, 'company_scope' => ?int[]] - company_scope narrows
+ */
+function readerCompanySql(PDO $conn, array $reader, string $qualified): array {
+    $scope = readerCompanyScope($conn, (int)($reader['analyst_id'] ?? 0), $reader['company_scope'] ?? null);
+    return $scope === null ? ['', []] : tenantIdsFilter($conn, $scope, $qualified);
+}
+
+/**
+ * The same predicate for an explicit list of companies: rows of those companies,
+ * plus NULL-company rows when the Default company is one of them. For a caller
+ * that already holds the list (an API key's company scope, a search across
+ * every company the analyst may see).
+ *
+ * @param int[] $ids  the companies; an empty list matches nothing
+ * @param string $qualified the already-qualified column, e.g. "t.tenant_id"
+ */
+function tenantIdsFilter(PDO $conn, array $ids, string $qualified): array {
+    $ids = array_values(array_unique(array_map('intval', $ids)));
 
     // 🔴 FAIL CLOSED. An empty scope is not "everything" — it is an analyst
     // with no companies at all, and `IN ()` is not even valid SQL. Match
@@ -1628,6 +1683,9 @@ function ticketsFollowCompanyMove(PDO $conn, array $ticketIds, ?int $tenantId): 
         if ($taskIds) {
             $tp = implode(',', array_fill(0, count($taskIds), '?'));
             $conn->prepare("UPDATE tasks SET tenant_id = ? WHERE id IN ($tp)")->execute(array_merge([$tenantId], $taskIds));
+            // Global Search: the moved tasks' rows carry the company they had.
+            require_once __DIR__ . '/search/records.php';
+            foreach ($taskIds as $tid) searchIndexRecordSafe($conn, SEARCH_SOURCE_TASK, $tid);
         }
     } catch (Exception $e) {
         error_log('ticketsFollowCompanyMove (tasks): ' . $e->getMessage());

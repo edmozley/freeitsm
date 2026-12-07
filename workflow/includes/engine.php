@@ -4323,6 +4323,9 @@ class WorkflowEngine
                 if (!dbErrorIsUnknownColumn($e)) throw $e;
             }
         }
+        // Global Search: this INSERT bypasses TasksService, so it indexes the task itself.
+        require_once __DIR__ . '/../../includes/search/records.php';
+        searchIndexRecordSafe($conn, SEARCH_SOURCE_TASK, $newId);
         return [
             'task_id'     => $newId,
             'title'       => $title,

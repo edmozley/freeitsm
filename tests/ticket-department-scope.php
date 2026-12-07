@@ -71,7 +71,7 @@ try {
         $ins->execute(["ZZDS-$i", "ZZDS $word", $tenant, $dept, $owner, $tm]);
         $t[$word] = $made['tickets'][] = (int)$conn->lastInsertId();
     }
-    $conn->prepare("INSERT INTO ticket_watchers (ticket_id, analyst_id, added_by_id) VALUES (?, ?, ?)")->execute([$t['watchedbyme'], $inTeam, $inTeam]);
+    $conn->prepare("INSERT INTO ticket_watchers (ticket_id, analyst_id, added_by_id, created_datetime) VALUES (?, ?, ?, UTC_TIMESTAMP())")->execute([$t['watchedbyme'], $inTeam, $inTeam]);
     // Ticket search reads the first email, so two of them get one.
     $em = $conn->prepare("INSERT INTO emails (ticket_id, subject, from_address, direction, is_initial, received_datetime) VALUES (?, ?, 'zzds@example.invalid', 'Inbound', 1, UTC_TIMESTAMP())");
     foreach (['radiator', 'grievance'] as $w) $em->execute([$t[$w], "ZZDS $w"]);

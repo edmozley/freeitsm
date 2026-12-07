@@ -168,3 +168,78 @@
         }
     };
 })();
+
+/**
+ * Starting an import - shared by the same two pages (Preview and Import now).
+ *
+ * TRAP: a LIVE import is not waited for in one request. On a few thousand people
+ * it can outlast whatever sits in front of PHP (a reverse proxy, php-fpm), which
+ * then answers with its own HTML error page - the page showed "Unexpected token
+ * '<', "<!DOCTYPE "... is not valid JSON" while the import was still running.
+ * So the server replies at once ({background: true}) and carries on, and this
+ * follows the run's own record (directory_sync_runs) until it is finished.
+ */
+(function () {
+    const T = (k, vars) => window.t('system.sso.' + k, vars);
+    const sleep = ms => new Promise(r => setTimeout(r, ms));
+
+    /** A response as JSON - or, when the server sent something else, an error that says what came back. */
+    async function readJson(res) {
+        const text = await res.text();
+        try { return JSON.parse(text); } catch (e) {
+            const title = (text.match(/<title[^>]*>([^<]*)<\/title>/i) || [])[1]
+                || text.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160);
+            throw new Error(T('sync_not_json', { status: (res.status + ' ' + (res.statusText || '')).trim(), page: title || '-' }));
+        }
+    }
+    window.directoryReadJson = readJson;
+
+    /** The newest LIVE run of this source after id `afterId`, or null. */
+    async function newestLiveRun(api, providerId, afterId) {
+        const d = await readJson(await fetch(api + 'get_directory_sync_log.php?provider_id=' + encodeURIComponent(providerId)));
+        return ((d && d.runs) || []).find(r => r.mode === 'live' && Number(r.id) > afterId) || null;
+    }
+
+    /**
+     * Runs a Preview or an Import now and resolves to the finished run row (the
+     * same shape run_directory_sync.php returns). onWait(text) is called with a
+     * "still working (m:ss)" line while a live import runs.
+     */
+    window.runDirectorySync = async function (api, providerId, mode, onWait) {
+        const send = extra => fetch(api + 'run_directory_sync.php', {
+            method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(Object.assign({ provider_id: providerId, mode: mode }, extra || {}))
+        });
+        if (mode !== 'live') {
+            const d = await readJson(await send());
+            if (!d.success) throw new Error(d.error || 'Failed');
+            return d.run || {};
+        }
+        let lastId = 0;
+        try {
+            const d = await readJson(await fetch(api + 'get_directory_sync_log.php?provider_id=' + encodeURIComponent(providerId)));
+            lastId = Math.max(0, ...((d && d.runs) || []).map(r => Number(r.id) || 0));
+        } catch (e) { /* no history yet - any new run counts */ }
+
+        let sendErr = null;
+        try {
+            const d = await readJson(await send({ background: 1 }));
+            if (!d.success) throw Object.assign(new Error(d.error || 'Failed'), { final: true });
+            if (d.run) return d.run;   // a server that finished in one go
+        } catch (e) {
+            if (e.final) throw e;
+            sendErr = e;               // the connection gave up; the import may well be running - follow it
+        }
+        const started = Date.now();
+        for (;;) {
+            await sleep(3000);
+            const waited = Math.round((Date.now() - started) / 1000);
+            let r = null;
+            try { r = await newestLiveRun(api, providerId, lastId); } catch (e) { /* try again */ }
+            if (r && r.status !== 'running') return r;
+            if (!r && waited > 90) throw sendErr || new Error(T('sync_no_start'));
+            if (waited > 4 * 3600) throw new Error(T('sync_still_running'));
+            if (onWait) onWait(T('sync_working_for', { time: Math.floor(waited / 60) + ':' + String(waited % 60).padStart(2, '0') }));
+        }
+    };
+})();
