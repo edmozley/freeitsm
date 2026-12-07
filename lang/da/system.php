@@ -1047,6 +1047,17 @@ return [
         'rebuilding_records' => 'Genopbygger… {what}: {done} indekseret.',
         'rebuilding_final' => 'Genopbygger… vidensartikler, derefter oprydning.',
         'rebuilt_records' => 'Indekserede også {records} opgaver, ændringer, problemer, kontrakter og projekter.',
+        'global' => [
+            'heading' => 'Global søgning',
+            'intro' => 'Én søgning på tværs af sager, opgaver, ændringer, problemer, kontrakter, projekter, viden og dokumenter, åbnet fra den sidste række i Ctrl-K og, hvis du sætter flueben, fra et felt på startsiden. Slået fra, indtil du slår den til.',
+            'enable' => 'Slå Global søgning til for alle medarbejdere',
+            'home_box' => 'Vis et søgefelt på startsiden',
+            'home_box_hint' => 'Kun mens Global søgning er slået til. Ctrl-K virker på startsiden uanset hvad.',
+            'save' => 'Gem',
+            'saved' => 'Gemt.',
+            'rebuild_first' => 'Genopbyg indekset én gang (nedenfor), så opgaver, ændringer, problemer, kontrakter og projekter, der blev oprettet før denne version, kan findes.',
+            'failed' => 'Indstillingen kunne ikke gemmes.',
+        ],
     ],
     'engineering_wiki' => [
         'heading' => 'Teknisk wiki',

@@ -1047,6 +1047,17 @@ return [
         'rebuilding_records' => 'Opnieuw opbouwen… {what}: {done} geïndexeerd.',
         'rebuilding_final' => 'Opnieuw opbouwen… kennisartikelen, daarna opruimen.',
         'rebuilt_records' => 'Ook {records} taken, wijzigingen, problemen, contracten en projecten geïndexeerd.',
+        'global' => [
+            'heading' => 'Globaal zoeken',
+            'intro' => 'Eén zoekopdracht door tickets, taken, wijzigingen, problemen, contracten, projecten, kennis en documenten, geopend vanuit de laatste regel van Ctrl-K en, als je het aanvinkt, vanuit een vak op de startpagina. Uit totdat je het inschakelt.',
+            'enable' => 'Globaal zoeken inschakelen voor alle analisten',
+            'home_box' => 'Een zoekvak op de startpagina tonen',
+            'home_box_hint' => 'Alleen zolang Globaal zoeken aan staat. Ctrl-K werkt hoe dan ook op de startpagina.',
+            'save' => 'Opslaan',
+            'saved' => 'Opgeslagen.',
+            'rebuild_first' => 'Bouw de index één keer opnieuw op (hieronder) zodat taken, wijzigingen, problemen, contracten en projecten die vóór deze versie zijn aangemaakt, gevonden kunnen worden.',
+            'failed' => 'De instelling kon niet worden opgeslagen.',
+        ],
     ],
     'engineering_wiki' => [
         'heading' => 'Engineering-wiki',

@@ -1047,6 +1047,17 @@ return [
         'rebuilding_records' => 'Herbou… {what}: {done} geïndekseer.',
         'rebuilding_final' => 'Herbou… kennisartikels, dan opruim.',
         'rebuilt_records' => 'Ook {records} take, veranderings, probleme, kontrakte en projekte geïndekseer.',
+        'global' => [
+            'heading' => 'Globale soek',
+            'intro' => 'Een soektog oor kaartjies, take, veranderinge, probleme, kontrakte, projekte, kennis en dokumente, oopgemaak vanaf die laaste ry van Ctrl-K en, as jy dit merk, \'n kassie op die tuisblad. Af totdat jy dit aanskakel.',
+            'enable' => 'Skakel Globale soek aan vir elke ontleder',
+            'home_box' => 'Wys \'n soekkassie op die tuisblad',
+            'home_box_hint' => 'Slegs terwyl Globale soek aan is. Ctrl-K werk in elk geval op die tuisblad.',
+            'save' => 'Stoor',
+            'saved' => 'Gestoor.',
+            'rebuild_first' => 'Herbou die indeks een keer (hieronder) sodat take, veranderinge, probleme, kontrakte en projekte wat voor hierdie weergawe geskep is, gevind kan word.',
+            'failed' => 'Die instelling kon nie gestoor word nie.',
+        ],
     ],
     'engineering_wiki' => [
         'heading' => 'Ingenieurswiki',

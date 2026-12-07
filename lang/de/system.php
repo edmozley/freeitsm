@@ -1047,6 +1047,17 @@ return [
         'rebuilding_records' => 'Wird neu aufgebaut… {what}: {done} indexiert.',
         'rebuilding_final' => 'Wird neu aufgebaut… Wissensartikel, dann wird aufgeräumt.',
         'rebuilt_records' => 'Außerdem {records} Aufgaben, Changes, Probleme, Verträge und Projekte indexiert.',
+        'global' => [
+            'heading' => 'Globale Suche',
+            'intro' => 'Eine Suche über Tickets, Aufgaben, Änderungen, Probleme, Verträge, Projekte, Wissen und Dokumente, geöffnet über die letzte Zeile von Ctrl-K und, wenn Sie es anhaken, über ein Feld auf der Startseite. Aus, bis Sie sie einschalten.',
+            'enable' => 'Globale Suche für alle Agenten einschalten',
+            'home_box' => 'Ein Suchfeld auf der Startseite anzeigen',
+            'home_box_hint' => 'Nur solange die globale Suche eingeschaltet ist. Ctrl-K funktioniert auf der Startseite in jedem Fall.',
+            'save' => 'Speichern',
+            'saved' => 'Gespeichert.',
+            'rebuild_first' => 'Bauen Sie den Index einmal neu auf (unten), damit Aufgaben, Änderungen, Probleme, Verträge und Projekte gefunden werden, die vor dieser Version erstellt wurden.',
+            'failed' => 'Die Einstellung konnte nicht gespeichert werden.',
+        ],
     ],
     'engineering_wiki' => [
         'heading' => 'Engineering-Wiki',

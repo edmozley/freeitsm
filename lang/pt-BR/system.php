@@ -1047,6 +1047,17 @@ return [
         'rebuilding_records' => 'Reconstruindo… {what}: {done} indexados.',
         'rebuilding_final' => 'Reconstruindo… artigos de conhecimento e depois limpeza.',
         'rebuilt_records' => 'Também foram indexados {records} tarefas, mudanças, problemas, contratos e projetos.',
+        'global' => [
+            'heading' => 'Pesquisa global',
+            'intro' => 'Uma única pesquisa em tickets, tarefas, mudanças, problemas, contratos, projetos, conhecimento e documentos, aberta pela última linha do Ctrl-K e, se você marcar, por uma caixa na página inicial. Desativada até você ativá-la.',
+            'enable' => 'Ativar a pesquisa global para todos os analistas',
+            'home_box' => 'Mostrar uma caixa de pesquisa na página inicial',
+            'home_box_hint' => 'Somente enquanto a pesquisa global estiver ativada. Ctrl-K funciona na página inicial de qualquer forma.',
+            'save' => 'Salvar',
+            'saved' => 'Salvo.',
+            'rebuild_first' => 'Reconstrua o índice uma vez (abaixo) para que tarefas, mudanças, problemas, contratos e projetos criados antes desta versão possam ser encontrados.',
+            'failed' => 'Não foi possível salvar a configuração.',
+        ],
     ],
     'engineering_wiki' => [
         'heading' => 'Wiki de engenharia',

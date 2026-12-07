@@ -1047,6 +1047,17 @@ return [
         'rebuilding_records' => 'Odbudowa… {what}: zindeksowano {done}.',
         'rebuilding_final' => 'Odbudowa… artykuły wiedzy, potem porządkowanie.',
         'rebuilt_records' => 'Zindeksowano też {records} zadań, zmian, problemów, umów i projektów.',
+        'global' => [
+            'heading' => 'Wyszukiwanie globalne',
+            'intro' => 'Jedno wyszukiwanie w zgłoszeniach, zadaniach, zmianach, problemach, kontraktach, projektach, wiedzy i dokumentach, otwierane z ostatniego wiersza Ctrl-K oraz, jeśli to zaznaczysz, z pola na stronie głównej. Wyłączone, dopóki go nie włączysz.',
+            'enable' => 'Włącz wyszukiwanie globalne dla wszystkich analityków',
+            'home_box' => 'Pokaż pole wyszukiwania na stronie głównej',
+            'home_box_hint' => 'Tylko gdy wyszukiwanie globalne jest włączone. Ctrl-K działa na stronie głównej w każdym przypadku.',
+            'save' => 'Zapisz',
+            'saved' => 'Zapisano.',
+            'rebuild_first' => 'Przebuduj indeks jeden raz (poniżej), aby można było znaleźć zadania, zmiany, problemy, kontrakty i projekty utworzone przed tą wersją.',
+            'failed' => 'Nie udało się zapisać ustawienia.',
+        ],
     ],
     'engineering_wiki' => [
         'heading' => 'Wiki inżynierskie',

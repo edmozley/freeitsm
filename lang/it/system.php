@@ -1047,6 +1047,17 @@ return [
         'rebuilding_records' => 'Ricostruzione… {what}: {done} indicizzati.',
         'rebuilding_final' => 'Ricostruzione… articoli della knowledge base, poi pulizia.',
         'rebuilt_records' => 'Indicizzati anche {records} attività, change, problemi, contratti e progetti.',
+        'global' => [
+            'heading' => 'Ricerca globale',
+            'intro' => 'Un\'unica ricerca su ticket, attività, cambiamenti, problemi, contratti, progetti, conoscenza e documenti, aperta dall\'ultima riga di Ctrl-K e, se la spunti, da una casella nella pagina iniziale. Disattivata finché non la attivi.',
+            'enable' => 'Attiva la ricerca globale per tutti gli analisti',
+            'home_box' => 'Mostra una casella di ricerca nella pagina iniziale',
+            'home_box_hint' => 'Solo quando la ricerca globale è attiva. Ctrl-K funziona comunque nella pagina iniziale.',
+            'save' => 'Salva',
+            'saved' => 'Salvato.',
+            'rebuild_first' => 'Ricostruisci l\'indice una volta (qui sotto) perché si possano trovare attività, cambiamenti, problemi, contratti e progetti creati prima di questa versione.',
+            'failed' => 'Non è stato possibile salvare l\'impostazione.',
+        ],
     ],
     'engineering_wiki' => [
         'heading' => 'Wiki tecnica',

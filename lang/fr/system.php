@@ -1047,6 +1047,17 @@ return [
         'rebuilding_records' => 'Reconstruction… {what} : {done} indexés.',
         'rebuilding_final' => 'Reconstruction… articles de connaissance, puis nettoyage.',
         'rebuilt_records' => '{records} tâches, changements, problèmes, contrats et projets ont aussi été indexés.',
+        'global' => [
+            'heading' => 'Recherche globale',
+            'intro' => 'Une seule recherche dans les tickets, tâches, changements, problèmes, contrats, projets, connaissances et documents, ouverte depuis la dernière ligne de Ctrl-K et, si vous cochez la case, depuis une zone sur la page d\'accueil. Désactivée tant que vous ne l\'activez pas.',
+            'enable' => 'Activer la recherche globale pour tous les analystes',
+            'home_box' => 'Afficher une zone de recherche sur la page d\'accueil',
+            'home_box_hint' => 'Uniquement quand la recherche globale est activée. Ctrl-K fonctionne sur la page d\'accueil dans tous les cas.',
+            'save' => 'Enregistrer',
+            'saved' => 'Enregistré.',
+            'rebuild_first' => 'Reconstruisez l\'index une fois (ci-dessous) pour que les tâches, changements, problèmes, contrats et projets créés avant cette version puissent être trouvés.',
+            'failed' => 'Le paramètre n\'a pas pu être enregistré.',
+        ],
     ],
     'engineering_wiki' => [
         'heading' => 'Wiki d\'ingénierie',

@@ -1047,6 +1047,17 @@ return [
         'rebuilding_records' => 'Bygger på nytt… {what}: {done} indeksert.',
         'rebuilding_final' => 'Bygger på nytt… kunnskapsartikler, deretter opprydding.',
         'rebuilt_records' => 'Indekserte også {records} oppgaver, endringer, problemer, kontrakter og prosjekter.',
+        'global' => [
+            'heading' => 'Globalt søk',
+            'intro' => 'Ett søk på tvers av saker, oppgaver, endringer, problemer, kontrakter, prosjekter, kunnskap og dokumenter, åpnet fra den siste raden i Ctrl-K og, hvis du krysser av, fra en boks på startsiden. Av til du slår det på.',
+            'enable' => 'Slå på Globalt søk for alle analytikere',
+            'home_box' => 'Vis en søkeboks på startsiden',
+            'home_box_hint' => 'Bare mens Globalt søk er slått på. Ctrl-K virker på startsiden uansett.',
+            'save' => 'Lagre',
+            'saved' => 'Lagret.',
+            'rebuild_first' => 'Bygg indeksen på nytt én gang (nedenfor) slik at oppgaver, endringer, problemer, kontrakter og prosjekter som ble opprettet før denne versjonen, kan bli funnet.',
+            'failed' => 'Innstillingen kunne ikke lagres.',
+        ],
     ],
     'engineering_wiki' => [
         'heading' => 'Utviklerwiki',

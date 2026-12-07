@@ -1047,6 +1047,17 @@ return [
         'rebuilding_records' => 'Membangun ulang… {what}: {done} terindeks.',
         'rebuilding_final' => 'Membangun ulang… artikel pengetahuan, lalu merapikan.',
         'rebuilt_records' => 'Juga mengindeks {records} tugas, perubahan, masalah, kontrak, dan proyek.',
+        'global' => [
+            'heading' => 'Pencarian Global',
+            'intro' => 'Satu pencarian di seluruh tiket, tugas, perubahan, masalah, kontrak, proyek, pengetahuan, dan dokumen, dibuka dari baris terakhir Ctrl-K dan, jika Anda mencentangnya, dari kotak di halaman beranda. Nonaktif sampai Anda mengaktifkannya.',
+            'enable' => 'Aktifkan Pencarian Global untuk setiap analis',
+            'home_box' => 'Tampilkan kotak pencarian di halaman beranda',
+            'home_box_hint' => 'Hanya selama Pencarian Global aktif. Ctrl-K tetap berfungsi di halaman beranda.',
+            'save' => 'Simpan',
+            'saved' => 'Tersimpan.',
+            'rebuild_first' => 'Bangun ulang indeks sekali (di bawah) agar tugas, perubahan, masalah, kontrak, dan proyek yang dibuat sebelum versi ini dapat ditemukan.',
+            'failed' => 'Pengaturan tidak dapat disimpan.',
+        ],
     ],
     'engineering_wiki' => [
         'heading' => 'Wiki rekayasa',
