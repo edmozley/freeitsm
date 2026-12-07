@@ -37,6 +37,17 @@ function getContributors(): array
 {
     return [
         [
+            // As they asked on PR #537 (2026-12-07): "just @cloudcogsio is fine".
+            'name'   => 'cloudcogsio',
+            'github' => 'cloudcogsio',
+            'date'   => '2026-12-07',
+            'what'   => 'Global Search (PRs #537 and #538, after 6.1.0): one search across tickets, tasks, changes, '
+                      . 'problems, contracts, projects, knowledge and documents, with every permission judged on the '
+                      . 'record at the moment of searching, a results page with previews, and the same search over '
+                      . 'the REST API and MCP. Before that, S3-compatible storage for Files and many careful fixes - '
+                      . 'each designed first, tested with positive controls, and honest about what it left open.',
+        ],
+        [
             // Public GitHub handle, as on their own PR (#331, 2026-11-14).
             'name'   => 'nebev',
             'github' => 'nebev',
