@@ -259,6 +259,8 @@ return [
         'doc_details'   => 'Document details',
         'no_matches'    => 'No matches for “{q}”',
         'type_to_search' => 'Type to search',
+        'global_search'  => 'Search everything',       // Global Search, when switched on
+        'see_all'        => 'See all results for “{q}”',
 
         // The tag on a single result row.
         'type_ticket'    => 'Ticket',

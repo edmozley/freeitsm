@@ -1,11 +1,10 @@
 <?php
 /**
- * Global Search - the one service every front door will call (the results page,
- * the REST API and the MCP server).
+ * Global Search - one service shared by the results page and GET /api/v1/search.
  *
  * Read-only. It takes a scope its CALLER built (searchScopeForAnalystAllCompanies
- * for a signed-in analyst) and never reads the session, so every front door gives
- * the same answer for the same reach.
+ * for the page, searchScopeForApiKey for the API) and never reads the session,
+ * so both front doors give the same answer for the same reach.
  *
  * What it adds over includes/search/: the keywords (in:, after:, before:,
  * company:), the results shape - per-group counts with the top few records, or

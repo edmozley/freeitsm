@@ -1141,7 +1141,7 @@ return [
         'prob_why'             => 'Why not',
         'att_unsupported_note' => 'PDFs and older Office formats need an extraction service, which is not part of FreeITSM yet. Word, Excel, PowerPoint and plain text files are read without one.',
 
-        // The record types Global Search adds to the index.
+        // Global Search: the record types it adds to the index, and its switch.
         'src_task'            => 'Tasks',
         'src_change'          => 'Changes',
         'src_problem'         => 'Problems',
@@ -1153,6 +1153,15 @@ return [
         'rebuilding_records'  => 'Rebuilding… {what}: {done} indexed.',
         'rebuilding_final'    => 'Rebuilding… knowledge articles, then tidying up.',
         'rebuilt_records'     => 'Also indexed {records} tasks, changes, problems, contracts and projects.',
+        'global' => [
+            'heading'       => 'Global Search',
+            'intro'         => 'One search across tickets, tasks, changes, problems, contracts, projects, knowledge and documents, from a box on the home page and from Ctrl-K. Off until you switch it on.',
+            'enable'        => 'Switch on Global Search for every analyst',
+            'save'          => 'Save',
+            'saved'         => 'Saved.',
+            'rebuild_first' => 'Rebuild the index once (below) so that tasks, changes, problems, contracts and projects created before this version can be found.',
+            'failed'        => 'The setting could not be saved.',
+        ],
     ],
 
     // Database verification page (system/db-verify/index.php)

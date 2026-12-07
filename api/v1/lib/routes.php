@@ -7,6 +7,8 @@
 return [
     ['GET',    '#^/$#',                                    null,                              'apiHandleRoot'],
     ['GET',    '#^/ping$#',                                null,                              'apiHandlePing'],
+    // Global Search: no permission of its own - each kind of record needs its own read (resources/search.php).
+    ['GET',    '#^/search$#',                              null,                              'apiSearch'],
 
     ['GET',    '#^/tickets$#',                             ['tickets', 'read'],               'apiTicketsList'],
     ['POST',   '#^/tickets$#',                             ['tickets', 'create'],             'apiTicketsCreate'],

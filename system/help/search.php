@@ -102,4 +102,19 @@ require __DIR__ . '/_top.php';
     <div class="help-note"><strong>Search keeps working while it runs.</strong> Results may be incomplete until it finishes, which on a large install takes a while — but nothing is taken away and no ticket data is touched. The index is derived; it can always be thrown away and rebuilt.</div>
 </div>
 
+<!-- 6. Global Search -->
+<div class="help-section" id="global-admin">
+    <div class="help-section-header"><?php echo helpSectionNum('global-admin'); ?>
+        <div>
+            <h3>Global Search</h3>
+            <p>One search across every module, for every analyst. Off until you switch it on here.</p>
+        </div>
+    </div>
+    <p>With <strong>Switch on Global Search for every analyst</strong> ticked and saved, analysts get a search box on the home page and a <strong>See all results</strong> row in the Ctrl-K palette. Both open a results page that searches the text of tickets, tasks, changes, problems, contracts, projects, knowledge articles and documents, grouped by module, across every company each analyst can access.</p>
+    <div class="help-note"><strong>Rebuild once after switching it on.</strong> Tasks, changes, problems, contracts and projects are indexed as they are saved, but ones created before this version are only added by a rebuild. The panel says so until a rebuild has finished.</div>
+    <p>Nobody sees a record they could not open anyway: the module, the company and the record's own rules (members-only projects, knowledge access) are checked inside the search. The same search is available to API keys as <code>GET /api/v1/search</code>, limited by the key's permissions and companies.</p>
+    <p>Documents are found through the records they are attached to: an analyst sees a document when they can open at least one of those records, in any company they have access to.</p>
+    <p>What analysts see - the keywords, the results, how it differs from Ctrl-K - is in the <a href="../../search/help.php">Global Search guide</a> (the Help button on the results page).</p>
+</div>
+
 <?php require __DIR__ . '/_bottom.php'; ?>

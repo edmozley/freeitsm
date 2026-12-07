@@ -3,14 +3,15 @@
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
 /**
- * GlobalSearchService: keywords, the every-company scope builder and the
- * result shape.
+ * GlobalSearchService: keywords, scope builders (analyst and API key), the
+ * install switch and the result shape.
  *
  *   php tests/global-search-service.php
  */
 require_once __DIR__ . '/support/global-search-fixtures.php';
 require_once __DIR__ . '/../includes/search/global.php';
 require_once __DIR__ . '/../includes/services/search.php';
+require_once __DIR__ . '/../api/v1/lib/auth.php';   // apiEffectiveCompanyScope() for the key fixtures
 
 $conn = connectToDatabase();
 $pass = 0; $fail = 0;
@@ -32,10 +33,17 @@ function ids(array $res): array {
 $W = 'zzgspebble';
 $f = [];
 $extraTasks = [];
+$setting = $conn->query("SELECT setting_value FROM system_settings WHERE setting_key = 'global_search_enabled'")->fetchColumn();
 try {
     $f = gsFixtures($conn, $W);
     $full = $f['analyst']['full']; $onlyA = $f['analyst']['onlyA'];
     $svc = fn(array $scope, string $q, array $o = []) => GlobalSearchService::search($conn, $scope, $q, $o);
+
+    echo "Setting\n";
+    $conn->exec("DELETE FROM system_settings WHERE setting_key = 'global_search_enabled'");
+    check('setting_defaults_off', globalSearchEnabled($conn), false);
+    $conn->exec("INSERT INTO system_settings (setting_key, setting_value) VALUES ('global_search_enabled', '1')");
+    check('...on when set to 1', globalSearchEnabled($conn), true);
 
     echo "Fail closed\n";
     // A scope with no analyst (hand-built, or a builder bug) must not see members-only projects.
@@ -159,12 +167,33 @@ try {
     $got = ids($svc($oneCo, "company:\"{$f['tenant_name']['A']}\" in:tasks $W", ['limit' => 100]));
     check('POSITIVE CONTROL: ...the scope\'s own company works', in_array('task:' . $f['task']['A'], $got, true), true);
 
+    echo "API key scope\n";
+    $key = fn(array $perms, ?array $companies) => ['id' => 0, 'analyst_id' => $full, 'permissions' => $perms,
+        'company_scope' => apiEffectiveCompanyScope($conn, $full, $companies)];
+    $allRead = ['tickets' => ['read'], 'ticket_notes' => ['read'], 'tasks' => ['read'], 'changes' => ['read'], 'problems' => ['read'],
+                'contracts' => ['read'], 'projects' => ['read'], 'knowledge' => ['read'], 'documents' => ['read']];
+    $groupsOf = fn(array $res) => array_column($res['groups'], 'group');
+    $r = $svc(searchScopeForApiKey($conn, $key($allRead, null)), $W);
+    check('POSITIVE CONTROL: a key with changes:read gets changes', in_array('changes', $groupsOf($r), true), true);
+    $noCh = $allRead; unset($noCh['changes']);
+    check('api_scope_respects_key: no changes:read, no changes', in_array('changes', $groupsOf($svc(searchScopeForApiKey($conn, $key($noCh, null)), $W)), true), false);
+    $r = $svc(searchScopeForApiKey($conn, $key($allRead, [$f['tenant']['A']])), "in:tasks $W", ['limit' => 100]);
+    $got = ids($r);
+    check('key limited to company A: A task in', in_array('task:' . $f['task']['A'], $got, true), true);
+    check('...B task out', in_array('task:' . $f['task']['B'], $got, true), false);
+    $noNotes = $allRead; unset($noNotes['ticket_notes']);
+    check('no ticket_notes:read -> internal notes excluded', searchScopeForApiKey($conn, $key($noNotes, null))['exclude_internal_notes'], true);
+    check('ticket_notes:read -> internal notes included', searchScopeForApiKey($conn, $key($allRead, null))['exclude_internal_notes'], false);
 } finally {
     foreach ($extraTasks as $id) {
         $conn->prepare("DELETE FROM search_documents WHERE source_type = 'task' AND source_id = ?")->execute([$id]);
         $conn->prepare("DELETE FROM tasks WHERE id = ?")->execute([$id]);
     }
     if ($f) gsFixturesDrop($conn, $f);
+    $conn->exec("DELETE FROM system_settings WHERE setting_key = 'global_search_enabled'");
+    if ($setting !== false) {
+        $conn->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES ('global_search_enabled', ?)")->execute([$setting]);
+    }
 }
 
 echo "\n$pass passed, $fail failed\n";

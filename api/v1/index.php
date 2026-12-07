@@ -45,6 +45,7 @@ require_once __DIR__ . '/resources/forms.php';
 require_once __DIR__ . '/resources/workflows.php';
 require_once __DIR__ . '/resources/jobs.php';           // background job health (#182)
 require_once __DIR__ . '/resources/network_mapper.php'; // needs cmdb.php (above) for apiCmdbClassDefs
+require_once __DIR__ . '/resources/search.php';         // Global Search
 
 // --- Resolve the request path ---------------------------------------------
 $path = $_SERVER['PATH_INFO'] ?? '';
@@ -127,7 +128,7 @@ function apiHandleRoot(PDO $conn, array $apiKey, array $params, array $body): vo
         'name'      => 'FreeITSM API',
         'version'   => 1,
         'endpoints' => [
-            'GET /ping', 'GET /tickets', 'POST /tickets', 'GET /tickets/{id}', 'PATCH /tickets/{id}',
+            'GET /ping', ...(globalSearchEnabled($conn) ? ['GET /search'] : []), 'GET /tickets', 'POST /tickets', 'GET /tickets/{id}', 'PATCH /tickets/{id}',
             'DELETE /tickets/{id}', 'POST /tickets/{id}/restore', 'GET /tickets/{id}/notes',
             'POST /tickets/{id}/notes', 'GET /tickets/{id}/watchers', 'POST /tickets/{id}/watchers', 'DELETE /tickets/{id}/watchers/{analyst_id}',
             'GET /tickets/{id}/participants', 'POST /tickets/{id}/participants', 'DELETE /tickets/{id}/participants/{user_id}',

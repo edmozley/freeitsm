@@ -16,6 +16,8 @@ return [
     ['plain', 'en', 'how do I create a ticketing department', null, $T . 'settings', $S . 'teams.php#departments'],
     ['plain', 'en', "reset an analyst's password", null, $S . 'analysts.php#passwords'],
     ['plain', 'en', 'add a new analyst', null, $S . 'analysts.php#adding'],
+    ['plain', 'en', 'how do I switch on global search', null, $S . 'search.php#global-admin'],
+    ['exact', 'en', 'Global Search', null, $S . 'search.php#global-admin'],
     ['plain', 'en', 'import assets from a spreadsheet', null, 'asset-management/help-custom-fields.php#import'],
     ['plain', 'en', 'print QR code labels for our laptops', null, 'asset-management/help.php#asset-labels'],
     ['plain', 'en', 'what is a CAB and when do I need one', null, 'change-management/help.php#cab'],
