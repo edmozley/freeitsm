@@ -196,6 +196,24 @@ function mcpTools(): array
             'schema' => ['type' => 'object', 'properties' => [], 'required' => []],
             'module' => 'changes', 'company_safe' => true, 'capability' => null, 'handler' => 'mcpToolMyApprovals',
         ],
+        // MCP expansion Wave 2 - Changes. Reads ChangesService::summaryFor() / upcomingFor() with the
+        // key's narrowed companies; linked tickets follow the department rule and the AI rule.
+        'change_summary' => [
+            'description' => 'One change in full: status, type, priority, risk, the work and outage windows, who asked for it, who is doing it, who approves it, the CAB and their votes, '
+                           . 'its description, reason and rollback plan, the linked tickets and configuration items. Use it for "tell me about CHG-0042" or "what is the rollback plan for change 42".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'change' => ['type' => 'string', 'description' => 'The change: CHG-0042, or just 42.'],
+            ], 'required' => ['change']],
+            'module' => 'changes', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolChangeSummary',
+        ],
+        'upcoming_changes' => [
+            'description' => 'Changes in their work window now, and those starting in the next N days - soonest first, with status, risk, the outage window and who is doing them. '
+                           . 'Use it for "what changes are happening this week" or "is anything going on tonight". FreeITSM has no change freezes to report.',
+            'schema' => ['type' => 'object', 'properties' => [
+                'days' => ['type' => 'integer', 'description' => 'How far ahead (default 7, max 90).'],
+            ], 'required' => []],
+            'module' => 'changes', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolUpcomingChanges',
+        ],
         'project_dates' => [
             'description' => 'Project dates coming up across every project - stage ends, milestones and target finishes in the next N days - and milestones already missed. Use it for "is any project doing something big this week".',
             'schema' => ['type' => 'object', 'properties' => ['days' => ['type' => 'integer', 'description' => 'How far ahead (default 14, max 90).']], 'required' => []],
@@ -912,30 +930,113 @@ function mcpToolTicketSummary(PDO $conn, array $args, int $analystId, array $api
  */
 function mcpToolMyApprovals(PDO $conn, array $args, int $analystId, array $apiKey): string
 {
-    [$cSql, $cArgs] = mcpCompanySql($conn, $apiKey, 'c.tenant_id');
-    $st = $conn->prepare("SELECT c.id, c.title, c.created_datetime, c.work_start_datetime, cp.name AS priority,
-                                 req.full_name AS requester,
-                                 (c.approver_id = ?) AS as_approver,
-                                 EXISTS (SELECT 1 FROM change_cab_members m WHERE m.change_id = c.id AND m.analyst_id = ? AND m.vote IS NULL) AS as_cab
-                            FROM changes c
-                       LEFT JOIN change_statuses cs ON cs.id = c.status_id
-                       LEFT JOIN change_priorities cp ON cp.id = c.priority_id
-                       LEFT JOIN analysts req ON req.id = c.requester_id
-                           WHERE cs.stage = 'awaiting'
-                             AND (c.approver_id = ? OR EXISTS (SELECT 1 FROM change_cab_members m2 WHERE m2.change_id = c.id AND m2.analyst_id = ? AND m2.vote IS NULL))
-                             $cSql
-                        ORDER BY c.work_start_datetime IS NULL, c.work_start_datetime, c.created_datetime LIMIT 25");
-    $st->execute(array_merge([$analystId, $analystId, $analystId, $analystId], $cArgs));
-    $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+    require_once __DIR__ . '/../services/changes.php';
+    $rows = ChangesService::awaitingFor($conn, ['analyst_id' => $analystId, 'company_scope' => $apiKey['company_scope'] ?? null]);
     if (!$rows) return 'No change is waiting for your approval or your CAB vote.';
     $out = [count($rows) . ' change' . (count($rows) === 1 ? ' is' : 's are') . ' waiting for you:'];
     foreach ($rows as $r) {
-        $out[] = sprintf('- CHG-%04d "%s" - %s, %s, requested by %s %s ago%s', $r['id'], $r['title'], $r['priority'] ?? 'no priority',
+        $out[] = sprintf('- %s "%s" - %s, %s, requested by %s %s ago%s', $r['reference'], $r['title'], $r['priority'] ?? 'no priority',
             $r['as_approver'] ? 'you are the approver' : 'your CAB vote', $r['requester'] ?? 'someone', mcpAgo($r['created_datetime']),
             $r['work_start_datetime'] ? ', work planned ' . substr((string)$r['work_start_datetime'], 0, 16) . ' UTC' : '');
     }
     $out[] = 'Approving is done in Changes - I can only tell you about them.';
     return implode("\n", $out);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   CHANGES (MCP expansion Wave 2) - ChangesService reads; no SQL here.
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/** A window as "Tue 9 Dec 19:00 - 23:00 UTC" (or across days). */
+function mcpWindow(?string $from, ?string $to): string
+{
+    if (!$from) return 'no time set';
+    $f = strtotime($from);
+    $t = $to ? strtotime($to) : null;
+    $out = gmdate('D j M H:i', $f);
+    if ($t) $out .= ' - ' . (gmdate('Y-m-d', $t) === gmdate('Y-m-d', $f) ? gmdate('H:i', $t) : gmdate('D j M H:i', $t));
+    return $out . ' UTC';
+}
+
+/**
+ * @param array $args  change (CHG-0042 or 42) - untrusted
+ */
+function mcpToolChangeSummary(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../services/changes.php';
+    $id = ChangesService::idFromReference((string)($args['change'] ?? ''));
+    if ($id <= 0) return 'Which change? Give its number, like CHG-0042.';
+    $c = ChangesService::summaryFor($conn, ['analyst_id' => $analystId, 'company_scope' => $apiKey['company_scope'] ?? null], $id);
+    if (!$c) return 'There is no change ' . ChangesService::reference($id) . ' that you can see.';
+    $out = [sprintf('%s "%s" - %s%s.', $c['reference'], $c['title'], $c['status'] ?? 'no status', !empty($c['is_closed']) ? ' (closed)' : '')];
+    $facts = array_filter([
+        $c['change_type'] ? 'Type: ' . $c['change_type'] : null,
+        $c['priority'] ? 'Priority: ' . $c['priority'] : null,
+        $c['impact'] ? 'Impact: ' . $c['impact'] : null,
+        $c['risk_level'] ? 'Risk: ' . $c['risk_level'] . ($c['risk_score'] !== null ? ' (score ' . (int)$c['risk_score'] . ')' : '') : null,
+    ]);
+    if ($facts) $out[] = implode('. ', $facts) . '.';
+    $out[] = 'Work window: ' . mcpWindow($c['work_start_datetime'], $c['work_end_datetime']) . '.'
+           . ($c['outage_start_datetime'] ? ' Outage: ' . mcpWindow($c['outage_start_datetime'], $c['outage_end_datetime']) . '.' : ' No outage set.');
+    $out[] = 'Requested by ' . ($c['requester'] ?: 'nobody named') . '; assigned to ' . ($c['assignee'] ?: 'nobody') . '; approver ' . ($c['approver'] ?: 'none set')
+           . ($c['approval_datetime'] ? ', approved ' . date('j M Y', strtotime($c['approval_datetime'])) : '') . '.';
+    if ($c['cab']) {
+        $out[] = 'CAB: ' . implode(', ', array_map(fn($m) => ($m['name'] ?: 'someone') . ' - ' . ($m['vote'] ?: 'not voted') . (!(int)$m['is_required'] ? ' (optional)' : ''), $c['cab'])) . '.';
+    }
+    // Change text is written by staff, but can be pasted from anywhere: cleaned and fenced as
+    // outsider text, as task descriptions are (includes/ai_untrusted.php).
+    require_once __DIR__ . '/../ai_untrusted.php';
+    foreach (['description_text' => 'Description', 'reason_text' => 'Reason for the change', 'rollback_text' => 'Rollback plan'] as $k => $label) {
+        if ($c[$k] !== '') { $out[] = ''; $out[] = $label . ':'; $out[] = aiUntrustedWrap(mb_substr($c[$k], 0, 1200)); }
+    }
+    if ($c['tickets']) {
+        require_once __DIR__ . '/../ticket_sensitivity.php';
+        $block = ticketAiConfidentialPolicy($conn) !== 'allow';
+        $out[] = '';
+        $out[] = 'Linked tickets:';
+        foreach ($c['tickets'] as $t) {
+            $subject = ($block && $t['sensitivity'] === 'confidential') ? 'Confidential ticket' : $t['subject'];
+            $out[] = '- ' . ($t['ticket_number'] ?: '#' . (int)$t['id']) . ' "' . $subject . '" - ' . ($t['status'] ?: '?');
+        }
+    }
+    if ($c['cis']['count']) {
+        $out[] = '';
+        $out[] = $c['cis']['names'] !== null ? 'Configuration items: ' . implode(', ', $c['cis']['names']) . '.'
+                                             : $c['cis']['count'] . ' configuration item(s) linked (you do not have CMDB access to see which).';
+    }
+    return implode("\n", $out);
+}
+
+/**
+ * @param array $args  days (1-90, default 7) - untrusted
+ */
+function mcpToolUpcomingChanges(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../services/changes.php';
+    $days = max(1, min(90, (int)($args['days'] ?? 7)));
+    $rows = ChangesService::upcomingFor($conn, ['analyst_id' => $analystId, 'company_scope' => $apiKey['company_scope'] ?? null], $days);
+    if (!$rows) return "No change is in its work window now or starts in the next $days day" . ($days === 1 ? '' : 's') . '.';
+    $now = array_filter($rows, fn($r) => $r['in_window']);
+    $out = [];
+    if ($now) {
+        $out[] = 'In their work window now:';
+        foreach ($now as $r) $out[] = mcpChangeLine($r);
+    }
+    $later = array_filter($rows, fn($r) => !$r['in_window']);
+    if ($later) {
+        $out[] = "Starting in the next $days day" . ($days === 1 ? '' : 's') . ':';
+        foreach ($later as $r) $out[] = mcpChangeLine($r);
+    }
+    return implode("\n", $out);
+}
+
+/** One upcoming change on a line. */
+function mcpChangeLine(array $r): string
+{
+    return sprintf('- %s "%s" - %s%s, %s%s%s', $r['reference'], $r['title'], $r['status'] ?? '?', $r['stage'] === 'awaiting' ? ' (not yet approved)' : '',
+        mcpWindow($r['work_start_datetime'], $r['work_end_datetime']),
+        $r['outage_start_datetime'] ? '; outage ' . mcpWindow($r['outage_start_datetime'], $r['outage_end_datetime']) : '',
+        ($r['risk_level'] ? '; risk ' . $r['risk_level'] : '') . ($r['assignee'] ? '; ' . $r['assignee'] : ''));
 }
 /**
  * MCP tool: one Knowledge article, as plain text a model can walk someone through - headings on

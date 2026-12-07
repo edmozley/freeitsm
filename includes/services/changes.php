@@ -2317,4 +2317,161 @@ class ChangesService
             error_log('Workflow dispatch error in ChangesService: ' . $wfEx->getMessage());
         }
     }
+
+    // ─── Reads for a reader (MCP expansion Wave 2, wiki MCP-Expansion-Design) ───────────
+    //
+    // A reader is ['analyst_id' => int, 'company_scope' => ?int[]] - the analyst, and for an
+    // API key its companies (narrowed, never widened: readerCompanyScope()). Module access is
+    // the caller's to check (mcpToolAllowed(): module 'changes'). Changes have the company
+    // rule only (analystCanAccessChange()); linked tickets add the department rule.
+    // TRAP: the tools must not read changes with SQL of their own - these are the reads.
+
+    /** "CHG-0042" for change 42, as the screens and the REST API write it. */
+    public static function reference(int $id): string
+    {
+        return 'CHG-' . str_pad((string)$id, 4, '0', STR_PAD_LEFT);
+    }
+
+    /** A change id from "42", "CHG-42", "chg-0042"; 0 when it is not one. */
+    public static function idFromReference(string $ref): int
+    {
+        return preg_match('/^\s*(?:chg-?)?0*(\d{1,9})\s*$/i', $ref, $m) ? (int)$m[1] : 0;
+    }
+
+    /** May this reader read this change? Its company, within the reader's (and key's) companies. */
+    public static function canRead(PDO $conn, array $reader, int $id): bool
+    {
+        if ($id <= 0) return false;
+        [$cSql, $cArgs] = readerCompanySql($conn, $reader, 'c.tenant_id');
+        $st = $conn->prepare("SELECT 1 FROM changes c WHERE c.id = ?$cSql");
+        $st->execute(array_merge([$id], $cArgs));
+        return (bool)$st->fetchColumn();
+    }
+
+    /**
+     * One change in full, or null when the reader may not see it.
+     *
+     * @return ?array the change's fields (names, not ids), 'description_text', 'reason_text',
+     *                'rollback_text' (plain text), 'cab' (name, required, vote, when),
+     *                'tickets' (number, subject, status, sensitivity - the reader's departments
+     *                and companies only), 'cis' (names, or only a count without CMDB access)
+     */
+    public static function summaryFor(PDO $conn, array $reader, int $id): ?array
+    {
+        if (!self::canRead($conn, $reader, $id)) return null;
+        $st = $conn->prepare("SELECT c.id, c.title, c.tenant_id, ct.name AS change_type, cs.name AS status, cs.stage, cs.is_closed,
+                                     cp.name AS priority, ci.name AS impact, c.risk_level, c.risk_score,
+                                     c.work_start_datetime, c.work_end_datetime, c.outage_start_datetime, c.outage_end_datetime,
+                                     c.description, c.reason_for_change, c.rollback_plan, c.cab_required, c.approval_datetime,
+                                     req.full_name AS requester, asg.full_name AS assignee, apr.full_name AS approver,
+                                     c.created_datetime
+                                FROM changes c
+                           LEFT JOIN change_types ct ON ct.id = c.change_type_id
+                           LEFT JOIN change_statuses cs ON cs.id = c.status_id
+                           LEFT JOIN change_priorities cp ON cp.id = c.priority_id
+                           LEFT JOIN change_impacts ci ON ci.id = c.impact_id
+                           LEFT JOIN analysts req ON req.id = c.requester_id
+                           LEFT JOIN analysts asg ON asg.id = c.assigned_to_id
+                           LEFT JOIN analysts apr ON apr.id = c.approver_id
+                               WHERE c.id = ?");
+        $st->execute([$id]);
+        $c = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$c) return null;
+        $plain = fn($html) => trim(preg_replace('/\s+/', ' ', html_entity_decode(strip_tags(str_replace(['<br>', '<br/>', '<br />', '</p>', '</li>'], "\n", (string)$html)), ENT_QUOTES | ENT_HTML5, 'UTF-8')));
+        $c['reference'] = self::reference($id);
+        $c['description_text'] = $plain($c['description']);
+        $c['reason_text'] = $plain($c['reason_for_change']);
+        $c['rollback_text'] = $plain($c['rollback_plan']);
+        unset($c['description'], $c['reason_for_change'], $c['rollback_plan']);
+
+        $cab = $conn->prepare("SELECT a.full_name AS name, m.is_required, m.vote, m.vote_datetime
+                                 FROM change_cab_members m LEFT JOIN analysts a ON a.id = m.analyst_id
+                                WHERE m.change_id = ? ORDER BY m.is_required DESC, a.full_name");
+        $cab->execute([$id]);
+        $c['cab'] = $cab->fetchAll(PDO::FETCH_ASSOC);
+
+        $c['tickets'] = [];
+        try {
+            require_once __DIR__ . '/../ticket_department_scope.php';
+            require_once __DIR__ . '/../ticket_sensitivity.php';
+            [$dSql, $dArgs] = ticketDepartmentScopeSql($conn, (int)$reader['analyst_id'], 't');
+            [$tSql, $tArgs] = readerCompanySql($conn, $reader, 't.tenant_id');
+            $sens = ticketSensitivityReady($conn) ? 't.sensitivity' : "'normal'";
+            $tk = $conn->prepare("SELECT t.id, t.ticket_number, t.subject, ts.name AS status, $sens AS sensitivity
+                                    FROM change_tickets x JOIN tickets t ON t.id = x.ticket_id
+                               LEFT JOIN ticket_statuses ts ON ts.id = t.status_id
+                                   WHERE x.change_id = ? AND t.deleted_datetime IS NULL$dSql$tSql
+                                ORDER BY t.created_datetime DESC LIMIT 25");
+            $tk->execute(array_merge([$id], $dArgs, $tArgs));
+            $c['tickets'] = $tk->fetchAll(PDO::FETCH_ASSOC);
+        } catch (Throwable $e) { /* change_tickets not created yet */ }
+
+        $c['cis'] = ['count' => 0, 'names' => null];
+        try {
+            $n = $conn->prepare("SELECT o.name FROM change_cmdb_objects x JOIN cmdb_objects o ON o.id = x.cmdb_object_id WHERE x.change_id = ? ORDER BY o.name LIMIT 20");
+            $n->execute([$id]);
+            $names = $n->fetchAll(PDO::FETCH_COLUMN);
+            $c['cis'] = ['count' => count($names),
+                         'names' => analystCanAccessModule($conn, (int)$reader['analyst_id'], 'cmdb') ? $names : null];
+        } catch (Throwable $e) { /* CMDB links not created yet */ }
+        return $c;
+    }
+
+    /**
+     * Open changes in their work window now, or starting within $days - soonest first.
+     *
+     * @param int $days  1-90
+     * @return array rows: id, reference, title, status, stage, priority, risk_level, work and outage
+     *               windows, assignee, in_window (bool)
+     */
+    public static function upcomingFor(PDO $conn, array $reader, int $days = 7): array
+    {
+        $days = max(1, min(90, $days));
+        [$cSql, $cArgs] = readerCompanySql($conn, $reader, 'c.tenant_id');
+        $st = $conn->prepare("SELECT c.id, c.title, cs.name AS status, cs.stage, cp.name AS priority, c.risk_level,
+                                     c.work_start_datetime, c.work_end_datetime, c.outage_start_datetime, c.outage_end_datetime,
+                                     asg.full_name AS assignee,
+                                     (c.work_start_datetime <= UTC_TIMESTAMP() AND (c.work_end_datetime IS NULL OR c.work_end_datetime >= UTC_TIMESTAMP())) AS in_window
+                                FROM changes c
+                           LEFT JOIN change_statuses cs ON cs.id = c.status_id
+                           LEFT JOIN change_priorities cp ON cp.id = c.priority_id
+                           LEFT JOIN analysts asg ON asg.id = c.assigned_to_id
+                               WHERE COALESCE(cs.is_closed, 0) = 0 AND c.work_start_datetime IS NOT NULL
+                                 AND c.work_start_datetime <= UTC_TIMESTAMP() + INTERVAL ? DAY
+                                 AND (c.work_end_datetime IS NULL OR c.work_end_datetime >= UTC_TIMESTAMP())$cSql
+                            ORDER BY c.work_start_datetime, c.id LIMIT 50");
+        $st->execute(array_merge([$days], $cArgs));
+        $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($rows as &$r) { $r['reference'] = self::reference((int)$r['id']); $r['in_window'] = (bool)$r['in_window']; }
+        return $rows;
+    }
+
+    /**
+     * Changes waiting for this analyst: the approver of a change awaiting approval, or a CAB
+     * member who has not voted. Shared by the MCP tool my_approvals.
+     *
+     * @return array rows: id, reference, title, created_datetime, work_start_datetime, priority,
+     *               requester, as_approver (bool), as_cab (bool)
+     */
+    public static function awaitingFor(PDO $conn, array $reader): array
+    {
+        $me = (int)$reader['analyst_id'];
+        [$cSql, $cArgs] = readerCompanySql($conn, $reader, 'c.tenant_id');
+        $st = $conn->prepare("SELECT c.id, c.title, c.created_datetime, c.work_start_datetime, cp.name AS priority,
+                                     req.full_name AS requester,
+                                     (c.approver_id = ?) AS as_approver,
+                                     EXISTS (SELECT 1 FROM change_cab_members m WHERE m.change_id = c.id AND m.analyst_id = ? AND m.vote IS NULL) AS as_cab
+                                FROM changes c
+                           LEFT JOIN change_statuses cs ON cs.id = c.status_id
+                           LEFT JOIN change_priorities cp ON cp.id = c.priority_id
+                           LEFT JOIN analysts req ON req.id = c.requester_id
+                               WHERE cs.stage = 'awaiting'
+                                 AND (c.approver_id = ? OR EXISTS (SELECT 1 FROM change_cab_members m2 WHERE m2.change_id = c.id AND m2.analyst_id = ? AND m2.vote IS NULL))
+                                 $cSql
+                            ORDER BY c.work_start_datetime IS NULL, c.work_start_datetime, c.created_datetime LIMIT 25");
+        $st->execute(array_merge([$me, $me, $me, $me], $cArgs));
+        $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($rows as &$r) { $r['reference'] = self::reference((int)$r['id']); $r['as_approver'] = (bool)$r['as_approver']; $r['as_cab'] = (bool)$r['as_cab']; }
+        return $rows;
+    }
 }
