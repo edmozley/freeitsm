@@ -973,4 +973,183 @@ class CmdbService
 
     // parseDate() moved to TypedFields::parseDate() — its only caller was the
     // property coercion that now lives there. Same UTC output, same message.
+
+    // ------------------------------------------------------------------
+    //  Shared reads (MCP expansion Wave 2): the CMDB assistant's read tools and
+    //  the MCP / Talk tool ci_summary both read through these, so the two cannot
+    //  disagree. $companies limits configuration items: a list of company ids
+    //  (NULL rows are the Default company's), or null for every company. Classes
+    //  and relationship types are install-wide.
+    // ------------------------------------------------------------------
+
+    /** " AND ..." limiting $qualified to $companies; ['', []] for null or a single-company install. */
+    private static function companiesSql(PDO $conn, ?array $companies, string $qualified): array
+    {
+        return ($companies === null || !isMultiTenant($conn)) ? ['', []] : tenantIdsFilter($conn, $companies, $qualified);
+    }
+
+    /** The active class with this key or name, or null. */
+    public static function classByKey(PDO $conn, string $keyOrName): ?array
+    {
+        $st = $conn->prepare("SELECT id, class_key, name, description FROM cmdb_classes WHERE class_key = ? OR name = ? LIMIT 1");
+        $st->execute([$keyOrName, $keyOrName]);
+        return $st->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+
+    /**
+     * Every active class with how many CIs the companies hold in it and its properties as
+     * key:type(->target).
+     *
+     * @return array rows: id, class_key, name, ci_count, props (string[])
+     */
+    public static function classesFor(PDO $conn, ?array $companies): array
+    {
+        [$scope, $sp] = self::companiesSql($conn, $companies, 'o.tenant_id');
+        $cis = $conn->prepare("SELECT o.class_id, COUNT(*) FROM cmdb_objects o WHERE 1 = 1" . $scope . " GROUP BY o.class_id");
+        $cis->execute($sp);
+        $cis = $cis->fetchAll(PDO::FETCH_KEY_PAIR);
+        $props = [];
+        foreach ($conn->query("SELECT p.class_id, p.property_key, p.property_type, t.class_key AS target FROM cmdb_class_properties p
+                                 LEFT JOIN cmdb_classes t ON t.id = p.target_class_id ORDER BY p.class_id, p.display_order, p.id")->fetchAll(PDO::FETCH_ASSOC) as $p) {
+            $props[$p['class_id']][] = $p['property_key'] . ':' . $p['property_type'] . ($p['target'] ? '->' . $p['target'] : '');
+        }
+        $rows = $conn->query("SELECT id, class_key, name FROM cmdb_classes WHERE COALESCE(is_active, 1) = 1 ORDER BY display_order, name")->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($rows as &$r) { $r['ci_count'] = (int)($cis[$r['id']] ?? 0); $r['props'] = $props[$r['id']] ?? []; }
+        return $rows;
+    }
+
+    /**
+     * One class in detail: properties (with dropdown options and object-reference targets),
+     * how many CIs the companies hold in it, and the asset types mapped to it (shared ones and
+     * those of the companies). Null when there is no such class.
+     *
+     * @return ?array class_key, name, description, ci_count, properties (rows), asset_types (string[])
+     */
+    public static function classDetailFor(PDO $conn, ?array $companies, string $keyOrName): ?array
+    {
+        $c = self::classByKey($conn, $keyOrName);
+        if (!$c) return null;
+        $ps = $conn->prepare("SELECT p.id, p.property_key, p.label, p.property_type, p.is_required, p.spreads_impact, t.class_key AS target
+                                FROM cmdb_class_properties p LEFT JOIN cmdb_classes t ON t.id = p.target_class_id WHERE p.class_id = ? ORDER BY p.display_order, p.id");
+        $ps->execute([(int)$c['id']]);
+        $c['properties'] = $ps->fetchAll(PDO::FETCH_ASSOC);
+        $o = $conn->prepare("SELECT option_value FROM cmdb_class_property_options WHERE property_id = ? ORDER BY display_order, id LIMIT 30");
+        foreach ($c['properties'] as &$p) {
+            $p['options'] = [];
+            if ($p['property_type'] === 'dropdown') { $o->execute([(int)$p['id']]); $p['options'] = $o->fetchAll(PDO::FETCH_COLUMN); }
+        }
+        unset($p);
+        [$scope, $sp] = self::companiesSql($conn, $companies, 'o.tenant_id');
+        $n = $conn->prepare("SELECT COUNT(*) FROM cmdb_objects o WHERE o.class_id = ?" . $scope);
+        $n->execute(array_merge([(int)$c['id']], $sp));
+        $c['ci_count'] = (int)$n->fetchColumn();
+        $c['asset_types'] = self::assetTypeNames($conn, $companies, (int)$c['id']);
+        return $c;
+    }
+
+    /** Asset type names, shared ones plus the companies' own: mapped to $classId, or (null) every active type with its class. */
+    public static function assetTypeNames(PDO $conn, ?array $companies, ?int $classId = null): array
+    {
+        $own = $companies === null ? '' : ($companies ? ' OR t.tenant_id IN (' . implode(',', array_map('intval', $companies)) . ')' : '');
+        $tScope = $companies === null ? '' : " AND (t.tenant_id IS NULL$own)";
+        if ($classId !== null) {
+            $st = $conn->prepare("SELECT t.name FROM asset_types t WHERE t.cmdb_class_id = ?$tScope ORDER BY t.name");
+            $st->execute([$classId]);
+            return $st->fetchAll(PDO::FETCH_COLUMN);
+        }
+        return $conn->query("SELECT t.name, c.name AS class_name FROM asset_types t LEFT JOIN cmdb_classes c ON c.id = t.cmdb_class_id
+                              WHERE COALESCE(t.is_active, 1) = 1$tScope ORDER BY t.name LIMIT 100")->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /** The active relationship types: verb, inverse_verb, impact_direction. */
+    public static function relationshipTypes(PDO $conn): array
+    {
+        return $conn->query("SELECT verb, inverse_verb, impact_direction FROM cmdb_relationship_types WHERE COALESCE(is_active, 1) = 1 ORDER BY display_order, verb")->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * Names of the companies' CIs in one class, optionally searched (LIKE wildcards literal).
+     *
+     * @return ?array names, or null when there is no such class
+     */
+    public static function objectNamesFor(PDO $conn, ?array $companies, string $classKeyOrName, string $search = '', int $cap = 50): ?array
+    {
+        $c = self::classByKey($conn, $classKeyOrName);
+        if (!$c) return null;
+        [$scope, $sp] = self::companiesSql($conn, $companies, 'o.tenant_id');
+        $q = trim($search);
+        $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
+        $st = $conn->prepare("SELECT o.name FROM cmdb_objects o WHERE o.class_id = ?" . $scope . ($q !== '' ? " AND o.name LIKE ?" : '') . " ORDER BY o.name LIMIT " . max(1, min(500, $cap)));
+        $st->execute(array_merge([(int)$c['id']], $sp, $q !== '' ? [$like] : []));
+        return $st->fetchAll(PDO::FETCH_COLUMN);
+    }
+
+    /**
+     * CIs in the companies whose name contains $words - exact first, in service before
+     * planned and retired. Up to 10.
+     *
+     * @return array rows: id, name, class_name
+     */
+    public static function findObjectsFor(PDO $conn, ?array $companies, string $words): array
+    {
+        $words = trim($words);
+        if ($words === '') return [];
+        [$scope, $sp] = self::companiesSql($conn, $companies, 'o.tenant_id');
+        $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $words) . '%';
+        $retired = cmdbRetiredReady($conn) ? '(o.retired_datetime IS NOT NULL)' : '0';
+        $st = $conn->prepare("SELECT o.id, o.name, c.name AS class_name FROM cmdb_objects o LEFT JOIN cmdb_classes c ON c.id = o.class_id
+                               WHERE o.name LIKE ?$scope ORDER BY (o.name = ?) DESC, $retired, o.is_planned, o.name, o.id LIMIT 10");
+        $st->execute(array_merge([$like], $sp, [$words]));
+        return $st->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * One CI for a reader of these companies, or null: class, company, parent, state, and every
+     * relationship one hop away in both directions worded from this CI ("runs on X"). A related
+     * CI in a company outside $companies is counted, not named. The linked asset by name.
+     *
+     * @return ?array id, name, class_name, company, parent, state (in service|planned|retired),
+     *                relationships (rows: verb, other, impact - this CI's view), hidden_relationships (int),
+     *                asset (?string)
+     */
+    public static function objectSummaryFor(PDO $conn, ?array $companies, int $id): ?array
+    {
+        [$scope, $sp] = self::companiesSql($conn, $companies, 'o.tenant_id');
+        $retiredCol = cmdbRetiredReady($conn) ? 'o.retired_datetime' : 'NULL';
+        $st = $conn->prepare("SELECT o.id, o.name, c.name AS class_name, tn.name AS company, par.name AS parent, o.is_planned, $retiredCol AS retired_datetime
+                                FROM cmdb_objects o LEFT JOIN cmdb_classes c ON c.id = o.class_id
+                           LEFT JOIN tenants tn ON tn.id = o.tenant_id LEFT JOIN cmdb_objects par ON par.id = o.parent_id
+                               WHERE o.id = ?$scope");
+        $st->execute(array_merge([$id], $sp));
+        $o = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$o) return null;
+        $o['state'] = $o['retired_datetime'] ? 'retired' : ((int)$o['is_planned'] ? 'planned' : 'in service');
+        [$oScope, $osp] = self::companiesSql($conn, $companies, 'x.tenant_id');
+        $o['relationships'] = [];
+        $o['hidden_relationships'] = 0;
+        $q = $conn->prepare("SELECT 'out' AS dir, rt.verb, rt.inverse_verb, rt.impact_direction, x.name, (1 = 1$oScope) AS visible
+                               FROM cmdb_object_relationships r JOIN cmdb_relationship_types rt ON rt.id = r.relationship_type_id
+                               JOIN cmdb_objects x ON x.id = r.to_object_id WHERE r.from_object_id = ?
+                             UNION ALL
+                             SELECT 'in', rt.verb, rt.inverse_verb, rt.impact_direction, x.name, (1 = 1$oScope)
+                               FROM cmdb_object_relationships r JOIN cmdb_relationship_types rt ON rt.id = r.relationship_type_id
+                               JOIN cmdb_objects x ON x.id = r.from_object_id WHERE r.to_object_id = ?");
+        $q->execute(array_merge($osp, [$id], $osp, [$id]));
+        foreach ($q->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            if (!(int)$r['visible']) { $o['hidden_relationships']++; continue; }
+            // Worded from this CI: "X runs on Y" read from X is the verb; read from Y the inverse.
+            $o['relationships'][] = ['verb' => $r['dir'] === 'out' ? $r['verb'] : $r['inverse_verb'], 'other' => $r['name'],
+                'impact' => $r['impact_direction'] === 'none' ? null
+                    : ((($r['impact_direction'] === 'to_from') === ($r['dir'] === 'out')) ? 'its failure affects this CI' : 'this CI\'s failure affects it')];
+        }
+        $o['asset'] = null;
+        if (AssetCiLinkService::ready($conn)) {
+            $a = $conn->prepare("SELECT COALESCE(a.hostname, a.asset_tag, l.asset_name) FROM asset_ci_links l LEFT JOIN assets a ON a.id = l.asset_id
+                                  WHERE l.cmdb_object_id = ? AND l.unlinked_at IS NULL LIMIT 1");
+            $a->execute([$id]);
+            $o['asset'] = $a->fetchColumn() ?: null;
+        }
+        unset($o['is_planned'], $o['retired_datetime']);
+        return $o;
+    }
 }

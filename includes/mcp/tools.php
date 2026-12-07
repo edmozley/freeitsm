@@ -298,6 +298,18 @@ function mcpTools(): array
             ], 'required' => []],
             'module' => 'service-status', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolStatusHistory',
         ],
+        // MCP expansion Wave 2 - CMDB. CmdbService::findObjectsFor() / objectSummaryFor(), the reads
+        // the CMDB assistant now shares; the key's narrowed companies (unlike Warbot's impact_of,
+        // which reads every company and is not company_safe).
+        'ci_summary' => [
+            'description' => 'One configuration item (CI) from the CMDB by name: its class, company, parent, whether it is in service, planned or retired, '
+                           . 'every relationship one hop away in both directions with the verb and which way a failure travels, and the asset linked to it. '
+                           . 'Use it for "what is EXCH01 connected to", "what runs on the SAN".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'ci' => ['type' => 'string', 'description' => 'The CI name, or part of it.'],
+            ], 'required' => ['ci']],
+            'module' => 'cmdb', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolCiSummary',
+        ],
         'project_dates' => [
             'description' => 'Project dates coming up across every project - stage ends, milestones and target finishes in the next N days - and milestones already missed. Use it for "is any project doing something big this week".',
             'schema' => ['type' => 'object', 'properties' => ['days' => ['type' => 'integer', 'description' => 'How far ahead (default 14, max 90).']], 'required' => []],
@@ -1465,6 +1477,41 @@ function mcpToolStatusHistory(PDO $conn, array $args, int $analystId, array $api
         }
         if (count($s['incidents']) > 5) $out[] = '    and ' . (count($s['incidents']) - 5) . ' more';
     }
+    return implode("\n", $out);
+}
+
+/**
+ * MCP tool: one configuration item and its neighbours (CmdbService::findObjectsFor + objectSummaryFor).
+ *
+ * @param array $args  ci (a name or part of one) - untrusted
+ */
+function mcpToolCiSummary(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../services/cmdb.php';
+    $companies = readerCompanyScope($conn, $analystId, $apiKey['company_scope'] ?? null);
+    $ask = trim((string)($args['ci'] ?? ''));
+    if ($ask === '') return 'Which configuration item? Give its name.';
+    $found = CmdbService::findObjectsFor($conn, $companies, $ask);
+    if (!$found) return "No configuration item you can see has \"$ask\" in its name.";
+    $exact = array_values(array_filter($found, fn($f) => mb_strtolower($f['name']) === mb_strtolower($ask)));
+    if (count($exact) === 1) $found = $exact;
+    if (count($found) > 1) {
+        $out = [count($found) . " configuration items match \"$ask\" - which one?"];
+        foreach ($found as $f) $out[] = '- ' . $f['name'] . ' (' . ($f['class_name'] ?: 'no class') . ')';
+        return implode("\n", $out);
+    }
+    $o = CmdbService::objectSummaryFor($conn, $companies, (int)$found[0]['id']);
+    if (!$o) return "No configuration item you can see has \"$ask\" in its name.";
+    $out = [sprintf('%s - %s, %s.', $o['name'], $o['class_name'] ?: 'no class', $o['state'])];
+    $facts = array_filter([$o['company'] ? 'Company ' . $o['company'] : null, $o['parent'] ? 'Part of ' . $o['parent'] : null, $o['asset'] ? 'Linked asset ' . $o['asset'] : null]);
+    if ($facts) $out[] = implode('. ', $facts) . '.';
+    if ($o['relationships']) {
+        $out[] = 'Relationships:';
+        foreach ($o['relationships'] as $r) $out[] = '- ' . $r['verb'] . ' ' . $r['other'] . ($r['impact'] ? ' (' . $r['impact'] . ')' : '');
+    } else {
+        $out[] = 'No relationships recorded' . ($o['hidden_relationships'] ? '' : '.');
+    }
+    if ($o['hidden_relationships']) $out[] = 'And ' . $o['hidden_relationships'] . ' relationship(s) with CIs in companies you cannot see.';
     return implode("\n", $out);
 }
 

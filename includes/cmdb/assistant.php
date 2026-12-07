@@ -490,71 +490,43 @@ function cmdbAssistTools(): array
 function cmdbAssistRead(PDO $conn, int $tenantId, string $name, array $a, ?array $reach = null): string
 {
     try {
-        [$scope, $sp] = tenantScopeSqlFor($conn, $tenantId, 'o.tenant_id');
+        require_once __DIR__ . '/../services/cmdb.php';
+        $companies = [$tenantId];   // this company's CIs only (NULL rows count as the Default company's)
         switch ($name) {
+            // MCP expansion Wave 2: the reads below go through CmdbService, the same functions
+            // the MCP / Talk tool ci_summary uses - this file only words them for the model.
             case 'list_classes':
-                $cis = $conn->prepare("SELECT o.class_id, COUNT(*) FROM cmdb_objects o WHERE 1 = 1" . $scope . " GROUP BY o.class_id");
-                $cis->execute($sp);
-                $cis = $cis->fetchAll(PDO::FETCH_KEY_PAIR);
-                $props = [];
-                foreach ($conn->query("SELECT p.class_id, p.property_key, p.property_type, t.class_key AS target FROM cmdb_class_properties p
-                                         LEFT JOIN cmdb_classes t ON t.id = p.target_class_id ORDER BY p.class_id, p.display_order, p.id")->fetchAll(PDO::FETCH_ASSOC) as $p) {
-                    $props[$p['class_id']][] = $p['property_key'] . ':' . $p['property_type'] . ($p['target'] ? '->' . $p['target'] : '');
-                }
-                $rows = $conn->query("SELECT id, class_key, name FROM cmdb_classes WHERE COALESCE(is_active, 1) = 1 ORDER BY display_order, name")->fetchAll(PDO::FETCH_ASSOC);
+                $rows = CmdbService::classesFor($conn, $companies);
                 if (!$rows) return 'There are no classes yet.';
-                return implode("\n", array_map(function ($r) use ($cis, $props) {
-                    return $r['class_key'] . ' "' . $r['name'] . '" - ' . (int)($cis[$r['id']] ?? 0) . ' CIs here - properties: ' . (isset($props[$r['id']]) ? implode(', ', $props[$r['id']]) : 'none');
+                return implode("\n", array_map(function ($r) {
+                    return $r['class_key'] . ' "' . $r['name'] . '" - ' . $r['ci_count'] . ' CIs here - properties: ' . ($r['props'] ? implode(', ', $r['props']) : 'none');
                 }, $rows));
             case 'get_class':
-                $st = $conn->prepare("SELECT id, class_key, name, description FROM cmdb_classes WHERE class_key = ? OR name = ? LIMIT 1");
-                $st->execute([(string)($a['class_key'] ?? ''), (string)($a['class_key'] ?? '')]);
-                $c = $st->fetch(PDO::FETCH_ASSOC);
+                $c = CmdbService::classDetailFor($conn, $companies, (string)($a['class_key'] ?? ''));
                 if (!$c) return 'No such class. Use list_classes for the keys.';
-                $ps = $conn->prepare("SELECT p.id, p.property_key, p.label, p.property_type, p.is_required, p.spreads_impact, t.class_key AS target
-                                        FROM cmdb_class_properties p LEFT JOIN cmdb_classes t ON t.id = p.target_class_id WHERE p.class_id = ? ORDER BY p.display_order, p.id");
-                $ps->execute([(int)$c['id']]);
                 $lines = [];
-                foreach ($ps->fetchAll(PDO::FETCH_ASSOC) as $p) {
+                foreach ($c['properties'] as $p) {
                     $l = '- ' . $p['property_key'] . ' "' . $p['label'] . '" ' . $p['property_type'] . ($p['is_required'] ? ', required' : '');
                     if ($p['property_type'] === 'object_ref') $l .= ', points at ' . ($p['target'] ?: '?') . ($p['spreads_impact'] ? ', its failure affects this one' : '');
-                    if ($p['property_type'] === 'dropdown') {
-                        $o = $conn->prepare("SELECT option_value FROM cmdb_class_property_options WHERE property_id = ? ORDER BY display_order, id LIMIT 30");
-                        $o->execute([(int)$p['id']]);
-                        $l .= ', options: ' . implode(' / ', $o->fetchAll(PDO::FETCH_COLUMN));
-                    }
+                    if ($p['property_type'] === 'dropdown') $l .= ', options: ' . implode(' / ', $p['options']);
                     $lines[] = $l;
                 }
-                $n = $conn->prepare("SELECT COUNT(*) FROM cmdb_objects o WHERE o.class_id = ?" . $scope);
-                $n->execute(array_merge([(int)$c['id']], $sp));
-                $at = $conn->prepare("SELECT name FROM asset_types WHERE cmdb_class_id = ? AND (tenant_id IS NULL OR tenant_id = ?) ORDER BY name");
-                $at->execute([(int)$c['id'], $tenantId]);
-                $types = $at->fetchAll(PDO::FETCH_COLUMN);
                 return $c['class_key'] . ' "' . $c['name'] . '"' . ($c['description'] ? ' - ' . $c['description'] : '') . "\n"
-                    . (int)$n->fetchColumn() . " CIs in this company.\nProperties:\n" . ($lines ? implode("\n", $lines) : '(none)')
-                    . "\nAsset types mapped to it: " . ($types ? implode(', ', $types) : 'none');
+                    . $c['ci_count'] . " CIs in this company.\nProperties:\n" . ($lines ? implode("\n", $lines) : '(none)')
+                    . "\nAsset types mapped to it: " . ($c['asset_types'] ? implode(', ', $c['asset_types']) : 'none');
             case 'list_relationship_types':
-                $rows = $conn->query("SELECT verb, inverse_verb, impact_direction FROM cmdb_relationship_types WHERE COALESCE(is_active, 1) = 1 ORDER BY display_order, verb")->fetchAll(PDO::FETCH_ASSOC);
+                $rows = CmdbService::relationshipTypes($conn);
                 $dir = ['none' => 'no impact', 'to_from' => 'a failure of the target affects the source', 'from_to' => 'a failure of the source affects the target'];
                 return $rows ? implode("\n", array_map(function ($r) use ($dir) { return '"' . $r['verb'] . '" / "' . $r['inverse_verb'] . '" - ' . ($dir[$r['impact_direction']] ?? $r['impact_direction']); }, $rows))
                              : 'There are no relationship types yet.';
             case 'list_asset_types':
-                $st = $conn->prepare("SELECT t.name, c.name AS class_name FROM asset_types t LEFT JOIN cmdb_classes c ON c.id = t.cmdb_class_id
-                                       WHERE COALESCE(t.is_active, 1) = 1 AND (t.tenant_id IS NULL OR t.tenant_id = ?) ORDER BY t.name LIMIT 100");
-                $st->execute([$tenantId]);
-                $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+                $rows = CmdbService::assetTypeNames($conn, [$tenantId]);
                 return $rows ? implode("\n", array_map(function ($r) { return $r['name'] . ' -> ' . ($r['class_name'] ? 'class ' . $r['class_name'] : 'not mapped to a class'); }, $rows))
                              : 'There are no asset types.';
             case 'list_objects':
-                $st = $conn->prepare("SELECT id FROM cmdb_classes WHERE class_key = ? OR name = ? LIMIT 1");
-                $st->execute([(string)($a['class_key'] ?? ''), (string)($a['class_key'] ?? '')]);
-                $cid = $st->fetchColumn();
-                if (!$cid) return 'No such class. Use list_classes for the keys.';
                 $q = trim((string)($a['search'] ?? ''));
-                $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
-                $st = $conn->prepare("SELECT o.name FROM cmdb_objects o WHERE o.class_id = ?" . $scope . ($q !== '' ? " AND o.name LIKE ?" : '') . " ORDER BY o.name LIMIT " . CMDB_ASSIST_LIST_CAP);
-                $st->execute(array_merge([(int)$cid], $sp, $q !== '' ? [$like] : []));
-                $names = $st->fetchAll(PDO::FETCH_COLUMN);
+                $names = CmdbService::objectNamesFor($conn, $companies, (string)($a['class_key'] ?? ''), $q, CMDB_ASSIST_LIST_CAP);
+                if ($names === null) return 'No such class. Use list_classes for the keys.';
                 return $names ? implode("\n", $names) : 'This company has no configuration items in that class' . ($q !== '' ? ' matching that search' : '') . '.';
             case 'list_records':
                 // The picker's own rules (cmdb_record_refs.php): what a CI of THIS company may point at.
