@@ -46,7 +46,7 @@ function getHelpTopics() {
                 ['id' => 'whats',    'label' => "What's encrypted"],
                 ['id' => 'backup',   'label' => 'Backups & recovery'],
             ],
-            'terms' => 'aes key secret credentials at rest cipher rotate',
+            'terms' => 'aes key secret credentials at rest cipher rotate backup restore disaster recovery manifest what to back up veeam restic snapshot',
         ],
         'docker' => [
             'hero' => 'Docker',

@@ -94,5 +94,8 @@ require __DIR__ . '/_top.php';
         <li><strong>If the key is lost or changed</strong>, previously encrypted credentials can no longer be decrypted. You'll need to restore the original key file, or re-enter the affected passwords and keys from scratch.</li>
     </ul>
     <div class="help-note ok"><strong>Rule of thumb:</strong> generate the key once, back the file up immediately, store the backup safely, and don't regenerate unless you've truly lost it.</div>
+    <p><strong>Backing up the whole install.</strong> FreeITSM does not make its own backups - your server's backup tool does that (Veeam, restic, snapshots, whatever you already use). To tell it exactly what matters on <em>this</em> install - the database, every folder of uploaded files, this key and the configuration files - run this on the server:</p>
+    <p><code>php scripts/backup_manifest.php</code></p>
+    <p>Add <code>--paths</code> for one path per line, which most backup tools accept as a list to include, or <code>--json</code> for scripts. It only reads, and never shows a password or a secret. The full guide, with examples for each kind of backup tool and how to test a restore, is <a href="https://github.com/edmozley/freeitsm/wiki/Backup-And-Restore" target="_blank" rel="noopener">Backup and restore</a> on the wiki.</p>
 </div>
 <?php require __DIR__ . '/_bottom.php'; ?>

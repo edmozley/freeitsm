@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3415 | System            | Improvement | scripts/backup_manifest.php lists what to back up on an install for any backup tool - the database (never a password), every upload store and Docker volume folder, where Files keeps its content (warning when it is an S3 bucket), the encryption key and the configuration files; readable, --paths (one per line, none nested) or --json. FreeITSM does not make backups itself (wiki Backup-Companion-Tools); System help -> Encryption points to it and the new Backup-And-Restore guide. |
 
 
 
