@@ -518,18 +518,20 @@ function getHelpTopics() {
         ],
         'search' => [
             'hero' => 'Search',
-            'sub'  => 'What the search index holds, why a particular document or short word is not being found, and when a rebuild is actually needed.',
+            'sub'  => 'What the search index holds, why a particular document or short word is not being found, when a rebuild is actually needed, and switching on Global Search.',
             'sections' => [
                 ['id' => 'overview',    'label' => 'What this page is for'],
                 ['id' => 'index',       'label' => 'What the index holds'],
                 ['id' => 'min-word',    'label' => 'Short words'],
                 ['id' => 'attachments', 'label' => 'Attachments'],
                 ['id' => 'rebuild',     'label' => 'Rebuilding'],
+                ['id' => 'global-admin', 'label' => 'Global Search'],
             ],
             'terms' => 'search index fulltext full text rebuild reindex not found cannot find missing'
                      . ' attachment pdf scanned ocr tika extract ft_min_word_len innodb_ft_min_token_size'
                      . ' three letter acronym vpn dns sql short words ignored stale drifted'
-                     . " search returns nothing can't find a ticket search not working",
+                     . " search returns nothing can't find a ticket search not working"
+                     . ' global search everywhere all modules switch on enable search box home page',
         ],
         'calendar-sync' => [
             'hero' => 'Calendar sync',

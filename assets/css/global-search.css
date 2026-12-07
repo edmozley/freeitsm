@@ -1,0 +1,75 @@
+/*
+ * Global Search: the results page (search/index.php), its search box and
+ * keyword pickers - also used by the home page's box (index.php).
+ * Theme variables only, so light, dark and branded themes follow.
+ */
+
+/* inbox.css pins the body to the window (height 100vh, overflow hidden) for the
+   module layouts, so the results page scrolls in its own area under the header. */
+body.gs-results-page { display: flex; flex-direction: column; }
+.gs-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+
+.gs-page { max-width: 920px; margin: 0 auto; padding: 24px 20px 60px; box-sizing: border-box; }
+
+/* The box */
+.gs-box { position: relative; display: flex; align-items: center; gap: 8px; background: var(--surface, #fff);
+          border: 1px solid var(--border, #cfd8dc); border-radius: 999px; padding: 6px 6px 6px 16px;
+          box-shadow: 0 1px 3px var(--shadow, rgba(0,0,0,.06)); }
+.gs-box:focus-within { border-color: var(--accent, #455a64); box-shadow: 0 0 0 3px var(--accent-soft, rgba(69,90,100,.15)); }
+.gs-box-icon { color: var(--text-dim, #6b7280); flex-shrink: 0; }
+.gs-box input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit;
+                font-size: var(--font-size-lg, 15px); color: var(--text, #1f2937); padding: 6px 0; }
+.gs-submit { border: 0; border-radius: 999px; padding: 8px 18px; font: inherit; font-weight: 600; cursor: pointer;
+             background: var(--accent, #455a64); color: var(--on-accent, #fff); }
+.gs-submit:hover { background: var(--accent-hover, #37474f); }
+.gs-hint { margin: 6px 16px 0; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #6b7280); }
+
+/* Chips */
+.gs-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 4px; }
+.gs-chip { border: 1px solid var(--border, #d1d5db); background: var(--surface, #fff); color: var(--text-muted, #374151);
+           border-radius: 999px; padding: 4px 12px; font: inherit; font-size: var(--font-size-sm, 12px); cursor: pointer; }
+.gs-chip:hover { background: var(--surface-hover, #f3f4f6); }
+.gs-chip.active { background: var(--accent, #455a64); border-color: var(--accent, #455a64); color: var(--on-accent, #fff); }
+.gs-chip-x { margin-left: 4px; opacity: .7; }
+
+/* Notices and states */
+.gs-notice { margin-top: 8px; padding: 8px 12px; border-radius: 6px; font-size: var(--font-size-md, 13px);
+             background: var(--warning-bg, #fef3c7); color: var(--warning-text, #92400e); border: 1px solid var(--warning-border, #fcd34d); }
+.gs-empty { color: var(--text-dim, #6b7280); padding: 30px 0; text-align: center; }
+
+/* Groups and rows */
+.gs-group { margin-top: 22px; }
+.gs-group-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px;
+                 border-bottom: 1px solid var(--border, #e5e7eb); padding-bottom: 6px; }
+.gs-group h2 { margin: 0; font-size: var(--font-size-md, 13px); text-transform: uppercase; letter-spacing: .5px; color: var(--text-dim, #6b7280); }
+.gs-see-all { font-size: var(--font-size-sm, 12px); color: var(--accent, #455a64); text-decoration: none; font-weight: 600; white-space: nowrap; }
+.gs-see-all:hover { text-decoration: underline; }
+.gs-group ul { list-style: none; margin: 0; padding: 0; }
+.gs-row { padding: 10px 0; border-bottom: 1px solid var(--border-soft, #f0f0f0); }
+.gs-row-head { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.gs-company { font-size: var(--font-size-xs, 11px); font-weight: 600; color: var(--text-dim, #6b7280);
+              background: var(--surface-2, #f3f4f6); border-radius: 4px; padding: 1px 6px; }
+.gs-title { font-weight: 600; color: var(--text, #111827); text-decoration: none; }
+a.gs-title:hover { text-decoration: underline; color: var(--accent, #455a64); }
+.gs-ref { font-family: ui-monospace, Consolas, monospace; font-weight: 400; color: var(--text-dim, #6b7280); }
+.gs-badge { font-size: var(--font-size-xs, 11px); border-radius: 10px; padding: 1px 8px;
+            background: var(--warning-bg, #fef3c7); color: var(--warning-text, #92400e); }
+.gs-snippet { margin-top: 4px; font-size: var(--font-size-md, 13px); color: var(--text-muted, #4b5563); line-height: 1.45; }
+.gs-meta { margin-top: 3px; font-size: var(--font-size-xs, 11px); color: var(--text-faint, #9ca3af); }
+.gs-page mark, .gs-row mark { background: var(--gs-mark, #fde68a); color: inherit; border-radius: 2px; padding: 0 1px; }
+.gs-more { margin: 14px auto 0; display: block; border: 1px solid var(--border, #d1d5db); background: var(--surface, #fff);
+           color: var(--text, #374151); border-radius: 6px; padding: 8px 18px; font: inherit; cursor: pointer; }
+.gs-more:hover { background: var(--surface-hover, #f3f4f6); }
+
+/* Keyword pickers (assets/js/search-box.js) */
+.gs-picker { position: absolute; left: 12px; right: 12px; top: calc(100% + 6px); z-index: 50; max-height: 280px; overflow-y: auto;
+             background: var(--surface, #fff); border: 1px solid var(--border, #d1d5db); border-radius: 8px;
+             box-shadow: 0 8px 24px var(--shadow, rgba(0,0,0,.12)); padding: 6px; text-align: left; }
+.gs-picker-title { font-size: var(--font-size-xs, 11px); text-transform: uppercase; letter-spacing: .4px; color: var(--text-dim, #6b7280); padding: 4px 8px; }
+.gs-picker [role="option"] { padding: 7px 10px; border-radius: 6px; cursor: pointer; color: var(--text, #1f2937); font-size: var(--font-size-md, 13px); }
+.gs-picker [role="option"][aria-selected="true"], .gs-picker [role="option"]:hover { background: var(--accent-soft, #eceff1); }
+.gs-picker input[type="date"] { margin: 4px 8px 8px; font: inherit; padding: 6px 8px; border: 1px solid var(--border, #d1d5db); border-radius: 6px; }
+
+/* The home page's box (index.php) */
+.gs-landing { width: 100%; max-width: 640px; margin: 4px auto 28px; text-align: left; }
+.gs-landing .gs-box { padding: 8px 8px 8px 20px; }

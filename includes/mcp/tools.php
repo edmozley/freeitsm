@@ -85,6 +85,26 @@ function mcpTools(): array
     }
     $project = ['type' => 'string', 'description' => 'The project: its code (PRJ-0042), its id, or enough of its name to be unique.'];
     $tools += [
+        // Global Search: every module at once. Its module gate is the search's own
+        // (searchScopeForApiKey: the analyst's modules, in the key's companies),
+        // so 'module' is null and 'available' asks whether it is switched on.
+        'global_search' => [
+            'description' => 'Full-text search across tickets (subjects, messages, notes, attachments), tasks, changes, problems, contracts, projects, knowledge and documents. '
+                           . 'Use it for "where did anyone mention X" when you do not know which module or record. Accepts in:<group>, after:YYYY-MM-DD, before:YYYY-MM-DD and company:<name> in the query.',
+            'schema' => ['type' => 'object', 'properties' => [
+                'query' => ['type' => 'string', 'description' => 'Words to find; may include in:tasks, after:2026-01-01, company:"Acme Ltd", "exact phrase", -excluded.'],
+                'limit' => ['type' => 'integer', 'description' => 'With one in: group, how many records (default 20, max 100).'],
+            ], 'required' => ['query']],
+            // Not 'sensitive': it answers with references, titles, companies and links
+            // (no snippets, no record text), as list_projects and my_tickets do. What it
+            // SEARCHES follows the key's ticket text level (mcpTicketTextLevel()), so a
+            // key cannot learn by searching what ticket_summary would not show it.
+            'module' => null, 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolGlobalSearch',
+            'available' => function (PDO $conn, array $apiKey): bool {
+                require_once __DIR__ . '/../search/global.php';
+                return globalSearchEnabled($conn) && (bool)searchAllowedGroups(searchScopeForApiKey($conn, $apiKey, false, mcpTicketTextLevel($apiKey)));
+            },
+        ],
         // Talk (5 Dec 2026): Ed asked how to fix MFA prompts and was told to go and read article
         // 15 - the tools could find an article but not read it. Now the steps can be given.
         'read_article' => [
@@ -318,7 +338,9 @@ function mcpEffectiveScope(PDO $conn, array $apiKey): ?array
 function mcpToolAllowed(PDO $conn, array $apiKey, array $t): bool
 {
     $analystId = (int)$apiKey['analyst_id'];
-    if (!analystCanAccessModule($conn, $analystId, $t['module'])) return false;
+    if ($t['module'] !== null && !analystCanAccessModule($conn, $analystId, $t['module'])) return false;
+    // A tool that spans modules gates itself (global_search: switched on, and at least one module to search).
+    if (isset($t['available']) && !($t['available'])($conn, $apiKey)) return false;
     if (!empty($t['feature']) && !moduleIsEnabled($conn, $t['feature'])) return false;   // GH #217: a switched-off Tickets feature
     if ($t['capability'] !== null && !analystHasCapability($conn, $analystId, Cap::from($t['capability']))) return false;
     if (!$t['company_safe'] && isMultiTenant($conn) && $apiKey['company_scope'] !== null) {
@@ -509,6 +531,46 @@ function mcpToolProjectBudget(PDO $conn, array $args, int $analystId, array $api
             !empty($l['task']) ? ' - a cost of the task "' . $l['task']['title'] . '"' : '');
     }
     return implode("\n", $lines);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   GLOBAL SEARCH - GlobalSearchService with the analyst's modules in the KEY's
+   companies (searchScopeForApiKey(..., false)). One line per record.
+   ══════════════════════════════════════════════════════════════════════════ */
+/**
+ * @param array $args  query (required), limit - untrusted
+ * @param int $analystId  the analyst the key acts as
+ * @param array $apiKey  the authenticated api_keys row, company_scope already narrowed
+ */
+function mcpToolGlobalSearch(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../services/search.php';
+    $q = trim((string)($args['query'] ?? ''));
+    if ($q === '') throw new ServiceError('validation', 'missing_field', 'Give some words to search for.');
+    $res = GlobalSearchService::search($conn, searchScopeForApiKey($conn, $apiKey, false, mcpTicketTextLevel($apiKey)), $q,
+                                       ['limit' => (int)($args['limit'] ?? 20), 'tz' => 'UTC']);
+    if (!$res['ok']) {
+        if ($res['reason'] !== 'no_usable_terms') return 'The search index is not available.';
+        return $res['dropped']
+            ? 'Nothing searchable in that query - words shorter than ' . $res['min_length'] . ' letters are ignored (' . implode(', ', $res['dropped']) . ').'
+            : 'Add at least one word to search for: in:, after:, before: and company: only narrow a search.';
+    }
+    $line = function (string $group, array $r): string {
+        return sprintf('- [%s] %s%s%s%s', $group, $r['reference'] ? $r['reference'] . ' ' : '', $r['title'],
+            $r['company_name'] ? ' - ' . $r['company_name'] : '', $r['link'] ? ' - ' . $r['link'] : '');
+    };
+    $out = [];
+    if (isset($res['group'])) {
+        $out[] = sprintf('%d %s found.', $res['total'], $res['group']);
+        foreach ($res['results'] as $r) $out[] = $line($res['group'], $r);
+    } else {
+        foreach ($res['groups'] as $g) {
+            $out[] = sprintf('%s: %d found%s', $g['group'], $g['total'], $g['total'] > count($g['results']) ? ' (best ' . count($g['results']) . ' shown; add in:' . $g['group'] . ' for all)' : '');
+            foreach ($g['results'] as $r) $out[] = $line($g['group'], $r);
+        }
+    }
+    if (in_array('company_not_found', $res['notices'], true)) $out[] = 'No company by that name that this key can see.';
+    return $out ? implode("\n", $out) : 'Nothing found.';
 }
 
 /* ══════════════════════════════════════════════════════════════════════════

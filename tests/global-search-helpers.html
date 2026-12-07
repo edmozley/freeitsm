@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Global Search helpers - test</title>
+<!--
+  The pure helpers of assets/js/global-search.js: highlighting (escape first,
+  then <mark>), and rewriting a keyword in the query text. Open it from the
+  install (e.g. http://localhost:8089/tests/global-search-helpers.html after
+  copying it in) - it loads ../assets/js/global-search.js and prints PASS/FAIL.
+  Touches nothing: no session, no database.
+-->
+<style>body{font:14px system-ui,sans-serif;margin:20px} .f{color:#b91c1c} .p{color:#15803d} pre{margin:2px 0}</style>
+</head>
+<body>
+<h1>Global Search helpers</h1>
+<div id="out"></div>
+<form id="f"><div class="gs-box"><input id="box" type="search"></div></form>
+<script>
+    // Stand-ins for tz.js: a keyword date is a calendar day, never an instant to convert.
+    window.fmtDate = function (v) { return 'INSTANT:' + v; };
+    window.fmtNaiveDate = function (v) { return 'DAY:' + v; };
+</script>
+<script src="../assets/js/search-box.js"></script>
+<script src="../assets/js/global-search.js"></script>
+<script>
+(function () {
+    var out = document.getElementById('out'), pass = 0, fail = 0;
+    function eq(label, got, want) {
+        var ok = got === want;
+        ok ? pass++ : fail++;
+        var pre = document.createElement('pre');
+        pre.className = ok ? 'p' : 'f';
+        pre.textContent = (ok ? 'PASS ' : 'FAIL ') + label + (ok ? '' : '\n     got:  ' + JSON.stringify(got) + '\n     want: ' + JSON.stringify(want));
+        out.appendChild(pre);
+    }
+    var G = window.FreeITSMGlobalSearch;
+    if (!G) { eq('helpers are defined', false, true); }
+    else {
+        eq('highlight escapes then marks', G.highlight('<b>Invoice</b> & co', ['invoice']), '&lt;b&gt;<mark>Invoice</mark>&lt;/b&gt; &amp; co');
+        eq('highlight: regex characters are literal', G.highlight('c++ rules', ['c++']), '<mark>c++</mark> rules');
+        eq('highlight: a dot is a dot', G.highlight('a.b axb', ['a.b']), '<mark>a.b</mark> axb');
+        eq('highlight: a phrase', G.highlight('the credit note came', ['credit note']), 'the <mark>credit note</mark> came');
+        eq('highlight: a prefix (the search adds a trailing wildcard)', G.highlight('printers jam', ['printer']), '<mark>printer</mark>s jam');
+        eq('highlight: nothing to mark is just escaped', G.highlight('<x>', []), '&lt;x&gt;');
+        eq('highlight: a term matching entity text is not marked inside the entity', G.highlight('a & b', ['amp']), 'a &amp; b');
+        eq('setKeyword replaces in:', G.setKeyword('in:tasks invoice', 'in', 'changes'), 'in:changes invoice');
+        eq('setKeyword replaces every in:', G.setKeyword('in:tasks in:problems invoice', 'in', 'changes'), 'in:changes invoice');
+        eq('setKeyword removes in:', G.setKeyword('in:tasks invoice', 'in', null), 'invoice');
+        eq('setKeyword quotes a company with a space', G.setKeyword('invoice', 'company', 'Acme Ltd'), 'invoice company:"Acme Ltd"');
+        eq('setKeyword replaces a quoted company', G.setKeyword('company:"Acme Ltd" invoice', 'company', 'Globex'), 'invoice company:Globex');
+        eq('setKeyword removes after:', G.setKeyword('after:2026-01-01 invoice', 'after', null), 'invoice');
+        eq('setKeyword leaves a quoted keyword alone', G.setKeyword('"in:tasks" x', 'in', null), '"in:tasks" x');
+        var c = G.parseChips('in:tasks after:2026-01-01 company:"Acme Ltd" x');
+        eq('parseChips', JSON.stringify(c), JSON.stringify({ groups: ['tasks'], after: '2026-01-01', before: null, company: 'Acme Ltd' }));
+        eq('tokenAt finds the keyword under the caret', JSON.stringify(G.tokenAt('foo after:20', 12)), JSON.stringify({ start: 4, end: 12, key: 'after', value: '20' }));
+        eq('tokenAt: not a keyword', G.tokenAt('foo bar', 6), null);
+        eq('replaceToken writes the picked value', G.replaceToken('foo after:20 bar', { start: 4, end: 12 }, 'after', '2026-02-01'), 'foo after:2026-02-01 bar');
+        eq('chipDate shows the keyword day as a day (no time-zone shift)', (G.chipDate ? G.chipDate('2026-01-01') : 'missing'), 'DAY:2026-01-01');
+
+        // Enter with the caret in a complete date keyword searches, rather than only closing the date box.
+        var box = document.getElementById('box'), submitted = null;
+        window.FreeITSMSearchBox.attach(box, { groups: [{ key: 'tasks', label: 'Tasks' }], companies: [], multi_company: false },
+                                        { onSubmit: function (q) { submitted = q; } });
+        box.value = 'invoice after:2026-01-01';
+        box.setSelectionRange(box.value.length, box.value.length);
+        box.dispatchEvent(new Event('input', { bubbles: true }));
+        var enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+        box.dispatchEvent(enter);
+        if (!enter.defaultPrevented) document.getElementById('f').requestSubmit();
+        eq('Enter in a complete date keyword submits', submitted, 'invoice after:2026-01-01');
+        // ...but in a half-typed one it does not.
+        submitted = null;
+        box.value = 'invoice after:2026-0';
+        box.setSelectionRange(box.value.length, box.value.length);
+        box.dispatchEvent(new Event('input', { bubbles: true }));
+        enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+        box.dispatchEvent(enter);
+        if (!enter.defaultPrevented) document.getElementById('f').requestSubmit();
+        eq('Enter in a half-typed date does not submit', submitted, null);
+    }
+    var h = document.createElement('h2');
+    h.textContent = pass + ' passed, ' + fail + ' failed';
+    h.id = 'summary';
+    out.prepend(h);
+})();
+</script>
+</body>
+</html>

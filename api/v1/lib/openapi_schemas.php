@@ -8939,7 +8939,48 @@ return array (
         ),
       ),
     ),
-    'Problem' => 
+    // Global Search: GET /search. One record in its results.
+    'GlobalSearchRecord' => [
+      'type' => 'object',
+      'properties' => [
+        'type'         => ['type' => 'string', 'description' => 'ticket, task, change, problem, contract, project, kb_article or document.'],
+        'id'           => ['type' => 'integer'],
+        'title'        => ['type' => 'string'],
+        'reference'    => ['type' => 'string', 'nullable' => true, 'description' => 'Ticket, problem or contract number, where the record has one.'],
+        'company_id'   => ['type' => 'integer', 'nullable' => true],
+        'company_name' => ['type' => 'string', 'nullable' => true],
+        'created'      => ['type' => 'string', 'nullable' => true, 'description' => 'When the record was created (UTC).'],
+        'link'         => ['type' => 'string', 'nullable' => true, 'description' => 'Where it opens in FreeITSM, relative to the installation address.'],
+        'doc_kind'     => ['type' => 'string', 'nullable' => true, 'enum' => ['file', 'link', 'files', null], 'description' => 'The kind of a document; null for every other record. For link, the link answers with JSON giving external_url rather than a file.'],
+        'snippet'      => ['type' => 'string', 'description' => 'Plain text around the best match. Escape it before showing it as HTML.'],
+        'matched'      => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'What matched: ticket, email, note, attachment, or the record type.'],
+        'internal'     => ['type' => 'boolean', 'description' => 'The best match is an internal note.'],
+      ],
+    ],
+    'GlobalSearchResult' => [
+      'type' => 'object',
+      'properties' => [
+        'ok'             => ['type' => 'boolean', 'description' => 'False when nothing searchable was typed or the index is missing - see reason.'],
+        'reason'         => ['type' => 'string', 'nullable' => true, 'description' => 'no_usable_terms or not_ready.'],
+        'notices'        => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'unknown_module:<x>, bad_date:<key>:<value>, company_not_found.'],
+        'dropped'        => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Words too short for the database to search.'],
+        'min_length'     => ['type' => 'integer'],
+        'terms'          => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'The words and phrases searched for, for highlighting.'],
+        'single_company' => ['type' => 'boolean'],
+        'groups'         => ['type' => 'array', 'description' => 'Without exactly one in: - per group, its total and best records.', 'items' => ['type' => 'object', 'properties' => [
+          'group'   => ['type' => 'string'],
+          'total'   => ['type' => 'integer'],
+          'results' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/GlobalSearchRecord']],
+        ]]],
+        'group'          => ['type' => 'string', 'description' => 'With exactly one in: - that group.'],
+        'total'          => ['type' => 'integer', 'description' => 'With exactly one in: - every matching record.'],
+        'results'        => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/GlobalSearchRecord'], 'description' => 'With exactly one in: - this page.'],
+        'limit'          => ['type' => 'integer'],
+        'offset'         => ['type' => 'integer'],
+        'next_offset'    => ['type' => 'integer', 'nullable' => true, 'description' => 'With exactly one in: - the offset of the next page; null on the last page.'],
+      ],
+    ],
+    'Problem' =>
     array (
       'type' => 'object',
       'description' => 'A problem record (Problem Management). Returned by list/create/update; GET by id returns the richer ProblemDetail.',
@@ -16283,6 +16324,7 @@ return array (
     'GET /knowledge/folders' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/KnowledgeFolder']],
     'POST /knowledge/folders' => ['$ref' => '#/components/schemas/KnowledgeFolder'],
     'GET /knowledge/folders/{id}' => ['$ref' => '#/components/schemas/KnowledgeFolder'],
+    'GET /search' => ['$ref' => '#/components/schemas/GlobalSearchResult'],   // Global Search
     'GET /knowledge/articles/{id}/images' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/KnowledgeImage']],
     'POST /knowledge/articles/{id}/images' => ['$ref' => '#/components/schemas/KnowledgeImage'],
     'GET /knowledge/images/constraints' => ['$ref' => '#/components/schemas/KnowledgeImageConstraints'],

@@ -16,7 +16,7 @@ require __DIR__ . '/_top.php';
     <div class="help-section-header"><?php echo helpSectionNum('overview'); ?>
         <div>
             <h3>What this page is for</h3>
-            <p>It shows what the search index holds, and lets you rebuild it. It is a diagnostic screen rather than a settings screen — there is nothing here you need to configure to make search work.</p>
+            <p>It shows what the search index holds, and lets you rebuild it. Search in the modules and Ctrl-K needs nothing configured here. The one setting is <a href="#global-admin">Global Search</a>, off until you switch it on.</p>
         </div>
     </div>
     <div class="help-note ok"><strong>The index keeps itself up to date.</strong> A new ticket, message, note or article is indexed as it is created. You do not need to schedule anything, and you do not need to visit this page as part of normal running.</div>
@@ -39,7 +39,7 @@ require __DIR__ . '/_top.php';
             <tr><td><strong>Notes</strong></td><td>notes your team adds to tickets</td></tr>
             <tr><td><strong>Knowledge articles</strong></td><td>the knowledge base</td></tr>
             <tr><td><strong>Attachment text</strong></td><td>the text read out of files attached to tickets — see below</td></tr>
-            <tr><td><strong>Tasks, changes, problems, contracts and projects</strong></td><td>each record's title and main text - kept ready for Global Search, which searches every module at once (a later release). Who may see each one is decided when you search, from the record itself, so a record moved to another company or made members-only is never shown to the wrong person, even before the index catches up.</td></tr>
+            <tr><td><strong>Tasks, changes, problems, contracts and projects</strong></td><td>each record's title and main text - read by <a href="#global-admin">Global Search</a>, which searches every module at once. Who may see each one is decided when you search, from the record itself, so a record moved to another company or made members-only is never shown to the wrong person, even before the index catches up.</td></tr>
         </tbody>
     </table></div>
     <p>The page also reports when the index was last updated, and how many tickets, articles and other records are <em>not</em> in it. Either <strong>"Everything is indexed. Nothing to do."</strong> or a count that tells you exactly how much a rebuild would pick up.</p>
@@ -100,6 +100,22 @@ require __DIR__ . '/_top.php';
         <li>You genuinely suspect the index has drifted — results that feel stale, or a ticket you know exists that search cannot find.</li>
     </ul>
     <div class="help-note"><strong>Search keeps working while it runs.</strong> Results may be incomplete until it finishes, which on a large install takes a while — but nothing is taken away and no ticket data is touched. The index is derived; it can always be thrown away and rebuilt.</div>
+</div>
+
+<!-- 6. Global Search -->
+<div class="help-section" id="global-admin">
+    <div class="help-section-header"><?php echo helpSectionNum('global-admin'); ?>
+        <div>
+            <h3>Global Search</h3>
+            <p>One search across every module, for every analyst. Off until you switch it on here.</p>
+        </div>
+    </div>
+    <p>With <strong>Switch on Global Search for every analyst</strong> ticked and saved, analysts get a <strong>See all results</strong> row in the Ctrl-K palette (on the home page too). It opens a results page that searches the text of tickets, tasks, changes, problems, contracts, projects, knowledge articles and documents, grouped by module, across every company each analyst can access.</p>
+    <p><strong>Show a search box on the home page</strong> adds a search box under the welcome text. It is off until you tick it, and can only be ticked while Global Search is on; switching Global Search off hides the box too.</p>
+    <div class="help-note"><strong>Rebuild once after switching it on.</strong> Tasks, changes, problems, contracts and projects are indexed as they are saved, but ones created before this version are only added by a rebuild. The panel says so until a rebuild has finished.</div>
+    <p>Nobody sees a record they could not open anyway: the module, the company and the record's own rules (members-only projects, knowledge access) are checked inside the search. The same search is available to API keys as <code>GET /api/v1/search</code>, limited by the key's permissions and companies.</p>
+    <p>Documents are found through the records they are attached to: an analyst sees a document when they can open at least one of those records, in any company they have access to.</p>
+    <p>What analysts see - the keywords, the results, how it differs from Ctrl-K - is in the <a href="../../search/help.php">Global Search guide</a> (the Help button on the results page).</p>
 </div>
 
 <?php require __DIR__ . '/_bottom.php'; ?>

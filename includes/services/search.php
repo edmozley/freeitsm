@@ -1,11 +1,11 @@
 <?php
 /**
- * Global Search - the one service every front door will call (the results page,
- * the REST API and the MCP server).
+ * Global Search - the one service every front door calls: the results page,
+ * GET /api/v1/search and the MCP tool global_search.
  *
  * Read-only. It takes a scope its CALLER built (searchScopeForAnalystAllCompanies
- * for a signed-in analyst) and never reads the session, so every front door gives
- * the same answer for the same reach.
+ * for the page, searchScopeForApiKey for REST and MCP) and never reads the
+ * session, so every front door gives the same answer for the same reach.
  *
  * What it adds over includes/search/: the keywords (in:, after:, before:,
  * company:), the results shape - per-group counts with the top few records, or
@@ -19,6 +19,9 @@ require_once __DIR__ . '/../entity_links.php';
 
 class GlobalSearchService
 {
+    /** The longest query any front door may send: a search box, not a document. */
+    public const MAX_QUERY_LENGTH = 1000;
+
     /**
      * Search.
      *
@@ -35,6 +38,8 @@ class GlobalSearchService
         $offset = max(0, (int)($opts['offset'] ?? 0));
         $top    = max(1, min(10, (int)($opts['top'] ?? 3)));
         $tz     = (string)($opts['tz'] ?? 'UTC');
+        // The page, REST and MCP all get the same cut, here, whatever each one did.
+        $rawQuery = mb_substr($rawQuery, 0, self::MAX_QUERY_LENGTH, 'UTF-8');
 
         $kw  = searchExtractKeywords($rawQuery);
         $out = [
@@ -167,7 +172,7 @@ class GlobalSearchService
      * was indexed is left out.
      *
      * @param array $results  searchCorpusQuery() record-mode results
-     * @return array<array{type:string,id:int,title:string,reference:?string,company_id:?int,company_name:?string,created:?string,link:?string,snippet:string,matched:string[],internal:bool}>
+     * @return array<array{type:string,id:int,title:string,reference:?string,company_id:?int,company_name:?string,created:?string,link:?string,doc_kind:?string,snippet:string,matched:string[],internal:bool}>
      */
     public static function decorate(PDO $conn, array $results): array
     {
@@ -181,14 +186,29 @@ class GlobalSearchService
             [$table, $titleCol, $refCol, $hasTenant] = $src;
             $cols = "id, `$titleCol` AS title, created_datetime"
                   . ($refCol ? ", `$refCol` AS reference" : ", NULL AS reference")
-                  . ($hasTenant ? ", tenant_id" : ", NULL AS tenant_id");
+                  . ($hasTenant ? ", tenant_id" : ", NULL AS tenant_id")
+                  . ($type === 'document' ? ", kind" : ", NULL AS kind");
             $st = $conn->prepare("SELECT $cols FROM `$table` WHERE id IN (" . implode(',', array_fill(0, count($ids), '?')) . ")");
             $st->execute($ids);
             foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $row) $meta[$type][(int)$row['id']] = $row;
         }
 
+        // A NULL company is the Default company for tickets and the five record
+        // types (as their permission clause reads it), so it is named like any
+        // other. Knowledge NULL means "shared", and a document's company is its
+        // parents', so those stay unnamed.
+        $defaultTid = isMultiTenant($conn) ? getDefaultTenantId($conn) : null;
+        $companyOf = function (string $type, $tenantId) use ($defaultTid): ?int {
+            if ($tenantId !== null) return (int)$tenantId;
+            if ($defaultTid === null || in_array($type, [SEARCH_SOURCE_KB_ARTICLE, 'document'], true)) return null;
+            return (int)$defaultTid;
+        };
+
         $tenantNames = [];
-        foreach ($meta as $rows) foreach ($rows as $row) if ($row['tenant_id'] !== null) $tenantNames[(int)$row['tenant_id']] = null;
+        foreach ($meta as $type => $rows) foreach ($rows as $row) {
+            $tid = $companyOf($type, $row['tenant_id']);
+            if ($tid !== null) $tenantNames[$tid] = null;
+        }
         if ($tenantNames) {
             $ids = array_keys($tenantNames);
             $st = $conn->prepare("SELECT id, name FROM tenants WHERE id IN (" . implode(',', array_fill(0, count($ids), '?')) . ")");
@@ -203,7 +223,7 @@ class GlobalSearchService
             $row  = $meta[$type][$id] ?? null;
             if (!$row) continue;
             $best = $r['hits'][0] ?? [];
-            $tid  = $row['tenant_id'] !== null ? (int)$row['tenant_id'] : null;
+            $tid  = $companyOf($type, $row['tenant_id']);
             $out[] = [
                 'type'         => $type,
                 'id'           => $id,
@@ -213,6 +233,9 @@ class GlobalSearchService
                 'company_name' => $tid !== null ? ($tenantNames[$tid] ?? null) : null,
                 'created'      => $row['created_datetime'],
                 'link'         => self::link($type, $id),
+                // 'file', 'link' or 'files' for a document (a link is opened from
+                // the JSON download.php answers, never served), else null.
+                'doc_kind'     => $row['kind'] !== null ? (string)$row['kind'] : null,
                 'snippet'      => (string)($best['snippet'] ?? ''),
                 'matched'      => $r['matched'],
                 // An internal NOTE on a ticket. The corpus also marks staff-only

@@ -187,8 +187,12 @@
 
         var lead = p.lead ? '<div class="rp-lead">' + esc(p.lead) + '</div>' : '';
 
+        // A preview's url is relative to the app (entityLink(): 'tickets/?ticket_id=1'),
+        // not to this page: from /change-management/ it would open
+        // /change-management/tickets/... So it is resolved against ROOT.
+        var href = p.url && !/^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(p.url) ? ROOT + p.url : p.url;
         var open = p.url
-            ? '<a class="rp-open" href="' + esc(p.url) + '" target="_blank" rel="noopener">' +
+            ? '<a class="rp-open" href="' + esc(href) + '" target="_blank" rel="noopener">' +
               esc(rt('open', 'Open')) + '</a>'
             : '';
 

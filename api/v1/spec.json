@@ -42,6 +42,52 @@
             ]
         },
         {
+            "section": "Search",
+            "items": [
+                {
+                    "m": "GET",
+                    "p": "/search",
+                    "perm": "none",
+                    "s": "Search everything (Global Search)",
+                    "d": "Full-text search across tickets (subjects, messages, notes, attachment text), tasks, changes, problems, contracts, projects, knowledge articles and documents, in one query. Off (404) until an administrator switches Global Search on in System > Search. There is no permission of its own: each kind of record is included only if the key can read it (tickets.read, tasks.read, changes.read, problems.read, contracts.read, projects.read, knowledge.read, documents.read), internal notes only with ticket_notes.read, and only in the key's companies. Without exactly one in: the answer is data.groups - per group its total and its best three records. With exactly one in: it is a flat, ranked list (data.results, data.total, data.limit, data.offset, and data.next_offset - the offset of the next page, null on the last).",
+                    "params": [
+                        {
+                            "name": "q",
+                            "in": "query",
+                            "desc": "What to search for: words, \"exact phrases\", -excluded words, and optionally in:<group> (tickets, tasks, changes, problems, contracts, projects, knowledge, documents; repeatable), after:YYYY-MM-DD, before:YYYY-MM-DD (the record's created date, inclusive, UTC) and company:<name> (or company:\"Two Words\")",
+                            "req": true
+                        },
+                        {
+                            "name": "limit",
+                            "in": "query",
+                            "desc": "With exactly one in: - records per page (1-100, default 20)",
+                            "req": false
+                        },
+                        {
+                            "name": "offset",
+                            "in": "query",
+                            "desc": "With exactly one in: - records to skip (default 0)",
+                            "req": false
+                        }
+                    ],
+                    "section": "Search",
+                    "slug": "get-search",
+                    "extras": {
+                        "examples": [
+                            {
+                                "title": "Where does a word appear?",
+                                "note": "q=invoice - counts per group and the best three records of each."
+                            },
+                            {
+                                "title": "Tasks only, this year, one company",
+                                "note": "q=in:tasks after:2026-01-01 company:\"Acme Ltd\" invoice&limit=50"
+                            }
+                        ]
+                    }
+                }
+            ]
+        },
+        {
             "section": "Tickets",
             "items": [
                 {
@@ -18651,6 +18697,35 @@
         }
     ],
     "extras": {
+        "GET \/search": {
+            "examples": [
+                {
+                    "title": "Where does a word appear?",
+                    "note": "q=invoice - counts per group and the best three records of each."
+                },
+                {
+                    "title": "Tasks only, this year, one company",
+                    "note": "q=in:tasks after:2026-01-01 company:\"Acme Ltd\" invoice&limit=50"
+                }
+            ],
+            "errors": [
+                {
+                    "code": 400,
+                    "slug": "validation",
+                    "when": "q is empty or missing."
+                },
+                {
+                    "code": 403,
+                    "slug": "forbidden",
+                    "when": "The key cannot read any kind of record Global Search covers."
+                },
+                {
+                    "code": 404,
+                    "slug": "not_found",
+                    "when": "Global Search is switched off on this installation."
+                }
+            ]
+        },
         "GET \/domains\/{id}\/endpoints": {
             "examples": [
                 {

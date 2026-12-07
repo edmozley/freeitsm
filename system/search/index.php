@@ -126,6 +126,25 @@ if (!isset($_SESSION['analyst_id'])) {
         </div>
 
         <div class="srch-panel">
+            <h3 id="global"><?php echo htmlspecialchars(t('system.search.global.heading')); ?></h3>
+            <p class="srch-muted" style="margin:4px 0 12px"><?php echo htmlspecialchars(t('system.search.global.intro')); ?></p>
+            <label style="display:flex;align-items:center;gap:8px;font-size:var(--font-size-md, 13px)">
+                <input type="checkbox" id="gsEnabled" disabled>
+                <?php echo htmlspecialchars(t('system.search.global.enable')); ?>
+            </label>
+            <label style="display:flex;align-items:center;gap:8px;font-size:var(--font-size-md, 13px);margin-top:8px">
+                <input type="checkbox" id="gsHomeBox" disabled>
+                <?php echo htmlspecialchars(t('system.search.global.home_box')); ?>
+            </label>
+            <p class="srch-muted" style="margin:2px 0 0 24px"><?php echo htmlspecialchars(t('system.search.global.home_box_hint')); ?></p>
+            <div class="srch-note" id="gsRebuildFirst" style="display:none"><?php echo htmlspecialchars(t('system.search.global.rebuild_first')); ?></div>
+            <div style="margin-top:12px;display:flex;align-items:center;gap:12px">
+                <button class="btn btn-primary" id="gsSave" onclick="saveGlobalSearch()" disabled><?php echo htmlspecialchars(t('system.search.global.save')); ?></button>
+                <span class="srch-status" id="gsStatus" style="margin:0"></span>
+            </div>
+        </div>
+
+        <div class="srch-panel">
             <h3 id="index"><?php echo htmlspecialchars(t('system.search.index_heading')); ?></h3>
             <div id="statusBody" class="srch-muted"><?php echo htmlspecialchars(t('common.loading')); ?></div>
             <div class="srch-progress" id="progress"><span id="progressBar"></span></div>
@@ -162,6 +181,8 @@ if (!isset($_SESSION['analyst_id'])) {
             'rebuilding_records'  => t('system.search.rebuilding_records'),
             'rebuilding_final'    => t('system.search.rebuilding_final'),
             'rebuilt_records'     => t('system.search.rebuilt_records'),
+            'gs_saved'            => t('system.search.global.saved'),
+            'gs_failed'           => t('system.search.global.failed'),
         ], JSON_UNESCAPED_UNICODE); ?>;
 
         var ATT_LABEL = <?php echo json_encode([
@@ -361,6 +382,7 @@ if (!isset($_SESSION['analyst_id'])) {
                     .replace('{notes}', n(totals.notes))
                     .replace('{articles}', n(totals.articles))
                     + ' ' + T.rebuilt_records.replace('{records}', n(records));
+                await loadGlobalSearch();
                 await loadStatus();
             } catch (e) {
                 stat.textContent = T.failed;
@@ -369,7 +391,63 @@ if (!isset($_SESSION['analyst_id'])) {
             }
         }
 
+        // Global Search on/off. Off by default; switching it on before the first
+        // rebuild is allowed, with a note saying older records need one.
+        var gsIndexCurrent = false;
+        var gsLoaded = false;
+        function gsShowHint() {
+            var on = document.getElementById('gsEnabled').checked;
+            document.getElementById('gsRebuildFirst').style.display = (on && !gsIndexCurrent) ? 'block' : 'none';
+            // The home box tick does nothing while the search is off, so it can't be changed then (D7).
+            document.getElementById('gsHomeBox').disabled = !gsLoaded || !on;
+        }
+        async function loadGlobalSearch() {
+            try {
+                var r = await fetch('../../api/system/global_search_settings.php?action=get');
+                var d = await r.json();
+                if (!d.success) throw new Error(d.error || 'failed');
+                var box = document.getElementById('gsEnabled');
+                box.checked = !!d.enabled;
+                box.disabled = false;
+                document.getElementById('gsHomeBox').checked = !!d.home_box;
+                gsLoaded = true;
+                document.getElementById('gsSave').disabled = false;
+                gsIndexCurrent = !!d.index_current;
+                gsShowHint();
+            } catch (e) {
+                document.getElementById('gsStatus').textContent = T.gs_failed;
+            }
+        }
+        async function saveGlobalSearch() {
+            var st = document.getElementById('gsStatus');
+            var btn = document.getElementById('gsSave');
+            btn.disabled = true;
+            try {
+                var r = await fetch('../../api/system/global_search_settings.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        action: 'save',
+                        enabled: document.getElementById('gsEnabled').checked,
+                        home_box: document.getElementById('gsHomeBox').checked
+                    })
+                });
+                var d = await r.json();
+                if (!d.success) throw new Error(d.error || 'failed');
+                gsIndexCurrent = !!d.index_current;
+                document.getElementById('gsHomeBox').checked = !!d.home_box;
+                gsShowHint();
+                st.textContent = T.gs_saved;
+            } catch (e) {
+                st.textContent = T.gs_failed;
+            } finally {
+                btn.disabled = false;
+            }
+        }
+        document.getElementById('gsEnabled').addEventListener('change', gsShowHint);
+
         loadStatus();
+        loadGlobalSearch();
     </script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>

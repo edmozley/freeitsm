@@ -4,7 +4,11 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
 /**
  * Global Search: the rebuild indexes the new record types in resumable stages,
- * prunes rows whose record is gone, and records the index version.
+ * prunes rows whose record is gone, and records the index version; the System
+ * switch is administrators only.
+ *
+ * The HTTP checks need FREEITSM_TEST_URL (this install's address as seen from
+ * where the test runs, e.g. http://localhost inside the app container).
  *
  *   php tests/global-search-rebuild.php
  */
@@ -27,7 +31,7 @@ $rowCount = function (string $type, int $id) use ($conn): int {
 };
 
 $snap = [];
-foreach ([SEARCH_INDEX_VERSION_SETTING] as $k) {
+foreach ([GLOBAL_SEARCH_SETTING, SEARCH_INDEX_VERSION_SETTING] as $k) {
     $st = $conn->prepare("SELECT setting_value FROM system_settings WHERE setting_key = ?");
     $st->execute([$k]);
     $snap[$k] = $st->fetchColumn();
@@ -79,6 +83,33 @@ try {
     $legacy = searchRebuildSlice($conn, 'tickets', 0);
     check('old_client_since_ticket_id_still_works', array_key_exists('last_ticket_id', $legacy) && array_key_exists('tickets_remaining', $legacy), true);
 
+    echo "Switch over HTTP\n";
+    $base = rtrim((string)getenv('FREEITSM_TEST_URL'), '/');
+    if ($base === '') {
+        echo "  skip (set FREEITSM_TEST_URL)\n";
+    } else {
+        $admin = (int)$conn->query("SELECT MIN(id) FROM analysts WHERE is_admin = 1 AND is_active = 1")->fetchColumn();
+        $post = function (int $analystId, array $body) use ($base): array {
+            $sid = 'zzgs' . bin2hex(random_bytes(8)); $token = bin2hex(random_bytes(16));
+            $dir = rtrim((string)(ini_get('session.save_path') ?: sys_get_temp_dir()), '/\\');
+            file_put_contents("$dir/sess_$sid", 'analyst_id|i:' . $analystId . ';csrf_token|s:32:"' . $token . '";');
+            $ch = curl_init("$base/api/system/global_search_settings.php");
+            curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_POST => true, CURLOPT_POSTFIELDS => json_encode($body), CURLOPT_TIMEOUT => 30,
+                CURLOPT_HTTPHEADER => ['Content-Type: application/json', "Cookie: PHPSESSID=$sid", "X-CSRF-Token: $token"]]);
+            $out = (string)curl_exec($ch); @unlink("$dir/sess_$sid");
+            return json_decode($out, true) ?: ['raw' => substr($out, 0, 200)];
+        };
+        $conn->exec("DELETE FROM system_settings WHERE setting_key = '" . GLOBAL_SEARCH_SETTING . "'");
+        $r = $post($f['analyst']['full'], ['action' => 'save', 'enabled' => true]);
+        check('settings_save_requires_admin: a non-admin is refused', !empty($r['success']), false);
+        check('...and nothing changed', globalSearchEnabled($conn), false);
+        $r = $post($admin, ['action' => 'save', 'enabled' => true]);
+        check('POSITIVE CONTROL: an admin switches it on', [!empty($r['success']), globalSearchEnabled($conn)], [true, true]);
+        $r = $post($admin, ['action' => 'get']);
+        check('get reports the switch and the index', [$r['enabled'] ?? null, $r['index_current'] ?? null], [true, true]);
+        $post($admin, ['action' => 'save', 'enabled' => false]);
+        check('...and off again', globalSearchEnabled($conn), false);
+    }
 } finally {
     if ($f) gsFixturesDrop($conn, $f);
     foreach ($snap as $k => $v) {

@@ -265,7 +265,10 @@ function searchDocumentClause(PDO $conn, int $analystId, array $scope): array {
     try {
         require_once __DIR__ . '/documents_index.php';
         $companies = (isset($scope['tenant_ids']) && is_array($scope['tenant_ids'])) ? $scope['tenant_ids'] : null;
-        return documentSearchVisibilityClause($conn, $analystId, $scope['allowed_modules'] ?? null, 'sd', $companies);
+        // document_modules: the modules whose records a document may be found through,
+        // when they differ from the types searched (an API key: see searchScopeForApiKey()).
+        $modules = array_key_exists('document_modules', $scope) ? $scope['document_modules'] : ($scope['allowed_modules'] ?? null);
+        return documentSearchVisibilityClause($conn, $analystId, $modules, 'sd', $companies);
     } catch (Throwable) {
         return [SEARCH_NO_DOCUMENTS_CLAUSE, []];
     }
@@ -399,6 +402,13 @@ function searchScopeToSql(array $scope, string $alias = 'sd'): array {
     if (!empty($scope['source_types']) && is_array($scope['source_types'])) {
         $sql .= " AND $alias.source_type IN (" . implode(',', array_fill(0, count($scope['source_types']), '?')) . ")";
         foreach ($scope['source_types'] as $t) $params[] = (string)$t;
+    }
+    // Kinds of row this reader may not search at all, whatever the groups asked
+    // for (an MCP key below mcp.ticket_messages: no customer messages). Kept
+    // apart from source_types, which the service sets per group.
+    if (!empty($scope['exclude_source_types']) && is_array($scope['exclude_source_types'])) {
+        $sql .= " AND $alias.source_type NOT IN (" . implode(',', array_fill(0, count($scope['exclude_source_types']), '?')) . ")";
+        foreach ($scope['exclude_source_types'] as $t) $params[] = (string)$t;
     }
 
     // "Only things that belong to a ticket." Used by the search-inside-tickets

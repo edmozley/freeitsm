@@ -29,6 +29,11 @@
  *   Asset             tag, make and model, serial, who holds it, warranty
  *   Contract          number, supplier, renewal date
  *   Knowledge article title, and the opening lines
+ *
+ * Added for Global Search's results (design D8), and usable on any page:
+ *
+ *   Project           name, status, health, owner, dates, company
+ *   Document          name, type, size, what it is attached to, who uploaded it and when
  */
 
 require_once __DIR__ . '/functions.php';
@@ -45,6 +50,10 @@ const RECORD_PREVIEW_MODULES = [
     'contract'          => 'contracts',
     'knowledge_article' => 'knowledge',
     'domain'            => 'domains',
+    'project'           => 'projects',
+    // A document belongs to no one module: it is seen through the records it is
+    // attached to, each judged with its own module (recordPreviewDocument()).
+    'document'          => null,
 ];
 
 /**
@@ -56,12 +65,14 @@ const RECORD_PREVIEW_MODULES = [
  */
 function recordPreview(PDO $conn, int $analystId, string $type, int $id): ?array
 {
-    if ($id <= 0 || !isset(RECORD_PREVIEW_MODULES[$type])) {
+    if ($id <= 0 || !array_key_exists($type, RECORD_PREVIEW_MODULES)) {
         return null;
     }
     // The module gate first: somebody with no access to Assets should not learn
-    // anything about one, however they arrived at the link.
-    if (!analystCanAccessModule($conn, $analystId, RECORD_PREVIEW_MODULES[$type])) {
+    // anything about one, however they arrived at the link. A type with no module
+    // of its own (a document) is gated, per parent, by its own function.
+    $module = RECORD_PREVIEW_MODULES[$type];
+    if ($module !== null && !analystCanAccessModule($conn, $analystId, $module)) {
         return null;
     }
 
@@ -76,7 +87,10 @@ function recordPreview(PDO $conn, int $analystId, string $type, int $id): ?array
 
     $preview['type'] = $type;
     $preview['id']   = $id;
-    $preview['url']  = entityLink($type, $id);
+    // A type function may set its own url; false = no Open link at all.
+    $preview['url']  = array_key_exists('url', $preview)
+        ? ($preview['url'] === false ? null : $preview['url'])
+        : entityLink($type, $id);
     return $preview;
 }
 
@@ -457,5 +471,109 @@ function recordPreviewKnowledgeArticle(PDO $conn, int $analystId, int $id): ?arr
         'heading' => $r['title'],
         'lead'    => $lead,
         'fields'  => [],
+    ];
+}
+
+// ── Project (Global Search, D8) ─────────────────────────────────────────────
+// @param int $id  the projects id
+function recordPreviewProject(PDO $conn, int $analystId, int $id): ?array
+{
+    // 🔴 analystCanAccessProject(): members-only first, then the company - the
+    // same gate as opening the project, as the task preview uses analystCanAccessTask().
+    if (!analystCanAccessProject($conn, $analystId, $id)) {
+        return null;
+    }
+    require_once __DIR__ . '/projects/read.php';
+
+    $stmt = $conn->prepare(
+        "SELECT p.id, p.name, p.status, p.health, p.methodology, p.tailoring, p.start_date, p.target_end_date,
+                p.actual_end_date, a.full_name AS owner_name, tn.name AS company_name,
+                " . projectExceptionColumns($conn) . "
+           FROM projects p
+      LEFT JOIN analysts a ON a.id = p.owner_analyst_id
+      LEFT JOIN tenants tn ON tn.id = p.tenant_id
+          WHERE p.id = ?"
+    );
+    $stmt->execute([$id]);
+    $r = $stmt->fetch(PDO::FETCH_ASSOC);
+    if (!$r) return null;
+
+    // The health every other screen shows: worked out by projectDecorate() from
+    // the plan, unless someone set it by hand. A finished project has none.
+    $p = projectDecorate($r, projectTaskStats($conn, [$id])[$id] ?? [], projectHealthConfig($conn));
+    $health = $p['shown_health'];
+    $healthColour = ['green' => '#2e7d32', 'amber' => '#f9a825', 'red' => '#c62828'][$health] ?? null;
+    $end = $p['actual_end_date'] ?: $p['target_end_date'];
+
+    return [
+        'heading' => $p['code'] . ' ' . $p['name'],
+        'fields'  => rpFields([
+            rpField(t('common.preview.status'), t('projects.status.' . $p['status'])),
+            rpField(t('common.preview.health'), $health !== null ? t('projects.health.' . $health) : null, $healthColour),
+            rpField(t('common.preview.owner'),  $p['owner_name']),
+            rpField(t('common.preview.starts'), $p['start_date']),
+            rpField($p['actual_end_date'] ? t('common.preview.ended') : t('common.preview.target_end'), $end),
+            rpField(t('common.preview.company'), isMultiTenant($conn) ? $p['company_name'] : null),
+        ]),
+    ];
+}
+
+// ── Document (Global Search, D8) ────────────────────────────────────────────
+// @param int $id  the documents id
+function recordPreviewDocument(PDO $conn, int $analystId, int $id): ?array
+{
+    // 🔴 The download endpoint's own rule, documentCanView(): visible when at
+    // least one record it is attached to passes documentCanViewParent() for this
+    // analyst now - module, the record's own gate, in every company they can
+    // reach. A preview never shows a document the download would refuse.
+    require_once __DIR__ . '/documents.php';
+    require_once __DIR__ . '/uploads.php';
+    // THIS analyst's grants now - not analystAllowedModulesNow(), which reads the
+    // session and would judge a preview for someone else by the signed-in person.
+    $allowed = modulesWithoutSwitchedOff($conn, getAnalystAllowedModules($conn, $analystId));
+    if (!documentCanView($conn, $analystId, $allowed, $id)) {
+        return null;
+    }
+
+    $stmt = $conn->prepare(
+        "SELECT d.title, d.kind, d.original_name, d.mime_type, d.size_bytes, d.created_datetime,
+                a.full_name AS uploaded_by
+           FROM documents d
+      LEFT JOIN analysts a ON a.id = d.uploaded_by_id
+          WHERE d.id = ? AND d.deleted_datetime IS NULL"
+    );
+    $stmt->execute([$id]);
+    $r = $stmt->fetch(PDO::FETCH_ASSOC);
+    if (!$r) return null;
+
+    // Only the parents this analyst may see, by name - a hidden one is left out
+    // silently, as documentVisibleParents() explains.
+    $parents = array_map(
+        fn($l) => trim($l['label'] . ($l['name'] !== null && $l['name'] !== '' ? ': ' . $l['name'] : '')),
+        documentVisibleParents($conn, $analystId, $allowed, $id)
+    );
+    $type = match ((string)$r['kind']) {
+        DOCUMENT_KIND_LINK => t('common.documents.kind_link'),
+        'files'            => t('common.documents.kind_files'),
+        default            => $r['mime_type'] ?: null,
+    };
+    require_once __DIR__ . '/timezone.php';
+    $when = fmt_date($r['created_datetime']);   // stored in UTC; the reader's zone and date format
+    $uploaded = $r['uploaded_by']
+        ? t('common.preview.uploaded_value', ['name' => $r['uploaded_by'], 'date' => $when])
+        : $when;
+
+    return [
+        'heading' => $r['title'] !== '' ? $r['title'] : (string)$r['original_name'],
+        'fields'  => rpFields([
+            rpField(t('common.preview.type'),        $type),
+            rpField(t('common.preview.size'),        $r['size_bytes'] !== null ? uploadFormatBytes((int)$r['size_bytes']) : null),
+            rpField(t('common.preview.attached_to'), $parents ? implode(', ', $parents) : null),
+            rpField(t('common.preview.uploaded'),    $uploaded),
+        ]),
+        // "Open" follows the download endpoint, which authorises and logs the access.
+        // Not for a link document: the endpoint answers it with JSON (where it lives),
+        // not a page, so there is nothing for a plain link to open.
+        'url'     => $r['kind'] === DOCUMENT_KIND_LINK ? false : 'api/documents/download.php?id=' . $id,
     ];
 }

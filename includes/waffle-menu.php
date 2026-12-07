@@ -871,6 +871,59 @@ function renderSectionMemory(?bool $on = null): void {
     echo '<script src="' . BASE_URL . 'assets/js/section-memory.js?v=1"></script>' . "\n";
 }
 
+/**
+ * The ⌘/Ctrl-K command palette (#932): its stylesheet, globals and script. On
+ * every analyst page through renderWaffleMenuJS(), and on the home page, which
+ * has no waffle button but should still answer Ctrl-K.
+ *
+ * It gets BASE_URL plus the module list already filtered to what this analyst
+ * may see - the waffle panel's own rule (system is admin-only; every other
+ * module honours allowed_modules) - so the palette can never offer a
+ * destination the launcher wouldn't. In the analyst's own order (GH #187), so
+ * ⌘K then Enter goes to their first module.
+ *
+ * CP_GLOBAL_SEARCH says whether this analyst may use Global Search (switched on
+ * in System → Search, and a module it covers): the palette then ends its results
+ * with "See all results".
+ */
+function renderCommandPalette(): void {
+    // $modules is defined at this file's top level (global scope) when a header
+    // requires it; pull it in here since we're inside a function.
+    global $modules;
+    $cpModules = [];
+    if (isset($modules) && is_array($modules)) {
+        foreach (analystVisibleModules($modules) as $cpKey => $cpMod) {
+            $cpModules[] = [
+                'key'  => $cpKey,
+                'name' => $cpMod['name'],
+                'path' => $cpMod['path'],
+                'icon' => $cpMod['icon'],
+            ];
+        }
+    }
+    $gsOn = false;
+    try {
+        require_once __DIR__ . '/search/switch.php';   // the switch only, not the whole search
+        $gsOn = !empty($_SESSION['analyst_id']) && globalSearchAvailableFor(connectToDatabase(), (int)$_SESSION['analyst_id']);
+    } catch (Throwable) { /* no setting readable: the palette works as it always has */ }
+    ?>
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/command-palette.css?v=1">
+    <script>
+        window.CP_BASE = <?php echo json_encode(BASE_URL); ?>;
+        window.CP_MODULES = <?php echo json_encode($cpModules, JSON_UNESCAPED_SLASHES); ?>;
+        window.CP_GLOBAL_SEARCH = <?php echo $gsOn ? 'true' : 'false'; ?>;
+    </script>
+    <script src="<?php echo BASE_URL; ?>assets/js/command-palette.js?v=16"></script>
+    <?php
+    // The palette can return documents, and a document row offers an ⓘ that opens
+    // the "attached to" dialogue — which lives in the documents component. The
+    // palette is on every page, so the component has to be too. Emitted with
+    // BASE_URL (absolute), and documentsPanelAssets() is guarded per request, so
+    // a module page that also renders a panel does not load it twice.
+    require_once __DIR__ . '/documents_panel.php';
+    documentsPanelAssets(BASE_URL);
+}
+
 function renderWaffleMenuJS() {
     // Pre-fetch the analyst's toast notification preferences so toast.js
     // doesn't have to AJAX for them on every page. Keys mirror the
@@ -950,43 +1003,7 @@ function renderWaffleMenuJS() {
     <!-- Escape (always) and click-away (opt-in) for the draggable search panel,
          shared by the four modules that have one — see #144. -->
     <script src="<?php echo BASE_URL; ?>assets/js/search-panel-dismiss.js?v=1"></script>
-    <?php
-    // Command palette (#932). ⌘/Ctrl-K launcher on every analyst page. We hand
-    // it BASE_URL plus the module list already filtered to what this analyst may
-    // see — the same visibility rule the waffle panel applies above (system is
-    // admin-only; every other module honours allowed_modules) — so the palette
-    // can never offer a destination the launcher wouldn't.
-    // $modules is defined at this file's top level (global scope) when a header
-    // requires it; pull it in here since we're inside a function.
-    // In the analyst's own order (GH #187), so ⌘K then Enter goes to their first module.
-    global $modules;
-    $cpModules = [];
-    if (isset($modules) && is_array($modules)) {
-        foreach (analystVisibleModules($modules) as $cpKey => $cpMod) {
-            $cpModules[] = [
-                'key'  => $cpKey,
-                'name' => $cpMod['name'],
-                'path' => $cpMod['path'],
-                'icon' => $cpMod['icon'],
-            ];
-        }
-    }
-    ?>
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/command-palette.css?v=1">
-    <script>
-        window.CP_BASE = <?php echo json_encode(BASE_URL); ?>;
-        window.CP_MODULES = <?php echo json_encode($cpModules, JSON_UNESCAPED_SLASHES); ?>;
-    </script>
-    <script src="<?php echo BASE_URL; ?>assets/js/command-palette.js?v=13"></script>
-    <?php
-    // The palette can return documents, and a document row offers an ⓘ that opens
-    // the "attached to" dialogue — which lives in the documents component. The
-    // palette is on every page, so the component has to be too. Emitted with
-    // BASE_URL (absolute), and documentsPanelAssets() is guarded per request, so
-    // a module page that also renders a panel does not load it twice.
-    require_once __DIR__ . '/documents_panel.php';
-    documentsPanelAssets(BASE_URL);
-    ?>
+    <?php renderCommandPalette(); ?>
     <script>
     // Per-analyst toast preferences pushed from PHP — toast.js reads
     // these before falling back to localStorage / default.

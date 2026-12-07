@@ -259,6 +259,8 @@ return [
         'doc_details'   => 'Document details',
         'no_matches'    => 'No matches for “{q}”',
         'type_to_search' => 'Type to search',
+        'global_search'  => 'Search everything',       // Global Search, when switched on
+        'see_all'        => 'See all results for “{q}”',
 
         // The tag on a single result row.
         'type_ticket'    => 'Ticket',
@@ -1019,8 +1021,8 @@ return [
         'failed'               => 'That did not work.',
     ],
 
-    // At-a-glance previews of a linked record (#91). Shared, because seven
-    // modules render them.
+    // At-a-glance previews of a linked record (#91). Shared, because several
+    // modules and the Global Search results render them.
     'preview' => [
         'unavailable'        => 'That record cannot be shown here.',
         'status'             => 'Status',
@@ -1050,6 +1052,16 @@ return [
         'registrar'          => 'Registrar',
         'owner'              => 'Owner',
         'certificate'        => 'Certificate expires',
+        // Global Search's previews (project, document)
+        'health'             => 'Health',
+        'starts'             => 'Starts',
+        'target_end'         => 'Target end',
+        'ended'              => 'Ended',
+        'company'            => 'Company',
+        'size'               => 'Size',
+        'attached_to'        => 'Attached to',
+        'uploaded'           => 'Uploaded',
+        'uploaded_value'     => '{name}, {date}',
         'open'               => 'Open',
         'loading'            => 'Loading…',
         'aria'               => 'Preview this record',
