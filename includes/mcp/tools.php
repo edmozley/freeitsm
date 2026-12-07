@@ -310,6 +310,16 @@ function mcpTools(): array
             ], 'required' => ['ci']],
             'module' => 'cmdb', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolCiSummary',
         ],
+        // MCP expansion Wave 3 - Domains. DomainsService::expiringFor(): the register's company rule
+        // for a reader, and the card's "live" rule (alerts on, not Do not renew).
+        'expiring_soon' => [
+            'description' => 'Domain registrations and certificates (checked by Domains or recorded by hand) that end in the next N days, or ended in the last 30, soonest first - '
+                           . 'with the registrar or issuer, whether the domain auto-renews, and its owner. Use it for "which domains expire this month", "are any certificates about to run out".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'days' => ['type' => 'integer', 'description' => 'How far ahead (default 30, max 366).'],
+            ], 'required' => []],
+            'module' => 'domains', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolExpiringSoon',
+        ],
         'project_dates' => [
             'description' => 'Project dates coming up across every project - stage ends, milestones and target finishes in the next N days - and milestones already missed. Use it for "is any project doing something big this week".',
             'schema' => ['type' => 'object', 'properties' => ['days' => ['type' => 'integer', 'description' => 'How far ahead (default 14, max 90).']], 'required' => []],
@@ -1512,6 +1522,33 @@ function mcpToolCiSummary(PDO $conn, array $args, int $analystId, array $apiKey)
         $out[] = 'No relationships recorded' . ($o['hidden_relationships'] ? '' : '.');
     }
     if ($o['hidden_relationships']) $out[] = 'And ' . $o['hidden_relationships'] . ' relationship(s) with CIs in companies you cannot see.';
+    return implode("\n", $out);
+}
+
+/**
+ * MCP tool: domains and certificates ending soon (DomainsService::expiringFor).
+ *
+ * @param array $args  days (1-366, default 30) - untrusted
+ */
+function mcpToolExpiringSoon(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../services/domains.php';
+    $days = max(1, min(366, (int)($args['days'] ?? 30)));
+    $rows = DomainsService::expiringFor($conn, ['analyst_id' => $analystId, 'company_scope' => $apiKey['company_scope'] ?? null], $days);
+    $span = "the next $days day" . ($days === 1 ? '' : 's');
+    if (!$rows) return "No domain registration or certificate ends in $span (or ended in the last 30 days).";
+    $what = ['registration' => 'registration', 'certificate' => 'certificate', 'manual_certificate' => 'certificate (recorded by hand)'];
+    $out = [count($rows) . " ending in $span or recently ended:"];
+    foreach ($rows as $r) {
+        $when = $r['days_left'] < 0 ? 'ENDED ' . date('j M Y', strtotime($r['expires'])) . ' (' . -$r['days_left'] . ' days ago)'
+              : 'ends ' . date('j M Y', strtotime($r['expires'])) . ($r['days_left'] === 0 ? ' (today)' : ' (in ' . $r['days_left'] . ' days)');
+        $extra = array_filter([
+            $r['kind'] === 'registration' ? ($r['renewal_mode'] === 'auto' ? 'auto-renews - check the payment card' : ($r['renewal_mode'] === 'manual' ? 'renewed by hand' : 'renewal not known')) : null,
+            $r['detail'] ? ($r['kind'] === 'registration' ? 'registrar ' : ($r['kind'] === 'certificate' ? 'issuer ' : 'for ')) . $r['detail'] : null,
+            $r['owner'] ? 'owner ' . $r['owner'] : null,
+        ]);
+        $out[] = sprintf('- %s %s %s%s', $r['domain'], $what[$r['kind']], $when, $extra ? '; ' . implode('; ', $extra) : '');
+    }
     return implode("\n", $out);
 }
 

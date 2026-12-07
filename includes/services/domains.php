@@ -2094,4 +2094,57 @@ class DomainsService
             error_log('domains calendar sync: ' . $e->getMessage());
         }
     }
+
+    // ------------------------------------------------------------------
+    //  Reads for the AI tools (MCP expansion Wave 3 - expiring_soon).
+    // ------------------------------------------------------------------
+
+    /**
+     * Domain registrations and certificates (checked, or recorded by hand) ending within $days,
+     * or ended in the last 30 - soonest first. The register's company rule for a reader
+     * ['analyst_id', 'company_scope'] (readerCompanySql() - every company the analyst may see,
+     * narrowed by a key's, never widened; not the header's active company).
+     *
+     * Leaves out what Watchtower's Domains card and the expiry alerts leave out: a status whose
+     * alerts are off and "Do not renew"; registrations of internal domains and sub-domains
+     * (there is no registry to renew with). The auth code is never read.
+     *
+     * @param int $days  1-366
+     * @return array rows: kind (registration|certificate|manual_certificate), domain, expires,
+     *               days_left (negative once ended), detail (registrar / issuer / purpose),
+     *               renewal_mode (registrations), owner
+     */
+    public static function expiringFor(PDO $conn, array $reader, int $days = 30): array
+    {
+        require_once __DIR__ . '/../timezone.php';
+        $days = max(1, min(366, $days));
+        $today = naive_today_sql();
+        [$tSql, $tArgs] = readerCompanySql($conn, $reader, 'd.tenant_id');
+        $live = "(s.id IS NULL OR s.alerts_enabled = 1) AND d.renewal_mode <> 'do_not_renew'";
+        $window = fn(string $col) => "$col BETWEEN DATE_SUB({$today}, INTERVAL 30 DAY) AND DATE_ADD({$today}, INTERVAL $days DAY)";
+        $pub = domainScopeReady($conn) ? " AND d.scope <> 'internal'" : '';
+        $name = "COALESCE(d.display_name, d.domain_name)";
+        $parts = [
+            "SELECT 'registration' AS kind, $name AS domain, d.expiry_date AS expires, d.registrar_name AS detail, d.renewal_mode, a.full_name AS owner
+               FROM domains d LEFT JOIN domain_statuses s ON s.id = d.status_id LEFT JOIN analysts a ON a.id = d.owner_analyst_id
+              WHERE $live$pub AND d.parent_domain_id IS NULL AND " . $window('d.expiry_date') . $tSql,
+            "SELECT 'certificate', $name, d.ssl_expiry_date, d.ssl_issuer, NULL, a.full_name
+               FROM domains d LEFT JOIN domain_statuses s ON s.id = d.status_id LEFT JOIN analysts a ON a.id = d.owner_analyst_id
+              WHERE $live AND " . $window('d.ssl_expiry_date') . $tSql,
+        ];
+        $args = array_merge($tArgs, $tArgs);
+        if (domainManualCertsReady($conn)) {
+            $parts[] = "SELECT 'manual_certificate', $name, mc.expiry_date, mc.purpose, NULL, a.full_name
+                          FROM domain_manual_certificates mc JOIN domains d ON d.id = mc.domain_id
+                          LEFT JOIN domain_statuses s ON s.id = d.status_id LEFT JOIN analysts a ON a.id = d.owner_analyst_id
+                         WHERE $live AND " . $window('mc.expiry_date') . $tSql;
+            $args = array_merge($args, $tArgs);
+        }
+        $st = $conn->prepare('SELECT * FROM (' . implode(' UNION ALL ', $parts) . ') x ORDER BY expires, domain LIMIT 100');
+        $st->execute($args);
+        $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+        $now = new DateTimeImmutable(date('Y-m-d'));
+        foreach ($rows as &$r) $r['days_left'] = (int)$now->diff(new DateTimeImmutable($r['expires']))->format('%r%a');
+        return $rows;
+    }
 }
