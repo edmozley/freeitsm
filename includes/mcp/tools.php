@@ -320,6 +320,16 @@ function mcpTools(): array
             ], 'required' => []],
             'module' => 'domains', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolExpiringSoon',
         ],
+        // MCP expansion Wave 3 - Watchtower. wtAlertsNow(): the browser extension's own cards, red and
+        // amber lines only. NOT company_safe: Watchtower counts by the analyst's companies.
+        'alerts_now' => [
+            'description' => 'What is red or amber on Watchtower right now - urgent tickets, unapproved changes, failed morning checks, services down, overdue tasks, expiring contracts, domains, warranties and the like - red first. '
+                           . 'Use it for "is anything on fire", "what needs my attention this morning". Optionally only your own work or your team\'s.',
+            'schema' => ['type' => 'object', 'properties' => [
+                'whose' => ['type' => 'string', 'enum' => ['all', 'mine', 'team'], 'description' => 'all (default), mine, or team - Watchtower\'s own switch.'],
+            ], 'required' => []],
+            'module' => 'watchtower', 'company_safe' => false, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolAlertsNow',
+        ],
         'project_dates' => [
             'description' => 'Project dates coming up across every project - stage ends, milestones and target finishes in the next N days - and milestones already missed. Use it for "is any project doing something big this week".',
             'schema' => ['type' => 'object', 'properties' => ['days' => ['type' => 'integer', 'description' => 'How far ahead (default 14, max 90).']], 'required' => []],
@@ -1549,6 +1559,22 @@ function mcpToolExpiringSoon(PDO $conn, array $args, int $analystId, array $apiK
         ]);
         $out[] = sprintf('- %s %s %s%s', $r['domain'], $what[$r['kind']], $when, $extra ? '; ' . implode('; ', $extra) : '');
     }
+    return implode("\n", $out);
+}
+
+/**
+ * MCP tool: Watchtower's red and amber lines now (wtAlertsNow).
+ *
+ * @param array $args  whose (all|mine|team) - untrusted
+ */
+function mcpToolAlertsNow(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../watchtower_extension_cards.php';
+    $whose = in_array($args['whose'] ?? '', ['mine', 'team'], true) ? $args['whose'] : 'all';
+    $rows = wtAlertsNow($conn, $analystId, $whose);
+    if (!$rows) return 'Nothing is red or amber on Watchtower' . ($whose === 'all' ? '' : " for $whose") . ' right now.';
+    $out = [count($rows) . ' thing(s) red or amber on Watchtower' . ($whose === 'all' ? '' : " ($whose)") . ':'];
+    foreach ($rows as $r) $out[] = '- ' . strtoupper($r['tone']) . ' ' . $r['card'] . ': ' . $r['text'];
     return implode("\n", $out);
 }
 

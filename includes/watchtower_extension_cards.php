@@ -313,3 +313,33 @@ function wtExtWorkflows(?array $wf): ?array
     }
     return ['title' => t('watchtower.cards.workflows'), 'link' => 'workflow/', 'dot' => $dot, 'metrics' => [], 'lines' => $l];
 }
+
+/**
+ * What is red or amber on Watchtower now, for one analyst - the AI tool alerts_now (MCP
+ * expansion Wave 3). The same cards the browser extension shows (wtExtCards() over
+ * getWatchtowerData()), so the AI and the screen cannot disagree; only their red and amber
+ * lines are kept, red first.
+ *
+ * TRAP: Watchtower's counts follow the ANALYST - their active company, as the header's switcher
+ * last left it (wtCompanyClause() -> ticketTenantFilter()), and their departments - not an API
+ * key's narrower list. So alerts_now is not company_safe and is never offered to a key limited
+ * to some companies: it answers what the analyst's own Watchtower page shows.
+ *
+ * @param string $scope  mine | team | all (Watchtower's own switch)
+ * @return array rows: card (its title), text, tone (red|amber)
+ */
+function wtAlertsNow(PDO $conn, int $analystId, string $scope = 'all'): array
+{
+    require_once __DIR__ . '/watchtower_queries.php';
+    require_once __DIR__ . '/watchtower_settings.php';
+    if (!wtScopeIsValid($scope)) $scope = WT_SCOPE_ALL;
+    $cards = wtExtCards($conn, getWatchtowerData($conn, $analystId, $scope), $scope, $analystId);
+    $out = [];
+    foreach ($cards as $c) {
+        foreach ($c['lines'] ?? [] as $l) {
+            if (in_array($l['tone'], ['red', 'amber'], true)) $out[] = ['card' => $c['title'], 'text' => $l['text'], 'tone' => $l['tone']];
+        }
+    }
+    usort($out, fn($a, $b) => ($a['tone'] === 'red' ? 0 : 1) <=> ($b['tone'] === 'red' ? 0 : 1));
+    return $out;
+}
