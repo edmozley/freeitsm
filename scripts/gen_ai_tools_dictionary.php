@@ -48,14 +48,16 @@ $what = function (string $d): string {
     return str_replace('|', '\\|', $d);
 };
 /** Module key to a readable name. */
-$modName = fn(string $k) => ['cmdb' => 'CMDB', 'lms' => 'LMS'][$k] ?? ucwords(str_replace('-', ' ', $k));
+$modName = fn(string $k) => ['cmdb' => 'CMDB', 'lms' => 'LMS', 'other' => 'Other (several modules)'][$k] ?? ucwords(str_replace('-', ' ', $k));
 /** A Warbot tool's module: its own key, else the shared map, else search_chat is the War Room's. */
 $warbotModule = fn(string $name, array $t) => $t['module'] ?? ($roomMap[$name][0] ?? ($shared[$name]['module'] ?? ($name === 'search_chat' ? 'war-room' : '-')));
 
 // ---- per module counts --------------------------------------------------------
 $byModule = [];
 foreach (array_keys($modules) as $m) $byModule[$m] = ['shared' => [], 'room' => [], 'assistant' => []];
-foreach ($shared as $name => $t) $byModule[$t['module'] ?? '-']['shared'][] = $name;
+// A tool that spans modules (global_search: 'module' => null) goes under 'other'.
+$byModule['other'] = ['shared' => [], 'room' => [], 'assistant' => []];
+foreach ($shared as $name => $t) $byModule[$t['module'] ?? 'other']['shared'][] = $name;
 foreach ($warbot as $name => $t) $byModule[$warbotModule($name, $t)]['room'][] = $name;
 foreach ($projects as $t) $byModule['projects']['assistant'][] = $t['name'];
 foreach ($cmdb as $t)     $byModule['cmdb']['assistant'][] = $t['name'];
@@ -88,6 +90,7 @@ $o[] = '';
 $o[] = '| Module | Shared tools | Room-safe | Assistant-only | |';
 $o[] = '|---|---|---|---|---|';
 $rows = $byModule;
+unset($rows['other']);   // not a module: its tools are listed under Shared tools
 uksort($rows, function ($a, $b) use ($rows) {
     $ca = count($rows[$a]['shared']); $cb = count($rows[$b]['shared']);
     return $ca === $cb ? strcmp($a, $b) : $ca <=> $cb;
@@ -109,7 +112,7 @@ $o[] = '';
 $o[] = 'Each is offered only to a caller with access to its module. **Per company** = scoped to the companies the caller can reach; **install-wide** = the same for everyone (a rota, the services list). **Key tick** = the API key needs that tick as well. **Sensitive** = it starts off for Talk and Warbot until allowed on [System -> AI tools](AI-Tools-Settings).';
 $o[] = '';
 $grouped = [];
-foreach ($shared as $name => $t) $grouped[$t['module'] ?? '-'][$name] = $t;
+foreach ($shared as $name => $t) $grouped[$t['module'] ?? 'other'][$name] = $t;
 ksort($grouped);
 foreach ($grouped as $m => $tools) {
     $o[] = '### ' . $modName($m);
