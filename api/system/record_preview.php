@@ -17,8 +17,10 @@ session_start(['read_and_close' => true]);
 require_once '../../config.php';
 require_once '../../includes/functions.php';
 require_once '../../includes/i18n.php';
+require_once '../../includes/timezone.php';
 require_once '../../includes/record_preview.php';
 I18n::initFromSession();
+Tz::init();   // a document preview shows when it was uploaded, in the reader's time zone
 
 header('Content-Type: application/json');
 

@@ -211,13 +211,22 @@
         noticesEl.innerHTML = out.map(function (m) { return '<div class="gs-notice">' + esc(m) + '</div>'; }).join('');
     }
 
+    // A result's type as the preview endpoint names it (includes/record_preview.php).
+    var PREVIEW_TYPE = { kb_article: 'knowledge_article' };
+
+    /** The ⓘ preview badge (D8), or nothing when the page has no previews loaded. */
+    function previewBadge(r) {
+        if (!window.FreeITSMPreview || !r.type || !r.id) return '';
+        return ' ' + window.FreeITSMPreview.badge(PREVIEW_TYPE[r.type] || r.type, r.id);
+    }
+
     function row(r, terms) {
         var meta = [];
         if (!(current.data && current.data.single_company) && r.company_name) meta.push('<span class="gs-company">' + esc(r.company_name) + '</span>');
         var title = (r.reference ? '<span class="gs-ref">' + esc(r.reference) + '</span> ' : '') + highlight(r.title, terms);
         var link = r.link ? '<a class="gs-title" href="' + esc(BASE + r.link) + '">' + title + '</a>' : '<span class="gs-title">' + title + '</span>';
         return '<li class="gs-row">'
-            + '<div class="gs-row-head">' + meta.join('') + link
+            + '<div class="gs-row-head">' + meta.join('') + link + previewBadge(r)
             + (r.internal ? ' <span class="gs-badge">' + esc(T('internal_note')) + '</span>' : '') + '</div>'
             + (r.snippet ? '<div class="gs-snippet">' + highlight(r.snippet, terms) + '</div>' : '')
             + (r.created ? '<div class="gs-meta">' + esc(T('created', { date: fmt(r.created) })) + '</div>' : '')

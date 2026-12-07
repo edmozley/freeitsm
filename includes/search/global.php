@@ -14,33 +14,52 @@ require_once __DIR__ . '/../tenancy.php';
 
 /** system_settings key of the on/off switch. Unset means off (upgrades change nothing). */
 const GLOBAL_SEARCH_SETTING = 'global_search_enabled';
+/** system_settings key of "Show a search box on the home page" (D7). Unset means off. */
+const GLOBAL_SEARCH_HOME_BOX_SETTING = 'global_search_home_box';
 /** system_settings key recording which corpus shape the last full rebuild wrote. */
 const SEARCH_INDEX_VERSION_SETTING = 'search_index_version';
 /** 2 = the corpus holds tasks, changes, problems, contracts and projects too. */
 const SEARCH_INDEX_VERSION = 2;
 
-/** Is Global Search switched on for this install? Off unless an administrator turned it on. */
-function globalSearchEnabled(PDO $conn): bool
+/**
+ * One system_settings value, or null when it is unset or cannot be read. Every
+ * Global Search setting reads "unset = off", so a read that fails is off too:
+ * the feature stays hidden rather than appearing half-configured.
+ *
+ * @param string $key  the setting_key
+ */
+function globalSearchSettingGet(PDO $conn, string $key): ?string
 {
     try {
         $st = $conn->prepare("SELECT setting_value FROM system_settings WHERE setting_key = ?");
-        $st->execute([GLOBAL_SEARCH_SETTING]);
-        return (string)$st->fetchColumn() === '1';
+        $st->execute([$key]);
+        $v = $st->fetchColumn();
+        return $v === false ? null : (string)$v;
     } catch (Throwable) {
-        return false;
+        return null;
     }
+}
+
+/** Is Global Search switched on for this install? Off unless an administrator turned it on. */
+function globalSearchEnabled(PDO $conn): bool
+{
+    return globalSearchSettingGet($conn, GLOBAL_SEARCH_SETTING) === '1';
+}
+
+/**
+ * Does the home page show the search box (D7)? Only while Global Search is on,
+ * and only once an administrator has ticked it: the tick does nothing while the
+ * search is off, so switching the search off hides the box without forgetting it.
+ */
+function globalSearchHomeBox(PDO $conn): bool
+{
+    return globalSearchEnabled($conn) && globalSearchSettingGet($conn, GLOBAL_SEARCH_HOME_BOX_SETTING) === '1';
 }
 
 /** Has a full rebuild indexed the record types Global Search needs? */
 function searchIndexCurrent(PDO $conn): bool
 {
-    try {
-        $st = $conn->prepare("SELECT setting_value FROM system_settings WHERE setting_key = ?");
-        $st->execute([SEARCH_INDEX_VERSION_SETTING]);
-        return (int)$st->fetchColumn() >= SEARCH_INDEX_VERSION;
-    } catch (Throwable) {
-        return false;
-    }
+    return (int)globalSearchSettingGet($conn, SEARCH_INDEX_VERSION_SETTING) >= SEARCH_INDEX_VERSION;
 }
 
 /**
@@ -114,9 +133,11 @@ function searchApiModuleResources(): array
  * The scope for a REST API key: never wider than the key, nor than its analyst.
  *
  * Modules = the analyst's grants now ∩ the modules whose resource the key may
- * read. Companies = the key's effective company scope (apiEffectiveCompanyScope
- * already narrowed it to the analyst's): null means every company, which on a
- * multi-company install becomes an explicit list. Internal notes only with
+ * read. Companies = readerCompanyScope() of the key's analyst and the key's own
+ * list: never more than either (null means every company, which on a
+ * multi-company install becomes an explicit list). Built through
+ * searchScopeForAnalyst(), so it carries record_clause (R2) and is cut to the
+ * analyst's companies once more there (R1). Internal notes only with
  * ticket_notes:read; documents only with documents:read.
  *
  * The MCP server passes $byKeyPermissions = false: an MCP key carries mcp.read,
@@ -147,18 +168,21 @@ function searchScopeForApiKey(PDO $conn, array $apiKey, bool $byKeyPermissions =
         'exclude_internal_notes' => !$can('ticket_notes'),   // internal notes need ticket_notes.read
         'allowed_modules'  => array_values(array_unique($modules)),
     ];
-    $scope = $apiKey['company_scope'] ?? null;
+    $keyScope = $apiKey['company_scope'] ?? null;
     if (!isMultiTenant($conn)) {
         $overrides['tenant_ids'] = null;
         $overrides['include_default'] = true;
     } else {
-        if ($scope === null) {
-            $ids = array_map('intval', $conn->query("SELECT id FROM tenants")->fetchAll(PDO::FETCH_COLUMN));
-        } elseif (is_array($scope)) {
-            $ids = array_values(array_unique(array_map('intval', $scope)));
-        } else {
+        // readerCompanyScope(): the one "narrow, never widen" rule REST and the
+        // services share - the key's list cut back to its analyst's companies
+        // (searchScopeForAnalyst() cuts again, R1). null = every company.
+        if ($keyScope !== null && !is_array($keyScope)) {
             $ids = [];   // anything else: no company. Fail closed.
+        } else {
+            $ids = readerCompanyScope($conn, $analystId, $keyScope)
+                ?? array_map('intval', $conn->query("SELECT id FROM tenants")->fetchAll(PDO::FETCH_COLUMN));
         }
+        $ids = array_values(array_unique(array_map('intval', $ids)));
         $overrides['tenant_ids'] = $ids;
         $overrides['include_default'] = in_array(getDefaultTenantId($conn), $ids, true);
     }

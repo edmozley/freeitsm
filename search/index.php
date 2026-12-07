@@ -50,6 +50,7 @@ $pickerData = globalSearchPickerData($conn, (int)$_SESSION['analyst_id']);
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/theme.css?v=29">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/inbox.css?v=97">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/global-search.css?v=2">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/record-preview.css?v=1">
     <style>
         /* A neutral accent: Global Search belongs to no one module. */
         body { --accent: var(--gs-accent, #455a64); --accent-hover: var(--gs-accent-hover, #37474f); --on-accent: var(--gs-on-accent, #fff); }
@@ -82,8 +83,9 @@ $pickerData = globalSearchPickerData($conn, (int)$_SESSION['analyst_id']);
         window.GS_BASE = <?php echo json_encode(BASE_URL); ?>;
         window.GS_DATA = <?php echo json_encode($pickerData, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;
     </script>
+    <script src="<?php echo BASE_URL; ?>assets/js/record-preview.js?v=2"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/search-box.js?v=2"></script>
-    <script src="<?php echo BASE_URL; ?>assets/js/global-search.js?v=3"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/global-search.js?v=4"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=87"></script>
 </body>
 </html>

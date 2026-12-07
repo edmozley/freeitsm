@@ -1155,8 +1155,10 @@ return [
         'rebuilt_records'     => 'Also indexed {records} tasks, changes, problems, contracts and projects.',
         'global' => [
             'heading'       => 'Global Search',
-            'intro'         => 'One search across tickets, tasks, changes, problems, contracts, projects, knowledge and documents, from a box on the home page and from Ctrl-K. Off until you switch it on.',
+            'intro'         => 'One search across tickets, tasks, changes, problems, contracts, projects, knowledge and documents, opened from the last row of Ctrl-K and, if you tick it, a box on the home page. Off until you switch it on.',
             'enable'        => 'Switch on Global Search for every analyst',
+            'home_box'      => 'Show a search box on the home page',
+            'home_box_hint' => 'Only while Global Search is on. Ctrl-K works on the home page either way.',
             'save'          => 'Save',
             'saved'         => 'Saved.',
             'rebuild_first' => 'Rebuild the index once (below) so that tasks, changes, problems, contracts and projects created before this version can be found.',

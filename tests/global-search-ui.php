@@ -4,8 +4,8 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
 /**
  * Global Search in the browser: the results endpoint and page, the home-page
- * box and the Ctrl-K row - all absent until an administrator switches Global
- * Search on.
+ * box (its own tick, D7) and the Ctrl-K row - all absent until an administrator
+ * switches Global Search on - and the preview badges on the results page (D8).
  *
  * Over real HTTP with a session written for the call (run as www-data so the
  * web server can read it). Needs FREEITSM_TEST_URL, e.g. http://localhost
@@ -31,21 +31,30 @@ if ($base === '') { echo "SKIPPED: set FREEITSM_TEST_URL to this install's addre
 
 $W = 'zzgsui';
 $f = [];
-$snap = $conn->query("SELECT setting_value FROM system_settings WHERE setting_key = '" . GLOBAL_SEARCH_SETTING . "'")->fetchColumn();
+$snaps = [];
+foreach ([GLOBAL_SEARCH_SETTING, GLOBAL_SEARCH_HOME_BOX_SETTING] as $k) {
+    $snaps[$k] = globalSearchSettingGet($conn, $k);
+}
 $sessions = [];
+$adminId = 0;
 try {
     $f = gsFixtures($conn, $W);
     $analyst = $f['analyst']['full'];
 
-    /** GET a page as this analyst; returns [status, body, Location]. */
-    $get = function (string $path, int $analystId) use ($base, &$sessions): array {
+    /** GET a page as this analyst - or POST JSON to it; returns [status, body, Location]. */
+    $get = function (string $path, int $analystId, ?array $post = null) use ($base, &$sessions): array {
         $sid = 'zzgs' . bin2hex(random_bytes(8));
         $dir = rtrim((string)(ini_get('session.save_path') ?: sys_get_temp_dir()), '/\\');
         file_put_contents("$dir/sess_$sid", 'analyst_id|i:' . $analystId . ';analyst_name|s:4:"ZZgs";csrf_token|s:4:"zzgs";');
         $sessions[] = "$dir/sess_$sid";
         $ch = curl_init("$base/$path");
+        $headers = ["Cookie: PHPSESSID=$sid"];
+        if ($post !== null) {
+            $headers = array_merge($headers, ['Content-Type: application/json', 'X-CSRF-Token: zzgs', 'Sec-Fetch-Site: same-origin']);
+            curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => json_encode($post)]);
+        }
         curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30, CURLOPT_HEADER => true,
-            CURLOPT_HTTPHEADER => ["Cookie: PHPSESSID=$sid"]]);
+            CURLOPT_HTTPHEADER => $headers]);
         $raw = (string)curl_exec($ch);
         $hs  = (int)curl_getinfo($ch, CURLINFO_HEADER_SIZE);
         $head = substr($raw, 0, $hs);
@@ -54,6 +63,8 @@ try {
     };
     $off = fn() => $conn->exec("DELETE FROM system_settings WHERE setting_key = '" . GLOBAL_SEARCH_SETTING . "'");
     $on  = fn() => globalSearchSettingPut($conn, GLOBAL_SEARCH_SETTING, '1');
+    $box = fn(bool $v) => globalSearchSettingPut($conn, GLOBAL_SEARCH_HOME_BOX_SETTING, $v ? '1' : '0');
+    $conn->exec("DELETE FROM system_settings WHERE setting_key = '" . GLOBAL_SEARCH_HOME_BOX_SETTING . "'");
 
     echo "Switched off\n";
     $off();
@@ -89,20 +100,59 @@ try {
         check('picker_data_single_company', [$pd['companies'], $pd['multi_company']], [[], false]);
     }
 
-    echo "Home page\n";
+    echo "Preview badges (D8)\n";
+    [, $body] = $get('search/?q=' . $W, $analyst);
+    check('results_page_loads_the_previews', [str_contains($body, 'record-preview.js?v='), str_contains($body, 'record-preview.css?v=')], [true, true]);
+    $js = (string)file_get_contents(__DIR__ . '/../assets/js/global-search.js');
+    check('...and each row asks for a badge', str_contains($js, 'FreeITSMPreview.badge('), true);
+    check('...naming an article as the preview names it', str_contains($js, "kb_article: 'knowledge_article'"), true);
+
+    echo "Home page: the box has its own tick (D7)\n";
     $off();
+    $box(false);
     [, $body] = $get('index.php', $analyst);
     check('landing_box_absent_when_off', str_contains($body, 'id="gs-landing"'), false);
     check('...and no picker data on the page', str_contains($body, 'window.GS_DATA'), false);
-    $on();
+    check('...and no palette', str_contains($body, 'command-palette.js?v='), false);
+    $box(true);
     [, $body] = $get('index.php', $analyst);
-    check('landing_box_present_when_on', str_contains($body, 'id="gs-landing"'), true);
+    check('home_box_ticked_but_search_off_shows_nothing', [str_contains($body, 'id="gs-landing"'), str_contains($body, 'command-palette.js?v=')], [false, false]);
+    $on();
+    $conn->exec("DELETE FROM system_settings WHERE setting_key = '" . GLOBAL_SEARCH_HOME_BOX_SETTING . "'");
+    [, $body] = $get('index.php', $analyst);
+    check('home_box_unset_means_no_box', str_contains($body, 'id="gs-landing"'), false);
+    check('...but Ctrl-K works on the home page', str_contains($body, 'command-palette.js?v='), true);
+    $box(false);
+    [, $body] = $get('index.php', $analyst);
+    check('home_box_off_means_no_box', [str_contains($body, 'id="gs-landing"'), str_contains($body, 'window.GS_DATA')], [false, false]);
+    $box(true);
+    [, $body] = $get('index.php', $analyst);
+    check('landing_box_present_when_on_and_ticked', str_contains($body, 'id="gs-landing"'), true);
     check('...with the pickers loaded', str_contains($body, 'search-box.js?v='), true);
     if (!isMultiTenant($conn)) {
         check('landing_has_no_company_data_single_company', str_contains($body, '"multi_company":false'), true);
     } else {
         echo "  skip landing_has_no_company_data_single_company (multi-company install)\n";
     }
+
+    echo "System -> Search saves the tick only while the search is on\n";
+    // An administrator of its own (the shared fixtures make none), removed in finally.
+    $conn->prepare("INSERT INTO analysts (username, password_hash, full_name, email, is_active, is_admin, can_access_all_modules, can_access_all_tenants)
+                    VALUES (?, '!', 'ZZgs admin', ?, 1, 1, 1, 1)")
+         ->execute([$W . 'admin' . bin2hex(random_bytes(3)), $W . 'admin@example.invalid']);
+    $admin = $adminId = (int)$conn->lastInsertId();
+    [, $body] = $get('api/system/global_search_settings.php', $admin, ['action' => 'save', 'enabled' => false, 'home_box' => false]);
+    $d = json_decode($body, true) ?: [];
+    check('saving_with_search_off_keeps_the_tick', [$d['success'] ?? null, $d['enabled'] ?? null, $d['home_box'] ?? null], [true, false, true]);
+    [, $body] = $get('api/system/global_search_settings.php', $admin, ['action' => 'save', 'enabled' => true, 'home_box' => false]);
+    $d = json_decode($body, true) ?: [];
+    check('...and changes it while on', [$d['enabled'] ?? null, $d['home_box'] ?? null], [true, false]);
+    [, $body] = $get('api/system/global_search_settings.php', $admin, ['action' => 'save', 'enabled' => true, 'home_box' => true]);
+    check('...both ways', (json_decode($body, true) ?: [])['home_box'] ?? null, true);
+    [, $body] = $get('api/system/global_search_settings.php', $f['analyst']['onlyA'], ['action' => 'save', 'enabled' => true, 'home_box' => false]);
+    check('a non-administrator cannot change it', globalSearchSettingGet($conn, GLOBAL_SEARCH_HOME_BOX_SETTING), '1');
+    [, $body] = $get('api/system/global_search_settings.php?action=save&enabled=0', $admin);
+    check('a GET never saves', globalSearchEnabled($conn), true);
 
     echo "Ctrl-K\n";
     $off();
@@ -142,9 +192,12 @@ try {
     }
 } finally {
     foreach ($sessions as $s) @unlink($s);
+    if (!empty($adminId)) $conn->prepare("DELETE FROM analysts WHERE id = ? AND full_name = 'ZZgs admin'")->execute([$adminId]);
     if ($f) gsFixturesDrop($conn, $f);
-    $conn->exec("DELETE FROM system_settings WHERE setting_key = '" . GLOBAL_SEARCH_SETTING . "'");
-    if ($snap !== false) globalSearchSettingPut($conn, GLOBAL_SEARCH_SETTING, (string)$snap);
+    foreach ($snaps as $k => $v) {
+        $conn->prepare("DELETE FROM system_settings WHERE setting_key = ?")->execute([$k]);
+        if ($v !== null) globalSearchSettingPut($conn, $k, $v);
+    }
 }
 
 echo "\n$pass passed, $fail failed\n";

@@ -95,7 +95,9 @@ function mcpTools(): array
                 'query' => ['type' => 'string', 'description' => 'Words to find; may include in:tasks, after:2026-01-01, company:"Acme Ltd", "exact phrase", -excluded.'],
                 'limit' => ['type' => 'integer', 'description' => 'With one in: group, how many records (default 20, max 100).'],
             ], 'required' => ['query']],
-            'module' => null, 'company_safe' => true, 'capability' => null, 'handler' => 'mcpToolGlobalSearch',
+            // Not 'sensitive': it answers with references, titles, companies and links
+            // (no snippets, no record text), as list_projects and my_tickets do.
+            'module' => null, 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolGlobalSearch',
             'available' => function (PDO $conn, array $apiKey): bool {
                 require_once __DIR__ . '/../search/global.php';
                 return globalSearchEnabled($conn) && (bool)searchAllowedGroups(searchScopeForApiKey($conn, $apiKey, false));

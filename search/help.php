@@ -118,6 +118,7 @@ $sections = ['overview' => 'What it searches', 'keywords' => 'Narrowing a search
                     </div>
                     <p>Each group shows its best three records and how many there are; <strong>See all</strong> opens the full list for that module, twenty at a time (<strong>More</strong> loads the next twenty). The chips above the results do the same, and also show and remove any date<?php if ($multi): ?> or company<?php endif; ?> filter.</p>
                     <p>A ticket appears once, however many of its messages matched. The highlighted words are what was searched for; a match marked <strong>Internal note</strong> was found in a note your requesters cannot see.</p>
+                    <p>The <strong>ⓘ</strong> beside a result shows a short preview - for a ticket its status and who it is with, for a project its status, health and owner, for a document its type, size and the records it is attached to - without leaving the page. It shows only what opening the record would.</p>
                     <div class="help-note">The address of the page holds the whole search, so you can bookmark it, send it to a colleague, or use Back to return to the previous search.</div>
                 </div>
 
@@ -126,7 +127,7 @@ $sections = ['overview' => 'What it searches', 'keywords' => 'Narrowing a search
                         <div><h3>Search and Ctrl-K</h3>
                         <p>Two tools for two jobs.</p></div>
                     </div>
-                    <p><strong>Ctrl-K</strong> (⌘K on a Mac) jumps to a thing you can name - a ticket number, an asset, a person - and works on every page. Its last row, <strong>See all results</strong>, opens this page for what you typed.</p>
+                    <p><strong>Ctrl-K</strong> (⌘K on a Mac) jumps to a thing you can name - a ticket number, an asset, a person - and works on every page. Its last row, <strong>See all results</strong>, opens this page for what you typed. If your administrator has turned it on, the home page also has a search box that opens this page.</p>
                     <p>The two can show different numbers: Ctrl-K looks at names in the company you are working in, while this page searches the text of records<?php if ($multi): ?> in every company you can access<?php endif; ?>. Assets, configuration items, people and suppliers are found by Ctrl-K, not here.</p>
                 </div>
 

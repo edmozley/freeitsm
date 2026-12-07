@@ -63,10 +63,13 @@ $allowed_modules = $_SESSION['allowed_modules'] ?? null;
 $translationNamespaces = ['common'];
 
 // Global Search (off until an administrator switches it on in System → Search):
-// a search box above the modules, with the keyword pickers.
+// Ctrl-K on this page whenever it is on, and a search box above the modules only
+// once the separate "Show a search box on the home page" tick is on too (D7).
 require_once 'includes/search/global.php';
-$globalSearchOn = globalSearchEnabled(connectToDatabase());
-if ($globalSearchOn) $translationNamespaces[] = 'search';
+$gsConn = connectToDatabase();
+$globalSearchOn = globalSearchEnabled($gsConn);
+$globalSearchBox = globalSearchHomeBox($gsConn);   // implies $globalSearchOn
+if ($globalSearchBox) $translationNamespaces[] = 'search';   // the box's strings; Ctrl-K's live in common
 ?>
 <!DOCTYPE html>
 <html lang="<?php echo htmlspecialchars(I18n::getLocale()); ?>" data-theme="<?php echo htmlspecialchars(Theme::active()); ?>" data-theme-mode="<?php echo htmlspecialchars(Theme::mode()); ?>">
@@ -79,7 +82,7 @@ if ($globalSearchOn) $translationNamespaces[] = 'search';
     <script src="assets/js/i18n.js?v=4"></script>
     <link rel="stylesheet" href="assets/css/theme.css?v=29">
     <link rel="stylesheet" href="assets/css/inbox.css?v=97">
-    <?php if ($globalSearchOn): ?><link rel="stylesheet" href="assets/css/global-search.css?v=2"><?php endif; ?>
+    <?php if ($globalSearchBox): ?><link rel="stylesheet" href="assets/css/global-search.css?v=2"><?php endif; ?>
     <style>
         body {
             background: var(--login-bg, linear-gradient(135deg, #f5f7fa 0%, #e4e8ec 100%));
@@ -317,7 +320,7 @@ if ($globalSearchOn) $translationNamespaces[] = 'search';
             <p data-tagline="1" data-default="<?php echo htmlspecialchars(t('common.home.welcome_subtitle')); ?>"><?php echo htmlspecialchars($brand && $brand['subheading'] !== '' ? $brand['subheading'] : t('common.home.welcome_subtitle')); ?></p>
         </div>
 
-        <?php if ($globalSearchOn): ?>
+        <?php if ($globalSearchBox): ?>
         <div class="gs-landing">
             <form class="gs-box" id="gs-landing" action="search/" method="get" role="search" autocomplete="off">
                 <svg class="gs-box-icon" xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
@@ -360,18 +363,20 @@ if ($globalSearchOn) $translationNamespaces[] = 'search';
     <?php renderSectionMemory();   // GH #376: the module cards reopen each module's last section, when that preference is on ?>
     <?php if ($globalSearchOn): ?>
     <?php renderCommandPalette();   // Ctrl-K here too (this page has no waffle button to bring it); with Global Search, so an upgrade changes nothing until it is on ?>
+    <?php if ($globalSearchBox): ?>
     <script>
         window.GS_BASE = <?php echo json_encode(BASE_URL); ?>;
-        window.GS_DATA = <?php echo json_encode(globalSearchPickerData(connectToDatabase(), (int)$_SESSION['analyst_id']), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;
+        window.GS_DATA = <?php echo json_encode(globalSearchPickerData($gsConn, (int)$_SESSION['analyst_id']), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;
     </script>
     <script src="assets/js/search-box.js?v=2"></script>
-    <script src="assets/js/global-search.js?v=3"></script>
+    <script src="assets/js/global-search.js?v=4"></script>
     <script>
         // Enter goes to the results page; the box's pickers work here too.
         window.FreeITSMSearchBox.attach(document.getElementById('gs-landing-input'), window.GS_DATA, {
             onSubmit: function (q) { if (q) window.location.href = window.GS_BASE + 'search/?q=' + encodeURIComponent(q); }
         });
     </script>
+    <?php endif; ?>
     <?php endif; ?>
 <?php if ($brand && $brand['footer_text'] !== ''): ?>
     <div class="login-strip login-strip-footer"><?php echo htmlspecialchars($brand['footer_text']); ?></div>
