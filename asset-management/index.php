@@ -63,7 +63,7 @@ $translationNamespaces = ['common', 'asset-management'];
     <script src="../assets/js/tz.js?v=5"></script>
     <script src="../assets/js/i18n.js?v=4"></script>
     <link rel="stylesheet" href="../assets/css/record-preview.css?v=1">
-    <script src="../assets/js/record-preview.js?v=1"></script>
+    <script src="../assets/js/record-preview.js?v=2"></script>
     <?php
     // This page renders its detail pane in JavaScript, so it takes the panel's
     // assets here and mounts the component itself — renderDocumentsPanel() is for
