@@ -127,7 +127,7 @@ if (!isset($_SESSION['analyst_id'])) {
 
         <div class="srch-panel">
             <h3 id="global"><?php echo htmlspecialchars(t('system.search.global.heading')); ?></h3>
-            <p class="srch-muted" style="margin:4px 0 12px"><?php echo htmlspecialchars(t('system.search.global.intro')); ?></p>
+            <p class="srch-muted" style="margin:4px 0 12px;font-size:var(--font-size-md, 13px);color:var(--text-muted);line-height:1.55"><?php echo htmlspecialchars(t('system.search.global.intro')); ?></p>
             <label style="display:flex;align-items:center;gap:8px;font-size:var(--font-size-md, 13px)">
                 <input type="checkbox" id="gsEnabled" disabled>
                 <?php echo htmlspecialchars(t('system.search.global.enable')); ?>
@@ -136,7 +136,7 @@ if (!isset($_SESSION['analyst_id'])) {
                 <input type="checkbox" id="gsHomeBox" disabled>
                 <?php echo htmlspecialchars(t('system.search.global.home_box')); ?>
             </label>
-            <p class="srch-muted" style="margin:2px 0 0 24px"><?php echo htmlspecialchars(t('system.search.global.home_box_hint')); ?></p>
+            <p class="srch-muted" style="margin:2px 0 0 24px;font-size:var(--font-size-sm, 12px);color:var(--text-muted)"><?php echo htmlspecialchars(t('system.search.global.home_box_hint')); ?></p>
             <div class="srch-note" id="gsRebuildFirst" style="display:none"><?php echo htmlspecialchars(t('system.search.global.rebuild_first')); ?></div>
             <div style="margin-top:12px;display:flex;align-items:center;gap:12px">
                 <button class="btn btn-primary" id="gsSave" onclick="saveGlobalSearch()" disabled><?php echo htmlspecialchars(t('system.search.global.save')); ?></button>
