@@ -291,4 +291,43 @@ class CalendarService
         }
         return $v;
     }
+
+    // ------------------------------------------------------------------
+    //  Reads for the AI tools (MCP expansion Wave 2 - whats_on).
+    // ------------------------------------------------------------------
+
+    /**
+     * Events on the days [$from, $from + $days), as the Calendar page draws them, soonest first.
+     * The calendar is install-wide, with one exception: an event linked to a contract the
+     * reader may not see is left out (contract_party.php's rule, through
+     * ContractsService::readerScopeSql()) - its title usually names the contract.
+     *
+     * TRAP: an all-day event with no end date is ONE day (as on the Calendar page and
+     * Watchtower), not "still going" - read as open-ended, a one-off from March shows every day.
+     * Times are stored naive (as the browser entered them), so $from is the PHP-local date.
+     *
+     * @param array  $reader ['analyst_id' => int, 'company_scope' => ?int[]]
+     * @param string $from   'YYYY-MM-DD'
+     * @param int    $days   1-31
+     * @return array rows: id, title, start_datetime, end_datetime, all_day (bool), location, category
+     */
+    public static function eventsFor(PDO $conn, array $reader, string $from, int $days = 1): array
+    {
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $from)) $from = date('Y-m-d');
+        $days = max(1, min(31, $days));
+        $to = date('Y-m-d', strtotime("$from +$days days"));
+        require_once __DIR__ . '/contracts.php';
+        [$kSql, $kArgs] = ContractsService::readerScopeSql($conn, $reader, 'k');
+        $st = $conn->prepare("SELECT e.id, e.title, e.start_datetime, e.end_datetime, e.all_day, e.location, c.name AS category
+                                FROM calendar_events e LEFT JOIN calendar_categories c ON c.id = e.category_id
+                               WHERE e.start_datetime < ?
+                                 AND ((e.all_day = 1 AND DATE(COALESCE(e.end_datetime, e.start_datetime)) >= ?)
+                                   OR (e.all_day = 0 AND COALESCE(e.end_datetime, e.start_datetime) >= ?))
+                                 AND (e.contract_id IS NULL OR EXISTS (SELECT 1 FROM contracts k WHERE k.id = e.contract_id$kSql))
+                            ORDER BY DATE(e.start_datetime), e.all_day DESC, e.start_datetime, e.id LIMIT 100");
+        $st->execute(array_merge([$to . ' 00:00:00', $from, $from . ' 00:00:00'], $kArgs));
+        $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($rows as &$r) $r['all_day'] = (bool)$r['all_day'];
+        return $rows;
+    }
 }

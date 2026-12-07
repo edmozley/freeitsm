@@ -249,6 +249,16 @@ function mcpTools(): array
             ], 'required' => []],
             'module' => 'contracts', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolRenewalsDue',
         ],
+        // MCP expansion Wave 2 - Calendar. CalendarService::eventsFor(): install-wide events, minus
+        // those linked to a contract the reader may not see.
+        'whats_on' => [
+            'description' => 'Calendar events today, tomorrow or over the next week - the time (or all day), title, location and category, day by day. '
+                           . 'Use it for "what is on today", "anything in the calendar this week". It is the shared team calendar; for who is on call use on_call.',
+            'schema' => ['type' => 'object', 'properties' => [
+                'when' => ['type' => 'string', 'enum' => ['today', 'tomorrow', 'week'], 'description' => 'today (default), tomorrow, or week (today and the six days after).'],
+            ], 'required' => []],
+            'module' => 'calendar', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolWhatsOn',
+        ],
         'project_dates' => [
             'description' => 'Project dates coming up across every project - stage ends, milestones and target finishes in the next N days - and milestones already missed. Use it for "is any project doing something big this week".',
             'schema' => ['type' => 'object', 'properties' => ['days' => ['type' => 'integer', 'description' => 'How far ahead (default 14, max 90).']], 'required' => []],
@@ -1194,6 +1204,41 @@ function mcpToolReviewsDue(PDO $conn, array $args, int $analystId, array $apiKey
         if ($soon) { $out[] = count($soon) . " due in $span:"; foreach ($soon as $x) $out[] = $line($x); }
     }
     if ($r['no_date']) $out[] = $r['no_date'] . " published article(s) $whose have no review date set.";
+    return implode("
+", $out);
+}
+
+/**
+ * MCP tool: the shared calendar for a day or a week (CalendarService::eventsFor).
+ *
+ * @param array $args  when (today|tomorrow|week) - untrusted
+ */
+function mcpToolWhatsOn(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../services/calendar.php';
+    $when = in_array($args['when'] ?? '', ['today', 'tomorrow', 'week'], true) ? $args['when'] : 'today';
+    $from = $when === 'tomorrow' ? date('Y-m-d', strtotime('+1 day')) : date('Y-m-d');
+    $days = $when === 'week' ? 7 : 1;
+    $rows = CalendarService::eventsFor($conn, ['analyst_id' => $analystId, 'company_scope' => $apiKey['company_scope'] ?? null], $from, $days);
+    $label = ['today' => 'today', 'tomorrow' => 'tomorrow', 'week' => 'in the next seven days'][$when];
+    if (!$rows) return "Nothing in the calendar $label.";
+    $out = [count($rows) . " event(s) in the calendar $label:"];
+    // Day by day: an event spanning several days is listed on each day of the period it covers.
+    for ($i = 0; $i < $days; $i++) {
+        $day = date('Y-m-d', strtotime("$from +$i days"));
+        $on = array_filter($rows, function ($r) use ($day) {
+            $start = substr($r['start_datetime'], 0, 10);
+            $end = substr($r['end_datetime'] ?: $r['start_datetime'], 0, 10);
+            return $start <= $day && $end >= $day;
+        });
+        if (!$on) continue;
+        if ($days > 1) $out[] = date('l j M', strtotime($day)) . ':';
+        foreach ($on as $r) {
+            $time = $r['all_day'] ? 'all day' : (substr($r['start_datetime'], 0, 10) < $day ? 'continues' : substr($r['start_datetime'], 11, 5))
+                  . (!$r['all_day'] && $r['end_datetime'] && substr($r['end_datetime'], 0, 10) === $day ? '-' . substr($r['end_datetime'], 11, 5) : '');
+            $out[] = sprintf('- %s %s%s%s', $time, $r['title'], $r['location'] ? ' @ ' . $r['location'] : '', $r['category'] ? ' (' . $r['category'] . ')' : '');
+        }
+    }
     return implode("
 ", $out);
 }
