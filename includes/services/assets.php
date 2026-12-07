@@ -1676,4 +1676,122 @@ class AssetsService
         });
         return $created['id'];
     }
+
+    // ------------------------------------------------------------------
+    //  Reads for the AI tools (MCP expansion Wave 2 - asset_summary,
+    //  warranty_expiring). A reader ['analyst_id' => int, 'company_scope' => ?int[]]:
+    //  the analyst's companies narrowed by the key's, never widened (readerCompanySql()).
+    // ------------------------------------------------------------------
+
+    /**
+     * Assets the reader may see whose hostname, asset tag or service tag contains $words -
+     * exact matches first, live before retired.
+     *
+     * @return array rows: id, hostname, asset_tag, service_tag, type, status (up to 10)
+     */
+    public static function findFor(PDO $conn, array $reader, string $words): array
+    {
+        $words = trim($words);
+        if ($words === '') return [];
+        require_once __DIR__ . '/../tenancy.php';
+        [$cSql, $cArgs] = readerCompanySql($conn, $reader, 'a.tenant_id');
+        $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $words) . '%';
+        $st = $conn->prepare("SELECT a.id, a.hostname, a.asset_tag, a.service_tag, at.name AS type, ast.name AS status
+                                FROM assets a
+                           LEFT JOIN asset_types at ON at.id = a.asset_type_id
+                           LEFT JOIN asset_status_types ast ON ast.id = a.asset_status_id
+                               WHERE (a.hostname LIKE ? OR a.asset_tag LIKE ? OR a.service_tag LIKE ?)$cSql
+                            ORDER BY (a.hostname = ? OR a.asset_tag = ? OR a.service_tag = ?) DESC, COALESCE(ast.is_retired, 0), a.hostname, a.id LIMIT 10");
+        $st->execute(array_merge([$like, $like, $like], $cArgs, [$words, $words, $words]));
+        return $st->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * One asset in full, or null when the reader may not see it: what it is, where, who holds
+     * it, purchase / warranty / lease, its supplier, its configuration item (the name only
+     * with CMDB access) and the software found on it.
+     *
+     * @return ?array the asset's fields (names, not ids) plus 'holders' (name, kind, since,
+     *                expected_return_date), 'ci' (null, or ['name' => ?string]), 'software'
+     *                (['count', 'names' - up to 25, system components left out])
+     */
+    public static function summaryFor(PDO $conn, array $reader, int $id): ?array
+    {
+        if ($id <= 0) return null;
+        require_once __DIR__ . '/../tenancy.php';
+        [$cSql, $cArgs] = readerCompanySql($conn, $reader, 'a.tenant_id');
+        $st = $conn->prepare("SELECT a.id, a.hostname, a.asset_tag, a.service_tag, a.manufacturer, a.model, a.operating_system, a.feature_release,
+                                     a.cpu_name, a.memory, a.logged_in_user, a.last_seen, a.first_seen, a.purchase_date, a.order_number,
+                                     a.warranty_expiry, a.lease_expiry, a.retired_datetime, a.retired_reason,
+                                     at.name AS type, ast.name AS status, COALESCE(ast.is_retired, 0) AS is_retired, al.name AS location,
+                                     tn.name AS company, COALESCE(NULLIF(TRIM(s.trading_name), ''), s.legal_name) AS supplier
+                                FROM assets a
+                           LEFT JOIN asset_types at ON at.id = a.asset_type_id
+                           LEFT JOIN asset_status_types ast ON ast.id = a.asset_status_id
+                           LEFT JOIN asset_locations al ON al.id = a.location_id
+                           LEFT JOIN tenants tn ON tn.id = a.tenant_id
+                           LEFT JOIN suppliers s ON s.id = a.supplier_id
+                               WHERE a.id = ?$cSql");
+        $st->execute(array_merge([$id], $cArgs));
+        $a = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$a) return null;
+
+        $h = $conn->prepare("SELECT COALESCE(u.display_name, u.email, ha.full_name) AS name,
+                                    CASE WHEN ua.analyst_id IS NOT NULL THEN 'analyst' ELSE 'user' END AS kind,
+                                    ua.assigned_datetime AS since, ua.expected_return_date
+                               FROM users_assets ua LEFT JOIN users u ON u.id = ua.user_id LEFT JOIN analysts ha ON ha.id = ua.analyst_id
+                              WHERE ua.asset_id = ? ORDER BY ua.assigned_datetime");
+        $h->execute([$id]);
+        $a['holders'] = $h->fetchAll(PDO::FETCH_ASSOC);
+
+        $a['ci'] = null;
+        require_once __DIR__ . '/asset_ci_links.php';
+        if (AssetCiLinkService::ready($conn)) {
+            $c = $conn->prepare("SELECT o.name FROM asset_ci_links l JOIN cmdb_objects o ON o.id = l.cmdb_object_id WHERE l.asset_id = ? AND l.unlinked_at IS NULL LIMIT 1");
+            $c->execute([$id]);
+            $ci = $c->fetchColumn();
+            if ($ci !== false) $a['ci'] = ['name' => analystCanAccessModule($conn, (int)$reader['analyst_id'], 'cmdb') ? $ci : null];
+        }
+
+        $a['software'] = ['count' => 0, 'names' => []];
+        try {
+            $sw = $conn->prepare("SELECT ap.display_name FROM software_inventory_detail d JOIN software_inventory_apps ap ON ap.id = d.app_id
+                                   WHERE d.host_id = ? AND (d.system_component IS NULL OR d.system_component = 0) ORDER BY ap.display_name");
+            $sw->execute([$id]);
+            $names = $sw->fetchAll(PDO::FETCH_COLUMN);
+            $a['software'] = ['count' => count($names), 'names' => array_slice($names, 0, 25)];
+        } catch (Throwable $e) { /* software inventory not set up */ }
+        return $a;
+    }
+
+    /**
+     * Assets in service (not in a retired status) whose warranty or lease ends in the next
+     * $days days, soonest first - what to renew, replace or hand back.
+     *
+     * @param int $days  1-365
+     * @return array rows: id, hostname, asset_tag, type, holder, warranty_expiry, lease_expiry,
+     *               warranty_due (bool), lease_due (bool)
+     */
+    public static function warrantyExpiringFor(PDO $conn, array $reader, int $days = 30): array
+    {
+        $days = max(1, min(365, $days));
+        require_once __DIR__ . '/../tenancy.php';
+        [$cSql, $cArgs] = readerCompanySql($conn, $reader, 'a.tenant_id');
+        $in = "BETWEEN CURDATE() AND CURDATE() + INTERVAL ? DAY";
+        $st = $conn->prepare("SELECT a.id, a.hostname, a.asset_tag, at.name AS type, a.warranty_expiry, a.lease_expiry,
+                                     (SELECT COALESCE(u.display_name, ha.full_name) FROM users_assets ua LEFT JOIN users u ON u.id = ua.user_id
+                                        LEFT JOIN analysts ha ON ha.id = ua.analyst_id WHERE ua.asset_id = a.id ORDER BY ua.assigned_datetime LIMIT 1) AS holder,
+                                     (a.warranty_expiry $in) AS warranty_due, (a.lease_expiry $in) AS lease_due
+                                FROM assets a
+                           LEFT JOIN asset_types at ON at.id = a.asset_type_id
+                           LEFT JOIN asset_status_types ast ON ast.id = a.asset_status_id
+                               WHERE COALESCE(ast.is_retired, 0) = 0
+                                 AND (a.warranty_expiry $in OR a.lease_expiry $in)$cSql
+                            ORDER BY LEAST(IF(a.warranty_expiry >= CURDATE(), a.warranty_expiry, '9999-12-31'), IF(a.lease_expiry >= CURDATE(), a.lease_expiry, '9999-12-31')), a.id
+                               LIMIT 100");
+        $st->execute(array_merge([$days, $days, $days, $days], $cArgs));
+        $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($rows as &$r) { $r['warranty_due'] = (bool)$r['warranty_due']; $r['lease_due'] = (bool)$r['lease_due']; }
+        return $rows;
+    }
 }

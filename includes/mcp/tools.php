@@ -259,6 +259,25 @@ function mcpTools(): array
             ], 'required' => []],
             'module' => 'calendar', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolWhatsOn',
         ],
+        // MCP expansion Wave 2 - Assets. AssetsService::findFor() / summaryFor() / warrantyExpiringFor()
+        // in the key's narrowed companies (unlike Warbot's asset_lookup, which is not company_safe).
+        'asset_summary' => [
+            'description' => 'One asset in full, found by hostname, asset tag or service tag: type, status, company, location, make and model, operating system, '
+                           . 'who holds it, last seen and last user, purchase, warranty and lease dates, supplier, its configuration item and the software found on it. '
+                           . 'Use it for "tell me about LAPTOP-042", "who has asset LT0001", "is that machine still under warranty".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'asset' => ['type' => 'string', 'description' => 'Hostname, asset tag or service tag - or part of one.'],
+            ], 'required' => ['asset']],
+            'module' => 'assets', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolAssetSummary',
+        ],
+        'warranty_expiring' => [
+            'description' => 'Assets still in service whose warranty or lease ends in the next N days, soonest first, with who holds each. '
+                           . 'Use it for "what warranties run out this quarter", "which leased laptops are due back".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'days' => ['type' => 'integer', 'description' => 'How far ahead (default 30, max 365).'],
+            ], 'required' => []],
+            'module' => 'assets', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolWarrantyExpiring',
+        ],
         'project_dates' => [
             'description' => 'Project dates coming up across every project - stage ends, milestones and target finishes in the next N days - and milestones already missed. Use it for "is any project doing something big this week".',
             'schema' => ['type' => 'object', 'properties' => ['days' => ['type' => 'integer', 'description' => 'How far ahead (default 14, max 90).']], 'required' => []],
@@ -1300,6 +1319,82 @@ function mcpToolChecklistProgress(PDO $conn, array $args, int $analystId, array 
         }
     }
     if ($hideValues) $out[] = '(This ticket is confidential: what was typed into its steps is not shared with AI.)';
+    return implode("\n", $out);
+}
+
+/**
+ * MCP tool: one asset in full (AssetsService::findFor + summaryFor).
+ *
+ * @param array $args  asset (hostname, asset tag or service tag) - untrusted
+ */
+function mcpToolAssetSummary(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../services/assets.php';
+    $reader = ['analyst_id' => $analystId, 'company_scope' => $apiKey['company_scope'] ?? null];
+    $ask = trim((string)($args['asset'] ?? ''));
+    if ($ask === '') return 'Which asset? Give its hostname, asset tag or service tag.';
+    $found = AssetsService::findFor($conn, $reader, $ask);
+    if (!$found) return "No asset you can see has \"$ask\" in its hostname, asset tag or service tag.";
+    $exact = array_values(array_filter($found, fn($f) => in_array(mb_strtolower($ask), array_map('mb_strtolower', array_filter([$f['hostname'], $f['asset_tag'], $f['service_tag']])), true)));
+    if (count($exact) === 1) $found = $exact;
+    if (count($found) > 1) {
+        $out = [count($found) . " assets match \"$ask\" - which one?"];
+        foreach ($found as $f) $out[] = sprintf('- %s%s [%s, %s]', $f['hostname'] ?: '(no hostname)', $f['asset_tag'] ? ' tag ' . $f['asset_tag'] : '', $f['type'] ?: '?', $f['status'] ?: '?');
+        return implode("\n", $out);
+    }
+    $a = AssetsService::summaryFor($conn, $reader, (int)$found[0]['id']);
+    if (!$a) return "No asset you can see has \"$ask\" in its hostname, asset tag or service tag.";
+    $d = fn($v) => $v ? date('j M Y', strtotime($v)) : null;
+    $name = $a['hostname'] ?: ($a['asset_tag'] ? 'Asset ' . $a['asset_tag'] : 'Asset #' . (int)$a['id']);
+    $out = [sprintf('%s - %s, %s%s.', $name, $a['type'] ?: 'no type', $a['status'] ?: 'no status', (int)$a['is_retired'] ? ' (retired' . ($a['retired_reason'] ? ': ' . $a['retired_reason'] : '') . ')' : '')];
+    $out[] = implode('. ', array_filter([
+        $a['asset_tag'] ? 'Asset tag ' . $a['asset_tag'] : null,
+        $a['service_tag'] ? 'Service tag ' . $a['service_tag'] : null,
+        $a['company'] ? 'Company ' . $a['company'] : null,
+        $a['location'] ? 'Location ' . $a['location'] : null,
+    ])) ?: null;
+    $out[] = implode('. ', array_filter([
+        trim(($a['manufacturer'] ?? '') . ' ' . ($a['model'] ?? '')) ?: null,
+        $a['operating_system'] ? $a['operating_system'] . ($a['feature_release'] ? ' ' . $a['feature_release'] : '') : null,
+        $a['cpu_name'] ?: null,
+        $a['memory'] ? round($a['memory'] / 1073741824) . ' GB memory' : null,
+    ])) ?: null;
+    if ($a['last_seen']) $out[] = 'Last seen ' . $d($a['last_seen']) . ($a['logged_in_user'] ? ', last user ' . $a['logged_in_user'] : '') . '.';
+    $out[] = $a['holders']
+        ? 'Held by ' . implode(', ', array_map(fn($h) => ($h['name'] ?: 'someone') . ($h['kind'] === 'analyst' ? ' (analyst)' : '') . ($h['since'] ? ' since ' . $d($h['since']) : '') . ($h['expected_return_date'] ? ', due back ' . $d($h['expected_return_date']) : ''), $a['holders'])) . '.'
+        : 'Not assigned to anyone.';
+    $today = date('Y-m-d');
+    $dates = array_filter([
+        $a['purchase_date'] ? 'bought ' . $d($a['purchase_date']) . ($a['supplier'] ? ' from ' . $a['supplier'] : '') . ($a['order_number'] ? ' (order ' . $a['order_number'] . ')' : '') : ($a['supplier'] ? 'supplier ' . $a['supplier'] : null),
+        $a['warranty_expiry'] ? 'warranty ' . ($a['warranty_expiry'] < $today ? 'ENDED ' : 'until ') . $d($a['warranty_expiry']) : 'no warranty date',
+        $a['lease_expiry'] ? 'lease ' . ($a['lease_expiry'] < $today ? 'ENDED ' : 'until ') . $d($a['lease_expiry']) : null,
+    ]);
+    $out[] = ucfirst(implode('; ', $dates)) . '.';
+    if ($a['ci']) $out[] = $a['ci']['name'] !== null ? 'Configuration item: ' . $a['ci']['name'] . '.' : 'Linked to a configuration item (you do not have CMDB access to see which).';
+    if ($a['software']['count']) {
+        $out[] = 'Software found (' . $a['software']['count'] . '): ' . implode(', ', $a['software']['names']) . ($a['software']['count'] > count($a['software']['names']) ? ', ...' : '') . '.';
+    }
+    return implode("\n", array_values(array_filter($out, fn($l) => $l !== null && $l !== '')));
+}
+
+/**
+ * MCP tool: warranties and leases ending soon (AssetsService::warrantyExpiringFor).
+ *
+ * @param array $args  days (1-365, default 30) - untrusted
+ */
+function mcpToolWarrantyExpiring(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../services/assets.php';
+    $days = max(1, min(365, (int)($args['days'] ?? 30)));
+    $rows = AssetsService::warrantyExpiringFor($conn, ['analyst_id' => $analystId, 'company_scope' => $apiKey['company_scope'] ?? null], $days);
+    $span = "the next $days day" . ($days === 1 ? '' : 's');
+    if (!$rows) return "No asset in service has a warranty or lease ending in $span.";
+    $d = fn($v) => date('j M Y', strtotime($v));
+    $out = [count($rows) . " asset(s) with a warranty or lease ending in $span:"];
+    foreach ($rows as $r) {
+        $ends = array_filter([$r['warranty_due'] ? 'warranty ends ' . $d($r['warranty_expiry']) : null, $r['lease_due'] ? 'LEASE ends ' . $d($r['lease_expiry']) . ' (to hand back)' : null]);
+        $out[] = sprintf('- %s%s [%s] - %s; %s', $r['hostname'] ?: '(no hostname)', $r['asset_tag'] ? ' tag ' . $r['asset_tag'] : '', $r['type'] ?: '?', implode(', ', $ends), $r['holder'] ? 'held by ' . $r['holder'] : 'not assigned');
+    }
     return implode("\n", $out);
 }
 
