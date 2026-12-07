@@ -214,6 +214,49 @@ try {
         }
     }
 
+    echo "MCP / Talk: confidential tickets stay out (Tickets -> Settings 'block', the AI rule)\n";
+    // Two tickets matching one word: an ordinary one, and one marked confidential. Under the
+    // default 'block' policy an AI search must not find the confidential one - not even its
+    // reference, which would tell the AI the words are in it. The page and REST still do.
+    require_once __DIR__ . '/../includes/ticket_sensitivity.php';
+    if (!ticketSensitivityReady($conn)) {
+        echo "  skip confidential checks (tickets.sensitivity not created yet)\n";
+    } else {
+        $policyWas = $conn->query("SELECT setting_value FROM system_settings WHERE setting_key = 'ticket_ai_confidential'")->fetchColumn();
+        $setPolicy = function ($v) use ($conn) {
+            if ($v === false || $v === null) $conn->exec("DELETE FROM system_settings WHERE setting_key = 'ticket_ai_confidential'");
+            else $conn->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES ('ticket_ai_confidential', ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)")->execute([$v]);
+        };
+        $ct = [];
+        foreach (['plain' => 'normal', 'secret' => 'confidential'] as $k => $sens) {
+            $conn->prepare("INSERT INTO tickets (ticket_number, subject, tenant_id, sensitivity, created_datetime) VALUES (?, ?, NULL, ?, UTC_TIMESTAMP())")
+                 ->execute(['ZZGS-' . bin2hex(random_bytes(3)), "ZZgs confidential $k zzgsconfword", $sens]);
+            $ct[$k] = (int)$conn->lastInsertId();
+            searchCorpusUpsert($conn, ['source_type' => SEARCH_SOURCE_TICKET, 'source_id' => $ct[$k], 'ticket_id' => $ct[$k],
+                'tenant_scope' => SEARCH_SCOPE_DEFAULT, 'title' => "ZZgs confidential $k zzgsconfword", 'body' => 'zzgsconfword in the body too']);
+            searchCorpusUpsert($conn, ['source_type' => SEARCH_SOURCE_NOTE, 'source_id' => 2150000000 + $ct[$k], 'ticket_id' => $ct[$k],
+                'tenant_scope' => SEARCH_SCOPE_DEFAULT, 'title' => 'x', 'body' => 'a note saying zzgsconfword']);
+        }
+        try {
+            $mine = ['ticket:' . $ct['plain'], 'ticket:' . $ct['secret']];
+            $hits = fn(array $scope) => array_values(array_intersect(ids($svc($scope, 'in:tickets zzgsconfword', ['limit' => 100])), $mine));
+            $setPolicy(false);   // never saved = block
+            check('MCP (block): the confidential ticket is not found, not even by its note', $hits(searchScopeForApiKey($conn, $mcpKey, false, 'messages')), ['ticket:' . $ct['plain']]);
+            check('POSITIVE CONTROL: MCP finds the ordinary one', in_array('ticket:' . $ct['plain'], $hits(searchScopeForApiKey($conn, $mcpKey, false, 'messages')), true), true);
+            $both = $mine; sort($both);
+            check('the page (an analyst, not an AI) still finds both', $hits(searchScopeForAnalystAllCompanies($conn, $full)), $both);
+            check('REST (an API key, not an AI) still finds both', $hits(searchScopeForApiKey($conn, $key($allRead, null))), $both);
+            $setPolicy('allow');
+            check("Tickets -> Settings 'allow': MCP finds both", $hits(searchScopeForApiKey($conn, $mcpKey, false, 'messages')), $both);
+        } finally {
+            $setPolicy($policyWas);
+            foreach ($ct as $id) {
+                $conn->prepare("DELETE FROM search_documents WHERE ticket_id = ?")->execute([$id]);
+                $conn->prepare("DELETE FROM tickets WHERE id = ?")->execute([$id]);
+            }
+        }
+    }
+
     echo "Results rows\n";
     if (isMultiTenant($conn)) {
         $dname = (string)$conn->query("SELECT name FROM tenants WHERE id = " . (int)getDefaultTenantId($conn))->fetchColumn();

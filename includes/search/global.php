@@ -146,6 +146,12 @@ function searchScopeForApiKey(PDO $conn, array $apiKey, bool $byKeyPermissions =
     require_once __DIR__ . '/../knowledge/visibility.php';
     $overrides['knowledge_viewer'] = KnowledgeViewer::forApiKey($conn, $apiKey);
 
+    // MCP and Talk (a ticket text level is given): the answer goes to an AI, so confidential
+    // tickets stay out entirely unless Tickets -> Settings allows them to AI.
+    if ($ticketText !== null) {
+        require_once __DIR__ . '/../ticket_sensitivity.php';
+        $overrides['exclude_confidential_tickets'] = ticketAiExclusionSql($conn) !== '';
+    }
     if ($ticketText !== null && $ticketText !== 'messages') {
         $overrides['exclude_source_types'] = $ticketText === 'notes'
             ? [SEARCH_SOURCE_EMAIL, SEARCH_SOURCE_ATTACHMENT]

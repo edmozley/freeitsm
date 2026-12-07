@@ -410,6 +410,14 @@ function searchScopeToSql(array $scope, string $alias = 'sd'): array {
         $sql .= " AND $alias.source_type NOT IN (" . implode(',', array_fill(0, count($scope['exclude_source_types']), '?')) . ")";
         foreach ($scope['exclude_source_types'] as $t) $params[] = (string)$t;
     }
+    // A search whose answer goes to an AI (MCP, Talk): no row of a confidential ticket - its
+    // subject, messages, notes or attachments. Even a reference alone would tell the AI which
+    // tickets hold the words searched for. Set by searchScopeForApiKey() under Tickets ->
+    // Settings' 'block' policy (ticketAiExclusionSql(), the rule every AI feature reading
+    // many tickets follows). TRAP: keep it - a search is a way to READ by asking.
+    if (!empty($scope['exclude_confidential_tickets'])) {
+        $sql .= " AND ($alias.ticket_id IS NULL OR NOT EXISTS (SELECT 1 FROM tickets ct WHERE ct.id = $alias.ticket_id AND ct.sensitivity = 'confidential'))";
+    }
 
     // "Only things that belong to a ticket." Used by the search-inside-tickets
     // endpoint, which renders ticket rows and nothing else: a knowledge article
