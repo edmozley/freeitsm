@@ -127,6 +127,17 @@ function mcpTools(): array
             'schema' => ['type' => 'object', 'properties' => ['query' => ['type' => 'string', 'description' => 'The words to look for, e.g. remote access.']], 'required' => ['query']],
             'module' => 'knowledge', 'company_safe' => true, 'capability' => null, 'handler' => 'mcpToolSearchKnowledge',
         ],
+        // MCP expansion Wave 2 - Knowledge. KnowledgeService::reviewsDueFor(): the Review tab's rule
+        // (live articles, company + access lists), the reader's companies narrowed, never widened.
+        'reviews_due' => [
+            'description' => 'Knowledge articles overdue for review or due in the next N days, soonest first, with their owner - by default the ones the person owns, or every article they can read. '
+                           . 'Use it for "which of my articles need reviewing", "what knowledge is out of date".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'whose' => ['type' => 'string', 'enum' => ['mine', 'all'], 'description' => 'mine (articles the person owns, the default) or all.'],
+                'days'  => ['type' => 'integer', 'description' => 'How far ahead for upcoming reviews (default 30, max 365). Overdue ones are always included.'],
+            ], 'required' => []],
+            'module' => 'knowledge', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolReviewsDue',
+        ],
         'list_projects' => [
             'description' => 'List projects with their health (green / amber / red, worked out from the plan), status, progress, target finish, project manager and any tolerance exceptions. '
                            . 'Use it for "which projects are off track", "what is Sam running", "what finishes this month".',
@@ -1155,6 +1166,34 @@ function mcpToolRenewalsDue(PDO $conn, array $args, int $analystId, array $apiKe
         $bits[] = 'owner ' . ($r['owner'] ?: 'none');
         $out[] = sprintf('- %s "%s"%s [%s] - %s', $r['contract_number'], $r['title'], $r['party'] ? ' with ' . $r['party'] : '', $r['status'] ?: '?', implode('; ', $bits));
     }
+    return implode("
+", $out);
+}
+
+/**
+ * MCP tool: Knowledge articles overdue or due for review (KnowledgeService::reviewsDueFor).
+ *
+ * @param array $args  whose (mine|all, default mine), days (1-365, default 30) - untrusted
+ */
+function mcpToolReviewsDue(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../services/knowledge.php';
+    $mine = ($args['whose'] ?? 'mine') !== 'all';
+    $days = max(1, min(365, (int)($args['days'] ?? 30)));
+    $r = KnowledgeService::reviewsDueFor($conn, ['analyst_id' => $analystId, 'company_scope' => $apiKey['company_scope'] ?? null], $mine, $days);
+    $whose = $mine ? 'you own' : 'you can read';
+    $span = "the next $days day" . ($days === 1 ? '' : 's');
+    $out = [];
+    if (!$r['rows']) {
+        $out[] = "No article $whose is overdue for review or due in $span.";
+    } else {
+        $over = array_filter($r['rows'], fn($x) => $x['overdue']);
+        $soon = array_filter($r['rows'], fn($x) => !$x['overdue']);
+        $line = fn($x) => sprintf('- #%d "%s" - review %s%s', (int)$x['id'], $x['title'], date('j M Y', strtotime($x['next_review_date'])), $mine ? '' : '; owner ' . ($x['owner'] ?: 'none'));
+        if ($over) { $out[] = count($over) . " overdue for review (articles $whose):"; foreach ($over as $x) $out[] = $line($x); }
+        if ($soon) { $out[] = count($soon) . " due in $span:"; foreach ($soon as $x) $out[] = $line($x); }
+    }
+    if ($r['no_date']) $out[] = $r['no_date'] . " published article(s) $whose have no review date set.";
     return implode("
 ", $out);
 }

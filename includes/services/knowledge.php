@@ -735,4 +735,43 @@ class KnowledgeService
         }
         return (string)$value;
     }
+
+    // ------------------------------------------------------------------
+    //  Reads for the AI tools (MCP expansion Wave 2 - reviews_due).
+    // ------------------------------------------------------------------
+
+    /**
+     * Live articles whose review date has passed or falls in the next $days days, soonest first -
+     * the Review tab's Overdue + Upcoming, through the same visibility rule. A reader
+     * ['analyst_id' => int, 'company_scope' => ?int[]]: its companies narrowed, never widened
+     * (readerCompanyScope()), then KnowledgeViewer::forApiKey() - so access lists apply too.
+     *
+     * @param bool $mineOnly  only articles the reader owns
+     * @param int  $days      1-365
+     * @return array{rows: array, no_date: int} rows: id, title, next_review_date, owner, overdue (bool);
+     *               no_date = live articles (in the same scope and owner filter) with no review date
+     */
+    public static function reviewsDueFor(PDO $conn, array $reader, bool $mineOnly, int $days = 30): array
+    {
+        $days = max(1, min(365, $days));
+        $analystId = (int)$reader['analyst_id'];
+        $viewer = KnowledgeViewer::forApiKey($conn, ['analyst_id' => $analystId,
+            'company_scope' => readerCompanyScope($conn, $analystId, $reader['company_scope'] ?? null)]);
+        [$vSql, $vArgs] = knowledgeVisibilitySql($conn, $viewer, 'ka', ['lifecycle' => 'live']);
+        $mine = $mineOnly ? ' AND ka.owner_id = ?' : '';
+        $mineArgs = $mineOnly ? [$analystId] : [];
+        $st = $conn->prepare("SELECT ka.id, ka.title, ka.next_review_date, o.full_name AS owner,
+                                     (ka.next_review_date < DATE(UTC_TIMESTAMP())) AS overdue
+                                FROM knowledge_articles ka LEFT JOIN analysts o ON o.id = ka.owner_id
+                               WHERE ka.next_review_date IS NOT NULL
+                                 AND ka.next_review_date <= DATE(UTC_TIMESTAMP()) + INTERVAL ? DAY$mine$vSql
+                            ORDER BY ka.next_review_date, ka.title LIMIT 50");
+        $st->execute(array_merge([$days], $mineArgs, $vArgs));
+        $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($rows as &$r) $r['overdue'] = (bool)$r['overdue'];
+        unset($r);
+        $n = $conn->prepare("SELECT COUNT(*) FROM knowledge_articles ka WHERE ka.next_review_date IS NULL$mine$vSql");
+        $n->execute(array_merge($mineArgs, $vArgs));
+        return ['rows' => $rows, 'no_date' => (int)$n->fetchColumn()];
+    }
 }
