@@ -25,6 +25,35 @@ require __DIR__ . '/_top.php';
     </div>
 </div>
 
+<!-- 1a. What you can ask -->
+<div class="help-section" id="ask">
+    <div class="help-section-header"><?php echo helpSectionNum('ask'); ?>
+        <div>
+            <h3>What you can ask</h3>
+            <p>Each line is one tool. Talk and an AI assistant connected through MCP use the same tools, so everything here works in both. You only get answers about what you could open on screen yourself.</p>
+        </div>
+    </div>
+    <div class="help-table"><table>
+        <thead><tr><th>Module</th><th>For example</th></tr></thead>
+        <tbody>
+            <tr><td>Tickets</td><td><em>"What is in my queue?"</em>, <em>"Is anything about to breach?"</em>, <em>"Tell me about ticket 1234"</em>, <em>"Are there any open incidents?"</em></td></tr>
+            <tr><td>Changes</td><td><em>"Tell me about CHG-0042"</em>, <em>"What is the rollback plan for change 42?"</em>, <em>"What changes are happening this week?"</em>, <em>"What is waiting for my approval?"</em></td></tr>
+            <tr><td>Problems</td><td><em>"Is there a workaround for the printer problem?"</em>, <em>"Tell me about PRB-00012"</em>, <em>"Any known errors about VPN?"</em></td></tr>
+            <tr><td>Tasks and checklists</td><td><em>"What is due this week?"</em>, <em>"Tell me about task 88"</em>, <em>"How far through the starter checklist is ticket 1234?"</em></td></tr>
+            <tr><td>Assets</td><td><em>"Who has LT0001?"</em>, <em>"Is LAPTOP-042 still under warranty?"</em>, <em>"Which leased laptops are due back this quarter?"</em></td></tr>
+            <tr><td>CMDB</td><td><em>"What is EXCH01 connected to?"</em>, <em>"What runs on the SAN?"</em></td></tr>
+            <tr><td>Contracts</td><td><em>"Which contracts need notice this month?"</em>, <em>"Who do we ring at the printer supplier?"</em></td></tr>
+            <tr><td>Knowledge</td><td><em>"Do we have an article about the VPN?"</em>, <em>"Which of my articles need reviewing?"</em></td></tr>
+            <tr><td>Calendar</td><td><em>"What is on today?"</em>, <em>"Anything in the calendar this week?"</em></td></tr>
+            <tr><td>Morning checks</td><td><em>"How did this morning's checks go?"</em>, <em>"Which checks keep going amber?"</em></td></tr>
+            <tr><td>Service status</td><td><em>"Is email down?"</em>, <em>"How reliable was email this month?"</em></td></tr>
+            <tr><td>Software, forms, projects</td><td><em>"How many Visio licences are left?"</em>, <em>"What requests are waiting for me?"</em>, <em>"Which projects are off track?"</em></td></tr>
+            <tr><td>People, starters and leavers</td><td><em>"Who is Jane Smith?"</em>, <em>"Who starts on Monday?"</em> - only once allowed on <a href="ai-tools.php">System -&gt; AI tools</a>, because they carry personal details.</td></tr>
+        </tbody>
+    </table></div>
+    <p>Answers only cover the companies and departments you can see. Anything outside them is left out, and where it matters Talk says how many it left out ("and 2 linked tickets you cannot see"). The full list of tools, with what each returns, is on the wiki's <strong>MCP Server</strong> page.</p>
+</div>
+
 <!-- 2. What leaves -->
 <div class="help-section" id="leaves">
     <div class="help-section-header"><?php echo helpSectionNum('leaves'); ?>
