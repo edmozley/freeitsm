@@ -53,7 +53,7 @@ function mcpWarbotToolMap(): array
         'asset_lookup'     => ['assets',         false],
         'impact_of'        => ['cmdb',           false],
         'known_errors'     => ['problems',       false],
-        'supplier_contact' => ['contracts',      true],    // suppliers and contracts are install-wide
+        'supplier_contact' => ['contracts',      true],    // suppliers are install-wide; its contracts read the reader's companies (4th argument)
         'morning_checks'   => ['morning-checks', true],
         // NOT search_chat (security review, 2026-10-09): the war room's search
         // includes the analyst's DIRECT MESSAGES and private channels, and an
@@ -81,7 +81,11 @@ function mcpTools(): array
             // hand table and column names to the client. mcpRunTool() catches,
             // logs and answers generically. Capability is checked by mcpToolAllowed().
             'capability' => $w['capability'], 'feature' => $w['feature'] ?? null,   // GH #217: on_call needs the duty rota
-            'handler' => fn($conn, $args, $analystId, $key) => call_user_func($w['handler'], $conn, $args, $analystId)];
+            // The reader goes along as a 4th argument: a handler that reads company-scoped data
+            // with it (supplier_contact's contracts) narrows to the KEY's companies too, not
+            // just its analyst's. Handlers that take three ignore it.
+            'handler' => fn($conn, $args, $analystId, $key) => call_user_func($w['handler'], $conn, $args, $analystId,
+                ['analyst_id' => $analystId, 'company_scope' => $key['company_scope'] ?? null])];
     }
     $project = ['type' => 'string', 'description' => 'The project: its code (PRJ-0042), its id, or enough of its name to be unique.'];
     $tools += [
@@ -224,6 +228,15 @@ function mcpTools(): array
                 'problem' => ['type' => 'string', 'description' => 'The problem: PRB-00012, just 12, or words from its title.'],
             ], 'required' => ['problem']],
             'module' => 'problems', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolProblemSummary',
+        ],
+        // MCP expansion Wave 2 - Contracts. ContractsService::renewalsFor() with the key's narrowed companies.
+        'renewals_due' => [
+            'description' => 'Contracts with a notice date or an end date in the next N days - the ones someone must decide about (renew, give notice, re-tender) - soonest first, '
+                           . 'with the supplier or customer, owner, value and whether the notice date has already passed. Use it for "what contracts are up for renewal", "anything I need to give notice on this month".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'days' => ['type' => 'integer', 'description' => 'How far ahead (default 30, max 365).'],
+            ], 'required' => []],
+            'module' => 'contracts', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolRenewalsDue',
         ],
         'project_dates' => [
             'description' => 'Project dates coming up across every project - stage ends, milestones and target finishes in the next N days - and milestones already missed. Use it for "is any project doing something big this week".',
@@ -1114,6 +1127,33 @@ function mcpToolProblemSummary(PDO $conn, array $args, int $analystId, array $ap
             $out[] = '- ' . date('j M Y', strtotime($n['created_datetime'])) . ', ' . ($n['author'] ?: 'someone') . ':';
             $out[] = aiUntrustedWrap(mb_substr($n['text'], 0, 600), 'problem');
         }
+    }
+    return implode("
+", $out);
+}
+
+/**
+ * MCP tool: contracts to decide about - notice or end date in the next N days (ContractsService::renewalsFor).
+ *
+ * @param array $args  days (1-365, default 30) - untrusted
+ */
+function mcpToolRenewalsDue(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../services/contracts.php';
+    $days = max(1, min(365, (int)($args['days'] ?? 30)));
+    $rows = ContractsService::renewalsFor($conn, ['analyst_id' => $analystId, 'company_scope' => $apiKey['company_scope'] ?? null], $days);
+    $span = "the next $days day" . ($days === 1 ? '' : 's');
+    if (!$rows) return "No active contract has a notice date or end date in $span.";
+    $d = fn($v) => $v ? date('j M Y', strtotime($v)) : null;
+    $out = [count($rows) . " contract(s) with a notice or end date in $span:"];
+    foreach ($rows as $r) {
+        $bits = [];
+        if ($r['notice_due'])        $bits[] = 'NOTICE BY ' . $d($r['notice_date']);
+        elseif ($r['notice_passed']) $bits[] = 'notice date passed (' . $d($r['notice_date']) . ')';
+        if ($r['contract_end'])      $bits[] = 'ends ' . $d($r['contract_end']);
+        if ($r['value'] !== null)    $bits[] = trim(($r['currency'] ?? '') . ' ' . number_format((float)$r['value'], 2));
+        $bits[] = 'owner ' . ($r['owner'] ?: 'none');
+        $out[] = sprintf('- %s "%s"%s [%s] - %s', $r['contract_number'], $r['title'], $r['party'] ? ' with ' . $r['party'] : '', $r['status'] ?: '?', implode('; ', $bits));
     }
     return implode("
 ", $out);

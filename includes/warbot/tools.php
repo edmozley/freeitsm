@@ -794,15 +794,26 @@ function warbotContractScope(PDO $conn, int $analystId, string $alias): string
  * its active contacts' phone numbers and email.
  *
  * @param array $args  the model's arguments - untrusted: query (a supplier name or words from a contract title)
+ * @param ?array $reader  from MCP / Talk: ['analyst_id', 'company_scope'] - the key's companies narrow the
+ *                        contracts too (ContractsService::readerScopeSql()). Warbot passes none: the analyst's.
  */
-function warbotToolSupplierContact(PDO $conn, array $args, int $analystId): string
+function warbotToolSupplierContact(PDO $conn, array $args, int $analystId, ?array $reader = null): string
 {
     $q = trim((string)($args['query'] ?? ''));
     if ($q === '') return 'Give me a supplier name or something from a contract title.';
     $like = warbotLike($q);
     // Contracts in companies this analyst cannot reach are never searched or
     // listed (3.5.0). Suppliers themselves are shared by every company.
-    $cScope = warbotContractScope($conn, $analystId, 'c');
+    // TRAP: from an MCP key the KEY's companies apply, not only its analyst's - a key narrowed
+    // to one company must not list another's contracts here (fixed after 6.1.0).
+    if ($reader !== null) {
+        require_once __DIR__ . '/../services/contracts.php';
+        [$rSql, $rIds] = ContractsService::readerScopeSql($conn, $reader, 'c');
+        foreach ($rIds as $id) $rSql = preg_replace('/\?/', (string)(int)$id, $rSql, 1);
+        $cScope = $rSql;
+    } else {
+        $cScope = warbotContractScope($conn, $analystId, 'c');
+    }
 
     $stmt = $conn->prepare(
         "SELECT DISTINCT s.id, s.trading_name, s.legal_name

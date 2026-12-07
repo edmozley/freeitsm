@@ -695,4 +695,56 @@ class ContractsService
         }
         return (string)$value;
     }
+
+    // ------------------------------------------------------------------
+    //  Reads for the AI tools (MCP expansion Wave 2 - renewals_due, and
+    //  supplier_contact's contracts). A reader ['analyst_id' => int,
+    //  'company_scope' => ?int[]]: the analyst's companies, narrowed by the
+    //  key's, never widened (readerCompanyScope()) - contract_party.php's rule.
+    // ------------------------------------------------------------------
+
+    /** " AND ..." keeping contracts (alias $c) in the reader's companies; ['', []] when every company. */
+    public static function readerScopeSql(PDO $conn, array $reader, string $c = 'c'): array
+    {
+        return contractVisibilitySqlForScope($conn, readerCompanyScope($conn, (int)$reader['analyst_id'], $reader['company_scope'] ?? null), $c);
+    }
+
+    /**
+     * Active contracts whose notice date or end date falls in the next $days days - the ones
+     * someone has to decide about - soonest first. A notice date already passed is kept while
+     * the contract still runs, flagged, because "too late to give notice" is worth saying.
+     *
+     * @param int $days  1-365
+     * @return array rows: id, contract_number, title, party (supplier or customer name), owner,
+     *               status, contract_end, notice_date, notice_period_days, value, currency,
+     *               notice_due (bool: the notice date is in the window), notice_passed (bool)
+     */
+    public static function renewalsFor(PDO $conn, array $reader, int $days = 30): array
+    {
+        $days = max(1, min(365, $days));
+        [$cSql, $cArgs] = self::readerScopeSql($conn, $reader, 'c');
+        $party = contractPartyReady($conn)
+            ? "CASE WHEN c.party_type = 'customer' THEN COALESCE(ct.name, cu.display_name) ELSE COALESCE(s.trading_name, s.legal_name) END"
+            : 'COALESCE(s.trading_name, s.legal_name)';
+        $custJoin = contractPartyReady($conn)
+            ? 'LEFT JOIN tenants ct ON ct.id = c.customer_tenant_id LEFT JOIN users cu ON cu.id = c.customer_user_id' : '';
+        $st = $conn->prepare("SELECT c.id, c.contract_number, c.title, $party AS party, a.full_name AS owner, cs.name AS status,
+                                     c.contract_end, c.notice_date, c.notice_period_days, c.contract_value AS value, c.currency,
+                                     (c.notice_date BETWEEN CURDATE() AND CURDATE() + INTERVAL ? DAY) AS notice_due,
+                                     (c.notice_date < CURDATE()) AS notice_passed
+                                FROM contracts c
+                           LEFT JOIN suppliers s ON s.id = c.supplier_id
+                           LEFT JOIN analysts a ON a.id = c.contract_owner_id
+                           LEFT JOIN contract_statuses cs ON cs.id = c.contract_status_id
+                                     $custJoin
+                               WHERE c.is_active = 1
+                                 AND (c.notice_date BETWEEN CURDATE() AND CURDATE() + INTERVAL ? DAY
+                                      OR c.contract_end BETWEEN CURDATE() AND CURDATE() + INTERVAL ? DAY)$cSql
+                            ORDER BY LEAST(IF(c.notice_date >= CURDATE(), c.notice_date, '9999-12-31'), COALESCE(c.contract_end, '9999-12-31')), c.id
+                               LIMIT 50");
+        $st->execute(array_merge([$days, $days, $days], $cArgs));
+        $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($rows as &$r) { $r['notice_due'] = (bool)$r['notice_due']; $r['notice_passed'] = (bool)$r['notice_passed']; }
+        return $rows;
+    }
 }
