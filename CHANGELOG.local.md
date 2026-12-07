@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3422 | Search            | Improvement | The MCP / Talk tool global_search is marked sensitive, so it starts off for Talk and Warbot until an administrator ticks it on System -> AI tools (Ed: searching everything is a visual job, done on the results page). MCP keys are unaffected. |
 | 3421 | Search            | Fix         | Global Search for MCP and Talk leaves confidential tickets out entirely (subject, messages, notes, attachments) under Tickets -> Settings' default 'block' policy, as every AI feature that reads many tickets does - a match alone would tell the AI which tickets hold the words. The page and REST are unchanged. Fixed on top of PR #538. |
 | 3420 | Search            | Feature     | REST API GET /api/v1/search and the MCP tool global_search, both only while Global Search is on: the key's readable resources and its analyst's modules, in the key's companies (readerCompanyScope()); what MCP searches follows the key's ticket text level. By @cloudcogsio (PR #538). |
 | 3419 | Search            | Feature     | Record previews for projects (status, health, owner, dates, company) and documents (type, size, the records it is attached to that the reader may see, who uploaded it and when), each behind the same rule as opening it. By @cloudcogsio (PR #538). |

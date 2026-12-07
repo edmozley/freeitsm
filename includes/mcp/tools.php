@@ -95,11 +95,13 @@ function mcpTools(): array
                 'query' => ['type' => 'string', 'description' => 'Words to find; may include in:tasks, after:2026-01-01, company:"Acme Ltd", "exact phrase", -excluded.'],
                 'limit' => ['type' => 'integer', 'description' => 'With one in: group, how many records (default 20, max 100).'],
             ], 'required' => ['query']],
-            // Not 'sensitive': it answers with references, titles, companies and links
-            // (no snippets, no record text), as list_projects and my_tickets do. What it
-            // SEARCHES follows the key's ticket text level (mcpTicketTextLevel()), so a
-            // key cannot learn by searching what ticket_summary would not show it.
-            'module' => null, 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolGlobalSearch',
+            // 'sensitive' (Ed, 7 December 2026): it starts OFF for Talk and Warbot - searching
+            // everything is a visual job, done on the results page - until an administrator
+            // ticks it on System -> AI tools. MCP keys are unaffected (no key_tick). It answers
+            // with references, titles, companies and links (no record text); what it SEARCHES
+            // follows the key's ticket text level (mcpTicketTextLevel()), and confidential
+            // tickets stay out under the block policy (exclude_confidential_tickets).
+            'module' => null, 'company_safe' => true, 'capability' => null, 'sensitive' => true, 'handler' => 'mcpToolGlobalSearch',
             'available' => function (PDO $conn, array $apiKey): bool {
                 require_once __DIR__ . '/../search/global.php';
                 return globalSearchEnabled($conn) && (bool)searchAllowedGroups(searchScopeForApiKey($conn, $apiKey, false, mcpTicketTextLevel($apiKey)));

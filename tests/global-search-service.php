@@ -257,6 +257,21 @@ try {
         }
     }
 
+    echo "global_search starts off for Talk (Ed, 7 December 2026)\n";
+    require_once __DIR__ . '/../includes/mcp/tools.php';
+    $gsTool = mcpTools()['global_search'] ?? null;
+    check('global_search is sensitive', !empty($gsTool['sensitive']), true);
+    require_once __DIR__ . '/../includes/ai_tool_doors.php';
+    $doorsWas = $conn->query("SELECT setting_value FROM system_settings WHERE setting_key = 'ai_door_tools'")->fetchColumn();
+    $conn->exec("DELETE FROM system_settings WHERE setting_key = 'ai_door_tools'");
+    aiDoorToolChoices($conn, true);
+    try {
+        check('...so Talk starts without it', aiDoorToolAllowed($conn, 'talk', 'global_search', $gsTool ?? []), false);
+    } finally {
+        if ($doorsWas !== false) $conn->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES ('ai_door_tools', ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)")->execute([$doorsWas]);
+        aiDoorToolChoices($conn, true);
+    }
+
     echo "Results rows\n";
     if (isMultiTenant($conn)) {
         $dname = (string)$conn->query("SELECT name FROM tenants WHERE id = " . (int)getDefaultTenantId($conn))->fetchColumn();
