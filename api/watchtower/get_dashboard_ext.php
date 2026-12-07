@@ -153,7 +153,7 @@ try {
         $loc = (string)$lang->fetchColumn();
         if ($loc !== '' && array_key_exists($loc, I18n::getSupportedLocales())) I18n::setLocale($loc);
         else I18n::initFromSession();
-    } catch (Throwable) { /* English */ }
+    } catch (Throwable $e) { /* English */ }
     $data['ext_cards'] = wtExtCards($conn, $data, $scope, (int)$auth['analyst_id']);
     $nameSt = $conn->prepare('SELECT full_name FROM analysts WHERE id = ?');
     $nameSt->execute([(int)$auth['analyst_id']]);
