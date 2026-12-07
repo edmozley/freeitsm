@@ -67,8 +67,8 @@ $translationNamespaces = ['common'];
 // once the separate "Show a search box on the home page" tick is on too (D7).
 require_once 'includes/search/global.php';
 $gsConn = connectToDatabase();
-$globalSearchOn = globalSearchEnabled($gsConn);
-$globalSearchBox = globalSearchHomeBox($gsConn);   // implies $globalSearchOn
+$globalSearchOn = globalSearchAvailableFor($gsConn, (int)$_SESSION['analyst_id']);   // switched on, and a module it covers
+$globalSearchBox = $globalSearchOn && globalSearchHomeBox($gsConn);
 if ($globalSearchBox) $translationNamespaces[] = 'search';   // the box's strings; Ctrl-K's live in common
 ?>
 <!DOCTYPE html>
@@ -327,7 +327,7 @@ if ($globalSearchBox) $translationNamespaces[] = 'search';   // the box's string
                 <input type="search" id="gs-landing-input" name="q" placeholder="<?php echo htmlspecialchars(t('search.placeholder')); ?>" aria-label="<?php echo htmlspecialchars(t('search.heading')); ?>">
                 <button type="submit" class="gs-submit"><?php echo htmlspecialchars(t('search.search')); ?></button>
             </form>
-            <div class="gs-hint"><?php echo htmlspecialchars(t('search.hint')); ?></div>
+            <div class="gs-hint"><?php echo htmlspecialchars(t(isMultiTenant($gsConn) ? 'search.hint' : 'search.hint_single')); ?></div>
         </div>
         <?php endif; ?>
 
@@ -369,7 +369,7 @@ if ($globalSearchBox) $translationNamespaces[] = 'search';   // the box's string
         window.GS_DATA = <?php echo json_encode(globalSearchPickerData($gsConn, (int)$_SESSION['analyst_id']), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;
     </script>
     <script src="assets/js/search-box.js?v=2"></script>
-    <script src="assets/js/global-search.js?v=4"></script>
+    <script src="assets/js/global-search.js?v=5"></script>
     <script>
         // Enter goes to the results page; the box's pickers work here too.
         window.FreeITSMSearchBox.attach(document.getElementById('gs-landing-input'), window.GS_DATA, {

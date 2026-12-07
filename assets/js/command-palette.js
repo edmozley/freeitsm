@@ -5,12 +5,14 @@
  * Ctrl-K, lets you jump straight to any module you can access, run a couple of
  * quick actions, and search tickets / CMDB items / assets by name.
  *
- * The page injects two globals before this loads (see renderWaffleMenuJS in
+ * The page injects three globals before this loads (see renderCommandPalette in
  * includes/waffle-menu.php):
  *   window.CP_BASE     — BASE_URL, prefixed to every navigation target.
  *   window.CP_MODULES  — [{ key, name, path, icon }] already filtered to the
  *                        modules this analyst may see, so the palette never
  *                        offers a destination the waffle launcher wouldn't.
+ *   window.CP_GLOBAL_SEARCH - true when this analyst may use Global Search: the
+ *                        results then end with a "See all results" row.
  *
  * Entity search goes to api/system/global_search.php, which applies the same
  * module + company scoping server-side.
@@ -276,7 +278,10 @@
         // Global Search (when switched on): one last row that opens the results
         // page for what was typed. LAST, so it is never picked ahead of a match:
         // the palette is a jump list, and "LT-001" + Enter must still open LT-001.
-        if (window.CP_GLOBAL_SEARCH && q.length >= 2) {
+        // Only once the server has answered (serverResults given, [] included): before
+        // that it would be the only row, and Enter on a typed "LT-001" would open the
+        // results page instead of the asset the answer is about to offer.
+        if (window.CP_GLOBAL_SEARCH && q.length >= 2 && serverResults !== undefined) {
             var typed = input.value.trim();
             html += '<div class="cmdp-group-label">' + esc(cp('global_search', 'Search everything')) + '</div>' +
                 row(pending.length,
@@ -434,6 +439,8 @@
             .catch(function () {
                 if (seq !== searchSeq) return;
                 searchWrap.classList.remove('loading');
+                if (input.value.trim() !== q) return;
+                render([]);   // no matches to show, but "See all results" still works
             });
     }
 

@@ -164,6 +164,11 @@
             render(d);
         } catch (e) {
             if (mine !== seq) return;
+            if (offset) {
+                // "More" failed: keep what is already listed, and say so above it.
+                noticesEl.insertAdjacentHTML('beforeend', '<div class="gs-notice">' + esc(T('failed')) + '</div>');
+                return;
+            }
             resultsEl.innerHTML = '<p class="gs-empty">' + esc(T('failed')) + '</p>';
         }
     }
@@ -188,8 +193,13 @@
                 html += chip(T('group_count', { group: groupLabel(g.group), n: g.total }), { q: setKeyword(q, 'in', g.group) });
             });
         }
-        if (kw.after)  html += chip(T('after_chip', { date: chipDate(kw.after) }), { q: setKeyword(q, 'after', null) }, true);
-        if (kw.before) html += chip(T('before_chip', { date: chipDate(kw.before) }), { q: setKeyword(q, 'before', null) }, true);
+        // Date chips: remove a date that is set, or open the box's date picker to add one.
+        html += kw.after
+            ? chip(T('after_chip', { date: chipDate(kw.after) }), { q: setKeyword(q, 'after', null) }, true)
+            : chip(T('after_pick') + ' ▾', { action: 'after' });
+        html += kw.before
+            ? chip(T('before_chip', { date: chipDate(kw.before) }), { q: setKeyword(q, 'before', null) }, true)
+            : chip(T('before_pick') + ' ▾', { action: 'before' });
         if (DATA.multi_company) {
             html += kw.company
                 ? chip(T('company_named', { name: kw.company }), { q: setKeyword(q, 'company', null) }, true)
@@ -224,7 +234,11 @@
         var meta = [];
         if (!(current.data && current.data.single_company) && r.company_name) meta.push('<span class="gs-company">' + esc(r.company_name) + '</span>');
         var title = (r.reference ? '<span class="gs-ref">' + esc(r.reference) + '</span> ' : '') + highlight(r.title, terms);
-        var link = r.link ? '<a class="gs-title" href="' + esc(BASE + r.link) + '">' + title + '</a>' : '<span class="gs-title">' + title + '</span>';
+        var link = !r.link ? '<span class="gs-title">' + title + '</span>'
+            // A link document: download.php answers with where it lives (JSON), so it is opened from that answer.
+            : r.type === 'document' && r.doc_kind === 'link'
+                ? '<a class="gs-title" href="' + esc(BASE + r.link) + '" data-doc-link="' + esc(r.id) + '">' + title + '</a>'
+                : '<a class="gs-title" href="' + esc(BASE + r.link) + '">' + title + '</a>';
         return '<li class="gs-row">'
             + '<div class="gs-row-head">' + meta.join('') + link + previewBadge(r)
             + (r.internal ? ' <span class="gs-badge">' + esc(T('internal_note')) + '</span>' : '') + '</div>'
@@ -270,14 +284,33 @@
         if (!el || !(chipsEl.contains(el) || resultsEl.contains(el))) return;
         e.preventDefault();
         if (el.dataset.action === 'more') { if (current.data && current.data.next_offset != null) run(current.q, current.data.next_offset); return; }
-        if (el.dataset.action === 'company') {
-            input.value = (input.value.trim() + ' company:').trim();
+        if (['company', 'after', 'before'].indexOf(el.dataset.action) !== -1) {
+            // Type the keyword into the box: its picker opens (search-box.js).
+            input.value = (input.value.trim() + ' ' + el.dataset.action + ':').trim();
             input.focus();
             input.setSelectionRange(input.value.length, input.value.length);
             input.dispatchEvent(new Event('input', { bubbles: true }));
             return;
         }
         go(el.dataset.q, true);
+    });
+    // A link document: ask download.php (which checks access and records it) where it
+    // lives, and open that - only an http(s) address, never javascript: or data:.
+    resultsEl.addEventListener('click', async function (e) {
+        var a = e.target.closest('[data-doc-link]');
+        if (!a) return;
+        e.preventDefault();
+        var win = window.open('', '_blank');   // opened now, inside the click, so no popup blocker
+        try {
+            var r = await fetch(BASE + 'api/documents/download.php?id=' + encodeURIComponent(a.dataset.docLink), { headers: { 'Accept': 'application/json' } });
+            var d = await r.json();
+            if (d && d.success && /^https?:\/\//i.test(d.external_url || '')) {
+                if (win) { win.opener = null; win.location.href = d.external_url; } else { window.location.href = d.external_url; }
+                return;
+            }
+        } catch (err) { /* below */ }
+        if (win) win.close();
+        noticesEl.insertAdjacentHTML('beforeend', '<div class="gs-notice">' + esc(T('failed')) + '</div>');
     });
     window.addEventListener('popstate', function () {
         go(new URLSearchParams(location.search).get('q') || '', false);

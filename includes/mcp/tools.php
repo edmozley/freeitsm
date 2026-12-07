@@ -96,11 +96,13 @@ function mcpTools(): array
                 'limit' => ['type' => 'integer', 'description' => 'With one in: group, how many records (default 20, max 100).'],
             ], 'required' => ['query']],
             // Not 'sensitive': it answers with references, titles, companies and links
-            // (no snippets, no record text), as list_projects and my_tickets do.
+            // (no snippets, no record text), as list_projects and my_tickets do. What it
+            // SEARCHES follows the key's ticket text level (mcpTicketTextLevel()), so a
+            // key cannot learn by searching what ticket_summary would not show it.
             'module' => null, 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolGlobalSearch',
             'available' => function (PDO $conn, array $apiKey): bool {
                 require_once __DIR__ . '/../search/global.php';
-                return globalSearchEnabled($conn) && (bool)searchAllowedGroups(searchScopeForApiKey($conn, $apiKey, false));
+                return globalSearchEnabled($conn) && (bool)searchAllowedGroups(searchScopeForApiKey($conn, $apiKey, false, mcpTicketTextLevel($apiKey)));
             },
         ],
         // Talk (5 Dec 2026): Ed asked how to fix MFA prompts and was told to go and read article
@@ -545,12 +547,13 @@ function mcpToolGlobalSearch(PDO $conn, array $args, int $analystId, array $apiK
     require_once __DIR__ . '/../services/search.php';
     $q = trim((string)($args['query'] ?? ''));
     if ($q === '') throw new ServiceError('validation', 'missing_field', 'Give some words to search for.');
-    $res = GlobalSearchService::search($conn, searchScopeForApiKey($conn, $apiKey, false), $q,
+    $res = GlobalSearchService::search($conn, searchScopeForApiKey($conn, $apiKey, false, mcpTicketTextLevel($apiKey)), $q,
                                        ['limit' => (int)($args['limit'] ?? 20), 'tz' => 'UTC']);
     if (!$res['ok']) {
-        return $res['reason'] === 'no_usable_terms'
-            ? 'Nothing searchable in that query - words shorter than ' . $res['min_length'] . ' letters are ignored.'
-            : 'The search index is not available.';
+        if ($res['reason'] !== 'no_usable_terms') return 'The search index is not available.';
+        return $res['dropped']
+            ? 'Nothing searchable in that query - words shorter than ' . $res['min_length'] . ' letters are ignored (' . implode(', ', $res['dropped']) . ').'
+            : 'Add at least one word to search for: in:, after:, before: and company: only narrow a search.';
     }
     $line = function (string $group, array $r): string {
         return sprintf('- [%s] %s%s%s%s', $group, $r['reference'] ? $r['reference'] . ' ' : '', $r['title'],

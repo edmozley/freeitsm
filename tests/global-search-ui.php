@@ -37,6 +37,7 @@ foreach ([GLOBAL_SEARCH_SETTING, GLOBAL_SEARCH_HOME_BOX_SETTING] as $k) {
 }
 $sessions = [];
 $adminId = 0;
+$noModId = 0;
 try {
     $f = gsFixtures($conn, $W);
     $analyst = $f['analyst']['full'];
@@ -79,15 +80,21 @@ try {
     $d = json_decode($body, true) ?: [];
     check('on_endpoint_returns_groups', [$code, !empty($d['success']), ($d['groups'][0]['results'][0]['link'] ?? '') !== ''], [200, true, true]);
     check('...and says whether the index is current', array_key_exists('index_current', $d), true);
-    [$code, $body] = $get('api/search/query.php?q=' . str_repeat('zz ', 4000), $analyst);
-    check('endpoint_never_leaks_exception_text', str_contains($body, 'SQLSTATE') || str_contains($body, 'PDO'), false);
+    [$code, $body] = $get('api/search/query.php?q[]=' . $W, $analyst);
+    check('an_array_q_is_no_words_not_a_php_warning', [json_decode($body, true) !== null, str_contains($body, 'Array to string')], [true, false]);
+    [$code, $body] = $get('search/?q[]=' . $W, $analyst);
+    check('...on the page too', [$code, str_contains($body, 'Array to string')], [200, false]);
     [$code, $body] = $get('search/?q=' . $W, $analyst);
     check('the page loads', [$code, str_contains($body, 'id="gs-input"')], [200, true]);
     check('...with the query in the box, escaped', str_contains($body, 'value="' . $W . '"'), true);
     [, $body] = $get('search/?q=' . urlencode('"><script>x</script>'), $analyst);
     check('...a hostile query is escaped', str_contains($body, '"><script>x</script>'), false);
+    $ch = curl_init("$base/api/search/query.php?q=" . $W);   // no cookie at all
+    curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30]);
+    $body = (string)curl_exec($ch);
+    check('no_session_no_results', [in_array((int)curl_getinfo($ch, CURLINFO_HTTP_CODE), [401, 403], true), str_contains($body, '"groups"')], [true, false]);
     [$code, $body] = $get('api/search/query.php?q=' . $W, 0);
-    check('no session, no results', str_contains($body, '"groups"'), false);
+    check('a session without an analyst, no results', str_contains($body, '"groups"'), false);
 
     echo "Picker data\n";
     $pd = globalSearchPickerData($conn, $analyst);
@@ -154,6 +161,23 @@ try {
     [, $body] = $get('api/system/global_search_settings.php?action=save&enabled=0', $admin);
     check('a GET never saves', globalSearchEnabled($conn), true);
 
+    echo "An analyst with none of the modules it covers is not offered it\n";
+    $conn->prepare("INSERT INTO analysts (username, password_hash, full_name, email, is_active, is_admin, can_access_all_modules, can_access_all_tenants)
+                    VALUES (?, '!', 'ZZgs nomodules', ?, 1, 0, 0, 1)")
+         ->execute([$W . 'nomod' . bin2hex(random_bytes(3)), $W . 'nomod@example.invalid']);
+    $noModId = (int)$conn->lastInsertId();
+    check('not_available_without_a_covered_module', globalSearchAvailableFor($conn, $noModId), false);
+    check('POSITIVE CONTROL: available to an analyst with modules', globalSearchAvailableFor($conn, $analyst), true);
+    [$code, , $loc] = $get('search/?q=' . $W, $noModId);
+    check('...the results page sends them home', [$code, $loc !== null && !str_contains($loc, 'search')], [302, true]);
+    [, $body] = $get('index.php', $noModId);
+    check('...no palette row on the home page', str_contains($body, 'window.CP_GLOBAL_SEARCH = true'), false);
+
+    echo "A save that names only the home box leaves the switch alone\n";
+    [, $body] = $get('api/system/global_search_settings.php', $admin, ['action' => 'save', 'home_box' => false]);
+    $d = json_decode($body, true) ?: [];
+    check('partial_save_keeps_global_search_on', [$d['enabled'] ?? null, $d['home_box'] ?? null], [true, false]);
+
     echo "Ctrl-K\n";
     $off();
     [, $body] = $get('tickets/', $analyst);
@@ -193,6 +217,7 @@ try {
 } finally {
     foreach ($sessions as $s) @unlink($s);
     if (!empty($adminId)) $conn->prepare("DELETE FROM analysts WHERE id = ? AND full_name = 'ZZgs admin'")->execute([$adminId]);
+    if (!empty($noModId)) $conn->prepare("DELETE FROM analysts WHERE id = ? AND full_name = 'ZZgs nomodules'")->execute([$noModId]);
     if ($f) gsFixturesDrop($conn, $f);
     foreach ($snaps as $k => $v) {
         $conn->prepare("DELETE FROM system_settings WHERE setting_key = ?")->execute([$k]);

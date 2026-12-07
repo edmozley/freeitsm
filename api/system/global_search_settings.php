@@ -32,8 +32,11 @@ try {
     if ($action === 'save') {
         // A GET that saves would let any link switch it for an administrator (csrf.php).
         csrfRequireWriteMethod();
-        $on = !empty($in['enabled']);
-        globalSearchSettingPut($conn, GLOBAL_SEARCH_SETTING, $on ? '1' : '0');
+        // Only what was sent: a save naming just home_box must not switch the search off.
+        if (array_key_exists('enabled', $in)) {
+            globalSearchSettingPut($conn, GLOBAL_SEARCH_SETTING, !empty($in['enabled']) ? '1' : '0');
+        }
+        $on = globalSearchEnabled($conn);
         if ($on && array_key_exists('home_box', $in)) {
             globalSearchSettingPut($conn, GLOBAL_SEARCH_HOME_BOX_SETTING, !empty($in['home_box']) ? '1' : '0');
         }

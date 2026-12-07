@@ -1,7 +1,8 @@
 <?php
 /**
- * Global Search: the install switch, the index version, and the two scope
- * builders (a signed-in analyst; a REST API key).
+ * Global Search: the index version, the two scope builders (a signed-in
+ * analyst; a REST API key or MCP) and the pickers' data. The switches are in
+ * switch.php.
  *
  * A scope is built by its CALLER and handed to GlobalSearchService, never read
  * from the session inside the service: the API has no session, and a scope that
@@ -9,52 +10,14 @@
  * permissions.
  */
 
+require_once __DIR__ . '/switch.php';   // the settings and who may search
 require_once __DIR__ . '/search.php';
 require_once __DIR__ . '/../tenancy.php';
 
-/** system_settings key of the on/off switch. Unset means off (upgrades change nothing). */
-const GLOBAL_SEARCH_SETTING = 'global_search_enabled';
-/** system_settings key of "Show a search box on the home page" (D7). Unset means off. */
-const GLOBAL_SEARCH_HOME_BOX_SETTING = 'global_search_home_box';
 /** system_settings key recording which corpus shape the last full rebuild wrote. */
 const SEARCH_INDEX_VERSION_SETTING = 'search_index_version';
 /** 2 = the corpus holds tasks, changes, problems, contracts and projects too. */
 const SEARCH_INDEX_VERSION = 2;
-
-/**
- * One system_settings value, or null when it is unset or cannot be read. Every
- * Global Search setting reads "unset = off", so a read that fails is off too:
- * the feature stays hidden rather than appearing half-configured.
- *
- * @param string $key  the setting_key
- */
-function globalSearchSettingGet(PDO $conn, string $key): ?string
-{
-    try {
-        $st = $conn->prepare("SELECT setting_value FROM system_settings WHERE setting_key = ?");
-        $st->execute([$key]);
-        $v = $st->fetchColumn();
-        return $v === false ? null : (string)$v;
-    } catch (Throwable) {
-        return null;
-    }
-}
-
-/** Is Global Search switched on for this install? Off unless an administrator turned it on. */
-function globalSearchEnabled(PDO $conn): bool
-{
-    return globalSearchSettingGet($conn, GLOBAL_SEARCH_SETTING) === '1';
-}
-
-/**
- * Does the home page show the search box (D7)? Only while Global Search is on,
- * and only once an administrator has ticked it: the tick does nothing while the
- * search is off, so switching the search off hides the box without forgetting it.
- */
-function globalSearchHomeBox(PDO $conn): bool
-{
-    return globalSearchEnabled($conn) && globalSearchSettingGet($conn, GLOBAL_SEARCH_HOME_BOX_SETTING) === '1';
-}
 
 /** Has a full rebuild indexed the record types Global Search needs? */
 function searchIndexCurrent(PDO $conn): bool
@@ -120,16 +83,6 @@ function searchScopeForAnalystAllCompanies(PDO $conn, int $analystId, array $ove
 }
 
 /**
- * The v1 resource each searchable module needs `read` on, for an API key.
- * Documents need the documents resource; internal notes need ticket_notes.
- */
-function searchApiModuleResources(): array
-{
-    return ['tickets' => 'tickets', 'tasks' => 'tasks', 'changes' => 'changes', 'problems' => 'problems',
-            'contracts' => 'contracts', 'projects' => 'projects', 'knowledge' => 'knowledge'];
-}
-
-/**
  * The scope for a REST API key: never wider than the key, nor than its analyst.
  *
  * Modules = the analyst's grants now ∩ the modules whose resource the key may
@@ -146,8 +99,12 @@ function searchApiModuleResources(): array
  *
  * @param array $apiKey  the authenticated key: analyst_id, permissions, company_scope
  * @param bool $byKeyPermissions  false = the analyst's modules, internal notes and documents (MCP)
+ * @param ?string $ticketText  MCP only: the key's ticket text level (mcpTicketTextLevel()) - 'none' searches
+ *                             a ticket's subject only, 'notes' adds staff notes, 'messages' adds the messages and
+ *                             their attachments. A key must not learn by searching what it may not read (the TRAP
+ *                             on mcpTicketTextLevel()). null = no limit (REST: tickets:read already reads them).
  */
-function searchScopeForApiKey(PDO $conn, array $apiKey, bool $byKeyPermissions = true): array
+function searchScopeForApiKey(PDO $conn, array $apiKey, bool $byKeyPermissions = true, ?string $ticketText = null): array
 {
     $analystId = (int)($apiKey['analyst_id'] ?? 0);
     $perms = $apiKey['permissions'] ?? [];
@@ -188,6 +145,16 @@ function searchScopeForApiKey(PDO $conn, array $apiKey, bool $byKeyPermissions =
     }
     require_once __DIR__ . '/../knowledge/visibility.php';
     $overrides['knowledge_viewer'] = KnowledgeViewer::forApiKey($conn, $apiKey);
+
+    if ($ticketText !== null && $ticketText !== 'messages') {
+        $overrides['exclude_source_types'] = $ticketText === 'notes'
+            ? [SEARCH_SOURCE_EMAIL, SEARCH_SOURCE_ATTACHMENT]
+            : [SEARCH_SOURCE_EMAIL, SEARCH_SOURCE_ATTACHMENT, SEARCH_SOURCE_NOTE];
+    }
+    // Documents are found through the records they hang off, in every module the
+    // analyst has - as on the page - not only the seven this search lists
+    // (searchScopeForAnalyst() builds the document clause from it).
+    $overrides['document_modules'] = $grants;
 
     $out = searchScopeForAnalyst($conn, $analystId, $overrides);
     if (!$can('documents')) {

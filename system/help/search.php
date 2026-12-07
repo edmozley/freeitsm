@@ -16,7 +16,7 @@ require __DIR__ . '/_top.php';
     <div class="help-section-header"><?php echo helpSectionNum('overview'); ?>
         <div>
             <h3>What this page is for</h3>
-            <p>It shows what the search index holds, and lets you rebuild it. It is a diagnostic screen rather than a settings screen — there is nothing here you need to configure to make search work.</p>
+            <p>It shows what the search index holds, and lets you rebuild it. Search in the modules and Ctrl-K needs nothing configured here. The one setting is <a href="#global-admin">Global Search</a>, off until you switch it on.</p>
         </div>
     </div>
     <div class="help-note ok"><strong>The index keeps itself up to date.</strong> A new ticket, message, note or article is indexed as it is created. You do not need to schedule anything, and you do not need to visit this page as part of normal running.</div>
@@ -39,7 +39,7 @@ require __DIR__ . '/_top.php';
             <tr><td><strong>Notes</strong></td><td>notes your team adds to tickets</td></tr>
             <tr><td><strong>Knowledge articles</strong></td><td>the knowledge base</td></tr>
             <tr><td><strong>Attachment text</strong></td><td>the text read out of files attached to tickets — see below</td></tr>
-            <tr><td><strong>Tasks, changes, problems, contracts and projects</strong></td><td>each record's title and main text - kept ready for Global Search, which searches every module at once (a later release). Who may see each one is decided when you search, from the record itself, so a record moved to another company or made members-only is never shown to the wrong person, even before the index catches up.</td></tr>
+            <tr><td><strong>Tasks, changes, problems, contracts and projects</strong></td><td>each record's title and main text - read by <a href="#global-admin">Global Search</a>, which searches every module at once. Who may see each one is decided when you search, from the record itself, so a record moved to another company or made members-only is never shown to the wrong person, even before the index catches up.</td></tr>
         </tbody>
     </table></div>
     <p>The page also reports when the index was last updated, and how many tickets, articles and other records are <em>not</em> in it. Either <strong>"Everything is indexed. Nothing to do."</strong> or a count that tells you exactly how much a rebuild would pick up.</p>

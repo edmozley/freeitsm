@@ -33,7 +33,8 @@ try {
     I18n::initFromSession();
 
     $analystId = (int)$_SESSION['analyst_id'];
-    $q = mb_substr(trim((string)($_GET['q'] ?? '')), 0, 1000, 'UTF-8');   // a search box, not a document
+    // is_string first: ?q[]=x is an array, and casting one prints a warning before the JSON.
+    $q = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';   // the service cuts it to MAX_QUERY_LENGTH
     $res = GlobalSearchService::search($conn, searchScopeForAnalystAllCompanies($conn, $analystId), $q, [
         'limit'  => 20,
         'offset' => (int)($_GET['offset'] ?? 0),

@@ -127,7 +127,7 @@ try {
     $tasks = array_values(array_filter($r['groups'], fn($g) => $g['group'] === 'tasks'))[0] ?? null;
     check('top_three_per_group', [$tasks['total'] ?? null, count($tasks['results'] ?? [])], [6, 3]);
     $one = $tasks['results'][0] ?? [];
-    check('a record has its display fields', array_keys($one), ['type', 'id', 'title', 'reference', 'company_id', 'company_name', 'created', 'link', 'snippet', 'matched', 'internal']);
+    check('a record has its display fields', array_keys($one), ['type', 'id', 'title', 'reference', 'company_id', 'company_name', 'created', 'link', 'doc_kind', 'snippet', 'matched', 'internal']);
     check('...link from entityLink()', $one['link'] ?? null, 'tasks/?task=' . ($one['id'] ?? 0));
     check('...the title comes from the record, not the index', str_starts_with((string)($one['title'] ?? ''), 'ZZgs'), true);
     $two = array_column($svc($sFull, "in:tasks in:changes $W")['groups'], 'group'); sort($two);
@@ -184,6 +184,54 @@ try {
     $noNotes = $allRead; unset($noNotes['ticket_notes']);
     check('no ticket_notes:read -> internal notes excluded', searchScopeForApiKey($conn, $key($noNotes, null))['exclude_internal_notes'], true);
     check('ticket_notes:read -> internal notes included', searchScopeForApiKey($conn, $key($allRead, null))['exclude_internal_notes'], false);
+    check('documents_through_every_module_the_analyst_has', array_key_exists('document_modules', searchScopeForApiKey($conn, $key($allRead, null)))
+        && searchScopeForApiKey($conn, $key($allRead, null))['document_modules'] === modulesWithoutSwitchedOff($conn, getAnalystAllowedModules($conn, $full)), true);
+
+    echo "MCP: what a key may search follows its ticket text level\n";
+    // Two tickets: one whose only match is a customer message, one whose only
+    // match is a staff note. A key at 'none' must not learn either exists by searching.
+    $mcpKey = ['id' => 0, 'analyst_id' => $full, 'permissions' => ['mcp' => ['read']], 'company_scope' => apiEffectiveCompanyScope($conn, $full, null)];
+    $tk = [];
+    foreach (['msg' => SEARCH_SOURCE_EMAIL, 'note' => SEARCH_SOURCE_NOTE] as $k => $src) {
+        $conn->prepare("INSERT INTO tickets (ticket_number, subject, tenant_id, created_datetime) VALUES (?, ?, NULL, UTC_TIMESTAMP())")
+             ->execute(['ZZGS-' . bin2hex(random_bytes(3)), "ZZgs mcp $k ticket"]);
+        $tk[$k] = (int)$conn->lastInsertId();
+        searchCorpusUpsert($conn, ['source_type' => $src, 'source_id' => 2140000000 + $tk[$k], 'ticket_id' => $tk[$k],
+            'tenant_scope' => SEARCH_SCOPE_DEFAULT, 'title' => 'x', 'body' => 'zzgsmcplevel secret words']);
+    }
+    try {
+        $found = fn(string $level) => array_values(array_intersect(ids($svc(searchScopeForApiKey($conn, $mcpKey, false, $level), 'in:tickets zzgsmcplevel', ['limit' => 100])),
+                                                                  ['ticket:' . $tk['msg'], 'ticket:' . $tk['note']]));
+        check('level_none_finds_neither', $found('none'), []);
+        check('level_notes_finds_the_note_only', $found('notes'), ['ticket:' . $tk['note']]);
+        $both = ['ticket:' . $tk['msg'], 'ticket:' . $tk['note']]; sort($both);
+        check('POSITIVE CONTROL: level messages finds both', $found('messages'), $both);
+        check('REST (no level) is unchanged', count(array_intersect(ids($svc(searchScopeForApiKey($conn, $key($allRead, null)), 'in:tickets zzgsmcplevel', ['limit' => 100])), $both)), 2);
+    } finally {
+        foreach ($tk as $id) {
+            $conn->prepare("DELETE FROM search_documents WHERE ticket_id = ?")->execute([$id]);
+            $conn->prepare("DELETE FROM tickets WHERE id = ?")->execute([$id]);
+        }
+    }
+
+    echo "Results rows\n";
+    if (isMultiTenant($conn)) {
+        $dname = (string)$conn->query("SELECT name FROM tenants WHERE id = " . (int)getDefaultTenantId($conn))->fetchColumn();
+        $row = null;
+        foreach (($svc(searchScopeForAnalystAllCompanies($conn, $full), "in:tasks $W", ['limit' => 100])['results'] ?? []) as $r) {
+            if ($r['type'] === 'task' && $r['id'] === $f['task']['null']) $row = $r;
+        }
+        check('a_record_with_no_company_is_named_as_the_default_company', $row['company_name'] ?? null, $dname);
+    } else {
+        echo "  skip a_record_with_no_company_is_named_as_the_default_company (single-company install)\n";
+    }
+    $conn->prepare("UPDATE documents SET kind = 'link', external_url = 'https://example.invalid/zz' WHERE id = ?")->execute([$f['document']['live']]);
+    $kinds = [];
+    foreach (($svc(searchScopeForAnalystAllCompanies($conn, $full), "in:documents $W", ['limit' => 100])['results'] ?? []) as $r) $kinds[$r['id']] = $r['doc_kind'];
+    check('a_link_document_says_so', $kinds[$f['document']['live']] ?? null, 'link');
+    $conn->prepare("UPDATE documents SET kind = 'file', external_url = NULL WHERE id = ?")->execute([$f['document']['live']]);
+    $r = $svc(searchScopeForAnalystAllCompanies($conn, $full), $W . str_repeat(' ', GlobalSearchService::MAX_QUERY_LENGTH) . ' in:changes');
+    check('every_door_cuts_the_query_at_the_same_length (an in: past the cut is ignored)', [isset($r['groups']) && $r['groups'] !== [], isset($r['group'])], [true, false]);
 } finally {
     foreach ($extraTasks as $id) {
         $conn->prepare("DELETE FROM search_documents WHERE source_type = 'task' AND source_id = ?")->execute([$id]);

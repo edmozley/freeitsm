@@ -11,6 +11,7 @@ return [
     'placeholder' => 'Search tickets, tasks, changes, knowledge…',
     'search'      => 'Search',
     'hint'        => 'in: after: before: company: · Ctrl-K works anywhere',
+    'hint_single' => 'in: after: before: · Ctrl-K works anywhere',   // one company: no company:
     'help'        => 'Help',
 
     // Chips and groups
@@ -22,6 +23,8 @@ return [
     'after_chip'    => 'After {date}',
     'before_chip'   => 'Before {date}',
     'company_chip'  => 'Company',
+    'after_pick'    => 'After',
+    'before_pick'   => 'Before',
     'company_named' => 'Company: {name}',
     'remove'        => 'Remove',
     'groups' => [

@@ -882,8 +882,9 @@ function renderSectionMemory(?bool $on = null): void {
  * destination the launcher wouldn't. In the analyst's own order (GH #187), so
  * ⌘K then Enter goes to their first module.
  *
- * CP_GLOBAL_SEARCH says whether Global Search is switched on: the palette then
- * ends its results with "See all results" (System → Search).
+ * CP_GLOBAL_SEARCH says whether this analyst may use Global Search (switched on
+ * in System → Search, and a module it covers): the palette then ends its results
+ * with "See all results".
  */
 function renderCommandPalette(): void {
     // $modules is defined at this file's top level (global scope) when a header
@@ -902,8 +903,8 @@ function renderCommandPalette(): void {
     }
     $gsOn = false;
     try {
-        require_once __DIR__ . '/search/global.php';
-        $gsOn = globalSearchEnabled(connectToDatabase());
+        require_once __DIR__ . '/search/switch.php';   // the switch only, not the whole search
+        $gsOn = !empty($_SESSION['analyst_id']) && globalSearchAvailableFor(connectToDatabase(), (int)$_SESSION['analyst_id']);
     } catch (Throwable) { /* no setting readable: the palette works as it always has */ }
     ?>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/command-palette.css?v=1">
@@ -912,7 +913,7 @@ function renderCommandPalette(): void {
         window.CP_MODULES = <?php echo json_encode($cpModules, JSON_UNESCAPED_SLASHES); ?>;
         window.CP_GLOBAL_SEARCH = <?php echo $gsOn ? 'true' : 'false'; ?>;
     </script>
-    <script src="<?php echo BASE_URL; ?>assets/js/command-palette.js?v=15"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/command-palette.js?v=16"></script>
     <?php
     // The palette can return documents, and a document row offers an ⓘ that opens
     // the "attached to" dialogue — which lives in the documents component. The

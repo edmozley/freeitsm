@@ -8951,6 +8951,7 @@ return array (
         'company_name' => ['type' => 'string', 'nullable' => true],
         'created'      => ['type' => 'string', 'nullable' => true, 'description' => 'When the record was created (UTC).'],
         'link'         => ['type' => 'string', 'nullable' => true, 'description' => 'Where it opens in FreeITSM, relative to the installation address.'],
+        'doc_kind'     => ['type' => 'string', 'nullable' => true, 'enum' => ['file', 'link', 'files', null], 'description' => 'The kind of a document; null for every other record. For link, the link answers with JSON giving external_url rather than a file.'],
         'snippet'      => ['type' => 'string', 'description' => 'Plain text around the best match. Escape it before showing it as HTML.'],
         'matched'      => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'What matched: ticket, email, note, attachment, or the record type.'],
         'internal'     => ['type' => 'boolean', 'description' => 'The best match is an internal note.'],

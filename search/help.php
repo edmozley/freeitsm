@@ -20,7 +20,7 @@ if (!isset($_SESSION['analyst_id'])) {
     exit;
 }
 $conn = connectToDatabase();
-if (!globalSearchEnabled($conn)) {
+if (!globalSearchAvailableFor($conn, (int)$_SESSION['analyst_id'])) {
     header('Location: ' . BASE_URL);
     exit;
 }

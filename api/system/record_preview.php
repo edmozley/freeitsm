@@ -3,8 +3,9 @@
  * API: an at-a-glance preview of a linked record (discussion #91).
  * GET ?type=ticket&id=42
  *
- * ⚠️ NOT gated on one module. Seven kinds of record are reachable from here and
- * each needs a different one, so the gate lives in recordPreview() — which
+ * ⚠️ NOT gated on one module. Many kinds of record are reachable from here
+ * (RECORD_PREVIEW_MODULES) and each needs a different one - a document none of its
+ * own - so the gate lives in recordPreview() — which
  * checks the module AND the record. Naming a single module here would either
  * refuse somebody legitimately previewing a task from a ticket, or wave through
  * a type that module has nothing to do with.
@@ -51,5 +52,8 @@ try {
 
     echo json_encode(['success' => true, 'preview' => $preview]);
 } catch (Throwable $e) {
-    echo json_encode(['success' => false, 'error' => $e->getMessage()]);
+    // The same answer as a record that cannot be shown: never the exception's text,
+    // which the popover would put on screen (it can carry SQL and file paths).
+    error_log('[record_preview] ' . $e->getMessage());
+    echo json_encode(['success' => false, 'error' => t('common.preview.unavailable')]);
 }

@@ -1021,8 +1021,8 @@ return [
         'failed'               => 'That did not work.',
     ],
 
-    // At-a-glance previews of a linked record (#91). Shared, because seven
-    // modules render them.
+    // At-a-glance previews of a linked record (#91). Shared, because several
+    // modules and the Global Search results render them.
     'preview' => [
         'unavailable'        => 'That record cannot be shown here.',
         'status'             => 'Status',

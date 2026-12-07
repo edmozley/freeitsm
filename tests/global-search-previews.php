@@ -71,6 +71,11 @@ try {
     check('document_seen', [$d !== null, $d['heading'] ?? null], [true, 'ZZgs live document']);
     check('...says what it is attached to', str_contains((string)field($d, 'common.preview.attached_to'), 'ZZgs task A'), true);
     check('...opens through the download endpoint', $d['url'] ?? null, 'api/documents/download.php?id=' . $f['document']['live']);
+    $conn->prepare("UPDATE documents SET kind = 'link', external_url = 'https://example.invalid/zz' WHERE id = ?")->execute([$f['document']['live']]);
+    $d = recordPreview($conn, $onlyA, 'document', $f['document']['live']);
+    check('a_link_document_has_no_open_link (download.php answers it with JSON)', [$d !== null, is_array($d) && array_key_exists('url', $d) ? $d['url'] : 'missing'], [true, null]);
+    check('...and says it is a link', field($d, 'common.preview.type'), t('common.documents.kind_link'));
+    $conn->prepare("UPDATE documents SET kind = 'file', external_url = NULL WHERE id = ?")->execute([$f['document']['live']]);
     check('deleted_document_refused', recordPreview($conn, $full, 'document', $f['document']['deleted']), null);
     if ($multi) {
         check('document_on_another_company_record_refused', recordPreview($conn, $onlyA, 'document', $f['document']['B']), null);

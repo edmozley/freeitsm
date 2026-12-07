@@ -10,7 +10,7 @@
  * Results come from api/search/query.php (GlobalSearchService); this page is
  * the box, the chips and the rendering (assets/js/global-search.js).
  * Hidden - redirected home - until an administrator switches Global Search on
- * in System → Search.
+ * in System → Search, and for an analyst with none of the modules it covers.
  */
 session_start();
 require_once __DIR__ . '/../config.php';
@@ -19,13 +19,15 @@ require_once __DIR__ . '/../includes/theme.php';
 require_once __DIR__ . '/../includes/timezone.php';
 require_once __DIR__ . '/../includes/i18n.php';
 require_once __DIR__ . '/../includes/search/global.php';
+require_once __DIR__ . '/../includes/services/search.php';
 
 if (!isset($_SESSION['analyst_id'])) {
     header('Location: ' . BASE_URL . 'auth/login.php');
     exit;
 }
 $conn = connectToDatabase();
-if (!globalSearchEnabled($conn)) {
+// Off, or nothing it covers that this analyst may open: there is no page to show.
+if (!globalSearchAvailableFor($conn, (int)$_SESSION['analyst_id'])) {
     header('Location: ' . BASE_URL);
     exit;
 }
@@ -35,7 +37,7 @@ I18n::initFromSession();
 $current_page = 'search';
 $path_prefix = '../';
 $translationNamespaces = ['common', 'search'];
-$q = mb_substr(trim((string)($_GET['q'] ?? '')), 0, 1000, 'UTF-8');
+$q = is_string($_GET['q'] ?? null) ? mb_substr(trim($_GET['q']), 0, GlobalSearchService::MAX_QUERY_LENGTH, 'UTF-8') : '';
 $pickerData = globalSearchPickerData($conn, (int)$_SESSION['analyst_id']);
 ?>
 <!DOCTYPE html>
@@ -70,7 +72,7 @@ $pickerData = globalSearchPickerData($conn, (int)$_SESSION['analyst_id']);
                    aria-label="<?php echo htmlspecialchars(t('search.heading')); ?>">
             <button type="submit" class="gs-submit"><?php echo htmlspecialchars(t('search.search')); ?></button>
         </form>
-        <div class="gs-hint"><?php echo htmlspecialchars(t('search.hint')); ?></div>
+        <div class="gs-hint"><?php echo htmlspecialchars(t($pickerData['multi_company'] ? 'search.hint' : 'search.hint_single')); ?></div>
         <div class="gs-chips" id="gs-chips"></div>
         <div class="gs-notices" id="gs-notices" aria-live="polite"></div>
         <div class="gs-results" id="gs-results"></div>
@@ -85,7 +87,7 @@ $pickerData = globalSearchPickerData($conn, (int)$_SESSION['analyst_id']);
     </script>
     <script src="<?php echo BASE_URL; ?>assets/js/record-preview.js?v=2"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/search-box.js?v=2"></script>
-    <script src="<?php echo BASE_URL; ?>assets/js/global-search.js?v=4"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/global-search.js?v=5"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=87"></script>
 </body>
 </html>

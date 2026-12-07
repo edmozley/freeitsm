@@ -518,7 +518,7 @@ function getHelpTopics() {
         ],
         'search' => [
             'hero' => 'Search',
-            'sub'  => 'What the search index holds, why a particular document or short word is not being found, and when a rebuild is actually needed.',
+            'sub'  => 'What the search index holds, why a particular document or short word is not being found, when a rebuild is actually needed, and switching on Global Search.',
             'sections' => [
                 ['id' => 'overview',    'label' => 'What this page is for'],
                 ['id' => 'index',       'label' => 'What the index holds'],

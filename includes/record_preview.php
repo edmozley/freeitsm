@@ -87,7 +87,10 @@ function recordPreview(PDO $conn, int $analystId, string $type, int $id): ?array
 
     $preview['type'] = $type;
     $preview['id']   = $id;
-    $preview['url']  = $preview['url'] ?? entityLink($type, $id);
+    // A type function may set its own url; false = no Open link at all.
+    $preview['url']  = array_key_exists('url', $preview)
+        ? ($preview['url'] === false ? null : $preview['url'])
+        : entityLink($type, $id);
     return $preview;
 }
 
@@ -569,6 +572,8 @@ function recordPreviewDocument(PDO $conn, int $analystId, int $id): ?array
             rpField(t('common.preview.uploaded'),    $uploaded),
         ]),
         // "Open" follows the download endpoint, which authorises and logs the access.
-        'url'     => 'api/documents/download.php?id=' . $id,
+        // Not for a link document: the endpoint answers it with JSON (where it lives),
+        // not a page, so there is nothing for a plain link to open.
+        'url'     => $r['kind'] === DOCUMENT_KIND_LINK ? false : 'api/documents/download.php?id=' . $id,
     ];
 }

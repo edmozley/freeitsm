@@ -34,7 +34,7 @@ function apiSearch(PDO $conn, array $apiKey, array $params, array $body): void {
         apiError(403, 'forbidden', 'This API key cannot read any kind of record Global Search covers (tickets, tasks, changes, problems, contracts, projects, knowledge or documents).');
     }
 
-    $q = trim((string)($_GET['q'] ?? ''));
+    $q = is_string($_GET['q'] ?? null) ? trim($_GET['q']) : '';   // ?q[]= is an array: no words
     if ($q === '') {
         apiError(400, 'validation', "'q' is required: the words to search for.");
     }
