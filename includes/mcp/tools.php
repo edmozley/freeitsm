@@ -292,6 +292,19 @@ function mcpTools(): array
             ], 'required' => ['task']],
             'module' => 'tasks', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolTaskSummary',
         ],
+        // MCP expansion Wave 2 - Checklists. ChecklistsService::progressFor(): the panel's own read,
+        // after the ticket rule (live, companies, departments) or TasksService::canRead().
+        'checklist_progress' => [
+            'description' => 'The checklists on one ticket or one task: each checklist with its steps done and outstanding, which are mandatory, who did each and any results recorded. '
+                           . 'Use it for "how far through the new starter checklist is ticket 1234", "what steps are left on task 88". Give either ticket or task.',
+            'schema' => ['type' => 'object', 'properties' => [
+                'ticket' => ['type' => 'string', 'description' => 'The ticket reference, e.g. 1234 or its full number.'],
+                'task'   => ['type' => 'integer', 'description' => 'The task number.'],
+            ], 'required' => []],
+            'module' => null, 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolChecklistProgress',
+            // Tickets or Tasks: whichever the record is - the handler checks the module of the one asked for.
+            'available' => fn(PDO $conn, array $key) => analystCanAccessModule($conn, (int)$key['analyst_id'], 'tickets') || analystCanAccessModule($conn, (int)$key['analyst_id'], 'tasks'),
+        ],
         // MCP expansion Wave 1 - People. SENSITIVE: personal data. An MCP key needs its own
         // tick (key_tick, mcp.people_details - decided with Ed 2026-12-06); Talk starts without
         // it (includes/ai_tool_doors.php). Reads personDetail() - the People page's own read.
@@ -1241,6 +1254,53 @@ function mcpToolWhatsOn(PDO $conn, array $args, int $analystId, array $apiKey): 
     }
     return implode("
 ", $out);
+}
+
+/**
+ * MCP tool: a ticket's or a task's checklists (ChecklistsService::progressFor).
+ *
+ * @param array $args  ticket (a reference) or task (an id) - untrusted
+ */
+function mcpToolChecklistProgress(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../services/checklists.php';
+    require_once __DIR__ . '/../ticket_reference.php';
+    $reader = ['analyst_id' => $analystId, 'company_scope' => $apiKey['company_scope'] ?? null];
+    $ticketRef = trim((string)($args['ticket'] ?? ''));
+    $taskId = (int)($args['task'] ?? 0);
+    if ($ticketRef !== '') {
+        if (!analystCanAccessModule($conn, $analystId, 'tickets')) return 'You do not have the Tickets module.';
+        $found = ChecklistsService::readableTickets($conn, $reader, ticketRefCandidates($conn, $ticketRef));
+        if (!$found) return "There is no ticket \"$ticketRef\" that you can see.";
+        if (count($found) > 1) return "\"$ticketRef\" matches " . count($found) . ' tickets (' . implode(', ', array_column($found, 'ticket_number')) . ') - which one?';
+        [$kind, $id, $name] = ['ticket', (int)$found[0]['id'], 'Ticket ' . $found[0]['ticket_number']];
+    } elseif ($taskId > 0) {
+        if (!analystCanAccessModule($conn, $analystId, 'tasks')) return 'You do not have the Tasks module.';
+        [$kind, $id, $name] = ['task', $taskId, 'Task #' . $taskId];
+    } else {
+        return 'Which ticket or task? Give a ticket reference or a task number.';
+    }
+    $p = ChecklistsService::progressFor($conn, $reader, $kind, $id);
+    if ($p === null) return "There is no $kind " . ($kind === 'task' ? "#$id" : "\"$ticketRef\"") . ' that you can see.';
+    if (!$p['lists']) return "$name has no checklist.";
+    // A confidential ticket under the default 'block' policy: progress and step names (they come
+    // from templates), but not what anyone typed into a step - that is the ticket's own content.
+    require_once __DIR__ . '/../ticket_sensitivity.php';
+    $hideValues = $p['confidential'] && ticketAiConfidentialPolicy($conn) !== 'allow';
+    $out = [];
+    foreach ($p['lists'] as $l) {
+        $out[] = sprintf('%s - checklist "%s": %d of %d steps done (%d%%)%s.', $name, $l['title'], $l['completed_items'], $l['total_items'], $l['percent'],
+            $l['effective_closure_mode'] === 'block' ? '; mandatory steps must be done before it can close' : '');
+        foreach ($l['items'] as $i) {
+            $line = '- [' . (!empty($i['is_completed']) ? 'done' : 'to do') . '] ' . $i['title'] . (!empty($i['is_mandatory']) ? ' (mandatory)' : '');
+            if (!empty($i['is_completed']) && !empty($i['completed_by_name'])) $line .= ' - ' . $i['completed_by_name'] . ($i['completed_datetime'] ? ', ' . date('j M', strtotime($i['completed_datetime'])) : '');
+            if (!empty($i['result'])) $line .= ' - result: ' . $i['result'];
+            if (!$hideValues && trim((string)($i['response_value'] ?? '')) !== '') $line .= ' - recorded: "' . mb_substr(trim((string)$i['response_value']), 0, 200) . '"';
+            $out[] = $line;
+        }
+    }
+    if ($hideValues) $out[] = '(This ticket is confidential: what was typed into its steps is not shared with AI.)';
+    return implode("\n", $out);
 }
 
 /**

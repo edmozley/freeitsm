@@ -1506,4 +1506,51 @@ class ChecklistsService
             error_log('[checklists] could not record a step change on ticket ' . $ticketId . ': ' . $e->getMessage());
         }
     }
+
+    // ------------------------------------------------------------------
+    //  Reads for the AI tools (MCP expansion Wave 2 - checklist_progress).
+    // ------------------------------------------------------------------
+
+    /**
+     * Live tickets among $ids this reader may read: not deleted or merged away, in the reader's
+     * companies (narrowed, never widened) and departments - the ticket list's rule.
+     *
+     * @param int[] $ids  candidate ticket ids (e.g. from ticketRefCandidates())
+     * @return array rows: id, ticket_number - newest first
+     */
+    public static function readableTickets(PDO $conn, array $reader, array $ids): array
+    {
+        $ids = array_values(array_filter(array_map('intval', $ids)));
+        if (!$ids) return [];
+        require_once __DIR__ . '/../tenancy.php';
+        require_once __DIR__ . '/../ticket_department_scope.php';
+        [$cSql, $cArgs] = readerCompanySql($conn, $reader, 't.tenant_id');
+        [$dSql, $dArgs] = ticketDepartmentScopeSql($conn, (int)$reader['analyst_id'], 't');
+        $st = $conn->prepare("SELECT t.id, t.ticket_number FROM tickets t
+                               WHERE t.id IN (" . implode(',', array_fill(0, count($ids), '?')) . ")
+                                 AND t.deleted_datetime IS NULL AND t.merged_into_id IS NULL$cSql$dSql
+                            ORDER BY t.id DESC");
+        $st->execute(array_merge($ids, $cArgs, $dArgs));
+        return $st->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    /**
+     * A ticket's or task's checklists for a reader, or null when the reader may not see the
+     * record. The same shape ticketChecklists() / taskChecklists() return (the panel's), so
+     * the AI and the screen cannot disagree about what is done.
+     *
+     * @param string $kind  'ticket' or 'task'
+     * @return ?array ['lists' => [...], 'confidential' => bool (a confidential ticket)]
+     */
+    public static function progressFor(PDO $conn, array $reader, string $kind, int $id): ?array
+    {
+        if ($kind === 'task') {
+            require_once __DIR__ . '/tasks.php';
+            if (!TasksService::canRead($conn, $reader, $id)) return null;
+            return ['lists' => self::taskChecklists($conn, $id), 'confidential' => false];
+        }
+        if ($kind !== 'ticket' || !self::readableTickets($conn, $reader, [$id])) return null;
+        require_once __DIR__ . '/../ticket_sensitivity.php';
+        return ['lists' => self::ticketChecklists($conn, $id), 'confidential' => ticketIsConfidential($conn, $id)];
+    }
 }
