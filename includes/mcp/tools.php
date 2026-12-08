@@ -330,6 +330,16 @@ function mcpTools(): array
             ], 'required' => []],
             'module' => 'watchtower', 'company_safe' => false, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolAlertsNow',
         ],
+        // MCP expansion Wave 3 - Workflow. WorkflowRunsService::failuresFor(): the executions page's
+        // company rule for a reader; never the run's payload or step log.
+        'workflow_failures' => [
+            'description' => 'Workflows whose runs failed or were aborted in the last N days, the one failing most first: how many times, the trigger, when last, and the last error message. '
+                           . 'Use it for "did any workflows fail overnight", "why is the new-starter workflow failing".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'days' => ['type' => 'integer', 'description' => 'How far back (default 1, max 30).'],
+            ], 'required' => []],
+            'module' => 'workflow', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolWorkflowFailures',
+        ],
         'project_dates' => [
             'description' => 'Project dates coming up across every project - stage ends, milestones and target finishes in the next N days - and milestones already missed. Use it for "is any project doing something big this week".',
             'schema' => ['type' => 'object', 'properties' => ['days' => ['type' => 'integer', 'description' => 'How far ahead (default 14, max 90).']], 'required' => []],
@@ -1575,6 +1585,31 @@ function mcpToolAlertsNow(PDO $conn, array $args, int $analystId, array $apiKey)
     if (!$rows) return 'Nothing is red or amber on Watchtower' . ($whose === 'all' ? '' : " for $whose") . ' right now.';
     $out = [count($rows) . ' thing(s) red or amber on Watchtower' . ($whose === 'all' ? '' : " ($whose)") . ':'];
     foreach ($rows as $r) $out[] = '- ' . strtoupper($r['tone']) . ' ' . $r['card'] . ': ' . $r['text'];
+    return implode("\n", $out);
+}
+
+/**
+ * MCP tool: failed and aborted workflow runs (WorkflowRunsService::failuresFor).
+ *
+ * @param array $args  days (1-30, default 1) - untrusted
+ */
+function mcpToolWorkflowFailures(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../services/workflow_runs.php';
+    require_once __DIR__ . '/../ai_untrusted.php';
+    $days = max(1, min(30, (int)($args['days'] ?? 1)));
+    $rows = WorkflowRunsService::failuresFor($conn, ['analyst_id' => $analystId, 'company_scope' => $apiKey['company_scope'] ?? null], $days);
+    $span = $days === 1 ? 'the last 24 hours' : "the last $days days";
+    if (!$rows) return "No workflow run failed or was aborted in $span.";
+    $out = [count($rows) . " workflow(s) with failed or aborted runs in $span:"];
+    foreach ($rows as $r) {
+        $n = array_filter([$r['failed'] ? $r['failed'] . ' failed' : null, $r['aborted'] ? $r['aborted'] . ' aborted' : null]);
+        $out[] = sprintf('- "%s" (%s) - %s, last %s%s', $r['workflow'], $r['trigger_event'], implode(', ', $n),
+            date('j M H:i', strtotime($r['last_at'] . ' UTC')), $r['workflow_id'] === null ? '; the workflow has since been deleted' : ($r['is_active'] === false ? '; now switched off' : ''));
+        // An error message can quote the record it was working on - a name, an address, a
+        // subject - so it is cleaned and fenced like any other outsider text.
+        if (trim((string)$r['last_error']) !== '') $out[] = aiUntrustedWrap(mb_substr(trim((string)$r['last_error']), 0, 400), 'workflow run');
+    }
     return implode("\n", $out);
 }
 
