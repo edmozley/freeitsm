@@ -350,6 +350,17 @@ function mcpTools(): array
             ], 'required' => []],
             'module' => 'reporting', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolReportPacks',
         ],
+        // MCP expansion Wave 3 - LMS. lmsTrainingDueFor() (My Courses' own list) and, for LMS
+        // managers only, lmsTeamTrainingDueFor(). Courses belong to no company.
+        'training_due' => [
+            'description' => 'Training (LMS courses) due in the next N days or overdue and not yet finished - your own by default; your teams\' only if you manage the LMS. '
+                           . 'Use it for "what training do I have to do", "is anyone in my team behind on training".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'whose' => ['type' => 'string', 'enum' => ['mine', 'team'], 'description' => 'mine (default) or team (LMS managers only).'],
+                'days'  => ['type' => 'integer', 'description' => 'How far ahead (default 30, max 365). Overdue ones are always included.'],
+            ], 'required' => []],
+            'module' => 'lms', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolTrainingDue',
+        ],
         'project_dates' => [
             'description' => 'Project dates coming up across every project - stage ends, milestones and target finishes in the next N days - and milestones already missed. Use it for "is any project doing something big this week".',
             'schema' => ['type' => 'object', 'properties' => ['days' => ['type' => 'integer', 'description' => 'How far ahead (default 14, max 90).']], 'required' => []],
@@ -1643,6 +1654,35 @@ function mcpToolReportPacks(PDO $conn, array $args, int $analystId, array $apiKe
     }
     if (count($packs) > 30) $out[] = 'and ' . (count($packs) - 30) . ' more - search to narrow it.';
     $out[] = 'Each pack\'s figures are worked out when it is opened in Reporting, with the reader\'s own access; FreeITSM keeps no run history for packs.';
+    return implode("\n", $out);
+}
+
+/**
+ * MCP tool: training due or overdue (lmsTrainingDueFor / lmsTeamTrainingDueFor).
+ *
+ * @param array $args  whose (mine|team), days (1-365, default 30) - untrusted
+ */
+function mcpToolTrainingDue(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../lms_access.php';
+    $days = max(1, min(365, (int)($args['days'] ?? 30)));
+    $span = "the next $days day" . ($days === 1 ? '' : 's');
+    $d = fn($v) => date('j M Y', strtotime($v));
+    if (($args['whose'] ?? 'mine') === 'team') {
+        $rows = lmsTeamTrainingDueFor($conn, $analystId, $days);
+        if ($rows === null) return 'Only someone who manages the LMS can see other people\'s training. Ask about your own instead.';
+        if (!$rows) return "Nobody in your teams has training overdue or due in $span.";
+        $out = [count($rows) . " course(s) overdue or due in $span across your teams:"];
+        foreach ($rows as $r) $out[] = sprintf('- %s: "%s" - %s %s (%s)', $r['analyst'], $r['course'], $r['is_overdue'] ? 'OVERDUE since' : 'due', $d($r['deadline']), str_replace('_', ' ', $r['status']));
+        return implode("\n", $out);
+    }
+    $rows = lmsTrainingDueFor($conn, $analystId, $days);
+    if (!$rows) return "You have no training overdue or due in $span.";
+    $out = [count($rows) . " course(s) for you, overdue or due in $span:"];
+    foreach ($rows as $r) {
+        $where = !empty($r['lesson_count']) ? ', lesson ' . (int)$r['lesson_position'] . ' of ' . (int)$r['lesson_count'] : '';
+        $out[] = sprintf('- "%s" - %s %s (%s%s)', $r['title'], $r['is_overdue'] ? 'OVERDUE since' : 'due', $d($r['deadline']), str_replace('_', ' ', $r['status']), $where);
+    }
     return implode("\n", $out);
 }
 

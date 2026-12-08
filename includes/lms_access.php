@@ -618,3 +618,54 @@ function lmsAssignmentTargetProblem(PDO $conn, string $targetType, int $groupId)
 
     return 'Unknown target';
 }
+
+/* ── Reads for the AI tool training_due (MCP expansion Wave 3) ─────────────────────── */
+
+/**
+ * The learner's own unfinished courses with a deadline in the next $days days or already
+ * passed - lmsMyCourses() (the My Courses page's list), filtered. Soonest first.
+ *
+ * @param int $days  1-365
+ * @return array lmsMyCourses() rows that are not completed or passed and have a deadline in reach
+ */
+function lmsTrainingDueFor(PDO $conn, int $analystId, int $days = 30): array
+{
+    $learner = LmsLearner::analyst($analystId);
+    if ($learner === null) return [];
+    $until = date('Y-m-d', strtotime('+' . max(1, min(365, $days)) . ' days'));
+    return array_values(array_filter(lmsMyCourses($conn, $learner), fn($r) =>
+        !empty($r['deadline']) && !in_array($r['status'], ['completed', 'passed'], true) && substr($r['deadline'], 0, 10) <= $until));
+}
+
+/**
+ * The same for everyone in the analyst's teams - ONLY for someone who may manage the LMS
+ * (lmsCanManage()): seeing another person's training is the manager's Progress tab, never a
+ * learner's. Null when they may not. Built on lmsAssignedLearnersSql() - who is expected to do
+ * which course, every assignment route included - with the earliest deadline winning.
+ *
+ * @param int $days  1-365
+ * @return ?array rows: analyst, course, deadline, status, is_overdue - soonest first
+ */
+function lmsTeamTrainingDueFor(PDO $conn, int $analystId, int $days = 30): ?array
+{
+    if (!lmsCanManage($conn, $analystId)) return null;
+    $st = $conn->prepare("SELECT DISTINCT at2.analyst_id FROM analyst_teams at1 JOIN analyst_teams at2 ON at2.team_id = at1.team_id WHERE at1.analyst_id = ?");
+    $st->execute([$analystId]);
+    $team = array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN));
+    if (!$team) return [];
+    $until = date('Y-m-d', strtotime('+' . max(1, min(365, $days)) . ' days'));
+    $in = implode(',', array_fill(0, count($team), '?'));
+    $st = $conn->prepare("SELECT a.full_name AS analyst, c.title AS course, MIN(x.deadline) AS deadline, COALESCE(p.status, 'not_started') AS status
+                            FROM (" . lmsAssignedLearnersSql($conn) . ") x
+                            JOIN lms_courses c ON c.id = x.course_id AND c.is_active = 1
+                            JOIN analysts a ON a.id = x.learner_id
+                       LEFT JOIN lms_progress p ON p.learner_type = 'analyst' AND p.learner_id = x.learner_id AND p.course_id = x.course_id
+                           WHERE x.learner_type = 'analyst' AND x.learner_id IN ($in) AND x.deadline IS NOT NULL
+                        GROUP BY x.learner_id, a.full_name, c.id, c.title, p.status
+                          HAVING COALESCE(p.status, 'not_started') NOT IN ('completed', 'passed') AND DATE(MIN(x.deadline)) <= ?
+                        ORDER BY MIN(x.deadline), a.full_name LIMIT 100");
+    $st->execute(array_merge($team, [$until]));
+    $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+    foreach ($rows as &$r) $r['is_overdue'] = lmsIsOverdue($r['deadline'], (string)$r['status']);
+    return $rows;
+}
