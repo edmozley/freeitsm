@@ -361,6 +361,17 @@ function mcpTools(): array
             ], 'required' => []],
             'module' => 'lms', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolTrainingDue',
         ],
+        // MCP expansion Wave 3 - Files. filesFindByName(): the Files search box's own search, the
+        // folders the analyst holds View on. NOT company_safe: Files are permissioned by folder,
+        // not by company, so a key limited to some companies could still reach any folder.
+        'find_file' => [
+            'description' => 'Find folders and files in Files by NAME (not their contents) - anywhere the person can see - with the folder path, size and when changed. '
+                           . 'Wildcards: * and ? (e.g. *.pdf, invoice-2026-*). Use it for "where is the network diagram PDF", "do we have the firewall config backup".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'name' => ['type' => 'string', 'description' => 'Part of the name, or a wildcard pattern like *.vsdx.'],
+            ], 'required' => ['name']],
+            'module' => 'files', 'company_safe' => false, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolFindFile',
+        ],
         'project_dates' => [
             'description' => 'Project dates coming up across every project - stage ends, milestones and target finishes in the next N days - and milestones already missed. Use it for "is any project doing something big this week".',
             'schema' => ['type' => 'object', 'properties' => ['days' => ['type' => 'integer', 'description' => 'How far ahead (default 14, max 90).']], 'required' => []],
@@ -1682,6 +1693,38 @@ function mcpToolTrainingDue(PDO $conn, array $args, int $analystId, array $apiKe
     foreach ($rows as $r) {
         $where = !empty($r['lesson_count']) ? ', lesson ' . (int)$r['lesson_position'] . ' of ' . (int)$r['lesson_count'] : '';
         $out[] = sprintf('- "%s" - %s %s (%s%s)', $r['title'], $r['is_overdue'] ? 'OVERDUE since' : 'due', $d($r['deadline']), str_replace('_', ' ', $r['status']), $where);
+    }
+    return implode("\n", $out);
+}
+
+/**
+ * MCP tool: find files and folders by name (filesFindByName - the Files search box's search).
+ * Audited like the search box, marked as asked through an AI tool.
+ *
+ * @param array $args  name - untrusted
+ */
+function mcpToolFindFile(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../files/search.php';
+    require_once __DIR__ . '/../files/audit.php';
+    $q = trim((string)($args['name'] ?? ''));
+    if (mb_strlen($q) < 2 && strpbrk($q, '*?') === false) return 'Give at least two letters of the name, or a pattern like *.pdf.';
+    $found = filesFindByName($conn, $analystId, $q, 20, 30);
+    if (FilesAcl::levels($conn, $analystId)) {
+        filesAudit($conn, $analystId, 'search', ['path' => '(Search)'], ['q' => mb_substr($q, 0, 200), 'found' => count($found['folders']) + count($found['items']), 'via' => 'ai_tool']);
+    }
+    if (!$found['folders'] && !$found['items']) return "Nothing in Files that you can see is named like \"$q\". (Only names are searched, not what is inside the files.)";
+    $out = [];
+    if ($found['folders']) {
+        $out[] = count($found['folders']) . ' folder(s):';
+        foreach ($found['folders'] as $f) $out[] = '- ' . $f['path'];
+    }
+    if ($found['items']) {
+        $out[] = count($found['items']) . ' file(s)' . (count($found['items']) >= 30 ? ' (the first 30 - be more specific)' : '') . ':';
+        foreach ($found['items'] as $i) {
+            $size = $i['size'] >= 1048576 ? round($i['size'] / 1048576, 1) . ' MB' : max(1, (int)round($i['size'] / 1024)) . ' KB';
+            $out[] = sprintf('- %s - in %s, %s, changed %s', $i['name'], $i['path'], $size, date('j M Y', strtotime($i['modified'])));
+        }
     }
     return implode("\n", $out);
 }
