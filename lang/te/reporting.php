@@ -1,7 +1,13 @@
 <?php
 /**
- * తెలుగు (te) — Reporting module strings.
- * Missing keys fall back to lang/en/reporting.php per-key.
+ * FreeITSM — reporting strings (te).
+ *
+ * Keys mirror lang/en/reporting.php exactly. A key absent here falls back to
+ * English at runtime, so this file may be incomplete without breaking
+ * anything. Check coverage with: php scripts/i18n_audit.php te
+ *
+ * ⚠️ Placeholders like {name} and %d are substituted at runtime — printf
+ * tokens substitute BY POSITION, so their order must match English.
  */
 
 return [
@@ -56,6 +62,13 @@ return [
         'next' => 'తదుపరి',
         'modal_title' => 'లాగ్ వివరాలు (JSON)',
         'close' => 'మూసివేయి',
+    ],
+    'jobs' => [
+        'col_item' => 'అంశం',
+        'col_reason' => 'కారణం',
+        'failed_items' => 'విఫలమైన అంశాలు',
+        'failed_items_first' => '{total}లో మొదటి {n} చూపబడ్డాయి.',
+        'failed_items_error' => 'ఈ రన్‌లో ఏది విఫలమైందో చదవడం సాధ్యం కాలేదు. కారణం సర్వర్ ఎర్రర్ లాగ్‌లో ఉంది.',
     ],
     'tickets' => [
         'heading' => 'టికెట్ డ్యాష్‌బోర్డ్‌లు',
@@ -172,6 +185,7 @@ return [
         's3_login_body' => 'ప్రతి విజయవంతమైన మరియు విఫలమైన లాగిన్ విశ్లేషకుని పేరు, IP చిరునామా మరియు టైమ్‌స్టాంప్‌తో నమోదు చేయబడుతుంది. విఫల ప్రయత్నాలు ఎరుపు రంగులో గుర్తించబడతాయి, తద్వారా మీరు అనధికార యాక్సెస్ ప్రయత్నాలను లేదా లాక్ అయిన వినియోగదారులను త్వరగా గుర్తించగలరు.',
         's3_email_title' => 'ఇమెయిల్ దిగుమతులు',
         's3_email_body' => 'సిస్టమ్ ఇన్‌కమింగ్ ఇమెయిల్‌లను టికెట్‌లుగా ప్రాసెస్ చేసినప్పుడు, ప్రతి దిగుమతి పంపినవారి చిరునామా, విషయం లైన్ మరియు అది విజయవంతంగా మార్చబడిందా అనే వివరాలతో లాగ్ చేయబడుతుంది. విఫల దిగుమతులు కారణాన్ని చూపుతాయి, తద్వారా మీరు బౌన్స్ అయిన లేదా తప్పుగా రూపొందించబడిన సందేశాలను పరిశీలించగలరు.',
+        's3_jobs_failed_items' => 'ఒక రన్‌లో ఏమి జరిగిందో చూడటానికి దానిపై క్లిక్ చేయండి. ఒక జాబ్ చాలా అంశాలను ప్రాసెస్ చేసి కొన్ని విఫలమైనప్పుడు - Intune సాఫ్ట్‌వేర్ సింక్ ఒకేసారి ఒక పరికరాన్ని చదువుతుంది - విండో విఫలమైన అంశాలు కింద వాటిని ఒక్కొక్కదాని కారణంతో జాబితా చేస్తుంది. కమాండ్ లైన్ నుండి నడిపిన జాబ్ వాటిలో మొదటి 50ని కూడా ప్రింట్ చేస్తుంది, కాబట్టి docker logs లేదా cron ఇమెయిల్‌లో కూడా అవి కనిపిస్తాయి.',
         's3_step1_title' => 'Logs ట్యాబ్‌ను తెరవండి',
         's3_step1_body' => 'సిస్టమ్ లాగ్ వ్యూయర్‌ను యాక్సెస్ చేయడానికి హెడర్ నావిగేషన్‌లో Logs క్లిక్ చేయండి.',
         's3_step2_title' => 'లాగ్ రకాల మధ్య మారండి',

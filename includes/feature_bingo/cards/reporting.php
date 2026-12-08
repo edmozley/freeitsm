@@ -44,7 +44,7 @@ return [
         'tier'     => 'recommended',
         'category' => 'governance',
         'title'    => 'Background jobs run on a schedule',
-        'what'     => 'Reporting, System logs, Background jobs: every scheduled job - SLA warnings, webhooks, repeating tasks, directory sync - with whether it is healthy and every run it has made.',
+        'what'     => 'Reporting, System logs, Background jobs: every scheduled job - SLA warnings, webhooks, repeating tasks, directory sync - with whether it is healthy and every run it has made - and, for the Intune software sync, which items failed in a run and why.',
         'why'      => 'A job that stops does not announce itself. This is where you find out before somebody asks why an SLA warning never came.',
         'done'     => 'At least one background job has run from its schedule (the command line or its web address).',
         'link'     => 'reporting/logs/?tab=jobs',

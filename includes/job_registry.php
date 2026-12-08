@@ -18,6 +18,11 @@
  *   sources                 fn(PDO): array of source keys that still exist, or absent when the job has
  *                           none - a failing source that no longer exists stops counting (it is no longer
  *                           expected), which is the "explicit change" Dr4inder asked for
+ *   details                 fn(PDO $conn, array $run): array{total:int, items:list<{label,message}>} -
+ *                           optional: what failed inside one run (a device, a mailbox message), shown
+ *                           as "Failed items" in the run's window. Read from the job's own tables, NOT
+ *                           written as sources (health would keep every item that ever failed
+ *                           "failing"). Call it through jobRunDetails(). Job-Logs-Design, Stage 1.
  *
  * TRAP: every `needed` and `sources` callable must survive a missing table - an
  * install part-way through an upgrade still opens the health page - AND must NOT
@@ -36,6 +41,27 @@
 /** The auth_providers rows directory_sync imports from: LDAP, CardDAV, and OIDC providers whose issuer is Microsoft Entra ID. */
 const JOB_DSYNC_PROTOCOLS = "(protocol IN ('ldap','carddav') OR (protocol = 'oidc' AND (issuer_url LIKE 'https://login.microsoftonline.%'"
                           . " OR issuer_url LIKE 'https://login.chinacloudapi.cn/%' OR issuer_url LIKE 'https://sts.windows.net/%')))";
+
+/**
+ * What failed inside one run - the job's `details` reader - or null when the job has none.
+ * A table that does not exist (the feature never set up) is "nothing failed"; any other
+ * failure is logged and returned as an error the window shows, never as an empty list
+ * (an empty list would say "nothing failed" when it could not be read).
+ *
+ * @return ?array{total:int, items:list<array{label:string,message:string}>, error?:bool}
+ */
+function jobRunDetails(PDO $conn, array $run): ?array
+{
+    $def = jobRegistry()[$run['job_key'] ?? ''] ?? null;
+    if (!$def || !isset($def['details'])) return null;
+    try {
+        return ($def['details'])($conn, $run);
+    } catch (Throwable $e) {
+        if (jobLookupMissingTable($e)) return ['total' => 0, 'items' => []];
+        error_log('job details (' . $run['job_key'] . '): ' . $e->getMessage());
+        return ['total' => 0, 'items' => [], 'error' => true];
+    }
+}
 
 /** A lookup the health check could not make. The job's status becomes "unknown". */
 class JobHealthUnknown extends RuntimeException {}
@@ -269,6 +295,11 @@ function jobRegistry(): array
             'command' => 'php cron/intune_app_sync.php', 'web' => false,
             'interval' => 1440, 'grace' => 720, 'max_runtime' => 120,
             'needed'  => fn(PDO $c) => jobIntuneConfigured($c),
+            // Which devices failed in a run, and why (Job-Logs-Design, Stage 1).
+            'details' => function (PDO $c, array $run) {
+                require_once __DIR__ . '/intune.php';
+                return intuneAppSyncRunFailures($c, $run);
+            },
         ],
         // #296 review: tell the people who manage Hyper-V connections when a collector has
         // gone quiet or a cluster's storage cannot be read (VirtualEstateService::watch()).

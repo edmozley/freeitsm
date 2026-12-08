@@ -282,6 +282,7 @@ $translationNamespaces = ['common', 'reporting'];
                     <p><?php echo htmlspecialchars(t('reporting.help.s3_jobs_fallback')); ?></p>
                     <p><?php echo htmlspecialchars(t('reporting.help.s3_jobs_states')); ?></p>
                     <p><?php echo htmlspecialchars(t('reporting.help.s3_jobs_rules')); ?></p>
+                    <p><?php echo htmlspecialchars(t('reporting.help.s3_jobs_failed_items')); ?></p>
                     <p><?php echo htmlspecialchars(t('reporting.help.s3_jobs_told')); ?></p>
                     <p class="help-note"><?php echo htmlspecialchars(t('reporting.help.s3_jobs_edit')); ?></p>
                     <p class="help-note"><?php echo htmlspecialchars(t('reporting.help.s3_jobs_run_now')); ?></p>

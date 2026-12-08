@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3447 | Reporting | Improvement | Background jobs: a run's window lists its Failed items with each reason (job registry `details` reader; Intune software sync first - devices that failed in batches started during the run, a whole-batch failure as one row), and cron/intune_app_sync.php prints the first 50 to stderr for docker logs (Job-Logs-Design Stage 1; 22 locales). |
 
 
 

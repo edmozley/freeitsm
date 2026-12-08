@@ -1,7 +1,13 @@
 <?php
 /**
- * ਪੰਜਾਬੀ (pa) — Reporting module strings.
- * Missing keys fall back to lang/en/reporting.php per-key.
+ * FreeITSM — reporting strings (pa).
+ *
+ * Keys mirror lang/en/reporting.php exactly. A key absent here falls back to
+ * English at runtime, so this file may be incomplete without breaking
+ * anything. Check coverage with: php scripts/i18n_audit.php pa
+ *
+ * ⚠️ Placeholders like {name} and %d are substituted at runtime — printf
+ * tokens substitute BY POSITION, so their order must match English.
  */
 
 return [
@@ -56,6 +62,13 @@ return [
         'next' => 'ਅਗਲਾ',
         'modal_title' => 'ਲੌਗ ਵੇਰਵੇ (JSON)',
         'close' => 'ਬੰਦ ਕਰੋ',
+    ],
+    'jobs' => [
+        'col_item' => 'ਆਈਟਮ',
+        'col_reason' => 'ਕਾਰਨ',
+        'failed_items' => 'ਅਸਫਲ ਆਈਟਮਾਂ',
+        'failed_items_first' => '{total} ਵਿੱਚੋਂ ਪਹਿਲੀਆਂ {n} ਦਿਖਾਈਆਂ ਗਈਆਂ ਹਨ।',
+        'failed_items_error' => 'ਇਸ ਰਨ ਵਿੱਚ ਕੀ ਅਸਫਲ ਹੋਇਆ, ਇਹ ਪੜ੍ਹਿਆ ਨਹੀਂ ਜਾ ਸਕਿਆ। ਕਾਰਨ ਸਰਵਰ ਦੇ ਗਲਤੀ ਲੌਗ ਵਿੱਚ ਹੈ।',
     ],
     'tickets' => [
         'heading' => 'ਟਿਕਟ ਡੈਸ਼ਬੋਰਡ',
@@ -172,6 +185,7 @@ return [
         's3_login_body' => 'ਹਰ ਸਫਲ ਅਤੇ ਅਸਫਲ ਲੌਗਇਨ ਵਿਸ਼ਲੇਸ਼ਕ ਨਾਮ, IP ਪਤੇ, ਅਤੇ ਟਾਈਮਸਟੈਂਪ ਨਾਲ ਰਿਕਾਰਡ ਹੁੰਦਾ ਹੈ। ਅਸਫਲ ਕੋਸ਼ਿਸ਼ਾਂ ਲਾਲ ਰੰਗ ਵਿੱਚ ਦਰਸਾਈਆਂ ਜਾਂਦੀਆਂ ਹਨ ਤਾਂ ਜੋ ਤੁਸੀਂ ਅਣਅਧਿਕਾਰਤ ਪਹੁੰਚ ਕੋਸ਼ਿਸ਼ਾਂ ਜਾਂ ਲੌਕ-ਆਊਟ ਯੂਜ਼ਰਾਂ ਨੂੰ ਜਲਦੀ ਪਛਾਣ ਸਕੋ।',
         's3_email_title' => 'ਈਮੇਲ ਇੰਪੋਰਟ',
         's3_email_body' => 'ਜਦੋਂ ਸਿਸਟਮ ਆਉਣ ਵਾਲੀਆਂ ਈਮੇਲਾਂ ਨੂੰ ਟਿਕਟਾਂ ਵਿੱਚ ਪ੍ਰੋਸੈੱਸ ਕਰਦਾ ਹੈ, ਤਾਂ ਹਰ ਇੰਪੋਰਟ ਭੇਜਣ ਵਾਲੇ ਦੇ ਪਤੇ, ਵਿਸ਼ਾ ਲਾਈਨ, ਅਤੇ ਕੀ ਇਹ ਸਫਲਤਾਪੂਰਵਕ ਬਦਲਿਆ ਗਿਆ, ਨਾਲ ਲੌਗ ਹੁੰਦਾ ਹੈ। ਅਸਫਲ ਇੰਪੋਰਟ ਕਾਰਨ ਦਿਖਾਉਂਦੇ ਹਨ ਤਾਂ ਜੋ ਤੁਸੀਂ ਬਾਊਂਸ ਹੋਏ ਜਾਂ ਗਲਤ-ਫਾਰਮੈਟ ਸੁਨੇਹਿਆਂ ਦੀ ਜਾਂਚ ਕਰ ਸਕੋ।',
+        's3_jobs_failed_items' => 'ਕਿਸੇ ਰਨ ਵਿੱਚ ਕੀ ਹੋਇਆ, ਇਹ ਦੇਖਣ ਲਈ ਉਸ \'ਤੇ ਕਲਿੱਕ ਕਰੋ। ਜਦੋਂ ਕੋਈ ਜੌਬ ਬਹੁਤ ਸਾਰੀਆਂ ਆਈਟਮਾਂ ਵਿੱਚੋਂ ਲੰਘਦੀ ਹੈ ਅਤੇ ਕੁਝ ਅਸਫਲ ਹੋ ਜਾਂਦੀਆਂ ਹਨ - Intune ਸਾਫਟਵੇਅਰ ਸਿੰਕ ਇੱਕ ਵਾਰ ਵਿੱਚ ਇੱਕ ਡਿਵਾਈਸ ਪੜ੍ਹਦਾ ਹੈ - ਤਾਂ ਵਿੰਡੋ ਅਸਫਲ ਆਈਟਮਾਂ ਹੇਠ ਅਸਫਲ ਆਈਟਮਾਂ ਨੂੰ ਹਰੇਕ ਦੇ ਕਾਰਨ ਸਮੇਤ ਸੂਚੀਬੱਧ ਕਰਦੀ ਹੈ। ਕਮਾਂਡ ਲਾਈਨ ਤੋਂ ਚਲਾਈ ਗਈ ਜੌਬ ਉਨ੍ਹਾਂ ਵਿੱਚੋਂ ਪਹਿਲੀਆਂ 50 ਵੀ ਛਾਪਦੀ ਹੈ, ਇਸ ਲਈ docker logs ਜਾਂ cron ਈਮੇਲ ਵਿੱਚ ਵੀ ਉਹ ਦਿਸਦੀਆਂ ਹਨ।',
         's3_step1_title' => 'ਲੌਗ ਟੈਬ ਖੋਲ੍ਹੋ',
         's3_step1_body' => 'ਸਿਸਟਮ ਲੌਗ ਦਰਸ਼ਕ ਤੱਕ ਪਹੁੰਚਣ ਲਈ ਹੈਡਰ ਨੇਵੀਗੇਸ਼ਨ ਵਿੱਚ ਲੌਗ ਉੱਤੇ ਕਲਿੱਕ ਕਰੋ।',
         's3_step2_title' => 'ਲੌਗ ਕਿਸਮਾਂ ਵਿਚਕਾਰ ਬਦਲੋ',

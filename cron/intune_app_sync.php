@@ -27,9 +27,12 @@ require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/intune.php';
 require_once __DIR__ . '/../includes/job_runs.php';   // run history (#182)
+require_once __DIR__ . '/../includes/job_registry.php'; // jobRunDetails() - the failed devices
 
 /** Seconds one run may spend starting batches; a batch already started finishes. */
 const INTUNE_APP_SYNC_BUDGET = 45 * 60;
+/** Most failed devices printed to stderr per run; the rest are counted. */
+const INTUNE_APP_SYNC_STDERR_LINES = 50;
 
 $conn = connectToDatabase();
 $trigger = JobRun::scheduledTrigger();
@@ -46,5 +49,24 @@ if ($r['outcome'] !== 'skipped') {
     JobRun::source($conn, $runId, 'intune_app_sync', 'part:software', 'Software', $r['outcome'] !== 'failed', $r['summary']);
 }
 echo date('c') . ' ' . $r['outcome'] . ' - ' . $r['summary'] . "\n";
+// Why each device failed, on stderr - `docker logs` and a cron's mail show it, where people look
+// first (Job-Logs-Design, Stage 1). At most INTUNE_APP_SYNC_STDERR_LINES; the run's window has them all.
+if (!empty($r['counts']['failed'])) {
+    $row = $conn->prepare("SELECT job_key, started_datetime, finished_datetime FROM job_runs WHERE id = ?");
+    $row->execute([$runId]);
+    $run = $row->fetch(PDO::FETCH_ASSOC);
+    $f = $run ? jobRunDetails($conn, $run) : null;
+    if ($f && !empty($f['error'])) {
+        fwrite(STDERR, "intune_app_sync: the failed devices could not be read - see the PHP error log.\n");
+    } elseif ($f) {
+        foreach (array_slice($f['items'], 0, INTUNE_APP_SYNC_STDERR_LINES) as $i) {
+            fwrite(STDERR, 'intune_app_sync FAIL ' . $i['label'] . ': ' . preg_replace('/\s+/', ' ', $i['message']) . "\n");
+        }
+        if ($f['total'] > INTUNE_APP_SYNC_STDERR_LINES) {
+            fwrite(STDERR, 'intune_app_sync: and ' . ($f['total'] - INTUNE_APP_SYNC_STDERR_LINES)
+                         . " more - see Reporting -> Logs -> Background jobs, run #{$runId}.\n");
+        }
+    }
+}
 JobRun::finish($conn, $runId, $r['outcome'], $r['counts'], $r['summary']);
 exit($r['outcome'] === 'failed' ? 1 : 0);

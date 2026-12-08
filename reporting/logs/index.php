@@ -394,6 +394,8 @@ $translationNamespaces = ['common', 'reporting'];
         .job-pill.not_needed, .job-pill.not_used, .job-pill.skipped, .job-pill.running { background: var(--surface-2, #f0f0f0); color: var(--text-muted, #666); }
         .job-problem { font-size: var(--font-size-sm, 12px); margin-top: 4px; color: var(--text, #444); }
         .job-problem code { font-size: var(--font-size-xs, 11px); background: var(--surface-2, #f0f0f0); padding: 1px 5px; border-radius: 3px; }
+        .job-item { white-space: nowrap; }
+        .job-details-title { margin: 16px 0 6px; font-size: var(--font-size-md, 14px); }
         .job-sources { margin: 4px 0 0; padding-left: 18px; font-size: var(--font-size-sm, 12px); }
         .job-sub { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); }
         .jobs-filters { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 15px 10px; }
@@ -979,7 +981,20 @@ $translationNamespaces = ['common', 'reporting'];
                 </dl>
                 ${d.sources.length ? `<table class="logs-table"><thead><tr><th>${escapeHtml(JT('col_source'))}</th><th>${escapeHtml(JT('col_outcome'))}</th><th>${escapeHtml(JT('col_message'))}</th></tr></thead><tbody>
                     ${d.sources.map(s => `<tr><td>${escapeHtml(s.source_label || s.source_key)}</td><td><span class="job-pill ${+s.ok ? 'ok' : 'failed'}">${escapeHtml(JT(+s.ok ? 'outcome_ok' : 'outcome_failed'))}</span></td><td class="log-details">${escapeHtml(s.message || '')}</td></tr>`).join('')}
-                </tbody></table>` : ''}`, CLOSE_BTN());
+                </tbody></table>` : ''}
+                ${jobRunDetailsHtml(d.details)}`, CLOSE_BTN());
+        }
+
+        // What failed inside the run (a job's details reader - Job-Logs-Design, Stage 1). Absent for jobs without one.
+        function jobRunDetailsHtml(x) {
+            if (!x) return '';
+            if (x.error) return `<h4 class="job-details-title">${escapeHtml(JT('failed_items'))}</h4><div class="job-problem">${escapeHtml(JT('failed_items_error'))}</div>`;
+            if (!x.total) return '';
+            return `<h4 class="job-details-title">${escapeHtml(JT('failed_items'))} (${x.total})</h4>
+                ${x.items.length < x.total ? `<div class="job-sub">${escapeHtml(JT('failed_items_first', { n: x.items.length, total: x.total }))}</div>` : ''}
+                <table class="logs-table"><thead><tr><th>${escapeHtml(JT('col_item'))}</th><th>${escapeHtml(JT('col_reason'))}</th></tr></thead><tbody>
+                ${x.items.map(i => `<tr><td class="job-item">${escapeHtml(i.label)}</td><td class="log-details">${escapeHtml(i.message || '')}</td></tr>`).join('')}
+                </tbody></table>`;
         }
 
         function editJob(key) {

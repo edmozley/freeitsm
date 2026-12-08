@@ -1,7 +1,13 @@
 <?php
 /**
- * ಕನ್ನಡ (kn) — Reporting module strings.
- * Missing keys fall back to lang/en/reporting.php per-key.
+ * FreeITSM — reporting strings (kn).
+ *
+ * Keys mirror lang/en/reporting.php exactly. A key absent here falls back to
+ * English at runtime, so this file may be incomplete without breaking
+ * anything. Check coverage with: php scripts/i18n_audit.php kn
+ *
+ * ⚠️ Placeholders like {name} and %d are substituted at runtime — printf
+ * tokens substitute BY POSITION, so their order must match English.
  */
 
 return [
@@ -56,6 +62,13 @@ return [
         'next' => 'ಮುಂದಿನದು',
         'modal_title' => 'ಲಾಗ್ ವಿವರಗಳು (JSON)',
         'close' => 'ಮುಚ್ಚಿ',
+    ],
+    'jobs' => [
+        'col_item' => 'ಐಟಂ',
+        'col_reason' => 'ಕಾರಣ',
+        'failed_items' => 'ವಿಫಲ ಐಟಂಗಳು',
+        'failed_items_first' => '{total} ರಲ್ಲಿ ಮೊದಲ {n} ತೋರಿಸಲಾಗಿದೆ.',
+        'failed_items_error' => 'ಈ ರನ್‌ನಲ್ಲಿ ಏನು ವಿಫಲವಾಯಿತು ಎಂಬುದನ್ನು ಓದಲಾಗಲಿಲ್ಲ. ಕಾರಣ ಸರ್ವರ್ ದೋಷ ಲಾಗ್‌ನಲ್ಲಿದೆ.',
     ],
     'tickets' => [
         'heading' => 'ಟಿಕೆಟ್ ಡ್ಯಾಶ್‌ಬೋರ್ಡ್‌ಗಳು',
@@ -172,6 +185,7 @@ return [
         's3_login_body' => 'ಪ್ರತಿ ಯಶಸ್ವಿ ಮತ್ತು ವಿಫಲ ಲಾಗಿನ್ ಅನ್ನು ವಿಶ್ಲೇಷಕ ಹೆಸರು, IP ವಿಳಾಸ ಮತ್ತು ಟೈಮ್‌ಸ್ಟ್ಯಾಂಪ್‌ನೊಂದಿಗೆ ದಾಖಲಿಸಲಾಗುತ್ತದೆ. ವಿಫಲ ಪ್ರಯತ್ನಗಳನ್ನು ಕೆಂಪು ಬಣ್ಣದಲ್ಲಿ ಗುರುತಿಸಲಾಗುತ್ತದೆ, ಆದ್ದರಿಂದ ನೀವು ಅನಧಿಕೃತ ಪ್ರವೇಶ ಪ್ರಯತ್ನಗಳನ್ನು ಅಥವಾ ಲಾಕ್-ಔಟ್ ಆದ ಬಳಕೆದಾರರನ್ನು ತ್ವರಿತವಾಗಿ ಗುರುತಿಸಬಹುದು.',
         's3_email_title' => 'ಇಮೇಲ್ ಆಮದುಗಳು',
         's3_email_body' => 'ಸಿಸ್ಟಮ್ ಒಳಬರುವ ಇಮೇಲ್‌ಗಳನ್ನು ಟಿಕೆಟ್‌ಗಳಾಗಿ ಪ್ರಕ್ರಿಯೆಗೊಳಿಸಿದಾಗ, ಪ್ರತಿ ಆಮದನ್ನು ಕಳುಹಿಸುವವರ ವಿಳಾಸ, ವಿಷಯ ಸಾಲು ಮತ್ತು ಅದನ್ನು ಯಶಸ್ವಿಯಾಗಿ ಪರಿವರ್ತಿಸಲಾಗಿದೆಯೇ ಎಂಬುದರೊಂದಿಗೆ ಲಾಗ್ ಮಾಡಲಾಗುತ್ತದೆ. ವಿಫಲ ಆಮದುಗಳು ಕಾರಣವನ್ನು ತೋರಿಸುತ್ತವೆ, ಆದ್ದರಿಂದ ನೀವು ಬೌನ್ಸ್ ಆದ ಅಥವಾ ತಪ್ಪಾಗಿ ರೂಪುಗೊಂಡ ಸಂದೇಶಗಳನ್ನು ತನಿಖೆ ಮಾಡಬಹುದು.',
+        's3_jobs_failed_items' => 'ರನ್‌ನಲ್ಲಿ ಏನಾಯಿತು ಎಂದು ನೋಡಲು ಅದರ ಮೇಲೆ ಕ್ಲಿಕ್ ಮಾಡಿ. ಒಂದು ಜಾಬ್ ಹಲವು ಐಟಂಗಳ ಮೂಲಕ ಹೋಗುವಾಗ ಕೆಲವು ವಿಫಲವಾದರೆ - Intune ಸಾಫ್ಟ್‌ವೇರ್ ಸಿಂಕ್ ಒಮ್ಮೆಗೆ ಒಂದು ಸಾಧನವನ್ನು ಓದುತ್ತದೆ - ವಿಂಡೋ ವಿಫಲ ಐಟಂಗಳ ಅಡಿಯಲ್ಲಿ ವಿಫಲ ಐಟಂಗಳನ್ನು ಪ್ರತಿಯೊಂದರ ಕಾರಣದೊಂದಿಗೆ ಪಟ್ಟಿ ಮಾಡುತ್ತದೆ. ಕಮಾಂಡ್ ಲೈನ್‌ನಿಂದ ಚಲಾಯಿಸಿದ ಜಾಬ್ ಅವುಗಳಲ್ಲಿ ಮೊದಲ 50 ಅನ್ನೂ ಮುದ್ರಿಸುತ್ತದೆ, ಆದ್ದರಿಂದ docker logs ಅಥವಾ cron ಇಮೇಲ್‌ನಲ್ಲೂ ಅವು ಕಾಣುತ್ತವೆ.',
         's3_step1_title' => 'ಲಾಗ್‌ಗಳ ಟ್ಯಾಬ್ ತೆರೆಯಿರಿ',
         's3_step1_body' => 'ಸಿಸ್ಟಮ್ ಲಾಗ್ ವೀಕ್ಷಕವನ್ನು ಪ್ರವೇಶಿಸಲು ಹೆಡರ್ ನ್ಯಾವಿಗೇಶನ್‌ನಲ್ಲಿ ಲಾಗ್‌ಗಳನ್ನು ಕ್ಲಿಕ್ ಮಾಡಿ.',
         's3_step2_title' => 'ಲಾಗ್ ಪ್ರಕಾರಗಳ ನಡುವೆ ಬದಲಿಸಿ',

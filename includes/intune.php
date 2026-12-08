@@ -1106,6 +1106,67 @@ function intuneScheduledAppSync(PDO $conn, int $budgetSeconds, ?callable $runBat
 }
 
 /**
+ * What failed in one run of the scheduled software sync - the job registry's `details` reader
+ * for intune_app_sync, shown as "Failed items" in the run's window (Reporting -> Logs ->
+ * Background jobs) and printed to stderr by cron/intune_app_sync.php.
+ *
+ * The reasons were always recorded (intune_app_sync_job_assets.error_message) but shown
+ * nowhere: the run said "82 failed" and nothing said why (Job-Logs-Design, Stage 1).
+ *
+ * A run owns the batches STARTED while it ran (both clocks are UTC). A batch that failed as a
+ * whole (its credentials, a Graph outage) is one row with the batch's own message - its
+ * devices were never tried, so listing them would repeat the same reason a hundred times.
+ *
+ * TRAP: these are NOT job_run_sources rows. Health treats a source's newest row as its current
+ * state, so a device that failed once would stay "failing" until a success row was written
+ * for it - every device, every run, to keep the health page honest.
+ *
+ * @param array $run  the job_runs row (started_datetime, finished_datetime - null while running)
+ * @param int $limit  most rows returned; 'total' counts them all
+ * @return array{total:int, items:list<array{label:string,message:string}>}
+ */
+function intuneAppSyncRunFailures(PDO $conn, array $run, int $limit = 500): array {
+    $from = (string)$run['started_datetime'];
+    $to   = (string)($run['finished_datetime'] ?? '') ?: gmdate('Y-m-d H:i:s');
+    $limit = max(1, min(5000, $limit));
+
+    $s = $conn->prepare(
+        "SELECT a.hostname, ja.asset_id, ja.error_message
+           FROM intune_app_sync_jobs j
+           JOIN intune_app_sync_job_assets ja ON ja.job_id = j.id AND ja.status = 'error'
+      LEFT JOIN assets a ON a.id = ja.asset_id
+          WHERE j.started_datetime BETWEEN ? AND ? AND j.status <> 'error'
+          ORDER BY ja.id
+          LIMIT {$limit}");
+    $s->execute([$from, $to]);
+    $items = array_map(fn($r) => [
+        // A device whose asset was deleted since still gets a row - by its number, never hidden.
+        'label'   => (string)($r['hostname'] ?? '') !== '' ? (string)$r['hostname'] : '#' . (int)$r['asset_id'],
+        'message' => (string)($r['error_message'] ?? ''),
+    ], $s->fetchAll(PDO::FETCH_ASSOC));
+
+    $c = $conn->prepare(
+        "SELECT COUNT(*) FROM intune_app_sync_jobs j
+           JOIN intune_app_sync_job_assets ja ON ja.job_id = j.id AND ja.status = 'error'
+          WHERE j.started_datetime BETWEEN ? AND ? AND j.status <> 'error'");
+    $c->execute([$from, $to]);
+    $total = (int)$c->fetchColumn();
+
+    $b = $conn->prepare(
+        "SELECT id, total, message FROM intune_app_sync_jobs
+          WHERE started_datetime BETWEEN ? AND ? AND status = 'error' ORDER BY id");
+    $b->execute([$from, $to]);
+    foreach ($b->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        $total++;
+        if (count($items) < $limit) {
+            $items[] = ['label'   => 'Batch ' . (int)$r['id'] . ' (' . (int)$r['total'] . ' device(s))',
+                        'message' => (string)($r['message'] ?: 'The batch failed.')];
+        }
+    }
+    return ['total' => $total, 'items' => $items];
+}
+
+/**
  * Fetch the detectedApps array for a single Intune-managed device.
  *
  * @param string $intuneId  the device's Graph managedDevice id (intune_devices.intune_id)

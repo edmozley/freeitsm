@@ -3,7 +3,7 @@
  * API: background job health (#182) - the Background jobs tab, the Watchtower card and the System notice.
  *
  * @input view  GET: health (every job, worked out now), runs (the history, filtered), run (one run with its
- *     sources) or summary (only what needs attention - for Watchtower and the System page)
+ *     sources, and its failed items when the job has a details reader) or summary (only what needs attention - for Watchtower and the System page)
  * @input job, outcome, trigger, days, limit, offset  GET filters for view=runs
  * @input id  GET: the run for view=run
  * @input action  POST JSON: config - {job, interval (minutes, empty = the default), not_used (bool)}
@@ -202,7 +202,8 @@ try {
         unset($run['counts_json']);
         $s = $conn->prepare("SELECT source_key, source_label, ok, message, created_datetime FROM job_run_sources WHERE run_id = ? ORDER BY ok, id");
         $s->execute([$id]);
-        echo json_encode(['success' => true, 'run' => $run, 'sources' => $s->fetchAll(PDO::FETCH_ASSOC)]);
+        echo json_encode(['success' => true, 'run' => $run, 'sources' => $s->fetchAll(PDO::FETCH_ASSOC),
+                          'details' => jobRunDetails($conn, $run)]);
         exit;
     }
 
