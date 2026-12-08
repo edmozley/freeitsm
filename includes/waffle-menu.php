@@ -1711,11 +1711,14 @@ function renderHeaderRight($analyst_name, $path_prefix) {
             /* One size for every round icon (Ed 2026-12-08: they looked unevenly spaced).
                The bell was a 30x26 rectangle beside 32px circles and a 34px avatar, and
                its count was pinned by its RIGHT edge, so "99+" grew leftwards over the
-               bell and pulled the eye off-centre. Now: 32px circles throughout, and the
-               count's LEFT edge is pinned just right of the bell's middle, so a longer
-               number grows outwards and the bell stays where it is. */
+               bell and pulled the eye off-centre. Now: 32px circles throughout, the count
+               centred on the bell glyph's top-right corner (centre + 9px), so it grows
+               both ways evenly, and - only while a count shows - the bell gets 6px more
+               room on its right, because "99+" is part of the bell to the eye and
+               otherwise touched the avatar (Ed, same day). */
             .header-right .nb-btn { width: 32px; height: 32px; padding: 0; justify-content: center; border-radius: 50%; }
-            .header-right .nb-count { top: 0; right: auto; left: 50%; margin-left: 3px; }
+            .header-right .nb-count { top: -1px; right: auto; left: calc(50% + 9px); transform: translateX(-50%); padding: 0 3px; }
+            .header-right > .nb-wrap:has(.nb-count:not([hidden])) { margin-right: 6px; }
             .header-right > .user-avatar { width: 32px; height: 32px; box-sizing: border-box; }
             /* TRAP: the war room button is shown by JS setting style.display = 'flex'; until
                then its wrapper is an empty flex item that still takes a gap on each side. */
