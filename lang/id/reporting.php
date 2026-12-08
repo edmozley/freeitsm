@@ -92,6 +92,8 @@ return [
         'health_heading' => 'Kesehatan',
         'history_heading' => 'Riwayat eksekusi',
         'tab_history' => 'Riwayat job',
+        'search_placeholder' => 'Cari tugas',
+        'search_none' => 'Tidak ada tugas yang cocok dengan "{q}".',
         'scheduler_settings_link' => 'Pengaturan',
         'scheduler_stopped_short' => 'Penjadwal bawaan terakhir berjalan {when} dan telah berhenti, sehingga tidak ada job di bawah yang mulai tepat waktu.',
         'scheduler_none_short' => 'Belum ada tugas terjadwal yang memulai job ini.',

@@ -92,6 +92,8 @@ return [
         'health_heading' => 'Santé',
         'history_heading' => 'Historique des exécutions',
         'tab_history' => 'Historique des travaux',
+        'search_placeholder' => 'Trouver une tâche',
+        'search_none' => 'Aucune tâche ne correspond à "{q}".',
         'scheduler_settings_link' => 'Paramètres',
         'scheduler_stopped_short' => 'Le planificateur intégré s\'est exécuté pour la dernière fois {when} et s\'est arrêté, donc aucun travail ci-dessous ne démarre à l\'heure.',
         'scheduler_none_short' => 'Aucune tâche planifiée ne lance encore ces travaux.',

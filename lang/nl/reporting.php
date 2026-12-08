@@ -92,6 +92,8 @@ return [
         'health_heading' => 'Gezondheid',
         'history_heading' => 'Uitvoeringsgeschiedenis',
         'tab_history' => 'Jobgeschiedenis',
+        'search_placeholder' => 'Taak zoeken',
+        'search_none' => 'Geen taak komt overeen met "{q}".',
         'scheduler_settings_link' => 'Instellingen',
         'scheduler_stopped_short' => 'De ingebouwde planner is voor het laatst {when} uitgevoerd en is gestopt, dus geen enkele job hieronder start op tijd.',
         'scheduler_none_short' => 'Nog geen geplande taak start deze jobs.',

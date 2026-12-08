@@ -92,6 +92,8 @@ return [
         'health_heading' => 'Zustand',
         'history_heading' => 'Ausführungsverlauf',
         'tab_history' => 'Jobverlauf',
+        'search_placeholder' => 'Job suchen',
+        'search_none' => 'Kein Job passt zu "{q}".',
         'scheduler_settings_link' => 'Einstellungen',
         'scheduler_stopped_short' => 'Der integrierte Scheduler lief zuletzt {when} und wurde angehalten, daher startet kein Job unten pünktlich.',
         'scheduler_none_short' => 'Noch keine geplante Aufgabe startet diese Jobs.',

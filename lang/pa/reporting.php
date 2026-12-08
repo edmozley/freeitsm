@@ -81,6 +81,8 @@ return [
     ],
     'jobs' => [
         'tab_history' => 'ਜੌਬ ਇਤਿਹਾਸ',
+        'search_placeholder' => 'ਜੌਬ ਲੱਭੋ',
+        'search_none' => '"{q}" ਨਾਲ ਕੋਈ ਜੌਬ ਮੇਲ ਨਹੀਂ ਖਾਂਦੀ।',
         'scheduler_settings_link' => 'ਸੈਟਿੰਗਾਂ',
         'scheduler_stopped_short' => 'ਬਿਲਟ-ਇਨ ਸ਼ਡਿਊਲਰ ਆਖ਼ਰੀ ਵਾਰ {when} ਨੂੰ ਚੱਲਿਆ ਅਤੇ ਰੁਕ ਗਿਆ ਹੈ, ਇਸ ਲਈ ਹੇਠਾਂ ਦੀ ਕੋਈ ਵੀ ਜੌਬ ਸਮੇਂ ਸਿਰ ਸ਼ੁਰੂ ਨਹੀਂ ਹੁੰਦੀ।',
         'scheduler_none_short' => 'ਹਾਲੇ ਕੋਈ ਨਿਯਤ ਟਾਸਕ ਇਹ ਜੌਬ ਸ਼ੁਰੂ ਨਹੀਂ ਕਰਦਾ।',

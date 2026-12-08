@@ -47,6 +47,7 @@ $translationNamespaces = ['common', 'reporting'];
     <title><?php echo htmlspecialchars(pageTitle('reporting', $logTitle)); ?></title>
     <link rel="stylesheet" href="<?php echo $path_prefix; ?>assets/css/theme.css?v=29">
     <link rel="stylesheet" href="<?php echo $path_prefix; ?>assets/css/inbox.css?v=97">
+    <link rel="stylesheet" href="<?php echo $path_prefix; ?>assets/css/action-row.css?v=6">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
     <script src="<?php echo $path_prefix; ?>assets/js/tz.js?v=5"></script>
@@ -95,9 +96,12 @@ $translationNamespaces = ['common', 'reporting'];
             flex-shrink: 0;
         }
 
-        .logs-title { display: flex; flex-direction: column; gap: 2px; }
-        .logs-back { font-size: var(--font-size-md, 13px); color: var(--accent); text-decoration: none; }
-        .logs-back:hover { text-decoration: underline; }
+        /* Back to the Logs cards: Refresh's look (one word, a tooltip naming where it goes), left of the title. */
+        .logs-title { display: flex; align-items: center; gap: 14px; min-width: 0; }
+        a.refresh-btn { text-decoration: none; display: inline-block; }
+        .logs-tools { display: flex; align-items: center; gap: 10px; }
+        /* Health's search: the action row's search box (assets/css/action-row.css), shown on Health only. */
+        .logs-tools .action-row-search { max-width: 40vw; }
         a.log-tab { text-decoration: none; display: inline-block; }
 
         .logs-header h2 {
@@ -477,10 +481,17 @@ $translationNamespaces = ['common', 'reporting'];
         <div class="logs-container">
             <div class="logs-header">
                 <div class="logs-title">
-                    <a class="logs-back" href="../">&larr; <?php echo htmlspecialchars(t('reporting.logs.heading')); ?></a>
+                    <a class="refresh-btn" href="../" title="<?php echo htmlspecialchars(t('reporting.logs.heading')); ?>"><?php echo htmlspecialchars(t('common.back')); ?></a>
                     <h2><?php echo htmlspecialchars($logTitle); ?></h2>
                 </div>
-                <button class="refresh-btn" onclick="loadLogs()"><?php echo htmlspecialchars(t('reporting.logs.refresh')); ?></button>
+                <div class="logs-tools">
+                    <?php if ($logView === 'jobs'): ?>
+                    <input type="search" id="jobsSearch" class="action-row-search" oninput="jobsSearchApply()"<?php echo $jobsTab === 'health' ? '' : ' hidden'; ?>
+                           placeholder="<?php echo htmlspecialchars(t('reporting.jobs.search_placeholder')); ?>" aria-label="<?php echo htmlspecialchars(t('reporting.jobs.search_placeholder')); ?>"
+                           autocomplete="off" data-lpignore="true" data-1p-ignore data-bwignore>
+                    <?php endif; ?>
+                    <button class="refresh-btn" onclick="loadLogs()"><?php echo htmlspecialchars(t('reporting.logs.refresh')); ?></button>
+                </div>
             </div>
 
             <?php if ($logView === 'jobs'): ?>
@@ -536,6 +547,8 @@ $translationNamespaces = ['common', 'reporting'];
             document.querySelectorAll('[data-jobs-pane]').forEach(el => { el.hidden = el.dataset.jobsPane !== tab; });
             history.replaceState(null, '', tab === 'history' ? '?tab=history' : location.pathname);
             document.getElementById('paginationContainer').innerHTML = tab === 'history' ? jobsPagerHtml : '';
+            const search = document.getElementById('jobsSearch');
+            if (search) search.hidden = tab !== 'health';
             return false;
         }
 
@@ -897,7 +910,7 @@ $translationNamespaces = ['common', 'reporting'];
                         ${d.can_configure ? '<th></th>' : ''}
                     </tr></thead>
                     <tbody>${jobs.map(j => `
-                        <tr>
+                        <tr data-find="${escapeHtml([j.name, j.affects, JT('status_' + j.status)].join(' ').toLowerCase())}">
                             <td><div class="job-name">${escapeHtml(j.name)}</div><div class="job-affects">${escapeHtml(j.affects)}</div></td>
                             <td><span class="job-pill ${escapeHtml(j.status)}">${escapeHtml(JT('status_' + j.status))}</span>
                                 ${(j.problems || []).map(p => jobProblemHtml(j, p)).join('')}
@@ -915,6 +928,7 @@ $translationNamespaces = ['common', 'reporting'];
                         </tr>`).join('')}
                     </tbody>
                 </table>
+                <div class="empty-state" id="jobsNoMatch" hidden></div>
                 </div>
                 <div data-jobs-pane="history"${jobsTab === 'history' ? '' : ' hidden'}>
                 <div class="jobs-filters">
@@ -933,11 +947,30 @@ $translationNamespaces = ['common', 'reporting'];
                 </div>
                 <div id="jobRunsContainer"></div>
                 </div>`;
+            jobsSearchApply();
         }
 
         // Job history's Previous / Next live in the page's sticky footer, like the other logs'.
         // Kept here so switching back from Health puts them back without asking again.
         let jobsPagerHtml = '';
+
+        // Health's search: hides the jobs whose name, what-it-affects line or health do not
+        // contain what was typed. All jobs are already on the page, so nothing is fetched.
+        function jobsSearchApply() {
+            const box = document.getElementById('jobsSearch');
+            const q = box ? box.value.trim().toLowerCase() : '';
+            let shown = 0;
+            document.querySelectorAll('[data-jobs-pane="health"] tr[data-find]').forEach(tr => {
+                const hit = !q || tr.dataset.find.includes(q);
+                tr.hidden = !hit;
+                if (hit) shown++;
+            });
+            const none = document.getElementById('jobsNoMatch');
+            if (none) {
+                none.hidden = !(q && !shown);
+                none.textContent = q && !shown ? JT('search_none', { q: box.value.trim() }) : '';
+            }
+        }
 
         function jobsFilter(k, v) { jobsHist[k] = v; jobsHist.offset = 0; loadJobRuns(); }
 

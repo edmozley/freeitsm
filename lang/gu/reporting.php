@@ -92,6 +92,8 @@ return [
         'health_heading' => 'હેલ્થ',
         'history_heading' => 'રન ઇતિહાસ',
         'tab_history' => 'જોબ ઇતિહાસ',
+        'search_placeholder' => 'જોબ શોધો',
+        'search_none' => '"{q}" સાથે કોઈ જોબ મેળ ખાતી નથી.',
         'scheduler_settings_link' => 'સેટિંગ્સ',
         'scheduler_stopped_short' => 'બિલ્ટ-ઇન શેડ્યૂલર છેલ્લે {when} ચાલ્યું હતું અને બંધ થઈ ગયું છે, તેથી નીચેની કોઈ જોબ સમયસર શરૂ થતી નથી.',
         'scheduler_none_short' => 'હજી કોઈ નિર્ધારિત ટાસ્ક આ જોબ્સ શરૂ કરતું નથી.',

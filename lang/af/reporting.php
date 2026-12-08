@@ -92,6 +92,8 @@ return [
         'health_heading' => 'Gesondheid',
         'history_heading' => 'Looggeskiedenis',
         'tab_history' => 'Werkgeskiedenis',
+        'search_placeholder' => 'Soek \'n taak',
+        'search_none' => 'Geen taak pas by "{q}" nie.',
         'scheduler_settings_link' => 'Instellings',
         'scheduler_stopped_short' => 'Die ingeboude skeduleerder het laas {when} gedraai en het gestop, so geen werk hieronder begin betyds nie.',
         'scheduler_none_short' => 'Nog geen geskeduleerde taak begin hierdie werk nie.',

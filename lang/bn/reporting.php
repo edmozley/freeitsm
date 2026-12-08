@@ -92,6 +92,8 @@ return [
         'health_heading' => 'হেলথ',
         'history_heading' => 'রান ইতিহাস',
         'tab_history' => 'জব ইতিহাস',
+        'search_placeholder' => 'একটি কাজ খুঁজুন',
+        'search_none' => '"{q}"-এর সাথে কোনো কাজ মেলেনি।',
         'scheduler_settings_link' => 'সেটিংস',
         'scheduler_stopped_short' => 'বিল্ট-ইন শিডিউলার সর্বশেষ {when} চলেছে এবং বন্ধ হয়ে গেছে, তাই নিচের কোনো জব সময়মতো শুরু হয় না।',
         'scheduler_none_short' => 'এখনো কোনো নির্ধারিত টাস্ক এই জবগুলো শুরু করে না।',

@@ -92,6 +92,8 @@ return [
         'health_heading' => 'Kesihatan',
         'history_heading' => 'Sejarah larian',
         'tab_history' => 'Sejarah kerja',
+        'search_placeholder' => 'Cari tugas',
+        'search_none' => 'Tiada tugas yang sepadan dengan "{q}".',
         'scheduler_settings_link' => 'Tetapan',
         'scheduler_stopped_short' => 'Penjadual terbina dalam terakhir berjalan {when} dan telah berhenti, jadi tiada kerja di bawah bermula tepat pada masanya.',
         'scheduler_none_short' => 'Belum ada tugas berjadual yang memulakan kerja ini.',

@@ -92,6 +92,8 @@ return [
         'health_heading' => 'स्थिती',
         'history_heading' => 'रन इतिहास',
         'tab_history' => 'जॉब इतिहास',
+        'search_placeholder' => 'जॉब शोधा',
+        'search_none' => '"{q}" शी जुळणारा कोणताही जॉब नाही.',
         'scheduler_settings_link' => 'सेटिंग्ज',
         'scheduler_stopped_short' => 'अंगभूत शेड्यूलर शेवटचे {when} ला चालले आणि थांबले आहे, त्यामुळे खालील कोणताही जॉब वेळेवर सुरू होत नाही.',
         'scheduler_none_short' => 'अजून कोणताही नियोजित टास्क हे जॉब सुरू करत नाही.',

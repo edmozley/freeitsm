@@ -92,6 +92,8 @@ return [
         'health_heading' => 'Helse',
         'history_heading' => 'Kjørehistorikk',
         'tab_history' => 'Jobbhistorikk',
+        'search_placeholder' => 'Finn en jobb',
+        'search_none' => 'Ingen jobb samsvarer med "{q}".',
         'scheduler_settings_link' => 'Innstillinger',
         'scheduler_stopped_short' => 'Den innebygde planleggeren kjørte sist {when} og har stoppet, så ingen jobb nedenfor starter i tide.',
         'scheduler_none_short' => 'Ingen planlagt oppgave starter disse jobbene ennå.',

@@ -92,6 +92,8 @@ return [
         'health_heading' => 'Stato di salute',
         'history_heading' => 'Cronologia delle esecuzioni',
         'tab_history' => 'Cronologia dei job',
+        'search_placeholder' => 'Trova un processo',
+        'search_none' => 'Nessun processo corrisponde a "{q}".',
         'scheduler_settings_link' => 'Impostazioni',
         'scheduler_stopped_short' => 'Lo scheduler integrato è stato eseguito l\'ultima volta {when} e si è fermato, quindi nessun job qui sotto parte in orario.',
         'scheduler_none_short' => 'Nessuna attività pianificata avvia ancora questi job.',

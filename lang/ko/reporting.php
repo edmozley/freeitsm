@@ -92,6 +92,8 @@ return [
         'health_heading' => '상태',
         'history_heading' => '실행 기록',
         'tab_history' => '작업 기록',
+        'search_placeholder' => '작업 찾기',
+        'search_none' => '"{q}"과(와) 일치하는 작업이 없습니다.',
         'scheduler_settings_link' => '설정',
         'scheduler_stopped_short' => '내장 스케줄러가 마지막으로 {when}에 실행된 후 중지되어, 아래 작업은 제시간에 시작되지 않습니다.',
         'scheduler_none_short' => '아직 이 작업들을 시작하는 예약 작업이 없습니다.',

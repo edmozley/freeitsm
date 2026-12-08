@@ -92,6 +92,8 @@ return [
         'health_heading' => 'Tình trạng',
         'history_heading' => 'Lịch sử chạy',
         'tab_history' => 'Lịch sử công việc',
+        'search_placeholder' => 'Tìm tác vụ',
+        'search_none' => 'Không có tác vụ nào khớp với "{q}".',
         'scheduler_settings_link' => 'Cài đặt',
         'scheduler_stopped_short' => 'Bộ lập lịch tích hợp chạy lần cuối lúc {when} và đã dừng, nên không công việc nào bên dưới bắt đầu đúng giờ.',
         'scheduler_none_short' => 'Chưa có tác vụ đã lên lịch nào khởi chạy các công việc này.',

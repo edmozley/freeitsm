@@ -92,6 +92,8 @@ return [
         'health_heading' => 'Kondycja',
         'history_heading' => 'Historia uruchomień',
         'tab_history' => 'Historia zadań',
+        'search_placeholder' => 'Znajdź zadanie',
+        'search_none' => 'Żadne zadanie nie pasuje do "{q}".',
         'scheduler_settings_link' => 'Ustawienia',
         'scheduler_stopped_short' => 'Wbudowany harmonogram ostatnio działał {when} i został zatrzymany, więc żadne zadanie poniżej nie startuje na czas.',
         'scheduler_none_short' => 'Żadne zaplanowane zadanie nie uruchamia jeszcze tych zadań.',

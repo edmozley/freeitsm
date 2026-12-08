@@ -92,6 +92,8 @@ return [
         'health_heading' => 'स्थिति',
         'history_heading' => 'रन इतिहास',
         'tab_history' => 'जॉब इतिहास',
+        'search_placeholder' => 'जॉब खोजें',
+        'search_none' => '"{q}" से कोई जॉब मेल नहीं खाता।',
         'scheduler_settings_link' => 'सेटिंग्स',
         'scheduler_stopped_short' => 'बिल्ट-इन शेड्यूलर पिछली बार {when} चला था और रुक गया है, इसलिए नीचे का कोई जॉब समय पर शुरू नहीं होता।',
         'scheduler_none_short' => 'अभी कोई निर्धारित टास्क ये जॉब शुरू नहीं करता।',

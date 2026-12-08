@@ -106,6 +106,8 @@ return [
         'health_heading' => 'Health',
         'history_heading'=> 'Run history',
         'tab_history'    => 'Job history',
+        'search_placeholder' => 'Find a job',
+        'search_none'    => 'No job matches "{q}".',
         'scheduler_settings_link' => 'Settings',
         'scheduler_stopped_short' => 'The built-in scheduler last ran {when} and has stopped, so no job below starts on time.',
         'scheduler_none_short'    => 'No scheduled task starts these jobs yet.',

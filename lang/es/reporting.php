@@ -92,6 +92,8 @@ return [
         'health_heading' => 'Salud',
         'history_heading' => 'Historial de ejecuciones',
         'tab_history' => 'Historial de tareas',
+        'search_placeholder' => 'Buscar una tarea',
+        'search_none' => 'Ninguna tarea coincide con "{q}".',
         'scheduler_settings_link' => 'Ajustes',
         'scheduler_stopped_short' => 'El programador integrado se ejecutó por última vez {when} y se ha detenido, así que ninguna tarea de abajo se inicia a tiempo.',
         'scheduler_none_short' => 'Todavía ninguna tarea programada inicia estas tareas.',

@@ -92,6 +92,8 @@ return [
         'health_heading' => 'Saúde',
         'history_heading' => 'Histórico de execuções',
         'tab_history' => 'Histórico de jobs',
+        'search_placeholder' => 'Encontrar uma tarefa',
+        'search_none' => 'Nenhuma tarefa corresponde a "{q}".',
         'scheduler_settings_link' => 'Configurações',
         'scheduler_stopped_short' => 'O agendador integrado foi executado pela última vez {when} e parou, então nenhum job abaixo começa no horário.',
         'scheduler_none_short' => 'Nenhuma tarefa agendada inicia estes jobs ainda.',

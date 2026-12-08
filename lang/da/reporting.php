@@ -92,6 +92,8 @@ return [
         'health_heading' => 'Tilstand',
         'history_heading' => 'Kørselshistorik',
         'tab_history' => 'Jobhistorik',
+        'search_placeholder' => 'Find et job',
+        'search_none' => 'Intet job matcher "{q}".',
         'scheduler_settings_link' => 'Indstillinger',
         'scheduler_stopped_short' => 'Den indbyggede planlægger kørte sidst {when} og er stoppet, så intet job nedenfor starter til tiden.',
         'scheduler_none_short' => 'Ingen planlagt opgave starter endnu disse jobs.',
