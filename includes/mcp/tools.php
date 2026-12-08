@@ -340,6 +340,16 @@ function mcpTools(): array
             ], 'required' => []],
             'module' => 'workflow', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolWorkflowFailures',
         ],
+        // MCP expansion Wave 3 - Reporting. rpListPacks(): the Report Packs list's own read - the
+        // packs this analyst owns or has been shared. Names only, never a pack's figures.
+        'report_packs' => [
+            'description' => 'The Report Packs the person can open - their own and those shared with them - with the description, owner, whether they may edit it, and when it last changed. '
+                           . 'Names only: it does not run a pack or read its figures (open it in Reporting for that). Use it for "what report packs do we have", "is there a pack about SLAs".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'search' => ['type' => 'string', 'description' => 'Words to look for in the name or description; leave out for all.'],
+            ], 'required' => []],
+            'module' => 'reporting', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolReportPacks',
+        ],
         'project_dates' => [
             'description' => 'Project dates coming up across every project - stage ends, milestones and target finishes in the next N days - and milestones already missed. Use it for "is any project doing something big this week".',
             'schema' => ['type' => 'object', 'properties' => ['days' => ['type' => 'integer', 'description' => 'How far ahead (default 14, max 90).']], 'required' => []],
@@ -1610,6 +1620,29 @@ function mcpToolWorkflowFailures(PDO $conn, array $args, int $analystId, array $
         // subject - so it is cleaned and fenced like any other outsider text.
         if (trim((string)$r['last_error']) !== '') $out[] = aiUntrustedWrap(mb_substr(trim((string)$r['last_error']), 0, 400), 'workflow run');
     }
+    return implode("\n", $out);
+}
+
+/**
+ * MCP tool: the Report Packs this person can open (rpListPacks - the Reporting list's own read).
+ *
+ * @param array $args  search (words in the name or description) - untrusted
+ */
+function mcpToolReportPacks(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../report_packs/access.php';
+    $packs = rpListPacks($conn, $analystId);
+    $q = mb_strtolower(trim((string)($args['search'] ?? '')));
+    if ($q !== '') $packs = array_values(array_filter($packs, fn($p) => str_contains(mb_strtolower($p['name'] . ' ' . ($p['description'] ?? '')), $q)));
+    if (!$packs) return $q !== '' ? "No Report Pack you can open mentions \"$q\"." : 'You cannot open any Report Packs yet - make one in Reporting, or ask someone to share theirs.';
+    $role = ['owner' => 'yours', 'edit' => 'shared with you to edit', 'view' => 'shared with you to view'];
+    $out = [count($packs) . ' Report Pack(s) you can open' . ($q !== '' ? " mentioning \"$q\"" : '') . ':'];
+    foreach (array_slice($packs, 0, 30) as $p) {
+        $out[] = sprintf('- "%s"%s - %s%s, changed %s', $p['name'], $p['description'] ? ' (' . mb_substr($p['description'], 0, 150) . ')' : '',
+            $role[$p['role']] ?? $p['role'], $p['role'] !== 'owner' && $p['owner_name'] ? ' by ' . $p['owner_name'] : '', date('j M Y', strtotime($p['updated'])));
+    }
+    if (count($packs) > 30) $out[] = 'and ' . (count($packs) - 30) . ' more - search to narrow it.';
+    $out[] = 'Each pack\'s figures are worked out when it is opened in Reporting, with the reader\'s own access; FreeITSM keeps no run history for packs.';
     return implode("\n", $out);
 }
 
