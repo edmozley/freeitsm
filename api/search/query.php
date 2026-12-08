@@ -2,7 +2,8 @@
 /**
  * API: Global Search for the results page (search/index.php).
  *
- * GET q (the box text, keywords included), offset (single-group paging).
+ * GET q (the box text, keywords included), offset (single-group paging),
+ * sort (relevance | newest).
  * Searches every company the signed-in analyst may access, through
  * GlobalSearchService - the same service as GET /api/v1/search. Permission is
  * applied inside the search (includes/search/search.php), never here.
@@ -40,6 +41,7 @@ try {
         'offset' => (int)($_GET['offset'] ?? 0),
         'top'    => 3,
         'tz'     => Tz::current(),
+        'sort'   => is_string($_GET['sort'] ?? null) ? $_GET['sort'] : '',   // anything but 'newest' is relevance
     ]);
     echo json_encode(['success' => true] + $res + [
         'index_current' => searchIndexCurrent($conn),

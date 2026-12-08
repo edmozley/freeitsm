@@ -287,9 +287,33 @@
     window.addEventListener('scroll', function () { if (pop && !pop.hidden) close(); }, true);
     window.addEventListener('resize', function () { if (pop && !pop.hidden) close(); });
 
+    /**
+     * The preview object for a record, for a page that draws it itself (Global
+     * Search's preview panel): resolves to the preview, or null for every kind of
+     * failure - the same one answer the card gives (see the header). Shares the
+     * badge's cache, so opening the same record both ways fetches it once.
+     */
+    async function get(type, id) {
+        var key = type + ':' + id;
+        if (cache[key] === 'gone') return null;
+        if (cache[key]) return cache[key];
+        try {
+            var res  = await fetch(API + '?type=' + encodeURIComponent(type) + '&id=' + encodeURIComponent(id));
+            var data = await res.json();
+            if (!data.success || !data.preview) { cache[key] = 'gone'; return null; }
+            cache[key] = data.preview;
+            return data.preview;
+        } catch (e) {
+            return null;   // not cached: a network blip may pass
+        }
+    }
+
     window.FreeITSMPreview = {
         badge: badge,
         close: close,
+        get: get,
+        /** The app root this file was loaded from (for resolving a preview's url). */
+        root: ROOT,
         /** Drop a cached preview after the record behind it has been edited. */
         forget: function (type, id) {
             if (type === undefined) { cache = {}; return; }

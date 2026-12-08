@@ -49,7 +49,7 @@
                     "p": "/search",
                     "perm": "none",
                     "s": "Search everything (Global Search)",
-                    "d": "Full-text search across tickets (subjects, messages, notes, attachment text), tasks, changes, problems, contracts, projects, knowledge articles and documents, in one query. Off (404) until an administrator switches Global Search on in System > Search. There is no permission of its own: each kind of record is included only if the key can read it (tickets.read, tasks.read, changes.read, problems.read, contracts.read, projects.read, knowledge.read, documents.read), internal notes only with ticket_notes.read, and only in the key's companies. Without exactly one in: the answer is data.groups - per group its total and its best three records. With exactly one in: it is a flat, ranked list (data.results, data.total, data.limit, data.offset, and data.next_offset - the offset of the next page, null on the last).",
+                    "d": "Full-text search across tickets (subjects, messages, notes, attachment text), tasks, changes, problems, contracts, projects, knowledge articles and documents, in one query. Off (404) until an administrator switches Global Search on in System > Search. There is no permission of its own: each kind of record is included only if the key can read it (tickets.read, tasks.read, changes.read, problems.read, contracts.read, projects.read, knowledge.read, documents.read), internal notes only with ticket_notes.read, and only in the key's companies. Without exactly one in: the answer is data.groups - per group its total and its best three records. With exactly one in: it is a flat, ranked list (data.results, data.total, data.limit, data.offset, and data.next_offset - the offset of the next page, null on the last). Either way data.counts gives the total in every group the key may search, whatever in: chose, and each record carries status ({name, colour, closed}, or null) and, for tickets, department.",
                     "params": [
                         {
                             "name": "q",
@@ -67,6 +67,12 @@
                             "name": "offset",
                             "in": "query",
                             "desc": "With exactly one in: - records to skip (default 0)",
+                            "req": false
+                        },
+                        {
+                            "name": "sort",
+                            "in": "query",
+                            "desc": "relevance (default) or newest - newest created first, within each group",
                             "req": false
                         }
                     ],

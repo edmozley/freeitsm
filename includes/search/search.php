@@ -451,7 +451,8 @@ function searchScopeToSql(array $scope, string $alias = 'sd'): array {
  * @param string $rawQuery  the search text as the user typed it - untrusted
  * @param array $scope  the scope structure built by searchScopeForAnalyst()
  * @param array $opts limit, offset, title_only, snippet_chars, group_by ('ticket' | 'record'),
- *                    skip_count (true: no COUNT query and total is null - for a caller that already counted)
+ *                    skip_count (true: no COUNT query and total is null - for a caller that already counted),
+ *                    order ('score' default | 'newest': the record's created date, newest first - group_by 'record' only)
  * @return array{total:?int,results:array,query:array,ok:bool,reason:?string}
  */
 function searchCorpusQuery(PDO $conn, string $rawQuery, array $scope, array $opts = []): array {
@@ -493,12 +494,18 @@ function searchCorpusQuery(PDO $conn, string $rawQuery, array $scope, array $opt
     }
     if ($total === 0) return array_merge($empty, ['ok' => true, 'query' => $parsed]);
 
+    // 'newest' orders by the RECORD's created date, read the way a results row
+    // shows it (searchRecordCreatedSql), not by the date of the row that matched:
+    // a ticket found by last week's note was still raised when it was raised.
+    $newest  = $byRecord && ($opts['order'] ?? 'score') === 'newest';
+    $orderBy = $newest ? 'created DESC, score DESC, grp DESC' : 'score DESC, grp DESC';
     $rankSql = "SELECT $grpExpr AS grp,
-                       MAX(MATCH($cols) AGAINST (? IN BOOLEAN MODE)) AS score
+                       MAX(MATCH($cols) AGAINST (? IN BOOLEAN MODE)) AS score"
+             . ($newest ? ', MAX(' . searchRecordCreatedSql('sd') . ') AS created' : '') . "
                   FROM search_documents sd $joinSql
                  WHERE $where
                  GROUP BY grp
-                 ORDER BY score DESC, grp DESC
+                 ORDER BY $orderBy
                  LIMIT $limit OFFSET $offset";
     $st = $conn->prepare($rankSql);
     $st->execute(array_merge([$parsed['expr']], $args));
@@ -669,6 +676,27 @@ function searchRecordKeySql(string $alias = 'sd'): string {
     return "(CASE WHEN $alias.source_type IN ($t) AND $alias.ticket_id IS NOT NULL"
          . " THEN CONCAT('ticket:', $alias.ticket_id)"
          . " ELSE CONCAT($alias.source_type, ':', $alias.source_id) END)";
+}
+
+/**
+ * A search_documents row's RECORD created date, for ordering newest first.
+ *
+ * TRAP: not sd.source_datetime alone. A ticket's email and note rows carry their
+ * own dates and a knowledge article's row carries its MODIFIED date, so sorting
+ * by those would put an old ticket with a new note above a ticket raised today,
+ * under a row that says "Created" months ago. Tickets and articles are read from
+ * their own tables (primary-key lookups); task, change, problem, contract,
+ * project and document rows already carry their created date.
+ *
+ * @param string $alias  the search_documents alias (trusted)
+ */
+function searchRecordCreatedSql(string $alias = 'sd'): string {
+    $t = "'" . implode("','", searchTicketSourceTypes()) . "'";
+    return "(CASE WHEN $alias.source_type IN ($t) AND $alias.ticket_id IS NOT NULL"
+         . " THEN (SELECT tk.created_datetime FROM tickets tk WHERE tk.id = $alias.ticket_id)"
+         . " WHEN $alias.source_type = '" . SEARCH_SOURCE_KB_ARTICLE . "'"
+         . " THEN (SELECT ka.created_datetime FROM knowledge_articles ka WHERE ka.id = $alias.source_id)"
+         . " ELSE $alias.source_datetime END)";
 }
 
 /**

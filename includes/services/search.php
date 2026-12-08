@@ -27,8 +27,11 @@ class GlobalSearchService
      *
      * @param array $scope  built by the caller (see the file comment)
      * @param string $rawQuery  the box text, keywords included - untrusted
-     * @param array $opts  limit (single group, 1-100, default 20), offset, top (per group, default 3), tz (IANA zone for after:/before:, default UTC)
-     * @return array  ok, reason, notices, dropped, min_length, terms, single_company, and either
+     * @param array $opts  limit (single group, 1-100, default 20), offset, top (per group, default 3), tz (IANA zone for after:/before:, default UTC),
+     *                     sort ('relevance' default | 'newest': newest created first, within each group)
+     * @return array  ok, reason, notices, dropped, min_length, terms, single_company, sort,
+     *                counts ({group: total} for EVERY group this reader may search, whatever in: chose -
+     *                the results page's tabs and type ticks show them), and either
      *                groups:[{group,total,results}] or group,total,results,limit,offset,next_offset (exactly one in: group;
      *                next_offset null on the last page)
      */
@@ -38,6 +41,8 @@ class GlobalSearchService
         $offset = max(0, (int)($opts['offset'] ?? 0));
         $top    = max(1, min(10, (int)($opts['top'] ?? 3)));
         $tz     = (string)($opts['tz'] ?? 'UTC');
+        $sort   = ($opts['sort'] ?? '') === 'newest' ? 'newest' : 'relevance';
+        $order  = $sort === 'newest' ? 'newest' : 'score';
         // The page, REST and MCP all get the same cut, here, whatever each one did.
         $rawQuery = mb_substr($rawQuery, 0, self::MAX_QUERY_LENGTH, 'UTF-8');
 
@@ -45,7 +50,7 @@ class GlobalSearchService
         $out = [
             'ok' => false, 'reason' => null, 'notices' => $kw['notices'], 'dropped' => [],
             'min_length' => searchMinTokenSize($conn), 'terms' => [],
-            'single_company' => !isMultiTenant($conn), 'groups' => [],
+            'single_company' => !isMultiTenant($conn), 'sort' => $sort, 'counts' => [], 'groups' => [],
         ];
 
         // company: one company out of the ones this scope may see.
@@ -85,13 +90,25 @@ class GlobalSearchService
             $out['ok'] = true;
             return $out;
         }
+        // How many in EVERY group this reader may open - also the ones in: left
+        // out - so the page can offer the others with their numbers. One query;
+        // the groups view below reuses it rather than counting again.
+        $allTypes = [];
+        foreach ($allowed as $g) $allTypes = array_merge($allTypes, searchSourceTypesForGroup($g));
+        $counts = searchCorpusModuleCounts($conn, $text, array_merge($scope, ['source_types' => $allTypes]));
+        $out = self::withQuery($out, $counts);
+        if (!$counts['ok']) return $out;
+        $countMap = [];
+        foreach ($allowed as $g) $countMap[$g] = (int)($counts['groups'][$g]['total'] ?? 0);
+        $out['counts'] = (object)$countMap;
+
         $types = [];
         foreach ($groups as $g) $types = array_merge($types, searchSourceTypesForGroup($g));
         $scope['source_types'] = $types;
 
         // Exactly one group asked for: one ranked, paged list.
         if (count($kw['groups']) === 1 && count($groups) === 1) {
-            $res = searchCorpusQuery($conn, $text, $scope, ['limit' => $limit, 'offset' => $offset, 'group_by' => 'record']);
+            $res = searchCorpusQuery($conn, $text, $scope, ['limit' => $limit, 'offset' => $offset, 'group_by' => 'record', 'order' => $order]);
             $out = self::withQuery($out, $res);
             if (!$res['ok']) return $out;
             unset($out['groups']);
@@ -108,14 +125,11 @@ class GlobalSearchService
             ];
         }
 
-        // Otherwise: how many in each group, and the best few of each.
-        $counts = searchCorpusModuleCounts($conn, $text, $scope);
-        $out = self::withQuery($out, $counts);
-        if (!$counts['ok']) return $out;
+        // Otherwise: the best few of each group, strongest group first (the counts above).
         foreach ($counts['groups'] as $g => $info) {
             if (!in_array($g, $groups, true) || $info['total'] <= 0) continue;
             $res = searchCorpusQuery($conn, $text, array_merge($scope, ['source_types' => searchSourceTypesForGroup($g)]),
-                                     ['limit' => $top, 'group_by' => 'record', 'skip_count' => true]);   // counted above
+                                     ['limit' => $top, 'group_by' => 'record', 'skip_count' => true, 'order' => $order]);   // counted above
             $out['groups'][] = ['group' => $g, 'total' => $info['total'], 'results' => self::decorate($conn, $res['results'] ?? [])];
         }
         return $out;
@@ -172,7 +186,7 @@ class GlobalSearchService
      * was indexed is left out.
      *
      * @param array $results  searchCorpusQuery() record-mode results
-     * @return array<array{type:string,id:int,title:string,reference:?string,company_id:?int,company_name:?string,created:?string,link:?string,doc_kind:?string,snippet:string,matched:string[],internal:bool}>
+     * @return array<array{type:string,id:int,title:string,reference:?string,company_id:?int,company_name:?string,created:?string,link:?string,doc_kind:?string,snippet:string,matched:string[],internal:bool,status:?array{name:string,colour:?string,closed:bool},department:?string}>
      */
     public static function decorate(PDO $conn, array $results): array
     {
@@ -216,6 +230,8 @@ class GlobalSearchService
             foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $t) $tenantNames[(int)$t['id']] = $t['name'];
         }
 
+        $extra = self::statusAndDepartment($conn, array_map(fn($rows) => array_keys($rows), $meta));
+
         $out = [];
         foreach ($results as $r) {
             $type = $r['record_type'];
@@ -242,7 +258,67 @@ class GlobalSearchService
                 // knowledge articles is_internal (for a future portal search);
                 // that is not a note, so it gets no badge.
                 'internal'     => ($best['source_type'] ?? '') === SEARCH_SOURCE_NOTE && !empty($best['is_internal']),
+                // The record's status as its own module names and colours it, and a
+                // ticket's department - the pills on a results row. Null when the
+                // type has none, or the record has none set.
+                'status'       => $extra[$type][$id]['status'] ?? null,
+                'department'   => $extra[$type][$id]['department'] ?? null,
             ];
+        }
+        return $out;
+    }
+
+    /** Where each type's status lives: [record table, status column, status table]. */
+    private const STATUS_SOURCES = [
+        SEARCH_SOURCE_TICKET   => ['tickets', 'status_id', 'ticket_statuses'],
+        SEARCH_SOURCE_TASK     => ['tasks', 'status_id', 'task_statuses'],
+        SEARCH_SOURCE_CHANGE   => ['changes', 'status_id', 'change_statuses'],
+        SEARCH_SOURCE_PROBLEM  => ['problems', 'status_id', 'problem_statuses'],
+        SEARCH_SOURCE_CONTRACT => ['contracts', 'contract_status_id', 'contract_statuses'],
+    ];
+
+    /**
+     * Each record's status {name, colour, closed} and, for tickets, department name.
+     *
+     * Best effort: a type whose tables or columns are missing (Database
+     * Verification not run yet) just has no pills, and is logged - a results
+     * page with no status is better than no results page.
+     *
+     * @param array<string,int[]> $idsByType  record ids per record_type, already read
+     * @return array<string,array<int,array{status:?array,department:?string}>>
+     */
+    private static function statusAndDepartment(PDO $conn, array $idsByType): array
+    {
+        $out = [];
+        foreach ($idsByType as $type => $ids) {
+            $src = self::STATUS_SOURCES[$type] ?? null;
+            if (!$src || !$ids) continue;
+            [$table, $col, $statusTable] = $src;
+            try {
+                if (!isset(searchRecordColumns($conn, $table)[$col])) continue;
+                $sCols = searchRecordColumns($conn, $statusTable);
+                $dept = $type === SEARCH_SOURCE_TICKET && isset(searchRecordColumns($conn, $table)['department_id']);
+                $sql = "SELECT x.id, s.name AS status_name"
+                     . (isset($sCols['colour']) ? ', s.colour' : ', NULL AS colour')
+                     . (isset($sCols['is_closed']) ? ', s.is_closed' : ', 0 AS is_closed')
+                     . ($dept ? ', d.name AS department' : ', NULL AS department')
+                     . " FROM `$table` x LEFT JOIN `$statusTable` s ON s.id = x.`$col`"
+                     . ($dept ? ' LEFT JOIN departments d ON d.id = x.department_id' : '')
+                     . ' WHERE x.id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')';
+                $st = $conn->prepare($sql);
+                $st->execute(array_values($ids));
+                foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $row) {
+                    // A colour somebody typed into a status: only a #hex reaches the page.
+                    $colour = is_string($row['colour']) && preg_match('/^#[0-9a-f]{3,8}$/i', $row['colour']) ? $row['colour'] : null;
+                    $out[$type][(int)$row['id']] = [
+                        'status'     => $row['status_name'] !== null
+                            ? ['name' => (string)$row['status_name'], 'colour' => $colour, 'closed' => (bool)$row['is_closed']] : null,
+                        'department' => $row['department'] !== null ? (string)$row['department'] : null,
+                    ];
+                }
+            } catch (Throwable $e) {
+                error_log('[GlobalSearchService] status for ' . $type . ': ' . $e->getMessage());
+            }
         }
         return $out;
     }

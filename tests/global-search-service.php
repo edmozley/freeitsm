@@ -127,11 +127,23 @@ try {
     $tasks = array_values(array_filter($r['groups'], fn($g) => $g['group'] === 'tasks'))[0] ?? null;
     check('top_three_per_group', [$tasks['total'] ?? null, count($tasks['results'] ?? [])], [6, 3]);
     $one = $tasks['results'][0] ?? [];
-    check('a record has its display fields', array_keys($one), ['type', 'id', 'title', 'reference', 'company_id', 'company_name', 'created', 'link', 'doc_kind', 'snippet', 'matched', 'internal']);
+    check('a record has its display fields', array_keys($one), ['type', 'id', 'title', 'reference', 'company_id', 'company_name', 'created', 'link', 'doc_kind', 'snippet', 'matched', 'internal', 'status', 'department']);
     check('...link from entityLink()', $one['link'] ?? null, 'tasks/?task=' . ($one['id'] ?? 0));
     check('...the title comes from the record, not the index', str_starts_with((string)($one['title'] ?? ''), 'ZZgs'), true);
     $two = array_column($svc($sFull, "in:tasks in:changes $W")['groups'], 'group'); sort($two);
     check('two in: groups give grouped results', $two, ['changes', 'tasks']);
+    // counts: every group the reader may search, whatever in: chose (the page's tabs and type ticks).
+    $c = $svc($sFull, "in:changes $W");
+    check('counts_cover_every_group: tasks counted under in:changes', (int)((array)($c['counts'] ?? []))['tasks'] ?? -1, 6);
+    // sort=newest: the record's created date, newest first, not relevance.
+    $conn->prepare("UPDATE tasks SET created_datetime = '2031-01-01 09:00:00' WHERE id = ?")->execute([$extraTasks[0]]);
+    searchIndexRecord($conn, 'task', $extraTasks[0]);
+    $n = $svc($sFull, "in:tasks $W", ['limit' => 100, 'sort' => 'newest']);
+    check('sort_newest_puts_newest_created_first', [$n['sort'] ?? null, $n['results'][0]['id'] ?? 0], ['newest', $extraTasks[0]]);
+    $dates = array_column($n['results'] ?? [], 'created');
+    $sorted = $dates; rsort($sorted);
+    check('...and the rest in created order', $dates, $sorted);
+    check('...anything else is relevance', $svc($sFull, "in:tasks $W", ['sort' => 'DROP TABLE'])['sort'] ?? null, 'relevance');
     check('a group the reader may not open is dropped', $svc(searchScopeForAnalystAllCompanies($conn, $full, ['allowed_modules' => ['tasks']]), "in:changes $W")['groups'], []);
     // Full-text work per grouped search: one counts query, then rank + hits per
     // group shown - no per-group COUNT the counts query already answered.

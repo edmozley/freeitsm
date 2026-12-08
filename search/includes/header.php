@@ -28,3 +28,5 @@ require_once __DIR__ . '/../../includes/waffle-menu.php';
     </nav>
     <?php renderHeaderRight($analyst_name, $path_prefix); ?>
 </div>
+<?php // TRAP: the waffle button calls toggleWaffleMenu(), defined only here - without it the menu never opens (tests/waffle-script-present.php). ?>
+<?php renderWaffleMenuJS(); ?>

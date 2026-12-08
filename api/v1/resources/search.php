@@ -15,7 +15,7 @@ require_once __DIR__ . '/../../../includes/search/global.php';
 require_once __DIR__ . '/../../../includes/services/search.php';
 
 /**
- * GET /search?q=…[&limit=&offset=]
+ * GET /search?q=…[&limit=&offset=&sort=relevance|newest]
  *
  * q takes the box syntax: words, "phrases", -exclusions, in:, after:, before:,
  * company:. Exactly one in: gives a flat, paged list; otherwise per-group
@@ -43,6 +43,7 @@ function apiSearch(PDO $conn, array $apiKey, array $params, array $body): void {
         'limit'  => (int)($_GET['limit'] ?? 20),
         'offset' => (int)($_GET['offset'] ?? 0),
         'tz'     => 'UTC',
+        'sort'   => is_string($_GET['sort'] ?? null) ? $_GET['sort'] : '',
     ]);
     apiRespond($res);
 }
