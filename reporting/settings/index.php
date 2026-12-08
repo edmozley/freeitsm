@@ -60,6 +60,18 @@ $e = fn(string $k, array $p = []) => htmlspecialchars(t($k, $p));
         .rs-status code { display: block; margin-top: 6px; font-size: var(--font-size-sm, 12px); background: var(--surface, #fff); color: var(--text, #333); padding: 4px 8px; border-radius: 3px; overflow-x: auto; white-space: nowrap; user-select: all; }
         .rs-switch { display: flex; gap: 8px; align-items: flex-start; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
         .rs-hint { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #666); margin: 4px 0 0 24px; line-height: 1.5; }
+        /* Job logs (Stage 2) */
+        .rs-ticks { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 4px 0 6px; }
+        .rs-ticks label, .rs-field label { font-size: var(--font-size-md, 13px); color: var(--text, #333); display: flex; align-items: center; gap: 6px; }
+        .rs-fields { display: flex; flex-wrap: wrap; gap: 14px 28px; margin: 6px 0 4px; }
+        .rs-field input[type="number"] { width: 90px; padding: 6px 8px; border: 1px solid var(--border, #ddd); border-radius: 4px; font: inherit;
+                                         background: var(--surface, #fff); color: var(--text, #333); }
+        .rs-folder { font-family: ui-monospace, Consolas, monospace; font-size: var(--font-size-sm, 12px); background: var(--surface-2, #f0f0f0);
+                     color: var(--text, #333); padding: 6px 10px; border-radius: 4px; display: inline-block; word-break: break-all; }
+        .rs-actions { margin-top: 14px; display: flex; gap: 10px; align-items: center; }
+        .rs-hint.flush { margin-left: 0; }
+        .rs-switch.rs-gap { margin-top: 10px; }
+        .rs-saved { font-size: var(--font-size-md, 13px); color: var(--success-text, #155724); }
     </style>
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
 </head>
@@ -78,6 +90,11 @@ $e = fn(string $k, array $p = []) => htmlspecialchars(t($k, $p));
             <div id="rsScheduler"><?php echo $e('reporting.logs.loading'); ?></div>
             <h3><?php echo $e('reporting.settings.fallback_heading'); ?></h3>
             <div id="rsFallback"></div>
+        </div>
+        <div class="rs-section" id="rsLogging">
+            <h2><?php echo $e('reporting.logging.heading'); ?></h2>
+            <p><?php echo $e('reporting.logging.intro'); ?></p>
+            <div id="rsLog"><?php echo $e('reporting.logs.loading'); ?></div>
         </div>
         <?php endif; ?>
     </div>
@@ -121,6 +138,55 @@ $e = fn(string $k, array $p = []) => htmlspecialchars(t($k, $p));
             }
         }
 
+        // ── Job logs (Job-Logs-Design, Stage 2) ─────────────────────────────
+        const LT = (k, p) => t('reporting.logging.' + k, p);
+        function sizeText(b) { return b >= 1048576 ? (b / 1048576).toFixed(1) + ' MB' : Math.ceil(b / 1024) + ' KB'; }
+        function loggingHtml(d) {
+            const ticks = d.all_levels.map(lv => `<label><input type="checkbox" name="rsLevel" value="${esc(lv)}"
+                ${lv === 'error' || d.levels.includes(lv) ? 'checked' : ''} ${lv === 'error' ? 'disabled' : ''}> ${esc(LT('level_' + lv))}</label>`).join('');
+            return `<h3>${esc(LT('what_to_log'))}</h3>
+                <div class="rs-ticks">${ticks}</div>
+                <div class="rs-hint flush">${esc(LT('levels_hint'))}</div>
+                <h3>${esc(LT('where_heading'))}</h3>
+                <label class="rs-switch"><input type="checkbox" id="rsLogFiles" ${d.files ? 'checked' : ''}> ${esc(LT('files_label'))}</label>
+                <div class="rs-hint">${esc(LT('files_hint'))}</div>
+                ${d.dir ? `<div class="rs-hint"><span class="rs-folder">${esc(d.dir)}</span></div>` : ''}
+                <div class="rs-hint">${esc(LT(d.dir_from_server ? 'folder_from_server' : 'folder_default'))}</div>
+                <label class="rs-switch rs-gap"><input type="checkbox" id="rsLogOutput" ${d.output ? 'checked' : ''}> ${esc(LT('output_label'))}</label>
+                <div class="rs-hint">${esc(LT('output_hint'))}</div>
+                <h3>${esc(LT('keep_heading'))}</h3>
+                <div class="rs-fields">
+                    <div class="rs-field"><label>${esc(LT('keep_days_label'))} <input type="number" id="rsKeepDays" min="1" max="3650" value="${+d.keep_days}"></label></div>
+                    <div class="rs-field"><label>${esc(LT('max_mb_label'))} <input type="number" id="rsMaxMb" min="1" value="${+d.max_mb}"></label></div>
+                </div>
+                <div class="rs-hint flush">${esc(LT('keep_hint', { n: d.file_count, size: sizeText(d.used_bytes) }))}</div>
+                <div class="rs-actions"><button type="button" class="btn btn-primary" onclick="saveLogging()">${esc(t('common.save'))}</button><span class="rs-saved" id="rsLogSaved" hidden>${esc(LT('saved'))}</span></div>`;
+        }
+        async function loadLogging() {
+            try {
+                const d = await (await fetch(API + '?view=logging')).json();
+                if (!d.success) throw new Error(d.error || '');
+                document.getElementById('rsLog').innerHTML = loggingHtml(d);
+            } catch (e) {
+                document.getElementById('rsLog').innerHTML = `<div class="rs-status warn">${esc(t('reporting.logs.load_error', { error: e.message }))}</div>`;
+            }
+        }
+        async function saveLogging() {
+            const body = {
+                action: 'logging',
+                levels: Array.from(document.querySelectorAll('input[name="rsLevel"]:checked')).map(c => c.value),
+                files: document.getElementById('rsLogFiles').checked,
+                output: document.getElementById('rsLogOutput').checked,
+                keep_days: document.getElementById('rsKeepDays').value,
+                max_mb: document.getElementById('rsMaxMb').value
+            };
+            const d = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
+            if (!d.success) { alert(d.error || ''); return; }
+            const ok = document.getElementById('rsLogSaved');
+            ok.hidden = false;
+            setTimeout(() => { ok.hidden = true; }, 2500);
+        }
+
         async function saveFallback(on) {
             const d = await (await fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' },
                                                body: JSON.stringify({ action: 'fallback', on }) })).json();
@@ -129,6 +195,7 @@ $e = fn(string $k, array $p = []) => htmlspecialchars(t($k, $p));
         }
 
         load();
+        loadLogging();
     </script>
     <?php endif; ?>
     <script src="../../assets/js/mobile.js?v=87"></script>

@@ -34,6 +34,7 @@
  */
 
 require_once __DIR__ . '/job_registry.php';
+require_once __DIR__ . '/job_log.php';   // Stage 2: start, each source and the finish also go to the run's log
 
 final class JobRun
 {
@@ -137,6 +138,8 @@ final class JobRun
         }
         self::$open[$id] = $conn;
         self::$current = $id;
+        JobLog::register($id, $job);
+        JobLog::line($conn, $id, 'info', 'Started (' . $trigger . ($analystId ? ', analyst #' . (int)$analystId : '') . ').');
         if (!self::$shutdownRegistered) {
             self::$shutdownRegistered = true;
             register_shutdown_function([self::class, 'onShutdown']);
@@ -171,6 +174,7 @@ final class JobRun
         } catch (Throwable) {
             // never break the job
         }
+        JobLog::line($conn, $runId, $ok ? 'success' : 'error', $label . ($message !== null && $message !== '' ? ': ' . $message : ($ok ? ': done.' : ': failed.')));
     }
 
     /**
@@ -194,6 +198,9 @@ final class JobRun
                 $outcome = $badN === 0 ? 'ok' : ($okN === 0 ? 'failed' : 'partial');
             }
             if (!in_array($outcome, ['ok', 'partial', 'failed', 'skipped'], true)) $outcome = 'failed';
+            JobLog::line($conn, $runId, ['ok' => 'success', 'partial' => 'warning', 'failed' => 'error'][$outcome] ?? 'info',
+                'Finished: ' . $outcome . ($summary !== null && $summary !== '' ? ' - ' . $summary : '')
+                . ($counts ? ' (' . implode(', ', array_map(fn($k, $v) => $k . ' ' . (is_scalar($v) ? $v : json_encode($v)), array_keys($counts), $counts)) . ')' : ''));
             $conn->prepare("UPDATE job_runs
                                SET outcome = ?, finished_datetime = UTC_TIMESTAMP(),
                                    duration_ms = TIMESTAMPDIFF(MICROSECOND, started_datetime, UTC_TIMESTAMP()) DIV 1000,
@@ -215,7 +222,7 @@ final class JobRun
                                    AND started_datetime < UTC_TIMESTAMP() - INTERVAL ? MINUTE")
                      ->execute([$key, $runId, (int)$def['max_runtime']]);
             }
-            if (random_int(1, 50) === 1) self::prune($conn);
+            if (random_int(1, 50) === 1) { self::prune($conn); JobLog::prune($conn); }
         } catch (Throwable) {
             // never break the job
         }

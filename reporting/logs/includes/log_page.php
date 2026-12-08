@@ -443,6 +443,10 @@ $translationNamespaces = ['common', 'reporting'];
         .jobs-filters select { padding: 6px 8px; border: 1px solid var(--border, #ddd); border-radius: 4px; background: var(--surface, #fff); color: var(--text, #333); font-size: var(--font-size-md, 13px); }
         /* Row actions: the shared .table-action-btn icons (inbox.css), side by side - the UI style guide's rule for actions in a table row. */
         .job-actions { white-space: nowrap; }
+        .job-log-fieldset{border:1px solid var(--border,#e0e0e0);border-radius:8px;padding:8px 12px 10px;margin-top:14px}
+        .job-log-fieldset legend{font-weight:600;padding:0 4px}
+        .job-log-ticks{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 0 24px}
+        .job-log-ticks .hint{flex-basis:100%}
         .job-detail dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0 0 12px; font-size: var(--font-size-md, 13px); }
         .job-detail dt { color: var(--text-muted, #666); }
         .job-detail dd { margin: 0; }
@@ -991,6 +995,7 @@ $translationNamespaces = ['common', 'reporting'];
                     <thead><tr>
                         <th>${escapeHtml(JT('col_started'))}</th><th>${escapeHtml(JT('col_job'))}</th><th>${escapeHtml(JT('col_trigger'))}</th>
                         <th>${escapeHtml(JT('col_outcome'))}</th><th>${escapeHtml(JT('col_duration'))}</th><th>${escapeHtml(JT('col_summary'))}</th>
+                        <th class="job-actions">${escapeHtml(LT('col_log'))}</th>
                     </tr></thead>
                     <tbody>${d.runs.map(r => `
                         <tr class="job-row-clickable" onclick="showJobRun(${r.id})" title="${escapeHtml(JT('row_title'))}">
@@ -1000,6 +1005,7 @@ $translationNamespaces = ['common', 'reporting'];
                             <td><span class="job-pill ${escapeHtml(r.outcome)}">${escapeHtml(JT('outcome_' + r.outcome))}</span>${+r.failed_sources ? '<div class="job-sub">' + escapeHtml(JT('failed_sources', { n: r.failed_sources })) + '</div>' : ''}</td>
                             <td class="job-sub">${r.duration_ms !== null ? escapeHtml(JT('ms', { n: r.duration_ms })) : '-'}</td>
                             <td class="log-details">${escapeHtml(r.summary || '')}</td>
+                            <td class="job-actions">${r.has_log ? logLinkHtml(r.id) : ''}</td>
                         </tr>`).join('')}
                     </tbody>
                 </table>`;
@@ -1041,7 +1047,8 @@ $translationNamespaces = ['common', 'reporting'];
                 ${d.sources.length ? `<table class="logs-table"><thead><tr><th>${escapeHtml(JT('col_source'))}</th><th>${escapeHtml(JT('col_outcome'))}</th><th>${escapeHtml(JT('col_message'))}</th></tr></thead><tbody>
                     ${d.sources.map(s => `<tr><td>${escapeHtml(s.source_label || s.source_key)}</td><td><span class="job-pill ${+s.ok ? 'ok' : 'failed'}">${escapeHtml(JT(+s.ok ? 'outcome_ok' : 'outcome_failed'))}</span></td><td class="log-details">${escapeHtml(s.message || '')}</td></tr>`).join('')}
                 </tbody></table>` : ''}
-                ${jobRunDetailsHtml(d.details)}`, CLOSE_BTN());
+                ${jobRunDetailsHtml(d.details)}`,
+                (d.has_log ? `<a class="btn btn-secondary" href="${LOG_VIEW}?run=${encodeURIComponent(r.id)}" target="_blank" rel="noopener">${escapeHtml(LT('open_log'))}</a>` : '') + CLOSE_BTN());
         }
 
         // What failed inside the run (a job's details reader - Job-Logs-Design, Stage 1). Absent for jobs without one.
@@ -1054,6 +1061,45 @@ $translationNamespaces = ['common', 'reporting'];
                 <table class="logs-table"><thead><tr><th>${escapeHtml(JT('col_item'))}</th><th>${escapeHtml(JT('col_reason'))}</th></tr></thead><tbody>
                 ${x.items.map(i => `<tr><td class="job-item">${escapeHtml(i.label)}</td><td class="log-details">${escapeHtml(i.message || '')}</td></tr>`).join('')}
                 </tbody></table>`;
+        }
+
+        // ── Job logs (Stage 2) ──────────────────────────────────────────
+        const LT = (k, p) => t('reporting.logging.' + k, p);
+        const LOG_VIEW = '<?php echo $path_prefix; ?>reporting/logs/view/';
+        const ICON_LOG = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>';
+        /** The row's Log icon: opens the run's log in a new tab; the click does not open the run's window too. */
+        function logLinkHtml(id) {
+            return `<a class="table-action-btn" href="${LOG_VIEW}?run=${encodeURIComponent(id)}" target="_blank" rel="noopener"
+                       onclick="event.stopPropagation()" title="${escapeHtml(LT('open_log'))}" aria-label="${escapeHtml(LT('open_log'))}">${ICON_LOG}</a>`;
+        }
+
+        /** "What to log" in a job's Edit window: the install's default, or this job's own ticks. Failures cannot be unticked. */
+        function logLevelsHtml(key) {
+            const L = jobsData.log_levels || { default: [], jobs: {}, all: [] };
+            const own = (L.jobs || {})[key];
+            const chosen = Array.isArray(own) ? own : L.default;
+            const names = lv => LT('level_' + lv);
+            return `<fieldset class="job-log-fieldset"><legend>${escapeHtml(LT('what_to_log'))}</legend>
+                <label class="job-mode"><input type="radio" name="jobLogMode" value="default" ${Array.isArray(own) ? '' : 'checked'} onchange="jobLogModeChanged()">
+                    ${escapeHtml(LT('use_default', { levels: L.default.map(names).join(', ') }))}</label>
+                <label class="job-mode"><input type="radio" name="jobLogMode" value="own" ${Array.isArray(own) ? 'checked' : ''} onchange="jobLogModeChanged()">
+                    ${escapeHtml(LT('choose_for_job'))}</label>
+                <div class="job-log-ticks" id="jobLogTicks">
+                    ${L.all.map(lv => `<label><input type="checkbox" value="${escapeHtml(lv)}" ${lv === 'error' || chosen.includes(lv) ? 'checked' : ''} ${lv === 'error' ? 'disabled' : ''}> ${escapeHtml(names(lv))}</label>`).join('')}
+                    <div class="hint">${escapeHtml(LT('failures_always'))}</div>
+                </div>
+            </fieldset>`;
+        }
+        function jobLogModeChanged() {
+            const own = (document.querySelector('input[name="jobLogMode"]:checked') || {}).value === 'own';
+            const box = document.getElementById('jobLogTicks');
+            if (box) box.hidden = !own;
+        }
+        /** null = use the default; otherwise the ticked levels (failures always). */
+        function jobLogLevelsValue() {
+            const m = document.querySelector('input[name="jobLogMode"]:checked');
+            if (!m || m.value !== 'own') return null;
+            return Array.from(document.querySelectorAll('#jobLogTicks input:checked')).map(c => c.value);
         }
 
         function editJob(key) {
@@ -1094,10 +1140,12 @@ $translationNamespaces = ['common', 'reporting'];
                     ${radio('off', JT('mode_off'))}
                     <div class="job-mode-detail" data-mode="off"><div class="hint">${escapeHtml(JT('not_used_hint'))}</div></div>
                     <div class="hint job-mode-footnote">${escapeHtml(JT(sch.running ? 'schedule_hint_running' : 'schedule_hint_cron'))}</div>
+                    ${logLevelsHtml(j.key)}
                 </div>`,
                 `<button class="btn btn-secondary" onclick="closeJobModal()">${escapeHtml(JT('cancel'))}</button>
                  <button class="btn btn-primary" onclick="saveJobSchedule(${jsArg(j.key)})">${escapeHtml(JT('save'))}</button>`);
             jobModeChanged();
+            jobLogModeChanged();
         }
 
         function jobModeChanged() {
@@ -1110,7 +1158,7 @@ $translationNamespaces = ['common', 'reporting'];
             const res = await fetch(API_BASE + 'job_health.php', {
                 method: 'POST', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ action: 'config', job: key, mode, interval: document.getElementById('jobInterval').value,
-                                       at_time: document.getElementById('jobAtTime').value })
+                                       at_time: document.getElementById('jobAtTime').value, log_levels: jobLogLevelsValue() })
             });
             const d = await res.json();
             if (!d.success) { alert(d.error || ''); return; }

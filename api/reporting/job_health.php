@@ -5,7 +5,8 @@
  * @input view  GET: health (every job, worked out now), runs (the history, filtered), run (one run with its
  *     sources, and its failed items when the job has a details reader) or summary (only what needs attention - for Watchtower and the System page)
  * @input job, outcome, trigger, days, limit, offset  GET filters for view=runs
- * @input id  GET: the run for view=run
+ * @input id  GET: the run for view=run, view=log and view=log_download
+ * @input from  GET: view=log - the byte offset the last read ended at (Follow live asks for what came after)
  * @input action  POST JSON: config - {job, interval (minutes, empty = the default), not_used (bool)}
  * @output JSON {success, ...}
  *
@@ -21,7 +22,7 @@ require_once '../../config.php';
 require_once '../../includes/functions.php';
 require_once '../../includes/i18n.php';
 require_once '../../includes/job_health.php';
-require_once '../../includes/job_runs.php';      // JobRun::TRIGGERS for the filter
+require_once '../../includes/job_runs.php';      // JobRun::TRIGGERS for the filter; JobLog (Stage 2)
 I18n::initFromSession();
 
 header('Content-Type: application/json');
@@ -57,7 +58,7 @@ try {
 
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
         $in = json_decode(file_get_contents('php://input'), true) ?: [];
-        if (!in_array($in['action'] ?? '', ['config', 'fallback', 'run_now'], true)) throw new InvalidArgumentException('Unknown action.');
+        if (!in_array($in['action'] ?? '', ['config', 'fallback', 'run_now', 'logging'], true)) throw new InvalidArgumentException('Unknown action.');
         if (!jobHealthMayConfigure($conn, $analystId)) {
             http_response_code(403);
             echo json_encode(['success' => false, 'error' => t('reporting.jobs.no_config_permission'), 'code' => 'forbidden']);
@@ -77,6 +78,27 @@ try {
             $conn->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES (?, ?)
                             ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)")
                  ->execute([JOB_SCHEDULER_FALLBACK, !empty($in['on']) ? '1' : '0']);
+            echo json_encode(['success' => true]);
+            exit;
+        }
+        if ($in['action'] === 'logging') {
+            // Job logs (Stage 2): the install-wide choices on Reporting -> Settings. Ticks and
+            // whole numbers only; the folder is never sent - it is set on the server.
+            $levels = JobLog::cleanLevels((array)($in['levels'] ?? []));
+            if (!in_array('error', $levels, true)) array_unshift($levels, 'error');   // failures are always logged
+            $keep = (int)($in['keep_days'] ?? 0);
+            $max  = (int)($in['max_mb'] ?? 0);
+            if ($keep < 1 || $keep > 3650 || $max < 1 || $max > 1048576) {
+                echo json_encode(['success' => false, 'error' => t('reporting.logging.bad_numbers')]);
+                exit;
+            }
+            $put = $conn->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES (?, ?)
+                                   ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)");
+            $put->execute(['job_log_levels', implode(',', $levels)]);
+            $put->execute(['job_log_files', !empty($in['files']) ? '1' : '0']);
+            $put->execute(['job_log_output', !empty($in['output']) ? '1' : '0']);
+            $put->execute(['job_log_keep_days', (string)$keep]);
+            $put->execute(['job_log_max_mb', (string)$max]);
             echo json_encode(['success' => true]);
             exit;
         }
@@ -111,6 +133,12 @@ try {
             $mine['not_used_at'] = gmdate('Y-m-d H:i:s');
         } elseif (!$notUsed) {
             unset($mine['not_used'], $mine['not_used_by'], $mine['not_used_at']);
+        }
+        // Job logs (Stage 2): what this job writes - absent/null = the install's default,
+        // a list = its own ticks (failures always added back by JobLog::levels()).
+        if (array_key_exists('log_levels', $in)) {
+            if (is_array($in['log_levels'])) $mine['log_levels'] = JobLog::cleanLevels($in['log_levels']);
+            else unset($mine['log_levels']);
         }
         if ($mine) $cfg[$job] = $mine; else unset($cfg[$job]);
         $conn->beginTransaction();
@@ -152,6 +180,8 @@ try {
             'can_configure'   => jobHealthMayConfigure($conn, $analystId),
             'recording_since' => jobSetting($conn, 'job_runs_recording_since') ?: null,
             'retention_months'=> jobHealthRetentionMonths($conn),
+            // Job logs (Stage 2): the install's default levels, and each job's own choice (absent = the default).
+            'log_levels'      => ['default' => JobLog::settings($conn)['levels'], 'jobs' => (object)JobLog::settings($conn)['per_job'], 'all' => JobLog::LEVELS],
             'checked_utc'     => gmdate('Y-m-d H:i:s'),
         ]);
         exit;
@@ -184,6 +214,8 @@ try {
         foreach (jobRegistryAll($conn) as $k => $d) $names[$k] = jobHealthName($d);
         $runs = array_map(function ($r) use ($names) {
             $r['job_name'] = $names[$r['job_key']] ?? $r['job_key'];
+            $lp = JobLog::path((string)$r['job_key'], (int)$r['id']);
+            $r['has_log'] = $lp !== null && is_file($lp);
             $r['counts'] = $r['counts_json'] ? (json_decode($r['counts_json'], true) ?: []) : [];
             unset($r['counts_json']);
             return $r;
@@ -202,8 +234,48 @@ try {
         unset($run['counts_json']);
         $s = $conn->prepare("SELECT source_key, source_label, ok, message, created_datetime FROM job_run_sources WHERE run_id = ? ORDER BY ok, id");
         $s->execute([$id]);
+        $lp = JobLog::path((string)$run['job_key'], (int)$run['id']);
         echo json_encode(['success' => true, 'run' => $run, 'sources' => $s->fetchAll(PDO::FETCH_ASSOC),
-                          'details' => jobRunDetails($conn, $run)]);
+                          'details' => jobRunDetails($conn, $run), 'has_log' => $lp !== null && is_file($lp)]);
+        exit;
+    }
+
+    if ($view === 'log' || $view === 'log_download') {
+        // A run's log (Stage 2). The file is found from the run's OWN row - its job key and
+        // id - never from a name in the request (JobLog::path() refuses anything else).
+        $id = (int)($_GET['id'] ?? 0);
+        $r = $conn->prepare("SELECT id, job_key, outcome, started_datetime, finished_datetime, trigger_kind FROM job_runs WHERE id = ?");
+        $r->execute([$id]);
+        $run = $r->fetch(PDO::FETCH_ASSOC);
+        if (!$run) throw new InvalidArgumentException('Run not found.');
+        if ($view === 'log_download') {
+            $lp = JobLog::path((string)$run['job_key'], (int)$run['id']);
+            if ($lp === null || !is_file($lp)) throw new InvalidArgumentException('This run has no log.');
+            header('Content-Type: text/plain; charset=utf-8');
+            header('Content-Disposition: attachment; filename="' . $run['job_key'] . '-run-' . (int)$run['id'] . '.log"');
+            header('X-Content-Type-Options: nosniff');
+            readfile($lp);
+            exit;
+        }
+        $names = [];
+        foreach (jobRegistryAll($conn) as $k => $d) $names[$k] = jobHealthName($d);
+        $read = JobLog::read((string)$run['job_key'], (int)$run['id'], (int)($_GET['from'] ?? 0));
+        echo json_encode(['success' => true, 'run' => $run + ['job_name' => $names[$run['job_key']] ?? $run['job_key']]] + $read);
+        exit;
+    }
+
+    if ($view === 'logging') {
+        // Reporting -> Settings: the logging choices, and where the folder is (read-only).
+        $set = JobLog::settings($conn);
+        $canConfigure = jobHealthMayConfigure($conn, $analystId);
+        $root = JobLog::dir() . DIRECTORY_SEPARATOR . 'jobs';
+        $bytes = 0; $count = 0;
+        foreach (glob($root . DIRECTORY_SEPARATOR . '*' . DIRECTORY_SEPARATOR . '*.log') ?: [] as $f) { $bytes += (int)@filesize($f); $count++; }
+        echo json_encode(['success' => true, 'levels' => $set['levels'], 'files' => $set['files'], 'output' => $set['output'],
+            'keep_days' => $set['keep_days'], 'max_mb' => $set['max_mb'], 'all_levels' => JobLog::LEVELS,
+            // A server path is for the people who look after the install, not every viewer.
+            'dir' => $canConfigure ? JobLog::dir() : null, 'dir_from_server' => JobLog::dirFromServer(),
+            'used_bytes' => $bytes, 'file_count' => $count, 'can_configure' => $canConfigure]);
         exit;
     }
 

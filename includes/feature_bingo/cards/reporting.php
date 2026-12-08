@@ -101,6 +101,19 @@ return [
         'check'    => ['rows', 'api_keys', "active = 1 AND permissions LIKE '%job_health%'"],
     ],
     [
+        // Job-Logs-Design, Stage 2 (6.3.0): a log file per background job run.
+        'id'       => 'reporting.job_logs',
+        'module'   => 'reporting',
+        'tier'     => 'recommended',
+        'category' => 'governance',
+        'title'    => 'Job logs',
+        'what'     => 'Every background job run writes its own log - started, each thing it worked through, every failure, finished - opened from the Log icon on Job history, searchable, filterable and followed live while the job runs. What is logged, where it goes (files, the server\'s output) and how long it is kept are set on Reporting -> Settings.',
+        'why'      => '"82 failed" is a question; the log is the answer - which device, and what Graph said - without a command line on the server.',
+        'done'     => 'The job log settings have been saved for this install (Reporting -> Settings).',
+        'link'     => 'reporting/settings/',
+        'check'    => ['setting', 'job_log_keep_days', 'nonempty'],
+    ],
+    [
         'id'       => 'reporting.job_health_tuned',
         'module'   => 'reporting',
         'tier'     => 'extra',
