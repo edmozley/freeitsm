@@ -384,6 +384,17 @@ function mcpTools(): array
             'module' => null, 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolSearchWiki',
             'available' => fn(PDO $conn, array $key) => analystIsAdmin($conn, (int)$key['analyst_id']),
         ],
+        // MCP expansion Wave 3 - Network and Process Mapper. DiagramSearch (includes/services/diagram_search.php).
+        // NOT company_safe: diagrams have no company yet, so nothing could narrow them to a key's.
+        'find_diagram' => [
+            'description' => 'Find which diagrams show something: network diagrams (latest versions) whose title or description has the words or that place a CMDB item with that name, '
+                           . 'and process maps whose title, description or a step has them. Use it for "which diagrams show the core switch", "is there a process map for onboarding".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'words' => ['type' => 'string', 'description' => 'A device or item name, a process step, or words from a diagram title.'],
+            ], 'required' => ['words']],
+            'module' => null, 'company_safe' => false, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolFindDiagram',
+            'available' => fn(PDO $conn, array $key) => analystCanAccessModule($conn, (int)$key['analyst_id'], 'network-mapper') || analystCanAccessModule($conn, (int)$key['analyst_id'], 'process-mapper'),
+        ],
         'project_dates' => [
             'description' => 'Project dates coming up across every project - stage ends, milestones and target finishes in the next N days - and milestones already missed. Use it for "is any project doing something big this week".',
             'schema' => ['type' => 'object', 'properties' => ['days' => ['type' => 'integer', 'description' => 'How far ahead (default 14, max 90).']], 'required' => []],
@@ -1759,6 +1770,39 @@ function mcpToolSearchWiki(PDO $conn, array $args, int $analystId, array $apiKey
     foreach ($hits as $h) $out[] = '- ' . $h['title'] . ' (' . $h['page'] . ')' . ($h['snippet'] !== '' ? ' - "' . $h['snippet'] . '"' : '');
     $out[] = 'Open them on System -> Engineering wiki.';
     return implode("\n", $out);
+}
+
+/**
+ * MCP tool: which network diagrams and process maps show something (DiagramSearch). Each half
+ * only for someone with that module.
+ *
+ * @param array $args  words - untrusted
+ */
+function mcpToolFindDiagram(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../services/diagram_search.php';
+    $q = trim((string)($args['words'] ?? ''));
+    if (mb_strlen($q) < 2) return 'Give a name or a few words to look for.';
+    $out = [];
+    $looked = [];
+    if (analystCanAccessModule($conn, $analystId, 'network-mapper')) {
+        $looked[] = 'network diagrams';
+        $rows = DiagramSearch::networkDiagrams($conn, $q);
+        if ($rows) {
+            $out[] = count($rows) . ' network diagram(s):';
+            foreach ($rows as $r) $out[] = '- "' . $r['title'] . '"' . ($r['version_label'] ? ' (' . $r['version_label'] . ')' : '') . ($r['matched'] ? ' - shows ' . implode(', ', $r['matched']) : ' - by its title or description');
+        }
+    }
+    if (analystCanAccessModule($conn, $analystId, 'process-mapper')) {
+        $looked[] = 'process maps';
+        $rows = DiagramSearch::processMaps($conn, $q);
+        if ($rows) {
+            $out[] = count($rows) . ' process map(s):';
+            foreach ($rows as $r) $out[] = '- "' . $r['title'] . '"' . ($r['matched'] ? ' - steps: ' . implode(', ', $r['matched']) : ' - by its title or description');
+        }
+    }
+    if (!$looked) return 'You do not have the Network Mapper or the Process Mapper.';
+    return $out ? implode("\n", $out) : 'No ' . implode(' or ', $looked) . " mention \"$q\".";
 }
 
 /**
