@@ -442,7 +442,7 @@ $translationNamespaces = ['common', 'system'];
                         (<?php echo htmlspecialchars($j['affects']); ?>)</li>
                     <?php endforeach; ?>
                 </ul>
-                <a class="jobs-alert__link" href="../reporting/logs/?tab=jobs"><?php echo htmlspecialchars(t('reporting.jobs.card_link')); ?></a>
+                <a class="jobs-alert__link" href="../reporting/logs/jobs/"><?php echo htmlspecialchars(t('reporting.jobs.card_link')); ?></a>
             </div>
             <?php endif; ?>
 

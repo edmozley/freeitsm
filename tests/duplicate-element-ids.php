@@ -32,7 +32,7 @@ const DUPLICATE_ID_ALLOWED = [
     'reporting/intune/index.php' => [
         'drillCount' => 'the second is in a JS string that replaces the heading holding the first',
     ],
-    'reporting/logs/index.php' => [
+    'reporting/logs/includes/log_page.php' => [
         'jobInterval' => 'two JS templates for two different dialogs; one is drawn at a time',
     ],
     'self-service/tickets.php' => [

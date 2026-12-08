@@ -282,7 +282,7 @@ $activeTab = in_array($_GET['tab'] ?? '', ['devices', 'types', 'software'], true
                     </div>
                     <?php /* #342: both syncs are scheduled jobs now (cron/intune_sync.php, cron/intune_app_sync.php). */ ?>
                     <div class="form-hint" style="margin-top:6px;"><?php echo htmlspecialchars(t('asset-management.settings.intune_schedule_hint')); ?>
-                        <a href="<?php echo BASE_URL; ?>reporting/logs/?tab=jobs"><?php echo htmlspecialchars(t('asset-management.settings.intune_schedule_link')); ?></a>
+                        <a href="<?php echo BASE_URL; ?>reporting/logs/jobs/"><?php echo htmlspecialchars(t('asset-management.settings.intune_schedule_link')); ?></a>
                         <?php
                         // #342: and when each last ran, however it was started, with its outcome.
                         require_once __DIR__ . '/../../../includes/intune.php';

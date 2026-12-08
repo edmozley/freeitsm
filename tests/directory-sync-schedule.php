@@ -69,7 +69,7 @@ try {
     $line = dsyncScheduleNotice($conn, $source);
     ok("the line says every day at the time, in the install's timezone", str_contains($line, 'every day at 02:00 (' . date_default_timezone_get() . ')'), $line);
     ok('...and when the next import is, in the reader\'s time', str_contains($line, htmlspecialchars(fmt_datetime($next))), $line);
-    ok('...and links to Background jobs', str_contains($line, 'reporting/logs/?tab=jobs'), $line);
+    ok('...and links to Background jobs', str_contains($line, 'reporting/logs/jobs/'), $line);
     ok('...without a warning', !str_contains($line, 'color:'), $line);
 
     $schedule('interval', 240, null, $next);

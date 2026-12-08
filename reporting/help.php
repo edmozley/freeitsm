@@ -262,7 +262,7 @@ $translationNamespaces = ['common', 'reporting'];
                         <div class="help-step">
                             <div class="help-step-num">2</div>
                             <div>
-                                <strong><?php echo htmlspecialchars(t('reporting.help.s3_step2_title')); ?></strong> &mdash; <?php echo htmlspecialchars(t('reporting.help.s3_step2_body')); ?>
+                                <strong><?php echo htmlspecialchars(t('reporting.help.s3_step2b_title')); ?></strong> &mdash; <?php echo htmlspecialchars(t('reporting.help.s3_step2b_body')); ?>
                             </div>
                         </div>
                         <div class="help-step">
@@ -278,8 +278,9 @@ $translationNamespaces = ['common', 'reporting'];
                     <!-- Background jobs (#182) -->
                     <h4 id="background-jobs"><?php echo htmlspecialchars(t('reporting.help.s3_jobs_heading')); ?></h4>
                     <p><?php echo htmlspecialchars(t('reporting.help.s3_jobs_intro')); ?></p>
-                    <p><?php echo htmlspecialchars(t('reporting.help.s3_jobs_scheduler')); ?></p>
-                    <p><?php echo htmlspecialchars(t('reporting.help.s3_jobs_fallback')); ?></p>
+                    <p><?php echo htmlspecialchars(t('reporting.help.s3_jobs_tabs')); ?></p>
+                    <p><?php echo htmlspecialchars(t('reporting.help.s3_jobs_scheduler_v2')); ?></p>
+                    <p><?php echo htmlspecialchars(t('reporting.help.s3_jobs_fallback_v2')); ?></p>
                     <p><?php echo htmlspecialchars(t('reporting.help.s3_jobs_states')); ?></p>
                     <p><?php echo htmlspecialchars(t('reporting.help.s3_jobs_rules')); ?></p>
                     <p><?php echo htmlspecialchars(t('reporting.help.s3_jobs_failed_items')); ?></p>

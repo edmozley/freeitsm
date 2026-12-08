@@ -475,7 +475,7 @@ try {
                     <div class="wt-card-icon" style="background:#ca5010;">
                         <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                     </div>
-                    <div class="wt-card-name"><a href="../reporting/logs/?tab=jobs"><?php echo htmlspecialchars(t('reporting.jobs.card_title')); ?></a></div>
+                    <div class="wt-card-name"><a href="../reporting/logs/jobs/"><?php echo htmlspecialchars(t('reporting.jobs.card_title')); ?></a></div>
                 </div>
                 <div class="wt-status-dot <?php echo $wtJobs['unhealthy'][0]['severity'] >= 4 ? 'red' : 'amber'; ?>"></div>
             </div>
@@ -487,7 +487,7 @@ try {
                         <span style="color:var(--text-muted,#666);">(<?php echo htmlspecialchars($j['affects']); ?>)</span></li>
                     <?php endforeach; ?>
                 </ul>
-                <a href="../reporting/logs/?tab=jobs"><?php echo htmlspecialchars(t('reporting.jobs.card_link')); ?></a>
+                <a href="../reporting/logs/jobs/"><?php echo htmlspecialchars(t('reporting.jobs.card_link')); ?></a>
             </div>
         </div>
         <?php endif; ?>

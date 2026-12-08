@@ -22,7 +22,7 @@ require_once __DIR__ . '/../../includes/job_scheduler.php';
 function dsyncScheduleNotice(PDO $conn, array $provider): string
 {
     $e = function (string $s): string { return htmlspecialchars($s, ENT_QUOTES, 'UTF-8'); };
-    $link = '<a href="' . $e(BASE_URL . 'reporting/logs/?tab=jobs') . '">' . $e(t('system.sso.sched_change')) . '</a>';
+    $link = '<a href="' . $e(BASE_URL . 'reporting/logs/jobs/') . '">' . $e(t('system.sso.sched_change')) . '</a>';
     $line = function (string $text, bool $warn) use ($e, $link): string {
         return '<div class="hint sched"' . ($warn ? ' style="color:var(--warning-text,#92400e);"' : '') . '>'
              . $e($text) . ' ' . $link . '</div>';

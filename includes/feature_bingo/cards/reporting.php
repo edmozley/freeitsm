@@ -34,7 +34,7 @@ return [
         'what'     => 'A record of every email FreeITSM has turned into a ticket or a reply - sender, subject, type and attachments - viewable under Reporting, Logs.',
         'why'      => 'When a user says "I emailed you and nothing happened", the log shows whether the message arrived and what it became.',
         'done'     => 'At least one email import has been logged, which happens once a mailbox is collecting mail.',
-        'link'     => 'reporting/logs/',
+        'link'     => 'reporting/logs/email/',
         'check'    => ['rows', 'system_logs', "log_type = 'email_import'"],
     ],
     // ---- Background job health (#182) ----
@@ -44,10 +44,10 @@ return [
         'tier'     => 'recommended',
         'category' => 'governance',
         'title'    => 'Background jobs run on a schedule',
-        'what'     => 'Reporting, System logs, Background jobs: every scheduled job - SLA warnings, webhooks, repeating tasks, directory sync - with whether it is healthy and every run it has made - and, for the Intune software sync, which items failed in a run and why.',
+        'what'     => 'Reporting, Logs, Background jobs: every scheduled job - SLA warnings, webhooks, repeating tasks, directory sync - with whether it is healthy and every run it has made - and, for the Intune software sync, which items failed in a run and why.',
         'why'      => 'A job that stops does not announce itself. This is where you find out before somebody asks why an SLA warning never came.',
         'done'     => 'At least one background job has run from its schedule (the command line or its web address).',
-        'link'     => 'reporting/logs/?tab=jobs',
+        'link'     => 'reporting/logs/jobs/',
         'check'    => ['sql', "SELECT COUNT(*) FROM job_runs WHERE trigger_kind IN ('cron','web') AND outcome IN ('ok','partial')"],
     ],
     // ---- The built-in scheduler (#233) ----
@@ -60,7 +60,7 @@ return [
         'what'     => 'The built-in scheduler: cron/run.php, scheduled to run every minute, starts each background job when it is due. The Docker image runs it itself.',
         'why'      => 'One line set up once, instead of one per job - and a job added by a later release runs without anybody remembering to schedule it.',
         'done'     => 'The built-in scheduler has run within the last day.',
-        'link'     => 'reporting/logs/?tab=jobs',
+        'link'     => 'reporting/settings/',
         'check'    => ['sql', "SELECT COUNT(*) FROM system_settings WHERE setting_key = 'scheduler_last_beat' AND setting_value >= UTC_TIMESTAMP() - INTERVAL 1 DAY"],
     ],
     [
@@ -72,7 +72,7 @@ return [
         'what'     => 'Edit on a background job: once a day at a set time, in the install\'s timezone - a directory import before the service desk opens, say.',
         'why'      => 'Heavy jobs belong outside working hours, and "at 06:00" is easier to reason about than "every 1440 minutes from whenever it last ran".',
         'done'     => 'At least one job is scheduled once a day at a set time.',
-        'link'     => 'reporting/logs/?tab=jobs',
+        'link'     => 'reporting/logs/jobs/',
         'check'    => ['rows', 'job_schedules', "mode = 'daily'"],
     ],
     [
@@ -85,7 +85,7 @@ return [
         'what'     => 'Run now, beside Edit on a background job, starts it at once in the background, exactly as the scheduler would, and leaves its schedule as it was.',
         'why'      => 'Check a fix, or sync now rather than in six hours, without a command line on the server. Every press is in the run history with who pressed it.',
         'done'     => 'At least one background job has been started by hand by an analyst - Run now, or a module\'s own Sync now or Run.',
-        'link'     => 'reporting/logs/?tab=jobs',
+        'link'     => 'reporting/logs/jobs/',
         'check'    => ['rows', 'job_runs', "trigger_kind = 'manual' AND analyst_id IS NOT NULL AND outcome <> 'skipped'"],
     ],
     [
@@ -109,7 +109,7 @@ return [
         'what'     => 'Edit on a background job: how often your scheduler really runs it, or "Not used here" for one you deliberately do not run.',
         'why'      => 'Health is only as good as what it is measured against - a job you run hourly should not be judged by a five-minute default, and one you never use should not raise an alarm.',
         'done'     => 'At least one job\'s interval has been changed or marked not used here.',
-        'link'     => 'reporting/logs/?tab=jobs',
+        'link'     => 'reporting/logs/jobs/',
         'check'    => ['setting', 'job_health_config', 'nonempty'],
     ],
 ];

@@ -201,8 +201,8 @@ return [
         'title'    => 'Scheduled job for repeats',
         'what'     => 'The server job cron/task_recurrence.php, which creates repeats set to run on a fixed schedule. Repeats that follow completion do not need it.',
         'why'      => 'Without it a fixed-schedule repeat never produces anything, with no error and no warning - it quietly does nothing.',
-        'done'     => 'The repeat job has run from its schedule at least once (Reporting, System logs, Background jobs shows it).',
-        'link'     => 'reporting/logs/?tab=jobs',
+        'done'     => 'The repeat job has run from its schedule at least once (Reporting, Logs, Background jobs shows it).',
+        'link'     => 'reporting/logs/jobs/',
         // #182: a SCHEDULED run that worked, from the run history - the old "last run"
         // setting was stamped before the work, so a crashed run counted too.
         'check'    => ['sql', "SELECT COUNT(*) FROM job_runs WHERE job_key = 'task_recurrence' AND trigger_kind IN ('cron','web') AND outcome IN ('ok','partial')"],

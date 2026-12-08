@@ -2,10 +2,11 @@
 /**
  * Reporting — permissions manifest.
  *
- * Reporting has no settings page, so this manifest declares no tabs - only the two
- * everyday-work permissions for background job health (#182). They live here, not
- * in System, because the Background jobs tab is in Reporting -> System logs, beside
- * the logs it belongs with. See includes/job_health.php.
+ * Reporting -> Settings (reporting/settings/index.php, 6.3.0) has one section, Background
+ * jobs, gated by jobHealthMayConfigure() - the second permission below plus reaching every
+ * company - so this manifest declares no tabs, only the two everyday-work permissions for
+ * background job health (#182). They live here, not in System, because Background jobs is
+ * in Reporting -> Logs, beside the logs it belongs with. See includes/job_health.php.
  *
  * Both ALWAYS apply ('restrict' => null): administrators hold them, everyone else is
  * given them through System -> Roles. A permission that started unrestricted would
@@ -24,7 +25,7 @@ return [
     'actions' => [
         [
             'cap'      => capKey(Cap::REPORTING_JOB_HEALTH),
-            'grant'    => 'View background job health (Reporting -> System logs -> Background jobs, and the Watchtower card)',
+            'grant'    => 'View background job health (Reporting -> Logs -> Background jobs, and the Watchtower card)',
             'restrict' => null,
         ],
         [

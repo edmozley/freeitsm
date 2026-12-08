@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3448 | Reporting | Improvement | Logs reorganised: a landing page with a card per log (User logins, Email imports, Background jobs with a health note, API activity linking to System), each full screen at its own address (reporting/logs/logins/, email/, jobs/ - old ?tab=jobs redirects); Background jobs split into Health and Job history tabs; the scheduler line, timezone note and fallback switch moved to a new Reporting -> Settings page (Health keeps a one-line status with a Settings link); fixed the page sitting 14px below the window (last Health row unreachable) and put Job history's pager in the sticky footer; help + 22 locales. |
 | 3447 | Reporting | Improvement | Background jobs: a run's window lists its Failed items with each reason (job registry `details` reader; Intune software sync first - devices that failed in batches started during the run, a whole-batch failure as one row), and cron/intune_app_sync.php prints the first 50 to stderr for docker logs (Job-Logs-Design Stage 1; 22 locales). |
 
 
