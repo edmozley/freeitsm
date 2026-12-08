@@ -47,6 +47,13 @@ require __DIR__ . '/_top.php';
             <tr><td>Calendar</td><td><em>"What is on today?"</em>, <em>"Anything in the calendar this week?"</em></td></tr>
             <tr><td>Morning checks</td><td><em>"How did this morning's checks go?"</em>, <em>"Which checks keep going amber?"</em></td></tr>
             <tr><td>Service status</td><td><em>"Is email down?"</em>, <em>"How reliable was email this month?"</em></td></tr>
+            <tr><td>Watchtower</td><td><em>"Is anything on fire?"</em>, <em>"What needs my attention this morning?"</em> - not for an AI app whose key is limited to some companies.</td></tr>
+            <tr><td>Domains</td><td><em>"Which domains expire this month?"</em>, <em>"Are any certificates about to run out?"</em></td></tr>
+            <tr><td>Workflows</td><td><em>"Did any workflows fail overnight?"</em>, <em>"Why is the new-starter workflow failing?"</em></td></tr>
+            <tr><td>Training (LMS)</td><td><em>"What training do I have to do?"</em> - and, for LMS managers, <em>"Is anyone in my team behind on training?"</em></td></tr>
+            <tr><td>Reporting</td><td><em>"What report packs do we have?"</em>, <em>"Is there a pack about SLAs?"</em> (names only - open a pack to see its figures)</td></tr>
+            <tr><td>Files and diagrams</td><td><em>"Where is the network diagram PDF?"</em>, <em>"Which diagrams show the core switch?"</em>, <em>"Is there a process map for onboarding?"</em> - names only, only what you can open; not for a key limited to some companies.</td></tr>
+            <tr><td>Engineering wiki</td><td><em>"Which table holds leases?"</em> - administrators only.</td></tr>
             <tr><td>Software, forms, projects</td><td><em>"How many Visio licences are left?"</em>, <em>"What requests are waiting for me?"</em>, <em>"Which projects are off track?"</em></td></tr>
             <tr><td>People, starters and leavers</td><td><em>"Who is Jane Smith?"</em>, <em>"Who starts on Monday?"</em> - only once allowed on <a href="ai-tools.php">System -&gt; AI tools</a>, because they carry personal details.</td></tr>
         </tbody>

@@ -92,5 +92,13 @@ return [
         'morning_check_history' => 'Verlauf der Morgenchecks',
         'status_history' => 'Serviceverlauf',
         'ci_summary' => 'das CMDB-Element',
+        'expiring_soon' => 'Domänen und Zertifikate',
+        'alerts_now' => 'Watchtower',
+        'workflow_failures' => 'fehlgeschlagene Workflows',
+        'report_packs' => 'Berichtspakete',
+        'training_due' => 'fällige Schulungen',
+        'find_file' => 'Dateien',
+        'search_wiki' => 'das Engineering-Wiki',
+        'find_diagram' => 'Diagramme',
     ],
 ];

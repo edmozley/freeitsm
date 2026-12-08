@@ -92,5 +92,13 @@ return [
         'morning_check_history' => 'geschiedenis van ochtendchecks',
         'status_history' => 'servicegeschiedenis',
         'ci_summary' => 'het CMDB-item',
+        'expiring_soon' => 'domeinen en certificaten',
+        'alerts_now' => 'Watchtower',
+        'workflow_failures' => 'mislukte workflows',
+        'report_packs' => 'rapportpakketten',
+        'training_due' => 'training die vervalt',
+        'find_file' => 'Bestanden',
+        'search_wiki' => 'de Engineering wiki',
+        'find_diagram' => 'diagrammen',
     ],
 ];

@@ -92,5 +92,13 @@ return [
         'morning_check_history' => 'പ്രഭാത പരിശോധനാ ചരിത്രം',
         'status_history' => 'സേവന ചരിത്രം',
         'ci_summary' => 'CMDB ഇനം',
+        'expiring_soon' => 'ഡൊമെയ്നുകളും സർട്ടിഫിക്കറ്റുകളും',
+        'alerts_now' => 'Watchtower',
+        'workflow_failures' => 'പരാജയപ്പെട്ട വർക്ക്ഫ്ലോകൾ',
+        'report_packs' => 'റിപ്പോർട്ട് പാക്കുകൾ',
+        'training_due' => 'കാലാവധിയായ ട്രെയിനിംഗ്',
+        'find_file' => 'ഫയലുകൾ',
+        'search_wiki' => 'Engineering wiki',
+        'find_diagram' => 'ഡയഗ്രങ്ങൾ',
     ],
 ];

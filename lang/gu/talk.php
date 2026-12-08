@@ -92,5 +92,13 @@ return [
         'morning_check_history' => 'સવારની તપાસનો ઇતિહાસ',
         'status_history' => 'સેવા ઇતિહાસ',
         'ci_summary' => 'CMDB આઇટમ',
+        'expiring_soon' => 'ડોમેન અને સર્ટિફિકેટ',
+        'alerts_now' => 'Watchtower',
+        'workflow_failures' => 'નિષ્ફળ વર્કફ્લો',
+        'report_packs' => 'રિપોર્ટ પૅક્સ',
+        'training_due' => 'બાકી ટ્રેનિંગ',
+        'find_file' => 'ફાઇલો',
+        'search_wiki' => 'એન્જિનિયરિંગ વિકિ',
+        'find_diagram' => 'ડાયાગ્રામ',
     ],
 ];

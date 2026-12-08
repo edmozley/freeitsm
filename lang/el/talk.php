@@ -92,5 +92,13 @@ return [
         'morning_check_history' => 'ιστορικό πρωινών ελέγχων',
         'status_history' => 'ιστορικό υπηρεσιών',
         'ci_summary' => 'το στοιχείο CMDB',
+        'expiring_soon' => 'τομείς και πιστοποιητικά',
+        'alerts_now' => 'Watchtower',
+        'workflow_failures' => 'αποτυχημένες ροές εργασιών',
+        'report_packs' => 'πακέτα αναφορών',
+        'training_due' => 'εκπαιδεύσεις που λήγουν',
+        'find_file' => 'Αρχεία',
+        'search_wiki' => 'το Engineering wiki',
+        'find_diagram' => 'διαγράμματα',
     ],
 ];

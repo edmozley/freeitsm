@@ -92,5 +92,13 @@ return [
         'morning_check_history' => 'historial de comprobaciones matutinas',
         'status_history' => 'historial de servicios',
         'ci_summary' => 'el elemento de la CMDB',
+        'expiring_soon' => 'dominios y certificados',
+        'alerts_now' => 'Watchtower',
+        'workflow_failures' => 'flujos de trabajo fallidos',
+        'report_packs' => 'paquetes de informes',
+        'training_due' => 'formación pendiente',
+        'find_file' => 'Archivos',
+        'search_wiki' => 'la wiki de ingeniería',
+        'find_diagram' => 'diagramas',
     ],
 ];

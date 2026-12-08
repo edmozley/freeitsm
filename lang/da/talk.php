@@ -92,5 +92,13 @@ return [
         'morning_check_history' => 'morgentjekhistorik',
         'status_history' => 'servicehistorik',
         'ci_summary' => 'CMDB-elementet',
+        'expiring_soon' => 'domæner og certifikater',
+        'alerts_now' => 'Watchtower',
+        'workflow_failures' => 'mislykkede arbejdsgange',
+        'report_packs' => 'rapportpakker',
+        'training_due' => 'uddannelse med forfald',
+        'find_file' => 'Filer',
+        'search_wiki' => 'den tekniske wiki',
+        'find_diagram' => 'diagrammer',
     ],
 ];

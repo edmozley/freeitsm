@@ -92,5 +92,13 @@ return [
         'morning_check_history' => 'історія ранкових перевірок',
         'status_history' => 'історія сервісів',
         'ci_summary' => 'елемент CMDB',
+        'expiring_soon' => 'домени та сертифікати',
+        'alerts_now' => 'Watchtower',
+        'workflow_failures' => 'невдалі робочі потоки',
+        'report_packs' => 'пакети звітів',
+        'training_due' => 'навчання з терміном',
+        'find_file' => 'Файли',
+        'search_wiki' => 'інженерна вікі',
+        'find_diagram' => 'діаграми',
     ],
 ];

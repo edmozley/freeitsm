@@ -92,5 +92,13 @@ return [
         'morning_check_history' => 'история утренних проверок',
         'status_history' => 'история сервисов',
         'ci_summary' => 'элемент CMDB',
+        'expiring_soon' => 'домены и сертификаты',
+        'alerts_now' => 'Watchtower',
+        'workflow_failures' => 'рабочие процессы с ошибками',
+        'report_packs' => 'пакеты отчётов',
+        'training_due' => 'обучение со сроком',
+        'find_file' => 'Файлы',
+        'search_wiki' => 'инженерная вики',
+        'find_diagram' => 'диаграммы',
     ],
 ];

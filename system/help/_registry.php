@@ -458,7 +458,7 @@ function getHelpTopics() {
                 ['id' => 'live',       'label' => 'OpenAI live voice'],
                 ['id' => 'defences',   'label' => 'Text written by outsiders'],
             ],
-            'terms' => 'talk voice speak speech microphone hands free car assistant ai ask question queue sla breach approval read aloud changes problems contracts renewals warranty lease calendar checklist knowledge review cmdb morning checks uptime mcp tools',
+            'terms' => 'talk voice speak speech microphone hands free car assistant ai ask question queue sla breach approval read aloud changes problems contracts renewals warranty lease calendar checklist knowledge review cmdb morning checks uptime mcp tools watchtower domains certificates workflow training lms report packs files diagram engineering wiki',
         ],
         'status-portal' => [
             'hero' => 'Service status on the portal',

@@ -92,5 +92,13 @@ return [
         'morning_check_history' => 'riwayat pemeriksaan pagi',
         'status_history' => 'riwayat layanan',
         'ci_summary' => 'item CMDB ini',
+        'expiring_soon' => 'domain dan sertifikat',
+        'alerts_now' => 'Watchtower',
+        'workflow_failures' => 'workflow yang gagal',
+        'report_packs' => 'paket laporan',
+        'training_due' => 'pelatihan jatuh tempo',
+        'find_file' => 'File',
+        'search_wiki' => 'wiki rekayasa',
+        'find_diagram' => 'diagram',
     ],
 ];

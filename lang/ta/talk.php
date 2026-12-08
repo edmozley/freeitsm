@@ -92,5 +92,13 @@ return [
         'morning_check_history' => 'காலைச் சரிபார்ப்பு வரலாறு',
         'status_history' => 'சேவை வரலாறு',
         'ci_summary' => 'CMDB உருப்படி',
+        'expiring_soon' => 'டொமைன்களும் சான்றிதழ்களும்',
+        'alerts_now' => 'Watchtower',
+        'workflow_failures' => 'தோல்வியுற்ற பணிப்பாய்வுகள்',
+        'report_packs' => 'அறிக்கைப் பேக்குகள்',
+        'training_due' => 'நிலுவையிலுள்ள பயிற்சி',
+        'find_file' => 'கோப்புகள்',
+        'search_wiki' => 'பொறியியல் விக்கி',
+        'find_diagram' => 'வரைபடங்கள்',
     ],
 ];

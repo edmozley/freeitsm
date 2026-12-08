@@ -86,5 +86,13 @@ return [
         'morning_check_history' => 'morning check history',
         'status_history'   => 'service history',
         'ci_summary'       => 'the CMDB item',
+        'expiring_soon'    => 'domains and certificates',
+        'alerts_now'       => 'Watchtower',
+        'workflow_failures' => 'failed workflows',
+        'report_packs'     => 'report packs',
+        'training_due'     => 'training due',
+        'find_file'        => 'Files',
+        'search_wiki'      => 'the Engineering wiki',
+        'find_diagram'     => 'diagrams',
     ],
 ];
