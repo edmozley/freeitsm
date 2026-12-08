@@ -1157,7 +1157,7 @@ return [
         'tier'     => 'recommended',
         'category' => 'productivity',
         'title'    => 'Global Search',
-        'what'     => 'One search across tickets, tasks, changes, problems, contracts, projects, knowledge and documents in every company you can access - from Ctrl-K, a results page with previews, or a box on the home page.',
+        'what'     => 'One search across tickets, tasks, changes, problems, contracts, projects, knowledge and documents in every company you can access - from Ctrl-K, a results page (tabs and one column, or filters, results and a preview side by side - your choice) sorted by best match or newest, or a box on the home page.',
         'why'      => '"Where did anyone mention the VPN certificate?" answered in one place, showing only what each person may open.',
         'done'     => 'Global Search is switched on (System -> Search).',
         'link'     => 'system/search/',
