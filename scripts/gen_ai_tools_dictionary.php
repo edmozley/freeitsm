@@ -57,7 +57,9 @@ $byModule = [];
 foreach (array_keys($modules) as $m) $byModule[$m] = ['shared' => [], 'room' => [], 'assistant' => []];
 // A tool that spans modules (global_search: 'module' => null) goes under 'other'.
 $byModule['other'] = ['shared' => [], 'room' => [], 'assistant' => []];
-foreach ($shared as $name => $t) $byModule[$t['module'] ?? 'other']['shared'][] = $name;
+// A tool with no single module may name the modules it answers about ('covers') - checklist_progress
+// (checklists on tickets and tasks), find_diagram (both mappers) - so they are not counted as gaps.
+foreach ($shared as $name => $t) foreach ($t['covers'] ?? [$t['module'] ?? 'other'] as $m) { $byModule[$m] ??= ['shared' => [], 'room' => [], 'assistant' => []]; if (!in_array($name, $byModule[$m]['shared'], true)) $byModule[$m]['shared'][] = $name; }
 foreach ($warbot as $name => $t) $byModule[$warbotModule($name, $t)]['room'][] = $name;
 foreach ($projects as $t) $byModule['projects']['assistant'][] = $t['name'];
 foreach ($cmdb as $t)     $byModule['cmdb']['assistant'][] = $t['name'];
@@ -104,6 +106,8 @@ foreach ($rows as $m => $r) {
 }
 $o[] = '';
 $o[] = '**' . $none . ' of ' . count($rows) . ' modules have no shared tool at all**, so MCP and Talk cannot answer anything about them.';
+$o[] = '';
+$o[] = 'Two gaps are deliberate: **War Room** stays out of MCP and Talk because its search covers private messages (see `mcpWarbotToolMap()`); **Wiki** is the old System Wiki module, due to be retired - the Engineering wiki that replaces it is searched by `search_wiki` (administrators only).';
 $o[] = '';
 
 // The shared tools.

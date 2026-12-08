@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3445 | System            | Improvement | The AI tools dictionary counts a tool that spans modules against each module it answers about (checklist_progress: Checklists; find_diagram: both mappers), so only the two deliberate gaps remain - War Room (private messages) and the old System Wiki due for retirement - and says why. |
 | 3444 | Talk              | Improvement | The Wave 3 AI tools get plain-word 'Looked at' labels in English and the 22 translated languages, and System -> Help -> Talk 'What you can ask' adds Watchtower, domains, workflows, training, report packs, files and diagrams and the Engineering wiki; the MCP Bingo card names them. |
 | 3443 | Network Mapper    | Feature     | New AI tool find_diagram for MCP keys and Talk (MCP expansion Wave 3): which network diagrams (latest versions, by title, description or the CMDB items placed on them) and process maps (by title, description or steps) show something, each half only with that module (DiagramSearch). Not offered to a key limited to some companies - diagrams have no company yet. |
 | 3442 | System            | Feature     | New AI tool search_wiki for MCP keys and Talk (MCP expansion Wave 3): searches the Engineering wiki (how this install is built, and the engineering handbook) with ewSearch() - the System page's own search - for administrators only, like the page. |

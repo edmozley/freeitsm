@@ -393,6 +393,7 @@ function mcpTools(): array
                 'words' => ['type' => 'string', 'description' => 'A device or item name, a process step, or words from a diagram title.'],
             ], 'required' => ['words']],
             'module' => null, 'company_safe' => false, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolFindDiagram',
+            'covers' => ['network-mapper', 'process-mapper'],   // for the AI tools dictionary only: the modules it answers about
             'available' => fn(PDO $conn, array $key) => analystCanAccessModule($conn, (int)$key['analyst_id'], 'network-mapper') || analystCanAccessModule($conn, (int)$key['analyst_id'], 'process-mapper'),
         ],
         'project_dates' => [
@@ -438,6 +439,7 @@ function mcpTools(): array
                 'task'   => ['type' => 'integer', 'description' => 'The task number.'],
             ], 'required' => []],
             'module' => null, 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolChecklistProgress',
+            'covers' => ['checklists', 'tickets', 'tasks'],   // for the AI tools dictionary only: the modules it answers about
             // Tickets or Tasks: whichever the record is - the handler checks the module of the one asked for.
             'available' => fn(PDO $conn, array $key) => analystCanAccessModule($conn, (int)$key['analyst_id'], 'tickets') || analystCanAccessModule($conn, (int)$key['analyst_id'], 'tasks'),
         ],
