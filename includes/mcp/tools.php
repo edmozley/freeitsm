@@ -372,6 +372,18 @@ function mcpTools(): array
             ], 'required' => ['name']],
             'module' => 'files', 'company_safe' => false, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolFindFile',
         ],
+        // MCP expansion Wave 3 - the Engineering wiki (System -> Engineering wiki: how this install's
+        // code and database are built, and the team's handbook). ewSearch(), the page's own search.
+        // Administrators only, like the page (admin_api_guard.php) - hence 'available'.
+        'search_wiki' => [
+            'description' => 'Search the Engineering wiki - how this FreeITSM install is built (its tables, files and functions) and the team\'s engineering handbook - by words, '
+                           . 'with the page name and a line showing where they appear. Administrators only. Use it for "which table holds leases", "what does our handbook say about comments".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'words' => ['type' => 'string', 'description' => 'The words to look for; every word must appear.'],
+            ], 'required' => ['words']],
+            'module' => null, 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolSearchWiki',
+            'available' => fn(PDO $conn, array $key) => analystIsAdmin($conn, (int)$key['analyst_id']),
+        ],
         'project_dates' => [
             'description' => 'Project dates coming up across every project - stage ends, milestones and target finishes in the next N days - and milestones already missed. Use it for "is any project doing something big this week".',
             'schema' => ['type' => 'object', 'properties' => ['days' => ['type' => 'integer', 'description' => 'How far ahead (default 14, max 90).']], 'required' => []],
@@ -1726,6 +1738,26 @@ function mcpToolFindFile(PDO $conn, array $args, int $analystId, array $apiKey):
             $out[] = sprintf('- %s - in %s, %s, changed %s', $i['name'], $i['path'], $size, date('j M Y', strtotime($i['modified'])));
         }
     }
+    return implode("\n", $out);
+}
+
+/**
+ * MCP tool: search the Engineering wiki (ewSearch - the System page's own search). The tool is
+ * offered only to administrators ('available'); the handler checks again.
+ *
+ * @param array $args  words - untrusted
+ */
+function mcpToolSearchWiki(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    if (!analystIsAdmin($conn, $analystId)) return 'The Engineering wiki is for administrators only.';
+    require_once __DIR__ . '/../engineering_wiki/store.php';
+    $q = trim((string)($args['words'] ?? ''));
+    if (mb_strlen($q) < 2) return 'Give a word or two to look for.';
+    $hits = ewSearch($q, 10);
+    if (!$hits) return "No Engineering wiki page has all of \"$q\". (Has System -> Engineering wiki been scanned on this install?)";
+    $out = [count($hits) . " Engineering wiki page(s) with \"$q\":"];
+    foreach ($hits as $h) $out[] = '- ' . $h['title'] . ' (' . $h['page'] . ')' . ($h['snippet'] !== '' ? ' - "' . $h['snippet'] . '"' : '');
+    $out[] = 'Open them on System -> Engineering wiki.';
     return implode("\n", $out);
 }
 
