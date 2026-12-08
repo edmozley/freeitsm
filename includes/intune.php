@@ -608,8 +608,9 @@ function intuneSyncDisks(PDO $conn): int {
  *               and the error that stopped the whole sync (null when it finished)
  */
 function intuneRunSync(PDO $conn, int $jobId): array {
-    $logFile = __DIR__ . '/../logs/intune_sync.log';
-    @mkdir(dirname($logFile), 0775, true);
+    // TRAP: through appLogPath() - it protects logs/ before the first line (a bare mkdir left it web-readable).
+    require_once __DIR__ . '/app_logs.php';
+    $logFile = appLogPath('intune_sync.log');
     $log = function (string $msg) use ($logFile, $jobId) {
         @file_put_contents(
             $logFile,
@@ -1187,8 +1188,9 @@ function intuneUpsertSoftwareForAsset(PDO $conn, int $assetId, array $apps): int
  * @param int $jobId  the intune_app_sync_jobs id whose pending assets are synced
  */
 function intuneRunAppSyncJob(PDO $conn, int $jobId): void {
-    $logFile = __DIR__ . '/../logs/intune_app_sync.log';
-    @mkdir(dirname($logFile), 0775, true);
+    // TRAP: through appLogPath() - it protects logs/ before the first line (a bare mkdir left it web-readable).
+    require_once __DIR__ . '/app_logs.php';
+    $logFile = appLogPath('intune_app_sync.log');
     $log = function (string $msg) use ($logFile, $jobId) {
         @file_put_contents(
             $logFile,

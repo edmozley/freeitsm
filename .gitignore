@@ -79,7 +79,11 @@ php_errors.log
 
 # Log files
 *.log
-logs/
+# logs/ holds the background jobs' log files; only its two protection files are tracked, so an
+# upgrade installs them (the folder was readable over the web until they were).
+logs/*
+!logs/.htaccess
+!logs/web.config
 !reporting/logs/
 
 # Temporary files

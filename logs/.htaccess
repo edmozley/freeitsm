@@ -1,0 +1,10 @@
+# Logs written by background jobs (the Intune syncs, includes/app_logs.php). They hold device
+# names, error text and server paths - never served directly, to anyone.
+
+<IfModule mod_authz_core.c>
+    Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+    Order Deny,Allow
+    Deny from all
+</IfModule>
