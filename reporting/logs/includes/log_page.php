@@ -437,7 +437,8 @@ $translationNamespaces = ['common', 'reporting'];
         .job-sub { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); }
         .jobs-filters { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 15px 10px; }
         .jobs-filters select { padding: 6px 8px; border: 1px solid var(--border, #ddd); border-radius: 4px; background: var(--surface, #fff); color: var(--text, #333); font-size: var(--font-size-md, 13px); }
-        .job-edit-btn { padding: 5px 12px; border: 1px solid var(--border, #ddd); background: var(--surface, #fff); border-radius: 4px; cursor: pointer; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
+        /* Row actions: the shared .table-action-btn icons (inbox.css), side by side - the UI style guide's rule for actions in a table row. */
+        .job-actions { white-space: nowrap; }
         .job-detail dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0 0 12px; font-size: var(--font-size-md, 13px); }
         .job-detail dt { color: var(--text-muted, #666); }
         .job-detail dd { margin: 0; }
@@ -767,6 +768,9 @@ $translationNamespaces = ['common', 'reporting'];
         //  Worked out by the server when the tab is opened; nothing here
         //  runs a job. See includes/job_health.php for the rules.
         // ================================================================
+        // Row action icons - the pencil every table uses for Edit, and a play triangle for Run now.
+        const ICON_EDIT = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>';
+        const ICON_RUN  = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="6 3 20 12 6 21 6 3"></polygon></svg>';
         let jobsData = null;
         const jobsHist = { job: '', outcome: '', trigger: '', days: '30', offset: 0, limit: 50, total: 0 };
         const JT = (k, p) => t('reporting.jobs.' + k, p);
@@ -903,11 +907,11 @@ $translationNamespaces = ['common', 'reporting'];
                             <td>${j.last_run ? `<span class="job-pill ${escapeHtml(j.last_run.outcome)}">${escapeHtml(JT('outcome_' + j.last_run.outcome))}</span>
                                 <div class="job-sub">${escapeHtml(JT('trigger_' + j.last_run.trigger))} · ${escapeHtml(runBy(j.last_run.trigger, j.last_run.analyst_name))} · ${escapeHtml(fmtUtc(j.last_run.started))}</div>` : '<span class="job-sub">-</span>'}</td>
                             <td class="job-sub">${escapeHtml(intervalText(j.interval))}${j.interval !== j.default_interval ? '<br>' + escapeHtml(JT('changed_from', { d: intervalText(j.default_interval) })) : ''}${scheduleText(d, j)}</td>
-                            ${d.can_configure ? `<td><button class="job-edit-btn" onclick="editJob(${jsArg(j.key)})">${escapeHtml(JT('edit'))}</button>${
+                            ${d.can_configure ? `<td class="job-actions"><button class="table-action-btn" onclick="editJob(${jsArg(j.key)})" title="${escapeHtml(JT('edit'))}" aria-label="${escapeHtml(JT('edit'))}">${ICON_EDIT}</button>${
                                 // Run now: a job the scheduler can start, and only where it is needed - a
                                 // job whose feature is not set up here would only be refused. It does run a
                                 // job whose schedule is Off: pressing it asks for that run.
-                                /^php (cron|scripts)\//.test(j.command || '') && j.status !== 'not_needed' ? ` <button class="job-edit-btn" onclick="runJobNow(${jsArg(j.key)}, this)">${escapeHtml(JT('run_now'))}</button>` : ''}</td>` : ''}
+                                /^php (cron|scripts)\//.test(j.command || '') && j.status !== 'not_needed' ? `<button class="table-action-btn" onclick="runJobNow(${jsArg(j.key)}, this)" title="${escapeHtml(JT('run_now'))}" aria-label="${escapeHtml(JT('run_now'))}">${ICON_RUN}</button>` : ''}</td>` : ''}
                         </tr>`).join('')}
                     </tbody>
                 </table>
