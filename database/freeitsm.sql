@@ -11263,7 +11263,7 @@ CREATE TABLE IF NOT EXISTS `project_number_lists` (
     UNIQUE KEY `uq_project_number_lists_name` (`name`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
--- A list's values: the CODE goes into the number (DTIC), the label is what people read.
+-- A list's values: the CODE goes into the number (IT), the label is what people read.
 -- A value a project uses is switched off, never deleted.
 CREATE TABLE IF NOT EXISTS `project_number_list_values` (
     `id`                INT NOT NULL AUTO_INCREMENT,

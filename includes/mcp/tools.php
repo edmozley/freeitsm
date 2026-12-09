@@ -87,7 +87,7 @@ function mcpTools(): array
             'handler' => fn($conn, $args, $analystId, $key) => call_user_func($w['handler'], $conn, $args, $analystId,
                 ['analyst_id' => $analystId, 'company_scope' => $key['company_scope'] ?? null])];
     }
-    $project = ['type' => 'string', 'description' => 'The project: its code (PRJ-0042, or its own number such as CNSS-DTIC-2027-0001), its id, or enough of its name to be unique.'];
+    $project = ['type' => 'string', 'description' => 'The project: its code (PRJ-0042, or its own number such as ORG-IT-2027-0001), its id, or enough of its name to be unique.'];
     $tools += [
         // Global Search: every module at once. Its module gate is the search's own
         // (searchScopeForApiKey: the analyst's modules, in the key's companies),

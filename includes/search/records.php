@@ -55,7 +55,7 @@ function searchRecordTypes(): array
         ],
         SEARCH_SOURCE_PROJECT => [
             'table' => 'projects', 'title' => 'name',
-            // number (6.4.0): its issued number, so Global Search finds CNSS-POA-DTIC-2027-0001.
+            // number (6.4.0): its issued number, so Global Search finds ORG-AP-IT-2027-0001.
             'body' => ['number', 'summary', 'goal', 'business_case', 'estimated_benefit', 'approval_notes', 'health_note'],
             'module' => 'projects', 'group' => 'projects', 'link' => 'project',
         ],

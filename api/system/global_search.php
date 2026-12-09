@@ -431,7 +431,7 @@ try {
             require_once __DIR__ . '/../../includes/projects/numbering.php';
             require_once __DIR__ . '/../../includes/projects/read.php';
             $num = projectIdFromRef($conn, trim($q)) ?? 0;
-            $numbered = projectNumberingReady($conn);   // part of a number finds it too: "DTIC-2027"
+            $numbered = projectNumberingReady($conn);   // part of a number finds it too: "IT-2027"
             $sql = "SELECT p.id, p.name, p.status, p.target_end_date" . ($numbered ? ", p.number" : ", NULL AS number") . "
                       FROM projects p
                      WHERE (p.name LIKE ? OR p.goal LIKE ? OR p.id = ?" . ($numbered ? " OR p.number LIKE ?" : "") . ")" . $tSql . "

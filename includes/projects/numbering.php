@@ -4,11 +4,11 @@
  *
  * Off by default: every project is PRJ-0042, as it always was. Switched on in
  * Projects -> Settings -> Numbering, a project gets a number such as
- * CNSS-POA-DTIC-2027-0001, built from:
+ * ORG-AP-IT-2027-0001, built from:
  *
- *   - FIXED TEXT the administrator types (the organisation, "CNSS");
- *   - LISTS the administrator defines - Department (DTIC, SERV, OPER), Plan
- *     (POA, PEI) - each project choosing one value from each list;
+ *   - FIXED TEXT the administrator types (the organisation, "ORG");
+ *   - LISTS the administrator defines - Department (IT, HR, OPS), Plan
+ *     (AP, SP) - each project choosing one value from each list;
  *   - THE YEAR (the day the number is issued, or the project's start date);
  *   - THE COUNTER, padded to a number of digits.
  *
@@ -23,8 +23,8 @@
  *  - UNTIL THEN, PRJ-0042. A project waiting for its values shows its PRJ- code,
  *    and the PRJ- code keeps working everywhere a project is looked up, for ever.
  *  - ONE COUNTER PER SCOPE AND YEAR. The counter counts within the lists ticked as
- *    its scope (default: every list in the format), so DTIC-2027-0001 and
- *    SERV-2027-0001 can both exist. A yearly reset is part of the counter's KEY,
+ *    its scope (default: every list in the format), so IT-2027-0001 and
+ *    HR-2027-0001 can both exist. A yearly reset is part of the counter's KEY,
  *    not a stored date: next year is simply another counter, so nothing has to
  *    run at midnight on 31 December (the ticket numbering design, GH #71).
  *
@@ -34,7 +34,7 @@
  *   two projects saved in the same second take the same number. rowCount() === 1
  *   means the row was just created - the first number, which lastInsertId()
  *   cannot give (the table has no AUTO_INCREMENT).
- * TRAP: a yearly reset needs the year IN the number, or DTIC-0001 would be issued
+ * TRAP: a yearly reset needs the year IN the number, or IT-0001 would be issued
  *   again next January. projectNumberingValidate() refuses that combination, and
  *   the unique index on projects.number is the last line of defence: a clash
  *   winds the counter on and tries again.

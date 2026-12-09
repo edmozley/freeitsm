@@ -13883,7 +13883,7 @@ return array (
         'code' => 
         array (
           'type' => 'string',
-          'description' => 'The reference people say out loud: the issued number (6.4.0 numbering, e.g. CNSS-POA-DTIC-2027-0001) or, until it has one, PRJ-0042.',
+          'description' => 'The reference people say out loud: the issued number (6.4.0 numbering, e.g. ORG-AP-IT-2027-0001) or, until it has one, PRJ-0042.',
         ),
         'number' => 
         array (

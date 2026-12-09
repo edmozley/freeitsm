@@ -102,8 +102,8 @@ function maskEmail($s) {
  * A DN carries a person's name in its leading component and the directory's
  * shape in the rest. The shape is what you need to diagnose, the name is not —
  * so mask every attribute VALUE and keep every attribute NAME and the commas.
- * "CN=svc_freeitsm,OU=Service Accounts,DC=cnss,DC=local"
- *   -> "CN=sv******m,OU=Se******s,DC=cn***,DC=lo***"
+ * "CN=svc_freeitsm,OU=Service Accounts,DC=corp,DC=local"
+ *   -> "CN=sv******m,OU=Se******s,DC=co***,DC=lo***"
  *
  * @param mixed $s  an LDAP distinguished name; empty gives (not set)
  */

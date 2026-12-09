@@ -285,7 +285,7 @@ function projectDecorate(array $p, array $stats, ?array $cfg = null): array
 }
 
 /**
- * The reference people say out loud: the project's issued number (CNSS-POA-DTIC-2027-0001,
+ * The reference people say out loud: the project's issued number (ORG-AP-IT-2027-0001,
  * Projects -> Settings -> Numbering) or, until it has one, PRJ-0042.
  *
  * Callers that loaded the row pass its `number`, which costs nothing. Without it, the

@@ -14,8 +14,8 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
  *  - the format is checked: the counter once, the year for a yearly reset, safe text;
  *  - a number is issued only when every list in the format has a value, then never
  *    changes: not when the format changes, and the values are fixed once it has one;
- *  - one counter per scope and year: DTIC-Y-0001 and SERV-Y-0001 both exist, the next
- *    DTIC is 0002, and next year is another counter;
+ *  - one counter per scope and year: IT-Y-0001 and HR-Y-0001 both exist, the next
+ *    IT is 0002, and next year is another counter;
  *  - the counter is claimed under a row lock: a second connection waits (and times
  *    out) while the first holds it, and gets the next value afterwards;
  *  - a clash with an existing number (a counter wound back) takes the next free one;
@@ -85,16 +85,16 @@ try {
     $plan = $lists[] = (int)$conn->lastInsertId();
     $conn->prepare("INSERT INTO project_number_lists (name) VALUES (?)")->execute(['ZZPN Department ' . $suffix]);
     $dept = $lists[] = (int)$conn->lastInsertId();
-    $POA = $val($plan, 'POA'); $PEI = $val($plan, 'PEI');
-    $DTIC = $val($dept, 'DTIC'); $SERV = $val($dept, 'SERV');
-    $format = [['t' => 'text', 'v' => 'CNSS'], ['t' => 'list', 'id' => $plan], ['t' => 'list', 'id' => $dept], ['t' => 'year'], ['t' => 'seq', 'digits' => 4]];
+    $AP = $val($plan, 'AP'); $SP = $val($plan, 'SP');
+    $IT = $val($dept, 'IT'); $HR = $val($dept, 'HR');
+    $format = [['t' => 'text', 'v' => 'ORG'], ['t' => 'list', 'id' => $plan], ['t' => 'list', 'id' => $dept], ['t' => 'year'], ['t' => 'seq', 'digits' => 4]];
 
     // ---- Off: nothing changes -------------------------------------------------------
     $configure(['project_number_enabled' => '0', 'project_number_format' => $format, 'project_number_separator' => '-',
                 'project_number_scope' => 'all', 'project_number_reset' => 'yearly', 'project_number_year' => 'issued']);
-    $off = $make('off', [$plan => $POA, $dept => $DTIC]);
+    $off = $make('off', [$plan => $AP, $dept => $IT]);
     check('numbering off: no number, the code is PRJ-', $numberOf($off) === null && projectCode($off) === projectPrjCode($off), projectCode($off));
-    check('numbering off: its values are still kept', projectNumberValuesFor($conn, $off) === [$plan => $POA, $dept => $DTIC]);
+    check('numbering off: its values are still kept', projectNumberValuesFor($conn, $off) === [$plan => $AP, $dept => $IT]);
 
     // ---- The format is checked ---------------------------------------------------------
     check('refused: no counter', refused(fn() => projectNumberingValidate($conn, [['t' => 'text', 'v' => 'X'], ['t' => 'year']], 'yearly')));
@@ -107,23 +107,23 @@ try {
 
     // ---- On: issued once every value is there ------------------------------------------
     $configure(['project_number_enabled' => '1']);
-    $a = $make('a', [$dept => $DTIC]);
+    $a = $make('a', [$dept => $IT]);
     check('one value missing: no number yet, still PRJ-', $numberOf($a) === null && projectCode($a) === projectPrjCode($a));
-    ProjectsService::updateProject($conn, $ctx, $a, ['number_values' => [$plan => $POA]]);
+    ProjectsService::updateProject($conn, $ctx, $a, ['number_values' => [$plan => $AP]]);
     $na = $numberOf($a);
-    check('the last value issues it: CNSS-POA-DTIC-' . $Y . '-0001', $na === "CNSS-POA-DTIC-$Y-0001", (string)$na);
+    check('the last value issues it: ORG-AP-IT-' . $Y . '-0001', $na === "ORG-AP-IT-$Y-0001", (string)$na);
     check('projectCode() shows the number', projectCode($a) === $na);
     check('the off project was not numbered by the switch alone', $numberOf($off) === null);
-    $b = $make('b', [$plan => $POA, $dept => $SERV]);
-    $c = $make('c', [$plan => $POA, $dept => $DTIC]);
-    check('one counter per department: SERV starts at 0001', $numberOf($b) === "CNSS-POA-SERV-$Y-0001", (string)$numberOf($b));
-    check('...and DTIC goes on to 0002', $numberOf($c) === "CNSS-POA-DTIC-$Y-0002", (string)$numberOf($c));
+    $b = $make('b', [$plan => $AP, $dept => $HR]);
+    $c = $make('c', [$plan => $AP, $dept => $IT]);
+    check('one counter per department: HR starts at 0001', $numberOf($b) === "ORG-AP-HR-$Y-0001", (string)$numberOf($b));
+    check('...and IT goes on to 0002', $numberOf($c) === "ORG-AP-IT-$Y-0002", (string)$numberOf($c));
     $hist = $conn->prepare("SELECT new_value FROM project_audit WHERE project_id = ? AND field_name = 'number'");
     $hist->execute([$c]);
     check('the history records it', $hist->fetchColumn() === $numberOf($c));
 
     // ---- Never changes -----------------------------------------------------------------
-    check('its values are fixed once it has a number', refused(fn() => ProjectsService::updateProject($conn, $ctx, $a, ['number_values' => [$dept => $SERV]])));
+    check('its values are fixed once it has a number', refused(fn() => ProjectsService::updateProject($conn, $ctx, $a, ['number_values' => [$dept => $HR]])));
     $configure(['project_number_format' => array_merge([['t' => 'text', 'v' => 'NEW']], array_slice($format, 1))]);
     ProjectsService::updateProject($conn, $ctx, $a, ['name' => 'ZZPN a renamed', 'start_date' => '2031-01-01']);
     check('a new format and a new date never renumber it', $numberOf($a) === $na, (string)$numberOf($a));
@@ -131,8 +131,8 @@ try {
 
     // ---- Next year is another counter --------------------------------------------------
     $cfg = projectNumberingConfig($conn);
-    $kThis = projectNumberCounterKey($cfg, [$plan => $POA, $dept => $DTIC], $Y);
-    $kNext = projectNumberCounterKey($cfg, [$plan => $POA, $dept => $DTIC], $Y + 1);
+    $kThis = projectNumberCounterKey($cfg, [$plan => $AP, $dept => $IT], $Y);
+    $kNext = projectNumberCounterKey($cfg, [$plan => $AP, $dept => $IT], $Y + 1);
     check('a yearly reset is part of the key', $kThis !== $kNext && str_starts_with($kNext, 'y' . ($Y + 1)));
     check('next year\'s counter starts at 1', projectNumberClaim($conn, $kNext) === 1);
     $conn->prepare("DELETE FROM project_number_counters WHERE counter_key = ?")->execute([$kNext]);
@@ -156,35 +156,35 @@ try {
 
     // ---- A clash takes the next free number ----------------------------------------------
     $conn->prepare("UPDATE project_number_counters SET next_value = 0 WHERE counter_key = ?")->execute([$kThis]);
-    $d = $make('d', [$plan => $POA, $dept => $DTIC]);
-    check('a counter wound back skips numbers in use: 0003', $numberOf($d) === "CNSS-POA-DTIC-$Y-0003", (string)$numberOf($d));
+    $d = $make('d', [$plan => $AP, $dept => $IT]);
+    check('a counter wound back skips numbers in use: 0003', $numberOf($d) === "ORG-AP-IT-$Y-0003", (string)$numberOf($d));
 
     // ---- Lookups ---------------------------------------------------------------------------
     check('PRJ- code finds it', projectIdFromRef($conn, projectPrjCode($a)) === $a);
     check('the number finds it, in any case', projectIdFromRef($conn, strtolower($na)) === $a);
     check('its plain id finds it', projectIdFromRef($conn, (string)$a) === $a);
-    check('something else finds nothing', projectIdFromRef($conn, 'CNSS-NOPE-' . $suffix) === null);
+    check('something else finds nothing', projectIdFromRef($conn, 'ORG-NOPE-' . $suffix) === null);
 
     // ---- A narrower scope --------------------------------------------------------------------
     $configure(['project_number_scope' => [$plan]]);
-    $e = $make('e', [$plan => $PEI, $dept => $SERV]);
-    $f = $make('f', [$plan => $PEI, $dept => $DTIC]);
-    check('scope = Plan only: departments share one counter', $numberOf($e) === "CNSS-PEI-SERV-$Y-0001" && $numberOf($f) === "CNSS-PEI-DTIC-$Y-0002", $numberOf($e) . ' / ' . $numberOf($f));
+    $e = $make('e', [$plan => $SP, $dept => $HR]);
+    $f = $make('f', [$plan => $SP, $dept => $IT]);
+    check('scope = Plan only: departments share one counter', $numberOf($e) === "ORG-SP-HR-$Y-0001" && $numberOf($f) === "ORG-SP-IT-$Y-0002", $numberOf($e) . ' / ' . $numberOf($f));
     $configure(['project_number_scope' => 'all']);
 
     // ---- The year of the start date ------------------------------------------------------------
     $configure(['project_number_year' => 'start']);
-    $g = $make('g', [$plan => $PEI, $dept => $DTIC]);
+    $g = $make('g', [$plan => $SP, $dept => $IT]);
     check('year from the start date: waits without one', $numberOf($g) === null);
     ProjectsService::updateProject($conn, $ctx, $g, ['start_date' => '2030-03-01']);
-    check('...and uses its year once set', $numberOf($g) === 'CNSS-PEI-DTIC-2030-0001', (string)$numberOf($g));
+    check('...and uses its year once set', $numberOf($g) === 'ORG-SP-IT-2030-0001', (string)$numberOf($g));
     $configure(['project_number_year' => 'issued']);
 
     // ---- Number existing projects (Ed, 9 Dec 2026) ----------------------------------------------
     $configure(['project_number_enabled' => '0']);
-    $h1 = $make('h1 oldest', [$plan => $PEI, $dept => $SERV]);
-    $h2 = $make('h2', [$plan => $PEI, $dept => $SERV]);
-    $h3 = $make('h3 no department', [$plan => $PEI]);
+    $h1 = $make('h1 oldest', [$plan => $SP, $dept => $HR]);
+    $h2 = $make('h2', [$plan => $SP, $dept => $HR]);
+    $h3 = $make('h3 no department', [$plan => $SP]);
     $conn->prepare("UPDATE projects SET created_datetime = ? WHERE id = ?")->execute(['2001-01-01 00:00:00', $h1]);
     $conn->prepare("UPDATE projects SET created_datetime = ? WHERE id = ?")->execute(['2001-01-02 00:00:00', $h2]);
     $configure(['project_number_enabled' => '1']);
@@ -196,13 +196,13 @@ try {
     $res = projectNumberExisting($conn);
     $order = array_keys($res['numbered']);
     check('pressing it numbers the eligible ones, oldest first', isset($res['numbered'][$h1], $res['numbered'][$h2]) && array_search($h1, $order, true) < array_search($h2, $order, true));
-    check('...through the same counter (SERV after e)', $numberOf($h1) === "CNSS-PEI-SERV-$Y-0001" || str_starts_with((string)$numberOf($h1), "CNSS-PEI-SERV-$Y-"), (string)$numberOf($h1));
+    check('...through the same counter (HR after e)', $numberOf($h1) === "ORG-SP-HR-$Y-0001" || str_starts_with((string)$numberOf($h1), "ORG-SP-HR-$Y-"), (string)$numberOf($h1));
     check('...the waiting one is skipped and counted', $numberOf($h3) === null && $res['waiting'] >= 1);
     check('...a numbered project is untouched', $numberOf($a) === $na);
     $again = projectNumberExisting($conn);
     $mine = array_intersect(array_keys($again['numbered']), $projects);
     check('a second press numbers nothing new', $mine === [], json_encode($again['numbered']));
-    ProjectsService::updateProject($conn, $ctx, $h3, ['number_values' => [$dept => $DTIC]]);
+    ProjectsService::updateProject($conn, $ctx, $h3, ['number_values' => [$dept => $IT]]);
     check('the waiting one is numbered the moment its value is set', $numberOf($h3) !== null);
 
     // ---- Over HTTP -----------------------------------------------------------------------------
@@ -240,7 +240,7 @@ try {
 
     // ---- Off again: nothing changes ----------------------------------------------------------------
     $configure(['project_number_enabled' => '0']);
-    $z = $make('z', [$plan => $POA, $dept => $DTIC]);
+    $z = $make('z', [$plan => $AP, $dept => $IT]);
     check('switched off again: new projects get no number', $numberOf($z) === null);
     check('...and numbered ones keep theirs', $numberOf($a) === $na && projectCode($a) === $na);
 } catch (Throwable $ex) {
