@@ -176,7 +176,8 @@ function directorySyncRecorded(PDO $conn, array $provider, string $mode, callabl
     }
     JobRun::source($conn, $runId, 'directory_sync', 'provider:' . (int)$provider['id'],
         (string)($provider['display_name'] ?: ('provider ' . $provider['id'])),
-        !in_array($run['status'] ?? '', ['failed', 'stopped'], true), $run['message'] ?? null);
+        !in_array($run['status'] ?? '', ['failed', 'stopped'], true),
+        in_array($run['status'] ?? '', ['failed', 'stopped'], true) ? directorySyncFailureWhere($provider, $run['message'] ?? null) : ($run['message'] ?? null));
     JobRun::finish($conn, $runId);
     return $run;
 }

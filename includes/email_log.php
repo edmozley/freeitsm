@@ -69,6 +69,32 @@ const EMAIL_LOG_ROUTES = [
 ];
 
 /**
+ * A send made by a background job, in that run's log (Job logs): a failure says to whom,
+ * what, the mailbox's error and where the full record is - so "2 failed" in the run's
+ * summary has its reasons beside it. Every job that emails (SLA warnings, satisfaction
+ * surveys, LMS and Knowledge reminders, Domains alerts) goes through emailLogRecord(), so
+ * this one place covers them all. Nothing is written when no job is running.
+ *
+ * @param ?array $mailbox  the target_mailboxes row used, or null
+ * @param mixed $sent  true/false, or a status string ('skipped'...)
+ */
+function emailLogToJobRun(?array $mailbox, string $route, string $to, string $subject, $sent, ?string $error, PDO $conn): void
+{
+    if (!class_exists('JobRun', false) || !JobRun::current()) return;
+    $label = EMAIL_LOG_ROUTES[$route] ?? $route;
+    $box = $mailbox ? (string)($mailbox['name'] ?? $mailbox['target_mailbox'] ?? '') : '';
+    if ($sent === true || $sent === 'sent') {
+        JobLog::line($conn, JobRun::current(), 'detail', "Email sent to $to: \"$subject\" ($label).");
+        return;
+    }
+    $status = is_string($sent) ? $sent : 'failed';
+    $msg = ($status === 'failed' ? 'Email to ' : 'Email not sent (' . $status . ') to ') . "$to - \"$subject\" ($label): " . ($error !== null && $error !== '' ? $error : 'no reason given');
+    JobLog::line($conn, JobRun::current(), $status === 'failed' ? 'error' : 'warning',
+        JobRun::where($msg, ['what' => $box !== '' ? 'sent from the mailbox' : '', 'address' => $box,
+            'set_on' => 'Tickets -> Settings -> Mailboxes (the mailbox\'s Activity -> Outbound has every send and its full error)']));
+}
+
+/**
  * Record one send attempt. NEVER throws and never returns a failure: logging a send
  * must not be able to break the send it is logging, and must not turn a delivered
  * email into an error the caller reports as undelivered.
@@ -121,6 +147,9 @@ function emailLogRecord(
         // install, sending must carry on working exactly as before.
         error_log('email_send_log write failed: ' . $e->getMessage());
     }
+    // TRAP: outside the try above - a send that could not be written to email_send_log (a
+    // part-upgraded install, a bad mailbox id) must still reach the running job's log.
+    try { if ($conn) emailLogToJobRun($mailbox, $route, $to, $subject, $sent, $error, $conn); } catch (Throwable) {}
 }
 
 /**

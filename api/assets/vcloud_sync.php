@@ -47,9 +47,13 @@ try {
         JobRun::fail($conn, $runId, $e);
         throw $e;
     }
-    $nm = $conn->prepare("SELECT name FROM vcloud_connections WHERE id = ?");
+    $nm = $conn->prepare("SELECT name, host FROM vcloud_connections WHERE id = ?");
     $nm->execute([$id]);
-    JobRun::source($conn, $runId, 'vcloud_sync', 'server:' . $id, (string)($nm->fetchColumn() ?: ('#' . $id)), $summary['status'] !== 'error', $summary['message'] ?? null);
+    $server = $nm->fetch(PDO::FETCH_ASSOC) ?: ['name' => '#' . $id, 'host' => ''];
+    $okSync = $summary['status'] !== 'error';
+    // Job logs: a failure names the server's address and where it is set.
+    JobRun::source($conn, $runId, 'vcloud_sync', 'server:' . $id, (string)$server['name'], $okSync,
+        $okSync ? ($summary['message'] ?? null) : JobRun::where((string)($summary['message'] ?? ''), ['what' => 'server', 'address' => (string)($server['host'] ?? ''), 'connection' => (string)$server['name'], 'kind' => 'VMware Cloud Director', 'set_on' => 'Assets -> Settings -> VMware Cloud Director servers']));
     JobRun::finish($conn, $runId, null, ['servers' => 1]);
     echo json_encode(['success' => $summary['status'] !== 'error', 'summary' => $summary,
         'error' => $summary['status'] === 'error' ? $summary['message'] : null]);

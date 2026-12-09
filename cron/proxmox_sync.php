@@ -31,7 +31,7 @@ if (!JobRun::lock($conn, 'proxmox_sync', $trigger)) exit(0);
 $runId = JobRun::start($conn, 'proxmox_sync', $trigger);
 $failed = 0;
 $due = $conn->query(
-    "SELECT id, name FROM proxmox_connections
+    "SELECT id, name, host FROM proxmox_connections
      WHERE is_active = 1
        AND (last_sync_datetime IS NULL
             OR last_sync_datetime <= UTC_TIMESTAMP() - INTERVAL sync_interval_minutes MINUTE)
@@ -44,13 +44,15 @@ foreach ($due as $server) {
         // 'warning' is a sync that worked with something worth reading; 'error' failed.
         $ok = ($s['status'] ?? '') !== 'error';
         if (!$ok) $failed++;
-        JobRun::source($conn, $runId, 'proxmox_sync', 'server:' . (int)$server['id'], (string)$server['name'], $ok, $s['message'] ?? null);
+        // Job logs: a failure names the server's address and where it is set.
+        JobRun::source($conn, $runId, 'proxmox_sync', 'server:' . (int)$server['id'], (string)$server['name'], $ok,
+            $ok ? ($s['message'] ?? null) : JobRun::where((string)($s['message'] ?? ''), ['what' => 'server', 'address' => (string)($server['host'] ?? ''), 'connection' => (string)$server['name'], 'kind' => 'Proxmox VE', 'set_on' => 'Assets -> Settings -> Proxmox VE servers']));
         echo date('c') . ' ' . $server['name'] . ': ' . $s['status'] . ' - ' . $s['message'] . "\n";
     } catch (Exception $e) {
         // proxmoxSyncConnection records its own failures; this only catches setup errors.
         echo date('c') . ' ' . $server['name'] . ': error - ' . $e->getMessage() . "\n";
         $failed++;
-        JobRun::source($conn, $runId, 'proxmox_sync', 'server:' . (int)$server['id'], (string)$server['name'], false, $e->getMessage());
+        JobRun::source($conn, $runId, 'proxmox_sync', 'server:' . (int)$server['id'], (string)$server['name'], false, JobRun::where($e->getMessage(), ['what' => 'server', 'address' => (string)($server['host'] ?? ''), 'connection' => (string)$server['name'], 'kind' => 'Proxmox VE', 'set_on' => 'Assets -> Settings -> Proxmox VE servers']));
     }
 }
 echo date('c') . ' done, ' . count($due) . " server(s) due\n";

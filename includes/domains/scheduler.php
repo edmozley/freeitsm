@@ -71,7 +71,14 @@ function domainScheduledRun(PDO $conn, float $budgetSeconds = 240, bool $include
             domainLookupPace($conn, $r['domain_name']);
             $res = domainLookup($conn, $r['domain_name']);
             if ($res['ok']) { DomainsService::applyLookup($conn, (int)$r['id'], $res); $out['lookups']++; }
-            else            { DomainsService::recordLookupError($conn, (int)$r['id'], (string)$res['error']); $out['lookup_errors']++; }
+            else {
+                DomainsService::recordLookupError($conn, (int)$r['id'], (string)$res['error']); $out['lookup_errors']++;
+                // Job logs: which domain, and where to look (its page shows the lookup and its error).
+                if (class_exists('JobRun', false) && JobRun::current()) {
+                    JobLog::line($conn, JobRun::current(), 'error', JobRun::where('Registration lookup failed: ' . $res['error'],
+                        ['what' => 'domain', 'address' => $r['domain_name'], 'set_on' => 'Domains, on the page of that domain; lookups on Domains -> Settings']));
+                }
+            }
         }
     }
 
@@ -95,7 +102,15 @@ function domainScheduledRun(PDO $conn, float $budgetSeconds = 240, bool $include
         foreach ($ids as $id) {
             if ($left() < 5) { $out['out_of_time'] = true; break; }
             try { DomainsService::runChecks($conn, null, (int)$id); $out['checks']++; }
-            catch (Throwable $e) { error_log("domains check $id: " . $e->getMessage()); }
+            catch (Throwable $e) {
+                error_log("domains check $id: " . $e->getMessage());
+                // Not silent: a check that broke is a warning in the run's log, naming the domain.
+                if (class_exists('JobRun', false) && JobRun::current()) {
+                    $nm = $conn->prepare("SELECT domain_name FROM domains WHERE id = ?"); $nm->execute([(int)$id]);
+                    JobLog::line($conn, JobRun::current(), 'warning', JobRun::where('Health checks failed: ' . $e->getMessage(),
+                        ['what' => 'domain', 'address' => (string)($nm->fetchColumn() ?: '#' . $id), 'set_on' => 'Domains, on the page of that domain; checks on Domains -> Settings']));
+                }
+            }
         }
     }
 

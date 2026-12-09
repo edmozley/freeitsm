@@ -541,9 +541,46 @@ function webhookRunQueue(PDO $conn, int $limit = 50, int $budgetSeconds = 0): ar
         $row = $load->fetch(PDO::FETCH_ASSOC);
         if (!$row) continue;
         $counts['attempted']++;
-        $counts[webhookAttemptDelivery($conn, $row, $cfg['timeout'])]++;
+        $result = webhookAttemptDelivery($conn, $row, $cfg['timeout']);
+        $counts[$result]++;
+        webhookLogAttempt($conn, $id, $result);
     }
     return $counts;
+}
+
+/**
+ * One delivery's result in the background job's log (Job logs - a failure says which webhook,
+ * where it went, what came back, and where to look). Written only while the webhook job is
+ * running (JobRun::current()); a Replay from the page writes nothing. Never breaks the queue.
+ *
+ * @param int $id  webhook_deliveries.id just attempted
+ * @param string $result  what webhookAttemptDelivery() returned: delivered, failed or dead
+ */
+function webhookLogAttempt(PDO $conn, int $id, string $result): void {
+    if (!class_exists('JobRun', false) || !JobRun::current()) return;
+    try {
+        $st = $conn->prepare("SELECT d.url, d.attempts, d.max_attempts, d.last_status_code, d.last_error, d.next_attempt_at, w.name AS workflow
+                                FROM webhook_deliveries d LEFT JOIN workflows w ON w.id = d.workflow_id WHERE d.id = ?");
+        $st->execute([$id]);
+        $d = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$d) return;
+        $what = 'webhook delivery #' . $id . ($d['workflow'] ? ' from the workflow "' . $d['workflow'] . '"' : '') . ' to';
+        if ($result === 'delivered') {
+            JobLog::line($conn, JobRun::current(), 'detail', "Delivered #$id to {$d['url']}" . ($d['last_status_code'] ? " (HTTP {$d['last_status_code']})" : '') . '.');
+            return;
+        }
+        $why = trim(($d['last_status_code'] ? 'The receiver answered HTTP ' . $d['last_status_code'] : '') . ($d['last_error'] ? ($d['last_status_code'] ? ': ' : '') . $d['last_error'] : ''));
+        if ($why === '') $why = 'It failed';
+        $why .= $result === 'dead'
+            ? " - gave up after {$d['attempts']} tries"
+            : " - try {$d['attempts']} of {$d['max_attempts']}, next at {$d['next_attempt_at']} UTC";
+        // A failed try is retried by itself (a warning); one that has given up needs somebody (an error).
+        JobLog::line($conn, JobRun::current(), $result === 'dead' ? 'error' : 'warning',
+            JobRun::where($why, ['what' => $what, 'address' => (string)$d['url'],
+                'set_on' => 'the workflow\'s webhook step (Workflows); every delivery, its response and Replay on System -> Webhooks']));
+    } catch (Throwable) {
+        // the log is extra - never break a delivery
+    }
 }
 
 /**

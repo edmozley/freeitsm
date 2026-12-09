@@ -316,6 +316,33 @@ final class JobRun
     }
 
     /**
+     * A failure, said so somebody can fix it (Job logs, 9 Dec 2026 - Ed: "can it say what the
+     * server is or signpost to where it's configured?"). A provider's own words - "Failed to
+     * connect to localhost port 8092" - never say which of your connections that was, or where
+     * it is set. Every job that talks to something outside words a failure this one way:
+     *
+     *   <the error> - <what> <address> on the "<connection>" connection (<kind>). Set on <screen>.
+     *
+     * Each part is optional; what is given is joined in that order. The address keeps its path
+     * (it is how you recognise the thing) - clean() still blanks credentials and query strings.
+     *
+     * @param string $error  the error as the provider or the job gave it
+     * @param array $where  what (a calendar, a webhook, the domain...), address, connection, kind (CalDAV, LDAP...), set_on (where it is configured)
+     */
+    public static function where(string $error, array $where): string
+    {
+        $out = rtrim(trim($error), '. ');
+        $thing = trim(($where['what'] ?? '') . ' ' . ($where['address'] ?? ''));
+        if (($where['connection'] ?? '') !== '') {
+            $thing .= ($thing !== '' ? ' on the ' : 'the ') . '"' . $where['connection'] . '" connection';
+        }
+        if (($where['kind'] ?? '') !== '') $thing .= ' (' . $where['kind'] . ')';
+        if ($thing !== '') $out .= ' - ' . $thing;
+        if (($where['set_on'] ?? '') !== '') $out .= '. Set on ' . rtrim($where['set_on'], '. ');
+        return $out . '.';
+    }
+
+    /**
      * Makes a message safe to show: credentials in URLs, query strings, long hex or base64 runs
      * (tokens, keys) and "password=..." pairs are blanked, then it is cut to 500 characters.
      *

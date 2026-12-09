@@ -132,6 +132,7 @@ try {
 
             printf("%-28s checked %3d, changed %2d\n", mb_substr($name, 0, 28), $res['checked'], $res['changed']);
             $sourceOk = true; $sourceMsg = "checked {$res['checked']}, changed {$res['changed']}";
+            JobLog::line($conn, $runId, 'detail', "$name ({$connection['base_url']}): checked {$res['checked']}, changed {$res['changed']}.");
 
             // Category moves are the ones worth reporting — "In Progress" to
             // "In progress" is not news. V2 turns these into tracker.* workflow
@@ -159,7 +160,11 @@ try {
         } catch (Exception $e) {
             // One unreachable tracker must not stop the others being polled.
             $failed++;
-            $sourceOk = false; $sourceMsg = $e->getMessage();
+            $sourceOk = false;
+            // Job logs: which tracker, its address, and where it is set - not only the tracker's own words.
+            $sourceMsg = JobRun::where($e->getMessage(), ['what' => 'tracker', 'address' => (string)($connection['base_url'] ?? ''),
+                'connection' => (string)$name, 'kind' => ucfirst((string)($connection['provider'] ?? '')),
+                'set_on' => 'System -> Integrations (the connection; its tickets show the error too)']);
             printf("%-28s FAILED: %s\n", mb_substr($name, 0, 28), $e->getMessage());
             $conn->prepare("UPDATE integration_links SET last_error = ? WHERE connection_id = ?")
                  ->execute([mb_substr($e->getMessage(), 0, 500), (int)$row['id']]);

@@ -1173,3 +1173,32 @@ function dsyncGetRun(PDO $conn, int $runId): array
     $s->execute([$runId]);
     return $s->fetch(PDO::FETCH_ASSOC) ?: [];
 }
+
+/**
+ * A directory import's failure for the background job's log: the run's message, which
+ * directory and its address, and where it is set (Job logs - Ed, 9 Dec 2026: a failure
+ * must say what the server is and where it is configured). Used by the cron and by
+ * Sync now (api/system/run_directory_sync.php), so both read the same.
+ *
+ * @param array $p  the auth_providers row (display_name, protocol, ldap_host, ldap_port, carddav_url, issuer_url)
+ * @param ?string $message  the run's own message; null or '' when it gave none
+ */
+function directorySyncFailureWhere(array $p, ?string $message): string
+{
+    $protocol = (string)($p['protocol'] ?? '');
+    $entra = $protocol === 'oidc';
+    if ($protocol === 'ldap') {
+        $address = (string)($p['ldap_host'] ?? '') . (!empty($p['ldap_port']) ? ':' . (int)$p['ldap_port'] : '');
+    } elseif ($protocol === 'carddav') {
+        $address = (string)($p['carddav_url'] ?? '');
+    } else {
+        $address = (string)($p['issuer_url'] ?? '');
+    }
+    return JobRun::where(($message ?? '') !== '' ? (string)$message : 'The import failed', [
+        'what' => 'directory', 'address' => $address,
+        'connection' => (string)($p['display_name'] ?? ''),
+        'kind' => ['ldap' => 'LDAP / Active Directory', 'carddav' => 'CardDAV', 'oidc' => 'Microsoft Entra ID'][$protocol] ?? $protocol,
+        'set_on' => $entra ? 'System -> Integrations -> Microsoft 365 (directory sync), with its run history'
+                           : 'System -> Authentication (the provider; its import section has the run history)',
+    ]);
+}

@@ -28,7 +28,7 @@ if (!JobRun::lock($conn, 'vcloud_sync', $trigger)) exit(0);
 $runId = JobRun::start($conn, 'vcloud_sync', $trigger);
 $failed = 0;
 $due = $conn->query(
-    "SELECT id, name FROM vcloud_connections
+    "SELECT id, name, host FROM vcloud_connections
      WHERE is_active = 1
        AND (last_sync_datetime IS NULL
             OR last_sync_datetime <= UTC_TIMESTAMP() - INTERVAL sync_interval_minutes MINUTE)
@@ -41,12 +41,14 @@ foreach ($due as $server) {
         // 'warning' is a sync that worked with something worth reading; 'error' failed.
         $ok = ($s['status'] ?? '') !== 'error';
         if (!$ok) $failed++;
-        JobRun::source($conn, $runId, 'vcloud_sync', 'server:' . (int)$server['id'], (string)$server['name'], $ok, $s['message'] ?? null);
+        // Job logs: a failure names the server's address and where it is set.
+        JobRun::source($conn, $runId, 'vcloud_sync', 'server:' . (int)$server['id'], (string)$server['name'], $ok,
+            $ok ? ($s['message'] ?? null) : JobRun::where((string)($s['message'] ?? ''), ['what' => 'server', 'address' => (string)($server['host'] ?? ''), 'connection' => (string)$server['name'], 'kind' => 'VMware Cloud Director', 'set_on' => 'Assets -> Settings -> VMware Cloud Director servers']));
         echo date('c') . ' ' . $server['name'] . ': ' . $s['status'] . ' - ' . $s['message'] . "\n";
     } catch (Exception $e) {
         echo date('c') . ' ' . $server['name'] . ': error - ' . $e->getMessage() . "\n";
         $failed++;
-        JobRun::source($conn, $runId, 'vcloud_sync', 'server:' . (int)$server['id'], (string)$server['name'], false, $e->getMessage());
+        JobRun::source($conn, $runId, 'vcloud_sync', 'server:' . (int)$server['id'], (string)$server['name'], false, JobRun::where($e->getMessage(), ['what' => 'server', 'address' => (string)($server['host'] ?? ''), 'connection' => (string)$server['name'], 'kind' => 'VMware Cloud Director', 'set_on' => 'Assets -> Settings -> VMware Cloud Director servers']));
     }
 }
 echo date('c') . ' done, ' . count($due) . " server(s) due\n";

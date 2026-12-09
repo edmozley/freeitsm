@@ -129,7 +129,10 @@ try {
         echo "WARNING: nothing cleared. The extraction service is probably unreachable.\n";
     }
     JobRun::finish($conn, $runId, $stuck ? 'failed' : 'ok', ['waiting' => $waiting, 'processed' => $res['done'], 'still_pending' => $res['still_pending']],
-        $stuck ? 'Nothing cleared: the extraction service is probably unreachable.' : "Processed {$res['done']}, {$res['still_pending']} still pending.");
+        $stuck ? JobRun::where('Nothing cleared: the extraction service is probably unreachable', [
+                     'what' => 'extraction service', 'address' => tikaUrl($conn), 'kind' => 'Apache Tika',
+                     'set_on' => 'System -> Integrations -> Apache Tika (its Test button checks the address)'])
+               : "Processed {$res['done']}, {$res['still_pending']} still pending.");
     if ($stuck) exit(1);
 } catch (Throwable $e) {
     if (isset($conn)) JobRun::fail($conn, $runId, $e);

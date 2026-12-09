@@ -124,7 +124,8 @@ foreach ($providers as $p) {
     // that wants a human. Distinct exit codes so a cron wrapper can tell.
     if (!$preview) {
         JobRun::source($conn, $runId, 'directory_sync', 'provider:' . (int)$p['id'], (string)($p['display_name'] ?: ('provider ' . $p['id'])),
-            !in_array($run['status'] ?? '', ['failed', 'stopped'], true), $run['message'] ?? null);
+            !in_array($run['status'] ?? '', ['failed', 'stopped'], true),
+            in_array($run['status'] ?? '', ['failed', 'stopped'], true) ? directorySyncFailureWhere($p, $run['message'] ?? null) : ($run['message'] ?? null));
     }
     if (($run['status'] ?? '') === 'failed')  $exit = 1;
     if (($run['status'] ?? '') === 'stopped') $exit = 2;

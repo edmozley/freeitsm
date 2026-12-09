@@ -159,8 +159,9 @@ function calendarPullWhere(array $r): string
 function calendarPullFailure(array $r, string $who): string
 {
     if (empty($r['calendar'])) return (string)$r['error'];
-    return rtrim((string)$r['error'], '. ') . ' - ' . calendarPullWhere($r) . '. The connection is set on System -> Calendar sync; '
-        . 'the calendar ' . $who . ' chose, under their Preferences -> My work calendar.';
+    $kind = ['caldav' => 'CalDAV', 'microsoft' => 'Microsoft 365'][$r['provider'] ?? ''] ?? (string)($r['provider'] ?? '');
+    return JobRun::where((string)$r['error'], ['what' => 'calendar', 'address' => $r['calendar'], 'connection' => $r['connection'] ?? '',
+        'kind' => $kind, 'set_on' => 'System -> Calendar sync (the connection); the calendar ' . $who . ' chose, under their Preferences -> My work calendar']);
 }
 
 /** An analyst's name for the health page's source list. */
