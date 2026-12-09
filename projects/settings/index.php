@@ -50,9 +50,9 @@ $row = function (string $label, string $desc, string $control) {
     <script src="../../assets/js/i18n.js?v=4"></script>
     <?php echo Money::scriptTag(); ?>
     <script src="../../assets/js/money.js?v=1"></script>
-    <link rel="stylesheet" href="../../assets/css/theme.css?v=29">
-    <link rel="stylesheet" href="../../assets/css/inbox.css?v=97">
-    <link rel="stylesheet" href="../../assets/css/projects.css?v=57">
+    <link rel="stylesheet" href="../../assets/css/theme.css?v=30">
+    <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
+    <link rel="stylesheet" href="../../assets/css/projects.css?v=60">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
 </head>
 <body data-mobile-module="projects" data-mobile-page="settings">
@@ -354,7 +354,7 @@ $row = function (string $label, string $desc, string $control) {
 
     <script src="../../assets/js/projects.js?v=14"></script>
     <script src="../../assets/js/projects-settings.js?v=19"></script>
-    <script src="../../assets/js/projects-numbering.js?v=2"></script>
+    <script src="../../assets/js/projects-numbering.js?v=3"></script>
     <script src="../../assets/js/ai-settings.js?v=5"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>

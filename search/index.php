@@ -64,8 +64,8 @@ try {
     <title><?php echo htmlspecialchars(t('search.title') . ($q !== '' ? ': ' . $q : '')); ?></title>
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <script src="<?php echo BASE_URL; ?>assets/js/i18n.js?v=4"></script>
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/theme.css?v=29">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/inbox.css?v=97">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/theme.css?v=30">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/global-search.css?v=3">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/record-preview.css?v=1">
     <style>

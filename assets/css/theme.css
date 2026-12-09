@@ -82,6 +82,7 @@
 
     /* Lines */
     --border:      #e0e0e0;     /* default borders/dividers */
+    --btn-secondary-hover: #d0d0d0;   /* .btn-secondary on hover (its rest colour is --border) */
     --border-soft: #eeeeee;     /* faint dividers           */
 
     /* Accent (brand blue) */
@@ -252,6 +253,7 @@
 
     /* Lines */
     --border:      #343b45;
+    --btn-secondary-hover: #414954;   /* a step LIGHTER than --border in dark mode */
     --border-soft: #2b313a;
 
     /* Accent — nudged lighter so it reads on dark surfaces */

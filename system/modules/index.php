@@ -26,8 +26,8 @@ $translationNamespaces = ['common', 'system'];
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(pageTitle('system', t('system.modules.title'))); ?></title>
-    <link rel="stylesheet" href="../../assets/css/theme.css?v=29">
-    <link rel="stylesheet" href="../../assets/css/inbox.css?v=97">
+    <link rel="stylesheet" href="../../assets/css/theme.css?v=30">
+    <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
     <style>
         /* System module accent (blue-grey). --on-accent is pinned too: in dark the
            accent is a LIGHT blue-grey, so text on it must go dark, not white. */

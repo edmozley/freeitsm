@@ -50,8 +50,8 @@ $translationNamespaces = ['common', 'forms'];
     <?php echo Tz::scriptTag(); ?>
     <script src="../../assets/js/tz.js?v=5"></script>
     <script src="../../assets/js/ai-settings.js?v=5"></script>
-    <link rel="stylesheet" href="../../assets/css/theme.css?v=29">
-    <link rel="stylesheet" href="../../assets/css/inbox.css?v=97">
+    <link rel="stylesheet" href="../../assets/css/theme.css?v=30">
+    <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../../assets/css/forms-approval-steps.css?v=2">
     <script src="../../assets/js/forms-approval-steps.js?v=5"></script>
     <link rel="stylesheet" href="../../assets/css/forms-access-services.css?v=2">

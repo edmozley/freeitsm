@@ -39,8 +39,8 @@ $translationNamespaces = ['common', 'forms'];
     <script src="<?php echo BASE_URL; ?>assets/js/i18n.js?v=4"></script>
     <?php echo Tz::scriptTag(); ?>
     <script src="<?php echo BASE_URL; ?>assets/js/tz.js?v=5"></script>
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/theme.css?v=29">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/inbox.css?v=97">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/theme.css?v=30">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/forms.css?v=<?= time() ?>">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/forms-approval-steps.css?v=2">
     <script src="<?php echo BASE_URL; ?>assets/js/forms-approval-steps.js?v=5"></script>

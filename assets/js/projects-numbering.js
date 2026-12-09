@@ -81,7 +81,9 @@
             else if (p.t === 'list') inner = '<span class="prj-pn-name">' + esc((listById(p.id) || {}).name || '?') + '</span>';
             else if (p.t === 'year') inner = '<span class="prj-pn-name">' + esc(T('numbering.part_year')) + '</span>';
             else inner = '<span class="prj-pn-name">' + esc(T('numbering.part_seq')) + '</span> <input type="number" min="1" max="8" class="prj-pn-digits" data-pn-i="' + i + '" value="' + esc(p.digits || 4) + '" aria-label="' + esc(T('numbering.digits')) + '"> <span class="prj-muted">' + esc(T('numbering.digits')) + '</span>';
-            return '<span class="prj-pn-part prj-pn-' + esc(p.t) + '">'
+            // TRAP: the chip's kind class is prj-pn-kind-*, never prj-pn-<kind> - "prj-pn-text" is the text
+            // box's own class, and a chip wearing it took the box's 90px width and the box spilled out.
+            return '<span class="prj-pn-part prj-pn-kind-' + esc(p.t) + '">'
                 + '<button type="button" class="prj-pn-move" data-pn-move="' + i + ':-1" title="' + esc(T('numbering.move_left')) + '" aria-label="' + esc(T('numbering.move_left')) + '"' + (i === 0 ? ' disabled' : '') + '>&lsaquo;</button>'
                 + inner
                 + '<button type="button" class="prj-pn-move" data-pn-move="' + i + ':1" title="' + esc(T('numbering.move_right')) + '" aria-label="' + esc(T('numbering.move_right')) + '"' + (i === parts.length - 1 ? ' disabled' : '') + '>&rsaquo;</button>'
@@ -189,7 +191,7 @@
             const t = b.dataset.pnAdd;
             parts.push(t === 'text' ? { t: 'text', v: '' } : t === 'seq' ? { t: 'seq', digits: 4 } : { t: t });
             drawParts();
-            if (t === 'text') { const ins = document.querySelectorAll('.prj-pn-text'); if (ins.length) ins[ins.length - 1].focus(); }
+            if (t === 'text') { const ins = document.querySelectorAll('input.prj-pn-text'); if (ins.length) ins[ins.length - 1].focus(); }
         }));
         $('pnAddList').addEventListener('change', () => {
             const id = Number($('pnAddList').value);

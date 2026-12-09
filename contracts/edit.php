@@ -32,8 +32,8 @@ $contract_id = $_GET['id'] ?? null;
     <script src="../assets/js/i18n.js?v=4"></script>
     <?php echo Money::scriptTag(); ?>
     <script src="../assets/js/money.js?v=1"></script>
-    <link rel="stylesheet" href="../assets/css/theme.css?v=29">
-    <link rel="stylesheet" href="../assets/css/inbox.css?v=97">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=30">
+    <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <script src="../assets/js/tinymce/tinymce.min.js?v=8.10.2"></script>
     <style>
         /* Full-screen layout with sidebar - matches contracts dashboard */

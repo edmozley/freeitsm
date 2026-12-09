@@ -60,8 +60,8 @@ $e = function (string $k, array $p = []): string { return htmlspecialchars(t('sy
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(pageTitle('system', t('system.sso.maint_page_title'))); ?></title>
-    <link rel="stylesheet" href="<?php echo $path_prefix; ?>assets/css/theme.css?v=29">
-    <link rel="stylesheet" href="<?php echo $path_prefix; ?>assets/css/inbox.css?v=97">
+    <link rel="stylesheet" href="<?php echo $path_prefix; ?>assets/css/theme.css?v=30">
+    <link rel="stylesheet" href="<?php echo $path_prefix; ?>assets/css/inbox.css?v=98">
     <style>
         /* System module accent (blue-grey), as on Orphaned tickets. */
         .dmp-back { display: inline-flex; align-items: center; gap: 6px; font-size: var(--font-size-md, 13px); color: var(--sys-accent, #546e7a); text-decoration: none; margin: 0 0 12px; }

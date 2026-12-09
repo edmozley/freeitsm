@@ -32,8 +32,8 @@ if (!isset($_SESSION['analyst_id'])) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(pageTitle('system', 'Orphaned tickets')); ?></title>
-    <link rel="stylesheet" href="<?php echo $path_prefix; ?>assets/css/theme.css?v=29">
-    <link rel="stylesheet" href="<?php echo $path_prefix; ?>assets/css/inbox.css?v=97">
+    <link rel="stylesheet" href="<?php echo $path_prefix; ?>assets/css/theme.css?v=30">
+    <link rel="stylesheet" href="<?php echo $path_prefix; ?>assets/css/inbox.css?v=98">
     <style>
         /* System module accent (blue-grey) — shared primitives pick this up. */
         body {

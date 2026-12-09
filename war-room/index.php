@@ -101,8 +101,8 @@ foreach ($channels as $ch) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(pageTitle('war-room')); ?></title>
-    <link rel="stylesheet" href="../assets/css/theme.css?v=29">
-    <link rel="stylesheet" href="../assets/css/inbox.css?v=97">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=30">
+    <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../assets/css/war-room.css?v=15">
     <link rel="stylesheet" href="../assets/css/float-window.css?v=3"><!-- the shared file viewer (5.9.0) -->
     <link rel="stylesheet" href="../assets/css/files-picker.css?v=1">

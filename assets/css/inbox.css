@@ -2415,7 +2415,8 @@ body .tox-tinymce-aux {
 }
 
 .btn-secondary:hover {
-    background: #d0d0d0;
+    /* A theme token, not a fixed grey: #d0d0d0 lit every secondary button up in dark mode. */
+    background: var(--btn-secondary-hover, #d0d0d0);
 }
 
 /* Reply Cleanup AI button — subtle violet so it reads as "AI assist" */

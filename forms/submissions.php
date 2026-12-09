@@ -55,8 +55,8 @@ if (empty($_GET['id']) && !empty($_GET['sub'])) {
          implementation of what a record looks like, so the two pages cannot
          disagree the first time a field type changes. -->
     <script src="../assets/js/form-pdf.js?v=5"></script>
-    <link rel="stylesheet" href="../assets/css/theme.css?v=29">
-    <link rel="stylesheet" href="../assets/css/inbox.css?v=97">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=30">
+    <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <!-- The detail panel draws a table QUESTION as a real table, and .form-table
          lives in the shared sheet. Without this the markup is right and the
          table renders unstyled - borderless rows running into each other. -->

@@ -40,8 +40,8 @@ foreach (getMaintenanceTools() as $tool) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(pageTitle('system', t('system.maintenance.heading'))); ?></title>
-    <link rel="stylesheet" href="<?php echo $path_prefix; ?>assets/css/theme.css?v=29">
-    <link rel="stylesheet" href="<?php echo $path_prefix; ?>assets/css/inbox.css?v=97">
+    <link rel="stylesheet" href="<?php echo $path_prefix; ?>assets/css/theme.css?v=30">
+    <link rel="stylesheet" href="<?php echo $path_prefix; ?>assets/css/inbox.css?v=98">
     <style>
         body {
             /* System's dark accent is a LIGHT colour, so --on-accent is pinned too
