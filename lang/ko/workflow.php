@@ -344,6 +344,7 @@ return [
         'actions_row7_args' => 'title, description, status_id, priority_id, assignee_id, ticket_id',
         'actions_row8_does' => '새 티켓을 만듭니다. <em>"입사자 양식 &rarr; IT + 인사 + 시설 티켓"</em>처럼 여러 곳으로 나누는 워크플로에 유용합니다. 이벤트에 <strong>양식 제출</strong>이 포함되어 있으면 티켓이 자동으로 올바르게 만들어집니다. 요청자는 실제 계정과 연결되고, 회사는 그 계정에서 가져오며, 본문을 비워 두면 제출된 답변이 표로 정리됩니다. 여기에서 설정한 값이 항상 우선하며, 양식은 비워 둔 항목만 채웁니다. 티켓의 <strong>소유자</strong>는 담당자와 함께 설정되고, 티켓에는 <strong>메일함</strong>이 지정됩니다. 선택한 메일함이 사용되며, 없으면 규칙을 발생시킨 티켓의 메일함이 사용되므로 티켓에 대한 회신을 이메일로 보낼 수 있습니다.',
         'actions_row8_args' => 'subject, body, priority_id, department_id, type_id, assigned_analyst_id, mailbox_id, from_email, from_name',
+        'actions_child_ticket' => '<strong>이 티켓의 하위 티켓.</strong> 티켓 만들기에서 <em>Link it to this ticket as a child</em>을(를) 선택하면 새 티켓이 워크플로를 실행한 티켓의 하위 티켓으로 연결됩니다 - 티켓의 <strong>티켓 연결</strong>과 같은 연결이므로 두 티켓 모두 연결된 티켓 아래에 표시되고 각 기록에 워크플로가 만들었다고 남습니다. 뒤에 티켓이 없는 워크플로(양식, 프로젝트)도 티켓을 만들지만 연결하지 않으며, 실행 로그에 그 이유가 남습니다.',
         'actions_row9_does' => '외부 URL로 메시지를 POST합니다. Slack, Teams, Discord, PagerDuty, Zapier/Make 등 수신 웹훅을 받는 모든 시스템으로 이벤트를 보낼 수 있습니다. 채팅 프리셋을 고르거나, 전체 레코드(REST API와 같은 JSON 형식의 전체 객체)를 보내거나, 직접 JSON 본문을 템플릿으로 작성할 수 있습니다. 선택 사항인 HMAC 서명 비밀 키를 지원하며, 저장하기 전에 엔드포인트의 실제 응답을 보여 주는 테스트 전송 버튼이 있습니다.',
         'actions_row9_args' => 'preset, url, message (프리셋), body (사용자 지정 JSON), secret (선택 사항)',
         'actions_row10_does' => '티켓을 팀의 대기열에 넣습니다. 티켓이 할당된 사람은 그대로 유지됩니다.',
