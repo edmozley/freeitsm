@@ -73,6 +73,11 @@ function calendarSyncPullForAnalyst(PDO $conn, int $analystId): array
 
     $connection = calendarSyncConnectionFor($conn, $enrolment);
     if (!$connection) return $report;
+    // Which connection and calendar, for the job's log (Job logs): a failure that says only
+    // "Failed to connect to localhost port 8092" sends the reader hunting for where 8092 is set.
+    $report['connection'] = (string)($connection['name'] ?? '');
+    $report['provider'] = (string)($connection['provider'] ?? '');
+    $report['calendar'] = (string)($enrolment['calendar_address'] ?? '');
 
     try {
         $provider = calendarSyncProviderFor($connection, $enrolment);

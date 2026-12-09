@@ -114,10 +114,18 @@ try {
             : "{$r['moved']} moved, {$r['unscheduled']} unscheduled, {$r['skipped']} ignored";
         if ($r['error']) $line .= ' — ' . $r['error'];
         echo $line . "\n";
+        $who = calendarPullAnalystName($conn, (int)$r['analyst_id']);
+        // Job logs, Detail: which calendar each pull read, and what it did.
+        if (!empty($r['calendar'])) {
+            JobLog::line($conn, $runId, 'detail', $who . ': ' . calendarPullWhere($r) . ' - '
+                . ($r['error'] ? 'failed' : ($r['baseline'] ? 'baseline taken' : "{$r['moved']} moved, {$r['unscheduled']} unscheduled, {$r['skipped']} ignored")) . '.');
+        }
         // Each analyst's calendar is a source, so "every pull is failing" is FAILING
         // on the health page rather than looking the same as "never run" (#182).
+        // A failure says WHICH calendar and connection, and where each is set - the provider's
+        // own words ("Failed to connect to localhost port 8092") never say where 8092 came from.
         JobRun::source($conn, $runId, 'calendar_sync_pull', 'analyst:' . (int)$r['analyst_id'],
-            calendarPullAnalystName($conn, (int)$r['analyst_id']), empty($r['error']), $r['error'] ?: null);
+            $who, empty($r['error']), $r['error'] ? calendarPullFailure($r, $who) : null);
     }
     $bad = count(array_filter($reports, fn($r) => !empty($r['error'])));
     JobRun::finish($conn, $runId, null, ['calendars' => count($reports), 'failed' => $bad],
@@ -127,6 +135,32 @@ try {
     if (isset($conn)) JobRun::fail($conn, $runId, $e);
     echo "Calendar pull failed: " . $e->getMessage() . "\n";
     exit(1);
+}
+
+/**
+ * Which calendar a pull read, in words: the address, then the connection and its kind.
+ *
+ * @param array $r  one report from calendarSyncPullForAnalyst() (calendar, connection, provider)
+ */
+function calendarPullWhere(array $r): string
+{
+    $kind = ['caldav' => 'CalDAV', 'microsoft' => 'Microsoft 365'][$r['provider'] ?? ''] ?? (string)($r['provider'] ?? '');
+    return 'calendar ' . $r['calendar'] . ' on the "' . ($r['connection'] ?? '') . '" connection' . ($kind !== '' ? " ($kind)" : '');
+}
+
+/**
+ * A failed pull, with where to look: the provider's error, which calendar on which
+ * connection, and the two places they are set - the connection (its server) on
+ * System -> Calendar sync, the calendar on the analyst's own Preferences.
+ *
+ * @param array $r  one report from calendarSyncPullForAnalyst()
+ * @param string $who  the analyst's name
+ */
+function calendarPullFailure(array $r, string $who): string
+{
+    if (empty($r['calendar'])) return (string)$r['error'];
+    return rtrim((string)$r['error'], '. ') . ' - ' . calendarPullWhere($r) . '. The connection is set on System -> Calendar sync; '
+        . 'the calendar ' . $who . ' chose, under their Preferences -> My work calendar.';
 }
 
 /** An analyst's name for the health page's source list. */
