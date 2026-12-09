@@ -47,7 +47,7 @@ function apiCatalogueRef(int $id): ?array {
         $all = [];
         try {
             foreach (connectToDatabase()->query("SELECT id, code, name FROM catalogue_accounts") as $c) $all[(int)$c['id']] = ['id' => (int)$c['id'], 'code' => $c['code'], 'name' => $c['name']];
-        } catch (Throwable) { /* before Database Verification */ }
+        } catch (Throwable $e) { /* before Database Verification */ }
     }
     return $all[$id] ?? null;
 }
