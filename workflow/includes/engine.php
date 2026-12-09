@@ -1950,6 +1950,8 @@ class WorkflowEngine
                     'requester_question'  => ['type' => 'lookup', 'label' => 'Requester is the person picked in', 'lookup' => 'form_person_question', 'forms_only' => true],
                     'from_email'          => ['type' => 'text', 'label' => 'Requester email', 'default' => '{{ticket.requester_email}}', 'supports_vars' => true],
                     'from_name'           => ['type' => 'text', 'label' => 'Requester name', 'supports_vars' => true],
+                    // Discussion #304: the ordinary ticket link, made by the workflow.
+                    'as_child'            => ['type' => 'bool', 'label' => 'Link it to this ticket as a child (the ticket that ran this workflow)', 'default' => false],
                 ],
             ],
             // Projects intake (3.3.0) - includes/projects/intake.php. A form's
@@ -4616,7 +4618,38 @@ class WorkflowEngine
      * @param array $payload  the run's payload; a submission.id sends the job down the form-to-ticket path
      * @writes tickets, emails, ticket_audit, users - a requester row for a new email address
      */
+    /**
+     * "Create a ticket" - and, when its tick says so, link the new ticket as a CHILD of the
+     * ticket that ran the workflow (discussion #304). The link is the ordinary ticket-to-ticket
+     * link (includes/ticket_links.php, the same as Link ticket on a ticket), so it shows in both
+     * tickets' Linked tickets with nothing new to learn. A run with no ticket behind it (a form
+     * submission, a project) has nothing to be a child of: the ticket is raised and the result
+     * says why it was not linked. A link that fails fails the run, with the reason - never silent.
+     *
+     * @param array $args  the action's saved args (create_ticket's, plus as_child)
+     * @param array $payload  the run's payload; ticket.id is the ticket that ran the workflow
+     */
     private static function action_create_ticket(array $args, array $payload): array
+    {
+        $result = self::createTicketForRun($args, $payload);
+        if (!self::argBool($args, 'as_child', $payload, false)) return $result;
+        $parentId = (int)(self::dotGet($payload, 'ticket.id') ?? ($payload['ticket_id'] ?? 0));
+        $childId  = (int)($result['ticket_id'] ?? 0);
+        if ($parentId <= 0) return $result + ['child_of' => null, 'child_of_note' => 'No ticket ran this workflow, so the new ticket has no parent.'];
+        if ($childId <= 0 || $childId === $parentId) return $result;
+        require_once dirname(__DIR__, 2) . '/includes/ticket_links.php';
+        $conn = connectToDatabase();
+        // As the system: a workflow has no analyst whose access to check. Every other rule of a
+        // link stands - same company, one parent, no loops (ticketLinkCreate()).
+        $link = ticketLinkCreate($conn, 0, $childId, $parentId, 'child_of', true);
+        if (empty($link['success'])) {
+            throw new Exception('Ticket ' . ($result['ticket_number'] ?? $childId) . ' was raised, but it could not be linked as a child: ' . ($link['error'] ?? 'unknown reason'));
+        }
+        return $result + ['child_of' => $parentId];
+    }
+
+    /** "Create a ticket" itself - the ticket, before any child link (action_create_ticket()). */
+    private static function createTicketForRun(array $args, array $payload): array
     {
         $subject            = self::argString($args, 'subject', $payload);
         $body               = self::argString($args, 'body',    $payload);

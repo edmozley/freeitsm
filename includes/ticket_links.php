@@ -98,7 +98,7 @@ function ticketLinkNum(PDO $conn, int $id): string
  * @param string $newVal  what to record, e.g. 'Parent of ' and the other ticket's number; cut to 500 characters
  * @writes ticket_audit - the link or unlink shows in the ticket's history
  */
-function ticketLinkAudit(PDO $conn, int $ticketId, int $analystId, string $field, string $newVal): void
+function ticketLinkAudit(PDO $conn, int $ticketId, ?int $analystId, string $field, string $newVal): void
 {
     $conn->prepare(
         "INSERT INTO ticket_audit (ticket_id, analyst_id, field_name, old_value, new_value, created_datetime)
@@ -113,8 +113,11 @@ function ticketLinkAudit(PDO $conn, int $ticketId, int $analystId, string $field
  * @param int $sourceId  the ticket the link is made from (the one being looked at)
  * @param int $targetId  the other ticket; must be visible to the analyst and in the same company
  * @param string $uiRelation  'related', 'duplicate_of', 'parent_of' or 'child_of', from $sourceId's point of view
+ * @param bool $asSystem  a workflow making the link (discussion #304): no analyst, so no access check and
+ *   the link and its history carry no analyst. TRAP: only ever true from the workflow engine, whose own
+ *   company rules already hold the tickets to the run's company - never from a request.
  */
-function ticketLinkCreate(PDO $conn, int $analystId, int $sourceId, int $targetId, string $uiRelation): array
+function ticketLinkCreate(PDO $conn, int $analystId, int $sourceId, int $targetId, string $uiRelation, bool $asSystem = false): array
 {
     if ($sourceId <= 0 || $targetId <= 0) {
         return ['success' => false, 'error' => 'Both tickets are required.'];
@@ -134,7 +137,7 @@ function ticketLinkCreate(PDO $conn, int $analystId, int $sourceId, int $targetI
     if ($swap) { $s = $targetId; $t = $sourceId; }
 
     // The actor must be able to see BOTH tickets.
-    if (!analystCanAccessTicket($conn, $analystId, $sourceId) || !analystCanAccessTicket($conn, $analystId, $targetId)) {
+    if (!$asSystem && (!analystCanAccessTicket($conn, $analystId, $sourceId) || !analystCanAccessTicket($conn, $analystId, $targetId))) {
         return ['success' => false, 'error' => 'Ticket not found.'];
     }
     $a = ticketLinkLoad($conn, $sourceId);
@@ -201,14 +204,15 @@ function ticketLinkCreate(PDO $conn, int $analystId, int $sourceId, int $targetI
     $conn->prepare(
         "INSERT INTO ticket_links (source_ticket_id, target_ticket_id, relation_type, created_by_id, created_datetime)
          VALUES (?, ?, ?, ?, UTC_TIMESTAMP())"
-    )->execute([$s, $t, $type->value, $analystId]);
+    )->execute([$s, $t, $type->value, $asSystem ? null : $analystId]);
 
     // Audit both tickets, each from its own perspective.
     $sNum = ticketLinkNum($conn, $s);
     $tNum = ticketLinkNum($conn, $t);
     [$sourceLine, $targetLine] = $type->auditLines($sNum, $tNum);
-    ticketLinkAudit($conn, $s, $analystId, 'Linked ticket', $sourceLine);
-    ticketLinkAudit($conn, $t, $analystId, 'Linked ticket', $targetLine);
+    $by = $asSystem ? null : $analystId;
+    ticketLinkAudit($conn, $s, $by, 'Linked ticket', $sourceLine);
+    ticketLinkAudit($conn, $t, $by, 'Linked ticket', $targetLine);
 
     return ['success' => true];
 }
