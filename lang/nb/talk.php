@@ -99,6 +99,7 @@ return [
         'training_due' => 'opplæring med frist',
         'find_file' => 'Filer',
         'search_wiki' => 'utviklerwikien',
+        'job_run' => 'kjøringer av bakgrunnsjobber',
         'find_diagram' => 'diagrammer',
     ],
 ];

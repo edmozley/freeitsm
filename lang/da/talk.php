@@ -99,6 +99,7 @@ return [
         'training_due' => 'uddannelse med forfald',
         'find_file' => 'Filer',
         'search_wiki' => 'den tekniske wiki',
+        'job_run' => 'kørsler af baggrundsjob',
         'find_diagram' => 'diagrammer',
     ],
 ];

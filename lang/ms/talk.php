@@ -99,6 +99,7 @@ return [
         'training_due' => 'latihan yang perlu disiapkan',
         'find_file' => 'Fail',
         'search_wiki' => 'wiki kejuruteraan',
+        'job_run' => 'larian kerja latar belakang',
         'find_diagram' => 'rajah',
     ],
 ];

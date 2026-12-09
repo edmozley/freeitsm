@@ -514,6 +514,23 @@ function mcpTools(): array
             ], 'required' => ['request']],
             'module' => 'forms', 'company_safe' => false, 'analyst_scoped' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolRequestStatus',
         ],
+        // Job logs, point 4 (Job-Logs-Design, 9 Dec 2026): one background job run, digested in
+        // code (includes/job_run_digest.php) - exact counts, errors grouped, the last lines -
+        // for the AI to explain. The same digest Ask AI on the log viewer starts from.
+        // 'sensitive': logs name servers, directories, accounts and devices, so it starts OFF
+        // for Talk and Warbot until an administrator ticks it on System -> AI tools.
+        // company_safe false: a run spans every company (who may see job health must reach them all).
+        'job_run' => [
+            'description' => 'One background job run (a directory sync, a mailbox check, an asset collector...), worked out from its log: the outcome, which sources failed and why, '
+                           . 'the failed items, exact counts of log lines per level, every distinct error and warning with how often and when, the last lines, and the job\'s recent runs. '
+                           . 'Use it for "why did the directory sync fail", "what went wrong in run 812", "did the run before this one fail the same way". The counts are exact - quote them, never estimate.',
+            'schema' => ['type' => 'object', 'properties' => [
+                'run'    => ['type' => 'integer', 'description' => 'The run number (#812).'],
+                'job'    => ['type' => 'string', 'description' => 'Instead of a run: the job, by its key (directory_sync) or words from its name - gives its latest run.'],
+                'before' => ['type' => 'integer', 'description' => 'Give the run of the same job that came before this run number.'],
+            ], 'required' => []],
+            'module' => 'reporting', 'company_safe' => false, 'capability' => 'reporting.job_health', 'sensitive' => true, 'handler' => 'mcpToolJobRun',
+        ],
     ];
     // Every tool knows its own name and says whether it is sensitive (System -> AI -> Tools).
     foreach ($tools as $n => &$def) { $def['name'] = $n; $def['sensitive'] = $def['sensitive'] ?? false; }
@@ -574,6 +591,13 @@ function mcpToolAllowed(PDO $conn, array $apiKey, array $t): bool
     // carry 'door' and follow System -> AI -> Tools - sensitive tools start off there. An MCP
     // key follows its own ticks: a tool with a key_tick needs that tick under mcp.
     $door = $apiKey['door'] ?? 'mcp';
+    // Ask AI on a job run (includes/job_ask.php) is a FIXED door: it offers exactly the tools
+    // it names (job_run, search_knowledge, read_article), the person pressed Ask on that one
+    // run, and its AI is Reporting AI, set up by an administrator for this. Everything above
+    // (module, capability, companies) still applies; the Talk/Warbot ticks do not.
+    // TRAP: the three names below ARE the door - adding a tool here hands it to Ask AI without
+    // the System -> AI tools tick, so only ever add a read tool about job runs or Knowledge.
+    if ($door === 'job_ask') return in_array((string)($t['name'] ?? ''), ['job_run', 'search_knowledge', 'read_article'], true);
     if ($door === 'mcp') {
         if (!empty($t['key_tick']) && !in_array($t['key_tick'], (array)($apiKey['permissions']['mcp'] ?? []), true)) return false;
     } else {
@@ -2218,4 +2242,50 @@ function mcpToolRequestStatus(PDO $conn, array $args, int $analystId, array $api
     }
     if (!empty($it['ticket_number'])) $out[] = 'It raised ticket ' . $it['ticket_number'] . '.';
     return implode("\n", $out);
+}
+
+/* ══════════════════════════════════════════════════════════════════════════
+   BACKGROUND JOBS - Job logs, point 4 (Job-Logs-Design, 9 Dec 2026)
+   ══════════════════════════════════════════════════════════════════════════ */
+
+/**
+ * job_run: one run, digested in code (includes/job_run_digest.php) and fenced as outsider
+ * text. By run number; by job (its latest run); or the run of the same job before a number.
+ * Who may see job health is checked again here - the capability on the tool is the first
+ * check, jobHealthMayView() (administrator, or the permission AND every company) the rule.
+ *
+ * @param array $args  run, job, before - untrusted
+ */
+function mcpToolJobRun(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../job_run_digest.php';
+    if (!jobHealthMayView($conn, $analystId)) return 'You may not see background job health.';
+    $run = (int)($args['run'] ?? 0);
+    $before = (int)($args['before'] ?? 0);
+    $job = trim((string)($args['job'] ?? ''));
+
+    if ($before > 0) {
+        $st = $conn->prepare("SELECT p.id FROM job_runs r JOIN job_runs p ON p.job_key = r.job_key AND p.id < r.id WHERE r.id = ? ORDER BY p.id DESC LIMIT 1");
+        $st->execute([$before]);
+        $run = (int)$st->fetchColumn();
+        if (!$run) return "Run #$before has no earlier run of the same job (or there is no run #$before).";
+    } elseif ($run <= 0 && $job !== '') {
+        $key = null;
+        $all = jobRegistryAll($conn);
+        if (isset($all[$job])) $key = $job;
+        else {
+            foreach ($all as $k => $def) {
+                if (mb_stripos(jobHealthName($def), $job) !== false || stripos($k, str_replace(' ', '_', $job)) !== false) { $key = $k; break; }
+            }
+        }
+        if ($key === null) return "No background job is called \"$job\". Jobs: " . implode(', ', array_map(fn($k, $d) => jobHealthName($d) . " ($k)", array_keys($all), $all)) . '.';
+        $st = $conn->prepare("SELECT id FROM job_runs WHERE job_key = ? ORDER BY id DESC LIMIT 1");
+        $st->execute([$key]);
+        $run = (int)$st->fetchColumn();
+        if (!$run) return 'That job has no runs recorded yet.';
+    }
+    if ($run <= 0) return 'Which run? Give its number, or the job.';
+    $d = jobRunDigest($conn, $run);
+    if (!$d) return "There is no run #$run.";
+    return jobRunDigestForAi($d);
 }

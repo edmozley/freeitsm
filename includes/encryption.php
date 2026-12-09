@@ -59,6 +59,7 @@ define('ENCRYPTED_SETTING_KEYS', [
     'warroom_ai_api_key',
     'projects_ai_api_key',
     'voice_ai_api_key',   // Talk (voice assistant stage 2)
+    'reporting_ai_api_key',   // Ask AI about a job run
     'zabbix_token',   // the secret Zabbix sends; shown to administrators to paste into Zabbix, so not masked
     'threecx_token',  // the secret 3CX sends; carried in the template an administrator downloads, so not masked
 ]);
@@ -88,6 +89,7 @@ define('MASKED_SETTING_KEYS', [
     'warroom_ai_api_key',
     'projects_ai_api_key',
     'voice_ai_api_key',
+    'reporting_ai_api_key',
     'files_s3_secret',
 ]);
 

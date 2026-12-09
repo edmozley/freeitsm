@@ -114,6 +114,18 @@ return [
         'check'    => ['setting', 'job_log_keep_days', 'nonempty'],
     ],
     [
+        'id'       => 'reporting.job_ask',
+        'module'   => 'reporting',
+        'tier'     => 'extra',
+        'category' => 'ai',
+        'title'    => 'Ask AI about a job run',
+        'what'     => 'Problems on a run\'s log lists every distinct error, counted from the log; Ask sends a summary to Reporting AI, which says what went wrong and what to do - using your own Knowledge articles, which Write starts for you from an error.',
+        'why'      => 'A log of 40,000 lines is three problems. The counting is done exactly in code, and the AI explains the problems with what your team already wrote down - "every Sunday at 02:00 that one is the backup window".',
+        'done'     => 'Reporting AI has been set up (Reporting -> Settings -> Ask AI about a run).',
+        'link'     => 'reporting/settings/',
+        'check'    => ['setting', 'reporting_ai_provider', 'nonempty'],
+    ],
+    [
         'id'       => 'reporting.job_health_tuned',
         'module'   => 'reporting',
         'tier'     => 'extra',

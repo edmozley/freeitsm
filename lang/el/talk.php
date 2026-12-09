@@ -99,6 +99,7 @@ return [
         'training_due' => 'εκπαιδεύσεις που λήγουν',
         'find_file' => 'Αρχεία',
         'search_wiki' => 'το Engineering wiki',
+        'job_run' => 'εκτελέσεις διεργασιών παρασκηνίου',
         'find_diagram' => 'διαγράμματα',
     ],
 ];

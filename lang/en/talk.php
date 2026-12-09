@@ -93,6 +93,7 @@ return [
         'training_due'     => 'training due',
         'find_file'        => 'Files',
         'search_wiki'      => 'the Engineering wiki',
+        'job_run'          => 'background job runs',
         'find_diagram'     => 'diagrams',
     ],
 ];

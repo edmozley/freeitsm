@@ -99,6 +99,7 @@ return [
         'training_due' => 'szkolenia z terminem',
         'find_file' => 'Pliki',
         'search_wiki' => 'wiki inżynierskie',
+        'job_run' => 'uruchomienia zadań w tle',
         'find_diagram' => 'diagramy',
     ],
 ];

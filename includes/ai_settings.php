@@ -95,6 +95,15 @@ function aiSettingsRegistry(): array
             'default_provider'=> 'anthropic',
             'default_model'   => 'claude-sonnet-4-6',
         ],
+        // Ask AI about a background job run (Job-Logs-Design, point 4 - 9 Dec 2026): Reporting ->
+        // Logs -> a run's log -> Problems -> Ask. Its own key, so its cost shows on its own. Sonnet:
+        // it reads a digest, searches Knowledge and has to tell a cause from a guess.
+        // includes/job_ask.php. Set up on Reporting -> Settings (administrators).
+        'reporting_ai' => [
+            'label'           => 'Reporting AI',
+            'default_provider'=> 'anthropic',
+            'default_model'   => 'claude-sonnet-4-6',
+        ],
         // The help assistant's written answers (wiki Help-Assistant-Design, step 5) - its own
         // chat AI and key, so its cost shows on its own. A small, fast model is plenty: it
         // only rewrites a few help sections into a short answer. includes/help_ask.php.

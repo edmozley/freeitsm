@@ -13,6 +13,9 @@
  * Who: whoever may change what background jobs do - jobHealthMayConfigure(), the same
  * gate api/reporting/job_health.php applies to every save. Stage 2 of Job-Logs-Design
  * (log retention) will add its section here.
+ *
+ * Ask AI (Job-Logs-Design, point 4): the Reporting AI panel - the provider, model and key Ask AI
+ * on a job run uses - for whoever may manage that key (administrators).
  */
 session_start();
 require_once '../../config.php';
@@ -25,6 +28,11 @@ Tz::init();
 requireModuleAccess('reporting');
 require_once '../../includes/job_health.php';
 $maySet = jobHealthMayConfigure(connectToDatabase(), (int)$_SESSION['analyst_id']);
+// Ask AI about a run (Job-Logs-Design, point 4): Reporting AI's provider, model and key. The key
+// spends money and no manifest tab owns it, so analystCanManageAiNamespace() allows administrators only.
+require_once '../../includes/settings_keys.php';
+require_once '../../includes/ai_settings_panel.php';
+$mayAi = analystCanManageAiNamespace(connectToDatabase(), (int)$_SESSION['analyst_id'], 'reporting_ai');
 
 $current_page = 'settings';
 $path_prefix = '../../';
@@ -80,9 +88,9 @@ $e = fn(string $k, array $p = []) => htmlspecialchars(t($k, $p));
     <?php include '../includes/header.php'; ?>
     <div class="container">
         <h1><?php echo $e('reporting.settings.heading'); ?></h1>
-        <?php if (!$maySet): ?>
+        <?php if (!$maySet && !$mayAi): ?>
         <div class="rs-section"><p><?php echo $e('reporting.settings.none'); ?></p></div>
-        <?php else: ?>
+        <?php elseif ($maySet): ?>
         <div class="rs-section" id="rsJobs">
             <h2><?php echo $e('reporting.jobs.tab'); ?></h2>
             <p><?php echo $e('reporting.settings.jobs_intro'); ?></p>
@@ -95,6 +103,14 @@ $e = fn(string $k, array $p = []) => htmlspecialchars(t($k, $p));
             <h2><?php echo $e('reporting.logging.heading'); ?></h2>
             <p><?php echo $e('reporting.logging.intro'); ?></p>
             <div id="rsLog"><?php echo $e('reporting.logs.loading'); ?></div>
+        </div>
+        <?php endif; ?>
+        <?php if ($mayAi): ?>
+        <div class="rs-section" id="rsAi">
+            <h2><?php echo $e('reporting.ask.settings_heading'); ?></h2>
+            <p><?php echo $e('reporting.ask.settings_intro'); ?></p>
+            <p><?php echo $e('reporting.ask.settings_privacy'); ?></p>
+            <?php renderAiSettingsPanel('reporting_ai'); ?>
         </div>
         <?php endif; ?>
     </div>
@@ -198,6 +214,7 @@ $e = fn(string $k, array $p = []) => htmlspecialchars(t($k, $p));
         loadLogging();
     </script>
     <?php endif; ?>
+    <?php if ($mayAi): ?><script src="../../assets/js/ai-settings.js?v=5"></script><?php endif; ?>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

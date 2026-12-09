@@ -57,7 +57,7 @@ document.addEventListener('DOMContentLoaded', function() {
     // GH #480: open at Start if this analyst chose it - not when a link names an article or folder.
     (async () => {
         const p = new URLSearchParams(window.location.search);
-        if (p.get('article') || p.get('id') || p.get('folder') || p.get('askai')) return;
+        if (p.get('article') || p.get('id') || p.get('folder') || p.get('askai') || p.get('draft')) return;
         if (await kbGetOpenAt() === 'start') kbShowStart();
     })();
     initTinyMCE();
@@ -77,7 +77,38 @@ document.addEventListener('DOMContentLoaded', function() {
         history.replaceState(null, '', url.pathname + (qs ? '?' + qs : ''));
         openAiChat();
     }
+    if (urlParams.get('draft') === '1') kbOpenDraft();
 });
+
+/**
+ * ?draft=1 - a new article drafted on another screen (the job log viewer's Write button,
+ * Job-Logs-Design point 4). The draft comes through this browser's localStorage, never the
+ * URL, so log text stays off the address bar and out of server logs. Read once and removed;
+ * one older than five minutes is ignored (a stale draft must not surprise a later visit).
+ * The content goes into the editor like typed text - saving sanitises it as always.
+ */
+function kbOpenDraft() {
+    const url = new URL(window.location.href);
+    url.searchParams.delete('draft');
+    const qs = url.searchParams.toString();
+    history.replaceState(null, '', url.pathname + (qs ? '?' + qs : ''));
+    let draft = null;
+    try {
+        draft = JSON.parse(localStorage.getItem('freeitsm.kbDraft') || 'null');
+        localStorage.removeItem('freeitsm.kbDraft');
+    } catch (e) { draft = null; }
+    openCreateArticle();
+    if (!draft || typeof draft !== 'object' || !(Date.now() - (draft.ts || 0) < 5 * 60 * 1000)) return;
+    document.getElementById('articleTitle').value = String(draft.title || '').slice(0, 255);
+    if (Array.isArray(draft.tags)) { selectedTags = draft.tags.map(String).slice(0, 10); renderSelectedTags(); }
+    // TinyMCE starts asynchronously: wait for it (up to ten seconds), then fill it.
+    let tries = 0;
+    const fill = () => {
+        if (articleEditor && articleEditor.initialized) { articleEditor.setContent(String(draft.html || '')); return; }
+        if (++tries < 100) setTimeout(fill, 100);
+    };
+    fill();
+}
 
 // ---------------------------------------------------------------------------
 //  Visibility: which company owns an article, and who may read it

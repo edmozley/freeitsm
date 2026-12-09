@@ -99,6 +99,7 @@ return [
         'training_due' => 'training die vervalt',
         'find_file' => 'Bestanden',
         'search_wiki' => 'de Engineering wiki',
+        'job_run' => 'uitvoeringen van achtergrondjobs',
         'find_diagram' => 'diagrammen',
     ],
 ];

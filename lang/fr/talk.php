@@ -99,6 +99,7 @@ return [
         'training_due' => 'formations à échéance',
         'find_file' => 'Fichiers',
         'search_wiki' => 'le wiki d\'ingénierie',
+        'job_run' => 'exécutions des travaux d\'arrière-plan',
         'find_diagram' => 'diagrammes',
     ],
 ];
