@@ -458,6 +458,11 @@ function rpHandlers(): array
                     'all'  => t('reporting.packs.projects.scope_all'),
                 ], 'live'),
                 'hours'    => rpOptBool(t('reporting.packs.opt.col_hours'), true),
+                // 6.4.0: our accounts, or grouped by the second catalogue (System -> Chart of Accounts).
+                'by'       => rpOptSelect(t('reporting.packs.opt.accounts_by'), [
+                    'accounts'  => t('reporting.packs.projects.by_accounts'),
+                    'catalogue' => t('reporting.packs.projects.by_catalogue'),
+                ], 'accounts'),
             ],
         ],
 

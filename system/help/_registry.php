@@ -408,11 +408,13 @@ function getHelpTopics() {
                 ['id' => 'hierarchy', 'label' => 'Building a hierarchy'],
                 ['id' => 'inactive',  'label' => 'Inactive or delete?'],
                 ['id' => 'import',    'label' => 'Importing and exporting'],
+                ['id' => 'catalogue', 'label' => 'A second catalogue'],   // 6.4.0
                 ['id' => 'api',       'label' => 'Syncing from your finance system'],
             ],
             'terms' => 'chart of accounts account accounts code codes general ledger gl nominal ledger expense opex capex fixed asset capitalise capitalize'
                      . ' payroll salaries income revenue finance accounting erp sap datev sage xero konto kontenplan sachkonto kontoart'
-                     . ' excel xlsx csv import export spreadsheet leading zero hierarchy parent child inactive retire sync nightly rest api kind type',
+                     . ' excel xlsx csv import export spreadsheet leading zero hierarchy parent child inactive retire sync nightly rest api kind type'
+                     . ' second catalogue public budget codes lender mapping map maps to not mapped reported under',
         ],
         // Photo Album - just for fun.
         'photo-album' => [

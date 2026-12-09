@@ -336,7 +336,11 @@
             });
         });
         // Costs and income by account (#282): the projects in view, one table per currency.
-        const accs = Object.entries(chartData.accounts || {}).map(([id, b]) => Object.assign({ id: Number(id) }, b)).filter(b => inView.has(b.id));
+        // 6.4.0: our accounts, or the same breakdowns regrouped by the second catalogue (the switch).
+        const catOn = !!(chartData.accounts_catalogue && chartData.catalogue_name);
+        let accView = (() => { try { return catOn && localStorage.getItem('prjAccView') === 'catalogue' ? 'catalogue' : 'accounts'; } catch (e) { return 'accounts'; } })();
+        const accSource = () => accView === 'catalogue' ? chartData.accounts_catalogue : chartData.accounts;
+        const accs = Object.entries(accSource() || {}).map(([id, b]) => Object.assign({ id: Number(id) }, b)).filter(b => inView.has(b.id));
         const apanel = box.querySelector('.prj-pc-accounts');
         if (accs.length && window.PrjAccounts) {
             apanel.hidden = false;
@@ -348,8 +352,16 @@
             ab.innerHTML = acurs.map(c => (acurs.length > 1 ? '<h4 class="prj-pc-cur">' + esc(c) + '</h4>' : '')
                 + window.PrjAccounts.table(window.PrjAccounts.combine(accs.filter(b => b.currency === c)), { esc, T: (k, p) => T('budget.' + k, p), money: amoney, hours: ahours })).join('');
             const ids = ordered.map(p => p.id).join(',');
-            const ex = f => window.PRJ_BASE + 'api/projects/export.php?what=accounts_portfolio&ids=' + ids + '&format=' + f;
-            apanel.querySelector('.prj-acc-export').innerHTML = '<a class="btn btn-secondary sm" href="' + esc(ex('xlsx')) + '">' + esc(T('budget.ba_export_xlsx')) + '</a> <a class="btn btn-secondary sm" href="' + esc(ex('csv')) + '">CSV</a>';
+            const ex = f => window.PRJ_BASE + 'api/projects/export.php?what=accounts_portfolio&ids=' + ids + '&format=' + f + (accView === 'catalogue' ? '&by=catalogue' : '');
+            apanel.querySelector('.prj-acc-export').innerHTML = (catOn ? '<span class="prj-seg prj-acc-view" role="group" aria-label="' + esc(T('budget.ba_view')) + '">'
+                    + '<button type="button" data-acc-view="accounts" class="' + (accView === 'accounts' ? 'active' : '') + '" aria-pressed="' + (accView === 'accounts') + '">' + esc(T('budget.ba_view_ours')) + '</button>'
+                    + '<button type="button" data-acc-view="catalogue" class="' + (accView === 'catalogue' ? 'active' : '') + '" aria-pressed="' + (accView === 'catalogue') + '">' + esc(chartData.catalogue_name) + '</button></span> ' : '')
+                + '<a class="btn btn-secondary sm" href="' + esc(ex('xlsx')) + '">' + esc(T('budget.ba_export_xlsx')) + '</a> <a class="btn btn-secondary sm" href="' + esc(ex('csv')) + '">CSV</a>';
+            // The switch redraws only this panel, from data already loaded.
+            apanel.querySelectorAll('[data-acc-view]').forEach(btn => btn.addEventListener('click', () => {
+                try { localStorage.setItem('prjAccView', btn.dataset.accView); } catch (e) { /* private mode */ }
+                charts(ordered);
+            }));
         }
         // Risk heat map of every open risk in view; a cell lists its risks.
         const risks = (chartData.risks || []).filter(r => inView.has(r.project_id));

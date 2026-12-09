@@ -1696,6 +1696,11 @@ return [
         'time_by_account'   => 'Time by account',
         // #282 slice 5: the breakdown.
         'ba_title'          => 'Costs and income by account',
+        // 6.4.0 the second catalogue (System -> Chart of Accounts) - the panel's switch.
+        'ba_view'           => 'Show by',
+        'ba_view_ours'      => 'Our accounts',
+        'ba_not_mapped'     => 'Not mapped',
+        'ba_catalogue_note' => 'Grouped by {name}: each of your accounts counts under the account it maps to - the totals are the same. Accounts not mapped yet are listed as Not mapped.',
         'ba_intro'          => 'Every cost and every income line, by account from the chart of accounts. The costs add up to the planned, actual and forecast above.',
         'ba_intro_hours'    => 'Every cost and every income line, by account from the chart of accounts. Time is shown in hours: it has no price until Projects - Settings - Budget gives it one.',
         'ba_account'        => 'Account',

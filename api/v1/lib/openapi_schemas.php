@@ -15597,6 +15597,18 @@ return array (
         array (
           'type' => 'integer',
         ),
+        'catalogue_account' =>
+        array (
+          'type' => 'object',
+          'nullable' => true,
+          'description' => '6.4.0: the account of the second catalogue (System -> Chart of Accounts) this one rolls up to, {id, code, name}, or null. Write it as catalogue_account_id.',
+          'properties' =>
+          array (
+            'id' => array ('type' => 'integer'),
+            'code' => array ('type' => 'string'),
+            'name' => array ('type' => 'string'),
+          ),
+        ),
         'created_at' => 
         array (
           'type' => 'string',

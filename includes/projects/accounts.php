@@ -719,6 +719,46 @@ function projectAccountBreakdown(PDO $conn, array $project): array
 }
 
 /**
+ * A breakdown regrouped by the SECOND CATALOGUE (6.4.0, includes/services/catalogue_accounts.php):
+ * each account row moves to the catalogue account its account maps to, rows landing on the
+ * same catalogue account are added together, and an account with no mapping lands on one
+ * "not mapped" row per section - shown, never hidden, so the gap gets fixed.
+ *
+ * 🔑 It only REGROUPS: no amount is worked out again, so every section total, the costs,
+ *   income and net are exactly the breakdown's - the two views can never disagree
+ *   (tests/second-catalogue.php checks it). Sections stay by kind: kind belongs to the
+ *   install's own account. `unassigned` (no account at all) is untouched.
+ * A catalogue row's account is {id, code, name, catalogue: true}; the not-mapped row's is
+ * {id: 0, code: '', name: '', not_mapped: true}.
+ *
+ * @param array $b  a breakdown from projectAccountBreakdown()
+ */
+function projectBreakdownByCatalogue(PDO $conn, array $b): array
+{
+    require_once __DIR__ . '/../services/catalogue_accounts.php';
+    $ids = [];
+    foreach ($b['sections'] as $sec) foreach ($sec['rows'] as $r) if ($r['account']) $ids[] = (int)$r['account']['id'];
+    $map = CatalogueAccountsService::mapFor($conn, $ids);
+    foreach ($b['sections'] as $kind => $sec) {
+        $rows = [];
+        foreach ($sec['rows'] as $r) {
+            $cat = $r['account'] ? ($map[(int)$r['account']['id']] ?? null) : null;
+            $key = $cat ? 'c' . $cat['id'] : 'none';
+            $acc = $cat ? $cat + ['catalogue' => true] : ['id' => 0, 'code' => '', 'name' => '', 'not_mapped' => true];
+            $rows[$key] = $rows[$key] ?? ['account' => $acc, 'planned' => 0.0, 'actual' => 0.0, 'forecast' => 0.0, 'minutes' => 0];
+            foreach (['planned', 'actual', 'forecast', 'minutes'] as $c) $rows[$key][$c] += $r[$c] ?? 0;
+        }
+        uasort($rows, fn($x, $y) => !empty($x['account']['not_mapped']) <=> !empty($y['account']['not_mapped'])
+            ?: strnatcasecmp($x['account']['code'], $y['account']['code']));
+        foreach ($rows as &$r) foreach (['planned', 'actual', 'forecast'] as $c) $r[$c] = round($r[$c], 2);
+        unset($r);
+        $b['sections'][$kind]['rows'] = array_values($rows);
+    }
+    $b['by'] = 'catalogue';
+    return $b;
+}
+
+/**
  * Several projects' breakdowns added together, ONE PER CURRENCY - amounts in different
  * currencies are never added. Accounts are matched on code (lower-cased), as the
  * install's default accounts are; the same logic as combine() in projects-accounts.js.
@@ -726,7 +766,7 @@ function projectAccountBreakdown(PDO $conn, array $project): array
  * @param array $projects  projects rows (id, currency, tenant_id, labour_account_id, other_account_id)
  * @return array currency => [currency, projects, sections, unassigned, costs, income, net]
  */
-function projectAccountPortfolio(PDO $conn, array $projects): array
+function projectAccountPortfolio(PDO $conn, array $projects, bool $byCatalogue = false): array
 {
     $out = [];
     $blank = fn(string $cur) => ['currency' => $cur, 'projects' => 0, 'sections' => array_fill_keys(AccountsService::KINDS, ['rows' => [], 'planned' => 0.0, 'actual' => 0.0, 'forecast' => 0.0, 'minutes' => 0]),
@@ -735,13 +775,15 @@ function projectAccountPortfolio(PDO $conn, array $projects): array
     foreach ($projects as $proj) {
         $b = projectAccountBreakdown($conn, $proj);
         if (!projectBreakdownHasRows($b)) continue;
+        // 6.4.0: each project regrouped by the second catalogue first, then combined on catalogue code.
+        if ($byCatalogue) $b = projectBreakdownByCatalogue($conn, $b);
         $cur = $b['currency'];
         $out[$cur] = $out[$cur] ?? $blank($cur);
         $o = &$out[$cur];
         $o['projects']++;
         foreach ($b['sections'] as $kind => $sec) {
             foreach ($sec['rows'] as $r) {
-                $key = $cur . '|' . $kind . '|' . ($r['account'] ? mb_strtolower($r['account']['code']) : '-');
+                $key = $cur . '|' . $kind . '|' . ($r['account'] ? (!empty($r['account']['not_mapped']) ? '~not-mapped' : mb_strtolower($r['account']['code'])) : '-');
                 if (!isset($idx[$key])) { $o['sections'][$kind]['rows'][] = ['account' => $r['account'], 'planned' => 0.0, 'actual' => 0.0, 'forecast' => 0.0, 'minutes' => 0]; $idx[$key] = array_key_last($o['sections'][$kind]['rows']); }
                 $row = &$o['sections'][$kind]['rows'][$idx[$key]];
                 foreach (['planned', 'actual', 'forecast', 'minutes'] as $c) $row[$c] += $r[$c];
@@ -758,7 +800,7 @@ function projectAccountPortfolio(PDO $conn, array $projects): array
     }
     foreach ($out as &$o) {
         foreach ($o['sections'] as &$sec) {
-            usort($sec['rows'], fn($a, $b) => strnatcasecmp($a['account']['code'] ?? '~', $b['account']['code'] ?? '~'));
+            usort($sec['rows'], fn($a, $b) => !empty($a['account']['not_mapped']) <=> !empty($b['account']['not_mapped']) ?: strnatcasecmp($a['account']['code'] ?? '~', $b['account']['code'] ?? '~'));
             foreach ($sec['rows'] as &$r) foreach (['planned', 'actual', 'forecast'] as $c) $r[$c] = round($r[$c], 2);
             unset($r);
             foreach (['planned', 'actual', 'forecast'] as $c) $sec[$c] = round($sec[$c], 2);
@@ -766,6 +808,8 @@ function projectAccountPortfolio(PDO $conn, array $projects): array
         unset($sec);
         foreach (['costs', 'income', 'net'] as $t) foreach (['planned', 'actual', 'forecast'] as $c) $o[$t][$c] = round($o[$t][$c], 2);
     }
+    unset($o);
+    if ($byCatalogue) foreach ($out as &$o) $o['by'] = 'catalogue';
     unset($o);
     ksort($out);
     return $out;
@@ -797,14 +841,14 @@ function projectBreakdownSheetRows(array $b, callable $T): array
     $line = fn(string $kind, string $code, string $name, array $r) => [$kind, $code, $name, $money($r['planned']), $money($r['actual']), $money($r['forecast']), $hours($r['minutes'] ?? 0)];
     foreach (['expense', 'fixed_asset', 'payroll'] as $k) {
         if (!$b['sections'][$k]['rows']) continue;
-        foreach ($b['sections'][$k]['rows'] as $r) $rows[] = $line($T('kind_' . $k), $r['account']['code'], $r['account']['name'], $r);
+        foreach ($b['sections'][$k]['rows'] as $r) $rows[] = $line($T('kind_' . $k), $r['account']['code'], !empty($r['account']['not_mapped']) ? $T('ba_not_mapped') : $r['account']['name'], $r);   // 6.4.0: the catalogue view's unmapped row
         $rows[] = $line($T('kind_' . $k), '', strtr($T('ba_subtotal'), ['{kind}' => $T('kind_' . $k)]), $b['sections'][$k]);
     }
     if ($b['unassigned']) $rows[] = $line($T('not_assigned'), '', $T('not_assigned'), $b['unassigned']);
     $mins = array_sum(array_map(fn($k) => $b['sections'][$k]['minutes'], ['expense', 'fixed_asset', 'payroll'])) + ($b['unassigned']['minutes'] ?? 0);
     $rows[] = $line('', '', $T('ba_costs'), $b['costs'] + ['minutes' => $mins]);
     if ($b['sections']['income']['rows']) {
-        foreach ($b['sections']['income']['rows'] as $r) $rows[] = $line($T('kind_income'), $r['account']['code'] ?? '', $r['account']['name'] ?? $T('not_assigned'), $r);
+        foreach ($b['sections']['income']['rows'] as $r) $rows[] = $line($T('kind_income'), $r['account']['code'] ?? '', !empty($r['account']['not_mapped']) ? $T('ba_not_mapped') : ($r['account']['name'] ?? $T('not_assigned')), $r);
         $rows[] = $line('', '', $T('ba_income'), $b['income']);
         $rows[] = $line('', '', $T('income_less_costs'), $b['net']);
     }

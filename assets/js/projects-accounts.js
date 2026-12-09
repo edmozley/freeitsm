@@ -8,6 +8,9 @@
  * costs. combine() adds several projects' breakdowns IN ONE CURRENCY for the portfolio -
  * accounts are matched on code, the way the install's default accounts are.
  *
+ * 6.4.0: the same table draws the SECOND CATALOGUE view (projectBreakdownByCatalogue()) -
+ * catalogue accounts as rows, and one "not mapped" row per section for the rest.
+ *
  * In hours mode labour has no money: an Hours column appears whenever any row has time,
  * and money is never invented for it.
  *
@@ -39,7 +42,7 @@
                 const s = b.sections[k];
                 if (!s) return;
                 s.rows.forEach(r => {
-                    const key = k + '|' + (r.account ? r.account.code.toLowerCase() : '-');
+                    const key = k + '|' + (r.account ? (r.account.not_mapped ? '~not-mapped' : r.account.code.toLowerCase()) : '-');
                     if (!idx[key]) { idx[key] = { account: r.account, planned: 0, actual: 0, forecast: 0, minutes: 0 }; out.sections[k].rows.push(idx[key]); }
                     ['planned', 'actual', 'forecast', 'minutes'].forEach(c => { idx[key][c] += r[c] || 0; });
                 });
@@ -51,7 +54,9 @@
             }
             ['costs', 'income', 'net'].forEach(t => ['planned', 'actual', 'forecast'].forEach(c => { out[t][c] += b[t][c] || 0; }));
         });
-        KINDS.forEach(k => { out.sections[k].rows.sort((a, b) => (a.account ? a.account.code : '~').localeCompare(b.account ? b.account.code : '~', undefined, { numeric: true })); });
+        // "Not mapped" (6.4.0 second catalogue) sorts last in its section, like "not assigned".
+        const sortKey = a => !a ? '~' : (a.not_mapped ? '~~' : a.code);
+        KINDS.forEach(k => { out.sections[k].rows.sort((a, b) => sortKey(a.account).localeCompare(sortKey(b.account), undefined, { numeric: true })); });
         ['costs', 'income', 'net'].forEach(t => ['planned', 'actual', 'forecast'].forEach(c => { out[t][c] = r2(out[t][c]); }));
         return out;
     }
@@ -69,7 +74,8 @@
         const num = v => '<td class="num">' + esc(money(r2(v), cur)) + '</td>';
         const hrs = m => anyHours ? '<td class="num">' + (m > 0 ? esc(hours(m)) : '') + '</td>' : '';
         const row = (label, r, cls) => '<tr' + (cls ? ' class="' + cls + '"' : '') + '><td>' + label + '</td>' + num(r.planned) + num(r.actual) + num(r.forecast) + hrs(r.minutes || 0) + '</tr>';
-        const acc = a => a ? esc(a.code + ' ' + a.name) : '<em>' + esc(T('not_assigned')) + '</em>';
+        // 6.4.0: a catalogue view's unmapped row says so - shown, never hidden, so it gets fixed.
+        const acc = a => !a ? '<em>' + esc(T('not_assigned')) + '</em>' : (a.not_mapped ? '<em>' + esc(T('ba_not_mapped')) + '</em>' : esc(a.code + ' ' + a.name));
         let h = '<div class="prj-table-wrap"><table class="prj-budget-table prj-acc-table"><thead><tr><th>' + esc(T('ba_account')) + '</th><th class="num">' + esc(T('planned')) + '</th><th class="num">'
             + esc(T('actual')) + '</th><th class="num">' + esc(T('forecast')) + '</th>' + (anyHours ? '<th class="num">' + esc(T('ba_hours')) + '</th>' : '') + '</tr></thead><tbody>';
         ['expense', 'fixed_asset', 'payroll'].forEach(k => {

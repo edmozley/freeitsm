@@ -54,11 +54,19 @@ projectApiRun(function () use ($conn, $analystId) {
         $st = $conn->prepare("SELECT * FROM projects WHERE id IN ($ph)");
         $st->execute($ids);
         $acc = [];
+        // 6.4.0: each breakdown regrouped by the second catalogue too, when it is set up.
+        require_once __DIR__ . '/../../includes/services/catalogue_accounts.php';
+        $catName = CatalogueAccountsService::name($conn);
+        $cat = [];
         foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $proj) {
             $b = projectAccountBreakdown($conn, $proj);
-            if (projectBreakdownHasRows($b)) $acc[(int)$proj['id']] = $b;
+            if (!projectBreakdownHasRows($b)) continue;
+            $acc[(int)$proj['id']] = $b;
+            if ($catName !== '') $cat[(int)$proj['id']] = projectBreakdownByCatalogue($conn, $b);
         }
         $out['accounts'] = (object)$acc;
+        $out['accounts_catalogue'] = $catName !== '' ? (object)$cat : null;
+        $out['catalogue_name'] = $catName;
     }
     projectApiOk($out);
 });

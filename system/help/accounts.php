@@ -112,7 +112,22 @@ require __DIR__ . '/_top.php';
     <div class="help-note warn"><strong>Leading zeros and CSV files.</strong> If you open a CSV in Excel and save it again, Excel turns 0010 into 10 before FreeITSM sees the file. Edit your chart in the <strong>Excel export</strong>: its codes are stored as text, so the zeros stay.</div>
 </div>
 
-<!-- 7. API -->
+<!-- 7. A second catalogue (6.4.0) -->
+<div class="help-section" id="catalogue">
+    <div class="help-section-header"><?php echo helpSectionNum('catalogue'); ?>
+        <div>
+            <h3>A second catalogue</h3>
+            <p>When your spending must also be reported under someone else's codes - a lender's, or the public budget codes every purchase is made under.</p>
+        </div>
+    </div>
+    <p>Below the accounts, <strong>Second catalogue</strong> keeps those other codes. Give it a name - <em>Public budget codes</em>, say - and <strong>Save</strong> to switch it on; with no name, nothing about it is shown anywhere. Then <strong>Add</strong> its accounts: a code and a name each, for each company, with the same code rules as your own accounts.</p>
+    <p>Then <strong>map</strong> your accounts to it: edit an account and choose <strong>Maps to</strong>. Several of your accounts can map to the same one - <em>Software licences</em> and <em>IT services</em> both to <em>2.2.8 Goods and services</em>. The accounts list shows each account's mapping, and <strong>Not mapped</strong> for the ones still to do; the catalogue's list says how many of your accounts map to each of its accounts.</p>
+    <p><strong>Nothing is entered twice.</strong> A cost is still given only your own account. A project's <strong>Budget &rarr; Costs and income by account</strong>, the portfolio's <strong>Charts</strong> view and the <strong>Project costs by account</strong> report pack block can then show the same figures grouped by the catalogue instead - a <em>Show by</em> switch beside the export, remembered by your browser. The totals are always the same either way: it is the same breakdown, regrouped through the mapping. Accounts not mapped yet are listed as <strong>Not mapped</strong>, never left out, so the gap shows.</p>
+    <div class="help-note"><strong>Retiring a catalogue account.</strong> One that your accounts map to cannot be deleted - map them elsewhere, or switch it off: an inactive one is not offered for new mappings, and accounts already mapped to it keep it.</div>
+    <p>Through the REST API, an account returns <code>catalogue_account</code> and takes <code>catalogue_account_id</code>; a project's <code>/budget</code> returns <code>by_catalogue</code>, and <code>GET /projects/by-account?by=catalogue</code> groups the portfolio by it.</p>
+</div>
+
+<!-- 8. API -->
 <div class="help-section" id="api">
     <div class="help-section-header"><?php echo helpSectionNum('api'); ?>
         <div>

@@ -871,6 +871,18 @@ return [
         'check'    => ['rows', 'accounts', 'is_active = 1 AND is_demo = 0'],
     ],
     [
+        'id'       => 'system.accounts_catalogue',   // 6.4.0 - includes/services/catalogue_accounts.php
+        'module'   => 'system',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'A second account catalogue',
+        'what'     => 'A second set of codes your spending is also reported under - a lender\'s, or public budget codes - with each of your accounts mapped to one of them. Project budgets, the portfolio and report packs can then show the figures either way.',
+        'why'      => 'Report to a funder or to the public budget without keeping a second set of books: nothing is entered twice, and the totals always agree.',
+        'done'     => 'At least one of your accounts is mapped to the second catalogue.',
+        'link'     => 'system/accounts/',
+        'check'    => ['rows', 'accounts', 'catalogue_account_id IS NOT NULL'],
+    ],
+    [
         'id'       => 'system.cost_centre_charging',
         'module'   => 'system',
         'tier'     => 'extra',

@@ -19,6 +19,7 @@ require_once '../../config.php';
 require_once '../../includes/admin_api_guard.php';   // System admins only
 require_once '../../includes/functions.php';
 require_once '../../includes/services/accounts.php';
+require_once '../../includes/services/catalogue_accounts.php';   // 6.4.0 the second catalogue
 require_once '../../includes/spreadsheet.php';
 
 /** The columns of an import/export, and the headings each is recognised by. */
@@ -100,12 +101,24 @@ try {
                     'parent_id'    => $r['parent_id'] === null ? null : (int)$r['parent_id'],
                     'is_active'    => (int)$r['is_active'] === 1,
                     'child_count'  => (int)$r['child_count'],
+                    // 6.4.0: the second catalogue's account it rolls up to, or null.
+                    'catalogue_account_id' => isset($r['catalogue_account_id']) && $r['catalogue_account_id'] !== null ? (int)$r['catalogue_account_id'] : null,
                 ];
             }
         }
         echo json_encode([
             'success' => true, 'ready' => true, 'all' => $all, 'companies' => $companies, 'company_id' => $companyId,
             'kinds' => AccountsService::KINDS, 'accounts' => $out,
+            // 6.4.0 the second catalogue: its name ('' = not set up) and, per company listed, its accounts.
+            'catalogue' => (function () use ($conn, $actor, $companies, $companyId, $all) {
+                if (!CatalogueAccountsService::ready($conn)) return null;
+                $list = [];
+                foreach ($companies as $c) {
+                    if (!$all && $c['id'] !== $companyId) continue;
+                    foreach (CatalogueAccountsService::listForCompany($conn, $actor, $c['id']) as $r) $list[] = $r + ['company_name' => $c['name']];
+                }
+                return ['name' => CatalogueAccountsService::name($conn), 'accounts' => $list];
+            })(),
         ]);
         exit;
     }
@@ -118,7 +131,30 @@ try {
         } else {
             $id = AccountsService::create($conn, $actor, $companyId, $in);
         }
+        // 6.4.0: the mapping to the second catalogue, only when sent.
+        if (array_key_exists('catalogue_account_id', $json) && CatalogueAccountsService::ready($conn)) {
+            CatalogueAccountsService::mapAccount($conn, $actor, $id, $json['catalogue_account_id']);
+        }
         echo json_encode(['success' => true, 'id' => $id]);
+        exit;
+    }
+
+    // ---- 6.4.0 the second catalogue (includes/services/catalogue_accounts.php) ----
+    if ($method === 'POST' && $action === 'catalogue_name') {
+        echo json_encode(['success' => true, 'name' => CatalogueAccountsService::setName($conn, (string)($json['name'] ?? ''))]);
+        exit;
+    }
+    if ($method === 'POST' && $action === 'catalogue_save') {
+        $in = array_intersect_key($json, array_flip(['code', 'name', 'is_active']));
+        $id = (int)($json['id'] ?? 0);
+        if ($id > 0) CatalogueAccountsService::update($conn, $actor, $id, $in);
+        else $id = CatalogueAccountsService::create($conn, $actor, $companyId, $in);
+        echo json_encode(['success' => true, 'id' => $id]);
+        exit;
+    }
+    if ($method === 'POST' && $action === 'catalogue_delete') {
+        CatalogueAccountsService::delete($conn, $actor, (int)($json['id'] ?? 0));
+        echo json_encode(['success' => true]);
         exit;
     }
 

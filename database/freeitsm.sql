@@ -10701,11 +10701,35 @@ CREATE TABLE IF NOT EXISTS `accounts` (
     `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_datetime` DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     `is_demo`          TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer
+    -- 6.4.0: the second catalogue's account this one rolls up to (catalogue_accounts), or
+    -- NULL. Many to one, same company. No FK: CatalogueAccountsService refuses deleting
+    -- a catalogue account that accounts still map to.
+    `catalogue_account_id` INT NULL,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_accounts_code` (`tenant_id`, `code`),
     KEY `ix_accounts_parent` (`parent_id`),
+    KEY `ix_accounts_catalogue` (`catalogue_account_id`),
     CONSTRAINT `fk_accounts_parent` FOREIGN KEY (`parent_id`) REFERENCES `accounts` (`id`) ON DELETE SET NULL,
     CONSTRAINT `fk_accounts_tenant` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ----------------------------------------------------------
+-- A second account catalogue (6.4.0) - System -> Chart of Accounts -> Second catalogue.
+-- Someone else's codes the spending is also reported under (a lender's, the public
+-- budget codes); each account maps to one (accounts.catalogue_account_id), many to one.
+-- Its name is the setting accounts_catalogue_name. See includes/services/catalogue_accounts.php.
+-- ----------------------------------------------------------
+CREATE TABLE IF NOT EXISTS `catalogue_accounts` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `tenant_id`        INT NOT NULL,
+    `code`             VARCHAR(50) NOT NULL,       -- TEXT, like accounts.code
+    `name`             VARCHAR(150) NOT NULL,
+    `is_active`        TINYINT(1) NOT NULL DEFAULT 1,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_datetime` DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_catalogue_accounts_code` (`tenant_id`, `code`),
+    CONSTRAINT `fk_catalogue_accounts_tenant` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ----------------------------------------------------------

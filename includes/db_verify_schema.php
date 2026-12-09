@@ -7134,6 +7134,19 @@ return [
         'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'updated_datetime' => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
         'is_demo'          => 'TINYINT(1) NOT NULL DEFAULT 0',
+        // 6.4.0: the second catalogue's account it rolls up to - includes/services/catalogue_accounts.php.
+        'catalogue_account_id' => 'INT NULL',
+    ],
+
+    // 6.4.0 a second account catalogue - includes/services/catalogue_accounts.php.
+    'catalogue_accounts' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'tenant_id'        => 'INT NOT NULL',
+        'code'             => 'VARCHAR(50) NOT NULL',
+        'name'             => 'VARCHAR(150) NOT NULL',
+        'is_active'        => 'TINYINT(1) NOT NULL DEFAULT 1',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'updated_datetime' => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
     ],
 
     // ---- Preference templates (discussion #124) - includes/preference_templates.php ----

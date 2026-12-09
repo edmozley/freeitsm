@@ -963,6 +963,7 @@ return [
             'health_notes'      => 'Why, under each project',
             'risk_plans'        => 'Response plan under each risk',
             'col_hours'         => 'Hours column',
+            'accounts_by'       => 'Group by',   // 6.4.0 the second catalogue
             'gantt_detail'      => 'Show',
             'gantt_window'      => 'Dates shown',
         ],
@@ -1113,6 +1114,8 @@ return [
         // Projects blocks (3.2.0) - includes/report_packs/blocks_projects.php.
         'projects' => [
             'scope_live' => 'Proposed and active',
+            'by_accounts'  => 'Our accounts',
+            'by_catalogue' => 'The second catalogue (System - Chart of Accounts)',
             'scope_all'  => 'All, including on hold and closed',
             'exception'  => 'Beyond a tolerance',
             'why'        => 'Why: {note}',

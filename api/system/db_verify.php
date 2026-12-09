@@ -3670,6 +3670,8 @@ try {
         // Chart of accounts (GH #282) - the same rules as cost centres.
         ['accounts', 'fk_accounts_parent', "ALTER TABLE accounts ADD CONSTRAINT fk_accounts_parent FOREIGN KEY (parent_id) REFERENCES accounts (id) ON DELETE SET NULL"],
         ['accounts', 'fk_accounts_tenant', "ALTER TABLE accounts ADD CONSTRAINT fk_accounts_tenant FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE CASCADE"],
+        // 6.4.0: the second account catalogue - one company's, gone with it.
+        ['catalogue_accounts', 'fk_catalogue_accounts_tenant', "ALTER TABLE catalogue_accounts ADD CONSTRAINT fk_catalogue_accounts_tenant FOREIGN KEY (tenant_id) REFERENCES tenants (id) ON DELETE CASCADE"],
     ];
     foreach ($costCentreFks as [$tbl, $name, $sql]) {
         if (!$tableExists($tbl) || $fkExists($tbl, $name)) continue;

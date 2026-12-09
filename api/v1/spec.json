@@ -46,7 +46,7 @@
             "items": [
                 {
                     "m": "GET",
-                    "p": "/search",
+                    "p": "\/search",
                     "perm": "none",
                     "s": "Search everything (Global Search)",
                     "d": "Full-text search across tickets (subjects, messages, notes, attachment text), tasks, changes, problems, contracts, projects, knowledge articles and documents, in one query. Off (404) until an administrator switches Global Search on in System > Search. There is no permission of its own: each kind of record is included only if the key can read it (tickets.read, tasks.read, changes.read, problems.read, contracts.read, projects.read, knowledge.read, documents.read), internal notes only with ticket_notes.read, and only in the key's companies. Without exactly one in: the answer is data.groups - per group its total and its best three records. With exactly one in: it is a flat, ranked list (data.results, data.total, data.limit, data.offset, and data.next_offset - the offset of the next page, null on the last). Either way data.counts gives the total in every group the key may search, whatever in: chose, and each record carries status ({name, colour, closed}, or null) and, for tickets, department.",
@@ -10752,6 +10752,12 @@
                             "in": "body",
                             "desc": "true (default) \/ false",
                             "req": false
+                        },
+                        {
+                            "name": "catalogue_account_id",
+                            "in": "body",
+                            "desc": "6.4.0: the account of the second catalogue this one rolls up to (same company); null unmaps it. Read back as catalogue_account {id, code, name}.",
+                            "req": false
                         }
                     ],
                     "body": {
@@ -10895,6 +10901,12 @@
                             "name": "is_active",
                             "in": "body",
                             "desc": "true \/ false",
+                            "req": false
+                        },
+                        {
+                            "name": "catalogue_account_id",
+                            "in": "body",
+                            "desc": "6.4.0: the account of the second catalogue this one rolls up to (same company); null unmaps it. Read back as catalogue_account {id, code, name}.",
                             "req": false
                         }
                     ],
@@ -12062,7 +12074,8 @@
                         ]
                     },
                     "section": "Projects",
-                    "slug": "get-projects-id-budget"
+                    "slug": "get-projects-id-budget",
+                    "desc": " 6.4.0: by_catalogue is the same by_account breakdown grouped by the second catalogue (null when it is not set up), with catalogue_name."
                 },
                 {
                     "m": "POST",
@@ -12350,6 +12363,12 @@
                             "name": "company_id",
                             "in": "query",
                             "desc": "One company inside the key's scope",
+                            "req": false
+                        },
+                        {
+                            "name": "by",
+                            "in": "query",
+                            "desc": "6.4.0: catalogue - group by the second catalogue instead of the chart of accounts (each account counts under the catalogue account it maps to; unmapped ones as {not_mapped: true}). 409 when the catalogue is not set up.",
                             "req": false
                         }
                     ],

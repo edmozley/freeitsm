@@ -91,10 +91,14 @@ projectApiRun(function () use ($conn, $ctx, $analystId) {
         // #282 slice 5: costs and income by account.
         require_once __DIR__ . '/../../includes/projects/accounts.php';
         $B = fn(string $k) => t('projects.budget.' . $k);
+        // 6.4.0: ?by=catalogue - the same figures grouped by the second catalogue (only when it is set up).
+        require_once __DIR__ . '/../../includes/services/catalogue_accounts.php';
+        $byCatalogue = ($_GET['by'] ?? '') === 'catalogue' && CatalogueAccountsService::name($conn) !== '';
         $head = [$B('ba_kind'), $T('export.code'), $B('ba_account'), $B('planned'), $B('actual'), $B('forecast'), $B('ba_hours')];
         if ($what === 'accounts') {
             $project = ProjectsService::loadForActor($conn, $ctx, (int)($_GET['project_id'] ?? 0));   // not found / no access throws
             $b = projectAccountBreakdown($conn, $project);
+            if ($byCatalogue) $b = projectBreakdownByCatalogue($conn, $b);   // 6.4.0
             $head[] = $T('export.currency');
             $out = array_map(fn($r) => array_merge($r, [$b['currency']]), projectBreakdownSheetRows($b, $B));
             $name = 'accounts-' . preg_replace('/[^A-Za-z0-9-]+/', '-', (string)projectCode((int)$project['id'])) . '-' . gmdate('Y-m-d');
@@ -112,7 +116,7 @@ projectApiRun(function () use ($conn, $ctx, $analystId) {
             }
             $head[] = $T('export.currency');
             $out = [];
-            foreach (projectAccountPortfolio($conn, $rows) as $cur => $b) foreach (projectBreakdownSheetRows($b, $B) as $r) $out[] = array_merge($r, [$cur]);
+            foreach (projectAccountPortfolio($conn, $rows, $byCatalogue) as $cur => $b) foreach (projectBreakdownSheetRows($b, $B) as $r) $out[] = array_merge($r, [$cur]);
             $name = 'accounts-projects-' . gmdate('Y-m-d');
         }
         $sheet = $B('ba_title');

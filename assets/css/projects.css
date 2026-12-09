@@ -1520,3 +1520,6 @@ button.prj-tl-label { cursor: pointer; }
 .prj-nest-warn { background: var(--warning-bg); color: var(--warning-text); border: 1px solid var(--warning-border); padding: 8px 12px; border-radius: 6px; margin: 10px 0 0; }
 
 .prj-card-parent { margin: 2px 0 0; font-size: var(--font-size-sm, 12px); color: var(--text-muted); }
+
+/* 6.4.0: the By-account panel's switch - our accounts or the second catalogue */
+.prj-acc-view { margin: 0 8px 0 0; vertical-align: middle; }

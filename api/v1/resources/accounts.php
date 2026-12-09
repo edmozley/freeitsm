@@ -22,6 +22,7 @@
 
 require_once dirname(__DIR__, 3) . '/includes/service_context.php';
 require_once dirname(__DIR__, 3) . '/includes/services/accounts.php';
+require_once dirname(__DIR__, 3) . '/includes/services/catalogue_accounts.php';   // 6.4.0 the second catalogue
 
 /** The most rows one sync call may carry. Bigger charts: split them by company. */
 const API_ACCOUNT_SYNC_MAX = 10000;
@@ -33,6 +34,22 @@ function apiAccountSelect(): string {
               FROM accounts a
          LEFT JOIN accounts p ON p.id = a.parent_id
          LEFT JOIN tenants t ON t.id = a.tenant_id";
+}
+
+/**
+ * A catalogue account as {id, code, name}, or null - every catalogue account read ONCE per
+ * request, so a list of accounts costs one query, not one each.
+ */
+function apiCatalogueRef(int $id): ?array {
+    static $all = null;
+    if ($id <= 0) return null;
+    if ($all === null) {
+        $all = [];
+        try {
+            foreach (connectToDatabase()->query("SELECT id, code, name FROM catalogue_accounts") as $c) $all[(int)$c['id']] = ['id' => (int)$c['id'], 'code' => $c['code'], 'name' => $c['name']];
+        } catch (Throwable) { /* before Database Verification */ }
+    }
+    return $all[$id] ?? null;
 }
 
 /**
@@ -51,6 +68,8 @@ function apiSerializeAccount(array $r): array {
         'is_active'   => (bool)(int)$r['is_active'],
         'company'     => ['id' => (int)$r['tenant_id'], 'name' => $r['company_name']],
         'child_count' => (int)$r['child_count'],
+        // 6.4.0: the second catalogue's account it rolls up to - {id, code, name} or null. Write it as catalogue_account_id.
+        'catalogue_account' => apiCatalogueRef(isset($r['catalogue_account_id']) ? (int)$r['catalogue_account_id'] : 0),
         'created_at'  => apiIsoDate($r['created_datetime']),
         'updated_at'  => apiIsoDate($r['updated_datetime']),
     ];
@@ -174,6 +193,9 @@ function apiAccountsCreate(PDO $conn, array $apiKey, array $params, array $body)
     $in = array_intersect_key($body, array_flip(['code', 'name', 'kind', 'description', 'parent_id', 'parent_code', 'is_active']));
     try {
         $id = AccountsService::create($conn, ActorContext::fromApiKey($apiKey), $tenantId, $in);
+        if (array_key_exists('catalogue_account_id', $body) && CatalogueAccountsService::ready($conn)) {
+            CatalogueAccountsService::mapAccount($conn, ActorContext::fromApiKey($apiKey), $id, $body['catalogue_account_id']);   // 6.4.0
+        }
         apiRespond(apiSerializeAccount(apiLoadAccount($conn, $apiKey, $id)), 201);
     } catch (ServiceError $e) {
         apiFailFromService($e);
@@ -193,6 +215,9 @@ function apiAccountsUpdate(PDO $conn, array $apiKey, array $params, array $body)
     $in = array_intersect_key($body, array_flip(['code', 'name', 'kind', 'description', 'parent_id', 'parent_code', 'is_active']));
     try {
         AccountsService::update($conn, ActorContext::fromApiKey($apiKey), $id, $in);
+        if (array_key_exists('catalogue_account_id', $body) && CatalogueAccountsService::ready($conn)) {
+            CatalogueAccountsService::mapAccount($conn, ActorContext::fromApiKey($apiKey), $id, $body['catalogue_account_id']);   // 6.4.0
+        }
         apiRespond(apiSerializeAccount(apiLoadAccount($conn, $apiKey, $id)));
     } catch (ServiceError $e) {
         apiFailFromService($e);

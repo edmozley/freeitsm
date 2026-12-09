@@ -319,7 +319,10 @@ function rpProjectsAccounts(PDO $conn, int $analystId, array $o, array $range, $
     if (!$ids) return $empty;
     $st = $conn->prepare('SELECT * FROM projects WHERE id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')');
     $st->execute(array_map('intval', $ids));
-    $sets = projectAccountPortfolio($conn, $st->fetchAll(PDO::FETCH_ASSOC));
+    // 6.4.0: grouped by the second catalogue when asked - and only when it is set up; else our accounts.
+    require_once __DIR__ . '/../services/catalogue_accounts.php';
+    $byCat = ($o['by'] ?? 'accounts') === 'catalogue' && CatalogueAccountsService::name($conn) !== '';
+    $sets = projectAccountPortfolio($conn, $st->fetchAll(PDO::FETCH_ASSOC), $byCat);
 
     $B = fn(string $k, array $p = []) => t('projects.budget.' . $k, $p);
     $rows = [];
@@ -331,14 +334,14 @@ function rpProjectsAccounts(PDO $conn, int $analystId, array $o, array $range, $
             'planned' => $m($r['planned']), 'actual' => $m($r['actual']), 'forecast' => $m($r['forecast']), 'hours' => $h($r['minutes'] ?? 0)];
         $mins = 0;
         foreach (['expense', 'fixed_asset', 'payroll'] as $k) {
-            foreach ($b['sections'][$k]['rows'] as $r) $rows[] = $line($r['account']['code'] . ' ' . $r['account']['name'], $B('kind_' . $k), $r);
+            foreach ($b['sections'][$k]['rows'] as $r) $rows[] = $line(!empty($r['account']['not_mapped']) ? $B('ba_not_mapped') : $r['account']['code'] . ' ' . $r['account']['name'], $B('kind_' . $k), $r);
             $mins += $b['sections'][$k]['minutes'];
         }
         if ($b['unassigned']) { $rows[] = $line($B('not_assigned'), '', $b['unassigned']); $mins += $b['unassigned']['minutes']; }
         $label = count($sets) > 1 ? $B('ba_costs') . ' (' . $cur . ')' : $B('ba_costs');
         $rows[] = $line($label, '', $b['costs'] + ['minutes' => $mins], true);
         if ($b['sections']['income']['rows']) {
-            foreach ($b['sections']['income']['rows'] as $r) $rows[] = $line($r['account'] ? $r['account']['code'] . ' ' . $r['account']['name'] : $B('not_assigned'), $B('kind_income'), $r);
+            foreach ($b['sections']['income']['rows'] as $r) $rows[] = $line($r['account'] ? (!empty($r['account']['not_mapped']) ? $B('ba_not_mapped') : $r['account']['code'] . ' ' . $r['account']['name']) : $B('not_assigned'), $B('kind_income'), $r);
             $rows[] = $line($B('ba_income'), '', $b['income'], true);
             $rows[] = $line($B('income_less_costs'), '', $b['net'], true);
         }

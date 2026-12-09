@@ -17,6 +17,9 @@
     const esc = P.esc;
     let ctx = null;
     let wired = false;
+    // 6.4.0: which view the By-account panel shows - our accounts or the second catalogue. Kept
+    // for the browser, so the person who reports by the catalogue does not have to switch every time.
+    let accView = (() => { try { return localStorage.getItem('prjAccView') === 'catalogue' ? 'catalogue' : 'accounts'; } catch (e) { return 'accounts'; } })();
 
     /** An amount formatted in the given currency in the viewer's format (System -> Currencies, GH #189), or "-" when empty. */
     function money(v, cur) {
@@ -149,11 +152,17 @@
 
         // #282 slice 5: costs and income by account - shown once anything names an account.
         if (window.PrjAccounts && b.by_account && (hasAccounts(b) || (b.income && b.income.lines.some(l => l.account))) && window.PrjAccounts.any(b.by_account)) {
-            const ex = f => window.PRJ_BASE + 'api/projects/export.php?what=accounts&project_id=' + ctx.projectId + '&format=' + f;
+            // 6.4.0: "Our accounts" or the second catalogue - the same figures, regrouped by its mapping.
+            const cat = !!(b.by_catalogue && b.catalogue_name);
+            const view = cat && accView === 'catalogue' ? 'catalogue' : 'accounts';
+            const ex = f => window.PRJ_BASE + 'api/projects/export.php?what=accounts&project_id=' + ctx.projectId + '&format=' + f + (view === 'catalogue' ? '&by=catalogue' : '');
             html += '<div class="prj-panel" style="margin-top:16px"><div class="prj-panel-head"><h3>' + esc(T('ba_title')) + '</h3><span class="prj-acc-export">'
+                + (cat ? '<span class="prj-seg prj-acc-view" role="group" aria-label="' + esc(T('ba_view')) + '">'
+                    + '<button type="button" data-acc-view="accounts" class="' + (view === 'accounts' ? 'active' : '') + '" aria-pressed="' + (view === 'accounts') + '">' + esc(T('ba_view_ours')) + '</button>'
+                    + '<button type="button" data-acc-view="catalogue" class="' + (view === 'catalogue' ? 'active' : '') + '" aria-pressed="' + (view === 'catalogue') + '">' + esc(b.catalogue_name) + '</button></span> ' : '')
                 + '<a class="btn btn-secondary sm" href="' + esc(ex('xlsx')) + '">' + esc(T('ba_export_xlsx')) + '</a> <a class="btn btn-secondary sm" href="' + esc(ex('csv')) + '">CSV</a></span></div>'
-                + '<p class="prj-muted sm" style="margin-top:0">' + esc(T(b.labour_mode === 'hours' ? 'ba_intro_hours' : 'ba_intro')) + '</p>'
-                + window.PrjAccounts.table(b.by_account, { esc, T, money, hours }) + '</div>';
+                + '<p class="prj-muted sm" style="margin-top:0">' + esc(T(b.labour_mode === 'hours' ? 'ba_intro_hours' : 'ba_intro')) + (view === 'catalogue' ? ' ' + esc(T('ba_catalogue_note', { name: b.catalogue_name })) : '') + '</p>'
+                + window.PrjAccounts.table(view === 'catalogue' ? b.by_catalogue : b.by_account, { esc, T, money, hours }) + '</div>';
         }
 
         // Labour
@@ -601,6 +610,8 @@
         });
         document.getElementById('pvBudget').addEventListener('click', async e => {
             if (e.target.closest('[data-budget-add]')) { openLine(null); return; }
+            const av = e.target.closest('[data-acc-view]');
+            if (av) { accView = av.dataset.accView; try { localStorage.setItem('prjAccView', accView); } catch (err) { /* private mode */ } render(); return; }
             if (e.target.closest('[data-budget-currency]')) { pickCurrency(); return; }
             if (e.target.closest('[data-budget-currency-install]')) { changeCurrency(ctx.data.budget.install_currency); return; }
             const row = e.target.closest('[data-budget-line]');

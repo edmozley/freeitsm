@@ -675,7 +675,9 @@ function apiProjectIncomeLinesDelete(PDO $conn, array $apiKey, array $params, ar
  * @param array $b  from projectAccountBreakdown() or one currency of projectAccountPortfolio()
  */
 function apiSerializeBreakdown(array $b): array {
-    $row = fn(array $r) => ['account' => $r['account'] === null ? null : apiAccountRef($r['account']), 'planned' => $r['planned'], 'actual' => $r['actual'], 'forecast' => $r['forecast'], 'minutes' => (int)$r['minutes']];
+    // 6.4.0: a catalogue view's row names a catalogue account ({id, code, name, catalogue: true}) or {not_mapped: true}.
+    $ref = fn(array $a) => !empty($a['not_mapped']) ? ['not_mapped' => true] : (!empty($a['catalogue']) ? ['id' => $a['id'], 'code' => $a['code'], 'name' => $a['name'], 'catalogue' => true] : apiAccountRef($a));
+    $row = fn(array $r) => ['account' => $r['account'] === null ? null : $ref($r['account']), 'planned' => $r['planned'], 'actual' => $r['actual'], 'forecast' => $r['forecast'], 'minutes' => (int)$r['minutes']];
     $sections = [];
     foreach ($b['sections'] as $kind => $s) $sections[$kind] = ['rows' => array_map($row, $s['rows']), 'planned' => $s['planned'], 'actual' => $s['actual'], 'forecast' => $s['forecast'], 'minutes' => (int)$s['minutes']];
     return ['currency' => $b['currency'], 'sections' => $sections, 'unassigned' => $b['unassigned'] === null ? null : $row($b['unassigned']),
@@ -709,7 +711,13 @@ function apiProjectsByAccount(PDO $conn, array $apiKey, array $params, array $bo
     $st = $conn->prepare("SELECT p.* FROM projects p WHERE " . implode(' AND ', $where) . $scopeSql . $vSql);
     $st->execute(array_merge($args, $scopeArgs, $vArgs));
     $out = [];
-    foreach (projectAccountPortfolio($conn, $st->fetchAll(PDO::FETCH_ASSOC)) as $b) $out[] = apiSerializeBreakdown($b);
+    // 6.4.0: ?by=catalogue - grouped by the second catalogue (409 when it is not set up).
+    $byCat = ($_GET['by'] ?? '') === 'catalogue';
+    if ($byCat) {
+        require_once dirname(__DIR__, 3) . '/includes/services/catalogue_accounts.php';
+        if (CatalogueAccountsService::name($conn) === '') apiError(409, 'not_ready', 'The second catalogue is not set up: name it on System -> Chart of Accounts first.');
+    }
+    foreach (projectAccountPortfolio($conn, $st->fetchAll(PDO::FETCH_ASSOC), $byCat) as $b) $out[] = apiSerializeBreakdown($b);
     apiRespond($out);
 }
 
@@ -771,6 +779,9 @@ function apiProjectBudget(PDO $conn, array $apiKey, array $params, array $body):
         // #282: where time and lines without an account count; source = project | install.
         // #282 slice 5: costs and income by account; the costs add up to planned / actual / forecast.
         'by_account' => $d['by_account'] === null ? null : apiSerializeBreakdown($d['by_account']),
+        // 6.4.0: the same breakdown grouped by the second catalogue (null when it is not set up), and its name.
+        'by_catalogue'   => empty($d['by_catalogue']) ? null : apiSerializeBreakdown($d['by_catalogue']),
+        'catalogue_name' => ($d['catalogue_name'] ?? '') !== '' ? $d['catalogue_name'] : null,
         // #282 slice 4: money the project brings in - never in planned / actual above.
         'income' => $d['income'] === null ? null : [
             'planned' => $d['income']['planned'], 'received' => $d['income']['received'],

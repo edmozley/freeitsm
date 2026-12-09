@@ -592,7 +592,10 @@ function projectBudgetDetail(PDO $conn, array $project, int $analystId): array
         'income'          => projectIncomeReady($conn) ? projectIncome($conn, $pid) : null,
         'income_accounts' => $accountsReady && projectIncomeReady($conn) ? projectIncomeAccounts($conn, $project) : [],
         // #282 slice 5: costs and income by account - the costs add up to planned / actual / forecast above.
-        'by_account'      => $accountsReady && projectTaskAccountsReady($conn) && projectIncomeReady($conn) ? projectAccountBreakdown($conn, $project) : null,
+        'by_account'      => $byAccount = ($accountsReady && projectTaskAccountsReady($conn) && projectIncomeReady($conn) ? projectAccountBreakdown($conn, $project) : null),
+        // 6.4.0: the SAME breakdown regrouped by the second catalogue (never worked out again), when it is set up (named).
+        'catalogue_name'  => $catName = (function () use ($conn) { require_once __DIR__ . '/../services/catalogue_accounts.php'; return CatalogueAccountsService::name($conn); })(),
+        'by_catalogue'    => $byAccount && $catName !== '' ? projectBreakdownByCatalogue($conn, $byAccount) : null,
         'contracts'     => analystCanAccessModule($conn, $analystId, 'contracts') ? projectBudgetContracts($conn, $pid) : null,
     ];
 }

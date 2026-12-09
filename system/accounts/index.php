@@ -147,6 +147,19 @@ $acT = fn(string $k) => t('system.accounts.' . $k);
         [data-theme-mode="dark"] .ac-kind.fixed_asset { background: #1e3a5f; color: #90caf9; }
         [data-theme-mode="dark"] .ac-kind.payroll     { background: #3b1f45; color: #e1bee7; }
         [data-theme-mode="dark"] .ac-kind.income      { background: #16331f; color: #86efac; }
+        /* 6.4.0 the second catalogue */
+        .ac-cat-wrap { margin-top: 16px; }
+        .ac-cat-title { margin: 0 0 4px; font-size: var(--font-size-xl, 16px); }
+        .ac-cat-intro { margin: 0 0 14px; font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); line-height: 1.5; }
+        .ac-cat-name { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .ac-cat-name label { font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--text, #444); }
+        .ac-cat-name input { min-width: 260px; flex: 0 1 360px; padding: 8px 10px; border: 1px solid var(--border, #ddd); border-radius: 6px; font-size: var(--font-size-md, 13px); font-family: inherit; background: var(--surface, #fff); color: var(--text, #333); }
+        .ac-cat-name input:focus { outline: none; border-color: var(--sys-accent, #546e7a); }
+        .ac-cat-wrap .hint { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin: 0 0 8px; }
+        .ac-cat-count { font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); }
+        .ac-spacer { flex: 1; }
+        .ac-cat-code { font-family: var(--font-mono, monospace); }
+        .ac-notmapped { color: var(--text-muted); font-style: italic; }
         @media (max-width: 700px) {
             .ac-desc { display: none; }
             .ac-toolbar input[type=search] { width: 100%; }
@@ -191,12 +204,71 @@ $acT = fn(string $k) => t('system.accounts.' . $k);
                         <th><?php echo htmlspecialchars($acT('col_code')); ?></th>
                         <th><?php echo htmlspecialchars($acT('col_name')); ?></th>
                         <th><?php echo htmlspecialchars($acT('col_kind')); ?></th>
+                        <th id="acColCat" hidden></th><!-- 6.4.0: the second catalogue's name, when it is set up -->
                         <th class="ac-desc"><?php echo htmlspecialchars($acT('col_description')); ?></th>
                         <th><?php echo htmlspecialchars($acT('col_status')); ?></th>
                         <th></th>
                     </tr></thead>
                     <tbody id="acBody"><tr><td colspan="6" class="ac-empty"><?php echo htmlspecialchars($acT('loading')); ?></td></tr></tbody>
                 </table>
+            </div>
+        </div>
+        <!-- 6.4.0 the second catalogue - includes/services/catalogue_accounts.php -->
+        <div class="ac-cat-wrap" id="acCatWrap" hidden>
+            <div class="ac-panel">
+                <h2 class="ac-cat-title"><?php echo htmlspecialchars($acT('cat_title')); ?></h2>
+                <p class="ac-cat-intro"><?php echo htmlspecialchars($acT('cat_intro')); ?></p>
+                <div class="ac-cat-name">
+                    <label for="acCatName"><?php echo htmlspecialchars($acT('cat_name')); ?></label>
+                    <input type="text" id="acCatName" maxlength="60" autocomplete="off" placeholder="<?php echo htmlspecialchars($acT('cat_name_ph')); ?>">
+                    <button type="button" class="btn btn-secondary" id="acCatNameSave"><?php echo htmlspecialchars(t('common.save')); ?></button>
+                </div>
+                <p class="hint" id="acCatOffHint"><?php echo htmlspecialchars($acT('cat_off_hint')); ?></p>
+                <div id="acCatList" hidden>
+                    <div class="ac-toolbar"><span class="ac-cat-count" id="acCatCount"></span><span class="ac-spacer"></span>
+                        <button type="button" class="btn btn-primary" id="acCatAdd"><?php echo htmlspecialchars(t('common.add')); ?></button></div>
+                    <div class="ac-table-wrap">
+                        <table class="ac-table">
+                            <thead><tr>
+                                <th id="acCatColCompany" hidden><?php echo htmlspecialchars($acT('company')); ?></th>
+                                <th><?php echo htmlspecialchars($acT('col_code')); ?></th>
+                                <th><?php echo htmlspecialchars($acT('col_name')); ?></th>
+                                <th><?php echo htmlspecialchars($acT('cat_col_mapped')); ?></th>
+                                <th><?php echo htmlspecialchars($acT('col_status')); ?></th>
+                                <th></th>
+                            </tr></thead>
+                            <tbody id="acCatBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="ac-overlay" id="acCatEdit">
+        <div class="ac-modal sys-modal" role="dialog" aria-modal="true" aria-labelledby="acCatEditTitle">
+            <div class="ac-modal-head sys-modal-head" id="acCatEditTitle"></div>
+            <div class="ac-modal-body sys-modal-body">
+                <div class="ac-field" id="acCatCompanyField" hidden>
+                    <label for="acCatCompany"><?php echo htmlspecialchars($acT('company')); ?></label>
+                    <select id="acCatCompany"></select>
+                </div>
+                <div class="ac-field">
+                    <label for="acCatCode"><?php echo htmlspecialchars($acT('field_code')); ?></label>
+                    <input type="text" id="acCatCode" maxlength="50" autocomplete="off" spellcheck="false">
+                </div>
+                <div class="ac-field">
+                    <label for="acCatAccName"><?php echo htmlspecialchars($acT('field_name')); ?></label>
+                    <input type="text" id="acCatAccName" maxlength="150" autocomplete="off">
+                </div>
+                <div class="toggle-label ac-toggle">
+                    <span><?php echo htmlspecialchars($acT('field_active')); ?><small><?php echo htmlspecialchars($acT('cat_active_hint')); ?></small></span>
+                    <label class="toggle-switch"><input type="checkbox" id="acCatActive"><span class="toggle-slider"></span></label>
+                </div>
+            </div>
+            <div class="ac-modal-foot sys-modal-foot">
+                <button type="button" class="btn btn-secondary" data-close><?php echo htmlspecialchars(t('common.cancel')); ?></button>
+                <button type="button" class="btn btn-primary" id="acCatSave"><?php echo htmlspecialchars(t('common.save')); ?></button>
             </div>
         </div>
     </div>
@@ -234,6 +306,12 @@ $acT = fn(string $k) => t('system.accounts.' . $k);
                     <label for="acParent"><?php echo htmlspecialchars($acT('field_parent')); ?></label>
                     <select id="acParent"></select>
                     <div class="hint"><?php echo htmlspecialchars($acT('field_parent_hint')); ?></div>
+                </div>
+                <!-- 6.4.0: which account of the second catalogue this one rolls up to -->
+                <div class="ac-field" id="acCatField" hidden>
+                    <label for="acCatSel" id="acCatLabel"></label>
+                    <select id="acCatSel"></select>
+                    <div class="hint"><?php echo htmlspecialchars($acT('cat_field_hint')); ?></div>
                 </div>
                 <div class="toggle-label ac-toggle">
                     <span><?php echo htmlspecialchars($acT('field_active')); ?><small><?php echo htmlspecialchars($acT('field_active_hint')); ?></small></span>
@@ -295,6 +373,10 @@ $acT = fn(string $k) => t('system.accounts.' . $k);
         let items = [];          // the accounts, flat
         let byId = new Map();
         let editingId = 0;
+        // 6.4.0 the second catalogue: null before Database Verification; name '' = not set up.
+        let catalogue = null;
+        let catEditingId = 0;
+        const catOn = () => !!(catalogue && catalogue.name);
         // The pencil and bin from Tickets -> Settings, so the two screens match.
         const ICON_EDIT = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>';
         const ICON_DELETE = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>';
@@ -316,12 +398,16 @@ $acT = fn(string $k) => t('system.accounts.' . $k);
                 $('acPanel').hidden = !d.ready;
                 items = d.accounts;
                 byId = new Map(items.map(i => [i.id, i]));
+                catalogue = d.catalogue || null;
+                $('acColCat').hidden = !catOn();
+                $('acColCat').textContent = catOn() ? catalogue.name : '';
                 render();
+                renderCatalogue();
             } catch (e) {
                 $('acBody').innerHTML = '<tr><td colspan="' + cols() + '" class="ac-empty">' + esc(T('load_failed', { error: String(e.message || e) })) + '</td></tr>';
             }
         }
-        const cols = () => allMode ? 7 : 6;
+        const cols = () => (allMode ? 7 : 6) + (catOn() ? 1 : 0);
         const kindLabel = k => T('kind_' + k);
         const companyOptions = selected => companies.map(c =>
             '<option value="' + c.id + '"' + (c.id === selected ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('');
@@ -390,6 +476,7 @@ $acT = fn(string $k) => t('system.accounts.' . $k);
                     + '<td class="ac-code">' + indent + esc(i.code) + '</td>'
                     + '<td>' + esc(i.name) + '</td>'
                     + '<td><span class="ac-kind ' + esc(i.kind) + '">' + esc(kindLabel(i.kind)) + '</span></td>'
+                    + (catOn() ? '<td>' + catCell(i) + '</td>' : '')
                     + '<td class="ac-desc">' + esc(i.description || '') + '</td>'
                     + '<td><span class="ac-badge ' + (i.is_active ? 'on">' + esc(T('active')) : 'off">' + esc(T('inactive'))) + '</span></td>'
                     + '<td class="ac-actions"><button type="button" class="action-btn" data-edit="' + i.id + '" title="' + esc(t('common.edit')) + '" aria-label="' + esc(t('common.edit')) + '">' + ICON_EDIT + '</button>'
@@ -462,11 +549,12 @@ $acT = fn(string $k) => t('system.accounts.' . $k);
             $('acDesc').value = it ? (it.description || '') : '';
             $('acActive').checked = it ? it.is_active : true;
             paintParents(it ? it.parent_id : null);
+            paintCatalogueSelect(it ? it.catalogue_account_id : null);
             open('acEdit');
             setTimeout(() => $(allMode && !it ? 'acCompany' : 'acCode').focus(), 30);
         }
         $('acAddBtn').addEventListener('click', () => openEdit(0));
-        $('acCompany').addEventListener('change', () => paintParents(null));
+        $('acCompany').addEventListener('change', () => { paintParents(null); paintCatalogueSelect(null); });
         $('acParent').addEventListener('change', function () {
             const p = byId.get(Number(this.value));
             if (p && !editingId) $('acKind').value = p.kind;   // a NEW child starts as its parent's kind
@@ -478,6 +566,7 @@ $acT = fn(string $k) => t('system.accounts.' . $k);
                 code: $('acCode').value, name: $('acName').value, kind: $('acKind').value, description: $('acDesc').value,
                 parent_id: $('acParent').value || null, is_active: $('acActive').checked,
             };
+            if (!$('acCatField').hidden) body.catalogue_account_id = $('acCatSel').value ? Number($('acCatSel').value) : null;   // 6.4.0
             this.disabled = true;
             try {
                 const d = await (await fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
@@ -490,6 +579,97 @@ $acT = fn(string $k) => t('system.accounts.' . $k);
             } finally {
                 this.disabled = false;
             }
+        });
+
+        // ── 6.4.0 the second catalogue ─────────────────────────────────────
+        const catById = id => ((catalogue && catalogue.accounts) || []).find(c => c.id === id);
+        /** The catalogue cell of an account row: the code it maps to, or "Not mapped" - shown, never blank. */
+        function catCell(i) {
+            const c = i.catalogue_account_id ? catById(i.catalogue_account_id) : null;
+            return c ? '<span class="ac-cat-code">' + esc(c.code) + '</span> ' + esc(c.name) : '<span class="ac-notmapped">' + esc(T('cat_not_mapped')) + '</span>';
+        }
+        /** The account dialog's "Maps to" list: the catalogue accounts of the account's company. */
+        function paintCatalogueSelect(selected) {
+            $('acCatField').hidden = !catOn();
+            if (!catOn()) return;
+            $('acCatLabel').textContent = T('cat_field', { name: catalogue.name });
+            const cid = editCompany();
+            $('acCatSel').innerHTML = '<option value="">' + esc(T('cat_not_mapped')) + '</option>'
+                + catalogue.accounts.filter(c => c.tenant_id === cid && (c.is_active || c.id === selected)).map(c =>
+                    '<option value="' + c.id + '"' + (c.id === selected ? ' selected' : '') + '>' + esc(c.code + ' - ' + c.name) + '</option>').join('');
+        }
+        /** The catalogue panel: its name, and (once named) its accounts. */
+        function renderCatalogue() {
+            $('acCatWrap').hidden = !catalogue;
+            if (!catalogue) return;
+            if (document.activeElement !== $('acCatName')) $('acCatName').value = catalogue.name || '';
+            $('acCatOffHint').hidden = catOn();
+            $('acCatList').hidden = !catOn();
+            if (!catOn()) return;
+            $('acCatColCompany').hidden = !allMode;
+            const list = catalogue.accounts;
+            const unmapped = items.filter(i => i.is_active && !i.catalogue_account_id).length;
+            $('acCatCount').textContent = T('cat_count', { count: list.length, unmapped: unmapped });
+            $('acCatBody').innerHTML = list.length ? list.map(c => '<tr class="' + (c.is_active ? '' : 'is-inactive') + '">'
+                + (allMode ? '<td class="ac-company">' + esc(c.company_name) + '</td>' : '')
+                + '<td class="ac-code">' + esc(c.code) + '</td><td>' + esc(c.name) + '</td>'
+                + '<td>' + esc(T('cat_mapped_n', { count: c.mapped })) + '</td>'
+                + '<td><span class="ac-badge ' + (c.is_active ? 'on">' + esc(T('active')) : 'off">' + esc(T('inactive'))) + '</span></td>'
+                + '<td class="ac-actions"><button type="button" class="action-btn" data-cat-edit="' + c.id + '" title="' + esc(t('common.edit')) + '" aria-label="' + esc(t('common.edit')) + '">' + ICON_EDIT + '</button>'
+                + '<button type="button" class="action-btn delete" data-cat-delete="' + c.id + '" title="' + esc(t('common.delete')) + '" aria-label="' + esc(t('common.delete')) + '">' + ICON_DELETE + '</button></td></tr>').join('')
+                : '<tr><td colspan="' + (allMode ? 6 : 5) + '" class="ac-empty">' + esc(T('cat_empty')) + '</td></tr>';
+        }
+        const postJson = async body => (await fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
+        $('acCatNameSave').addEventListener('click', async function () {
+            this.disabled = true;
+            try {
+                const d = await postJson({ action: 'catalogue_name', name: $('acCatName').value });
+                if (!d.success) { toast(d.error || T('save_failed'), 'error'); return; }
+                toast(T('saved'), 'success');
+                load();
+            } catch (e) { toast(T('save_failed'), 'error'); } finally { this.disabled = false; }
+        });
+        function openCatEdit(id) {
+            catEditingId = id || 0;
+            const c = id ? catById(id) : null;
+            $('acCatEditTitle').textContent = c ? T('cat_edit_title', { code: c.code }) : T('cat_add_title', { name: catalogue.name });
+            $('acCatCompanyField').hidden = !(allMode && !c);
+            if (allMode && !c) $('acCatCompany').innerHTML = companyOptions(companyId);
+            $('acCatCode').value = c ? c.code : '';
+            $('acCatAccName').value = c ? c.name : '';
+            $('acCatActive').checked = c ? !!c.is_active : true;
+            open('acCatEdit');
+            setTimeout(() => $(allMode && !c ? 'acCatCompany' : 'acCatCode').focus(), 30);
+        }
+        $('acCatAdd').addEventListener('click', () => openCatEdit(0));
+        $('acCatSave').addEventListener('click', async function () {
+            const c = catEditingId ? catById(catEditingId) : null;
+            const body = { action: 'catalogue_save', id: catEditingId, company_id: c ? c.tenant_id : (allMode ? Number($('acCatCompany').value) : companyId),
+                           code: $('acCatCode').value, name: $('acCatAccName').value, is_active: $('acCatActive').checked };
+            this.disabled = true;
+            try {
+                const d = await postJson(body);
+                if (!d.success) { toast(d.error || T('save_failed'), 'error'); return; }
+                close('acCatEdit');
+                toast(T('saved'), 'success');
+                load();
+            } catch (e) { toast(T('save_failed'), 'error'); } finally { this.disabled = false; }
+        });
+        $('acCatBody').addEventListener('click', async function (e) {
+            const ed = e.target.closest('[data-cat-edit]');
+            if (ed) return openCatEdit(Number(ed.dataset.catEdit));
+            const del = e.target.closest('[data-cat-delete]');
+            if (!del) return;
+            const c = catById(Number(del.dataset.catDelete));
+            if (!c) return;
+            const ok = await showConfirm({ title: T('cat_delete_title'), message: T('cat_delete_confirm', { code: c.code, name: c.name }), okLabel: t('common.delete'), okClass: 'danger' });
+            if (!ok) return;
+            try {
+                const d = await postJson({ action: 'catalogue_delete', id: c.id });
+                if (!d.success) { toast(d.error || T('cat_delete_failed'), 'error'); return; }
+                toast(T('cat_deleted'), 'success');
+                load();
+            } catch (err) { toast(T('cat_delete_failed'), 'error'); }
         });
 
         async function remove(id) {
