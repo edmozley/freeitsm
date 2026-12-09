@@ -910,6 +910,7 @@ return [
             'chart' => 'Loại biểu đồ',
             'limit' => 'Hiện tối đa',
             'rows' => 'Số hàng tối đa',
+            'older_years' => 'Cũ hơn (năm)',
             'series' => 'Hiện',
             'grouping' => 'Nhóm ngày theo',
             'col_status' => 'Cột trạng thái',
@@ -1148,6 +1149,15 @@ return [
             'owner' => 'Quyền sở hữu',
             'encryption' => 'Mã hóa',
         ],
+        'age' => [
+            'under1' => 'Dưới 1 năm',
+            '1to3' => '1 đến 3 năm',
+            '3to5' => '3 đến 5 năm',
+            '5to7' => '5 đến 7 năm',
+            'over7' => 'Trên 7 năm',
+            'unknown' => 'Không có ngày mua',
+            'undated_note' => '{n} tài sản không có ngày mua nên không biết tuổi của chúng - hãy thêm ngày mua trên tài sản.',
+        ],
         'col' => [
             'ref' => 'Mã',
             'assignee' => 'Giao cho',
@@ -1182,6 +1192,8 @@ return [
             'model' => 'Mẫu máy',
             'user' => 'Người dùng',
             'warranty_ends' => 'Hết bảo hành',
+            'purchased' => 'Ngày mua',
+            'age_years' => 'Tuổi (năm)',
             'lease_ends' => 'Hết hạn thuê',
             'project' => 'Dự án',
             'account' => 'Tài khoản',
@@ -1232,6 +1244,7 @@ return [
         ],
         'empty' => [
             'retired' => 'Không có tài sản nào bị ngừng dùng trong kỳ này.',
+            'older' => 'Không có tài sản nào được mua cách đây hơn {n} năm.',
             'changes' => 'Không có thay đổi nào trong kỳ này.',
             'tickets' => 'Không có phiếu nào trong kỳ này.',
             'services' => 'Không có dịch vụ nào để hiện.',
@@ -1416,6 +1429,14 @@ return [
             'assets_expiring' => [
                 'title' => 'Bảo hành và hợp đồng thuê sắp hết',
                 'desc' => 'Tài sản có bảo hành hoặc hợp đồng thuê kết thúc trong kỳ.',
+            ],
+            'assets_by_age' => [
+                'title' => 'Tài sản theo tuổi',
+                'desc' => 'Tài sản của bạn đã được mua cách đây bao lâu, theo ngày mua - và bao nhiêu tài sản không có ngày mua.',
+            ],
+            'assets_older' => [
+                'title' => 'Tài sản cũ hơn N năm',
+                'desc' => 'Tài sản được mua cách đây hơn một số năm nhất định (ban đầu là 5), cũ nhất trước, kèm thời điểm hết bảo hành - danh sách để bắt đầu thay mới phần cứng.',
             ],
             'intune_kpis' => [
                 'title' => 'Tóm tắt Intune',

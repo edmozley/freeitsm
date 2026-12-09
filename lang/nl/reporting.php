@@ -907,6 +907,7 @@ return [
             'chart' => 'Grafiektype',
             'limit' => 'Maximaal getoond',
             'rows' => 'Maximaal aantal rijen',
+            'older_years' => 'Ouder dan (jaren)',
             'series' => 'Tonen',
             'grouping' => 'Datums groeperen op',
             'col_status' => 'Kolom Status',
@@ -1137,6 +1138,15 @@ return [
             'owner' => 'Eigendom',
             'encryption' => 'Versleuteling',
         ],
+        'age' => [
+            'under1' => 'Minder dan 1 jaar',
+            '1to3' => '1 tot 3 jaar',
+            '3to5' => '3 tot 5 jaar',
+            '5to7' => '5 tot 7 jaar',
+            'over7' => 'Meer dan 7 jaar',
+            'unknown' => 'Geen aankoopdatum',
+            'undated_note' => '{n} assets hebben geen aankoopdatum, dus hun leeftijd is onbekend - voeg die toe bij de asset.',
+        ],
         'col' => [
             'ref' => 'Ref',
             'assignee' => 'Toegewezen aan',
@@ -1171,6 +1181,8 @@ return [
             'model' => 'Model',
             'user' => 'Gebruiker',
             'warranty_ends' => 'Garantie eindigt',
+            'purchased' => 'Gekocht',
+            'age_years' => 'Leeftijd (jaren)',
             'lease_ends' => 'Lease eindigt',
             'project' => 'Project',
             'account' => 'Rekening',
@@ -1221,6 +1233,7 @@ return [
         ],
         'empty' => [
             'retired' => 'In deze periode zijn geen assets buiten gebruik gesteld.',
+            'older' => 'Er is geen asset meer dan {n} jaar geleden gekocht.',
             'changes' => 'Geen wijzigingen in deze periode.',
             'tickets' => 'Geen tickets in deze periode.',
             'services' => 'Geen services om te tonen.',
@@ -1405,6 +1418,14 @@ return [
             'assets_expiring' => [
                 'title' => 'Aflopende garanties en leases',
                 'desc' => 'Assets waarvan de garantie of lease in de periode afloopt.',
+            ],
+            'assets_by_age' => [
+                'title' => 'Assets op leeftijd',
+                'desc' => 'Hoe lang geleden je assets zijn gekocht, op basis van hun aankoopdatum - en hoeveel er geen aankoopdatum hebben.',
+            ],
+            'assets_older' => [
+                'title' => 'Assets ouder dan N jaar',
+                'desc' => 'Assets die meer dan een aantal jaren geleden zijn gekocht (om te beginnen 5), oudste eerst, met wanneer hun garantie afliep - de lijst waarmee een hardwarevervanging begint.',
             ],
             'intune_kpis' => [
                 'title' => 'Intune-samenvatting',

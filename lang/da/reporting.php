@@ -907,6 +907,7 @@ return [
             'chart' => 'Diagramtype',
             'limit' => 'Flest vist',
             'rows' => 'Flest rækker',
+            'older_years' => 'Ældre end (år)',
             'series' => 'Vis',
             'grouping' => 'Gruppér datoer efter',
             'col_status' => 'Statuskolonne',
@@ -1137,6 +1138,15 @@ return [
             'owner' => 'Ejerskab',
             'encryption' => 'Kryptering',
         ],
+        'age' => [
+            'under1' => 'Under 1 år',
+            '1to3' => '1 til 3 år',
+            '3to5' => '3 til 5 år',
+            '5to7' => '5 til 7 år',
+            'over7' => 'Over 7 år',
+            'unknown' => 'Ingen købsdato',
+            'undated_note' => '{n} aktiver har ingen købsdato, så deres alder kendes ikke - tilføj den på aktivet.',
+        ],
         'col' => [
             'ref' => 'Ref.',
             'assignee' => 'Tildelt',
@@ -1171,6 +1181,8 @@ return [
             'model' => 'Model',
             'user' => 'Bruger',
             'warranty_ends' => 'Garantien udløber',
+            'purchased' => 'Købt',
+            'age_years' => 'Alder (år)',
             'lease_ends' => 'Leasingen udløber',
             'project' => 'Projekt',
             'account' => 'Konto',
@@ -1221,6 +1233,7 @@ return [
         ],
         'empty' => [
             'retired' => 'Ingen aktiver blev udgået i denne periode.',
+            'older' => 'Intet aktiv blev købt for mere end {n} år siden.',
             'changes' => 'Ingen ændringer i denne periode.',
             'tickets' => 'Ingen sager i denne periode.',
             'services' => 'Ingen tjenester at vise.',
@@ -1405,6 +1418,14 @@ return [
             'assets_expiring' => [
                 'title' => 'Garantier og leasingaftaler, der udløber',
                 'desc' => 'Aktiver, hvis garanti eller leasing udløber i perioden.',
+            ],
+            'assets_by_age' => [
+                'title' => 'Aktiver efter alder',
+                'desc' => 'Hvor længe siden dine aktiver blev købt, ud fra deres købsdato - og hvor mange der ikke har nogen købsdato.',
+            ],
+            'assets_older' => [
+                'title' => 'Aktiver ældre end N år',
+                'desc' => 'Aktiver købt for mere end et antal år siden (5 til at begynde med), ældste først, med hvornår deres garanti udløb - listen en hardwareudskiftning starter fra.',
             ],
             'intune_kpis' => [
                 'title' => 'Intune-oversigt',

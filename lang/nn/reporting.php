@@ -907,6 +907,7 @@ return [
             'chart' => 'Diagramtype',
             'limit' => 'Flest viste',
             'rows' => 'Flest rader',
+            'older_years' => 'Eldre enn (år)',
             'series' => 'Vis',
             'grouping' => 'Grupper datoar etter',
             'col_status' => 'Statuskolonne',
@@ -1137,6 +1138,15 @@ return [
             'owner' => 'Eigarskap',
             'encryption' => 'Kryptering',
         ],
+        'age' => [
+            'under1' => 'Under 1 år',
+            '1to3' => '1 til 3 år',
+            '3to5' => '3 til 5 år',
+            '5to7' => '5 til 7 år',
+            'over7' => 'Over 7 år',
+            'unknown' => 'Ingen kjøpsdato',
+            'undated_note' => '{n} ressursar har ingen kjøpsdato, så alderen deira er ukjend - legg han til på ressursen.',
+        ],
         'col' => [
             'ref' => 'Ref',
             'assignee' => 'Tildelt til',
@@ -1171,6 +1181,8 @@ return [
             'model' => 'Modell',
             'user' => 'Brukar',
             'warranty_ends' => 'Garantien sluttar',
+            'purchased' => 'Kjøpt',
+            'age_years' => 'Alder (år)',
             'lease_ends' => 'Leasinga sluttar',
             'project' => 'Prosjekt',
             'account' => 'Konto',
@@ -1221,6 +1233,7 @@ return [
         ],
         'empty' => [
             'retired' => 'Ingen ressursar blei utrangerte i denne perioden.',
+            'older' => 'Ingen ressurs vart kjøpt for meir enn {n} år sidan.',
             'changes' => 'Ingen endringar i denne perioden.',
             'tickets' => 'Ingen saker i denne perioden.',
             'services' => 'Ingen tenester å vise.',
@@ -1405,6 +1418,14 @@ return [
             'assets_expiring' => [
                 'title' => 'Garantiar og leasingavtalar som går ut',
                 'desc' => 'Ressursar der garantien eller leasinga sluttar i perioden.',
+            ],
+            'assets_by_age' => [
+                'title' => 'Ressursar etter alder',
+                'desc' => 'Kor lenge sidan ressursane dine vart kjøpte, ut frå kjøpsdatoen - og kor mange som manglar kjøpsdato.',
+            ],
+            'assets_older' => [
+                'title' => 'Ressursar eldre enn N år',
+                'desc' => 'Ressursar kjøpte for meir enn eit visst tal år sidan (5 til å byrje med), eldste først, med når garantien gjekk ut - lista ei maskinvarefornying startar frå.',
             ],
             'intune_kpis' => [
                 'title' => 'Intune-samandrag',

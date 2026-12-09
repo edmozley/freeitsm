@@ -907,6 +907,7 @@ return [
             'chart' => 'Grafiektipe',
             'limit' => 'Meeste gewys',
             'rows' => 'Meeste rye',
+            'older_years' => 'Ouer as (jare)',
             'series' => 'Wys',
             'grouping' => 'Groepeer datums volgens',
             'col_status' => 'Statuskolom',
@@ -1137,6 +1138,15 @@ return [
             'owner' => 'Eienaarskap',
             'encryption' => 'Enkripsie',
         ],
+        'age' => [
+            'under1' => 'Onder 1 jaar',
+            '1to3' => '1 tot 3 jaar',
+            '3to5' => '3 tot 5 jaar',
+            '5to7' => '5 tot 7 jaar',
+            'over7' => 'Meer as 7 jaar',
+            'unknown' => 'Geen aankoopdatum',
+            'undated_note' => '{n} bates het geen aankoopdatum nie, so hul ouderdom is onbekend - voeg dit op die bate by.',
+        ],
         'col' => [
             'ref' => 'Verw.',
             'assignee' => 'Toegewys aan',
@@ -1171,6 +1181,8 @@ return [
             'model' => 'Model',
             'user' => 'Gebruiker',
             'warranty_ends' => 'Waarborg eindig',
+            'purchased' => 'Gekoop',
+            'age_years' => 'Ouderdom (jare)',
             'lease_ends' => 'Huurkontrak eindig',
             'project' => 'Projek',
             'account' => 'Rekening',
@@ -1221,6 +1233,7 @@ return [
         ],
         'empty' => [
             'retired' => 'Geen bates is in hierdie tydperk afgetree nie.',
+            'older' => 'Geen bate is meer as {n} jaar gelede gekoop nie.',
             'changes' => 'Geen veranderinge in hierdie tydperk nie.',
             'tickets' => 'Geen kaartjies in hierdie tydperk nie.',
             'services' => 'Geen dienste om te wys nie.',
@@ -1405,6 +1418,14 @@ return [
             'assets_expiring' => [
                 'title' => 'Waarborge en huurkontrakte wat eindig',
                 'desc' => 'Bates waarvan die waarborg of huurkontrak in die tydperk eindig.',
+            ],
+            'assets_by_age' => [
+                'title' => 'Bates volgens ouderdom',
+                'desc' => 'Hoe lank gelede jou bates gekoop is, volgens hul aankoopdatum - en hoeveel geen aankoopdatum het nie.',
+            ],
+            'assets_older' => [
+                'title' => 'Bates ouer as N jaar',
+                'desc' => 'Bates wat meer as \'n aantal jare gelede gekoop is (5 om mee te begin), oudste eerste, met wanneer hul waarborg geëindig het - die lys waarmee \'n hardeware-vernuwing begin.',
             ],
             'intune_kpis' => [
                 'title' => 'Intune-opsomming',

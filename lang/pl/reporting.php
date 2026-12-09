@@ -907,6 +907,7 @@ return [
             'chart' => 'Typ wykresu',
             'limit' => 'Maksymalnie pozycji',
             'rows' => 'Maksymalnie wierszy',
+            'older_years' => 'Starsze niż (lata)',
             'series' => 'Pokaż',
             'grouping' => 'Grupuj daty według',
             'col_status' => 'Kolumna statusu',
@@ -1137,6 +1138,15 @@ return [
             'owner' => 'Własność',
             'encryption' => 'Szyfrowanie',
         ],
+        'age' => [
+            'under1' => 'Poniżej 1 roku',
+            '1to3' => 'Od 1 do 3 lat',
+            '3to5' => 'Od 3 do 5 lat',
+            '5to7' => 'Od 5 do 7 lat',
+            'over7' => 'Ponad 7 lat',
+            'unknown' => 'Brak daty zakupu',
+            'undated_note' => 'Zasoby bez daty zakupu: {n}, więc ich wiek nie jest znany - dodaj ją w zasobie.',
+        ],
         'col' => [
             'ref' => 'Nr ref.',
             'assignee' => 'Przypisano do',
@@ -1171,6 +1181,8 @@ return [
             'model' => 'Model',
             'user' => 'Użytkownik',
             'warranty_ends' => 'Koniec gwarancji',
+            'purchased' => 'Zakupiono',
+            'age_years' => 'Wiek (lata)',
             'lease_ends' => 'Koniec leasingu',
             'project' => 'Projekt',
             'account' => 'Konto',
@@ -1221,6 +1233,7 @@ return [
         ],
         'empty' => [
             'retired' => 'W tym okresie nie wycofano żadnych zasobów.',
+            'older' => 'Żaden zasób nie został kupiony ponad {n} lat temu.',
             'changes' => 'Brak zmian w tym okresie.',
             'tickets' => 'Brak zgłoszeń w tym okresie.',
             'services' => 'Brak usług do wyświetlenia.',
@@ -1405,6 +1418,14 @@ return [
             'assets_expiring' => [
                 'title' => 'Kończące się gwarancje i leasingi',
                 'desc' => 'Zasoby, których gwarancja lub leasing kończy się w okresie.',
+            ],
+            'assets_by_age' => [
+                'title' => 'Zasoby według wieku',
+                'desc' => 'Jak dawno kupiono Twoje zasoby, według daty zakupu - i ile z nich nie ma daty zakupu.',
+            ],
+            'assets_older' => [
+                'title' => 'Zasoby starsze niż N lat',
+                'desc' => 'Zasoby kupione ponad określoną liczbę lat temu (na początek 5), od najstarszych, z datą końca gwarancji - lista, od której zaczyna się wymiana sprzętu.',
             ],
             'intune_kpis' => [
                 'title' => 'Podsumowanie Intune',

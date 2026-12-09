@@ -907,6 +907,7 @@ return [
             'chart' => 'Tipo di grafico',
             'limit' => 'Massimo mostrato',
             'rows' => 'Massimo di righe',
+            'older_years' => 'Più vecchi di (anni)',
             'series' => 'Mostra',
             'grouping' => 'Raggruppa le date per',
             'col_status' => 'Colonna Stato',
@@ -1137,6 +1138,15 @@ return [
             'owner' => 'Proprietà',
             'encryption' => 'Crittografia',
         ],
+        'age' => [
+            'under1' => 'Meno di 1 anno',
+            '1to3' => 'Da 1 a 3 anni',
+            '3to5' => 'Da 3 a 5 anni',
+            '5to7' => 'Da 5 a 7 anni',
+            'over7' => 'Oltre 7 anni',
+            'unknown' => 'Nessuna data di acquisto',
+            'undated_note' => '{n} asset non hanno una data di acquisto, quindi la loro età non è nota - aggiungila sull\'asset.',
+        ],
         'col' => [
             'ref' => 'Rif.',
             'assignee' => 'Assegnato a',
@@ -1171,6 +1181,8 @@ return [
             'model' => 'Modello',
             'user' => 'Utente',
             'warranty_ends' => 'Fine garanzia',
+            'purchased' => 'Acquistato',
+            'age_years' => 'Età (anni)',
             'lease_ends' => 'Fine leasing',
             'project' => 'Progetto',
             'account' => 'Conto',
@@ -1221,6 +1233,7 @@ return [
         ],
         'empty' => [
             'retired' => 'Nessun asset è stato ritirato in questo periodo.',
+            'older' => 'Nessun asset è stato acquistato più di {n} anni fa.',
             'changes' => 'Nessun cambiamento in questo periodo.',
             'tickets' => 'Nessun ticket in questo periodo.',
             'services' => 'Nessun servizio da mostrare.',
@@ -1405,6 +1418,14 @@ return [
             'assets_expiring' => [
                 'title' => 'Garanzie e leasing in scadenza',
                 'desc' => 'Asset la cui garanzia o il cui leasing termina nel periodo.',
+            ],
+            'assets_by_age' => [
+                'title' => 'Asset per età',
+                'desc' => 'Da quanto tempo sono stati acquistati i tuoi asset, in base alla data di acquisto - e quanti non hanno una data di acquisto.',
+            ],
+            'assets_older' => [
+                'title' => 'Asset più vecchi di N anni',
+                'desc' => 'Asset acquistati più di un certo numero di anni fa (5 per iniziare), dal più vecchio, con la data di fine della garanzia - l\'elenco da cui parte un rinnovo dell\'hardware.',
             ],
             'intune_kpis' => [
                 'title' => 'Riepilogo Intune',

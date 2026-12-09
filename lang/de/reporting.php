@@ -907,6 +907,7 @@ return [
             'chart' => 'Diagrammtyp',
             'limit' => 'Maximal angezeigt',
             'rows' => 'Maximale Zeilen',
+            'older_years' => 'Älter als (Jahre)',
             'series' => 'Anzeigen',
             'grouping' => 'Daten gruppieren nach',
             'col_status' => 'Spalte Status',
@@ -1137,6 +1138,15 @@ return [
             'owner' => 'Eigentümerschaft',
             'encryption' => 'Verschlüsselung',
         ],
+        'age' => [
+            'under1' => 'Unter 1 Jahr',
+            '1to3' => '1 bis 3 Jahre',
+            '3to5' => '3 bis 5 Jahre',
+            '5to7' => '5 bis 7 Jahre',
+            'over7' => 'Über 7 Jahre',
+            'unknown' => 'Kein Kaufdatum',
+            'undated_note' => '{n} Assets haben kein Kaufdatum, daher ist ihr Alter unbekannt - tragen Sie es beim Asset ein.',
+        ],
         'col' => [
             'ref' => 'Nr.',
             'assignee' => 'Zugewiesen an',
@@ -1171,6 +1181,8 @@ return [
             'model' => 'Modell',
             'user' => 'Benutzer',
             'warranty_ends' => 'Garantie endet',
+            'purchased' => 'Gekauft',
+            'age_years' => 'Alter (Jahre)',
             'lease_ends' => 'Leasing endet',
             'project' => 'Projekt',
             'account' => 'Konto',
@@ -1221,6 +1233,7 @@ return [
         ],
         'empty' => [
             'retired' => 'In diesem Zeitraum wurden keine Assets ausgemustert.',
+            'older' => 'Kein Asset wurde vor mehr als {n} Jahren gekauft.',
             'changes' => 'Keine Changes in diesem Zeitraum.',
             'tickets' => 'Keine Tickets in diesem Zeitraum.',
             'services' => 'Keine Services anzuzeigen.',
@@ -1405,6 +1418,14 @@ return [
             'assets_expiring' => [
                 'title' => 'Endende Garantien und Leasingverträge',
                 'desc' => 'Assets, deren Garantie oder Leasing im Zeitraum endet.',
+            ],
+            'assets_by_age' => [
+                'title' => 'Assets nach Alter',
+                'desc' => 'Wie lange der Kauf Ihrer Assets her ist, anhand ihres Kaufdatums - und wie viele kein Kaufdatum haben.',
+            ],
+            'assets_older' => [
+                'title' => 'Assets älter als N Jahre',
+                'desc' => 'Assets, die vor mehr als einer bestimmten Zahl von Jahren gekauft wurden (anfangs 5), die ältesten zuerst, mit dem Ende ihrer Garantie - die Liste, mit der ein Hardware-Austausch beginnt.',
             ],
             'intune_kpis' => [
                 'title' => 'Intune-Zusammenfassung',

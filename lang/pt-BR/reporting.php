@@ -907,6 +907,7 @@ return [
             'chart' => 'Tipo de gráfico',
             'limit' => 'Máximo exibido',
             'rows' => 'Máximo de linhas',
+            'older_years' => 'Mais antigos que (anos)',
             'series' => 'Mostrar',
             'grouping' => 'Agrupar datas por',
             'col_status' => 'Coluna Status',
@@ -1137,6 +1138,15 @@ return [
             'owner' => 'Propriedade',
             'encryption' => 'Criptografia',
         ],
+        'age' => [
+            'under1' => 'Menos de 1 ano',
+            '1to3' => '1 a 3 anos',
+            '3to5' => '3 a 5 anos',
+            '5to7' => '5 a 7 anos',
+            'over7' => 'Mais de 7 anos',
+            'unknown' => 'Sem data da compra',
+            'undated_note' => '{n} ativos não têm data da compra, então a idade deles não é conhecida - adicione-a no ativo.',
+        ],
         'col' => [
             'ref' => 'Ref.',
             'assignee' => 'Atribuído a',
@@ -1171,6 +1181,8 @@ return [
             'model' => 'Modelo',
             'user' => 'Usuário',
             'warranty_ends' => 'Fim da garantia',
+            'purchased' => 'Comprado em',
+            'age_years' => 'Idade (anos)',
             'lease_ends' => 'Fim do arrendamento',
             'project' => 'Projeto',
             'account' => 'Conta',
@@ -1221,6 +1233,7 @@ return [
         ],
         'empty' => [
             'retired' => 'Nenhum ativo foi aposentado neste período.',
+            'older' => 'Nenhum ativo foi comprado há mais de {n} anos.',
             'changes' => 'Nenhuma mudança neste período.',
             'tickets' => 'Nenhum ticket neste período.',
             'services' => 'Nenhum serviço para mostrar.',
@@ -1405,6 +1418,14 @@ return [
             'assets_expiring' => [
                 'title' => 'Garantias e arrendamentos terminando',
                 'desc' => 'Ativos cuja garantia ou arrendamento termina no período.',
+            ],
+            'assets_by_age' => [
+                'title' => 'Ativos por idade',
+                'desc' => 'Há quanto tempo seus ativos foram comprados, pela data da compra - e quantos não têm data da compra.',
+            ],
+            'assets_older' => [
+                'title' => 'Ativos com mais de N anos',
+                'desc' => 'Ativos comprados há mais de um certo número de anos (5 para começar), os mais antigos primeiro, com a data em que a garantia terminou - a lista de onde parte uma renovação de hardware.',
             ],
             'intune_kpis' => [
                 'title' => 'Resumo do Intune',

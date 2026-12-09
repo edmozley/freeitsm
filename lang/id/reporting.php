@@ -907,6 +907,7 @@ return [
             'chart' => 'Jenis grafik',
             'limit' => 'Paling banyak ditampilkan',
             'rows' => 'Baris terbanyak',
+            'older_years' => 'Lebih lama dari (tahun)',
             'series' => 'Tampilkan',
             'grouping' => 'Kelompokkan tanggal menurut',
             'col_status' => 'Kolom status',
@@ -1137,6 +1138,15 @@ return [
             'owner' => 'Kepemilikan',
             'encryption' => 'Enkripsi',
         ],
+        'age' => [
+            'under1' => 'Kurang dari 1 tahun',
+            '1to3' => '1 sampai 3 tahun',
+            '3to5' => '3 sampai 5 tahun',
+            '5to7' => '5 sampai 7 tahun',
+            'over7' => 'Lebih dari 7 tahun',
+            'unknown' => 'Tanpa tanggal pembelian',
+            'undated_note' => '{n} aset tidak memiliki tanggal pembelian, jadi usianya tidak diketahui - tambahkan pada asetnya.',
+        ],
         'col' => [
             'ref' => 'Ref',
             'assignee' => 'Ditugaskan ke',
@@ -1171,6 +1181,8 @@ return [
             'model' => 'Model',
             'user' => 'Pengguna',
             'warranty_ends' => 'Garansi berakhir',
+            'purchased' => 'Dibeli',
+            'age_years' => 'Usia (tahun)',
             'lease_ends' => 'Sewa berakhir',
             'project' => 'Proyek',
             'account' => 'Akun',
@@ -1221,6 +1233,7 @@ return [
         ],
         'empty' => [
             'retired' => 'Tidak ada aset yang dipensiunkan pada periode ini.',
+            'older' => 'Tidak ada aset yang dibeli lebih dari {n} tahun lalu.',
             'changes' => 'Tidak ada perubahan pada periode ini.',
             'tickets' => 'Tidak ada tiket pada periode ini.',
             'services' => 'Tidak ada layanan untuk ditampilkan.',
@@ -1405,6 +1418,14 @@ return [
             'assets_expiring' => [
                 'title' => 'Garansi dan sewa yang berakhir',
                 'desc' => 'Aset yang garansi atau sewanya berakhir pada periode.',
+            ],
+            'assets_by_age' => [
+                'title' => 'Aset menurut usia',
+                'desc' => 'Berapa lama aset Anda sudah dibeli, dari tanggal pembeliannya - dan berapa banyak yang tidak memiliki tanggal pembelian.',
+            ],
+            'assets_older' => [
+                'title' => 'Aset yang lebih lama dari N tahun',
+                'desc' => 'Aset yang dibeli lebih dari sejumlah tahun lalu (5 sebagai awal), yang tertua lebih dulu, beserta kapan garansinya berakhir - daftar awal untuk peremajaan perangkat keras.',
             ],
             'intune_kpis' => [
                 'title' => 'Ringkasan Intune',

@@ -907,6 +907,7 @@ return [
             'chart' => 'Jenis carta',
             'limit' => 'Paling banyak dipapar',
             'rows' => 'Paling banyak baris',
+            'older_years' => 'Lebih lama daripada (tahun)',
             'series' => 'Papar',
             'grouping' => 'Kumpulkan tarikh mengikut',
             'col_status' => 'Lajur status',
@@ -1137,6 +1138,15 @@ return [
             'owner' => 'Pemilikan',
             'encryption' => 'Penyulitan',
         ],
+        'age' => [
+            'under1' => 'Bawah 1 tahun',
+            '1to3' => '1 hingga 3 tahun',
+            '3to5' => '3 hingga 5 tahun',
+            '5to7' => '5 hingga 7 tahun',
+            'over7' => 'Lebih 7 tahun',
+            'unknown' => 'Tiada tarikh belian',
+            'undated_note' => '{n} aset tiada tarikh belian, jadi umurnya tidak diketahui - tambahkannya pada aset.',
+        ],
         'col' => [
             'ref' => 'Rujukan',
             'assignee' => 'Ditugaskan kepada',
@@ -1171,6 +1181,8 @@ return [
             'model' => 'Model',
             'user' => 'Pengguna',
             'warranty_ends' => 'Waranti tamat',
+            'purchased' => 'Dibeli',
+            'age_years' => 'Umur (tahun)',
             'lease_ends' => 'Pajakan tamat',
             'project' => 'Projek',
             'account' => 'Akaun',
@@ -1221,6 +1233,7 @@ return [
         ],
         'empty' => [
             'retired' => 'Tiada aset dipersarakan dalam tempoh ini.',
+            'older' => 'Tiada aset yang dibeli lebih daripada {n} tahun lalu.',
             'changes' => 'Tiada perubahan dalam tempoh ini.',
             'tickets' => 'Tiada tiket dalam tempoh ini.',
             'services' => 'Tiada perkhidmatan untuk dipaparkan.',
@@ -1405,6 +1418,14 @@ return [
             'assets_expiring' => [
                 'title' => 'Waranti dan pajakan hampir tamat',
                 'desc' => 'Aset yang waranti atau pajakannya tamat dalam tempoh itu.',
+            ],
+            'assets_by_age' => [
+                'title' => 'Aset mengikut umur',
+                'desc' => 'Berapa lama dahulu aset anda dibeli, berdasarkan tarikh beliannya - dan berapa banyak yang tiada tarikh belian.',
+            ],
+            'assets_older' => [
+                'title' => 'Aset lebih lama daripada N tahun',
+                'desc' => 'Aset yang dibeli lebih daripada beberapa tahun lalu (5 sebagai permulaan), yang tertua dahulu, dengan bila warantinya tamat - senarai permulaan untuk pembaharuan perkakasan.',
             ],
             'intune_kpis' => [
                 'title' => 'Ringkasan Intune',
