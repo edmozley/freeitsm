@@ -10,6 +10,26 @@
  */
 
 /**
+ * include= on GET /tickets/{id} (discussion #319): a whole ticket in one call, each part made
+ * by its OWN handler - the same permission, module and company checks as calling it directly.
+ * While $GLOBALS['FREEITSM_API_CAPTURE'] is set, apiRespond() and apiError() throw this
+ * instead of sending and exiting, and apiTicketIncluded() turns it into that part.
+ *
+ * TRAP: only ever set the capture flag around a handler call, and unset it in finally - left
+ * on, every later response would vanish into an uncaught exception.
+ */
+final class ApiCaptured extends Exception
+{
+    public $status; public $data; public $meta; public $error;
+
+    public function __construct(int $status, $data, ?array $meta, ?array $error)
+    {
+        parent::__construct('captured API response');
+        $this->status = $status; $this->data = $data; $this->meta = $meta; $this->error = $error;
+    }
+}
+
+/**
  * Emit a success response and stop. $meta (pagination etc.) is optional.
  *
  * @param mixed $data  the payload, sent as the body's "data" member (any JSON-encodable value)
@@ -17,6 +37,7 @@
  * @param array|null $meta  extra "meta" member such as pagination totals; null leaves it out
  */
 function apiRespond($data, int $status = 200, ?array $meta = null): void {
+    if (!empty($GLOBALS['FREEITSM_API_CAPTURE'])) throw new ApiCaptured($status, $data, $meta, null);   // include= (discussion #319)
     http_response_code($status);
     $body = ['data' => $data];
     if ($meta !== null) {
@@ -37,6 +58,11 @@ function apiRespond($data, int $status = 200, ?array $meta = null): void {
  * @param array|null $details  extra structured detail added as error.details; null leaves it out
  */
 function apiError(int $status, string $code, string $message, ?array $details = null): void {
+    // include= (discussion #319): a part that refused becomes that part's error, never the
+    // whole response's - and is not counted as probing (the ticket itself was allowed).
+    if (!empty($GLOBALS['FREEITSM_API_CAPTURE'])) {
+        throw new ApiCaptured($status, null, null, ['code' => $code, 'message' => $message] + ($details !== null ? ['details' => $details] : []));
+    }
     // GH #287: a valid key refused again and again is probing (includes/api_security.php).
     if (($status === 403 || $status === 404) && !empty($GLOBALS['FREEITSM_API_KEY']) && function_exists('apiRefusalRecord')) {
         apiRefusalRecord($GLOBALS['FREEITSM_API_CONN'], $GLOBALS['FREEITSM_API_KEY'], $status, $code);

@@ -372,13 +372,19 @@
                     "p": "\/tickets\/{id}",
                     "perm": "tickets.read",
                     "s": "Get one ticket",
-                    "d": "Full ticket detail including the original request body (description_html), custom fields, and related: counts of what is on the ticket (notes, messages, attachments, forms, checklists, watchers, participants, time_entries) so you know which sub-endpoints are worth calling, and links to what it is linked with (tasks, problems, changes, projects, assets, CMDB objects, other tickets with the relation, and external tracker issues with their address). A count appears only if the key has read on that sub-endpoint's permission, and a link only if the key may read that kind of record in that company. The same related block is on the ticket's Full record webhook.",
+                    "d": "Full ticket detail including the original request body (description_html), custom fields, and related: counts of what is on the ticket (notes, messages, attachments, forms, checklists, watchers, participants, time_entries) so you know which sub-endpoints are worth calling, and links to what it is linked with (tasks, problems, changes, projects, assets, CMDB objects, other tickets with the relation, and external tracker issues with their address). A count appears only if the key has read on that sub-endpoint's permission, and a link only if the key may read that kind of record in that company. The same related block is on the ticket's Full record webhook. With include=... the parts you ask for come back in the same response, under included - each made by its own endpoint, with that endpoint's permission.",
                     "params": [
                         {
                             "name": "id",
                             "in": "path",
                             "desc": "Ticket id",
                             "req": true
+                        },
+                        {
+                            "name": "include",
+                            "in": "query",
+                            "desc": "Comma-separated parts to add in one call (discussion #319): notes, thread, attachments, watchers, participants, forms, checklists, audit, sla, time_entries - or all. Each comes back under included.<part> as its own endpoint answers: {data, meta} (first page), or {error} when this key lacks that part's permission - that never fails the whole response.",
+                            "req": false
                         }
                     ],
                     "section": "Tickets",

@@ -297,6 +297,9 @@ function apiTicketsGet(PDO $conn, array $apiKey, array $params, array $body): vo
     $ticket['custom_fields'] = apiTicketCustomFields($conn, $row);
     // GH #328: what is worth fetching next, and what the ticket is linked to.
     $ticket['related'] = apiTicketRelated($conn, (int)$params[0], $apiKey);
+    // Discussion #319: ?include=notes,thread,... (or all) - the whole ticket in one call.
+    $want = array_values(array_filter(array_map('trim', explode(',', (string)($_GET['include'] ?? '')))));
+    if ($want) $ticket['included'] = apiTicketIncluded($conn, $apiKey, (int)$params[0], $want);
 
     apiRespond($ticket);
 }
@@ -729,4 +732,69 @@ function apiTicketTimeEntriesDelete(PDO $conn, array $apiKey, array $params, arr
         TicketsService::deleteTimeEntry($conn, ActorContext::fromApiKey($apiKey), (int)$params[1], (int)$params[0], false);
     } catch (ServiceError $e) { apiFailFromService($e); }
     apiRespond(['id' => $params[1], 'deleted' => true]);
+}
+
+// ---------------------------------------------------------------------------
+// GET /tickets/{id}?include=... (discussion #319)
+// ---------------------------------------------------------------------------
+
+/** The parts include= can ask for: name => [resource, action, handler] - the same routes as calling each one. */
+const API_TICKET_INCLUDES = [
+    'notes'        => ['ticket_notes',        'read', 'apiTicketNotesList'],
+    'thread'       => ['ticket_thread',       'read', 'apiTicketThreadList'],
+    'attachments'  => ['ticket_attachments',  'read', 'apiTicketAttachmentsList'],
+    'watchers'     => ['ticket_watchers',     'read', 'apiTicketWatchersList'],
+    'participants' => ['ticket_participants', 'read', 'apiTicketParticipantsList'],
+    'forms'        => ['ticket_forms',        'read', 'apiTicketFormsList'],
+    'checklists'   => ['ticket_checklists',   'read', 'apiTicketChecklistsList'],
+    'audit'        => ['ticket_audit',        'read', 'apiTicketAuditList'],
+    'sla'          => ['ticket_sla',          'read', 'apiTicketSlaGet'],
+    'time_entries' => ['ticket_time_entries', 'read', 'apiTicketTimeEntriesList'],
+];
+
+/**
+ * The parts asked for, each made by its own handler (cloudcogsio, discussion #319: "a full
+ * ticket currently takes up to ten calls"). Each part answers as the separate call would:
+ * {data, meta?} - or {error} when the key lacks that part's permission, its module is off or
+ * the handler refused. A part the key may not read never fails the whole response.
+ * List parts give their first page, as the separate call does with no paging asked for.
+ *
+ * TRAP: a part is only ever run through its route's own handler and checks (API_TICKET_INCLUDES
+ * mirrors api/v1/lib/routes.php) - never a second copy of its query, which could drift from
+ * the permission and company rules the separate call keeps.
+ *
+ * @param int $ticketId  the ticket - already loaded and allowed by apiTicketsGet()
+ * @param list<string> $want  part names, or 'all'
+ * @return array<string,array>  keyed by part name; an unknown name answers unknown_part
+ */
+function apiTicketIncluded(PDO $conn, array $apiKey, int $ticketId, array $want): array
+{
+    if (in_array('all', $want, true)) $want = array_keys(API_TICKET_INCLUDES);
+    $out = [];
+    foreach (array_unique($want) as $part) {
+        $def = API_TICKET_INCLUDES[$part] ?? null;
+        if ($def === null) {
+            $out[$part] = ['error' => ['code' => 'unknown_part', 'message' => "No part '$part'. Parts: " . implode(', ', array_keys(API_TICKET_INCLUDES)) . ', or all.']];
+            continue;
+        }
+        [$resource, $action, $handler] = $def;
+        if (!in_array($action, $apiKey['permissions'][$resource] ?? [], true)) {
+            $out[$part] = ['error' => ['code' => 'forbidden', 'message' => "This API key does not have the '{$resource}.{$action}' permission."]];
+            continue;
+        }
+        $GLOBALS['FREEITSM_API_CAPTURE'] = ($GLOBALS['FREEITSM_API_CAPTURE'] ?? 0) + 1;
+        try {
+            apiV1RequireModulesEnabled($conn, $resource, "/tickets/$ticketId/$part");
+            $handler($conn, $apiKey, [$ticketId], []);
+            $out[$part] = ['error' => ['code' => 'no_answer', 'message' => 'The part gave no answer.']];
+        } catch (ApiCaptured $c) {
+            $out[$part] = $c->error !== null ? ['error' => $c->error] : (['data' => $c->data] + ($c->meta !== null ? ['meta' => $c->meta] : []));
+        } catch (Throwable $e) {
+            error_log("API include $part: " . $e->getMessage());
+            $out[$part] = ['error' => ['code' => 'server_error', 'message' => 'That part could not be read.']];
+        } finally {
+            $GLOBALS['FREEITSM_API_CAPTURE']--;
+        }
+    }
+    return $out;
 }
