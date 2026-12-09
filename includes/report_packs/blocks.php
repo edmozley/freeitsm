@@ -259,6 +259,18 @@ function rpHandlers(): array
             'module' => 'assets', 'kind' => 'table', 'fn' => 'rpAssetsRetired',
             'opts' => ['limit' => rpOptInt(t('reporting.packs.opt.rows'), 10, 2000, 500)],
         ],
+        // Discussion #314: how old the estate is, by purchase date.
+        'assets.age' => [
+            'module' => 'assets', 'kind' => 'chart', 'fn' => 'rpAssetsByAge',
+            'opts' => ['chart' => rpChartOpt('bar')],
+        ],
+        'assets.older' => [
+            'module' => 'assets', 'kind' => 'table', 'fn' => 'rpAssetsOlder',
+            'opts' => [
+                'years' => rpOptInt(t('reporting.packs.opt.older_years'), 1, 20, 5),
+                'limit' => rpOptInt(t('reporting.packs.opt.rows'), 10, 2000, 500),
+            ],
+        ],
         // GH #310: which assets cause the most tickets. Need Tickets too (checked in the functions).
         'assets.tickets_kpis' => [
             'module' => 'assets', 'kind' => 'kpi', 'fn' => 'rpAssetTicketsKpis',
@@ -570,6 +582,8 @@ function rpToolboxItems(): array
         'assets_by_status'   => ['handler' => 'assets.breakdown', 'area' => 'assets', 'span' => 6,  'opts' => ['by' => 'status', 'chart' => 'pie'], 'kw' => 'status in use stock'],
         'assets_expiring'    => ['handler' => 'assets.expiring',  'area' => 'assets', 'span' => 12, 'opts' => [], 'kw' => 'warranty lease expiring expiry renewals'],
         'assets_retired'     => ['handler' => 'assets.retired',   'area' => 'assets', 'span' => 12, 'opts' => [], 'kw' => 'retired disposed decommissioned transferred removed serial'],
+        'assets_by_age'      => ['handler' => 'assets.age',       'area' => 'assets', 'span' => 6,  'opts' => ['chart' => 'bar'], 'kw' => 'age old purchase date bought years replacement refresh lifecycle'],
+        'assets_older'       => ['handler' => 'assets.older',     'area' => 'assets', 'span' => 12, 'opts' => ['years' => 5], 'kw' => 'old older than years purchase date bought replacement refresh lifecycle warranty'],
         // GH #310: assets and their tickets
         'assets_tickets_kpis'        => ['handler' => 'assets.tickets_kpis',      'area' => 'assets', 'span' => 12, 'opts' => [], 'kw' => 'tickets per asset devices faults incidents summary busiest'],
         'assets_tickets_top'         => ['handler' => 'assets.tickets_list',      'area' => 'assets', 'span' => 12, 'opts' => ['sort' => 'count', 'limit' => 10], 'kw' => 'top most tickets problem devices faulty assets worst'],

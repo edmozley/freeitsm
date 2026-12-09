@@ -209,6 +209,55 @@ function workflowLastMessageWanted(...$parts): bool
     return false;
 }
 
+/** Discussion #539: the ticket's first message - the request it was raised with. */
+const WORKFLOW_FIRST_MESSAGE_PATHS = ['first_message.text', 'first_message.from_name', 'first_message.received', 'first_message.subject'];
+
+/** Does the workflow use any first_message code? Same shape as workflowLastMessageWanted(). */
+function workflowFirstMessageWanted(...$parts): bool
+{
+    foreach ($parts as $p) {
+        $s = is_string($p) ? $p : json_encode($p);
+        if ($s !== false && str_contains((string)$s, 'first_message.')) return true;
+    }
+    return false;
+}
+
+/**
+ * Discussion #539 (marek557: "a way to get the initial ticket body in a workflow email"): the
+ * message the ticket was raised with - the row marked is_initial, whether it came by email,
+ * the portal or an analyst logging a call. `text` is plain text with any quoted emails
+ * underneath cut, as {{last_message.text}} is; the whole message when nothing is quoted.
+ *
+ * @return array{text:string, from_name:string, received:string, subject:string}  all '' when there is none
+ */
+function workflowFirstMessage(PDO $conn, int $ticketId): array
+{
+    $none = ['text' => '', 'from_name' => '', 'received' => '', 'subject' => ''];
+    if ($ticketId <= 0) return $none;
+    try {
+        $st = $conn->prepare(
+            "SELECT subject, received_datetime, body_content, body_type, from_name, from_address
+               FROM emails WHERE ticket_id = ? AND is_initial = 1 ORDER BY id ASC LIMIT 1"
+        );
+        $st->execute([$ticketId]);
+        $row = $st->fetch(PDO::FETCH_ASSOC);
+    } catch (Throwable) {
+        return $none;
+    }
+    if (!$row) return $none;
+    require_once __DIR__ . '/timezone.php';
+    $html = (string)($row['body_content'] ?? '');
+    $type = (string)($row['body_type'] ?? 'html');
+    $text = workflowReplyCutText(workflowReplyPlain(workflowReplyCutHtml($html), $type));
+    if ($text === '') $text = workflowReplyPlain($html, $type);
+    return [
+        'text'      => workflowReplyCap($text),
+        'from_name' => (string)(($row['from_name'] ?? '') !== '' ? $row['from_name'] : ($row['from_address'] ?? '')),
+        'received'  => fmt_datetime($row['received_datetime'] ?? null),
+        'subject'   => (string)($row['subject'] ?? ''),
+    ];
+}
+
 /**
  * GH #504: the last message an ANALYST sent on a ticket - an email or chat reply
  * (emails.sent_by_analyst_id, GH #452). FreeITSM's own messages (acknowledgements,

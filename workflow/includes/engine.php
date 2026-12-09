@@ -449,6 +449,8 @@ class WorkflowEngine
             // GH #504: the last message an analyst sent - filled only when a workflow uses it
             // (enrichWithLastMessage), the same way as the reply text of discussion #451.
             'last_message.text', 'last_message.from_name', 'last_message.sent', 'last_message.subject',
+            // Discussion #539: the message the ticket was raised with - same loading and rules.
+            'first_message.text', 'first_message.from_name', 'first_message.received', 'first_message.subject',
         ];
         $jmlFields     = ['jml_case.id', 'jml_case.kind', 'jml_case.person_name', 'jml_case.person_email', 'jml_case.user_id',
                           'jml_case.effective_date', 'jml_case.status', 'jml_case.template_name', 'jml_case.parent_task_id'];
@@ -1045,6 +1047,7 @@ class WorkflowEngine
         $has = false;
         foreach (['body', 'new_text'] as $k) if (($payload['reply'][$k] ?? '') !== '') $has = true;
         if (($payload['last_message']['text'] ?? '') !== '') $has = true;   // GH #504, same rule
+        if (($payload['first_message']['text'] ?? '') !== '') $has = true;  // discussion #539, same rule
         if (!$has) return $payload;
         $tid = (int)($payload['ticket']['id'] ?? ($payload['ticket_id'] ?? 0));
         try {
@@ -1056,6 +1059,7 @@ class WorkflowEngine
         if ($confidential) {
             if (isset($payload['reply']) && is_array($payload['reply'])) $payload['reply']['body'] = $payload['reply']['new_text'] = '';
             if (isset($payload['last_message']) && is_array($payload['last_message'])) $payload['last_message']['text'] = '';
+            if (isset($payload['first_message']) && is_array($payload['first_message'])) $payload['first_message']['text'] = '';
         }
         return $payload;
     }
@@ -1077,6 +1081,27 @@ class WorkflowEngine
             $payload['last_message'] = workflowLastAnalystMessage($conn, $tid);
         } catch (Throwable $e) {
             error_log('[WorkflowEngine] last message: ' . $e->getMessage());   // the codes are blank, the run goes on
+        }
+        return $payload;
+    }
+
+    /**
+     * Discussion #539: {{first_message.text}}, .from_name, .received and .subject - the message
+     * the ticket was raised with (workflowFirstMessage()). Loaded only for a workflow that uses
+     * them, after the run's snapshot, exactly as enrichWithLastMessage(). Never clobbers a value
+     * already in the payload (a Test fire's made-up text stays as typed).
+     *
+     * @param array $payload  the run's payload
+     */
+    public static function enrichWithFirstMessage(PDO $conn, array $payload): array
+    {
+        $tid = (int)($payload['ticket']['id'] ?? ($payload['ticket_id'] ?? 0));
+        if ($tid <= 0 || isset($payload['first_message'])) return $payload;
+        try {
+            require_once dirname(__DIR__, 2) . '/includes/workflow_reply.php';
+            $payload['first_message'] = workflowFirstMessage($conn, $tid);
+        } catch (Throwable $e) {
+            error_log('[WorkflowEngine] first message: ' . $e->getMessage());   // the codes are blank, the run goes on
         }
         return $payload;
     }
@@ -1221,6 +1246,9 @@ class WorkflowEngine
         'reply.received'        => 'When the reply arrived.',
         'reply.subject'         => 'The subject line of the reply.',
         'reply.has_attachments' => 'Yes when the reply has files attached. The files stay on the ticket.',
+        'first_message.text'    => 'The request the ticket was raised with, as plain text, without any quoted emails underneath. Empty on a confidential ticket except in Send email.',
+        'first_message.from_name' => 'Who the first message came from - their name, or their address when it had no name.',
+        'first_message.received'  => 'When the ticket was raised.',
     ];
 
     /**
@@ -2463,6 +2491,10 @@ class WorkflowEngine
             if (workflowLastMessageWanted($conditions, $actions)) {
                 $payload = self::enrichWithLastMessage($conn, $payload);
             }
+            // Discussion #539: the request the ticket was raised with - same rules again.
+            if (workflowFirstMessageWanted($conditions, $actions)) {
+                $payload = self::enrichWithFirstMessage($conn, $payload);
+            }
 
             // Conditions — AND semantics. If any fails the run is "skipped".
             $conditionsPassed = self::evaluateConditions($conditions, $payload, $stepLog);
@@ -3319,10 +3351,72 @@ class WorkflowEngine
     private static function renderTemplate(string $tmpl, array $payload): string
     {
         return preg_replace_callback('/\{\{\s*([^}]+?)\s*\}\}/', function ($m) use ($payload) {
-            $val = self::dotGet($payload, $m[1]);
-            if (is_array($val)) return json_encode($val);
-            return $val === null ? '' : (string)$val;
+            // Discussion #305: text functions after the path - {{form.first_name | first | lower}}.
+            // A code with no | is read exactly as before.
+            $parts = explode('|', $m[1]);
+            $val = self::dotGet($payload, trim(array_shift($parts)));
+            $s = is_array($val) ? json_encode($val) : ($val === null ? '' : (string)$val);
+            foreach ($parts as $f) $s = self::applyMergeFunction($s, trim($f));
+            return $s;
         }, $tmpl);
+    }
+
+    /**
+     * The text functions a merge code can use after a | (discussion #305, Shadowtech87: a
+     * username from "the first initial of the first name ... concatenated with the last name").
+     * Each takes the text so far and gives new text; they chain left to right. Names and what
+     * they do - the editor's help and tests/workflow-merge-functions.php read this list.
+     *
+     * TRAP: a fixed list of plain string functions, never a way to run code - and no regular
+     * expressions: a pattern typed into a workflow could hang the server on the wrong text.
+     */
+    public const MERGE_FUNCTIONS = [
+        'upper'      => 'CAPITALS',
+        'lower'      => 'small letters',
+        'title'      => 'Each Word Capitalised',
+        'trim'       => 'spaces taken off both ends',
+        'first'      => 'the first letter only',
+        'left'       => 'left(3) - the first 3 letters',
+        'right'      => 'right(4) - the last 4 letters',
+        'first_word' => 'the first word',
+        'last_word'  => 'the last word',
+        'nospace'    => 'every space taken out',
+        'replace'    => 'replace(" ", ".") - every space becomes a full stop',
+        'default'    => 'default("not given") - used when the value is empty',
+    ];
+
+    /**
+     * One text function on one value. An unknown name leaves the text as it was (a typo shows
+     * up in the preview as the plain value, never as an error that stops the run).
+     *
+     * @param string $s  the text so far
+     * @param string $call  the function as written: lower, left(3), replace(" ", ".")
+     */
+    private static function applyMergeFunction(string $s, string $call): string
+    {
+        if (!preg_match('/^([a-z_]+)\s*(?:\((.*)\))?$/s', $call, $m)) return $s;
+        $args = [];
+        if (isset($m[2]) && trim($m[2]) !== '') {
+            // One argument each: "double", 'single' or a number. Unmatched groups come back null.
+            preg_match_all('/"((?:[^"\\\\]|\\\\.)*)"|\'((?:[^\'\\\\]|\\\\.)*)\'|(-?\d+)/', $m[2], $am, PREG_SET_ORDER | PREG_UNMATCHED_AS_NULL);
+            foreach ($am as $a) $args[] = ($a[3] ?? null) !== null ? (int)$a[3] : stripslashes((string)($a[1] ?? $a[2] ?? ''));
+        }
+        $words = fn(string $t) => preg_split('/\s+/u', trim($t), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+        switch ($m[1]) {
+            case 'upper':      return mb_strtoupper($s);
+            case 'lower':      return mb_strtolower($s);
+            case 'title':      return mb_convert_case(mb_strtolower($s), MB_CASE_TITLE);
+            case 'trim':       return trim($s);
+            case 'first':      return mb_substr(trim($s), 0, 1);
+            case 'left':       return mb_substr($s, 0, max(0, (int)($args[0] ?? 1)));
+            case 'right':      $n = max(0, (int)($args[0] ?? 1)); return $n === 0 ? '' : mb_substr($s, -$n);
+            case 'first_word': return $words($s)[0] ?? '';
+            case 'last_word':  $w = $words($s); return $w ? $w[count($w) - 1] : '';
+            case 'nospace':    return preg_replace('/\s+/u', '', $s);
+            case 'replace':    return isset($args[0]) && (string)$args[0] !== '' ? str_replace((string)$args[0], (string)($args[1] ?? ''), $s) : $s;
+            case 'default':    return trim($s) === '' ? (string)($args[0] ?? '') : $s;
+        }
+        return $s;
     }
 
     /**

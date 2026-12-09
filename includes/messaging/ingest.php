@@ -191,9 +191,9 @@ function ingestInboundMessage(PDO $conn, array $channel, array $msg): array
         require_once __DIR__ . '/../ticket_sensitivity.php';
         ticketSensitivityApplyDefaults($conn, $ticketId);
         // GH #525: a ticket that arrives by WhatsApp, Teams or another channel is a new
-        // ticket like an emailed one - workflows and the bell hear about it. It never did.
-        require_once __DIR__ . '/../ticket_events.php';
-        ticketDispatchCreated($conn, (int)$ticketId, null);
+        // ticket like an emailed one - workflows and the bell hear about it. Announced
+        // AFTER its message is stored, below (discussion #539).
+        $announceCreated = true;
     } else {
         $conn->prepare("UPDATE tickets SET updated_datetime = UTC_TIMESTAMP(), last_inbound_at = UTC_TIMESTAMP() WHERE id = ?")
              ->execute([$ticketId]);
@@ -225,6 +225,13 @@ function ingestInboundMessage(PDO $conn, array $channel, array $msg): array
         (int) $channel['id'],
     ]);
     $dbEmailId = (int) $conn->lastInsertId();
+
+    // TRAP: "a ticket is created" only once its first message is stored - workflows run at
+    // once, and {{first_message.text}} (discussion #539) and the search index read that row.
+    if (!empty($announceCreated)) {
+        require_once __DIR__ . '/../ticket_events.php';
+        ticketDispatchCreated($conn, (int)$ticketId, null);
+    }
 
     // Download any media and attach it (reuses the email-attachment store, so it shows
     // in the reading pane's attachment bar like any email attachment).

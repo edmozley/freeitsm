@@ -993,6 +993,7 @@ return [
             'chart'             => 'Chart type',
             'limit'             => 'Most shown',
             'rows'              => 'Most rows',
+            'older_years'       => 'Older than (years)',
             'series'            => 'Show',
             'grouping'          => 'Group dates by',
             'col_status'        => 'Status column',
@@ -1242,6 +1243,16 @@ return [
             'encryption'     => 'Encryption',
         ],
 
+        // Discussion #314: Assets by age.
+        'age' => [
+            'under1'       => 'Under 1 year',
+            '1to3'         => '1 to 3 years',
+            '3to5'         => '3 to 5 years',
+            '5to7'         => '5 to 7 years',
+            'over7'        => 'Over 7 years',
+            'unknown'      => 'No purchase date',
+            'undated_note' => '{n} assets have no purchase date, so their age is not known - add it on the asset.',
+        ],
         'col' => [
             'ref'           => 'Ref',
             'assignee'      => 'Assigned to',
@@ -1276,6 +1287,8 @@ return [
             'model'         => 'Model',
             'user'          => 'User',
             'warranty_ends' => 'Warranty ends',
+            'purchased'     => 'Purchased',
+            'age_years'     => 'Age (years)',
             'lease_ends'    => 'Lease ends',
             'project'       => 'Project',
             'account'       => 'Account',
@@ -1328,6 +1341,7 @@ return [
 
         'empty' => [
             'retired'   => 'No assets were retired in this period.',
+            'older'     => 'No asset was bought more than {n} years ago.',
             'changes'   => 'No changes in this period.',
             'tickets'   => 'No tickets in this period.',
             'services'  => 'No services to show.',
@@ -1400,6 +1414,8 @@ return [
             'assets_by_os'      => ['title' => 'Assets by operating system', 'desc' => 'Operating systems across your assets.'],
             'assets_by_status'  => ['title' => 'Assets by status',       'desc' => 'In use, in stock, retired and so on.'],
             'assets_expiring'   => ['title' => 'Warranties and leases ending', 'desc' => 'Assets whose warranty or lease ends in the period.'],
+            'assets_by_age'     => ['title' => 'Assets by age',          'desc' => 'How long ago your assets were bought, from their purchase date - and how many have no purchase date.'],
+            'assets_older'      => ['title' => 'Assets older than N years', 'desc' => 'Assets bought more than a number of years ago (5 to start with), oldest first, with when their warranty ended - the list a hardware refresh starts from.'],
             'intune_kpis'       => ['title' => 'Intune summary',         'desc' => 'Devices, compliance, encryption and devices that have stopped syncing.'],
             'intune_compliance' => ['title' => 'Intune compliance',      'desc' => 'Compliant and non-compliant devices.'],
             'intune_os'         => ['title' => 'Intune operating systems', 'desc' => 'Operating systems across Intune devices.'],

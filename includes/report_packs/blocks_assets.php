@@ -203,3 +203,95 @@ function rpAssetsRetired(PDO $conn, int $analystId, array $o, array $range, $ten
             'note'  => $more ? t('reporting.packs.truncated', ['n' => $o['limit']]) : null,
             'empty' => t('reporting.packs.empty.retired')];
 }
+
+/**
+ * Discussion #314 (JJKJEK: "show me all computers older than 5 yrs. Most only had a 3 yr
+ * warranty"): assets grouped by how long ago they were bought - a snapshot of today. Assets
+ * with no purchase date are their own bar, never left out (incomplete records shown, so the
+ * gap gets fixed).
+ *
+ * @param array $o  the block's cleaned options: chart
+ * @param array $range  the pack's range (not used - a snapshot of today)
+ * @param mixed $tenant  the pack's company: 'active', 'all' or a company id
+ */
+function rpAssetsByAge(PDO $conn, int $analystId, array $o, array $range, $tenant): array
+{
+    [$tSql, $tParams] = rpTenantClause($conn, $analystId, $tenant, 'x.tenant_id');
+    $tSql .= assetNotRetiredSql($conn, 'x');
+    $s = $conn->prepare("SELECT CASE
+                                  WHEN x.purchase_date IS NULL THEN 'unknown'
+                                  WHEN x.purchase_date > UTC_DATE() - INTERVAL 1 YEAR THEN 'under1'
+                                  WHEN x.purchase_date > UTC_DATE() - INTERVAL 3 YEAR THEN '1to3'
+                                  WHEN x.purchase_date > UTC_DATE() - INTERVAL 5 YEAR THEN '3to5'
+                                  WHEN x.purchase_date > UTC_DATE() - INTERVAL 7 YEAR THEN '5to7'
+                                  ELSE 'over7' END AS bucket, COUNT(*) AS value
+                           FROM assets x WHERE 1=1$tSql GROUP BY bucket");
+    $s->execute($tParams);
+    $got = $s->fetchAll(PDO::FETCH_KEY_PAIR);
+    $rows = [];
+    // Youngest first, then the ones with no date - every bucket shown, so an empty one reads as 0.
+    foreach (['under1', '1to3', '3to5', '5to7', 'over7', 'unknown'] as $b) {
+        $rows[] = ['label' => t('reporting.packs.age.' . $b), 'value' => (int)($got[$b] ?? 0)];
+    }
+    $data = rpChartFromRows($rows, 6, $o['chart'], t('reporting.packs.series.assets'));
+    $data['snapshot'] = true;
+    return $data;
+}
+
+/**
+ * Discussion #314: assets bought more than N years ago, oldest first - with when they were
+ * bought, how old they are and when their warranty ended. Retired assets are left out (they
+ * have left the estate); assets with no purchase date cannot be judged and are counted in
+ * a note instead, so the gap is visible.
+ *
+ * @param array $o  the block's cleaned options: years, limit (rows)
+ * @param array $range  the pack's range (not used - a snapshot of today)
+ * @param mixed $tenant  the pack's company: 'active', 'all' or a company id
+ */
+function rpAssetsOlder(PDO $conn, int $analystId, array $o, array $range, $tenant): array
+{
+    [$tSql, $tParams] = rpTenantClause($conn, $analystId, $tenant, 'x.tenant_id');
+    $tSql .= assetNotRetiredSql($conn, 'x');
+    $years = (int)$o['years'];
+    $s = $conn->prepare("SELECT x.hostname, x.asset_tag, x.manufacturer, x.model, x.logged_in_user, x.purchase_date, x.warranty_expiry,
+                                aty.name AS type_name, TIMESTAMPDIFF(MONTH, x.purchase_date, UTC_DATE()) AS months
+                           FROM assets x
+                      LEFT JOIN asset_types aty ON aty.id = x.asset_type_id
+                          WHERE x.purchase_date IS NOT NULL AND x.purchase_date <= UTC_DATE() - INTERVAL $years YEAR$tSql
+                          ORDER BY x.purchase_date ASC, x.id ASC
+                          LIMIT " . ((int)$o['limit'] + 1));
+    $s->execute($tParams);
+    $rows = $s->fetchAll(PDO::FETCH_ASSOC);
+    $more = count($rows) > $o['limit'];
+    if ($more) array_pop($rows);
+    $out = [];
+    foreach ($rows as $r) {
+        $out[] = [
+            'asset'     => trim($r['hostname'] . ($r['asset_tag'] ? ' (' . $r['asset_tag'] . ')' : '')),
+            'type'      => (string)$r['type_name'],
+            'model'     => trim($r['manufacturer'] . ' ' . $r['model']),
+            'user'      => (string)$r['logged_in_user'],
+            'purchased' => rpFmtDate(substr((string)$r['purchase_date'], 0, 10)),
+            'age'       => number_format(((int)$r['months']) / 12, 1),
+            'warranty'  => $r['warranty_expiry'] ? rpFmtDate(substr((string)$r['warranty_expiry'], 0, 10)) : '',
+        ];
+    }
+    $u = $conn->prepare("SELECT COUNT(*) FROM assets x WHERE x.purchase_date IS NULL$tSql");
+    $u->execute($tParams);
+    $undated = (int)$u->fetchColumn();
+    $notes = [];
+    if ($more) $notes[] = t('reporting.packs.truncated', ['n' => $o['limit']]);
+    if ($undated > 0) $notes[] = t('reporting.packs.age.undated_note', ['n' => $undated]);
+    return ['kind' => 'table', 'rows' => $out,
+            'columns' => [
+                ['key' => 'asset',     'label' => t('reporting.packs.col.asset'),         'w' => 22],
+                ['key' => 'type',      'label' => t('reporting.packs.col.type'),          'w' => 12],
+                ['key' => 'model',     'label' => t('reporting.packs.col.model'),         'w' => 20],
+                ['key' => 'user',      'label' => t('reporting.packs.col.user'),          'w' => 16],
+                ['key' => 'purchased', 'label' => t('reporting.packs.col.purchased'),     'w' => 11],
+                ['key' => 'age',       'label' => t('reporting.packs.col.age_years'),     'w' => 8],
+                ['key' => 'warranty',  'label' => t('reporting.packs.col.warranty_ends'), 'w' => 11],
+            ],
+            'note'  => $notes ? implode(' ', $notes) : null,
+            'empty' => t('reporting.packs.empty.older', ['n' => $years])];
+}

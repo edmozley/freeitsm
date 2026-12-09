@@ -1258,7 +1258,8 @@ const WFE = (() => {
     function unknownVarsIn(text) {
         const out = [];
         String(text || '').replace(VAR_RE, (_, p) => {
-            const path = p.trim();
+            // Discussion #305: {{path | lower | first}} - only the path is checked, the text functions are not codes.
+            const path = p.split('|')[0].trim();
             if (!isKnownVar(path) && !out.includes(path)) out.push(path);
             return '';
         });

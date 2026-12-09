@@ -218,7 +218,7 @@ function webchatVisitorName(array $conversation): string
  * @param array $channel  the widget/channel row (its tenant_id sets the ticket's company)
  * @param string $subject  the ticket subject, from buildChannelSubject()
  */
-function webchatOpenTicket(PDO $conn, array $conversation, array $channel, string $subject): int
+function webchatOpenTicket(PDO $conn, array $conversation, array $channel, string $subject, bool $announce = true): int
 {
     require_once __DIR__ . '/../messaging/ingest.php';
 
@@ -265,10 +265,20 @@ function webchatOpenTicket(PDO $conn, array $conversation, array $channel, strin
 
     // GH #525: workflows on "a ticket is created" (with Origin = Web chat) and the bell
     // never heard about web chat tickets - the event was never sent from here.
-    require_once __DIR__ . '/../ticket_events.php';
-    ticketDispatchCreated($conn, $ticketId, null, $email !== '' ? $email : null);
+    // TRAP: both callers below pass $announce = false and call webchatAnnounceCreated() once the
+    // opening message is stored - workflows run at once, and {{first_message.text}} (discussion
+    // #539) and the search index read that row.
+    if ($announce) webchatAnnounceCreated($conn, $ticketId, $conversation);
 
     return $ticketId;
+}
+
+/** "A ticket is created" for a web chat ticket - after its opening message is stored. */
+function webchatAnnounceCreated(PDO $conn, int $ticketId, array $conversation): void
+{
+    $email = trim((string)($conversation['visitor_email'] ?? ''));
+    require_once __DIR__ . '/../ticket_events.php';
+    ticketDispatchCreated($conn, $ticketId, null, $email !== '' ? $email : null);
 }
 
 /**
@@ -377,7 +387,7 @@ function webchatIngestMessage(PDO $conn, array $conversation, array $channel, st
 
     if ($isInitial) {
         $subject  = buildChannelSubject('webchat', webchatVisitorName($conversation), $body);
-        $ticketId = webchatOpenTicket($conn, $conversation, $channel, $subject);
+        $ticketId = webchatOpenTicket($conn, $conversation, $channel, $subject, false);
     } else {
         $conn->prepare("UPDATE tickets SET updated_datetime = UTC_TIMESTAMP(), last_inbound_at = UTC_TIMESTAMP() WHERE id = ?")
              ->execute([$ticketId]);
@@ -392,6 +402,7 @@ function webchatIngestMessage(PDO $conn, array $conversation, array $channel, st
     // $emailId (out) is the stored inbound emails.id — a plain widget polls the emails
     // table, so the caller returns it as the cursor to skip its own optimistic echo.
     $emailId = webchatInsertInbound($conn, $ticketId, $conversation, $channel, $body, $isInitial);
+    if ($isInitial) webchatAnnounceCreated($conn, $ticketId, $conversation);
 
     return $ticketId;
 }
@@ -589,8 +600,9 @@ function webchatPromoteToTicket(PDO $conn, array $conversation, array $channel, 
     }
 
     $subject  = buildChannelSubject('webchat', $displayName, $subjectSeed);
-    $ticketId = webchatOpenTicket($conn, $conversation, $channel, $subject);
+    $ticketId = webchatOpenTicket($conn, $conversation, $channel, $subject, false);
     $emailId  = webchatInsertInbound($conn, $ticketId, $conversation, $channel, $openingBody, true);
+    webchatAnnounceCreated($conn, $ticketId, $conversation);
 
     if ($mode === 'email') {
         require_once __DIR__ . '/../messaging/ingest.php';

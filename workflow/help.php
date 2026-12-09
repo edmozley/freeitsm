@@ -258,6 +258,8 @@ $helpMultiCompany = isMultiTenant(connectToDatabase());
             </ul>
             <div class="help-note"><?php echo t('workflow.help.variables_reply'); /* discussion #451 */ ?></div>
             <div class="help-note"><?php echo t('workflow.help.variables_last_message'); /* GH #504 */ ?></div>
+            <div class="help-note"><?php echo t('workflow.help.variables_first_message'); /* discussion #539 */ ?></div>
+            <div class="help-note"><?php echo t('workflow.help.variables_functions'); /* discussion #305 */ ?></div>
             <div class="help-note"><?php echo t('workflow.help.variables_tip'); ?></div>
 
             <h4><?php echo htmlspecialchars(t('workflow.help.variables_chain_heading')); ?></h4>
