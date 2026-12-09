@@ -263,6 +263,7 @@ $translationNamespaces = ['common', 'network-mapper'];
                     </div>
 
                     <p class="help-note"><?php echo t('network-mapper.help.pages_tip'); ?></p>
+                    <p class="help-note"><?php echo t('network-mapper.help.present_zoom_tip'); /* discussion #503 */ ?></p>
 
                     <?php /* Discussion #434: a background picture per page */ ?>
                     <h4 id="background"><?php echo htmlspecialchars(t('network-mapper.help.bg_title')); ?></h4>

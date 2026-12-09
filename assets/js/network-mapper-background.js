@@ -3,6 +3,7 @@
  *
  *   NMBackground.isPdf(file)                 a PDF, by its type or name
  *   NMBackground.openPdf(file) -> {pages, render(n) -> Blob, close()}
+ *   NMBackground.isSvg(file) / renderSvg(file) -> Blob   an SVG drawn as a sharp picture (discussion #503)
  *   NMBackground.prepare(blobOrFile, name) -> {blob, name}   small enough to upload
  *
  * WHY IN THE BROWSER: a floor plan is often a PDF, or a picture far bigger than the 4 MB the
@@ -66,6 +67,48 @@
         };
     }
 
+    /** An SVG drawing, by its type or name (discussion #503). */
+    function isSvg(file) {
+        return !!file && (file.type === 'image/svg+xml' || /\.svg$/i.test(file.name || ''));
+    }
+
+    /**
+     * Discussion #503: an SVG floor plan, drawn as a picture MAX_SIDE pixels on its longer side,
+     * so it stays sharp when the background is stretched to fit the rooms.
+     * TRAP: the SVG is drawn through an <img>, never put in the page and never uploaded - an SVG
+     * can carry script, and an <img> runs none and fetches nothing outside the file.
+     */
+    async function renderSvg(file) {
+        const text = await file.text();
+        // The drawing's own size: width/height, else its viewBox, else a sensible default.
+        const doc = new DOMParser().parseFromString(text, 'image/svg+xml');
+        const root = doc.documentElement;
+        if (!root || root.nodeName.toLowerCase() !== 'svg') throw new Error('not_image');
+        const num = v => { const n = parseFloat(v || ''); return isFinite(n) && n > 0 ? n : 0; };
+        let w = num(root.getAttribute('width')), h = num(root.getAttribute('height'));
+        const vb = (root.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);
+        if ((!w || !h) && vb.length === 4 && vb[2] > 0 && vb[3] > 0) { w = vb[2]; h = vb[3]; }
+        if (!w || !h) { w = 1600; h = 1200; }
+        const k = MAX_SIDE / Math.max(w, h);
+        const cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+        // Give the root the size we draw at, so a drawing with only a viewBox fills the canvas.
+        root.setAttribute('width', String(cw));
+        root.setAttribute('height', String(ch));
+        const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(root)], { type: 'image/svg+xml' }));
+        try {
+            const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('not_image')); i.src = url; });
+            const cv = document.createElement('canvas');
+            cv.width = cw; cv.height = ch;
+            const ctx = cv.getContext('2d');
+            ctx.fillStyle = '#ffffff';   // an SVG is see-through unless it says otherwise; a plan reads on white
+            ctx.fillRect(0, 0, cw, ch);
+            ctx.drawImage(img, 0, 0, cw, ch);
+            return toBlob(cv, 'image/png');
+        } finally {
+            URL.revokeObjectURL(url);
+        }
+    }
+
     function toBlob(cv, type, q) {
         return new Promise(res => cv.toBlob(b => res(b), type, q));
     }
@@ -109,5 +152,5 @@
         throw new Error('too_big');
     }
 
-    window.NMBackground = { isPdf, openPdf, prepare, MAX_SIDE };
+    window.NMBackground = { isPdf, openPdf, isSvg, renderSvg, prepare, MAX_SIDE };
 })();

@@ -326,6 +326,12 @@
                 exitPresent();
                 return;
             }
+            // Discussion #503: + / - / 0 zoom in Present mode (0 = fit to the screen again).
+            if (isPresenting() && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                if (e.key === '+' || e.key === '=') { e.preventDefault(); presentZoom(1); return; }
+                if (e.key === '-' || e.key === '_') { e.preventDefault(); presentZoom(-1); return; }
+                if (e.key === '0') { e.preventDefault(); presentZoom(0); return; }
+            }
             const tag = (document.activeElement && document.activeElement.tagName) || '';
             if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
             if ((e.key === 'PageDown' || e.key === 'PageUp') && pages.length > 1) {   // GH #433: next / previous page
@@ -3037,6 +3043,15 @@
             n.focus();
             return;
         }
+        // Discussion #503: an SVG is drawn as a picture first, large, so it stays sharp when stretched.
+        if (window.NMBackground.isSvg && window.NMBackground.isSvg(f)) {
+            bgStatus(t('network-mapper.background.working'));
+            let blob;
+            try { blob = await window.NMBackground.renderSvg(f); }
+            catch (e) { bgStatus(t('network-mapper.background.not_image'), true); return; }
+            await useBackgroundBlob(blob, String(f.name || 'plan').replace(/\.svg$/i, '') + '.png');
+            return;
+        }
         await useBackgroundBlob(f, f.name);
     }
     async function useBackgroundPdfPage() {
@@ -5653,9 +5668,35 @@
         });
     }
 
+    /**
+     * Discussion #503 (Shadowtech87: "when i go into present mode the image is too large and i
+     * don't have an option to scroll the page if i zoom or its too small to see anything"):
+     * zoom while presenting. dir +1 / -1 steps through the zoom levels and keeps the middle of
+     * the screen where it was, and the canvas scrolls; 0 fits it to the screen again, without
+     * scrollbars, as Present opens.
+     *
+     * @param {number} dir  +1 zoom in, -1 zoom out, 0 fit
+     */
+    function presentZoom(dir) {
+        if (!isPresenting() || !elCanvas) return;
+        if (dir === 0) {
+            elEditor.classList.remove('is-present-zoomed');
+            requestAnimationFrame(() => zoomFit({ pad: 0, snap: false }));
+            return;
+        }
+        // The model point in the middle of the screen, kept there across the zoom.
+        const cx = (elCanvas.scrollLeft + elCanvas.clientWidth / 2) / zoom;
+        const cy = (elCanvas.scrollTop + elCanvas.clientHeight / 2) / zoom;
+        elEditor.classList.add('is-present-zoomed');
+        setZoom(zoomNext(dir));
+        elCanvas.scrollLeft = Math.max(0, cx * zoom - elCanvas.clientWidth / 2);
+        elCanvas.scrollTop = Math.max(0, cy * zoom - elCanvas.clientHeight / 2);
+    }
+
     /** Leaves Present mode and restores the zoom and scroll position from before. */
     function exitPresent() {
         if (!elEditor) return;
+        elEditor.classList.remove('is-present-zoomed');
         elEditor.classList.remove('is-presenting');
         document.body.classList.remove('nm-presenting');
         // Restore pre-Present zoom + scroll. Defer one frame so the
@@ -6025,6 +6066,7 @@
         zoomFit,
         enterPresent,
         exitPresent,
+        presentZoom,   // discussion #503
         // export
         exportPng,
         exportPdf,

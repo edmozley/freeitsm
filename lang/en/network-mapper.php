@@ -128,6 +128,12 @@ return [
         // Present mode
         'present_exit'     => 'Exit Present',
         'present_exit_title' => 'Exit Present mode (Esc)',
+        // Discussion #503
+        'present_zoom'       => 'Zoom',
+        'present_zoom_in'    => 'Zoom in (+)',
+        'present_zoom_out'   => 'Zoom out (-)',
+        'present_fit'        => 'Fit',
+        'present_fit_title'  => 'Fit the page to the screen (0)',
 
         // Read-only titles applied to gated buttons
         'readonly_save_title'    => 'This is a historical version — read-only',
@@ -551,7 +557,7 @@ return [
         'title'          => 'Background for this page',
         'intro'          => 'A floor plan, a site map or a photo of a rack, behind everything else on this page. It goes on its own layer at the bottom, locked so clicking on it never moves it.',
         'upload'         => 'Upload a picture or a PDF',
-        'upload_hint'    => 'PNG, JPEG, GIF, WebP or PDF. From Visio, use File > Save As > PDF or PNG first.',
+        'upload_hint'    => 'PNG, JPEG, GIF, WebP, SVG or PDF. From Visio, use File > Save As > SVG, PDF or PNG first.',
         'choose_file'    => 'Upload',
         'pdf_page'       => 'Page of the PDF',
         'pdf_page_of'    => 'of {count}',
@@ -853,9 +859,11 @@ return [
         'pages_step3' => '<strong>Order:</strong> the arrows move a layer up or down - shapes on a higher layer are drawn over those on a lower one. Double-click a name to rename it; deleting a layer moves what was on it to the layer below.',
         'pages_step4' => '<strong>Move something to another layer:</strong> select it and pick the <strong>Layer</strong> in its side panel.',
         'pages_tip' => 'Export and Present show the page you are on, without its hidden layers. Each page has its own CMDB objects, so the same server can appear on the overview and on its site page.',
+        // Discussion #503
+        'present_zoom_tip' => '<strong>Zoom while presenting:</strong> Present fits the page to the screen. To look closer, use <strong>+</strong> and <strong>&minus;</strong> at the bottom right (or the + and - keys) - the page then scrolls - and <strong>Fit</strong> (or 0) to see it all again.',
         'bg_title' => 'A background picture',
         'bg_body' => 'Each page can have a background - a floor plan, a site map or a photo of a rack - so you can put icons and CMDB objects where they really are.',
-        'bg_step1' => '<strong>Set it:</strong> <strong>Layers</strong> &rarr; <strong>Set background</strong>, or right-click an empty part of the page &rarr; <strong>Background...</strong>. Upload a PNG, JPEG, GIF or WebP, or a PDF (you pick the page), or pick one of My images. From Visio, use File &rarr; Save As &rarr; PDF or PNG first.',
+        'bg_step1' => '<strong>Set it:</strong> <strong>Layers</strong> &rarr; <strong>Set background</strong>, or right-click an empty part of the page &rarr; <strong>Background...</strong>. Upload a PNG, JPEG, GIF or WebP, an SVG (drawn large, so it stays sharp when you stretch it), or a PDF (you pick the page), or pick one of My images. From Visio, use File &rarr; Save As &rarr; SVG, PDF or PNG first.',
         'bg_step2' => '<strong>Where it goes:</strong> on its own <strong>Background</strong> layer, always at the bottom and locked, so clicking on the plan never moves it. It is fitted to the paper when one is set, otherwise to what is on the page.',
         'bg_step3' => '<strong>Adjust it:</strong> <strong>Layers</strong> &rarr; <strong>Adjust</strong>, or right-click &rarr; <strong>Adjust background</strong>. Drag to move it; the corners keep its shape (hold Shift to stretch); the bar has Opacity, Fit, Original and Remove. <strong>Done</strong> or Esc locks it again.',
         'bg_tip' => 'A big picture is made smaller in your browser before it is uploaded, so it works whatever the upload limit. The eye hides the background like any layer. To share a read-only map, export the page as PNG or PDF and use Save to Files, or put it in a Knowledge article with Insert picture from Files.',

@@ -1834,6 +1834,15 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         .nm-editor.is-presenting .nm-palette,
         .nm-editor.is-presenting .nm-detail-panel { display: none !important; }
         .nm-editor.is-presenting .nm-present-exit { display: block; }
+        /* Discussion #503: zoom while presenting - bottom right, out of the diagram's way. */
+        .nm-present-zoom { position: fixed; bottom: 14px; right: 14px; z-index: 2000; display: none; gap: 4px;
+                           padding: 4px; background: rgba(15, 23, 42, 0.85); border-radius: 999px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
+        .nm-present-zoom button { background: transparent; color: white; border: none; border-radius: 999px; cursor: pointer;
+                                  min-width: 32px; height: 28px; padding: 0 10px; font-size: var(--font-size-sm, 12px); font-weight: 600; }
+        .nm-present-zoom button:hover, .nm-present-zoom button:focus-visible { background: rgba(255, 255, 255, 0.18); outline: none; }
+        .nm-editor.is-presenting .nm-present-zoom { display: flex; }
+        /* Zoomed in while presenting: the diagram is bigger than the screen, so it scrolls. */
+        .nm-editor.is-presenting.is-present-zoomed .nm-canvas { overflow: auto !important; }
         /* Canvas-wrap fills the editor; the dot-grid background that normally
            sits behind the diagram is replaced with plain white so the
            presented view looks like a finished document, not a workspace. */
@@ -2011,6 +2020,12 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             </div>
             <!-- Floating Exit pill in Present mode (hidden until .nm-editor.is-presenting) -->
             <button class="nm-present-exit" id="presentExitBtn" onclick="NM.exitPresent()" title="<?php echo htmlspecialchars(t('network-mapper.editor.present_exit_title')); ?>"><?php echo htmlspecialchars(t('network-mapper.editor.present_exit')); ?></button>
+            <!-- Discussion #503: zoom while presenting (also the + - 0 keys) -->
+            <div class="nm-present-zoom" role="group" aria-label="<?php echo htmlspecialchars(t('network-mapper.editor.present_zoom')); ?>">
+                <button type="button" onclick="NM.presentZoom(-1)" title="<?php echo htmlspecialchars(t('network-mapper.editor.present_zoom_out')); ?>" aria-label="<?php echo htmlspecialchars(t('network-mapper.editor.present_zoom_out')); ?>">&minus;</button>
+                <button type="button" onclick="NM.presentZoom(0)" title="<?php echo htmlspecialchars(t('network-mapper.editor.present_fit_title')); ?>"><?php echo htmlspecialchars(t('network-mapper.editor.present_fit')); ?></button>
+                <button type="button" onclick="NM.presentZoom(1)" title="<?php echo htmlspecialchars(t('network-mapper.editor.present_zoom_in')); ?>" aria-label="<?php echo htmlspecialchars(t('network-mapper.editor.present_zoom_in')); ?>">+</button>
+            </div>
             <!-- Detail panel (slides in when a node is selected). Sits beside
                  the canvas inside the same wrap so it shrinks the canvas
                  rather than overlaying it — a chunk-D-only addition. -->
@@ -2141,7 +2156,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
                 <p class="nm-bg-intro"><?php echo htmlspecialchars(t('network-mapper.background.intro')); ?></p>
                 <div class="nm-bg-block">
                     <span class="nm-bg-label"><?php echo htmlspecialchars(t('network-mapper.background.upload')); ?></span>
-                    <input type="file" id="bgFile" accept="image/png,image/jpeg,image/gif,image/webp,application/pdf,.pdf" style="display:none" onchange="NM.onBackgroundFile(this)">
+                    <input type="file" id="bgFile" accept="image/png,image/jpeg,image/gif,image/webp,image/svg+xml,.svg,application/pdf,.pdf" style="display:none" onchange="NM.onBackgroundFile(this)">
                     <button type="button" class="nm-btn secondary" onclick="document.getElementById('bgFile').click()"><?php echo htmlspecialchars(t('network-mapper.background.choose_file')); ?></button>
                     <div class="nm-bg-hint"><?php echo htmlspecialchars(t('network-mapper.background.upload_hint')); ?></div>
                     <div class="nm-bg-pdf" id="bgPdfRow">
@@ -2330,8 +2345,8 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
     <script src="../assets/js/save-to-files.js?v=3"></script>
     <script>window.NM_CMDB = <?php echo $nmCmdb ? 'true' : 'false'; ?>; window.NM_CMDB_OFF = <?php echo json_encode(moduleIsEnabled(connectToDatabase(), 'cmdb') ? '' : moduleDisabledMessage('cmdb')); ?>;   // GH #217</script>
     <script src="../assets/js/network-mapper-shapes.js?v=2"></script>   <!-- GH #433: shape library -->
-    <script src="../assets/js/network-mapper-background.js?v=1"></script>   <!-- discussion #434: PDF page + big pictures, in the browser -->
-    <script src="../assets/js/network-mapper.js?v=25"></script>
+    <script src="../assets/js/network-mapper-background.js?v=2"></script>   <!-- discussion #434: PDF page + big pictures, in the browser -->
+    <script src="../assets/js/network-mapper.js?v=26"></script>
     <script>
         NM.init(<?php echo $diagramId; ?>);
 
