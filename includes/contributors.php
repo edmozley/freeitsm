@@ -41,11 +41,17 @@ function getContributors(): array
             'name'   => 'cloudcogsio',
             'github' => 'cloudcogsio',
             'date'   => '2026-12-07',
-            'what'   => 'Global Search (PRs #537 and #538, after 6.1.0): one search across tickets, tasks, changes, '
-                      . 'problems, contracts, projects, knowledge and documents, with every permission judged on the '
-                      . 'record at the moment of searching, a results page with previews, and the same search over '
-                      . 'the REST API and MCP. Before that, S3-compatible storage for Files and many careful fixes - '
-                      . 'each designed first, tested with positive controls, and honest about what it left open.',
+            // 14 merged pull requests, Nov-Dec 2026 (#318 to #538) - Ed, 9 Dec 2026: the
+            // entry named only two of them.
+            'what'   => 'Fourteen merged pull requests in a month. Global Search (#537, #538): one search across '
+                      . 'tickets, tasks, changes, problems, contracts, projects, knowledge and documents, every '
+                      . 'permission judged on the record as it is searched, with previews, REST and MCP. Most of '
+                      . 'Files as it is today: S3-compatible storage (#318, #528), the recycle bin (#353, #431) and '
+                      . 'Make available offline (#488). Also ticket participants and automatic replies recognised on '
+                      . 'inbound mail (#440), moving a change to another company (#406), a task\'s company and '
+                      . 'history in the REST API (#372, #457), and fixes to the notification bell, the task window '
+                      . 'and home-page branding (#455, #526, #527) - each designed first, tested with positive '
+                      . 'controls, and honest about what it left open.',
         ],
         [
             // Public GitHub handle, as on their own PR (#331, 2026-11-14).
