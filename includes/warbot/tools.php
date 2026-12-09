@@ -279,7 +279,7 @@ function warbotTools(): array
                            . 'linked changes not yet approved, and recent history. Use this for "how is the office move going".',
             'schema' => [
                 'type' => 'object',
-                'properties' => ['project' => ['type' => 'string', 'description' => 'Its code (PRJ-0042), id, or enough of its name to be unique.']],
+                'properties' => ['project' => ['type' => 'string', 'description' => 'Its code (PRJ-0042, or its own number), id, or enough of its name to be unique.']],
                 'required' => ['project'],
             ],
             'capability' => null,
@@ -291,7 +291,7 @@ function warbotTools(): array
             'schema' => [
                 'type' => 'object',
                 'properties' => [
-                    'project' => ['type' => 'string', 'description' => 'Its code (PRJ-0042), id, or enough of its name to be unique.'],
+                    'project' => ['type' => 'string', 'description' => 'Its code (PRJ-0042, or its own number), id, or enough of its name to be unique.'],
                     'type'    => ['type' => 'string', 'description' => 'risk, assumption, issue, dependency, decision or lesson. Omit for all.'],
                     'status'  => ['type' => 'string', 'description' => 'open (default), closed or all.'],
                 ],
@@ -306,7 +306,7 @@ function warbotTools(): array
             'schema' => [
                 'type' => 'object',
                 'properties' => [
-                    'project'   => ['type' => 'string', 'description' => 'Its code (PRJ-0042), id, or enough of its name to be unique.'],
+                    'project'   => ['type' => 'string', 'description' => 'Its code (PRJ-0042, or its own number), id, or enough of its name to be unique.'],
                     'open_only' => ['type' => 'boolean', 'description' => 'Only tasks not yet done (default true).'],
                 ],
                 'required' => ['project'],

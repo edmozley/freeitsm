@@ -279,19 +279,63 @@ function projectDecorate(array $p, array $stats, ?array $cfg = null): array
     $p['shown_health'] = in_array($p['status'], projectFinishedStatuses(), true)
         ? null
         : ($p['health'] !== 'auto' ? $p['health'] : $p['auto_health']);
-    $p['code'] = projectCode((int)$p['id']);
+    $p['code'] = projectCode((int)$p['id'], $p['number'] ?? null);
     $p['tools'] = projectEnabledTools($p);
     return $p;
 }
 
 /**
- * The reference people say out loud: PRJ-0042.
+ * The reference people say out loud: the project's issued number (CNSS-POA-DTIC-2027-0001,
+ * Projects -> Settings -> Numbering) or, until it has one, PRJ-0042.
+ *
+ * Callers that loaded the row pass its `number`, which costs nothing. Without it, the
+ * issued numbers are read ONCE per request (one query for every project - a list of 200
+ * is still one query, never 200) through the connection projectCodeUseConnection() was
+ * given, or a connection of its own.
+ *
+ * TRAP: the PRJ- code is not retired when a number is issued. projectIdFromRef()
+ *   (includes/projects/numbering.php) keeps finding a project by PRJ-0042 for ever -
+ *   it is in old emails, calendar entries and printed reports.
  *
  * @param int $id  the projects id
+ * @param ?string $number  the row's `number` column when the caller has it
  */
-function projectCode(int $id): string
+function projectCode(int $id, ?string $number = null): string
+{
+    if ($number !== null && $number !== '') return $number;
+    $map = projectCodeMap();
+    return $map[$id] ?? projectPrjCode($id);
+}
+
+/** The PRJ-0042 code, which every project keeps whatever its number. */
+function projectPrjCode(int $id): string
 {
     return 'PRJ-' . str_pad((string)$id, 4, '0', STR_PAD_LEFT);
+}
+
+/** Gives projectCode() a connection to read issued numbers through (so it opens none of its own). */
+function projectCodeUseConnection(PDO $conn): void
+{
+    $GLOBALS['__project_code_conn'] = $conn;
+}
+
+/** Records a number issued during this request, so projectCode() shows it straight away. */
+function projectCodeRemember(int $id, string $number): void
+{
+    projectCodeMap();
+    $GLOBALS['__project_code_map'][$id] = $number;
+}
+
+/** [project id => issued number], read once per request; empty before Database Verification. */
+function projectCodeMap(): array
+{
+    if (isset($GLOBALS['__project_code_map'])) return $GLOBALS['__project_code_map'];
+    $map = [];
+    try {
+        $conn = $GLOBALS['__project_code_conn'] ?? connectToDatabase();
+        foreach ($conn->query("SELECT id, number FROM projects WHERE number IS NOT NULL AND number <> ''")->fetchAll(PDO::FETCH_KEY_PAIR) as $id => $n) $map[(int)$id] = (string)$n;
+    } catch (Throwable) { /* no number column yet: every project is PRJ- */ }
+    return $GLOBALS['__project_code_map'] = $map;
 }
 
 /**
@@ -394,6 +438,9 @@ function projectDetail(PDO $conn, array $row): array
     $row['location_path'] = recordLocationPath($conn, !empty($row['location_id']) ? (int)$row['location_id'] : null);
     $stats = projectTaskStats($conn, [$id]);
     $project = projectDecorate($row, $stats[$id] ?? [], projectHealthConfig($conn));
+    // 6.4.0: its value from each numbering list, for the form's dropdowns.
+    require_once __DIR__ . '/numbering.php';
+    $project['number_values'] = (object)projectNumberValuesFor($conn, $id);
 
     $s = $conn->prepare("SELECT s.*,
                                 (SELECT COUNT(*) FROM tasks t WHERE t.project_stage_id = s.id AND t.parent_task_id IS NULL) AS task_total,

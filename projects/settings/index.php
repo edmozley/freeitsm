@@ -52,7 +52,7 @@ $row = function (string $label, string $desc, string $control) {
     <script src="../../assets/js/money.js?v=1"></script>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=29">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=97">
-    <link rel="stylesheet" href="../../assets/css/projects.css?v=52">
+    <link rel="stylesheet" href="../../assets/css/projects.css?v=54">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
 </head>
 <body data-mobile-module="projects" data-mobile-page="settings">
@@ -232,6 +232,86 @@ $row = function (string $label, string $desc, string $control) {
             <p class="prj-muted" id="tplNone" hidden><?php echo $tt('templates_none'); ?></p>
         </div>
         <?php endif; ?>
+
+        <?php if (settingsTabVisible($visibleTabs, 'numbering')):
+            /* 6.4.0: project numbers in the organisation's own format. Drawn and saved by
+               assets/js/projects-numbering.js over api/projects/numbering.php. */
+            $tn = fn(string $k) => htmlspecialchars(t('projects.numbering.' . $k)); ?>
+        <div class="tab-content<?php echo $activeTabId === 'numbering' ? ' active' : ''; ?>" id="numbering-tab" data-capability="<?php echo capKey(Cap::PROJECTS_NUMBERING); ?>">
+            <h2><?php echo $tn('title'); ?></h2>
+            <p class="prj-muted"><?php echo $tn('intro'); ?></p>
+            <div class="prj-form-error" id="pnNotReady" hidden><?php echo $tn('not_ready'); ?></div>
+            <div id="pnBody" hidden>
+                <?php
+                $row($tn('enabled'), $tn('enabled_desc'), '<select id="pnEnabled"><option value="0">' . htmlspecialchars(t('common.no')) . '</option><option value="1">' . htmlspecialchars(t('common.yes')) . '</option></select>');
+                $row($tn('format'), $tn('format_desc'),
+                    '<div class="prj-pn-parts" id="pnParts"></div>'
+                    . '<div class="prj-pn-add"><button type="button" class="btn btn-secondary prj-btn" data-pn-add="text">' . $tn('part_text') . '</button>'
+                    . '<select id="pnAddList" aria-label="' . $tn('part_list') . '"></select>'
+                    . '<button type="button" class="btn btn-secondary prj-btn" data-pn-add="year">' . $tn('part_year') . '</button>'
+                    . '<button type="button" class="btn btn-secondary prj-btn" data-pn-add="seq">' . $tn('part_seq') . '</button></div>');
+                $row($tn('separator'), $tn('separator_desc'), '<select id="pnSeparator"></select>');
+                $row($tn('scope'), $tn('scope_desc'), '<div id="pnScope" class="prj-pn-scope"></div>');
+                $row($tn('reset'), $tn('reset_desc'), '<select id="pnReset"><option value="yearly">' . $tn('reset_yearly') . '</option><option value="never">' . $tn('reset_never') . '</option></select>');
+                $row($tn('year'), $tn('year_desc'), '<select id="pnYear"><option value="issued">' . $tn('year_issued') . '</option><option value="start">' . $tn('year_start') . '</option></select>');
+                $row($tn('example'), '<span id="pnIssued"></span>', '<code class="prj-pn-example" id="pnExample"></code>');
+                ?>
+                <div class="prj-form-error" id="pnError" hidden></div>
+                <div class="set-actions"><button type="button" class="btn btn-primary prj-btn" id="pnSave"><?php echo htmlspecialchars(t('common.save')); ?></button></div>
+
+                <?php /* Ed, 9 Dec 2026: number the projects that existed before numbering, on request only. */ ?>
+                <div class="prj-panel prj-pn-backlog" id="pnBacklog" hidden>
+                    <h3><?php echo $tn('existing_title'); ?></h3>
+                    <p class="prj-muted"><?php echo $tn('existing_desc'); ?></p>
+                    <p id="pnBacklogCounts"></p>
+                    <div class="set-actions" style="justify-content:flex-start"><button type="button" class="btn btn-primary prj-btn" id="pnNumberExisting"><?php echo $tn('existing_btn'); ?></button></div>
+                    <div id="pnBacklogWaiting"></div>
+                </div>
+
+                <div class="prj-set-head" style="margin-top:28px">
+                    <div><h2><?php echo $tn('lists'); ?></h2><p class="prj-muted"><?php echo $tn('lists_desc'); ?></p></div>
+                    <button type="button" class="btn btn-primary prj-btn" id="pnListAdd"><?php echo htmlspecialchars(t('common.add')); ?></button>
+                </div>
+                <div id="pnLists"></div>
+            </div>
+        </div>
+        <?php endif; ?>
+    </div>
+
+    <!-- Numbering: a list -->
+    <div class="modal" id="prjPnListModal" aria-hidden="true">
+        <div class="modal-content" style="max-width:420px">
+            <div class="modal-header" id="plmTitle"></div>
+            <div class="modal-body">
+                <input type="hidden" id="plmId">
+                <div class="form-group"><label for="plmName"><?php echo htmlspecialchars(t('projects.numbering.list_name')); ?></label><input type="text" id="plmName" maxlength="60" placeholder="<?php echo htmlspecialchars(t('projects.numbering.list_name_ph')); ?>"></div>
+                <div class="prj-form-error" id="plmError" hidden></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="plmDelete" style="margin-right:auto" hidden><?php echo htmlspecialchars(t('common.delete')); ?></button>
+                <button type="button" class="btn btn-secondary" data-prj-close="prjPnListModal"><?php echo htmlspecialchars(t('common.cancel')); ?></button>
+                <button type="button" class="btn btn-primary prj-btn" id="plmSave"><?php echo htmlspecialchars(t('common.save')); ?></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Numbering: a list's value -->
+    <div class="modal" id="prjPnValueModal" aria-hidden="true">
+        <div class="modal-content" style="max-width:420px">
+            <div class="modal-header" id="pvmTitle"></div>
+            <div class="modal-body">
+                <input type="hidden" id="pvmId"><input type="hidden" id="pvmList">
+                <div class="form-group"><label for="pvmCode"><?php echo htmlspecialchars(t('projects.numbering.value_code')); ?></label><input type="text" id="pvmCode" maxlength="20" placeholder="<?php echo htmlspecialchars(t('projects.numbering.value_code_ph')); ?>"><p class="prj-hint"><?php echo htmlspecialchars(t('projects.numbering.value_code_desc')); ?></p></div>
+                <div class="form-group"><label for="pvmLabel"><?php echo htmlspecialchars(t('projects.numbering.value_label')); ?></label><input type="text" id="pvmLabel" maxlength="100" placeholder="<?php echo htmlspecialchars(t('projects.numbering.value_label_ph')); ?>"></div>
+                <label class="prj-check"><input type="checkbox" id="pvmActive" checked> <?php echo htmlspecialchars(t('projects.numbering.value_active')); ?></label>
+                <div class="prj-form-error" id="pvmError" hidden></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" id="pvmDelete" style="margin-right:auto" hidden><?php echo htmlspecialchars(t('common.delete')); ?></button>
+                <button type="button" class="btn btn-secondary" data-prj-close="prjPnValueModal"><?php echo htmlspecialchars(t('common.cancel')); ?></button>
+                <button type="button" class="btn btn-primary prj-btn" id="pvmSave"><?php echo htmlspecialchars(t('common.save')); ?></button>
+            </div>
+        </div>
     </div>
 
     <!-- Edit a saved template -->
@@ -272,8 +352,9 @@ $row = function (string $label, string $desc, string $control) {
         </div>
     </div>
 
-    <script src="../../assets/js/projects.js?v=12"></script>
+    <script src="../../assets/js/projects.js?v=13"></script>
     <script src="../../assets/js/projects-settings.js?v=19"></script>
+    <script src="../../assets/js/projects-numbering.js?v=2"></script>
     <script src="../../assets/js/ai-settings.js?v=5"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>

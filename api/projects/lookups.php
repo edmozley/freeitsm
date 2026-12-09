@@ -66,6 +66,19 @@ projectApiRun(function () use ($conn, $analystId) {
         'stake_ready'        => (function () use ($conn) { require_once __DIR__ . '/../../includes/services/project_tools.php'; return ProjectToolsService::stakeReady($conn); })(),
         // Members-only (3.3.0): what a new project starts as; null before Verification hides the field.
         'default_visibility' => (function () use ($conn) { require_once __DIR__ . '/../../includes/projects/visibility.php'; return projectVisibilityReady($conn) ? projectSetting($conn, 'project_default_visibility') : null; })(),
+        // 6.4.0 numbering: the lists in the number's format with their values switched on,
+        // in format order - one dropdown each on the project form. null = numbering is off.
+        'numbering'          => (function () use ($conn) {
+            require_once __DIR__ . '/../../includes/projects/numbering.php';
+            if (!projectNumberingReady($conn)) return null;
+            $cfg = projectNumberingConfig($conn);
+            if (!$cfg['enabled']) return null;
+            $byId = [];
+            foreach (projectNumberLists($conn, true) as $l) $byId[$l['id']] = $l;
+            $lists = [];
+            foreach (projectNumberFormatLists($cfg['parts']) as $lid) if (isset($byId[$lid])) $lists[] = $byId[$lid];
+            return ['lists' => $lists, 'year_from_start' => $cfg['year'] === 'start'];
+        })(),
         'portfolio_sort'     => projectSetting($conn, 'project_portfolio_sort'),
         'burnup_measure'     => projectSetting($conn, 'project_burnup_measure'),
         'templates'          => projectTemplateList($conn),

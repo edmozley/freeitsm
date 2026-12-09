@@ -137,7 +137,7 @@ switch ($msg['method']) {
             'capabilities'    => ['tools' => ['listChanged' => false]],
             'serverInfo'      => ['name' => 'freeitsm', 'title' => systemName(), 'version' => MCP_SERVER_VERSION],
             'instructions'    => 'FreeITSM, read-only, as ' . ($apiKey['analyst_name'] ?? 'the key\'s analyst') . '. '
-                               . 'You see what that analyst may see. Projects are referred to by code (PRJ-0042); tickets by their number. '
+                               . 'You see what that analyst may see. Projects are referred to by code (PRJ-0042, or the number an install gives them); tickets by their number. '
                                . 'Health in Projects is worked out from the plan - green, amber or red - and the tools say why.',
         ]);
         // no break: mcpResult exits

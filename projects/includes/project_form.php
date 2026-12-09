@@ -90,6 +90,14 @@
                 </div>
             </div>
 
+            <?php /* 6.4.0: one dropdown per list in the number's format (Projects -> Settings ->
+                     Numbering), or the issued number. Hidden while numbering is off. Filled by projects.js. */ ?>
+            <div class="form-group prj-pn-form" id="pfNumberWrap" hidden>
+                <label><?php echo htmlspecialchars(t('projects.numbering.form_title')); ?></label>
+                <div class="prj-form-grid" id="pfNumber"></div>
+                <p class="prj-hint" id="pfNumberHint"></p>
+            </div>
+
             <div class="form-group">
                 <label for="pfSummary"><?php echo htmlspecialchars(t('projects.form.summary')); ?></label>
                 <textarea id="pfSummary" rows="3" placeholder="<?php echo htmlspecialchars(t('projects.form.summary_ph')); ?>"></textarea>

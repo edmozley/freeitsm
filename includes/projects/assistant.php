@@ -63,8 +63,11 @@ function projectAssistFind(PDO $conn, array $scope, $ref): array
 {
     $ref = trim((string)$ref);
     if ($ref === '') throw new ServiceError('validation', 'missing_field', 'Say which project: its code (PRJ-0042), id or name.');
-    if (preg_match('/^(?:PRJ-?)?0*(\d+)$/i', $ref, $m)) {
-        $rows = projectAssistRows($conn, $scope, 'p.id = ?', [(int)$m[1]], 1);
+    // Its id, its PRJ- code or its issued number (6.4.0) - projectIdFromRef() knows all three.
+    require_once __DIR__ . '/numbering.php';
+    $byRef = projectIdFromRef($conn, $ref);
+    if ($byRef !== null) {
+        $rows = projectAssistRows($conn, $scope, 'p.id = ?', [$byRef], 1);
     } else {
         $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $ref) . '%';
         $rows = projectAssistRows($conn, $scope, 'p.name LIKE ?', [$like], 6);

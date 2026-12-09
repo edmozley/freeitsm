@@ -427,21 +427,25 @@ try {
             require_once __DIR__ . '/../../includes/projects/visibility.php';
             [$vSql, $vArgs] = projectVisibleSql($conn, $analystId, 'p');
             $tSql .= $vSql; $tArgs = array_merge($tArgs, $vArgs);
-            $num = preg_match('/^(?:prj-?)?0*(\d+)$/i', trim($q), $m) ? (int)$m[1] : 0;
-            $sql = "SELECT p.id, p.name, p.status, p.target_end_date
+            // Its PRJ- code, its id, or its issued number (6.4.0) - projectIdFromRef().
+            require_once __DIR__ . '/../../includes/projects/numbering.php';
+            require_once __DIR__ . '/../../includes/projects/read.php';
+            $num = projectIdFromRef($conn, trim($q)) ?? 0;
+            $numbered = projectNumberingReady($conn);   // part of a number finds it too: "DTIC-2027"
+            $sql = "SELECT p.id, p.name, p.status, p.target_end_date" . ($numbered ? ", p.number" : ", NULL AS number") . "
                       FROM projects p
-                     WHERE (p.name LIKE ? OR p.goal LIKE ? OR p.id = ?)" . $tSql . "
+                     WHERE (p.name LIKE ? OR p.goal LIKE ? OR p.id = ?" . ($numbered ? " OR p.number LIKE ?" : "") . ")" . $tSql . "
                      ORDER BY FIELD(p.status, 'active', 'proposed', 'on_hold', 'closed', 'cancelled'), p.name
                      LIMIT " . $perType;
             $stmt = $conn->prepare($sql);
-            $stmt->execute(array_merge([$like, $like, $num], $tArgs));
+            $stmt->execute(array_merge($numbered ? [$like, $like, $num, $like] : [$like, $like, $num], $tArgs));
             foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
                 $results[] = [
                     'type'     => 'project',
                     'module'   => 'projects',
                     'id'       => (int) $r['id'],
                     'title'    => $r['name'],
-                    'subtitle' => trim('PRJ-' . str_pad((string)$r['id'], 4, '0', STR_PAD_LEFT) . ' · ' . ucfirst(str_replace('_', ' ', $r['status'])) . ($r['target_end_date'] ? ' · ' . $r['target_end_date'] : '')),
+                    'subtitle' => trim(projectCode((int)$r['id'], $r['number']) . ' · ' . ucfirst(str_replace('_', ' ', $r['status'])) . ($r['target_end_date'] ? ' · ' . $r['target_end_date'] : '')),
                     'url'      => entityLink('project', (int) $r['id']),
                 ];
             }

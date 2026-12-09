@@ -29,6 +29,7 @@ require_once dirname(__DIR__, 3) . '/includes/services/projects.php';
 require_once dirname(__DIR__, 3) . '/includes/services/project_tools.php';
 require_once dirname(__DIR__, 3) . '/includes/projects/read.php';
 require_once dirname(__DIR__, 3) . '/includes/projects/budget.php';
+require_once dirname(__DIR__, 3) . '/includes/projects/numbering.php';   // 6.4.0
 
 // ---------------------------------------------------------------------------
 // Shared helpers
@@ -57,7 +58,15 @@ function apiProjectDecorate(PDO $conn, array $rows): array {
     if (!$rows) return [];
     $stats = projectTaskStats($conn, array_map(fn($r) => (int)$r['id'], $rows));
     $cfg = projectHealthConfig($conn);
-    return array_map(fn($r) => projectDecorate($r, $stats[(int)$r['id']] ?? [], $cfg) + ['_budget' => $stats[(int)$r['id']]['budget'] ?? null], $rows);
+    // 6.4.0: every row's numbering values in ONE query, not one per project.
+    $nv = [];
+    if (projectNumberingReady($conn)) {
+        $ids = implode(',', array_map(fn($r) => (int)$r['id'], $rows));
+        foreach ($conn->query("SELECT project_id, list_id, value_id FROM project_number_values WHERE project_id IN ($ids)")->fetchAll(PDO::FETCH_ASSOC) as $v) {
+            $nv[(int)$v['project_id']][(int)$v['list_id']] = (int)$v['value_id'];
+        }
+    }
+    return array_map(fn($r) => projectDecorate($r, $stats[(int)$r['id']] ?? [], $cfg) + ['_budget' => $stats[(int)$r['id']]['budget'] ?? null, '_number_values' => $nv[(int)$r['id']] ?? []], $rows);
 }
 
 /**
@@ -71,7 +80,11 @@ function apiSerializeProject(PDO $conn, array $p): array {
     $b = $p['_budget'] ?? null;
     return [
         'id'              => (int)$p['id'],
-        'code'            => projectCode((int)$p['id']),
+        'code'            => projectCode((int)$p['id'], $p['number'] ?? null),
+        // 6.4.0 numbering: the issued number (null until issued - then `code` is PRJ-0042),
+        // and the value chosen from each numbering list, keyed by list id.
+        'number'          => ($p['number'] ?? null) ?: null,
+        'number_values'   => (object)($p['_number_values'] ?? projectNumberValuesFor($conn, (int)$p['id'])),
         'name'            => $p['name'],
         'summary'         => $p['summary'],
         'goal'            => $p['goal'],
@@ -157,7 +170,8 @@ function apiProjectTry(callable $fn) {
 
 /** Only the fields the service accepts, so a body cannot reach a column it should not. */
 function apiProjectFields(array $body): array {
-    return array_intersect_key($body, ProjectsService::fieldMap() + ['project_manager_id' => true]);
+    // number_values (6.4.0): {list_id: value_id} - ProjectsService checks each belongs to its list.
+    return array_intersect_key($body, ProjectsService::fieldMap() + ['project_manager_id' => true, 'number_values' => true]);
 }
 
 // ---------------------------------------------------------------------------
@@ -191,6 +205,10 @@ function apiProjectsList(PDO $conn, array $apiKey, array $params, array $body): 
         $args[] = $cid;
     }
     $health = null;
+    // 6.4.0: ?code= finds one project by its PRJ- code or its issued number.
+    if (isset($_GET['code']) && trim((string)$_GET['code']) !== '') {
+        $where[] = 'p.id = ?'; $args[] = projectIdFromRef($conn, (string)$_GET['code']) ?? 0;
+    }
     if (isset($_GET['health']) && $_GET['health'] !== '') {
         $health = array_filter(array_map('trim', explode(',', (string)$_GET['health'])));
         foreach ($health as $h) if (!in_array($h, ['green', 'amber', 'red'], true)) apiError(400, 'invalid_parameter', 'Unknown health. One of: green, amber, red');

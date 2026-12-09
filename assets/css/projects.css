@@ -1478,3 +1478,32 @@ button.prj-tl-label { cursor: pointer; }
 .prj-viz-dia.ms-done { background: #0ca30c; border-color: #0ca30c; }
 .prj-viz-dia.ms-missed { background: #d03b3b; border-color: #d03b3b; }
 .prj-viz-dia.ms-due { background: var(--surface, #fff); }
+
+/* ---- Projects -> Settings -> Numbering (6.4.0) - assets/js/projects-numbering.js ---- */
+.prj-pn-parts { display: flex; flex-wrap: wrap; gap: 8px; min-height: 36px; align-items: center; }
+.prj-pn-part { display: inline-flex; align-items: center; gap: 4px; padding: 4px 6px; border: 1px solid var(--border, #ddd); border-radius: 8px; background: var(--surface-alt, #f8fafc); }
+.prj-pn-part.prj-pn-list { border-color: var(--prj-accent, #e11d48); }
+.prj-pn-name { font-weight: 600; font-size: var(--font-size-md, 13px); color: var(--text, #222); }
+.prj-pn-text { width: 90px; padding: 3px 6px; }
+.prj-pn-digits { width: 52px; padding: 3px 4px; }
+.prj-pn-move, .prj-pn-x { border: 0; background: none; cursor: pointer; color: var(--text-dim, #888); font-size: var(--font-size-lg, 14px); line-height: 1; padding: 2px 4px; border-radius: 4px; }
+.prj-pn-move:hover:not(:disabled), .prj-pn-x:hover { background: var(--surface-hover, #eef2f7); color: var(--text, #222); }
+.prj-pn-move:disabled { opacity: .3; cursor: default; }
+.prj-pn-add { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; align-items: center; }
+.prj-pn-scope { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.prj-pn-example { display: inline-block; font-size: var(--font-size-lg, 14px); padding: 6px 10px; border-radius: 6px; background: var(--surface-alt, #f1f5f9); color: var(--text, #222); }
+.prj-pn-listbox { margin-bottom: 12px; }
+.prj-pn-listbox h3 { margin: 0; }
+/* The settings rows make every input full width; the parts' own boxes stay small. */
+.prj-settings .set-row .prj-pn-part input.prj-pn-text { width: 96px; padding: 4px 6px; }
+.prj-settings .set-row .prj-pn-part input.prj-pn-digits { width: 56px; padding: 4px; }
+.prj-settings .set-row .prj-pn-add select { width: auto; }
+.prj-settings .set-row .prj-pn-scope input { width: auto; }
+/* The project form's number section */
+.prj-pn-form { margin-top: 4px; }
+.prj-pn-form .prj-pn-has { font-weight: 600; color: var(--text, #222); }
+.prj-pn-waiting { margin: 6px 0 0; padding-left: 18px; font-size: var(--font-size-md, 13px); }
+.prj-pn-waiting a { color: var(--prj-accent, #e11d48); text-decoration: none; }
+.prj-pn-waiting a:hover { text-decoration: underline; }
+.prj-pn-backlog .prj-btn:disabled { opacity: .5; cursor: default; }
+.prj-pn-backlog { margin-top: 20px; }

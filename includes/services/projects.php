@@ -164,6 +164,9 @@ class ProjectsService
         // Its budget currency, fixed now (includes/projects/budget.php).
         require_once __DIR__ . '/../projects/budget.php';
         projectStampCurrency($conn, $id);
+        // 6.4.0: its numbering values, and its number once they are all there.
+        self::setNumberValues($conn, $id, $in);
+        self::issueNumber($conn, $id);
         self::syncCalendar($conn);
         self::dispatch($conn, 'project.created', $id);
         // A proposal from a form is announced by intake.php once its proposer is stamped.
@@ -197,7 +200,13 @@ class ProjectsService
             $sets[] = "$field = ?"; $args[] = $v;
             $changes[$field] = [$cur[$field], $v];
         }
-        if (!$sets) return $id;
+        // 6.4.0: numbering values are kept apart from the fields - a project whose only
+        // change is its Department still gets its number now.
+        self::setNumberValues($conn, $id, $in);
+        if (!$sets) {
+            if (self::issueNumber($conn, $id)) { self::syncCalendar($conn); self::afterChange($conn, $id); }
+            return $id;
+        }
         // GH #210: a NEW project manager must be able to see the project's company.
         // Only when it changes, so one appointed before the rule never blocks an
         // unrelated edit.
@@ -257,11 +266,41 @@ class ProjectsService
             require_once __DIR__ . '/../projects/control.php';
             projectBaselineAuto($conn, $id, $ctx->actorId, 'start');
         }
+        // 6.4.0: a start date can be the last thing its number was waiting for.
+        self::issueNumber($conn, $id);
         // A name, a status, a date or a method (which renames its stages) can all move an entry.
         self::syncCalendar($conn);
         self::dispatch($conn, 'project.updated', $id, ['changed' => implode(',', array_keys($changes))]);
         self::afterChange($conn, $id);
         return $id;
+    }
+
+    /**
+     * 6.4.0: stores the project's numbering values from the save body's `number_values`
+     * ({list_id: value_id}) - the dropdowns on its form, or the REST field.
+     *
+     * @param array $in  the save body; only `number_values` is read here
+     */
+    private static function setNumberValues(PDO $conn, int $id, array $in): void
+    {
+        if (!isset($in['number_values']) || !is_array($in['number_values'])) return;
+        require_once __DIR__ . '/../projects/numbering.php';
+        projectNumberSetValues($conn, $id, $in['number_values']);
+    }
+
+    /**
+     * 6.4.0: issues the project's number if numbering is on and every value the format
+     * needs is there, and records it in the history. Returns true when one was issued.
+     *
+     * TRAP: called AFTER the fields and values are saved, never before - the number is
+     *   built from what is stored, and a start date can be the last thing it needs.
+     */
+    private static function issueNumber(PDO $conn, int $id): bool
+    {
+        require_once __DIR__ . '/../projects/numbering.php';
+        $number = projectNumberIssueIfReady($conn, $id);
+        if ($number !== null) self::audit($conn, $id, 0, 'number', null, $number);
+        return $number !== null;
     }
 
     /**

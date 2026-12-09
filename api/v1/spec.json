@@ -11005,6 +11005,12 @@
                             "in": "query",
                             "desc": "Pagination (default 1 \/ 25, max per_page 100)",
                             "req": false
+                        },
+                        {
+                            "name": "code",
+                            "in": "query",
+                            "desc": "One project by its PRJ- code (PRJ-0042) or its issued number (6.4.0, Projects -> Settings -> Numbering)",
+                            "req": false
                         }
                     ],
                     "extras": {
@@ -11119,6 +11125,12 @@
                             "in": "body",
                             "desc": "The site it is about: a location id from System -> Locations - one of the record's company's or a shared one; null clears it. Read back as location {id, name, path}",
                             "req": false
+                        },
+                        {
+                            "name": "number_values",
+                            "in": "body",
+                            "desc": "6.4.0 numbering: {list_id: value_id} - one value from each numbering list. Once every list in the format has one, the project is given its number, which never changes; after that these cannot change.",
+                            "req": false
                         }
                     ],
                     "body": {
@@ -11214,6 +11226,12 @@
                             "name": "location_id",
                             "in": "body",
                             "desc": "The site it is about: a location id from System -> Locations - one of the record's company's or a shared one; null clears it. Read back as location {id, name, path}",
+                            "req": false
+                        },
+                        {
+                            "name": "number_values",
+                            "in": "body",
+                            "desc": "6.4.0 numbering: {list_id: value_id} - one value from each numbering list. Once every list in the format has one, the project is given its number, which never changes; after that these cannot change.",
                             "req": false
                         }
                     ],

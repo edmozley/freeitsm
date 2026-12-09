@@ -313,6 +313,22 @@
         $('pfVisibility').value = isEdit ? (project.visibility || 'everyone') : (L.default_visibility || 'everyone');
         $('pfActual').value = isEdit ? (project.actual_end_date || '') : '';
         $('pfHealthNote').value = isEdit ? (project.health_note || '') : '';
+        // 6.4.0 numbering: a dropdown per list in the format until the project has its
+        // number; then just the number, which never changes.
+        const N = L.numbering;
+        const numWrap = $('pfNumberWrap');
+        numWrap.hidden = !N || (!N.lists.length && !(isEdit && project.number));
+        if (!numWrap.hidden) {
+            const has = isEdit && project.number;
+            const vals = (isEdit && project.number_values) || {};
+            $('pfNumber').innerHTML = has ? '<span class="prj-pn-has">' + esc(T('numbering.form_has', { number: project.number })) + '</span>'
+                : N.lists.map(l => '<div class="form-group"><label for="pfNum' + l.id + '">' + esc(l.name) + '</label>'
+                    + '<select id="pfNum' + l.id + '" data-pn-list="' + l.id + '"><option value="">' + esc(T('numbering.form_choose')) + '</option>'
+                    + l.values.map(v => '<option value="' + v.id + '"' + (Number(vals[l.id]) === v.id ? ' selected' : '') + '>' + esc(v.code + (v.label ? ' - ' + v.label : '')) + '</option>').join('')
+                    + '</select></div>').join('');
+            $('pfNumberHint').textContent = has ? '' : T('numbering.form_hint') + (isEdit ? ' ' + T('numbering.form_waiting', { code: project.code }) : '');
+            $('pfNumberHint').hidden = !!has;
+        }
         $('pfError').hidden = true;
         $('pfSave').textContent = isEdit ? TC('save') : T('form.create');
         document.querySelectorAll('#prjFormModal .prj-edit-only').forEach(el => { el.hidden = !isEdit; });
@@ -492,6 +508,9 @@
                 icon: formState.icon,
             };
             if (!$('pfVisibilityWrap').hidden) body.visibility = $('pfVisibility').value;
+            // 6.4.0: the numbering values, only while the project is still waiting for its number.
+            const numSel = document.querySelectorAll('#pfNumber [data-pn-list]');
+            if (numSel.length) { body.number_values = {}; numSel.forEach(s => { body.number_values[s.dataset.pnList] = s.value ? Number(s.value) : null; }); }
             if (!body.name) { showFormError(T('form.name_required')); $('pfName').focus(); return; }
             if (id) {
                 body.id = parseInt(id, 10);

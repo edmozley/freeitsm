@@ -78,6 +78,7 @@ $primaryKeys = [
     // the read-and-increment happen in one statement (#1147).
     'ticket_number_counters'    => 'counter_key',
     'asset_tag_counters'        => 'counter_key',   // the same design, for asset tags (PR #164)
+    'project_number_counters'   => 'counter_key',   // and for project numbers (6.4.0)
     'job_schedules'             => 'job_key',       // one row per job, claimed by one atomic UPDATE (#233)
     'attachment_text'           => 'attachment_id',
     'document_text'             => 'document_id',
@@ -97,6 +98,7 @@ $primaryKeys = [
     // silently — the table simply fell through to PRIMARY KEY (`id`).
     'knowledge_article_tags'    => ['article_id', 'tag_id'],
     'task_tag_map'              => ['task_id', 'tag_id'],
+    'project_number_values'     => ['project_id', 'list_id'],   // 6.4.0: one value per list per project
     // 3.3.0: one row per project, day and status - the cumulative flow diagram.
     'project_task_flow'         => ['project_id', 'day', 'status_id'],
     // Microsoft Teams alerts: one workflow per channel and alert.
@@ -3440,6 +3442,11 @@ try {
         ['tasks',          'fk_tasks_project',          "ALTER TABLE tasks ADD CONSTRAINT fk_tasks_project FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE SET NULL"],
         ['tasks',          'fk_tasks_project_stage',    "ALTER TABLE tasks ADD CONSTRAINT fk_tasks_project_stage FOREIGN KEY (project_stage_id) REFERENCES project_stages (id) ON DELETE SET NULL"],
         // Phase 2.
+        // 6.4.0 project numbering.
+        ['project_number_list_values', 'fk_pnlv_list', "ALTER TABLE project_number_list_values ADD CONSTRAINT fk_pnlv_list FOREIGN KEY (list_id) REFERENCES project_number_lists (id) ON DELETE CASCADE"],
+        ['project_number_values', 'fk_pnv_project', "ALTER TABLE project_number_values ADD CONSTRAINT fk_pnv_project FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE"],
+        ['project_number_values', 'fk_pnv_list', "ALTER TABLE project_number_values ADD CONSTRAINT fk_pnv_list FOREIGN KEY (list_id) REFERENCES project_number_lists (id) ON DELETE CASCADE"],
+        ['project_number_values', 'fk_pnv_value', "ALTER TABLE project_number_values ADD CONSTRAINT fk_pnv_value FOREIGN KEY (value_id) REFERENCES project_number_list_values (id)"],
         ['project_members', 'fk_pmem_project', "ALTER TABLE project_members ADD CONSTRAINT fk_pmem_project FOREIGN KEY (project_id) REFERENCES projects (id) ON DELETE CASCADE"],
         ['project_members', 'fk_pmem_analyst', "ALTER TABLE project_members ADD CONSTRAINT fk_pmem_analyst FOREIGN KEY (analyst_id) REFERENCES analysts (id) ON DELETE CASCADE"],
         ['project_members', 'fk_pmem_team', "ALTER TABLE project_members ADD CONSTRAINT fk_pmem_team FOREIGN KEY (team_id) REFERENCES teams (id) ON DELETE CASCADE"],

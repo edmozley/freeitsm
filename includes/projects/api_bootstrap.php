@@ -27,6 +27,8 @@ requireModuleAccessJson('projects');
 $conn      = connectToDatabase();
 $analystId = (int)$_SESSION['analyst_id'];
 $ctx       = ActorContext::fromSession($conn);
+// Project codes read issued numbers through this connection rather than opening their own.
+if (function_exists('projectCodeUseConnection')) projectCodeUseConnection($conn);
 
 /** The decoded JSON body (never null). */
 function projectApiBody(): array

@@ -64,6 +64,12 @@ return [
             'sensitive' => true,   // per-analyst rates are close to pay
         ],
         [
+            'id'        => 'numbering',
+            'cap'       => capKey(Cap::PROJECTS_NUMBERING),
+            'label_key' => 'projects.settings.tab_numbering',
+            'grant'     => 'Design project numbers in your own format, and keep the lists they are built from',
+        ],
+        [
             'id'        => 'ai',
             'cap'       => capKey(Cap::PROJECTS_AI),
             'label_key' => 'projects.settings.tab_ai',

@@ -409,4 +409,16 @@ return [
         'link'     => 'projects/',
         'check'    => ['rows', 'project_audit', "field_name = 'company'"],
     ],
+    [
+        'id'       => 'projects.numbering',   // 6.4.0 - includes/projects/numbering.php
+        'module'   => 'projects',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'Project numbers in your own format',
+        'what'     => 'Projects - Settings - Numbering builds project numbers such as CNSS-POA-DTIC-2027-0001 from fixed text, your own lists (Department, Plan), the year and a counter for each department, given once and never changed.',
+        'why'      => 'A project is quoted by the number your organisation already uses on paper, and the old PRJ- code still finds it.',
+        'done'     => 'At least one project has been given a number in your own format.',
+        'link'     => 'projects/settings/?tab=numbering',
+        'check'    => ['rows', 'projects', 'number IS NOT NULL'],
+    ],
 ];

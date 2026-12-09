@@ -315,6 +315,9 @@ enum Cap: string
     // AI chooses the provider, model and key the AI project manager uses - the
     // key is a secret that spends the organisation's money.
     case PROJECTS_AI        = 'projects.ai';
+    // NUMBERING (6.4.0) designs project numbers in the organisation's own format and
+    // keeps the lists they are built from - includes/projects/numbering.php.
+    case PROJECTS_NUMBERING = 'projects.numbering';
 
     // ---- Starters & leavers (4.6.0) -----------------------------------------
     // TEMPLATES decides what happens for a starter, mover or leaver - the steps,
