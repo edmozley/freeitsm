@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3474 | Assets | Fix | Intune software sync failed a device whose detected apps listed the SAME app twice (two versions side by side): both mapped to one application and the second insert hit ux_software_detail_host_app_source ("Duplicate entry ...") - 94 of 166 devices on one install, found through the 6.4.0 job log detail. intuneUpsertSoftwareForAsset() now keeps one row per application RECORD, the newest version (version_compare), and writes the device's list in ONE transaction - it used to delete the list and stop part way, leaving every such device with a half list on every run; new applications are announced to workflows only after the commit. tests/intune-software-duplicates.php (7; both the duplicate and the part-way failure fail on the old code). |
 
 
 

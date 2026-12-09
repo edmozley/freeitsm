@@ -1191,11 +1191,46 @@ function intuneFetchDeviceApps(string $intuneId, array $settings): array {
  * @param array $apps  Graph detectedApps entries (displayName, publisher, version, sizeInByte); entries with no name are skipped
  */
 function intuneUpsertSoftwareForAsset(PDO $conn, int $assetId, array $apps): int {
+    /* TRAP (found through a client's job log, 9 Dec 2026): Intune's detectedApps can list the
+       SAME app more than once for one device - typically two versions side by side. Both map
+       to one software_inventory_apps row, and software_inventory_detail allows one row per
+       (host, app, source), so the second insert failed the whole device ("Duplicate entry ...
+       ux_software_detail_host_app_source"). Rows are now gathered per app RECORD first (not
+       per name - two names the collation treats as equal are one app too) and the newest
+       version kept.
+       And the wipe-and-rewrite is ONE transaction: it used to delete the device's list, write
+       apps until the failure and stop, leaving a half list that every later run repeated. */
+    $own = !$conn->inTransaction();
+    $discovered = [];
+    if ($own) $conn->beginTransaction();
+    try {
+        $count = intuneWriteSoftwareForAsset($conn, $assetId, $apps, $discovered);
+        if ($own) $conn->commit();
+    } catch (Throwable $e) {
+        if ($own && $conn->inTransaction()) $conn->rollBack();
+        throw $e;
+    }
+    // New applications are announced only once they are committed - a workflow must never act
+    // on an app row a rollback then takes away.
+    if ($discovered) {
+        require_once dirname(__DIR__) . '/workflow/includes/engine.php';
+        foreach ($discovered as $d) WorkflowEngine::dispatch('software.application_discovered', ['application' => $d]);
+    }
+    return $count;
+}
+
+/**
+ * The body of intuneUpsertSoftwareForAsset(), inside its transaction.
+ *
+ * @param array $discovered  filled with the applications created here (id, name, publisher), announced after commit
+ */
+function intuneWriteSoftwareForAsset(PDO $conn, int $assetId, array $apps, array &$discovered): int {
     // Wipe previous Intune rows for this asset so the import is idempotent.
     $conn->prepare("DELETE FROM software_inventory_detail WHERE host_id = ? AND source = 'intune'")
          ->execute([$assetId]);
 
     $appCache = [];
+    $rowsByApp = [];   // app id => [version, size] - one row per app, the newest version
     $count = 0;
 
     $findApp = $conn->prepare(
@@ -1232,12 +1267,19 @@ function intuneUpsertSoftwareForAsset(PDO $conn, int $assetId, array $apps): int
             } else {
                 $insertApp->execute([$displayName, $publisher]);
                 $appId = (int)$conn->lastInsertId();
-                require_once dirname(__DIR__) . '/workflow/includes/engine.php';
-                WorkflowEngine::dispatch('software.application_discovered', ['application' => ['id' => $appId, 'name' => $displayName, 'publisher' => $publisher]]);
+                $discovered[] = ['id' => $appId, 'name' => $displayName, 'publisher' => $publisher];
             }
             $appCache[$appKey] = $appId;
         }
 
+        // The same app twice on one device: keep the newer version (version_compare, so 10.2 beats 9.8).
+        $prev = $rowsByApp[$appId] ?? null;
+        if ($prev === null || version_compare((string)$version, (string)$prev[0], '>')) {
+            $rowsByApp[$appId] = [$version, $sizeBytes];
+        }
+    }
+
+    foreach ($rowsByApp as $appId => [$version, $sizeBytes]) {
         $insertDetail->execute([$assetId, $appId, $version, $sizeBytes]);
         $count++;
     }
