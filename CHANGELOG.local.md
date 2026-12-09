@@ -14,7 +14,6 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
-| 3474 | Assets | Fix | Intune software sync failed a device whose detected apps listed the SAME app twice (two versions side by side): both mapped to one application and the second insert hit ux_software_detail_host_app_source ("Duplicate entry ...") - 94 of 166 devices on one install, found through the 6.4.0 job log detail. intuneUpsertSoftwareForAsset() now keeps one row per application RECORD, the newest version (version_compare), and writes the device's list in ONE transaction - it used to delete the list and stop part way, leaving every such device with a half list on every run; new applications are announced to workflows only after the commit. tests/intune-software-duplicates.php (7; both the duplicate and the part-way failure fail on the old code). |
 
 
 
@@ -1167,6 +1166,12 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 | 317 | Tasks             | Fix         | **Drag-reorder drop indicator invisible in scrolling board columns.** The purple line that shows where a dragged card will land vanished whenever its column had enough cards to scroll. Cause: `.board-cards` is a `flex-direction:column` container and the `.drop-indicator` is an empty `<div>` &mdash; so its min-content height is 0, and when the column overflowed, flexbox's `flex-shrink` compressed the indicator to 0px (the cards resist because their text gives them a min-content height; the empty indicator does not). Fixed by adding `flex-shrink:0` to `.drop-indicator` (and to `.task-card` for good measure, so cards can never be squished either). `tasks.css` bumped to `?v=6`. |
 
 ## Published
+
+### 6.4.1 - 9 December 2026
+
+| ID   | Module            | Type        | Description |
+|------|-------------------|-------------|-------------|
+| 3474 | Assets | Fix | Intune software sync failed a device whose detected apps listed the SAME app twice (two versions side by side): both mapped to one application and the second insert hit ux_software_detail_host_app_source ("Duplicate entry ...") - 94 of 166 devices on one install, found through the 6.4.0 job log detail. intuneUpsertSoftwareForAsset() now keeps one row per application RECORD, the newest version (version_compare), and writes the device's list in ONE transaction - it used to delete the list and stop part way, leaving every such device with a half list on every run; new applications are announced to workflows only after the commit. tests/intune-software-duplicates.php (7; both the duplicate and the part-way failure fail on the old code). |
 
 ### 6.4.0 - 9 December 2026
 
