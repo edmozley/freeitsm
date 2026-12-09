@@ -60,7 +60,7 @@ $sections = [
     'assistant' => 4,   // 3.3.0: Ask AI - the project assistant
     'companies' => 2,   // p2: moving a project (GH #370)
     'numbering' => 5,   // 6.4.0: project numbers in your own format
-    'nesting'   => 4,   // 6.4.0: projects inside projects
+    'nesting'   => 5,   // 6.4.0: projects inside projects (p5: the Roadmap)
     'settings'  => 1,
     'api'       => 3,   // p3: documents (GH #287)
 ];
@@ -94,7 +94,7 @@ $prjHelpIcon = fn(string $paths) => '<svg xmlns="http://www.w3.org/2000/svg" wid
     <script src="<?php echo BASE_URL; ?>assets/js/i18n.js?v=4"></script>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/theme.css?v=29">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/inbox.css?v=97">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/projects.css?v=56">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/projects.css?v=57">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/help.css?v=6">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/mobile.css?v=196">
     <style>

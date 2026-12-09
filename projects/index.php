@@ -47,7 +47,7 @@ $translationNamespaces = ['common', 'projects'];
     <script src="../assets/js/money.js?v=1"></script>
     <link rel="stylesheet" href="../assets/css/theme.css?v=29">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=97">
-    <link rel="stylesheet" href="../assets/css/projects.css?v=56">
+    <link rel="stylesheet" href="../assets/css/projects.css?v=57">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
 </head>
 <body data-mobile-module="projects" data-mobile-page="projects-portfolio">
@@ -139,7 +139,7 @@ $translationNamespaces = ['common', 'projects'];
     <script src="../assets/js/projects.js?v=14"></script>
     <script src="../assets/js/projects-charts.js?v=9"></script>
     <script src="../assets/js/projects-accounts.js?v=2"></script>
-    <script src="../assets/js/projects-portfolio.js?v=19"></script>
+    <script src="../assets/js/projects-portfolio.js?v=20"></script>
     <script src="../assets/js/mobile.js?v=83"></script>
 </body>
 </html>

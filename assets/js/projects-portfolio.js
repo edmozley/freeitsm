@@ -134,8 +134,34 @@
      * on the bar - the bar's colour already means "which project". The cards are
      * the table twin. Built from the Timeline's own classes (.prj-tl-*).
      */
+    /**
+     * 6.4.0 nested projects: the rows in tree order - each project followed by the ones inside
+     * it, the view's own sort kept within each level - with each row's depth. A project whose
+     * parent is not in this view (filtered out, or one the viewer cannot open) starts a level
+     * of its own: it is never hidden. Bounded against a loop in the data.
+     */
+    function roadmapTree(rows) {
+        const inView = new Set(rows.map(p => p.id));
+        const parentOf = p => (p.parent_ref && inView.has(p.parent_ref.id)) ? p.parent_ref.id : null;
+        const kids = new Map();
+        rows.forEach(p => { const pid = parentOf(p); if (pid !== null) { if (!kids.has(pid)) kids.set(pid, []); kids.get(pid).push(p); } });
+        const out = [], seen = new Set();
+        const walk = (p, depth) => {
+            if (seen.has(p.id) || depth > 6) return;
+            seen.add(p.id);
+            out.push({ p, depth });
+            (kids.get(p.id) || []).forEach(k => walk(k, depth + 1));
+        };
+        rows.filter(p => parentOf(p) === null).forEach(p => walk(p, 0));
+        rows.forEach(p => { if (!seen.has(p.id)) walk(p, 0); });   // a loop in the data: still shown
+        return out;
+    }
+
     function roadmap(rows) {
         const box = document.getElementById('prjRoadmap');
+        const tree = roadmapTree(rows);
+        rows = tree.map(t => t.p);
+        const depthOf = new Map(tree.map(t => [t.p.id, t.depth]));
         /** A Y-m-d date as a whole day number (days since 1970, UTC). */
         const dn = s => Math.floor(Date.UTC(+s.slice(0, 4), +s.slice(5, 7) - 1, +s.slice(8, 10)) / 86400000);
         const today = dn(P.todayStr());
@@ -173,8 +199,10 @@
                     + '<span class="prj-rm-progress" style="width:' + p.progress + '%"></span><span class="prj-tl-bar-text">' + esc(p.progress + '%') + '</span></a>';
             }
             const ms = p.next_milestone ? '<span class="prj-tl-ms ms-due" style="left:' + (x(dn(p.next_milestone.due_date)) + dayW / 2) + 'px" title="' + esc(T('milestones.next') + ': ' + p.next_milestone.name + ' - ' + P.fmtDate(p.next_milestone.due_date)) + '"><span class="prj-tl-ms-dia"></span></span>' : '';
-            return '<div class="prj-tl-row band" style="height:40px"><a class="prj-tl-label task prj-rm-label" style="width:' + LW + 'px" href="' + esc(url) + '" title="' + esc(p.code + ' ' + p.name) + '">'
-                + '<span class="prj-card-icon-dot" style="background:' + P.gradient(p.colour) + '"></span><span class="prj-tl-label-text">' + esc(p.name) + '</span>' + P.priorityChip(p.priority) + health + '</a>'
+            const depth = depthOf.get(p.id) || 0;
+            const nest = depth ? '<span class="prj-rm-nest" style="--d:' + depth + '" aria-hidden="true">&#8627;</span>' : '';
+            return '<div class="prj-tl-row band' + (depth ? ' prj-rm-sub' : '') + '" style="height:40px"><a class="prj-tl-label task prj-rm-label" style="width:' + LW + 'px" href="' + esc(url) + '" title="' + esc(p.code + ' ' + p.name) + '">'
+                + nest + '<span class="prj-card-icon-dot" style="background:' + P.gradient(p.colour) + '"></span><span class="prj-tl-label-text">' + esc(p.name) + '</span>' + P.priorityChip(p.priority) + health + '</a>'
                 + '<div class="prj-tl-track" style="width:' + trackW + 'px">' + bar + ms + '</div></div>';
         }).join('');
         box.innerHTML = '<div class="prj-tl-scroll prj-rm-scroll"><div class="prj-tl-inner z-months" style="width:' + (LW + trackW) + 'px;--lw:' + LW + 'px">'

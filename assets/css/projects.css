@@ -1523,3 +1523,6 @@ button.prj-tl-label { cursor: pointer; }
 
 /* 6.4.0: the By-account panel's switch - our accounts or the second catalogue */
 .prj-acc-view { margin: 0 8px 0 0; vertical-align: middle; }
+
+/* 6.4.0 nested projects on the Roadmap: a sub-project's label is indented under its parent */
+.prj-rm-nest { flex: none; display: inline-block; margin-left: calc((var(--d, 1) - 1) * 14px); margin-right: 4px; color: var(--text-muted); }
