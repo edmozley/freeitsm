@@ -99,6 +99,7 @@ return [
         'training_due' => 'pelatihan jatuh tempo',
         'find_file' => 'File',
         'search_wiki' => 'wiki rekayasa',
+        'job_run' => 'jalannya job latar belakang',
         'find_diagram' => 'diagram',
     ],
 ];

@@ -99,6 +99,7 @@ return [
         'training_due' => 'കാലാവധിയായ ട്രെയിനിംഗ്',
         'find_file' => 'ഫയലുകൾ',
         'search_wiki' => 'Engineering wiki',
+        'job_run' => 'ബാക്ക്ഗ്രൗണ്ട് ജോബ് റണ്ണുകൾ',
         'find_diagram' => 'ഡയഗ്രങ്ങൾ',
     ],
 ];

@@ -99,6 +99,7 @@ return [
         'training_due' => 'બાકી ટ્રેનિંગ',
         'find_file' => 'ફાઇલો',
         'search_wiki' => 'એન્જિનિયરિંગ વિકિ',
+        'job_run' => 'બેકગ્રાઉન્ડ જોબ રન',
         'find_diagram' => 'ડાયાગ્રામ',
     ],
 ];

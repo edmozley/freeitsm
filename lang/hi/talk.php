@@ -99,6 +99,7 @@ return [
         'training_due' => 'देय ट्रेनिंग',
         'find_file' => 'फ़ाइलें',
         'search_wiki' => 'Engineering wiki',
+        'job_run' => 'बैकग्राउंड जॉब रन',
         'find_diagram' => 'डायग्राम',
     ],
 ];
