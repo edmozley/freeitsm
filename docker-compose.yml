@@ -13,6 +13,9 @@ services:
     # release of all. Pin the full number in production - `latest` moving under you
     # is the thing version numbers exist to prevent.
     build: .
+    # Start again after a reboot or a crash (#541). "unless-stopped" leaves a container
+    # you stopped yourself (docker compose stop) stopped, even across a reboot.
+    restart: unless-stopped
     ports:
       - "8080:80"
       # HTTPS. Only answers once a certificate has been made on System -> Docker
@@ -79,6 +82,7 @@ services:
 
   db:
     image: mysql:8.0
+    restart: unless-stopped   # see app; app waits for db to be healthy (depends_on)
     environment:
       MYSQL_ROOT_PASSWORD: rootpassword
       MYSQL_DATABASE: freeitsm
