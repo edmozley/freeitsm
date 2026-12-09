@@ -368,8 +368,10 @@ $evalFields = [
     ['id' => 2, 'field_type' => 'checkboxes', 'config' => null],
     ['id' => 3, 'field_type' => 'number',     'config' => null],
     ['id' => 4, 'field_type' => 'datetime',   'config' => null],
+    ['id' => 5, 'field_type' => 'checkboxes', 'config' => null],   // GH #542: options saved with their spaces
+    ['id' => 6, 'field_type' => 'radio',      'config' => null],
 ];
-$values = [1 => 'Yes please', 2 => '["Monitor","Dock"]', 3 => '7', 4 => '2026-08-14'];
+$values = [1 => 'Yes please', 2 => '["Monitor","Dock"]', 3 => '7', 4 => '2026-08-14', 5 => '["QS ","Other"]', 6 => 'QS '];
 
 $cases = [
     ['equals on text',              ['field' => 1, 'op' => 'equals',       'value' => 'Yes please'], true],
@@ -397,6 +399,15 @@ $cases = [
     ['is_before crosses the year',  ['field' => 4, 'op' => 'is_before',    'value' => '2027-01-01'], true],
     ['date ops need an answer',     ['field' => 9, 'op' => 'is_before',    'value' => '2027-01-01'], false],
     ['equals still works on a date',['field' => 4, 'op' => 'equals',       'value' => '2026-08-14'], true],
+    // GH #542: an option typed with a trailing space ("QS ") - the rule's value is trimmed, so
+    // the ticked option must be too. FAILED on the old code (list items were not trimmed);
+    // the radio case is the control - a single answer always was trimmed.
+    ['#542: a ticked "QS " is "QS"',          ['field' => 5, 'op' => 'equals',     'value' => 'QS'],  true],
+    ['#542: ...and a rule saved as "QS "',    ['field' => 5, 'op' => 'equals',     'value' => 'QS '], true],
+    ['#542: contains on it',                  ['field' => 5, 'op' => 'contains',   'value' => 'QS'],  true],
+    ['#542: not_equals "QS" is false',        ['field' => 5, 'op' => 'not_equals', 'value' => 'QS'],  false],
+    ['#542: an unticked option still misses', ['field' => 5, 'op' => 'equals',     'value' => 'Dock'], false],
+    ['#542 control: the radio always matched',['field' => 6, 'op' => 'equals',     'value' => 'QS'],  true],
 ];
 
 $phpResults = [];

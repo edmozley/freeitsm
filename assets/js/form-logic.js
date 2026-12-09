@@ -238,11 +238,19 @@
         } catch (e) { return []; }
     }
 
-    /** Same as the PHP: a scalar string plus a list, so one operator handles both shapes. */
+    /**
+     * Same as the PHP: a scalar string plus a list, so one operator handles both shapes.
+     *
+     * TRAP (GH #542): every list item is TRIMMED, as a single answer always was. The builder
+     * keeps an option's text exactly as typed - "QS " with its space - while a rule's value is
+     * trimmed, so an untrimmed tick box never matched "is QS" and its conditional question
+     * never appeared (a radio button did, because a single answer was trimmed).
+     */
     function normaliseValue(raw) {
         var scalar = '', list = [];
+        var clean = function (v) { return String(v).trim(); };
         if (Array.isArray(raw)) {
-            list = raw.map(String);
+            list = raw.map(clean);
             scalar = list.join(', ');
         } else {
             scalar = (raw === null || raw === undefined) ? '' : String(raw).trim();
@@ -250,7 +258,7 @@
                 try {
                     var decoded = JSON.parse(scalar);
                     if (Array.isArray(decoded)) {
-                        list = decoded.map(String);
+                        list = decoded.map(clean);
                         scalar = list.join(', ');
                     }
                 } catch (e) { /* not JSON — treat as plain text */ }

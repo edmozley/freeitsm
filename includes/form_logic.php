@@ -33,14 +33,20 @@ function formLogicNormaliseValue($raw): array
     $scalar = is_array($raw) ? '' : trim((string)($raw ?? ''));
     $list   = [];
 
+    // TRAP (GH #542): every list item is TRIMMED, as a single answer always was. The builder
+    // keeps an option's text exactly as typed ("QS " with its space) while a rule's value is
+    // trimmed, so an untrimmed tick never matched "is QS": the conditional question stayed
+    // hidden, and on submit its answer was thrown away as belonging to a hidden question.
+    // Approval-step and Starters conditions read this too. Mirrors normaliseValue() in form-logic.js.
+    $clean = fn($v) => trim(is_scalar($v) ? (string)$v : '');
     if (is_array($raw)) {
-        $list   = array_map('strval', $raw);
+        $list   = array_map($clean, $raw);
         $scalar = implode(', ', $list);
     } elseif ($scalar !== '' && ($scalar[0] === '[')) {
         // checkboxes answers are stored as a JSON array string.
         $decoded = json_decode($scalar, true);
         if (is_array($decoded)) {
-            $list   = array_map('strval', $decoded);
+            $list   = array_map($clean, $decoded);
             $scalar = implode(', ', $list);
         }
     } elseif ($scalar !== '' && $scalar[0] === '{') {
