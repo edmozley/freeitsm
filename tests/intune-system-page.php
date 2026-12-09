@@ -127,7 +127,7 @@ try {
     $conn->prepare("INSERT INTO rbac_analyst_roles (analyst_id, role_id) VALUES (?, ?)")->execute([$noAssets, $made['role']]);
     $conn->prepare("UPDATE analysts SET can_access_all_modules = 0 WHERE id = ?")->execute([$noAssets]);
     $conn->prepare("INSERT INTO analyst_modules (analyst_id, module_key, access_level) VALUES (?, 'tickets', 'full')")->execute([$noAssets]);
-    $grant = ['module' => 'assets', 'cap' => Cap::ASSETS_INTUNE];
+    $grant = ['module' => 'assets', 'cap' => capKey(Cap::ASSETS_INTUNE)];
 
     check('an administrator may open the Intune page', systemPageAllowed($conn, $admin, 'integrations', $grant));
     check('an analyst who may configure Intune may open it', systemPageAllowed($conn, $holder, 'integrations', $grant));

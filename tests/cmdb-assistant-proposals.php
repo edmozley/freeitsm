@@ -76,7 +76,7 @@ $server = proc_open([PHP_BINARY, '-S', "127.0.0.1:$port", 'tests/ai-compatible/m
 $role = function (array $caps) use ($conn, $tag, &$made) {
     $conn->prepare("INSERT INTO rbac_roles (name, description, is_active) VALUES (?, 'temporary', 1)")->execute(["ZZ $tag role " . count($made['roles'])]);
     $id = $made['roles'][] = (int)$conn->lastInsertId();
-    foreach ($caps as $c) $conn->prepare("INSERT INTO rbac_role_capabilities (role_id, capability_key) VALUES (?, ?)")->execute([$id, capKey($c)]);
+    foreach ($caps as $c) $conn->prepare("INSERT INTO rbac_role_capabilities (role_id, capability_key) VALUES (?, ?)")->execute([$id, $c]);   // capability keys (capKey())
     return $id;
 };
 /** A ZZ analyst with a role; $modules false = no module access at all. */
@@ -140,8 +140,8 @@ try {
     $firstFact = (int)$conn->query("SELECT COALESCE(MAX(id), 0) FROM cmdb_ai_facts")->fetchColumn();
     $def = getDefaultTenantId($conn);
 
-    $rFull = $role([Cap::CMDB_CLASSES, Cap::CMDB_RELATIONSHIP_TYPES]);
-    $rCls = $role([Cap::CMDB_CLASSES]);
+    $rFull = $role([capKey(Cap::CMDB_CLASSES), capKey(Cap::CMDB_RELATIONSHIP_TYPES)]);
+    $rCls = $role([capKey(Cap::CMDB_CLASSES)]);
     $A = $analyst('a', $rFull);
     $R = $analyst('cls', $rCls);
     $N = $analyst('nomod', $rFull, false);

@@ -37,7 +37,7 @@ require_once '../../../includes/functions.php';
 require_once '../../../includes/theme.php';
 require_once '../../../includes/rbac.php';
 $current_page = 'integrations';
-$system_page_grant = ['module' => 'assets', 'cap' => Cap::ASSETS_INTUNE];
+$system_page_grant = ['module' => 'assets', 'cap' => capKey(Cap::ASSETS_INTUNE)];
 require_once __DIR__ . '/../../includes/page_gate.php';
 $path_prefix  = '../../../';
 $translationNamespaces = ['common', 'system'];

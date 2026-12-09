@@ -25,7 +25,7 @@ I18n::initFromSession();
 
 $current_page = 'locations-in-use';
 // The locations editor's own people (Assets -> Settings -> Locations) may use it too.
-$system_page_grant = ['module' => 'assets', 'cap' => Cap::ASSETS_LOCATIONS];
+$system_page_grant = ['module' => 'assets', 'cap' => capKey(Cap::ASSETS_LOCATIONS)];
 require_once __DIR__ . '/../includes/page_gate.php';
 require_once '../../includes/record_locations.php';
 $path_prefix = '../../';

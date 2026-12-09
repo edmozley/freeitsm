@@ -9,11 +9,13 @@ require_once __DIR__ . '/../../includes/functions.php';
  *
  * An administrator may open any; every analyst may open Preferences, their own.
  * A page that moved here from a module keeps the people who could use it there
- * (GH #263): it sets $system_page_grant = ['module' => 'assets', 'cap' => Cap::ASSETS_INTUNE]
+ * (GH #263): it sets $system_page_grant = ['module' => 'assets', 'cap' => capKey(Cap::ASSETS_INTUNE)]
  * before requiring this file, and an analyst with that module and capability may
  * open it too. Its endpoints check the same capability, as they always did.
  *
- * @param ?array $grant  ['module' => string, 'cap' => Cap] or null - the page's own exception
+ * @param ?array $grant  ['module' => string, 'cap' => capability key string] or null - the page's own exception.
+ *   TRAP: the key, not the Cap enum - an enum held in an array is what tests/cap-enum-usage.php
+ *   forbids (compared with a string it is silently false); Cap::from() turns it back below.
  */
 function systemPageAllowed(PDO $conn, int $analystId, string $page, ?array $grant): bool
 {
@@ -23,7 +25,7 @@ function systemPageAllowed(PDO $conn, int $analystId, string $page, ?array $gran
     require_once __DIR__ . '/../../includes/rbac.php';
     try {
         return analystCanAccessModule($conn, $analystId, (string)$grant['module'])
-            && analystHasCapability($conn, $analystId, $grant['cap']);
+            && analystHasCapability($conn, $analystId, Cap::from((string)$grant['cap']));
     } catch (Throwable $e) {
         return false;   // fail closed
     }
