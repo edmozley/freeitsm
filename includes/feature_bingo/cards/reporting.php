@@ -114,6 +114,18 @@ return [
         'check'    => ['setting', 'job_log_keep_days', 'nonempty'],
     ],
     [
+        'id'       => 'reporting.assets_by_age',   // discussion #314
+        'module'   => 'reporting',
+        'tier'     => 'extra',
+        'category' => 'insight',
+        'title'    => 'Know how old your estate is',
+        'what'     => 'Two Report Pack blocks from each asset\'s purchase date: Assets by age (under a year to over seven, and how many have no date) and Assets older than N years, oldest first, with when their warranty ended.',
+        'why'      => 'A hardware refresh starts from the machines past five years, not the ones out of a three-year warranty - and the missing purchase dates become a list to fill in.',
+        'done'     => 'A Report Pack uses Assets by age or Assets older than N years.',
+        'link'     => 'reporting/packs/',
+        'check'    => ['rows', 'report_packs', "design LIKE '%assets_by_age%' OR design LIKE '%assets_older%' OR design LIKE '%assets.age%' OR design LIKE '%assets.older%'"],
+    ],
+    [
         'id'       => 'reporting.job_ask',
         'module'   => 'reporting',
         'tier'     => 'extra',

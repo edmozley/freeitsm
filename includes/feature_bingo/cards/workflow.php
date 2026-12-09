@@ -609,6 +609,30 @@ return [
         'link'     => 'workflow/',
         'check'    => $trigger("trigger_event = 'ticket.waiting'"),
     ],
+    [
+        'id'       => 'workflow.first_message',   // discussion #539
+        'module'   => 'workflow',
+        'tier'     => 'extra',
+        'category' => 'automation',
+        'title'    => 'Put the original request in a workflow email',
+        'what'     => '{{first_message.text}} on any ticket trigger is the message the ticket was raised with - by email, the portal, a chat or a logged call - so an email to a team or a supplier carries the request itself.',
+        'why'      => 'The person who gets the email can start work without opening FreeITSM to find out what was asked.',
+        'done'     => 'At least one active workflow uses {{first_message....}}.',
+        'link'     => 'workflow/',
+        'check'    => ['rows', 'workflows', "$live AND actions LIKE '%first_message.%'"],
+    ],
+    [
+        'id'       => 'workflow.merge_functions',   // discussion #305
+        'module'   => 'workflow',
+        'tier'     => 'extra',
+        'category' => 'automation',
+        'title'    => 'Shape text in a workflow - initials, capitals, usernames',
+        'what'     => 'A | after a merge code changes its text: {{submission.fields.First name | first | lower}}{{submission.fields.Last name | lower | nospace}} makes a username, and upper, title, left(3), replace(" ", ".") and default("not given") are there too.',
+        'why'      => 'A starter form can propose the account name, and a ticket subject can be built the way your team writes them - without anyone retyping it.',
+        'done'     => 'At least one active workflow uses a text function in a merge code.',
+        'link'     => 'workflow/',
+        'check'    => ['rows', 'workflows', "$live AND actions LIKE '%{{%|%}}%'"],
+    ],
     // GH #502: Send an email to a team.
     [
         'id'       => 'workflow.team_email',
