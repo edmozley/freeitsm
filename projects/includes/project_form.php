@@ -72,6 +72,12 @@
                         <option value="members"><?php echo htmlspecialchars(t('projects.visibility.members')); ?></option>
                     </select>
                 </div>
+                <!-- 6.4.0 nested projects - includes/projects/hierarchy.php; filled by openProjectForm() -->
+                <div class="form-group" id="pfParentWrap" hidden>
+                    <label for="pfParent"><?php echo htmlspecialchars(t('projects.nest.form_parent')); ?></label>
+                    <select id="pfParent"></select>
+                    <small class="prj-muted" id="pfParentHint"><?php echo htmlspecialchars(t('projects.nest.form_parent_hint')); ?></small>
+                </div>
                 <div class="form-group prj-edit-only">
                     <label for="pfStatus"><?php echo htmlspecialchars(t('projects.form.status')); ?></label>
                     <select id="pfStatus"></select>

@@ -46,7 +46,7 @@ $projectId = (int)($_GET['id'] ?? 0);
     <script src="../assets/js/money.js?v=1"></script>
     <link rel="stylesheet" href="../assets/css/theme.css?v=29">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=97">
-    <link rel="stylesheet" href="../assets/css/projects.css?v=54">
+    <link rel="stylesheet" href="../assets/css/projects.css?v=55">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=197">
 </head>
 <body data-mobile-module="projects" data-mobile-page="projects-view">
@@ -95,6 +95,8 @@ $projectId = (int)($_GET['id'] ?? 0);
                         <span id="pvPriority" hidden></span>
                         <span class="prj-chip" id="pvCompany" hidden></span>
                     </div>
+                    <!-- 6.4.0 nested projects: the projects this one sits inside - assets/js/projects-nest.js -->
+                    <nav class="prj-crumb" id="pvCrumb" aria-label="<?php echo htmlspecialchars(t('projects.nest.crumb_aria')); ?>" hidden></nav>
                     <h1 id="pvName"></h1>
                     <p class="prj-banner-goal" id="pvGoal"></p>
                     <div class="prj-banner-facts" id="pvFacts"></div>
@@ -121,6 +123,7 @@ $projectId = (int)($_GET['id'] ?? 0);
             <button type="button" data-tab="budget" data-tool="budget" hidden><?php echo htmlspecialchars(t('projects.tools.budget')); ?></button>
             <button type="button" data-tab="control" data-tool="control" hidden><?php echo htmlspecialchars(t('projects.tools.control')); ?></button>
             <button type="button" data-tab="benefits" data-tool="benefits" hidden><?php echo htmlspecialchars(t('projects.tools.benefits')); ?></button>
+            <button type="button" data-tab="subprojects" hidden><?php echo htmlspecialchars(t('projects.nest.tab')); ?></button>
             <button type="button" data-tab="documents"><?php echo htmlspecialchars(t('projects.view.tab_documents')); ?></button>
             <button type="button" data-tab="reports"><?php echo htmlspecialchars(t('projects.reports.tab')); ?></button>
             <button type="button" data-tab="connections"><?php echo htmlspecialchars(t('projects.view.tab_connections')); ?></button>
@@ -138,6 +141,7 @@ $projectId = (int)($_GET['id'] ?? 0);
         <section class="prj-tab-panel" data-panel="budget" id="pvBudget" hidden></section>
         <section class="prj-tab-panel" data-panel="control" id="pvControl" hidden></section>
         <section class="prj-tab-panel" data-panel="benefits" id="pvBenefits" hidden></section>
+        <section class="prj-tab-panel" data-panel="subprojects" id="pvSubprojects" hidden></section>
         <section class="prj-tab-panel" data-panel="documents" id="pvDocuments" hidden><p class="prj-muted" style="margin-top:0"><?php echo htmlspecialchars(t('projects.view.documents_intro')); ?></p><div class="prj-panel"><div id="pvDocumentsPanel"></div></div></section>
         <section class="prj-tab-panel" data-panel="reports" id="pvReports" hidden></section>
         <section class="prj-tab-panel" data-panel="connections" id="pvConnections" hidden></section>
@@ -785,7 +789,7 @@ $projectId = (int)($_GET['id'] ?? 0);
 
     <?php include 'includes/project_form.php'; ?>
 
-    <script src="../assets/js/projects.js?v=13"></script>
+    <script src="../assets/js/projects.js?v=14"></script>
     <script src="../assets/js/projects-tools.js?v=14"></script>
     <script src="../assets/js/projects-targets.js?v=1"></script>
     <script src="../assets/js/projects-accounts.js?v=1"></script>
@@ -797,12 +801,13 @@ $projectId = (int)($_GET['id'] ?? 0);
     <script src="../assets/js/projects-insights.js?v=1"></script>
     <script src="../assets/js/projects-toolbox.js?v=2"></script>
     <script src="../assets/js/projects-assistant.js?v=1"></script>
+    <script src="../assets/js/projects-nest.js?v=1"></script>
     <?php documentsPanelAssets('../'); ?>
     <script src="../assets/js/projects-reports.js?v=3"></script>
     <script src="../assets/js/projects-charts.js?v=9"></script>
     <script src="../assets/js/projects-milestones.js?v=1"></script>
     <script src="../assets/js/projects-timeline.js?v=4"></script>
-    <script src="../assets/js/projects-view.js?v=37"></script>
+    <script src="../assets/js/projects-view.js?v=38"></script>
     <script src="../assets/js/projects-templates.js?v=2"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>

@@ -13900,6 +13900,18 @@ return array (
             'type' => 'integer',
           ),
         ),
+        'parent' =>
+        array (
+          'type' => 'object',
+          'nullable' => true,
+          'description' => '6.4.0 nested projects: the project this one sits inside, {id, code, name} - null at the top, or when the key\'s owner may not open the parent. Write it as parent_project_id.',
+          'properties' =>
+          array (
+            'id' => array ('type' => 'integer'),
+            'code' => array ('type' => 'string'),
+            'name' => array ('type' => 'string'),
+          ),
+        ),
         'name' => 
         array (
           'type' => 'string',

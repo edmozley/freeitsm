@@ -7257,6 +7257,8 @@ return [
         // 6.4.0: the issued number (includes/projects/numbering.php) - NULL until issued, never changed.
         'number'                 => 'VARCHAR(80) NULL',
         'number_issued_datetime' => 'DATETIME NULL',
+        // 6.4.0: the project this one sits inside - includes/projects/hierarchy.php (no FK: see freeitsm.sql).
+        'parent_project_id'      => 'INT NULL',
         // #282: the project's default accounts (NULL = the install default by code).
         'labour_account_id' => 'INT NULL',
         'other_account_id'  => 'INT NULL',

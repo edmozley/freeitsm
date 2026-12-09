@@ -72,6 +72,9 @@ class ProjectsService
             // GH #311: the site it is about - checked against the project's company
             // in createProject()/updateProject(), see projectLocation().
             'location_id'      => ['type' => 'location'],
+            // 6.4.0 nested projects: the project this one sits inside - checked in
+            // createProject()/updateProject() by projectParent(), see includes/projects/hierarchy.php.
+            'parent_project_id' => ['type' => 'parent'],
         ];
     }
 
@@ -145,10 +148,13 @@ class ProjectsService
             if (str_starts_with($field, 'estimated_') && !projectIntakeReady($conn)) continue;   // before Verification
             if ($field === 'visibility' && !projectVisibilityReady($conn)) continue;
             if ($field === 'location_id' && !recordLocationReady($conn, 'projects')) continue;
+            if ($field === 'parent_project_id' && !self::hierarchyReady($conn)) continue;
             $cols[] = $field;
-            $vals[] = $field === 'location_id'
-                ? self::projectLocation($conn, $store, $in[$field])
-                : self::validateField($conn, $field, $in[$field], $def);
+            $vals[] = match ($field) {
+                'location_id'       => self::projectLocation($conn, $store, $in[$field]),
+                'parent_project_id' => self::projectParent($conn, $ctx, 0, $store, $in[$field]),
+                default             => self::validateField($conn, $field, $in[$field], $def),
+            };
         }
         self::assertDates($in['start_date'] ?? null, $in['target_end_date'] ?? null);
         $status = $in['status'] ?? 'proposed';
@@ -193,9 +199,12 @@ class ProjectsService
         foreach (self::fieldMap() as $field => $def) {
             if (!array_key_exists($field, $in)) continue;
             if (!array_key_exists($field, $cur)) continue;   // a column Database Verification has not added yet
-            $v = $field === 'location_id'
-                ? self::projectLocation($conn, $cur['tenant_id'] !== null ? (int)$cur['tenant_id'] : null, $in[$field])
-                : self::validateField($conn, $field, $in[$field], $def);
+            $curTenant = $cur['tenant_id'] !== null ? (int)$cur['tenant_id'] : null;
+            $v = match ($field) {
+                'location_id'       => self::projectLocation($conn, $curTenant, $in[$field]),
+                'parent_project_id' => self::projectParent($conn, $ctx, $id, $curTenant, $in[$field]),
+                default             => self::validateField($conn, $field, $in[$field], $def),
+            };
             if (self::same($cur[$field], $v)) continue;
             $sets[] = "$field = ?"; $args[] = $v;
             $changes[$field] = [$cur[$field], $v];
@@ -315,6 +324,11 @@ class ProjectsService
         if ($ctx->actorId > 0 && !projectCanDelete($conn, $ctx->actorId, $cur)) {
             throw new ServiceError('forbidden', 'forbidden', 'Only the project manager, the person who created it or someone who manages Projects can delete a project.');
         }
+        // 6.4.0 nested projects: never orphan or take sub-projects with it - they are other
+        // people's work. Counted whether or not this person can see them.
+        if (self::hierarchyReady($conn) && ($n = count(projectChildIds($conn, $id))) > 0) {
+            throw new ServiceError('validation', 'has_children', "This project has $n sub-project(s). Move them to another project, or take them out of this one, before deleting it.");
+        }
         $event = self::eventFor($conn, $id);   // read now: afterwards there is nothing to read
         $conn->beginTransaction();
         try {
@@ -398,6 +412,10 @@ class ProjectsService
         }
         $target = getTenantById($conn, $targetTenantId);
         if (!$target) throw new ServiceError('validation', 'invalid_field', 'That company does not exist.');
+        // 6.4.0 nested projects: a tree is one company's work (includes/projects/hierarchy.php).
+        if (self::hierarchyReady($conn) && (!empty($cur['parent_project_id']) || projectChildIds($conn, $id))) {
+            throw new ServiceError('validation', 'invalid_field', 'This project sits inside another project or has sub-projects, and a project tree stays in one company. Take it out of the tree first.');
+        }
 
         $def = (int)getDefaultTenantId($conn);
         $oldTenantId = $cur['tenant_id'] === null ? $def : (int)$cur['tenant_id'];
@@ -927,6 +945,48 @@ class ProjectsService
      * @param ?int $tenantId  the project's company (null = the Default company)
      * @param mixed $v  the location id as sent; blank for none
      */
+    /** Has Database Verification added projects.parent_project_id? (Loads hierarchy.php.) */
+    private static function hierarchyReady(PDO $conn): bool
+    {
+        require_once __DIR__ . '/../projects/hierarchy.php';
+        return projectHierarchyReady($conn);
+    }
+
+    /**
+     * The parent to store for a project (6.4.0 nested projects), or null to take it out of
+     * its tree. The caller must be able to SEE the parent (loadForActor: not found otherwise)
+     * and CHANGE it - putting a project inside another adds to that project's tree, so it is
+     * that project's team's call. Then the tree rules: no loop, at most PROJECT_MAX_DEPTH
+     * levels, the same company.
+     *
+     * @param int $projectId  0 when creating
+     * @param ?int $tenantId  the project's company (NULL = the Default company)
+     */
+    private static function projectParent(PDO $conn, ActorContext $ctx, int $projectId, ?int $tenantId, $v): ?int
+    {
+        if ($v === null || $v === '' || (int)$v === 0) return null;
+        $parentId = (int)$v;
+        try {
+            $parent = self::loadForActor($conn, $ctx, $parentId);
+        } catch (ServiceError $e) {
+            throw new ServiceError('validation', 'invalid_field', 'That parent project was not found.');
+        }
+        if ($ctx->actorId > 0 && !projectCanChange($conn, $ctx->actorId, $parent)) {
+            throw new ServiceError('validation', 'invalid_field', 'You can only put a project inside one you can change.');
+        }
+        $why = projectParentProblem($conn, $projectId, $parentId, $tenantId);
+        if ($why !== null) {
+            throw new ServiceError('validation', 'invalid_field', match ($why) {
+                'self'      => 'A project cannot sit inside itself.',
+                'loop'      => 'That project is beneath this one, so this one cannot sit inside it.',
+                'company'   => 'A project can only sit inside a project in the same company.',
+                'too_deep'  => 'Projects can be nested at most ' . PROJECT_MAX_DEPTH . ' levels deep, counting the sub-projects beneath this one.',
+                default     => 'That parent project was not found.',
+            });
+        }
+        return $parentId;
+    }
+
     private static function projectLocation(PDO $conn, ?int $tenantId, $v): ?int
     {
         try {
@@ -1359,6 +1419,13 @@ class ProjectsService
             return ($n = $st->fetchColumn()) !== false ? (string)$n : '#' . $v;
         }
         if ($field === 'tailoring') return null;
+        if ($field === 'parent_project_id') {   // 6.4.0: the parent by its code and name
+            require_once __DIR__ . '/../projects/read.php';
+            $st = $conn->prepare("SELECT name FROM projects WHERE id = ?");
+            $st->execute([(int)$v]);
+            $n = $st->fetchColumn();
+            return projectCode((int)$v) . ($n !== false ? ' ' . $n : '');
+        }
         if ($field === 'summary' || $field === 'business_case') return mb_strlen((string)$v) > 120 ? mb_substr((string)$v, 0, 117) . '...' : (string)$v;
         return (string)$v;
     }

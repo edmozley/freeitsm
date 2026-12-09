@@ -212,6 +212,8 @@
             +   '<div class="prj-card-head">'
             +     '<div class="prj-card-titles">'
             +       '<h3>' + esc(p.name) + '</h3>'
+            // 6.4.0 nested projects: the project it sits inside (only one the viewer may open).
+            +       (p.parent_ref ? '<p class="prj-card-parent">' + esc(T('nest.card_inside', { project: p.parent_ref.code + ' ' + p.parent_ref.name })) + '</p>' : '')
             +       (p.goal ? '<p class="prj-card-goal">' + esc(p.goal) + '</p>' : '')
             +     '</div>'
             +     P.ring(p.progress, p.shown_health, 58)

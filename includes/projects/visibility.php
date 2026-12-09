@@ -17,6 +17,12 @@
  * project's dates; Capacity still counts its work (people's load is real) but
  * names it only to those who may see it.
  *
+ * NESTED PROJECTS (6.4.0, includes/projects/hierarchy.php): the team of a project
+ * ABOVE a members-only project - its parent, grandparent or great-grandparent - may
+ * SEE it too (a director on the directorate's project sees its department projects).
+ * Seeing only: changing still needs a role on the project itself, which is
+ * projectCanChange() -> projectIsTeam(), and that does NOT look upwards.
+ *
  * What it does not hide: tasks stay Tasks records, seen by whoever Tasks lets
  * see them (an assignee who is not a member still sees their task).
  *
@@ -26,6 +32,7 @@
  */
 
 require_once __DIR__ . '/settings.php';
+require_once __DIR__ . '/hierarchy.php';
 
 if (!defined('PROJECT_VISIBILITY_LOADED')) {
     define('PROJECT_VISIBILITY_LOADED', true);
@@ -77,12 +84,15 @@ if (!defined('PROJECT_VISIBILITY_LOADED')) {
         if (!projectVisibilityReady($conn)) return ['', []];
         if ($analystId <= 0) return $systemSeesAll ? ['', []] : [" AND $alias.visibility <> 'members'", []];
         if (projectSeesAllPrivate($conn, $analystId)) return ['', []];
+        // Nested projects: the team of a project above may see it (seeing only - see the header).
+        [$ancSql, $ancArgs] = projectHierarchyReady($conn) ? projectAncestorTeamSql($alias, $analystId) : ['FALSE', []];
         return [" AND ($alias.visibility <> 'members' OR $alias.owner_analyst_id = ? OR $alias.created_by_id = ?
                      OR EXISTS (SELECT 1 FROM project_members vm
                                 LEFT JOIN analyst_teams vat ON vat.team_id = vm.team_id AND vat.analyst_id = ?
                                       AND vat.team_id IN (SELECT id FROM teams WHERE COALESCE(is_active, 1) = 1)
-                                    WHERE vm.project_id = $alias.id AND (vm.analyst_id = ? OR vat.analyst_id IS NOT NULL)))",
-                [$analystId, $analystId, $analystId, $analystId]];
+                                    WHERE vm.project_id = $alias.id AND (vm.analyst_id = ? OR vat.analyst_id IS NOT NULL))
+                     OR $ancSql)",
+                array_merge([$analystId, $analystId, $analystId, $analystId], $ancArgs)];
     }
 
     /**
@@ -94,7 +104,28 @@ if (!defined('PROJECT_VISIBILITY_LOADED')) {
     {
         if (($project['visibility'] ?? 'everyone') !== 'members') return true;
         if ($analystId <= 0) return true;
-        return projectSeesAllPrivate($conn, $analystId) || projectIsTeam($conn, $analystId, $project);
+        if (projectSeesAllPrivate($conn, $analystId) || projectIsTeam($conn, $analystId, $project)) return true;
+        return projectAncestorTeamHas($conn, $analystId, (int)($project['id'] ?? 0));
+    }
+
+    /**
+     * Is this analyst on the team of a project above this one (nested projects)?
+     * The same rule as projectAncestorTeamSql(), for one project - for SEEING only.
+     *
+     * TRAP: never call this from projectCanChange() or projectIsTeam(). Membership of
+     *   a parent lets somebody see what is beneath it, never change it (decided with
+     *   the requester, 30 Nov 2026) - and projectCanChange() is how changing is decided.
+     */
+    function projectAncestorTeamHas(PDO $conn, int $analystId, int $projectId): bool
+    {
+        if ($analystId <= 0 || $projectId <= 0 || !projectHierarchyReady($conn)) return false;
+        foreach (projectAncestorIds($conn, $projectId) as $aid) {
+            $st = $conn->prepare("SELECT id, owner_analyst_id, created_by_id FROM projects WHERE id = ?");
+            $st->execute([$aid]);
+            $anc = $st->fetch(PDO::FETCH_ASSOC);
+            if ($anc && projectIsTeam($conn, $analystId, $anc)) return true;
+        }
+        return false;
     }
 
     /** The same, by id - for callers holding only an id (Documents, the recent trail). */

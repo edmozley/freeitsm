@@ -10921,8 +10921,13 @@ CREATE TABLE IF NOT EXISTS `projects` (
     -- NULL until issued, then never changed. Unique: two projects never share one.
     `number`            VARCHAR(80) NULL,
     `number_issued_datetime` DATETIME NULL,
+    -- 6.4.0: the project this one sits inside (includes/projects/hierarchy.php), at most
+    -- 4 levels deep. No foreign key on purpose: a parent with sub-projects cannot be
+    -- deleted (the service refuses), so nothing is ever silently orphaned.
+    `parent_project_id` INT NULL,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_projects_number` (`number`),
+    KEY `idx_projects_parent` (`parent_project_id`),
     KEY `idx_projects_tenant` (`tenant_id`),
     KEY `idx_projects_approval` (`approval_status`),
     KEY `idx_projects_status` (`status`),

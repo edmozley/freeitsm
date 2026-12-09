@@ -27,6 +27,15 @@ projectApiRun(function () use ($conn, $ctx, $analystId) {
             return projectFlow($conn, $row);
         })(),
         'permissions' => $perms,
+        // 6.4.0 nested projects: breadcrumb, sub-projects and roll-up (only what this person may open),
+        // and the parents the Edit form may offer - includes/projects/hierarchy.php.
+        'nest'        => (function () use ($conn, $row, $analystId, $pid, $perms) {
+            require_once __DIR__ . '/../../includes/projects/hierarchy.php';
+            $n = projectNestDetail($conn, $row, $analystId);
+            $n['parent_id'] = !empty($row['parent_project_id']) ? (int)$row['parent_project_id'] : null;
+            $n['parent_options'] = $perms['can_change'] ? projectParentOptions($conn, $analystId, $pid) : [];
+            return $n;
+        })(),
         'members'     => ProjectToolsService::members($conn, $pid),
         'items'       => ProjectToolsService::items($conn, $pid),
         'raci'        => (object)ProjectToolsService::raci($conn, $pid),

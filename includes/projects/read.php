@@ -367,6 +367,7 @@ function projectListRows(PDO $conn, int $analystId, array $f = []): array
                    p.start_date, p.target_end_date, p.actual_end_date, p.colour, p.icon, p.tailoring, p.created_by_id,
                    " . (function () use ($conn) { require_once __DIR__ . '/intake.php'; return projectProposalApprovalColumn($conn); })() . ",
                    p.created_datetime, p.updated_datetime, p.closed_datetime,
+                   " . (function () use ($conn) { require_once __DIR__ . '/hierarchy.php'; return projectHierarchyReady($conn) ? 'p.parent_project_id' : 'NULL AS parent_project_id'; })() . ",   -- 6.4.0 nested projects
                    (SELECT s.name FROM project_stages s WHERE s.project_id = p.id AND s.status = 'active' ORDER BY s.position, s.id LIMIT 1) AS active_stage_name,
                    (SELECT COUNT(*) FROM project_stages s WHERE s.project_id = p.id) AS stage_count,
                    " . projectExceptionColumns($conn) . "
@@ -382,6 +383,28 @@ function projectListRows(PDO $conn, int $analystId, array $f = []): array
     $cfg = projectHealthConfig($conn);
     foreach ($rows as &$r) {
         $r = projectDecorate($r, $stats[(int)$r['id']] ?? [], $cfg);
+    }
+    unset($r);
+    // 6.4.0 nested projects: name the parent on each card - only one this analyst may open
+    // (in this list already, or checked on its own), never a hidden one.
+    $byId = array_column($rows, null, 'id');
+    $parentRef = [];
+    foreach ($rows as &$r) {
+        $pid = (int)($r['parent_project_id'] ?? 0);
+        $r['parent_ref'] = null;
+        if ($pid <= 0) continue;
+        if (!array_key_exists($pid, $parentRef)) {
+            if (isset($byId[$pid])) $parentRef[$pid] = ['id' => $pid, 'code' => $byId[$pid]['code'], 'name' => $byId[$pid]['name']];
+            else {
+                require_once __DIR__ . '/visibility.php';
+                $st2 = $conn->prepare("SELECT * FROM projects WHERE id = ?");
+                $st2->execute([$pid]);
+                $pr = $st2->fetch(PDO::FETCH_ASSOC);
+                $parentRef[$pid] = $pr && projectVisibleTo($conn, $analystId, $pr)
+                    ? ['id' => $pid, 'code' => projectCode($pid, $pr['number'] ?? null), 'name' => $pr['name']] : null;
+            }
+        }
+        $r['parent_ref'] = $parentRef[$pid];
     }
     unset($r);
     return $rows;

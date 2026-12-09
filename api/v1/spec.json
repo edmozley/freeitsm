@@ -11011,6 +11011,12 @@
                             "in": "query",
                             "desc": "One project by its PRJ- code (PRJ-0042) or its issued number (6.4.0, Projects -> Settings -> Numbering)",
                             "req": false
+                        },
+                        {
+                            "name": "parent_id",
+                            "in": "query",
+                            "desc": "6.4.0 nested projects: only the projects directly inside this one (still only those the key may see)",
+                            "req": false
                         }
                     ],
                     "extras": {
@@ -11131,6 +11137,12 @@
                             "in": "body",
                             "desc": "6.4.0 numbering: {list_id: value_id} - one value from each numbering list. Once every list in the format has one, the project is given its number, which never changes; after that these cannot change.",
                             "req": false
+                        },
+                        {
+                            "name": "parent_project_id",
+                            "in": "body",
+                            "desc": "6.4.0 nested projects: the project this one sits inside; null takes it out. It must be one the key's owner can see and change, in the same company, not this project or one beneath it, and at most 4 levels deep counting what sits beneath this one. Read back as parent {id, code, name}.",
+                            "req": false
                         }
                     ],
                     "body": {
@@ -11232,6 +11244,12 @@
                             "name": "number_values",
                             "in": "body",
                             "desc": "6.4.0 numbering: {list_id: value_id} - one value from each numbering list. Once every list in the format has one, the project is given its number, which never changes; after that these cannot change.",
+                            "req": false
+                        },
+                        {
+                            "name": "parent_project_id",
+                            "in": "body",
+                            "desc": "6.4.0 nested projects: the project this one sits inside; null takes it out. It must be one the key's owner can see and change, in the same company, not this project or one beneath it, and at most 4 levels deep counting what sits beneath this one. Read back as parent {id, code, name}.",
                             "req": false
                         }
                     ],

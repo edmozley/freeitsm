@@ -52,6 +52,11 @@ projectApiRun(function () use ($conn, $analystId) {
         'analyst_companies' => $analystCompanies,   // {analyst id: [company ids]}, null on a single-company install
         'team_companies'    => $teamCompanies,      // {team id: [company ids]}
         'default_method'  => projectSetting($conn, 'project_default_method'),
+        // 6.4.0 nested projects: what a NEW project may sit inside (Edit uses get.php's nest.parent_options).
+        'parent_options'  => (function () use ($conn, $analystId) {
+            require_once __DIR__ . '/../../includes/projects/hierarchy.php';
+            return projectParentOptions($conn, $analystId, 0);
+        })(),
         'roles'           => $roles,
         'teams'           => $teams,
         'tools'           => projectToolDefinitions(),

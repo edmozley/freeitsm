@@ -509,6 +509,8 @@
         // defaults, then its tailoring); a hidden tool's tab is never the open one.
         const tools = data.project.tools || [];
         document.querySelectorAll('#prjTabs [data-tool]').forEach(b => { b.hidden = !tools.includes(b.dataset.tool); });
+        // 6.4.0 nested projects: the breadcrumb and the Sub-projects tab (shown only when there are any).
+        if (window.PrjNest) window.PrjNest.render({ data: data, projectId: projectId });
         const cur = document.querySelector('#prjTabs [data-tab="' + tab + '"]');
         if (!cur || cur.hidden) tab = 'overview';
         if (window.PrjTools) window.PrjTools.render(toolCtx);
@@ -933,6 +935,8 @@
     /** Opens the project form and redraws after saving; closing the project this way is cheered. */
     function editProject() {
         const before = data.project.status;
+        // 6.4.0: the form's Parent dropdown needs the parents this person may use, from get.php.
+        data.project._nest = data.nest || null;
         P.openProjectForm(data.project, async (id, isNew, body) => {
             await P.lookups();
             await refresh();

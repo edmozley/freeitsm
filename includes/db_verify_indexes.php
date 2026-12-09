@@ -687,6 +687,7 @@ return [
     ['lease_assets', 'ix_lease_assets_outcome', 'key', '(`outcome_id`)'],
     ['photo_album', 'ix_photo_album_analyst', 'key', '(`analyst_id`,`created_datetime`)'],
     ['projects', 'uq_projects_number', 'unique', '(`number`)'],
+    ['projects', 'idx_projects_parent', 'key', '(`parent_project_id`)'],
     ['projects', 'idx_projects_tenant', 'key', '(`tenant_id`)'],
     ['projects', 'idx_projects_approval', 'key', '(`approval_status`)'],
     ['projects', 'idx_projects_status', 'key', '(`status`)'],

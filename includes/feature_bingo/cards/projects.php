@@ -421,4 +421,16 @@ return [
         'link'     => 'projects/settings/?tab=numbering',
         'check'    => ['rows', 'projects', 'number IS NOT NULL'],
     ],
+    [
+        'id'       => 'projects.nesting',   // 6.4.0 - includes/projects/hierarchy.php
+        'module'   => 'projects',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'Projects inside projects',
+        'what'     => 'A project can sit inside another, up to four levels: an annual plan, a directorate, a department, a team. Its page shows where it sits, and a Sub-projects tab adds up progress, dates and budget beneath it.',
+        'why'      => 'A director on the directorate\'s project sees every project beneath it without being added to each one, and can only change the ones they have a role on.',
+        'done'     => 'At least one project sits inside another.',
+        'link'     => 'projects/',
+        'check'    => ['rows', 'projects', 'parent_project_id IS NOT NULL'],
+    ],
 ];

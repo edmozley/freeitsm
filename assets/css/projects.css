@@ -1507,3 +1507,16 @@ button.prj-tl-label { cursor: pointer; }
 .prj-pn-waiting a:hover { text-decoration: underline; }
 .prj-pn-backlog .prj-btn:disabled { opacity: .5; cursor: default; }
 .prj-pn-backlog { margin-top: 20px; }
+
+/* 6.4.0 nested projects - assets/js/projects-nest.js. The breadcrumb sits on the
+   banner's gradient, so it takes the banner's own text colour (inherit). */
+.prj-crumb { margin: 0 0 4px; font-size: var(--font-size-md, 13px); opacity: .92; display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
+.prj-crumb a { color: inherit; font-weight: 650; text-decoration: underline; text-underline-offset: 2px; }
+.prj-crumb a:hover, .prj-crumb a:focus-visible { opacity: 1; text-decoration-thickness: 2px; }
+.prj-crumb-label { font-weight: 500; }
+.prj-crumb-sep { opacity: .75; }
+.prj-nest-table th[scope="row"] { text-align: left; font-weight: 600; }
+.prj-nest-total th, .prj-nest-total td { font-weight: 700; border-top: 2px solid var(--border); }
+.prj-nest-warn { background: var(--warning-bg); color: var(--warning-text); border: 1px solid var(--warning-border); padding: 8px 12px; border-radius: 6px; margin: 10px 0 0; }
+
+.prj-card-parent { margin: 2px 0 0; font-size: var(--font-size-sm, 12px); color: var(--text-muted); }

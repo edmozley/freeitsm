@@ -182,6 +182,26 @@ function projectAssistOverview(PDO $conn, array $scope, int $analystId, array $a
     if ($p['goal']) $out[] = 'Goal: ' . $p['goal'];
     if ($p['summary']) $out[] = 'Summary: ' . mb_substr($p['summary'], 0, 600);
     $out[] = 'Runs as: ' . $p['methodology'] . '. Start ' . ($p['start_date'] ?: '-') . ', target finish ' . ($p['target_end_date'] ?: '-') . '.';
+    // 6.4.0 nested projects: where it sits and what is beneath it - only what this person may
+    // open (projectNestDetail() filters, and counts the rest without naming them).
+    require_once __DIR__ . '/hierarchy.php';
+    if (projectHierarchyReady($conn)) {
+        $nest = projectNestDetail($conn, $p, $analystId);
+        if ($nest['ancestors']) $out[] = 'Sits inside: ' . implode(' > ', array_map(fn($a) => $a['code'] . ' ' . $a['name'], $nest['ancestors'])) . '.';
+        if ($nest['children']) {
+            $out[] = 'Sub-projects directly beneath it:';
+            foreach ($nest['children'] as $c) $out[] = sprintf('- %s %s (%s, %d%% done%s)', $c['code'], $c['name'], $c['status'], $c['progress'],
+                $c['sub_count'] ? ', with ' . $c['sub_count'] . ' beneath it' : '');
+        }
+        if ($nest['rollup']) {
+            $r = $nest['rollup'];
+            $out[] = 'Including everything beneath it: ' . $r['total']['progress'] . '% of ' . $r['total']['tasks'] . ' tasks done, '
+                . ($r['total']['start'] ?: '-') . ' to ' . ($r['total']['end'] ?: '-')
+                . ($withBudget ? ', ' . projectAssistMoney($r['total']['planned'], $r['currency']) . ' planned, ' . projectAssistMoney($r['total']['actual'], $r['currency']) . ' spent'
+                    . ($r['over_budget'] ? ' (the sub-projects plan more than this project\'s own budget)' : '') : '') . '.';
+        }
+        if ($nest['hidden']) $out[] = $nest['hidden'] . ' project(s) beneath it are not visible to you and are left out.';
+    }
 
     $stages = projectAssistStageRows($conn, $pid);
     if ($stages) {
