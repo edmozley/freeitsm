@@ -879,6 +879,7 @@ return [
             'health_notes' => 'Waarom, onder elk project',
             'risk_plans' => 'Responsplan onder elk risico',
             'col_hours' => 'Kolom Uren',
+            'accounts_by' => 'Groeperen op',
         ],
         'asset_tickets' => [
             'linked' => 'Tickets op assets',
@@ -1021,6 +1022,8 @@ return [
         ],
         'projects' => [
             'scope_live' => 'Voorgesteld en actief',
+            'by_accounts' => 'Onze rekeningen',
+            'by_catalogue' => 'De tweede catalogus (Systeem - Rekeningschema)',
             'scope_all' => 'Alle, ook gepauzeerd en gesloten',
             'exception' => 'Buiten een tolerantie',
             'why' => 'Waarom: {note}',

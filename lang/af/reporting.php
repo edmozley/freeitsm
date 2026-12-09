@@ -879,6 +879,7 @@ return [
             'health_notes' => 'Hoekom, onder elke projek',
             'risk_plans' => 'Reaksieplan onder elke risiko',
             'col_hours' => 'Ure-kolom',
+            'accounts_by' => 'Groepeer volgens',
         ],
         'asset_tickets' => [
             'linked' => 'Kaartjies op bates',
@@ -1021,6 +1022,8 @@ return [
         ],
         'projects' => [
             'scope_live' => 'Voorgestel en aktief',
+            'by_accounts' => 'Ons rekeninge',
+            'by_catalogue' => 'Die tweede katalogus (Stelsel - Rekeningplan)',
             'scope_all' => 'Almal, insluitend in wagstand en gesluit',
             'exception' => 'Buite \'n toleransie',
             'why' => 'Hoekom: {note}',

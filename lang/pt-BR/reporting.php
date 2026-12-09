@@ -879,6 +879,7 @@ return [
             'health_notes' => 'Por quê, sob cada projeto',
             'risk_plans' => 'Plano de resposta sob cada risco',
             'col_hours' => 'Coluna de horas',
+            'accounts_by' => 'Agrupar por',
         ],
         'asset_tickets' => [
             'linked' => 'Tickets em ativos',
@@ -1021,6 +1022,8 @@ return [
         ],
         'projects' => [
             'scope_live' => 'Propostos e ativos',
+            'by_accounts' => 'Nossas contas',
+            'by_catalogue' => 'O segundo catálogo (Sistema - Plano de contas)',
             'scope_all' => 'Todos, inclusive suspensos e encerrados',
             'exception' => 'Além de uma tolerância',
             'why' => 'Por quê: {note}',

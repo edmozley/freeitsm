@@ -879,6 +879,7 @@ return [
             'health_notes' => 'Motivo, bajo cada proyecto',
             'risk_plans' => 'Plan de respuesta bajo cada riesgo',
             'col_hours' => 'Columna de horas',
+            'accounts_by' => 'Agrupar por',
         ],
         'asset_tickets' => [
             'linked' => 'Tickets en activos',
@@ -1021,6 +1022,8 @@ return [
         ],
         'projects' => [
             'scope_live' => 'Propuestos y activos',
+            'by_accounts' => 'Nuestras cuentas',
+            'by_catalogue' => 'El segundo catálogo (Sistema - Plan de cuentas)',
             'scope_all' => 'Todos, incluidos en pausa y cerrados',
             'exception' => 'Fuera de tolerancia',
             'why' => 'Motivo: {note}',

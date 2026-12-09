@@ -882,6 +882,7 @@ return [
             'health_notes' => '각 프로젝트 아래에 사유 표시',
             'risk_plans' => '각 위험 아래에 대응 계획 표시',
             'col_hours' => '시간 열',
+            'accounts_by' => '그룹 기준',
             'gantt_detail' => '표시',
             'gantt_window' => '표시할 날짜',
         ],
@@ -1026,6 +1027,8 @@ return [
         ],
         'projects' => [
             'scope_live' => '제안됨 및 진행 중',
+            'by_accounts' => '자체 계정',
+            'by_catalogue' => '두 번째 카탈로그 (시스템 - 계정과목표)',
             'scope_all' => '보류 및 종료 포함 전체',
             'exception' => '허용 범위 초과',
             'why' => '사유: {note}',

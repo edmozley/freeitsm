@@ -879,6 +879,7 @@ return [
             'health_notes' => 'Uzasadnienie pod każdym projektem',
             'risk_plans' => 'Plan reakcji pod każdym ryzykiem',
             'col_hours' => 'Kolumna godzin',
+            'accounts_by' => 'Grupuj według',
         ],
         'asset_tickets' => [
             'linked' => 'Zgłoszenia dotyczące zasobów',
@@ -1021,6 +1022,8 @@ return [
         ],
         'projects' => [
             'scope_live' => 'Proponowane i aktywne',
+            'by_accounts' => 'Nasze konta',
+            'by_catalogue' => 'Drugi katalog (System - Plan kont)',
             'scope_all' => 'Wszystkie, także wstrzymane i zamknięte',
             'exception' => 'Poza tolerancją',
             'why' => 'Dlaczego: {note}',

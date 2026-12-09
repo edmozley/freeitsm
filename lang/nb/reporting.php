@@ -879,6 +879,7 @@ return [
             'health_notes' => 'Hvorfor, under hvert prosjekt',
             'risk_plans' => 'Responsplan under hver risiko',
             'col_hours' => 'Kolonnen Timer',
+            'accounts_by' => 'Grupper etter',
         ],
         'asset_tickets' => [
             'linked' => 'Saker på ressurser',
@@ -1021,6 +1022,8 @@ return [
         ],
         'projects' => [
             'scope_live' => 'Foreslåtte og aktive',
+            'by_accounts' => 'Våre kontoer',
+            'by_catalogue' => 'Det andre kataloget (System - Kontoplan)',
             'scope_all' => 'Alle, også satt på vent og lukkede',
             'exception' => 'Utenfor en toleranse',
             'why' => 'Hvorfor: {note}',

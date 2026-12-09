@@ -879,6 +879,7 @@ return [
             'health_notes' => 'Begründung unter jedem Projekt',
             'risk_plans' => 'Maßnahmenplan unter jedem Risiko',
             'col_hours' => 'Spalte „Stunden“',
+            'accounts_by' => 'Gruppieren nach',
         ],
         'asset_tickets' => [
             'linked' => 'Tickets zu Assets',
@@ -1021,6 +1022,8 @@ return [
         ],
         'projects' => [
             'scope_live' => 'Vorgeschlagen und aktiv',
+            'by_accounts' => 'Unsere Konten',
+            'by_catalogue' => 'Der zweite Katalog (System - Kontenplan)',
             'scope_all' => 'Alle, auch pausierte und abgeschlossene',
             'exception' => 'Außerhalb der Toleranz',
             'why' => 'Grund: {note}',

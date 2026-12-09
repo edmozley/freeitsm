@@ -879,6 +879,7 @@ return [
             'health_notes' => 'Alasannya, di bawah tiap proyek',
             'risk_plans' => 'Rencana respons di bawah tiap risiko',
             'col_hours' => 'Kolom jam',
+            'accounts_by' => 'Kelompokkan menurut',
         ],
         'asset_tickets' => [
             'linked' => 'Tiket pada aset',
@@ -1021,6 +1022,8 @@ return [
         ],
         'projects' => [
             'scope_live' => 'Diusulkan dan aktif',
+            'by_accounts' => 'Akun kami',
+            'by_catalogue' => 'Katalog kedua (Sistem - Bagan Akun)',
             'scope_all' => 'Semua, termasuk yang ditunda dan ditutup',
             'exception' => 'Melampaui toleransi',
             'why' => 'Alasan: {note}',

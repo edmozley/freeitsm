@@ -879,6 +879,7 @@ return [
             'health_notes' => 'Kvifor, under kvart prosjekt',
             'risk_plans' => 'Responsplan under kvar risiko',
             'col_hours' => 'Timekolonne',
+            'accounts_by' => 'Grupper etter',
         ],
         'asset_tickets' => [
             'linked' => 'Saker på ressursar',
@@ -1021,6 +1022,8 @@ return [
         ],
         'projects' => [
             'scope_live' => 'Føreslåtte og aktive',
+            'by_accounts' => 'Våre kontoar',
+            'by_catalogue' => 'Den andre katalogen (System - Kontoplan)',
             'scope_all' => 'Alle, òg dei på vent og lukka',
             'exception' => 'Utanfor ei toleranse',
             'why' => 'Kvifor: {note}',

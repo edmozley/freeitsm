@@ -882,6 +882,7 @@ return [
             'health_notes' => 'Lý do, dưới mỗi dự án',
             'risk_plans' => 'Kế hoạch ứng phó dưới mỗi rủi ro',
             'col_hours' => 'Cột số giờ',
+            'accounts_by' => 'Nhóm theo',
             'gantt_detail' => 'Hiện',
             'gantt_window' => 'Ngày hiển thị',
         ],
@@ -1026,6 +1027,8 @@ return [
         ],
         'projects' => [
             'scope_live' => 'Đã đề xuất và đang hoạt động',
+            'by_accounts' => 'Tài khoản của chúng tôi',
+            'by_catalogue' => 'Danh mục thứ hai (Hệ thống - Hệ thống tài khoản)',
             'scope_all' => 'Tất cả, kể cả tạm dừng và đã đóng',
             'exception' => 'Vượt ngưỡng cho phép',
             'why' => 'Lý do: {note}',
