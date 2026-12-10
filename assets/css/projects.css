@@ -249,6 +249,11 @@ body { --accent: var(--prj-accent, #e11d48); --accent-hover: var(--prj-accent-ho
 .prj-banner-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 6px; }
 .prj-code { font-size: var(--font-size-sm, 12px); font-weight: 750; letter-spacing: .8px; opacity: .92; }
 .prj-banner .prj-pill { background: rgba(255,255,255,.95); }
+/* Dark mode: the status pills that take the dark status tokens keep a matching dark background on the banner,
+   so their light text does not land on the near-white pill above. */
+[data-theme="dark"] .prj-banner .prj-pill.s-active { background: var(--success-bg, #16331f); }
+[data-theme="dark"] .prj-banner .prj-pill.s-proposed { background: var(--info-bg, #12293a); }
+[data-theme="dark"] .prj-banner .prj-pill.s-on_hold { background: var(--warning-bg, #3a2e12); }
 .prj-banner h1 { margin: 0; font-size: 28px; font-weight: 750; line-height: 1.2; letter-spacing: -.3px; color: #fff; }
 .prj-banner-goal { margin: 6px 0 0; font-size: var(--font-size-xl, 16px); opacity: .95; line-height: 1.5; max-width: 780px; color: #fff; }
 .prj-banner-facts { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 14px; font-size: var(--font-size-md, 13px); }
