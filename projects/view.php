@@ -46,7 +46,7 @@ $projectId = (int)($_GET['id'] ?? 0);
     <script src="../assets/js/money.js?v=1"></script>
     <link rel="stylesheet" href="../assets/css/theme.css?v=30">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/projects.css?v=60">
+    <link rel="stylesheet" href="../assets/css/projects.css?v=61">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=197">
 </head>
 <body data-mobile-module="projects" data-mobile-page="projects-view">
