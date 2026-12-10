@@ -270,16 +270,15 @@
         try {
             var res  = await fetch(API + '?type=' + encodeURIComponent(type) + '&id=' + encodeURIComponent(id));
             var data = await res.json();
+            // Cached before the check below, so a card closed before its answer
+            // landed (a mouse passing over with hover on) does not fetch again.
+            var found = !!(data.success && data.preview);
+            cache[key] = found ? data.preview : 'gone';
             // ⚠️ The badge may already be closed, or a different one opened, by
             // the time this lands. Drawing into the popover regardless would put
             // one record's details under another record's badge.
             if (openFor !== anchor) return;
-            if (!data.success || !data.preview) {
-                cache[key] = 'gone';
-                renderUnavailable(anchor, data.error);
-                return;
-            }
-            cache[key] = data.preview;
+            if (!found) { renderUnavailable(anchor, data.error); return; }
             render(anchor, data.preview);
         } catch (e) {
             // 🔴 The same card as a refusal, on purpose. See the header.
