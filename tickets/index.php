@@ -110,7 +110,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     <script>window.TICKET_WORKSPACE = <?php echo json_encode($workspaceConfig); ?>;</script>
     <script src="../assets/js/i18n.js?v=4"></script>
     <link rel="stylesheet" href="../assets/css/record-preview.css?v=1">
-    <script src="../assets/js/record-preview.js?v=2"></script>
+    <script src="../assets/js/record-preview.js?v=4"></script>
     <script src="../assets/js/tinymce/tinymce.min.js?v=8.10.2"></script>
 </head>
 <body class="inbox-page<?php echo $workspaceConfig['mode'] === 'selected' ? ' workspace-choice-available' : ''; ?>">

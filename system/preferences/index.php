@@ -75,6 +75,9 @@ $prefDefaults = [
     // GH #376: reopen each module's last section when you come back to it. '' (off)
     // keeps today's behaviour: a module opens on its front page.
     'remember_module_section'    => '',
+    // Discussion #459: 'on' also opens a record preview (the ⓘ badge) when the mouse
+    // rests on it. '' (off) keeps #91's behaviour: click, Enter or Space only.
+    'record_preview_hover'       => '',
     // Start each sign-in in the company last picked in the switcher. '' (off) keeps
     // today's behaviour: the Default company. See includes/tenancy.php.
     'remember_company'           => '',
@@ -718,6 +721,21 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
                     <span class="toggle-label" id="sectionMemoryToggleLabel"><?php echo htmlspecialchars(t('system.preferences.section_memory_label')); ?></span>
                 </div>
                 <span class="pref-saving-hint" id="sectionMemorySavingHint"><?php echo htmlspecialchars(t('system.preferences.saving')); ?></span>
+            </div>
+
+            <!-- Discussion #459: record previews open on hover as well. Off by default,
+                 so nobody's previews change on upgrade; mouse only (record-preview.js). -->
+            <div class="pref-section">
+                <h3 id="record-previews"><?php echo htmlspecialchars(t('system.preferences.preview_hover_heading')); ?></h3>
+                <p><?php echo htmlspecialchars(t('system.preferences.preview_hover_desc')); ?></p>
+                <div class="toggle-group">
+                    <label class="toggle-switch">
+                        <input type="checkbox" aria-labelledby="previewHoverToggleLabel" id="previewHoverToggle" <?php echo $prefs['record_preview_hover'] === 'on' ? 'checked' : ''; ?>>
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span class="toggle-label" id="previewHoverToggleLabel"><?php echo htmlspecialchars(t('system.preferences.preview_hover_label')); ?></span>
+                </div>
+                <span class="pref-saving-hint" id="previewHoverSavingHint"><?php echo htmlspecialchars(t('system.preferences.saving')); ?></span>
             </div>
 
             <!-- Subtasks on the task calendar (#90). The calendar's own Show control
@@ -1781,6 +1799,18 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
                 sectionMemoryHint.classList.add('show');
                 await savePref('remember_module_section', sectionMemoryToggle.checked ? 'on' : '');
                 setTimeout(() => sectionMemoryHint.classList.remove('show'), 1200);
+            });
+        }
+
+        // ===== Record previews on hover (record_preview_hover, discussion #459) =====
+        const previewHoverToggle = document.getElementById('previewHoverToggle');
+        const previewHoverHint   = document.getElementById('previewHoverSavingHint');
+        if (previewHoverToggle) {
+            previewHoverToggle.addEventListener('change', async function() {
+                previewHoverHint.classList.add('show');
+                await savePref('record_preview_hover', previewHoverToggle.checked ? 'on' : '');
+                window.RECORD_PREVIEW_HOVER = previewHoverToggle.checked;
+                setTimeout(() => previewHoverHint.classList.remove('show'), 1200);
             });
         }
 

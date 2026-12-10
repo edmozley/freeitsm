@@ -687,6 +687,7 @@ function systemAreaSettings(): array
             ['money',          'system.preferences.money_heading'],
             ['task-view',      'system.preferences.task_view_heading'],
             ['search-panel',   'system.preferences.search_dismiss_heading'],
+            ['record-previews', 'system.preferences.preview_hover_heading'],
             ['cal-subtasks',   'system.preferences.cal_subtasks_heading'],
             ['board-subtasks', 'system.preferences.board_subtasks_heading'],
             ['start-page',     'system.preferences.landing_heading'],
