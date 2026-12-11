@@ -824,3 +824,42 @@ body:has(> .lms-container) {
     justify-content: center;
     gap: 12px;
 }
+
+/* ── Policies (Policies-Design): the policy player and its page ─────────────── */
+.policy-badge { background: var(--warning-bg, #fef3c7); color: var(--warning-text, #92400e); }
+[data-theme-mode="dark"] .policy-badge { background: var(--warning-bg, #3a2e12); color: var(--warning-text, #fcd34d); }
+.policy-main { max-width: 860px; margin: 0 auto; padding: 24px 20px 48px; }
+.policy-doc { background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-lg, 8px); padding: 28px 32px; }
+.policy-head h1 { margin: 0 0 4px; font-size: var(--font-size-3xl, 20px); color: var(--text, #333); }
+.policy-version { color: var(--text-muted, #666); font-size: var(--font-size-md, 13px); margin-bottom: 16px; }
+.policy-notice { padding: 10px 14px; border-radius: var(--radius-md, 6px); margin-bottom: 18px; font-size: var(--font-size-md, 13px); border: 1px solid; }
+.policy-notice.is-done  { background: var(--success-bg, #dcfce7); color: var(--success-text, #166534); border-color: var(--success-border, #b7e1c4); }
+.policy-notice.is-again { background: var(--warning-bg, #fef3c7); color: var(--warning-text, #92400e); border-color: var(--warning-border, #f0d9a8); }
+.policy-body { color: var(--text, #333); line-height: 1.6; overflow-wrap: anywhere; }
+.policy-body h1, .policy-body h2, .policy-body h3, .policy-body h4 { margin: 22px 0 10px; line-height: 1.35; }
+.policy-body p { margin: 0 0 14px; }
+.policy-body ul, .policy-body ol { margin: 0 0 14px; padding-left: 24px; }
+.policy-body table { border-collapse: collapse; margin-bottom: 14px; }
+.policy-body th, .policy-body td { border: 1px solid var(--border, #e5e7eb); padding: 6px 10px; text-align: left; vertical-align: top; }
+.policy-body img { max-width: 100%; height: auto; }
+.policy-accept { margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border, #e5e7eb); display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.policy-accept-tick { display: flex; align-items: flex-start; gap: 10px; flex: 1 1 320px; font-weight: 600; color: var(--text, #333); cursor: pointer; }
+.policy-accept-tick input { margin-top: 3px; width: 18px; height: 18px; flex-shrink: 0; }
+.policy-accept-error { flex-basis: 100%; color: var(--danger-text, #b91c1c); font-size: var(--font-size-md, 13px); }
+
+/* The policy's page (lms/policy.php) */
+.policy-admin { max-width: 1100px; margin: 0 auto; padding: 20px; }
+.policy-admin-head { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
+.policy-admin-head h2 { margin: 0; flex: 1 1 auto; font-size: var(--font-size-2xl, 18px); }
+.policy-admin-meta { color: var(--text-muted, #666); font-size: var(--font-size-md, 13px); margin-top: 4px; }
+.policy-counts { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.policy-count { background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-lg, 8px); padding: 10px 16px; min-width: 120px; }
+.policy-count b { display: block; font-size: var(--font-size-3xl, 20px); color: var(--text, #333); }
+.policy-count span { color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); }
+.policy-state { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: var(--font-size-xs, 11px); font-weight: 600; }
+.policy-state.accepted    { background: var(--success-bg, #dcfce7); color: var(--success-text, #166534); }
+.policy-state.again       { background: var(--warning-bg, #fef3c7); color: var(--warning-text, #92400e); }
+.policy-state.outstanding { background: var(--surface-hover, #f3f4f6); color: var(--text-muted, #666); }
+.policy-state.overdue     { background: var(--danger-bg, #fee2e2); color: var(--danger-text, #b91c1c); }
+.policy-warn { background: var(--warning-bg, #fef3c7); color: var(--warning-text, #92400e); border: 1px solid var(--warning-border, #f0d9a8); border-radius: var(--radius-md, 6px); padding: 10px 14px; margin-bottom: 16px; }
+@media (max-width: 600px) { .policy-doc { padding: 18px 16px; } }

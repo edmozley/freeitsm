@@ -36,7 +36,7 @@ $translationNamespaces = ['common', 'lms'];
     <title><?php echo htmlspecialchars(pageTitle('lms')); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=30">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/lms.css?v=11">
+    <link rel="stylesheet" href="../assets/css/lms.css?v=12">
     <!-- Mobile layer: linked AFTER this page's own CSS so its @media rules win on ties. -->
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -179,15 +179,28 @@ $translationNamespaces = ['common', 'lms'];
         <div class="modal-content" style="max-width: 520px;">
             <div class="modal-header"><?php echo htmlspecialchars(t('lms.create_modal.title')); ?></div>
             <form id="createForm" style="padding: 20px 24px;">
+                <!-- A course you write, or a POLICY: a Knowledge article people accept (Policies-Design). -->
                 <div class="form-group">
-                    <label><?php echo htmlspecialchars(t('lms.create_modal.field_title')); ?> *</label>
+                    <label for="newCourseKind"><?php echo htmlspecialchars(t('lms.create_modal.field_kind')); ?></label>
+                    <select id="newCourseKind" onchange="LMS.kindChanged()">
+                        <option value="course"><?php echo htmlspecialchars(t('lms.create_modal.kind_course')); ?></option>
+                        <option value="policy"><?php echo htmlspecialchars(t('lms.create_modal.kind_policy')); ?></option>
+                    </select>
+                </div>
+                <div class="form-group" id="newPolicyArticleRow" hidden>
+                    <label for="newPolicyArticle"><?php echo htmlspecialchars(t('lms.create_modal.field_article')); ?> *</label>
+                    <select id="newPolicyArticle" data-searchable></select>
+                    <small style="color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('lms.create_modal.article_hint')); ?></small>
+                </div>
+                <div class="form-group">
+                    <label><?php echo htmlspecialchars(t('lms.create_modal.field_title')); ?> <span id="newCourseTitleStar">*</span></label>
                     <input type="text" id="newCourseTitle" required>
                 </div>
                 <div class="form-group">
                     <label><?php echo htmlspecialchars(t('lms.create_modal.field_description')); ?></label>
                     <textarea id="newCourseDescription" rows="3"></textarea>
                 </div>
-                <div class="form-group">
+                <div class="form-group" id="newCoursePassMarkRow">
                     <label><?php echo htmlspecialchars(t('lms.create_modal.field_pass_mark')); ?></label>
                     <input type="number" id="newCoursePassMark" min="0" max="100" placeholder="<?php echo htmlspecialchars(t('lms.create_modal.pass_mark_placeholder')); ?>">
                     <small style="color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('lms.create_modal.pass_mark_hint')); ?></small>
@@ -309,7 +322,7 @@ $translationNamespaces = ['common', 'lms'];
 
     <!-- Toast -->
     <script>window.API_BASE = '../api/lms/';</script>
-    <script src="../assets/js/lms.js?v=12"></script>
+    <script src="../assets/js/lms.js?v=13"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

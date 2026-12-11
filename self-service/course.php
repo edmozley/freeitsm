@@ -54,11 +54,12 @@ if (!$course || !lmsCanAccessCourse($conn, $learner, $courseId)) {
 }
 
 $isNative = ($course['content_type'] ?? 'scorm') === 'native';
+$isPolicy = ($course['content_type'] ?? '') === 'policy';   // a Knowledge article to accept (Policies-Design)
 
 // SCORM content is static files under the LMS module, one directory up. Its own
 // .htaccess turns execution off for that whole tree, so serving it to a portal
 // visitor is no different from serving it to an analyst.
-$launchUrl = (!$isNative && !empty($course['launch_url']))
+$launchUrl = (!$isNative && !$isPolicy && !empty($course['launch_url']))
     ? '../lms/content/' . $courseId . '/' . $course['launch_url']
     : null;
 
@@ -71,7 +72,7 @@ $translationNamespaces = ['common', 'self-service', 'lms'];
 
 // The player's own stylesheet, in the HEAD with the portal's own rather than
 // half way down the body.
-$pageHead = '<link rel="stylesheet" href="../assets/css/lms.css?v=11">';
+$pageHead = '<link rel="stylesheet" href="../assets/css/lms.css?v=12">';
 
 $pageStyles = <<<'CSS'
 .cr-bar {
@@ -144,6 +145,17 @@ require_once __DIR__ . '/includes/header.php';
             </main>
         </div>
     </div>
+<?php elseif ($isPolicy): ?>
+    <!-- A policy: the article and the Accept step (assets/js/lms-policy-player.js). -->
+    <div class="lms-native">
+        <div class="cr-bar">
+            <span class="course-title"><?php echo htmlspecialchars($course['title']); ?></span>
+            <div class="cr-bar-right"><a href="training.php" class="cr-back"><?php echo htmlspecialchars(t('self-service.training.back')); ?></a></div>
+        </div>
+        <main class="policy-main">
+            <div id="policyStage"><p class="lms-empty"><?php echo htmlspecialchars(t('lms.player.loading')); ?></p></div>
+        </main>
+    </div>
 <?php elseif ($launchUrl !== null): ?>
     <div class="cr-bar">
         <span class="course-title"><?php echo htmlspecialchars($course['title']); ?></span>
@@ -196,6 +208,9 @@ require_once __DIR__ . '/includes/header.php';
 </script>
 <?php if ($isNative): ?>
 <script src="../assets/js/lms-native-player.js?v=4"></script>
+<?php elseif ($isPolicy): ?>
+<script src="../assets/js/safe-html.js?v=4"></script>
+<script src="../assets/js/lms-policy-player.js?v=1"></script>
 <?php elseif ($launchUrl !== null): ?>
 <script>
 window.SCORM_CONFIG = {

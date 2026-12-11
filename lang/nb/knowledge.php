@@ -113,6 +113,17 @@ return [
         'error_loading' => 'Feil ved lasting av artikler',
         'failed_load' => 'Kunne ikke laste artiklene',
     ],
+    'policy' => [
+        'badge' => 'Retningslinje',
+        'note' => 'Folk blir bedt om å lese og godta denne artikkelen i LMS:',
+        'version_title' => 'Denne artikkelen er en retningslinje',
+        'version_message' => 'Versjon {version} av «{title}» er lagret. Er det en mindre endring - en skrivefeil eller en lenke - slik at alles godkjenning fortsatt står? Eller må alle lese og godta den nye versjonen? De vil få 14 dager.',
+        'version_minor' => 'Mindre endring',
+        'version_again' => 'Godta på nytt',
+        'version_not_allowed' => 'Bare en LMS-leder eller artikkelens eier kan be alle om å godta på nytt - en LMS-leder kan gjøre det fra retningslinjens side.',
+        'version_done' => '{n} personer må godta den nye versjonen.',
+        'version_failed' => 'Kunne ikke be alle om å godta på nytt.',
+    ],
     'detail' => [
         'back' => 'Tilbake til listen',
         'share' => 'Del',

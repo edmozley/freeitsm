@@ -120,6 +120,17 @@ return [
         'error_loading' => 'Lỗi khi tải bài viết',
         'failed_load' => 'Không tải được bài viết',
     ],
+    'policy' => [
+        'badge' => 'Chính sách',
+        'note' => 'Mọi người được yêu cầu đọc và chấp nhận bài viết này trong LMS:',
+        'version_title' => 'Bài viết này là một chính sách',
+        'version_message' => 'Đã lưu phiên bản {version} của "{title}". Đây có phải là thay đổi nhỏ - lỗi chính tả hoặc một liên kết - nên việc chấp nhận của mọi người vẫn còn hiệu lực? Hay mọi người phải đọc và chấp nhận phiên bản mới? Họ sẽ có 14 ngày.',
+        'version_minor' => 'Thay đổi nhỏ',
+        'version_again' => 'Chấp nhận lại',
+        'version_not_allowed' => 'Chỉ người quản lý LMS hoặc người phụ trách bài viết mới có thể yêu cầu mọi người chấp nhận lại - người quản lý LMS có thể làm việc đó từ trang của chính sách.',
+        'version_done' => '{n} người phải chấp nhận phiên bản mới.',
+        'version_failed' => 'Không thể yêu cầu mọi người chấp nhận lại.',
+    ],
     'detail' => [
         'back' => 'Quay lại danh sách',
         'share' => 'Chia sẻ',

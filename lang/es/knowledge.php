@@ -113,6 +113,17 @@ return [
         'error_loading' => 'Error al cargar los artículos',
         'failed_load' => 'No se pudieron cargar los artículos',
     ],
+    'policy' => [
+        'badge' => 'Política',
+        'note' => 'Se pide a la gente que lea y acepte este artículo en LMS:',
+        'version_title' => 'Este artículo es una política',
+        'version_message' => 'La versión {version} de "{title}" está guardada. ¿Es un cambio menor - una errata o un enlace - de modo que la aceptación de todos sigue valiendo? ¿O deben todos leer y aceptar la nueva versión? Tendrían 14 días.',
+        'version_minor' => 'Cambio menor',
+        'version_again' => 'Volver a aceptar',
+        'version_not_allowed' => 'Solo un responsable de LMS o el propietario del artículo puede pedir a todos que vuelvan a aceptar - un responsable de LMS puede hacerlo desde la página de la política.',
+        'version_done' => '{n} personas deben aceptar la nueva versión.',
+        'version_failed' => 'No se pudo pedir a todos que volvieran a aceptar.',
+    ],
     'detail' => [
         'back' => 'Volver a la lista',
         'share' => 'Compartir',

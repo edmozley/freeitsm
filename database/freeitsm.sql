@@ -7876,7 +7876,13 @@ CREATE TABLE IF NOT EXISTS `lms_courses` (
     `created_datetime`      DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_datetime`      DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
     `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer (#1297)
-    PRIMARY KEY (`id`)
+    -- A POLICY (content_type = 'policy', Policies-Design): the Knowledge article that IS the
+    -- course, and the lowest article version whose acceptance still counts. A minor change
+    -- leaves policy_version alone; "everyone must accept again" raises it to the new version.
+    `policy_article_id`     INT NULL,
+    `policy_version`        INT NULL,
+    PRIMARY KEY (`id`),
+    KEY `idx_lms_courses_policy_article` (`policy_article_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---- Native course content (content_type = 'native') ----
@@ -8053,6 +8059,28 @@ CREATE TABLE IF NOT EXISTS `lms_reminders_sent` (
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_lrs_once` (`learner_type`, `learner_id`, `course_id`, `reminder_kind`, `fingerprint`),
     KEY `idx_lrs_sent` (`sent_datetime`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Every time someone accepts a policy (Policies-Design). APPEND-ONLY: never updated, never
+-- deleted - accepting again after a new version adds a row, and the old one stays as the
+-- record of what was accepted before. article_version is the version on screen when they
+-- accepted; it counts while it is at least lms_courses.policy_version. No foreign keys on
+-- purpose: the record must outlive the course, the article and the person.
+CREATE TABLE IF NOT EXISTS `lms_policy_acceptances` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `course_id`         INT NOT NULL,
+    `article_id`        INT NOT NULL,
+    `article_version`   INT NOT NULL,
+    `article_title`     VARCHAR(255) NULL,
+    `learner_type`      VARCHAR(10) NOT NULL,
+    `learner_id`        INT NOT NULL,
+    `learner_name`      VARCHAR(255) NULL,
+    `accepted_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `ip_address`        VARCHAR(45) NULL,
+    `user_agent`        VARCHAR(255) NULL,
+    PRIMARY KEY (`id`),
+    KEY `idx_lpa_course_learner` (`course_id`, `learner_type`, `learner_id`),
+    KEY `idx_lpa_accepted` (`accepted_datetime`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `lms_cmi_data` (

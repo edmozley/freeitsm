@@ -26,9 +26,17 @@ requireModuleOnJson(connectToDatabase(), 'knowledge');
 
 try {
     $conn = connectToDatabase();
+    // ?for=policy: only the articles that may become a policy - shown to everyone it is
+    // assigned to, so never one on an access list (includes/lms/policies.php).
+    if (($_GET['for'] ?? '') === 'policy') {
+        require_once '../../includes/lms/policies.php';
+        $narrow = lmsPolicyEligibleSql($conn);
+    } else {
+        $narrow = lmsSharedOnlySql($conn);
+    }
     $stmt = $conn->query("SELECT id, title FROM knowledge_articles
                           WHERE is_published = 1 AND (is_archived = 0 OR is_archived IS NULL)"
-                          . lmsSharedOnlySql($conn) . "
+                          . $narrow . "
                           ORDER BY title");
     echo json_encode(['success' => true, 'data' => $stmt->fetchAll(PDO::FETCH_ASSOC)]);
 } catch (Exception $e) {

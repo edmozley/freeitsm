@@ -113,6 +113,17 @@ return [
         'error_loading' => 'Ralat memuatkan artikel',
         'failed_load' => 'Gagal memuatkan artikel',
     ],
+    'policy' => [
+        'badge' => 'Dasar',
+        'note' => 'Orang ramai diminta membaca dan menerima artikel ini dalam LMS:',
+        'version_title' => 'Artikel ini ialah dasar',
+        'version_message' => 'Versi {version} bagi "{title}" telah disimpan. Adakah ini perubahan kecil - salah taip atau pautan - jadi penerimaan semua orang kekal sah? Atau perlukah semua orang membaca dan menerima versi baharu? Mereka akan diberi 14 hari.',
+        'version_minor' => 'Perubahan kecil',
+        'version_again' => 'Terima semula',
+        'version_not_allowed' => 'Hanya pengurus LMS atau pemilik artikel boleh meminta semua orang menerima semula - pengurus LMS boleh melakukannya dari halaman dasar.',
+        'version_done' => '{n} orang perlu menerima versi baharu.',
+        'version_failed' => 'Tidak dapat meminta semua orang menerima semula.',
+    ],
     'detail' => [
         'back' => 'Kembali ke senarai',
         'share' => 'Kongsi',

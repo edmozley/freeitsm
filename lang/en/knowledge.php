@@ -134,6 +134,19 @@ return [
         'failed_load'  => 'Failed to load articles',
     ],
 
+    // Policies (Policies-Design): an article people are asked to read and accept in LMS.
+    'policy' => [
+        'badge'             => 'Policy',
+        'note'              => 'People are asked to read and accept this article in LMS:',
+        'version_title'     => 'This article is a policy',
+        'version_message'   => 'Version {version} of "{title}" is saved. Is it a minor change - a typo or a link - so everyone\'s acceptance still stands? Or must everyone read and accept the new version? They would have 14 days.',
+        'version_minor'     => 'Minor change',
+        'version_again'     => 'Accept again',
+        'version_not_allowed' => 'Only an LMS manager or the article\'s owner can ask everyone to accept again - an LMS manager can do it from the policy\'s page.',
+        'version_done'      => '{n} people must accept the new version.',
+        'version_failed'    => 'Everyone could not be asked to accept again.',
+    ],
+
     'detail' => [
         'back'      => 'Back to list',
         'share'     => 'Share',

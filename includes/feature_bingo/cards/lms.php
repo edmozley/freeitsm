@@ -196,4 +196,16 @@ return [
         'link'     => 'lms/tests/#candidates',
         'check'    => ['rows', 'lms_ct_sittings', 'submitted_datetime IS NOT NULL'],
     ],
+    [
+        'id'       => 'lms.policy_accepted',   // Policies-Design, 11 December 2026
+        'module'   => 'lms',
+        'tier'     => 'extra',
+        'category' => 'governance',
+        'title'    => 'A policy people have accepted',
+        'what'     => 'LMS -> New -> A policy: a Knowledge article people read and accept, with a permanent record of who accepted which version, and everyone asked again when it changes.',
+        'why'      => 'An auditor does not ask whether people accepted a policy once - they ask who accepted the version in force, and who has not. This is that list.',
+        'done'     => 'At least one person has accepted a policy.',
+        'link'     => 'lms/',
+        'check'    => ['rows', 'lms_policy_acceptances'],
+    ],
 ];

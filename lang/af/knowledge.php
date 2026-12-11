@@ -113,6 +113,17 @@ return [
         'error_loading' => 'Fout met laai van artikels',
         'failed_load' => 'Kon nie artikels laai nie',
     ],
+    'policy' => [
+        'badge' => 'Beleid',
+        'note' => 'Mense word gevra om hierdie artikel in LMS te lees en te aanvaar:',
+        'version_title' => 'Hierdie artikel is \'n beleid',
+        'version_message' => 'Weergawe {version} van "{title}" is gestoor. Is dit \'n klein verandering - \'n tikfout of \'n skakel - sodat almal se aanvaarding steeds geld? Of moet almal die nuwe weergawe lees en aanvaar? Hulle sal 14 dae hê.',
+        'version_minor' => 'Klein verandering',
+        'version_again' => 'Aanvaar weer',
+        'version_not_allowed' => 'Net \'n LMS-bestuurder of die artikel se eienaar kan almal vra om weer te aanvaar - \'n LMS-bestuurder kan dit vanaf die beleid se bladsy doen.',
+        'version_done' => '{n} mense moet die nuwe weergawe aanvaar.',
+        'version_failed' => 'Almal kon nie gevra word om weer te aanvaar nie.',
+    ],
     'detail' => [
         'back' => 'Terug na lys',
         'share' => 'Deel',

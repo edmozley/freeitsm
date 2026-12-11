@@ -113,6 +113,17 @@ return [
         'error_loading' => 'Błąd podczas ładowania artykułów',
         'failed_load' => 'Nie udało się załadować artykułów',
     ],
+    'policy' => [
+        'badge' => 'Polityka',
+        'note' => 'Ludzie są proszeni o przeczytanie i zaakceptowanie tego artykułu w LMS:',
+        'version_title' => 'Ten artykuł jest polityką',
+        'version_message' => 'Zapisano wersję {version} artykułu „{title}”. Czy to drobna zmiana - literówka lub link - więc akceptacje wszystkich pozostają ważne? Czy też wszyscy muszą przeczytać i zaakceptować nową wersję? Mieliby na to 14 dni.',
+        'version_minor' => 'Drobna zmiana',
+        'version_again' => 'Akceptuj ponownie',
+        'version_not_allowed' => 'Tylko menedżer LMS lub właściciel artykułu może poprosić wszystkich o ponowną akceptację - menedżer LMS może to zrobić na stronie polityki.',
+        'version_done' => 'Liczba osób, które muszą zaakceptować nową wersję: {n}.',
+        'version_failed' => 'Nie udało się poprosić wszystkich o ponowną akceptację.',
+    ],
     'detail' => [
         'back' => 'Powrót do listy',
         'share' => 'Udostępnij',

@@ -3102,6 +3102,7 @@ function renderArticleDetail() {
             ${kbArticleBreadcrumb(currentArticle)}
             <h1 class="article-content-title">${escapeHtml(currentArticle.title)}</h1>
             ${isDraft ? `<div class="kb-draft-note"><span class="kb-draft-badge">${escapeHtml(window.t('knowledge.detail.draft'))}</span> ${escapeHtml(window.t('knowledge.detail.draft_hint'))}</div>` : ''}
+            <div id="kbPolicyNote"></div>
             <!-- The four meta lines carry a class each purely so a stylesheet
                  can name them. Nothing targets these on desktop; mobile.css
                  collapses all but "modified" behind a tap (LAYER 17h), and
@@ -3132,6 +3133,7 @@ function renderArticleDetail() {
         <div id="kbFeedback" class="kb-feedback"></div>
         <div id="kbTickets" class="kb-tickets"></div>
     `;
+    kbShowPolicyNote(currentArticle.id);   // Policies-Design: say so when people accept this article in LMS
 
     // Apply syntax highlighting to any code blocks
     if (typeof Prism !== 'undefined') {
@@ -3423,9 +3425,60 @@ function applyEditorPopoutFromPref() {
     container.classList.toggle('editor-popout', prefersPopout);
 }
 
+// ── Policies (Policies-Design): an article people are asked to read and accept in LMS ──
+let kbArticlePolicies = { articleId: 0, list: [], canManage: false };
+
+/**
+ * Is the open article a policy? Asks api/lms/policy.php and, when it is, says so under the title
+ * - with a link to who has accepted for LMS managers. Remembered for the new-version question.
+ */
+async function kbShowPolicyNote(articleId) {
+    kbArticlePolicies = { articleId, list: [], canManage: false };
+    const el = document.getElementById('kbPolicyNote');
+    try {
+        const d = await (await fetch('../api/lms/policy.php?article_id=' + encodeURIComponent(articleId))).json();
+        if (!d.success || !d.policies || !d.policies.length || !el || currentArticle.id != articleId) return;
+        kbArticlePolicies = { articleId, list: d.policies, canManage: !!d.can_manage };
+        const links = d.policies.map(p => d.can_manage
+            ? `<a href="../lms/policy.php?course_id=${Number(p.id)}">${escapeHtml(p.title)}</a>` : escapeHtml(p.title)).join(', ');
+        el.innerHTML = `<div class="kb-draft-note"><span class="kb-draft-badge kb-policy-badge">${escapeHtml(window.t('knowledge.policy.badge'))}</span> `
+            + `${escapeHtml(window.t('knowledge.policy.note'))} ${links}</div>`;
+    } catch (e) { /* no LMS, or no policies table yet: not a policy */ }
+}
+
+/**
+ * After a new version of a POLICY article is saved: a minor change (everyone's acceptance stands -
+ * the safe default, so closing the question changes nothing) or must everyone accept again?
+ * Only an LMS manager or the article's owner may ask everyone again; anyone else is told where.
+ */
+async function kbPolicyVersionQuestion(policies, newVersion) {
+    for (const p of policies) {
+        const again = await showConfirm({
+            title: window.t('knowledge.policy.version_title'),
+            message: window.t('knowledge.policy.version_message', { title: p.title, version: newVersion }),
+            okLabel: window.t('knowledge.policy.version_again'),
+            cancelLabel: window.t('knowledge.policy.version_minor'),
+            okClass: 'primary',
+        });
+        if (!again) continue;
+        if (!p.may_require_again) { showToast(window.t('knowledge.policy.version_not_allowed'), 'warning'); continue; }
+        try {
+            const r = await fetch('../api/lms/policy.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'require_again', course_id: p.id, days: 14 }) });
+            const d = await r.json();
+            if (!d.success) throw new Error(d.error);
+            showToast(window.t('knowledge.policy.version_done', { n: d.people_reset }), 'success');
+        } catch (e) {
+            showToast(e.message || window.t('knowledge.policy.version_failed'), 'error');
+        }
+    }
+}
+
 // Save as new version
 async function saveAsNewVersion() {
     const currentVersion = currentArticle.version || 1;
+    // Asked about after the save, so remembered now - the article view is left behind on success.
+    const policies = kbArticlePolicies.articleId == currentArticle.id ? kbArticlePolicies.list.slice() : [];
     const confirmed = await showConfirm({
         title: window.t('knowledge.confirm.version_title'),
         message: window.t('knowledge.confirm.version_message', { old: currentVersion, new: currentVersion + 1 }),
@@ -3469,6 +3522,7 @@ async function saveAsNewVersion() {
             loadTags();
             loadArticles();
             showView('list');
+            if (policies.length) kbPolicyVersionQuestion(policies, currentVersion + 1);
         } else {
             showToast(data.error || window.t('knowledge.toast.save_version_failed'), 'error');
         }

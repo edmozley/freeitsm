@@ -113,6 +113,17 @@ return [
         'error_loading' => 'Erreur lors du chargement des articles',
         'failed_load' => 'Échec du chargement des articles',
     ],
+    'policy' => [
+        'badge' => 'Politique',
+        'note' => 'Les personnes sont invitées à lire et accepter cet article dans LMS :',
+        'version_title' => 'Cet article est une politique',
+        'version_message' => 'La version {version} de « {title} » est enregistrée. S\'agit-il d\'une modification mineure - une coquille ou un lien - de sorte que l\'acceptation de chacun reste valable ? Ou tout le monde doit-il lire et accepter la nouvelle version ? Ils auraient 14 jours.',
+        'version_minor' => 'Modification mineure',
+        'version_again' => 'Accepter à nouveau',
+        'version_not_allowed' => 'Seul un gestionnaire LMS ou le propriétaire de l\'article peut demander à tous d\'accepter à nouveau - un gestionnaire LMS peut le faire depuis la page de la politique.',
+        'version_done' => '{n} personnes doivent accepter la nouvelle version.',
+        'version_failed' => 'Impossible de demander à tous d\'accepter à nouveau.',
+    ],
     'detail' => [
         'back' => 'Retour à la liste',
         'share' => 'Partager',

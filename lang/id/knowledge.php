@@ -113,6 +113,17 @@ return [
         'error_loading' => 'Gagal memuat artikel',
         'failed_load' => 'Gagal memuat artikel',
     ],
+    'policy' => [
+        'badge' => 'Kebijakan',
+        'note' => 'Orang diminta membaca dan menyetujui artikel ini di LMS:',
+        'version_title' => 'Artikel ini adalah kebijakan',
+        'version_message' => 'Versi {version} dari "{title}" telah disimpan. Apakah ini perubahan kecil - salah ketik atau tautan - sehingga persetujuan semua orang tetap berlaku? Atau haruskah semua orang membaca dan menyetujui versi baru? Mereka akan punya waktu 14 hari.',
+        'version_minor' => 'Perubahan kecil',
+        'version_again' => 'Setujui ulang',
+        'version_not_allowed' => 'Hanya manajer LMS atau pemilik artikel yang dapat meminta semua orang menyetujui ulang - manajer LMS dapat melakukannya dari halaman kebijakan.',
+        'version_done' => '{n} orang harus menyetujui versi baru.',
+        'version_failed' => 'Gagal meminta semua orang menyetujui ulang.',
+    ],
     'detail' => [
         'back' => 'Kembali ke daftar',
         'share' => 'Bagikan',

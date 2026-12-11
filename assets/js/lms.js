@@ -36,12 +36,57 @@ const LMS = (() => {
         document.getElementById('newCourseTitle').value = '';
         document.getElementById('newCourseDescription').value = '';
         document.getElementById('newCoursePassMark').value = '';
+        document.getElementById('newCourseKind').value = 'course';
+        kindChanged();
         openModal('createModal');
+    }
+
+    let policyArticlesLoaded = false;
+    /**
+     * A course or a policy (Policies-Design). A policy is a Knowledge article people accept: it
+     * needs the article, its title is optional (the article's is used), and it has no pass mark.
+     * The article list is the policy-eligible one - shared, and not on an access list - loaded once.
+     */
+    async function kindChanged() {
+        const policy = document.getElementById('newCourseKind').value === 'policy';
+        document.getElementById('newPolicyArticleRow').hidden = !policy;
+        document.getElementById('newCoursePassMarkRow').hidden = policy;
+        document.getElementById('newCourseTitle').required = !policy;
+        document.getElementById('newCourseTitleStar').hidden = policy;
+        if (!policy || policyArticlesLoaded) return;
+        const sel = document.getElementById('newPolicyArticle');
+        try {
+            const d = await (await fetch(API_BASE + 'knowledge_articles.php?for=policy')).json();
+            sel.innerHTML = '<option value="">' + esc(window.t('lms.create_modal.article_pick')) + '</option>'
+                + (d.data || []).map(a => `<option value="${a.id}">${esc(a.title)}</option>`).join('');
+            policyArticlesLoaded = true;
+        } catch (e) {
+            showToast(window.t('lms.create_modal.article_load_failed'), 'error');
+        }
+    }
+
+    /** Makes a policy from the chosen article through policy.php, and opens its page. */
+    async function createPolicy() {
+        const articleId = parseInt(document.getElementById('newPolicyArticle').value, 10);
+        if (!articleId) { showToast(window.t('lms.create_modal.article_required'), 'error'); return; }
+        const r = await fetch(API_BASE + 'policy.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                action: 'create', article_id: articleId,
+                title: document.getElementById('newCourseTitle').value.trim(),
+                description: document.getElementById('newCourseDescription').value.trim(),
+            })
+        });
+        const d = await r.json();
+        if (!d.success) { showToast(d.error, 'error'); return; }
+        window.location.href = 'policy.php?course_id=' + d.id;
     }
 
     /** Creates an authored (native) course from the New course modal through course.php and opens it in the editor. */
     async function createCourse(e) {
         e.preventDefault();
+        if (document.getElementById('newCourseKind').value === 'policy') return createPolicy();
         const pm = document.getElementById('newCoursePassMark').value;
 
         const r = await fetch(API_BASE + 'course.php', {
@@ -125,10 +170,13 @@ const LMS = (() => {
         }
         tbody.innerHTML = courses.map(c => {
             const isNative = (c.content_type || 'scorm') === 'native';
+            const isPolicy = c.content_type === 'policy';   // Policies-Design
 
             // An authored course has no SCORM version — that column shows what KIND
             // of course it is instead, which is the more useful thing to know here.
-            const version = isNative
+            const version = isPolicy
+                ? `<span class="native-badge policy-badge">${esc(window.t('lms.courses.policy'))}</span>`
+                : isNative
                 ? `<span class="native-badge">${esc(window.t('lms.courses.authored'))}</span>`
                 : (c.scorm_version
                     ? `<span class="scorm-badge">SCORM ${esc(c.scorm_version)}</span>`
@@ -138,7 +186,11 @@ const LMS = (() => {
 
             // Only authored courses can be edited here; a SCORM package is edited in
             // whatever tool built it, so it gets no pencil rather than a broken one.
-            const edit = isNative
+            // A policy's "edit" is its page: who has accepted, and asking everyone again. Its text
+            // is edited in Knowledge.
+            const edit = isPolicy
+                ? `<a class="table-action-btn" href="policy.php?course_id=${c.id}" title="${esc(window.t('lms.courses.policy_open'))}">${ICON_EDIT}</a>`
+                : isNative
                 ? `<a class="table-action-btn" href="editor.php?course_id=${c.id}" title="${esc(window.t('lms.courses.edit'))}">${ICON_EDIT}</a>`
                 : '';
 
@@ -941,7 +993,7 @@ const LMS = (() => {
     document.addEventListener('DOMContentLoaded', init);
 
     return {
-        switchTab, newForTab, openUploadModal, openCreateModal, deleteCourse,
+        switchTab, newForTab, openUploadModal, openCreateModal, kindChanged, deleteCourse,
         openGroupModal, editGroup, deleteGroup,
         openAssignModal, deleteAssignment, assignTargetChanged, searchAssignPeople,
         loadProgress, viewLearnerData, closeModal

@@ -67,6 +67,7 @@ function analystReferenceRegistry(): array {
         ['rbac_roles', 'managed_for_analyst_id', 'personal'],
         ['user_preferences', 'analyst_id', 'personal'],
         ['knowledge_pins', 'analyst_id', 'personal'],   // GH #480: their pinned articles
+        ['extension_keys', 'analyst_id', 'personal'],   // their browser-extension keys (f7dbda482) - missing from the map until 11 Dec 2026
         ['ticket_presence', 'analyst_id', 'personal'],
         ['ticket_reply_templates', 'analyst_id', 'personal'],
         ['analyst_dashboard_widgets', 'analyst_id', 'personal'],

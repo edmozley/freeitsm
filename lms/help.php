@@ -68,35 +68,38 @@ $translationNamespaces = ['common', 'lms'];
             <a href="#uploading" class="help-nav-link" data-section="uploading">
                 <span class="help-nav-num">3</span> <?php echo htmlspecialchars(t('lms.help.nav_uploading')); ?>
             </a>
+            <a href="#policies" class="help-nav-link" data-section="policies">
+                <span class="help-nav-num">4</span> <?php echo htmlspecialchars(t('lms.help.nav_policies')); ?>
+            </a>
             <a href="#groups" class="help-nav-link" data-section="groups">
-                <span class="help-nav-num">4</span> <?php echo htmlspecialchars(t('lms.help.nav_groups')); ?>
+                <span class="help-nav-num">5</span> <?php echo htmlspecialchars(t('lms.help.nav_groups')); ?>
             </a>
             <a href="#assigning" class="help-nav-link" data-section="assigning">
-                <span class="help-nav-num">5</span> <?php echo htmlspecialchars(t('lms.help.nav_assigning')); ?>
+                <span class="help-nav-num">6</span> <?php echo htmlspecialchars(t('lms.help.nav_assigning')); ?>
             </a>
             <a href="#portal" class="help-nav-link" data-section="portal">
-                <span class="help-nav-num">6</span> <?php echo htmlspecialchars(t('lms.help.nav_portal')); ?>
+                <span class="help-nav-num">7</span> <?php echo htmlspecialchars(t('lms.help.nav_portal')); ?>
             </a>
             <a href="#reminders" class="help-nav-link" data-section="reminders">
-                <span class="help-nav-num">7</span> <?php echo htmlspecialchars(t('lms.help.nav_reminders')); ?>
+                <span class="help-nav-num">8</span> <?php echo htmlspecialchars(t('lms.help.nav_reminders')); ?>
             </a>
             <a href="#tests" class="help-nav-link" data-section="tests">
-                <span class="help-nav-num">8</span> <?php echo htmlspecialchars(t('lms.help.nav_tests')); ?>
+                <span class="help-nav-num">9</span> <?php echo htmlspecialchars(t('lms.help.nav_tests')); ?>
             </a>
             <a href="#launching" class="help-nav-link" data-section="launching">
-                <span class="help-nav-num">9</span> <?php echo htmlspecialchars(t('lms.help.nav_launching')); ?>
+                <span class="help-nav-num">10</span> <?php echo htmlspecialchars(t('lms.help.nav_launching')); ?>
             </a>
             <a href="#progress" class="help-nav-link" data-section="progress">
-                <span class="help-nav-num">10</span> <?php echo htmlspecialchars(t('lms.help.nav_progress')); ?>
+                <span class="help-nav-num">11</span> <?php echo htmlspecialchars(t('lms.help.nav_progress')); ?>
             </a>
             <a href="#learner-data" class="help-nav-link" data-section="learner-data">
-                <span class="help-nav-num">11</span> <?php echo htmlspecialchars(t('lms.help.nav_learner_data')); ?>
+                <span class="help-nav-num">12</span> <?php echo htmlspecialchars(t('lms.help.nav_learner_data')); ?>
             </a>
             <a href="#scorm" class="help-nav-link" data-section="scorm">
-                <span class="help-nav-num">12</span> <?php echo htmlspecialchars(t('lms.help.nav_scorm')); ?>
+                <span class="help-nav-num">13</span> <?php echo htmlspecialchars(t('lms.help.nav_scorm')); ?>
             </a>
             <a href="#tips" class="help-nav-link" data-section="tips">
-                <span class="help-nav-num">13</span> <?php echo htmlspecialchars(t('lms.help.nav_tips')); ?>
+                <span class="help-nav-num">14</span> <?php echo htmlspecialchars(t('lms.help.nav_tips')); ?>
             </a>
         </div>
 
@@ -223,10 +226,32 @@ $translationNamespaces = ['common', 'lms'];
                     <p class="help-note warn"><?php echo t('lms.help.uploading_warn'); ?></p>
                 </div>
 
+                <!-- 4. Policies (Policies-Design): a Knowledge article people read and accept -->
+                <div class="help-section" id="policies">
+                    <div class="help-section-header">
+                        <span class="help-section-num">4</span>
+                        <div>
+                            <h3><?php echo htmlspecialchars(t('lms.help.policies_heading')); ?></h3>
+                            <p><?php echo t('lms.help.policies_intro'); ?></p>
+                        </div>
+                    </div>
+
+                    <div class="help-steps">
+                        <div class="help-step"><span class="help-step-num">1</span><div><?php echo t('lms.help.policies_step1'); ?></div></div>
+                        <div class="help-step"><span class="help-step-num">2</span><div><?php echo t('lms.help.policies_step2'); ?></div></div>
+                        <div class="help-step"><span class="help-step-num">3</span><div><?php echo t('lms.help.policies_step3'); ?></div></div>
+                        <div class="help-step"><span class="help-step-num">4</span><div><?php echo t('lms.help.policies_step4'); ?></div></div>
+                    </div>
+
+                    <p class="help-note"><?php echo t('lms.help.policies_tip_versions'); ?></p>
+                    <p class="help-note"><?php echo t('lms.help.policies_tip_record'); ?></p>
+                    <p class="help-note warn"><?php echo t('lms.help.policies_warn'); ?></p>
+                </div>
+
                 <!-- 3. Learning groups -->
                 <div class="help-section" id="groups">
                     <div class="help-section-header">
-                        <span class="help-section-num">4</span>
+                        <span class="help-section-num">5</span>
                         <div>
                             <h3><?php echo htmlspecialchars(t('lms.help.groups_heading')); ?></h3>
                             <p><?php echo t('lms.help.groups_intro'); ?></p>
@@ -247,7 +272,7 @@ $translationNamespaces = ['common', 'lms'];
                 <!-- 4. Assigning courses -->
                 <div class="help-section" id="assigning">
                     <div class="help-section-header">
-                        <span class="help-section-num">5</span>
+                        <span class="help-section-num">6</span>
                         <div>
                             <h3><?php echo htmlspecialchars(t('lms.help.assigning_heading')); ?></h3>
                             <p><?php echo t('lms.help.assigning_intro'); ?></p>
@@ -269,7 +294,7 @@ $translationNamespaces = ['common', 'lms'];
                 <!-- 6. Training in the self-service portal -->
                 <div class="help-section" id="portal">
                     <div class="help-section-header">
-                        <span class="help-section-num">6</span>
+                        <span class="help-section-num">7</span>
                         <div>
                             <h3><?php echo htmlspecialchars(t('lms.help.portal_heading')); ?></h3>
                             <p><?php echo t('lms.help.portal_intro'); ?></p>
@@ -305,7 +330,7 @@ $translationNamespaces = ['common', 'lms'];
                 <!-- 7. Reminder emails -->
                 <div class="help-section" id="reminders">
                     <div class="help-section-header">
-                        <span class="help-section-num">7</span>
+                        <span class="help-section-num">8</span>
                         <div>
                             <h3><?php echo htmlspecialchars(t('lms.help.reminders_heading')); ?></h3>
                             <p><?php echo t('lms.help.reminders_intro'); ?></p>
@@ -327,7 +352,7 @@ $translationNamespaces = ['common', 'lms'];
                 <!-- 8. Competency tests -->
                 <div class="help-section" id="tests">
                     <div class="help-section-header">
-                        <span class="help-section-num">8</span>
+                        <span class="help-section-num">9</span>
                         <div>
                             <h3><?php echo htmlspecialchars(t('lms.help.tests_heading')); ?></h3>
                             <p><?php echo t('lms.help.tests_intro'); ?></p>
@@ -352,7 +377,7 @@ $translationNamespaces = ['common', 'lms'];
                 <!-- 9. Launching a course -->
                 <div class="help-section" id="launching">
                     <div class="help-section-header">
-                        <span class="help-section-num">9</span>
+                        <span class="help-section-num">10</span>
                         <div>
                             <h3><?php echo htmlspecialchars(t('lms.help.launching_heading')); ?></h3>
                             <p><?php echo t('lms.help.launching_intro'); ?></p>
@@ -389,7 +414,7 @@ $translationNamespaces = ['common', 'lms'];
                 <!-- 6. Tracking progress -->
                 <div class="help-section" id="progress">
                     <div class="help-section-header">
-                        <span class="help-section-num">10</span>
+                        <span class="help-section-num">11</span>
                         <div>
                             <h3><?php echo htmlspecialchars(t('lms.help.progress_heading')); ?></h3>
                             <p><?php echo t('lms.help.progress_intro'); ?></p>
@@ -427,7 +452,7 @@ $translationNamespaces = ['common', 'lms'];
                 <!-- 7. Learner data drill-down -->
                 <div class="help-section" id="learner-data">
                     <div class="help-section-header">
-                        <span class="help-section-num">11</span>
+                        <span class="help-section-num">12</span>
                         <div>
                             <h3><?php echo htmlspecialchars(t('lms.help.learner_heading')); ?></h3>
                             <p><?php echo t('lms.help.learner_intro'); ?></p>
@@ -473,7 +498,7 @@ $translationNamespaces = ['common', 'lms'];
                 <!-- 9. SCORM support -->
                 <div class="help-section" id="scorm">
                     <div class="help-section-header">
-                        <span class="help-section-num">12</span>
+                        <span class="help-section-num">13</span>
                         <div>
                             <h3><?php echo htmlspecialchars(t('lms.help.scorm_heading')); ?></h3>
                             <p><?php echo t('lms.help.scorm_intro'); ?></p>
@@ -511,7 +536,7 @@ $translationNamespaces = ['common', 'lms'];
                 <!-- 10. Quick tips -->
                 <div class="help-section" id="tips">
                     <div class="help-section-header">
-                        <span class="help-section-num">13</span>
+                        <span class="help-section-num">14</span>
                         <div>
                             <h3><?php echo htmlspecialchars(t('lms.help.tips_heading')); ?></h3>
                         </div>

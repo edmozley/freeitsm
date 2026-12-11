@@ -113,6 +113,17 @@ return [
         'error_loading' => 'Fejl ved indlæsning af artikler',
         'failed_load' => 'Kunne ikke indlæse artikler',
     ],
+    'policy' => [
+        'badge' => 'Politik',
+        'note' => 'Folk bliver bedt om at læse og acceptere denne artikel i LMS:',
+        'version_title' => 'Denne artikel er en politik',
+        'version_message' => 'Version {version} af "{title}" er gemt. Er det en mindre ændring - en tastefejl eller et link - så alles accept stadig gælder? Eller skal alle læse og acceptere den nye version? De vil have 14 dage.',
+        'version_minor' => 'Mindre ændring',
+        'version_again' => 'Acceptér igen',
+        'version_not_allowed' => 'Kun en LMS-administrator eller artiklens ejer kan bede alle om at acceptere igen - en LMS-administrator kan gøre det fra politikkens side.',
+        'version_done' => '{n} personer skal acceptere den nye version.',
+        'version_failed' => 'Alle kunne ikke bedes om at acceptere igen.',
+    ],
     'detail' => [
         'back' => 'Tilbage til listen',
         'share' => 'Del',

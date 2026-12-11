@@ -113,6 +113,17 @@ return [
         'error_loading' => 'Fout bij laden van artikelen',
         'failed_load' => 'Laden van artikelen mislukt',
     ],
+    'policy' => [
+        'badge' => 'Beleid',
+        'note' => 'Mensen wordt gevraagd dit artikel te lezen en te accepteren in LMS:',
+        'version_title' => 'Dit artikel is een beleid',
+        'version_message' => 'Versie {version} van "{title}" is opgeslagen. Is het een kleine wijziging - een typfout of een link - zodat ieders acceptatie blijft staan? Of moet iedereen de nieuwe versie lezen en accepteren? Ze krijgen dan 14 dagen.',
+        'version_minor' => 'Kleine wijziging',
+        'version_again' => 'Opnieuw accepteren',
+        'version_not_allowed' => 'Alleen een LMS-manager of de eigenaar van het artikel kan iedereen vragen opnieuw te accepteren - een LMS-manager kan dat doen vanaf de pagina van het beleid.',
+        'version_done' => '{n} mensen moeten de nieuwe versie accepteren.',
+        'version_failed' => 'Iedereen kon niet worden gevraagd opnieuw te accepteren.',
+    ],
     'detail' => [
         'back' => 'Terug naar lijst',
         'share' => 'Delen',

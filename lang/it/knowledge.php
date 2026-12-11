@@ -113,6 +113,17 @@ return [
         'error_loading' => 'Errore durante il caricamento degli articoli',
         'failed_load' => 'Impossibile caricare gli articoli',
     ],
+    'policy' => [
+        'badge' => 'Policy',
+        'note' => 'Alle persone viene chiesto di leggere e accettare questo articolo in LMS:',
+        'version_title' => 'Questo articolo è una policy',
+        'version_message' => 'La versione {version} di "{title}" è salvata. È una modifica minore - un refuso o un link - per cui le accettazioni di tutti restano valide? Oppure tutti devono leggere e accettare la nuova versione? Avrebbero 14 giorni.',
+        'version_minor' => 'Modifica minore',
+        'version_again' => 'Riaccettare',
+        'version_not_allowed' => 'Solo un manager LMS o il proprietario dell\'articolo può chiedere a tutti di accettare di nuovo - un manager LMS può farlo dalla pagina della policy.',
+        'version_done' => '{n} persone devono accettare la nuova versione.',
+        'version_failed' => 'Impossibile chiedere a tutti di accettare di nuovo.',
+    ],
     'detail' => [
         'back' => 'Torna all\'elenco',
         'share' => 'Condividi',

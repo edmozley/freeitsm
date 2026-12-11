@@ -113,6 +113,17 @@ return [
         'error_loading' => 'Fehler beim Laden der Artikel',
         'failed_load' => 'Artikel konnten nicht geladen werden',
     ],
+    'policy' => [
+        'badge' => 'Richtlinie',
+        'note' => 'Personen werden gebeten, diesen Artikel im LMS zu lesen und zu akzeptieren:',
+        'version_title' => 'Dieser Artikel ist eine Richtlinie',
+        'version_message' => 'Version {version} von "{title}" ist gespeichert. Ist es eine kleine Änderung - ein Tippfehler oder ein Link -, sodass die Akzeptanz aller bestehen bleibt? Oder müssen alle die neue Version lesen und akzeptieren? Sie hätten 14 Tage Zeit.',
+        'version_minor' => 'Kleine Änderung',
+        'version_again' => 'Erneut akzeptieren',
+        'version_not_allowed' => 'Nur ein LMS-Manager oder der Eigentümer des Artikels kann alle bitten, erneut zu akzeptieren - ein LMS-Manager kann das auf der Seite der Richtlinie tun.',
+        'version_done' => '{n} Personen müssen die neue Version akzeptieren.',
+        'version_failed' => 'Nicht alle konnten gebeten werden, erneut zu akzeptieren.',
+    ],
     'detail' => [
         'back' => 'Zurück zur Liste',
         'share' => 'Teilen',

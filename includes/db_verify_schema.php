@@ -4041,6 +4041,10 @@ return [
         'created_datetime'      => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
         'updated_datetime'      => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer (#1297)
+        // A policy (content_type 'policy', Policies-Design): its Knowledge article, and the
+        // lowest article version whose acceptance still counts.
+        'policy_article_id'     => 'INT NULL',
+        'policy_version'        => 'INT NULL',
     ],
 
     'lms_learning_groups' => [
@@ -4087,6 +4091,22 @@ return [
         'reminder_kind' => 'VARCHAR(10) NOT NULL',
         'fingerprint'   => 'VARCHAR(100) NOT NULL',
         'sent_datetime' => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+
+    // Every acceptance of a policy (Policies-Design) - append-only, never updated or deleted,
+    // no foreign keys: the record outlives the course, the article and the person.
+    'lms_policy_acceptances' => [
+        'id'                => 'INT NOT NULL AUTO_INCREMENT',
+        'course_id'         => 'INT NOT NULL',
+        'article_id'        => 'INT NOT NULL',
+        'article_version'   => 'INT NOT NULL',
+        'article_title'     => 'VARCHAR(255) NULL',
+        'learner_type'      => 'VARCHAR(10) NOT NULL',
+        'learner_id'        => 'INT NOT NULL',
+        'learner_name'      => 'VARCHAR(255) NULL',
+        'accepted_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'ip_address'        => 'VARCHAR(45) NULL',
+        'user_agent'        => 'VARCHAR(255) NULL',
     ],
 
     'lms_progress' => [
