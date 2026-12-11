@@ -11,6 +11,15 @@
  * happen to do it, and unavailable on touch. It opens on click, on Enter and on
  * Space.
  *
+ * Hover AS WELL is a personal choice (discussion #459), off by default:
+ * Preferences → "Open record previews when I hover over the badge"
+ * (user_preferences.record_preview_hover, handed to this file as
+ * window.RECORD_PREVIEW_HOVER by includes/waffle-menu.php). With it on, and only
+ * for a real mouse on a device that can hover, resting on a badge for HOVER_DELAY
+ * opens its card, and leaving badge and card closes it after HOVER_GRACE. A click
+ * pins the card open as before. With it off, or on touch and keyboard, nothing
+ * here changes.
+ *
  * ⚠️ It is a SPAN with role="button", not a <button>. Half the places a linked
  * record appears are pills that are themselves anchors, and a <button> inside an
  * <a> is invalid — browsers recover from it differently, and the badge would be
@@ -55,6 +64,31 @@
     var cache = {};       // 'type:id' -> preview object, or the string 'gone'
     var pop = null;       // the one popover element
     var openFor = null;   // the badge it belongs to
+    var pinned = false;   // opened by click or keyboard: only click-away / Escape closes it
+
+    // Hover (opt-in, see the header). The delay keeps a mouse crossing a list from
+    // flashing a card - and sending a request - for every badge it passes; the
+    // grace lets it travel from the badge into the card to reach Open.
+    var HOVER_DELAY = 300;
+    var HOVER_GRACE = 300;
+    var hoverTimer = null;
+    var leaveTimer = null;
+
+    /**
+     * Whether hovering a badge opens it: the analyst's preference AND a device that
+     * can hover. Asked each time rather than once, because a tablet can gain or
+     * lose a mouse while the page is open.
+     */
+    function hoverOn() {
+        if (window.RECORD_PREVIEW_HOVER !== true || !window.matchMedia) return false;
+        return window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+    }
+
+    /** Cancels a pending hover open and a pending hover close. */
+    function clearHoverTimers() {
+        clearTimeout(hoverTimer); hoverTimer = null;
+        clearTimeout(leaveTimer); leaveTimer = null;
+    }
 
     /** HTML-escapes a value; null and undefined become an empty string. */
     function esc(s) {
@@ -101,6 +135,8 @@
 
     /** Hides the popover, drops the phone sheet mode and resets the badge it belonged to. */
     function close() {
+        clearHoverTimers();
+        pinned = false;
         if (!pop) return;
         pop.hidden = true;
         pop.classList.remove('rp-sheet');
@@ -207,13 +243,21 @@
 
     /**
      * Opens the popover for a badge, from the cache when possible, otherwise fetching
-     * record_preview.php and caching the answer (or "gone").
+     * record_preview.php and caching the answer (or "gone"). `pin` is true for a
+     * click or a key, false for a hover open, which leaving the badge closes.
      */
-    async function show(anchor) {
+    async function show(anchor, pin) {
         var type = anchor.getAttribute('data-rp-type');
         var id   = anchor.getAttribute('data-rp-id');
         var key  = type + ':' + id;
 
+        clearHoverTimers();
+        pinned = pin !== false;
+        // The previous badge's open state goes with its card: one popover, one open badge.
+        if (openFor && openFor !== anchor) {
+            openFor.setAttribute('aria-expanded', 'false');
+            openFor.classList.remove('rp-badge--open');
+        }
         ensurePopover();
         openFor = anchor;
         anchor.setAttribute('aria-expanded', 'true');
@@ -226,16 +270,15 @@
         try {
             var res  = await fetch(API + '?type=' + encodeURIComponent(type) + '&id=' + encodeURIComponent(id));
             var data = await res.json();
+            // Cached before the check below, so a card closed before its answer
+            // landed (a mouse passing over with hover on) does not fetch again.
+            var found = !!(data.success && data.preview);
+            cache[key] = found ? data.preview : 'gone';
             // ⚠️ The badge may already be closed, or a different one opened, by
             // the time this lands. Drawing into the popover regardless would put
             // one record's details under another record's badge.
             if (openFor !== anchor) return;
-            if (!data.success || !data.preview) {
-                cache[key] = 'gone';
-                renderUnavailable(anchor, data.error);
-                return;
-            }
-            cache[key] = data.preview;
+            if (!found) { renderUnavailable(anchor, data.error); return; }
             render(anchor, data.preview);
         } catch (e) {
             // 🔴 The same card as a refusal, on purpose. See the header.
@@ -252,9 +295,16 @@
             e.preventDefault();
             e.stopPropagation();
             // A second click on the open badge closes it — the badge is the
-            // toggle, so it has to work in both directions.
-            if (openFor === b && pop && !pop.hidden) { close(); return; }
-            show(b);
+            // toggle, so it has to work in both directions. A card that hover
+            // opened is pinned by the click instead: the mouse is already there,
+            // and closing what it was about to read would be the opposite of asking.
+            if (openFor === b && pop && !pop.hidden) {
+                if (pinned) { close(); return; }
+                clearHoverTimers();
+                pinned = true;
+                return;
+            }
+            show(b, true);
             return;
         }
         // A click inside the card is not a dismissal; the Open link lives there.
@@ -270,8 +320,54 @@
         e.preventDefault();          // Space would otherwise scroll the page.
         e.stopPropagation();
         if (openFor === b && pop && !pop.hidden) { close(); return; }
-        show(b);
+        show(b, true);
     }, true);
+
+    // Hover (opt-in; see the header). Pointer events rather than mouse events so
+    // the pointer type can be checked: on a laptop with a touch screen the media
+    // query says "can hover", but a tap still must not start a hover open.
+    document.addEventListener('pointerover', function (e) {
+        if (e.pointerType !== 'mouse' || !hoverOn() || !e.target.closest) return;
+        if (pop && !pop.hidden && e.target.closest('.rp-popover')) {
+            clearTimeout(leaveTimer); leaveTimer = null;   // into the card: keep it
+            return;
+        }
+        var b = e.target.closest('.rp-badge');
+        if (!b) return;
+        // The card takes the place of the browser tooltip; both at once is noise.
+        // aria-label still names the badge.
+        b.removeAttribute('title');
+        if (openFor === b && pop && !pop.hidden) {
+            clearTimeout(leaveTimer); leaveTimer = null;   // back onto its own badge
+            return;
+        }
+        // A pinned card was asked for; passing another badge does not replace it.
+        if (pinned && pop && !pop.hidden) return;
+        // An unpinned card stays until this badge's own opens and replaces it,
+        // rather than closing and leaving a gap (and its close timer would also
+        // cancel the open below).
+        clearTimeout(leaveTimer); leaveTimer = null;
+        clearTimeout(hoverTimer);
+        hoverTimer = setTimeout(function () { hoverTimer = null; show(b, false); }, HOVER_DELAY);
+    });
+
+    document.addEventListener('pointerout', function (e) {
+        if (e.pointerType !== 'mouse' || !e.target.closest) return;
+        var from = e.target.closest('.rp-badge, .rp-popover');
+        if (!from) return;
+        var to = e.relatedTarget && e.relatedTarget.closest ? e.relatedTarget.closest('.rp-badge, .rp-popover') : null;
+        if (to === from) return;                            // still inside the same badge or card
+        if (from.classList.contains('rp-badge') && from !== openFor) {
+            // Left before the delay ran out: never open it. A card still showing
+            // for another badge then closes like any card the mouse has left.
+            clearTimeout(hoverTimer); hoverTimer = null;
+        }
+        if (pinned || !pop || pop.hidden) return;
+        // Between the badge and its card is not leaving.
+        if (to && (to === pop || to === openFor)) return;
+        clearTimeout(leaveTimer);
+        leaveTimer = setTimeout(function () { leaveTimer = null; if (!pinned) close(); }, HOVER_GRACE);
+    });
 
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape' && pop && !pop.hidden) {

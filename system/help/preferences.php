@@ -40,6 +40,18 @@ require __DIR__ . '/_top.php';
     <p>Opening that module again from the menu, the sidebar, the home page or Ctrl+K then takes you back to that section instead of the module's front page. A link to a particular page or record, a bookmark, a notification and the browser's Back button still go exactly where they say, and so do the module's own buttons. Help pages are never remembered. It is off unless you switch it on, and it is remembered in this browser, so another computer starts afresh.</p>
 </div>
 
+<!-- Record previews on hover (discussion #459) -->
+<div class="help-section" id="record-previews">
+    <div class="help-section-header"><?php echo helpSectionNum('record-previews'); ?>
+        <div>
+            <h3>Record previews</h3>
+            <p>The <strong>&#9432;</strong> badge beside a linked record, or beside a result in Global Search, opens a small preview of that record when you click it. Switch on <strong>Open record previews when I hover over the badge</strong> to have it open when you rest the mouse on the badge as well.</p>
+        </div>
+    </div>
+    <p>With it on, the preview opens after a short pause, so moving the mouse down a list does not open one for every badge it passes. Move the mouse into the preview to reach its <strong>Open</strong> link; move away from both and it closes. Clicking the badge keeps the preview open until you click somewhere else or press <kbd>Escape</kbd>, exactly as it does with the setting off.</p>
+    <p>It only applies to a mouse. On a touch screen, and from the keyboard (<kbd>Enter</kbd> or <kbd>Space</kbd> on the badge), previews open and close exactly as before. It is off unless you switch it on.</p>
+</div>
+
 <!-- Module order (GH #187) -->
 <div class="help-section" id="module-order">
     <div class="help-section-header"><?php echo helpSectionNum('module-order'); ?>

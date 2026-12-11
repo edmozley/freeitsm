@@ -939,6 +939,7 @@ function renderWaffleMenuJS() {
     $searchDismiss = '';                // '' = only the ✕ or Escape closes the search panel
     $desktopNotif = '';                 // 'on' = desktop notifications for new bell items
     $sectionMemory = '';                // 'on' = reopen each module's last section (GH #376)
+    $previewHover = '';                 // 'on' = hovering a record preview badge opens it (#459)
     if (isset($_SESSION['analyst_id'])) {
         try {
             if (!function_exists('connectToDatabase')) {
@@ -947,7 +948,7 @@ function renderWaffleMenuJS() {
             $conn = connectToDatabase();
             $stmt = $conn->prepare(
                 "SELECT preference_key, preference_value FROM user_preferences
-                 WHERE analyst_id = ? AND preference_key IN ('toast_position', 'toast_animation', 'notification_sound', 'search_panel_close_outside', 'desktop_notifications', 'remember_module_section')"
+                 WHERE analyst_id = ? AND preference_key IN ('toast_position', 'toast_animation', 'notification_sound', 'search_panel_close_outside', 'desktop_notifications', 'remember_module_section', 'record_preview_hover')"
             );
             $stmt->execute([(int)$_SESSION['analyst_id']]);
             foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
@@ -963,6 +964,8 @@ function renderWaffleMenuJS() {
                     $desktopNotif = $row['preference_value'];
                 } elseif ($row['preference_key'] === 'remember_module_section' && $row['preference_value']) {
                     $sectionMemory = $row['preference_value'];
+                } elseif ($row['preference_key'] === 'record_preview_hover' && $row['preference_value']) {
+                    $previewHover = $row['preference_value'];
                 }
             }
         } catch (Exception) {
@@ -981,6 +984,10 @@ function renderWaffleMenuJS() {
          label promising more than it delivers. -->
     <script>window.SEARCH_PANEL_CLOSE_OUTSIDE = <?php echo json_encode($searchDismiss === 'on'); ?>;</script>
     <?php renderSectionMemory($sectionMemory === 'on'); ?>
+    <!-- Record previews open on hover as well as on click (#459, per analyst, off
+         by default). Read by assets/js/record-preview.js when a mouse rests on a
+         badge, so it does not matter that some pages load that file first. -->
+    <script>window.RECORD_PREVIEW_HOVER = <?php echo json_encode($previewHover === 'on'); ?>;</script>
     <?php ?>
     <!-- Notification chime (per-analyst, off by default). The bell and the
          war-room alerts both call window.playNotificationSound(); the value

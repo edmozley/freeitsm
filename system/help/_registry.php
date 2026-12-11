@@ -303,6 +303,7 @@ function getHelpTopics() {
                 ['id' => 'overview', 'label' => 'Overview'],
                 ['id' => 'language', 'label' => 'Interface language'],
                 ['id' => 'module-sections', 'label' => 'Coming back to a module'],   // GH #376
+                ['id' => 'record-previews', 'label' => 'Record previews'],   // #459
                 ['id' => 'module-order', 'label' => 'Module order'],
                 ['id' => 'settings-view', 'label' => 'Settings: Tabs or One page'],   // GH #399
                 ['id' => 'money',    'label' => 'Money'],
@@ -316,6 +317,7 @@ function getHelpTopics() {
             'terms' => 'my settings personal language locale translate toast popup dark mode timezone'
                      . ' my work calendar outlook caldav nextcloud icloud subscribe link which calendar sign in to my calendar'
                      . ' search panel closing close when i click away click outside escape dismiss search window search popup'
+                     . ' record preview hover mouse over badge info icon popup card peek'
                      . ' notification bell chime sound desktop notifications windows notification edge push popup'
                      . ' email when a task is assigned task assigned email subtasks board hide completed subtasks opening a task'
                      . ' settings tabs one page index search settings why is this here explain bell who did it company at sign-in remember company'
