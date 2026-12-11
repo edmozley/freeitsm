@@ -96,6 +96,12 @@ jobs:
       - name: no page reuses the header's element ids
         run: php tests/header-ids-unique.php
 
+      # Watchtower wrote article and calendar event titles into the page raw, so a
+      # title could carry script (fixed in 6.5.0). No record property is
+      # interpolated unescaped there again. Files only.
+      - name: Watchtower escapes record text
+        run: php tests/watchtower-title-escaping.php
+
       # The API script library (System -> API -> Scripts): every script exists in
       # PowerShell and Python, calls only real endpoints with the permissions it
       # declares, carries no key, previews before it writes, Python uses only the
