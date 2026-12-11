@@ -36,7 +36,7 @@ $translationNamespaces = ['common', 'lms'];
     <title><?php echo htmlspecialchars(pageTitle('lms')); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=30">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/lms.css?v=12">
+    <link rel="stylesheet" href="../assets/css/lms.css?v=13">
     <!-- Mobile layer: linked AFTER this page's own CSS so its @media rules win on ties. -->
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -301,6 +301,13 @@ $translationNamespaces = ['common', 'lms'];
                     <input type="date" id="assignDeadline">
                     <small style="color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('lms.assign_modal.deadline_hint')); ?></small>
                 </div>
+                <!-- Policies-Design stage 2: somebody reached LATER - joined the group, moved into the
+                     department - gets this many days from then, not a deadline that has passed. -->
+                <div class="form-group">
+                    <label for="assignJoinerDays"><?php echo htmlspecialchars(t('lms.assign_modal.field_joiner_days')); ?></label>
+                    <input type="number" id="assignJoinerDays" min="1" max="365" style="width: 110px;">
+                    <small style="color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('lms.assign_modal.joiner_days_hint')); ?></small>
+                </div>
                 <div class="modal-actions">
                     <button type="button" class="btn btn-secondary" onclick="LMS.closeModal('assignModal')"><?php echo htmlspecialchars(t('lms.assign_modal.cancel')); ?></button>
                     <button type="submit" class="btn btn-primary"><?php echo htmlspecialchars(t('lms.assign_modal.submit')); ?></button>
@@ -322,7 +329,7 @@ $translationNamespaces = ['common', 'lms'];
 
     <!-- Toast -->
     <script>window.API_BASE = '../api/lms/';</script>
-    <script src="../assets/js/lms.js?v=13"></script>
+    <script src="../assets/js/lms.js?v=14"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

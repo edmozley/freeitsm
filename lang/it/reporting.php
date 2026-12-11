@@ -473,6 +473,8 @@ return [
         'packs_area_starters_body' => 'Ingressi, trasferimenti e uscite con data nel periodo, e quanti erano pronti il giorno stesso (ogni passaggio completato entro il primo o l\'ultimo giorno); i casi del periodo per tipo, stato o modello; un elenco con il loro avanzamento; e i passaggi in ritardo ora. Un caso rientra nel periodo quando lo è la sua data - il primo giorno, la data del trasferimento o l\'ultimo giorno - non quando è stato aperto.',
         'packs_area_problems' => 'Gestione dei problemi',
         'packs_area_problems_body' => 'La revisione mensile dei problemi: quanti problemi sono aperti, aperti e chiusi nel periodo, gli errori noti aperti e da quanto sono aperti i problemi; i problemi aperti per stato o priorità; gli errori noti con le loro soluzioni temporanee; i problemi aperti o chiusi nel periodo; quelli che hanno accumulato più ticket; e quelli aperti ancora senza causa radice dopo un numero di giorni che scegli. Aperto, errore noto e causa radice sono considerati come sono quando il pacchetto viene eseguito.',
+        'packs_area_lms' => 'LMS',
+        'packs_area_lms_body' => 'Policy: per ciascuna, la versione in vigore e quante persone l\'hanno accettata, devono riaccettarla, non l\'hanno ancora accettata e sono in ritardo - oppure tutti quelli che non l\'hanno accettata, con la loro scadenza. Oggi, non il periodo; gli stessi dati della pagina della policy.',
         'packs_area_knowledge' => 'Conoscenza',
         'packs_area_knowledge_body' => 'Come viene usata e curata la knowledge base: un riepilogo (articoli pubblicati, letture nel periodo e quante da lettori del portale, articoli scritti, revisioni in ritardo, articoli senza proprietario); gli articoli più letti, con analisti e lettori del portale contati a parte; gli articoli che nessuno ha letto nel periodo; revisioni in ritardo e articoli senza proprietario; cosa è stato scritto e modificato, e da chi; e l\'uso di ogni articolo nei ticket con i suoi voti di utilità e le segnalazioni di obsolescenza aperte. Un lettore viene contato una volta al giorno per articolo. Ogni blocco mostra solo gli articoli che la persona che legge il pacchetto può aprire; ognuno può essere limitato a un gruppo di destinatari.',
         'packs_area_checks' => 'Controlli mattutini',
@@ -777,6 +779,7 @@ return [
                 'assets' => 'Asset e Intune',
                 'projects' => 'Progetti',
                 'starters' => 'Nuovi ingressi e uscite',
+                'lms' => 'LMS',
                 'checks' => 'Controlli mattutini',
             ],
             'scheme' => [
@@ -1031,6 +1034,16 @@ return [
             'days_late' => '{n} giorni',
             'empty' => 'Nessun ingresso, trasferimento o uscita ha una data in questo periodo.',
             'empty_overdue' => 'Nessun passaggio è in ritardo.',
+        ],
+        'lms' => [
+            'col_policy' => 'Policy',
+            'col_version' => 'Versione',
+            'col_share' => '% accettata',
+            'opt_show' => 'Mostra',
+            'show_summary' => 'Una riga per policy',
+            'show_people' => 'Chi non ha accettato',
+            'empty' => 'Non ci sono ancora policy.',
+            'empty_people' => 'Tutti hanno accettato tutte le policy.',
         ],
         'kb' => [
             'published' => 'Pubblicati',
@@ -1523,6 +1536,14 @@ return [
             'knowledge_kpis' => [
                 'title' => 'Riepilogo conoscenza',
                 'desc' => 'Articoli pubblicati, letture nel periodo (e quante da lettori del portale), articoli scritti nel periodo, revisioni in ritardo e articoli senza proprietario. Contano solo gli articoli che il lettore del pacchetto può aprire.',
+            ],
+            'lms_policies' => [
+                'title' => 'Accettazione delle policy',
+                'desc' => 'Ogni policy LMS: la versione in vigore e quante persone l\'hanno accettata, devono riaccettarla, non l\'hanno ancora accettata e sono in ritardo. Oggi, non il periodo.',
+            ],
+            'lms_policies_people' => [
+                'title' => 'Chi non ha accettato',
+                'desc' => 'Tutti quelli che non hanno accettato la versione in vigore di ciascuna policy LMS, prima quelli in ritardo, con la loro scadenza. Oggi, non il periodo.',
             ],
             'knowledge_most_read' => [
                 'title' => 'Articoli più letti',

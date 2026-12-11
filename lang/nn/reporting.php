@@ -473,6 +473,8 @@ return [
         'packs_area_starters_body' => 'Nytilsette, flyttarar og sluttarar datert i perioden, og kor mange som var klare på dagen (alle steg gjorde innan første eller siste dag); casa i perioden etter type, status eller mal; ei liste over dei med framdrifta deira; og stega som er forfalne no. Eit case er i perioden når datoen er det - første dag, flyttedato eller siste dag - ikkje når det blei oppretta.',
         'packs_area_problems' => 'Problemhandtering',
         'packs_area_problems_body' => 'Den månadlege problemgjennomgangen: kor mange problem som er opne, opna og lukka i perioden, dei opne kjende feila og kor gamle dei opne problema er; dei opne problema etter status eller prioritet; dei kjende feila med sine mellombels løysingar; problema opna eller lukka i perioden; dei som samla flest saker; og dei opne som framleis ikkje har ei rotårsak etter eit tal dagar du vel. Ope, kjend feil og rotårsak er slik dei er når pakken vert køyrd.',
+        'packs_area_lms' => 'LMS',
+        'packs_area_lms_body' => 'Retningslinjer: for kvar av dei, versjonen som gjeld og kor mange som har godteke ho, må godta ho på nytt, ikkje har gjort det enno og er over frist - eller alle som ikkje har godteke, med fristen sin. I dag, ikkje perioden; same tal som på sida til retningslinja sjølv.',
         'packs_area_knowledge' => 'Kunnskap',
         'packs_area_knowledge_body' => 'Korleis kunnskapsbasen blir brukt og halden ved like: eit samandrag (publiserte artiklar, lesingar i perioden og kor mange av portallesarar, skrivne artiklar, forfalne gjennomgangar, artiklar utan eigar); dei mest lesne artiklane, med analytikarar og portallesarar talde kvar for seg; artiklane ingen las i perioden; forfalne gjennomgangar og artiklar utan eigar; kva som vart skrive og endra, og av kven; og bruken av kvar artikkel i saker med nyttig-røystene og dei opne rapportane om utdatert innhald. Ein lesar blir talt éin gong per dag per artikkel. Kvar blokk viser berre artiklar som personen som les pakken, har lov til å opne; kvar kan avgrensast til éi målgruppe.',
         'packs_area_checks' => 'Morgonsjekkar',
@@ -777,6 +779,7 @@ return [
                 'assets' => 'Ressursar og Intune',
                 'projects' => 'Prosjekt',
                 'starters' => 'Nytilsette og sluttarar',
+                'lms' => 'LMS',
                 'checks' => 'Morgonsjekkar',
             ],
             'scheme' => [
@@ -1031,6 +1034,16 @@ return [
             'days_late' => '{n} dagar',
             'empty' => 'Ingen nytilsette, flyttarar eller sluttarar er daterte i denne perioden.',
             'empty_overdue' => 'Ingen steg er forfalne.',
+        ],
+        'lms' => [
+            'col_policy' => 'Retningslinje',
+            'col_version' => 'Versjon',
+            'col_share' => 'Godteke %',
+            'opt_show' => 'Vis',
+            'show_summary' => 'Éi linje per retningslinje',
+            'show_people' => 'Kven som ikkje har godteke',
+            'empty' => 'Det finst ingen retningslinjer enno.',
+            'empty_people' => 'Alle har godteke alle retningslinjer.',
         ],
         'kb' => [
             'published' => 'Publisert',
@@ -1523,6 +1536,14 @@ return [
             'knowledge_kpis' => [
                 'title' => 'Kunnskapssamandrag',
                 'desc' => 'Publiserte artiklar, lesingar i perioden (og kor mange av portallesarar), artiklar skrivne i perioden, forfalne gjennomgangar og artiklar utan eigar. Berre artiklar som lesaren av pakken har lov til å opne, blir talde.',
+            ],
+            'lms_policies' => [
+                'title' => 'Godkjenning av retningslinjer',
+                'desc' => 'Kvar LMS-retningslinje: versjonen som gjeld, og kor mange som har godteke ho, må godta ho på nytt, ikkje har gjort det enno, og er over frist. I dag, ikkje perioden.',
+            ],
+            'lms_policies_people' => [
+                'title' => 'Kven som ikkje har godteke',
+                'desc' => 'Alle som ikkje har godteke versjonen som gjeld av kvar LMS-retningslinje, dei over frist først, med fristen sin. I dag, ikkje perioden.',
             ],
             'knowledge_most_read' => [
                 'title' => 'Mest lesne artiklar',

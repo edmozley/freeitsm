@@ -353,8 +353,8 @@ function mcpTools(): array
         // MCP expansion Wave 3 - LMS. lmsTrainingDueFor() (My Courses' own list) and, for LMS
         // managers only, lmsTeamTrainingDueFor(). Courses belong to no company.
         'training_due' => [
-            'description' => 'Training (LMS courses) due in the next N days or overdue and not yet finished - your own by default; your teams\' only if you manage the LMS. '
-                           . 'Use it for "what training do I have to do", "is anyone in my team behind on training".',
+            'description' => 'Training (LMS courses, and policies to read and accept) due in the next N days or overdue and not yet finished - your own by default; your teams\' only if you manage the LMS. '
+                           . 'Use it for "what training do I have to do", "do I have any policies to accept", "is anyone in my team behind on training".',
             'schema' => ['type' => 'object', 'properties' => [
                 'whose' => ['type' => 'string', 'enum' => ['mine', 'team'], 'description' => 'mine (default) or team (LMS managers only).'],
                 'days'  => ['type' => 'integer', 'description' => 'How far ahead (default 30, max 365). Overdue ones are always included.'],

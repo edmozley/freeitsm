@@ -187,6 +187,7 @@ return [
     ],
     'knowledge' => [
         'overdue' => '<span class="wt-attention-bold">{count}</span> artikel(er) er forfaldne til gennemgang',
+        'policy_overdue' => '<span class="wt-attention-bold">{count}</span> har overskredet fristen for at acceptere en politik',
         'published_week' => 'Udgivet denne uge',
         'up_to_date' => 'Videnbasen er opdateret',
     ],

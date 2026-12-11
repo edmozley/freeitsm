@@ -245,6 +245,7 @@ $translationNamespaces = ['common', 'lms'];
 
                     <p class="help-note"><?php echo t('lms.help.policies_tip_versions'); ?></p>
                     <p class="help-note"><?php echo t('lms.help.policies_tip_record'); ?></p>
+                    <p class="help-note"><?php echo t('lms.help.policies_tip_reach'); ?></p>
                     <p class="help-note warn"><?php echo t('lms.help.policies_warn'); ?></p>
                 </div>
 

@@ -473,6 +473,8 @@ return [
         'packs_area_starters_body' => 'Nowi pracownicy, przeniesienia i odejścia z datą w okresie oraz ilu z nich było gotowych w danym dniu (każdy krok wykonany do pierwszego lub ostatniego dnia); sprawy z okresu według rodzaju, statusu lub szablonu; ich lista z postępem; oraz kroki, które są teraz po terminie. Sprawa należy do okresu, gdy jej data - pierwszy dzień, data przeniesienia lub ostatni dzień - jest w okresie, a nie wtedy, gdy ją otwarto.',
         'packs_area_problems' => 'Zarządzanie problemami',
         'packs_area_problems_body' => 'Comiesięczny przegląd problemów: ile problemów jest otwartych, ile otwarto i zamknięto w okresie, otwarte znane błędy i wiek otwartych problemów; otwarte problemy według statusu lub priorytetu; znane błędy z ich obejściami; problemy otwarte lub zamknięte w okresie; te, które zebrały najwięcej zgłoszeń; oraz otwarte, które wciąż nie mają przyczyny źródłowej po wybranej przez Ciebie liczbie dni. Otwarte, znany błąd i przyczyna źródłowa są brane w stanie z chwili uruchomienia pakietu.',
+        'packs_area_lms' => 'LMS',
+        'packs_area_lms_body' => 'Polityki: dla każdej obowiązująca wersja oraz ile osób ją zaakceptowało, musi zaakceptować ponownie, jeszcze tego nie zrobiło i jest po terminie - albo wszyscy, którzy jej nie zaakceptowali, wraz z terminem. Stan na dziś, nie za okres; te same liczby co na stronie samej polityki.',
         'packs_area_knowledge' => 'Wiedza',
         'packs_area_knowledge_body' => 'Jak baza wiedzy jest używana i utrzymywana: podsumowanie (opublikowane artykuły, odczyty w okresie i ile z nich przez czytelników portalu, napisane artykuły, zaległe przeglądy, artykuły bez właściciela); najczęściej czytane artykuły, z analitykami i czytelnikami portalu liczonymi osobno; artykuły, których nikt nie przeczytał w okresie; zaległe przeglądy i artykuły bez właściciela; co zostało napisane i zmienione, i przez kogo; oraz użycie każdego artykułu w zgłoszeniach wraz z głosami za przydatnością i otwartymi zgłoszeniami nieaktualności. Czytelnik jest liczony raz dziennie dla każdego artykułu. Każdy blok pokazuje tylko artykuły, które może otworzyć osoba czytająca pakiet; każdy można zawęzić do jednej grupy odbiorców.',
         'packs_area_checks' => 'Poranne kontrole',
@@ -777,6 +779,7 @@ return [
                 'assets' => 'Zasoby i Intune',
                 'projects' => 'Projekty',
                 'starters' => 'Nowi i odchodzący pracownicy',
+                'lms' => 'LMS',
                 'checks' => 'Poranne kontrole',
             ],
             'scheme' => [
@@ -1031,6 +1034,16 @@ return [
             'days_late' => 'Dni: {n}',
             'empty' => 'W tym okresie nie ma nowych pracowników, przeniesień ani odejść z datą.',
             'empty_overdue' => 'Żaden krok nie jest po terminie.',
+        ],
+        'lms' => [
+            'col_policy' => 'Polityka',
+            'col_version' => 'Wersja',
+            'col_share' => 'Zaakceptowano %',
+            'opt_show' => 'Pokaż',
+            'show_summary' => 'Jeden wiersz na politykę',
+            'show_people' => 'Kto nie zaakceptował',
+            'empty' => 'Nie ma jeszcze żadnych polityk.',
+            'empty_people' => 'Wszyscy zaakceptowali każdą politykę.',
         ],
         'kb' => [
             'published' => 'Opublikowane',
@@ -1523,6 +1536,14 @@ return [
             'knowledge_kpis' => [
                 'title' => 'Podsumowanie wiedzy',
                 'desc' => 'Opublikowane artykuły, odczyty w okresie (i ile z nich przez czytelników portalu), artykuły napisane w okresie, zaległe przeglądy i artykuły bez właściciela. Liczą się tylko artykuły, które może otworzyć czytelnik pakietu.',
+            ],
+            'lms_policies' => [
+                'title' => 'Akceptacja polityk',
+                'desc' => 'Każda polityka LMS: obowiązująca wersja oraz ile osób ją zaakceptowało, musi zaakceptować ponownie, jeszcze tego nie zrobiło i jest po terminie. Stan na dziś, nie za okres.',
+            ],
+            'lms_policies_people' => [
+                'title' => 'Kto nie zaakceptował',
+                'desc' => 'Wszyscy, którzy nie zaakceptowali obowiązującej wersji każdej polityki LMS, najpierw osoby po terminie, wraz z terminem. Stan na dziś, nie za okres.',
             ],
             'knowledge_most_read' => [
                 'title' => 'Najczęściej czytane artykuły',

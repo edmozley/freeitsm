@@ -473,6 +473,8 @@ return [
         'packs_area_starters_body' => 'Pekerja baharu, yang berpindah dan yang berhenti bertarikh dalam tempoh itu, dan berapa ramai yang sedia pada hari itu (setiap langkah selesai menjelang hari pertama atau terakhir); kes tempoh itu mengikut jenis, status atau templat; senarai kes dengan kemajuannya; dan langkah yang tertunggak sekarang. Satu kes berada dalam tempoh apabila tarikhnya berada di situ - hari pertama, tarikh berpindah atau hari terakhir - bukan apabila ia dibuka.',
         'packs_area_problems' => 'Pengurusan Masalah',
         'packs_area_problems_body' => 'Semakan masalah bulanan: berapa banyak masalah yang terbuka, dibuka dan ditutup dalam tempoh, ralat diketahui yang terbuka dan berapa lama masalah terbuka itu; masalah terbuka mengikut status atau keutamaan; ralat diketahui dengan penyelesaian sementaranya; masalah yang dibuka atau ditutup dalam tempoh; yang mengumpul tiket paling banyak; dan yang terbuka yang masih tiada punca akar selepas bilangan hari yang anda pilih. Terbuka, ralat diketahui dan punca akar diambil seperti keadaannya semasa pek dijalankan.',
+        'packs_area_lms' => 'LMS',
+        'packs_area_lms_body' => 'Dasar: bagi setiap satu, versi yang berkuat kuasa dan berapa ramai yang telah menerimanya, perlu terima semula, belum menerima dan tertunggak - atau semua orang yang belum menerima, dengan tarikh akhir mereka. Hari ini, bukan tempoh; angka yang sama seperti halaman dasar itu sendiri.',
         'packs_area_knowledge' => 'Pengetahuan',
         'packs_area_knowledge_body' => 'Bagaimana pangkalan pengetahuan digunakan dan diselenggara: ringkasan (artikel yang diterbitkan, bacaan dalam tempoh dan berapa banyak oleh pembaca portal, artikel yang ditulis, semakan tertunggak, artikel tanpa pemilik); artikel paling banyak dibaca, dengan penganalisis dan pembaca portal dikira berasingan; artikel yang tidak dibaca sesiapa dalam tempoh; semakan tertunggak dan artikel tanpa pemilik; apa yang ditulis dan diubah, dan oleh siapa; dan penggunaan setiap artikel dalam tiket bersama undian membantu dan laporan lapuk yang masih terbuka. Seorang pembaca dikira sekali sehari bagi setiap artikel. Setiap blok hanya menunjukkan artikel yang boleh dibuka oleh orang yang membaca pek; setiap satu boleh dihadkan kepada satu khalayak.',
         'packs_area_checks' => 'Semakan Pagi',
@@ -777,6 +779,7 @@ return [
                 'assets' => 'Aset dan Intune',
                 'projects' => 'Projek',
                 'starters' => 'Pekerja baharu & berhenti',
+                'lms' => 'LMS',
                 'checks' => 'Semakan Pagi',
             ],
             'scheme' => [
@@ -1031,6 +1034,16 @@ return [
             'days_late' => '{n} hari',
             'empty' => 'Tiada pekerja baharu, pertukaran atau pekerja berhenti yang bertarikh dalam tempoh ini.',
             'empty_overdue' => 'Tiada langkah yang tertunggak.',
+        ],
+        'lms' => [
+            'col_policy' => 'Dasar',
+            'col_version' => 'Versi',
+            'col_share' => '% Diterima',
+            'opt_show' => 'Tunjukkan',
+            'show_summary' => 'Satu baris bagi setiap dasar',
+            'show_people' => 'Siapa yang belum menerima',
+            'empty' => 'Belum ada dasar.',
+            'empty_people' => 'Semua orang telah menerima setiap dasar.',
         ],
         'kb' => [
             'published' => 'Diterbitkan',
@@ -1523,6 +1536,14 @@ return [
             'knowledge_kpis' => [
                 'title' => 'Ringkasan pengetahuan',
                 'desc' => 'Artikel yang diterbitkan, bacaan dalam tempoh (dan berapa banyak oleh pembaca portal), artikel yang ditulis dalam tempoh, semakan tertunggak dan artikel tanpa pemilik. Hanya artikel yang boleh dibuka oleh pembaca pek dikira.',
+            ],
+            'lms_policies' => [
+                'title' => 'Penerimaan dasar',
+                'desc' => 'Setiap dasar LMS: versi yang berkuat kuasa, dan berapa ramai yang telah menerimanya, perlu terima semula, belum menerima dan tertunggak. Hari ini, bukan tempoh.',
+            ],
+            'lms_policies_people' => [
+                'title' => 'Siapa yang belum menerima',
+                'desc' => 'Semua orang yang belum menerima versi berkuat kuasa bagi setiap dasar LMS, yang tertunggak dahulu, dengan tarikh akhir mereka. Hari ini, bukan tempoh.',
             ],
             'knowledge_most_read' => [
                 'title' => 'Artikel paling banyak dibaca',

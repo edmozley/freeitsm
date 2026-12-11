@@ -57,7 +57,11 @@
         if (mine && mine.counts) {
             notice = `<div class="policy-notice is-done" role="status">${esc(T('accepted_on', { version: mine.article_version, when: when(mine.accepted_datetime) }))}</div>`;
         } else if (mine) {
-            notice = `<div class="policy-notice is-again" role="status">${esc(T('changed_since', { old: mine.article_version, version: a.version }))}</div>`;
+            // "What changed?" (stage 2): the difference worked out on the server, put into words
+            // by LMS AI - offered only when it is set up.
+            notice = `<div class="policy-notice is-again" role="status">${esc(T('changed_since', { old: mine.article_version, version: a.version }))}`
+                + (data.ai_ready ? ` <button class="btn btn-secondary policy-what-btn" id="policyWhatBtn">${esc(T('what_changed'))}</button>` : '')
+                + `<div class="policy-what" id="policyWhat" hidden></div></div>`;
         }
         const accept = mine && mine.counts ? '' : `
             <div class="policy-accept">
@@ -78,6 +82,8 @@
                 <div class="policy-body article-content-body">${bodyHtml(a.body)}</div>
                 ${accept}
             </article>`;
+        const what = document.getElementById('policyWhatBtn');
+        if (what) what.addEventListener('click', whatChanged);
         const tick = document.getElementById('policyTick');
         if (tick) {
             const btn = document.getElementById('policyAcceptBtn');
@@ -106,6 +112,27 @@
         } catch (e) {
             err.textContent = e.message;
             err.hidden = false;
+            btn.disabled = false;
+        }
+    }
+
+    /** Asks the server what changed since the version this person accepted; shows it as plain lines. */
+    async function whatChanged() {
+        const btn = document.getElementById('policyWhatBtn'), box = document.getElementById('policyWhat');
+        btn.disabled = true;
+        box.hidden = false;
+        box.textContent = T('what_working');
+        try {
+            const r = await fetch(window.API_BASE + 'policy.php' + AS_FIRST, {
+                method: 'POST', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'what_changed', course_id: window.COURSE_ID }),
+            });
+            const d = await r.json();
+            if (!d.success) throw new Error(d.error || T('failed'));
+            box.textContent = d.summary;   // text, never HTML - the line breaks are kept by CSS
+            btn.hidden = true;
+        } catch (e) {
+            box.textContent = e.message;
             btn.disabled = false;
         }
     }

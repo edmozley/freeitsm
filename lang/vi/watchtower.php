@@ -186,6 +186,7 @@ return [
     ],
     'knowledge' => [
         'overdue' => '<span class="wt-attention-bold">{count}</span> bài viết quá hạn xem xét',
+        'policy_overdue' => '<span class="wt-attention-bold">{count}</span> người quá hạn chấp nhận chính sách',
         'published_week' => 'Xuất bản tuần này',
         'up_to_date' => 'Cơ sở tri thức đã cập nhật',
     ],

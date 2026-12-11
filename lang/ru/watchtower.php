@@ -199,6 +199,7 @@ return [
     ],
     'knowledge' => [
         'overdue' => '<span class="wt-attention-bold">{count}</span> статей с просроченным пересмотром',
+        'policy_overdue' => 'Просрочено принятие политики: <span class="wt-attention-bold">{count}</span>',
         'published_week' => 'Опубликовано на этой неделе',
         'up_to_date' => 'База знаний актуальна',
     ],

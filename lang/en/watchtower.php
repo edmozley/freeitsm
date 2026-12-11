@@ -255,6 +255,7 @@ return [
     // Knowledge card.
     'knowledge' => [
         'overdue'         => '<span class="wt-attention-bold">{count}</span> article(s) overdue for review',
+        'policy_overdue'  => '<span class="wt-attention-bold">{count}</span> overdue accepting a policy',   // Policies-Design stage 2
         'published_week'  => 'Published this week',
         'up_to_date'      => 'Knowledge base up to date',
     ],

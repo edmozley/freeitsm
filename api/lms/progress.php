@@ -57,6 +57,7 @@ $hasUserGroups = lmsUserGroupsAvailable($conn);
  * was that this screen silently stopped listing it.
  */
 $params = [];
+lmsJoinersRecord($conn);   // later joiners' own deadlines (Policies-Design stage 2), throttled
 $reach  = lmsAssignedLearnersSql($conn);
 
 $sql = "SELECT r.learner_type, r.learner_id, r.course_id, r.group_id, r.target_type, r.deadline,

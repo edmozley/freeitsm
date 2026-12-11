@@ -473,6 +473,8 @@ return [
         'packs_area_starters_body' => 'Admissões, transferências e desligamentos com data no período, e quantos estavam prontos no dia (todas as etapas concluídas até o primeiro ou o último dia); os casos do período por tipo, status ou modelo; uma lista deles com o progresso; e as etapas que estão atrasadas agora. Um caso está no período quando a data dele está - o primeiro dia, a data da transferência ou o último dia - e não quando foi aberto.',
         'packs_area_problems' => 'Gerenciamento de problemas',
         'packs_area_problems_body' => 'A revisão mensal de problemas: quantos problemas estão abertos, abertos e fechados no período, os erros conhecidos abertos e a idade dos problemas abertos; os problemas abertos por status ou prioridade; os erros conhecidos com suas soluções de contorno; os problemas abertos ou fechados no período; os que acumularam mais tickets; e os abertos ainda sem causa raiz após um número de dias que você escolhe. Aberto, erro conhecido e causa raiz são considerados como estão quando o pacote é executado.',
+        'packs_area_lms' => 'LMS',
+        'packs_area_lms_body' => 'Políticas: para cada uma, a versão em vigor e quantas pessoas a aceitaram, devem aceitá-la de novo, ainda não aceitaram e estão atrasadas - ou todos que não aceitaram, com o prazo de cada um. Hoje, não o período; os mesmos números da própria página da política.',
         'packs_area_knowledge' => 'Conhecimento',
         'packs_area_knowledge_body' => 'Como a base de conhecimento é usada e mantida: um resumo (artigos publicados, leituras no período e quantas por leitores do portal, artigos escritos, revisões atrasadas, artigos sem responsável); os artigos mais lidos, com analistas e leitores do portal contados à parte; os artigos que ninguém leu no período; revisões atrasadas e artigos sem responsável; o que foi escrito e alterado, e por quem; e o uso de cada artigo em tickets com seus votos de útil e seus relatos de desatualizado em aberto. Um leitor é contado uma vez por dia por artigo. Cada bloco mostra apenas os artigos que a pessoa que lê o pacote pode abrir; cada um pode ser limitado a um público.',
         'packs_area_checks' => 'Verificações matinais',
@@ -777,6 +779,7 @@ return [
                 'assets' => 'Ativos e Intune',
                 'projects' => 'Projetos',
                 'starters' => 'Admissões e desligamentos',
+                'lms' => 'LMS',
                 'checks' => 'Verificações matinais',
             ],
             'scheme' => [
@@ -1031,6 +1034,16 @@ return [
             'days_late' => '{n} dias',
             'empty' => 'Nenhuma admissão, transferência ou desligamento tem data neste período.',
             'empty_overdue' => 'Nenhuma etapa está atrasada.',
+        ],
+        'lms' => [
+            'col_policy' => 'Política',
+            'col_version' => 'Versão',
+            'col_share' => '% aceita',
+            'opt_show' => 'Mostrar',
+            'show_summary' => 'Uma linha por política',
+            'show_people' => 'Quem não aceitou',
+            'empty' => 'Ainda não há políticas.',
+            'empty_people' => 'Todos aceitaram todas as políticas.',
         ],
         'kb' => [
             'published' => 'Publicados',
@@ -1523,6 +1536,14 @@ return [
             'knowledge_kpis' => [
                 'title' => 'Resumo de conhecimento',
                 'desc' => 'Artigos publicados, leituras no período (e quantas por leitores do portal), artigos escritos no período, revisões atrasadas e artigos sem responsável. Só contam os artigos que o leitor do pacote pode abrir.',
+            ],
+            'lms_policies' => [
+                'title' => 'Aceite de políticas',
+                'desc' => 'Cada política do LMS: a versão em vigor e quantas pessoas a aceitaram, devem aceitá-la de novo, ainda não aceitaram e estão atrasadas. Hoje, não o período.',
+            ],
+            'lms_policies_people' => [
+                'title' => 'Quem não aceitou',
+                'desc' => 'Todos que não aceitaram a versão em vigor de cada política do LMS, atrasados primeiro, com o prazo de cada um. Hoje, não o período.',
             ],
             'knowledge_most_read' => [
                 'title' => 'Artigos mais lidos',

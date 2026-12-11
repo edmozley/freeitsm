@@ -72,7 +72,7 @@ $translationNamespaces = ['common', 'self-service', 'lms'];
 
 // The player's own stylesheet, in the HEAD with the portal's own rather than
 // half way down the body.
-$pageHead = '<link rel="stylesheet" href="../assets/css/lms.css?v=12">';
+$pageHead = '<link rel="stylesheet" href="../assets/css/lms.css?v=13">';
 
 $pageStyles = <<<'CSS'
 .cr-bar {
@@ -210,7 +210,7 @@ require_once __DIR__ . '/includes/header.php';
 <script src="../assets/js/lms-native-player.js?v=4"></script>
 <?php elseif ($isPolicy): ?>
 <script src="../assets/js/safe-html.js?v=4"></script>
-<script src="../assets/js/lms-policy-player.js?v=1"></script>
+<script src="../assets/js/lms-policy-player.js?v=2"></script>
 <?php elseif ($launchUrl !== null): ?>
 <script>
 window.SCORM_CONFIG = {

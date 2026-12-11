@@ -4079,6 +4079,11 @@ return [
         'assigned_by_id'        => 'INT NULL',
         'created_datetime'      => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer (#1297)
+        // A rule's text (Policies-Design stage 2): the department name for target_type
+        // 'department'; group_id holds lmsDepartmentKey() of it. NULL otherwise.
+        'target_value'          => 'VARCHAR(150) NULL',
+        // Days a person reached LATER gets, from then; NULL = the assignment's deadline (stage 2).
+        'joiner_days'           => 'INT NULL',
     ],
 
     // The fire-once record for training reminders. See freeitsm.sql — the unique
@@ -4091,6 +4096,16 @@ return [
         'reminder_kind' => 'VARCHAR(10) NOT NULL',
         'fingerprint'   => 'VARCHAR(100) NOT NULL',
         'sent_datetime' => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+
+    // Who an assignment reached and when - a later joiner's own deadline (Policies-Design stage 2).
+    'lms_assignment_reached' => [
+        'id'            => 'INT NOT NULL AUTO_INCREMENT',
+        'assignment_id' => 'INT NOT NULL',
+        'learner_type'  => 'VARCHAR(10) NOT NULL',
+        'learner_id'    => 'INT NOT NULL',
+        'first_reached' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'deadline'      => 'DATETIME NULL',
     ],
 
     // Every acceptance of a policy (Policies-Design) - append-only, never updated or deleted,

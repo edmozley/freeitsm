@@ -7983,6 +7983,13 @@ CREATE TABLE IF NOT EXISTS `lms_course_assignments` (
     `assigned_by_id`        INT NULL,
     `created_datetime`      DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
     `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer (#1297)
+    -- A RULE's text (Policies-Design stage 2): the department name for target_type
+    -- 'department' (group_id then holds lmsDepartmentKey() of it). NULL for every other type.
+    `target_value`          VARCHAR(150) NULL,
+    -- People who are reached LATER (joined the group, moved into the department) get this many
+    -- days from then, rather than a deadline that may already have passed. NULL = off: they
+    -- get the assignment's deadline like everyone else (Policies-Design stage 2).
+    `joiner_days`           INT NULL,
     PRIMARY KEY (`id`),
     -- ⚠️ target_type is IN the key. Without it, learning group 2 and user group 2
     -- collide on the same course and the second assignment is refused as a
@@ -8059,6 +8066,22 @@ CREATE TABLE IF NOT EXISTS `lms_reminders_sent` (
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_lrs_once` (`learner_type`, `learner_id`, `course_id`, `reminder_kind`, `fingerprint`),
     KEY `idx_lrs_sent` (`sent_datetime`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Who an assignment reached, and when (Policies-Design stage 2) - so somebody reached LATER
+-- than the rest gets their own deadline, joiner_days from then (`deadline`; NULL for the
+-- people it reached at first, who keep the assignment's). The first time an assignment is
+-- looked at, everyone it reaches is recorded as there from the start, so an upgrade does not
+-- turn every existing learner into a newcomer. Kept by lmsJoinersRecord().
+CREATE TABLE IF NOT EXISTS `lms_assignment_reached` (
+    `id`             INT NOT NULL AUTO_INCREMENT,
+    `assignment_id`  INT NOT NULL,
+    `learner_type`   VARCHAR(10) NOT NULL,
+    `learner_id`     INT NOT NULL,
+    `first_reached`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `deadline`       DATETIME NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_lar_once` (`assignment_id`, `learner_type`, `learner_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Every time someone accepts a policy (Policies-Design). APPEND-ONLY: never updated, never

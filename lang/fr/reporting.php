@@ -473,6 +473,8 @@ return [
         'packs_area_starters_body' => 'Les arrivants, mutations et partants datés dans la période, et combien étaient prêts le jour J (toutes les étapes terminées au plus tard le premier ou le dernier jour) ; les dossiers de la période par type, statut ou modèle ; leur liste avec leur avancement ; et les étapes actuellement en retard. Un dossier entre dans la période quand sa date en fait partie - premier jour, date de mutation ou dernier jour - et non quand il a été ouvert.',
         'packs_area_problems' => 'Gestion des problèmes',
         'packs_area_problems_body' => 'La revue mensuelle des problèmes : combien de problèmes sont ouverts, ouverts et fermés dans la période, les erreurs connues ouvertes et l\'âge des problèmes ouverts ; les problèmes ouverts par statut ou par priorité ; les erreurs connues avec leurs solutions de contournement ; les problèmes ouverts ou fermés dans la période ; ceux qui ont accumulé le plus de tickets ; et les problèmes ouverts toujours sans cause profonde après un nombre de jours que vous choisissez. Ouvert, erreur connue et cause profonde sont pris tels qu\'ils sont au moment où le pack est exécuté.',
+        'packs_area_lms' => 'LMS',
+        'packs_area_lms_body' => 'Politiques : pour chacune, la version en vigueur et le nombre de personnes qui l\'ont acceptée, doivent l\'accepter à nouveau, ne l\'ont pas encore fait et sont en retard - ou toutes les personnes qui ne l\'ont pas acceptée, avec leur échéance. Aujourd\'hui, pas la période ; les mêmes chiffres que sur la page de la politique.',
         'packs_area_knowledge' => 'Connaissances',
         'packs_area_knowledge_body' => 'Comment la base de connaissances est utilisée et entretenue : un résumé (articles publiés, lectures dans la période et combien par des lecteurs du portail, articles rédigés, révisions en retard, articles sans propriétaire) ; les articles les plus lus, analystes et lecteurs du portail comptés à part ; les articles que personne n\'a lus dans la période ; les révisions en retard et les articles sans propriétaire ; ce qui a été rédigé et modifié, et par qui ; et l\'utilisation de chaque article dans les tickets avec ses votes utiles et ses signalements d\'obsolescence ouverts. Un lecteur est compté une fois par jour et par article. Chaque bloc n\'affiche que les articles que la personne qui lit le pack peut ouvrir ; chacun peut être limité à une audience.',
         'packs_area_checks' => 'Contrôles du matin',
@@ -777,6 +779,7 @@ return [
                 'assets' => 'Actifs et Intune',
                 'projects' => 'Projets',
                 'starters' => 'Arrivants et partants',
+                'lms' => 'LMS',
                 'checks' => 'Contrôles du matin',
             ],
             'scheme' => [
@@ -1031,6 +1034,16 @@ return [
             'days_late' => '{n} jours',
             'empty' => 'Aucun arrivant, mutation ou partant n\'est daté dans cette période.',
             'empty_overdue' => 'Aucune étape n\'est en retard.',
+        ],
+        'lms' => [
+            'col_policy' => 'Politique',
+            'col_version' => 'Version',
+            'col_share' => 'Acceptée %',
+            'opt_show' => 'Afficher',
+            'show_summary' => 'Une ligne par politique',
+            'show_people' => 'Qui n\'a pas accepté',
+            'empty' => 'Il n\'y a encore aucune politique.',
+            'empty_people' => 'Tout le monde a accepté toutes les politiques.',
         ],
         'kb' => [
             'published' => 'Publiés',
@@ -1523,6 +1536,14 @@ return [
             'knowledge_kpis' => [
                 'title' => 'Résumé des connaissances',
                 'desc' => 'Articles publiés, lectures dans la période (et combien par des lecteurs du portail), articles rédigés dans la période, révisions en retard et articles sans propriétaire. Seuls comptent les articles que le lecteur du pack peut ouvrir.',
+            ],
+            'lms_policies' => [
+                'title' => 'Acceptation des politiques',
+                'desc' => 'Chaque politique du LMS : la version en vigueur, et le nombre de personnes qui l\'ont acceptée, doivent l\'accepter à nouveau, ne l\'ont pas encore fait et sont en retard. Aujourd\'hui, pas la période.',
+            ],
+            'lms_policies_people' => [
+                'title' => 'Qui n\'a pas accepté',
+                'desc' => 'Toutes les personnes qui n\'ont pas accepté la version en vigueur de chaque politique du LMS, les retards d\'abord, avec leur échéance. Aujourd\'hui, pas la période.',
             ],
             'knowledge_most_read' => [
                 'title' => 'Articles les plus lus',

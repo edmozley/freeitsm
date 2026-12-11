@@ -1,7 +1,13 @@
 <?php
 /**
- * ಕನ್ನಡ (kn) — Watchtower module strings.
- * Missing keys fall back to lang/en/watchtower.php per-key.
+ * FreeITSM — watchtower strings (kn).
+ *
+ * Keys mirror lang/en/watchtower.php exactly. A key absent here falls back to
+ * English at runtime, so this file may be incomplete without breaking
+ * anything. Check coverage with: php scripts/i18n_audit.php kn
+ *
+ * ⚠️ Placeholders like {name} and %d are substituted at runtime — printf
+ * tokens substitute BY POSITION, so their order must match English.
  */
 
 return [
@@ -28,34 +34,34 @@ return [
     ],
     'mc' => [
         'metric_done' => 'ಮುಗಿದಿದೆ',
+        'not_started' => 'ಇಂದು ಪರಿಶೀಲನೆಗಳು ಪ್ರಾರಂಭವಾಗಿಲ್ಲ',
+        'pending' => '{count} ಪರಿಶೀಲನೆಗಳು ಇನ್ನೂ ಬಾಕಿ ಇವೆ',
         'metric_ok' => 'ಸರಿ',
         'metric_warn' => 'ಎಚ್ಚರಿಕೆ',
         'metric_fail' => 'ವಿಫಲ',
-        'not_started' => 'ಇಂದು ಪರಿಶೀಲನೆಗಳು ಪ್ರಾರಂಭವಾಗಿಲ್ಲ',
-        'pending' => '{count} ಪರಿಶೀಲನೆಗಳು ಇನ್ನೂ ಬಾಕಿ ಇವೆ',
         'failed' => '{count} ಪರಿಶೀಲನೆ(ಗಳು) ವಿಫಲವಾಗಿವೆ',
         'warnings' => 'ಎಚ್ಚರಿಕೆಗಳಿರುವ {count} ಪರಿಶೀಲನೆ(ಗಳು)',
         'all_passing' => 'ಎಲ್ಲಾ ಪರಿಶೀಲನೆಗಳು ಪೂರ್ಣಗೊಂಡಿವೆ ಮತ್ತು ಉತ್ತೀರ್ಣವಾಗಿವೆ',
     ],
     'tickets' => [
         'metric_open' => 'ತೆರೆದಿರುವ',
-        'metric_new' => 'ಹೊಸ',
-        'metric_active' => 'ಸಕ್ರಿಯ',
-        'metric_hold' => 'ತಡೆಹಿಡಿದ',
         'urgent_high' => '<span class="wt-attention-bold">{count}</span> ತುರ್ತು/ಹೆಚ್ಚಿನ ಆದ್ಯತೆಯ ಟಿಕೆಟ್‌ಗಳು',
         'unassigned' => '<span class="wt-attention-bold">{count}</span> ನಿಯೋಜಿಸದ ಟಿಕೆಟ್‌ಗಳು',
         'paused_one' => '<span class="wt-attention-bold">{count}</span> ಟಿಕೆಟ್ {hours} ಗಂಟೆಗೂ ಹೆಚ್ಚು ಕಾಲ ವಿರಾಮಗೊಂಡಿದೆ (SLA ಗಡಿಯಾರ ನಿಂತಿದೆ)',
         'paused_many' => '<span class="wt-attention-bold">{count}</span> ಟಿಕೆಟ್‌ಗಳು {hours} ಗಂಟೆಗೂ ಹೆಚ್ಚು ಕಾಲ ವಿರಾಮಗೊಂಡಿವೆ (SLA ಗಡಿಯಾರ ನಿಂತಿದೆ)',
         'all_clear' => 'ಯಾವುದೇ ತುರ್ತು ಅಂಶಗಳಿಲ್ಲ',
+        'metric_new' => 'ಹೊಸ',
+        'metric_active' => 'ಸಕ್ರಿಯ',
+        'metric_hold' => 'ತಡೆಹಿಡಿದ',
     ],
     'changes' => [
-        'metric_next_7d' => 'ಮುಂದಿನ 7 ದಿನ',
-        'metric_active' => 'ಸಕ್ರಿಯ',
-        'metric_pending' => 'ಬಾಕಿ',
         'awaiting' => '<span class="wt-attention-bold">{count}</span> ಬದಲಾವಣೆ(ಗಳು) ಅನುಮೋದನೆಗಾಗಿ ಕಾಯುತ್ತಿವೆ',
         'in_progress' => '{count} ಬದಲಾವಣೆ(ಗಳು) ಈಗ ಪ್ರಗತಿಯಲ್ಲಿವೆ',
         'scheduled' => 'ಈ ವಾರ {count} ಬದಲಾವಣೆ(ಗಳು) ನಿಗದಿಪಡಿಸಲಾಗಿದೆ',
         'all_clear' => 'ಮುಂಬರುವ ಯಾವುದೇ ಬದಲಾವಣೆಗಳಿಲ್ಲ',
+        'metric_next_7d' => 'ಮುಂದಿನ 7 ದಿನ',
+        'metric_active' => 'ಸಕ್ರಿಯ',
+        'metric_pending' => 'ಬಾಕಿ',
     ],
     'calendar' => [
         'metric_today' => 'ಇಂದು',
@@ -77,6 +83,7 @@ return [
     ],
     'knowledge' => [
         'overdue' => '<span class="wt-attention-bold">{count}</span> ಲೇಖನ(ಗಳು) ಪರಿಶೀಲನೆಗೆ ಬಾಕಿ ಮೀರಿವೆ',
+        'policy_overdue' => '<span class="wt-attention-bold">{count}</span> ನೀತಿ ಒಪ್ಪಿಕೊಳ್ಳುವ ಗಡುವು ಮೀರಿದೆ',
         'published_week' => 'ಈ ವಾರ ಪ್ರಕಟಿಸಲಾಗಿದೆ',
         'up_to_date' => 'ಜ್ಞಾನ ನೆಲೆ ನವೀಕೃತವಾಗಿದೆ',
     ],
@@ -89,11 +96,11 @@ return [
         'all_active' => 'ಎಲ್ಲಾ ಆಸ್ತಿಗಳು ಇತ್ತೀಚೆಗೆ ಸಕ್ರಿಯವಾಗಿವೆ',
     ],
     'tasks' => [
-        'metric_todo' => 'ಮಾಡಬೇಕಾದದ್ದು',
-        'metric_active' => 'ಸಕ್ರಿಯ',
         'overdue' => '<span class="wt-attention-bold">{count}</span> ಬಾಕಿ ಮೀರಿದ ಕಾರ್ಯ(ಗಳು)',
         'due_today' => '<span class="wt-attention-bold">{count}</span> ಇಂದು ಬಾಕಿ',
         'all_clear' => 'ಯಾವುದೇ ಬಾಕಿ ಮೀರಿದ ಕಾರ್ಯಗಳಿಲ್ಲ',
+        'metric_todo' => 'ಮಾಡಬೇಕಾದದ್ದು',
+        'metric_active' => 'ಸಕ್ರಿಯ',
     ],
     'help' => [
         'page_title' => 'ವಾಚ್‌ಟವರ್ ಮಾರ್ಗದರ್ಶಿ',

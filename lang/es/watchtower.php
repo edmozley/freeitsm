@@ -187,6 +187,7 @@ return [
     ],
     'knowledge' => [
         'overdue' => '<span class="wt-attention-bold">{count}</span> artículo(s) con revisión vencida',
+        'policy_overdue' => '<span class="wt-attention-bold">{count}</span> con el plazo vencido para aceptar una política',
         'published_week' => 'Publicados esta semana',
         'up_to_date' => 'Base de conocimiento al día',
     ],

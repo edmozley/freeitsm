@@ -12,6 +12,8 @@
  */
 
 require_once __DIR__ . '/rbac.php';
+require_once __DIR__ . '/tenancy.php';            // tenancyColumnExists(), for the rule targets
+require_once __DIR__ . '/record_locations.php';   // recordLocationReady()
 
 /**
  * WHO IS TAKING A COURSE.
@@ -266,6 +268,29 @@ function lmsAssignmentReachSql(PDO $conn, LmsLearner $learner): array
         $params[] = $learner->id();
     }
 
+    // RULES (Policies-Design stage 2): whoever has the department / company / location now -
+    // live, so somebody who moves picks up the new one's courses and drops the old.
+    // TRAP: lmsAssignedLearnersSql() below must say the same for every rule.
+    if (lmsRulesAvailable($conn)) {
+        if ($learner->isAnalyst()) {
+            $branches[] = "(ca.target_type = 'department' AND EXISTS (
+                                SELECT 1 FROM analysts ra WHERE ra.id = ? AND ra.department IS NOT NULL
+                                   AND LOWER(TRIM(ra.department)) = LOWER(TRIM(ca.target_value))))";
+            $params[] = $learner->id();
+        } else {
+            $branches[] = "(ca.target_type = 'department' AND EXISTS (
+                                SELECT 1 FROM users ru WHERE ru.id = ? AND ru.department IS NOT NULL
+                                   AND LOWER(TRIM(ru.department)) = LOWER(TRIM(ca.target_value))))";
+            $params[] = $learner->id();
+            $branches[] = "(ca.target_type = 'company' AND EXISTS (SELECT 1 FROM users ru WHERE ru.id = ? AND ru.tenant_id = ca.group_id))";
+            $params[] = $learner->id();
+            if (recordLocationReady($conn, 'users')) {
+                $branches[] = "(ca.target_type = 'location' AND EXISTS (SELECT 1 FROM users ru WHERE ru.id = ? AND ru.location_id = ca.group_id))";
+                $params[] = $learner->id();
+            }
+        }
+    }
+
     return ['(' . implode(' OR ', $branches) . ')', $params];
 }
 
@@ -342,21 +367,29 @@ function requireLmsCourseAccessJson(PDO $conn, int $courseId): void {
 function lmsMyCourses(PDO $conn, LmsLearner $learner): array {
     list($reachSql, $reachParams) = lmsAssignmentReachSql($conn, $learner);
 
+    // A later joiner's own deadline (Policies-Design stage 2), where they have one.
+    lmsJoinersRecord($conn);
+    $joiners = lmsJoinersAvailable($conn);
+    $dl = $joiners ? 'COALESCE(ar.deadline, ca.deadline)' : 'ca.deadline';
+    $arJoin = $joiners ? 'LEFT JOIN lms_assignment_reached ar ON ar.assignment_id = ca.id AND ar.learner_type = ? AND ar.learner_id = ?' : '';
+
     $sql = "SELECT c.id, c.title, c.description, c.content_type, c.scorm_version,
-                   MIN(ca.deadline) AS deadline,
+                   MIN($dl) AS deadline,
                    COALESCE(p.status, 'not_started') AS status,
                    p.score_raw, p.score_max, p.last_access, p.completion_datetime,
                    p.bookmark
             FROM lms_course_assignments ca
             JOIN lms_courses c ON ca.course_id = c.id AND c.is_active = 1
             LEFT JOIN lms_progress p ON p.learner_type = ? AND p.learner_id = ? AND p.course_id = c.id
+            $arJoin
             WHERE $reachSql
             GROUP BY c.id, c.title, c.description, c.content_type, c.scorm_version,
                      p.status, p.score_raw, p.score_max, p.last_access, p.completion_datetime,
                      p.bookmark
-            ORDER BY (MIN(ca.deadline) IS NULL), MIN(ca.deadline), c.title";
+            ORDER BY (MIN($dl) IS NULL), MIN($dl), c.title";
     $stmt = $conn->prepare($sql);
-    $stmt->execute(array_merge([$learner->type(), $learner->id()], $reachParams));
+    $stmt->execute(array_merge([$learner->type(), $learner->id()],
+                               $joiners ? [$learner->type(), $learner->id()] : [], $reachParams));
     $rows = $stmt->fetchAll(PDO::FETCH_ASSOC);
 
     lmsAttachLessonProgress($conn, $rows);
@@ -512,13 +545,13 @@ function lmsProgressRowFor(PDO $conn, LmsLearner $learner, int $courseId): array
  * expected to do the course, and leaving them in would generate chasing emails
  * for training they can no longer open.
  */
-function lmsAssignedLearnersSql(PDO $conn): string
+function lmsAssignedLearnersSql(PDO $conn, bool $personal = true): string
 {
     $selects = [];
 
     // An analyst learning group.
     $selects[] = "SELECT 'analyst' AS learner_type, m.analyst_id AS learner_id,
-                         ca.course_id, ca.group_id, ca.target_type, ca.deadline
+                         ca.course_id, ca.group_id, ca.target_type, ca.deadline, ca.id AS assignment_id
                     FROM lms_course_assignments ca
                     JOIN lms_learning_groups g ON g.id = ca.group_id AND g.is_active = 1
                     JOIN lms_learning_group_members m ON m.group_id = g.id
@@ -528,7 +561,7 @@ function lmsAssignedLearnersSql(PDO $conn): string
     // A shared people group — both kinds of member.
     if (lmsUserGroupsAvailable($conn)) {
         $selects[] = "SELECT um.member_type AS learner_type, um.member_id AS learner_id,
-                             ca.course_id, ca.group_id, ca.target_type, ca.deadline
+                             ca.course_id, ca.group_id, ca.target_type, ca.deadline, ca.id AS assignment_id
                         FROM lms_course_assignments ca
                         JOIN knowledge_user_groups ug ON ug.id = ca.group_id AND ug.is_active = 1
                         JOIN knowledge_user_group_members um ON um.group_id = ug.id
@@ -538,7 +571,7 @@ function lmsAssignedLearnersSql(PDO $conn): string
 
     // Every active portal user.
     $selects[] = "SELECT 'user' AS learner_type, u.id AS learner_id,
-                         ca.course_id, ca.group_id, ca.target_type, ca.deadline
+                         ca.course_id, ca.group_id, ca.target_type, ca.deadline, ca.id AS assignment_id
                     FROM lms_course_assignments ca
                     JOIN users u ON u.is_active = 1
                    WHERE ca.target_type = 'all_users'";
@@ -548,18 +581,57 @@ function lmsAssignedLearnersSql(PDO $conn): string
     // survives (so the manager can see it and remove it) but nobody is expected
     // to do the course because of it.
     $selects[] = "SELECT 'analyst' AS learner_type, a.id AS learner_id,
-                         ca.course_id, ca.group_id, ca.target_type, ca.deadline
+                         ca.course_id, ca.group_id, ca.target_type, ca.deadline, ca.id AS assignment_id
                     FROM lms_course_assignments ca
                     JOIN analysts a ON a.id = ca.group_id AND a.is_active = 1
                    WHERE ca.target_type = 'analyst'";
 
     $selects[] = "SELECT 'user' AS learner_type, u.id AS learner_id,
-                         ca.course_id, ca.group_id, ca.target_type, ca.deadline
+                         ca.course_id, ca.group_id, ca.target_type, ca.deadline, ca.id AS assignment_id
                     FROM lms_course_assignments ca
                     JOIN users u ON u.id = ca.group_id AND u.is_active = 1
                    WHERE ca.target_type = 'user'";
 
-    return '(' . implode("\n UNION \n", $selects) . ')';
+    // RULES (Policies-Design stage 2) - the same as lmsAssignmentReachSql() says, person by
+    // person. A department reaches analysts and portal users; a company or a location reaches
+    // portal users (analysts have neither on their record).
+    if (lmsRulesAvailable($conn)) {
+        $selects[] = "SELECT 'analyst' AS learner_type, a.id AS learner_id,
+                             ca.course_id, ca.group_id, ca.target_type, ca.deadline, ca.id AS assignment_id
+                        FROM lms_course_assignments ca
+                        JOIN analysts a ON a.is_active = 1 AND a.department IS NOT NULL
+                                       AND LOWER(TRIM(a.department)) = LOWER(TRIM(ca.target_value))
+                       WHERE ca.target_type = 'department'";
+        $selects[] = "SELECT 'user' AS learner_type, u.id AS learner_id,
+                             ca.course_id, ca.group_id, ca.target_type, ca.deadline, ca.id AS assignment_id
+                        FROM lms_course_assignments ca
+                        JOIN users u ON u.is_active = 1 AND u.department IS NOT NULL
+                                    AND LOWER(TRIM(u.department)) = LOWER(TRIM(ca.target_value))
+                       WHERE ca.target_type = 'department'";
+        $selects[] = "SELECT 'user' AS learner_type, u.id AS learner_id,
+                             ca.course_id, ca.group_id, ca.target_type, ca.deadline, ca.id AS assignment_id
+                        FROM lms_course_assignments ca
+                        JOIN users u ON u.is_active = 1 AND u.tenant_id = ca.group_id
+                       WHERE ca.target_type = 'company'";
+        if (recordLocationReady($conn, 'users')) {
+            $selects[] = "SELECT 'user' AS learner_type, u.id AS learner_id,
+                                 ca.course_id, ca.group_id, ca.target_type, ca.deadline, ca.id AS assignment_id
+                            FROM lms_course_assignments ca
+                            JOIN users u ON u.is_active = 1 AND u.location_id = ca.group_id
+                           WHERE ca.target_type = 'location'";
+        }
+    }
+
+    $union = '(' . implode("\n UNION \n", $selects) . ')';
+    // A LATER joiner's own deadline (Policies-Design stage 2): lms_assignment_reached.deadline
+    // when there is one, the assignment's otherwise. $personal = false gives the bare reach -
+    // lmsJoinersRecord() reads it while writing that table.
+    if (!$personal || !lmsJoinersAvailable($conn)) return $union;
+    return "(SELECT u.learner_type, u.learner_id, u.course_id, u.group_id, u.target_type,
+                    COALESCE(ar.deadline, u.deadline) AS deadline, u.assignment_id
+               FROM $union u
+          LEFT JOIN lms_assignment_reached ar
+                 ON ar.assignment_id = u.assignment_id AND ar.learner_type = u.learner_type AND ar.learner_id = u.learner_id)";
 }
 
 /**
@@ -574,7 +646,142 @@ function lmsAssignedLearnersSql(PDO $conn): string
  * assignment.php needed the same list, which is the moment a copy becomes a
  * future disagreement about what a valid target is.
  */
-const LMS_TARGET_TYPES = ['learning_group', 'user_group', 'all_users', 'analyst', 'user'];
+const LMS_TARGET_TYPES = ['learning_group', 'user_group', 'all_users', 'analyst', 'user', 'department', 'company', 'location'];
+
+/**
+ * Can assignments be RULES yet (Policies-Design stage 2): by department (analysts and portal
+ * users, target_value = the name), company (portal users, group_id = tenants.id) or location
+ * (portal users, group_id = asset_locations.id)? Not before Database Verification adds
+ * lms_course_assignments.target_value - until then the reach queries leave the branches out.
+ */
+function lmsRulesAvailable(PDO $conn): bool
+{
+    return tenancyColumnExists($conn, 'lms_course_assignments', 'target_value');
+}
+
+/**
+ * The target of an assignment as a create or edit request gives it: [target_type, group_id,
+ * target_value]. Fills in what the caller does not decide: everyone on the portal is always
+ * group 0, and a department's group_id is lmsDepartmentKey() of its name (target_value). Shared
+ * by assignments.php (create) and assignment.php (edit) so they cannot disagree.
+ *
+ * @param array $input  the request body
+ * @param ?array $row   the assignment being edited - a field the request leaves out keeps its value
+ */
+function lmsReadAssignmentTarget(array $input, ?array $row = null): array
+{
+    $type  = array_key_exists('target_type', $input) ? (string)$input['target_type'] : (string)($row['target_type'] ?? 'learning_group');
+    $group = array_key_exists('group_id', $input) ? (int)$input['group_id'] : (int)($row['group_id'] ?? 0);
+    $value = array_key_exists('target_value', $input) ? trim(preg_replace('/\s+/u', ' ', (string)$input['target_value'])) : (string)($row['target_value'] ?? '');
+    if ($type === 'all_users') $group = 0;
+    if ($type === 'department') $group = $value !== '' ? lmsDepartmentKey($value) : 0;
+    else $value = '';
+    return [$type, $group, mb_substr($value, 0, 150)];
+}
+
+/**
+ * "People who join later get N days" from a create or edit request: a whole number of days
+ * (1-365), or null for off. A field the request leaves out keeps the assignment's value.
+ */
+function lmsReadJoinerDays(array $input, ?array $row = null): ?int
+{
+    if (!array_key_exists('joiner_days', $input)) return isset($row['joiner_days']) ? (int)$row['joiner_days'] : null;
+    $v = $input['joiner_days'];
+    if ($v === null || $v === '' || !is_numeric($v) || (int)$v < 1) return null;
+    return min(365, (int)$v);
+}
+
+/** Can a later joiner have their own deadline yet - lms_assignment_reached and joiner_days there? */
+function lmsJoinersAvailable(PDO $conn): bool
+{
+    return tenancyColumnExists($conn, 'lms_assignment_reached', 'deadline')
+        && tenancyColumnExists($conn, 'lms_course_assignments', 'joiner_days');
+}
+
+/**
+ * Records who each assignment reaches, so that somebody reached LATER - added to the group, moved
+ * into the department - gets their own deadline, joiner_days from then, instead of one that may
+ * already have passed (Policies-Design stage 2).
+ *
+ *   - The first time an assignment is looked at, everyone it reaches is recorded as there from
+ *     the start (no deadline of their own). TRAP: without this seeding, an upgrade would make
+ *     every existing learner a "newcomer" with a fresh deadline.
+ *   - After that, anyone new is recorded with deadline = the later of the assignment's deadline
+ *     and today + joiner_days - only when the assignment has both; otherwise just recorded.
+ *
+ * Cheap enough to call from the pages that show deadlines, but throttled: all assignments at
+ * most every 5 minutes. With $assignmentId it does that one now (saving an assignment, a
+ * policy's page), unthrottled. Never throws - a failure here must not stop a page.
+ *
+ * @param ?int $assignmentId  one assignment, or null for all
+ * @param ?int $courseId      every assignment of one course (the policy page), unthrottled
+ */
+function lmsJoinersRecord(PDO $conn, ?int $assignmentId = null, ?int $courseId = null): void
+{
+    try {
+        if (!lmsJoinersAvailable($conn)) return;
+        if ($assignmentId === null && $courseId === null) {
+            static $ran = false;
+            if ($ran) return;
+            $ran = true;
+            $last = $conn->query("SELECT setting_value FROM system_settings WHERE setting_key = 'lms_joiners_last_run'")->fetchColumn();
+            if ($last && (time() - (int)$last) < 300) return;
+            $conn->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES ('lms_joiners_last_run', ?)
+                            ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)")->execute([(string)time()]);
+        }
+        $where = $assignmentId !== null ? 'WHERE id = ' . (int)$assignmentId : ($courseId !== null ? 'WHERE course_id = ' . (int)$courseId : '');
+        $reach = lmsAssignedLearnersSql($conn, false);
+        $seen = $conn->prepare("SELECT COUNT(*) FROM lms_assignment_reached WHERE assignment_id = ?");
+        foreach ($conn->query("SELECT id, deadline, joiner_days FROM lms_course_assignments $where")->fetchAll(PDO::FETCH_ASSOC) as $a) {
+            $id = (int)$a['id'];
+            $seen->execute([$id]);
+            $first = !(int)$seen->fetchColumn();
+            // A joiner's own deadline: never earlier than the assignment's own.
+            $own = (!$first && $a['joiner_days'] !== null && $a['deadline'] !== null)
+                ? max(substr((string)$a['deadline'], 0, 10), date('Y-m-d', strtotime('+' . max(1, (int)$a['joiner_days']) . ' days'))) . ' 00:00:00'
+                : null;
+            $conn->prepare("INSERT IGNORE INTO lms_assignment_reached (assignment_id, learner_type, learner_id, first_reached, deadline)
+                            SELECT DISTINCT ?, r.learner_type, r.learner_id, UTC_TIMESTAMP(), ?
+                              FROM $reach r WHERE r.assignment_id = ?")
+                 ->execute([$id, $own, $id]);
+        }
+    } catch (Throwable $e) {
+        error_log('lmsJoinersRecord: ' . $e->getMessage());
+    }
+}
+
+/**
+ * Forget who an assignment reached - when its target changes, the people it reaches now are
+ * not "joiners" of the old one. The next lmsJoinersRecord() seeds it afresh.
+ */
+function lmsJoinersForget(PDO $conn, int $assignmentId): void
+{
+    try {
+        if (lmsJoinersAvailable($conn)) $conn->prepare("DELETE FROM lms_assignment_reached WHERE assignment_id = ?")->execute([$assignmentId]);
+    } catch (Throwable $e) {
+        error_log('lmsJoinersForget: ' . $e->getMessage());
+    }
+}
+
+/** A department name for matching: spaces collapsed, trimmed and lower case - as Report Pack sharing matches. */
+function lmsNormDept($s): string
+{
+    return mb_strtolower(trim(preg_replace('/\s+/u', ' ', (string)$s)));
+}
+
+/**
+ * The group_id a department rule is stored under: a stable positive number from the
+ * normalised name.
+ *
+ * TRAP: it is there for the unique key (course_id, target_type, group_id) - with 0 for every
+ * department, a course could be given to one department only. It is an identity, never looked
+ * up: matching is always on target_value.
+ */
+function lmsDepartmentKey(string $department): int
+{
+    $k = crc32(lmsNormDept($department)) & 0x7fffffff;
+    return $k > 0 ? $k : 1;
+}
 
 /**
  * Is this target real? Returns a human-readable problem, or null if it is fine.
@@ -587,9 +794,27 @@ const LMS_TARGET_TYPES = ['learning_group', 'user_group', 'all_users', 'analyst'
  * @param string $targetType  one of LMS_TARGET_TYPES - 'learning_group', 'user_group', 'all_users', 'analyst', 'user'
  * @param int $groupId  the target's id, whose meaning depends on $targetType (ignored for 'all_users')
  */
-function lmsAssignmentTargetProblem(PDO $conn, string $targetType, int $groupId): ?string
+function lmsAssignmentTargetProblem(PDO $conn, string $targetType, int $groupId, string $value = ''): ?string
 {
     if ($targetType === 'all_users') return null;
+
+    // Rules (Policies-Design stage 2)
+    if (in_array($targetType, ['department', 'company', 'location'], true) && !lmsRulesAvailable($conn)) {
+        return 'Run Database Verification first - assigning by department, company or location needs it';
+    }
+    if ($targetType === 'department') {
+        return lmsNormDept($value) !== '' && $groupId === lmsDepartmentKey($value) ? null : 'That department was not found';
+    }
+    if ($targetType === 'company') {
+        $st = $conn->prepare("SELECT 1 FROM tenants WHERE id = ?");
+        $st->execute([$groupId]);
+        return $st->fetchColumn() ? null : 'That company was not found';
+    }
+    if ($targetType === 'location') {
+        $st = $conn->prepare("SELECT 1 FROM asset_locations WHERE id = ?");
+        $st->execute([$groupId]);
+        return $st->fetchColumn() ? null : 'That location was not found';
+    }
 
     if ($targetType === 'learning_group') {
         $st = $conn->prepare("SELECT 1 FROM lms_learning_groups WHERE id = ? AND is_active = 1");

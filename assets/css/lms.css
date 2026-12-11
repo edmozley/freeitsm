@@ -863,3 +863,6 @@ body:has(> .lms-container) {
 .policy-state.overdue     { background: var(--danger-bg, #fee2e2); color: var(--danger-text, #b91c1c); }
 .policy-warn { background: var(--warning-bg, #fef3c7); color: var(--warning-text, #92400e); border: 1px solid var(--warning-border, #f0d9a8); border-radius: var(--radius-md, 6px); padding: 10px 14px; margin-bottom: 16px; }
 @media (max-width: 600px) { .policy-doc { padding: 18px 16px; } }
+/* "What changed?" (Policies-Design stage 2) */
+.policy-what-btn { margin-left: 8px; padding: 3px 10px; font-size: var(--font-size-sm, 12px); }
+.policy-what { margin-top: 10px; white-space: pre-line; color: var(--text, #333); }

@@ -199,6 +199,7 @@ return [
     ],
     'knowledge' => [
         'overdue' => '<span class="wt-attention-bold">{count}</span> लेख समीक्षा के लिए अतिदेय',
+        'policy_overdue' => '<span class="wt-attention-bold">{count}</span> पॉलिसी स्वीकार करने में अतिदेय',
         'published_week' => 'इस सप्ताह प्रकाशित',
         'up_to_date' => 'ज्ञान आधार अद्यतन है',
     ],

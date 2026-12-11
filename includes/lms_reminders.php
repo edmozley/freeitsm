@@ -48,6 +48,9 @@ const LMS_REM_CHASE         = 'lms_reminder_chase_overdue';     // '0' | '1'   d
 const LMS_REM_CHASE_EVERY   = 'lms_reminder_chase_every_days';  // int         default '7'
 const LMS_REM_OPPORTUNISTIC = 'lms_reminders_opportunistic';    // '0' | '1'   default '1'
 const LMS_REM_LAST_RUN      = 'lms_reminders_last_run';         // internal; UTC 'Y-m-d H:i:s'
+// Policies-Design stage 2: tell a person's MANAGER once they are this many days overdue.
+const LMS_REM_MANAGER       = 'lms_reminder_manager';           // '0' | '1'   default '0'
+const LMS_REM_MANAGER_DAYS  = 'lms_reminder_manager_days';      // int         default '7'
 
 /** How long between opportunistic runs. A page load must not be a mail merge. */
 const LMS_REM_OPPORTUNISTIC_MIN_SECONDS = 3600;
@@ -71,6 +74,8 @@ function lmsReminderSettings(PDO $conn): array
         LMS_REM_CHASE_EVERY   => '7',
         LMS_REM_OPPORTUNISTIC => '1',
         LMS_REM_LAST_RUN      => '',
+        LMS_REM_MANAGER       => '0',
+        LMS_REM_MANAGER_DAYS  => '7',
     ];
 
     try {
@@ -151,6 +156,7 @@ function lmsRemindersDue(PDO $conn, array $settings): array
 
     if (!$daysBefore && !$chase) return [];
 
+    lmsJoinersRecord($conn);   // later joiners' own deadlines first (Policies-Design stage 2)
     $reach = lmsAssignedLearnersSql($conn);
 
     // Status comes from lms_progress; a learner with no row has not started.
@@ -430,11 +436,111 @@ function lmsRemindersRun(PDO $conn, bool $dryRun = false): array
         }
     }
 
+    // Managers (Policies-Design stage 2) - after the learners' own reminders, same switch.
+    if ($settings[LMS_REM_MANAGER] === '1') {
+        foreach (lmsManagerNoticesDue($conn, max(1, (int)$settings[LMS_REM_MANAGER_DAYS])) as $n) {
+            if ($n['already_sent']) { $result['skipped']++; continue; }
+            $result['would']++;
+            if ($dryRun) continue;
+            if ($result['sent'] >= LMS_REM_MAX_PER_RUN) { $result['capped'] = true; break; }
+            $claim = $conn->prepare("INSERT IGNORE INTO lms_reminders_sent (learner_type, learner_id, course_id, reminder_kind, fingerprint, sent_datetime)
+                                     VALUES ('manager', ?, ?, 'manager', ?, UTC_TIMESTAMP())");
+            $claim->execute([$n['manager_id'], $n['course_id'], $n['fingerprint']]);
+            if ($claim->rowCount() === 0) { $result['skipped']++; continue; }
+            $msg = lmsManagerNoticeMessage($n);
+            $ok = false;
+            try { $ok = ssSendSystemEmail($conn, $n['email'], $msg['subject'], $msg['body'], 'training'); } catch (Throwable) { $ok = false; }
+            if ($ok) { $result['sent']++; continue; }
+            $result['failed']++;
+            // Give the claim back, as for a learner's reminder: failed is not sent.
+            $conn->prepare("DELETE FROM lms_reminders_sent WHERE learner_type = 'manager' AND learner_id = ? AND course_id = ?
+                              AND reminder_kind = 'manager' AND fingerprint = ?")
+                 ->execute([$n['manager_id'], $n['course_id'], $n['fingerprint']]);
+        }
+    }
+
     if (!$dryRun) {
         lmsReminderSaveSetting($conn, LMS_REM_LAST_RUN, gmdate('Y-m-d H:i:s'));
     }
 
     return $result;
+}
+
+/**
+ * Who should tell a MANAGER about their people's overdue training (Policies-Design stage 2):
+ * one notice per manager per course, listing everyone in their team at least $days days past
+ * their deadline and not finished. Off unless LMS -> Settings -> Reminders says so.
+ *
+ * The manager is the portal user named as the learner's manager (users.manager_id). An analyst
+ * has no manager on their own record, so theirs is the manager of the portal user with the same
+ * email - a staff member is usually both. Nobody's manager found = no notice for them.
+ *
+ * Sent once per distinct list: the fingerprint is the list itself, so a notice goes again when
+ * somebody new falls overdue, never on every run.
+ *
+ * @return list<array{manager_id:int, email:string, manager_name:string, course_id:int, course_title:string, people:list<array{name:string, due:string}>, fingerprint:string, already_sent:bool}>
+ */
+function lmsManagerNoticesDue(PDO $conn, int $days): array
+{
+    $reach = lmsAssignedLearnersSql($conn);
+    $cut = date('Y-m-d', strtotime('-' . $days . ' days'));
+    $st = $conn->prepare("SELECT r.learner_type, r.learner_id, r.course_id, MIN(r.deadline) AS deadline, c.title AS course_title
+                            FROM $reach r
+                            JOIN lms_courses c ON c.id = r.course_id AND c.is_active = 1
+                       LEFT JOIN lms_progress p ON p.learner_type = r.learner_type AND p.learner_id = r.learner_id AND p.course_id = r.course_id
+                           WHERE r.deadline IS NOT NULL AND COALESCE(p.status, 'not_started') NOT IN ('completed', 'passed')
+                        GROUP BY r.learner_type, r.learner_id, r.course_id, c.title
+                          HAVING SUBSTRING(MIN(r.deadline), 1, 10) <= ?");
+    $st->execute([$cut]);
+    $userMgr = $conn->prepare("SELECT u.manager_id, COALESCE(NULLIF(u.display_name, ''), u.email, u.username) AS name FROM users u WHERE u.id = ?");
+    $analystMgr = $conn->prepare("SELECT u.manager_id, a.full_name AS name FROM analysts a
+                                    LEFT JOIN users u ON a.email IS NOT NULL AND a.email <> '' AND LOWER(u.email) = LOWER(a.email) AND u.is_active = 1
+                                   WHERE a.id = ? LIMIT 1");
+    $mgrRow = $conn->prepare("SELECT id, email, COALESCE(NULLIF(display_name, ''), email, username) AS name FROM users WHERE id = ? AND is_active = 1");
+    $groups = [];
+    foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        $q = $r['learner_type'] === 'user' ? $userMgr : $analystMgr;
+        $q->execute([(int)$r['learner_id']]);
+        $who = $q->fetch(PDO::FETCH_ASSOC);
+        if (!$who || empty($who['manager_id'])) continue;
+        $k = (int)$who['manager_id'] . ':' . (int)$r['course_id'];
+        $groups[$k]['manager_id'] = (int)$who['manager_id'];
+        $groups[$k]['course_id'] = (int)$r['course_id'];
+        $groups[$k]['course_title'] = (string)$r['course_title'];
+        $groups[$k]['people'][$r['learner_type'] . ':' . $r['learner_id']] = ['name' => (string)$who['name'], 'due' => substr((string)$r['deadline'], 0, 10)];
+    }
+    $sent = $conn->prepare("SELECT 1 FROM lms_reminders_sent WHERE learner_type = 'manager' AND learner_id = ? AND course_id = ? AND reminder_kind = 'manager' AND fingerprint = ?");
+    $out = [];
+    foreach ($groups as $g) {
+        $mgrRow->execute([$g['manager_id']]);
+        $m = $mgrRow->fetch(PDO::FETCH_ASSOC);
+        if (!$m || trim((string)$m['email']) === '') continue;   // a manager with nowhere to write to
+        $keys = array_keys($g['people']);
+        sort($keys);
+        $fp = 'mgr:' . substr(md5(implode(',', $keys)), 0, 20);
+        $sent->execute([$g['manager_id'], $g['course_id'], $fp]);
+        $out[] = $g + ['email' => (string)$m['email'], 'manager_name' => (string)$m['name'], 'people' => array_values($g['people']),
+                       'fingerprint' => $fp, 'already_sent' => (bool)$sent->fetchColumn()];
+    }
+    return $out;
+}
+
+/** The manager's email: who in their team is overdue on which course. */
+function lmsManagerNoticeMessage(array $n): array
+{
+    $course = (string)$n['course_title'];
+    $rows = '';
+    foreach ($n['people'] as $p) {
+        $rows .= '<li>' . htmlspecialchars($p['name'], ENT_QUOTES) . ' - ' . htmlspecialchars(fmt_naive_date_for_email($p['due']), ENT_QUOTES) . '</li>';
+    }
+    $name = trim((string)$n['manager_name']);
+    $body = '<div style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #333; line-height: 1.6;">'
+          . '<p>' . ($name !== '' ? 'Hello ' . htmlspecialchars($name, ENT_QUOTES) . ',' : 'Hello,') . '</p>'
+          . '<p>These people in your team have not yet completed <strong>' . htmlspecialchars($course, ENT_QUOTES) . '</strong>, and its deadline has passed:</p>'
+          . '<ul>' . $rows . '</ul>'
+          . '<p>They have been reminded themselves. You are told because you are named as their manager.</p>'
+          . '</div>';
+    return ['subject' => 'Overdue in your team: ' . $course, 'body' => $body];
 }
 
 /**

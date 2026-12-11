@@ -199,6 +199,7 @@ return [
     ],
     'knowledge' => [
         'overdue' => '<span class="wt-attention-bold">{count}</span>টি নিবন্ধের পর্যালোচনার সময় পেরিয়ে গেছে',
+        'policy_overdue' => '<span class="wt-attention-bold">{count}</span> জন পলিসি গ্রহণে বিলম্বিত',
         'published_week' => 'এই সপ্তাহে প্রকাশিত',
         'up_to_date' => 'নলেজ বেস হালনাগাদ আছে',
     ],

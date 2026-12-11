@@ -187,6 +187,7 @@ return [
     ],
     'knowledge' => [
         'overdue' => '<span class="wt-attention-bold">{count}</span> Artikel zur Überprüfung überfällig',
+        'policy_overdue' => '<span class="wt-attention-bold">{count}</span> mit der Akzeptanz einer Richtlinie überfällig',
         'published_week' => 'Diese Woche veröffentlicht',
         'up_to_date' => 'Wissensdatenbank auf dem neuesten Stand',
     ],

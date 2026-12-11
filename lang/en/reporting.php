@@ -527,6 +527,8 @@ return [
         'packs_area_problems'      => 'Problem Management',
         'packs_area_problems_body' => 'The monthly problem review: how many problems are open, opened and closed in the period, the open known errors and how old the open problems are; the open problems by status or priority; the known errors with their workarounds; the problems opened or closed in the period; the ones that collected the most tickets; and the open ones still without a root cause after a number of days you choose. Open, known error and root cause are as they are when the pack is run.',
         // GH #470
+        'packs_area_lms'            => 'LMS',
+        'packs_area_lms_body'       => 'Policies: for each, the version in force and how many people have accepted it, must accept it again, have not yet and are overdue - or everyone who has not accepted, with their deadline. Today, not the period; the same figures as the policy\'s own page.',
         'packs_area_knowledge'      => 'Knowledge',
         'packs_area_knowledge_body' => 'How the knowledge base is used and kept: a summary (published articles, reads in the period and how many by portal readers, articles written, overdue reviews, articles with no owner); the most read articles, analysts and portal readers counted apart; the articles nobody read in the period; overdue reviews and articles with no owner; what was written and changed, and by whom; and each article\'s use in tickets with its helpful votes and open outdated reports. A reader is counted once a day per article. Every block shows only articles the person reading the pack may open; each can be narrowed to one audience.',
         'packs_area_checks'        => 'Morning Checks',
@@ -852,6 +854,7 @@ return [
                 'assets'   => 'Assets and Intune',
                 'projects' => 'Projects',
                 'starters' => 'Starters & leavers',
+                'lms'      => 'LMS',                  // Policies-Design stage 2
                 'checks'   => 'Morning Checks',
             ],
             'scheme' => [
@@ -1127,6 +1130,18 @@ return [
         ],
         // Morning Checks blocks (5.11.0) - includes/report_packs/blocks_checks.php.
         // Knowledge blocks (GH #470) - includes/report_packs/blocks_knowledge.php.
+        // LMS policy blocks (Policies-Design stage 2)
+        'lms' => [
+            'col_policy'    => 'Policy',
+            'col_version'   => 'Version',
+            'col_share'     => 'Accepted %',
+            'opt_show'      => 'Show',
+            'show_summary'  => 'One line per policy',
+            'show_people'   => 'Who has not accepted',
+            'empty'         => 'There are no policies yet.',
+            'empty_people'  => 'Everybody has accepted every policy.',
+        ],
+
         'kb' => [
             'published'         => 'Published',
             'reads'             => 'Reads',
@@ -1482,6 +1497,8 @@ return [
             'starters_list'       => ['title' => 'Starters & leavers list',    'desc' => 'The cases dated in the period - person, kind, date, progress of their steps, status and owner.'],
             // GH #470
             'knowledge_kpis'         => ['title' => 'Knowledge summary',        'desc' => 'Published articles, reads in the period (and how many by portal readers), articles written in the period, overdue reviews and articles with no owner. Only articles the reader of the pack may open count.'],
+            'lms_policies'           => ['title' => 'Policy acceptance',        'desc' => 'Each LMS policy: the version in force, and how many people have accepted it, must accept it again, have not yet, and are overdue. Today, not the period.'],
+            'lms_policies_people'    => ['title' => 'Who has not accepted',     'desc' => 'Everyone who has not accepted the version in force of each LMS policy, overdue first, with their deadline. Today, not the period.'],
             'knowledge_most_read'    => ['title' => 'Most read articles',       'desc' => 'The articles read most in the period, with analysts and portal readers counted apart. A reader counts once a day per article.'],
             'knowledge_unread'       => ['title' => 'Articles nobody read',     'desc' => 'Published articles not read in the period - candidates for archiving or merging - with when each was last read, changed, and who owns it.'],
             'knowledge_upkeep'       => ['title' => 'Overdue reviews and no owner', 'desc' => 'Articles whose review date has passed, or that have no owner - or both.'],

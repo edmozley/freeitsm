@@ -199,6 +199,7 @@ return [
     ],
     'knowledge' => [
         'overdue' => '<span class="wt-attention-bold">{count}</span> artikel(en) over de revisietermijn heen',
+        'policy_overdue' => '<span class="wt-attention-bold">{count}</span> te laat met het accepteren van beleid',
         'published_week' => 'Deze week gepubliceerd',
         'up_to_date' => 'Kennisbank is up-to-date',
     ],

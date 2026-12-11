@@ -199,6 +199,7 @@ return [
     ],
     'knowledge' => [
         'overdue' => '<span class="wt-attention-bold">{count}</span> artykułów zaległych do przeglądu',
+        'policy_overdue' => 'Po terminie akceptacji polityki: <span class="wt-attention-bold">{count}</span>',
         'published_week' => 'Opublikowane w tym tygodniu',
         'up_to_date' => 'Baza wiedzy aktualna',
     ],

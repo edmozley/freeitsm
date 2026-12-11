@@ -473,6 +473,8 @@ return [
         'packs_area_starters_body' => 'Eintritte, Wechsel und Austritte, die in den Zeitraum fallen, und wie viele am Tag bereit waren (jeder Schritt bis zum ersten bzw. letzten Tag erledigt); die Fälle des Zeitraums nach Art, Status oder Vorlage; eine Liste mit ihrem Fortschritt; und die Schritte, die jetzt überfällig sind. Ein Fall liegt im Zeitraum, wenn sein Datum - erster Tag, Wechseldatum oder letzter Tag - darin liegt, nicht wenn er angelegt wurde.',
         'packs_area_problems' => 'Problemmanagement',
         'packs_area_problems_body' => 'Die monatliche Problemprüfung: wie viele Probleme offen sind, im Zeitraum eröffnet und geschlossen wurden, die offenen bekannten Fehler und wie alt die offenen Probleme sind; die offenen Probleme nach Status oder Priorität; die bekannten Fehler mit ihren Workarounds; die im Zeitraum eröffneten oder geschlossenen Probleme; diejenigen, die die meisten Tickets gesammelt haben; und die offenen, die nach einer von Ihnen gewählten Anzahl Tage noch keine Ursache haben. Offen, bekannter Fehler und Ursache gelten so, wie sie beim Ausführen des Pakets sind.',
+        'packs_area_lms' => 'LMS',
+        'packs_area_lms_body' => 'Richtlinien: für jede die gültige Version und wie viele Personen sie akzeptiert haben, sie erneut akzeptieren müssen, es noch nicht getan haben und überfällig sind - oder alle, die nicht akzeptiert haben, mit ihrer Frist. Stand heute, nicht der Zeitraum; dieselben Zahlen wie auf der Seite der Richtlinie selbst.',
         'packs_area_knowledge' => 'Wissen',
         'packs_area_knowledge_body' => 'Wie die Wissensdatenbank genutzt und gepflegt wird: eine Übersicht (veröffentlichte Artikel, Aufrufe im Zeitraum und wie viele davon durch Portalleser, geschriebene Artikel, überfällige Prüfungen, Artikel ohne Eigentümer); die meistgelesenen Artikel, Agenten und Portalleser getrennt gezählt; die Artikel, die im Zeitraum niemand gelesen hat; überfällige Prüfungen und Artikel ohne Eigentümer; was geschrieben und geändert wurde, und von wem; und die Nutzung jedes Artikels in Tickets mit seinen Hilfreich-Stimmen und offenen Meldungen als veraltet. Ein Leser zählt einmal pro Tag und Artikel. Jeder Block zeigt nur Artikel, die die Person, die das Paket liest, öffnen darf; jeder lässt sich auf eine Zielgruppe eingrenzen.',
         'packs_area_checks' => 'Morgendliche Prüfungen',
@@ -777,6 +779,7 @@ return [
                 'assets' => 'Assets und Intune',
                 'projects' => 'Projekte',
                 'starters' => 'Eintritte & Austritte',
+                'lms' => 'LMS',
                 'checks' => 'Morgendliche Prüfungen',
             ],
             'scheme' => [
@@ -1031,6 +1034,16 @@ return [
             'days_late' => '{n} Tage',
             'empty' => 'In diesem Zeitraum liegen keine Eintritte, Wechsel oder Austritte.',
             'empty_overdue' => 'Keine Schritte sind überfällig.',
+        ],
+        'lms' => [
+            'col_policy' => 'Richtlinie',
+            'col_version' => 'Version',
+            'col_share' => 'Akzeptiert %',
+            'opt_show' => 'Anzeigen',
+            'show_summary' => 'Eine Zeile pro Richtlinie',
+            'show_people' => 'Wer nicht akzeptiert hat',
+            'empty' => 'Es gibt noch keine Richtlinien.',
+            'empty_people' => 'Alle haben jede Richtlinie akzeptiert.',
         ],
         'kb' => [
             'published' => 'Veröffentlicht',
@@ -1523,6 +1536,14 @@ return [
             'knowledge_kpis' => [
                 'title' => 'Wissensübersicht',
                 'desc' => 'Veröffentlichte Artikel, Aufrufe im Zeitraum (und wie viele davon durch Portalleser), im Zeitraum geschriebene Artikel, überfällige Prüfungen und Artikel ohne Eigentümer. Es zählen nur Artikel, die der Leser des Pakets öffnen darf.',
+            ],
+            'lms_policies' => [
+                'title' => 'Akzeptanz der Richtlinien',
+                'desc' => 'Jede LMS-Richtlinie: die gültige Version und wie viele Personen sie akzeptiert haben, sie erneut akzeptieren müssen, es noch nicht getan haben und überfällig sind. Stand heute, nicht der Zeitraum.',
+            ],
+            'lms_policies_people' => [
+                'title' => 'Wer nicht akzeptiert hat',
+                'desc' => 'Alle, die die gültige Version einer LMS-Richtlinie nicht akzeptiert haben, Überfällige zuerst, mit ihrer Frist. Stand heute, nicht der Zeitraum.',
             ],
             'knowledge_most_read' => [
                 'title' => 'Meistgelesene Artikel',

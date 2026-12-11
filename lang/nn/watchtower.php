@@ -199,6 +199,7 @@ return [
     ],
     'knowledge' => [
         'overdue' => '<span class="wt-attention-bold">{count}</span> artiklar er forfalne til gjennomgang',
+        'policy_overdue' => '<span class="wt-attention-bold">{count}</span> over frist med å godta ei retningslinje',
         'published_week' => 'Publisert denne veka',
         'up_to_date' => 'Kunnskapsbasen er oppdatert',
     ],

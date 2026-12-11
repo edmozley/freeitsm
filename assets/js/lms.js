@@ -493,7 +493,9 @@ const LMS = (() => {
             Object.keys(byKind).map(kind =>
                 `<optgroup label="${esc(kind)}">` +
                 byKind[kind].map(t =>
-                    `<option value="${esc(t.type)}:${t.id}">${esc(t.name)} (${t.member_count})</option>`
+                    // A department rule carries its NAME (the match is on the name; its id is only
+                    // a key) - "department:Finance". Every other target is "type:id".
+                    `<option value="${esc(t.type === 'department' ? 'department:' + t.value : t.type + ':' + t.id)}">${esc(t.name)} (${t.member_count})</option>`
                 ).join('') +
                 `</optgroup>`
             ).join('') +
@@ -527,7 +529,8 @@ const LMS = (() => {
                 chosen.textContent = window.t('lms.assign_modal.person_chosen', { name: chosenPerson.name });
                 chosen.style.display = '';
             } else {
-                groupSelect.value = a.target_type + ':' + a.group_id;
+                groupSelect.value = a.target_type === 'department'
+                    ? 'department:' + (a.target_value || '') : a.target_type + ':' + a.group_id;
             }
 
             // The deadline is a DATE, and <input type="date"> wants exactly
@@ -535,8 +538,12 @@ const LMS = (() => {
             // than handing the browser something it silently rejects and blanks.
             document.getElementById('assignDeadline').value =
                 a.deadline ? String(a.deadline).slice(0, 10) : '';
+            // An assignment made before this existed has none - left blank, so editing it
+            // changes nothing it did not ask to (Policies-Design stage 2).
+            document.getElementById('assignJoinerDays').value = a.joiner_days ? a.joiner_days : '';
         } else {
             document.getElementById('assignDeadline').value = '';
+            document.getElementById('assignJoinerDays').value = '14';   // the design's default for new assignments
         }
 
         openModal('assignModal');
@@ -614,8 +621,14 @@ const LMS = (() => {
         const raw = document.getElementById('assignGroup').value;
         const cut = raw.lastIndexOf(':');
 
-        let targetType, groupId;
-        if (raw === 'person') {
+        let targetType, groupId, targetValue = null;
+        if (raw.startsWith('department:')) {
+            // A department rule (Policies-Design stage 2): the name is the target; the server
+            // works out its key. Split at the FIRST colon - a department name may hold one.
+            targetType = 'department';
+            groupId = 0;
+            targetValue = raw.slice('department:'.length);
+        } else if (raw === 'person') {
             if (!chosenPerson) { showToast(window.t('lms.assign_modal.pick_a_person'), 'error'); return; }
             // The person's OWN table decides the target type — an analyst and a
             // portal user are stored the same way but are not the same thing.
@@ -630,7 +643,9 @@ const LMS = (() => {
             course_id: +document.getElementById('assignCourse').value,
             target_type: targetType,
             group_id: groupId,
-            deadline: document.getElementById('assignDeadline').value || null
+            target_value: targetValue,
+            deadline: document.getElementById('assignDeadline').value || null,
+            joiner_days: document.getElementById('assignJoinerDays').value || null
         };
 
         // Editing goes to the single-assignment endpoint as a PUT (tunnelled in

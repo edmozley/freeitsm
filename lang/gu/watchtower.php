@@ -199,6 +199,7 @@ return [
     ],
     'knowledge' => [
         'overdue' => '<span class="wt-attention-bold">{count}</span> લેખ સમીક્ષા માટે મુદત વીતી ગયા છે',
+        'policy_overdue' => '<span class="wt-attention-bold">{count}</span> ની પોલિસી સ્વીકારવાની મુદત વીતી ગઈ છે',
         'published_week' => 'આ અઠવાડિયે પ્રકાશિત',
         'up_to_date' => 'જ્ઞાન આધાર અદ્યતન છે',
     ],

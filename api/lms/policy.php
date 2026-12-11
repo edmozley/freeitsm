@@ -51,7 +51,7 @@ function lmsPolicyOut(array $payload, int $code = 200): void
 
 try {
     // ── The learner ─────────────────────────────────────────────────────────
-    if (($method === 'GET' && isset($_GET['course_id']) && $view === '') || $action === 'accept') {
+    if (($method === 'GET' && isset($_GET['course_id']) && $view === '') || $action === 'accept' || $action === 'what_changed') {
         $learner = LmsLearner::fromRequest();
         if (!$learner) lmsPolicyOut(['success' => false, 'error' => 'Not authenticated'], 401);
         if ($learner->isAnalyst()) requireModuleAccessJson('lms');
@@ -60,6 +60,10 @@ try {
         $course = lmsPolicyCourse($conn, $courseId);
         if (!$course) lmsPolicyOut(['success' => false, 'error' => t('lms.policy.err_not_policy')], 404);
 
+        if ($action === 'what_changed') {   // Policies-Design stage 2 - the learner's own older acceptance only
+            if (lmsPolicyArticleProblem($course, $learner) !== null) lmsPolicyOut(['success' => false, 'error' => t('lms.policy.err_unavailable')], 400);
+            lmsPolicyOut(['success' => true, 'summary' => lmsPolicyWhatChanged($conn, $course, $learner)]);
+        }
         if ($action === 'accept') {
             $acc = lmsPolicyAccept($conn, $learner, $courseId, (int)($in['version'] ?? 0),
                 $_SERVER['REMOTE_ADDR'] ?? null, $_SERVER['HTTP_USER_AGENT'] ?? null);
@@ -75,6 +79,7 @@ try {
             ],
             'required_version' => (int)$course['policy_version'],
             'mine' => lmsPolicyLatestAcceptance($conn, $course, $learner),
+            'ai_ready' => lmsPolicyWhatChangedReady($conn),   // "What changed?" (stage 2)
         ]);
     }
 

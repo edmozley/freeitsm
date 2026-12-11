@@ -753,9 +753,28 @@ function getWatchtowerData($conn, $analystId = 0, $scope = WT_SCOPE_ALL) {
     $kbOverdueStmt->execute($kbTenantParams);
     $kbOverdue = (int)$kbOverdueStmt->fetchColumn();
 
+    // Policies people are overdue accepting (Policies-Design stage 2) - on this card because a
+    // policy IS a Knowledge article; only for somebody who manages the LMS, who can act on it.
+    // The same figures as each policy's own page (lmsPolicyReport()). Null = not shown.
+    $kbPolicyOverdue = null;
+    try {
+        if ($analystId > 0 && moduleIsEnabled($conn, 'lms') && tenancyColumnExists($conn, 'lms_courses', 'policy_version')) {
+            require_once __DIR__ . '/lms/policies.php';
+            if (lmsCanManage($conn, (int)$analystId)) {
+                $kbPolicyOverdue = 0;
+                foreach ($conn->query("SELECT id FROM lms_courses WHERE content_type = 'policy' AND is_active = 1")->fetchAll(PDO::FETCH_COLUMN) as $pid) {
+                    foreach (lmsPolicyReport($conn, (int)$pid) as $r) if ($r['state'] === 'overdue') $kbPolicyOverdue++;
+                }
+            }
+        }
+    } catch (Throwable $e) {
+        $kbPolicyOverdue = null;   // never the reason the dashboard fails
+    }
+
     $knowledge = [
         'recent_articles' => $kbRecent,
-        'overdue_reviews' => $kbOverdue
+        'overdue_reviews' => $kbOverdue,
+        'policy_overdue'  => $kbPolicyOverdue,
     ];
 
     // -- Assets --

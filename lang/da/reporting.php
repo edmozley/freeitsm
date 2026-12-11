@@ -473,6 +473,8 @@ return [
         'packs_area_starters_body' => 'Nyansatte, flyttere og fratrådte med dato i perioden og hvor mange, der var klar på dagen (alle trin udført senest første eller sidste dag); periodens forløb efter type, status eller skabelon; en liste over dem med deres fremdrift; og de trin, der er forsinkede nu. Et forløb hører til perioden, når dets dato gør - første dag, flyttedato eller sidste dag - ikke når det blev oprettet.',
         'packs_area_problems' => 'Problemstyring',
         'packs_area_problems_body' => 'Den månedlige problemgennemgang: hvor mange problemer der er åbne, åbnet og lukket i perioden, de åbne kendte fejl, og hvor gamle de åbne problemer er; de åbne problemer efter status eller prioritet; de kendte fejl med deres midlertidige løsninger; problemerne åbnet eller lukket i perioden; dem, der samlede flest sager; og de åbne, der stadig ikke har en grundårsag efter et antal dage, du vælger. Åben, kendt fejl og grundårsag er, som de er, når pakken køres.',
+        'packs_area_lms' => 'LMS',
+        'packs_area_lms_body' => 'Politikker: for hver den gældende version, og hvor mange der har accepteret den, skal acceptere den igen, ikke har gjort det endnu og har overskredet fristen - eller alle, der ikke har accepteret, med deres frist. I dag, ikke perioden; de samme tal som på politikkens egen side.',
         'packs_area_knowledge' => 'Viden',
         'packs_area_knowledge_body' => 'Hvordan vidensbasen bruges og vedligeholdes: et overblik (udgivne artikler, visninger i perioden og hvor mange af portallæsere, skrevne artikler, overskredne gennemgange, artikler uden ejer); de mest læste artikler, med medarbejdere og portallæsere talt hver for sig; de artikler, ingen læste i perioden; overskredne gennemgange og artikler uden ejer; hvad der blev skrevet og ændret, og af hvem; og hver artikels brug i sager med dens nyttig-stemmer og åbne rapporter om forældet indhold. En læser tælles én gang om dagen pr. artikel. Hver blok viser kun artikler, som den person, der læser pakken, må åbne; hver kan indsnævres til én målgruppe.',
         'packs_area_checks' => 'Morgentjek',
@@ -777,6 +779,7 @@ return [
                 'assets' => 'Aktiver og Intune',
                 'projects' => 'Projekter',
                 'starters' => 'Nyansatte og fratrådte',
+                'lms' => 'LMS',
                 'checks' => 'Morgentjek',
             ],
             'scheme' => [
@@ -1031,6 +1034,16 @@ return [
             'days_late' => '{n} dage',
             'empty' => 'Ingen nyansatte, flyttere eller fratrådte har dato i denne periode.',
             'empty_overdue' => 'Ingen trin er forsinkede.',
+        ],
+        'lms' => [
+            'col_policy' => 'Politik',
+            'col_version' => 'Version',
+            'col_share' => 'Accepteret %',
+            'opt_show' => 'Vis',
+            'show_summary' => 'Én linje pr. politik',
+            'show_people' => 'Hvem har ikke accepteret',
+            'empty' => 'Der er ingen politikker endnu.',
+            'empty_people' => 'Alle har accepteret alle politikker.',
         ],
         'kb' => [
             'published' => 'Udgivet',
@@ -1523,6 +1536,14 @@ return [
             'knowledge_kpis' => [
                 'title' => 'Videnoverblik',
                 'desc' => 'Udgivne artikler, visninger i perioden (og hvor mange af portallæsere), artikler skrevet i perioden, overskredne gennemgange og artikler uden ejer. Kun artikler, som pakkens læser må åbne, tælles med.',
+            ],
+            'lms_policies' => [
+                'title' => 'Accept af politikker',
+                'desc' => 'Hver LMS-politik: den gældende version, og hvor mange der har accepteret den, skal acceptere den igen, ikke har gjort det endnu og har overskredet fristen. I dag, ikke perioden.',
+            ],
+            'lms_policies_people' => [
+                'title' => 'Hvem har ikke accepteret',
+                'desc' => 'Alle, der ikke har accepteret den gældende version af hver LMS-politik, forfaldne først, med deres frist. I dag, ikke perioden.',
             ],
             'knowledge_most_read' => [
                 'title' => 'Mest læste artikler',

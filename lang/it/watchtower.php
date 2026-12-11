@@ -199,6 +199,7 @@ return [
     ],
     'knowledge' => [
         'overdue' => '<span class="wt-attention-bold">{count}</span> articolo/i da rivedere in ritardo',
+        'policy_overdue' => '<span class="wt-attention-bold">{count}</span> in ritardo nell\'accettare una policy',
         'published_week' => 'Pubblicati questa settimana',
         'up_to_date' => 'Knowledge base aggiornata',
     ],

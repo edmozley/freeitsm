@@ -473,6 +473,8 @@ return [
         'packs_area_starters_body' => 'Nieuwkomers, overstappers en vertrekkers met een datum in de periode, en hoeveel er op de dag klaar waren (elke stap gedaan op de eerste of laatste dag); de dossiers van de periode per soort, status of sjabloon; een lijst ervan met hun voortgang; en de stappen die nu te laat zijn. Een dossier valt in de periode als zijn datum erin valt - de eerste dag, overstapdatum of laatste dag - niet wanneer het is geopend.',
         'packs_area_problems' => 'Probleembeheer',
         'packs_area_problems_body' => 'De maandelijkse probleembeoordeling: hoeveel problemen open staan, in de periode zijn geopend en gesloten, de open bekende fouten en hoe oud de open problemen zijn; de open problemen per status of prioriteit; de bekende fouten met hun workarounds; de problemen die in de periode zijn geopend of gesloten; de problemen die de meeste tickets verzamelden; en de open problemen die na een aantal dagen dat je kiest nog geen hoofdoorzaak hebben. Open, bekende fout en hoofdoorzaak zijn zoals ze zijn op het moment dat het pakket wordt uitgevoerd.',
+        'packs_area_lms' => 'LMS',
+        'packs_area_lms_body' => 'Beleid: per beleid de geldende versie en hoeveel mensen het hebben geaccepteerd, opnieuw moeten accepteren, nog niet hebben geaccepteerd en te laat zijn - of iedereen die niet heeft geaccepteerd, met hun deadline. Vandaag, niet de periode; dezelfde cijfers als op de eigen pagina van het beleid.',
         'packs_area_knowledge' => 'Kennis',
         'packs_area_knowledge_body' => 'Hoe de kennisbank wordt gebruikt en onderhouden: een samenvatting (gepubliceerde artikelen, keren gelezen in de periode en hoeveel door portaallezers, geschreven artikelen, verlopen beoordelingen, artikelen zonder eigenaar); de meest gelezen artikelen, met analisten en portaallezers apart geteld; de artikelen die niemand las in de periode; verlopen beoordelingen en artikelen zonder eigenaar; wat er is geschreven en gewijzigd, en door wie; en het gebruik van elk artikel in tickets met de nuttig-stemmen en de open meldingen dat het verouderd is. Een lezer telt één keer per dag per artikel. Elk blok toont alleen artikelen die de persoon die het pakket leest mag openen; elk blok kan worden beperkt tot één doelgroep.',
         'packs_area_checks' => 'Ochtendcontroles',
@@ -777,6 +779,7 @@ return [
                 'assets' => 'Assets en Intune',
                 'projects' => 'Projecten',
                 'starters' => 'Nieuwkomers & vertrekkers',
+                'lms' => 'LMS',
                 'checks' => 'Ochtendcontroles',
             ],
             'scheme' => [
@@ -1031,6 +1034,16 @@ return [
             'days_late' => '{n} dagen',
             'empty' => 'Er zijn in deze periode geen nieuwkomers, overstappers of vertrekkers gepland.',
             'empty_overdue' => 'Geen stappen zijn te laat.',
+        ],
+        'lms' => [
+            'col_policy' => 'Beleid',
+            'col_version' => 'Versie',
+            'col_share' => '% geaccepteerd',
+            'opt_show' => 'Tonen',
+            'show_summary' => 'Eén regel per beleid',
+            'show_people' => 'Wie niet heeft geaccepteerd',
+            'empty' => 'Er is nog geen beleid.',
+            'empty_people' => 'Iedereen heeft elk beleid geaccepteerd.',
         ],
         'kb' => [
             'published' => 'Gepubliceerd',
@@ -1523,6 +1536,14 @@ return [
             'knowledge_kpis' => [
                 'title' => 'Kennisoverzicht',
                 'desc' => 'Gepubliceerde artikelen, keren gelezen in de periode (en hoeveel door portaallezers), artikelen geschreven in de periode, verlopen beoordelingen en artikelen zonder eigenaar. Alleen artikelen die de lezer van het pakket mag openen tellen mee.',
+            ],
+            'lms_policies' => [
+                'title' => 'Acceptatie van beleid',
+                'desc' => 'Elk LMS-beleid: de geldende versie, en hoeveel mensen het hebben geaccepteerd, opnieuw moeten accepteren, nog niet hebben geaccepteerd en te laat zijn. Vandaag, niet de periode.',
+            ],
+            'lms_policies_people' => [
+                'title' => 'Wie niet heeft geaccepteerd',
+                'desc' => 'Iedereen die de geldende versie van een LMS-beleid niet heeft geaccepteerd, te laat eerst, met hun deadline. Vandaag, niet de periode.',
             ],
             'knowledge_most_read' => [
                 'title' => 'Meest gelezen artikelen',

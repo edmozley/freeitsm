@@ -199,6 +199,7 @@ return [
     ],
     'knowledge' => [
         'overdue' => '<span class="wt-attention-bold">{count}</span> artikel tertunggak untuk disemak',
+        'policy_overdue' => '<span class="wt-attention-bold">{count}</span> tertunggak menerima dasar',
         'published_week' => 'Diterbitkan minggu ini',
         'up_to_date' => 'Pangkalan pengetahuan terkini',
     ],

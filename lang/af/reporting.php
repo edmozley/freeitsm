@@ -473,6 +473,8 @@ return [
         'packs_area_starters_body' => 'Intreders, oorplasings en vertrekkers wat in die tydperk gedateer is, en hoeveel gereed was op die dag (elke stap klaar teen die eerste of laaste dag); die tydperk se sake volgens soort, status of sjabloon; \'n lys van hulle met hul vordering; en die stappe wat nou agterstallig is. \'n Saak is in die tydperk wanneer sy datum dit is - die eerste dag, oorplasingsdatum of laaste dag - nie wanneer dit geopen is nie.',
         'packs_area_problems' => 'Probleembestuur',
         'packs_area_problems_body' => 'Die maandelikse probleemhersiening: hoeveel probleme oop is, oopgemaak en gesluit in die tydperk, die oop bekende foute en hoe oud die oop probleme is; die oop probleme volgens status of prioriteit; die bekende foute met hul omweë; die probleme oopgemaak of gesluit in die tydperk; dié wat die meeste kaartjies versamel het; en die oop probleme wat steeds geen grondoorsaak het nie na \'n aantal dae wat jy kies. Oop, bekende fout en grondoorsaak is soos hulle is wanneer die pak uitgevoer word.',
+        'packs_area_lms' => 'LMS',
+        'packs_area_lms_body' => 'Beleide: vir elkeen die weergawe wat geld en hoeveel mense dit aanvaar het, dit weer moet aanvaar, dit nog nie gedoen het nie en agterstallig is - of almal wat nie aanvaar het nie, met hul sperdatum. Vandag, nie die tydperk nie; dieselfde syfers as op die beleid se eie bladsy.',
         'packs_area_knowledge' => 'Kennis',
         'packs_area_knowledge_body' => 'Hoe die kennisbasis gebruik en onderhou word: \'n opsomming (gepubliseerde artikels, lesings in die tydperk en hoeveel deur portaallesers, artikels geskryf, agterstallige hersienings, artikels sonder \'n eienaar); die mees gelese artikels, met ontleders en portaallesers apart getel; die artikels wat niemand in die tydperk gelees het nie; agterstallige hersienings en artikels sonder \'n eienaar; wat geskryf en verander is, en deur wie; en elke artikel se gebruik in kaartjies met sy nuttig-stemme en oop verouderd-verslae. \'n Leser word een keer per dag per artikel getel. Elke blok wys net artikels wat die persoon wat die pak lees mag oopmaak; elkeen kan tot een gehoor beperk word.',
         'packs_area_checks' => 'Oggendkontroles',
@@ -777,6 +779,7 @@ return [
                 'assets' => 'Bates en Intune',
                 'projects' => 'Projekte',
                 'starters' => 'Intreders & vertrekkers',
+                'lms' => 'LMS',
                 'checks' => 'Oggendkontroles',
             ],
             'scheme' => [
@@ -1031,6 +1034,16 @@ return [
             'days_late' => '{n} dae',
             'empty' => 'Geen intreders, oorplasings of vertrekkers is in hierdie tydperk gedateer nie.',
             'empty_overdue' => 'Geen stappe is agterstallig nie.',
+        ],
+        'lms' => [
+            'col_policy' => 'Beleid',
+            'col_version' => 'Weergawe',
+            'col_share' => 'Aanvaar %',
+            'opt_show' => 'Wys',
+            'show_summary' => 'Een reël per beleid',
+            'show_people' => 'Wie het nie aanvaar nie',
+            'empty' => 'Daar is nog geen beleide nie.',
+            'empty_people' => 'Almal het elke beleid aanvaar.',
         ],
         'kb' => [
             'published' => 'Gepubliseer',
@@ -1523,6 +1536,14 @@ return [
             'knowledge_kpis' => [
                 'title' => 'Kennisopsomming',
                 'desc' => 'Gepubliseerde artikels, lesings in die tydperk (en hoeveel deur portaallesers), artikels geskryf in die tydperk, agterstallige hersienings en artikels sonder \'n eienaar. Net artikels wat die leser van die pak mag oopmaak, tel.',
+            ],
+            'lms_policies' => [
+                'title' => 'Aanvaarding van beleide',
+                'desc' => 'Elke LMS-beleid: die weergawe wat geld, en hoeveel mense dit aanvaar het, dit weer moet aanvaar, dit nog nie gedoen het nie en agterstallig is. Vandag, nie die tydperk nie.',
+            ],
+            'lms_policies_people' => [
+                'title' => 'Wie het nie aanvaar nie',
+                'desc' => 'Almal wat nie die weergawe wat geld van elke LMS-beleid aanvaar het nie, agterstalliges eerste, met hul sperdatum. Vandag, nie die tydperk nie.',
             ],
             'knowledge_most_read' => [
                 'title' => 'Mees gelese artikels',

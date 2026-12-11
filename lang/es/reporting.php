@@ -473,6 +473,8 @@ return [
         'packs_area_starters_body' => 'Altas, traslados y bajas fechados en el periodo, y cuántos estaban listos el día (todos los pasos hechos para el primer o el último día); los casos del periodo por tipo, estado o plantilla; una lista de ellos con su progreso; y los pasos que están vencidos ahora. Un caso pertenece al periodo cuando lo hace su fecha - el primer día, la fecha de traslado o el último día - no cuando se abrió.',
         'packs_area_problems' => 'Gestión de problemas',
         'packs_area_problems_body' => 'La revisión mensual de problemas: cuántos problemas están abiertos, cuántos se abrieron y cerraron en el período, los errores conocidos abiertos y la antigüedad de los problemas abiertos; los problemas abiertos por estado o prioridad; los errores conocidos con sus soluciones temporales; los problemas abiertos o cerrados en el período; los que acumularon más tickets; y los abiertos que siguen sin causa raíz después de un número de días que usted elige. Abierto, error conocido y causa raíz se toman tal como están cuando se ejecuta el paquete.',
+        'packs_area_lms' => 'LMS',
+        'packs_area_lms_body' => 'Políticas: para cada una, la versión vigente y cuántas personas la han aceptado, deben aceptarla de nuevo, aún no lo han hecho y están vencidas - o todas las personas que no la han aceptado, con su fecha límite. Hoy, no el periodo; las mismas cifras que en la página de la propia política.',
         'packs_area_knowledge' => 'Conocimiento',
         'packs_area_knowledge_body' => 'Cómo se usa y se mantiene la base de conocimiento: un resumen (artículos publicados, lecturas en el período y cuántas de lectores del portal, artículos escritos, revisiones vencidas, artículos sin responsable); los artículos más leídos, con analistas y lectores del portal contados por separado; los artículos que nadie leyó en el período; revisiones vencidas y artículos sin responsable; qué se escribió y cambió, y quién lo hizo; y el uso de cada artículo en tickets con sus votos de útil y sus avisos abiertos de desactualizado. Un lector cuenta una vez al día por artículo. Cada bloque muestra solo los artículos que puede abrir la persona que lee el paquete; cada uno se puede limitar a una audiencia.',
         'packs_area_checks' => 'Comprobaciones matinales',
@@ -777,6 +779,7 @@ return [
                 'assets' => 'Activos e Intune',
                 'projects' => 'Proyectos',
                 'starters' => 'Altas y bajas',
+                'lms' => 'LMS',
                 'checks' => 'Comprobaciones matinales',
             ],
             'scheme' => [
@@ -1031,6 +1034,16 @@ return [
             'days_late' => '{n} días',
             'empty' => 'Ninguna alta, traslado ni baja está fechada en este periodo.',
             'empty_overdue' => 'Ningún paso está vencido.',
+        ],
+        'lms' => [
+            'col_policy' => 'Política',
+            'col_version' => 'Versión',
+            'col_share' => '% aceptado',
+            'opt_show' => 'Mostrar',
+            'show_summary' => 'Una línea por política',
+            'show_people' => 'Quién no ha aceptado',
+            'empty' => 'Todavía no hay políticas.',
+            'empty_people' => 'Todos han aceptado todas las políticas.',
         ],
         'kb' => [
             'published' => 'Publicados',
@@ -1523,6 +1536,14 @@ return [
             'knowledge_kpis' => [
                 'title' => 'Resumen de conocimiento',
                 'desc' => 'Artículos publicados, lecturas en el período (y cuántas de lectores del portal), artículos escritos en el período, revisiones vencidas y artículos sin responsable. Solo cuentan los artículos que puede abrir el lector del paquete.',
+            ],
+            'lms_policies' => [
+                'title' => 'Aceptación de políticas',
+                'desc' => 'Cada política del LMS: la versión vigente y cuántas personas la han aceptado, deben aceptarla de nuevo, aún no lo han hecho y están vencidas. Hoy, no el periodo.',
+            ],
+            'lms_policies_people' => [
+                'title' => 'Quién no ha aceptado',
+                'desc' => 'Todas las personas que no han aceptado la versión vigente de cada política del LMS, primero las vencidas, con su fecha límite. Hoy, no el periodo.',
             ],
             'knowledge_most_read' => [
                 'title' => 'Artículos más leídos',

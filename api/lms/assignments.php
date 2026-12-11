@@ -51,11 +51,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     // The two individual targets, resolved to a name the same way.
     $ia = "LEFT JOIN analysts ia ON ca.target_type = 'analyst' AND ia.id = ca.group_id";
     $iu = "LEFT JOIN users iu ON ca.target_type = 'user' AND iu.id = ca.group_id";
+    // Rules (Policies-Design stage 2): a department names itself; a company and a location
+    // by their rows. Only once Database Verification has added target_value.
+    $rules = lmsRulesAvailable($conn);
+    $rc = $rules ? "LEFT JOIN tenants rt ON ca.target_type = 'company' AND rt.id = ca.group_id
+                    LEFT JOIN asset_locations rl ON ca.target_type = 'location' AND rl.id = ca.group_id" : "";
+    $ruleName = $rules ? "CASE WHEN ca.target_type = 'department' THEN ca.target_value END, rt.name, rl.name," : "";
+    $ruleSeen = $rules ? "OR (ca.target_type = 'department' AND ca.target_value IS NOT NULL) OR rt.id IS NOT NULL OR rl.id IS NOT NULL" : "";
 
     $sql = "SELECT ca.*,
                    c.title AS course_title,
                    a.full_name AS assigned_by_name,
-                   COALESCE(lg.name, $ugName, ia.full_name,
+                   COALESCE(lg.name, $ugName, ia.full_name, $ruleName
                             NULLIF(iu.display_name, ''), iu.email, iu.username) AS group_name
               FROM lms_course_assignments ca
               JOIN lms_courses c ON ca.course_id = c.id
@@ -63,6 +70,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
               $ug
               $ia
               $iu
+              $rc
               LEFT JOIN analysts a ON ca.assigned_by_id = a.id
              WHERE c.is_active = 1
                -- A group or a person that has been deleted leaves its assignment
@@ -72,6 +80,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
                     OR lg.id IS NOT NULL
                     OR ia.id IS NOT NULL
                     OR iu.id IS NOT NULL
+                    $ruleSeen
                     " . ($hasUg ? "OR ug.id IS NOT NULL" : "") . ")
           ORDER BY ca.created_datetime DESC";
 
@@ -90,8 +99,7 @@ requireCapabilityJson(Cap::LMS_MANAGE);
 // POST: create assignment
 $input      = json_decode(file_get_contents('php://input'), true);
 $courseId   = (int)($input['course_id'] ?? 0);
-$targetType = (string)($input['target_type'] ?? 'learning_group');
-$groupId    = (int)($input['group_id'] ?? 0);
+[$targetType, $groupId, $targetValue] = lmsReadAssignmentTarget(is_array($input) ? $input : []);   // rules too (Policies-Design stage 2)
 $deadline   = !empty($input['deadline']) ? $input['deadline'] : null;
 
 if (!in_array($targetType, LMS_TARGET_TYPES, true)) {
@@ -100,21 +108,33 @@ if (!in_array($targetType, LMS_TARGET_TYPES, true)) {
 }
 // "Everyone on the portal" names no group, so its id is a constant rather than
 // something the caller supplies — otherwise the unique key would let the same
-// course be pushed to everyone twice under two different ids.
-if ($targetType === 'all_users') $groupId = 0;
+// course be pushed to everyone twice under two different ids. (lmsReadAssignmentTarget().)
 
 if (!$courseId || ($targetType !== 'all_users' && !$groupId)) {
     echo json_encode(['success' => false, 'error' => 'Choose a course and who it is for']);
     exit;
 }
 
-$problem = lmsAssignmentTargetProblem($conn, $targetType, $groupId);
+$problem = lmsAssignmentTargetProblem($conn, $targetType, $groupId, $targetValue);
 if ($problem !== null) { echo json_encode(['success' => false, 'error' => $problem]); exit; }
 
 try {
-    $stmt = $conn->prepare("INSERT INTO lms_course_assignments (course_id, target_type, group_id, deadline, assigned_by_id)
-                            VALUES (?, ?, ?, ?, ?)");
-    $stmt->execute([$courseId, $targetType, $groupId, $deadline, $_SESSION['analyst_id']]);
+    if (lmsRulesAvailable($conn)) {
+        $stmt = $conn->prepare("INSERT INTO lms_course_assignments (course_id, target_type, group_id, deadline, assigned_by_id, target_value)
+                                VALUES (?, ?, ?, ?, ?, ?)");
+        $stmt->execute([$courseId, $targetType, $groupId, $deadline, $_SESSION['analyst_id'], $targetValue !== '' ? $targetValue : null]);
+        $newId = (int)$conn->lastInsertId();
+        if (lmsJoinersAvailable($conn)) {
+            $conn->prepare("UPDATE lms_course_assignments SET joiner_days = ? WHERE id = ?")->execute([lmsReadJoinerDays(is_array($input) ? $input : []), $newId]);
+            lmsJoinersRecord($conn, $newId);   // everyone it reaches now is there from the start
+        }
+        echo json_encode(['success' => true, 'id' => $newId]);
+        exit;
+    } else {   // before Database Verification adds target_value
+        $stmt = $conn->prepare("INSERT INTO lms_course_assignments (course_id, target_type, group_id, deadline, assigned_by_id)
+                                VALUES (?, ?, ?, ?, ?)");
+        $stmt->execute([$courseId, $targetType, $groupId, $deadline, $_SESSION['analyst_id']]);
+    }
     echo json_encode(['success' => true, 'id' => (int)$conn->lastInsertId()]);
 } catch (Exception $e) {
     if (str_contains($e->getMessage(), 'Duplicate')) {

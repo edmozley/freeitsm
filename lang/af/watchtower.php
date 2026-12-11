@@ -199,6 +199,7 @@ return [
     ],
     'knowledge' => [
         'overdue' => '<span class="wt-attention-bold">{count}</span> artikel(s) agterstallig vir hersiening',
+        'policy_overdue' => '<span class="wt-attention-bold">{count}</span> agterstallig met die aanvaarding van \'n beleid',
         'published_week' => 'Hierdie week gepubliseer',
         'up_to_date' => 'Kennisbasis op datum',
     ],

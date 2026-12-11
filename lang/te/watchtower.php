@@ -1,7 +1,13 @@
 <?php
 /**
- * తెలుగు (te) — Watchtower module strings.
- * Missing keys fall back to lang/en/watchtower.php per-key.
+ * FreeITSM — watchtower strings (te).
+ *
+ * Keys mirror lang/en/watchtower.php exactly. A key absent here falls back to
+ * English at runtime, so this file may be incomplete without breaking
+ * anything. Check coverage with: php scripts/i18n_audit.php te
+ *
+ * ⚠️ Placeholders like {name} and %d are substituted at runtime — printf
+ * tokens substitute BY POSITION, so their order must match English.
  */
 
 return [
@@ -28,34 +34,34 @@ return [
     ],
     'mc' => [
         'metric_done' => 'పూర్తయింది',
+        'not_started' => 'ఈ రోజు తనిఖీలు ప్రారంభించలేదు',
+        'pending' => '{count} తనిఖీలు ఇంకా పెండింగ్‌లో ఉన్నాయి',
         'metric_ok' => 'సరే',
         'metric_warn' => 'హెచ్చరిక',
         'metric_fail' => 'విఫలం',
-        'not_started' => 'ఈ రోజు తనిఖీలు ప్రారంభించలేదు',
-        'pending' => '{count} తనిఖీలు ఇంకా పెండింగ్‌లో ఉన్నాయి',
         'failed' => '{count} తనిఖీ(లు) విఫలమయ్యాయి',
         'warnings' => '{count} తనిఖీ(లు) హెచ్చరికలతో ఉన్నాయి',
         'all_passing' => 'అన్ని తనిఖీలు పూర్తయ్యాయి మరియు ఉత్తీర్ణమయ్యాయి',
     ],
     'tickets' => [
         'metric_open' => 'తెరిచి ఉంది',
-        'metric_new' => 'కొత్త',
-        'metric_active' => 'క్రియాశీలం',
-        'metric_hold' => 'నిలిపివేత',
         'urgent_high' => '<span class="wt-attention-bold">{count}</span> అత్యవసర/అధిక ప్రాధాన్యత టికెట్లు',
         'unassigned' => '<span class="wt-attention-bold">{count}</span> కేటాయించని టికెట్లు',
         'paused_one' => '<span class="wt-attention-bold">{count}</span> టికెట్ {hours}గం. కంటే ఎక్కువ సేపు నిలిపివేయబడింది (SLA గడియారం ఆగింది)',
         'paused_many' => '<span class="wt-attention-bold">{count}</span> టికెట్లు {hours}గం. కంటే ఎక్కువ సేపు నిలిపివేయబడ్డాయి (SLA గడియారం ఆగింది)',
         'all_clear' => 'అత్యవసర అంశాలు ఏవీ లేవు',
+        'metric_new' => 'కొత్త',
+        'metric_active' => 'క్రియాశీలం',
+        'metric_hold' => 'నిలిపివేత',
     ],
     'changes' => [
-        'metric_next_7d' => 'తదుపరి 7రో.',
-        'metric_active' => 'క్రియాశీలం',
-        'metric_pending' => 'పెండింగ్',
         'awaiting' => '<span class="wt-attention-bold">{count}</span> మార్పు(లు) ఆమోదం కోసం వేచి ఉన్నాయి',
         'in_progress' => '{count} మార్పు(లు) ప్రస్తుతం పురోగతిలో ఉన్నాయి',
         'scheduled' => '{count} మార్పు(లు) ఈ వారం షెడ్యూల్ చేయబడ్డాయి',
         'all_clear' => 'రాబోయే మార్పులు ఏవీ లేవు',
+        'metric_next_7d' => 'తదుపరి 7రో.',
+        'metric_active' => 'క్రియాశీలం',
+        'metric_pending' => 'పెండింగ్',
     ],
     'calendar' => [
         'metric_today' => 'ఈ రోజు',
@@ -77,6 +83,7 @@ return [
     ],
     'knowledge' => [
         'overdue' => '<span class="wt-attention-bold">{count}</span> వ్యాసం(లు) సమీక్ష గడువు మించిపోయాయి',
+        'policy_overdue' => 'విధానాన్ని అంగీకరించడంలో గడువు మించినవారు: <span class="wt-attention-bold">{count}</span>',
         'published_week' => 'ఈ వారం ప్రచురించబడింది',
         'up_to_date' => 'జ్ఞాన స్థావరం తాజాగా ఉంది',
     ],
@@ -89,11 +96,11 @@ return [
         'all_active' => 'అన్ని ఆస్తులు ఇటీవల క్రియాశీలంగా ఉన్నాయి',
     ],
     'tasks' => [
-        'metric_todo' => 'చేయవలసినవి',
-        'metric_active' => 'క్రియాశీలం',
         'overdue' => '<span class="wt-attention-bold">{count}</span> గడువు మించిన పని(లు)',
         'due_today' => '<span class="wt-attention-bold">{count}</span> ఈ రోజు గడువు',
         'all_clear' => 'గడువు మించిన పనులు ఏవీ లేవు',
+        'metric_todo' => 'చేయవలసినవి',
+        'metric_active' => 'క్రియాశీలం',
     ],
     'help' => [
         'page_title' => 'Watchtower మార్గదర్శి',

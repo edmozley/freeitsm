@@ -476,6 +476,8 @@ return [
         'packs_area_starters_body' => 'Nhân sự mới, nhân sự chuyển vị trí và nhân sự nghỉ việc có ngày nằm trong khoảng thời gian, và có bao nhiêu người đã sẵn sàng đúng ngày (mọi bước hoàn tất trước ngày đầu hoặc ngày cuối); các hồ sơ trong khoảng thời gian theo loại, trạng thái hoặc mẫu; danh sách các hồ sơ đó với tiến độ; và các bước đang quá hạn. Một hồ sơ thuộc khoảng thời gian khi ngày của nó nằm trong đó - ngày đầu, ngày chuyển vị trí hoặc ngày cuối - chứ không phải ngày hồ sơ được mở.',
         'packs_area_problems' => 'Quản lý sự cố gốc',
         'packs_area_problems_body' => 'Buổi rà soát sự cố gốc hằng tháng: có bao nhiêu sự cố gốc đang mở, được mở và đóng trong kỳ, các lỗi đã biết đang mở và các sự cố gốc đang mở đã bao lâu; sự cố gốc đang mở theo trạng thái hoặc mức ưu tiên; các lỗi đã biết cùng giải pháp tạm thời; các sự cố gốc được mở hoặc đóng trong kỳ; những cái gom nhiều phiếu nhất; và những cái đang mở vẫn chưa có nguyên nhân gốc sau số ngày bạn chọn. Đang mở, lỗi đã biết và nguyên nhân gốc được lấy theo tình trạng lúc gói được chạy.',
+        'packs_area_lms' => 'LMS',
+        'packs_area_lms_body' => 'Chính sách: với mỗi chính sách, phiên bản đang có hiệu lực và số người đã chấp nhận, phải chấp nhận lại, chưa chấp nhận và quá hạn - hoặc tất cả những người chưa chấp nhận, kèm hạn chót của họ. Tính đến hôm nay, không theo kỳ; cùng số liệu với trang của chính chính sách đó.',
         'packs_area_knowledge' => 'Cơ sở tri thức',
         'packs_area_knowledge_body' => 'Cơ sở tri thức được sử dụng và duy trì ra sao: bản tóm tắt (bài viết đã xuất bản, lượt đọc trong kỳ và bao nhiêu lượt từ người đọc cổng, bài viết đã viết, lượt xem xét quá hạn, bài viết không có người phụ trách); các bài viết được đọc nhiều nhất, nhân viên hỗ trợ và người đọc cổng được đếm riêng; các bài viết không ai đọc trong kỳ; lượt xem xét quá hạn và bài viết không có người phụ trách; những gì đã được viết và thay đổi, và bởi ai; và việc dùng từng bài viết trong phiếu cùng với lượt bình chọn hữu ích và các báo cáo lỗi thời đang mở. Mỗi người đọc được đếm một lần mỗi ngày cho mỗi bài viết. Mỗi khối chỉ hiển thị các bài viết mà người đọc gói được phép mở; mỗi khối có thể thu hẹp về một đối tượng.',
         'packs_area_checks' => 'Kiểm tra buổi sáng',
@@ -780,6 +782,7 @@ return [
                 'assets' => 'Tài sản và Intune',
                 'projects' => 'Dự án',
                 'starters' => 'Nhân sự mới và nghỉ việc',
+                'lms' => 'LMS',
                 'checks' => 'Kiểm tra buổi sáng',
             ],
             'scheme' => [
@@ -1036,6 +1039,16 @@ return [
             'days_late' => '{n} ngày',
             'empty' => 'Không có nhân sự mới, chuyển bộ phận hay nghỉ việc nào có ngày trong kỳ này.',
             'empty_overdue' => 'Không có bước nào quá hạn.',
+        ],
+        'lms' => [
+            'col_policy' => 'Chính sách',
+            'col_version' => 'Phiên bản',
+            'col_share' => '% đã chấp nhận',
+            'opt_show' => 'Hiển thị',
+            'show_summary' => 'Mỗi chính sách một dòng',
+            'show_people' => 'Ai chưa chấp nhận',
+            'empty' => 'Chưa có chính sách nào.',
+            'empty_people' => 'Mọi người đã chấp nhận tất cả chính sách.',
         ],
         'kb' => [
             'published' => 'Đã xuất bản',
@@ -1534,6 +1547,14 @@ return [
             'knowledge_kpis' => [
                 'title' => 'Tóm tắt tri thức',
                 'desc' => 'Bài viết đã xuất bản, lượt đọc trong kỳ (và bao nhiêu lượt từ người đọc cổng), bài viết được viết trong kỳ, lượt xem xét quá hạn và bài viết không có người phụ trách. Chỉ tính các bài viết mà người đọc gói được phép mở.',
+            ],
+            'lms_policies' => [
+                'title' => 'Chấp nhận chính sách',
+                'desc' => 'Mỗi chính sách LMS: phiên bản đang có hiệu lực, và số người đã chấp nhận, phải chấp nhận lại, chưa chấp nhận và quá hạn. Tính đến hôm nay, không theo kỳ.',
+            ],
+            'lms_policies_people' => [
+                'title' => 'Ai chưa chấp nhận',
+                'desc' => 'Tất cả những người chưa chấp nhận phiên bản đang có hiệu lực của từng chính sách LMS, quá hạn trước, kèm hạn chót của họ. Tính đến hôm nay, không theo kỳ.',
             ],
             'knowledge_most_read' => [
                 'title' => 'Bài viết được đọc nhiều nhất',

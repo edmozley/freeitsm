@@ -199,6 +199,7 @@ return [
     ],
     'knowledge' => [
         'overdue' => '<span class="wt-attention-bold">{count}</span> கட்டுரை(கள்) மறுஆய்வுக்கு தாமதமாகியுள்ளது',
+        'policy_overdue' => 'கொள்கையை ஏற்கக் காலம் கடந்தவர்கள்: <span class="wt-attention-bold">{count}</span>',
         'published_week' => 'இந்த வாரம் வெளியிடப்பட்டது',
         'up_to_date' => 'அறிவுத்தளம் புதுப்பித்த நிலையில் உள்ளது',
     ],

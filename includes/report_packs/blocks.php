@@ -41,6 +41,7 @@ require_once __DIR__ . '/blocks_knowledge.php'; // Knowledge (GH #470)
 require_once __DIR__ . '/blocks_starters.php';  // Starters & leavers (GH #324)
 require_once __DIR__ . '/blocks_checks.php';    // Morning Checks (5.11.0)
 require_once __DIR__ . '/blocks_asset_tickets.php';   // assets and their tickets (GH #310)
+require_once __DIR__ . '/blocks_lms.php';     // LMS policies (Policies-Design stage 2)
 require_once __DIR__ . '/../asset_retirement.php';   // retired assets leave the estate figures
 
 const RP_CHART_TYPES = ['bar', 'hbar', 'line', 'doughnut', 'pie'];
@@ -327,6 +328,17 @@ function rpHandlers(): array
         'knowledge.kpis' => [
             'module' => 'knowledge', 'kind' => 'kpi', 'fn' => 'rpKbKpis', 'opts' => ['audience' => rpKbAudienceOpt()],
         ],
+        // LMS: policy acceptance (Policies-Design stage 2) - a snapshot of now.
+        'lms.policies' => [
+            'module' => 'lms', 'kind' => 'table', 'fn' => 'rpLmsPolicies',
+            'opts' => [
+                'show'  => rpOptSelect(t('reporting.packs.lms.opt_show'), [
+                    'summary' => t('reporting.packs.lms.show_summary'),
+                    'people'  => t('reporting.packs.lms.show_people'),
+                ], 'summary'),
+                'limit' => rpOptInt(t('reporting.packs.opt.rows'), 5, 2000, 200),
+            ],
+        ],
         'knowledge.most_read' => [
             'module' => 'knowledge', 'kind' => 'table', 'fn' => 'rpKbMostRead',
             'opts' => ['audience' => rpKbAudienceOpt(), 'limit' => rpOptInt(t('reporting.packs.opt.rows'), 3, 500, 20)],
@@ -600,6 +612,8 @@ function rpToolboxItems(): array
 
         // Knowledge (GH #470)
         'knowledge_kpis'         => ['handler' => 'knowledge.kpis',         'area' => 'knowledge', 'span' => 12, 'opts' => [], 'kw' => 'knowledge base articles summary reads views published overdue reviews owner'],
+        'lms_policies'           => ['handler' => 'lms.policies', 'area' => 'lms', 'span' => 12, 'opts' => ['show' => 'summary'], 'kw' => 'policy policies acceptance accepted attestation sign-off compliance audit acceptable use'],
+        'lms_policies_people'    => ['handler' => 'lms.policies', 'area' => 'lms', 'span' => 12, 'opts' => ['show' => 'people'], 'kw' => 'policy outstanding overdue not accepted who has not'],
         'knowledge_most_read'    => ['handler' => 'knowledge.most_read',    'area' => 'knowledge', 'span' => 12, 'opts' => [], 'kw' => 'most read popular articles views analysts portal readers'],
         'knowledge_unread'       => ['handler' => 'knowledge.unread',       'area' => 'knowledge', 'span' => 12, 'opts' => [], 'kw' => 'unread unused stale articles nobody read archive merge'],
         'knowledge_upkeep'       => ['handler' => 'knowledge.upkeep',       'area' => 'knowledge', 'span' => 12, 'opts' => [], 'kw' => 'overdue reviews no owner ownerless articles upkeep'],

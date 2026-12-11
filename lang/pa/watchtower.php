@@ -1,7 +1,13 @@
 <?php
 /**
- * ਪੰਜਾਬੀ (pa) — Watchtower module strings.
- * Missing keys fall back to lang/en/watchtower.php per-key.
+ * FreeITSM — watchtower strings (pa).
+ *
+ * Keys mirror lang/en/watchtower.php exactly. A key absent here falls back to
+ * English at runtime, so this file may be incomplete without breaking
+ * anything. Check coverage with: php scripts/i18n_audit.php pa
+ *
+ * ⚠️ Placeholders like {name} and %d are substituted at runtime — printf
+ * tokens substitute BY POSITION, so their order must match English.
  */
 
 return [
@@ -28,34 +34,34 @@ return [
     ],
     'mc' => [
         'metric_done' => 'ਹੋ ਗਿਆ',
+        'not_started' => 'ਅੱਜ ਜਾਂਚਾਂ ਸ਼ੁਰੂ ਨਹੀਂ ਹੋਈਆਂ',
+        'pending' => '{count} ਜਾਂਚਾਂ ਅਜੇ ਵੀ ਬਾਕੀ ਹਨ',
         'metric_ok' => 'ਠੀਕ',
         'metric_warn' => 'ਚੇਤਾਵਨੀ',
         'metric_fail' => 'ਅਸਫਲ',
-        'not_started' => 'ਅੱਜ ਜਾਂਚਾਂ ਸ਼ੁਰੂ ਨਹੀਂ ਹੋਈਆਂ',
-        'pending' => '{count} ਜਾਂਚਾਂ ਅਜੇ ਵੀ ਬਾਕੀ ਹਨ',
         'failed' => '{count} ਜਾਂਚ(ਾਂ) ਅਸਫਲ ਹੋਈਆਂ',
         'warnings' => '{count} ਜਾਂਚ(ਾਂ) ਚੇਤਾਵਨੀਆਂ ਨਾਲ',
         'all_passing' => 'ਸਾਰੀਆਂ ਜਾਂਚਾਂ ਪੂਰੀਆਂ ਅਤੇ ਪਾਸ',
     ],
     'tickets' => [
         'metric_open' => 'ਖੁੱਲ੍ਹੀਆਂ',
-        'metric_new' => 'ਨਵੀਆਂ',
-        'metric_active' => 'ਸਰਗਰਮ',
-        'metric_hold' => 'ਰੋਕੀਆਂ',
         'urgent_high' => '<span class="wt-attention-bold">{count}</span> ਜ਼ਰੂਰੀ/ਉੱਚ ਤਰਜੀਹ ਵਾਲੀਆਂ ਟਿਕਟਾਂ',
         'unassigned' => '<span class="wt-attention-bold">{count}</span> ਨਾ-ਸੌਂਪੀਆਂ ਟਿਕਟਾਂ',
         'paused_one' => '<span class="wt-attention-bold">{count}</span> ਟਿਕਟ {hours} ਘੰਟੇ ਤੋਂ ਵੱਧ ਰੁਕੀ ਹੋਈ (SLA ਘੜੀ ਰੁਕੀ)',
         'paused_many' => '<span class="wt-attention-bold">{count}</span> ਟਿਕਟਾਂ {hours} ਘੰਟੇ ਤੋਂ ਵੱਧ ਰੁਕੀਆਂ ਹੋਈਆਂ (SLA ਘੜੀ ਰੁਕੀ)',
         'all_clear' => 'ਕੋਈ ਜ਼ਰੂਰੀ ਆਈਟਮ ਨਹੀਂ',
+        'metric_new' => 'ਨਵੀਆਂ',
+        'metric_active' => 'ਸਰਗਰਮ',
+        'metric_hold' => 'ਰੋਕੀਆਂ',
     ],
     'changes' => [
-        'metric_next_7d' => 'ਅਗਲੇ 7 ਦਿਨ',
-        'metric_active' => 'ਸਰਗਰਮ',
-        'metric_pending' => 'ਬਾਕੀ',
         'awaiting' => '<span class="wt-attention-bold">{count}</span> ਤਬਦੀਲੀ(ਆਂ) ਮਨਜ਼ੂਰੀ ਦੀ ਉਡੀਕ ਵਿੱਚ',
         'in_progress' => '{count} ਤਬਦੀਲੀ(ਆਂ) ਹੁਣ ਜਾਰੀ ਹਨ',
         'scheduled' => '{count} ਤਬਦੀਲੀ(ਆਂ) ਇਸ ਹਫ਼ਤੇ ਲਈ ਨਿਯਤ',
         'all_clear' => 'ਕੋਈ ਆਉਣ ਵਾਲੀ ਤਬਦੀਲੀ ਨਹੀਂ',
+        'metric_next_7d' => 'ਅਗਲੇ 7 ਦਿਨ',
+        'metric_active' => 'ਸਰਗਰਮ',
+        'metric_pending' => 'ਬਾਕੀ',
     ],
     'calendar' => [
         'metric_today' => 'ਅੱਜ',
@@ -77,6 +83,7 @@ return [
     ],
     'knowledge' => [
         'overdue' => '<span class="wt-attention-bold">{count}</span> ਲੇਖ ਸਮੀਖਿਆ ਲਈ ਬਕਾਇਆ',
+        'policy_overdue' => 'ਨੀਤੀ ਸਵੀਕਾਰ ਕਰਨ ਦੀ ਮਿਆਦ ਲੰਘ ਚੁੱਕੀ: <span class="wt-attention-bold">{count}</span>',
         'published_week' => 'ਇਸ ਹਫ਼ਤੇ ਪ੍ਰਕਾਸ਼ਿਤ',
         'up_to_date' => 'ਗਿਆਨ ਅਧਾਰ ਅੱਪ-ਟੂ-ਡੇਟ ਹੈ',
     ],
@@ -89,11 +96,11 @@ return [
         'all_active' => 'ਸਾਰੀਆਂ ਸੰਪਤੀਆਂ ਹਾਲ ਹੀ ਵਿੱਚ ਸਰਗਰਮ',
     ],
     'tasks' => [
-        'metric_todo' => 'ਕਰਨ ਯੋਗ',
-        'metric_active' => 'ਸਰਗਰਮ',
         'overdue' => '<span class="wt-attention-bold">{count}</span> ਬਕਾਇਆ ਕਾਰਜ',
         'due_today' => '<span class="wt-attention-bold">{count}</span> ਅੱਜ ਦੇਣਯੋਗ',
         'all_clear' => 'ਕੋਈ ਬਕਾਇਆ ਕਾਰਜ ਨਹੀਂ',
+        'metric_todo' => 'ਕਰਨ ਯੋਗ',
+        'metric_active' => 'ਸਰਗਰਮ',
     ],
     'help' => [
         'page_title' => 'ਵਾਚਟਾਵਰ ਗਾਈਡ',

@@ -485,6 +485,7 @@ return [
     ['lms_progress', 'uq_lp_learner_course', 'unique', '(`learner_type`,`learner_id`,`course_id`)'],
     ['lms_reminders_sent', 'uq_lrs_once', 'unique', '(`learner_type`,`learner_id`,`course_id`,`reminder_kind`,`fingerprint`)'],
     ['lms_reminders_sent', 'idx_lrs_sent', 'key', '(`sent_datetime`)'],
+    ['lms_assignment_reached', 'uq_lar_once', 'unique', '(`assignment_id`,`learner_type`,`learner_id`)'],
     ['lms_policy_acceptances', 'idx_lpa_course_learner', 'key', '(`course_id`,`learner_type`,`learner_id`)'],
     ['lms_policy_acceptances', 'idx_lpa_accepted', 'key', '(`accepted_datetime`)'],
     ['lms_cmi_data', 'uq_lcd_progress_element', 'unique', '(`progress_id`,`element`)'],

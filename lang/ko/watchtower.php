@@ -186,6 +186,7 @@ return [
     ],
     'knowledge' => [
         'overdue' => '검토 기한이 지난 문서 <span class="wt-attention-bold">{count}</span>건',
+        'policy_overdue' => '정책 동의 기한이 지난 사람 <span class="wt-attention-bold">{count}</span>명',
         'published_week' => '이번 주 게시',
         'up_to_date' => '지식 베이스가 최신 상태입니다',
     ],

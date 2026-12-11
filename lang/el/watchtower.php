@@ -187,6 +187,7 @@ return [
     ],
     'knowledge' => [
         'overdue' => '<span class="wt-attention-bold">{count}</span> άρθρο(α) με καθυστερημένη αναθεώρηση',
+        'policy_overdue' => '<span class="wt-attention-bold">{count}</span> εκπρόθεσμοι στην αποδοχή πολιτικής',
         'published_week' => 'Δημοσιεύτηκαν αυτή την εβδομάδα',
         'up_to_date' => 'Η γνωσιακή βάση είναι ενημερωμένη',
     ],

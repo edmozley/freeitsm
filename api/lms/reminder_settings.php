@@ -45,6 +45,8 @@ try {
                 'chase'          => $s[LMS_REM_CHASE] === '1',
                 'chase_every'    => (int)$s[LMS_REM_CHASE_EVERY],
                 'opportunistic'  => $s[LMS_REM_OPPORTUNISTIC] === '1',
+                'manager'        => $s[LMS_REM_MANAGER] === '1',
+                'manager_days'   => (int)$s[LMS_REM_MANAGER_DAYS],
                 'last_run'       => $s[LMS_REM_LAST_RUN],
             ],
             'preview'  => $preview,
@@ -79,6 +81,9 @@ try {
         lmsReminderSaveSetting($conn, LMS_REM_CHASE,         !empty($input['chase']) ? '1' : '0');
         lmsReminderSaveSetting($conn, LMS_REM_CHASE_EVERY,   (string)$every);
         lmsReminderSaveSetting($conn, LMS_REM_OPPORTUNISTIC, !empty($input['opportunistic']) ? '1' : '0');
+        // Policies-Design stage 2 - only touched when sent, so an older page cannot switch it off.
+        if (array_key_exists('manager', $input)) lmsReminderSaveSetting($conn, LMS_REM_MANAGER, !empty($input['manager']) ? '1' : '0');
+        if (array_key_exists('manager_days', $input)) lmsReminderSaveSetting($conn, LMS_REM_MANAGER_DAYS, (string)max(1, min(365, (int)$input['manager_days'])));
 
         echo json_encode(['success' => true, 'days_before' => implode(', ', $days)]);
         exit;

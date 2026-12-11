@@ -938,7 +938,7 @@ try {
             html += '<div class="wt-event-list">';
             cal.today_events.forEach(function(ev) {
                 const time = ev.all_day == 1 ? window.t('watchtower.calendar.all_day') : formatTime(ev.start_datetime);
-                html += `<div class="wt-event"><span class="wt-event-time">${time}</span><span class="wt-event-title">${ev.title}</span></div>`;
+                html += `<div class="wt-event"><span class="wt-event-time">${time}</span><span class="wt-event-title">${escapeHtml(ev.title)}</span></div>`;
             });
             html += '</div>';
         } else {
@@ -1141,8 +1141,10 @@ try {
 
     function renderKnowledge(d) {
         const kb = d.knowledge;
+        // People overdue accepting a policy (Policies-Design stage 2) - only sent to LMS managers.
+        const policyOverdue = kb.policy_overdue || 0;
 
-        if (kb.overdue_reviews > 0) {
+        if (kb.overdue_reviews > 0 || policyOverdue > 0) {
             setDot('wtKbDot', 'amber');
         } else {
             setDot('wtKbDot', 'green');
@@ -1152,17 +1154,20 @@ try {
         if (kb.overdue_reviews > 0) {
             html += attentionItem('amber', window.t('watchtower.knowledge.overdue', { count: kb.overdue_reviews }));
         }
+        if (policyOverdue > 0) {
+            html += attentionItem('amber', window.t('watchtower.knowledge.policy_overdue', { count: policyOverdue }));   // translator HTML, as the line above
+        }
         html += '</div>';
 
         if (kb.recent_articles && kb.recent_articles.length > 0) {
             html += '<div style="font-size:var(--font-size-xs, 11px);color:var(--text-faint, #94a3b8);margin-top:8px;text-transform:uppercase;letter-spacing:0.3px;">' + window.t('watchtower.knowledge.published_week') + '</div>';
             html += '<div class="wt-article-list">';
             kb.recent_articles.forEach(function(art) {
-                html += `<div class="wt-article">${art.title}</div>`;
+                html += `<div class="wt-article">${escapeHtml(art.title)}</div>`;
             });
             html += '</div>';
         } else {
-            if (kb.overdue_reviews === 0) {
+            if (kb.overdue_reviews === 0 && policyOverdue === 0) {
                 html += '<div class="wt-attention">' + attentionItem('green', window.t('watchtower.knowledge.up_to_date')) + '</div>';
             }
         }

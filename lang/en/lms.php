@@ -126,6 +126,10 @@ return [
         'reminders_chase_help'  => 'Days between chasing emails. Somebody who has finished the course is never chased.',
         'reminders_opportunistic' => 'Send even without a scheduled task',
         'reminders_opportunistic_help' => 'FreeITSM will send any reminders that are due when somebody opens the LMS, at most once an hour. This makes reminders work without setting anything up — but it is a fallback, not a schedule: if nobody opens the LMS for a week, nothing is sent for a week. For reliable daily sending, run cron/lms_reminders.php once a day.',
+        // Policies-Design stage 2: tell the manager
+        'reminders_manager'      => 'Tell their manager when someone is overdue',
+        'reminders_manager_days' => 'After this many days overdue',
+        'reminders_manager_help' => 'Their manager gets one email listing the people in their team who are that far past a deadline - again only when the list changes. The manager is the one named on the person in People; for an analyst, the manager of the portal user with the same email. Nobody is told about someone with no manager.',
         'reminders_no_mailbox' => 'No mailbox is set up to send from, so no reminder can leave the building. Configure one under Tickets → Settings → Mailboxes first.',
         'reminders_loading'  => 'Working out what would be sent…',
         'reminders_preview'  => '{count} reminders would be sent right now.',
@@ -304,6 +308,13 @@ return [
         'field_group'    => 'Who for *',
         'field_deadline' => 'Deadline',
         'deadline_hint'  => 'Leave blank for no deadline',
+        // Rules (Policies-Design stage 2): whoever has it now - analysts and portal users for a
+        // department, portal users for a company or a location.
+        'field_joiner_days' => 'People who join later get (days)',
+        'joiner_days_hint'  => 'Somebody reached later - added to the group, moved into the department - gets this many days from then, instead of a deadline that may already have passed. Leave blank to give them the deadline above.',
+        'kind_department' => 'By department - everyone in it, now and later',
+        'kind_company'    => 'By company - everyone on the portal in it, now and later',
+        'kind_location'   => 'By location - everyone on the portal there, now and later',
         'select_course'  => 'Select course...',
         'select_group'   => 'Select who it is for...',
         'one_person'     => 'One person…',
@@ -474,6 +485,7 @@ return [
         'policies_step4'        => 'The pencil beside the policy opens its page: who has accepted, who must accept again, who has not yet and who is overdue, the full record, and <strong>Export</strong>.',
         'policies_tip_versions' => '<strong>When the policy changes:</strong> after <em>Save as new version</em> in Knowledge you are asked whether it is a <em>minor change</em> - a typo or a link, so every acceptance still stands - or whether everyone must <em>accept again</em>. Then everyone gets 14 days, and the reminders start again. <strong>Ask again</strong> on the policy page does the same, with the number of days you choose. Only an LMS manager or the owner of the article can ask everyone again.',
         'policies_tip_record'   => '<strong>The record is permanent.</strong> Every acceptance keeps the person, the version, the time and the address it came from, and nothing ever changes or removes it - acceptances of older versions stay, against the version they were for.',
+        'policies_tip_reach'    => '<strong>Reaching the right people:</strong> assign <em>by department</em>, <em>by company</em> or <em>by location</em> and it goes to whoever is there now - somebody who joins or moves picks it up, somebody who leaves drops it. <em>People who join later get</em> a number of days from when they arrive, rather than a deadline that has already passed. Under <strong>Settings - Reminders</strong> their manager can be told once someone is overdue. Someone asked to accept a new version can press <strong>What changed?</strong> (when LMS AI is set up) for a short summary of the difference.',
         'policies_warn'         => '<strong>Whoever a policy is assigned to can read its article</strong>, whatever Knowledge permissions say - which is why only articles meant for everyone can become policies.',
 
         // 3. Groups
@@ -838,6 +850,14 @@ return [
         'err_restricted'  => 'That article is not meant for everyone (it belongs to one company or has an access list), so it cannot be a policy.',
         'err_may_not_reaccept' => 'Only an LMS manager or the article\'s owner can ask everyone to accept again.',
         'err_failed'      => 'The policy could not be loaded or saved.',
+        // "What changed?" (Policies-Design stage 2)
+        'what_changed'        => 'What changed?',
+        'what_working'        => 'Looking at what changed...',
+        'no_text_change'      => 'The words of the policy have not changed - only how it is laid out. Please read it and accept again.',
+        'err_nothing_changed' => 'There is no earlier version of yours to compare with.',
+        'err_no_ai'           => 'This is not available - LMS AI is not set up.',
+        'err_old_version_gone'=> 'The version you accepted is no longer kept, so it cannot be compared. Please read the whole policy.',
+        'err_no_answer'       => 'No answer came back. Please read the whole policy.',
     ],
 
 ];

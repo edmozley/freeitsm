@@ -473,6 +473,8 @@ return [
         'packs_area_starters_body' => 'Karyawan baru, karyawan pindah, dan karyawan keluar yang tanggalnya jatuh pada periode, dan berapa banyak yang siap pada hari itu (setiap langkah selesai pada hari pertama atau terakhir); kasus periode itu menurut jenis, status, atau templat; daftar kasus beserta kemajuannya; dan langkah yang saat ini terlambat. Sebuah kasus masuk periode ketika tanggalnya - hari pertama, tanggal pindah, atau hari terakhir - berada di sana, bukan saat kasus dibuka.',
         'packs_area_problems' => 'Manajemen Masalah',
         'packs_area_problems_body' => 'Tinjauan masalah bulanan: berapa banyak masalah yang terbuka, dibuka dan ditutup dalam periode, known error yang terbuka, dan berapa lama masalah terbuka sudah berjalan; masalah terbuka menurut status atau prioritas; known error beserta solusi sementaranya; masalah yang dibuka atau ditutup dalam periode; masalah yang mengumpulkan tiket terbanyak; dan masalah terbuka yang masih belum memiliki akar masalah setelah jumlah hari yang Anda pilih. Terbuka, known error, dan akar masalah diambil sesuai keadaan saat paket dijalankan.',
+        'packs_area_lms' => 'LMS',
+        'packs_area_lms_body' => 'Kebijakan: untuk masing-masing, versi yang berlaku dan berapa banyak orang yang sudah menyetujuinya, harus menyetujui ulang, belum menyetujui, dan terlambat - atau semua orang yang belum menyetujui, beserta tenggatnya. Hari ini, bukan periodenya; angka yang sama dengan halaman kebijakan itu sendiri.',
         'packs_area_knowledge' => 'Pengetahuan',
         'packs_area_knowledge_body' => 'Bagaimana basis pengetahuan digunakan dan dirawat: ringkasan (artikel yang diterbitkan, jumlah dibaca dalam periode dan berapa oleh pembaca portal, artikel yang ditulis, tinjauan yang terlambat, artikel tanpa pemilik); artikel yang paling banyak dibaca, dengan analis dan pembaca portal dihitung terpisah; artikel yang tidak dibaca siapa pun dalam periode; tinjauan yang terlambat dan artikel tanpa pemilik; apa yang ditulis dan diubah, dan oleh siapa; serta penggunaan setiap artikel di tiket beserta suara membantu dan laporan usang yang masih terbuka. Seorang pembaca dihitung sekali sehari per artikel. Setiap blok hanya menampilkan artikel yang boleh dibuka oleh orang yang membaca paket; masing-masing dapat dipersempit ke satu audiens.',
         'packs_area_checks' => 'Pemeriksaan Pagi',
@@ -777,6 +779,7 @@ return [
                 'assets' => 'Aset dan Intune',
                 'projects' => 'Proyek',
                 'starters' => 'Karyawan baru & keluar',
+                'lms' => 'LMS',
                 'checks' => 'Pemeriksaan Pagi',
             ],
             'scheme' => [
@@ -1031,6 +1034,16 @@ return [
             'days_late' => '{n} hari',
             'empty' => 'Tidak ada karyawan baru, pindah, atau keluar yang tanggalnya jatuh pada periode ini.',
             'empty_overdue' => 'Tidak ada langkah yang terlambat.',
+        ],
+        'lms' => [
+            'col_policy' => 'Kebijakan',
+            'col_version' => 'Versi',
+            'col_share' => '% Disetujui',
+            'opt_show' => 'Tampilkan',
+            'show_summary' => 'Satu baris per kebijakan',
+            'show_people' => 'Siapa yang belum menyetujui',
+            'empty' => 'Belum ada kebijakan.',
+            'empty_people' => 'Semua orang telah menyetujui setiap kebijakan.',
         ],
         'kb' => [
             'published' => 'Diterbitkan',
@@ -1523,6 +1536,14 @@ return [
             'knowledge_kpis' => [
                 'title' => 'Ringkasan pengetahuan',
                 'desc' => 'Artikel yang diterbitkan, jumlah dibaca dalam periode (dan berapa oleh pembaca portal), artikel yang ditulis dalam periode, tinjauan yang terlambat dan artikel tanpa pemilik. Hanya artikel yang boleh dibuka oleh pembaca paket yang dihitung.',
+            ],
+            'lms_policies' => [
+                'title' => 'Persetujuan kebijakan',
+                'desc' => 'Setiap kebijakan LMS: versi yang berlaku, dan berapa banyak orang yang sudah menyetujuinya, harus menyetujui ulang, belum menyetujui, dan terlambat. Hari ini, bukan periodenya.',
+            ],
+            'lms_policies_people' => [
+                'title' => 'Siapa yang belum menyetujui',
+                'desc' => 'Semua orang yang belum menyetujui versi yang berlaku dari setiap kebijakan LMS, yang terlambat lebih dulu, beserta tenggatnya. Hari ini, bukan periodenya.',
             ],
             'knowledge_most_read' => [
                 'title' => 'Artikel paling banyak dibaca',

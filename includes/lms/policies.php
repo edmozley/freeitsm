@@ -275,6 +275,7 @@ function lmsPolicyReport(PDO $conn, int $courseId): array
 {
     $course = lmsPolicyCourse($conn, $courseId);
     if (!$course) return [];
+    lmsJoinersRecord($conn, null, $courseId);   // later joiners' own deadlines, now (stage 2)
     $reach = lmsAssignedLearnersSql($conn);
     // One row per person: two routes to the same person can carry two deadlines - the earliest wins.
     $st = $conn->prepare("SELECT r.learner_type, r.learner_id, MIN(r.deadline) AS deadline
@@ -337,4 +338,97 @@ function lmsPolicyHistory(PDO $conn, int $courseId, int $limit = 1000): array
                             FROM lms_policy_acceptances WHERE course_id = ? ORDER BY accepted_datetime DESC, id DESC LIMIT " . max(1, min(10000, $limit)));
     $st->execute([$courseId]);
     return $st->fetchAll(PDO::FETCH_ASSOC);
+}
+
+// ── "What changed?" (Policies-Design stage 2) ───────────────────────────────
+
+/** A policy's text as paragraphs of plain text - block elements split, tags and spare spaces gone. */
+function lmsPolicyParagraphs(string $html): array
+{
+    $text = preg_replace('#<\s*(br|/p|/li|/h[1-6]|/div|/tr|/blockquote)[^>]*>#i', "\n", $html);
+    $text = html_entity_decode(strip_tags((string)$text), ENT_QUOTES | ENT_HTML5, 'UTF-8');
+    $out = [];
+    foreach (preg_split('/\n+/', $text) as $line) {
+        $line = trim(preg_replace('/\s+/u', ' ', $line));
+        if ($line !== '') $out[] = $line;
+    }
+    return $out;
+}
+
+/**
+ * What changed between two versions of a policy, worked out IN CODE: the paragraphs taken out
+ * and the paragraphs put in, by a longest-common-subsequence over paragraphs (cheap at any
+ * length a policy has). The AI only puts this into words; it never sees anything else.
+ *
+ * @return array{removed: list<string>, added: list<string>}
+ */
+function lmsPolicyDiff(array $old, array $new): array
+{
+    $old = array_slice($old, 0, 600);
+    $new = array_slice($new, 0, 600);
+    $n = count($old); $m = count($new);
+    $L = array_fill(0, $n + 1, array_fill(0, $m + 1, 0));
+    for ($i = $n - 1; $i >= 0; $i--) {
+        for ($j = $m - 1; $j >= 0; $j--) {
+            $L[$i][$j] = $old[$i] === $new[$j] ? $L[$i + 1][$j + 1] + 1 : max($L[$i + 1][$j], $L[$i][$j + 1]);
+        }
+    }
+    $removed = []; $added = []; $i = 0; $j = 0;
+    while ($i < $n && $j < $m) {
+        if ($old[$i] === $new[$j]) { $i++; $j++; }
+        elseif ($L[$i + 1][$j] >= $L[$i][$j + 1]) { $removed[] = $old[$i++]; }
+        else { $added[] = $new[$j++]; }
+    }
+    while ($i < $n) $removed[] = $old[$i++];
+    while ($j < $m) $added[] = $new[$j++];
+    return ['removed' => $removed, 'added' => $added];
+}
+
+/** Is "What changed?" available - LMS AI set up (LMS -> Settings)? */
+function lmsPolicyWhatChangedReady(PDO $conn): bool
+{
+    try {
+        require_once __DIR__ . '/../ai_settings.php';
+        return aiFeatureReady($conn, 'lms_ai');
+    } catch (Throwable) {
+        return false;
+    }
+}
+
+/**
+ * Explain, for one learner, what changed between the version of a policy they accepted and the
+ * one they are asked to accept now. Plain text. Throws InvalidArgumentException with a message
+ * for the person when there is nothing to compare.
+ */
+function lmsPolicyWhatChanged(PDO $conn, array $course, LmsLearner $learner): string
+{
+    $mine = lmsPolicyLatestAcceptance($conn, $course, $learner);
+    if (!$mine || $mine['counts']) throw new InvalidArgumentException(t('lms.policy.err_nothing_changed'));
+    if (!lmsPolicyWhatChangedReady($conn)) throw new InvalidArgumentException(t('lms.policy.err_no_ai'));
+    // knowledge_article_versions keeps each earlier text under the number it had then.
+    $st = $conn->prepare("SELECT body FROM knowledge_article_versions WHERE article_id = ? AND version = ? ORDER BY id DESC LIMIT 1");
+    $st->execute([(int)$course['policy_article_id'], (int)$mine['article_version']]);
+    $oldBody = $st->fetchColumn();
+    if ($oldBody === false) throw new InvalidArgumentException(t('lms.policy.err_old_version_gone'));
+    $diff = lmsPolicyDiff(lmsPolicyParagraphs((string)$oldBody), lmsPolicyParagraphs((string)$course['article_body']));
+    if (!$diff['removed'] && !$diff['added']) return t('lms.policy.no_text_change');
+
+    require_once __DIR__ . '/../ai_settings.php';
+    require_once __DIR__ . '/../ai_provider.php';
+    require_once __DIR__ . '/../ai_conversation.php';
+    $clip = fn(array $a) => implode("\n", array_map(fn($p) => '- ' . mb_substr($p, 0, 600), array_slice($a, 0, 40)));
+    $user = "Policy: " . $course['article_title'] . "\n"
+          . "The person accepted version " . $mine['article_version'] . "; they are now asked to accept version " . $course['article_version'] . ".\n\n"
+          . "Paragraphs TAKEN OUT:\n" . ($diff['removed'] ? $clip($diff['removed']) : '(none)') . "\n\n"
+          . "Paragraphs PUT IN:\n" . ($diff['added'] ? $clip($diff['added']) : '(none)');
+    $system = "You explain to an employee what changed in a company policy since the version they last accepted, so they know what to look at before accepting the new one. "
+            . "You are given only the paragraphs taken out and put in, worked out by code. Say what changed in 2 to 6 short lines, each starting \"- \", most important first; "
+            . "pair a paragraph taken out with the one that replaced it when they are clearly the same rule changed. Use only what you are given - never invent a change - "
+            . "and give no legal advice. Tell them to read the whole policy before accepting. Plain text, no markdown symbols. Answer in " . aiConversationLanguage() . ".";
+    $res = aiProviderChat(aiSettingsLoad($conn, 'lms_ai'), [
+        'system' => $system, 'user' => $user, 'max_tokens' => 500, 'temperature' => 0.2, 'title' => 'FreeITSM LMS',
+    ]);
+    $answer = trim((string)($res['content'] ?? ''));
+    if ($answer === '') throw new InvalidArgumentException(t('lms.policy.err_no_answer'));
+    return $answer;
 }

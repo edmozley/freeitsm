@@ -473,6 +473,8 @@ return [
         'packs_area_starters_body' => 'Tiltredelser, flyttinger og avganger datert i perioden, og hvor mange som var klare på dagen (alle trinn utført innen første eller siste dag); periodens saker etter slag, status eller mal; en liste over dem med fremdrift; og trinnene som er forfalt nå. En sak er i perioden når datoen dens er det - første dag, flyttedato eller siste dag - ikke når den ble åpnet.',
         'packs_area_problems' => 'Problemhåndtering',
         'packs_area_problems_body' => 'Den månedlige problemgjennomgangen: hvor mange problemer som er åpne, åpnet og lukket i perioden, de åpne kjente feilene og hvor gamle de åpne problemene er; de åpne problemene etter status eller prioritet; de kjente feilene med sine midlertidige løsninger; problemene åpnet eller lukket i perioden; de som samlet flest saker; og de åpne som fortsatt ikke har en rotårsak etter et antall dager du velger. Åpen, kjent feil og rotårsak er slik de er når pakken kjøres.',
+        'packs_area_lms' => 'LMS',
+        'packs_area_lms_body' => 'Retningslinjer: for hver av dem versjonen som gjelder, og hvor mange som har godtatt den, må godta på nytt, ikke har gjort det ennå og har forfalt - eller alle som ikke har godtatt, med fristen sin. I dag, ikke perioden; de samme tallene som på retningslinjens egen side.',
         'packs_area_knowledge' => 'Kunnskap',
         'packs_area_knowledge_body' => 'Hvordan kunnskapsbasen brukes og vedlikeholdes: et sammendrag (publiserte artikler, lesinger i perioden og hvor mange av portallesere, skrevne artikler, forfalte gjennomganger, artikler uten eier); de mest leste artiklene, med analytikere og portallesere talt hver for seg; artiklene ingen leste i perioden; forfalte gjennomganger og artikler uten eier; hva som ble skrevet og endret, og av hvem; og hver artikkels bruk i saker med nyttig-stemmene og de åpne rapportene om utdatert innhold. En leser telles én gang per dag per artikkel. Hver blokk viser bare artikler som personen som leser pakken, har lov til å åpne; hver kan avgrenses til én målgruppe.',
         'packs_area_checks' => 'Morgenkontroller',
@@ -777,6 +779,7 @@ return [
                 'assets' => 'Ressurser og Intune',
                 'projects' => 'Prosjekter',
                 'starters' => 'Nyansatte og sluttende',
+                'lms' => 'LMS',
                 'checks' => 'Morgenkontroller',
             ],
             'scheme' => [
@@ -1031,6 +1034,16 @@ return [
             'days_late' => '{n} dager',
             'empty' => 'Ingen nyansatte, omplasseringer eller sluttende har dato i denne perioden.',
             'empty_overdue' => 'Ingen trinn er forfalt.',
+        ],
+        'lms' => [
+            'col_policy' => 'Retningslinje',
+            'col_version' => 'Versjon',
+            'col_share' => 'Godtatt %',
+            'opt_show' => 'Vis',
+            'show_summary' => 'Én linje per retningslinje',
+            'show_people' => 'Hvem som ikke har godtatt',
+            'empty' => 'Det finnes ingen retningslinjer ennå.',
+            'empty_people' => 'Alle har godtatt alle retningslinjer.',
         ],
         'kb' => [
             'published' => 'Publisert',
@@ -1523,6 +1536,14 @@ return [
             'knowledge_kpis' => [
                 'title' => 'Kunnskapssammendrag',
                 'desc' => 'Publiserte artikler, lesinger i perioden (og hvor mange av portallesere), artikler skrevet i perioden, forfalte gjennomganger og artikler uten eier. Bare artikler som leseren av pakken har lov til å åpne, telles.',
+            ],
+            'lms_policies' => [
+                'title' => 'Godtakelse av retningslinjer',
+                'desc' => 'Hver LMS-retningslinje: versjonen som gjelder, og hvor mange som har godtatt den, må godta på nytt, ikke har gjort det ennå og har forfalt. I dag, ikke perioden.',
+            ],
+            'lms_policies_people' => [
+                'title' => 'Hvem som ikke har godtatt',
+                'desc' => 'Alle som ikke har godtatt gjeldende versjon av hver LMS-retningslinje, forfalte først, med fristen sin. I dag, ikke perioden.',
             ],
             'knowledge_most_read' => [
                 'title' => 'Mest leste artikler',

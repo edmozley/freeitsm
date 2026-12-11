@@ -199,6 +199,7 @@ return [
     ],
     'knowledge' => [
         'overdue' => '<span class="wt-attention-bold">{count}</span> लेखांचे पुनरावलोकन थकीत आहे',
+        'policy_overdue' => '<span class="wt-attention-bold">{count}</span> जणांची धोरण स्वीकारण्याची मुदत संपली आहे',
         'published_week' => 'या आठवड्यात प्रकाशित',
         'up_to_date' => 'ज्ञान भांडार अद्ययावत',
     ],

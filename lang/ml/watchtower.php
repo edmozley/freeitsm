@@ -199,6 +199,7 @@ return [
     ],
     'knowledge' => [
         'overdue' => '<span class="wt-attention-bold">{count}</span> ലേഖനം(ങ്ങൾ) അവലോകനത്തിന് കാലാവധി കഴിഞ്ഞു',
+        'policy_overdue' => '<span class="wt-attention-bold">{count}</span> പേർ ഒരു പോളിസി അംഗീകരിക്കാൻ കാലാവധി കഴിഞ്ഞു',
         'published_week' => 'ഈ ആഴ്ച പ്രസിദ്ധീകരിച്ചവ',
         'up_to_date' => 'നോളഡ്ജ് ബേസ് കാലികമാണ്',
     ],

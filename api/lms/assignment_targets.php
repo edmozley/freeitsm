@@ -16,6 +16,8 @@ require_once '../../config.php';
 require_once '../../includes/functions.php';
 require_once '../../includes/rbac.php';
 require_once '../../includes/lms_access.php';
+require_once '../../includes/i18n.php';
+I18n::initFromSession();
 header('Content-Type: application/json');
 
 if (!isset($_SESSION['analyst_id'])) {
@@ -105,6 +107,41 @@ try {
         }
     }
 
+    // RULES (Policies-Design stage 2): whoever has the department, company or location NOW -
+    // so new people pick the course up, and somebody who moves drops it. Only values people
+    // actually have are offered (never typed), each with how many people it reaches today.
+    if (lmsRulesAvailable($conn)) {
+        $depts = [];   // normalised => [name as most people spell it => count]
+        foreach ([
+            "SELECT department, COUNT(*) AS n FROM analysts WHERE is_active = 1 AND department IS NOT NULL AND TRIM(department) <> '' GROUP BY department",
+            "SELECT department, COUNT(*) AS n FROM users WHERE is_active = 1 AND department IS NOT NULL AND TRIM(department) <> '' GROUP BY department",
+        ] as $sql) {
+            foreach ($conn->query($sql)->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                $name = trim(preg_replace('/\s+/u', ' ', (string)$r['department']));
+                $k = lmsNormDept($name);
+                $depts[$k][$name] = ($depts[$k][$name] ?? 0) + (int)$r['n'];
+            }
+        }
+        ksort($depts);
+        foreach ($depts as $spellings) {
+            arsort($spellings);   // the commonest spelling names it; every spelling matches
+            $out[] = ['type' => 'department', 'id' => lmsDepartmentKey((string)array_key_first($spellings)), 'value' => (string)array_key_first($spellings),
+                      'name' => (string)array_key_first($spellings), 'kind' => t('lms.assign_modal.kind_department'), 'member_count' => array_sum($spellings)];
+        }
+        if (isMultiTenant($conn)) {
+            foreach ($conn->query("SELECT t.id, t.name, (SELECT COUNT(*) FROM users u WHERE u.is_active = 1 AND u.tenant_id = t.id) AS n
+                                     FROM tenants t ORDER BY t.name")->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                $out[] = ['type' => 'company', 'id' => (int)$r['id'], 'name' => $r['name'], 'kind' => t('lms.assign_modal.kind_company'), 'member_count' => (int)$r['n']];
+            }
+        }
+        if (recordLocationReady($conn, 'users')) {
+            foreach ($conn->query("SELECT l.id, l.name, COUNT(u.id) AS n FROM asset_locations l
+                                     JOIN users u ON u.location_id = l.id AND u.is_active = 1
+                                 GROUP BY l.id, l.name ORDER BY l.name")->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                $out[] = ['type' => 'location', 'id' => (int)$r['id'], 'name' => $r['name'], 'kind' => t('lms.assign_modal.kind_location'), 'member_count' => (int)$r['n']];
+            }
+        }
+    }
     echo json_encode(['success' => true, 'targets' => $out]);
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'error' => $e->getMessage()]);
