@@ -1265,6 +1265,18 @@ return [
         'check'    => ['rows', 'user_preferences', "preference_key = 'remember_module_section' AND preference_value = 'on'"],
     ],
     [
+        'id'       => 'system.record_preview_hover',   // discussion #459, PR #543 by @cloudcogsio
+        'module'   => 'system',
+        'tier'     => 'extra',
+        'category' => 'productivity',
+        'title'    => 'Peek on hover',
+        'what'     => 'System -> Preferences -> Open record previews when I hover over the badge: resting the mouse on the (i) badge beside a linked record opens its preview, and moving away closes it. A click still pins it open.',
+        'why'      => 'Checking a row of linked records - is this the right ticket, which asset is that - without a click for every one.',
+        'done'     => 'At least one analyst has switched it on.',
+        'link'     => 'system/preferences/',
+        'check'    => ['rows', 'user_preferences', "preference_key = 'record_preview_hover' AND preference_value = 'on'"],
+    ],
+    [
         // GH #530, @bbieganski; the bin was Ed's idea.
         'id'       => 'system.delete_records',
         'module'   => 'system',

@@ -14,6 +14,8 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3475 | System            | Feature     | **Record previews can open on hover (discussion #459, PR #543 by @cloudcogsio).** A personal preference, off by default: System -> Preferences -> Record previews -> "Open record previews when I hover over the badge" (`user_preferences.record_preview_hover`, handed to every analyst page as `window.RECORD_PREVIEW_HOVER` by `includes/waffle-menu.php`). With it on, and only for a mouse on a device that can hover, resting on an ⓘ badge for 300 ms opens its card, leaving badge and card closes it after a 300 ms grace, and a click pins it; touch and keyboard are unchanged either way. Two small fixes along the way: the previous badge's `aria-expanded` is reset when a second card opens, and an answer that lands after its card closed is still cached. New test `tests/record-preview-hover.php` (31 browser checks + 5 wiring checks; 15 fail on the old code). Strings translated into 22 languages; Feature Bingo card `system.record_preview_hover`. |
+| 3476 | Tests             | Fix         | **`tests/preferences-switch-hit-area.php` failed at 390 px once Preferences had an eleventh switch.** It counted exactly ten switches, and its phone-width window (900 px) was only tall enough because every switch happened to fit on one screen: the device override is re-sent before each step and puts the page back at the top, so the last switch sat at 908 px and its clicks landed on nothing (and captions nearby failed at random). Counts raised to 11 / 12, the window to 1400 px, with a TRAP comment; 244/244 three runs in a row. |
 
 
 

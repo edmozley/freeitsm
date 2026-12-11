@@ -18,9 +18,9 @@ I18n::setLocale('en');
 $root = dirname(__DIR__);
 $source = file_get_contents($root . '/system/preferences/index.php');
 preg_match_all('~<(?:label|div) class="toggle-group">.*?<span class="toggle-label"[^>]*>.*?</span>\s*</(?:label|div)>~s', $source, $matches);
-if (count($matches[0]) !== 10) throw new RuntimeException('Expected all ten Preferences switch templates (5.9.0 added the two war room ones).');
+if (count($matches[0]) !== 11) throw new RuntimeException('Expected all eleven Preferences switch templates (5.9.0 added the two war room ones, PR #543 Record previews).');
 preg_match('~<style>(.*?)</style>~s', $source, $style);
-$prefs = array_fill_keys(['search_panel_close_outside', 'remember_module_section', 'remember_company', 'desktop_notifications', 'task_assigned_email'], '');
+$prefs = array_fill_keys(['search_panel_close_outside', 'remember_module_section', 'record_preview_hover', 'remember_company', 'desktop_notifications', 'task_assigned_email'], '');
 $prefs['ticket_workspace'] = '0';
 $prefs['warroom_desktop_alerts'] = '0';
 $prefs['warroom_translate'] = '0';
@@ -59,13 +59,19 @@ exit(ticketWorkspaceBrowser(['index.html' => $html], ['verify' => function (stri
     $checks = [];
     foreach (['light', 'dark'] as $theme) {
         foreach ([1280, 390] as $width) {
-            $device = [['method' => 'Emulation.setDeviceMetricsOverride', 'params' => ['width' => $width, 'height' => 900, 'deviceScaleFactor' => 1, 'mobile' => false]]];
+            // TRAP: every switch must fit in this height at 390 px. The override is
+            // re-sent before each evaluate and puts the page back at the top, so a
+            // switch below the fold is clicked where it is not - its clicks land on
+            // nothing and neighbouring captions fail at random. PR #543's eleventh
+            // switch pushed the last one to 908 px of a 900 px window. Add a switch,
+            // check the 390 px runs still pass; raise this if they do not.
+            $device =[['method' => 'Emulation.setDeviceMetricsOverride', 'params' => ['width' => $width, 'height' => 1400, 'deviceScaleFactor' => 1, 'mobile' => false]]];
             $read('(()=>{document.documentElement.setAttribute("data-theme", ' . json_encode($theme) . ');return true;})()');
             $actualWidth = $read('innerWidth');
             $checks[] = ['label' => "$theme viewport width", 'pass' => $actualWidth === $width, 'detail' => $actualWidth];
             echo "Checking $theme at $actualWidth px...\n";
             $count = $read('document.querySelectorAll(".toggle-group").length');
-            if ($count !== 11) throw new RuntimeException('Not all switch fixtures rendered.');   // 10 templates, the notification one drawn twice
+            if ($count !== 12) throw new RuntimeException('Not all switch fixtures rendered.');   // 11 templates, the notification one drawn twice
             for ($i = 0; $i < $count; $i++) {
                 $prefix = "$theme/$width switch $i";
                 $read('(()=>{window.group=document.querySelectorAll(".toggle-group")[' . $i . '];window.input=group.querySelector("input");input.checked=false;window.changes=0;group.scrollIntoView({block:"center"});return true;})()');
