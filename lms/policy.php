@@ -100,7 +100,7 @@ $translationNamespaces = ['common', 'lms'];
         window.COURSE_ID = <?php echo (int)$courseId; ?>;
         window.KB_BASE   = '../knowledge/';
     </script>
-    <script src="../assets/js/lms-policy.js?v=1"></script>
+    <script src="../assets/js/lms-policy.js?v=2"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

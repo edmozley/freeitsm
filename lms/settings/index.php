@@ -69,6 +69,11 @@ $translationNamespaces = ['common', 'lms'];
         .rem-row small { display: block; margin-top: 6px; color: var(--text-muted, #666); line-height: 1.5; }
         .rem-check { display: flex; align-items: center; gap: 9px; cursor: pointer; margin-bottom: 0; }
         .rem-check input { width: 16px; height: 16px; }
+        /* The day fields are not in a .form-group, so they had the browser's bare box. */
+        .rem-row input[type="text"], .rem-row input[type="number"] {
+            padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+            background: var(--surface); color: var(--text); font: inherit; font-size: var(--font-size-lg);
+        }
 
         /* --warning-*, not --warning: theme.css has no bare --warning token. */
         .rem-warn {

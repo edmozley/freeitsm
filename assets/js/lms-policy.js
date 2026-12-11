@@ -114,8 +114,10 @@ window.LMSPolicyAgain = window.LMSPolicyAgain || {
                 <div class="modal-header">${esc(T('again_title'))}</div>
                 <div class="modal-body" style="padding: 18px 24px;">
                     <p>${esc(T('again_body', { version: version }))}</p>
-                    <label style="display:block; font-weight:600; margin:12px 0 6px;" for="policyAgainDays">${esc(T('again_days'))}</label>
-                    <input type="number" id="policyAgainDays" min="1" max="365" value="14" style="width: 120px;">
+                    <div class="form-group" style="margin-top: 12px;">
+                        <label for="policyAgainDays">${esc(T('again_days'))}</label>
+                        <input type="number" id="policyAgainDays" min="1" max="365" value="14" style="max-width: 120px;">
+                    </div>
                     <div class="policy-accept-error" id="policyAgainError" role="alert" hidden></div>
                 </div>
                 <div class="modal-footer">
