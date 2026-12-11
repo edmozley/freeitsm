@@ -158,8 +158,18 @@
         document.getElementById('rpNewSave').textContent = copyOf ? T('list.copy') : T('list.create');
         document.getElementById('rpNewName').value = copyOf ? T('list.copy_name', { name: copyOf.name }) : '';
         document.getElementById('rpNewDesc').value = copyOf ? (copyOf.description || '') : '';
+        // A copy keeps the shape of what it copies, so the document / slide deck choice is only for New.
+        document.getElementById('rpNewKindRow').hidden = !!copyOf;
+        document.getElementById('rpNewKind').value = 'document';
+        document.getElementById('rpNewSlides').value = '6';
+        kindChanged();
         showError('rpNewError', '');
         openModal('rpNewModal');
+    }
+
+    /** Shows the slide count only when a slide deck is being made. */
+    function kindChanged() {
+        document.getElementById('rpNewSlidesRow').hidden = copyOf !== null || document.getElementById('rpNewKind').value !== 'slides';
     }
 
     /** Creates the pack (or the copy) through create.php and opens it in the designer; a name is required. */
@@ -169,7 +179,9 @@
         const btn = document.getElementById('rpNewSave');
         btn.disabled = true;
         try {
-            const r = await api('create.php', { name, description: document.getElementById('rpNewDesc').value.trim(), copy_of: copyOf ? copyOf.id : 0 });
+            const kind = copyOf ? 'document' : document.getElementById('rpNewKind').value;
+            const slides = Math.max(1, Math.min(40, parseInt(document.getElementById('rpNewSlides').value, 10) || 6));
+            const r = await api('create.php', { name, description: document.getElementById('rpNewDesc').value.trim(), copy_of: copyOf ? copyOf.id : 0, kind, slides });
             open(r.id);
         } catch (e) {
             showError('rpNewError', e.message);
@@ -310,6 +322,6 @@
         }
     }
 
-    window.RPList = { render, openNew, create, closeModal, confirmDelete, fillShareTargets, addShare, saveShares };
+    window.RPList = { render, openNew, create, kindChanged, closeModal, confirmDelete, fillShareTargets, addShare, saveShares };
     load();
 })();

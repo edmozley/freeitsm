@@ -117,6 +117,17 @@ body.rp-designer-body {
 .rp-palette i { width: 9px; height: 18px; display: block; }
 .rp-palette:hover { border-color: var(--border, #ccd); }
 .rp-palette.is-active { border-color: var(--accent); }
+/* Ask AI (Report-Pack-Slides-Design): one row per slide - its title, the box, how it went. */
+.rp-ask-body { max-height: 60vh; overflow-y: auto; }
+.rp-ask-row { padding: 10px 0; border-top: 1px solid var(--border, #e0e0e0); }
+.rp-ask-row:first-of-type { border-top: 0; }
+.rp-ask-title { font-weight: 600; margin-bottom: 6px; color: var(--text, #333); }
+.rp-ask-box { width: 100%; resize: vertical; box-sizing: border-box; }
+.rp-ask-state { min-height: 1.4em; margin-top: 4px; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); }
+.rp-ask-state.is-done { color: var(--success-accent, #107c10); }
+.rp-ask-state.is-error { color: var(--danger-accent, #d13438); }
+/* Colour schemes: the first swatch is the heading colour, a little wider (Report-Pack-Slides-Design). */
+.rp-scheme i:first-child { width: 14px; }
 .rp-dates input { font: inherit; font-size: var(--font-size-sm, 12px); padding: 3px 4px; border: 1px solid var(--border, #ccd); border-radius: 5px; background: var(--surface, #fff); color: var(--text, #333); }
 .rp-period-text { font-size: var(--font-size-xs, 11px); color: var(--text-dim, #888); }
 

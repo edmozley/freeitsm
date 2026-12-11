@@ -34,7 +34,9 @@
     const LINE = 1.28;                    // line height, as a multiple of font size
     const GUTTER = 5;                     // mm between grid columns
     const ROW_GAP = 4.5;                  // mm between rows of blocks
-    const PAGE_SIZES = { A4: [210, 297], Letter: [215.9, 279.4], Legal: [215.9, 355.6], A3: [297, 420] };
+    // Slide: a 16:9 slide, 10 x 5.625 in - PowerPoint's and Google Slides' widescreen shape. Listed
+    // portrait-first like the paper sizes; a slide is always landscape (pageGeometry).
+    const PAGE_SIZES = { A4: [210, 297], Letter: [215.9, 279.4], Legal: [215.9, 355.6], A3: [297, 420], Slide: [142.875, 254] };
     const FONT_CSS = {
         helvetica: 'Helvetica, Arial, "Liberation Sans", sans-serif',
         times: '"Times New Roman", Times, "Liberation Serif", serif',
@@ -683,7 +685,7 @@
      */
     function pageGeometry(design) {
         const [w0, h0] = PAGE_SIZES[design.page.size] || PAGE_SIZES.A4;
-        const land = design.page.orient === 'landscape';
+        const land = design.page.orient === 'landscape' || design.page.size === 'Slide';   // a slide is never portrait
         const pw = land ? h0 : w0, ph = land ? w0 : h0;
         const m = design.page.margin;
         return { pw, ph, m, cw: pw - m.l - m.r };

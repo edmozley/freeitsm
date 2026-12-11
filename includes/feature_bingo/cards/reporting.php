@@ -138,6 +138,33 @@ return [
         'check'    => ['setting', 'reporting_ai_provider', 'nonempty'],
     ],
     [
+        'id'       => 'reporting.slide_deck',   // Report-Pack-Slides-Design, 11 December 2026
+        'module'   => 'reporting',
+        'tier'     => 'extra',
+        'category' => 'insight',
+        'title'    => 'Present it as slides',
+        'what'     => 'Reporting -> Packs -> New -> A slide deck: 16:9 slides with a title slide, your logo and the slide numbers, the same blocks as any pack, a colour scheme in one click, and PowerPoint beside Export PDF - real, editable text in the slides.',
+        'why'      => 'The monthly service review stops being screenshots pasted into PowerPoint: pick the period, export, present.',
+        'done'     => 'A Report Pack has been made as a slide deck.',
+        'link'     => 'reporting/packs/',
+        'check'    => ['rows', 'report_packs', "design LIKE '%\"size\":\"Slide\"%'"],
+    ],
+    [
+        'id'       => 'reporting.slide_ask_ai',   // Report-Pack-Slides-Design stage 3
+        'module'   => 'reporting',
+        'tier'     => 'extra',
+        'category' => 'ai',
+        'title'    => 'Let AI fill the slides',
+        'what'     => 'Ask AI on a slide deck: say what each slide should show and the AI places blocks you have access to and writes a short commentary from their figures - it never makes up a number and never sees what is inside a table.',
+        'why'      => 'A first draft of the deck in a minute, built from the same live blocks as everything else - so next month it is the same deck for a new period.',
+        'done'     => 'Reporting AI is set up and a slide deck exists.',
+        'link'     => 'reporting/packs/',
+        'check'    => ['all', [
+            ['setting', 'reporting_ai_provider', 'nonempty'],
+            ['rows', 'report_packs', "design LIKE '%\"size\":\"Slide\"%'"],
+        ]],
+    ],
+    [
         'id'       => 'reporting.job_health_tuned',
         'module'   => 'reporting',
         'tier'     => 'extra',

@@ -1,7 +1,7 @@
 <?php
 /**
  * Report Packs: make a new pack (with the starter design), or a copy of one.
- * POST {name, description?, copy_of?}
+ * POST {name, description?, copy_of?, kind?, slides?} - kind 'slides' makes a slide deck of that many slides (1-40)
  *
  * A copy belongs to whoever made it and is shared with nobody: copying a pack you
  * can only VIEW is how you get one of your own to change.
@@ -23,7 +23,11 @@ try {
     if ($name === '') rpFail(t('reporting.packs.err.name_required'));
     $desc = trim(rpStr($in['description'] ?? '', 500));
 
-    $design = rpDefaultDesign($name);
+    // A slide deck (Report-Pack-Slides-Design): 16:9 pages, a title slide and N titled slides.
+    // Anything else is a document, as before - an old client that sends no kind gets one.
+    $design = ($in['kind'] ?? '') === 'slides'
+        ? rpSlideDeckDesign($name, (int)($in['slides'] ?? 6))
+        : rpDefaultDesign($name);
     $copyOf = (int)($in['copy_of'] ?? 0);
     if ($copyOf > 0) {
         if (rpRole($conn, $aid, $copyOf) === null) rpFail(t('reporting.packs.err.not_found'), 404);

@@ -69,6 +69,20 @@ $translationNamespaces = ['common', 'reporting'];
                     <label class="form-label" for="rpNewDesc"><?php echo htmlspecialchars(t('reporting.packs.list.description')); ?></label>
                     <input type="text" id="rpNewDesc" class="rp-input" maxlength="500">
                 </div>
+                <!-- A document or a 16:9 slide deck (Report-Pack-Slides-Design). Hidden when copying:
+                     a copy keeps the shape of the pack it copies. -->
+                <div class="form-group" id="rpNewKindRow">
+                    <label class="form-label" for="rpNewKind"><?php echo htmlspecialchars(t('reporting.packs.list.kind')); ?></label>
+                    <select id="rpNewKind" class="rp-input" onchange="RPList.kindChanged()">
+                        <option value="document"><?php echo htmlspecialchars(t('reporting.packs.list.kind_document')); ?></option>
+                        <option value="slides"><?php echo htmlspecialchars(t('reporting.packs.list.kind_slides')); ?></option>
+                    </select>
+                </div>
+                <div class="form-group" id="rpNewSlidesRow" hidden>
+                    <label class="form-label" for="rpNewSlides"><?php echo htmlspecialchars(t('reporting.packs.list.slides')); ?></label>
+                    <input type="number" id="rpNewSlides" class="rp-input" min="1" max="40" value="6">
+                    <div class="rp-hint"><?php echo htmlspecialchars(t('reporting.packs.list.slides_hint')); ?></div>
+                </div>
                 <div class="rp-form-error" id="rpNewError" hidden></div>
             </div>
             <div class="modal-footer">
@@ -121,7 +135,7 @@ $translationNamespaces = ['common', 'reporting'];
     </div>
 
     <script>window.RP_API = '../../api/reporting/packs/';</script>
-    <script src="../../assets/js/report-packs/list.js?v=1"></script>
+    <script src="../../assets/js/report-packs/list.js?v=2"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

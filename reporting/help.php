@@ -164,6 +164,17 @@ $translationNamespaces = ['common', 'reporting'];
                     </div>
                     <p class="help-note"><?php echo htmlspecialchars(t('reporting.help.packs_requester_department')); ?></p><?php /* discussion #382 */ ?>
 
+                    <!-- Slide decks, PowerPoint, colour schemes and Ask AI (Report-Pack-Slides-Design, 11 December 2026) -->
+                    <h4 id="report-packs-slides"><?php echo htmlspecialchars(t('reporting.help.packs_slides_heading')); ?></h4>
+                    <div class="help-defs">
+                        <?php foreach (['new', 'pptx', 'schemes', 'ai'] as $k): ?>
+                        <div class="help-def">
+                            <span class="help-def-term"><?php echo htmlspecialchars(t('reporting.help.packs_slides_' . $k)); ?></span>
+                            <div class="help-def-desc"><?php echo htmlspecialchars(t('reporting.help.packs_slides_' . $k . '_body')); ?></div>
+                        </div>
+                        <?php endforeach; ?>
+                    </div>
+
                     <h4><?php echo htmlspecialchars(t('reporting.help.packs_keys_heading')); ?></h4>
                     <div class="help-table">
                         <table>

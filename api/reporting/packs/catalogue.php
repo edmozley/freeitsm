@@ -6,6 +6,7 @@
  */
 session_start(['read_and_close' => true]);
 require_once __DIR__ . '/../../../includes/report_packs/api_common.php';
+require_once __DIR__ . '/../../../includes/report_packs/ai.php';
 if (!isset($_SESSION['analyst_id'])) rpFail('Not authenticated', 401);
 requireModuleAccessJson('reporting');
 
@@ -30,6 +31,8 @@ try {
         'companies'     => $companies,
         'multi_company' => isMultiTenant($conn),
         'presets'       => $presets,
+        // Ask AI on a slide (Report-Pack-Slides-Design): offered only when Reporting AI is set up.
+        'ai_ready'      => rpAiReady($conn),
     ]);
 } catch (Throwable $e) {
     error_log('report packs catalogue: ' . $e->getMessage());

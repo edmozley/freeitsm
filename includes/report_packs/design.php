@@ -30,7 +30,8 @@ const RP_DESIGN_VERSION = 1;
 const RP_MAX_DESIGN_BYTES = 2 * 1024 * 1024;
 const RP_MAX_BLOCKS = 400;
 const RP_MAX_PARAGRAPHS = 800;
-const RP_PAGE_SIZES = ['A4', 'Letter', 'Legal', 'A3'];
+const RP_PAGE_SIZES = ['A4', 'Letter', 'Legal', 'A3', 'Slide'];   // Slide: 16:9, always landscape (Report-Pack-Slides-Design)
+const RP_MAX_SLIDES = 40;
 const RP_FONTS = ['helvetica', 'times', 'courier'];
 const RP_PALETTES = ['default', 'ocean', 'sunset', 'forest', 'mono', 'vivid'];
 const RP_FIELDS = ['page', 'pages', 'date_from', 'date_to', 'today', 'title', 'company'];
@@ -86,6 +87,42 @@ function rpDefaultDesign(string $name): array
             ['id' => 'b2', 'type' => 'text', 'span' => 12, 'doc' => [rpPara(t('reporting.packs.starter.summary_text'))]],
         ],
     ];
+}
+
+/**
+ * The design a new SLIDE DECK starts from (Report-Pack-Slides-Design, 11 December 2026): a 16:9
+ * page, a title slide (the cover: logo, name, period), then a titled slide per slide asked for,
+ * each starting on a new slide with a line to replace. A small logo in the corner and the slide
+ * number at the foot are the ordinary header and footer, so they are edited as on any pack.
+ *
+ * @param string $name  the deck's name, shown on the title slide
+ * @param int $slides  how many slides, the title slide included (1 - RP_MAX_SLIDES)
+ */
+function rpSlideDeckDesign(string $name, int $slides): array
+{
+    $slides = max(1, min(RP_MAX_SLIDES, $slides));
+    $d = rpDefaultDesign($name);
+    $d['page'] = ['size' => 'Slide', 'orient' => 'landscape', 'margin' => ['t' => 10, 'r' => 12, 'b' => 10, 'l' => 12]];
+    $d['theme']['size'] = 12;
+    $d['header'] = ['on' => true, 'rule' => false, 'first' => true, 'doc' => [
+        ['t' => 'img', 'src' => 'logo', 'w' => 14, 'a' => 'right'],
+    ]];
+    $d['footer'] = ['on' => true, 'rule' => false, 'doc' => [
+        rpPara('', ['a' => 'right', 'r' => [['fld' => 'page', 'sz' => 9, 'c' => '#666666']]]),
+    ]];
+    $d['cover'] = ['on' => true, 'doc' => [
+        ['t' => 'img', 'src' => 'logo', 'w' => 36, 'a' => 'center'],
+        rpPara('', ['t' => 'h1', 'a' => 'center', 'r' => [['fld' => 'title', 'sz' => 26]]]),
+        rpPara('', ['a' => 'center', 'r' => [['fld' => 'date_from', 'sz' => 13], ['x' => ' - ', 'sz' => 13], ['fld' => 'date_to', 'sz' => 13]]]),
+    ]];
+    $d['toc'] = ['on' => false, 'title' => t('reporting.packs.starter.contents')];
+    $d['blocks'] = [];
+    for ($n = 2; $n <= $slides; $n++) {
+        $d['blocks'][] = ['id' => 'h' . $n, 'type' => 'heading', 'span' => 12, 'level' => 1, 'toc' => true,
+                          'text' => t('reporting.packs.starter.slide_n', ['n' => $n]), 'newPage' => $n > 2];
+        $d['blocks'][] = ['id' => 't' . $n, 'type' => 'text', 'span' => 12, 'doc' => [rpPara(t('reporting.packs.starter.slide_text'))]];
+    }
+    return $d;
 }
 
 /**
@@ -200,7 +237,8 @@ function rpCleanDesign($d, string $name): array
     $m  = is_array($pg['margin'] ?? null) ? $pg['margin'] : [];
     $page = [
         'size'   => rpPick($pg['size'] ?? 'A4', RP_PAGE_SIZES, 'A4'),
-        'orient' => rpPick($pg['orient'] ?? 'portrait', ['portrait', 'landscape'], 'portrait'),
+        // A slide is always landscape - the engine draws it so whatever this says; keep them agreeing.
+        'orient' => ($pg['size'] ?? '') === 'Slide' ? 'landscape' : rpPick($pg['orient'] ?? 'portrait', ['portrait', 'landscape'], 'portrait'),
         'margin' => [
             't' => rpNum($m['t'] ?? 18, 5, 50, 18), 'r' => rpNum($m['r'] ?? 16, 5, 50, 16),
             'b' => rpNum($m['b'] ?? 18, 5, 50, 18), 'l' => rpNum($m['l'] ?? 16, 5, 50, 16),

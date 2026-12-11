@@ -196,13 +196,13 @@
          * Returns the PDF file name - the pack name plus the date period, with characters files cannot
          * hold replaced.
          */
-        rt.fileName = function () {
+        rt.fileName = function (ext) {
             /** Replaces characters not allowed in file names with "-" and collapses whitespace. */
             const clean = s => String(s || '').replace(/[\\/:*?"<>|\u0000-\u001f]+/g, '-').replace(/\s+/g, ' ').trim();
             const period = rt.fields.date_from && rt.fields.date_to
                 ? ' - ' + clean(rt.fields.date_from).replace(/\//g, '.') + ' to ' + clean(rt.fields.date_to).replace(/\//g, '.')
                 : '';
-            return (clean(rt.name) || 'Report').slice(0, 150) + period + '.pdf';
+            return (clean(rt.name) || 'Report').slice(0, 150) + period + '.' + (ext || 'pdf');
         };
 
         /** Everything the report will print - the design and its data - for the fonts it needs. */
@@ -233,6 +233,35 @@
                 logo: rt.logo && rt.logo.dataUrl ? rt.logo : null,
                 chartImage: (it) => rt.chartImage(it, 3),
             });
+        };
+
+        /**
+         * Load everything, lay out, and build the PowerPoint file (Report-Pack-Slides-Design) -
+         * the same layout as the PDF, so the same measuring fonts are loaded first. Resolves to a Blob.
+         */
+        rt.buildPptx = async function () {
+            await rt.loadContext();
+            await rt.loadData();
+            await rt.prepareFonts();   // the layout is the PDF's, measured with the PDF's fonts
+            const layout = rt.layout();
+            return window.RPRenderPptx.build(layout, {
+                title: rt.name,
+                logo: rt.logo && rt.logo.dataUrl ? rt.logo : null,
+                chartImage: (it) => rt.chartImage(it, 3),
+            });
+        };
+
+        /** Builds the PowerPoint file and saves it as a download; resolves to the Blob. */
+        rt.exportPptx = async function () {
+            const blob = await rt.buildPptx();
+            const a = document.createElement('a');
+            a.href = URL.createObjectURL(blob);
+            a.download = rt.fileName('pptx');
+            document.body.append(a);
+            a.click();
+            a.remove();
+            setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+            return blob;
         };
 
         /** Builds the PDF and saves it as a download; resolves to the document. */

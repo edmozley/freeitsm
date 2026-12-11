@@ -93,6 +93,8 @@
         redo: 'M15 14l5-5-5-5M20 9H9.5a5.5 5.5 0 0 0 0 11H13',
         save: 'M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2zM17 21v-8H7v8M7 3v5h8',
         pdf: 'M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M12 18v-6M9 15l3 3 3-3',
+        slides: 'M3 4h18v12H3zM8 20h8M12 16v4M7 12l3-3 2 2 4-4',
+        ai: 'M12 3l1.8 4.7L18.5 9.5l-4.7 1.8L12 16l-1.8-4.7L5.5 9.5l4.7-1.8zM19 15l.8 2.2 2.2.8-2.2.8L19 21l-.8-2.2-2.2-.8 2.2-.8z',
         back: 'M15 18l-6-6 6-6',
         cut: 'M6 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM6 21a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM20 4L8.12 15.88M14.47 14.48L20 20M8.12 8.12L12 12',
         copy: 'M20 9h-9a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-9a2 2 0 0 0-2-2zM5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1',
@@ -231,6 +233,7 @@
             S.pack = p.pack; S.role = p.pack.role; S.design = p.pack.design; S.name = p.pack.name;
             S.desc = p.pack.description || ''; S.updated = p.pack.updated;
             S.catalogue = c.catalogue; S.presets = c.presets; S.companies = c.companies; S.multiCompany = c.multi_company;
+            S.aiReady = !!c.ai_ready;   // Ask AI on a slide: only when Reporting AI is set up
         } catch (e) {
             app.replaceChildren(h('div', { class: 'rp-boot rp-boot-error' },
                 h('p', { text: e.message }), h('a', { href: './', class: 'btn btn-secondary', text: T('designer.back') })));
@@ -272,6 +275,8 @@
             canEdit() ? h('button', { class: 'btn btn-secondary rp-btn', onclick: save, title: 'Ctrl+S' }, icon('save', 16), T('list.save')) : null,
             !canEdit() ? h('button', { class: 'btn btn-secondary rp-btn', onclick: copyPack }, icon('copy', 16), T('list.copy')) : null,
             h('button', { class: 'btn btn-primary rp-btn', onclick: exportPdf, title: 'Ctrl+P' }, icon('pdf', 16), T('designer.export')),
+            // Report-Pack-Slides-Design: the same pages as PowerPoint slides - any pack, a slide deck above all.
+            h('button', { class: 'btn btn-primary rp-btn', id: 'rpExportPptx', onclick: exportPptx, title: T('designer.export_pptx_title') }, icon('slides', 16), T('designer.export_pptx')),
         );
 
         els.ribbon = h('div', { class: 'rp-ribbon', role: 'toolbar', 'aria-label': T('designer.ribbon') });
@@ -323,7 +328,7 @@
                 text: t.label, onclick: () => { S.tab = t.id; buildRibbon(); },
             })));
         const active = tabs.find(t => t.id === S.tab) || tabs[0];
-        const panel = h('div', { class: 'rp-panel', role: 'tabpanel' }, active.groups().map(g =>
+        const panel = h('div', { class: 'rp-panel', role: 'tabpanel' }, active.groups().filter(Boolean).map(g =>
             h('div', { class: 'rp-group' }, h('div', { class: 'rp-group-body' }, g.items), h('div', { class: 'rp-group-label', text: g.label }))));
         els.ribbon.replaceChildren(tabBar, panel);
         refreshRibbonState();
@@ -385,6 +390,10 @@
         const ed = () => !!S.editing;
         const sizes = [7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 24, 28, 32, 36, 48].map(v => ({ value: v, label: String(v) }));
         return [
+            // Report-Pack-Slides-Design stage 3: describe each slide (or section) and let the AI place blocks.
+            S.aiReady ? { label: T('designer.grp.ai'), items: [
+                rb('ai', T('designer.ask_ai'), openAskAi, { big: true }),
+            ] } : null,
             { label: T('designer.grp.clipboard'), items: [
                 rb('paste', T('designer.paste'), pasteBlock, { big: true, disabled: !clip(), cmd: 'paste' }),
                 h('div', { class: 'rp-stack' },
@@ -482,12 +491,15 @@
             { label: T('designer.grp.page_setup'), items: [
                 h('div', { class: 'rp-stack' },
                     h('label', { class: 'rp-field-row' }, h('span', { text: T('designer.size_page') }),
-                        sel(['A4', 'Letter', 'Legal', 'A3'].map(v => ({ value: v, label: v })), d.page.size, v => commit(x => { x.page.size = v; }), { label: T('designer.size_page') })),
+                        sel(['A4', 'Letter', 'Legal', 'A3', 'Slide'].map(v => ({ value: v, label: v === 'Slide' ? T('designer.size_slide') : v })), d.page.size,
+                            // A slide is always landscape (engine.js pageGeometry); say so in the design too.
+                            // Rebuilt so the orientation buttons grey out (or come back) at once.
+                            v => { commit(x => { x.page.size = v; if (v === 'Slide') x.page.orient = 'landscape'; }); buildRibbon(); }, { label: T('designer.size_page') })),
                     h('label', { class: 'rp-field-row' }, h('span', { text: T('designer.margins') }),
                         sel([['normal', 'designer.m_normal'], ['narrow', 'designer.m_narrow'], ['wide', 'designer.m_wide'], ['custom', 'designer.m_custom']].map(([v, k]) => ({ value: v, label: T(k) })),
                             marginName(d.page.margin), v => { if (MARGINS[v]) commit(x => { x.page.margin = clone(MARGINS[v]); }); else { S.sel = null; scheduleRender(); } }, { label: T('designer.margins') }))),
-                rb('portrait', T('designer.portrait'), () => commit(x => { x.page.orient = 'portrait'; }), { big: true, pressed: d.page.orient === 'portrait' }),
-                rb('landscape', T('designer.landscape'), () => commit(x => { x.page.orient = 'landscape'; }), { big: true, pressed: d.page.orient === 'landscape' }),
+                rb('portrait', T('designer.portrait'), () => commit(x => { x.page.orient = 'portrait'; }), { big: true, pressed: d.page.orient === 'portrait', disabled: d.page.size === 'Slide' }),
+                rb('landscape', T('designer.landscape'), () => commit(x => { x.page.orient = 'landscape'; }), { big: true, pressed: d.page.orient === 'landscape', disabled: d.page.size === 'Slide' }),
             ] },
             { label: T('designer.grp.arrange'), items: [
                 h('div', { class: 'rp-widths' }, WIDTHS.map(([span, key]) => h('button', {
@@ -510,8 +522,27 @@
     }
 
     /**
-     * The Design tab: theme font and body size, heading and table colours, chart palette and table
-     * stripes.
+     * Colour schemes (Report-Pack-Slides-Design, 11 December 2026): one click sets the heading,
+     * accent and table colours and the chart palette together. Each heading colour is taken from
+     * its palette, so headings, tables and charts belong together. A starting point, not a lock -
+     * every colour can still be changed on its own afterwards. 'navy' is the starter design's.
+     */
+    const SCHEMES = {
+        navy:     { heading: '#1f3864', accent: '#1f3864', th_bg: '#1f3864', th_fg: '#ffffff', palette: 'default' },
+        ocean:    { heading: '#0b4f6c', accent: '#01baef', th_bg: '#0b4f6c', th_fg: '#ffffff', palette: 'ocean' },
+        forest:   { heading: '#1b4332', accent: '#40916c', th_bg: '#2d6a4f', th_fg: '#ffffff', palette: 'forest' },
+        sunset:   { heading: '#9d0208', accent: '#f77f00', th_bg: '#264653', th_fg: '#ffffff', palette: 'sunset' },
+        graphite: { heading: '#1f2937', accent: '#4472c4', th_bg: '#374151', th_fg: '#ffffff', palette: 'mono' },
+        vivid:    { heading: '#3a0ca3', accent: '#ff006e', th_bg: '#3a0ca3', th_fg: '#ffffff', palette: 'vivid' },
+    };
+    /** The scheme the theme matches exactly, or null when a colour has been changed by hand. */
+    function currentScheme(th) {
+        return Object.keys(SCHEMES).find(k => Object.entries(SCHEMES[k]).every(([p, v]) => String(th[p]).toLowerCase() === v)) || null;
+    }
+
+    /**
+     * The Design tab: colour schemes, theme font and body size, heading and table colours, chart
+     * palette and table stripes.
      */
     function designGroups() {
         const th = S.design.theme;
@@ -520,7 +551,18 @@
          * into one undo step.
          */
         const set = (k) => (v) => commit(x => { x.theme[k] = v; }, { merge: 'theme-' + k });
+        const active = currentScheme(th);
         return [
+            { label: T('designer.grp.schemes'), items: [
+                h('div', { class: 'rp-palettes' }, Object.keys(SCHEMES).map(k => h('button', {
+                    class: 'rp-palette rp-scheme' + (active === k ? ' is-active' : ''), title: T('designer.scheme.' + k), 'aria-label': T('designer.scheme.' + k),
+                    'aria-pressed': String(active === k),
+                    // TRAP: commit() never rebuilds the ribbon - doing so on every change would
+                    // destroy a colour picker while it is being dragged. A ONE-CLICK choice like
+                    // this rebuilds it itself, so the chosen scheme and its colours show at once.
+                    onclick: () => { commit(x => { Object.assign(x.theme, SCHEMES[k]); }); buildRibbon(); },
+                }, [SCHEMES[k].heading].concat(window.RPCharts.PALETTES[SCHEMES[k].palette].slice(0, 3)).map(c => h('i', { style: { background: c } }))))),
+            ] },
             { label: T('designer.grp.theme'), items: [
                 h('div', { class: 'rp-stack' },
                     h('label', { class: 'rp-field-row' }, h('span', { text: T('designer.font') }),
@@ -538,7 +580,7 @@
             { label: T('designer.grp.charts'), items: [
                 h('div', { class: 'rp-palettes' }, Object.keys(window.RPCharts.PALETTES).map(p => h('button', {
                     class: 'rp-palette' + (th.palette === p ? ' is-active' : ''), title: T('designer.palette.' + p), 'aria-label': T('designer.palette.' + p),
-                    onclick: () => set('palette')(p),
+                    onclick: () => { set('palette')(p); buildRibbon(); },   // show which palette is chosen
                 }, window.RPCharts.PALETTES[p].slice(0, 5).map(c => h('i', { style: { background: c } }))))),
             ] },
             { label: T('designer.grp.tables'), items: [
@@ -1674,6 +1716,116 @@
         } finally { over.remove(); }
     }
 
+    // ── Ask AI (Report-Pack-Slides-Design, stage 3) ─────────────────────
+
+    /**
+     * The pack's slides - or a document's sections: each level-1 heading starts one, up to the
+     * next. [{heading, from, to}] as indexes into design.blocks, `to` exclusive.
+     */
+    function slideSections() {
+        const bl = S.design.blocks, out = [];
+        bl.forEach((b, i) => { if (b.type === 'heading' && b.level === 1) out.push({ heading: b, from: i }); });
+        out.forEach((s, k) => { s.to = k + 1 < out.length ? out[k + 1].from : bl.length; });
+        return out;
+    }
+
+    /**
+     * Puts one AI plan on a section as ONE undoable change: the heading takes the plan's title,
+     * and everything under it is replaced by the commentary and the blocks. The blocks are
+     * ordinary blocks - their figures are worked out by code each time the pack opens.
+     */
+    function applyPlan(headingId, plan) {
+        const slide = S.design.page.size === 'Slide';
+        // A slide is short: charts sized so the title, commentary and a row of charts fit on it -
+        // lower still when a row of KPI tiles shares the slide. Documents keep the usual height.
+        const hasKpi = plan.blocks.some(b => (S.catalogue.handlers[b.handler] || {}).kind === 'kpi');
+        const chartH = slide ? (hasKpi ? 50 : 66) : undefined;
+        commit(d => {
+            const hi = d.blocks.findIndex(b => b.id === headingId);
+            if (hi < 0) return;
+            let end = hi + 1;
+            while (end < d.blocks.length && !(d.blocks[end].type === 'heading' && d.blocks[end].level === 1)) end++;
+            if (plan.title) d.blocks[hi].text = plan.title;
+            const add = [];
+            if (plan.commentary) add.push({ id: uid(), type: 'text', span: 12, doc: [{ t: 'p', a: 'left', r: [{ x: plan.commentary }] }] });
+            plan.blocks.forEach((p, i) => {
+                const kind = (S.catalogue.handlers[p.handler] || {}).kind;
+                const b = { id: uid(), type: 'data', span: p.span, handler: p.handler, opts: clone(p.opts || {}), title: p.title, showTitle: true };
+                if (i === 0) b.newRow = true;
+                if (chartH && kind === 'chart') b.height = chartH;
+                add.push(b);
+            });
+            d.blocks.splice(hi + 1, end - hi - 1, ...add);
+        }, { data: true });
+    }
+
+    /**
+     * The Ask AI dialog: one box per slide (or section) - "what should this slide show?" - and
+     * Build, which asks for each filled-in box in turn and puts each answer on its slide.
+     */
+    function openAskAi() {
+        if (RPEditor.isActive()) RPEditor.close(true);
+        const secs = slideSections();
+        const rows = secs.map((s, k) => {
+            const box = h('textarea', { class: 'rp-input rp-ask-box', rows: 2, maxlength: 1000, placeholder: T('designer.ask_ph'),
+                'aria-label': T('designer.ask_for', { title: s.heading.text || String(k + 1) }) });
+            const state = h('div', { class: 'rp-ask-state', role: 'status' });
+            return { id: s.heading.id, box, state,
+                el: h('div', { class: 'rp-ask-row' }, h('div', { class: 'rp-ask-title', text: s.heading.text || ('#' + (k + 1)) }), box, state) };
+        });
+        const build = h('button', { class: 'btn btn-primary', text: T('designer.ask_build') });
+        const close = h('button', { class: 'btn btn-secondary', text: T('list.cancel') });
+        const m = h('div', { class: 'modal active', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'rpAskTitle' },
+            h('div', { class: 'modal-content rp-modal-md' },
+                h('div', { class: 'modal-header', id: 'rpAskTitle', text: T('designer.ask_title') }),
+                h('div', { class: 'modal-body rp-ask-body' },
+                    h('p', { class: 'rp-hint', text: T('designer.ask_intro', { from: rt.fields.date_from || '', to: rt.fields.date_to || '' }) }),
+                    secs.length ? rows.map(r => r.el) : h('p', { text: T('designer.ask_none') })),
+                h('div', { class: 'modal-footer' }, close, build)));
+        let busy = false;
+        close.onclick = () => { if (!busy) m.remove(); };
+        build.onclick = async () => {
+            const todo = rows.filter(r => r.box.value.trim() !== '');
+            if (!todo.length) { if (rows[0]) rows[0].box.focus(); return; }
+            busy = true; build.disabled = true; close.disabled = true;
+            let ok = 0;
+            for (const r of todo) {
+                r.state.className = 'rp-ask-state is-busy'; r.state.textContent = T('designer.ask_working');
+                try {
+                    const plan = await api('ai_slide.php', { ask: r.box.value.trim(), criteria: S.design.criteria });
+                    applyPlan(r.id, plan);
+                    r.state.className = 'rp-ask-state is-done';
+                    r.state.textContent = T('designer.ask_done', { n: plan.blocks.length });
+                    ok++;
+                } catch (e) {
+                    r.state.className = 'rp-ask-state is-error'; r.state.textContent = e.message;
+                }
+            }
+            busy = false; close.disabled = false; close.textContent = T('designer.ask_close');
+            build.disabled = false;
+            announce(T('designer.ask_finished', { n: ok }));
+        };
+        document.body.append(m);
+        if (rows[0]) rows[0].box.focus();
+    }
+
+    /**
+     * Exports the pack as a PowerPoint file behind a busy overlay (Report-Pack-Slides-Design). The
+     * same pages as the PDF, drawn by render-pptx.js; every language prints, as PowerPoint uses the
+     * viewer's own fonts.
+     */
+    async function exportPptx() {
+        if (RPEditor.isActive()) RPEditor.close(true);
+        const over = h('div', { class: 'rp-busy', role: 'status' }, h('div', { class: 'rp-busy-box' }, h('div', { class: 'rp-spinner' }), h('span', { text: T('designer.exporting_pptx') })));
+        document.body.append(over);
+        try {
+            rt.name = S.name;
+            await rt.exportPptx();
+        } catch (e) {
+            toast(T('designer.export_pptx_failed') + ' ' + (e.message || ''), true);
+        } finally { over.remove(); }
+    }
+
     let toastTimer = null;
     /**
      * Shows a message at the bottom of the screen for five seconds, styled as a warning when warn is
@@ -1690,7 +1842,7 @@
     }
 
     // Exposed for tests and for the harness that drives the designer headless.
-    window.RPDesigner = { S, rt, commit, undo, redo, select, insertTool, applyDrop, dropTarget, setSpan, moveBlock, deleteBlock, editBlock, editRegion, save, render, setZoom, rowOf };
+    window.RPDesigner = { S, rt, exportPptx, openAskAi, applyPlan, slideSections, commit, undo, redo, select, insertTool, applyDrop, dropTarget, setSpan, moveBlock, deleteBlock, editBlock, editRegion, save, render, setZoom, rowOf };
 
     boot();
 })();
