@@ -75,6 +75,10 @@ $link = function (?string $url) use ($path_prefix): string { return $url === nul
         .so-label { font-size: var(--font-size-xs, 11px); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; color: var(--text-dim, #888); margin: 6px 0 2px; }
         .so-label:first-child { margin-top: 0; }
         .so-warn { margin-top: 8px; padding: 6px 10px; border-left: 3px solid var(--warning-accent, #f59e0b); background: var(--warning-bg, #fff8e1); color: var(--warning-text, #92400e); border-radius: 4px; }
+        .so-items { margin: 4px 0 0; padding-left: 18px; }
+        .so-items li { margin: 1px 0; }
+        .so-items a { color: var(--warning-text, #92400e); font-weight: 600; }
+        .so-more { list-style: none; margin-left: -18px; font-style: italic; }
         .so-links { display: flex; flex-direction: column; gap: 6px; white-space: nowrap; }
         .so-links a { font-size: var(--font-size-md, 13px); color: var(--accent); text-decoration: none; }
         .so-links a:hover { text-decoration: underline; }
@@ -137,7 +141,14 @@ $link = function (?string $url) use ($path_prefix): string { return $url === nul
                             <div class="so-label"><?php echo $e('label_guards'); ?></div>
                             <ul><?php foreach ($d['guards'] as $f): ?><li><?php echo htmlspecialchars($f); ?></li><?php endforeach; ?></ul>
                         <?php endif; ?>
-                        <?php foreach ($d['warn'] as $w): ?><div class="so-warn"><?php echo htmlspecialchars($w); ?></div><?php endforeach; ?>
+                        <?php foreach ($d['warn'] as $w): ?>
+                            <?php if (is_array($w)): /* names WHICH, each linking to where it is fixed */ ?>
+                            <div class="so-warn"><?php echo htmlspecialchars($w['text']); ?>
+                                <ul class="so-items"><?php foreach ($w['items'] as $it): ?><li><a href="<?php echo $link($it['url']); ?>"><?php echo htmlspecialchars($it['name']); ?></a></li><?php endforeach; ?>
+                                <?php if ($w['more'] > 0): ?><li class="so-more"><?php echo $e('and_more', ['n' => $w['more']]); ?></li><?php endif; ?></ul>
+                            </div>
+                            <?php else: ?><div class="so-warn"><?php echo htmlspecialchars($w); ?></div><?php endif; ?>
+                        <?php endforeach; ?>
                     </div>
                     <div class="so-links">
                         <?php if ($d['settings'] !== null): ?><a href="<?php echo $link($d['settings']); ?>"><?php echo $e('link_settings'); ?></a><?php endif; ?>

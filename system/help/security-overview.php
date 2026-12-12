@@ -40,7 +40,7 @@ require __DIR__ . '/_top.php';
     <div class="help-section-header"><?php echo helpSectionNum('amber'); ?>
         <div>
             <h3>Worth a second look</h3>
-            <p>An amber line points at something you may want to change - an administrator without MFA, an API key acting as an administrator that works from any address, an LDAP directory sending passwords without encryption, a chat widget that works on any website. It is not necessarily wrong; each line says why it is there, and the row's <strong>Settings</strong> link goes to where you would change it.</p>
+            <p>An amber line points at something you may want to change - an administrator without MFA, an API key acting as an administrator that works from any address, an LDAP directory sending passwords without encryption, a chat widget that works on any website. It is not necessarily wrong; each line says why it is there. Where it is about particular people or things, it <strong>names them</strong> - the first ten, then how many more - each linking straight to where you would fix it (an administrator's own record, the directory, the API keys). Secret links, tokens and keys are never shown, only names.</p>
         </div>
     </div>
 </div>

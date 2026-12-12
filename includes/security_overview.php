@@ -8,7 +8,10 @@
  *   state     'always' (cannot be switched off - it is FreeITSM's front door), 'on' or 'off'
  *   facts     sentences, already translated: how many keys, links, channels...
  *   guards    what protects it, as configured now
- *   warn      what is worth a second look (amber) - only what can be read safely
+ *   warn      what is worth a second look (amber) - only what can be read safely. Each is a
+ *             sentence, or ['text' => ..., 'items' => [['name' => ..., 'url' => ...]], 'more' => n]
+ *             naming WHICH (the first 10 and how many more), each linking to where it is fixed.
+ *             TRAP: names only - never a secret link, a token or a key (secoverItems()).
  *   settings  where it is set up, relative to the app root (or null)
  *   log       where its activity is recorded (or null when nothing records it)
  *   (its endpoints: securityOverviewDoorFiles())
@@ -45,6 +48,18 @@ function secoverCount(PDO $conn, string $sql, array $params = []): ?int
 {
     try { $s = $conn->prepare($sql); $s->execute($params); return (int)$s->fetchColumn(); }
     catch (Throwable $e) { return null; }
+}
+
+/**
+ * An amber line that names its items: [text, items (first 10: name + url), more].
+ * $sql must SELECT id, name. TRAP: names only - never a token, key or secret link.
+ */
+function secoverItems(PDO $conn, string $textKey, string $sql, array $params, callable $url, array $textParams = []): array
+{
+    $rows = [];
+    try { $s = $conn->prepare($sql); $s->execute($params); $rows = $s->fetchAll(PDO::FETCH_ASSOC); } catch (Throwable $e) {}
+    $items = array_map(fn($r) => ['name' => (string)($r['name'] ?? '') !== '' ? (string)$r['name'] : '#' . $r['id'], 'url' => $url((int)$r['id'])], array_slice($rows, 0, 10));
+    return ['text' => secoverT($textKey, $textParams + ['n' => count($rows)]), 'items' => $items, 'more' => max(0, count($rows) - 10)];
 }
 
 /** The whole page's data. */
@@ -160,9 +175,13 @@ function secoverAnalystLogin(PDO $conn): array
     if (secoverSetting($conn, 'local_login_enabled', '1') === '0') $d['guards'][] = secoverT('g.local_off');
     if ($maxFailed <= 0) $d['warn'][] = secoverT('w.lockout_off');
     if ($maxIp <= 0) $d['warn'][] = secoverT('w.ipban_off');
-    if ($adminsNoMfa) $d['warn'][] = secoverT('w.admins_no_mfa', ['n' => $adminsNoMfa, 'of' => (int)$admins]);
+    if ($adminsNoMfa) $d['warn'][] = secoverItems($conn, 'wl.admins_no_mfa',
+        'SELECT id, full_name AS name FROM analysts WHERE is_active = 1 AND is_admin = 1 AND (totp_enabled = 0 OR totp_enabled IS NULL) ORDER BY full_name',
+        [], fn($id) => 'system/analysts/?edit=' . $id, ['of' => (int)$admins]);
     $mustChange = secoverCount($conn, 'SELECT COUNT(*) FROM analysts WHERE is_active = 1 AND must_change_password = 1');
-    if ($mustChange) $d['warn'][] = secoverT('w.must_change', ['n' => $mustChange]);
+    if ($mustChange) $d['warn'][] = secoverItems($conn, 'wl.must_change',
+        'SELECT id, full_name AS name FROM analysts WHERE is_active = 1 AND must_change_password = 1 ORDER BY full_name',
+        [], fn($id) => 'system/analysts/?edit=' . $id);
     return $d;
 }
 
@@ -177,12 +196,19 @@ function secoverSso(PDO $conn): array
     if ($oidc && !$ssoOn) $d['facts'][] = secoverT('f.sso_master_off');
     $d['guards'][] = secoverT('g.oidc');
     $noTls = secoverCount($conn, "SELECT COUNT(*) FROM auth_providers WHERE enabled = 1 AND protocol = 'ldap' AND (ldap_encryption IS NULL OR ldap_encryption = '' OR ldap_encryption = 'none')");
-    if ($noTls) $d['warn'][] = secoverT('w.ldap_no_tls', ['n' => $noTls]);
+    if ($noTls) $d['warn'][] = secoverItems($conn, 'wl.ldap_no_tls',
+        "SELECT id, display_name AS name FROM auth_providers WHERE enabled = 1 AND protocol = 'ldap' AND (ldap_encryption IS NULL OR ldap_encryption = '' OR ldap_encryption = 'none') ORDER BY display_name",
+        [], fn($id) => 'system/sso/provider.php?id=' . $id);
     $noGroup = secoverCount($conn, "SELECT COUNT(*) FROM auth_providers WHERE enabled = 1 AND protocol = 'ldap'
                                      AND COALESCE(ldap_analyst_group, '') = '' AND COALESCE(ldap_user_group, '') = ''");
-    if ($noGroup) $d['warn'][] = secoverT('w.ldap_no_group', ['n' => $noGroup]);
+    if ($noGroup) $d['warn'][] = secoverItems($conn, 'wl.ldap_no_group',
+        "SELECT id, display_name AS name FROM auth_providers WHERE enabled = 1 AND protocol = 'ldap'
+            AND COALESCE(ldap_analyst_group, '') = '' AND COALESCE(ldap_user_group, '') = '' ORDER BY display_name",
+        [], fn($id) => 'system/sso/provider.php?id=' . $id);
     $http = secoverCount($conn, "SELECT COUNT(*) FROM auth_providers WHERE enabled = 1 AND protocol = 'oidc' AND issuer_url NOT LIKE 'https://%'");
-    if ($http) $d['warn'][] = secoverT('w.oidc_http', ['n' => $http]);
+    if ($http) $d['warn'][] = secoverItems($conn, 'wl.oidc_http',
+        "SELECT id, display_name AS name FROM auth_providers WHERE enabled = 1 AND protocol = 'oidc' AND issuer_url NOT LIKE 'https://%' ORDER BY display_name",
+        [], fn($id) => 'system/sso/#providers');
     return $d;
 }
 
@@ -245,7 +271,9 @@ function secoverRestApi(PDO $conn): array
         $anywhere = (int)secoverCount($conn, "SELECT COUNT(*) FROM api_keys k WHERE $live AND COALESCE(k.allowed_ips, '') = ''");
         $d['facts'][] = secoverT('f.api_keys_detail', ['admin' => $admin, 'anywhere' => $anywhere, 'noexpiry' => $noExpiry]);
         $policy = secoverSetting($conn, 'api_admin_keys', 'allow');
-        if ($adminOpen && $policy === 'allow') $d['warn'][] = secoverT('w.admin_keys_open', ['n' => $adminOpen]);
+        if ($adminOpen && $policy === 'allow') $d['warn'][] = secoverItems($conn, 'wl.admin_keys_open',
+            "SELECT k.id, k.name FROM api_keys k JOIN analysts a ON a.id = k.analyst_id WHERE $live AND a.is_admin = 1 AND COALESCE(k.allowed_ips, '') = '' ORDER BY k.name",
+            [], fn($id) => 'system/api/');
     }
     $d['guards'][] = secoverT('g.api_hashed');
     require_once __DIR__ . '/api_security.php';
@@ -274,7 +302,9 @@ function secoverMcp(PDO $conn): array
     $d['guards'][] = secoverT('g.mcp_readonly');
     $d['guards'][] = secoverT('g.mcp_signin');
     $sensitive = secoverCount($conn, "SELECT COUNT(*) FROM api_keys WHERE active = 1 AND permissions LIKE '%\"mcp\"%' AND (permissions LIKE '%ticket_messages%' OR permissions LIKE '%people_details%')");
-    if ($sensitive) $d['warn'][] = secoverT('w.mcp_sensitive', ['n' => $sensitive]);
+    if ($sensitive) $d['warn'][] = secoverItems($conn, 'wl.mcp_sensitive',
+        "SELECT id, name FROM api_keys WHERE active = 1 AND permissions LIKE '%\"mcp\"%' AND (permissions LIKE '%ticket_messages%' OR permissions LIKE '%people_details%') ORDER BY name",
+        [], fn($id) => 'system/api/');
     return $d;
 }
 
@@ -285,7 +315,9 @@ function secoverAgents(PDO $conn): array
     $d['facts'][] = secoverT('f.agent_keys', ['n' => (int)$n]);
     $d['guards'][] = secoverT('g.agent_hashed');
     $unhashed = secoverCount($conn, 'SELECT COUNT(*) FROM apikeys WHERE apikey_hash IS NULL AND CHAR_LENGTH(apikey) > 8');
-    if ($unhashed) $d['warn'][] = secoverT('w.agent_unhashed', ['n' => $unhashed]);
+    if ($unhashed) $d['warn'][] = secoverItems($conn, 'wl.agent_unhashed',
+        'SELECT id, label AS name FROM apikeys WHERE apikey_hash IS NULL AND CHAR_LENGTH(apikey) > 8 ORDER BY label',
+        [], fn($id) => 'software/settings/?tab=api-keys');
     return $d;
 }
 
@@ -360,17 +392,19 @@ function secoverWebchat(PDO $conn): array
 {
     $rows = [];
     try {
-        $rows = $conn->query("SELECT w.allowed_origins, w.ai_enabled FROM webchat_widgets w JOIN messaging_channels c ON c.id = w.channel_id WHERE c.is_active = 1")->fetchAll(PDO::FETCH_ASSOC);
+        $rows = $conn->query("SELECT w.id, c.name, w.allowed_origins, w.ai_enabled FROM webchat_widgets w JOIN messaging_channels c ON c.id = w.channel_id WHERE c.is_active = 1")->fetchAll(PDO::FETCH_ASSOC);
     } catch (Throwable $e) {}
     $d = ['key' => 'webchat', 'group' => 'links', 'state' => $rows ? 'on' : 'off', 'settings' => 'tickets/settings/?tab=webchat', 'log' => null];
     $d['facts'][] = secoverT('f.webchat', ['n' => count($rows)]);
     if ($rows) {
         require_once __DIR__ . '/webchat/webchat.php';
-        $open = count(array_filter($rows, fn($r) => !webchatParseOrigins($r['allowed_origins'] ?? null)));
+        $openRows = array_values(array_filter($rows, fn($r) => !webchatParseOrigins($r['allowed_origins'] ?? null)));
+        $open = count($openRows);
         $ai = count(array_filter($rows, fn($r) => (int)$r['ai_enabled'] === 1));
         $d['guards'][] = secoverT('g.webchat');
         if ($ai) $d['facts'][] = secoverT('f.webchat_ai', ['n' => $ai]);
-        if ($open) $d['warn'][] = secoverT('w.webchat_any_site', ['n' => $open]);
+        if ($open) $d['warn'][] = ['text' => secoverT('wl.webchat_any_site', ['n' => $open]),
+            'items' => array_map(fn($r) => ['name' => (string)$r['name'], 'url' => 'tickets/settings/?tab=webchat'], array_slice($openRows, 0, 10)), 'more' => max(0, $open - 10)];
     }
     return $d;
 }
@@ -389,7 +423,9 @@ function secoverMessaging(PDO $conn): array
     if ($n) {
         $d['guards'][] = secoverT('g.messaging_signed');
         $relayNoSecret = secoverCount($conn, "SELECT COUNT(*) FROM messaging_channels WHERE is_active = 1 AND ingress_mode = 'relay' AND COALESCE(relay_secret, '') = ''");
-        if ($relayNoSecret) $d['warn'][] = secoverT('w.relay_no_secret', ['n' => $relayNoSecret]);
+        if ($relayNoSecret) $d['warn'][] = secoverItems($conn, 'wl.relay_no_secret',
+            "SELECT id, name FROM messaging_channels WHERE is_active = 1 AND ingress_mode = 'relay' AND COALESCE(relay_secret, '') = '' ORDER BY name",
+            [], fn($id) => 'tickets/settings/?tab=messaging');
     }
     return $d;
 }

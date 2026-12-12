@@ -1555,7 +1555,10 @@ $translationNamespaces = ['common', 'tickets'];
             // they load together before it.
             await Promise.all([loadTeams(), loadAnalystCompanies(), loadAnalystView()]);
             syncAnalystControls();
-            loadAnalysts();
+            await loadAnalysts();
+            // ?edit=<id> opens that analyst (System -> Security overview links here, by id).
+            const editId = parseInt(new URLSearchParams(location.search).get('edit') || '', 10);
+            if (editId > 0) editAnalyst(editId);
         });
     </script>
     <script src="../../assets/js/mobile.js?v=87"></script>
