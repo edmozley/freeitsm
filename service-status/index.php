@@ -28,7 +28,7 @@ $translationNamespaces = ['common', 'service-status'];
     <?php echo Tz::scriptTag(); ?>
     <script src="../assets/js/tz.js?v=5"></script>
     <script src="../assets/js/i18n.js?v=4"></script>
-    <link rel="stylesheet" href="../assets/css/theme.css?v=30">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=31">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <style>
         /* Pin the shared --accent to the module's emerald so modals, focus

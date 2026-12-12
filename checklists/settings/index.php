@@ -104,7 +104,7 @@ if (!settingsTabVisible($chkTabs, $activeTab)) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(pageTitle('checklists', t('checklists.nav.settings'))); ?></title>
-    <link rel="stylesheet" href="../../assets/css/theme.css?v=30">
+    <link rel="stylesheet" href="../../assets/css/theme.css?v=31">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
     <style>
         /* Full-width settings shell — the same one tickets/settings and LMS use.
