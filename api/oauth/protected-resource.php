@@ -10,7 +10,8 @@ require_once __DIR__ . '/common.php';
 $conn = connectToDatabase();
 if (!mcpOAuthEnabled($conn)) oauthJson(404, ['error' => 'not_found', 'error_description' => 'MCP sign-in is switched off on this install.']);
 oauthJson(200, [
-    'resource'                 => mcpOAuthResource(),
+    // ?form=bare: the app used .../api/mcp without the slash (see api/mcp/index.php).
+    'resource'                 => ($_GET['form'] ?? '') === 'bare' ? rtrim(mcpOAuthResource(), '/') : mcpOAuthResource(),
     'authorization_servers'    => [mcpOAuthIssuer()],
     'scopes_supported'         => mcpOAuthAllowedScopes($conn),
     'bearer_methods_supported' => ['header'],

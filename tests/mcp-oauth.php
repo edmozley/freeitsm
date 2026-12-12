@@ -101,6 +101,17 @@ try {
     ok('the server metadata, at the well-known address', $s === 200 && ($md['issuer'] ?? '') === ($pr['authorization_servers'][0] ?? '-') && str_ends_with($md['authorization_endpoint'] ?? '', 'oauth/authorize.php'), [$s, $md]);
     ok('...S256 only, public clients, client ID metadata documents', ($md['code_challenge_methods_supported'] ?? []) === ['S256'] && ($md['token_endpoint_auth_methods_supported'] ?? []) === ['none'] && !empty($md['client_id_metadata_document_supported']), $md);
 
+    // Apps trim the slash (Claude's connector calls .../api/mcp): no 301, the challenge, and
+    // metadata whose resource is the slash-less address the app used (RFC 9728).
+    [$s, $h] = $http('POST', 'api/mcp', ['json' => ['jsonrpc' => '2.0', 'id' => 1, 'method' => 'tools/list']]);
+    preg_match('/resource_metadata="([^"]+)"/', $h['www-authenticate'] ?? '', $m2);
+    ok('.../api/mcp without the slash: the challenge, not a redirect', $s === 401 && !empty($m2[1]), [$s, $h['location'] ?? '', $h['www-authenticate'] ?? '']);
+    [$s, , $b] = $http('GET', $m2[1] ?? 'api/oauth/protected-resource.php?form=bare');
+    $pr2 = json_decode($b, true) ?: [];
+    ok('...and its metadata names the resource without the slash', $s === 200 && str_ends_with($pr2['resource'] ?? '', '/api/mcp'), $pr2);
+    [$s, $h] = $http('GET', 'api/mcp/');
+    ok('a GET with no credential (an app working out the sign-in) gets the challenge too', $s === 401 && str_contains($h['www-authenticate'] ?? '', 'resource_metadata'), [$s, $h['www-authenticate'] ?? '']);
+
     echo "\nSign-in\n";
     $redirect = 'http://localhost/zz-mcp-callback';
     $clientId = mcpOAuthAddClient($conn, 'ZZ Test Assistant', [$redirect], $admin);

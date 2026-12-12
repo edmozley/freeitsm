@@ -135,9 +135,23 @@ if ($origin !== '') {
     if ($host === '' || $host !== $self) mcpReply(403, ['error' => 'Origin not allowed.']);
 }
 
+// ---- The "sign in first" challenge -------------------------------------------
+// With MCP sign-in switched on, it names the protected resource metadata, which is how an
+// AI app's "Add connector" finds FreeITSM's sign-in.
+// TRAP: apps trim the trailing slash (Claude calls .../api/mcp - the root .htaccess serves
+// it without Apache's 301, which apps do not follow on a POST). RFC 9728 says the metadata's
+// "resource" must be the address the app used, so the link says which form it was.
+require_once dirname(__DIR__, 2) . '/includes/mcp_oauth.php';
+$conn = connectToDatabase();
+$oauthOn = mcpOAuthEnabled($conn);
+$bare = !str_ends_with((string)parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), '/');
+$challenge = 'Bearer realm="FreeITSM MCP"' . ($oauthOn ? ', resource_metadata="' . mcpOAuthBase() . 'api/oauth/protected-resource.php' . ($bare ? '?form=bare' : '') . '", scope="mcp"' : '');
+
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 if ($method === 'GET' || $method === 'DELETE') {
-    // No server-to-client stream and no sessions to end: the spec answer is 405.
+    // A probe with no credential ("what sign-in does this server use?") gets the challenge,
+    // like a POST would; with one, there is no stream and no session to end: the spec's 405.
+    if (apiExtractKey() === null) { header('WWW-Authenticate: ' . $challenge); mcpReply(401); }
     header('Allow: POST');
     mcpReply(405);
 }
@@ -148,14 +162,8 @@ require_once __DIR__ . '/../../includes/api_security.php';
 apiActivityStart('mcp');
 
 // ---- Auth: an API key, or (MCP sign-in, MCP-OAuth-Design) a token from signing in ----
-// A missing credential is answered here with the challenge MCP clients look for. With MCP
-// sign-in switched on, the challenge names the protected resource metadata, which is how an
-// AI app's "Add connector" finds FreeITSM's sign-in. The rest - unknown, disabled, expired,
-// rate-limited keys - is apiAuthenticate()'s.
-require_once dirname(__DIR__, 2) . '/includes/mcp_oauth.php';
-$conn = connectToDatabase();
-$oauthOn = mcpOAuthEnabled($conn);
-$challenge = 'Bearer realm="FreeITSM MCP"' . ($oauthOn ? ', resource_metadata="' . mcpOAuthBase() . 'api/oauth/protected-resource.php", scope="mcp"' : '');
+// A missing credential is answered with the challenge above. The rest - unknown, disabled,
+// expired, rate-limited keys - is apiAuthenticate()'s.
 $raw = apiExtractKey();
 if ($raw === null) {
     header('WWW-Authenticate: ' . $challenge);

@@ -260,6 +260,12 @@ function mcpOAuthFetchClientDocument(PDO $conn, string $url): array
             return strlen($body) > 65536 ? 0 : strlen($chunk);   // 0 stops the transfer
         },
     ]);
+    // TRAP: PHP on Windows (WAMP) has no CA bundle of its own - without this every app's
+    // document fails with "unable to get local issuer certificate" (Claude, 12 Dec 2026).
+    // The same resolver as every other outbound call: php.ini, then includes/cacert.pem.
+    require_once __DIR__ . '/ssl.php';
+    $ca = defined('SSL_CA_BUNDLE') ? SSL_CA_BUNDLE : sslResolveCaBundle();
+    if ($ca !== '') curl_setopt($ch, CURLOPT_CAINFO, $ca);
     // HTTPS only, even if something tried to redirect elsewhere (redirects are off anyway).
     if (defined('CURLOPT_PROTOCOLS_STR')) curl_setopt($ch, CURLOPT_PROTOCOLS_STR, 'https'); else curl_setopt($ch, CURLOPT_PROTOCOLS, CURLPROTO_HTTPS);
     $ok = curl_exec($ch);

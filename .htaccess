@@ -79,12 +79,16 @@ RewriteRule ^logout$             auth/analyst_logout.php        [L]
 RewriteRule ^forgot-password$    auth/forgot-password.php       [L]
 RewriteRule ^reset-password$     auth/reset-password.php        [L]
 RewriteRule ^csat$               tickets/csat/survey.php        [L]
+# MCP without the trailing slash - AI apps trim it. Works with DirectorySlash Off in
+# api/mcp/.htaccess, which stops Apache's 301 (not followed on a POST) - see the TRAP there.
+RewriteRule ^api/mcp$            api/mcp/index.php              [L]
 
 # --- MCP sign-in (MCP-OAuth-Design): the discovery documents at the addresses AI apps
 #     derive from the issuer and the resource, for an install at the root of its domain.
 #     (In a sub-folder, apps follow the address the MCP endpoint's 401 gives them, and
 #     api/oauth/.htaccess serves the "path appended" form.)
-RewriteRule ^\.well-known/oauth-protected-resource/api/mcp/?$                          api/oauth/protected-resource.php [L]
+RewriteRule ^\.well-known/oauth-protected-resource/api/mcp/$                           api/oauth/protected-resource.php [L]
+RewriteRule ^\.well-known/oauth-protected-resource/api/mcp$                            api/oauth/protected-resource.php?form=bare [L]
 RewriteRule ^\.well-known/(oauth-authorization-server|openid-configuration)/api/oauth/?$ api/oauth/metadata.php           [L]
 
 # --- Asset QR labels (#935). Short on purpose: every character is another QR

@@ -5,3 +5,11 @@
     SetEnvIf Authorization "(.*)" HTTP_AUTHORIZATION=$1
 </IfModule>
 DirectoryIndex index.php
+
+# TRAP: AI apps trim the trailing slash (Claude's custom connector calls .../api/mcp), and
+# Apache's usual 301 to .../api/mcp/ is not followed on a POST - the app never sees the
+# "sign in first" answer and reports it cannot find the sign-in. So no redirect: .../api/mcp
+# is served by index.php: DirectorySlash Off here stops the redirect (it must be in THIS
+# folder - mod_dir reads it for the folder being asked for), and the root .htaccess rule
+# ^api/mcp$ hands the request to index.php (a rule in this file never sees .../api/mcp).
+DirectorySlash Off
