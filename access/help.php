@@ -39,6 +39,9 @@ $sections = [
     'privileged'      => 3,   // stage 3
     'leavers'         => 2,
     'elsewhere'       => 3,
+    'limited'         => 3,   // stage 4
+    'policy_first'    => 2,
+    'how_to'          => 2,
 ];
 $h = fn(string $k, array $p = []) => htmlspecialchars(t('access.help.' . $k, $p));
 /** Paragraph text may carry `code` in backticks and **bold**. */

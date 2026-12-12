@@ -85,4 +85,30 @@ return [
         'link'     => 'access/help.php#privileged',
         'check'    => ['rows', 'access_services', "sensitivity = 'high' AND is_demo = 0"],
     ],
+    [
+        // Access-Module-Design stage 4: access that ends by itself.
+        'id'       => 'access.limited_time',
+        'module'   => 'access',
+        'tier'     => 'extra',
+        'category' => 'automation',
+        'title'    => 'Access for a limited time',
+        'what'     => 'Give access until a date - the Until box beside Add, or a service\'s Access lasts - and FreeITSM reminds the owner beforehand and removes it on the day.',
+        'why'      => 'Contractors and projects end; their access usually does not. Now it does, by itself, with the owner able to extend it.',
+        'done'     => 'Somebody has been given access with an end date.',
+        'link'     => 'access/help.php#limited',
+        'check'    => ['rows', 'access_grants', "expires_at IS NOT NULL AND is_demo = 0"],
+    ],
+    [
+        // Access-Module-Design stage 4: a policy accepted before the access is given.
+        'id'       => 'access.policy_first',
+        'module'   => 'access',
+        'tier'     => 'extra',
+        'category' => 'automation',
+        'title'    => 'A policy before access',
+        'what'     => 'A service names an LMS policy on its Details - acceptable use before remote access - and the access waits until the person has accepted it.',
+        'why'      => 'Nobody gets the access without having agreed to the rules for it, and the acceptance is on record for the auditor.',
+        'done'     => 'An access service needs a policy accepted first.',
+        'link'     => 'access/help.php#policy_first',
+        'check'    => ['rows', 'access_services', "policy_course_id IS NOT NULL AND is_demo = 0"],
+    ],
 ];

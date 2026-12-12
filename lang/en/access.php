@@ -423,5 +423,27 @@ return [
             'p2'    => '**Report Packs** have an **Access** area: a summary, access given and taken away over time, every access review with what it kept and removed, and everyone holding privileged access.',
             'p3'    => 'An AI assistant connected over MCP, or Talk, can ask **access_overview** how the reviews are going - counts and review names only, never who has which access.',
         ],
+        'limited' => [
+            'nav'   => 'Access for a limited time',
+            'title' => 'Access for a limited time',
+            'intro' => 'A contractor for three months, a project for six weeks: access can end by itself.',
+            'p1'    => 'A service\'s **Details** has **Access lasts**: until removed (the default), or 30, 90, 180 or 365 days. It is used whenever someone is given the access without an end date - from a catalogue request, say.',
+            'p2'    => 'Whoever gives it can choose the date: the **Until** box beside **Add** on the Members tab. Each member\'s **Ends** button changes it, extends it or takes it away (**No end**). On the portal, the owner does the same under **Services I own** - except on a service whose changes need the owner\'s line manager to approve, because extending access is giving more of it.',
+            'p3'    => 'The service\'s owner is reminded a few days before the access ends - and the person too, unless **Access -> Settings -> Limited time** says not to. On the day, the daily run removes it the way the service always does, and the Changes tab records it. Every change to an end date is in the service\'s **Audit trail**.',
+        ],
+        'policy_first' => [
+            'nav'   => 'A policy first',
+            'title' => 'A policy to accept first',
+            'intro' => 'Remote access only for people who have accepted the acceptable use policy.',
+            'p1'    => 'A service\'s **Details** can name an LMS policy (**LMS -> Policies**). When someone is given the access without having accepted the version in force, it waits: nothing changes in any group, the member shows as **Waiting for the policy**, and the policy is assigned to them, with its reminders.',
+            'p2'    => 'On the portal, **My access** shows the wait and links to the policy. The moment they accept it, the access is given the normal way. Removing someone who is still waiting just closes it - they were never added to anything. If the policy is retired, nothing waits for it any more.',
+        ],
+        'how_to' => [
+            'nav'   => 'How to use it',
+            'title' => 'How to use it, and a person\'s access',
+            'intro' => 'Two places the access shows up beyond this module.',
+            'p1'    => 'A service\'s **Details** can name a Knowledge article - mapping the share, signing in to the app. **My access** on the portal links to it as **How to use it**, for people who may read it there; an internal article is never linked.',
+            'p2'    => 'In **People**, each person\'s page has an **Access** section: what they have now and what they had, each linked to the service, privileged ones labelled. Like the Access pages, it needs the Access module and the permission to manage access services.',
+        ],
     ],
 ];
