@@ -1,0 +1,149 @@
+/**
+ * Access -> Settings -> Reviews (Access-Module-Design, stage 2).
+ *
+ * Reads api/access/settings.php, fills the form, and saves it back. Two parts are more than a
+ * field: the reviewer RULES, an ordered list moved with up/down (never typed - no typed
+ * config), and the FALLBACK reviewer, one person per company, chosen with a search box.
+ * The line at the top is the scheduled job's own dry run: what would happen right now.
+ */
+const AccessSettings = (function () {
+    const ROOT = window.ACCESS_ROOT || '../../';
+    const API = ROOT + 'api/access/settings.php';
+    const PEOPLE = ROOT + 'api/forms/access_services.php?action=people';
+    const T = (k, p) => window.t('access.settings.' + k, p);
+    const $ = id => document.getElementById(id);
+    const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    let rules = [];
+    let fallback = {};   // company id -> {id, name}
+
+    async function load() {
+        let d;
+        try { d = await (await fetch(API, { credentials: 'same-origin' })).json(); } catch (e) { d = { success: false }; }
+        if (!d.success) { showToast(d.error || T('load_failed'), 'error'); return; }
+        $('arsUnavailable').hidden = d.ready;
+        $('arsBody').hidden = !d.ready;
+        if (!d.ready) return;
+        const s = d.settings;
+        $('arsEnabled').checked = s.access_reviews_enabled === '1';
+        document.querySelectorAll('input[name="arsMode"]').forEach(r => { r.checked = r.value === s.access_review_schedule_mode; });
+        $('arsAllMonths').value = s.access_review_all_months;
+        $('arsDays').value = s.access_review_days;
+        $('arsKeepAll').checked = s.access_review_keep_all === '1';
+        $('arsReasonKeep').checked = s.access_review_reason_keep === '1';
+        $('arsRemoval').value = s.access_review_removal;
+        $('arsAnalysts').checked = s.access_review_analysts_decide === '1';
+        $('arsRemind').value = s.access_review_remind_before;
+        $('arsChase').value = s.access_review_chase_every;
+        $('arsManager').checked = s.access_review_manager === '1';
+        $('arsManagerDays').value = s.access_review_manager_days;
+        rules = d.rules.slice();
+        renderRules();
+        fallback = {};
+        d.companies.forEach(c => { if (c.fallback) fallback[c.id] = c.fallback; });
+        renderFallback(d.companies, d.multi);
+        const p = d.preview || {};
+        $('arsPreview').textContent = s.access_reviews_enabled === '1'
+            ? T('preview', { services: p.started || 0, emails: p.sent || 0 })
+            : T('preview_off', { emails: p.sent || 0 });
+    }
+
+    // ── The reviewer rules: an ordered list ──────────────────────────────
+    function renderRules() {
+        $('arsRules').innerHTML = rules.map((r, i) => '<li><span>' + esc(T('rule_' + r)) + '</span>'
+            + '<span class="acc-rule-btns">'
+            + '<button type="button" class="btn btn-secondary btn-sm" ' + (i === 0 ? 'disabled' : '') + ' data-move="' + i + ':-1" aria-label="' + esc(T('up')) + '">&uarr;</button>'
+            + '<button type="button" class="btn btn-secondary btn-sm" ' + (i === rules.length - 1 ? 'disabled' : '') + ' data-move="' + i + ':1" aria-label="' + esc(T('down')) + '">&darr;</button>'
+            + '</span></li>').join('');
+        $('arsRules').querySelectorAll('button[data-move]').forEach(b => b.addEventListener('click', () => {
+            const [i, dir] = b.dataset.move.split(':').map(Number);
+            const j = i + dir;
+            [rules[i], rules[j]] = [rules[j], rules[i]];
+            renderRules();
+        }));
+    }
+
+    // ── The fallback reviewer, per company ───────────────────────────────
+    function renderFallback(companies, multi) {
+        const host = $('arsFallback');
+        host.innerHTML = '';
+        // One company: one picker, no company name. Several: one per company.
+        (multi ? companies : companies.slice(0, 1)).forEach(c => {
+            const row = document.createElement('div');
+            row.className = 'acc-fallback-row';
+            row.innerHTML = (multi ? '<span class="acc-fallback-co">' + esc(c.name) + '</span>' : '')
+                + '<div class="asv-pick"><input type="text" autocomplete="off" placeholder="' + esc(T('fallback_ph')) + '"><div class="asv-pick-results" hidden></div></div>'
+                + '<span class="acc-fallback-who"></span>';
+            host.appendChild(row);
+            const input = row.querySelector('input'), results = row.querySelector('.asv-pick-results'), who = row.querySelector('.acc-fallback-who');
+            const show = () => {
+                const f = fallback[c.id];
+                who.innerHTML = f ? esc(f.name) + ' <button type="button" class="btn btn-secondary btn-sm">' + esc(T('clear')) + '</button>' : '<span class="asv-small">' + esc(T('fallback_none')) + '</span>';
+                const clr = who.querySelector('button');
+                if (clr) clr.addEventListener('click', () => { delete fallback[c.id]; show(); });
+            };
+            show();
+            let timer = 0;
+            input.addEventListener('input', () => {
+                clearTimeout(timer);
+                const q = input.value.trim();
+                if (q.length < 2) { results.hidden = true; return; }
+                timer = setTimeout(async () => {
+                    let d;
+                    try { d = await (await fetch(PEOPLE + '&company_id=' + c.id + '&q=' + encodeURIComponent(q), { credentials: 'same-origin' })).json(); } catch (e) { d = { success: false }; }
+                    const people = (d.success && d.people) || [];
+                    results.innerHTML = people.map(p => '<button type="button" data-id="' + p.id + '" data-name="' + esc(p.name || p.display_name) + '">' + esc(p.name || p.display_name) + ' <small>' + esc(p.email || '') + '</small></button>').join('')
+                        || '<div class="asv-small">' + esc(T('nobody_found')) + '</div>';
+                    results.hidden = false;
+                    results.querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+                        fallback[c.id] = { id: +b.dataset.id, name: b.dataset.name };
+                        input.value = ''; results.hidden = true; show();
+                    }));
+                }, 250);
+            });
+        });
+    }
+
+    async function save() {
+        const mode = (document.querySelector('input[name="arsMode"]:checked') || {}).value || 'service';
+        const fb = {};
+        Object.keys(fallback).forEach(cid => { fb[cid] = fallback[cid].id; });
+        const settings = {
+            access_reviews_enabled: $('arsEnabled').checked ? '1' : '0',
+            access_review_schedule_mode: mode,
+            access_review_all_months: $('arsAllMonths').value,
+            access_review_days: $('arsDays').value,
+            access_review_keep_all: $('arsKeepAll').checked ? '1' : '0',
+            access_review_reason_keep: $('arsReasonKeep').checked ? '1' : '0',
+            access_review_removal: $('arsRemoval').value,
+            access_review_analysts_decide: $('arsAnalysts').checked ? '1' : '0',
+            access_review_remind_before: $('arsRemind').value,
+            access_review_chase_every: $('arsChase').value,
+            access_review_manager: $('arsManager').checked ? '1' : '0',
+            access_review_manager_days: $('arsManagerDays').value,
+            access_review_fallback: fb,
+            access_review_rules: rules,
+        };
+        const btn = $('arsSave');
+        btn.disabled = true;
+        try {
+            const d = await (await fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ action: 'save', settings }) })).json();
+            if (!d.success) { showToast(d.error || T('save_failed'), 'error'); return; }
+            showToast(T('saved'), 'success');
+            load();
+        } catch (e) {
+            showToast(T('save_failed'), 'error');
+        } finally {
+            btn.disabled = false;
+        }
+    }
+
+    function init() {
+        if (!$('arsBody')) return;
+        $('arsSave').addEventListener('click', save);
+        load();
+    }
+    return { init, load };
+})();
+document.addEventListener('DOMContentLoaded', AccessSettings.init);

@@ -277,6 +277,14 @@ function jobRegistry(): array
             'interval' => 1440, 'grace' => 360, 'max_runtime' => 10,
             'needed'  => fn(PDO $c) => jobSettingStrict($c, 'lms_reminders_enabled') === '1',
         ],
+        // Access reviews (Access-Module-Design): start reviews for due services, finish ones whose
+        // removals happened, and the emails. Needed while reviews start by themselves or any is open.
+        'access_reviews' => [
+            'command' => 'php cron/access_reviews.php', 'web' => false,
+            'interval' => 1440, 'grace' => 360, 'max_runtime' => 10,
+            'needed'  => fn(PDO $c) => jobSettingStrict($c, 'access_reviews_enabled') === '1'
+                                       || jobNeedOne($c, "SELECT 1 FROM access_review_items WHERE state = 'open' LIMIT 1"),
+        ],
         'proxmox_sync' => [
             'command' => 'php cron/proxmox_sync.php', 'web' => false,
             'interval' => 15, 'grace' => 30, 'max_runtime' => 30,
@@ -334,7 +342,7 @@ function jobRegistry(): array
     // GH #217. A job whose module is switched off for the install is not needed:
     // it skips by design, and health must not call that overdue.
     $jobModules = [
-        'lms_reminders' => 'lms', 'knowledge_review_reminders' => 'knowledge', 'domains' => 'domains', 'task_recurrence' => 'tasks',
+        'lms_reminders' => 'lms', 'access_reviews' => 'access', 'knowledge_review_reminders' => 'knowledge', 'domains' => 'domains', 'task_recurrence' => 'tasks',
         'webhook_deliveries' => 'workflow', 'proxmox_sync' => 'assets', 'vcloud_sync' => 'assets',
         'intune_sync' => 'assets', 'intune_app_sync' => 'assets', 'virt_watch' => 'assets',
         'sla_breach' => 'sla',   // a Tickets feature (slice 2)

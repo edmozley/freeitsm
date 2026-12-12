@@ -97,6 +97,18 @@ class AccessServicesService
     }
 
     /** access_services.grant_without_approval - read and written only once Verification added it. */
+    /** Does access_services have review_months yet (access reviews, Access-Module-Design stage 2)? */
+    public static function reviewColReady(PDO $conn): bool
+    {
+        static $ok = [];
+        $k = spl_object_id($conn);
+        if (!isset($ok[$k])) {
+            try { $conn->query('SELECT review_months FROM access_services LIMIT 0'); $ok[$k] = true; }
+            catch (Throwable $e) { $ok[$k] = false; }
+        }
+        return $ok[$k];
+    }
+
     public static function grantColReady(PDO $conn): bool
     {
         static $ok = [];
@@ -351,6 +363,7 @@ class AccessServicesService
             'min_members'       => $r['min_members'] !== null ? (int)$r['min_members'] : null,
             'owner_change_mode' => $r['owner_change_mode'],
             'grant_without_approval' => (bool)(int)($r['grant_without_approval'] ?? 0),
+            'review_months'     => isset($r['review_months']) ? (int)$r['review_months'] : null,
             'is_active'         => (bool)(int)$r['is_active'],
             'groups'            => $groups,
             'forms'             => $forms,
@@ -496,6 +509,12 @@ class AccessServicesService
                 $id = (int)$conn->lastInsertId();
             }
             if ($groups !== null) self::storeGroups($conn, $id, $groups);
+            // How often it is reviewed: 0 (never), 1, 3, 6 or 12 months; a new service starts at 3.
+            if (self::reviewColReady($conn) && (array_key_exists('review_months', $in) || !$current)) {
+                $rm = (int)($in['review_months'] ?? 3);
+                if (!in_array($rm, [0, 1, 3, 6, 12], true)) throw new ServiceError('validation', 'invalid_field', 'Choose how often it is reviewed.');
+                $conn->prepare('UPDATE access_services SET review_months = ? WHERE id = ?')->execute([$rm, $id]);
+            }
             if (self::grantColReady($conn)) {
                 $conn->prepare('UPDATE access_services SET grant_without_approval = ? WHERE id = ?')->execute([$noApproval, $id]);
             }
@@ -798,7 +817,8 @@ class AccessServicesService
         $u = $conn->prepare('SELECT id, display_name, email FROM users WHERE id = ?');
         $u->execute([(int)$grant['user_id']]);
         $person = $u->fetch(PDO::FETCH_ASSOC) ?: ['id' => (int)$grant['user_id'], 'display_name' => '#' . (int)$grant['user_id'], 'email' => ''];
-        $source = in_array($why['source'] ?? '', ['analyst', 'owner', 'request'], true) ? $why['source'] : 'analyst';
+        // 'review': an access review decided it (includes/services/access_reviews.php, Access-Module-Design).
+        $source = in_array($why['source'] ?? '', ['analyst', 'owner', 'request', 'review'], true) ? $why['source'] : 'analyst';
 
         $conn->beginTransaction();
         try {

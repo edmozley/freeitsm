@@ -358,7 +358,9 @@ return [
         'affects_knowledge_review_reminders' => 'Telling article owners when their Knowledge reviews are due',
         'affects_files_offline_sync' => 'Keeping server copies of files marked "Make available offline" up to date',
         'name_lms_reminders'         => 'Training reminders',
+        'name_access_reviews'        => 'Access reviews',
         'affects_lms_reminders'      => 'LMS reminder emails',
+        'affects_access_reviews'     => 'Access reviews starting when due, and their reminder emails',
         // GH #199: a pushed source - healthy when its collector's reports arrive on time.
         'name_virt_watch'            => 'Hyper-V collector watch',
         'affects_virt_watch'         => 'Nobody is told when a Hyper-V collector stops reporting or a cluster\'s storage cannot be read',

@@ -168,7 +168,12 @@ $portalNavCap = function (string $cap) use ($ss_user_id) {
         try {
             require_once __DIR__ . '/../../includes/services/access_portal.php';
             $c = connectToDatabase();
-            return $cap === 'has_access' ? AccessPortal::hasMyAccess($c, (int)$ss_user_id) : (bool)AccessPortal::ownedServiceIds($c, (int)$ss_user_id);
+            if ($cap === 'has_access') return AccessPortal::hasMyAccess($c, (int)$ss_user_id);
+            // An owner - or someone with an access review waiting for them, such as the named
+            // fallback reviewer, who owns nothing (Access-Module-Design, stage 2).
+            if (AccessPortal::ownedServiceIds($c, (int)$ss_user_id)) return true;
+            require_once __DIR__ . '/../../includes/services/access_reviews.php';
+            return (bool)AccessReviewsService::myItems($c, (int)$ss_user_id);
         } catch (Throwable) {
             return false;   // fails closed and quietly, like the others
         }
@@ -221,8 +226,9 @@ $portalNavModules = [
     'org_chart'   => 'people',
     'starters'    => 'starters',
     'approvals'   => 'forms',
-    'my_access'      => 'forms',   // GH #505: access services live in Forms
-    'services_i_own' => 'forms',
+    // GH #505: access services - the Access module since Access-Module-Design (they were Forms').
+    'my_access'      => 'access',
+    'services_i_own' => 'access',
 ];
 foreach ($portalNav as $navKey => $navItem) {
     if (!empty($navItem['cap']) && !$portalNavCap($navItem['cap'])) {

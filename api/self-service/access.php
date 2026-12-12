@@ -10,6 +10,12 @@
  *   POST { action: 'owner_remove', service_id, grant_id, reason }
  *   POST { action: 'decide', request_id, approve: true|false, note }
  *
+ * Access reviews (Access-Module-Design, stage 2) - the reviewer decides here:
+ *   GET  ?view=reviews                      the reviews waiting for me
+ *   GET  ?view=review&item=N                one service's review, with what I may decide
+ *   POST { action: 'review_decide', decision_id, decision: 'keep'|'remove', reason }
+ *   POST { action: 'review_keep_all', item_id }   (only when Access -> Settings allows it)
+ *
  * The person is the session's; every rule is in includes/services/access_portal.php.
  */
 session_start(['read_and_close' => true]);
@@ -17,6 +23,7 @@ require_once '../../config.php';
 require_once '../../includes/functions.php';
 require_once '../../includes/service_context.php';
 require_once '../../includes/services/access_portal.php';
+require_once '../../includes/services/access_reviews.php';
 
 header('Content-Type: application/json');
 if (!isset($_SESSION['ss_user_id'])) {
@@ -28,7 +35,7 @@ $userId = (int)$_SESSION['ss_user_id'];
 
 try {
     $conn = connectToDatabase();
-    requireModuleOnJson($conn, 'forms');   // access services live in Forms (GH #217)
+    requireModuleOnJson($conn, 'access');   // access services: the Access module (Access-Module-Design; they were Forms')
     if (!AccessPortal::ready($conn)) { echo json_encode(['success' => true, 'ready' => false]); exit; }
 
     if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -45,6 +52,14 @@ try {
             case 'owner_remove':
                 $r = AccessPortal::ownerChange($conn, $userId, (int)($in['service_id'] ?? 0), 'remove', 0, (int)($in['grant_id'] ?? 0), $reason);
                 break;
+            case 'review_decide':
+                $r = AccessReviewsService::decide($conn, (int)($in['decision_id'] ?? 0), (string)($in['decision'] ?? ''), $reason, ['user' => $userId]);
+                break;
+            case 'review_keep_all':
+                $item = AccessReviewsService::itemRow($conn, (int)($in['item_id'] ?? 0));
+                if (!$item || !AccessReviewsService::userMayDecide($conn, $item, $userId)) throw new ServiceError('forbidden', 'forbidden', 'You cannot decide this review.');
+                $r = ['kept' => AccessReviewsService::keepAll($conn, (int)$item['id'], ['user' => $userId])];
+                break;
             case 'decide':
                 $r = AccessPortal::decide($conn, $userId, (int)($in['request_id'] ?? 0), !empty($in['approve']), (string)($in['note'] ?? ''));
                 break;
@@ -60,6 +75,26 @@ try {
             break;
         case 'owned':
             echo json_encode(['success' => true, 'ready' => true, 'services' => AccessPortal::ownedServices($conn, $userId)]);
+            break;
+        case 'reviews':
+            echo json_encode(['success' => true, 'ready' => AccessReviewsService::ready($conn),
+                'reviews' => array_map(fn($i) => ['id' => (int)$i['id'], 'service' => $i['service_name'], 'campaign' => $i['campaign_name'], 'due' => $i['due_date'],
+                    'total' => (int)$i['total'], 'pending' => (int)$i['pending'], 'overdue' => $i['due_date'] < gmdate('Y-m-d')],
+                    AccessReviewsService::myItems($conn, $userId))]);
+            break;
+        case 'review':
+            $item = AccessReviewsService::itemRow($conn, (int)($_GET['item'] ?? 0));
+            // Only a reviewer of an open item - or anyone who answers for the service - may see it.
+            if (!$item || !AccessReviewsService::userMayDecide($conn, $item, $userId)) throw new ServiceError('not_found', 'not_found', 'That review was not found.');
+            $data = AccessReviewsService::loadItem($conn, (int)$item['id']);
+            $set = AccessReviewsService::settings($conn);
+            foreach ($data['people'] as &$p) {
+                // Never one's own access (somebody else decides it).
+                $p['may_decide'] = $p['decision'] === 'pending' && !in_array('self', $p['flags'], true) && $p['user_id'] !== $userId;
+                if ($p['user_id'] === $userId && !in_array('self', $p['flags'], true)) $p['flags'][] = 'self';
+            }
+            unset($p);
+            echo json_encode(['success' => true] + $data + ['options' => ['keep_all' => $set['access_review_keep_all'] === '1', 'reason_keep' => $set['access_review_reason_keep'] === '1']]);
             break;
         case 'people':
             echo json_encode(['success' => true, 'people' => AccessPortal::peopleToAdd($conn, $userId, (int)($_GET['service'] ?? 0), (string)($_GET['q'] ?? ''))]);

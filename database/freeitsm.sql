@@ -6962,6 +6962,7 @@ CREATE TABLE IF NOT EXISTS `access_services` (
     `created_datetime`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_datetime`  DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer (Access-Module-Design)
+    `review_months`     INT NOT NULL DEFAULT 3,      -- access reviews: every N months; 0 = never (Access-Module-Design)
     PRIMARY KEY (`id`),
     KEY `idx_access_services_tenant` (`tenant_id`, `is_active`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -11874,6 +11875,70 @@ CREATE TABLE IF NOT EXISTS `access_requests` (
     KEY `idx_access_requests_service` (`service_id`, `state`),
     KEY `idx_access_requests_approver` (`approver_user_id`, `state`),
     KEY `idx_access_requests_grant` (`grant_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Access reviews (Access-Module-Design, stage 2): a round of review, one item per service in
+-- it, and one decision row per person who had the access when it started - written once
+-- (pending -> keep | remove) and never changed after: the auditors' record.
+CREATE TABLE IF NOT EXISTS `access_review_campaigns` (
+    `id`                    INT NOT NULL AUTO_INCREMENT,
+    `name`                  VARCHAR(150) NOT NULL,
+    `due_date`              DATE NOT NULL,
+    `state`                 VARCHAR(10) NOT NULL DEFAULT 'open',   -- open | closed
+    `is_auto`               TINYINT(1) NOT NULL DEFAULT 0,          -- started by the schedule, not by hand
+    `started_by_analyst_id` INT NULL,
+    `started_datetime`      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `closed_datetime`       DATETIME NULL,
+    `is_demo`               TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    KEY `idx_arc_state` (`state`, `due_date`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `access_review_items` (
+    `id`                        INT NOT NULL AUTO_INCREMENT,
+    `campaign_id`               INT NOT NULL,
+    `service_id`                INT NOT NULL,
+    `reviewer_kind`             VARCHAR(10) NOT NULL,          -- user | group | managers
+    `reviewer_user_id`          INT NULL,
+    `reviewer_group_id`         INT NULL,
+    `reviewer_rule`             VARCHAR(20) NOT NULL,          -- which rule chose them: owner | deputy | owner_group | fallback | managers | reassigned
+    `trust`                     VARCHAR(10) NOT NULL,          -- directory (compared after each import) | record (FreeITSM's record only)
+    `state`                     VARCHAR(10) NOT NULL DEFAULT 'open',   -- open | done
+    `completed_datetime`        DATETIME NULL,
+    `notified_datetime`         DATETIME NULL,
+    `reminded_datetime`         DATETIME NULL,
+    `chased_datetime`           DATETIME NULL,
+    `manager_notified_datetime` DATETIME NULL,
+    `reassigned_by_analyst_id`  INT NULL,
+    `is_demo`                   TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_ari_campaign_service` (`campaign_id`, `service_id`),
+    KEY `idx_ari_service` (`service_id`),
+    KEY `idx_ari_reviewer` (`reviewer_user_id`, `state`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `access_review_decisions` (
+    `id`                    INT NOT NULL AUTO_INCREMENT,
+    `item_id`               INT NOT NULL,
+    `campaign_id`           INT NOT NULL,
+    `service_id`            INT NOT NULL,
+    `grant_id`              INT NOT NULL,
+    `user_id`               INT NOT NULL,
+    `person_name`           VARCHAR(255) NULL,             -- kept, so the record outlives the person
+    `flags`                 VARCHAR(100) NULL,             -- left,moved,never,directory,self - when the review started
+    `source_at_review`      VARCHAR(10) NULL,
+    `decision`              VARCHAR(10) NOT NULL DEFAULT 'pending',   -- pending | keep | remove (written once)
+    `reason`                VARCHAR(500) NULL,
+    `via_keep_all`          TINYINT(1) NOT NULL DEFAULT 0,
+    `decided_by_user_id`    INT NULL,
+    `decided_by_analyst_id` INT NULL,
+    `decided_datetime`      DATETIME NULL,
+    `removal_state`         VARCHAR(10) NULL,              -- pending | done | failed | request (waits for the owner)
+    `is_demo`               TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_ard_item_grant` (`item_id`, `grant_id`),
+    KEY `idx_ard_campaign` (`campaign_id`),
+    KEY `idx_ard_grant` (`grant_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- GH #329: translations uploaded under System -> Translations - the master copy. Pages

@@ -187,6 +187,12 @@ const AccessServices = (function () {
         $('asRemovalForm').hidden = $('asRemoval').value !== 'form';
         $('asMinMembers').value = editing && editing.min_members ? editing.min_members : '';
         $('asOwnerChange').value = editing ? (editing.owner_change_mode || 'immediate') : 'immediate';
+        // Access reviews: how often. Null from the list = the column is not there yet - hide it.
+        if ($('asReviewRow')) {
+            const rm = editing ? editing.review_months : 3;
+            $('asReviewRow').hidden = editing && rm === null;
+            $('asReviewMonths').value = String(rm === null || rm === undefined ? 3 : rm);
+        }
         const kind = editing && editing.owner_group ? 'group' : (editing && !editing.owner ? 'none' : 'person');
         document.querySelector('input[name="asOwnerKind"][value="' + kind + '"]').checked = true;
         ownerPick.set(editing && editing.owner ? editing.owner : null);
@@ -299,6 +305,7 @@ const AccessServices = (function () {
             removal_form_id: $('asRemoval').value === 'form' ? ($('asRemovalForm').value || null) : null,
             min_members: $('asMinMembers').value === '' ? null : Math.max(0, parseInt($('asMinMembers').value, 10) || 0),
             owner_change_mode: $('asOwnerChange').value,
+            ...($('asReviewRow') && !$('asReviewRow').hidden ? { review_months: +$('asReviewMonths').value } : {}),
             owner_user_id: kind === 'person' ? (ownerPick.value || null) : null,
             owner_group_id: kind === 'group' ? ($('asOwnerGroup').value || null) : null,
             deputy_user_id: deputyPick.value || null,

@@ -15,12 +15,16 @@ if (session_status() === PHP_SESSION_NONE) session_start();
 require_once __DIR__ . '/../config.php';
 require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/services/access_portal.php';
+require_once __DIR__ . '/../includes/services/access_reviews.php';
 if (empty($_SESSION['ss_user_id'])) { header('Location: login.php'); exit; }
-if (!AccessPortal::ownedServiceIds(connectToDatabase(), (int)$_SESSION['ss_user_id'])) { header('Location: index.php'); exit; }
+// An owner, or a reviewer with an access review waiting (the fallback reviewer owns nothing).
+$soConn = connectToDatabase();
+if (!AccessPortal::ownedServiceIds($soConn, (int)$_SESSION['ss_user_id']) && !AccessReviewsService::myItems($soConn, (int)$_SESSION['ss_user_id'])) { header('Location: index.php'); exit; }
 
 $pageTitleKey = 'self-service.access.owned_title';
 $activeNav    = 'services_i_own';
-$translationNamespaces = ['common', 'self-service'];
+$translationNamespaces = ['common', 'self-service', 'access'];
+$needsAccessReview = true;   // the Reviews section (footer.php loads assets/js/access-review-item.js)
 $pageStyles = <<<'CSS'
 .so-wrap { width: 100%; box-sizing: border-box; padding: 24px 28px 48px; }
 .so-wrap h1 { font-size: var(--font-size-4xl, 24px); font-weight: 600; margin: 0 0 4px; color: var(--text, #333); }
@@ -46,6 +50,17 @@ require_once __DIR__ . '/includes/header.php';
     <div class="so-wrap">
         <h1><?php echo htmlspecialchars(t('self-service.access.owned_title')); ?></h1>
         <p class="so-sub"><?php echo htmlspecialchars(t('self-service.access.owned_sub')); ?></p>
+        <?php /* Access reviews waiting for this person (Access-Module-Design, stage 2) - above
+                 the services, because they have a due date. Hidden when there are none. */ ?>
+        <section class="so-svc so-reviews" id="reviews" hidden>
+            <h2><?php echo htmlspecialchars(t('access.portal.reviews_title')); ?></h2>
+            <div class="so-dim"><?php echo htmlspecialchars(t('access.portal.reviews_sub')); ?></div>
+            <div id="soReviews"></div>
+        </section>
+        <section class="so-svc so-review-open" id="soReviewOpen" hidden>
+            <p><a href="#reviews" id="soReviewBack">&larr; <?php echo htmlspecialchars(t('access.portal.back')); ?></a></p>
+            <div id="soReviewBody"></div>
+        </section>
         <div id="soList"></div>
     </div>
 <?php
@@ -151,5 +166,44 @@ soBox.addEventListener('click', async e => {
 });
 
 soLoad();
+
+// ── Access reviews waiting for me ───────────────────────────────────────
+const AT = (k, p) => window.t('access.portal.' + k, p);
+async function soReviews() {
+    let d;
+    try { d = await (await fetch(soApi + '?view=reviews', { credentials: 'same-origin' })).json(); } catch (e) { d = null; }
+    const sec = document.getElementById('reviews');
+    const list = (d && d.success && d.reviews) || [];
+    sec.hidden = !list.length;
+    document.getElementById('soReviews').innerHTML = list.map(r => '<div class="so-row"><div class="so-who"><strong>' + soEsc(r.service) + '</strong>'
+        + (r.overdue ? '<span class="so-pill">' + soEsc(AT('overdue')) + '</span>' : '')
+        + '<div class="so-dim">' + soEsc(AT('due', { date: soDate(r.due), left: r.pending, total: r.total })) + '</div></div>'
+        + '<button class="btn btn-primary" data-review="' + Number(r.id) + '">' + soEsc(AT('open')) + '</button></div>').join('');
+    // Opened from the email's link: straight to the first review.
+    if (location.hash === '#reviews' && list.length === 1 && !window.__soOpened) { window.__soOpened = true; soOpenReview(list[0].id); }
+}
+async function soOpenReview(id) {
+    let d;
+    try { d = await (await fetch(soApi + '?view=review&item=' + encodeURIComponent(id), { credentials: 'same-origin' })).json(); } catch (e) { d = null; }
+    if (!d || !d.success) { showToast((d && d.error) || ST('failed'), 'error'); return; }
+    document.getElementById('reviews').hidden = true;
+    document.getElementById('soList').hidden = true;
+    document.getElementById('soReviewOpen').hidden = false;
+    AccessReviewItem.render(document.getElementById('soReviewBody'), d, {
+        api: soApi, keepAll: d.options.keep_all, reasonKeep: d.options.reason_keep, onChanged: () => soOpenReview(id),
+    });
+    window.scrollTo(0, 0);
+}
+document.getElementById('soReviews').addEventListener('click', e => {
+    const b = e.target.closest('[data-review]');
+    if (b) soOpenReview(Number(b.dataset.review));
+});
+document.getElementById('soReviewBack').addEventListener('click', e => {
+    e.preventDefault();
+    document.getElementById('soReviewOpen').hidden = true;
+    document.getElementById('soList').hidden = false;
+    soReviews(); soLoad();
+});
+soReviews();
 JS;
 require_once __DIR__ . '/includes/footer.php';

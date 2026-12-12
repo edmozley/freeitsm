@@ -138,3 +138,66 @@ body.access-page { display: flex; flex-direction: column; }
 body.access-page > .container.access-container {
     flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 24px 20px 40px; box-sizing: border-box; width: 100%;
 }
+
+/* Access -> Settings -> Reviews. */
+.acc-preview {
+    padding: 12px 14px; margin-bottom: 18px; border-radius: var(--radius-md, 6px);
+    background: var(--info-bg); color: var(--text); border: 1px solid var(--border);
+}
+.acc-set-h { font-size: var(--font-size-xl, 16px); margin: 26px 0 12px; padding-top: 14px; border-top: 1px solid var(--border); }
+.acc-set-row { margin-bottom: 18px; }
+.acc-set-row small { display: block; margin-top: 5px; color: var(--text-muted); line-height: 1.5; font-size: var(--font-size-sm, 12px); }
+.acc-set-label { display: block; font-weight: 600; margin-bottom: 6px; }
+.acc-check { display: flex; align-items: center; gap: 8px; margin: 4px 0; cursor: pointer; }
+.acc-inline { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+.acc-num {
+    width: 80px; padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm, 4px);
+    background: var(--surface); color: var(--text); font: inherit;
+}
+.acc-set-row select {
+    padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm, 4px);
+    background: var(--surface); color: var(--text); font: inherit; min-width: 320px;
+}
+/* Numbered by a counter: a flex <li> loses its list marker. */
+.acc-rules { margin: 0; padding: 0; max-width: 520px; list-style: none; counter-reset: acc-rule; }
+.acc-rules li { display: flex; align-items: center; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--border-soft, var(--border)); counter-increment: acc-rule; }
+.acc-rules li::before { content: counter(acc-rule) "."; min-width: 18px; color: var(--text-muted); }
+.acc-rules li > span:first-of-type { flex: 1; }
+.acc-rule-btns { display: flex; gap: 4px; }
+.acc-fallback-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.acc-fallback-co { min-width: 160px; font-weight: 600; }
+.acc-fallback-row .asv-pick { width: 320px; }
+.acc-fallback-row .asv-pick input {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm, 4px);
+    background: var(--surface); color: var(--text); font: inherit; box-sizing: border-box;
+}
+
+/* Access -> Reviews, and one service's review (shared with the portal). */
+.acc-start { padding: 16px 18px; margin-bottom: 18px; border: 1px solid var(--border); border-radius: var(--radius-md, 6px); background: var(--surface-2, var(--surface)); }
+.acc-start h3 { margin: 0 0 12px; font-size: var(--font-size-xl, 16px); }
+.acc-text {
+    width: 100%; max-width: 520px; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm, 4px);
+    background: var(--surface); color: var(--text); font: inherit; box-sizing: border-box;
+}
+.acc-service-picks { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 2px 18px; margin: 8px 0 0 24px; }
+.acc-reassign { margin-top: 8px; text-align: left; }
+.acc-reassign .asv-pick input {
+    width: 280px; padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm, 4px);
+    background: var(--surface); color: var(--text); font: inherit;
+}
+.arv-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; font-size: var(--font-size-lg, 14px); }
+.arv-trust { padding: 10px 12px; border-radius: var(--radius-md, 6px); margin: 8px 0 14px; }
+.arv-trust.ok { background: var(--success-bg); color: var(--success-text); }
+.arv-trust.warn { background: var(--warning-bg); color: var(--warning-text); }
+.arv-decide { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
+.arv-decide .arv-remove { color: var(--danger-text); }
+.arv-reason { display: flex; gap: 6px; width: 100%; margin-top: 6px; }
+.arv-reason input {
+    flex: 1; min-width: 200px; padding: 6px 8px; border: 1px solid var(--border); border-radius: var(--radius-sm, 4px);
+    background: var(--surface); color: var(--text); font: inherit;
+}
+.arv-reason[hidden] { display: none; }
+.acc-service-picks[hidden] { display: none; }   /* display: grid would override the hidden attribute */
+/* Links inside the module's tables in the module's colour, as the services list shows names. */
+.access-container table a:not(.btn) { color: var(--accent, #155e75); text-decoration: none; font-weight: 600; }
+.access-container table a:not(.btn):hover { text-decoration: underline; }

@@ -72,6 +72,18 @@
                     </select>
                     <small class="asv-hint"><?php echo htmlspecialchars(t('forms.svc.f_owner_change_hint')); ?></small>
                 </div>
+                <?php /* Access reviews (stage 2): how often this service is reviewed. Hidden until
+                         Database Verification has added review_months (the list says null). */ ?>
+                <div class="form-group" id="asReviewRow">
+                    <label for="asReviewMonths"><?php echo htmlspecialchars(t('access.service.review_every')); ?></label>
+                    <select id="asReviewMonths">
+                        <option value="0"><?php echo htmlspecialchars(t('access.service.review_never')); ?></option>
+                        <?php foreach ([1, 3, 6, 12] as $m): ?>
+                        <option value="<?php echo $m; ?>"><?php echo htmlspecialchars($m === 1 ? t('access.service.review_1') : t('access.service.review_months', ['n' => $m])); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <small class="asv-hint"><?php echo htmlspecialchars(t('access.service.review_hint')); ?></small>
+                </div>
                 <div class="form-group">
                     <label class="asv-inline"><input type="checkbox" id="asActive"> <?php echo htmlspecialchars(t('forms.svc.f_active')); ?></label>
                     <small class="asv-hint"><?php echo htmlspecialchars(t('forms.svc.f_active_hint')); ?></small>

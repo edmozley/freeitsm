@@ -512,6 +512,176 @@
         "state": "pending",
         "created_datetime": "__RELATIVE_DATE:-1d__"
       }
+    ],
+    "access_review_campaigns": [
+      {
+        "_ref": "q3",
+        "name": "Quarterly review - autumn",
+        "due_date": "__RELATIVE_DATEONLY:-60d__",
+        "state": "closed",
+        "is_auto": 1,
+        "started_datetime": "__RELATIVE_DATE:-75d__",
+        "closed_datetime": "__RELATIVE_DATE:-62d__"
+      },
+      {
+        "_ref": "q4",
+        "name": "Quarterly review - winter",
+        "due_date": "__RELATIVE_DATEONLY:-2d__",
+        "state": "open",
+        "is_auto": 1,
+        "started_datetime": "__RELATIVE_DATE:-16d__"
+      }
+    ]
+  },
+  "tier4": {
+    "access_review_items": [
+      {
+        "_ref": "i_vpn",
+        "campaign_id": "@access_review_campaigns.q3",
+        "service_id": "@access_services.vpn",
+        "reviewer_kind": "user",
+        "reviewer_user_id": "@users.user6",
+        "reviewer_rule": "owner",
+        "trust": "record",
+        "state": "done",
+        "completed_datetime": "__RELATIVE_DATE:-62d__",
+        "notified_datetime": "__RELATIVE_DATE:-75d__"
+      },
+      {
+        "_ref": "i_fin",
+        "campaign_id": "@access_review_campaigns.q4",
+        "service_id": "@access_services.finance",
+        "reviewer_kind": "user",
+        "reviewer_user_id": "@users.user3",
+        "reviewer_rule": "owner",
+        "trust": "record",
+        "state": "open",
+        "notified_datetime": "__RELATIVE_DATE:-16d__",
+        "reminded_datetime": "__RELATIVE_DATE:-5d__"
+      },
+      {
+        "_ref": "i_hr",
+        "campaign_id": "@access_review_campaigns.q4",
+        "service_id": "@access_services.hr",
+        "reviewer_kind": "user",
+        "reviewer_user_id": "@users.user5",
+        "reviewer_rule": "owner",
+        "trust": "record",
+        "state": "open",
+        "notified_datetime": "__RELATIVE_DATE:-16d__"
+      }
+    ]
+  },
+  "tier5": {
+    "access_review_decisions": [
+      {
+        "item_id": "@access_review_items.i_vpn",
+        "campaign_id": "@access_review_campaigns.q3",
+        "service_id": "@access_services.vpn",
+        "grant_id": "@access_grants.vpn1",
+        "user_id": "@users.user1",
+        "person_name": "Alice Johnson",
+        "flags": "never",
+        "source_at_review": "analyst",
+        "decision": "keep",
+        "decided_by_user_id": "@users.user6",
+        "decided_datetime": "__RELATIVE_DATE:-63d__"
+      },
+      {
+        "item_id": "@access_review_items.i_vpn",
+        "campaign_id": "@access_review_campaigns.q3",
+        "service_id": "@access_services.vpn",
+        "grant_id": "@access_grants.vpn3",
+        "user_id": "@users.user3",
+        "person_name": "Claire Davies",
+        "flags": "never",
+        "source_at_review": "analyst",
+        "decision": "keep",
+        "reason": "Works from home on Fridays",
+        "decided_by_user_id": "@users.user6",
+        "decided_datetime": "__RELATIVE_DATE:-63d__"
+      },
+      {
+        "item_id": "@access_review_items.i_vpn",
+        "campaign_id": "@access_review_campaigns.q3",
+        "service_id": "@access_services.vpn",
+        "grant_id": "@access_grants.vpn13",
+        "user_id": "@users.user13",
+        "person_name": "Mia Lewis",
+        "flags": "never",
+        "source_at_review": "analyst",
+        "decision": "keep",
+        "decided_by_user_id": "@users.user6",
+        "decided_datetime": "__RELATIVE_DATE:-63d__"
+      },
+      {
+        "item_id": "@access_review_items.i_fin",
+        "campaign_id": "@access_review_campaigns.q4",
+        "service_id": "@access_services.finance",
+        "grant_id": "@access_grants.fin1",
+        "user_id": "@users.user1",
+        "person_name": "Alice Johnson",
+        "flags": null,
+        "source_at_review": "analyst",
+        "decision": "keep",
+        "decided_by_user_id": "@users.user3",
+        "decided_datetime": "__RELATIVE_DATE:-10d__"
+      },
+      {
+        "item_id": "@access_review_items.i_fin",
+        "campaign_id": "@access_review_campaigns.q4",
+        "service_id": "@access_services.finance",
+        "grant_id": "@access_grants.fin2",
+        "user_id": "@users.user2",
+        "person_name": "Bob Taylor",
+        "flags": "never",
+        "source_at_review": "analyst",
+        "decision": "pending"
+      },
+      {
+        "item_id": "@access_review_items.i_fin",
+        "campaign_id": "@access_review_campaigns.q4",
+        "service_id": "@access_services.finance",
+        "grant_id": "@access_grants.fin7",
+        "user_id": "@users.user7",
+        "person_name": "Grace Walker",
+        "flags": "never,directory",
+        "source_at_review": "directory",
+        "decision": "pending"
+      },
+      {
+        "item_id": "@access_review_items.i_fin",
+        "campaign_id": "@access_review_campaigns.q4",
+        "service_id": "@access_services.finance",
+        "grant_id": "@access_grants.fin9",
+        "user_id": "@users.user9",
+        "person_name": "Isla Martin",
+        "flags": "never",
+        "source_at_review": "owner",
+        "decision": "pending"
+      },
+      {
+        "item_id": "@access_review_items.i_hr",
+        "campaign_id": "@access_review_campaigns.q4",
+        "service_id": "@access_services.hr",
+        "grant_id": "@access_grants.hr10",
+        "user_id": "@users.user10",
+        "person_name": "Jack White",
+        "flags": "never",
+        "source_at_review": "analyst",
+        "decision": "pending"
+      },
+      {
+        "item_id": "@access_review_items.i_hr",
+        "campaign_id": "@access_review_campaigns.q4",
+        "service_id": "@access_services.hr",
+        "grant_id": "@access_grants.hr11",
+        "user_id": "@users.user11",
+        "person_name": "Karen Hall",
+        "flags": "never,moved",
+        "source_at_review": "analyst",
+        "decision": "pending"
+      }
     ]
   }
 }

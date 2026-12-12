@@ -118,8 +118,8 @@ final class AccessPortal
         return ['pending' => true];
     }
 
-    /** Would one more removal leave fewer than the service's Keep at least? */
-    private static function belowMinimum(PDO $conn, array $svc): bool
+    /** Would one more removal leave fewer than the service's Keep at least? Access reviews ask too. */
+    public static function belowMinimum(PDO $conn, array $svc): bool
     {
         $min = (int)($svc['min_members'] ?? 0);
         if ($min <= 0) return false;
@@ -245,6 +245,16 @@ final class AccessPortal
             $grantId = (int)$g->fetchColumn();
         }
         if ($grantId) AccessServicesService::remove($conn, $grantId, ['source' => $personId === $byUserId ? 'request' : 'owner', 'reason' => $reason, 'by_user_id' => $approverId ?? $byUserId]);
+    }
+
+    /**
+     * A removal decided in an access review, when Access -> Settings says it goes through the
+     * service's own approval and the reviewer is not its owner (Access-Module-Design answer 6):
+     * a request waiting for the owner, exactly as the portal's own giving-up makes one.
+     */
+    public static function requestFromReview(PDO $conn, array $svc, int $grantId, int $personId, int $byUserId, string $reason): void
+    {
+        self::newRequest($conn, $svc, $grantId, $personId, 'remove', $byUserId, mb_substr($reason, 0, 500), 'owner', (int)$svc['owner_user_id']);
     }
 
     private static function newRequest(PDO $conn, array $svc, ?int $grantId, int $personId, string $action, int $byUserId, string $reason, string $waitsFor, ?int $approverId): void

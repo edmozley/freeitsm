@@ -46,6 +46,9 @@ const EMAIL_LOG_ROUTES = [
     // somebody brings to this log — and it is unanswerable if the rows are mixed
     // in with password resets and account verifications.
     'training'       => 'Training reminder',
+    // Access reviews (Access-Module-Design): a review waiting, reminders, chasing, and the
+    // reviewer's manager - its own route for the same reason as training.
+    'access_review'  => 'Access review',
     // An inbound email over the attachment limits (GH #170): the alert to the
     // addresses in the settings, and the reply to the sender.
     'oversize_alert' => 'Oversized email alert',

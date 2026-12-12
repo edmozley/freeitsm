@@ -40,5 +40,17 @@ return [
             'grant'        => 'Manage access services and who has them',
             'setting_keys' => [],
         ],
+        [
+            // Access reviews (stage 2): when they start, who reviews, what a decision may do,
+            // reminders. AccessReviewsService::DEFAULTS lists the keys and their defaults.
+            'id'           => 'reviews',
+            'cap'          => capKey(Cap::ACCESS_SERVICES),
+            'label_key'    => 'access.settings.tab_reviews',
+            'grant'        => 'Manage access services and who has them',
+            'setting_keys' => ['access_reviews_enabled', 'access_review_schedule_mode', 'access_review_all_months', 'access_review_days',
+                               'access_review_remind_before', 'access_review_chase_every', 'access_review_manager', 'access_review_manager_days',
+                               'access_review_keep_all', 'access_review_removal', 'access_review_fallback', 'access_review_reason_keep',
+                               'access_review_analysts_decide', 'access_review_rules'],
+        ],
     ],
 ];

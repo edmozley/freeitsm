@@ -46,4 +46,17 @@ return [
         'link'     => 'access/help.php#portal',
         'check'    => ['any', [['rows', 'access_requests'], ['rows', 'access_grants', "source = 'owner' OR removal_source IN ('owner', 'request')"]]],
     ],
+    [
+        // Access-Module-Design stage 2: owners confirm, person by person, who still needs access.
+        'id'       => 'access.reviews',
+        'module'   => 'access',
+        'tier'     => 'extra',
+        'category' => 'automation',
+        'title'    => 'Access reviews',
+        'what'     => 'Access -> Reviews asks each service\'s owner, on a schedule or when you start one, to confirm person by person who still needs the access - Keep or Remove - on the portal\'s Services I own, with leavers and movers flagged.',
+        'why'      => 'Access piles up as people move and leave. A review takes it away again, and every decision is kept, with who made it and when, for the auditor who asks.',
+        'done'     => 'Somebody has kept or removed a person in an access review.',
+        'link'     => 'access/reviews.php',
+        'check'    => ['rows', 'access_review_decisions', "decision <> 'pending' AND is_demo = 0"],
+    ],
 ];

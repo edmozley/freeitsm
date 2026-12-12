@@ -1,0 +1,138 @@
+<?php
+/**
+ * Access -> Settings (Access-Module-Design, stage 2): the Reviews tab - when reviews start,
+ * who reviews, what a decision may do, and the reminders. Every choice was a setting by
+ * decision (section 8a of the design); the defaults are today's sensible ones and nothing
+ * starts by itself until "Start reviews by themselves" is ticked.
+ *
+ * Drawn by assets/js/access-settings.js from api/access/settings.php. Gates: the Access
+ * module, then Cap::ACCESS_SERVICES.
+ */
+session_start();
+require_once '../../config.php';
+require_once '../../includes/functions.php';
+require_once '../../includes/i18n.php';
+require_once '../../includes/timezone.php';
+require_once '../../includes/theme.php';
+require_once '../../includes/rbac.php';
+I18n::initFromSession();
+Tz::init();
+
+requireModuleAccess('access');
+requireCapability(Cap::ACCESS_SERVICES, connectToDatabase());
+
+$current_page = 'settings';
+$path_prefix = '../../';
+$translationNamespaces = ['common', 'access'];
+$S = fn(string $k, array $p = []) => htmlspecialchars(t('access.settings.' . $k, $p));
+?>
+<!DOCTYPE html>
+<html lang="<?php echo htmlspecialchars(I18n::getLocale()); ?>" data-theme="<?php echo htmlspecialchars(Theme::active()); ?>" data-theme-mode="<?php echo htmlspecialchars(Theme::mode()); ?>">
+<head>
+    <link rel="icon" type="image/svg+xml" href="<?php echo defined('BASE_URL') ? BASE_URL : '/'; ?>favicon.svg">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><?php echo htmlspecialchars(pageTitle('access', t('access.nav.settings'))); ?></title>
+    <link rel="stylesheet" href="../../assets/css/theme.css?v=31">
+    <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
+    <link rel="stylesheet" href="../../assets/css/forms-access-services.css?v=2">
+    <link rel="stylesheet" href="../../assets/css/access.css?v=13">
+    <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
+    <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
+    <?php echo Tz::scriptTag(); ?>
+    <script src="../../assets/js/tz.js?v=5"></script>
+    <script src="../../assets/js/i18n.js?v=4"></script>
+    <script>window.ACCESS_ROOT = '../../';</script>
+    <script src="../../assets/js/access-settings.js?v=1"></script>
+</head>
+<body class="access-page" data-mobile-module="access">
+    <?php include '../includes/header.php'; ?>
+
+    <div class="container access-container">
+        <div class="tab-content active" id="tab-reviews">
+            <div class="section-header"><h2><?php echo $S('heading'); ?></h2></div>
+            <p class="asv-intro"><?php echo $S('intro'); ?></p>
+            <div class="asv-unavailable" id="arsUnavailable" hidden><?php echo $S('not_ready'); ?></div>
+
+            <div id="arsBody" hidden>
+                <div class="acc-preview" id="arsPreview"></div>
+
+                <h3 class="acc-set-h"><?php echo $S('sec_start'); ?></h3>
+                <div class="acc-set-row">
+                    <label class="acc-check"><input type="checkbox" id="arsEnabled"> <strong><?php echo $S('enabled'); ?></strong></label>
+                    <small><?php echo $S('enabled_help'); ?></small>
+                </div>
+                <div class="acc-set-row">
+                    <span class="acc-set-label"><?php echo $S('schedule'); ?></span>
+                    <label class="acc-check"><input type="radio" name="arsMode" value="service"> <?php echo $S('schedule_service'); ?></label>
+                    <label class="acc-check"><input type="radio" name="arsMode" value="all"> <?php echo $S('schedule_all'); ?>
+                        <input type="number" id="arsAllMonths" min="1" max="36" class="acc-num"> <?php echo $S('months'); ?></label>
+                    <small><?php echo $S('schedule_help'); ?></small>
+                </div>
+                <div class="acc-set-row">
+                    <label for="arsDays" class="acc-set-label"><?php echo $S('days'); ?></label>
+                    <input type="number" id="arsDays" min="1" max="365" class="acc-num">
+                    <small><?php echo $S('days_help'); ?></small>
+                </div>
+
+                <h3 class="acc-set-h"><?php echo $S('sec_reviewers'); ?></h3>
+                <div class="acc-set-row">
+                    <span class="acc-set-label"><?php echo $S('rules'); ?></span>
+                    <ol class="acc-rules" id="arsRules"></ol>
+                    <small><?php echo $S('rules_help'); ?></small>
+                </div>
+                <div class="acc-set-row">
+                    <span class="acc-set-label"><?php echo $S('fallback'); ?></span>
+                    <div id="arsFallback"></div>
+                    <small><?php echo $S('fallback_help'); ?></small>
+                </div>
+
+                <h3 class="acc-set-h"><?php echo $S('sec_deciding'); ?></h3>
+                <div class="acc-set-row">
+                    <label class="acc-check"><input type="checkbox" id="arsKeepAll"> <strong><?php echo $S('keep_all'); ?></strong></label>
+                    <small><?php echo $S('keep_all_help'); ?></small>
+                </div>
+                <div class="acc-set-row">
+                    <label class="acc-check"><input type="checkbox" id="arsReasonKeep"> <strong><?php echo $S('reason_keep'); ?></strong></label>
+                    <small><?php echo $S('reason_keep_help'); ?></small>
+                </div>
+                <div class="acc-set-row">
+                    <label for="arsRemoval" class="acc-set-label"><?php echo $S('removal'); ?></label>
+                    <select id="arsRemoval">
+                        <option value="direct"><?php echo $S('removal_direct'); ?></option>
+                        <option value="giveup"><?php echo $S('removal_giveup'); ?></option>
+                    </select>
+                    <small><?php echo $S('removal_help'); ?></small>
+                </div>
+                <div class="acc-set-row">
+                    <label class="acc-check"><input type="checkbox" id="arsAnalysts"> <strong><?php echo $S('analysts_decide'); ?></strong></label>
+                    <small><?php echo $S('analysts_decide_help'); ?></small>
+                </div>
+
+                <h3 class="acc-set-h"><?php echo $S('sec_reminders'); ?></h3>
+                <div class="acc-set-row">
+                    <label for="arsRemind" class="acc-set-label"><?php echo $S('remind_before'); ?></label>
+                    <input type="number" id="arsRemind" min="0" max="60" class="acc-num">
+                    <small><?php echo $S('remind_before_help'); ?></small>
+                </div>
+                <div class="acc-set-row">
+                    <label for="arsChase" class="acc-set-label"><?php echo $S('chase_every'); ?></label>
+                    <input type="number" id="arsChase" min="0" max="60" class="acc-num">
+                    <small><?php echo $S('chase_every_help'); ?></small>
+                </div>
+                <div class="acc-set-row">
+                    <label class="acc-check"><input type="checkbox" id="arsManager"> <strong><?php echo $S('manager'); ?></strong></label>
+                    <div class="acc-inline"><?php echo $S('manager_days'); ?> <input type="number" id="arsManagerDays" min="1" max="365" class="acc-num"></div>
+                    <small><?php echo $S('manager_help'); ?></small>
+                </div>
+
+                <div class="acc-editor-actions">
+                    <button type="button" class="btn btn-primary" id="arsSave"><?php echo $S('save'); ?></button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../assets/js/mobile.js?v=87"></script>
+</body>
+</html>
