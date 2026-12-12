@@ -9,6 +9,11 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
  *     not exist is refused; the change is in the audit trail; My access links it only for a
  *     person who may read it on the portal (an internal article is never linked - the control)
  *   - PEOPLE: a person's Access section lists what they have, within the reader's companies
+ *   - ACCESS FOR A LIMITED TIME: the giver's date, else the service's "Access lasts", else none; a
+ *     past or false date is refused; changing it is audited; the owner may not change it on a
+ *     service needing a second approval; the daily run reminds once (a failed send is given
+ *     back) and removes on the day through the normal path (source 'expired'); a dry run
+ *     changes nothing
  *
  * ZZ fixtures (people, a team, services, articles) removed afterwards.
  *
@@ -22,6 +27,7 @@ require_once 'includes/functions.php';
 require_once 'includes/tenancy.php';
 require_once 'includes/service_context.php';
 require_once 'includes/services/access_portal.php';
+require_once 'includes/services/access_reviews.php';
 
 $pass = 0; $fail = 0;
 /** Prints one PASS or FAIL line and counts it. */
@@ -88,13 +94,62 @@ try {
     require_once 'includes/people.php';
     $d = personDetail($conn, $admin, $member);
     ok('the person page carries an Access section for an Access manager', ($d['sections']['access']['total'] ?? null) === 1, array_keys($d['sections'] ?? []));
+
+    echo "\nAccess for a limited time\n";
+    $ends = fn(int $gid) => substr((string)$conn->query("SELECT expires_at FROM access_grants WHERE id = $gid")->fetchColumn(), 0, 10);
+    $another = $person('another'); $third = $person('third');
+    AccessServicesService::save($conn, $actor, ['id' => $sid, 'default_days' => 90]);
+    ok("the service's Access lasts is saved", AccessServicesService::load($conn, $actor, $sid)['default_days'] === 90);
+    $r = AccessServicesService::grant($conn, $sid, $another, ['source' => 'analyst', 'by_analyst_id' => $admin]);
+    ok('given with no date: it ends after the service\'s 90 days', $ends($r['grant_id']) === gmdate('Y-m-d', strtotime('+90 days')), $ends($r['grant_id']));
+    $until = gmdate('Y-m-d', strtotime('+10 days'));
+    $r2 = AccessServicesService::grant($conn, $sid, $third, ['source' => 'analyst', 'by_analyst_id' => $admin, 'until' => $until]);
+    ok("the giver's own date wins", $ends($r2['grant_id']) === $until);
+    ok('a date in the past is refused', refused(fn() => AccessServicesService::setEnd($conn, $r2['grant_id'], gmdate('Y-m-d', strtotime('-1 day')), ['analyst' => $admin])) !== '');
+    ok('a date that does not exist is refused', refused(fn() => AccessServicesService::setEnd($conn, $r2['grant_id'], '2026-02-30', ['analyst' => $admin])) !== '');
+    AccessServicesService::setEnd($conn, $r2['grant_id'], '', ['analyst' => $admin]);
+    ok('No end clears it', $ends($r2['grant_id']) === '');
+    $aud = $conn->query("SELECT old_value, new_value FROM access_audit WHERE service_id = $sid AND field_name = 'access_ends' ORDER BY id DESC LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+    ok('the change is in the audit trail, by name', $aud && str_contains($aud['old_value'], "$tag third: $until") && str_contains($aud['new_value'], "$tag third: -"), $aud);
+
+    $conn->prepare("UPDATE access_services SET owner_change_mode = 'manager' WHERE id = ?")->execute([$sid]);
+    ok('the owner may not change it on a service needing a second approval', refused(fn() => AccessPortal::setEnd($conn, $owner, $r2['grant_id'], $until)) !== '');
+    $conn->prepare("UPDATE access_services SET owner_change_mode = 'immediate' WHERE id = ?")->execute([$sid]);
+    AccessPortal::setEnd($conn, $owner, $r2['grant_id'], $until);
+    ok('...and may on one that does not', $ends($r2['grant_id']) === $until);
+    ok('someone who does not own it may not', refused(fn() => AccessPortal::setEnd($conn, $member, $r2['grant_id'], $until)) !== '');
+
+    // The daily run: one grant due a reminder (ends in 3 days), one whose day has come.
+    $conn->prepare("UPDATE access_grants SET state = 'active', granted_datetime = UTC_TIMESTAMP(), expires_at = ?, expiry_reminded_datetime = NULL WHERE id = ?")->execute([gmdate('Y-m-d', strtotime('+3 days')) . ' 00:00:00', $r2['grant_id']]);
+    $conn->prepare("UPDATE access_grants SET state = 'active', granted_datetime = UTC_TIMESTAMP(), expires_at = ? WHERE id = ?")->execute([gmdate('Y-m-d') . ' 00:00:00', $r['grant_id']]);
+    $set = AccessReviewsService::settings($conn);
+    $dry = ['started' => 0, 'sent' => 0, 'failed' => 0, 'no_email' => 0];
+    AccessReviewsService::runExpiry($conn, $set, true, $dry);
+    $st = fn(int $gid) => $conn->query("SELECT state FROM access_grants WHERE id = $gid")->fetchColumn();
+    ok('a dry run counts the ending and the reminder, and changes nothing', $dry['ended'] >= 1 && $dry['ending_reminded'] >= 1 && $st($r['grant_id']) === 'active', $dry);
+    $real = ['started' => 0, 'sent' => 0, 'failed' => 0, 'no_email' => 0];
+    AccessReviewsService::runExpiry($conn, $set, false, $real);
+    $g = $conn->query("SELECT state, removal_source FROM access_grants WHERE id = {$r['grant_id']}")->fetch(PDO::FETCH_ASSOC);
+    ok('on the day, the access is removed through the normal path (source expired)', in_array($g['state'], ['removing', 'removed'], true) && $g['removal_source'] === 'expired', $g);
+    $rem = $conn->query("SELECT expiry_reminded_datetime FROM access_grants WHERE id = {$r2['grant_id']}")->fetchColumn();
+    ok('the reminder is sent once - or, if every send failed, given back to try again', ($real['sent'] > 0 && $rem !== null) || ($real['sent'] === 0 && $real['failed'] > 0 && $rem === null), [$real, $rem]);
+    ok('the grant that is not due stays', $st($r2['grant_id']) === 'active');
 } catch (Throwable $e) {
     ok('no exception', false, $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine());
 } finally {
     $in = fn(array $ids) => implode(',', array_map('intval', $ids ?: [0]));
     $svcs = $in($made['services']);
     $conn->exec("DELETE FROM access_audit WHERE service_id IN ($svcs)");
+    $conn->exec("DELETE FROM access_requests WHERE service_id IN ($svcs)");
+    // A by-hand group makes a task per change - removed with the changes.
+    $tasks = $conn->query("SELECT task_id FROM access_changes WHERE service_id IN ($svcs) AND task_id IS NOT NULL")->fetchAll(PDO::FETCH_COLUMN);
     $conn->exec("DELETE FROM access_changes WHERE service_id IN ($svcs)");
+    if ($tasks) {
+        $tl = $in($tasks);
+        foreach (['task_history', 'task_comments', 'task_audit'] as $tbl) { try { $conn->exec("DELETE FROM $tbl WHERE task_id IN ($tl)"); } catch (Throwable $e) {} }
+        try { $conn->exec("DELETE FROM notifications WHERE entity_type = 'task' AND entity_id IN ($tl)"); } catch (Throwable $e) {}
+        $conn->exec("DELETE FROM tasks WHERE id IN ($tl)");
+    }
     $conn->exec("DELETE FROM access_grants WHERE service_id IN ($svcs)");
     $conn->exec("DELETE FROM access_service_groups WHERE service_id IN ($svcs)");
     $conn->exec("DELETE FROM access_services WHERE id IN ($svcs)");

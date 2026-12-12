@@ -10,6 +10,7 @@
  * GET  ?action=history&id=             -> { success, ready, history: [{field, old, new, by, source, when}] } - the audit trail
  * GET  ?action=leavers                 -> { success, leavers: [{user_id, name, email, services: [...]}] } - left, still holding access
  * POST { action: 'remove_all', user_id, reason }        -> { success, started, failed } - everything a leaver still has
+ * POST { action: 'set_end', grant_id, until }           -> { success } - when one person's access ends ('' = until removed)
  * POST { action: 'save', id?, name, description, tenant_id, owner_user_id, owner_group_id, deputy_user_id,
  *        is_active, groups: [{id?, method, directory_group_id, label, manual_team_id}] } -> { success, id }
  * POST { action: 'delete', id }
@@ -130,6 +131,14 @@ try {
         case 'save':
             echo json_encode(['success' => true, 'id' => AccessServicesService::save($conn, $actor, $in)]);
             break;
+        case 'set_end':
+            // When one person's access ends (stage 4); until '' = until removed. load(): the company check.
+            $g = $conn->prepare('SELECT service_id FROM access_grants WHERE id = ?');
+            $g->execute([(int)($in['grant_id'] ?? 0)]);
+            AccessServicesService::load($conn, $actor, (int)$g->fetchColumn());
+            AccessServicesService::setEnd($conn, (int)$in['grant_id'], (string)($in['until'] ?? ''), ['analyst' => $actor->actorId ?: null]);
+            echo json_encode(['success' => true]);
+            break;
         case 'remove_all':
             echo json_encode(['success' => true] + AccessServicesService::removeAllFor($conn, $actor, (int)($in['user_id'] ?? 0), (string)($in['reason'] ?? '')));
             break;
@@ -139,7 +148,8 @@ try {
             break;
         case 'grant':
             AccessServicesService::load($conn, $actor, (int)($in['service_id'] ?? 0));   // the company check
-            $r = AccessServicesService::grant($conn, (int)$in['service_id'], (int)($in['user_id'] ?? 0), ['source' => 'analyst'] + $by);
+            // 'until': an end date (stage 4); empty = the service's "Access lasts", else until removed.
+            $r = AccessServicesService::grant($conn, (int)$in['service_id'], (int)($in['user_id'] ?? 0), ['source' => 'analyst', 'until' => (string)($in['until'] ?? '')] + $by);
             echo json_encode(['success' => true] + $r);
             break;
         case 'remove':

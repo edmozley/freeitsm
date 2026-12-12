@@ -49,6 +49,7 @@ const EMAIL_LOG_ROUTES = [
     // Access reviews (Access-Module-Design): a review waiting, reminders, chasing, and the
     // reviewer's manager - its own route for the same reason as training.
     'access_review'  => 'Access review',
+    'access_expiry'  => 'Access ending',   // Access-Module-Design stage 4: access for a limited time
     // An inbound email over the attachment limits (GH #170): the alert to the
     // addresses in the settings, and the reply to the sender.
     'oversize_alert' => 'Oversized email alert',

@@ -8,7 +8,8 @@
  * Starts a review for every service that is due (only when Access -> Settings -> Reviews says
  * reviews start by themselves), finishes items whose removals have since happened, and sends
  * the emails: a review waiting, a reminder before the due date, chasing once overdue, and the
- * reviewer's manager. All of it is AccessReviewsService::runScheduled().
+ * reviewer's manager. Stage 4: also access for a limited time - the "ends soon" reminder and, on
+ * the day, the removal. All of it is AccessReviewsService::runScheduled().
  *
  * Command line only - no token web address, like cron/run.php: it is started by the built-in
  * scheduler, and sending email to every reviewer is not something to trigger from a URL.
@@ -42,7 +43,7 @@ if (!AccessReviewsService::ready($conn)) {
 }
 if ($dryRun) {
     $r = AccessReviewsService::runScheduled($conn, true);
-    echo "Dry run: would start {$r['started']} service review(s) and send {$r['sent']} email(s); {$r['no_email']} item(s) have nobody to email.\n";
+    echo "Dry run: would start {$r['started']} service review(s), end {$r['ended']} access with an end date, and send {$r['sent']} email(s); {$r['no_email']} have nobody to email.\n";
     exit(0);
 }
 if (!JobRun::lock($conn, 'access_reviews', $trigger)) exit(0);
@@ -59,7 +60,7 @@ try {
 // Watchtower, and every send is in the email log under "Access review".
 $status = $r['failed'] === 0 ? 'ok' : ($r['sent'] > 0 ? 'partial' : 'failed');
 JobRun::finish($conn, $runId, $status,
-    ['started' => $r['started'], 'sent' => $r['sent'], 'failed' => $r['failed'], 'no_email' => $r['no_email']],
-    "Started {$r['started']} service review(s); sent {$r['sent']}, failed {$r['failed']}.");
-echo "Started {$r['started']} service review(s); sent {$r['sent']} email(s), {$r['failed']} failed, {$r['no_email']} with nobody to email.\n";
+    ['started' => $r['started'], 'sent' => $r['sent'], 'failed' => $r['failed'], 'no_email' => $r['no_email'], 'ended' => $r['ended'], 'ending_reminded' => $r['ending_reminded']],
+    "Started {$r['started']} service review(s); ended {$r['ended']} access; sent {$r['sent']}, failed {$r['failed']}.");
+echo "Started {$r['started']} service review(s); ended {$r['ended']} access with an end date; sent {$r['sent']} email(s), {$r['failed']} failed, {$r['no_email']} with nobody to email.\n";
 exit($r['failed'] > 0 && $r['sent'] === 0 ? 1 : 0);

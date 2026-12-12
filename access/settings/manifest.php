@@ -51,7 +51,8 @@ return [
                                'access_review_remind_before', 'access_review_chase_every', 'access_review_manager', 'access_review_manager_days',
                                'access_review_keep_all', 'access_review_removal', 'access_review_fallback', 'access_review_reason_keep',
                                'access_review_analysts_decide', 'access_review_rules',
-                               'access_new_sensitivity', 'access_high_reason_keep', 'access_high_no_keep_all'],
+                               'access_new_sensitivity', 'access_high_reason_keep', 'access_high_no_keep_all',
+                               'access_expiry_remind_days', 'access_expiry_tell_person'],
         ],
     ],
 ];

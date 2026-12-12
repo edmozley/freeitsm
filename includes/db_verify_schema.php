@@ -5281,6 +5281,7 @@ return [
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',   // the demo data importer (Access-Module-Design)
         'review_months'     => 'INT NOT NULL DEFAULT 3',   // access reviews: every N months, 0 = never
         'sensitivity'       => "VARCHAR(10) NOT NULL DEFAULT 'medium'",   // low | medium | high (privileged) - Access-Module-Design stage 3
+        'default_days'      => 'INT NULL',   // stage 4: access lasts this many days unless the giver chooses an end date; NULL = until removed
         'knowledge_article_id' => 'INT NULL',   // stage 4: a Knowledge article on how to use it, linked on My access
     ],
     // The group(s) a service gives, each with HOW its membership is changed:
@@ -5316,7 +5317,8 @@ return [
         'removed_by_user_id'    => 'INT NULL',
         'removal_source'        => 'VARCHAR(10) NULL',   // analyst | owner | request | directory
         'removed_reason'        => 'VARCHAR(500) NULL',
-        'expires_at'            => 'DATETIME NULL',      // unused until time-limited access
+        'expires_at'            => 'DATETIME NULL',      // stage 4: the day the access ends (00:00 of that date), removed by the daily job
+        'expiry_reminded_datetime' => 'DATETIME NULL',   // stage 4: the "your access ends soon" reminder was sent (claimed before sending)
         'created_datetime'      => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'updated_datetime'      => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',   // the demo data importer (Access-Module-Design)

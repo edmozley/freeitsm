@@ -49,7 +49,7 @@ $translationNamespaces = ['common', 'access', 'forms'];
     <title><?php echo htmlspecialchars(pageTitle('access')); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=31">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/access.css?v=15">
+    <link rel="stylesheet" href="../assets/css/access.css?v=17">
     <link rel="stylesheet" href="../assets/css/forms-access-services.css?v=2">
     <!-- Mobile layer: linked AFTER this page's own CSS so its @media rules win on ties. -->
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
@@ -58,7 +58,7 @@ $translationNamespaces = ['common', 'access', 'forms'];
     <script src="../assets/js/tz.js?v=5"></script>
     <script src="../assets/js/i18n.js?v=4"></script>
     <script>window.ACCESS_SERVICES_API = '../api/forms/access_services.php'; window.ACCESS_ROOT = '../';</script>
-    <script src="../assets/js/forms-access-services.js?v=14"></script>
+    <script src="../assets/js/forms-access-services.js?v=15"></script>
 </head>
 <body class="access-page" data-mobile-module="access">
     <?php include 'includes/header.php'; ?>

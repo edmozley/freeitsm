@@ -53,6 +53,9 @@ class AccessReviewsService
         'access_new_sensitivity'        => 'medium',   // a new service starts at this (answer 8)
         'access_high_reason_keep'       => '1',        // high: a reason is always needed to keep someone
         'access_high_no_keep_all'       => '1',        // high: never offer Keep everyone
+        // Stage 4: access for a limited time.
+        'access_expiry_remind_days'     => '7',        // remind this many days before access ends (0 = no reminder)
+        'access_expiry_tell_person'     => '1',        // the reminder goes to the person as well as the owner
     ];
 
     public const SENSITIVITIES = ['low', 'medium', 'high'];
@@ -134,7 +137,7 @@ class AccessReviewsService
             switch ($k) {
                 case 'access_reviews_enabled': case 'access_review_manager': case 'access_review_keep_all':
                 case 'access_review_reason_keep': case 'access_review_analysts_decide':
-                case 'access_high_reason_keep': case 'access_high_no_keep_all':
+                case 'access_high_reason_keep': case 'access_high_no_keep_all': case 'access_expiry_tell_person':
                     $clean[$k] = $flag($v); break;
                 case 'access_new_sensitivity': $clean[$k] = in_array($v, self::SENSITIVITIES, true) ? $v : 'medium'; break;
                 case 'access_review_schedule_mode': $clean[$k] = $v === 'all' ? 'all' : 'service'; break;
@@ -144,6 +147,7 @@ class AccessReviewsService
                 case 'access_review_remind_before': $clean[$k] = $int($v, 0, 60); break;
                 case 'access_review_chase_every':   $clean[$k] = $int($v, 0, 60); break;
                 case 'access_review_manager_days':  $clean[$k] = $int($v, 1, 365); break;
+                case 'access_expiry_remind_days':   $clean[$k] = $int($v, 0, 90); break;
                 case 'access_review_fallback':
                     $map = [];
                     foreach ((array)(is_string($v) ? json_decode($v, true) : $v) as $tid => $uid) {
@@ -692,7 +696,90 @@ class AccessReviewsService
                 }
             }
         }
+        self::runExpiry($conn, $set, $dryRun, $out);
         return $out;
+    }
+
+    /**
+     * Access for a limited time (Access-Module-Design stage 4), in the same daily run:
+     *   - a reminder to the service's owner (and the person, when the setting says so) the set
+     *     number of days before the access ends - claimed on the grant before sending and given
+     *     back if every send fails, like the review emails;
+     *   - on the day, the access is removed through the normal path (source 'expired').
+     * TRAP: Keep at least is not applied - an end date was chosen when the access was given,
+     * and quietly keeping it would make the end date a lie. A removal that fails is a failed
+     * change on the service, shown like any other. A dry run counts and writes nothing.
+     */
+    public static function runExpiry(PDO $conn, array $set, bool $dryRun, array &$out): void
+    {
+        $out['ended'] = 0; $out['ending_reminded'] = 0;
+        if (!AccessServicesService::expiryReady($conn)) return;
+        $today = gmdate('Y-m-d');
+        // 1. Reminders.
+        $days = (int)$set['access_expiry_remind_days'];
+        if ($days > 0) {
+            $rows = $conn->prepare("SELECT g.id, g.expires_at, g.user_id, s.name AS service_name, s.owner_user_id,
+                                           COALESCE(NULLIF(u.display_name, ''), u.email) AS person, u.email AS person_email,
+                                           o.email AS owner_email, COALESCE(NULLIF(o.display_name, ''), o.email) AS owner_name
+                                      FROM access_grants g JOIN access_services s ON s.id = g.service_id JOIN users u ON u.id = g.user_id
+                                 LEFT JOIN users o ON o.id = s.owner_user_id AND o.is_active = 1
+                                     WHERE g.state = 'active' AND g.expires_at IS NOT NULL AND g.expiry_reminded_datetime IS NULL
+                                       AND g.expires_at > ? AND g.expires_at <= ?");
+            $rows->execute(["$today 00:00:00", gmdate('Y-m-d', strtotime("+$days days")) . ' 00:00:00']);
+            foreach ($rows->fetchAll(PDO::FETCH_ASSOC) as $g) {
+                $to = [];
+                if (!empty($g['owner_email'])) $to[(string)$g['owner_email']] = (string)$g['owner_name'];
+                if ($set['access_expiry_tell_person'] === '1' && !empty($g['person_email'])) $to[(string)$g['person_email']] = (string)$g['person'];
+                if (!$to) { $out['no_email']++; continue; }
+                if ($dryRun) { $out['sent'] += count($to); $out['ending_reminded']++; continue; }
+                $claim = $conn->prepare('UPDATE access_grants SET expiry_reminded_datetime = UTC_TIMESTAMP() WHERE id = ? AND expiry_reminded_datetime IS NULL');
+                $claim->execute([(int)$g['id']]);
+                if ($claim->rowCount() === 0) continue;   // another run got there first
+                require_once __DIR__ . '/../self_service_email.php';
+                $any = false;
+                foreach ($to as $email => $name) {
+                    $msg = self::expiryMessage($g, $name, $email === (string)$g['person_email']);
+                    $ok = false;
+                    try { $ok = ssSendSystemEmail($conn, $email, $msg['subject'], $msg['body'], 'access_expiry'); } catch (Throwable $e) { $ok = false; }
+                    $ok ? $out['sent']++ : $out['failed']++;
+                    $any = $any || $ok;
+                }
+                if ($any) $out['ending_reminded']++;
+                else $conn->prepare('UPDATE access_grants SET expiry_reminded_datetime = NULL WHERE id = ?')->execute([(int)$g['id']]);
+            }
+        }
+        // 2. Access whose end date has come.
+        $due = $conn->prepare("SELECT id, expires_at FROM access_grants WHERE state IN ('active', 'adding') AND expires_at IS NOT NULL AND expires_at <= ?");
+        $due->execute(["$today 00:00:00"]);
+        foreach ($due->fetchAll(PDO::FETCH_ASSOC) as $g) {
+            $out['ended']++;
+            if ($dryRun) continue;
+            try {
+                $r = AccessServicesService::remove($conn, (int)$g['id'], ['source' => 'expired',
+                    'reason' => 'Access ended on ' . date('j F Y', strtotime(substr((string)$g['expires_at'], 0, 10) . ' UTC')) . ' (its end date).']);
+                if (!($r['ok'] ?? false)) $out['failed']++;
+            } catch (Throwable $e) {
+                error_log('access expiry: ' . $e->getMessage());
+                $out['failed']++;
+            }
+        }
+    }
+
+    /** The "access ends soon" email: to the owner, or to the person themselves. */
+    private static function expiryMessage(array $g, string $name, bool $toPerson): array
+    {
+        $h = fn($v) => htmlspecialchars((string)$v, ENT_QUOTES);
+        $svc = (string)$g['service_name'];
+        $ends = date('j F Y', strtotime(substr((string)$g['expires_at'], 0, 10) . ' UTC'));
+        $lead = $toPerson
+            ? 'Your access to <strong>' . $h($svc) . '</strong> ends on ' . $h($ends) . '. If you still need it after that, ask its owner to extend it.'
+            : 'Access to <strong>' . $h($svc) . '</strong> for ' . $h($g['person']) . ' ends on ' . $h($ends) . '. To keep it longer, extend it under Services I own; otherwise nothing needs doing - it is removed on the day.';
+        $link = self::publicBase() . ($toPerson ? '/self-service/my-access.php' : '/self-service/services-i-own.php');
+        $body = '<div style="font-family: Arial, Helvetica, sans-serif; font-size: 14px; color: #333; line-height: 1.6;">'
+              . '<p>' . ($name !== '' ? 'Hello ' . $h($name) . ',' : 'Hello,') . '</p><p>' . $lead . '</p>'
+              . '<p><a href="' . $h($link) . '" style="display:inline-block;padding:10px 18px;background:#155e75;color:#fff;text-decoration:none;border-radius:6px;font-weight:bold;">'
+              . ($toPerson ? 'My access' : 'Services I own') . '</a></p></div>';
+        return ['subject' => "Access ending on $ends: $svc", 'body' => $body];
     }
 
     /** Email an item's reviewers: the person, everyone in the owning people group, or the Access managers. */

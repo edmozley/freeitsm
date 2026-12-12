@@ -282,8 +282,10 @@ function jobRegistry(): array
         'access_reviews' => [
             'command' => 'php cron/access_reviews.php', 'web' => false,
             'interval' => 1440, 'grace' => 360, 'max_runtime' => 10,
+            // Stage 4: also needed while any access has an end date - it removes it on the day.
             'needed'  => fn(PDO $c) => jobSettingStrict($c, 'access_reviews_enabled') === '1'
-                                       || jobNeedOne($c, "SELECT 1 FROM access_review_items WHERE state = 'open' LIMIT 1"),
+                                       || jobNeedOne($c, "SELECT 1 FROM access_review_items WHERE state = 'open' LIMIT 1")
+                                       || jobNeedOne($c, "SELECT 1 FROM access_grants WHERE expires_at IS NOT NULL AND state IN ('active', 'adding') LIMIT 1"),
         ],
         'proxmox_sync' => [
             'command' => 'php cron/proxmox_sync.php', 'web' => false,

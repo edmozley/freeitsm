@@ -90,12 +90,22 @@
     background: var(--surface-hover); color: var(--text-muted); font-size: var(--font-size-xs, 11px); font-weight: 600;
 }
 .acc-members-bar { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 12px; }
-.acc-members-bar input[type="search"], .acc-members-bar select {
+.acc-members-bar input[type="search"], .acc-members-bar select, .acc-members-bar input[type="date"] {
     padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm, 4px);
     background: var(--surface); color: var(--text); font-size: var(--font-size-md, 13px);
 }
 .acc-members-bar input[type="search"] { min-width: 220px; }
 .acc-members-bar .asv-add { flex: 1; min-width: 320px; margin: 0; }
+/* Stage 4: the picker, the optional Until date, then Add - three columns, one line. */
+.acc-members-bar .asv-add { grid-template-columns: 1fr auto auto; }
+.acc-members-bar .asv-add input.asv-until {
+    width: 160px; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm, 4px);
+    background: var(--surface); color: var(--text); font-size: var(--font-size-md, 13px); font-family: inherit;
+}
+@media (max-width: 700px) {
+    .acc-members-bar .asv-add { grid-template-columns: 1fr; }   /* stacked on a phone, as before */
+    .acc-members-bar .asv-add input.asv-until { width: 100%; }
+}
 /* The person picker's box, outside a dialog (in the old members window the dialog's own
    input style gave it this). */
 .acc-members-bar .asv-pick input {

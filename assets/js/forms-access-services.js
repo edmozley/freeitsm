@@ -37,6 +37,7 @@ const AccessServices = (function () {
     let ownerPick, deputyPick, addPick;
 
     const when = v => v ? (window.fmtDateTime ? window.fmtDateTime(v) : String(v).slice(0, 16)) : '';
+    const day = v => v ? (window.fmtDate ? window.fmtDate(v) : String(v).slice(0, 10)) : '';   // a bare date (an end date)
 
     async function getJson(url) {
         const r = await fetch(url, { credentials: 'same-origin' });
@@ -231,6 +232,12 @@ const AccessServices = (function () {
             $('asReviewRow').hidden = editing && rm === null;
             $('asReviewMonths').value = String(rm === null || rm === undefined ? 3 : rm);
         }
+        // Access lasts (stage 4). null from the service = the column is not there yet - hide it.
+        if ($('asDaysRow')) {
+            const dd = editing ? editing.default_days : 0;
+            $('asDaysRow').hidden = !!editing && (dd === null || dd === undefined);
+            $('asDefaultDays').value = String(dd || 0);
+        }
         // The how-to article (stage 4). false = the column is not there yet - hide it.
         if ($('asKbRow')) {
             const ka = editing ? editing.knowledge_article : null;
@@ -359,6 +366,7 @@ const AccessServices = (function () {
             ...($('asReviewRow') && !$('asReviewRow').hidden ? { review_months: +$('asReviewMonths').value } : {}),
             ...($('asSensRow') && !$('asSensRow').hidden ? { sensitivity: $('asSensitivity').value } : {}),
             ...($('asKbRow') && !$('asKbRow').hidden && kbPick ? { knowledge_article_id: +kbPick.value || 0 } : {}),
+            ...($('asDaysRow') && !$('asDaysRow').hidden ? { default_days: +$('asDefaultDays').value } : {}),
             owner_user_id: kind === 'person' ? (ownerPick.value || null) : null,
             owner_group_id: kind === 'group' ? ($('asOwnerGroup').value || null) : null,
             deputy_user_id: deputyPick.value || null,
@@ -463,7 +471,7 @@ const AccessServices = (function () {
         groups: () => T('f_groups'), removal_mode: () => T('f_removal'), removal_form: () => AT('audit_removal_form'),
         min_members: () => T('f_min_members'), owner_change_mode: () => T('f_owner_change'), is_active: () => T('f_active'),
         grant_without_approval: () => T('f_no_approval'), review_months: () => AT('review_every'), sensitivity: () => AT('sensitivity'),
-        knowledge_article: () => AT('article'),
+        knowledge_article: () => AT('article'), default_days: () => AT('lasts'), access_ends: () => AT('audit_access_ends'),
     };
     /** A stored value as the editor words it: modes by their option label, ticks as On / Off. */
     function auditValue(field, v) {
@@ -473,6 +481,7 @@ const AccessServices = (function () {
         if (field === 'is_active' || field === 'grant_without_approval') return esc(AT(v === '1' ? 'audit_on' : 'audit_off'));
         if (field === 'review_months') return esc(v === '0' ? AT('review_never') : (v === '1' ? AT('review_1') : AT('review_months', { n: v })));
         if (field === 'sensitivity') return esc(AT('sensitivity_' + v));
+        if (field === 'default_days') return esc(v === '0' ? AT('lasts_forever') : AT('lasts_days', { n: v }));
         return esc(v);
     }
     async function loadAudit() {
@@ -532,8 +541,11 @@ const AccessServices = (function () {
                 return '<tr><td>' + esc(g.name) + (g.person_left ? '<span class="asv-left">' + esc(T('left')) + '</span>' : '') + '<span class="asv-small">' + esc(g.email || '') + '</span></td>'
                     + '<td>' + esc(g.granted ? when(g.granted) : '-') + '</td>'   // only once the access was actually given
                     + '<td>' + whyHtml(g) + '</td>'
-                    + '<td>' + statePill(g.state, lc ? lc.action : '') + '</td>'
-                    + '<td class="asv-act">' + (g.state === 'active' || g.state === 'failed'
+                    + '<td>' + statePill(g.state, lc ? lc.action : '')
+                        + (g.ends ? '<span class="asv-small">' + esc(window.t('access.service.ends_on', { date: day(g.ends) })) + '</span>' : '') + '</td>'
+                    + '<td class="asv-act">' + (g.state === 'active' || g.state === 'adding'
+                        ? '<button class="btn btn-secondary btn-sm" onclick="AccessServices.openEnd(' + g.id + ')">' + esc(A('ends_btn')) + '</button> ' : '')
+                        + (g.state === 'active' || g.state === 'failed'
                         ? '<button class="btn btn-secondary btn-sm" onclick="AccessServices.openRemove(' + g.id + ')">' + esc(T('m_remove')) + '</button>' : '') + '</td></tr>';
             }).join('') + '</tbody></table>'
             : '<p class="asv-small">' + esc(current.length ? A('no_match') : T('m_none')) + '</p>';
@@ -577,10 +589,12 @@ const AccessServices = (function () {
         const btn = $('asAddBtn');
         btn.disabled = true;
         try {
-            const d = await post({ action: 'grant', service_id: membersOf, user_id: +addPick.value });
+            const until = $('asAddUntil') ? $('asAddUntil').value : '';
+            const d = await post({ action: 'grant', service_id: membersOf, user_id: +addPick.value, until });
             if (!d.success) { showToast(d.error, 'error'); return; }
             showToast(d.already ? T('already') : (d.ok ? (d.state === 'active' ? T('added') : T('add_waiting')) : T('add_failed')), d.ok ? 'success' : 'error');
             addPick.set(null);
+            if ($('asAddUntil')) $('asAddUntil').value = '';
             await refreshMembers();
         } finally {
             btn.disabled = false;
@@ -595,6 +609,29 @@ const AccessServices = (function () {
         $('asRemoveReason').focus();
     }
     function closeRemove() { $('asRemoveModal').classList.remove('active'); removing = 0; }
+
+    // ── When one person's access ends (stage 4) ──
+    let ending = 0;
+    function openEnd(grantId) {
+        const g = ((lastMembers && lastMembers.grants) || []).find(x => x.id === grantId);
+        if (!g) return;
+        ending = grantId;
+        $('asEndTitle').textContent = window.t('access.service.ends_title', { name: g.name });
+        $('asEndDate').value = g.ends || '';
+        $('asEndModal').classList.add('active');
+        $('asEndDate').focus();
+    }
+    function closeEnd() { $('asEndModal').classList.remove('active'); ending = 0; }
+    async function saveEnd(never) {
+        if (!ending) return;
+        const until = never ? '' : $('asEndDate').value;
+        if (!never && !until) { showToast(window.t('access.service.ends_pick'), 'error'); return; }
+        const d = await post({ action: 'set_end', grant_id: ending, until });
+        if (!d.success) { showToast(d.error, 'error'); return; }
+        showToast(window.t('access.service.ends_saved'), 'success');
+        closeEnd();
+        await refreshMembers();
+    }
 
     async function confirmRemove() {
         const reason = $('asRemoveReason').value.trim();
@@ -649,6 +686,6 @@ const AccessServices = (function () {
     }
 
     return { init, load, openEdit, closeEdit, addGroup, save, remove, openMembers, addPerson, showTab,
-             openRemove, closeRemove, confirmRemove, changeAct };
+             openRemove, closeRemove, confirmRemove, changeAct, openEnd, closeEnd, saveEnd };
 })();
 document.addEventListener('DOMContentLoaded', AccessServices.init);

@@ -100,7 +100,10 @@ async function soLoad() {
         h += '<h3>' + soEsc(ST('members', { n: s.members.length })) + '</h3>';
         h += s.members.length ? s.members.map(m => '<div class="so-row"><div class="so-who"><strong>' + soEsc(m.name) + '</strong>'
             + (m.pending ? '<span class="so-pill">' + soEsc(ST('pending_removal')) + '</span>' : (m.state !== 'active' ? '<span class="so-pill">' + soEsc(ST('state_' + m.state)) + '</span>' : ''))
-            + '<div class="so-dim">' + soEsc(m.email || '') + ' · ' + soEsc(ST('since', { date: soDate(m.since) })) + '</div></div>'
+            + '<div class="so-dim">' + soEsc(m.email || '') + ' · ' + soEsc(ST('since', { date: soDate(m.since) }))
+            + (m.ends ? ' · ' + soEsc(ST('ends_on', { date: soDate(m.ends) })) : '') + '</div></div>'
+            // Stage 4: when the access ends - not on a service whose changes need a second approval.
+            + (s.can_set_end && m.state === 'active' && !m.pending ? '<button class="btn btn-secondary" data-ends="' + Number(m.grant_id) + '" data-date="' + soEsc(m.ends || '') + '">' + soEsc(ST('ends')) + '</button>' : '')
             + (m.state === 'active' && !m.pending ? '<button class="btn btn-secondary" data-remove="' + Number(m.grant_id) + '" data-name="' + soEsc(m.name) + '">' + soEsc(ST('remove')) + '</button>' : '')
             + '</div>').join('') : '<div class="so-dim">' + soEsc(ST('no_members')) + '</div>';
         h += '<div class="so-add"><input type="search" data-find="' + Number(s.id) + '" placeholder="' + soEsc(ST('add_placeholder')) + '" autocomplete="off"><div class="so-hits" hidden></div></div>';
@@ -147,6 +150,24 @@ soBox.addEventListener('click', async e => {
         return;
     }
     if (e.target.closest('[data-cancel-remove]')) { soLoad(); return; }
+    // Ends (stage 4): the button becomes a date box with Save / No end, in the row.
+    const en = e.target.closest('[data-ends]');
+    if (en) {
+        en.outerHTML = '<input type="date" class="so-reason" value="' + soEsc(en.dataset.date) + '" aria-label="' + soEsc(ST('ends')) + '">'
+            + '<button class="btn btn-primary" data-save-ends="' + Number(en.dataset.ends) + '">' + soEsc(ST('ends_save')) + '</button>'
+            + '<button class="btn btn-secondary" data-save-ends="' + Number(en.dataset.ends) + '" data-never="1">' + soEsc(ST('ends_never')) + '</button>'
+            + '<button class="btn btn-secondary" data-cancel-remove="1">' + soEsc(ST('cancel')) + '</button>';
+        return;
+    }
+    const se = e.target.closest('[data-save-ends]');
+    if (se) {
+        const until = se.dataset.never ? '' : se.closest('.so-row').querySelector('input[type=date]').value;
+        if (!se.dataset.never && !until) { showToast(ST('ends_pick'), 'error'); return; }
+        const r = await soPost({ action: 'owner_set_end', grant_id: Number(se.dataset.saveEnds), until });
+        if (!r.success) { showToast(r.error || ST('failed'), 'error'); return; }
+        showToast(ST('ends_saved'), 'success');
+        soLoad(); return;
+    }
     const cr = e.target.closest('[data-confirm-remove]');
     if (cr) {
         const reason = cr.closest('.so-row').querySelector('.so-reason').value.trim();

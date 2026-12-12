@@ -19,6 +19,7 @@ require_once '../includes/i18n.php';
 require_once '../includes/timezone.php';
 require_once '../includes/theme.php';
 require_once '../includes/rbac.php';
+require_once '../includes/services/access_services.php';   // AccessServicesService::DEFAULT_DAYS in the editor (stage 4)
 I18n::initFromSession();
 Tz::init();
 
@@ -50,7 +51,7 @@ $A = fn(string $k) => htmlspecialchars(t('access.service.' . $k));
     <title><?php echo htmlspecialchars(pageTitle('access')); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=31">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/access.css?v=15">
+    <link rel="stylesheet" href="../assets/css/access.css?v=17">
     <link rel="stylesheet" href="../assets/css/forms-access-services.css?v=2">
     <!-- Mobile layer: linked AFTER this page's own CSS so its @media rules win on ties. -->
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
@@ -59,7 +60,7 @@ $A = fn(string $k) => htmlspecialchars(t('access.service.' . $k));
     <script src="../assets/js/tz.js?v=5"></script>
     <script src="../assets/js/i18n.js?v=4"></script>
     <script>window.ACCESS_SERVICES_API = '../api/forms/access_services.php'; window.ACCESS_ROOT = '../'; window.ACCESS_SERVICE_ID = <?php echo (int)$serviceId; ?>; window.ACCESS_NEW = <?php echo $isNew ? 'true' : 'false'; ?>;</script>
-    <script src="../assets/js/forms-access-services.js?v=14"></script>
+    <script src="../assets/js/forms-access-services.js?v=15"></script>
 </head>
 <body class="access-page" data-mobile-module="access">
     <?php include 'includes/header.php'; ?>
@@ -101,6 +102,8 @@ $A = fn(string $k) => htmlspecialchars(t('access.service.' . $k));
                             </select>
                             <div class="asv-add">
                                 <div class="asv-pick" id="asAddPick"></div>
+                                <?php /* Stage 4: an optional end date; empty = the service's "Access lasts". */ ?>
+                                <input type="date" id="asAddUntil" class="asv-until" title="<?php echo $A('until_title'); ?>" aria-label="<?php echo $A('until_title'); ?>">
                                 <button type="button" class="btn btn-primary" id="asAddBtn" onclick="AccessServices.addPerson()"><?php echo htmlspecialchars(t('forms.svc.m_add')); ?></button>
                             </div>
                         </div>

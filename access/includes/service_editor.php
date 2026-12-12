@@ -84,6 +84,17 @@
                     </select>
                     <small class="asv-hint"><?php echo htmlspecialchars(t('access.service.review_hint')); ?></small>
                 </div>
+                <?php /* Stage 4: access for a limited time - the default when the giver picks no end date. */ ?>
+                <div class="form-group" id="asDaysRow">
+                    <label for="asDefaultDays"><?php echo htmlspecialchars(t('access.service.lasts')); ?></label>
+                    <select id="asDefaultDays">
+                        <option value="0"><?php echo htmlspecialchars(t('access.service.lasts_forever')); ?></option>
+                        <?php foreach (AccessServicesService::DEFAULT_DAYS as $dd): ?>
+                        <option value="<?php echo $dd; ?>"><?php echo htmlspecialchars(t('access.service.lasts_days', ['n' => $dd])); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <small class="asv-hint"><?php echo htmlspecialchars(t('access.service.lasts_hint')); ?></small>
+                </div>
                 <?php /* Stage 3: high = privileged access - stricter reviews, and on Watchtower. */ ?>
                 <div class="form-group" id="asSensRow">
                     <label for="asSensitivity"><?php echo htmlspecialchars(t('access.service.sensitivity')); ?></label>

@@ -121,6 +121,55 @@ class AccessServicesService
         return $ok[$k];
     }
 
+    /** Has Database Verification added the time-limited access columns (stage 4)? */
+    public static function expiryReady(PDO $conn): bool
+    {
+        static $ok = [];
+        $k = spl_object_id($conn);
+        if (!isset($ok[$k])) {
+            try { $conn->query('SELECT default_days FROM access_services LIMIT 0'); $conn->query('SELECT expiry_reminded_datetime FROM access_grants LIMIT 0'); $ok[$k] = true; }
+            catch (Throwable $e) { $ok[$k] = false; }
+        }
+        return $ok[$k];
+    }
+
+    /** The choices for "Access lasts", in days; null (until removed) is the default. */
+    public const DEFAULT_DAYS = [30, 90, 180, 365];
+
+    /**
+     * A date a person typed or picked, as 'Y-m-d', or null for "until removed". Refused when it
+     * is not a real date or is already past: access that ends in the past is no access at all.
+     */
+    public static function cleanEndDate($v): ?string
+    {
+        $v = trim((string)$v);
+        if ($v === '') return null;
+        $d = DateTimeImmutable::createFromFormat('!Y-m-d', $v, new DateTimeZone('UTC'));
+        if (!$d || $d->format('Y-m-d') !== $v) throw new ServiceError('validation', 'invalid_field', 'Choose a real date for when the access ends.');
+        if ($v <= gmdate('Y-m-d')) throw new ServiceError('validation', 'invalid_field', 'The access must end after today.');
+        return $v;
+    }
+
+    /**
+     * Change when one person's access ends (null = until removed). Recorded in the service's
+     * audit trail as "Name: date". $by: ['analyst' => id] or ['user' => id] (the owner, on the portal).
+     */
+    public static function setEnd(PDO $conn, int $grantId, ?string $until, array $by): void
+    {
+        if (!self::expiryReady($conn)) throw new ServiceError('conflict', 'not_ready', 'Run Database Verification first.');
+        $until = self::cleanEndDate($until);
+        $s = $conn->prepare("SELECT g.*, s.name AS service_name, COALESCE(NULLIF(u.display_name, ''), u.email) AS person
+                               FROM access_grants g JOIN access_services s ON s.id = g.service_id JOIN users u ON u.id = g.user_id WHERE g.id = ?");
+        $s->execute([$grantId]);
+        $g = $s->fetch(PDO::FETCH_ASSOC);
+        if (!$g || !in_array($g['state'], ['active', 'adding'], true)) throw new ServiceError('not_found', 'not_found', 'That access was not found.');
+        $old = $g['expires_at'] ? substr((string)$g['expires_at'], 0, 10) : null;
+        if ($old === $until) return;
+        $conn->prepare('UPDATE access_grants SET expires_at = ?, expiry_reminded_datetime = NULL WHERE id = ?')->execute([$until ? "$until 00:00:00" : null, $grantId]);
+        self::audit($conn, (int)$g['service_id'], $g['service_name'], $by['analyst'] ?? null, 'ui',
+            [['access_ends', $g['person'] . ': ' . ($old ?? '-'), $g['person'] . ': ' . ($until ?? '-')]]);
+    }
+
     /** Has Database Verification added access_services.knowledge_article_id (stage 4)? */
     public static function kbColReady(PDO $conn): bool
     {
@@ -192,6 +241,7 @@ class AccessServicesService
             'review_months'          => array_key_exists('review_months', $r) ? (string)(int)$r['review_months'] : null,
             'sensitivity'            => $r['sensitivity'] ?? null,
             'knowledge_article'      => isset($r['knowledge_article_id']) ? self::articleTitle($conn, (int)$r['knowledge_article_id']) : null,
+            'default_days'           => isset($r['default_days']) ? (string)(int)$r['default_days'] : null,
         ];
     }
 
@@ -479,6 +529,7 @@ class AccessServicesService
             'grant_without_approval' => (bool)(int)($r['grant_without_approval'] ?? 0),
             'review_months'     => isset($r['review_months']) ? (int)$r['review_months'] : null,
             'sensitivity'       => $r['sensitivity'] ?? null,   // low | medium | high (privileged) - null before Database Verification
+            'default_days'      => array_key_exists('default_days', $r) ? ($r['default_days'] !== null ? (int)$r['default_days'] : 0) : null,   // stage 4; null = not verified yet
             // Stage 4: the Knowledge article on how to use it (My access links to it). Absent before Database Verification.
             'knowledge_article' => array_key_exists('knowledge_article_id', $r)
                 ? ($r['knowledge_article_id'] ? ['id' => (int)$r['knowledge_article_id'], 'title' => self::articleTitle($conn, (int)$r['knowledge_article_id'])] : null)
@@ -637,6 +688,12 @@ class AccessServicesService
             }
             if (self::grantColReady($conn)) {
                 $conn->prepare('UPDATE access_services SET grant_without_approval = ? WHERE id = ?')->execute([$noApproval, $id]);
+            }
+            // How long access lasts unless the giver picks an end date (stage 4). 0 / '' = until removed.
+            if (self::expiryReady($conn) && array_key_exists('default_days', $in)) {
+                $dd = (int)$in['default_days'] ?: null;
+                if ($dd !== null && !in_array($dd, self::DEFAULT_DAYS, true)) throw new ServiceError('validation', 'invalid_field', 'Choose how long the access lasts.');
+                $conn->prepare('UPDATE access_services SET default_days = ? WHERE id = ?')->execute([$dd, $id]);
             }
             // A Knowledge article on how to use it (stage 4). Any article that exists; who may
             // READ it is decided where it is shown (My access asks portalCanReadArticle()).
@@ -849,6 +906,7 @@ class AccessServicesService
                 'removal_source' => $g['removal_source'],
                 'removed_reason' => $g['removed_reason'],
                 'created'       => $g['created_datetime'],
+                'ends'          => !empty($g['expires_at']) ? substr((string)$g['expires_at'], 0, 10) : null,   // stage 4
             ];
         }
         $st = $conn->prepare(
@@ -920,6 +978,12 @@ class AccessServicesService
             return ['grant_id' => (int)$cur['id'], 'ok' => true, 'already' => true];
         }
         $source = in_array($why['source'] ?? '', ['request', 'analyst', 'owner'], true) ? $why['source'] : 'analyst';
+        // Stage 4: when it ends - the giver's date, else the service's "Access lasts", else never.
+        $ends = null;
+        if (self::expiryReady($conn)) {
+            $ends = self::cleanEndDate($why['until'] ?? '');
+            if ($ends === null && !empty($svc['default_days'])) $ends = gmdate('Y-m-d', strtotime('+' . (int)$svc['default_days'] . ' days'));
+        }
         $conn->beginTransaction();
         try {
             if ($cur) {
@@ -936,6 +1000,9 @@ class AccessServicesService
                                 VALUES (?, ?, 'adding', ?, ?, ?, ?)")
                      ->execute([$serviceId, $userId, $source, $why['submission_id'] ?? null, $why['by_analyst_id'] ?? null, $why['by_user_id'] ?? null]);
                 $grantId = (int)$conn->lastInsertId();
+            }
+            if (self::expiryReady($conn)) {
+                $conn->prepare('UPDATE access_grants SET expires_at = ?, expiry_reminded_datetime = NULL WHERE id = ?')->execute([$ends ? "$ends 00:00:00" : null, $grantId]);
             }
             $changeIds = self::queueChanges($conn, $grantId, $svc, $groups, $person, 'add', $why);
             $conn->commit();
@@ -969,7 +1036,8 @@ class AccessServicesService
         $u->execute([(int)$grant['user_id']]);
         $person = $u->fetch(PDO::FETCH_ASSOC) ?: ['id' => (int)$grant['user_id'], 'display_name' => '#' . (int)$grant['user_id'], 'email' => ''];
         // 'review': an access review decided it (includes/services/access_reviews.php, Access-Module-Design).
-        $source = in_array($why['source'] ?? '', ['analyst', 'owner', 'request', 'review'], true) ? $why['source'] : 'analyst';
+        // 'expired': access for a limited time reached its end date (stage 4, AccessReviewsService::runExpiry()).
+        $source = in_array($why['source'] ?? '', ['analyst', 'owner', 'request', 'review', 'expired'], true) ? $why['source'] : 'analyst';
 
         $conn->beginTransaction();
         try {

@@ -6964,6 +6964,7 @@ CREATE TABLE IF NOT EXISTS `access_services` (
     `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer (Access-Module-Design)
     `review_months`     INT NOT NULL DEFAULT 3,      -- access reviews: every N months; 0 = never (Access-Module-Design)
     `sensitivity`       VARCHAR(10) NOT NULL DEFAULT 'medium',   -- low | medium | high (privileged access: stricter reviews, on Watchtower) - stage 3
+    `default_days`      INT NULL,                        -- stage 4: access lasts this many days unless the giver chooses an end date; NULL = until removed
     `knowledge_article_id` INT NULL,                -- stage 4: a Knowledge article on how to use it, linked on My access (no FK: an article can be deleted)
     PRIMARY KEY (`id`),
     KEY `idx_access_services_tenant` (`tenant_id`, `is_active`)
@@ -7003,7 +7004,8 @@ CREATE TABLE IF NOT EXISTS `access_grants` (
     `removed_by_user_id`    INT NULL,
     `removal_source`        VARCHAR(10) NULL,
     `removed_reason`        VARCHAR(500) NULL,
-    `expires_at`            DATETIME NULL,
+    `expires_at`            DATETIME NULL,                -- stage 4: the day the access ends (00:00 of that date); the daily job removes it
+    `expiry_reminded_datetime` DATETIME NULL,            -- stage 4: the "ends soon" reminder was sent (claimed before sending)
     `created_datetime`      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_datetime`      DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer (Access-Module-Design)

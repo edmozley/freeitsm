@@ -36,14 +36,14 @@ $S = fn(string $k, array $p = []) => htmlspecialchars(t('access.settings.' . $k,
     <link rel="stylesheet" href="../../assets/css/theme.css?v=31">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../../assets/css/forms-access-services.css?v=2">
-    <link rel="stylesheet" href="../../assets/css/access.css?v=15">
+    <link rel="stylesheet" href="../../assets/css/access.css?v=17">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
     <script src="../../assets/js/tz.js?v=5"></script>
     <script src="../../assets/js/i18n.js?v=4"></script>
     <script>window.ACCESS_ROOT = '../../';</script>
-    <script src="../../assets/js/access-settings.js?v=3"></script>
+    <script src="../../assets/js/access-settings.js?v=4"></script>
 </head>
 <body class="access-page" data-mobile-module="access">
     <?php include '../includes/header.php'; ?>
@@ -127,6 +127,18 @@ $S = fn(string $k, array $p = []) => htmlspecialchars(t('access.settings.' . $k,
                 <div class="acc-set-row">
                     <label class="acc-check"><input type="checkbox" id="arsHighNoKeepAll"> <strong><?php echo $S('high_no_keep_all'); ?></strong></label>
                     <small><?php echo $S('high_no_keep_all_help'); ?></small>
+                </div>
+
+                <?php /* Stage 4: access for a limited time. */ ?>
+                <h3 class="acc-set-h"><?php echo $S('sec_expiry'); ?></h3>
+                <div class="acc-set-row">
+                    <label for="arsExpiryRemind" class="acc-set-label"><?php echo $S('expiry_remind'); ?></label>
+                    <input type="number" id="arsExpiryRemind" min="0" max="90" class="acc-num">
+                    <small><?php echo $S('expiry_remind_help'); ?></small>
+                </div>
+                <div class="acc-set-row">
+                    <label class="acc-check"><input type="checkbox" id="arsExpiryPerson"> <strong><?php echo $S('expiry_person'); ?></strong></label>
+                    <small><?php echo $S('expiry_person_help'); ?></small>
                 </div>
 
                 <h3 class="acc-set-h"><?php echo $S('sec_reminders'); ?></h3>

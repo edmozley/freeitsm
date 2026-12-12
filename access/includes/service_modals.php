@@ -20,3 +20,22 @@
             </div>
         </div>
     </div>
+
+    <?php /* Stage 4: when one person's access ends - a date, or until removed. */ ?>
+    <div class="modal" id="asEndModal">
+        <div class="modal-content" style="max-width: 420px;">
+            <div class="modal-header" id="asEndTitle"></div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="asEndDate"><?php echo htmlspecialchars(t('access.service.ends_label')); ?></label>
+                    <input type="date" id="asEndDate">
+                    <small class="asv-hint"><?php echo htmlspecialchars(t('access.service.ends_hint')); ?></small>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="AccessServices.closeEnd()"><?php echo htmlspecialchars(t('common.cancel')); ?></button>
+                <button type="button" class="btn btn-secondary" onclick="AccessServices.saveEnd(true)"><?php echo htmlspecialchars(t('access.service.ends_never')); ?></button>
+                <button type="button" class="btn btn-primary" onclick="AccessServices.saveEnd(false)"><?php echo htmlspecialchars(t('common.save')); ?></button>
+            </div>
+        </div>
+    </div>

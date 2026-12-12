@@ -60,6 +60,11 @@ try {
                 if (!$item || !AccessReviewsService::userMayDecide($conn, $item, $userId)) throw new ServiceError('forbidden', 'forbidden', 'You cannot decide this review.');
                 $r = ['kept' => AccessReviewsService::keepAll($conn, (int)$item['id'], ['user' => $userId])];
                 break;
+            case 'owner_set_end':
+                // Stage 4: the owner changes or extends when a member's access ends ('' = until removed).
+                AccessPortal::setEnd($conn, $userId, (int)($in['grant_id'] ?? 0), (string)($in['until'] ?? ''));
+                $r = ['done' => true];
+                break;
             case 'decide':
                 $r = AccessPortal::decide($conn, $userId, (int)($in['request_id'] ?? 0), !empty($in['approve']), (string)($in['note'] ?? ''));
                 break;
