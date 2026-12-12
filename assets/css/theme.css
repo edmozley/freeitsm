@@ -94,7 +94,7 @@
     /* Status / semantic pairs (badges, pills) */
     --success-bg:     #dcfce7;  --success-text: #166534;  --success-accent: #16a34a;  --success-border: #b7e1c4;
     --danger-bg:      #fee2e2;  --danger-text:  #991b1b;  --danger-accent:  #d13438;  --danger-border:  #f0c2c2;
-    --warning-bg:     #fef3c7;  --warning-text: #92400e;  --warning-border: #f0d9a8;
+    --warning-bg:     #fef3c7;  --warning-text: #92400e;  --warning-accent: #d97706;  --warning-border: #f0d9a8;
     /* The fourth of the set. Success, danger and warning have been here a while;
        information had no pair, so "a blue note" had nowhere to come from but a
        hand-picked hex — which is right in one mode and wrong in the other. */
@@ -265,7 +265,7 @@
     /* Status / semantic pairs — dark surfaces with light readable text */
     --success-bg:     #16331f;  --success-text: #86efac;  --success-accent: #22c55e;  --success-border: #2f6b46;
     --danger-bg:      #3a1a1d;  --danger-text:  #fca5a5;  --danger-accent:  #f87171;  --danger-border:  #6b2b30;
-    --warning-bg:     #3a2e12;  --warning-text: #fcd34d;  --warning-border: #5a4a1e;
+    --warning-bg:     #3a2e12;  --warning-text: #fcd34d;  --warning-accent: #fbbf24;  --warning-border: #5a4a1e;
     /* ⚠️ Dark mode is NOT the light values darkened: the background has to be
        darker than the page and the text lighter, so the pair inverts rather than
        shifting. That is exactly why an author must never pick this colour. */

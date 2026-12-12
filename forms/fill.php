@@ -44,7 +44,7 @@ $translationNamespaces = ['common', 'forms', 'tasks'];   // tasks: filling a tas
     <script src="../assets/js/money.js?v=1"></script>
     <script src="../assets/js/form-logic.js?v=12"></script>
     <script src="../assets/js/form-render.js?v=3"></script>
-    <link rel="stylesheet" href="../assets/css/theme.css?v=30">
+    <link rel="stylesheet" href="../assets/css/theme.css?v=31">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <!-- Presentation shared with the portal and the builder preview: blocks
          (notes, images) and label position. A notice panel and a picture have no

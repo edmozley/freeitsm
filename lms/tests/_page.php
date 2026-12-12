@@ -45,7 +45,7 @@ function ctHead(string $title): void
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(pageTitle('lms', t('lms.nav.tests'), $title)); ?></title>
-    <link rel="stylesheet" href="<?php echo $b; ?>assets/css/theme.css?v=30">
+    <link rel="stylesheet" href="<?php echo $b; ?>assets/css/theme.css?v=31">
     <link rel="stylesheet" href="<?php echo $b; ?>assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="<?php echo $b; ?>assets/css/lms.css?v=13">
     <link rel="stylesheet" href="<?php echo $b; ?>assets/css/lms-tests.css?v=2">
