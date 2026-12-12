@@ -59,6 +59,9 @@ $made = ['users' => [], 'teams' => [], 'services' => [], 'campaigns' => []];
 $sessions = [];
 $savedSettings = [];
 $savedMonths = $conn->query('SELECT id, review_months FROM access_services')->fetchAll(PDO::FETCH_KEY_PAIR);   // put back exactly
+// The settings this test saves write Access audit rows (service_id NULL) - removed at the end.
+$auditFrom = 0;
+try { $auditFrom = (int)$conn->query('SELECT COALESCE(MAX(id), 0) FROM access_audit')->fetchColumn(); } catch (Throwable $e) {}
 foreach (array_keys(AccessReviewsService::DEFAULTS) as $k) {
     $s = $conn->prepare('SELECT setting_value FROM system_settings WHERE setting_key = ?'); $s->execute([$k]);
     $v = $s->fetchColumn(); $savedSettings[$k] = $v === false ? null : $v;
@@ -241,6 +244,7 @@ try {
     }
 } finally {
     foreach ($sessions as $sid) @unlink("$sessDir/sess_$sid");
+    try { $conn->exec("DELETE FROM access_audit WHERE service_id IS NULL AND id > $auditFrom"); } catch (Throwable $e) {}
     $in = fn(array $ids) => implode(',', array_map('intval', $ids ?: [0]));
     $svcs = $in($made['services']);
     $conn->exec("DELETE FROM access_review_decisions WHERE service_id IN ($svcs)");
