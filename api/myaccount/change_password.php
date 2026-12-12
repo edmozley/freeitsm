@@ -33,7 +33,7 @@ try {
             $__f = $__pmConn->prepare("SELECT must_change_password FROM analysts WHERE id = ?");
             $__f->execute([(int)$_SESSION['analyst_id']]);
             $__flag = (int)$__f->fetchColumn();
-        } catch (Throwable) { /* no column yet: nobody is flagged */ }
+        } catch (Throwable $__e) { /* no column yet: nobody is flagged */ }
         if ($__flag !== 1) {
             require_once __DIR__ . '/../../includes/i18n.php';
             I18n::initFromSession();
@@ -42,7 +42,7 @@ try {
             exit;
         }
     }
-} catch (Throwable) { /* no database here: the checks below fail as before */ }
+} catch (Throwable $__e) { /* no database here: the checks below fail as before */ }
 
 $input = json_decode(file_get_contents('php://input'), true);
 $currentPassword = $input['current_password'] ?? '';

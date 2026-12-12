@@ -44,7 +44,7 @@ try {
                           'error' => t('self-service.account.pw_managed_' . $__pm)]);
         exit;
     }
-} catch (Throwable) { /* no database here: the checks below fail as before */ }
+} catch (Throwable $__e) { /* no database here: the checks below fail as before */ }
 
 $input = json_decode(file_get_contents('php://input'), true);
 $currentPassword = $input['current_password'] ?? '';
