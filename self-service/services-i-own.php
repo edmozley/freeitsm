@@ -28,8 +28,8 @@ $needsAccessReview = true;   // the Reviews section (footer.php loads assets/js/
 $pageStyles = <<<'CSS'
 .so-wrap { width: 100%; box-sizing: border-box; padding: 24px 28px 48px; }
 .so-wrap h1 { font-size: var(--font-size-4xl, 24px); font-weight: 600; margin: 0 0 4px; color: var(--text, #333); }
-.so-sub { color: var(--text-muted, #666); font-size: var(--font-size-lg, 14px); margin: 0 0 20px; max-width: 680px; line-height: 1.55; }
-.so-svc { background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: 10px; padding: 16px 18px; margin: 0 0 16px; max-width: 900px; }
+.so-sub { color: var(--text-muted, #666); font-size: var(--font-size-lg, 14px); margin: 0 0 20px; line-height: 1.55; }
+.so-svc { background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: 10px; padding: 16px 18px; margin: 0 0 16px; }
 .so-svc h2 { margin: 0 0 2px; font-size: var(--font-size-xl, 16px); color: var(--text, #333); }
 .so-svc h3 { margin: 16px 0 6px; font-size: var(--font-size-md, 13px); text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted, #666); }
 .so-dim { color: var(--text-muted, #666); font-size: var(--font-size-md, 13px); line-height: 1.5; }
@@ -43,7 +43,7 @@ $pageStyles = <<<'CSS'
 .so-hits { position: absolute; top: 100%; left: 0; z-index: 5; background: var(--surface, #fff); border: 1px solid var(--border, #d6dde3); border-radius: 6px; min-width: 280px; max-height: 240px; overflow-y: auto; box-shadow: 0 6px 18px var(--shadow, rgba(0,0,0,.12)); }
 .so-hits button { display: block; width: 100%; text-align: left; background: none; border: none; padding: 8px 10px; cursor: pointer; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
 .so-hits button:hover { background: var(--surface-3, #f4f6f8); }
-.so-empty { background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: 8px; padding: 22px; color: var(--text-muted, #666); font-size: var(--font-size-lg, 14px); max-width: 900px; }
+.so-empty { background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: 8px; padding: 22px; color: var(--text-muted, #666); font-size: var(--font-size-lg, 14px); }
 CSS;
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -58,7 +58,7 @@ require_once __DIR__ . '/includes/header.php';
             <div id="soReviews"></div>
         </section>
         <section class="so-svc so-review-open" id="soReviewOpen" hidden>
-            <p><a href="#reviews" id="soReviewBack">&larr; <?php echo htmlspecialchars(t('access.portal.back')); ?></a></p>
+            <p><a href="#reviews" id="soReviewBack" class="acc-back">&larr; <?php echo htmlspecialchars(t('access.portal.back')); ?></a></p>
             <div id="soReviewBody"></div>
         </section>
         <div id="soList"></div>

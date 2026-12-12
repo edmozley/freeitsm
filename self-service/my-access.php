@@ -27,8 +27,8 @@ $pageStyles = <<<'CSS'
 .ac-wrap { width: 100%; box-sizing: border-box; padding: 24px 28px 48px; }
 .ac-wrap h1 { font-size: var(--font-size-4xl, 24px); font-weight: 600; margin: 0 0 4px; color: var(--text, #333); }
 .ac-wrap h2 { font-size: var(--font-size-xl, 16px); font-weight: 600; margin: 28px 0 10px; color: var(--text, #333); }
-.ac-sub { color: var(--text-muted, #666); font-size: var(--font-size-lg, 14px); margin: 0 0 20px; max-width: 680px; line-height: 1.55; }
-.ac-list { display: flex; flex-direction: column; gap: 10px; max-width: 820px; }
+.ac-sub { color: var(--text-muted, #666); font-size: var(--font-size-lg, 14px); margin: 0 0 20px; line-height: 1.55; }
+.ac-list { display: flex; flex-direction: column; gap: 10px; }
 .ac-card { background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: 8px; padding: 14px 16px; display: flex; gap: 14px; align-items: flex-start; }
 .ac-card .ac-main { flex: 1; min-width: 0; }
 .ac-card h3 { margin: 0 0 2px; font-size: var(--font-size-lg, 14px); color: var(--text, #333); }
@@ -36,7 +36,7 @@ $pageStyles = <<<'CSS'
 .ac-pill { display: inline-block; font-size: var(--font-size-sm, 12px); padding: 1px 8px; border-radius: 10px; background: var(--surface-3, #f1f3f5); color: var(--text-muted, #666); margin-left: 6px; }
 .ac-pill.wait { background: var(--warning-bg, #fff7e6); color: var(--warning-text, #92400e); }
 .ac-actions { display: flex; gap: 6px; flex-shrink: 0; }
-.ac-empty { background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: 8px; padding: 22px; color: var(--text-muted, #666); font-size: var(--font-size-lg, 14px); max-width: 820px; }
+.ac-empty { background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: 8px; padding: 22px; color: var(--text-muted, #666); font-size: var(--font-size-lg, 14px); }
 CSS;
 require_once __DIR__ . '/includes/header.php';
 ?>

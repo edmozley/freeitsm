@@ -186,7 +186,7 @@ body.access-page > .container.access-container {
     background: var(--surface); color: var(--text); font: inherit;
 }
 .arv-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; font-size: var(--font-size-lg, 14px); }
-.arv-trust { padding: 10px 12px; border-radius: var(--radius-md, 6px); margin: 8px 0 14px; }
+.arv-trust { padding: 10px 12px; font-size: var(--font-size-md, 13px); border-radius: var(--radius-md, 6px); margin: 8px 0 14px; }
 .arv-trust.ok { background: var(--success-bg); color: var(--success-text); }
 .arv-trust.warn { background: var(--warning-bg); color: var(--warning-text); }
 .arv-decide { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
