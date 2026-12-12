@@ -815,6 +815,9 @@ return [
         'new_password' => 'Neues Passwort',
         'confirm_password' => 'Neues Passwort bestätigen',
         'submit' => 'Passwort ändern',
+        'managed_sso' => 'Sie melden sich bei FreeITSM per Single Sign-on an, daher wird Ihr Passwort nicht hier verwaltet. Um es zu ändern, folgen Sie dem üblichen Passwortverfahren Ihrer Organisation.',
+        'managed_directory' => 'Sie melden sich bei FreeITSM mit dem Verzeichniskonto Ihrer Organisation an, daher wird Ihr Passwort nicht hier verwaltet. Um es zu ändern, folgen Sie dem üblichen Passwortverfahren Ihrer Organisation.',
+        'managed_badge' => 'Nicht hier',
     ],
     'mfa_modal' => [
         'title' => 'Multi-Faktor-Authentifizierung',

@@ -807,6 +807,9 @@ return [
         'new_password' => 'Kata Laluan Baharu',
         'confirm_password' => 'Sahkan Kata Laluan Baharu',
         'submit' => 'Tukar Kata Laluan',
+        'managed_sso' => 'Anda log masuk ke FreeITSM dengan log masuk tunggal, jadi kata laluan anda tidak diurus di sini. Untuk menukarnya, ikut proses kata laluan biasa organisasi anda.',
+        'managed_directory' => 'Anda log masuk ke FreeITSM dengan akaun direktori organisasi anda, jadi kata laluan anda tidak diurus di sini. Untuk menukarnya, ikut proses kata laluan biasa organisasi anda.',
+        'managed_badge' => 'Bukan di sini',
     ],
     'mfa_modal' => [
         'title' => 'Pengesahan Berbilang Faktor',

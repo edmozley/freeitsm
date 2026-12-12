@@ -680,6 +680,8 @@ return [
         'pw_fields_required' => 'Todos os campos são obrigatórios',
         'pw_changed' => 'Senha alterada com sucesso',
         'pw_change_failed' => 'Falha ao alterar a senha',
+        'pw_managed_sso' => 'Você entra com single sign-on, por isso sua senha não é gerenciada aqui. Para alterá-la, siga o processo habitual de senhas da sua organização.',
+        'pw_managed_directory' => 'Você entra com a conta de diretório da sua organização, por isso sua senha não é gerenciada aqui. Para alterá-la, siga o processo habitual de senhas da sua organização.',
     ],
     'mfa' => [
         'heading' => 'Autenticação multifator',

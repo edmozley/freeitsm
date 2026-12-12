@@ -680,6 +680,8 @@ return [
         'pw_fields_required' => 'Alle felter skal udfyldes',
         'pw_changed' => 'Adgangskoden er ændret',
         'pw_change_failed' => 'Kunne ikke skifte adgangskode',
+        'pw_managed_sso' => 'Du logger ind med single sign-on, så din adgangskode administreres ikke her. Følg din organisations sædvanlige procedure for adgangskoder for at ændre den.',
+        'pw_managed_directory' => 'Du logger ind med din organisations katalogkonto, så din adgangskode administreres ikke her. Følg din organisations sædvanlige procedure for adgangskoder for at ændre den.',
     ],
     'mfa' => [
         'heading' => 'Flerfaktorgodkendelse',

@@ -815,6 +815,9 @@ return [
         'new_password' => 'Nueva contraseña',
         'confirm_password' => 'Confirmar nueva contraseña',
         'submit' => 'Cambiar contraseña',
+        'managed_sso' => 'Accede a FreeITSM mediante inicio de sesión único, por lo que su contraseña no se gestiona aquí. Para cambiarla, siga el procedimiento habitual de contraseñas de su organización.',
+        'managed_directory' => 'Accede a FreeITSM con la cuenta del directorio de su organización, por lo que su contraseña no se gestiona aquí. Para cambiarla, siga el procedimiento habitual de contraseñas de su organización.',
+        'managed_badge' => 'Aquí no',
     ],
     'mfa_modal' => [
         'title' => 'Autenticación multifactor',

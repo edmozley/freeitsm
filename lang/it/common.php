@@ -807,6 +807,9 @@ return [
         'new_password' => 'Nuova password',
         'confirm_password' => 'Conferma nuova password',
         'submit' => 'Cambia password',
+        'managed_sso' => 'Accedi a FreeITSM con il single sign-on, quindi la tua password non viene gestita qui. Per cambiarla, segui la consueta procedura per le password della tua organizzazione.',
+        'managed_directory' => 'Accedi a FreeITSM con l\'account della directory della tua organizzazione, quindi la tua password non viene gestita qui. Per cambiarla, segui la consueta procedura per le password della tua organizzazione.',
+        'managed_badge' => 'Non qui',
     ],
     'mfa_modal' => [
         'title' => 'Autenticazione multifattore',

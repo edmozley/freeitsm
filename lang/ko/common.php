@@ -839,6 +839,9 @@ return [
         'new_password' => '새 비밀번호',
         'confirm_password' => '새 비밀번호 확인',
         'submit' => '변경',
+        'managed_sso' => 'FreeITSM에 SSO(통합 인증)로 로그인하므로 비밀번호는 여기에서 관리되지 않습니다. 비밀번호를 변경하려면 조직의 일반적인 비밀번호 절차를 따르십시오.',
+        'managed_directory' => 'FreeITSM에 조직의 디렉터리 계정으로 로그인하므로 비밀번호는 여기에서 관리되지 않습니다. 비밀번호를 변경하려면 조직의 일반적인 비밀번호 절차를 따르십시오.',
+        'managed_badge' => '여기 아님',
     ],
     'mfa_modal' => [
         'title' => '다단계 인증',

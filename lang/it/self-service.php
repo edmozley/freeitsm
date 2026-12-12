@@ -680,6 +680,8 @@ return [
         'pw_fields_required' => 'Tutti i campi sono obbligatori',
         'pw_changed' => 'Password cambiata con successo',
         'pw_change_failed' => 'Cambio password non riuscito',
+        'pw_managed_sso' => 'Accedi con il single sign-on, quindi la tua password non viene gestita qui. Per cambiarla, segui la consueta procedura per le password della tua organizzazione.',
+        'pw_managed_directory' => 'Accedi con l\'account della directory della tua organizzazione, quindi la tua password non viene gestita qui. Per cambiarla, segui la consueta procedura per le password della tua organizzazione.',
     ],
     'mfa' => [
         'heading' => 'Autenticazione a più fattori',

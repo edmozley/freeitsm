@@ -680,6 +680,8 @@ return [
         'pw_fields_required' => 'Alle velden zijn verplicht',
         'pw_changed' => 'Wachtwoord succesvol gewijzigd',
         'pw_change_failed' => 'Wachtwoord wijzigen mislukt',
+        'pw_managed_sso' => 'Je meldt je aan met single sign-on, dus je wachtwoord wordt hier niet beheerd. Volg de gebruikelijke wachtwoordprocedure van je organisatie om het te wijzigen.',
+        'pw_managed_directory' => 'Je meldt je aan met het directoryaccount van je organisatie, dus je wachtwoord wordt hier niet beheerd. Volg de gebruikelijke wachtwoordprocedure van je organisatie om het te wijzigen.',
     ],
     'mfa' => [
         'heading' => 'Meervoudige verificatie',

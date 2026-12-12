@@ -680,6 +680,8 @@ return [
         'pw_fields_required' => 'Semua medan diperlukan',
         'pw_changed' => 'Kata laluan berjaya ditukar',
         'pw_change_failed' => 'Gagal menukar kata laluan',
+        'pw_managed_sso' => 'Anda log masuk dengan log masuk tunggal, jadi kata laluan anda tidak diurus di sini. Untuk menukarnya, ikut proses kata laluan biasa organisasi anda.',
+        'pw_managed_directory' => 'Anda log masuk dengan akaun direktori organisasi anda, jadi kata laluan anda tidak diurus di sini. Untuk menukarnya, ikut proses kata laluan biasa organisasi anda.',
     ],
     'mfa' => [
         'heading' => 'Pengesahan Pelbagai Faktor',

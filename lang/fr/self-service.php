@@ -680,6 +680,8 @@ return [
         'pw_fields_required' => 'Tous les champs sont obligatoires',
         'pw_changed' => 'Mot de passe changé avec succès',
         'pw_change_failed' => 'Échec du changement de mot de passe',
+        'pw_managed_sso' => 'Vous vous connectez via l\'authentification unique, votre mot de passe n\'est donc pas géré ici. Pour le changer, suivez la procédure habituelle de votre organisation en matière de mots de passe.',
+        'pw_managed_directory' => 'Vous vous connectez avec le compte d\'annuaire de votre organisation, votre mot de passe n\'est donc pas géré ici. Pour le changer, suivez la procédure habituelle de votre organisation en matière de mots de passe.',
     ],
     'mfa' => [
         'heading' => 'Authentification multifacteur',

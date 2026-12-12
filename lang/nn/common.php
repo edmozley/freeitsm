@@ -807,6 +807,9 @@ return [
         'new_password' => 'Nytt passord',
         'confirm_password' => 'Stadfest nytt passord',
         'submit' => 'Byt passord',
+        'managed_sso' => 'Du loggar inn i FreeITSM med single sign-on, så passordet ditt blir ikkje administrert her. For å endre det, følg den vanlege passordrutinen til organisasjonen din.',
+        'managed_directory' => 'Du loggar inn i FreeITSM med katalogkontoen til organisasjonen din, så passordet ditt blir ikkje administrert her. For å endre det, følg den vanlege passordrutinen til organisasjonen din.',
+        'managed_badge' => 'Ikkje her',
     ],
     'mfa_modal' => [
         'title' => 'Fleirfaktor-autentisering',

@@ -909,6 +909,11 @@ return [
         'new_password'     => 'New Password',
         'confirm_password' => 'Confirm New Password',
         'submit'           => 'Change Password',
+        // An account that signs in through SSO or a directory: its FreeITSM password is
+        // never used (includes/password_managed_elsewhere.php). Also the endpoint's refusal.
+        'managed_sso'       => 'You sign in to FreeITSM with single sign-on, so your password is not managed here. To change it, follow your organisation\'s usual password process.',
+        'managed_directory' => 'You sign in to FreeITSM with your organisation\'s directory account, so your password is not managed here. To change it, follow your organisation\'s usual password process.',
+        'managed_badge'     => 'Not here',
     ],
 
     // MFA modal (just the static title — the dynamic content is JS-rendered)

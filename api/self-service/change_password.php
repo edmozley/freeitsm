@@ -31,6 +31,21 @@ if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     exit;
 }
 
+// A portal user who signs in through SSO or a directory never uses their FreeITSM password
+// (includes/password_managed_elsewhere.php - a CardDAV-linked contact still does, and may
+// change it): refused, with the same words My Account shows.
+require_once __DIR__ . '/../../includes/password_managed_elsewhere.php';
+try {
+    $__pm = passwordManagedElsewhere(connectToDatabase(), 'user', (int)$_SESSION['ss_user_id']);
+    if ($__pm !== null) {
+        require_once __DIR__ . '/../../includes/i18n.php';
+        I18n::initFromSession();
+        echo json_encode(['success' => false, 'managed_elsewhere' => $__pm,
+                          'error' => t('self-service.account.pw_managed_' . $__pm)]);
+        exit;
+    }
+} catch (Throwable) { /* no database here: the checks below fail as before */ }
+
 $input = json_decode(file_get_contents('php://input'), true);
 $currentPassword = $input['current_password'] ?? '';
 $newPassword = $input['new_password'] ?? '';

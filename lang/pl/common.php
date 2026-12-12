@@ -815,6 +815,9 @@ return [
         'new_password' => 'Nowe hasło',
         'confirm_password' => 'Potwierdź nowe hasło',
         'submit' => 'Zmień hasło',
+        'managed_sso' => 'Logujesz się do FreeITSM za pomocą logowania jednokrotnego (SSO), więc Twoje hasło nie jest tutaj zarządzane. Aby je zmienić, postępuj zgodnie ze zwykłą procedurą zmiany haseł w Twojej organizacji.',
+        'managed_directory' => 'Logujesz się do FreeITSM za pomocą konta katalogowego Twojej organizacji, więc Twoje hasło nie jest tutaj zarządzane. Aby je zmienić, postępuj zgodnie ze zwykłą procedurą zmiany haseł w Twojej organizacji.',
+        'managed_badge' => 'Nie tutaj',
     ],
     'mfa_modal' => [
         'title' => 'Uwierzytelnianie wieloskładnikowe',

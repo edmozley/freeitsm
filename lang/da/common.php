@@ -815,6 +815,9 @@ return [
         'new_password' => 'Ny adgangskode',
         'confirm_password' => 'Bekræft ny adgangskode',
         'submit' => 'Skift adgangskode',
+        'managed_sso' => 'Du logger ind i FreeITSM med single sign-on, så din adgangskode administreres ikke her. Følg din organisations sædvanlige procedure for adgangskoder for at ændre den.',
+        'managed_directory' => 'Du logger ind i FreeITSM med din organisations katalogkonto, så din adgangskode administreres ikke her. Følg din organisations sædvanlige procedure for adgangskoder for at ændre den.',
+        'managed_badge' => 'Ikke her',
     ],
     'mfa_modal' => [
         'title' => 'Flerfaktorgodkendelse',

@@ -629,6 +629,8 @@ return [
         'pw_fields_required' => 'Vui lòng điền tất cả các trường',
         'pw_changed' => 'Đã đổi mật khẩu thành công',
         'pw_change_failed' => 'Không đổi được mật khẩu',
+        'pw_managed_sso' => 'Bạn đăng nhập bằng đăng nhập một lần (SSO), vì vậy mật khẩu của bạn không được quản lý tại đây. Để đổi mật khẩu, hãy làm theo quy trình mật khẩu thông thường của tổ chức bạn.',
+        'pw_managed_directory' => 'Bạn đăng nhập bằng tài khoản thư mục của tổ chức bạn, vì vậy mật khẩu của bạn không được quản lý tại đây. Để đổi mật khẩu, hãy làm theo quy trình mật khẩu thông thường của tổ chức bạn.',
     ],
     'mfa' => [
         'heading' => 'Xác thực đa yếu tố',

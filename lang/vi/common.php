@@ -839,6 +839,9 @@ return [
         'new_password' => 'Mật khẩu mới',
         'confirm_password' => 'Xác nhận mật khẩu mới',
         'submit' => 'Đổi mật khẩu',
+        'managed_sso' => 'Bạn đăng nhập vào FreeITSM bằng đăng nhập một lần (SSO), vì vậy mật khẩu của bạn không được quản lý tại đây. Để đổi mật khẩu, hãy làm theo quy trình mật khẩu thông thường của tổ chức bạn.',
+        'managed_directory' => 'Bạn đăng nhập vào FreeITSM bằng tài khoản thư mục của tổ chức bạn, vì vậy mật khẩu của bạn không được quản lý tại đây. Để đổi mật khẩu, hãy làm theo quy trình mật khẩu thông thường của tổ chức bạn.',
+        'managed_badge' => 'Không ở đây',
     ],
     'mfa_modal' => [
         'title' => 'Xác thực đa yếu tố',

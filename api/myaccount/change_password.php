@@ -17,6 +17,33 @@ if (!isset($_SESSION['analyst_id'])) {
     exit;
 }
 
+// An account that signs in through SSO or a directory never uses its FreeITSM password
+// (includes/password_managed_elsewhere.php), so changing it here would change nothing that
+// signs anyone in - refused, with the same words My Account shows.
+// TRAP: except when must_change_password is set. The SSO callback still sends a flagged
+// account to auth/force_password_change.php, which posts here; refusing would leave that
+// person with no way past the gate. (Only the default admin account is ever flagged.)
+require_once __DIR__ . '/../../includes/password_managed_elsewhere.php';
+try {
+    $__pmConn = connectToDatabase();
+    $__pm = passwordManagedElsewhere($__pmConn, 'analyst', (int)$_SESSION['analyst_id']);
+    if ($__pm !== null) {
+        $__flag = 0;
+        try {
+            $__f = $__pmConn->prepare("SELECT must_change_password FROM analysts WHERE id = ?");
+            $__f->execute([(int)$_SESSION['analyst_id']]);
+            $__flag = (int)$__f->fetchColumn();
+        } catch (Throwable) { /* no column yet: nobody is flagged */ }
+        if ($__flag !== 1) {
+            require_once __DIR__ . '/../../includes/i18n.php';
+            I18n::initFromSession();
+            echo json_encode(['success' => false, 'managed_elsewhere' => $__pm,
+                              'error' => t('common.password_modal.managed_' . $__pm)]);
+            exit;
+        }
+    }
+} catch (Throwable) { /* no database here: the checks below fail as before */ }
+
 $input = json_decode(file_get_contents('php://input'), true);
 $currentPassword = $input['current_password'] ?? '';
 $newPassword = $input['new_password'] ?? '';

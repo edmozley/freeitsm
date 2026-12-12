@@ -680,6 +680,8 @@ return [
         'pw_fields_required' => 'Alle Felder sind erforderlich',
         'pw_changed' => 'Passwort erfolgreich geändert',
         'pw_change_failed' => 'Passwort konnte nicht geändert werden',
+        'pw_managed_sso' => 'Sie melden sich per Single Sign-on an, daher wird Ihr Passwort nicht hier verwaltet. Um es zu ändern, folgen Sie dem üblichen Passwortverfahren Ihrer Organisation.',
+        'pw_managed_directory' => 'Sie melden sich mit dem Verzeichniskonto Ihrer Organisation an, daher wird Ihr Passwort nicht hier verwaltet. Um es zu ändern, folgen Sie dem üblichen Passwortverfahren Ihrer Organisation.',
     ],
     'mfa' => [
         'heading' => 'Mehrstufige Authentifizierung',

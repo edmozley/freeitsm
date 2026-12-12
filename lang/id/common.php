@@ -815,6 +815,9 @@ return [
         'new_password' => 'Kata Sandi Baru',
         'confirm_password' => 'Konfirmasi Kata Sandi Baru',
         'submit' => 'Ubah Kata Sandi',
+        'managed_sso' => 'Anda masuk ke FreeITSM dengan single sign-on, jadi kata sandi Anda tidak dikelola di sini. Untuk mengubahnya, ikuti proses kata sandi yang biasa di organisasi Anda.',
+        'managed_directory' => 'Anda masuk ke FreeITSM dengan akun direktori organisasi Anda, jadi kata sandi Anda tidak dikelola di sini. Untuk mengubahnya, ikuti proses kata sandi yang biasa di organisasi Anda.',
+        'managed_badge' => 'Bukan di sini',
     ],
     'mfa_modal' => [
         'title' => 'Multi-Factor Authentication',

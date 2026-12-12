@@ -680,6 +680,8 @@ return [
         'pw_fields_required' => 'Semua bidang wajib diisi',
         'pw_changed' => 'Kata sandi berhasil diubah',
         'pw_change_failed' => 'Gagal mengubah kata sandi',
+        'pw_managed_sso' => 'Anda masuk dengan single sign-on, jadi kata sandi Anda tidak dikelola di sini. Untuk mengubahnya, ikuti proses kata sandi yang biasa di organisasi Anda.',
+        'pw_managed_directory' => 'Anda masuk dengan akun direktori organisasi Anda, jadi kata sandi Anda tidak dikelola di sini. Untuk mengubahnya, ikuti proses kata sandi yang biasa di organisasi Anda.',
     ],
     'mfa' => [
         'heading' => 'Autentikasi Multifaktor',

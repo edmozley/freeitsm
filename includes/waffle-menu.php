@@ -1684,6 +1684,20 @@ function renderHeaderRight($analyst_name, $path_prefix) {
         }
     }
 
+    // Is this analyst's password managed outside FreeITSM (SSO or a directory)? Then
+    // Change password is greyed out and says where to change it instead - their
+    // FreeITSM password is never used to sign in. null = a FreeITSM password, as before.
+    $__pwElsewhere = null;
+    if (!empty($_SESSION['analyst_id'])) {
+        try {
+            if (!function_exists('connectToDatabase')) require_once __DIR__ . '/functions.php';
+            require_once __DIR__ . '/password_managed_elsewhere.php';
+            $__pwElsewhere = passwordManagedElsewhere(connectToDatabase(), 'analyst', (int)$_SESSION['analyst_id']);
+        } catch (Throwable) {
+            $__pwElsewhere = null;
+        }
+    }
+
     // Company switcher (multi-tenancy). Captured defensively — it renders an
     // empty string unless a second company exists, so single-company installs
     // see no change to the header at all. Any error renders nothing.
@@ -1996,6 +2010,7 @@ function renderHeaderRight($analyst_name, $path_prefix) {
         }
 
         .acct-form-input:focus { outline: none; border-color: var(--accent); }
+        .acct-form-input:disabled { background: var(--surface-hover); color: var(--text-muted); cursor: not-allowed; }
 
         .acct-btn {
             padding: 9px 18px;
@@ -2025,6 +2040,8 @@ function renderHeaderRight($analyst_name, $path_prefix) {
 
         .acct-msg.success { display: block; background: var(--success-bg); color: var(--success-text); border: 1px solid var(--success-border); }
         .acct-msg.error { display: block; background: var(--danger-bg); color: var(--danger-text); border: 1px solid var(--danger-border); }
+        .acct-msg.info { display: block; background: var(--info-bg); color: var(--text); border: 1px solid var(--border); line-height: 1.5; }
+        .user-menu-item.is-muted { color: var(--text-muted); }
 
         /* MFA specific */
         .mfa-status-card {
@@ -2133,9 +2150,10 @@ function renderHeaderRight($analyst_name, $path_prefix) {
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"></circle><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path></svg>
                 <span><?php echo htmlspecialchars(t('common.account.preferences')); ?></span>
             </button>
-            <button class="user-menu-item" onclick="openPasswordModal()">
+            <button class="user-menu-item<?php echo $__pwElsewhere ? ' is-muted' : ''; ?>" onclick="openPasswordModal()">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
                 <span><?php echo htmlspecialchars(t('common.account.change_password')); ?></span>
+                <?php if ($__pwElsewhere): ?><span class="mfa-badge disabled"><?php echo htmlspecialchars(t('common.password_modal.managed_badge')); ?></span><?php endif; ?>
             </button>
             <button class="user-menu-item" onclick="openMfaModal()">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
@@ -2192,23 +2210,28 @@ function renderHeaderRight($analyst_name, $path_prefix) {
                 <?php echo htmlspecialchars(t('common.password_modal.title')); ?>
             </div>
             <div class="account-modal-body">
+                <?php /* Password managed elsewhere: say where, and grey the form out ($__pwElsewhere above). */ ?>
+                <?php if ($__pwElsewhere): ?>
+                <div class="acct-msg info" id="pwElsewhere"><?php echo htmlspecialchars(t('common.password_modal.managed_' . $__pwElsewhere)); ?></div>
+                <?php endif; ?>
                 <div id="pwMsg" class="acct-msg"></div>
+                <?php $__pwOff = $__pwElsewhere ? ' disabled' : ''; ?>
                 <div class="acct-form-group">
                     <label class="acct-form-label"><?php echo htmlspecialchars(t('common.password_modal.current_password')); ?></label>
-                    <input type="password" class="acct-form-input" id="pwCurrent" autocomplete="current-password">
+                    <input type="password" class="acct-form-input" id="pwCurrent" autocomplete="current-password"<?php echo $__pwOff; ?>>
                 </div>
                 <div class="acct-form-group">
                     <label class="acct-form-label"><?php echo htmlspecialchars(t('common.password_modal.new_password')); ?></label>
-                    <input type="password" class="acct-form-input" id="pwNew" autocomplete="new-password">
+                    <input type="password" class="acct-form-input" id="pwNew" autocomplete="new-password"<?php echo $__pwOff; ?>>
                 </div>
                 <div class="acct-form-group">
                     <label class="acct-form-label"><?php echo htmlspecialchars(t('common.password_modal.confirm_password')); ?></label>
-                    <input type="password" class="acct-form-input" id="pwConfirm" autocomplete="new-password">
+                    <input type="password" class="acct-form-input" id="pwConfirm" autocomplete="new-password"<?php echo $__pwOff; ?>>
                 </div>
             </div>
             <div class="account-modal-footer">
-                <button class="acct-btn acct-btn-secondary" onclick="closePasswordModal()"><?php echo htmlspecialchars(t('common.cancel')); ?></button>
-                <button class="acct-btn acct-btn-primary" id="pwSaveBtn" onclick="savePassword()"><?php echo htmlspecialchars(t('common.password_modal.submit')); ?></button>
+                <button class="acct-btn acct-btn-secondary" onclick="closePasswordModal()"><?php echo htmlspecialchars($__pwElsewhere ? t('common.close') : t('common.cancel')); ?></button>
+                <button class="acct-btn acct-btn-primary" id="pwSaveBtn" onclick="savePassword()"<?php echo $__pwOff; ?>><?php echo htmlspecialchars(t('common.password_modal.submit')); ?></button>
             </div>
         </div>
     </div>
@@ -2291,7 +2314,8 @@ function renderHeaderRight($analyst_name, $path_prefix) {
         document.getElementById('pwConfirm').value = '';
         hidePwMsg();
         document.getElementById('passwordModal').classList.add('active');
-        setTimeout(() => document.getElementById('pwCurrent').focus(), 100);
+        // Greyed out (password managed elsewhere): nothing to type into.
+        setTimeout(() => { const f = document.getElementById('pwCurrent'); if (!f.disabled) f.focus(); }, 100);
     }
 
     function closePasswordModal() {

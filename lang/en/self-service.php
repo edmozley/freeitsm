@@ -799,6 +799,9 @@ return [
         'pw_fields_required'  => 'All fields are required',
         'pw_changed'          => 'Password changed successfully',
         'pw_change_failed'    => 'Failed to change password',
+        // An account that signs in through SSO or a directory (includes/password_managed_elsewhere.php).
+        'pw_managed_sso'       => 'You sign in with single sign-on, so your password is not managed here. To change it, follow your organisation\'s usual password process.',
+        'pw_managed_directory' => 'You sign in with your organisation\'s directory account, so your password is not managed here. To change it, follow your organisation\'s usual password process.',
     ],
 
     'mfa' => [

@@ -680,6 +680,8 @@ return [
         'pw_fields_required' => 'Todos los campos son obligatorios',
         'pw_changed' => 'La contraseña se ha cambiado correctamente',
         'pw_change_failed' => 'No se ha podido cambiar la contraseña',
+        'pw_managed_sso' => 'Accede mediante inicio de sesión único, por lo que su contraseña no se gestiona aquí. Para cambiarla, siga el procedimiento habitual de contraseñas de su organización.',
+        'pw_managed_directory' => 'Accede con la cuenta del directorio de su organización, por lo que su contraseña no se gestiona aquí. Para cambiarla, siga el procedimiento habitual de contraseñas de su organización.',
     ],
     'mfa' => [
         'heading' => 'Autenticación multifactor',

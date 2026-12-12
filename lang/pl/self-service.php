@@ -680,6 +680,8 @@ return [
         'pw_fields_required' => 'Wszystkie pola są wymagane',
         'pw_changed' => 'Hasło zostało zmienione',
         'pw_change_failed' => 'Nie udało się zmienić hasła',
+        'pw_managed_sso' => 'Logujesz się za pomocą logowania jednokrotnego (SSO), więc Twoje hasło nie jest tutaj zarządzane. Aby je zmienić, postępuj zgodnie ze zwykłą procedurą zmiany haseł w Twojej organizacji.',
+        'pw_managed_directory' => 'Logujesz się za pomocą konta katalogowego Twojej organizacji, więc Twoje hasło nie jest tutaj zarządzane. Aby je zmienić, postępuj zgodnie ze zwykłą procedurą zmiany haseł w Twojej organizacji.',
     ],
     'mfa' => [
         'heading' => 'Uwierzytelnianie wieloskładnikowe',

@@ -807,6 +807,9 @@ return [
         'new_password' => 'Nieuw wachtwoord',
         'confirm_password' => 'Bevestig nieuw wachtwoord',
         'submit' => 'Wachtwoord wijzigen',
+        'managed_sso' => 'Je meldt je bij FreeITSM aan met single sign-on, dus je wachtwoord wordt hier niet beheerd. Volg de gebruikelijke wachtwoordprocedure van je organisatie om het te wijzigen.',
+        'managed_directory' => 'Je meldt je bij FreeITSM aan met het directoryaccount van je organisatie, dus je wachtwoord wordt hier niet beheerd. Volg de gebruikelijke wachtwoordprocedure van je organisatie om het te wijzigen.',
+        'managed_badge' => 'Niet hier',
     ],
     'mfa_modal' => [
         'title' => 'Multi-factor authenticatie',

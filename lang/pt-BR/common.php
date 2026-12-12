@@ -807,6 +807,9 @@ return [
         'new_password' => 'Nova senha',
         'confirm_password' => 'Confirmar nova senha',
         'submit' => 'Alterar senha',
+        'managed_sso' => 'Você entra no FreeITSM com single sign-on, por isso sua senha não é gerenciada aqui. Para alterá-la, siga o processo habitual de senhas da sua organização.',
+        'managed_directory' => 'Você entra no FreeITSM com a conta de diretório da sua organização, por isso sua senha não é gerenciada aqui. Para alterá-la, siga o processo habitual de senhas da sua organização.',
+        'managed_badge' => 'Não aqui',
     ],
     'mfa_modal' => [
         'title' => 'Autenticação multifator',

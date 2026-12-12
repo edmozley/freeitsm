@@ -499,22 +499,36 @@ if (!$__hasAnalystAccount && !empty($ss_user_email)) {
                 <div class="ss-form-hint"><?php echo htmlspecialchars(t('self-service.account.language_hint')); ?></div>
             </div>
 
+            <?php
+                // Signs in through SSO or a directory? Then the FreeITSM password is never
+                // used: grey the form out and say where to change it instead.
+                require_once __DIR__ . '/../../includes/password_managed_elsewhere.php';
+                try {
+                    $__ssPwElsewhere = passwordManagedElsewhere(connectToDatabase(), 'user', (int)($_SESSION['ss_user_id'] ?? 0));
+                } catch (Throwable $__e) {
+                    $__ssPwElsewhere = null;
+                }
+                $__ssPwOff = $__ssPwElsewhere ? ' disabled' : '';
+            ?>
             <div style="border-top:1px solid var(--border, #e0e0e0); padding-top:20px;">
                 <div style="font-size:var(--font-size-xl, 16px);font-weight:600;color:var(--text,#333);margin-bottom:16px;"><?php echo htmlspecialchars(t('self-service.account.change_password')); ?></div>
+                <?php if ($__ssPwElsewhere): ?>
+                <div class="ss-msg info" id="ssPwElsewhere"><?php echo htmlspecialchars(t('self-service.account.pw_managed_' . $__ssPwElsewhere)); ?></div>
+                <?php endif; ?>
                 <div id="ssPwMsg" class="ss-msg"></div>
                 <div class="ss-form-group">
                     <label class="ss-form-label"><?php echo htmlspecialchars(t('self-service.account.current_password')); ?></label>
-                    <input type="password" class="ss-form-input" id="ssPwCurrent" autocomplete="current-password">
+                    <input type="password" class="ss-form-input" id="ssPwCurrent" autocomplete="current-password"<?php echo $__ssPwOff; ?>>
                 </div>
                 <div class="ss-form-group">
                     <label class="ss-form-label"><?php echo htmlspecialchars(t('self-service.account.new_password')); ?></label>
-                    <input type="password" class="ss-form-input" id="ssPwNew" autocomplete="new-password">
+                    <input type="password" class="ss-form-input" id="ssPwNew" autocomplete="new-password"<?php echo $__ssPwOff; ?>>
                 </div>
                 <div class="ss-form-group">
                     <label class="ss-form-label"><?php echo htmlspecialchars(t('self-service.account.confirm_new_password')); ?></label>
-                    <input type="password" class="ss-form-input" id="ssPwConfirm" autocomplete="new-password">
+                    <input type="password" class="ss-form-input" id="ssPwConfirm" autocomplete="new-password"<?php echo $__ssPwOff; ?>>
                 </div>
-                <button class="ss-btn ss-btn-primary" id="ssPwSaveBtn" onclick="ssSavePassword()"><?php echo htmlspecialchars(t('self-service.account.change')); ?></button>
+                <button class="ss-btn ss-btn-primary" id="ssPwSaveBtn" onclick="ssSavePassword()"<?php echo $__ssPwOff; ?>><?php echo htmlspecialchars(t('self-service.account.change')); ?></button>
             </div>
         </div>
         <div class="ss-modal-footer">

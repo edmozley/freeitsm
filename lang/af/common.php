@@ -807,6 +807,9 @@ return [
         'new_password' => 'Nuwe wagwoord',
         'confirm_password' => 'Bevestig nuwe wagwoord',
         'submit' => 'Verander wagwoord',
+        'managed_sso' => 'Jy meld by FreeITSM aan met enkelvoudige aanmelding, dus word jou wagwoord nie hier bestuur nie. Om dit te verander, volg jou organisasie se gewone wagwoordproses.',
+        'managed_directory' => 'Jy meld by FreeITSM aan met jou organisasie se gidsrekening, dus word jou wagwoord nie hier bestuur nie. Om dit te verander, volg jou organisasie se gewone wagwoordproses.',
+        'managed_badge' => 'Nie hier nie',
     ],
     'mfa_modal' => [
         'title' => 'Multi-faktor-verifikasie',

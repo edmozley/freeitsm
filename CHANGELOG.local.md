@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3489 | System            | Improvement | **Change Password is greyed out for an account that signs in with SSO or a directory** (requested by @bigtrodat). Strict isolation means such an account never uses its FreeITSM password (the password forms refuse it), so changing it changed nothing. New `passwordManagedElsewhere()` (`includes/password_managed_elsewhere.php`: provider -> 'sso' / 'directory', none -> null; a CardDAV-linked portal contact -> null, it still signs in with a FreeITSM password). The analyst account menu marks it *Not here* and the dialog shows a note with the form disabled (`includes/waffle-menu.php`); the portal's My Account the same (`self-service/includes/user-menu.php`); both `change_password.php` endpoints refuse with the same words - except an account flagged `must_change_password`, which the SSO callback still sends to the forced-change page (TRAP). Help: System -> SSO -> Changing a password. Test `tests/password-managed-elsewhere.php` (17). |
 
 
 

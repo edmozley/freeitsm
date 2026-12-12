@@ -680,6 +680,8 @@ return [
         'pw_fields_required' => 'Alle felt må fylles ut',
         'pw_changed' => 'Passordet er byttet',
         'pw_change_failed' => 'Kunne ikke bytte passord',
+        'pw_managed_sso' => 'Du logger inn med single sign-on, så passordet ditt administreres ikke her. For å endre det, følg organisasjonens vanlige rutine for passord.',
+        'pw_managed_directory' => 'Du logger inn med katalogkontoen til organisasjonen din, så passordet ditt administreres ikke her. For å endre det, følg organisasjonens vanlige rutine for passord.',
     ],
     'mfa' => [
         'heading' => 'Flerfaktorautentisering',

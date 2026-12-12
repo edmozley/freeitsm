@@ -680,6 +680,8 @@ return [
         'pw_fields_required' => 'Alle velde word vereis',
         'pw_changed' => 'Wagwoord suksesvol verander',
         'pw_change_failed' => 'Kon nie wagwoord verander nie',
+        'pw_managed_sso' => 'Jy meld aan met enkelvoudige aanmelding, dus word jou wagwoord nie hier bestuur nie. Om dit te verander, volg jou organisasie se gewone wagwoordproses.',
+        'pw_managed_directory' => 'Jy meld aan met jou organisasie se gidsrekening, dus word jou wagwoord nie hier bestuur nie. Om dit te verander, volg jou organisasie se gewone wagwoordproses.',
     ],
     'mfa' => [
         'heading' => 'Multifaktor-verifikasie',

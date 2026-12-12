@@ -807,6 +807,9 @@ return [
         'new_password' => 'Nytt passord',
         'confirm_password' => 'Bekreft nytt passord',
         'submit' => 'Bytt passord',
+        'managed_sso' => 'Du logger inn i FreeITSM med single sign-on, så passordet ditt administreres ikke her. For å endre det, følg organisasjonens vanlige rutine for passord.',
+        'managed_directory' => 'Du logger inn i FreeITSM med katalogkontoen til organisasjonen din, så passordet ditt administreres ikke her. For å endre det, følg organisasjonens vanlige rutine for passord.',
+        'managed_badge' => 'Ikke her',
     ],
     'mfa_modal' => [
         'title' => 'Tofaktorpålogging',
