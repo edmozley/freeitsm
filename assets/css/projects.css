@@ -684,11 +684,11 @@ body { --accent: var(--prj-accent, #e11d48); --accent-hover: var(--prj-accent-ho
 .prj-acc-row input { text-align: right; }
 /* The shared × is hidden until its task row is hovered; a split row has no hover to wait for. */
 .prj-acc-row .prj-task-remove { opacity: 1; }
-.prj-acc-row .prj-task-remove:hover { color: var(--danger-accent, #c62828); }
+.prj-acc-row .prj-task-remove:hover { color: var(--danger-accent, #d13438); }
 .prj-acc-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 4px; }
 .prj-acc-total { font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); }
-.prj-acc-total.bad { color: var(--danger-accent, #c62828); font-weight: 600; }
-.prj-acc-total.ok { color: var(--success-text, #2e7d32); }
+.prj-acc-total.bad { color: var(--danger-accent, #d13438); font-weight: 600; }
+.prj-acc-total.ok { color: var(--success-text, #166534); }
 .prj-budget-accounts { font-size: var(--font-size-md, 13px); color: var(--text-dim, #777); margin: -6px 0 14px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; }
 .prj-budget-accounts strong { color: var(--text, #333); font-weight: 600; }
 .prj-budget-accounts select { max-width: 280px; margin-left: 4px; padding: 5px 8px; border: 1px solid var(--border, #ddd); border-radius: 7px; font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); }
@@ -1287,7 +1287,11 @@ button.prj-tl-label { cursor: pointer; }
 .prj-stake-names { display: flex; flex-wrap: wrap; gap: 6px; }
 .prj-stake-name { font-size: var(--font-size-md, 13px); padding: 3px 9px; border-radius: 7px; background: var(--surface, #fff); border: 1px solid var(--border, #ddd); }
 .prj-stake-plan-h { margin: 18px 0 8px; font-size: var(--font-size-md, 13px); }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .prj-stance.st-champion, :root:not([data-theme="light"]) .prj-stance.st-supporter { color: #4ade80; } :root:not([data-theme="light"]) .prj-stance.st-sceptic { color: #fbbf24; } :root:not([data-theme="light"]) .prj-stance.st-blocker { color: #f87171; } }
+/* TRAP: dark-mode rules key on [data-theme="dark"], never on prefers-color-scheme. FreeITSM's
+   palette is chosen in the app, and the light one is data-theme="default" - not "light" - so
+   a :root:not([data-theme="light"]) rule inside an OS-dark media query painted these pale
+   dark-mode stance colours onto the LIGHT page for anyone whose computer was in dark mode
+   (spotted by @cloudcogsio in PR #550). */
 :root[data-theme="dark"] .prj-stance.st-champion, :root[data-theme="dark"] .prj-stance.st-supporter { color: #4ade80; } :root[data-theme="dark"] .prj-stance.st-sceptic { color: #fbbf24; } :root[data-theme="dark"] .prj-stance.st-blocker { color: var(--danger-accent, #f87171); }
 /* 3.3.0: scheduled report drafts, and sending an approved report */
 .prj-rep-sched { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; padding: 12px 16px; }
