@@ -97,6 +97,7 @@ return [
         'workflow_failures' => 'mislukka arbeidsflytar',
         'report_packs' => 'rapportpakkar',
         'training_due' => 'opplæring med frist',
+        'access_overview' => 'tilgangsgjennomgangar og sluttarar',
         'find_file' => 'Filer',
         'search_wiki' => 'utviklarwikien',
         'job_run' => 'køyringar av bakgrunnsjobbar',

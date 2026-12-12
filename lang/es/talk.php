@@ -97,6 +97,7 @@ return [
         'workflow_failures' => 'flujos de trabajo fallidos',
         'report_packs' => 'paquetes de informes',
         'training_due' => 'formación pendiente',
+        'access_overview' => 'revisiones de acceso y bajas',
         'find_file' => 'Archivos',
         'search_wiki' => 'la wiki de ingeniería',
         'job_run' => 'ejecuciones de tareas en segundo plano',

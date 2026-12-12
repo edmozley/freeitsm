@@ -12,6 +12,10 @@
 
 return [
     'title' => 'ವಾಚ್‌ಟವರ್',
+    'settings' => [
+        'card_access' => 'ಪ್ರವೇಶ',
+        'card_access_desc' => 'ಗಡುವು ಮೀರಿದ ಪ್ರವೇಶ ಪರಿಶೀಲನೆಗಳು, ನಡೆಯದ ತೆಗೆದುಹಾಕುವಿಕೆಗಳು, ಇನ್ನೂ ಪ್ರವೇಶ ಹೊಂದಿರುವ ಬಿಟ್ಟು ಹೋದವರು, ಯಾರೂ ಮಾಲೀಕರಿಲ್ಲದ ಸೇವೆಗಳು, ಮತ್ತು ಈ ವಾರ ನೀಡಿದ ವಿಶೇಷಾಧಿಕಾರದ ಪ್ರವೇಶ.',
+    ],
     'nav' => [
         'dashboard' => 'ಡ್ಯಾಶ್‌ಬೋರ್ಡ್',
         'help' => 'ಸಹಾಯ',
@@ -28,9 +32,13 @@ return [
         'calendar' => 'ಕ್ಯಾಲೆಂಡರ್',
         'service_status' => 'ಸೇವಾ ಸ್ಥಿತಿ',
         'contracts' => 'ಒಪ್ಪಂದಗಳು',
+        'access' => 'ಪ್ರವೇಶ',
         'knowledge' => 'ಜ್ಞಾನ',
         'assets' => 'ಆಸ್ತಿಗಳು',
         'tasks' => 'ಕಾರ್ಯಗಳು',
+    ],
+    'workflows' => [
+        'access_failed' => 'ಕಳೆದ 24 ಗಂಟೆಗಳಲ್ಲಿ <span class="wt-attention-bold">{count}</span> ಪ್ರವೇಶ ಬದಲಾವಣೆ(ಗಳು) ವಿಫಲವಾಗಿವೆ - ಇತ್ತೀಚಿನದು: {name}',
     ],
     'mc' => [
         'metric_done' => 'ಮುಗಿದಿದೆ',
@@ -80,6 +88,19 @@ return [
         'expiring' => '<span class="wt-attention-bold">{count}</span> ಒಪ್ಪಂದ(ಗಳು) 30 ದಿನಗಳೊಳಗೆ ಮುಕ್ತಾಯಗೊಳ್ಳುತ್ತಿವೆ',
         'notices' => '<span class="wt-attention-bold">{count}</span> ಸೂಚನಾ ಅವಧಿ(ಗಳು) ಸಮೀಪಿಸುತ್ತಿವೆ',
         'all_clear' => 'ಗಮನ ಅಗತ್ಯವಿರುವ ಯಾವುದೇ ಒಪ್ಪಂದಗಳಿಲ್ಲ',
+    ],
+    'access' => [
+        'metric_overdue' => 'ಗಡುವು ಮೀರಿದ ಪರಿಶೀಲನೆಗಳು',
+        'metric_leavers' => 'ಬಿಟ್ಟು ಹೋದವರು',
+        'metric_privileged' => 'ವಿಶೇಷಾಧಿಕಾರ',
+        'leavers' => '<span class="wt-attention-bold">{count}</span> ಬಿಟ್ಟು ಹೋದವರಿಗೆ ಇನ್ನೂ ಪ್ರವೇಶವಿದೆ',
+        'overdue' => '<span class="wt-attention-bold">{count}</span> ಸೇವಾ ಪರಿಶೀಲನೆ(ಗಳು) ಗಡುವು ಮೀರಿವೆ',
+        'removals_open' => 'ಪರಿಶೀಲನೆ ನಿರ್ಧರಿಸಿದ <span class="wt-attention-bold">{count}</span> ತೆಗೆದುಹಾಕುವಿಕೆ(ಗಳು) ಇನ್ನೂ ನಡೆದಿಲ್ಲ',
+        'changes_failed' => '<span class="wt-attention-bold">{count}</span> ಪ್ರವೇಶ ಬದಲಾವಣೆ(ಗಳು) ವಿಫಲವಾಗಿವೆ',
+        'no_owner' => 'ಮಾಲೀಕರು ಯಾರೂ ಇಲ್ಲದ <span class="wt-attention-bold">{count}</span> ಸೇವೆ(ಗಳು)',
+        'privileged_new' => 'ಈ ವಾರ <span class="wt-attention-bold">{count}</span> ವ್ಯಕ್ತಿ(ಗಳಿಗೆ) ವಿಶೇಷಾಧಿಕಾರದ ಪ್ರವೇಶ ನೀಡಲಾಗಿದೆ',
+        'all_clear' => 'ಎಲ್ಲಾ {count} ಪ್ರವೇಶ ಸೇವೆಗಳು ಸರಿಯಾಗಿವೆ',
+        'none' => 'ಇನ್ನೂ ಯಾವುದೇ ಪ್ರವೇಶ ಸೇವೆಗಳಿಲ್ಲ',
     ],
     'knowledge' => [
         'overdue' => '<span class="wt-attention-bold">{count}</span> ಲೇಖನ(ಗಳು) ಪರಿಶೀಲನೆಗೆ ಬಾಕಿ ಮೀರಿವೆ',

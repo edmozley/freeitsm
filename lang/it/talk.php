@@ -97,6 +97,7 @@ return [
         'workflow_failures' => 'workflow non riusciti',
         'report_packs' => 'pacchetti di report',
         'training_due' => 'formazione in scadenza',
+        'access_overview' => 'revisioni degli accessi e persone uscite',
         'find_file' => 'File',
         'search_wiki' => 'la wiki tecnica',
         'job_run' => 'esecuzioni dei processi in background',

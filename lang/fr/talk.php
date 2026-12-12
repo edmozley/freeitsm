@@ -97,6 +97,7 @@ return [
         'workflow_failures' => 'workflows en échec',
         'report_packs' => 'packs de rapports',
         'training_due' => 'formations à échéance',
+        'access_overview' => 'revues des accès et départs',
         'find_file' => 'Fichiers',
         'search_wiki' => 'le wiki d\'ingénierie',
         'job_run' => 'exécutions des travaux d\'arrière-plan',

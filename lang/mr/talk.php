@@ -97,6 +97,7 @@ return [
         'workflow_failures' => 'अयशस्वी वर्कफ्लो',
         'report_packs' => 'रिपोर्ट पॅक',
         'training_due' => 'देय ट्रेनिंग',
+        'access_overview' => 'प्रवेश पुनरावलोकने आणि सोडून गेलेले',
         'find_file' => 'फाइल्स',
         'search_wiki' => 'इंजिनिअरिंग विकी',
         'job_run' => 'बॅकग्राउंड जॉबचे रन',

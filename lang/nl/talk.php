@@ -97,6 +97,7 @@ return [
         'workflow_failures' => 'mislukte workflows',
         'report_packs' => 'rapportpakketten',
         'training_due' => 'training die vervalt',
+        'access_overview' => 'toegangsbeoordelingen en vertrekkers',
         'find_file' => 'Bestanden',
         'search_wiki' => 'de Engineering wiki',
         'job_run' => 'uitvoeringen van achtergrondjobs',

@@ -97,6 +97,7 @@ return [
         'workflow_failures' => 'mislykkede arbejdsgange',
         'report_packs' => 'rapportpakker',
         'training_due' => 'uddannelse med forfald',
+        'access_overview' => 'adgangsgennemgange og fratrådte',
         'find_file' => 'Filer',
         'search_wiki' => 'den tekniske wiki',
         'job_run' => 'kørsler af baggrundsjob',

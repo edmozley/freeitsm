@@ -12,6 +12,10 @@
 
 return [
     'title' => 'ਵਾਚਟਾਵਰ',
+    'settings' => [
+        'card_access' => 'ਪਹੁੰਚ',
+        'card_access_desc' => 'ਮਿਆਦ ਪੁੱਗੀਆਂ ਪਹੁੰਚ ਸਮੀਖਿਆਵਾਂ, ਨਾ ਹੋਏ ਹਟਾਉਣੇ, ਛੱਡ ਚੁੱਕੇ ਲੋਕ ਜਿਨ੍ਹਾਂ ਕੋਲ ਅਜੇ ਵੀ ਪਹੁੰਚ ਹੈ, ਬਿਨਾਂ ਮਾਲਕ ਵਾਲੀਆਂ ਸੇਵਾਵਾਂ, ਅਤੇ ਇਸ ਹਫ਼ਤੇ ਦਿੱਤੀ ਗਈ ਵਿਸ਼ੇਸ਼ ਅਧਿਕਾਰ ਵਾਲੀ ਪਹੁੰਚ।',
+    ],
     'nav' => [
         'dashboard' => 'ਡੈਸ਼ਬੋਰਡ',
         'help' => 'ਮਦਦ',
@@ -28,9 +32,13 @@ return [
         'calendar' => 'ਕੈਲੰਡਰ',
         'service_status' => 'ਸੇਵਾ ਸਥਿਤੀ',
         'contracts' => 'ਕੰਟਰੈਕਟ',
+        'access' => 'ਪਹੁੰਚ',
         'knowledge' => 'ਗਿਆਨ',
         'assets' => 'ਸੰਪਤੀਆਂ',
         'tasks' => 'ਕਾਰਜ',
+    ],
+    'workflows' => [
+        'access_failed' => '<span class="wt-attention-bold">{count}</span> ਪਹੁੰਚ ਤਬਦੀਲੀ(ਆਂ) ਪਿਛਲੇ 24 ਘੰਟਿਆਂ ਵਿੱਚ ਅਸਫਲ - ਨਵੀਨਤਮ: {name}',
     ],
     'mc' => [
         'metric_done' => 'ਹੋ ਗਿਆ',
@@ -80,6 +88,19 @@ return [
         'expiring' => '<span class="wt-attention-bold">{count}</span> ਕੰਟਰੈਕਟ 30 ਦਿਨਾਂ ਅੰਦਰ ਮਿਆਦ ਪੁੱਗ ਰਹੇ',
         'notices' => '<span class="wt-attention-bold">{count}</span> ਸੂਚਨਾ ਮਿਆਦ(ਾਂ) ਨੇੜੇ ਆ ਰਹੀਆਂ',
         'all_clear' => 'ਕੋਈ ਕੰਟਰੈਕਟ ਧਿਆਨ ਦੀ ਲੋੜ ਵਾਲਾ ਨਹੀਂ',
+    ],
+    'access' => [
+        'metric_overdue' => 'ਮਿਆਦ ਪੁੱਗੀਆਂ ਸਮੀਖਿਆਵਾਂ',
+        'metric_leavers' => 'ਛੱਡ ਚੁੱਕੇ ਲੋਕ',
+        'metric_privileged' => 'ਵਿਸ਼ੇਸ਼ ਅਧਿਕਾਰ',
+        'leavers' => '<span class="wt-attention-bold">{count}</span> ਛੱਡ ਚੁੱਕੇ ਵਿਅਕਤੀ(ਆਂ) ਕੋਲ ਅਜੇ ਵੀ ਪਹੁੰਚ ਹੈ',
+        'overdue' => '<span class="wt-attention-bold">{count}</span> ਸੇਵਾ ਸਮੀਖਿਆ(ਵਾਂ) ਦੀ ਮਿਆਦ ਪੁੱਗੀ',
+        'removals_open' => '<span class="wt-attention-bold">{count}</span> ਸਮੀਖਿਆ ਵੱਲੋਂ ਤੈਅ ਹਟਾਉਣਾ(ਣੇ) ਅਜੇ ਨਹੀਂ ਹੋਇਆ',
+        'changes_failed' => '<span class="wt-attention-bold">{count}</span> ਪਹੁੰਚ ਤਬਦੀਲੀ(ਆਂ) ਅਸਫਲ',
+        'no_owner' => '<span class="wt-attention-bold">{count}</span> ਸੇਵਾ(ਵਾਂ) ਜਿਨ੍ਹਾਂ ਦਾ ਕੋਈ ਮਾਲਕ ਨਹੀਂ',
+        'privileged_new' => '<span class="wt-attention-bold">{count}</span> ਵਿਅਕਤੀ(ਆਂ) ਨੂੰ ਇਸ ਹਫ਼ਤੇ ਵਿਸ਼ੇਸ਼ ਅਧਿਕਾਰ ਵਾਲੀ ਪਹੁੰਚ ਦਿੱਤੀ ਗਈ',
+        'all_clear' => 'ਸਾਰੀਆਂ {count} ਪਹੁੰਚ ਸੇਵਾਵਾਂ ਠੀਕ ਹਨ',
+        'none' => 'ਅਜੇ ਕੋਈ ਪਹੁੰਚ ਸੇਵਾ ਨਹੀਂ',
     ],
     'knowledge' => [
         'overdue' => '<span class="wt-attention-bold">{count}</span> ਲੇਖ ਸਮੀਖਿਆ ਲਈ ਬਕਾਇਆ',

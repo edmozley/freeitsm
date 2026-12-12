@@ -97,6 +97,7 @@ return [
         'workflow_failures' => 'невдалі робочі потоки',
         'report_packs' => 'пакети звітів',
         'training_due' => 'навчання з терміном',
+        'access_overview' => 'перевірки доступу і звільнені',
         'find_file' => 'Файли',
         'search_wiki' => 'інженерна вікі',
         'job_run' => 'запуски фонових завдань',

@@ -12,6 +12,10 @@
 
 return [
     'title' => 'Watchtower',
+    'settings' => [
+        'card_access' => 'యాక్సెస్',
+        'card_access_desc' => 'గడువు మీరిన యాక్సెస్ సమీక్షలు, జరగని తీసివేతలు, ఇంకా యాక్సెస్ ఉన్న వెళ్లిపోయినవారు, యజమాని లేని సేవలు, మరియు ఈ వారం ఇచ్చిన విశేషాధికార యాక్సెస్.',
+    ],
     'nav' => [
         'dashboard' => 'డాష్‌బోర్డ్',
         'help' => 'సహాయం',
@@ -28,9 +32,13 @@ return [
         'calendar' => 'క్యాలెండర్',
         'service_status' => 'సేవా స్థితి',
         'contracts' => 'ఒప్పందాలు',
+        'access' => 'యాక్సెస్',
         'knowledge' => 'జ్ఞానం',
         'assets' => 'ఆస్తులు',
         'tasks' => 'పనులు',
+    ],
+    'workflows' => [
+        'access_failed' => 'గత 24 గంటల్లో <span class="wt-attention-bold">{count}</span> యాక్సెస్ మార్పు(లు) విఫలమయ్యాయి - తాజాది: {name}',
     ],
     'mc' => [
         'metric_done' => 'పూర్తయింది',
@@ -80,6 +88,19 @@ return [
         'expiring' => '<span class="wt-attention-bold">{count}</span> ఒప్పందం(లు) 30 రోజులలోపు గడువు ముగుస్తాయి',
         'notices' => '<span class="wt-attention-bold">{count}</span> నోటీసు వ్యవధి(లు) సమీపిస్తున్నాయి',
         'all_clear' => 'శ్రద్ధ అవసరమైన ఒప్పందాలు ఏవీ లేవు',
+    ],
+    'access' => [
+        'metric_overdue' => 'గడువు మీరిన సమీక్షలు',
+        'metric_leavers' => 'వెళ్లిపోయినవారు',
+        'metric_privileged' => 'విశేషాధికారం',
+        'leavers' => '<span class="wt-attention-bold">{count}</span> వెళ్లిపోయినవారికి ఇంకా యాక్సెస్ ఉంది',
+        'overdue' => '<span class="wt-attention-bold">{count}</span> సేవా సమీక్ష(లు) గడువు మీరింది',
+        'removals_open' => '<span class="wt-attention-bold">{count}</span> సమీక్ష నిర్ణయించిన తీసివేత(లు) ఇంకా జరగలేదు',
+        'changes_failed' => '<span class="wt-attention-bold">{count}</span> యాక్సెస్ మార్పు(లు) విఫలమయ్యాయి',
+        'no_owner' => '<span class="wt-attention-bold">{count}</span> సేవ(లు) యజమాని ఎవరూ లేకుండా',
+        'privileged_new' => '<span class="wt-attention-bold">{count}</span> వ్యక్తి(లు) ఈ వారం విశేషాధికార యాక్సెస్ పొందారు',
+        'all_clear' => 'మొత్తం {count} యాక్సెస్ సేవలు సక్రమంగా ఉన్నాయి',
+        'none' => 'ఇంకా యాక్సెస్ సేవలు లేవు',
     ],
     'knowledge' => [
         'overdue' => '<span class="wt-attention-bold">{count}</span> వ్యాసం(లు) సమీక్ష గడువు మించిపోయాయి',

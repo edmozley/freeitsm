@@ -97,6 +97,7 @@ return [
         'workflow_failures' => 'workflow yang gagal',
         'report_packs' => 'paket laporan',
         'training_due' => 'pelatihan jatuh tempo',
+        'access_overview' => 'peninjauan akses dan karyawan keluar',
         'find_file' => 'File',
         'search_wiki' => 'wiki rekayasa',
         'job_run' => 'jalannya job latar belakang',

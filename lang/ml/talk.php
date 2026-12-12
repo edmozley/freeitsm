@@ -97,6 +97,7 @@ return [
         'workflow_failures' => 'പരാജയപ്പെട്ട വർക്ക്ഫ്ലോകൾ',
         'report_packs' => 'റിപ്പോർട്ട് പാക്കുകൾ',
         'training_due' => 'കാലാവധിയായ ട്രെയിനിംഗ്',
+        'access_overview' => 'ആക്സസ് അവലോകനങ്ങളും വിട്ടുപോയവരും',
         'find_file' => 'ഫയലുകൾ',
         'search_wiki' => 'Engineering wiki',
         'job_run' => 'ബാക്ക്ഗ്രൗണ്ട് ജോബ് റണ്ണുകൾ',

@@ -97,6 +97,7 @@ return [
         'workflow_failures' => 'fehlgeschlagene Workflows',
         'report_packs' => 'Berichtspakete',
         'training_due' => 'fällige Schulungen',
+        'access_overview' => 'Zugriffsüberprüfungen und Ausgeschiedene',
         'find_file' => 'Dateien',
         'search_wiki' => 'das Engineering-Wiki',
         'job_run' => 'Läufe von Hintergrundjobs',

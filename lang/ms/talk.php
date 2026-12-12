@@ -97,6 +97,7 @@ return [
         'workflow_failures' => 'aliran kerja yang gagal',
         'report_packs' => 'pek laporan',
         'training_due' => 'latihan yang perlu disiapkan',
+        'access_overview' => 'semakan akses dan pekerja berhenti',
         'find_file' => 'Fail',
         'search_wiki' => 'wiki kejuruteraan',
         'job_run' => 'larian kerja latar belakang',

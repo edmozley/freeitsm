@@ -97,6 +97,7 @@ return [
         'workflow_failures' => 'αποτυχημένες ροές εργασιών',
         'report_packs' => 'πακέτα αναφορών',
         'training_due' => 'εκπαιδεύσεις που λήγουν',
+        'access_overview' => 'επανεξετάσεις πρόσβασης και αποχωρήσαντες',
         'find_file' => 'Αρχεία',
         'search_wiki' => 'το Engineering wiki',
         'job_run' => 'εκτελέσεις διεργασιών παρασκηνίου',

@@ -97,6 +97,7 @@ return [
         'workflow_failures' => 'nieudane przepływy pracy',
         'report_packs' => 'pakiety raportów',
         'training_due' => 'szkolenia z terminem',
+        'access_overview' => 'przeglądy dostępu i byli pracownicy',
         'find_file' => 'Pliki',
         'search_wiki' => 'wiki inżynierskie',
         'job_run' => 'uruchomienia zadań w tle',
