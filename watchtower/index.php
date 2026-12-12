@@ -1278,7 +1278,7 @@ try {
                   + window.t('watchtower.workflows.dead_webhooks', { count: wf.dead_webhooks }) + '</a>');
         }
         if (wf.access_failed > 0) {   // GH #505
-            html += attentionItem('red', '<a href="../forms/settings/?tab=access_services" style="color:inherit;">'
+            html += attentionItem('red', '<a href="../access/" style="color:inherit;">'
                   + window.t('watchtower.workflows.access_failed', { count: wf.access_failed, name: esc(wf.access_last || '') }) + '</a>');
         }
         if (wf.attention_24h > 0) {

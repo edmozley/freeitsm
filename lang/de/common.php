@@ -304,6 +304,10 @@ return [
             'name' => 'Formulare',
             'description' => 'Eigene Formulare entwerfen und Einreichungen anzeigen',
         ],
+        'access' => [
+            'name' => 'Zugriff',
+            'description' => 'Wer worauf Zugriff hat - Zugriffsdienste, ihre Verantwortlichen und die Verzeichnisgruppen dahinter',
+        ],
         'contracts' => [
             'name' => 'Verträge',
             'description' => 'Lieferanten, Kontakte und Verträge verwalten',

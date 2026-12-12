@@ -1,0 +1,44 @@
+<?php
+/**
+ * Access - settings manifest (Access-Module-Design).
+ *
+ * The Access module holds access services: something people can have access to, its
+ * owner, and the directory groups that give it (GH #505). They lived on Forms -> Settings
+ * until this module; the data did not move, only the screens and this permission.
+ *
+ * Its capability is not really about a settings tab, like the LMS: managing services and
+ * seeing who has what is the module's main page, behind ACCESS_SERVICES. Declared here so
+ * that every capability comes from one place and the Roles picker lists it under Access.
+ * Access reviews (stage 2 of the design) add their own tab and settings here.
+ *
+ * TRAP: ACCESS_SERVICES replaced 'forms.access_services'. accessModuleUpgrade() (run by
+ * Database Verification, once) copies it to every role that held the old key or the Forms
+ * umbrella - without that, those people would lose access services on upgrade.
+ */
+
+require_once __DIR__ . '/../../includes/capabilities.php';
+
+return [
+    'module' => 'access',
+    'label'  => 'Access',
+
+    'umbrella' => [
+        'cap'       => capKey(Cap::ACCESS_MANAGE),
+        'grant'     => 'Manage everything in Access',
+        // It shows who has access to what across the company, and changes directory groups.
+        'sensitive' => true,
+    ],
+
+    'tabs' => [
+        [
+            // Access services: their owners, the groups that give them, and adding or
+            // removing people. It changes who is in a directory group, and its failures
+            // are told to whoever holds it.
+            'id'           => 'services',
+            'cap'          => capKey(Cap::ACCESS_SERVICES),
+            'label_key'    => 'access.nav.services',
+            'grant'        => 'Manage access services and who has them',
+            'setting_keys' => [],
+        ],
+    ],
+];

@@ -308,7 +308,7 @@ function wtExtWorkflows(?array $wf): ?array
         if ((int)$wf['failed_24h'] > 0) $l[] = wtExtLine(t('watchtower.workflows.failed', ['count' => (int)$wf['failed_24h']]), 'red', 'workflow/executions.php?status=failed');
         if ((int)$wf['aborted_24h'] > 0) $l[] = wtExtLine(t('watchtower.workflows.aborted', ['count' => (int)$wf['aborted_24h']]), 'red', 'workflow/executions.php?status=aborted');
         if ((int)$wf['dead_webhooks'] > 0) $l[] = wtExtLine(t('watchtower.workflows.dead_webhooks', ['count' => (int)$wf['dead_webhooks']]), 'amber', 'system/webhooks/');
-        if ((int)($wf['access_failed'] ?? 0) > 0) $l[] = wtExtLine(t('watchtower.workflows.access_failed', ['count' => (int)$wf['access_failed'], 'name' => (string)($wf['access_last'] ?? '')]), 'red', 'forms/settings/?tab=access_services');
+        if ((int)($wf['access_failed'] ?? 0) > 0) $l[] = wtExtLine(t('watchtower.workflows.access_failed', ['count' => (int)$wf['access_failed'], 'name' => (string)($wf['access_last'] ?? '')]), 'red', 'access/');
         if ((int)$wf['attention_24h'] > 0) $l[] = wtExtLine(t('watchtower.workflows.attention', ['count' => (int)$wf['attention_24h'], 'name' => (string)($wf['attention_last'] ?? '')]), 'amber', 'workflow/executions.php?status=attention');
     }
     return ['title' => t('watchtower.cards.workflows'), 'link' => 'workflow/', 'dot' => $dot, 'metrics' => [], 'lines' => $l];

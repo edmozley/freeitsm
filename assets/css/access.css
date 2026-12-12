@@ -1,0 +1,140 @@
+/* Access module (Access-Module-Design). The header nav lays out like the other modules'
+   (assets/css/inbox.css lists them; this file keeps that list untouched so inbox.css
+   needs no new version on every page). Every colour is a theme token. */
+
+.access-header .header-nav {
+    flex: 1;
+    justify-content: center;
+    justify-content: safe center;
+    margin-left: 0;
+}
+.access-header .header-nav .nav-btn {
+    min-width: 115px;
+    justify-content: center;
+}
+
+/* The "not set up yet" notice above the services list (was .coll-unavailable on Forms -> Settings). */
+.asv-unavailable {
+    border: 1px solid var(--warning-border, var(--border));
+    background: var(--warning-bg, var(--surface-2));
+    color: var(--warning-text, var(--text));
+    padding: 14px 16px; border-radius: var(--radius-md, 6px); font-size: var(--font-size-lg, 14px);
+}
+
+/* The row buttons (members, edit, delete). The same .action-btn the settings screens
+   use - it is defined per page in this codebase, and this is forms/settings' copy, which
+   the services list used before it moved here. */
+.coll-actions { text-align: right; white-space: nowrap; }
+.tab-content .action-btn {
+    background: none;
+    border: 1px solid var(--border, #ddd);
+    color: var(--text-muted, #666);
+    cursor: pointer;
+    padding: 6px;
+    margin-left: 4px;
+    border-radius: var(--radius-sm, 4px);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s;
+}
+.tab-content .action-btn:hover {
+    background: var(--surface-hover, #f0f0f0);
+    border-color: var(--accent, #155e75);
+    color: var(--accent, #155e75);
+}
+.tab-content .action-btn.delete { color: var(--danger-accent, #d13438); }
+.tab-content .action-btn.delete:hover {
+    background: var(--danger-bg, #fdf3f3);
+    border-color: var(--danger-accent, #d13438);
+    color: var(--danger-text, #991b1b);
+}
+.tab-content .action-btn[disabled] { opacity: .35; cursor: not-allowed; }
+.tab-content .action-btn[disabled]:hover {
+    background: none; border-color: var(--border, #ddd); color: var(--text-muted, #666);
+}
+.tab-content .action-btn svg { width: 16px; height: 16px; }
+
+/* Full width, like the other settings screens (Ed's preference): the shared .container
+   (inbox.css) caps pages at 1200px. Not in a flex shell, so dropping the cap is enough. */
+.container.access-container { max-width: none; }
+/* The intro under the heading runs the full width too (forms-access-services.css caps it
+   at 760px for the old settings tab). */
+.access-container .asv-intro { max-width: none; }
+
+/* One service on its own page (access/service.php). */
+.acc-svc-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; }
+.acc-back { color: var(--accent, #155e75); text-decoration: none; font-size: var(--font-size-md, 13px); }
+.acc-back:hover { text-decoration: underline; }
+.acc-svc-actions { display: flex; gap: 8px; }
+.acc-svc-title { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.acc-svc-title h2 { margin: 0; }
+.acc-svc-facts {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px 28px;
+    margin: 6px 0 22px; padding: 14px 16px; border: 1px solid var(--border); border-radius: var(--radius-md, 6px);
+    background: var(--surface-2, var(--surface));
+}
+.acc-fact-label {
+    display: block; font-size: var(--font-size-xs, 11px); font-weight: 600; text-transform: uppercase;
+    letter-spacing: .04em; color: var(--text-dim); margin-bottom: 4px;
+}
+.acc-tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+.acc-tab {
+    background: none; border: none; border-bottom: 2px solid transparent; padding: 9px 14px; cursor: pointer;
+    color: var(--text-muted); font: inherit; font-size: var(--font-size-lg, 14px);
+}
+.acc-tab:hover { color: var(--text); }
+.acc-tab.active { color: var(--accent, #155e75); border-bottom-color: var(--accent, #155e75); font-weight: 600; }
+.acc-tab-n {
+    display: inline-block; min-width: 18px; padding: 0 6px; margin-left: 4px; border-radius: var(--radius-pill, 999px);
+    background: var(--surface-hover); color: var(--text-muted); font-size: var(--font-size-xs, 11px); font-weight: 600;
+}
+.acc-members-bar { display: flex; gap: 10px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 12px; }
+.acc-members-bar input[type="search"], .acc-members-bar select {
+    padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm, 4px);
+    background: var(--surface); color: var(--text); font-size: var(--font-size-md, 13px);
+}
+.acc-members-bar input[type="search"] { min-width: 220px; }
+.acc-members-bar .asv-add { flex: 1; min-width: 320px; margin: 0; }
+/* The person picker's box, outside a dialog (in the old members window the dialog's own
+   input style gave it this). */
+.acc-members-bar .asv-pick input {
+    width: 100%; padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm, 4px);
+    background: var(--surface); color: var(--text); font-size: var(--font-size-md, 13px); box-sizing: border-box;
+}
+.acc-members-bar .asv-pick input:focus { outline: none; border-color: var(--accent, #155e75); }
+/* Delete on a service's page: there is no shared .btn-danger, so this page's own. */
+.acc-svc-actions .btn-danger {
+    background: var(--surface); color: var(--danger-text, #991b1b); border: 1px solid var(--danger-border, var(--border));
+}
+.acc-svc-actions .btn-danger:hover { background: var(--danger-bg, #fee2e2); }
+
+/* The editor on the page (includes/service_editor.php): the Details tab, and the New page. */
+.acc-editor .form-group { margin-bottom: 18px; }
+.acc-editor-title:empty { display: none; }
+.acc-editor-actions {
+    display: flex; justify-content: flex-end; gap: 10px; padding-top: 16px; margin-top: 8px;
+    border-top: 1px solid var(--border);
+}
+
+/* One type scale (UI Style Guide). The page sets no base size of its own, so anything
+   unsized - a service's name, an owner, the Members link, table headings - fell back to
+   the browser's 16px beside 12-13px descriptions and pills. The module's base is the
+   normal-text step; only the names and headings step up, and only by a token. */
+.access-container { font-size: var(--font-size-md, 13px); }
+.access-container .asv-intro { font-size: var(--font-size-lg, 14px); }
+.access-container .asv-name { font-size: var(--font-size-lg, 14px); }
+.access-container .settings-table th { font-size: var(--font-size-md, 13px); }
+.acc-svc-title h2 { font-size: var(--font-size-3xl, 20px); }
+.acc-svc-facts { font-size: var(--font-size-md, 13px); }
+
+/* Scrolling. inbox.css locks the body (height 100vh, overflow hidden) and each module
+   scrolls its own area - the list happened to fit on screen, so this only showed once a
+   service's page and the New form were longer than the window. The page is a column; the
+   container fills what is left under the header and scrolls.
+   TRAP: margin 0, never auto - an auto side margin on a flex item shrinks it to its
+   content and undoes the full width (reference: full-width settings pages, #853). */
+body.access-page { display: flex; flex-direction: column; }
+body.access-page > .container.access-container {
+    flex: 1; min-height: 0; overflow-y: auto; margin: 0; padding: 24px 20px 40px; box-sizing: border-box; width: 100%;
+}

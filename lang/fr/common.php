@@ -304,6 +304,10 @@ return [
             'name' => 'Formulaires',
             'description' => 'Concevez des formulaires personnalisés et consultez les soumissions',
         ],
+        'access' => [
+            'name' => 'Accès',
+            'description' => 'Qui a accès à quoi - services d\'accès, leurs propriétaires et les groupes de l\'annuaire qui les portent',
+        ],
         'contracts' => [
             'name' => 'Contrats',
             'description' => 'Gérez les fournisseurs, les contacts et les contrats',

@@ -1,0 +1,83 @@
+<?php
+/**
+ * Access: the service editor, on the page (Access-Module-Design) - the "Details" tab of a
+ * service's page, and the whole of the New page. It was a dialog over the list, but with
+ * ten fields and a list of groups it scrolled inside its own box. The id asEditModal is
+ * kept because forms-access-services.css styles the editor by it.
+ */
+?>
+<div id="asEditModal" class="acc-editor">
+    <h3 class="acc-editor-title" id="asEditTitle"></h3>
+
+                <div class="form-group" id="asCompanyRow" style="display:none">
+                    <label for="asCompany"><?php echo htmlspecialchars(t('forms.svc.f_company')); ?></label>
+                    <select id="asCompany"></select>
+                </div>
+                <div class="form-group">
+                    <label for="asName"><?php echo htmlspecialchars(t('forms.svc.f_name')); ?></label>
+                    <input type="text" id="asName" maxlength="150" placeholder="<?php echo htmlspecialchars(t('forms.svc.f_name_ph')); ?>">
+                </div>
+                <div class="form-group">
+                    <label for="asDesc"><?php echo htmlspecialchars(t('forms.svc.f_desc')); ?></label>
+                    <textarea id="asDesc" maxlength="1000" rows="2"></textarea>
+                </div>
+                <div class="form-group">
+                    <label><?php echo htmlspecialchars(t('forms.svc.f_owner')); ?></label>
+                    <div class="asv-kind" role="radiogroup">
+                        <label><input type="radio" name="asOwnerKind" value="person"> <?php echo htmlspecialchars(t('forms.svc.owner_person')); ?></label>
+                        <label><input type="radio" name="asOwnerKind" value="group"> <?php echo htmlspecialchars(t('forms.svc.owner_group')); ?></label>
+                        <label><input type="radio" name="asOwnerKind" value="none"> <?php echo htmlspecialchars(t('forms.svc.owner_none')); ?></label>
+                    </div>
+                    <div class="asv-pick" id="asOwnerPick"></div>
+                    <select id="asOwnerGroup" hidden></select>
+                    <small class="asv-hint"><?php echo htmlspecialchars(t('forms.svc.f_owner_hint')); ?></small>
+                </div>
+                <div class="form-group">
+                    <label><?php echo htmlspecialchars(t('forms.svc.f_deputy')); ?></label>
+                    <div class="asv-pick" id="asDeputyPick"></div>
+                    <small class="asv-hint"><?php echo htmlspecialchars(t('forms.svc.f_deputy_hint')); ?></small>
+                </div>
+                <div class="form-group">
+                    <label><?php echo htmlspecialchars(t('forms.svc.f_groups')); ?></label>
+                    <small class="asv-hint" style="margin: 0 0 8px;"><?php echo htmlspecialchars(t('forms.svc.f_groups_hint')); ?></small>
+                    <div class="asv-groups" id="asGroups"></div>
+                    <button type="button" class="btn btn-secondary btn-sm" onclick="AccessServices.addGroup()"><?php echo htmlspecialchars(t('forms.svc.add_group')); ?></button>
+                </div>
+                <div class="form-group">
+                    <label class="asv-inline"><input type="checkbox" id="asNoApproval"> <?php echo htmlspecialchars(t('forms.svc.f_no_approval')); ?></label>
+                    <small class="asv-hint"><?php echo htmlspecialchars(t('forms.svc.f_no_approval_hint')); ?></small>
+                </div>
+                <?php /* GH #505 stage 3: how a member gives it up on the portal, and how the owner's own
+                         changes take effect. Stored since stage 1 (AccessServicesService::save()). */ ?>
+                <div class="form-group">
+                    <label for="asRemoval"><?php echo htmlspecialchars(t('forms.svc.f_removal')); ?></label>
+                    <select id="asRemoval">
+                        <option value="none"><?php echo htmlspecialchars(t('forms.svc.removal_none')); ?></option>
+                        <option value="owner"><?php echo htmlspecialchars(t('forms.svc.removal_owner')); ?></option>
+                        <option value="form"><?php echo htmlspecialchars(t('forms.svc.removal_form')); ?></option>
+                    </select>
+                    <select id="asRemovalForm" hidden style="margin-top:6px;"></select>
+                    <small class="asv-hint"><?php echo htmlspecialchars(t('forms.svc.f_removal_hint')); ?></small>
+                </div>
+                <div class="form-group">
+                    <label for="asMinMembers"><?php echo htmlspecialchars(t('forms.svc.f_min_members')); ?></label>
+                    <input type="number" id="asMinMembers" min="0" max="10000" step="1" style="max-width:120px;" placeholder="0">
+                    <small class="asv-hint"><?php echo htmlspecialchars(t('forms.svc.f_min_members_hint')); ?></small>
+                </div>
+                <div class="form-group">
+                    <label for="asOwnerChange"><?php echo htmlspecialchars(t('forms.svc.f_owner_change')); ?></label>
+                    <select id="asOwnerChange">
+                        <option value="immediate"><?php echo htmlspecialchars(t('forms.svc.owner_change_immediate')); ?></option>
+                        <option value="manager"><?php echo htmlspecialchars(t('forms.svc.owner_change_manager')); ?></option>
+                    </select>
+                    <small class="asv-hint"><?php echo htmlspecialchars(t('forms.svc.f_owner_change_hint')); ?></small>
+                </div>
+                <div class="form-group">
+                    <label class="asv-inline"><input type="checkbox" id="asActive"> <?php echo htmlspecialchars(t('forms.svc.f_active')); ?></label>
+                    <small class="asv-hint"><?php echo htmlspecialchars(t('forms.svc.f_active_hint')); ?></small>
+                </div>
+    <div class="acc-editor-actions">
+        <button type="button" class="btn btn-secondary" onclick="AccessServices.closeEdit()"><?php echo htmlspecialchars(t('common.cancel')); ?></button>
+        <button type="button" class="btn btn-primary" id="asSaveBtn" onclick="AccessServices.save()"><?php echo htmlspecialchars(t('forms.settings.save')); ?></button>
+    </div>
+</div>

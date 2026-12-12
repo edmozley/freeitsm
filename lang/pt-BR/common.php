@@ -304,6 +304,10 @@ return [
             'name' => 'Formulários',
             'description' => 'Crie formulários personalizados e veja envios',
         ],
+        'access' => [
+            'name' => 'Acesso',
+            'description' => 'Quem tem acesso a quê - serviços de acesso, seus responsáveis e os grupos do diretório por trás deles',
+        ],
         'contracts' => [
             'name' => 'Contratos',
             'description' => 'Gerencie fornecedores, contatos e contratos',

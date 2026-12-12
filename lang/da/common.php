@@ -304,6 +304,10 @@ return [
             'name' => 'Formularer',
             'description' => 'Design egne formularer og se besvarelser',
         ],
+        'access' => [
+            'name' => 'Adgang',
+            'description' => 'Hvem har adgang til hvad - adgangstjenester, deres ejere og katalog-grupperne bag dem',
+        ],
         'contracts' => [
             'name' => 'Kontrakter',
             'description' => 'Håndtér leverandører, kontakter og kontrakter',

@@ -1003,6 +1003,11 @@ try {
             if ($linked) $results[] = ['table' => 'domains', 'status' => 'updated', 'details' => ["Linked $linked subdomain(s) to their parent domain"]];
         }
     } catch (Throwable $e) { /* the domains table is not there yet - next run */ }
+    // Access services moved from Forms to the Access module (Access-Module-Design): once,
+    // the roles and module lists that reached them through Forms reach them through Access.
+    require_once dirname(__DIR__, 2) . '/includes/access_module.php';
+    $accessLines = accessModuleUpgrade($conn);
+    if ($accessLines) $results[] = ['table' => 'rbac_role_capabilities', 'status' => 'updated', 'details' => $accessLines];
     // The certificate types a recorded certificate can be - into an empty table only.
     if ($tableExists('domain_certificate_types')) {
         $cnt = (int) $conn->query("SELECT COUNT(*) FROM domain_certificate_types")->fetchColumn();

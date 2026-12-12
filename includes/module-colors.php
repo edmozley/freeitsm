@@ -19,6 +19,9 @@ $defaultModuleColors = [
     'reporting'      => ['#ca5010', '#a5410a'],
     'software'       => ['#5c6bc0', '#3f51b5'],
     'forms'          => ['#00897b', '#00695c'],
+    // Access (Access-Module-Design): a deep cyan, apart from Forms' and Changes' teal and
+    // Morning Checks' bright cyan, dark enough to carry white text in the header.
+    'access'         => ['#155e75', '#164e63'],
     'contracts'      => ['#f59e0b', '#d97706'],
     // Domains: a deep lime-olive, distinct from Assets' green and Service
     // Status' emerald, and dark enough to carry white text in the header.

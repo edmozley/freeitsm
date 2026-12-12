@@ -9,12 +9,15 @@ require __DIR__ . '/_top.php';
     <p>"Access to the finance share", "SAP - read only", "Remote access". Each access service has an <strong>owner</strong>, an optional <strong>deputy</strong>, and the <strong>group</strong> (or groups) whose members have the access.</p>
     <p>Today somebody asks for access, the request is approved, and then an analyst opens Entra ID or Active Directory and adds the person to a group by hand. With an access service, approving the request does that last step - and FreeITSM keeps a record of who has which access, since when and why.</p>
     <div class="help-note">
+        <strong>Access services now have their own module.</strong> They used to be a tab on Forms -> Settings; they are now in the <strong>Access</strong> module (<a href="../../access/">Access -> Services</a>), with nothing lost - the same services, members and history. This page still explains them in full, and giving access from a catalogue item stays in Forms.
+    </div>
+    <div class="help-note">
         <strong>Nothing happens until you set it up.</strong> No group is changed until a catalogue item gives a service, and FreeITSM never writes to Entra ID until an administrator turns <em>Directory writes</em> on for the connection.
     </div>
 <?php helpSectionEnd(); ?>
 
 <?php helpSection('setup', 'Setting one up',
-    'Forms -> Settings -> Access services.'); ?>
+    'Access -> Services.'); ?>
     <p>Press <strong>New</strong> and give the service:</p>
     <ul>
         <li><strong>Name</strong> and <strong>Description</strong> - what people will recognise.</li>
@@ -75,8 +78,8 @@ require __DIR__ . '/_top.php';
     <p><strong>The access service's owner as an approver.</strong> In the item's approval steps, or a chain, <strong>Who decides</strong> can be <strong>The access service's owner</strong>. The owner (or anyone in the owner group) decides on the portal's <strong>Approvals</strong> page - their portal home page says when something is waiting, with a <strong>Review</strong> link - and the deputy stands in - exactly as for a cost centre's owner. Nobody decides their own request: if the owner asked, the deputy decides. So "the manager says they need it, then the owner agrees" is two steps.</p>
 <?php helpSectionEnd(); ?>
 
-<?php helpSection('members', 'Who has it - the Members window',
-    'The people icon on a service, or its Members count.'); ?>
+<?php helpSection('members', 'Who has it - the service\'s page',
+    'Open a service from Access -> Services: its name, the people icon or its Members count.'); ?>
     <p><strong>Who has it</strong> lists everybody with the access: since when (blank until the access has actually been given), and why - a request (<strong>Request #...</strong>, a link that opens the request, with who approved it), an analyst who added them, or <strong>Found in the directory</strong>. The state says where things are: <em>Has access</em>, <em>Being added</em>, <em>Being removed</em>, or <em>Failed - not added / not removed</em>.</p>
     <p><strong>Add</strong> gives somebody the access straight away, recorded as added by you. <strong>Remove</strong> asks why, keeps the reason with your name, and takes them out of every group. Their spell of access stays under <strong>Who had it before</strong>, so "who had the finance share in March?" always has an answer.</p>
     <p><strong>Changes</strong> lists every change FreeITSM made or tried to make, newest first, with what happened - and, when Microsoft refused, its own reply.</p>
@@ -111,7 +114,7 @@ require __DIR__ . '/_top.php';
 
 <?php helpSection('who', 'Who can manage access services',
     'Its own permission.'); ?>
-    <p>The <strong>Access services</strong> tab, the Members window, and adding and removing people need <strong>Manage access services and who has them</strong> (System -> Roles, under Forms), or the Forms settings umbrella. Choosing a service in <em>Give access to</em> is part of designing a form.</p>
+    <p>The <strong>Access</strong> module (System -> Modules), and <strong>Manage access services and who has them</strong> (System -> Roles, under Access), for the services list, a service&rsquo;s pageow, and adding and removing people. Anyone who had it under Forms - or the Forms settings umbrella - was given it when Database Verification ran after the upgrade. Choosing a service in <em>Give access to</em> is part of designing a form.</p>
 <?php helpSectionEnd(); ?>
 
 <?php helpSection('portal', 'On the portal: My access and Services I own',
@@ -122,12 +125,12 @@ require __DIR__ . '/_top.php';
         <li><strong>Keep at least</strong> is never broken: a giving-up that would go below it goes to the owner, and the owner cannot remove the last members it keeps.</li>
         <li><strong>When the owner adds or removes someone</strong> it happens straight away - or, if the service needs a second approval, it waits for the owner's line manager, who approves it under <em>Waiting for you</em> on their own My access. An owner with no manager on record is told so; nothing waits for nobody.</li>
     </ul>
-    <p>Every change still goes through the service's groups exactly as an approved request does - Entra, Active Directory, a workflow or by hand - and is in the service's Members window.</p>
+    <p>Every change still goes through the service's groups exactly as an approved request does - Entra, Active Directory, a workflow or by hand - and is on the service's page, under Changes.</p>
 <?php helpSectionEnd(); ?>
 
 <?php helpSection('next', 'Coming next',
     'Built in stages.'); ?>
-    <p>All three stages are built. Later, when wanted: time-limited access and regular access reviews. The portal pages: <strong>My access</strong>, where people see what they have and ask for it to be removed, and <strong>Services I own</strong>, where owners see the members and add or remove people. Each service already stores who approves a removal (by default the owner), a <em>keep at least</em> number of members, and whether the owner's own changes need a second approval; those pages will use them. The design is on the wiki: <em>Access-Services-Design</em>.</p>
+    <p>All three stages are built, and access services now have their own module. Next: <strong>access reviews</strong>, where each owner confirms on a schedule who still needs access (wiki <em>Access-Module-Design</em>). Later, when wanted: time-limited access. The portal pages: <strong>My access</strong>, where people see what they have and ask for it to be removed, and <strong>Services I own</strong>, where owners see the members and add or remove people. Each service already stores who approves a removal (by default the owner), a <em>keep at least</em> number of members, and whether the owner's own changes need a second approval; those pages will use them. The design is on the wiki: <em>Access-Services-Design</em>.</p>
 <?php helpSectionEnd(); ?>
 
 <?php require __DIR__ . '/_bottom.php'; ?>

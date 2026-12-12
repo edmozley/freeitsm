@@ -101,6 +101,8 @@ $DB_VERIFY_MODULE_PREFIXES = [
     // --- Knowledge / Learning / Wiki ---
     'knowledge_'       => 'knowledge',
     'lms_'             => 'lms',
+    // --- Access (Access-Module-Design): access services, grants, changes, requests ---
+    'access_'          => 'access',
     'wiki_'            => 'wiki',
     // --- Projects (3.2.0) - before 'process', which it does not overlap but sits beside ---
     'project'          => 'projects',
@@ -146,6 +148,7 @@ function dbVerifyModuleLabels(): array {
         'war-room'       => 'War room',
         'software'       => 'Software',
         'forms'          => 'Forms',
+        'access'         => 'Access',
         'contracts'      => 'Contracts',
         'domains'        => 'Domains',
         'files'          => 'Files',

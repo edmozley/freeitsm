@@ -304,6 +304,10 @@ return [
             'name' => 'Formulieren',
             'description' => 'Ontwerp aangepaste formulieren en bekijk inzendingen',
         ],
+        'access' => [
+            'name' => 'Toegang',
+            'description' => 'Wie toegang heeft tot wat - toegangsdiensten, hun eigenaars en de directorygroepen erachter',
+        ],
         'contracts' => [
             'name' => 'Contracten',
             'description' => 'Beheer leveranciers, contactpersonen en contracten',

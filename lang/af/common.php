@@ -304,6 +304,10 @@ return [
             'name' => 'Vorms',
             'description' => 'Ontwerp pasgemaakte vorms en bekyk inskrywings',
         ],
+        'access' => [
+            'name' => 'Toegang',
+            'description' => 'Wie het toegang tot wat - toegangsdienste, hul eienaars en die gidsgroepe daaragter',
+        ],
         'contracts' => [
             'name' => 'Kontrakte',
             'description' => 'Bestuur verskaffers, kontakte en kontrakte',

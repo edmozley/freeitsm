@@ -1365,7 +1365,7 @@ class AccessServicesService
             if ($name === '') $name = (string)$conn->query('SELECT name FROM access_services WHERE id = ' . $serviceId)->fetchColumn();
             $who = [];
             foreach ($conn->query('SELECT id FROM analysts WHERE COALESCE(is_active, 1) = 1')->fetchAll(PDO::FETCH_COLUMN) as $aid) {
-                if (analystHasCapability($conn, (int)$aid, Cap::FORMS_ACCESS_SERVICES)) $who[] = (int)$aid;
+                if (analystHasCapability($conn, (int)$aid, Cap::ACCESS_SERVICES)) $who[] = (int)$aid;
             }
             if (!empty($c['triggered_by_analyst_id'])) $who[] = (int)$c['triggered_by_analyst_id'];
             $what = ($c['action'] ?? 'add') === 'remove' ? 'remove' : 'add';

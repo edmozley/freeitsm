@@ -304,6 +304,10 @@ return [
             'name' => 'Moduli',
             'description' => 'Progetta moduli personalizzati e visualizza gli invii',
         ],
+        'access' => [
+            'name' => 'Accessi',
+            'description' => 'Chi ha accesso a cosa - servizi di accesso, i loro proprietari e i gruppi della directory che ci stanno dietro',
+        ],
         'contracts' => [
             'name' => 'Contratti',
             'description' => 'Gestisci fornitori, contatti e contratti',

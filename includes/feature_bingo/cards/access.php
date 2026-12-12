@@ -1,0 +1,49 @@
+<?php
+/**
+ * Feature Bingo cards - Access (Access-Module-Design): access services, and later access
+ * reviews. The first three were Forms cards until access services moved to this module;
+ * TRAP: their ids keep the forms. prefix, because a card someone dismissed is stored by
+ * id - renaming them would bring every dismissed card back. See includes/feature_bingo.php
+ * for the format.
+ */
+return [
+    [
+        // GH #505: an approved request adds the person to a directory group.
+        'id'       => 'forms.access_services',
+        'module'   => 'access',
+        'tier'     => 'extra',
+        'category' => 'automation',
+        'title'    => 'Give access on approval',
+        'what'     => 'An access service (Access -> Services) with an owner and the group that gives it, chosen in a catalogue item\'s Give access to - so approving a request adds the person to the group, in Entra ID or as a task for your team.',
+        'why'      => 'Maintaining group membership by hand is a large share of a service desk\'s day. Now the approval does it, and there is a record of who has which access, since when and why.',
+        'done'     => 'Somebody has been given access through an access service.',
+        'link'     => 'access/',
+        'check'    => ['rows', 'access_grants', "source IN ('request', 'analyst', 'owner')"],
+    ],
+    [
+        // GH #505 stage 2: on-premises AD groups (also those synced to Entra), and any other system.
+        'id'       => 'forms.access_ad_workflow',
+        'module'   => 'access',
+        'tier'     => 'extra',
+        'category' => 'automation',
+        'title'    => 'Access in Active Directory or any system',
+        'what'     => 'An access service changes its group in on-premises Active Directory (groups imported from the LDAP connection, membership changed over LDAPS), or in any other system through a workflow that reports back over REST.',
+        'why'      => 'Groups synced from AD cannot be changed in Entra, and many organisations keep access in Okta, Google or their own tools - the approval now reaches them too, with the same record.',
+        'done'     => 'An access service changes a group in Active Directory or through a workflow.',
+        'link'     => 'access/help.php#services',
+        'check'    => ['rows', 'access_service_groups', "method IN ('ldap', 'workflow')"],
+    ],
+    [
+        // GH #505 stage 3: the portal's My access and Services I own.
+        'id'       => 'forms.access_portal',
+        'module'   => 'access',
+        'tier'     => 'extra',
+        'category' => 'automation',
+        'title'    => 'People and owners manage access on the portal',
+        'what'     => 'My access shows people what they have and lets them give it up; Services I own lets owners see members, approve requests and add or remove people - with Keep at least and an optional second approval.',
+        'why'      => 'Access is managed by the people who answer for it, without a service desk ticket - and every change is still recorded and made in the directory.',
+        'done'     => 'Somebody has given up access, or an owner has changed a service, on the portal.',
+        'link'     => 'access/help.php#portal',
+        'check'    => ['any', [['rows', 'access_requests'], ['rows', 'access_grants', "source = 'owner' OR removal_source IN ('owner', 'request')"]]],
+    ],
+];

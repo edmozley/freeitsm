@@ -304,6 +304,10 @@ return [
             'name' => 'Formularze',
             'description' => 'Projektuj niestandardowe formularze i przeglądaj zgłoszenia',
         ],
+        'access' => [
+            'name' => 'Dostęp',
+            'description' => 'Kto ma dostęp do czego - usługi dostępu, ich właściciele i grupy katalogowe za nimi',
+        ],
         'contracts' => [
             'name' => 'Kontrakty',
             'description' => 'Zarządzaj dostawcami, kontaktami i kontraktami',

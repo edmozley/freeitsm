@@ -303,6 +303,10 @@ return [
             'name' => 'Biểu mẫu',
             'description' => 'Thiết kế biểu mẫu tùy chỉnh và xem các bản gửi',
         ],
+        'access' => [
+            'name' => 'Quyền truy cập',
+            'description' => 'Ai có quyền truy cập vào đâu - dịch vụ truy cập, người phụ trách của chúng và các nhóm thư mục đứng sau',
+        ],
         'contracts' => [
             'name' => 'Hợp đồng',
             'description' => 'Quản lý nhà cung cấp, liên hệ và hợp đồng',

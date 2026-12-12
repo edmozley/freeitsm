@@ -94,6 +94,7 @@ function featureBingoModules(): array
         'files'          => 'Files',
         'software'       => 'Software',
         'forms'          => 'Forms',
+        'access'         => 'Access',
         'lms'            => 'LMS',
         'checklists'     => 'Checklists',
         'morning-checks' => 'Morning Checks',

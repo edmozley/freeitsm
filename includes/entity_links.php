@@ -66,9 +66,10 @@ function entityLink(string $type, int $id): ?string {
         case 'api_key':
             return 'system/api/?tab=threats';
 
-        // GH #505: an access service opens its members window in Forms settings.
+        // GH #505: an access service opens its members window - in the Access module since
+        // Access-Module-Design (forms/settings/?tab=access_services forwards there too).
         case 'access_service':
-            return 'forms/settings/?tab=access_services&service=' . $id;
+            return 'access/service.php?id=' . $id;
 
         // Starters & leavers (4.6.0).
         case 'jml_case':

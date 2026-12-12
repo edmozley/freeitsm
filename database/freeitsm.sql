@@ -6961,6 +6961,7 @@ CREATE TABLE IF NOT EXISTS `access_services` (
     `created_by`        INT NULL,
     `created_datetime`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_datetime`  DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer (Access-Module-Design)
     PRIMARY KEY (`id`),
     KEY `idx_access_services_tenant` (`tenant_id`, `is_active`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -6976,6 +6977,7 @@ CREATE TABLE IF NOT EXISTS `access_service_groups` (
     `manual_team_id`     INT NULL,
     `sort_order`         INT NOT NULL DEFAULT 0,
     `created_datetime`   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer (Access-Module-Design)
     PRIMARY KEY (`id`),
     KEY `idx_asg_service` (`service_id`),
     KEY `idx_asg_group` (`directory_group_id`)
@@ -7001,6 +7003,7 @@ CREATE TABLE IF NOT EXISTS `access_grants` (
     `expires_at`            DATETIME NULL,
     `created_datetime`      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_datetime`      DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer (Access-Module-Design)
     PRIMARY KEY (`id`),
     KEY `idx_access_grants_service` (`service_id`, `state`),
     KEY `idx_access_grants_user` (`user_id`, `state`)
@@ -7030,6 +7033,7 @@ CREATE TABLE IF NOT EXISTS `access_changes` (
     `submission_id`           INT NULL,
     `created_datetime`        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `completed_datetime`      DATETIME NULL,
+    `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer (Access-Module-Design)
     PRIMARY KEY (`id`),
     KEY `idx_access_changes_grant` (`grant_id`),
     KEY `idx_access_changes_state` (`state`, `created_datetime`),
@@ -11865,6 +11869,7 @@ CREATE TABLE IF NOT EXISTS `access_requests` (
     `decided_datetime`     DATETIME NULL,
     `decision_note`        VARCHAR(500) NULL,
     `created_datetime`     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer (Access-Module-Design)
     PRIMARY KEY (`id`),
     KEY `idx_access_requests_service` (`service_id`, `state`),
     KEY `idx_access_requests_approver` (`approver_user_id`, `state`),

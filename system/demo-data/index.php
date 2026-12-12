@@ -464,6 +464,16 @@ if (!isset($_SESSION['analyst_id'])) {
                 <div class="error-text" id="err-cost-centres" style="display:none"></div>
             </div>
 
+            <div class="module-card" data-module="access">
+                <h4>Access</h4>
+                <p class="module-desc">Four access services - a finance share, an HR system, remote access and design software (with no owner, so it shows <em>Needs an owner</em>) - with 13 members from requests, analysts, owners and the directory, someone who moved team and lost access, a change that failed, and a request to give access up waiting for its owner. Every group is <strong>By hand</strong>, so importing never touches a real Entra ID or Active Directory. Import <strong>Core</strong> first.</p>
+                <div class="module-footer">
+                    <span class="record-count">~32 records</span>
+                    <button class="import-btn" id="btn-access" onclick="importModule('access', this)" disabled><?php echo htmlspecialchars(t('system.demo.import')); ?></button>
+                </div>
+                <div class="error-text" id="err-access" style="display:none"></div>
+            </div>
+
             <div class="module-card" data-module="services">
                 <h4>Service Status</h4>
                 <p class="module-desc">5 services with 2 incidents showing resolved and monitoring states.</p>
@@ -675,7 +685,10 @@ if (!isset($_SESSION['analyst_id'])) {
         }
 
         function enableModuleButtons() {
-            const modules = ['tickets', 'assets', 'consumables', 'knowledge', 'changes', 'calendar', 'checks', 'checklists', 'contracts', 'domains', 'cost-centres', 'services', 'software', 'forms', 'tasks', 'starters', 'process-mapper', 'cmdb', 'lms', 'workflow', 'network-mapper'];
+            // TRAP: a module's Import button stays greyed out until it is on this list - being
+            // in DEMO_MODULES (includes/demo_data.php) and having a card is not enough. The
+            // Access card was added without it and could not be imported (Access-Module-Design).
+            const modules = ['tickets', 'assets', 'consumables', 'knowledge', 'changes', 'calendar', 'checks', 'checklists', 'contracts', 'domains', 'cost-centres', 'services', 'software', 'forms', 'access', 'tasks', 'starters', 'process-mapper', 'cmdb', 'lms', 'workflow', 'network-mapper'];
             modules.forEach(function(m) {
                 const btn = document.getElementById('btn-' + m);
                 if (btn && !btn.classList.contains('success')) {

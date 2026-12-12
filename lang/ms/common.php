@@ -304,6 +304,10 @@ return [
             'name' => 'Borang',
             'description' => 'Reka borang tersuai dan lihat penyerahan',
         ],
+        'access' => [
+            'name' => 'Akses',
+            'description' => 'Siapa yang mempunyai akses kepada apa - perkhidmatan akses, pemiliknya dan kumpulan direktori di sebaliknya',
+        ],
         'contracts' => [
             'name' => 'Kontrak',
             'description' => 'Urus pembekal, kenalan dan kontrak',

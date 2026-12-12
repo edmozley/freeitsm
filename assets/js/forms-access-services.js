@@ -1,5 +1,7 @@
 /**
- * Forms -> Settings -> Access services (GH #505, wiki Access-Services-Design).
+ * Access -> Services (GH #505, wiki Access-Services-Design). Until the Access module
+ * (Access-Module-Design) this was the Access services tab on Forms -> Settings; it moved
+ * unchanged, so the file keeps its name and its forms.svc.* strings.
  *
  * The list of services, the editor (owner, deputy, the groups that give the access
  * and how each one is changed), and the members window: who has it, Add and Remove,
@@ -8,7 +10,18 @@
  * Talks to api/forms/access_services.php. Every string is window.t('forms.svc.*').
  */
 const AccessServices = (function () {
-    const API = '../../api/forms/access_services.php';
+    // Set by the page (access/index.php, access/service.php), because paths are relative to it.
+    const API = window.ACCESS_SERVICES_API || '../api/forms/access_services.php';
+    // The app root from the page. TRAP: links to other modules (a catalogue item, a request,
+    // a task) are built from this, never '../' - they were written for Forms -> Settings,
+    // two folders deep, and pointed nowhere once the screen moved.
+    const ROOT = window.ACCESS_ROOT || '../';
+    // The service page (access/service.php?id=) shows one service in full; 0 = the list.
+    const SERVICE_PAGE = +(window.ACCESS_SERVICE_ID || 0);
+    // The New page (access/service.php?new=1): just the editor, on the page.
+    const NEW_PAGE = !!window.ACCESS_NEW;
+    const ON_PAGE = !!(SERVICE_PAGE || NEW_PAGE);
+    const pageOf = id => ROOT + 'access/service.php?id=' + encodeURIComponent(id);
     const T = (k, p) => window.t('forms.svc.' + k, p);
     const $ = id => document.getElementById(id);
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -46,10 +59,13 @@ const AccessServices = (function () {
         $('asUnavailable').style.display = data.ready ? 'none' : '';
         $('asBody').style.display = data.ready ? '' : 'none';
         if (!data.ready) return;
+        if (NEW_PAGE) {
+            $('asSvcHead').innerHTML = '<div class="acc-svc-title"><h2>' + esc(window.t('access.service.new_title')) + '</h2></div>';
+            openEdit(0);
+            return;
+        }
+        if (SERVICE_PAGE) { renderServiceHead(); openEdit(SERVICE_PAGE); return; }
         render();
-        // Opened from a bell notification or a link: ?service=ID opens its members.
-        const want = parseInt(new URLSearchParams(location.search).get('service') || '0', 10);
-        if (want && data.services.some(s => s.id === want) && !membersOf) openMembers(want);
     }
 
     function ownerText(s) {
@@ -88,16 +104,16 @@ const AccessServices = (function () {
             if (s.waiting_count) pills.push('<span class="asv-pill wait">' + esc(T('n_waiting', { n: s.waiting_count })) + '</span>');
             if (s.found_count) pills.push('<span class="asv-pill info" title="' + esc(T('found_title')) + '">' + esc(T('n_found', { n: s.found_count })) + '</span>');
             return '<tr class="' + (s.is_active ? '' : 'asv-row-retired') + '">'
-                + '<td><div class="asv-name">' + esc(s.name) + (s.is_active ? '' : ' <span class="asv-pill quiet">' + esc(T('retired')) + '</span>') + '</div>'
+                + '<td><div class="asv-name"><a href="' + pageOf(s.id) + '">' + esc(s.name) + '</a>' + (s.is_active ? '' : ' <span class="asv-pill quiet">' + esc(T('retired')) + '</span>') + '</div>'
                 + (s.description ? '<div class="asv-desc">' + esc(s.description) + '</div>' : '')
                 + (many ? '<span class="asv-small">' + esc(s.company_name || '') + '</span>' : '') + '</td>'
                 + '<td>' + ownerText(s) + '</td>'
                 + '<td>' + (s.groups.length ? s.groups.map(groupText).join('') : '<span class="asv-pill bad">' + esc(T('no_groups')) + '</span>') + '</td>'
                 + '<td class="asv-num"><a href="#" onclick="AccessServices.openMembers(' + s.id + ');return false;">' + esc(T('n_members', { n: s.member_count })) + '</a><div>' + pills.join('') + '</div></td>'
-                + '<td>' + (s.forms.length ? s.forms.map(f => '<div><a href="../edit/?id=' + f.id + '">' + esc(f.title) + '</a></div>').join('') : '<span class="asv-small">' + esc(T('no_items')) + '</span>') + '</td>'
+                + '<td>' + (s.forms.length ? s.forms.map(f => '<div><a href="' + ROOT + 'forms/edit/?id=' + f.id + '">' + esc(f.title) + '</a></div>').join('') : '<span class="asv-small">' + esc(T('no_items')) + '</span>') + '</td>'
                 + '<td class="coll-actions">'
                 + '<button class="action-btn" title="' + esc(T('members_title')) + '" onclick="AccessServices.openMembers(' + s.id + ')">' + ICON_PEOPLE + '</button>'
-                + '<button class="action-btn" title="' + esc(T('edit_title_short')) + '" onclick="AccessServices.openEdit(' + s.id + ')">' + ICON_EDIT + '</button>'
+                + '<button class="action-btn" title="' + esc(T('edit_title_short')) + '" onclick="location.href=\'' + pageOf(s.id) + '#details\'">' + ICON_EDIT + '</button>'
                 + '<button class="action-btn delete" title="' + esc(T('delete')) + '" onclick="AccessServices.remove(' + s.id + ')">' + ICON_DELETE + '</button>'
                 + '</td></tr>';
         }).join('');
@@ -185,11 +201,18 @@ const AccessServices = (function () {
             label: g.label || '', manual_team_id: g.manual_team_id || '' })) : [];
         if (!groupRows.length) groupRows.push({ id: 0, method: 'entra', directory_group_id: '', label: '', manual_team_id: '' });
         renderGroups();
-        $('asEditModal').classList.add('active');
-        $('asName').focus();
+        // On a page the editor IS the Details tab - nothing to open, and its heading is the page's.
+        $('asEditTitle').textContent = ON_PAGE ? '' : $('asEditTitle').textContent;
+        if (!ON_PAGE) $('asEditModal').classList.add('active');
+        if (!ON_PAGE || NEW_PAGE) $('asName').focus();
     }
 
-    function closeEdit() { $('asEditModal').classList.remove('active'); editing = null; }
+    /** Cancel: back to the list from New; on a service's page, put the form back as saved and show Members. */
+    function closeEdit() {
+        if (NEW_PAGE) { location.href = ROOT + 'access/'; return; }
+        if (SERVICE_PAGE) { openEdit(SERVICE_PAGE); showTab('members'); return; }
+        $('asEditModal').classList.remove('active'); editing = null;
+    }
 
     function addGroup() {
         readGroups();
@@ -288,6 +311,8 @@ const AccessServices = (function () {
             const d = await post(body);
             if (!d.success) { showToast(d.error, 'error'); return; }
             showToast(T('saved'), 'success');
+            if (NEW_PAGE) { location.href = pageOf(d.id); return; }
+            if (SERVICE_PAGE) { await load(); return; }   // the header and the form, as saved
             closeEdit();
             await load();
         } catch (e) {
@@ -303,6 +328,7 @@ const AccessServices = (function () {
         const d = await post({ action: 'delete', id });
         if (!d.success) { showToast(d.error, 'error'); return; }
         showToast(T('deleted'), 'success');
+        if (SERVICE_PAGE) { location.href = ROOT + 'access/'; return; }
         load();
     }
 
@@ -319,7 +345,7 @@ const AccessServices = (function () {
     /** "Request #496" as a link that opens the request itself (Forms -> its submissions). */
     function requestLink(id, formId) {
         const text = esc(T('why_request', { n: id }));
-        return formId ? '<a href="../submissions.php?id=' + formId + '&sub=' + id + '">' + text + '</a>' : text;
+        return formId ? '<a href="' + ROOT + 'forms/submissions.php?id=' + formId + '&sub=' + id + '">' + text + '</a>' : text;
     }
     /** Why somebody has the access, as HTML: the request (linked, with who approved it), who added them, or the directory. */
     function whyHtml(g) {
@@ -332,32 +358,70 @@ const AccessServices = (function () {
         return esc(T('why_analyst', { name: g.granted_by || '?' }));
     }
 
-    async function openMembers(id) {
-        membersOf = id;
-        const s = (data.services || []).find(x => x.id === id);
-        $('asMembersTitle').textContent = s ? T('members_of', { name: s.name }) : T('members_title');
-        $('asMembersIntro').textContent = s && s.groups.length ? T('members_intro', { groups: s.groups.map(g => g.display).join(', ') }) : '';
-        addPick.set(null);
-        $('asAddBtn').disabled = !(s && s.is_active);
-        $('asMembersBody').innerHTML = '<p class="asv-small">' + esc(T('loading')) + '</p>';
-        $('asMembersModal').classList.add('active');
-        await refreshMembers();
+    /** A service opens on its own page (access/service.php) - it outgrew a window. */
+    function openMembers(id) {
+        location.href = ROOT + 'access/service.php?id=' + encodeURIComponent(id);
     }
+
+    // ── The service page ──────────────────────────────────────────────────
+    /** The header: name, owner, groups and what can be checked against the directory. */
+    function renderServiceHead() {
+        const s = (data.services || []).find(x => x.id === SERVICE_PAGE);
+        if (!s) { $('asSvcHead').innerHTML = '<p class="asv-note bad">' + esc(window.t('access.service.not_found')) + '</p>'; $('asSvcBody').hidden = true; return; }
+        document.title = s.name + ' - ' + document.title.split(' - ').slice(-1)[0];
+        const pills = [];
+        if (!s.is_active) pills.push('<span class="asv-pill quiet">' + esc(T('retired')) + '</span>');
+        if (s.grant_without_approval) pills.push('<span class="asv-pill quiet" title="' + esc(T('no_approval_title')) + '">' + esc(T('no_approval_pill')) + '</span>');
+        $('asSvcHead').innerHTML = '<div class="acc-svc-title"><h2>' + esc(s.name) + '</h2>' + pills.join('') + '</div>'
+            + (s.description ? '<p class="asv-intro">' + esc(s.description) + '</p>' : '')
+            + '<div class="acc-svc-facts">'
+            + '<div><span class="acc-fact-label">' + esc(T('col_owner')) + '</span>' + ownerText(s) + '</div>'
+            + '<div><span class="acc-fact-label">' + esc(T('col_groups')) + '</span>' + (s.groups.length ? s.groups.map(groupText).join('') : '<span class="asv-pill bad">' + esc(T('no_groups')) + '</span>') + '</div>'
+            + '<div><span class="acc-fact-label">' + esc(T('col_items')) + '</span>' + (s.forms.length ? s.forms.map(f => '<div><a href="' + ROOT + 'forms/edit/?id=' + f.id + '">' + esc(f.title) + '</a></div>').join('') : '<span class="asv-small">' + esc(T('no_items')) + '</span>') + '</div>'
+            + '</div>';
+        $('asAddBtn').disabled = !s.is_active;
+    }
+
+    /** Tabs on the service page: Members, Changes, Who had it before. */
+    function showTab(name) {
+        document.querySelectorAll('.acc-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+        document.querySelectorAll('.acc-pane').forEach(p => { p.hidden = p.dataset.pane !== name; });
+        if (!NEW_PAGE) history.replaceState(null, '', location.pathname + location.search + '#' + name);
+    }
+
+    let lastMembers = null;   // the members GET, kept so the search and filter redraw without asking again
 
     async function refreshMembers() {
         if (!membersOf) return;
         let d;
         try { d = await getJson(API + '?action=members&id=' + membersOf); } catch (e) { d = { success: false }; }
-        if (!d.success) { $('asMembersBody').innerHTML = '<p class="asv-note bad">' + esc(d.error || T('load_failed')) + '</p>'; return; }
+        if (!d.success) { $('asMembersPane').innerHTML = '<p class="asv-note bad">' + esc(d.error || T('load_failed')) + '</p>'; return; }
+        lastMembers = d;
+        paintServicePanes();
+    }
+
+    /** The three tabs from the last members GET; the Members tab follows its search box and state filter. */
+    function paintServicePanes() {
+        const d = lastMembers;
+        if (!d) return;
         const current = d.grants.filter(g => g.state !== 'removed');
         const past = d.grants.filter(g => g.state === 'removed');
+        const A = k => window.t('access.service.' + k);
+        $('asTabMembersN').textContent = current.length;
+        $('asTabChangesN').textContent = d.changes.length;
+        $('asTabHistoryN').textContent = past.length;
+
+        // Members - searchable, filterable by state.
+        const q = ($('asMemberSearch').value || '').trim().toLowerCase();
+        const st = $('asMemberState').value;
         // The changes still needing someone: failed, or waiting on a task.
         const lastChange = {};
         d.changes.forEach(c => { if (!(c.grant_id in lastChange)) lastChange[c.grant_id] = c; });
-        let html = '<div class="asv-section">' + esc(T('m_current', { n: current.length })) + '</div>';
-        html += current.length ? '<table class="asv-table"><thead><tr><th>' + esc(T('c_person')) + '</th><th>' + esc(T('c_since')) + '</th><th>'
+        const shown = current.filter(g => (!q || (g.name + ' ' + (g.email || '')).toLowerCase().includes(q))
+            && (!st || (st === 'pending' ? (g.state === 'adding' || g.state === 'removing') : g.state === st)));
+        $('asMembersTable').innerHTML = shown.length ? '<table class="asv-table"><thead><tr><th>' + esc(T('c_person')) + '</th><th>' + esc(T('c_since')) + '</th><th>'
             + esc(T('c_why')) + '</th><th>' + esc(T('c_state')) + '</th><th></th></tr></thead><tbody>'
-            + current.map(g => {
+            + shown.map(g => {
                 const lc = lastChange[g.id];
                 return '<tr><td>' + esc(g.name) + (g.person_left ? '<span class="asv-left">' + esc(T('left')) + '</span>' : '') + '<span class="asv-small">' + esc(g.email || '') + '</span></td>'
                     + '<td>' + esc(g.granted ? when(g.granted) : '-') + '</td>'   // only once the access was actually given
@@ -366,10 +430,10 @@ const AccessServices = (function () {
                     + '<td class="asv-act">' + (g.state === 'active' || g.state === 'failed'
                         ? '<button class="btn btn-secondary btn-sm" onclick="AccessServices.openRemove(' + g.id + ')">' + esc(T('m_remove')) + '</button>' : '') + '</td></tr>';
             }).join('') + '</tbody></table>'
-            : '<p class="asv-small">' + esc(T('m_none')) + '</p>';
+            : '<p class="asv-small">' + esc(current.length ? A('no_match') : T('m_none')) + '</p>';
 
-        html += '<div class="asv-section">' + esc(T('m_changes')) + '</div>';
-        html += d.changes.length ? '<table class="asv-table"><thead><tr><th>' + esc(T('c_when')) + '</th><th>' + esc(T('c_change')) + '</th><th>'
+        // Changes.
+        $('asChangesPane').innerHTML = d.changes.length ? '<table class="asv-table"><thead><tr><th>' + esc(T('c_when')) + '</th><th>' + esc(T('c_change')) + '</th><th>'
             + esc(T('c_state')) + '</th><th>' + esc(T('c_message')) + '</th><th></th></tr></thead><tbody>'
             + d.changes.map(c => {
                 const verb = T(c.action === 'add' ? 'ch_add' : 'ch_remove', { person: c.person || '?', group: c.group || '?' });
@@ -380,7 +444,7 @@ const AccessServices = (function () {
                     acts += '<button class="btn btn-secondary btn-sm" onclick="AccessServices.changeAct(' + c.id + ',\'done\')" title="' + esc(T('mark_done_title')) + '">' + esc(T('mark_done')) + '</button>';
                     acts += '<button class="btn btn-secondary btn-sm" onclick="AccessServices.changeAct(' + c.id + ',\'cancel\')">' + esc(T('cancel_change')) + '</button>';
                 }
-                const task = c.task_id ? ' <a href="../../tasks/?task=' + c.task_id + '">' + esc(T('task_n', { n: c.task_id })) + '</a>' : '';
+                const task = c.task_id ? ' <a href="' + ROOT + 'tasks/?task=' + c.task_id + '">' + esc(T('task_n', { n: c.task_id })) + '</a>' : '';
                 const req = c.submission_id ? '<span class="asv-small">' + requestLink(c.submission_id, c.request_form_id)
                     + (c.approved_by ? ', ' + esc(T('approved_by', { name: c.approved_by })) : '') + '</span>' : '';
                 return '<tr><td>' + esc(when(c.created)) + '<span class="asv-small">' + esc(c.by ? T('by', { name: c.by }) : '') + '</span></td>'
@@ -392,22 +456,14 @@ const AccessServices = (function () {
             }).join('') + '</tbody></table>'
             : '<p class="asv-small">' + esc(T('m_no_changes')) + '</p>';
 
-        if (past.length) {
-            html += '<details class="asv-history"><summary>' + esc(T('m_history', { n: past.length })) + '</summary><table class="asv-table"><thead><tr><th>'
-                + esc(T('c_person')) + '</th><th>' + esc(T('c_had')) + '</th><th>' + esc(T('c_removed_why')) + '</th></tr></thead><tbody>'
-                + past.map(g => '<tr><td>' + esc(g.name) + '<span class="asv-small">' + esc(g.email || '') + '</span></td>'
-                    + '<td>' + esc(T('from_to', { from: when(g.granted || g.created), to: when(g.removed) })) + '<span class="asv-small">' + whyHtml(g) + '</span></td>'
-                    + '<td>' + esc(g.removal_source === 'directory' ? T('removed_in_directory') : (g.removed_reason || '')) + (g.removed_by ? '<span class="asv-small">' + esc(T('by', { name: g.removed_by })) + '</span>' : '') + '</td></tr>').join('')
-                + '</tbody></table></details>';
-        }
-        $('asMembersBody').innerHTML = html;
-    }
-
-    function closeMembers() {
-        $('asMembersModal').classList.remove('active');
-        membersOf = 0;
-        // The counts on the list may have moved.
-        load();
+        // Who had it before.
+        $('asHistoryPane').innerHTML = past.length ? '<table class="asv-table"><thead><tr><th>'
+            + esc(T('c_person')) + '</th><th>' + esc(T('c_had')) + '</th><th>' + esc(T('c_removed_why')) + '</th></tr></thead><tbody>'
+            + past.map(g => '<tr><td>' + esc(g.name) + '<span class="asv-small">' + esc(g.email || '') + '</span></td>'
+                + '<td>' + esc(T('from_to', { from: when(g.granted || g.created), to: when(g.removed) })) + '<span class="asv-small">' + whyHtml(g) + '</span></td>'
+                + '<td>' + esc(g.removal_source === 'directory' ? T('removed_in_directory') : (g.removed_reason || '')) + (g.removed_by ? '<span class="asv-small">' + esc(T('by', { name: g.removed_by })) + '</span>' : '') + '</td></tr>').join('')
+            + '</tbody></table>'
+            : '<p class="asv-small">' + esc(A('no_history')) + '</p>';
     }
 
     async function addPerson() {
@@ -464,16 +520,29 @@ const AccessServices = (function () {
     }
 
     function init() {
-        if (!$('asRows')) return;
-        ownerPick = personPicker($('asOwnerPick'), editCompany);
-        deputyPick = personPicker($('asDeputyPick'), editCompany);
-        addPick = personPicker($('asAddPick'), () => ((data && data.services || []).find(s => s.id === membersOf) || {}).tenant_id || 0);
+        if (!$('asRows') && !$('asSvcHead')) return;
+        if ($('asOwnerPick')) {   // the editor - on a service's page and the New page, not the list
+            ownerPick = personPicker($('asOwnerPick'), editCompany);
+            deputyPick = personPicker($('asDeputyPick'), editCompany);
+        }
         document.querySelectorAll('input[name="asOwnerKind"]').forEach(r => r.addEventListener('change', paintOwnerKind));
+        if (ON_PAGE) {
+            membersOf = SERVICE_PAGE;
+            addPick = personPicker($('asAddPick'), () => ((data && data.services || []).find(s => s.id === membersOf) || {}).tenant_id || 0);
+            document.querySelectorAll('.acc-tab').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+            $('asMemberSearch').addEventListener('input', paintServicePanes);
+            $('asMemberState').addEventListener('change', paintServicePanes);
+            const want = location.hash.slice(1);
+            showTab(NEW_PAGE ? 'details' : (['members', 'changes', 'history', 'details'].includes(want) ? want : 'members'));
+            load();
+            if (SERVICE_PAGE) refreshMembers();
+            return;
+        }
         $('asSearch').addEventListener('input', render);
         load();
     }
 
-    return { init, load, openEdit, closeEdit, addGroup, save, remove, openMembers, closeMembers, addPerson,
+    return { init, load, openEdit, closeEdit, addGroup, save, remove, openMembers, addPerson, showTab,
              openRemove, closeRemove, confirmRemove, changeAct };
 })();
 document.addEventListener('DOMContentLoaded', AccessServices.init);

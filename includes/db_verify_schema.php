@@ -5278,6 +5278,7 @@ return [
         'created_by'        => 'INT NULL',
         'created_datetime'  => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'updated_datetime'  => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
+        'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',   // the demo data importer (Access-Module-Design)
     ],
     // The group(s) a service gives, each with HOW its membership is changed:
     // entra (Graph) | manual (a task for a team) - and, from stage 2, ldap | workflow.
@@ -5291,6 +5292,7 @@ return [
         'manual_team_id'     => 'INT NULL',
         'sort_order'         => 'INT NOT NULL DEFAULT 0',
         'created_datetime'   => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',   // the demo data importer (Access-Module-Design)
     ],
     // Who has what: one row per person per service per spell of access. A removed row is
     // kept - "who had the finance share in March?" - and a new grant is a new row.
@@ -5314,6 +5316,7 @@ return [
         'expires_at'            => 'DATETIME NULL',      // unused until time-limited access
         'created_datetime'      => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'updated_datetime'      => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
+        'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',   // the demo data importer (Access-Module-Design)
     ],
     // Every change FreeITSM made, or tried to make, to a group - the work queue and the
     // log in one (like email_send_log): who, which group, add or remove, why, the result
@@ -5340,6 +5343,7 @@ return [
         'submission_id'           => 'INT NULL',
         'created_datetime'        => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'completed_datetime'      => 'DATETIME NULL',
+        'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',   // the demo data importer (Access-Module-Design)
     ],
 
     // Named approval chains (GH #160 Part C): steps chosen on many forms.
@@ -7831,6 +7835,7 @@ return [
         'decided_datetime'     => 'DATETIME NULL',
         'decision_note'        => 'VARCHAR(500) NULL',
         'created_datetime'     => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',   // the demo data importer (Access-Module-Design)
     ],
     // GH #329: translations uploaded under System -> Translations (the master copy; pages
     // read a JSON cache file, never this table). includes/lang_overrides.php.

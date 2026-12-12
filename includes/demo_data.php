@@ -21,6 +21,9 @@ const DEMO_MODULES = [
     'contracts', 'domains', 'cost-centres', 'services', 'software', 'forms', 'software-assets',
     'dashboards', 'tasks', 'starters', 'process-mapper', 'cmdb', 'lms', 'workflow',
     'network-mapper',
+    // Access (Access-Module-Design). TRAP: every demo group is 'manual' (By hand) - never
+    // Entra ID or Active Directory - so importing it can never change a real directory.
+    'access',
 ];
 
 /**

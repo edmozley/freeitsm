@@ -304,6 +304,10 @@ return [
             'name' => 'Formulir',
             'description' => 'Rancang formulir kustom dan lihat pengiriman',
         ],
+        'access' => [
+            'name' => 'Akses',
+            'description' => 'Siapa yang memiliki akses ke apa - layanan akses, pemiliknya, dan grup direktori di baliknya',
+        ],
         'contracts' => [
             'name' => 'Kontrak',
             'description' => 'Kelola pemasok, kontak, dan kontrak',

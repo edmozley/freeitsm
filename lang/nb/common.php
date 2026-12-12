@@ -304,6 +304,10 @@ return [
             'name' => 'Skjemaer',
             'description' => 'Utform egne skjemaer og se innsendinger',
         ],
+        'access' => [
+            'name' => 'Tilgang',
+            'description' => 'Hvem som har tilgang til hva - tilgangstjenester, eierne deres og kataloggruppene bak dem',
+        ],
         'contracts' => [
             'name' => 'Kontrakter',
             'description' => 'Håndter leverandører, kontakter og kontrakter',

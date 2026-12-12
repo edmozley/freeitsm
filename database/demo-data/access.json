@@ -1,0 +1,517 @@
+{
+  "tier1": {
+    "tenants": [
+      {
+        "_ref": "default",
+        "_skip_insert": true,
+        "_match_by": "is_default",
+        "_match_value": 1
+      }
+    ],
+    "analysts": [
+      {
+        "_ref": "admin",
+        "_skip_insert": true,
+        "_match_by": "username",
+        "_match_value": "admin"
+      },
+      {
+        "_ref": "jsmith",
+        "_skip_insert": true,
+        "_match_by": "username",
+        "_match_value": "jsmith"
+      }
+    ],
+    "teams": [
+      {
+        "_ref": "escalation",
+        "_skip_insert": true,
+        "_match_by": "name",
+        "_match_value": "Escalation Team"
+      },
+      {
+        "_ref": "servicedesk",
+        "_skip_insert": true,
+        "_match_by": "name",
+        "_match_value": "Service Desk"
+      }
+    ],
+    "users": [
+      {
+        "_ref": "user1",
+        "_skip_insert": true,
+        "_match_by": "email",
+        "_match_value": "alice.johnson@example.com"
+      },
+      {
+        "_ref": "user2",
+        "_skip_insert": true,
+        "_match_by": "email",
+        "_match_value": "bob.taylor@example.com"
+      },
+      {
+        "_ref": "user3",
+        "_skip_insert": true,
+        "_match_by": "email",
+        "_match_value": "claire.davies@example.com"
+      },
+      {
+        "_ref": "user4",
+        "_skip_insert": true,
+        "_match_by": "email",
+        "_match_value": "david.wilson@example.com"
+      },
+      {
+        "_ref": "user5",
+        "_skip_insert": true,
+        "_match_by": "email",
+        "_match_value": "emma.thomas@example.com"
+      },
+      {
+        "_ref": "user6",
+        "_skip_insert": true,
+        "_match_by": "email",
+        "_match_value": "frank.roberts@example.com"
+      },
+      {
+        "_ref": "user7",
+        "_skip_insert": true,
+        "_match_by": "email",
+        "_match_value": "grace.walker@example.com"
+      },
+      {
+        "_ref": "user8",
+        "_skip_insert": true,
+        "_match_by": "email",
+        "_match_value": "harry.evans@example.com"
+      },
+      {
+        "_ref": "user9",
+        "_skip_insert": true,
+        "_match_by": "email",
+        "_match_value": "isla.martin@example.com"
+      },
+      {
+        "_ref": "user10",
+        "_skip_insert": true,
+        "_match_by": "email",
+        "_match_value": "jack.white@example.com"
+      },
+      {
+        "_ref": "user11",
+        "_skip_insert": true,
+        "_match_by": "email",
+        "_match_value": "karen.hall@example.com"
+      },
+      {
+        "_ref": "user12",
+        "_skip_insert": true,
+        "_match_by": "email",
+        "_match_value": "leo.clark@example.com"
+      },
+      {
+        "_ref": "user13",
+        "_skip_insert": true,
+        "_match_by": "email",
+        "_match_value": "mia.lewis@example.com"
+      },
+      {
+        "_ref": "user14",
+        "_skip_insert": true,
+        "_match_by": "email",
+        "_match_value": "nathan.harris@example.com"
+      }
+    ],
+    "access_services": [
+      {
+        "_ref": "finance",
+        "tenant_id": "@tenants.default",
+        "name": "Finance share",
+        "description": "The FINANCE folder on the file server - budgets, invoices and month-end packs.",
+        "owner_user_id": "@users.user3",
+        "deputy_user_id": "@users.user4",
+        "removal_mode": "owner",
+        "min_members": 1,
+        "owner_change_mode": "immediate",
+        "grant_without_approval": 0,
+        "is_active": 1,
+        "created_by": "@analysts.admin",
+        "created_datetime": "__RELATIVE_DATE:-240d__"
+      },
+      {
+        "_ref": "hr",
+        "tenant_id": "@tenants.default",
+        "name": "HR system - read only",
+        "description": "Look up staff records in the HR system. Changing records is a separate service.",
+        "owner_user_id": "@users.user5",
+        "deputy_user_id": null,
+        "removal_mode": "owner",
+        "min_members": 1,
+        "owner_change_mode": "immediate",
+        "grant_without_approval": 0,
+        "is_active": 1,
+        "created_by": "@analysts.admin",
+        "created_datetime": "__RELATIVE_DATE:-240d__"
+      },
+      {
+        "_ref": "vpn",
+        "tenant_id": "@tenants.default",
+        "name": "Remote access (VPN)",
+        "description": "Connecting to the office network from home or on the road.",
+        "owner_user_id": "@users.user6",
+        "deputy_user_id": null,
+        "removal_mode": "none",
+        "min_members": null,
+        "owner_change_mode": "immediate",
+        "grant_without_approval": 0,
+        "is_active": 1,
+        "created_by": "@analysts.admin",
+        "created_datetime": "__RELATIVE_DATE:-240d__"
+      },
+      {
+        "_ref": "design",
+        "tenant_id": "@tenants.default",
+        "name": "Design software",
+        "description": "A seat in the design suite. Its owner has left, so it needs a new one.",
+        "owner_user_id": null,
+        "deputy_user_id": null,
+        "removal_mode": "owner",
+        "min_members": null,
+        "owner_change_mode": "immediate",
+        "grant_without_approval": 0,
+        "is_active": 1,
+        "created_by": "@analysts.admin",
+        "created_datetime": "__RELATIVE_DATE:-240d__"
+      }
+    ]
+  },
+  "tier2": {
+    "access_service_groups": [
+      {
+        "_ref": "g_fin",
+        "service_id": "@access_services.finance",
+        "method": "manual",
+        "label": "FINANCE share on FS01",
+        "manual_team_id": "@teams.servicedesk",
+        "sort_order": 0,
+        "created_datetime": "__RELATIVE_DATE:-240d__"
+      },
+      {
+        "_ref": "g_hr",
+        "service_id": "@access_services.hr",
+        "method": "manual",
+        "label": "HR-Readers role in the HR system",
+        "manual_team_id": "@teams.escalation",
+        "sort_order": 0,
+        "created_datetime": "__RELATIVE_DATE:-240d__"
+      },
+      {
+        "_ref": "g_vpn",
+        "service_id": "@access_services.vpn",
+        "method": "manual",
+        "label": "VPN-Users group on the firewall",
+        "manual_team_id": "@teams.servicedesk",
+        "sort_order": 0,
+        "created_datetime": "__RELATIVE_DATE:-240d__"
+      },
+      {
+        "_ref": "g_des",
+        "service_id": "@access_services.design",
+        "method": "manual",
+        "label": "Design suite seat",
+        "manual_team_id": "@teams.servicedesk",
+        "sort_order": 0,
+        "created_datetime": "__RELATIVE_DATE:-240d__"
+      }
+    ],
+    "access_grants": [
+      {
+        "_ref": "fin1",
+        "service_id": "@access_services.finance",
+        "user_id": "@users.user1",
+        "state": "active",
+        "source": "analyst",
+        "granted_datetime": "__RELATIVE_DATE:-120d__",
+        "created_datetime": "__RELATIVE_DATE:-120d__",
+        "granted_by_analyst_id": "@analysts.jsmith"
+      },
+      {
+        "_ref": "fin2",
+        "service_id": "@access_services.finance",
+        "user_id": "@users.user2",
+        "state": "active",
+        "source": "analyst",
+        "granted_datetime": "__RELATIVE_DATE:-90d__",
+        "created_datetime": "__RELATIVE_DATE:-90d__",
+        "granted_by_analyst_id": "@analysts.jsmith"
+      },
+      {
+        "_ref": "fin7",
+        "service_id": "@access_services.finance",
+        "user_id": "@users.user7",
+        "state": "active",
+        "source": "directory",
+        "granted_datetime": "__RELATIVE_DATE:-60d__",
+        "created_datetime": "__RELATIVE_DATE:-60d__"
+      },
+      {
+        "_ref": "fin8",
+        "service_id": "@access_services.finance",
+        "user_id": "@users.user8",
+        "state": "removed",
+        "source": "analyst",
+        "granted_datetime": "__RELATIVE_DATE:-150d__",
+        "created_datetime": "__RELATIVE_DATE:-150d__",
+        "removed_datetime": "__RELATIVE_DATE:-10d__",
+        "removed_by_user_id": "@users.user3",
+        "removal_source": "owner",
+        "removed_reason": "Moved to the Sales team",
+        "granted_by_analyst_id": "@analysts.jsmith"
+      },
+      {
+        "_ref": "fin9",
+        "service_id": "@access_services.finance",
+        "user_id": "@users.user9",
+        "state": "active",
+        "source": "owner",
+        "granted_datetime": "__RELATIVE_DATE:-5d__",
+        "created_datetime": "__RELATIVE_DATE:-5d__",
+        "granted_by_user_id": "@users.user3"
+      },
+      {
+        "_ref": "hr10",
+        "service_id": "@access_services.hr",
+        "user_id": "@users.user10",
+        "state": "active",
+        "source": "analyst",
+        "granted_datetime": "__RELATIVE_DATE:-200d__",
+        "created_datetime": "__RELATIVE_DATE:-200d__",
+        "granted_by_analyst_id": "@analysts.jsmith"
+      },
+      {
+        "_ref": "hr11",
+        "service_id": "@access_services.hr",
+        "user_id": "@users.user11",
+        "state": "active",
+        "source": "analyst",
+        "granted_datetime": "__RELATIVE_DATE:-30d__",
+        "created_datetime": "__RELATIVE_DATE:-30d__",
+        "granted_by_analyst_id": "@analysts.jsmith"
+      },
+      {
+        "_ref": "hr12",
+        "service_id": "@access_services.hr",
+        "user_id": "@users.user12",
+        "state": "failed",
+        "source": "analyst",
+        "granted_datetime": null,
+        "created_datetime": "__RELATIVE_DATE:-3d__",
+        "granted_by_analyst_id": "@analysts.jsmith"
+      },
+      {
+        "_ref": "vpn1",
+        "service_id": "@access_services.vpn",
+        "user_id": "@users.user1",
+        "state": "active",
+        "source": "analyst",
+        "granted_datetime": "__RELATIVE_DATE:-300d__",
+        "created_datetime": "__RELATIVE_DATE:-300d__",
+        "granted_by_analyst_id": "@analysts.jsmith"
+      },
+      {
+        "_ref": "vpn3",
+        "service_id": "@access_services.vpn",
+        "user_id": "@users.user3",
+        "state": "active",
+        "source": "analyst",
+        "granted_datetime": "__RELATIVE_DATE:-280d__",
+        "created_datetime": "__RELATIVE_DATE:-280d__",
+        "granted_by_analyst_id": "@analysts.jsmith"
+      },
+      {
+        "_ref": "vpn13",
+        "service_id": "@access_services.vpn",
+        "user_id": "@users.user13",
+        "state": "active",
+        "source": "analyst",
+        "granted_datetime": "__RELATIVE_DATE:-45d__",
+        "created_datetime": "__RELATIVE_DATE:-45d__",
+        "granted_by_analyst_id": "@analysts.jsmith"
+      },
+      {
+        "_ref": "vpn14",
+        "service_id": "@access_services.vpn",
+        "user_id": "@users.user14",
+        "state": "active",
+        "source": "analyst",
+        "granted_datetime": "__RELATIVE_DATE:-7d__",
+        "created_datetime": "__RELATIVE_DATE:-7d__",
+        "granted_by_analyst_id": "@analysts.jsmith"
+      },
+      {
+        "_ref": "des2",
+        "service_id": "@access_services.design",
+        "user_id": "@users.user2",
+        "state": "active",
+        "source": "analyst",
+        "granted_datetime": "__RELATIVE_DATE:-15d__",
+        "created_datetime": "__RELATIVE_DATE:-15d__",
+        "granted_by_analyst_id": "@analysts.jsmith"
+      }
+    ]
+  },
+  "tier3": {
+    "access_changes": [
+      {
+        "grant_id": "@access_grants.fin1",
+        "service_id": "@access_services.finance",
+        "service_group_id": "@access_service_groups.g_fin",
+        "user_id": "@users.user1",
+        "action": "add",
+        "method": "manual",
+        "state": "done",
+        "group_name": "FINANCE share on FS01",
+        "attempts": 1,
+        "triggered_by_analyst_id": "@analysts.jsmith",
+        "created_datetime": "__RELATIVE_DATE:-120d__",
+        "completed_datetime": "__RELATIVE_DATE:-120d__",
+        "person_name": "Alice Johnson"
+      },
+      {
+        "grant_id": "@access_grants.fin2",
+        "service_id": "@access_services.finance",
+        "service_group_id": "@access_service_groups.g_fin",
+        "user_id": "@users.user2",
+        "action": "add",
+        "method": "manual",
+        "state": "done",
+        "group_name": "FINANCE share on FS01",
+        "attempts": 1,
+        "triggered_by_analyst_id": "@analysts.jsmith",
+        "created_datetime": "__RELATIVE_DATE:-90d__",
+        "completed_datetime": "__RELATIVE_DATE:-90d__",
+        "person_name": "Bob Taylor"
+      },
+      {
+        "grant_id": "@access_grants.fin8",
+        "service_id": "@access_services.finance",
+        "service_group_id": "@access_service_groups.g_fin",
+        "user_id": "@users.user8",
+        "action": "add",
+        "method": "manual",
+        "state": "done",
+        "group_name": "FINANCE share on FS01",
+        "attempts": 1,
+        "triggered_by_analyst_id": "@analysts.jsmith",
+        "created_datetime": "__RELATIVE_DATE:-150d__",
+        "completed_datetime": "__RELATIVE_DATE:-150d__",
+        "person_name": "Harry Evans"
+      },
+      {
+        "grant_id": "@access_grants.fin8",
+        "service_id": "@access_services.finance",
+        "service_group_id": "@access_service_groups.g_fin",
+        "user_id": "@users.user8",
+        "action": "remove",
+        "method": "manual",
+        "state": "done",
+        "group_name": "FINANCE share on FS01",
+        "attempts": 1,
+        "triggered_by_analyst_id": "@analysts.jsmith",
+        "created_datetime": "__RELATIVE_DATE:-10d__",
+        "completed_datetime": "__RELATIVE_DATE:-10d__",
+        "person_name": "Harry Evans"
+      },
+      {
+        "grant_id": "@access_grants.fin9",
+        "service_id": "@access_services.finance",
+        "service_group_id": "@access_service_groups.g_fin",
+        "user_id": "@users.user9",
+        "action": "add",
+        "method": "manual",
+        "state": "done",
+        "group_name": "FINANCE share on FS01",
+        "attempts": 1,
+        "triggered_by_analyst_id": "@analysts.jsmith",
+        "created_datetime": "__RELATIVE_DATE:-5d__",
+        "completed_datetime": "__RELATIVE_DATE:-5d__",
+        "person_name": "Isla Martin"
+      },
+      {
+        "grant_id": "@access_grants.hr11",
+        "service_id": "@access_services.hr",
+        "service_group_id": "@access_service_groups.g_hr",
+        "user_id": "@users.user11",
+        "action": "add",
+        "method": "manual",
+        "state": "done",
+        "group_name": "HR-Readers role in the HR system",
+        "attempts": 1,
+        "triggered_by_analyst_id": "@analysts.jsmith",
+        "created_datetime": "__RELATIVE_DATE:-30d__",
+        "completed_datetime": "__RELATIVE_DATE:-30d__",
+        "person_name": "Karen Hall"
+      },
+      {
+        "grant_id": "@access_grants.hr12",
+        "service_id": "@access_services.hr",
+        "service_group_id": "@access_service_groups.g_hr",
+        "user_id": "@users.user12",
+        "action": "add",
+        "method": "manual",
+        "state": "failed",
+        "group_name": "HR-Readers role in the HR system",
+        "attempts": 1,
+        "triggered_by_analyst_id": "@analysts.jsmith",
+        "created_datetime": "__RELATIVE_DATE:-3d__",
+        "completed_datetime": "__RELATIVE_DATE:-3d__",
+        "message": "The task was closed as Cancelled - the HR system licence count was full. Try again once a licence is free.",
+        "person_name": "Leo Clark"
+      },
+      {
+        "grant_id": "@access_grants.vpn14",
+        "service_id": "@access_services.vpn",
+        "service_group_id": "@access_service_groups.g_vpn",
+        "user_id": "@users.user14",
+        "action": "add",
+        "method": "manual",
+        "state": "done",
+        "group_name": "VPN-Users group on the firewall",
+        "attempts": 1,
+        "triggered_by_analyst_id": "@analysts.jsmith",
+        "created_datetime": "__RELATIVE_DATE:-7d__",
+        "completed_datetime": "__RELATIVE_DATE:-7d__",
+        "person_name": "Nathan Harris"
+      },
+      {
+        "grant_id": "@access_grants.des2",
+        "service_id": "@access_services.design",
+        "service_group_id": "@access_service_groups.g_des",
+        "user_id": "@users.user2",
+        "action": "add",
+        "method": "manual",
+        "state": "done",
+        "group_name": "Design suite seat",
+        "attempts": 1,
+        "triggered_by_analyst_id": "@analysts.jsmith",
+        "created_datetime": "__RELATIVE_DATE:-15d__",
+        "completed_datetime": "__RELATIVE_DATE:-15d__",
+        "person_name": "Bob Taylor"
+      }
+    ],
+    "access_requests": [
+      {
+        "service_id": "@access_services.finance",
+        "grant_id": "@access_grants.fin2",
+        "user_id": "@users.user2",
+        "action": "remove",
+        "requested_by_user_id": "@users.user2",
+        "reason": "I no longer work on the month-end packs.",
+        "waits_for": "owner",
+        "approver_user_id": "@users.user3",
+        "state": "pending",
+        "created_datetime": "__RELATIVE_DATE:-1d__"
+      }
+    ]
+  }
+}

@@ -15,7 +15,7 @@
  * POST { action: 'retry' | 'done' | 'cancel', change_id, note? }
  *
  * Everything but `options` needs Forms -> Settings -> Access services
- * (Cap::FORMS_ACCESS_SERVICES): it shows who has what, and it changes directory groups.
+ * (Cap::ACCESS_SERVICES): it shows who has what, and it changes directory groups.
  * An analyst's Add / Remove is the reason on record (rule 2 of the design).
  */
 session_start(['read_and_close' => true]);
@@ -26,7 +26,9 @@ require_once '../../includes/services/access_services.php';
 
 header('Content-Type: application/json');
 if (!isset($_SESSION['analyst_id'])) { echo json_encode(['success' => false, 'error' => 'Not authenticated']); exit; }
-requireModuleAccessJson('forms');
+// The form designer's "Give access to" list (action=options) is read from Forms; managing
+// services is the Access module's (Access-Module-Design) - gated again below.
+requireAnyModuleAccessJson(['access', 'forms']);
 
 try {
     $conn = connectToDatabase();
@@ -44,7 +46,8 @@ try {
         exit;
     }
 
-    requireCapabilityJson(Cap::FORMS_ACCESS_SERVICES);
+    requireModuleAccessJson('access');
+    requireCapabilityJson(Cap::ACCESS_SERVICES);
     if (!$ready) {
         echo json_encode(['success' => true, 'ready' => false, 'services' => []]);
         exit;
