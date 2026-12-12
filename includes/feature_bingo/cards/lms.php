@@ -208,4 +208,31 @@ return [
         'link'     => 'lms/',
         'check'    => ['rows', 'lms_policy_acceptances'],
     ],
+    [
+        'id'       => 'lms.assign_by_rule',   // Policies-Design stage 2, 11 December 2026
+        'module'   => 'lms',
+        'tier'     => 'extra',
+        'category' => 'organisation',
+        'title'    => 'Training that finds its own people',
+        'what'     => 'Assign a course or policy to everyone in a department, a company or a location - and people who join later get it automatically, with their own deadline.',
+        'why'      => 'A list of names is out of date the day a new starter arrives. A rule keeps up by itself, so nobody misses the training because they joined after it was handed out.',
+        'done'     => 'A course or policy has been assigned by department, company or location.',
+        'link'     => 'lms/',
+        'check'    => ['rows', 'lms_course_assignments', "target_type IN ('department','company','location') AND is_demo = 0"],
+    ],
+    [
+        'id'       => 'lms.manager_reminders',   // Policies-Design stage 2, 11 December 2026
+        'module'   => 'lms',
+        'tier'     => 'extra',
+        'category' => 'communication',
+        'title'    => 'Tell the manager',
+        'what'     => 'LMS -> Settings -> Reminders -> Tell their manager when someone is overdue: each manager gets one email listing their people who are that many days past a deadline.',
+        'why'      => 'Reminders to the person only go so far. A manager who can see who in their team is overdue is usually what gets it done.',
+        'done'     => 'Reminders are switched on and telling managers has been saved as on.',
+        'link'     => 'lms/settings/',
+        'check'    => ['all', [
+            ['setting', 'lms_reminders_enabled', 'eq', '1'],
+            ['setting', 'lms_reminder_manager', 'eq', '1'],
+        ]],
+    ],
 ];
