@@ -33,6 +33,8 @@ $pageStyles = <<<'CSS'
 .ac-card .ac-main { flex: 1; min-width: 0; }
 .ac-card h3 { margin: 0 0 2px; font-size: var(--font-size-lg, 14px); color: var(--text, #333); }
 .ac-dim { color: var(--text-muted, #666); font-size: var(--font-size-md, 13px); line-height: 1.5; }
+.ac-dim a { color: var(--accent, #155e75); text-decoration: none; }   /* How to use it, accept the policy (stage 4) */
+.ac-dim a:hover { text-decoration: underline; }
 .ac-pill { display: inline-block; font-size: var(--font-size-sm, 12px); padding: 1px 8px; border-radius: 10px; background: var(--surface-3, #f1f3f5); color: var(--text-muted, #666); margin-left: 6px; }
 .ac-pill.wait { background: var(--warning-bg, #fff7e6); color: var(--warning-text, #92400e); }
 .ac-actions { display: flex; gap: 6px; flex-shrink: 0; }

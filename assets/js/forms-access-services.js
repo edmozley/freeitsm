@@ -555,7 +555,8 @@ const AccessServices = (function () {
                         + (g.ends ? '<span class="asv-small">' + esc(window.t('access.service.ends_on', { date: day(g.ends) })) + '</span>' : '') + '</td>'
                     + '<td class="asv-act">' + (g.state === 'active' || g.state === 'adding'
                         ? '<button class="btn btn-secondary btn-sm" onclick="AccessServices.openEnd(' + g.id + ')">' + esc(A('ends_btn')) + '</button> ' : '')
-                        + (g.state === 'active' || g.state === 'failed'
+                        // 'policy' too (stage 4): someone still waiting for the policy can be taken off - it just closes.
+                        + (g.state === 'active' || g.state === 'failed' || g.state === 'policy'
                         ? '<button class="btn btn-secondary btn-sm" onclick="AccessServices.openRemove(' + g.id + ')">' + esc(T('m_remove')) + '</button>' : '') + '</td></tr>';
             }).join('') + '</tbody></table>'
             : '<p class="asv-small">' + esc(current.length ? A('no_match') : T('m_none')) + '</p>';

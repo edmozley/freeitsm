@@ -99,12 +99,12 @@ async function soLoad() {
         }
         h += '<h3>' + soEsc(ST('members', { n: s.members.length })) + '</h3>';
         h += s.members.length ? s.members.map(m => '<div class="so-row"><div class="so-who"><strong>' + soEsc(m.name) + '</strong>'
-            + (m.pending ? '<span class="so-pill">' + soEsc(ST('pending_removal')) + '</span>' : (m.state !== 'active' ? '<span class="so-pill">' + soEsc(ST('state_' + m.state)) + '</span>' : ''))
+            + (m.pending ? '<span class="so-pill">' + soEsc(ST('pending_removal')) + '</span>' : (m.state !== 'active' ? '<span class="so-pill">' + soEsc(m.state === 'policy' ? window.t('access.service.st_policy') : ST('state_' + m.state)) + '</span>' : ''))
             + '<div class="so-dim">' + soEsc(m.email || '') + ' · ' + soEsc(ST('since', { date: soDate(m.since) }))
             + (m.ends ? ' · ' + soEsc(ST('ends_on', { date: soDate(m.ends) })) : '') + '</div></div>'
             // Stage 4: when the access ends - not on a service whose changes need a second approval.
             + (s.can_set_end && m.state === 'active' && !m.pending ? '<button class="btn btn-secondary" data-ends="' + Number(m.grant_id) + '" data-date="' + soEsc(m.ends || '') + '">' + soEsc(ST('ends')) + '</button>' : '')
-            + (m.state === 'active' && !m.pending ? '<button class="btn btn-secondary" data-remove="' + Number(m.grant_id) + '" data-name="' + soEsc(m.name) + '">' + soEsc(ST('remove')) + '</button>' : '')
+            + ((m.state === 'active' || m.state === 'policy') && !m.pending ? '<button class="btn btn-secondary" data-remove="' + Number(m.grant_id) + '" data-name="' + soEsc(m.name) + '">' + soEsc(ST('remove')) + '</button>' : '')
             + '</div>').join('') : '<div class="so-dim">' + soEsc(ST('no_members')) + '</div>';
         h += '<div class="so-add"><input type="search" data-find="' + Number(s.id) + '" placeholder="' + soEsc(ST('add_placeholder')) + '" autocomplete="off"><div class="so-hits" hidden></div></div>';
         return h + '</section>';
