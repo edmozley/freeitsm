@@ -215,3 +215,7 @@ body.access-page > .container.access-container {
 /* Access -> Leavers (stage 3) */
 .acc-muted { color: var(--text-muted); font-size: var(--font-size-sm, 12px); }
 .acc-actions-cell { text-align: right; white-space: nowrap; }
+
+/* Access -> Settings in tabs: a tab's first section needs no divider above it. */
+#arsBody .tab-content > .acc-set-h:first-child,
+#arsBody .tab-content > p:first-child + .acc-set-h { border-top: none; margin-top: 0; padding-top: 0; }

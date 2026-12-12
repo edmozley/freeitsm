@@ -97,6 +97,7 @@ return [
         'high_no_keep_all'  => 'For high sensitivity, never offer Keep everyone',
         'high_no_keep_all_help' => 'The reviewer decides each person on a privileged service, one by one, even when Keep everyone is allowed.',
         'sec_expiry'        => 'Access for a limited time',
+        'tab_expiry'        => 'Limited time',
         'expiry_remind'     => 'Remind this many days before access ends',
         'expiry_remind_help' => 'Access with an end date is removed on the day by the daily run. The service\'s owner gets one reminder this many days before. 0: no reminder.',
         'expiry_person'     => 'Remind the person too',

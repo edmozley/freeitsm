@@ -50,9 +50,31 @@ return [
             'setting_keys' => ['access_reviews_enabled', 'access_review_schedule_mode', 'access_review_all_months', 'access_review_days',
                                'access_review_remind_before', 'access_review_chase_every', 'access_review_manager', 'access_review_manager_days',
                                'access_review_keep_all', 'access_review_removal', 'access_review_fallback', 'access_review_reason_keep',
-                               'access_review_analysts_decide', 'access_review_rules',
-                               'access_new_sensitivity', 'access_high_reason_keep', 'access_high_no_keep_all',
-                               'access_expiry_remind_days', 'access_expiry_tell_person'],
+                               'access_review_analysts_decide', 'access_review_rules'],
+        ],
+        [
+            // Privileged access (stage 3): a new service's sensitivity, and stricter reviews for high.
+            'id'           => 'privileged',
+            'cap'          => capKey(Cap::ACCESS_SERVICES),
+            'label_key'    => 'access.settings.sec_privileged',
+            'grant'        => 'Manage access services and who has them',
+            'setting_keys' => ['access_new_sensitivity', 'access_high_reason_keep', 'access_high_no_keep_all'],
+        ],
+        [
+            // Access for a limited time (stage 4): the reminder before access ends.
+            'id'           => 'expiry',
+            'cap'          => capKey(Cap::ACCESS_SERVICES),
+            'label_key'    => 'access.settings.tab_expiry',
+            'grant'        => 'Manage access services and who has them',
+            'setting_keys' => ['access_expiry_remind_days', 'access_expiry_tell_person'],
+        ],
+        [
+            // Every change to these settings (the Access audit trail) - nothing to set.
+            'id'           => 'history',
+            'cap'          => capKey(Cap::ACCESS_SERVICES),
+            'label_key'    => 'access.settings.sec_history',
+            'grant'        => 'Manage access services and who has them',
+            'setting_keys' => [],
         ],
     ],
 ];

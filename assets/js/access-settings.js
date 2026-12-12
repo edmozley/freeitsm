@@ -134,8 +134,8 @@ const AccessSettings = (function () {
             access_expiry_remind_days: $('arsExpiryRemind').value,
             access_expiry_tell_person: $('arsExpiryPerson').checked ? '1' : '0',
         };
-        const btn = $('arsSave');
-        btn.disabled = true;
+        const btns = document.querySelectorAll('[data-ars-save]');
+        btns.forEach(b => { b.disabled = true; });
         try {
             const d = await (await fetch(API, { method: 'POST', credentials: 'same-origin', headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ action: 'save', settings }) })).json();
@@ -146,7 +146,7 @@ const AccessSettings = (function () {
         } catch (e) {
             showToast(T('save_failed'), 'error');
         } finally {
-            btn.disabled = false;
+            btns.forEach(b => { b.disabled = false; });
         }
     }
 
@@ -189,9 +189,16 @@ const AccessSettings = (function () {
             + '</tbody></table>';
     }
 
+    /** The tab bar (renderSettingsTabBar() calls switchTab), within this page's settings only. */
+    window.switchTab = function (tab) {
+        document.querySelectorAll('#arsBody .tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+        document.querySelectorAll('#arsBody .tab-content').forEach(c => c.classList.toggle('active', c.id === tab + '-tab'));
+        history.replaceState(null, '', '?tab=' + tab);
+    };
+
     function init() {
         if (!$('arsBody')) return;
-        $('arsSave').addEventListener('click', save);
+        document.querySelectorAll('[data-ars-save]').forEach(b => b.addEventListener('click', save));
         load();
         loadHistory();
     }

@@ -51,7 +51,7 @@ $A = fn(string $k) => htmlspecialchars(t('access.service.' . $k));
     <title><?php echo htmlspecialchars(pageTitle('access')); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=31">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/access.css?v=17">
+    <link rel="stylesheet" href="../assets/css/access.css?v=18">
     <link rel="stylesheet" href="../assets/css/forms-access-services.css?v=2">
     <!-- Mobile layer: linked AFTER this page's own CSS so its @media rules win on ties. -->
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">

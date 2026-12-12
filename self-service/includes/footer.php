@@ -60,7 +60,7 @@ $pageData    = $pageData ?? [];
     <!-- Access reviews (Access-Module-Design): one service's review, the same screen Access ->
          Reviews draws for Access managers (assets/js/access-review-item.js), and its styles. -->
     <link rel="stylesheet" href="../assets/css/forms-access-services.css?v=2">
-    <link rel="stylesheet" href="../assets/css/access.css?v=17">
+    <link rel="stylesheet" href="../assets/css/access.css?v=18">
     <script src="../assets/js/access-review-item.js?v=2"></script>
     <?php endif; ?>
     <?php if (!empty($needsPictureViewer)): ?>
