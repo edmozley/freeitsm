@@ -55,6 +55,7 @@ return [
     // --- Messages -----------------------------------------------------------
     'err_missing'   => 'Please enter both username and password',
     'err_invalid'   => 'Invalid username or password',
+    'err_local_off' => 'Signing in with a FreeITSM password is switched off here. Please use single sign-on.',
     // ⚠️ {message} is a raw exception string. It is shown as-is, exactly as the
     // English did; do not translate what is substituted into it.
     'err_exception' => 'Login error: {message}',

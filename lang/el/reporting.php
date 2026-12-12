@@ -168,6 +168,7 @@ return [
         'status_success' => 'Επιτυχία',
         'status_failed' => 'Αποτυχία',
         'unknown' => 'Άγνωστο',
+        'portal_tag' => 'Πύλη',
         'no_subject' => '(Χωρίς θέμα)',
         'new_ticket' => 'Νέο αίτημα',
         'reply' => 'Απάντηση',

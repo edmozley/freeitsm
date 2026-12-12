@@ -53,17 +53,18 @@ if (!$authKey) {
 // --------------------------------------------------
 // Validate Authorization key against apikeys table
 // --------------------------------------------------
+require_once __DIR__ . '/../../../../includes/agent_keys.php';   // hashed keys
 $keyTenant = null;  // multi-tenancy: the company this agent's assets belong to
 try {
     // Validate the key and read its company in one go. Fall back gracefully if
     // the tenant_id column isn't present yet (part-migrated install).
     try {
-        $stmt = $conn->prepare("SELECT tenant_id FROM apikeys WHERE apikey = ? AND active = 1");
-        $stmt->execute([$authKey]);
+        $stmt = $conn->prepare("SELECT tenant_id FROM apikeys WHERE " . agentKeyWhere($conn) . " AND active = 1");
+        $stmt->execute(agentKeyParams($conn, $authKey));
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
     } catch (PDOException $e) {
-        $stmt = $conn->prepare("SELECT id FROM apikeys WHERE apikey = ? AND active = 1");
-        $stmt->execute([$authKey]);
+        $stmt = $conn->prepare("SELECT id FROM apikeys WHERE " . agentKeyWhere($conn) . " AND active = 1");
+        $stmt->execute(agentKeyParams($conn, $authKey));
         $result = $stmt->fetch(PDO::FETCH_ASSOC);
     }
     $keyExists = (bool)$result;

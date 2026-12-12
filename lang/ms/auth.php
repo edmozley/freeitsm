@@ -35,6 +35,7 @@ return [
     'powered_by' => 'Dikuasakan oleh FreeITSM',
     'err_missing' => 'Sila masukkan nama pengguna dan kata laluan',
     'err_invalid' => 'Nama pengguna atau kata laluan tidak sah',
+    'err_local_off' => 'Log masuk dengan kata laluan FreeITSM dimatikan di sini. Sila gunakan log masuk tunggal (single sign-on).',
     'err_exception' => 'Ralat log masuk: {message}',
     'err_throttled_hours_one' => 'Terlalu banyak percubaan gagal. Cuba lagi dalam masa 1 jam.',
     'err_throttled_hours_many' => 'Terlalu banyak percubaan gagal. Cuba lagi dalam masa {n} jam.',

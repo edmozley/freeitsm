@@ -2112,6 +2112,8 @@ return [
         // GH #301 - the optional one reminder; the site address the survey's link used.
         'reminder_sent_datetime' => 'DATETIME NULL',
         'link_base'          => 'VARCHAR(255) NULL',
+        // 1 = `token` holds the link token's SHA-256, not the token (includes/csat.php).
+        'token_is_hash'      => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
 
     // GH #301: surveys waiting out "Delay before sending" (unique per ticket - db_verify_indexes.php).
@@ -4823,6 +4825,8 @@ return [
         // has used never opens the extension dashboard. includes/extension_keys.php.
         'agent_used_datetime'     => 'DATETIME NULL',
         'extension_used_datetime' => 'DATETIME NULL',
+        // The key's SHA-256; `apikey` then holds only its first 8 characters (includes/agent_keys.php).
+        'apikey_hash'             => 'CHAR(64) NULL',
     ],
 
     // The browser extension's personal keys (includes/extension_keys.php) - only the hash kept.

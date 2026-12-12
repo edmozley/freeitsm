@@ -351,6 +351,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
                 } elseif ($analyst) {
                     $authOk = password_verify($password, $analyst['password_hash']);
+                    // "Allow local login" off (System -> Single Sign-On) means SSO-only: a FreeITSM
+                    // password signs in only an administrator - the break-glass the help promises
+                    // (?local=1 shows them the form). Directory (LDAP) passwords are not local and
+                    // are unaffected. Checked after the password, so it tells a guesser nothing.
+                    // TRAP: hiding the form is not enough - this POST is reachable without it.
+                    if ($authOk && getSecuritySetting($conn, 'local_login_enabled') === '0') {
+                        $adm = $conn->prepare('SELECT is_admin FROM analysts WHERE id = ?');
+                        $adm->execute([(int)$analyst['id']]);
+                        if ((int)$adm->fetchColumn() !== 1) {
+                            $authOk = false;
+                            $error = tr('err_local_off', 'Signing in with a FreeITSM password is switched off here. Please use single sign-on.');
+                            logLoginAttempt($conn, (int)$analyst['id'], $username, false);
+                        }
+                    }
 
                 } else {
                     $ldapCandidates = ldapAnalystProviders($conn);

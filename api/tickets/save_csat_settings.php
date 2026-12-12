@@ -37,6 +37,7 @@ $inCh  = ($data['in_channel'] ?? '0') === '1' ? '1' : '0';
 // GH #301: one optional reminder for an unanswered survey, after this many hours.
 $rem   = ($data['reminder'] ?? '0') === '1' ? '1' : '0';
 $remH  = (int)($data['reminder_hours'] ?? 48);
+$linkDays = (int)($data['link_days'] ?? 30);   // survey links stop working after this many days; 0 = never
 
 if (!in_array($mode, ['off','auto','manual'], true)) {
     echo json_encode(['success' => false, 'error' => 'Invalid mode']);
@@ -48,6 +49,10 @@ if (!in_array($scale, ['stars','emojis'], true)) {
 }
 if ($remH < 1 || $remH > 336) {
     echo json_encode(['success' => false, 'error' => 'The reminder must be 1-336 hours (two weeks) after the survey']);
+    exit;
+}
+if ($linkDays < 0 || $linkDays > 3650) {
+    echo json_encode(['success' => false, 'error' => 'Survey links must last 0 (for ever) to 3650 days']);
     exit;
 }
 if ($delay < 0 || $delay > 10080) {
@@ -70,6 +75,7 @@ try {
     $stmt->execute(['csat_in_channel', $inCh]);
     $stmt->execute(['csat_reminder', $rem]);
     $stmt->execute(['csat_reminder_hours', (string)$remH]);
+    $stmt->execute(['csat_link_days', (string)$linkDays]);
     if ($rem === '1' && !$wasOn) {
         $stmt->execute(['csat_reminder_since', gmdate('Y-m-d H:i:s')]);
     }

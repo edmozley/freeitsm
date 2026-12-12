@@ -35,6 +35,7 @@ return [
     'powered_by' => 'Powered by FreeITSM',
     'err_missing' => 'Inserisci sia il nome utente sia la password',
     'err_invalid' => 'Nome utente o password non validi',
+    'err_local_off' => 'Qui l\'accesso con una password FreeITSM è disattivato. Usa il single sign-on.',
     'err_exception' => 'Errore di accesso: {message}',
     'err_throttled_hours_one' => 'Troppi tentativi non riusciti. Riprova tra 1 ora.',
     'err_throttled_hours_many' => 'Troppi tentativi non riusciti. Riprova tra {n} ore.',

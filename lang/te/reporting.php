@@ -163,6 +163,7 @@ return [
         'status_success' => 'విజయవంతం',
         'status_failed' => 'విఫలమైంది',
         'unknown' => 'తెలియదు',
+        'portal_tag' => 'పోర్టల్',
         'no_subject' => '(విషయం లేదు)',
         'new_ticket' => 'కొత్త టికెట్',
         'reply' => 'ప్రత్యుత్తరం',

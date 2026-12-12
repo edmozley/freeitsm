@@ -35,6 +35,7 @@ return [
     'powered_by' => 'Drive av FreeITSM',
     'err_missing' => 'Skriv inn både brukarnamn og passord',
     'err_invalid' => 'Ugyldig brukarnamn eller passord',
+    'err_local_off' => 'Innlogging med eit FreeITSM-passord er slått av her. Bruk einskild pålogging (SSO).',
     'err_exception' => 'Innloggingsfeil: {message}',
     'err_throttled_hours_one' => 'For mange mislykka forsøk. Prøv igjen om 1 time.',
     'err_throttled_hours_many' => 'For mange mislykka forsøk. Prøv igjen om {n} timar.',

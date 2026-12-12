@@ -3550,6 +3550,7 @@ CREATE TABLE IF NOT EXISTS `ticket_csat_responses` (
     -- GH #301: the optional one reminder, and the site address the link used (for a reminder sent by a background job)
     `reminder_sent_datetime` DATETIME NULL,
     `link_base`          VARCHAR(255) NULL,
+    `token_is_hash`      TINYINT(1) NOT NULL DEFAULT 0,   -- 1 = `token` is the link token's SHA-256 (includes/csat.php)
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_ticket_csat_token` (`token`),
     KEY `ix_ticket_csat_ticket_id` (`ticket_id`),
@@ -6309,7 +6310,11 @@ CREATE TABLE IF NOT EXISTS `apikeys` (
     -- used never opens the extension dashboard (it sits on every PC); see includes/extension_keys.php.
     `agent_used_datetime`     DATETIME NULL,
     `extension_used_datetime` DATETIME NULL,
+    -- The key's SHA-256; `apikey` then holds only its first 8 characters, to tell keys apart.
+    -- The full key is shown once, when it is made (includes/agent_keys.php).
+    `apikey_hash`             CHAR(64) NULL,
     PRIMARY KEY (`id`),
+    KEY `idx_apikeys_hash` (`apikey_hash`),
     CONSTRAINT `fk_apikeys_analyst` FOREIGN KEY (`analyst_id`) REFERENCES `analysts` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

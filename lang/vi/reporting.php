@@ -168,6 +168,7 @@ return [
         'status_success' => 'Thành công',
         'status_failed' => 'Thất bại',
         'unknown' => 'Không rõ',
+        'portal_tag' => 'Cổng',
         'no_subject' => '(Không có tiêu đề)',
         'new_ticket' => 'Phiếu mới',
         'reply' => 'Trả lời',

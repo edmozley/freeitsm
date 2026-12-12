@@ -181,6 +181,7 @@ return [
         'status_success' => 'Success',
         'status_failed'  => 'Failed',
         'unknown'        => 'Unknown',
+        'portal_tag'     => 'Portal',
         'no_subject'     => '(No Subject)',
         'new_ticket'     => 'New Ticket',
         'reply'          => 'Reply',

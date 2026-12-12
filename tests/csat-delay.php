@@ -160,8 +160,13 @@ try {
     $r = csatSendReminders($conn, 200, $spy);
     $tokenDue = (string)$conn->query("SELECT token FROM ticket_csat_responses WHERE id = $due")->fetchColumn();
     check('on, after 48 hours: exactly one reminder - for the unanswered emailed survey that just fell due', $r['sent'] === 1 && count($sent) === 1);
-    check('...with the "CSAT reminder" template and the SAME link (one rating whichever is clicked)',
-        ($sent[0][1] ?? '') === 'csat_reminder' && ($sent[0][2] ?? '') === 'https://desk.example.test/csat?token=' . urlencode($tokenDue));
+    // 6.6.0: links are stored as a hash (includes/csat.php), so a reminder sends a FRESH link and
+    // the first one stops - still one survey row, so still one rating. The row now holds the new
+    // link's hash.
+    parse_str((string)parse_url((string)($sent[0][2] ?? ''), PHP_URL_QUERY), $q);
+    [$tokCol] = csatTokenStored($conn, (string)($q['token'] ?? ''));
+    check('...with the "CSAT reminder" template and a fresh link to the same survey (the row holds its hash)',
+        ($sent[0][1] ?? '') === 'csat_reminder' && str_starts_with((string)($sent[0][2] ?? ''), 'https://desk.example.test/csat?token=') && ($q['token'] ?? '') !== '' && $tokCol === $tokenDue);
     check('not one too soon, a long-overdue one, an answered one, or one asked in a chat', count($sent) === 1);
     csatSendReminders($conn, 200, $spy);
     check('never a second reminder', count($sent) === 1);

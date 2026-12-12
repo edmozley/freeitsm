@@ -578,7 +578,9 @@ $translationNamespaces = ['common', 'software'];
             }
 
             tbody.innerHTML = allKeys.map(key => {
-                const masked = maskKey(key.apikey);
+                // A hashed key (includes/agent_keys.php) is only its first 8 characters here - the
+                // full key was shown once, when it was made, so there is nothing to copy.
+                const masked = key.hashed ? key.apikey + '\u2026' : maskKey(key.apikey);
                 const isActive = key.active == 1;
                 const statusClass = isActive ? 'status-active' : 'status-revoked';
                 const statusText = isActive ? window.t('software.settings.status_active') : window.t('software.settings.status_revoked');
@@ -594,12 +596,12 @@ $translationNamespaces = ['common', 'software'];
                     <td>
                         <span class="api-key-value">
                             <span class="api-key-masked">${escapeHtml(masked)}</span>
-                            <button class="copy-btn" onclick="copyKey(${jsArg(key.apikey)})" title="${window.t('software.settings.copy_full')}">
+                            ${key.hashed ? '' : `<button class="copy-btn" onclick="copyKey(${jsArg(key.apikey)})" title="${window.t('software.settings.copy_full')}">
                                 <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect>
                                     <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path>
                                 </svg>
-                            </button>
+                            </button>`}
                         </span>
                     </td>
                     <td>${label}</td>

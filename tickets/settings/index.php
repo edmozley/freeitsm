@@ -2519,7 +2519,14 @@ function renderOversizeFields(string $px, bool $withLimits): void
                         <label for="csatReminderHours"><?php echo htmlspecialchars(t('tickets.settings.csat_tab.reminder_hours')); ?></label>
                         <input type="number" id="csatReminderHours" min="1" max="336" step="1" style="max-width: 160px;">
                     </div>
-                    <small style="display: block; color: var(--text-muted, #666); margin-top: 4px; margin-left: 26px;"><?php echo t('tickets.settings.csat_tab.reminder_help'); ?></small>
+                    <small style="display: block; color: var(--text-muted, #666); margin-top: 4px; margin-left: 26px;"><?php echo t('tickets.settings.csat_tab.reminder_help_fresh'); ?></small>
+                </div>
+
+                <!-- Survey links stop working after a while (includes/csat.php csatLinkDays()) -->
+                <div class="form-group">
+                    <label for="csatLinkDays"><?php echo htmlspecialchars(t('tickets.settings.csat_tab.link_days')); ?></label>
+                    <input type="number" id="csatLinkDays" min="0" max="3650" step="1" style="max-width: 160px;">
+                    <small style="display: block; color: var(--text-muted, #666); margin-top: 4px;"><?php echo htmlspecialchars(t('tickets.settings.csat_tab.link_days_help')); ?></small>
                 </div>
 
                 <div class="form-group">
@@ -7679,6 +7686,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 document.getElementById('csatInChannel').checked = data.in_channel === '1';
                 document.getElementById('csatReminder').checked = data.reminder === '1';
                 document.getElementById('csatReminderHours').value = data.reminder_hours ?? 48;
+                document.getElementById('csatLinkDays').value = data.link_days ?? 30;
                 document.getElementById('csatReminderHoursWrap').hidden = data.reminder !== '1';
 
                 const scale = document.querySelector(`input[name="csatScale"][value="${data.scale || 'stars'}"]`);
@@ -7697,6 +7705,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 in_channel:     document.getElementById('csatInChannel').checked ? '1' : '0',
                 reminder:       document.getElementById('csatReminder').checked ? '1' : '0',
                 reminder_hours: parseInt(document.getElementById('csatReminderHours').value || '48', 10),
+                link_days: parseInt(document.getElementById('csatLinkDays').value || '0', 10),
                 scale:          document.querySelector('input[name="csatScale"]:checked')?.value || 'stars',
             };
             try {

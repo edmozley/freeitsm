@@ -29,6 +29,7 @@ require_once '../../config.php';
 require_once '../../includes/functions.php';
 require_once '../../includes/ldap.php';
 require_once '../../includes/users.php';   // userSignsInElsewhere()
+require_once '../../includes/portal_login_guard.php';   // lockout, IP ban, login history
 
 header('Content-Type: application/json');
 
@@ -55,6 +56,16 @@ $genericFailure = 'Invalid details or password';
 
 try {
     $conn = connectToDatabase();
+
+    // A banned address or a locked identifier is refused before any password is checked -
+    // the same rules as the analyst sign-in (includes/portal_login_guard.php).
+    if (($refusal = portalLoginRefusal($conn, $identifier)) !== null) {
+        portalLoginRefusedAttempt($conn);
+        portalLoginLog($conn, $identifier, false);
+        http_response_code(429);
+        echo json_encode(['success' => false, 'error' => $refusal]);
+        exit;
+    }
 
     // Look the account up by EITHER identifier. Both columns are nullable, so
     // each side is guarded against matching on emptiness — without that, a blank
@@ -146,9 +157,12 @@ try {
     }
 
     if (!$user || !$authOk) {
+        portalLoginFailed($conn, $identifier, (bool)$user);
+        portalLoginLog($conn, $identifier, false);
         echo json_encode(['success' => false, 'error' => $genericFailure]);
         exit;
     }
+    portalLoginSucceeded($conn, $identifier);
 
     // The name ladder ends at the username, then the id — a directory user may
     // have no address, and "Welcome, " followed by nothing is worse than a
@@ -177,6 +191,7 @@ try {
     }
 
     if ($user['totp_enabled']) {
+        portalLoginLog($conn, $identifier, true);   // the password was right; the code step has its own throttle
         $_SESSION['mfa_pending_ss_user_id'] = (int)$user['id'];
         $_SESSION['mfa_pending_ss_email']   = $user['email'];
         $_SESSION['mfa_pending_ss_name']    = $displayName;
@@ -189,6 +204,7 @@ try {
     $_SESSION['ss_user_id']    = (int)$user['id'];
     $_SESSION['ss_user_email'] = $user['email'];   // may be NULL — no mailbox
     $_SESSION['ss_user_name']  = $displayName;
+    portalLoginLog($conn, $identifier, true);
 
     echo json_encode(['success' => true]);
 

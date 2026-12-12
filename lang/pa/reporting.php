@@ -163,6 +163,7 @@ return [
         'status_success' => 'ਸਫਲ',
         'status_failed' => 'ਅਸਫਲ',
         'unknown' => 'ਅਣਜਾਣ',
+        'portal_tag' => 'ਪੋਰਟਲ',
         'no_subject' => '(ਕੋਈ ਵਿਸ਼ਾ ਨਹੀਂ)',
         'new_ticket' => 'ਨਵੀਂ ਟਿਕਟ',
         'reply' => 'ਜਵਾਬ',

@@ -168,6 +168,7 @@ return [
         'status_success' => 'வெற்றி',
         'status_failed' => 'தோல்வி',
         'unknown' => 'தெரியாதது',
+        'portal_tag' => 'போர்டல்',
         'no_subject' => '(பொருள் இல்லை)',
         'new_ticket' => 'புதிய டிக்கெட்',
         'reply' => 'பதில்',

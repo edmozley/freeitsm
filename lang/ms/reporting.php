@@ -168,6 +168,7 @@ return [
         'status_success' => 'Berjaya',
         'status_failed' => 'Gagal',
         'unknown' => 'Tidak diketahui',
+        'portal_tag' => 'Portal',
         'no_subject' => '(Tiada Subjek)',
         'new_ticket' => 'Tiket Baharu',
         'reply' => 'Balas',

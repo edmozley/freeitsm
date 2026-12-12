@@ -35,6 +35,7 @@ return [
     'powered_by' => 'Desenvolvido com FreeITSM',
     'err_missing' => 'Digite o nome de usuário e a senha',
     'err_invalid' => 'Usuário ou senha inválidos',
+    'err_local_off' => 'O login com senha do FreeITSM está desativado aqui. Use o login único (SSO).',
     'err_exception' => 'Erro de login: {message}',
     'err_throttled_hours_one' => 'Muitas tentativas malsucedidas. Tente novamente em 1 hora.',
     'err_throttled_hours_many' => 'Muitas tentativas malsucedidas. Tente novamente em {n} horas.',

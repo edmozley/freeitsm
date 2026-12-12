@@ -66,6 +66,48 @@ function csatGenerateToken(): string {
     return bin2hex(random_bytes(24)); // 48 hex chars — fits in VARCHAR(64)
 }
 
+/*
+ * Survey links are stored as the token's SHA-256 (ticket_csat_responses.token, with
+ * token_is_hash = 1): the link in the email is the only copy. Database Verification hashes
+ * older rows once; until it runs (no token_is_hash column) the plain token is stored and
+ * matched, so nothing breaks through an upgrade. A reminder sends a NEW link (the old one
+ * stops) because a hash cannot be turned back into a link - csatSendReminders().
+ * A link stops working csat_link_days after it was sent (default 30, 0 = never).
+ */
+
+/** Is token_is_hash there yet? Asked once per request. */
+function csatTokenHashReady(PDO $conn): bool {
+    static $ready = null;
+    if ($ready !== null) return $ready;
+    try { $conn->query('SELECT token_is_hash FROM ticket_csat_responses LIMIT 0'); return $ready = true; }
+    catch (Throwable $e) { return $ready = false; }
+}
+
+/** [value for the token column, token_is_hash] for a new raw token. */
+function csatTokenStored(PDO $conn, string $token): array {
+    return csatTokenHashReady($conn) ? [hash('sha256', $token), 1] : [$token, 0];
+}
+
+/** SQL condition (alias cr) and params that find the row for a link's token - hashed or older plain rows. */
+function csatTokenWhere(PDO $conn, string $token): array {
+    if (!csatTokenHashReady($conn)) return ['cr.token = ?', [$token]];
+    return ['((cr.token_is_hash = 1 AND cr.token = ?) OR (cr.token_is_hash = 0 AND cr.token = ?))', [hash('sha256', $token), $token]];
+}
+
+/**
+ * Database Verification, once: every plain token becomes its SHA-256 (MariaDB's SHA2() gives
+ * the same lowercase hex as PHP's hash('sha256')), so links already sent keep working.
+ * token_is_hash marks the done rows - safe to run again. Returns how many were hashed.
+ */
+function csatHashExistingTokens(PDO $conn): int {
+    return (int)$conn->exec("UPDATE ticket_csat_responses SET token = SHA2(token, 256), token_is_hash = 1 WHERE token_is_hash = 0");
+}
+
+/** Days a survey link works after it was sent; 0 = never stops. */
+function csatLinkDays(PDO $conn): int {
+    return max(0, min(3650, (int)csatGetSetting($conn, 'csat_link_days', '30')));
+}
+
 /**
  * Build the full public URL the user clicks. Uses the host the request came
  * in on so multi-domain installs (test.example.com vs example.com) work without
@@ -208,10 +250,14 @@ function csatSendInChannel(PDO $conn, int $ticketId, array $target, ?int $analys
     require_once __DIR__ . '/i18n.php';
 
     $channel = $target['channel'];
+    // In a chat the rating comes back as a message, not a link - the token is never sent, so
+    // only its hash is kept, like every other.
+    [$tokCol, $tokHashed] = csatTokenStored($conn, csatGenerateToken());
     $conn->prepare(
         "INSERT INTO ticket_csat_responses (ticket_id, token, sent_datetime, analyst_id, created_at, channel_id, channel_from)
          VALUES (?, ?, UTC_TIMESTAMP(), ?, UTC_TIMESTAMP(), ?, ?)"
-    )->execute([$ticketId, csatGenerateToken(), $analystId, (int)$channel['id'], $target['from']]);
+    )->execute([$ticketId, $tokCol, $analystId, (int)$channel['id'], $target['from']]);
+    if ($tokHashed) $conn->prepare('UPDATE ticket_csat_responses SET token_is_hash = 1 WHERE id = ?')->execute([(int)$conn->lastInsertId()]);
     $responseId = (int)$conn->lastInsertId();
 
     try {
@@ -375,12 +421,14 @@ function sendCsatSurvey(PDO $conn, int $ticketId, ?int $analystId, bool $force =
 
     // All checks passed — now we can durably create the row and dispatch the email
     $token = csatGenerateToken();
+    [$tokCol, $tokHashed] = csatTokenStored($conn, $token);
     $insert = $conn->prepare(
         "INSERT INTO ticket_csat_responses (ticket_id, token, sent_datetime, analyst_id, created_at)
          VALUES (?, ?, UTC_TIMESTAMP(), ?, UTC_TIMESTAMP())"
     );
-    $insert->execute([$ticketId, $token, $analystId]);
+    $insert->execute([$ticketId, $tokCol, $analystId]);
     $responseId = (int)$conn->lastInsertId();
+    if ($tokHashed) $conn->prepare('UPDATE ticket_csat_responses SET token_is_hash = 1 WHERE id = ?')->execute([$responseId]);
     // The site address this survey's link uses, so a reminder sent later from a
     // background job links to the same place (GH #301). Its own statement: the
     // column arrives with Database Verify, and a survey must still go without it.
@@ -493,7 +541,7 @@ function csatSendReminders(PDO $conn, int $limit = 200, ?callable $send = null):
     $since = csatGetSetting($conn, 'csat_reminder_since', '');
     $sinceSql = preg_match('/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $since) ? " AND r.sent_datetime + INTERVAL $hours HOUR >= '$since'" : '';
     $due = $conn->prepare(
-        "SELECT r.id, r.ticket_id, r.token, r.link_base
+        "SELECT r.id, r.ticket_id, r.link_base
            FROM ticket_csat_responses r
           WHERE r.rating IS NULL AND r.reminder_sent_datetime IS NULL AND r.channel_id IS NULL
             AND r.sent_datetime <= UTC_TIMESTAMP() - INTERVAL $hours HOUR
@@ -522,7 +570,12 @@ function csatSendReminders(PDO $conn, int $limit = 200, ?callable $send = null):
         if (!$t || $t['deleted_datetime'] !== null || (int)$t['is_closed'] !== 1) { $out['skipped']++; continue; }
         try {
             csatUseLinkBase($conn, $configured ? null : ($r['link_base'] ?? null));
-            $send((int)$r['ticket_id'], $event, csatBuildUrl((string)$r['token'], $conn));
+            // A NEW link: only the first one's hash is kept, so it cannot be sent again. The
+            // first link stops working; the survey is the same row, so nothing else changes.
+            $fresh = csatGenerateToken();
+            [$tokCol, $tokHashed] = csatTokenStored($conn, $fresh);
+            $conn->prepare('UPDATE ticket_csat_responses SET token = ?' . ($tokHashed ? ', token_is_hash = 1' : '') . ' WHERE id = ?')->execute([$tokCol, (int)$r['id']]);
+            $send((int)$r['ticket_id'], $event, csatBuildUrl($fresh, $conn));
             publicBaseUrlForget();
             $out['sent']++;
         } catch (Throwable $e) {

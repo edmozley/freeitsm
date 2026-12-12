@@ -35,6 +35,7 @@ return [
     'powered_by' => 'Powered by FreeITSM',
     'err_missing' => 'કૃપા કરીને યુઝરનેમ અને પાસવર્ડ બંને દાખલ કરો',
     'err_invalid' => 'અમાન્ય યુઝરનેમ અથવા પાસવર્ડ',
+    'err_local_off' => 'અહીં FreeITSM પાસવર્ડથી સાઇન ઇન બંધ છે. કૃપા કરીને સિંગલ સાઇન-ઓનનો ઉપયોગ કરો.',
     'err_exception' => 'લોગિન ભૂલ: {message}',
     'err_throttled_hours_one' => 'ઘણા બધા નિષ્ફળ પ્રયાસો. 1 કલાકમાં ફરી પ્રયાસ કરો.',
     'err_throttled_hours_many' => 'ઘણા બધા નિષ્ફળ પ્રયાસો. {n} કલાકમાં ફરી પ્રયાસ કરો.',

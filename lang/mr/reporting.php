@@ -168,6 +168,7 @@ return [
         'status_success' => 'यशस्वी',
         'status_failed' => 'अयशस्वी',
         'unknown' => 'अज्ञात',
+        'portal_tag' => 'पोर्टल',
         'no_subject' => '(विषय नाही)',
         'new_ticket' => 'नवीन तिकीट',
         'reply' => 'उत्तर',

@@ -384,6 +384,7 @@ return [
     ['software_licence_assignments', 'ix_sla_user', 'key', '(`user_id`)'],
     ['software_licence_assignments', 'ix_sla_asset', 'key', '(`asset_id`)'],
     ['software_inventory_log', 'ix_sil_host_id', 'key', '(`host_id`)'],
+    ['apikeys', 'idx_apikeys_hash', 'key', '(`apikey_hash`)'],
     ['api_rate_limits', 'uq_apikey_window', 'unique', '(`apikey_id`,`window_start`)'],
     ['oauth_clients', 'uq_oauth_client_hash', 'unique', '(`client_id_hash`)'],
     ['oauth_codes', 'uq_oauth_code_hash', 'unique', '(`code_hash`)'],

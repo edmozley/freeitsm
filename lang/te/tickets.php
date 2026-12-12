@@ -1,4 +1,14 @@
 <?php
+/**
+ * FreeITSM — tickets strings (te).
+ *
+ * Keys mirror lang/en/tickets.php exactly. A key absent here falls back to
+ * English at runtime, so this file may be incomplete without breaking
+ * anything. Check coverage with: php scripts/i18n_audit.php te
+ *
+ * ⚠️ Placeholders like {name} and %d are substituted at runtime — printf
+ * tokens substitute BY POSITION, so their order must match English.
+ */
 
 return [
     'ai' => [
@@ -48,6 +58,9 @@ return [
         'settings' => 'సెట్టింగ్‌లు',
         'help' => 'సహాయం',
     ],
+    'triage' => [
+        'col_action' => '',
+    ],
     'folders' => [
         'title' => 'ఫోల్డర్‌లు',
         'group_label' => 'ఫోల్డర్‌లను సమూహపరచు',
@@ -64,11 +77,20 @@ return [
     'reading_pane' => [
         'select_ticket' => 'వివరాలను చూడటానికి టికెట్‌ను ఎంచుకోండి',
     ],
+    'note_visibility' => [
+        'internal' => 'అంతర్గత',
+        'internal_title' => 'దీన్ని సహోద్యోగులు మాత్రమే చూడగలరు. సెల్ఫ్-సర్వీస్ పోర్టల్‌లో చూపబడదు.',
+        'shared' => 'అభ్యర్థికి కనిపిస్తుంది',
+        'shared_title' => 'అభ్యర్థి దీన్ని సెల్ఫ్-సర్వీస్ పోర్టల్‌లో చదవగలరు.',
+    ],
     'note_modal' => [
         'title' => 'గమనిక జోడించండి',
         'note_label' => 'గమనిక',
         'placeholder' => 'ఇక్కడ మీ గమనికను నమోదు చేయండి…',
         'save_btn' => 'గమనికను సేవ్ చేయండి',
+    ],
+    'change_requester' => [
+        'no_merge_not_found' => '',
     ],
     'reply_modal' => [
         'to' => 'కు',
@@ -344,9 +366,9 @@ return [
                 'event_trigger' => 'ఈవెంట్ ట్రిగ్గర్',
                 'event_select' => 'ఈవెంట్‌ను ఎంచుకోండి…',
                 'event_new_ticket' => 'ఇమెయిల్ నుండి కొత్త టికెట్',
+                'event_note_shared' => 'అభ్యర్థితో గమనిక భాగస్వామ్యం చేయబడింది',
                 'event_assigned' => 'టికెట్ కేటాయించబడింది',
                 'event_closed' => 'టికెట్ మూసివేయబడింది',
-                'event_note_shared' => 'అభ్యర్థితో గమనిక భాగస్వామ్యం చేయబడింది',
                 'subject' => 'విషయం',
                 'subject_placeholder' => 'ఉదా. మీ అభ్యర్థన అందుకోబడింది',
                 'subject_help' => 'ప్రత్యుత్తర థ్రెడింగ్ కోసం [SDREF:...] స్వయంచాలకంగా జోడించబడుతుంది.',
@@ -366,6 +388,11 @@ return [
                 'display_order' => 'ప్రదర్శన క్రమం',
                 'active' => 'క్రియాశీలం',
             ],
+        ],
+        'csat_tab' => [
+            'link_days' => 'సర్వే లింక్‌లు ఇంత కాలం తర్వాత పనిచేయడం ఆగిపోతాయి (రోజులు)',
+            'link_days_help' => 'సర్వే పంపిన సమయం నుండి లెక్కించబడుతుంది. 0 = అవి ఎప్పటికీ ఆగవు. డిఫాల్ట్ 30.',
+            'reminder_help_fresh' => 'గరిష్టంగా ఒక రిమైండర్, ఇమెయిల్ ద్వారా, కొత్త లింక్‌తో - మొదటి లింక్ పనిచేయడం ఆగిపోతుంది, కాబట్టి ఒకే ఒక రేటింగ్ ఉంచబడుతుంది. ఇమెయిల్ ద్వారా పంపిన సర్వేలకు మాత్రమే రిమైండర్ వెళ్తుంది, అవి మూసివేసినప్పుడు వెళ్లినా లేదా <strong>Feedback</strong> బటన్ నుండి వెళ్లినా. రిమైండర్ సమయానికి టికెట్ మళ్లీ తెరిచి ఉన్నా లేదా ట్రాష్‌లో ఉన్నా పంపబడదు. మీ వద్ద <strong>CSAT reminder</strong> ఇమెయిల్ టెంప్లేట్ ఉంటే అది ఉపయోగించబడుతుంది, లేకపోతే సర్వే టెంప్లేట్ మళ్లీ ఉపయోగించబడుతుంది. <em>Delayed satisfaction surveys and reminders</em> బ్యాక్‌గ్రౌండ్ జాబ్ ద్వారా పంపబడుతుంది. దీన్ని ఆన్ చేయడం పాత సర్వేల గురించి గుర్తు చేయదు: ఇప్పటి నుండి రిమైండర్ సమయం వచ్చే వాటి గురించి మాత్రమే.',
         ],
     ],
     'rota' => [
@@ -433,11 +460,5 @@ return [
             'department' => 'విభాగం:',
             'owner' => 'యజమాని:',
         ],
-    ],
-    'note_visibility' => [
-        'internal' => 'అంతర్గత',
-        'internal_title' => 'దీన్ని సహోద్యోగులు మాత్రమే చూడగలరు. సెల్ఫ్-సర్వీస్ పోర్టల్‌లో చూపబడదు.',
-        'shared' => 'అభ్యర్థికి కనిపిస్తుంది',
-        'shared_title' => 'అభ్యర్థి దీన్ని సెల్ఫ్-సర్వీస్ పోర్టల్‌లో చదవగలరు.',
     ],
 ];

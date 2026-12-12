@@ -168,6 +168,7 @@ return [
         'status_success' => 'Vellukka',
         'status_failed' => 'Mislukka',
         'unknown' => 'Ukjend',
+        'portal_tag' => 'Portal',
         'no_subject' => '(Utan emne)',
         'new_ticket' => 'Ny sak',
         'reply' => 'Svar',

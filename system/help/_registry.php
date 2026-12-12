@@ -172,9 +172,22 @@ function getHelpTopics() {
             ],
             'terms' => 'logo brand company name system name service desk page title browser tab bookmark letterhead export pdf watermark login screen background image portal home wallpaper sign-in files desktop corner welcome heading headline what would you like to do',
         ],
+        // Security overview (6.6.0): every way in from outside, read only.
+        'security-overview' => [
+            'hero' => 'Security overview',
+            'sub'  => 'Every way someone outside can reach this FreeITSM - signing in, the portal, apps and keys, links that work without signing in, and services that call in - on one page, with what protects each one and where its activity is recorded. Nothing on the page changes a setting.',
+            'sections' => [
+                ['id' => 'overview', 'label' => 'Overview'],
+                ['id' => 'reading',  'label' => 'Reading a row'],
+                ['id' => 'amber',    'label' => 'Worth a second look'],
+                ['id' => 'bans',     'label' => 'Banned right now'],
+                ['id' => 'logs',     'label' => 'Where activity is logged'],
+            ],
+            'terms' => 'security overview attack surface ways in entry points exposure external public audit review hardening mfa lockout ip ban api keys mcp oauth portal login survey links calendar feeds webhooks web chat agents',
+        ],
         'security' => [
             'hero' => 'Security',
-            'sub'  => 'Harden local sign-in with trusted-device, password-expiry, account-lockout and IP-ban controls. These settings only affect local password accounts — people who sign in through an identity provider are governed by that provider instead.',
+            'sub'  => 'Harden local sign-in with trusted-device, password-expiry, account-lockout and IP-ban controls - for analysts and the self-service portal. These settings only affect FreeITSM passwords — people who sign in through an identity provider are governed by that provider instead.',
             'sections' => [
                 ['id' => 'overview', 'label' => 'Overview'],
                 ['id' => 'selfreg',  'label' => 'Portal sign-up'],   // 5.12.0

@@ -109,3 +109,9 @@ jobs:
       # checks script-library/ is denied to direct web requests. Files only.
       - name: API script library is honest
         run: php tests/api-script-library.php
+
+      # System -> Security overview lists every way in: every endpoint let past the
+      # module check (tests/module-access-coverage.php) belongs to a door on it, or is
+      # signed-in only - a new public endpoint cannot ship unlisted. Files only.
+      - name: Security overview lists every way in
+        run: php tests/security-overview-coverage.php

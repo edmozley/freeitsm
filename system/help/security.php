@@ -129,7 +129,7 @@ require __DIR__ . '/_top.php';
     <div class="help-section-header"><?php echo helpSectionNum('lockout'); ?>
         <div>
             <h3>Account lockout</h3>
-            <p>Lock a single account after repeated failed sign-ins, then release it automatically after a cooling-off period. This blunts password-guessing against one person.</p>
+            <p>Lock a single account after repeated failed sign-ins, then release it automatically after a cooling-off period. This blunts password-guessing against one person. It applies to the analyst sign-in and the self-service portal's sign-in alike (each counts its own accounts); on the portal an address nobody has is locked the same way, so the lock gives away nothing about which accounts exist.</p>
         </div>
     </div>
     <div class="help-table"><table>
@@ -146,15 +146,15 @@ require __DIR__ . '/_top.php';
     <div class="help-section-header"><?php echo helpSectionNum('ipban'); ?>
         <div>
             <h3>IP ban</h3>
-            <p>Account lockout protects one account; an IP ban protects against an attacker who spreads attempts across <em>many</em> accounts from the same address. Once an IP looks abusive, it is blocked outright.</p>
+            <p>Account lockout protects one account; an IP ban protects against an attacker who tries account after account from the same address. An address that keeps trying accounts that do not exist, or locked ones, is banned for 24 hours. The analyst sign-in and the portal sign-in each keep their own count, so a ban on one does not stop that address reaching the other. Addresses banned right now are listed on <a href="security-overview.php#bans">System &rarr; Security overview</a>.</p>
         </div>
     </div>
     <div class="help-table"><table>
         <tr><th>Setting</th><th>What it does</th></tr>
-        <tr><td><strong>First-ban threshold</strong></td><td>The total failed attempts from one IP address that triggers a ban. Range 0&ndash;20. Set to <code>0</code> to disable IP banning.</td></tr>
-        <tr><td><strong>Minimum accounts targeted</strong></td><td>How many distinct accounts the IP must have attempted before the ban applies. Range 1&ndash;10. This stops one person fat-fingering their own password from banning the whole office's shared address.</td></tr>
+        <tr><td><strong>First ban threshold</strong></td><td>How many attempts at unknown or locked accounts from one address trigger its first ban. Range 0&ndash;20. Set to <code>0</code> to disable IP banning.</td></tr>
+        <tr><td><strong>Minimum threshold</strong></td><td>After each ban the threshold drops by one, so a repeat offender is banned sooner - but never below this number.</td></tr>
     </table></div>
-    <div class="help-note"><strong>How they work together:</strong> with a first-ban threshold of <code>5</code> and a minimum of <code>2</code>, an IP is banned once it has racked up 5 failed attempts <em>across at least 2 different accounts</em> — the signature of credential spraying rather than a single forgetful user.</div>
+    <div class="help-note"><strong>How they work together:</strong> with a first ban threshold of <code>5</code> and a minimum of <code>2</code>, the first ban comes after 5 attempts, the second after 4, then 3, then 2 - and every ban after that at 2. A wrong password for a real, unlocked account is not counted here: that is what account lockout is for.</div>
     <div class="help-note warn"><strong>Mind shared addresses.</strong> A whole office often shares one outbound IP. Keep the minimum-accounts value at 2 or more so normal mistakes from behind a single NAT don't ban everyone at once.</div>
     <div class="help-note ok"><strong>Done.</strong> Set what you need, leave the rest at <code>0</code>, and press <strong>Save</strong> — changes take effect immediately for new sign-in attempts.</div>
 </div>

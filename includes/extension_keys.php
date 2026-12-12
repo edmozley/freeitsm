@@ -20,6 +20,7 @@
  * Every check runs on every request: a deactivated analyst, one without Watchtower, one no
  * longer allowed, a revoked key - each stops at the next poll.
  */
+require_once __DIR__ . '/agent_keys.php';   // agentKeyWhere() - Software keys are stored hashed
 
 const EXT_KEY_PREFIX = 'fext_';
 const EXT_POLICY_SETTING = 'extension_connect_policy';
@@ -169,7 +170,7 @@ function extLegacyInUse(PDO $conn): array
 function extStampAgentUse(PDO $conn, string $key): void
 {
     try {
-        $conn->prepare('UPDATE apikeys SET agent_used_datetime = UTC_TIMESTAMP() WHERE apikey = ? AND active = 1')->execute([$key]);
+        $conn->prepare('UPDATE apikeys SET agent_used_datetime = UTC_TIMESTAMP() WHERE ' . agentKeyWhere($conn) . ' AND active = 1')->execute(agentKeyParams($conn, $key));
     } catch (Throwable) { /* never break inventory */ }
 }
 
@@ -207,8 +208,8 @@ function extAuthenticate(PDO $conn, string $key): array
 
     // An old Software key.
     $ready = extKeysReady($conn);
-    $st = $conn->prepare('SELECT id, analyst_id' . ($ready ? ', agent_used_datetime' : '') . ' FROM apikeys WHERE apikey = ? AND active = 1');
-    $st->execute([$key]);
+    $st = $conn->prepare('SELECT id, analyst_id' . ($ready ? ', agent_used_datetime' : '') . ' FROM apikeys WHERE ' . agentKeyWhere($conn) . ' AND active = 1');
+    $st->execute(agentKeyParams($conn, $key));
     $row = $st->fetch(PDO::FETCH_ASSOC);
     if (!$row) return $refuse('Invalid authorization key');
     // 🔴 The key must belong to an analyst who may use Watchtower NOW (October 2026): an

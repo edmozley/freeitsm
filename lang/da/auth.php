@@ -35,6 +35,7 @@ return [
     'powered_by' => 'Drevet af FreeITSM',
     'err_missing' => 'Indtast både brugernavn og adgangskode',
     'err_invalid' => 'Forkert brugernavn eller adgangskode',
+    'err_local_off' => 'Login med en FreeITSM-adgangskode er slået fra her. Brug venligst single sign-on.',
     'err_exception' => 'Loginfejl: {message}',
     'err_throttled_hours_one' => 'For mange mislykkede forsøg. Prøv igen om 1 time.',
     'err_throttled_hours_many' => 'For mange mislykkede forsøg. Prøv igen om {n} timer.',

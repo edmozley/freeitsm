@@ -35,6 +35,7 @@ return [
     'powered_by' => 'Con tecnología de FreeITSM',
     'err_missing' => 'Introduzca su nombre de usuario y su contraseña',
     'err_invalid' => 'Nombre de usuario o contraseña incorrectos',
+    'err_local_off' => 'El inicio de sesión con una contraseña de FreeITSM está desactivado aquí. Utilice el inicio de sesión único.',
     'err_exception' => 'Error de inicio de sesión: {message}',
     'err_throttled_hours_one' => 'Demasiados intentos fallidos. Vuelva a intentarlo en 1 hora.',
     'err_throttled_hours_many' => 'Demasiados intentos fallidos. Vuelva a intentarlo en {n} horas.',

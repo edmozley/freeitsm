@@ -1,4 +1,14 @@
 <?php
+/**
+ * FreeITSM — tickets strings (pa).
+ *
+ * Keys mirror lang/en/tickets.php exactly. A key absent here falls back to
+ * English at runtime, so this file may be incomplete without breaking
+ * anything. Check coverage with: php scripts/i18n_audit.php pa
+ *
+ * ⚠️ Placeholders like {name} and %d are substituted at runtime — printf
+ * tokens substitute BY POSITION, so their order must match English.
+ */
 
 return [
     'ai' => [
@@ -48,6 +58,9 @@ return [
         'settings' => 'ਸੈਟਿੰਗਾਂ',
         'help' => 'ਮਦਦ',
     ],
+    'triage' => [
+        'col_action' => '',
+    ],
     'folders' => [
         'title' => 'ਫੋਲਡਰ',
         'group_label' => 'ਫੋਲਡਰ ਸਮੂਹ ਕਰੋ',
@@ -64,11 +77,20 @@ return [
     'reading_pane' => [
         'select_ticket' => 'ਵੇਰਵੇ ਵੇਖਣ ਲਈ ਟਿਕਟ ਚੁਣੋ',
     ],
+    'note_visibility' => [
+        'internal' => 'ਅੰਦਰੂਨੀ',
+        'internal_title' => 'ਇਹ ਸਿਰਫ਼ ਸਹਿਕਰਮੀ ਦੇਖ ਸਕਦੇ ਹਨ। ਇਹ ਸੈਲਫ਼-ਸਰਵਿਸ ਪੋਰਟਲ ਵਿੱਚ ਨਹੀਂ ਦਿਖਾਇਆ ਜਾਂਦਾ।',
+        'shared' => 'ਬੇਨਤੀਕਰਤਾ ਨੂੰ ਦਿਖੇਗਾ',
+        'shared_title' => 'ਬੇਨਤੀਕਰਤਾ ਇਸਨੂੰ ਸੈਲਫ਼-ਸਰਵਿਸ ਪੋਰਟਲ ਵਿੱਚ ਪੜ੍ਹ ਸਕਦਾ ਹੈ।',
+    ],
     'note_modal' => [
         'title' => 'ਨੋਟ ਜੋੜੋ',
         'note_label' => 'ਨੋਟ',
         'placeholder' => 'ਆਪਣਾ ਨੋਟ ਇੱਥੇ ਲਿਖੋ…',
         'save_btn' => 'ਨੋਟ ਸੰਭਾਲੋ',
+    ],
+    'change_requester' => [
+        'no_merge_not_found' => '',
     ],
     'reply_modal' => [
         'to' => 'ਨੂੰ',
@@ -344,9 +366,9 @@ return [
                 'event_trigger' => 'ਘਟਨਾ ਟਰਿੱਗਰ',
                 'event_select' => 'ਘਟਨਾ ਚੁਣੋ…',
                 'event_new_ticket' => 'ਈਮੇਲ ਤੋਂ ਨਵੀਂ ਟਿਕਟ',
+                'event_note_shared' => 'ਬੇਨਤੀਕਰਤਾ ਨਾਲ ਨੋਟ ਸਾਂਝਾ ਕੀਤਾ',
                 'event_assigned' => 'ਟਿਕਟ ਨਿਰਧਾਰਤ',
                 'event_closed' => 'ਟਿਕਟ ਬੰਦ',
-                'event_note_shared' => 'ਬੇਨਤੀਕਰਤਾ ਨਾਲ ਨੋਟ ਸਾਂਝਾ ਕੀਤਾ',
                 'subject' => 'ਵਿਸ਼ਾ',
                 'subject_placeholder' => 'ਜਿਵੇਂ ਤੁਹਾਡੀ ਬੇਨਤੀ ਪ੍ਰਾਪਤ ਹੋਈ ਹੈ',
                 'subject_help' => 'ਜਵਾਬ ਥਰੈਡਿੰਗ ਲਈ [SDREF:...] ਆਪਣੇ ਆਪ ਜੋੜਿਆ ਜਾਂਦਾ ਹੈ।',
@@ -366,6 +388,11 @@ return [
                 'display_order' => 'ਪ੍ਰਦਰਸ਼ਨ ਕ੍ਰਮ',
                 'active' => 'ਸਰਗਰਮ',
             ],
+        ],
+        'csat_tab' => [
+            'link_days' => 'ਸਰਵੇਖਣ ਲਿੰਕ ਇੰਨੇ ਸਮੇਂ ਬਾਅਦ ਕੰਮ ਕਰਨਾ ਬੰਦ ਕਰ ਦਿੰਦੇ ਹਨ (ਦਿਨ)',
+            'link_days_help' => 'ਸਰਵੇਖਣ ਭੇਜੇ ਜਾਣ ਦੇ ਸਮੇਂ ਤੋਂ ਗਿਣਿਆ ਜਾਂਦਾ ਹੈ। 0 = ਉਹ ਕਦੇ ਬੰਦ ਨਹੀਂ ਹੁੰਦੇ। ਡਿਫ਼ੌਲਟ 30।',
+            'reminder_help_fresh' => 'ਵੱਧ ਤੋਂ ਵੱਧ ਇੱਕ ਯਾਦ-ਦਹਾਨੀ, ਈਮੇਲ ਰਾਹੀਂ, ਨਵੇਂ ਲਿੰਕ ਨਾਲ - ਪਹਿਲਾ ਲਿੰਕ ਕੰਮ ਕਰਨਾ ਬੰਦ ਕਰ ਦਿੰਦਾ ਹੈ, ਇਸ ਲਈ ਸਿਰਫ਼ ਇੱਕ ਰੇਟਿੰਗ ਰੱਖੀ ਜਾਂਦੀ ਹੈ। ਸਿਰਫ਼ ਈਮੇਲ ਰਾਹੀਂ ਭੇਜੇ ਸਰਵੇਖਣਾਂ ਲਈ ਯਾਦ-ਦਹਾਨੀ ਜਾਂਦੀ ਹੈ, ਭਾਵੇਂ ਉਹ ਬੰਦ ਕਰਨ ਵੇਲੇ ਗਏ ਹੋਣ ਜਾਂ <strong>Feedback</strong> ਬਟਨ ਤੋਂ। ਜੇ ਯਾਦ-ਦਹਾਨੀ ਦੇ ਸਮੇਂ ਟਿਕਟ ਦੁਬਾਰਾ ਖੁੱਲ੍ਹੀ ਹੋਵੇ ਜਾਂ ਰੱਦੀ ਵਿੱਚ ਹੋਵੇ ਤਾਂ ਨਹੀਂ ਭੇਜੀ ਜਾਂਦੀ। ਜੇ ਤੁਹਾਡੇ ਕੋਲ <strong>CSAT reminder</strong> ਈਮੇਲ ਟੈਂਪਲੇਟ ਹੈ ਤਾਂ ਉਹ ਵਰਤਿਆ ਜਾਂਦਾ ਹੈ, ਨਹੀਂ ਤਾਂ ਸਰਵੇਖਣ ਟੈਂਪਲੇਟ ਦੁਬਾਰਾ। <em>Delayed satisfaction surveys and reminders</em> ਬੈਕਗ੍ਰਾਊਂਡ ਜੌਬ ਰਾਹੀਂ ਭੇਜੀ ਜਾਂਦੀ ਹੈ। ਇਸ ਨੂੰ ਚਾਲੂ ਕਰਨ ਨਾਲ ਪੁਰਾਣੇ ਸਰਵੇਖਣਾਂ ਬਾਰੇ ਯਾਦ ਨਹੀਂ ਕਰਵਾਇਆ ਜਾਂਦਾ: ਸਿਰਫ਼ ਉਨ੍ਹਾਂ ਬਾਰੇ ਜਿਨ੍ਹਾਂ ਦੀ ਯਾਦ-ਦਹਾਨੀ ਹੁਣ ਤੋਂ ਬਾਅਦ ਬਣਦੀ ਹੈ।',
         ],
     ],
     'rota' => [
@@ -433,11 +460,5 @@ return [
             'department' => 'ਵਿਭਾਗ:',
             'owner' => 'ਮਾਲਕ:',
         ],
-    ],
-    'note_visibility' => [
-        'internal' => 'ਅੰਦਰੂਨੀ',
-        'internal_title' => 'ਇਹ ਸਿਰਫ਼ ਸਹਿਕਰਮੀ ਦੇਖ ਸਕਦੇ ਹਨ। ਇਹ ਸੈਲਫ਼-ਸਰਵਿਸ ਪੋਰਟਲ ਵਿੱਚ ਨਹੀਂ ਦਿਖਾਇਆ ਜਾਂਦਾ।',
-        'shared' => 'ਬੇਨਤੀਕਰਤਾ ਨੂੰ ਦਿਖੇਗਾ',
-        'shared_title' => 'ਬੇਨਤੀਕਰਤਾ ਇਸਨੂੰ ਸੈਲਫ਼-ਸਰਵਿਸ ਪੋਰਟਲ ਵਿੱਚ ਪੜ੍ਹ ਸਕਦਾ ਹੈ।',
     ],
 ];

@@ -168,6 +168,7 @@ return [
         'status_success' => 'Correcto',
         'status_failed' => 'Fallido',
         'unknown' => 'Desconocido',
+        'portal_tag' => 'Portal',
         'no_subject' => '(Sin asunto)',
         'new_ticket' => 'Nuevo ticket',
         'reply' => 'Respuesta',

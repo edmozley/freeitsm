@@ -37,6 +37,7 @@ return [
     'powered_by' => 'Powered by FreeITSM',
     'err_missing' => '사용자 이름과 비밀번호를 모두 입력하십시오',
     'err_invalid' => '사용자 이름 또는 비밀번호가 올바르지 않습니다',
+    'err_local_off' => '이곳에서는 FreeITSM 비밀번호로 로그인하는 기능이 꺼져 있습니다. 싱글 사인온(SSO)을 사용하세요.',
     'err_exception' => '로그인 오류: {message}',
     'err_throttled_hours_one' => '실패한 시도가 너무 많습니다. 1시간 후에 다시 시도하십시오.',
     'err_throttled_hours_many' => '실패한 시도가 너무 많습니다. {n}시간 후에 다시 시도하십시오.',

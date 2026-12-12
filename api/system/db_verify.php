@@ -3961,6 +3961,31 @@ try {
         } catch (Exception $e) {}
     }
 
+    // Satisfaction survey links hashed once (includes/csat.php): the link in the email is the
+    // only copy from then on. token_is_hash marks the done rows, so this is safe to run again.
+    if ($tableExists('ticket_csat_responses')) {
+        try {
+            require_once __DIR__ . '/../../includes/csat.php';
+            $hashed = csatHashExistingTokens($conn);
+            if ($hashed) {
+                $results[] = ['table' => 'ticket_csat_responses', 'status' => 'migrated', 'details' => ["Stored $hashed satisfaction survey link(s) as a hash - links already sent keep working"]];
+            }
+        } catch (Exception $e) {}
+    }
+
+    // Inventory agent keys hashed once (includes/agent_keys.php): the SHA-256 into apikey_hash, and
+    // apikey cut to its first 8 characters. MariaDB's SHA2() gives the same lowercase hex as PHP's
+    // hash('sha256'). Only keys longer than 8 characters and not yet hashed - safe to run again.
+    if ($tableExists('apikeys')) {
+        try {
+            require_once __DIR__ . '/../../includes/agent_keys.php';
+            $hashed = agentKeysHashExisting($conn);
+            if ($hashed) {
+                $results[] = ['table' => 'apikeys', 'status' => 'migrated', 'details' => ["Stored $hashed inventory agent key(s) as a hash - they keep working; the full key can no longer be shown"]];
+            }
+        } catch (Exception $e) {}
+    }
+
     // The sign-in's IP ban, carried into rate_guard once (see $rateGuardWasMissing).
     if ($rateGuardWasMissing && $tableExists('rate_guard') && $tableExists('ip_login_bans')) {
         try {

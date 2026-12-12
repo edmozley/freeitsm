@@ -35,6 +35,7 @@ return [
     'powered_by' => 'Powered by FreeITSM',
     'err_missing' => 'Bitte geben Sie Benutzername und Passwort ein',
     'err_invalid' => 'Benutzername oder Passwort falsch',
+    'err_local_off' => 'Die Anmeldung mit einem FreeITSM-Passwort ist hier ausgeschaltet. Bitte verwenden Sie Single Sign-On.',
     'err_exception' => 'Anmeldefehler: {message}',
     'err_throttled_hours_one' => 'Zu viele fehlgeschlagene Versuche. Versuchen Sie es in 1 Stunde erneut.',
     'err_throttled_hours_many' => 'Zu viele fehlgeschlagene Versuche. Versuchen Sie es in {n} Stunden erneut.',

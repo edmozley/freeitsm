@@ -34,13 +34,26 @@ csrfRequireWriteMethod();
     $conn = new PDO($dsn, DB_USERNAME, DB_PASSWORD, dbConnectionOptions());   // UTC session — includes/db.php
     $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 
+    // Always show the same message whether the account exists or not (prevent enumeration)
+    $genericMessage = 'If an account with that username or email exists, a password reset link has been sent.';
+
+    // The same limits as the portal's reset (includes/portal_registration.php): per address
+    // (a sweep) and per account (someone else's inbox being filled). Over a limit, the usual
+    // message and nothing sent - it reveals nothing and sends nothing.
+    require_once __DIR__ . '/../../includes/rate_guard.php';
+    $ip = substr((string)($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);
+    $who = mb_strtolower($identifier);
+    if (rateGuardBlockedMinutes($conn, 'analyst_reset_ip', $ip) > 0 || rateGuardBlockedMinutes($conn, 'analyst_reset_account', $who) > 0) {
+        echo json_encode(['success' => true, 'message' => $genericMessage]);
+        exit;
+    }
+    if ($ip !== '') rateGuardHit($conn, 'analyst_reset_ip', $ip, 10, 60, 60);
+    rateGuardHit($conn, 'analyst_reset_account', $who, 3, 60, 60);
+
     // Look up analyst by username or email
     $stmt = $conn->prepare("SELECT id, username, email, full_name FROM analysts WHERE (username = ? OR email = ?) AND is_active = 1");
     $stmt->execute([$identifier, $identifier]);
     $analyst = $stmt->fetch(PDO::FETCH_ASSOC);
-
-    // Always show the same message whether the account exists or not (prevent enumeration)
-    $genericMessage = 'If an account with that username or email exists, a password reset link has been sent.';
 
     if (!$analyst || empty($analyst['email'])) {
         echo json_encode(['success' => true, 'message' => $genericMessage]);

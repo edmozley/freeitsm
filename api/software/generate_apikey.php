@@ -30,9 +30,16 @@ try {
     // Generate a secure random 40-character hex key
     $apikey = bin2hex(random_bytes(20));
 
-    $sql = "INSERT INTO apikeys (apikey, analyst_id, label) VALUES (?, ?, ?)";
-    $stmt = $conn->prepare($sql);
-    $stmt->execute([$apikey, $_SESSION['analyst_id'], $label]);
+    // Stored as a hash, with the first 8 characters kept to tell keys apart (includes/agent_keys.php).
+    // The full key goes back in this response once - it cannot be shown again.
+    require_once __DIR__ . '/../../includes/agent_keys.php';
+    if (agentKeyHashReady($conn)) {
+        $stmt = $conn->prepare("INSERT INTO apikeys (apikey, apikey_hash, analyst_id, label) VALUES (?, ?, ?, ?)");
+        $stmt->execute([substr($apikey, 0, 8), hash('sha256', $apikey), $_SESSION['analyst_id'], $label]);
+    } else {
+        $stmt = $conn->prepare("INSERT INTO apikeys (apikey, analyst_id, label) VALUES (?, ?, ?)");
+        $stmt->execute([$apikey, $_SESSION['analyst_id'], $label]);
+    }
     $newId = $conn->lastInsertId();
 
     echo json_encode([

@@ -35,6 +35,7 @@ return [
     'powered_by' => 'Didukung oleh FreeITSM',
     'err_missing' => 'Silakan masukkan nama pengguna dan kata sandi',
     'err_invalid' => 'Nama pengguna atau kata sandi tidak valid',
+    'err_local_off' => 'Masuk dengan kata sandi FreeITSM dinonaktifkan di sini. Silakan gunakan single sign-on.',
     'err_exception' => 'Kesalahan login: {message}',
     'err_throttled_hours_one' => 'Terlalu banyak percobaan gagal. Coba lagi dalam 1 jam.',
     'err_throttled_hours_many' => 'Terlalu banyak percobaan gagal. Coba lagi dalam {n} jam.',

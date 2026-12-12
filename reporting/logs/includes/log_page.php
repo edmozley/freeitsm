@@ -180,6 +180,10 @@ $translationNamespaces = ['common', 'reporting'];
             font-size: var(--font-size-md, 13px);
         }
 
+        /* A portal sign-in in the login history (includes/portal_login_guard.php). */
+        .log-portal { margin-left: 6px; padding: 1px 6px; border-radius: 3px; font-size: var(--font-size-xs, 11px); font-weight: 600;
+                      background: var(--info-bg, #e8f0fe); color: var(--info-text, #1e3a8a); }
+
         .log-status {
             padding: 3px 8px;
             border-radius: 3px;
@@ -642,7 +646,7 @@ $translationNamespaces = ['common', 'reporting'];
                         ${logs.map((log, index) => `
                             <tr onclick="showLogJson(${index})" title="${escapeHtml(t('reporting.logs.row_title'))}">
                                 <td class="log-datetime">${formatDateTime(log.created_datetime)}</td>
-                                <td><strong>${escapeHtml(log.details?.username || t('reporting.logs.unknown'))}</strong></td>
+                                <td><strong>${escapeHtml(log.details?.username || t('reporting.logs.unknown'))}</strong>${log.details?.portal ? ' <span class="log-portal">' + escapeHtml(t('reporting.logs.portal_tag')) + '</span>' : ''}</td>
                                 <td>
                                     <span class="log-status ${log.details?.success ? 'success' : 'failed'}">
                                         ${log.details?.success ? escapeHtml(t('reporting.logs.status_success')) : escapeHtml(t('reporting.logs.status_failed'))}

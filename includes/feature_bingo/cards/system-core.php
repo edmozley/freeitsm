@@ -95,6 +95,19 @@ return [
         'check'    => ['sql', "SELECT CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END FROM analysts WHERE username = 'admin' AND must_change_password = 1 AND is_active = 1"],
     ],
     [
+        // Security overview (6.6.0): its most common amber line, put right.
+        'id'       => 'system.secover_admin_mfa',
+        'module'   => 'system',
+        'tier'     => 'recommended',
+        'category' => 'security',
+        'title'    => 'Every administrator uses MFA',
+        'what'     => 'Each active administrator has switched on MFA (an authenticator code at sign-in). System -> Security overview shows who has not, with every other way into FreeITSM and what protects it.',
+        'why'      => 'An administrator\'s password is the most valuable one in FreeITSM. With MFA, a stolen or guessed password alone gets nobody in.',
+        'done'     => 'No active administrator is without MFA.',
+        'link'     => 'system/security-overview/#door-analyst_login',
+        'check'    => ['sql', "SELECT CASE WHEN COUNT(*) = 0 THEN 1 ELSE 0 END FROM analysts WHERE is_admin = 1 AND is_active = 1 AND (totp_enabled = 0 OR totp_enabled IS NULL)"],
+    ],
+    [
         'id'       => 'system.named_admin',
         'module'   => 'system',
         'tier'     => 'recommended',

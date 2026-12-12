@@ -168,6 +168,7 @@ return [
         'status_success' => 'Успешно',
         'status_failed' => 'Ошибка',
         'unknown' => 'Неизвестно',
+        'portal_tag' => 'Портал',
         'no_subject' => '(Без темы)',
         'new_ticket' => 'Новая заявка',
         'reply' => 'Ответ',

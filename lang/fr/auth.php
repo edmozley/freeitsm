@@ -35,6 +35,7 @@ return [
     'powered_by' => 'Propulsé par FreeITSM',
     'err_missing' => 'Veuillez saisir le nom d\'utilisateur et le mot de passe',
     'err_invalid' => 'Nom d\'utilisateur ou mot de passe incorrect',
+    'err_local_off' => 'La connexion avec un mot de passe FreeITSM est désactivée ici. Veuillez utiliser l\'authentification unique.',
     'err_exception' => 'Erreur de connexion : {message}',
     'err_throttled_hours_one' => 'Trop de tentatives échouées. Réessayez dans 1 heure.',
     'err_throttled_hours_many' => 'Trop de tentatives échouées. Réessayez dans {n} heures.',

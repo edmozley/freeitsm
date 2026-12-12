@@ -168,6 +168,7 @@ return [
         'status_success' => 'Succes',
         'status_failed' => 'Mislykkedes',
         'unknown' => 'Ukendt',
+        'portal_tag' => 'Portal',
         'no_subject' => '(Intet emne)',
         'new_ticket' => 'Ny sag',
         'reply' => 'Svar',

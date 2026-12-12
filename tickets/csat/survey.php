@@ -31,21 +31,27 @@ if (!moduleIsEnabled($conn, 'csat')) {
 } elseif ($token === '' || !preg_match('/^[a-f0-9]{20,64}$/i', $token)) {
     $error = 'invalid';
 } else {
+    // Stored as a hash (includes/csat.php csatTokenWhere()); older plain rows still match.
+    [$tokWhere, $tokParams] = csatTokenWhere($conn, $token);
     $stmt = $conn->prepare(
-        "SELECT cr.id, cr.ticket_id, cr.responded_datetime,
+        "SELECT cr.id, cr.ticket_id, cr.responded_datetime, cr.sent_datetime,
                 t.ticket_number, t.subject,
                 COALESCE(u.preferred_name, u.display_name, u.email) AS requester_name
          FROM ticket_csat_responses cr
          INNER JOIN tickets t ON t.id = cr.ticket_id
          LEFT JOIN users u ON u.id = t.user_id
-         WHERE cr.token = ?"
+         WHERE $tokWhere"
     );
-    $stmt->execute([$token]);
+    $stmt->execute($tokParams);
     $response = $stmt->fetch(PDO::FETCH_ASSOC);
+    $linkDays = csatLinkDays($conn);
     if (!$response) {
         $error = 'invalid';
     } elseif ($response['responded_datetime']) {
         $error = 'already';
+    } elseif ($linkDays > 0 && !empty($response['sent_datetime'])
+              && strtotime($response['sent_datetime'] . ' UTC') < time() - $linkDays * 86400) {
+        $error = 'expired';   // Tickets -> Settings -> CSAT: links stop working after N days
     } else {
         $ticket = [
             'number'  => $response['ticket_number'],
@@ -225,6 +231,10 @@ button.submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 <?php elseif ($error === 'invalid'): ?>
     <h1><?= trh('invalid_heading', 'This survey link isn’t valid') ?></h1>
     <p class="intro"><?= trh('invalid_body', 'The link may have been mistyped, or it’s already been used. If you believe this is a mistake, please reply to the original ticket email.') ?></p>
+
+<?php elseif ($error === 'expired'): ?>
+    <h1><?= trh('expired_heading', 'This survey link has expired') ?></h1>
+    <p class="intro"><?= trh('expired_body', 'Survey links only work for a while after they are sent. Thank you all the same - if there is something we should know, please reply to the original ticket email.') ?></p>
 
 <?php elseif ($error === 'already'): ?>
     <h1><?= trh('already_heading', 'You’ve already responded') ?></h1>

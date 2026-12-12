@@ -168,6 +168,7 @@ return [
         'status_success' => 'Suksesvol',
         'status_failed' => 'Misluk',
         'unknown' => 'Onbekend',
+        'portal_tag' => 'Portaal',
         'no_subject' => '(Geen onderwerp)',
         'new_ticket' => 'Nuwe kaartjie',
         'reply' => 'Antwoord',

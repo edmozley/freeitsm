@@ -35,6 +35,7 @@ return [
     'powered_by' => 'Aangedryf deur FreeITSM',
     'err_missing' => 'Voer asseblief beide gebruikersnaam en wagwoord in',
     'err_invalid' => 'Ongeldige gebruikersnaam of wagwoord',
+    'err_local_off' => 'Aanmelding met \'n FreeITSM-wagwoord is hier afgeskakel. Gebruik asseblief enkelaanmelding.',
     'err_exception' => 'Aanmeldfout: {message}',
     'err_throttled_hours_one' => 'Te veel mislukte pogings. Probeer weer oor 1 uur.',
     'err_throttled_hours_many' => 'Te veel mislukte pogings. Probeer weer oor {n} uur.',

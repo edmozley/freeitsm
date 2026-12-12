@@ -197,6 +197,7 @@ try {
     $conn->prepare("INSERT INTO asset_disk_hide_rules (asset_id, model, size_bytes) VALUES (?, 'ZZDH Scoped', 1)")->execute([$assetB]);
     $conn->prepare("DELETE FROM asset_physical_disks WHERE asset_id = ?")->execute([$assetB]);
     $conn->prepare("DELETE FROM asset_disks WHERE asset_id = ?")->execute([$assetB]);
+    $conn->prepare("DELETE FROM asset_history WHERE asset_id = ?")->execute([$assetB]);   // the agent's report writes history (FK)
     $conn->prepare("DELETE FROM assets WHERE id = ?")->execute([$assetB]);
     $madeAssets = array_values(array_diff($madeAssets, [$assetB]));
     $orphans = (int)$conn->query("SELECT COUNT(*) FROM asset_disk_hide_rules WHERE model = 'ZZDH Scoped'")->fetchColumn();

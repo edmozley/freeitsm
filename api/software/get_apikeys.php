@@ -34,6 +34,12 @@ try {
     $stmt = $conn->prepare($sql);
     $stmt->execute();
     $keys = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    // Hashed keys (includes/agent_keys.php): `apikey` is only their first 8 characters - the
+    // full key was shown once, when it was made. 'hashed' tells the list not to offer a copy.
+    require_once __DIR__ . '/../../includes/agent_keys.php';
+    $hashed = agentKeyHashReady($conn);
+    foreach ($keys as &$k) { $k['hashed'] = $hashed && strlen((string)$k['apikey']) <= 8; }
+    unset($k);
 
     echo json_encode([
         'success' => true,

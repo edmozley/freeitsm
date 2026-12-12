@@ -37,6 +37,7 @@ return [
     'powered_by' => 'Được cung cấp bởi FreeITSM',
     'err_missing' => 'Vui lòng nhập cả tên đăng nhập và mật khẩu',
     'err_invalid' => 'Tên đăng nhập hoặc mật khẩu không đúng',
+    'err_local_off' => 'Đăng nhập bằng mật khẩu FreeITSM đã bị tắt ở đây. Vui lòng dùng đăng nhập một lần (SSO).',
     'err_exception' => 'Lỗi đăng nhập: {message}',
     'err_throttled_hours_one' => 'Bạn đã thử sai quá nhiều lần. Hãy thử lại sau 1 giờ.',
     'err_throttled_hours_many' => 'Bạn đã thử sai quá nhiều lần. Hãy thử lại sau {n} giờ.',

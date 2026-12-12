@@ -168,6 +168,7 @@ return [
         'status_success' => '성공',
         'status_failed' => '실패',
         'unknown' => '알 수 없음',
+        'portal_tag' => '포털',
         'no_subject' => '(제목 없음)',
         'new_ticket' => '새 티켓',
         'reply' => '회신',

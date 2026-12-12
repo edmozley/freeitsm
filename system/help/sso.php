@@ -752,8 +752,8 @@ require __DIR__ . '/_top.php';
     <p>Local login is never hard-disabled, so a broken or offline IdP can't lock everyone out.</p>
     <ul>
         <li><strong>Master kill switch</strong> — turning off <em>Enable single sign-on</em> instantly reverts everyone to local login.</li>
-        <li><strong>Allow local login</strong> — when off, the local form is hidden for a clean SSO-only experience, but it's still reachable.</li>
-        <li><strong>The <code>?local=1</code> escape hatch</strong> — adding <code>?local=1</code> to a login URL always brings the password form back, even in SSO-only mode. Keep at least one local admin account for this.</li>
+        <li><strong>Allow local login</strong> — when off, the local form is hidden for a clean SSO-only experience, and a FreeITSM password signs in <strong>administrators only</strong> (the break-glass below). Everyone else uses single sign-on. Directory (LDAP) passwords are not local and keep working.</li>
+        <li><strong>The <code>?local=1</code> escape hatch</strong> — adding <code>?local=1</code> to a login URL always brings the password form back, even in SSO-only mode - for an administrator's FreeITSM password. Keep at least one local admin account for this.</li>
         <li><strong>Single logout</strong> — signing out of FreeITSM also ends the session at the provider, so the next visit isn't silently waved through.</li>
     </ul>
     <div class="help-note ok"><strong>Recommended:</strong> keep one local-password admin account as your break-glass, and confirm <code>?local=1</code> works, before you switch <em>Allow local login</em> off.</div>

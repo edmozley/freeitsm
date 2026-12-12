@@ -35,6 +35,7 @@ return [
     'powered_by' => 'Obsługiwane przez FreeITSM',
     'err_missing' => 'Podaj nazwę użytkownika i hasło',
     'err_invalid' => 'Nieprawidłowa nazwa użytkownika lub hasło',
+    'err_local_off' => 'Logowanie hasłem FreeITSM jest tutaj wyłączone. Użyj logowania jednokrotnego (SSO).',
     'err_exception' => 'Błąd logowania: {message}',
     'err_throttled_hours_one' => 'Zbyt wiele nieudanych prób. Spróbuj ponownie za 1 godzinę.',
     'err_throttled_hours_many' => 'Zbyt wiele nieudanych prób. Spróbuj ponownie za {n} godzin.',
