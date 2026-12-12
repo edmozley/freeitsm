@@ -104,7 +104,7 @@ const AccessServices = (function () {
             if (s.waiting_count) pills.push('<span class="asv-pill wait">' + esc(T('n_waiting', { n: s.waiting_count })) + '</span>');
             if (s.found_count) pills.push('<span class="asv-pill info" title="' + esc(T('found_title')) + '">' + esc(T('n_found', { n: s.found_count })) + '</span>');
             return '<tr class="' + (s.is_active ? '' : 'asv-row-retired') + '">'
-                + '<td><div class="asv-name"><a href="' + pageOf(s.id) + '">' + esc(s.name) + '</a>' + (s.is_active ? '' : ' <span class="asv-pill quiet">' + esc(T('retired')) + '</span>') + '</div>'
+                + '<td><div class="asv-name"><a href="' + pageOf(s.id) + '">' + esc(s.name) + '</a>' + (s.sensitivity === 'high' ? ' ' + privPill() : '') + (s.is_active ? '' : ' <span class="asv-pill quiet">' + esc(T('retired')) + '</span>') + '</div>'
                 + (s.description ? '<div class="asv-desc">' + esc(s.description) + '</div>' : '')
                 + (many ? '<span class="asv-small">' + esc(s.company_name || '') + '</span>' : '') + '</td>'
                 + '<td>' + ownerText(s) + '</td>'
@@ -192,6 +192,12 @@ const AccessServices = (function () {
             const rm = editing ? editing.review_months : 3;
             $('asReviewRow').hidden = editing && rm === null;
             $('asReviewMonths').value = String(rm === null || rm === undefined ? 3 : rm);
+        }
+        // Sensitivity (stage 3). Null from the list = the column is not there yet - hide it.
+        if ($('asSensRow')) {
+            const sv = editing ? editing.sensitivity : (data && data.new_sensitivity) || 'medium';
+            $('asSensRow').hidden = !!editing && !sv;
+            $('asSensitivity').value = sv || 'medium';
         }
         const kind = editing && editing.owner_group ? 'group' : (editing && !editing.owner ? 'none' : 'person');
         document.querySelector('input[name="asOwnerKind"][value="' + kind + '"]').checked = true;
@@ -306,6 +312,7 @@ const AccessServices = (function () {
             min_members: $('asMinMembers').value === '' ? null : Math.max(0, parseInt($('asMinMembers').value, 10) || 0),
             owner_change_mode: $('asOwnerChange').value,
             ...($('asReviewRow') && !$('asReviewRow').hidden ? { review_months: +$('asReviewMonths').value } : {}),
+            ...($('asSensRow') && !$('asSensRow').hidden ? { sensitivity: $('asSensitivity').value } : {}),
             owner_user_id: kind === 'person' ? (ownerPick.value || null) : null,
             owner_group_id: kind === 'group' ? ($('asOwnerGroup').value || null) : null,
             deputy_user_id: deputyPick.value || null,
@@ -378,6 +385,7 @@ const AccessServices = (function () {
         document.title = s.name + ' - ' + document.title.split(' - ').slice(-1)[0];
         const pills = [];
         if (!s.is_active) pills.push('<span class="asv-pill quiet">' + esc(T('retired')) + '</span>');
+        if (s.sensitivity === 'high') pills.push(privPill());
         if (s.grant_without_approval) pills.push('<span class="asv-pill quiet" title="' + esc(T('no_approval_title')) + '">' + esc(T('no_approval_pill')) + '</span>');
         $('asSvcHead').innerHTML = '<div class="acc-svc-title"><h2>' + esc(s.name) + '</h2>' + pills.join('') + '</div>'
             + (s.description ? '<p class="asv-intro">' + esc(s.description) + '</p>' : '')
@@ -395,6 +403,11 @@ const AccessServices = (function () {
         document.querySelectorAll('.acc-pane').forEach(p => { p.hidden = p.dataset.pane !== name; });
         if (!NEW_PAGE) history.replaceState(null, '', location.pathname + location.search + '#' + name);
         if (name === 'audit') loadAudit();
+    }
+
+    /** The pill a high-sensitivity (privileged) service carries. */
+    function privPill() {
+        return '<span class="asv-pill bad" title="' + esc(window.t('access.service.privileged_title')) + '">' + esc(window.t('access.service.privileged')) + '</span>';
     }
 
     // ── The audit trail: every change to the service's own settings (access_audit) ──

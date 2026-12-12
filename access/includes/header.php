@@ -47,6 +47,15 @@ require_once $path_prefix . 'includes/waffle-menu.php';
             </svg>
             <span><?php echo htmlspecialchars(t('access.nav.reviews')); ?></span>
         </a>
+        <a href="<?php echo BASE_URL; ?>access/leavers.php" class="nav-btn <?php echo $current_page === 'leavers' ? 'active' : ''; ?>" title="<?php echo htmlspecialchars(t('access.nav.leavers')); ?>">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path>
+                <circle cx="9" cy="7" r="4"></circle>
+                <line x1="17" y1="8" x2="22" y2="13"></line>
+                <line x1="22" y1="8" x2="17" y2="13"></line>
+            </svg>
+            <span><?php echo htmlspecialchars(t('access.nav.leavers')); ?></span>
+        </a>
         <a href="<?php echo BASE_URL; ?>access/settings/" class="nav-btn <?php echo $current_page === 'settings' ? 'active' : ''; ?>" title="<?php echo htmlspecialchars(t('access.nav.settings')); ?>">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <circle cx="12" cy="12" r="3"></circle>

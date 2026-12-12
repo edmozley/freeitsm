@@ -609,6 +609,21 @@ try {
                 <div class="wt-card-body"><div class="wt-card-loading"><div class="wt-spinner"></div></div></div>
             </div>
 
+            <!-- Access (Access-Module-Design stage 3): reviews overdue, removals not done,
+                 leavers still holding access, services nobody owns, privileged access. -->
+            <div class="wt-card" id="wtAccess">
+                <div class="wt-card-header">
+                    <div class="wt-card-header-left">
+                        <div class="wt-card-icon" style="background:#155e75;">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg>
+                        </div>
+                        <div class="wt-card-name"><a href="../access/"><?php echo htmlspecialchars(t('watchtower.cards.access')); ?></a></div>
+                    </div>
+                    <div class="wt-status-dot" id="wtAcDot"></div>
+                </div>
+                <div class="wt-card-body"><div class="wt-card-loading"><div class="wt-spinner"></div></div></div>
+            </div>
+
             <!-- Knowledge -->
             <div class="wt-card" id="wtKnowledge">
                 <div class="wt-card-header">
@@ -1070,6 +1085,36 @@ try {
 
     // Domains (#154). Red for anything lapsed or lapsing within 30 days, amber
     // for 90 days, certificates, missing transfer locks and weak grades.
+    // Access (Access-Module-Design stage 3). Counts only - the card never names anybody.
+    function renderAccess(d) {
+        const ac = d.access;
+        const card = document.getElementById('wtAccess');
+        if (!ac || ac.allowed === false) { if (card) card.style.display = 'none'; return; }
+        const T = (k, p) => window.t('watchtower.access.' + k, p);
+        if (!ac.show) {
+            setDot('wtAcDot', 'green');
+            setBody('wtAccess', '<div class="wt-attention">' + attentionItem('green', T('none')) + '</div>');
+            return;
+        }
+        const red = ac.reviews_overdue + ac.removals_open + ac.changes_failed + ac.leavers;
+        const amber = ac.no_owner + ac.privileged_new;
+        setDot('wtAcDot', red > 0 ? 'red' : (amber > 0 ? 'amber' : 'green'));
+        let html = '<div class="wt-metrics">';
+        html += metric(ac.reviews_overdue, T('metric_overdue'), ac.reviews_overdue > 0 ? '#ef4444' : '#94a3b8', '../access/reviews.php');
+        html += metric(ac.leavers, T('metric_leavers'), ac.leavers > 0 ? '#ef4444' : '#94a3b8', '../access/leavers.php');
+        html += metric(ac.privileged_holders, T('metric_privileged'), '#94a3b8', '../access/');
+        html += '</div><div class="wt-attention">';
+        if (ac.leavers > 0)          html += attentionItem('red', '<a href="../access/leavers.php" style="color:inherit;">' + T('leavers', { count: ac.leavers }) + '</a>');
+        if (ac.reviews_overdue > 0)  html += attentionItem('red', '<a href="../access/reviews.php" style="color:inherit;">' + T('overdue', { count: ac.reviews_overdue }) + '</a>');
+        if (ac.removals_open > 0)    html += attentionItem('red', T('removals_open', { count: ac.removals_open }));
+        if (ac.changes_failed > 0)   html += attentionItem('red', T('changes_failed', { count: ac.changes_failed }));
+        if (ac.no_owner > 0)         html += attentionItem('amber', T('no_owner', { count: ac.no_owner }));
+        if (ac.privileged_new > 0)   html += attentionItem('amber', T('privileged_new', { count: ac.privileged_new }));
+        if (red === 0 && amber === 0) html += attentionItem('green', T('all_clear', { count: ac.services }));
+        html += '</div>';
+        setBody('wtAccess', html);
+    }
+
     function renderDomains(d) {
         const dm = d.domains;
         const card = document.getElementById('wtDomains');
@@ -1416,6 +1461,7 @@ try {
                 renderContracts(d);
                 renderSoftware(d);
                 renderDomains(d);
+                renderAccess(d);
                 renderKnowledge(d);
                 renderAssets(d);
                 renderTasks(d);

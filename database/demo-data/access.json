@@ -136,7 +136,8 @@
         "grant_without_approval": 0,
         "is_active": 1,
         "created_by": "@analysts.admin",
-        "created_datetime": "__RELATIVE_DATE:-240d__"
+        "created_datetime": "__RELATIVE_DATE:-240d__",
+        "sensitivity": "high"
       },
       {
         "_ref": "hr",
@@ -151,7 +152,8 @@
         "grant_without_approval": 0,
         "is_active": 1,
         "created_by": "@analysts.admin",
-        "created_datetime": "__RELATIVE_DATE:-240d__"
+        "created_datetime": "__RELATIVE_DATE:-240d__",
+        "sensitivity": "medium"
       },
       {
         "_ref": "vpn",
@@ -166,7 +168,8 @@
         "grant_without_approval": 0,
         "is_active": 1,
         "created_by": "@analysts.admin",
-        "created_datetime": "__RELATIVE_DATE:-240d__"
+        "created_datetime": "__RELATIVE_DATE:-240d__",
+        "sensitivity": "medium"
       },
       {
         "_ref": "design",
@@ -181,7 +184,8 @@
         "grant_without_approval": 0,
         "is_active": 1,
         "created_by": "@analysts.admin",
-        "created_datetime": "__RELATIVE_DATE:-240d__"
+        "created_datetime": "__RELATIVE_DATE:-240d__",
+        "sensitivity": "low"
       }
     ]
   },
@@ -439,6 +443,16 @@
         "new_value": "0",
         "source": "ui",
         "created_datetime": "__RELATIVE_DATE:-40d__"
+      },
+      {
+        "service_id": "@access_services.finance",
+        "service_name": "Finance share",
+        "analyst_id": "@analysts.admin",
+        "field_name": "sensitivity",
+        "old_value": "medium",
+        "new_value": "high",
+        "source": "ui",
+        "created_datetime": "__RELATIVE_DATE:-20d__"
       }
     ]
   },

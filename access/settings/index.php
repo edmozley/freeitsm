@@ -36,14 +36,14 @@ $S = fn(string $k, array $p = []) => htmlspecialchars(t('access.settings.' . $k,
     <link rel="stylesheet" href="../../assets/css/theme.css?v=31">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../../assets/css/forms-access-services.css?v=2">
-    <link rel="stylesheet" href="../../assets/css/access.css?v=14">
+    <link rel="stylesheet" href="../../assets/css/access.css?v=15">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
     <script src="../../assets/js/tz.js?v=5"></script>
     <script src="../../assets/js/i18n.js?v=4"></script>
     <script>window.ACCESS_ROOT = '../../';</script>
-    <script src="../../assets/js/access-settings.js?v=2"></script>
+    <script src="../../assets/js/access-settings.js?v=3"></script>
 </head>
 <body class="access-page" data-mobile-module="access">
     <?php include '../includes/header.php'; ?>
@@ -107,6 +107,26 @@ $S = fn(string $k, array $p = []) => htmlspecialchars(t('access.settings.' . $k,
                 <div class="acc-set-row">
                     <label class="acc-check"><input type="checkbox" id="arsAnalysts"> <strong><?php echo $S('analysts_decide'); ?></strong></label>
                     <small><?php echo $S('analysts_decide_help'); ?></small>
+                </div>
+
+                <?php /* Stage 3: sensitivity - a high-sensitivity service is privileged access. */ ?>
+                <h3 class="acc-set-h"><?php echo $S('sec_privileged'); ?></h3>
+                <div class="acc-set-row">
+                    <label for="arsNewSens" class="acc-set-label"><?php echo $S('new_sensitivity'); ?></label>
+                    <select id="arsNewSens">
+                        <?php foreach (['low', 'medium', 'high'] as $sv): ?>
+                        <option value="<?php echo $sv; ?>"><?php echo htmlspecialchars(t('access.service.sensitivity_' . $sv)); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <small><?php echo $S('new_sensitivity_help'); ?></small>
+                </div>
+                <div class="acc-set-row">
+                    <label class="acc-check"><input type="checkbox" id="arsHighReason"> <strong><?php echo $S('high_reason_keep'); ?></strong></label>
+                    <small><?php echo $S('high_reason_keep_help'); ?></small>
+                </div>
+                <div class="acc-set-row">
+                    <label class="acc-check"><input type="checkbox" id="arsHighNoKeepAll"> <strong><?php echo $S('high_no_keep_all'); ?></strong></label>
+                    <small><?php echo $S('high_no_keep_all_help'); ?></small>
                 </div>
 
                 <h3 class="acc-set-h"><?php echo $S('sec_reminders'); ?></h3>

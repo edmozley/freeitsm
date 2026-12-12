@@ -59,6 +59,7 @@ function wtCardRegistry(): array
         'contracts'      => ['element' => 'wtContracts',     'module' => 'contracts'],
         'software'       => ['element' => 'wtSoftware',      'module' => 'software'],
         'domains'        => ['element' => 'wtDomains',       'module' => 'domains'],
+        'access'         => ['element' => 'wtAccess',        'module' => 'access'],
         'knowledge'      => ['element' => 'wtKnowledge',     'module' => 'knowledge'],
         'assets'         => ['element' => 'wtAssets',        'module' => 'assets'],
         'tasks'          => ['element' => 'wtTasks',         'module' => 'tasks'],

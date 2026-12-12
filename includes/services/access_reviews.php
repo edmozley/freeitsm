@@ -49,10 +49,39 @@ class AccessReviewsService
         'access_review_reason_keep'     => '0',        // a reason is needed to keep, too
         'access_review_analysts_decide' => '0',        // Access managers may decide in the module (answer 7)
         'access_review_rules'           => '["owner","deputy","owner_group","fallback","managers"]',
+        // Stage 3: sensitivity. A high-sensitivity service is privileged access.
+        'access_new_sensitivity'        => 'medium',   // a new service starts at this (answer 8)
+        'access_high_reason_keep'       => '1',        // high: a reason is always needed to keep someone
+        'access_high_no_keep_all'       => '1',        // high: never offer Keep everyone
     ];
+
+    public const SENSITIVITIES = ['low', 'medium', 'high'];
 
     /** The rules a reviewer can come from, in the order they are tried by default (answer 5). */
     public const RULES = ['owner', 'deputy', 'owner_group', 'fallback', 'managers'];
+
+    /** A service's sensitivity: low | medium | high. 'medium' before Database Verification adds the column. */
+    public static function sensitivityOf(PDO $conn, int $serviceId): string
+    {
+        try {
+            $s = $conn->prepare('SELECT sensitivity FROM access_services WHERE id = ?');
+            $s->execute([$serviceId]);
+            $v = (string)$s->fetchColumn();
+            return in_array($v, self::SENSITIVITIES, true) ? $v : 'medium';
+        } catch (Throwable $e) { return 'medium'; }
+    }
+
+    /** Is a reason needed to keep someone on this service? Always for high, when the setting says so. */
+    public static function reasonKeepNeeded(array $settings, string $sensitivity): bool
+    {
+        return $settings['access_review_reason_keep'] === '1' || ($sensitivity === 'high' && $settings['access_high_reason_keep'] === '1');
+    }
+
+    /** May Keep everyone be used on this service? Never on high, when the setting says so. */
+    public static function keepAllAllowed(array $settings, string $sensitivity): bool
+    {
+        return $settings['access_review_keep_all'] === '1' && !($sensitivity === 'high' && $settings['access_high_no_keep_all'] === '1');
+    }
 
     public static function ready(PDO $conn): bool
     {
@@ -105,7 +134,9 @@ class AccessReviewsService
             switch ($k) {
                 case 'access_reviews_enabled': case 'access_review_manager': case 'access_review_keep_all':
                 case 'access_review_reason_keep': case 'access_review_analysts_decide':
+                case 'access_high_reason_keep': case 'access_high_no_keep_all':
                     $clean[$k] = $flag($v); break;
+                case 'access_new_sensitivity': $clean[$k] = in_array($v, self::SENSITIVITIES, true) ? $v : 'medium'; break;
                 case 'access_review_schedule_mode': $clean[$k] = $v === 'all' ? 'all' : 'service'; break;
                 case 'access_review_removal':       $clean[$k] = $v === 'giveup' ? 'giveup' : 'direct'; break;
                 case 'access_review_all_months':    $clean[$k] = $int($v, 1, 36); break;
@@ -357,7 +388,7 @@ class AccessReviewsService
         if (!in_array($decision, ['keep', 'remove'], true)) throw new ServiceError('validation', 'invalid_field', 'Keep or Remove.');
         $reason = mb_substr(trim($reason), 0, 500);
         if ($decision === 'remove' && $reason === '') throw new ServiceError('validation', 'missing_field', 'Say why the access is being removed.');
-        if ($decision === 'keep' && $reason === '' && !$viaKeepAll && $settings['access_review_reason_keep'] === '1') {
+        if ($decision === 'keep' && $reason === '' && !$viaKeepAll && self::reasonKeepNeeded($settings, self::sensitivityOf($conn, (int)$d['service_id']))) {
             throw new ServiceError('validation', 'missing_field', 'Say why they still need the access.');
         }
         // Keep at least N: a removal that would break it is held for the owner (carryOutRemoval);
@@ -390,7 +421,11 @@ class AccessReviewsService
     public static function keepAll(PDO $conn, int $itemId, array $by): int
     {
         $settings = self::settings($conn);
-        if ($settings['access_review_keep_all'] !== '1') throw new ServiceError('forbidden', 'forbidden', 'Keep everyone is switched off in Access -> Settings.');
+        $item = self::itemRow($conn, $itemId);
+        if (!$item) throw new ServiceError('not_found', 'not_found', 'That review was not found.');
+        if (!self::keepAllAllowed($settings, self::sensitivityOf($conn, (int)$item['service_id']))) {
+            throw new ServiceError('forbidden', 'forbidden', 'Keep everyone is not available for this service (Access -> Settings).');
+        }
         $rows = $conn->prepare("SELECT id, user_id, flags FROM access_review_decisions WHERE item_id = ? AND decision = 'pending'");
         $rows->execute([$itemId]);
         $n = 0;
@@ -526,6 +561,7 @@ class AccessReviewsService
             'id' => (int)$item['id'], 'state' => $item['state'], 'due' => $item['due_date'], 'campaign' => $item['campaign_name'],
             'campaign_id' => (int)$item['campaign_id'],
             'trust' => $item['trust'], 'rule' => $item['reviewer_rule'], 'overdue' => $item['state'] === 'open' && $item['due_date'] < gmdate('Y-m-d'),
+            'sensitivity' => self::sensitivityOf($conn, (int)$item['service_id']),
         ], 'service' => $svc, 'people' => $rows];
     }
 

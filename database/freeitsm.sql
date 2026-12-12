@@ -6963,6 +6963,7 @@ CREATE TABLE IF NOT EXISTS `access_services` (
     `updated_datetime`  DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer (Access-Module-Design)
     `review_months`     INT NOT NULL DEFAULT 3,      -- access reviews: every N months; 0 = never (Access-Module-Design)
+    `sensitivity`       VARCHAR(10) NOT NULL DEFAULT 'medium',   -- low | medium | high (privileged access: stricter reviews, on Watchtower) - stage 3
     PRIMARY KEY (`id`),
     KEY `idx_access_services_tenant` (`tenant_id`, `is_active`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

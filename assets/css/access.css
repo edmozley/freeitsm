@@ -201,3 +201,7 @@ body.access-page > .container.access-container {
 /* Links inside the module's tables in the module's colour, as the services list shows names. */
 .access-container table a:not(.btn) { color: var(--accent, #155e75); text-decoration: none; font-weight: 600; }
 .access-container table a:not(.btn):hover { text-decoration: underline; }
+
+/* Access -> Leavers (stage 3) */
+.acc-muted { color: var(--text-muted); font-size: var(--font-size-sm, 12px); }
+.acc-actions-cell { text-align: right; white-space: nowrap; }

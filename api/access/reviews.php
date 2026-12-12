@@ -101,8 +101,8 @@ try {
         }
         unset($p);
         echo json_encode(['success' => true] + $data + ['options' => [
-            'keep_all' => $settings['access_review_keep_all'] === '1' && $settings['access_review_analysts_decide'] === '1',
-            'reason_keep' => $settings['access_review_reason_keep'] === '1',
+            'keep_all' => $settings['access_review_analysts_decide'] === '1' && AccessReviewsService::keepAllAllowed($settings, $data['item']['sensitivity']),
+            'reason_keep' => AccessReviewsService::reasonKeepNeeded($settings, $data['item']['sensitivity']),
         ]]);
         exit;
     }

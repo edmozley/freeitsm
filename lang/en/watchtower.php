@@ -76,6 +76,8 @@ return [
         'card_software_desc'       => 'Licence renewals coming up and notice periods running out.',
         'card_domains'             => 'Domains',
         'card_domains_desc'        => 'Domain registrations and certificates about to lapse, and domains without a transfer lock.',
+        'card_access'              => 'Access',
+        'card_access_desc'         => 'Access reviews overdue, removals not done, leavers still holding access, services nobody owns, and privileged access given this week.',
         'card_knowledge'           => 'Knowledge',
         'card_knowledge_desc'      => 'Recent articles and reviews now overdue.',
         'card_assets'              => 'Assets',
@@ -117,6 +119,7 @@ return [
         'contracts'      => 'Contracts',
         'software'       => 'Software',
         'domains'        => 'Domains',
+        'access'         => 'Access',
         'knowledge'      => 'Knowledge',
         'assets'         => 'Assets',
         'tasks'          => 'Tasks',
@@ -224,6 +227,20 @@ return [
     ],
 
     // Domains card (#154).
+    'access' => [
+        'metric_overdue'    => 'Reviews overdue',
+        'metric_leavers'    => 'Leavers',
+        'metric_privileged' => 'Privileged',
+        'leavers'           => '<span class="wt-attention-bold">{count}</span> leaver(s) still holding access',
+        'overdue'           => '<span class="wt-attention-bold">{count}</span> service review(s) overdue',
+        'removals_open'     => '<span class="wt-attention-bold">{count}</span> removal(s) a review decided not done yet',
+        'changes_failed'    => '<span class="wt-attention-bold">{count}</span> access change(s) failed',
+        'no_owner'          => '<span class="wt-attention-bold">{count}</span> service(s) with nobody to own them',
+        'privileged_new'    => '<span class="wt-attention-bold">{count}</span> person(s) given privileged access this week',
+        'all_clear'         => 'All {count} access services in good order',
+        'none'              => 'No access services yet',
+    ],
+
     'domains' => [
         'metric_30d' => '30 days',
         'metric_90d' => '90 days',

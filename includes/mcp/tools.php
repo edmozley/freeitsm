@@ -138,6 +138,15 @@ function mcpTools(): array
             ], 'required' => []],
             'module' => 'knowledge', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolReviewsDue',
         ],
+        // Access-Module-Design stage 3: how access reviews are going and what needs acting on.
+        // COUNTS ONLY, on purpose (the design's section 6): no tool lists who has which access.
+        'access_overview' => [
+            'description' => 'Access services at a glance: open access reviews and how far each has got, reviews overdue, removals a review decided that have not happened, '
+                           . 'leavers still holding access, services with nobody to own them, and how many people hold privileged access. Counts and review names only - never who has what. '
+                           . 'Use it for "how are the access reviews going", "is anything overdue in access", "do leavers still have access".',
+            'schema' => ['type' => 'object', 'properties' => new stdClass(), 'required' => []],
+            'module' => 'access', 'company_safe' => true, 'capability' => 'access.services', 'sensitive' => false, 'handler' => 'mcpToolAccessOverview',
+        ],
         'list_projects' => [
             'description' => 'List projects with their health (green / amber / red, worked out from the plan), status, progress, target finish, project manager and any tolerance exceptions. '
                            . 'Use it for "which projects are off track", "what is Sam running", "what finishes this month".',
@@ -1381,6 +1390,41 @@ function mcpToolReviewsDue(PDO $conn, array $args, int $analystId, array $apiKey
     if ($r['no_date']) $out[] = $r['no_date'] . " published article(s) $whose have no review date set.";
     return implode("
 ", $out);
+}
+
+/**
+ * MCP tool: the Access module at a glance (Access-Module-Design stage 3). Counts and review
+ * names only - the Watchtower card's figures, in the key's companies.
+ */
+function mcpToolAccessOverview(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    require_once __DIR__ . '/../services/access_services.php';
+    $scope = $apiKey['company_scope'] ?? null;
+    $sql = is_array($scope) ? ' AND s.tenant_id IN (' . (implode(',', array_map('intval', $scope)) ?: '0') . ')' : '';
+    $w = AccessServicesService::watchtower($conn, $sql, []);
+    if (!$w['show']) return 'There are no access services yet.';
+    $out = [
+        $w['services'] . ' access service(s); ' . $w['privileged_holders'] . ' person(s) hold privileged (high-sensitivity) access.',
+        $w['reviews_overdue'] . ' service review(s) overdue; ' . $w['removals_open'] . ' removal(s) a review decided are not done yet; '
+            . $w['changes_failed'] . ' access change(s) failed.',
+        $w['leavers'] . ' leaver(s) still hold access; ' . $w['no_owner'] . ' service(s) have nobody to own them; '
+            . $w['privileged_new'] . ' person(s) were given privileged access in the last 7 days.',
+    ];
+    try {
+        $r = $conn->query("SELECT c.name, c.due_date, COUNT(*) AS n, SUM(i.state = 'done') AS done
+                             FROM access_review_campaigns c JOIN access_review_items i ON i.campaign_id = c.id JOIN access_services s ON s.id = i.service_id
+                            WHERE c.state = 'open'$sql GROUP BY c.id ORDER BY c.due_date")->fetchAll(PDO::FETCH_ASSOC);
+        if ($r) {
+            $out[] = 'Open reviews:';
+            foreach ($r as $c) {
+                $out[] = sprintf('- "%s" - %d of %d service(s) done, due %s%s', $c['name'], (int)$c['done'], (int)$c['n'],
+                    date('j M Y', strtotime($c['due_date'])), $c['due_date'] < gmdate('Y-m-d') ? ' (overdue)' : '');
+            }
+        } else {
+            $out[] = 'No access review is open.';
+        }
+    } catch (Throwable $e) { /* the review tables are not there yet */ }
+    return implode("\n", $out);
 }
 
 /**

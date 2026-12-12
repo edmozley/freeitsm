@@ -29,6 +29,7 @@
  */
 
 require_once __DIR__ . '/criteria.php';
+require_once __DIR__ . '/../rbac.php';      // Cap, for blocks that need a capability (rpBlockAllowed())
 require_once __DIR__ . '/../money.php';   // GH #189: licence costs in the reader's format
 require_once __DIR__ . '/blocks_tickets.php';
 require_once __DIR__ . '/blocks_status.php';
@@ -42,6 +43,7 @@ require_once __DIR__ . '/blocks_starters.php';  // Starters & leavers (GH #324)
 require_once __DIR__ . '/blocks_checks.php';    // Morning Checks (5.11.0)
 require_once __DIR__ . '/blocks_asset_tickets.php';   // assets and their tickets (GH #310)
 require_once __DIR__ . '/blocks_lms.php';     // LMS policies (Policies-Design stage 2)
+require_once __DIR__ . '/blocks_access.php';  // Access (Access-Module-Design stage 3)
 require_once __DIR__ . '/../asset_retirement.php';   // retired assets leave the estate figures
 
 const RP_CHART_TYPES = ['bar', 'hbar', 'line', 'doughnut', 'pie'];
@@ -339,6 +341,18 @@ function rpHandlers(): array
                 'limit' => rpOptInt(t('reporting.packs.opt.rows'), 5, 2000, 200),
             ],
         ],
+        // Access (Access-Module-Design stage 3) - includes/report_packs/blocks_access.php
+        // 'cap': who has which access is its own permission (rpBlockAllowed()).
+        'access.kpis' => ['module' => 'access', 'cap' => Cap::ACCESS_SERVICES, 'kind' => 'kpi', 'fn' => 'rpAccessKpis', 'opts' => []],
+        'access.trend' => [
+            'module' => 'access', 'cap' => Cap::ACCESS_SERVICES, 'kind' => 'chart', 'fn' => 'rpAccessTrend',
+            'opts' => [
+                'grouping' => rpOptSelect(t('reporting.packs.opt.grouping'), $grouping, 'auto'),
+                'chart'    => rpOptSelect(t('reporting.packs.opt.chart'), ['bar' => t('reporting.packs.chart.bar'), 'line' => t('reporting.packs.chart.line')], 'bar'),
+            ],
+        ],
+        'access.reviews'    => ['module' => 'access', 'cap' => Cap::ACCESS_SERVICES, 'kind' => 'table', 'fn' => 'rpAccessReviews', 'opts' => ['limit' => rpOptInt(t('reporting.packs.opt.rows'), 5, 500, 50)]],
+        'access.privileged' => ['module' => 'access', 'cap' => Cap::ACCESS_SERVICES, 'kind' => 'table', 'fn' => 'rpAccessPrivileged', 'opts' => ['limit' => rpOptInt(t('reporting.packs.opt.rows'), 5, 2000, 200)]],
         'knowledge.most_read' => [
             'module' => 'knowledge', 'kind' => 'table', 'fn' => 'rpKbMostRead',
             'opts' => ['audience' => rpKbAudienceOpt(), 'limit' => rpOptInt(t('reporting.packs.opt.rows'), 3, 500, 20)],
@@ -614,6 +628,11 @@ function rpToolboxItems(): array
         'knowledge_kpis'         => ['handler' => 'knowledge.kpis',         'area' => 'knowledge', 'span' => 12, 'opts' => [], 'kw' => 'knowledge base articles summary reads views published overdue reviews owner'],
         'lms_policies'           => ['handler' => 'lms.policies', 'area' => 'lms', 'span' => 12, 'opts' => ['show' => 'summary'], 'kw' => 'policy policies acceptance accepted attestation sign-off compliance audit acceptable use'],
         'lms_policies_people'    => ['handler' => 'lms.policies', 'area' => 'lms', 'span' => 12, 'opts' => ['show' => 'people'], 'kw' => 'policy outstanding overdue not accepted who has not'],
+        // Access (Access-Module-Design stage 3)
+        'access_kpis'       => ['handler' => 'access.kpis',       'area' => 'access', 'span' => 12, 'opts' => [], 'kw' => 'access services who has access people privileged leavers reviews overdue given removed summary'],
+        'access_trend'      => ['handler' => 'access.trend',      'area' => 'access', 'span' => 12, 'opts' => ['grouping' => 'auto', 'chart' => 'bar'], 'kw' => 'access given removed per month trend joiners leavers'],
+        'access_reviews'    => ['handler' => 'access.reviews',    'area' => 'access', 'span' => 12, 'opts' => [], 'kw' => 'access reviews recertification attestation progress kept removed audit'],
+        'access_privileged' => ['handler' => 'access.privileged', 'area' => 'access', 'span' => 12, 'opts' => [], 'kw' => 'privileged access management pam admin rights sensitive who holds audit'],
         'knowledge_most_read'    => ['handler' => 'knowledge.most_read',    'area' => 'knowledge', 'span' => 12, 'opts' => [], 'kw' => 'most read popular articles views analysts portal readers'],
         'knowledge_unread'       => ['handler' => 'knowledge.unread',       'area' => 'knowledge', 'span' => 12, 'opts' => [], 'kw' => 'unread unused stale articles nobody read archive merge'],
         'knowledge_upkeep'       => ['handler' => 'knowledge.upkeep',       'area' => 'knowledge', 'span' => 12, 'opts' => [], 'kw' => 'overdue reviews no owner ownerless articles upkeep'],
@@ -681,6 +700,23 @@ function rpCleanOpts(string $handler, $opts): array
 }
 
 /**
+ * May this viewer see a handler's data? Its module - and, when the handler names one, a
+ * capability too ('cap'): who holds which access is its own permission in the Access
+ * module (Access-Module-Design section 6), so its blocks need it as the module's pages do.
+ * TRAP: every place that offers or fetches a block asks THIS, not the module alone - the
+ * designer's toolbox, rpBlockData() and Ask AI's list (includes/report_packs/ai.php).
+ */
+function rpBlockAllowed(PDO $conn, int $analystId, array $h): bool
+{
+    if (!analystCanAccessModule($conn, $analystId, $h['module'])) return false;
+    if (!empty($h['cap'])) {
+        require_once __DIR__ . '/../rbac.php';
+        return analystHasCapability($conn, $analystId, $h['cap']);
+    }
+    return true;
+}
+
+/**
  * Fetch one block's data for this viewer. Throws RuntimeException with a message
  * fit to show in the block when the viewer may not see it.
  *
@@ -692,7 +728,7 @@ function rpBlockData(PDO $conn, int $analystId, string $handler, $opts, array $c
 {
     $h = rpHandlers()[$handler] ?? null;
     if (!$h) throw new RuntimeException(t('reporting.packs.err.unknown_block'));
-    if (!analystCanAccessModule($conn, $analystId, $h['module'])) {
+    if (!rpBlockAllowed($conn, $analystId, $h)) {
         throw new RuntimeException(t('reporting.packs.err.no_module', ['module' => rpModuleName($h['module'])]));
     }
     $range  = rpResolveRange(is_array($criteria['range'] ?? null) ? $criteria['range'] : []);
@@ -749,7 +785,7 @@ function rpCatalogue(PDO $conn, int $analystId): array
                 $o['values'] = array_map(fn($v, $l) => ['value' => $v, 'label' => $l], array_keys($def['values']), $def['values']);
             }
             if ($def['type'] === 'multi') {
-                $o['choices'] = analystCanAccessModule($conn, $analystId, $h['module']) ? rpOptionSource($conn, $def['source'], $analystId) : [];
+                $o['choices'] = rpBlockAllowed($conn, $analystId, $h) ? rpOptionSource($conn, $def['source'], $analystId) : [];
             }
             $opts[$k] = $o;
         }
@@ -757,7 +793,7 @@ function rpCatalogue(PDO $conn, int $analystId): array
             'module'    => $h['module'],
             'kind'      => $h['kind'],
             'opts'      => $opts,
-            'available' => analystCanAccessModule($conn, $analystId, $h['module']),
+            'available' => rpBlockAllowed($conn, $analystId, $h),
             'module_name' => rpModuleName($h['module']),
         ];
     }

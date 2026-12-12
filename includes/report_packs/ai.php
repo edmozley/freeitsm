@@ -53,7 +53,7 @@ function rpAiBlocks(PDO $conn, int $analystId): array
     foreach (rpToolboxItems() as $key => $it) {
         if (($it['handler'] ?? null) === null) continue;                     // layout items: the AI writes text, not these
         $h = $handlers[$it['handler']] ?? null;
-        if (!$h || !analystCanAccessModule($conn, $analystId, $h['module'])) continue;
+        if (!$h || !rpBlockAllowed($conn, $analystId, $h)) continue;
         $out[$key] = [
             'handler' => $it['handler'], 'opts' => $it['opts'] ?? [], 'span' => (int)$it['span'], 'kind' => $h['kind'],
             'title' => t('reporting.packs.tool.' . $key . '.title'),

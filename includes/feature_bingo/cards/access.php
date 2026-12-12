@@ -59,4 +59,30 @@ return [
         'link'     => 'access/reviews.php',
         'check'    => ['rows', 'access_review_decisions', "decision <> 'pending' AND is_demo = 0"],
     ],
+    [
+        // Access-Module-Design stage 3: someone left and still has access.
+        'id'       => 'access.leavers',
+        'module'   => 'access',
+        'tier'     => 'extra',
+        'category' => 'automation',
+        'title'    => 'Take access away from leavers',
+        'what'     => 'Access -> Leavers lists everyone whose account is no longer active but who still has access, and Remove takes all of it away at once - each through its service\'s usual way.',
+        'why'      => 'A leaver who still has access is the finding auditors raise most. Now it is one list and one button, and Watchtower shows when there is anyone on it.',
+        'done'     => 'Somebody has removed a leaver\'s access from Access -> Leavers.',
+        'link'     => 'access/leavers.php',
+        'check'    => ['rows', 'access_grants', "removal_source = 'analyst' AND removed_reason IS NOT NULL AND user_id IN (SELECT id FROM users WHERE is_active = 0)"],
+    ],
+    [
+        // Access-Module-Design stage 3: privileged (high-sensitivity) services.
+        'id'       => 'access.privileged',
+        'module'   => 'access',
+        'tier'     => 'extra',
+        'category' => 'automation',
+        'title'    => 'Mark privileged access',
+        'what'     => 'Set a service\'s Sensitivity to High on its Details - administrator rights, payroll - and its reviews always need a reason to keep someone, Watchtower tells you when someone is given it, and a Report Pack lists who holds it.',
+        'why'      => 'Not all access matters equally. Privileged access is what an auditor asks about first, so it gets the closest look.',
+        'done'     => 'An access service is marked high sensitivity.',
+        'link'     => 'access/help.php#privileged',
+        'check'    => ['rows', 'access_services', "sensitivity = 'high' AND is_demo = 0"],
+    ],
 ];

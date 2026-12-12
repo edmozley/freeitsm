@@ -713,6 +713,28 @@ function getWatchtowerData($conn, $analystId = 0, $scope = WT_SCOPE_ALL) {
     $dm['allowed'] = $dmAllowed ?? true;
     $domainsWt = $dm;
 
+    // -- Access (Access-Module-Design stage 3) --
+    //
+    // What needs somebody to act: reviews overdue, removals a review decided that have not
+    // happened, changes still failed, leavers still holding access, services nobody owns,
+    // privileged access given this week. Scoped like Domains - by company and by the
+    // module - and also by the permission, because the card links to who has what. Counts
+    // only: never a name (the design's rule that no summary lists who has which access).
+    $acAllowed = true;
+    $accessWt = ['show' => false];
+    try {
+        require_once __DIR__ . '/services/access_services.php';
+        require_once __DIR__ . '/rbac.php';
+        $acAllowed = $analystId <= 0 || (analystCanAccessModule($conn, $analystId, 'access') && analystHasCapability($conn, (int)$analystId, Cap::ACCESS_SERVICES));
+        if ($acAllowed) {
+            [$acT, $acA] = $analystId > 0 ? activeTenantReadFilter($conn, (int)$analystId, 's') : ['', []];
+            $accessWt = AccessServicesService::watchtower($conn, $acT, $acA);
+        }
+    } catch (Throwable) {
+        $accessWt = ['show' => false];   // never break the dashboard
+    }
+    $accessWt['allowed'] = $acAllowed;
+
     // -- Knowledge --
 
     // Company scope. Every card follows the company switcher now - the ticket,
@@ -1121,6 +1143,7 @@ function getWatchtowerData($conn, $analystId = 0, $scope = WT_SCOPE_ALL) {
         'contracts'      => $contracts,
         'software'       => $software,
         'domains'        => $domainsWt,
+        'access'         => $accessWt,
         'knowledge'      => $knowledge,
         'assets'         => $assets,
         'tasks'          => $tasksWt,
@@ -1132,7 +1155,7 @@ function getWatchtowerData($conn, $analystId = 0, $scope = WT_SCOPE_ALL) {
         // Domains is hidden outright from anybody who cannot open the module.
         // GH #217: and a card whose module is switched off for the install is
         // hidden from everybody (its 'module' in wtCardRegistry()).
-        'cards'          => array_merge(wtVisibleCards($conn), ($dmAllowed ?? true) ? [] : ['domains' => false], $pjAllowed ? [] : ['projects' => false],
+        'cards'          => array_merge(wtVisibleCards($conn), ($dmAllowed ?? true) ? [] : ['domains' => false], $acAllowed ? [] : ['access' => false], $pjAllowed ? [] : ['projects' => false],
                                array_map(fn() => false, array_filter(wtCardRegistry(), fn($c) => !moduleIsEnabled($conn, $c['module']))))
     ];
 }

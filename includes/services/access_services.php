@@ -109,6 +109,18 @@ class AccessServicesService
         return $ok[$k];
     }
 
+    /** Has Database Verification added access_services.sensitivity (stage 3)? */
+    public static function sensColReady(PDO $conn): bool
+    {
+        static $ok = [];
+        $k = spl_object_id($conn);
+        if (!isset($ok[$k])) {
+            try { $conn->query('SELECT sensitivity FROM access_services LIMIT 0'); $ok[$k] = true; }
+            catch (Throwable $e) { $ok[$k] = false; }
+        }
+        return $ok[$k];
+    }
+
     /** Is the audit table there (Database Verification run since it was added)? */
     public static function auditReady(PDO $conn): bool
     {
@@ -441,6 +453,7 @@ class AccessServicesService
             'owner_change_mode' => $r['owner_change_mode'],
             'grant_without_approval' => (bool)(int)($r['grant_without_approval'] ?? 0),
             'review_months'     => isset($r['review_months']) ? (int)$r['review_months'] : null,
+            'sensitivity'       => $r['sensitivity'] ?? null,   // low | medium | high (privileged) - null before Database Verification
             'is_active'         => (bool)(int)$r['is_active'],
             'groups'            => $groups,
             'forms'             => $forms,
@@ -595,6 +608,17 @@ class AccessServicesService
             }
             if (self::grantColReady($conn)) {
                 $conn->prepare('UPDATE access_services SET grant_without_approval = ? WHERE id = ?')->execute([$noApproval, $id]);
+            }
+            // Sensitivity (Access-Module-Design stage 3): high = privileged access. A new service
+            // starts at Access -> Settings' "Starting sensitivity" (default medium).
+            if (self::sensColReady($conn) && (array_key_exists('sensitivity', $in) || !$current)) {
+                $sens = (string)($in['sensitivity'] ?? '');
+                if ($sens === '' && !$current) {
+                    $d = $conn->query("SELECT setting_value FROM system_settings WHERE setting_key = 'access_new_sensitivity'")->fetchColumn();
+                    $sens = in_array($d, ['low', 'medium', 'high'], true) ? $d : 'medium';
+                }
+                if (!in_array($sens, ['low', 'medium', 'high'], true)) throw new ServiceError('validation', 'invalid_field', 'Choose how sensitive the access is.');
+                $conn->prepare('UPDATE access_services SET sensitivity = ? WHERE id = ?')->execute([$sens, $id]);
             }
             $conn->commit();
         } catch (Throwable $e) {
@@ -928,6 +952,66 @@ class AccessServicesService
         foreach ($changeIds as $cid) self::runChange($conn, $cid);
         $state = self::settleGrant($conn, $grantId);
         return ['grant_id' => $grantId, 'ok' => $state !== 'failed', 'state' => $state];
+    }
+
+    // ─────────────────────────────────────────────────────────────────────────
+    //  Leavers still holding access (Access-Module-Design stage 3)
+    // ─────────────────────────────────────────────────────────────────────────
+
+    /**
+     * People whose account is no longer active but who still have access - the finding
+     * auditors raise most. One entry per person, with each service they still hold, in the
+     * companies the caller can reach.
+     */
+    public static function leaversHolding(PDO $conn, ActorContext $actor): array
+    {
+        if (!self::ready($conn)) return [];
+        $sens = self::sensColReady($conn) ? 's.sensitivity' : "'medium'";
+        $rows = $conn->query(
+            "SELECT g.id AS grant_id, g.user_id, g.granted_datetime, g.source, s.id AS service_id, s.name AS service_name, s.tenant_id, $sens AS sensitivity,
+                    COALESCE(NULLIF(u.display_name, ''), u.email) AS person, u.email
+               FROM access_grants g
+               JOIN users u ON u.id = g.user_id AND u.is_active = 0
+               JOIN access_services s ON s.id = g.service_id
+              WHERE g.state = 'active'
+           ORDER BY person, s.name"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        $out = [];
+        foreach ($rows as $r) {
+            if (!self::canReach($actor, (int)$r['tenant_id'])) continue;
+            $uid = (int)$r['user_id'];
+            $out[$uid] ??= ['user_id' => $uid, 'name' => $r['person'], 'email' => $r['email'], 'services' => []];
+            $out[$uid]['services'][] = ['grant_id' => (int)$r['grant_id'], 'service_id' => (int)$r['service_id'], 'name' => $r['service_name'],
+                                        'sensitivity' => $r['sensitivity'], 'since' => $r['granted_datetime'], 'source' => $r['source']];
+        }
+        return array_values($out);
+    }
+
+    /**
+     * Take everything a leaver still has away, each through the service's normal removal
+     * (directory, workflow or a task). Only for someone whose account is no longer active,
+     * and only in services the caller can reach. Returns how many removals were started.
+     * TRAP: Keep at least is not applied - it protects a shared folder from being emptied by
+     * people giving it up, and a leaver keeping access to "keep the folder company" is the
+     * finding itself. The service's Changes tab shows each removal like any other.
+     */
+    public static function removeAllFor(PDO $conn, ActorContext $actor, int $userId, string $reason): array
+    {
+        $u = $conn->prepare('SELECT is_active FROM users WHERE id = ?');
+        $u->execute([$userId]);
+        $active = $u->fetchColumn();
+        if ($active === false) throw new ServiceError('not_found', 'not_found', 'That person was not found.');
+        if ((int)$active === 1) throw new ServiceError('conflict', 'still_active', 'This person\'s account is still active - remove their access service by service.');
+        $reason = trim($reason) !== '' ? $reason : 'Has left';
+        $out = ['started' => 0, 'failed' => 0];
+        foreach (self::leaversHolding($conn, $actor) as $p) {
+            if ($p['user_id'] !== $userId) continue;
+            foreach ($p['services'] as $g) {
+                $r = self::remove($conn, $g['grant_id'], ['source' => 'analyst', 'reason' => $reason, 'by_analyst_id' => $actor->actorId ?: null]);
+                $r['ok'] ? $out['started']++ : $out['failed']++;
+            }
+        }
+        return $out;
     }
 
     /** The person's current (not removed) grant of a service, if any. */
@@ -1497,6 +1581,43 @@ class AccessServicesService
         } catch (Throwable $e) {
             error_log('[access] tell failure: ' . $e->getMessage());
         }
+    }
+
+    /**
+     * The Access card on Watchtower (Access-Module-Design stage 3): what needs someone to act.
+     * $scopeSql / $scopeArgs: the company filter on alias s (activeTenantReadFilter), '' for none.
+     *   red:   reviews overdue, removals a review decided that have not happened, changes that
+     *          failed and are still failed, leavers still holding access
+     *   amber: services with nobody to own them, privileged access given in the last 7 days
+     * Each figure is its own try: a table Database Verification has not added yet gives 0.
+     */
+    public static function watchtower(PDO $conn, string $scopeSql = '', array $scopeArgs = []): array
+    {
+        $out = ['services' => 0, 'reviews_overdue' => 0, 'removals_open' => 0, 'changes_failed' => 0, 'leavers' => 0,
+                'no_owner' => 0, 'privileged_new' => 0, 'privileged_holders' => 0, 'show' => false];
+        if (!self::ready($conn)) return $out;
+        $n = function (string $sql) use ($conn, $scopeArgs): int {
+            try { $q = $conn->prepare($sql); $q->execute($scopeArgs); return (int)$q->fetchColumn(); } catch (Throwable $e) { return 0; }
+        };
+        $out['services'] = $n("SELECT COUNT(*) FROM access_services s WHERE s.is_active = 1$scopeSql");
+        $out['show'] = $out['services'] > 0;
+        $out['reviews_overdue'] = $n("SELECT COUNT(*) FROM access_review_items i JOIN access_review_campaigns c ON c.id = i.campaign_id JOIN access_services s ON s.id = i.service_id
+                                      WHERE i.state = 'open' AND c.due_date < UTC_DATE()$scopeSql");
+        $out['removals_open'] = $n("SELECT COUNT(*) FROM access_review_decisions d JOIN access_services s ON s.id = d.service_id
+                                     WHERE d.decision = 'remove' AND COALESCE(d.removal_state, 'pending') <> 'done'$scopeSql");
+        $out['changes_failed'] = $n("SELECT COUNT(*) FROM access_changes c JOIN access_services s ON s.id = c.service_id WHERE c.state = 'failed'$scopeSql");
+        $out['leavers'] = $n("SELECT COUNT(DISTINCT g.user_id) FROM access_grants g JOIN users u ON u.id = g.user_id AND u.is_active = 0
+                               JOIN access_services s ON s.id = g.service_id WHERE g.state = 'active'$scopeSql");
+        $out['no_owner'] = $n("SELECT COUNT(*) FROM access_services s
+                           LEFT JOIN users ou ON ou.id = s.owner_user_id LEFT JOIN knowledge_user_groups og ON og.id = s.owner_group_id
+                               WHERE s.is_active = 1 AND COALESCE(ou.is_active, 0) = 0 AND COALESCE(og.is_active, 0) = 0$scopeSql");
+        if (self::sensColReady($conn)) {
+            $out['privileged_new'] = $n("SELECT COUNT(DISTINCT g.user_id) FROM access_grants g JOIN access_services s ON s.id = g.service_id
+                                          WHERE s.sensitivity = 'high' AND g.state IN ('active', 'adding') AND g.granted_datetime >= UTC_TIMESTAMP() - INTERVAL 7 DAY$scopeSql");
+            $out['privileged_holders'] = $n("SELECT COUNT(DISTINCT g.user_id) FROM access_grants g JOIN access_services s ON s.id = g.service_id
+                                              WHERE s.sensitivity = 'high' AND g.state = 'active'$scopeSql");
+        }
+        return $out;
     }
 
     /** Failed changes in the last 24 hours, for Watchtower: [count, last service name, last message]. */

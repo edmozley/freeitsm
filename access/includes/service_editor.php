@@ -84,6 +84,16 @@
                     </select>
                     <small class="asv-hint"><?php echo htmlspecialchars(t('access.service.review_hint')); ?></small>
                 </div>
+                <?php /* Stage 3: high = privileged access - stricter reviews, and on Watchtower. */ ?>
+                <div class="form-group" id="asSensRow">
+                    <label for="asSensitivity"><?php echo htmlspecialchars(t('access.service.sensitivity')); ?></label>
+                    <select id="asSensitivity">
+                        <?php foreach (['low', 'medium', 'high'] as $sv): ?>
+                        <option value="<?php echo $sv; ?>"><?php echo htmlspecialchars(t('access.service.sensitivity_' . $sv)); ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <small class="asv-hint"><?php echo htmlspecialchars(t('access.service.sensitivity_hint')); ?></small>
+                </div>
                 <div class="form-group">
                     <label class="asv-inline"><input type="checkbox" id="asActive"> <?php echo htmlspecialchars(t('forms.svc.f_active')); ?></label>
                     <small class="asv-hint"><?php echo htmlspecialchars(t('forms.svc.f_active_hint')); ?></small>

@@ -37,6 +37,9 @@ const AccessSettings = (function () {
         $('arsChase').value = s.access_review_chase_every;
         $('arsManager').checked = s.access_review_manager === '1';
         $('arsManagerDays').value = s.access_review_manager_days;
+        $('arsNewSens').value = s.access_new_sensitivity;
+        $('arsHighReason').checked = s.access_high_reason_keep === '1';
+        $('arsHighNoKeepAll').checked = s.access_high_no_keep_all === '1';
         rules = d.rules.slice();
         renderRules();
         fallback = {};
@@ -123,6 +126,9 @@ const AccessSettings = (function () {
             access_review_manager_days: $('arsManagerDays').value,
             access_review_fallback: fb,
             access_review_rules: rules,
+            access_new_sensitivity: $('arsNewSens').value,
+            access_high_reason_keep: $('arsHighReason').checked ? '1' : '0',
+            access_high_no_keep_all: $('arsHighNoKeepAll').checked ? '1' : '0',
         };
         const btn = $('arsSave');
         btn.disabled = true;
@@ -147,13 +153,16 @@ const AccessSettings = (function () {
         access_review_removal: 'removal', access_review_analysts_decide: 'analysts_decide', access_review_remind_before: 'remind_before',
         access_review_chase_every: 'chase_every', access_review_manager: 'manager', access_review_manager_days: 'history_manager_days',
         access_review_fallback: 'fallback', access_review_rules: 'rules',
+        access_new_sensitivity: 'new_sensitivity', access_high_reason_keep: 'high_reason_keep', access_high_no_keep_all: 'high_no_keep_all',
     };
-    const TOGGLES = ['access_reviews_enabled', 'access_review_keep_all', 'access_review_reason_keep', 'access_review_analysts_decide', 'access_review_manager'];
+    const TOGGLES = ['access_reviews_enabled', 'access_review_keep_all', 'access_review_reason_keep', 'access_review_analysts_decide', 'access_review_manager',
+                     'access_high_reason_keep', 'access_high_no_keep_all'];
     function historyValue(key, v) {
         if (v === null || v === undefined || v === '') return '<span class="asv-small">' + esc(T('history_empty')) + '</span>';
         if (TOGGLES.includes(key)) return esc(T(v === '1' ? 'history_on' : 'history_off'));
         if (key === 'access_review_schedule_mode') return esc(T(v === 'all' ? 'history_schedule_all' : 'schedule_service'));
         if (key === 'access_review_removal') return esc(T('removal_' + v));
+        if (key === 'access_new_sensitivity') return esc(window.t('access.service.sensitivity_' + v));
         if (key === 'access_review_rules') {
             let r = []; try { r = JSON.parse(v); } catch (e) { /* shown as stored */ }
             return Array.isArray(r) ? r.map((x, i) => (i + 1) + '. ' + esc(T('rule_' + x))).join('<br>') : esc(v);

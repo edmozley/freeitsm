@@ -531,6 +531,8 @@ return [
         // GH #470
         'packs_area_lms'            => 'LMS',
         'packs_area_lms_body'       => 'Policies: for each, the version in force and how many people have accepted it, must accept it again, have not yet and are overdue - or everyone who has not accepted, with their deadline. Today, not the period; the same figures as the policy\'s own page.',
+        'packs_area_access'         => 'Access',
+        'packs_area_access_body'    => 'Access services: how many there are, how many people have access and privileged access, leavers still holding access and reviews overdue (today), and access given and taken away in the period; a chart of access given and taken away; every access review started in the period or still open, with what it kept and removed; and everyone holding privileged access, with when a review last kept them.',
         'packs_area_knowledge'      => 'Knowledge',
         'packs_area_knowledge_body' => 'How the knowledge base is used and kept: a summary (published articles, reads in the period and how many by portal readers, articles written, overdue reviews, articles with no owner); the most read articles, analysts and portal readers counted apart; the articles nobody read in the period; overdue reviews and articles with no owner; what was written and changed, and by whom; and each article\'s use in tickets with its helpful votes and open outdated reports. A reader is counted once a day per article. Every block shows only articles the person reading the pack may open; each can be narrowed to one audience.',
         'packs_area_checks'        => 'Morning Checks',
@@ -857,6 +859,7 @@ return [
                 'projects' => 'Projects',
                 'starters' => 'Starters & leavers',
                 'lms'      => 'LMS',                  // Policies-Design stage 2
+                'access'   => 'Access',               // Access-Module-Design stage 3
                 'checks'   => 'Morning Checks',
             ],
             'scheme' => [
@@ -1133,6 +1136,37 @@ return [
         // Morning Checks blocks (5.11.0) - includes/report_packs/blocks_checks.php.
         // Knowledge blocks (GH #470) - includes/report_packs/blocks_knowledge.php.
         // LMS policy blocks (Policies-Design stage 2)
+        'access' => [
+            'services'      => 'Access services',
+            'people'        => 'People with access',
+            'privileged'    => 'Privileged access',
+            'leavers'       => 'Leavers holding access',
+            'overdue'       => 'Reviews overdue',
+            'given'         => 'Access given',
+            'removed'       => 'Access removed',
+            'hint_now'      => 'Today',
+            'hint_period'   => 'In the period',
+            'col_review'    => 'Review',
+            'col_started'   => 'Started',
+            'col_due'       => 'Due',
+            'col_done'      => 'Services done',
+            'col_kept'      => 'Kept',
+            'col_removed'   => 'Removed',
+            'col_not_done'  => 'Removals not done',
+            'col_state'     => 'State',
+            'col_service'   => 'Service',
+            'col_person'    => 'Person',
+            'col_since'     => 'Since',
+            'col_reviewed'  => 'Last kept by a review',
+            'state_open'    => 'Open',
+            'state_overdue' => 'Overdue',
+            'state_done'    => 'Done',
+            'never'         => 'Never',
+            'has_left'      => 'Has left',
+            'empty_reviews' => 'No access reviews in the period, and none open.',
+            'empty_privileged' => 'Nobody holds privileged access - no service is marked high sensitivity, or nobody has one.',
+        ],
+
         'lms' => [
             'col_policy'    => 'Policy',
             'col_version'   => 'Version',
@@ -1500,6 +1534,10 @@ return [
             // GH #470
             'knowledge_kpis'         => ['title' => 'Knowledge summary',        'desc' => 'Published articles, reads in the period (and how many by portal readers), articles written in the period, overdue reviews and articles with no owner. Only articles the reader of the pack may open count.'],
             'lms_policies'           => ['title' => 'Policy acceptance',        'desc' => 'Each LMS policy: the version in force, and how many people have accepted it, must accept it again, have not yet, and are overdue. Today, not the period.'],
+            'access_kpis'       => ['title' => 'Access summary',       'desc' => 'Access services, people with access, privileged access, leavers still holding access and reviews overdue today; access given and taken away in the period.'],
+            'access_trend'      => ['title' => 'Access given and removed', 'desc' => 'Access given and taken away per day, week or month across the period.'],
+            'access_reviews'    => ['title' => 'Access reviews',       'desc' => 'Every access review started in the period or still open: services done, people kept and removed, and removals not done yet.'],
+            'access_privileged' => ['title' => 'Privileged access',    'desc' => 'Everyone holding a high-sensitivity (privileged) access service, since when, and when a review last kept them. Today, not the period.'],
             'lms_policies_people'    => ['title' => 'Who has not accepted',     'desc' => 'Everyone who has not accepted the version in force of each LMS policy, overdue first, with their deadline. Today, not the period.'],
             'knowledge_most_read'    => ['title' => 'Most read articles',       'desc' => 'The articles read most in the period, with analysts and portal readers counted apart. A reader counts once a day per article.'],
             'knowledge_unread'       => ['title' => 'Articles nobody read',     'desc' => 'Published articles not read in the period - candidates for archiving or merging - with when each was last read, changed, and who owns it.'],

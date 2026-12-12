@@ -50,7 +50,8 @@ return [
             'setting_keys' => ['access_reviews_enabled', 'access_review_schedule_mode', 'access_review_all_months', 'access_review_days',
                                'access_review_remind_before', 'access_review_chase_every', 'access_review_manager', 'access_review_manager_days',
                                'access_review_keep_all', 'access_review_removal', 'access_review_fallback', 'access_review_reason_keep',
-                               'access_review_analysts_decide', 'access_review_rules'],
+                               'access_review_analysts_decide', 'access_review_rules',
+                               'access_new_sensitivity', 'access_high_reason_keep', 'access_high_no_keep_all'],
         ],
     ],
 ];

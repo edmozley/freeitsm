@@ -90,7 +90,7 @@ check($runs > 60, "positive control: $runs block runs");
 echo "3. Module access is applied per block\n";
 $denied = 0; $allowed = 0; $wrong = [];
 foreach (rpHandlers() as $key => $h) {
-    $can = analystCanAccessModule($conn, $restricted, $h['module']);
+    $can = rpBlockAllowed($conn, $restricted, $h);   // the module, and the block's capability when it names one (Access)
     try {
         rpBlockData($conn, $restricted, $key, [], $criteria);
         $can ? $allowed++ : $wrong[] = "$key returned data without {$h['module']}";

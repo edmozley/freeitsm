@@ -61,6 +61,6 @@ $translationNamespaces = ['common', 'reporting'];
     <script src="../../assets/js/report-packs/render-pptx.js?v=2"></script>
     <script src="../../assets/js/report-packs/runtime.js?v=3"></script>
     <script src="../../assets/js/report-packs/editor.js?v=1"></script>
-    <script src="../../assets/js/report-packs/designer.js?v=12"></script>
+    <script src="../../assets/js/report-packs/designer.js?v=13"></script>
 </body>
 </html>

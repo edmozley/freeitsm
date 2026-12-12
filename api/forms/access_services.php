@@ -8,6 +8,8 @@
  * GET  ?action=people&company_id=&q=   -> { success, people: [{id, name, email}] } - the owner / deputy / Add pickers
  * GET  ?action=members&id=             -> { success, service, grants, changes }
  * GET  ?action=history&id=             -> { success, ready, history: [{field, old, new, by, source, when}] } - the audit trail
+ * GET  ?action=leavers                 -> { success, leavers: [{user_id, name, email, services: [...]}] } - left, still holding access
+ * POST { action: 'remove_all', user_id, reason }        -> { success, started, failed } - everything a leaver still has
  * POST { action: 'save', id?, name, description, tenant_id, owner_user_id, owner_group_id, deputy_user_id,
  *        is_active, groups: [{id?, method, directory_group_id, label, manual_team_id}] } -> { success, id }
  * POST { action: 'delete', id }
@@ -70,6 +72,11 @@ try {
             'teams'         => array_map(fn($t) => ['id' => (int)$t['id'], 'name' => $t['name']], $teams),
             'people_groups' => array_map(fn($g) => ['id' => (int)$g['id'], 'name' => $g['name']], $peopleGroups),
             'forms'         => array_map(fn($f) => ['id' => (int)$f['id'], 'title' => $f['title']], $forms),
+            // A new service's sensitivity until someone picks another (Access -> Settings).
+            'new_sensitivity' => (function () use ($conn) {
+                $v = $conn->query("SELECT setting_value FROM system_settings WHERE setting_key = 'access_new_sensitivity'")->fetchColumn();
+                return in_array($v, ['low', 'medium', 'high'], true) ? $v : 'medium';
+            })(),
         ]);
         exit;
     }
@@ -101,6 +108,12 @@ try {
         exit;
     }
 
+    // Leavers still holding access (stage 3) - the Leavers page and the Watchtower card's link.
+    if ($method === 'GET' && $action === 'leavers') {
+        echo json_encode(['success' => true, 'leavers' => AccessServicesService::leaversHolding($conn, $actor)]);
+        exit;
+    }
+
     // The service's audit trail (History tab). load() first: the company check.
     if ($method === 'GET' && $action === 'history') {
         $sid = (int)($_GET['id'] ?? 0);
@@ -116,6 +129,9 @@ try {
     switch ($action) {
         case 'save':
             echo json_encode(['success' => true, 'id' => AccessServicesService::save($conn, $actor, $in)]);
+            break;
+        case 'remove_all':
+            echo json_encode(['success' => true] + AccessServicesService::removeAllFor($conn, $actor, (int)($in['user_id'] ?? 0), (string)($in['reason'] ?? '')));
             break;
         case 'delete':
             AccessServicesService::delete($conn, $actor, (int)($in['id'] ?? 0));

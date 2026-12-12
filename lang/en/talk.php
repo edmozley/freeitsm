@@ -91,6 +91,7 @@ return [
         'workflow_failures' => 'failed workflows',
         'report_packs'     => 'report packs',
         'training_due'     => 'training due',
+        'access_overview'  => 'access reviews and leavers',
         'find_file'        => 'Files',
         'search_wiki'      => 'the Engineering wiki',
         'job_run'          => 'background job runs',

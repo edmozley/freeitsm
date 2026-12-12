@@ -94,7 +94,8 @@ try {
                 if ($p['user_id'] === $userId && !in_array('self', $p['flags'], true)) $p['flags'][] = 'self';
             }
             unset($p);
-            echo json_encode(['success' => true] + $data + ['options' => ['keep_all' => $set['access_review_keep_all'] === '1', 'reason_keep' => $set['access_review_reason_keep'] === '1']]);
+            echo json_encode(['success' => true] + $data + ['options' => ['keep_all' => AccessReviewsService::keepAllAllowed($set, $data['item']['sensitivity'] ?? 'medium'),
+                                                                          'reason_keep' => AccessReviewsService::reasonKeepNeeded($set, $data['item']['sensitivity'] ?? 'medium')]]);
             break;
         case 'people':
             echo json_encode(['success' => true, 'people' => AccessPortal::peopleToAdd($conn, $userId, (int)($_GET['service'] ?? 0), (string)($_GET['q'] ?? ''))]);
