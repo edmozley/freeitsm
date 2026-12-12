@@ -6333,6 +6333,69 @@ CREATE TABLE IF NOT EXISTS `api_rate_limits` (
 -- and workflow events keep a real author.
 -- ----------------------------------------------------------
 
+-- MCP sign-in with OAuth (MCP-OAuth-Design, 12 December 2026). FreeITSM is the authorization
+-- server: an AI app is sent to FreeITSM's own sign-in (password, SSO, MFA as always), the person
+-- allows it on a consent screen, and the app gets a short access token and a rotating refresh
+-- token. Every token is stored HASHED, like API keys; the raw value is shown to the app once.
+--
+-- oauth_clients: the apps. 'manual' = added by an administrator (client_id generated);
+-- 'cimd' = an app that identified itself with a Client ID Metadata Document (client_id is its
+-- HTTPS address; the document is cached here). is_approved: the "only apps I have approved" list.
+CREATE TABLE IF NOT EXISTS `oauth_clients` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `client_id`         VARCHAR(500) NOT NULL,
+    `client_id_hash`    CHAR(64) NOT NULL,                 -- sha256 of client_id (the unique key)
+    `name`              VARCHAR(200) NOT NULL,
+    `redirect_uris`     TEXT NOT NULL,                     -- JSON list, matched exactly
+    `source`            VARCHAR(10) NOT NULL DEFAULT 'manual',   -- manual | cimd
+    `is_approved`       TINYINT(1) NOT NULL DEFAULT 0,
+    `fetched_datetime`  DATETIME NULL,                     -- cimd: when the document was last read
+    `created_by`        INT NULL,
+    `created_datetime`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_oauth_client_hash` (`client_id_hash`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- One-use sign-in codes: 60 seconds, PKCE S256, bound to the app, the return address and the resource.
+CREATE TABLE IF NOT EXISTS `oauth_codes` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `code_hash`         CHAR(64) NOT NULL,
+    `client_id_hash`    CHAR(64) NOT NULL,
+    `analyst_id`        INT NOT NULL,
+    `redirect_uri`      VARCHAR(1000) NOT NULL,
+    `code_challenge`    VARCHAR(128) NOT NULL,
+    `scopes`            VARCHAR(255) NOT NULL,
+    `resource`          VARCHAR(500) NOT NULL,
+    `expires_datetime`  DATETIME NOT NULL,
+    `used`              TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_oauth_code_hash` (`code_hash`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- A connection ("grant"): one row per access token, chained by grant_id - a refresh replaces the
+-- row's tokens (rotation). A refresh token used twice means it was copied: the whole grant is revoked.
+CREATE TABLE IF NOT EXISTS `oauth_tokens` (
+    `id`                    INT NOT NULL AUTO_INCREMENT,
+    `grant_id`              CHAR(32) NOT NULL,              -- the connection (survives rotation)
+    `client_id_hash`        CHAR(64) NOT NULL,
+    `analyst_id`            INT NOT NULL,
+    `scopes`                VARCHAR(255) NOT NULL,
+    `resource`              VARCHAR(500) NOT NULL,
+    `access_hash`           CHAR(64) NOT NULL,
+    `access_expires`        DATETIME NOT NULL,
+    `refresh_hash`          CHAR(64) NULL,
+    `refresh_expires`       DATETIME NULL,
+    `replaced`              TINYINT(1) NOT NULL DEFAULT 0,  -- rotated out: its refresh token must never work again
+    `revoked`               TINYINT(1) NOT NULL DEFAULT 0,
+    `created_datetime`      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `last_used_datetime`    DATETIME NULL,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_oauth_access` (`access_hash`),
+    KEY `idx_oauth_refresh` (`refresh_hash`),
+    KEY `idx_oauth_grant` (`grant_id`),
+    KEY `idx_oauth_analyst` (`analyst_id`, `revoked`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `api_keys` (
     `id`                    INT NOT NULL AUTO_INCREMENT,
     `name`                  VARCHAR(100) NOT NULL,

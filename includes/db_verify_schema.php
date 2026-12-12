@@ -4850,6 +4850,47 @@ return [
     // REST API v1 keys (System > API) — distinct from the legacy `apikeys`
     // table above (api/external ingest): stored hashed, granular permission
     // map (JSON), optional company scope, acts as an analyst.
+    // MCP sign-in with OAuth (MCP-OAuth-Design): apps, one-use codes, tokens (all hashed).
+    'oauth_clients' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'client_id'        => 'VARCHAR(500) NOT NULL',
+        'client_id_hash'   => 'CHAR(64) NOT NULL',
+        'name'             => 'VARCHAR(200) NOT NULL',
+        'redirect_uris'    => 'TEXT NOT NULL',
+        'source'           => "VARCHAR(10) NOT NULL DEFAULT 'manual'",
+        'is_approved'      => 'TINYINT(1) NOT NULL DEFAULT 0',
+        'fetched_datetime' => 'DATETIME NULL',
+        'created_by'       => 'INT NULL',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+    'oauth_codes' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'code_hash'        => 'CHAR(64) NOT NULL',
+        'client_id_hash'   => 'CHAR(64) NOT NULL',
+        'analyst_id'       => 'INT NOT NULL',
+        'redirect_uri'     => 'VARCHAR(1000) NOT NULL',
+        'code_challenge'   => 'VARCHAR(128) NOT NULL',
+        'scopes'           => 'VARCHAR(255) NOT NULL',
+        'resource'         => 'VARCHAR(500) NOT NULL',
+        'expires_datetime' => 'DATETIME NOT NULL',
+        'used'             => 'TINYINT(1) NOT NULL DEFAULT 0',
+    ],
+    'oauth_tokens' => [
+        'id'                 => 'INT NOT NULL AUTO_INCREMENT',
+        'grant_id'           => 'CHAR(32) NOT NULL',
+        'client_id_hash'     => 'CHAR(64) NOT NULL',
+        'analyst_id'         => 'INT NOT NULL',
+        'scopes'             => 'VARCHAR(255) NOT NULL',
+        'resource'           => 'VARCHAR(500) NOT NULL',
+        'access_hash'        => 'CHAR(64) NOT NULL',
+        'access_expires'     => 'DATETIME NOT NULL',
+        'refresh_hash'       => 'CHAR(64) NULL',
+        'refresh_expires'    => 'DATETIME NULL',
+        'replaced'           => 'TINYINT(1) NOT NULL DEFAULT 0',
+        'revoked'            => 'TINYINT(1) NOT NULL DEFAULT 0',
+        'created_datetime'   => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'last_used_datetime' => 'DATETIME NULL',
+    ],
     'api_keys' => [
         'id'                    => 'INT NOT NULL AUTO_INCREMENT',
         'name'                  => 'VARCHAR(100) NOT NULL',

@@ -34,5 +34,14 @@ return [
             'sensitive' => true,
             'restrict'  => null,
         ],
+        [
+            // MCP sign-in (MCP-OAuth-Design, Ed 12 Dec 2026: only people given this permission,
+            // least privilege). Here because MCP belongs to no one module and Reporting holds
+            // FreeITSM's AI. A connected app never sees more than the person may see.
+            'cap'       => capKey(Cap::REPORTING_MCP_CONNECT),
+            'grant'     => 'Connect AI apps to FreeITSM by signing in (MCP sign-in) - an app sees only what this person may see',
+            'sensitive' => true,
+            'restrict'  => null,
+        ],
     ],
 ];

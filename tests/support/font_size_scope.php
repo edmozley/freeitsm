@@ -50,6 +50,7 @@ function fontSizeScopeFiles(string $root): array
         'includes/task_contractors.php', 'includes/ticket_merge.php', 'includes/notifications_router.php',
         'includes/self_service_email.php', 'includes/sla_notifications.php', 'includes/lms_reminders.php',
         'includes/template_email.php', 'includes/contract_report.php', 'includes/domains/alerts.php',
+        'includes/mcp_oauth.php', // the "AI app connected" email
     ];
     $out = [];
     $it = new RecursiveIteratorIterator(new RecursiveDirectoryIterator($root, FilesystemIterator::SKIP_DOTS));

@@ -50,6 +50,7 @@ const EMAIL_LOG_ROUTES = [
     // reviewer's manager - its own route for the same reason as training.
     'access_review'  => 'Access review',
     'access_expiry'  => 'Access ending',   // Access-Module-Design stage 4: access for a limited time
+    'mcp_connect'    => 'AI app connected',   // MCP sign-in: the person is told a new app was connected
     // An inbound email over the attachment limits (GH #170): the alert to the
     // addresses in the settings, and the reply to the sender.
     'oversize_alert' => 'Oversized email alert',

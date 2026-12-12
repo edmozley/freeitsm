@@ -147,15 +147,35 @@ if ($method !== 'POST') { header('Allow: POST'); mcpReply(405); }
 require_once __DIR__ . '/../../includes/api_security.php';
 apiActivityStart('mcp');
 
-// ---- Auth (the REST API's keys) ---------------------------------------------
-// A missing key is answered here with the challenge MCP clients look for; the
-// rest - unknown, disabled, expired, rate-limited - by apiAuthenticate().
-if (apiExtractKey() === null) {
-    header('WWW-Authenticate: Bearer realm="FreeITSM MCP"');
-    mcpReply(401, ['error' => 'Send an API key from System - API as "Authorization: Bearer <key>". It needs the MCP permission.']);
-}
+// ---- Auth: an API key, or (MCP sign-in, MCP-OAuth-Design) a token from signing in ----
+// A missing credential is answered here with the challenge MCP clients look for. With MCP
+// sign-in switched on, the challenge names the protected resource metadata, which is how an
+// AI app's "Add connector" finds FreeITSM's sign-in. The rest - unknown, disabled, expired,
+// rate-limited keys - is apiAuthenticate()'s.
+require_once dirname(__DIR__, 2) . '/includes/mcp_oauth.php';
 $conn = connectToDatabase();
-$apiKey = apiAuthenticate($conn);
+$oauthOn = mcpOAuthEnabled($conn);
+$challenge = 'Bearer realm="FreeITSM MCP"' . ($oauthOn ? ', resource_metadata="' . mcpOAuthBase() . 'api/oauth/protected-resource.php", scope="mcp"' : '');
+$raw = apiExtractKey();
+if ($raw === null) {
+    header('WWW-Authenticate: ' . $challenge);
+    mcpReply(401, ['error' => $oauthOn
+        ? 'Sign in to FreeITSM from your AI app, or send an API key from System - API as "Authorization: Bearer <key>".'
+        : 'Send an API key from System - API as "Authorization: Bearer <key>". It needs the MCP permission.']);
+}
+if (str_starts_with($raw, 'fitsmo_')) {
+    // TRAP: a sign-in token is checked by mcpOAuthAuthenticate() - this person, still active,
+    // still holding the permission, a token for THIS endpoint - and becomes the same shape an
+    // API key is, so every tool below treats it exactly as it treats a key.
+    $apiKey = mcpOAuthAuthenticate($conn, $raw);
+    if ($apiKey === null) {
+        header('WWW-Authenticate: ' . $challenge . ', error="invalid_token"');
+        mcpReply(401, ['error' => 'This sign-in has expired or been ended. Sign in to FreeITSM again from your AI app.']);
+    }
+    $GLOBALS['FREEITSM_API_CONN'] = $conn;
+} else {
+    $apiKey = apiAuthenticate($conn);
+}
 // Never wider than the analyst the key acts as (includes/mcp/tools.php).
 $apiKey['company_scope'] = mcpEffectiveScope($conn, $apiKey);
 $perms = $apiKey['permissions'] ?? [];

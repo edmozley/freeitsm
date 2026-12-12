@@ -39,6 +39,19 @@ return [
         'check'    => ['rows', 'api_keys', "active = 1 AND permissions LIKE '%\"mcp\"%'"],
     ],
     [
+        // MCP-OAuth-Design stages 1+2 (6.6.0): an AI app connected by signing in, not a key.
+        'id'       => 'system.mcp_signin',
+        'module'   => 'system',
+        'tier'     => 'extra',
+        'category' => 'ai',
+        'title'    => 'An AI app connected by signing in',
+        'what'     => 'MCP sign-in (System -> API -> MCP sign-in): a person connects Claude, ChatGPT or another AI app by signing in to FreeITSM and pressing Allow, instead of copying a key - the app reads FreeITSM as them, read-only.',
+        'why'      => 'No keys to copy, hand round or forget to revoke: each person connects their own app, sees exactly what it may read, and ends it in Preferences -> Connected apps.',
+        'done'     => 'Somebody has connected an AI app by signing in.',
+        'link'     => 'system/help/api.php#mcp-signin',
+        'check'    => ['rows', 'oauth_tokens', 'revoked = 0'],
+    ],
+    [
         'id'       => 'system.browser_extension',
         'module'   => 'system',
         'tier'     => 'extra',

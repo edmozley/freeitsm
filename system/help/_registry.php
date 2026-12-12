@@ -273,6 +273,7 @@ function getHelpTopics() {
                 ['id' => 'using',       'label' => 'Using the API'],
                 ['id' => 'docs',        'label' => 'Docs & testing'],
                 ['id' => 'mcp',         'label' => 'AI assistants (MCP)'],
+                ['id' => 'mcp-signin',  'label' => 'MCP sign-in'],
                 ['id' => 'restrict',    'label' => 'Where and when'],
                 ['id' => 'threats',     'label' => 'Threat protection'],
                 ['id' => 'activity',    'label' => 'Activity log'],

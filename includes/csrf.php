@@ -54,6 +54,7 @@ const CSRF_QUERY       = '_csrf';
  */
 const CSRF_EXEMPT_PATHS = [
     'api/v1/',                         // REST API: API key, CORS * by design
+    'api/oauth/',                      // MCP sign-in: token/revoke for AI apps - no cookie, PKCE (MCP-OAuth-Design)
     'api/external/',                   // inventory agents: API key
     'api/messaging/webhook.php',       // Telegram, Slack, WhatsApp, Twilio: signed
     'api/calendar/graph_notify.php',   // Microsoft Graph change notifications

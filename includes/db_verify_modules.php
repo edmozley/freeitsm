@@ -53,6 +53,7 @@ $DB_VERIFY_MODULE_PREFIXES = [
     // --- System / security / access management ---
     'analyst'          => 'system',
     'rbac_'            => 'system',
+    'oauth_'           => 'system',   // MCP sign-in (MCP-OAuth-Design): apps, codes, tokens
     'api_key'          => 'system',
     'apikeys'          => 'system',
     'api_rate'         => 'system',

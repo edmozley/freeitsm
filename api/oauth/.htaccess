@@ -1,0 +1,6 @@
+# MCP sign-in (MCP-OAuth-Design): the discovery documents at the addresses clients look for
+# when the issuer is <install>/api/oauth - "path appended" (OpenID style) and RFC 8414 style.
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteRule ^\.well-known/(oauth-authorization-server|openid-configuration)/?$ metadata.php [L]
+</IfModule>

@@ -181,6 +181,19 @@ $mcpUrl = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . BASE_URL . 
         .perm-warn p { margin: 6px 0 0; }
         .perm-warn ul { margin: 6px 0 0; padding-left: 20px; }
         .tp-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 0 14px; }
+        /* MCP sign-in tab */
+        .ms-check { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0; font-size: var(--font-size-md, 13px); }
+        .ms-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 10px; }
+        .ms-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-md, 13px); }
+        .ms-table th, .ms-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border, #eee); vertical-align: top; }
+        .ms-table th { font-weight: 600; color: var(--text-muted, #666); }
+        .ms-row-actions { display: flex; justify-content: flex-end; gap: 6px; }
+        .ms-dim { color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); display: block; word-break: break-all; }
+        /* Label above its box, like the other settings pages. */
+        .ms-field { display: block; margin: 4px 0 10px; font-size: var(--font-size-md, 13px); }
+        .ms-field > span { display: block; font-weight: 600; margin-bottom: 4px; color: var(--text); }
+        #tabSignin .ms-field input { width: 100%; max-width: 260px; box-sizing: border-box; font-family: inherit; font-size: var(--font-size-md, 13px); padding: 7px 9px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--text); }
+        #tabSignin textarea { width: 100%; box-sizing: border-box; font-family: inherit; font-size: var(--font-size-md, 13px); padding: 6px 8px; border: 1px solid var(--border); border-radius: 4px; background: var(--surface); color: var(--text); }
         .tp-section { border-top: 1px solid var(--border-soft, #eee); padding-top: 16px; margin-top: 16px; }
         .tp-section:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
         .tp-section h4 { margin: 0 0 2px; font-size: var(--font-size-lg, 14px); color: var(--text, #333); }
@@ -236,6 +249,7 @@ $mcpUrl = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . BASE_URL . 
             <button class="api-tab" data-tab="threats" role="tab"><?php echo htmlspecialchars(t('system.api.tab_threats')); ?></button>
             <button class="api-tab" data-tab="activity" role="tab"><?php echo htmlspecialchars(t('system.api.tab_activity')); ?></button>
             <button class="api-tab" data-tab="scripts" role="tab"><?php echo htmlspecialchars(t('system.api.tab_scripts')); ?></button>
+            <button class="api-tab" data-tab="signin" role="tab"><?php echo htmlspecialchars(t('system.mcp_signin.admin_heading')); ?></button>
         </div>
         <div id="tabKeys">
 
@@ -300,6 +314,58 @@ $mcpUrl = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . BASE_URL . 
                 </tbody>
             </table>
         </div>
+        </div>
+        <!-- MCP sign-in with OAuth (MCP-OAuth-Design): assets/js/mcp-signin-admin.js, api/system/api_keys/mcp_signin.php -->
+        <?php $S = fn(string $k, array $p = []) => htmlspecialchars(t('system.mcp_signin.' . $k, $p)); ?>
+        <div id="tabSignin" style="display:none;">
+            <div class="info-note" id="msNotReady" style="display:none; margin-bottom:14px;"><?php echo $S('not_ready'); ?></div>
+            <div id="msBody" style="display:none;">
+            <div class="settings-card">
+                <h3><?php echo $S('admin_heading'); ?></h3>
+                <p class="card-desc"><?php echo $S('admin_intro'); ?></p>
+                <div class="info-note" id="msHttps" style="display:none; margin-bottom:12px;"><?php echo $S('https_needed'); ?></div>
+                <div class="tp-section">
+                    <label class="ms-check"><input type="checkbox" id="msEnabled"> <strong><?php echo $S('enabled'); ?></strong></label>
+                    <p><?php echo $S('enabled_help'); ?></p>
+                    <p><?php echo $S('mcp_address'); ?> <code id="msMcpUrl"></code></p>
+                </div>
+                <div class="tp-section">
+                    <h4><?php echo $S('scopes'); ?></h4>
+                    <p><?php echo $S('scopes_help'); ?></p>
+                    <div id="msScopes"></div>
+                </div>
+                <div class="tp-section">
+                    <h4><?php echo $S('policy'); ?></h4>
+                    <label class="ms-check"><input type="radio" name="msPolicy" value="any"> <?php echo $S('policy_any'); ?></label>
+                    <label class="ms-check"><input type="radio" name="msPolicy" value="approved"> <?php echo $S('policy_approved'); ?></label>
+                </div>
+                <div class="tp-section">
+                    <div class="tp-grid">
+                        <label class="ms-field"><span><?php echo $S('access_ttl'); ?></span><input type="number" id="msTtl" min="5" max="1440"></label>
+                        <label class="ms-field"><span><?php echo $S('refresh_days'); ?></span><input type="number" id="msDays" min="1" max="365"></label>
+                    </div>
+                    <label class="ms-check"><input type="checkbox" id="msNotify"> <?php echo $S('notify'); ?></label>
+                    <label class="ms-check"><input type="checkbox" id="msPrivate"> <?php echo $S('allow_private'); ?></label>
+                </div>
+                <div class="ms-actions"><button type="button" class="btn btn-primary" id="msSave"><?php echo $S('save'); ?></button></div>
+            </div>
+            <div class="settings-card">
+                <h3><?php echo $S('apps_heading'); ?></h3>
+                <p class="card-desc"><?php echo $S('apps_help'); ?></p>
+                <div id="msApps"></div>
+                <div class="tp-section">
+                    <div class="tp-grid">
+                        <label class="ms-field"><span><?php echo $S('app_name'); ?></span><input type="text" id="msAppName" maxlength="200"></label>
+                        <label class="ms-field"><span><?php echo $S('app_redirects'); ?></span><textarea id="msAppRedirects" rows="2"></textarea></label>
+                    </div>
+                    <div class="ms-actions"><button type="button" class="btn btn-secondary" id="msAppAdd"><?php echo $S('app_add'); ?></button></div>
+                </div>
+            </div>
+            <div class="settings-card">
+                <h3><?php echo $S('conn_heading'); ?></h3>
+                <div id="msConns"></div>
+            </div>
+            </div>
         </div>
         <!-- GH #287: Threat protection -->
         <div id="tabThreats" style="display:none;">
@@ -881,6 +947,8 @@ $mcpUrl = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . BASE_URL . 
         document.getElementById('tabThreats').style.display = name === 'threats' ? '' : 'none';
         document.getElementById('tabActivity').style.display = name === 'activity' ? '' : 'none';
         document.getElementById('tabScripts').style.display = name === 'scripts' ? '' : 'none';
+        document.getElementById('tabSignin').style.display = name === 'signin' ? '' : 'none';
+        if (name === 'signin') McpSignin.load();
         if (name === 'scripts') ApiScripts.load();
         if (name === 'threats' && !tpLoaded) { tpLoaded = true; loadThreats(); }
         if (name === 'activity' && !acLoaded) { acLoaded = true; loadActivitySettings(); loadActivity(); loadArchives(); }
@@ -926,9 +994,10 @@ $mcpUrl = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . BASE_URL . 
         } finally { btn.disabled = false; }
     });
 
-    loadKeys().then(() => { const tb = new URLSearchParams(location.search).get('tab'); if (tb === 'threats' || tb === 'activity' || tb === 'scripts') showTab(tb); });
+    loadKeys().then(() => { const tb = new URLSearchParams(location.search).get('tab'); if (tb === 'threats' || tb === 'activity' || tb === 'scripts' || tb === 'signin') showTab(tb); });
     </script>
     <script src="../../assets/js/api-scripts.js?v=1"></script>
+    <script src="../../assets/js/mcp-signin-admin.js?v=2"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

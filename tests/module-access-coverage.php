@@ -38,6 +38,7 @@ $EXEMPT_DIRS = [
     'api/myaccount/'    => 'your own profile, signature, password and MFA - every analyst has one',
     'api/external/'     => 'inventory agents, authenticated by API key',
     'api/webchat/'      => 'the public web-chat widget on a customer website',
+    'api/oauth/'        => 'MCP sign-in (OAuth): an AI app swapping a code or refresh token, discovery documents and revoking - no session, the code/token is the credential; the person and their permission are checked when they sign in (oauth/authorize.php) and on every MCP request (includes/mcp_oauth.php)',
     'api/help_assistant/' => 'the help assistant is on every page, not a module: helpAssistantRequireJson() lets in only analysts it is switched on for, and the search only returns help for modules they can open (helpSectionsFor() asks analystCanAccessModule())',
 ];
 
@@ -51,7 +52,8 @@ $EXEMPT = [
     'api/messaging/webhook.php'            => 'inbound messages from Telegram/WhatsApp/Slack, verified per channel',
     'api/messaging/media.php'              => 'media for inbound messages, served to the channel provider',
     'api/watchtower/get_dashboard_ext.php' => 'browser extension, authenticated by API key',
-    'api/mcp/index.php'                    => 'MCP server: bearer API key with mcp.read, no session; each tool checks module access (includes/mcp/tools.php)',
+    'api/mcp/index.php'                    => 'MCP server: bearer API key with mcp.read, or an MCP sign-in token (fitsmo_), no session; each tool checks module access (includes/mcp/tools.php)',
+    'api/system/my_connected_apps.php'     => 'Preferences -> Connected apps: every analyst sees and ends only their own MCP sign-in connections, not a module',
     'api/change-management/_field_catalogue.php' => 'an include, not an endpoint',
     'api/cmdb/_ai_helpers.php'             => 'an include, not an endpoint',
     'api/forms/_ai_helpers.php'            => 'an include, not an endpoint',

@@ -340,6 +340,11 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
 
         .pref-section:last-child { margin-bottom: 0; }
 
+        /* Connected apps (MCP sign-in) - assets/js/connected-apps.js */
+        .ca-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-md, 13px); }
+        .ca-table th, .ca-table td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border, #eee); vertical-align: top; }
+        .ca-table th { font-weight: 600; color: var(--text-muted, #666); }
+
         .pref-section h3 {
             margin: 0 0 6px 0;
             font-size: var(--font-size-xl, 16px);
@@ -489,6 +494,8 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
     </style>
     <!-- Mobile layer LAST, after this page's own <style> (Techniques §9). -->
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
+    <?php echo Tz::scriptTag(); ?>
+    <script src="../../assets/js/tz.js?v=5"></script>
 </head>
 <body data-mobile-module="system" data-mobile-page="settings" data-mobile-shell="own">
     <div class="settings-shell">
@@ -525,6 +532,18 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
                     $wrPrefs = null;
                 }
             }
+            // MCP sign-in (MCP-OAuth-Design): Connected apps, for someone who may connect AI apps
+            // or still has a connection (losing the permission must not hide what is connected).
+            $showConnected = false;
+            if (isset($_SESSION['analyst_id'])) {
+                try {
+                    require_once __DIR__ . '/../../includes/mcp_oauth.php';
+                    $caConn = connectToDatabase();
+                    $showConnected = mcpOAuthReady($caConn) && (mcpOAuthAnalystMay($caConn, (int)$_SESSION['analyst_id'])
+                        || mcpOAuthConnections($caConn, (int)$_SESSION['analyst_id']));
+                } catch (Throwable $e) { $showConnected = false; }
+            }
+            if ($showConnected) $prefTabs['connected-apps'] = t('system.mcp_signin.pref_tab');
             if ($wrPrefs !== null) {
                 $prefTabs = array_slice($prefTabs, 0, 3, true)
                           + ['war-room' => t('war-room.title')]
@@ -1340,6 +1359,17 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
                 </div>
             </div>
         </div><!-- /#details-tab -->
+
+        <?php if (!empty($showConnected)): ?>
+        <div class="tab-content" id="connected-apps-tab">
+            <div class="pref-section">
+                <h3><?php echo htmlspecialchars(t('system.mcp_signin.pref_tab')); ?></h3>
+                <p><?php echo htmlspecialchars(t('system.mcp_signin.pref_intro')); ?></p>
+                <div id="connectedApps"></div>
+            </div>
+        </div>
+        <script src="../../assets/js/connected-apps.js?v=1" defer></script>
+        <?php endif; ?>
 
         <?php if ($wrPrefs !== null): ?>
         <!-- War room (5.9.0). These were three cramped controls under the war room's

@@ -162,6 +162,8 @@ enum Cap: string
     // do - an interval, "not used here" - which can silence an alarm: sensitive.
     case REPORTING_JOB_HEALTH   = 'reporting.job_health';
     case REPORTING_JOB_SETTINGS = 'reporting.job_settings';
+    // MCP sign-in (MCP-OAuth-Design, decided 12 Dec 2026): connect an AI app by signing in.
+    case REPORTING_MCP_CONNECT  = 'reporting.mcp_connect';
 
     // ---- Knowledge ---------------------------------------------------------
     case KNOWLEDGE_MANAGE      = 'knowledge.manage';       // umbrella
