@@ -343,16 +343,16 @@ function rpHandlers(): array
         ],
         // Access (Access-Module-Design stage 3) - includes/report_packs/blocks_access.php
         // 'cap': who has which access is its own permission (rpBlockAllowed()).
-        'access.kpis' => ['module' => 'access', 'cap' => Cap::ACCESS_SERVICES, 'kind' => 'kpi', 'fn' => 'rpAccessKpis', 'opts' => []],
+        'access.kpis' => ['module' => 'access', 'cap' => capKey(Cap::ACCESS_SERVICES), 'kind' => 'kpi', 'fn' => 'rpAccessKpis', 'opts' => []],
         'access.trend' => [
-            'module' => 'access', 'cap' => Cap::ACCESS_SERVICES, 'kind' => 'chart', 'fn' => 'rpAccessTrend',
+            'module' => 'access', 'cap' => capKey(Cap::ACCESS_SERVICES), 'kind' => 'chart', 'fn' => 'rpAccessTrend',
             'opts' => [
                 'grouping' => rpOptSelect(t('reporting.packs.opt.grouping'), $grouping, 'auto'),
                 'chart'    => rpOptSelect(t('reporting.packs.opt.chart'), ['bar' => t('reporting.packs.chart.bar'), 'line' => t('reporting.packs.chart.line')], 'bar'),
             ],
         ],
-        'access.reviews'    => ['module' => 'access', 'cap' => Cap::ACCESS_SERVICES, 'kind' => 'table', 'fn' => 'rpAccessReviews', 'opts' => ['limit' => rpOptInt(t('reporting.packs.opt.rows'), 5, 500, 50)]],
-        'access.privileged' => ['module' => 'access', 'cap' => Cap::ACCESS_SERVICES, 'kind' => 'table', 'fn' => 'rpAccessPrivileged', 'opts' => ['limit' => rpOptInt(t('reporting.packs.opt.rows'), 5, 2000, 200)]],
+        'access.reviews'    => ['module' => 'access', 'cap' => capKey(Cap::ACCESS_SERVICES), 'kind' => 'table', 'fn' => 'rpAccessReviews', 'opts' => ['limit' => rpOptInt(t('reporting.packs.opt.rows'), 5, 500, 50)]],
+        'access.privileged' => ['module' => 'access', 'cap' => capKey(Cap::ACCESS_SERVICES), 'kind' => 'table', 'fn' => 'rpAccessPrivileged', 'opts' => ['limit' => rpOptInt(t('reporting.packs.opt.rows'), 5, 2000, 200)]],
         'knowledge.most_read' => [
             'module' => 'knowledge', 'kind' => 'table', 'fn' => 'rpKbMostRead',
             'opts' => ['audience' => rpKbAudienceOpt(), 'limit' => rpOptInt(t('reporting.packs.opt.rows'), 3, 500, 20)],
@@ -711,7 +711,7 @@ function rpBlockAllowed(PDO $conn, int $analystId, array $h): bool
     if (!analystCanAccessModule($conn, $analystId, $h['module'])) return false;
     if (!empty($h['cap'])) {
         require_once __DIR__ . '/../rbac.php';
-        return analystHasCapability($conn, $analystId, $h['cap']);
+        return analystHasCapability($conn, $analystId, Cap::from($h['cap']));   // 'cap' is a capKey() string
     }
     return true;
 }
