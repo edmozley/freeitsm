@@ -61,7 +61,7 @@ return [
         'intro' => 'Kto komu podlega, na podstawie przełożonego zapisanego przy każdej osobie - przez synchronizację katalogu lub ręcznie w Zgłoszenia → Użytkownicy.',
         'search' => 'Znajdź kogoś',
         'search_ph' => 'Imię i nazwisko, e-mail, stanowisko...',
-        'search_ph_names' => 'Imię i nazwisko, stanowisko, dział...',   // the portal's search, which does not look in email (GH #414)
+        'search_ph_names' => 'Imię i nazwisko, stanowisko, dział...',
         'no_results' => 'Nikt nie pasuje.',
         'view' => 'Widok',
         'view_tree' => 'Drzewo',
@@ -70,9 +70,9 @@ return [
         'loading' => 'Ładowanie...',
         'empty' => 'Nikt nie ma jeszcze zapisanego przełożonego, więc nie ma schematu do narysowania. Przełożeni pochodzą z synchronizacji katalogu lub są ustawiani w Zgłoszenia → Użytkownicy.',
         'not_found' => 'Tej osoby nie ma na schemacie, który możesz zobaczyć.',
-        'on_own' => '{name} nie ma przełożonego ani podwładnych, więc jest pokazana osobno.',   // GH #414
+        'on_own' => '{name} nie ma przełożonego ani podwładnych, więc jest pokazana osobno.',
         'leaver' => 'Odchodzący',
-        'you' => 'Ty',   // the reader, on the portal's chart (GH #414)
+        'you' => 'Ty',
         'reports_n' => 'Podlega mu: {n}',
         'reports_total' => 'Podlega mu: {n}, łącznie pod nim: {total}',
         'expand' => 'Pokaż, kto podlega: {name}',
@@ -271,7 +271,6 @@ return [
     ],
     'list' => [
         'search' => 'Szukaj',
-        // GH #397: People is a view, so New hands off to the screen that creates it.
         'new' => 'Nowy',
         'new_person_title' => 'Dodaj osobę w Zgłoszenia -> Użytkownicy',
         'new_company_title' => 'Dodaj firmę w System -> Firmy',
@@ -326,16 +325,16 @@ return [
         'manager' => 'Przełożony',
         'reports' => 'Podwładni',
         'groups' => 'Grupy',
-        'responsible_for' => 'Odpowiada za',   // GH #160 Part B
-        'role_owner' => 'właściciel',   // GH #160 Part B
-        'role_deputy' => 'zastępca',   // GH #160 Part B
-        'cc_inactive' => 'nieaktywne',   // GH #160 Part B
+        'responsible_for' => 'Odpowiada za',
+        'role_owner' => 'właściciel',
+        'role_deputy' => 'zastępca',
+        'cc_inactive' => 'nieaktywne',
         'company' => 'Firma',
         'source' => 'Źródło',
         'first_seen' => 'Po raz pierwszy widziano',
         'left' => 'Odejście',
         'leaver' => 'Odchodzący',
-        'open_in' => 'Otwórz w',   // GH #397: Edit is on the page; these only open
+        'open_in' => 'Otwórz w',
         'tickets_app' => 'Zgłoszenia',
         'assets_app' => 'Zasoby',
         'org' => 'Organizacja',
@@ -394,6 +393,20 @@ return [
         'col_model' => 'Model',
         'col_holder' => 'Posiadacz',
         'col_since' => 'Od',
+        'licences' => 'Licencje, których używa',
+        'access' => 'Dostęp',
+        'col_service' => 'Usługa',
+        'col_access_why' => 'Skąd',
+        'access_has' => 'Ma dostęp',
+        'access_changing' => 'W trakcie zmiany',
+        'access_removed' => 'Usunięto {date}',
+        'access_source_analyst' => 'Dodany przez service desk',
+        'access_source_request' => 'Na wniosek',
+        'access_source_owner' => 'Dodany przez właściciela',
+        'access_source_directory' => 'Znaleziony w katalogu',
+        'col_licence' => 'Licencja',
+        'col_for' => 'Dla',
+        'licence_them' => 'Ta osoba',
         'col_contract' => 'Kontrakt',
         'col_with' => 'Klient',
         'col_ends' => 'Kończy się',

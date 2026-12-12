@@ -61,7 +61,7 @@ return [
         'intro' => 'Quién depende de quién, a partir del responsable registrado para cada persona, por sincronización del directorio o a mano en Tickets → Usuarios.',
         'search' => 'Buscar a alguien',
         'search_ph' => 'Nombre, correo, puesto...',
-        'search_ph_names' => 'Nombre, puesto, departamento...',   // the portal's search, which does not look in email (GH #414)
+        'search_ph_names' => 'Nombre, puesto, departamento...',
         'no_results' => 'No hay coincidencias.',
         'view' => 'Vista',
         'view_tree' => 'Árbol',
@@ -70,9 +70,9 @@ return [
         'loading' => 'Cargando...',
         'empty' => 'Todavía nadie tiene un responsable registrado, así que no hay organigrama que dibujar. Los responsables proceden de la sincronización del directorio o se establecen en Tickets → Usuarios.',
         'not_found' => 'Esa persona no está en el organigrama que usted puede ver.',
-        'on_own' => '{name} no tiene responsable ni nadie a su cargo, así que se muestra por separado.',   // GH #414
+        'on_own' => '{name} no tiene responsable ni nadie a su cargo, así que se muestra por separado.',
         'leaver' => 'Baja',
-        'you' => 'Tú',   // the reader, on the portal's chart (GH #414)
+        'you' => 'Tú',
         'reports_n' => '{n} a su cargo',
         'reports_total' => '{n} a su cargo, {total} en total por debajo',
         'expand' => 'Mostrar quién depende de {name}',
@@ -271,7 +271,6 @@ return [
     ],
     'list' => [
         'search' => 'Buscar',
-        // GH #397: People is a view, so New hands off to the screen that creates it.
         'new' => 'Nuevo',
         'new_person_title' => 'Añadir una persona en Tickets -> Usuarios',
         'new_company_title' => 'Añadir una empresa en Sistema -> Empresas',
@@ -326,16 +325,16 @@ return [
         'manager' => 'Responsable',
         'reports' => 'Personas a su cargo',
         'groups' => 'Grupos',
-        'responsible_for' => 'Responsable de',   // GH #160 Part B
-        'role_owner' => 'responsable',   // GH #160 Part B
-        'role_deputy' => 'suplente',   // GH #160 Part B
-        'cc_inactive' => 'inactivo',   // GH #160 Part B
+        'responsible_for' => 'Responsable de',
+        'role_owner' => 'responsable',
+        'role_deputy' => 'suplente',
+        'cc_inactive' => 'inactivo',
         'company' => 'Empresa',
         'source' => 'Origen',
         'first_seen' => 'Visto por primera vez',
         'left' => 'Baja',
         'leaver' => 'Baja',
-        'open_in' => 'Abrir en',   // GH #397: Edit is on the page; these only open
+        'open_in' => 'Abrir en',
         'tickets_app' => 'Tickets',
         'assets_app' => 'Activos',
         'org' => 'Organización',
@@ -394,6 +393,20 @@ return [
         'col_model' => 'Modelo',
         'col_holder' => 'Asignado a',
         'col_since' => 'Desde',
+        'licences' => 'Licencias que usa',
+        'access' => 'Acceso',
+        'col_service' => 'Servicio',
+        'col_access_why' => 'Cómo',
+        'access_has' => 'Tiene acceso',
+        'access_changing' => 'Cambiándose',
+        'access_removed' => 'Quitado el {date}',
+        'access_source_analyst' => 'Añadido por el centro de servicio',
+        'access_source_request' => 'Solicitado',
+        'access_source_owner' => 'Añadido por el responsable',
+        'access_source_directory' => 'Encontrado en el directorio',
+        'col_licence' => 'Licencia',
+        'col_for' => 'Para',
+        'licence_them' => 'La persona',
         'col_contract' => 'Contrato',
         'col_with' => 'Cliente',
         'col_ends' => 'Fin',

@@ -61,7 +61,7 @@ return [
         'intro' => 'Хто кому підпорядковується, за керівником, записаним для кожної особи - через синхронізацію каталогу або вручну в Заявки → Користувачі.',
         'search' => 'Знайти когось',
         'search_ph' => 'Ім\'я, ел. пошта, посада...',
-        'search_ph_names' => 'Ім’я, посада, відділ...',   // the portal's search, which does not look in email (GH #414)
+        'search_ph_names' => 'Ім’я, посада, відділ...',
         'no_results' => 'Нікого не знайдено.',
         'view' => 'Вигляд',
         'view_tree' => 'Дерево',
@@ -70,9 +70,9 @@ return [
         'loading' => 'Завантаження...',
         'empty' => 'Ні в кого ще не записано керівника, тож немає що малювати. Керівники надходять із синхронізації каталогу або задаються в Заявки → Користувачі.',
         'not_found' => 'Цієї особи немає в схемі, яку ви бачите.',
-        'on_own' => '{name} не має керівника і підлеглих, тому показано окремо.',   // GH #414
+        'on_own' => '{name} не має керівника і підлеглих, тому показано окремо.',
         'leaver' => 'Звільнений',
-        'you' => 'Ви',   // the reader, on the portal's chart (GH #414)
+        'you' => 'Ви',
         'reports_n' => '{n} підпорядковуються',
         'reports_total' => '{n} підпорядковуються, усього {total} під ними',
         'expand' => 'Показати, хто підпорядковується: {name}',
@@ -271,7 +271,6 @@ return [
     ],
     'list' => [
         'search' => 'Пошук',
-        // GH #397: People is a view, so New hands off to the screen that creates it.
         'new' => 'Новий',
         'new_person_title' => 'Додати особу в Заявки -> Користувачі',
         'new_company_title' => 'Додати компанію в Система -> Компанії',
@@ -326,16 +325,16 @@ return [
         'manager' => 'Керівник',
         'reports' => 'Підлеглі',
         'groups' => 'Групи',
-        'responsible_for' => 'Відповідає за',   // GH #160 Part B
-        'role_owner' => 'відповідальний',   // GH #160 Part B
-        'role_deputy' => 'заступник',   // GH #160 Part B
-        'cc_inactive' => 'неактивний',   // GH #160 Part B
+        'responsible_for' => 'Відповідає за',
+        'role_owner' => 'відповідальний',
+        'role_deputy' => 'заступник',
+        'cc_inactive' => 'неактивний',
         'company' => 'Компанія',
         'source' => 'Звідки',
         'first_seen' => 'Вперше помічено',
         'left' => 'Пішов(-ла)',
         'leaver' => 'Колишній',
-        'open_in' => 'Відкрити в',   // GH #397: Edit is on the page; these only open
+        'open_in' => 'Відкрити в',
         'tickets_app' => 'Заявки',
         'assets_app' => 'Активи',
         'org' => 'Організація',
@@ -394,6 +393,20 @@ return [
         'col_model' => 'Модель',
         'col_holder' => 'У кого',
         'col_since' => 'З',
+        'licences' => 'Ліцензії, якими користується',
+        'access' => 'Доступ',
+        'col_service' => 'Служба',
+        'col_access_why' => 'Звідки',
+        'access_has' => 'Має доступ',
+        'access_changing' => 'Змінюється',
+        'access_removed' => 'Прибрано {date}',
+        'access_source_analyst' => 'Додано службою підтримки',
+        'access_source_request' => 'За запитом',
+        'access_source_owner' => 'Додано відповідальним',
+        'access_source_directory' => 'Знайдено в каталозі',
+        'col_licence' => 'Ліцензія',
+        'col_for' => 'Для кого',
+        'licence_them' => 'Ця людина',
         'col_contract' => 'Контракт',
         'col_with' => 'Клієнт',
         'col_ends' => 'Закінчується',

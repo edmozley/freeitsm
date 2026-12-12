@@ -61,7 +61,7 @@ return [
         'intro' => 'Siapa melapor kepada siapa, berdasarkan manajer yang tercatat pada setiap orang - melalui sinkronisasi direktori, atau secara manual di Tiket → Pengguna.',
         'search' => 'Cari seseorang',
         'search_ph' => 'Nama, email, jabatan...',
-        'search_ph_names' => 'Nama, jabatan, departemen...',   // the portal's search, which does not look in email (GH #414)
+        'search_ph_names' => 'Nama, jabatan, departemen...',
         'no_results' => 'Tidak ada yang cocok.',
         'view' => 'Tampilan',
         'view_tree' => 'Pohon',
@@ -70,9 +70,9 @@ return [
         'loading' => 'Memuat...',
         'empty' => 'Belum ada orang yang memiliki manajer tercatat, jadi tidak ada bagan yang dapat digambar. Manajer berasal dari sinkronisasi direktori, atau diatur di Tiket → Pengguna.',
         'not_found' => 'Orang itu tidak ada di bagan yang dapat Anda lihat.',
-        'on_own' => '{name} tidak punya atasan dan tidak punya bawahan, jadi ditampilkan sendiri.',   // GH #414
+        'on_own' => '{name} tidak punya atasan dan tidak punya bawahan, jadi ditampilkan sendiri.',
         'leaver' => 'Sudah keluar',
-        'you' => 'Anda',   // the reader, on the portal's chart (GH #414)
+        'you' => 'Anda',
         'reports_n' => '{n} melapor kepadanya',
         'reports_total' => '{n} melapor kepadanya, {total} secara keseluruhan di bawahnya',
         'expand' => 'Tampilkan siapa yang melapor kepada {name}',
@@ -271,7 +271,6 @@ return [
     ],
     'list' => [
         'search' => 'Cari',
-        // GH #397: People is a view, so New hands off to the screen that creates it.
         'new' => 'Baru',
         'new_person_title' => 'Tambah orang di Tiket -> Pengguna',
         'new_company_title' => 'Tambah perusahaan di Sistem -> Perusahaan',
@@ -326,16 +325,16 @@ return [
         'manager' => 'Manajer',
         'reports' => 'Bawahan',
         'groups' => 'Grup',
-        'responsible_for' => 'Bertanggung jawab atas',   // GH #160 Part B
-        'role_owner' => 'pemilik',   // GH #160 Part B
-        'role_deputy' => 'wakil',   // GH #160 Part B
-        'cc_inactive' => 'nonaktif',   // GH #160 Part B
+        'responsible_for' => 'Bertanggung jawab atas',
+        'role_owner' => 'pemilik',
+        'role_deputy' => 'wakil',
+        'cc_inactive' => 'nonaktif',
         'company' => 'Perusahaan',
         'source' => 'Dari',
         'first_seen' => 'Pertama terlihat',
         'left' => 'Keluar',
         'leaver' => 'Karyawan keluar',
-        'open_in' => 'Buka di',   // GH #397: Edit is on the page; these only open
+        'open_in' => 'Buka di',
         'tickets_app' => 'Tiket',
         'assets_app' => 'Aset',
         'org' => 'Organisasi',
@@ -394,6 +393,20 @@ return [
         'col_model' => 'Model',
         'col_holder' => 'Dipegang oleh',
         'col_since' => 'Sejak',
+        'licences' => 'Lisensi yang mereka gunakan',
+        'access' => 'Akses',
+        'col_service' => 'Layanan',
+        'col_access_why' => 'Cara',
+        'access_has' => 'Memiliki akses',
+        'access_changing' => 'Sedang diubah',
+        'access_removed' => 'Dihapus {date}',
+        'access_source_analyst' => 'Ditambahkan oleh service desk',
+        'access_source_request' => 'Diminta',
+        'access_source_owner' => 'Ditambahkan oleh pemilik',
+        'access_source_directory' => 'Ditemukan di direktori',
+        'col_licence' => 'Lisensi',
+        'col_for' => 'Untuk',
+        'licence_them' => 'Mereka',
         'col_contract' => 'Kontrak',
         'col_with' => 'Pelanggan',
         'col_ends' => 'Berakhir',

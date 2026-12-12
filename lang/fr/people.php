@@ -61,7 +61,7 @@ return [
         'intro' => 'Qui rend compte à qui, d\'après le responsable enregistré pour chaque personne - par synchronisation de l\'annuaire, ou à la main dans Tickets → Utilisateurs.',
         'search' => 'Trouver quelqu\'un',
         'search_ph' => 'Nom, e-mail, intitulé du poste...',
-        'search_ph_names' => 'Nom, poste, service...',   // the portal's search, which does not look in email (GH #414)
+        'search_ph_names' => 'Nom, poste, service...',
         'no_results' => 'Personne ne correspond.',
         'view' => 'Voir',
         'view_tree' => 'Arborescence',
@@ -70,9 +70,9 @@ return [
         'loading' => 'Chargement...',
         'empty' => 'Aucun responsable n\'est encore enregistré pour personne, il n\'y a donc pas de graphique à tracer. Les responsables proviennent de la synchronisation de l\'annuaire, ou sont définis dans Tickets → Utilisateurs.',
         'not_found' => 'Cette personne ne figure pas dans le graphique que vous pouvez voir.',
-        'on_own' => "{name} n'a pas de responsable et personne ne lui rend compte : la personne est affichée seule.",   // GH #414
+        'on_own' => '{name} n\'a pas de responsable et personne ne lui rend compte : la personne est affichée seule.',
         'leaver' => 'Partant',
-        'you' => 'Vous',   // the reader, on the portal's chart (GH #414)
+        'you' => 'Vous',
         'reports_n' => '{n} rendent compte à cette personne',
         'reports_total' => '{n} rendent compte à cette personne, {total} au total sous sa responsabilité',
         'expand' => 'Afficher qui rend compte à {name}',
@@ -271,7 +271,6 @@ return [
     ],
     'list' => [
         'search' => 'Rechercher',
-        // GH #397: People is a view, so New hands off to the screen that creates it.
         'new' => 'Nouveau',
         'new_person_title' => 'Ajouter une personne dans Tickets -> Utilisateurs',
         'new_company_title' => 'Ajouter une entreprise dans Système -> Entreprises',
@@ -326,16 +325,16 @@ return [
         'manager' => 'Responsable',
         'reports' => 'Ses subordonnés',
         'groups' => 'Groupes',
-        'responsible_for' => 'Responsable de',   // GH #160 Part B
-        'role_owner' => 'responsable',   // GH #160 Part B
-        'role_deputy' => 'suppléant',   // GH #160 Part B
-        'cc_inactive' => 'inactif',   // GH #160 Part B
+        'responsible_for' => 'Responsable de',
+        'role_owner' => 'responsable',
+        'role_deputy' => 'suppléant',
+        'cc_inactive' => 'inactif',
         'company' => 'Entreprise',
         'source' => 'Origine',
         'first_seen' => 'Première détection',
         'left' => 'Départ',
         'leaver' => 'Parti',
-        'open_in' => 'Ouvrir dans',   // GH #397: Edit is on the page; these only open
+        'open_in' => 'Ouvrir dans',
         'tickets_app' => 'Tickets',
         'assets_app' => 'Actifs',
         'org' => 'Organisation',
@@ -394,6 +393,20 @@ return [
         'col_model' => 'Modèle',
         'col_holder' => 'Détenu par',
         'col_since' => 'Depuis',
+        'licences' => 'Licences utilisées',
+        'access' => 'Accès',
+        'col_service' => 'Service',
+        'col_access_why' => 'Comment',
+        'access_has' => 'A l\'accès',
+        'access_changing' => 'En cours de modification',
+        'access_removed' => 'Retiré le {date}',
+        'access_source_analyst' => 'Ajouté par le centre de services',
+        'access_source_request' => 'Demandé',
+        'access_source_owner' => 'Ajouté par le propriétaire',
+        'access_source_directory' => 'Trouvé dans l\'annuaire',
+        'col_licence' => 'Licence',
+        'col_for' => 'Pour',
+        'licence_them' => 'La personne',
         'col_contract' => 'Contrat',
         'col_with' => 'Client',
         'col_ends' => 'Fin',

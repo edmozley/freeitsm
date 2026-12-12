@@ -61,7 +61,7 @@ return [
         'intro' => 'Hvem der rapporterer til hvem, ud fra den leder, der er registreret ved hver person - via katalogsynkronisering eller manuelt i Sager → Brugere.',
         'search' => 'Find en person',
         'search_ph' => 'Navn, e-mail, jobtitel...',
-        'search_ph_names' => 'Navn, jobtitel, afdeling...',   // the portal's search, which does not look in email (GH #414)
+        'search_ph_names' => 'Navn, jobtitel, afdeling...',
         'no_results' => 'Ingen matcher.',
         'view' => 'Vis',
         'view_tree' => 'Træ',
@@ -70,9 +70,9 @@ return [
         'loading' => 'Indlæser...',
         'empty' => 'Ingen har endnu en registreret leder, så der er intet diagram at tegne. Ledere kommer fra katalogsynkronisering eller angives i Sager → Brugere.',
         'not_found' => 'Den person er ikke i det diagram, du kan se.',
-        'on_own' => '{name} har ingen leder, og ingen refererer til dem, så de vises alene.',   // GH #414
+        'on_own' => '{name} har ingen leder, og ingen refererer til dem, så de vises alene.',
         'leaver' => 'Fratrådt',
-        'you' => 'Dig',   // the reader, on the portal's chart (GH #414)
+        'you' => 'Dig',
         'reports_n' => '{n} rapporterer til vedkommende',
         'reports_total' => '{n} rapporterer til vedkommende, {total} i alt under vedkommende',
         'expand' => 'Vis, hvem der rapporterer til {name}',
@@ -271,7 +271,6 @@ return [
     ],
     'list' => [
         'search' => 'Søg',
-        // GH #397: People is a view, so New hands off to the screen that creates it.
         'new' => 'Ny',
         'new_person_title' => 'Tilføj en person under Sager -> Brugere',
         'new_company_title' => 'Tilføj en virksomhed under System -> Virksomheder',
@@ -326,16 +325,16 @@ return [
         'manager' => 'Leder',
         'reports' => 'Rapporterer til dem',
         'groups' => 'Grupper',
-        'responsible_for' => 'Ansvarlig for',   // GH #160 Part B
-        'role_owner' => 'ejer',   // GH #160 Part B
-        'role_deputy' => 'stedfortræder',   // GH #160 Part B
-        'cc_inactive' => 'inaktiv',   // GH #160 Part B
+        'responsible_for' => 'Ansvarlig for',
+        'role_owner' => 'ejer',
+        'role_deputy' => 'stedfortræder',
+        'cc_inactive' => 'inaktiv',
         'company' => 'Virksomhed',
         'source' => 'Fra',
         'first_seen' => 'Først set',
         'left' => 'Fratrådt',
         'leaver' => 'Fratrådt',
-        'open_in' => 'Åbn i',   // GH #397: Edit is on the page; these only open
+        'open_in' => 'Åbn i',
         'tickets_app' => 'Sager',
         'assets_app' => 'Aktiver',
         'org' => 'Organisation',
@@ -394,6 +393,20 @@ return [
         'col_model' => 'Model',
         'col_holder' => 'Hos',
         'col_since' => 'Siden',
+        'licences' => 'Licenser de bruger',
+        'access' => 'Adgang',
+        'col_service' => 'Tjeneste',
+        'col_access_why' => 'Hvordan',
+        'access_has' => 'Har adgang',
+        'access_changing' => 'Ændres',
+        'access_removed' => 'Fjernet {date}',
+        'access_source_analyst' => 'Tilføjet af servicedesken',
+        'access_source_request' => 'Anmodet',
+        'access_source_owner' => 'Tilføjet af ejeren',
+        'access_source_directory' => 'Fundet i katalogtjenesten',
+        'col_licence' => 'Licens',
+        'col_for' => 'Til',
+        'licence_them' => 'Personen',
         'col_contract' => 'Kontrakt',
         'col_with' => 'Kunde',
         'col_ends' => 'Slutter',

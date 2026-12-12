@@ -61,7 +61,7 @@ return [
         'intro' => 'Wer wem unterstellt ist, anhand der bei jeder Person erfassten vorgesetzten Person - per Verzeichnisabgleich oder von Hand in Tickets → Benutzer.',
         'search' => 'Person suchen',
         'search_ph' => 'Name, E-Mail, Position...',
-        'search_ph_names' => 'Name, Position, Abteilung...',   // the portal's search, which does not look in email (GH #414)
+        'search_ph_names' => 'Name, Position, Abteilung...',
         'no_results' => 'Keine Treffer.',
         'view' => 'Ansicht',
         'view_tree' => 'Baum',
@@ -70,9 +70,9 @@ return [
         'loading' => 'Wird geladen...',
         'empty' => 'Bisher ist bei niemandem eine vorgesetzte Person erfasst, daher gibt es kein Diagramm. Vorgesetzte kommen aus dem Verzeichnisabgleich oder werden in Tickets → Benutzer festgelegt.',
         'not_found' => 'Diese Person ist nicht in dem Diagramm, das Sie sehen können.',
-        'on_own' => '{name} hat keinen Vorgesetzten und niemand berichtet an diese Person, daher wird sie allein angezeigt.',   // GH #414
+        'on_own' => '{name} hat keinen Vorgesetzten und niemand berichtet an diese Person, daher wird sie allein angezeigt.',
         'leaver' => 'Ausgeschieden',
-        'you' => 'Sie',   // the reader, on the portal's chart (GH #414)
+        'you' => 'Sie',
         'reports_n' => '{n} unterstellt',
         'reports_total' => '{n} unterstellt, {total} insgesamt darunter',
         'expand' => 'Anzeigen, wer {name} unterstellt ist',
@@ -271,7 +271,6 @@ return [
     ],
     'list' => [
         'search' => 'Suchen',
-        // GH #397: People is a view, so New hands off to the screen that creates it.
         'new' => 'Neu',
         'new_person_title' => 'Eine Person unter Tickets -> Benutzer anlegen',
         'new_company_title' => 'Ein Unternehmen unter System -> Unternehmen anlegen',
@@ -326,16 +325,16 @@ return [
         'manager' => 'Vorgesetzte Person',
         'reports' => 'Unterstellte Personen',
         'groups' => 'Gruppen',
-        'responsible_for' => 'Verantwortlich für',   // GH #160 Part B
-        'role_owner' => 'verantwortlich',   // GH #160 Part B
-        'role_deputy' => 'Stellvertretung',   // GH #160 Part B
-        'cc_inactive' => 'inaktiv',   // GH #160 Part B
+        'responsible_for' => 'Verantwortlich für',
+        'role_owner' => 'verantwortlich',
+        'role_deputy' => 'Stellvertretung',
+        'cc_inactive' => 'inaktiv',
         'company' => 'Unternehmen',
         'source' => 'Von',
         'first_seen' => 'Erstmals gesehen',
         'left' => 'Ausgeschieden',
         'leaver' => 'Ausgeschieden',
-        'open_in' => 'Öffnen in',   // GH #397: Edit is on the page; these only open
+        'open_in' => 'Öffnen in',
         'tickets_app' => 'Tickets',
         'assets_app' => 'Assets',
         'org' => 'Organisation',
@@ -394,6 +393,20 @@ return [
         'col_model' => 'Modell',
         'col_holder' => 'Gehalten von',
         'col_since' => 'Seit',
+        'licences' => 'Genutzte Lizenzen',
+        'access' => 'Zugriff',
+        'col_service' => 'Dienst',
+        'col_access_why' => 'Wie',
+        'access_has' => 'Hat Zugriff',
+        'access_changing' => 'Wird geändert',
+        'access_removed' => 'Entfernt am {date}',
+        'access_source_analyst' => 'Vom Service Desk hinzugefügt',
+        'access_source_request' => 'Angefragt',
+        'access_source_owner' => 'Von den Verantwortlichen hinzugefügt',
+        'access_source_directory' => 'Im Verzeichnis gefunden',
+        'col_licence' => 'Lizenz',
+        'col_for' => 'Für',
+        'licence_them' => 'Die Person',
         'col_contract' => 'Vertrag',
         'col_with' => 'Kunde',
         'col_ends' => 'Endet',
