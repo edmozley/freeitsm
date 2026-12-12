@@ -590,8 +590,8 @@ body { --accent: var(--prj-accent, #e11d48); --accent-hover: var(--prj-accent-ho
 .prj-heat-cell.sc-high { background: var(--danger-accent, #ef4444); }
 .prj-heat-cell.has { opacity: 1; box-shadow: 0 2px 8px rgba(0,0,0,.18); }
 .prj-heat-cell:hover { transform: scale(1.08); opacity: .9; }
-/* In dark mode the status accents are light, so the number on a filled cell is dark (white would be under 2:1 on amber). */
-[data-theme="dark"] .prj-heat-cell, [data-theme="dark"] .prj-raid-score { color: var(--surface, #1e2228); }
+/* In dark mode the status accents are light, so the number or tick on a filled status colour is dark (white would be under 2:1 on amber, 2.2:1 on green). */
+[data-theme="dark"] .prj-heat-cell, [data-theme="dark"] .prj-raid-score, [data-theme="dark"] .prj-gc-item.done .prj-gc-mark { color: var(--surface, #1e2228); }
 .prj-heat-cell.sel { outline: 3px solid var(--text, #222); outline-offset: 2px; opacity: 1; }
 .prj-raid-filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
 .prj-raid-filters .prj-seg { margin-bottom: 0; flex-wrap: wrap; }
