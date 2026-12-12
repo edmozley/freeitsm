@@ -45,7 +45,7 @@ const MCP_OAUTH_DEFAULTS = [
     'mcp_oauth_enabled'       => '0',        // TRAP: off on upgrade - a new way in is switched on by a person
     'mcp_oauth_scopes'        => '["mcp"]',  // the scopes that may be granted at all (the cautious end, like a new key)
     'mcp_oauth_app_policy'    => 'any',      // any (the consent screen is the gate) | approved
-    'mcp_oauth_access_ttl'    => '3600',     // seconds
+    'mcp_oauth_access_ttl'    => '900',      // seconds - 15 minutes (RFC 9700: short-lived; the app renews it itself)
     'mcp_oauth_refresh_days'  => '30',
     'mcp_oauth_notify'        => '1',        // email the person on a new connection
     'mcp_oauth_allow_private' => '0',        // let an app's document be fetched from a private address (testing only)
@@ -128,7 +128,7 @@ function mcpOAuthLog(PDO $conn, ?int $analystId, string $event, array $details =
 {
     try {
         $conn->prepare("INSERT INTO system_logs (log_type, analyst_id, details, created_datetime) VALUES ('mcp_oauth', ?, ?, UTC_TIMESTAMP())")
-             ->execute([$analystId ?: null, json_encode(['event' => $event] + $details)]);
+             ->execute([$analystId ?: null, json_encode(['event' => $event] + $details + ['ip' => substr((string)($_SERVER['REMOTE_ADDR'] ?? 'cli'), 0, 45)])]);
     } catch (Throwable $e) { error_log('mcp oauth log: ' . $e->getMessage()); }
 }
 
@@ -186,8 +186,13 @@ function mcpOAuthTicks(array $scopes): array
 /** A random value for the wire: url-safe, $bytes of randomness. */
 function mcpOAuthRandom(int $bytes = 32): string { return rtrim(strtr(base64_encode(random_bytes($bytes)), '+/', '-_'), '='); }
 
-/** An app by client_id - one an administrator added, or (stage 2) one that identifies itself. Null if neither. */
-function mcpOAuthClient(PDO $conn, string $clientId): ?array
+/**
+ * An app by client_id - one an administrator added, or (stage 2) one that identifies itself. Null if neither.
+ * TRAP: $fetch = false at the token endpoint. Anyone can call it without signing in, so it must never make
+ * FreeITSM fetch an address or save an app - an app is first read on the consent page, after the person
+ * has signed in, and only a code from there can be swapped.
+ */
+function mcpOAuthClient(PDO $conn, string $clientId, bool $fetch = true): ?array
 {
     if ($clientId === '' || strlen($clientId) > 500) return null;
     $s = $conn->prepare('SELECT * FROM oauth_clients WHERE client_id_hash = ?');
@@ -195,7 +200,7 @@ function mcpOAuthClient(PDO $conn, string $clientId): ?array
     $row = $s->fetch(PDO::FETCH_ASSOC) ?: null;
     $isUrl = str_starts_with($clientId, 'https://');
     // A self-identifying app's document is read again once a day.
-    if ($isUrl && (!$row || $row['source'] === 'cimd') && (!$row || strtotime((string)$row['fetched_datetime'] . ' UTC') < time() - 86400)) {
+    if ($fetch && $isUrl && (!$row || $row['source'] === 'cimd') && (!$row || strtotime((string)$row['fetched_datetime'] . ' UTC') < time() - 86400)) {
         try {
             $doc = mcpOAuthFetchClientDocument($conn, $clientId);
             $name = mb_substr($doc['name'], 0, 200);
@@ -221,6 +226,8 @@ function mcpOAuthClient(PDO $conn, string $clientId): ?array
 /** May this app be used now, under the app policy? */
 function mcpOAuthClientAllowed(PDO $conn, array $client): bool
 {
+    // Blocked beats every policy - and survives the app identifying itself again (deleting does not).
+    if ((int)($client['is_blocked'] ?? 0) === 1) return false;
     return mcpOAuthSettings($conn)['mcp_oauth_app_policy'] !== 'approved' || (int)$client['is_approved'] === 1;
 }
 
@@ -277,10 +284,25 @@ function mcpOAuthFetchClientDocument(PDO $conn, string $url): array
     $doc = json_decode($body, true);
     if (!is_array($doc)) throw new RuntimeException('The app\'s document is not JSON.');
     if (($doc['client_id'] ?? null) !== $url) throw new RuntimeException('The app\'s document names a different client_id.');
-    $uris = array_values(array_filter((array)($doc['redirect_uris'] ?? []), fn($r) => is_string($r) && $r !== '' && strlen($r) <= 1000));
-    if (!$uris) throw new RuntimeException('The app\'s document lists no return address.');
+    // The same rule as an app added by hand: an address that fails it is dropped, never used.
+    $uris = array_values(array_filter((array)($doc['redirect_uris'] ?? []), fn($r) => is_string($r) && strlen($r) <= 1000 && mcpOAuthRedirectOk($r)));
+    if (!$uris) throw new RuntimeException('The app\'s document lists no return address FreeITSM accepts.');
     $name = trim((string)($doc['client_name'] ?? '')) ?: $host;
     return ['name' => $name, 'redirect_uris' => $uris];
+}
+
+/**
+ * May an app send people back to this address? HTTPS, a loopback address (desktop apps), or an app's
+ * own scheme (claude://...) - never javascript:, data:, file: or plain http elsewhere, never a fragment.
+ * Used for apps added by hand AND for the addresses an app declares about itself.
+ */
+function mcpOAuthRedirectOk(string $r): bool
+{
+    $p = parse_url(trim($r));
+    if ($p === false || $r === '') return false;
+    $scheme = strtolower($p['scheme'] ?? '');
+    $loop = $scheme === 'http' && in_array(strtolower($p['host'] ?? ''), ['localhost', '127.0.0.1', '[::1]'], true);
+    return ($scheme === 'https' || $loop || ($scheme !== '' && !in_array($scheme, ['http', 'javascript', 'data', 'file', 'vbscript'], true))) && !isset($p['fragment']);
 }
 
 /** Add an app by hand (System -> API): a name and its return addresses. Returns its new client_id. */
@@ -292,13 +314,7 @@ function mcpOAuthAddClient(PDO $conn, string $name, array $redirectUris, int $an
     foreach ($redirectUris as $r) {
         $r = trim((string)$r);
         if ($r === '') continue;
-        $p = parse_url($r);
-        $scheme = strtolower($p['scheme'] ?? '');
-        // HTTPS, or a loopback address (desktop apps), or an app's own scheme (claude://...). Never javascript: or data:.
-        $loop = $scheme === 'http' && in_array(strtolower($p['host'] ?? ''), ['localhost', '127.0.0.1', '[::1]'], true);
-        if (!($scheme === 'https' || $loop || ($scheme !== '' && !in_array($scheme, ['http', 'javascript', 'data', 'file', 'vbscript'], true))) || isset($p['fragment'])) {
-            throw new InvalidArgumentException("Not a return address an app may use: $r");
-        }
+        if (!mcpOAuthRedirectOk($r)) throw new InvalidArgumentException("Not a return address an app may use: $r");
         $uris[] = $r;
     }
     if (!$uris) throw new InvalidArgumentException('Give at least one return address.');
@@ -309,7 +325,7 @@ function mcpOAuthAddClient(PDO $conn, string $name, array $redirectUris, int $an
     return $clientId;
 }
 
-/** Approve, unapprove or delete an app (System -> API). Deleting also ends its connections. */
+/** Approve, unapprove, block, unblock or delete an app (System -> API). Blocking and deleting end its connections. */
 function mcpOAuthSetClient(PDO $conn, int $id, string $action, int $analystId): void
 {
     $s = $conn->prepare('SELECT * FROM oauth_clients WHERE id = ?');
@@ -318,6 +334,12 @@ function mcpOAuthSetClient(PDO $conn, int $id, string $action, int $analystId): 
     if (!$c) throw new InvalidArgumentException('That app was not found.');
     if ($action === 'approve' || $action === 'unapprove') {
         $conn->prepare('UPDATE oauth_clients SET is_approved = ? WHERE id = ?')->execute([$action === 'approve' ? 1 : 0, $id]);
+    } elseif ($action === 'block' || $action === 'unblock') {
+        $conn->prepare('UPDATE oauth_clients SET is_blocked = ? WHERE id = ?')->execute([$action === 'block' ? 1 : 0, $id]);
+        if ($action === 'block') {
+            $conn->prepare('UPDATE oauth_tokens SET revoked = 1 WHERE client_id_hash = ?')->execute([$c['client_id_hash']]);
+            $conn->prepare('DELETE FROM oauth_codes WHERE client_id_hash = ?')->execute([$c['client_id_hash']]);
+        }
     } elseif ($action === 'delete') {
         $conn->prepare('UPDATE oauth_tokens SET revoked = 1 WHERE client_id_hash = ?')->execute([$c['client_id_hash']]);
         $conn->prepare('DELETE FROM oauth_codes WHERE client_id_hash = ?')->execute([$c['client_id_hash']]);
@@ -331,12 +353,12 @@ function mcpOAuthSetClient(PDO $conn, int $id, string $action, int $analystId): 
 /** Every app (System -> API), with how many live connections each has. */
 function mcpOAuthClients(PDO $conn): array
 {
-    $rows = $conn->query("SELECT c.id, c.client_id, c.name, c.redirect_uris, c.source, c.is_approved, c.created_datetime,
+    $rows = $conn->query("SELECT c.id, c.client_id, c.name, c.redirect_uris, c.source, c.is_approved, c.is_blocked, c.created_datetime,
                                  (SELECT COUNT(DISTINCT t.grant_id) FROM oauth_tokens t WHERE t.client_id_hash = c.client_id_hash AND t.revoked = 0 AND t.replaced = 0
                                      AND (t.access_expires > UTC_TIMESTAMP() OR t.refresh_expires > UTC_TIMESTAMP())) AS connections
                             FROM oauth_clients c ORDER BY c.name")->fetchAll(PDO::FETCH_ASSOC);
     return array_map(fn($r) => ['id' => (int)$r['id'], 'client_id' => $r['client_id'], 'name' => $r['name'],
-        'redirect_uris' => json_decode((string)$r['redirect_uris'], true) ?: [], 'source' => $r['source'], 'approved' => (bool)$r['is_approved'],
+        'redirect_uris' => json_decode((string)$r['redirect_uris'], true) ?: [], 'source' => $r['source'], 'approved' => (bool)$r['is_approved'], 'blocked' => (bool)$r['is_blocked'],
         'created' => $r['created_datetime'], 'connections' => (int)$r['connections']], $rows);
 }
 
@@ -367,7 +389,8 @@ function mcpOAuthCheckRequest(PDO $conn, array $q): array
     if ($redirect === '' && count($client['redirect_uris']) === 1) $redirect = $client['redirect_uris'][0];
     if (!in_array($redirect, $client['redirect_uris'], true)) throw new InvalidArgumentException('The app asked to send you back to an address it has not declared.', 0);
     $out = ['client' => $client, 'redirect_uri' => $redirect, 'state' => (string)($q['state'] ?? '')];
-    if (!mcpOAuthClientAllowed($conn, $client)) throw new InvalidArgumentException('unauthorized_client|This app has not been approved by your administrator.', 1);
+    if (!mcpOAuthClientAllowed($conn, $client)) throw new InvalidArgumentException((int)($client['is_blocked'] ?? 0) === 1
+        ? 'unauthorized_client|Your administrator has blocked this app.' : 'unauthorized_client|This app has not been approved by your administrator.', 1);
     if (($q['response_type'] ?? '') !== 'code') throw new InvalidArgumentException('unsupported_response_type|Only response_type=code is supported.', 1);
     $challenge = (string)($q['code_challenge'] ?? '');
     if (($q['code_challenge_method'] ?? '') !== 'S256' || !preg_match('/^[A-Za-z0-9_-]{43,128}$/', $challenge)) {
@@ -402,9 +425,12 @@ function mcpOAuthRedirectUrl(string $redirect, array $params): string
 // ─── Tokens ────────────────────────────────────────────────────────────────
 
 /** An OAuth error for the token endpoint: [HTTP status, body]. */
-function mcpOAuthError(string $error, string $description, int $status = 400): array
+function mcpOAuthError(string $error, string $description, int $status = 400, bool $guess = false): array
 {
-    return [$status, ['error' => $error, 'error_description' => $description]];
+    // $guess: the request could only come from someone guessing (an unknown code, token or app, a wrong
+    // PKCE verifier) - those count towards the address ban. An expired or ended connection does not:
+    // apps meet those in normal use, and many people's apps share one provider's addresses.
+    return [$status, ['error' => $error, 'error_description' => $description], $guess];
 }
 
 /** Mint an access token and a refresh token for a connection. Returns the token response body. */
@@ -427,13 +453,48 @@ function mcpOAuthMint(PDO $conn, string $grantId, string $clientIdHash, int $ana
 function mcpOAuthToken(PDO $conn, array $p): array
 {
     if (!mcpOAuthEnabled($conn)) return mcpOAuthError('invalid_request', 'MCP sign-in is switched off on this install.');
-    $client = mcpOAuthClient($conn, (string)($p['client_id'] ?? ''));
-    if (!$client) return mcpOAuthError('invalid_client', 'Unknown app.', 401);
-    if (!mcpOAuthClientAllowed($conn, $client)) return mcpOAuthError('unauthorized_client', 'This app has not been approved.');
+    // The address ban API keys already have (System -> API -> Threat protection): too many failed
+    // attempts from one address and it is refused for a while - the API, MCP and sign-in alike.
+    if (mcpOAuthAddressBlocked($conn)) return mcpOAuthError('slow_down', 'Too many failed attempts from this address. Try again later.', 429);
+    $client = mcpOAuthClient($conn, (string)($p['client_id'] ?? ''), false);
     $grant = (string)($p['grant_type'] ?? '');
-    if ($grant === 'authorization_code') return mcpOAuthExchangeCode($conn, $client, $p);
-    if ($grant === 'refresh_token') return mcpOAuthRefresh($conn, $client, $p);
-    return mcpOAuthError('unsupported_grant_type', 'Use authorization_code or refresh_token.');
+    if (!$client) $r = mcpOAuthError('invalid_client', 'Unknown app.', 401, true);
+    elseif (!mcpOAuthClientAllowed($conn, $client)) $r = mcpOAuthError('unauthorized_client', 'This app may not connect.');
+    elseif ($grant === 'authorization_code') $r = mcpOAuthExchangeCode($conn, $client, $p);
+    elseif ($grant === 'refresh_token') $r = mcpOAuthRefresh($conn, $client, $p);
+    else $r = mcpOAuthError('unsupported_grant_type', 'Use authorization_code or refresh_token.');
+    if ($r[0] !== 200) mcpOAuthFailed($conn, $client, $grant, $r[1]['error'] ?? '?', $r[1]['error_description'] ?? '', !empty($r[2]));
+    unset($r[2]);
+    return $r;
+}
+
+/** Is this address banned for too many failed attempts? The API keys' counter and settings (includes/api_security.php). */
+function mcpOAuthAddressBlocked(PDO $conn): bool
+{
+    require_once __DIR__ . '/api_security.php';
+    if (!apiSecurityReady($conn)) return false;
+    $ip = substr((string)($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);
+    $s = apiSecuritySettings($conn);
+    $limit = (int)$s['api_failed_auth_limit']; $mins = max(1, (int)$s['api_failed_auth_minutes']);
+    if ($ip === '' || $limit <= 0) return false;
+    try {
+        $st = $conn->prepare("SELECT COUNT(*) FROM api_key_events WHERE event = 'auth_failed' AND ip_address = ? AND created_datetime > UTC_TIMESTAMP() - INTERVAL $mins MINUTE");
+        $st->execute([$ip]);
+        return (int)$st->fetchColumn() >= $limit;
+    } catch (Throwable $e) { return false; }   // never block on a broken log
+}
+
+/**
+ * A failed token request: in the sign-in log (who, which app, why, the address) and counted against
+ * the address like a bad API key - which bans it at the limit and tells administrators. Never the
+ * code, verifier or token.
+ */
+function mcpOAuthFailed(PDO $conn, ?array $client, string $grant, string $error, string $why, bool $guess): void
+{
+    mcpOAuthLog($conn, null, 'token_refused', ['app' => $client['name'] ?? null, 'grant' => mb_substr($grant, 0, 40), 'error' => $error, 'why' => $why]);
+    if (!$guess) return;
+    require_once __DIR__ . '/api_security.php';
+    apiAuthFailed($conn, 'A failed MCP sign-in token request (' . $error . ').');
 }
 
 /** authorization_code: the one-use code, its return address, the PKCE verifier and the resource. */
@@ -442,17 +503,16 @@ function mcpOAuthExchangeCode(PDO $conn, array $client, array $p): array
     $s = $conn->prepare('SELECT * FROM oauth_codes WHERE code_hash = ?');
     $s->execute([hash('sha256', (string)($p['code'] ?? ''))]);
     $c = $s->fetch(PDO::FETCH_ASSOC);
-    if (!$c || (int)$c['used'] === 1 || strtotime($c['expires_datetime'] . ' UTC') < time() || !hash_equals($c['client_id_hash'], $client['client_id_hash'])) {
-        return mcpOAuthError('invalid_grant', 'The code is unknown, used or expired.');
-    }
+    if (!$c || !hash_equals($c['client_id_hash'], $client['client_id_hash'])) return mcpOAuthError('invalid_grant', 'The code is unknown, used or expired.', 400, true);
+    if ((int)$c['used'] === 1 || strtotime($c['expires_datetime'] . ' UTC') < time()) return mcpOAuthError('invalid_grant', 'The code is unknown, used or expired.');
     // TRAP: claimed in one statement - two requests with the same code cannot both win.
     $claim = $conn->prepare('UPDATE oauth_codes SET used = 1 WHERE id = ? AND used = 0');
     $claim->execute([(int)$c['id']]);
-    if ($claim->rowCount() === 0) return mcpOAuthError('invalid_grant', 'The code has already been used.');
-    if ((string)($p['redirect_uri'] ?? $c['redirect_uri']) !== $c['redirect_uri']) return mcpOAuthError('invalid_grant', 'The return address does not match.');
+    if ($claim->rowCount() === 0) return mcpOAuthError('invalid_grant', 'The code has already been used.', 400, true);
+    if ((string)($p['redirect_uri'] ?? $c['redirect_uri']) !== $c['redirect_uri']) return mcpOAuthError('invalid_grant', 'The return address does not match.', 400, true);
     $verifier = (string)($p['code_verifier'] ?? '');
     $calc = rtrim(strtr(base64_encode(hash('sha256', $verifier, true)), '+/', '-_'), '=');
-    if ($verifier === '' || !hash_equals($c['code_challenge'], $calc)) return mcpOAuthError('invalid_grant', 'The PKCE verifier does not match.');
+    if ($verifier === '' || !hash_equals($c['code_challenge'], $calc)) return mcpOAuthError('invalid_grant', 'The PKCE verifier does not match.', 400, true);
     if (isset($p['resource']) && $p['resource'] !== '' && !mcpOAuthSameResource((string)$p['resource'], $c['resource'])) return mcpOAuthError('invalid_target', 'A different resource than the one signed in for.');
     if (!mcpOAuthAnalystMay($conn, (int)$c['analyst_id'])) return mcpOAuthError('invalid_grant', 'This person may no longer connect AI apps.');
     $grantId = bin2hex(random_bytes(16));
@@ -472,13 +532,20 @@ function mcpOAuthRefresh(PDO $conn, array $client, array $p): array
     $s = $conn->prepare('SELECT * FROM oauth_tokens WHERE refresh_hash = ?');
     $s->execute([hash('sha256', (string)($p['refresh_token'] ?? ''))]);
     $t = $s->fetch(PDO::FETCH_ASSOC);
-    if (!$t || !hash_equals($t['client_id_hash'], $client['client_id_hash'])) return mcpOAuthError('invalid_grant', 'Unknown refresh token.');
+    if (!$t || !hash_equals($t['client_id_hash'], $client['client_id_hash'])) return mcpOAuthError('invalid_grant', 'Unknown refresh token.', 400, true);
     if ((int)$t['replaced'] === 1 || (int)$t['revoked'] === 1) {
         $conn->prepare('UPDATE oauth_tokens SET revoked = 1 WHERE grant_id = ?')->execute([$t['grant_id']]);
         mcpOAuthLog($conn, (int)$t['analyst_id'], 'refresh_reused_connection_revoked', ['app' => $client['name']]);
-        return mcpOAuthError('invalid_grant', 'This refresh token was already used; the connection has been ended. Connect again.');
+        return mcpOAuthError('invalid_grant', 'This refresh token was already used; the connection has been ended. Connect again.', 400, (int)$t['replaced'] === 1);
     }
     if ($t['refresh_expires'] === null || strtotime($t['refresh_expires'] . ' UTC') < time()) return mcpOAuthError('invalid_grant', 'The refresh token has expired. Connect again.');
+    $pw = $conn->prepare('SELECT password_changed_datetime FROM analysts WHERE id = ?');
+    $pw->execute([(int)$t['analyst_id']]);
+    if (mcpOAuthBeforePasswordChange($t + ['password_changed_datetime' => $pw->fetchColumn() ?: null])) {
+        $conn->prepare('UPDATE oauth_tokens SET revoked = 1 WHERE grant_id = ?')->execute([$t['grant_id']]);
+        mcpOAuthLog($conn, (int)$t['analyst_id'], 'connection_ended_password_changed', ['app' => $client['name']]);
+        return mcpOAuthError('invalid_grant', 'The password was changed; connect again.');
+    }
     $claim = $conn->prepare('UPDATE oauth_tokens SET replaced = 1 WHERE id = ? AND replaced = 0 AND revoked = 0');
     $claim->execute([(int)$t['id']]);
     if ($claim->rowCount() === 0) return mcpOAuthError('invalid_grant', 'The refresh token was used at the same moment by another request.');
@@ -490,6 +557,26 @@ function mcpOAuthRefresh(PDO $conn, array $client, array $p): array
     $scopes = explode(' ', $t['scopes']);
     if (!empty($p['scope'])) $scopes = array_values(array_intersect(preg_split('/\s+/', trim((string)$p['scope'])) ?: [], $scopes)) ?: ['mcp'];
     return [200, mcpOAuthMint($conn, $t['grant_id'], $t['client_id_hash'], (int)$t['analyst_id'], $scopes, $t['resource'])];
+}
+
+/** Was this access token ever issued here (expired or ended counts)? Unknown = a guess, for the address ban. */
+function mcpOAuthTokenKnown(PDO $conn, string $raw): bool
+{
+    $s = $conn->prepare('SELECT 1 FROM oauth_tokens WHERE access_hash = ? LIMIT 1');
+    $s->execute([hash('sha256', $raw)]);
+    return (bool)$s->fetchColumn();
+}
+
+/**
+ * Was this token made before the person's password last changed? Then it is dead - changing or
+ * resetting a password ends AI connections the way it ends "keep me signed in" (includes/keep_signed_in.php).
+ * TRAP: compared per token row, not per connection. Every row a refresh makes after the change can
+ * only come from a row made before it - which is refused here - so the whole connection dies.
+ */
+function mcpOAuthBeforePasswordChange(array $t): bool
+{
+    if (empty($t['password_changed_datetime'])) return false;
+    return strtotime($t['password_changed_datetime'] . ' UTC') > strtotime($t['created_datetime'] . ' UTC');
 }
 
 /** Revoke a token (RFC 7009 - api/oauth/revoke.php): the connection it belongs to ends. Always "OK". */
@@ -512,13 +599,14 @@ function mcpOAuthRevokeToken(PDO $conn, string $token): void
 function mcpOAuthAuthenticate(PDO $conn, string $raw): ?array
 {
     if (!mcpOAuthEnabled($conn) || !str_starts_with($raw, 'fitsmo_')) return null;
-    $s = $conn->prepare("SELECT t.*, a.full_name AS analyst_name, c.name AS client_name
+    $s = $conn->prepare("SELECT t.*, a.full_name AS analyst_name, a.password_changed_datetime, c.name AS client_name
                            FROM oauth_tokens t JOIN analysts a ON a.id = t.analyst_id
                       LEFT JOIN oauth_clients c ON c.client_id_hash = t.client_id_hash
                           WHERE t.access_hash = ? AND t.revoked = 0 AND t.access_expires > UTC_TIMESTAMP()");
     $s->execute([hash('sha256', $raw)]);
     $t = $s->fetch(PDO::FETCH_ASSOC);
     if (!$t || !mcpOAuthSameResource($t['resource'], mcpOAuthResource())) return null;
+    if (mcpOAuthBeforePasswordChange($t)) return null;
     if (!mcpOAuthAnalystMay($conn, (int)$t['analyst_id'])) return null;
     try { $conn->prepare('UPDATE oauth_tokens SET last_used_datetime = UTC_TIMESTAMP() WHERE id = ?')->execute([(int)$t['id']]); } catch (Throwable $e) {}
     require_once dirname(__DIR__) . '/api/v1/lib/auth.php';
@@ -547,6 +635,16 @@ function mcpOAuthConnections(PDO $conn, ?int $analystId): array
     $s->execute($analystId !== null ? [$analystId] : []);
     return array_map(fn($r) => ['id' => $r['grant_id'], 'app' => $r['app'] ?? '?', 'analyst' => $r['analyst'], 'analyst_id' => (int)$r['analyst_id'],
         'connected' => $r['connected'], 'last_used' => $r['last_used'], 'scopes' => explode(' ', (string)$r['scopes'])], $s->fetchAll(PDO::FETCH_ASSOC));
+}
+
+/** End every AI app connection a person has (an administrator reset their password). Quiet if the tables are not there yet. */
+function mcpOAuthEndAllFor(PDO $conn, int $analystId, int $byAnalyst, string $why): void
+{
+    try {
+        $s = $conn->prepare('UPDATE oauth_tokens SET revoked = 1 WHERE analyst_id = ? AND revoked = 0');
+        $s->execute([$analystId]);
+        if ($s->rowCount() > 0) mcpOAuthLog($conn, $byAnalyst, 'connections_ended', ['analyst' => $analystId, 'why' => $why]);
+    } catch (Throwable $e) { /* before Database Verification: nothing to end */ }
 }
 
 /** End a connection. $onlyAnalyst: a person may end only their own (Preferences); null = an administrator. */

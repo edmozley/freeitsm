@@ -54,6 +54,11 @@ try {
     $sql = "UPDATE analysts SET password_hash = ?, last_modified_datetime = UTC_TIMESTAMP() WHERE id = ?";
     $stmt = $conn->prepare($sql);
     $stmt->execute([$passwordHash, $id]);
+    // A reset by an administrator is often because the account was misused: AI apps connected by
+    // signing in (MCP sign-in) stop too. (Their own change and "forgot password" do it through
+    // password_changed_datetime - mcpOAuthBeforePasswordChange().)
+    require_once __DIR__ . '/../../includes/mcp_oauth.php';
+    mcpOAuthEndAllFor($conn, (int)$id, (int)($_SESSION['analyst_id'] ?? 0), 'password_reset_by_admin');
 
     echo json_encode(['success' => true, 'message' => 'Password reset successfully']);
 

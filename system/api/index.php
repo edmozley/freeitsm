@@ -187,6 +187,7 @@ $mcpUrl = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . BASE_URL . 
         .ms-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-md, 13px); }
         .ms-table th, .ms-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border, #eee); vertical-align: top; }
         .ms-table th { font-weight: 600; color: var(--text-muted, #666); }
+        .ms-blocked { color: var(--danger-text); }
         .ms-row-actions { display: flex; justify-content: flex-end; gap: 6px; }
         .ms-dim { color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); display: block; word-break: break-all; }
         /* Label above its box, like the other settings pages. */
@@ -997,7 +998,7 @@ $mcpUrl = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . BASE_URL . 
     loadKeys().then(() => { const tb = new URLSearchParams(location.search).get('tab'); if (tb === 'threats' || tb === 'activity' || tb === 'scripts' || tb === 'signin') showTab(tb); });
     </script>
     <script src="../../assets/js/api-scripts.js?v=1"></script>
-    <script src="../../assets/js/mcp-signin-admin.js?v=2"></script>
+    <script src="../../assets/js/mcp-signin-admin.js?v=3"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

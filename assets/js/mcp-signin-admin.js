@@ -39,11 +39,12 @@ const McpSignin = (function () {
 
         $('msApps').innerHTML = d.clients.length ? '<table class="ms-table"><thead><tr><th>' + esc(T('app_name')) + '</th><th>' + esc(T('app_returns')) + '</th><th></th></tr></thead><tbody>'
             + d.clients.map(c => '<tr><td><strong>' + esc(c.name) + '</strong><span class="ms-dim">' + esc(c.client_id) + '</span>'
-                + '<span class="ms-dim">' + esc(T(c.source === 'cimd' ? 'app_source_cimd' : 'app_source_manual')) + (c.approved ? ' &middot; ' + esc(T('app_approved')) : '')
+                + '<span class="ms-dim">' + esc(T(c.source === 'cimd' ? 'app_source_cimd' : 'app_source_manual')) + (c.approved ? ' &middot; ' + esc(T('app_approved')) : '') + (c.blocked ? ' &middot; <strong class="ms-blocked">' + esc(T('app_blocked')) + '</strong>' : '')
                 + (c.connections ? ' &middot; ' + esc(T('app_connections', { n: c.connections })) : '') + '</span></td>'
                 + '<td>' + c.redirect_uris.map(u => '<span class="ms-dim">' + esc(u) + '</span>').join('') + '</td>'
                 + '<td><div class="ms-row-actions"><button type="button" class="btn btn-secondary btn-sm" data-app="' + c.id + '" data-act="' + (c.approved ? 'unapprove' : 'approve') + '">'
                 + esc(T(c.approved ? 'app_unapprove' : 'app_approve')) + '</button>'
+                + '<button type="button" class="btn btn-secondary btn-sm" data-app="' + c.id + '" data-act="' + (c.blocked ? 'unblock' : 'block') + '" data-name="' + esc(c.name) + '">' + esc(T(c.blocked ? 'app_unblock' : 'app_block')) + '</button>'
                 + '<button type="button" class="btn btn-secondary btn-sm" data-app="' + c.id + '" data-act="delete" data-name="' + esc(c.name) + '">' + esc(T('app_delete')) + '</button></div></td></tr>').join('')
             + '</tbody></table>' : '<p class="ms-dim">' + esc(T('no_apps')) + '</p>';
 
@@ -86,6 +87,7 @@ const McpSignin = (function () {
             const app = e.target.closest('[data-app]');
             if (app) {
                 if (app.dataset.act === 'delete' && !confirm(T('app_delete_confirm', { name: app.dataset.name }))) return;
+                if (app.dataset.act === 'block' && !confirm(T('app_block_confirm', { name: app.dataset.name }))) return;
                 const d = await post({ action: app.dataset.act, id: +app.dataset.app });
                 if (!d.success) { showToast(d.error, 'error'); return; }
                 load();

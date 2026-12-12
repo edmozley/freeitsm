@@ -6349,6 +6349,7 @@ CREATE TABLE IF NOT EXISTS `oauth_clients` (
     `redirect_uris`     TEXT NOT NULL,                     -- JSON list, matched exactly
     `source`            VARCHAR(10) NOT NULL DEFAULT 'manual',   -- manual | cimd
     `is_approved`       TINYINT(1) NOT NULL DEFAULT 0,
+    `is_blocked`        TINYINT(1) NOT NULL DEFAULT 0,     -- refused under every policy, even after it identifies itself again
     `fetched_datetime`  DATETIME NULL,                     -- cimd: when the document was last read
     `created_by`        INT NULL,
     `created_datetime`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,

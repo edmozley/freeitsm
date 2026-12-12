@@ -175,8 +175,15 @@ if (str_starts_with($raw, 'fitsmo_')) {
     // TRAP: a sign-in token is checked by mcpOAuthAuthenticate() - this person, still active,
     // still holding the permission, a token for THIS endpoint - and becomes the same shape an
     // API key is, so every tool below treats it exactly as it treats a key.
+    // The same address ban as API keys (apiAuthenticate() checks it for them).
+    if (mcpOAuthAddressBlocked($conn)) mcpReply(429, ['error' => 'Too many failed attempts from this address. Try again later.']);
     $apiKey = mcpOAuthAuthenticate($conn, $raw);
     if ($apiKey === null) {
+        // Only a token never issued here counts towards the ban - apps send expired ones in normal use.
+        if (!mcpOAuthTokenKnown($conn, $raw)) {
+            require_once dirname(__DIR__, 2) . '/includes/api_security.php';
+            apiAuthFailed($conn, 'An MCP request with a sign-in token this install never issued.');
+        }
         header('WWW-Authenticate: ' . $challenge . ', error="invalid_token"');
         mcpReply(401, ['error' => 'This sign-in has expired or been ended. Sign in to FreeITSM again from your AI app.']);
     }

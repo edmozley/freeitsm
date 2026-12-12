@@ -286,12 +286,13 @@ function apiAddressBlockGuard(PDO $conn): void
  * A request with a missing or invalid key: logged against the address, and when the
  * address reaches the limit administrators are told (once an hour per address).
  */
-function apiAuthFailed(PDO $conn): void
+function apiAuthFailed(PDO $conn, string $detail = 'A request with a missing or invalid API key.'): void
 {
     if (!apiSecurityReady($conn)) return;
     $ip = substr((string)($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);
     if ($ip === '') return;
-    apiSecurityEvent($conn, null, 'auth_failed', $ip, 'A request with a missing or invalid API key.');
+    // MCP sign-in counts its failures here too (mcpOAuthFailed()), so one address has one ban.
+    apiSecurityEvent($conn, null, 'auth_failed', $ip, $detail);
     $s = apiSecuritySettings($conn);
     $limit = (int)$s['api_failed_auth_limit']; $mins = max(1, (int)$s['api_failed_auth_minutes']);
     if ($limit <= 0) return;
@@ -304,7 +305,7 @@ function apiAuthFailed(PDO $conn): void
         if ($told->fetchColumn()) return;
         apiSecurityEvent($conn, null, 'address_blocked', $ip, $limit . ' requests with an invalid API key in ' . $mins . ' minutes - blocked for ' . $mins . ' minutes.');
         apiSecurityNotifyAdmins($conn, 0, 'An address is trying API keys',
-            $ip . ' sent ' . $limit . ' requests with a missing or invalid API key in ' . $mins . ' minutes, and is blocked from the API for ' . $mins . ' minutes. Someone may be guessing keys.', true);
+            $ip . ' sent ' . $limit . ' requests with a missing or invalid API key or MCP sign-in token in ' . $mins . ' minutes, and is blocked from the API, MCP and MCP sign-in for ' . $mins . ' minutes. Someone may be guessing keys.', true);
     } catch (Throwable $e) { error_log('[api_security] auth failed: ' . $e->getMessage()); }
 }
 

@@ -5,7 +5,7 @@
  * GET  -> { success, ready, https, settings, scopes, mcp_url, clients, connections }
  * POST { action: 'save', settings }                     -> saves (checked; HTTPS needed to switch on)
  * POST { action: 'add_app', name, redirect_uris }       -> { client_id }
- * POST { action: 'approve'|'unapprove'|'delete', id }   -> an app
+ * POST { action: 'approve'|'unapprove'|'block'|'unblock'|'delete', id } -> an app
  * POST { action: 'end', grant }                         -> ends a connection
  *
  * Administrators only (admin_api_guard). Every change is in the system log (type mcp_oauth).
@@ -30,7 +30,7 @@ try {
         switch ((string)($in['action'] ?? '')) {
             case 'save':      mcpOAuthSaveSettings($conn, (array)($in['settings'] ?? []), $analystId); break;
             case 'add_app':   $out['client_id'] = mcpOAuthAddClient($conn, (string)($in['name'] ?? ''), (array)($in['redirect_uris'] ?? []), $analystId); break;
-            case 'approve': case 'unapprove': case 'delete':
+            case 'approve': case 'unapprove': case 'block': case 'unblock': case 'delete':
                 mcpOAuthSetClient($conn, (int)($in['id'] ?? 0), (string)$in['action'], $analystId); break;
             case 'end':       mcpOAuthRevokeGrant($conn, (string)($in['grant'] ?? ''), null, $analystId); break;
             default:          throw new InvalidArgumentException('Unknown action.');

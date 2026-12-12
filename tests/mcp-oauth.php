@@ -18,6 +18,11 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
  *     PKCE, or plain PKCE, is refused; someone without "Connect AI apps" is refused; the
  *     consent page cannot be framed
  *   - THE FENCE (stage 2): an app document from a private address, or over plain HTTP, is refused
+ *   - HARDENING (an independent review against RFC 9700, 12 Dec 2026): an expired code, a missing
+ *     verifier, a different return address at the token endpoint, asking for more on refresh, an
+ *     inactive person, a token for another address, two swaps of one code at the same moment, an
+ *     unknown app at the token endpoint (nothing fetched, nothing saved), a blocked app, a password
+ *     change, return-address rules for an app's own document, and the address ban shared with API keys
  *
  * ZZ fixtures (an app, an analyst without the permission, tokens, settings) removed afterwards.
  *
@@ -53,6 +58,9 @@ foreach (array_keys(MCP_OAUTH_DEFAULTS) as $k) { $s = $conn->prepare('SELECT set
 $set = function (array $kv) use ($conn) { foreach ($kv as $k => $v) $conn->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)")->execute([$k, $v]); };
 $admin = (int)$conn->query("SELECT id FROM analysts WHERE is_active = 1 AND is_admin = 1 ORDER BY id LIMIT 1")->fetchColumn();
 $made = ['clients' => [], 'analysts' => [], 'sessions' => []];
+$started = $conn->query('SELECT UTC_TIMESTAMP() - INTERVAL 2 SECOND')->fetchColumn();
+$banKeys = ['api_failed_auth_limit', 'api_failed_auth_minutes'];
+foreach ($banKeys as $k) { $s = $conn->prepare('SELECT setting_value FROM system_settings WHERE setting_key = ?'); $s->execute([$k]); $v = $s->fetchColumn(); $savedBan[$k] = $v === false ? null : $v; }
 $csrf = str_repeat('a', 64);
 
 /** A forged signed-in session for an analyst; returns its id. */
@@ -192,6 +200,102 @@ try {
     $conn->prepare('UPDATE oauth_clients SET is_approved = 0 WHERE client_id_hash = ?')->execute([hash('sha256', $clientId)]);
     [, $h] = $http('GET', 'oauth/authorize.php?' . http_build_query($q), ['cookie' => $sid]);
     ok('"only apps I have approved": an unapproved app is turned away', str_contains($h['location'] ?? '', 'error=unauthorized_client'), $h['location'] ?? '');
+    $set(['mcp_oauth_app_policy' => 'any']);
+
+    echo "\nHardening (RFC 9700 review)\n";
+    $set(['mcp_oauth_access_ttl' => MCP_OAUTH_DEFAULTS['mcp_oauth_access_ttl']]);
+    $allow = function () use ($http, $sid, $q, $csrf): string {
+        [, $h] = $http('POST', 'oauth/authorize.php', ['cookie' => $sid, 'form' => $q + ['decision' => 'allow', '_csrf_token' => $csrf]]);
+        parse_str((string)parse_url($h['location'] ?? '', PHP_URL_QUERY), $b);
+        return (string)($b['code'] ?? '');
+    };
+    $swap = fn(string $code, array $extra = []) => $tok($extra + ['grant_type' => 'authorization_code', 'code' => $code, 'client_id' => $clientId, 'redirect_uri' => $redirect, 'code_verifier' => $verifier]);
+    [$s, $t] = $swap($allow());
+    ok('access lasts 15 minutes by default', $s === 200 && (int)($t['expires_in'] ?? 0) === 900, [$s, $t['expires_in'] ?? null]);
+    $code = $allow();
+    $conn->prepare('UPDATE oauth_codes SET expires_datetime = UTC_TIMESTAMP() - INTERVAL 1 SECOND WHERE code_hash = ?')->execute([hash('sha256', $code)]);
+    [$s, $x] = $swap($code);
+    ok('an expired code is refused', $s === 400 && ($x['error'] ?? '') === 'invalid_grant', [$s, $x]);
+    [$s, $x] = $swap($allow(), ['code_verifier' => '']);
+    ok('a missing PKCE verifier is refused', $s === 400 && ($x['error'] ?? '') === 'invalid_grant', [$s, $x]);
+    [$s, $x] = $swap($allow(), ['redirect_uri' => 'http://localhost/zz-other-callback']);
+    ok('a different return address at the token endpoint is refused', $s === 400 && ($x['error'] ?? '') === 'invalid_grant', [$s, $x]);
+    [$s, $x] = $tok(['grant_type' => 'refresh_token', 'refresh_token' => $t['refresh_token'], 'client_id' => $clientId, 'scope' => 'mcp mcp.people mcp.ticket_text mcp.ticket_messages']);
+    ok('refresh never widens: asking for more gets no more than was granted', $s === 200 && ($x['scope'] ?? '') === 'mcp mcp.people', [$s, $x['scope'] ?? '']);
+    // Two swaps of one code at the same moment: exactly one wins (the atomic claim).
+    $code = $allow(); $mh = curl_multi_init(); $hs = [];
+    foreach ([1, 2] as $i) {
+        $ch = curl_init("$url/api/oauth/token.php");
+        curl_setopt_array($ch, [CURLOPT_RETURNTRANSFER => true, CURLOPT_POST => true, CURLOPT_POSTFIELDS => http_build_query(['grant_type' => 'authorization_code', 'code' => $code, 'client_id' => $clientId, 'redirect_uri' => $redirect, 'code_verifier' => $verifier])]);
+        curl_multi_add_handle($mh, $ch); $hs[] = $ch;
+    }
+    do { curl_multi_exec($mh, $run); curl_multi_select($mh); } while ($run);
+    $codes = array_map(fn($ch) => (int)curl_getinfo($ch, CURLINFO_HTTP_CODE), $hs);
+    sort($codes);
+    ok('two swaps of one code at the same moment: exactly one wins', $codes === [200, 400], $codes);
+    // An inactive person, and a token for another address (another install), are refused on MCP.
+    [, $u] = $swap($allow());
+    $conn->prepare('UPDATE analysts SET is_active = 0 WHERE id = ?')->execute([$admin]);
+    [$s] = $mcp($u['access_token']);
+    $conn->prepare('UPDATE analysts SET is_active = 1 WHERE id = ?')->execute([$admin]);
+    ok('a person made inactive: their token stops working', $s === 401, $s);
+    [$s] = $mcp($u['access_token']);
+    ok('...and works again once they are active (the control)', $s === 200, $s);
+    $conn->prepare("UPDATE oauth_tokens SET resource = 'https://itsm.company-b.example/api/mcp/' WHERE access_hash = ?")->execute([hash('sha256', $u['access_token'])]);
+    [$s] = $mcp($u['access_token']);
+    ok('a token issued for another address (another install) is refused', $s === 401, $s);
+    // Unknown app at the token endpoint: nothing fetched, nothing saved.
+    $stranger = 'https://zz-stranger.example/oauth/client.json';
+    [$s, $x] = $tok(['grant_type' => 'authorization_code', 'code' => 'zz', 'client_id' => $stranger, 'code_verifier' => 'zz']);
+    $n = $conn->prepare('SELECT COUNT(*) FROM oauth_clients WHERE client_id_hash = ?'); $n->execute([hash('sha256', $stranger)]);
+    ok('an unknown app at the token endpoint: refused, nothing fetched or saved', $s === 401 && (int)$n->fetchColumn() === 0, [$s, $x]);
+    // Return addresses: the same rule for an app's own document as for one added by hand.
+    ok('return addresses: javascript:, data:, plain http and fragments are never accepted',
+        !mcpOAuthRedirectOk('javascript:alert(1)') && !mcpOAuthRedirectOk('data:text/html,x') && !mcpOAuthRedirectOk('http://evil.example/cb')
+        && !mcpOAuthRedirectOk('https://a.example/cb#x') && mcpOAuthRedirectOk('https://claude.ai/api/mcp/auth_callback') && mcpOAuthRedirectOk('http://127.0.0.1:33418/cb'));
+    // A password change ends connections made before it (keep-signed-in does the same).
+    [, $v] = $swap($allow());
+    $pw = $conn->prepare('SELECT password_changed_datetime FROM analysts WHERE id = ?'); $pw->execute([$admin]); $pwWas = $pw->fetchColumn() ?: null;
+    $conn->prepare('UPDATE oauth_tokens SET created_datetime = created_datetime - INTERVAL 1 MINUTE WHERE grant_id = (SELECT g FROM (SELECT grant_id AS g FROM oauth_tokens WHERE access_hash = ?) z)')->execute([hash('sha256', $v['access_token'])]);
+    $conn->prepare('UPDATE analysts SET password_changed_datetime = UTC_TIMESTAMP() - INTERVAL 10 SECOND WHERE id = ?')->execute([$admin]);
+    [$s] = $mcp($v['access_token']);
+    [$s2, $x] = $tok(['grant_type' => 'refresh_token', 'refresh_token' => $v['refresh_token'], 'client_id' => $clientId]);
+    $conn->prepare('UPDATE analysts SET password_changed_datetime = ? WHERE id = ?')->execute([$pwWas, $admin]);
+    ok('after a password change: the token stops and cannot be renewed', $s === 401 && $s2 === 400, [$s, $s2, $x]);
+    // An administrator resetting the password ends every connection (api/tickets/reset_analyst_password.php).
+    [, $w] = $swap($allow());
+    mcpOAuthEndAllFor($conn, $admin, $admin, 'zz test');
+    [$s] = $mcp($w['access_token']);
+    ok('an administrator\'s password reset ends all their connections', $s === 401, $s);
+    // Block: everyone's connection ends, and the app cannot come back - under the "any app" policy.
+    [, $y] = $swap($allow());
+    $cid = (int)$conn->query("SELECT id FROM oauth_clients WHERE client_id_hash = " . $conn->quote(hash('sha256', $clientId)))->fetchColumn();
+    mcpOAuthSetClient($conn, $cid, 'block', $admin);
+    [$s] = $mcp($y['access_token']);
+    [, $h] = $http('GET', 'oauth/authorize.php?' . http_build_query($q), ['cookie' => $sid]);
+    [$s3] = $tok(['grant_type' => 'refresh_token', 'refresh_token' => $y['refresh_token'], 'client_id' => $clientId]);
+    ok('a blocked app: its connections end, the consent page and the token endpoint refuse it', $s === 401 && str_contains($h['location'] ?? '', 'error=unauthorized_client') && $s3 !== 200, [$s, $h['location'] ?? '', $s3]);
+    mcpOAuthSetClient($conn, $cid, 'unblock', $admin);
+    ok('...and unblocked, it may connect again (the control)', $allow() !== '');
+    // The address ban, shared with API keys: a guess counts, an expired genuine token does not.
+    $cnt = fn() => (int)$conn->query("SELECT COUNT(*) FROM api_key_events WHERE event = 'auth_failed' AND created_datetime >= " . $conn->quote($started))->fetchColumn();
+    $before = $cnt();
+    $tok(['grant_type' => 'authorization_code', 'code' => 'zz-guess', 'client_id' => $clientId, 'redirect_uri' => $redirect, 'code_verifier' => $verifier]);
+    ok('a guessed code counts towards the address ban', $cnt() === $before + 1, [$before, $cnt()]);
+    [, $e] = $swap($allow());
+    $conn->prepare('UPDATE oauth_tokens SET access_expires = UTC_TIMESTAMP() - INTERVAL 1 SECOND WHERE access_hash = ?')->execute([hash('sha256', $e['access_token'])]);
+    $before = $cnt();
+    [$s] = $mcp($e['access_token']);
+    ok('an expired genuine token is refused but does NOT count (apps meet them in normal use)', $s === 401 && $cnt() === $before, [$s, $before, $cnt()]);
+    $before = $cnt();
+    [$s] = $mcp('fitsmo_zz-never-issued');
+    ok('a token never issued here counts', $s === 401 && $cnt() === $before + 1, [$s, $before, $cnt()]);
+    // At the limit: refused before anything is looked at. (Set the limit to what is already
+    // counted, so the alert email - sent only when a request reaches the limit - never fires.)
+    $set(['api_failed_auth_limit' => (string)max(1, $cnt()), 'api_failed_auth_minutes' => '15']);
+    [$s, $x] = $swap($allow());
+    [$s2] = $mcp($e['access_token']);
+    ok('an address at the limit is refused by the token endpoint and MCP (429)', $s === 429 && ($x['error'] ?? '') === 'slow_down' && $s2 === 429, [$s, $x, $s2]);
 } catch (Throwable $e) {
     ok('no exception', false, $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine());
 } finally {
@@ -205,7 +309,13 @@ try {
         if ($v === null) $conn->prepare('DELETE FROM system_settings WHERE setting_key = ?')->execute([$k]);
         else $conn->prepare('UPDATE system_settings SET setting_value = ? WHERE setting_key = ?')->execute([$v, $k]);
     }
-    $conn->exec("DELETE FROM system_logs WHERE log_type = 'mcp_oauth' AND details LIKE '%ZZ Test Assistant%'");
+    foreach ($savedBan ?? [] as $k => $v) {
+        if ($v === null) $conn->prepare('DELETE FROM system_settings WHERE setting_key = ?')->execute([$k]);
+        else $conn->prepare('UPDATE system_settings SET setting_value = ? WHERE setting_key = ?')->execute([$v, $k]);
+    }
+    // Everything this run logged - the sign-in log and the address-ban counter it fed.
+    $conn->prepare("DELETE FROM system_logs WHERE log_type = 'mcp_oauth' AND created_datetime >= ?")->execute([$started]);
+    $conn->prepare("DELETE FROM api_key_events WHERE event IN ('auth_failed', 'address_blocked') AND created_datetime >= ?")->execute([$started]);
 }
 
 echo "\n" . str_repeat('=', 70) . "\n{$pass} passed, {$fail} failed\n";
