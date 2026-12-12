@@ -109,6 +109,83 @@ class AccessServicesService
         return $ok[$k];
     }
 
+    /** Is the audit table there (Database Verification run since it was added)? */
+    public static function auditReady(PDO $conn): bool
+    {
+        static $ok = [];
+        $k = spl_object_id($conn);
+        if (!isset($ok[$k])) {
+            try { $conn->query('SELECT 1 FROM access_audit LIMIT 0'); $ok[$k] = true; }
+            catch (Throwable $e) { $ok[$k] = false; }
+        }
+        return $ok[$k];
+    }
+
+    /**
+     * A service's own settings as a person reads them - names, not ids - so the audit trail
+     * still says "Claire Davies" after Claire's account is gone. Enum fields keep their code;
+     * the History tab shows the editor's own label for it.
+     */
+    private static function auditSnapshot(PDO $conn, int $id): array
+    {
+        $r = self::loadRow($conn, $id);
+        if (!$r) return [];
+        $form = null;
+        if (!empty($r['removal_form_id'])) {
+            $f = $conn->prepare('SELECT title FROM forms WHERE id = ?');
+            $f->execute([(int)$r['removal_form_id']]);
+            $form = $f->fetchColumn() ?: ('#' . (int)$r['removal_form_id']);
+        }
+        $groups = [];
+        foreach (self::groupsFor($conn, [$id])[$id] ?? [] as $g) {
+            $groups[] = ($g['group_name'] ?? $g['label'] ?? '?') . ' (' . $g['method'] . ')';
+        }
+        $person = fn($name, $email) => $name ?: ($email ?: null);
+        return [
+            'name'                   => $r['name'],
+            'description'            => $r['description'],
+            'owner'                  => $person($r['owner_name'], $r['owner_email']) ?? $r['owner_group_name'],
+            'deputy'                 => $person($r['deputy_name'], $r['deputy_email']),
+            'groups'                 => $groups ? implode(', ', $groups) : null,
+            'removal_mode'           => $r['removal_mode'],
+            'removal_form'           => $form,
+            'min_members'            => $r['min_members'] !== null ? (string)(int)$r['min_members'] : null,
+            'owner_change_mode'      => $r['owner_change_mode'],
+            'is_active'              => (string)(int)$r['is_active'],
+            'grant_without_approval' => array_key_exists('grant_without_approval', $r) ? (string)(int)$r['grant_without_approval'] : null,
+            'review_months'          => array_key_exists('review_months', $r) ? (string)(int)$r['review_months'] : null,
+            'sensitivity'            => $r['sensitivity'] ?? null,
+        ];
+    }
+
+    /**
+     * Write audit rows. $rows: [field, old, new]. service_id NULL = Access -> Settings.
+     * TRAP: never inside a caller's rolled-back transaction - save() writes after commit, so
+     * a save that failed leaves no "changed" row behind.
+     */
+    public static function audit(PDO $conn, ?int $serviceId, ?string $serviceName, ?int $analystId, string $source, array $rows): void
+    {
+        if (!$rows || !self::auditReady($conn)) return;
+        $st = $conn->prepare('INSERT INTO access_audit (service_id, service_name, analyst_id, field_name, old_value, new_value, source) VALUES (?, ?, ?, ?, ?, ?, ?)');
+        $cut = fn($v) => $v === null ? null : mb_substr((string)$v, 0, 500);
+        foreach ($rows as [$field, $old, $new]) {
+            $st->execute([$serviceId, $serviceName !== null ? mb_substr($serviceName, 0, 150) : null, $analystId ?: null, $field, $cut($old), $cut($new), $source === 'api' ? 'api' : 'ui']);
+        }
+    }
+
+    /** The audit rows for one service (newest first), or for Access -> Settings when $serviceId is null. */
+    public static function auditTrail(PDO $conn, ?int $serviceId, int $limit = 500): array
+    {
+        if (!self::auditReady($conn)) return [];
+        $st = $conn->prepare('SELECT a.id, a.field_name, a.old_value, a.new_value, a.source, a.created_datetime, an.full_name AS analyst
+                                FROM access_audit a LEFT JOIN analysts an ON an.id = a.analyst_id
+                               WHERE ' . ($serviceId === null ? 'a.service_id IS NULL' : 'a.service_id = ?') . '
+                            ORDER BY a.created_datetime DESC, a.id DESC LIMIT ' . max(1, min(2000, $limit)));
+        $st->execute($serviceId === null ? [] : [$serviceId]);
+        return array_map(fn($r) => ['field' => $r['field_name'], 'old' => $r['old_value'], 'new' => $r['new_value'],
+            'by' => $r['analyst'], 'source' => $r['source'], 'when' => $r['created_datetime']], $st->fetchAll(PDO::FETCH_ASSOC));
+    }
+
     public static function grantColReady(PDO $conn): bool
     {
         static $ok = [];
@@ -493,6 +570,7 @@ class AccessServicesService
 
         $groups = array_key_exists('groups', $in) ? self::cleanGroups($conn, $tenantId, $in['groups']) : null;
         if ($groups !== null && !$groups) throw new ServiceError('validation', 'missing_field', 'Add the group that gives this access.');
+        $before = $current ? self::auditSnapshot($conn, $id) : [];
 
         $conn->beginTransaction();
         try {
@@ -523,6 +601,18 @@ class AccessServicesService
             if ($conn->inTransaction()) $conn->rollBack();
             throw $e;
         }
+        // The audit trail (after the commit): a new service is one 'created' row; an edit, a row
+        // per field that changed.
+        $after = self::auditSnapshot($conn, $id);
+        $rows = [];
+        if (!$current) {
+            $rows[] = ['created', null, $after['name'] ?? $name];
+        } else {
+            foreach ($after as $f => $v) {
+                if (array_key_exists($f, $before) && (string)$before[$f] !== (string)$v) $rows[] = [$f, $before[$f], $v];
+            }
+        }
+        self::audit($conn, $id, $after['name'] ?? $name, $actor->actorId ?: null, $actor->source, $rows);
         return $id;
     }
 
@@ -647,6 +737,7 @@ class AccessServicesService
         if ($s['forms']) throw new ServiceError('conflict', 'in_use', 'A catalogue item gives this service. Choose another on that item first.');
         $conn->prepare('DELETE FROM access_service_groups WHERE service_id = ?')->execute([$id]);
         $conn->prepare('DELETE FROM access_services WHERE id = ?')->execute([$id]);
+        self::audit($conn, $id, $s['name'] ?? null, $actor->actorId ?: null, $actor->source, [['deleted', $s['name'] ?? null, null]]);
     }
 
     // ─────────────────────────────────────────────────────────────────────────

@@ -135,7 +135,32 @@ class AccessReviewsService
                 $conn->prepare("INSERT INTO system_logs (log_type, analyst_id, details, created_datetime) VALUES ('access_review_settings', ?, ?, UTC_TIMESTAMP())")
                      ->execute([$analystId, json_encode($changed)]);
             } catch (Throwable $e) { error_log('access review settings log: ' . $e->getMessage()); }
+            // ...and the Access audit trail, shown under Access -> Settings -> History. The
+            // fallback reviewers are stored as ids; the trail names them, so it still reads
+            // after an account is gone.
+            $rows = [];
+            foreach ($changed as $k => $c) {
+                $rows[] = $k === 'access_review_fallback'
+                    ? [$k, self::fallbackNames($conn, $c['from']), self::fallbackNames($conn, $c['to'])]
+                    : [$k, $c['from'], $c['to']];
+            }
+            AccessServicesService::audit($conn, null, null, $analystId, 'ui', $rows);
         }
+    }
+
+    /** "Company: Person, ..." for a fallback JSON value. */
+    private static function fallbackNames(PDO $conn, ?string $json): ?string
+    {
+        $m = json_decode((string)$json, true);
+        if (!is_array($m) || !$m) return null;
+        $out = [];
+        foreach ($m as $tenant => $uid) {
+            $s = $conn->prepare('SELECT COALESCE(NULLIF(u.display_name, \'\'), u.email), t.name FROM users u LEFT JOIN tenants t ON t.id = ? WHERE u.id = ?');
+            $s->execute([(int)$tenant, (int)$uid]);
+            [$who, $co] = $s->fetch(PDO::FETCH_NUM) ?: ['#' . (int)$uid, null];
+            $out[] = ($co ? $co . ': ' : '') . $who;
+        }
+        return implode(', ', $out);
     }
 
     // ── Who reviews ───────────────────────────────────────────────────────

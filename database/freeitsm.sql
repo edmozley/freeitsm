@@ -11941,6 +11941,24 @@ CREATE TABLE IF NOT EXISTS `access_review_decisions` (
     KEY `idx_ard_grant` (`grant_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- The Access module's audit trail: one row per field changed on a service (field 'created' /
+-- 'deleted' for the whole service), and per Access -> Settings value (service_id NULL).
+-- No foreign key on purpose: the trail outlives a deleted service, so its name is kept too.
+CREATE TABLE IF NOT EXISTS `access_audit` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `service_id`       INT NULL,
+    `service_name`     VARCHAR(150) NULL,
+    `analyst_id`       INT NULL,                       -- NULL: not a person (the REST API without one, a script)
+    `field_name`       VARCHAR(60) NOT NULL,
+    `old_value`        VARCHAR(500) NULL,
+    `new_value`        VARCHAR(500) NULL,
+    `source`           VARCHAR(10) NOT NULL DEFAULT 'ui',   -- ui | api
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `is_demo`          TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    KEY `idx_aa_service` (`service_id`, `created_datetime`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- GH #329: translations uploaded under System -> Translations - the master copy. Pages
 -- never read this table: includes/lang_overrides.php writes a JSON cache file per locale
 -- and namespace that includes/i18n.php lays over lang/<locale>/<namespace>.php.

@@ -59,7 +59,7 @@ $A = fn(string $k) => htmlspecialchars(t('access.service.' . $k));
     <script src="../assets/js/tz.js?v=5"></script>
     <script src="../assets/js/i18n.js?v=4"></script>
     <script>window.ACCESS_SERVICES_API = '../api/forms/access_services.php'; window.ACCESS_ROOT = '../'; window.ACCESS_SERVICE_ID = <?php echo (int)$serviceId; ?>; window.ACCESS_NEW = <?php echo $isNew ? 'true' : 'false'; ?>;</script>
-    <script src="../assets/js/forms-access-services.js?v=11"></script>
+    <script src="../assets/js/forms-access-services.js?v=12"></script>
 </head>
 <body class="access-page" data-mobile-module="access">
     <?php include 'includes/header.php'; ?>
@@ -87,6 +87,7 @@ $A = fn(string $k) => htmlspecialchars(t('access.service.' . $k));
                         <button type="button" class="acc-tab" data-tab="changes" role="tab"><?php echo $A('tab_changes'); ?> <span class="acc-tab-n" id="asTabChangesN"></span></button>
                         <button type="button" class="acc-tab" data-tab="history" role="tab"><?php echo $A('tab_history'); ?> <span class="acc-tab-n" id="asTabHistoryN"></span></button>
                         <button type="button" class="acc-tab" data-tab="details" role="tab"><?php echo $A('tab_details'); ?></button>
+                        <button type="button" class="acc-tab" data-tab="audit" role="tab"><?php echo $A('tab_audit'); ?></button>
                     </div>
 
                     <div class="acc-pane" data-pane="members">
@@ -107,6 +108,7 @@ $A = fn(string $k) => htmlspecialchars(t('access.service.' . $k));
                     </div>
                     <div class="acc-pane" data-pane="changes" hidden><div id="asChangesPane"></div></div>
                     <div class="acc-pane" data-pane="history" hidden><div id="asHistoryPane"></div></div>
+                    <div class="acc-pane" data-pane="audit" hidden><div id="asAuditPane"></div></div>
                     <div class="acc-pane" data-pane="details" hidden><?php include 'includes/service_editor.php'; ?></div>
                 </div>
             </div>

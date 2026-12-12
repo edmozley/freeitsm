@@ -358,6 +358,88 @@
         "created_datetime": "__RELATIVE_DATE:-15d__",
         "granted_by_analyst_id": "@analysts.jsmith"
       }
+    ],
+    "access_audit": [
+      {
+        "service_id": "@access_services.finance",
+        "service_name": "Finance share",
+        "analyst_id": "@analysts.admin",
+        "field_name": "created",
+        "old_value": null,
+        "new_value": "Finance share",
+        "source": "ui",
+        "created_datetime": "__RELATIVE_DATE:-240d__"
+      },
+      {
+        "service_id": "@access_services.finance",
+        "service_name": "Finance share",
+        "analyst_id": "@analysts.jsmith",
+        "field_name": "deputy",
+        "old_value": null,
+        "new_value": "David Wilson",
+        "source": "ui",
+        "created_datetime": "__RELATIVE_DATE:-150d__"
+      },
+      {
+        "service_id": "@access_services.finance",
+        "service_name": "Finance share",
+        "analyst_id": "@analysts.jsmith",
+        "field_name": "min_members",
+        "old_value": null,
+        "new_value": "1",
+        "source": "ui",
+        "created_datetime": "__RELATIVE_DATE:-150d__"
+      },
+      {
+        "service_id": "@access_services.finance",
+        "service_name": "Finance share",
+        "analyst_id": "@analysts.admin",
+        "field_name": "review_months",
+        "old_value": "6",
+        "new_value": "3",
+        "source": "ui",
+        "created_datetime": "__RELATIVE_DATE:-90d__"
+      },
+      {
+        "service_id": "@access_services.hr",
+        "service_name": "HR system - read only",
+        "analyst_id": "@analysts.admin",
+        "field_name": "created",
+        "old_value": null,
+        "new_value": "HR system - read only",
+        "source": "ui",
+        "created_datetime": "__RELATIVE_DATE:-240d__"
+      },
+      {
+        "service_id": "@access_services.hr",
+        "service_name": "HR system - read only",
+        "analyst_id": "@analysts.jsmith",
+        "field_name": "owner",
+        "old_value": "Frank Roberts",
+        "new_value": "Emma Thomas",
+        "source": "ui",
+        "created_datetime": "__RELATIVE_DATE:-100d__"
+      },
+      {
+        "service_id": null,
+        "service_name": null,
+        "analyst_id": "@analysts.admin",
+        "field_name": "access_review_reason_keep",
+        "old_value": "0",
+        "new_value": "1",
+        "source": "ui",
+        "created_datetime": "__RELATIVE_DATE:-80d__"
+      },
+      {
+        "service_id": null,
+        "service_name": null,
+        "analyst_id": "@analysts.jsmith",
+        "field_name": "access_review_reason_keep",
+        "old_value": "1",
+        "new_value": "0",
+        "source": "ui",
+        "created_datetime": "__RELATIVE_DATE:-40d__"
+      }
     ]
   },
   "tier3": {

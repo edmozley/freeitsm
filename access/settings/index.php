@@ -43,7 +43,7 @@ $S = fn(string $k, array $p = []) => htmlspecialchars(t('access.settings.' . $k,
     <script src="../../assets/js/tz.js?v=5"></script>
     <script src="../../assets/js/i18n.js?v=4"></script>
     <script>window.ACCESS_ROOT = '../../';</script>
-    <script src="../../assets/js/access-settings.js?v=1"></script>
+    <script src="../../assets/js/access-settings.js?v=2"></script>
 </head>
 <body class="access-page" data-mobile-module="access">
     <?php include '../includes/header.php'; ?>
@@ -129,6 +129,11 @@ $S = fn(string $k, array $p = []) => htmlspecialchars(t('access.settings.' . $k,
                 <div class="acc-editor-actions">
                     <button type="button" class="btn btn-primary" id="arsSave"><?php echo $S('save'); ?></button>
                 </div>
+
+                <?php /* Every change to these settings, from the Access audit trail (access_audit, service_id NULL). */ ?>
+                <h3 class="acc-set-h"><?php echo $S('sec_history'); ?></h3>
+                <p class="asv-small"><?php echo $S('history_help'); ?></p>
+                <div id="arsHistory"></div>
             </div>
         </div>
     </div>

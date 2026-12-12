@@ -7,6 +7,7 @@
  * GET  ?action=list[&company_id=]      -> { success, ready, services, companies, groups, teams, people_groups, forms, writes }
  * GET  ?action=people&company_id=&q=   -> { success, people: [{id, name, email}] } - the owner / deputy / Add pickers
  * GET  ?action=members&id=             -> { success, service, grants, changes }
+ * GET  ?action=history&id=             -> { success, ready, history: [{field, old, new, by, source, when}] } - the audit trail
  * POST { action: 'save', id?, name, description, tenant_id, owner_user_id, owner_group_id, deputy_user_id,
  *        is_active, groups: [{id?, method, directory_group_id, label, manual_team_id}] } -> { success, id }
  * POST { action: 'delete', id }
@@ -97,6 +98,14 @@ try {
 
     if ($method === 'GET' && $action === 'members') {
         echo json_encode(['success' => true] + AccessServicesService::members($conn, $actor, (int)($_GET['id'] ?? 0)));
+        exit;
+    }
+
+    // The service's audit trail (History tab). load() first: the company check.
+    if ($method === 'GET' && $action === 'history') {
+        $sid = (int)($_GET['id'] ?? 0);
+        AccessServicesService::load($conn, $actor, $sid);
+        echo json_encode(['success' => true, 'ready' => AccessServicesService::auditReady($conn), 'history' => AccessServicesService::auditTrail($conn, $sid)]);
         exit;
     }
 

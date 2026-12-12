@@ -58,7 +58,7 @@ $translationNamespaces = ['common', 'access', 'forms'];
     <script src="../assets/js/tz.js?v=5"></script>
     <script src="../assets/js/i18n.js?v=4"></script>
     <script>window.ACCESS_SERVICES_API = '../api/forms/access_services.php'; window.ACCESS_ROOT = '../';</script>
-    <script src="../assets/js/forms-access-services.js?v=11"></script>
+    <script src="../assets/js/forms-access-services.js?v=12"></script>
 </head>
 <body class="access-page" data-mobile-module="access">
     <?php include 'includes/header.php'; ?>

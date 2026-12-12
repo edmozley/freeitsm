@@ -132,6 +132,7 @@ const AccessSettings = (function () {
             if (!d.success) { showToast(d.error || T('save_failed'), 'error'); return; }
             showToast(T('saved'), 'success');
             load();
+            loadHistory();
         } catch (e) {
             showToast(T('save_failed'), 'error');
         } finally {
@@ -139,10 +140,46 @@ const AccessSettings = (function () {
         }
     }
 
+    // ── History: the audit trail of these settings, newest first ─────────────────
+    const LABEL = {
+        access_reviews_enabled: 'enabled', access_review_schedule_mode: 'schedule', access_review_all_months: 'history_all_months',
+        access_review_days: 'days', access_review_keep_all: 'keep_all', access_review_reason_keep: 'reason_keep',
+        access_review_removal: 'removal', access_review_analysts_decide: 'analysts_decide', access_review_remind_before: 'remind_before',
+        access_review_chase_every: 'chase_every', access_review_manager: 'manager', access_review_manager_days: 'history_manager_days',
+        access_review_fallback: 'fallback', access_review_rules: 'rules',
+    };
+    const TOGGLES = ['access_reviews_enabled', 'access_review_keep_all', 'access_review_reason_keep', 'access_review_analysts_decide', 'access_review_manager'];
+    function historyValue(key, v) {
+        if (v === null || v === undefined || v === '') return '<span class="asv-small">' + esc(T('history_empty')) + '</span>';
+        if (TOGGLES.includes(key)) return esc(T(v === '1' ? 'history_on' : 'history_off'));
+        if (key === 'access_review_schedule_mode') return esc(T(v === 'all' ? 'history_schedule_all' : 'schedule_service'));
+        if (key === 'access_review_removal') return esc(T('removal_' + v));
+        if (key === 'access_review_rules') {
+            let r = []; try { r = JSON.parse(v); } catch (e) { /* shown as stored */ }
+            return Array.isArray(r) ? r.map((x, i) => (i + 1) + '. ' + esc(T('rule_' + x))).join('<br>') : esc(v);
+        }
+        return esc(v);
+    }
+    async function loadHistory() {
+        const host = $('arsHistory');
+        if (!host) return;
+        let d;
+        try { d = await (await fetch(API + '?view=history', { credentials: 'same-origin' })).json(); } catch (e) { d = { success: false }; }
+        if (!d.success || !d.ready) { host.innerHTML = ''; return; }
+        if (!d.history.length) { host.innerHTML = '<p class="asv-small">' + esc(T('history_none')) + '</p>'; return; }
+        const when = v => window.fmtDateTime ? window.fmtDateTime(v) : String(v).slice(0, 16);
+        host.innerHTML = '<table class="asv-table"><thead><tr><th>' + esc(T('history_when')) + '</th><th>' + esc(T('history_by')) + '</th><th>'
+            + esc(T('history_what')) + '</th><th>' + esc(T('history_from')) + '</th><th>' + esc(T('history_to')) + '</th></tr></thead><tbody>'
+            + d.history.map(h => '<tr><td>' + esc(when(h.when)) + '</td><td>' + esc(h.by || T('history_by_nobody')) + '</td><td>'
+                + esc(LABEL[h.field] ? T(LABEL[h.field]) : h.field) + '</td><td>' + historyValue(h.field, h.old) + '</td><td>' + historyValue(h.field, h.new) + '</td></tr>').join('')
+            + '</tbody></table>';
+    }
+
     function init() {
         if (!$('arsBody')) return;
         $('arsSave').addEventListener('click', save);
         load();
+        loadHistory();
     }
     return { init, load };
 })();

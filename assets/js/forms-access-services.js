@@ -389,11 +389,50 @@ const AccessServices = (function () {
         $('asAddBtn').disabled = !s.is_active;
     }
 
-    /** Tabs on the service page: Members, Changes, Who had it before. */
+    /** Tabs on the service page: Members, Changes, Who had it before, Details, Audit trail. */
     function showTab(name) {
         document.querySelectorAll('.acc-tab').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
         document.querySelectorAll('.acc-pane').forEach(p => { p.hidden = p.dataset.pane !== name; });
         if (!NEW_PAGE) history.replaceState(null, '', location.pathname + location.search + '#' + name);
+        if (name === 'audit') loadAudit();
+    }
+
+    // ── The audit trail: every change to the service's own settings (access_audit) ──
+    const AT = (k, p) => window.t('access.service.' + k, p);
+    const AUDIT_LABEL = {
+        name: () => T('f_name'), description: () => T('f_desc'), owner: () => T('f_owner'), deputy: () => T('f_deputy'),
+        groups: () => T('f_groups'), removal_mode: () => T('f_removal'), removal_form: () => AT('audit_removal_form'),
+        min_members: () => T('f_min_members'), owner_change_mode: () => T('f_owner_change'), is_active: () => T('f_active'),
+        grant_without_approval: () => T('f_no_approval'), review_months: () => AT('review_every'), sensitivity: () => AT('sensitivity'),
+    };
+    /** A stored value as the editor words it: modes by their option label, ticks as On / Off. */
+    function auditValue(field, v) {
+        if (v === null || v === undefined || v === '') return '<span class="asv-small">' + esc(AT('audit_empty_value')) + '</span>';
+        if (field === 'removal_mode') return esc(T('removal_' + v));
+        if (field === 'owner_change_mode') return esc(T('owner_change_' + v));
+        if (field === 'is_active' || field === 'grant_without_approval') return esc(AT(v === '1' ? 'audit_on' : 'audit_off'));
+        if (field === 'review_months') return esc(v === '0' ? AT('review_never') : (v === '1' ? AT('review_1') : AT('review_months', { n: v })));
+        if (field === 'sensitivity') return esc(AT('sensitivity_' + v));
+        return esc(v);
+    }
+    async function loadAudit() {
+        const pane = $('asAuditPane');
+        if (!pane || !SERVICE_PAGE) return;
+        let d;
+        try { d = await getJson(API + '?action=history&id=' + SERVICE_PAGE); } catch (e) { d = { success: false }; }
+        if (!d.success) { pane.innerHTML = '<p class="asv-note bad">' + esc(d.error || T('load_failed')) + '</p>'; return; }
+        if (!d.ready) { pane.innerHTML = '<p class="asv-note">' + esc(AT('audit_not_ready')) + '</p>'; return; }
+        if (!d.history.length) { pane.innerHTML = '<p class="asv-small">' + esc(AT('audit_none')) + '</p>'; return; }
+        pane.innerHTML = '<p class="asv-small">' + esc(AT('audit_intro')) + '</p><table class="asv-table"><thead><tr><th>' + esc(AT('audit_when')) + '</th><th>' + esc(AT('audit_by'))
+            + '</th><th>' + esc(AT('audit_what')) + '</th><th>' + esc(AT('audit_from')) + '</th><th>' + esc(AT('audit_to')) + '</th></tr></thead><tbody>'
+            + d.history.map(h => {
+                const by = esc(h.by || AT('audit_by_nobody')) + (h.source === 'api' ? '<span class="asv-small">' + esc(AT('audit_api')) + '</span>' : '');
+                if (h.field === 'created' || h.field === 'deleted') {
+                    return '<tr><td>' + esc(when(h.when)) + '</td><td>' + by + '</td><td colspan="3"><strong>' + esc(AT('audit_' + h.field)) + '</strong></td></tr>';
+                }
+                return '<tr><td>' + esc(when(h.when)) + '</td><td>' + by + '</td><td>' + esc((AUDIT_LABEL[h.field] || (() => h.field))())
+                    + '</td><td>' + auditValue(h.field, h.old) + '</td><td>' + auditValue(h.field, h.new) + '</td></tr>';
+            }).join('') + '</tbody></table>';
     }
 
     let lastMembers = null;   // the members GET, kept so the search and filter redraw without asking again
@@ -540,7 +579,7 @@ const AccessServices = (function () {
             $('asMemberSearch').addEventListener('input', paintServicePanes);
             $('asMemberState').addEventListener('change', paintServicePanes);
             const want = location.hash.slice(1);
-            showTab(NEW_PAGE ? 'details' : (['members', 'changes', 'history', 'details'].includes(want) ? want : 'members'));
+            showTab(NEW_PAGE ? 'details' : (['members', 'changes', 'history', 'details', 'audit'].includes(want) ? want : 'members'));
             load();
             if (SERVICE_PAGE) refreshMembers();
             return;

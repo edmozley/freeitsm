@@ -7887,6 +7887,20 @@ return [
         'removal_state'         => 'VARCHAR(10) NULL',
         'is_demo'               => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
+    // The Access module's audit trail: every change to a service's own settings, and to
+    // Access -> Settings (service_id NULL). No foreign key - it outlives a deleted service.
+    'access_audit' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'service_id'       => 'INT NULL',
+        'service_name'     => 'VARCHAR(150) NULL',
+        'analyst_id'       => 'INT NULL',
+        'field_name'       => 'VARCHAR(60) NOT NULL',
+        'old_value'        => 'VARCHAR(500) NULL',
+        'new_value'        => 'VARCHAR(500) NULL',
+        'source'           => "VARCHAR(10) NOT NULL DEFAULT 'ui'",
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'is_demo'          => 'TINYINT(1) NOT NULL DEFAULT 0',
+    ],
     // GH #329: translations uploaded under System -> Translations (the master copy; pages
     // read a JSON cache file, never this table). includes/lang_overrides.php.
     'lang_overrides' => [

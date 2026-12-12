@@ -35,7 +35,7 @@ $sections = [
     'reviews'         => 4,   // Access reviews (stage 2)
     'reviewing'       => 3,
     'review_settings' => 4,
-    'review_record'   => 2,
+    'review_record'   => 3,
 ];
 $h = fn(string $k, array $p = []) => htmlspecialchars(t('access.help.' . $k, $p));
 /** Paragraph text may carry `code` in backticks and **bold**. */

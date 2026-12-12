@@ -40,6 +40,12 @@ try {
         exit;
     }
 
+    // Access -> Settings -> History: every change to these settings, newest first.
+    if (($_GET['view'] ?? '') === 'history') {
+        echo json_encode(['success' => true, 'ready' => AccessServicesService::auditReady($conn), 'history' => AccessServicesService::auditTrail($conn, null)]);
+        exit;
+    }
+
     $s = AccessReviewsService::settings($conn);
     $fallback = json_decode($s['access_review_fallback'], true) ?: [];
     $companies = [];

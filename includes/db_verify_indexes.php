@@ -775,6 +775,7 @@ return [
     ['access_review_decisions', 'uq_ard_item_grant', 'unique', '(`item_id`,`grant_id`)'],
     ['access_review_decisions', 'idx_ard_campaign', 'key', '(`campaign_id`)'],
     ['access_review_decisions', 'idx_ard_grant', 'key', '(`grant_id`)'],
+    ['access_audit', 'idx_aa_service', 'key', '(`service_id`,`created_datetime`)'],
     ['lang_overrides', 'uq_lang_overrides', 'unique', '(`locale`,`namespace`,`string_key`)'],
     ['user_acts_for', 'uq_user_acts_for', 'unique', '(`user_id`,`tenant_id`)'],
     ['user_acts_for', 'idx_user_acts_for_tenant', 'key', '(`tenant_id`)'],
