@@ -64,6 +64,13 @@ jobs:
       - name: no file gains hard-coded font sizes
         run: php tests/font-size-guard.php
 
+      # #544: hard-coded corners and spacing (border-radius, padding, margin, gap) may only
+      # go DOWN. Values on the scale were swapped for --radius-* / --space-* tokens with the
+      # old value as the fallback (scripts/tokenise_corners_spacing.php); the rest move
+      # module by module. Baselines in tests/baselines/corners.json and spacing.json.
+      - name: no file gains hard-coded corners or spacing
+        run: php tests/corner-spacing-guard.php
+
       # GH #383: when a morning check falls due - pure date logic (weekly, monthly on the
       # 31st in a short month, last weekday...). No database, so it runs here.
       - name: morning check schedules
