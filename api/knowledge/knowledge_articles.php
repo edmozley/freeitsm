@@ -20,7 +20,8 @@ if (!isset($_SESSION['analyst_id'])) {
 
 // Reachable from more than one module, so a single-module gate would break the others —
 // but it had NO module check at all, and it spends the AI budget. (Found by D005.)
-requireAnyModuleAccessJson(['knowledge', 'tickets', 'lms'], null, 'knowledge');   // owner: GH #217
+// 'access': the Knowledge article picker on an access service's Details (Access-Module-Design stage 4).
+requireAnyModuleAccessJson(['knowledge', 'tickets', 'lms', 'access'], null, 'knowledge');   // owner: GH #217
 
 $search = trim($_GET['search'] ?? '');
 $tagIds = isset($_GET['tags']) ? array_filter(explode(',', $_GET['tags'])) : [];

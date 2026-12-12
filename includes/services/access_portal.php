@@ -78,8 +78,9 @@ final class AccessPortal
     /** The person's own access, with what Ask to remove would do, and decisions waiting for them. */
     public static function myAccess(PDO $conn, int $userId): array
     {
+        $kb = AccessServicesService::kbColReady($conn) ? 's.knowledge_article_id' : 'NULL';
         $s = $conn->prepare("SELECT g.id, g.state, g.source, g.granted_datetime, g.created_datetime, s.id AS service_id, s.name, s.description,
-                                    s.removal_mode, s.removal_form_id,
+                                    s.removal_mode, s.removal_form_id, $kb AS knowledge_article_id,
                                     (SELECT r.id FROM access_requests r WHERE r.grant_id = g.id AND r.state = 'pending' LIMIT 1) AS pending_request
                                FROM access_grants g JOIN access_services s ON s.id = g.service_id
                               WHERE g.user_id = ? AND g.state <> 'removed'
@@ -90,6 +91,8 @@ final class AccessPortal
             'state' => $r['state'], 'source' => $r['source'], 'since' => $r['granted_datetime'] ?: $r['created_datetime'],
             'removal' => $r['removal_mode'], 'removal_form_id' => $r['removal_form_id'] !== null ? (int)$r['removal_form_id'] : null,
             'pending' => $r['pending_request'] !== null,
+            // Stage 4: the service's how-to article - only when THIS person may read it on the portal.
+            'article_id' => self::readableArticle($conn, $userId, $r['knowledge_article_id']),
         ], $s->fetchAll(PDO::FETCH_ASSOC));
         return ['access' => $rows, 'approvals' => self::requestsFor($conn, $userId, 'manager')];
     }
@@ -116,6 +119,16 @@ final class AccessPortal
         }
         self::newRequest($conn, $svc, $grantId, $userId, 'remove', $userId, $reason, 'owner', null);
         return ['pending' => true];
+    }
+
+    /** The article id when this portal user may read it, else null (Knowledge's own portal rule). */
+    private static function readableArticle(PDO $conn, int $userId, $articleId): ?int
+    {
+        if (!$articleId) return null;
+        try {
+            require_once __DIR__ . '/../knowledge/portal_reader.php';
+            return portalCanReadArticle($conn, $userId, (int)$articleId) ? (int)$articleId : null;
+        } catch (Throwable $e) { return null; }
     }
 
     /** Would one more removal leave fewer than the service's Keep at least? Access reviews ask too. */

@@ -121,6 +121,30 @@ class AccessServicesService
         return $ok[$k];
     }
 
+    /** Has Database Verification added access_services.knowledge_article_id (stage 4)? */
+    public static function kbColReady(PDO $conn): bool
+    {
+        static $ok = [];
+        $k = spl_object_id($conn);
+        if (!isset($ok[$k])) {
+            try { $conn->query('SELECT knowledge_article_id FROM access_services LIMIT 0'); $ok[$k] = true; }
+            catch (Throwable $e) { $ok[$k] = false; }
+        }
+        return $ok[$k];
+    }
+
+    /** A Knowledge article's title, or null when there is none (or it has been deleted). */
+    private static function articleTitle(PDO $conn, ?int $id): ?string
+    {
+        if (!$id) return null;
+        try {
+            $s = $conn->prepare('SELECT title FROM knowledge_articles WHERE id = ?');
+            $s->execute([$id]);
+            $t = $s->fetchColumn();
+            return $t === false ? null : (string)$t;
+        } catch (Throwable $e) { return null; }
+    }
+
     /** Is the audit table there (Database Verification run since it was added)? */
     public static function auditReady(PDO $conn): bool
     {
@@ -167,6 +191,7 @@ class AccessServicesService
             'grant_without_approval' => array_key_exists('grant_without_approval', $r) ? (string)(int)$r['grant_without_approval'] : null,
             'review_months'          => array_key_exists('review_months', $r) ? (string)(int)$r['review_months'] : null,
             'sensitivity'            => $r['sensitivity'] ?? null,
+            'knowledge_article'      => isset($r['knowledge_article_id']) ? self::articleTitle($conn, (int)$r['knowledge_article_id']) : null,
         ];
     }
 
@@ -454,6 +479,10 @@ class AccessServicesService
             'grant_without_approval' => (bool)(int)($r['grant_without_approval'] ?? 0),
             'review_months'     => isset($r['review_months']) ? (int)$r['review_months'] : null,
             'sensitivity'       => $r['sensitivity'] ?? null,   // low | medium | high (privileged) - null before Database Verification
+            // Stage 4: the Knowledge article on how to use it (My access links to it). Absent before Database Verification.
+            'knowledge_article' => array_key_exists('knowledge_article_id', $r)
+                ? ($r['knowledge_article_id'] ? ['id' => (int)$r['knowledge_article_id'], 'title' => self::articleTitle($conn, (int)$r['knowledge_article_id'])] : null)
+                : false,
             'is_active'         => (bool)(int)$r['is_active'],
             'groups'            => $groups,
             'forms'             => $forms,
@@ -608,6 +637,13 @@ class AccessServicesService
             }
             if (self::grantColReady($conn)) {
                 $conn->prepare('UPDATE access_services SET grant_without_approval = ? WHERE id = ?')->execute([$noApproval, $id]);
+            }
+            // A Knowledge article on how to use it (stage 4). Any article that exists; who may
+            // READ it is decided where it is shown (My access asks portalCanReadArticle()).
+            if (self::kbColReady($conn) && array_key_exists('knowledge_article_id', $in)) {
+                $aid = (int)$in['knowledge_article_id'] ?: null;
+                if ($aid !== null && self::articleTitle($conn, $aid) === null) throw new ServiceError('validation', 'invalid_field', 'That Knowledge article was not found.');
+                $conn->prepare('UPDATE access_services SET knowledge_article_id = ? WHERE id = ?')->execute([$aid, $id]);
             }
             // Sensitivity (Access-Module-Design stage 3): high = privileged access. A new service
             // starts at Access -> Settings' "Starting sensitivity" (default medium).
@@ -952,6 +988,30 @@ class AccessServicesService
         foreach ($changeIds as $cid) self::runChange($conn, $cid);
         $state = self::settleGrant($conn, $grantId);
         return ['grant_id' => $grantId, 'ok' => $state !== 'failed', 'state' => $state];
+    }
+
+    /**
+     * One person's access, now and before - the Access section on their People page (stage 4).
+     * $scope: the reader's companies (readerCompanyScope), null = every company. Current first.
+     */
+    public static function forPerson(PDO $conn, int $userId, ?array $scope): array
+    {
+        if (!self::ready($conn)) return [];
+        $sens = self::sensColReady($conn) ? 's.sensitivity' : "'medium'";
+        $s = $conn->prepare("SELECT g.id, g.state, g.source, g.granted_datetime, g.created_datetime, g.removed_datetime, g.removed_reason,
+                                    s.id AS service_id, s.name, s.tenant_id, $sens AS sensitivity
+                               FROM access_grants g JOIN access_services s ON s.id = g.service_id
+                              WHERE g.user_id = ?
+                           ORDER BY (g.state = 'removed'), s.name, g.id DESC");
+        $s->execute([$userId]);
+        $out = [];
+        foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            if ($scope !== null && !in_array((int)$r['tenant_id'], array_map('intval', $scope), true)) continue;
+            $out[] = ['service_id' => (int)$r['service_id'], 'name' => $r['name'], 'sensitivity' => $r['sensitivity'], 'state' => $r['state'],
+                      'source' => $r['source'], 'since' => $r['granted_datetime'] ?: $r['created_datetime'],
+                      'removed' => $r['removed_datetime'], 'reason' => $r['removed_reason']];
+        }
+        return $out;
     }
 
     // ─────────────────────────────────────────────────────────────────────────

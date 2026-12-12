@@ -408,6 +408,17 @@ return [
         'col_since'      => 'Since',
         // GH #437: licence seats on a person's page.
         'licences'       => 'Licences they use',
+        // Access-Module-Design stage 4
+        'access'         => 'Access',
+        'col_service'    => 'Service',
+        'col_access_why' => 'How',
+        'access_has'     => 'Has access',
+        'access_changing' => 'Being changed',
+        'access_removed' => 'Removed {date}',
+        'access_source_analyst'   => 'Added by the service desk',
+        'access_source_request'   => 'Requested',
+        'access_source_owner'     => 'Added by the owner',
+        'access_source_directory' => 'Found in the directory',
         'col_licence'    => 'Licence',
         'col_for'        => 'For',
         'licence_them'   => 'Them',

@@ -51,6 +51,7 @@ function pplStats(array $sections, bool $person, array $labels = []): string
     if (isset($sections['forms']))     $add('forms', t('people.section.forms'), (string)$sections['forms']['total']);
     if (isset($sections['tasks']))     $add('tasks', t('people.section.contractor_tasks'), t('people.section.tickets_open', ['open' => $sections['tasks']['open'], 'total' => $sections['tasks']['total']]), $sections['tasks']['open'] > 0 ? 'accent' : '');
     if (isset($sections['projects']))  $add('projects', t($person ? 'people.section.projects_person' : 'people.section.projects'), (string)$sections['projects']['total']);
+    if (isset($sections['access']))    $add('access', t('people.section.access'), (string)$sections['access']['total']);
     return $out === '' ? '' : '<div class="ppl-stats">' . $out . '</div>';
 }
 
@@ -368,7 +369,31 @@ function pplSections(array $sections, bool $person): string
     if (isset($sections['projects']))  $h .= pplSectionProjects($sections['projects'], $person);
     if (isset($sections['starters']))  $h .= pplSectionStarters($sections['starters']);
     if (isset($sections['licences']))  $h .= pplSectionLicences($sections['licences']);
+    if (isset($sections['access']))    $h .= pplSectionAccess($sections['access']);
     return $h;
+}
+
+/**
+ * Access (Access-Module-Design stage 4): the services they have, then the ones they had.
+ *
+ * @param array $s  the access section: rows from AccessServicesService::forPerson(), total (current)
+ */
+function pplSectionAccess(array $s): string
+{
+    $head = [t('people.section.col_service'), t('people.section.col_status'), t('people.section.col_since'), t('people.section.col_access_why')];
+    $rows = array_map(function ($r) {
+        $state = $r['state'] === 'removed'
+            ? pplPill(t('people.section.access_removed', ['date' => fmt_date($r['removed'])]), null, 'muted')
+            : ($r['state'] === 'active' ? pplPill(t('people.section.access_has'), null, 'good') : pplPill(t('people.section.access_changing'), null, ''));
+        return [
+            pplLink('access/service.php?id=' . (int)$r['service_id'], $r['name'])
+                . ($r['sensitivity'] === 'high' ? ' ' . pplPill(t('access.service.privileged'), null, 'bad') : ''),
+            $state,
+            pplE(fmt_date($r['since'])),
+            pplE($r['state'] === 'removed' && $r['reason'] ? $r['reason'] : t('people.section.access_source_' . ($r['source'] ?: 'analyst'))),
+        ];
+    }, $s['rows']);
+    return pplCard('access', t('people.section.access'), $s['total'], $head, $rows);
 }
 
 /**

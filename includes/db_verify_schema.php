@@ -5281,6 +5281,7 @@ return [
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',   // the demo data importer (Access-Module-Design)
         'review_months'     => 'INT NOT NULL DEFAULT 3',   // access reviews: every N months, 0 = never
         'sensitivity'       => "VARCHAR(10) NOT NULL DEFAULT 'medium'",   // low | medium | high (privileged) - Access-Module-Design stage 3
+        'knowledge_article_id' => 'INT NULL',   // stage 4: a Knowledge article on how to use it, linked on My access
     ],
     // The group(s) a service gives, each with HOW its membership is changed:
     // entra (Graph) | manual (a task for a team) - and, from stage 2, ldap | workflow.

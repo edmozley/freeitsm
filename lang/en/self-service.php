@@ -134,6 +134,7 @@ return [
         'none'            => 'You have no access services at the moment.',
         'owned_none'      => 'You do not own any access services.',
         'since'           => 'Since {date}',
+        'how_to'          => 'How to use it',
         'source_request'  => 'from your request',
         'source_analyst'  => 'given by the service desk',
         'source_owner'    => 'given by the service\'s owner',

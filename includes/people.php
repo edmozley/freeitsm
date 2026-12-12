@@ -530,6 +530,16 @@ function personDetail(PDO $conn, int $analystId, int $userId): ?array
             $sections['licences'] = ['rows' => $rows, 'total' => count($rows)];
         }
     }
+    // Access-Module-Design stage 4: what they have access to, and had. Who has what is its own
+    // permission, so the section needs it as well as the module - and follows their companies.
+    if ($can('access')) {
+        require_once __DIR__ . '/rbac.php';
+        require_once __DIR__ . '/services/access_services.php';
+        if (analystHasCapability($conn, $analystId, Cap::ACCESS_SERVICES) && AccessServicesService::ready($conn)) {
+            $rows = AccessServicesService::forPerson($conn, $userId, readerCompanyScope($conn, $analystId, null));
+            $sections['access'] = ['rows' => $rows, 'total' => count(array_filter($rows, fn($r) => $r['state'] !== 'removed'))];
+        }
+    }
     // 4.6.0: joining, moving, leaving - the Starters & leavers service answers for itself.
     if ($can('starters')) {
         require_once __DIR__ . '/starters/service.php';

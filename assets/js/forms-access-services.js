@@ -152,6 +152,44 @@ const AccessServices = (function () {
         return pk;
     }
 
+    /**
+     * The Knowledge article picker (stage 4): the analyst's own article list
+     * (api/knowledge/knowledge_articles.php - their Knowledge visibility applies).
+     */
+    function articlePicker(host) {
+        const pk = { value: '', article: null };
+        let timer = null;
+        const KB = ROOT + 'api/knowledge/knowledge_articles.php';
+        pk.set = function (a) {
+            pk.value = a ? String(a.id) : '';
+            pk.article = a || null;
+            if (a) {
+                host.innerHTML = '<div class="asv-picked"><span></span><button type="button" aria-label="' + esc(T('clear')) + '" title="' + esc(T('clear')) + '">&times;</button></div>';
+                host.querySelector('span').textContent = a.title || ('#' + a.id);
+                host.querySelector('button').addEventListener('click', () => { pk.set(null); host.querySelector('input').focus(); });
+                return;
+            }
+            host.innerHTML = '<input type="text" autocomplete="off" placeholder="' + esc(window.t('access.service.article_ph')) + '"><div class="asv-pick-results" hidden></div>';
+            const box = host.querySelector('input'), res = host.querySelector('.asv-pick-results');
+            const search = async () => {
+                try {
+                    const d = await getJson(KB + '?limit=10&search=' + encodeURIComponent(box.value.trim()));
+                    const list = d.success ? (d.articles || []) : [];
+                    res.innerHTML = list.length ? list.map((x, n) => '<button type="button" data-n="' + n + '">' + esc(x.title) + '</button>').join('')
+                        : '<div class="asv-pick-empty">' + esc(window.t('access.service.article_none')) + '</div>';
+                    res.hidden = false;
+                    res.querySelectorAll('button').forEach(b => b.addEventListener('mousedown', ev => { ev.preventDefault(); pk.set(list[+b.dataset.n]); }));
+                } catch (e) { res.hidden = true; }
+            };
+            box.addEventListener('input', () => { clearTimeout(timer); timer = setTimeout(search, 220); });
+            box.addEventListener('focus', search);
+            box.addEventListener('blur', () => setTimeout(() => { res.hidden = true; }, 200));
+        };
+        pk.set(null);
+        return pk;
+    }
+    let kbPick = null;
+
     // ── The editor ────────────────────────────────────────────────────────
     function editCompany() {
         if (editing) return editing.tenant_id;
@@ -192,6 +230,13 @@ const AccessServices = (function () {
             const rm = editing ? editing.review_months : 3;
             $('asReviewRow').hidden = editing && rm === null;
             $('asReviewMonths').value = String(rm === null || rm === undefined ? 3 : rm);
+        }
+        // The how-to article (stage 4). false = the column is not there yet - hide it.
+        if ($('asKbRow')) {
+            const ka = editing ? editing.knowledge_article : null;
+            $('asKbRow').hidden = ka === false;
+            if (!kbPick) kbPick = articlePicker($('asKbPick'));
+            kbPick.set(ka || null);
         }
         // Sensitivity (stage 3). Null from the list = the column is not there yet - hide it.
         if ($('asSensRow')) {
@@ -313,6 +358,7 @@ const AccessServices = (function () {
             owner_change_mode: $('asOwnerChange').value,
             ...($('asReviewRow') && !$('asReviewRow').hidden ? { review_months: +$('asReviewMonths').value } : {}),
             ...($('asSensRow') && !$('asSensRow').hidden ? { sensitivity: $('asSensitivity').value } : {}),
+            ...($('asKbRow') && !$('asKbRow').hidden && kbPick ? { knowledge_article_id: +kbPick.value || 0 } : {}),
             owner_user_id: kind === 'person' ? (ownerPick.value || null) : null,
             owner_group_id: kind === 'group' ? ($('asOwnerGroup').value || null) : null,
             deputy_user_id: deputyPick.value || null,
@@ -417,6 +463,7 @@ const AccessServices = (function () {
         groups: () => T('f_groups'), removal_mode: () => T('f_removal'), removal_form: () => AT('audit_removal_form'),
         min_members: () => T('f_min_members'), owner_change_mode: () => T('f_owner_change'), is_active: () => T('f_active'),
         grant_without_approval: () => T('f_no_approval'), review_months: () => AT('review_every'), sensitivity: () => AT('sensitivity'),
+        knowledge_article: () => AT('article'),
     };
     /** A stored value as the editor words it: modes by their option label, ticks as On / Off. */
     function auditValue(field, v) {

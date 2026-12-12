@@ -73,7 +73,10 @@ async function acLoad() {
         const can = a.state === 'active' && !a.pending;
         return '<div class="ac-card"><div class="ac-main"><h3>' + acEsc(a.name) + state + '</h3>'
             + (a.description ? '<div class="ac-dim">' + acEsc(a.description) + '</div>' : '')
-            + '<div class="ac-dim">' + acEsc(AT('since', { date: acDate(a.since) })) + ' &middot; ' + acEsc(AT('source_' + (a.source || 'analyst'))) + '</div></div>'
+            + '<div class="ac-dim">' + acEsc(AT('since', { date: acDate(a.since) })) + ' &middot; ' + acEsc(AT('source_' + (a.source || 'analyst'))) + '</div>'
+            // Stage 4: the service's how-to article, only when this person may read it (the server decides).
+            + (a.article_id ? '<div class="ac-dim"><a href="help-centre.php?article=' + Number(a.article_id) + '">' + acEsc(AT('how_to')) + '</a></div>' : '')
+            + '</div>'
             + (can ? '<div class="ac-actions"><button class="btn btn-secondary" data-giveup="' + Number(a.grant_id) + '" data-name="' + acEsc(a.name) + '" data-mode="' + acEsc(a.removal) + '">' + acEsc(AT('remove')) + '</button></div>' : '')
             + '</div>';
     }).join('') + '</div>' : '<div class="ac-empty">' + acEsc(AT('none')) + '</div>';

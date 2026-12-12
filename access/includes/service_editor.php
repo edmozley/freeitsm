@@ -94,6 +94,12 @@
                     </select>
                     <small class="asv-hint"><?php echo htmlspecialchars(t('access.service.sensitivity_hint')); ?></small>
                 </div>
+                <?php /* Stage 4: a Knowledge article on how to use it, linked on the portal's My access. */ ?>
+                <div class="form-group" id="asKbRow">
+                    <label><?php echo htmlspecialchars(t('access.service.article')); ?></label>
+                    <div class="asv-pick" id="asKbPick"></div>
+                    <small class="asv-hint"><?php echo htmlspecialchars(t('access.service.article_hint')); ?></small>
+                </div>
                 <div class="form-group">
                     <label class="asv-inline"><input type="checkbox" id="asActive"> <?php echo htmlspecialchars(t('forms.svc.f_active')); ?></label>
                     <small class="asv-hint"><?php echo htmlspecialchars(t('forms.svc.f_active_hint')); ?></small>

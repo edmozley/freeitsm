@@ -59,7 +59,7 @@ $A = fn(string $k) => htmlspecialchars(t('access.service.' . $k));
     <script src="../assets/js/tz.js?v=5"></script>
     <script src="../assets/js/i18n.js?v=4"></script>
     <script>window.ACCESS_SERVICES_API = '../api/forms/access_services.php'; window.ACCESS_ROOT = '../'; window.ACCESS_SERVICE_ID = <?php echo (int)$serviceId; ?>; window.ACCESS_NEW = <?php echo $isNew ? 'true' : 'false'; ?>;</script>
-    <script src="../assets/js/forms-access-services.js?v=13"></script>
+    <script src="../assets/js/forms-access-services.js?v=14"></script>
 </head>
 <body class="access-page" data-mobile-module="access">
     <?php include 'includes/header.php'; ?>
