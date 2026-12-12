@@ -105,6 +105,12 @@
                     </select>
                     <small class="asv-hint"><?php echo htmlspecialchars(t('access.service.sensitivity_hint')); ?></small>
                 </div>
+                <?php /* Stage 4: an LMS policy the person accepts before the access is given. */ ?>
+                <div class="form-group" id="asPolicyRow">
+                    <label for="asPolicy"><?php echo htmlspecialchars(t('access.service.policy')); ?></label>
+                    <select id="asPolicy"></select>
+                    <small class="asv-hint"><?php echo htmlspecialchars(t('access.service.policy_hint')); ?></small>
+                </div>
                 <?php /* Stage 4: a Knowledge article on how to use it, linked on the portal's My access. */ ?>
                 <div class="form-group" id="asKbRow">
                     <label><?php echo htmlspecialchars(t('access.service.article')); ?></label>

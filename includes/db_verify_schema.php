@@ -5283,6 +5283,7 @@ return [
         'sensitivity'       => "VARCHAR(10) NOT NULL DEFAULT 'medium'",   // low | medium | high (privileged) - Access-Module-Design stage 3
         'default_days'      => 'INT NULL',   // stage 4: access lasts this many days unless the giver chooses an end date; NULL = until removed
         'knowledge_article_id' => 'INT NULL',   // stage 4: a Knowledge article on how to use it, linked on My access
+        'policy_course_id'  => 'INT NULL',   // stage 4: an LMS policy the person must accept before the access is given
     ],
     // The group(s) a service gives, each with HOW its membership is changed:
     // entra (Graph) | manual (a task for a team) - and, from stage 2, ldap | workflow.

@@ -135,6 +135,8 @@ return [
         'owned_none'      => 'You do not own any access services.',
         'since'           => 'Since {date}',
         'how_to'          => 'How to use it',
+        'state_policy'    => 'Waiting for you to accept the policy',
+        'accept_policy'   => 'Read and accept the policy to get this access',
         'ends_on'         => 'Ends on {date}',
         'ends'            => 'Ends',
         'ends_save'       => 'Save',

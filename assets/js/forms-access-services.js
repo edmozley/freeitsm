@@ -232,6 +232,13 @@ const AccessServices = (function () {
             $('asReviewRow').hidden = editing && rm === null;
             $('asReviewMonths').value = String(rm === null || rm === undefined ? 3 : rm);
         }
+        // A policy to accept first (stage 4). null from the service = the column is not there yet.
+        if ($('asPolicyRow')) {
+            const pc = editing ? editing.policy_course_id : 0;
+            $('asPolicyRow').hidden = !!editing && (pc === null || pc === undefined);
+            $('asPolicy').innerHTML = '<option value="0">' + esc(window.t('access.service.policy_none')) + '</option>'
+                + (data.policies || []).map(x => '<option value="' + x.id + '"' + (pc === x.id ? ' selected' : '') + '>' + esc(x.title) + '</option>').join('');
+        }
         // Access lasts (stage 4). null from the service = the column is not there yet - hide it.
         if ($('asDaysRow')) {
             const dd = editing ? editing.default_days : 0;
@@ -367,6 +374,7 @@ const AccessServices = (function () {
             ...($('asSensRow') && !$('asSensRow').hidden ? { sensitivity: $('asSensitivity').value } : {}),
             ...($('asKbRow') && !$('asKbRow').hidden && kbPick ? { knowledge_article_id: +kbPick.value || 0 } : {}),
             ...($('asDaysRow') && !$('asDaysRow').hidden ? { default_days: +$('asDefaultDays').value } : {}),
+            ...($('asPolicyRow') && !$('asPolicyRow').hidden ? { policy_course_id: +$('asPolicy').value } : {}),
             owner_user_id: kind === 'person' ? (ownerPick.value || null) : null,
             owner_group_id: kind === 'group' ? ($('asOwnerGroup').value || null) : null,
             deputy_user_id: deputyPick.value || null,
@@ -406,6 +414,8 @@ const AccessServices = (function () {
         done: 'ok', pending: 'wait', waiting: 'wait', cancelled: 'quiet',
     };
     function statePill(state, action) {
+        // Stage 4: waiting for the person to accept the service's policy (an Access string).
+        if (state === 'policy') return '<span class="asv-pill info">' + esc(window.t('access.service.st_policy')) + '</span>';
         const key = state === 'failed' && action ? 'st_failed_' + action : 'st_' + state;
         return '<span class="asv-pill ' + (STATE_PILL[state] || 'quiet') + '">' + esc(T(key)) + '</span>';
     }
@@ -471,7 +481,7 @@ const AccessServices = (function () {
         groups: () => T('f_groups'), removal_mode: () => T('f_removal'), removal_form: () => AT('audit_removal_form'),
         min_members: () => T('f_min_members'), owner_change_mode: () => T('f_owner_change'), is_active: () => T('f_active'),
         grant_without_approval: () => T('f_no_approval'), review_months: () => AT('review_every'), sensitivity: () => AT('sensitivity'),
-        knowledge_article: () => AT('article'), default_days: () => AT('lasts'), access_ends: () => AT('audit_access_ends'),
+        knowledge_article: () => AT('article'), default_days: () => AT('lasts'), access_ends: () => AT('audit_access_ends'), policy: () => AT('policy'),
     };
     /** A stored value as the editor words it: modes by their option label, ticks as On / Off. */
     function auditValue(field, v) {
@@ -592,7 +602,7 @@ const AccessServices = (function () {
             const until = $('asAddUntil') ? $('asAddUntil').value : '';
             const d = await post({ action: 'grant', service_id: membersOf, user_id: +addPick.value, until });
             if (!d.success) { showToast(d.error, 'error'); return; }
-            showToast(d.already ? T('already') : (d.ok ? (d.state === 'active' ? T('added') : T('add_waiting')) : T('add_failed')), d.ok ? 'success' : 'error');
+            showToast(d.already ? T('already') : (d.ok ? (d.state === 'active' ? T('added') : (d.state === 'policy' ? window.t('access.service.add_policy') : T('add_waiting'))) : T('add_failed')), d.ok ? 'success' : 'error');
             addPick.set(null);
             if ($('asAddUntil')) $('asAddUntil').value = '';
             await refreshMembers();

@@ -14,6 +14,10 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
  *     service needing a second approval; the daily run reminds once (a failed send is given
  *     back) and removes on the day through the normal path (source 'expired'); a dry run
  *     changes nothing
+ *   - A POLICY FIRST: given without having accepted it, the access waits (state 'policy') with no
+ *     change to any group, and the policy is assigned to that one person; removing them while
+ *     waiting just closes it; accepting the policy gives the access the normal way; somebody who
+ *     has already accepted it gets the access at once; a retired policy holds nothing up
  *
  * ZZ fixtures (people, a team, services, articles) removed afterwards.
  *
@@ -28,6 +32,8 @@ require_once 'includes/tenancy.php';
 require_once 'includes/service_context.php';
 require_once 'includes/services/access_portal.php';
 require_once 'includes/services/access_reviews.php';
+require_once 'includes/lms/policies.php';
+require_once 'includes/lms_access.php';
 
 $pass = 0; $fail = 0;
 /** Prints one PASS or FAIL line and counts it. */
@@ -50,7 +56,7 @@ $tag = 'ZZs4' . bin2hex(random_bytes(3));
 $tenant = (int)getDefaultTenantId($conn);
 $admin = (int)$conn->query("SELECT id FROM analysts WHERE is_active = 1 AND is_admin = 1 ORDER BY id LIMIT 1")->fetchColumn();
 $actor = new ActorContext($admin, null, 'ui', 'en', 'ZZ tester');
-$made = ['users' => [], 'teams' => [], 'services' => [], 'articles' => []];
+$made = ['users' => [], 'teams' => [], 'services' => [], 'articles' => [], 'courses' => []];
 
 try {
     $person = function (string $n) use ($conn, $tag, $tenant, &$made): int {
@@ -134,6 +140,36 @@ try {
     $rem = $conn->query("SELECT expiry_reminded_datetime FROM access_grants WHERE id = {$r2['grant_id']}")->fetchColumn();
     ok('the reminder is sent once - or, if every send failed, given back to try again', ($real['sent'] > 0 && $rem !== null) || ($real['sent'] === 0 && $real['failed'] > 0 && $rem === null), [$real, $rem]);
     ok('the grant that is not due stays', $st($r2['grant_id']) === 'active');
+
+    echo "\nA policy to accept first\n";
+    // A policy needs an article meant for everyone: no company, published, not on an access list.
+    $conn->prepare("INSERT INTO knowledge_articles (title, body, author_id, is_published, audience, tenant_id, created_datetime) VALUES (?, '<p>Rules</p>', ?, 1, 'customer', NULL, UTC_TIMESTAMP())")
+         ->execute(["$tag Acceptable use", $admin]);
+    $polArticle = $made['articles'][] = (int)$conn->lastInsertId();
+    $course = $made['courses'][] = lmsPolicyCreate($conn, $polArticle, "$tag Acceptable use", '', $admin);
+    AccessServicesService::save($conn, $actor, ['id' => $sid, 'policy_course_id' => $course, 'default_days' => 0]);
+    ok('a policy that does not exist is refused', refused(fn() => AccessServicesService::save($conn, $actor, ['id' => $sid, 'policy_course_id' => 999999999])) !== '');
+    $fourth = $person('fourth');
+    $changes = fn(int $gid) => (int)$conn->query("SELECT COUNT(*) FROM access_changes WHERE grant_id = $gid")->fetchColumn();
+    $w = AccessServicesService::grant($conn, $sid, $fourth, ['source' => 'analyst', 'by_analyst_id' => $admin]);
+    ok('given without having accepted it: the access waits, with no change to any group', $w['state'] === 'policy' && $st($w['grant_id']) === 'policy' && $changes($w['grant_id']) === 0, $w);
+    ok('...and the policy is assigned to that one person', lmsCourseAssignedTo($conn, LmsLearner::user($fourth), $course));
+    AccessServicesService::settleGrant($conn, $w['grant_id']);
+    ok('settling a waiting grant leaves it waiting', $st($w['grant_id']) === 'policy');
+    AccessServicesService::remove($conn, $w['grant_id'], ['source' => 'analyst', 'reason' => 'Not needed', 'by_analyst_id' => $admin]);
+    ok('removing someone still waiting just closes it - nothing to undo', $st($w['grant_id']) === 'removed' && $changes($w['grant_id']) === 0);
+    $w = AccessServicesService::grant($conn, $sid, $fourth, ['source' => 'analyst', 'by_analyst_id' => $admin]);
+    $pc = lmsPolicyCourse($conn, $course);
+    lmsPolicyAccept($conn, LmsLearner::user($fourth), $course, (int)$pc['article_version'], null, null);
+    ok('accepting the policy gives the access the normal way', in_array($st($w['grant_id']), ['adding', 'active'], true) && $changes($w['grant_id']) > 0, [$st($w['grant_id']), $changes($w['grant_id'])]);
+    $fifth = $person('fifth');
+    lmsPolicyAccept($conn, LmsLearner::user($fifth), $course, (int)$pc['article_version'], null, null);
+    $w5 = AccessServicesService::grant($conn, $sid, $fifth, ['source' => 'analyst', 'by_analyst_id' => $admin]);
+    ok('somebody who has already accepted it gets the access at once', $w5['state'] !== 'policy', $w5);
+    $conn->prepare('UPDATE lms_courses SET is_active = 0 WHERE id = ?')->execute([$course]);
+    $sixth = $person('sixth');
+    $w6 = AccessServicesService::grant($conn, $sid, $sixth, ['source' => 'analyst', 'by_analyst_id' => $admin]);
+    ok('a retired policy holds nothing up', $w6['state'] !== 'policy', $w6);
 } catch (Throwable $e) {
     ok('no exception', false, $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine());
 } finally {
@@ -153,6 +189,11 @@ try {
     $conn->exec("DELETE FROM access_grants WHERE service_id IN ($svcs)");
     $conn->exec("DELETE FROM access_service_groups WHERE service_id IN ($svcs)");
     $conn->exec("DELETE FROM access_services WHERE id IN ($svcs)");
+    $cs = $in($made['courses']);
+    foreach (['lms_policy_acceptances', 'lms_progress', 'lms_course_assignments', 'lms_reminders_sent', 'lms_assignment_reached'] as $tbl) {
+        try { $conn->exec("DELETE FROM $tbl WHERE course_id IN ($cs)"); } catch (Throwable $e) {}
+    }
+    $conn->exec("DELETE FROM lms_courses WHERE id IN ($cs)");
     $conn->exec('DELETE FROM knowledge_articles WHERE id IN (' . $in($made['articles']) . ')');
     $conn->exec('DELETE FROM teams WHERE id IN (' . $in($made['teams']) . ')');
     $conn->exec('DELETE FROM users WHERE id IN (' . $in($made['users']) . ')');

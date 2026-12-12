@@ -6966,6 +6966,7 @@ CREATE TABLE IF NOT EXISTS `access_services` (
     `sensitivity`       VARCHAR(10) NOT NULL DEFAULT 'medium',   -- low | medium | high (privileged access: stricter reviews, on Watchtower) - stage 3
     `default_days`      INT NULL,                        -- stage 4: access lasts this many days unless the giver chooses an end date; NULL = until removed
     `knowledge_article_id` INT NULL,                -- stage 4: a Knowledge article on how to use it, linked on My access (no FK: an article can be deleted)
+    `policy_course_id`  INT NULL,                        -- stage 4: an LMS policy (lms_courses, content_type 'policy') accepted before the access is given
     PRIMARY KEY (`id`),
     KEY `idx_access_services_tenant` (`tenant_id`, `is_active`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -6988,7 +6989,8 @@ CREATE TABLE IF NOT EXISTS `access_service_groups` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Who has what: one row per person per service per spell of access; removed rows kept.
--- state adding | active | removing | removed | failed; source request | analyst | owner | directory.
+-- state adding | active | removing | removed | failed | policy (stage 4: waiting for the person to accept the service's policy);
+-- source request | analyst | owner | directory.
 CREATE TABLE IF NOT EXISTS `access_grants` (
     `id`                    INT NOT NULL AUTO_INCREMENT,
     `service_id`            INT NOT NULL,

@@ -70,6 +70,7 @@ async function acLoad() {
         else if (a.state === 'adding') state = '<span class="ac-pill wait">' + acEsc(AT('state_adding')) + '</span>';
         else if (a.state === 'removing') state = '<span class="ac-pill wait">' + acEsc(AT('state_removing')) + '</span>';
         else if (a.state === 'failed') state = '<span class="ac-pill wait">' + acEsc(AT('state_failed')) + '</span>';
+        else if (a.state === 'policy') state = '<span class="ac-pill wait">' + acEsc(AT('state_policy')) + '</span>';
         const can = a.state === 'active' && !a.pending;
         return '<div class="ac-card"><div class="ac-main"><h3>' + acEsc(a.name) + state + '</h3>'
             + (a.description ? '<div class="ac-dim">' + acEsc(a.description) + '</div>' : '')
@@ -77,6 +78,8 @@ async function acLoad() {
             + (a.ends ? ' &middot; ' + acEsc(AT('ends_on', { date: acDate(a.ends) })) : '') + '</div>'
             // Stage 4: the service's how-to article, only when this person may read it (the server decides).
             + (a.article_id ? '<div class="ac-dim"><a href="help-centre.php?article=' + Number(a.article_id) + '">' + acEsc(AT('how_to')) + '</a></div>' : '')
+            // Stage 4: the policy to accept before the access is given.
+            + (a.policy_course_id ? '<div class="ac-dim"><a href="course.php?id=' + Number(a.policy_course_id) + '">' + acEsc(AT('accept_policy')) + '</a></div>' : '')
             + '</div>'
             + (can ? '<div class="ac-actions"><button class="btn btn-secondary" data-giveup="' + Number(a.grant_id) + '" data-name="' + acEsc(a.name) + '" data-mode="' + acEsc(a.removal) + '">' + acEsc(AT('remove')) + '</button></div>' : '')
             + '</div>';

@@ -170,6 +170,99 @@ class AccessServicesService
             [['access_ends', $g['person'] . ': ' . ($old ?? '-'), $g['person'] . ': ' . ($until ?? '-')]]);
     }
 
+    /** Has Database Verification added access_services.policy_course_id (stage 4)? */
+    public static function policyColReady(PDO $conn): bool
+    {
+        static $ok = [];
+        $k = spl_object_id($conn);
+        if (!isset($ok[$k])) {
+            try { $conn->query('SELECT policy_course_id FROM access_services LIMIT 0'); $ok[$k] = true; }
+            catch (Throwable $e) { $ok[$k] = false; }
+        }
+        return $ok[$k];
+    }
+
+    /** An active LMS policy course's title, or null. */
+    private static function policyTitle(PDO $conn, ?int $courseId): ?string
+    {
+        if (!$courseId) return null;
+        try {
+            $s = $conn->prepare("SELECT title FROM lms_courses WHERE id = ? AND content_type = 'policy' AND is_active = 1");
+            $s->execute([$courseId]);
+            $t = $s->fetchColumn();
+            return $t === false ? null : (string)$t;
+        } catch (Throwable $e) { return null; }
+    }
+
+    /** The active LMS policies a service can require: [[id, title]]. Empty without the LMS. */
+    public static function policyChoices(PDO $conn): array
+    {
+        try {
+            return array_map(fn($r) => ['id' => (int)$r['id'], 'title' => $r['title']],
+                $conn->query("SELECT id, title FROM lms_courses WHERE content_type = 'policy' AND is_active = 1 ORDER BY title")->fetchAll(PDO::FETCH_ASSOC));
+        } catch (Throwable $e) { return []; }
+    }
+
+    /**
+     * Has this portal user accepted the service's policy (a version that still counts)? True
+     * when the service needs none, or its policy is no longer an active policy - a retired
+     * policy must not hold access up for ever.
+     */
+    public static function policyAccepted(PDO $conn, array $svc, int $userId): bool
+    {
+        if (!self::policyColReady($conn) || empty($svc['policy_course_id'])) return true;
+        try {
+            require_once __DIR__ . '/../lms/policies.php';
+            require_once __DIR__ . '/../lms_access.php';
+            $course = lmsPolicyCourse($conn, (int)$svc['policy_course_id']);
+            if (!$course) return true;
+            $learner = LmsLearner::user($userId);
+            if (!$learner) return false;
+            $a = lmsPolicyLatestAcceptance($conn, $course, $learner);
+            return $a !== null && !empty($a['counts']);
+        } catch (Throwable $e) {
+            error_log('access policy check: ' . $e->getMessage());
+            return true;   // never hold access up because the LMS is broken - the error is logged
+        }
+    }
+
+    /**
+     * The person has accepted a policy (called by lmsPolicyAccept()): every access that was
+     * waiting for it is now given, the normal way.
+     */
+    public static function afterPolicyAccepted(PDO $conn, int $userId, int $courseId): int
+    {
+        if (!self::policyColReady($conn)) return 0;
+        $s = $conn->prepare("SELECT g.id, g.service_id, g.granted_by_analyst_id, g.granted_by_user_id, g.submission_id
+                               FROM access_grants g JOIN access_services s ON s.id = g.service_id
+                              WHERE g.user_id = ? AND g.state = 'policy' AND s.policy_course_id = ?");
+        $s->execute([$userId, $courseId]);
+        $n = 0;
+        foreach ($s->fetchAll(PDO::FETCH_ASSOC) as $g) {
+            $svc = self::loadRow($conn, (int)$g['service_id']);
+            $groups = self::groupsFor($conn, [(int)$g['service_id']])[(int)$g['service_id']] ?? [];
+            $u = $conn->prepare('SELECT id, display_name, email FROM users WHERE id = ?');
+            $u->execute([$userId]);
+            $person = $u->fetch(PDO::FETCH_ASSOC);
+            if (!$svc || !$groups || !$person) continue;
+            $why = ['by_analyst_id' => $g['granted_by_analyst_id'], 'by_user_id' => $g['granted_by_user_id'], 'submission_id' => $g['submission_id']];
+            $conn->beginTransaction();
+            try {
+                $conn->prepare("UPDATE access_grants SET state = 'adding' WHERE id = ? AND state = 'policy'")->execute([(int)$g['id']]);
+                $changeIds = self::queueChanges($conn, (int)$g['id'], $svc, $groups, $person, 'add', $why);
+                $conn->commit();
+            } catch (Throwable $e) {
+                if ($conn->inTransaction()) $conn->rollBack();
+                error_log('access after policy: ' . $e->getMessage());
+                continue;
+            }
+            foreach ($changeIds as $cid) self::runChange($conn, $cid);
+            self::settleGrant($conn, (int)$g['id']);
+            $n++;
+        }
+        return $n;
+    }
+
     /** Has Database Verification added access_services.knowledge_article_id (stage 4)? */
     public static function kbColReady(PDO $conn): bool
     {
@@ -242,6 +335,7 @@ class AccessServicesService
             'sensitivity'            => $r['sensitivity'] ?? null,
             'knowledge_article'      => isset($r['knowledge_article_id']) ? self::articleTitle($conn, (int)$r['knowledge_article_id']) : null,
             'default_days'           => isset($r['default_days']) ? (string)(int)$r['default_days'] : null,
+            'policy'                 => isset($r['policy_course_id']) ? self::policyTitle($conn, (int)$r['policy_course_id']) : null,
         ];
     }
 
@@ -530,6 +624,7 @@ class AccessServicesService
             'review_months'     => isset($r['review_months']) ? (int)$r['review_months'] : null,
             'sensitivity'       => $r['sensitivity'] ?? null,   // low | medium | high (privileged) - null before Database Verification
             'default_days'      => array_key_exists('default_days', $r) ? ($r['default_days'] !== null ? (int)$r['default_days'] : 0) : null,   // stage 4; null = not verified yet
+            'policy_course_id'  => array_key_exists('policy_course_id', $r) ? (int)($r['policy_course_id'] ?? 0) : null,     // stage 4; null = not verified yet
             // Stage 4: the Knowledge article on how to use it (My access links to it). Absent before Database Verification.
             'knowledge_article' => array_key_exists('knowledge_article_id', $r)
                 ? ($r['knowledge_article_id'] ? ['id' => (int)$r['knowledge_article_id'], 'title' => self::articleTitle($conn, (int)$r['knowledge_article_id'])] : null)
@@ -694,6 +789,12 @@ class AccessServicesService
                 $dd = (int)$in['default_days'] ?: null;
                 if ($dd !== null && !in_array($dd, self::DEFAULT_DAYS, true)) throw new ServiceError('validation', 'invalid_field', 'Choose how long the access lasts.');
                 $conn->prepare('UPDATE access_services SET default_days = ? WHERE id = ?')->execute([$dd, $id]);
+            }
+            // A policy to accept before the access is given (stage 4): an active LMS policy, or none.
+            if (self::policyColReady($conn) && array_key_exists('policy_course_id', $in)) {
+                $pid = (int)$in['policy_course_id'] ?: null;
+                if ($pid !== null && self::policyTitle($conn, $pid) === null) throw new ServiceError('validation', 'invalid_field', 'That policy was not found, or is no longer active.');
+                $conn->prepare('UPDATE access_services SET policy_course_id = ? WHERE id = ?')->execute([$pid, $id]);
             }
             // A Knowledge article on how to use it (stage 4). Any article that exists; who may
             // READ it is decided where it is shown (My access asks portalCanReadArticle()).
@@ -972,9 +1073,9 @@ class AccessServicesService
         $groups = self::groupsFor($conn, [$serviceId])[$serviceId] ?? [];
         if (!$groups) throw new ServiceError('validation', 'invalid_field', 'This access service has no group to add people to.');
 
-        // Already has it (or it is on its way): nothing new, and no second row.
+        // Already has it (or it is on its way, or waiting for its policy): nothing new, and no second row.
         $cur = self::liveGrant($conn, $serviceId, $userId);
-        if ($cur && in_array($cur['state'], ['active', 'adding'], true)) {
+        if ($cur && in_array($cur['state'], ['active', 'adding', 'policy'], true)) {
             return ['grant_id' => (int)$cur['id'], 'ok' => true, 'already' => true];
         }
         $source = in_array($why['source'] ?? '', ['request', 'analyst', 'owner'], true) ? $why['source'] : 'analyst';
@@ -984,6 +1085,7 @@ class AccessServicesService
             $ends = self::cleanEndDate($why['until'] ?? '');
             if ($ends === null && !empty($svc['default_days'])) $ends = gmdate('Y-m-d', strtotime('+' . (int)$svc['default_days'] . ' days'));
         }
+        $waitPolicy = !self::policyAccepted($conn, $svc, $userId);
         $conn->beginTransaction();
         try {
             if ($cur) {
@@ -1003,6 +1105,17 @@ class AccessServicesService
             }
             if (self::expiryReady($conn)) {
                 $conn->prepare('UPDATE access_grants SET expires_at = ?, expiry_reminded_datetime = NULL WHERE id = ?')->execute([$ends ? "$ends 00:00:00" : null, $grantId]);
+            }
+            // Stage 4: a policy to accept first. The access waits (state 'policy', no change to
+            // any group), the policy is assigned to the person in the LMS - so it reaches them
+            // with its reminders - and afterPolicyAccepted() gives the access once they accept.
+            if ($waitPolicy) {
+                $conn->prepare("UPDATE access_grants SET state = 'policy' WHERE id = ?")->execute([$grantId]);
+                $conn->prepare("INSERT IGNORE INTO lms_course_assignments (course_id, target_type, group_id, deadline, assigned_by_id)
+                                VALUES (?, 'user', ?, ?, ?)")
+                     ->execute([(int)$svc['policy_course_id'], $userId, gmdate('Y-m-d 23:59:59', strtotime('+14 days')), $why['by_analyst_id'] ?? null]);
+                $conn->commit();
+                return ['grant_id' => $grantId, 'ok' => true, 'state' => 'policy'];
             }
             $changeIds = self::queueChanges($conn, $grantId, $svc, $groups, $person, 'add', $why);
             $conn->commit();
@@ -1028,6 +1141,14 @@ class AccessServicesService
         $grant = $st->fetch(PDO::FETCH_ASSOC);
         if (!$grant) throw new ServiceError('not_found', 'not_found', 'That access was not found.');
         if ($grant['state'] === 'removed') return ['grant_id' => $grantId, 'ok' => true, 'already' => true];
+        // Still waiting for its policy: never added to any group, so there is nothing to undo.
+        if ($grant['state'] === 'policy') {
+            $conn->prepare("UPDATE access_grants SET state = 'removed', removed_datetime = UTC_TIMESTAMP(), removal_source = ?, removed_reason = ?,
+                                   removed_by_analyst_id = ?, removed_by_user_id = ? WHERE id = ?")
+                 ->execute([in_array($why['source'] ?? '', ['analyst', 'owner', 'request', 'review', 'expired'], true) ? $why['source'] : 'analyst',
+                            mb_substr(trim((string)($why['reason'] ?? '')), 0, 500) ?: null, $why['by_analyst_id'] ?? null, $why['by_user_id'] ?? null, $grantId]);
+            return ['grant_id' => $grantId, 'ok' => true, 'state' => 'removed'];
+        }
         $reason = mb_substr(trim((string)($why['reason'] ?? '')), 0, 500);
         if ($reason === '') throw new ServiceError('validation', 'missing_field', 'Say why the access is being removed.');
         $svc = self::loadRow($conn, (int)$grant['service_id']);
@@ -1386,6 +1507,8 @@ class AccessServicesService
         $st->execute([$grantId]);
         $g = $st->fetch(PDO::FETCH_ASSOC);
         if (!$g) return '';
+        // TRAP: waiting for its policy has no changes yet - without this it would read as 'adding'.
+        if ($g['state'] === 'policy') return 'policy';
         // The changes of the latest action: everything after the last cancel point.
         $st = $conn->prepare("SELECT action, state FROM access_changes WHERE grant_id = ? AND state <> 'cancelled' ORDER BY id DESC");
         $st->execute([$grantId]);

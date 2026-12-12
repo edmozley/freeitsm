@@ -72,6 +72,7 @@ try {
             'groups'        => AccessServicesService::groupChoices($conn),
             'teams'         => array_map(fn($t) => ['id' => (int)$t['id'], 'name' => $t['name']], $teams),
             'people_groups' => array_map(fn($g) => ['id' => (int)$g['id'], 'name' => $g['name']], $peopleGroups),
+            'policies'      => AccessServicesService::policyChoices($conn),   // stage 4: a policy to accept first
             'forms'         => array_map(fn($f) => ['id' => (int)$f['id'], 'title' => $f['title']], $forms),
             // A new service's sensitivity until someone picks another (Access -> Settings).
             'new_sensitivity' => (function () use ($conn) {

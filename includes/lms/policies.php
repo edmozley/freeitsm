@@ -200,6 +200,17 @@ function lmsPolicyAccept(PDO $conn, LmsLearner $learner, int $courseId, int $see
         if ($conn->inTransaction()) $conn->rollBack();
         throw $e;
     }
+    // Access waiting for this policy (Access-Module-Design stage 4) is given now. After the
+    // commit, and never able to undo the acceptance: a failure is logged and shows as a
+    // failed change on the access service, like any other.
+    if (!$learner->isAnalyst()) {
+        try {
+            require_once __DIR__ . '/../services/access_services.php';
+            AccessServicesService::afterPolicyAccepted($conn, $learner->id(), $courseId);
+        } catch (Throwable $e) {
+            error_log('policy accepted -> access: ' . $e->getMessage());
+        }
+    }
     return lmsPolicyLatestAcceptance($conn, lmsPolicyCourse($conn, $courseId), $learner);
 }
 
