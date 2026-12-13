@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3522 | Assets            | Fix         | **A lease could not be read past the bottom of the window on a desktop** (#552, @BWS-Support): `.ls-wrap` only scrolled inside the phone media query, under `inbox.css`'s `body { overflow: hidden }`. Fixed with a shared **page shell** (`assets/css/page-shell.css`: body a flex column, header natural height, `.page-shell-main` scrolls - no header-height arithmetic), which the lease page now uses and every new page must use (UI style guide 3a); pages move onto it when reported. `tests/page-shell.php` (headless, 3 widths, control). |
 
 
 

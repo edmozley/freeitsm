@@ -1,0 +1,49 @@
+/*
+ * The page shell - a page whose content scrolls below the header, at every width.
+ *
+ * WHY THIS EXISTS. assets/css/inbox.css (loaded by nearly every analyst page) sets
+ *     body { height: 100vh; overflow: hidden; }
+ * which is right for the ticket inbox, whose panes scroll on their own - and hands every
+ * other page a duty it must remember: build its own scrolling box, or anything below the
+ * window cannot be reached. Pages that forget look fine with a little data and are cut off
+ * with real data (#552: a lease with 15 assets). Pages that remember often size the box as
+ * calc(100vh - 48px), guessing the header's height - and when the header is taller, the
+ * bottom of the page sits under the window (#323).
+ *
+ * THE SHELL. The body becomes a column: the header takes the height it needs, the main
+ * box takes the rest and scrolls. Nothing needs to know how tall the header is.
+ *
+ *     <link rel="stylesheet" href=".../assets/css/page-shell.css?v=1">
+ *     <body class="page-shell">
+ *         <?php include '.../header.php'; ?>          <- .header, a direct child
+ *         <div class="page-shell-main ...">...</div>   <- the one box that scrolls
+ *
+ * Opt-in by class: a page changes only when it is moved onto the shell. Move a page when
+ * someone has reported it cut off (Ed, 13 Dec 2026), not on a guess.
+ * tests/page-shell.php finds every page using the shell and proves its bottom can be reached.
+ *
+ * TRAP: keep min-height: 0 on the main box - without it a flex item will not shrink below
+ *   its content, the page grows past the window again and overflow-y never fires.
+ * TRAP: .page-shell-main must be a DIRECT child of <body>, and .header too - the shell is
+ *   a flex column of the body's children.
+ * Phones: mobile.css (LAYER 2) already makes <body> a 100dvh flex column at 768px and below;
+ *   the shell is the same shape, so the two agree.
+ *
+ * @wiki Page-Shell
+ */
+body.page-shell {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+}
+body.page-shell > .header {
+    flex: 0 0 auto;
+}
+body.page-shell > .page-shell-main {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+}

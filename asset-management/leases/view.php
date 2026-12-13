@@ -42,11 +42,14 @@ $translationNamespaces = ['common', 'asset-management'];
     <?php echo Money::scriptTag(); ?>
     <script src="../../assets/js/money.js?v=1"></script>
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
+    <link rel="stylesheet" href="../../assets/css/page-shell.css?v=1">
 </head>
-<body>
+<body class="page-shell">
     <?php include '../includes/header.php'; ?>
 
-    <div class="ls-wrap">
+    <!-- The page shell (assets/css/page-shell.css): the header, then this box scrolls - #552,
+         a lease with many assets could not be read past the window on a desktop. -->
+    <div class="ls-wrap page-shell-main">
         <a class="ls-back" href="./">&larr; <?php echo htmlspecialchars(t('asset-management.leases.back')); ?></a>
         <?php if (!$exists): ?>
             <div class="ls-card"><div class="ls-empty"><h3><?php echo htmlspecialchars(t('asset-management.leases.not_found')); ?></h3></div></div>
