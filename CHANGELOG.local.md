@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3523 | UI                | Improvement | **The colour guard counts pages' `<style>` blocks** (#544 point 1, decided 11 Dec): `tests/css-colour-guard.php` also counts colours in the CSS inside `<style>` blocks (PHP tags removed, JS and PHP around them ignored) over `fontSizeScopeFiles()` - so emails stay excluded in one place - against a new per-page baseline `tests/baselines/style-block-colours.json` (2,644 colours in 160 pages): counts only go down, a new page starts at zero; inline `style=""` not yet. Control: a new page with a colour fails. In CI (Web exposure). |
 | 3522 | Assets            | Fix         | **A lease could not be read past the bottom of the window on a desktop** (#552, @BWS-Support): `.ls-wrap` only scrolled inside the phone media query, under `inbox.css`'s `body { overflow: hidden }`. Fixed with a shared **page shell** (`assets/css/page-shell.css`: body a flex column, header natural height, `.page-shell-main` scrolls - no header-height arithmetic), which the lease page now uses and every new page must use (UI style guide 3a); pages move onto it when reported. `tests/page-shell.php` (headless, 3 widths, control). |
 
 
