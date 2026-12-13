@@ -135,7 +135,7 @@
         // A subdomain's registration is its parent's: shown read-only, with a way there.
         const parentReg = P ? '<div class="dom-card"><div class="dom-card-h"><h3>' + esc(T('page.parent_reg', { name: P.display_name || P.domain_name })) + '</h3>'
             + '<a href="view.php?id=' + P.id + '" class="dom-sub">' + esc(T('page.parent_open', { name: P.display_name || P.domain_name })) + '</a></div>'
-            + '<div class="dom-card-b"><p class="dom-hint" style="margin:0 0 12px">' + esc(T('page.parent_reg_note', { name: P.display_name || P.domain_name })) + '</p><div class="dom-fields">'
+            + '<div class="dom-card-b"><p class="dom-hint" style="margin:0 0 var(--space-3, 12px)">' + esc(T('page.parent_reg_note', { name: P.display_name || P.domain_name })) + '</p><div class="dom-fields">'
             + row('field.registrar', esc(P.supplier_name || P.registrar_name || ''))
             + row('field.expiry_date', P.expiry_date ? esc(fmtDate(P.expiry_date)) + ' ' + daysPill(P.days_left) : '')
             + row('field.renewal_mode', esc(renewal(P.renewal_mode)))
@@ -144,14 +144,14 @@
             + '</div></div></div>' : '';
         const subs = data.subdomains || [];
         const subCard = subs.length ? '<div class="dom-card"><div class="dom-card-h"><h3>' + esc(T('page.subdomains')) + ' <span class="dom-pill grey">' + subs.length + '</span></h3></div>'
-            + '<div class="dom-card-b"><p class="dom-hint" style="margin:0 0 12px">' + esc(T('page.subdomains_hint')) + '</p>'
+            + '<div class="dom-card-b"><p class="dom-hint" style="margin:0 0 var(--space-3, 12px)">' + esc(T('page.subdomains_hint')) + '</p>'
             + '<table class="dom-table"><tbody>' + subs.map(s => '<tr style="cursor:default"><td><a href="view.php?id=' + s.id + '">' + esc(s.display_name || s.domain_name) + '</a></td>'
                 + '<td>' + grade(s.security_grade) + '</td><td class="dom-sub">' + esc(purpose(s.purpose)) + '</td></tr>').join('') + '</tbody></table></div></div>' : '';
         const reg = internal() ? healthCard() : P ? parentReg : '<div class="dom-card"><div class="dom-card-h"><h3>' + esc(T('page.registration')) + '</h3>'
             + '<span class="dom-sub">' + esc(D.lookup_source ? T('source.' + D.lookup_source) : T('source.manual'))
             + (D.last_lookup_datetime ? ' · ' + esc(window.fmtDateTime ? fmtDateTime(D.last_lookup_datetime.replace(' ', 'T') + 'Z') : D.last_lookup_datetime) : '') + '</span></div>'
             + '<div class="dom-card-b">'
-            + (D.last_lookup_error ? '<div class="dom-finding warn" style="margin-bottom:12px"><span class="ic">!</span><div><div class="t">' + esc(T('page.lookup_error')) + '</div><div class="a">' + esc(D.last_lookup_error) + '</div></div></div>' : '')
+            + (D.last_lookup_error ? '<div class="dom-finding warn" style="margin-bottom:var(--space-3, 12px)"><span class="ic">!</span><div><div class="t">' + esc(T('page.lookup_error')) + '</div><div class="a">' + esc(D.last_lookup_error) + '</div></div></div>' : '')
             + '<div class="dom-fields">'
             + row('field.registrar', esc(D.supplier_name || D.registrar_name || '') + (D.supplier_name && D.registrar_name && D.supplier_name !== D.registrar_name ? '<div class="dom-sub">' + esc(D.registrar_name) + '</div>' : ''))
             + row('field.registrar_account', D.account_name ? '<a href="accounts/?id=' + D.registrar_account_id + '">' + esc(D.account_name) + '</a>' : '')
@@ -214,7 +214,7 @@
         if (h.known && h.known !== h.state) note = T('health.known_after', { state: T('health.' + h.known), date: when(h.last_completed) }) + (note ? ' ' + note : '');
         return '<div class="dom-card"><div class="dom-card-h"><h3>' + esc(T('health.label')) + '</h3></div><div class="dom-card-b">'
             + '<div class="dom-internal-note">' + esc(T('view.internal_note')) + '</div>'
-            + (note ? '<p class="dom-hint" style="margin:0 0 12px">' + esc(note) + '</p>' : '')
+            + (note ? '<p class="dom-hint" style="margin:0 0 var(--space-3, 12px)">' + esc(note) + '</p>' : '')
             + '<div class="dom-fields">'
             + row('health.label', health(h))
             + row('health.last_completed', h.last_completed ? esc(when(h.last_completed)) : esc(T('health.never')))
@@ -244,9 +244,9 @@
         }
         const order = { fail: 0, warn: 1, info: 2, pass: 3 };
         const intro = internal()
-            ? '<div style="display:flex;gap:16px;align-items:center;margin-bottom:18px">' + health(D.health, true)
+            ? '<div style="display:flex;gap:var(--space-4, 16px);align-items:center;margin-bottom:18px">' + health(D.health, true)
               + '<div class="dom-sub">' + esc(T('view.internal_note')) + (D.checked_at ? ' ' + esc(T('page.checked_at', { when: fmtDate(D.checked_at) })) : '') + '</div></div>'
-            : '<div style="display:flex;gap:16px;align-items:center;margin-bottom:18px">' + grade(D.security_grade, true)
+            : '<div style="display:flex;gap:var(--space-4, 16px);align-items:center;margin-bottom:18px">' + grade(D.security_grade, true)
             + '<div><div style="font-weight:600">' + esc(T('page.grade_line', { score: D.security_score })) + '</div>'
             + '<div class="dom-sub">' + esc(T('page.grade_explain')) + (D.checked_at ? ' ' + esc(T('page.checked_at', { when: fmtDate(D.checked_at) })) : '') + '</div></div></div>';
         document.getElementById('security').innerHTML = intro + endpointsHtml() + expectedHtml() + AREAS.map(a => {
@@ -292,7 +292,7 @@
                 + (ep.last_healthy_datetime && ep.last_healthy_datetime !== ep.last_completed_datetime ? '<br>' + esc(T('endpoint.healthy_at', { when: when(ep.last_healthy_datetime) })) : '') + '</td>'
                 + (EP.can_internal ? '<td style="white-space:nowrap"><a href="#" data-ep-edit="' + ep.id + '">' + esc(window.t('common.edit')) + '</a> · <a href="#" data-ep-del="' + ep.id + '">' + esc(window.t('common.delete')) + '</a></td>' : '')
                 + '</tr>').join('');
-        return '<div style="display:flex;align-items:center;gap:8px;margin:0 0 6px"><h3 style="margin:0;font-size:var(--font-size-xl, 16px)">' + esc(T('endpoint.title')) + '</h3>'
+        return '<div style="display:flex;align-items:center;gap:var(--space-2, 8px);margin:0 0 6px"><h3 style="margin:0;font-size:var(--font-size-xl, 16px)">' + esc(T('endpoint.title')) + '</h3>'
             + '<span style="flex:1"></span>' + (EP.can_internal ? '<button type="button" class="dom-btn" id="epAdd">' + esc(T('endpoint.add')) + '</button>' : '') + '</div>'
             + '<p class="dom-hint" style="font-size:var(--font-size-md, 13px)">' + esc(T('endpoint.intro')) + '</p>' + warn
             + (eps.length ? '<table class="dom-table" style="margin-bottom:22px"><thead><tr><th class="nosort">' + esc(T('endpoint.col_endpoint')) + '</th><th class="nosort">'
@@ -358,7 +358,7 @@
                 + '<td>' + result(x) + '</td>'
                 + (EP.can_internal ? '<td style="white-space:nowrap"><a href="#" data-ex-edit="' + x.id + '">' + esc(window.t('common.edit')) + '</a> · <a href="#" data-ex-del="' + x.id + '">' + esc(window.t('common.delete')) + '</a></td>' : '')
                 + '</tr>').join('');
-        return '<div style="display:flex;align-items:center;gap:8px;margin:0 0 6px"><h3 style="margin:0;font-size:var(--font-size-xl, 16px)">' + esc(T('expected.title')) + '</h3>'
+        return '<div style="display:flex;align-items:center;gap:var(--space-2, 8px);margin:0 0 6px"><h3 style="margin:0;font-size:var(--font-size-xl, 16px)">' + esc(T('expected.title')) + '</h3>'
             + '<span style="flex:1"></span>' + (EP.can_internal ? '<button type="button" class="dom-btn" id="exAdd">' + esc(T('expected.add')) + '</button>' : '') + '</div>'
             + '<p class="dom-hint" style="font-size:var(--font-size-md, 13px)">' + esc(T('expected.intro')) + '</p>'
             + (rows.length ? '<table class="dom-table" style="margin-bottom:22px"><thead><tr><th class="nosort">' + esc(T('expected.host')) + '</th><th class="nosort">'
@@ -412,7 +412,7 @@
         const ct = data.ct || [];
         const newOnes = ct.filter(c => c.acknowledged == 0).length;
         const last = (data.last_scans || {}).ct_scanned;
-        const ctHtml = '<div style="display:flex;align-items:center;gap:8px;margin:22px 0 10px"><h3 style="margin:0;font-size:var(--font-size-xl, 16px)">' + esc(T('cert.ct_title')) + '</h3>'
+        const ctHtml = '<div style="display:flex;align-items:center;gap:var(--space-2, 8px);margin:22px 0 10px"><h3 style="margin:0;font-size:var(--font-size-xl, 16px)">' + esc(T('cert.ct_title')) + '</h3>'
             + '<span class="dom-sub">' + esc(last ? T('cert.last_scan', { date: fmtDate(last) }) : T('cert.never_scanned')) + '</span><span style="flex:1"></span>'
             + (newOnes ? '<button type="button" class="dom-btn" id="ctAck">' + esc(T('cert.ack_all')) + '</button>' : '')
             + '<button type="button" class="dom-btn" id="ctScan">' + esc(T('cert.scan_now')) + '</button></div>'
@@ -428,7 +428,7 @@
     function manualCertsHtml() {
         if (!data.manual_certs_ready) return '<p class="dom-hint">' + esc(T('cert.m_not_ready')) + '</p>';
         const m = data.manual_certificates || [];
-        return '<div style="display:flex;align-items:center;gap:8px;margin:0 0 6px"><h3 style="margin:0;font-size:var(--font-size-xl, 16px)">' + esc(T('cert.manual_title')) + '</h3>'
+        return '<div style="display:flex;align-items:center;gap:var(--space-2, 8px);margin:0 0 6px"><h3 style="margin:0;font-size:var(--font-size-xl, 16px)">' + esc(T('cert.manual_title')) + '</h3>'
             + '<span style="flex:1"></span><button type="button" class="dom-btn" id="mcAdd">' + esc(T('cert.manual_add')) + '</button></div>'
             + '<p class="dom-hint" style="font-size:var(--font-size-md, 13px)">' + esc(T('cert.manual_intro')) + '</p>'
             + (m.length ? '<table class="dom-table"><thead><tr><th class="nosort">' + esc(T('cert.m_purpose')) + '</th><th class="nosort">' + esc(T('cert.m_type')) + '</th><th class="nosort">'
@@ -497,7 +497,7 @@
     function renderLookalikes() {
         const la = data.lookalikes || [];
         const last = (data.last_scans || {}).lookalikes_scanned;
-        let html = '<div style="display:flex;align-items:center;gap:8px;margin-bottom:10px"><span class="dom-sub">'
+        let html = '<div style="display:flex;align-items:center;gap:var(--space-2, 8px);margin-bottom:10px"><span class="dom-sub">'
             + esc(last ? T('la.last_scan', { date: fmtDate(last) }) : T('la.never_scanned')) + '</span><span style="flex:1"></span>'
             + '<button type="button" class="dom-btn" id="laScan">' + esc(T('la.scan_now')) + '</button></div>'
             + '<p class="dom-hint" style="font-size:var(--font-size-md, 13px)">' + esc(T('la.explain')) + '</p>';

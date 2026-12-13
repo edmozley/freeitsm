@@ -819,7 +819,7 @@ const LMS = (() => {
                                   + '&learner_id=' + encodeURIComponent(id) + '&course_id=' + courseId);
             const d = await r.json();
             if (!d.success) {
-                body.innerHTML = '<div style="color:#c33; padding:20px;">' + esc(d.error) + '</div>';
+                body.innerHTML = '<div style="color:#c33; padding:var(--space-5, 20px);">' + esc(d.error) + '</div>';
                 return;
             }
 
@@ -927,7 +927,7 @@ const LMS = (() => {
             body.innerHTML = html;
 
         } catch (e) {
-            body.innerHTML = '<div style="color:#c33; padding:20px;">' + esc(window.t('lms.learner_modal.load_failed')) + '</div>';
+            body.innerHTML = '<div style="color:#c33; padding:var(--space-5, 20px);">' + esc(window.t('lms.learner_modal.load_failed')) + '</div>';
         }
     }
 

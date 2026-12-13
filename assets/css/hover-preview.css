@@ -7,11 +7,11 @@
     z-index: 3000;
     width: max-content;
     max-width: min(340px, calc(100vw - 16px));
-    padding: 12px 14px;
+    padding: var(--space-3, 12px) 14px;
     background: var(--surface, #fff);
     color: var(--text, #333);
     border: 1px solid var(--border, #e0e0e0);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     box-shadow: 0 6px 20px var(--shadow, rgba(0, 0, 0, 0.1));
     font-size: var(--font-size-md, 13px);
     line-height: 1.4;
@@ -41,9 +41,9 @@
 .hover-preview-facts {
     display: grid;
     grid-template-columns: auto 1fr;
-    gap: 3px 12px;
+    gap: 3px var(--space-3, 12px);
     margin: 10px 0 0;
-    padding-top: 8px;
+    padding-top: var(--space-2, 8px);
     border-top: 1px solid var(--border-soft, #eee);
     font-size: var(--font-size-sm, 12px);
 }

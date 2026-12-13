@@ -63,8 +63,8 @@ $pageStyles = <<<'CSS'
         .form-card {
             background: var(--surface, #fff);
             border: 1px solid var(--border, #e5e7eb);
-            border-radius: 8px;
-            padding: 20px 22px;
+            border-radius: var(--radius-lg, 8px);
+            padding: var(--space-5, 20px) 22px;
         }
 
         /* ── Compose layout ────────────────────────────────────────────────
@@ -81,9 +81,9 @@ $pageStyles = <<<'CSS'
         }
         .compose-top input {
             width: 100%;
-            padding: 10px 12px;
+            padding: 10px var(--space-3, 12px);
             border: 1px solid var(--border, #ddd);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-xl, 16px);
             font-family: inherit;
             background: var(--surface, #fff);
@@ -108,7 +108,7 @@ $pageStyles = <<<'CSS'
             display: flex;
             flex-direction: column;
             height: calc(100vh - var(--ss-chrome, 48px));   /* the bar, plus the logo band if shown - see self-service.css */
-            padding: 20px 24px;
+            padding: var(--space-5, 20px) var(--space-6, 24px);
             box-sizing: border-box;
             overflow: hidden;
         }
@@ -193,15 +193,15 @@ $pageStyles = <<<'CSS'
             overflow-y: auto;
             min-height: 0;
         }
-        .compose-side .form-group { margin-bottom: 16px; }
-        .compose-side .form-actions { margin-top: 20px; flex-direction: column; align-items: stretch; gap: 8px; }
+        .compose-side .form-group { margin-bottom: var(--space-4, 16px); }
+        .compose-side .form-actions { margin-top: var(--space-5, 20px); flex-direction: column; align-items: stretch; gap: var(--space-2, 8px); }
         .compose-side .btn-submit,
         .compose-side .btn-cancel { width: 100%; justify-content: center; text-align: center; }
 
         /* TinyMCE ships its own chrome; soften the seam so it reads as one field. */
         .compose-editor .tox-tinymce {
             border: 1px solid var(--border, #e5e7eb) !important;
-            border-radius: 6px !important;
+            border-radius: var(--radius-md, 6px) !important;
         }
 
         @media (max-width: 900px) {
@@ -244,7 +244,7 @@ $pageStyles = <<<'CSS'
                 border-top: 1px solid var(--border, #e5e7eb);
                 padding-left: 0;
                 padding-right: 0;   /* stacked below the editor it does not scroll on its own */
-                padding-top: 16px;
+                padding-top: var(--space-4, 16px);
                 max-height: none;
             }
         }
@@ -263,8 +263,8 @@ $pageStyles = <<<'CSS'
                so the 14px never applied here and the 24px stood. A bare
                `.portal-layout` here would lose the same way, however late it
                appears in the file. */
-            body.portal-app .portal-layout { padding: 14px 12px; }
-            .form-card { padding: 14px 12px; }
+            body.portal-app .portal-layout { padding: 14px var(--space-3, 12px); }
+            .form-card { padding: 14px var(--space-3, 12px); }
 
             /* ── Write it full screen ─────────────────────────────────────
                Same idea as the Change Management and Knowledge editors on a
@@ -276,13 +276,13 @@ $pageStyles = <<<'CSS'
             .compose-fs-btn {
                 display: inline-block;
                 border: 1px solid var(--border, #e5e7eb);
-                border-radius: 6px;
+                border-radius: var(--radius-md, 6px);
                 background: var(--surface, #fff);
                 color: var(--ss-accent, #0078d4);
                 font-family: inherit;
                 font-size: var(--font-size-md, 13px);
                 font-weight: 600;
-                padding: 6px 12px;
+                padding: 6px var(--space-3, 12px);
                 min-height: 36px;
                 cursor: pointer;
             }
@@ -319,11 +319,11 @@ $pageStyles = <<<'CSS'
         }
 
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
         }
         /* Hint under a field — introduced for the equipment picker (#57). */
         /* Discussion #62: the Confidential tick. */
-        .confidential-choice { padding: 10px 12px; border: 1px solid var(--border, #e0e0e0); border-radius: 8px; background: var(--surface-2, #f7f9fa); }
+        .confidential-choice { padding: 10px var(--space-3, 12px); border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-lg, 8px); background: var(--surface-2, #f7f9fa); }
         /* ⚠️ Scoped under .form-group.confidential-choice on purpose: the general
            `.form-group label { display:block }` and `.form-group input { width:100%;
            padding:10px 12px }` further down are at least as specific, and drew the
@@ -358,9 +358,9 @@ $pageStyles = <<<'CSS'
         .form-group select,
         .form-group textarea {
             width: 100%;
-            padding: 10px 12px;
+            padding: 10px var(--space-3, 12px);
             border: 1px solid var(--border, #ddd);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-lg, 14px);
             font-family: inherit;
             transition: border-color 0.2s;
@@ -381,14 +381,14 @@ $pageStyles = <<<'CSS'
             display: flex;
             gap: 10px;
             justify-content: flex-end;
-            margin-top: 24px;
+            margin-top: var(--space-6, 24px);
         }
         .btn-submit {
-            padding: 10px 24px;
+            padding: 10px var(--space-6, 24px);
             background: var(--ss-accent, #0078d4);
             color: white;
             border: none;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-lg, 14px);
             font-weight: 600;
             cursor: pointer;
@@ -397,11 +397,11 @@ $pageStyles = <<<'CSS'
         .btn-submit:hover { background: var(--ss-accent-hover, #005a9e); }
         .btn-submit:disabled { opacity: 0.7; cursor: not-allowed; }
         .btn-cancel {
-            padding: 10px 24px;
+            padding: 10px var(--space-6, 24px);
             background: var(--surface-hover, #f3f4f6);
             color: var(--text, #333);
             border: 1px solid var(--border, #ddd);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-lg, 14px);
             font-weight: 500;
             cursor: pointer;
@@ -414,9 +414,9 @@ $pageStyles = <<<'CSS'
         .error-message {
             background: var(--danger-bg, #fee);
             color: var(--danger-text, #c33);
-            padding: 12px;
+            padding: var(--space-3, 12px);
             border-radius: 5px;
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
             font-size: var(--font-size-lg, 14px);
             border-left: 4px solid var(--danger-border, #c33);
             display: none;
@@ -424,9 +424,9 @@ $pageStyles = <<<'CSS'
         .success-message {
             background: var(--success-bg, #d1fae5);
             color: var(--success-text, #065f46);
-            padding: 16px;
+            padding: var(--space-4, 16px);
             border-radius: 5px;
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
             font-size: var(--font-size-lg, 14px);
             border-left: 4px solid var(--success-border, #065f46);
             display: none;
@@ -439,8 +439,8 @@ $pageStyles = <<<'CSS'
         /* Attachment dropzone */
         .dropzone {
             border: 2px dashed var(--border, #ddd);
-            border-radius: 6px;
-            padding: 20px;
+            border-radius: var(--radius-md, 6px);
+            padding: var(--space-5, 20px);
             text-align: center;
             color: var(--text-faint, #999);
             font-size: var(--font-size-md, 13px);
@@ -457,17 +457,17 @@ $pageStyles = <<<'CSS'
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 8px 10px;
+            padding: var(--space-2, 8px) 10px;
             background: var(--surface-hover, #f9fafb);
             border: 1px solid var(--border, #e5e7eb);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             margin-bottom: 6px;
             font-size: var(--font-size-md, 13px);
         }
         .attachment-item .file-info {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-2, 8px);
             min-width: 0;
         }
         .attachment-item .file-name {
@@ -484,7 +484,7 @@ $pageStyles = <<<'CSS'
             color: var(--text-faint, #999);
             cursor: pointer;
             font-size: var(--font-size-2xl, 18px);
-            padding: 0 4px;
+            padding: 0 var(--space-1, 4px);
             line-height: 1;
         }
         .attachment-item .remove-btn:hover { color: var(--danger-text, #c33); }
@@ -493,17 +493,17 @@ $pageStyles = <<<'CSS'
         .record-toggle {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 10px 16px;
+            gap: var(--space-2, 8px);
+            padding: 10px var(--space-4, 16px);
             background: var(--surface, #fff);
             color: var(--ss-accent, #0078d4);
             border: 1px solid var(--ss-accent, #0078d4);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-md, 13px);
             font-weight: 500;
             cursor: pointer;
             transition: all 0.15s;
-            margin-top: 8px;
+            margin-top: var(--space-2, 8px);
         }
         .record-toggle:hover { background: var(--ss-accent-soft, #f0f7ff); }
         .record-toggle:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -517,7 +517,7 @@ $pageStyles = <<<'CSS'
            lives in assets/css/self-service.css (.rec-modal and friends). */
         .recording-item .file-info::before {
             content: '🎥';
-            margin-right: 4px;
+            margin-right: var(--space-1, 4px);
         }
 
         /* Deflection suggestions under the subject field. Quiet by design: a
@@ -525,21 +525,21 @@ $pageStyles = <<<'CSS'
         .deflect {
             margin-top: 10px;
             border: 1px solid var(--border, #e5e7eb);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             background: var(--surface-hover, #fafafa);
-            padding: 12px 14px;
+            padding: var(--space-3, 12px) 14px;
         }
         .deflect-title {
             font-size: var(--font-size-sm, 12px);
             font-weight: 600;
             color: var(--text-muted, #666);
-            margin-bottom: 8px;
+            margin-bottom: var(--space-2, 8px);
         }
         .deflect-list { display: grid; gap: 6px; }
         .deflect-item {
             display: block;
-            padding: 8px 10px;
-            border-radius: 6px;
+            padding: var(--space-2, 8px) 10px;
+            border-radius: var(--radius-md, 6px);
             background: var(--surface, #fff);
             border: 1px solid var(--border, #e5e7eb);
             text-decoration: none;
@@ -593,13 +593,13 @@ $pageStyles = <<<'CSS'
            column is the taller one and the editor stays at its minimum. */
         body:not(.ss-compose-full) .compose-ask-main .compose-editor { min-height: 320px; align-self: stretch; }
         .compose-ask-main .compose-side { overflow: visible; align-self: start; }
-        .compose-questions .form-group { margin-bottom: 16px; }
+        .compose-questions .form-group { margin-bottom: var(--space-4, 16px); }
         .compose-questions:empty { display: none; }
         /* Two to a row: every kind of question is one line (text, number, date,
            yes/no, list, address, email), and a date across the whole column is a
            lot of empty box. `display: contents` lets the type picker and each
            question share the one grid. One to a row on a phone. */
-        .compose-questions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 16px; align-items: start; }
+        .compose-questions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-4, 16px); align-items: start; }
         .compose-questions #ticketCustomFields { display: contents; }
         @media (max-width: 640px) { .compose-questions { grid-template-columns: minmax(0, 1fr); } }
         @media (max-width: 900px) {

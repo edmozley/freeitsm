@@ -46,18 +46,18 @@ $acT = fn(string $k) => t('system.accounts.' . $k);
            flex column, so the page scrolls rather than being cut off. */
         .ac-container { flex: 1; min-height: 0; overflow-y: auto; }
         /* Page layout, title and subtitle: assets/css/system-page.css (.sys-page). */
-        .ac-verify { margin-bottom: 18px; padding: 12px 14px; border-radius: 8px; font-size: var(--font-size-md, 13px);
+        .ac-verify { margin-bottom: 18px; padding: var(--space-3, 12px) 14px; border-radius: var(--radius-lg, 8px); font-size: var(--font-size-md, 13px);
             background: var(--warning-bg, #fff4ce); color: var(--warning-text, #6b5900); border: 1px solid var(--warning-border, #f2d675); }
-        .ac-panel { background: var(--surface, #fff); border: 1px solid var(--border, #e0e0e0); border-radius: 8px; padding: 18px 20px; }
+        .ac-panel { background: var(--surface, #fff); border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-lg, 8px); padding: 18px var(--space-5, 20px); }
 
         .ac-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 14px; }
         .ac-toolbar .ac-spacer { flex: 1; }
-        .ac-toolbar select, .ac-toolbar input[type=search] { padding: 8px 10px; border: 1px solid var(--border, #cfd8dc); border-radius: 6px; font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); }
+        .ac-toolbar select, .ac-toolbar input[type=search] { padding: var(--space-2, 8px) 10px; border: 1px solid var(--border, #cfd8dc); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); }
         .ac-toolbar input[type=search] { width: 260px; max-width: 100%; }
         .ac-check { display: inline-flex; align-items: center; gap: 6px; font-size: var(--font-size-md, 13px); color: var(--text-muted, #555); cursor: pointer; }
         .ac-summary { font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); margin: -4px 0 10px; }
 
-        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 6px; font-size: var(--font-size-md, 13px); font-weight: 600; border: none; cursor: pointer; }
+        .btn { display: inline-flex; align-items: center; gap: var(--space-2, 8px); padding: var(--space-2, 8px) var(--space-4, 16px); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); font-weight: 600; border: none; cursor: pointer; }
         .btn-primary { background: var(--sys-accent, #546e7a); color: var(--sys-on-accent, #fff); }
         .btn-primary:hover { background: var(--sys-accent-hover, #455a64); }
         .btn-secondary { background: var(--surface-2, #eceff1); color: var(--text, #333); }
@@ -66,28 +66,28 @@ $acT = fn(string $k) => t('system.accounts.' . $k);
 
         .ac-export { position: relative; }
         .ac-export-menu { position: absolute; right: 0; top: calc(100% + 4px); z-index: 20; min-width: 190px; background: var(--surface, #fff);
-            border: 1px solid var(--border, #ddd); border-radius: 8px; box-shadow: 0 6px 20px var(--shadow, rgba(0,0,0,.12)); padding: 4px; }
-        .ac-export-menu a { display: block; padding: 8px 12px; border-radius: 5px; font-size: var(--font-size-md, 13px); color: var(--text, #333); text-decoration: none; }
+            border: 1px solid var(--border, #ddd); border-radius: var(--radius-lg, 8px); box-shadow: 0 6px 20px var(--shadow, rgba(0,0,0,.12)); padding: var(--space-1, 4px); }
+        .ac-export-menu a { display: block; padding: var(--space-2, 8px) var(--space-3, 12px); border-radius: 5px; font-size: var(--font-size-md, 13px); color: var(--text, #333); text-decoration: none; }
         .ac-export-menu a:hover { background: var(--surface-2, #eceff1); }
         .ac-export-menu small { display: block; color: var(--text-dim, #888); font-size: var(--font-size-sm, 12px); }
         .ac-export-menu { max-height: 70vh; overflow-y: auto; }
-        .ac-export-company { padding: 8px 12px 2px; font-size: var(--font-size-xs, 11px); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--text-dim, #888); }
-        .ac-export-company:not(:first-child) { border-top: 1px solid var(--border-soft, #eee); margin-top: 4px; padding-top: 10px; }
+        .ac-export-company { padding: var(--space-2, 8px) var(--space-3, 12px) 2px; font-size: var(--font-size-xs, 11px); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; color: var(--text-dim, #888); }
+        .ac-export-company:not(:first-child) { border-top: 1px solid var(--border-soft, #eee); margin-top: var(--space-1, 4px); padding-top: 10px; }
         .ac-company { white-space: nowrap; color: var(--text-muted, #666); }
 
         .ac-table-wrap { overflow-x: auto; }
         .ac-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-md, 13px); }
-        .ac-table th { text-align: left; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #888); font-weight: 600; padding: 8px 10px; border-bottom: 1px solid var(--border-soft, #eee); white-space: nowrap; }
+        .ac-table th { text-align: left; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #888); font-weight: 600; padding: var(--space-2, 8px) 10px; border-bottom: 1px solid var(--border-soft, #eee); white-space: nowrap; }
         .ac-table td { padding: 9px 10px; border-bottom: 1px solid var(--border-soft, #f2f2f2); color: var(--text, #444); vertical-align: top; }
         .ac-table tr.is-inactive td { color: var(--text-faint, #9aa3ab); }
         .ac-table tr.is-context td { opacity: .55; }
         .ac-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: var(--font-size-md, 13px); white-space: nowrap; }
         .ac-tree { display: inline-block; width: 14px; color: var(--text-faint, #b0bec5); }
         .ac-desc { color: var(--text-muted, #777); max-width: 420px; }
-        .ac-badge { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: var(--font-size-xs, 11px); font-weight: 600; white-space: nowrap; }
+        .ac-badge { display: inline-block; padding: 2px 9px; border-radius: var(--radius-xl, 10px); font-size: var(--font-size-xs, 11px); font-weight: 600; white-space: nowrap; }
         .ac-badge.on { background: #e8f5e9; color: #2e7d32; }
         .ac-badge.off { background: #f0f0f0; color: #888; }
-        .ac-kind { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: var(--font-size-xs, 11px); font-weight: 600; white-space: nowrap; }
+        .ac-kind { display: inline-block; padding: 2px 9px; border-radius: var(--radius-xl, 10px); font-size: var(--font-size-xs, 11px); font-weight: 600; white-space: nowrap; }
         .ac-kind.expense     { background: #fff3e0; color: #b45309; }
         .ac-kind.fixed_asset { background: #e3f2fd; color: #1565c0; }
         .ac-kind.payroll     { background: #f3e5f5; color: #7b1fa2; }
@@ -95,7 +95,7 @@ $acT = fn(string $k) => t('system.accounts.' . $k);
         .ac-actions { text-align: right; white-space: nowrap; }
         /* Edit / Delete as icons, the same buttons as Tickets -> Settings. Scoped,
            because inbox.css's bare .action-btn is a big toolbar button. */
-        .ac-actions .action-btn { background: none; border: 1px solid var(--border, #ddd); color: var(--text-muted, #666); cursor: pointer; padding: 6px; margin-left: 4px; border-radius: 4px; display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s; }
+        .ac-actions .action-btn { background: none; border: 1px solid var(--border, #ddd); color: var(--text-muted, #666); cursor: pointer; padding: 6px; margin-left: var(--space-1, 4px); border-radius: var(--radius-sm, 4px); display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s; }
         .ac-actions .action-btn:hover { background: var(--surface-hover, #f0f0f0); border-color: var(--accent, #0078d4); color: var(--accent, #0078d4); }
         .ac-actions .action-btn.delete { color: var(--danger-accent, #d13438); }
         .ac-actions .action-btn.delete:hover { background: var(--danger-bg, #fdf3f3); border-color: var(--danger-accent, #d13438); color: var(--danger-text, #a00); }
@@ -110,27 +110,27 @@ $acT = fn(string $k) => t('system.accounts.' . $k);
            import footer's hidden Back / Import buttons showed on step 1. Hidden means hidden. */
         .ac-modal-foot .btn[hidden] { display: none; }
         .ac-field { margin-bottom: 14px; }
-        .ac-field label { display: block; font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--text, #444); margin-bottom: 4px; }
-        .ac-field .hint { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin-top: 4px; line-height: 1.45; }
-        .ac-field input[type=text], .ac-field textarea, .ac-field select { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--border, #ddd); border-radius: 6px; font-size: var(--font-size-md, 13px); font-family: inherit; background: var(--surface, #fff); color: var(--text, #333); }
+        .ac-field label { display: block; font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--text, #444); margin-bottom: var(--space-1, 4px); }
+        .ac-field .hint { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin-top: var(--space-1, 4px); line-height: 1.45; }
+        .ac-field input[type=text], .ac-field textarea, .ac-field select { width: 100%; box-sizing: border-box; padding: var(--space-2, 8px) 10px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); font-family: inherit; background: var(--surface, #fff); color: var(--text, #333); }
         .ac-field textarea { min-height: 70px; resize: vertical; }
         .ac-field input:focus, .ac-field textarea:focus, .ac-field select:focus { outline: none; border-color: var(--sys-accent, #546e7a); }
         .ac-field input#acCode { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
         /* Toggles use inbox.css's .toggle-label / .toggle-switch (caption above, switch below). */
-        .ac-toggle { margin-bottom: 4px; }
+        .ac-toggle { margin-bottom: var(--space-1, 4px); }
         .ac-toggle > span { font-weight: 600; color: var(--text, #444); }
         .ac-toggle > span small { display: block; font-weight: 400; color: var(--text-dim, #888); font-size: var(--font-size-sm, 12px); margin-top: 2px; line-height: 1.45; }
-        .ac-note { font-size: var(--font-size-md, 13px); line-height: 1.55; color: var(--text-muted, #666); background: var(--surface-2, #f5f7f8); border-radius: 6px; padding: 10px 12px; margin-bottom: 14px; }
+        .ac-note { font-size: var(--font-size-md, 13px); line-height: 1.55; color: var(--text-muted, #666); background: var(--surface-2, #f5f7f8); border-radius: var(--radius-md, 6px); padding: 10px var(--space-3, 12px); margin-bottom: 14px; }
         .ac-note code { font-size: var(--font-size-sm, 12px); }
 
         /* Import preview */
-        .ac-counts { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
-        .ac-count { padding: 6px 12px; border-radius: 6px; font-size: var(--font-size-md, 13px); background: var(--surface-2, #eceff1); color: var(--text, #333); }
-        .ac-count strong { font-size: var(--font-size-xl, 16px); margin-right: 4px; }
-        .ac-errors { border: 1px solid #f5c2c0; background: #fdecea; color: #7d1f16; border-radius: 6px; padding: 10px 12px; margin-bottom: 12px; font-size: var(--font-size-md, 13px); }
+        .ac-counts { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); margin-bottom: var(--space-3, 12px); }
+        .ac-count { padding: 6px var(--space-3, 12px); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); background: var(--surface-2, #eceff1); color: var(--text, #333); }
+        .ac-count strong { font-size: var(--font-size-xl, 16px); margin-right: var(--space-1, 4px); }
+        .ac-errors { border: 1px solid #f5c2c0; background: #fdecea; color: #7d1f16; border-radius: var(--radius-md, 6px); padding: 10px var(--space-3, 12px); margin-bottom: var(--space-3, 12px); font-size: var(--font-size-md, 13px); }
         .ac-errors ul { margin: 6px 0 0; padding-left: 18px; }
         .ac-errors li { margin-bottom: 3px; }
-        .ac-act { font-size: var(--font-size-xs, 11px); font-weight: 600; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+        .ac-act { font-size: var(--font-size-xs, 11px); font-weight: 600; padding: 2px var(--space-2, 8px); border-radius: var(--radius-xl, 10px); white-space: nowrap; }
         .ac-act.create { background: #e3f2fd; color: #1565c0; }
         .ac-act.update { background: #fff3e0; color: #b45309; }
         .ac-act.unchanged { background: #f0f0f0; color: #888; }
@@ -148,14 +148,14 @@ $acT = fn(string $k) => t('system.accounts.' . $k);
         [data-theme-mode="dark"] .ac-kind.payroll     { background: #3b1f45; color: #e1bee7; }
         [data-theme-mode="dark"] .ac-kind.income      { background: #16331f; color: #86efac; }
         /* 6.4.0 the second catalogue */
-        .ac-cat-wrap { margin-top: 16px; }
-        .ac-cat-title { margin: 0 0 4px; font-size: var(--font-size-xl, 16px); }
+        .ac-cat-wrap { margin-top: var(--space-4, 16px); }
+        .ac-cat-title { margin: 0 0 var(--space-1, 4px); font-size: var(--font-size-xl, 16px); }
         .ac-cat-intro { margin: 0 0 14px; font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); line-height: 1.5; }
-        .ac-cat-name { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 6px; }
+        .ac-cat-name { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, 8px); margin-bottom: 6px; }
         .ac-cat-name label { font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--text, #444); }
-        .ac-cat-name input { min-width: 260px; flex: 0 1 360px; padding: 8px 10px; border: 1px solid var(--border, #ddd); border-radius: 6px; font-size: var(--font-size-md, 13px); font-family: inherit; background: var(--surface, #fff); color: var(--text, #333); }
+        .ac-cat-name input { min-width: 260px; flex: 0 1 360px; padding: var(--space-2, 8px) 10px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); font-family: inherit; background: var(--surface, #fff); color: var(--text, #333); }
         .ac-cat-name input:focus { outline: none; border-color: var(--sys-accent, #546e7a); }
-        .ac-cat-wrap .hint { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin: 0 0 8px; }
+        .ac-cat-wrap .hint { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin: 0 0 var(--space-2, 8px); }
         .ac-cat-count { font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); }
         .ac-spacer { flex: 1; }
         .ac-cat-code { font-family: var(--font-mono, monospace); }

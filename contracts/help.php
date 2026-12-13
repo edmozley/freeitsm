@@ -52,7 +52,7 @@ $translationNamespaces = ['common', 'contracts'];
             border-bottom: 2px solid var(--border-soft, #eee);
         }
         .ct-help-tab-demo {
-            padding: 10px 20px;
+            padding: 10px var(--space-5, 20px);
             font-size: var(--font-size-md, 13px);
             font-weight: 500;
             color: var(--text-dim, #888);
@@ -61,12 +61,12 @@ $translationNamespaces = ['common', 'contracts'];
         }
         .ct-help-tab-demo.active { color: var(--accent); border-bottom-color: var(--accent); }
         .ct-help-tab-body {
-            padding: 16px;
+            padding: var(--space-4, 16px);
             margin-bottom: 14px;
             background: var(--surface-2, #fafafa);
             border: 1px solid var(--border-soft, #eee);
             border-top: none;
-            border-radius: 0 0 8px 8px;
+            border-radius: 0 0 var(--radius-lg, 8px) var(--radius-lg, 8px);
             font-size: var(--font-size-md, 13px);
             color: var(--text-muted, #666);
             line-height: 1.6;

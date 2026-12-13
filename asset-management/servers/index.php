@@ -50,24 +50,24 @@ $translationNamespaces = ['common', 'asset-management'];
         .summary-cards {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
-            gap: 12px;
+            gap: var(--space-3, 12px);
             margin-bottom: 25px;
         }
 
         .summary-card {
             background: var(--surface, #fff);
-            border-radius: 8px;
-            padding: 14px 16px;
+            border-radius: var(--radius-lg, 8px);
+            padding: 14px var(--space-4, 16px);
             box-shadow: var(--shadow, 0 1px 4px rgba(0, 0, 0, 0.08));
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: var(--space-3, 12px);
         }
 
         .summary-icon {
             width: 38px;
             height: 38px;
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -119,7 +119,7 @@ $translationNamespaces = ['common', 'asset-management'];
             max-width: 400px;
             padding: 10px 14px;
             border: 1px solid var(--border, #ddd);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-lg, 14px);
             background: var(--surface, #fff);
         }
@@ -183,7 +183,7 @@ $translationNamespaces = ['common', 'asset-management'];
         /* Server Table */
         .servers-table-wrapper {
             background: var(--surface, #fff);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             box-shadow: var(--shadow, 0 1px 4px rgba(0, 0, 0, 0.08));
             overflow: hidden;
         }
@@ -194,7 +194,7 @@ $translationNamespaces = ['common', 'asset-management'];
         }
 
         .servers-table thead th {
-            padding: 12px 16px;
+            padding: var(--space-3, 12px) var(--space-4, 16px);
             text-align: left;
             font-size: var(--font-size-xs, 11px);
             font-weight: 600;
@@ -214,7 +214,7 @@ $translationNamespaces = ['common', 'asset-management'];
 
         .servers-table thead th .sort-arrow {
             display: inline-block;
-            margin-left: 4px;
+            margin-left: var(--space-1, 4px);
             font-size: var(--font-size-xs, 11px);
             color: var(--text-faint, #bbb);
         }
@@ -224,7 +224,7 @@ $translationNamespaces = ['common', 'asset-management'];
         }
 
         .servers-table tbody td {
-            padding: 10px 16px;
+            padding: 10px var(--space-4, 16px);
             font-size: var(--font-size-md, 13px);
             color: var(--text, #333);
             border-bottom: 1px solid var(--surface-hover, #f0f0f0);
@@ -241,23 +241,23 @@ $translationNamespaces = ['common', 'asset-management'];
         }
 
         /* GH #199: Hyper-V reports and the hosts-and-clusters view. */
-        .hv-panel { margin: 0 0 14px; padding: 12px 14px; border: 1px solid var(--border, #e0e0e0); border-radius: 8px; background: var(--surface, #fff); font-size: var(--font-size-md, 13px); }
+        .hv-panel { margin: 0 0 14px; padding: var(--space-3, 12px) 14px; border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-lg, 8px); background: var(--surface, #fff); font-size: var(--font-size-md, 13px); }
         .hv-panel-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
-        .hv-conn { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 4px 0; }
+        .hv-conn { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: var(--space-1, 4px) 0; }
         .hv-pill { display: inline-block; padding: 1px 9px; border-radius: 99px; font-size: var(--font-size-sm, 12px); font-weight: 600; }
         .hv-ok { background: var(--success-bg, #dcfce7); color: var(--success-text, #15803d); }
         .hv-warn { background: var(--warning-bg, #fef3c7); color: var(--warning-text, #a16207); }
         .hv-bad { background: var(--danger-bg, #fee2e2); color: var(--danger-text, #b91c1c); }
         .hv-muted { background: var(--surface-hover, #f3f4f6); color: var(--text-muted, #666); }
         .hv-sub { color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); }
-        .hv-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-        .hv-table th, .hv-table td { text-align: left; padding: 5px 8px; border-top: 1px solid var(--border, #eee); font-size: var(--font-size-md, 13px); }
+        .hv-table { width: 100%; border-collapse: collapse; margin-top: var(--space-2, 8px); }
+        .hv-table th, .hv-table td { text-align: left; padding: 5px var(--space-2, 8px); border-top: 1px solid var(--border, #eee); font-size: var(--font-size-md, 13px); }
         .hv-flag { margin-left: 6px; font-size: var(--font-size-xs, 11px); }
         .storage-heading { margin: 14px 0 6px; font-size: var(--font-size-md, 13px); }
         /* #296 review: a collector that has gone quiet, or storage that keeps failing - the words, not only a pill. */
-        .hv-silent { flex-basis: 100%; margin-top: 4px; font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--danger-text, #b42318); }
+        .hv-silent { flex-basis: 100%; margin-top: var(--space-1, 4px); font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--danger-text, #b42318); }
         .storage-cluster { margin-top: 10px; color: var(--text, #333); }
-        .storage-read { margin-top: 4px; overflow-wrap: anywhere; }
+        .storage-read { margin-top: var(--space-1, 4px); overflow-wrap: anywhere; }
         .storage-scroll { max-width: 100%; overflow-x: auto; }
         .storage-scroll:focus-visible { outline: 2px solid var(--accent, #0078d4); outline-offset: 2px; }
         .storage-table { min-width: 850px; }
@@ -268,18 +268,18 @@ $translationNamespaces = ['common', 'asset-management'];
         .summary-card.clickable { cursor: pointer; transition: box-shadow 0.15s, transform 0.15s; }
         .summary-card.clickable:hover, .summary-card.clickable:focus-visible { box-shadow: 0 2px 10px rgba(0, 0, 0, 0.15); transform: translateY(-1px); outline: none; }
         .summary-card.clickable.open { box-shadow: 0 0 0 2px var(--accent, #0078d4); }
-        .estate-group { padding: 10px 0 4px; border-top: 1px solid var(--border, #eee); }
+        .estate-group { padding: 10px 0 var(--space-1, 4px); border-top: 1px solid var(--border, #eee); }
         .estate-group:first-child { border-top: none; }
-        .estate-group-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
-        .estate-cluster { margin: 4px 0 6px 6px; padding-left: 10px; border-left: 2px solid var(--border, #e0e0e0); }
-        .estate-cluster-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 3px 0; }
-        .estate-hosts { display: flex; flex-wrap: wrap; gap: 6px; padding: 4px 0 2px 4px; }
-        .estate-host { display: inline-flex; flex-direction: column; gap: 2px; min-width: 140px; padding: 6px 10px; border: 1px solid var(--border, #e0e0e0); border-radius: 6px; background: var(--surface, #fff); color: var(--text, #333); font: inherit; text-align: left; cursor: pointer; }
+        .estate-group-head { display: flex; gap: var(--space-2, 8px); align-items: center; flex-wrap: wrap; margin-bottom: 6px; }
+        .estate-cluster { margin: var(--space-1, 4px) 0 6px 6px; padding-left: 10px; border-left: 2px solid var(--border, #e0e0e0); }
+        .estate-cluster-head { display: flex; gap: var(--space-2, 8px); align-items: center; flex-wrap: wrap; padding: 3px 0; }
+        .estate-hosts { display: flex; flex-wrap: wrap; gap: 6px; padding: var(--space-1, 4px) 0 2px var(--space-1, 4px); }
+        .estate-host { display: inline-flex; flex-direction: column; gap: 2px; min-width: 140px; padding: 6px 10px; border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-md, 6px); background: var(--surface, #fff); color: var(--text, #333); font: inherit; text-align: left; cursor: pointer; }
         .estate-host:hover, .estate-host.active { border-color: var(--accent, #0078d4); }
         .estate-host.gone { opacity: 0.6; }
         .estate-host strong { font-size: var(--font-size-md, 13px); }
         .estate-host .hv-pill { align-self: flex-start; }
-        .estate-src { display: inline-block; padding: 1px 8px; border-radius: 99px; font-size: var(--font-size-xs, 11px); font-weight: 600; background: var(--accent-soft, #e8f1fb); color: var(--accent, #0078d4); }
+        .estate-src { display: inline-block; padding: 1px var(--space-2, 8px); border-radius: 99px; font-size: var(--font-size-xs, 11px); font-weight: 600; background: var(--accent-soft, #e8f1fb); color: var(--accent, #0078d4); }
         .filter-chip.host-chip { display: inline-flex; gap: 6px; align-items: center; }
         .status-badge {
             display: inline-flex;
@@ -326,7 +326,7 @@ $translationNamespaces = ['common', 'asset-management'];
 
         .empty-state {
             text-align: center;
-            padding: 60px 20px;
+            padding: 60px var(--space-5, 20px);
             color: var(--text-dim, #888);
         }
 
@@ -336,7 +336,7 @@ $translationNamespaces = ['common', 'asset-management'];
         }
 
         .empty-state h3 {
-            margin: 0 0 8px 0;
+            margin: 0 0 var(--space-2, 8px) 0;
             font-size: var(--font-size-xl, 16px);
             color: var(--text-muted, #666);
         }
@@ -353,8 +353,8 @@ $translationNamespaces = ['common', 'asset-management'];
 
         /* Sync message */
         .sync-message {
-            padding: 10px 16px;
-            border-radius: 6px;
+            padding: 10px var(--space-4, 16px);
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-md, 13px);
             font-weight: 500;
             margin-bottom: 15px;
@@ -378,7 +378,7 @@ $translationNamespaces = ['common', 'asset-management'];
         /* Filter chips */
         .filter-chips {
             display: flex;
-            gap: 8px;
+            gap: var(--space-2, 8px);
             margin-left: 15px;
         }
 
@@ -422,7 +422,7 @@ $translationNamespaces = ['common', 'asset-management'];
             z-index: 1000;
             justify-content: center;
             align-items: flex-start;
-            padding: 40px 20px;
+            padding: 40px var(--space-5, 20px);
             overflow-y: auto;
         }
 
@@ -432,7 +432,7 @@ $translationNamespaces = ['common', 'asset-management'];
 
         .detail-modal {
             background: var(--surface, #fff);
-            border-radius: 10px;
+            border-radius: var(--radius-xl, 10px);
             width: 100%;
             max-width: 900px;
             max-height: calc(100vh - 80px);
@@ -445,7 +445,7 @@ $translationNamespaces = ['common', 'asset-management'];
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 18px 24px;
+            padding: 18px var(--space-6, 24px);
             border-bottom: 1px solid var(--border, #e0e0e0);
             flex-shrink: 0;
         }
@@ -458,7 +458,7 @@ $translationNamespaces = ['common', 'asset-management'];
         }
 
         .detail-header .status-badge {
-            margin-left: 12px;
+            margin-left: var(--space-3, 12px);
         }
 
         .detail-close {
@@ -467,8 +467,8 @@ $translationNamespaces = ['common', 'asset-management'];
             font-size: var(--font-size-4xl, 24px);
             cursor: pointer;
             color: var(--text-dim, #888);
-            padding: 4px 8px;
-            border-radius: 4px;
+            padding: var(--space-1, 4px) var(--space-2, 8px);
+            border-radius: var(--radius-sm, 4px);
         }
 
         .detail-close:hover {
@@ -477,13 +477,13 @@ $translationNamespaces = ['common', 'asset-management'];
         }
 
         .detail-body {
-            padding: 24px;
+            padding: var(--space-6, 24px);
             overflow-y: auto;
             flex: 1;
         }
 
         .detail-section {
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
         }
 
         .detail-section h3 {
@@ -500,7 +500,7 @@ $translationNamespaces = ['common', 'asset-management'];
         .detail-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 8px 24px;
+            gap: var(--space-2, 8px) var(--space-6, 24px);
         }
 
         .detail-item {
@@ -529,7 +529,7 @@ $translationNamespaces = ['common', 'asset-management'];
             background: var(--surface-3, #f5f7fa);
             border: 1px solid var(--border, #ddd);
             border-radius: 5px;
-            padding: 8px 14px;
+            padding: var(--space-2, 8px) 14px;
             font-size: var(--font-size-sm, 12px);
             cursor: pointer;
             color: var(--text-muted, #666);
@@ -545,8 +545,8 @@ $translationNamespaces = ['common', 'asset-management'];
             margin-top: 10px;
             background: #1e1e1e;
             color: #d4d4d4;
-            border-radius: 6px;
-            padding: 16px;
+            border-radius: var(--radius-md, 6px);
+            padding: var(--space-4, 16px);
             font-family: monospace;
             font-size: var(--font-size-sm, 12px);
             line-height: 1.5;

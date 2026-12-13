@@ -103,9 +103,9 @@ $translationNamespaces = ['common', 'asset-management'];
 
         .search-box {
             width: 100%;
-            padding: 10px 12px;
+            padding: 10px var(--space-3, 12px);
             border: 1px solid var(--border, #ddd);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-lg, 14px);
             box-sizing: border-box;
         }
@@ -122,7 +122,7 @@ $translationNamespaces = ['common', 'asset-management'];
         }
 
         .asset-item {
-            padding: 12px 15px;
+            padding: var(--space-3, 12px) 15px;
             border-bottom: 1px solid var(--border-soft, #eee);
             cursor: pointer;
             transition: background-color 0.15s;
@@ -174,7 +174,7 @@ $translationNamespaces = ['common', 'asset-management'];
             display: inline-block;
             margin-right: 6px;
             padding: 1px 6px;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             background: var(--surface-3, #eef1f4);
             color: var(--text-muted, #556);
             font-size: var(--font-size-xs, 11px);
@@ -187,7 +187,7 @@ $translationNamespaces = ['common', 'asset-management'];
             display: inline-block;
             margin-right: 6px;
             padding: 1px 6px;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             border: 1px solid var(--border, #ddd);
             color: var(--text-muted, #556);
             font-size: var(--font-size-xs, 11px);
@@ -196,11 +196,11 @@ $translationNamespaces = ['common', 'asset-management'];
         .asset-retired-banner {
             display: flex;
             flex-wrap: wrap;
-            gap: 8px;
+            gap: var(--space-2, 8px);
             align-items: center;
-            margin-top: 8px;
-            padding: 8px 10px;
-            border-radius: 6px;
+            margin-top: var(--space-2, 8px);
+            padding: var(--space-2, 8px) 10px;
+            border-radius: var(--radius-md, 6px);
             border: 1px dashed var(--border, #ccc);
             color: var(--text, #333);
             font-size: var(--font-size-md, 13px);
@@ -208,9 +208,9 @@ $translationNamespaces = ['common', 'asset-management'];
         .asset-retired-reason {
             flex: 1 1 220px;
             min-width: 0;
-            padding: 4px 8px;
+            padding: var(--space-1, 4px) var(--space-2, 8px);
             border: 1px solid var(--border, #ccc);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             background: var(--surface, #fff);
             color: var(--text, #333);
             font: inherit;
@@ -218,7 +218,7 @@ $translationNamespaces = ['common', 'asset-management'];
         /* GH #337: a type's heading in the grouped list - a button, so it opens and closes from the keyboard too. */
         .asset-group-head {
             display: flex; align-items: center; gap: 6px; width: 100%;
-            padding: 7px 12px; border: none; border-bottom: 1px solid var(--border-soft, #eee);
+            padding: 7px var(--space-3, 12px); border: none; border-bottom: 1px solid var(--border-soft, #eee);
             background: var(--surface-3, #f4f6f8); color: var(--text, #333);
             font: inherit; font-size: var(--font-size-md, 13px); font-weight: 600; text-align: left; cursor: pointer;
             position: sticky; top: 0; z-index: 1;
@@ -230,7 +230,7 @@ $translationNamespaces = ['common', 'asset-management'];
         .asset-show-retired {
             display: inline-flex;
             align-items: center;
-            gap: 4px;
+            gap: var(--space-1, 4px);
             font-size: var(--font-size-sm, 12px);
             color: var(--text-muted, #556);
             cursor: pointer;
@@ -239,9 +239,9 @@ $translationNamespaces = ['common', 'asset-management'];
 
         /* GH #356: which company the list shows under All companies. */
         .asset-one-company-note {
-            margin: 0 12px 8px;
-            padding: 8px 10px;
-            border-radius: 6px;
+            margin: 0 var(--space-3, 12px) var(--space-2, 8px);
+            padding: var(--space-2, 8px) 10px;
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-md, 13px);
             background: var(--info-bg);
             border: 1px solid var(--info-border);
@@ -251,11 +251,11 @@ $translationNamespaces = ['common', 'asset-management'];
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 8px;
+            gap: var(--space-2, 8px);
             flex-wrap: wrap;
-            margin-top: 8px;
-            padding: 8px 10px;
-            border-radius: 6px;
+            margin-top: var(--space-2, 8px);
+            padding: var(--space-2, 8px) 10px;
+            border-radius: var(--radius-md, 6px);
             background: var(--surface-hover, #eef2f6);
             border: 1px solid var(--border, #dde3ea);
             font-size: var(--font-size-md, 13px);
@@ -268,7 +268,7 @@ $translationNamespaces = ['common', 'asset-management'];
         .asset-hostname {
             font-weight: 600;
             color: var(--text, #333);
-            margin-bottom: 4px;
+            margin-bottom: var(--space-1, 4px);
             font-family: monospace;
             font-size: var(--font-size-lg, 14px);
         }
@@ -311,7 +311,7 @@ $translationNamespaces = ['common', 'asset-management'];
         }
 
         .asset-detail-header {
-            padding: 20px;
+            padding: var(--space-5, 20px);
             border-bottom: 1px solid var(--border, #e0e0e0);
             background-color: var(--surface-3, #f8f9fa);
         }
@@ -320,7 +320,7 @@ $translationNamespaces = ['common', 'asset-management'];
             font-size: var(--font-size-4xl, 24px);
             font-weight: 600;
             color: var(--text, #333);
-            margin: 0 0 4px 0;
+            margin: 0 0 var(--space-1, 4px) 0;
         }
 
         .asset-detail-subtitle {
@@ -346,8 +346,8 @@ $translationNamespaces = ['common', 'asset-management'];
             display: flex;
             align-items: center;
             gap: 15px;
-            margin-top: 12px;
-            padding-top: 12px;
+            margin-top: var(--space-3, 12px);
+            padding-top: var(--space-3, 12px);
             border-top: 1px solid var(--border, #e0e0e0);
         }
 
@@ -391,7 +391,7 @@ $translationNamespaces = ['common', 'asset-management'];
 
         #assignButtons {
             display: flex;
-            gap: 8px;
+            gap: var(--space-2, 8px);
             flex-shrink: 0;
         }
 
@@ -399,7 +399,7 @@ $translationNamespaces = ['common', 'asset-management'];
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
             gap: 15px;
-            padding: 20px;
+            padding: var(--space-5, 20px);
             border-bottom: 1px solid var(--border, #e0e0e0);
         }
 
@@ -411,7 +411,7 @@ $translationNamespaces = ['common', 'asset-management'];
         .info-label {
             font-size: var(--font-size-sm, 12px);
             color: var(--text-dim, #888);
-            margin-bottom: 4px;
+            margin-bottom: var(--space-1, 4px);
             text-transform: uppercase;
         }
 
@@ -441,9 +441,9 @@ $translationNamespaces = ['common', 'asset-management'];
         .info-value-select {
             font-size: var(--font-size-lg, 14px);
             color: var(--text, #333);
-            padding: 4px 8px;
+            padding: var(--space-1, 4px) var(--space-2, 8px);
             border: 1px solid var(--border, #ddd);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             background-color: var(--surface, #fff);
             cursor: pointer;
             max-width: 200px;
@@ -458,9 +458,9 @@ $translationNamespaces = ['common', 'asset-management'];
         .info-value-input {
             font-size: var(--font-size-lg, 14px);
             color: var(--text, #333);
-            padding: 4px 8px;
+            padding: var(--space-1, 4px) var(--space-2, 8px);
             border: 1px solid var(--border, #ddd);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             background-color: var(--surface, #fff);
             max-width: 200px;
             width: 100%;
@@ -480,7 +480,7 @@ $translationNamespaces = ['common', 'asset-management'];
         }
 
         .section-header {
-            padding: 15px 20px;
+            padding: 15px var(--space-5, 20px);
             border-bottom: 1px solid var(--border, #e0e0e0);
             background-color: var(--surface-3, #f8f9fa);
             display: flex;
@@ -494,9 +494,9 @@ $translationNamespaces = ['common', 'asset-management'];
         }
 
         .btn {
-            padding: 8px 16px;
+            padding: var(--space-2, 8px) var(--space-4, 16px);
             border: none;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             cursor: pointer;
             font-size: var(--font-size-md, 13px);
             transition: background-color 0.15s;
@@ -521,7 +521,7 @@ $translationNamespaces = ['common', 'asset-management'];
         }
 
         .btn-sm {
-            padding: 4px 10px;
+            padding: var(--space-1, 4px) 10px;
             font-size: var(--font-size-sm, 12px);
         }
 
@@ -534,7 +534,7 @@ $translationNamespaces = ['common', 'asset-management'];
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 12px 20px;
+            padding: var(--space-3, 12px) var(--space-5, 20px);
             border-bottom: 1px solid var(--border-soft, #eee);
         }
 
@@ -630,7 +630,7 @@ $translationNamespaces = ['common', 'asset-management'];
 
         .modal-content {
             background: var(--surface, #fff);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             width: 500px;
             max-width: 90%;
             max-height: 80vh;
@@ -640,7 +640,7 @@ $translationNamespaces = ['common', 'asset-management'];
         }
 
         .modal-header {
-            padding: 16px 20px;
+            padding: var(--space-4, 16px) var(--space-5, 20px);
             border-bottom: 1px solid var(--border, #e0e0e0);
             font-weight: 600;
             font-size: var(--font-size-xl, 16px);
@@ -663,13 +663,13 @@ $translationNamespaces = ['common', 'asset-management'];
         }
 
         .modal-body {
-            padding: 20px;
+            padding: var(--space-5, 20px);
             overflow-y: auto;
             flex: 1;
         }
 
         .modal-footer {
-            padding: 16px 20px;
+            padding: var(--space-4, 16px) var(--space-5, 20px);
             border-top: 1px solid var(--border, #e0e0e0);
             display: flex;
             justify-content: flex-end;
@@ -689,9 +689,9 @@ $translationNamespaces = ['common', 'asset-management'];
 
         .form-select {
             width: 100%;
-            padding: 10px 12px;
+            padding: 10px var(--space-3, 12px);
             border: 1px solid var(--border, #ddd);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-lg, 14px);
         }
 
@@ -704,12 +704,12 @@ $translationNamespaces = ['common', 'asset-management'];
             height: 300px;
             overflow-y: auto;
             border: 1px solid var(--border, #ddd);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             margin-top: 10px;
         }
 
         .user-search-item {
-            padding: 10px 12px;
+            padding: 10px var(--space-3, 12px);
             cursor: pointer;
             border-bottom: 1px solid var(--border-soft, #eee);
         }
@@ -792,8 +792,8 @@ $translationNamespaces = ['common', 'asset-management'];
             display: inline-block;
             background-color: #e8eaf6;
             color: #3f51b5;
-            padding: 2px 8px;
-            border-radius: 10px;
+            padding: 2px var(--space-2, 8px);
+            border-radius: var(--radius-xl, 10px);
             font-size: var(--font-size-xs, 11px);
             font-weight: 600;
         }
@@ -810,7 +810,7 @@ $translationNamespaces = ['common', 'asset-management'];
 
         .history-arrow {
             color: var(--text-faint, #999);
-            margin: 0 4px;
+            margin: 0 var(--space-1, 4px);
         }
 
         .history-meta {
@@ -820,7 +820,7 @@ $translationNamespaces = ['common', 'asset-management'];
 
         /* Add-an-asset modal (#1132) */
         .new-asset-intro {
-            margin: 0 0 16px 0; font-size: var(--font-size-md, 13px); line-height: 1.5;
+            margin: 0 0 var(--space-4, 16px) 0; font-size: var(--font-size-md, 13px); line-height: 1.5;
             color: var(--text-muted, #666);
         }
         /* .modal-content is a flex column capped at 80vh, so a <form> wrapping
@@ -835,10 +835,10 @@ $translationNamespaces = ['common', 'asset-management'];
         /* Same values as the settings page's copy — --text-dim, not
            --text-muted — so a hint reads identically in both places. */
         .form-hint {
-            margin-top: 4px; font-size: var(--font-size-sm, 12px); line-height: 1.4;
+            margin-top: var(--space-1, 4px); font-size: var(--font-size-sm, 12px); line-height: 1.4;
             color: var(--text-dim, #888);
         }
-        .new-asset-next { margin: 4px 0 0 0; }
+        .new-asset-next { margin: var(--space-1, 4px) 0 0 0; }
         /* Separates the built-in columns from the type's own fields. Without it
            "Manufacturer" and "Make" read as the same question asked twice. */
         .na-group-title {
@@ -850,7 +850,7 @@ $translationNamespaces = ['common', 'asset-management'];
         /* In the dialog a custom field is a .form-group like any other, so it
            needs no grid — it stacks with Manufacturer and Model. Only the
            number+unit pair needs a row, and the unit must not stretch. */
-        #naNext .cf-numrow { display: flex; align-items: center; gap: 8px; }
+        #naNext .cf-numrow { display: flex; align-items: center; gap: var(--space-2, 8px); }
         #naNext .cf-numrow .search-box { flex: 1 1 auto; min-width: 0; }
 
         /* Asset type icons (#1146) */
@@ -863,15 +863,15 @@ $translationNamespaces = ['common', 'asset-management'];
         }
         .custom-fields-section .section-header { display: flex; align-items: baseline; gap: 10px; }
         .cf-count { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); }
-        .cf-set { padding-bottom: 4px; }
-        .cf-set-head { padding: 10px 20px 0 20px; }
+        .cf-set { padding-bottom: var(--space-1, 4px); }
+        .cf-set-head { padding: 10px var(--space-5, 20px) 0 var(--space-5, 20px); }
         .cf-setname { font-size: var(--font-size-sm, 12px); font-weight: 600; letter-spacing: 0.3px;
                       text-transform: uppercase; color: var(--text-muted, #666); }
         /* A set attached to THIS asset alone. Visible and removable, so the
            extra fields are never magic. */
         .cf-chip {
             display: inline-flex; align-items: center; gap: 6px;
-            padding: 3px 6px 3px 10px; border-radius: 999px;
+            padding: 3px 6px 3px 10px; border-radius: var(--radius-pill, 999px);
             background: var(--surface-3, #f8f9fa);
             border: 1px solid var(--border, #e0e0e0);
             font-size: var(--font-size-sm, 12px); color: var(--text, #333);
@@ -886,19 +886,19 @@ $translationNamespaces = ['common', 'asset-management'];
         .cf-numrow .info-value-input { flex: 1 1 auto; min-width: 0; }
         /* GH #403: the amount, with its net / gross basis right under it. Stacked, not side
            by side: the grid column is narrow and "Brutto (inkl. Steuer)" would be cut off. */
-        .cost-basis-row { display: flex; flex-direction: column; gap: 4px; }
+        .cost-basis-row { display: flex; flex-direction: column; gap: var(--space-1, 4px); }
         .cost-basis-row .cost-basis-select { font-size: var(--font-size-sm, 12px); }
         .cf-unit { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); flex-shrink: 0; }
         .cf-hint { display: block; font-size: var(--font-size-xs, 11px); color: var(--text-muted, #666); margin-top: 3px; }
-        .cf-empty { padding: 14px 20px; font-size: var(--font-size-md, 13px); color: var(--text-faint, #999); }
+        .cf-empty { padding: 14px var(--space-5, 20px); font-size: var(--font-size-md, 13px); color: var(--text-faint, #999); }
         .cf-toggle {
-            margin: 4px 20px 12px 20px; padding: 0; border: 0; background: none;
+            margin: var(--space-1, 4px) var(--space-5, 20px) var(--space-3, 12px) var(--space-5, 20px); padding: 0; border: 0; background: none;
             /* ⚠️ --link does NOT exist. This module's link colour is --accent,
                which is what every other control on this page already uses. */
             cursor: pointer; font-size: var(--font-size-sm, 12px); color: var(--accent, #0066cc);
         }
         .cf-toggle:hover { text-decoration: underline; }
-        .cf-addset { padding: 0 20px 16px 20px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+        .cf-addset { padding: 0 var(--space-5, 20px) var(--space-4, 16px) var(--space-5, 20px); display: flex; align-items: center; gap: var(--space-2, 8px); flex-wrap: wrap; }
         .cf-addset-hint { flex-basis: 100%; font-size: var(--font-size-xs, 11px); color: var(--text-muted, #666); }
 
         /* Disk Usage Section */
@@ -909,15 +909,15 @@ $translationNamespaces = ['common', 'asset-management'];
         .disks-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 16px;
-            padding: 16px 20px;
+            gap: var(--space-4, 16px);
+            padding: var(--space-4, 16px) var(--space-5, 20px);
         }
 
         .disk-card {
             background: var(--surface-3, #f8f9fa);
             border: 1px solid #e8e8e8;
-            border-radius: 8px;
-            padding: 14px 16px;
+            border-radius: var(--radius-lg, 8px);
+            padding: 14px var(--space-4, 16px);
         }
 
         .disk-card-header {
@@ -945,15 +945,15 @@ $translationNamespaces = ['common', 'asset-management'];
 
         .disk-bar-container {
             background: var(--border, #e0e0e0);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             height: 8px;
             overflow: hidden;
-            margin-bottom: 8px;
+            margin-bottom: var(--space-2, 8px);
         }
 
         .disk-bar-fill {
             height: 100%;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             width: 0;
             transition: width 0.8s ease-out;
         }
@@ -989,8 +989,8 @@ $translationNamespaces = ['common', 'asset-management'];
             border: 1px solid var(--border, #e0e0e0);
             background: transparent;
             color: var(--text-muted, #666);
-            border-radius: 4px;
-            padding: 1px 8px;
+            border-radius: var(--radius-sm, 4px);
+            padding: 1px var(--space-2, 8px);
             font-size: var(--font-size-xs, 11px);
             cursor: pointer;
             opacity: 0;
@@ -1007,7 +1007,7 @@ $translationNamespaces = ['common', 'asset-management'];
         .disk-card.pdisk-is-hidden .pdisk-hide { opacity: 1; }
         .pdisk-hidden-badge {
             display: inline-block;
-            margin-bottom: 8px;
+            margin-bottom: var(--space-2, 8px);
             padding: 1px 7px;
             border-radius: 3px;
             font-size: var(--font-size-xs, 11px);
@@ -1055,7 +1055,7 @@ $translationNamespaces = ['common', 'asset-management'];
             position: sticky;
             top: 0;
             background-color: var(--surface-hover, #f0f0f0);
-            padding: 8px 20px;
+            padding: var(--space-2, 8px) var(--space-5, 20px);
             text-align: left;
             font-size: var(--font-size-xs, 11px);
             font-weight: 600;
@@ -1066,7 +1066,7 @@ $translationNamespaces = ['common', 'asset-management'];
         }
 
         .software-table tbody td {
-            padding: 7px 20px;
+            padding: 7px var(--space-5, 20px);
             font-size: var(--font-size-md, 13px);
             color: var(--text, #333);
             border-bottom: 1px solid var(--surface-hover, #f0f0f0);
@@ -1080,24 +1080,24 @@ $translationNamespaces = ['common', 'asset-management'];
             display: inline-block;
             background-color: #e8eaf6;
             color: #3f51b5;
-            padding: 1px 8px;
-            border-radius: 10px;
+            padding: 1px var(--space-2, 8px);
+            border-radius: var(--radius-xl, 10px);
             font-size: var(--font-size-sm, 12px);
             font-weight: 600;
-            margin-left: 8px;
+            margin-left: var(--space-2, 8px);
         }
 
         .sw-filter-tabs {
             display: flex;
             gap: 0;
-            padding: 0 20px;
+            padding: 0 var(--space-5, 20px);
             border-bottom: 1px solid var(--border, #e0e0e0);
             background-color: var(--surface, #fff);
             flex-shrink: 0;
         }
 
         .sw-filter-tab {
-            padding: 8px 16px;
+            padding: var(--space-2, 8px) var(--space-4, 16px);
             font-size: var(--font-size-sm, 12px);
             font-weight: 500;
             color: var(--text-muted, #666);
@@ -1118,23 +1118,23 @@ $translationNamespaces = ['common', 'asset-management'];
         }
 
         /* GH #437: software by hand, and the asset's licences */
-        .sw-manual-add { margin: 8px 0; padding: 0 20px; }
-        .sw-add-line { display: flex; gap: 8px; align-items: center; }
-        .sw-add-line input { padding: 6px 10px; border: 1px solid var(--border, #ddd); border-radius: 6px; font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); }
+        .sw-manual-add { margin: var(--space-2, 8px) 0; padding: 0 var(--space-5, 20px); }
+        .sw-add-line { display: flex; gap: var(--space-2, 8px); align-items: center; }
+        .sw-add-line input { padding: 6px 10px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); }
         .sw-add-search { position: relative; flex: 1; }
         .sw-add-search input { width: 100%; }
         #swAddVersion { width: 140px; }
         .sw-add-results { display: none; position: absolute; top: 100%; left: 0; right: 0; z-index: 20; max-height: 220px; overflow-y: auto;
-            background: var(--surface, #fff); border: 1px solid var(--border, #ddd); border-radius: 6px; box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); }
+            background: var(--surface, #fff); border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15); }
         .sw-add-results.open { display: block; }
-        .sw-add-result { padding: 8px 12px; cursor: pointer; font-size: var(--font-size-md, 13px); }
+        .sw-add-result { padding: var(--space-2, 8px) var(--space-3, 12px); cursor: pointer; font-size: var(--font-size-md, 13px); }
         .sw-add-result:hover { background: var(--surface-hover, #f5f5f5); }
         .sw-add-none { cursor: default; color: var(--text-dim, #888); }
         .sw-add-pub, .sw-add-hint { color: var(--text-dim, #888); font-size: var(--font-size-sm, 12px); }
         .sw-src-manual { font-size: var(--font-size-xs, 11px); padding: 1px 6px; border-radius: 3px; background: var(--warning-bg, #fef3c7); color: var(--warning-text, #92400e); }
-        .sw-remove { border: none; background: none; color: var(--danger-text, #b91c1c); cursor: pointer; font-size: var(--font-size-sm, 12px); padding: 0 4px; }
-        .sw-licences { margin-top: 14px; padding: 0 20px 12px; }
-        .sw-lic-head { font-weight: 600; font-size: var(--font-size-md, 13px); margin-bottom: 4px; }
+        .sw-remove { border: none; background: none; color: var(--danger-text, #b91c1c); cursor: pointer; font-size: var(--font-size-sm, 12px); padding: 0 var(--space-1, 4px); }
+        .sw-licences { margin-top: 14px; padding: 0 var(--space-5, 20px) var(--space-3, 12px); }
+        .sw-lic-head { font-weight: 600; font-size: var(--font-size-md, 13px); margin-bottom: var(--space-1, 4px); }
         .sw-lic-row { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--border-soft, #eef0f3); font-size: var(--font-size-md, 13px); }
         .sw-lic-meta, .sw-lic-none { color: var(--text-dim, #888); font-size: var(--font-size-sm, 12px); }
         .sw-filter-tab .sw-tab-count {
@@ -1142,9 +1142,9 @@ $translationNamespaces = ['common', 'asset-management'];
             background-color: var(--border-soft, #eee);
             color: var(--text-muted, #666);
             padding: 1px 6px;
-            border-radius: 10px;
+            border-radius: var(--radius-xl, 10px);
             font-size: var(--font-size-xs, 11px);
-            margin-left: 4px;
+            margin-left: var(--space-1, 4px);
         }
 
         .sw-filter-tab.active .sw-tab-count {
@@ -1154,22 +1154,22 @@ $translationNamespaces = ['common', 'asset-management'];
 
         /* Tickets raised against this asset (discussion #57). Themed from real
            tokens throughout so dark mode needs no override block. */
-        .asset-tickets-list { padding: 4px 0; }
+        .asset-tickets-list { padding: var(--space-1, 4px) 0; }
 
         /* The documents panel brings no padding of its own — the host page owns
            its spacing, or the panel would double up inside a form that already
            has some (as contracts does). 20px matches .asset-info-grid, so the
            Documents tab lines up with Key info rather than nearly lining up. */
-        #assetDocuments { padding: 20px; }
+        #assetDocuments { padding: var(--space-5, 20px); }
         .asset-tickets-empty {
-            padding: 24px 16px;
+            padding: var(--space-6, 24px) var(--space-4, 16px);
             color: var(--text-faint, #9ca3af);
             font-style: italic;
             font-size: var(--font-size-md, 13px);
             text-align: center;
         }
         .asset-tickets-group {
-            padding: 10px 16px 4px;
+            padding: 10px var(--space-4, 16px) var(--space-1, 4px);
             font-size: var(--font-size-xs, 11px);
             text-transform: uppercase;
             letter-spacing: 0.5px;
@@ -1183,9 +1183,9 @@ $translationNamespaces = ['common', 'asset-management'];
                lines up down the panel, and so it survives the phone layout
                below — where the reference and the date are hidden. */
             grid-template-columns: minmax(90px, auto) 1fr auto auto auto;
-            gap: 12px;
+            gap: var(--space-3, 12px);
             align-items: center;
-            padding: 9px 16px;
+            padding: 9px var(--space-4, 16px);
             border-bottom: 1px solid var(--border-soft, #f0f0f0);
             text-decoration: none;
             color: inherit;
@@ -1211,9 +1211,9 @@ $translationNamespaces = ['common', 'asset-management'];
                width, and the heading ends up a few pixels off the thing it
                labels. Only 1fr, which fills what is left, is safe to share. */
             grid-template-columns: 110px 1fr 140px 150px 165px;
-            gap: 12px;
+            gap: var(--space-3, 12px);
             align-items: center;
-            padding: 9px 16px;
+            padding: 9px var(--space-4, 16px);
             border-bottom: 1px solid var(--border-soft, #f0f0f0);
             text-decoration: none;
             color: inherit;
@@ -1252,7 +1252,7 @@ $translationNamespaces = ['common', 'asset-management'];
         .asset-contract-remove {
             flex-shrink: 0; width: 26px; height: 26px; margin-right: 10px; line-height: 1;
             border: none; background: none; cursor: pointer;
-            font-size: var(--font-size-2xl, 18px); color: var(--text-faint, #bbb); border-radius: 4px;
+            font-size: var(--font-size-2xl, 18px); color: var(--text-faint, #bbb); border-radius: var(--radius-sm, 4px);
         }
         .asset-contract-remove:hover { background: var(--danger-bg, #fee2e2); color: var(--danger-text, #991b1b); }
         /* Stands in for the remove button on the heading row, so the columns
@@ -1267,7 +1267,7 @@ $translationNamespaces = ['common', 'asset-management'];
         .asset-contract-preview-spacer { flex-shrink: 0; width: 20px; margin: 0 2px 0 6px; }
 
         .asset-contract-head .asset-contract-row {
-            padding-top: 12px;
+            padding-top: var(--space-3, 12px);
             padding-bottom: 6px;
             cursor: default;
         }
@@ -1284,25 +1284,25 @@ $translationNamespaces = ['common', 'asset-management'];
         }
         .asset-contract-head:hover { background: none; }
 
-        .asset-contract-add-bar { padding: 10px 16px 4px; }
+        .asset-contract-add-bar { padding: 10px var(--space-4, 16px) var(--space-1, 4px); }
         .asset-contract-add {
             border: 1px solid var(--border, #ddd); background: var(--surface, #fff);
-            color: var(--accent, #0078d4); border-radius: 6px;
-            padding: 5px 12px; font: inherit; font-size: var(--font-size-sm, 12px); font-weight: 600; cursor: pointer;
+            color: var(--accent, #0078d4); border-radius: var(--radius-md, 6px);
+            padding: 5px var(--space-3, 12px); font: inherit; font-size: var(--font-size-sm, 12px); font-weight: 600; cursor: pointer;
         }
         .asset-contract-add:hover { background: var(--surface-hover, #f5f5f5); }
 
         .contract-pick-results { max-height: 320px; overflow-y: auto; margin-top: 10px; }
         .ctr-pick-search {
-            width: 100%; box-sizing: border-box; padding: 8px 10px;
-            border: 1px solid var(--border, #ddd); border-radius: 6px;
+            width: 100%; box-sizing: border-box; padding: var(--space-2, 8px) 10px;
+            border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px);
             font: inherit; font-size: var(--font-size-md, 13px);
             background: var(--surface, #fff); color: var(--text, #333);
         }
         .ctr-pick-search:focus { outline: none; border-color: var(--accent, #0078d4); }
         .contract-pick {
             display: block; width: 100%; text-align: left; cursor: pointer;
-            padding: 9px 10px; border: none; border-radius: 6px;
+            padding: 9px 10px; border: none; border-radius: var(--radius-md, 6px);
             background: none; font: inherit; color: var(--text, #333);
         }
         .contract-pick:hover { background: var(--surface-hover, #f5f5f5); }
@@ -1312,7 +1312,7 @@ $translationNamespaces = ['common', 'asset-management'];
         /* Right-click menu. The menu itself, its items and its flyouts come from
            .ticket-context-menu in inbox.css, which this page already loads; only
            the parts that menu has never needed are defined here. */
-        .asset-ctx-sep { height: 1px; margin: 4px 0; background: var(--border-soft, #eee); }
+        .asset-ctx-sep { height: 1px; margin: var(--space-1, 4px) 0; background: var(--border-soft, #eee); }
         /* A fixed-width gutter so the labels line up whether or not a row is the
            current value - a tick that shifts the text is worse than no tick. */
         .asset-ctx-tick { display: inline-block; width: 14px; color: var(--accent, #0078d4); }
@@ -1328,7 +1328,7 @@ $translationNamespaces = ['common', 'asset-management'];
         .asset-ticket-status {
             color: #fff;
             padding: 2px 9px;
-            border-radius: 999px;
+            border-radius: var(--radius-pill, 999px);
             font-size: var(--font-size-xs, 11px);
             font-weight: 500;
             white-space: nowrap;
@@ -1369,7 +1369,7 @@ $translationNamespaces = ['common', 'asset-management'];
         .detail-tab {
             white-space: nowrap;
             flex: 0 0 auto;
-            padding: 10px 16px;
+            padding: 10px var(--space-4, 16px);
             font-size: var(--font-size-md, 13px);
             font-weight: 500;
             color: var(--text-muted, #666);
@@ -1394,9 +1394,9 @@ $translationNamespaces = ['common', 'asset-management'];
             background-color: var(--border-soft, #eee);
             color: var(--text-muted, #666);
             padding: 1px 6px;
-            border-radius: 10px;
+            border-radius: var(--radius-xl, 10px);
             font-size: var(--font-size-xs, 11px);
-            margin-left: 4px;
+            margin-left: var(--space-1, 4px);
         }
 
         .detail-tab.active .tab-count {
@@ -1427,12 +1427,12 @@ $translationNamespaces = ['common', 'asset-management'];
                Here rather than on the Drives grid because "last" changes: Drives
                on a reporting machine, Storage on one without, custom fields on a
                television. Bottom only, so no section loses its full width. */
-            padding-bottom: 20px;
+            padding-bottom: var(--space-5, 20px);
         }
 
         /* Devices Section */
         .devices-search {
-            padding: 10px 20px;
+            padding: 10px var(--space-5, 20px);
             border-bottom: 1px solid var(--surface-hover, #f0f0f0);
             flex-shrink: 0;
         }
@@ -1441,7 +1441,7 @@ $translationNamespaces = ['common', 'asset-management'];
             width: 100%;
             padding: 7px 10px;
             border: 1px solid var(--border, #ddd);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-md, 13px);
             outline: none;
             box-sizing: border-box;
@@ -1467,7 +1467,7 @@ $translationNamespaces = ['common', 'asset-management'];
             position: sticky;
             top: 0;
             background-color: var(--surface-hover, #f0f0f0);
-            padding: 8px 20px;
+            padding: var(--space-2, 8px) var(--space-5, 20px);
             text-align: left;
             font-size: var(--font-size-xs, 11px);
             font-weight: 600;
@@ -1478,7 +1478,7 @@ $translationNamespaces = ['common', 'asset-management'];
         }
 
         .devices-table tbody td {
-            padding: 7px 20px;
+            padding: 7px var(--space-5, 20px);
             font-size: var(--font-size-md, 13px);
             color: var(--text, #333);
             border-bottom: 1px solid var(--surface-hover, #f0f0f0);
@@ -1493,7 +1493,7 @@ $translationNamespaces = ['common', 'asset-management'];
             font-weight: 600;
             font-size: var(--font-size-sm, 12px);
             color: var(--text-muted, #555);
-            padding: 6px 20px !important;
+            padding: 6px var(--space-5, 20px) !important;
             border-bottom: 1px solid var(--border, #e0e0e0);
         }
 
@@ -1503,8 +1503,8 @@ $translationNamespaces = ['common', 'asset-management'];
 
         .device-status {
             display: inline-block;
-            padding: 1px 8px;
-            border-radius: 10px;
+            padding: 1px var(--space-2, 8px);
+            border-radius: var(--radius-xl, 10px);
             font-size: var(--font-size-xs, 11px);
             font-weight: 600;
         }
@@ -1529,11 +1529,11 @@ $translationNamespaces = ['common', 'asset-management'];
         .assign-kind-toggle {
             display: inline-flex;
             border: 1px solid var(--border-color, #ddd);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             overflow: hidden;
         }
         .assign-kind-btn {
-            padding: 6px 16px;
+            padding: 6px var(--space-4, 16px);
             font-size: var(--font-size-md, 13px);
             font-family: inherit;
             border: none;
@@ -1552,7 +1552,7 @@ $translationNamespaces = ['common', 'asset-management'];
             display: inline-block;
             margin-left: 6px;
             padding: 1px 7px;
-            border-radius: 10px;
+            border-radius: var(--radius-xl, 10px);
             font-size: var(--font-size-xs, 11px);
             background: var(--bg-secondary, #eee);
             color: var(--text-muted, #666);
@@ -1564,7 +1564,7 @@ $translationNamespaces = ['common', 'asset-management'];
             display: inline-block;
             margin-left: 6px;
             padding: 1px 7px;
-            border-radius: 10px;
+            border-radius: var(--radius-xl, 10px);
             font-size: var(--font-size-xs, 11px);
             font-weight: 600;
             vertical-align: middle;
@@ -1590,8 +1590,8 @@ $translationNamespaces = ['common', 'asset-management'];
         .atl-revealed { outline: 1px dashed var(--text-muted, #999); outline-offset: -1px; }
         .detail-tab.atl-revealed { opacity: .75; }
         .atl-notice {
-            display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px;
-            margin: 0 0 12px; padding: 8px 12px; border-radius: 6px; font-size: var(--font-size-md, 13px);
+            display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1, 4px) 10px;
+            margin: 0 0 var(--space-3, 12px); padding: var(--space-2, 8px) var(--space-3, 12px); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px);
             background: var(--info-bg, #eef4fb); color: var(--info-text, #31506b); border: 1px solid var(--info-border, #cfe0f1);
         }
         .atl-link {
@@ -1602,7 +1602,7 @@ $translationNamespaces = ['common', 'asset-management'];
 
         /* Inventory freshness (GH #200 Part B). Amber for stale, as Last seen; red only for a
            failed import, which is the one state somebody may need to act on. */
-        .inv-lines { padding: 10px 20px 0; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); }
+        .inv-lines { padding: 10px var(--space-5, 20px) 0; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); }
         .inv-lines:empty { display: none; }
         .inv-line + .inv-line { margin-top: 2px; }
         .inv-line.stale { color: #b45309; font-weight: 600; }
@@ -1610,13 +1610,13 @@ $translationNamespaces = ['common', 'asset-management'];
         [data-theme-mode="dark"] .inv-line.stale, [data-theme-mode="dark"] .inv-state.stale { color: #fcd34d; }
         [data-theme-mode="dark"] .inv-line.failed, [data-theme-mode="dark"] .inv-state.failed,
         [data-theme-mode="dark"] .inv-error { color: #fca5a5; }
-        .inv-panel { margin-top: 20px; }
-        .inv-source { margin: 0 20px 16px; }
-        .inv-source-name { font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--text, #333); margin-bottom: 4px; }
+        .inv-panel { margin-top: var(--space-5, 20px); }
+        .inv-source { margin: 0 var(--space-5, 20px) var(--space-4, 16px); }
+        .inv-source-name { font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--text, #333); margin-bottom: var(--space-1, 4px); }
         .inv-source-ref { font-weight: normal; color: var(--text-dim, #888); margin-left: 6px; }
         .inv-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-sm, 12px); }
-        .inv-table th { text-align: left; font-weight: 600; color: var(--text-muted, #666); padding: 4px 8px 4px 0; border-bottom: 1px solid var(--border, #ddd); }
-        .inv-table td { padding: 5px 8px 5px 0; border-bottom: 1px solid var(--border-soft, #eee); vertical-align: top; color: var(--text, #333); }
+        .inv-table th { text-align: left; font-weight: 600; color: var(--text-muted, #666); padding: var(--space-1, 4px) var(--space-2, 8px) var(--space-1, 4px) 0; border-bottom: 1px solid var(--border, #ddd); }
+        .inv-table td { padding: 5px var(--space-2, 8px) 5px 0; border-bottom: 1px solid var(--border-soft, #eee); vertical-align: top; color: var(--text, #333); }
         .inv-table td.num { text-align: right; }
         .inv-state.stale { color: #b45309; font-weight: 600; }
         .inv-state.failed { color: #b91c1c; font-weight: 600; }
@@ -1633,21 +1633,21 @@ $translationNamespaces = ['common', 'asset-management'];
         [data-theme-mode="dark"] .prot-conflict { color: #fcd34d; }
 
         /* Connected assets (GH #200 part C). */
-        .conn-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 20px; flex-wrap: wrap; }
+        .conn-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3, 12px); padding: var(--space-3, 12px) var(--space-5, 20px); flex-wrap: wrap; }
         .conn-intro { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); flex: 1 1 260px; }
-        .conn-list { padding: 0 20px; }
-        .conn-item { border: 1px solid var(--border, #ddd); border-radius: 8px; padding: 10px 12px; margin-bottom: 10px; background: var(--surface, #fff); }
-        .conn-item-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+        .conn-list { padding: 0 var(--space-5, 20px); }
+        .conn-item { border: 1px solid var(--border, #ddd); border-radius: var(--radius-lg, 8px); padding: 10px var(--space-3, 12px); margin-bottom: 10px; background: var(--surface, #fff); }
+        .conn-item-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: var(--space-1, 4px); }
         .conn-name { font-weight: 600; }
         .conn-name a { color: var(--accent, #0078d4); text-decoration: none; }
         .conn-name svg, .conn-history svg, .contract-pick-name svg { vertical-align: -2px; margin-right: 5px; }
         .conn-desc { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); flex: 1; }
-        .conn-row { display: flex; align-items: center; gap: 8px; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); padding: 3px 0; flex-wrap: wrap; }
+        .conn-row { display: flex; align-items: center; gap: var(--space-2, 8px); font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); padding: 3px 0; flex-wrap: wrap; }
         .conn-row .btn { margin-left: auto; }
-        .conn-chip { font-size: var(--font-size-xs, 11px); padding: 1px 7px; border-radius: 10px; border: 1px solid var(--border, #ddd); color: var(--text-muted, #666); white-space: nowrap; }
+        .conn-chip { font-size: var(--font-size-xs, 11px); padding: 1px 7px; border-radius: var(--radius-xl, 10px); border: 1px solid var(--border, #ddd); color: var(--text-muted, #666); white-space: nowrap; }
         .conn-chip.manual { border-color: var(--accent, #0078d4); color: var(--accent, #0078d4); }
         .conn-history-head { margin-top: 10px; }
-        .conn-history { margin: 0 20px 16px; width: calc(100% - 40px); }
+        .conn-history { margin: 0 var(--space-5, 20px) var(--space-4, 16px); width: calc(100% - 40px); }
         .conn-history a { color: var(--accent, #0078d4); text-decoration: none; }
     </style>
     <?php /* Mobile-friendly opt-in (#936). Deliberately AFTER this page's own
@@ -1851,7 +1851,7 @@ $translationNamespaces = ['common', 'asset-management'];
                     <input type="text" class="search-box" id="userSearchInput" placeholder="<?php echo htmlspecialchars(t('asset-management.assign.search_placeholder')); ?>" oninput="searchUsersForAssign()">
                 </div>
                 <div class="user-search-results" id="userSearchResults">
-                    <div class="empty-state" style="padding: 20px;"><?php echo htmlspecialchars(t('asset-management.assign.type_to_search')); ?></div>
+                    <div class="empty-state" style="padding: var(--space-5, 20px);"><?php echo htmlspecialchars(t('asset-management.assign.type_to_search')); ?></div>
                 </div>
                 <div class="form-group" style="margin-top: 14px;">
                     <label class="form-label"><?php echo htmlspecialchars(t('asset-management.assign.expected_return_label')); ?></label>
@@ -1878,7 +1878,7 @@ $translationNamespaces = ['common', 'asset-management'];
             <div class="modal-body">
                 <div id="diskHideWhat" style="font-weight:600; margin-bottom:6px;"></div>
                 <div id="diskHideIntro" style="color: var(--text-muted, #666); font-size: var(--font-size-md, 13px);"></div>
-                <label id="diskHideOthersRow" style="display:none; align-items:flex-start; gap:8px; margin-top:14px; cursor:pointer;">
+                <label id="diskHideOthersRow" style="display:none; align-items:flex-start; gap:var(--space-2, 8px); margin-top:14px; cursor:pointer;">
                     <input type="checkbox" id="diskHideOthers" style="margin-top:3px;">
                     <span id="diskHideOthersLabel" style="font-size:var(--font-size-md, 13px);"></span>
                 </label>
@@ -2836,7 +2836,7 @@ $translationNamespaces = ['common', 'asset-management'];
                             <div class="loading"><div class="spinner"></div></div>
                         </div>
                     </div>
-                    ${window.ASSET_SHOW_PROJECTS ? '<div class="detail-tab-panel detail-tab-panel--scroll" id="projectsPanel" data-dtab-panel="projects"><div id="assetProjects" style="padding:4px 2px"></div></div>' : ''}
+                    ${window.ASSET_SHOW_PROJECTS ? '<div class="detail-tab-panel detail-tab-panel--scroll" id="projectsPanel" data-dtab-panel="projects"><div id="assetProjects" style="padding:var(--space-1, 4px) 2px"></div></div>' : ''}
                     <div class="detail-tab-panel detail-tab-panel--scroll" id="documentsPanel" data-dtab-panel="documents">
                         <div id="assetDocuments"></div>
                     </div>
@@ -4042,11 +4042,11 @@ $translationNamespaces = ['common', 'asset-management'];
                                 <span>${window.t('asset-management.disk.used_of', { used: usedGB, total: sizeGB })}</span>
                                 <span class="disk-percent usage-${level}">${pct == null ? '\u2014' : pct + '%'}</span>
                             </div>
-                            <div class="disk-details" style="margin-top: 4px;">
+                            <div class="disk-details" style="margin-top: var(--space-1, 4px);">
                                 <span>${window.t('asset-management.disk.free', { free: freeGB })}</span>
                                 <span>${escapeHtml(disk.file_system || '')}</span>
                             </div>
-                            <div class="disk-details" style="margin-top: 4px;">
+                            <div class="disk-details" style="margin-top: var(--space-1, 4px);">
                                 <span>${window.t('common.inventory_source')}</span>
                                 <span>${escapeHtml(disk.source || '')}</span>
                             </div>
@@ -4067,7 +4067,7 @@ $translationNamespaces = ['common', 'asset-management'];
             } catch (error) {
                 console.error('Error loading disks:', error);
                 renderPhysicalDisks([]);
-                document.getElementById('disksGrid').innerHTML = `<div class="empty-state" style="padding: 20px;">${window.t('asset-management.disk.load_error')}</div>`;
+                document.getElementById('disksGrid').innerHTML = `<div class="empty-state" style="padding: var(--space-5, 20px);">${window.t('asset-management.disk.load_error')}</div>`;
             }
         }
 
@@ -4152,7 +4152,7 @@ $translationNamespaces = ['common', 'asset-management'];
                                 onclick="openDiskHideModal(this)">${d.hidden ? window.t('asset-management.disk.show') : window.t('asset-management.disk.hide')}</button>
                     </div>
                     ${d.hidden ? `<div class="pdisk-hidden-badge">${window.t('asset-management.disk.hidden_badge')}</div>` : ''}
-                    <div class="disk-details" style="margin-bottom: 4px;">
+                    <div class="disk-details" style="margin-bottom: var(--space-1, 4px);">
                         <span>${window.t('asset-management.disk.serial')}</span>
                         <span class="pdisk-serial${serial ? '' : ' none'}">${serial ? escapeHtml(serial) : window.t('asset-management.disk.no_serial')}</span>
                     </div>
@@ -4293,14 +4293,14 @@ $translationNamespaces = ['common', 'asset-management'];
                 }
             } catch (error) {
                 console.error('Error loading devices:', error);
-                document.getElementById('devicesList').innerHTML = `<div class="empty-state" style="padding: 20px;">${window.t('asset-management.devices.load_error')}</div>`;
+                document.getElementById('devicesList').innerHTML = `<div class="empty-state" style="padding: var(--space-5, 20px);">${window.t('asset-management.devices.load_error')}</div>`;
             }
         }
 
         function renderDevices(devices) {
             const container = document.getElementById('devicesList');
             if (devices.length === 0) {
-                container.innerHTML = `<div class="empty-state" style="padding: 20px;">${window.t('asset-management.devices.no_match')}</div>`;
+                container.innerHTML = `<div class="empty-state" style="padding: var(--space-5, 20px);">${window.t('asset-management.devices.no_match')}</div>`;
                 return;
             }
 
@@ -4731,7 +4731,7 @@ $translationNamespaces = ['common', 'asset-management'];
          */
         function invEmptyHtml(tab, fallback) {
             const never = invTabSections[tab].every(invNeverCollected);
-            return `<div class="empty-state" style="padding: 20px;">${escapeHtml(never ? invT('never_' + tab) : fallback)}</div>`;
+            return `<div class="empty-state" style="padding: var(--space-5, 20px);">${escapeHtml(never ? invT('never_' + tab) : fallback)}</div>`;
         }
 
         /** One line above a list: what one source's last attempt at one section came to. */
@@ -4858,7 +4858,7 @@ $translationNamespaces = ['common', 'asset-management'];
                 renderConnections(data);
             } catch (e) {
                 if (badge) badge.textContent = '0';
-                if (box) box.innerHTML = `<div class="empty-state" style="padding: 20px;">${escapeHtml(connT('load_error'))}</div>`;
+                if (box) box.innerHTML = `<div class="empty-state" style="padding: var(--space-5, 20px);">${escapeHtml(connT('load_error'))}</div>`;
             }
         }
 
@@ -4868,7 +4868,7 @@ $translationNamespaces = ['common', 'asset-management'];
             const when = iso => iso ? `<span title="${escapeHtml(fmtDateTime(new Date(iso)))}">${escapeHtml(fmtDate(new Date(iso)))}</span>` : '-';
             let html = '';
             if (!data.current.length) {
-                html += `<div class="empty-state" style="padding: 20px;">${escapeHtml(connT('none'))}</div>`;
+                html += `<div class="empty-state" style="padding: var(--space-5, 20px);">${escapeHtml(connT('none'))}</div>`;
             } else {
                 html += '<div class="conn-list">' + data.current.map(group => {
                     const hasManual = group.rows.some(r => r.manual);
@@ -5028,7 +5028,7 @@ $translationNamespaces = ['common', 'asset-management'];
             if (!d.excluded_datetime) return '';
             const owner = { company: 'intune_owner_company', personal: 'intune_owner_personal' }[String(d.managed_device_owner_type || '').toLowerCase()] || 'intune_owner_unknown';
             const text = window.t('asset-management.intune.left_out', { owner: window.t('asset-management.settings.' + owner) });
-            return `<div class="intune-left-out" style="margin:0 0 12px;padding:10px 12px;border-radius:6px;font-size:var(--font-size-md, 13px);background:var(--warning-bg,#fff7e6);color:var(--warning-text,#92400e);">${escapeHtml(text)}</div>`;
+            return `<div class="intune-left-out" style="margin:0 0 var(--space-3, 12px);padding:10px var(--space-3, 12px);border-radius:var(--radius-md, 6px);font-size:var(--font-size-md, 13px);background:var(--warning-bg,#fff7e6);color:var(--warning-text,#92400e);">${escapeHtml(text)}</div>`;
         }
 
         // GH #335: Intune's primary user is not the asset's holder here.
@@ -5037,7 +5037,7 @@ $translationNamespaces = ['common', 'asset-management'];
             const text = users.intune_person
                 ? window.t('asset-management.intune.differs', { intune: users.intune_person.name })
                 : window.t('asset-management.intune.differs_unknown', { upn: d.user_principal_name || d.user_display_name || '-' });
-            return `<div class="intune-user-differs" style="margin:0 0 12px;padding:10px 12px;border-radius:6px;font-size:var(--font-size-md, 13px);background:var(--warning-bg,#fff7e6);color:var(--warning-text,#92400e);">${escapeHtml(text)}</div>`;
+            return `<div class="intune-user-differs" style="margin:0 0 var(--space-3, 12px);padding:10px var(--space-3, 12px);border-radius:var(--radius-md, 6px);font-size:var(--font-size-md, 13px);background:var(--warning-bg,#fff7e6);color:var(--warning-text,#92400e);">${escapeHtml(text)}</div>`;
         }
 
         // GH #335: every primary user the device has had, and what FreeITSM did.
@@ -5056,9 +5056,9 @@ $translationNamespaces = ['common', 'asset-management'];
                         <td>${escapeHtml(who(h.new_person, h.new_name, h.new_upn))}</td>
                         <td class="history-meta">${h.outcome ? escapeHtml(window.t('asset-management.intune.outcome_' + h.outcome)) : '-'}</td>
                     </tr>`).join('')}</tbody></table>`
-                : `<div class="empty-state" style="padding: 12px;">${escapeHtml(window.t('asset-management.intune.history_none'))}</div>`;
-            return `<h4 style="margin:18px 0 4px;font-size:var(--font-size-lg, 14px);">${escapeHtml(window.t('asset-management.intune.history_heading'))}</h4>
-                <div class="form-hint" style="margin-bottom:8px;">${escapeHtml(window.t('asset-management.intune.history_hint'))}</div>${body}`;
+                : `<div class="empty-state" style="padding: var(--space-3, 12px);">${escapeHtml(window.t('asset-management.intune.history_none'))}</div>`;
+            return `<h4 style="margin:18px 0 var(--space-1, 4px);font-size:var(--font-size-lg, 14px);">${escapeHtml(window.t('asset-management.intune.history_heading'))}</h4>
+                <div class="form-hint" style="margin-bottom:var(--space-2, 8px);">${escapeHtml(window.t('asset-management.intune.history_hint'))}</div>${body}`;
         }
 
         function renderIntuneTabBody(d) {
@@ -5120,12 +5120,12 @@ $translationNamespaces = ['common', 'asset-management'];
                 } else {
                     allAssetSoftware = [];
                     document.getElementById('softwareCountBadge').textContent = '0';
-                    document.getElementById('installedSoftwareList').innerHTML = `<div class="empty-state" style="padding: 20px;">${window.t('asset-management.software.load_error')}</div>`;
+                    document.getElementById('installedSoftwareList').innerHTML = `<div class="empty-state" style="padding: var(--space-5, 20px);">${window.t('asset-management.software.load_error')}</div>`;
                 }
             } catch (error) {
                 console.error('Error loading installed software:', error);
                 allAssetSoftware = [];
-                document.getElementById('installedSoftwareList').innerHTML = `<div class="empty-state" style="padding: 20px;">${window.t('asset-management.software.load_error')}</div>`;
+                document.getElementById('installedSoftwareList').innerHTML = `<div class="empty-state" style="padding: var(--space-5, 20px);">${window.t('asset-management.software.load_error')}</div>`;
                 document.getElementById('softwareCountBadge').textContent = '0';
             }
         }
@@ -5248,7 +5248,7 @@ $translationNamespaces = ['common', 'asset-management'];
 
             if (software.length === 0) {
                 container.innerHTML = allAssetSoftware.length
-                    ? `<div class="empty-state" style="padding: 20px;">${window.t('asset-management.software.no_data')}</div>`
+                    ? `<div class="empty-state" style="padding: var(--space-5, 20px);">${window.t('asset-management.software.no_data')}</div>`
                     : invEmptyHtml('software', window.t('asset-management.software.no_data'));
                 return;
             }
@@ -5371,7 +5371,7 @@ $translationNamespaces = ['common', 'asset-management'];
                 ? 'asset-management.assign.search_placeholder_analyst'
                 : 'asset-management.assign.search_placeholder');
             document.getElementById('userSearchResults').innerHTML =
-                `<div class="empty-state" style="padding: 20px;">${window.t('asset-management.assign.type_to_search')}</div>`;
+                `<div class="empty-state" style="padding: var(--space-5, 20px);">${window.t('asset-management.assign.type_to_search')}</div>`;
             if (input.value) { searchUsersForAssign(); }
         }
 
@@ -5387,7 +5387,7 @@ $translationNamespaces = ['common', 'asset-management'];
             const search = document.getElementById('userSearchInput').value;
 
             if (search.length < 2) {
-                document.getElementById('userSearchResults').innerHTML = `<div class="empty-state" style="padding: 20px;">${window.t('asset-management.assign.min_chars')}</div>`;
+                document.getElementById('userSearchResults').innerHTML = `<div class="empty-state" style="padding: var(--space-5, 20px);">${window.t('asset-management.assign.min_chars')}</div>`;
                 return;
             }
 
@@ -5412,7 +5412,7 @@ $translationNamespaces = ['common', 'asset-management'];
                         </div>
                     `).join('');
                 } else {
-                    container.innerHTML = `<div class="empty-state" style="padding: 20px;">${window.t(analystMode ? 'asset-management.assign.no_analysts' : 'asset-management.assign.no_users')}</div>`;
+                    container.innerHTML = `<div class="empty-state" style="padding: var(--space-5, 20px);">${window.t(analystMode ? 'asset-management.assign.no_analysts' : 'asset-management.assign.no_users')}</div>`;
                 }
             } catch (error) {
                 console.error('Error searching for an asset holder:', error);
@@ -5586,11 +5586,11 @@ $translationNamespaces = ['common', 'asset-management'];
                     renderHistory(data.history);
                 } else {
                     document.getElementById('historyModalBody').innerHTML =
-                        `<div class="empty-state" style="padding: 20px;">${window.t('asset-management.history.load_error', { error: escapeHtml(data.error) })}</div>`;
+                        `<div class="empty-state" style="padding: var(--space-5, 20px);">${window.t('asset-management.history.load_error', { error: escapeHtml(data.error) })}</div>`;
                 }
             } catch (error) {
                 document.getElementById('historyModalBody').innerHTML =
-                    `<div class="empty-state" style="padding: 20px;">${window.t('asset-management.history.load_failed')}</div>`;
+                    `<div class="empty-state" style="padding: var(--space-5, 20px);">${window.t('asset-management.history.load_failed')}</div>`;
             }
         }
 
@@ -5598,7 +5598,7 @@ $translationNamespaces = ['common', 'asset-management'];
             const container = document.getElementById('historyModalBody');
 
             if (history.length === 0) {
-                container.innerHTML = `<div class="empty-state" style="padding: 20px;">${window.t('asset-management.history.no_history')}</div>`;
+                container.innerHTML = `<div class="empty-state" style="padding: var(--space-5, 20px);">${window.t('asset-management.history.no_history')}</div>`;
                 return;
             }
 
@@ -5707,18 +5707,18 @@ $translationNamespaces = ['common', 'asset-management'];
                     renderCheckoutLog(data.log);
                 } else {
                     document.getElementById('checkoutLogBody').innerHTML =
-                        `<div class="empty-state" style="padding: 20px;">${window.t('asset-management.custody.load_error', { error: escapeHtml(data.error) })}</div>`;
+                        `<div class="empty-state" style="padding: var(--space-5, 20px);">${window.t('asset-management.custody.load_error', { error: escapeHtml(data.error) })}</div>`;
                 }
             } catch (error) {
                 document.getElementById('checkoutLogBody').innerHTML =
-                    `<div class="empty-state" style="padding: 20px;">${window.t('asset-management.custody.load_failed')}</div>`;
+                    `<div class="empty-state" style="padding: var(--space-5, 20px);">${window.t('asset-management.custody.load_failed')}</div>`;
             }
         }
 
         function renderCheckoutLog(log) {
             const container = document.getElementById('checkoutLogBody');
             if (!log || log.length === 0) {
-                container.innerHTML = `<div class="empty-state" style="padding: 20px;">${window.t('asset-management.custody.no_events')}</div>`;
+                container.innerHTML = `<div class="empty-state" style="padding: var(--space-5, 20px);">${window.t('asset-management.custody.no_events')}</div>`;
                 return;
             }
             let html = `<table class="history-table">

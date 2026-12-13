@@ -40,16 +40,16 @@ $translationNamespaces = ['common', 'asset-management'];
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 16px 24px;
+            padding: var(--space-4, 16px) var(--space-6, 24px);
             background: var(--surface, #fff);
             border-bottom: 1px solid var(--border, #e0e0e0);
-            gap: 12px;
+            gap: var(--space-3, 12px);
         }
 
         .library-toolbar-left {
             display: flex;
             align-items: center;
-            gap: 16px;
+            gap: var(--space-4, 16px);
         }
 
         .library-toolbar-left a {
@@ -58,7 +58,7 @@ $translationNamespaces = ['common', 'asset-management'];
             font-size: var(--font-size-md, 13px);
             display: inline-flex;
             align-items: center;
-            gap: 4px;
+            gap: var(--space-1, 4px);
         }
 
         .library-toolbar-left a:hover {
@@ -83,9 +83,9 @@ $translationNamespaces = ['common', 'asset-management'];
         }
 
         .search-input {
-            padding: 8px 12px;
+            padding: var(--space-2, 8px) var(--space-3, 12px);
             border: 1px solid var(--border, #ddd);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-md, 13px);
             width: 240px;
         }
@@ -97,9 +97,9 @@ $translationNamespaces = ['common', 'asset-management'];
         }
 
         .btn {
-            padding: 8px 16px;
+            padding: var(--space-2, 8px) var(--space-4, 16px);
             border: 1px solid var(--border, #ddd);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             background: var(--surface, #fff);
             color: var(--text, #333);
             font-size: var(--font-size-md, 13px);
@@ -126,7 +126,7 @@ $translationNamespaces = ['common', 'asset-management'];
 
         /* Widget table */
         .library-container {
-            padding: 24px;
+            padding: var(--space-6, 24px);
         }
 
         .widget-table {
@@ -134,13 +134,13 @@ $translationNamespaces = ['common', 'asset-management'];
             border-collapse: collapse;
             background: var(--surface, #fff);
             border: 1px solid var(--border, #e0e0e0);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             overflow: hidden;
         }
 
         .widget-table th {
             text-align: left;
-            padding: 12px 16px;
+            padding: var(--space-3, 12px) var(--space-4, 16px);
             font-size: var(--font-size-sm, 12px);
             font-weight: 600;
             color: var(--text-muted, #666);
@@ -151,7 +151,7 @@ $translationNamespaces = ['common', 'asset-management'];
         }
 
         .widget-table td {
-            padding: 12px 16px;
+            padding: var(--space-3, 12px) var(--space-4, 16px);
             font-size: var(--font-size-md, 13px);
             color: var(--text, #333);
             border-bottom: 1px solid var(--surface-hover, #f0f0f0);
@@ -179,7 +179,7 @@ $translationNamespaces = ['common', 'asset-management'];
         .type-badge {
             display: inline-block;
             padding: 2px 10px;
-            border-radius: 10px;
+            border-radius: var(--radius-xl, 10px);
             font-size: var(--font-size-xs, 11px);
             font-weight: 500;
             background: var(--surface-hover, #f0f0f0);
@@ -191,7 +191,7 @@ $translationNamespaces = ['common', 'asset-management'];
         }
 
         .actions-cell .btn {
-            margin-right: 4px;
+            margin-right: var(--space-1, 4px);
         }
 
         /* Edit form panel */
@@ -199,9 +199,9 @@ $translationNamespaces = ['common', 'asset-management'];
             display: none;
             background: var(--surface-3, #f8f9fa);
             border: 1px solid var(--border, #e0e0e0);
-            border-radius: 8px;
-            padding: 20px 24px;
-            margin-bottom: 20px;
+            border-radius: var(--radius-lg, 8px);
+            padding: var(--space-5, 20px) var(--space-6, 24px);
+            margin-bottom: var(--space-5, 20px);
         }
 
         .edit-panel.active {
@@ -209,7 +209,7 @@ $translationNamespaces = ['common', 'asset-management'];
         }
 
         .edit-panel h3 {
-            margin: 0 0 16px 0;
+            margin: 0 0 var(--space-4, 16px) 0;
             font-size: var(--font-size-xl, 16px);
             color: var(--text, #333);
         }
@@ -223,7 +223,7 @@ $translationNamespaces = ['common', 'asset-management'];
         .edit-form .form-group {
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: var(--space-1, 4px);
         }
 
         .edit-form .form-group.full-width {
@@ -239,9 +239,9 @@ $translationNamespaces = ['common', 'asset-management'];
         .edit-form input,
         .edit-form select,
         .edit-form textarea {
-            padding: 8px 10px;
+            padding: var(--space-2, 8px) 10px;
             border: 1px solid var(--border, #ddd);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-md, 13px);
             font-family: inherit;
         }
@@ -262,8 +262,8 @@ $translationNamespaces = ['common', 'asset-management'];
         .edit-form .checkbox-group {
             flex-direction: row;
             align-items: center;
-            gap: 8px;
-            padding-top: 20px;
+            gap: var(--space-2, 8px);
+            padding-top: var(--space-5, 20px);
         }
 
         .edit-form .checkbox-group input[type="checkbox"] {
@@ -273,9 +273,9 @@ $translationNamespaces = ['common', 'asset-management'];
 
         .edit-panel-actions {
             display: flex;
-            gap: 8px;
-            margin-top: 16px;
-            padding-top: 16px;
+            gap: var(--space-2, 8px);
+            margin-top: var(--space-4, 16px);
+            padding-top: var(--space-4, 16px);
             border-top: 1px solid var(--border, #e0e0e0);
         }
 

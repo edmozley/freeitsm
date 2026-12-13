@@ -26,24 +26,24 @@ $activeNav    = 'services_i_own';
 $translationNamespaces = ['common', 'self-service', 'access'];
 $needsAccessReview = true;   // the Reviews section (footer.php loads assets/js/access-review-item.js)
 $pageStyles = <<<'CSS'
-.so-wrap { width: 100%; box-sizing: border-box; padding: 24px 28px 48px; }
-.so-wrap h1 { font-size: var(--font-size-4xl, 24px); font-weight: 600; margin: 0 0 4px; color: var(--text, #333); }
-.so-sub { color: var(--text-muted, #666); font-size: var(--font-size-lg, 14px); margin: 0 0 20px; line-height: 1.55; }
-.so-svc { background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: 10px; padding: 16px 18px; margin: 0 0 16px; }
+.so-wrap { width: 100%; box-sizing: border-box; padding: var(--space-6, 24px) 28px 48px; }
+.so-wrap h1 { font-size: var(--font-size-4xl, 24px); font-weight: 600; margin: 0 0 var(--space-1, 4px); color: var(--text, #333); }
+.so-sub { color: var(--text-muted, #666); font-size: var(--font-size-lg, 14px); margin: 0 0 var(--space-5, 20px); line-height: 1.55; }
+.so-svc { background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-xl, 10px); padding: var(--space-4, 16px) 18px; margin: 0 0 var(--space-4, 16px); }
 .so-svc h2 { margin: 0 0 2px; font-size: var(--font-size-xl, 16px); color: var(--text, #333); }
-.so-svc h3 { margin: 16px 0 6px; font-size: var(--font-size-md, 13px); text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted, #666); }
+.so-svc h3 { margin: var(--space-4, 16px) 0 6px; font-size: var(--font-size-md, 13px); text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted, #666); }
 .so-dim { color: var(--text-muted, #666); font-size: var(--font-size-md, 13px); line-height: 1.5; }
-.so-row { display: flex; gap: 10px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--border-soft, #f1f1f1); font-size: var(--font-size-md, 13px); color: var(--text, #333); }
+.so-row { display: flex; gap: 10px; align-items: center; padding: var(--space-2, 8px) 0; border-bottom: 1px solid var(--border-soft, #f1f1f1); font-size: var(--font-size-md, 13px); color: var(--text, #333); }
 .so-row:last-child { border-bottom: none; }
 .so-row .so-who { flex: 1; min-width: 0; }
-.so-pill { display: inline-block; font-size: var(--font-size-sm, 12px); padding: 1px 8px; border-radius: 10px; background: var(--warning-bg, #fff7e6); color: var(--warning-text, #92400e); margin-left: 6px; }
-.so-add { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 10px; position: relative; }
-.so-reason { padding: 7px 10px; border: 1px solid var(--border, #d6dde3); border-radius: 6px; font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); min-width: 240px; }
-.so-add input { padding: 7px 10px; border: 1px solid var(--border, #d6dde3); border-radius: 6px; font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); min-width: 220px; }
-.so-hits { position: absolute; top: 100%; left: 0; z-index: 5; background: var(--surface, #fff); border: 1px solid var(--border, #d6dde3); border-radius: 6px; min-width: 280px; max-height: 240px; overflow-y: auto; box-shadow: 0 6px 18px var(--shadow, rgba(0,0,0,.12)); }
-.so-hits button { display: block; width: 100%; text-align: left; background: none; border: none; padding: 8px 10px; cursor: pointer; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
+.so-pill { display: inline-block; font-size: var(--font-size-sm, 12px); padding: 1px var(--space-2, 8px); border-radius: var(--radius-xl, 10px); background: var(--warning-bg, #fff7e6); color: var(--warning-text, #92400e); margin-left: 6px; }
+.so-add { display: flex; gap: var(--space-2, 8px); flex-wrap: wrap; align-items: center; margin-top: 10px; position: relative; }
+.so-reason { padding: 7px 10px; border: 1px solid var(--border, #d6dde3); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); min-width: 240px; }
+.so-add input { padding: 7px 10px; border: 1px solid var(--border, #d6dde3); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); min-width: 220px; }
+.so-hits { position: absolute; top: 100%; left: 0; z-index: 5; background: var(--surface, #fff); border: 1px solid var(--border, #d6dde3); border-radius: var(--radius-md, 6px); min-width: 280px; max-height: 240px; overflow-y: auto; box-shadow: 0 6px 18px var(--shadow, rgba(0,0,0,.12)); }
+.so-hits button { display: block; width: 100%; text-align: left; background: none; border: none; padding: var(--space-2, 8px) 10px; cursor: pointer; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
 .so-hits button:hover { background: var(--surface-3, #f4f6f8); }
-.so-empty { background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: 8px; padding: 22px; color: var(--text-muted, #666); font-size: var(--font-size-lg, 14px); }
+.so-empty { background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-lg, 8px); padding: 22px; color: var(--text-muted, #666); font-size: var(--font-size-lg, 14px); }
 CSS;
 require_once __DIR__ . '/includes/header.php';
 ?>
@@ -123,7 +123,7 @@ soBox.addEventListener('input', e => {
         const d = await (await fetch(soApi + '?view=people&service=' + encodeURIComponent(inp.dataset.find) + '&q=' + encodeURIComponent(q), { credentials: 'same-origin' })).json();
         const people = (d && d.people) || [];
         hits.innerHTML = people.length ? people.map(p => '<button type="button" data-add="' + Number(p.id) + '" data-name="' + soEsc(p.name) + '">' + soEsc(p.name) + ' <span class="so-dim">' + soEsc(p.email || '') + '</span></button>').join('')
-            : '<div class="so-dim" style="padding:8px 10px;">' + soEsc(ST('no_match')) + '</div>';
+            : '<div class="so-dim" style="padding:var(--space-2, 8px) 10px;">' + soEsc(ST('no_match')) + '</div>';
         hits.hidden = false;
     }, 250);
 });

@@ -183,7 +183,7 @@ $translationNamespaces = ['common', 'lms'];
     <div class="modal" id="createModal">
         <div class="modal-content" style="max-width: 520px;">
             <div class="modal-header"><?php echo htmlspecialchars(t('lms.create_modal.title')); ?></div>
-            <form id="createForm" style="padding: 20px 24px;">
+            <form id="createForm" style="padding: var(--space-5, 20px) var(--space-6, 24px);">
                 <!-- A course you write, or a POLICY: a Knowledge article people accept (Policies-Design). -->
                 <div class="form-group">
                     <label for="newCourseKind"><?php echo htmlspecialchars(t('lms.create_modal.field_kind')); ?></label>
@@ -222,7 +222,7 @@ $translationNamespaces = ['common', 'lms'];
     <div class="modal" id="uploadModal">
         <div class="modal-content" style="max-width: 500px;">
             <div class="modal-header"><?php echo htmlspecialchars(t('lms.upload_modal.title')); ?></div>
-            <form id="uploadForm" enctype="multipart/form-data" style="padding: 20px 24px;">
+            <form id="uploadForm" enctype="multipart/form-data" style="padding: var(--space-5, 20px) var(--space-6, 24px);">
                 <div class="form-group">
                     <label><?php echo htmlspecialchars(t('lms.upload_modal.field_title')); ?></label>
                     <input type="text" id="courseTitle" required>
@@ -237,8 +237,8 @@ $translationNamespaces = ['common', 'lms'];
                     <small style="color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('lms.upload_modal.package_hint')); ?></small>
                     <small style="display:block; margin-top:6px; color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('lms.upload_modal.trust_hint')); ?></small>
                 </div>
-                <div id="uploadProgress" style="display:none; margin-bottom: 12px;">
-                    <div style="background: var(--border, #e0e0e0); border-radius: 4px; overflow: hidden;">
+                <div id="uploadProgress" style="display:none; margin-bottom: var(--space-3, 12px);">
+                    <div style="background: var(--border, #e0e0e0); border-radius: var(--radius-sm, 4px); overflow: hidden;">
                         <div id="uploadBar" style="height: 6px; background: var(--lms-accent, #2563eb); width: 0%; transition: width 0.3s;"></div>
                     </div>
                     <small id="uploadStatus" style="color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('lms.upload_modal.uploading')); ?></small>
@@ -255,7 +255,7 @@ $translationNamespaces = ['common', 'lms'];
     <div class="modal" id="groupModal">
         <div class="modal-content" style="max-width: 600px;">
             <div class="modal-header" id="groupModalTitle"><?php echo htmlspecialchars(t('lms.group_modal.title_new')); ?></div>
-            <form id="groupForm" style="padding: 20px 24px;">
+            <form id="groupForm" style="padding: var(--space-5, 20px) var(--space-6, 24px);">
                 <input type="hidden" id="groupId">
                 <div class="form-group">
                     <label><?php echo htmlspecialchars(t('lms.group_modal.field_name')); ?></label>
@@ -267,7 +267,7 @@ $translationNamespaces = ['common', 'lms'];
                 </div>
                 <div class="form-group">
                     <label><?php echo htmlspecialchars(t('lms.group_modal.field_members')); ?></label>
-                    <div id="membersList" style="max-height: 200px; overflow-y: auto; border: 1px solid var(--border, #ddd); border-radius: 4px; padding: 8px;"></div>
+                    <div id="membersList" style="max-height: 200px; overflow-y: auto; border: 1px solid var(--border, #ddd); border-radius: var(--radius-sm, 4px); padding: var(--space-2, 8px);"></div>
                 </div>
                 <div class="modal-actions">
                     <button type="button" class="btn btn-secondary" onclick="LMS.closeModal('groupModal')"><?php echo htmlspecialchars(t('lms.group_modal.cancel')); ?></button>
@@ -281,7 +281,7 @@ $translationNamespaces = ['common', 'lms'];
     <div class="modal" id="assignModal">
         <div class="modal-content" style="max-width: 500px;">
             <div class="modal-header" id="assignModalTitle"><?php echo htmlspecialchars(t('lms.assign_modal.title')); ?></div>
-            <form id="assignForm" style="padding: 20px 24px;">
+            <form id="assignForm" style="padding: var(--space-5, 20px) var(--space-6, 24px);">
                 <div class="form-group">
                     <label><?php echo htmlspecialchars(t('lms.assign_modal.field_course')); ?></label>
                     <select id="assignCourse" required></select>
@@ -329,7 +329,7 @@ $translationNamespaces = ['common', 'lms'];
                 <span id="learnerDataTitle"><?php echo htmlspecialchars(t('lms.learner_modal.title')); ?></span>
                 <button style="background:none;border:none;font-size:var(--font-size-4xl, 24px);cursor:pointer;color:var(--text-faint, #999);" onclick="LMS.closeModal('learnerDataModal')">&times;</button>
             </div>
-            <div id="learnerDataBody" style="padding: 20px 24px; overflow-y: auto; flex: 1;"></div>
+            <div id="learnerDataBody" style="padding: var(--space-5, 20px) var(--space-6, 24px); overflow-y: auto; flex: 1;"></div>
         </div>
     </div>
 

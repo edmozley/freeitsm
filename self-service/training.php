@@ -24,20 +24,20 @@ $pageStyles = <<<'CSS'
    is a sensible measure for PROSE but wrong for a card grid: on a wide screen it
    left two cards per row with a band of empty page either side while the grid
    was perfectly willing to fit four. */
-.tr-wrap { width: 100%; box-sizing: border-box; margin: 0; padding: 24px 28px 48px; }
-.tr-wrap h1 { font-size: var(--font-size-4xl, 24px); font-weight: 600; margin: 0 0 4px; color: var(--text, #333); }
+.tr-wrap { width: 100%; box-sizing: border-box; margin: 0; padding: var(--space-6, 24px) 28px 48px; }
+.tr-wrap h1 { font-size: var(--font-size-4xl, 24px); font-weight: 600; margin: 0 0 var(--space-1, 4px); color: var(--text, #333); }
 .tr-sub { color: var(--text-muted, #666); font-size: var(--font-size-lg, 14px); margin: 0 0 22px; }
 
 .tr-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-    gap: 16px;
+    gap: var(--space-4, 16px);
 }
 
 .tr-card {
     background: var(--surface, #fff);
     border: 1px solid var(--border, #e5e7eb);
-    border-radius: 8px;
+    border-radius: var(--radius-lg, 8px);
     padding: 18px;
     /* A column, so the status row and the button can be pinned to the foot with
        margin-top:auto. Descriptions are real sentences of different lengths, and
@@ -52,12 +52,12 @@ $pageStyles = <<<'CSS'
 
 .tr-foot { margin-top: auto; }
 
-.tr-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+.tr-meta { display: flex; align-items: center; gap: var(--space-2, 8px); flex-wrap: wrap; margin-bottom: 10px; }
 
 .tr-badge {
     display: inline-block;
     padding: 3px 9px;
-    border-radius: 999px;
+    border-radius: var(--radius-pill, 999px);
     font-size: var(--font-size-sm, 12px);
     font-weight: 600;
     border: 1px solid transparent;
@@ -74,7 +74,7 @@ $pageStyles = <<<'CSS'
    position in the lesson list is the honest reading, so it is the one shown. */
 .tr-bar { height: 6px; border-radius: 3px; background: var(--surface-3, #eef0f3); overflow: hidden; margin-bottom: 6px; }
 .tr-bar-fill { height: 100%; background: var(--ss-accent, var(--accent, #0078d4)); }
-.tr-step { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin-bottom: 12px; display: block; }
+.tr-step { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin-bottom: var(--space-3, 12px); display: block; }
 
 .tr-btn {
     display: inline-block;
@@ -82,7 +82,7 @@ $pageStyles = <<<'CSS'
     box-sizing: border-box;
     text-align: center;
     padding: 9px 14px;
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     font-size: var(--font-size-lg, 14px);
     font-weight: 600;
     text-decoration: none;
@@ -94,14 +94,14 @@ $pageStyles = <<<'CSS'
 .tr-empty {
     background: var(--surface, #fff);
     border: 1px solid var(--border, #e5e7eb);
-    border-radius: 8px;
-    padding: 40px 20px;
+    border-radius: var(--radius-lg, 8px);
+    padding: 40px var(--space-5, 20px);
     text-align: center;
     color: var(--text-muted, #666);
 }
 
 @media (max-width: 640px) {
-    .tr-wrap { padding: 16px 14px 32px; }
+    .tr-wrap { padding: var(--space-4, 16px) 14px var(--space-8, 32px); }
     .tr-grid { grid-template-columns: 1fr; }
 }
 CSS;

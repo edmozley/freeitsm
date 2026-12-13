@@ -81,7 +81,7 @@ require_once $path_prefix . 'includes/waffle-menu.php';
 .wiki-container.sidebar-hover .wiki-sidebar:hover {
     width: 280px;
     min-width: 280px;
-    padding: 12px 0;
+    padding: var(--space-3, 12px) 0;
     overflow-y: auto;
 }
 .wiki-container.sidebar-hover .wiki-sidebar > * {

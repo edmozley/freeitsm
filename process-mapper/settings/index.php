@@ -75,13 +75,13 @@ $shapes = include '../includes/shapes.php';
 
         /* Modal content override for settings modals — matches tickets. */
         .modal-content {
-            padding: 20px;
+            padding: var(--space-5, 20px);
             max-width: 500px;
         }
         .modal-header {
             font-size: var(--font-size-3xl, 20px);
             font-weight: 600;
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
             color: var(--text, #333);
             padding: 0;
             border-bottom: none;
@@ -91,17 +91,17 @@ $shapes = include '../includes/shapes.php';
         .pms-shape-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 8px;
+            gap: var(--space-2, 8px);
         }
         .pms-shape-opt {
             display: flex;
             flex-direction: column;
             align-items: center;
             gap: 6px;
-            padding: 10px 4px 7px;
+            padding: 10px var(--space-1, 4px) 7px;
             background: var(--surface-2, #fafafa);
             border: 2px solid var(--border-soft, #eee);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             cursor: pointer;
         }
         .pms-shape-opt:hover { border-color: #c7d2fe; }
@@ -125,7 +125,7 @@ $shapes = include '../includes/shapes.php';
             background: var(--accent-soft, #eef2ff);
             color: var(--accent-hover, #4338ca);
             padding: 2px 6px;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             margin-left: 6px;
             vertical-align: 1px;
         }
@@ -169,7 +169,7 @@ $shapes = include '../includes/shapes.php';
                 <h2><?php echo htmlspecialchars(t('process-mapper.settings.title')); ?></h2>
                 <button class="add-btn" onclick="PMS.openAdd()"><?php echo htmlspecialchars(t('common.add')); ?></button>
             </div>
-            <p style="margin-bottom: 20px; color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('process-mapper.settings.intro')); ?></p>
+            <p style="margin-bottom: var(--space-5, 20px); color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('process-mapper.settings.intro')); ?></p>
 
             <table>
                 <thead>
@@ -196,22 +196,22 @@ $shapes = include '../includes/shapes.php';
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('process-mapper.left_panel.title')); ?></h2>
             </div>
-            <p style="margin-bottom: 20px; color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('process-mapper.left_panel.intro')); ?></p>
+            <p style="margin-bottom: var(--space-5, 20px); color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('process-mapper.left_panel.intro')); ?></p>
 
             <form id="pmsLeftPanelForm" autocomplete="off" onsubmit="event.preventDefault();">
                 <div class="form-group">
                     <label style="display: block; margin-bottom: 10px; font-weight: 500; color: var(--text, #333);"><?php echo htmlspecialchars(t('process-mapper.left_panel.mode_label')); ?></label>
-                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: 6px; margin-bottom: 8px; cursor: pointer;">
+                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); margin-bottom: var(--space-2, 8px); cursor: pointer;">
                         <input type="radio" name="pmsSidebarMode" value="always" onchange="PMS.saveSidebarMode(this.value)">
                         <strong><?php echo htmlspecialchars(t('process-mapper.left_panel.mode_always')); ?></strong>
-                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-faint, #777); margin-top: 4px; margin-left: 22px;">
+                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-faint, #777); margin-top: var(--space-1, 4px); margin-left: 22px;">
                             <?php echo htmlspecialchars(t('process-mapper.left_panel.mode_always_hint')); ?>
                         </span>
                     </label>
-                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: 6px; cursor: pointer;">
+                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); cursor: pointer;">
                         <input type="radio" name="pmsSidebarMode" value="hover" onchange="PMS.saveSidebarMode(this.value)">
                         <strong><?php echo htmlspecialchars(t('process-mapper.left_panel.mode_hover')); ?></strong>
-                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-faint, #777); margin-top: 4px; margin-left: 22px;">
+                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-faint, #777); margin-top: var(--space-1, 4px); margin-left: 22px;">
                             <?php echo htmlspecialchars(t('process-mapper.left_panel.mode_hover_hint')); ?>
                         </span>
                     </label>
@@ -321,7 +321,7 @@ $shapes = include '../includes/shapes.php';
                 const upDisabled   = i === 0 ? 'disabled' : '';
                 const downDisabled = i === types.length - 1 ? 'disabled' : '';
                 const deleteDisabled = row.is_builtin ? 'disabled' : '';
-                const swatch = `<span style="display:inline-block; width:20px; height:20px; border-radius:4px; background:${esc(row.color)}; vertical-align:middle; border:1px solid var(--border, #ddd); margin-right:6px;"></span><code style="font-size:var(--font-size-sm, 12px);">${esc(row.color)}</code>`;
+                const swatch = `<span style="display:inline-block; width:20px; height:20px; border-radius:var(--radius-sm, 4px); background:${esc(row.color)}; vertical-align:middle; border:1px solid var(--border, #ddd); margin-right:6px;"></span><code style="font-size:var(--font-size-sm, 12px);">${esc(row.color)}</code>`;
                 return `<tr>
                     <td><span class="pm-shape-preview" data-shape="${esc(row.shape)}" style="background:${esc(row.color)}"></span></td>
                     <td><strong>${esc(row.name)}</strong>${builtin}</td>

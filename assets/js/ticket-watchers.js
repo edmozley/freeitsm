@@ -81,7 +81,7 @@
         panel.setAttribute('role', 'dialog');
         panel.setAttribute('aria-label', T('title'));
         panel.style.cssText = 'position:fixed;z-index:3400;width:300px;max-width:calc(100vw - 24px);background:var(--surface,#fff);color:var(--text,#1e293b);'
-            + 'border:1px solid var(--border,#cbd5e1);border-radius:8px;box-shadow:0 10px 25px rgba(0,0,0,.18);padding:12px;font-size:var(--font-size-md, 13px);';
+            + 'border:1px solid var(--border,#cbd5e1);border-radius:var(--radius-lg, 8px);box-shadow:0 10px 25px rgba(0,0,0,.18);padding:var(--space-3, 12px);font-size:var(--font-size-md, 13px);';
         document.body.appendChild(panel);
         drawPanel(panel);
         const r = btn.getBoundingClientRect();
@@ -97,8 +97,8 @@
             const by = w.added_by && w.added_by !== w.analyst_id && w.added_by_name ? ' <span style="color:var(--text-muted,#64748b);font-size:var(--font-size-xs, 11px);">' + esc(T('added_by', { name: w.added_by_name })) + '</span>' : '';
             const rm = (mine || state.canAdd)
                 ? '<button type="button" class="btn-link-small" data-unwatch="' + w.analyst_id + '" style="margin-left:auto;">' + esc(mine ? T('stop') : T('remove')) + '</button>' : '';
-            return '<div style="display:flex;align-items:center;gap:6px;padding:4px 0;"><span>' + esc(w.name) + (mine ? ' (' + esc(T('you')) + ')' : '') + '</span>' + by + rm + '</div>';
-        }).join('') || '<div style="color:var(--text-muted,#64748b);padding:4px 0;">' + esc(T('none')) + '</div>';
+            return '<div style="display:flex;align-items:center;gap:6px;padding:var(--space-1, 4px) 0;"><span>' + esc(w.name) + (mine ? ' (' + esc(T('you')) + ')' : '') + '</span>' + by + rm + '</div>';
+        }).join('') || '<div style="color:var(--text-muted,#64748b);padding:var(--space-1, 4px) 0;">' + esc(T('none')) + '</div>';
         const watchedIds = new Set(state.watchers.map(w => w.analyst_id));
         const options = (typeof analysts !== 'undefined' ? analysts : [])
             .filter(a => a.is_active !== false && !watchedIds.has(Number(a.id)))

@@ -52,38 +52,38 @@ requireModuleAccess('system');
         .ssp-container { height: calc(100vh - 48px); overflow-y: auto; }
         /* Page layout, title and subtitle: assets/css/system-page.css (.sys-page). */
 
-        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 6px; font-size: var(--font-size-md, 13px); font-weight: 600; border: none; cursor: pointer; transition: all .15s; }
+        .btn { display: inline-flex; align-items: center; gap: var(--space-2, 8px); padding: 10px var(--space-5, 20px); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); font-weight: 600; border: none; cursor: pointer; transition: all .15s; }
         .btn-primary { background: var(--sys-accent, #546e7a); color: var(--sys-on-accent, #fff); }
         .btn-primary:hover:not(:disabled) { background: #455a64; }
         .btn:disabled { opacity: .55; cursor: progress; }
 
-        .ssp-panel { background: var(--surface, #fff); border: 1px solid var(--border, #e0e0e0); border-radius: 8px; padding: 20px; margin-bottom: 18px; }
-        .ssp-panel h3 { margin: 0 0 4px 0; font-size: var(--font-size-md, 13px); text-transform: uppercase; letter-spacing: .5px; color: var(--text-dim, #888); }
-        .ssp-panel > p { margin: 0 0 16px; font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); line-height: 1.55; }
+        .ssp-panel { background: var(--surface, #fff); border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-lg, 8px); padding: var(--space-5, 20px); margin-bottom: 18px; }
+        .ssp-panel h3 { margin: 0 0 var(--space-1, 4px) 0; font-size: var(--font-size-md, 13px); text-transform: uppercase; letter-spacing: .5px; color: var(--text-dim, #888); }
+        .ssp-panel > p { margin: 0 0 var(--space-4, 16px); font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); line-height: 1.55; }
 
         .ssp-field { padding: 14px 0; border-top: 1px solid var(--border-soft, #f1f1f1); }
         .ssp-field:first-of-type { border-top: none; padding-top: 0; }
         .ssp-label { display: block; font-size: var(--font-size-lg, 14px); font-weight: 600; color: var(--text, #333); margin-bottom: 3px; }
         .ssp-desc  { font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); line-height: 1.5; margin-bottom: 9px; }
-        .ssp-input { width: 100%; max-width: 420px; padding: 8px 10px; border: 1px solid var(--border, #cfd8dc); border-radius: 6px; font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); box-sizing: border-box; }
+        .ssp-input { width: 100%; max-width: 420px; padding: var(--space-2, 8px) 10px; border: 1px solid var(--border, #cfd8dc); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); box-sizing: border-box; }
 
         /* A colour needs both a picker and a typed value: an admin handed a
            brand hex should not have to find it on a wheel. */
         .ssp-colour-row { display: flex; align-items: center; gap: 10px; }
-        .ssp-colour-row input[type=color] { width: 44px; height: 34px; padding: 2px; border: 1px solid var(--border, #cfd8dc); border-radius: 6px; background: var(--surface, #fff); cursor: pointer; }
+        .ssp-colour-row input[type=color] { width: 44px; height: 34px; padding: 2px; border: 1px solid var(--border, #cfd8dc); border-radius: var(--radius-md, 6px); background: var(--surface, #fff); cursor: pointer; }
         .ssp-colour-row input[type=text] { width: 120px; font-family: Consolas, monospace; }
-        .ssp-clear { background: none; border: none; color: var(--accent); cursor: pointer; font-size: var(--font-size-md, 13px); padding: 4px; }
+        .ssp-clear { background: none; border: none; color: var(--accent); cursor: pointer; font-size: var(--font-size-md, 13px); padding: var(--space-1, 4px); }
 
         .ssp-toggle { display: flex; align-items: flex-start; gap: 10px; }
         .ssp-toggle input { margin-top: 3px; }
         .ssp-groups { margin-top: 14px; }
         .ssp-groups[hidden] { display: none; }
         .ssp-group-list { display: flex; flex-direction: column; gap: 6px; max-height: 240px; overflow-y: auto; max-width: 420px;
-            border: 1px solid var(--border, #cfd8dc); border-radius: 6px; padding: 10px 12px; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
+            border: 1px solid var(--border, #cfd8dc); border-radius: var(--radius-md, 6px); padding: 10px var(--space-3, 12px); font-size: var(--font-size-md, 13px); color: var(--text, #333); }
 
         .ssp-patterns { display: flex; flex-wrap: wrap; gap: 10px; }
         .ssp-pattern {
-            width: 92px; height: 62px; border-radius: 8px; cursor: pointer;
+            width: 92px; height: 62px; border-radius: var(--radius-lg, 8px); cursor: pointer;
             border: 2px solid var(--border, #ddd); position: relative; overflow: hidden;
             background: var(--surface-2, #f7f7f7);
         }
@@ -93,21 +93,21 @@ requireModuleAccess('system');
 
         /* The preview is the point of the screen: an admin choosing a colour is
            choosing what a customer sees, and they cannot see it from here. */
-        .ssp-preview { border: 1px solid var(--border, #e0e0e0); border-radius: 8px; overflow: hidden; max-width: 560px; }
+        .ssp-preview { border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-lg, 8px); overflow: hidden; max-width: 560px; }
         .ssp-preview-bar { height: 46px; display: flex; align-items: center; padding: 0 14px; gap: 10px; background: var(--accent, #546e7a); color: #fff; font-weight: 600; font-size: var(--font-size-md, 13px); }
         .ssp-preview-logo { height: 22px; max-width: 120px; object-fit: contain; }
         .ssp-preview-body { padding: 14px; min-height: 96px; }
         .ssp-preview-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-sm, 12px); background: var(--surface, #fff); }
-        .ssp-preview-table th { background: var(--surface-2, #eceff1); text-align: left; padding: 6px 8px; color: var(--text, #333); }
-        .ssp-preview-table td { padding: 6px 8px; border-top: 1px solid var(--border-soft, #eee); color: var(--text-muted, #666); }
-        .ssp-saved { font-size: var(--font-size-md, 13px); color: var(--success-text, #166534); margin-left: 12px; }
-        .ssp-logo-row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .ssp-preview-table th { background: var(--surface-2, #eceff1); text-align: left; padding: 6px var(--space-2, 8px); color: var(--text, #333); }
+        .ssp-preview-table td { padding: 6px var(--space-2, 8px); border-top: 1px solid var(--border-soft, #eee); color: var(--text-muted, #666); }
+        .ssp-saved { font-size: var(--font-size-md, 13px); color: var(--success-text, #166534); margin-left: var(--space-3, 12px); }
+        .ssp-logo-row { display: flex; align-items: center; gap: var(--space-3, 12px); flex-wrap: wrap; }
         /* Bounded both ways: a tall logo would otherwise push the rest of the
            form down the page, and a wide one would stretch the row. */
         .ssp-logo-preview {
             max-height: 40px; max-width: 180px;
-            border: 1px solid var(--border, #e0e0e0); border-radius: 4px;
-            padding: 4px; background: var(--surface, #fff);
+            border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-sm, 4px);
+            padding: var(--space-1, 4px); background: var(--surface, #fff);
         }
         .ssp-logo-hint { margin-top: 6px; }
         /* .btn is display:inline-flex, which beats the [hidden] attribute, so

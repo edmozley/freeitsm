@@ -229,7 +229,7 @@ $translationNamespaces = ['common', 'change-management'];
                                 <div class="form-group">
                                     <label class="form-label"><?php echo htmlspecialchars(t('change-management.editor.cab_members')); ?></label>
                                     <div class="cab-member-picker">
-                                        <div style="display: flex; gap: 8px;">
+                                        <div style="display: flex; gap: var(--space-2, 8px);">
                                             <select class="form-input" id="cabMemberSelect" style="flex: 1;">
                                                 <option value=""><?php echo htmlspecialchars(t('change-management.editor.select_analyst')); ?></option>
                                             </select>
@@ -530,7 +530,7 @@ $translationNamespaces = ['common', 'change-management'];
                 </div>
                 <div class="form-group">
                     <label class="form-label"><?php echo htmlspecialchars(t('change-management.share_modal.include')); ?></label>
-                    <div style="display: flex; gap: 20px; margin-top: 8px;">
+                    <div style="display: flex; gap: var(--space-5, 20px); margin-top: var(--space-2, 8px);">
                         <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
                             <input type="checkbox" id="shareIncludeLink" checked> <?php echo htmlspecialchars(t('change-management.share_modal.include_link')); ?>
                         </label>

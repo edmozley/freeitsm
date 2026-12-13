@@ -42,31 +42,31 @@ $translationNamespaces = ['common', 'system'];
 
         /* Two columns: the form on the left, the result on the right. Wraps to
            a single column when there isn't room. */
-        .rt-grid { display: flex; gap: 24px; align-items: flex-start; flex-wrap: wrap; }
+        .rt-grid { display: flex; gap: var(--space-6, 24px); align-items: flex-start; flex-wrap: wrap; }
         .rt-col-form   { flex: 0 0 400px; max-width: 100%; }
         .rt-col-result { flex: 1 1 360px; min-width: 0; }
 
-        .settings-card { background: var(--surface, #fff); color: var(--text, #333); border-radius: 8px; padding: 24px; box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.08)); }
+        .settings-card { background: var(--surface, #fff); color: var(--text, #333); border-radius: var(--radius-lg, 8px); padding: var(--space-6, 24px); box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.08)); }
 
-        .form-field { margin-bottom: 16px; }
-        .form-field label { display: block; font-size: var(--font-size-md, 13px); font-weight: 600; color: #444; margin-bottom: 4px; }
+        .form-field { margin-bottom: var(--space-4, 16px); }
+        .form-field label { display: block; font-size: var(--font-size-md, 13px); font-weight: 600; color: #444; margin-bottom: var(--space-1, 4px); }
         .form-field .hint { font-size: var(--font-size-sm, 12px); color: var(--text-faint, #999); font-weight: 400; margin-bottom: 6px; }
         .form-field input[type=text], .form-field select { width: 100%; padding: 9px 11px; border: 1px solid var(--border, #ddd); border-radius: 5px; font-size: var(--font-size-md, 13px); font-family: inherit; box-sizing: border-box; background: var(--surface, #fff); color: var(--text, #333); }
         .form-field input:focus, .form-field select:focus { outline: none; border-color: var(--sys-accent, #546e7a); }
 
-        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 6px; font-size: var(--font-size-md, 13px); font-weight: 600; border: none; cursor: pointer; transition: all 0.15s; }
+        .btn { display: inline-flex; align-items: center; gap: var(--space-2, 8px); padding: 10px var(--space-5, 20px); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); font-weight: 600; border: none; cursor: pointer; transition: all 0.15s; }
         .btn-primary { background: var(--sys-accent, #546e7a); color: var(--sys-on-accent, #fff); }
         .btn-primary:hover { background: #455a64; }
         .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-        .rt-note { font-size: var(--font-size-md, 13px); color: #8a5a00; background: #fff8e1; border: 1px solid #ffe0a3; border-radius: 6px; padding: 12px 14px; margin-bottom: 24px; }
+        .rt-note { font-size: var(--font-size-md, 13px); color: #8a5a00; background: #fff8e1; border: 1px solid #ffe0a3; border-radius: var(--radius-md, 6px); padding: var(--space-3, 12px) 14px; margin-bottom: var(--space-6, 24px); }
 
         /* Result */
-        .rt-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; color: #b0b8bd; background: #fafbfc; border: 1px dashed #dde3e6; border-radius: 8px; padding: 48px 24px; }
+        .rt-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; color: #b0b8bd; background: #fafbfc; border: 1px dashed #dde3e6; border-radius: var(--radius-lg, 8px); padding: 48px var(--space-6, 24px); }
         .rt-placeholder svg { opacity: 0.6; }
         .rt-result { display: none; }
         .rt-result.show { display: block; }
-        .rt-headline { display: flex; align-items: center; gap: 12px; padding: 16px 18px; border-radius: 8px; margin-bottom: 18px; }
+        .rt-headline { display: flex; align-items: center; gap: var(--space-3, 12px); padding: var(--space-4, 16px) 18px; border-radius: var(--radius-lg, 8px); margin-bottom: 18px; }
         .rt-headline.company { background: #e8f5e9; border: 1px solid #c8e6c9; }
         .rt-headline.triage  { background: #fff3e0; border: 1px solid #ffe0b2; }
         .rt-headline .rt-h-icon { font-size: var(--font-size-4xl, 24px); }
@@ -74,7 +74,7 @@ $translationNamespaces = ['common', 'system'];
         .rt-headline .rt-h-value { font-size: var(--font-size-2xl, 18px); font-weight: 600; color: var(--text, #333); }
 
         .rt-steps-title { font-size: var(--font-size-sm, 12px); font-weight: 600; color: var(--text-dim, #888); text-transform: uppercase; letter-spacing: 0.04em; margin: 0 0 10px 0; }
-        .rt-step { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border-soft, #f2f2f2); }
+        .rt-step { display: flex; align-items: flex-start; gap: 10px; padding: var(--space-2, 8px) 0; border-bottom: 1px solid var(--border-soft, #f2f2f2); }
         .rt-step:last-child { border-bottom: none; }
         .rt-step .rt-s-icon { flex: 0 0 auto; width: 18px; text-align: center; font-size: var(--font-size-lg, 14px); line-height: 1.4; }
         .rt-step .rt-s-body { flex: 1; min-width: 0; }

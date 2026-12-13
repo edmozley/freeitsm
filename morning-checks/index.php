@@ -132,13 +132,13 @@ $translationNamespaces = ['common', 'morning-checks'];
         }
         .date-display {
             flex-shrink: 0;
-            padding: 16px 30px 5px;
+            padding: var(--space-4, 16px) 30px 5px;
         }
         .checks-section {
             flex: 1;
             min-height: 0;
             overflow-y: auto;
-            padding: 16px 30px 16px;
+            padding: var(--space-4, 16px) 30px var(--space-4, 16px);
             margin-bottom: 0;
         }
         /* Chart sits in flow at the bottom of the flex column (was
@@ -164,7 +164,7 @@ $translationNamespaces = ['common', 'morning-checks'];
            reclaimed area. Chevron is positioned relative to .chart-
            footer (one level up) so it's unaffected by this. */
         .chart-container-inner {
-            padding: 6px 14px 4px 14px;
+            padding: 6px 14px var(--space-1, 4px) 14px;
             overflow: hidden;
             transition: height 0.25s ease, padding 0.25s ease, opacity 0.2s ease;
         }
@@ -193,7 +193,7 @@ $translationNamespaces = ['common', 'morning-checks'];
             padding: 0;
             background: var(--surface, rgba(255, 255, 255, 0.92));
             border: 1px solid var(--border, #e0e0e0);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             color: var(--accent, #007bff);
             font-size: var(--font-size-sm, 12px);
             cursor: pointer;
@@ -213,9 +213,9 @@ $translationNamespaces = ['common', 'morning-checks'];
         .orphan-banner {
             background: var(--warning-bg, #fff3cd);
             border: 1px solid var(--warning-border, #ffe69c);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             padding: 10px 14px;
-            margin: 0 30px 12px;
+            margin: 0 30px var(--space-3, 12px);
             font-size: var(--font-size-md, 13px);
             color: var(--warning-text, #664d03);
         }
@@ -223,8 +223,8 @@ $translationNamespaces = ['common', 'morning-checks'];
         .status-orphan-badge {
             display: inline-block;
             margin-top: 6px;
-            padding: 2px 8px;
-            border-radius: 10px;
+            padding: 2px var(--space-2, 8px);
+            border-radius: var(--radius-xl, 10px);
             background: var(--warning-bg, #fff3cd);
             color: var(--warning-text, #664d03);
             border: 1px solid var(--warning-border, #ffe69c);
@@ -407,7 +407,7 @@ $translationNamespaces = ['common', 'morning-checks'];
                     <label for="rtSubject"><?php echo htmlspecialchars(t('morning-checks.raise_modal.subject')); ?></label>
                     <input type="text" id="rtSubject" required>
                 </div>
-                <div class="form-row" id="rtTicketOnly" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
+                <div class="form-row" id="rtTicketOnly" style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--space-3, 12px);">
                     <div class="form-group">
                         <label for="rtPriority"><?php echo htmlspecialchars(t('morning-checks.raise_modal.priority')); ?></label>
                         <select id="rtPriority">

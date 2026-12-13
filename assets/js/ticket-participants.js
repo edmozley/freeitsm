@@ -177,7 +177,7 @@
             <div class="modal-header">${esc(T('add_title'))}</div>
             <div class="modal-body">
                 <input type="search" class="form-input" id="tpSearch" placeholder="${esc(T('search'))}" autocomplete="off">
-                <div id="tpList" style="max-height:220px;overflow:auto;margin-top:8px"></div>
+                <div id="tpList" style="max-height:220px;overflow:auto;margin-top:var(--space-2, 8px)"></div>
                 <div id="tpNote" style="margin-top:10px;color:var(--text-muted)" hidden></div>
                 <small style="display:block;margin-top:10px;color:var(--text-muted)">${esc(T('add_hint'))}</small>
             </div>
@@ -228,7 +228,7 @@
                 if (q.length < 2) { list.innerHTML = ''; return; }
                 const res = await fetch((window.API_BASE || '../api/tickets/') + 'get_users.php?limit=8&search=' + encodeURIComponent(q)).then(r => r.json()).catch(() => null);
                 results = (res && (res.users || res.data)) || [];
-                list.innerHTML = results.length ? results.map(u => `<div class="tp-row" data-id="${+u.id}" style="padding:6px 8px;cursor:pointer;border-bottom:1px solid var(--border-soft)">
+                list.innerHTML = results.length ? results.map(u => `<div class="tp-row" data-id="${+u.id}" style="padding:6px var(--space-2, 8px);cursor:pointer;border-bottom:1px solid var(--border-soft)">
                     <strong>${esc(u.display_name || u.email || '')}</strong> <span style="color:var(--text-muted)">${esc(u.email || '')}</span></div>`).join('')
                     : `<div style="color:var(--text-muted);padding:6px">${esc(T('nobody_found'))}</div>`;
                 // A typed address: the server says whose it is (main or linked) or that it is new.

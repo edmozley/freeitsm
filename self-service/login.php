@@ -131,7 +131,7 @@ $localAllowed = $localOn || $forceLocal;
             left: 0;
             right: 0;
             z-index: 5;
-            padding: 10px 16px;
+            padding: 10px var(--space-4, 16px);
             text-align: center;
             font-size: var(--font-size-lg, 14px);
             line-height: 1.4;
@@ -206,17 +206,17 @@ $localAllowed = $localOn || $forceLocal;
             font-size: var(--font-size-lg, 14px);
         }
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
         }
         .form-group label {
             display: block;
-            margin-bottom: 8px;
+            margin-bottom: var(--space-2, 8px);
             color: #333;
             font-weight: 500;
         }
         .form-group input {
             width: 100%;
-            padding: 12px;
+            padding: var(--space-3, 12px);
             border: 1px solid #ddd;
             border-radius: 5px;
             /* ⚠️ 16px, and NOT behind a `max-width` media query.
@@ -239,16 +239,16 @@ $localAllowed = $localOn || $forceLocal;
         .error-message {
             background: #fee;
             color: #c33;
-            padding: 12px;
+            padding: var(--space-3, 12px);
             border-radius: 5px;
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
             font-size: var(--font-size-lg, 14px);
             border-left: 4px solid #c33;
             display: none;
         }
         .login-button {
             width: 100%;
-            padding: 12px;
+            padding: var(--space-3, 12px);
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
             border: none;
@@ -263,7 +263,7 @@ $localAllowed = $localOn || $forceLocal;
         .login-button:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
         .login-links {
             text-align: center;
-            margin-top: 20px;
+            margin-top: var(--space-5, 20px);
             font-size: var(--font-size-lg, 14px);
         }
         .login-links a {
@@ -278,7 +278,7 @@ $localAllowed = $localOn || $forceLocal;
         .powered-by a:hover { text-decoration: underline; }
         .login-links .divider {
             color: #ccc;
-            margin: 0 8px;
+            margin: 0 var(--space-2, 8px);
         }
 
         /* MFA challenge */
@@ -286,14 +286,14 @@ $localAllowed = $localOn || $forceLocal;
         .mfa-section.active { display: block; }
         .mfa-icon {
             text-align: center;
-            margin-bottom: 16px;
+            margin-bottom: var(--space-4, 16px);
         }
         .mfa-icon svg { color: #667eea; }
         .mfa-desc {
             text-align: center;
             color: #666;
             font-size: var(--font-size-lg, 14px);
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
         }
         .otp-input {
             font-size: var(--font-size-4xl, 24px) !important;
@@ -303,7 +303,7 @@ $localAllowed = $localOn || $forceLocal;
         }
         .mfa-back {
             text-align: center;
-            margin-top: 16px;
+            margin-top: var(--space-4, 16px);
         }
         .mfa-back a {
             color: #667eea;
@@ -316,12 +316,12 @@ $localAllowed = $localOn || $forceLocal;
         /* Email-first SSO router */
         .sso-divider {
             display: flex; align-items: center; gap: 10px;
-            margin: 20px 0 14px; color: #9aa; font-size: var(--font-size-sm, 12px);
+            margin: var(--space-5, 20px) 0 14px; color: #9aa; font-size: var(--font-size-sm, 12px);
         }
         .sso-divider span { flex: 1; height: 1px; background: #ddd; }
         .sso-provider-btn {
-            display: block; text-align: center; padding: 11px; margin-bottom: 8px;
-            border: 1px solid #cfd8dc; border-radius: 6px; color: #37474f;
+            display: block; text-align: center; padding: 11px; margin-bottom: var(--space-2, 8px);
+            border: 1px solid #cfd8dc; border-radius: var(--radius-md, 6px); color: #37474f;
             text-decoration: none; font-weight: 600; font-size: var(--font-size-lg, 14px); background: #fff;
         }
         .sso-provider-btn:hover { background: #f7f9fa; }

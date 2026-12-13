@@ -42,22 +42,22 @@ $translationNamespaces = ['common', 'system-wiki'];
         .tables-content {
             max-width: 1000px;
             margin: 0 auto;
-            padding: 24px 20px;
+            padding: var(--space-6, 24px) var(--space-5, 20px);
         }
         .page-title {
             font-size: var(--font-size-3xl, 20px);
             font-weight: 600;
             color: var(--text, #333);
-            margin-bottom: 16px;
+            margin-bottom: var(--space-4, 16px);
         }
         .page-subtitle {
             font-size: var(--font-size-md, 13px);
             color: var(--text-dim, #888);
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
         }
         .tables-card {
             background: var(--surface, #fff);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.06));
             overflow: hidden;
         }
@@ -68,7 +68,7 @@ $translationNamespaces = ['common', 'system-wiki'];
         }
         .tables-table th {
             text-align: left;
-            padding: 10px 16px;
+            padding: 10px var(--space-4, 16px);
             background: var(--surface-3, #f9f9f9);
             color: var(--text-muted, #666);
             font-weight: 600;
@@ -78,7 +78,7 @@ $translationNamespaces = ['common', 'system-wiki'];
         }
         .tables-table th:hover { background: var(--surface-hover, #f0f0f0); }
         .tables-table td {
-            padding: 8px 16px;
+            padding: var(--space-2, 8px) var(--space-4, 16px);
             color: var(--text, #333);
             border-bottom: 1px solid var(--border-soft, #f5f5f5);
         }

@@ -54,15 +54,15 @@ $translationNamespaces = ['common', 'forms'];
             height: calc(100vh - 48px);
             display: flex;
             flex-direction: column;
-            padding: 16px 30px 0;
+            padding: var(--space-4, 16px) 30px 0;
             background: var(--app-bg, #f5f5f5);
         }
         .forms-list-toolbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 16px;
-            gap: 16px;
+            margin-bottom: var(--space-4, 16px);
+            gap: var(--space-4, 16px);
             flex-shrink: 0;
         }
         .forms-list-toolbar h1 {
@@ -76,9 +76,9 @@ $translationNamespaces = ['common', 'forms'];
             gap: 10px;
         }
         .forms-list-search {
-            padding: 8px 12px;
+            padding: var(--space-2, 8px) var(--space-3, 12px);
             border: 1px solid var(--border, #ddd);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-md, 13px);
             min-width: 260px;
             background: var(--surface, #fff);
@@ -88,9 +88,9 @@ $translationNamespaces = ['common', 'forms'];
         .new-form-btn {
             background: var(--forms-accent, #00897b);
             color: white;
-            padding: 9px 16px;
+            padding: 9px var(--space-4, 16px);
             border: none;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-md, 13px);
             font-weight: 500;
             cursor: pointer;
@@ -114,9 +114,9 @@ $translationNamespaces = ['common', 'forms'];
             min-height: 0;
             overflow-y: auto;
             background: var(--surface, #fff);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             box-shadow: 0 2px 4px var(--shadow, rgba(0,0,0,0.06));
-            margin-bottom: 24px;
+            margin-bottom: var(--space-6, 24px);
         }
         .forms-table {
             width: 100%;
@@ -130,7 +130,7 @@ $translationNamespaces = ['common', 'forms'];
             text-align: left;
             font-weight: 600;
             color: var(--text-muted, #666);
-            padding: 12px 14px;
+            padding: var(--space-3, 12px) 14px;
             border-bottom: 1px solid var(--border, #e0e0e0);
             font-size: var(--font-size-sm, 12px);
             text-transform: uppercase;
@@ -142,14 +142,14 @@ $translationNamespaces = ['common', 'forms'];
         .forms-table thead th:hover { background: var(--surface-hover, #f0f0f0); }
         .forms-table thead th .sort-arrow {
             display: inline-block;
-            margin-left: 4px;
+            margin-left: var(--space-1, 4px);
             opacity: 0.4;
             font-size: var(--font-size-xs, 11px);
         }
         .forms-table thead th.sort-asc .sort-arrow,
         .forms-table thead th.sort-desc .sort-arrow { opacity: 1; }
         .forms-table tbody td {
-            padding: 12px 14px;
+            padding: var(--space-3, 12px) 14px;
             border-bottom: 1px solid var(--border-soft, #f0f0f0);
             vertical-align: middle;
         }
@@ -197,8 +197,8 @@ $translationNamespaces = ['common', 'forms'];
 
         .ft-pill {
             display: inline-block;
-            padding: 2px 8px;
-            border-radius: 10px;
+            padding: 2px var(--space-2, 8px);
+            border-radius: var(--radius-xl, 10px);
             font-size: var(--font-size-xs, 11px);
             font-weight: 600;
         }
@@ -216,7 +216,7 @@ $translationNamespaces = ['common', 'forms'];
         .ft-action-btn {
             background: none;
             border: none;
-            padding: 4px;
+            padding: var(--space-1, 4px);
             margin-left: 2px;
             color: var(--text-muted, #666);
             display: inline-flex;
@@ -225,7 +225,7 @@ $translationNamespaces = ['common', 'forms'];
             vertical-align: middle;
             cursor: pointer;
             text-decoration: none;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
         }
         .ft-action-btn:hover { background: var(--surface-hover, #f0f0f0); color: var(--forms-accent, #00897b); }
         .ft-action-btn.danger:hover { color: var(--danger-text, #c62828); }
@@ -244,7 +244,7 @@ $translationNamespaces = ['common', 'forms'];
             font-size: var(--font-size-xl, 16px);
         }
         .forms-empty p {
-            margin: 0 0 16px;
+            margin: 0 0 var(--space-4, 16px);
             font-size: var(--font-size-md, 13px);
         }
 
@@ -260,13 +260,13 @@ $translationNamespaces = ['common', 'forms'];
         .confirm-overlay.open { display: flex; }
         .confirm-box {
             background: var(--surface, #fff);
-            border-radius: 8px;
-            padding: 24px 26px;
+            border-radius: var(--radius-lg, 8px);
+            padding: var(--space-6, 24px) 26px;
             max-width: 420px;
             width: 90%;
             box-shadow: 0 10px 40px rgba(0,0,0,0.25);
         }
-        .confirm-box h3 { margin: 0 0 8px; font-size: var(--font-size-2xl, 18px); color: var(--text, #333); }
+        .confirm-box h3 { margin: 0 0 var(--space-2, 8px); font-size: var(--font-size-2xl, 18px); color: var(--text, #333); }
         .confirm-box p { margin: 0 0 18px; color: var(--text-muted, #666); font-size: var(--font-size-lg, 14px); line-height: 1.5; }
         .confirm-actions { display: flex; justify-content: flex-end; gap: 10px; }
     </style>
@@ -311,23 +311,23 @@ $translationNamespaces = ['common', 'forms'];
              shield button. Requires-approval + a single designated approver. */ ?>
     <style>
         .ca-modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.5); z-index: 2000; display: none; align-items: center; justify-content: center; }
-        .ca-modal-box { background: var(--surface, #fff); color: var(--text, #333); border-radius: 8px; width: 90%; max-width: 480px; box-shadow: 0 8px 30px rgba(0,0,0,0.2); overflow: hidden; }
+        .ca-modal-box { background: var(--surface, #fff); color: var(--text, #333); border-radius: var(--radius-lg, 8px); width: 90%; max-width: 480px; box-shadow: 0 8px 30px rgba(0,0,0,0.2); overflow: hidden; }
         .ca-modal-header { padding: 18px 22px; border-bottom: 1px solid var(--border, #e0e0e0); font-size: var(--font-size-2xl, 18px); font-weight: 600; }
-        .ca-modal-body { padding: 20px 22px; }
-        .ca-modal-intro { margin: 0 0 16px; font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
+        .ca-modal-body { padding: var(--space-5, 20px) 22px; }
+        .ca-modal-intro { margin: 0 0 var(--space-4, 16px); font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
         .ca-check { display: flex; align-items: center; gap: 9px; font-size: var(--font-size-lg, 14px); font-weight: 500; cursor: pointer; }
         .ca-check input { width: auto; margin: 0; }
-        .ca-field { margin-top: 16px; }
+        .ca-field { margin-top: var(--space-4, 16px); }
         .ca-field label { display: block; margin-bottom: 6px; font-size: var(--font-size-md, 13px); font-weight: 500; }
         .ca-field select { width: 100%; padding: 9px 11px; border: 1px solid var(--border, #ddd); border-radius: 5px; font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); }
         .ca-hint { display: block; margin-top: 6px; font-size: var(--font-size-sm, 12px); color: var(--text-faint, #999); }
         /* Who decides (GH #220): the person / team choice, and the team's two numbers. */
         .ca-field .ca-check { display: flex; margin-bottom: 0; font-weight: 400; }
         .ca-mode { display: flex; gap: 22px; }
-        .ca-numbers { display: flex; gap: 14px; margin-top: 12px; }
+        .ca-numbers { display: flex; gap: 14px; margin-top: var(--space-3, 12px); }
         .ca-numbers label { flex: 1; }
-        .ca-numbers input { width: 100%; box-sizing: border-box; margin-top: 6px; padding: 8px 10px; border: 1px solid var(--border, #ddd); border-radius: 5px; font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); }
-        .ca-note { margin: 14px 0 0; padding: 9px 12px; border-radius: 6px; font-size: var(--font-size-md, 13px); background: var(--warning-bg, #fef3c7); color: var(--warning-text, #92400e); }
+        .ca-numbers input { width: 100%; box-sizing: border-box; margin-top: 6px; padding: var(--space-2, 8px) 10px; border: 1px solid var(--border, #ddd); border-radius: 5px; font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); }
+        .ca-note { margin: 14px 0 0; padding: 9px var(--space-3, 12px); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); background: var(--warning-bg, #fef3c7); color: var(--warning-text, #92400e); }
         .ca-modal-footer { padding: 14px 22px; border-top: 1px solid var(--border, #e0e0e0); display: flex; gap: 10px; justify-content: flex-end; }
         .ca-btn { padding: 9px 18px; border: none; border-radius: 5px; cursor: pointer; font-size: var(--font-size-md, 13px); font-weight: 500; }
         .ca-btn-secondary { background: var(--surface-2, #eee); color: var(--text, #333); border: 1px solid var(--border, #ddd); }

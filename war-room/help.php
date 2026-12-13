@@ -50,7 +50,7 @@ $translationNamespaces = ['common', 'war-room'];
             display: grid;
             grid-template-columns: max-content 1fr;
             gap: 6px 18px;
-            margin-top: 4px;
+            margin-top: var(--space-1, 4px);
             font-size: var(--font-size-lg, 14px);
         }
         .help-cmds code {

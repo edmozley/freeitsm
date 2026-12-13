@@ -49,31 +49,31 @@ $canAnalyse = analystHasCapability(connectToDatabase(), (int)$_SESSION['analyst_
     <script src="../../assets/js/i18n.js?v=4"></script>
     <script src="../../assets/js/safe-html.js?v=5"></script>
     <style>
-        .ka-page { padding:16px 30px 24px; height:calc(100vh - 48px); display:flex; flex-direction:column; overflow:hidden; }
-        .ka-head { display:flex; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:14px; flex-shrink:0; }
-        .ka-head h1 { font-size:var(--font-size-4xl, 24px); font-weight:600; margin:0 0 4px; color:var(--text); }
+        .ka-page { padding:var(--space-4, 16px) 30px var(--space-6, 24px); height:calc(100vh - 48px); display:flex; flex-direction:column; overflow:hidden; }
+        .ka-head { display:flex; justify-content:space-between; align-items:flex-start; gap:var(--space-4, 16px); margin-bottom:14px; flex-shrink:0; }
+        .ka-head h1 { font-size:var(--font-size-4xl, 24px); font-weight:600; margin:0 0 var(--space-1, 4px); color:var(--text); }
         .ka-sub { font-size:var(--font-size-md, 13px); color:var(--text-muted); max-width:640px; line-height:1.5; }
 
         /* The assistant's own voice — one short statement, not a stat tile. */
-        .ka-say { background:var(--surface-hover); border:1px solid var(--border); border-radius:10px;
-                  padding:14px 16px; margin-bottom:14px; flex-shrink:0; }
+        .ka-say { background:var(--surface-hover); border:1px solid var(--border); border-radius:var(--radius-xl, 10px);
+                  padding:14px var(--space-4, 16px); margin-bottom:14px; flex-shrink:0; }
         .ka-say p { margin:0; font-size:var(--font-size-lg, 14px); line-height:1.55; color:var(--text); }
         .ka-say .ka-meta { margin-top:6px; font-size:var(--font-size-sm, 12px); color:var(--text-muted); }
 
-        .ka-tabs { display:flex; gap:4px; margin-bottom:12px; flex-shrink:0; }
-        .ka-tab { padding:6px 12px; border-radius:6px; border:1px solid transparent; background:none;
+        .ka-tabs { display:flex; gap:var(--space-1, 4px); margin-bottom:var(--space-3, 12px); flex-shrink:0; }
+        .ka-tab { padding:6px var(--space-3, 12px); border-radius:var(--radius-md, 6px); border:1px solid transparent; background:none;
                   cursor:pointer; font-size:var(--font-size-md, 13px); color:var(--text-muted); }
         .ka-tab.active { background:var(--surface); border-color:var(--border); color:var(--text); font-weight:600; }
 
         .ka-list { flex:1; min-height:0; overflow-y:auto; }
-        .ka-card { background:var(--surface); border:1px solid var(--border); border-radius:10px;
-                   padding:14px 16px; margin-bottom:10px; }
+        .ka-card { background:var(--surface); border:1px solid var(--border); border-radius:var(--radius-xl, 10px);
+                   padding:14px var(--space-4, 16px); margin-bottom:10px; }
         .ka-card-top { display:flex; justify-content:space-between; align-items:flex-start; gap:14px; }
-        .ka-card h3 { margin:0 0 4px; font-size:var(--font-size-xl, 16px); font-weight:600; color:var(--text); }
+        .ka-card h3 { margin:0 0 var(--space-1, 4px); font-size:var(--font-size-xl, 16px); font-weight:600; color:var(--text); }
         .ka-count { font-size:var(--font-size-md, 13px); color:var(--text-muted); }
         .ka-count strong { color:var(--text); }
-        .ka-actions { display:flex; gap:8px; flex-shrink:0; }
-        .ka-btn { padding:6px 14px; border-radius:6px; border:1px solid var(--border); background:var(--surface);
+        .ka-actions { display:flex; gap:var(--space-2, 8px); flex-shrink:0; }
+        .ka-btn { padding:6px 14px; border-radius:var(--radius-md, 6px); border:1px solid var(--border); background:var(--surface);
                   color:var(--text); cursor:pointer; font-size:var(--font-size-md, 13px); }
         .ka-btn:hover { background:var(--surface-hover); }
         .ka-btn-primary { background:var(--accent); border-color:var(--accent); color:var(--on-accent); }
@@ -82,12 +82,12 @@ $canAnalyse = analystHasCapability(connectToDatabase(), (int)$_SESSION['analyst_
 
         .ka-evidence { margin-top:10px; font-size:var(--font-size-sm, 12px); }
         .ka-evidence summary { cursor:pointer; color:var(--text-muted); }
-        .ka-evidence ul { margin:8px 0 0; padding-left:18px; }
+        .ka-evidence ul { margin:var(--space-2, 8px) 0 0; padding-left:18px; }
         .ka-evidence li { margin-bottom:3px; color:var(--text-muted); }
         .ka-evidence a { color:var(--accent); text-decoration:none; }
         .ka-evidence a:hover { text-decoration:underline; }
 
-        .ka-empty { text-align:center; padding:56px 20px; color:var(--text-muted); font-size:var(--font-size-lg, 14px); }
+        .ka-empty { text-align:center; padding:56px var(--space-5, 20px); color:var(--text-muted); font-size:var(--font-size-lg, 14px); }
 
         .ka-progress { height:6px; background:var(--surface-hover); border-radius:3px; overflow:hidden; margin-top:10px; }
         .ka-progress i { display:block; height:100%; background:var(--accent); width:0; transition:width .25s; }
@@ -98,44 +98,44 @@ $canAnalyse = analystHasCapability(connectToDatabase(), (int)$_SESSION['analyst_
         .ka-modal.open { display:flex; }
         .ka-modal-box { background:var(--surface); border-radius:12px; width:min(820px,92vw); max-height:88vh;
                         display:flex; flex-direction:column; overflow:hidden; }
-        .ka-modal-head { padding:16px 20px; border-bottom:1px solid var(--border); display:flex;
+        .ka-modal-head { padding:var(--space-4, 16px) var(--space-5, 20px); border-bottom:1px solid var(--border); display:flex;
                          justify-content:space-between; align-items:center; }
         .ka-modal-head h2 { margin:0; font-size:var(--font-size-xl, 16px); font-weight:600; color:var(--text); }
-        .ka-modal-body { padding:18px 20px; overflow-y:auto; flex:1; min-height:0; }
-        .ka-modal-foot { padding:14px 20px; border-top:1px solid var(--border); display:flex;
-                         justify-content:flex-end; gap:8px; }
-        .ka-status { font-size:var(--font-size-md, 13px); color:var(--text-muted); margin-bottom:12px; }
+        .ka-modal-body { padding:18px var(--space-5, 20px); overflow-y:auto; flex:1; min-height:0; }
+        .ka-modal-foot { padding:14px var(--space-5, 20px); border-top:1px solid var(--border); display:flex;
+                         justify-content:flex-end; gap:var(--space-2, 8px); }
+        .ka-status { font-size:var(--font-size-md, 13px); color:var(--text-muted); margin-bottom:var(--space-3, 12px); }
 
         /* The refusal is a first-class outcome, not an error state. */
-        .ka-refusal { border-left:3px solid var(--accent); padding:2px 0 2px 14px; margin-bottom:16px; }
+        .ka-refusal { border-left:3px solid var(--accent); padding:2px 0 2px 14px; margin-bottom:var(--space-4, 16px); }
         .ka-refusal p { margin:0 0 10px; font-size:var(--font-size-lg, 14px); line-height:1.55; color:var(--text); }
         .ka-q { margin-bottom:14px; }
         .ka-q label { display:block; font-size:var(--font-size-md, 13px); color:var(--text); margin-bottom:5px; line-height:1.45; }
-        .ka-q textarea { width:100%; box-sizing:border-box; min-height:58px; padding:8px 10px; font-size:var(--font-size-lg, 14px);
-                         font-family:inherit; border:1px solid var(--border); border-radius:6px;
+        .ka-q textarea { width:100%; box-sizing:border-box; min-height:58px; padding:var(--space-2, 8px) 10px; font-size:var(--font-size-lg, 14px);
+                         font-family:inherit; border:1px solid var(--border); border-radius:var(--radius-md, 6px);
                          background:var(--surface); color:var(--text); resize:vertical; }
 
-        .ka-preview { border:1px solid var(--border); border-radius:8px; padding:16px 18px; background:var(--surface);
+        .ka-preview { border:1px solid var(--border); border-radius:var(--radius-lg, 8px); padding:var(--space-4, 16px) 18px; background:var(--surface);
                       font-size:var(--font-size-lg, 14px); line-height:1.6; color:var(--text); }
-        .ka-preview h1 { font-size:var(--font-size-3xl, 20px); margin:0 0 12px; }
-        .ka-preview h2 { font-size:var(--font-size-xl, 16px); margin:18px 0 8px; }
+        .ka-preview h1 { font-size:var(--font-size-3xl, 20px); margin:0 0 var(--space-3, 12px); }
+        .ka-preview h2 { font-size:var(--font-size-xl, 16px); margin:18px 0 var(--space-2, 8px); }
         .ka-preview h3 { font-size:var(--font-size-lg, 14px); margin:14px 0 6px; }
         .ka-preview p, .ka-preview li { line-height:1.6; }
-        .ka-preview ol, .ka-preview ul { padding-left:24px; }
-        .ka-preview code { background:var(--surface-hover); padding:1px 5px; border-radius:4px; font-size:var(--font-size-md, 13px); }
-        .ka-preview pre { background:var(--surface-hover); padding:10px 12px; border-radius:6px; overflow-x:auto; }
-        .ka-draft-note { font-size:var(--font-size-sm, 12px); color:var(--text-muted); margin-top:12px; }
+        .ka-preview ol, .ka-preview ul { padding-left:var(--space-6, 24px); }
+        .ka-preview code { background:var(--surface-hover); padding:1px 5px; border-radius:var(--radius-sm, 4px); font-size:var(--font-size-md, 13px); }
+        .ka-preview pre { background:var(--surface-hover); padding:10px var(--space-3, 12px); border-radius:var(--radius-md, 6px); overflow-x:auto; }
+        .ka-draft-note { font-size:var(--font-size-sm, 12px); color:var(--text-muted); margin-top:var(--space-3, 12px); }
         /* Improve an article from a web chat: a wider box for the before / after. */
         .ka-modal-box.ka-wide { width:min(1180px,96vw); }
-        .ka-pick { display:flex; justify-content:space-between; align-items:center; gap:12px; padding:10px 12px;
-                   border:1px solid var(--border); border-radius:8px; margin-bottom:8px; }
-        .ka-pick-close { font-size:var(--font-size-sm, 12px); color:var(--text-muted); margin-left:8px; }
+        .ka-pick { display:flex; justify-content:space-between; align-items:center; gap:var(--space-3, 12px); padding:10px var(--space-3, 12px);
+                   border:1px solid var(--border); border-radius:var(--radius-lg, 8px); margin-bottom:var(--space-2, 8px); }
+        .ka-pick-close { font-size:var(--font-size-sm, 12px); color:var(--text-muted); margin-left:var(--space-2, 8px); }
         .ka-ba { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
         .ka-ba h4 { margin:0 0 6px; font-size:var(--font-size-md, 13px); color:var(--text-muted); font-weight:600; }
         .ka-ba .ka-preview[contenteditable] { outline:none; border-color:var(--accent); min-height:200px; }
-        .ka-ba-title { width:100%; padding:7px 10px; border:1px solid var(--border); border-radius:6px; margin-bottom:8px;
+        .ka-ba-title { width:100%; padding:7px 10px; border:1px solid var(--border); border-radius:var(--radius-md, 6px); margin-bottom:var(--space-2, 8px);
                        background:var(--surface); color:var(--text); font-size:var(--font-size-lg, 14px); box-sizing:border-box; }
-        .ka-warn { border-left:3px solid var(--warning-border); background:var(--warning-bg); color:var(--warning-text); padding:6px 10px 6px 12px; margin-bottom:12px; font-size:var(--font-size-md, 13px); }
+        .ka-warn { border-left:3px solid var(--warning-border); background:var(--warning-bg); color:var(--warning-text); padding:6px 10px 6px var(--space-3, 12px); margin-bottom:var(--space-3, 12px); font-size:var(--font-size-md, 13px); }
         @media (max-width: 760px) { .ka-ba { grid-template-columns:1fr; } }
     </style>
     <!-- Mobile: LAYER 17g. -->
@@ -233,8 +233,8 @@ async function kaLoadChats() {
     if (!d.success) { list.innerHTML = '<div class="ka-empty">' + esc(d.error || ka('load_failed')) + '</div>'; return; }
     const views = ['open', 'written', 'dismissed'].map(v => '<button class="ka-btn' + (v === kaChatView ? ' ka-btn-primary' : '') + '" data-chatview="' + v + '">' + esc(ka('chats_' + v)) + '</button>').join(' ');
     // Stage 3: what it has done - chats later answered by an article from here, with no person needed.
-    const saved = d.saved_total > 0 ? '<div class="ka-say" style="margin:0 0 12px;padding:10px 14px;">' + esc(ka(d.saved_total === 1 ? 'chats_saved_one' : 'chats_saved_many', { n: d.saved_total })) + '</div>' : '';
-    const head = '<p class="ka-sub" style="margin:0 0 12px;">' + esc(ka('chats_intro')) + '</p>' + saved + '<div style="margin:0 0 12px;">' + views + '</div>';
+    const saved = d.saved_total > 0 ? '<div class="ka-say" style="margin:0 0 var(--space-3, 12px);padding:10px 14px;">' + esc(ka(d.saved_total === 1 ? 'chats_saved_one' : 'chats_saved_many', { n: d.saved_total })) + '</div>' : '';
+    const head = '<p class="ka-sub" style="margin:0 0 var(--space-3, 12px);">' + esc(ka('chats_intro')) + '</p>' + saved + '<div style="margin:0 0 var(--space-3, 12px);">' + views + '</div>';
     const rows = d.chats || [];
     list.innerHTML = head + (rows.length ? rows.map(c => {
         let act = '';

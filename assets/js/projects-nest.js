@@ -87,7 +87,7 @@
 
         if (kids.length) {
             const cur = r ? r.currency : '';
-            html += '<div class="prj-panel" style="margin-top:16px"><h3>' + esc(T('list_title')) + '</h3><div class="prj-table-wrap"><table class="prj-budget-table"><thead><tr>'
+            html += '<div class="prj-panel" style="margin-top:var(--space-4, 16px)"><h3>' + esc(T('list_title')) + '</h3><div class="prj-table-wrap"><table class="prj-budget-table"><thead><tr>'
                 + '<th>' + esc(T('col_project')) + '</th><th>' + esc(T('col_status')) + '</th><th class="num">' + esc(T('col_progress')) + '</th>'
                 + '<th>' + esc(T('col_dates')) + '</th><th class="num">' + esc(T('col_planned')) + '</th><th class="num">' + esc(T('col_actual')) + '</th></tr></thead><tbody>'
                 + kids.map(k => '<tr><td>' + link(k.id, k.code + ' ' + k.name)

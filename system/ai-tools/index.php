@@ -65,22 +65,22 @@ $firstSentence = function (string $d): string {
     <style>
         body { --accent: var(--sys-accent, #546e7a); --accent-hover: var(--sys-accent-hover, #37474f); --on-accent: var(--sys-on-accent, #fff); }
         .atl-container { height: calc(100vh - 48px); overflow-y: auto; }
-        .atl-leaves { background: var(--warning-bg); border: 1px solid var(--warning-border); color: var(--warning-text); border-radius: 8px; padding: 14px 18px; margin-bottom: 18px; font-size: var(--font-size-md, 13px); line-height: 1.6; }
-        .atl-leaves strong { display: block; font-size: var(--font-size-lg, 14px); margin-bottom: 4px; }
-        .atl-leaves ul { margin: 6px 0 0; padding-left: 20px; }
-        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 6px; font-size: var(--font-size-md, 13px); font-weight: 600; border: none; cursor: pointer; }
+        .atl-leaves { background: var(--warning-bg); border: 1px solid var(--warning-border); color: var(--warning-text); border-radius: var(--radius-lg, 8px); padding: 14px 18px; margin-bottom: 18px; font-size: var(--font-size-md, 13px); line-height: 1.6; }
+        .atl-leaves strong { display: block; font-size: var(--font-size-lg, 14px); margin-bottom: var(--space-1, 4px); }
+        .atl-leaves ul { margin: 6px 0 0; padding-left: var(--space-5, 20px); }
+        .btn { display: inline-flex; align-items: center; gap: var(--space-2, 8px); padding: 10px var(--space-5, 20px); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); font-weight: 600; border: none; cursor: pointer; }
         .btn-primary { background: var(--accent); color: var(--on-accent); }
         .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
         .btn:disabled { opacity: .55; cursor: progress; }
-        .atl-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 6px 0 2px; margin-bottom: 18px; overflow-x: auto; }
+        .atl-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg, 8px); padding: 6px 0 2px; margin-bottom: 18px; overflow-x: auto; }
         .atl-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-md, 13px); }
-        .atl-table th, .atl-table td { text-align: left; padding: 8px 14px; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
+        .atl-table th, .atl-table td { text-align: left; padding: var(--space-2, 8px) 14px; border-bottom: 1px solid var(--border-soft); vertical-align: top; }
         .atl-table thead th { color: var(--text-muted); font-weight: 600; }
         .atl-table .atl-door { width: 130px; text-align: center; white-space: nowrap; }
         .atl-mod th { background: var(--surface-hover); color: var(--text); font-size: var(--font-size-sm, 12px); text-transform: uppercase; letter-spacing: .5px; }
         .atl-name { font-family: var(--font-mono, monospace); color: var(--text); white-space: nowrap; }
         .atl-what { color: var(--text-muted); line-height: 1.5; }
-        .atl-badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 10px; font-size: var(--font-size-xs, 11px); background: var(--warning-bg); color: var(--warning-text); border: 1px solid var(--warning-border); font-family: inherit; }
+        .atl-badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: var(--radius-xl, 10px); font-size: var(--font-size-xs, 11px); background: var(--warning-bg); color: var(--warning-text); border: 1px solid var(--warning-border); font-family: inherit; }
         .atl-na { color: var(--text-faint); font-size: var(--font-size-sm, 12px); }
         .atl-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 0 0 26px; }
         .atl-saved { font-size: var(--font-size-md, 13px); color: var(--success-text); }

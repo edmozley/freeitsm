@@ -45,7 +45,7 @@ $translationNamespaces = ['common', 'software'];
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 16px 24px;
+            padding: var(--space-4, 16px) var(--space-6, 24px);
             background: var(--surface, #fff);
             border-bottom: 1px solid var(--border, #e0e0e0);
         }
@@ -58,13 +58,13 @@ $translationNamespaces = ['common', 'software'];
 
         .dashboard-toolbar-actions {
             display: flex;
-            gap: 8px;
+            gap: var(--space-2, 8px);
         }
 
         .btn {
-            padding: 8px 16px;
+            padding: var(--space-2, 8px) var(--space-4, 16px);
             border: 1px solid var(--border, #ddd);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             background: var(--surface, #fff);
             color: var(--text, #333);
             font-size: var(--font-size-md, 13px);
@@ -99,14 +99,14 @@ $translationNamespaces = ['common', 'software'];
         .widget-grid {
             display: grid;
             grid-template-columns: repeat(2, 1fr);
-            gap: 20px;
-            padding: 24px;
+            gap: var(--space-5, 20px);
+            padding: var(--space-6, 24px);
         }
 
         .widget-card {
             background: var(--surface, #fff);
             border: 1px solid var(--border, #e0e0e0);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             display: flex;
             flex-direction: column;
             transition: box-shadow 0.15s;
@@ -129,7 +129,7 @@ $translationNamespaces = ['common', 'software'];
             display: flex;
             align-items: flex-start;
             justify-content: space-between;
-            padding: 16px 16px 0 16px;
+            padding: var(--space-4, 16px) var(--space-4, 16px) 0 var(--space-4, 16px);
         }
 
         .widget-header-left {
@@ -145,7 +145,7 @@ $translationNamespaces = ['common', 'software'];
         }
 
         .widget-header p {
-            margin: 4px 0 0 0;
+            margin: var(--space-1, 4px) 0 0 0;
             font-size: var(--font-size-sm, 12px);
             color: var(--text-dim, #888);
         }
@@ -153,17 +153,17 @@ $translationNamespaces = ['common', 'software'];
         .widget-actions {
             display: flex;
             align-items: center;
-            gap: 4px;
-            margin-left: 8px;
+            gap: var(--space-1, 4px);
+            margin-left: var(--space-2, 8px);
         }
 
         .widget-action-btn {
             background: none;
             border: none;
-            padding: 4px;
+            padding: var(--space-1, 4px);
             cursor: pointer;
             color: var(--text-faint, #999);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             display: flex;
             align-items: center;
         }
@@ -179,7 +179,7 @@ $translationNamespaces = ['common', 'software'];
         }
 
         .widget-chart {
-            padding: 12px 16px 16px 16px;
+            padding: var(--space-3, 12px) var(--space-4, 16px) var(--space-4, 16px) var(--space-4, 16px);
             flex: 1;
             min-height: 250px;
             display: flex;
@@ -199,7 +199,7 @@ $translationNamespaces = ['common', 'software'];
         /* Empty state */
         .dashboard-empty {
             text-align: center;
-            padding: 80px 24px;
+            padding: 80px var(--space-6, 24px);
             color: var(--text-dim, #888);
         }
 
@@ -207,17 +207,17 @@ $translationNamespaces = ['common', 'software'];
             width: 64px;
             height: 64px;
             color: var(--text-faint, #ccc);
-            margin-bottom: 16px;
+            margin-bottom: var(--space-4, 16px);
         }
 
         .dashboard-empty h3 {
-            margin: 0 0 8px 0;
+            margin: 0 0 var(--space-2, 8px) 0;
             font-size: var(--font-size-2xl, 18px);
             color: var(--text-muted, #555);
         }
 
         .dashboard-empty p {
-            margin: 0 0 20px 0;
+            margin: 0 0 var(--space-5, 20px) 0;
             font-size: var(--font-size-lg, 14px);
         }
 
@@ -225,7 +225,7 @@ $translationNamespaces = ['common', 'software'];
         .edit-form-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 16px;
+            gap: var(--space-4, 16px);
         }
 
         .edit-form-grid .full-width {
@@ -237,16 +237,16 @@ $translationNamespaces = ['common', 'software'];
             font-size: var(--font-size-sm, 12px);
             font-weight: 600;
             color: var(--text-muted, #555);
-            margin-bottom: 4px;
+            margin-bottom: var(--space-1, 4px);
         }
 
         .edit-form-grid input,
         .edit-form-grid select,
         .edit-form-grid textarea {
             width: 100%;
-            padding: 8px 10px;
+            padding: var(--space-2, 8px) 10px;
             border: 1px solid var(--border, #ddd);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-md, 13px);
             box-sizing: border-box;
         }
@@ -259,8 +259,8 @@ $translationNamespaces = ['common', 'software'];
         .edit-form-grid .checkbox-row {
             display: flex;
             align-items: center;
-            gap: 8px;
-            padding-top: 20px;
+            gap: var(--space-2, 8px);
+            padding-top: var(--space-5, 20px);
         }
 
         .edit-form-grid .checkbox-row input[type="checkbox"] {
@@ -277,7 +277,7 @@ $translationNamespaces = ['common', 'software'];
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 0 0 16px 0;
+            padding: 0 0 var(--space-4, 16px) 0;
         }
 
         .drilldown-count {
@@ -293,7 +293,7 @@ $translationNamespaces = ['common', 'software'];
 
         .drilldown-table th {
             text-align: left;
-            padding: 8px 12px;
+            padding: var(--space-2, 8px) var(--space-3, 12px);
             background: var(--surface-2, #f5f5f5);
             border-bottom: 2px solid var(--border, #e0e0e0);
             font-weight: 600;
@@ -301,7 +301,7 @@ $translationNamespaces = ['common', 'software'];
         }
 
         .drilldown-table td {
-            padding: 8px 12px;
+            padding: var(--space-2, 8px) var(--space-3, 12px);
             border-bottom: 1px solid var(--border-soft, #eee);
             color: var(--text, #333);
         }

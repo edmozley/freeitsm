@@ -44,8 +44,8 @@ $translationNamespaces = ['common', 'system-wiki'];
         /* Stats bar */
         .stats-bar {
             display: flex;
-            gap: 12px;
-            padding: 16px 20px;
+            gap: var(--space-3, 12px);
+            padding: var(--space-4, 16px) var(--space-5, 20px);
             background: var(--surface, #fff);
             border-bottom: 1px solid var(--border, #e0e0e0);
             align-items: center;
@@ -55,7 +55,7 @@ $translationNamespaces = ['common', 'system-wiki'];
             display: flex;
             align-items: center;
             gap: 6px;
-            padding: 6px 12px;
+            padding: 6px var(--space-3, 12px);
             background: #f5f7fa;
             border-radius: 20px;
             font-size: var(--font-size-md, 13px);
@@ -76,9 +76,9 @@ $translationNamespaces = ['common', 'system-wiki'];
             gap: 6px;
         }
         .search-box input {
-            padding: 6px 12px;
+            padding: 6px var(--space-3, 12px);
             border: 1px solid var(--border, #ddd);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-md, 13px);
             width: 200px;
             background: var(--surface, #fff);
@@ -89,7 +89,7 @@ $translationNamespaces = ['common', 'system-wiki'];
             background: var(--wiki-accent, #c62828);
             color: var(--wiki-on-accent, #fff);
             border: none;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             cursor: pointer;
             font-size: var(--font-size-md, 13px);
         }
@@ -102,20 +102,20 @@ $translationNamespaces = ['common', 'system-wiki'];
             background: var(--surface, #fff);
             border-right: 1px solid var(--border, #e0e0e0);
             overflow-y: auto;
-            padding: 12px 0;
+            padding: var(--space-3, 12px) 0;
         }
         .sidebar-title {
             font-size: var(--font-size-xs, 11px);
             font-weight: 600;
             text-transform: uppercase;
             color: var(--text-faint, #999);
-            padding: 0 16px 8px;
+            padding: 0 var(--space-4, 16px) var(--space-2, 8px);
             letter-spacing: 0.5px;
         }
         .tree-item {
             display: flex;
             align-items: center;
-            padding: 5px 12px 5px calc(12px + var(--depth, 0) * 18px);
+            padding: 5px var(--space-3, 12px) 5px calc(12px + var(--depth, 0) * 18px);
             cursor: pointer;
             font-size: var(--font-size-md, 13px);
             color: var(--text, #444);
@@ -130,7 +130,7 @@ $translationNamespaces = ['common', 'system-wiki'];
             display: flex;
             align-items: center;
             justify-content: center;
-            margin-right: 4px;
+            margin-right: var(--space-1, 4px);
             font-size: var(--font-size-xs, 11px);
             color: var(--text-faint, #999);
             flex-shrink: 0;
@@ -144,7 +144,7 @@ $translationNamespaces = ['common', 'system-wiki'];
             margin-left: auto;
             font-size: var(--font-size-xs, 11px);
             color: var(--text-faint, #aaa);
-            padding-left: 8px;
+            padding-left: var(--space-2, 8px);
         }
         .tree-children { display: none; }
         .tree-children.open { display: block; }
@@ -157,7 +157,7 @@ $translationNamespaces = ['common', 'system-wiki'];
             overflow: hidden;
         }
         .file-list-header {
-            padding: 12px 20px;
+            padding: var(--space-3, 12px) var(--space-5, 20px);
             border-bottom: 1px solid var(--border-soft, #eee);
             font-size: var(--font-size-lg, 14px);
             font-weight: 500;
@@ -180,7 +180,7 @@ $translationNamespaces = ['common', 'system-wiki'];
         }
         .file-table th {
             text-align: left;
-            padding: 8px 16px;
+            padding: var(--space-2, 8px) var(--space-4, 16px);
             background: var(--surface-3, #f9f9f9);
             border-bottom: 1px solid var(--border-soft, #eee);
             font-weight: 600;
@@ -190,7 +190,7 @@ $translationNamespaces = ['common', 'system-wiki'];
             z-index: 1;
         }
         .file-table td {
-            padding: 7px 16px;
+            padding: 7px var(--space-4, 16px);
             border-bottom: 1px solid var(--border-soft, #f0f0f0);
             vertical-align: middle;
         }
@@ -199,7 +199,7 @@ $translationNamespaces = ['common', 'system-wiki'];
         .file-name-cell {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-2, 8px);
         }
         .file-name-cell a {
             color: var(--wiki-accent, #c62828);
@@ -228,11 +228,11 @@ $translationNamespaces = ['common', 'system-wiki'];
         }
         .no-data {
             text-align: center;
-            padding: 60px 20px;
+            padding: 60px var(--space-5, 20px);
             color: var(--text-faint, #aaa);
             font-size: var(--font-size-lg, 14px);
         }
-        .no-data h3 { color: var(--text-muted, #666); margin-bottom: 8px; }
+        .no-data h3 { color: var(--text-muted, #666); margin-bottom: var(--space-2, 8px); }
 
         /* ---- Dark-mode overrides: pale tints that would glow ---- */
         [data-theme-mode="dark"] .stat-chip { background: var(--surface-3, #20242b); }
@@ -255,7 +255,7 @@ $translationNamespaces = ['common', 'system-wiki'];
     <div class="wiki-container">
         <div class="wiki-sidebar" id="sidebar">
             <div class="sidebar-title"><?php echo htmlspecialchars(t('system-wiki.index.folders')); ?></div>
-            <div id="folderTree"><span style="padding:16px;color:var(--text-faint,#aaa);font-size:var(--font-size-md, 13px);display:block;"><?php echo htmlspecialchars(t('system-wiki.index.loading')); ?></span></div>
+            <div id="folderTree"><span style="padding:var(--space-4, 16px);color:var(--text-faint,#aaa);font-size:var(--font-size-md, 13px);display:block;"><?php echo htmlspecialchars(t('system-wiki.index.loading')); ?></span></div>
         </div>
         <div class="wiki-main">
             <div class="file-list-header">

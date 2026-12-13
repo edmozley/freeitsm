@@ -140,7 +140,7 @@ $translationNamespaces = ['common', 'lms'];
     <div class="modal" id="courseModal">
         <div class="modal-content" style="max-width: 560px;">
             <div class="modal-header"><?php echo htmlspecialchars(t('lms.editor.course_settings')); ?></div>
-            <form id="courseForm" style="padding: 20px 24px;">
+            <form id="courseForm" style="padding: var(--space-5, 20px) var(--space-6, 24px);">
                 <div class="form-group">
                     <label><?php echo htmlspecialchars(t('lms.editor.course_title')); ?> *</label>
                     <input type="text" id="cTitle" required>
@@ -166,7 +166,7 @@ $translationNamespaces = ['common', 'lms'];
     <div class="modal" id="questionModal">
         <div class="modal-content" style="max-width: 640px;">
             <div class="modal-header" id="questionModalTitle"><?php echo htmlspecialchars(t('lms.editor.add_question')); ?></div>
-            <form id="questionForm" style="padding: 20px 24px;">
+            <form id="questionForm" style="padding: var(--space-5, 20px) var(--space-6, 24px);">
                 <input type="hidden" id="qId">
                 <div class="form-group">
                     <label><?php echo htmlspecialchars(t('lms.editor.question_text')); ?> *</label>
@@ -201,7 +201,7 @@ $translationNamespaces = ['common', 'lms'];
     <div class="modal" id="outlineModal">
         <div class="modal-content" style="max-width: 560px;">
             <div class="modal-header"><?php echo htmlspecialchars(t('lms.editor.ai_outline')); ?></div>
-            <form id="outlineForm" style="padding: 20px 24px;">
+            <form id="outlineForm" style="padding: var(--space-5, 20px) var(--space-6, 24px);">
                 <div class="form-group">
                     <label><?php echo htmlspecialchars(t('lms.editor.outline_topic')); ?> *</label>
                     <input type="text" id="oTopic" required placeholder="<?php echo htmlspecialchars(t('lms.editor.outline_topic_placeholder')); ?>">
@@ -223,7 +223,7 @@ $translationNamespaces = ['common', 'lms'];
     <div class="modal" id="lessonAiModal">
         <div class="modal-content" style="max-width: 560px;">
             <div class="modal-header"><?php echo htmlspecialchars(t('lms.editor.ai_lesson')); ?></div>
-            <form id="lessonAiForm" style="padding: 20px 24px;">
+            <form id="lessonAiForm" style="padding: var(--space-5, 20px) var(--space-6, 24px);">
                 <?php // GH #217: no article picker while Knowledge is switched off - the AI works from the title alone.
                 // moduleIsEnabled, not analystCanAccessModule: authors need not have Knowledge (api/lms/knowledge_articles.php).
                 if (moduleIsEnabled(connectToDatabase(), 'knowledge')): ?>

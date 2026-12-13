@@ -9,7 +9,7 @@
  * not; the trio is --danger-bg / --danger-text / --danger-border.
  */
 
-.fd-panel { margin-top: 8px; }
+.fd-panel { margin-top: var(--space-2, 8px); }
 
 /* ⚠️ This panel is dropped into a dozen different pages, each with its own idea
    of what a bare element looks like. Anything the layout depends on is stated
@@ -42,8 +42,8 @@
     display: block;          /* a <label> is inline by default — see the note above */
     width: 100%;
     border: 1.5px dashed var(--border, #ccc);
-    border-radius: 8px;
-    padding: 18px 16px;
+    border-radius: var(--radius-lg, 8px);
+    padding: 18px var(--space-4, 16px);
     margin: 0;
     text-align: center;
     color: var(--text-muted, #666);
@@ -66,26 +66,26 @@
 }
 
 /* -- Add a link ---------------------------------------------------------- */
-.fd-linkrow { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+.fd-linkrow { display: flex; gap: var(--space-2, 8px); margin-top: 10px; flex-wrap: wrap; }
 .fd-linkrow input {
     flex: 1; min-width: 180px;
-    padding: 8px 11px; font-size: var(--font-size-md, 13px);
-    border: 1px solid var(--border, #ccc); border-radius: 6px;
+    padding: var(--space-2, 8px) 11px; font-size: var(--font-size-md, 13px);
+    border: 1px solid var(--border, #ccc); border-radius: var(--radius-md, 6px);
     background: var(--surface, #fff); color: var(--text, #333);
 }
 .fd-linkrow input:focus { outline: none; border-color: var(--accent, #0078d4); }
 
 /* -- The list ------------------------------------------------------------ */
-.fd-list { margin-top: 12px; display: flex; flex-direction: column; gap: 8px; }
+.fd-list { margin-top: var(--space-3, 12px); display: flex; flex-direction: column; gap: var(--space-2, 8px); }
 
 .fd-item {
     display: flex; align-items: flex-start; gap: 10px;
-    padding: 10px 12px;
+    padding: 10px var(--space-3, 12px);
     border: 1px solid var(--border, #e0e0e0); border-radius: 7px;
     background: var(--surface, #fff);
 }
 .fd-icon {
-    flex: 0 0 auto; width: 28px; height: 28px; border-radius: 6px;
+    flex: 0 0 auto; width: 28px; height: 28px; border-radius: var(--radius-md, 6px);
     display: flex; align-items: center; justify-content: center;
     background: var(--surface-2, #f3f4f6); color: var(--text-muted, #666);
 }
@@ -101,7 +101,7 @@
     margin-top: 2px; word-break: break-word;
 }
 .fd-meta {
-    font-size: var(--font-size-xs, 11px); color: var(--text-dim, #999); margin-top: 4px;
+    font-size: var(--font-size-xs, 11px); color: var(--text-dim, #999); margin-top: var(--space-1, 4px);
 }
 
 /* Where else this document is attached. Shown because attaching somewhere
@@ -110,7 +110,7 @@
     margin-top: 5px; display: flex; flex-wrap: wrap; gap: 5px;
 }
 .fd-also-tag {
-    font-size: var(--font-size-xs, 11px); padding: 1px 7px; border-radius: 10px;
+    font-size: var(--font-size-xs, 11px); padding: 1px 7px; border-radius: var(--radius-xl, 10px);
     background: var(--warning-bg, #fef3c7);
     color: var(--warning-text, #92400e);
     border: 1px solid var(--warning-border, #f0d9a8);
@@ -119,13 +119,13 @@
 /* The Help Centre (GH #177): on a knowledge article only. One line saying what
    customers get, and a tag per document saying whether it is one of them. */
 .fd-hc {
-    font-size: var(--font-size-md, 13px); line-height: 1.5; padding: 8px 11px; border-radius: 6px; margin: 0 0 10px;
+    font-size: var(--font-size-md, 13px); line-height: 1.5; padding: var(--space-2, 8px) 11px; border-radius: var(--radius-md, 6px); margin: 0 0 10px;
     background: var(--info-bg, #eff6ff); color: var(--info-text, #1e40af);
     border: 1px solid var(--info-border, #bfdbfe);
 }
 .fd-hc a { color: inherit; font-weight: 600; }
 .fd-hc-tag {
-    font-size: var(--font-size-xs, 11px); padding: 1px 7px; border-radius: 10px; display: inline-block; margin-top: 5px;
+    font-size: var(--font-size-xs, 11px); padding: 1px 7px; border-radius: var(--radius-xl, 10px); display: inline-block; margin-top: 5px;
     background: var(--success-bg, #dcfce7); color: var(--success-text, #166534);
     border: 1px solid var(--success-border, #bbf7d0);
 }
@@ -136,7 +136,7 @@
 
 .fd-actions { flex: 0 0 auto; display: flex; gap: 6px; align-items: center; }
 .fd-btn {
-    padding: 4px 9px; font-size: var(--font-size-sm, 12px); border-radius: 5px; cursor: pointer;
+    padding: var(--space-1, 4px) 9px; font-size: var(--font-size-sm, 12px); border-radius: 5px; cursor: pointer;
     border: 1px solid var(--border, #ccc);
     background: var(--surface, #fff); color: var(--text, #333);
 }
@@ -160,17 +160,17 @@
     position: fixed; inset: 0; z-index: 20000;
     background: rgba(0, 0, 0, 0.45);
     display: flex; align-items: center; justify-content: center;
-    padding: 20px;
+    padding: var(--space-5, 20px);
 }
 .fd-modal {
     width: 100%; max-width: 460px; max-height: 80vh; overflow: auto;
     background: var(--surface, #fff); color: var(--text, #333);
-    border: 1px solid var(--border, #e0e0e0); border-radius: 10px;
+    border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-xl, 10px);
     box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
 }
 .fd-modal-head {
     display: flex; align-items: center; gap: 10px;
-    padding: 13px 16px; border-bottom: 1px solid var(--border, #e0e0e0);
+    padding: 13px var(--space-4, 16px); border-bottom: 1px solid var(--border, #e0e0e0);
 }
 .fd-modal-title { flex: 1; font-size: var(--font-size-lg, 14px); word-break: break-word; }
 .fd-modal-x {
@@ -178,8 +178,8 @@
     font-size: var(--font-size-4xl, 24px); line-height: 1; color: var(--text-dim, #999);
 }
 .fd-modal-x:hover { color: var(--text, #333); }
-.fd-modal-body { padding: 14px 16px; font-size: var(--font-size-md, 13px); }
-.fd-modal-desc { margin: 0 0 8px; }
+.fd-modal-body { padding: 14px var(--space-4, 16px); font-size: var(--font-size-md, 13px); }
+.fd-modal-desc { margin: 0 0 var(--space-2, 8px); }
 .fd-modal-meta { margin: 0 0 6px; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); }
 .fd-modal-sub {
     margin: 14px 0 6px; font-size: var(--font-size-sm, 12px); font-weight: 600;
@@ -187,10 +187,10 @@
     color: var(--text-dim, #999);
 }
 .fd-modal-links { margin: 0; padding-left: 18px; }
-.fd-modal-links li { margin-bottom: 4px; word-break: break-word; }
+.fd-modal-links li { margin-bottom: var(--space-1, 4px); word-break: break-word; }
 .fd-modal-links a { color: var(--accent, #0078d4); }
 .fd-modal-hidden {
-    margin: 10px 0 0; padding: 7px 10px; border-radius: 6px; font-size: var(--font-size-sm, 12px);
+    margin: 10px 0 0; padding: 7px 10px; border-radius: var(--radius-md, 6px); font-size: var(--font-size-sm, 12px);
     background: var(--warning-bg, #fef3c7);
     color: var(--warning-text, #92400e);
     border: 1px solid var(--warning-border, #f0d9a8);
@@ -201,7 +201,7 @@
     font-size: var(--font-size-md, 13px); color: var(--text-dim, #999);
 }
 .fd-error {
-    margin-top: 10px; padding: 9px 12px; border-radius: 6px; font-size: var(--font-size-md, 13px);
+    margin-top: 10px; padding: 9px var(--space-3, 12px); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px);
     background: var(--danger-bg, #fee2e2);
     color: var(--danger-text, #991b1b);
     border: 1px solid var(--danger-border, #f0c2c2);
@@ -231,21 +231,21 @@
 .cmdp-info:hover { border-color: var(--accent, #0078d4); color: var(--accent, #0078d4); }
 
 /* -- Attach one that already exists -------------------------------------- */
-.fd-existing { margin-top: 8px; position: relative; }
+.fd-existing { margin-top: var(--space-2, 8px); position: relative; }
 .fd-find {
-    width: 100%; padding: 8px 11px; font-size: var(--font-size-md, 13px);
-    border: 1px solid var(--border, #ccc); border-radius: 6px;
+    width: 100%; padding: var(--space-2, 8px) 11px; font-size: var(--font-size-md, 13px);
+    border: 1px solid var(--border, #ccc); border-radius: var(--radius-md, 6px);
     background: var(--surface, #fff); color: var(--text, #333);
 }
 .fd-find:focus { outline: none; border-color: var(--accent, #0078d4); }
 .fd-findresults {
-    margin-top: 6px; border: 1px solid var(--border, #ccc); border-radius: 6px;
+    margin-top: 6px; border: 1px solid var(--border, #ccc); border-radius: var(--radius-md, 6px);
     background: var(--surface, #fff); max-height: 220px; overflow: auto;
 }
 .fd-findresults[hidden] { display: none; }
 .fd-findrow {
     display: block; width: 100%; text-align: left; cursor: pointer;
-    padding: 8px 11px; border: none; border-bottom: 1px solid var(--border, #eee);
+    padding: var(--space-2, 8px) 11px; border: none; border-bottom: 1px solid var(--border, #eee);
     background: none; color: var(--text, #333); font-size: var(--font-size-md, 13px);
 }
 .fd-findrow:last-child { border-bottom: none; }
@@ -262,6 +262,6 @@
 .fd-findfile .fd-findtitle { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .fd-findfile .fd-findwhere { flex: 1 1 100%; order: 3; }
 .fd-findhows { display: inline-flex; gap: 6px; }
-.fd-findhow { padding: 2px 10px; font-size: var(--font-size-sm, 12px); border: 1px solid var(--border, #ddd); border-radius: 4px; background: var(--surface, #fff); color: var(--accent, #0078d4); cursor: pointer; }
+.fd-findhow { padding: 2px 10px; font-size: var(--font-size-sm, 12px); border: 1px solid var(--border, #ddd); border-radius: var(--radius-sm, 4px); background: var(--surface, #fff); color: var(--accent, #0078d4); cursor: pointer; }
 .fd-findhow:hover { background: var(--surface-2, #f5f5f5); }
 .fd-title .fd-muted { color: var(--text-muted, #666); font-style: italic; }

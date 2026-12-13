@@ -161,13 +161,13 @@ foreach ($formActionDefs as $def) {
             overflow-y: auto;
             background: var(--surface, white);
             border: 1px solid var(--border, #e5e7eb);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             box-shadow: 0 8px 24px var(--shadow, rgba(0,0,0,0.12));
             z-index: 100;
         }
         .versions-dropdown .vd-loading,
         .versions-dropdown .vd-empty {
-            padding: 20px 16px;
+            padding: var(--space-5, 20px) var(--space-4, 16px);
             text-align: center;
             color: var(--text-faint, #9ca3af);
             font-size: var(--font-size-md, 13px);
@@ -189,7 +189,7 @@ foreach ($formActionDefs as $def) {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-2, 8px);
         }
         .versions-dropdown .vd-row-title {
             font-weight: 600;
@@ -203,7 +203,7 @@ foreach ($formActionDefs as $def) {
         .versions-dropdown .vd-pill {
             display: inline-block;
             padding: 1px 7px;
-            border-radius: 10px;
+            border-radius: var(--radius-xl, 10px);
             font-size: var(--font-size-xs, 11px);
             font-weight: 600;
             background: var(--forms-accent, #00897b);
@@ -215,11 +215,11 @@ foreach ($formActionDefs as $def) {
 
         /* Read-only banner under the toolbar for frozen versions. */
         .readonly-banner {
-            margin: 0 0 12px 0;
+            margin: 0 0 var(--space-3, 12px) 0;
             padding: 10px 14px;
             background: var(--warning-bg, #fff7ed);
             border: 1px solid var(--warning-border, #fed7aa);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-md, 13px);
             color: var(--warning-text, #9a3412);
             display: flex;
@@ -240,7 +240,7 @@ foreach ($formActionDefs as $def) {
             display: flex;
             justify-content: flex-end;
             gap: 10px;
-            padding: 12px 30px 19px;   /* +3px bottom for breathing room */
+            padding: var(--space-3, 12px) 30px 19px;   /* +3px bottom for breathing room */
             border-top: 1px solid var(--border, #e0e0e0);
             background: var(--app-bg, #f5f7fa);
         }
@@ -291,7 +291,7 @@ foreach ($formActionDefs as $def) {
         .properties-close {
             background: none; border: none;
             font-size: var(--font-size-4xl, 24px); line-height: 1;
-            color: var(--text-faint, #999); cursor: pointer; padding: 0 4px;
+            color: var(--text-faint, #999); cursor: pointer; padding: 0 var(--space-1, 4px);
         }
         .properties-close:hover { color: var(--text, #333); }
         .properties-drawer-body {
@@ -308,14 +308,14 @@ foreach ($formActionDefs as $def) {
            visible whenever the drawer is open and the form has been
            saved at least once. */
         .form-meta {
-            padding: 4px 0;
+            padding: var(--space-1, 4px) 0;
             font-size: var(--font-size-md, 13px);
             color: var(--text-muted, #555);
             line-height: 1.7;
             display: grid;
             grid-template-columns: max-content 1fr;
             column-gap: 14px;
-            row-gap: 4px;
+            row-gap: var(--space-1, 4px);
             margin: 0;
         }
         .form-meta dt { color: var(--text-dim, #888); font-weight: 500; margin: 0; }
@@ -323,7 +323,7 @@ foreach ($formActionDefs as $def) {
         .form-meta .form-meta-version {
             display: inline-block;
             padding: 2px 10px;
-            border-radius: 10px;
+            border-radius: var(--radius-xl, 10px);
             background: var(--forms-accent, #00897b);
             color: white;
             font-weight: 600;
@@ -345,17 +345,17 @@ foreach ($formActionDefs as $def) {
         }
         .ai-modal-overlay.active { display: flex; }
         .ai-modal {
-            background: var(--surface, #fff); border-radius: 8px; box-shadow: 0 10px 40px var(--shadow, rgba(0,0,0,0.2));
+            background: var(--surface, #fff); border-radius: var(--radius-lg, 8px); box-shadow: 0 10px 40px var(--shadow, rgba(0,0,0,0.2));
             width: 640px; max-width: calc(100vw - 40px); max-height: calc(100vh - 40px); overflow: hidden;
             display: flex; flex-direction: column;
         }
         .ai-modal-header {
-            padding: 16px 20px; border-bottom: 1px solid var(--border-soft, #eee);
+            padding: var(--space-4, 16px) var(--space-5, 20px); border-bottom: 1px solid var(--border-soft, #eee);
             display: flex; justify-content: space-between; align-items: center;
         }
         .ai-modal-header h3 {
             margin: 0; font-size: var(--font-size-xl, 16px); color: var(--text, #333);
-            display: flex; align-items: center; gap: 8px;
+            display: flex; align-items: center; gap: var(--space-2, 8px);
         }
         .ai-sparkle {
             display: inline-block; font-size: var(--font-size-xl, 16px);
@@ -368,13 +368,13 @@ foreach ($formActionDefs as $def) {
             color: var(--text-faint, #999); cursor: pointer; padding: 0;
         }
         .ai-modal-close:hover { color: var(--text, #333); }
-        .ai-modal-body { padding: 20px; overflow-y: auto; flex: 1; }
+        .ai-modal-body { padding: var(--space-5, 20px); overflow-y: auto; flex: 1; }
         .ai-modal-body label {
             display: block; margin-bottom: 6px; font-weight: 500;
             font-size: var(--font-size-md, 13px); color: var(--text, #333);
         }
         .ai-modal-body textarea {
-            width: 100%; padding: 10px 12px; border: 1px solid var(--border, #ddd); border-radius: 5px;
+            width: 100%; padding: 10px var(--space-3, 12px); border: 1px solid var(--border, #ddd); border-radius: 5px;
             font-size: var(--font-size-md, 13px); box-sizing: border-box; font-family: inherit;
             min-height: 110px; resize: vertical;
         }
@@ -393,12 +393,12 @@ foreach ($formActionDefs as $def) {
         .ai-modal-body .ai-examples li:hover { color: #4f46e5; text-decoration: underline; }
 
         .ai-progress {
-            margin-top: 16px; padding: 14px;
-            background: var(--surface-2, #f8fafc); border: 1px solid var(--border, #e2e8f0); border-radius: 6px;
+            margin-top: var(--space-4, 16px); padding: 14px;
+            background: var(--surface-2, #f8fafc); border: 1px solid var(--border, #e2e8f0); border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-sm, 12px); color: var(--text-muted, #475569);
         }
         .ai-progress .ai-progress-status {
-            display: flex; align-items: center; gap: 8px; font-weight: 500; margin-bottom: 8px;
+            display: flex; align-items: center; gap: var(--space-2, 8px); font-weight: 500; margin-bottom: var(--space-2, 8px);
         }
         .ai-progress .ai-spinner {
             width: 12px; height: 12px; border-radius: 50%;
@@ -407,13 +407,13 @@ foreach ($formActionDefs as $def) {
         }
         @keyframes ai-spin { to { transform: rotate(360deg); } }
         .ai-progress .ai-progress-counters {
-            display: flex; gap: 14px; font-size: var(--font-size-xs, 11px); color: var(--text-muted, #6b7280); margin-bottom: 8px;
+            display: flex; gap: 14px; font-size: var(--font-size-xs, 11px); color: var(--text-muted, #6b7280); margin-bottom: var(--space-2, 8px);
         }
         .ai-progress .ai-progress-counters span strong { color: var(--text, #1f2937); }
         .ai-progress pre.ai-stream {
             margin: 0; max-height: 180px; overflow: auto;
             background: #0f172a; color: #cbd5e1; padding: 10px;
-            border-radius: 4px; font-size: var(--font-size-xs, 11px); line-height: 1.45;
+            border-radius: var(--radius-sm, 4px); font-size: var(--font-size-xs, 11px); line-height: 1.45;
             font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
             white-space: pre-wrap; word-break: break-word;
         }
@@ -422,8 +422,8 @@ foreach ($formActionDefs as $def) {
         }
 
         .ai-modal-footer {
-            padding: 14px 20px; border-top: 1px solid var(--border-soft, #eee);
-            display: flex; justify-content: flex-end; gap: 8px;
+            padding: 14px var(--space-5, 20px); border-top: 1px solid var(--border-soft, #eee);
+            display: flex; justify-content: flex-end; gap: var(--space-2, 8px);
         }
         .ai-modal-footer .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
@@ -436,7 +436,7 @@ foreach ($formActionDefs as $def) {
             padding: 14px;
             background: #f0f9ff;
             border: 1px solid #bae6fd;
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-md, 13px);
             color: #0c4a6e;
         }
@@ -447,19 +447,19 @@ foreach ($formActionDefs as $def) {
         }
         .ai-proposal .ai-prop-list {
             list-style: none;
-            margin: 0 0 12px 0;
+            margin: 0 0 var(--space-3, 12px) 0;
             padding: 0;
             max-height: 220px;
             overflow-y: auto;
             background: var(--surface, white);
             border: 1px solid var(--border, #e2e8f0);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
         }
         .ai-proposal .ai-prop-list li {
             display: flex;
             align-items: center;
             gap: 10px;
-            padding: 8px 12px;
+            padding: var(--space-2, 8px) var(--space-3, 12px);
             border-bottom: 1px solid var(--border-soft, #f1f5f9);
             font-size: var(--font-size-md, 13px);
             color: var(--text, #1e293b);
@@ -467,8 +467,8 @@ foreach ($formActionDefs as $def) {
         .ai-proposal .ai-prop-list li:last-child { border-bottom: none; }
         .ai-proposal .ai-prop-badge {
             display: inline-block;
-            padding: 1px 8px;
-            border-radius: 10px;
+            padding: 1px var(--space-2, 8px);
+            border-radius: var(--radius-xl, 10px);
             color: white;
             font-weight: 600;
             font-size: var(--font-size-xs, 11px);
@@ -499,7 +499,7 @@ foreach ($formActionDefs as $def) {
         .field-labelpos-picker select,
         .field-width-picker select {
             padding: 3px 6px; font-size: var(--font-size-sm, 12px); font-family: inherit;
-            border: 1px solid var(--border, #ddd); border-radius: 4px;
+            border: 1px solid var(--border, #ddd); border-radius: var(--radius-sm, 4px);
             background: var(--surface, #fff); color: var(--text, #333);
         }
         /* ── The Catalogue tab (GH #348): the card's settings, and the card beside them ── */
@@ -509,17 +509,17 @@ foreach ($formActionDefs as $def) {
         #tabContentCatalogue .field-group > label { display: block; font-size: var(--font-size-sm, 12px); font-weight: 600; color: var(--text-muted, #666);
             margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.3px; }
         #tabContentCatalogue input[type="text"], #tabContentCatalogue input[type="number"], #tabContentCatalogue select {
-            padding: 10px 12px; border: 1px solid var(--border, #ddd); border-radius: 5px; font-size: var(--font-size-lg, 14px); font-family: inherit;
+            padding: 10px var(--space-3, 12px); border: 1px solid var(--border, #ddd); border-radius: 5px; font-size: var(--font-size-lg, 14px); font-family: inherit;
             box-sizing: border-box; background: var(--surface, #fff); color: var(--text, #333); }
         #tabContentCatalogue input[type="text"] { width: 100%; }
         #tabContentCatalogue input:focus, #tabContentCatalogue select:focus { outline: none; border-color: var(--forms-accent, var(--accent, #0078d4)); }
         #tabContentCatalogue .cc-count { text-transform: none; letter-spacing: 0; }
         .cc-layout { display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 28px; align-items: start; }
         .cc-side { position: sticky; top: 0; }
-        .cc-side-label { font-size: var(--font-size-xs, 11px); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-faint, #999); margin-bottom: 8px; }
+        .cc-side-label { font-size: var(--font-size-xs, 11px); text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-faint, #999); margin-bottom: var(--space-2, 8px); }
         .cc-count { float: right; font-size: var(--font-size-xs, 11px); font-weight: 400; color: var(--text-faint, #999); }
         .cc-count.over { color: var(--danger, #c62828); }
-        .cc-price-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .cc-price-row { display: flex; gap: var(--space-2, 8px); align-items: center; flex-wrap: wrap; }
         .cc-price-row input { flex: 0 0 140px; width: 140px; }
         .cc-price-row select { flex: 0 0 auto; width: auto; }
         /* GH #348 slice 3: who an approved request's ticket goes to - label beside each picker. */
@@ -530,8 +530,8 @@ foreach ($formActionDefs as $def) {
         .cc-currency select { margin-top: 6px; max-width: 100%; }
         .cc-hint { display: block; margin-top: 6px; font-size: var(--font-size-sm, 12px); color: var(--text-faint, #999); }
         /* The picture: one zone to click, drop a file on or paste into - 16:9, as the card draws it. */
-        .cc-drop { position: relative; aspect-ratio: 16 / 9; max-width: 420px; border: 2px dashed var(--border, #d0d5da); border-radius: 8px;
-            display: flex; align-items: center; justify-content: center; text-align: center; padding: 12px; box-sizing: border-box;
+        .cc-drop { position: relative; aspect-ratio: 16 / 9; max-width: 420px; border: 2px dashed var(--border, #d0d5da); border-radius: var(--radius-lg, 8px);
+            display: flex; align-items: center; justify-content: center; text-align: center; padding: var(--space-3, 12px); box-sizing: border-box;
             font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); cursor: pointer; overflow: hidden; background: var(--surface-2, #f7f8fa); }
         .cc-drop:hover, .cc-drop.dragover { border-color: var(--accent, #0078d4); color: var(--accent, #0078d4); }
         .cc-drop.is-off { cursor: not-allowed; opacity: 0.7; }
@@ -539,11 +539,11 @@ foreach ($formActionDefs as $def) {
         .cc-drop.has-image { border-style: solid; padding: 0; }
         .cc-drop-remove { position: absolute; top: 8px; right: 8px; z-index: 1; padding: 5px 10px; border-radius: 5px; border: none;
             background: rgba(0,0,0,0.6); color: #fff; font-size: var(--font-size-sm, 12px); cursor: pointer; }
-        .cc-note { margin: 0 0 16px; padding: 9px 12px; border-radius: 6px; font-size: var(--font-size-md, 13px); background: var(--warning-bg, #fef3c7); color: var(--warning-text, #92400e); }
-        .cc-card { background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: 8px; overflow: hidden; }
+        .cc-note { margin: 0 0 var(--space-4, 16px); padding: 9px var(--space-3, 12px); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); background: var(--warning-bg, #fef3c7); color: var(--warning-text, #92400e); }
+        .cc-card { background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-lg, 8px); overflow: hidden; }
         .cc-card-img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
-        .cc-card-body { padding: 14px 16px; }
-        .cc-card-title { font-size: var(--font-size-xl, 16px); font-weight: 600; margin-bottom: 4px; color: var(--text, #333); }
+        .cc-card-body { padding: 14px var(--space-4, 16px); }
+        .cc-card-title { font-size: var(--font-size-xl, 16px); font-weight: 600; margin-bottom: var(--space-1, 4px); color: var(--text, #333); }
         .cc-card-desc { font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); line-height: 1.45; }
         .cc-card-price { margin-top: 10px; font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--accent, #0078d4); }
         @media (max-width: 900px) { .cc-layout { grid-template-columns: 1fr; } .cc-side { position: static; } }
@@ -563,7 +563,7 @@ foreach ($formActionDefs as $def) {
                  Save + Cancel sit in the sticky footer where the eye
                  naturally lands after finishing the form. -->
             <div class="editor-toolbar">
-                <div style="display: flex; align-items: center; gap: 12px;">
+                <div style="display: flex; align-items: center; gap: var(--space-3, 12px);">
                     <h2 id="editorTitle"><?php echo htmlspecialchars(t('forms.editor.title_new')); ?></h2>
                     <!-- v-pill from #434 — quick at-a-glance version
                          indicator next to the title. Click to open the
@@ -2147,19 +2147,19 @@ foreach ($formActionDefs as $def) {
                                     + esc(window.t('forms.field.lookup_src_' + o.key)) + `</option>`).join('')}
                             </select>
                             ${src === 'cmdb' && (window.FORMS_CMDB_CLASSES || []).length ? `
-                                <div class="field-options-label" style="margin-top:8px;">${esc(window.t('forms.field.lookup_class'))}</div>
+                                <div class="field-options-label" style="margin-top:var(--space-2, 8px);">${esc(window.t('forms.field.lookup_class'))}</div>
                                 <select onchange="setLookupClass(${i}, this.value)">
                                     <option value="">${esc(window.t('forms.field.lookup_class_any'))}</option>
                                     ${window.FORMS_CMDB_CLASSES.map(c => `<option value="${c.id}" ${lookupClassOf(f) === String(c.id) ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
                                 </select>` : ''}
                             ${src === 'cost_centre' ? `
-                                <label class="field-required-toggle" style="margin-top:8px;" title="${escAttr(window.t('forms.field.lookup_start_own_hint'))}">
+                                <label class="field-required-toggle" style="margin-top:var(--space-2, 8px);" title="${escAttr(window.t('forms.field.lookup_start_own_hint'))}">
                                     <input type="checkbox" ${f.config && f.config.lookup_start_own ? 'checked' : ''}
                                            onchange="setLookupStartOwn(${i}, this.checked)">
                                     ${esc(window.t('forms.field.lookup_start_own'))}
                                 </label>` : ''}
                             ${meta && meta.portalSafe ? `
-                                <label class="field-required-toggle" style="margin-top:8px;">
+                                <label class="field-required-toggle" style="margin-top:var(--space-2, 8px);">
                                     <input type="checkbox" ${f.config && f.config.portal_lookup ? 'checked' : ''}
                                            onchange="setLookupPortal(${i}, this.checked)">
                                     ${esc(window.t('forms.field.lookup_portal'))}

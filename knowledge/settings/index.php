@@ -51,11 +51,11 @@ $translationNamespaces = ['common', 'knowledge'];
             overflow-y: auto;
             max-width: none;
             margin: 0;
-            padding: 16px 30px 24px;
+            padding: var(--space-4, 16px) 30px var(--space-6, 24px);
         }
 
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
         }
 
         .form-group label {
@@ -70,9 +70,9 @@ $translationNamespaces = ['common', 'knowledge'];
         .form-group input:not([type="radio"]):not([type="checkbox"]),
         .form-group select {
             width: 100%;
-            padding: 10px 12px;
+            padding: 10px var(--space-3, 12px);
             border: 1px solid var(--border, #ddd);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-lg, 14px);
         }
 
@@ -85,27 +85,27 @@ $translationNamespaces = ['common', 'knowledge'];
 
         .form-group small {
             display: block;
-            margin-top: 4px;
+            margin-top: var(--space-1, 4px);
             color: var(--text-dim, #888);
             font-size: var(--font-size-sm, 12px);
         }
 
         /* Embeddings tab (GH #449) */
-        .emb-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 20px; }
-        .emb-model-row { display: flex; gap: 8px; }
+        .emb-fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 var(--space-5, 20px); }
+        .emb-model-row { display: flex; gap: var(--space-2, 8px); }
         .emb-model-row select { flex: 1; min-width: 0; }
-        .emb-note { padding: 12px 14px; border-radius: 6px; background: var(--surface-2, #f9f9f9); color: var(--text-muted, #666); font-size: var(--font-size-md, 13px); margin: 0 0 16px; }
+        .emb-note { padding: var(--space-3, 12px) 14px; border-radius: var(--radius-md, 6px); background: var(--surface-2, #f9f9f9); color: var(--text-muted, #666); font-size: var(--font-size-md, 13px); margin: 0 0 var(--space-4, 16px); }
         .emb-note.warn { background: var(--warning-bg, #fff3cd); color: var(--warning-text, #856404); }
         .emb-msg { font-size: var(--font-size-md, 13px); margin-left: 10px; }
         .emb-msg.ok { color: var(--success-text, #155724); }
         .emb-msg.bad { color: var(--danger-text, #721c24); }
-        .emb-errors { margin: 8px 0 0; padding-left: 18px; }
+        .emb-errors { margin: var(--space-2, 8px) 0 0; padding-left: 18px; }
         #generateEmbeddingsBtn:disabled { opacity: .5; cursor: not-allowed; }
 
         .form-row {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 20px;
+            gap: var(--space-5, 20px);
         }
 
         .radio-group {
@@ -120,7 +120,7 @@ $translationNamespaces = ['common', 'knowledge'];
             gap: 10px;
             padding: 15px;
             border: 1px solid var(--border, #ddd);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             cursor: pointer;
             transition: all 0.2s;
         }
@@ -145,7 +145,7 @@ $translationNamespaces = ['common', 'knowledge'];
         .radio-option-title {
             font-weight: 500;
             color: var(--text, #333);
-            margin-bottom: 4px;
+            margin-bottom: var(--space-1, 4px);
         }
 
         .radio-option-desc {
@@ -154,8 +154,8 @@ $translationNamespaces = ['common', 'knowledge'];
         }
 
         .smtp-settings {
-            margin-top: 20px;
-            padding-top: 20px;
+            margin-top: var(--space-5, 20px);
+            padding-top: var(--space-5, 20px);
             border-top: 1px solid var(--border, #e0e0e0);
             display: none;
         }
@@ -165,8 +165,8 @@ $translationNamespaces = ['common', 'knowledge'];
         }
 
         .mailbox-settings {
-            margin-top: 20px;
-            padding-top: 20px;
+            margin-top: var(--space-5, 20px);
+            padding-top: var(--space-5, 20px);
             border-top: 1px solid var(--border, #e0e0e0);
             display: none;
         }
@@ -177,15 +177,15 @@ $translationNamespaces = ['common', 'knowledge'];
 
         .form-actions {
             display: flex;
-            gap: 12px;
+            gap: var(--space-3, 12px);
             margin-top: 30px;
-            padding-top: 20px;
+            padding-top: var(--space-5, 20px);
             border-top: 1px solid var(--border, #e0e0e0);
         }
 
         .btn {
-            padding: 10px 20px;
-            border-radius: 4px;
+            padding: 10px var(--space-5, 20px);
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-lg, 14px);
             cursor: pointer;
             border: none;
@@ -233,7 +233,7 @@ $translationNamespaces = ['common', 'knowledge'];
         .test-result {
             margin-top: 15px;
             padding: 15px;
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             display: none;
         }
 
@@ -260,7 +260,7 @@ $translationNamespaces = ['common', 'knowledge'];
         .kb-perm-preview {
             margin: 14px 0;
             padding: 10px 14px;
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             border: 1px solid var(--border, #ddd);
             background: var(--surface, #fff);
             font-size: var(--font-size-md, 13px);
@@ -289,7 +289,7 @@ $translationNamespaces = ['common', 'knowledge'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('knowledge.settings.email_heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 20px;"><?php echo htmlspecialchars(t('knowledge.settings.email_intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-5, 20px);"><?php echo htmlspecialchars(t('knowledge.settings.email_intro')); ?></p>
 
             <form id="emailSettingsForm">
                 <div class="radio-group">
@@ -408,14 +408,14 @@ $translationNamespaces = ['common', 'knowledge'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('knowledge.settings.ai_heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 20px;"><?php echo htmlspecialchars(t('knowledge.settings.ai_intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-5, 20px);"><?php echo htmlspecialchars(t('knowledge.settings.ai_intro')); ?></p>
 
             <!-- Assistant provider/model/key — reusable block (Anthropic / OpenAI / OpenRouter). -->
             <h3 style="font-size: var(--font-size-xl, 16px); margin-bottom: 15px;"><?php echo htmlspecialchars(t('knowledge.settings.ai_chat_heading')); ?></h3>
             <?php renderAiSettingsPanel('knowledge_ai'); ?>
 
             <?php /* GH #525: house rules every Knowledge AI answer must follow - web chat and Ask AI. */ ?>
-            <h3 style="font-size: var(--font-size-xl, 16px); margin: 25px 0 15px 0; padding-top: 20px; border-top: 1px solid var(--border, #e0e0e0);"><?php echo htmlspecialchars(t('knowledge.settings.ai_rules_heading')); ?></h3>
+            <h3 style="font-size: var(--font-size-xl, 16px); margin: 25px 0 15px 0; padding-top: var(--space-5, 20px); border-top: 1px solid var(--border, #e0e0e0);"><?php echo htmlspecialchars(t('knowledge.settings.ai_rules_heading')); ?></h3>
             <form id="aiRulesForm">
                 <div class="form-group">
                     <label for="aiRules"><?php echo htmlspecialchars(t('knowledge.settings.ai_rules_label')); ?></label>
@@ -432,14 +432,14 @@ $translationNamespaces = ['common', 'knowledge'];
                  line on the bill — but it falls back to the chat key above if
                  left blank, so nobody has to configure two things to get going
                  (see writeupAiConfig() in includes/knowledge/writeup_ai.php). -->
-            <h3 style="font-size: var(--font-size-xl, 16px); margin: 25px 0 15px 0; padding-top: 20px; border-top: 1px solid var(--border, #e0e0e0);">Assistant</h3>
+            <h3 style="font-size: var(--font-size-xl, 16px); margin: 25px 0 15px 0; padding-top: var(--space-5, 20px); border-top: 1px solid var(--border, #e0e0e0);">Assistant</h3>
             <p style="color: var(--text-muted, #666); margin-bottom: 15px; font-size: var(--font-size-md, 13px);">
                 Finds the questions your service desk keeps answering that the knowledge base
                 does not cover, and drafts the article. Leave the key blank to reuse the one above.
             </p>
             <?php renderAiSettingsPanel('knowledge_writeup'); ?>
 
-            <h4 style="font-size: var(--font-size-lg, 14px); margin: 22px 0 12px 0;">When the assistant speaks up</h4>
+            <h4 style="font-size: var(--font-size-lg, 14px); margin: 22px 0 var(--space-3, 12px) 0;">When the assistant speaks up</h4>
             <form id="assistantSettingsForm">
                 <div class="form-group">
                     <label for="gapMinCluster">Ask the same question this many times before suggesting an article</label>
@@ -483,7 +483,7 @@ $translationNamespaces = ['common', 'knowledge'];
             </form>
 
             <!-- GH #449: the model that FINDS articles is set on the Embeddings tab, not here. -->
-            <h3 style="font-size: var(--font-size-xl, 16px); margin: 25px 0 15px 0; padding-top: 20px; border-top: 1px solid var(--border, #e0e0e0);"><?php echo htmlspecialchars(t('knowledge.settings.emb_pointer_heading')); ?></h3>
+            <h3 style="font-size: var(--font-size-xl, 16px); margin: 25px 0 15px 0; padding-top: var(--space-5, 20px); border-top: 1px solid var(--border, #e0e0e0);"><?php echo htmlspecialchars(t('knowledge.settings.emb_pointer_heading')); ?></h3>
             <p class="emb-note"><?php echo htmlspecialchars(t('knowledge.settings.emb_pointer')); ?>
                 <?php if (settingsTabVisible($visibleTabs, 'embeddings')): ?><a href="#" onclick="switchTab('embeddings'); return false;" style="color:var(--kb-accent,#8764b8);"><?php echo htmlspecialchars(t('knowledge.settings.emb_pointer_link')); ?></a><?php endif; ?></p>
         </div>
@@ -496,7 +496,7 @@ $translationNamespaces = ['common', 'knowledge'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('knowledge.settings.embeddings_heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 20px;"><?php echo htmlspecialchars(t('knowledge.settings.embeddings_intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-5, 20px);"><?php echo htmlspecialchars(t('knowledge.settings.embeddings_intro')); ?></p>
 
             <!-- Which model makes them (GH #449) - api/knowledge/embedding_settings.php -->
             <h3 style="font-size: var(--font-size-xl, 16px); margin: 0 0 6px 0;"><?php echo htmlspecialchars(t('knowledge.settings.emb_model_heading')); ?></h3>
@@ -542,13 +542,13 @@ $translationNamespaces = ['common', 'knowledge'];
                     <small id="embModelHint"><?php echo htmlspecialchars(t('knowledge.settings.emb_model_hint')); ?></small>
                 </div>
             </div>
-            <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom: 24px;">
+            <div style="display:flex; flex-wrap:wrap; gap:var(--space-2, 8px); align-items:center; margin-bottom: var(--space-6, 24px);">
                 <button type="button" class="btn btn-primary" id="embSave" onclick="embSave()"><?php echo htmlspecialchars(t('knowledge.settings.save')); ?></button>
                 <button type="button" class="btn btn-secondary" id="embTest" onclick="embTest()"><?php echo htmlspecialchars(t('knowledge.settings.emb_test')); ?></button>
                 <span class="emb-msg" id="embMsg"></span>
             </div>
 
-            <div id="embeddingStatus" style="padding: 15px; background: var(--surface-2, #f9f9f9); border-radius: 6px; margin-bottom: 20px;">
+            <div id="embeddingStatus" style="padding: 15px; background: var(--surface-2, #f9f9f9); border-radius: var(--radius-md, 6px); margin-bottom: var(--space-5, 20px);">
                 <div style="display: flex; justify-content: space-between; align-items: center;">
                     <div>
                         <strong><?php echo htmlspecialchars(t('knowledge.settings.embedding_status')); ?></strong>
@@ -563,7 +563,7 @@ $translationNamespaces = ['common', 'knowledge'];
                 <div style="margin-bottom: 10px;">
                     <span id="embeddingProgressText"><?php echo htmlspecialchars(t('knowledge.settings.processing')); ?></span>
                 </div>
-                <div style="background: var(--border, #e0e0e0); border-radius: 4px; height: 8px; overflow: hidden;">
+                <div style="background: var(--border, #e0e0e0); border-radius: var(--radius-sm, 4px); height: 8px; overflow: hidden;">
                     <div id="embeddingProgressBar" style="background: var(--kb-accent, #8764b8); height: 100%; width: 0%; transition: width 0.3s;"></div>
                 </div>
             </div>
@@ -579,7 +579,7 @@ $translationNamespaces = ['common', 'knowledge'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('knowledge.settings.recycle_heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 20px;"><?php echo htmlspecialchars(t('knowledge.settings.recycle_intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-5, 20px);"><?php echo htmlspecialchars(t('knowledge.settings.recycle_intro')); ?></p>
             <form id="recycleBinSettingsForm">
                 <div class="form-group">
                     <label for="recycleBinDays"><?php echo htmlspecialchars(t('knowledge.settings.recycle_days_label')); ?></label>
@@ -607,7 +607,7 @@ $translationNamespaces = ['common', 'knowledge'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('knowledge.settings.images_heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 20px;"><?php echo htmlspecialchars(t('knowledge.settings.images_intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-5, 20px);"><?php echo htmlspecialchars(t('knowledge.settings.images_intro')); ?></p>
             <form id="kbImagesForm">
                 <div class="form-group">
                     <label for="kbImageMaxMb"><?php echo htmlspecialchars(t('knowledge.settings.images_max_label')); ?></label>
@@ -642,7 +642,7 @@ $translationNamespaces = ['common', 'knowledge'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('knowledge.settings.reviews_heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 20px;"><?php echo htmlspecialchars(t('knowledge.settings.reviews_intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-5, 20px);"><?php echo htmlspecialchars(t('knowledge.settings.reviews_intro')); ?></p>
             <form id="kbReviewsForm">
                 <div class="form-group">
                     <label for="kbReviewMode"><?php echo htmlspecialchars(t('knowledge.settings.reviews_mode_label')); ?></label>
@@ -688,7 +688,7 @@ $translationNamespaces = ['common', 'knowledge'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('knowledge.settings.versions_heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 20px;"><?php echo htmlspecialchars(t('knowledge.settings.versions_intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-5, 20px);"><?php echo htmlspecialchars(t('knowledge.settings.versions_intro')); ?></p>
             <form id="kbVersionsForm">
                 <div class="form-group">
                     <label for="kbAutoVersion"><?php echo htmlspecialchars(t('knowledge.settings.versions_label')); ?></label>
@@ -715,7 +715,7 @@ $translationNamespaces = ['common', 'knowledge'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('knowledge.settings.display_heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 20px;"><?php echo htmlspecialchars(t('knowledge.settings.display_intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-5, 20px);"><?php echo htmlspecialchars(t('knowledge.settings.display_intro')); ?></p>
             <form id="kbDisplayForm">
                 <div class="form-group">
                     <label for="kbListPerson"><?php echo htmlspecialchars(t('knowledge.settings.display_person_label')); ?></label>
@@ -738,21 +738,21 @@ $translationNamespaces = ['common', 'knowledge'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('knowledge.settings.perm_model_heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 20px;"><?php echo htmlspecialchars(t('knowledge.settings.perm_model_intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-5, 20px);"><?php echo htmlspecialchars(t('knowledge.settings.perm_model_intro')); ?></p>
 
             <form id="permModelForm" autocomplete="off" onsubmit="event.preventDefault();">
                 <div class="form-group">
-                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: 6px; margin-bottom: 8px; cursor: pointer;">
+                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); margin-bottom: var(--space-2, 8px); cursor: pointer;">
                         <input type="radio" name="kbPermModel" value="containers" onchange="previewPermModel(this.value)">
                         <strong><?php echo htmlspecialchars(t('knowledge.settings.perm_containers_title')); ?></strong>
-                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #777); margin-top: 4px; margin-left: 22px;">
+                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #777); margin-top: var(--space-1, 4px); margin-left: 22px;">
                             <?php echo htmlspecialchars(t('knowledge.settings.perm_containers_desc')); ?>
                         </span>
                     </label>
-                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: 6px; cursor: pointer;">
+                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); cursor: pointer;">
                         <input type="radio" name="kbPermModel" value="filing" onchange="previewPermModel(this.value)">
                         <strong><?php echo htmlspecialchars(t('knowledge.settings.perm_filing_title')); ?></strong>
-                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #777); margin-top: 4px; margin-left: 22px;">
+                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #777); margin-top: var(--space-1, 4px); margin-left: 22px;">
                             <?php echo htmlspecialchars(t('knowledge.settings.perm_filing_desc')); ?>
                         </span>
                     </label>
@@ -778,22 +778,22 @@ $translationNamespaces = ['common', 'knowledge'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('knowledge.settings.left_panel_heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 20px;"><?php echo htmlspecialchars(t('knowledge.settings.left_panel_intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-5, 20px);"><?php echo htmlspecialchars(t('knowledge.settings.left_panel_intro')); ?></p>
 
             <form id="leftPanelForm" autocomplete="off" onsubmit="event.preventDefault();">
                 <div class="form-group">
                     <label style="display: block; margin-bottom: 10px; font-weight: 500; color: var(--text, #333);"><?php echo htmlspecialchars(t('knowledge.settings.visibility')); ?></label>
-                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: 6px; margin-bottom: 8px; cursor: pointer;">
+                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); margin-bottom: var(--space-2, 8px); cursor: pointer;">
                         <input type="radio" name="kbSidebarMode" value="always" onchange="saveSidebarMode(this.value)">
                         <strong><?php echo htmlspecialchars(t('knowledge.settings.always_title')); ?></strong>
-                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #777); margin-top: 4px; margin-left: 22px;">
+                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #777); margin-top: var(--space-1, 4px); margin-left: 22px;">
                             <?php echo htmlspecialchars(t('knowledge.settings.always_desc')); ?>
                         </span>
                     </label>
-                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: 6px; cursor: pointer;">
+                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); cursor: pointer;">
                         <input type="radio" name="kbSidebarMode" value="hover" onchange="saveSidebarMode(this.value)">
                         <strong><?php echo htmlspecialchars(t('knowledge.settings.hover_title')); ?></strong>
-                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #777); margin-top: 4px; margin-left: 22px;">
+                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #777); margin-top: var(--space-1, 4px); margin-left: 22px;">
                             <?php echo htmlspecialchars(t('knowledge.settings.hover_desc')); ?>
                         </span>
                     </label>
@@ -803,19 +803,19 @@ $translationNamespaces = ['common', 'knowledge'];
                      search, folders, tags, buttons and the bin; folders are the
                      newest and largest thing on it, so being able to move them
                      out is the point of this setting. -->
-                <div class="form-group" style="margin-top: 24px;">
+                <div class="form-group" style="margin-top: var(--space-6, 24px);">
                     <label style="display: block; margin-bottom: 10px; font-weight: 500; color: var(--text, #333);"><?php echo htmlspecialchars(t('knowledge.settings.browse_heading')); ?></label>
-                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: 6px; margin-bottom: 8px; cursor: pointer;">
+                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); margin-bottom: var(--space-2, 8px); cursor: pointer;">
                         <input type="radio" name="kbBrowseMode" value="panel" onchange="saveBrowseMode(this.value)">
                         <strong><?php echo htmlspecialchars(t('knowledge.settings.browse_panel_title')); ?></strong>
-                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #777); margin-top: 4px; margin-left: 22px;">
+                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #777); margin-top: var(--space-1, 4px); margin-left: 22px;">
                             <?php echo htmlspecialchars(t('knowledge.settings.browse_panel_desc')); ?>
                         </span>
                     </label>
-                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: 6px; cursor: pointer;">
+                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); cursor: pointer;">
                         <input type="radio" name="kbBrowseMode" value="explorer" onchange="saveBrowseMode(this.value)">
                         <strong><?php echo htmlspecialchars(t('knowledge.settings.browse_explorer_title')); ?></strong>
-                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #777); margin-top: 4px; margin-left: 22px;">
+                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #777); margin-top: var(--space-1, 4px); margin-left: 22px;">
                             <?php echo htmlspecialchars(t('knowledge.settings.browse_explorer_desc')); ?>
                         </span>
                     </label>
@@ -823,19 +823,19 @@ $translationNamespaces = ['common', 'knowledge'];
 
                 <!-- GH #478: the table of contents beside a long article. Personal, like the
                      two above - some people read top to bottom and want the width back. -->
-                <div class="form-group" style="margin-top: 24px;">
+                <div class="form-group" style="margin-top: var(--space-6, 24px);">
                     <label style="display: block; margin-bottom: 10px; font-weight: 500; color: var(--text, #333);"><?php echo htmlspecialchars(t('knowledge.settings.toc_heading')); ?></label>
-                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: 6px; margin-bottom: 8px; cursor: pointer;">
+                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); margin-bottom: var(--space-2, 8px); cursor: pointer;">
                         <input type="radio" name="kbToc" value="show" onchange="saveTocPref(this.value)">
                         <strong><?php echo htmlspecialchars(t('knowledge.settings.toc_show_title')); ?></strong>
-                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #777); margin-top: 4px; margin-left: 22px;">
+                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #777); margin-top: var(--space-1, 4px); margin-left: 22px;">
                             <?php echo htmlspecialchars(t('knowledge.settings.toc_show_desc')); ?>
                         </span>
                     </label>
-                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: 6px; cursor: pointer;">
+                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); cursor: pointer;">
                         <input type="radio" name="kbToc" value="hide" onchange="saveTocPref(this.value)">
                         <strong><?php echo htmlspecialchars(t('knowledge.settings.toc_hide_title')); ?></strong>
-                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #777); margin-top: 4px; margin-left: 22px;">
+                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #777); margin-top: var(--space-1, 4px); margin-left: 22px;">
                             <?php echo htmlspecialchars(t('knowledge.settings.toc_hide_desc')); ?>
                         </span>
                     </label>

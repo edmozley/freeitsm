@@ -63,15 +63,15 @@ $choices = [0, 7, 30, 90, 180, 365];
             overflow-y: auto;
             max-width: none;
             margin: 0;
-            padding: 16px 30px 24px;
+            padding: var(--space-4, 16px) 30px var(--space-6, 24px);
         }
         .tab:hover  { color: var(--war-room-accent, #ea580c); }
         .tab.active { color: var(--war-room-accent, #ea580c); border-bottom-color: var(--war-room-accent, #ea580c); }
-        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; gap: 16px; min-height: 34px; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4, 16px); gap: var(--space-4, 16px); min-height: 34px; }
         .section-header h2 { margin: 0; font-size: var(--font-size-2xl, 18px); color: var(--text, #333); }
         .wr-set-form { max-width: 460px; }
         .wr-set-form label { display: block; margin-bottom: 6px; font-weight: 500; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
-        .wr-set-form select { width: 100%; padding: 8px 12px; border: 1px solid var(--border, #ddd); border-radius: 4px; font-size: var(--font-size-lg, 14px); box-sizing: border-box; background: var(--surface, #fff); color: var(--text, #333); }
+        .wr-set-form select { width: 100%; padding: var(--space-2, 8px) var(--space-3, 12px); border: 1px solid var(--border, #ddd); border-radius: var(--radius-sm, 4px); font-size: var(--font-size-lg, 14px); box-sizing: border-box; background: var(--surface, #fff); color: var(--text, #333); }
         .wr-set-hint { margin-top: 6px; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); }
         .wr-set-actions { margin-top: 18px; }
     </style>
@@ -90,7 +90,7 @@ $choices = [0, 7, 30, 90, 180, 365];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('war-room.settings.heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 16px;"><?php echo htmlspecialchars(t('war-room.settings.intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px);"><?php echo htmlspecialchars(t('war-room.settings.intro')); ?></p>
 
             <form class="wr-set-form" id="wrSettingsForm" autocomplete="off" onsubmit="event.preventDefault(); saveRetention();">
                 <label for="wrRetention"><?php echo htmlspecialchars(t('war-room.settings.retention_label')); ?></label>
@@ -122,9 +122,9 @@ $choices = [0, 7, 30, 90, 180, 365];
             <div class="section-header" style="margin-top: 28px;">
                 <h2><?php echo htmlspecialchars(t('war-room.settings.seen_heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 12px;"><?php echo htmlspecialchars(t('war-room.settings.seen_intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-3, 12px);"><?php echo htmlspecialchars(t('war-room.settings.seen_intro')); ?></p>
             <form class="wr-set-form" autocomplete="off" onsubmit="event.preventDefault(); saveSeenBy();">
-                <label style="display: flex; gap: 8px; align-items: center;">
+                <label style="display: flex; gap: var(--space-2, 8px); align-items: center;">
                     <input type="checkbox" id="wrSeenBy"<?php echo $seenOn ? ' checked' : ''; ?>>
                     <span><?php echo htmlspecialchars(t('war-room.settings.seen_label')); ?></span>
                 </label>
@@ -141,12 +141,12 @@ $choices = [0, 7, 30, 90, 180, 365];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('war-room.settings.ai_heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 8px;"><?php echo htmlspecialchars(t('war-room.settings.ai_intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-2, 8px);"><?php echo htmlspecialchars(t('war-room.settings.ai_intro')); ?></p>
             <!-- Said plainly on the page rather than only in the code: the room
                  works without this, and during a real outage it may well not be
                  reachable. Better that an administrator reads that here than
                  discovers it mid-incident. -->
-            <p style="color: var(--text-muted, #666); margin-bottom: 16px;"><?php echo htmlspecialchars(t('war-room.settings.ai_caveat')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px);"><?php echo htmlspecialchars(t('war-room.settings.ai_caveat')); ?></p>
 
             <?php renderAiSettingsPanel('warroom_ai'); ?>
 
@@ -163,10 +163,10 @@ $choices = [0, 7, 30, 90, 180, 365];
             <div class="section-header" style="margin-top: 28px;">
                 <h2><?php echo htmlspecialchars(t('war-room.settings.translate_heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 8px;"><?php echo htmlspecialchars(t('war-room.settings.translate_intro')); ?></p>
-            <p style="color: var(--text-muted, #666); margin-bottom: 12px;"><?php echo htmlspecialchars(t('war-room.settings.translate_privacy')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-2, 8px);"><?php echo htmlspecialchars(t('war-room.settings.translate_intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-3, 12px);"><?php echo htmlspecialchars(t('war-room.settings.translate_privacy')); ?></p>
             <form class="wr-set-form" autocomplete="off" onsubmit="event.preventDefault(); saveTranslate();">
-                <label style="display: flex; gap: 8px; align-items: center;">
+                <label style="display: flex; gap: var(--space-2, 8px); align-items: center;">
                     <input type="checkbox" id="wrTranslate"<?php echo $trOn ? ' checked' : ''; ?>>
                     <span><?php echo htmlspecialchars(t('war-room.settings.translate_label')); ?></span>
                 </label>

@@ -37,15 +37,15 @@ $translationNamespaces = ['common', 'system'];
         /* Page layout, title and subtitle: assets/css/system-page.css (.sys-page). */
         .modules-container { flex: 1; min-width: 0; overflow-y: auto; }
 
-        .panel { background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: 10px; padding: 18px 20px; margin-bottom: 18px; box-shadow: 0 1px 3px var(--shadow, rgba(0,0,0,0.05)); }
-        .panel > h2 { font-size: var(--font-size-xl, 16px); margin: 0 0 12px; color: var(--text, #333); }
+        .panel { background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-xl, 10px); padding: 18px var(--space-5, 20px); margin-bottom: 18px; box-shadow: 0 1px 3px var(--shadow, rgba(0,0,0,0.05)); }
+        .panel > h2 { font-size: var(--font-size-xl, 16px); margin: 0 0 var(--space-3, 12px); color: var(--text, #333); }
 
-        .mode-opt { display: block; margin: 8px 0; cursor: pointer; color: var(--text, #333); }
-        .mode-opt input { margin-right: 8px; }
-        .strict-explainer { margin-top: 12px; padding: 12px 14px; border-radius: 8px; background: #fff3e0; border: 1px solid #ffcc80; color: #7c2d12; font-size: var(--font-size-md, 13px); line-height: 1.55; }
+        .mode-opt { display: block; margin: var(--space-2, 8px) 0; cursor: pointer; color: var(--text, #333); }
+        .mode-opt input { margin-right: var(--space-2, 8px); }
+        .strict-explainer { margin-top: var(--space-3, 12px); padding: var(--space-3, 12px) 14px; border-radius: var(--radius-lg, 8px); background: #fff3e0; border: 1px solid #ffcc80; color: #7c2d12; font-size: var(--font-size-md, 13px); line-height: 1.55; }
 
-        .eff-tool select { padding: 8px 10px; border: 1px solid var(--border, #ddd); border-radius: 6px; font-size: var(--font-size-lg, 14px); min-width: 260px; margin-left: 8px; background: var(--surface, #fff); color: var(--text, #333); }
-        .eff-head { margin: 12px 0 6px; font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
+        .eff-tool select { padding: var(--space-2, 8px) 10px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); font-size: var(--font-size-lg, 14px); min-width: 260px; margin-left: var(--space-2, 8px); background: var(--surface, #fff); color: var(--text, #333); }
+        .eff-head { margin: var(--space-3, 12px) 0 6px; font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
         .eff-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-md, 13px); }
         .eff-table td { padding: 6px 10px; border-bottom: 1px solid var(--border, #eee); vertical-align: top; color: var(--text, #333); }
         .eff-table td:first-child { font-weight: 600; width: 22%; }
@@ -53,9 +53,9 @@ $translationNamespaces = ['common', 'system'];
         .eff-table .no  { color: #c62828; font-weight: 600; white-space: nowrap; }
         .eff-table .reason { color: var(--text-muted, #666); }
 
-        table.access-table { width: 100%; border-collapse: collapse; background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: 10px; overflow: hidden; box-shadow: 0 1px 3px var(--shadow, rgba(0,0,0,0.05)); }
-        .access-table th { text-align: left; padding: 12px 16px; background: var(--surface-3, #f8fafc); font-size: var(--font-size-sm, 12px); text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted, #667); border-bottom: 1px solid var(--border, #e5e7eb); }
-        .access-table td { padding: 12px 16px; border-bottom: 1px solid var(--border, #f0f0f0); vertical-align: middle; color: var(--text, #333); }
+        table.access-table { width: 100%; border-collapse: collapse; background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-xl, 10px); overflow: hidden; box-shadow: 0 1px 3px var(--shadow, rgba(0,0,0,0.05)); }
+        .access-table th { text-align: left; padding: var(--space-3, 12px) var(--space-4, 16px); background: var(--surface-3, #f8fafc); font-size: var(--font-size-sm, 12px); text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted, #667); border-bottom: 1px solid var(--border, #e5e7eb); }
+        .access-table td { padding: var(--space-3, 12px) var(--space-4, 16px); border-bottom: 1px solid var(--border, #f0f0f0); vertical-align: middle; color: var(--text, #333); }
         .mod-row { cursor: pointer; transition: background 0.12s; }
         .mod-row:hover { background: var(--surface-hover, #f5f8ff); }
 
@@ -65,19 +65,19 @@ $translationNamespaces = ['common', 'system'];
         .pill-none { color: var(--text-faint, #999); font-size: var(--font-size-sm, 12px); }
         .all-note { color: #5e35b1; }
 
-        .chk-row { display: block; padding: 6px 4px; cursor: pointer; border-bottom: 1px solid var(--border, #f2f2f2); color: var(--text, #333); }
+        .chk-row { display: block; padding: 6px var(--space-1, 4px); cursor: pointer; border-bottom: 1px solid var(--border, #f2f2f2); color: var(--text, #333); }
         .chk-line { display: flex; align-items: center; gap: 10px; border-bottom: 1px solid var(--border, #f2f2f2); }
         .chk-line .chk-row { flex: 1; border-bottom: none; }
         .lvl-select { font-size: var(--font-size-sm, 12px); padding: 2px 6px; }
-        .chk-row input { margin-right: 8px; }
-        #moduleModalBody h4 { margin: 14px 0 4px; font-size: var(--font-size-md, 13px); color: var(--text-muted, #667); text-transform: uppercase; letter-spacing: 0.4px; }
+        .chk-row input { margin-right: var(--space-2, 8px); }
+        #moduleModalBody h4 { margin: 14px 0 var(--space-1, 4px); font-size: var(--font-size-md, 13px); color: var(--text-muted, #667); text-transform: uppercase; letter-spacing: 0.4px; }
 
-        .lvl-filter { width: 100%; max-width: 320px; padding: 7px 10px; border: 1px solid var(--border, #ddd); border-radius: 6px; font-size: var(--font-size-md, 13px); margin: 4px 0 14px; box-sizing: border-box; background: var(--surface, #fff); color: var(--text, #333); }
-        .lvl-cols { display: flex; gap: 20px; flex-wrap: wrap; }
+        .lvl-filter { width: 100%; max-width: 320px; padding: 7px 10px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); margin: var(--space-1, 4px) 0 14px; box-sizing: border-box; background: var(--surface, #fff); color: var(--text, #333); }
+        .lvl-cols { display: flex; gap: var(--space-5, 20px); flex-wrap: wrap; }
         .lvl-col { flex: 1; min-width: 260px; }
         .lvl-col h4 { margin: 0 0 6px; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #667); text-transform: uppercase; letter-spacing: 0.4px; }
-        .lvl-list { max-height: 260px; overflow-y: auto; border: 1px solid var(--border, #eee); border-radius: 8px; }
-        .lvl-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--border, #f2f2f2); }
+        .lvl-list { max-height: 260px; overflow-y: auto; border: 1px solid var(--border, #eee); border-radius: var(--radius-lg, 8px); }
+        .lvl-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: var(--space-2, 8px) var(--space-3, 12px); border-bottom: 1px solid var(--border, #f2f2f2); }
         .lvl-row:last-child { border-bottom: none; }
         .lvl-name { font-size: var(--font-size-md, 13px); color: var(--text, #333); }
         .lvl-tag { font-size: var(--font-size-xs, 11px); color: #c62828; margin-left: 6px; }
@@ -86,14 +86,14 @@ $translationNamespaces = ['common', 'system'];
         .loading-spinner { text-align: center; color: var(--text-muted, #666); padding: 30px; }
 
         /* Availability (GH #217). */
-        .avail-intro { color: var(--text-muted, #666); font-size: var(--font-size-md, 13px); margin: 0 0 12px; line-height: 1.5; }
+        .avail-intro { color: var(--text-muted, #666); font-size: var(--font-size-md, 13px); margin: 0 0 var(--space-3, 12px); line-height: 1.5; }
         .avail-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 18px; }
         .avail-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 6px 2px; border-bottom: 1px solid var(--border, #f2f2f2); }
         .avail-name { font-size: var(--font-size-md, 13px); color: var(--text, #333); }
         .avail-row.is-off .avail-name { color: var(--text-faint, #999); text-decoration: line-through; }
         .avail-lock { font-size: var(--font-size-xs, 11px); color: var(--text-muted, #666); }
-        .avail-sub { font-size: var(--font-size-md, 13px); margin: 18px 0 4px; color: var(--text, #333); }
-        .off-tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 10px; font-size: var(--font-size-xs, 11px); font-weight: 600; background: var(--surface-3, #f1f5f9); color: var(--text-muted, #666); }
+        .avail-sub { font-size: var(--font-size-md, 13px); margin: 18px 0 var(--space-1, 4px); color: var(--text, #333); }
+        .off-tag { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: var(--radius-xl, 10px); font-size: var(--font-size-xs, 11px); font-weight: 600; background: var(--surface-3, #f1f5f9); color: var(--text-muted, #666); }
         .mod-row.is-off td { opacity: 0.6; }
 
         /* ---- Dark mode: pale washes and light-on-light text that can't be tokenised ---- */
@@ -150,7 +150,7 @@ $translationNamespaces = ['common', 'system'];
             <!-- Access level: grant / revoke all-module access without leaving this screen -->
             <div class="panel">
                 <h2 id="access-level">Access level</h2>
-                <p style="color:var(--text-muted,#666);font-size:var(--font-size-md, 13px);margin:0 0 8px;">Turn <strong>all modules</strong> on or off for a team or analyst right here. <strong>Off</strong> = restrict them to specific modules, which you then grant in the table below.</p>
+                <p style="color:var(--text-muted,#666);font-size:var(--font-size-md, 13px);margin:0 0 var(--space-2, 8px);">Turn <strong>all modules</strong> on or off for a team or analyst right here. <strong>Off</strong> = restrict them to specific modules, which you then grant in the table below.</p>
                 <input type="text" id="lvlFilter" class="lvl-filter" placeholder="Filter by name&hellip;" onkeyup="renderAccessLevels()">
                 <div class="lvl-cols">
                     <div class="lvl-col">

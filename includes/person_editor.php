@@ -94,18 +94,18 @@ function personEditorRender(): void
             background-color: var(--accent-soft, #e8f4fd);
             border: 1px solid var(--border, #e0e0e0);
             border-left: 3px solid var(--accent, #0078d4);
-            border-radius: 4px;
-            padding: 10px 12px;
-            margin-bottom: 16px;
+            border-radius: var(--radius-sm, 4px);
+            padding: 10px var(--space-3, 12px);
+            margin-bottom: var(--space-4, 16px);
             font-size: var(--font-size-md, 13px);
             color: var(--text, #333);
         }
-        #personEditor .pe-help { color: var(--text-muted, #666); display: block; margin-top: 4px; }
+        #personEditor .pe-help { color: var(--text-muted, #666); display: block; margin-top: var(--space-1, 4px); }
         /* GH #398: the companies a person may also raise requests for. */
         #personEditor .pe-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
         #personEditor .pe-chips:empty { display: none; }
-        #personEditor .pe-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border-radius: 12px; background: var(--surface-3, #f1f3f5); color: var(--text, #333); font-size: var(--font-size-sm, 12px); }
-        #personEditor .pe-chip-x { border: none; background: none; cursor: pointer; color: var(--text-dim, #888); font-size: var(--font-size-lg, 14px); line-height: 1; padding: 0 4px; }
+        #personEditor .pe-chip { display: inline-flex; align-items: center; gap: var(--space-1, 4px); padding: 3px var(--space-1, 4px) 3px 10px; border-radius: 12px; background: var(--surface-3, #f1f3f5); color: var(--text, #333); font-size: var(--font-size-sm, 12px); }
+        #personEditor .pe-chip-x { border: none; background: none; cursor: pointer; color: var(--text-dim, #888); font-size: var(--font-size-lg, 14px); line-height: 1; padding: 0 var(--space-1, 4px); }
         #personEditor .pe-chip-x:hover { color: var(--danger-accent, #d13438); }
         /* Manager type-ahead: searched on the server a few rows at a time,
            because on a large organisation a <select> of everyone is thousands
@@ -114,16 +114,16 @@ function personEditorRender(): void
         #personEditor .pe-mgr-row { display: flex; gap: 6px; }
         #personEditor .pe-mgr-row input { flex: 1; min-width: 0; }
         #personEditor .pe-mgr-clear { border: 1px solid var(--border, #ccc); background: var(--surface, #fff); color: var(--text-muted, #666);
-            border-radius: 4px; padding: 0 10px; cursor: pointer; font-size: var(--font-size-xl, 16px); line-height: 1; }
+            border-radius: var(--radius-sm, 4px); padding: 0 10px; cursor: pointer; font-size: var(--font-size-xl, 16px); line-height: 1; }
         #personEditor .pe-mgr-clear[hidden] { display: none; }
         #personEditor .pe-mgr-list { position: absolute; left: 0; right: 0; top: 100%; z-index: 5; margin: 2px 0 0; padding: 0; list-style: none;
-            background: var(--surface, #fff); border: 1px solid var(--border, #ccc); border-radius: 4px; box-shadow: 0 4px 12px var(--shadow, rgba(0,0,0,.15));
+            background: var(--surface, #fff); border: 1px solid var(--border, #ccc); border-radius: var(--radius-sm, 4px); box-shadow: 0 4px 12px var(--shadow, rgba(0,0,0,.15));
             max-height: 220px; overflow: auto; }
         #personEditor .pe-mgr-list[hidden] { display: none; }
         #personEditor .pe-mgr-list li { padding: 7px 10px; cursor: pointer; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
         #personEditor .pe-mgr-list li small { display: block; color: var(--text-muted, #666); }
         #personEditor .pe-mgr-list li.active, #personEditor .pe-mgr-list li:hover { background: var(--surface-hover, #f3f3f3); }
-        #personEditor .pe-err { color: var(--danger-text, #b3261e); font-size: var(--font-size-md, 13px); min-height: 1em; margin: 4px 0 0; }
+        #personEditor .pe-err { color: var(--danger-text, #b3261e); font-size: var(--font-size-md, 13px); min-height: 1em; margin: var(--space-1, 4px) 0 0; }
         /* inbox.css has NO :disabled rule for form controls, so a disabled input
            inherits the browser default - which in the dark theme is very nearly
            indistinguishable from an editable one. The managed note explains WHY

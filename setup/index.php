@@ -340,13 +340,13 @@ $translationNamespaces = ['common', 'setup'];
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 40px 20px;
+            padding: 40px var(--space-5, 20px);
         }
 
         .setup-container {
             background: white;
             padding: 40px;
-            border-radius: 10px;
+            border-radius: var(--radius-xl, 10px);
             box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
             width: 100%;
             max-width: 650px;
@@ -371,13 +371,13 @@ $translationNamespaces = ['common', 'setup'];
 
         .summary {
             display: flex;
-            gap: 12px;
+            gap: var(--space-3, 12px);
             justify-content: center;
             margin-bottom: 25px;
         }
 
         .summary-badge {
-            padding: 6px 16px;
+            padding: 6px var(--space-4, 16px);
             border-radius: 20px;
             font-size: var(--font-size-md, 13px);
             font-weight: 600;
@@ -394,8 +394,8 @@ $translationNamespaces = ['common', 'setup'];
         .check-item {
             display: flex;
             align-items: flex-start;
-            gap: 12px;
-            padding: 12px 0;
+            gap: var(--space-3, 12px);
+            padding: var(--space-3, 12px) 0;
             border-bottom: 1px solid #eee;
         }
 
@@ -438,8 +438,8 @@ $translationNamespaces = ['common', 'setup'];
 
         .admin-section {
             margin-top: 25px;
-            padding: 20px;
-            border-radius: 6px;
+            padding: var(--space-5, 20px);
+            border-radius: var(--radius-md, 6px);
             border: 1px solid #dee2e6;
             background: #f8f9fa;
         }
@@ -459,7 +459,7 @@ $translationNamespaces = ['common', 'setup'];
 
         .admin-btn {
             display: inline-block;
-            padding: 8px 20px;
+            padding: var(--space-2, 8px) var(--space-5, 20px);
             background: #667eea;
             color: white;
             border: none;
@@ -477,7 +477,7 @@ $translationNamespaces = ['common', 'setup'];
             margin-top: 10px;
             padding: 10px 15px;
             background: white;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-family: monospace;
             font-size: var(--font-size-md, 13px);
             color: #333;
@@ -487,11 +487,11 @@ $translationNamespaces = ['common', 'setup'];
            path-free "Found" for the whole answer. Informational blue, not a warning:
            nothing is wrong, there is just less on screen than an administrator sees. */
         .locked-notice {
-            margin-bottom: 20px;
-            padding: 12px 15px;
+            margin-bottom: var(--space-5, 20px);
+            padding: var(--space-3, 12px) 15px;
             background: #e7f1ff;
             border: 1px solid #b6d4fe;
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-md, 13px);
             color: #084298;
             text-align: center;
@@ -502,7 +502,7 @@ $translationNamespaces = ['common', 'setup'];
             padding: 15px;
             background: #fff3cd;
             border: 1px solid #ffc107;
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-md, 13px);
             color: #856404;
             text-align: center;
@@ -517,7 +517,7 @@ $translationNamespaces = ['common', 'setup'];
 
         .check-help {
             display: inline-block;
-            margin-top: 4px;
+            margin-top: var(--space-1, 4px);
             font-size: var(--font-size-sm, 12px);
             color: #667eea;
             text-decoration: none;
@@ -529,25 +529,25 @@ $translationNamespaces = ['common', 'setup'];
         .storage-danger {
             text-align: left;
             margin-bottom: 22px;
-            padding: 18px 20px;
+            padding: 18px var(--space-5, 20px);
             background: #fdecea;
             border: 1px solid #f5c2c0;
             border-left: 4px solid #c0392b;
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             color: #7d1f16;
             font-size: var(--font-size-md, 13px);
             line-height: 1.55;
         }
-        .storage-danger__title { font-weight: 700; font-size: var(--font-size-xl, 16px); margin-bottom: 8px; }
+        .storage-danger__title { font-weight: 700; font-size: var(--font-size-xl, 16px); margin-bottom: var(--space-2, 8px); }
         .storage-danger p { margin: 0 0 10px; }
         .storage-danger__critical { font-weight: 600; }
         .storage-danger__step { font-weight: 600; margin-top: 14px; margin-bottom: 6px; }
         .storage-danger__code {
             margin: 0;
-            padding: 10px 12px;
+            padding: 10px var(--space-3, 12px);
             background: #fff;
             border: 1px solid #f0cdcb;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
             font-size: var(--font-size-sm, 12px);
             line-height: 1.5;
@@ -673,7 +673,7 @@ $translationNamespaces = ['common', 'setup'];
             <h2><?= htmlspecialchars(t('setup.db_verify.heading')) ?></h2>
             <p><?= htmlspecialchars(t('setup.db_verify.intro')) ?></p>
             <button type="button" class="admin-btn" id="dbVerifyBtn" onclick="runDbVerify()"><?= htmlspecialchars(t('setup.db_verify.run')) ?></button>
-            <div id="dbVerifyResult" style="margin-top: 12px; display: none;"></div>
+            <div id="dbVerifyResult" style="margin-top: var(--space-3, 12px); display: none;"></div>
         </div>
         <?php endif; ?>
 
@@ -729,7 +729,7 @@ $translationNamespaces = ['common', 'setup'];
                 // Show details for non-ok tables
                 const changed = data.results.filter(r => r.status !== 'ok');
                 if (changed.length > 0) {
-                    html += '<ul style="margin-top:8px;padding-left:18px;">';
+                    html += '<ul style="margin-top:var(--space-2, 8px);padding-left:18px;">';
                     changed.forEach(r => {
                         const color = r.status === 'error' ? '#dc3545' : '#28a745';
                         html += '<li style="color:' + color + '">' + r.table + ': ' + r.details.join('; ') + '</li>';

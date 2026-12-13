@@ -43,36 +43,36 @@ $translationNamespaces = ['common', 'system-wiki'];
         .scan-content {
             max-width: 900px;
             margin: 0 auto;
-            padding: 24px 20px;
+            padding: var(--space-6, 24px) var(--space-5, 20px);
         }
         .page-title {
             font-size: var(--font-size-3xl, 20px);
             font-weight: 600;
             color: var(--text, #333);
-            margin-bottom: 8px;
+            margin-bottom: var(--space-2, 8px);
         }
         .page-subtitle {
             font-size: var(--font-size-md, 13px);
             color: var(--text-dim, #888);
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
         }
 
         .scan-actions {
             background: var(--surface, #fff);
-            border-radius: 8px;
-            padding: 20px 24px;
-            margin-bottom: 20px;
+            border-radius: var(--radius-lg, 8px);
+            padding: var(--space-5, 20px) var(--space-6, 24px);
+            margin-bottom: var(--space-5, 20px);
             box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.06));
             display: flex;
             align-items: center;
-            gap: 16px;
+            gap: var(--space-4, 16px);
         }
         .scan-btn {
-            padding: 10px 24px;
+            padding: 10px var(--space-6, 24px);
             background: var(--wiki-accent, #c62828);
             color: var(--wiki-on-accent, #fff);
             border: none;
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             cursor: pointer;
             font-size: var(--font-size-lg, 14px);
             font-weight: 500;
@@ -95,12 +95,12 @@ $translationNamespaces = ['common', 'system-wiki'];
 
         .history-card {
             background: var(--surface, #fff);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.06));
             overflow: hidden;
         }
         .history-title {
-            padding: 14px 20px;
+            padding: 14px var(--space-5, 20px);
             font-size: var(--font-size-lg, 14px);
             font-weight: 600;
             color: var(--text, #333);
@@ -113,20 +113,20 @@ $translationNamespaces = ['common', 'system-wiki'];
         }
         .history-table th {
             text-align: left;
-            padding: 8px 16px;
+            padding: var(--space-2, 8px) var(--space-4, 16px);
             background: var(--surface-2, #f9f9f9);
             color: var(--text-muted, #666);
             font-weight: 600;
         }
         .history-table td {
-            padding: 8px 16px;
+            padding: var(--space-2, 8px) var(--space-4, 16px);
             border-bottom: 1px solid var(--border-soft, #f5f5f5);
             color: var(--text, #333);
         }
         /* Scan state badges (completed / running / failed) are DATA — same in both modes */
         .status-badge {
             display: inline-block;
-            padding: 2px 8px;
+            padding: 2px var(--space-2, 8px);
             border-radius: 3px;
             font-size: var(--font-size-xs, 11px);
             font-weight: 600;
@@ -213,7 +213,7 @@ $translationNamespaces = ['common', 'system-wiki'];
                             <td>${s.classes_found}</td>
                             <td>${esc(s.scanned_by || '-')}</td>
                         </tr>
-                        ${s.error_message ? `<tr><td colspan="7" style="color:var(--wiki-accent,#c62828);font-size:var(--font-size-sm, 12px);padding:4px 16px 8px;">${esc(s.error_message)}</td></tr>` : ''}
+                        ${s.error_message ? `<tr><td colspan="7" style="color:var(--wiki-accent,#c62828);font-size:var(--font-size-sm, 12px);padding:var(--space-1, 4px) var(--space-4, 16px) var(--space-2, 8px);">${esc(s.error_message)}</td></tr>` : ''}
                     `;
                 }).join('');
             } catch (e) { console.error(e); }

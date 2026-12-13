@@ -125,7 +125,7 @@ try {
             </div>
             <div class="sidebar-section">
                 <button class="btn btn-secondary btn-full recycle-bin-toggle" id="recycleBinToggle" onclick="toggleRecycleBin()">
-                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                    <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: var(--space-1, 4px);"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                     <?php echo htmlspecialchars(t('knowledge.sidebar.recycle_bin')); ?>
                 </button>
             </div>
@@ -273,7 +273,7 @@ try {
                         <!-- Property fields. Wrapped so popout mode can reflow
                              them into a right-hand panel via CSS only. -->
                         <div class="editor-properties">
-                            <div class="form-row" style="display: flex; gap: 20px;">
+                            <div class="form-row" style="display: flex; gap: var(--space-5, 20px);">
                                 <div class="form-group" style="flex: 1;">
                                     <label class="form-label"><?php echo htmlspecialchars(t('knowledge.editor.field_title')); ?></label>
                                     <input type="text" class="form-input" id="articleTitle" placeholder="<?php echo htmlspecialchars(t('knowledge.editor.title_placeholder')); ?>">
@@ -289,7 +289,7 @@ try {
                                     </div>
                                 </div>
                             </div>
-                            <div class="form-row" style="display: flex; gap: 20px;">
+                            <div class="form-row" style="display: flex; gap: var(--space-5, 20px);">
                                 <div class="form-group" style="flex: 1;">
                                     <label class="form-label"><?php echo htmlspecialchars(t('knowledge.editor.field_owner')); ?></label>
                                     <select class="form-input" id="articleOwner">
@@ -301,7 +301,7 @@ try {
                                     <input type="date" class="form-input" id="articleReviewDate">
                                 </div>
                             </div>
-                            <div class="form-row" style="display: flex; gap: 20px;">
+                            <div class="form-row" style="display: flex; gap: var(--space-5, 20px);">
                                 <!-- Who can see this. Always shown: it is orthogonal to
                                      multi-company, and on a single-company install it is
                                      still the only thing between an internal runbook and
@@ -356,8 +356,8 @@ try {
                              attachment needs something to attach to. -->
                         <div class="editor-documents" id="kbEditorDocumentsWrap">
                             <div id="kbEditorDocuments"></div>
-                            <?php if ($showDomains): ?><div id="kbEditorDomains" style="margin-top:16px;"></div><?php endif; ?>
-                            <div id="kbEditorProjects" style="margin-top:16px;"></div>
+                            <?php if ($showDomains): ?><div id="kbEditorDomains" style="margin-top:var(--space-4, 16px);"></div><?php endif; ?>
+                            <div id="kbEditorProjects" style="margin-top:var(--space-4, 16px);"></div>
                             <p class="field-hint" id="kbEditorDocumentsHint" style="display:none;"><?php echo htmlspecialchars(t('knowledge.editor.documents_after_save')); ?></p>
                         </div>
                         </div><!-- /.kb-editor-side -->
@@ -557,7 +557,7 @@ try {
                 </div>
                 <div class="form-group">
                     <label class="form-label"><?php echo htmlspecialchars(t('knowledge.modal.include')); ?></label>
-                    <div style="display: flex; gap: 20px; margin-top: 8px;">
+                    <div style="display: flex; gap: var(--space-5, 20px); margin-top: var(--space-2, 8px);">
                         <label style="display: flex; align-items: center; gap: 6px; cursor: pointer;">
                             <input type="checkbox" id="shareIncludeLink" checked> <?php echo htmlspecialchars(t('knowledge.modal.include_link')); ?>
                         </label>
@@ -581,7 +581,7 @@ try {
                 <h3 id="archivedArticleTitle" style="margin: 0;"></h3>
             </div>
             <div class="modal-body">
-                <div id="archivedArticleMeta" style="font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); margin-bottom: 16px; padding-bottom: 16px; border-bottom: 1px solid var(--border, #e0e0e0);"></div>
+                <div id="archivedArticleMeta" style="font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px); padding-bottom: var(--space-4, 16px); border-bottom: 1px solid var(--border, #e0e0e0);"></div>
                 <div id="archivedArticleBody" class="article-content-body"></div>
             </div>
             <div class="modal-footer">
@@ -605,7 +605,7 @@ try {
         <div class="ai-chat-messages" id="aiChatMessages">
             <div class="ai-chat-welcome">
                 <p><?php echo htmlspecialchars(t('knowledge.ai.welcome')); ?></p>
-                <p style="font-size:var(--font-size-sm, 12px); color:var(--text-faint, #999); margin-top:8px;"><?php echo htmlspecialchars(t('knowledge.ai.powered_by')); ?></p>
+                <p style="font-size:var(--font-size-sm, 12px); color:var(--text-faint, #999); margin-top:var(--space-2, 8px);"><?php echo htmlspecialchars(t('knowledge.ai.powered_by')); ?></p>
             </div>
         </div>
         <div class="ai-chat-options">

@@ -50,12 +50,12 @@ $translationNamespaces = ['common', 'morning-checks'];
         .mc-help-chart-preview {
             background: var(--surface, #fff);
             border: 1px solid var(--border, #e0e0e0);
-            border-radius: 10px;
-            padding: 20px;
+            border-radius: var(--radius-xl, 10px);
+            padding: var(--space-5, 20px);
             margin-bottom: 14px;
         }
         .mc-help-chart-bars { display: flex; align-items: flex-end; gap: 6px; height: 100px; padding: 0 10px; }
-        .mc-help-chart-bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+        .mc-help-chart-bar-group { flex: 1; display: flex; flex-direction: column; align-items: center; gap: var(--space-1, 4px); }
         .mc-help-chart-bar { width: 100%; border-radius: 3px 3px 0 0; min-height: 4px; }
         .mc-help-chart-bar.green { background: var(--success-accent, #28a745); }
         .mc-help-chart-bar.amber { background: var(--warning-text, #ffc107); }
@@ -64,8 +64,8 @@ $translationNamespaces = ['common', 'morning-checks'];
         .mc-help-chart-legend {
             display: flex;
             justify-content: center;
-            gap: 20px;
-            margin-top: 12px;
+            gap: var(--space-5, 20px);
+            margin-top: var(--space-3, 12px);
             font-size: var(--font-size-sm, 12px);
             color: var(--text-muted, #666);
         }

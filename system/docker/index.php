@@ -87,17 +87,17 @@ $overrideFile = "services:\n  app:\n    ports:\n      - \"8443:443\"\n    volume
 
         .panel {
             background: var(--surface, #fff);
-            border-radius: 8px;
-            padding: 24px;
+            border-radius: var(--radius-lg, 8px);
+            padding: var(--space-6, 24px);
             box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.08));
-            margin-bottom: 24px;
+            margin-bottom: var(--space-6, 24px);
             font-size: var(--font-size-md, 13px);
             color: var(--text-muted, #555);
             line-height: 1.6;
         }
         .panel h3 {
             font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #333);
-            margin: 0 0 16px 0; padding-bottom: 10px;
+            margin: 0 0 var(--space-4, 16px) 0; padding-bottom: 10px;
             border-bottom: 1px solid var(--border-soft, #eee);
         }
         .panel p { margin: 0 0 10px; }
@@ -112,7 +112,7 @@ $overrideFile = "services:\n  app:\n    ports:\n      - \"8443:443\"\n    volume
         code { padding: 2px 6px; }
         .code-block {
             display: block; white-space: pre-wrap; overflow-wrap: anywhere;
-            padding: 12px 14px; margin: 8px 0 12px; border-radius: 6px;
+            padding: var(--space-3, 12px) 14px; margin: var(--space-2, 8px) 0 var(--space-3, 12px); border-radius: var(--radius-md, 6px);
             color: var(--text, #333);
         }
 
@@ -124,19 +124,19 @@ $overrideFile = "services:\n  app:\n    ports:\n      - \"8443:443\"\n    volume
         .status-title { font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #333); margin-bottom: 6px; }
 
         .notice {
-            border-radius: 6px; padding: 14px 16px; margin-bottom: 24px;
+            border-radius: var(--radius-md, 6px); padding: 14px var(--space-4, 16px); margin-bottom: var(--space-6, 24px);
             font-size: var(--font-size-md, 13px); line-height: 1.6;
             background: #fff8e1; border: 1px solid #ffe082; color: #6d4c00;
         }
-        .notice strong { display: block; margin-bottom: 4px; }
+        .notice strong { display: block; margin-bottom: var(--space-1, 4px); }
         .notice.is-info { background: #e8f1f8; border-color: #b6d0e6; color: #1e4a6d; }
 
-        .tls-field { margin-bottom: 16px; }
+        .tls-field { margin-bottom: var(--space-4, 16px); }
         .tls-field label { display: block; font-weight: 600; color: var(--text, #333); margin-bottom: 6px; }
         .tls-field input {
             width: 100%; max-width: 360px; box-sizing: border-box;
-            padding: 9px 12px; font-size: var(--font-size-lg, 14px);
-            border: 1px solid var(--border, #ccc); border-radius: 6px;
+            padding: 9px var(--space-3, 12px); font-size: var(--font-size-lg, 14px);
+            border: 1px solid var(--border, #ccc); border-radius: var(--radius-md, 6px);
             background: var(--surface, #fff); color: var(--text, #333);
         }
         .tls-field input:focus { outline: none; border-color: var(--sys-accent, #546e7a); }
@@ -147,21 +147,21 @@ $overrideFile = "services:\n  app:\n    ports:\n      - \"8443:443\"\n    volume
         /* Behind a reverse proxy (GH #410). The danger box is always shown: the point is
            that somebody reads what a wrong value does BEFORE they type one. */
         .notice.is-danger { background: #fdecea; border-color: #f5c2c0; color: #8a1c14; }
-        .notice.is-danger ul { margin: 6px 0 0; padding-left: 20px; }
+        .notice.is-danger ul { margin: 6px 0 0; padding-left: var(--space-5, 20px); }
         .notice.is-danger li { margin-bottom: 6px; }
-        .proxy-result { margin-top: 14px; padding: 12px 14px; border-radius: 6px; border-left: 4px solid #90a4ae; background: var(--surface-hover, #f5f5f5); color: var(--text, #333); display: none; }
+        .proxy-result { margin-top: 14px; padding: var(--space-3, 12px) 14px; border-radius: var(--radius-md, 6px); border-left: 4px solid #90a4ae; background: var(--surface-hover, #f5f5f5); color: var(--text, #333); display: none; }
         .proxy-result.is-good { border-left-color: #107c10; }
         .proxy-result.is-bad  { border-left-color: #d32f2f; }
         .proxy-result.is-info { border-left-color: #1e88e5; }
-        .proxy-result p { margin: 0 0 8px; }
+        .proxy-result p { margin: 0 0 var(--space-2, 8px); }
         .proxy-result p:last-child { margin-bottom: 0; }
         .proxy-result .proxy-ip { font-family: 'Consolas', 'Courier New', monospace; font-weight: 600; }
         .proxy-headers { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #555); }
         :root[data-theme="dark"] .notice.is-danger, :root[data-theme-mode="dark"] .notice.is-danger { background: #3b1715; border-color: #6b2a25; color: #f6c7c3; }
 
         .btn {
-            display: inline-flex; align-items: center; gap: 8px;
-            padding: 10px 20px; border-radius: 6px;
+            display: inline-flex; align-items: center; gap: var(--space-2, 8px);
+            padding: 10px var(--space-5, 20px); border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-md, 13px); font-weight: 600;
             border: none; cursor: pointer; text-decoration: none;
         }
@@ -171,7 +171,7 @@ $overrideFile = "services:\n  app:\n    ports:\n      - \"8443:443\"\n    volume
 
         .steps { list-style: none; margin: 0; padding: 0; counter-reset: step; }
         .steps > li {
-            position: relative; padding: 0 0 20px 40px; counter-increment: step;
+            position: relative; padding: 0 0 var(--space-5, 20px) 40px; counter-increment: step;
         }
         .steps > li:last-child { padding-bottom: 0; }
         .steps > li::before {
@@ -183,7 +183,7 @@ $overrideFile = "services:\n  app:\n    ports:\n      - \"8443:443\"\n    volume
             display: flex; align-items: center; justify-content: center;
         }
         .steps > li.is-done::before { content: '\2713'; background: #107c10; color: #fff; }
-        .step-title { font-weight: 600; color: var(--text, #333); margin-bottom: 4px; font-size: var(--font-size-lg, 14px); }
+        .step-title { font-weight: 600; color: var(--text, #333); margin-bottom: var(--space-1, 4px); font-size: var(--font-size-lg, 14px); }
         .steps ul { margin: 6px 0 10px; padding-left: 18px; }
         .steps ul li { margin-bottom: 6px; }
         .steps a:not(.btn) { color: var(--sys-accent, #546e7a); font-weight: 600; }
@@ -340,17 +340,17 @@ $overrideFile = "services:\n  app:\n    ports:\n      - \"8443:443\"\n    volume
                 <p><?php echo dk('proxy_intro'); ?></p>
 
     <?php if ($proxy['state'] === 'on'): ?>
-                <div class="panel status-card <?php echo $proxy['wide'] ? 'is-restart' : 'is-on'; ?>" style="box-shadow:none;padding:12px 16px;margin-bottom:16px">   <!-- amber, not green, when the range is too wide -->
+                <div class="panel status-card <?php echo $proxy['wide'] ? 'is-restart' : 'is-on'; ?>" style="box-shadow:none;padding:var(--space-3, 12px) var(--space-4, 16px);margin-bottom:var(--space-4, 16px)">   <!-- amber, not green, when the range is too wide -->
                     <div class="status-title"><?php echo dk('proxy_on_title'); ?></div>
                     <p><?php echo dk('proxy_on_body', ['header' => dkCode($proxy['header']), 'list' => dkCode(implode(' ', $proxy['list']))]); ?></p>
                 </div>
     <?php elseif ($proxy['state'] === 'refused'): ?>
-                <div class="panel status-card is-restart" style="box-shadow:none;padding:12px 16px;margin-bottom:16px">
+                <div class="panel status-card is-restart" style="box-shadow:none;padding:var(--space-3, 12px) var(--space-4, 16px);margin-bottom:var(--space-4, 16px)">
                     <div class="status-title"><?php echo dk('proxy_refused_title'); ?></div>
                     <p><?php echo dk('proxy_refused_body', ['list' => dkCode(implode(' ', $proxy['list'])), 'cmd' => dkCode('docker compose logs app')]); ?></p>
                 </div>
     <?php else: ?>
-                <div class="panel status-card is-off" style="box-shadow:none;padding:12px 16px;margin-bottom:16px">
+                <div class="panel status-card is-off" style="box-shadow:none;padding:var(--space-3, 12px) var(--space-4, 16px);margin-bottom:var(--space-4, 16px)">
                     <div class="status-title"><?php echo dk('proxy_off_title'); ?></div>
                     <p><?php echo dk('proxy_off_body'); ?></p>
                 </div>
@@ -373,7 +373,7 @@ $overrideFile = "services:\n  app:\n    ports:\n      - \"8443:443\"\n    volume
                 <span class="code-block">      - TRUSTED_PROXIES=192.0.2.10</span>
                 <p><?php echo dk('proxy_how_cf', ['setting' => dkCode('TRUSTED_PROXY_HEADER=CF-Connecting-IP')]); ?></p>
 
-                <p style="margin-top:16px"><strong><?php echo dk('proxy_test_heading'); ?></strong> <?php echo dk('proxy_test_intro'); ?></p>
+                <p style="margin-top:var(--space-4, 16px)"><strong><?php echo dk('proxy_test_heading'); ?></strong> <?php echo dk('proxy_test_intro'); ?></p>
                 <button type="button" class="btn btn-primary" id="proxyTest"><?php echo dk('proxy_test'); ?></button>
                 <div class="proxy-result" id="proxyResult" role="status" aria-live="polite"></div>
             </div>

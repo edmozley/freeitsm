@@ -45,36 +45,36 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('system.talk.' . $k, $p)
     <style>
         body { --accent: var(--sys-accent, #546e7a); --accent-hover: var(--sys-accent-hover, #37474f); --on-accent: var(--sys-on-accent, #fff); }
         .tka-container { height: calc(100vh - 48px); overflow-y: auto; }
-        .tka-leaves { background: var(--warning-bg); border: 1px solid var(--warning-border); color: var(--warning-text); border-radius: 8px; padding: 14px 18px; margin-bottom: 18px; font-size: var(--font-size-md, 13px); line-height: 1.6; }
-        .tka-leaves strong { display: block; font-size: var(--font-size-lg, 14px); margin-bottom: 4px; }
-        .tka-leaves ul { margin: 6px 0 0; padding-left: 20px; }
-        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 6px; font-size: var(--font-size-md, 13px); font-weight: 600; border: none; cursor: pointer; }
+        .tka-leaves { background: var(--warning-bg); border: 1px solid var(--warning-border); color: var(--warning-text); border-radius: var(--radius-lg, 8px); padding: 14px 18px; margin-bottom: 18px; font-size: var(--font-size-md, 13px); line-height: 1.6; }
+        .tka-leaves strong { display: block; font-size: var(--font-size-lg, 14px); margin-bottom: var(--space-1, 4px); }
+        .tka-leaves ul { margin: 6px 0 0; padding-left: var(--space-5, 20px); }
+        .btn { display: inline-flex; align-items: center; gap: var(--space-2, 8px); padding: 10px var(--space-5, 20px); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); font-weight: 600; border: none; cursor: pointer; }
         .btn-primary { background: var(--accent); color: var(--on-accent); }
         .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); padding: 6px 14px; }
         .btn:disabled { opacity: .55; cursor: progress; }
-        .tka-panel { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 20px; margin-bottom: 18px; }
-        .tka-panel h3 { margin: 0 0 4px; font-size: var(--font-size-md, 13px); text-transform: uppercase; letter-spacing: .5px; color: var(--text-dim); }
+        .tka-panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg, 8px); padding: var(--space-5, 20px); margin-bottom: 18px; }
+        .tka-panel h3 { margin: 0 0 var(--space-1, 4px); font-size: var(--font-size-md, 13px); text-transform: uppercase; letter-spacing: .5px; color: var(--text-dim); }
         .tka-panel > p { margin: 0 0 14px; font-size: var(--font-size-md, 13px); color: var(--text-muted); line-height: 1.55; }
-        .tka-toggle { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 12px; }
+        .tka-toggle { display: flex; align-items: flex-start; gap: 10px; margin-bottom: var(--space-3, 12px); }
         .tka-toggle input { margin-top: 3px; }
         .tka-toggle-label { font-size: var(--font-size-lg, 14px); font-weight: 600; color: var(--text); }
         .tka-hint { display: block; font-size: var(--font-size-md, 13px); color: var(--text-muted); line-height: 1.5; margin-top: 3px; }
-        .tka-field { display: flex; flex-direction: column; gap: 4px; max-width: 360px; margin-top: 6px; }
+        .tka-field { display: flex; flex-direction: column; gap: var(--space-1, 4px); max-width: 360px; margin-top: 6px; }
         .tka-field label { font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--text); }
-        .tka-field input, .tka-field select, .tka-filter { padding: 7px 10px; font-size: var(--font-size-md, 13px); border: 1px solid var(--border); border-radius: 6px; background: var(--surface); color: var(--text); }
-        .tka-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 10px; }
+        .tka-field input, .tka-field select, .tka-filter { padding: 7px 10px; font-size: var(--font-size-md, 13px); border: 1px solid var(--border); border-radius: var(--radius-md, 6px); background: var(--surface); color: var(--text); }
+        .tka-bar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, 8px); margin-bottom: 10px; }
         .tka-filter { flex: 1 1 220px; min-width: 0; }
         .tka-count { font-size: var(--font-size-md, 13px); color: var(--text-muted); margin-left: auto; }
-        .tka-list { max-height: 340px; overflow-y: auto; border: 1px solid var(--border-soft); border-radius: 6px; }
-        .tka-row { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid var(--border-soft); cursor: pointer; font-size: var(--font-size-lg, 14px); color: var(--text); }
+        .tka-list { max-height: 340px; overflow-y: auto; border: 1px solid var(--border-soft); border-radius: var(--radius-md, 6px); }
+        .tka-row { display: flex; align-items: center; gap: 10px; padding: var(--space-2, 8px) var(--space-3, 12px); border-bottom: 1px solid var(--border-soft); cursor: pointer; font-size: var(--font-size-lg, 14px); color: var(--text); }
         .tka-row:last-child { border-bottom: none; }
         .tka-row:hover { background: var(--surface-hover); }
         .tka-user { color: var(--text-faint); font-size: var(--font-size-sm, 12px); }
         .tka-use { margin-left: auto; color: var(--text-muted); font-size: var(--font-size-sm, 12px); white-space: nowrap; }
-        .tka-saved { font-size: var(--font-size-md, 13px); color: var(--success-text); margin-left: 12px; }
+        .tka-saved { font-size: var(--font-size-md, 13px); color: var(--success-text); margin-left: var(--space-3, 12px); }
         .tka-off { opacity: .55; }
         .tka-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-md, 13px); }
-        .tka-table th, .tka-table td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border-soft); }
+        .tka-table th, .tka-table td { text-align: left; padding: 6px var(--space-2, 8px); border-bottom: 1px solid var(--border-soft); }
         .tka-table th { color: var(--text-muted); font-weight: 600; }
         .tka-empty { color: var(--text-muted); font-size: var(--font-size-md, 13px); }
     </style>

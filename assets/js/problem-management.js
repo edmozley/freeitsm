@@ -29,7 +29,7 @@ function pmToast(msg, type) {
     // Use the shared toaster (assets/js/toast.js); fall back to a minimal toast.
     if (window.showToast) { window.showToast(msg, type || 'info'); return; }
     let el = document.getElementById('pmToast');
-    if (!el) { el = document.createElement('div'); el.id = 'pmToast'; el.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:6px;color:#fff;z-index:2000;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.2);'; document.body.appendChild(el); }
+    if (!el) { el = document.createElement('div'); el.id = 'pmToast'; el.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);padding:10px 18px;border-radius:var(--radius-md, 6px);color:#fff;z-index:2000;font-weight:600;box-shadow:0 2px 10px rgba(0,0,0,.2);'; document.body.appendChild(el); }
     el.style.background = type === 'error' ? '#c62828' : (type === 'success' ? '#2e7d32' : '#374151');
     el.textContent = msg; el.style.display = 'block';
     clearTimeout(el._t); el._t = setTimeout(() => { el.style.display = 'none'; }, 3200);
@@ -339,7 +339,7 @@ function pmRenderDetail(data) {
                 ${statusBadge}
                 ${p.is_known_error == 1 ? '<span class="pm-ke">' + pmEsc(pmT('list.known_error', 'Known error')) + '</span>' : ''}
             </div>
-            <div style="display:flex;gap:10px;margin:6px 0 4px;flex-wrap:wrap;">
+            <div style="display:flex;gap:10px;margin:6px 0 var(--space-1, 4px);flex-wrap:wrap;">
                 <button class="pm-btn" onclick="pmEditCurrent()">${pmEsc(pmT('detail.edit', 'Edit'))}</button>
                 <button class="pm-btn" onclick="pmLinkIncident()">${pmEsc(pmT('detail.link_incident', 'Link incident'))}</button>
                 ${window.PM_SHOW_CHANGES === false ? '' : `<button class="pm-btn" onclick="pmLinkChange()">${pmEsc(pmT('detail.link_change', 'Link change'))}</button>`}<!-- GH #217 -->
@@ -745,10 +745,10 @@ async function pmSuggest() {
         pmSuggestions = data.suggestions || [];
         if (!pmSuggestions.length) { body.innerHTML = `<div style="color:#6b7280;">${pmEsc(pmT('ai.none_found', 'No recurring patterns found across {n} open incidents.', { n: data.scanned }))}</div>`; return; }
         body.innerHTML = pmSuggestions.map((s, i) => `
-            <div class="pm-section" style="margin:0 0 12px;">
+            <div class="pm-section" style="margin:0 0 var(--space-3, 12px);">
                 <div style="font-weight:600;">${pmEsc(s.title || pmT('ai.untitled', 'Untitled'))}</div>
-                <div style="color:#6b7280;font-size:var(--font-size-md, 13px);margin:4px 0;">${pmEsc(s.rationale || '')}</div>
-                <div style="font-size:var(--font-size-sm, 12px);margin-bottom:8px;">${(s.ticket_numbers || []).map(t => `<span class="pm-num">${pmEsc(t)}</span>`).join(', ')}</div>
+                <div style="color:#6b7280;font-size:var(--font-size-md, 13px);margin:var(--space-1, 4px) 0;">${pmEsc(s.rationale || '')}</div>
+                <div style="font-size:var(--font-size-sm, 12px);margin-bottom:var(--space-2, 8px);">${(s.ticket_numbers || []).map(t => `<span class="pm-num">${pmEsc(t)}</span>`).join(', ')}</div>
                 <button class="pm-btn pm-btn-primary" onclick="pmCreateFromSuggestion(${i})">${pmT('ai.create_and_link', 'Create problem &amp; link these')}</button>
             </div>`).join('');
     } catch (e) { body.innerHTML = '<div style="color:#c62828;">' + pmEsc(pmT('ai.request_error', 'Request failed')) + '</div>'; }

@@ -94,7 +94,7 @@ $translationNamespaces = ['common', 'tickets'];
                 </div>
 
                 <div class="form-group">
-                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                    <label style="display: flex; align-items: center; gap: var(--space-2, 8px); cursor: pointer;">
                         <input type="checkbox" id="entryOnCall"> <?php echo htmlspecialchars(t('tickets.rota.modal.on_call_checkbox')); ?>
                     </label>
                 </div>

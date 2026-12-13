@@ -18,7 +18,7 @@
 .wr-sidebar {
     width: 240px;
     flex-shrink: 0;
-    padding: 16px 12px;
+    padding: var(--space-4, 16px) var(--space-3, 12px);
     background: var(--surface, #fff);
     border-right: 1px solid var(--border, #e0e0e0);
     overflow-y: auto;
@@ -26,7 +26,7 @@
 
 .wr-sidebar-heading,
 .wr-group {
-    margin: 0 0 6px 4px;
+    margin: 0 0 6px var(--space-1, 4px);
     font-size: var(--font-size-sm, 12px);
     font-weight: 600;
     letter-spacing: 0.4px;
@@ -34,14 +34,14 @@
     color: var(--text-muted, #666);
 }
 /* Section headings between groups need air above them, but not the first one. */
-.wr-group { margin-top: 16px; }
+.wr-group { margin-top: var(--space-4, 16px); }
 
-.wr-sidebar-actions { display: flex; gap: 6px; margin-bottom: 12px; }
+.wr-sidebar-actions { display: flex; gap: 6px; margin-bottom: var(--space-3, 12px); }
 .wr-side-btn {
     flex: 1;
-    padding: 7px 8px;
+    padding: 7px var(--space-2, 8px);
     border: 1px solid var(--border, #ddd);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     background: var(--surface, #fff);
     color: var(--text, #333);
     font: inherit;
@@ -57,9 +57,9 @@
     align-items: center;
     gap: 6px;
     width: 100%;
-    padding: 9px 12px;
+    padding: 9px var(--space-3, 12px);
     border: none;
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     background: none;
     color: var(--text, #333);
     font: inherit;
@@ -82,7 +82,7 @@
     flex-shrink: 0;
     min-width: 20px;
     padding: 1px 6px;
-    border-radius: 10px;
+    border-radius: var(--radius-xl, 10px);
     background: var(--accent, #ea580c);
     color: var(--on-accent, #fff);
     font-size: var(--font-size-xs, 11px);
@@ -100,14 +100,14 @@
     /* Roomier at the bottom than the top: the composer is the thing your hand
        is on, and with presence moved to the sidebar there is nothing between
        the feed and the edge of the window to soften it. */
-    padding: 16px 20px 20px;
+    padding: var(--space-4, 16px) var(--space-5, 20px) var(--space-5, 20px);
 }
 
 .wr-topbar {
     display: flex;
     align-items: flex-start;
     justify-content: space-between;
-    gap: 16px;
+    gap: var(--space-4, 16px);
     margin-bottom: 6px;
 }
 .wr-title-wrap { min-width: 0; }
@@ -116,9 +116,9 @@
 
 .wr-tools { display: flex; gap: 6px; flex-shrink: 0; }
 .wr-tool {
-    padding: 6px 12px;
+    padding: 6px var(--space-3, 12px);
     border: 1px solid var(--border, #ddd);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     background: var(--surface, #fff);
     color: var(--text, #333);
     font: inherit;
@@ -128,7 +128,7 @@
 .wr-tool:hover { border-color: var(--accent, #ea580c); color: var(--accent, #ea580c); }
 
 .wr-intro {
-    margin: 0 0 12px;
+    margin: 0 0 var(--space-3, 12px);
     font-size: var(--font-size-md, 13px);
     color: var(--text-muted, #666);
 }
@@ -139,14 +139,14 @@
     flex: 1;
     min-height: 0;
     overflow-y: auto;
-    padding: 12px 14px;
+    padding: var(--space-3, 12px) 14px;
     background: var(--surface, #fff);
     border: 1px solid var(--border, #e0e0e0);
-    border-radius: 8px;
+    border-radius: var(--radius-lg, 8px);
 }
 
 .wr-empty {
-    padding: 32px 12px;
+    padding: var(--space-8, 32px) var(--space-3, 12px);
     text-align: center;
     color: var(--text-dim, #999);
     font-size: var(--font-size-lg, 14px);
@@ -155,7 +155,7 @@
 .wr-msg { padding: 7px 0; border-bottom: 1px solid var(--border-soft, #f2f2f2); }
 .wr-msg:last-child { border-bottom: none; }
 
-.wr-msg-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 2px; }
+.wr-msg-head { display: flex; align-items: baseline; gap: var(--space-2, 8px); margin-bottom: 2px; }
 .wr-msg-author { font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--text, #333); }
 .wr-msg-time { font-size: var(--font-size-xs, 11px); color: var(--text-dim, #999); }
 
@@ -192,7 +192,7 @@
     flex-shrink: 0;
     min-width: 20px;
     padding: 1px 5px;
-    border-radius: 10px;
+    border-radius: var(--radius-xl, 10px);
     background: var(--danger-accent, #c62828);
     color: #fff;
     font-size: var(--font-size-xs, 11px);
@@ -211,7 +211,7 @@
     overflow-y: auto;
     background: var(--surface, #fff);
     border: 1px solid var(--border, #ddd);
-    border-radius: 8px;
+    border-radius: var(--radius-lg, 8px);
     box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
     z-index: 30;
 }
@@ -219,9 +219,9 @@
 .wr-ac-item {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2, 8px);
     width: 100%;
-    padding: 8px 12px;
+    padding: var(--space-2, 8px) var(--space-3, 12px);
     border: none;
     background: none;
     color: var(--text, #333);
@@ -239,9 +239,9 @@
    groups the block. */
 .wr-msg-bot {
     margin: 6px 0;
-    padding: 8px 10px;
+    padding: var(--space-2, 8px) 10px;
     border-left: 3px solid var(--accent, #ea580c);
-    border-radius: 0 6px 6px 0;
+    border-radius: 0 var(--radius-md, 6px) var(--radius-md, 6px) 0;
     background: var(--surface-hover, #fafafa);
 }
 .wr-msg-bot .wr-msg-body {
@@ -250,7 +250,7 @@
 }
 .wr-bot-tag {
     padding: 1px 6px;
-    border-radius: 8px;
+    border-radius: var(--radius-lg, 8px);
     background: var(--accent, #ea580c);
     color: var(--on-accent, #fff);
     font-size: var(--font-size-xs, 11px);
@@ -273,7 +273,7 @@
     position: absolute;
     top: 4px; right: 0;
     display: flex;
-    gap: 4px;
+    gap: var(--space-1, 4px);
     opacity: 0;
     transition: opacity 0.12s;
 }
@@ -282,9 +282,9 @@
 @media (hover: none) { .wr-msg-acts { opacity: 1; } }
 
 .wr-msg-act {
-    padding: 2px 8px;
+    padding: 2px var(--space-2, 8px);
     border: 1px solid var(--border, #e0e0e0);
-    border-radius: 4px;
+    border-radius: var(--radius-sm, 4px);
     background: var(--surface, #fff);
     color: var(--text-muted, #666);
     font: inherit;
@@ -299,7 +299,7 @@
 .wr-edit-area { resize: vertical; min-height: 110px; font-family: inherit; }
 
 /* ---- attachments on a message ---- */
-.wr-attachments { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.wr-attachments { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); margin-top: 6px; }
 
 /* A screenshot is the commonest attachment in an incident, so it previews
    rather than becoming a filename you have to open to understand. Capped
@@ -309,17 +309,17 @@
     max-width: 220px;
     max-height: 160px;
     border: 1px solid var(--border, #e0e0e0);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
 }
 
 .wr-file {
     display: inline-flex;
     align-items: baseline;
-    gap: 8px;
+    gap: var(--space-2, 8px);
     max-width: 100%;
     padding: 6px 10px;
     border: 1px solid var(--border, #e0e0e0);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     background: var(--surface-hover, #fafafa);
     color: var(--text, #333);
     font-size: var(--font-size-md, 13px);
@@ -331,8 +331,8 @@
 
 /* ---- presence (in the sidebar, under the channels) ---- */
 .wr-presence {
-    margin-top: 16px;
-    padding: 10px 12px;
+    margin-top: var(--space-4, 16px);
+    padding: 10px var(--space-3, 12px);
     border-top: 1px solid var(--border-soft, #f0f0f0);
     font-size: var(--font-size-sm, 12px);
     line-height: 1.5;
@@ -343,7 +343,7 @@
 .wr-presence-offline { color: var(--danger-accent, #c62828); font-weight: 600; }
 
 .wr-presence-label {
-    margin: 8px 0 2px;
+    margin: var(--space-2, 8px) 0 2px;
     font-size: var(--font-size-xs, 11px);
     font-weight: 600;
     letter-spacing: 0.3px;
@@ -358,7 +358,7 @@
 .wr-prefs-link {
     display: inline-block;
     margin-top: 14px;
-    padding-left: 12px;   /* lines up with "Nobody else is here" above */
+    padding-left: var(--space-3, 12px);   /* lines up with "Nobody else is here" above */
     font-size: var(--font-size-sm, 12px);
     color: var(--text-muted, #666);
     text-decoration: none;
@@ -372,15 +372,15 @@
    coming out shorter than the button's padding makes it. */
 /* Presence used to sit between the feed and the composer and provided this
    gap by accident; it now lives in the sidebar, so the gap has to be stated. */
-.wr-composer { display: flex; gap: 10px; align-items: stretch; margin-top: 12px; }
+.wr-composer { display: flex; gap: 10px; align-items: stretch; margin-top: var(--space-3, 12px); }
 
 .wr-composer textarea {
     flex: 1;
     min-width: 0;
     height: 42px;
-    padding: 10px 12px;
+    padding: 10px var(--space-3, 12px);
     border: 1px solid var(--border, #ddd);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     background: var(--surface, #fff);
     color: var(--text, #333);
     font: inherit;
@@ -393,7 +393,7 @@
     outline: none;
     border-color: var(--accent, #ea580c);
 }
-.wr-composer .btn { flex-shrink: 0; height: 42px; padding: 0 20px; }
+.wr-composer .btn { flex-shrink: 0; height: 42px; padding: 0 var(--space-5, 20px); }
 
 /* The attach control is a label wrapping a hidden file input — the native
    button cannot be styled to match, and a label is still keyboard-reachable
@@ -406,7 +406,7 @@
     width: 42px;
     height: 42px;
     border: 1px solid var(--border, #ddd);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     background: var(--surface, #fff);
     color: var(--text-muted, #666);
     font-size: var(--font-size-3xl, 20px);
@@ -418,14 +418,14 @@
 
 /* Files chosen but not yet sent, so nobody presses Send believing a screenshot
    is attached when the picker was cancelled. */
-.wr-pending { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.wr-pending { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--space-2, 8px); }
 .wr-pending[hidden] { display: none; }      /* same trap as .wr-panel above */
 .wr-chip {
     display: inline-flex;
     align-items: center;
     gap: 6px;
     max-width: 260px;
-    padding: 4px 8px;
+    padding: var(--space-1, 4px) var(--space-2, 8px);
     border-radius: 12px;
     background: var(--surface-hover, #f0f0f0);
     color: var(--text, #333);
@@ -435,10 +435,10 @@
 .wr-chip-x { border: none; background: none; color: var(--text-muted, #666); font-size: var(--font-size-lg, 14px); line-height: 1; cursor: pointer; }
 
 .wr-archived-note {
-    margin-top: 12px;
-    padding: 10px 12px;
+    margin-top: var(--space-3, 12px);
+    padding: 10px var(--space-3, 12px);
     border: 1px solid var(--border, #e0e0e0);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     background: var(--surface-hover, #fafafa);
     color: var(--text-muted, #666);
     font-size: var(--font-size-md, 13px);
@@ -468,7 +468,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 14px 16px;
+    padding: 14px var(--space-4, 16px);
     border-bottom: 1px solid var(--border, #e0e0e0);
 }
 .wr-panel-head h3 { margin: 0; font-size: var(--font-size-xl, 16px); color: var(--text, #333); }
@@ -480,24 +480,24 @@
     line-height: 1;
     cursor: pointer;
 }
-.wr-panel-body { flex: 1; min-height: 0; overflow-y: auto; padding: 14px 16px; }
+.wr-panel-body { flex: 1; min-height: 0; overflow-y: auto; padding: 14px var(--space-4, 16px); }
 
 .wr-search-input, .wr-input {
     width: 100%;
-    padding: 8px 12px;
+    padding: var(--space-2, 8px) var(--space-3, 12px);
     border: 1px solid var(--border, #ddd);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     background: var(--surface, #fff);
     color: var(--text, #333);
     font: inherit;
     font-size: var(--font-size-lg, 14px);
     box-sizing: border-box;
 }
-.wr-scope { display: flex; align-items: center; gap: 8px; margin: 10px 0; font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
-.wr-muted { color: var(--text-dim, #999); font-size: var(--font-size-md, 13px); padding: 8px 0; }
-.wr-warn  { color: var(--danger-accent, #c62828); font-size: var(--font-size-md, 13px); padding: 8px 0; line-height: 1.5; }
-.wr-hint  { margin: 4px 0 12px; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #999); }
-.wr-field-label { display: block; margin: 12px 0 4px; font-size: var(--font-size-md, 13px); font-weight: 500; color: var(--text, #333); }
+.wr-scope { display: flex; align-items: center; gap: var(--space-2, 8px); margin: 10px 0; font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
+.wr-muted { color: var(--text-dim, #999); font-size: var(--font-size-md, 13px); padding: var(--space-2, 8px) 0; }
+.wr-warn  { color: var(--danger-accent, #c62828); font-size: var(--font-size-md, 13px); padding: var(--space-2, 8px) 0; line-height: 1.5; }
+.wr-hint  { margin: var(--space-1, 4px) 0 var(--space-3, 12px); font-size: var(--font-size-sm, 12px); color: var(--text-dim, #999); }
+.wr-field-label { display: block; margin: var(--space-3, 12px) 0 var(--space-1, 4px); font-size: var(--font-size-md, 13px); font-weight: 500; color: var(--text, #333); }
 
 .wr-results { display: flex; flex-direction: column; gap: 6px; }
 .wr-result {
@@ -505,7 +505,7 @@
     width: 100%;
     padding: 10px;
     border: 1px solid var(--border, #e8e8e8);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     background: none;
     color: var(--text, #333);
     font: inherit;
@@ -513,16 +513,16 @@
     cursor: pointer;
 }
 .wr-result:hover { border-color: var(--accent, #ea580c); }
-.wr-result-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 3px; }
+.wr-result-head { display: flex; justify-content: space-between; gap: var(--space-2, 8px); margin-bottom: 3px; }
 .wr-result-channel { font-size: var(--font-size-sm, 12px); font-weight: 600; color: var(--accent, #ea580c); }
 .wr-result-meta { font-size: var(--font-size-xs, 11px); color: var(--text-dim, #999); }
 .wr-result-snippet { font-size: var(--font-size-md, 13px); line-height: 1.45; color: var(--text-muted, #555); overflow-wrap: anywhere; }
 
-.wr-sitrep-form { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+.wr-sitrep-form { display: flex; flex-direction: column; gap: var(--space-2, 8px); margin-bottom: var(--space-3, 12px); }
 .wr-sitrep-form select {
-    padding: 8px 10px;
+    padding: var(--space-2, 8px) 10px;
     border: 1px solid var(--border, #ddd);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     background: var(--surface, #fff);
     color: var(--text, #333);
     font: inherit;
@@ -532,9 +532,9 @@
 /* The report is model prose inserted as TEXT — pre-wrap is what keeps its
    paragraphs and bullets readable without ever rendering it as HTML. */
 .wr-report {
-    padding: 12px;
+    padding: var(--space-3, 12px);
     border: 1px solid var(--border, #e0e0e0);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     background: var(--surface-hover, #fafafa);
     color: var(--text, #333);
     font-size: var(--font-size-md, 13px);
@@ -547,7 +547,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    margin-top: 8px;
+    margin-top: var(--space-2, 8px);
     font-size: var(--font-size-xs, 11px);
     color: var(--text-dim, #999);
 }
@@ -560,7 +560,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: var(--space-5, 20px);
     background: rgba(0, 0, 0, 0.45);
 }
 .wr-modal[hidden] { display: none; }
@@ -571,27 +571,27 @@
     display: flex;
     flex-direction: column;
     background: var(--surface, #fff);
-    border-radius: 10px;
+    border-radius: var(--radius-xl, 10px);
     overflow: hidden;
 }
 .wr-modal-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 14px 16px;
+    padding: 14px var(--space-4, 16px);
     border-bottom: 1px solid var(--border, #e0e0e0);
 }
 .wr-modal-head h3 { margin: 0; font-size: var(--font-size-xl, 16px); color: var(--text, #333); }
-.wr-modal-body { flex: 1; min-height: 0; overflow-y: auto; padding: 16px; }
-.wr-modal-actions { display: flex; gap: 8px; margin-top: 18px; }
+.wr-modal-body { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-4, 16px); }
+.wr-modal-actions { display: flex; gap: var(--space-2, 8px); margin-top: 18px; }
 
-.wr-members { display: flex; flex-direction: column; gap: 2px; margin-top: 8px; max-height: 260px; overflow-y: auto; }
+.wr-members { display: flex; flex-direction: column; gap: 2px; margin-top: var(--space-2, 8px); max-height: 260px; overflow-y: auto; }
 .wr-member {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 7px 8px;
-    border-radius: 6px;
+    gap: var(--space-2, 8px);
+    padding: 7px var(--space-2, 8px);
+    border-radius: var(--radius-md, 6px);
     font-size: var(--font-size-lg, 14px);
     color: var(--text, #333);
 }
@@ -612,7 +612,7 @@
     z-index: 4000;
     background: var(--surface, #fff);
     border: 1px solid var(--border, #e0e0e0);
-    border-radius: 10px;
+    border-radius: var(--radius-xl, 10px);
     box-shadow: 0 8px 24px var(--shadow, rgba(0, 0, 0, 0.18));
     color: var(--text, #333);
 }
@@ -622,13 +622,13 @@
     flex-wrap: wrap;
     gap: 2px;
     padding: 2px 2px 6px;
-    margin-bottom: 4px;
+    margin-bottom: var(--space-1, 4px);
     border-bottom: 1px solid var(--border-soft, #f2f2f2);
 }
 .wr-menu-emo {
     width: 32px; height: 32px;
     border: 1px solid transparent;
-    border-radius: 8px;
+    border-radius: var(--radius-lg, 8px);
     background: none;
     font-size: var(--font-size-xl, 20px);
     line-height: 1;
@@ -643,7 +643,7 @@
     width: 100%;
     padding: 7px 10px;
     border: none;
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     background: none;
     color: var(--text, #333);
     font: inherit;
@@ -653,17 +653,17 @@
 }
 .wr-menu-item:hover,
 .wr-menu-item:focus-visible { background: var(--surface-hover, #f5f5f5); outline: none; }
-.wr-menu-sep { height: 1px; margin: 4px 2px; background: var(--border-soft, #f2f2f2); }
+.wr-menu-sep { height: 1px; margin: var(--space-1, 4px) 2px; background: var(--border-soft, #f2f2f2); }
 
 /* The full picker: search, a tab per group, then the grid. */
-.wr-picker { width: 340px; max-width: calc(100vw - 16px); padding: 8px; display: flex; flex-direction: column; gap: 6px; }
+.wr-picker { width: 340px; max-width: calc(100vw - 16px); padding: var(--space-2, 8px); display: flex; flex-direction: column; gap: 6px; }
 .wr-picker-search { width: 100%; box-sizing: border-box; }
-.wr-picker-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border-soft, #f2f2f2); padding-bottom: 4px; }
+.wr-picker-tabs { display: flex; gap: 2px; border-bottom: 1px solid var(--border-soft, #f2f2f2); padding-bottom: var(--space-1, 4px); }
 .wr-picker-tab {
     flex: 1;
     height: 30px;
     border: none;
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     background: none;
     font-size: var(--font-size-lg, 16px);
     cursor: pointer;
@@ -673,7 +673,7 @@
 .wr-picker-grid { height: 280px; overflow-y: auto; position: relative; }
 .wr-picker-head {
     position: sticky; top: 0;
-    padding: 4px 2px;
+    padding: var(--space-1, 4px) 2px;
     background: var(--surface, #fff);
     font-size: var(--font-size-xs, 11px);
     font-weight: 600;
@@ -683,7 +683,7 @@
 .wr-picker-emo {
     height: 36px;
     border: none;
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     background: none;
     font-size: var(--font-size-xl, 20px);
     cursor: pointer;
@@ -692,12 +692,12 @@
 .wr-picker-emo:focus-visible { background: var(--surface-hover, #f5f5f5); outline: none; }
 
 /* Reactions under a message. Yours is outlined in the accent. */
-.wr-reactions { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.wr-reactions { display: flex; flex-wrap: wrap; gap: var(--space-1, 4px); margin-top: var(--space-1, 4px); }
 .wr-reaction {
     display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 1px 8px;
+    gap: var(--space-1, 4px);
+    padding: 1px var(--space-2, 8px);
     border: 1px solid var(--border, #e0e0e0);
     border-radius: 12px;
     background: var(--surface, #fff);
@@ -717,11 +717,11 @@
     display: block;
     width: 100%;
     max-width: 560px;
-    margin: 2px 0 4px;
-    padding: 4px 10px;
+    margin: 2px 0 var(--space-1, 4px);
+    padding: var(--space-1, 4px) 10px;
     border: none;
     border-left: 3px solid var(--accent, #ea580c);
-    border-radius: 0 6px 6px 0;
+    border-radius: 0 var(--radius-md, 6px) var(--radius-md, 6px) 0;
     background: var(--surface-hover, #f5f5f5);
     color: var(--text, #333);
     font: inherit;
@@ -729,7 +729,7 @@
     cursor: pointer;
 }
 .wr-quote:disabled { cursor: default; }
-.wr-quote-head { display: flex; gap: 8px; align-items: baseline; }
+.wr-quote-head { display: flex; gap: var(--space-2, 8px); align-items: baseline; }
 .wr-quote-author { font-size: var(--font-size-sm, 12px); font-weight: 600; }
 .wr-quote-text {
     display: block;
@@ -744,11 +744,11 @@
 .wr-quoting {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin: 8px 0 6px;
+    gap: var(--space-2, 8px);
+    margin: var(--space-2, 8px) 0 6px;
     padding: 6px 10px;
     border-left: 3px solid var(--accent, #ea580c);
-    border-radius: 0 6px 6px 0;
+    border-radius: 0 var(--radius-md, 6px) var(--radius-md, 6px) 0;
     background: var(--surface-hover, #f5f5f5);
     font-size: var(--font-size-sm, 12px);
 }
@@ -767,8 +767,8 @@
     bottom: 24px;
     z-index: 4100;
     transform: translateX(-50%);
-    padding: 8px 16px;
-    border-radius: 8px;
+    padding: var(--space-2, 8px) var(--space-4, 16px);
+    border-radius: var(--radius-lg, 8px);
     background: var(--text, #333);
     color: var(--surface, #fff);
     font-size: var(--font-size-md, 13px);
@@ -785,7 +785,7 @@
     align-items: stretch;
     margin: 0 0 6px;
     border: 1px solid var(--border, #e0e0e0);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     background: var(--surface, #fff);
     color: var(--text, #333);
     font-size: var(--font-size-sm, 12px);
@@ -859,8 +859,8 @@
 .wr-thread-summary,
 .wr-thread-link {
     display: inline-block;
-    margin-top: 4px;
-    padding: 2px 8px;
+    margin-top: var(--space-1, 4px);
+    padding: 2px var(--space-2, 8px);
     border: 1px solid var(--border, #e0e0e0);
     border-radius: 12px;
     background: var(--surface, #fff);
@@ -876,7 +876,7 @@
 .wr-thread-msgs { display: flex; flex-direction: column; }
 .wr-thread-root {
     padding-bottom: 10px;
-    margin-bottom: 4px;
+    margin-bottom: var(--space-1, 4px);
     border-bottom: 2px solid var(--border, #e0e0e0);
 }
 .wr-thread-composer {
@@ -886,7 +886,7 @@
     flex-direction: column;
     gap: 6px;
     padding: 10px 0 2px;
-    margin-top: 8px;
+    margin-top: var(--space-2, 8px);
     border-top: 1px solid var(--border-soft, #f2f2f2);
     background: var(--surface, #fff);
 }
@@ -906,9 +906,9 @@
 .wr-fwd-list {
     max-height: 260px;
     overflow-y: auto;
-    margin: 8px 0;
+    margin: var(--space-2, 8px) 0;
     border: 1px solid var(--border, #e0e0e0);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
 }
 .wr-fwd-group {
     padding: 6px 10px 2px;
@@ -932,7 +932,7 @@
 .wr-fwd-target:focus-visible { background: var(--surface-hover, #f5f5f5); outline: none; }
 .wr-fwd-target.is-chosen { background: color-mix(in srgb, var(--accent, #ea580c) 14%, transparent); font-weight: 600; }
 .wr-fwd-note { width: 100%; box-sizing: border-box; resize: vertical; font-family: inherit; }
-.wr-seen-row { display: flex; justify-content: space-between; gap: 8px; padding: 5px 2px; border-bottom: 1px solid var(--border-soft, #f2f2f2); font-size: var(--font-size-md, 13px); }
+.wr-seen-row { display: flex; justify-content: space-between; gap: var(--space-2, 8px); padding: 5px 2px; border-bottom: 1px solid var(--border-soft, #f2f2f2); font-size: var(--font-size-md, 13px); }
 .wr-seen-gap { margin-top: 14px; }
 
 /* + : Computer or Files, and Files cards (5.9.0, piece 6). */
@@ -944,9 +944,9 @@
     align-items: center;
     gap: 10px;
     max-width: 320px;
-    padding: 6px 12px 6px 6px;
+    padding: 6px var(--space-3, 12px) 6px 6px;
     border: 1px solid var(--border, #e0e0e0);
-    border-radius: 8px;
+    border-radius: var(--radius-lg, 8px);
     background: var(--surface, #fff);
     color: var(--text, #333);
     font: inherit;
@@ -965,10 +965,10 @@
 
 /* Database Verification not yet run since an upgrade (5.9.0) - administrators only. */
 .wr-schema-note {
-    margin: 0 0 8px;
-    padding: 8px 12px;
+    margin: 0 0 var(--space-2, 8px);
+    padding: var(--space-2, 8px) var(--space-3, 12px);
     border-left: 3px solid var(--warning-accent, #d97706);
-    border-radius: 0 6px 6px 0;
+    border-radius: 0 var(--radius-md, 6px) var(--radius-md, 6px) 0;
     background: var(--surface-hover, #f5f5f5);
     font-size: var(--font-size-sm, 12px);
     color: var(--text, #333);

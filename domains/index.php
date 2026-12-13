@@ -70,7 +70,7 @@ $translationNamespaces = ['common', 'domains'];
             <select id="fOwner"></select>
             <select id="fRegistrar"></select>
             <select id="fTag"></select>
-            <button type="button" class="dom-btn" id="domClearFilters" style="width:100%;justify-content:center;margin-top:4px"><?php echo htmlspecialchars(t('domains.list.clear')); ?></button>
+            <button type="button" class="dom-btn" id="domClearFilters" style="width:100%;justify-content:center;margin-top:var(--space-1, 4px)"><?php echo htmlspecialchars(t('domains.list.clear')); ?></button>
         </aside>
 
         <main class="dom-main">

@@ -33,7 +33,7 @@
         let html = '<li class="prj-ben st-' + esc(b.state) + '">'
             + '<div class="prj-ben-head"><strong>' + esc(b.title) + '</strong>'
             + '<span class="prj-ctl-pill cp-' + esc({ achieved: 'approved', missed: 'rejected', closed: 'withdrawn', not_measured: 'withdrawn', in_progress: 'proposed' }[b.state] || 'proposed') + '">' + esc(T('state_' + b.state)) + '</span></div>';
-        if (b.measure) html += '<p class="prj-muted sm" style="margin:2px 0 8px">' + esc(b.measure) + ' - ' + esc(T(b.direction === 'down' ? 'lower_better' : 'higher_better')) + '</p>';
+        if (b.measure) html += '<p class="prj-muted sm" style="margin:2px 0 var(--space-2, 8px)">' + esc(b.measure) + ' - ' + esc(T(b.direction === 'down' ? 'lower_better' : 'higher_better')) + '</p>';
         // Baseline -> now -> target, with progress between baseline and target.
         html += '<div class="prj-ben-figs">'
             + '<div><span class="prj-ben-n">' + esc(val(b.baseline_value, b.unit)) + '</span><span class="prj-ben-l">' + esc(T('baseline')) + '</span></div>'

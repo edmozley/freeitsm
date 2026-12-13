@@ -197,7 +197,7 @@ try {
                         <div><?php echo t('tickets.help.inbox.field_dept'); ?></div>
                     </div>
 
-                    <p style="margin-top: 20px;"><?php echo t('tickets.help.inbox.switch_heading'); ?></p>
+                    <p style="margin-top: var(--space-5, 20px);"><?php echo t('tickets.help.inbox.switch_heading'); ?></p>
                     <p><?php echo t('tickets.help.inbox.switch_body'); ?></p>
                     <!-- Discussion #292: hiding the folder panel. -->
                     <p><?php echo t('tickets.help.inbox.folders_hide'); ?></p>
@@ -253,7 +253,7 @@ try {
                         </div>
                     </div>
 
-                    <p style="margin-top: 20px;"><?php echo t('tickets.help.working.editing_heading'); ?></p>
+                    <p style="margin-top: var(--space-5, 20px);"><?php echo t('tickets.help.working.editing_heading'); ?></p>
                     <p><?php echo t('tickets.help.working.editing_body'); ?></p>
                     <div class="help-cards cols-3">
                         <div class="help-card">
@@ -292,7 +292,7 @@ try {
                         <div class="help-flow-step"><?php echo t('tickets.help.working.flow_closed'); ?></div>
                     </div>
 
-                    <p style="margin-top: 24px;"><?php echo t('tickets.help.working.triage_heading'); ?></p>
+                    <p style="margin-top: var(--space-6, 24px);"><?php echo t('tickets.help.working.triage_heading'); ?></p>
                     <p><?php echo t('tickets.help.working.triage_body'); ?></p>
                     <div class="help-list">
                         <div><?php echo t('tickets.help.working.triage_dept'); ?></div>
@@ -300,7 +300,7 @@ try {
                         <div><?php echo t('tickets.help.working.triage_spring'); ?></div>
                     </div>
 
-                    <p style="margin-top: 20px;"><?php echo t('tickets.help.working.fullscreen_heading'); ?></p>
+                    <p style="margin-top: var(--space-5, 20px);"><?php echo t('tickets.help.working.fullscreen_heading'); ?></p>
                     <p><?php echo t('tickets.help.working.fullscreen_body'); ?></p>
                     <div class="help-list">
                         <div><?php echo t('tickets.help.working.fullscreen_max'); ?></div>
@@ -311,7 +311,7 @@ try {
                     </div>
 
                     <?php /* GH #226: pictures and PDFs open in the Files viewer, in a window over the ticket. */ ?>
-                    <p style="margin-top: 20px;"><?php echo t('tickets.help.working.viewer_heading'); ?></p>
+                    <p style="margin-top: var(--space-5, 20px);"><?php echo t('tickets.help.working.viewer_heading'); ?></p>
                     <p><?php echo t('tickets.help.working.viewer_body'); ?></p>
                     <div class="help-list">
                         <div><?php echo t('tickets.help.working.viewer_window'); ?></div>
@@ -320,7 +320,7 @@ try {
                     </div>
 
                     <?php /* GH #224: screenshots pasted into a note, in place. */ ?>
-                    <p style="margin-top: 20px;"><?php echo t('tickets.help.working.paste_heading'); ?></p>
+                    <p style="margin-top: var(--space-5, 20px);"><?php echo t('tickets.help.working.paste_heading'); ?></p>
                     <p><?php echo t('tickets.help.working.paste_body'); ?></p>
                     <div class="help-list">
                         <div><?php echo t('tickets.help.working.paste_shared'); ?></div>
@@ -328,7 +328,7 @@ try {
                         <div><?php echo t('tickets.help.working.paste_text'); ?></div>
                     </div>
 
-                    <p style="margin-top: 20px;"><?php echo t('tickets.help.working.rightclick_heading'); ?></p>
+                    <p style="margin-top: var(--space-5, 20px);"><?php echo t('tickets.help.working.rightclick_heading'); ?></p>
                     <p><?php echo t('tickets.help.working.rightclick_body'); ?></p>
                     <div class="help-list">
                         <div><?php echo t('tickets.help.working.rightclick_status'); ?></div>
@@ -341,7 +341,7 @@ try {
                     <p><?php echo t('tickets.help.working.rightclick_phone'); ?></p>
                     <p class="help-note"><?php echo t('tickets.help.working.rightclick_tip'); ?></p>
 
-                    <p style="margin-top: 20px;"><?php echo t('tickets.help.working.time_heading'); ?></p>
+                    <p style="margin-top: var(--space-5, 20px);"><?php echo t('tickets.help.working.time_heading'); ?></p>
                     <p><?php echo t('tickets.help.working.time_body'); ?></p>
                     <div class="help-steps">
                         <div class="help-step">
@@ -414,7 +414,7 @@ try {
                     <p class="help-note">The &times; on a task pill <strong>unlinks, it does not delete</strong>. The task carries on living in the Tasks module &mdash; it simply stops being connected to this ticket. Deleting a task is done from the task itself, where you can see what you are throwing away. And if you close a ticket that still has unfinished tasks, FreeITSM will say so and let you decide &mdash; it will not stop you, because the remaining work is often somebody else's now.</p>
 
                     <?php /* PR #515: a linked known error's workaround above the conversation. */ ?>
-                    <h4 id="known-error-banner" style="margin-top: 24px;"><?php echo htmlspecialchars(t('tickets.help.known_error.heading')); ?></h4>
+                    <h4 id="known-error-banner" style="margin-top: var(--space-6, 24px);"><?php echo htmlspecialchars(t('tickets.help.known_error.heading')); ?></h4>
                     <p><?php echo t('tickets.help.known_error.body'); ?></p>
                     <ul>
                         <li><?php echo t('tickets.help.known_error.which'); ?></li>
@@ -422,7 +422,7 @@ try {
                     </ul>
 
                     <?php /* GH #267: live updates. */ ?>
-                    <h4 id="live-updates" style="margin-top: 24px;"><?php echo htmlspecialchars(t('tickets.help.live.heading')); ?></h4>
+                    <h4 id="live-updates" style="margin-top: var(--space-6, 24px);"><?php echo htmlspecialchars(t('tickets.help.live.heading')); ?></h4>
                     <p><?php echo t('tickets.help.live.body'); ?></p>
                     <ul>
                         <li><?php echo t('tickets.help.live.what'); ?></li>
@@ -431,7 +431,7 @@ try {
                     </ul>
 
                     <?php /* GH #277: watching a ticket. */ ?>
-                    <h4 id="watching" style="margin-top: 24px;"><?php echo htmlspecialchars(t('tickets.help.watch.heading')); ?></h4>
+                    <h4 id="watching" style="margin-top: var(--space-6, 24px);"><?php echo htmlspecialchars(t('tickets.help.watch.heading')); ?></h4>
                     <p><?php echo t('tickets.help.watch.body'); ?></p>
                     <ul>
                         <li><?php echo t('tickets.help.watch.how'); ?></li>
@@ -442,7 +442,7 @@ try {
                     <p class="help-note"><?php echo t('tickets.help.watch.note'); ?></p>
 
                     <?php /* GH #432: participants - end users copied on a ticket's emails. */ ?>
-                    <h4 id="participants" style="margin-top: 24px;"><?php echo htmlspecialchars(t('tickets.help.participants.heading')); ?></h4>
+                    <h4 id="participants" style="margin-top: var(--space-6, 24px);"><?php echo htmlspecialchars(t('tickets.help.participants.heading')); ?></h4>
                     <p><?php echo t('tickets.help.participants.body'); ?></p>
                     <ul>
                         <li><?php echo t('tickets.help.participants.how'); ?></li>
@@ -457,7 +457,7 @@ try {
                     <p class="help-note"><?php echo t('tickets.help.participants.auto_reply'); ?></p>
 
                     <?php /* GH #272: forms on a ticket. */ ?>
-                    <h4 id="ticket-forms" style="margin-top: 24px;"><?php echo htmlspecialchars(t('tickets.help.forms_on_ticket.heading')); ?></h4>
+                    <h4 id="ticket-forms" style="margin-top: var(--space-6, 24px);"><?php echo htmlspecialchars(t('tickets.help.forms_on_ticket.heading')); ?></h4>
                     <p><?php echo t('tickets.help.forms_on_ticket.body'); ?></p>
                     <ul>
                         <li><?php echo t('tickets.help.forms_on_ticket.switch'); ?></li>
@@ -541,12 +541,12 @@ try {
                         </div>
                     </div>
                     <?php /* GH #306 */ ?>
-                    <p class="help-note" style="margin-top: 12px;"><?php echo t('tickets.help.comments.subject_note'); ?></p>
+                    <p class="help-note" style="margin-top: var(--space-3, 12px);"><?php echo t('tickets.help.comments.subject_note'); ?></p>
                     <p class="help-note"><?php echo t('tickets.help.comments.addresses_note'); ?></p>   <?php /* GH #307 */ ?>
                     <p class="help-note"><?php echo t('tickets.help.comments.requester_note'); ?></p>   <?php /* GH #308 */ ?>
                     <p class="help-note"><?php echo t('tickets.help.comments.attachments_note'); ?></p>
 
-                    <p style="margin-top: 16px;"><?php echo t('tickets.help.comments.files_heading'); ?></p>
+                    <p style="margin-top: var(--space-4, 16px);"><?php echo t('tickets.help.comments.files_heading'); ?></p>
                     <p><?php echo t('tickets.help.comments.files_body'); ?></p>
 
                     <p><?php echo t('tickets.help.comments.audit_heading'); ?></p>
@@ -580,7 +580,7 @@ try {
                     </div>
                     <p class="help-note"><?php echo t('tickets.help.ai.cleanup_tip'); ?></p>
 
-                    <p style="margin-top: 20px;"><?php echo t('tickets.help.ai.ask_heading'); ?></p>
+                    <p style="margin-top: var(--space-5, 20px);"><?php echo t('tickets.help.ai.ask_heading'); ?></p>
                     <p><?php echo t('tickets.help.ai.ask_body'); ?></p>
                     <div class="help-list">
                         <div><?php echo t('tickets.help.ai.ask_context'); ?></div>
@@ -610,11 +610,11 @@ try {
                     </div>
                     <p><?php echo t('tickets.help.csat.modes_choose'); ?></p>
 
-                    <p style="margin-top: 20px;"><?php echo t('tickets.help.csat.template_heading'); ?></p>
+                    <p style="margin-top: var(--space-5, 20px);"><?php echo t('tickets.help.csat.template_heading'); ?></p>
                     <p><?php echo t('tickets.help.csat.template_body'); ?></p>
                     <p class="help-note"><?php echo t('tickets.help.csat.template_tip'); ?></p>
 
-                    <p style="margin-top: 20px;"><?php echo t('tickets.help.csat.survey_heading'); ?></p>
+                    <p style="margin-top: var(--space-5, 20px);"><?php echo t('tickets.help.csat.survey_heading'); ?></p>
                     <p><?php echo t('tickets.help.csat.survey_body'); ?></p>
                     <div class="help-list">
                         <div><?php echo t('tickets.help.csat.survey_stars'); ?></div>
@@ -622,11 +622,11 @@ try {
                     </div>
                     <p><?php echo t('tickets.help.csat.survey_store'); ?></p>
 
-                    <p style="margin-top: 20px;"><?php echo t('tickets.help.csat.chat_heading'); ?></p>
+                    <p style="margin-top: var(--space-5, 20px);"><?php echo t('tickets.help.csat.chat_heading'); ?></p>
                     <p><?php echo t('tickets.help.csat.chat_body'); ?></p>
                     <p class="help-note"><?php echo t('tickets.help.csat.chat_rules'); ?></p>
 
-                    <p style="margin-top: 20px;"><?php echo t('tickets.help.csat.analytics_heading'); ?></p>
+                    <p style="margin-top: var(--space-5, 20px);"><?php echo t('tickets.help.csat.analytics_heading'); ?></p>
                     <p><?php echo t('tickets.help.csat.analytics_body'); ?></p>
                     <p><?php echo t('tickets.help.csat.analytics_filters'); ?></p>
                     <?php if ($showTenancyHelp): ?>
@@ -652,7 +652,7 @@ try {
                     </div>
                     <p class="help-note"><?php echo t('tickets.help.csat.analytics_tip'); ?></p>
 
-                    <p style="margin-top: 20px;"><?php echo t('tickets.help.csat.one_heading'); ?></p>
+                    <p style="margin-top: var(--space-5, 20px);"><?php echo t('tickets.help.csat.one_heading'); ?></p>
                     <p><?php echo t('tickets.help.csat.one_body'); ?></p>
                 </div>
 
@@ -668,7 +668,7 @@ try {
 
                     <p><?php echo t('tickets.help.users.p_intro'); ?></p>
 
-                    <p style="margin-top: 16px;"><?php echo t('tickets.help.users.add_heading'); ?></p>
+                    <p style="margin-top: var(--space-4, 16px);"><?php echo t('tickets.help.users.add_heading'); ?></p>
                     <p><?php echo t('tickets.help.users.add_body'); ?></p>
                     <div class="help-list">
                         <div><?php echo t('tickets.help.users.add_email'); ?></div>
@@ -677,22 +677,22 @@ try {
                         <div><?php echo t('tickets.help.users.add_details'); ?></div>
                     </div>
 
-                    <p style="margin-top: 16px;"><?php echo t('tickets.help.users.edit_heading'); ?></p>
+                    <p style="margin-top: var(--space-4, 16px);"><?php echo t('tickets.help.users.edit_heading'); ?></p>
                     <p><?php echo t('tickets.help.users.edit_body'); ?></p>
                     <p><?php echo t('tickets.help.users.company_body'); ?></p>
                     <p><?php echo t('tickets.help.users.signin_body'); ?></p>
 
-                    <p style="margin-top: 16px;"><?php echo t('tickets.help.users.managed_heading'); ?></p>
+                    <p style="margin-top: var(--space-4, 16px);"><?php echo t('tickets.help.users.managed_heading'); ?></p>
                     <p><?php echo t('tickets.help.users.managed_body'); ?></p>
                     <p><?php echo t('tickets.help.users.source_body'); ?></p>
                     <p><?php echo t('tickets.help.users.add_book_body'); ?></p>
 
-                    <p style="margin-top: 16px;"><?php echo t('tickets.help.users.managers_heading'); ?></p>
+                    <p style="margin-top: var(--space-4, 16px);"><?php echo t('tickets.help.users.managers_heading'); ?></p>
                     <p><?php echo t('tickets.help.users.managers_body'); ?></p>
                     <p><?php echo t('tickets.help.users.managers_sources'); ?></p>
                     <p><?php echo t('tickets.help.users.managers_rules'); ?></p>
 
-                    <p style="margin-top: 16px;"><?php echo t('tickets.help.users.delete_heading'); ?></p>
+                    <p style="margin-top: var(--space-4, 16px);"><?php echo t('tickets.help.users.delete_heading'); ?></p>
                     <p><?php echo t('tickets.help.users.delete_body'); ?></p>
                     <p class="help-note"><?php echo t('tickets.help.users.tip'); ?></p>
 
@@ -763,22 +763,22 @@ try {
                         <div><?php echo t('tickets.help.cal_rota.cal_day'); ?></div>
                     </div>
 
-                    <p style="margin-top: 16px;"><?php echo t('tickets.help.cal_rota.cal_scope'); ?></p>
+                    <p style="margin-top: var(--space-4, 16px);"><?php echo t('tickets.help.cal_rota.cal_scope'); ?></p>
                     <p><?php echo t('tickets.help.cal_rota.cal_edit'); ?></p>
 
                     <!-- Prominent Calendar Sync callout -->
-                    <a href="help-calendar-sync.php" style="display:flex;align-items:center;gap:18px;padding:20px 24px;margin:24px 0;background:linear-gradient(135deg, #b45309 0%, #7c2d12 100%);color:white;border-radius:12px;text-decoration:none;box-shadow:0 4px 12px rgba(180,83,9,0.25);transition:transform 0.15s, box-shadow 0.15s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 16px rgba(180,83,9,0.35)';" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 12px rgba(180,83,9,0.25)';">
+                    <a href="help-calendar-sync.php" style="display:flex;align-items:center;gap:18px;padding:var(--space-5, 20px) var(--space-6, 24px);margin:var(--space-6, 24px) 0;background:linear-gradient(135deg, #b45309 0%, #7c2d12 100%);color:white;border-radius:12px;text-decoration:none;box-shadow:0 4px 12px rgba(180,83,9,0.25);transition:transform 0.15s, box-shadow 0.15s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 16px rgba(180,83,9,0.35)';" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 12px rgba(180,83,9,0.25)';">
                         <div style="flex-shrink:0;width:56px;height:56px;border-radius:12px;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:30px;height:30px;"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line><polyline points="9,16 11,18 15,14"></polyline></svg>
                         </div>
                         <div style="flex:1;">
-                            <div style="font-size:var(--font-size-2xl, 18px);font-weight:700;margin-bottom:4px;">Calendar Sync &mdash; full guide</div>
+                            <div style="font-size:var(--font-size-2xl, 18px);font-weight:700;margin-bottom:var(--space-1, 4px);">Calendar Sync &mdash; full guide</div>
                             <div style="font-size:var(--font-size-md, 13px);opacity:0.9;line-height:1.5;">Put your scheduled tickets in the calendar you actually use. Subscription links vs Microsoft 365, the Azure permission and its blast radius, which mailbox is whose, changes coming back from Outlook, the scheduled job vs notifications, and troubleshooting.</div>
                         </div>
                         <div style="flex-shrink:0;font-size:var(--font-size-4xl, 24px);opacity:0.7;">&rarr;</div>
                     </a>
 
-                    <p style="margin-top: 16px;"><?php echo t('tickets.help.cal_rota.rota_heading'); ?></p>
+                    <p style="margin-top: var(--space-4, 16px);"><?php echo t('tickets.help.cal_rota.rota_heading'); ?></p>
                     <p><?php echo t('tickets.help.cal_rota.rota_body'); ?></p>
                     <div class="help-steps">
                         <div class="help-step">
@@ -833,37 +833,37 @@ try {
                     </div>
 
                     <!-- Prominent SLA Management callout -->
-                    <a href="help-sla.php" style="display:flex;align-items:center;gap:18px;padding:20px 24px;margin-bottom:24px;background:linear-gradient(135deg, #0078d4 0%, #005a9e 100%);color:white;border-radius:12px;text-decoration:none;box-shadow:0 4px 12px rgba(0,120,212,0.25);transition:transform 0.15s, box-shadow 0.15s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 16px rgba(0,120,212,0.35)';" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 12px rgba(0,120,212,0.25)';">
+                    <a href="help-sla.php" style="display:flex;align-items:center;gap:18px;padding:var(--space-5, 20px) var(--space-6, 24px);margin-bottom:var(--space-6, 24px);background:linear-gradient(135deg, #0078d4 0%, #005a9e 100%);color:white;border-radius:12px;text-decoration:none;box-shadow:0 4px 12px rgba(0,120,212,0.25);transition:transform 0.15s, box-shadow 0.15s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 16px rgba(0,120,212,0.35)';" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 12px rgba(0,120,212,0.25)';">
                         <div style="flex-shrink:0;width:56px;height:56px;border-radius:12px;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:30px;height:30px;"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                         </div>
                         <div style="flex:1;">
-                            <div style="font-size:var(--font-size-2xl, 18px);font-weight:700;margin-bottom:4px;"><?php echo t('tickets.help.settings.sla_callout_title'); ?></div>
+                            <div style="font-size:var(--font-size-2xl, 18px);font-weight:700;margin-bottom:var(--space-1, 4px);"><?php echo t('tickets.help.settings.sla_callout_title'); ?></div>
                             <div style="font-size:var(--font-size-md, 13px);opacity:0.9;line-height:1.5;"><?php echo t('tickets.help.settings.sla_callout_body'); ?></div>
                         </div>
                         <div style="flex-shrink:0;font-size:var(--font-size-4xl, 24px);opacity:0.7;">&rarr;</div>
                     </a>
 
                     <!-- Prominent Mailbox Authentication callout -->
-                    <a href="help-mailbox-auth.php" style="display:flex;align-items:center;gap:18px;padding:20px 24px;margin-bottom:24px;background:linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);color:white;border-radius:12px;text-decoration:none;box-shadow:0 4px 12px rgba(79,70,229,0.25);transition:transform 0.15s, box-shadow 0.15s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 16px rgba(79,70,229,0.35)';" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 12px rgba(79,70,229,0.25)';">
+                    <a href="help-mailbox-auth.php" style="display:flex;align-items:center;gap:18px;padding:var(--space-5, 20px) var(--space-6, 24px);margin-bottom:var(--space-6, 24px);background:linear-gradient(135deg, #4f46e5 0%, #3730a3 100%);color:white;border-radius:12px;text-decoration:none;box-shadow:0 4px 12px rgba(79,70,229,0.25);transition:transform 0.15s, box-shadow 0.15s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 16px rgba(79,70,229,0.35)';" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 12px rgba(79,70,229,0.25)';">
                         <div style="flex-shrink:0;width:56px;height:56px;border-radius:12px;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:30px;height:30px;"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path><polyline points="22,6 12,13 2,6"></polyline></svg>
                         </div>
                         <div style="flex:1;">
-                            <div style="font-size:var(--font-size-2xl, 18px);font-weight:700;margin-bottom:4px;">Mailbox Authentication — Admin Guide</div>
+                            <div style="font-size:var(--font-size-2xl, 18px);font-weight:700;margin-bottom:var(--space-1, 4px);">Mailbox Authentication — Admin Guide</div>
                             <div style="font-size:var(--font-size-md, 13px);opacity:0.9;line-height:1.5;">Connect a Microsoft 365 or Google mailbox: delegated vs app-only, the "reading from the right inbox" safeguards, email aliases, OAuth scopes &amp; Azure setup, and troubleshooting.</div>
                         </div>
                         <div style="flex-shrink:0;font-size:var(--font-size-4xl, 24px);opacity:0.7;">&rarr;</div>
                     </a>
 
                     <!-- Prominent Automatic emails & signatures callout -->
-                    <a href="help-email-templates.php" style="display:flex;align-items:center;gap:18px;padding:20px 24px;margin-bottom:24px;background:linear-gradient(135deg, #0f766e 0%, #115e59 100%);color:white;border-radius:12px;text-decoration:none;box-shadow:0 4px 12px rgba(15,118,110,0.25);transition:transform 0.15s, box-shadow 0.15s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 16px rgba(15,118,110,0.35)';" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 12px rgba(15,118,110,0.25)';">
+                    <a href="help-email-templates.php" style="display:flex;align-items:center;gap:18px;padding:var(--space-5, 20px) var(--space-6, 24px);margin-bottom:var(--space-6, 24px);background:linear-gradient(135deg, #0f766e 0%, #115e59 100%);color:white;border-radius:12px;text-decoration:none;box-shadow:0 4px 12px rgba(15,118,110,0.25);transition:transform 0.15s, box-shadow 0.15s;" onmouseover="this.style.transform='translateY(-2px)';this.style.boxShadow='0 6px 16px rgba(15,118,110,0.35)';" onmouseout="this.style.transform='translateY(0)';this.style.boxShadow='0 4px 12px rgba(15,118,110,0.25)';">
                         <div style="flex-shrink:0;width:56px;height:56px;border-radius:12px;background:rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;">
                             <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="width:30px;height:30px;"><path d="M3 17c3.5 0 3.5-10 7-10s3.5 10 7 10c1.5 0 2.5-.7 4-2"></path><line x1="3" y1="21" x2="21" y2="21"></line></svg>
                         </div>
                         <div style="flex:1;">
-                            <div style="font-size:var(--font-size-2xl, 18px);font-weight:700;margin-bottom:4px;">Automatic emails &amp; signatures — Admin Guide</div>
-                            <div style="font-size:var(--font-size-md, 13px);opacity:0.9;line-height:1.5;">Merge codes and <code style="background:rgba(255,255,255,0.18);padding:1px 5px;border-radius:4px;">[ticket_url]</code>, the public web address links depend on, limiting a template to particular senders, checking who would get what, and per-analyst signatures.</div>
+                            <div style="font-size:var(--font-size-2xl, 18px);font-weight:700;margin-bottom:var(--space-1, 4px);">Automatic emails &amp; signatures — Admin Guide</div>
+                            <div style="font-size:var(--font-size-md, 13px);opacity:0.9;line-height:1.5;">Merge codes and <code style="background:rgba(255,255,255,0.18);padding:1px 5px;border-radius:var(--radius-sm, 4px);">[ticket_url]</code>, the public web address links depend on, limiting a template to particular senders, checking who would get what, and per-analyst signatures.</div>
                         </div>
                         <div style="flex-shrink:0;font-size:var(--font-size-4xl, 24px);opacity:0.7;">&rarr;</div>
                     </a>
@@ -963,12 +963,12 @@ try {
                     <?php /* #1694 - the one-off closing message. It is configured
                              in a template, so it is documented beside templates,
                              and it is the only merge code an analyst types. */ ?>
-                    <p style="margin-top: 24px;"><?php echo t('tickets.help.settings.closemsg_heading'); ?></p>
+                    <p style="margin-top: var(--space-6, 24px);"><?php echo t('tickets.help.settings.closemsg_heading'); ?></p>
                     <p><?php echo t('tickets.help.settings.closemsg_body'); ?></p>
                     <p class="help-note"><?php echo t('tickets.help.settings.closemsg_note'); ?></p>
 
                     <!-- Categories, category at close, resolution codes (#1540-#1548) -->
-                    <p style="margin-top: 24px;"><?php echo t('tickets.help.settings.cat_heading'); ?></p>
+                    <p style="margin-top: var(--space-6, 24px);"><?php echo t('tickets.help.settings.cat_heading'); ?></p>
                     <p><?php echo t('tickets.help.settings.cat_body'); ?></p>
                     <div class="help-cards cols-3">
                         <div class="help-card">
@@ -1076,7 +1076,7 @@ try {
                     <p><?php echo t('tickets.help.companies.switcher_remember'); ?></p>
 
                     <!-- Two kinds of mailbox -->
-                    <p style="margin-top: 8px;"><?php echo t('tickets.help.companies.mailboxes_heading'); ?></p>
+                    <p style="margin-top: var(--space-2, 8px);"><?php echo t('tickets.help.companies.mailboxes_heading'); ?></p>
                     <div class="help-cards">
                         <div class="help-card">
                             <div class="help-card-icon">
@@ -1095,7 +1095,7 @@ try {
                     </div>
 
                     <!-- How a shared mailbox decides which company -->
-                    <p style="margin-top: 20px;"><?php echo t('tickets.help.companies.routing_heading'); ?></p>
+                    <p style="margin-top: var(--space-5, 20px);"><?php echo t('tickets.help.companies.routing_heading'); ?></p>
                     <p><?php echo t('tickets.help.companies.routing_body'); ?></p>
                     <div class="help-flow">
                         <div class="help-flow-step"><?php echo t('tickets.help.companies.flow_reply'); ?></div>
@@ -1114,7 +1114,7 @@ try {
                     </div>
 
                     <!-- Domains & specific senders -->
-                    <p style="margin-top: 20px;"><?php echo t('tickets.help.companies.keys_heading'); ?></p>
+                    <p style="margin-top: var(--space-5, 20px);"><?php echo t('tickets.help.companies.keys_heading'); ?></p>
                     <p><?php echo t('tickets.help.companies.keys_body'); ?></p>
                     <div class="help-cards cols-3">
                         <div class="help-card">
@@ -1132,7 +1132,7 @@ try {
                     </div>
 
                     <!-- Triage queue -->
-                    <p style="margin-top: 20px;"><?php echo t('tickets.help.companies.triage_heading'); ?></p>
+                    <p style="margin-top: var(--space-5, 20px);"><?php echo t('tickets.help.companies.triage_heading'); ?></p>
                     <p><?php echo t('tickets.help.companies.triage_body'); ?></p>
                     <div class="help-list">
                         <div><?php echo t('tickets.help.companies.triage_create'); ?></div>
@@ -1142,15 +1142,15 @@ try {
                     <p class="help-note"><?php echo t('tickets.help.companies.triage_tip'); ?></p>
 
                     <!-- Routing test -->
-                    <p style="margin-top: 20px;"><?php echo t('tickets.help.companies.test_heading'); ?></p>
+                    <p style="margin-top: var(--space-5, 20px);"><?php echo t('tickets.help.companies.test_heading'); ?></p>
                     <p><?php echo t('tickets.help.companies.test_body'); ?></p>
 
                     <!-- Data separation -->
-                    <p style="margin-top: 20px;"><?php echo t('tickets.help.companies.privacy_heading'); ?></p>
+                    <p style="margin-top: var(--space-5, 20px);"><?php echo t('tickets.help.companies.privacy_heading'); ?></p>
                     <p><?php echo t('tickets.help.companies.privacy_body'); ?></p>
 
                     <!-- Per-company settings -->
-                    <p style="margin-top: 20px;"><?php echo t('tickets.help.companies.settings_heading'); ?></p>
+                    <p style="margin-top: var(--space-5, 20px);"><?php echo t('tickets.help.companies.settings_heading'); ?></p>
                     <p><?php echo t('tickets.help.companies.settings_body'); ?></p>
                     <div class="help-cards cols-3">
                         <div class="help-card">
@@ -1163,7 +1163,7 @@ try {
                         </div>
                     </div>
                     <!-- One board across every company (#1554) -->
-                    <p style="margin-top: 20px;"><?php echo t('tickets.help.companies.allview_heading'); ?></p>
+                    <p style="margin-top: var(--space-5, 20px);"><?php echo t('tickets.help.companies.allview_heading'); ?></p>
                     <p><?php echo t('tickets.help.companies.allview_body'); ?></p>
                     <div class="help-cards cols-3">
                         <div class="help-card">

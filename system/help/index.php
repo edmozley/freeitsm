@@ -69,34 +69,34 @@ $query   = trim($_GET['q'] ?? '');   // lets you link someone straight to a sear
         /* Search. The icon and clear button are centred against the INPUT, so the
            hint line must live outside .syshelp-search — inside it, the wrapper
            would be as tall as input+hint and `top: 50%` would sit them low. */
-        .syshelp-searchbar { margin: 20px auto 0; max-width: 520px; text-align: left; }
+        .syshelp-searchbar { margin: var(--space-5, 20px) auto 0; max-width: 520px; text-align: left; }
         .syshelp-search { position: relative; }
         .syshelp-search svg { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); width: 17px; height: 17px; color: rgba(255,255,255,0.75); pointer-events: none; }
-        .syshelp-search input { width: 100%; box-sizing: border-box; padding: 11px 40px 11px 40px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.14); color: #fff; font-size: var(--font-size-lg, 14px); }
+        .syshelp-search input { width: 100%; box-sizing: border-box; padding: 11px 40px 11px 40px; border-radius: var(--radius-lg, 8px); border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.14); color: #fff; font-size: var(--font-size-lg, 14px); }
         .syshelp-search input::placeholder { color: rgba(255,255,255,0.7); }
         .syshelp-search input:focus { outline: none; border-color: rgba(255,255,255,0.7); background: rgba(255,255,255,0.2); }
         /* Hide the browser's native clear "x" — we render our own, in the same spot. */
         .syshelp-search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
-        .syshelp-search-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: none; padding: 4px 8px; border: none; background: transparent; color: rgba(255,255,255,0.8); font-size: var(--font-size-xl, 16px); cursor: pointer; border-radius: 5px; }
+        .syshelp-search-clear { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); display: none; padding: var(--space-1, 4px) var(--space-2, 8px); border: none; background: transparent; color: rgba(255,255,255,0.8); font-size: var(--font-size-xl, 16px); cursor: pointer; border-radius: 5px; }
         .syshelp-search-clear:hover { background: rgba(255,255,255,0.18); color: #fff; }
         .syshelp-search.has-value .syshelp-search-clear { display: block; }
-        .syshelp-search-hint { margin-top: 8px; font-size: var(--font-size-md, 13px); opacity: 0.75; min-height: 16px; }
+        .syshelp-search-hint { margin-top: var(--space-2, 8px); font-size: var(--font-size-md, 13px); opacity: 0.75; min-height: 16px; }
 
         /* Edge to edge — no content cap. A "tasteful" 1100px column is still a
            cap, and these pages follow the same full-width rule as the settings
            screens. The tiles are auto-fill so a wider window gets more columns
            rather than wider tiles. */
-        .syshelp-grid { padding: 28px 32px 56px; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
-        .syshelp-tile { display: flex; flex-direction: column; background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: 10px; transition: transform 0.12s, box-shadow 0.12s; }
+        .syshelp-grid { padding: 28px var(--space-8, 32px) 56px; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-4, 16px); }
+        .syshelp-tile { display: flex; flex-direction: column; background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-xl, 10px); transition: transform 0.12s, box-shadow 0.12s; }
         .syshelp-tile:hover { transform: translateY(-2px); box-shadow: 0 6px 18px var(--shadow, rgba(0,0,0,0.08)); }
         .syshelp-tile[hidden] { display: none; }
         .syshelp-tile-main { display: flex; gap: 14px; padding: 18px; text-decoration: none; }
         /* Tinted from the accent tokens, like .help-card-icon in help.css —
            NOT a hardcoded indigo. The tokens flip for dark, so there is no
            dark-mode override to keep in step. */
-        .syshelp-tile-icon { flex-shrink: 0; width: 44px; height: 44px; border-radius: 10px; background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; }
+        .syshelp-tile-icon { flex-shrink: 0; width: 44px; height: 44px; border-radius: var(--radius-xl, 10px); background: var(--accent-soft); color: var(--accent); display: flex; align-items: center; justify-content: center; }
         .syshelp-tile-icon svg { width: 24px; height: 24px; }
-        .syshelp-tile h3 { margin: 0 0 4px; font-size: var(--font-size-xl, 16px); color: var(--text, #1f2330); }
+        .syshelp-tile h3 { margin: 0 0 var(--space-1, 4px); font-size: var(--font-size-xl, 16px); color: var(--text, #1f2330); }
         .syshelp-tile p { margin: 0; font-size: var(--font-size-md, 13px); color: var(--text-muted, #6b7280); line-height: 1.5; }
 
         /* Section deep-links: hidden until a search matches a heading inside the page. */
@@ -106,11 +106,11 @@ $query   = trim($_GET['q'] ?? '');   // lets you link someone straight to a sear
         .syshelp-hit:hover { filter: brightness(0.95); }
         .syshelp-hit[hidden] { display: none; }
 
-        .syshelp-empty { display: none; padding: 10px 32px 40px; }
+        .syshelp-empty { display: none; padding: 10px var(--space-8, 32px) 40px; }
         .syshelp-empty p { font-size: var(--font-size-lg, 14px); color: var(--text-muted, #6b7280); line-height: 1.6; }
-        .syshelp-gaps { padding: 0 32px 48px; font-size: var(--font-size-md, 13px); color: var(--text-dim, #9ca3af); }
+        .syshelp-gaps { padding: 0 var(--space-8, 32px) 48px; font-size: var(--font-size-md, 13px); color: var(--text-dim, #9ca3af); }
 
-        @media (max-width: 700px) { .syshelp-grid { padding: 22px; } .syshelp-gaps { padding: 0 22px 32px; }  .syshelp-hits { padding-left: 18px; } }
+        @media (max-width: 700px) { .syshelp-grid { padding: 22px; } .syshelp-gaps { padding: 0 22px var(--space-8, 32px); }  .syshelp-hits { padding-left: 18px; } }
 
     </style>
     <!-- Mobile layer LAST, after this page's own <style> (Techniques §9). -->

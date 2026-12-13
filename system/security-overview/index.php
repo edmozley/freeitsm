@@ -55,17 +55,17 @@ $link = function (?string $url) use ($path_prefix): string { return $url === nul
         /* Page layout, title and subtitle: assets/css/system-page.css (.sys-page on .so-wrap). */
         .so-wrap { height: calc(100vh - 48px); overflow-y: auto; background: var(--app-bg, #f5f7fa); }
         .so-summary { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 18px; }
-        .so-stat { background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: 10px; padding: 10px 14px; min-width: 150px; }
+        .so-stat { background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-xl, 10px); padding: 10px 14px; min-width: 150px; }
         .so-stat b { display: block; font-size: var(--font-size-2xl, 20px); color: var(--text, #333); }
         .so-stat span { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); }
         .so-stat.warn { border-color: var(--warning-border, #f5d48a); background: var(--warning-bg, #fff8e1); }
         .so-stat.warn b, .so-stat.warn span { color: var(--warning-text, #92400e); }
-        .so-group { margin: 22px 0 8px; font-size: var(--font-size-lg, 14px); font-weight: 600; color: var(--text, #333); }
+        .so-group { margin: 22px 0 var(--space-2, 8px); font-size: var(--font-size-lg, 14px); font-weight: 600; color: var(--text, #333); }
         .so-door { display: grid; grid-template-columns: minmax(180px, 1fr) minmax(0, 2.4fr) auto; gap: 6px 18px; align-items: start;
-                   background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: 10px; padding: 12px 14px; margin-bottom: 8px; }
+                   background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-xl, 10px); padding: var(--space-3, 12px) 14px; margin-bottom: var(--space-2, 8px); }
         .so-name { font-weight: 600; color: var(--text, #333); font-size: var(--font-size-md, 13px); }
         .so-what { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin-top: 3px; }
-        .so-pill { display: inline-block; margin-top: 6px; padding: 1px 8px; border-radius: 10px; font-size: var(--font-size-xs, 11px); font-weight: 600; }
+        .so-pill { display: inline-block; margin-top: 6px; padding: 1px var(--space-2, 8px); border-radius: var(--radius-xl, 10px); font-size: var(--font-size-xs, 11px); font-weight: 600; }
         .so-pill.on { background: var(--success-bg, #e6f4ea); color: var(--success-text, #065f46); }
         .so-pill.off { background: var(--surface-3, #f3f4f6); color: var(--text-muted, #666); }
         .so-pill.always { background: var(--info-bg, #e8f0fe); color: var(--info-text, #1e3a8a); }
@@ -74,19 +74,19 @@ $link = function (?string $url) use ($path_prefix): string { return $url === nul
         .so-body li { margin: 2px 0; }
         .so-label { font-size: var(--font-size-xs, 11px); font-weight: 600; text-transform: uppercase; letter-spacing: .03em; color: var(--text-dim, #888); margin: 6px 0 2px; }
         .so-label:first-child { margin-top: 0; }
-        .so-warn { margin-top: 8px; padding: 6px 10px; border-left: 3px solid var(--warning-accent, #f59e0b); background: var(--warning-bg, #fff8e1); color: var(--warning-text, #92400e); border-radius: 4px; }
-        .so-items { margin: 4px 0 0; padding-left: 18px; }
+        .so-warn { margin-top: var(--space-2, 8px); padding: 6px 10px; border-left: 3px solid var(--warning-accent, #f59e0b); background: var(--warning-bg, #fff8e1); color: var(--warning-text, #92400e); border-radius: var(--radius-sm, 4px); }
+        .so-items { margin: var(--space-1, 4px) 0 0; padding-left: 18px; }
         .so-items li { margin: 1px 0; }
         .so-items a { color: var(--warning-text, #92400e); font-weight: 600; }
         .so-more { list-style: none; margin-left: -18px; font-style: italic; }
         .so-links { display: flex; flex-direction: column; gap: 6px; white-space: nowrap; }
         .so-links a { font-size: var(--font-size-md, 13px); color: var(--accent); text-decoration: none; }
         .so-links a:hover { text-decoration: underline; }
-        table.so-bans { width: 100%; border-collapse: collapse; background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: 10px; overflow: hidden; }
-        table.so-bans th, table.so-bans td { text-align: left; padding: 8px 12px; border-bottom: 1px solid var(--border-soft, #f2f2f2); font-size: var(--font-size-md, 13px); color: var(--text, #444); }
+        table.so-bans { width: 100%; border-collapse: collapse; background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-xl, 10px); overflow: hidden; }
+        table.so-bans th, table.so-bans td { text-align: left; padding: var(--space-2, 8px) var(--space-3, 12px); border-bottom: 1px solid var(--border-soft, #f2f2f2); font-size: var(--font-size-md, 13px); color: var(--text, #444); }
         table.so-bans th { background: var(--surface-3, #f9fafb); font-size: var(--font-size-sm, 12px); }
         .so-none { font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
-        .so-foot { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin: 18px 0 8px; }
+        .so-foot { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin: 18px 0 var(--space-2, 8px); }
         .so-error { color: var(--danger-text, #c0392b); font-size: var(--font-size-md, 13px); }
         /* Phone: one column per way in - name, then the facts, then the links. Phone only. */
         @media (max-width: 768px) {

@@ -230,16 +230,16 @@ function whAgo($s) {
         /* Page layout, title and subtitle: assets/css/system-page.css (.sys-page). */
         .wh-container { height: calc(100vh - 48px); overflow-y: auto; }
 
-        .card { background: var(--surface, #fff); border-radius: 8px; padding: 22px 24px; box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.08)); margin-bottom: 22px; }
-        .card h3 { font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #333); margin: 0 0 4px 0; }
-        .card .desc { font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); margin: 0 0 16px 0; line-height: 1.5; }
+        .card { background: var(--surface, #fff); border-radius: var(--radius-lg, 8px); padding: 22px var(--space-6, 24px); box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.08)); margin-bottom: 22px; }
+        .card h3 { font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #333); margin: 0 0 var(--space-1, 4px) 0; }
+        .card .desc { font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); margin: 0 0 var(--space-4, 16px) 0; line-height: 1.5; }
 
         /* ---- Setup / status banner ---- */
         .setup { border-left: 4px solid #90a4ae; }
         .setup.running { border-left-color: #2e7d32; }
         .setup.stale   { border-left-color: #f39c12; }
         .setup.down, .setup.never { border-left-color: #c0392b; }
-        .setup-head { display: flex; align-items: center; gap: 12px; margin-bottom: 4px; }
+        .setup-head { display: flex; align-items: center; gap: var(--space-3, 12px); margin-bottom: var(--space-1, 4px); }
         .setup-pill { display: inline-flex; align-items: center; gap: 7px; padding: 5px 13px; border-radius: 16px; font-size: var(--font-size-md, 13px); font-weight: 600; }
         .setup-pill .dot { width: 8px; height: 8px; border-radius: 50%; }
         .setup-pill.running { background: #e6f4ea; color: #1e7e34; } .setup-pill.running .dot { background: #1e7e34; }
@@ -247,15 +247,15 @@ function whAgo($s) {
         .setup-pill.down, .setup-pill.never { background: #fce8e8; color: #c0392b; } .setup-pill.down .dot, .setup-pill.never .dot { background: #c0392b; }
         .setup-when { font-size: var(--font-size-md, 13px); color: #78909c; }
 
-        .setup-explain { font-size: var(--font-size-md, 13px); color: var(--text-muted, #55606a); line-height: 1.6; margin: 12px 0 0; }
+        .setup-explain { font-size: var(--font-size-md, 13px); color: var(--text-muted, #55606a); line-height: 1.6; margin: var(--space-3, 12px) 0 0; }
         .setup-explain strong { color: var(--text, #333); }
-        .steps { margin: 16px 0 0; padding: 0; list-style: none; counter-reset: step; }
-        .steps li { position: relative; padding: 0 0 16px 34px; font-size: var(--font-size-md, 13px); color: var(--text, #444); line-height: 1.55; }
+        .steps { margin: var(--space-4, 16px) 0 0; padding: 0; list-style: none; counter-reset: step; }
+        .steps li { position: relative; padding: 0 0 var(--space-4, 16px) 34px; font-size: var(--font-size-md, 13px); color: var(--text, #444); line-height: 1.55; }
         .steps li:last-child { padding-bottom: 0; }
         .steps li::before { counter-increment: step; content: counter(step); position: absolute; left: 0; top: -1px; width: 22px; height: 22px; border-radius: 50%; background: var(--sys-accent, #546e7a); color: var(--sys-on-accent, #fff); font-size: var(--font-size-sm, 12px); font-weight: 700; display: flex; align-items: center; justify-content: center; }
         .steps li strong { color: var(--text, #333); }
-        .cmd-row { display: flex; align-items: stretch; gap: 8px; margin: 8px 0 4px; }
-        .cmd-row code { flex: 1; background: #263238; color: #eceff1; border-radius: 5px; padding: 9px 12px; font-size: var(--font-size-sm, 12px); font-family: Consolas, Monaco, monospace; overflow-x: auto; white-space: nowrap; }
+        .cmd-row { display: flex; align-items: stretch; gap: var(--space-2, 8px); margin: var(--space-2, 8px) 0 var(--space-1, 4px); }
+        .cmd-row code { flex: 1; background: #263238; color: #eceff1; border-radius: 5px; padding: 9px var(--space-3, 12px); font-size: var(--font-size-sm, 12px); font-family: Consolas, Monaco, monospace; overflow-x: auto; white-space: nowrap; }
         .copy-btn { padding: 6px 14px; background: var(--sys-accent-soft, #eceff1); color: #455a64; border: none; border-radius: 5px; font-size: var(--font-size-sm, 12px); font-weight: 600; cursor: pointer; white-space: nowrap; }
         .copy-btn:hover { background: #cfd8dc; }
         .sub { font-size: var(--font-size-sm, 12px); color: #90a4ae; margin: 2px 0 0; }
@@ -267,29 +267,29 @@ function whAgo($s) {
 
         /* ---- Queue table ---- */
         .wh-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-        .wh-filters { display: flex; gap: 8px; flex-wrap: wrap; }
-        .wh-chip { padding: 5px 12px; border: 1px solid var(--border, #d7dce1); border-radius: 16px; background: var(--surface, #fff); font-size: var(--font-size-md, 13px); color: var(--text, #445); cursor: pointer; }
+        .wh-filters { display: flex; gap: var(--space-2, 8px); flex-wrap: wrap; }
+        .wh-chip { padding: 5px var(--space-3, 12px); border: 1px solid var(--border, #d7dce1); border-radius: 16px; background: var(--surface, #fff); font-size: var(--font-size-md, 13px); color: var(--text, #445); cursor: pointer; }
         .wh-chip.active { background: var(--sys-accent, #546e7a); color: var(--sys-on-accent, #fff); border-color: var(--sys-accent, #546e7a); }
-        .wh-chip .n { opacity: 0.7; margin-left: 4px; }
-        .add-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: var(--sys-accent, #546e7a); color: var(--sys-on-accent, #fff); border: none; border-radius: 6px; font-size: var(--font-size-md, 13px); font-weight: 600; cursor: pointer; }
+        .wh-chip .n { opacity: 0.7; margin-left: var(--space-1, 4px); }
+        .add-btn { display: inline-flex; align-items: center; gap: 6px; padding: var(--space-2, 8px) var(--space-4, 16px); background: var(--sys-accent, #546e7a); color: var(--sys-on-accent, #fff); border: none; border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); font-weight: 600; cursor: pointer; }
         .add-btn:hover { background: #455a64; }
         table.wh { width: 100%; border-collapse: collapse; font-size: var(--font-size-md, 13px); }
-        table.wh th { text-align: left; color: #78909c; font-weight: 600; font-size: var(--font-size-xs, 11px); text-transform: uppercase; letter-spacing: 0.4px; padding: 8px 10px; border-bottom: 1px solid var(--border, #e8ecef); }
-        table.wh td { padding: 8px 10px; border-bottom: 1px solid var(--border-soft, #f2f4f6); vertical-align: middle; }
-        .st { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: var(--font-size-xs, 11px); font-weight: 600; }
+        table.wh th { text-align: left; color: #78909c; font-weight: 600; font-size: var(--font-size-xs, 11px); text-transform: uppercase; letter-spacing: 0.4px; padding: var(--space-2, 8px) 10px; border-bottom: 1px solid var(--border, #e8ecef); }
+        table.wh td { padding: var(--space-2, 8px) 10px; border-bottom: 1px solid var(--border-soft, #f2f4f6); vertical-align: middle; }
+        .st { display: inline-block; padding: 2px 9px; border-radius: var(--radius-xl, 10px); font-size: var(--font-size-xs, 11px); font-weight: 600; }
         .st.delivered { background: #e6f4ea; color: #1e7e34; }
         .st.pending, .st.delivering { background: #e8eef2; color: #465a66; }
         .st.failed { background: #fdf0e2; color: #b26a00; }
         .st.dead { background: #fce8e8; color: #c0392b; }
         .wh-url { font-family: Consolas, Monaco, monospace; font-size: var(--font-size-sm, 12px); color: var(--text, #37474f); max-width: 260px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; display: inline-block; vertical-align: bottom; }
-        .table-action-btn { padding: 4px 10px; background: var(--surface-3, #f4f6f7); border: 1px solid var(--border, #e0e5e8); border-radius: 5px; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #455a64); cursor: pointer; }
+        .table-action-btn { padding: var(--space-1, 4px) 10px; background: var(--surface-3, #f4f6f7); border: 1px solid var(--border, #e0e5e8); border-radius: 5px; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #455a64); cursor: pointer; }
         .table-action-btn:hover { background: #e8ecef; }
         .wh-empty { padding: 30px; text-align: center; color: #90a4ae; font-size: var(--font-size-md, 13px); }
-        .modal-body pre { background: #263238; color: #eceff1; border-radius: 6px; padding: 12px; font-size: var(--font-size-sm, 12px); overflow: auto; max-height: 300px; white-space: pre-wrap; word-break: break-word; }
+        .modal-body pre { background: #263238; color: #eceff1; border-radius: var(--radius-md, 6px); padding: var(--space-3, 12px); font-size: var(--font-size-sm, 12px); overflow: auto; max-height: 300px; white-space: pre-wrap; word-break: break-word; }
 
         /* ---- Overview dashboard ---- */
-        .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 14px; margin: 4px 0 22px; }
-        .kpi { border: 1px solid var(--border-soft, #eef2f4); border-radius: 8px; padding: 13px 16px; background: var(--surface-2, #fbfcfd); }
+        .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(148px, 1fr)); gap: 14px; margin: var(--space-1, 4px) 0 22px; }
+        .kpi { border: 1px solid var(--border-soft, #eef2f4); border-radius: var(--radius-lg, 8px); padding: 13px var(--space-4, 16px); background: var(--surface-2, #fbfcfd); }
         .kpi .k-label { font-size: var(--font-size-xs, 11px); text-transform: uppercase; letter-spacing: 0.4px; color: #90a4ae; font-weight: 600; }
         .kpi .k-value { font-size: 25px; font-weight: 700; color: var(--text, #37474f); margin-top: 5px; line-height: 1; }
         .kpi .k-sub { font-size: var(--font-size-sm, 12px); color: #a3adb5; margin-top: 6px; }
@@ -299,7 +299,7 @@ function whAgo($s) {
 
         .ov-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 22px; }
         @media (max-width: 880px) { .ov-grid { grid-template-columns: 1fr; } }
-        .ov-panel h4 { font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--text-muted, #55606a); margin: 0 0 12px; }
+        .ov-panel h4 { font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--text-muted, #55606a); margin: 0 0 var(--space-3, 12px); }
 
         .chart { display: flex; align-items: flex-end; gap: 5px; height: 132px; }
         .chart .bar { flex: 1; display: flex; flex-direction: column; align-items: center; height: 100%; justify-content: flex-end; gap: 5px; }
@@ -310,12 +310,12 @@ function whAgo($s) {
         .chart .col .seg-ok.top { border-radius: 3px 3px 0 0; }
         .chart .col .seg-zero { height: 2px; background: #e4e9ec; border-radius: 2px; }
         .chart .cap { font-size: var(--font-size-xs, 11px); color: #b0bec5; white-space: nowrap; }
-        .chart-legend { display: flex; gap: 16px; margin-top: 10px; font-size: var(--font-size-sm, 12px); color: #90a4ae; }
+        .chart-legend { display: flex; gap: var(--space-4, 16px); margin-top: 10px; font-size: var(--font-size-sm, 12px); color: #90a4ae; }
         .chart-legend .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 5px; }
 
         table.mini { width: 100%; border-collapse: collapse; font-size: var(--font-size-sm, 12px); }
-        table.mini th { text-align: left; color: #90a4ae; font-weight: 600; font-size: var(--font-size-xs, 11px); text-transform: uppercase; letter-spacing: 0.3px; padding: 4px 8px; border-bottom: 1px solid var(--border-soft, #eef2f4); }
-        table.mini td { padding: 6px 8px; border-bottom: 1px solid var(--border-soft, #f4f6f8); vertical-align: middle; }
+        table.mini th { text-align: left; color: #90a4ae; font-weight: 600; font-size: var(--font-size-xs, 11px); text-transform: uppercase; letter-spacing: 0.3px; padding: var(--space-1, 4px) var(--space-2, 8px); border-bottom: 1px solid var(--border-soft, #eef2f4); }
+        table.mini td { padding: 6px var(--space-2, 8px); border-bottom: 1px solid var(--border-soft, #f4f6f8); vertical-align: middle; }
         table.mini td.name { font-weight: 500; color: var(--text, #37474f); max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         table.mini td.mono { font-family: Consolas, Monaco, monospace; font-size: var(--font-size-xs, 11px); color: var(--text-muted, #455a64); max-width: 150px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         table.mini td.num { text-align: right; color: var(--text-muted, #607d8b); font-variant-numeric: tabular-nums; }
@@ -463,8 +463,8 @@ function whAgo($s) {
             <h3 id="delivery"><?php echo htmlspecialchars(t('system.webhooks.del_title')); ?></h3>
             <p class="desc"><?php echo htmlspecialchars(t('system.webhooks.del_desc')); ?></p>
 
-            <div class="form-group" style="max-width: 520px; margin-top: 16px;" data-sys-cap="one select">
-                <label for="whMaxAttempts" style="display:block; font-weight:600; font-size:var(--font-size-md, 13px); margin-bottom:4px;"><?php echo htmlspecialchars(t('system.webhooks.del_attempts_label')); ?></label>
+            <div class="form-group" style="max-width: 520px; margin-top: var(--space-4, 16px);" data-sys-cap="one select">
+                <label for="whMaxAttempts" style="display:block; font-weight:600; font-size:var(--font-size-md, 13px); margin-bottom:var(--space-1, 4px);"><?php echo htmlspecialchars(t('system.webhooks.del_attempts_label')); ?></label>
                 <select id="whMaxAttempts" class="form-input" onchange="saveDeliverySetting('max_attempts', parseInt(this.value, 10), 'whMaxAttemptsStatus')">
                     <?php foreach (WEBHOOK_ATTEMPTS_ALLOWED as $n):
                         $label = $n === 1 ? t('system.webhooks.del_attempts_one') : t('system.webhooks.del_attempts_opt', ['n' => $n]);
@@ -476,8 +476,8 @@ function whAgo($s) {
                 <small style="display:block; color:var(--text-muted,#666); margin-top:6px; line-height:1.55;"><?php echo t('system.webhooks.del_attempts_help'); ?></small>
             </div>
 
-            <div class="form-group" style="max-width: 520px; margin-top: 16px;" data-sys-cap="one select">
-                <label for="whTimeout" style="display:block; font-weight:600; font-size:var(--font-size-md, 13px); margin-bottom:4px;"><?php echo htmlspecialchars(t('system.webhooks.del_timeout_label')); ?></label>
+            <div class="form-group" style="max-width: 520px; margin-top: var(--space-4, 16px);" data-sys-cap="one select">
+                <label for="whTimeout" style="display:block; font-weight:600; font-size:var(--font-size-md, 13px); margin-bottom:var(--space-1, 4px);"><?php echo htmlspecialchars(t('system.webhooks.del_timeout_label')); ?></label>
                 <select id="whTimeout" class="form-input" onchange="saveDeliverySetting('timeout', parseInt(this.value, 10), 'whTimeoutStatus')">
                     <?php foreach (WEBHOOK_TIMEOUT_ALLOWED as $n):
                         $label = t('system.webhooks.del_timeout_opt', ['n' => $n]);
@@ -489,8 +489,8 @@ function whAgo($s) {
                 <small style="display:block; color:var(--text-muted,#666); margin-top:6px; line-height:1.55;"><?php echo t('system.webhooks.del_timeout_help'); ?></small>
             </div>
 
-            <div class="form-group" style="max-width: 520px; margin-top: 16px;" data-sys-cap="one select">
-                <label for="whInterrupted" style="display:block; font-weight:600; font-size:var(--font-size-md, 13px); margin-bottom:4px;"><?php echo htmlspecialchars(t('system.webhooks.del_int_label')); ?></label>
+            <div class="form-group" style="max-width: 520px; margin-top: var(--space-4, 16px);" data-sys-cap="one select">
+                <label for="whInterrupted" style="display:block; font-weight:600; font-size:var(--font-size-md, 13px); margin-bottom:var(--space-1, 4px);"><?php echo htmlspecialchars(t('system.webhooks.del_int_label')); ?></label>
                 <select id="whInterrupted" class="form-input" onchange="saveDeliverySetting('interrupted', this.value, 'whInterruptedStatus')">
                     <option value="<?php echo WEBHOOK_INTERRUPTED_RETRY; ?>" <?php echo $deliveryCfg['interrupted'] === WEBHOOK_INTERRUPTED_RETRY ? 'selected' : ''; ?>><?php echo htmlspecialchars(t('system.webhooks.opt_default', ['label' => t('system.webhooks.del_int_retry')])); ?></option>
                     <option value="<?php echo WEBHOOK_INTERRUPTED_STOP; ?>" <?php echo $deliveryCfg['interrupted'] === WEBHOOK_INTERRUPTED_STOP ? 'selected' : ''; ?>><?php echo htmlspecialchars(t('system.webhooks.del_int_stop')); ?></option>
@@ -499,8 +499,8 @@ function whAgo($s) {
                 <small style="display:block; color:var(--text-muted,#666); margin-top:6px; line-height:1.55;"><?php echo t('system.webhooks.del_int_help'); ?></small>
             </div>
 
-            <div class="form-group" style="max-width: 520px; margin-top: 16px;" data-sys-cap="one select">
-                <label for="whLocal" style="display:block; font-weight:600; font-size:var(--font-size-md, 13px); margin-bottom:4px;"><?php echo htmlspecialchars(t('system.webhooks.del_local_label')); ?></label>
+            <div class="form-group" style="max-width: 520px; margin-top: var(--space-4, 16px);" data-sys-cap="one select">
+                <label for="whLocal" style="display:block; font-weight:600; font-size:var(--font-size-md, 13px); margin-bottom:var(--space-1, 4px);"><?php echo htmlspecialchars(t('system.webhooks.del_local_label')); ?></label>
                 <select id="whLocal" class="form-input" onchange="saveDeliverySetting('local_network', this.value, 'whLocalStatus')">
                     <option value="<?php echo WEBHOOK_LOCAL_BLOCK; ?>" <?php echo $deliveryCfg['local_network'] === WEBHOOK_LOCAL_BLOCK ? 'selected' : ''; ?>><?php echo htmlspecialchars(t('system.webhooks.opt_default', ['label' => t('system.webhooks.del_local_block')])); ?></option>
                     <option value="<?php echo WEBHOOK_LOCAL_ALLOW; ?>" <?php echo $deliveryCfg['local_network'] === WEBHOOK_LOCAL_ALLOW ? 'selected' : ''; ?>><?php echo htmlspecialchars(t('system.webhooks.del_local_allow')); ?></option>
@@ -531,8 +531,8 @@ function whAgo($s) {
                 </div>
             <?php endif; ?>
 
-            <div class="form-group" style="max-width: 520px; margin-top: 16px;" data-sys-cap="one select">
-                <label for="payloadRetention" style="display:block; font-weight:600; font-size:var(--font-size-md, 13px); margin-bottom:4px;"><?php echo htmlspecialchars(t('system.webhooks.ret_label')); ?></label>
+            <div class="form-group" style="max-width: 520px; margin-top: var(--space-4, 16px);" data-sys-cap="one select">
+                <label for="payloadRetention" style="display:block; font-weight:600; font-size:var(--font-size-md, 13px); margin-bottom:var(--space-1, 4px);"><?php echo htmlspecialchars(t('system.webhooks.ret_label')); ?></label>
                 <select id="payloadRetention" class="form-input" onchange="savePayloadRetention(this.value)">
                     <option value="0"  <?php echo $payloadRetention === 0  ? 'selected' : ''; ?>><?php echo htmlspecialchars(t('system.webhooks.ret_none')); ?></option>
                     <option value="1"  <?php echo $payloadRetention === 1  ? 'selected' : ''; ?>><?php echo htmlspecialchars(t('system.webhooks.ret_1')); ?></option>
@@ -745,7 +745,7 @@ function whAgo($s) {
         document.getElementById('pmTitle').textContent = wh('modal_delivery', { id: r.id, format: r.preset || wh('custom') });
         // (diagnosisHtml is defined below — same shape the workflow editor renders.)
         document.getElementById('pmBody').innerHTML =
-            '<p style="font-size:var(--font-size-sm, 12px);color:var(--text-muted, #667);margin:0 0 8px;">' + esc(r.method) + ' ' + esc(r.url) + '</p>'
+            '<p style="font-size:var(--font-size-sm, 12px);color:var(--text-muted, #667);margin:0 0 var(--space-2, 8px);">' + esc(r.method) + ' ' + esc(r.url) + '</p>'
             + '<strong style="font-size:var(--font-size-sm, 12px);">' + esc(wh('req_headers')) + '</strong><pre>' + esc((r.headers || []).join('\n')) + '</pre>'
             + '<strong style="font-size:var(--font-size-sm, 12px);">' + esc(wh('req_body')) + '</strong>'
             // An empty body here would otherwise look like a bug. Say why it's gone.

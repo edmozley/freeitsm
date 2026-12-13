@@ -439,7 +439,7 @@
         if (!holder) {
             toast = document.createElement('div');
             toast.className = 'dom-card';
-            toast.style.cssText = 'position:fixed;right:20px;bottom:20px;z-index:2100;padding:14px 16px;width:320px';
+            toast.style.cssText = 'position:fixed;right:20px;bottom:20px;z-index:2100;padding:14px var(--space-4, 16px);width:320px';
             document.body.appendChild(toast);
             holder = toast;
         }

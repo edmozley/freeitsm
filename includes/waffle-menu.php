@@ -223,8 +223,8 @@ $modules = [
         background: none;
         border: none;
         cursor: pointer;
-        padding: 8px;
-        border-radius: 4px;
+        padding: var(--space-2, 8px);
+        border-radius: var(--radius-sm, 4px);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -255,11 +255,11 @@ $modules = [
         position: absolute;
         top: 100%;
         left: 0;
-        margin-top: 8px;
+        margin-top: var(--space-2, 8px);
         background: var(--surface);
-        border-radius: 8px;
+        border-radius: var(--radius-lg, 8px);
         box-shadow: 0 6px 30px rgba(0, 0, 0, 0.25);
-        padding: 20px;
+        padding: var(--space-5, 20px);
         /* 5 columns (Ed, 3.6.0): with 26 modules a 4-column grid ran off the bottom
            of the screen. Widened to fit, and it scrolls inside itself on a short
            window rather than spilling past the bottom edge. */
@@ -293,7 +293,7 @@ $modules = [
     .waffle-modules {
         display: grid;
         grid-template-columns: repeat(5, 1fr);
-        gap: 8px;
+        gap: var(--space-2, 8px);
     }
 
     /* ====================================================================
@@ -308,14 +308,14 @@ $modules = [
        ==================================================================== */
     .waffle-tabs {
         display: flex;
-        gap: 4px;
+        gap: var(--space-1, 4px);
         margin-bottom: 14px;
     }
     .waffle-tab {
         flex: 1;
         padding: 7px 10px;
         border: none;
-        border-radius: 6px;
+        border-radius: var(--radius-md, 6px);
         background: transparent;
         color: var(--text-muted);
         font-size: var(--font-size-md, 13px);
@@ -342,7 +342,7 @@ $modules = [
         min-height: 0;
         overflow-y: auto;
         margin: -4px -6px 0;
-        padding: 4px 6px 0;
+        padding: var(--space-1, 4px) 6px 0;
     }
 
     /* A level-1 heading: the module, and when that run of records started. */
@@ -350,12 +350,12 @@ $modules = [
     .waffle-trail-head {
         display: flex;
         align-items: center;
-        gap: 8px;
+        gap: var(--space-2, 8px);
         width: 100%;
         padding: 6px 6px;
         border: none;
         background: transparent;
-        border-radius: 6px;
+        border-radius: var(--radius-md, 6px);
         cursor: pointer;
         text-align: left;
         font-family: inherit;
@@ -365,7 +365,7 @@ $modules = [
         width: 22px;
         height: 22px;
         flex: 0 0 22px;
-        border-radius: 6px;
+        border-radius: var(--radius-md, 6px);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -398,16 +398,16 @@ $modules = [
     /* Level 2: the records themselves. The rule down the left is what makes the
        indent read as an OUTLINE rather than as rows that happen to be inset. */
     .waffle-trail-records {
-        margin: 0 0 4px 17px;
+        margin: 0 0 var(--space-1, 4px) 17px;
         padding-left: 10px;
         border-left: 2px solid var(--border-soft);
     }
     .waffle-trail-record {
         display: flex;
         align-items: baseline;
-        gap: 8px;
+        gap: var(--space-2, 8px);
         padding: 5px 6px;
-        border-radius: 6px;
+        border-radius: var(--radius-md, 6px);
         text-decoration: none;
         color: var(--text);
         font-size: var(--font-size-md, 13px);
@@ -435,9 +435,9 @@ $modules = [
     .waffle-trail-search input {
         width: 100%;
         box-sizing: border-box;
-        padding: 8px 10px;
+        padding: var(--space-2, 8px) 10px;
         border: 1px solid var(--border-soft);
-        border-radius: 6px;
+        border-radius: var(--radius-md, 6px);
         background: var(--surface);
         color: var(--text);
         font-size: var(--font-size-md, 13px);
@@ -459,8 +459,8 @@ $modules = [
         display: flex;
         flex-direction: column;
         align-items: center;
-        padding: 12px 8px;
-        border-radius: 8px;
+        padding: var(--space-3, 12px) var(--space-2, 8px);
+        border-radius: var(--radius-lg, 8px);
         text-decoration: none;
         color: var(--text);
         transition: background-color 0.15s;
@@ -477,11 +477,11 @@ $modules = [
     .waffle-module-icon {
         width: 40px;
         height: 40px;
-        border-radius: 8px;
+        border-radius: var(--radius-lg, 8px);
         display: flex;
         align-items: center;
         justify-content: center;
-        margin-bottom: 8px;
+        margin-bottom: var(--space-2, 8px);
         /* Idle shadow is present-but-invisible so hover only animates its
            spread/opacity — no shadow "pop-in" on the first frame. */
         box-shadow: 0 0 0 rgba(0, 0, 0, 0);
@@ -543,10 +543,10 @@ $modules = [
         font-size: var(--font-size-lg, 14px);
         font-weight: 600;
         color: rgba(255, 255, 255, 0.9);
-        margin-right: 20px;
-        padding: 6px 12px;
+        margin-right: var(--space-5, 20px);
+        padding: 6px var(--space-3, 12px);
         background: rgba(255, 255, 255, 0.1);
-        border-radius: 4px;
+        border-radius: var(--radius-sm, 4px);
     }
 
     /* Module header colors */
@@ -603,8 +603,8 @@ $modules = [
             align-items: center;
             justify-content: space-between;
             font-size: var(--font-size-xl, 16px);
-            margin-bottom: 12px;
-            padding-bottom: 12px;
+            margin-bottom: var(--space-3, 12px);
+            padding-bottom: var(--space-3, 12px);
         }
         .waffle-close {
             display: inline-flex;
@@ -619,7 +619,7 @@ $modules = [
             line-height: 1;
             color: var(--text-muted);
             cursor: pointer;
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
         }
         .waffle-close:hover { background: var(--surface-hover); }
 
@@ -628,7 +628,7 @@ $modules = [
             grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
             gap: 6px;
         }
-        .waffle-module-link { padding: 12px 6px; border-radius: 12px; }
+        .waffle-module-link { padding: var(--space-3, 12px) 6px; border-radius: 12px; }
         .waffle-module-icon { width: 44px; height: 44px; }
         .waffle-module-name { font-size: var(--font-size-sm, 12px); }
 
@@ -675,7 +675,7 @@ $modules = [
         .waffle-trail-head { padding: 9px 6px; }
         /* 16px, not 13 — anything smaller makes iOS Safari zoom on focus, and
            the zoom does not come back out. That drops the whole phone layout. */
-        .waffle-trail-search input { font-size: var(--font-size-xl, 16px); padding: 10px 12px; }
+        .waffle-trail-search input { font-size: var(--font-size-xl, 16px); padding: 10px var(--space-3, 12px); }
         .waffle-trail-search {
             padding-bottom: calc(4px + env(safe-area-inset-bottom, 0px));
         }
@@ -829,12 +829,12 @@ function renderDbBehindNotice(): void {
     </div>
     <style>
         .db-behind-notice{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:10050;max-width:min(760px,calc(100vw - 32px));
-            display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 14px;border-radius:10px;font-size:var(--font-size-lg, 14px);line-height:1.4;
+            display:flex;align-items:center;gap:var(--space-3, 12px);flex-wrap:wrap;padding:10px 14px;border-radius:var(--radius-xl, 10px);font-size:var(--font-size-lg, 14px);line-height:1.4;
             background:var(--warning-bg,#fff7e0);color:var(--warning-text,#7a5200);border:1px solid var(--warning-border,#f0c36d);box-shadow:0 6px 24px rgba(0,0,0,.18)}
         .db-behind-notice[hidden]{display:none}
         .db-behind-text{flex:1 1 280px}
         .db-behind-run{font-weight:600;color:inherit;text-decoration:underline;white-space:nowrap}
-        .db-behind-hide{background:none;border:1px solid currentColor;color:inherit;border-radius:6px;padding:3px 10px;cursor:pointer;font:inherit;font-size:var(--font-size-md, 13px)}
+        .db-behind-hide{background:none;border:1px solid currentColor;color:inherit;border-radius:var(--radius-md, 6px);padding:3px 10px;cursor:pointer;font:inherit;font-size:var(--font-size-md, 13px)}
     </style>
     <script>
         (function () {
@@ -1456,8 +1456,8 @@ function renderWarRoomAlerts($path_prefix) {
             border: none;
             color: rgba(255,255,255,0.75);
             cursor: pointer;
-            padding: 4px 6px;
-            border-radius: 4px;
+            padding: var(--space-1, 4px) 6px;
+            border-radius: var(--radius-sm, 4px);
             position: relative;
         }
         .wra-btn:hover { color: #fff; background: rgba(255,255,255,0.1); }
@@ -1465,8 +1465,8 @@ function renderWarRoomAlerts($path_prefix) {
             position: absolute;
             top: -1px; right: -2px;
             min-width: 16px;
-            padding: 0 4px;
-            border-radius: 8px;
+            padding: 0 var(--space-1, 4px);
+            border-radius: var(--radius-lg, 8px);
             background: #ea580c;
             color: #fff;
             font-size: var(--font-size-xs, 11px);
@@ -1484,7 +1484,7 @@ function renderWarRoomAlerts($path_prefix) {
             background: var(--surface, #fff);
             color: var(--text, #333);
             border: 1px solid var(--border, #e0e0e0);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             box-shadow: 0 8px 24px rgba(0,0,0,0.18);
             z-index: 2000;
             text-align: left;
@@ -1512,7 +1512,7 @@ function renderWarRoomAlerts($path_prefix) {
             cursor: pointer;
         }
         .wra-item:hover { background: var(--surface-hover, #f6f6f6); }
-        .wra-item-top { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+        .wra-item-top { display: flex; justify-content: space-between; gap: var(--space-2, 8px); margin-bottom: 2px; }
         .wra-item-chan { font-size: var(--font-size-sm, 12px); font-weight: 600; color: #ea580c; }
         .wra-item-meta { font-size: var(--font-size-xs, 11px); color: var(--text-dim, #999); }
         .wra-item-body { font-size: var(--font-size-md, 13px); line-height: 1.4; color: var(--text-muted, #555); overflow-wrap: anywhere; }
@@ -1521,7 +1521,7 @@ function renderWarRoomAlerts($path_prefix) {
                overflow — and anything wider than the screen makes iOS reflow the
                whole page to desktop. Pin it to the viewport instead. */
             .wra-panel { position: fixed; top: 48px; right: 4px; left: 4px; width: auto; max-height: 70vh; }
-            .wra-btn { padding: 8px; }
+            .wra-btn { padding: var(--space-2, 8px); }
         }
     </style>
 
@@ -1733,7 +1733,7 @@ function renderHeaderRight($analyst_name, $path_prefix) {
            gap, and the war room wrapper - in the row even with nothing to show - took two
            more gaps, so bell to refresh was ~52px. Desktop only: the phone header is its own. */
         @media (min-width: 769px) {
-            .header-right, .header.header-fit-tight .header-right { gap: 8px; }
+            .header-right, .header.header-fit-tight .header-right { gap: var(--space-2, 8px); }
             .header-right > .nb-wrap, .header-right > .wra-wrap, .header-right > .tk-launch,
             .header-right > .hlpa-launch, .header-right > .mail-check-btn { margin-right: 0; }
             /* One size for every round icon (Ed 2026-12-08: they looked unevenly spaced).
@@ -1758,7 +1758,7 @@ function renderHeaderRight($analyst_name, $path_prefix) {
             border: none;
             color: rgba(255,255,255,0.7);
             cursor: pointer;
-            padding: 4px;
+            padding: var(--space-1, 4px);
             margin-right: 10px;
             display: flex;
             align-items: center;
@@ -1817,9 +1817,9 @@ function renderHeaderRight($analyst_name, $path_prefix) {
             position: absolute;
             top: 100%;
             right: 0;
-            margin-top: 8px;
+            margin-top: var(--space-2, 8px);
             background: var(--surface);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             box-shadow: 0 6px 30px rgba(0,0,0,0.25);
             min-width: 240px;
             z-index: 1100;
@@ -1830,7 +1830,7 @@ function renderHeaderRight($analyst_name, $path_prefix) {
         .user-menu.active { display: block; }
 
         .user-menu-header {
-            padding: 16px;
+            padding: var(--space-4, 16px);
             border-bottom: 1px solid var(--border-soft);
         }
 
@@ -1850,7 +1850,7 @@ function renderHeaderRight($analyst_name, $path_prefix) {
             display: flex;
             align-items: center;
             gap: 10px;
-            padding: 11px 16px;
+            padding: 11px var(--space-4, 16px);
             cursor: pointer;
             font-size: var(--font-size-md, 13px);
             color: var(--text);
@@ -1884,23 +1884,23 @@ function renderHeaderRight($analyst_name, $path_prefix) {
 
         /* Palette / theme picker in the account menu */
         .user-menu-section-label {
-            padding: 8px 16px 2px;
+            padding: var(--space-2, 8px) var(--space-4, 16px) 2px;
             font-size: var(--font-size-xs, 11px);
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.04em;
             color: var(--text-faint);
         }
-        .theme-picker { padding: 2px 8px 8px; }
+        .theme-picker { padding: 2px var(--space-2, 8px) var(--space-2, 8px); }
         .theme-swatch {
             display: flex;
             align-items: center;
             gap: 10px;
             width: 100%;
-            padding: 7px 8px;
+            padding: 7px var(--space-2, 8px);
             border: none;
             background: none;
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-md, 13px);
             color: var(--text);
             text-align: left;
@@ -1946,7 +1946,7 @@ function renderHeaderRight($analyst_name, $path_prefix) {
 
         .account-modal-box {
             background: var(--surface);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             width: 90%;
             max-width: 460px;
             max-height: 90vh;
@@ -1955,7 +1955,7 @@ function renderHeaderRight($analyst_name, $path_prefix) {
         }
 
         .account-modal-header {
-            padding: 20px 24px;
+            padding: var(--space-5, 20px) var(--space-6, 24px);
             border-bottom: 1px solid var(--border);
             font-size: var(--font-size-2xl, 18px);
             font-weight: 600;
@@ -1969,7 +1969,7 @@ function renderHeaderRight($analyst_name, $path_prefix) {
             background: none;
             border: none;
             cursor: pointer;
-            padding: 4px;
+            padding: var(--space-1, 4px);
             color: var(--text-faint);
             font-size: var(--font-size-3xl, 20px);
             line-height: 1;
@@ -1977,10 +1977,10 @@ function renderHeaderRight($analyst_name, $path_prefix) {
 
         .account-modal-close:hover { color: var(--text); }
 
-        .account-modal-body { padding: 24px; }
+        .account-modal-body { padding: var(--space-6, 24px); }
         /* GH #443: Kept signed in */
-        .kept-intro { margin: 0 0 12px; color: var(--text-muted); font-size: var(--font-size-md, 13px); }
-        .kept-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border); }
+        .kept-intro { margin: 0 0 var(--space-3, 12px); color: var(--text-muted); font-size: var(--font-size-md, 13px); }
+        .kept-row { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3, 12px); padding: var(--space-2, 8px) 0; border-bottom: 1px solid var(--border); }
         .kept-row:last-child { border-bottom: none; }
         .devices-box { max-width: 560px; }
         /* An account-modal rule makes strong white (it is the header's); the device name is body text. */
@@ -1988,14 +1988,14 @@ function renderHeaderRight($analyst_name, $path_prefix) {
         .kept-meta { color: var(--text-muted); font-size: var(--font-size-sm, 12px); margin-top: 2px; }
 
         .account-modal-footer {
-            padding: 16px 24px;
+            padding: var(--space-4, 16px) var(--space-6, 24px);
             border-top: 1px solid var(--border);
             display: flex;
             gap: 10px;
             justify-content: flex-end;
         }
 
-        .acct-form-group { margin-bottom: 16px; }
+        .acct-form-group { margin-bottom: var(--space-4, 16px); }
 
         .acct-form-label {
             display: block;
@@ -2007,9 +2007,9 @@ function renderHeaderRight($analyst_name, $path_prefix) {
 
         .acct-form-input {
             width: 100%;
-            padding: 10px 12px;
+            padding: 10px var(--space-3, 12px);
             border: 1px solid var(--border);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-md, 13px);
             font-family: inherit;
             background: var(--surface);
@@ -2022,7 +2022,7 @@ function renderHeaderRight($analyst_name, $path_prefix) {
         .acct-btn {
             padding: 9px 18px;
             border: none;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             cursor: pointer;
             font-size: var(--font-size-md, 13px);
             font-weight: 500;
@@ -2039,9 +2039,9 @@ function renderHeaderRight($analyst_name, $path_prefix) {
 
         .acct-msg {
             padding: 10px 14px;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-md, 13px);
-            margin-bottom: 16px;
+            margin-bottom: var(--space-4, 16px);
             display: none;
         }
 
@@ -2052,9 +2052,9 @@ function renderHeaderRight($analyst_name, $path_prefix) {
 
         /* MFA specific */
         .mfa-status-card {
-            padding: 16px;
-            border-radius: 6px;
-            margin-bottom: 16px;
+            padding: var(--space-4, 16px);
+            border-radius: var(--radius-md, 6px);
+            margin-bottom: var(--space-4, 16px);
         }
 
         .mfa-status-card.enabled {
@@ -2070,7 +2070,7 @@ function renderHeaderRight($analyst_name, $path_prefix) {
         .mfa-status-title {
             font-size: var(--font-size-lg, 14px);
             font-weight: 600;
-            margin-bottom: 4px;
+            margin-bottom: var(--space-1, 4px);
         }
 
         .mfa-status-desc {
@@ -2078,29 +2078,29 @@ function renderHeaderRight($analyst_name, $path_prefix) {
             color: var(--text-muted);
         }
 
-        .mfa-setup-area { margin-top: 16px; }
+        .mfa-setup-area { margin-top: var(--space-4, 16px); }
 
         .qr-container {
             text-align: center;
-            padding: 16px;
+            padding: var(--space-4, 16px);
             background: #fff;
             border: 1px solid #eee;
-            border-radius: 6px;
-            margin-bottom: 16px;
+            border-radius: var(--radius-md, 6px);
+            margin-bottom: var(--space-4, 16px);
         }
 
         .qr-container img { image-rendering: pixelated; }
 
         .secret-display {
             text-align: center;
-            margin-bottom: 16px;
+            margin-bottom: var(--space-4, 16px);
         }
 
         .secret-display code {
             background: var(--surface-2);
             color: var(--text);
-            padding: 8px 14px;
-            border-radius: 4px;
+            padding: var(--space-2, 8px) 14px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-lg, 14px);
             font-family: 'Consolas', monospace;
             letter-spacing: 2px;
@@ -2128,7 +2128,7 @@ function renderHeaderRight($analyst_name, $path_prefix) {
             font-family: 'Consolas', monospace;
         }
 
-        .mfa-disable-area { margin-top: 16px; }
+        .mfa-disable-area { margin-top: var(--space-4, 16px); }
     </style>
 
     <div class="header-right">
@@ -2521,7 +2521,7 @@ function renderHeaderRight($analyst_name, $path_prefix) {
                     <div class="mfa-status-desc">Your account is protected with a time-based one-time password (TOTP). You will be asked for a code from your authenticator app each time you log in.</div>
                 </div>
                 <div class="mfa-disable-area">
-                    <p style="font-size:var(--font-size-md, 13px);color:var(--text-muted);margin:0 0 12px 0;">To disable MFA, enter your password below:</p>
+                    <p style="font-size:var(--font-size-md, 13px);color:var(--text-muted);margin:0 0 var(--space-3, 12px) 0;">To disable MFA, enter your password below:</p>
                     <div class="acct-form-group">
                         <input type="password" class="acct-form-input" id="mfaDisablePw" placeholder="Enter your password">
                     </div>
@@ -2568,13 +2568,13 @@ function renderHeaderRight($analyst_name, $path_prefix) {
             }
 
             container.innerHTML = `
-                <p style="font-size:var(--font-size-md, 13px);color:var(--text);margin:0 0 16px 0;"><strong>Step 1:</strong> Scan this QR code with your authenticator app</p>
+                <p style="font-size:var(--font-size-md, 13px);color:var(--text);margin:0 0 var(--space-4, 16px) 0;"><strong>Step 1:</strong> Scan this QR code with your authenticator app</p>
                 <div class="qr-container">${qrHtml}</div>
                 <div class="secret-display">
                     <code>${data.secret}</code>
                     <p>Or enter this key manually in your authenticator app</p>
                 </div>
-                <p style="font-size:var(--font-size-md, 13px);color:var(--text);margin:0 0 12px 0;"><strong>Step 2:</strong> Enter the 6-digit code from your app to verify</p>
+                <p style="font-size:var(--font-size-md, 13px);color:var(--text);margin:0 0 var(--space-3, 12px) 0;"><strong>Step 2:</strong> Enter the 6-digit code from your app to verify</p>
                 <div class="verify-row">
                     <div class="acct-form-group">
                         <input type="text" class="acct-form-input otp-input" id="mfaVerifyCode" maxlength="6" placeholder="000000" inputmode="numeric" autocomplete="one-time-code">

@@ -255,10 +255,10 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
         .tab-content > .pref-section:first-child > h3 { margin-top: 0; }
 
         /* My details + signatures (#80). */
-        .sig-details-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 12px; }
-        .sig-details-grid label { display: flex; flex-direction: column; gap: 4px; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
+        .sig-details-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-3, 12px); margin-bottom: var(--space-3, 12px); }
+        .sig-details-grid label { display: flex; flex-direction: column; gap: var(--space-1, 4px); font-size: var(--font-size-md, 13px); color: var(--text, #333); }
         .sig-details-grid input, .sig-field input[type="text"] {
-            padding: 9px 10px; border: 1px solid var(--border, #ddd); border-radius: 4px;
+            padding: 9px 10px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-lg, 14px); font-family: inherit;
             background: var(--surface, #fff);
             color: var(--text, #333);
@@ -284,9 +284,9 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
             display: flex;
             align-items: center;
             gap: 10px;
-            margin-bottom: 16px;
+            margin-bottom: var(--space-4, 16px);
             padding: 10px 14px;
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-md, 13px);
             line-height: 1.4;
             background: var(--surface-2, rgba(84, 110, 122, 0.1));
@@ -299,50 +299,50 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
             flex-shrink: 0;
             stroke: var(--sys-accent, #546e7a);
         }
-        .sig-btn { padding: 8px 16px; border-radius: 4px; border: 1px solid var(--border, #ddd); cursor: pointer; font-size: var(--font-size-md, 13px); font-family: inherit; }
+        .sig-btn { padding: var(--space-2, 8px) var(--space-4, 16px); border-radius: var(--radius-sm, 4px); border: 1px solid var(--border, #ddd); cursor: pointer; font-size: var(--font-size-md, 13px); font-family: inherit; }
         .sig-btn-primary { background: var(--accent, #2d6a4f); color: #fff; border-color: transparent; }
         .sig-btn-secondary { background: var(--surface-2, #f1f1f1); color: var(--text, #333); }
         .sig-btn-danger { background: var(--danger-bg, #f8d7da); color: var(--danger-text, #721c24); border-color: transparent; }
-        .sig-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 12px; }
+        .sig-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: var(--space-3, 12px); }
         .sig-empty { color: var(--text-muted, #666); font-size: var(--font-size-md, 13px); padding: 10px 0; }
         .sig-error { color: var(--danger-text, #721c24); }
-        .sig-card { border: 1px solid var(--border, #ddd); border-radius: 6px; overflow: hidden; }
+        .sig-card { border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); overflow: hidden; }
         .sig-card-head {
-            display: flex; align-items: center; gap: 10px; padding: 8px 12px;
+            display: flex; align-items: center; gap: 10px; padding: var(--space-2, 8px) var(--space-3, 12px);
             background: var(--surface-2, #f9f9f9); border-bottom: 1px solid var(--border, #ddd); font-size: var(--font-size-md, 13px);
         }
         .sig-card-actions { margin-left: auto; display: flex; gap: 6px; }
         .sig-default-badge {
-            font-size: var(--font-size-xs, 11px); padding: 2px 8px; border-radius: 10px;
+            font-size: var(--font-size-xs, 11px); padding: 2px var(--space-2, 8px); border-radius: var(--radius-xl, 10px);
             background: var(--success-bg, #d4edda); color: var(--success-text, #155724);
         }
-        .sig-card-body { padding: 12px; font-size: var(--font-size-md, 13px); line-height: 1.5; background: var(--surface, #fff); color: var(--text, #333); }
-        .sig-editor { margin-top: 14px; padding: 14px; border: 1px solid var(--border, #ddd); border-radius: 6px; background: var(--surface-2, #f9f9f9); }
-        .sig-field { display: flex; flex-direction: column; gap: 4px; font-size: var(--font-size-md, 13px); margin-bottom: 10px; max-width: 420px; }
-        .sig-default-row { flex-direction: row !important; align-items: center; gap: 8px; }
+        .sig-card-body { padding: var(--space-3, 12px); font-size: var(--font-size-md, 13px); line-height: 1.5; background: var(--surface, #fff); color: var(--text, #333); }
+        .sig-editor { margin-top: 14px; padding: 14px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); background: var(--surface-2, #f9f9f9); }
+        .sig-field { display: flex; flex-direction: column; gap: var(--space-1, 4px); font-size: var(--font-size-md, 13px); margin-bottom: 10px; max-width: 420px; }
+        .sig-default-row { flex-direction: row !important; align-items: center; gap: var(--space-2, 8px); }
         .sig-codes { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin: 10px 0; }
-        .sig-codes-label { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin-right: 4px; }
+        .sig-codes-label { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin-right: var(--space-1, 4px); }
         .sig-code {
             font-family: Consolas, Monaco, monospace; font-size: var(--font-size-xs, 11px); cursor: pointer;
-            padding: 3px 8px; border-radius: 10px;
+            padding: 3px var(--space-2, 8px); border-radius: var(--radius-xl, 10px);
             border: 1px solid var(--border, #ddd); background: var(--surface, #fff); color: var(--text-muted, #666);
         }
         .sig-preview-wrap { margin-top: 10px; }
-        .sig-preview-label { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin-bottom: 4px; }
+        .sig-preview-label { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin-bottom: var(--space-1, 4px); }
         .sig-preview {
-            border: 1px solid var(--border, #ddd); border-radius: 4px; padding: 12px; min-height: 60px;
+            border: 1px solid var(--border, #ddd); border-radius: var(--radius-sm, 4px); padding: var(--space-3, 12px); min-height: 60px;
             background: #ffffff; color: #333333; font-family: Arial, sans-serif; font-size: var(--font-size-md, 13px); line-height: 1.5;
         }
-        .sig-editor-actions { display: flex; gap: 8px; margin-top: 12px; }
+        .sig-editor-actions { display: flex; gap: var(--space-2, 8px); margin-top: var(--space-3, 12px); }
         .pref-section {
-            margin-bottom: 32px;
+            margin-bottom: var(--space-8, 32px);
         }
 
         .pref-section:last-child { margin-bottom: 0; }
 
         /* Connected apps (MCP sign-in) - assets/js/connected-apps.js */
         .ca-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-md, 13px); }
-        .ca-table th, .ca-table td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border, #eee); vertical-align: top; }
+        .ca-table th, .ca-table td { text-align: left; padding: var(--space-2, 8px); border-bottom: 1px solid var(--border, #eee); vertical-align: top; }
         .ca-table th { font-weight: 600; color: var(--text-muted, #666); }
 
         .pref-section h3 {
@@ -352,7 +352,7 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
         }
 
         .pref-section p {
-            margin: 0 0 16px 0;
+            margin: 0 0 var(--space-4, 16px) 0;
             font-size: var(--font-size-md, 13px);
             color: var(--text-muted, #666);
         }
@@ -360,18 +360,18 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
         .position-grid {
             display: grid;
             grid-template-columns: 1fr 1fr 1fr;
-            gap: 4px;
+            gap: var(--space-1, 4px);
             width: 192px;
             height: 128px;
             background: var(--surface-hover, #f0f0f0);
             border: 2px solid var(--border, #ddd);
-            border-radius: 8px;
-            padding: 8px;
+            border-radius: var(--radius-lg, 8px);
+            padding: var(--space-2, 8px);
         }
 
         .position-cell {
             background: #e0e0e0;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             cursor: pointer;
             transition: all 0.15s;
             display: flex;
@@ -395,13 +395,13 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
             display: flex;
             gap: 0;
             border: 2px solid var(--border, #ddd);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             overflow: hidden;
             width: fit-content;
         }
 
         .anim-option {
-            padding: 8px 20px;
+            padding: var(--space-2, 8px) var(--space-5, 20px);
             font-size: var(--font-size-md, 13px);
             font-weight: 500;
             color: var(--text-muted, #666);
@@ -417,9 +417,9 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
 
         .pref-language-select {
             font-size: var(--font-size-lg, 14px);
-            padding: 8px 12px;
+            padding: var(--space-2, 8px) var(--space-3, 12px);
             border: 2px solid var(--border, #ddd);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             background: var(--surface, #fff);
             color: var(--text, #333);
             min-width: 240px;
@@ -439,29 +439,29 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
         /* The sidebar's module ticks (#124): the same coloured tiles as the waffle. */
         .app-sidebar-pick { margin-top: 14px; }
         .app-sidebar-pick[hidden] { display: none; }
-        .app-sidebar-pick-hint { margin: 0 0 8px; color: var(--text-muted, #666); font-size: var(--font-size-md, 13px); }
+        .app-sidebar-pick-hint { margin: 0 0 var(--space-2, 8px); color: var(--text-muted, #666); font-size: var(--font-size-md, 13px); }
         .app-sidebar-pick-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 14px; }
-        .app-sidebar-pick-item { display: flex; align-items: center; gap: 10px; padding: 5px 6px; border-radius: 6px; cursor: pointer; font-size: var(--font-size-lg, 14px); }
+        .app-sidebar-pick-item { display: flex; align-items: center; gap: 10px; padding: 5px 6px; border-radius: var(--radius-md, 6px); cursor: pointer; font-size: var(--font-size-lg, 14px); }
         .app-sidebar-pick-item:hover { background: var(--surface-hover, #f0f0f0); }
-        .app-sidebar-pick-item .waffle-module-icon { width: 26px; height: 26px; margin: 0; border-radius: 6px; flex-shrink: 0; }
+        .app-sidebar-pick-item .waffle-module-icon { width: 26px; height: 26px; margin: 0; border-radius: var(--radius-md, 6px); flex-shrink: 0; }
         .app-sidebar-pick-item .waffle-module-icon svg { width: 16px; height: 16px; }
 
         /* Module order (GH #187) - the list itself is assets/js/reorder-list.js. */
-        .module-order-actions { display: flex; align-items: center; gap: 10px; margin-top: 12px; }
-        .module-order-note { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin-top: 8px; }
+        .module-order-actions { display: flex; align-items: center; gap: 10px; margin-top: var(--space-3, 12px); }
+        .module-order-note { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin-top: var(--space-2, 8px); }
 
         /* Money (GH #189) - the three format dropdowns, and one row per currency exception. */
-        .money-picker { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+        .money-picker { display: flex; gap: var(--space-2, 8px); flex-wrap: wrap; margin-top: 10px; }
         .money-picker .pref-language-select { min-width: 160px; flex: 1; }
         .money-sub { font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--text, #333); margin: 18px 0 2px; }
-        .money-exc { border: 1px solid var(--border, #ddd); border-radius: 6px; padding: 10px 12px; margin-bottom: 8px; }
+        .money-exc { border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); padding: 10px var(--space-3, 12px); margin-bottom: var(--space-2, 8px); }
         .money-exc-head { display: flex; align-items: center; gap: 10px; }
         .money-exc-head .nm { flex: 1; font-size: var(--font-size-lg, 14px); color: var(--text, #333); }
         .money-exc-head code { font-weight: 600; margin-right: 6px; }
         .money-exc-head .eg { font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); font-variant-numeric: tabular-nums; }
         .money-exc-head button { border: none; background: none; cursor: pointer; color: var(--text-dim, #888); font-size: var(--font-size-2xl, 18px); line-height: 1; padding: 2px 6px; }
         .money-exc-head button:hover { color: var(--danger, #c62828); }
-        .money-add { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-top: 4px; }
+        .money-add { display: flex; gap: var(--space-2, 8px); align-items: center; flex-wrap: wrap; margin-top: var(--space-1, 4px); }
 
         .sidebar-panels-list {
             display: flex;
@@ -474,8 +474,8 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 16px;
-            padding: 8px 0;
+            gap: var(--space-4, 16px);
+            padding: var(--space-2, 8px) 0;
             border-bottom: 1px solid var(--border-soft, #f0f0f0);
         }
 
@@ -807,7 +807,7 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
                     <option value="portal" <?php echo $prefs['default_landing_page'] === 'portal' ? 'selected' : ''; ?>><?php echo htmlspecialchars(t('system.preferences.landing_portal')); ?></option>
                 </select>
                 <span class="pref-saving-hint" id="landingSavingHint"><?php echo htmlspecialchars(t('system.preferences.saving')); ?></span>
-                <p class="pref-hint" style="margin-top:8px;color:var(--text-muted,#666);font-size:var(--font-size-sm, 12px);"><?php echo htmlspecialchars(t('system.preferences.landing_note')); ?></p>
+                <p class="pref-hint" style="margin-top:var(--space-2, 8px);color:var(--text-muted,#666);font-size:var(--font-size-sm, 12px);"><?php echo htmlspecialchars(t('system.preferences.landing_note')); ?></p>
             </div>
 
             <?php /* Watchtower's "Mine" view (#58). Six of the ten cards have no
@@ -820,15 +820,15 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
                     <button class="anim-option" data-wtimp="show"><?php echo htmlspecialchars(t('watchtower.scope.impersonal_show')); ?></button>
                     <button class="anim-option" data-wtimp="hide"><?php echo htmlspecialchars(t('watchtower.scope.impersonal_hide')); ?></button>
                 </div>
-                <p class="pref-hint" style="margin-top:8px;color:var(--text-muted,#666);font-size:var(--font-size-sm, 12px);">
+                <p class="pref-hint" style="margin-top:var(--space-2, 8px);color:var(--text-muted,#666);font-size:var(--font-size-sm, 12px);">
                     <?php echo htmlspecialchars(t('watchtower.scope.impersonal_note')); ?>
                 </p>
                 <?php /* #388: how often Watchtower refreshes itself - sooner for a wall screen. */ ?>
-                <h4 style="margin:18px 0 8px;"><?php echo htmlspecialchars(t('watchtower.scope.refresh_heading')); ?></h4>
+                <h4 style="margin:18px 0 var(--space-2, 8px);"><?php echo htmlspecialchars(t('watchtower.scope.refresh_heading')); ?></h4>
                 <div class="anim-toggle" id="wtRefreshToggle">
                     <?php foreach ([1, 2, 5, 10, 15] as $m): ?><button class="anim-option" data-wtref="<?php echo $m; ?>"><?php echo htmlspecialchars(t('watchtower.scope.refresh_minutes', ['n' => $m])); ?></button><?php endforeach; ?>
                 </div>
-                <p class="pref-hint" style="margin-top:8px;color:var(--text-muted,#666);font-size:var(--font-size-sm, 12px);">
+                <p class="pref-hint" style="margin-top:var(--space-2, 8px);color:var(--text-muted,#666);font-size:var(--font-size-sm, 12px);">
                     <?php echo htmlspecialchars(t('watchtower.scope.refresh_note')); ?>
                 </p>
             </div>
@@ -840,10 +840,10 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
                 <div id="extList" style="font-size:var(--font-size-md, 13px);"></div>
                 <div id="extMakeRow" style="display:none;margin-top:10px;">
                     <button type="button" class="btn btn-secondary" id="extMake"><?php echo htmlspecialchars(t('watchtower.extension.prefs_make')); ?></button>
-                    <span style="color:var(--text-muted);font-size:var(--font-size-sm, 12px);margin-left:8px;"><?php echo htmlspecialchars(t('watchtower.extension.prefs_make_hint')); ?></span>
+                    <span style="color:var(--text-muted);font-size:var(--font-size-sm, 12px);margin-left:var(--space-2, 8px);"><?php echo htmlspecialchars(t('watchtower.extension.prefs_make_hint')); ?></span>
                 </div>
                 <div id="extKeyShown" style="display:none;margin-top:10px;">
-                    <input type="text" readonly id="extKeyValue" aria-label="<?php echo htmlspecialchars(t('watchtower.extension.prefs_key_once')); ?>" style="width:100%;max-width:460px;padding:7px 10px;font-family:var(--font-mono, monospace);font-size:var(--font-size-md, 13px);border:1px solid var(--border);border-radius:6px;background:var(--surface);color:var(--text);">
+                    <input type="text" readonly id="extKeyValue" aria-label="<?php echo htmlspecialchars(t('watchtower.extension.prefs_key_once')); ?>" style="width:100%;max-width:460px;padding:7px 10px;font-family:var(--font-mono, monospace);font-size:var(--font-size-md, 13px);border:1px solid var(--border);border-radius:var(--radius-md, 6px);background:var(--surface);color:var(--text);">
                     <p style="margin:6px 0 0;color:var(--warning-text);font-size:var(--font-size-sm, 12px);"><?php echo htmlspecialchars(t('watchtower.extension.prefs_key_once')); ?></p>
                 </div>
                 <p id="extNotAllowed" style="display:none;margin-top:10px;color:var(--text-muted);font-size:var(--font-size-sm, 12px);"><?php echo htmlspecialchars(t('watchtower.extension.not_allowed')); ?></p>
@@ -856,7 +856,7 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
                     <button class="anim-option" data-chglabels="colour"><?php echo htmlspecialchars(t('change-management.list_labels.colour')); ?></button>
                     <button class="anim-option" data-chglabels="plain"><?php echo htmlspecialchars(t('change-management.list_labels.plain')); ?></button>
                 </div>
-                <p class="pref-hint" style="margin-top:8px;color:var(--text-muted,#666);font-size:var(--font-size-sm, 12px);">
+                <p class="pref-hint" style="margin-top:var(--space-2, 8px);color:var(--text-muted,#666);font-size:var(--font-size-sm, 12px);">
                     <?php echo htmlspecialchars(t('change-management.list_labels.note')); ?>
                 </p>
             </div>
@@ -896,9 +896,9 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
                              that is simply missing reads as a bug, and one that is
                              greyed out with no reason is worse — this is the
                              screen where somebody is deciding. */ ?>
-                    <p class="pref-hint" id="workCalPushWhy" style="display:none;margin-top:8px;color:var(--text-muted,#666);font-size:var(--font-size-sm, 12px);"></p>
+                    <p class="pref-hint" id="workCalPushWhy" style="display:none;margin-top:var(--space-2, 8px);color:var(--text-muted,#666);font-size:var(--font-size-sm, 12px);"></p>
 
-                    <div id="workCalPushPanel" style="display:none;margin-top:12px;">
+                    <div id="workCalPushPanel" style="display:none;margin-top:var(--space-3, 12px);">
                         <?php /* Which connection (#133), when the system has more
                                  than one: Microsoft 365 and a CalDAV server side
                                  by side, say. Hidden when there is only one - a
@@ -914,13 +914,13 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
                                  no way for FreeITSM to write into everybody's, and
                                  nobody else has the password that reaches theirs.
                                  Shown only when the system's connection is CalDAV. */ ?>
-                        <div id="calDavPanel" style="display:none;margin-top:12px;max-width:560px;" data-sys-cap="sign-in form">
+                        <div id="calDavPanel" style="display:none;margin-top:var(--space-3, 12px);max-width:560px;" data-sys-cap="sign-in form">
                             <p class="pref-hint" id="calDavIntro" style="color:var(--text-muted,#666);font-size:var(--font-size-sm, 12px);"></p>
 
-                            <div id="calDavCurrent" style="display:none;margin:8px 0 12px;">
+                            <div id="calDavCurrent" style="display:none;margin:var(--space-2, 8px) 0 var(--space-3, 12px);">
                                 <span id="calDavCurrentText" style="font-size:var(--font-size-md, 13px);"></span>
-                                <button type="button" class="sig-btn sig-btn-secondary" id="calDavChange" style="margin-left:8px;"><?php echo htmlspecialchars(t('system.preferences.caldav_change')); ?></button>
-                                <button type="button" class="sig-btn sig-btn-danger" id="calDavForget" style="margin-left:4px;"><?php echo htmlspecialchars(t('system.preferences.caldav_forget')); ?></button>
+                                <button type="button" class="sig-btn sig-btn-secondary" id="calDavChange" style="margin-left:var(--space-2, 8px);"><?php echo htmlspecialchars(t('system.preferences.caldav_change')); ?></button>
+                                <button type="button" class="sig-btn sig-btn-danger" id="calDavForget" style="margin-left:var(--space-1, 4px);"><?php echo htmlspecialchars(t('system.preferences.caldav_forget')); ?></button>
                             </div>
 
                             <div id="calDavForm" style="display:none;">
@@ -933,10 +933,10 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
                                 <p class="pref-hint" style="color:var(--text-muted,#666);font-size:var(--font-size-sm, 12px);margin-top:0;"><?php echo htmlspecialchars(t('system.preferences.caldav_password_hint')); ?></p>
                                 <button type="button" class="sig-btn sig-btn-secondary" id="calDavFind"><?php echo htmlspecialchars(t('system.preferences.caldav_find')); ?></button>
 
-                                <div id="calDavPick" style="display:none;margin-top:12px;">
+                                <div id="calDavPick" style="display:none;margin-top:var(--space-3, 12px);">
                                     <div style="font-size:var(--font-size-md, 13px);margin-bottom:6px;"><?php echo htmlspecialchars(t('system.preferences.caldav_choose')); ?></div>
                                     <select id="calDavCal" class="pref-language-select"></select>
-                                    <button type="button" class="sig-btn sig-btn-primary" id="calDavSave" style="margin-left:8px;"><?php echo htmlspecialchars(t('common.save')); ?></button>
+                                    <button type="button" class="sig-btn sig-btn-primary" id="calDavSave" style="margin-left:var(--space-2, 8px);"><?php echo htmlspecialchars(t('common.save')); ?></button>
                                 </div>
                             </div>
                             <p class="pref-hint" id="calDavMsg" style="display:none;margin-top:10px;font-size:var(--font-size-sm, 12px);"></p>
@@ -952,7 +952,7 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
                                  for the same reason the mode above is one value:
                                  a task has two datable things and you should be
                                  able to say "the deadline but not the slot". */ ?>
-                        <div style="margin-top:16px;">
+                        <div style="margin-top:var(--space-4, 16px);">
                             <div style="font-size:var(--font-size-md, 13px);margin-bottom:6px;"><?php echo htmlspecialchars(t('system.preferences.taskcal_heading')); ?></div>
                             <div class="anim-toggle" id="taskCalToggle">
                                 <button class="anim-option" data-taskcal="off"><?php echo htmlspecialchars(t('system.preferences.taskcal_off')); ?></button>
@@ -960,7 +960,7 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
                                 <button class="anim-option" data-taskcal="due"><?php echo htmlspecialchars(t('system.preferences.taskcal_due')); ?></button>
                                 <button class="anim-option" data-taskcal="both"><?php echo htmlspecialchars(t('system.preferences.taskcal_both')); ?></button>
                             </div>
-                            <p class="pref-hint" style="margin-top:8px;color:var(--text-muted,#666);font-size:var(--font-size-sm, 12px);">
+                            <p class="pref-hint" style="margin-top:var(--space-2, 8px);color:var(--text-muted,#666);font-size:var(--font-size-sm, 12px);">
                                 <?php echo htmlspecialchars(t('system.preferences.taskcal_note')); ?>
                             </p>
                         </div>
@@ -981,7 +981,7 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
                                 <button class="anim-option" data-workcaldetail="full"><?php echo htmlspecialchars(t('system.preferences.workcal_detail_full')); ?></button>
                                 <button class="anim-option" data-workcaldetail="ref"><?php echo htmlspecialchars(t('system.preferences.workcal_detail_ref')); ?></button>
                             </div>
-                            <p class="pref-hint" id="workCalDetailLocked" style="display:none;margin-top:8px;color:var(--text-muted,#666);font-size:var(--font-size-sm, 12px);">
+                            <p class="pref-hint" id="workCalDetailLocked" style="display:none;margin-top:var(--space-2, 8px);color:var(--text-muted,#666);font-size:var(--font-size-sm, 12px);">
                                 <?php echo htmlspecialchars(t('system.preferences.workcal_detail_locked')); ?>
                             </p>
                         </div>
@@ -1007,7 +1007,7 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
             <div class="pref-section">
                 <h3 id="notifications"><?php echo htmlspecialchars(t('system.preferences.notif_heading')); ?></h3>
                 <p><?php echo htmlspecialchars(t('system.preferences.notif_desc')); ?></p>
-                <div id="notifTypes" style="display:flex;flex-direction:column;gap:10px;margin-top:12px;max-width:520px;" data-sys-cap="list of switches">
+                <div id="notifTypes" style="display:flex;flex-direction:column;gap:10px;margin-top:var(--space-3, 12px);max-width:520px;" data-sys-cap="list of switches">
                     <?php foreach ($notifPrefs as $key => $on): ?>
                         <!-- No inline layout: .toggle-group in inbox.css is the shared
                              switch component and deliberately puts the caption above the
@@ -1042,9 +1042,9 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
                 <!-- Hidden rather than disabled when Off is chosen: .btn:disabled
                      is only styled inside lms.css, so a disabled control on this
                      page looks live and reads as a broken button. -->
-                <button type="button" class="sig-btn sig-btn-secondary" id="notifSoundPreview" style="margin-left:8px;vertical-align:middle;"><?php echo htmlspecialchars(t('system.preferences.sound_play')); ?></button>
+                <button type="button" class="sig-btn sig-btn-secondary" id="notifSoundPreview" style="margin-left:var(--space-2, 8px);vertical-align:middle;"><?php echo htmlspecialchars(t('system.preferences.sound_play')); ?></button>
                 <span class="pref-saving-hint" id="notifSoundHint"><?php echo htmlspecialchars(t('system.preferences.saving')); ?></span>
-                <p class="pref-hint" style="margin-top:8px;color:var(--text-muted,#666);font-size:var(--font-size-sm, 12px);"><?php echo htmlspecialchars(t('system.preferences.sound_note')); ?></p>
+                <p class="pref-hint" style="margin-top:var(--space-2, 8px);color:var(--text-muted,#666);font-size:var(--font-size-sm, 12px);"><?php echo htmlspecialchars(t('system.preferences.sound_note')); ?></p>
             </div>
 
             <!-- Desktop notifications. Beside the chime because it is the same
@@ -1061,7 +1061,7 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
                 </div>
                 <button type="button" class="sig-btn sig-btn-secondary" id="desktopNotifTest" style="margin-top:10px;"><?php echo htmlspecialchars(t('system.preferences.desktop_test')); ?></button>
                 <span class="pref-saving-hint" id="desktopNotifHint"><?php echo htmlspecialchars(t('system.preferences.saving')); ?></span>
-                <p class="pref-hint" id="desktopNotifState" style="margin-top:8px;color:var(--text-muted,#666);font-size:var(--font-size-sm, 12px);"></p>
+                <p class="pref-hint" id="desktopNotifState" style="margin-top:var(--space-2, 8px);color:var(--text-muted,#666);font-size:var(--font-size-sm, 12px);"></p>
             </div>
 
             <!-- Task assignment by email. -->
@@ -1240,7 +1240,7 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
                     <button class="anim-option" data-msmode="keep"><?php echo htmlspecialchars(t('system.preferences.multiselect_keep')); ?></button>
                     <button class="anim-option" data-msmode="bar"><?php echo htmlspecialchars(t('system.preferences.multiselect_bar')); ?></button>
                 </div>
-                <p class="pref-hint" id="multiSelectPaneHint" style="margin-top:8px;color:var(--text-muted,#666);font-size:var(--font-size-sm, 12px);"></p>
+                <p class="pref-hint" id="multiSelectPaneHint" style="margin-top:var(--space-2, 8px);color:var(--text-muted,#666);font-size:var(--font-size-sm, 12px);"></p>
             </div>
 
             <?php
@@ -1412,7 +1412,7 @@ $fmtSample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current())
                     <?php endforeach; ?>
                 </select>
                 <span class="pref-saving-hint" id="wrMentionStyleHint"><?php echo htmlspecialchars(t('system.preferences.saving')); ?></span>
-                <p class="pref-hint" style="margin-top:8px;color:var(--text-muted,#666);font-size:var(--font-size-sm, 12px);"><?php echo htmlspecialchars(t('war-room.mention.style_hint')); ?></p>
+                <p class="pref-hint" style="margin-top:var(--space-2, 8px);color:var(--text-muted,#666);font-size:var(--font-size-sm, 12px);"><?php echo htmlspecialchars(t('war-room.mention.style_hint')); ?></p>
             </div>
         </div><!-- /#war-room-tab -->
         <?php endif; ?>

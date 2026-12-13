@@ -141,7 +141,7 @@ if ($globalSearchBox) $translationNamespaces[] = 'search';   // the box's string
             left: 0;
             right: 0;
             z-index: 5;
-            padding: 10px 16px;
+            padding: 10px var(--space-4, 16px);
             text-align: center;
             font-size: var(--font-size-lg, 14px);
             line-height: 1.4;
@@ -174,7 +174,7 @@ if ($globalSearchBox) $translationNamespaces[] = 'search';   // the box's string
         .header-right {
             display: flex;
             align-items: center;
-            gap: 20px;
+            gap: var(--space-5, 20px);
         }
 
         .landing-container {
@@ -183,7 +183,7 @@ if ($globalSearchBox) $translationNamespaces[] = 'search';   // the box's string
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            padding: 40px 20px;
+            padding: 40px var(--space-5, 20px);
         }
 
         .welcome-text {
@@ -220,7 +220,7 @@ if ($globalSearchBox) $translationNamespaces[] = 'search';   // the box's string
         .module-card {
             background: var(--surface, white);
             border-radius: 14px;
-            padding: 16px 8px;
+            padding: var(--space-4, 16px) var(--space-2, 8px);
             text-align: center;
             text-decoration: none;
             color: var(--text, #333);
@@ -265,7 +265,7 @@ if ($globalSearchBox) $translationNamespaces[] = 'search';   // the box's string
 
         .footer {
             text-align: center;
-            padding: 20px;
+            padding: var(--space-5, 20px);
             color: var(--text-faint, #999);
             font-size: var(--font-size-sm, 12px);
         }
@@ -278,15 +278,15 @@ if ($globalSearchBox) $translationNamespaces[] = 'search';   // the box's string
            Above 768px nothing here applies, so the desktop render is unchanged.
            ==================================================================== */
         @media (max-width: 768px) {
-            .landing-header { padding: 12px 14px; }
+            .landing-header { padding: var(--space-3, 12px) 14px; }
             .landing-header h1 { font-size: var(--font-size-xl, 16px); }
 
-            .landing-container { padding: 24px 14px 32px; justify-content: flex-start; }
+            .landing-container { padding: var(--space-6, 24px) 14px var(--space-8, 32px); justify-content: flex-start; }
 
             /* A cap, not a size — setting `width` here would override the
                administrator's choice AND fix a dimension the logo needs free to
                keep its shape. */
-            .company-logo { max-width: min(220px, 70%); margin-bottom: 20px; }
+            .company-logo { max-width: min(220px, 70%); margin-bottom: var(--space-5, 20px); }
 
             .welcome-text { margin-bottom: 28px; }
             .welcome-text h2 { font-size: var(--font-size-4xl, 24px); }
@@ -299,7 +299,7 @@ if ($globalSearchBox) $translationNamespaces[] = 'search';   // the box's string
                 gap: 10px;
             }
             .module-card { padding: 14px 6px; border-radius: 12px; }
-            .module-icon { width: 42px; height: 42px; margin-bottom: 8px; }
+            .module-icon { width: 42px; height: 42px; margin-bottom: var(--space-2, 8px); }
             .module-name { font-size: var(--font-size-sm, 12px); line-height: 1.25; }
 
             /* Keep the account dropdown from overflowing off a narrow screen. */

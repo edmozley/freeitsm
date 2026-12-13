@@ -79,13 +79,13 @@ function renderTenantSwitcher(PDO $conn, int $analystId): void {
     }
     ?>
     <style>
-        .tenant-switcher { position: relative; margin-right: 16px; }
+        .tenant-switcher { position: relative; margin-right: var(--space-4, 16px); }
         .tenant-switcher-btn {
-            display: flex; align-items: center; gap: 8px;
+            display: flex; align-items: center; gap: var(--space-2, 8px);
             height: 38px; box-sizing: border-box;
             background: rgba(255,255,255,0.12);
             color: #fff; border: none; cursor: pointer;
-            padding: 0 12px; border-radius: 4px;
+            padding: 0 var(--space-3, 12px); border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-md, 13px); font-weight: 600; font-family: inherit;
             transition: background 0.15s;
             max-width: 240px;
@@ -100,8 +100,8 @@ function renderTenantSwitcher(PDO $conn, int $analystId): void {
         }
         .tenant-switcher-overlay.active { display: block; }
         .tenant-switcher-panel {
-            position: absolute; top: 100%; left: 0; margin-top: 8px;
-            background: #fff; border-radius: 8px;
+            position: absolute; top: 100%; left: 0; margin-top: var(--space-2, 8px);
+            background: #fff; border-radius: var(--radius-lg, 8px);
             box-shadow: 0 6px 30px rgba(0,0,0,0.25);
             min-width: 240px; max-height: 360px; overflow-y: auto;
             z-index: 1100; display: none; padding: 6px;
@@ -109,26 +109,26 @@ function renderTenantSwitcher(PDO $conn, int $analystId): void {
         .tenant-switcher-panel.active { display: block; }
         .tenant-switcher-head {
             font-size: var(--font-size-xs, 11px); font-weight: 600; text-transform: uppercase;
-            letter-spacing: 0.04em; color: #999; padding: 8px 10px 4px;
+            letter-spacing: 0.04em; color: #999; padding: var(--space-2, 8px) 10px var(--space-1, 4px);
         }
         .tenant-switcher-item {
             display: flex; align-items: center; justify-content: space-between;
             gap: 10px; width: 100%; text-align: left;
             padding: 9px 10px; border: none; background: none; cursor: pointer;
-            font-size: var(--font-size-md, 13px); color: #333; border-radius: 6px;
+            font-size: var(--font-size-md, 13px); color: #333; border-radius: var(--radius-md, 6px);
         }
         .tenant-switcher-item:hover { background: #f5f5f5; }
         .tenant-switcher-item.current { background: #e8f4fd; font-weight: 600; }
         .tenant-switcher-item .ts-check { color: #0078d4; flex-shrink: 0; }
-        .tenant-switcher-sep { height: 1px; background: #eee; margin: 6px 4px; }
+        .tenant-switcher-sep { height: 1px; background: #eee; margin: 6px var(--space-1, 4px); }
         /* GH #358: the search box and its "Showing 10 of ..." line. */
-        .tenant-switcher-panel .ts-find { display: block; width: calc(100% - 8px); box-sizing: border-box; margin: 2px 4px 6px; padding: 7px 9px; border: 1px solid var(--border, #ddd); border-radius: 6px; background: var(--surface, #fff); color: var(--text, #333); font: inherit; font-size: var(--font-size-md, 13px); }
-        .tenant-switcher-panel .ts-more { padding: 4px 10px; color: var(--text-dim, #888); font-size: var(--font-size-sm, 12px); }
+        .tenant-switcher-panel .ts-find { display: block; width: calc(100% - 8px); box-sizing: border-box; margin: 2px var(--space-1, 4px) 6px; padding: 7px 9px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); background: var(--surface, #fff); color: var(--text, #333); font: inherit; font-size: var(--font-size-md, 13px); }
+        .tenant-switcher-panel .ts-more { padding: var(--space-1, 4px) 10px; color: var(--text-dim, #888); font-size: var(--font-size-sm, 12px); }
         .tenant-switcher-panel .ts-more:empty { display: none; }
         .tenant-switcher-link {
             display: flex; align-items: center; justify-content: space-between; gap: 10px;
             width: 100%; text-align: left; text-decoration: none;
-            padding: 9px 10px; border-radius: 6px; font-size: var(--font-size-md, 13px); color: #333;
+            padding: 9px 10px; border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); color: #333;
         }
         .tenant-switcher-link:hover { background: #f5f5f5; }
         .tenant-switcher-link .ts-triage-count {
@@ -179,7 +179,7 @@ function renderTenantSwitcher(PDO $conn, int $analystId): void {
             <?php if ($tsSearch): ?><div class="ts-more" id="tsMore"></div><?php endif; ?>
             <div class="tenant-switcher-sep"></div>
             <a class="tenant-switcher-link" href="<?php echo BASE_URL; ?>tickets/triage/" title="<?php echo htmlspecialchars($tsT('triage', 'Triage queue')); ?>">
-                <span style="display:flex; align-items:center; gap:8px;">
+                <span style="display:flex; align-items:center; gap:var(--space-2, 8px);">
                     <svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"></path><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"></path></svg>
                     <span><?php echo htmlspecialchars($tsT('triage', 'Triage queue')); ?></span>
                 </span>

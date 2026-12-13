@@ -49,39 +49,39 @@ $ready = assetLabelsSchemaReady($conn);
         * { box-sizing: border-box; }
         body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
                background: var(--surface-2, #f3f6fa); color: var(--text, #222); }
-        .bar { background: var(--accent, #546e7a); color: var(--on-accent, #fff); padding: 13px 16px;
-               display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .bar { background: var(--accent, #546e7a); color: var(--on-accent, #fff); padding: 13px var(--space-4, 16px);
+               display: flex; align-items: center; justify-content: space-between; gap: var(--space-3, 12px); }
         .bar h1 { font-size: var(--font-size-xl, 16px); margin: 0; font-weight: 600; }
         .bar a { color: var(--on-accent, #fff); font-size: var(--font-size-md, 13px); text-decoration: none; opacity: 0.9; }
-        .wrap { max-width: 620px; margin: 0 auto; padding: 16px; }
+        .wrap { max-width: 620px; margin: 0 auto; padding: var(--space-4, 16px); }
         .card { background: var(--surface, #fff); border: 1px solid var(--border, #e2e6ea);
-                border-radius: 12px; padding: 16px; margin-bottom: 14px; }
-        .step-label { display: block; font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--text-muted, #667); margin: 0 0 8px; }
+                border-radius: 12px; padding: var(--space-4, 16px); margin-bottom: 14px; }
+        .step-label { display: block; font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--text-muted, #667); margin: 0 0 var(--space-2, 8px); }
         .step-hint { font-size: var(--font-size-md, 13px); color: var(--text-muted, #778); margin: 6px 0 0; line-height: 1.45; }
         input.big {
-            width: 100%; min-height: 50px; font-size: var(--font-size-2xl, 18px); padding: 10px 12px;
-            border-radius: 10px; border: 1px solid var(--border, #cfd6dd);
+            width: 100%; min-height: 50px; font-size: var(--font-size-2xl, 18px); padding: 10px var(--space-3, 12px);
+            border-radius: var(--radius-xl, 10px); border: 1px solid var(--border, #cfd6dd);
             background: var(--surface, #fff); color: var(--text, #222);
             font-family: 'Consolas', monospace; letter-spacing: 0.5px;
         }
         input.big:disabled { background: var(--surface-3, #f2f4f6); color: var(--text-dim, #999); }
-        .found { margin-top: 12px; padding: 12px; border-radius: 10px;
+        .found { margin-top: var(--space-3, 12px); padding: var(--space-3, 12px); border-radius: var(--radius-xl, 10px);
                  background: var(--success-bg, #dcfce7); color: var(--success-text, #166534); font-size: var(--font-size-lg, 14px); }
         .found strong { display: block; font-size: var(--font-size-xl, 16px); margin-bottom: 2px; }
-        .miss  { margin-top: 12px; padding: 12px; border-radius: 10px;
+        .miss  { margin-top: var(--space-3, 12px); padding: var(--space-3, 12px); border-radius: var(--radius-xl, 10px);
                  background: var(--danger-bg, #fee2e2); color: var(--danger-text, #991b1b); font-size: var(--font-size-lg, 14px); }
         .done-list { font-size: var(--font-size-md, 13px); color: var(--text-muted, #667); }
-        .done-list li { margin-bottom: 4px; }
+        .done-list li { margin-bottom: var(--space-1, 4px); }
         .counter { font-size: var(--font-size-md, 13px); opacity: 0.9; }
-        .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+        .btn-row { display: flex; gap: var(--space-2, 8px); margin-top: var(--space-3, 12px); }
         .btn-row button {
-            flex: 1; min-height: 46px; font-size: var(--font-size-xl, 16px); font-weight: 600; border-radius: 10px;
+            flex: 1; min-height: 46px; font-size: var(--font-size-xl, 16px); font-weight: 600; border-radius: var(--radius-xl, 10px);
             border: 1px solid var(--border, #cfd6dd); background: var(--surface, #fff);
             color: var(--text, #222); cursor: pointer;
         }
         .btn-row button.primary { background: var(--accent, #546e7a); color: var(--on-accent, #fff); border-color: transparent; }
-        .notready { padding: 16px; background: var(--warning-bg, #fff4e5); color: var(--warning-text, #8a5300);
-                    border-radius: 10px; font-size: var(--font-size-lg, 14px); }
+        .notready { padding: var(--space-4, 16px); background: var(--warning-bg, #fff4e5); color: var(--warning-text, #8a5300);
+                    border-radius: var(--radius-xl, 10px); font-size: var(--font-size-lg, 14px); }
     </style>
 </head>
 <body>

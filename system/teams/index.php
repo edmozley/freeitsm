@@ -68,7 +68,7 @@ $translationNamespaces = ['common', 'tickets'];
         /* Page layout, title and subtitle: assets/css/system-page.css (.sys-page). */
         .settings-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
         table { width: 100%; border-collapse: collapse; font-size: var(--font-size-md, 13px); }
-        thead th { text-align: left; color: var(--text-muted, #888); font-weight: 600; font-size: var(--font-size-sm, 12px); padding: 8px 10px; border-bottom: 1px solid var(--border-soft, #eee); }
+        thead th { text-align: left; color: var(--text-muted, #888); font-weight: 600; font-size: var(--font-size-sm, 12px); padding: var(--space-2, 8px) 10px; border-bottom: 1px solid var(--border-soft, #eee); }
         tbody td { padding: 10px; border-bottom: 1px solid var(--border-soft, #f2f2f2); color: var(--text, #444); vertical-align: middle; }
         tbody tr:last-child td { border-bottom: none; }
         /* Status + company-access pills are DATA — they encode meaning and read
@@ -85,8 +85,8 @@ $translationNamespaces = ['common', 'tickets'];
             color: var(--text-muted, #666);
             cursor: pointer;
             padding: 6px;
-            margin-right: 4px;
-            border-radius: 4px;
+            margin-right: var(--space-1, 4px);
+            border-radius: var(--radius-sm, 4px);
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -128,7 +128,7 @@ $translationNamespaces = ['common', 'tickets'];
                 <button class="add-btn" onclick="openTeamModal()"><?php echo htmlspecialchars(t('common.add')); ?></button>
             </div>
         </div>
-        <div id="teamsNoDeptWarning" style="display:none; margin:0 0 15px; padding:12px 15px; border-radius:6px; background:var(--warning-bg, #fef3c7); color:var(--warning-text, #92400e); border:1px solid var(--warning-border, #f0d9a8); font-size:var(--font-size-md, 13px); line-height:1.5;"></div>
+        <div id="teamsNoDeptWarning" style="display:none; margin:0 0 15px; padding:var(--space-3, 12px) 15px; border-radius:var(--radius-md, 6px); background:var(--warning-bg, #fef3c7); color:var(--warning-text, #92400e); border:1px solid var(--warning-border, #f0d9a8); font-size:var(--font-size-md, 13px); line-height:1.5;"></div>
         <table>
             <thead>
                 <tr>
@@ -184,7 +184,7 @@ $translationNamespaces = ['common', 'tickets'];
                         </span>
                         <?php echo htmlspecialchars(t('tickets.settings.modals.analyst.all_modules')); ?>
                     </label>
-                    <small style="display:block;color:var(--text-muted,#666);margin-top:4px;">On = members of this team can use every module (added to their own access). Off = only the modules granted on System → Modules.</small>
+                    <small style="display:block;color:var(--text-muted,#666);margin-top:var(--space-1, 4px);">On = members of this team can use every module (added to their own access). Off = only the modules granted on System → Modules.</small>
                 </div>
                 <div class="form-group">
                     <label for="teamAuthMethod"><?php echo htmlspecialchars(t('tickets.settings.analyst_extra.signin_method')); ?></label>
@@ -202,7 +202,7 @@ $translationNamespaces = ['common', 'tickets'];
                         } catch (Exception $e) { /* table may not exist yet */ }
                         ?>
                     </select>
-                    <small style="display:block;color:var(--text-muted,#666);margin-top:4px;"><?php echo htmlspecialchars(t('tickets.settings.team_signin.team_help')); ?></small>
+                    <small style="display:block;color:var(--text-muted,#666);margin-top:var(--space-1, 4px);"><?php echo htmlspecialchars(t('tickets.settings.team_signin.team_help')); ?></small>
                 </div>
                 </div>
                 <div class="modal-actions sys-modal-foot">
@@ -222,7 +222,7 @@ $translationNamespaces = ['common', 'tickets'];
                 <input type="hidden" id="assignTeamId">
                 <input type="hidden" id="assignKind">
                 <p style="margin-bottom: 15px; color: var(--text-muted, #666);" id="teamAssignDesc"></p>
-                <div id="teamAssignList" style="max-height: 320px; overflow-y: auto; border: 1px solid var(--border, #ddd); border-radius: 4px;">
+                <div id="teamAssignList" style="max-height: 320px; overflow-y: auto; border: 1px solid var(--border, #ddd); border-radius: var(--radius-sm, 4px);">
                     <div style="padding: 15px; text-align: center; color: var(--text-faint, #999);">Loading…</div>
                 </div>
                 </div>
@@ -250,9 +250,9 @@ $translationNamespaces = ['common', 'tickets'];
                         </span>
                         Access all companies
                     </label>
-                    <small style="color: var(--text-muted, #666); display:block; margin-top:4px;">On = members can access every company (now and any added later). Off = only the companies you tick below.</small>
+                    <small style="color: var(--text-muted, #666); display:block; margin-top:var(--space-1, 4px);">On = members can access every company (now and any added later). Off = only the companies you tick below.</small>
                 </div>
-                <div id="teamCompanyList" style="max-height: 260px; overflow-y: auto; border: 1px solid var(--border, #ddd); border-radius: 6px; padding: 8px;"></div>
+                <div id="teamCompanyList" style="max-height: 260px; overflow-y: auto; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); padding: var(--space-2, 8px);"></div>
                 </div>
                 <div class="modal-actions sys-modal-foot">
                     <button type="button" class="btn btn-secondary" onclick="closeTeamCompanies()"><?php echo htmlspecialchars(t('common.cancel')); ?></button>
@@ -338,10 +338,10 @@ $translationNamespaces = ['common', 'tickets'];
                         const d = await r.json();
                         if (d.success) {
                             if (Number(d.can_access_all_tenants)) {
-                                companyChip = '<span class="status-badge" style="background:#fff3e0;color:#e65100;margin-left:8px;">All companies</span>';
+                                companyChip = '<span class="status-badge" style="background:#fff3e0;color:#e65100;margin-left:var(--space-2, 8px);">All companies</span>';
                             } else if (d.tenant_ids.length) {
                                 const n = d.tenant_ids.length;
-                                companyChip = `<span class="status-badge" style="background:#fff3e0;color:#e65100;margin-left:8px;">${n} compan${n === 1 ? 'y' : 'ies'}</span>`;
+                                companyChip = `<span class="status-badge" style="background:#fff3e0;color:#e65100;margin-left:var(--space-2, 8px);">${n} compan${n === 1 ? 'y' : 'ies'}</span>`;
                             }
                         }
                     } catch (e) { }
@@ -402,12 +402,12 @@ $translationNamespaces = ['common', 'tickets'];
         function signinChip(team) {
             let chip = '';
             if (team.auth_method === 'local') {
-                chip = `<span class="status-badge" style="background:#eceff1;color:#455a64;margin-left:8px;">${escapeHtml(t('tickets.settings.team_signin.local'))}</span>`;
+                chip = `<span class="status-badge" style="background:#eceff1;color:#455a64;margin-left:var(--space-2, 8px);">${escapeHtml(t('tickets.settings.team_signin.local'))}</span>`;
             } else if (team.auth_method === 'provider') {
-                chip = `<span class="status-badge" style="background:#e3f2fd;color:#1565c0;margin-left:8px;">${escapeHtml(team.auth_provider_name || '')}</span>`;
+                chip = `<span class="status-badge" style="background:#e3f2fd;color:#1565c0;margin-left:var(--space-2, 8px);">${escapeHtml(team.auth_provider_name || '')}</span>`;
             }
             if (team.signin_conflicts > 0) {
-                chip += `<span class="status-badge" style="background:var(--warning-bg,#fff3e0);color:var(--warning-text,#e65100);margin-left:8px;" title="${escapeHtml(t('tickets.settings.team_signin.summary_conflict', { count: team.signin_conflicts }))}">${escapeHtml(team.signin_conflicts === 1 ? t('tickets.settings.team_signin.badge_team_conflict_one') : t('tickets.settings.team_signin.badge_team_conflicts', { count: team.signin_conflicts }))}</span>`;
+                chip += `<span class="status-badge" style="background:var(--warning-bg,#fff3e0);color:var(--warning-text,#e65100);margin-left:var(--space-2, 8px);" title="${escapeHtml(t('tickets.settings.team_signin.summary_conflict', { count: team.signin_conflicts }))}">${escapeHtml(team.signin_conflicts === 1 ? t('tickets.settings.team_signin.badge_team_conflict_one') : t('tickets.settings.team_signin.badge_team_conflicts', { count: team.signin_conflicts }))}</span>`;
             }
             return chip;
         }
@@ -474,9 +474,9 @@ $translationNamespaces = ['common', 'tickets'];
                     const inactive = !Number(it.is_active);
                     const checked = currentIds.includes(it.id) ? 'checked' : '';
                     return `
-                        <label style="display:flex; align-items:center; padding:12px 15px; border-bottom:1px solid var(--border-soft,#eee); cursor:pointer; transition:background 0.2s;"
+                        <label style="display:flex; align-items:center; padding:var(--space-3, 12px) 15px; border-bottom:1px solid var(--border-soft,#eee); cursor:pointer; transition:background 0.2s;"
                                onmouseover="this.style.background='var(--surface-hover,#f5f5f5)'" onmouseout="this.style.background=''">
-                            <input type="checkbox" name="assign_ids" value="${it.id}" ${checked} style="margin-right:12px; width:18px; height:18px;">
+                            <input type="checkbox" name="assign_ids" value="${it.id}" ${checked} style="margin-right:var(--space-3, 12px); width:18px; height:18px;">
                             <div><strong>${escapeHtml(label)}</strong>${inactive ? ' <span style="color:var(--text-faint,#999); font-size:var(--font-size-sm, 12px);">(inactive)</span>' : ''}</div>
                         </label>`;
                 }).join('');
@@ -537,7 +537,7 @@ $translationNamespaces = ['common', 'tickets'];
             document.getElementById('teamAllCompanies').checked = !!allAccess;
             const grantedSet = new Set(granted);
             document.getElementById('teamCompanyList').innerHTML = allCompanies.map(c => `
-                <label style="display:flex; align-items:center; gap:8px; padding:4px 2px; font-size:var(--font-size-md, 13px); cursor:pointer;">
+                <label style="display:flex; align-items:center; gap:var(--space-2, 8px); padding:var(--space-1, 4px) 2px; font-size:var(--font-size-md, 13px); cursor:pointer;">
                     <input type="checkbox" class="team-company-cb" value="${c.id}" ${grantedSet.has(Number(c.id)) ? 'checked' : ''}>
                     ${escapeHtml(c.name)}
                 </label>`).join('');

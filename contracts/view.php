@@ -73,7 +73,7 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
             width: 260px;
             background: var(--surface, #fff);
             border-right: 1px solid var(--border, #ddd);
-            padding: 20px;
+            padding: var(--space-5, 20px);
             overflow-y: auto;
             flex-shrink: 0;
         }
@@ -83,22 +83,22 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
             padding: 30px;
         }
 
-        .sidebar-section { margin-bottom: 24px; }
+        .sidebar-section { margin-bottom: var(--space-6, 24px); }
         .sidebar-section h3 {
             font-size: var(--font-size-lg, 14px); font-weight: 600; color: var(--text, #333);
-            margin: 0 0 12px 0;
+            margin: 0 0 var(--space-3, 12px) 0;
         }
         .sidebar-stat {
             display: flex; justify-content: space-between; align-items: center;
-            padding: 10px 12px; border-radius: 6px;
-            font-size: var(--font-size-lg, 14px); color: var(--text, #333); cursor: default; margin-bottom: 4px;
+            padding: 10px var(--space-3, 12px); border-radius: var(--radius-md, 6px);
+            font-size: var(--font-size-lg, 14px); color: var(--text, #333); cursor: default; margin-bottom: var(--space-1, 4px);
         }
         .sidebar-stat .stat-value { font-weight: 700; font-size: var(--font-size-xl, 16px); }
         .sidebar-stat.warning .stat-value { color: var(--con-accent, #f59e0b); }
-        .sidebar-links { display: flex; flex-direction: column; gap: 4px; }
+        .sidebar-links { display: flex; flex-direction: column; gap: var(--space-1, 4px); }
         .sidebar-link {
             display: flex; align-items: center; gap: 10px;
-            padding: 10px 12px; border-radius: 6px;
+            padding: 10px var(--space-3, 12px); border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-lg, 14px); color: var(--text, #333);
             text-decoration: none; transition: all 0.15s;
         }
@@ -106,9 +106,9 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
         .sidebar-link svg { width: 18px; height: 18px; flex-shrink: 0; }
         .sidebar-add-btn {
             display: block; width: 100%;
-            padding: 10px 16px;
+            padding: 10px var(--space-4, 16px);
             background: var(--con-accent, #f59e0b); color: #fff;
-            border: none; border-radius: 6px;
+            border: none; border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-lg, 14px); font-weight: 500;
             cursor: pointer; transition: background 0.2s;
             text-align: center; text-decoration: none;
@@ -118,13 +118,13 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
 
         .contract-card {
             background: var(--surface, #fff);
-            border-radius: 10px;
+            border-radius: var(--radius-xl, 10px);
             box-shadow: 0 2px 8px rgba(0,0,0,0.06);
             overflow: hidden;
         }
 
         .contract-card-header {
-            padding: 24px 30px;
+            padding: var(--space-6, 24px) 30px;
             border-bottom: 1px solid var(--border-soft, #eee);
             display: flex;
             justify-content: space-between;
@@ -133,7 +133,7 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
 
         .contract-card-header h2 { margin: 0; font-size: var(--font-size-3xl, 20px); color: var(--text, #333); }
 
-        .contract-card-header .actions { display: flex; gap: 8px; }
+        .contract-card-header .actions { display: flex; gap: var(--space-2, 8px); }
         /* 🔴 THE ICONS ARE HIDDEN BY DEFAULT, i.e. ON DESKTOP, AND THIS LINE IS
            THE WHOLE REASON THE MARKUP IS SAFE TO ADD.
 
@@ -151,7 +151,7 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
         .cv-act-icon { display: none; }
 
         .contract-card-header .btn {
-            padding: 8px 16px; border-radius: 4px; font-size: var(--font-size-md, 13px); font-weight: 500;
+            padding: var(--space-2, 8px) var(--space-4, 16px); border-radius: var(--radius-sm, 4px); font-size: var(--font-size-md, 13px); font-weight: 500;
             text-decoration: none; cursor: pointer; transition: all 0.2s;
         }
 
@@ -164,7 +164,7 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
             padding: 30px;
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 24px;
+            gap: var(--space-6, 24px);
         }
 
         .detail-group label {
@@ -187,8 +187,8 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
         .section-divider {
             grid-column: span 2;
             border-top: 1px solid var(--border-soft, #eee);
-            padding-top: 16px;
-            margin-top: 4px;
+            padding-top: var(--space-4, 16px);
+            margin-top: var(--space-1, 4px);
         }
 
         .section-divider h3 {
@@ -201,7 +201,7 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
         }
 
         .status-badge {
-            display: inline-block; padding: 4px 8px; border-radius: 3px;
+            display: inline-block; padding: var(--space-1, 4px) var(--space-2, 8px); border-radius: 3px;
             font-size: var(--font-size-md, 13px); font-weight: 500;
         }
         .status-badge.active { background: #d4edda; color: #155724; }
@@ -216,14 +216,14 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
 
         .loading { text-align: center; padding: 60px; color: var(--text-dim, #999); }
 
-        .terms-view-tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border, #e0e0e0); margin-top: 8px; }
+        .terms-view-tabs { display: flex; gap: 0; border-bottom: 2px solid var(--border, #e0e0e0); margin-top: var(--space-2, 8px); }
         .terms-view-tab {
-            padding: 10px 20px; font-size: var(--font-size-md, 13px); font-weight: 500; color: var(--text-muted, #666); cursor: pointer;
+            padding: 10px var(--space-5, 20px); font-size: var(--font-size-md, 13px); font-weight: 500; color: var(--text-muted, #666); cursor: pointer;
             background: none; border: none; border-bottom: 2px solid transparent; margin-bottom: -2px; transition: all 0.15s;
         }
         .terms-view-tab:hover { color: var(--text, #333); background: var(--surface-hover, #f5f5f5); }
         .terms-view-tab.active { color: var(--con-accent, #f59e0b); border-bottom-color: var(--con-accent, #f59e0b); font-weight: 600; }
-        .terms-view-panel { display: none; padding: 20px 0; }
+        .terms-view-panel { display: none; padding: var(--space-5, 20px) 0; }
         .terms-view-panel.active { display: block; }
         .terms-view-panel .rich-content { font-size: var(--font-size-lg, 14px); line-height: 1.6; color: var(--text, #333); }
         /* ⚠️ The list-indent fix for authored terms lives in mobile.css
@@ -233,7 +233,7 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
            the panel's 30px of padding absorbs the markers and nothing looks
            wrong. See the note in 28l. */
         .terms-view-panel .rich-content table { border-collapse: collapse; width: 100%; }
-        .terms-view-panel .rich-content td, .terms-view-panel .rich-content th { border: 1px solid var(--border, #ddd); padding: 8px; }
+        .terms-view-panel .rich-content td, .terms-view-panel .rich-content th { border: 1px solid var(--border, #ddd); padding: var(--space-2, 8px); }
 
         .btn-create-task { background: #6366f1; color: white; border: none; }
         .btn-create-task:hover { background: #4f46e5; }
@@ -247,9 +247,9 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
            afterthoughts - which of the three is right depends entirely on who
            is asking for it. */
         .cr-choice {
-            display: flex; align-items: flex-start; gap: 12px; width: 100%;
-            padding: 12px 14px; margin-bottom: 8px; cursor: pointer;
-            border: 1px solid var(--border, #ddd); border-radius: 8px;
+            display: flex; align-items: flex-start; gap: var(--space-3, 12px); width: 100%;
+            padding: var(--space-3, 12px) 14px; margin-bottom: var(--space-2, 8px); cursor: pointer;
+            border: 1px solid var(--border, #ddd); border-radius: var(--radius-lg, 8px);
             background: var(--surface, #fff); text-align: left; font: inherit;
             color: var(--text, #333); text-decoration: none;
         }
@@ -257,31 +257,31 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
         .cr-choice-icon { flex-shrink: 0; color: var(--con-accent, #f59e0b); margin-top: 1px; }
         .cr-choice-name { display: block; font-size: var(--font-size-md, 13px); font-weight: 600; }
         .cr-choice-desc { display: block; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); line-height: 1.45; }
-        .cr-email-row { display: flex; gap: 8px; margin-top: 4px; }
+        .cr-email-row { display: flex; gap: var(--space-2, 8px); margin-top: var(--space-1, 4px); }
         .cr-email-row input {
-            flex: 1; padding: 8px 10px; font: inherit; font-size: var(--font-size-md, 13px);
-            border: 1px solid var(--border, #ddd); border-radius: 6px;
+            flex: 1; padding: var(--space-2, 8px) 10px; font: inherit; font-size: var(--font-size-md, 13px);
+            border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px);
             background: var(--surface, #fff); color: var(--text, #333);
         }
         .cr-email-row input:focus { outline: none; border-color: var(--con-accent, #f59e0b); }
         .cr-email-row button {
-            padding: 8px 16px; border: none; border-radius: 6px; cursor: pointer;
+            padding: var(--space-2, 8px) var(--space-4, 16px); border: none; border-radius: var(--radius-md, 6px); cursor: pointer;
             font: inherit; font-size: var(--font-size-md, 13px); font-weight: 500;
             background: var(--con-accent, #f59e0b); color: #fff;
         }
         .cr-email-row button:disabled { opacity: .6; cursor: not-allowed; }
         .cr-count { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin: -4px 0 14px; }
 
-        .related-list { padding: 0 30px 20px 30px; }
-        .related-section { margin-bottom: 24px; }
+        .related-list { padding: 0 30px var(--space-5, 20px) 30px; }
+        .related-section { margin-bottom: var(--space-6, 24px); }
         .related-section h3 {
             margin: 0 0 10px 0; font-size: var(--font-size-md, 13px); font-weight: 600;
             color: var(--con-accent, #f59e0b); text-transform: uppercase; letter-spacing: 0.5px;
-            padding-top: 16px; border-top: 1px solid var(--border-soft, #eee);
+            padding-top: var(--space-4, 16px); border-top: 1px solid var(--border-soft, #eee);
         }
-        .related-empty { color: var(--text-dim, #999); font-size: var(--font-size-md, 13px); padding: 8px 0; }
+        .related-empty { color: var(--text-dim, #999); font-size: var(--font-size-md, 13px); padding: var(--space-2, 8px) 0; }
         .related-item {
-            display: flex; align-items: center; gap: 12px;
+            display: flex; align-items: center; gap: var(--space-3, 12px);
             padding: 10px 0; border-bottom: 1px solid var(--border-soft, #f0f0f0);
             font-size: var(--font-size-md, 13px);
         }
@@ -289,9 +289,9 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
         .related-item a { color: var(--con-accent, #f59e0b); text-decoration: none; font-weight: 500; }
         .related-item a:hover { text-decoration: underline; }
         .related-item .meta { color: var(--text-muted, #666); }
-        .related-item .meta-sep { color: var(--text-faint, #ccc); margin: 0 4px; }
+        .related-item .meta-sep { color: var(--text-faint, #ccc); margin: 0 var(--space-1, 4px); }
         .related-pill {
-            display: inline-block; padding: 2px 8px; border-radius: 10px;
+            display: inline-block; padding: 2px var(--space-2, 8px); border-radius: var(--radius-xl, 10px);
             font-size: var(--font-size-xs, 11px); font-weight: 500; background: var(--surface-3, #eee); color: var(--text, #333);
         }
         .related-pill.todo { background: #e5e7eb; color: #374151; }
@@ -299,7 +299,7 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
         .related-pill.done { background: #d1fae5; color: #065f46; }
         .related-pill.cancelled { background: #f3f4f6; color: #6b7280; }
         .related-pill.high, .related-pill.urgent { background: #fee2e2; color: #991b1b; }
-        .related-cat-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; margin-right: 4px; }
+        .related-cat-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; vertical-align: middle; margin-right: var(--space-1, 4px); }
 
         /* Equipment covered by this contract (discussion #106). */
         .related-section h3 { display: flex; align-items: center; justify-content: space-between; }
@@ -316,22 +316,22 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
         .related-item--asset > .meta { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .asset-reference {
             flex: 1 1 120px; min-width: 90px; margin-left: auto;
-            padding: 4px 8px; font-size: var(--font-size-sm, 12px); font-family: inherit;
-            border: 1px solid var(--border, #ddd); border-radius: 4px;
+            padding: var(--space-1, 4px) var(--space-2, 8px); font-size: var(--font-size-sm, 12px); font-family: inherit;
+            border: 1px solid var(--border, #ddd); border-radius: var(--radius-sm, 4px);
             background: var(--surface, #fff); color: var(--text, #333);
         }
         .asset-reference:focus { outline: none; border-color: var(--con-accent, #f59e0b); }
         .related-remove {
             flex-shrink: 0; width: 22px; height: 22px; line-height: 1;
             border: none; background: none; cursor: pointer;
-            font-size: var(--font-size-2xl, 18px); color: var(--text-faint, #bbb); border-radius: 4px;
+            font-size: var(--font-size-2xl, 18px); color: var(--text-faint, #bbb); border-radius: var(--radius-sm, 4px);
         }
         .related-remove:hover { background: var(--danger-bg, #fee2e2); color: var(--danger-text, #991b1b); }
 
         .asset-pick-results { max-height: 320px; overflow-y: auto; }
         .asset-pick {
             display: block; width: 100%; text-align: left; cursor: pointer;
-            padding: 9px 10px; border: none; border-radius: 6px;
+            padding: 9px 10px; border: none; border-radius: var(--radius-md, 6px);
             background: none; font: inherit; color: var(--text, #333);
         }
         .asset-pick:hover { background: var(--surface-hover, #f5f5f5); }
@@ -345,11 +345,11 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
         }
         .cv-modal-overlay.active { display: flex; }
         .cv-modal {
-            background: var(--surface, #fff); border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            background: var(--surface, #fff); border-radius: var(--radius-lg, 8px); box-shadow: 0 10px 40px rgba(0,0,0,0.2);
             width: 480px; max-width: calc(100vw - 40px); max-height: calc(100vh - 40px); overflow: auto;
         }
         .cv-modal-header {
-            padding: 16px 20px; border-bottom: 1px solid var(--border-soft, #eee);
+            padding: var(--space-4, 16px) var(--space-5, 20px); border-bottom: 1px solid var(--border-soft, #eee);
             display: flex; justify-content: space-between; align-items: center;
         }
         .cv-modal-header h3 { margin: 0; font-size: var(--font-size-xl, 16px); color: var(--text, #333); }
@@ -358,27 +358,27 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
             color: var(--text-dim, #999); cursor: pointer; padding: 0;
         }
         .cv-modal-close:hover { color: var(--text, #333); }
-        .cv-modal-body { padding: 20px; }
+        .cv-modal-body { padding: var(--space-5, 20px); }
         .cv-modal-body .form-group { margin-bottom: 14px; }
         .cv-modal-body label {
             display: block; margin-bottom: 6px; font-weight: 500;
             font-size: var(--font-size-md, 13px); color: var(--text, #333);
         }
         .cv-modal-body input, .cv-modal-body select, .cv-modal-body textarea {
-            width: 100%; padding: 8px 10px; border: 1px solid var(--border, #ddd); border-radius: 4px;
+            width: 100%; padding: var(--space-2, 8px) 10px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-md, 13px); box-sizing: border-box; font-family: inherit;
         }
         .cv-modal-body textarea { height: 70px; resize: vertical; }
         .cv-modal-body input:focus, .cv-modal-body select:focus, .cv-modal-body textarea:focus {
             outline: none; border-color: var(--con-accent, #f59e0b); box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.1);
         }
-        .cv-modal-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .cv-modal-row { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3, 12px); }
         .cv-modal-footer {
-            padding: 14px 20px; border-top: 1px solid var(--border-soft, #eee);
-            display: flex; justify-content: flex-end; gap: 8px;
+            padding: 14px var(--space-5, 20px); border-top: 1px solid var(--border-soft, #eee);
+            display: flex; justify-content: flex-end; gap: var(--space-2, 8px);
         }
         .cv-modal-footer .btn {
-            padding: 8px 16px; border-radius: 4px; font-size: var(--font-size-md, 13px); font-weight: 500;
+            padding: var(--space-2, 8px) var(--space-4, 16px); border-radius: var(--radius-sm, 4px); font-size: var(--font-size-md, 13px); font-weight: 500;
             cursor: pointer; border: none; transition: all 0.2s;
         }
         .cv-modal-footer .btn-primary { background: var(--con-accent, #f59e0b); color: #fff; }
@@ -387,7 +387,7 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
         .cv-modal-footer .btn-secondary { background: var(--surface-3, #e0e0e0); color: var(--text, #333); }
         .cv-modal-footer .btn-secondary:hover { background: var(--surface-hover, #d0d0d0); }
         [data-theme-mode="dark"] .sidebar-link:hover { background: #3a2e12; }
-        .checkbox-row { display: flex; align-items: center; gap: 8px; }
+        .checkbox-row { display: flex; align-items: center; gap: var(--space-2, 8px); }
         .checkbox-row input { width: auto; }
         .checkbox-row label { margin: 0; }
     </style>

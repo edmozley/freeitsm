@@ -44,20 +44,20 @@ $translationNamespaces = ['common', 'system'];
         /* Page layout, title and subtitle: assets/css/system-page.css (.sys-page). */
         .settings-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
 
-        .cs-card { background: var(--surface, #fff); border-radius: 8px; padding: 24px;
-                   box-shadow: 0 2px 8px var(--shadow, rgba(0,0,0,0.08)); margin-bottom: 20px; }
+        .cs-card { background: var(--surface, #fff); border-radius: var(--radius-lg, 8px); padding: var(--space-6, 24px);
+                   box-shadow: 0 2px 8px var(--shadow, rgba(0,0,0,0.08)); margin-bottom: var(--space-5, 20px); }
         .cs-card h2 { font-size: var(--font-size-xl, 16px); font-weight: 600; margin: 0 0 6px; color: var(--text, #333); }
         .cs-card > p { font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); margin: 0 0 18px; line-height: 1.55; }
 
         .cs-field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 14px; max-width: 520px; }
         .cs-field > span { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); }
         .cs-field input, .cs-field select {
-            padding: 8px 10px; border: 1px solid var(--border, #ddd); border-radius: 4px;
+            padding: var(--space-2, 8px) 10px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-sm, 4px);
             background: var(--surface, #fff); color: var(--text, #333); font-size: var(--font-size-md, 13px); font-family: inherit;
         }
         .cs-radio { display: flex; gap: 18px; margin-bottom: 14px; flex-wrap: wrap; }
         .cs-radio label { display: inline-flex; align-items: center; gap: 7px; font-size: var(--font-size-md, 13px); cursor: pointer; }
-        .cs-actions { display: flex; gap: 8px; margin-top: 8px; flex-wrap: wrap; align-items: center; }
+        .cs-actions { display: flex; gap: var(--space-2, 8px); margin-top: var(--space-2, 8px); flex-wrap: wrap; align-items: center; }
 
         .cs-note { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); line-height: 1.55; margin-top: 6px; }
 
@@ -66,16 +66,16 @@ $translationNamespaces = ['common', 'system'];
            Calendars.ReadWrite (application) for themselves, after the fact. */
         .cs-warn {
             background: var(--warning-bg, #fef3c7); color: var(--warning-text, #92400e);
-            border: 1px solid var(--warning-border, #f0d9a8); border-radius: 4px;
-            padding: 12px 14px; font-size: var(--font-size-sm, 12px); line-height: 1.6; margin-bottom: 18px;
+            border: 1px solid var(--warning-border, #f0d9a8); border-radius: var(--radius-sm, 4px);
+            padding: var(--space-3, 12px) 14px; font-size: var(--font-size-sm, 12px); line-height: 1.6; margin-bottom: 18px;
         }
         /* ⚠️ Scoped to the TITLE. A bare `.cs-warn strong` also caught the inline
            <strong> emphasis inside the body text — "Calendars.ReadWrite",
            "Application", "every mailbox in the tenant" — and threw each of them
            onto a line of its own, shredding the paragraph. */
-        .cs-warn-title { display: block; font-weight: 600; margin-bottom: 4px; }
+        .cs-warn-title { display: block; font-weight: 600; margin-bottom: var(--space-1, 4px); }
 
-        .cs-result { margin-top: 12px; padding: 11px 13px; border-radius: 4px; font-size: var(--font-size-md, 13px); line-height: 1.55; display: none; }
+        .cs-result { margin-top: var(--space-3, 12px); padding: 11px 13px; border-radius: var(--radius-sm, 4px); font-size: var(--font-size-md, 13px); line-height: 1.55; display: none; }
         .cs-result.ok   { background: var(--success-bg, #d4edda); color: var(--success-text, #155724); }
         .cs-result.bad  { background: var(--danger-bg, #f8d7da);  color: var(--danger-text, #721c24); }
         .cs-result code { font-family: Consolas, Monaco, monospace; word-break: break-all; }
@@ -83,13 +83,13 @@ $translationNamespaces = ['common', 'system'];
         .cs-people { width: 100%; border-collapse: collapse; font-size: var(--font-size-md, 13px); }
         .cs-people th {
             text-align: left; font-size: var(--font-size-sm, 12px); font-weight: 600; color: var(--text-muted, #888);
-            padding: 6px 10px 8px; border-bottom: 1px solid var(--border-soft, #eee);
+            padding: 6px 10px var(--space-2, 8px); border-bottom: 1px solid var(--border-soft, #eee);
         }
         .cs-people td { padding: 7px 10px; border-bottom: 1px solid var(--border-soft, #f2f2f2); vertical-align: middle; }
         .cs-people tr:last-child td { border-bottom: none; }
         .cs-people input[type="email"] {
-            width: 100%; max-width: 280px; padding: 6px 8px; font-size: var(--font-size-md, 13px); font-family: inherit;
-            border: 1px solid var(--border, #ddd); border-radius: 4px;
+            width: 100%; max-width: 280px; padding: 6px var(--space-2, 8px); font-size: var(--font-size-md, 13px); font-family: inherit;
+            border: 1px solid var(--border, #ddd); border-radius: var(--radius-sm, 4px);
             background: var(--surface, #fff); color: var(--text, #333);
         }
         /* An address INHERITED from the analyst's FreeITSM account is shown muted
@@ -99,7 +99,7 @@ $translationNamespaces = ['common', 'system'];
         .cs-people input.cs-inherited { color: var(--text-muted, #888); font-style: italic; }
         .cs-people .cs-analyst-name { font-weight: 600; color: var(--text, #333); }
         .cs-people .cs-analyst-email { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #888); }
-        .cs-pill { display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: var(--font-size-xs, 11px); white-space: nowrap; }
+        .cs-pill { display: inline-block; padding: 2px 9px; border-radius: var(--radius-xl, 10px); font-size: var(--font-size-xs, 11px); white-space: nowrap; }
         .cs-pill.on   { background: var(--success-bg, #d4edda); color: var(--success-text, #155724); }
         .cs-pill.offp { background: var(--surface-2, #f0f0f0); color: var(--text-muted, #777); }
         .cs-pill.bad  { background: var(--danger-bg, #f8d7da);  color: var(--danger-text, #721c24); }
@@ -108,7 +108,7 @@ $translationNamespaces = ['common', 'system'];
         /* The health strip. Deliberately at the TOP of the inbound card, above the
            settings rather than below them: "is this working?" is the question an
            admin arrives with, and it should not be answered after a scroll. */
-        .cs-health { margin: 0 0 16px; padding: 10px 12px; border-radius: 6px; font-size: var(--font-size-md, 13px);
+        .cs-health { margin: 0 0 var(--space-4, 16px); padding: 10px var(--space-3, 12px); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px);
                      border: 1px solid var(--border, #e0e0e0); background: var(--surface-2, #f8f9fa); }
         .cs-health.warn { border-color: var(--warning-border, #856404); background: var(--warning-bg, #fff3cd); }
         .cs-health.warn strong { color: var(--warning-text, #856404); }
@@ -117,19 +117,19 @@ $translationNamespaces = ['common', 'system'];
 
         .cs-inbound { margin-top: 22px; padding-top: 18px; border-top: 1px solid var(--border-soft, #eee); }
         .cs-inbound h3 { font-size: var(--font-size-lg, 14px); font-weight: 600; margin: 0 0 6px; color: var(--text, #333); }
-        .cs-check { display: inline-flex; align-items: center; gap: 8px; font-size: var(--font-size-md, 13px); cursor: pointer; margin: 10px 0 2px; }
+        .cs-check { display: inline-flex; align-items: center; gap: var(--space-2, 8px); font-size: var(--font-size-md, 13px); cursor: pointer; margin: 10px 0 2px; }
 
         /* The connections list, and the one editor that opens beneath it. */
-        .cs-conn-list { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
-        .cs-conn { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding: 10px 12px;
-                   border: 1px solid var(--border, #e0e0e0); border-radius: 6px; background: var(--surface-2, #f8f9fa); }
+        .cs-conn-list { display: flex; flex-direction: column; gap: var(--space-2, 8px); margin-bottom: var(--space-3, 12px); }
+        .cs-conn { display: flex; align-items: center; gap: var(--space-3, 12px); flex-wrap: wrap; padding: 10px var(--space-3, 12px);
+                   border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-md, 6px); background: var(--surface-2, #f8f9fa); }
         .cs-conn.editing { border-color: var(--accent); }
         .cs-conn-main { flex: 1 1 260px; min-width: 0; }
         .cs-conn-name { font-weight: 600; color: var(--text, #333); font-size: var(--font-size-lg, 14px); }
         .cs-conn-detail { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #888); overflow-wrap: anywhere; }
         .cs-conn-btns { display: flex; gap: 6px; }
-        .cs-editor { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--border-soft, #eee); }
-        .cs-editor h3 { font-size: var(--font-size-lg, 14px); font-weight: 600; margin: 0 0 12px; color: var(--text, #333); }
+        .cs-editor { margin-top: var(--space-4, 16px); padding-top: var(--space-4, 16px); border-top: 1px solid var(--border-soft, #eee); }
+        .cs-editor h3 { font-size: var(--font-size-lg, 14px); font-weight: 600; margin: 0 0 var(--space-3, 12px); color: var(--text, #333); }
     </style>
     <!-- Mobile layer LAST, after this page's own <style> (Techniques §9). -->
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
@@ -246,20 +246,20 @@ $translationNamespaces = ['common', 'system'];
                          answer: the token proves the credentials and the consent,
                          this proves one particular mailbox is reachable. They fail
                          for different reasons and need different fixes. */ ?>
-                <label class="cs-field" style="margin-top:16px;" id="csProbeMs">
+                <label class="cs-field" style="margin-top:var(--space-4, 16px);" id="csProbeMs">
                     <span><?php echo htmlspecialchars(t('system.calsync.probe')); ?></span>
                     <input type="text" id="csProbe" autocomplete="off" placeholder="someone@yourdomain.com">
                 </label>
 
                 <?php /* CalDAV: a sign-in to try, used for the Test request only
                          and never stored - the connection holds nobody's password. */ ?>
-                <div id="csProbeCalDav" style="display:none;margin-top:16px;">
+                <div id="csProbeCalDav" style="display:none;margin-top:var(--space-4, 16px);">
                     <div class="cs-field" style="margin-bottom:6px;"><span><?php echo htmlspecialchars(t('system.calsync.caldav_probe')); ?></span></div>
-                    <div style="display:flex;gap:8px;flex-wrap:wrap;max-width:520px;" data-sys-cap="user + password inputs">
+                    <div style="display:flex;gap:var(--space-2, 8px);flex-wrap:wrap;max-width:520px;" data-sys-cap="user + password inputs">
                         <input type="text" id="csProbeUser" autocomplete="off" placeholder="<?php echo htmlspecialchars(t('system.calsync.probe_user')); ?>"
-                               style="flex:1 1 180px;padding:8px 10px;border:1px solid var(--border,#ddd);border-radius:4px;background:var(--surface,#fff);color:var(--text,#333);font-size:var(--font-size-md, 13px);">
+                               style="flex:1 1 180px;padding:var(--space-2, 8px) 10px;border:1px solid var(--border,#ddd);border-radius:var(--radius-sm, 4px);background:var(--surface,#fff);color:var(--text,#333);font-size:var(--font-size-md, 13px);">
                         <input type="password" id="csProbePass" autocomplete="new-password" placeholder="<?php echo htmlspecialchars(t('system.calsync.probe_pass')); ?>"
-                               style="flex:1 1 180px;padding:8px 10px;border:1px solid var(--border,#ddd);border-radius:4px;background:var(--surface,#fff);color:var(--text,#333);font-size:var(--font-size-md, 13px);">
+                               style="flex:1 1 180px;padding:var(--space-2, 8px) 10px;border:1px solid var(--border,#ddd);border-radius:var(--radius-sm, 4px);background:var(--surface,#fff);color:var(--text,#333);font-size:var(--font-size-md, 13px);">
                     </div>
                 </div>
                 </div><!-- /#csEditor -->
@@ -290,9 +290,9 @@ $translationNamespaces = ['common', 'system'];
                              Blank = polling only, which is a perfectly good
                              answer and the only one available to an install the
                              internet cannot reach. */ ?>
-                    <p class="cs-note" id="csNotifyCalDav" style="display:none;margin-top:16px;"><?php echo htmlspecialchars(t('system.calsync.caldav_no_notify')); ?></p>
+                    <p class="cs-note" id="csNotifyCalDav" style="display:none;margin-top:var(--space-4, 16px);"><?php echo htmlspecialchars(t('system.calsync.caldav_no_notify')); ?></p>
                     <div id="csNotifyBlock">
-                    <label class="cs-field" style="margin-top:16px;">
+                    <label class="cs-field" style="margin-top:var(--space-4, 16px);">
                         <span><?php echo htmlspecialchars(t('system.calsync.notify_url')); ?></span>
                         <input type="url" id="csNotifyUrl" autocomplete="off" placeholder="https://…/api/calendar/graph_notify.php">
                     </label>

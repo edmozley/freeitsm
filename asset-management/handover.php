@@ -75,14 +75,14 @@ if ($data === null) {
     <title><?php echo htmlspecialchars(pageTitle('assets', t('asset-management.handover.page_title'))); ?></title>
     <link rel="icon" type="image/svg+xml" href="<?php echo defined('BASE_URL') ? BASE_URL : '/'; ?>favicon.svg">
     <style>
-        body { margin: 0; padding: 32px; background: #f4f6f8; }
+        body { margin: 0; padding: var(--space-8, 32px); background: #f4f6f8; }
         .sheet {
             max-width: 820px; margin: 0 auto; background: #fff;
-            padding: 40px 44px; border-radius: 6px; box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+            padding: 40px 44px; border-radius: var(--radius-md, 6px); box-shadow: 0 2px 12px rgba(0,0,0,0.08);
         }
-        .toolbar { max-width: 820px; margin: 0 auto 14px; display: flex; gap: 8px; justify-content: flex-end; }
+        .toolbar { max-width: 820px; margin: 0 auto 14px; display: flex; gap: var(--space-2, 8px); justify-content: flex-end; }
         .tb-btn {
-            padding: 8px 16px; border: 1px solid #ccd2d8; border-radius: 5px;
+            padding: var(--space-2, 8px) var(--space-4, 16px); border: 1px solid #ccd2d8; border-radius: 5px;
             background: #fff; color: #1a1a1a; font-size: var(--font-size-md, 13px); font-weight: 600; cursor: pointer;
             font-family: inherit;
         }

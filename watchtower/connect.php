@@ -59,17 +59,17 @@ $me = (string)($_SESSION['analyst_name'] ?? '');
     <script src="../assets/js/i18n.js?v=4"></script>
     <style>
         body { --accent: var(--wt-accent, #1e293b); }
-        .xc-wrap { height: calc(100vh - 48px); overflow-y: auto; display: flex; justify-content: center; padding: 40px 16px; box-sizing: border-box; }
-        .xc-card { width: 100%; max-width: 520px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 28px; align-self: flex-start; }
+        .xc-wrap { height: calc(100vh - 48px); overflow-y: auto; display: flex; justify-content: center; padding: 40px var(--space-4, 16px); box-sizing: border-box; }
+        .xc-card { width: 100%; max-width: 520px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl, 10px); padding: 28px; align-self: flex-start; }
         .xc-card h1 { margin: 0 0 6px; font-size: var(--font-size-xl, 18px); color: var(--text); }
-        .xc-card p { margin: 0 0 12px; font-size: var(--font-size-md, 13px); color: var(--text-muted); line-height: 1.6; }
-        .xc-card ul { margin: 0 0 16px; padding-left: 20px; font-size: var(--font-size-md, 13px); color: var(--text); line-height: 1.7; }
+        .xc-card p { margin: 0 0 var(--space-3, 12px); font-size: var(--font-size-md, 13px); color: var(--text-muted); line-height: 1.6; }
+        .xc-card ul { margin: 0 0 var(--space-4, 16px); padding-left: var(--space-5, 20px); font-size: var(--font-size-md, 13px); color: var(--text); line-height: 1.7; }
         .xc-who { font-size: var(--font-size-md, 13px); color: var(--text); margin-bottom: 14px; }
-        .xc-warn { background: var(--warning-bg); border: 1px solid var(--warning-border); color: var(--warning-text); border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; font-size: var(--font-size-md, 13px); line-height: 1.55; }
-        .xc-bad { background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger-text); border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; font-size: var(--font-size-md, 13px); line-height: 1.55; }
+        .xc-warn { background: var(--warning-bg); border: 1px solid var(--warning-border); color: var(--warning-text); border-radius: var(--radius-lg, 8px); padding: var(--space-3, 12px) 14px; margin-bottom: 14px; font-size: var(--font-size-md, 13px); line-height: 1.55; }
+        .xc-bad { background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger-text); border-radius: var(--radius-lg, 8px); padding: var(--space-3, 12px) 14px; margin-bottom: 14px; font-size: var(--font-size-md, 13px); line-height: 1.55; }
         .xc-ok { color: var(--success-text); font-size: var(--font-size-md, 13px); }
         .xc-actions { display: flex; gap: 10px; margin-top: 18px; }
-        .btn { display: inline-flex; align-items: center; padding: 10px 22px; border-radius: 6px; font-size: var(--font-size-md, 13px); font-weight: 600; border: none; cursor: pointer; }
+        .btn { display: inline-flex; align-items: center; padding: 10px 22px; border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); font-weight: 600; border: none; cursor: pointer; }
         .btn-primary { background: var(--accent); color: var(--on-accent, #fff); }
         .btn-secondary { background: var(--surface); color: var(--text); border: 1px solid var(--border); }
         .btn:disabled { opacity: .55; cursor: progress; }

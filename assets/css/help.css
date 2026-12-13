@@ -52,10 +52,10 @@
     flex-shrink: 0;
     background: var(--surface, #ffffff);
     border-right: 1px solid var(--border, #ddd);
-    padding: 20px;
+    padding: var(--space-5, 20px);
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-1, 4px);
     overflow-y: auto;
 }
 .help-sidebar h3 {
@@ -64,14 +64,14 @@
     color: var(--text-dim, #888);
     text-transform: uppercase;
     letter-spacing: 0.5px;
-    margin: 0 0 12px;
+    margin: 0 0 var(--space-3, 12px);
 }
 .help-nav-link {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 9px 12px;
-    border-radius: 6px;
+    padding: 9px var(--space-3, 12px);
+    border-radius: var(--radius-md, 6px);
     font-size: var(--font-size-md, 13px);
     line-height: 1.35;
     color: var(--text-muted, #555);
@@ -107,7 +107,7 @@
     text-align: center;
 }
 .help-hero h1,
-.help-hero h2 { margin: 0 0 8px; font-size: 26px; font-weight: 700; color: inherit; }
+.help-hero h2 { margin: 0 0 var(--space-2, 8px); font-size: 26px; font-weight: 700; color: inherit; }
 .help-hero p  { margin: 0 auto; font-size: var(--font-size-xl, 16px); line-height: 1.6; opacity: 0.9; max-width: 780px; }
 
 /* On dark the module accent is lifted to read on dark surfaces, so using it
@@ -135,7 +135,7 @@
     display: flex;
     align-items: flex-start;
     gap: 14px;
-    margin: 0 0 16px calc(var(--help-indent) * -1);  /* back out to full width */
+    margin: 0 0 var(--space-4, 16px) calc(var(--help-indent) * -1);  /* back out to full width */
 }
 .help-section-header h3 {
     margin: 0;
@@ -168,7 +168,7 @@
     font-size: var(--font-size-xl, 16px);
     color: var(--text, #444);
     line-height: 1.65;
-    margin: 0 0 20px;
+    margin: 0 0 var(--space-5, 20px);
 }
 
 /* An aside within a paragraph — the "if it redirects you, go here instead"
@@ -196,7 +196,7 @@
     margin: 0 0 14px;
 }
 .help-section > h4 {
-    margin: 20px 0 8px;
+    margin: var(--space-5, 20px) 0 var(--space-2, 8px);
     font-size: var(--font-size-xl, 16px);
     color: var(--text, #333);
 }
@@ -204,13 +204,13 @@
 .help-note h5 {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin: 0 0 8px;
+    gap: var(--space-2, 8px);
+    margin: 0 0 var(--space-2, 8px);
     font-size: var(--font-size-lg, 14px);
     color: var(--text, #333);
 }
 .help-section > ul,
-.help-section > ol { padding-left: 20px; }
+.help-section > ol { padding-left: var(--space-5, 20px); }
 .help-section > ul li,
 .help-section > ol li { margin-bottom: 6px; }
 .help-section > :last-child { margin-bottom: 0; }
@@ -219,7 +219,7 @@
 
 .help-subsection {
     padding-left: var(--help-indent-2);
-    margin-top: 20px;
+    margin-top: var(--space-5, 20px);
 }
 .help-subsection > h4 {
     margin: 0 0 10px calc(var(--help-indent-2) * -1);
@@ -230,7 +230,7 @@
     font-size: var(--font-size-lg, 14px);
     color: var(--text-muted, #555);
     line-height: 1.7;
-    margin: 0 0 12px;
+    margin: 0 0 var(--space-3, 12px);
 }
 .help-subsection > :last-child { margin-bottom: 0; }
 
@@ -247,8 +247,8 @@
 .help-cards.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 
 .help-card {
-    padding: 16px;
-    border-radius: 10px;
+    padding: var(--space-4, 16px);
+    border-radius: var(--radius-xl, 10px);
     border: 1px solid var(--border, #e0e0e0);
     background: var(--surface, #ffffff);
 }
@@ -265,7 +265,7 @@
     font-size: var(--font-size-lg, 14px);
     font-weight: 600;
     color: var(--text, #333);
-    margin-bottom: 4px;
+    margin-bottom: var(--space-1, 4px);
 }
 .help-card > span { font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); line-height: 1.55; }
 /* ⚠️ Emphasis inside a card BODY is not a card title. The rule above matches
@@ -281,13 +281,13 @@
 
 /* The one sanctioned card variant: icon on the left rather than above. Use it
    when the icon is an emoji standing in for a heading, not decoration. */
-.help-card.row { display: flex; align-items: flex-start; gap: 12px; font-size: var(--font-size-md, 13px); color: var(--text-muted, #555); line-height: 1.55; }
+.help-card.row { display: flex; align-items: flex-start; gap: var(--space-3, 12px); font-size: var(--font-size-md, 13px); color: var(--text-muted, #555); line-height: 1.55; }
 .help-card.row .help-card-icon { margin-bottom: 0; }
 
 .help-card-icon {
     width: 36px;
     height: 36px;
-    border-radius: 8px;
+    border-radius: var(--radius-lg, 8px);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -305,8 +305,8 @@
    what they mean, not for a colour, so they follow the theme. */
 .help-pill {
     display: inline-block;
-    padding: 1px 8px;
-    border-radius: 999px;
+    padding: 1px var(--space-2, 8px);
+    border-radius: var(--radius-pill, 999px);
     font-size: var(--font-size-xs, 11px);
     font-weight: 700;
     letter-spacing: 0.5px;
@@ -344,7 +344,7 @@
     align-items: flex-start;
     gap: 14px;
     padding: 10px 14px;
-    border-radius: 8px;
+    border-radius: var(--radius-lg, 8px);
     background: var(--surface-2, #fafafa);
     font-size: var(--font-size-lg, 14px);
     color: var(--text, #444);
@@ -369,16 +369,16 @@
 .help-list {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-2, 8px);
     margin: 0 0 14px;
     padding: 0;
     list-style: none;
 }
 .help-list > div,
 .help-list > li {
-    padding: 8px 14px;
+    padding: var(--space-2, 8px) 14px;
     background: var(--surface-2, #fafafa);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     font-size: var(--font-size-md, 13px);
     color: var(--text-muted, #555);
     line-height: 1.55;
@@ -391,12 +391,12 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: var(--space-1, 4px);
     margin: 0 0 14px;
 }
 .help-flow-step {
-    padding: 10px 16px;
-    border-radius: 8px;
+    padding: 10px var(--space-4, 16px);
+    border-radius: var(--radius-lg, 8px);
     font-size: var(--font-size-md, 13px);
     font-weight: 600;
     text-align: center;
@@ -413,12 +413,12 @@
 .help-def {
     display: grid;
     grid-template-columns: 160px minmax(0, 1fr);
-    gap: 16px;
+    gap: var(--space-4, 16px);
     align-items: start;
-    padding: 12px 14px;
+    padding: var(--space-3, 12px) 14px;
     margin-bottom: 10px;
     background: var(--surface-2, #fafafa);
-    border-radius: 8px;
+    border-radius: var(--radius-lg, 8px);
     border-left: 3px solid var(--accent);
 }
 .help-def:last-child { margin-bottom: 0; }
@@ -434,7 +434,7 @@
     color: var(--text-muted, #555);
     background: var(--accent-soft);
     padding: 10px 14px;
-    border-radius: 8px;
+    border-radius: var(--radius-lg, 8px);
     border-left: 3px solid var(--accent);
     margin: 0 0 14px;
 }
@@ -469,8 +469,8 @@
 .help-timeline {
     background: var(--surface-2, #fafafa);
     border-left: 3px solid var(--border, #94a3b8);
-    border-radius: 6px;
-    padding: 12px 14px;
+    border-radius: var(--radius-md, 6px);
+    padding: var(--space-3, 12px) 14px;
     margin: 0 0 14px;
     font-size: var(--font-size-md, 13px);
     color: var(--text-muted, #555);
@@ -483,8 +483,8 @@
 .help-diagram {
     font-family: 'Consolas', 'Monaco', monospace;
     background: var(--surface-2, #fafafa);
-    border-radius: 8px;
-    padding: 18px 20px;
+    border-radius: var(--radius-lg, 8px);
+    padding: 18px var(--space-5, 20px);
     margin: 0 0 14px;
     font-size: var(--font-size-md, 13px);
     color: var(--text, #333);
@@ -495,7 +495,7 @@
     display: inline-block;
     background: var(--surface, #ffffff);
     padding: 3px 10px;
-    border-radius: 4px;
+    border-radius: var(--radius-sm, 4px);
     border: 1px solid var(--border, #e0e0e0);
     color: var(--accent);
     font-weight: 600;
@@ -510,8 +510,8 @@
 .help-content pre {
     background: #263238;
     color: #eeffff;
-    border-radius: 8px;
-    padding: 16px 20px;
+    border-radius: var(--radius-lg, 8px);
+    padding: var(--space-4, 16px) var(--space-5, 20px);
     margin: 0 0 14px;
     font-family: 'Consolas', 'Monaco', monospace;
     font-size: var(--font-size-md, 13px);
@@ -538,7 +538,7 @@
 .help-content table th,
 .help-content table td {
     border: 1px solid var(--border, #e5e7eb);
-    padding: 8px 10px;
+    padding: var(--space-2, 8px) 10px;
     text-align: left;
     vertical-align: top;
     color: var(--text-muted, #555);
@@ -576,7 +576,7 @@
 /* ------------------------------------------------------------------ tabs */
 /* One guide per product inside a section (system/help/sso-groups.php): a row of
    buttons, one panel showing. Panels without JavaScript all show, stacked. */
-.help-tabs { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 16px var(--help-indent);
+.help-tabs { display: flex; flex-wrap: wrap; gap: var(--space-1, 4px); margin: 0 0 var(--space-4, 16px) var(--help-indent);
              border-bottom: 1px solid var(--border, #ddd); }
 .help-tabs button { background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px;
                     padding: 10px 14px; font-size: var(--font-size-lg, 14px); cursor: pointer; color: var(--text-muted, #666); }
@@ -588,9 +588,9 @@
 /* ------------------------------------------------------------- checklist */
 /* Tick-as-you-go steps. Ticks are remembered in this browser only. */
 .help-checklist { list-style: none; margin: 0 0 14px; padding: 0; }
-.help-checklist li { margin: 0 0 8px; }
-.help-check { display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px; cursor: pointer;
-              border: 1px solid var(--border, #ddd); border-radius: 8px; background: var(--surface, #fff); }
+.help-checklist li { margin: 0 0 var(--space-2, 8px); }
+.help-check { display: flex; gap: 10px; align-items: flex-start; padding: 10px var(--space-3, 12px); cursor: pointer;
+              border: 1px solid var(--border, #ddd); border-radius: var(--radius-lg, 8px); background: var(--surface, #fff); }
 .help-check:hover { border-color: var(--accent); }
 .help-check input { margin: 3px 0 0; width: 17px; height: 17px; flex: 0 0 auto; accent-color: var(--accent); cursor: pointer; }
 .help-check-body { flex: 1; min-width: 0; line-height: 1.5; }
@@ -598,8 +598,8 @@
 .help-check-body .help-muted { font-size: var(--font-size-md, 13px); }
 .help-check.done { background: var(--accent-soft); }
 .help-check.done .help-check-title { text-decoration: line-through; opacity: 0.7; }
-.help-progress { display: flex; align-items: center; gap: 12px; margin: 0 0 16px var(--help-indent); font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
-.help-progress-bar { flex: 1; max-width: 320px; height: 8px; border-radius: 4px; background: var(--border, #ddd); overflow: hidden; }
+.help-progress { display: flex; align-items: center; gap: var(--space-3, 12px); margin: 0 0 var(--space-4, 16px) var(--help-indent); font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
+.help-progress-bar { flex: 1; max-width: 320px; height: 8px; border-radius: var(--radius-sm, 4px); background: var(--border, #ddd); overflow: hidden; }
 .help-progress-bar span { display: block; height: 100%; width: 0; background: var(--accent); transition: width .2s; }
 .help-ext::after { content: " \2197"; font-size: 0.85em; }
 @media (max-width: 900px) {
@@ -619,12 +619,12 @@
         border-bottom: 1px solid var(--border, #ddd);
         flex-direction: row;
         overflow-x: auto;
-        padding: 12px 16px;
+        padding: var(--space-3, 12px) var(--space-4, 16px);
     }
     .help-sidebar h3 { display: none; }
     .help-nav-link { white-space: nowrap; }
     .help-main { overflow-y: visible; }
-    .help-hero { padding: 28px 16px 24px; }
+    .help-hero { padding: 28px var(--space-4, 16px) var(--space-6, 24px); }
     .help-hero h2 { font-size: var(--font-size-4xl, 24px); }
     .help-section { padding-top: 22px; padding-bottom: 22px; }
     .help-section-header { gap: 6px; }
@@ -633,7 +633,7 @@
     .help-cards,
     .help-cards.cols-3,
     .help-cards.cols-4 { grid-template-columns: minmax(0, 1fr); }
-    .help-def { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+    .help-def { grid-template-columns: minmax(0, 1fr); gap: var(--space-1, 4px); }
     .help-flow { flex-direction: column; align-items: stretch; }
     .help-flow-arrow { text-align: center; transform: rotate(90deg); }
 }

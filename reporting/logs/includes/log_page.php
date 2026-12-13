@@ -82,7 +82,7 @@ $translationNamespaces = ['common', 'reporting'];
             min-width: 0;
             max-width: none;
             margin: 0;
-            padding: 16px 30px 0;   /* bottom padding moves into the pagination row */
+            padding: var(--space-4, 16px) 30px 0;   /* bottom padding moves into the pagination row */
             display: flex;
             flex-direction: column;
             min-height: 0;
@@ -92,7 +92,7 @@ $translationNamespaces = ['common', 'reporting'];
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
             flex-shrink: 0;
         }
 
@@ -113,13 +113,13 @@ $translationNamespaces = ['common', 'reporting'];
         .log-tabs {
             display: flex;
             gap: 10px;
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
             border-bottom: 2px solid var(--border, #ddd);
             flex-shrink: 0;
         }
 
         .log-tab {
-            padding: 12px 24px;
+            padding: var(--space-3, 12px) var(--space-6, 24px);
             background: var(--surface, white);
             border: none;
             cursor: pointer;
@@ -141,7 +141,7 @@ $translationNamespaces = ['common', 'reporting'];
 
         .logs-content {
             background: var(--surface, white);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             box-shadow: 0 2px 8px var(--shadow, rgba(0,0,0,0.1));
             overflow-y: auto;
             flex: 1;
@@ -155,7 +155,7 @@ $translationNamespaces = ['common', 'reporting'];
 
         .logs-table th {
             background: var(--surface-2, #f8f9fa);
-            padding: 12px 15px;
+            padding: var(--space-3, 12px) 15px;
             text-align: left;
             font-weight: 600;
             color: var(--text, #333);
@@ -164,7 +164,7 @@ $translationNamespaces = ['common', 'reporting'];
         }
 
         .logs-table td {
-            padding: 12px 15px;
+            padding: var(--space-3, 12px) 15px;
             border-bottom: 1px solid var(--border-soft, #eee);
             color: var(--text, #444);
             vertical-align: top;
@@ -185,7 +185,7 @@ $translationNamespaces = ['common', 'reporting'];
                       background: var(--info-bg, #e8f0fe); color: var(--info-text, #1e3a8a); }
 
         .log-status {
-            padding: 3px 8px;
+            padding: 3px var(--space-2, 8px);
             border-radius: 3px;
             font-size: var(--font-size-sm, 12px);
             font-weight: 500;
@@ -229,7 +229,7 @@ $translationNamespaces = ['common', 'reporting'];
 
         .attachment-list {
             margin: 5px 0 0 0;
-            padding-left: 20px;
+            padding-left: var(--space-5, 20px);
             font-size: var(--font-size-sm, 12px);
         }
 
@@ -238,13 +238,13 @@ $translationNamespaces = ['common', 'reporting'];
         }
 
         .empty-state {
-            padding: 60px 20px;
+            padding: 60px var(--space-5, 20px);
             text-align: center;
             color: var(--text-dim, #888);
         }
 
         .loading {
-            padding: 60px 20px;
+            padding: 60px var(--space-5, 20px);
             text-align: center;
         }
 
@@ -282,10 +282,10 @@ $translationNamespaces = ['common', 'reporting'];
 
         .pagination button {
             min-width: 100px;      /* match Previous + Next widths */
-            padding: 8px 16px;
+            padding: var(--space-2, 8px) var(--space-4, 16px);
             border: 1px solid var(--border, #ddd);
             background: var(--surface, white);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             cursor: pointer;
             font-size: var(--font-size-lg, 14px);
             text-align: center;
@@ -310,8 +310,8 @@ $translationNamespaces = ['common', 'reporting'];
             background: var(--rep-accent, #ca5010);
             color: white;
             border: none;
-            padding: 8px 16px;
-            border-radius: 4px;
+            padding: var(--space-2, 8px) var(--space-4, 16px);
+            border-radius: var(--radius-sm, 4px);
             cursor: pointer;
             font-size: var(--font-size-lg, 14px);
         }
@@ -344,7 +344,7 @@ $translationNamespaces = ['common', 'reporting'];
 
         .modal-content {
             background: var(--surface, white);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             max-width: 700px;
             width: 90%;
             max-height: 80vh;
@@ -362,7 +362,7 @@ $translationNamespaces = ['common', 'reporting'];
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 15px 20px;
+            padding: 15px var(--space-5, 20px);
             border-bottom: 1px solid var(--border, #ddd);
             background: var(--surface-2, #f8f9fa);
         }
@@ -387,7 +387,7 @@ $translationNamespaces = ['common', 'reporting'];
         }
 
         .modal-body {
-            padding: 20px;
+            padding: var(--space-5, 20px);
             overflow-y: auto;
             max-height: calc(80vh - 60px);
         }
@@ -396,7 +396,7 @@ $translationNamespaces = ['common', 'reporting'];
             background: #1e1e1e;
             color: #d4d4d4;
             padding: 15px;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-family: 'Consolas', 'Monaco', monospace;
             font-size: var(--font-size-md, 13px);
             white-space: pre-wrap;
@@ -420,48 +420,48 @@ $translationNamespaces = ['common', 'reporting'];
         }
 
         /* ---- Background jobs (#182) ------------------------------------- */
-        .jobs-meta { font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); padding: 12px 15px 0; }
-        .jobs-scheduler { margin: 12px 15px 0; padding: 10px 12px; border-radius: 4px; font-size: var(--font-size-md, 13px); background: var(--surface-2, #f0f0f0); color: var(--text, #333); }
+        .jobs-meta { font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); padding: var(--space-3, 12px) 15px 0; }
+        .jobs-scheduler { margin: var(--space-3, 12px) 15px 0; padding: 10px var(--space-3, 12px); border-radius: var(--radius-sm, 4px); font-size: var(--font-size-md, 13px); background: var(--surface-2, #f0f0f0); color: var(--text, #333); }
         .jobs-scheduler a { color: inherit; font-weight: 600; }
         .jobs-scheduler.ok { background: var(--success-bg, #d4edda); color: var(--success-text, #155724); }
         .jobs-scheduler.warn { background: var(--warning-bg, #fff3cd); color: var(--warning-text, #856404); }
-        .jobs-scheduler code { display: block; margin-top: 6px; font-size: var(--font-size-sm, 12px); background: var(--surface, #fff); color: var(--text, #333); padding: 4px 8px; border-radius: 3px; overflow-x: auto; white-space: nowrap; user-select: all; }
-        .jobs-section-title { font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #333); padding: 16px 15px 8px; margin: 0; }
+        .jobs-scheduler code { display: block; margin-top: 6px; font-size: var(--font-size-sm, 12px); background: var(--surface, #fff); color: var(--text, #333); padding: var(--space-1, 4px) var(--space-2, 8px); border-radius: 3px; overflow-x: auto; white-space: nowrap; user-select: all; }
+        .jobs-section-title { font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #333); padding: var(--space-4, 16px) 15px var(--space-2, 8px); margin: 0; }
         .jobs-table td { vertical-align: top; }
         .jobs-table tbody tr { cursor: default; }
         .jobs-table tbody tr.job-row-clickable { cursor: pointer; }
         .job-name { font-weight: 600; }
         .job-affects { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin-top: 2px; }
-        .job-pill { padding: 3px 8px; border-radius: 3px; font-size: var(--font-size-sm, 12px); font-weight: 500; white-space: nowrap; display: inline-block; }
+        .job-pill { padding: 3px var(--space-2, 8px); border-radius: 3px; font-size: var(--font-size-sm, 12px); font-weight: 500; white-space: nowrap; display: inline-block; }
         .job-pill.healthy, .job-pill.ok { background: var(--success-bg, #d4edda); color: var(--success-text, #155724); }
         .job-pill.failing, .job-pill.stuck, .job-pill.failed, .job-pill.unknown { background: var(--danger-bg, #f8d7da); color: var(--danger-text, #721c24); }
         .job-pill.overdue, .job-pill.never_seen, .job-pill.partial { background: var(--warning-bg, #fff3cd); color: var(--warning-text, #856404); }
         .job-pill.not_needed, .job-pill.not_used, .job-pill.skipped, .job-pill.running { background: var(--surface-2, #f0f0f0); color: var(--text-muted, #666); }
-        .job-problem { font-size: var(--font-size-sm, 12px); margin-top: 4px; color: var(--text, #444); }
+        .job-problem { font-size: var(--font-size-sm, 12px); margin-top: var(--space-1, 4px); color: var(--text, #444); }
         .job-problem code { font-size: var(--font-size-xs, 11px); background: var(--surface-2, #f0f0f0); padding: 1px 5px; border-radius: 3px; }
         .job-item { white-space: nowrap; }
-        .job-details-title { margin: 16px 0 6px; font-size: var(--font-size-md, 14px); }
-        .job-sources { margin: 4px 0 0; padding-left: 18px; font-size: var(--font-size-sm, 12px); }
+        .job-details-title { margin: var(--space-4, 16px) 0 6px; font-size: var(--font-size-md, 14px); }
+        .job-sources { margin: var(--space-1, 4px) 0 0; padding-left: 18px; font-size: var(--font-size-sm, 12px); }
         .job-sub { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); }
-        .jobs-filters { display: flex; flex-wrap: wrap; gap: 8px; padding: 0 15px 10px; }
-        .jobs-filters select { padding: 6px 8px; border: 1px solid var(--border, #ddd); border-radius: 4px; background: var(--surface, #fff); color: var(--text, #333); font-size: var(--font-size-md, 13px); }
+        .jobs-filters { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); padding: 0 15px 10px; }
+        .jobs-filters select { padding: 6px var(--space-2, 8px); border: 1px solid var(--border, #ddd); border-radius: var(--radius-sm, 4px); background: var(--surface, #fff); color: var(--text, #333); font-size: var(--font-size-md, 13px); }
         /* Row actions: the shared .table-action-btn icons (inbox.css), side by side - the UI style guide's rule for actions in a table row. */
         .job-actions { white-space: nowrap; }
-        .job-log-fieldset{border:1px solid var(--border,#e0e0e0);border-radius:8px;padding:8px 12px 10px;margin-top:14px}
-        .job-log-fieldset legend{font-weight:600;padding:0 4px}
-        .job-log-ticks{display:flex;flex-wrap:wrap;gap:6px 16px;margin:6px 0 0 24px}
+        .job-log-fieldset{border:1px solid var(--border,#e0e0e0);border-radius:var(--radius-lg, 8px);padding:var(--space-2, 8px) var(--space-3, 12px) 10px;margin-top:14px}
+        .job-log-fieldset legend{font-weight:600;padding:0 var(--space-1, 4px)}
+        .job-log-ticks{display:flex;flex-wrap:wrap;gap:6px var(--space-4, 16px);margin:6px 0 0 var(--space-6, 24px)}
         .job-log-ticks .hint{flex-basis:100%}
-        .job-detail dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0 0 12px; font-size: var(--font-size-md, 13px); }
+        .job-detail dl { display: grid; grid-template-columns: max-content 1fr; gap: 6px 14px; margin: 0 0 var(--space-3, 12px); font-size: var(--font-size-md, 13px); }
         .job-detail dt { color: var(--text-muted, #666); }
         .job-detail dd { margin: 0; }
-        .job-form label { display: block; font-size: var(--font-size-md, 13px); margin: 10px 0 4px; color: var(--text, #333); }
-        .job-form input[type=number] { width: 120px; padding: 6px 8px; border: 1px solid var(--border, #ddd); border-radius: 4px; background: var(--surface, #fff); color: var(--text, #333); }
-        .job-form .hint { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin-top: 4px; }
-        .job-form label.job-mode { margin: 12px 0 4px; font-weight: 500; }
-        .job-form .job-mode-detail { margin-left: 24px; }
-        .job-form input[type=time] , .job-form .di-type-time { padding: 6px 8px; border: 1px solid var(--border, #ddd); border-radius: 4px; background: var(--surface, #fff); color: var(--text, #333); }
+        .job-form label { display: block; font-size: var(--font-size-md, 13px); margin: 10px 0 var(--space-1, 4px); color: var(--text, #333); }
+        .job-form input[type=number] { width: 120px; padding: 6px var(--space-2, 8px); border: 1px solid var(--border, #ddd); border-radius: var(--radius-sm, 4px); background: var(--surface, #fff); color: var(--text, #333); }
+        .job-form .hint { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin-top: var(--space-1, 4px); }
+        .job-form label.job-mode { margin: var(--space-3, 12px) 0 var(--space-1, 4px); font-weight: 500; }
+        .job-form .job-mode-detail { margin-left: var(--space-6, 24px); }
+        .job-form input[type=time] , .job-form .di-type-time { padding: 6px var(--space-2, 8px); border: 1px solid var(--border, #ddd); border-radius: var(--radius-sm, 4px); background: var(--surface, #fff); color: var(--text, #333); }
         .job-form .job-mode-footnote { margin-top: 14px; }
-        .modal-footer { display: flex; justify-content: flex-end; gap: 8px; padding: 12px 20px; border-top: 1px solid var(--border, #ddd); }
+        .modal-footer { display: flex; justify-content: flex-end; gap: var(--space-2, 8px); padding: var(--space-3, 12px) var(--space-5, 20px); border-top: 1px solid var(--border, #ddd); }
     </style>
     <!-- Mobile layer LAST, after this page's own <style> block, or a rule at
          equal specificity loses on document order (Techniques §9). -->

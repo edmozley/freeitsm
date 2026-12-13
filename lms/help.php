@@ -184,7 +184,7 @@ $translationNamespaces = ['common', 'lms'];
                     <p style="margin-top: 18px;"><?php echo t('lms.help.authoring_quiz'); ?></p>
                     <p><?php echo t('lms.help.authoring_passmark'); ?></p>
 
-                    <div class="help-cards" style="margin-top: 16px;">
+                    <div class="help-cards" style="margin-top: var(--space-4, 16px);">
                         <div class="help-card">
                             <h4><?php echo htmlspecialchars(t('lms.help.authoring_ai1_title')); ?></h4>
                             <p><?php echo t('lms.help.authoring_ai1_body'); ?></p>

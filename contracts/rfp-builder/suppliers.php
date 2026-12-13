@@ -39,21 +39,21 @@ $translationNamespaces = ['common', 'contracts'];
         body { --accent: var(--con-accent, #f59e0b); }
         .page-wrap { padding: 30px 40px; background: var(--app-bg, #f5f5f5); height: calc(100vh - 48px); overflow-y: auto; box-sizing: border-box; }
 
-        .breadcrumb { font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); margin-bottom: 8px; }
+        .breadcrumb { font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); margin-bottom: var(--space-2, 8px); }
         .breadcrumb a { color: var(--text-muted, #666); text-decoration: none; }
         .breadcrumb a:hover { color: var(--con-accent, #f59e0b); }
         .breadcrumb span.sep { margin: 0 6px; color: var(--text-faint, #ccc); }
 
         .page-header {
             display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
         }
         .page-header h1 { margin: 0; font-size: var(--font-size-4xl, 24px); font-weight: 700; color: var(--text, #222); }
-        .page-actions { display: flex; gap: 8px; }
+        .page-actions { display: flex; gap: var(--space-2, 8px); }
 
         .btn {
-            padding: 8px 16px; font-size: var(--font-size-lg, 14px); font-weight: 500;
-            border-radius: 6px; cursor: pointer; border: 1px solid transparent;
+            padding: var(--space-2, 8px) var(--space-4, 16px); font-size: var(--font-size-lg, 14px); font-weight: 500;
+            border-radius: var(--radius-md, 6px); cursor: pointer; border: 1px solid transparent;
             text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
             transition: all 0.15s; font-family: inherit;
         }
@@ -66,13 +66,13 @@ $translationNamespaces = ['common', 'contracts'];
         .btn-danger:hover { background: #fef2f2; }
 
         .empty-card {
-            background: var(--surface, white); border-radius: 10px; padding: 40px 24px;
+            background: var(--surface, white); border-radius: var(--radius-xl, 10px); padding: 40px var(--space-6, 24px);
             text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
         }
         .empty-card p { color: var(--text-muted, #666); margin: 6px 0; }
 
         .supplier-list {
-            background: var(--surface, white); border-radius: 10px; overflow: hidden;
+            background: var(--surface, white); border-radius: var(--radius-xl, 10px); overflow: hidden;
             box-shadow: 0 2px 8px rgba(0,0,0,0.06);
         }
         .supplier-row {
@@ -89,11 +89,11 @@ $translationNamespaces = ['common', 'contracts'];
             display: inline-block; padding: 1px 7px; border-radius: 9px;
             font-size: var(--font-size-xs, 11px); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px;
             background: #eef0f2; color: #555;
-            margin-left: 8px;
+            margin-left: var(--space-2, 8px);
         }
         .supplier-name .status-pill.prospective { background: #fef3c7; color: #92400e; }
         .supplier-name .invited-at {
-            font-size: var(--font-size-xs, 11px); color: var(--text-faint, #aaa); margin-top: 4px;
+            font-size: var(--font-size-xs, 11px); color: var(--text-faint, #aaa); margin-top: var(--space-1, 4px);
         }
 
         .supplier-field label {
@@ -109,7 +109,7 @@ $translationNamespaces = ['common', 'contracts'];
         }
         .supplier-field textarea { resize: vertical; min-height: 38px; }
         .supplier-field .save-status {
-            font-size: var(--font-size-xs, 11px); color: var(--text-dim, #888); margin-top: 4px; min-height: 14px;
+            font-size: var(--font-size-xs, 11px); color: var(--text-dim, #888); margin-top: var(--space-1, 4px); min-height: 14px;
         }
         .supplier-field .save-status.saving { color: #b45309; }
         .supplier-field .save-status.saved  { color: #047857; }
@@ -139,8 +139,8 @@ $translationNamespaces = ['common', 'contracts'];
         }
         .modal-body { padding: 18px 22px; overflow-y: auto; flex: 1; }
         .modal-footer {
-            padding: 12px 22px; border-top: 1px solid var(--border-soft, #eee);
-            display: flex; justify-content: flex-end; gap: 8px;
+            padding: var(--space-3, 12px) 22px; border-top: 1px solid var(--border-soft, #eee);
+            display: flex; justify-content: flex-end; gap: var(--space-2, 8px);
         }
 
         .modal-tabs { display: flex; gap: 0; border-bottom: 1px solid var(--border-soft, #eee); }
@@ -163,13 +163,13 @@ $translationNamespaces = ['common', 'contracts'];
         .form-row input[type="date"], .form-row .di-type-date,
         .form-row select,
         .form-row textarea {
-            padding: 8px 10px; font-size: var(--font-size-lg, 14px); font-family: inherit;
-            border: 1px solid var(--border, #d1d5db); border-radius: 6px;
+            padding: var(--space-2, 8px) 10px; font-size: var(--font-size-lg, 14px); font-family: inherit;
+            border: 1px solid var(--border, #d1d5db); border-radius: var(--radius-md, 6px);
             color: var(--text, #222); background: var(--surface, white);
         }
         .form-row textarea { resize: vertical; min-height: 60px; line-height: 1.5; }
         .form-row-grid {
-            display: grid; grid-template-columns: 1fr 1fr; gap: 12px;
+            display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3, 12px);
         }
 
         .loading, .error-state { text-align: center; padding: 40px; color: var(--text-dim, #999); }
@@ -263,7 +263,7 @@ $translationNamespaces = ['common', 'contracts'];
                         <label for="newNotes"><?php echo htmlspecialchars(t('contracts.rfp.suppliers.rfp_notes_optional')); ?></label>
                         <textarea id="newNotes" rows="2"></textarea>
                     </div>
-                    <div class="help" style="background:var(--con-accent-soft, #fef3c7);border:1px solid #fde68a;border-radius:6px;padding:8px 12px;color:var(--con-accent-hover, #92400e);font-size:var(--font-size-sm, 12px);">
+                    <div class="help" style="background:var(--con-accent-soft, #fef3c7);border:1px solid #fde68a;border-radius:var(--radius-md, 6px);padding:var(--space-2, 8px) var(--space-3, 12px);color:var(--con-accent-hover, #92400e);font-size:var(--font-size-sm, 12px);">
                         <?php echo htmlspecialchars(t('contracts.rfp.suppliers.prospective_help')); ?>
                     </div>
                 </div>

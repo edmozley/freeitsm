@@ -60,7 +60,7 @@ require_once $path_prefix . 'includes/waffle-menu.php';
          so the eye lands on it. Every System page includes this header, so the
          ids added to their headings work without each page doing anything. */ ?>
 <style>
-    .system-setting-flash { animation: systemSettingFlash 2.4s ease-out; border-radius: 10px; }
+    .system-setting-flash { animation: systemSettingFlash 2.4s ease-out; border-radius: var(--radius-xl, 10px); }
     @keyframes systemSettingFlash {
         0%, 35% { box-shadow: 0 0 0 3px var(--sys-accent, #546e7a); }
         100%    { box-shadow: 0 0 0 3px transparent; }

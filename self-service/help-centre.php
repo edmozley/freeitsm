@@ -28,7 +28,7 @@ $pageData = ['articleId' => (int)($_GET['id'] ?? $_GET['article'] ?? 0)];
 
 // Page-specific styling only — shared chrome lives in self-service.css.
 $pageStyles = <<<'CSS'
-.hc-header { margin-bottom: 20px; }
+.hc-header { margin-bottom: var(--space-5, 20px); }
         .hc-header h1 {
             font-size: var(--font-size-4xl, 24px);
             font-weight: 600;
@@ -42,23 +42,23 @@ $pageStyles = <<<'CSS'
         }
         .hc-search {
             width: 100%;
-            padding: 12px 14px;
+            padding: var(--space-3, 12px) 14px;
             border: 1px solid var(--border, #e5e7eb);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             background: var(--surface, #fff);
             color: var(--text, #333);
             font-family: inherit;
             font-size: var(--font-size-xl, 16px);
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
         }
         .hc-search:focus { outline: none; border-color: var(--ss-accent, #0078d4); }
 
-        .hc-list { display: grid; gap: 12px; }
+        .hc-list { display: grid; gap: var(--space-3, 12px); }
         .hc-card {
             background: var(--surface, #fff);
             border: 1px solid var(--border, #e5e7eb);
-            border-radius: 8px;
-            padding: 16px 20px;
+            border-radius: var(--radius-lg, 8px);
+            padding: var(--space-4, 16px) var(--space-5, 20px);
             cursor: pointer;
             text-align: left;
             width: 100%;
@@ -79,36 +79,36 @@ $pageStyles = <<<'CSS'
         .hc-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
         .hc-tag {
             font-size: var(--font-size-xs, 11px);
-            padding: 2px 8px;
-            border-radius: 10px;
+            padding: 2px var(--space-2, 8px);
+            border-radius: var(--radius-xl, 10px);
             background: var(--surface-hover, #f3f4f6);
             color: var(--text-muted, #666);
         }
         /* "3 documents" on an article in the list (GH #177). */
         .hc-doc-count {
-            display: inline-flex; align-items: center; gap: 4px;
+            display: inline-flex; align-items: center; gap: var(--space-1, 4px);
             font-size: var(--font-size-sm, 12px); color: var(--ss-accent, #0078d4); margin-top: 10px;
         }
         .hc-doc-count svg { width: 13px; height: 13px; flex-shrink: 0; }
-        .hc-tree-item .hc-doc-count, .hc-td-title .hc-doc-count { margin: 0 0 0 8px; vertical-align: middle; }
+        .hc-tree-item .hc-doc-count, .hc-td-title .hc-doc-count { margin: 0 0 0 var(--space-2, 8px); vertical-align: middle; }
 
         /* Article view */
         .hc-article {
             background: var(--surface, #fff);
             border: 1px solid var(--border, #e5e7eb);
-            border-radius: 8px;
-            padding: 28px 32px;
+            border-radius: var(--radius-lg, 8px);
+            padding: 28px var(--space-8, 32px);
         }
         .hc-article h1 {
             font-size: var(--font-size-4xl, 24px);
             font-weight: 600;
             color: var(--text, #333);
-            margin: 0 0 8px 0;
+            margin: 0 0 var(--space-2, 8px) 0;
         }
         .hc-article-meta {
             font-size: var(--font-size-sm, 12px);
             color: var(--text-muted, #999);
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
         }
         .hc-body {
             font-size: var(--font-size-lg, 14px);
@@ -121,17 +121,17 @@ $pageStyles = <<<'CSS'
            out past the text. The same values the analyst reader uses
            (assets/css/knowledge.css, .article-content-body), so an article
            reads the same to a customer as to the team that wrote it. */
-        .hc-body h1, .hc-body h2, .hc-body h3, .hc-body h4 { margin: 24px 0 12px; line-height: 1.35; }
-        .hc-body p { margin-bottom: 16px; }
-        .hc-body ul, .hc-body ol { margin-bottom: 16px; padding-left: 24px; }
-        .hc-body li { margin-bottom: 4px; }
-        .hc-body li > ul, .hc-body li > ol { margin: 4px 0 0; }
-        .hc-body blockquote { margin: 0 0 16px; padding: 4px 0 4px 14px; border-left: 3px solid var(--border, #e5e7eb); color: var(--text-muted, #666); }
-        .hc-body table { margin-bottom: 16px; border-collapse: collapse; }
+        .hc-body h1, .hc-body h2, .hc-body h3, .hc-body h4 { margin: var(--space-6, 24px) 0 var(--space-3, 12px); line-height: 1.35; }
+        .hc-body p { margin-bottom: var(--space-4, 16px); }
+        .hc-body ul, .hc-body ol { margin-bottom: var(--space-4, 16px); padding-left: var(--space-6, 24px); }
+        .hc-body li { margin-bottom: var(--space-1, 4px); }
+        .hc-body li > ul, .hc-body li > ol { margin: var(--space-1, 4px) 0 0; }
+        .hc-body blockquote { margin: 0 0 var(--space-4, 16px); padding: var(--space-1, 4px) 0 var(--space-1, 4px) 14px; border-left: 3px solid var(--border, #e5e7eb); color: var(--text-muted, #666); }
+        .hc-body table { margin-bottom: var(--space-4, 16px); border-collapse: collapse; }
         .hc-body th, .hc-body td { border: 1px solid var(--border, #e5e7eb); padding: 6px 10px; text-align: left; vertical-align: top; }
         .hc-body code { background: var(--surface-hover, #f3f4f6); padding: 1px 5px; border-radius: 3px; font-size: var(--font-size-md, 13px); }
         .hc-body pre code { background: none; padding: 0; }
-        .hc-body pre { margin-bottom: 16px; }
+        .hc-body pre { margin-bottom: var(--space-4, 16px); }
         .hc-body > :first-child { margin-top: 0; }
         .hc-body > :last-child { margin-bottom: 0; }
         .hc-body img { max-width: 100%; height: auto; }
@@ -139,8 +139,8 @@ $pageStyles = <<<'CSS'
         .hc-body pre {
             overflow-x: auto;
             background: var(--surface-hover, #f3f4f6);
-            padding: 12px;
-            border-radius: 6px;
+            padding: var(--space-3, 12px);
+            border-radius: var(--radius-md, 6px);
         }
         .hc-body a { color: var(--ss-accent, #0078d4); }
         /* A real button, not a text link: on an article it is the way back, and
@@ -148,17 +148,17 @@ $pageStyles = <<<'CSS'
         .hc-back {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-2, 8px);
             color: var(--ss-accent, #0078d4);
             text-decoration: none;
             font-size: var(--font-size-lg, 14px);
             font-weight: 600;
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
             background: var(--surface, #fff);
             border: 1px solid var(--ss-accent, #0078d4);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             cursor: pointer;
-            padding: 9px 16px 9px 12px;
+            padding: 9px var(--space-4, 16px) 9px var(--space-3, 12px);
             font-family: inherit;
             line-height: 1;
         }
@@ -166,25 +166,25 @@ $pageStyles = <<<'CSS'
         .hc-back:hover { background: var(--ss-accent, #0078d4); color: var(--ss-on-accent, #fff); }
 
         /* ── GH #468: Was this helpful? ──────────────────────────────────── */
-        .hc-feedback { margin-top: 28px; padding-top: 16px; border-top: 1px solid var(--border, #e5e7eb); }
-        .hc-fb-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
-        .hc-fb-btn { padding: 5px 16px; border: 1px solid var(--border, #d1d5db); border-radius: 999px; background: var(--surface, #fff); color: var(--text, #333); cursor: pointer; font-size: var(--font-size-md, 13px); }
+        .hc-feedback { margin-top: 28px; padding-top: var(--space-4, 16px); border-top: 1px solid var(--border, #e5e7eb); }
+        .hc-fb-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, 8px) 10px; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
+        .hc-fb-btn { padding: 5px var(--space-4, 16px); border: 1px solid var(--border, #d1d5db); border-radius: var(--radius-pill, 999px); background: var(--surface, #fff); color: var(--text, #333); cursor: pointer; font-size: var(--font-size-md, 13px); }
         .hc-fb-btn.on { background: var(--accent, #2563eb); border-color: var(--accent, #2563eb); color: var(--on-accent, #fff); }
         .hc-fb-thanks { color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); }
         .hc-fb-form[hidden] { display: none; }   /* TRAP: display:flex below would beat the hidden attribute */
-        .hc-fb-form { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; }
-        .hc-fb-form textarea { flex: 1; padding: 8px 10px; border: 1px solid var(--border, #d1d5db); border-radius: 6px; font: inherit; font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); }
-        .hc-fb-send { padding: 7px 16px; border: none; border-radius: 6px; background: var(--accent, #2563eb); color: var(--on-accent, #fff); cursor: pointer; font-size: var(--font-size-md, 13px); }
+        .hc-fb-form { display: flex; gap: var(--space-2, 8px); align-items: flex-start; margin-top: 10px; }
+        .hc-fb-form textarea { flex: 1; padding: var(--space-2, 8px) 10px; border: 1px solid var(--border, #d1d5db); border-radius: var(--radius-md, 6px); font: inherit; font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); }
+        .hc-fb-send { padding: 7px var(--space-4, 16px); border: none; border-radius: var(--radius-md, 6px); background: var(--accent, #2563eb); color: var(--on-accent, #fff); cursor: pointer; font-size: var(--font-size-md, 13px); }
 
         /* ── documents attached to the article (GH #177) ──────────────── */
-        .hc-docs { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--border, #e5e7eb); }
+        .hc-docs { margin-top: var(--space-6, 24px); padding-top: var(--space-4, 16px); border-top: 1px solid var(--border, #e5e7eb); }
         .hc-docs h2 { font-size: var(--font-size-lg, 14px); font-weight: 600; color: var(--text, #333); margin: 0 0 10px; }
         /* Tiles: a type icon, the name, then type and size. The whole tile is the
            download. Fills the width, so a phone gets one or two per row. */
         .hc-doc-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
         .hc-doc {
-            display: flex; gap: 12px; align-items: flex-start; padding: 12px;
-            border: 1px solid var(--border, #e5e7eb); border-radius: 8px;
+            display: flex; gap: var(--space-3, 12px); align-items: flex-start; padding: var(--space-3, 12px);
+            border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-lg, 8px);
             background: var(--surface, #fff); color: var(--text, #333); text-decoration: none; min-width: 0;
         }
         .hc-doc:hover { border-color: var(--ss-accent, #0078d4); }
@@ -192,7 +192,7 @@ $pageStyles = <<<'CSS'
            the type's (one per KIND of file, set inline) and mid-tone on purpose,
            so white lettering reads on it in both light and dark themes. */
         .hc-doc-icon {
-            flex: 0 0 auto; width: 38px; height: 46px; border-radius: 4px; position: relative;
+            flex: 0 0 auto; width: 38px; height: 46px; border-radius: var(--radius-sm, 4px); position: relative;
             background: var(--doc-c, #64748b); color: #fff;
             display: flex; align-items: flex-end; justify-content: center; padding-bottom: 7px;
             font-size: var(--font-size-xs, 11px); font-weight: 700; letter-spacing: .3px;
@@ -208,18 +208,18 @@ $pageStyles = <<<'CSS'
             font-size: var(--font-size-lg, 14px); font-weight: 500; line-height: 1.35; overflow-wrap: anywhere;
             display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
         }
-        .hc-doc-meta { display: block; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin-top: 4px; }
-        .hc-doc-desc { display: block; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin-top: 4px; line-height: 1.4; }
+        .hc-doc-meta { display: block; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin-top: var(--space-1, 4px); }
+        .hc-doc-desc { display: block; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin-top: var(--space-1, 4px); line-height: 1.4; }
 
         /* ── Layout toggle ─────────────────────────────────────────── */
         /* stretch, not center: the layout buttons take the search box's height,
            so the toolbar reads as one row rather than a tall box and small pills. */
-        .hc-toolbar { display: flex; gap: 12px; align-items: stretch; flex-wrap: wrap; margin-bottom: 20px; }
+        .hc-toolbar { display: flex; gap: var(--space-3, 12px); align-items: stretch; flex-wrap: wrap; margin-bottom: var(--space-5, 20px); }
         .hc-toolbar .hc-search { margin-bottom: 0; flex: 1 1 260px; }
-        .hc-layouts { display: flex; gap: 4px; flex-shrink: 0; }
+        .hc-layouts { display: flex; gap: var(--space-1, 4px); flex-shrink: 0; }
         .hc-layout-btn {
             background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb);
-            color: var(--text-muted, #666); border-radius: 8px; padding: 8px 14px; min-height: 38px;
+            color: var(--text-muted, #666); border-radius: var(--radius-lg, 8px); padding: var(--space-2, 8px) 14px; min-height: 38px;
             display: inline-flex; align-items: center;
             cursor: pointer; font: inherit; font-size: var(--font-size-lg, 14px); line-height: 1;
         }
@@ -230,7 +230,7 @@ $pageStyles = <<<'CSS'
         }
 
         /* ── cards: a grid, for scanning many titles at once ─────────── */
-        .hc-list.hc-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+        .hc-list.hc-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-3, 12px); }
         /* A card is a <button>, and a button centres its content vertically - so
            in a row of different-length previews every title started at a
            different height. Lay each card out from the top instead, and let the
@@ -240,25 +240,25 @@ $pageStyles = <<<'CSS'
         .hc-list.hc-cards .hc-card-preview { flex: 1 1 auto; }
 
         /* ── list: full-width rows with a preview (what this page had) ── */
-        .hc-list.hc-rows { display: grid; gap: 12px; }
+        .hc-list.hc-rows { display: grid; gap: var(--space-3, 12px); }
 
         /* ── tree: folders with their articles inside ─────────────────── */
         .hc-tree-folder { margin-bottom: 18px; }
         .hc-tree-name {
             font-size: var(--font-size-sm, 12px); font-weight: 600; text-transform: uppercase; letter-spacing: .5px;
             color: var(--text-muted, #666); padding: 0 0 6px 2px;
-            border-bottom: 1px solid var(--border-soft, #eee); margin-bottom: 8px;
+            border-bottom: 1px solid var(--border-soft, #eee); margin-bottom: var(--space-2, 8px);
         }
         .hc-tree-items { display: grid; gap: 6px; padding-left: 2px; }
         .hc-tree-item {
             background: none; border: none; text-align: left; cursor: pointer; font: inherit;
-            padding: 7px 10px; border-radius: 6px; color: var(--text, #333); font-size: var(--font-size-lg, 14px);
+            padding: 7px 10px; border-radius: var(--radius-md, 6px); color: var(--text, #333); font-size: var(--font-size-lg, 14px);
         }
         .hc-tree-item:hover { background: var(--surface-hover, #f3f4f6); color: var(--ss-accent, #0078d4); }
 
         /* ── table: the most titles per screen, for a big library ─────── */
         .hc-table { width: 100%; border-collapse: collapse; background: var(--surface, #fff);
-                    border: 1px solid var(--border, #e5e7eb); border-radius: 8px; overflow: hidden; }
+                    border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-lg, 8px); overflow: hidden; }
         .hc-table th {
             /* Follows the administrator's table header colour when one is set. */
             background: var(--ss-table-header-bg, var(--surface-hover, #f9fafb));
@@ -274,8 +274,8 @@ $pageStyles = <<<'CSS'
         .hc-empty {
             background: var(--surface, #fff);
             border: 1px solid var(--border, #e5e7eb);
-            border-radius: 8px;
-            padding: 40px 24px;
+            border-radius: var(--radius-lg, 8px);
+            padding: 40px var(--space-6, 24px);
             text-align: center;
         }
         .hc-empty-title {
@@ -546,7 +546,7 @@ let hcSearchTimer = null;
                     +   '<div class="hc-article-meta">'
                     +     escapeHtml(window.t('self-service.help_centre.updated', { date: formatDate(a.modified_datetime) }))
                     +   '</div>'
-                    +   (tags ? '<div class="hc-tags" style="margin-bottom:16px">' + tags + '</div>' : '')
+                    +   (tags ? '<div class="hc-tags" style="margin-bottom:var(--space-4, 16px)">' + tags + '</div>' : '')
                     +   '<div class="hc-body">' + safeArticleHtml(a.body) + '</div>'
                     +   documentsHtml(a.documents || [])
                     +   '<div class="hc-feedback" id="hcFeedback"></div>'   // GH #468

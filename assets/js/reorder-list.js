@@ -44,16 +44,16 @@
         const st = document.createElement('style');
         st.id = 'reorderListStyles';
         st.textContent = [
-            '.rl-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px;max-width:520px}',
-            '.rl-item{display:flex;align-items:center;gap:10px;padding:6px 8px;border:1px solid var(--border,#ddd);border-radius:6px;background:var(--surface,#fff);color:var(--text,#333)}',
+            '.rl-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:var(--space-1, 4px);max-width:520px}',
+            '.rl-item{display:flex;align-items:center;gap:10px;padding:6px var(--space-2, 8px);border:1px solid var(--border,#ddd);border-radius:var(--radius-md, 6px);background:var(--surface,#fff);color:var(--text,#333)}',
             '.rl-item:focus{outline:2px solid var(--accent,#546e7a);outline-offset:1px}',
             '.rl-item.rl-dragging{opacity:.45}',
             '.rl-item.rl-over-top{box-shadow:0 -3px 0 var(--accent,#546e7a)}',
             '.rl-item.rl-over-bottom{box-shadow:0 3px 0 var(--accent,#546e7a)}',
             '.rl-item.rl-moved{background:var(--surface-2,#f7f8fa)}',
-            '.rl-grip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--text-dim,#888);padding:4px 2px;line-height:1;font-size:var(--font-size-xl, 16px);letter-spacing:-3px}',
+            '.rl-grip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;color:var(--text-dim,#888);padding:var(--space-1, 4px) 2px;line-height:1;font-size:var(--font-size-xl, 16px);letter-spacing:-3px}',
             '.rl-pos{min-width:22px;text-align:right;font-size:var(--font-size-sm, 12px);color:var(--text-dim,#888);font-variant-numeric:tabular-nums}',
-            '.rl-item .rl-icon{display:inline-flex;width:26px;height:26px;border-radius:6px;align-items:center;justify-content:center;flex-shrink:0;transform:none}',
+            '.rl-item .rl-icon{display:inline-flex;width:26px;height:26px;border-radius:var(--radius-md, 6px);align-items:center;justify-content:center;flex-shrink:0;transform:none}',
             '.rl-item .rl-icon svg{width:16px;height:16px}',
             '.rl-label{flex:1;min-width:0;font-size:var(--font-size-lg, 14px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}',
             '.rl-note{font-size:var(--font-size-sm, 12px);color:var(--text-dim,#888)}',
@@ -63,7 +63,7 @@
             '.rl-btn:disabled{opacity:.35;cursor:default}',
             '.rl-live{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}',
             // Phones: bigger tap targets for the buttons and the grip.
-            '@media (max-width:768px){.rl-btn{width:40px;height:40px}.rl-grip{padding:8px 4px}.rl-item{gap:8px}}',
+            '@media (max-width:768px){.rl-btn{width:40px;height:40px}.rl-grip{padding:var(--space-2, 8px) var(--space-1, 4px)}.rl-item{gap:var(--space-2, 8px)}}',
         ].join('\n');
         document.head.appendChild(st);
     }

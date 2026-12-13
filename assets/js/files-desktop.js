@@ -343,7 +343,7 @@
             var v = function (n, d) { return (cs.getPropertyValue(n) || '').trim() || d; };
             w.body.querySelector('iframe').srcdoc = '<!DOCTYPE html><html><head><meta charset="utf-8"><base target="_blank">' +
                 '<style>body{margin:0;padding:18px 22px;font:14px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif;background:' + v('--surface', '#fff') + ';color:' + v('--text', '#333') + '}' +
-                'img{max-width:100%;height:auto}table{border-collapse:collapse}td,th{border:1px solid ' + v('--border-soft', '#eee') + ';padding:4px 8px}' +
+                'img{max-width:100%;height:auto}table{border-collapse:collapse}td,th{border:1px solid ' + v('--border-soft', '#eee') + ';padding:var(--space-1, 4px) var(--space-2, 8px)}' +
                 'pre,code{white-space:pre-wrap}a{color:' + v('--fil-accent', '#1e3a8a') + '}</style></head><body>' + (a.body || '') + '</body></html>';
         }).catch(function (e) { w.close(); fail(e); });
     }

@@ -69,7 +69,7 @@ html[data-theme-mode="dark"] .ew-app {
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 8px 10px;
+    padding: var(--space-2, 8px) 10px;
     background: var(--surface);
     border-bottom: 1px solid var(--border);
     flex-shrink: 0;
@@ -82,7 +82,7 @@ html[data-theme-mode="dark"] .ew-app {
     width: 32px;
     height: 32px;
     border: none;
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     background: transparent;
     color: var(--text-muted);
     cursor: pointer;
@@ -97,9 +97,9 @@ html[data-theme-mode="dark"] .ew-app {
     min-width: 120px;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2, 8px);
     height: 32px;
-    padding: 0 12px;
+    padding: 0 var(--space-3, 12px);
     border: 1px solid var(--border);
     border-radius: 16px;
     background: var(--surface-2);
@@ -117,8 +117,8 @@ html[data-theme-mode="dark"] .ew-app {
 }
 
 .ew-rescan {
-    display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px; flex-shrink: 0;
-    border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); color: var(--text-muted);
+    display: inline-flex; align-items: center; gap: 6px; height: 32px; padding: 0 var(--space-3, 12px); flex-shrink: 0;
+    border: 1px solid var(--border); border-radius: var(--radius-md, 6px); background: var(--surface-2); color: var(--text-muted);
     font-size: var(--font-size-md, 13px); cursor: pointer; white-space: nowrap;
 }
 .ew-rescan:hover:not(:disabled) { color: var(--text); border-color: var(--accent); }
@@ -130,9 +130,9 @@ html[data-theme-mode="dark"] .ew-app {
     flex-shrink: 1;
     min-width: 120px;
     height: 32px;
-    padding: 0 12px;
+    padding: 0 var(--space-3, 12px);
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     background: var(--surface-2);
     color: var(--text);
     font-size: var(--font-size-md, 13px);
@@ -153,13 +153,13 @@ html[data-theme-mode="dark"] .ew-app {
     border-right: 1px solid var(--border);
     background: var(--surface);
     overflow-y: auto;
-    padding: 8px 0 24px;
+    padding: var(--space-2, 8px) 0 var(--space-6, 24px);
     font-size: var(--font-size-md, 13px);
 }
 .ew-app.ew-no-sidebar .ew-sidebar { display: none; }
 
 .ew-tree-section {
-    padding: 10px 14px 4px;
+    padding: 10px 14px var(--space-1, 4px);
     font-size: var(--font-size-xs, 11px);
     font-weight: 600;
     letter-spacing: 0.04em;
@@ -172,13 +172,13 @@ html[data-theme-mode="dark"] .ew-app {
     display: flex;
     align-items: center;
     gap: 6px;
-    padding: 4px 10px 4px 14px;
+    padding: var(--space-1, 4px) 10px var(--space-1, 4px) 14px;
     color: var(--text);
     cursor: pointer;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
-    border-radius: 4px;
+    border-radius: var(--radius-sm, 4px);
     margin: 0 6px;
     text-decoration: none;
 }
@@ -188,18 +188,18 @@ html[data-theme-mode="dark"] .ew-app {
 .ew-tree-row .ew-tree-label { overflow: hidden; text-overflow: ellipsis; }
 .ew-tree-row .ew-caret { transition: transform 0.12s; }
 .ew-tree-row.ew-open .ew-caret { transform: rotate(90deg); }
-.ew-tree-empty { padding: 4px 14px 4px 34px; color: var(--text-faint); font-style: italic; }
+.ew-tree-empty { padding: var(--space-1, 4px) 14px var(--space-1, 4px) 34px; color: var(--text-faint); font-style: italic; }
 
 .ew-results-head {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 6px 14px 8px;
+    padding: 6px 14px var(--space-2, 8px);
     color: var(--text-dim);
     font-size: var(--font-size-sm, 12px);
 }
 .ew-results-head button { background: none; border: none; color: var(--accent); cursor: pointer; font-size: var(--font-size-sm, 12px); }
-.ew-result { display: block; padding: 8px 14px; border-bottom: 1px solid var(--border-soft); color: var(--text); text-decoration: none; cursor: pointer; }
+.ew-result { display: block; padding: var(--space-2, 8px) 14px; border-bottom: 1px solid var(--border-soft); color: var(--text); text-decoration: none; cursor: pointer; }
 .ew-result:hover { background: var(--surface-hover); }
 .ew-result strong { display: block; font-size: var(--font-size-md, 13px); }
 .ew-result span { display: block; color: var(--text-dim); font-size: var(--font-size-sm, 12px); margin-top: 2px; }
@@ -242,10 +242,10 @@ html[data-theme-mode="dark"] .ew-app {
     max-width: 220px;
     min-width: 90px;
     height: 32px;
-    padding: 0 6px 0 12px;
+    padding: 0 6px 0 var(--space-3, 12px);
     border: 1px solid transparent;
     border-bottom: none;
-    border-radius: 8px 8px 0 0;
+    border-radius: var(--radius-lg, 8px) var(--radius-lg, 8px) 0 0;
     color: var(--text-muted);
     font-size: var(--font-size-md, 13px);
     cursor: pointer;
@@ -263,17 +263,17 @@ html[data-theme-mode="dark"] .ew-app {
 .ew-tab-title { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .ew-tab-close {
     display: inline-flex; align-items: center; justify-content: center;
-    width: 20px; height: 20px; border: none; border-radius: 4px;
+    width: 20px; height: 20px; border: none; border-radius: var(--radius-sm, 4px);
     background: transparent; color: var(--text-faint); cursor: pointer; flex-shrink: 0;
 }
 .ew-tab-close:hover { background: var(--surface-hover); color: var(--text); }
 .ew-tab-close svg { width: 12px; height: 12px; }
-.ew-tab-new { margin: 0 0 4px 2px; width: 26px; height: 26px; }
+.ew-tab-new { margin: 0 0 var(--space-1, 4px) 2px; width: 26px; height: 26px; }
 
 .ew-view {
     flex: 1;
     overflow-y: auto;
-    padding: 24px 24px 64px;
+    padding: var(--space-6, 24px) var(--space-6, 24px) 64px;
     background: var(--gh-canvas);
 }
 
@@ -282,7 +282,7 @@ html[data-theme-mode="dark"] .ew-app {
 .ew-page {
     /* Full width of the tab (Ed) - not GitHub's 1012px column. */
     border: 1px solid var(--gh-border);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     background: var(--gh-canvas);
 }
 .ew-page-head {
@@ -292,10 +292,10 @@ html[data-theme-mode="dark"] .ew-app {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 8px 16px;
+    padding: var(--space-2, 8px) var(--space-4, 16px);
     background: var(--gh-subtle);
     border-bottom: 1px solid var(--gh-border);
-    border-radius: 6px 6px 0 0;
+    border-radius: var(--radius-md, 6px) var(--radius-md, 6px) 0 0;
     font-size: var(--font-size-sm, 12px);
     color: var(--gh-muted);
 }
@@ -303,18 +303,18 @@ html[data-theme-mode="dark"] .ew-app {
 .ew-crumbs a { color: var(--gh-accent); text-decoration: none; cursor: pointer; }
 .ew-crumbs a:hover { text-decoration: underline; }
 .ew-badge {
-    display: inline-block; padding: 1px 8px; border: 1px solid var(--gh-border); border-radius: 2em;
+    display: inline-block; padding: 1px var(--space-2, 8px); border: 1px solid var(--gh-border); border-radius: 2em;
     font-size: var(--font-size-xs, 11px); font-weight: 500; color: var(--gh-muted); white-space: nowrap;
 }
 .ew-outline-btn {
-    display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 8px;
-    border: 1px solid var(--gh-border); border-radius: 6px; background: var(--gh-canvas);
+    display: inline-flex; align-items: center; gap: var(--space-1, 4px); height: 26px; padding: 0 var(--space-2, 8px);
+    border: 1px solid var(--gh-border); border-radius: var(--radius-md, 6px); background: var(--gh-canvas);
     color: var(--gh-fg); font-size: var(--font-size-sm, 12px); cursor: pointer; position: relative;
 }
 .ew-outline-btn svg { width: 14px; height: 14px; }
 .ew-outline {
     position: absolute; right: 0; top: 30px; width: 300px; max-height: 60vh; overflow-y: auto;
-    background: var(--gh-canvas); border: 1px solid var(--gh-border); border-radius: 8px;
+    background: var(--gh-canvas); border: 1px solid var(--gh-border); border-radius: var(--radius-lg, 8px);
     box-shadow: 0 8px 24px rgba(0,0,0,0.18); padding: 6px 0; text-align: left; z-index: 5;
 }
 .ew-outline a { display: block; padding: 5px 14px; color: var(--gh-fg); text-decoration: none; font-size: var(--font-size-md, 13px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -326,7 +326,7 @@ html[data-theme-mode="dark"] .ew-app {
 /* ---------------------------------------------------------------- .ew-markdown (GitHub-style page) */
 
 .ew-markdown {
-    padding: 32px;
+    padding: var(--space-8, 32px);
     color: var(--gh-fg);
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans", Helvetica, Arial, sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
     font-size: var(--font-size-xl, 16px);
@@ -336,10 +336,10 @@ html[data-theme-mode="dark"] .ew-app {
 .ew-markdown > *:first-child { margin-top: 0 !important; }
 .ew-markdown > *:last-child { margin-bottom: 0 !important; }
 .ew-markdown p, .ew-markdown blockquote, .ew-markdown ul, .ew-markdown ol,
-.ew-markdown .ew-table-wrap, .ew-markdown .ew-code, .ew-markdown .ew-alert { margin-top: 0; margin-bottom: 16px; }
+.ew-markdown .ew-table-wrap, .ew-markdown .ew-code, .ew-markdown .ew-alert { margin-top: 0; margin-bottom: var(--space-4, 16px); }
 
 .ew-markdown h1, .ew-markdown h2, .ew-markdown h3, .ew-markdown h4, .ew-markdown h5, .ew-markdown h6 {
-    position: relative; margin-top: 24px; margin-bottom: 16px; font-weight: 600; line-height: 1.25; color: var(--gh-fg);
+    position: relative; margin-top: var(--space-6, 24px); margin-bottom: var(--space-4, 16px); font-weight: 600; line-height: 1.25; color: var(--gh-fg);
 }
 .ew-markdown h1 { font-size: 2em; padding-bottom: 0.3em; border-bottom: 1px solid var(--gh-border-muted); }
 .ew-markdown h2 { font-size: 1.5em; padding-bottom: 0.3em; border-bottom: 1px solid var(--gh-border-muted); }
@@ -364,13 +364,13 @@ html[data-theme-mode="dark"] .ew-app {
 }
 .ew-markdown .ew-badlink { color: var(--gh-caution); border-bottom: 1px dashed var(--gh-caution); cursor: help; }
 .ew-markdown strong { font-weight: 600; }
-.ew-markdown hr { height: 0.25em; padding: 0; margin: 24px 0; background: var(--gh-border); border: 0; }
+.ew-markdown hr { height: 0.25em; padding: 0; margin: var(--space-6, 24px) 0; background: var(--gh-border); border: 0; }
 .ew-markdown img { max-width: 100%; box-sizing: content-box; }
 
 .ew-markdown ul, .ew-markdown ol { padding-left: 2em; }
 .ew-markdown li + li { margin-top: 0.25em; }
 .ew-markdown li > ul, .ew-markdown li > ol { margin-top: 0.25em; margin-bottom: 0; }
-.ew-markdown li > p { margin-top: 16px; }
+.ew-markdown li > p { margin-top: var(--space-4, 16px); }
 .ew-markdown ul.ew-tasks { list-style: none; padding-left: 1.2em; }
 .ew-markdown li.ew-task input { margin: 0 0.3em 0.25em -1.3em; vertical-align: middle; }
 
@@ -378,7 +378,7 @@ html[data-theme-mode="dark"] .ew-app {
 
 .ew-markdown code {
     padding: 0.2em 0.4em; margin: 0; font-size: 85%; white-space: break-spaces;
-    background: var(--gh-code-bg); border-radius: 6px;
+    background: var(--gh-code-bg); border-radius: var(--radius-md, 6px);
     font-family: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
 }
 .ew-markdown .ew-code { position: relative; }
@@ -387,8 +387,8 @@ html[data-theme-mode="dark"] .ew-app {
     font-family: ui-monospace, Consolas, monospace; text-transform: lowercase; pointer-events: none;
 }
 .ew-markdown pre {
-    padding: 16px; overflow: auto; font-size: 85%; line-height: 1.45; margin: 0;
-    background: var(--gh-subtle); border-radius: 6px; color: var(--gh-fg);
+    padding: var(--space-4, 16px); overflow: auto; font-size: 85%; line-height: 1.45; margin: 0;
+    background: var(--gh-subtle); border-radius: var(--radius-md, 6px); color: var(--gh-fg);
 }
 .ew-markdown pre code { padding: 0; margin: 0; font-size: 100%; background: transparent; border: 0; white-space: pre; word-break: normal; }
 .ew-markdown .ew-k { color: var(--gh-k); }
@@ -405,9 +405,9 @@ html[data-theme-mode="dark"] .ew-app {
 .ew-markdown tbody tr:nth-child(2n) { background: var(--gh-row-alt); }
 .ew-markdown td code, .ew-markdown th code { white-space: nowrap; }
 
-.ew-markdown .ew-alert { padding: 8px 16px; border-left: 0.25em solid var(--gh-note); }
+.ew-markdown .ew-alert { padding: var(--space-2, 8px) var(--space-4, 16px); border-left: 0.25em solid var(--gh-note); }
 .ew-markdown .ew-alert > :last-child { margin-bottom: 0; }
-.ew-markdown .ew-alert-title { font-weight: 500; margin-bottom: 4px !important; }
+.ew-markdown .ew-alert-title { font-weight: 500; margin-bottom: var(--space-1, 4px) !important; }
 .ew-markdown .ew-alert-note { border-left-color: var(--gh-note); }      .ew-markdown .ew-alert-note .ew-alert-title { color: var(--gh-note); }
 .ew-markdown .ew-alert-tip { border-left-color: var(--gh-tip); }        .ew-markdown .ew-alert-tip .ew-alert-title { color: var(--gh-tip); }
 .ew-markdown .ew-alert-important { border-left-color: var(--gh-important); } .ew-markdown .ew-alert-important .ew-alert-title { color: var(--gh-important); }
@@ -420,10 +420,10 @@ html[data-theme-mode="dark"] .ew-app {
     position: fixed;
     z-index: 3000;
     min-width: 200px;
-    padding: 4px 0;
+    padding: var(--space-1, 4px) 0;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 8px;
+    border-radius: var(--radius-lg, 8px);
     box-shadow: 0 8px 24px var(--shadow);
     font-size: var(--font-size-md, 13px);
 }
@@ -433,11 +433,11 @@ html[data-theme-mode="dark"] .ew-app {
 }
 .ew-menu button:hover { background: var(--surface-hover); }
 .ew-menu button svg { width: 15px; height: 15px; color: var(--text-dim); }
-.ew-menu hr { border: none; border-top: 1px solid var(--border-soft); margin: 4px 0; }
+.ew-menu hr { border: none; border-top: 1px solid var(--border-soft); margin: var(--space-1, 4px) 0; }
 
 .ew-toast {
     position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); z-index: 3000;
-    padding: 8px 16px; border-radius: 6px; background: var(--text); color: var(--surface); font-size: var(--font-size-md, 13px);
+    padding: var(--space-2, 8px) var(--space-4, 16px); border-radius: var(--radius-md, 6px); background: var(--text); color: var(--surface); font-size: var(--font-size-md, 13px);
     opacity: 0; transition: opacity 0.2s; pointer-events: none;
 }
 .ew-toast.ew-show { opacity: 1; }
@@ -452,7 +452,7 @@ html[data-theme-mode="dark"] .ew-app {
     }
     .ew-app:not(.ew-sidebar-open) .ew-sidebar { display: none; }
     .ew-app.ew-no-sidebar.ew-sidebar-open .ew-sidebar { display: block; }
-    .ew-view { padding: 12px 8px 48px; }
-    .ew-markdown { padding: 20px 16px; font-size: var(--font-size-xl, 16px); }
+    .ew-view { padding: var(--space-3, 12px) var(--space-2, 8px) 48px; }
+    .ew-markdown { padding: var(--space-5, 20px) var(--space-4, 16px); font-size: var(--font-size-xl, 16px); }
     .ew-address { display: none; }
 }

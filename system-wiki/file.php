@@ -42,12 +42,12 @@ $translationNamespaces = ['common', 'system-wiki'];
         .detail-content {
             max-width: 1100px;
             margin: 0 auto;
-            padding: 24px 20px;
+            padding: var(--space-6, 24px) var(--space-5, 20px);
         }
         .breadcrumb {
             font-size: var(--font-size-md, 13px);
             color: var(--text-dim, #888);
-            margin-bottom: 16px;
+            margin-bottom: var(--space-4, 16px);
         }
         .breadcrumb a { color: var(--wiki-accent, #c62828); text-decoration: none; }
         .breadcrumb a:hover { text-decoration: underline; }
@@ -55,9 +55,9 @@ $translationNamespaces = ['common', 'system-wiki'];
 
         .file-header {
             background: var(--surface, #fff);
-            border-radius: 8px;
-            padding: 24px;
-            margin-bottom: 20px;
+            border-radius: var(--radius-lg, 8px);
+            padding: var(--space-6, 24px);
+            margin-bottom: var(--space-5, 20px);
             box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.06));
         }
         .file-title {
@@ -67,17 +67,17 @@ $translationNamespaces = ['common', 'system-wiki'];
             display: flex;
             align-items: center;
             gap: 10px;
-            margin-bottom: 8px;
+            margin-bottom: var(--space-2, 8px);
         }
         .file-path {
             font-size: var(--font-size-md, 13px);
             color: var(--text-dim, #888);
-            margin-bottom: 12px;
+            margin-bottom: var(--space-3, 12px);
             font-family: monospace;
         }
         .file-meta {
             display: flex;
-            gap: 20px;
+            gap: var(--space-5, 20px);
             flex-wrap: wrap;
         }
         .meta-item {
@@ -86,8 +86,8 @@ $translationNamespaces = ['common', 'system-wiki'];
         }
         .meta-item strong { color: var(--text, #333); }
         .file-description {
-            margin-top: 12px;
-            padding-top: 12px;
+            margin-top: var(--space-3, 12px);
+            padding-top: var(--space-3, 12px);
             border-top: 1px solid var(--border-soft, #eee);
             font-size: var(--font-size-lg, 14px);
             color: var(--text-muted, #555);
@@ -96,27 +96,27 @@ $translationNamespaces = ['common', 'system-wiki'];
 
         .section {
             background: var(--surface, #fff);
-            border-radius: 8px;
-            margin-bottom: 16px;
+            border-radius: var(--radius-lg, 8px);
+            margin-bottom: var(--space-4, 16px);
             box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.06));
         }
         .section-header {
-            padding: 14px 20px;
+            padding: 14px var(--space-5, 20px);
             font-size: var(--font-size-lg, 14px);
             font-weight: 600;
             color: var(--text, #333);
             border-bottom: 1px solid var(--border-soft, #eee);
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-2, 8px);
             cursor: pointer;
             user-select: none;
         }
         .section-header:hover { background: var(--surface-2, #fafafa); }
         .section-count {
             background: var(--surface-hover, #f0f0f0);
-            padding: 1px 8px;
-            border-radius: 10px;
+            padding: 1px var(--space-2, 8px);
+            border-radius: var(--radius-xl, 10px);
             font-size: var(--font-size-xs, 11px);
             font-weight: 500;
             color: var(--text-dim, #888);
@@ -131,7 +131,7 @@ $translationNamespaces = ['common', 'system-wiki'];
         }
         .detail-table th {
             text-align: left;
-            padding: 8px 16px;
+            padding: var(--space-2, 8px) var(--space-4, 16px);
             background: #f9f9f9;
             color: var(--text-muted, #666);
             font-weight: 600;
@@ -140,7 +140,7 @@ $translationNamespaces = ['common', 'system-wiki'];
             letter-spacing: 0.3px;
         }
         .detail-table td {
-            padding: 7px 16px;
+            padding: 7px var(--space-4, 16px);
             border-bottom: 1px solid #f5f5f5;
         }
         .detail-table tr:last-child td { border-bottom: none; }
@@ -193,7 +193,7 @@ $translationNamespaces = ['common', 'system-wiki'];
         .access-badge.write { background: #fff3e0; color: #e65100; }
 
         .line-ref { color: var(--text-faint, #aaa); font-family: monospace; font-size: var(--font-size-sm, 12px); }
-        .empty-section { padding: 16px 20px; color: var(--text-faint, #aaa); font-size: var(--font-size-md, 13px); font-style: italic; }
+        .empty-section { padding: var(--space-4, 16px) var(--space-5, 20px); color: var(--text-faint, #aaa); font-size: var(--font-size-md, 13px); font-style: italic; }
 
         /* ---- Dark mode: colours whose light values don't match a token exactly ---- */
         [data-theme-mode="dark"] .wiki-detail { background: var(--app-bg, #f5f7fa); }

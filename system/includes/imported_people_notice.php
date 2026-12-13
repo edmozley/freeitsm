@@ -28,7 +28,7 @@ function importedPeopleNotice(PDO $conn, array $provider): string
         // A table Database Verification has not made yet: the link alone, as before.
         error_log('[sso] imported people count: ' . $ex->getMessage());
     }
-    if ($n === 0) return '<div class="hint" style="margin-top:8px;">' . $link . '</div>';
-    return '<div class="hint" style="margin-top:8px;color:var(--warning-text,#92400e);">'
+    if ($n === 0) return '<div class="hint" style="margin-top:var(--space-2, 8px);">' . $link . '</div>';
+    return '<div class="hint" style="margin-top:var(--space-2, 8px);color:var(--warning-text,#92400e);">'
          . $e(t('system.sso.maint_source_need_look', ['n' => $n, 'days' => DirectoryMaintenance::STALE_DEFAULT])) . ' ' . $link . '</div>';
 }

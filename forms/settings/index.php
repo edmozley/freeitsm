@@ -74,7 +74,7 @@ $translationNamespaces = ['common', 'forms'];
             /* 30px top padding pushed the tab bar off the global
                header; tightened to match the other modules' settings
                pages (16px 30px 24px). */
-            padding: 16px 30px 24px;
+            padding: var(--space-4, 16px) 30px var(--space-6, 24px);
         }
 
         /* Teal theme for tabs */
@@ -82,13 +82,13 @@ $translationNamespaces = ['common', 'forms'];
         .tab.active { color: var(--accent, #00897b); border-bottom-color: var(--accent, #00897b); }
 
         .section-header h2 {
-            margin: 0 0 8px;
+            margin: 0 0 var(--space-2, 8px);
             font-size: var(--font-size-2xl, 18px);
             color: var(--text, #333);
         }
 
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
         }
 
         .form-group label {
@@ -100,22 +100,22 @@ $translationNamespaces = ['common', 'forms'];
 
         .form-group small {
             display: block;
-            margin-top: 4px;
+            margin-top: var(--space-1, 4px);
             color: var(--text-dim, #888);
             font-size: var(--font-size-sm, 12px);
         }
 
         .alignment-options {
             display: flex;
-            gap: 12px;
+            gap: var(--space-3, 12px);
             max-width: 420px;
         }
 
         .alignment-option {
             flex: 1;
-            padding: 16px 12px;
+            padding: var(--space-4, 16px) var(--space-3, 12px);
             border: 2px solid var(--border, #e0e0e0);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             cursor: pointer;
             text-align: center;
             transition: all 0.15s;
@@ -162,11 +162,11 @@ $translationNamespaces = ['common', 'forms'];
         }
 
         .logo-preview {
-            margin-top: 20px;
-            padding: 20px;
+            margin-top: var(--space-5, 20px);
+            padding: var(--space-5, 20px);
             background: var(--surface-2, #f9f9f9);
             border: 1px solid var(--border, #e0e0e0);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
         }
 
         .logo-preview-label {
@@ -191,15 +191,15 @@ $translationNamespaces = ['common', 'forms'];
 
         .form-actions {
             display: flex;
-            gap: 12px;
+            gap: var(--space-3, 12px);
             margin-top: 30px;
-            padding-top: 20px;
+            padding-top: var(--space-5, 20px);
             border-top: 1px solid var(--border, #e0e0e0);
         }
 
         .btn {
-            padding: 10px 20px;
-            border-radius: 4px;
+            padding: 10px var(--space-5, 20px);
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-lg, 14px);
             cursor: pointer;
             border: none;
@@ -216,9 +216,9 @@ $translationNamespaces = ['common', 'forms'];
         .ai-form select,
         .ai-form input[type="text"] {
             width: 100%;
-            padding: 9px 12px;
+            padding: 9px var(--space-3, 12px);
             border: 1px solid var(--border, #ccc);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-lg, 14px);
             box-sizing: border-box;
             background: var(--surface, white);
@@ -262,17 +262,17 @@ $translationNamespaces = ['common', 'forms'];
         .ai-form .toggle-switch input:checked + .toggle-slider::before { transform: translateX(18px); }
         .ai-form .ssl-warning {
             display: none;
-            margin-top: 8px;
-            padding: 10px 12px;
+            margin-top: var(--space-2, 8px);
+            padding: 10px var(--space-3, 12px);
             background: var(--warning-bg, #fff7e0);
             border: 1px solid var(--warning-border, #ffd86b);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-sm, 12px);
             color: var(--warning-text, #6b4f00);
         }
         .ai-form .ai-actions {
             display: flex;
-            gap: 8px;
+            gap: var(--space-2, 8px);
             align-items: center;
             margin-top: 22px;
         }
@@ -280,13 +280,13 @@ $translationNamespaces = ['common', 'forms'];
             background: var(--surface, white);
             border: 1px solid var(--border, #ddd);
             color: var(--text, #333);
-            padding: 8px 16px;
-            border-radius: 4px;
+            padding: var(--space-2, 8px) var(--space-4, 16px);
+            border-radius: var(--radius-sm, 4px);
             cursor: pointer;
             font-size: var(--font-size-md, 13px);
         }
         .ai-form .btn-test:hover { background: var(--surface-hover, #f5f5f5); border-color: var(--forms-accent, #00897b); color: var(--forms-accent, #00897b); }
-        .ai-form .test-status { font-size: var(--font-size-md, 13px); margin-left: 8px; }
+        .ai-form .test-status { font-size: var(--font-size-md, 13px); margin-left: var(--space-2, 8px); }
         /* Collections. Every colour is a token from theme.css — a var() with a
            fallback fails SILENTLY to that fallback, so a name that does not
            exist paints a light panel on a dark page and nothing says so.
@@ -302,7 +302,7 @@ $translationNamespaces = ['common', 'forms'];
         .coll-num { text-align: right; white-space: nowrap; }
 
         .coll-state {
-            font-size: var(--font-size-xs, 11px); font-weight: 600; padding: 2px 8px; border-radius: 10px;
+            font-size: var(--font-size-xs, 11px); font-weight: 600; padding: 2px var(--space-2, 8px); border-radius: var(--radius-xl, 10px);
             white-space: nowrap;
         }
         .coll-state.open   { background: var(--success-bg); color: var(--success-text); }
@@ -324,8 +324,8 @@ $translationNamespaces = ['common', 'forms'];
             color: var(--text-muted, #666);
             cursor: pointer;
             padding: 6px;
-            margin-left: 4px;
-            border-radius: 4px;
+            margin-left: var(--space-1, 4px);
+            border-radius: var(--radius-sm, 4px);
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -351,24 +351,24 @@ $translationNamespaces = ['common', 'forms'];
         .tab-content .action-btn svg { width: 16px; height: 16px; }
         /* GH #160: the default fallback row, and the step editor's hint inside the chain window. */
         .chain-default { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-        .chain-default select, .chain-default input { padding: 8px 10px; border: 1px solid var(--border, #ddd); border-radius: 5px; background: var(--surface, #fff); color: var(--text, #333); font-size: var(--font-size-md, 13px); }
+        .chain-default select, .chain-default input { padding: var(--space-2, 8px) 10px; border: 1px solid var(--border, #ddd); border-radius: 5px; background: var(--surface, #fff); color: var(--text, #333); font-size: var(--font-size-md, 13px); }
         .chain-default label { display: flex; align-items: center; gap: 6px; font-size: var(--font-size-md, 13px); }
         .chain-default input { width: 64px; }
         #chainModal .ca-hint { color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); }
-        #chainModal .ca-check { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+        #chainModal .ca-check { display: flex; align-items: center; gap: var(--space-2, 8px); cursor: pointer; }
         #chainModal .ca-check input { width: auto; margin: 0; }
-        #chainModal .ca-note { margin: 0; padding: 8px 10px; border-radius: 6px; font-size: var(--font-size-md, 13px); background: var(--warning-bg, #fef3c7); color: var(--warning-text, #92400e); }
-        #chainModal .ca-btn { padding: 8px 16px; border-radius: 5px; cursor: pointer; font-size: var(--font-size-md, 13px); }
+        #chainModal .ca-note { margin: 0; padding: var(--space-2, 8px) 10px; border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); background: var(--warning-bg, #fef3c7); color: var(--warning-text, #92400e); }
+        #chainModal .ca-btn { padding: var(--space-2, 8px) var(--space-4, 16px); border-radius: 5px; cursor: pointer; font-size: var(--font-size-md, 13px); }
         #chainModal .ca-btn-secondary { background: var(--surface-2, #eee); color: var(--text, #333); border: 1px solid var(--border, #ddd); }
 
-        .coll-empty { color: var(--text-dim); font-size: var(--font-size-lg, 14px); padding: 24px 12px; }
+        .coll-empty { color: var(--text-dim); font-size: var(--font-size-lg, 14px); padding: var(--space-6, 24px) var(--space-3, 12px); }
 
         /* The form picker. A scroll pane, because an install with eighty
            forms must not produce a modal taller than the screen. */
-        #collFormsList { max-height: 46vh; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; }
+        #collFormsList { max-height: 46vh; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-md, 6px); }
         #collFormsList label {
             display: flex; align-items: flex-start; gap: 10px;
-            padding: 9px 12px; cursor: pointer; font-size: var(--font-size-md, 13px); color: var(--text);
+            padding: 9px var(--space-3, 12px); cursor: pointer; font-size: var(--font-size-md, 13px); color: var(--text);
             border-bottom: 1px solid var(--border-soft);
         }
         #collFormsList label:last-child { border-bottom: none; }
@@ -384,8 +384,8 @@ $translationNamespaces = ['common', 'forms'];
            every other settings page's: .form-group label. */
         .coll-effect > label {
             display: flex; gap: 10px; align-items: flex-start;
-            padding: 10px 12px; border: 1px solid var(--border); border-radius: 6px;
-            margin-bottom: 8px; cursor: pointer; background: var(--surface);
+            padding: 10px var(--space-3, 12px); border: 1px solid var(--border); border-radius: var(--radius-md, 6px);
+            margin-bottom: var(--space-2, 8px); cursor: pointer; background: var(--surface);
         }
         .coll-effect > label:hover { border-color: var(--forms-accent, #00897b); }
         .coll-effect > label input { margin-top: 2px; }
@@ -395,7 +395,7 @@ $translationNamespaces = ['common', 'forms'];
             border: 1px solid var(--warning-border, var(--border));
             background: var(--warning-bg, var(--surface-2));
             color: var(--warning-text, var(--text));
-            padding: 14px 16px; border-radius: 6px; font-size: var(--font-size-lg, 14px);
+            padding: 14px var(--space-4, 16px); border-radius: var(--radius-md, 6px); font-size: var(--font-size-lg, 14px);
         }
     </style>
     <!-- Mobile layer. Linked AFTER this page's inline <style> on purpose: the
@@ -415,7 +415,7 @@ $translationNamespaces = ['common', 'forms'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('forms.settings.layout_heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 24px;"><?php echo htmlspecialchars(t('forms.settings.layout_intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-6, 24px);"><?php echo htmlspecialchars(t('forms.settings.layout_intro')); ?></p>
 
             <div class="form-group">
                 <label><?php echo htmlspecialchars(t('forms.settings.logo_alignment')); ?></label>
@@ -458,7 +458,7 @@ $translationNamespaces = ['common', 'forms'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('forms.collections.heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 20px; max-width: 760px;"><?php echo htmlspecialchars(t('forms.collections.intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-5, 20px); max-width: 760px;"><?php echo htmlspecialchars(t('forms.collections.intro')); ?></p>
 
             <!-- Shown instead of the list when the schema is not there yet, so
                  an un-migrated install is told what to do rather than being
@@ -488,7 +488,7 @@ $translationNamespaces = ['common', 'forms'];
                 <div class="coll-empty" id="collEmpty" style="display:none"></div>
 
                 <div class="coll-effect">
-                    <div class="section-header" style="margin-top: 8px;">
+                    <div class="section-header" style="margin-top: var(--space-2, 8px);">
                         <h2 style="font-size: var(--font-size-xl, 16px);"><?php echo htmlspecialchars(t('forms.collections.effect_heading')); ?></h2>
                     </div>
                     <p style="color: var(--text-muted, #666); margin-bottom: 14px; font-size: var(--font-size-md, 13px);"><?php echo htmlspecialchars(t('forms.collections.effect_intro')); ?></p>
@@ -566,7 +566,7 @@ $translationNamespaces = ['common', 'forms'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('forms.steps.chains_heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 20px; max-width: 760px;"><?php echo htmlspecialchars(t('forms.steps.chains_intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-5, 20px); max-width: 760px;"><?php echo htmlspecialchars(t('forms.steps.chains_intro')); ?></p>
             <div class="coll-unavailable" id="chainUnavailable" style="display:none">
                 <strong><?php echo htmlspecialchars(t('forms.collections.unavailable')); ?></strong><br>
                 <?php echo htmlspecialchars(t('forms.collections.unavailable_hint')); ?>
@@ -589,7 +589,7 @@ $translationNamespaces = ['common', 'forms'];
                 <div class="coll-empty" id="chainEmpty" style="display:none"></div>
 
                 <div class="coll-effect">
-                    <div class="section-header" style="margin-top: 8px;">
+                    <div class="section-header" style="margin-top: var(--space-2, 8px);">
                         <h2 style="font-size: var(--font-size-xl, 16px);"><?php echo htmlspecialchars(t('forms.steps.default_heading')); ?></h2>
                     </div>
                     <p style="color: var(--text-muted, #666); margin-bottom: 14px; font-size: var(--font-size-md, 13px); max-width: 760px;"><?php echo htmlspecialchars(t('forms.steps.default_intro')); ?></p>
@@ -609,7 +609,7 @@ $translationNamespaces = ['common', 'forms'];
 
                 <?php /* GH #160 Part C2: managers and cost centre owners approving in the portal. */ ?>
                 <div class="coll-effect" id="peopleOptions" style="display:none">
-                    <div class="section-header" style="margin-top: 24px;">
+                    <div class="section-header" style="margin-top: var(--space-6, 24px);">
                         <h2 style="font-size: var(--font-size-xl, 16px);"><?php echo htmlspecialchars(t('forms.steps.opt_heading')); ?></h2>
                     </div>
                     <p style="color: var(--text-muted, #666); margin-bottom: 14px; font-size: var(--font-size-md, 13px); max-width: 760px;"><?php echo htmlspecialchars(t('forms.steps.opt_intro')); ?></p>
@@ -679,7 +679,7 @@ $translationNamespaces = ['common', 'forms'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('forms.settings.access_heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 24px;"><?php echo htmlspecialchars(t('forms.settings.access_intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-6, 24px);"><?php echo htmlspecialchars(t('forms.settings.access_intro')); ?></p>
             <div class="form-group">
                 <label for="designRestricted"><?php echo htmlspecialchars(t('forms.settings.design_who')); ?></label>
                 <select id="designRestricted" class="form-input" style="max-width: 420px;">
@@ -703,7 +703,7 @@ $translationNamespaces = ['common', 'forms'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('forms.settings.ai_heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 24px; max-width: 720px;">
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-6, 24px); max-width: 720px;">
                 <?php echo htmlspecialchars(t('forms.settings.ai_intro')); ?>
             </p>
 

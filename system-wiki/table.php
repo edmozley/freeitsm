@@ -42,12 +42,12 @@ $translationNamespaces = ['common', 'system-wiki'];
         .detail-content {
             max-width: 900px;
             margin: 0 auto;
-            padding: 24px 20px;
+            padding: var(--space-6, 24px) var(--space-5, 20px);
         }
         .breadcrumb {
             font-size: var(--font-size-md, 13px);
             color: var(--text-dim, #888);
-            margin-bottom: 16px;
+            margin-bottom: var(--space-4, 16px);
         }
         .breadcrumb a { color: var(--wiki-accent, #c62828); text-decoration: none; }
         .breadcrumb a:hover { text-decoration: underline; }
@@ -55,9 +55,9 @@ $translationNamespaces = ['common', 'system-wiki'];
 
         .table-header {
             background: var(--surface, #fff);
-            border-radius: 8px;
-            padding: 24px;
-            margin-bottom: 20px;
+            border-radius: var(--radius-lg, 8px);
+            padding: var(--space-6, 24px);
+            margin-bottom: var(--space-5, 20px);
             box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.06));
         }
         .table-name {
@@ -65,30 +65,30 @@ $translationNamespaces = ['common', 'system-wiki'];
             font-weight: 600;
             font-family: monospace;
             color: var(--text, #333);
-            margin-bottom: 8px;
+            margin-bottom: var(--space-2, 8px);
         }
         .table-meta { font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); }
 
         .ref-group {
             background: var(--surface, #fff);
-            border-radius: 8px;
-            margin-bottom: 12px;
+            border-radius: var(--radius-lg, 8px);
+            margin-bottom: var(--space-3, 12px);
             box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.06));
             overflow: hidden;
         }
         .ref-group-header {
-            padding: 12px 18px;
+            padding: var(--space-3, 12px) 18px;
             font-size: var(--font-size-md, 13px);
             font-weight: 600;
             color: var(--text, #333);
             border-bottom: 1px solid var(--border-soft, #eee);
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-2, 8px);
         }
         .ref-badge {
             display: inline-block;
-            padding: 2px 8px;
+            padding: 2px var(--space-2, 8px);
             border-radius: 3px;
             font-size: var(--font-size-xs, 11px);
             font-weight: 600;

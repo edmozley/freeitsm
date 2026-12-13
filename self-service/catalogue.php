@@ -46,7 +46,7 @@ $pageData = ['formId' => (int)($_GET['id'] ?? 0)];
 $needsFormLogic = true;
 
 $pageStyles = <<<'CSS'
-.cat-header { margin-bottom: 20px; }
+.cat-header { margin-bottom: var(--space-5, 20px); }
         .cat-header h1 {
             font-size: var(--font-size-4xl, 24px);
             font-weight: 600;
@@ -63,8 +63,8 @@ $pageStyles = <<<'CSS'
         .cat-card {
             background: var(--surface, #fff);
             border: 1px solid var(--border, #e5e7eb);
-            border-radius: 8px;
-            padding: 18px 20px;
+            border-radius: var(--radius-lg, 8px);
+            padding: 18px var(--space-5, 20px);
             cursor: pointer;
             text-align: left;
             font-family: inherit;
@@ -74,11 +74,11 @@ $pageStyles = <<<'CSS'
         /* The shop card (GH #348): a picture on top, the price at the foot. A card
            without either is the card it always was. */
         .cat-card.has-image { padding: 0; overflow: hidden; display: flex; flex-direction: column; }
-        .cat-card.has-image .cat-card-body { padding: 14px 18px 16px; display: flex; flex-direction: column; flex: 1; }
+        .cat-card.has-image .cat-card-body { padding: 14px 18px var(--space-4, 16px); display: flex; flex-direction: column; flex: 1; }
         .cat-card-img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--surface-2, #f3f4f6); }
         .cat-card-body { display: flex; flex-direction: column; height: 100%; }
         .cat-card-price { margin-top: auto; padding-top: 10px; font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--ss-accent, #0078d4); }
-        .cat-form-price { margin: -2px 0 12px; font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--ss-accent, #0078d4); }
+        .cat-form-price { margin: -2px 0 var(--space-3, 12px); font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--ss-accent, #0078d4); }
         .cat-card-title {
             font-size: var(--font-size-xl, 16px);
             font-weight: 600;
@@ -90,8 +90,8 @@ $pageStyles = <<<'CSS'
         .cat-form {
             background: var(--surface, #fff);
             border: 1px solid var(--border, #e5e7eb);
-            border-radius: 8px;
-            padding: 28px 32px;
+            border-radius: var(--radius-lg, 8px);
+            padding: 28px var(--space-8, 32px);
             /* Shared with the analyst filler. This was 720px while the filler
                was 860px, so the same form was 140px narrower for the customer
                it was written for. See --form-card-max in form-shared.css. */
@@ -133,14 +133,14 @@ $pageStyles = <<<'CSS'
             position: absolute; top: 100%; left: 0; right: 0; z-index: 40;
             max-height: 220px; overflow-y: auto;
             background: var(--surface, #fff); border: 1px solid var(--border, #ddd);
-            border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.12); margin-top: 2px;
+            border-radius: var(--radius-md, 6px); box-shadow: 0 6px 18px rgba(0,0,0,.12); margin-top: 2px;
         }
         .lookup-option {
             display: block; width: 100%; text-align: left; background: none; border: 0;
-            padding: 9px 12px; font-size: var(--font-size-lg, 14px); color: var(--text, #333); cursor: pointer;
+            padding: 9px var(--space-3, 12px); font-size: var(--font-size-lg, 14px); color: var(--text, #333); cursor: pointer;
         }
         .lookup-option:hover { background: var(--surface-hover, #f3f4f6); }
-        .lookup-empty { padding: 9px 12px; font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
+        .lookup-empty { padding: 9px var(--space-3, 12px); font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
 
         /* Conditionally hidden — toggled by applyVisibility() as answers change. */
         .cat-field.is-hidden, .cat-section.is-hidden { display: none; }
@@ -161,9 +161,9 @@ $pageStyles = <<<'CSS'
         .cat-field select,
         .cat-field textarea {
             width: 100%;
-            padding: 10px 12px;
+            padding: 10px var(--space-3, 12px);
             border: 1px solid var(--border, #e5e7eb);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             background: var(--surface, #fff);
             color: var(--text, #333);
             font-family: inherit;
@@ -179,9 +179,9 @@ $pageStyles = <<<'CSS'
             font-weight: 400;
             font-size: var(--font-size-lg, 14px);
             color: var(--text, #333);
-            margin: 4px 0;
+            margin: var(--space-1, 4px) 0;
         }
-        .cat-actions { display: flex; gap: 10px; align-items: center; margin-top: 24px; }
+        .cat-actions { display: flex; gap: 10px; align-items: center; margin-top: var(--space-6, 24px); }
         .cat-back {
             display: inline-flex;
             align-items: center;
@@ -189,7 +189,7 @@ $pageStyles = <<<'CSS'
             color: var(--ss-accent, #0078d4);
             font-size: var(--font-size-md, 13px);
             font-weight: 500;
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
             background: none;
             border: none;
             cursor: pointer;
@@ -200,8 +200,8 @@ $pageStyles = <<<'CSS'
         .cat-empty {
             background: var(--surface, #fff);
             border: 1px solid var(--border, #e5e7eb);
-            border-radius: 8px;
-            padding: 40px 24px;
+            border-radius: var(--radius-lg, 8px);
+            padding: 40px var(--space-6, 24px);
             text-align: center;
         }
         .cat-empty-title { font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #333); margin-bottom: 6px; }

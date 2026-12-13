@@ -51,16 +51,16 @@ $translationNamespaces = ['common', 'reporting'];
 
         .dashboard-toolbar {
             display: flex; align-items: center; justify-content: space-between;
-            padding: 16px 24px; background: var(--surface, #fff); border-bottom: 1px solid var(--border, #e0e0e0);
+            padding: var(--space-4, 16px) var(--space-6, 24px); background: var(--surface, #fff); border-bottom: 1px solid var(--border, #e0e0e0);
         }
         .dashboard-toolbar h2 { margin: 0; font-size: var(--font-size-2xl, 18px); color: var(--text, #333); }
         .dashboard-toolbar .last-sync {
-            font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin-left: 16px;
+            font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin-left: var(--space-4, 16px);
         }
-        .dashboard-toolbar-actions { display: flex; gap: 8px; }
+        .dashboard-toolbar-actions { display: flex; gap: var(--space-2, 8px); }
 
         .btn {
-            padding: 8px 16px; border: 1px solid var(--border, #ddd); border-radius: 6px;
+            padding: var(--space-2, 8px) var(--space-4, 16px); border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px);
             background: var(--surface, #fff); color: var(--text, #333); font-size: var(--font-size-md, 13px); cursor: pointer;
             display: inline-flex; align-items: center; gap: 6px;
             transition: all 0.15s; text-decoration: none;
@@ -73,11 +73,11 @@ $translationNamespaces = ['common', 'reporting'];
         /* KPI strip */
         .kpi-strip {
             display: grid; grid-template-columns: repeat(5, 1fr);
-            gap: 16px; padding: 24px 24px 0 24px;
+            gap: var(--space-4, 16px); padding: var(--space-6, 24px) var(--space-6, 24px) 0 var(--space-6, 24px);
         }
         .kpi-card {
-            background: var(--surface, #fff); border: 1px solid var(--border, #e0e0e0); border-radius: 8px;
-            padding: 18px 20px;
+            background: var(--surface, #fff); border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-lg, 8px);
+            padding: 18px var(--space-5, 20px);
         }
         .kpi-label {
             font-size: var(--font-size-xs, 11px); color: var(--text-dim, #888); text-transform: uppercase;
@@ -88,7 +88,7 @@ $translationNamespaces = ['common', 'reporting'];
             line-height: 1.1;
         }
         .kpi-sub {
-            font-size: var(--font-size-xs, 11px); color: var(--text-dim, #888); margin-top: 4px;
+            font-size: var(--font-size-xs, 11px); color: var(--text-dim, #888); margin-top: var(--space-1, 4px);
         }
         .kpi-card.warn .kpi-value { color: var(--rep-accent, #ca5010); }
         .kpi-card.bad  .kpi-value { color: var(--danger-accent, #d13438); }
@@ -97,35 +97,35 @@ $translationNamespaces = ['common', 'reporting'];
         /* Widget grid */
         .widget-grid {
             display: grid; grid-template-columns: repeat(2, 1fr);
-            gap: 20px; padding: 24px;
+            gap: var(--space-5, 20px); padding: var(--space-6, 24px);
         }
         .widget-card {
-            background: var(--surface, #fff); border: 1px solid var(--border, #e0e0e0); border-radius: 8px;
+            background: var(--surface, #fff); border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-lg, 8px);
             display: flex; flex-direction: column;
             transition: box-shadow 0.15s;
         }
         .widget-card:hover { box-shadow: 0 2px 8px var(--shadow, rgba(0,0,0,0.08)); }
         .widget-header {
             display: flex; align-items: flex-start; justify-content: space-between;
-            padding: 16px 16px 0 16px;
+            padding: var(--space-4, 16px) var(--space-4, 16px) 0 var(--space-4, 16px);
         }
         .widget-header h3 {
             margin: 0; font-size: var(--font-size-lg, 14px); font-weight: 600; color: var(--text, #333);
         }
         .widget-header p {
-            margin: 4px 0 0 0; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888);
+            margin: var(--space-1, 4px) 0 0 0; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888);
         }
         .widget-chart {
-            padding: 12px 16px 16px 16px;
+            padding: var(--space-3, 12px) var(--space-4, 16px) var(--space-4, 16px) var(--space-4, 16px);
             flex: 1; min-height: 260px;
             display: flex; align-items: center; justify-content: center;
         }
         .widget-chart canvas { max-height: 290px; }
 
-        .loading-state { text-align: center; padding: 60px 20px; color: var(--text-dim, #888); font-size: var(--font-size-md, 13px); }
+        .loading-state { text-align: center; padding: 60px var(--space-5, 20px); color: var(--text-dim, #888); font-size: var(--font-size-md, 13px); }
         .empty-banner {
-            background: var(--warning-bg, #fff7e6); border: 1px solid var(--warning-border, #ffd591); border-radius: 8px;
-            padding: 16px 20px; margin: 24px; color: var(--warning-text, #874d00); font-size: var(--font-size-md, 13px);
+            background: var(--warning-bg, #fff7e6); border: 1px solid var(--warning-border, #ffd591); border-radius: var(--radius-lg, 8px);
+            padding: var(--space-4, 16px) var(--space-5, 20px); margin: var(--space-6, 24px); color: var(--warning-text, #874d00); font-size: var(--font-size-md, 13px);
         }
         .empty-banner strong { color: var(--warning-text, #874d00); }
 
@@ -136,20 +136,20 @@ $translationNamespaces = ['common', 'reporting'];
         }
         .drill-overlay.active { display: flex; }
         .drill-modal {
-            background: var(--surface, #fff); border-radius: 8px; box-shadow: 0 10px 40px var(--shadow, rgba(0,0,0,0.2));
+            background: var(--surface, #fff); border-radius: var(--radius-lg, 8px); box-shadow: 0 10px 40px var(--shadow, rgba(0,0,0,0.2));
             width: 1000px; max-width: calc(100vw - 40px);
             max-height: calc(100vh - 40px);
             display: flex; flex-direction: column;
         }
         .drill-header {
-            padding: 16px 20px; border-bottom: 1px solid var(--border-soft, #eee);
+            padding: var(--space-4, 16px) var(--space-5, 20px); border-bottom: 1px solid var(--border-soft, #eee);
             display: flex; justify-content: space-between; align-items: center;
         }
         .drill-header h3 {
             margin: 0; font-size: var(--font-size-xl, 16px); color: var(--text, #333);
         }
         .drill-header .drill-count {
-            color: var(--text-dim, #888); font-size: var(--font-size-md, 13px); margin-left: 8px; font-weight: normal;
+            color: var(--text-dim, #888); font-size: var(--font-size-md, 13px); margin-left: var(--space-2, 8px); font-weight: normal;
         }
         .drill-close {
             background: none; border: none; font-size: var(--font-size-4xl, 24px); line-height: 1;
@@ -174,7 +174,7 @@ $translationNamespaces = ['common', 'reporting'];
         .drill-body tr:hover td { background: var(--surface-hover, #fafbfc); }
         .drill-body td.dim { color: var(--text-faint, #999); }
         .drill-body .compliance-pill {
-            display: inline-block; padding: 2px 10px; border-radius: 10px;
+            display: inline-block; padding: 2px 10px; border-radius: var(--radius-xl, 10px);
             font-size: var(--font-size-xs, 11px); font-weight: 500;
         }
         .compliance-pill.compliant       { background: var(--success-bg, #d4edda); color: var(--success-text, #155724); }
@@ -182,25 +182,25 @@ $translationNamespaces = ['common', 'reporting'];
         .compliance-pill.in-grace-period { background: var(--warning-bg, #fff3cd); color: var(--warning-text, #856404); }
         .compliance-pill.unknown         { background: var(--surface-hover, #eee); color: var(--text-muted, #555); }
         .drill-loading {
-            text-align: center; padding: 60px 20px; color: var(--text-dim, #888); font-size: var(--font-size-md, 13px);
+            text-align: center; padding: 60px var(--space-5, 20px); color: var(--text-dim, #888); font-size: var(--font-size-md, 13px);
         }
 
         .drill-footer {
-            padding: 12px 20px; border-top: 1px solid var(--border-soft, #eee);
+            padding: var(--space-3, 12px) var(--space-5, 20px); border-top: 1px solid var(--border-soft, #eee);
             display: flex; align-items: center; justify-content: space-between;
-            gap: 12px;
+            gap: var(--space-3, 12px);
         }
         .drill-footer .pager {
-            display: flex; align-items: center; gap: 8px; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #555);
+            display: flex; align-items: center; gap: var(--space-2, 8px); font-size: var(--font-size-sm, 12px); color: var(--text-muted, #555);
         }
         .drill-footer .pager-btn {
-            padding: 4px 12px; border: 1px solid var(--border, #ddd); border-radius: 4px;
+            padding: var(--space-1, 4px) var(--space-3, 12px); border: 1px solid var(--border, #ddd); border-radius: var(--radius-sm, 4px);
             background: var(--surface, #fff); color: var(--text, #333); font-size: var(--font-size-sm, 12px); cursor: pointer;
         }
         .drill-footer .pager-btn:hover:not(:disabled) { background: var(--surface-hover, #f5f5f5); }
         .drill-footer .pager-btn:disabled { opacity: 0.4; cursor: not-allowed; }
         .drill-footer .drill-actions {
-            display: flex; gap: 8px;
+            display: flex; gap: var(--space-2, 8px);
         }
         .drill-footer .btn-export {
             background: var(--rep-accent, #ca5010); color: white; border-color: var(--rep-accent, #ca5010);

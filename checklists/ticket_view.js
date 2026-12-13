@@ -207,7 +207,7 @@ function renderTicketChecklistsInline(ticketId) {
 
     if (!ticketChecklistsData || ticketChecklistsData.length === 0) {
         host.innerHTML = `
-            <div id="sopEmptyStateHost_${ticketId}" style="background: var(--surface, #ffffff); border: 1px dashed var(--border, #cbd5e1); border-radius: 6px; padding: 8px 14px; margin: -15px 0 12px 0; display: flex; justify-content: space-between; align-items: center;">
+            <div id="sopEmptyStateHost_${ticketId}" style="background: var(--surface, #ffffff); border: 1px dashed var(--border, #cbd5e1); border-radius: var(--radius-md, 6px); padding: var(--space-2, 8px) 14px; margin: -15px 0 var(--space-3, 12px) 0; display: flex; justify-content: space-between; align-items: center;">
                 <div style="color: var(--text-muted, #64748b); font-size: var(--font-size-md, 13px);">
                     <strong>${chkT('checklists.panel.title', 'Checklist')}:</strong> ${chkT('checklists.panel.none_attached', 'None attached to this ticket.')}
                 </div>
@@ -231,9 +231,9 @@ function renderTicketChecklistsInline(ticketId) {
                     </button>` : '';
 
     let html = `
-        <div style="background: var(--surface, #ffffff); border: 1px solid var(--border, #e2e8f0); border-radius: 6px; padding: 10px 14px; color: var(--text, #1e293b); box-shadow: 0 1px 2px var(--shadow, rgba(0,0,0,0.04)); margin: ${inWorkspace ? '0' : '-15px'} 0 12px 0;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
-                <div style="display: flex; align-items: center; gap: 8px;">
+        <div style="background: var(--surface, #ffffff); border: 1px solid var(--border, #e2e8f0); border-radius: var(--radius-md, 6px); padding: 10px 14px; color: var(--text, #1e293b); box-shadow: 0 1px 2px var(--shadow, rgba(0,0,0,0.04)); margin: ${inWorkspace ? '0' : '-15px'} 0 12px 0;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-2, 8px);">
+                <div style="display: flex; align-items: center; gap: var(--space-2, 8px);">
                     <span style="font-size: var(--font-size-lg, 14px);">✅</span>
                     <strong style="font-size: var(--font-size-md, 13px); color: var(--text, #1e293b);">${expanded ? chkT('checklists.panel.title', 'Checklist') : chkT('checklists.panel.next_steps', 'Checklist next steps')}</strong>
                 </div>
@@ -246,7 +246,7 @@ function renderTicketChecklistsInline(ticketId) {
                     </button>
                 </div>
             </div>
-            <div style="display: flex; flex-direction: column; gap: 8px;">
+            <div style="display: flex; flex-direction: column; gap: var(--space-2, 8px);">
     `;
 
     ticketChecklistsData.forEach(chk => {
@@ -256,9 +256,9 @@ function renderTicketChecklistsInline(ticketId) {
         const allDone = !nextPendingItem && items.length > 0;
 
         html += `
-            <div style="border: 1px solid var(--border, #f1f5f9); border-radius: 6px; padding: 8px 10px; background: var(--surface-hover, #f8fafc);">
-                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                    <span style="font-size: var(--font-size-sm, 12px); font-weight: 600; color: var(--text, #334155); display: inline-flex; align-items: center; gap: 4px;">${escapeHtml(chk.title)}${closureLockIcon(chk.effective_closure_mode, 12)}</span>
+            <div style="border: 1px solid var(--border, #f1f5f9); border-radius: var(--radius-md, 6px); padding: var(--space-2, 8px) 10px; background: var(--surface-hover, #f8fafc);">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-1, 4px);">
+                    <span style="font-size: var(--font-size-sm, 12px); font-weight: 600; color: var(--text, #334155); display: inline-flex; align-items: center; gap: var(--space-1, 4px);">${escapeHtml(chk.title)}${closureLockIcon(chk.effective_closure_mode, 12)}</span>
                     <div style="display: flex; align-items: center; gap: 6px; font-size: var(--font-size-xs, 11px); color: var(--text-muted, #64748b);">
                         <span style="font-weight: 600; color: ${allDone ? '#16a34a' : 'inherit'};">${percent}%</span>
                         <div style="width: 50px; height: 5px; background: var(--border, #e2e8f0); border-radius: 3px; overflow: hidden;">
@@ -280,30 +280,30 @@ function renderTicketChecklistsInline(ticketId) {
             // A result step is answered with Pass / Fail / Not applicable, never a tick (GH #271).
             html += `
                 <div style="padding: 2px 0; font-size: var(--font-size-sm, 12px);">
-                    <strong style="color: var(--text-muted, #64748b); font-weight: normal; margin-right: 4px;">${escapeHtml(chkT('checklists.panel.next', 'Next:'))}</strong>
+                    <strong style="color: var(--text-muted, #64748b); font-weight: normal; margin-right: var(--space-1, 4px);">${escapeHtml(chkT('checklists.panel.next', 'Next:'))}</strong>
                     ${escapeHtml(nextPendingItem.title)}
-                    <a href="javascript:void(0)" onclick="openChecklistModal(${ticketId})" style="font-size: var(--font-size-xs, 11px); color: var(--primary, #2563eb); text-decoration: none; margin-left: 8px;">View all steps &raquo;</a>
+                    <a href="javascript:void(0)" onclick="openChecklistModal(${ticketId})" style="font-size: var(--font-size-xs, 11px); color: var(--primary, #2563eb); text-decoration: none; margin-left: var(--space-2, 8px);">View all steps &raquo;</a>
                     ${checklistResultButtonsHtml(ticketId, nextPendingItem, false)}
                 </div>
             `;
         } else if (nextPendingItem) {
             const isMand = (nextPendingItem.is_mandatory == 1 || nextPendingItem.is_mandatory === true || nextPendingItem.is_mandatory === '1');
             const reqInputBadge = (nextPendingItem.requires_input == 1) ? `<span style="font-size: var(--font-size-xs, 11px); background: #e0e7ff; color: #3730a3; padding: 1px 5px; border-radius: 3px; margin-left: 6px;">📝 Note required</span>` : '';
-            const roleBadge = nextPendingItem.suggested_role ? `<span style="font-size: var(--font-size-xs, 11px); background: rgba(13,148,136,0.1); color: #0d9488; font-weight: 600; padding: 1px 6px; border-radius: 4px; white-space: nowrap; margin-left: 6px;" title="Suggested Role"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 3px; display: inline-block; vertical-align: -1px;"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>${escapeHtml(nextPendingItem.suggested_role)}</span>` : '';
+            const roleBadge = nextPendingItem.suggested_role ? `<span style="font-size: var(--font-size-xs, 11px); background: rgba(13,148,136,0.1); color: #0d9488; font-weight: 600; padding: 1px 6px; border-radius: var(--radius-sm, 4px); white-space: nowrap; margin-left: 6px;" title="Suggested Role"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 3px; display: inline-block; vertical-align: -1px;"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>${escapeHtml(nextPendingItem.suggested_role)}</span>` : '';
             
             html += `
                 <div style="display: flex; align-items: center; justify-content: space-between; padding: 2px 0;">
-                    <label style="display: flex; align-items: center; gap: 8px; font-size: var(--font-size-sm, 12px); cursor: pointer; color: var(--text, #1e293b); flex: 1;">
+                    <label style="display: flex; align-items: center; gap: var(--space-2, 8px); font-size: var(--font-size-sm, 12px); cursor: pointer; color: var(--text, #1e293b); flex: 1;">
                         <input type="checkbox" onchange="handleStepCheckboxChange(${ticketId}, ${nextPendingItem.id}, this, false)" style="cursor: pointer; width: 15px; height: 15px; accent-color: var(--primary, #2563eb);">
                         <span>
-                            <strong style="color: var(--text-muted, #64748b); font-weight: normal; margin-right: 4px;">Next:</strong>
+                            <strong style="color: var(--text-muted, #64748b); font-weight: normal; margin-right: var(--space-1, 4px);">Next:</strong>
                             ${escapeHtml(nextPendingItem.title)}
                             ${isMand ? '<span style="color: #ef4444; margin-left: 2px; font-weight: bold;" title="Mandatory">*</span>' : ''}
                             ${roleBadge}
                             ${reqInputBadge}
                         </span>
                     </label>
-                    <a href="javascript:void(0)" onclick="openChecklistModal(${ticketId})" style="font-size: var(--font-size-xs, 11px); color: var(--primary, #2563eb); text-decoration: none; white-space: nowrap; margin-left: 8px;">View all steps &raquo;</a>
+                    <a href="javascript:void(0)" onclick="openChecklistModal(${ticketId})" style="font-size: var(--font-size-xs, 11px); color: var(--primary, #2563eb); text-decoration: none; white-space: nowrap; margin-left: var(--space-2, 8px);">View all steps &raquo;</a>
                 </div>
             `;
         }
@@ -328,14 +328,14 @@ function checklistStepRowHtml(ticketId, it, reopenPopout) {
     // `|| it.completed_at` was the client half of the same phantom-column
     // fallback the API carried; there has never been a completed_at.
     const completedDate = formatStepDatetime(it.completed_datetime);
-    const completedMeta = isChecked && it.completed_by_name ? `<div style="font-size: var(--font-size-xs, 11px); color: var(--text-muted, #64748b); margin-left: 24px;">Completed by ${escapeHtml(it.completed_by_name)}${completedDate ? ' on ' + escapeHtml(completedDate) : ''}</div>` : '';
-    const responseMeta = it.response_value ? `<div style="font-size: var(--font-size-xs, 11px); color: #3730a3; background: #eef2ff; padding: 3px 8px; border-radius: 4px; margin-left: 24px; margin-top: 2px; border-left: 2px solid #6366f1;"><strong>Input:</strong> ${escapeHtml(it.response_value)}</div>` : '';
+    const completedMeta = isChecked && it.completed_by_name ? `<div style="font-size: var(--font-size-xs, 11px); color: var(--text-muted, #64748b); margin-left: var(--space-6, 24px);">Completed by ${escapeHtml(it.completed_by_name)}${completedDate ? ' on ' + escapeHtml(completedDate) : ''}</div>` : '';
+    const responseMeta = it.response_value ? `<div style="font-size: var(--font-size-xs, 11px); color: #3730a3; background: #eef2ff; padding: 3px var(--space-2, 8px); border-radius: var(--radius-sm, 4px); margin-left: var(--space-6, 24px); margin-top: 2px; border-left: 2px solid #6366f1;"><strong>Input:</strong> ${escapeHtml(it.response_value)}</div>` : '';
     const reqBadge = (!isChecked && it.requires_input == 1) ? `<span style="font-size: var(--font-size-xs, 11px); background: #e0e7ff; color: #3730a3; padding: 1px 5px; border-radius: 3px; margin-left: 6px;">📝 Note required</span>` : '';
-    const roleBadge = it.suggested_role ? `<span style="font-size: var(--font-size-xs, 11px); background: rgba(13,148,136,0.1); color: #0d9488; font-weight: 600; padding: 1px 6px; border-radius: 4px; white-space: nowrap; margin-left: 6px;" title="Suggested Role"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 3px; display: inline-block; vertical-align: -1px;"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>${escapeHtml(it.suggested_role)}</span>` : '';
+    const roleBadge = it.suggested_role ? `<span style="font-size: var(--font-size-xs, 11px); background: rgba(13,148,136,0.1); color: #0d9488; font-weight: 600; padding: 1px 6px; border-radius: var(--radius-sm, 4px); white-space: nowrap; margin-left: 6px;" title="Suggested Role"><svg xmlns="http://www.w3.org/2000/svg" width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="margin-right: 3px; display: inline-block; vertical-align: -1px;"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>${escapeHtml(it.suggested_role)}</span>` : '';
 
     return `
-        <div style="padding: 4px 0;">
-            <label style="display: flex; align-items: flex-start; gap: 8px; cursor: pointer; font-size: var(--font-size-md, 13px); color: var(--text, #1e293b);">
+        <div style="padding: var(--space-1, 4px) 0;">
+            <label style="display: flex; align-items: flex-start; gap: var(--space-2, 8px); cursor: pointer; font-size: var(--font-size-md, 13px); color: var(--text, #1e293b);">
                 <input type="checkbox" ${isChecked ? 'checked' : ''} onchange="handleStepCheckboxChange(${ticketId}, ${it.id}, this, ${reopenPopout ? 'true' : 'false'})" style="cursor: pointer; width: 16px; height: 16px; margin-top: 2px; accent-color: var(--primary, #2563eb);">
                 <div style="flex: 1;">
                     <span style="${isChecked ? 'text-decoration: line-through; color: var(--text-muted, #94a3b8);' : ''}">
@@ -390,17 +390,17 @@ function checklistResultStepRowHtml(ticketId, it, reopenPopout) {
     const isMand = (it.is_mandatory == 1 || it.is_mandatory === true || it.is_mandatory === '1');
     const completedDate = formatStepDatetime(it.completed_datetime);
     const by = it.result && it.completed_by_name
-        ? `<div style="font-size: var(--font-size-xs, 11px); color: var(--text-muted, #64748b); margin-top: 4px;">${escapeHtml(chkT('checklists.panel.result_by', 'Recorded by {name}').replace('{name}', it.completed_by_name))}${completedDate ? ' · ' + escapeHtml(completedDate) : ''}</div>`
+        ? `<div style="font-size: var(--font-size-xs, 11px); color: var(--text-muted, #64748b); margin-top: var(--space-1, 4px);">${escapeHtml(chkT('checklists.panel.result_by', 'Recorded by {name}').replace('{name}', it.completed_by_name))}${completedDate ? ' · ' + escapeHtml(completedDate) : ''}</div>`
         : '';
     const exception = it.result === 'fail' && it.exception_note
-        ? `<div style="font-size: var(--font-size-sm, 12px); color: #991b1b; background: #fef2f2; padding: 4px 8px; border-radius: 4px; margin-top: 4px; border-left: 2px solid #dc2626;">${escapeHtml(chkT('checklists.panel.result_exception', 'What went wrong: {note}').replace('{note}', it.exception_note))}</div>`
+        ? `<div style="font-size: var(--font-size-sm, 12px); color: #991b1b; background: #fef2f2; padding: var(--space-1, 4px) var(--space-2, 8px); border-radius: var(--radius-sm, 4px); margin-top: var(--space-1, 4px); border-left: 2px solid #dc2626;">${escapeHtml(chkT('checklists.panel.result_exception', 'What went wrong: {note}').replace('{note}', it.exception_note))}</div>`
         : '';
     return `
-        <div style="padding: 4px 0 4px 24px; font-size: var(--font-size-md, 13px); color: var(--text, #1e293b);">
+        <div style="padding: var(--space-1, 4px) 0 var(--space-1, 4px) var(--space-6, 24px); font-size: var(--font-size-md, 13px); color: var(--text, #1e293b);">
             <div>
                 ${escapeHtml(it.title)}
                 ${isMand ? '<span style="color: #ef4444; font-weight: bold; margin-left: 2px;" title="Mandatory">*</span>' : ''}
-                ${it.suggested_role ? `<span style="font-size: var(--font-size-xs, 11px); background: rgba(13,148,136,0.1); color: #0d9488; font-weight: 600; padding: 1px 6px; border-radius: 4px; margin-left: 6px;">${escapeHtml(it.suggested_role)}</span>` : ''}
+                ${it.suggested_role ? `<span style="font-size: var(--font-size-xs, 11px); background: rgba(13,148,136,0.1); color: #0d9488; font-weight: 600; padding: 1px 6px; border-radius: var(--radius-sm, 4px); margin-left: 6px;">${escapeHtml(it.suggested_role)}</span>` : ''}
             </div>
             ${checklistStepDescHtml(it)}
             ${checklistResultButtonsHtml(ticketId, it, reopenPopout)}
@@ -429,12 +429,12 @@ function chooseTicketStepResult(ticketId, itemId, result, reopenPopout) {
         document.body.appendChild(modal);
     }
     modal.innerHTML = `
-        <div style="background: var(--surface, #ffffff); border-radius: 8px; width: 90%; max-width: 440px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); border: 1px solid var(--border, #cbd5e1); color: var(--text, #1e293b); padding: 18px;">
-            <h4 style="margin: 0 0 8px 0; font-size: var(--font-size-xl, 16px); font-weight: 600;">${escapeHtml(chkT('checklists.panel.fail_title', 'What went wrong?'))}</h4>
+        <div style="background: var(--surface, #ffffff); border-radius: var(--radius-lg, 8px); width: 90%; max-width: 440px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); border: 1px solid var(--border, #cbd5e1); color: var(--text, #1e293b); padding: 18px;">
+            <h4 style="margin: 0 0 var(--space-2, 8px) 0; font-size: var(--font-size-xl, 16px); font-weight: 600;">${escapeHtml(chkT('checklists.panel.fail_title', 'What went wrong?'))}</h4>
             <p style="font-size: var(--font-size-sm, 12px); color: var(--text-muted, #64748b); margin: 0 0 10px 0;">${escapeHtml(info ? info.item.title : '')}</p>
-            <textarea id="chkFailNote" rows="3" style="width: 100%; box-sizing: border-box; padding: 7px 10px; font-size: var(--font-size-md, 13px); border: 1px solid var(--border, #cbd5e1); border-radius: 4px; background: var(--surface, #fff); color: var(--text, #333);"
+            <textarea id="chkFailNote" rows="3" style="width: 100%; box-sizing: border-box; padding: 7px 10px; font-size: var(--font-size-md, 13px); border: 1px solid var(--border, #cbd5e1); border-radius: var(--radius-sm, 4px); background: var(--surface, #fff); color: var(--text, #333);"
                       placeholder="${escapeHtml(chkT('checklists.panel.fail_placeholder', 'Say what failed, so the record shows it'))}"></textarea>
-            <div id="chkFailError" style="display: none; color: #ef4444; font-size: var(--font-size-xs, 11px); margin-top: 4px;">${escapeHtml(chkT('checklists.panel.fail_needed', 'A failed step needs a note on what went wrong.'))}</div>
+            <div id="chkFailError" style="display: none; color: #ef4444; font-size: var(--font-size-xs, 11px); margin-top: var(--space-1, 4px);">${escapeHtml(chkT('checklists.panel.fail_needed', 'A failed step needs a note on what went wrong.'))}</div>
             <div class="modal-footer" style="border-top: none; padding-right: 0; padding-bottom: 0;">
                 <button class="btn btn-secondary" type="button" onclick="closeDataCaptureModal()">${escapeHtml(chkT('checklists.panel.cancel', 'Cancel'))}</button>
                 <button class="btn btn-primary" type="button" id="chkFailSave">${escapeHtml(chkT('checklists.panel.save', 'Save'))}</button>
@@ -512,7 +512,7 @@ function openChecklistModal(ticketId) {
     if (!ticketChecklistsData || ticketChecklistsData.length === 0) {
         checklistsHtml = `
             <div style="text-align: center; padding: 30px; color: var(--text-muted, #64748b);">
-                <p style="margin-bottom: 12px;">No checklists are attached to this ticket.</p>
+                <p style="margin-bottom: var(--space-3, 12px);">No checklists are attached to this ticket.</p>
                 <button class="btn btn-primary" type="button" onclick="closeChecklistModal(); openAttachChecklistModal(${ticketId});">
                     ${chkT('checklists.panel.attach', 'Attach')}
                 </button>
@@ -522,7 +522,7 @@ function openChecklistModal(ticketId) {
         ticketChecklistsData.forEach(chk => {
             const percent = chk.percent || 0;
             checklistsHtml += `
-                <div style="border: 1px solid var(--border, #e2e8f0); border-radius: 8px; margin-bottom: 16px; overflow: hidden; background: var(--surface, #ffffff);">
+                <div style="border: 1px solid var(--border, #e2e8f0); border-radius: var(--radius-lg, 8px); margin-bottom: var(--space-4, 16px); overflow: hidden; background: var(--surface, #ffffff);">
                     <div style="padding: 10px 14px; background: var(--surface-hover, #f8fafc); border-bottom: 1px solid var(--border, #e2e8f0); display: flex; justify-content: space-between; align-items: center;">
                         <div>
                             <strong style="font-size: var(--font-size-lg, 14px); color: var(--text, #1e293b); display: inline-flex; align-items: center; gap: 6px;">${escapeHtml(chk.title)}${closureLockIcon(chk.effective_closure_mode, 13)}</strong>
@@ -530,14 +530,14 @@ function openChecklistModal(ticketId) {
                                 ${chk.completed_items || 0} of ${chk.total_items || 0} steps completed (${percent}%)
                             </div>
                         </div>
-                        <div style="display: flex; gap: 8px; align-items: center;">
+                        <div style="display: flex; gap: var(--space-2, 8px); align-items: center;">
                             <div style="width: 80px; height: 6px; background: var(--border, #e2e8f0); border-radius: 3px; overflow: hidden;">
                                 <div style="width: ${percent}%; height: 100%; background: ${percent === 100 ? '#16a34a' : 'var(--primary, #2563eb)'};"></div>
                             </div>
                             <button type="button" onclick="removeTicketChecklist(${ticketId}, ${chk.id})" title="Remove checklist" style="border: none; background: none; color: #ef4444; font-size: var(--font-size-xl, 16px); cursor: pointer; padding: 2px 6px;">&times;</button>
                         </div>
                     </div>
-                    <div style="padding: 10px 14px; display: flex; flex-direction: column; gap: 8px;">
+                    <div style="padding: 10px 14px; display: flex; flex-direction: column; gap: var(--space-2, 8px);">
             `;
 
             (chk.items || []).forEach(it => {
@@ -549,20 +549,20 @@ function openChecklistModal(ticketId) {
     }
 
     modal.innerHTML = `
-        <div style="background: var(--surface, #ffffff); border-radius: 8px; width: 92%; max-width: 650px; max-height: 85vh; display: flex; flex-direction: column; box-shadow: 0 10px 25px rgba(0,0,0,0.25); border: 1px solid var(--border, #cbd5e1); color: var(--text, #1e293b);">
+        <div style="background: var(--surface, #ffffff); border-radius: var(--radius-lg, 8px); width: 92%; max-width: 650px; max-height: 85vh; display: flex; flex-direction: column; box-shadow: 0 10px 25px rgba(0,0,0,0.25); border: 1px solid var(--border, #cbd5e1); color: var(--text, #1e293b);">
             <div style="padding: 14px 18px; border-bottom: 1px solid var(--border, #e2e8f0); display: flex; justify-content: space-between; align-items: center;">
-                <div style="display: flex; align-items: center; gap: 8px;">
+                <div style="display: flex; align-items: center; gap: var(--space-2, 8px);">
                     <span style="font-size: var(--font-size-2xl, 18px);">✅</span>
                     <h3 style="margin: 0; font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #1e293b);">${chkT('checklists.panel.modal_title', 'Checklists for ticket #{id}').replace('{id}', ticketId)}</h3>
                 </div>
-                <div style="display: flex; gap: 8px; align-items: center;">
+                <div style="display: flex; gap: var(--space-2, 8px); align-items: center;">
                     <button type="button" class="chk-chip" onclick="openAttachChecklistModal(${ticketId})">
                         ${chkT('checklists.panel.attach', 'Attach')}
                     </button>
                     
                 </div>
             </div>
-            <div style="padding: 16px 18px; overflow-y: auto; flex: 1;">
+            <div style="padding: var(--space-4, 16px) 18px; overflow-y: auto; flex: 1;">
                 ${checklistsHtml}
             </div>
             <div class="modal-footer">
@@ -614,8 +614,8 @@ function promptDataCapture(ticketId, item, checklistTitle, reopenPopout) {
     const placeholder = item.input_placeholder || 'Enter step details, serial #, or note...';
 
     modal.innerHTML = `
-        <div style="background: var(--surface, #ffffff); border-radius: 8px; width: 90%; max-width: 440px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); border: 1px solid var(--border, #cbd5e1); color: var(--text, #1e293b); padding: 18px;">
-            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;">
+        <div style="background: var(--surface, #ffffff); border-radius: var(--radius-lg, 8px); width: 90%; max-width: 440px; box-shadow: 0 10px 25px rgba(0,0,0,0.3); border: 1px solid var(--border, #cbd5e1); color: var(--text, #1e293b); padding: 18px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-3, 12px);">
                 <h4 style="margin: 0; font-size: var(--font-size-xl, 16px); font-weight: 600;">📝 Step Data Capture</h4>
                 
             </div>
@@ -623,11 +623,11 @@ function promptDataCapture(ticketId, item, checklistTitle, reopenPopout) {
                 Step: <strong>${escapeHtml(item.title)}</strong>
             </p>
             <div style="margin-bottom: 14px;">
-                <label style="display: block; font-size: var(--font-size-sm, 12px); margin-bottom: 4px; font-weight: 500;">
+                <label style="display: block; font-size: var(--font-size-sm, 12px); margin-bottom: var(--space-1, 4px); font-weight: 500;">
                     Details / Recorded Value: <span style="color: #ef4444;">*</span>
                 </label>
-                <input type="text" id="chkCaptureInput" style="width: 100%; box-sizing: border-box; padding: 7px 10px; font-size: var(--font-size-md, 13px); border: 1px solid var(--border, #cbd5e1); border-radius: 4px; background: var(--surface, #fff); color: var(--text, #333);" placeholder="${escapeHtml(placeholder)}" autofocus>
-                <div id="chkCaptureError" style="display: none; color: #ef4444; font-size: var(--font-size-xs, 11px); margin-top: 4px;">This step requires a value or note. Please enter details before completing.</div>
+                <input type="text" id="chkCaptureInput" style="width: 100%; box-sizing: border-box; padding: 7px 10px; font-size: var(--font-size-md, 13px); border: 1px solid var(--border, #cbd5e1); border-radius: var(--radius-sm, 4px); background: var(--surface, #fff); color: var(--text, #333);" placeholder="${escapeHtml(placeholder)}" autofocus>
+                <div id="chkCaptureError" style="display: none; color: #ef4444; font-size: var(--font-size-xs, 11px); margin-top: var(--space-1, 4px);">This step requires a value or note. Please enter details before completing.</div>
             </div>
             <div class="modal-footer" style="border-top: none; padding-right: 0; padding-bottom: 0;">
                 <button class="btn btn-secondary" type="button" onclick="closeDataCaptureModal()">
@@ -773,14 +773,14 @@ async function openAttachChecklistModal(ticketId) {
     }
 
     modal.innerHTML = `
-        <div class="chk-attach-dialog" style="background: var(--surface, #ffffff); border-radius: 8px; width: 90%; max-width: 560px; display: flex; flex-direction: column; box-shadow: 0 10px 25px rgba(0,0,0,0.25); border: 1px solid var(--border, #cbd5e1); color: var(--text, #1e293b);">
+        <div class="chk-attach-dialog" style="background: var(--surface, #ffffff); border-radius: var(--radius-lg, 8px); width: 90%; max-width: 560px; display: flex; flex-direction: column; box-shadow: 0 10px 25px rgba(0,0,0,0.25); border: 1px solid var(--border, #cbd5e1); color: var(--text, #1e293b);">
             <div style="padding: 14px 18px; border-bottom: 1px solid var(--border, #e2e8f0); display: flex; justify-content: space-between; align-items: center;">
                 <h4 style="margin: 0; font-size: var(--font-size-xl, 16px); font-weight: 600;">Attach checklist</h4>
             </div>
-            <div style="padding: 12px 18px 6px 18px;">
-                <input type="text" id="chkSearchInput" onkeyup="filterTemplatesList(${ticketId})" placeholder="Search checklists..." style="width: 100%; box-sizing: border-box; padding: 7px 10px; font-size: var(--font-size-md, 13px); border: 1px solid var(--border, #cbd5e1); border-radius: 4px; background: var(--surface, #fff); color: var(--text, #333);">
+            <div style="padding: var(--space-3, 12px) 18px 6px 18px;">
+                <input type="text" id="chkSearchInput" onkeyup="filterTemplatesList(${ticketId})" placeholder="Search checklists..." style="width: 100%; box-sizing: border-box; padding: 7px 10px; font-size: var(--font-size-md, 13px); border: 1px solid var(--border, #cbd5e1); border-radius: var(--radius-sm, 4px); background: var(--surface, #fff); color: var(--text, #333);">
             </div>
-            <div id="chkTemplatesList" class="chk-attach-list" style="padding: 10px 18px; display: flex; flex-direction: column; gap: 8px;">
+            <div id="chkTemplatesList" class="chk-attach-list" style="padding: 10px 18px; display: flex; flex-direction: column; gap: var(--space-2, 8px);">
             </div>
             <div class="modal-footer">
                 <button class="btn btn-secondary" type="button" onclick="closeAttachModal()">
@@ -823,7 +823,7 @@ function filterTemplatesList(ticketId) {
     });
 
     if (scored.length === 0) {
-        list.innerHTML = `<div style="text-align: center; color: var(--text-muted, #64748b); padding: 20px; font-size: var(--font-size-md, 13px);">${chkT('checklists.panel.no_match', 'No matching checklists found.')}</div>`;
+        list.innerHTML = `<div style="text-align: center; color: var(--text-muted, #64748b); padding: var(--space-5, 20px); font-size: var(--font-size-md, 13px);">${chkT('checklists.panel.no_match', 'No matching checklists found.')}</div>`;
         return;
     }
 
@@ -947,7 +947,7 @@ function styleSopResponsesInNotes() {
         if (text.includes("Response:")) {
             const formatted = el.innerHTML.replace(
                 /(Response:\s*)([^\n<]+)/g,
-                `<span style="color: #64748b; font-weight: 500;">$1</span><span style="font-style: italic; color: #2563eb; font-weight: 600; background: #eff6ff; padding: 2px 6px; border-radius: 4px; display: inline-block; margin-top: 2px;">$2</span>`
+                `<span style="color: #64748b; font-weight: 500;">$1</span><span style="font-style: italic; color: #2563eb; font-weight: 600; background: #eff6ff; padding: 2px 6px; border-radius: var(--radius-sm, 4px); display: inline-block; margin-top: 2px;">$2</span>`
             );
             el.innerHTML = formatted;
             el.dataset.sopStyled = "true";
@@ -1008,9 +1008,9 @@ async function checkAndShowSopSuggestion(ticketId) {
                 const targetIcon = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" style="display:inline-block; vertical-align:-1px; margin-right:3px;"><circle cx="12" cy="12" r="10"></circle><circle cx="12" cy="12" r="6"></circle><circle cx="12" cy="12" r="2"></circle></svg>`;
 
                 itemsHtml += `
-                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 0; gap: 12px; ${borderBottom}">
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 6px 0; gap: var(--space-3, 12px); ${borderBottom}">
                         <!-- Left side: Title and Category badge (shrinks with ellipsis if space is constrained) -->
-                        <div style="min-width: 0; flex: 1; display: flex; align-items: center; gap: 8px; overflow: hidden;">
+                        <div style="min-width: 0; flex: 1; display: flex; align-items: center; gap: var(--space-2, 8px); overflow: hidden;">
                             <span style="font-weight: 600; color: #0f766e; font-size: var(--font-size-md, 13px); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="${escapeHtml(s.title)}">
                                 ${escapeHtml(s.title)}
                             </span>
@@ -1020,11 +1020,11 @@ async function checkAndShowSopSuggestion(ticketId) {
                         </div>
 
                         <!-- Right side: Confidence pill directly before the Attach button (never shrinks) -->
-                        <div style="flex-shrink: 0; display: flex; align-items: center; gap: 8px;">
-                            <span style="display: inline-flex; align-items: center; font-size: var(--font-size-xs, 11px); font-weight: 600; background: #e6fffa; color: #0d9488; border: 1px solid #99f6e4; padding: 2px 8px; border-radius: 12px; white-space: nowrap; cursor: help;" ${confTooltip}>
+                        <div style="flex-shrink: 0; display: flex; align-items: center; gap: var(--space-2, 8px);">
+                            <span style="display: inline-flex; align-items: center; font-size: var(--font-size-xs, 11px); font-weight: 600; background: #e6fffa; color: #0d9488; border: 1px solid #99f6e4; padding: 2px var(--space-2, 8px); border-radius: 12px; white-space: nowrap; cursor: help;" ${confTooltip}>
                                 ${targetIcon}${conf}%
                             </span>
-                            <button type="button" onclick="attachSopToTicket(${ticketId}, ${s.id})" style="background: #0d9488; color: #fff; border: none; padding: 4px 10px; font-size: var(--font-size-xs, 11px); border-radius: 4px; font-weight: 600; cursor: pointer; white-space: nowrap;">
+                            <button type="button" onclick="attachSopToTicket(${ticketId}, ${s.id})" style="background: #0d9488; color: #fff; border: none; padding: var(--space-1, 4px) 10px; font-size: var(--font-size-xs, 11px); border-radius: var(--radius-sm, 4px); font-weight: 600; cursor: pointer; white-space: nowrap;">
                                 ${chkT('checklists.panel.attach', 'Attach')}
                             </button>
                         </div>
@@ -1035,15 +1035,15 @@ async function checkAndShowSopSuggestion(ticketId) {
             hostDiv.innerHTML = `
                 <div style="display: flex; flex-direction: column; width: 100%; gap: 6px;">
                     <!-- First row: Explicit matches count on left, Browse & Dismiss on right -->
-                    <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 4px; border-bottom: 1px solid #99f6e4;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: var(--space-1, 4px); border-bottom: 1px solid #99f6e4;">
                         <div style="font-size: var(--font-size-sm, 12px); font-weight: 700; color: #0f766e; display: flex; align-items: center; gap: 6px;">
                             <span>${matchLabel}</span>
                         </div>
                         <div style="display: flex; align-items: center; gap: 10px;">
-                            <button type="button" class="chk-chip" onclick="openAttachChecklistModal(${ticketId})" style="padding: 2px 8px; font-size: var(--font-size-xs, 11px); cursor: pointer; border-radius: 4px; border: 1px solid #99f6e4; background: #ffffff; color: #0f766e; font-weight: 500;">
+                            <button type="button" class="chk-chip" onclick="openAttachChecklistModal(${ticketId})" style="padding: 2px var(--space-2, 8px); font-size: var(--font-size-xs, 11px); cursor: pointer; border-radius: var(--radius-sm, 4px); border: 1px solid #99f6e4; background: #ffffff; color: #0f766e; font-weight: 500;">
                                 Browse all checklists
                             </button>
-                            <button type="button" onclick="dismissSopSuggestion(${ticketId})" style="background: none; border: none; color: #0f766e; font-size: var(--font-size-sm, 12px); cursor: pointer; padding: 2px 4px; opacity: 0.8;" title="Dismiss suggestions">
+                            <button type="button" onclick="dismissSopSuggestion(${ticketId})" style="background: none; border: none; color: #0f766e; font-size: var(--font-size-sm, 12px); cursor: pointer; padding: 2px var(--space-1, 4px); opacity: 0.8;" title="Dismiss suggestions">
                                 ✕ Dismiss
                             </button>
                         </div>

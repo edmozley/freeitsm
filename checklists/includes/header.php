@@ -102,7 +102,7 @@ if (!isset($modules) || !is_array($modules)) {
 }
 .checklists-sidebar-hover .chk-layout .chk-sidebar:hover {
     width: 260px;
-    padding: 20px;
+    padding: var(--space-5, 20px);
     overflow-y: auto;
 }
 .checklists-sidebar-hover .chk-layout .chk-sidebar > * {

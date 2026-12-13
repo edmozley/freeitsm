@@ -57,7 +57,7 @@ $translationNamespaces = ['common', 'software'];
             overflow-y: auto;
             max-width: none;
             margin: 0;
-            padding: 16px 30px 24px;
+            padding: var(--space-4, 16px) 30px var(--space-6, 24px);
         }
 
         /* Purple theme for Software tabs */
@@ -65,7 +65,7 @@ $translationNamespaces = ['common', 'software'];
         .tab.active { color: var(--accent, #5c6bc0); border-bottom-color: var(--accent, #5c6bc0); }
 
         .section-header {
-            padding: 18px 24px;
+            padding: 18px var(--space-6, 24px);
             border-bottom: 1px solid var(--border, #e0e0e0);
             display: flex;
             justify-content: space-between;
@@ -86,7 +86,7 @@ $translationNamespaces = ['common', 'software'];
         }
 
         .section-description {
-            padding: 14px 24px;
+            padding: 14px var(--space-6, 24px);
             background: var(--surface-2, #f8f9fa);
             border-bottom: 1px solid var(--border-soft, #eee);
             font-size: var(--font-size-md, 13px);
@@ -99,9 +99,9 @@ $translationNamespaces = ['common', 'software'];
         }
 
         .btn {
-            padding: 8px 16px;
+            padding: var(--space-2, 8px) var(--space-4, 16px);
             border: none;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-md, 13px);
             font-weight: 500;
             cursor: pointer;
@@ -160,7 +160,7 @@ $translationNamespaces = ['common', 'software'];
         }
 
         .btn-sm {
-            padding: 5px 12px;
+            padding: 5px var(--space-3, 12px);
             font-size: var(--font-size-sm, 12px);
         }
 
@@ -171,7 +171,7 @@ $translationNamespaces = ['common', 'software'];
 
         .key-table thead th {
             background: var(--surface-2, #f8f9fa);
-            padding: 10px 24px;
+            padding: 10px var(--space-6, 24px);
             text-align: left;
             font-size: var(--font-size-sm, 12px);
             font-weight: 600;
@@ -182,7 +182,7 @@ $translationNamespaces = ['common', 'software'];
         }
 
         .key-table tbody td {
-            padding: 12px 24px;
+            padding: var(--space-3, 12px) var(--space-6, 24px);
             border-bottom: 1px solid var(--border-soft, #eee);
             font-size: var(--font-size-lg, 14px);
             color: var(--text, #333);
@@ -201,11 +201,11 @@ $translationNamespaces = ['common', 'software'];
             font-family: 'Consolas', 'Courier New', monospace;
             font-size: var(--font-size-md, 13px);
             background: var(--surface-hover, #f5f5f5);
-            padding: 4px 10px;
-            border-radius: 4px;
+            padding: var(--space-1, 4px) 10px;
+            border-radius: var(--radius-sm, 4px);
             display: inline-flex;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-2, 8px);
             max-width: 360px;
             word-break: break-all;
         }
@@ -253,7 +253,7 @@ $translationNamespaces = ['common', 'software'];
 
         .key-actions {
             display: flex;
-            gap: 4px;
+            gap: var(--space-1, 4px);
         }
         /* Icon-only row actions — matches the canonical settings tables
            in change-management / calendar / morning-checks. Module
@@ -262,7 +262,7 @@ $translationNamespaces = ['common', 'software'];
         .action-btn {
             background: none;
             border: none;
-            padding: 4px;
+            padding: var(--space-1, 4px);
             color: var(--text-muted, #666);
             display: inline-flex;
             align-items: center;
@@ -306,9 +306,9 @@ $translationNamespaces = ['common', 'software'];
             display: none;
             background: var(--success-bg, #e8f5e9);
             border: 1px solid var(--success-border, #a5d6a7);
-            border-radius: 6px;
-            padding: 16px 20px;
-            margin: 16px 24px;
+            border-radius: var(--radius-md, 6px);
+            padding: var(--space-4, 16px) var(--space-5, 20px);
+            margin: var(--space-4, 16px) var(--space-6, 24px);
         }
 
         .new-key-banner p {
@@ -323,12 +323,12 @@ $translationNamespaces = ['common', 'software'];
             font-size: var(--font-size-lg, 14px);
             background: var(--surface, #fff);
             padding: 10px 14px;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             border: 1px solid var(--success-border, #c8e6c9);
             display: flex;
             align-items: center;
             justify-content: space-between;
-            gap: 12px;
+            gap: var(--space-3, 12px);
             word-break: break-all;
         }
 
@@ -355,21 +355,21 @@ $translationNamespaces = ['common', 'software'];
 
         .confirm-box {
             background: var(--surface, #fff);
-            border-radius: 8px;
-            padding: 24px;
+            border-radius: var(--radius-lg, 8px);
+            padding: var(--space-6, 24px);
             max-width: 420px;
             width: 90%;
             box-shadow: 0 8px 30px var(--shadow, rgba(0,0,0,0.2));
         }
 
         .confirm-box h4 {
-            margin: 0 0 12px 0;
+            margin: 0 0 var(--space-3, 12px) 0;
             font-size: var(--font-size-xl, 16px);
             color: var(--text, #333);
         }
 
         .confirm-box p {
-            margin: 0 0 20px 0;
+            margin: 0 0 var(--space-5, 20px) 0;
             font-size: var(--font-size-lg, 14px);
             color: var(--text-muted, #666);
         }
@@ -397,9 +397,9 @@ $translationNamespaces = ['common', 'software'];
                     </svg>
                     <?php echo htmlspecialchars(t('software.settings.heading')); ?>
                 </h3>
-                <div style="display:flex;align-items:center;gap:8px;">
+                <div style="display:flex;align-items:center;gap:var(--space-2, 8px);">
                     <input type="text" id="keyLabelInput" placeholder="<?php echo htmlspecialchars(t('software.settings.label_input')); ?>" maxlength="100"
-                           style="padding:7px 12px;border:1px solid var(--border, #ddd);border-radius:4px;font-size:var(--font-size-md, 13px);width:180px;background:var(--surface, #fff);color:var(--text, #333);">
+                           style="padding:7px var(--space-3, 12px);border:1px solid var(--border, #ddd);border-radius:var(--radius-sm, 4px);font-size:var(--font-size-md, 13px);width:180px;background:var(--surface, #fff);color:var(--text, #333);">
                     <button class="btn btn-primary" onclick="generateKey()">
                         <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                             <line x1="12" y1="5" x2="12" y2="19"></line>

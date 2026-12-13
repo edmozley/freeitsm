@@ -53,19 +53,19 @@ $ready = assetLabelsSchemaReady($conn);
         * { box-sizing: border-box; }
         body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
                background: var(--surface-2, #f3f6fa); color: var(--text, #222); }
-        .bar { background: var(--accent, #546e7a); color: var(--on-accent, #fff); padding: 13px 16px;
-               display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+        .bar { background: var(--accent, #546e7a); color: var(--on-accent, #fff); padding: 13px var(--space-4, 16px);
+               display: flex; align-items: center; justify-content: space-between; gap: var(--space-3, 12px); }
         .bar h1 { font-size: var(--font-size-xl, 16px); margin: 0; font-weight: 600; }
         .bar a { color: var(--on-accent, #fff); font-size: var(--font-size-md, 13px); text-decoration: none; opacity: 0.9; }
-        .wrap { max-width: 620px; margin: 0 auto; padding: 16px; }
+        .wrap { max-width: 620px; margin: 0 auto; padding: var(--space-4, 16px); }
         .card { background: var(--surface, #fff); border: 1px solid var(--border, #e2e6ea);
-                border-radius: 12px; padding: 16px; margin-bottom: 14px; }
-        .step-label { display: block; font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--text-muted, #667); margin: 0 0 8px; }
-        .hint { font-size: var(--font-size-md, 13px); color: var(--text-muted, #778); margin: 8px 0 0; line-height: 1.45; }
+                border-radius: 12px; padding: var(--space-4, 16px); margin-bottom: 14px; }
+        .step-label { display: block; font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--text-muted, #667); margin: 0 0 var(--space-2, 8px); }
+        .hint { font-size: var(--font-size-md, 13px); color: var(--text-muted, #778); margin: var(--space-2, 8px) 0 0; line-height: 1.45; }
 
         /* Mode switch. Two jobs, and which one you're doing changes what a scan
            MEANS — so it is a visible choice, not a hidden preference. */
-        .modes { display: flex; gap: 0; border: 1px solid var(--border, #cfd6dd); border-radius: 10px; overflow: hidden; }
+        .modes { display: flex; gap: 0; border: 1px solid var(--border, #cfd6dd); border-radius: var(--radius-xl, 10px); overflow: hidden; }
         .modes button {
             flex: 1; min-height: 46px; font-size: var(--font-size-xl, 16px); font-weight: 600; border: 0; cursor: pointer;
             background: var(--surface, #fff); color: var(--text-muted, #667);
@@ -73,14 +73,14 @@ $ready = assetLabelsSchemaReady($conn);
         .modes button.on { background: var(--accent, #546e7a); color: var(--on-accent, #fff); }
 
         select.big, input.big {
-            width: 100%; min-height: 50px; font-size: var(--font-size-xl, 16px); padding: 10px 12px;
-            border-radius: 10px; border: 1px solid var(--border, #cfd6dd);
+            width: 100%; min-height: 50px; font-size: var(--font-size-xl, 16px); padding: 10px var(--space-3, 12px);
+            border-radius: var(--radius-xl, 10px); border: 1px solid var(--border, #cfd6dd);
             background: var(--surface, #fff); color: var(--text, #222);
         }
         /* 16px above is not a style choice: iOS zooms the page for anything
            smaller, and a zoomed page is a broken one on a screen this size. */
         input.big { font-family: 'Consolas', monospace; letter-spacing: 0.5px; }
-        .field + .field { margin-top: 12px; }
+        .field + .field { margin-top: var(--space-3, 12px); }
 
         /* Camera. The frame is a guide, not a crop — decoding uses the whole
            frame, because insisting people line the code up exactly is how a
@@ -98,23 +98,23 @@ $ready = assetLabelsSchemaReady($conn);
         }
         .cam .camstate {
             position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-            padding: 20px; text-align: center; color: #fff; font-size: var(--font-size-lg, 14px); line-height: 1.5;
+            padding: var(--space-5, 20px); text-align: center; color: #fff; font-size: var(--font-size-lg, 14px); line-height: 1.5;
         }
 
-        .live { margin-top: 12px; font-size: var(--font-size-lg, 14px); font-weight: 600; min-height: 20px; }
+        .live { margin-top: var(--space-3, 12px); font-size: var(--font-size-lg, 14px); font-weight: 600; min-height: 20px; }
         .live.ok   { color: var(--success-text, #166534); }
         .live.warn { color: var(--warning-text, #92400e); }
         .live.err  { color: var(--danger-text, #991b1b); }
 
-        .found { margin-top: 12px; padding: 12px; border-radius: 10px;
+        .found { margin-top: var(--space-3, 12px); padding: var(--space-3, 12px); border-radius: var(--radius-xl, 10px);
                  background: var(--success-bg, #dcfce7); color: var(--success-text, #166534); font-size: var(--font-size-lg, 14px); }
         .found strong { display: block; font-size: var(--font-size-xl, 16px); margin-bottom: 2px; }
-        .miss  { margin-top: 12px; padding: 12px; border-radius: 10px;
+        .miss  { margin-top: var(--space-3, 12px); padding: var(--space-3, 12px); border-radius: var(--radius-xl, 10px);
                  background: var(--danger-bg, #fee2e2); color: var(--danger-text, #991b1b); font-size: var(--font-size-lg, 14px); }
 
-        .btn-row { display: flex; gap: 8px; margin-top: 12px; }
+        .btn-row { display: flex; gap: var(--space-2, 8px); margin-top: var(--space-3, 12px); }
         .btn-row button, .btn-row a {
-            flex: 1; min-height: 46px; font-size: var(--font-size-xl, 16px); font-weight: 600; border-radius: 10px;
+            flex: 1; min-height: 46px; font-size: var(--font-size-xl, 16px); font-weight: 600; border-radius: var(--radius-xl, 10px);
             border: 1px solid var(--border, #cfd6dd); background: var(--surface, #fff);
             color: var(--text, #222); cursor: pointer; text-decoration: none;
             display: inline-flex; align-items: center; justify-content: center;
@@ -122,7 +122,7 @@ $ready = assetLabelsSchemaReady($conn);
         .btn-row button[disabled] { opacity: 0.5; cursor: default; }
 
         .done-list { font-size: var(--font-size-md, 13px); color: var(--text-muted, #667); margin: 0; padding-left: 18px; }
-        .done-list li { margin-bottom: 4px; }
+        .done-list li { margin-bottom: var(--space-1, 4px); }
         .counter { font-size: var(--font-size-md, 13px); opacity: 0.9; }
         .stocktake-only { display: none; }
         body[data-mode="stocktake"] .stocktake-only { display: block; }

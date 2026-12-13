@@ -41,18 +41,18 @@ $translationNamespaces = ['common', 'cmdb'];
     <script src="../assets/js/i18n.js?v=4"></script>
     <style>
         body { background: var(--app-bg,#f5f5f5); --accent: var(--cmdb-accent); }
-        .container { height: calc(100vh - 48px); overflow-y: auto; max-width: none; margin: 24px 0; padding: 0 20px; }
+        .container { height: calc(100vh - 48px); overflow-y: auto; max-width: none; margin: var(--space-6, 24px) 0; padding: 0 var(--space-5, 20px); }
 
         .audit-head { margin-bottom: 18px; }
-        .audit-head h2 { font-size: var(--font-size-2xl, 18px); color: var(--text,#111827); margin: 0 0 4px; }
+        .audit-head h2 { font-size: var(--font-size-2xl, 18px); color: var(--text,#111827); margin: 0 0 var(--space-1, 4px); }
         .audit-head p { margin: 0; color: var(--text-muted,#6b7280); font-size: var(--font-size-md, 13px); }
 
         .audit-summary {
-            display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 20px;
+            display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0 var(--space-5, 20px);
         }
         .audit-stat {
             background: var(--surface,#fff); border: 1px solid var(--border,#e5e7eb);
-            border-radius: 8px; padding: 12px 18px; min-width: 130px;
+            border-radius: var(--radius-lg, 8px); padding: var(--space-3, 12px) 18px; min-width: 130px;
         }
         .audit-stat .n { font-size: var(--font-size-4xl, 24px); font-weight: 700; color: var(--text,#111827); display: block; }
         .audit-stat .l { font-size: var(--font-size-xs, 11px); text-transform: uppercase; letter-spacing: .4px;
@@ -63,18 +63,18 @@ $translationNamespaces = ['common', 'cmdb'];
         .audit-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 14px; }
         .audit-card {
             background: var(--surface,#fff); border: 1px solid var(--border,#e5e7eb);
-            border-radius: 8px; padding: 14px 16px;
+            border-radius: var(--radius-lg, 8px); padding: 14px var(--space-4, 16px);
         }
         .audit-card.sev-error   { border-left: 3px solid #dc2626; }
         .audit-card.sev-warning { border-left: 3px solid #d97706; }
         .audit-card.sev-info    { border-left: 3px solid #6b7280; }
         .audit-card.is-clean    { border-left: 3px solid #15803d; }
         .audit-card h3 {
-            font-size: var(--font-size-lg, 14px); margin: 0 0 4px; color: var(--text,#111827);
+            font-size: var(--font-size-lg, 14px); margin: 0 0 var(--space-1, 4px); color: var(--text,#111827);
             display: flex; justify-content: space-between; align-items: center; gap: 10px;
         }
         .audit-count {
-            font-size: var(--font-size-sm, 12px); font-weight: 700; padding: 1px 9px; border-radius: 999px;
+            font-size: var(--font-size-sm, 12px); font-weight: 700; padding: 1px 9px; border-radius: var(--radius-pill, 999px);
             background: var(--surface-2,#f3f4f6); color: var(--text-muted,#6b7280);
         }
         .audit-card.sev-error   .audit-count { background: #fee2e2; color: #991b1b; }
@@ -89,7 +89,7 @@ $translationNamespaces = ['common', 'cmdb'];
         .audit-items .meta { color: var(--text-muted,#6b7280); font-size: var(--font-size-xs, 11px); }
         .audit-clean-msg { font-size: var(--font-size-md, 13px); color: #15803d; }
         .audit-capped {
-            margin-top: 8px; font-size: var(--font-size-xs, 11px); color: var(--text-muted,#6b7280);
+            margin-top: var(--space-2, 8px); font-size: var(--font-size-xs, 11px); color: var(--text-muted,#6b7280);
             border-top: 1px dashed var(--border,#e5e7eb); padding-top: 6px;
         }
         .audit-fix { margin-top: 10px; font-size: var(--font-size-sm, 12px); }

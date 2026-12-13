@@ -48,7 +48,7 @@ $translationNamespaces = ['common', 'reporting'];
 
         .coming-soon-card svg {
             color: var(--rep-accent, #ca5010);
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
         }
 
         .coming-soon-card h2 {

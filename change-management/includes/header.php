@@ -110,7 +110,7 @@ require_once __DIR__ . '/../../includes/waffle-menu.php';
 .changes-container.sidebar-hover .changes-sidebar:hover {
     width: 280px;
     min-width: 280px;
-    padding: 20px;
+    padding: var(--space-5, 20px);
     overflow-y: auto;
 }
 .changes-container.sidebar-hover .changes-sidebar > * {

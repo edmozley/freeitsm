@@ -37,12 +37,12 @@ $tokenLooksValid = (bool)preg_match('/^[a-f0-9]{64}$/', $token);
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 20px;
+            padding: var(--space-5, 20px);
         }
         .login-container {
             background: white;
             padding: 40px;
-            border-radius: 10px;
+            border-radius: var(--radius-xl, 10px);
             box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
             width: 100%;
             max-width: 400px;
@@ -51,11 +51,11 @@ $tokenLooksValid = (bool)preg_match('/^[a-f0-9]{64}$/', $token);
         .login-header img { width: 250px; max-width: 100%; height: auto; margin-bottom: 25px; }
         .login-header h1 { color: #333; font-size: var(--font-size-4xl, 24px); margin-bottom: 6px; }
         .login-header p { color: #888; font-size: var(--font-size-lg, 14px); }
-        .form-group { margin-bottom: 20px; }
-        .form-group label { display: block; margin-bottom: 8px; color: #333; font-weight: 500; }
+        .form-group { margin-bottom: var(--space-5, 20px); }
+        .form-group label { display: block; margin-bottom: var(--space-2, 8px); color: #333; font-weight: 500; }
         .form-group input {
             width: 100%;
-            padding: 12px;
+            padding: var(--space-3, 12px);
             border: 1px solid #ddd;
             border-radius: 5px;
             /* 16px, ungated — see forgot-password.php. */
@@ -63,17 +63,17 @@ $tokenLooksValid = (bool)preg_match('/^[a-f0-9]{64}$/', $token);
             transition: border-color 0.3s;
         }
         .form-group input:focus { outline: none; border-color: #667eea; }
-        .form-hint { font-size: var(--font-size-sm, 12px); color: #999; margin-top: 4px; }
+        .form-hint { font-size: var(--font-size-sm, 12px); color: #999; margin-top: var(--space-1, 4px); }
         .error-message {
-            background: #fee; color: #c33; padding: 12px; border-radius: 5px;
-            margin-bottom: 20px; font-size: var(--font-size-lg, 14px); border-left: 4px solid #c33; display: none;
+            background: #fee; color: #c33; padding: var(--space-3, 12px); border-radius: 5px;
+            margin-bottom: var(--space-5, 20px); font-size: var(--font-size-lg, 14px); border-left: 4px solid #c33; display: none;
         }
         .success-message {
-            background: #d4edda; color: #155724; padding: 12px; border-radius: 5px;
-            margin-bottom: 20px; font-size: var(--font-size-lg, 14px); border-left: 4px solid #155724; display: none;
+            background: #d4edda; color: #155724; padding: var(--space-3, 12px); border-radius: 5px;
+            margin-bottom: var(--space-5, 20px); font-size: var(--font-size-lg, 14px); border-left: 4px solid #155724; display: none;
         }
         .login-button {
-            width: 100%; padding: 12px;
+            width: 100%; padding: var(--space-3, 12px);
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white; border: none; border-radius: 5px;
             font-size: var(--font-size-xl, 16px); font-weight: 600; cursor: pointer; transition: transform 0.2s;
@@ -81,7 +81,7 @@ $tokenLooksValid = (bool)preg_match('/^[a-f0-9]{64}$/', $token);
         .login-button:hover { transform: translateY(-2px); }
         .login-button:active { transform: translateY(0); }
         .login-button:disabled { opacity: 0.7; cursor: not-allowed; transform: none; }
-        .login-links { text-align: center; margin-top: 20px; font-size: var(--font-size-lg, 14px); }
+        .login-links { text-align: center; margin-top: var(--space-5, 20px); font-size: var(--font-size-lg, 14px); }
         .login-links a { color: #667eea; text-decoration: none; }
         .login-links a:hover { text-decoration: underline; }
     </style>

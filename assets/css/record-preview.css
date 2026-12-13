@@ -73,9 +73,9 @@
     width: 320px;
     max-width: calc(100vw - 20px);
     box-sizing: border-box;
-    padding: 12px 14px;
+    padding: var(--space-3, 12px) 14px;
     border: 1px solid var(--border, #e0e0e0);
-    border-radius: 8px;
+    border-radius: var(--radius-lg, 8px);
     background: var(--surface, #fff);
     color: var(--text, #222);
     box-shadow: var(--shadow, 0 6px 24px rgba(0, 0, 0, .16));
@@ -87,7 +87,7 @@
 .rp-head {
     font-weight: 600;
     font-size: var(--font-size-lg, 14px);
-    margin-bottom: 8px;
+    margin-bottom: var(--space-2, 8px);
     /* Two lines, then an ellipsis. A subject can be a paragraph, and a preview
        that grows to fit one stops being a glance. */
     display: -webkit-box;
@@ -97,7 +97,7 @@
     word-break: break-word;
 }
 
-.rp-fields { display: flex; flex-direction: column; gap: 4px; }
+.rp-fields { display: flex; flex-direction: column; gap: var(--space-1, 4px); }
 
 .rp-row {
     display: flex;
@@ -129,8 +129,8 @@
 
 /* A knowledge article's opening lines. Clamped for the same reason as the head. */
 .rp-lead {
-    margin-top: 8px;
-    padding-top: 8px;
+    margin-top: var(--space-2, 8px);
+    padding-top: var(--space-2, 8px);
     border-top: 1px solid var(--border-soft, #f0f0f0);
     color: var(--text-dim, #555);
     display: -webkit-box;
@@ -141,7 +141,7 @@
 
 .rp-foot {
     margin-top: 10px;
-    padding-top: 8px;
+    padding-top: var(--space-2, 8px);
     border-top: 1px solid var(--border-soft, #f0f0f0);
     text-align: right;
 }
@@ -172,7 +172,7 @@
     max-width: none;
     border-radius: 12px 12px 0 0;
     border-bottom: none;
-    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+    padding: var(--space-4, 16px) var(--space-4, 16px) calc(16px + env(safe-area-inset-bottom));
     font-size: var(--font-size-lg, 14px);
 }
 .rp-sheet .rp-label { flex-basis: 38%; }

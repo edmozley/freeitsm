@@ -45,7 +45,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
             width: 260px;
             background: var(--surface, #fff);
             border-right: 1px solid var(--border, #ddd);
-            padding: 20px;
+            padding: var(--space-5, 20px);
             overflow-y: auto;
             flex-shrink: 0;
         }
@@ -55,10 +55,10 @@ if ($showDomains) $translationNamespaces[] = 'domains';
             padding: 30px;
         }
 
-        .sidebar-section { margin-bottom: 24px; }
+        .sidebar-section { margin-bottom: var(--space-6, 24px); }
         .sidebar-section h3 {
             font-size: var(--font-size-lg, 14px); font-weight: 600; color: var(--text, #333);
-            margin: 0 0 12px 0;
+            margin: 0 0 var(--space-3, 12px) 0;
         }
         .sidebar-section h4 {
             font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--text-muted, #555);
@@ -68,24 +68,24 @@ if ($showDomains) $translationNamespaces[] = 'domains';
 
         .sidebar-stat {
             display: flex; justify-content: space-between; align-items: center;
-            padding: 8px 12px; border-radius: 6px;
+            padding: var(--space-2, 8px) var(--space-3, 12px); border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-md, 13px); color: var(--text-muted, #555); cursor: default;
             margin-bottom: 2px;
         }
         .sidebar-stat .stat-value { font-weight: 700; font-size: var(--font-size-lg, 14px); color: var(--text, #333); }
         .sidebar-total {
             display: flex; justify-content: space-between; align-items: center;
-            padding: 10px 12px; border-radius: 6px;
+            padding: 10px var(--space-3, 12px); border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-lg, 14px); color: var(--text, #333); cursor: default;
-            margin-bottom: 4px; background: var(--surface-2, #fafafa);
+            margin-bottom: var(--space-1, 4px); background: var(--surface-2, #fafafa);
         }
         .sidebar-total .stat-value { font-weight: 700; font-size: var(--font-size-xl, 16px); }
 
         .sidebar-add-btn {
             display: block; width: 100%;
-            padding: 10px 16px;
+            padding: 10px var(--space-4, 16px);
             background: var(--con-accent, #f59e0b); color: white;
-            border: none; border-radius: 6px;
+            border: none; border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-lg, 14px); font-weight: 500;
             cursor: pointer; transition: background 0.2s;
             text-align: center; text-decoration: none;
@@ -95,12 +95,12 @@ if ($showDomains) $translationNamespaces[] = 'domains';
 
         /* Main card */
         .section-card {
-            background: var(--surface, #fff); border-radius: 10px;
+            background: var(--surface, #fff); border-radius: var(--radius-xl, 10px);
             box-shadow: 0 2px 8px rgba(0,0,0,0.06); overflow: hidden;
         }
         .section-card .section-header {
             display: flex; justify-content: space-between; align-items: center;
-            padding: 18px 24px; border-bottom: 1px solid var(--border-soft, #eee);
+            padding: 18px var(--space-6, 24px); border-bottom: 1px solid var(--border-soft, #eee);
         }
         .section-card .section-header h2 { margin: 0; font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #333); }
         .section-card .section-header .header-actions { display: flex; align-items: center; gap: 10px; }
@@ -113,23 +113,23 @@ if ($showDomains) $translationNamespaces[] = 'domains';
 
         .action-btn {
             background: none; border: 1px solid var(--border, #ddd); color: var(--text-muted, #666); cursor: pointer;
-            padding: 6px; border-radius: 4px;
+            padding: 6px; border-radius: var(--radius-sm, 4px);
             display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s;
         }
         .action-btn:hover { background: var(--surface-3, #f0f0f0); border-color: var(--con-accent, #f59e0b); color: var(--con-accent, #f59e0b); }
         .action-btn svg { width: 16px; height: 16px; }
 
-        .status-badge { display: inline-block; padding: 4px 8px; border-radius: 3px; font-size: var(--font-size-sm, 12px); font-weight: 500; }
+        .status-badge { display: inline-block; padding: var(--space-1, 4px) var(--space-2, 8px); border-radius: 3px; font-size: var(--font-size-sm, 12px); font-weight: 500; }
         .status-badge.active { background: #d4edda; color: #155724; }
         .status-badge.inactive { background: #f8d7da; color: #721c24; }
 
         /* View field grid - mirrors edit modal */
-        .view-body { padding: 24px; }
+        .view-body { padding: var(--space-6, 24px); }
 
         .view-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 18px 24px;
+            gap: 18px var(--space-6, 24px);
         }
         .view-grid .full-width { grid-column: span 2; }
 
@@ -153,26 +153,26 @@ if ($showDomains) $translationNamespaces[] = 'domains';
             grid-column: span 2;
             font-size: var(--font-size-md, 13px); font-weight: 600;
             color: var(--text-dim, #888); text-transform: uppercase; letter-spacing: 0.5px;
-            padding: 16px 0 4px 0;
-            margin-top: 8px;
+            padding: var(--space-4, 16px) 0 var(--space-1, 4px) 0;
+            margin-top: var(--space-2, 8px);
             border-top: 1px solid var(--border-soft, #eee);
         }
 
-        .empty-state { text-align: center; padding: 60px 20px; color: var(--text-dim, #999); }
+        .empty-state { text-align: center; padding: 60px var(--space-5, 20px); color: var(--text-dim, #999); }
 
         /* Edit modal styles */
         .modal-content {
-            padding: 20px;
+            padding: var(--space-5, 20px);
             max-width: 750px;
             max-height: 80vh;
             overflow-y: auto;
         }
-        .modal-header { font-size: var(--font-size-3xl, 20px); font-weight: 600; margin-bottom: 20px; color: var(--text, #333); padding: 0; border-bottom: none; }
+        .modal-header { font-size: var(--font-size-3xl, 20px); font-weight: 600; margin-bottom: var(--space-5, 20px); color: var(--text, #333); padding: 0; border-bottom: none; }
 
         .form-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 0 20px;
+            gap: 0 var(--space-5, 20px);
         }
         .form-grid .full-width { grid-column: span 2; }
 
@@ -180,7 +180,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
             grid-column: span 2;
             font-size: var(--font-size-md, 13px); font-weight: 600;
             color: var(--text-dim, #888); text-transform: uppercase; letter-spacing: 0.5px;
-            padding: 12px 0 6px 0;
+            padding: var(--space-3, 12px) 0 6px 0;
             margin-top: 5px;
             border-top: 1px solid var(--border-soft, #eee);
         }
@@ -191,16 +191,16 @@ if ($showDomains) $translationNamespaces[] = 'domains';
         .modal .form-group input,
         .modal .form-group select,
         .modal .form-group textarea {
-            width: 100%; padding: 8px 12px; border: 1px solid var(--border, #ddd); border-radius: 4px;
+            width: 100%; padding: var(--space-2, 8px) var(--space-3, 12px); border: 1px solid var(--border, #ddd); border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-lg, 14px); box-sizing: border-box; font-family: inherit;
         }
         .modal .form-group textarea { height: 70px; resize: vertical; }
         .modal .form-group input:focus,
         .modal .form-group select:focus,
         .modal .form-group textarea:focus { outline: none; border-color: var(--con-accent, #f59e0b); box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.1); }
-        .modal .checkbox-label { display: flex; align-items: center; gap: 8px; font-size: var(--font-size-lg, 14px); cursor: pointer; }
+        .modal .checkbox-label { display: flex; align-items: center; gap: var(--space-2, 8px); font-size: var(--font-size-lg, 14px); cursor: pointer; }
         .modal .checkbox-label input[type="checkbox"] { width: auto; }
-        .modal-actions { margin-top: 20px; grid-column: span 2; }
+        .modal-actions { margin-top: var(--space-5, 20px); grid-column: span 2; }
 
         .btn-primary { background-color: var(--con-accent, #f59e0b); color: white; }
         .btn-primary:hover { background-color: var(--con-accent-hover, #d97706); }
@@ -248,7 +248,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
                 </div>
             </div>
             <?php if ($showDomains): ?>
-            <div class="section-card" id="supplierDomains" style="margin-top:20px;display:none">
+            <div class="section-card" id="supplierDomains" style="margin-top:var(--space-5, 20px);display:none">
                 <div class="section-header"><h2><?php echo htmlspecialchars(t('domains.supplier.title')); ?></h2>
                     <a href="<?php echo BASE_URL; ?>domains/" class="back-link"><?php echo htmlspecialchars(t('domains.title')); ?></a></div>
                 <div class="view-body" id="supplierDomainsBody"></div>
@@ -445,7 +445,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
 
             const container = document.getElementById('overviewBreakdown');
             if (typeOrder.length === 0) {
-                container.innerHTML = '<div style="font-size:var(--font-size-md, 13px);color:var(--text-dim, #999);padding:8px 12px;">' + escapeHtml(window.t('contracts.suppliers.no_suppliers_yet')) + '</div>';
+                container.innerHTML = '<div style="font-size:var(--font-size-md, 13px);color:var(--text-dim, #999);padding:var(--space-2, 8px) var(--space-3, 12px);">' + escapeHtml(window.t('contracts.suppliers.no_suppliers_yet')) + '</div>';
                 return;
             }
 
@@ -688,7 +688,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
             const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
             const pill = n => n === null ? '' : '<span class="status-badge ' + (n < 0 ? 'expired' : (n <= 30 ? 'expiring' : 'active')) + '">' + esc(n < 0 ? window.t('domains.days.expired_ago', {n: -n}) : window.t('domains.days.in', {n: n})) + '</span>';
             document.getElementById('supplierDomainsBody').innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:var(--font-size-lg, 14px)">'
-                + d.domains.map(r => '<tr><td style="padding:8px 0"><a href="<?php echo BASE_URL; ?>domains/view.php?id=' + r.id + '">' + esc(r.display_name || r.domain_name) + '</a></td>'
+                + d.domains.map(r => '<tr><td style="padding:var(--space-2, 8px) 0"><a href="<?php echo BASE_URL; ?>domains/view.php?id=' + r.id + '">' + esc(r.display_name || r.domain_name) + '</a></td>'
                     + '<td>' + esc(r.expiry_date || '') + '</td><td>' + pill(r.days_left) + '</td><td>' + esc(r.security_grade || '') + '</td></tr>').join('') + '</table>';
             document.getElementById('supplierDomains').style.display = '';
         } catch (e) { /* Domains unavailable: the supplier page is still whole */ }

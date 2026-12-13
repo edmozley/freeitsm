@@ -58,13 +58,13 @@ $translationNamespaces = ['common', 'reporting'];
             .landing-content {
                 width: 100%;
                 max-width: 1160px;
-                padding: 24px 32px;
+                padding: var(--space-6, 24px) var(--space-8, 32px);
                 box-sizing: border-box;
             }
             .report-cards {
                 display: grid;
                 grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-                gap: 24px;
+                gap: var(--space-6, 24px);
             }
             .report-card {
                 width: auto;
@@ -76,7 +76,7 @@ $translationNamespaces = ['common', 'reporting'];
         .landing-content h2 {
             font-size: var(--font-size-4xl, 24px);
             color: var(--text, #333);
-            margin: 0 0 8px 0;
+            margin: 0 0 var(--space-2, 8px) 0;
         }
 
         .landing-content .subtitle {
@@ -87,7 +87,7 @@ $translationNamespaces = ['common', 'reporting'];
 
         .report-cards {
             display: flex;
-            gap: 24px;
+            gap: var(--space-6, 24px);
             justify-content: center;
         }
 
@@ -111,11 +111,11 @@ $translationNamespaces = ['common', 'reporting'];
 
         .report-card svg {
             color: var(--rep-accent, #ca5010);
-            margin-bottom: 16px;
+            margin-bottom: var(--space-4, 16px);
         }
 
         .report-card h3 {
-            margin: 0 0 8px 0;
+            margin: 0 0 var(--space-2, 8px) 0;
             font-size: var(--font-size-2xl, 18px);
             color: var(--text, #333);
         }

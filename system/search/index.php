@@ -63,7 +63,7 @@ if (!isset($_SESSION['analyst_id'])) {
         /* The System button pair, same as the other System screens. inbox.css's
            .btn-primary sets only background and colour, so on its own it renders
            a coloured rectangle with no padding or radius. */
-        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 6px; font-size: var(--font-size-md, 13px); font-weight: 600; border: none; cursor: pointer; transition: all 0.15s; }
+        .btn { display: inline-flex; align-items: center; gap: var(--space-2, 8px); padding: 10px var(--space-5, 20px); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); font-weight: 600; border: none; cursor: pointer; transition: all 0.15s; }
         .btn-primary { background: var(--sys-accent, #546e7a); color: var(--sys-on-accent, #fff); }
         .btn-primary:hover:not(:disabled) { background: #455a64; }
         .btn:disabled { opacity: .55; cursor: progress; }
@@ -71,16 +71,16 @@ if (!isset($_SESSION['analyst_id'])) {
         .srch-panel {
             background: var(--surface, #fff);
             border: 1px solid var(--border, #e0e0e0);
-            border-radius: 8px;
-            padding: 20px;
+            border-radius: var(--radius-lg, 8px);
+            padding: var(--space-5, 20px);
             margin-bottom: 18px;
         }
         .srch-panel h3 {
-            margin: 0 0 4px 0; font-size: var(--font-size-md, 13px); text-transform: uppercase;
+            margin: 0 0 var(--space-1, 4px) 0; font-size: var(--font-size-md, 13px); text-transform: uppercase;
             letter-spacing: .5px; color: var(--text-dim, #888);
         }
 
-        .srch-figures { display: flex; gap: 32px; flex-wrap: wrap; margin: 14px 0 4px; }
+        .srch-figures { display: flex; gap: var(--space-8, 32px); flex-wrap: wrap; margin: 14px 0 var(--space-1, 4px); }
         .srch-figure .n { font-size: 26px; font-weight: 700; color: var(--text, #222); line-height: 1.1; }
         .srch-figure .l { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); }
 
@@ -94,16 +94,16 @@ if (!isset($_SESSION['analyst_id'])) {
         .srch-table td.num { text-align: right; font-variant-numeric: tabular-nums; }
 
         .srch-note {
-            margin-top: 14px; padding: 10px 12px; border-radius: 6px; font-size: var(--font-size-md, 13px);
+            margin-top: 14px; padding: 10px var(--space-3, 12px); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px);
             background: var(--warning-bg, #fef3c7); color: var(--warning-text, #92400e);
             border: 1px solid var(--warning-border, #fcd34d);
         }
         .srch-note.ok { background: var(--success-bg, #ecfdf5); color: var(--success-text, #065f46); border-color: var(--success-border, #a7f3d0); }
 
-        .srch-progress { height: 8px; background: var(--surface-3, #eceff1); border-radius: 999px; overflow: hidden; margin-top: 12px; display: none; }
+        .srch-progress { height: 8px; background: var(--surface-3, #eceff1); border-radius: var(--radius-pill, 999px); overflow: hidden; margin-top: var(--space-3, 12px); display: none; }
         .srch-progress.on { display: block; }
         .srch-progress span { display: block; height: 100%; width: 0; background: var(--accent, #546e7a); transition: width .25s ease; }
-        .srch-status { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin-top: 8px; min-height: 16px; }
+        .srch-status { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin-top: var(--space-2, 8px); min-height: 16px; }
         .srch-muted { color: var(--text-faint, #9ca3af); }
     </style>
     <!-- Mobile layer LAST, after this page's own <style> (Techniques §9). -->
@@ -127,18 +127,18 @@ if (!isset($_SESSION['analyst_id'])) {
 
         <div class="srch-panel">
             <h3 id="global"><?php echo htmlspecialchars(t('system.search.global.heading')); ?></h3>
-            <p class="srch-muted" style="margin:4px 0 12px;font-size:var(--font-size-md, 13px);color:var(--text-muted);line-height:1.55"><?php echo htmlspecialchars(t('system.search.global.intro')); ?></p>
-            <label style="display:flex;align-items:center;gap:8px;font-size:var(--font-size-md, 13px)">
+            <p class="srch-muted" style="margin:var(--space-1, 4px) 0 var(--space-3, 12px);font-size:var(--font-size-md, 13px);color:var(--text-muted);line-height:1.55"><?php echo htmlspecialchars(t('system.search.global.intro')); ?></p>
+            <label style="display:flex;align-items:center;gap:var(--space-2, 8px);font-size:var(--font-size-md, 13px)">
                 <input type="checkbox" id="gsEnabled" disabled>
                 <?php echo htmlspecialchars(t('system.search.global.enable')); ?>
             </label>
-            <label style="display:flex;align-items:center;gap:8px;font-size:var(--font-size-md, 13px);margin-top:8px">
+            <label style="display:flex;align-items:center;gap:var(--space-2, 8px);font-size:var(--font-size-md, 13px);margin-top:var(--space-2, 8px)">
                 <input type="checkbox" id="gsHomeBox" disabled>
                 <?php echo htmlspecialchars(t('system.search.global.home_box')); ?>
             </label>
-            <p class="srch-muted" style="margin:2px 0 0 24px;font-size:var(--font-size-sm, 12px);color:var(--text-muted)"><?php echo htmlspecialchars(t('system.search.global.home_box_hint')); ?></p>
+            <p class="srch-muted" style="margin:2px 0 0 var(--space-6, 24px);font-size:var(--font-size-sm, 12px);color:var(--text-muted)"><?php echo htmlspecialchars(t('system.search.global.home_box_hint')); ?></p>
             <div class="srch-note" id="gsRebuildFirst" style="display:none"><?php echo htmlspecialchars(t('system.search.global.rebuild_first')); ?></div>
-            <div style="margin-top:12px;display:flex;align-items:center;gap:12px">
+            <div style="margin-top:var(--space-3, 12px);display:flex;align-items:center;gap:var(--space-3, 12px)">
                 <button class="btn btn-primary" id="gsSave" onclick="saveGlobalSearch()" disabled><?php echo htmlspecialchars(t('system.search.global.save')); ?></button>
                 <span class="srch-status" id="gsStatus" style="margin:0"></span>
             </div>

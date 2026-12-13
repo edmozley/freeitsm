@@ -102,7 +102,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
         .o2-page {
             height: calc(100vh - 48px);
             overflow-y: auto;
-            padding: 0 24px 60px;
+            padding: 0 var(--space-6, 24px) 60px;
         }
         /* Full-bleed: no centring column. Only the AI prose keeps a measure,
            because a 2000px-wide line of text is unreadable however wide the
@@ -143,11 +143,11 @@ if ($showDomains) $translationNamespaces[] = 'domains';
             background: var(--surface, #ffffff);
             border: 1px solid var(--border, #e5e7eb);
             border-radius: 14px;
-            padding: 22px 24px;
+            padding: 22px var(--space-6, 24px);
             margin-bottom: 14px;
             display: flex;
             align-items: center;
-            gap: 20px;
+            gap: var(--space-5, 20px);
             overflow: hidden;
         }
         /* The signal rail. Colour comes from the object's own data (a coloured
@@ -182,7 +182,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
             letter-spacing: -0.02em;
             color: var(--text, #111827);
             border: 1px solid transparent;
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             padding: 2px 7px;
             margin: 0 0 7px -7px;
             width: 100%;
@@ -194,12 +194,12 @@ if ($showDomains) $translationNamespaces[] = 'domains';
         .o2-name:hover { background: var(--surface-2, #fafafa); }
         .o2-name:focus { background: var(--surface, #fff); border-color: var(--cmdb-accent, #be185d); outline: none; }
 
-        .o2-chips { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .o2-chips { display: flex; gap: var(--space-2, 8px); flex-wrap: wrap; align-items: center; }
         .o2-chip {
             display: inline-flex; align-items: center; gap: 6px;
             font-size: var(--font-size-sm, 12px); font-weight: 600;
-            padding: 4px 11px;
-            border-radius: 999px;
+            padding: var(--space-1, 4px) 11px;
+            border-radius: var(--radius-pill, 999px);
             border: 1px solid var(--border, #e5e7eb);
             color: var(--text-muted, #6b7280);
             background: var(--surface-2, #fafafa);
@@ -213,19 +213,19 @@ if ($showDomains) $translationNamespaces[] = 'domains';
         .o2-chip.signal { color: #fff; border-color: transparent; background: var(--o2-signal, var(--cmdb-accent, #be185d)); }
         .o2-chip.planned { color: var(--warning-text, #92400e); background: var(--warning-bg, #fffbeb); border-color: var(--warning-border, #fcd34d); }
         .o2-chip.retired { color: var(--text-muted, #666); background: var(--surface-2, #f1f5f9); border-color: var(--border, #e5e7eb); }   /* GH #510 */
-        .o2-retired-band { display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%; color: var(--text, #333); font-size: var(--font-size-md, 13px); }
+        .o2-retired-band { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3, 12px); width: 100%; color: var(--text, #333); font-size: var(--font-size-md, 13px); }
         .o2-chip.stale { color: var(--warning-text, #92400e); background: var(--warning-bg, #fffbeb); border-color: var(--warning-border, #fcd34d); }
         .o2-chip a { color: inherit; text-decoration: none; }
         .o2-chip a:hover { text-decoration: underline; }
 
-        .o2-hero-actions { flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; }
+        .o2-hero-actions { flex: 0 0 auto; display: flex; flex-direction: column; gap: var(--space-2, 8px); }
 
         /* ---------------- Buttons ---------------- */
         .o2-btn {
             display: inline-flex; align-items: center; gap: 7px;
             font: inherit; font-size: var(--font-size-md, 13px); font-weight: 600;
             padding: 9px 15px;
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             border: 1px solid var(--border, #e5e7eb);
             background: var(--surface, #fff);
             color: var(--text, #111827);
@@ -252,14 +252,14 @@ if ($showDomains) $translationNamespaces[] = 'domains';
         .o2-stats {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 12px;
+            gap: var(--space-3, 12px);
             margin-bottom: 14px;
         }
         .o2-stat {
             background: var(--surface, #fff);
             border: 1px solid var(--border, #e5e7eb);
             border-radius: 12px;
-            padding: 16px 18px;
+            padding: var(--space-4, 16px) 18px;
             text-align: left;
             font: inherit;
             cursor: pointer;
@@ -300,7 +300,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
             background: var(--surface, #fff);
             border: 1px solid var(--border, #e5e7eb);
             border-radius: 14px;
-            padding: 18px 20px 20px;
+            padding: 18px var(--space-5, 20px) var(--space-5, 20px);
             margin-bottom: 14px;
         }
         .o2-card-head {
@@ -322,18 +322,18 @@ if ($showDomains) $translationNamespaces[] = 'domains';
         .o2-empty {
             font-size: var(--font-size-md, 13px);
             color: var(--text-dim, #9ca3af);
-            padding: 4px 0;
+            padding: var(--space-1, 4px) 0;
         }
 
         /* ---------------- Blast chain ---------------- */
-        .o2-chain { display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding: 4px 0 8px; }
+        .o2-chain { display: flex; align-items: stretch; gap: 0; overflow-x: auto; padding: var(--space-1, 4px) 0 var(--space-2, 8px); }
         .o2-hop { flex: 0 0 auto; min-width: 168px; }
         .o2-hop-lbl {
             font-size: var(--font-size-xs, 11px); font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em;
             color: var(--text-dim, #9ca3af);
-            margin-bottom: 8px; padding-left: 2px;
+            margin-bottom: var(--space-2, 8px); padding-left: 2px;
         }
-        .o2-hop-items { display: flex; flex-direction: column; gap: 8px; }
+        .o2-hop-items { display: flex; flex-direction: column; gap: var(--space-2, 8px); }
         .o2-arrow {
             flex: 0 0 auto;
             width: 34px;
@@ -344,7 +344,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
         .o2-node {
             display: flex; align-items: center; gap: 9px;
             padding: 9px 11px;
-            border-radius: 10px;
+            border-radius: var(--radius-xl, 10px);
             border: 1px solid var(--border, #e5e7eb);
             background: var(--surface-2, #fafafa);
             text-decoration: none;
@@ -382,8 +382,8 @@ if ($showDomains) $translationNamespaces[] = 'domains';
            a panel that failed to load if it is simply absent. */
         .o2-tally {
             display: flex; flex-wrap: wrap; gap: 6px 22px;
-            padding: 0 0 16px;
-            margin-bottom: 16px;
+            padding: 0 0 var(--space-4, 16px);
+            margin-bottom: var(--space-4, 16px);
             border-bottom: 1px solid var(--border-soft, #f1f2f4);
         }
         .o2-tally-item {
@@ -405,9 +405,9 @@ if ($showDomains) $translationNamespaces[] = 'domains';
             font: inherit; font-size: var(--font-size-xs, 11px); font-weight: 600;
             background: none; cursor: pointer;
             border: 1px solid var(--border, #e5e7eb);
-            border-radius: 999px;
+            border-radius: var(--radius-pill, 999px);
             padding: 2px 9px;
-            margin-left: 8px;
+            margin-left: var(--space-2, 8px);
             color: var(--cmdb-accent, #be185d);
             transition: transform 160ms var(--o2-ease-out), background-color 140ms ease, border-color 140ms ease;
         }
@@ -428,8 +428,8 @@ if ($showDomains) $translationNamespaces[] = 'domains';
             cursor: pointer;
             transition: background-color 140ms ease, color 140ms ease, border-color 140ms ease;
         }
-        .o2-seg button:first-child { border-radius: 8px 0 0 8px; }
-        .o2-seg button:last-child { border-radius: 0 8px 8px 0; border-left-width: 0; }
+        .o2-seg button:first-child { border-radius: var(--radius-lg, 8px) 0 0 var(--radius-lg, 8px); }
+        .o2-seg button:last-child { border-radius: 0 var(--radius-lg, 8px) var(--radius-lg, 8px) 0; border-left-width: 0; }
         .o2-seg button.on {
             background: var(--cmdb-accent, #be185d);
             border-color: var(--cmdb-accent, #be185d);
@@ -441,7 +441,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
         .o2-preview {
             background: var(--surface-2, #fafafa);
             border: 1px solid var(--border-soft, #f1f2f4);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             padding: 11px 13px;
             font-size: var(--font-size-lg, 14px);
             line-height: 1.7;
@@ -458,7 +458,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
             margin-bottom: 9px;
         }
         .o2-conn-col.right .o2-conn-lbl { text-align: right; }
-        .o2-conn-list { display: flex; flex-direction: column; gap: 8px; align-items: flex-start; }
+        .o2-conn-list { display: flex; flex-direction: column; gap: var(--space-2, 8px); align-items: flex-start; }
         .o2-conn-col.right .o2-conn-list { align-items: flex-end; }
         /* Full-bleed means these columns can get very wide; a card stretched to
            1000px for one word reads as broken rather than spacious. */
@@ -466,7 +466,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
         .o2-conn-col.right .o2-conn-list > div { display: flex; flex-direction: column; align-items: stretch; }
         .o2-centre {
             display: flex; flex-direction: column; align-items: center; gap: 7px;
-            padding: 14px 20px;
+            padding: 14px var(--space-5, 20px);
             border-radius: 14px;
             background: var(--cmdb-accent, #be185d);
             color: var(--cmdb-on-accent, #fff);
@@ -482,7 +482,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
         .o2-props { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
         .o2-prop {
             border: 1px solid var(--border, #e5e7eb);
-            border-radius: 10px;
+            border-radius: var(--radius-xl, 10px);
             padding: 11px 13px;
             background: var(--surface-2, #fafafa);
             transition: border-color 140ms ease;
@@ -503,21 +503,21 @@ if ($showDomains) $translationNamespaces[] = 'domains';
             color: var(--text, #111827);
             word-break: break-word;
             cursor: text;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             min-height: 22px;
         }
         .o2-prop-val input, .o2-prop-val select {
             width: 100%; font: inherit; font-size: var(--font-size-xl, 16px);
-            padding: 1px 4px; margin: -1px -4px;
+            padding: 1px var(--space-1, 4px); margin: -1px -4px;
             border: 1px solid var(--cmdb-accent, #be185d);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             background: var(--surface, #fff);
             color: var(--text, #111827);
         }
         .o2-pill {
             display: inline-block;
             padding: 2px 10px;
-            border-radius: 999px;
+            border-radius: var(--radius-pill, 999px);
             font-size: var(--font-size-md, 13px); font-weight: 600;
             background: var(--surface-3, #f3f4f6);
             color: var(--text, #111827);
@@ -537,7 +537,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
             background: none; border: none; padding: 2px; margin-left: 6px;
             cursor: pointer; line-height: 1; vertical-align: middle;
             color: var(--text-dim, #6b7280);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
         }
         .o2-edit:hover, .o2-edit:focus-visible { color: var(--cmdb-accent, #be185d); }
         /* GH #312: a person / team / location ... - the record's live name */
@@ -547,7 +547,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
         .o2-rec-gone { color: var(--text-dim, #6b7280); font-size: var(--font-size-md, 13px); font-style: italic; font-weight: 400; }
 
         .o2-blanks {
-            margin-top: 12px;
+            margin-top: var(--space-3, 12px);
             font-size: var(--font-size-md, 13px);
             color: var(--text-dim, #9ca3af);
         }
@@ -578,7 +578,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
             background: var(--cmdb-accent-soft, #fdf2f8);
             border: 1px solid var(--border-soft, #f1f2f4);
             border-radius: 14px;
-            padding: 16px 20px;
+            padding: var(--space-4, 16px) var(--space-5, 20px);
             margin-bottom: 14px;
             display: flex; gap: 14px; align-items: flex-start;
         }
@@ -589,7 +589,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
 
         /* ---------------- History (GH #508) ---------------- */
         .o2-hist { list-style: none; margin: 0 0 10px; padding: 0; }
-        .o2-hist li { display: flex; flex-direction: column; gap: 2px; padding: 8px 0; border-bottom: 1px solid var(--border-soft, #eee); font-size: var(--font-size-md, 13px); }
+        .o2-hist li { display: flex; flex-direction: column; gap: 2px; padding: var(--space-2, 8px) 0; border-bottom: 1px solid var(--border-soft, #eee); font-size: var(--font-size-md, 13px); }
         .o2-hist li:last-child { border-bottom: none; }
         .o2-hist-what { color: var(--text, #333); }
         .o2-hist-meta { color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); }
@@ -597,12 +597,12 @@ if ($showDomains) $translationNamespaces[] = 'domains';
         .o2-hist a:hover { text-decoration: underline; }
 
         /* ---------------- Tickets ---------------- */
-        .o2-tix { display: flex; flex-direction: column; gap: 8px; }
+        .o2-tix { display: flex; flex-direction: column; gap: var(--space-2, 8px); }
         .o2-tik {
-            display: flex; align-items: center; gap: 12px;
+            display: flex; align-items: center; gap: var(--space-3, 12px);
             padding: 11px 13px;
             border: 1px solid var(--border, #e5e7eb);
-            border-radius: 10px;
+            border-radius: var(--radius-xl, 10px);
             text-decoration: none; color: inherit;
             background: var(--surface-2, #fafafa);
             transition: transform 180ms var(--o2-ease-out), border-color 140ms ease;
@@ -651,11 +651,11 @@ if ($showDomains) $translationNamespaces[] = 'domains';
         .o2-chip-x:hover { color: var(--cmdb-accent, #be185d); }
 
         .o2-btn.small { padding: 6px 11px; font-size: var(--font-size-sm, 12px); margin-left: auto; }
-        .o2-card-head .o2-card-sub + .o2-btn.small { margin-left: 12px; }
+        .o2-card-head .o2-card-sub + .o2-btn.small { margin-left: var(--space-3, 12px); }
 
         /* The unlink × sits outside the anchor — nesting a button inside a link
            makes the whole row ambiguous to click and invalid markup besides. */
-        .o2-node-wrap { display: flex; align-items: stretch; gap: 4px; }
+        .o2-node-wrap { display: flex; align-items: stretch; gap: var(--space-1, 4px); }
         .o2-node-wrap .o2-node { flex: 1 1 auto; min-width: 0; }
         .o2-unlink {
             flex: 0 0 auto;
@@ -663,7 +663,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
             font: inherit; font-size: var(--font-size-xl, 16px); line-height: 1;
             background: none; cursor: pointer;
             border: 1px solid transparent;
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             color: var(--text-faint, #d1d5db);
             opacity: 0;
             transition: opacity 140ms ease, color 140ms ease, background-color 140ms ease;
@@ -678,7 +678,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
             background: none; border: none; padding: 2px;
             cursor: pointer; line-height: 1;
             color: var(--text-faint, #d1d5db);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             opacity: 0;
             transition: opacity 140ms ease, color 140ms ease;
         }
@@ -693,15 +693,15 @@ if ($showDomains) $translationNamespaces[] = 'domains';
             position: absolute; top: 100%; left: 0; right: 0;
             background: var(--surface, #fff);
             border: 1px solid var(--border, #e5e7eb);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             box-shadow: 0 8px 26px var(--shadow, rgba(0,0,0,0.12));
             max-height: 240px; overflow-y: auto;
-            z-index: 3500; margin-top: 4px;
+            z-index: 3500; margin-top: var(--space-1, 4px);
             display: none;
         }
         .autocomplete-results.active { display: block; }
         .ac-result {
-            padding: 8px 12px; cursor: pointer;
+            padding: var(--space-2, 8px) var(--space-3, 12px); cursor: pointer;
             display: flex; justify-content: space-between; gap: 10px;
             font-size: var(--font-size-md, 13px);
         }
@@ -732,13 +732,13 @@ if ($showDomains) $translationNamespaces[] = 'domains';
         }
         @keyframes o2Pop { from { opacity: 0; transform: scale(0.96); } }
         .o2-modal-head {
-            padding: 16px 20px 0;
+            padding: var(--space-4, 16px) var(--space-5, 20px) 0;
             font-size: var(--font-size-xl, 16px); font-weight: 650;
             color: var(--text, #111827);
         }
-        .o2-modal-body { padding: 14px 20px 4px; }
+        .o2-modal-body { padding: 14px var(--space-5, 20px) var(--space-1, 4px); }
         .o2-modal-actions {
-            padding: 16px 20px;
+            padding: var(--space-4, 16px) var(--space-5, 20px);
             display: flex; gap: 9px; justify-content: flex-end;
         }
         .o2-modal-actions .spacer { margin-right: auto; }
@@ -751,9 +751,9 @@ if ($showDomains) $translationNamespaces[] = 'domains';
         }
         .o2-field input[type=text], .o2-field input[type=number], .o2-field select {
             width: 100%; font: inherit; font-size: var(--font-size-lg, 14px);
-            padding: 8px 10px;
+            padding: var(--space-2, 8px) 10px;
             border: 1px solid var(--border, #e5e7eb);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             background: var(--surface, #fff);
             color: var(--text, #111827);
         }
@@ -761,7 +761,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
             outline: none; border-color: var(--cmdb-accent, #be185d);
         }
         .o2-field small { display: block; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #9ca3af); margin-top: 5px; }
-        .o2-check { display: flex; align-items: center; gap: 8px; font-size: var(--font-size-lg, 14px); color: var(--text, #111827); }
+        .o2-check { display: flex; align-items: center; gap: var(--space-2, 8px); font-size: var(--font-size-lg, 14px); color: var(--text, #111827); }
         .o2-check input { width: auto; }
         .o2-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
 
@@ -793,7 +793,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
             font-size: var(--font-size-3xl, 20px); line-height: 1; padding: 0; opacity: 0.85;
         }
         .o2-float-close:hover { opacity: 1; }
-        .o2-float-body { padding: 16px 20px 4px; overflow-y: auto; max-height: calc(100vh - 240px); }
+        .o2-float-body { padding: var(--space-4, 16px) var(--space-5, 20px) var(--space-1, 4px); overflow-y: auto; max-height: calc(100vh - 240px); }
         .o2-key { font-family: Consolas, Monaco, monospace; }
 
         @media (max-width: 900px) {
@@ -806,19 +806,19 @@ if ($showDomains) $translationNamespaces[] = 'domains';
         }
 
         /* GH #199 Part B: the From discovery card. */
-        .o2-disc { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px 16px; margin-top: 6px; }
+        .o2-disc { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--space-2, 8px) var(--space-4, 16px); margin-top: 6px; }
         .o2-disc span { display: block; font-size: var(--font-size-xs, 11px); color: var(--text-dim, #9ca3af); }
         .o2-disc b { font-weight: 600; font-size: var(--font-size-md, 13px); color: var(--text, #111827); }
 
         /* GH #199 Part C: impact grades and the limits of the analysis. */
-        .o2-grade { display: inline-block; margin-top: 4px; padding: 1px 8px; border-radius: 99px; font-size: var(--font-size-xs, 11px); font-weight: 650; }
+        .o2-grade { display: inline-block; margin-top: var(--space-1, 4px); padding: 1px var(--space-2, 8px); border-radius: 99px; font-size: var(--font-size-xs, 11px); font-weight: 650; }
         .o2-grade.g-affected { background: var(--danger-bg, #fee2e2); color: var(--danger-text, #b91c1c); }
         .o2-grade.g-may_be_interrupted { background: var(--warning-bg, #fef3c7); color: var(--warning-text, #a16207); }
         .o2-grade.g-redundancy_reduced { background: var(--info-bg, #e0f2fe); color: var(--info-text, #0369a1); }
         .o2-grade.g-unknown { background: var(--surface-hover, #f3f4f6); color: var(--text-muted, #6b7280); }
         .o2-grade-counts { font-size: var(--font-size-md, 13px); font-weight: 500; color: var(--text-muted, #6b7280); }
-        .o2-limits { margin: 12px 18px 16px; padding: 10px 12px; border-left: 3px solid var(--warning-text, #a16207); background: var(--surface-hover, #f9fafb); border-radius: 0 6px 6px 0; font-size: var(--font-size-md, 13px); color: var(--text-muted, #4b5563); }
-        .o2-limits ul { margin: 4px 0 0; padding-left: 18px; }
+        .o2-limits { margin: var(--space-3, 12px) 18px var(--space-4, 16px); padding: 10px var(--space-3, 12px); border-left: 3px solid var(--warning-text, #a16207); background: var(--surface-hover, #f9fafb); border-radius: 0 var(--radius-md, 6px) var(--radius-md, 6px) 0; font-size: var(--font-size-md, 13px); color: var(--text-muted, #4b5563); }
+        .o2-limits ul { margin: var(--space-1, 4px) 0 0; padding-left: 18px; }
 
         /* Reduced motion keeps the fades (they aid comprehension) and drops
            every positional transform. */
@@ -892,7 +892,7 @@ if ($showDomains) $translationNamespaces[] = 'domains';
                     </div>
                 </div>
                 <div class="o2-preview" id="o2RelHint"></div>
-                <small style="display:block;font-size:var(--font-size-sm, 12px);color:var(--text-dim,#9ca3af);margin:8px 0 4px;">
+                <small style="display:block;font-size:var(--font-size-sm, 12px);color:var(--text-dim,#9ca3af);margin:var(--space-2, 8px) 0 var(--space-1, 4px);">
                     <?php echo htmlspecialchars(t('cmdb.rel_modal.ownership_note')); ?>
                 </small>
             </div>

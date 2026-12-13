@@ -103,7 +103,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 20px;
+    padding: var(--space-5, 20px);
     color: #333;
 }
 .card {
@@ -115,7 +115,7 @@ body {
     padding: 40px 36px;
     text-align: center;
 }
-h1 { font-size: var(--font-size-4xl, 24px); margin-bottom: 8px; }
+h1 { font-size: var(--font-size-4xl, 24px); margin-bottom: var(--space-2, 8px); }
 p.ticket { font-size: var(--font-size-lg, 14px); color: #666; margin-bottom: 28px; }
 p.intro { font-size: var(--font-size-xl, 16px); line-height: 1.5; margin-bottom: 26px; color: #444; }
 
@@ -126,7 +126,7 @@ p.intro { font-size: var(--font-size-xl, 16px); line-height: 1.5; margin-bottom:
     display: flex;
     justify-content: center;
     gap: 6px;
-    margin: 24px 0 12px;
+    margin: var(--space-6, 24px) 0 var(--space-3, 12px);
 }
 .rating-item {
     cursor: pointer;
@@ -179,21 +179,21 @@ p.intro { font-size: var(--font-size-xl, 16px); line-height: 1.5; margin-bottom:
 textarea {
     width: 100%;
     border: 1px solid #ddd;
-    border-radius: 6px;
-    padding: 10px 12px;
+    border-radius: var(--radius-md, 6px);
+    padding: 10px var(--space-3, 12px);
     font-family: inherit;
     font-size: var(--font-size-lg, 14px);
     min-height: 80px;
     resize: vertical;
-    margin-bottom: 20px;
+    margin-bottom: var(--space-5, 20px);
 }
 textarea:focus { outline: none; border-color: #667eea; }
 button.submit {
     background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
     color: white;
     border: none;
-    padding: 12px 36px;
-    border-radius: 6px;
+    padding: var(--space-3, 12px) 36px;
+    border-radius: var(--radius-md, 6px);
     font-size: var(--font-size-xl, 16px);
     font-weight: 600;
     cursor: pointer;
@@ -202,14 +202,14 @@ button.submit {
 button.submit:hover { transform: translateY(-2px); }
 button.submit:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
-.thanks-icon { font-size: 56px; margin-bottom: 12px; }
+.thanks-icon { font-size: 56px; margin-bottom: var(--space-3, 12px); }
 .error-box {
     background: #fee;
     color: #c33;
     border-left: 4px solid #c33;
-    padding: 14px 16px;
-    border-radius: 6px;
-    margin: 20px 0;
+    padding: 14px var(--space-4, 16px);
+    border-radius: var(--radius-md, 6px);
+    margin: var(--space-5, 20px) 0;
     text-align: left;
     font-size: var(--font-size-lg, 14px);
 }

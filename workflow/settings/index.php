@@ -61,12 +61,12 @@ $translationNamespaces = ['common', 'workflow'];
         /* Amber-tinted SSL warning callout, scoped to the workflow settings
            page so it doesn't leak into other modules' SSL-verify rows. */
         .wfs-ssl-warning {
-            margin-top: 8px;
+            margin-top: var(--space-2, 8px);
             padding: 10px 14px;
             background: var(--danger-bg, #fef2f2);
             border-left: 3px solid var(--danger-text, #dc2626);
             color: var(--danger-text, #7f1d1d);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-md, 13px);
             line-height: 1.55;
         }
@@ -86,7 +86,7 @@ $translationNamespaces = ['common', 'workflow'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('workflow.ai_settings.title')); ?></h2>
             </div>
-            <p style="color:var(--text-muted, #666); font-size:var(--font-size-md, 13px); margin: 0 0 20px 0; max-width: 720px;">
+            <p style="color:var(--text-muted, #666); font-size:var(--font-size-md, 13px); margin: 0 0 var(--space-5, 20px) 0; max-width: 720px;">
                 <?php echo htmlspecialchars(t('workflow.ai_settings.intro')); ?>
             </p>
 
@@ -104,10 +104,10 @@ $translationNamespaces = ['common', 'workflow'];
                 <h2><?php echo htmlspecialchars(t('workflow.formats.title')); ?></h2>
                 <button class="add-btn" onclick="WFF.openNew()"><?php echo htmlspecialchars(t('common.add')); ?></button>
             </div>
-            <p style="color:var(--text-muted, #666); font-size:var(--font-size-md, 13px); margin: 0 0 8px 0;">
+            <p style="color:var(--text-muted, #666); font-size:var(--font-size-md, 13px); margin: 0 0 var(--space-2, 8px) 0;">
                 <?php echo t('workflow.formats.intro'); ?>
             </p>
-            <p style="color:var(--text-muted, #666); font-size:var(--font-size-md, 13px); margin: 0 0 20px 0;">
+            <p style="color:var(--text-muted, #666); font-size:var(--font-size-md, 13px); margin: 0 0 var(--space-5, 20px) 0;">
                 <?php echo t('workflow.formats.reserved_note'); ?>
             </p>
 
@@ -142,22 +142,22 @@ $translationNamespaces = ['common', 'workflow'];
                 <div class="form-group">
                     <label for="fmtKey"><?php echo htmlspecialchars(t('workflow.formats.f_key')); ?></label>
                     <input type="text" id="fmtKey" class="form-input" maxlength="40" placeholder="google-chat">
-                    <small style="display:block;color:var(--text-muted,#666);margin-top:4px;font-size:var(--font-size-sm, 12px);"><?php echo htmlspecialchars(t('workflow.formats.f_key_hint')); ?></small>
+                    <small style="display:block;color:var(--text-muted,#666);margin-top:var(--space-1, 4px);font-size:var(--font-size-sm, 12px);"><?php echo htmlspecialchars(t('workflow.formats.f_key_hint')); ?></small>
                 </div>
                 <div class="form-group">
                     <label for="fmtTemplate"><?php echo htmlspecialchars(t('workflow.formats.f_template')); ?></label>
                     <textarea id="fmtTemplate" class="form-textarea" rows="6" spellcheck="false" style="font-family:ui-monospace,Consolas,monospace;font-size:var(--font-size-md, 13px);">{"text": "{{message}}"}</textarea>
-                    <small style="display:block;color:var(--text-muted,#666);margin-top:4px;font-size:var(--font-size-sm, 12px);line-height:1.5;"><?php echo t('workflow.formats.f_template_hint'); ?></small>
+                    <small style="display:block;color:var(--text-muted,#666);margin-top:var(--space-1, 4px);font-size:var(--font-size-sm, 12px);line-height:1.5;"><?php echo t('workflow.formats.f_template_hint'); ?></small>
                 </div>
                 <div class="form-group">
                     <label for="fmtUrlPattern"><?php echo htmlspecialchars(t('workflow.formats.f_url_pattern')); ?></label>
                     <input type="text" id="fmtUrlPattern" class="form-input" maxlength="255" placeholder="chat\.googleapis\.com" spellcheck="false" style="font-family:ui-monospace,Consolas,monospace;">
-                    <small style="display:block;color:var(--text-muted,#666);margin-top:4px;font-size:var(--font-size-sm, 12px);line-height:1.5;"><?php echo htmlspecialchars(t('workflow.formats.f_url_pattern_hint')); ?></small>
+                    <small style="display:block;color:var(--text-muted,#666);margin-top:var(--space-1, 4px);font-size:var(--font-size-sm, 12px);line-height:1.5;"><?php echo htmlspecialchars(t('workflow.formats.f_url_pattern_hint')); ?></small>
                 </div>
                 <div class="form-group">
                     <label for="fmtHint"><?php echo htmlspecialchars(t('workflow.formats.f_hint')); ?></label>
                     <input type="text" id="fmtHint" class="form-input" maxlength="255" placeholder="Google Chat: *bold*, _italic_.">
-                    <small style="display:block;color:var(--text-muted,#666);margin-top:4px;font-size:var(--font-size-sm, 12px);line-height:1.5;"><?php echo htmlspecialchars(t('workflow.formats.f_hint_hint')); ?></small>
+                    <small style="display:block;color:var(--text-muted,#666);margin-top:var(--space-1, 4px);font-size:var(--font-size-sm, 12px);line-height:1.5;"><?php echo htmlspecialchars(t('workflow.formats.f_hint_hint')); ?></small>
                 </div>
                 <div id="fmtError" style="display:none;" class="wf-diagnosis"></div>
             </div>

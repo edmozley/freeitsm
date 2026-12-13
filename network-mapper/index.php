@@ -46,7 +46,7 @@ $translationNamespaces = ['common', 'network-mapper'];
         }
 
         .nm-toolbar {
-            padding: 16px 24px;
+            padding: var(--space-4, 16px) var(--space-6, 24px);
             background: var(--surface, #fff);
             border-bottom: 1px solid var(--border, #e5e7eb);
             display: flex;
@@ -55,22 +55,22 @@ $translationNamespaces = ['common', 'network-mapper'];
             flex-shrink: 0;
         }
         .nm-toolbar h1 { margin: 0; font-size: var(--font-size-3xl, 20px); color: var(--text, #111827); }
-        .nm-toolbar .actions { display: flex; gap: 12px; align-items: center; }
+        .nm-toolbar .actions { display: flex; gap: var(--space-3, 12px); align-items: center; }
         .nm-toolbar input[type="text"] {
-            padding: 8px 12px;
+            padding: var(--space-2, 8px) var(--space-3, 12px);
             border: 1px solid var(--border, #d1d5db);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-md, 13px);
             width: 260px;
         }
         .nm-toolbar input[type="text"]:focus { outline: none; border-color: var(--nm-accent, #06b6d4); box-shadow: 0 0 0 3px rgba(6,182,212,0.12); }
 
         .nm-btn {
-            padding: 8px 16px;
+            padding: var(--space-2, 8px) var(--space-4, 16px);
             background: var(--nm-accent, #06b6d4);
             color: white;
             border: none;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             cursor: pointer;
             font-weight: 500;
             font-size: var(--font-size-md, 13px);
@@ -80,19 +80,19 @@ $translationNamespaces = ['common', 'network-mapper'];
         .nm-btn.secondary:hover { background: var(--surface-hover, #f9fafb); }
         .nm-btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
-        .nm-list-wrap { flex: 1; overflow: auto; padding: 20px 24px 32px 24px; }
+        .nm-list-wrap { flex: 1; overflow: auto; padding: var(--space-5, 20px) var(--space-6, 24px) var(--space-8, 32px) var(--space-6, 24px); }
 
         .nm-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: 16px;
+            gap: var(--space-4, 16px);
         }
 
         .nm-card {
             background: var(--surface, #fff);
             border: 1px solid var(--border, #e5e7eb);
-            border-radius: 8px;
-            padding: 16px 18px;
+            border-radius: var(--radius-lg, 8px);
+            padding: var(--space-4, 16px) 18px;
             cursor: pointer;
             transition: border-color 0.12s, box-shadow 0.12s, transform 0.12s;
             display: flex;
@@ -122,8 +122,8 @@ $translationNamespaces = ['common', 'network-mapper'];
             background: var(--nm-accent-soft, #ecfeff);
             color: #0e7490;
             border: 1px solid #a5f3fc;
-            padding: 2px 8px;
-            border-radius: 999px;
+            padding: 2px var(--space-2, 8px);
+            border-radius: var(--radius-pill, 999px);
             font-size: var(--font-size-xs, 11px);
             font-weight: 600;
             white-space: nowrap;
@@ -144,12 +144,12 @@ $translationNamespaces = ['common', 'network-mapper'];
             align-items: center;
             font-size: var(--font-size-sm, 12px);
             color: var(--text-dim, #6b7280);
-            padding-top: 8px;
+            padding-top: var(--space-2, 8px);
             border-top: 1px solid var(--border-soft, #f3f4f6);
         }
         .nm-card-stats {
             display: flex;
-            gap: 12px;
+            gap: var(--space-3, 12px);
         }
         .nm-card-stats span strong { color: var(--text-muted, #374151); }
         .nm-card-actions { display: flex; gap: 6px; }
@@ -157,8 +157,8 @@ $translationNamespaces = ['common', 'network-mapper'];
             background: transparent;
             border: 1px solid var(--border, #e5e7eb);
             color: var(--text-dim, #6b7280);
-            padding: 4px 8px;
-            border-radius: 4px;
+            padding: var(--space-1, 4px) var(--space-2, 8px);
+            border-radius: var(--radius-sm, 4px);
             cursor: pointer;
             font-size: var(--font-size-xs, 11px);
             transition: all 0.12s;
@@ -171,7 +171,7 @@ $translationNamespaces = ['common', 'network-mapper'];
             padding: 80px 40px;
             color: var(--text-dim, #6b7280);
         }
-        .nm-empty h2 { color: var(--text-muted, #374151); font-weight: 600; margin: 0 0 8px 0; }
+        .nm-empty h2 { color: var(--text-muted, #374151); font-weight: 600; margin: 0 0 var(--space-2, 8px) 0; }
         .nm-empty p { margin: 0 0 18px 0; font-size: var(--font-size-lg, 14px); }
 
         /* Modal */
@@ -186,7 +186,7 @@ $translationNamespaces = ['common', 'network-mapper'];
         .nm-modal-overlay.active { display: flex; }
         .nm-modal {
             background: var(--surface, #fff);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             width: 480px;
             max-width: 95vw;
             max-height: 90vh;
@@ -194,7 +194,7 @@ $translationNamespaces = ['common', 'network-mapper'];
             flex-direction: column;
         }
         .nm-modal-header {
-            padding: 16px 22px;
+            padding: var(--space-4, 16px) 22px;
             border-bottom: 1px solid var(--border, #e5e7eb);
             font-weight: 600;
             font-size: var(--font-size-xl, 16px);
@@ -218,9 +218,9 @@ $translationNamespaces = ['common', 'network-mapper'];
         }
         .nm-form-group input, .nm-form-group textarea {
             width: 100%;
-            padding: 9px 12px;
+            padding: 9px var(--space-3, 12px);
             border: 1px solid var(--border, #d1d5db);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-lg, 14px);
             font-family: inherit;
             box-sizing: border-box;
@@ -231,7 +231,7 @@ $translationNamespaces = ['common', 'network-mapper'];
             border-color: var(--nm-accent, #06b6d4);
             box-shadow: 0 0 0 3px rgba(6,182,212,0.12);
         }
-        .nm-form-group small { color: var(--text-dim, #6b7280); font-size: var(--font-size-sm, 12px); display: block; margin-top: 4px; }
+        .nm-form-group small { color: var(--text-dim, #6b7280); font-size: var(--font-size-sm, 12px); display: block; margin-top: var(--space-1, 4px); }
 
         /* Pale-red danger-hover wash → dark red in dark mode so it does not glow. */
         [data-theme-mode="dark"] .nm-card-action-btn.danger:hover { background: #3a1a1a; color: #fca5a5; border-color: #5a2a2a; }

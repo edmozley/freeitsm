@@ -36,7 +36,7 @@ body {
        gradient it always was. */
     background: var(--ss-header-bg, linear-gradient(135deg, var(--ss-accent, #0078d4), var(--ss-accent-hover, #005a9e)));
     color: var(--ss-on-accent, #fff);
-    padding: 0 20px;
+    padding: 0 var(--space-5, 20px);
     height: 48px;
     display: flex;
     align-items: center;
@@ -55,7 +55,7 @@ body {
 .portal-brand {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--space-3, 12px);
     font-weight: 600;
     font-size: var(--font-size-xl, 16px);
     color: var(--ss-on-accent, #fff);
@@ -73,7 +73,7 @@ body {
    page background rather than the coloured header, so it needs no help to read.
    Height-capped so a tall image cannot push the whole page down. */
 .portal-page-logo {
-    padding: 20px 24px 0;
+    padding: var(--space-5, 20px) var(--space-6, 24px) 0;
     display: flex;
     align-items: center;
     /* A FIXED height (padding + the image cap), not whatever the image comes
@@ -87,7 +87,7 @@ body {
     filter: none;
 }
 @media (max-width: 640px) {
-    .portal-page-logo { padding: 14px 16px 0; height: 54px; }
+    .portal-page-logo { padding: 14px var(--space-4, 16px) 0; height: 54px; }
     .portal-page-logo img { max-height: 40px; max-width: 180px; }
 }
 
@@ -106,13 +106,13 @@ body.ss-page-logo { --ss-chrome: 124px; }            /* 48 + 76 */
  * stylesheet), so the buttons are literally the same component the modules use —
  * the rgba(255,255,255,.1/.2/.25) ladder, the 1px translucent border and the
  * scale(.97) press. Only the layout is set here. */
-.portal-nav { display: flex; align-items: center; gap: 8px; margin-left: 40px; }
+.portal-nav { display: flex; align-items: center; gap: var(--space-2, 8px); margin-left: 40px; }
 .portal-nav .nav-btn { min-width: 104px; justify-content: center; }
 .portal-user { display: flex; align-items: center; position: relative; }
 /* The right-hand group: notification bell (includes/notification_bell.php),
    the phone menu button and the account menu, together - so the bar stays
    brand | nav | this, and the nav stays centred. */
-.portal-right { display: flex; align-items: center; gap: 4px; flex: 0 0 auto; }
+.portal-right { display: flex; align-items: center; gap: var(--space-1, 4px); flex: 0 0 auto; }
 .portal-right .nb-wrap { margin-right: 6px; }
 /* Phone-only control; the @media block near the bottom of this file reveals it. */
 .ss-nav-btn, .ss-nav-overlay { display: none; }
@@ -157,23 +157,23 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
     max-width: none;
     width: 100%;
     margin: 0;
-    padding: 28px 32px;
+    padding: 28px var(--space-8, 32px);
     box-sizing: border-box;
 }
 
-.welcome-section { margin-bottom: 24px; }
+.welcome-section { margin-bottom: var(--space-6, 24px); }
 .welcome-section h1 {
     font-size: var(--font-size-4xl, 24px);
     font-weight: 600;
     color: var(--text, #333);
-    margin: 0 0 4px;
+    margin: 0 0 var(--space-1, 4px);
 }
 .welcome-section p { color: var(--text-muted, #888); font-size: var(--font-size-lg, 14px); margin: 0; }
 
 .portal-grid {
     display: grid;
     grid-template-columns: 1fr 350px;
-    gap: 24px;
+    gap: var(--space-6, 24px);
     align-items: start;
     /* ⚠️ `gap` spaces the columns from EACH OTHER and does nothing below the
        grid, so Popular articles sat flush against the bottom of the System
@@ -187,14 +187,14 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
 .portal-section {
     background: var(--surface, #fff);
     border: 1px solid var(--border, #e5e7eb);
-    border-radius: 8px;
+    border-radius: var(--radius-lg, 8px);
     overflow: hidden;
 }
 .section-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 16px 20px;
+    padding: var(--space-4, 16px) var(--space-5, 20px);
     border-bottom: 1px solid var(--border, #e5e7eb);
 }
 .section-header h2 { font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #333); margin: 0; }
@@ -223,7 +223,7 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
 .rec-modal.active { display: flex; }
 .rec-modal-box {
     background: var(--surface, #fff);
-    border-radius: 10px;
+    border-radius: var(--radius-xl, 10px);
     width: 92%;
     max-width: 640px;
     max-height: 88vh;
@@ -241,38 +241,38 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
 .rec-modal-head h2 { font-size: var(--font-size-xl, 16px); font-weight: 600; margin: 0; color: var(--text, #333); }
 .rec-modal-x {
     border: none; background: none; cursor: pointer;
-    font-size: var(--font-size-4xl, 24px); line-height: 1; padding: 0 4px;
+    font-size: var(--font-size-4xl, 24px); line-height: 1; padding: 0 var(--space-1, 4px);
     color: var(--text-muted, #777);
 }
 .rec-modal-x:hover { color: var(--text, #333); }
-.rec-modal-body { padding: 16px 18px; overflow-y: auto; }
+.rec-modal-body { padding: var(--space-4, 16px) 18px; overflow-y: auto; }
 .rec-modal-foot {
     display: flex;
-    gap: 8px;
+    gap: var(--space-2, 8px);
     align-items: center;
     flex-wrap: wrap;
-    padding: 12px 18px 16px;
+    padding: var(--space-3, 12px) 18px var(--space-4, 16px);
     border-top: 1px solid var(--border, #e5e7eb);
 }
 .rec-modal-foot .btn-cancel { margin-left: auto; }
 .rec-modal .mic-toggle {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2, 8px);
     font-size: var(--font-size-md, 13px);
     color: var(--text-muted, #555);
-    margin-bottom: 12px;
+    margin-bottom: var(--space-3, 12px);
 }
 .rec-modal video {
     width: 100%;
     max-height: 360px;
     background: #000;
-    border-radius: 4px;
+    border-radius: var(--radius-sm, 4px);
     margin-top: 10px;
 }
 .rec-modal-foot button {
-    padding: 8px 14px;
-    border-radius: 4px;
+    padding: var(--space-2, 8px) 14px;
+    border-radius: var(--radius-sm, 4px);
     font-size: var(--font-size-md, 13px);
     font-weight: 500;
     font-family: inherit;
@@ -312,14 +312,14 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
     margin-top: 10px;
     padding: 10px;
     border: 1px solid var(--border, #e5e7eb);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     background: var(--surface-2, #fafafa);
 }
 .tk-recording video {
     width: 100%;
     max-height: 320px;
     background: #000;
-    border-radius: 4px;
+    border-radius: var(--radius-sm, 4px);
     display: block;
 }
 .tk-recording-meta {
@@ -328,7 +328,7 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
     margin-top: 6px;
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2, 8px);
     flex-wrap: wrap;
 }
 
@@ -339,14 +339,14 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
 .article-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 12px;
-    padding: 16px 20px;
+    gap: var(--space-3, 12px);
+    padding: var(--space-4, 16px) var(--space-5, 20px);
 }
 .article-card {
     display: block;
-    padding: 14px 16px;
+    padding: 14px var(--space-4, 16px);
     border: 1px solid var(--border, #e5e7eb);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     background: var(--surface-2, #fafafa);
     text-decoration: none;
     transition: border-color 0.15s, transform 0.15s;
@@ -387,8 +387,8 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
 }
 .summary-card {
     background: var(--surface, #fff);
-    border-radius: 6px;
-    padding: 10px 12px;
+    border-radius: var(--radius-md, 6px);
+    padding: 10px var(--space-3, 12px);
     border: 1px solid var(--border, #e5e7eb);
     transition: box-shadow 0.2s;
 }
@@ -419,7 +419,7 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
 .ticket-table th {
     /* Same pattern: the admin colour wins if set, otherwise the theme token. */
     background: var(--ss-table-header-bg, var(--surface-hover, #f9fafb));
-    padding: 10px 16px;
+    padding: 10px var(--space-4, 16px);
     text-align: left;
     font-size: var(--font-size-xs, 11px);
     font-weight: 600;
@@ -429,7 +429,7 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
     border-bottom: 1px solid var(--border, #e5e7eb);
 }
 .ticket-table td {
-    padding: 12px 16px;
+    padding: var(--space-3, 12px) var(--space-4, 16px);
     font-size: var(--font-size-md, 13px);
     color: var(--text, #333);
     border-bottom: 1px solid var(--border-soft, #f3f4f6);
@@ -456,8 +456,8 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
 }
 .priority-badge {
     display: inline-block;
-    padding: 2px 8px;
-    border-radius: 10px;
+    padding: 2px var(--space-2, 8px);
+    border-radius: var(--radius-xl, 10px);
     font-size: var(--font-size-xs, 11px);
     font-weight: 500;
 }
@@ -477,12 +477,12 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
 .priority-low       { background: #e0e7ff;                    color: #3730a3; }
 
 /* ── Service status ─────────────────────────────────────────────────────── */
-.service-list { padding: 8px 0; }
+.service-list { padding: var(--space-2, 8px) 0; }
 .service-item {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 10px 20px;
+    padding: 10px var(--space-5, 20px);
     border-bottom: 1px solid var(--border-soft, #f3f4f6);
 }
 .service-item:last-child { border-bottom: none; }
@@ -503,7 +503,7 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
 
 .all-operational {
     text-align: center;
-    padding: 16px 20px;
+    padding: var(--space-4, 16px) var(--space-5, 20px);
     color: var(--success-text, #065f46);
     font-size: var(--font-size-md, 13px);
     font-weight: 600;
@@ -526,14 +526,14 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
     gap: 10px;
-    margin-bottom: 12px;
+    margin-bottom: var(--space-3, 12px);
 }
 .portal-action {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 10px 12px;
-    border-radius: 6px;
+    padding: 10px var(--space-3, 12px);
+    border-radius: var(--radius-md, 6px);
     border: 1px solid var(--border, #e5e7eb);
     background: var(--surface, #fff);
     color: var(--text, #333);
@@ -551,7 +551,7 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
     justify-content: center;
     width: 26px;
     height: 26px;
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     background: var(--ss-accent-soft, #d1fae5);
     color: var(--ss-accent, #10b981);
     flex-shrink: 0;
@@ -566,8 +566,8 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
 }
 
 /* ── States ─────────────────────────────────────────────────────────────── */
-.empty-state   { text-align: center; padding: 40px 20px; color: var(--text-faint, #999); font-size: var(--font-size-lg, 14px); }
-.loading-state { text-align: center; padding: 30px 20px; color: var(--text-faint, #999); font-size: var(--font-size-md, 13px); }
+.empty-state   { text-align: center; padding: 40px var(--space-5, 20px); color: var(--text-faint, #999); font-size: var(--font-size-lg, 14px); }
+.loading-state { text-align: center; padding: 30px var(--space-5, 20px); color: var(--text-faint, #999); font-size: var(--font-size-md, 13px); }
 
 /* ── Responsive ─────────────────────────────────────────────────────────── */
 @media (max-width: 900px) {
@@ -576,7 +576,7 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
 }
 @media (max-width: 640px) {
     .portal-header { padding: 0 14px; }
-    .portal-layout { padding: 20px 14px; }
+    .portal-layout { padding: var(--space-5, 20px) 14px; }
     .portal-brand span { display: none; }   /* logo only, to buy nav room */
     .portal-nav a { padding: 6px 10px; }
 }
@@ -592,7 +592,7 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
        wrapping the card taller than its neighbours. */
     .summary-cards {
         grid-template-columns: repeat(3, 1fr);
-        gap: 8px;
+        gap: var(--space-2, 8px);
     }
     /* ⚠️ `min-width: 0`, or the three columns are NOT equal. A grid item
        defaults to `min-width: auto`, which is its CONTENT's minimum — so
@@ -600,7 +600,7 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
        the rows did not line up. The ellipsis alone does not fix it: the label
        truncates happily, but the item still refuses to shrink below the width
        the untruncated text wants. */
-    .summary-card { padding: 8px 9px; min-width: 0; }
+    .summary-card { padding: var(--space-2, 8px) 9px; min-width: 0; }
     .summary-card .card-label { font-size: var(--font-size-xs, 11px); letter-spacing: 0.2px; }
     .summary-card .card-value { font-size: var(--font-size-2xl, 18px); }
     /* Table rows get cramped; hide the least important columns rather than
@@ -645,9 +645,9 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
      * will not go below its floor however little room you leave it. */
     .portal-header {
         height: 48px;
-        padding: 0 12px;
+        padding: 0 var(--space-3, 12px);
     }
-    .portal-brand { flex: 1 1 auto; min-width: 0; gap: 8px; }
+    .portal-brand { flex: 1 1 auto; min-width: 0; gap: var(--space-2, 8px); }
     .portal-user  { flex: 0 0 auto; }
 
     /* ---- the nav becomes a right-side drawer ----
@@ -674,10 +674,10 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
         max-width: 300px;
         flex-direction: column;
         align-items: stretch;
-        gap: 4px;
+        gap: var(--space-1, 4px);
         background: var(--surface, #fff);
         box-shadow: -4px 0 30px rgba(0, 0, 0, 0.35);
-        padding: 58px 12px 16px;        /* top pad clears the bar */
+        padding: 58px var(--space-3, 12px) var(--space-4, 16px);        /* top pad clears the bar */
         overflow-y: auto;
         z-index: 3000;
         transform: translateX(100%);
@@ -699,7 +699,7 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
         border: none !important;
         min-width: 0;              /* the floor that made the header 633px */
         justify-content: flex-start;
-        padding: 12px 14px;
+        padding: var(--space-3, 12px) 14px;
         font-size: var(--font-size-xl, 16px);
         min-height: 44px;
     }
@@ -725,7 +725,7 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
         font-size: var(--font-size-3xl, 20px);
         line-height: 1;
         cursor: pointer;
-        border-radius: 6px;
+        border-radius: var(--radius-md, 6px);
     }
     .ss-nav-overlay {
         position: fixed;
@@ -827,8 +827,8 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
     .ticket-table tr { display: block; width: 100%; }
     .ticket-table tbody tr {
         border: 1px solid var(--border, #e5e7eb);
-        border-radius: 8px;
-        padding: 12px 14px;
+        border-radius: var(--radius-lg, 8px);
+        padding: var(--space-3, 12px) 14px;
         margin-bottom: 10px;
         background: var(--surface, #fff);
     }
@@ -858,10 +858,10 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
     .ticket-table:not(.req-table) tbody td:nth-child(2) {
         display: block;
         font-weight: 600;
-        margin-bottom: 8px;
+        margin-bottom: var(--space-2, 8px);
         line-height: 1.35;
     }
-    .ticket-table tbody td:nth-child(n+3) { margin-right: 8px; }
+    .ticket-table tbody td:nth-child(n+3) { margin-right: var(--space-2, 8px); }
     .ticket-table tbody td:nth-child(n+3) .ticket-date { font-size: var(--font-size-md, 13px); }
 
     /* ---- Your requests: three columns, so its own shape ----
@@ -884,7 +884,7 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
      * A block per cell has no such interaction. */
     .req-table tbody td:nth-child(2) {
         display: block;
-        margin-bottom: 4px;
+        margin-bottom: var(--space-1, 4px);
     }
     .req-table tbody td:nth-child(2) .req-pill { vertical-align: middle; }
     .req-table tbody td:nth-child(2) .ticket-link {
@@ -1059,8 +1059,8 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
 .inc-card {
     border: 1px solid var(--border, #e5e7eb);
     border-left: 3px solid var(--danger-accent, #d13438);
-    border-radius: 8px;
-    padding: 12px 14px;
+    border-radius: var(--radius-lg, 8px);
+    padding: var(--space-3, 12px) 14px;
     margin-bottom: 10px;
     background: var(--surface, #fff);
 }
@@ -1072,7 +1072,7 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
 .inc-card-state { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); white-space: nowrap; }
 .inc-card-svcs { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 7px; }
 .inc-svc {
-    font-size: var(--font-size-xs, 11px); padding: 1px 8px; border-radius: 10px;
+    font-size: var(--font-size-xs, 11px); padding: 1px var(--space-2, 8px); border-radius: var(--radius-xl, 10px);
     background: var(--surface-3, #eee); color: var(--text-muted, #666);
 }
 .inc-card-toggle {
@@ -1090,8 +1090,8 @@ body.portal-app .portal-layout { padding: 0; max-width: none; margin: 0; }
 .inc-upd-table tr:first-child td { border-top: none; }
 .inc-upd-when { width: 1%; white-space: nowrap; padding-right: 14px !important; color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); }
 .inc-upd-status {
-    display: inline-block; margin-right: 8px;
-    font-size: var(--font-size-xs, 11px); font-weight: 600; padding: 1px 7px; border-radius: 10px;
+    display: inline-block; margin-right: var(--space-2, 8px);
+    font-size: var(--font-size-xs, 11px); font-weight: 600; padding: 1px 7px; border-radius: var(--radius-xl, 10px);
     background: var(--surface-3, #eee); color: var(--text-muted, #666);
 }
 .inc-upd-text { color: var(--text, #333); }

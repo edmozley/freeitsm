@@ -77,7 +77,7 @@
                 background: var(--surface, #ffffff);
                 color: var(--text, #1f2937);
                 border: 1px solid var(--border, #d1d5db);
-                border-radius: 4px;
+                border-radius: var(--radius-sm, 4px);
                 font-size: var(--font-size-md, 13px);
             }
             .cmdb-opt-val:focus { outline: none; border-color: var(--cmdb-accent, #be185d); }
@@ -100,7 +100,7 @@
                 display: inline-block;
                 width: 30px;
                 height: 30px;
-                border-radius: 4px;
+                border-radius: var(--radius-sm, 4px);
                 /* Always a neutral frame; the chosen colour is shown as the FILL
                    only (set in renderRow/oninput), so a coloured chip and an empty
                    one share the exact same footprint and line up in the column. */
@@ -119,7 +119,7 @@
                 color: var(--text-muted, #6b7280);
                 width: 30px;
                 height: 30px;
-                border-radius: 4px;
+                border-radius: var(--radius-sm, 4px);
                 cursor: pointer;
                 font-size: var(--font-size-md, 13px);
                 line-height: 1;
@@ -133,8 +133,8 @@
                 background: #fdf2f8;
                 color: var(--cmdb-accent, #be185d);
                 border: 1px dashed #fbcfe8;
-                padding: 7px 12px;
-                border-radius: 4px;
+                padding: 7px var(--space-3, 12px);
+                border-radius: var(--radius-sm, 4px);
                 cursor: pointer;
                 font-size: var(--font-size-md, 13px);
                 font-weight: 500;

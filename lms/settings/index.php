@@ -56,12 +56,12 @@ $translationNamespaces = ['common', 'lms'];
            margin:0 is essential — inbox.css gives .container `margin: 30px auto`, and auto
            side margins on a flex item suppress the stretch, so it would shrink and centre. */
         .settings-shell { display: flex; flex-direction: column; height: 100vh; }
-        .container { flex: 1 1 auto; min-height: 0; overflow-y: auto; max-width: none; width: 100%; margin: 0; padding: 24px 32px 40px; box-sizing: border-box; }
+        .container { flex: 1 1 auto; min-height: 0; overflow-y: auto; max-width: none; width: 100%; margin: 0; padding: var(--space-6, 24px) var(--space-8, 32px) 40px; box-sizing: border-box; }
         .container > h1 { font-size: 1.5rem; margin: 0 0 18px; }
         .tab-content > p { margin-bottom: 14px; max-width: 720px; line-height: 1.6; }
 
         /* ---- Reminders tab ---- */
-        .rem-row { max-width: 720px; margin-bottom: 20px; }
+        .rem-row { max-width: 720px; margin-bottom: var(--space-5, 20px); }
         /* Stacked, or the field sits alongside its own label and reads as part
            of the sentence. The checkbox rows opt back out below — there the
            control and its words belong on one line. */
@@ -71,7 +71,7 @@ $translationNamespaces = ['common', 'lms'];
         .rem-check input { width: 16px; height: 16px; }
         /* The day fields are not in a .form-group, so they had the browser's bare box. */
         .rem-row input[type="text"], .rem-row input[type="number"] {
-            padding: 8px 10px; border: 1px solid var(--border); border-radius: var(--radius-sm);
+            padding: var(--space-2, 8px) 10px; border: 1px solid var(--border); border-radius: var(--radius-sm);
             background: var(--surface); color: var(--text); font: inherit; font-size: var(--font-size-lg);
         }
 
@@ -79,8 +79,8 @@ $translationNamespaces = ['common', 'lms'];
         .rem-warn {
             max-width: 720px;
             margin-bottom: 18px;
-            padding: 12px 14px;
-            border-radius: 6px;
+            padding: var(--space-3, 12px) 14px;
+            border-radius: var(--radius-md, 6px);
             background: var(--warning-bg, #fff8e1);
             border: 1px solid var(--warning-border, #ffe082);
             color: var(--warning-text, #8d6e00);
@@ -90,8 +90,8 @@ $translationNamespaces = ['common', 'lms'];
         .rem-preview {
             max-width: 720px;
             margin-top: 6px;
-            padding: 14px 16px;
-            border-radius: 6px;
+            padding: 14px var(--space-4, 16px);
+            border-radius: var(--radius-md, 6px);
             background: var(--surface-3, #f8f9fa);
             border: 1px solid var(--border, #e0e0e0);
             color: var(--text, #333);
@@ -153,7 +153,7 @@ $translationNamespaces = ['common', 'lms'];
                     <input type="checkbox" id="remChase">
                     <span><strong><?php echo htmlspecialchars(t('lms.settings.reminders_chase')); ?></strong></span>
                 </label>
-                <div style="margin-top: 8px;">
+                <div style="margin-top: var(--space-2, 8px);">
                     <label for="remChaseEvery" style="font-weight: normal;"><?php echo htmlspecialchars(t('lms.settings.reminders_chase_every')); ?></label>
                     <input type="number" id="remChaseEvery" min="1" max="365" style="max-width: 100px;">
                 </div>
@@ -166,7 +166,7 @@ $translationNamespaces = ['common', 'lms'];
                     <input type="checkbox" id="remManager">
                     <span><strong><?php echo htmlspecialchars(t('lms.settings.reminders_manager')); ?></strong></span>
                 </label>
-                <div style="margin-top: 8px;">
+                <div style="margin-top: var(--space-2, 8px);">
                     <label for="remManagerDays" style="font-weight: normal;"><?php echo htmlspecialchars(t('lms.settings.reminders_manager_days')); ?></label>
                     <input type="number" id="remManagerDays" min="1" max="365" style="max-width: 100px;">
                 </div>

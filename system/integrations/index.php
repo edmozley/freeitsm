@@ -135,15 +135,15 @@ $ms365Set = $entraImporting || $intuneSet;
         .provider-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-            gap: 16px;
+            gap: var(--space-4, 16px);
             /* The gap under the title comes from .sys-page-head (20px). */
         }
         .provider-card {
             display: block;
             background: var(--surface);
             border: 1px solid var(--border);
-            border-radius: 10px;
-            padding: 20px;
+            border-radius: var(--radius-xl, 10px);
+            padding: var(--space-5, 20px);
             text-decoration: none;
             box-shadow: var(--shadow);
             transition: border-color .15s ease, transform .15s ease;
@@ -152,11 +152,11 @@ $ms365Set = $entraImporting || $intuneSet;
         .provider-card h3 { margin: 0 0 6px; font-size: var(--font-size-2xl, 18px); font-weight: 600; color: var(--text); }
         .provider-card p  { margin: 0; font-size: var(--font-size-md, 13px); color: var(--text-muted); line-height: 1.5; }
         .provider-icon {
-            width: 34px; height: 34px; margin-bottom: 12px;
+            width: 34px; height: 34px; margin-bottom: var(--space-3, 12px);
             color: var(--sys-accent);
         }
         .provider-count {
-            display: inline-block; margin-top: 12px;
+            display: inline-block; margin-top: var(--space-3, 12px);
             font-size: var(--font-size-sm, 12px); font-weight: 600;
             padding: 3px 9px; border-radius: 20px;
             background: var(--sys-accent-soft); color: var(--sys-accent);

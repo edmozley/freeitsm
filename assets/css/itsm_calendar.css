@@ -5,8 +5,8 @@
 /* Container layout */
 .calendar-container {
     display: flex;
-    gap: 20px;
-    padding: 20px;
+    gap: var(--space-5, 20px);
+    padding: var(--space-5, 20px);
     height: calc(100vh - 60px);
     background: var(--app-bg, #f5f5f5);
 }
@@ -17,12 +17,12 @@
     flex-shrink: 0;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: var(--space-5, 20px);
 }
 
 .calendar-sidebar .sidebar-section {
     background: var(--surface, #fff);
-    border-radius: 8px;
+    border-radius: var(--radius-lg, 8px);
     padding: 15px;
     box-shadow: 0 1px 3px var(--shadow, rgba(0, 0, 0, 0.1));
 }
@@ -31,7 +31,7 @@
     font-size: var(--font-size-lg, 14px);
     font-weight: 600;
     color: var(--text, #333);
-    margin: 0 0 12px 0;
+    margin: 0 0 var(--space-3, 12px) 0;
 }
 
 .btn-full {
@@ -42,15 +42,15 @@
 .category-filter-list {
     display: flex;
     flex-direction: column;
-    gap: 8px;
+    gap: var(--space-2, 8px);
 }
 
 .category-filter-item {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 8px;
-    border-radius: 4px;
+    padding: var(--space-2, 8px);
+    border-radius: var(--radius-sm, 4px);
     cursor: pointer;
     transition: background-color 0.15s;
 }
@@ -83,7 +83,7 @@
 .calendar-main {
     flex-grow: 1;
     background: var(--surface, #fff);
-    border-radius: 8px;
+    border-radius: var(--radius-lg, 8px);
     box-shadow: 0 1px 3px var(--shadow, rgba(0, 0, 0, 0.1));
     display: flex;
     flex-direction: column;
@@ -97,7 +97,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 15px 20px;
+    padding: 15px var(--space-5, 20px);
     border-bottom: 1px solid var(--border, #e0e0e0);
 }
 
@@ -123,7 +123,7 @@
     justify-content: center;
     background: var(--surface-2, #f5f5f5);
     border: 1px solid var(--border, #ddd);
-    border-radius: 4px;
+    border-radius: var(--radius-sm, 4px);
     cursor: pointer;
     transition: background-color 0.15s;
     font-size: var(--font-size-4xl, 24px);
@@ -139,12 +139,12 @@
 .view-toggle {
     display: flex;
     border: 1px solid var(--border, #ddd);
-    border-radius: 4px;
+    border-radius: var(--radius-sm, 4px);
     overflow: hidden;
 }
 
 .view-btn {
-    padding: 8px 16px;
+    padding: var(--space-2, 8px) var(--space-4, 16px);
     border: none;
     background: var(--surface, #fff);
     font-size: var(--font-size-md, 13px);
@@ -205,7 +205,7 @@
 .month-day {
     border-right: 1px solid var(--border, #e0e0e0);
     border-bottom: 1px solid var(--border, #e0e0e0);
-    padding: 4px;
+    padding: var(--space-1, 4px);
     min-height: 100px;
     display: flex;
     flex-direction: column;
@@ -253,8 +253,8 @@
     font-size: var(--font-size-md, 13px);
     font-weight: 500;
     color: var(--text, #333);
-    padding: 4px;
-    margin-bottom: 4px;
+    padding: var(--space-1, 4px);
+    margin-bottom: var(--space-1, 4px);
 }
 
 .day-events {
@@ -346,7 +346,7 @@
     font-size: var(--font-size-3xl, 20px);
     font-weight: 600;
     color: var(--text, #333);
-    margin-top: 4px;
+    margin-top: var(--space-1, 4px);
 }
 
 .week-header-day.today .week-day-number {
@@ -377,8 +377,8 @@
     position: absolute;
     left: 2px;
     right: 2px;
-    padding: 4px 6px;
-    border-radius: 4px;
+    padding: var(--space-1, 4px) 6px;
+    border-radius: var(--radius-sm, 4px);
     font-size: var(--font-size-xs, 11px);
     color: #fff;
     overflow: hidden;
@@ -406,7 +406,7 @@
 .day-header {
     display: flex;
     border-bottom: 1px solid var(--border, #e0e0e0);
-    padding: 15px 20px;
+    padding: 15px var(--space-5, 20px);
     flex-shrink: 0;
 }
 
@@ -424,7 +424,7 @@
 .day-header-weekday {
     font-size: var(--font-size-lg, 14px);
     color: var(--text-muted, #666);
-    margin-top: 4px;
+    margin-top: var(--space-1, 4px);
 }
 
 /* Clickable slots (create an event) — base height/border in calendar-grid.css. */
@@ -437,8 +437,8 @@
     position: absolute;
     left: 4px;
     right: 4px;
-    padding: 8px 10px;
-    border-radius: 4px;
+    padding: var(--space-2, 8px) 10px;
+    border-radius: var(--radius-sm, 4px);
     font-size: var(--font-size-sm, 12px);
     color: #fff;
     overflow: hidden;
@@ -452,7 +452,7 @@
 
 .day-event-title {
     font-weight: 600;
-    margin-bottom: 4px;
+    margin-bottom: var(--space-1, 4px);
 }
 
 .day-event-time {
@@ -463,16 +463,16 @@
 .day-event-location {
     font-size: var(--font-size-xs, 11px);
     opacity: 0.8;
-    margin-top: 4px;
+    margin-top: var(--space-1, 4px);
 }
 
 /* All-day events section */
 .all-day-section {
     border-bottom: 1px solid var(--border, #e0e0e0);
-    padding: 8px;
+    padding: var(--space-2, 8px);
     background: var(--surface-3, #f9f9f9);
     display: flex;
-    gap: 8px;
+    gap: var(--space-2, 8px);
     flex-wrap: wrap;
     min-height: 40px;
 }
@@ -480,12 +480,12 @@
 .all-day-label {
     font-size: var(--font-size-xs, 11px);
     color: var(--text-muted, #666);
-    padding: 4px 8px;
+    padding: var(--space-1, 4px) var(--space-2, 8px);
 }
 
 .all-day-event {
-    padding: 4px 10px;
-    border-radius: 4px;
+    padding: var(--space-1, 4px) 10px;
+    border-radius: var(--radius-sm, 4px);
     font-size: var(--font-size-sm, 12px);
     color: #fff;
     cursor: pointer;
@@ -514,7 +514,7 @@
 .form-checkbox {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2, 8px);
     font-size: var(--font-size-lg, 14px);
     color: var(--text, #333);
     cursor: pointer;
@@ -540,7 +540,7 @@
 }
 
 .btn-sm {
-    padding: 6px 12px;
+    padding: 6px var(--space-3, 12px);
     font-size: var(--font-size-sm, 12px);
 }
 
@@ -550,7 +550,7 @@
 .event-popup {
     position: fixed;
     background: var(--surface, #fff);
-    border-radius: 8px;
+    border-radius: var(--radius-lg, 8px);
     box-shadow: 0 4px 20px var(--shadow, rgba(0, 0, 0, 0.2));
     width: 300px;
     max-height: calc(100vh - 16px);
@@ -567,14 +567,14 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 12px 15px;
+    padding: var(--space-3, 12px) 15px;
     border-bottom: 1px solid var(--border, #e0e0e0);
 }
 
 .event-popup-category {
     font-size: var(--font-size-xs, 11px);
     font-weight: 500;
-    padding: 3px 8px;
+    padding: 3px var(--space-2, 8px);
     border-radius: 3px;
     color: #fff;
 }

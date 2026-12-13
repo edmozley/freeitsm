@@ -103,12 +103,12 @@ try {
         .ai-container { height: calc(100vh - 48px); overflow-y: auto; }
         .settings-card {
             background: var(--surface, #fff);
-            border-radius: 8px;
-            padding: 24px;
+            border-radius: var(--radius-lg, 8px);
+            padding: var(--space-6, 24px);
             box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.08));
-            margin-bottom: 24px;
+            margin-bottom: var(--space-6, 24px);
         }
-        .settings-card h3 { font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #333); margin: 0 0 4px 0; }
+        .settings-card h3 { font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #333); margin: 0 0 var(--space-1, 4px) 0; }
         .settings-card .card-desc { font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); margin: 0 0 18px 0; line-height: 1.6; }
 
         /* The measurement, stated rather than summarised. It is the whole reason
@@ -117,17 +117,17 @@ try {
         .ai-evidence {
             border-left: 3px solid var(--accent, #546e7a);
             background: var(--surface-2, #f7f8fa);
-            padding: 12px 16px;
-            border-radius: 0 6px 6px 0;
+            padding: var(--space-3, 12px) var(--space-4, 16px);
+            border-radius: 0 var(--radius-md, 6px) var(--radius-md, 6px) 0;
             font-size: var(--font-size-md, 13px);
             line-height: 1.6;
             color: var(--text-dim, #777);
-            margin: 0 0 20px 0;
+            margin: 0 0 var(--space-5, 20px) 0;
         }
-        .ai-evidence table { border-collapse: collapse; margin-top: 8px; }
+        .ai-evidence table { border-collapse: collapse; margin-top: var(--space-2, 8px); }
         .ai-evidence td { padding: 2px 14px 2px 0; }
         .ai-evidence .num { font-variant-numeric: tabular-nums; color: var(--text, #333); font-weight: 600; }
-        .ai-evidence tr.hdr td { font-size: var(--font-size-xs, 11px); text-transform: uppercase; letter-spacing: .4px; color: var(--text-dim, #999); padding-bottom: 4px; }
+        .ai-evidence tr.hdr td { font-size: var(--font-size-xs, 11px); text-transform: uppercase; letter-spacing: .4px; color: var(--text-dim, #999); padding-bottom: var(--space-1, 4px); }
         /* A short tag on the row, rather than the same sentence nine times. */
         .ai-tag {
             display: inline-block;
@@ -142,7 +142,7 @@ try {
         .ai-row {
             display: flex;
             align-items: center;
-            gap: 16px;
+            gap: var(--space-4, 16px);
             padding: 14px 0;
             border-bottom: 1px solid var(--border, #eee);
         }
@@ -160,7 +160,7 @@ try {
         .ai-row.is-na .ai-row-meta { opacity: .6; }
 
         .ai-empty { color: var(--text-dim, #888); font-size: var(--font-size-md, 13px); }
-        .ai-actions { display: flex; gap: 10px; margin-top: 4px; }
+        .ai-actions { display: flex; gap: 10px; margin-top: var(--space-1, 4px); }
 
         @media (max-width: 768px) {
             .ai-row { flex-wrap: wrap; }
@@ -210,7 +210,7 @@ try {
                             <td class="num">1,376</td>
                         </tr>
                     </table>
-                    <div style="margin-top:8px"><?php echo htmlspecialchars(t('system.ai.evidence_note')); ?></div>
+                    <div style="margin-top:var(--space-2, 8px)"><?php echo htmlspecialchars(t('system.ai.evidence_note')); ?></div>
                 </div>
 
                 <?php if (!$features): ?>

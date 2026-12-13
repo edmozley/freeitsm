@@ -41,21 +41,21 @@ $translationNamespaces = ['common', 'contracts'];
         body { --accent: var(--con-accent, #f59e0b); }
         .page-wrap { padding: 30px 40px; background: var(--app-bg, #f5f5f5); height: calc(100vh - 48px); overflow-y: auto; box-sizing: border-box; }
 
-        .breadcrumb { font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); margin-bottom: 8px; }
+        .breadcrumb { font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); margin-bottom: var(--space-2, 8px); }
         .breadcrumb a { color: var(--text-muted, #666); text-decoration: none; }
         .breadcrumb a:hover { color: var(--con-accent, #f59e0b); }
         .breadcrumb span.sep { margin: 0 6px; color: var(--text-faint, #ccc); }
 
         .page-header {
             display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
         }
         .page-header h1 { margin: 0; font-size: var(--font-size-4xl, 24px); font-weight: 700; color: var(--text, #222); }
-        .page-actions { display: flex; gap: 8px; }
+        .page-actions { display: flex; gap: var(--space-2, 8px); }
 
         .btn {
-            padding: 8px 16px; font-size: var(--font-size-lg, 14px); font-weight: 500;
-            border-radius: 6px; cursor: pointer; border: 1px solid transparent;
+            padding: var(--space-2, 8px) var(--space-4, 16px); font-size: var(--font-size-lg, 14px); font-weight: 500;
+            border-radius: var(--radius-md, 6px); cursor: pointer; border: 1px solid transparent;
             text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
             transition: all 0.15s; font-family: inherit;
         }
@@ -66,10 +66,10 @@ $translationNamespaces = ['common', 'contracts'];
 
         .compare-cards {
             display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-            gap: 14px; margin-bottom: 24px;
+            gap: 14px; margin-bottom: var(--space-6, 24px);
         }
         .supplier-card {
-            background: var(--surface, #fff); border-radius: 10px; padding: 18px 20px;
+            background: var(--surface, #fff); border-radius: var(--radius-xl, 10px); padding: 18px var(--space-5, 20px);
             box-shadow: 0 2px 8px rgba(0,0,0,0.06);
             border-top: 4px solid var(--border, #d1d5db);
             position: relative; min-height: 140px;
@@ -101,14 +101,14 @@ $translationNamespaces = ['common', 'contracts'];
             font-size: var(--font-size-xl, 16px); color: var(--text-faint, #9ca3af); font-weight: 500;
         }
         .supplier-card .meta {
-            font-size: var(--font-size-xs, 11px); color: var(--text-dim, #999); margin-top: 8px;
+            font-size: var(--font-size-xs, 11px); color: var(--text-dim, #999); margin-top: var(--space-2, 8px);
             display: flex; justify-content: space-between;
         }
 
         /* ─── Section card ──────────────────────────────────────── */
 
         .section-card {
-            background: var(--surface, #fff); border-radius: 10px;
+            background: var(--surface, #fff); border-radius: var(--radius-xl, 10px);
             box-shadow: 0 2px 8px rgba(0,0,0,0.06);
             margin-bottom: 18px; overflow: hidden;
         }
@@ -120,7 +120,7 @@ $translationNamespaces = ['common', 'contracts'];
             margin: 0; font-size: var(--font-size-lg, 14px); font-weight: 700; color: #075985;
             text-transform: uppercase; letter-spacing: 0.5px;
         }
-        .section-card-body { padding: 20px 22px; }
+        .section-card-body { padding: var(--space-5, 20px) 22px; }
 
         .radar-wrap {
             position: relative; height: 480px;
@@ -132,7 +132,7 @@ $translationNamespaces = ['common', 'contracts'];
             width: 100%; border-collapse: collapse; font-size: var(--font-size-md, 13px);
         }
         .winners-table th, .winners-table td {
-            padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border-soft, #f5f5f5);
+            padding: 10px var(--space-3, 12px); text-align: left; border-bottom: 1px solid var(--border-soft, #f5f5f5);
             vertical-align: middle;
         }
         .winners-table thead th {
@@ -148,7 +148,7 @@ $translationNamespaces = ['common', 'contracts'];
         }
         .winners-table .score-cell.winner {
             background: var(--success-bg, #ecfdf5); color: var(--success-text, #047857); font-weight: 700;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
         }
         .winners-table .score-cell.empty { color: var(--text-faint, #ccc); }
         .winners-table .winner-col {
@@ -160,7 +160,7 @@ $translationNamespaces = ['common', 'contracts'];
         .winners-table .tied { color: var(--con-accent-hover, #b45309); font-weight: 600; }
 
         .empty-card, .loading, .error-state {
-            background: var(--surface, #fff); border-radius: 10px; padding: 40px 24px;
+            background: var(--surface, #fff); border-radius: var(--radius-xl, 10px); padding: 40px var(--space-6, 24px);
             text-align: center; box-shadow: 0 2px 8px rgba(0,0,0,0.06);
             color: var(--text-dim, #888);
         }
@@ -345,7 +345,7 @@ $translationNamespaces = ['common', 'contracts'];
                 return `
                     <div class="section-card">
                         <div class="section-card-header"><h2>${escapeHtml(window.t('contracts.rfp.compare.category_winners'))}</h2></div>
-                        <div class="section-card-body" style="color:var(--text-dim, #999);font-size:var(--font-size-md, 13px);text-align:center;padding:24px;">
+                        <div class="section-card-body" style="color:var(--text-dim, #999);font-size:var(--font-size-md, 13px);text-align:center;padding:var(--space-6, 24px);">
                             ${escapeHtml(window.t('contracts.rfp.compare.need_two'))}
                         </div>
                     </div>

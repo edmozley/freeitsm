@@ -133,21 +133,21 @@ function v($row, string $k): string { return htmlspecialchars((string)($row[$k] 
             overflow-y: auto;
         }
         /* Title and subtitle: .sys-page-head / .sys-title / .sys-subtitle. */
-        .prov-card { background: var(--surface, #fff); border-radius: 8px; padding: 22px; box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.08)); }
+        .prov-card { background: var(--surface, #fff); border-radius: var(--radius-lg, 8px); padding: 22px; box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.08)); }
         .fld { margin-bottom: 18px; }
         .fld label { display: block; font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--text, #333); margin-bottom: 3px; }
         .fld .hint { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin-bottom: 6px; line-height: 1.5; }
         .fld input[type=text], .fld input[type=password], .fld input[type=number], .fld select {
             width: 100%; box-sizing: border-box; padding: 9px 11px; font-size: var(--font-size-md, 13px);
-            border: 1px solid var(--border, #ddd); border-radius: 6px;
+            border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px);
             background: var(--surface, #fff); color: var(--text, #333);
         }
         .fld-row { display: flex; gap: 10px; flex-wrap: wrap; }
         .fld-row > * { flex: 1; min-width: 160px; }
-        .chk { display: flex; align-items: center; gap: 8px; font-size: var(--font-size-md, 13px); color: var(--text, #333); font-weight: 600; }
+        .chk { display: flex; align-items: center; gap: var(--space-2, 8px); font-size: var(--font-size-md, 13px); color: var(--text, #333); font-weight: 600; }
         .chk input { width: auto; }
         .attr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
-        .result { margin-top: 8px; font-size: var(--font-size-sm, 12px); padding: 9px 11px; border-radius: 6px; display: none; white-space: pre-wrap; line-height: 1.5; }
+        .result { margin-top: var(--space-2, 8px); font-size: var(--font-size-sm, 12px); padding: 9px 11px; border-radius: var(--radius-md, 6px); display: none; white-space: pre-wrap; line-height: 1.5; }
         .result.ok   { display: block; background: #e8f5e9; color: #2e7d32; }
         .result.err  { display: block; background: #ffebee; color: #c62828; }
         /* The safety brake is a REFUSAL, not a failure. Amber: nothing is broken,
@@ -156,19 +156,19 @@ function v($row, string $k): string { return htmlspecialchars((string)($row[$k] 
         [data-theme-mode="dark"] .result.ok   { background: #16331f; color: #86efac; }
         [data-theme-mode="dark"] .result.err  { background: #3a1b1e; color: #fca5a5; }
         [data-theme-mode="dark"] .result.warn { background: #3a3218; color: #fde68a; }
-        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 6px; font-size: var(--font-size-md, 13px); font-weight: 600; border: none; cursor: pointer; }
+        .btn { display: inline-flex; align-items: center; gap: var(--space-2, 8px); padding: 10px 18px; border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); font-weight: 600; border: none; cursor: pointer; }
         .btn-primary { background: var(--sys-accent, #546e7a); color: var(--sys-on-accent, #fff); }
         .btn-test { background: var(--surface, #fff); color: var(--sys-accent, #546e7a); border: 1px solid var(--border, #cfd8dc); }
-        .btn-sm { padding: 6px 12px; font-size: var(--font-size-sm, 12px); }
+        .btn-sm { padding: 6px var(--space-3, 12px); font-size: var(--font-size-sm, 12px); }
         .btn:disabled { opacity: .5; cursor: not-allowed; }
-        .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+        .btn-row { display: flex; gap: var(--space-2, 8px); flex-wrap: wrap; }
         /* Sticky to the bottom of the SCROLLING wrapper, so Save is reachable
            without scrolling to the end of a long tab. The negative margins let
            its background span the wrapper's padding rather than leaving a
            transparent gutter each side that the content shows through. */
         .save-bar {
             position: sticky; bottom: 0; z-index: 5;
-            margin: 20px -32px 0; padding: 14px 32px;
+            margin: var(--space-5, 20px) -32px 0; padding: 14px var(--space-8, 32px);
             background: var(--app-bg, #f5f5f5);
             border-top: 1px solid var(--border, #e0e0e0);
             display: flex; gap: 10px; align-items: center;
@@ -192,7 +192,7 @@ function v($row, string $k): string { return htmlspecialchars((string)($row[$k] 
            name in the manager row is enormous and would otherwise shove the
            attribute column into a sliver. */
         table.map { width: 100%; border-collapse: collapse; font-size: var(--font-size-md, 13px); table-layout: fixed; }
-        table.map th, table.map td { text-align: left; padding: 8px 10px; vertical-align: top; border-bottom: 1px solid var(--border-soft, #f0f0f0); }
+        table.map th, table.map td { text-align: left; padding: var(--space-2, 8px) 10px; vertical-align: top; border-bottom: 1px solid var(--border-soft, #f0f0f0); }
         table.map thead th { font-size: var(--font-size-sm, 12px); text-transform: uppercase; letter-spacing: .04em; color: var(--text-dim, #888); border-bottom: 1px solid var(--border, #e0e0e0); }
         table.map tbody th { font-weight: 600; color: var(--text, #333); }
         table.map .map-hint { display: block; font-weight: 400; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin-top: 2px; line-height: 1.45; }
@@ -208,7 +208,7 @@ function v($row, string $k): string { return htmlspecialchars((string)($row[$k] 
         td.map-sample.missing { color: #c62828; font-style: italic; }
         [data-theme-mode="dark"] td.map-sample.filled { color: #86efac; }
         [data-theme-mode="dark"] td.map-sample.missing { color: #fca5a5; }
-        .avail { margin-top: 12px; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); }
+        .avail { margin-top: var(--space-3, 12px); font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); }
         .avail summary { cursor: pointer; font-weight: 600; color: var(--sys-accent, #546e7a); }
         .avail-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 3px 18px; margin-top: 10px; }
         .avail-grid code { font-family: ui-monospace, Consolas, monospace; color: var(--text, #444); }
@@ -216,16 +216,16 @@ function v($row, string $k): string { return htmlspecialchars((string)($row[$k] 
         table.runs { width: 100%; border-collapse: collapse; font-size: var(--font-size-md, 13px); }
         table.runs th { text-align: left; padding: 7px 9px; color: var(--text-dim, #888); font-weight: 600; border-bottom: 1px solid var(--border-soft, #eee); white-space: nowrap; }
         table.runs td { padding: 7px 9px; border-bottom: 1px solid var(--border-soft, #f4f4f4); color: var(--text, #444); white-space: nowrap; }
-        td.run-msg { white-space: normal; color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); padding-bottom: 12px; }
-        .pill { display: inline-block; padding: 1px 9px; border-radius: 10px; font-size: var(--font-size-xs, 11px); font-weight: 700; }
+        td.run-msg { white-space: normal; color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); padding-bottom: var(--space-3, 12px); }
+        .pill { display: inline-block; padding: 1px 9px; border-radius: var(--radius-xl, 10px); font-size: var(--font-size-xs, 11px); font-weight: 700; }
         .pill.ok { background: #e8f5e9; color: #2e7d32; }
         .pill.stopped { background: #fff4ce; color: #6b5900; }
         .pill.failed, .pill.running { background: #ffebee; color: #c62828; }
         /* The OU tree. Scrolls in its own box: a directory with 200 OUs must not
            make the settings page itself thousands of pixels tall. */
-        .ou-tree { border: 1px solid var(--border, #ddd); border-radius: 6px; background: var(--surface, #fff);
+        .ou-tree { border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); background: var(--surface, #fff);
             max-height: 420px; overflow: auto; padding: 6px 0; }
-        .ou-row { display: flex; align-items: center; gap: 8px; padding: 4px 12px; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
+        .ou-row { display: flex; align-items: center; gap: var(--space-2, 8px); padding: var(--space-1, 4px) var(--space-3, 12px); font-size: var(--font-size-md, 13px); color: var(--text, #333); }
         .ou-row:hover { background: var(--surface-hover, rgba(127,127,127,0.06)); }
         .ou-row input[type=checkbox] { flex: 0 0 auto; margin: 0; cursor: pointer; }
         /* The twisty is a button-shaped span, fixed width so names line up
@@ -239,8 +239,8 @@ function v($row, string $k): string { return htmlspecialchars((string)($row[$k] 
         .ou-count b { color: var(--text-muted, #666); font-weight: 600; }
         .ou-row.excluded .ou-name { text-decoration: line-through; color: var(--text-dim, #999); }
         .ou-kids.collapsed { display: none; }
-        .ou-manual { margin-top: 12px; }
-        .ou-ignored { background: #fff4ce; color: #6b5900; padding: 7px 10px; border-radius: 5px; margin: 8px 0 0; font-weight: 600; }
+        .ou-manual { margin-top: var(--space-3, 12px); }
+        .ou-ignored { background: #fff4ce; color: #6b5900; padding: 7px 10px; border-radius: 5px; margin: var(--space-2, 8px) 0 0; font-weight: 600; }
         [data-theme-mode="dark"] .ou-ignored { background: #3a3218; color: #fde68a; }
         .ou-manual summary { cursor: pointer; font-size: var(--font-size-md, 13px); color: var(--sys-accent, #546e7a); font-weight: 600; }
         /* The run detail modal. Namespaced `sso-` for the same reason index.php
@@ -257,7 +257,7 @@ function v($row, string $k): string { return htmlspecialchars((string)($row[$k] 
         .sso-modal-header .sub { font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); margin-top: 3px; }
         /* Full-bleed sticky bar: the negative margin undoes the standard body's
            24px padding so the bar still runs edge to edge and sticks to the top. */
-        .run-filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: -24px -24px 0; padding: 12px 24px; border-bottom: 1px solid var(--border-soft, #f0f0f0); position: sticky; top: -24px; background: var(--surface, #fff); z-index: 2; }
+        .run-filters { display: flex; gap: var(--space-2, 8px); flex-wrap: wrap; align-items: center; margin: -24px -24px 0; padding: var(--space-3, 12px) var(--space-6, 24px); border-bottom: 1px solid var(--border-soft, #f0f0f0); position: sticky; top: -24px; background: var(--surface, #fff); z-index: 2; }
         /* A filter chip carries its own count, so "nothing to see here" is
            readable without clicking into each one in turn. */
         .chip { border: 1px solid var(--border, #ddd); background: var(--surface, #fff); color: var(--text-muted, #555);
@@ -265,7 +265,7 @@ function v($row, string $k): string { return htmlspecialchars((string)($row[$k] 
         .chip.on { background: var(--sys-accent, #546e7a); color: var(--sys-on-accent, #fff); border-color: var(--sys-accent, #546e7a); }
         .chip .n { opacity: .7; margin-left: 5px; font-weight: 400; }
         .run-search { margin-left: auto; flex: 0 1 240px; padding: 7px 11px; font-size: var(--font-size-md, 13px); border: 1px solid var(--border, #ddd);
-            border-radius: 6px; background: var(--surface, #fff); color: var(--text, #333); }
+            border-radius: var(--radius-md, 6px); background: var(--surface, #fff); color: var(--text, #333); }
         table.people { width: 100%; border-collapse: collapse; font-size: var(--font-size-md, 13px); table-layout: fixed; }
         table.people th { text-align: left; font-size: var(--font-size-sm, 12px); text-transform: uppercase; letter-spacing: .04em; color: var(--text-dim, #888);
             font-weight: 600; padding: 10px; border-bottom: 1px solid var(--border, #e6e6e6); }
@@ -283,16 +283,16 @@ function v($row, string $k): string { return htmlspecialchars((string)($row[$k] 
         [data-theme-mode="dark"] .act.create { background: #16331f; color: #86efac; }
         [data-theme-mode="dark"] .act.update, [data-theme-mode="dark"] .act.adopt { background: #3a3218; color: #fde68a; }
         [data-theme-mode="dark"] .act.conflict, [data-theme-mode="dark"] .act.error { background: #3a1b1e; color: #fca5a5; }
-        .run-empty { padding: 40px 24px; text-align: center; color: var(--text-dim, #999); font-size: var(--font-size-md, 13px); }
+        .run-empty { padding: 40px var(--space-6, 24px); text-align: center; color: var(--text-dim, #999); font-size: var(--font-size-md, 13px); }
         /* A preview changed nothing. Say so where it cannot be missed, because
            the table below reads exactly like a record of things that happened. */
-        .preview-banner { background: #fff4ce; color: #6b5900; padding: 10px 24px; font-size: var(--font-size-md, 13px); font-weight: 600; }
+        .preview-banner { background: #fff4ce; color: #6b5900; padding: 10px var(--space-6, 24px); font-size: var(--font-size-md, 13px); font-weight: 600; }
         [data-theme-mode="dark"] .preview-banner { background: #3a3218; color: #fde68a; }
         table.runs tbody tr.clickable { cursor: pointer; }
         table.runs tbody tr.clickable:hover td { background: var(--surface-hover, rgba(127,127,127,0.07)); }
         .back-link { font-size: var(--font-size-md, 13px); color: var(--sys-accent, #546e7a); text-decoration: none; }
         .back-link:hover { text-decoration: underline; }
-        @media (max-width: 700px) { .prov-wrap.sys-page { padding: 14px 12px 50px; } }
+        @media (max-width: 700px) { .prov-wrap.sys-page { padding: 14px var(--space-3, 12px) 50px; } }
     </style>
     <!-- Mobile layer LAST, after this page's own <style> (Techniques §9). -->
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
@@ -398,10 +398,10 @@ function v($row, string $k): string { return htmlspecialchars((string)($row[$k] 
                     <input type="text" id="fAnalystGroup" value="<?php echo v($p, 'ldap_analyst_group'); ?>" placeholder="<?php echo htmlspecialchars(t('system.sso.field_ldap_analyst_group')); ?>">
                     <input type="text" id="fUserGroup"    value="<?php echo v($p, 'ldap_user_group'); ?>"    placeholder="<?php echo htmlspecialchars(t('system.sso.field_ldap_user_group')); ?>">
                 </div>
-                <div style="margin-top:8px;">
+                <div style="margin-top:var(--space-2, 8px);">
                     <input type="text" id="fGroupFilter"  value="<?php echo v($p, 'ldap_group_filter'); ?>"  placeholder="(&(objectClass=group)(member=%s))">
                 </div>
-                <div style="margin-top:8px;">
+                <div style="margin-top:var(--space-2, 8px);">
                     <input type="text" id="fGroupBaseDn"  value="<?php echo v($p, 'ldap_group_base_dn'); ?>" placeholder="<?php echo htmlspecialchars(t('system.sso.field_ldap_group_base_dn_placeholder')); ?>">
                 </div>
             </div>
@@ -451,7 +451,7 @@ function v($row, string $k): string { return htmlspecialchars((string)($row[$k] 
                     <details class="ou-manual"<?php echo trim((string)($p['sync_ou_includes'] ?? '')) === '' ? ' open' : ''; ?>>
                         <summary><?php echo htmlspecialchars(t('system.sso.ou_manual')); ?></summary>
                         <div class="hint ou-ignored" id="ouManualNote" style="display:none;"></div>
-                        <div class="hint" style="margin:8px 0 6px;"><?php echo htmlspecialchars(t('system.sso.sync_base_dn_hint')); ?></div>
+                        <div class="hint" style="margin:var(--space-2, 8px) 0 6px;"><?php echo htmlspecialchars(t('system.sso.sync_base_dn_hint')); ?></div>
                         <input type="text" id="fSyncBaseDn" value="<?php echo v($p, 'sync_base_dn'); ?>" placeholder="<?php echo htmlspecialchars(t('system.sso.sync_base_dn_placeholder')); ?>">
                     </details>
                     <div class="hint" style="margin-top:14px;"><?php echo htmlspecialchars(t('system.sso.sync_filter_hint')); ?></div>
@@ -484,7 +484,7 @@ function v($row, string $k): string { return htmlspecialchars((string)($row[$k] 
                         <button class="btn btn-test" id="runBtn" type="button"><?php echo htmlspecialchars(t('system.sso.sync_run')); ?></button>
                     </div>
                     <div class="result" id="syncResult"></div>
-                    <div style="margin-top:12px;"><?php echo dsyncScheduleNotice($conn, $p); ?></div>
+                    <div style="margin-top:var(--space-3, 12px);"><?php echo dsyncScheduleNotice($conn, $p); ?></div>
                     <?php echo importedPeopleNotice($conn, $p); ?>
                 </div>
             </div>

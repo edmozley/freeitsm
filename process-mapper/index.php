@@ -200,13 +200,13 @@ try {
                 </div>
                 <div class="form-group">
                     <label class="form-label"><?php echo htmlspecialchars(t('process-mapper.detail.position')); ?></label>
-                    <div style="display: flex; gap: 8px;">
+                    <div style="display: flex; gap: var(--space-2, 8px);">
                         <input type="number" class="form-input" id="detailX" style="width: 50%;" onchange="PM.updateStepFromDetail()">
                         <input type="number" class="form-input" id="detailY" style="width: 50%;" onchange="PM.updateStepFromDetail()">
                     </div>
                 </div>
-                <hr style="margin: 16px 0; border: none; border-top: 1px solid #e0e0e0;">
-                <h4 style="margin-bottom: 12px; font-size: var(--font-size-md, 13px); color: #666;"><?php echo htmlspecialchars(t('process-mapper.detail.connectors')); ?></h4>
+                <hr style="margin: var(--space-4, 16px) 0; border: none; border-top: 1px solid #e0e0e0;">
+                <h4 style="margin-bottom: var(--space-3, 12px); font-size: var(--font-size-md, 13px); color: #666;"><?php echo htmlspecialchars(t('process-mapper.detail.connectors')); ?></h4>
                 <div id="detailConnectors"></div>
             </div>
             <!-- Lane detail body (shown when a lane is selected) -->
@@ -234,7 +234,7 @@ try {
                     <label class="form-label"><?php echo htmlspecialchars(t('process-mapper.detail.order')); ?></label>
                     <input type="number" class="form-input" id="detailLaneOrder" min="0" onchange="PM.updateLaneFromDetail()">
                 </div>
-                <p style="font-size: var(--font-size-sm, 12px); color: #888; line-height: 1.5; margin-top: 8px;">
+                <p style="font-size: var(--font-size-sm, 12px); color: #888; line-height: 1.5; margin-top: var(--space-2, 8px);">
                     <?php echo htmlspecialchars(t('process-mapper.detail.lane_hint')); ?>
                 </p>
             </div>
@@ -257,14 +257,14 @@ try {
                 </div>
                 <div class="form-group">
                     <label class="form-label"><?php echo htmlspecialchars(t('process-mapper.detail.position')); ?></label>
-                    <div style="display: flex; gap: 8px;">
+                    <div style="display: flex; gap: var(--space-2, 8px);">
                         <input type="number" class="form-input" id="detailGroupX" style="width: 50%;" onchange="PM.updateGroupFromDetail()">
                         <input type="number" class="form-input" id="detailGroupY" style="width: 50%;" onchange="PM.updateGroupFromDetail()">
                     </div>
                 </div>
                 <div class="form-group">
                     <label class="form-label"><?php echo htmlspecialchars(t('process-mapper.detail.size')); ?></label>
-                    <div style="display: flex; gap: 8px;">
+                    <div style="display: flex; gap: var(--space-2, 8px);">
                         <input type="number" class="form-input" id="detailGroupW" style="width: 50%;" onchange="PM.updateGroupFromDetail()" min="80">
                         <input type="number" class="form-input" id="detailGroupH" style="width: 50%;" onchange="PM.updateGroupFromDetail()" min="60">
                     </div>
@@ -282,14 +282,14 @@ try {
                 </div>
                 <div class="form-group">
                     <label class="form-label"><?php echo htmlspecialchars(t('process-mapper.annotation.position')); ?></label>
-                    <div style="display: flex; gap: 8px;">
+                    <div style="display: flex; gap: var(--space-2, 8px);">
                         <input type="number" class="form-input" id="detailAnnX" style="width: 50%;" onchange="PM.updateAnnotationFromDetail()">
                         <input type="number" class="form-input" id="detailAnnY" style="width: 50%;" onchange="PM.updateAnnotationFromDetail()">
                     </div>
                 </div>
                 <div class="form-group">
                     <label class="form-label"><?php echo htmlspecialchars(t('process-mapper.annotation.size')); ?></label>
-                    <div style="display: flex; gap: 8px;">
+                    <div style="display: flex; gap: var(--space-2, 8px);">
                         <input type="number" class="form-input" id="detailAnnW" style="width: 50%;" onchange="PM.updateAnnotationFromDetail()" min="80">
                         <input type="number" class="form-input" id="detailAnnH" style="width: 50%;" onchange="PM.updateAnnotationFromDetail()" min="60">
                     </div>
