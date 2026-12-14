@@ -359,6 +359,7 @@ $acT = fn(string $k) => t('system.accounts.' . $k);
 
     <script src="../../assets/js/toast.js"></script>
     <script src="../../assets/js/confirm.js?v=7"></script>
+    <script src="../../assets/js/file-snapshot.js?v=1"></script>
     <script>
     (function () {
         const API = '../../api/system/accounts.php';
@@ -737,9 +738,28 @@ $acT = fn(string $k) => t('system.accounts.' . $k);
         });
         $('acImportBack').addEventListener('click', () => importStep(1));
 
+        // GH #557: the bytes the last Preview read. Import sends THESE, so what is
+        // imported is what was previewed; choosing another file forgets them.
+        // TRAP: never send $('acFile').files[0] to the apply step - see file-snapshot.js.
+        let previewed = null;
+        $('acFile').addEventListener('change', () => { previewed = null; });
+
         async function runImport(apply) {
-            const f = $('acFile').files[0];
-            if (!f) { toast(T('import_choose'), 'warning'); return null; }
+            let f = apply ? previewed : null;
+            if (!f) {
+                const chosen = $('acFile').files[0];
+                if (!chosen) { toast(T('import_choose'), 'warning'); return null; }
+                try {
+                    f = await fileSnapshot(chosen);
+                } catch (e) {
+                    // Saved again since it was chosen (fixed after a preview, say):
+                    // the browser will not read it - ask for it again, by name.
+                    $('acFile').value = ''; previewed = null; importStep(1);
+                    toast(T('import_changed', { file: chosen.name }), 'warning');
+                    return null;
+                }
+                previewed = f;
+            }
             const fd = new FormData();
             fd.append('action', 'import');
             fd.append('company_id', allMode ? $('acImportCompany').value : companyId);

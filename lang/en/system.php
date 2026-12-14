@@ -4050,6 +4050,7 @@ return [
         'import_deactivate_hint' => 'For a complete list exported from your finance system. Nothing is deleted - anything left out is just made inactive.',
         'import_choose'     => 'Choose a file to import.',
         'import_failed'     => 'The import failed. Nothing has been changed.',
+        'import_changed'    => '{file} has changed since you chose it. Choose it again, then press Preview.',   // GH #557
         'import_errors'     => '{count} problems - fix them in the file and preview again. Nothing has been imported.',
         'import_errors_one' => '1 problem - fix it in the file and preview again. Nothing has been imported.',
         'import_nothing'    => 'Everything in the file already matches - there is nothing to change.',
@@ -4141,6 +4142,7 @@ return [
         'import_deactivate_hint' => 'For a complete chart exported from your finance system. Nothing is deleted - anything left out is just made inactive.',
         'import_choose'     => 'Choose a file to import.',
         'import_failed'     => 'The import failed. Nothing has been changed.',
+        'import_changed'    => '{file} has changed since you chose it. Choose it again, then press Preview.',   // GH #557
         'import_errors'     => '{count} problems - fix them in the file and preview again. Nothing has been imported.',
         'import_errors_one' => '1 problem - fix it in the file and preview again. Nothing has been imported.',
         'import_nothing'    => 'Everything in the file already matches - there is nothing to change.',

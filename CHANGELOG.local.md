@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3534 | System | Fix | Cost centres and Accounts import what they previewed: Preview keeps a copy of the file and Import sends that copy, and a file saved again after it was chosen now says "choose it again" by name instead of a bare "The import failed" (GH #557).
 
 
 

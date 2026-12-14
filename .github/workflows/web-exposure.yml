@@ -115,3 +115,9 @@ jobs:
       # signed-in only - a new public endpoint cannot ship unlisted. Files only.
       - name: Security overview lists every way in
         run: php tests/security-overview-coverage.php
+
+      # A two-step import (Preview, then Import) sends the bytes it previewed, and asks
+      # for the file again when it changed on disk - System -> Cost centres and
+      # Accounts (GH #557). Files only.
+      - name: Imports send what they previewed
+        run: php tests/import-file-snapshot.php
