@@ -125,7 +125,7 @@ $translationNamespaces = ['common', 'tasks'];
     <script src="../../assets/js/tasks-ctx-menu.js?v=11"></script>
     <?php /* The panel renders a description through the shared cleaner - without it
              the HTML showed as text (GH #219). Calendar and Timeline load it too. */ ?>
-    <script src="../../assets/js/safe-html.js?v=4"></script>
+    <script src="../../assets/js/safe-html.js?v=5"></script>
     <script src="../../assets/js/tasks-quick-panel.js?v=5"></script>
     <script src="../../assets/js/tasks-table.js?v=7"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>

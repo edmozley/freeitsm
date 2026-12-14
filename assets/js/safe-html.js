@@ -37,9 +37,13 @@
  *      siblings that follow it in the reading pane.
  *   2. Drops tags that execute, navigate, or leak styling into the page.
  *   3. Drops EVERY inline event handler (any attribute starting "on").
- *   4. Drops javascript: and data:text/html URLs, which are script by another
- *      route. Whitespace is stripped before the check because "java\tscript:"
- *      is parsed as javascript: by browsers but not by a naive startsWith.
+ *   4. Keeps a link or image address only if its scheme is on an ALLOW-list
+ *      (safeHtmlUrlAllowed below) - javascript:, vbscript:, data:text/html and
+ *      anything new are script by another route.
+ *      TRAP: browsers ignore every control character U+0000-U+0020 at the start
+ *      of a URL, so "&#1;javascript:" is javascript: to them. The old block-list
+ *      stripped only \s, which misses U+0001. Same rule as sanitiseUrlSchemeAllowed()
+ *      in includes/html_sanitise.php - change both together.
  *
  * It deliberately keeps ordinary formatting, links and images: this has to stay
  * usable for reading genuine mail, and a cleaner so aggressive that people stop
@@ -53,6 +57,24 @@
  *        pointed at get_attachment.php onto this base, so they resolve wherever
  *        the app is mounted rather than at the web root.
  * @returns {string} cleaned HTML, safe to assign to innerHTML
+ */
+function safeHtmlUrlAllowed(url, kind) {
+    // Every C0 control character and space removed - browsers ignore them in a scheme.
+    var v = String(url || '').replace(/[\u0000-\u0020\u007F]+/g, '').toLowerCase();
+    var m = /^([a-z][a-z0-9+.\-]*):/.exec(v);
+    if (!m) return true;                                   // relative, #anchor, /path, ?query
+    var scheme = m[1];
+    if (kind === 'src') {
+        // Images: inline pictures in mail arrive as cid: or data:image/...; an <img>
+        // never runs script, but a data: of any other type is not a picture.
+        if (scheme === 'data') return v.indexOf('data:image/') === 0;
+        return scheme === 'http' || scheme === 'https' || scheme === 'cid' || scheme === 'blob';
+    }
+    return scheme === 'http' || scheme === 'https' || scheme === 'mailto' || scheme === 'tel';
+}
+
+/**
+ * The cleaner itself - see the header above.
  */
 function safeHtmlFragment(html, options) {
     if (!html) return '';
@@ -104,14 +126,13 @@ function safeHtmlFragment(html, options) {
             // Copy the list: removing attributes mutates it as we iterate.
             Array.prototype.slice.call(el.attributes).forEach(function (attr) {
                 var name = attr.name.toLowerCase();
-                var value = (attr.value || '').replace(/\s+/g, '').toLowerCase();
 
                 if (name.indexOf('on') === 0) {
                     el.removeAttribute(attr.name);          // onerror, onload, onclick, ...
                 } else if (name === 'srcdoc' || name === 'formaction') {
                     el.removeAttribute(attr.name);          // script by another name
                 } else if ((name === 'href' || name === 'src' || name === 'xlink:href' || name === 'action')
-                           && (value.indexOf('javascript:') === 0 || value.indexOf('data:text/html') === 0)) {
+                           && !safeHtmlUrlAllowed(attr.value, name === 'src' ? 'src' : 'link')) {
                     el.removeAttribute(attr.name);
                 }
             });

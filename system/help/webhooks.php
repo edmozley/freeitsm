@@ -59,6 +59,7 @@ require __DIR__ . '/_top.php';
     </div>
     <p>The formats are data, not code: Slack, Teams and Discord ship built in, and you can add your own (Google Chat, ntfy, anything that takes a JSON body) under <strong>Workflows &rarr; Settings &rarr; Message formats</strong> without touching PHP.</p>
     <p>The full guide — variables, formats, receiving ends — lives with the module: <a href="<?php echo BASE_URL; ?>workflow/help-webhooks.php">Workflows help &rarr; Webhooks</a>.</p>
+    <div class="help-note"><strong>Addresses on your own network are refused unless you allow them.</strong> A webhook to this server itself or to a private address on your network (10.x, 172.16-31.x, 192.168.x) is refused, by the test and by real deliveries alike, because whoever builds a workflow types the address. If you post webhooks to an internal tool, set <strong>Addresses on your own network</strong> to <em>Allow them</em> in the Delivery card on this page. Cloud metadata and link-local addresses (169.254.x) are always refused. Every address a name resolves to is checked, and the send goes to the address that was checked.</div>
     <div class="help-note"><strong>A test that passes does not prove live delivery works.</strong> The test is sent by the web server; real deliveries are sent by the background worker, which is a different PHP process with its own configuration. See Troubleshooting at the foot of this page.</div>
 </div>
 
@@ -154,6 +155,7 @@ require __DIR__ . '/_top.php';
         <tr><td>Nothing is delivered, ever. The queue only grows.</td><td>The delivery worker isn't scheduled. Check the status pill at the top of the page.</td></tr>
         <tr><td><strong>Send test</strong> works, but live deliveries fail.</td><td>The test runs under the web server's PHP; the worker runs under command-line PHP — <em>two different php.ini files</em>. A certificate fix applied to only one of them produces exactly this. Fix both.</td></tr>
         <tr><td><code>SSL certificate problem: unable to get local issuer certificate</code></td><td>The stock Windows/WAMP CA bundle. It affects every outbound HTTPS call, not just webhooks. Follow the <a href="<?php echo BASE_URL; ?>workflow/help-ssl.php">certificate setup guide</a>.</td></tr>
+        <tr><td><code>Refused: the address ... is on this server or its own network</code></td><td>The webhook goes to an internal address. If that is intended, set <strong>Addresses on your own network</strong> to <em>Allow them</em> in the Delivery card, then Replay.</td></tr>
         <tr><td>A row says <strong>Failed</strong> and never moves.</td><td>That means given-up-on, not in-progress. Fix the endpoint, then <strong>Replay</strong> it.</td></tr>
         <tr><td>Deliveries arrive, but minutes late.</td><td>Your cron interval. Schedule the worker every minute.</td></tr>
         <tr><td>An SLA or expiry webhook never fires at all — nothing in the log.</td><td>Time-based triggers need the scheduled-workflow cron as well as the webhook worker.</td></tr>

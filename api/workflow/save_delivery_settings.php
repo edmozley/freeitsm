@@ -6,6 +6,7 @@
  *   max_attempts  tries before a delivery is given up as dead (1, 3, 6, 10)
  *   timeout       seconds each try waits for the endpoint (5, 10, 15, 30, 60)
  *   interrupted   what to do with a try the worker never finished: 'retry' or 'stop'
+ *   local_network may a webhook go to this server or its own network: 'block' or 'allow'
  *
  * The allowed values live beside the reader in includes/webhook_delivery.php,
  * so this endpoint and webhookDeliverySettings() cannot disagree.
@@ -52,6 +53,13 @@ if (array_key_exists('interrupted', $in)) {
         exit;
     }
     $save[WEBHOOK_INTERRUPTED_SETTING] = (string)$in['interrupted'];
+}
+if (array_key_exists('local_network', $in)) {
+    if (!in_array($in['local_network'], [WEBHOOK_LOCAL_BLOCK, WEBHOOK_LOCAL_ALLOW], true)) {
+        echo json_encode(['success' => false, 'error' => 'Invalid choice for own-network addresses']);
+        exit;
+    }
+    $save[WEBHOOK_LOCAL_SETTING] = (string)$in['local_network'];
 }
 if (!$save) {
     echo json_encode(['success' => false, 'error' => 'Nothing to save']);

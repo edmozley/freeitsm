@@ -25,7 +25,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'GET') {
     exit;
 }
 
-// POST: upload SCORM package
+// POST: upload SCORM package.
+// TRAP: its own permission, not LMS_MANAGE - a package's code runs as FreeITSM for
+// everyone who opens the course (includes/lms_content.php). Administrators hold it;
+// anyone else only through a role that grants it on its own.
+requireCapabilityJson(Cap::LMS_SCORM_UPLOAD);
+
 if (empty($_FILES['file']) || $_FILES['file']['error'] !== UPLOAD_ERR_OK) {
     echo json_encode(['success' => false, 'error' => 'No file uploaded or upload error']);
     exit;

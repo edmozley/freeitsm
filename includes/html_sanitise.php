@@ -145,13 +145,8 @@ function sanitiseUserHtmlNode(DOMDocument $doc, DOMNode $node): void {
                 $child->removeAttribute($name);
                 continue;
             }
-            if (strtolower($name) === 'href') {
-                // Whitespace is stripped first: "java\tscript:" is a javascript:
-                // URL to a browser but not to a naive comparison.
-                $value = strtolower(preg_replace('/\s+/', '', $child->getAttribute('href')));
-                if (str_starts_with($value, 'javascript:') || str_starts_with($value, 'data:') || str_starts_with($value, 'vbscript:')) {
-                    $child->removeAttribute('href');
-                }
+            if (strtolower($name) === 'href' && !sanitiseUrlSchemeAllowed($child->getAttribute('href'))) {
+                $child->removeAttribute('href');
             }
         }
 
@@ -163,4 +158,27 @@ function sanitiseUserHtmlNode(DOMDocument $doc, DOMNode $node): void {
 
         sanitiseUserHtmlNode($doc, $child);
     }
+}
+
+/**
+ * May this link stay? An ALLOW-list of schemes, not a block-list of bad ones.
+ *
+ * TRAP: browsers ignore every control character U+0000-U+0020 at the start of a
+ * URL (and tabs/newlines anywhere in it), so "&#1;javascript:..." is a javascript:
+ * link to the browser. A block-list that strips only \s missed that (U+0001 is
+ * not whitespace). So: remove ALL of U+0000-U+0020 and U+007F, then a value with
+ * a scheme keeps it only if the scheme is one we know is safe. No scheme at all
+ * (a relative link, #anchor, /path) is fine. The same rule is in
+ * assets/js/safe-html.js - change both together.
+ *
+ * @param string $url      the attribute value, entities already decoded by the DOM
+ * @param array  $schemes  the schemes allowed
+ */
+function sanitiseUrlSchemeAllowed(string $url, array $schemes = ['http', 'https', 'mailto', 'tel']): bool
+{
+    $v = strtolower(preg_replace('/[\x00-\x20\x7F]+/', '', $url));
+    if (!preg_match('/^([a-z][a-z0-9+.\-]*):/', $v, $m)) {
+        return true;                                   // relative, #anchor, /path, ?query
+    }
+    return in_array($m[1], $schemes, true);
 }

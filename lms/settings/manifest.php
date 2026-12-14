@@ -61,4 +61,18 @@ return [
             'sensitive' => true,
         ],
     ],
+
+    'actions' => [
+        [
+            // A package is HTML and JavaScript that runs AS FreeITSM for everyone who
+            // opens the course (includes/lms_content.php), so uploading one is a power
+            // of its own: administrators only, unless a role is given it. Not part of
+            // the LMS umbrella - "Manage the LMS" does not include it.
+            'cap'              => capKey(Cap::LMS_SCORM_UPLOAD),
+            'grant'            => 'Upload SCORM packages - their code runs as FreeITSM for everyone who opens the course, so only for people you would trust as an administrator',
+            'restrict'         => null,
+            'sensitive'        => true,
+            'outside_umbrella' => true,
+        ],
+    ],
 ];

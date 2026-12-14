@@ -188,20 +188,29 @@ const WEBHOOK_INTERRUPTED_SETTING = 'webhook_interrupted_action';
 const WEBHOOK_INTERRUPTED_RETRY   = 'retry';   // count it as a failed try and retry on the normal schedule
 const WEBHOOK_INTERRUPTED_STOP    = 'stop';    // give up on it; an admin decides with Replay
 const WEBHOOK_INTERRUPTED_DEFAULT = WEBHOOK_INTERRUPTED_RETRY;
+// May a webhook go to an address on the install's own network (10.x, 192.168.x,
+// 172.16-31.x, this server itself)? Refused by default: a webhook URL is typed by
+// whoever builds the workflow, and the server would otherwise post to - and show
+// the reply from - anything it can reach inside the network. Installs that post
+// to an internal tool switch it on in System -> Webhooks.
+const WEBHOOK_LOCAL_SETTING = 'webhook_local_network';
+const WEBHOOK_LOCAL_BLOCK   = 'block';
+const WEBHOOK_LOCAL_ALLOW   = 'allow';
 // Far longer than the longest try (60s timeout + 5s connect) and the worker's own
 // 120s time limit, so a row this old in 'delivering' cannot still be in flight.
 const WEBHOOK_INTERRUPTED_AFTER_SECONDS = 600;
 
-/** @return array{max_attempts:int, timeout:int, interrupted:string} */
+/** @return array{max_attempts:int, timeout:int, interrupted:string, local_network:string} */
 function webhookDeliverySettings(PDO $conn): array {
     $cfg = [
         'max_attempts' => WEBHOOK_ATTEMPTS_DEFAULT,
         'timeout'      => WEBHOOK_TIMEOUT_DEFAULT,
         'interrupted'  => WEBHOOK_INTERRUPTED_DEFAULT,
+        'local_network' => WEBHOOK_LOCAL_BLOCK,
     ];
     try {
-        $stmt = $conn->prepare("SELECT setting_key, setting_value FROM system_settings WHERE setting_key IN (?, ?, ?)");
-        $stmt->execute([WEBHOOK_ATTEMPTS_SETTING, WEBHOOK_TIMEOUT_SETTING, WEBHOOK_INTERRUPTED_SETTING]);
+        $stmt = $conn->prepare("SELECT setting_key, setting_value FROM system_settings WHERE setting_key IN (?, ?, ?, ?)");
+        $stmt->execute([WEBHOOK_ATTEMPTS_SETTING, WEBHOOK_TIMEOUT_SETTING, WEBHOOK_INTERRUPTED_SETTING, WEBHOOK_LOCAL_SETTING]);
         $rows = $stmt->fetchAll(PDO::FETCH_KEY_PAIR);
     } catch (Exception) {
         return $cfg;
@@ -214,7 +223,95 @@ function webhookDeliverySettings(PDO $conn): array {
     if (in_array($n, WEBHOOK_TIMEOUT_ALLOWED, true)) $cfg['timeout'] = $n;
     $v = (string)($rows[WEBHOOK_INTERRUPTED_SETTING] ?? '');
     if (in_array($v, [WEBHOOK_INTERRUPTED_RETRY, WEBHOOK_INTERRUPTED_STOP], true)) $cfg['interrupted'] = $v;
+    if (($rows[WEBHOOK_LOCAL_SETTING] ?? '') === WEBHOOK_LOCAL_ALLOW) $cfg['local_network'] = WEBHOOK_LOCAL_ALLOW;
     return $cfg;
+}
+
+/**
+ * Why a webhook may not go to this address, or null when it may.
+ *
+ * Never, whatever the setting: link-local (169.254.x - the cloud metadata service,
+ * which hands out the server's own credentials), "this host" 0.0.0.0 / ::,
+ * multicast and broadcast. Only with System -> Webhooks' "own network" setting
+ * on: loopback, private ranges (10/8, 172.16/12, 192.168/16, fc00::/7) and
+ * shared address space (100.64/10).
+ *
+ * @param string $ip          an IPv4 or IPv6 address
+ * @param bool   $allowLocal  the System -> Webhooks setting
+ */
+function webhookAddressRefusal(string $ip, bool $allowLocal): ?string
+{
+    $bin = @inet_pton($ip);
+    if ($bin === false) return 'the address ' . $ip . ' could not be read';
+    if (strlen($bin) === 16 && str_starts_with($bin, str_repeat("\0", 10) . "\xFF\xFF")) {
+        $bin = substr($bin, 12);                                   // ::ffff:a.b.c.d is IPv4
+        $ip  = inet_ntop($bin);
+    }
+    $never = 'the address ' . $ip . ' is never allowed for a webhook (link-local, cloud metadata, multicast or "this host")';
+    $local = 'the address ' . $ip . ' is on this server or its own network. If that is intended, allow it in System -> Webhooks -> "Addresses on your own network"';
+    if (strlen($bin) === 4) {
+        $b0 = ord($bin[0]); $b1 = ord($bin[1]);
+        if ($b0 === 0 || ($b0 === 169 && $b1 === 254) || $b0 >= 224) return $never;
+        $isLocal = $b0 === 127 || $b0 === 10 || ($b0 === 172 && $b1 >= 16 && $b1 <= 31)
+                || ($b0 === 192 && $b1 === 168) || ($b0 === 100 && $b1 >= 64 && $b1 <= 127);
+        return ($isLocal && !$allowLocal) ? $local : null;
+    }
+    $b0 = ord($bin[0]); $b1 = ord($bin[1]);
+    if ($bin === str_repeat("\0", 16) || $b0 === 0xFF || ($b0 === 0xFE && ($b1 & 0xC0) === 0x80)
+        || $bin === inet_pton('fd00:ec2::254')) return $never;
+    $isLocal = $bin === inet_pton('::1') || ($b0 & 0xFE) === 0xFC;
+    return ($isLocal && !$allowLocal) ? $local : null;
+}
+
+/**
+ * Check where a webhook URL really goes, before anything is sent.
+ *
+ * Returns [null, 'host:port:ip'] - the CURLOPT_RESOLVE pin - or [reason, null].
+ * TRAP: every address the name resolves to is checked, and the connection is
+ * pinned to the one checked, so the name cannot resolve somewhere else between
+ * this check and the send (DNS rebinding). Do not drop the pin.
+ */
+function webhookCheckTarget(string $url, bool $allowLocal): array
+{
+    $p = parse_url($url);
+    $scheme = strtolower((string)($p['scheme'] ?? ''));
+    if (!$p || !in_array($scheme, ['http', 'https'], true) || empty($p['host'])) {
+        return ['the webhook address must be an http(s) URL', null];
+    }
+    $host = trim(strtolower((string)$p['host']), '[]');
+    $port = (int)($p['port'] ?? ($scheme === 'https' ? 443 : 80));
+    if (filter_var($host, FILTER_VALIDATE_IP)) {
+        $ips = [$host];
+    } else {
+        $ips = [];
+        if (function_exists('dns_get_record')) {
+            foreach ([DNS_A => 'ip', DNS_AAAA => 'ipv6'] as $type => $field) {
+                foreach (@dns_get_record($host, $type) ?: [] as $r) if (!empty($r[$field])) $ips[] = $r[$field];
+            }
+        }
+        if (!$ips) $ips = @gethostbynamel($host) ?: [];   // hosts file, or a resolver dns_get_record cannot use
+    }
+    if (!$ips) return ['could not resolve host: ' . $host, null];
+    foreach ($ips as $ip) {
+        if (($why = webhookAddressRefusal($ip, $allowLocal)) !== null) return ['Refused: ' . $why . '.', null];
+    }
+    $pin = str_contains($ips[0], ':') ? '[' . $ips[0] . ']' : $ips[0];
+    return [null, $host . ':' . $port . ':' . $pin];
+}
+
+/** The "own network" setting, read once per request; false (refuse) when it cannot be read. */
+function webhookLocalNetworkAllowed(): bool
+{
+    static $allow = null;
+    if ($allow === null) {
+        $allow = false;
+        try {
+            if (function_exists('connectToDatabase')) {
+                $allow = webhookDeliverySettings(connectToDatabase())['local_network'] === WEBHOOK_LOCAL_ALLOW;
+            }
+        } catch (Throwable) { $allow = false; }
+    }
+    return $allow;
 }
 
 /**
@@ -405,8 +502,18 @@ function webhookEnqueue(PDO $conn, array $d): int {
  */
 function webhookHttpSend(string $url, array $headers, string $body, string $method = 'POST', int $timeout = WEBHOOK_TIMEOUT_DEFAULT): array {
     $start = microtime(true);
+    // TRAP: the address check is HERE, in the one transport, so the editor's Send
+    // test, a real delivery, a Replay and the Teams integration are all covered.
+    // A check in one caller only is a check somebody walks round.
+    [$refused, $pin] = webhookCheckTarget($url, webhookLocalNetworkAllowed());
+    if ($refused !== null) {
+        return ['body' => false, 'status' => 0, 'error' => $refused, 'ms' => (int)round((microtime(true) - $start) * 1000)];
+    }
     $ch = curl_init($url);
     curl_setopt_array($ch, [
+        CURLOPT_RESOLVE        => [$pin],
+        CURLOPT_FOLLOWLOCATION => false,   // a redirect would go somewhere never checked
+        CURLOPT_PROTOCOLS      => CURLPROTO_HTTP | CURLPROTO_HTTPS,
         CURLOPT_CUSTOMREQUEST  => $method ?: 'POST',
         CURLOPT_POSTFIELDS     => $body,
         CURLOPT_HTTPHEADER     => $headers,

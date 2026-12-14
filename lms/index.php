@@ -23,6 +23,11 @@ if (!analystHasCapability(connectToDatabase(), (int)$_SESSION['analyst_id'], Cap
     exit;
 }
 
+// Uploading a SCORM package is its own permission (its code runs as FreeITSM for
+// everyone who opens the course - includes/lms_content.php), so the Upload button
+// is only there for someone who holds it.
+$lmsCanUpload = analystHasCapability(connectToDatabase(), (int)$_SESSION['analyst_id'], Cap::LMS_SCORM_UPLOAD);
+
 $current_page = 'lms';
 $path_prefix = '../';
 $translationNamespaces = ['common', 'lms'];
@@ -51,11 +56,11 @@ $translationNamespaces = ['common', 'lms'];
              and New on Courses, New on Groups, Assign on Assignments - Assign is
              not "creating a record", so it keeps its own word. */
           require_once __DIR__ . '/../includes/action_row.php';
-          renderActionRow(t('lms.title'), [
-              ['label' => t('lms.courses.upload'), 'onclick' => 'LMS.openUploadModal()', 'id' => 'lmsUploadBtn'],
+          renderActionRow(t('lms.title'), array_values(array_filter([
+              $lmsCanUpload ? ['label' => t('lms.courses.upload'), 'onclick' => 'LMS.openUploadModal()', 'id' => 'lmsUploadBtn'] : null,
               actionRowNew('LMS.newForTab()', t('lms.courses.new_tip'), false, 'lmsNewBtn'),
               ['label' => t('lms.assignments.assign'), 'onclick' => 'LMS.openAssignModal()', 'primary' => true, 'id' => 'lmsAssignBtn', 'hidden' => true],
-          ], ['accent' => 'lms']); ?>
+          ])), ['accent' => 'lms']); ?>
 
     <div class="lms-container">
         <!-- Tabs -->
@@ -230,6 +235,7 @@ $translationNamespaces = ['common', 'lms'];
                     <label><?php echo htmlspecialchars(t('lms.upload_modal.field_package')); ?></label>
                     <input type="file" id="courseFile" accept=".zip" required>
                     <small style="color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('lms.upload_modal.package_hint')); ?></small>
+                    <small style="display:block; margin-top:6px; color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('lms.upload_modal.trust_hint')); ?></small>
                 </div>
                 <div id="uploadProgress" style="display:none; margin-bottom: 12px;">
                     <div style="background: var(--border, #e0e0e0); border-radius: 4px; overflow: hidden;">

@@ -640,7 +640,7 @@ try {
         window.KB_CAN_FILES = <?php echo (moduleIsEnabled(connectToDatabase(), 'files') && analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id'], 'files')) ? 'true' : 'false'; ?>;   // GH #424: Insert picture from Files</script>
     <script src="../assets/js/domain-links.js?v=2"></script>
     <script src="../assets/js/project-links.js?v=1"></script>
-    <script src="../assets/js/safe-html.js?v=4"></script>   <!-- article bodies are cleaned before display -->
+    <script src="../assets/js/safe-html.js?v=5"></script>   <!-- article bodies are cleaned before display -->
     <script src="../assets/js/kb-article-link-picker.js?v=2"></script>
     <script src="../assets/js/article-pictures.js?v=1"></script>   <?php /* GH #474, shared with the Help Centre */ ?>
     <script src="../assets/js/knowledge.js?v=99"></script>

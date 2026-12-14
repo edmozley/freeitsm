@@ -498,6 +498,16 @@ function whAgo($s) {
                 <span id="whInterruptedStatus" style="display:block; font-size:var(--font-size-sm, 12px); margin-top:6px; min-height:16px;"></span>
                 <small style="display:block; color:var(--text-muted,#666); margin-top:6px; line-height:1.55;"><?php echo t('system.webhooks.del_int_help'); ?></small>
             </div>
+
+            <div class="form-group" style="max-width: 520px; margin-top: 16px;" data-sys-cap="one select">
+                <label for="whLocal" style="display:block; font-weight:600; font-size:var(--font-size-md, 13px); margin-bottom:4px;"><?php echo htmlspecialchars(t('system.webhooks.del_local_label')); ?></label>
+                <select id="whLocal" class="form-input" onchange="saveDeliverySetting('local_network', this.value, 'whLocalStatus')">
+                    <option value="<?php echo WEBHOOK_LOCAL_BLOCK; ?>" <?php echo $deliveryCfg['local_network'] === WEBHOOK_LOCAL_BLOCK ? 'selected' : ''; ?>><?php echo htmlspecialchars(t('system.webhooks.opt_default', ['label' => t('system.webhooks.del_local_block')])); ?></option>
+                    <option value="<?php echo WEBHOOK_LOCAL_ALLOW; ?>" <?php echo $deliveryCfg['local_network'] === WEBHOOK_LOCAL_ALLOW ? 'selected' : ''; ?>><?php echo htmlspecialchars(t('system.webhooks.del_local_allow')); ?></option>
+                </select>
+                <span id="whLocalStatus" style="display:block; font-size:var(--font-size-sm, 12px); margin-top:6px; min-height:16px;"></span>
+                <small style="display:block; color:var(--text-muted,#666); margin-top:6px; line-height:1.55;"><?php echo t('system.webhooks.del_local_help'); ?></small>
+            </div>
         </div>
 
         <!-- ============ DATA PROTECTION ============ -->

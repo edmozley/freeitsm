@@ -52,6 +52,13 @@ $systemAreas = array_filter(getSystemAreas(), function ($area) use ($isMultiTena
     return true;
 });
 
+// Links with a secret in them (password resets) are only built on an address an
+// administrator has really used - remember this one (includes/public_url.php).
+try {
+    require_once '../includes/public_url.php';
+    publicOriginRemember(connectToDatabase(), (int)($_SESSION['analyst_id'] ?? 0));
+} catch (Throwable $e) { /* never break the page over it */ }
+
 $current_page = 'system';
 require_once __DIR__ . '/includes/page_gate.php';
 $path_prefix = '../';

@@ -156,7 +156,7 @@ $translationNamespaces = ['common', 'tasks'];
         // The stored choice, rendered server-side so the select is already correct.
         window.CAL_SUBTASK_SCOPE = <?php echo json_encode($calSubtaskScope); ?>;
     </script>
-    <script src="../../assets/js/safe-html.js?v=4"></script>
+    <script src="../../assets/js/safe-html.js?v=5"></script>
     <script src="../../assets/js/tasks-quick-panel.js?v=5"></script>
     <script src="../../assets/js/tasks-hover-card.js?v=1"></script>
     <script src="../../assets/js/tasks-calendar.js?v=14"></script>

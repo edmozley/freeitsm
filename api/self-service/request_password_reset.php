@@ -101,11 +101,12 @@ try {
     require_once '../../includes/self_service_email.php';
 
     $name = trim((string)($user['preferred_name'] ?? '')) ?: trim((string)($user['display_name'] ?? ''));
-    $sent = ssSendSystemEmail(
+    $link = ssBuildResetUrl($conn, $rawToken, (string)$user['email']);   // '' = no trusted address (logged)
+    $sent = $link !== '' && ssSendSystemEmail(
         $conn,
         $user['email'],
         'Set your password',
-        ssResetEmailBody($name, ssBuildResetUrl($rawToken))
+        ssResetEmailBody($name, $link)
     );
 
     // ⚠️ A send failure is the ONE case that breaks rule 1, and on purpose. It is

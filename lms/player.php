@@ -77,7 +77,10 @@ if (empty($course['launch_url'])) {
     die('Course has no launch URL. The SCORM package may not have been parsed correctly.');
 }
 
-$launchUrl = 'content/' . $courseId . '/' . $course['launch_url'];
+// Through lms/play.php to a signed-in learner, never lms/content/ directly - see
+// includes/lms_content.php.
+require_once '../includes/lms_content.php';
+$launchUrl = lmsContentLaunchUrl(LmsLearner::analyst((int)$_SESSION['analyst_id']), $courseId, (string)$course['launch_url']);
 
 $current_page = 'lms';
 $path_prefix = '../';

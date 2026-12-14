@@ -56,11 +56,12 @@ if (!$course || !lmsCanAccessCourse($conn, $learner, $courseId)) {
 $isNative = ($course['content_type'] ?? 'scorm') === 'native';
 $isPolicy = ($course['content_type'] ?? '') === 'policy';   // a Knowledge article to accept (Policies-Design)
 
-// SCORM content is static files under the LMS module, one directory up. Its own
-// .htaccess turns execution off for that whole tree, so serving it to a portal
-// visitor is no different from serving it to an analyst.
+// SCORM content comes through lms/play.php to a signed-in learner, never from
+// lms/content/ directly - see includes/lms_content.php. The signed address is
+// for this portal learner and this course.
+require_once __DIR__ . '/../includes/lms_content.php';
 $launchUrl = (!$isNative && !$isPolicy && !empty($course['launch_url']))
-    ? '../lms/content/' . $courseId . '/' . $course['launch_url']
+    ? lmsContentLaunchUrl($learner, $courseId, (string)$course['launch_url'])
     : null;
 
 $pageTitleKey = 'self-service.training.title';
@@ -209,7 +210,7 @@ require_once __DIR__ . '/includes/header.php';
 <?php if ($isNative): ?>
 <script src="../assets/js/lms-native-player.js?v=4"></script>
 <?php elseif ($isPolicy): ?>
-<script src="../assets/js/safe-html.js?v=4"></script>
+<script src="../assets/js/safe-html.js?v=5"></script>
 <script src="../assets/js/lms-policy-player.js?v=2"></script>
 <?php elseif ($launchUrl !== null): ?>
 <script>

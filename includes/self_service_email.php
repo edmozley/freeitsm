@@ -224,32 +224,43 @@ function ssSendSystemEmail(PDO $conn, string $to, string $subject, string $htmlB
  *
  * @param string $rawToken  the unhashed verification token that goes in the link
  */
-function ssBuildVerifyUrl(string $rawToken): string {
-    $scheme = requestScheme();
-    $host   = $_SERVER['HTTP_HOST'] ?? 'localhost';
-    $docRoot = rtrim(str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT'] ?? ''), '/');
-    $appRoot = rtrim(str_replace('\\', '/', realpath(__DIR__ . '/..')), '/');
-    $appPath = ($docRoot && str_starts_with($appRoot, $docRoot)) ? substr($appRoot, strlen($docRoot)) : '';
-    return $scheme . '://' . $host . $appPath . '/self-service/verify-email.php?token=' . urlencode($rawToken);
+function ssBuildVerifyUrl(PDO $conn, string $rawToken, string $to = ''): string {
+    return ssTokenLink($conn, 'self-service/verify-email.php', $rawToken, $to, 'Confirm your account');
+}
+
+/**
+ * A portal link with a token in it, on an address FreeITSM trusts - or '' (and the
+ * reason in the email log) when there is none. The caller treats '' as "could not
+ * send".
+ *
+ * TRAP: never the request's Host header alone - the person asking does not have
+ * to be signed in, so they choose it, and the token would go to their site. See
+ * publicTrustedBaseUrl() in includes/public_url.php.
+ */
+function ssTokenLink(PDO $conn, string $page, string $rawToken, string $to, string $subject): string {
+    require_once __DIR__ . '/public_url.php';
+    require_once __DIR__ . '/email_log.php';
+    $base = publicTrustedBaseUrl($conn);
+    if ($base === '') {
+        emailLogFailed($conn, null, 'portal', $to, $subject,
+            'No link sent: FreeITSM does not know its own web address yet. Set it in Tickets -> Settings -> Public web address (or an administrator signing in once on the usual address is enough).');
+        return '';
+    }
+    return $base . '/' . $page . '?token=' . urlencode($rawToken);
 }
 
 /**
  * Absolute URL to the self-service password-reset page for a raw token.
  *
- * Built exactly as ssBuildVerifyUrl() does rather than from BASE_URL: these two
- * links are sent by the same code to the same people, and a reset that lands on
- * a different host from the confirmation is the sort of thing that gets read as
- * a phishing attempt.
+ * Built exactly as ssBuildVerifyUrl() does (ssTokenLink()): these two links are
+ * sent by the same code to the same people, and a reset that lands on a
+ * different host from the confirmation is the sort of thing that gets read as a
+ * phishing attempt.
  *
  * @param string $rawToken  the unhashed password-reset token that goes in the link
  */
-function ssBuildResetUrl(string $rawToken): string {
-    $scheme = requestScheme();
-    $host   = $_SERVER['HTTP_HOST'] ?? 'localhost';
-    $docRoot = rtrim(str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT'] ?? ''), '/');
-    $appRoot = rtrim(str_replace('\\', '/', realpath(__DIR__ . '/..')), '/');
-    $appPath = ($docRoot && str_starts_with($appRoot, $docRoot)) ? substr($appRoot, strlen($docRoot)) : '';
-    return $scheme . '://' . $host . $appPath . '/self-service/reset-password.php?token=' . urlencode($rawToken);
+function ssBuildResetUrl(PDO $conn, string $rawToken, string $to = ''): string {
+    return ssTokenLink($conn, 'self-service/reset-password.php', $rawToken, $to, 'Set your password');
 }
 
 /**

@@ -58,6 +58,13 @@ $wfs = function (int $channelId) use ($conn): array {
 $card = fn(string $body) => json_decode($body, true)['attachments'][0]['content'] ?? [];
 
 echo "\nMicrosoft Teams alerts\n" . str_repeat('=', 72) . "\n";
+// The card's button needs a FULL address, and from the command line there is no
+// request to take a host from - so the run sets a public address of its own (an
+// install with none set failed the two button checks), and puts it back after.
+$prevPublic = $conn->query("SELECT setting_value FROM system_settings WHERE setting_key = 'public_base_url'")->fetchColumn();
+$conn->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES ('public_base_url', 'https://zz-teams-test.example')
+                ON DUPLICATE KEY UPDATE setting_value = 'https://zz-teams-test.example'")->execute();
+if (function_exists('publicBaseUrlForget')) publicBaseUrlForget();
 try {
     echo "\nThe card format\n";
     ok('it is a built-in format, next to the old Teams one (which is unchanged)',
@@ -164,6 +171,13 @@ try {
     ok('handed to another team: not sent', $st === 'skipped', $st);
 
     echo "\nTest\n";
+    // The fake Teams below listens on 127.0.0.1, which webhookHttpSend() refuses unless
+    // System -> Webhooks allows addresses on the install's own network - so allow it
+    // for this run, and put the setting back in finally. Read once per process, so set
+    // before the first send.
+    $prevLocal = $conn->query("SELECT setting_value FROM system_settings WHERE setting_key = 'webhook_local_network'")->fetchColumn();
+    $conn->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES ('webhook_local_network', 'allow')
+                    ON DUPLICATE KEY UPDATE setting_value = 'allow'")->execute();
     $port = random_int(18100, 18900);
     $serverLog = sys_get_temp_dir() . "/$tag-teams.log";
     $router = sys_get_temp_dir() . "/$tag-teams-router.php";
@@ -219,6 +233,12 @@ try {
        && !(int)$conn->query("SELECT COUNT(*) FROM msteams_channels WHERE id = " . (int)($d3['id'] ?? 0))->fetchColumn());
     @unlink("$dir/sess_$sA"); @unlink("$dir/sess_$sP");
 } finally {
+    $conn->prepare("DELETE FROM system_settings WHERE setting_key = 'public_base_url'")->execute();
+    if ($prevPublic !== false) $conn->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES ('public_base_url', ?)")->execute([$prevPublic]);
+    if (isset($prevLocal)) {
+        $conn->prepare("DELETE FROM system_settings WHERE setting_key = 'webhook_local_network'")->execute();
+        if ($prevLocal !== false) $conn->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES ('webhook_local_network', ?)")->execute([$prevLocal]);
+    }
     if ($server) proc_terminate($server);
     @unlink(sys_get_temp_dir() . "/$tag-teams-router.php");
     if ($serverLog) @unlink($serverLog);

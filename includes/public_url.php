@@ -169,3 +169,104 @@ function publicAbsoluteUrl(PDO $conn, string $path): string
 {
     return publicBaseUrl($conn) . '/' . ltrim($path, '/');
 }
+
+/* ───────────────────────────────────────────────────────────────────────────
+ * LINKS THAT CARRY A SECRET: password resets, email verification, surveys
+ * ───────────────────────────────────────────────────────────────────────────
+ *
+ * TRAP: never build a link that carries a token from the request's Host header
+ * alone. The person asking for a password reset does not have to be signed in,
+ * so they choose the Host header: send the request with `Host: attacker.example`
+ * and the victim receives a genuine email from the service desk whose link points
+ * at the attacker's site with a valid token in it. One click - or a mail
+ * scanner fetching the link - and the token is theirs. Cleaning the header's
+ * characters (publicBaseUrl() does) does not help: `attacker.example` is a
+ * perfectly legal hostname.
+ *
+ * So a link with a secret in it is built only on an address FreeITSM already
+ * has reason to trust:
+ *   1. the public address an administrator configured (Tickets -> Settings), or
+ *   2. an address an ADMINISTRATOR has actually used while signed in
+ *      (publicOriginRemember(), called from the launcher and System), and the
+ *      request arrived on that same host.
+ * Neither -> '' and the caller sends no link and logs why. A missing email is a
+ * support call; a link to somebody else's site is an account takeover.
+ *
+ * Why administrators only: any analyst could otherwise sign in with a forged
+ * Host header, have that host remembered, and then request a reset for an
+ * administrator - a way from analyst to administrator.
+ */
+
+/** Remembered origins: ['https://desk.example.com', ...], newest last. */
+function publicKnownOrigins(PDO $conn): array
+{
+    try {
+        $st = $conn->prepare("SELECT setting_value FROM system_settings WHERE setting_key = 'public_known_origins'");
+        $st->execute();
+        $list = json_decode((string)$st->fetchColumn(), true);
+        return is_array($list) ? array_values(array_filter($list, 'is_string')) : [];
+    } catch (Throwable) {
+        return [];
+    }
+}
+
+/** scheme://host[:port] of the current request, lower-cased, or '' when there is no usable host. */
+function publicRequestOrigin(): string
+{
+    $raw = strtolower(trim((string)($_SERVER['HTTP_HOST'] ?? '')));
+    if ($raw === '' || !preg_match('/^[a-z0-9.\-]+(:\d{1,5})?$|^\[[0-9a-f:.]+\](:\d{1,5})?$/', $raw)) {
+        return '';
+    }
+    require_once __DIR__ . '/session_security.php';
+    return (requestIsHttps() ? 'https://' : 'http://') . $raw;
+}
+
+/**
+ * Remember the address a signed-in ADMINISTRATOR is using right now.
+ *
+ * Call only on a normal page load by an administrator (the launcher, System).
+ * Never from a sign-in endpoint or for other analysts - see the TRAP above.
+ * Keeps the ten most recent; never throws.
+ */
+function publicOriginRemember(PDO $conn, int $analystId): void
+{
+    try {
+        if ($analystId <= 0 || !analystIsAdmin($conn, $analystId)) return;
+        $origin = publicRequestOrigin();
+        if ($origin === '') return;
+        $list = publicKnownOrigins($conn);
+        if (in_array($origin, $list, true)) return;
+        $list[] = $origin;
+        $list = array_slice($list, -10);
+        $conn->prepare(
+            "INSERT INTO system_settings (setting_key, setting_value) VALUES ('public_known_origins', ?)
+             ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)"
+        )->execute([json_encode($list)]);
+    } catch (Throwable $e) {
+        error_log('publicOriginRemember: ' . $e->getMessage());
+    }
+}
+
+/**
+ * The root for a link that carries a secret, or '' when there is no address
+ * FreeITSM can trust (see the TRAP above). No trailing slash; app path included.
+ */
+function publicTrustedBaseUrl(PDO $conn): string
+{
+    $configured = publicBaseUrlSetting($conn);
+    if ($configured !== '') {
+        return publicUrlWithAppPath($configured);
+    }
+    $origin = publicRequestOrigin();
+    if ($origin === '') return '';
+    $host = parse_url($origin, PHP_URL_HOST) . (parse_url($origin, PHP_URL_PORT) ? ':' . parse_url($origin, PHP_URL_PORT) : '');
+    foreach (publicKnownOrigins($conn) as $known) {
+        $kHost = parse_url($known, PHP_URL_HOST) . (parse_url($known, PHP_URL_PORT) ? ':' . parse_url($known, PHP_URL_PORT) : '');
+        if ($kHost !== '' && strcasecmp($kHost, $host) === 0) {
+            // The remembered scheme wins: a forged plain-http request must not
+            // downgrade a link the administrator uses over https.
+            return rtrim($known, '/') . rtrim(defined('BASE_URL') ? BASE_URL : '/', '/');
+        }
+    }
+    return '';
+}

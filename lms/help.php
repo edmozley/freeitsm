@@ -224,6 +224,7 @@ $translationNamespaces = ['common', 'lms'];
                     <p class="help-note"><?php echo t('lms.help.uploading_tip1'); ?></p>
                     <p class="help-note"><?php echo t('lms.help.uploading_tip2'); ?></p>
                     <p class="help-note warn"><?php echo t('lms.help.uploading_warn'); ?></p>
+                    <p class="help-note warn"><?php echo t('lms.help.uploading_permission'); ?></p>
                 </div>
 
                 <!-- 4. Policies (Policies-Design): a Knowledge article people read and accept -->

@@ -67,6 +67,10 @@ $translationNamespaces = ['common'];
 // once the separate "Show a search box on the home page" tick is on too (D7).
 require_once 'includes/search/global.php';
 $gsConn = connectToDatabase();
+// Links with a secret in them (password resets) are only built on an address an
+// administrator has really used - remember this one (includes/public_url.php).
+require_once 'includes/public_url.php';
+publicOriginRemember($gsConn, (int)$_SESSION['analyst_id']);
 $globalSearchOn = globalSearchAvailableFor($gsConn, (int)$_SESSION['analyst_id']);   // switched on, and a module it covers
 $globalSearchBox = $globalSearchOn && globalSearchHomeBox($gsConn);
 if ($globalSearchBox) $translationNamespaces[] = 'search';   // the box's strings; Ctrl-K's live in common

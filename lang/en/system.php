@@ -3440,6 +3440,10 @@ return [
         'del_timeout_help'   => 'How long each try waits before it counts as failed. Raise it only for an endpoint that is known to be slow: the worker sends one webhook at a time, so a long wait holds up the rest of the queue. <em>Send test</em> in the workflow editor waits at most 25 seconds.',
         'del_int_label'      => 'If a send was cut off part-way',
         'del_int_retry'      => 'Try again - the endpoint may receive it twice',
+        'del_local_label'    => 'Addresses on your own network',
+        'del_local_block'    => 'Refuse them',
+        'del_local_allow'    => 'Allow them',
+        'del_local_help'     => 'Whether a webhook may be sent to this server itself or to a private address on your network (10.x, 172.16-31.x, 192.168.x). Refused by default, because whoever builds a workflow types the address, and the server would otherwise send to - and show the reply from - anything it can reach inside your network. Allow them only if you post webhooks to an internal tool. Cloud metadata and link-local addresses (169.254.x) are always refused.',
         'del_int_stop'       => 'Stop, and leave it for Replay',
         'del_int_help'       => 'If the worker is stopped in the middle of a send - a server restart, or the scheduled task being killed - nobody knows whether the endpoint got it. After 10 minutes FreeITSM settles it: <strong>Try again</strong> counts it as a failed try and retries on the schedule above; <strong>Stop</strong> marks it Dead straight away, so you can check the endpoint and Replay it yourself. Every send carries an <code>X-FreeITSM-Delivery</code> header with the same number on every try and on a Replay, so a receiver you run yourself can ignore a repeat. Chat tools such as Slack and Teams cannot, and would show the message twice.',
         // Data protection

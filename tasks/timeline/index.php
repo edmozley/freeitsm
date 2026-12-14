@@ -132,7 +132,7 @@ $translationNamespaces = ['common', 'tasks'];
     <script>window.API_BASE = '../../api/tasks/';</script>
     <script src="../../assets/js/tasks-priority.js?v=1"></script>
     <script src="../../assets/js/tasks-ctx-menu.js?v=11"></script>
-    <script src="../../assets/js/safe-html.js?v=4"></script>
+    <script src="../../assets/js/safe-html.js?v=5"></script>
     <script src="../../assets/js/tasks-quick-panel.js?v=5"></script>
     <script src="../../assets/js/tasks-hover-card.js?v=1"></script>
     <script src="../../assets/js/tasks-timeline.js?v=14"></script>

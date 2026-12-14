@@ -134,10 +134,11 @@ try {
          VALUES (?, ?, ?, ?, DATE_ADD(UTC_TIMESTAMP(), INTERVAL 24 HOUR), UTC_TIMESTAMP())"
     )->execute([$email, $hash, $displayName, $tokenHash]);
 
-    $sent = ssSendSystemEmail(
+    $link = ssBuildVerifyUrl($conn, $rawToken, $email);   // '' = no trusted address (logged)
+    $sent = $link !== '' && ssSendSystemEmail(
         $conn, $email,
         'Confirm your account',
-        ssVerifyEmailBody($displayName, ssBuildVerifyUrl($rawToken))
+        ssVerifyEmailBody($displayName, $link)
     );
 
     if (!$sent) {

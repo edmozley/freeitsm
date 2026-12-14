@@ -137,6 +137,7 @@ $translationNamespaces = ['common', 'tickets'];
                 </table>
                 </div>
                 <p class="help-note"><strong>Include the folder</strong> if FreeITSM is not at the root of the site. That is the part people leave off, and it is the part that breaks the link.</p>
+                <p><strong>Password reset and sign-up links use it too.</strong> A link that carries a secret - a password reset, a portal sign-up confirmation - is only ever built on an address FreeITSM trusts: this setting, or, while it is empty, an address an administrator has used while signed in. It is never taken from whoever asked for the email, because that person does not have to be signed in. On a brand-new install where neither exists yet, no link is sent and the Email log says why; setting this address, or an administrator signing in once on the usual address, fixes it.</p>
                 <p>If a template uses <code>[ticket_url]</code> and nothing has been set, the screen says so. The warning can be dismissed &mdash; it is legitimately fine on an installation whose templates are only ever sent by somebody pressing a button.</p>
             </div>
 

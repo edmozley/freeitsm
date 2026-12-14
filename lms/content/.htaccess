@@ -18,3 +18,9 @@
 <FilesMatch "\.(php[0-9]?|phtml|phar|cgi|pl|py|asp|aspx|jsp|sh|htaccess)$">
     Require all denied
 </FilesMatch>
+
+# TRAP: course files are NOT served from here any more - lms/play.php serves them
+# to the signed-in learner the course is for (includes/lms_content.php). Served
+# straight from this folder, every course's files were public to anyone who
+# guessed its number. Do not remove this line to "fix" a course; fix lms/play.php.
+Require all denied

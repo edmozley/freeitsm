@@ -91,12 +91,12 @@ try {
         $st->execute([$userId]);
         $name = (string)$st->fetchColumn();
         // The same host and path as the registration link (ssBuildVerifyUrl()), on the confirm page.
-        $link = str_replace('/self-service/verify-email.php?', '/self-service/confirm-address.php?', ssBuildVerifyUrl($raw));
+        $link = str_replace('/self-service/verify-email.php?', '/self-service/confirm-address.php?', ssBuildVerifyUrl($conn, $raw, $email));
         $body = '<p>' . htmlspecialchars('Hello ' . $name . ',') . '</p>'
               . '<p>' . htmlspecialchars('You asked to add this address to your service desk account, so that emails you send from it are filed under your account and show in your portal.') . '</p>'
               . '<p><a href="' . htmlspecialchars($link) . '">' . htmlspecialchars('Confirm this address') . '</a></p>'
               . '<p>' . htmlspecialchars('The link works once and expires in 24 hours. If you did not ask for this, ignore this email - nothing changes.') . '</p>';
-        if (!ssSendSystemEmail($conn, $email, 'Confirm your other email address', $body)) {
+        if ($link === '' || !ssSendSystemEmail($conn, $email, 'Confirm your other email address', $body)) {
             $conn->prepare("DELETE FROM user_email_claims WHERE user_id = ? AND email = ?")->execute([$userId, $email]);
             echo json_encode(['success' => false, 'error' => addrErr('send_failed')]);
             exit;

@@ -17,6 +17,8 @@ require_once '../../includes/mailbox_graph.php';    // mailboxCanSend
 require_once '../../includes/template_email.php';   // templateGraphContext, templateSendViaGraph
 require_once '../../includes/session_security.php';  // requestScheme() — proxy-aware (GH #152)
 require_once '../../includes/request_guard.php';     // origin + CSRF checks (S4) - this file skips functions.php
+require_once '../../includes/public_url.php';        // publicTrustedBaseUrl() - never the Host header alone
+require_once '../../includes/email_log.php';         // emailLogFailed() when there is no address to put in the link
 
 try {
     $input = json_decode(file_get_contents('php://input'), true);
@@ -78,6 +80,18 @@ csrfRequireWriteMethod();
         exit;
     }
 
+    // TRAP: the link is built on an address FreeITSM trusts, never on the Host header
+    // the (unauthenticated) requester sent - see includes/public_url.php. With none,
+    // nothing is sent and the failure is logged where administrators look (Email log);
+    // the requester sees the usual message, which reveals nothing.
+    $trustedBase = publicTrustedBaseUrl($conn);
+    if ($trustedBase === '') {
+        emailLogFailed($conn, $mailbox, 'password_reset', $analyst['email'], 'Password Reset',
+            'No reset link sent: FreeITSM does not know its own web address yet. Set it in Tickets -> Settings -> Public web address (or an administrator signing in once on the usual address is enough).');
+        echo json_encode(['success' => true, 'message' => $genericMessage]);
+        exit;
+    }
+
     // Invalidate any existing unused tokens for this analyst
     $conn->prepare("UPDATE password_reset_tokens SET used = 1 WHERE analyst_id = ? AND used = 0")->execute([$analyst['id']]);
 
@@ -90,10 +104,7 @@ csrfRequireWriteMethod();
     $stmt->execute([$analyst['id'], $tokenHash]);
 
     // Build reset URL
-    $protocol = requestScheme();
-    $host = $_SERVER['HTTP_HOST'];
-    $basePath = rtrim(dirname(dirname(dirname($_SERVER['SCRIPT_NAME']))), '/\\');
-    $resetUrl = $protocol . '://' . $host . $basePath . '/reset-password.php?token=' . $token;
+    $resetUrl = $trustedBase . '/reset-password.php?token=' . $token;
 
     // Build email
     $htmlBody = '<div style="font-family: Arial, sans-serif; color: #333; line-height: 1.6; max-width: 600px;">'

@@ -284,6 +284,7 @@ return [
         'field_description' => 'Description',
         'field_package'  => 'SCORM Package (ZIP) *',
         'package_hint'   => 'Upload a SCORM 1.1, 1.2, or 2004 ZIP package',
+        'trust_hint'     => 'Only upload a package from a source you trust. A SCORM course is code that runs inside FreeITSM, as whoever opens it.',
         'uploading'      => 'Uploading...',
         'cancel'         => 'Cancel',
         'submit'         => 'Upload',
@@ -474,6 +475,7 @@ return [
         'uploading_step4'   => 'Submit. The server unzips, parses <code>imsmanifest.xml</code>, detects the SCORM version, and stores the launch URL.',
         'uploading_tip1'    => '<strong>Manifest location:</strong> the upload handler looks for <code>imsmanifest.xml</code> at the root of the ZIP first, then falls back to checking inside a single top-level subfolder. Both layouts work.',
         'uploading_tip2'    => '<strong>Launch URL detection:</strong> the first <code>&lt;resource&gt;</code> with <code>scormType="sco"</code> wins. If no SCO is flagged, the first resource with an <code>href</code> is used as a fallback.',
+        'uploading_permission' => '<strong>Uploading a SCORM package is its own permission.</strong> A package is code that runs inside FreeITSM as whoever opens the course, so only administrators can upload one, unless a role in <strong>System &rarr; Roles</strong> is given <em>Upload SCORM packages</em>. Managing the LMS does not include it. Courses built in FreeITSM, and policies, are not affected. Only upload packages from a source you trust.',
         'uploading_warn'    => '<strong>Upload size limits:</strong> SCORM ZIPs can be large (hundreds of MB if they contain video). If a big package fails to upload, check your PHP <code>upload_max_filesize</code> and <code>post_max_size</code> in <code>php.ini</code> — the LMS doesn\'t impose its own cap, but the web server might.',
 
         // 4. Policies (Policies-Design): a Knowledge article people read and accept
