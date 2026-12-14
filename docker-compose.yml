@@ -55,6 +55,10 @@ services:
       # Show PHP errors in the browser - development only. They are always logged
       # (docker logs) either way; never turn this on for an install people use.
       # - FREEITSM_DISPLAY_ERRORS=1
+      # Locked out by single sign-on? This brings the password form back so an
+      # administrator can sign in with their FreeITSM password. Remove it (and
+      # restart) once you are back in.
+      # - FREEITSM_FORCE_LOCAL_LOGIN=1
     volumes:
       - attachments:/var/www/html/tickets/attachments
       - cm-attachments:/var/www/html/change-management/attachments

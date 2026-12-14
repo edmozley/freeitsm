@@ -201,6 +201,7 @@ require __DIR__ . '/_top.php';
         <li>Analysts the provider creates get their modules from these teams (unless the provider names default modules). For companies, choose <strong>Company access for auto-created analysts</strong> on the <em>Signing in</em> tab - set it to <em>None</em> if your teams give the companies.</li>
         <li>Group names match ignoring capital letters, in any language.</li>
         <li>A group that nobody has signed in with yet can still be chosen, but it is pointed out, in case it is misspelt.</li>
+        <li><strong>The Analyst group waits for the first groups.</strong> Until the provider has sent at least one group, saving an Analyst group is refused: with no groups arriving it would refuse every analyst. Set <em>where the groups come from</em>, sign in once, then choose the group from the list.</li>
     </ul>
     <h4>Getting the groups into the sign-in</h4>
     <ul>
@@ -756,7 +757,15 @@ require __DIR__ . '/_top.php';
         <li><strong>The <code>?local=1</code> escape hatch</strong> — adding <code>?local=1</code> to a login URL always brings the password form back, even in SSO-only mode - for an administrator's FreeITSM password. Keep at least one local admin account for this.</li>
         <li><strong>Single logout</strong> — signing out of FreeITSM also ends the session at the provider, so the next visit isn't silently waved through.</li>
     </ul>
-    <div class="help-note ok"><strong>Recommended:</strong> keep one local-password admin account as your break-glass, and confirm <code>?local=1</code> works, before you switch <em>Allow local login</em> off.</div>
+    <div class="help-note ok"><strong>Recommended:</strong> keep one local-password admin account as your break-glass, and confirm <code>?local=1</code> works, before you switch <em>Allow local login</em> off. The screen shows the address and how many administrators it lets in as soon as you untick the switch, and asks before saving.</div>
+    <h4>Locked out completely - the recovery switch</h4>
+    <p>If no administrator can get in - every admin account was moved onto single sign-on, or the provider refuses everyone - someone with access to the server can switch the password form back on:</p>
+    <ul>
+        <li><strong>A normal install:</strong> add <code>define('FREEITSM_FORCE_LOCAL_LOGIN', true);</code> to <code>db_config.php</code>.</li>
+        <li><strong>Docker:</strong> add <code>FREEITSM_FORCE_LOCAL_LOGIN=1</code> to the container's environment (for example in <code>docker-compose.override.yml</code>) and restart it.</li>
+    </ul>
+    <p>While it is on, the login page opens on the password form and any <strong>active administrator</strong> can sign in with their FreeITSM password, even one moved onto single sign-on. Nobody else gains anything, and the lockout and IP ban still apply. <em>System &rarr; Security overview</em> shows a warning until you take it out again - do that as soon as you have fixed the cause.</p>
+    <div class="help-note"><strong>Step by step:</strong> the wiki page <a href="https://github.com/edmozley/freeitsm/wiki/Locked-Out-Of-FreeITSM" target="_blank" rel="noopener">Locked out of FreeITSM?</a> walks through every way back in, with read-only queries that show which one you need.</div>
 </div>
 
 <!-- 7. FAQ -->

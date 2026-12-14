@@ -172,7 +172,14 @@ function secoverAnalystLogin(PDO $conn): array
     $maxIp = (int)secoverSetting($conn, 'max_ip_attempts', '0');
     $d['guards'][] = $maxIp > 0 ? secoverT('g.ipban', ['n' => $maxIp]) : secoverT('g.ipban_off');
     $d['guards'][] = secoverT('g.mfa_per_person');
-    if (secoverSetting($conn, 'local_login_enabled', '1') === '0') $d['guards'][] = secoverT('g.local_off');
+    require_once __DIR__ . '/local_login_recovery.php';
+    if (secoverSetting($conn, 'local_login_enabled', '1') === '0') {
+        $d['guards'][] = secoverT('g.local_off');
+        // GH #561: "admins only" is no way back in when no admin has a password to use.
+        if (localLoginAdminCount($conn) === 0) $d['warn'][] = secoverT('w.local_off_no_admin');
+    }
+    // GH #561: the server-side recovery switch is for getting back in, never to leave on.
+    if (localLoginForced()) $d['warn'][] = secoverT('w.force_local');
     if ($maxFailed <= 0) $d['warn'][] = secoverT('w.lockout_off');
     if ($maxIp <= 0) $d['warn'][] = secoverT('w.ipban_off');
     if ($adminsNoMfa) $d['warn'][] = secoverItems($conn, 'wl.admins_no_mfa',

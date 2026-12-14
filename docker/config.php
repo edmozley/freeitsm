@@ -64,6 +64,13 @@ if (!defined('SSL_CA_BUNDLE')) {
 if (getenv('FREEITSM_DISPLAY_ERRORS')) {
     define('FREEITSM_DISPLAY_ERRORS', true);
 }
+// Locked out by single sign-on (GH #561)? FREEITSM_FORCE_LOCAL_LOGIN=1 in the
+// environment brings the password form back for active administrators - the same
+// switch as FREEITSM_FORCE_LOCAL_LOGIN in a hand install's db_config.php. Remove
+// it once you are back in. See includes/local_login_recovery.php.
+if (getenv('FREEITSM_FORCE_LOCAL_LOGIN')) {
+    define('FREEITSM_FORCE_LOCAL_LOGIN', true);
+}
 error_reporting(E_ALL);
 ini_set('log_errors', '1');
 ini_set('display_errors', (PHP_SAPI === 'cli' || defined('FREEITSM_DISPLAY_ERRORS')) ? '1' : '0');

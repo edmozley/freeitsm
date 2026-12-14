@@ -9,6 +9,7 @@ require_once __DIR__ . '/../includes/ldap.php';
 require_once __DIR__ . '/../includes/landing.php';   // re-issue the landing cookie on login (#63)
 require_once __DIR__ . '/../includes/branding.php';   // logo + the login screen designer
 require_once __DIR__ . '/../includes/rate_guard.php'; // the IP ban (5.12.0)
+require_once __DIR__ . '/../includes/local_login_recovery.php'; // the recovery switch (GH #561)
 
 /* The login screen's appearance. Read from the database, validated by
    includes/branding.php, and NEVER taken from the request:
@@ -339,7 +340,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (empty($error)) {
                 $assignedProviderId = (int)($analyst['auth_provider_id'] ?? 0);
 
-                if ($analyst && $assignedProviderId > 0) {
+                // GH #561: with the server-side recovery switch on, an ACTIVE
+                // ADMINISTRATOR moved onto single sign-on may use their FreeITSM
+                // password again - the way back in when the provider refuses
+                // everyone. Lockout and the IP ban above still apply.
+                $recoveryAdmin = false;
+                if ($analyst && $assignedProviderId > 0 && localLoginForced()) {
+                    $adm = $conn->prepare('SELECT is_admin FROM analysts WHERE id = ?');
+                    $adm->execute([(int)$analyst['id']]);
+                    $recoveryAdmin = (int)$adm->fetchColumn() === 1;
+                }
+
+                if ($analyst && $assignedProviderId > 0 && !$recoveryAdmin) {
                     // ldapGetProvider() returns null for a non-LDAP provider, which
                     // is how an OIDC-assigned analyst is kept off this form.
                     $assigned = ldapGetProvider($conn, $assignedProviderId);
@@ -1036,8 +1048,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $localLinkLabel = !empty($hasLdap)
                 ? tr('reveal_local_ldap', 'Sign in with a username and password')
                 : tr('reveal_local_plain', 'Sign in with a local account');
-            // Break-glass: ?local=1 always reveals the local form, even when local login is "off".
-            $forceLocal = isset($_GET['local']);
+            // Break-glass: ?local=1 always reveals the local form, even when local login is "off",
+            // and so does the server-side recovery switch (GH #561, includes/local_login_recovery.php).
+            $forceLocal = isset($_GET['local']) || localLoginForced();
             // Is local login permitted at all (for the reveal link / email-first fallback)?
             $localAllowed = $localOn || $forceLocal;
             $divider = 'display:flex;align-items:center;gap:10px;margin:20px 0 14px;color:#9aa;font-size:var(--font-size-sm, 12px);';

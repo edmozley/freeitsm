@@ -19,4 +19,10 @@ define('DB_PASSWORD', 'your_secure_password');        // MySQL password
 // web page prints them too. It lives here rather than in config.php because
 // config.php is replaced on every upgrade and this file is not.
 // define('FREEITSM_DISPLAY_ERRORS', true);
+
+// Locked out by single sign-on? Uncomment this to bring the password form back:
+// any active administrator can then sign in with their FreeITSM password, even
+// one moved onto single sign-on. Remove it again once you are back in - System
+// -> Security overview shows a warning while it is on.
+// define('FREEITSM_FORCE_LOCAL_LOGIN', true);
 ?>

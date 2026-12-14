@@ -83,6 +83,15 @@ if (!function_exists('configRequirements')) {
                 'without'  => 'Off. Errors are logged, never shown in a page. Turn it on only on a development box: a warning printed into a page names server paths.',
                 'add'      => "define('FREEITSM_DISPLAY_ERRORS', true);",
             ],
+            // GH #561: the way back in when single sign-on refuses everyone.
+            // docker/config.php defines it from FREEITSM_FORCE_LOCAL_LOGIN=1.
+            'FREEITSM_FORCE_LOCAL_LOGIN' => [
+                'kind'     => 'optional',
+                'where'    => 'db_config.php (or FREEITSM_FORCE_LOCAL_LOGIN=1 in the environment on Docker)',
+                'fallback' => 'includes/local_login_recovery.php',
+                'without'  => 'Off. Turn it on only to get back in when single sign-on locks everyone out: the password form shows and active administrators can use their FreeITSM password. Remove it once you are back in.',
+                'add'      => "define('FREEITSM_FORCE_LOCAL_LOGIN', true);",
+            ],
         ];
     }
 }

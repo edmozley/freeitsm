@@ -44,6 +44,10 @@ $redirectUri = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . BASE_U
 // one was missing from the setup guide, so portal sign-out failed there.
 $signoutAnalystUri = $scheme . '://' . ($_SERVER['HTTP_HOST'] ?? 'localhost') . BASE_URL;
 $signoutPortalUri  = $signoutAnalystUri . 'self-service/login.php';
+// GH #561: who "Allow local login = off" still lets in, shown beside the switch.
+require_once '../../includes/local_login_recovery.php';
+$localAdminCount = isset($ssoAdminConn) ? localLoginAdminCount($ssoAdminConn) : null;
+$breakGlassUrl   = $signoutAnalystUri . 'login?local=1';
 ?>
 <!DOCTYPE html>
 <html lang="<?php echo htmlspecialchars(I18n::getLocale()); ?>" data-theme="<?php echo htmlspecialchars(Theme::active()); ?>" data-theme-mode="<?php echo htmlspecialchars(Theme::mode()); ?>">
@@ -92,6 +96,11 @@ $signoutPortalUri  = $signoutAnalystUri . 'self-service/login.php';
         .switch input:disabled + .slider { opacity: .5; cursor: not-allowed; }
         .setting-label { flex: 1; font-size: var(--font-size-md, 13px); color: var(--text-muted, #555); }
         .setting-label strong { display: block; color: var(--text, #333); margin-bottom: 2px; }
+        /* GH #561: how to get back in, shown while Allow local login is off. */
+        .local-off-note { margin: -6px 0 16px; padding: 10px 12px; border-radius: 10px; font-size: var(--font-size-md, 13px);
+                          background: var(--warning-bg, #fef3c7); color: var(--warning-text, #92400e); border: 1px solid var(--warning-border, #f0d9a8); }
+        .local-off-note.none { background: var(--danger-bg, #fee2e2); color: var(--danger-text, #991b1b); border-color: var(--danger-border, #f0c2c2); }
+        .local-off-note code { word-break: break-all; }
 
         /* Toggle switch */
         .switch { position: relative; display: inline-block; width: 44px; height: 24px; flex: none; }
@@ -295,6 +304,16 @@ $signoutPortalUri  = $signoutAnalystUri . 'self-service/login.php';
                     <?php echo htmlspecialchars(t('system.sso.allow_local_desc')); ?>
                 </div>
                 <label class="switch"><input type="checkbox" id="localLoginEnabled"><span class="slider"></span></label>
+            </div>
+            <?php /* GH #561: switching this off hid the only way back in that the screen mentioned. */ ?>
+            <div class="local-off-note<?php echo $localAdminCount === 0 ? ' none' : ''; ?>" id="localOffNote" hidden>
+                <?php echo htmlspecialchars(t('system.sso.local_off_note')); ?>
+                <code><?php echo htmlspecialchars($breakGlassUrl); ?></code><br>
+                <?php if ($localAdminCount === 0): ?>
+                    <strong><?php echo htmlspecialchars(t('system.sso.local_off_none')); ?></strong>
+                <?php elseif ($localAdminCount !== null): ?>
+                    <?php echo htmlspecialchars(t('system.sso.local_off_count', ['n' => $localAdminCount])); ?>
+                <?php endif; ?>
             </div>
             <div class="save-area"><button class="btn btn-primary" id="saveGlobalBtn"><?php echo htmlspecialchars(t('system.sso.save')); ?></button></div>
         </div>
@@ -788,6 +807,8 @@ $signoutPortalUri  = $signoutAnalystUri . 'self-service/login.php';
             document.getElementById('ssoEnabled').checked = d.settings.sso_enabled === '1';
             // Absent means ON — never leave the fallback login looking switched off.
             document.getElementById('localLoginEnabled').checked = d.settings.local_login_enabled !== '0';
+            localWasOn = document.getElementById('localLoginEnabled').checked;
+            syncLocalOffNote();
             setGlobalLoadFailed(false);
         } catch (e) {
             console.error(e);
@@ -796,8 +817,28 @@ $signoutPortalUri  = $signoutAnalystUri . 'self-service/login.php';
     }
     document.getElementById('retryGlobalBtn').addEventListener('click', loadGlobal);
 
+    // GH #561: while local login is off, say how to get back in (?local=1) and
+    // how many administrators that still lets in. Switching it off asks first.
+    let localWasOn = true;
+    const LOCAL_ADMIN_COUNT = <?php echo json_encode($localAdminCount); ?>;
+    function syncLocalOffNote() {
+        document.getElementById('localOffNote').hidden = document.getElementById('localLoginEnabled').checked;
+    }
+    document.getElementById('localLoginEnabled').addEventListener('change', syncLocalOffNote);
+
     document.getElementById('saveGlobalBtn').addEventListener('click', async function () {
         if (!globalLoaded) return;              // never save a state we never read
+        const turningOff = localWasOn && !document.getElementById('localLoginEnabled').checked;
+        if (turningOff && window.showConfirm) {
+            const ok = await showConfirm({
+                title:   window.t('system.sso.local_off_confirm_title'),
+                message: window.t('system.sso.local_off_confirm', { url: <?php echo json_encode($breakGlassUrl); ?> })
+                         + (LOCAL_ADMIN_COUNT === 0 ? '\n\n' + window.t('system.sso.local_off_none') : ''),
+                okLabel: window.t('system.sso.save'),
+                okClass: LOCAL_ADMIN_COUNT === 0 ? 'danger' : undefined
+            });
+            if (!ok) return;
+        }
         this.disabled = true;
         const settings = {
             sso_enabled: document.getElementById('ssoEnabled').checked ? '1' : '0',
@@ -809,6 +850,7 @@ $signoutPortalUri  = $signoutAnalystUri . 'self-service/login.php';
                 body: JSON.stringify({ settings })
             });
             const d = await r.json();
+            if (d.success) localWasOn = settings.local_login_enabled === '1';
             showToast(d.success ? window.t('system.sso.global_saved') : window.t('system.sso.error', { error: d.error }), d.success ? 'success' : 'error');
         } catch (e) { showToast(window.t('system.sso.save_failed'), 'error'); }
         this.disabled = !globalLoaded;

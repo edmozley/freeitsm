@@ -491,6 +491,32 @@ try {
             && ($vals[array_search('oidc_analyst_group', $cols, true)] || $vals[array_search('oidc_admin_group', $cols, true)] || $anyMapping)) {
             bail('Choose where the groups come from first - the analyst group, admin group and teams are read from it.');
         }
+        // GH #561: an Analyst group on a provider that has never sent a single
+        // group refuses EVERY analyst at the next sign-in - the usual cause is an
+        // Entra app registration with no groups claim. Only a NEW or CHANGED value
+        // is checked, so a provider already working is never blocked on re-save.
+        // Groups are recorded at any sign-in while "where the groups come from" is
+        // set and the Analyst group is empty, so the order is: set the claim, sign
+        // in once, then choose the group from the list.
+        // TRAP: count sso_groups_seen, not oidc_groups_last_seen - one sign-in
+        //       that sent none must not hide groups seen before.
+        $fAnalyst = (string)($vals[array_search('oidc_analyst_group', $cols, true)] ?? '');
+        $storedAnalyst = (string)($existing['oidc_analyst_group'] ?? '');
+        if ($protocol === 'oidc' && $fAnalyst !== '' && strcasecmp($fAnalyst, $storedAnalyst) !== 0) {
+            $seenCount = 0;
+            if ($id > 0) {
+                try {
+                    $sc = $conn->prepare('SELECT COUNT(*) FROM sso_groups_seen WHERE provider_id = ?');
+                    $sc->execute([$id]);
+                    $seenCount = (int)$sc->fetchColumn();
+                } catch (Throwable $e) { $seenCount = 1; }   // cannot tell: do not block
+            }
+            if ($seenCount === 0) {
+                bail('This provider has not sent any groups yet, so an Analyst group would refuse every analyst. '
+                   . 'Make the provider send groups first (Microsoft Entra: App registrations -> your app -> Token configuration -> Add groups claim), '
+                   . 'sign in once with it, then choose the Analyst group from the list.');
+            }
+        }
         if ($protocol !== 'oidc') $teamMappingsIn = [];   // a protocol switch clears them
     }
 
