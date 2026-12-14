@@ -114,6 +114,7 @@ function analystReferenceRegistry(): array {
         ['report_downloads', 'analyst_id', 'personal'],   // 5.3.0: their own emailed report links - only they can download them
         ['files_uploads', 'analyst_id', 'personal'],
         ['form_drafts', 'owner_id', 'personal', "owner_kind = 'analyst'"],
+        ['ticket_reply_drafts', 'analyst_id', 'personal'],   // GH #563: their unsent replies - nobody else reads them
         ['knowledge_api_references', 'analyst_id', 'personal'],
         ['knowledge_acl', 'principal_id', 'personal', "principal_type = 'analyst'"],
         ['knowledge_user_group_members', 'member_id', 'personal', "member_type = 'analyst'"],
@@ -130,6 +131,8 @@ function analystReferenceRegistry(): array {
         ['password_reset_tokens', 'analyst_id', 'secret'],
         ['api_keys', 'analyst_id', 'secret'],
         ['apikeys', 'analyst_id', 'secret'],
+        ['oauth_codes', 'analyst_id', 'secret'],    // 6.6.0 MCP OAuth: a sign-in code not yet swapped
+        ['oauth_tokens', 'analyst_id', 'secret'],   // ...and the tokens an AI client holds for them
 
         // ── live: open work (moved by analystLiveGroups(); closed rows are history)
         ['tickets', 'assigned_analyst_id', 'live', $openTicket],
@@ -194,6 +197,12 @@ function analystReferenceRegistry(): array {
         ['project_raid', 'owner_analyst_id', 'history', "closed_datetime IS NOT NULL"],
         ['ticket_audit', 'analyst_id', 'history'],
         ['jml_cases', 'created_by', 'history'],
+        ['oauth_clients', 'created_by', 'history'],   // 6.6.0: who added an AI client by hand - the client stays
+        // 6.6.0 Access module: who started a review, moved an item, decided, or changed access - the audit trail.
+        ['access_review_campaigns', 'started_by_analyst_id', 'history'],
+        ['access_review_items', 'reassigned_by_analyst_id', 'history'],
+        ['access_review_decisions', 'decided_by_analyst_id', 'history'],
+        ['access_audit', 'analyst_id', 'history'],
         ['jml_audit', 'analyst_id', 'history'],
         ['user_email_addresses', 'added_by_analyst_id', 'history'],   // GH #308: who linked an address
         ['user_audit', 'analyst_id', 'history'],                       // GH #308: a person's history
