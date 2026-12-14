@@ -108,7 +108,7 @@ require __DIR__ . '/_top.php';
         <li>A blank <strong>Parent code</strong> means top level. A parent can be another row in the same file.</li>
     </ul>
     <p>Accounts are matched on their code: codes already in the list are updated, new ones are added, and <strong>nothing is ever deleted</strong>. Switch on <strong>Make accounts that are not in the file inactive</strong> when the file is your complete chart.</p>
-    <p><strong>Preview</strong> shows exactly what will happen, row by row, before anything changes. If any row has a problem, every problem is listed with its line number and <strong>nothing is imported</strong>. Fix the file and preview again.</p>
+    <p><strong>Preview</strong> shows exactly what will happen, row by row, before anything changes. If any row has a problem, every problem is listed with its line number and <strong>nothing is imported</strong>. Fix the file, <strong>choose it again</strong> and preview again - the screen asks for it by name if you forget. <strong>Import</strong> brings in exactly the copy you previewed, even if the file has changed since.</p>
     <div class="help-note warn"><strong>Leading zeros and CSV files.</strong> If you open a CSV in Excel and save it again, Excel turns 0010 into 10 before FreeITSM sees the file. Edit your chart in the <strong>Excel export</strong>: its codes are stored as text, so the zeros stay.</div>
 </div>
 

@@ -122,7 +122,7 @@ require __DIR__ . '/_top.php';
         <li>CSV files saved with commas, semicolons (Excel in much of Europe) or tabs are all read.</li>
     </ul>
     <p>Cost centres are matched on their code: codes already in the list are updated, new ones are added, and <strong>nothing is ever deleted</strong>. Switch on <strong>Make cost centres that are not in the file inactive</strong> when the file is your complete list.</p>
-    <p><strong>Preview</strong> shows exactly what will happen, row by row, before anything changes. If any row has a problem, every problem is listed with its line number and <strong>nothing is imported</strong>, not even the good rows. Fix the file and preview again.</p>
+    <p><strong>Preview</strong> shows exactly what will happen, row by row, before anything changes. If any row has a problem, every problem is listed with its line number and <strong>nothing is imported</strong>, not even the good rows. Fix the file, <strong>choose it again</strong> and preview again - the screen asks for it by name if you forget. <strong>Import</strong> brings in exactly the copy you previewed, even if the file has changed since.</p>
     <div class="help-note warn"><strong>Leading zeros and CSV files.</strong> If you open a CSV in Excel and save it again, Excel turns 0010 into 10 before FreeITSM ever sees the file, and there is no way to tell afterwards. Edit your list in the <strong>Excel export</strong>: its codes are stored as text, so the zeros stay. A workbook where a code was typed as a number but formatted to show its zeros (a 0000 format) is read the way it is shown.</div>
 </div>
 
