@@ -665,6 +665,12 @@ return [
         'saved_everyone' => 'Alle kan be om dette skjemaet no',
         'save_failed' => 'Klarte ikkje å lagre kven som kan be om dette skjemaet',
         'not_portal_note' => 'Dette skjemaet er ikkje i bestillingskatalogen, så dette får verknad først når kundar kan be om det.',
+        'dir_label' => 'Grupper frå katalogen din',
+        'dir_hint' => 'Importert frå Microsoft Entra ID eller Active Directory (System → Authentication → tilkoplinga → Groups). Kven som er med, blir oppdatert kvar gong importen køyrer.',
+        'dir_filter' => 'Filtrer grupper...',
+        'one_person' => '1 person',
+        'n_people' => '{n} personar',
+        'dir_gone' => 'blir ikkje importert lenger, så han samsvarar med ingen',
     ],
     'draft' => [
         'save' => 'Lagre utkast',

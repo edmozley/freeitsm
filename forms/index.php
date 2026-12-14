@@ -412,6 +412,14 @@ $translationNamespaces = ['common', 'forms'];
                     <div id="audienceGroupList" class="aud-list"></div>
                     <small class="ca-hint"><?php echo htmlspecialchars(t('forms.audience.groups_hint')); ?></small>
                 </div>
+                <!-- GH #547: groups imported from Entra ID / Active Directory. Shown only
+                     when an import has brought some in (or one is already chosen). -->
+                <div class="ca-field" id="audienceDirField" style="display:none;">
+                    <label for="audienceDirFilter"><?php echo htmlspecialchars(t('forms.audience.dir_label')); ?></label>
+                    <input type="search" id="audienceDirFilter" class="aud-filter" placeholder="<?php echo htmlspecialchars(t('forms.audience.dir_filter')); ?>" oninput="filterAudienceDir()" hidden>
+                    <div id="audienceDirList" class="aud-list"></div>
+                    <small class="ca-hint"><?php echo htmlspecialchars(t('forms.audience.dir_hint')); ?></small>
+                </div>
                 <p class="ca-note" id="audiencePortalNote" style="display:none;"><?php echo htmlspecialchars(t('forms.audience.not_portal_note')); ?></p>
             </div>
             <div class="ca-modal-footer">
@@ -735,6 +743,8 @@ $translationNamespaces = ['common', 'forms'];
            holds portal users as well as analysts, which is why they are the
            right thing to point at. */
         let audienceFormId = null;
+        let audienceDirCount = 0;      // GH #547: directory groups offered (0 = none imported)
+        let audienceDirLoaded = false; // only send dir_group_ids when the list really loaded
 
         async function openAudienceModal(id) {
             const form = allForms.find(f => f.id == id);
@@ -743,6 +753,11 @@ $translationNamespaces = ['common', 'forms'];
 
             const list = document.getElementById('audienceGroupList');
             list.innerHTML = '<div class="aud-loading">' + esc(window.t('forms.list.loading')) + '</div>';
+            const dirList = document.getElementById('audienceDirList');
+            dirList.innerHTML = '';
+            audienceDirCount = 0; audienceDirLoaded = false;
+            document.getElementById('audienceDirFilter').value = '';
+            document.getElementById('audienceDirFilter').hidden = true;
             document.getElementById('audienceModal').style.display = 'flex';
 
             /* A restriction only bites on the CATALOGUE, so say so when the form
@@ -759,7 +774,23 @@ $translationNamespaces = ['common', 'forms'];
                     return;
                 }
                 const chosen = new Set((data.selected || []).map(Number));
-                document.getElementById('audienceRestricted').checked = chosen.size > 0;
+                const chosenDir = new Set((data.selected_dir || []).map(Number));
+                document.getElementById('audienceRestricted').checked = chosen.size > 0 || chosenDir.size > 0;
+
+                /* GH #547: directory groups, with where they come from and how many
+                   people the import matched - a group of nobody restricts to nobody. */
+                const dirGroups = data.directory_groups || [];
+                audienceDirCount = dirGroups.length;
+                audienceDirLoaded = true;
+                dirList.innerHTML = dirGroups.map(g => `
+                        <label class="aud-row" data-name="${escAttr((g.name + ' ' + (g.provider_name || '')).toLowerCase())}">
+                            <input type="checkbox" value="${g.id}"${chosenDir.has(g.id) ? ' checked' : ''}>
+                            <span class="aud-name">${esc(g.name)}<span class="aud-src">${esc(g.provider_name || '')}${g.is_active ? '' : ' - ' + esc(window.t('forms.audience.dir_gone'))}</span></span>
+                            <span class="aud-count">${esc(window.t(
+                                g.member_count === 1 ? 'forms.audience.one_person' : 'forms.audience.n_people',
+                                { n: g.member_count }))}</span>
+                        </label>`).join('');
+                document.getElementById('audienceDirFilter').hidden = dirGroups.length <= 8;
 
                 list.innerHTML = (data.groups || []).length
                     ? data.groups.map(g => `
@@ -781,6 +812,15 @@ $translationNamespaces = ['common', 'forms'];
         function onAudienceRestrictedChange() {
             const on = document.getElementById('audienceRestricted').checked;
             document.getElementById('audienceGroupsField').style.display = on ? '' : 'none';
+            document.getElementById('audienceDirField').style.display = on && audienceDirCount > 0 ? '' : 'none';
+        }
+
+        /** GH #547: narrows the directory group list as you type (a tenant can have hundreds). */
+        function filterAudienceDir() {
+            const q = document.getElementById('audienceDirFilter').value.trim().toLowerCase();
+            document.querySelectorAll('#audienceDirList .aud-row').forEach(r => {
+                r.hidden = q !== '' && !r.dataset.name.includes(q);
+            });
         }
 
         function closeAudienceModal() {
@@ -796,8 +836,11 @@ $translationNamespaces = ['common', 'forms'];
             const ids = on
                 ? Array.from(document.querySelectorAll('#audienceGroupList input:checked')).map(c => Number(c.value))
                 : [];
+            const dirIds = on
+                ? Array.from(document.querySelectorAll('#audienceDirList input:checked')).map(c => Number(c.value))
+                : [];
 
-            if (on && !ids.length) {
+            if (on && !ids.length && !dirIds.length) {
                 showToast(window.t('forms.audience.need_group'), 'error');
                 return;
             }
@@ -808,7 +851,10 @@ $translationNamespaces = ['common', 'forms'];
                 const res = await fetch(API_BASE + 'audience.php', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ form_id: audienceFormId, group_ids: ids })
+                    // dir_group_ids only when the list loaded - left out, the server keeps them.
+                    body: JSON.stringify(audienceDirLoaded
+                        ? { form_id: audienceFormId, group_ids: ids, dir_group_ids: dirIds }
+                        : { form_id: audienceFormId, group_ids: ids })
                 });
                 const data = await res.json();
                 if (!data.success) {
@@ -816,7 +862,7 @@ $translationNamespaces = ['common', 'forms'];
                     btn.disabled = false;
                     return;
                 }
-                showToast(window.t(ids.length ? 'forms.audience.saved_restricted' : 'forms.audience.saved_everyone'), 'success');
+                showToast(window.t(ids.length || dirIds.length ? 'forms.audience.saved_restricted' : 'forms.audience.saved_everyone'), 'success');
                 closeAudienceModal();
                 loadForms();
             } catch (e) {

@@ -3,7 +3,12 @@
  * Who may request a form from the self-service catalogue (GH #145).
  *
  *   GET  ?form_id=N        — the groups that exist, and which are selected
- *   POST {form_id, group_ids} — replace the selection ([] = everyone)
+ *   POST {form_id, group_ids, dir_group_ids?} — replace the selection (both empty = everyone)
+ *
+ * GH #547: directory groups - imported from Microsoft Entra ID or Active
+ * Directory - are the second kind (directory_groups). Their members are portal
+ * users, so they answer the same question. dir_group_ids left out of a POST
+ * leaves them as they were.
  *
  * 🔑 The groups are PEOPLE groups (Tickets → Users → Groups). They are the only
  * one of the three group concepts in this product that holds portal users as
@@ -49,10 +54,13 @@ try {
         $formId = (int)($body['form_id'] ?? 0);
         $ids    = $body['group_ids'] ?? [];
         if (!is_array($ids)) $ids = [];
+        $dirIds = array_key_exists('dir_group_ids', (array)$body) ? $body['dir_group_ids'] : null;
+        if ($dirIds !== null && !is_array($dirIds)) $dirIds = [];
         if ($formId <= 0) { echo json_encode(['success' => false, 'error' => 'Missing form ID']); exit; }
 
-        FormsService::setFormAudiences($conn, $formId, $ids);
-        echo json_encode(['success' => true, 'restricted' => count($ids) > 0]);
+        FormsService::setFormAudiences($conn, $formId, $ids, $dirIds);
+        $restricted = (bool)FormsService::formAudiences($conn, $formId) || (bool)FormsService::formDirectoryAudiences($conn, $formId);
+        echo json_encode(['success' => true, 'restricted' => $restricted]);
         exit;
     }
 
@@ -78,10 +86,37 @@ try {
     }
     unset($g);
 
+    /* GH #547: the groups the Entra ID / Active Directory imports brought in.
+       Active ones only - a group that left the import keeps its last members but
+       no longer matches (fails closed), so it is not offered. A chosen group
+       that has since gone inactive is still listed, marked, so it can be
+       unticked rather than silently kept. */
+    $dirGroups = [];
+    $dirSelected = FormsService::formDirectoryAudiences($conn, $formId);
+    if (FormsService::directoryGroupsAvailable($conn)) {
+        $keep = $dirSelected ? ' OR dg.id IN (' . implode(',', array_map('intval', $dirSelected)) . ')' : '';
+        $dirGroups = $conn->query(
+            "SELECT dg.id, dg.display_name AS name, dg.is_active, ap.display_name AS provider_name,
+                    (SELECT COUNT(*) FROM directory_group_members m WHERE m.group_id = dg.id) AS member_count
+               FROM directory_groups dg
+               JOIN auth_providers ap ON ap.id = dg.provider_id
+              WHERE dg.is_active = 1$keep
+              ORDER BY dg.display_name"
+        )->fetchAll(PDO::FETCH_ASSOC);
+        foreach ($dirGroups as &$g) {
+            $g['id'] = (int)$g['id'];
+            $g['is_active'] = (int)$g['is_active'] === 1;
+            $g['member_count'] = (int)$g['member_count'];
+        }
+        unset($g);
+    }
+
     echo json_encode([
-        'success'  => true,
-        'groups'   => $groups,
-        'selected' => FormsService::formAudiences($conn, $formId),
+        'success'          => true,
+        'groups'           => $groups,
+        'selected'         => FormsService::formAudiences($conn, $formId),
+        'directory_groups' => $dirGroups,
+        'selected_dir'     => $dirSelected,
     ]);
 
 } catch (ServiceError $e) {

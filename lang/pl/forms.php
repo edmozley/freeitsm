@@ -665,6 +665,12 @@ return [
         'saved_everyone' => 'Teraz ten formularz może zamówić każdy',
         'save_failed' => 'Nie udało się zapisać, kto może zamówić ten formularz',
         'not_portal_note' => 'Tego formularza nie ma w katalogu wniosków, więc to zacznie obowiązywać dopiero, gdy klienci będą mogli go zamówić.',
+        'dir_label' => 'Grupy z Twojego katalogu',
+        'dir_hint' => 'Zaimportowane z Microsoft Entra ID lub Active Directory (System → Uwierzytelnianie → połączenie → Grupy). Członkowie są aktualizowani przy każdym uruchomieniu importu.',
+        'dir_filter' => 'Filtruj grupy...',
+        'one_person' => '1 osoba',
+        'n_people' => '{n} os.',
+        'dir_gone' => 'nie jest już importowana, więc nie pasuje do nikogo',
     ],
     'draft' => [
         'save' => 'Zapisz szkic',

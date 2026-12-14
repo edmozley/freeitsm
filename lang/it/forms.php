@@ -665,6 +665,12 @@ return [
         'saved_everyone' => 'Ora chiunque può richiedere questo modulo',
         'save_failed' => 'Impossibile salvare chi può richiedere questo modulo',
         'not_portal_note' => 'Questo modulo non è nel catalogo delle richieste, quindi avrà effetto solo quando i clienti potranno richiederlo.',
+        'dir_label' => 'Gruppi dalla tua directory',
+        'dir_hint' => 'Importati da Microsoft Entra ID o Active Directory (Sistema → Autenticazione → la connessione → Gruppi). I membri vengono aggiornati a ogni esecuzione dell\'importazione.',
+        'dir_filter' => 'Filtra gruppi...',
+        'one_person' => '1 persona',
+        'n_people' => '{n} persone',
+        'dir_gone' => 'non più importato, quindi non corrisponde a nessuno',
     ],
     'draft' => [
         'save' => 'Salva bozza',

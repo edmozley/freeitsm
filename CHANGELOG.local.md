@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3535 | Forms | Feature | Who can request this form: a catalogue form can be limited to groups imported from Microsoft Entra ID or Active Directory as well as to people groups, with a filter for long lists; somebody in any chosen group of either kind may request it, and a group that leaves the import matches nobody (GH #547).
 | 3534 | System | Fix | Cost centres and Accounts import what they previewed: Preview keeps a copy of the file and Import sends that copy, and a file saved again after it was chosen now says "choose it again" by name instead of a bare "The import failed" (GH #557).
 
 

@@ -665,6 +665,12 @@ return [
         'saved_everyone' => 'Agora qualquer pessoa pode solicitar este formulário',
         'save_failed' => 'Não foi possível salvar quem pode solicitar este formulário',
         'not_portal_note' => 'Este formulário não está no catálogo de solicitações, então isso só terá efeito quando os clientes puderem solicitá-lo.',
+        'dir_label' => 'Grupos do seu diretório',
+        'dir_hint' => 'Importados do Microsoft Entra ID ou do Active Directory (Sistema → Autenticação → a conexão → Grupos). Quem está neles é atualizado sempre que a importação é executada.',
+        'dir_filter' => 'Filtrar grupos...',
+        'one_person' => '1 pessoa',
+        'n_people' => '{n} pessoas',
+        'dir_gone' => 'não é mais importado, então não corresponde a ninguém',
     ],
     'draft' => [
         'save' => 'Salvar rascunho',

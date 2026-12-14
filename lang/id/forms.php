@@ -665,6 +665,12 @@ return [
         'saved_everyone' => 'Kini siapa pun dapat meminta formulir ini',
         'save_failed' => 'Tidak dapat menyimpan siapa yang dapat meminta formulir ini',
         'not_portal_note' => 'Formulir ini tidak ada di katalog permintaan, jadi ini baru berlaku setelah pelanggan dapat memintanya.',
+        'dir_label' => 'Grup dari direktori Anda',
+        'dir_hint' => 'Diimpor dari Microsoft Entra ID atau Active Directory (System → Authentication → koneksi → Groups). Anggotanya diperbarui setiap kali impor berjalan.',
+        'dir_filter' => 'Saring grup...',
+        'one_person' => '1 orang',
+        'n_people' => '{n} orang',
+        'dir_gone' => 'tidak diimpor lagi, jadi tidak cocok dengan siapa pun',
     ],
     'draft' => [
         'save' => 'Simpan draf',

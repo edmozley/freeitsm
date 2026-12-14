@@ -54,7 +54,7 @@ if (!FormsService::audiencesAvailable($conn)) {
     exit(0);
 }
 
-$madeForms = []; $madeGroups = [];
+$madeForms = []; $madeGroups = []; $madeDirGroups = [];
 try {
     $conn->prepare("INSERT INTO forms (title, is_active, is_portal_visible, created_date, modified_date)
                     VALUES ('ZZ audience probe', 1, 1, UTC_TIMESTAMP(), UTC_TIMESTAMP())")->execute();
@@ -166,12 +166,62 @@ try {
         check('createVersion returned a new form id', false, 'could not test the carry-forward');
     }
 
+    /* ── 9. GH #547: a DIRECTORY group (Entra ID / AD import) ────────────── */
+    $providerId = (int)$conn->query("SELECT id FROM auth_providers ORDER BY id LIMIT 1")->fetchColumn();
+    if (!FormsService::directoryGroupsAvailable($conn) || $providerId <= 0) {
+        echo "  SKIPPED directory groups - no directory tables or no sign-in provider. A skip is not a pass.\n";
+    } else {
+        $conn->prepare("INSERT INTO directory_groups (provider_id, external_id, display_name, is_active)
+                        VALUES (?, 'zz-547-probe', 'ZZ 547 directory group', 1)")->execute([$providerId]);
+        $dirId = (int)$conn->lastInsertId(); $madeDirGroups[] = $dirId;
+        // $outGroup is in the DIRECTORY group but not in the people group.
+        $conn->prepare("INSERT INTO directory_group_members (group_id, user_id) VALUES (?, ?)")->execute([$dirId, $outGroup]);
+
+        FormsService::setFormAudiences($conn, $formId, [], [$dirId]);
+        check('a directory group saves as the audience', FormsService::formDirectoryAudiences($conn, $formId) === [$dirId]
+            && FormsService::formAudiences($conn, $formId) === []);
+        check('the directory group member may use it', FormsService::portalCanUseForm($conn, $formId, $outGroup));
+        check('somebody outside the directory group may NOT', !FormsService::portalCanUseForm($conn, $formId, $inGroup),
+            'a directory group must restrict, not open');
+
+        FormsService::setFormAudiences($conn, $formId, [$groupId], [$dirId]);
+        check('both kinds together: the people group member may use it', FormsService::portalCanUseForm($conn, $formId, $inGroup));
+        check('both kinds together: the directory group member may use it', FormsService::portalCanUseForm($conn, $formId, $outGroup));
+
+        FormsService::setFormAudiences($conn, $formId, [$groupId]);
+        check('saving only people groups (null) leaves the directory groups as they were',
+            FormsService::formDirectoryAudiences($conn, $formId) === [$dirId]);
+
+        // The catalogue list filters with the SQL fragment, not portalCanUseForm - test it too.
+        $q = $conn->prepare("SELECT COUNT(*) FROM forms f WHERE f.id = :fid AND " . FormsService::portalAudienceSql($conn, 'f'));
+        $q->execute([':fid' => $formId, ':audUser' => $outGroup]);
+        check('the catalogue SQL (one :audUser binding) lets the directory member in', (int)$q->fetchColumn() === 1);
+
+        FormsService::setFormAudiences($conn, $formId, [], [$dirId]);
+        $conn->prepare("UPDATE directory_groups SET is_active = 0 WHERE id = ?")->execute([$dirId]);
+        check('a directory group that LEFT the import fails closed', !FormsService::portalCanUseForm($conn, $formId, $outGroup),
+            'an inactive group keeps its last members - it must not keep opening the form');
+        $threw = false;
+        try { FormsService::setFormAudiences($conn, $formId, [], [$dirId]); } catch (ServiceError $e) { $threw = true; }
+        check('an inactive directory group cannot be chosen', $threw);
+        $threw = false;
+        try { FormsService::setFormAudiences($conn, $formId, [], [999999999]); } catch (ServiceError $e) { $threw = true; }
+        check('a directory group id that does not exist is refused', $threw);
+
+        FormsService::setFormAudiences($conn, $formId, [], []);
+        check('clearing both lists returns the form to everyone', FormsService::portalCanUseForm($conn, $formId, $inGroup)
+            && FormsService::portalCanUseForm($conn, $formId, $outGroup));
+    }
+
 } finally {
     foreach (array_reverse($madeForms) as $fid) {
         $conn->prepare("DELETE FROM form_audiences WHERE form_id = ?")->execute([$fid]);
         $conn->prepare("DELETE FROM form_submissions WHERE form_id = ?")->execute([$fid]);
         $conn->prepare("DELETE FROM form_fields WHERE form_id = ?")->execute([$fid]);
         $conn->prepare("DELETE FROM forms WHERE id = ?")->execute([$fid]);
+    }
+    foreach ($madeDirGroups as $dg) {
+        $conn->prepare("DELETE FROM directory_groups WHERE id = ?")->execute([$dg]);   // members cascade
     }
     foreach ($madeGroups as $gid) {
         $conn->prepare("DELETE FROM knowledge_user_group_members WHERE group_id = ?")->execute([$gid]);

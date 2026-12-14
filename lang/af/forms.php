@@ -665,6 +665,12 @@ return [
         'saved_everyone' => 'Enigiemand kan nou hierdie vorm versoek',
         'save_failed' => 'Kon nie stoor wie hierdie vorm kan versoek nie',
         'not_portal_note' => 'Hierdie vorm is nie in die versoekkatalogus nie, so dit sal eers van krag word sodra kliënte dit kan versoek.',
+        'dir_label' => 'Groepe uit jou gids',
+        'dir_hint' => 'Ingevoer uit Microsoft Entra ID of Active Directory (System → Authentication → die verbinding → Groups). Wie daarin is, word elke keer dat die invoer loop, bygewerk.',
+        'dir_filter' => 'Filtreer groepe...',
+        'one_person' => '1 persoon',
+        'n_people' => '{n} mense',
+        'dir_gone' => 'word nie meer ingevoer nie, so dit pas by niemand',
     ],
     'draft' => [
         'save' => 'Stoor konsep',

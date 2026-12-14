@@ -665,6 +665,12 @@ return [
         'saved_everyone' => 'Sesiapa sahaja boleh memohon borang ini sekarang',
         'save_failed' => 'Tidak dapat menyimpan siapa yang boleh memohon borang ini',
         'not_portal_note' => 'Borang ini tiada dalam katalog permintaan, jadi ini hanya akan berkuat kuasa sebaik sahaja pelanggan boleh memohonnya.',
+        'dir_label' => 'Kumpulan daripada direktori anda',
+        'dir_hint' => 'Diimport daripada Microsoft Entra ID atau Active Directory (System → Authentication → sambungan → Groups). Ahlinya dikemas kini setiap kali import dijalankan.',
+        'dir_filter' => 'Tapis kumpulan...',
+        'one_person' => '1 orang',
+        'n_people' => '{n} orang',
+        'dir_gone' => 'tidak lagi diimport, jadi tidak sepadan dengan sesiapa',
     ],
     'draft' => [
         'save' => 'Simpan draf',

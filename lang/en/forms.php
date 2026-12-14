@@ -792,6 +792,13 @@ return [
         // The restriction only bites on the catalogue, so say so rather than
         // letting somebody set it on a form customers cannot reach anyway.
         'not_portal_note' => 'This form is not in the request catalogue, so this will only take effect once customers can request it.',
+        // GH #547: groups imported from Microsoft Entra ID or Active Directory.
+        'dir_label'     => 'Groups from your directory',
+        'dir_hint'      => 'Imported from Microsoft Entra ID or Active Directory (System → Authentication → the connection → Groups). Who is in them is brought up to date each time the import runs.',
+        'dir_filter'    => 'Filter groups...',
+        'one_person'    => '1 person',
+        'n_people'      => '{n} people',
+        'dir_gone'      => 'no longer imported, so it matches nobody',
     ],
 
     // ── Drafts: a form somebody started and has not finished ────────

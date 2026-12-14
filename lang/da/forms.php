@@ -665,6 +665,12 @@ return [
         'saved_everyone' => 'Alle kan nu anmode om denne formular',
         'save_failed' => 'Kunne ikke gemme, hvem der kan anmode om denne formular',
         'not_portal_note' => 'Denne formular er ikke i anmodningskataloget, så dette får først virkning, når kunder kan anmode om den.',
+        'dir_label' => 'Grupper fra dit katalog',
+        'dir_hint' => 'Importeret fra Microsoft Entra ID eller Active Directory (System → Authentication → forbindelsen → Groups). Hvem der er med i dem, opdateres hver gang importen kører.',
+        'dir_filter' => 'Filtrer grupper...',
+        'one_person' => '1 person',
+        'n_people' => '{n} personer',
+        'dir_gone' => 'importeres ikke længere, så den matcher ingen',
     ],
     'draft' => [
         'save' => 'Gem kladde',

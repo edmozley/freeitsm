@@ -2889,8 +2889,32 @@ class FormsService
      *  (knowledge_user_groups) — the only one of the three groups in this
      *  product that holds portal users as well as analysts, which is exactly
      *  why it is the right one here. See the Groups-of-People developer guide.
-     *  ⚠️ Adding 'user' later needs no schema change, only this list and a UI. */
-    const AUDIENCE_TYPES = ['user_group'];
+     *  ⚠️ Adding 'user' later needs no schema change, only this list and a UI.
+     *
+     *  'dir_group' (GH #547) is a group IMPORTED from a directory - Microsoft
+     *  Entra ID or Active Directory (directory_groups + directory_group_members,
+     *  refreshed by each import run). Its members are portal users too, so it
+     *  answers the same question. TRAP: the key is 'dir_group', not
+     *  'directory_group' - form_audiences.principal_type is VARCHAR(12). */
+    const AUDIENCE_TYPES = ['user_group', 'dir_group'];
+
+    /** True when the directory group tables exist (Entra / AD imports). Cached per request. */
+    public static function directoryGroupsAvailable(PDO $conn): bool
+    {
+        static $known = null;
+        if ($known !== null) return $known;
+        try {
+            $q = $conn->prepare(
+                "SELECT COUNT(*) FROM information_schema.tables
+                  WHERE table_schema = DATABASE() AND table_name IN ('directory_groups', 'directory_group_members')"
+            );
+            $q->execute();
+            $known = ((int)$q->fetchColumn() === 2);
+        } catch (Exception) {
+            $known = false;
+        }
+        return $known;
+    }
 
     /** True when the form_audiences table exists. Cached per request. */
     public static function audiencesAvailable(PDO $conn): bool
@@ -2927,6 +2951,22 @@ class FormsService
     }
 
     /**
+     * The directory groups (Entra ID / Active Directory imports) a form is restricted to (GH #547).
+     *
+     * @param int $formId  the form
+     */
+    public static function formDirectoryAudiences(PDO $conn, int $formId): array
+    {
+        if (!self::audiencesAvailable($conn)) return [];
+        $q = $conn->prepare(
+            "SELECT principal_id FROM form_audiences
+              WHERE form_id = ? AND principal_type = 'dir_group' ORDER BY principal_id"
+        );
+        $q->execute([$formId]);
+        return array_map('intval', $q->fetchAll(PDO::FETCH_COLUMN));
+    }
+
+    /**
      * Replace a form's audience. An empty list means everyone.
      *
      * ⚠️ Ids are checked against real, active groups rather than trusted. A
@@ -2934,10 +2974,16 @@ class FormsService
      * to nobody — and it would look identical to "restricted to a group" from
      * the outside, which is the worst kind of wrong.
      *
+     * GH #547: directory groups are the second kind. Somebody in ANY of the
+     * chosen groups, of either kind, may request the form; the form is open to
+     * everyone only when BOTH lists are empty. $dirGroupIds null leaves the
+     * directory groups as they are, for a caller that only knows people groups.
+     *
      * @param int $formId  the form whose audience is replaced
-     * @param array $groupIds  knowledge_user_groups ids allowed to request it; [] means everyone
+     * @param array $groupIds  knowledge_user_groups ids allowed to request it
+     * @param array|null $dirGroupIds  directory_groups ids allowed to request it; null = leave them unchanged
      */
-    public static function setFormAudiences(PDO $conn, int $formId, array $groupIds): void
+    public static function setFormAudiences(PDO $conn, int $formId, array $groupIds, ?array $dirGroupIds = null): void
     {
         if (!self::audiencesAvailable($conn)) {
             throw new ServiceError('conflict', 'not_ready',
@@ -2959,6 +3005,27 @@ class FormsService
             $wanted = $real;
         }
 
+        // GH #547: the same checks for directory groups - real, and still in the import.
+        $wantedDir = null;
+        if ($dirGroupIds !== null) {
+            $wantedDir = array_values(array_unique(array_filter(array_map('intval', $dirGroupIds), fn($g) => $g > 0)));
+            if ($wantedDir) {
+                if (!self::directoryGroupsAvailable($conn)) {
+                    throw new ServiceError('validation', 'unknown_group', 'Directory groups are not available on this install.');
+                }
+                $in = implode(',', array_fill(0, count($wantedDir), '?'));
+                $q = $conn->prepare("SELECT id FROM directory_groups WHERE id IN ($in) AND is_active = 1");
+                $q->execute($wantedDir);
+                $real = array_map('intval', $q->fetchAll(PDO::FETCH_COLUMN));
+                $missing = array_diff($wantedDir, $real);
+                if ($missing) {
+                    throw new ServiceError('validation', 'unknown_group',
+                        'Unknown directory group: ' . implode(', ', $missing) . '.');
+                }
+                $wantedDir = $real;
+            }
+        }
+
         $conn->beginTransaction();
         try {
             $conn->prepare("DELETE FROM form_audiences WHERE form_id = ? AND principal_type = 'user_group'")
@@ -2968,6 +3035,14 @@ class FormsService
                     "INSERT INTO form_audiences (form_id, principal_type, principal_id) VALUES (?, 'user_group', ?)"
                 );
                 foreach ($wanted as $g) $ins->execute([$formId, $g]);
+            }
+            if ($wantedDir !== null) {
+                $conn->prepare("DELETE FROM form_audiences WHERE form_id = ? AND principal_type = 'dir_group'")
+                     ->execute([$formId]);
+                $ins = $conn->prepare(
+                    "INSERT INTO form_audiences (form_id, principal_type, principal_id) VALUES (?, 'dir_group', ?)"
+                );
+                foreach ($wantedDir as $g) $ins->execute([$formId, $g]);
             }
             $conn->commit();
         } catch (Exception $e) {
@@ -2994,6 +3069,23 @@ class FormsService
     public static function portalAudienceSql(PDO $conn, string $formAlias = 'f'): string
     {
         if (!self::audiencesAvailable($conn)) return '1 = 1';
+        /* GH #547: or a member of a chosen directory group (Entra ID / AD import).
+           An inactive group (left the import) fails CLOSED, like a people group.
+           TRAP: :audUser appears twice - fine with PDO's emulated prepares (the
+           default, and what connectToDatabase() uses); bind it once by name. */
+        $dir = self::directoryGroupsAvailable($conn)
+            ? "
+                 OR EXISTS (
+                     SELECT 1
+                       FROM form_audiences fa3
+                       JOIN directory_group_members dm
+                         ON dm.group_id = fa3.principal_id
+                        AND dm.user_id = :audUser
+                       JOIN directory_groups dg ON dg.id = fa3.principal_id AND dg.is_active = 1
+                      WHERE fa3.form_id = {$formAlias}.id
+                        AND fa3.principal_type = 'dir_group'
+                 )"
+            : '';
         return "(NOT EXISTS (SELECT 1 FROM form_audiences fa WHERE fa.form_id = {$formAlias}.id)
                  OR EXISTS (
                      SELECT 1
@@ -3006,7 +3098,7 @@ class FormsService
                        JOIN knowledge_user_groups g ON g.id = fa2.principal_id AND g.is_active = 1
                       WHERE fa2.form_id = {$formAlias}.id
                         AND fa2.principal_type = 'user_group'
-                 ))";
+                 ){$dir})";
     }
 
     /**

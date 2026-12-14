@@ -665,6 +665,12 @@ return [
         'saved_everyone' => 'Jeder kann dieses Formular jetzt anfordern',
         'save_failed' => 'Konnte nicht speichern, wer dieses Formular anfordern darf',
         'not_portal_note' => 'Dieses Formular ist nicht im Anforderungskatalog, daher wirkt dies erst, sobald Kunden es anfordern können.',
+        'dir_label' => 'Gruppen aus Ihrem Verzeichnis',
+        'dir_hint' => 'Importiert aus Microsoft Entra ID oder Active Directory (System → Authentifizierung → die Verbindung → Gruppen). Die Mitglieder werden bei jedem Importlauf aktualisiert.',
+        'dir_filter' => 'Gruppen filtern...',
+        'one_person' => '1 Person',
+        'n_people' => '{n} Personen',
+        'dir_gone' => 'wird nicht mehr importiert und passt daher auf niemanden',
     ],
     'draft' => [
         'save' => 'Entwurf speichern',

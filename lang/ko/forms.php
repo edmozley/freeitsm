@@ -662,6 +662,12 @@ return [
         'saved_everyone' => '이제 누구나 이 양식을 요청할 수 있습니다',
         'save_failed' => '이 양식을 요청할 수 있는 사용자를 저장할 수 없습니다',
         'not_portal_note' => '이 양식은 요청 카탈로그에 없으므로 고객이 요청할 수 있게 된 후에야 적용됩니다.',
+        'dir_label' => '디렉터리의 그룹',
+        'dir_hint' => 'Microsoft Entra ID 또는 Active Directory에서 가져온 그룹입니다(System → Authentication → 연결 → Groups). 가져오기가 실행될 때마다 구성원이 갱신됩니다.',
+        'dir_filter' => '그룹 필터...',
+        'one_person' => '1명',
+        'n_people' => '{n}명',
+        'dir_gone' => '더 이상 가져오지 않으므로 아무와도 일치하지 않음',
     ],
     'draft' => [
         'save' => '초안 저장',

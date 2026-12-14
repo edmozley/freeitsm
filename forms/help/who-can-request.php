@@ -22,8 +22,10 @@ require __DIR__ . '/_top.php';
 <?php helpSectionEnd(); ?>
 
 <?php helpSection('groups', 'Where the groups come from',
-    'Groups are managed in <strong>Tickets &rarr; Users &rarr; Groups</strong>.'); ?>
-    <p>These are the groups that can hold customers as well as members of staff, which is why they are the ones used here. Add somebody to a group there and they can request the forms restricted to it; remove them and they cannot.</p>
+    'Two kinds: people groups made in FreeITSM, and groups imported from your directory.'); ?>
+    <p><strong>Groups</strong> are managed in <strong>Tickets &rarr; Users &rarr; Groups</strong>. These are the groups that can hold customers as well as members of staff. Add somebody to a group there and they can request the forms restricted to it; remove them and they cannot.</p>
+    <p><strong>Groups from your directory</strong> are the groups brought in from <strong>Microsoft Entra ID</strong> or <strong>Active Directory</strong> by the people import (<strong>System &rarr; Authentication</strong>, the connection, <em>Groups</em>). They appear in the dialog once an import has brought some in. Who is in them follows the directory: it is brought up to date every time the import runs, so somebody added to the group in Entra can request the form after the next import. A group that is no longer imported stops matching anybody, rather than keeping its last members for ever. Each group shows how many people the import matched - a group of nobody restricts the form to nobody.</p>
+    <p>You can tick groups of both kinds on one form: somebody in <em>any</em> of them can request it.</p>
     <div class="help-note">
         <strong>Membership can have an end date.</strong> A group membership that has expired is not a membership, so somebody who was in the group for a project loses access to its forms when that expires, without anybody having to remember.
     </div>

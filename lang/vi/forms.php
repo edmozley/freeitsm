@@ -662,6 +662,12 @@ return [
         'saved_everyone' => 'Giờ ai cũng có thể yêu cầu biểu mẫu này',
         'save_failed' => 'Không thể lưu thiết lập ai được yêu cầu biểu mẫu này',
         'not_portal_note' => 'Biểu mẫu này chưa nằm trong danh mục yêu cầu nên thiết lập này chỉ có hiệu lực khi khách hàng có thể yêu cầu nó.',
+        'dir_label' => 'Nhóm từ thư mục của bạn',
+        'dir_hint' => 'Được nhập từ Microsoft Entra ID hoặc Active Directory (System → Authentication → kết nối → Groups). Thành viên được cập nhật mỗi lần chạy nhập.',
+        'dir_filter' => 'Lọc nhóm...',
+        'one_person' => '1 người',
+        'n_people' => '{n} người',
+        'dir_gone' => 'không còn được nhập nên không khớp với ai',
     ],
     'draft' => [
         'save' => 'Lưu bản nháp',

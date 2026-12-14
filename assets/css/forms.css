@@ -1368,6 +1368,10 @@
     cursor: pointer;
     border-bottom: 1px solid var(--border-soft, #f0f0f0);
 }
+/* TRAP: the rows sit inside .ca-field, whose `.ca-field label { display: block }`
+   (forms/index.php) would stack the tick, the name and the count - keep this
+   selector more specific than that one (found on GH #547). */
+.ca-field label.aud-row { display: flex; margin-bottom: 0; font-weight: 400; }
 .aud-row:last-child { border-bottom: none; }
 .aud-row:hover { background: var(--surface-hover, #f5f5f5); }
 
@@ -1378,6 +1382,22 @@
 .aud-count { font-size: var(--font-size-xs, 11px); color: var(--text-faint, #999); white-space: nowrap; }
 
 .aud-loading { padding: 12px; font-size: var(--font-size-md, 13px); color: var(--text-faint, #999); }
+
+/* GH #547: directory groups - where each came from under its name, and a filter
+   for a tenant with hundreds of groups. */
+.aud-src { display: block; font-size: var(--font-size-xs, 11px); color: var(--text-faint, #999); overflow: hidden; text-overflow: ellipsis; }
+.aud-filter {
+    width: 100%;
+    box-sizing: border-box;
+    margin-bottom: 6px;
+    padding: 6px 10px;
+    font-size: var(--font-size-md, 13px);
+    color: var(--text, #333);
+    background: var(--surface, #fff);
+    border: 1px solid var(--border, #ddd);
+    border-radius: 6px;
+}
+.aud-row[hidden] { display: none; }
 
 /* A row icon that is currently "on" — the same treatment the portal toggle
    uses, so the two read as the same kind of state. */

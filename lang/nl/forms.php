@@ -665,6 +665,12 @@ return [
         'saved_everyone' => 'Iedereen kan dit formulier nu aanvragen',
         'save_failed' => 'Kon niet opslaan wie dit formulier kan aanvragen',
         'not_portal_note' => 'Dit formulier staat niet in de aanvraagcatalogus, dus dit werkt pas zodra klanten het kunnen aanvragen.',
+        'dir_label' => 'Groepen uit uw directory',
+        'dir_hint' => 'Geïmporteerd uit Microsoft Entra ID of Active Directory (Systeem → Authenticatie → de verbinding → Groepen). Wie erin zit, wordt bij elke importrun bijgewerkt.',
+        'dir_filter' => 'Groepen filteren...',
+        'one_person' => '1 persoon',
+        'n_people' => '{n} personen',
+        'dir_gone' => 'wordt niet meer geïmporteerd, dus komt met niemand overeen',
     ],
     'draft' => [
         'save' => 'Concept opslaan',

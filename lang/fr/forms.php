@@ -665,6 +665,12 @@ return [
         'saved_everyone' => 'N\'importe qui peut désormais demander ce formulaire',
         'save_failed' => 'Impossible d\'enregistrer qui peut demander ce formulaire',
         'not_portal_note' => 'Ce formulaire n\'est pas dans le catalogue de demandes, ceci ne prendra donc effet qu\'une fois que les clients pourront le demander.',
+        'dir_label' => 'Groupes de votre annuaire',
+        'dir_hint' => 'Importés depuis Microsoft Entra ID ou Active Directory (Système → Authentification → la connexion → Groupes). Leurs membres sont mis à jour à chaque exécution de l\'import.',
+        'dir_filter' => 'Filtrer les groupes...',
+        'one_person' => '1 personne',
+        'n_people' => '{n} personnes',
+        'dir_gone' => 'n\'est plus importé, il ne correspond donc à personne',
     ],
     'draft' => [
         'save' => 'Enregistrer le brouillon',
