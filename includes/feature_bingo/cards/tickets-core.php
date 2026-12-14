@@ -1102,5 +1102,17 @@ return [
         'link'     => 'tickets/',
         'check'    => ['rows', 'ticket_participants'],
     ],
+    [
+        'id'       => 'tickets.reply_drafts',
+        'module'   => 'tickets',
+        'tier'     => 'extra',
+        'category' => 'communication',
+        'title'    => 'Reply drafts',
+        'what'     => 'A reply or forward an analyst started is kept as a draft while they write, so they can close the window, check something and carry on - Reply on the same ticket brings it back (GH #563).',
+        'why'      => 'Without it, half a reply gets copied into Notepad every time somebody needs to look something up first, or is lost when the window is closed.',
+        'done'     => 'Somebody has a reply or forward kept as a draft.',
+        'link'     => 'tickets/',
+        'check'    => ['rows', 'ticket_reply_drafts'],
+    ],
 
 ];
