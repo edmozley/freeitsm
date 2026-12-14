@@ -14,10 +14,6 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
-| 3537 | System | Fix | Analysts leaving: the lifecycle map knows the 6.6.0 columns (MCP OAuth codes, tokens and clients; Access review and audit trail), so tests/analyst-lifecycle.php passes again and those rows are handled when an analyst is anonymised or deleted.
-| 3536 | Tickets | Feature | Reply and forward drafts: what an analyst writes is kept while they type and when they close the window, and Reply or Forward on the same ticket brings it back with Discard; one per analyst, ticket and mode, only the author sees it, sending deletes it; Tickets -> Settings -> General -> Drafts (on by default) (GH #563).
-| 3535 | Forms | Feature | Who can request this form: a catalogue form can be limited to groups imported from Microsoft Entra ID or Active Directory as well as to people groups, with a filter for long lists; somebody in any chosen group of either kind may request it, and a group that leaves the import matches nobody (GH #547).
-| 3534 | System | Fix | Cost centres and Accounts import what they previewed: Preview keeps a copy of the file and Import sends that copy, and a file saved again after it was chosen now says "choose it again" by name instead of a bare "The import failed" (GH #557).
 
 
 
@@ -1170,6 +1166,15 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 | 317 | Tasks             | Fix         | **Drag-reorder drop indicator invisible in scrolling board columns.** The purple line that shows where a dragged card will land vanished whenever its column had enough cards to scroll. Cause: `.board-cards` is a `flex-direction:column` container and the `.drop-indicator` is an empty `<div>` &mdash; so its min-content height is 0, and when the column overflowed, flexbox's `flex-shrink` compressed the indicator to 0px (the cards resist because their text gives them a min-content height; the empty indicator does not). Fixed by adding `flex-shrink:0` to `.drop-indicator` (and to `.task-card` for good measure, so cards can never be squished either). `tasks.css` bumped to `?v=6`. |
 
 ## Published
+
+### 6.7.0 - 14 December 2026
+
+| ID   | Module            | Type        | Description |
+|------|-------------------|-------------|-------------|
+| 3537 | System | Fix | Analysts leaving: the lifecycle map knows the 6.6.0 columns (MCP OAuth codes, tokens and clients; Access review and audit trail), so tests/analyst-lifecycle.php passes again and those rows are handled when an analyst is anonymised or deleted.
+| 3536 | Tickets | Feature | Reply and forward drafts: what an analyst writes is kept while they type and when they close the window, and Reply or Forward on the same ticket brings it back with Discard; one per analyst, ticket and mode, only the author sees it, sending deletes it; Tickets -> Settings -> General -> Drafts (on by default) (GH #563).
+| 3535 | Forms | Feature | Who can request this form: a catalogue form can be limited to groups imported from Microsoft Entra ID or Active Directory as well as to people groups, with a filter for long lists; somebody in any chosen group of either kind may request it, and a group that leaves the import matches nobody (GH #547).
+| 3534 | System | Fix | Cost centres and Accounts import what they previewed: Preview keeps a copy of the file and Import sends that copy, and a file saved again after it was chosen now says "choose it again" by name instead of a bare "The import failed" (GH #557).
 
 ### 6.6.2 - 14 December 2026
 
