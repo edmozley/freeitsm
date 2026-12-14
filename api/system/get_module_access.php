@@ -9,6 +9,11 @@ session_start(['read_and_close' => true]);
 require_once '../../config.php';
 require_once '../../includes/admin_api_guard.php'; // System admins only (issue #34)
 require_once '../../includes/functions.php';
+// TRAP: getModuleRegistry() names modules with t('common.modules.<key>.name'), and
+// falls back to ucfirst(<key>) when t() is missing - "War-room", "Lms", "Cmdb" on
+// System -> Modules. Load the translations so the names are the real ones.
+require_once '../../includes/i18n.php';
+I18n::initFromSession();
 
 header('Content-Type: application/json');
 

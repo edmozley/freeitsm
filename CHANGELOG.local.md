@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3530 | System            | Fix         | **System -> Modules showed module names as keys** ("War-room", "Lms", "Cmdb", "Morning-checks") in Availability and the access table: `api/system/get_module_access.php` never loaded translations, so `getModuleRegistry()` fell back to `ucfirst(<key>)`. It now loads them (`I18n::initFromSession()`), with a TRAP comment. Found while taking screenshots for the only-what-you-use deep dive. |
 
 
 
