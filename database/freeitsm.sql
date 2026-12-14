@@ -3532,6 +3532,28 @@ CREATE TABLE IF NOT EXISTS `ticket_reply_templates` (
     CONSTRAINT `fk_reply_tpl_tenant` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- GH #563: a reply or forward an analyst started and has not sent yet - kept so they
+-- can close the window, check something and carry on. One per analyst, ticket and
+-- mode ('reply' | 'forward'); only its author ever reads it. Deleted when it is sent
+-- or discarded. Attachments are not kept (Tickets -> Settings -> "Keep unsent replies
+-- as drafts" switches the whole thing off).
+CREATE TABLE IF NOT EXISTS `ticket_reply_drafts` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `analyst_id`        INT NOT NULL,
+    `ticket_id`         INT NOT NULL,
+    `mode`              VARCHAR(10) NOT NULL,
+    `to_addresses`      VARCHAR(2000) NULL,
+    `cc_addresses`      VARCHAR(2000) NULL,
+    `subject`           VARCHAR(255) NULL,
+    `body`              LONGTEXT NULL,
+    `updated_datetime`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_ticket_reply_drafts` (`analyst_id`, `ticket_id`, `mode`),
+    KEY `idx_ticket_reply_drafts_ticket` (`ticket_id`),
+    CONSTRAINT `fk_reply_drafts_analyst` FOREIGN KEY (`analyst_id`) REFERENCES `analysts` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_reply_drafts_ticket` FOREIGN KEY (`ticket_id`) REFERENCES `tickets` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS `ticket_csat_responses` (
     `id`                 INT NOT NULL AUTO_INCREMENT,
     `ticket_id`          INT NOT NULL,

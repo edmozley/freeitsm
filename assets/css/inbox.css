@@ -1778,7 +1778,7 @@ body.ticket-popout .ticket-toolbar {
     gap: 6px;
     max-width: 100%;
     padding: 4px 10px;
-    border: 1px solid var(--border, #e0e0e0);
+    border: 1px solid var(--info-border, #c7d7fe);
     border-radius: 12px;
     background: var(--surface-2, #f9f9f9);
     color: var(--text, #333);
@@ -2885,7 +2885,7 @@ body .tox-tinymce-aux {
    future settings tab that groups several distinct sub-sections vertically. */
 .settings-group {
     background: var(--surface-2, #fafafa);
-    border: 1px solid var(--border, #e0e0e0);
+    border: 1px solid var(--info-border, #c7d7fe);
     border-radius: 6px;
     padding: 20px;
     margin-bottom: 24px;
@@ -3588,7 +3588,7 @@ body .tox-tinymce-aux {
 
 .search-result-item {
     padding: 12px;
-    border: 1px solid var(--border, #e0e0e0);
+    border: 1px solid var(--info-border, #c7d7fe);
     border-radius: 4px;
     margin-bottom: 8px;
     cursor: pointer;
@@ -4496,6 +4496,31 @@ body .tox-tinymce-aux {
 }
 .composer-collision[hidden] { display: none; }
 
+/* GH #563: the reply draft line - quiet, it is news, not a warning. */
+.reply-draft-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 6px 12px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    font-size: var(--font-size-sm, 12px);
+    background: var(--info-bg, #eef4ff);
+    border: 1px solid var(--info-border, #c7d7fe);
+    color: var(--info-text, #1e3a8a);
+}
+.reply-draft-bar[hidden], .reply-draft-discard[hidden] { display: none; }
+.reply-draft-bar span { flex: 1 1 auto; min-width: 0; }
+.reply-draft-discard {
+    background: none;
+    border: none;
+    padding: 0;
+    font: inherit;
+    color: var(--accent, #2563eb);
+    text-decoration: underline;
+    cursor: pointer;
+}
+
 /* Snoozed ticket banner (#933). Same component as the merge/split banners —
    quiet variant, because nothing is wrong: the ticket is resting on purpose. */
 .merge-banner-snooze {
@@ -4996,7 +5021,7 @@ body .tox-tinymce-aux {
    follows dark mode without a second rule. */
 .ai-summary {
     margin: 0 0 12px;
-    border: 1px solid var(--border, #e0e0e0);
+    border: 1px solid var(--info-border, #c7d7fe);
     border-left: 3px solid var(--accent, #2b88d8);
     border-radius: 0 8px 8px 0;
     background: var(--surface-2, #f7f8fa);
@@ -5073,7 +5098,7 @@ body .tox-tinymce-aux {
     display: flex;
     flex-direction: column;
     background: var(--surface, #fff);
-    border: 1px solid var(--border, #e0e0e0);
+    border: 1px solid var(--info-border, #c7d7fe);
     border-radius: 10px;
     box-shadow: 0 18px 48px rgba(0, 0, 0, .28);
     overflow: hidden;

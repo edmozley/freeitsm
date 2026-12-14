@@ -265,6 +265,7 @@ return [
             'grant'        => 'Manage general ticket settings',
             'setting_keys' => ['reopen_on_customer_reply', 'snooze_wake_hour', 'ticket_workspace_mode',
                                 'ticket_location_from_requester', // GH #311: a new ticket takes its requester's location
+                                'ticket_reply_drafts',   // GH #563: keep unsent replies as drafts
                                 'ticket_watch_events',   // GH #277: what watchers are told about
                                 'ticket_watch_inactive', // ...and what happens to a deactivated analyst's watches
                                 'ticket_participant_events', // GH #432: which automatic emails copy a ticket's participants

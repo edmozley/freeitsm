@@ -213,6 +213,18 @@ try {
         ticketArticlesRecord($conn, (int)$ticketId, ticketArticleIdsInHtml((string)$body), 'reply', (int)$_SESSION['analyst_id']);
     }
 
+    // GH #563: the reply has gone, so its draft goes too. After the send, never before:
+    // a send that fails keeps the draft. A failure here must not report the sent
+    // email as failed, so it is logged and the answer stays success.
+    if ($ticketId && ($type === 'reply' || $type === 'forward')) {
+        try {
+            require_once __DIR__ . '/../../includes/ticket_reply_drafts.php';
+            ticketReplyDraftDelete($conn, (int)$_SESSION['analyst_id'], (int)$ticketId, $type);
+        } catch (Throwable $e) {
+            error_log('send_email: could not delete the reply draft: ' . $e->getMessage());
+        }
+    }
+
     echo json_encode([
         'success' => true,
         'message' => 'Email sent successfully'

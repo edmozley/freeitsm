@@ -216,6 +216,8 @@ return [
     ['ticket_email_template_rules', 'idx_match', 'key', '(`match_type`,`match_value`)'],
     ['ticket_reply_templates', 'idx_reply_tpl_analyst', 'key', '(`analyst_id`)'],
     ['ticket_reply_templates', 'idx_reply_tpl_tenant', 'key', '(`tenant_id`)'],
+    ['ticket_reply_drafts', 'uq_ticket_reply_drafts', 'unique', '(`analyst_id`,`ticket_id`,`mode`)'],
+    ['ticket_reply_drafts', 'idx_ticket_reply_drafts_ticket', 'key', '(`ticket_id`)'],
     ['ticket_csat_responses', 'uq_ticket_csat_token', 'unique', '(`token`)'],
     ['ticket_csat_responses', 'ix_ticket_csat_ticket_id', 'key', '(`ticket_id`)'],
     ['ticket_csat_responses', 'ix_ticket_csat_responded', 'key', '(`responded_datetime`)'],

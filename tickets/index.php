@@ -64,7 +64,7 @@ $translationNamespaces = ['common', 'tickets'];
     <title><?php echo htmlspecialchars(pageTitle('tickets', t('tickets.nav.inbox'))); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=31">
     <link rel="stylesheet" href="../checklists/ticket_checklist.css?v=4">
-    <link rel="stylesheet" href="../assets/css/inbox.css?v=107">
+    <link rel="stylesheet" href="../assets/css/inbox.css?v=108">
     <link rel="stylesheet" href="../assets/css/address-suggest.css?v=1">   <!-- GH #307 -->
     <link rel="stylesheet" href="../assets/css/save-to-files.css?v=1">
     <link rel="stylesheet" href="../assets/css/files-picker.css?v=1">
@@ -107,6 +107,13 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     try { $ticketReplyTo = ticketReplyTo(connectToDatabase())->value; } catch (Exception $e) {}
     ?>
     <script>window.TICKET_REPLY_TO = <?php echo json_encode($ticketReplyTo); ?>;</script>
+    <?php
+    /* GH #563: keep unsent replies as drafts (Tickets -> Settings, on when never saved). */
+    require_once __DIR__ . '/../includes/ticket_reply_drafts.php';
+    $ticketReplyDrafts = true;
+    try { $ticketReplyDrafts = ticketReplyDraftsOn(connectToDatabase()); } catch (Exception $e) {}
+    ?>
+    <script>window.TICKET_REPLY_DRAFTS = <?php echo $ticketReplyDrafts ? 'true' : 'false'; ?>;</script>
     <script>window.TICKET_WORKSPACE = <?php echo json_encode($workspaceConfig); ?>;</script>
     <script src="../assets/js/i18n.js?v=4"></script>
     <link rel="stylesheet" href="../assets/css/record-preview.css?v=1">
@@ -320,6 +327,12 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
                          you and gets out of the way. Filled live by the presence
                          poll, so it can appear (or clear) while you are drafting. */ ?>
                 <div class="composer-collision" id="composerCollisionWarning" hidden></div>
+                <?php /* GH #563: the draft line - "Your draft from 14:32 is back" with Discard,
+                         or "Saved as a draft at 14:33" while typing. See inbox.js, Reply drafts. */ ?>
+                <div class="reply-draft-bar" id="replyDraftBar" hidden>
+                    <span id="replyDraftText"></span>
+                    <button type="button" class="reply-draft-discard" id="replyDraftDiscard" onclick="discardReplyDraft()" hidden><?php echo htmlspecialchars(t('tickets.reply_modal.draft_discard')); ?></button>
+                </div>
                 <?php /* Laid out to give the message the room (Ed, 2.10.0): To / Cc with
                          their labels BESIDE the boxes, no "Message" label, and the editor
                          straight underneath. Templates and Signature live in the footer,
@@ -1251,7 +1264,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     } ?>
     <script>window.TICKET_LINK_STATUS = <?php echo json_encode($__linkStatus, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;</script>
     <script src="../assets/js/history-timeline.js?v=1"></script>   <!-- GH #430 -->
-    <script src="../assets/js/inbox.js?v=235"></script>
+    <script src="../assets/js/inbox.js?v=236"></script>
     <script src="../assets/js/ticket-folders-pane.js?v=2"></script>   <!-- discussion #292 -->
     <script src="../assets/js/ticket-watchers.js?v=2"></script>
     <script src="../assets/js/ticket-participants.js?v=5"></script>

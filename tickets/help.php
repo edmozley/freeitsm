@@ -1224,6 +1224,17 @@ try {
                         analyst's name, or their name and the ticket's team: <em>Jane (Service Desk): Thanks, we are on it.</em>
                         A pre-approved template is always sent as approved, with no name.
                     </p>
+                    <?php /* GH #563 */ ?>
+                    <p id="reply-drafts">
+                        <strong>Drafts.</strong> What you write in <strong>Reply</strong> or <strong>Forward</strong> is kept as a
+                        draft while you type (<em>Saved as a draft at 14:32</em>) and when you close the window, so you can go and
+                        read something else and carry on: press Reply (or Forward) on the same ticket and it is back, with
+                        <strong>Discard</strong> beside it if you would rather start again. A reply and a forward on one ticket are
+                        separate drafts. Only you can see yours; sending it or discarding it deletes it. Attachments are not kept
+                        with a draft - add them again before sending. A reply you opened and never typed in leaves no draft.
+                        Switched on or off for everyone under <strong>Tickets &rarr; Settings &rarr; General &rarr; Drafts</strong>
+                        (on unless changed).
+                    </p>
                     <p class="help-note">
                         Testing on a laptop? Providers can only reach a public address, so run a tunnel
                         (e.g. <code>ngrok http 80</code>) and use the HTTPS URL it gives you as the webhook host. See the

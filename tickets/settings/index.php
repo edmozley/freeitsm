@@ -2099,6 +2099,16 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     <small style="color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.general.reopen_help')); ?></small>
                 </div>
 
+                <?php /* GH #563: keep unsent replies and forwards as drafts. On when never saved -
+                         the requester's choice; see includes/ticket_reply_drafts.php. */ ?>
+                <div class="form-group">
+                    <label><?php echo htmlspecialchars(t('tickets.settings.general.drafts_label')); ?></label>
+                    <label style="display:block;margin-top:6px;font-weight:400;">
+                        <input type="checkbox" id="ticketReplyDrafts"> <?php echo htmlspecialchars(t('tickets.settings.general.drafts_toggle')); ?>
+                    </label>
+                    <small style="color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.general.drafts_help')); ?></small>
+                </div>
+
                 <?php /* GH #311: a new ticket takes its requester's location. On when never
                          saved (Ed, 15 Nov 2026) - see ticketLocationFromRequesterOn(). */ ?>
                 <div class="form-group">
@@ -7768,6 +7778,10 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     const reopen = data.settings.reopen_on_customer_reply;
                     document.getElementById('reopenOnCustomerReply').checked =
                         (reopen === null || reopen === undefined || reopen === '') ? true : (reopen === '1');
+                    // GH #563: absent (never saved) means ON, as ticketReplyDraftsOn() reads it.
+                    const drafts = data.settings.ticket_reply_drafts;
+                    document.getElementById('ticketReplyDrafts').checked =
+                        (drafts === null || drafts === undefined || drafts === '') ? true : (drafts === '1');
                     // GH #311: absent (never saved) means ON, as the server reads it.
                     const locFrom = data.settings.ticket_location_from_requester;
                     document.getElementById('locationFromRequester').checked =
@@ -8173,6 +8187,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 ticket_reply_to: document.getElementById('ticketReplyTo').value,
                 ticket_thread_replies: document.getElementById('ticketThreadReplies').value,
                 reopen_on_customer_reply: document.getElementById('reopenOnCustomerReply').checked ? '1' : '0',
+                ticket_reply_drafts: document.getElementById('ticketReplyDrafts').checked ? '1' : '0',   // GH #563
                 ticket_location_from_requester: document.getElementById('locationFromRequester').checked ? '1' : '0',
                 snooze_wake_hour: document.getElementById('snoozeWakeHour').value,
                 ticket_collapse_enabled:       document.getElementById('collapseEnabled').checked ? '1' : '0',

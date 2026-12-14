@@ -2096,6 +2096,20 @@ return [
         'updated_datetime'  => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
     ],
 
+    // GH #563: a reply or forward started and not yet sent. One per analyst + ticket + mode;
+    // only its author reads it. See includes/ticket_reply_drafts.php.
+    'ticket_reply_drafts' => [
+        'id'                => 'INT NOT NULL AUTO_INCREMENT',
+        'analyst_id'        => 'INT NOT NULL',
+        'ticket_id'         => 'INT NOT NULL',
+        'mode'              => 'VARCHAR(10) NOT NULL',
+        'to_addresses'      => 'VARCHAR(2000) NULL',
+        'cc_addresses'      => 'VARCHAR(2000) NULL',
+        'subject'           => 'VARCHAR(255) NULL',
+        'body'              => 'LONGTEXT NULL',
+        'updated_datetime'  => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+
     'ticket_csat_responses' => [
         'id'                 => 'INT NOT NULL AUTO_INCREMENT',
         'ticket_id'          => 'INT NOT NULL',

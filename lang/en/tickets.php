@@ -911,6 +911,16 @@ return [
         'undo'           => 'Undo',
         'cleanup'        => 'Cleanup',
         'send'           => 'Send',
+        // GH #563: reply and forward drafts. {time} is a local time such as 14:32.
+        'draft_restored' => 'Your draft from {time} is back.',
+        'draft_restored_day' => 'Your draft from {date} at {time} is back.',
+        'draft_saved'    => 'Saved as a draft at {time}.',
+        'draft_kept'     => 'Draft kept - press Reply on this ticket to carry on.',
+        'draft_kept_forward' => 'Draft kept - press Forward on this ticket to carry on.',
+        'draft_discard'  => 'Discard',
+        'draft_discarded'=> 'Draft discarded.',
+        'draft_too_big'  => 'This reply is too large to keep as a draft - send it, or take the pictures out.',
+        'draft_no_files' => 'Attachments are not kept with a draft.',
 
         // Canned responses picker
         'templates'                => 'Templates',
@@ -2561,6 +2571,10 @@ return [
             'system_name_help'    => 'Shown at the start of every page title - the name in the browser tab and in bookmarks. Blank means "Service Desk".',
             'reopen_label'        => 'Reopening',
             'reopen_toggle'       => 'Reopen a closed ticket when the requester replies',
+            // GH #563
+            'drafts_label'        => 'Drafts',
+            'drafts_toggle'       => 'Keep unsent replies and forwards as drafts',
+            'drafts_help'         => 'What an analyst writes in Reply or Forward is kept while they type, so they can close the window, check something and carry on: Reply or Forward on the same ticket brings it back. Only they can see it, and it is deleted when it is sent or discarded. Attachments are not kept.',
             'snooze_hour_label'   => 'Start of the working day',
             'snooze_hour_help'    => 'The time a ticket snoozed until "Tomorrow" or "Next week" comes back. Read in each analyst\'s own timezone, so a desk spread across zones each gets their own morning.',
             'collapse_heading' => 'Long messages',

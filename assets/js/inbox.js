@@ -1014,6 +1014,10 @@ function initTinyMCE() {
         /** Keeps a reference to the TinyMCE editor in emailEditor once it is created. */
         setup: function(editor) {
             emailEditor = editor;
+            // GH #563: typing, pasting or a toolbar command (a template inserted is
+            // one) makes the reply worth keeping. setContent() fires none of these, so
+            // opening the window, the signature and a restored draft do not count.
+            editor.on('input paste ExecCommand', markReplyDraftDirty);
         }
     });
 }
@@ -8473,6 +8477,7 @@ function openReplyModal(fromEmail) {
         emailEditor.setContent('<p><br></p>');
     }
 
+    replyDraftBegin('reply');   // GH #563 - before the signature, so a restored draft keeps its own
     applyDefaultSignature();
     setReplyCleanupVisibility('reply');
     syncReplyFromFiles();   // GH #397
@@ -8480,6 +8485,7 @@ function openReplyModal(fromEmail) {
     // Tell colleagues we're writing, and show their warning if they already are.
     setPresenceComposing(true);
     renderComposerCollisionWarning();
+    restoreReplyDraft();       // GH #563
 }
 
 /**
@@ -8536,16 +8542,203 @@ function openForwardModal(fromEmail) {
         emailEditor.setContent('<p><br></p>');
     }
 
+    replyDraftBegin('forward');   // GH #563
     applyDefaultSignature();
     setReplyCleanupVisibility('forward');
     syncReplyFromFiles();   // GH #397
     document.getElementById('emailModal').classList.add('active');
     setPresenceComposing(true);
     renderComposerCollisionWarning();
+    restoreReplyDraft();          // GH #563
 }
+
+// ===========================================================================
+// Reply drafts (GH #563)
+// ===========================================================================
+//
+// What an analyst writes in Reply or Forward is kept as a draft while they type
+// (two seconds after they stop) and when they close the window, so they can go
+// and check something and carry on. Reply / Forward on the same ticket brings it
+// back. One draft per analyst, ticket and mode; only its author reads it; sending
+// deletes it (server side, send_email.php). Attachments are not kept.
+// Server: api/tickets/reply_draft.php, includes/ticket_reply_drafts.php.
+//
+// TRAP: only USER actions mark the reply dirty (input, paste, a toolbar command -
+// see the editor setup). setContent() does not, so opening the window, the
+// signature and a restored draft never save a draft by themselves. And a reply
+// with no words of its own (only the signature) is never kept - closing an
+// untouched reply must not leave a "draft" behind.
+
+const replyDraft = {
+    ticketId: null, mode: null, dirty: false, saved: false, restored: false,
+    sending: false, sent: false, timer: null, orig: null, seq: 0,
+};
+
+/** Is the install keeping drafts (Tickets -> Settings), and is this a reply or forward on a ticket? */
+function replyDraftsActive() {
+    return window.TICKET_REPLY_DRAFTS !== false
+        && replyDraft.ticketId
+        && (replyDraft.mode === 'reply' || replyDraft.mode === 'forward');
+}
+
+/** The reply window was just filled for a reply or forward: start a fresh draft state. */
+function replyDraftBegin(mode) {
+    clearTimeout(replyDraft.timer);
+    Object.assign(replyDraft, {
+        ticketId: currentEmail ? currentEmail.ticket_id : null, mode: mode,
+        dirty: false, saved: false, restored: false, sending: false, sent: false, timer: null,
+        orig: {
+            to: document.getElementById('emailTo').value,
+            cc: document.getElementById('emailCc').value,
+            subject: document.getElementById('emailSubject').value,
+        },
+        seq: replyDraft.seq + 1,
+    });
+    showReplyDraftBar('', false);
+}
+
+/** Shows (or, with no text, hides) the draft line in the reply window. */
+function showReplyDraftBar(text, withDiscard) {
+    const bar = document.getElementById('replyDraftBar');
+    if (!bar) return;
+    document.getElementById('replyDraftText').textContent = text;
+    document.getElementById('replyDraftDiscard').hidden = !withDiscard;
+    bar.hidden = !text;
+}
+
+/** A UTC 'Y-m-d H:i:s' as the analyst's own time - "14:32", or the day too when it was not today. */
+function replyDraftWhen(utc, key) {
+    const d = parseUTCDate(utc);
+    const sameDay = ymdInZone(d) === ymdInZone(new Date());
+    return sameDay
+        ? t('tickets.reply_modal.' + key, { time: fmtTime(d) })
+        : t('tickets.reply_modal.' + key + '_day', { date: fmtDayMonth(d), time: fmtTime(d) });
+}
+
+/** Brings back this analyst's draft for the ticket and mode, if there is one. */
+async function restoreReplyDraft() {
+    if (!replyDraftsActive()) return;
+    const seq = replyDraft.seq, tid = replyDraft.ticketId, mode = replyDraft.mode;
+    let d = null;
+    try {
+        const r = await fetch(API_BASE + 'reply_draft.php?ticket_id=' + encodeURIComponent(tid) + '&mode=' + mode, { credentials: 'same-origin' });
+        d = await r.json();
+    } catch (e) { return; }   // no draft shown is the safe failure - the reply still works
+    // The window may have closed, moved on, or been typed in while this was loading.
+    if (seq !== replyDraft.seq || replyDraft.dirty || !d || !d.success || !d.draft) return;
+    if (!document.getElementById('emailModal').classList.contains('active')) return;
+    document.getElementById('emailTo').value = d.draft.to;
+    document.getElementById('emailCc').value = d.draft.cc;
+    if (d.draft.subject) document.getElementById('emailSubject').value = d.draft.subject;
+    if (emailEditor) emailEditor.setContent(d.draft.body || '<p><br></p>');
+    replyDraft.restored = true;
+    replyDraft.saved = true;
+    showReplyDraftBar(replyDraftWhen(d.draft.updated, 'draft_restored') + ' ' + t('tickets.reply_modal.draft_no_files'), true);
+}
+
+/** Something was typed: keep it two seconds after the analyst stops. */
+function markReplyDraftDirty() {
+    if (!replyDraftsActive() || replyDraft.sending || replyDraft.sent) return;
+    if (!document.getElementById('emailModal').classList.contains('active')) return;
+    replyDraft.dirty = true;
+    clearTimeout(replyDraft.timer);
+    replyDraft.timer = setTimeout(() => saveReplyDraft(false), 2000);
+}
+
+/** True when the reply holds words of the analyst's own - not only the signature. */
+function replyDraftHasWords() {
+    if (!emailEditor) return false;
+    const body = emailEditor.getBody().cloneNode(true);
+    body.querySelectorAll('[data-signature], [data-reply-marker]').forEach(n => n.remove());
+    return body.textContent.replace(/\s|\u00a0/g, '') !== '' || !!body.querySelector('img, table');
+}
+
+/**
+ * Keeps the reply as a draft. Reads everything at once, synchronously, so it can be
+ * called as the window closes and the editor is cleared straight after.
+ *
+ * @param {boolean} closing  the window is closing - send with keepalive, say so in a toast
+ */
+function saveReplyDraft(closing) {
+    clearTimeout(replyDraft.timer);
+    if (!replyDraftsActive() || !replyDraft.dirty || replyDraft.sending || replyDraft.sent) return;
+    replyDraft.dirty = false;
+    const tid = replyDraft.ticketId, mode = replyDraft.mode;
+    if (!replyDraftHasWords()) {
+        // Everything was deleted: a draft kept earlier goes too.
+        if (replyDraft.saved) {
+            replyDraft.saved = false;
+            fetch(API_BASE + 'reply_draft.php', { method: 'POST', credentials: 'same-origin', keepalive: closing,
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ ticket_id: tid, mode: mode, discard: true }) }).catch(() => {});
+        }
+        return;
+    }
+    const payload = {
+        ticket_id: tid, mode: mode,
+        to: document.getElementById('emailTo').value,
+        cc: document.getElementById('emailCc').value,
+        subject: document.getElementById('emailSubject').value,
+        body: emailEditor.getContent(),
+    };
+    // keepalive bodies are capped at 64 KB by the browser - a bigger draft on close goes as a normal request.
+    const keep = closing && JSON.stringify(payload).length < 60000;
+    const seq = replyDraft.seq;
+    replyDraft.saved = true;
+    fetch(API_BASE + 'reply_draft.php', { method: 'POST', credentials: 'same-origin', keepalive: keep,
+        headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })
+        .then(r => r.json())
+        .then(d => {
+            if (!d || !d.success) {
+                if (d && d.code === 'too_big') showToast(t('tickets.reply_modal.draft_too_big'), 'warning');
+                return;
+            }
+            if (!closing && seq === replyDraft.seq) showReplyDraftBar(replyDraftWhen(d.saved_at, 'draft_saved'), true);
+        })
+        .catch(() => {});
+    if (closing) showToast(t(mode === 'forward' ? 'tickets.reply_modal.draft_kept_forward' : 'tickets.reply_modal.draft_kept'), 'info');
+}
+
+/** The window is closing: keep what was written (unless it was just sent). */
+function replyDraftEnd() {
+    if (replyDraftsActive() && replyDraft.dirty) saveReplyDraft(true);
+    else if (replyDraftsActive() && replyDraft.saved && !replyDraft.sent) {
+        showToast(t(replyDraft.mode === 'forward' ? 'tickets.reply_modal.draft_kept_forward' : 'tickets.reply_modal.draft_kept'), 'info');
+    }
+    clearTimeout(replyDraft.timer);
+    replyDraft.seq++;            // anything still loading for this window is ignored
+    replyDraft.ticketId = null;
+    showReplyDraftBar('', false);
+}
+
+/** Discard: forget the draft and start the reply again as it would have opened. */
+function discardReplyDraft() {
+    if (!replyDraft.ticketId) return;
+    fetch(API_BASE + 'reply_draft.php', { method: 'POST', credentials: 'same-origin',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ ticket_id: replyDraft.ticketId, mode: replyDraft.mode, discard: true }) }).catch(() => {});
+    clearTimeout(replyDraft.timer);
+    Object.assign(replyDraft, { dirty: false, saved: false, restored: false });
+    if (replyDraft.orig) {
+        document.getElementById('emailTo').value = replyDraft.orig.to;
+        document.getElementById('emailCc').value = replyDraft.orig.cc;
+        document.getElementById('emailSubject').value = replyDraft.orig.subject;
+    }
+    if (emailEditor) emailEditor.setContent('<p><br></p>');
+    applyDefaultSignature();
+    showReplyDraftBar('', false);
+    showToast(t('tickets.reply_modal.draft_discarded'), 'info');
+}
+
+// The address and subject boxes count as typing too.
+['emailTo', 'emailCc', 'emailSubject'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.addEventListener('input', markReplyDraftDirty);
+});
 
 // Close email modal
 function closeEmailModal() {
+    replyDraftEnd();   // GH #563: keep what was written - BEFORE the editor is cleared below
     document.getElementById('emailModal').classList.remove('active');
     if (typeof replyCcNote === 'function') replyCcNote('');
     setPresenceComposing(false);   // we've stopped writing (#934)
@@ -9682,6 +9875,10 @@ async function sendEmailNow() {
         return;
     }
 
+    // GH #563: no autosave while sending - the server deletes the draft once it has gone.
+    replyDraft.sending = true;
+    clearTimeout(replyDraft.timer);
+
     // Get send button and show loading state
     const sendBtn = document.querySelector('#emailModal .btn-primary');
     const originalText = sendBtn.textContent;
@@ -9720,6 +9917,7 @@ async function sendEmailNow() {
 
         if (data.success) {
             showToast('Email sent successfully!', 'success');
+            replyDraft.sent = true;   // GH #563: gone, so closing must not keep it again
             closeEmailModal();
             // Refresh the current view to show the sent email
             if (currentEmail) {
@@ -9735,6 +9933,8 @@ async function sendEmailNow() {
         // Restore button state
         sendBtn.disabled = false;
         sendBtn.textContent = originalText;
+        // GH #563: a send that failed leaves the reply open - keep saving it.
+        replyDraft.sending = false;
     }
 }
 
@@ -14112,6 +14312,9 @@ function applyDefaultSignature() {
         // Never overwrite something already typed — the analyst may have been
         // quicker than the fetch.
         if (emailEditor.getBody().querySelector('[data-signature]')) return;
+        // GH #563: a restored draft is the analyst's own text - if they took the
+        // signature out of it, it stays out.
+        if (replyDraft.restored) return;
         let def = null;
         for (let i = 0; i < sigs.length; i++) {
             if (Number(sigs[i].is_default) === 1) { def = sigs[i]; break; }
