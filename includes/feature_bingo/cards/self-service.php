@@ -376,7 +376,7 @@ return [
         'tier'     => 'extra',
         'category' => 'security',
         'title'    => 'Catalogue forms for chosen groups',
-        'what'     => 'Restricts a catalogue form to one or more people groups. Everyone else does not see it in their catalogue at all.',
+        'what'     => 'Restricts a catalogue form to one or more people groups, or groups imported from Entra ID or Active Directory (GH #547). Everyone else does not see it in their catalogue at all.',
         'why'      => 'A manager-only request, such as a new starter or a leaver, stays off everyone else\'s menu, and the catalogue stays short for the people it is not for.',
         'done'     => 'At least one form is restricted to a group of people.',
         'link'     => 'forms/',
