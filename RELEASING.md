@@ -296,6 +296,18 @@ Then **read the published page**, not just the command's output. GitHub keeps th
 downloadable forever. A wrong body can be corrected with `gh release edit --notes-file`;
 the tag cannot.
 
+**6a. A release that fixes a reported vulnerability** (added 14 Dec 2026, after 6.6.1): once the
+release is published -
+
+- publish its GitHub advisory, with affected versions `<= X.Y.(Z-1)` and fixed `X.Y.Z`, and
+  the reporter credited;
+- give it a **plain-English title that ends with the versions** - "Contract terms readable
+  across companies - up to 6.6.0, fixed in 6.6.1". GitHub's advisory list shows only the
+  title, so a title in security jargon tells a visitor nothing about whether they are
+  affected;
+- add a row to the **Am I affected?** table at the top of `SECURITY.md`, and change its
+  first line to the new release.
+
 **7. Update the website** in the same sitting, so the tag, the GitHub notes and
 freeitsm.co.uk cannot disagree - per section 2. The release page is built from the same
 `releases/X.Y.Z.md`; `updates.php` keeps its own detailed feed separately.

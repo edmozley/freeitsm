@@ -5,6 +5,25 @@ details, screen recordings, mailbox credentials and, on multi-company installs,
 several clients' data side by side. Security reports are genuinely welcome and will
 be treated as a priority.
 
+## Am I affected?
+
+**If you run 6.6.1 or later, none of the published advisories below affect you.**
+Your version is shown on the System page, and in `includes/version.php`.
+
+| Problem | Affected versions | Fixed in | Severity | Reported by | Advisory |
+|---|---|---|---|---|---|
+| Password-reset links, email links, SCORM uploads and webhooks (4 issues) | up to 6.6.0 | [6.6.1](https://github.com/edmozley/freeitsm/releases/tag/v6.6.1) | High | @BWS-Support | [GHSA-wvg2-6j79-h353](https://github.com/edmozley/freeitsm/security/advisories/GHSA-wvg2-6j79-h353) |
+| Contract terms readable across companies | up to 6.6.0 | [6.6.1](https://github.com/edmozley/freeitsm/releases/tag/v6.6.1) | Moderate | @arpitjain099 | [GHSA-c533-738p-wrgj](https://github.com/edmozley/freeitsm/security/advisories/GHSA-c533-738p-wrgj) |
+| Asset custom fields readable and editable across companies | up to 5.9.0 | [5.9.1](https://github.com/edmozley/freeitsm/releases/tag/v5.9.1) | Moderate | @M4ru-0x03 | [GHSA-33pg-6935-h22c](https://github.com/edmozley/freeitsm/security/advisories/GHSA-33pg-6935-h22c) |
+| Tickets of other departments could be taken over and read | 5.1.0 to 5.9.0 | [5.9.1](https://github.com/edmozley/freeitsm/releases/tag/v5.9.1) | High | @M4ru-0x03 | [GHSA-p5pp-7cqw-rcmc](https://github.com/edmozley/freeitsm/security/advisories/GHSA-p5pp-7cqw-rcmc) |
+| Directory sync could attach a person's record to the wrong person | up to 4.8.0 | [4.9.0](https://github.com/edmozley/freeitsm/releases/tag/v4.9.0) | Moderate | @vsc55 | [GHSA-gwgh-rphf-wjcq](https://github.com/edmozley/freeitsm/security/advisories/GHSA-gwgh-rphf-wjcq) |
+| A crafted link could run script in the Tickets attachment viewer | 1.0.0 to 2.10.1 | [2.10.2](https://github.com/edmozley/freeitsm/releases/tag/v2.10.2) | Moderate | @KHr00t | [GHSA-77cq-6f86-qp6p](https://github.com/edmozley/freeitsm/security/advisories/GHSA-77cq-6f86-qp6p) |
+
+Some fixes were found by the project itself rather than reported, and have no
+advisory; those are described in the **Security** section of the release notes of the
+version that fixed them (for example [6.6.0](https://github.com/edmozley/freeitsm/releases/tag/v6.6.0)).
+Only the latest release is supported, so the answer to every row is the same: upgrade.
+
 ## Reporting a vulnerability
 
 **Please do not open a public issue or a Discussion for a security problem.** Those
