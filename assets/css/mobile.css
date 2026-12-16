@@ -6068,7 +6068,6 @@
     .rfp-sidebar .sidebar-section:has(.sidebar-add-btn)          { order: 2; flex: 1 1 140px; }
     .contracts-sidebar .sidebar-section:has(.sidebar-stat),
     .rfp-sidebar .sidebar-section:has(.sidebar-stat)             { order: 3; flex: 1 1 100%; }
-    .contracts-sidebar .sidebar-section:has(.sidebar-links),
     .rfp-sidebar .sidebar-section:has(.sidebar-links)            { order: 4; flex: 1 1 100%; }
 
     /* "Overview" and "Quick links" label sections that are about to become two
@@ -6222,27 +6221,13 @@
     }
     .contracts-sidebar #overviewBreakdown h4:first-child { margin-top: 0; }
 
-    /* ---- the quick links: gone, except the one that is not a duplicate ----
-       Ed, on the first polish pass: "we have a hamburger menu (great) but we
-       then have a row of links e.g. suppliers, contacts, rfp builder — we
-       don't need these as they are on the hamburger menu." Correct, and the
-       hrefs prove it: `suppliers/`, `contacts/`, `rfp-builder/`, `settings/`
-       are the same four destinations the views drawer already lists.
-
-       ⚠️ NOT a blanket `display: none` on `.sidebar-links`, though. The RFP
-       Builder's row holds two links, and only ONE is a duplicate:
-         `../`         → Contracts, which IS in the drawer
-         `help.php`    → the RFP Builder's OWN guide, which is NOT — the
-                         drawer's Help button goes to `contracts/help.php`,
-                         a different document.
-       So the contracts row goes entirely and the RFP row loses exactly the
-       duplicate, keeping the only route to its guide. Keyed on the href
-       because that is the actual test being applied — "is this already in the
-       drawer" — rather than on a position that would go stale. */
-    .contracts-sidebar .sidebar-section:has(.sidebar-links),
-    .rfp-sidebar .sidebar-link[href="../"] { display: none; }
-
-    .contracts-sidebar .sidebar-links,
+    /* ---- the RFP Builder's guide link ----
+       The quick links that only repeated the header (Suppliers, Contacts, RFP
+       Builder, Settings, back to Contracts) are gone from the pages themselves,
+       on every screen - Ed, on the first polish pass: "we don't need these as
+       they are on the hamburger menu". What is left is the RFP Builder's link
+       to its OWN guide: the header's Help goes to contracts/help.php, a
+       different document, so this is the only route to it. */
     .rfp-sidebar .sidebar-links {
         flex-direction: row;
         flex-wrap: nowrap;
@@ -6252,9 +6237,7 @@
         gap: 6px;
         scrollbar-width: none;
     }
-    .contracts-sidebar .sidebar-links::-webkit-scrollbar,
     .rfp-sidebar .sidebar-links::-webkit-scrollbar { display: none; }
-    .contracts-sidebar .sidebar-link,
     .rfp-sidebar .sidebar-link {
         flex: 0 0 auto;
         white-space: nowrap;
