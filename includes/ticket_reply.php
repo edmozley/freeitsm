@@ -74,13 +74,14 @@ function reopenTicketForCustomerReply(PDO $conn, int $ticketId): bool {
 
         // Is it finished? Join through so an unknown/NULL status never counts.
         $stmt = $conn->prepare(
-            "SELECT ts.is_closed
+            "SELECT ts.is_closed, t.status_id
              FROM tickets t
              JOIN ticket_statuses ts ON ts.id = t.status_id
              WHERE t.id = ?"
         );
         $stmt->execute([$ticketId]);
-        $isClosed = $stmt->fetchColumn();
+        $row = $stmt->fetch(PDO::FETCH_ASSOC);
+        $isClosed = $row ? $row['is_closed'] : false;
         if ($isClosed === false || (int)$isClosed !== 1) return false;
 
         // Prefer the install's DEFAULT open status, then whatever comes first.
@@ -105,6 +106,9 @@ function reopenTicketForCustomerReply(PDO $conn, int $ticketId): bool {
         $since = ticketStatusSinceReady($conn) ? ', status_changed_datetime = UTC_TIMESTAMP()' : '';   // GH #504
         $conn->prepare("UPDATE tickets SET status_id = ?, closed_datetime = NULL, updated_datetime = UTC_TIMESTAMP(){$since} WHERE id = ?")
              ->execute([(int)$openId, $ticketId]);
+        // GH #562: the status it reopens into may snooze - the same rule as any status change.
+        require_once __DIR__ . '/ticket_status_snooze.php';
+        ticketStatusSnoozeAfterChange($conn, $ticketId, (int)$row['status_id'], (int)$openId, 0);
         return true;
     } catch (Exception $e) {
         error_log('reopenTicketForCustomerReply failed for ticket ' . $ticketId . ': ' . $e->getMessage());

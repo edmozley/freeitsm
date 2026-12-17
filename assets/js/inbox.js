@@ -5157,6 +5157,9 @@ function renderChannelComposer(ticketId) {
                 <button class="action-btn" onclick="aiSummariseChannel(${ticketId})" title="${escapeHtml(Tc('summarise_title'))}">
                     <span class="action-btn-icon">📝</span><span>${escapeHtml(Tc('summarise'))}</span>
                 </button>
+                ${window.SEND_AND_WAIT ? `<button class="action-btn" id="channelSendWaitBtn" onclick="sendChannelMessage(${ticketId}, true)">
+                    <span class="action-btn-icon">⏳</span><span>${escapeHtml(t('tickets.reply_modal.send_and_set', { status: window.SEND_AND_WAIT.name }))}</span>
+                </button>` : ''}
                 <button class="action-btn action-btn-primary" id="channelSendBtn" onclick="sendChannelMessage(${ticketId})">
                     <span class="action-btn-icon">📤</span><span>${escapeHtml(Tc('send'))}</span>
                 </button>
@@ -5285,14 +5288,14 @@ async function sendChannelTemplate(ticketId) {
 }
 
 // Send the analyst's reply out over the ticket's channel.
-async function sendChannelMessage(ticketId) {
-    return trackTicketWrite(() => sendChannelMessageNow(ticketId));
+async function sendChannelMessage(ticketId, andWait = false) {
+    return trackTicketWrite(() => sendChannelMessageNow(ticketId, andWait === true));
 }
 
 /** Send the analyst's reply out over the ticket's channel. The body of sendChannelMessage(), counted as one write by trackTicketWrite(). */
-async function sendChannelMessageNow(ticketId) {
+async function sendChannelMessageNow(ticketId, andWait = false) {
     const ta = document.getElementById('channelComposerText');
-    const btn = document.getElementById('channelSendBtn');
+    const btn = document.getElementById(andWait ? 'channelSendWaitBtn' : 'channelSendBtn');
     if (!ta) return;
     const body = ta.value.trim();
     if (!body) { showToast(Tc('type_message_first'), 'error'); return; }
@@ -5304,13 +5307,17 @@ async function sendChannelMessageNow(ticketId) {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             credentials: 'same-origin',
-            body: JSON.stringify({ ticket_id: ticketId, body })
+            body: JSON.stringify({ ticket_id: ticketId, body, send_and_wait: andWait ? 1 : 0 })   // GH #560
         });
         const data = await res.json();
         if (data.success) {
             ta.value = '';
             showToast(Tc('message_sent'), 'success');
             loadCorrespondenceThread(ticketId);
+            // GH #560: the status (or owner) may have changed - refresh the ticket.
+            if (data.after && (data.after.status_set || data.after.owner_set) && typeof selectEmail === 'function' && selectedEmailId) {
+                selectEmail(selectedEmailId, {refresh: true});
+            }
         } else {
             showToast(Tc('could_not_send', { error: data.error || Tc('unknown_error') }), 'error');
         }
@@ -8481,6 +8488,7 @@ function openReplyModal(fromEmail) {
     applyDefaultSignature();
     setReplyCleanupVisibility('reply');
     syncReplyFromFiles();   // GH #397
+    syncSendAndWaitButton();   // GH #560
     document.getElementById('emailModal').classList.add('active');
     // Tell colleagues we're writing, and show their warning if they already are.
     setPresenceComposing(true);
@@ -8546,6 +8554,7 @@ function openForwardModal(fromEmail) {
     applyDefaultSignature();
     setReplyCleanupVisibility('forward');
     syncReplyFromFiles();   // GH #397
+    syncSendAndWaitButton();   // GH #560
     document.getElementById('emailModal').classList.add('active');
     setPresenceComposing(true);
     renderComposerCollisionWarning();
@@ -9953,13 +9962,28 @@ document.addEventListener('DOMContentLoaded', function() {
     }
 });
 
+/**
+ * GH #560: show "Send and set to <status>" beside Send for a reply or forward on a ticket,
+ * when Tickets -> Settings names a status for it (window.SEND_AND_WAIT).
+ */
+function syncSendAndWaitButton() {
+    const btn = document.getElementById('replySendWaitBtn');
+    if (!btn) return;
+    const on = !!(window.SEND_AND_WAIT && currentEmail && currentEmail.ticket_id && (composeMode === 'reply' || composeMode === 'forward'));
+    btn.style.display = on ? '' : 'none';
+    if (on) btn.textContent = t('tickets.reply_modal.send_and_set', { status: window.SEND_AND_WAIT.name });
+}
+
 // Send email via Microsoft Graph API
-async function sendEmail() {
-    return trackTicketWrite(() => sendEmailNow());
+/**
+ * @param boolean andWait  true for "Send and set to <status>" (GH #560)
+ */
+async function sendEmail(andWait = false) {
+    return trackTicketWrite(() => sendEmailNow(andWait === true));
 }
 
 /** Send the reply / forward in the email modal. The body of sendEmail(), counted as one write by trackTicketWrite(). */
-async function sendEmailNow() {
+async function sendEmailNow(andWait = false) {
     // Get values from form
     const to = document.getElementById('emailTo').value.trim();
     const cc = document.getElementById('emailCc').value.trim();
@@ -9981,7 +10005,8 @@ async function sendEmailNow() {
     clearTimeout(replyDraft.timer);
 
     // Get send button and show loading state
-    const sendBtn = document.querySelector('#emailModal .btn-primary');
+    // GH #560: the button that was pressed - Send, or Send and set to <status>.
+    const sendBtn = document.getElementById(andWait ? 'replySendWaitBtn' : 'replySendBtn') || document.querySelector('#emailModal .btn-primary');
     const originalText = sendBtn.textContent;
     sendBtn.disabled = true;
     sendBtn.textContent = 'Sending...';
@@ -10001,7 +10026,8 @@ async function sendEmailNow() {
                 body: body,
                 ticket_id: currentEmail ? currentEmail.ticket_id : null,
                 type: composeMode,
-                attachments: attachmentData
+                attachments: attachmentData,
+                send_and_wait: andWait ? 1 : 0   // GH #560: the server takes the status from Tickets -> Settings
             })
         });
 

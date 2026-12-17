@@ -128,7 +128,11 @@ try {
 
     $conn->prepare("UPDATE tickets SET updated_datetime = UTC_TIMESTAMP() WHERE id = ?")->execute([$ticketId]);
 
-    echo json_encode(['success' => true, 'message' => 'Message sent']);
+    // GH #560: ownership, "Send and set to <status>", and the "An analyst replied" trigger.
+    require_once '../../includes/ticket_after_reply.php';
+    $after = ticketAfterAnalystReply($conn, $ticketId, $analystId, 'reply', (string)$channelType, !empty($input['send_and_wait']));
+
+    echo json_encode(['success' => true, 'message' => 'Message sent', 'after' => $after]);
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'error' => $e->getMessage()]);

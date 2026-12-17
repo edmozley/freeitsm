@@ -5342,3 +5342,7 @@ body .tox-tinymce-aux {
 
 /* GH #497: an analyst folder kept only because it still holds tickets the analyst cannot open. */
 .folder-warn { margin-left: 6px; padding: 0 6px; border-radius: var(--radius-sm, 4px); font-size: var(--font-size-xs, 11px); background: var(--warning-bg); color: var(--warning-text); white-space: nowrap; }
+
+/* GH #562: the extra rows under "Snooze tickets in this status" (Tickets -> Settings -> Statuses). */
+.status-snooze-row { display: flex; align-items: center; gap: var(--space-2, 8px); margin-top: var(--space-2, 8px); }
+.status-snooze-row label { margin: 0; font-weight: 400; }

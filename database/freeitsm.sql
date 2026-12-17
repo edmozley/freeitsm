@@ -324,6 +324,8 @@ CREATE TABLE IF NOT EXISTS `departments` (
     `display_order`     INT NULL DEFAULT 0,
     -- 'confidential' = tickets in, or moved into, this department become confidential (#62).
     `default_sensitivity` VARCHAR(20) NOT NULL DEFAULT 'normal',
+    -- GH #560: the team a workflow puts a ticket in with "Assign ticket to its department's default team".
+    `default_team_id`   INT NULL,
     `created_datetime`  DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
     `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer (#1297)
     PRIMARY KEY (`id`),
@@ -1224,6 +1226,12 @@ CREATE TABLE IF NOT EXISTS `ticket_statuses` (
     `display_order`     INT NOT NULL DEFAULT 0,
     `is_active`         TINYINT(1) NOT NULL DEFAULT 1,
     `pauses_sla`        TINYINT(1) NOT NULL DEFAULT 0,
+    -- GH #562: a ticket entering this status is snoozed. 'none' (default) | 'until_reply'.
+    -- snooze_max_days: wake after this many days at most (NULL = only when the requester
+    -- replies). wake_status_id: the status it moves to when the requester replies (NULL = leave it).
+    `snooze_mode`       VARCHAR(20) NOT NULL DEFAULT 'none',
+    `snooze_max_days`   INT NULL,
+    `wake_status_id`    INT NULL,
     `created_datetime`  DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_ticket_statuses_name` (`name`)

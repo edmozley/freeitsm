@@ -84,6 +84,23 @@ try {
         }
     }
 
+    // GH #560: the default team (for the workflow action "Assign ticket to its
+    // department's default team"). Only when sent, and only once the column exists.
+    if (array_key_exists('default_team_id', $data)) {
+        try {
+            $teamId = !empty($data['default_team_id']) ? (int)$data['default_team_id'] : null;
+            if ($teamId !== null) {
+                $chk = $conn->prepare('SELECT COUNT(*) FROM teams WHERE id = ?');
+                $chk->execute([$teamId]);
+                if (!(int)$chk->fetchColumn()) $teamId = null;
+            }
+            $conn->prepare('UPDATE departments SET default_team_id = ? WHERE id = ?')->execute([$teamId, (int)$id]);
+        } catch (PDOException $e) {
+            // Before Database Verification there is no column; the rest saved.
+            error_log('save_department: default team not saved: ' . $e->getMessage());
+        }
+    }
+
     echo json_encode(['success' => true, 'raised' => $raised]);
 
 } catch (Exception $e) {

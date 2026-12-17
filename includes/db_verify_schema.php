@@ -293,6 +293,8 @@ return [
         // 'confidential' = every ticket in, or moved into, this department becomes
         // confidential (discussion #62). Only ever raises; see ticket_sensitivity.php.
         'default_sensitivity' => "VARCHAR(20) NOT NULL DEFAULT 'normal'",
+        // GH #560: the department's default team, for the workflow action of that name.
+        'default_team_id'   => 'INT NULL',
         'created_datetime'  => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer (#1297)
     ],
@@ -850,6 +852,10 @@ return [
         'display_order'     => 'INT NOT NULL DEFAULT 0',
         'is_active'         => 'TINYINT(1) NOT NULL DEFAULT 1',
         'pauses_sla'        => 'TINYINT(1) NOT NULL DEFAULT 0',
+        // GH #562: snooze tickets in this status (includes/ticket_status_snooze.php).
+        'snooze_mode'       => "VARCHAR(20) NOT NULL DEFAULT 'none'",
+        'snooze_max_days'   => 'INT NULL',
+        'wake_status_id'    => 'INT NULL',
         'created_datetime'  => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
     ],
 

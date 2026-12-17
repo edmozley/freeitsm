@@ -273,7 +273,12 @@ function wakeTicket(PDO $conn, int $ticketId, ?int $analystId, string $why = '')
 function wakeSnoozedTicketOnCustomerReply(PDO $conn, int $ticketId): bool {
     if ($ticketId <= 0) return false;
     try {
-        return wakeTicket($conn, $ticketId, null, 'Woken by customer reply');
+        $woke = wakeTicket($conn, $ticketId, null, 'Woken by customer reply');
+        // GH #562: a status that snoozes may name the status to move to now that the
+        // requester has answered (Awaiting Response -> Open). Here, so all four doors get it.
+        require_once __DIR__ . '/ticket_status_snooze.php';
+        ticketStatusSnoozeOnCustomerReply($conn, $ticketId);
+        return $woke;
     } catch (Exception $e) {
         error_log('wakeSnoozedTicketOnCustomerReply failed for ticket ' . $ticketId . ': ' . $e->getMessage());
         return false;

@@ -487,6 +487,14 @@ try {
                     <p><?php echo t('tickets.help.faster.templates_decide'); ?></p>
                     <p class="help-note"><?php echo t('tickets.help.faster.templates_tip'); ?></p>
 
+                    <!-- GH #560 / #562: after you reply, and statuses that snooze -->
+                    <p id="replying-and-waiting"><strong><?php echo t('tickets.help.faster.waiting_heading'); ?></strong></p>
+                    <p><?php echo t('tickets.help.faster.waiting_send'); ?></p>
+                    <p><?php echo t('tickets.help.faster.waiting_snooze'); ?></p>
+                    <p><?php echo t('tickets.help.faster.waiting_owner'); ?></p>
+                    <p><?php echo t('tickets.help.faster.waiting_workflow'); ?></p>
+                    <p class="help-note"><?php echo t('tickets.help.faster.waiting_note'); ?></p>
+
                     <p><strong><?php echo t('tickets.help.faster.select_heading'); ?></strong></p>
                     <p><?php echo t('tickets.help.faster.select_body'); ?></p>
                     <?php /* help-list, not a table: the page already styles this

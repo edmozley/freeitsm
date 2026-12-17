@@ -156,7 +156,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(pageTitle('tickets', t('tickets.nav.settings'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=31">
-    <link rel="stylesheet" href="../../assets/css/inbox.css?v=109">
+    <link rel="stylesheet" href="../../assets/css/inbox.css?v=110">
     <link rel="stylesheet" href="../../assets/css/ticket-type-rules.css?v=3">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <script src="../../assets/js/i18n.js?v=4"></script>
@@ -2141,6 +2141,21 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     <small style="color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.general.reopen_help')); ?></small>
                 </div>
 
+                <?php /* GH #560: after an analyst replies. Both off when never saved - today's behaviour.
+                         Read by includes/ticket_after_reply.php. */ ?>
+                <div class="form-group">
+                    <label><?php echo htmlspecialchars(t('tickets.settings.general.after_reply_label')); ?></label>
+                    <label style="display:block;margin-top:var(--space-1, 4px);font-weight:400;">
+                        <input type="checkbox" id="replyTakesOwnership"> <?php echo htmlspecialchars(t('tickets.settings.general.takes_ownership_toggle')); ?>
+                    </label>
+                    <small style="color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.general.takes_ownership_help')); ?></small>
+                    <div style="margin-top: var(--space-3, 12px);">
+                        <label for="sendAndWaitStatus" style="font-weight:400;"><?php echo htmlspecialchars(t('tickets.settings.general.send_and_wait_label')); ?></label>
+                        <select id="sendAndWaitStatus" style="display:block;margin-top:var(--space-1, 4px);min-width:260px;"></select>
+                        <small style="color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.general.send_and_wait_help')); ?></small>
+                    </div>
+                </div>
+
                 <?php /* GH #563: keep unsent replies and forwards as drafts. On when never saved -
                          the requester's choice; see includes/ticket_reply_drafts.php. */ ?>
                 <div class="form-group">
@@ -2796,11 +2811,37 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     <small style="display: block; color: var(--text-muted, #666); margin-top: var(--space-1, 4px);"><?php echo htmlspecialchars(t('tickets.settings.dept_confidential.help')); ?></small>
                 </div>
 
+                <!-- GH #560: departments only - used by the workflow action "Assign ticket to its department's default team" -->
+                <div class="form-group" id="itemDefaultTeamGroup" style="display: none;">
+                    <label for="itemDefaultTeam"><?php echo htmlspecialchars(t('tickets.settings.dept_default_team.label')); ?></label>
+                    <select id="itemDefaultTeam"></select>
+                    <small style="display: block; color: var(--text-muted, #666); margin-top: var(--space-1, 4px);"><?php echo htmlspecialchars(t('tickets.settings.dept_default_team.help')); ?></small>
+                </div>
+
                 <div class="form-group" id="itemPausesSlaGroup" style="display: none;">
                     <label>
                         <input type="checkbox" id="itemPausesSla"> <?php echo htmlspecialchars(t('tickets.settings.pauses_sla.label')); ?>
                     </label>
                     <small style="display: block; color: var(--text-muted, #666); margin-top: var(--space-1, 4px);"><?php echo t('tickets.settings.pauses_sla.help'); ?></small>
+                </div>
+
+                <!-- GH #562: statuses that put a ticket to sleep until the requester replies -->
+                <div class="form-group" id="itemSnoozeGroup" style="display: none;">
+                    <label for="itemSnoozeMode"><?php echo htmlspecialchars(t('tickets.settings.status_snooze.label')); ?></label>
+                    <select id="itemSnoozeMode" onchange="switchStatusSnooze()">
+                        <option value="none"><?php echo htmlspecialchars(t('tickets.settings.status_snooze.mode_none')); ?></option>
+                        <option value="until_reply"><?php echo htmlspecialchars(t('tickets.settings.status_snooze.mode_until_reply')); ?></option>
+                        <option value="until_reply_max"><?php echo htmlspecialchars(t('tickets.settings.status_snooze.mode_until_reply_max')); ?></option>
+                    </select>
+                    <div id="itemSnoozeDaysRow" class="status-snooze-row" style="display: none;">
+                        <label for="itemSnoozeDays"><?php echo htmlspecialchars(t('tickets.settings.status_snooze.max_days')); ?></label>
+                        <input type="number" id="itemSnoozeDays" min="1" max="365" value="14" style="width: 90px;">
+                    </div>
+                    <div id="itemWakeRow" class="status-snooze-row" style="display: none;">
+                        <label for="itemWakeStatus"><?php echo htmlspecialchars(t('tickets.settings.status_snooze.wake_label')); ?></label>
+                        <select id="itemWakeStatus"></select>
+                    </div>
+                    <small style="display: block; color: var(--text-muted, #666); margin-top: var(--space-1, 4px);"><?php echo t('tickets.settings.status_snooze.help'); ?></small>
                 </div>
 
                 <div class="form-group" id="itemDefaultGroup" style="display: none;">
@@ -4554,6 +4595,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 const data = await response.json();
                 if (data.success) {
                     ticketStatusesCache = data.statuses;
+                    statusSnoozeReady = !!data.snooze_ready;
                     renderTicketStatuses(data.statuses);
                 } else {
                     showToast('Error loading statuses: ' + data.error, 'error');
@@ -4581,7 +4623,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     : '<span class="status-badge status-neutral">' + escapeHtml(t('common.no')) + '</span>';
                 return `
                 <tr>
-                    <td><strong>${escapeHtml(s.name)}</strong></td>
+                    <td><strong>${escapeHtml(s.name)}</strong>${s.snooze_mode === 'until_reply' ? ' <span class="status-badge status-neutral" title="' + escapeHtml(t('tickets.settings.status_snooze.badge_title')) + '">&#128164; ' + escapeHtml(t('tickets.settings.status_snooze.badge')) + '</span>' : ''}</td>
                     <td>${swatch}</td>
                     <td>${closed}</td>
                     <td class="sla-only">${pauseCell}</td>
@@ -4791,7 +4833,51 @@ function renderOversizeFields(string $px, bool $withLimits): void
             document.getElementById('itemPausesSlaGroup').style.display   = isStatus && !document.body.classList.contains('sla-off') ? '' : 'none';   // GH #217
             document.getElementById('itemConfidentialGroup').style.display = type === 'department' ? '' : 'none';
             document.getElementById('itemDefaultGroup').style.display     = isColouredLookup ? '' : 'none';
+            configureStatusSnooze(isStatus, item);
+            configureDefaultTeam(type === 'department', item);
             configurePriorityScope(isPriority, item);
+        }
+
+        // GH #560: a department's default team. The teams come from get_teams.php.
+        async function configureDefaultTeam(isDept, item) {
+            const group = document.getElementById('itemDefaultTeamGroup');
+            group.style.display = isDept ? '' : 'none';
+            if (!isDept) return;
+            const sel = document.getElementById('itemDefaultTeam');
+            let list = [];
+            try {
+                const r = await fetch(API_BASE + 'get_teams.php');
+                const d = await r.json();
+                list = d.success ? d.teams : [];
+            } catch (e) { /* only "No default team" */ }
+            sel.innerHTML = '<option value="">' + escapeHtml(t('tickets.settings.dept_default_team.none')) + '</option>'
+                + list.filter(x => x.is_active || (item && Number(item.default_team_id) === Number(x.id)))
+                      .map(x => '<option value="' + Number(x.id) + '">' + escapeHtml(x.name) + '</option>').join('');
+            sel.value = item && item.default_team_id ? String(item.default_team_id) : '';
+        }
+
+        // GH #562: "Snooze tickets in this status" - shown once Database Verification has
+        // added the columns (snooze_ready from get_ticket_statuses.php).
+        let statusSnoozeReady = false;
+        function configureStatusSnooze(isStatus, item) {
+            const group = document.getElementById('itemSnoozeGroup');
+            group.style.display = isStatus && statusSnoozeReady ? '' : 'none';
+            if (!isStatus) return;
+            const mode = item && item.snooze_mode === 'until_reply' ? (item.snooze_max_days ? 'until_reply_max' : 'until_reply') : 'none';
+            document.getElementById('itemSnoozeMode').value = mode;
+            document.getElementById('itemSnoozeDays').value = item && item.snooze_max_days ? item.snooze_max_days : 14;
+            const wake = document.getElementById('itemWakeStatus');
+            wake.innerHTML = '<option value="">' + escapeHtml(t('tickets.settings.status_snooze.wake_leave')) + '</option>'
+                + (ticketStatusesCache || []).filter(s => s.is_active && !(item && Number(s.id) === Number(item.id)))
+                    .map(s => '<option value="' + Number(s.id) + '">' + escapeHtml(s.name) + '</option>').join('');
+            wake.value = item && item.wake_status_id ? String(item.wake_status_id) : '';
+            switchStatusSnooze();
+        }
+
+        function switchStatusSnooze() {
+            const mode = document.getElementById('itemSnoozeMode').value;
+            document.getElementById('itemSnoozeDaysRow').style.display = mode === 'until_reply_max' ? '' : 'none';
+            document.getElementById('itemWakeRow').style.display = mode === 'none' ? 'none' : '';
         }
 
         // Which company a priority belongs to, on a multi-company install:
@@ -5418,6 +5504,13 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     display_order: parseInt(document.getElementById('itemOrder').value),
                     is_active: document.getElementById('itemActive').checked ? 1 : 0
                 };
+                // GH #562: sent only when the setting is on screen, so it is never reset by accident.
+                if (statusSnoozeReady) {
+                    const mode = document.getElementById('itemSnoozeMode').value;
+                    formData.snooze_mode = mode === 'none' ? 'none' : 'until_reply';
+                    formData.snooze_max_days = mode === 'until_reply_max' ? (parseInt(document.getElementById('itemSnoozeDays').value) || 14) : null;
+                    formData.wake_status_id = mode === 'none' ? null : (parseInt(document.getElementById('itemWakeStatus').value) || null);
+                }
             } else if (type === 'priority' || type === 'rota-location') {
                 formData = {
                     id: id || null,
@@ -5438,6 +5531,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 };
                 if (type === 'department') {
                     formData.default_sensitivity = document.getElementById('itemConfidential').checked ? 'confidential' : 'normal';
+                    formData.default_team_id = parseInt(document.getElementById('itemDefaultTeam').value) || null;   // GH #560
                 }
             }
 
@@ -7832,6 +7926,22 @@ function renderOversizeFields(string $px, bool $withLimits): void
 
         // Connection testing is handled by the shared AI panel's Test button.
 
+        // GH #560: the status "Send and set to ..." offers - the open, active statuses.
+        async function fillSendAndWaitStatus(current) {
+            const sel = document.getElementById('sendAndWaitStatus');
+            if (!sel) return;
+            let statuses = [];
+            try {
+                const r = await fetch(API_BASE + 'get_ticket_statuses.php');
+                const d = await r.json();
+                statuses = d.success ? d.statuses.filter(s => s.is_active && !s.is_closed) : [];
+            } catch (e) { /* the list stays with Off only */ }
+            sel.innerHTML = '<option value="">' + escapeHtml(t('tickets.settings.general.send_and_wait_off')) + '</option>'
+                + statuses.map(s => '<option value="' + Number(s.id) + '">' + escapeHtml(s.name) + '</option>').join('');
+            sel.value = String(current);
+            if (sel.value !== String(current)) sel.value = '';
+        }
+
         // General Settings Functions
         async function loadGeneralSettings() {
             try {
@@ -7846,6 +7956,9 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     const reopen = data.settings.reopen_on_customer_reply;
                     document.getElementById('reopenOnCustomerReply').checked =
                         (reopen === null || reopen === undefined || reopen === '') ? true : (reopen === '1');
+                    // GH #560: both off when never saved (includes/ticket_after_reply.php).
+                    document.getElementById('replyTakesOwnership').checked = data.settings.tickets_reply_takes_ownership === '1';
+                    fillSendAndWaitStatus(data.settings.tickets_send_and_wait_status_id || '');
                     // GH #563: absent (never saved) means ON, as ticketReplyDraftsOn() reads it.
                     const drafts = data.settings.ticket_reply_drafts;
                     document.getElementById('ticketReplyDrafts').checked =
@@ -8256,6 +8369,8 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 ticket_thread_replies: document.getElementById('ticketThreadReplies').value,
                 reopen_on_customer_reply: document.getElementById('reopenOnCustomerReply').checked ? '1' : '0',
                 ticket_reply_drafts: document.getElementById('ticketReplyDrafts').checked ? '1' : '0',   // GH #563
+                tickets_reply_takes_ownership: document.getElementById('replyTakesOwnership').checked ? '1' : '0',   // GH #560
+                tickets_send_and_wait_status_id: document.getElementById('sendAndWaitStatus').value,                 // GH #560
                 ticket_location_from_requester: document.getElementById('locationFromRequester').checked ? '1' : '0',
                 snooze_wake_hour: document.getElementById('snoozeWakeHour').value,
                 ticket_collapse_enabled:       document.getElementById('collapseEnabled').checked ? '1' : '0',

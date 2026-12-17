@@ -64,7 +64,7 @@ $translationNamespaces = ['common', 'tickets'];
     <title><?php echo htmlspecialchars(pageTitle('tickets', t('tickets.nav.inbox'))); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=31">
     <link rel="stylesheet" href="../checklists/ticket_checklist.css?v=4">
-    <link rel="stylesheet" href="../assets/css/inbox.css?v=109">
+    <link rel="stylesheet" href="../assets/css/inbox.css?v=110">
     <link rel="stylesheet" href="../assets/css/address-suggest.css?v=1">   <!-- GH #307 -->
     <link rel="stylesheet" href="../assets/css/save-to-files.css?v=1">
     <link rel="stylesheet" href="../assets/css/files-picker.css?v=1">
@@ -411,6 +411,9 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
                     <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: var(--space-1, 4px);"><path d="M12 3l1.9 5.8L20 10l-5 4.5L16.5 21 12 17.8 7.5 21 9 14.5 4 10l6.1-1.2z"/></svg>
                     <?php echo htmlspecialchars(t('tickets.reply_modal.cleanup')); ?>
                 </button>
+                <?php /* GH #560: "Send and set to <status>" - only when Tickets -> Settings names a status;
+                         shown for a reply or forward on a ticket by syncSendAndWaitButton() in inbox.js. */ ?>
+                <button class="btn btn-secondary" onclick="sendEmail(true)" id="replySendWaitBtn" style="display:none;"></button>
                 <button class="btn btn-primary" onclick="sendEmail()" id="replySendBtn"><?php echo htmlspecialchars(t('tickets.reply_modal.send')); ?></button>
             </div>
         </div>
@@ -1251,6 +1254,9 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
         // GH #309: the toolbar's Ask AI uses Knowledge's AI - shown only when that is set up.
         window.TICKET_ASK_AI = <?php require_once '../includes/ai_settings.php'; echo json_encode(aiFeatureReady(connectToDatabase(), 'knowledge_ai')); ?>;
         // GH #303: Save to Files on email attachments - only for someone who can open Files.
+        // GH #560: the status "Send and set to..." moves a ticket to, or null when it is off.
+        <?php require_once __DIR__ . '/../includes/ticket_after_reply.php'; $sendWait = ticketReplySettings(connectToDatabase()); ?>
+        window.SEND_AND_WAIT = <?php echo json_encode($sendWait['send_and_wait_status_id'] ? ['id' => $sendWait['send_and_wait_status_id'], 'name' => $sendWait['send_and_wait_status_name']] : null); ?>;
         window.TICKET_SAVE_TO_FILES = <?php echo json_encode(analystCanAccessModule(connectToDatabase(), (int)($_SESSION['analyst_id'] ?? 0), 'files')); ?>;
         // GH #303: what From Files offers - link | copy | both (Files -> Settings -> Sharing)
         window.TICKET_FILES_ATTACH_MODE = <?php require_once '../includes/services/files_attach.php'; echo json_encode(FilesAttach::mode(connectToDatabase())); ?>;
@@ -1290,7 +1296,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     } ?>
     <script>window.TICKET_LINK_STATUS = <?php echo json_encode($__linkStatus, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;</script>
     <script src="../assets/js/history-timeline.js?v=1"></script>   <!-- GH #430 -->
-    <script src="../assets/js/inbox.js?v=237"></script>
+    <script src="../assets/js/inbox.js?v=238"></script>
     <script src="../assets/js/ticket-folders-pane.js?v=2"></script>   <!-- discussion #292 -->
     <script src="../assets/js/ticket-watchers.js?v=2"></script>
     <script src="../assets/js/ticket-participants.js?v=5"></script>

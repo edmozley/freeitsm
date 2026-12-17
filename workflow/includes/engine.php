@@ -139,6 +139,10 @@ class WorkflowEngine
             // something on a ticket, so no workflow could act on it either.
             'ticket.note_added'        => 'A note is added to a ticket',
             'ticket.reply_received'    => 'The requester replies to a ticket',
+            // GH #560: an analyst's reply or forward has been sent from a ticket (email or a
+            // chat channel) - includes/ticket_after_reply.php. Carries analyst_id, so
+            // "Assign ticket to the analyst who replied" knows who.
+            'ticket.analyst_replied'   => 'An analyst replied to a ticket',
             'ticket.deleted'           => 'A ticket is moved to the trash',
             'ticket.restored'          => 'A ticket is restored from the trash',
             'form.submitted'           => 'A form submission is received',
@@ -472,6 +476,7 @@ class WorkflowEngine
             'ticket.note_added'       => array_merge($fullTicket, ['note_id', 'is_internal']),
             // Discussion #451: the reply itself. enrichWithReply() fills these from reply.email_id;
             // reply.body / reply.new_text only when the workflow uses them (includes/workflow_reply.php).
+            'ticket.analyst_replied'  => array_merge($fullTicket, ['analyst_id', 'kind', 'channel']),   // GH #560
             'ticket.reply_received'   => array_merge($fullTicket, ['source', 'reply.from', 'reply.from_name', 'reply.received',
                                                                    'reply.subject', 'reply.new_text', 'reply.body', 'reply.has_attachments']),
             'form.submitted' => [
@@ -1821,6 +1826,34 @@ class WorkflowEngine
             // triage rule most often sets. All three go through
             // TicketsService::updateTicket(), so they are audited, fire the same
             // events, and keep the same rules as a change made on screen.
+            // GH #560: the two "if it is empty" rules from #560, without naming a person or team.
+            'assign_ticket_replier' => [
+                'label'       => 'Assign ticket to the analyst who replied',
+                'description' => 'Assign the ticket to the analyst whose reply started this run. Use it with the trigger "An analyst replied to a ticket", usually with the condition "Assigned analyst is empty".',
+                'args'        => [
+                    'ticket_id' => $ticketIdArg,
+                ],
+            ],
+            'assign_ticket_department_team' => [
+                'label'       => 'Assign ticket to its department\'s default team',
+                'description' => 'Put the ticket in the default team of its department (Tickets -> Settings -> Departments). A department with no default team leaves the team as it is.',
+                'args'        => [
+                    'ticket_id' => $ticketIdArg,
+                ],
+            ],
+            // GH #560 Part C: the same snooze as the right-click menu.
+            'snooze_ticket' => [
+                'label'       => 'Snooze ticket',
+                'description' => 'Hide the ticket from the queue, as the right-click Snooze does. A reply from the requester always wakes it.',
+                'args'        => [
+                    'ticket_id' => $ticketIdArg,
+                    'mode'      => ['type' => 'select', 'label' => 'Until', 'new_default' => 'until_reply', 'options' => [
+                        ['value' => 'until_reply', 'label' => 'The requester replies (or the most days below)'],
+                        ['value' => 'days',        'label' => 'A number of days have passed'],
+                    ]],
+                    'days'      => ['type' => 'text', 'label' => 'Days (at most, for "the requester replies")', 'default' => '14', 'supports_vars' => true],
+                ],
+            ],
             'assign_ticket_team' => [
                 'label'       => 'Assign ticket to team',
                 'description' => 'Put the ticket in a team\'s queue. The person it is assigned to stays as it is.',
@@ -2822,6 +2855,9 @@ class WorkflowEngine
             case 'send_note_to_tracker': return self::action_send_note_to_tracker($args, $payload);
             case 'attach_checklist':    return self::action_attach_checklist($args, $payload);
             case 'assign_ticket_team':    return self::action_ticket_field($args, $payload, 'team_id', 'assigned_team_id', 'team');
+            case 'assign_ticket_replier': return self::action_assign_ticket_replier($args, $payload);           // GH #560
+            case 'assign_ticket_department_team': return self::action_assign_ticket_department_team($args, $payload);   // GH #560
+            case 'snooze_ticket':         return self::action_snooze_ticket($args, $payload);                    // GH #560
             case 'set_ticket_department': return self::action_ticket_field($args, $payload, 'department_id', 'department_id', 'department');
             case 'set_ticket_category':   return self::action_ticket_field($args, $payload, 'category_id', 'category_id', 'category');
             case 'set_ticket_field':      return self::action_set_ticket_field($args, $payload);
@@ -3861,6 +3897,10 @@ class WorkflowEngine
         $params[] = $ticketId;
         $conn->prepare('UPDATE tickets SET ' . implode(', ', $sets) . ' WHERE id = ?')->execute($params);
 
+        // GH #562: the status may snooze (or leaving it wake) - the same rule as on screen.
+        require_once dirname(__DIR__, 2) . '/includes/ticket_status_snooze.php';
+        ticketStatusSnoozeAfterChange($conn, $ticketId, isset($curRow['status_id']) ? (int)$curRow['status_id'] : null, (int)$statusId, 0);
+
         if ($closing) {
             // No analyst is acting: actor 0, which the two services record as a
             // 'Workflow Note' audit entry rather than an analyst's internal note.
@@ -3928,6 +3968,63 @@ class WorkflowEngine
         $conn->prepare('UPDATE tickets SET assigned_analyst_id = ?, owner_id = ?, updated_datetime = UTC_TIMESTAMP() WHERE id = ?')
              ->execute([$analystId, $analystId, $ticketId]);
         return ['ticket_id' => $ticketId, 'analyst_id' => $analystId, 'analyst_name' => $aRow['full_name']];
+    }
+
+    /**
+     * assign_ticket_replier (GH #560): assign_ticket, with the analyst taken from the run -
+     * the one whose reply fired "An analyst replied to a ticket". Any other trigger has no
+     * replier, and the action fails saying so rather than guessing.
+     */
+    private static function action_assign_ticket_replier(array $args, array $payload): array
+    {
+        $analystId = (int)($payload['analyst_id'] ?? 0);
+        if ($analystId <= 0) throw new Exception('No analyst replied in this run - use this action with the trigger "An analyst replied to a ticket".');
+        return self::action_assign_ticket(['ticket_id' => $args['ticket_id'] ?? '{{ticket.id}}', 'analyst_id' => (string)$analystId], $payload);
+    }
+
+    /**
+     * assign_ticket_department_team (GH #560, answer 4): the ticket's department's Default
+     * team (departments.default_team_id). No department, or no default team, is not a
+     * failure - it is "nothing to do", and the run says so.
+     */
+    private static function action_assign_ticket_department_team(array $args, array $payload): array
+    {
+        $ticketId = self::argInt($args, 'ticket_id', $payload);
+        if (!$ticketId) throw new Exception('ticket_id is required');
+        $conn = connectToDatabase();
+        self::assertRecordInRunCompany($conn, 'tickets', $ticketId, 'ticket');
+        try {
+            $s = $conn->prepare('SELECT d.default_team_id FROM tickets t JOIN departments d ON d.id = t.department_id WHERE t.id = ?');
+            $s->execute([$ticketId]);
+            $teamId = (int)$s->fetchColumn();
+        } catch (Throwable) {
+            $teamId = 0;   // before Database Verification: no default teams yet
+        }
+        if ($teamId <= 0) return ['ticket_id' => $ticketId, 'skipped' => 'The ticket\'s department has no default team'];
+        return self::action_ticket_field(['ticket_id' => (string)$ticketId, 'team_id' => (string)$teamId], $payload, 'team_id', 'assigned_team_id', 'team');
+    }
+
+    /**
+     * snooze_ticket (GH #560 Part C): snoozeTicket(), the right-click snooze's own code.
+     * 'until_reply' sleeps until the requester replies or the days run out (blank days =
+     * the snooze ceiling); 'days' sleeps that many days - a reply still wakes it, as
+     * every snooze does.
+     */
+    private static function action_snooze_ticket(array $args, array $payload): array
+    {
+        $ticketId = self::argInt($args, 'ticket_id', $payload);
+        if (!$ticketId) throw new Exception('ticket_id is required');
+        $mode = ($args['mode'] ?? 'until_reply') === 'days' ? 'days' : 'until_reply';
+        $days = self::argInt($args, 'days', $payload);
+        require_once dirname(__DIR__, 2) . '/includes/ticket_snooze.php';
+        if ($mode === 'days' && $days <= 0) throw new Exception('days is required');
+        if ($days <= 0) $days = SNOOZE_MAX_DAYS;
+        $days = min($days, SNOOZE_MAX_DAYS);
+        $conn = connectToDatabase();
+        self::assertRecordInRunCompany($conn, 'tickets', $ticketId, 'ticket');
+        $until = gmdate('Y-m-d H:i:s', time() + $days * 86400);
+        snoozeTicket($conn, $ticketId, 0, $until, $mode === 'days' ? "Snoozed by a workflow for $days days" : 'Waiting for the requester (workflow)');
+        return ['ticket_id' => $ticketId, 'snoozed_until' => $until];
     }
 
     /**

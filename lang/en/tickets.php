@@ -948,6 +948,7 @@ return [
         'template_deleted'         => 'Template deleted',
         'template_delete_title'    => 'Delete template',
         'template_delete_message'  => 'Delete your template "%s"?',
+        'send_and_set'             => 'Send and set to {status}',   // GH #560
         // GH #565 / #564: departments and suggestions in the Templates menu.
         'templates_other_departments' => 'Other departments (%d)',
         'template_suggest'         => 'Suggest for everyone',
@@ -2555,6 +2556,25 @@ return [
             'label'   => 'Tickets from this mailbox are confidential',
             'help'    => 'For a mailbox such as HR. Every ticket that arrives here is marked Confidential the moment it lands, before anyone has read it, and so kept from the requester\'s managers.',
         ],
+        // GH #562: statuses that put a ticket to sleep.
+        // GH #560: a department's default team.
+        'dept_default_team' => [
+            'label' => 'Default team',
+            'none'  => 'No default team',
+            'help'  => 'The team the workflow action "Assign ticket to its department\'s default team" puts a ticket in - for example after the first reply, when no team was set.',
+        ],
+        'status_snooze' => [
+            'label'                => 'Snooze tickets in this status',
+            'mode_none'            => 'No',
+            'mode_until_reply'     => 'Until the requester replies',
+            'mode_until_reply_max' => 'Until the requester replies, or for at most a number of days',
+            'max_days'             => 'At most (days)',
+            'wake_label'           => 'When the requester replies, move it to',
+            'wake_leave'           => 'Leave the status as it is',
+            'help'                 => 'A ticket moved into this status is snoozed with no date to pick - out of the queue, in the <em>Snoozed</em> folder. It wakes when the requester replies, when the days run out, or when its status changes again. Reminder and auto-close workflows keep running for snoozed tickets.',
+            'badge'                => 'Snoozes',
+            'badge_title'          => 'Tickets in this status are snoozed until the requester replies',
+        ],
         'pauses_sla' => [
             'label' => 'Pauses SLA clock',
             'help'  => 'When a ticket is in this status, the SLA clock stops ticking. Used for statuses where the ticket isn\'t being actively worked (e.g. <em>On Hold</em>, <em>Awaiting Response</em>).',
@@ -2624,6 +2644,13 @@ return [
             'reopen_label'        => 'Reopening',
             'reopen_toggle'       => 'Reopen a closed ticket when the requester replies',
             // GH #563
+            // GH #560: after an analyst replies.
+            'after_reply_label'      => 'After you reply',
+            'takes_ownership_toggle' => 'Replying to a ticket nobody is assigned to makes you its assigned analyst',
+            'takes_ownership_help'   => 'Off by default. A forward never does this. For other rules after a reply, use the workflow trigger "An analyst replied to a ticket".',
+            'send_and_wait_label'    => 'Second Send button: "Send and set to..."',
+            'send_and_wait_off'      => 'Off - one Send button',
+            'send_and_wait_help'     => 'Adds a button beside Send that sends the reply and moves the ticket to this status - for when the ball is now in the requester\'s court. If the status snoozes (Statuses tab), the ticket goes to sleep until they reply.',
             'drafts_label'        => 'Drafts',
             'drafts_toggle'       => 'Keep unsent replies and forwards as drafts',
             'drafts_help'         => 'What an analyst writes in Reply or Forward is kept while they type, so they can close the window, check something and carry on: Reply or Forward on the same ticket brings it back. Only they can see it, and it is deleted when it is sent or discarded. Attachments are not kept.',
@@ -3791,6 +3818,13 @@ return [
             'templates_team'    => '<strong>Team templates</strong> &mdash; shared with everyone, set up in Settings &rarr; Reply templates.',
             'templates_mine'    => '<strong>Your own</strong> &mdash; save a draft with <em>Save draft as template</em>. Private to you, and no permission needed.',
             'templates_tip'     => 'Name a template for the situation ("Printer offline &mdash; first steps"), not for its wording. It is what you will be scanning for at 9am.',
+            // GH #560 / #562
+            'waiting_heading'  => 'Replying and waiting',
+            'waiting_send'     => '<strong>Send and set to&hellip;</strong> &mdash; when Tickets &rarr; Settings &rarr; General names a status for it, the reply window has a second button beside <strong>Send</strong>: it sends your reply and moves the ticket to that status (for example <em>Awaiting Response</em>) in one click. Use it when the ball is now in the requester\'s court; plain <strong>Send</strong> leaves the status alone.',
+            'waiting_snooze'   => '<strong>Statuses that snooze</strong> &mdash; on Tickets &rarr; Settings &rarr; Statuses, a status can <em>snooze tickets in this status</em>: until the requester replies, or until they reply or a number of days pass (14 is a good start). A ticket that enters the status leaves the queue for the <em>Snoozed</em> folder with no date to pick. It wakes when the requester replies, when the days run out, or when its status changes again, and the status can name another status to move to when they reply (<em>Awaiting Response &rarr; Open</em>). Reminder and auto-close workflows keep running for snoozed tickets.',
+            'waiting_owner'    => '<strong>Replying makes you the assigned analyst</strong> &mdash; a tick on Tickets &rarr; Settings &rarr; General: replying to a ticket nobody is assigned to assigns it to you. A forward never does.',
+            'waiting_workflow' => '<strong>Workflows</strong> &mdash; the trigger <em>An analyst replied to a ticket</em> runs after every reply or forward, with actions such as <em>Assign ticket to the analyst who replied</em>, <em>Assign ticket to its department\'s default team</em> (set on Tickets &rarr; Settings &rarr; Departments) and <em>Snooze ticket</em>.',
+            'waiting_note'     => 'None of this is switched on in a new install: no status snoozes, there is one Send button, and replying does not assign anything until you choose. Set <em>Snooze tickets in this status</em> on Awaiting Response and On Hold if you want waiting tickets out of the way.',
             // GH #565 / #564
             'templates_departments' => '<strong>Templates for a department</strong> &mdash; a team template can be shown on <em>every ticket</em> (the default) or on <em>tickets in chosen departments</em>, set in its <strong>Shown on</strong> field. On a ticket in one of those departments it is listed first; on any other ticket it is folded under <strong>Other departments</strong> at the bottom of the Team list, so it is still there if you need it.',
             'templates_suggest'     => '<strong>Suggest your own for everyone</strong> &mdash; point at one of your own templates and click the people icon. Choose the departments it would be for and add a note. Everyone who can manage the shared reply templates gets a notification; they accept it (changing the wording first if they like) or decline it with a reason, and you are told either way. Your own copy stays in <em>Mine</em>.',

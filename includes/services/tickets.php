@@ -977,6 +977,10 @@ class TicketsService
             ];
             $oldStatusId = $current['status_id'] !== null ? (int)$current['status_id'] : null;
             if ($newStatusId !== null && $newStatusId !== $oldStatusId) {
+                // GH #562: entering a status that snoozes puts the ticket to sleep;
+                // leaving one wakes it. Before the dispatch, so a workflow sees the result.
+                require_once __DIR__ . '/../ticket_status_snooze.php';
+                ticketStatusSnoozeAfterChange($conn, $ticketId, $oldStatusId, $newStatusId, (int)($ctx->actorId));
                 WorkflowEngine::dispatch('ticket.status_changed', [
                     'ticket' => $payload, 'old_status_id' => $oldStatusId, 'new_status_id' => $newStatusId,
                 ]);

@@ -225,9 +225,18 @@ try {
         }
     }
 
+    // GH #560: after a reply or forward from a ticket - ownership, "Send and set to
+    // <status>", and the "An analyst replied" workflow trigger. Never fails the send.
+    $after = null;
+    if ($ticketId && ($type === 'reply' || $type === 'forward')) {
+        require_once __DIR__ . '/../../includes/ticket_after_reply.php';
+        $after = ticketAfterAnalystReply($conn, (int)$ticketId, (int)$_SESSION['analyst_id'], $type, 'email', !empty($input['send_and_wait']));
+    }
+
     echo json_encode([
         'success' => true,
-        'message' => 'Email sent successfully'
+        'message' => 'Email sent successfully',
+        'after'   => $after,
     ]);
 
 } catch (ErrorException $e) {
