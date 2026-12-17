@@ -481,8 +481,7 @@ return [
         'conditions' => 'अटी',
         'add_condition' => 'अट',
         'values' => 'मूल्ये',
-        'values_placeholder' => 'abc.com
-abc.co.uk',
+        'values_placeholder' => "abc.com\nabc.co.uk",
         'values_help' => 'प्रत्येक ओळीत एक. फील्ड यापैकी कोणतेही असल्यास केस जुळते.',
         'values_help_contains' => 'प्रत्येक ओळीत एक. फील्डमध्ये यापैकी कोणतेही असल्यास केस जुळते.',
         'cannot_remove_default' => 'अन्यथा आणि डीफॉल्ट काढता येत नाहीत.',

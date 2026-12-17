@@ -486,8 +486,7 @@ return [
         'conditions' => '조건',
         'add_condition' => '조건',
         'values' => '값',
-        'values_placeholder' => 'abc.com
-abc.co.uk',
+        'values_placeholder' => "abc.com\nabc.co.uk",
         'values_help' => '한 줄에 하나씩 입력하십시오. 필드가 이 중 하나와 같으면 일치합니다.',
         'values_help_contains' => '한 줄에 하나씩 입력하십시오. 필드가 이 중 하나라도 포함하면 일치합니다.',
         'cannot_remove_default' => '그 외와 기본값은 제거할 수 없습니다.',

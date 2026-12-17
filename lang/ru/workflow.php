@@ -481,8 +481,7 @@ return [
         'conditions' => 'Условия',
         'add_condition' => 'Условие',
         'values' => 'Значения',
-        'values_placeholder' => 'abc.com
-abc.co.uk',
+        'values_placeholder' => "abc.com\nabc.co.uk",
         'values_help' => 'По одному в строке. Вариант подходит, когда поле равно любому из них.',
         'values_help_contains' => 'По одному в строке. Вариант подходит, когда поле содержит любое из них.',
         'cannot_remove_default' => 'Иначе и По умолчанию удалить нельзя.',

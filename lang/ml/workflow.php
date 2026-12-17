@@ -481,8 +481,7 @@ return [
         'conditions' => 'കണ്ടീഷനുകൾ',
         'add_condition' => 'കണ്ടീഷൻ',
         'values' => 'മൂല്യങ്ങൾ',
-        'values_placeholder' => 'abc.com
-abc.co.uk',
+        'values_placeholder' => "abc.com\nabc.co.uk",
         'values_help' => 'ഓരോ വരിയിലും ഒന്ന്. ഫീൽഡ് ഇവയിൽ ഏതെങ്കിലും ഒന്നാകുമ്പോൾ കേസ് പൊരുത്തപ്പെടും.',
         'values_help_contains' => 'ഓരോ വരിയിലും ഒന്ന്. ഫീൽഡിൽ ഇവയിൽ ഏതെങ്കിലും അടങ്ങിയിരിക്കുമ്പോൾ കേസ് പൊരുത്തപ്പെടും.',
         'cannot_remove_default' => 'Otherwise, Default എന്നിവ നീക്കം ചെയ്യാനാകില്ല.',

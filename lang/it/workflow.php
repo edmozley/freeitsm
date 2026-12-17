@@ -481,8 +481,7 @@ return [
         'conditions' => 'Condizioni',
         'add_condition' => 'Condizione',
         'values' => 'Valori',
-        'values_placeholder' => 'abc.com
-abc.co.uk',
+        'values_placeholder' => "abc.com\nabc.co.uk",
         'values_help' => 'Uno per riga. Il caso corrisponde quando il campo è uno qualsiasi di essi.',
         'values_help_contains' => 'Uno per riga. Il caso corrisponde quando il campo contiene uno qualsiasi di essi.',
         'cannot_remove_default' => 'Altrimenti e Predefinito non si possono rimuovere.',

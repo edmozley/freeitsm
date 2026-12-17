@@ -495,8 +495,7 @@ return [
         'conditions' => 'Condições',
         'add_condition' => 'Condição',
         'values' => 'Valores',
-        'values_placeholder' => 'abc.com
-abc.co.uk',
+        'values_placeholder' => "abc.com\nabc.co.uk",
         'values_help' => 'Um por linha. O caso corresponde quando o campo é qualquer um deles.',
         'values_help_contains' => 'Um por linha. O caso corresponde quando o campo contém qualquer um deles.',
         'cannot_remove_default' => 'Caso contrário e Padrão não podem ser removidos.',

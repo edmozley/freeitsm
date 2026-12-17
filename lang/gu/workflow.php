@@ -481,8 +481,7 @@ return [
         'conditions' => 'કન્ડિશન',
         'add_condition' => 'કન્ડિશન',
         'values' => 'કિંમતો',
-        'values_placeholder' => 'abc.com
-abc.co.uk',
+        'values_placeholder' => "abc.com\nabc.co.uk",
         'values_help' => 'દરેક લાઇનમાં એક. ફીલ્ડ તેમાંથી કોઈ પણ હોય ત્યારે કેસ મેળ ખાય છે.',
         'values_help_contains' => 'દરેક લાઇનમાં એક. ફીલ્ડ તેમાંથી કોઈ પણને સમાવે ત્યારે કેસ મેળ ખાય છે.',
         'cannot_remove_default' => 'Otherwise અને Default દૂર કરી શકાતા નથી.',

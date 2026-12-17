@@ -481,8 +481,7 @@ return [
         'conditions' => 'Syarat',
         'add_condition' => 'Syarat',
         'values' => 'Nilai',
-        'values_placeholder' => 'abc.com
-abc.co.uk',
+        'values_placeholder' => "abc.com\nabc.co.uk",
         'values_help' => 'Satu setiap baris. Kes sepadan apabila medan ialah mana-mana daripadanya.',
         'values_help_contains' => 'Satu setiap baris. Kes sepadan apabila medan mengandungi mana-mana daripadanya.',
         'cannot_remove_default' => 'Jika tidak dan Lalai tidak boleh dibuang.',

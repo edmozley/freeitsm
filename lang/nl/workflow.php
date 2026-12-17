@@ -481,8 +481,7 @@ return [
         'conditions' => 'Voorwaarden',
         'add_condition' => 'Voorwaarde',
         'values' => 'Waarden',
-        'values_placeholder' => 'abc.com
-abc.co.uk',
+        'values_placeholder' => "abc.com\nabc.co.uk",
         'values_help' => 'Één per regel. Het geval komt overeen wanneer het veld een van deze is.',
         'values_help_contains' => 'Één per regel. Het geval komt overeen wanneer het veld een van deze bevat.',
         'cannot_remove_default' => 'Anders en Standaard kunnen niet worden verwijderd.',

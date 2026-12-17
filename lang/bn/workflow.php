@@ -481,8 +481,7 @@ return [
         'conditions' => 'কন্ডিশন',
         'add_condition' => 'কন্ডিশন',
         'values' => 'মান',
-        'values_placeholder' => 'abc.com
-abc.co.uk',
+        'values_placeholder' => "abc.com\nabc.co.uk",
         'values_help' => 'প্রতি লাইনে একটি। ফিল্ড এগুলোর যেকোনোটি হলে কেস মেলে।',
         'values_help_contains' => 'প্রতি লাইনে একটি। ফিল্ড এগুলোর যেকোনোটি ধারণ করলে কেস মেলে।',
         'cannot_remove_default' => 'Otherwise ও Default সরানো যায় না।',

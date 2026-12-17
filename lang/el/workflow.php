@@ -481,8 +481,7 @@ return [
         'conditions' => 'Συνθήκες',
         'add_condition' => 'Συνθήκη',
         'values' => 'Τιμές',
-        'values_placeholder' => 'abc.com
-abc.co.uk',
+        'values_placeholder' => "abc.com\nabc.co.uk",
         'values_help' => 'Μία ανά γραμμή. Η περίπτωση ταιριάζει όταν το πεδίο είναι οποιαδήποτε από αυτές.',
         'values_help_contains' => 'Μία ανά γραμμή. Η περίπτωση ταιριάζει όταν το πεδίο περιέχει οποιαδήποτε από αυτές.',
         'cannot_remove_default' => 'Το Αλλιώς και η Προεπιλογή δεν μπορούν να αφαιρεθούν.',

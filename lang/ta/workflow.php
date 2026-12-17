@@ -481,8 +481,7 @@ return [
         'conditions' => 'நிபந்தனைகள்',
         'add_condition' => 'நிபந்தனை',
         'values' => 'மதிப்புகள்',
-        'values_placeholder' => 'abc.com
-abc.co.uk',
+        'values_placeholder' => "abc.com\nabc.co.uk",
         'values_help' => 'ஒரு வரிக்கு ஒன்று. புலம் அவற்றில் ஏதேனும் ஒன்றாக இருக்கும்போது case பொருந்தும்.',
         'values_help_contains' => 'ஒரு வரிக்கு ஒன்று. புலம் அவற்றில் ஏதேனும் ஒன்றைக் கொண்டிருக்கும்போது case பொருந்தும்.',
         'cannot_remove_default' => 'Otherwise மற்றும் Default ஐ அகற்ற முடியாது.',

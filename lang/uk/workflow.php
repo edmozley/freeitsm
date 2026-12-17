@@ -495,8 +495,7 @@ return [
         'conditions' => 'Умови',
         'add_condition' => 'Умова',
         'values' => 'Значення',
-        'values_placeholder' => 'abc.com
-abc.co.uk',
+        'values_placeholder' => "abc.com\nabc.co.uk",
         'values_help' => 'По одному на рядок. Варіант збігається, коли поле дорівнює будь-якому з них.',
         'values_help_contains' => 'По одному на рядок. Варіант збігається, коли поле містить будь-яке з них.',
         'cannot_remove_default' => 'Інакше та За замовчуванням не можна видалити.',

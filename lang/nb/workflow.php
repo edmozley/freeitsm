@@ -481,8 +481,7 @@ return [
         'conditions' => 'Betingelser',
         'add_condition' => 'Betingelse',
         'values' => 'Verdier',
-        'values_placeholder' => 'abc.com
-abc.co.uk',
+        'values_placeholder' => "abc.com\nabc.co.uk",
         'values_help' => 'Én per linje. Tilfellet stemmer når feltet er en av dem.',
         'values_help_contains' => 'Én per linje. Tilfellet stemmer når feltet inneholder en av dem.',
         'cannot_remove_default' => 'Ellers og Standard kan ikke fjernes.',

@@ -486,8 +486,7 @@ return [
         'conditions' => 'Điều kiện',
         'add_condition' => 'Điều kiện',
         'values' => 'Giá trị',
-        'values_placeholder' => 'abc.com
-abc.co.uk',
+        'values_placeholder' => "abc.com\nabc.co.uk",
         'values_help' => 'Mỗi dòng một giá trị. Trường hợp khớp khi trường là một trong số đó.',
         'values_help_contains' => 'Mỗi dòng một giá trị. Trường hợp khớp khi trường chứa một trong số đó.',
         'cannot_remove_default' => 'Không thể gỡ bỏ Nếu không và Mặc định.',

@@ -481,8 +481,7 @@ return [
         'conditions' => 'Warunki',
         'add_condition' => 'Warunek',
         'values' => 'Wartości',
-        'values_placeholder' => 'abc.com
-abc.co.uk',
+        'values_placeholder' => "abc.com\nabc.co.uk",
         'values_help' => 'Jedna w wierszu. Przypadek pasuje, gdy pole jest którąkolwiek z nich.',
         'values_help_contains' => 'Jedna w wierszu. Przypadek pasuje, gdy pole zawiera którąkolwiek z nich.',
         'cannot_remove_default' => 'Nie można usunąć gałęzi W przeciwnym razie i Domyślnie.',

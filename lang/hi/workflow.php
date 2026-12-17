@@ -481,8 +481,7 @@ return [
         'conditions' => 'कंडीशन',
         'add_condition' => 'कंडीशन',
         'values' => 'मान',
-        'values_placeholder' => 'abc.com
-abc.co.uk',
+        'values_placeholder' => "abc.com\nabc.co.uk",
         'values_help' => 'हर पंक्ति में एक। फ़ील्ड इनमें से कोई भी हो तो केस मेल खाता है।',
         'values_help_contains' => 'हर पंक्ति में एक। फ़ील्ड में इनमें से कोई भी शामिल हो तो केस मेल खाता है।',
         'cannot_remove_default' => 'Otherwise और Default हटाए नहीं जा सकते।',

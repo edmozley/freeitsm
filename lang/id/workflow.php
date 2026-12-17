@@ -481,8 +481,7 @@ return [
         'conditions' => 'Kondisi',
         'add_condition' => 'Kondisi',
         'values' => 'Nilai',
-        'values_placeholder' => 'abc.com
-abc.co.uk',
+        'values_placeholder' => "abc.com\nabc.co.uk",
         'values_help' => 'Satu per baris. Kasus cocok saat bidang sama dengan salah satunya.',
         'values_help_contains' => 'Satu per baris. Kasus cocok saat bidang mengandung salah satunya.',
         'cannot_remove_default' => 'Selain itu dan Default tidak dapat dihapus.',

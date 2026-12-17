@@ -481,8 +481,7 @@ return [
         'conditions' => 'Voorwaardes',
         'add_condition' => 'Voorwaarde',
         'values' => 'Waardes',
-        'values_placeholder' => 'abc.com
-abc.co.uk',
+        'values_placeholder' => "abc.com\nabc.co.uk",
         'values_help' => 'Een per reël. Die geval pas wanneer die veld enigeen van hulle is.',
         'values_help_contains' => 'Een per reël. Die geval pas wanneer die veld enigeen van hulle bevat.',
         'cannot_remove_default' => 'Anders en Verstek kan nie verwyder word nie.',

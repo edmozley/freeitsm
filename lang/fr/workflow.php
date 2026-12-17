@@ -481,8 +481,7 @@ return [
         'conditions' => 'Conditions',
         'add_condition' => 'Condition',
         'values' => 'Valeurs',
-        'values_placeholder' => 'abc.com
-abc.co.uk',
+        'values_placeholder' => "abc.com\nabc.co.uk",
         'values_help' => 'Une par ligne. Le cas correspond quand le champ est l\'une d\'elles.',
         'values_help_contains' => 'Une par ligne. Le cas correspond quand le champ contient l\'une d\'elles.',
         'cannot_remove_default' => 'Sinon et Par défaut ne peuvent pas être supprimés.',

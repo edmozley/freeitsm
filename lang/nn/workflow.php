@@ -481,8 +481,7 @@ return [
         'conditions' => 'Vilkår',
         'add_condition' => 'Vilkår',
         'values' => 'Verdiar',
-        'values_placeholder' => 'abc.com
-abc.co.uk',
+        'values_placeholder' => "abc.com\nabc.co.uk",
         'values_help' => 'Ein per linje. Tilfellet treffer når feltet er ein av dei.',
         'values_help_contains' => 'Ein per linje. Tilfellet treffer når feltet inneheld ein av dei.',
         'cannot_remove_default' => 'Elles og Standard kan ikkje fjernast.',
