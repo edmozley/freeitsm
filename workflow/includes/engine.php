@@ -1814,6 +1814,15 @@ class WorkflowEngine
                     'priority_id' => ['type' => 'lookup', 'label' => 'New priority', 'lookup' => 'ticket_priority', 'required' => true],
                 ],
             ],
+            // Discussion #568: set the origin, for example from a rule on the subject or the mailbox.
+            'set_ticket_origin' => [
+                'label'       => 'Set ticket origin',
+                'description' => 'Change a ticket\'s origin (how it reached you) - an origin of the ticket\'s own company or a shared one.',
+                'args'        => [
+                    'ticket_id' => $ticketIdArg,
+                    'origin_id' => ['type' => 'lookup', 'label' => 'New origin', 'lookup' => 'ticket_origin', 'required' => true],
+                ],
+            ],
             'assign_ticket' => [
                 'label'       => 'Assign ticket to analyst',
                 'description' => 'Set a ticket\'s owner / assignee. Use the round-robin or load-balancing logic elsewhere — this just assigns to the chosen analyst.',
@@ -2156,6 +2165,7 @@ class WorkflowEngine
     private const ACTION_ARG_LOOKUPS = [
         'ticket_status'   => 'ticket.status_id',
         'ticket_priority' => 'ticket.priority_id',
+        'ticket_origin'   => 'ticket.origin_id',          // discussion #568
         'analyst'         => 'ticket.assigned_analyst_id',
         'team'            => 'ticket.assigned_team_id',
         'department'      => 'ticket.department_id',
@@ -2843,6 +2853,7 @@ class WorkflowEngine
             case 'log_message':         return self::action_log_message($args, $payload);
             case 'set_ticket_status':   return self::action_set_ticket_status($args, $payload);
             case 'set_ticket_priority': return self::action_set_ticket_priority($args, $payload);
+            case 'set_ticket_origin':   return self::action_set_ticket_origin($args, $payload);   // discussion #568
             case 'assign_ticket':       return self::action_assign_ticket($args, $payload);
             case 'add_ticket_note':     return self::action_add_ticket_note($args, $payload);
             case 'send_email':          return self::action_send_email($args, $payload);
@@ -3941,6 +3952,32 @@ class WorkflowEngine
         $conn->prepare('UPDATE tickets SET priority_id = ?, updated_datetime = UTC_TIMESTAMP() WHERE id = ?')
              ->execute([$priorityId, $ticketId]);
         return ['ticket_id' => $ticketId, 'priority_id' => $priorityId, 'priority_name' => $pRow['name']];
+    }
+
+    /**
+     * set_ticket_origin (discussion #568): sets the ticket's origin - an active one that is
+     * shared or belongs to the ticket's own company, as the ticket form offers.
+     *
+     * @param array $args  the action's args: ticket_id, origin_id
+     * @param array $payload  the run's payload, for the {{merge codes}}
+     */
+    private static function action_set_ticket_origin(array $args, array $payload): array
+    {
+        $ticketId = self::argInt($args, 'ticket_id', $payload);
+        $originId = self::argInt($args, 'origin_id', $payload);
+        if (!$ticketId) throw new Exception('ticket_id is required');
+        if (!$originId) throw new Exception('origin_id is required');
+        $conn = connectToDatabase();
+        self::assertRecordInRunCompany($conn, 'tickets', $ticketId, 'ticket');
+        $t = $conn->prepare('SELECT tenant_id FROM tickets WHERE id = ?');
+        $t->execute([$ticketId]);
+        $tenant = $t->fetchColumn();
+        $o = $conn->prepare('SELECT name FROM ticket_origins WHERE id = ? AND COALESCE(is_active, 1) = 1 AND (tenant_id IS NULL OR tenant_id <=> ?)');
+        $o->execute([$originId, $tenant === false || $tenant === null ? null : (int)$tenant]);
+        $name = $o->fetchColumn();
+        if ($name === false) throw new Exception("Origin {$originId} is not one this ticket can have - it is inactive or belongs to another company.");
+        $conn->prepare('UPDATE tickets SET origin_id = ?, updated_datetime = UTC_TIMESTAMP() WHERE id = ?')->execute([$originId, $ticketId]);
+        return ['ticket_id' => $ticketId, 'origin_id' => $originId, 'origin_name' => (string)$name];
     }
 
     /**

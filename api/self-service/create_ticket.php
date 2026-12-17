@@ -200,6 +200,9 @@ try {
     ]);
 
     $ticketId = $conn->lastInsertId();
+    // Discussion #568: the portal's origin, before anything fires ticket.created.
+    require_once __DIR__ . '/../../includes/ticket_portal_origin.php';
+    ticketApplyPortalOrigin($conn, (int)$ticketId);
     // GH #311: the requester's location, if Tickets -> Settings says so.
     require_once __DIR__ . '/../../includes/record_locations.php';
     ticketApplyRequesterLocation($conn, (int)$ticketId);

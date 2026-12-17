@@ -928,6 +928,9 @@ function catalogueCreateTicketFromSubmission(PDO $conn, array $sub, array $overr
         $userId, $tenantId,
     ]);
     $ticketId = (int)$conn->lastInsertId();
+    // Discussion #568: a catalogue request raised in the portal gets the portal's origin.
+    require_once __DIR__ . '/ticket_portal_origin.php';
+    ticketApplyPortalOrigin($conn, $ticketId);
     // GH #311: the requester's location, if Tickets -> Settings says so.
     require_once __DIR__ . '/record_locations.php';
     ticketApplyRequesterLocation($conn, (int)$ticketId);

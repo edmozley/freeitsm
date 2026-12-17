@@ -2156,6 +2156,14 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     </div>
                 </div>
 
+                <?php /* Discussion #568: the origin a portal ticket gets. Read by
+                         includes/ticket_portal_origin.php; "None" is saved as 0. */ ?>
+                <div class="form-group">
+                    <label for="portalOrigin"><?php echo htmlspecialchars(t('tickets.settings.general.portal_origin_label')); ?></label>
+                    <select id="portalOrigin" style="display:block;margin-top:var(--space-1, 4px);min-width:260px;"></select>
+                    <small style="color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.general.portal_origin_help')); ?></small>
+                </div>
+
                 <?php /* GH #563: keep unsent replies and forwards as drafts. On when never saved -
                          the requester's choice; see includes/ticket_reply_drafts.php. */ ?>
                 <div class="form-group">
@@ -7942,6 +7950,22 @@ function renderOversizeFields(string $px, bool $withLimits): void
             if (sel.value !== String(current)) sel.value = '';
         }
 
+        // Discussion #568: the origins a portal ticket can get - the active ones.
+        async function fillPortalOrigin(current) {
+            const sel = document.getElementById('portalOrigin');
+            if (!sel) return;
+            let origins = [];
+            try {
+                const r = await fetch(API_BASE + 'get_ticket_origins.php');
+                const d = await r.json();
+                origins = d.success ? (d.origins || []).filter(o => o.is_active === undefined || o.is_active === null || Number(o.is_active) === 1) : [];
+            } catch (e) { /* the list stays with None only */ }
+            sel.innerHTML = '<option value="0">' + escapeHtml(t('tickets.settings.general.portal_origin_none')) + '</option>'
+                + origins.map(o => '<option value="' + Number(o.id) + '">' + escapeHtml(o.name) + '</option>').join('');
+            sel.value = String(current || '0');
+            if (sel.value !== String(current || '0')) sel.value = '0';
+        }
+
         // General Settings Functions
         async function loadGeneralSettings() {
             try {
@@ -7959,6 +7983,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     // GH #560: both off when never saved (includes/ticket_after_reply.php).
                     document.getElementById('replyTakesOwnership').checked = data.settings.tickets_reply_takes_ownership === '1';
                     fillSendAndWaitStatus(data.settings.tickets_send_and_wait_status_id || '');
+                    fillPortalOrigin(data.settings.tickets_portal_origin_id || '0');   // discussion #568
                     // GH #563: absent (never saved) means ON, as ticketReplyDraftsOn() reads it.
                     const drafts = data.settings.ticket_reply_drafts;
                     document.getElementById('ticketReplyDrafts').checked =
@@ -8371,6 +8396,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 ticket_reply_drafts: document.getElementById('ticketReplyDrafts').checked ? '1' : '0',   // GH #563
                 tickets_reply_takes_ownership: document.getElementById('replyTakesOwnership').checked ? '1' : '0',   // GH #560
                 tickets_send_and_wait_status_id: document.getElementById('sendAndWaitStatus').value,                 // GH #560
+                tickets_portal_origin_id: document.getElementById('portalOrigin').value,                             // discussion #568
                 ticket_location_from_requester: document.getElementById('locationFromRequester').checked ? '1' : '0',
                 snooze_wake_hour: document.getElementById('snoozeWakeHour').value,
                 ticket_collapse_enabled:       document.getElementById('collapseEnabled').checked ? '1' : '0',

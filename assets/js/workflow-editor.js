@@ -461,6 +461,7 @@ const WFE = (() => {
                 case 'log_message':         snippet = String(args.message || ''); break;
                 case 'set_ticket_status':   if (args.status_id)   snippet = '→ ' + lookupLabel('ticket_status',   args.status_id);   break;
                 case 'set_ticket_priority': if (args.priority_id) snippet = '→ ' + lookupLabel('ticket_priority', args.priority_id); break;
+                case 'set_ticket_origin':   if (args.origin_id) snippet = '→ ' + lookupLabel('ticket_origin', args.origin_id); break;
                 case 'assign_ticket':       if (args.analyst_id)  snippet = '→ ' + lookupLabel('analyst',         args.analyst_id);  break;
                 case 'add_ticket_note':     snippet = String(args.note || ''); break;
                 case 'send_email':          snippet = String(args.subject || ''); break;
