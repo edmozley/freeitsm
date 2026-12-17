@@ -1393,6 +1393,48 @@ CREATE TABLE IF NOT EXISTS `job_runs` (
     KEY `idx_job_runs_started` (`started_datetime`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- GH #557: verbose import logs (Reporting -> Logs -> Imports), written only while
+-- "Log every import in detail" is on (system_settings import_log_verbose = '1').
+-- One row per upload to an import (Preview or Import), and its lines: the file, where
+-- it was on the server, the workbook, the columns, every row, and the end. Kept for
+-- import_log_keep_days (default 30). See includes/import_log.php.
+CREATE TABLE IF NOT EXISTS `import_logs` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `kind`              VARCHAR(30) NOT NULL,                     -- cost_centres | accounts
+    `mode`              VARCHAR(10) NOT NULL,                     -- preview | import
+    `outcome`           VARCHAR(10) NOT NULL,                     -- ok | refused | failed
+    `tenant_id`         INT NULL,
+    `analyst_id`        INT NULL,
+    `started_datetime`  DATETIME NOT NULL,
+    `finished_datetime` DATETIME NULL,
+    `duration_ms`       INT NULL,
+    `file_name`         VARCHAR(255) NULL,
+    `file_type`         VARCHAR(100) NULL,                        -- as the browser said
+    `file_size`         BIGINT NULL,
+    `file_modified`     DATETIME NULL,                            -- last saved on their computer (UTC)
+    `file_sha256`       CHAR(64) NULL,
+    `row_count`         INT NULL,                                 -- rows under the headings
+    `counts_json`       TEXT NULL,
+    `summary`           VARCHAR(500) NULL,
+    PRIMARY KEY (`id`),
+    KEY `idx_import_logs_started` (`started_datetime`),
+    KEY `idx_import_logs_kind` (`kind`, `started_datetime`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `import_log_lines` (
+    `id`          INT NOT NULL AUTO_INCREMENT,
+    `log_id`      INT NOT NULL,
+    `seq`         INT NOT NULL,
+    `step`        VARCHAR(12) NOT NULL,                           -- file | server | workbook | columns | row | end
+    `outcome`     VARCHAR(12) NOT NULL,                           -- info | ok | warn | error | create | update | unchanged | deactivate | refused | skipped
+    `line_no`     INT NULL,                                       -- the spreadsheet line
+    `message`     VARCHAR(1000) NOT NULL,
+    `detail_json` TEXT NULL,
+    `at_ms`       INT NULL,                                       -- milliseconds from the start
+    PRIMARY KEY (`id`),
+    KEY `idx_import_log_lines_log` (`log_id`, `seq`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- One row per source a run worked through (a tracker connection, a directory, a
 -- server, a part of a job), so one failing source makes the run PARTIAL and is
 -- named. A source is failing until a later run processes THAT source successfully.

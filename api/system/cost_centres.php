@@ -22,6 +22,7 @@ require_once '../../includes/admin_api_guard.php';   // System admins only
 require_once '../../includes/functions.php';
 require_once '../../includes/services/cost_centres.php';
 require_once '../../includes/spreadsheet.php';
+require_once '../../includes/import_log.php';   // GH #557: verbose import logs
 
 /** The columns of an import/export, and the headings each is recognised by. */
 function costCentreColumns(): array
@@ -188,41 +189,61 @@ try {
     }
 
     if ($method === 'POST' && $action === 'import') {
+        // GH #557: with verbose import logging on (Reporting -> Settings), every step is logged
+        // (includes/import_log.php); off, $log is null and nothing is written. Either way the
+        // temporary upload is deleted when the request is done (importLogDone).
+        $apply = ($_POST['apply'] ?? '0') === '1';
+        $log = ImportLog::start($conn, 'cost_centres', $apply, $companyId, (int)($_SESSION['analyst_id'] ?? 0));
         $f = $_FILES['file'] ?? null;
-        if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) {
-            costCentreJsonFail(($f['error'] ?? 0) === UPLOAD_ERR_INI_SIZE ? 'The file is larger than this server accepts.' : 'Choose a file to import.');
-        }
-        $ext = strtolower(pathinfo((string)$f['name'], PATHINFO_EXTENSION));
-        if (!in_array($ext, ['csv', 'txt', 'xlsx', 'xls'], true)) costCentreJsonFail('Use an Excel workbook (.xlsx) or a CSV file.');
-
+        $tmp = $f['tmp_name'] ?? null;
+        $fail = function (string $message) use ($log, $tmp) { importLogDone($log, $tmp, 'failed', $message); costCentreJsonFail($message); };
+        if ($log && $f) $log->upload($f, $_POST['file_modified'] ?? null);
         try {
-            $sheet = spreadsheetRead($f['tmp_name'], (string)$f['name']);
-        } catch (RuntimeException $e) {
-            costCentreJsonFail($e->getMessage());
-        }
-        if (count($sheet) < 2) costCentreJsonFail('The file has no rows under its headings.');
-
-        // Map the heading row onto our columns. Unknown headings are ignored, so
-        // an ERP export with twenty columns works as long as it has a code.
-        $norm = fn($s) => preg_replace('/[^a-z0-9äöüß]+/u', '', mb_strtolower((string)$s));
-        $map = [];
-        foreach ($sheet[0] as $i => $heading) {
-            foreach (costCentreColumns() as $field => $names) {
-                if (!isset($map[$field]) && in_array($norm($heading), $names, true)) { $map[$field] = $i; break; }
+            if (!$f || ($f['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name'])) {
+                $fail(($f['error'] ?? 0) === UPLOAD_ERR_INI_SIZE ? 'The file is larger than this server accepts.' : 'Choose a file to import.');
             }
-        }
-        if (!isset($map['code'])) costCentreJsonFail('The first row must be headings, and one of them must be Code. Download an export to see the layout.');
+            $ext = strtolower(pathinfo((string)$f['name'], PATHINFO_EXTENSION));
+            if (!in_array($ext, ['csv', 'txt', 'xlsx', 'xls'], true)) $fail('Use an Excel workbook (.xlsx) or a CSV file.');
 
-        $rows = [];
-        foreach (array_slice($sheet, 1) as $n => $line) {
-            $r = ['line' => $n + 2];
-            foreach ($map as $field => $i) $r[$field] = $line[$i] ?? '';
-            $rows[] = $r;
+            try {
+                $sheet = spreadsheetRead($f['tmp_name'], (string)$f['name']);
+            } catch (RuntimeException $e) {
+                $fail($e->getMessage());
+            }
+            if ($log) $log->workbook($f['tmp_name'], (string)$f['name'], count($sheet));
+            if (count($sheet) < 2) $fail('The file has no rows under its headings.');
+
+            // Map the heading row onto our columns. Unknown headings are ignored, so
+            // an ERP export with twenty columns works as long as it has a code.
+            $norm = fn($s) => preg_replace('/[^a-z0-9äöüß]+/u', '', mb_strtolower((string)$s));
+            $map = [];
+            foreach ($sheet[0] as $i => $heading) {
+                foreach (costCentreColumns() as $field => $names) {
+                    if (!isset($map[$field]) && in_array($norm($heading), $names, true)) { $map[$field] = $i; break; }
+                }
+            }
+            if ($log) $log->columns($sheet[0], $map, costCentreColumns());
+            if (!isset($map['code'])) $fail('The first row must be headings, and one of them must be Code. Download an export to see the layout.');
+
+            $rows = [];
+            foreach (array_slice($sheet, 1) as $n => $line) {
+                $r = ['line' => $n + 2];
+                foreach ($map as $field => $i) $r[$field] = $line[$i] ?? '';
+                $rows[] = $r;
+            }
+            $report = CostCentresService::sync($conn, $actor, $companyId, $rows, [
+                'dry_run'            => !$apply,
+                'deactivate_missing' => ($_POST['deactivate_missing'] ?? '0') === '1',
+            ]);
+            if ($log) $log->rows($rows, $report);
+            $c = $report['counts'];
+            importLogDone($log, $tmp, $report['errors'] ? 'refused' : 'ok',
+                ($report['errors'] ? count($report['errors']) . ' row(s) refused, nothing written' : ($report['applied'] ? 'imported' : 'previewed'))
+                . " - create {$c['create']}, update {$c['update']}, unchanged {$c['unchanged']}, make inactive {$c['deactivate']}", $c);
+        } catch (Throwable $e) {
+            importLogDone($log, $tmp, 'failed', $e->getMessage());
+            throw $e;
         }
-        $report = CostCentresService::sync($conn, $actor, $companyId, $rows, [
-            'dry_run'            => ($_POST['apply'] ?? '0') !== '1',
-            'deactivate_missing' => ($_POST['deactivate_missing'] ?? '0') === '1',
-        ]);
         echo json_encode(['success' => true, 'columns' => array_keys($map), 'report' => $report]);
         exit;
     }

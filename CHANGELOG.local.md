@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3543 | Reporting | Feature | Import logs: with "Log every import in detail" on (Reporting -> Settings), every Cost centres and Accounts import is logged step by step on Reporting -> Logs -> Imports - the file and its fingerprint, where the server kept it and that it was deleted, the columns recognised, and what happened to every row (GH #557). |
 | 3542 | Languages | Fix | Multi-line strings in German, and the workflow domains placeholder in 23 languages, are stored as \n escapes, so they read the same on a Windows checkout as on Linux. |
 | 3541 | Languages | Improvement | German: the 587 strings missing in 6.7.0 are translated (ticket participants, Knowledge, Assets, Files and more), so German is at 100% (PR #579 by @Dr4inder). |
 | 3540 | Contracts | Improvement | The Contracts sidebar no longer repeats the header's links; the RFP Builder keeps its link to its own guide (PR #575 by @Dr4inder). |

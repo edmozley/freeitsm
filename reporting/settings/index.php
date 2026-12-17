@@ -28,6 +28,8 @@ Tz::init();
 requireModuleAccess('reporting');
 require_once '../../includes/job_health.php';
 $maySet = jobHealthMayConfigure(connectToDatabase(), (int)$_SESSION['analyst_id']);
+require_once '../../includes/import_log.php';
+$mayImports = importLogMayView(connectToDatabase(), (int)$_SESSION['analyst_id']);
 // Ask AI about a run (Job-Logs-Design, point 4): Reporting AI's provider, model and key. The key
 // spends money and no manifest tab owns it, so analystCanManageAiNamespace() allows administrators only.
 require_once '../../includes/settings_keys.php';
@@ -103,6 +105,13 @@ $e = fn(string $k, array $p = []) => htmlspecialchars(t($k, $p));
             <h2><?php echo $e('reporting.logging.heading'); ?></h2>
             <p><?php echo $e('reporting.logging.intro'); ?></p>
             <div id="rsLog"><?php echo $e('reporting.logs.loading'); ?></div>
+        </div>
+        <?php endif; ?>
+        <?php if ($mayImports): // GH #557: verbose import logs, administrators only ?>
+        <div class="rs-section" id="rsImports">
+            <h2><?php echo $e('reporting.imports.settings_heading'); ?></h2>
+            <p><?php echo $e('reporting.imports.settings_intro'); ?></p>
+            <div id="rsImp"><?php echo $e('reporting.logs.loading'); ?></div>
         </div>
         <?php endif; ?>
         <?php if ($mayAi): ?>
@@ -210,8 +219,37 @@ $e = fn(string $k, array $p = []) => htmlspecialchars(t($k, $p));
             load();
         }
 
+        // ── Imports (GH #557): log every import in detail ────────────────────
+        const IT = (k, p) => t('reporting.imports.' + k, p);
+        async function loadImportsSetting() {
+            const el = document.getElementById('rsImp');
+            if (!el) return;
+            try {
+                const d = await (await fetch('../../api/reporting/import_logs.php?view=settings')).json();
+                if (!d.success) throw new Error(d.error || '');
+                el.innerHTML = `<label class="rs-switch"><input type="checkbox" id="rsImpOn" ${d.on ? 'checked' : ''}> ${esc(IT('switch_label'))}</label>
+                    <div class="rs-hint">${esc(IT('switch_hint'))}</div>
+                    ${d.ready ? '' : `<div class="rs-hint">${esc(IT('not_ready'))}</div>`}
+                    <h3>${esc(LT('keep_heading'))}</h3>
+                    <div class="rs-fields"><div class="rs-field"><label>${esc(LT('keep_days_label'))} <input type="number" id="rsImpDays" min="1" max="3650" value="${+d.keep_days}"></label></div></div>
+                    <div class="rs-hint flush">${esc(IT('keep_hint', { n: d.runs }))} <a href="../logs/imports/">${esc(IT('open_log'))}</a></div>
+                    <div class="rs-actions"><button type="button" class="btn btn-primary" onclick="saveImportsSetting()">${esc(t('common.save'))}</button><span class="rs-saved" id="rsImpSaved" hidden>${esc(LT('saved'))}</span></div>`;
+            } catch (e) {
+                el.innerHTML = `<div class="rs-status warn">${esc(t('reporting.logs.load_error', { error: e.message }))}</div>`;
+            }
+        }
+        async function saveImportsSetting() {
+            const body = { action: 'settings', on: document.getElementById('rsImpOn').checked, keep_days: document.getElementById('rsImpDays').value };
+            const d = await (await fetch('../../api/reporting/import_logs.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
+            if (!d.success) { alert(d.error || ''); return; }
+            const ok = document.getElementById('rsImpSaved');
+            ok.hidden = false;
+            setTimeout(() => { ok.hidden = true; }, 2500);
+        }
+
         load();
         loadLogging();
+        loadImportsSetting();
     </script>
     <?php endif; ?>
     <?php if ($mayAi): ?><script src="../../assets/js/ai-settings.js?v=5"></script><?php endif; ?>

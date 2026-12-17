@@ -310,6 +310,12 @@ $translationNamespaces = ['common', 'reporting'];
                     <p><?php echo htmlspecialchars(t('reporting.help.s3_jobs_told')); ?></p>
                     <p class="help-note"><?php echo htmlspecialchars(t('reporting.help.s3_jobs_edit')); ?></p>
                     <p class="help-note"><?php echo htmlspecialchars(t('reporting.help.s3_jobs_run_now')); ?></p>
+                    <h4 id="import-logs"><?php echo htmlspecialchars(t('reporting.help.s3_implogs_heading')); ?></h4>
+                    <p><?php echo htmlspecialchars(t('reporting.help.s3_implogs_intro')); ?></p>
+                    <p><?php echo htmlspecialchars(t('reporting.help.s3_implogs_file')); ?></p>
+                    <p><?php echo htmlspecialchars(t('reporting.help.s3_implogs_rows')); ?></p>
+                    <p><?php echo htmlspecialchars(t('reporting.help.s3_implogs_old_file')); ?></p>
+                    <p class="help-note"><?php echo htmlspecialchars(t('reporting.help.s3_implogs_switch')); ?></p>
                 </div>
 
                 <!-- Section 5: Understanding the Data (highlighted) -->

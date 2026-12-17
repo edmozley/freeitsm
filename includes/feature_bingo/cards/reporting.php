@@ -176,4 +176,19 @@ return [
         'link'     => 'reporting/logs/jobs/',
         'check'    => ['setting', 'job_health_config', 'nonempty'],
     ],
+    [
+        'id'       => 'reporting.import_logs',
+        'module'   => 'reporting',
+        'tier'     => 'extra',
+        'category' => 'governance',
+        'title'    => 'Import logs',
+        'what'     => 'Log every spreadsheet import in detail (Reporting -> Settings -> Imports): the file that arrived, its fingerprint, where the server kept it and that it was deleted, the columns recognised, and what happened to every row - on Reporting -> Logs -> Imports (GH #557).',
+        'why'      => '"It used my old file" cannot be answered from the import screen. The log says which bytes arrived and what was read from them, row by row.',
+        'done'     => 'Detailed import logging is on and has logged an import.',
+        'link'     => 'reporting/logs/imports/',
+        'check'    => ['all', [
+            ['setting', 'import_log_verbose', 'nonempty'],
+            ['rows', 'import_logs'],
+        ]],
+    ],
 ];

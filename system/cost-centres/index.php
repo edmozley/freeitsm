@@ -670,6 +670,7 @@ $ccT = fn(string $k) => t('system.cost_centres.' . $k);
             fd.append('apply', apply ? '1' : '0');
             fd.append('deactivate_missing', $('ccDeactivate').checked ? '1' : '0');
             fd.append('file', f);
+            fd.append('file_modified', String(f.lastModified || ''));   // GH #557: when it was last saved, for the import log
             const d = await (await fetch(API, { method: 'POST', credentials: 'same-origin', body: fd })).json();
             if (!d.success) { toast(d.error || T('import_failed'), 'error'); return null; }
             return d.report;

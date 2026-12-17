@@ -35,6 +35,9 @@ $DB_VERIFY_TABLE_OVERRIDES = [
     'document_links' => 'system',
     // Feature Bingo's "Not for us" list - administered in System.
     'feature_bingo_dismissed' => 'system',
+    // GH #557: verbose import logs - read on Reporting -> Logs -> Imports
+    'import_logs'             => 'reporting',
+    'import_log_lines'        => 'reporting',
     // System -> Preference templates (discussion #124).
     'preference_templates'    => 'system',
     // The self-service portal's people and their bell sit with the requesters

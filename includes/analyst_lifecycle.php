@@ -276,6 +276,7 @@ function analystReferenceRegistry(): array {
         ['task_checklist_item_events', 'analyst_id', 'history'],
         ['checklist_template_versions', 'analyst_id', 'history'],
         ['job_runs', 'analyst_id', 'history'],
+        ['import_logs', 'analyst_id', 'history'],     // GH #557: who ran an import (verbose import logs)
         ['task_audit', 'analyst_id', 'history'],
         ['task_time_entries', 'analyst_id', 'history'],
         ['task_comments', 'analyst_id', 'history'],

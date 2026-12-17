@@ -25,7 +25,10 @@ if (($_GET['tab'] ?? '') === 'jobs') {
 }
 
 require_once '../../includes/job_health.php';
+require_once '../../includes/import_log.php';
 $conn = connectToDatabase();
+$importsVisible = importLogMayView($conn, (int)$_SESSION['analyst_id']);
+$importsOn = $importsVisible && importLogSettings($conn)['on'];
 $jobsVisible = jobHealthMayView($conn, (int)$_SESSION['analyst_id']);
 // The Background jobs card says whether anything needs attention - the same summary
 // Watchtower reads. A failed read says so rather than claiming all is well.
@@ -112,6 +115,17 @@ $e = fn(string $k, array $p = []) => htmlspecialchars(t($k, $p));
                     <h3><?php echo $e('reporting.logs.tab_email_import'); ?></h3>
                     <p><?php echo $e('reporting.logs.card_email_desc'); ?></p>
                 </a>
+
+                <?php if ($importsVisible): // GH #557: verbose import logs, administrators only ?>
+                <a href="imports/" class="report-card">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><polyline points="9 15 12 18 15 15"></polyline><line x1="12" y1="11" x2="12" y2="18"></line>
+                    </svg>
+                    <h3><?php echo $e('reporting.logs.tab_imports'); ?></h3>
+                    <p><?php echo $e('reporting.logs.card_imports_desc'); ?></p>
+                    <span class="card-note <?php echo $importsOn ? 'ok' : 'warn'; ?>"><?php echo $e($importsOn ? 'reporting.imports.card_on' : 'reporting.imports.card_off'); ?></span>
+                </a>
+                <?php endif; ?>
 
                 <?php if ($jobsVisible): ?>
                 <a href="jobs/" class="report-card">

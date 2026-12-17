@@ -128,3 +128,8 @@ jobs:
       # Accounts (GH #557). Files only.
       - name: Imports send what they previewed
         run: php tests/import-file-snapshot.php
+
+      # GH #557: verbose import logs - a run's lines (columns, every row's outcome), the upload
+      # deleted with logging off, and both import endpoints wired. No database needed.
+      - name: import logs say what happened to every row
+        run: php tests/import-log.php

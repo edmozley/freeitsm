@@ -109,6 +109,7 @@ require __DIR__ . '/_top.php';
     </ul>
     <p>Accounts are matched on their code: codes already in the list are updated, new ones are added, and <strong>nothing is ever deleted</strong>. Switch on <strong>Make accounts that are not in the file inactive</strong> when the file is your complete chart.</p>
     <p><strong>Preview</strong> shows exactly what will happen, row by row, before anything changes. If any row has a problem, every problem is listed with its line number and <strong>nothing is imported</strong>. Fix the file, <strong>choose it again</strong> and preview again - the screen asks for it by name if you forget. <strong>Import</strong> brings in exactly the copy you previewed, even if the file has changed since.</p>
+    <p><strong>If an import seems to use the wrong file,</strong> an administrator can switch on <strong>Reporting -&gt; Settings -&gt; Imports</strong>. Every Preview and Import is then logged step by step on <strong>Reporting -&gt; Logs -&gt; Imports</strong>: the file that arrived, when it was last saved, its fingerprint, where the server kept it and that it was deleted, which columns were recognised, and what happened to every row.</p>
     <div class="help-note warn"><strong>Leading zeros and CSV files.</strong> If you open a CSV in Excel and save it again, Excel turns 0010 into 10 before FreeITSM sees the file. Edit your chart in the <strong>Excel export</strong>: its codes are stored as text, so the zeros stay.</div>
 </div>
 
