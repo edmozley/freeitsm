@@ -203,8 +203,12 @@ return [
         'checklist_value_needed' => 'Geben Sie einen Wert ein, bevor Sie diesen Schritt abhaken.',
         'checklist_value_placeholder' => 'Wert',
         'checklist_done_by' => '{name}, {when}',
-        'checklist_block' => "Diese Aufgabe kann noch nicht abgeschlossen werden. Erledigen Sie zuerst diese Arbeit:\n{list}",
-        'checklist_warn' => "Diese Arbeit ist noch nicht erledigt:\n{list}\n\nAufgabe trotzdem abschließen? Dies wird im Verlauf der Aufgabe festgehalten.",
+        'checklist_block' => 'Diese Aufgabe kann noch nicht abgeschlossen werden. Erledigen Sie zuerst diese Arbeit:
+{list}',
+        'checklist_warn' => 'Diese Arbeit ist noch nicht erledigt:
+{list}
+
+Aufgabe trotzdem abschließen? Dies wird im Verlauf der Aufgabe festgehalten.',
         'checklist_failed' => 'Die Checkliste konnte nicht aktualisiert werden',
         'start_date' => 'Startdatum',
         'work_start' => 'Arbeit beginnt',
@@ -790,6 +794,10 @@ return [
         'archive_after_name' => 'Erledigte Aufgaben automatisch archivieren',
         'archive_never' => 'Nie',
         'archive_days' => 'Nach {days} Tagen',
+        'hide_done_columns_name' => 'Spalten Erledigt und Abgebrochen bei aktivem „Erledigte ausblenden“',
+        'hide_done_columns_keep' => 'Bleiben leer auf dem Board, damit eine Karte hineingezogen werden kann',
+        'hide_done_columns_drop' => 'Verschwinden vom Board, damit die offene Arbeit Platz hat',
+        'hide_done_columns_desc' => 'Für alle. Wenn sie vom Board verschwinden, wird die Anzahl der ausgeblendeten Aufgaben neben „Erledigte ausblenden“ angezeigt, und eine Aufgabe kann weiterhin über ihr Rechtsklickmenü (Status) oder ihr Panel abgeschlossen werden.',
         'archive_after_desc' => 'Gezählt ab dem Abschluss der Aufgabe. Jeder kann eine erledigte Aufgabe auch sofort archivieren, über ihr Rechtsklick-Menü oder die Archiv-Schaltfläche einer Spalte „Erledigt“. Wird eine Aufgabe wieder geöffnet, kehrt sie zurück.',
         'tab_time' => 'Zeit',
         'time_heading' => 'Zeit bei Aufgaben',
@@ -826,6 +834,9 @@ return [
         'evidence_delete_allow' => 'Erlaubt und als Entfernt aufbewahrt',
         'evidence_delete_refuse' => 'Nicht erlaubt - stattdessen überspringen',
         'evidence_delete_desc' => 'Erlaubt, eine eingefrorene Kopie der Durchführung - ihre Checklistenergebnisse, Ausnahmen und ihr Verlauf - bleibt erhalten, und der Bericht zeigt sie als Entfernt.',
+        'complete_status_name' => 'Das Abschließen einer Aufgabe setzt',
+        'complete_status_desc' => 'Wird von der Schaltfläche Abschließen in der Arbeitsansicht einer Aufgabe und vom Kontrollkästchen einer Teilaufgabe verwendet. Ohne Auswahl ist es der erste geschlossene Status in der Liste oben – würde Abgebrochen über Erledigt verschoben, würden sie Aufgaben also abbrechen.',
+        'complete_status_auto' => 'Automatisch – der erste geschlossene Status ({name})',
         'evidence_skip_status_name' => 'Status, in den eine übersprungene Durchführung wechselt',
         'evidence_skip_status_desc' => 'Überspringen schließt eine Durchführung, daher wird ein geschlossener Status benötigt. Der Bericht erkennt das Überspringen am Datensatz, nicht am Namen des Status.',
         'evidence_skip_status_auto' => 'Der letzte geschlossene Status ({name})',
@@ -1162,6 +1173,7 @@ return [
         'settings_lookups_heading' => 'Status &amp; Prioritäten',
         'settings_lookups_body' => 'Diese beiden Tabs verwalten die Auswahllisten, auf die jede Aufgabe zurückgreift. Jede Zeile hat einen Namen, eine Farbe und eine Anzeigereihenfolge; Sie fügen Zeilen mit den Schaltflächen rechts hinzu, bearbeiten oder löschen sie.',
         'settings_field_statuses' => '<strong>Status</strong> &mdash; die Workflow-Zustände, die zugleich als Board-Spalten dienen (in Anzeigereihenfolge angezeigt). Ein Status ist der <em>Standard</em> für neue Aufgaben. Ein als <em>Geschlossen</em> markierter Status gilt als erledigt &mdash; Aufgaben, die dorthin verschoben werden, erhalten einen Abschlusszeitpunkt und fallen aus den Zählern offener Aufgaben heraus. Ein Status kann auch auf inaktiv gesetzt werden, um ihn außer Gebrauch zu nehmen, ohne die Historie zu verlieren.',
+        'settings_field_complete_status' => '<strong>Das Abschließen einer Aufgabe setzt</strong> (unter den Status) &mdash; der geschlossene Status, den die Schaltfläche <em>Abschließen</em> der Arbeitsansicht und das Kontrollkästchen einer Teilaufgabe verwenden (im Rechtsklickmenü setzt <em>Status</em> den Status, den Sie auswählen). Bleibt es auf Automatisch, ist es der erste geschlossene Status in Ihrer Reihenfolge, bei einer Standardinstallation <em>Erledigt</em>; wählen Sie einen aus, damit eine Umsortierung der Status nie dazu führen kann, dass Aufgaben stattdessen abgebrochen werden.',
         'settings_field_priorities' => '<strong>Prioritäten</strong> &mdash; die Prioritätsstufen, die als farbiger Punkt auf jeder Karte angezeigt werden. Eine Priorität ist der Standard für neue Aufgaben.',
         'settings_card_heading' => 'Karte',
         'settings_card_body' => 'Der Tab Karte enthält eine Reihe von Kontrollkästchen, die festlegen, welche zusätzlichen Details auf jeder Board- und Listenkarte erscheinen, damit Sie Aufgaben überfliegen können, ohne sie zu öffnen: Prioritätspunkt, Initialen des Zugewiesenen, Team, Startdatum, Fälligkeitsdatum, ein Beschreibungsauszug, Teilaufgaben-Fortschritt und die Anzeige verknüpfter Elemente. Der Aufgabentitel wird immer angezeigt. Änderungen werden beim nächsten Laden des Boards wirksam.',

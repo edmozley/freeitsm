@@ -17,6 +17,8 @@ return [
     'username_or_email' => 'Benutzername oder E-Mail',
     'password' => 'Passwort',
     'sign_in' => 'Anmelden',
+    'keep_signed_in' => '{days} Tage angemeldet bleiben',
+    'keep_signed_in_one' => '1 Tag angemeldet bleiben',
     'forgot' => 'Passwort vergessen?',
     'email' => 'E-Mail',
     'email_placeholder' => 'name@beispiel.de',
