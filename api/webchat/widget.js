@@ -37,6 +37,9 @@
     var opened = false;
     var started = false;      // conversation created (have a token) and chat view shown
     var closed = false;
+    // GH #580: true once a person has been asked for or has joined (poll.php's handed_off).
+    // From then on the AI says nothing, so the visitor must not see its typing dots.
+    var handedOff = false;
 
     /** The full address of one of the web chat endpoints, next to this script. */
     function api(path) { return BASE + path; }
@@ -342,7 +345,9 @@
         // answer, and that shouldn't hold up showing what they just typed.
         addMessage({ from: 'visitor', body: text });
         // Show "typing…" while a reply is genuinely expected (AI on and within hours).
-        if (cfg && cfg.ai_enabled && cfg.is_open !== false) { showTyping(); }
+        // TRAP: not after a hand-off (GH #580) - the AI is silent then, and the dots would
+        // sit there until the analyst's next message, looking like the AI was about to answer.
+        if (cfg && cfg.ai_enabled && cfg.is_open !== false && !handedOff) { showTyping(); }
         var btn = el('.foot .send');
         if (btn) { btn.disabled = true; }
         fetch(api('send.php'), {
@@ -361,6 +366,9 @@
             if (typeof d.msg_id === 'number' && d.msg_id > lastId) { lastId = d.msg_id; }
             sendInFlight = false;
             if (d.notice) { hideTyping(); addMessage({ kind: 'system', body: d.notice }); }
+            // send.php waits for the AI, so ai === false means no AI answer is coming.
+            if (d.ai === false) { hideTyping(); }
+            if (d.handed_off) { handedOff = true; }
             poll(); // pull the reply straight back so it shows immediately
         }).catch(function () {
             if (btn) { btn.disabled = false; }
@@ -395,7 +403,7 @@
                 if ((d.messages || []).length) { hideTyping(); }
                 (d.messages || []).forEach(function (m) { addMessage(m); });
                 // GH #525: once a person has been asked for (or has joined), the offer goes.
-                if (d.handed_off) { hideEscBar(); }
+                if (d.handed_off) { handedOff = true; hideEscBar(); }
                 if (typeof d.last_id === 'number') { lastId = d.last_id; }
                 if (d.closed && !closed) {
                     closed = true;

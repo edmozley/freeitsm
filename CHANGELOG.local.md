@@ -14,6 +14,8 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3549 | Web chat | Improvement | The web chat AI now sees the last 20 messages of the conversation (up to about 8,000 characters) instead of 6, and is told how many times it has replied and not to repeat a step it already gave, so rules like "after three troubleshooting steps, offer a technician" can be followed (GH #580). |
+| 3548 | Web chat | Fix | The AI's typing dots no longer appear after a person has been asked for or has taken over the chat, and they go at once when no AI answer is coming instead of spinning until the analyst's next message (GH #580). |
 | 3547 | Tickets | Feature | Statuses that snooze: a status can snooze every ticket that enters it until the requester replies, or for at most a number of days, and name the status it moves to when they reply; leaving the status wakes it (GH #562). |
 | 3546 | Tickets | Feature | After a reply: a second Send button "Send and set to <status>", a tick that makes replying to an unassigned ticket assign it to you, the workflow trigger "An analyst replied to a ticket", the actions "Assign ticket to the analyst who replied", "Assign ticket to its department's default team" and "Snooze ticket", and a Default team on each department (GH #560). |
 | 3545 | Tickets | Feature | Reply templates: an analyst can suggest one of their own templates for everyone; the people who manage the shared templates get a notification and accept it (editing it first) or decline it with a reason, and the analyst is told either way - their own copy stays (GH #564). |

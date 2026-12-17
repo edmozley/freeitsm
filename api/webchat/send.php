@@ -151,4 +151,18 @@ if ($aiShouldAnswer) {
     $resp['notice'] = $offline;
 }
 
+// GH #580: tell the widget whether an AI answer was written, so it drops its typing dots
+// straight away when none is coming (a person has taken over, the reply limit was
+// reached), and whether the conversation is now with a person.
+$resp['ai'] = $aiShouldAnswer && isset($r) && $r['ok'] && $r['answer'] !== '';
+try {
+    // Re-read: webchatHandOff() above may have just set it.
+    $fresh = $conn->prepare('SELECT handoff_datetime, agent_joined_datetime FROM webchat_conversations WHERE id = ?');
+    $fresh->execute([(int) $conv['id']]);
+    $fr = $fresh->fetch(PDO::FETCH_ASSOC) ?: [];
+    $resp['handed_off'] = !empty($fr['handoff_datetime']) || !empty($fr['agent_joined_datetime']);
+} catch (Throwable $e) {
+    // Columns not there yet (before Database Verification) - the poll will tell it later.
+}
+
 echo json_encode($resp);

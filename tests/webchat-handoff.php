@@ -128,6 +128,14 @@ try {
     ok('the first analyst reply: "<first name> has joined the chat"', $joined && $joined['body'] === "$first has joined the chat.", json_encode($p['messages'] ?? []));
     ok('...and the reply shows under the analyst\'s name, not the widget\'s', $reply && $reply['name'] === $first, json_encode($reply));
     ok('...and the conversation records that a person joined', !empty($conv($t1)['agent_joined_datetime']));
+    // GH #580: the visitor writes again while the analyst has the chat - send.php must say
+    // no AI answer is coming, so the widget drops (and never shows) its typing dots.
+    $r = $api('send.php', ['key' => $key, 'token' => $t1, 'message' => 'Thanks, it still says error 5']);
+    ok('GH #580: a message after the analyst joined - send says ai: false and handed_off: true', !empty($r['success'])
+        && array_key_exists('ai', $r) && $r['ai'] === false && !empty($r['handed_off']), json_encode($r));
+    $wjs = (string) file_get_contents(__DIR__ . '/../api/webchat/widget.js');
+    ok('GH #580: the widget shows no typing dots once handed off', str_contains($wjs, '!handedOff) { showTyping(); }')
+        && str_contains($wjs, 'if (d.ai === false) { hideTyping(); }'));
 
     // ── Assist: Talk to a person ──
     $conn->prepare("UPDATE webchat_widgets SET ai_mode = 'assist', ai_max_replies = 0 WHERE id = ?")->execute([$widgetId]);

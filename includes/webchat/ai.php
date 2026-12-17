@@ -16,6 +16,10 @@ require_once __DIR__ . '/../knowledge/audience.php';   // Audience:: is used dir
 require_once __DIR__ . '/../knowledge/ai_rules.php';   // GH #525: the service desk's rules
 require_once __DIR__ . '/handoff.php';                 // GH #525: WEBCHAT_HANDOFF_TOKEN
 
+/** GH #580: how much of the conversation the AI sees - enough to count its own steps. */
+const WEBCHAT_AI_HISTORY_MESSAGES = 20;
+const WEBCHAT_AI_HISTORY_CHARS    = 8000;
+
 /** Is a Knowledge AI provider/key configured? (Cheap check before spending the budget.) */
 function webchatAiConfigured(PDO $conn): bool
 {
@@ -41,7 +45,8 @@ function webchatAiConfigured(PDO $conn): bool
  * we verified neither.
  *
  * @param string $question  the visitor's latest message - untrusted
- * @param array $history  earlier messages, each ['sender' => 'visitor'|..., 'body' => text]; the last six are used
+ * @param array $history  earlier messages, each ['sender' => 'visitor'|..., 'body' => text]; the last
+ *                        WEBCHAT_AI_HISTORY_MESSAGES are used, newest kept when over WEBCHAT_AI_HISTORY_CHARS
  * @param bool $personOffered  the widget lets visitors ask for a person (GH #525): the AI is told to answer
  *                             WEBCHAT_HANDOFF_TOKEN when they ask for one or agree to one
  */
@@ -72,12 +77,25 @@ function webchatAiReply(PDO $conn, string $question, array $history = [], ?int $
 
     $userMsg = $question;
     if (!empty($history)) {
-        $lines = '';
-        foreach (array_slice($history, -6) as $m) {
-            $who = ($m['sender'] ?? '') === 'visitor' ? 'Visitor' : 'Assistant';
-            $lines .= $who . ': ' . trim((string) ($m['body'] ?? '')) . "\n";
+        // GH #580: rules such as "after three troubleshooting steps, offer a technician" need
+        // the whole conversation - with only the last six messages the AI could neither count
+        // its steps nor see which ones it had already suggested, and went round in circles.
+        // TRAP: keep the newest lines when trimming to the character cap, never the oldest.
+        $kept = [];
+        $chars = 0;
+        foreach (array_reverse(array_slice($history, -WEBCHAT_AI_HISTORY_MESSAGES)) as $m) {
+            $who  = ($m['sender'] ?? '') === 'visitor' ? 'Visitor' : 'Assistant';
+            $line = $who . ': ' . trim((string) ($m['body'] ?? ''));
+            if ($chars + mb_strlen($line) > WEBCHAT_AI_HISTORY_CHARS && $kept) break;
+            $kept[] = $line;
+            $chars += mb_strlen($line);
         }
-        $userMsg = "Conversation so far:\n" . $lines . "\nVisitor's latest message: " . $question;
+        $answers = 0;
+        foreach ($history as $m) { if (($m['sender'] ?? '') !== 'visitor') $answers++; }
+        $userMsg = "Conversation so far:\n" . implode("\n", array_reverse($kept)) . "\n\n"
+            . "You have already replied " . $answers . " time(s) in this conversation. Do not repeat a step "
+            . "or suggestion you have already given; if the steps so far have not solved it, say so.\n\n"
+            . "Visitor's latest message: " . $question;
     }
 
     try {
