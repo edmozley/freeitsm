@@ -23,7 +23,7 @@ try {
     $sensCol = ticketSensitivityReady($conn) ? 'default_sensitivity' : "'normal' AS default_sensitivity";
     // GH #560: the department's default team, once Database Verification has added it.
     try { $conn->query('SELECT default_team_id FROM departments LIMIT 0'); $teamCol = ', default_team_id'; }
-    catch (Throwable) { $teamCol = ', NULL AS default_team_id'; }
+    catch (Throwable $e) { $teamCol = ', NULL AS default_team_id'; }
     $sql = "SELECT id, name, description, is_active, display_order, $sensCol, created_datetime$teamCol
             FROM departments
             ORDER BY display_order, name";
