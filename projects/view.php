@@ -679,7 +679,10 @@ $projectId = (int)($_GET['id'] ?? 0);
                     <div class="form-group"><label for="pmSupplier"><?php echo htmlspecialchars(t('projects.contractors.supplier')); ?></label><select id="pmSupplier"></select></div>
                     <div class="form-group"><label for="pmContact"><?php echo htmlspecialchars(t('projects.contractors.contact')); ?></label><select id="pmContact"></select></div>
                 </div>
-                <div class="form-group"><label for="pmRole"><?php echo htmlspecialchars(t('projects.people.role')); ?></label><select id="pmRole"></select></div>
+                <div class="form-group"><label for="pmRole"><?php echo htmlspecialchars(t('projects.people.role')); ?></label><select id="pmRole"></select>
+                    <?php /* GH #540: a project role reads like a permission ("Project Manager") but is a
+                             label - say so where it is chosen, and how access is actually given. */ ?>
+                    <p class="prj-hint"><?php echo htmlspecialchars(t('projects.people.role_not_access')); ?></p></div>
                 <div class="prj-form-error" id="pmError" hidden></div>
             </div>
             <div class="modal-footer">

@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3556 | Projects | Improvement | The Add someone dialog says under Role that a project role (even Project manager) is a label - it gives no access and sends no notifications - and how to give someone access (an analyst account with Projects); the help says the same (GH #540). |
 
 
 
