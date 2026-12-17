@@ -13,7 +13,7 @@
 .subscribe-intro {
     font-size: var(--font-size-sm, 12px);
     color: var(--text-muted, #666);
-    margin: 0 0 12px 0;
+    margin: 0 0 var(--space-3, 12px) 0;
     line-height: 1.4;
 }
 .subscribe-modal { max-width: 420px; }
@@ -25,7 +25,7 @@
 }
 .subscribe-qr {
     text-align: center;
-    margin: 4px 0 16px 0;
+    margin: var(--space-1, 4px) 0 var(--space-4, 16px) 0;
 }
 .subscribe-qr img {
     width: 100%;
@@ -33,8 +33,8 @@
     height: auto;
     image-rendering: pixelated;
     border: 1px solid var(--border-soft, #eee);
-    border-radius: 6px;
-    padding: 8px;
+    border-radius: var(--radius-md, 6px);
+    padding: var(--space-2, 8px);
     background: var(--surface, #fff);
     box-sizing: border-box;
 }
@@ -55,7 +55,7 @@
 .subscribe-hint {
     font-size: var(--font-size-sm, 12px);
     color: var(--text-muted, #666);
-    margin: 0 0 8px 0;
+    margin: 0 0 var(--space-2, 8px) 0;
     line-height: 1.45;
 }
 .subscribe-hint strong { color: var(--text, #333); }
@@ -78,8 +78,8 @@
     background: var(--warning-bg, #fef3c7);
     color: var(--warning-text, #92400e);
     border: 1px solid var(--warning-border, #f0d9a8);
-    border-radius: 4px;
-    padding: 10px 12px;
+    border-radius: var(--radius-sm, 4px);
+    padding: 10px var(--space-3, 12px);
     font-size: var(--font-size-sm, 12px);
     line-height: 1.5;
     margin-bottom: 14px;
@@ -88,6 +88,6 @@
 /* "Treat this like a password." Sits directly under the URL it is about. */
 .subscribe-hint.subscribe-secret {
     color: var(--text-muted, #666);
-    margin-top: 4px;
-    margin-bottom: 12px;
+    margin-top: var(--space-1, 4px);
+    margin-bottom: var(--space-3, 12px);
 }

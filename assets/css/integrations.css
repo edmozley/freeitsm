@@ -38,7 +38,7 @@
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    margin: 4px 0 18px;
+    margin: var(--space-1, 4px) 0 18px;
     padding: 6px 14px;
     font-size: var(--font-size-md, 13px);
     text-decoration: none;
@@ -49,13 +49,13 @@
 .help-link:hover { background: var(--sys-accent-soft); }
 /* In the title block the pill sits under the subtitle; .sys-page-head already
    leaves the gap below it. */
-.sys-page-head .help-link { margin: 12px 0 0; }
+.sys-page-head .help-link { margin: var(--space-3, 12px) 0 0; }
 
 .setup-warning {
     background: var(--warning-bg);
     border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 14px 16px;
+    border-radius: var(--radius-lg, 8px);
+    padding: 14px var(--space-4, 16px);
     margin-bottom: 22px;
     font-size: var(--font-size-lg, 14px);
     color: var(--text);
@@ -66,21 +66,21 @@
 .settings-card {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: var(--radius-xl, 10px);
     padding: 22px;
-    margin-bottom: 20px;
+    margin-bottom: var(--space-5, 20px);
     box-shadow: var(--shadow);
 }
 .section-header {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    margin-bottom: 16px;
-    gap: 12px;
+    margin-bottom: var(--space-4, 16px);
+    gap: var(--space-3, 12px);
     flex-wrap: wrap;
 }
 .section-header h3 { margin: 0; font-size: var(--font-size-2xl, 18px); font-weight: 600; color: var(--text); }
-.card-desc { font-size: var(--font-size-md, 13px); color: var(--text-muted); margin: 0 0 16px; line-height: 1.55; }
+.card-desc { font-size: var(--font-size-md, 13px); color: var(--text-muted); margin: 0 0 var(--space-4, 16px); line-height: 1.55; }
 
 /* ------------------------------------------------------------------- table */
 
@@ -92,7 +92,7 @@ table.int-table th {
     text-transform: uppercase;
     letter-spacing: .04em;
     color: var(--text-faint);
-    padding: 8px 10px;
+    padding: var(--space-2, 8px) 10px;
     border-bottom: 1px solid var(--border);
 }
 table.int-table td {
@@ -116,7 +116,7 @@ table.int-table td {
 .badge-shared {
     display: inline-block;
     font-size: var(--font-size-sm, 12px);
-    padding: 2px 8px;
+    padding: 2px var(--space-2, 8px);
     border-radius: 20px;
     background: var(--sys-accent-soft);
     color: var(--sys-accent);
@@ -131,8 +131,8 @@ table.int-table td {
     color: var(--text-muted, #666);
     cursor: pointer;
     padding: 6px;
-    margin-right: 4px;
-    border-radius: 4px;
+    margin-right: var(--space-1, 4px);
+    border-radius: var(--radius-sm, 4px);
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -155,8 +155,8 @@ table.int-table td {
     background: var(--sys-accent);
     color: var(--on-accent);
     border: none;
-    border-radius: 6px;
-    padding: 8px 16px;
+    border-radius: var(--radius-md, 6px);
+    padding: var(--space-2, 8px) var(--space-4, 16px);
     font-size: var(--font-size-lg, 14px);
     font-weight: 500;
     cursor: pointer;
@@ -165,7 +165,7 @@ table.int-table td {
     background: var(--sys-accent);
     color: var(--on-accent);
     border: none;
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     padding: 9px 18px;
     font-size: var(--font-size-lg, 14px);
     cursor: pointer;
@@ -174,7 +174,7 @@ table.int-table td {
     background: var(--surface-2);
     color: var(--text);
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     padding: 9px 18px;
     font-size: var(--font-size-lg, 14px);
     cursor: pointer;
@@ -196,7 +196,7 @@ table.int-table td {
     margin-bottom: 5px;
     white-space: nowrap;
 }
-.int-field .hint, .modal-box .hint { font-size: var(--font-size-sm, 12px); color: var(--text-muted); margin-top: 4px; line-height: 1.5; }
+.int-field .hint, .modal-box .hint { font-size: var(--font-size-sm, 12px); color: var(--text-muted); margin-top: var(--space-1, 4px); line-height: 1.5; }
 .int-field input[type=text],
 .int-field input[type=password],
 .int-field select,
@@ -207,13 +207,13 @@ table.int-table td {
     background: var(--surface-2);
     color: var(--text);
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     box-sizing: border-box;
 }
 .int-field input:focus,
 .int-field select:focus,
 .int-field textarea:focus { outline: none; border-color: var(--sys-accent); }
-.checkbox-row { display: flex; align-items: center; gap: 8px; margin-bottom: 15px; }
+.checkbox-row { display: flex; align-items: center; gap: var(--space-2, 8px); margin-bottom: 15px; }
 
 /* ------------------------------------------------------------------- modal */
 
@@ -231,15 +231,15 @@ table.int-table td {
 .modal-box {
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 10px;
+    border-radius: var(--radius-xl, 10px);
     width: 680px;
     max-width: calc(100% - 24px);
     margin: 50px 0;
-    padding: 24px;
+    padding: var(--space-6, 24px);
     box-shadow: var(--shadow);
 }
 .modal-box h3 { margin: 0 0 18px; font-size: var(--font-size-2xl, 18px); color: var(--text); }
-.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: var(--space-5, 20px); }
 
 /* ------------------------------------------------------------------ narrow */
 
@@ -254,8 +254,8 @@ table.int-table td {
     table.int-table td { display: block; width: 100%; }
     table.int-table tr {
         border: 1px solid var(--border);
-        border-radius: 8px;
-        margin-bottom: 12px;
+        border-radius: var(--radius-lg, 8px);
+        margin-bottom: var(--space-3, 12px);
         padding: 10px;
         background: var(--surface-2);
     }

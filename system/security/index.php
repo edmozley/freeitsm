@@ -47,31 +47,31 @@ $translationNamespaces = ['common', 'system'];
 
         .settings-card {
             background: var(--surface, #fff);
-            border-radius: 8px;
-            padding: 24px;
+            border-radius: var(--radius-lg, 8px);
+            padding: var(--space-6, 24px);
             box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.08));
-            margin-bottom: 24px;
+            margin-bottom: var(--space-6, 24px);
         }
 
         .settings-card h3 {
             font-size: var(--font-size-xl, 16px);
             font-weight: 600;
             color: var(--text, #333);
-            margin: 0 0 4px 0;
+            margin: 0 0 var(--space-1, 4px) 0;
         }
 
         .settings-card .card-desc {
             font-size: var(--font-size-md, 13px);
             color: var(--text-dim, #888);
-            margin: 0 0 20px 0;
+            margin: 0 0 var(--space-5, 20px) 0;
             line-height: 1.5;
         }
 
         .setting-row {
             display: flex;
             align-items: center;
-            gap: 16px;
-            margin-bottom: 16px;
+            gap: var(--space-4, 16px);
+            margin-bottom: var(--space-4, 16px);
         }
 
         .setting-row:last-child { margin-bottom: 0; }
@@ -90,9 +90,9 @@ $translationNamespaces = ['common', 'system'];
 
         .setting-input {
             width: 100px;
-            padding: 8px 10px;
+            padding: var(--space-2, 8px) 10px;
             border: 1px solid var(--border, #ddd);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-md, 13px);
             text-align: center;
             font-family: inherit;
@@ -115,9 +115,9 @@ $translationNamespaces = ['common', 'system'];
         .btn {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 10px 20px;
-            border-radius: 6px;
+            gap: var(--space-2, 8px);
+            padding: 10px var(--space-5, 20px);
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-md, 13px);
             font-weight: 600;
             border: none;
@@ -139,8 +139,8 @@ $translationNamespaces = ['common', 'system'];
         .info-note {
             background: #f5f7fa;
             border: 1px solid var(--border, #e0e0e0);
-            border-radius: 6px;
-            padding: 14px 16px;
+            border-radius: var(--radius-md, 6px);
+            padding: 14px var(--space-4, 16px);
             font-size: var(--font-size-sm, 12px);
             color: var(--text-muted, #666);
             line-height: 1.6;
@@ -161,16 +161,16 @@ $translationNamespaces = ['common', 'system'];
 
         /* Who may sign up, and Portal sign-ups (5.12.0) */
         .reg-domains { width: 100%; min-height: 70px; text-align: left; resize: vertical; }
-        .reg-sub { margin: 18px 0 8px; font-size: var(--font-size-lg, 14px); font-weight: 600; color: var(--text, #333); }
+        .reg-sub { margin: 18px 0 var(--space-2, 8px); font-size: var(--font-size-lg, 14px); font-weight: 600; color: var(--text, #333); }
         .reg-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-md, 13px); table-layout: fixed; }
-        .reg-table th { text-align: left; font-weight: 600; color: var(--text-muted, #555); padding: 6px 8px; border-bottom: 1px solid var(--border, #ddd); }
-        .reg-table td { padding: 7px 8px; border-bottom: 1px solid var(--border, #eee); color: var(--text, #333); overflow-wrap: anywhere; vertical-align: middle; }
+        .reg-table th { text-align: left; font-weight: 600; color: var(--text-muted, #555); padding: 6px var(--space-2, 8px); border-bottom: 1px solid var(--border, #ddd); }
+        .reg-table td { padding: 7px var(--space-2, 8px); border-bottom: 1px solid var(--border, #eee); color: var(--text, #333); overflow-wrap: anywhere; vertical-align: middle; }
         .reg-table .reg-dim { color: var(--text-dim, #888); font-size: var(--font-size-sm, 12px); }
-        .reg-table select { width: 100%; padding: 5px 6px; border: 1px solid var(--border, #ddd); border-radius: 4px; background: var(--surface, #fff); color: var(--text, #333); font-size: var(--font-size-md, 13px); }
+        .reg-table select { width: 100%; padding: 5px 6px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-sm, 4px); background: var(--surface, #fff); color: var(--text, #333); font-size: var(--font-size-md, 13px); }
         .reg-actions { display: flex; gap: 6px; justify-content: flex-end; flex-wrap: wrap; }
-        .reg-actions .btn { padding: 6px 12px; }
-        .reg-empty { color: var(--text-dim, #888); font-size: var(--font-size-md, 13px); margin: 4px 0; }
-        .reg-badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: var(--font-size-sm, 12px); border: 1px solid var(--border, #ddd); }
+        .reg-actions .btn { padding: 6px var(--space-3, 12px); }
+        .reg-empty { color: var(--text-dim, #888); font-size: var(--font-size-md, 13px); margin: var(--space-1, 4px) 0; }
+        .reg-badge { display: inline-block; padding: 1px var(--space-2, 8px); border-radius: var(--radius-xl, 10px); font-size: var(--font-size-sm, 12px); border: 1px solid var(--border, #ddd); }
         .reg-badge.ok { background: var(--success-bg); color: var(--success-text); border-color: var(--success-border); }
         .reg-badge.held { background: var(--warning-bg); color: var(--warning-text); border-color: var(--warning-border); }
         .reg-badge.no { background: var(--danger-bg); color: var(--danger-text); border-color: var(--danger-border); }

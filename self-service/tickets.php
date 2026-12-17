@@ -56,9 +56,9 @@ $pageStyles = <<<'CSS'
 }
 .tk-list-head h2 { font-size: var(--font-size-xl, 16px); font-weight: 600; margin: 0; color: var(--text, #333); }
 .tk-filter {
-    padding: 5px 8px;
+    padding: 5px var(--space-2, 8px);
     border: 1px solid var(--border, #e5e7eb);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     background: var(--surface, #fff);
     color: var(--text, #333);
     font-family: inherit;
@@ -67,10 +67,10 @@ $pageStyles = <<<'CSS'
 }
 .tk-filter:focus { outline: none; border-color: var(--ss-accent, #10b981); }
 /* Team tickets: who and which status, side by side under the heading (#62). */
-.tk-list-filters { display: flex; gap: 8px; padding: 10px 18px; border-bottom: 1px solid var(--border, #e5e7eb); }
+.tk-list-filters { display: flex; gap: var(--space-2, 8px); padding: 10px 18px; border-bottom: 1px solid var(--border, #e5e7eb); }
 .tk-list-filters .tk-filter { flex: 1; min-width: 0; max-width: none; }
-.tk-more { display: block; width: calc(100% - 36px); margin: 12px 18px 16px; padding: 8px 12px; border: 1px solid var(--border, #e5e7eb);
-    border-radius: 6px; background: var(--surface, #fff); color: var(--text, #333); font-family: inherit; font-size: var(--font-size-md, 13px); cursor: pointer; }
+.tk-more { display: block; width: calc(100% - 36px); margin: var(--space-3, 12px) 18px var(--space-4, 16px); padding: var(--space-2, 8px) var(--space-3, 12px); border: 1px solid var(--border, #e5e7eb);
+    border-radius: var(--radius-md, 6px); background: var(--surface, #fff); color: var(--text, #333); font-family: inherit; font-size: var(--font-size-md, 13px); cursor: pointer; }
 .tk-more:hover { border-color: var(--ss-accent, #10b981); }
 .tk-more small { display: block; color: var(--text-muted, #666); font-size: var(--font-size-xs, 11px); margin-top: 2px; }
 
@@ -83,7 +83,7 @@ $pageStyles = <<<'CSS'
 .tk-list-body { flex: 1; overflow-y: auto; }
 
 .tk-item {
-    padding: 12px 18px;
+    padding: var(--space-3, 12px) 18px;
     border-bottom: 1px solid var(--tk-divider);
     cursor: pointer;
     transition: background 0.15s;
@@ -99,7 +99,7 @@ $pageStyles = <<<'CSS'
     background: var(--ss-accent-soft, #d1fae5);
     border-left-color: var(--ss-accent, #10b981);
 }
-.tk-item-top { display: flex; align-items: center; gap: 8px; margin-bottom: 3px; }
+.tk-item-top { display: flex; align-items: center; gap: var(--space-2, 8px); margin-bottom: 3px; }
 .tk-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
 .tk-item-subject {
     font-weight: 600;
@@ -117,9 +117,9 @@ $pageStyles = <<<'CSS'
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    margin-left: 16px;
+    margin-left: var(--space-4, 16px);
 }
-.tk-item-meta { font-size: var(--font-size-xs, 11px); color: var(--text-faint, #999); margin-left: 16px; margin-top: 3px; }
+.tk-item-meta { font-size: var(--font-size-xs, 11px); color: var(--text-faint, #999); margin-left: var(--space-4, 16px); margin-top: 3px; }
 
 /* ── Reading pane ─────────────────────────────────────────────────────── */
 .tk-read { flex: 1; display: flex; flex-direction: column; min-width: 0; background: var(--app-bg, #f5f5f5); }
@@ -132,7 +132,7 @@ $pageStyles = <<<'CSS'
     font-size: var(--font-size-lg, 14px);
 }
 .tk-read-head {
-    padding: 16px 24px;
+    padding: var(--space-4, 16px) var(--space-6, 24px);
     background: var(--surface, #fff);
     border-bottom: 1px solid var(--border, #e5e7eb);
     flex-shrink: 0;
@@ -140,7 +140,7 @@ $pageStyles = <<<'CSS'
        both, away from Reply. Deliberately NOT beside the reply button:
        'send' and 'this is over' next to each other is a misclick waiting
        to happen, and they are opposite intentions. */
-    display: flex; align-items: flex-start; gap: 16px;
+    display: flex; align-items: flex-start; gap: var(--space-4, 16px);
 }
 .tk-read-head > div:first-child, .tk-read-head > h1 { min-width: 0; }
 .tk-read-head .tk-read-subject, .tk-read-head .tk-read-meta { flex: 1 1 auto; }
@@ -156,7 +156,7 @@ $pageStyles = <<<'CSS'
        9/19 plus a 1px border comes to the same height and width - matching the
        padding alone would have made this one 2px taller than its neighbours. */
     padding: 9px 19px;
-    border-radius: 4px;
+    border-radius: var(--radius-sm, 4px);
     font-size: var(--font-size-lg, 14px);
     font-weight: 500;
     background: transparent;
@@ -171,48 +171,48 @@ $pageStyles = <<<'CSS'
 }
 .tk-close-btn:disabled { opacity: .55; cursor: progress; }
 /* Managers (discussion #62, step 3): whose ticket this is, and a stub. */
-.tk-mgr-banner { flex-shrink: 0; padding: 10px 24px; font-size: var(--font-size-md, 13px); background: var(--info-bg, #e3f2fd);
+.tk-mgr-banner { flex-shrink: 0; padding: 10px var(--space-6, 24px); font-size: var(--font-size-md, 13px); background: var(--info-bg, #e3f2fd);
     color: var(--info-text, #0d47a1); border-bottom: 1px solid var(--info-border, #90caf9); }
-.tk-stub { margin: 40px auto; max-width: 440px; text-align: center; color: var(--text-muted, #666); padding: 0 24px; }
-.tk-stub .tk-lock { width: 28px; height: 28px; color: var(--danger-text, #b3261e); margin: 0 0 8px; }
-.tk-stub h1 { font-size: var(--font-size-2xl, 18px); margin: 0 0 8px; color: var(--text, #333); }
+.tk-stub { margin: 40px auto; max-width: 440px; text-align: center; color: var(--text-muted, #666); padding: 0 var(--space-6, 24px); }
+.tk-stub .tk-lock { width: 28px; height: 28px; color: var(--danger-text, #b3261e); margin: 0 0 var(--space-2, 8px); }
+.tk-stub h1 { font-size: var(--font-size-2xl, 18px); margin: 0 0 var(--space-2, 8px); color: var(--text, #333); }
 .tk-stub-meta { font-size: var(--font-size-sm, 12px); color: var(--text-faint, #999); }
 .tk-item-subject.is-stub { font-style: italic; color: var(--text-muted, #666); }
 /* Who has seen this ticket (discussion #62, step 2). Quiet when nobody has;
    it is information, not an alarm. */
-.tk-seen { margin: 12px 24px 0; flex-shrink: 0; padding: 8px 12px; border: 1px solid var(--border, #e5e7eb); border-radius: 8px;
+.tk-seen { margin: var(--space-3, 12px) var(--space-6, 24px) 0; flex-shrink: 0; padding: var(--space-2, 8px) var(--space-3, 12px); border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-lg, 8px);
     background: var(--surface-2, #f7f9fa); font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); }
 .tk-seen-title { display: flex; align-items: center; gap: 6px; font-weight: 600; color: var(--text, #333); margin-bottom: 2px; }
 .tk-seen-icon { width: 14px; height: 14px; flex-shrink: 0; }
-.tk-seen-list { list-style: none; margin: 4px 0 0; padding: 0; }
+.tk-seen-list { list-style: none; margin: var(--space-1, 4px) 0 0; padding: 0; }
 .tk-seen-list li { padding: 2px 0; }
 .tk-seen-list strong { color: var(--text, #333); font-weight: 600; }
 /* Confidential (discussion #62) - danger tones from the theme. */
-.tk-lock { width: 12px; height: 12px; vertical-align: -1px; margin-right: 4px; flex-shrink: 0; }
+.tk-lock { width: 12px; height: 12px; vertical-align: -1px; margin-right: var(--space-1, 4px); flex-shrink: 0; }
 .tk-item-subject .tk-lock { color: var(--danger-text, #b3261e); }
-.tk-confidential { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 10px; font-weight: 600;
+.tk-confidential { display: inline-flex; align-items: center; padding: 2px var(--space-2, 8px); border-radius: var(--radius-xl, 10px); font-weight: 600;
     background: var(--danger-bg, #fdecea); color: var(--danger-text, #b3261e); border: 1px solid var(--danger-border, #f5c6c2); }
-.tk-mark-confidential { display: inline-flex; align-items: center; padding: 2px 8px; border-radius: 10px; font-size: var(--font-size-sm, 12px); font-family: inherit;
+.tk-mark-confidential { display: inline-flex; align-items: center; padding: 2px var(--space-2, 8px); border-radius: var(--radius-xl, 10px); font-size: var(--font-size-sm, 12px); font-family: inherit;
     background: transparent; color: var(--text-muted, #666); border: 1px dashed var(--border, #e5e7eb); cursor: pointer; }
 .tk-mark-confidential:hover:not(:disabled) { color: var(--danger-text, #b3261e); border-color: var(--danger-border, #f5c6c2); background: var(--danger-bg, #fdecea); }
 .tk-mark-confidential:disabled { opacity: .55; cursor: progress; }
-.tk-read-subject { font-size: var(--font-size-2xl, 18px); font-weight: 600; color: var(--text, #333); margin: 0 0 8px 0; }
+.tk-read-subject { font-size: var(--font-size-2xl, 18px); font-weight: 600; color: var(--text, #333); margin: 0 0 var(--space-2, 8px) 0; }
 .tk-read-meta { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); }
 .tk-num {
     font-family: 'Consolas', 'Courier New', monospace;
     background: var(--surface-hover, #f3f4f6);
-    padding: 2px 8px;
-    border-radius: 4px;
+    padding: 2px var(--space-2, 8px);
+    border-radius: var(--radius-sm, 4px);
     font-size: var(--font-size-xs, 11px);
     color: var(--text-muted, #555);
 }
 
-.tk-thread { flex: 1; overflow-y: auto; padding: 20px 24px; }
+.tk-thread { flex: 1; overflow-y: auto; padding: var(--space-5, 20px) var(--space-6, 24px); }
 
 /* One message. Inbound (theirs) and outbound (the desk's) are distinguished by
    the avatar colour and a tinted card, not by left/right alignment — chat
    bubbles read oddly for a support thread that includes system notes. */
-.tk-msg { display: flex; gap: 12px; margin-bottom: 18px; }
+.tk-msg { display: flex; gap: var(--space-3, 12px); margin-bottom: 18px; }
 .tk-avatar {
     width: 32px; height: 32px;
     border-radius: 50%;
@@ -224,14 +224,14 @@ $pageStyles = <<<'CSS'
 }
 .tk-msg.is-mine .tk-avatar { background: var(--ss-accent, #10b981); color: #fff; }
 .tk-msg-body { flex: 1; min-width: 0; }
-.tk-msg-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 4px; }
+.tk-msg-head { display: flex; align-items: baseline; gap: var(--space-2, 8px); margin-bottom: var(--space-1, 4px); }
 .tk-msg-who  { font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--text, #333); }
 .tk-msg-when { font-size: var(--font-size-xs, 11px); color: var(--text-faint, #999); }
 .tk-msg-card {
     background: var(--surface, #fff);
     border: 1px solid var(--border, #e5e7eb);
-    border-radius: 8px;
-    padding: 14px 16px;
+    border-radius: var(--radius-lg, 8px);
+    padding: 14px var(--space-4, 16px);
     font-size: var(--font-size-lg, 14px);
     line-height: 1.6;
     color: var(--text, #333);
@@ -243,14 +243,14 @@ $pageStyles = <<<'CSS'
 .tk-msg-card table { max-width: 100%; }
 
 /* A picture pasted into a shared note, where it sits in the text (GH #224). */
-.note-inline-image { display: inline-block; max-width: 100%; margin: 4px 0; vertical-align: top; }
-.note-inline-image img { display: block; max-width: 100%; max-height: 360px; height: auto; border-radius: 6px; border: 1px solid var(--border, #e5e7eb); }
-.tk-att { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.note-inline-image { display: inline-block; max-width: 100%; margin: var(--space-1, 4px) 0; vertical-align: top; }
+.note-inline-image img { display: block; max-width: 100%; max-height: 360px; height: auto; border-radius: var(--radius-md, 6px); border: 1px solid var(--border, #e5e7eb); }
+.tk-att { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); margin-top: 10px; }
 .tk-att a {
     display: inline-flex; align-items: center; gap: 6px;
     padding: 6px 10px;
     border: 1px solid var(--border, #e5e7eb);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     background: var(--surface, #fff);
     color: var(--text, #333);
     font-size: var(--font-size-sm, 12px);
@@ -266,15 +266,15 @@ $pageStyles = <<<'CSS'
     flex-shrink: 0;
     border-top: 1px solid var(--border, #e5e7eb);
     background: var(--surface, #fff);
-    padding: 12px 24px 16px;
+    padding: var(--space-3, 12px) var(--space-6, 24px) var(--space-4, 16px);
 }
 .tk-composer textarea {
     width: 100%;
     box-sizing: border-box;
     min-height: 74px;
-    padding: 10px 12px;
+    padding: 10px var(--space-3, 12px);
     border: 1px solid var(--border, #e5e7eb);
-    border-radius: 8px;
+    border-radius: var(--radius-lg, 8px);
     background: var(--surface, #fff);
     color: var(--text, #333);
     font-family: inherit;
@@ -284,12 +284,12 @@ $pageStyles = <<<'CSS'
 }
 .tk-composer textarea:focus { outline: none; border-color: var(--ss-accent, #10b981); }
 .tk-composer-actions { display: flex; align-items: center; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
-.tk-composer-files { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.tk-composer-files { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); margin-top: var(--space-2, 8px); }
 .tk-chip {
-    display: inline-flex; align-items: center; gap: 8px;
+    display: inline-flex; align-items: center; gap: var(--space-2, 8px);
     padding: 5px 10px;
     border: 1px solid var(--border, #e5e7eb);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     background: var(--surface-hover, #fafafa);
     font-size: var(--font-size-sm, 12px);
     color: var(--text, #333);
@@ -340,7 +340,7 @@ $pageStyles = <<<'CSS'
         display: none;              /* revealed by body.tk-reading, above */
         width: 100%;
         text-align: left;
-        padding: 12px 14px;
+        padding: var(--space-3, 12px) 14px;
         min-height: 44px;
         border: none;
         border-bottom: 1px solid var(--border-soft, #eee);
@@ -358,12 +358,12 @@ $pageStyles = <<<'CSS'
 
 /* The answers the requester gave (discussion #193). Under the title, or in a
    panel beside the conversation - Tickets -> Settings -> Custom fields. */
-.tk-answers-head { padding: 12px 24px; background: var(--surface, #fff); border-bottom: 1px solid var(--border, #e5e7eb); flex-shrink: 0; }
-.tk-answers-title { font-size: var(--font-size-sm, 12px); font-weight: 600; color: var(--text-muted, #666); text-transform: uppercase; letter-spacing: .4px; margin: 0 0 8px; }
+.tk-answers-head { padding: var(--space-3, 12px) var(--space-6, 24px); background: var(--surface, #fff); border-bottom: 1px solid var(--border, #e5e7eb); flex-shrink: 0; }
+.tk-answers-title { font-size: var(--font-size-sm, 12px); font-weight: 600; color: var(--text-muted, #666); text-transform: uppercase; letter-spacing: .4px; margin: 0 0 var(--space-2, 8px); }
 .tk-read-body { flex: 1; display: flex; min-height: 0; }
 .tk-read-main { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.tk-answers-side { width: 260px; flex-shrink: 0; overflow-y: auto; padding: 16px 18px; background: var(--surface, #fff); border-left: 1px solid var(--border, #e5e7eb); }
-.tk-answers-side .tf-answers { grid-template-columns: 1fr; gap: 12px; }
+.tk-answers-side { width: 260px; flex-shrink: 0; overflow-y: auto; padding: var(--space-4, 16px) 18px; background: var(--surface, #fff); border-left: 1px solid var(--border, #e5e7eb); }
+.tk-answers-side .tf-answers { grid-template-columns: 1fr; gap: var(--space-3, 12px); }
 /* The panel only where there is room for it; anything narrower shows the same
    answers under the title instead. */
 .tk-answers-head.tk-answers-narrow { display: none; }

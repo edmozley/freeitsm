@@ -3,7 +3,7 @@
    AND pages that don't load theme.css still get the original colours. */
 
 .rota-container {
-    padding: 20px;
+    padding: var(--space-5, 20px);
     height: calc(100vh - 48px);
     display: flex;
     flex-direction: column;
@@ -17,11 +17,11 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    padding: 15px 20px;
+    padding: 15px var(--space-5, 20px);
     background: var(--surface, #fff);
-    border-radius: 8px;
+    border-radius: var(--radius-lg, 8px);
     box-shadow: 0 1px 3px var(--shadow, rgba(0, 0, 0, 0.1));
-    margin-bottom: 12px;
+    margin-bottom: var(--space-3, 12px);
     flex-shrink: 0;
 }
 
@@ -49,7 +49,7 @@
     justify-content: center;
     background: var(--surface-2, #f5f5f5);
     border: 1px solid var(--border, #ddd);
-    border-radius: 4px;
+    border-radius: var(--radius-sm, 4px);
     cursor: pointer;
     transition: background-color 0.15s;
     font-size: var(--font-size-4xl, 24px);
@@ -67,7 +67,7 @@
     flex-grow: 1;
     overflow: auto;
     background: var(--surface, #fff);
-    border-radius: 8px;
+    border-radius: var(--radius-lg, 8px);
     box-shadow: 0 1px 3px var(--shadow, rgba(0, 0, 0, 0.1));
     padding: 0;
     min-height: 0;
@@ -90,7 +90,7 @@
 /* Header row */
 .rota-col-header {
     background: var(--surface-2, #f5f7fa);
-    padding: 12px 10px;
+    padding: var(--space-3, 12px) 10px;
     font-weight: 600;
     font-size: var(--font-size-md, 13px);
     color: var(--text-muted, #444);
@@ -126,7 +126,7 @@
 /* Analyst name column */
 .rota-analyst-name {
     background: var(--surface-2, #fafbfc);
-    padding: 10px 12px;
+    padding: 10px var(--space-3, 12px);
     font-weight: 600;
     font-size: var(--font-size-md, 13px);
     color: var(--text, #333);
@@ -140,7 +140,7 @@
 .rota-cell {
     border-bottom: 1px solid var(--border, #e0e0e0);
     border-right: 1px solid var(--border, #e0e0e0);
-    padding: 6px 8px;
+    padding: 6px var(--space-2, 8px);
     min-height: 60px;
     display: flex;
     align-items: center;
@@ -231,20 +231,20 @@
 .rota-entry .shift-times {
     font-size: var(--font-size-xs, 11px);
     color: var(--text-dim, #888);
-    margin-bottom: 4px;
+    margin-bottom: var(--space-1, 4px);
 }
 
 .rota-entry .badges {
     display: flex;
-    gap: 4px;
+    gap: var(--space-1, 4px);
     justify-content: center;
     flex-wrap: wrap;
 }
 
 .rota-badge {
     display: inline-block;
-    padding: 2px 8px;
-    border-radius: 10px;
+    padding: 2px var(--space-2, 8px);
+    border-radius: var(--radius-xl, 10px);
     font-size: var(--font-size-xs, 11px);
     font-weight: 600;
     text-transform: uppercase;
@@ -267,7 +267,7 @@
 #rotaEntryModal .modal-header {
     font-size: var(--font-size-3xl, 20px);
     font-weight: 600;
-    margin-bottom: 20px;
+    margin-bottom: var(--space-5, 20px);
     color: var(--text, #333);
     padding: 0;
     border-bottom: none;
@@ -277,8 +277,8 @@
     background: var(--danger-accent, #d13438);
     color: #fff;
     border: none;
-    padding: 8px 16px;
-    border-radius: 4px;
+    padding: var(--space-2, 8px) var(--space-4, 16px);
+    border-radius: var(--radius-sm, 4px);
     cursor: pointer;
     font-size: var(--font-size-lg, 14px);
 }
@@ -290,7 +290,7 @@
 /* Empty state */
 .rota-empty {
     text-align: center;
-    padding: 60px 20px;
+    padding: 60px var(--space-5, 20px);
     color: var(--text-faint, #999);
 }
 

@@ -125,7 +125,7 @@ function v($row, string $k): string { return htmlspecialchars((string)($row[$k] 
            different people" happens. Recorded in TODO.local.md as T-8: the
            right fix is one shared stylesheet, and the moment for it is when
            this page grows the mapping and history tabs. */
-        .prov-card { background: var(--surface, #fff); border-radius: 8px; padding: 22px; box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.08)); }
+        .prov-card { background: var(--surface, #fff); border-radius: var(--radius-lg, 8px); padding: 22px; box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.08)); }
         .back-link { font-size: var(--font-size-md, 13px); color: var(--sys-accent, #546e7a); text-decoration: none; }
         .back-link:hover { text-decoration: underline; }
 
@@ -134,17 +134,17 @@ function v($row, string $k): string { return htmlspecialchars((string)($row[$k] 
         .fld .hint { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin-bottom: 6px; line-height: 1.5; }
         .fld input[type=text], .fld input[type=password], .fld select {
             width: 100%; box-sizing: border-box; padding: 9px 11px; font-size: var(--font-size-md, 13px);
-            border: 1px solid var(--border, #ddd); border-radius: 6px;
+            border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px);
             background: var(--surface, #fff); color: var(--text, #333);
         }
-        .result { margin-top: 8px; font-size: var(--font-size-sm, 12px); padding: 9px 11px; border-radius: 6px; display: none; white-space: pre-wrap; line-height: 1.5; }
+        .result { margin-top: var(--space-2, 8px); font-size: var(--font-size-sm, 12px); padding: 9px 11px; border-radius: var(--radius-md, 6px); display: none; white-space: pre-wrap; line-height: 1.5; }
         /* 🔑 Tokens, where provider.php hardcodes the light colours and then
            repeats itself in a `[data-theme-mode="dark"]` block. Same result,
            one rule instead of two, and it cannot drift out of step with the
            theme — so this is the one place the two pages deliberately differ. */
         .result.ok  { display: block; background: var(--success-bg, #e8f5e9); color: var(--success-text, #2e7d32); }
         .result.err { display: block; background: var(--danger-bg, #ffebee); color: var(--danger-text, #c62828); }
-        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 6px; font-size: var(--font-size-md, 13px); font-weight: 600; border: none; cursor: pointer; }
+        .btn { display: inline-flex; align-items: center; gap: var(--space-2, 8px); padding: 10px 18px; border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); font-weight: 600; border: none; cursor: pointer; }
         .btn-primary { background: var(--sys-accent, #546e7a); color: var(--sys-on-accent, #fff); }
         .btn-test { background: var(--surface, #fff); color: var(--sys-accent, #546e7a); border: 1px solid var(--border, #cfd8dc); }
         .btn:disabled { opacity: .5; cursor: not-allowed; }
@@ -157,7 +157,7 @@ function v($row, string $k): string { return htmlspecialchars((string)($row[$k] 
            page rather than stopping short like an underline. */
         .save-bar {
             position: sticky; bottom: 0; z-index: 5;
-            margin: 20px -32px 0; padding: 14px 32px;
+            margin: var(--space-5, 20px) -32px 0; padding: 14px var(--space-8, 32px);
             background: var(--app-bg, #f5f5f5);
             border-top: 1px solid var(--border, #e0e0e0);
             display: flex; gap: 10px; align-items: center;
@@ -171,7 +171,7 @@ function v($row, string $k): string { return htmlspecialchars((string)($row[$k] 
            of knowledge this screen should not require. Capped in height because
            an address book can legitimately have fifty tags. */
         .pick-list {
-            border: 1px solid var(--border, #ddd); border-radius: 6px;
+            border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px);
             max-height: 280px; overflow-y: auto; background: var(--surface, #fff);
         }
         /* 🔴 `.fld .pick-row`, not `.pick-row`. These rows are <label> elements
@@ -180,18 +180,18 @@ function v($row, string $k): string { return htmlspecialchars((string)($row[$k] 
            the flex never applied, and every row rendered as bold block text
            with the count jammed against the name. Nothing errored; it just
            looked wrong, which is how a specificity clash always presents. */
-        .fld .pick-row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; margin: 0;
+        .fld .pick-row { display: flex; align-items: center; gap: 10px; padding: 9px var(--space-3, 12px); margin: 0;
             border-bottom: 1px solid var(--border-soft, #f0f0f0); font-size: var(--font-size-md, 13px); font-weight: 400; cursor: pointer; }
         .fld .pick-row:last-child { border-bottom: none; }
         .fld .pick-row:hover { background: var(--surface-hover, rgba(127,127,127,0.05)); }
         .fld .pick-row input { margin: 0; flex-shrink: 0; width: auto; }
         .fld .pick-row .pick-name { color: var(--text, #333); }
         .fld .pick-row .pick-count { margin-left: auto; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); }
-        .pick-empty { padding: 14px 12px; font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); }
-        .pick-actions { display: flex; gap: 14px; margin-top: 8px; font-size: var(--font-size-sm, 12px); }
+        .pick-empty { padding: 14px var(--space-3, 12px); font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); }
+        .pick-actions { display: flex; gap: 14px; margin-top: var(--space-2, 8px); font-size: var(--font-size-sm, 12px); }
         .pick-actions button { background: none; border: none; padding: 0; cursor: pointer; color: var(--sys-accent, #546e7a); font-size: var(--font-size-sm, 12px); }
         .pick-actions button:hover { text-decoration: underline; }
-        .pick-summary { margin-top: 8px; font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); }
+        .pick-summary { margin-top: var(--space-2, 8px); font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); }
 
         /* The run history. Same table and the same pills as provider.php.
            ⚠️ The pill colours are tokens here where provider.php hardcodes the
@@ -203,7 +203,7 @@ function v($row, string $k): string { return htmlspecialchars((string)($row[$k] 
         table.runs { width: 100%; border-collapse: collapse; font-size: var(--font-size-md, 13px); }
         table.runs th { text-align: left; padding: 7px 9px; color: var(--text-dim, #888); font-weight: 600; border-bottom: 1px solid var(--border-soft, #eee); white-space: nowrap; }
         table.runs td { padding: 7px 9px; border-bottom: 1px solid var(--border-soft, #f4f4f4); color: var(--text, #444); white-space: nowrap; }
-        .pill { display: inline-block; padding: 1px 9px; border-radius: 10px; font-size: var(--font-size-xs, 11px); font-weight: 700; }
+        .pill { display: inline-block; padding: 1px 9px; border-radius: var(--radius-xl, 10px); font-size: var(--font-size-xs, 11px); font-weight: 700; }
         .pill.ok, .pill.created { background: var(--success-bg, #e8f5e9); color: var(--success-text, #2e7d32); }
         .pill.stopped { background: var(--warning-bg, #fff4ce); color: var(--warning-text, #6b5900); }
         .pill.failed, .pill.running { background: var(--danger-bg, #ffebee); color: var(--danger-text, #c62828); }
@@ -213,7 +213,7 @@ function v($row, string $k): string { return htmlspecialchars((string)($row[$k] 
            teach an operator to treat the safety net as a fault to be cleared. */
         .pill.conflict { background: var(--warning-bg, #fff4ce); color: var(--warning-text, #6b5900); }
         .pill.skipped  { background: var(--surface-2, #f1f1f1); color: var(--text-dim, #888); }
-        @media (max-width: 700px) { .prov-wrap.sys-page { padding: 14px 12px 50px; } }
+        @media (max-width: 700px) { .prov-wrap.sys-page { padding: 14px var(--space-3, 12px) 50px; } }
     </style>
     <!-- Mobile layer LAST, after this page's own <style> (Techniques §9). -->
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
@@ -317,18 +317,18 @@ function v($row, string $k): string { return htmlspecialchars((string)($row[$k] 
             <div class="fld" style="border-top:1px solid var(--border-soft,#f0f0f0); padding-top:18px;">
                 <label><?php echo htmlspecialchars(t('system.sso.carddav_write_heading')); ?></label>
                 <div class="hint"><?php echo htmlspecialchars(t('system.sso.carddav_write_hint')); ?></div>
-                <label class="chk" style="display:flex; gap:8px; align-items:flex-start; margin-top:8px;">
+                <label class="chk" style="display:flex; gap:var(--space-2, 8px); align-items:flex-start; margin-top:var(--space-2, 8px);">
                     <input type="checkbox" id="fWriteBack" style="margin-top:3px;"<?php echo !empty($p['carddav_write_back']) ? ' checked' : ''; ?>>
                     <span><?php echo htmlspecialchars(t('system.sso.carddav_write_back')); ?></span>
                 </label>
-                <div class="hint" id="writeBackWarn" style="margin-top:8px;"<?php echo !empty($p['carddav_write_back']) ? '' : ' hidden'; ?>>
+                <div class="hint" id="writeBackWarn" style="margin-top:var(--space-2, 8px);"<?php echo !empty($p['carddav_write_back']) ? '' : ' hidden'; ?>>
                     <?php echo htmlspecialchars(t('system.sso.carddav_write_warning')); ?>
                 </div>
                 <?php /* Adding NEW people is a second, separate decision: being in
                          this address book may be how an organisation records that
                          it may hold someone's details. Only possible while
                          write-back is on, so it is disabled until then. */ ?>
-                <label class="chk" style="display:flex; gap:8px; align-items:flex-start; margin-top:12px;">
+                <label class="chk" style="display:flex; gap:var(--space-2, 8px); align-items:flex-start; margin-top:var(--space-3, 12px);">
                     <input type="checkbox" id="fAllowCreate" style="margin-top:3px;"
                         <?php echo !empty($p['carddav_allow_create']) ? ' checked' : ''; ?>
                         <?php echo empty($p['carddav_write_back']) ? ' disabled' : ''; ?>>
@@ -357,7 +357,7 @@ function v($row, string $k): string { return htmlspecialchars((string)($row[$k] 
                     <button class="btn btn-primary" id="runBtn" type="button"><?php echo htmlspecialchars(t('system.sso.carddav_run')); ?></button>
                 </div>
                 <div class="result" id="runResult"></div>
-                <div style="margin-top:12px;"><?php echo dsyncScheduleNotice($conn, $p); ?></div>
+                <div style="margin-top:var(--space-3, 12px);"><?php echo dsyncScheduleNotice($conn, $p); ?></div>
                 <?php echo importedPeopleNotice($conn, $p); ?>
             </div>
         </div>

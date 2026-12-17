@@ -45,7 +45,7 @@ $translationNamespaces = ['common', 'service-status'];
             font-size: var(--font-size-2xl, 18px);
             font-weight: 600;
             color: var(--text, #333);
-            margin: 0 0 16px 0;
+            margin: 0 0 var(--space-4, 16px) 0;
             display: flex;
             align-items: center;
             justify-content: space-between;
@@ -61,7 +61,7 @@ $translationNamespaces = ['common', 'service-status'];
         .service-grid {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
-            gap: 12px;
+            gap: var(--space-3, 12px);
             margin-bottom: 36px;
         }
 
@@ -73,7 +73,7 @@ $translationNamespaces = ['common', 'service-status'];
         .inc-upd-col { width: 1%; white-space: nowrap; text-align: center; }
         .inc-updates-toggle {
             background: none; border: 1px solid transparent; cursor: pointer;
-            padding: 5px; border-radius: 4px; line-height: 0;
+            padding: 5px; border-radius: var(--radius-sm, 4px); line-height: 0;
             color: var(--text-faint, #9ca3af);
         }
         .inc-updates-toggle svg { width: 15px; height: 15px; }
@@ -85,17 +85,17 @@ $translationNamespaces = ['common', 'service-status'];
             background: var(--ss-accent-soft, transparent);
         }
         .inc-updates-row[hidden] { display: none !important; }
-        .inc-updates { padding: 4px 0 8px; }
-        .inc-update { padding: 8px 0; border-top: 1px solid var(--border-soft, #f1f5f9); }
+        .inc-updates { padding: var(--space-1, 4px) 0 var(--space-2, 8px); }
+        .inc-update { padding: var(--space-2, 8px) 0; border-top: 1px solid var(--border-soft, #f1f5f9); }
         .inc-update:first-child { border-top: none; }
-        .inc-update-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+        .inc-update-meta { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: var(--space-1, 4px); }
         .inc-update-when { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #6b7280); }
         .inc-update-who  { font-size: var(--font-size-xs, 11px); color: var(--text-dim, #9ca3af); }
         .inc-update-comment { font-size: var(--font-size-md, 13px); margin-bottom: 6px; }
         .inc-update-clear { font-size: var(--font-size-xs, 11px); color: var(--text-dim, #9ca3af); font-style: italic; }
 
         /* Internal vs external on an update (#99). */
-        .inc-visibility { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+        .inc-visibility { margin-top: 10px; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-4, 16px); }
         .inc-vis-choice { display: inline-flex; align-items: center; gap: 6px; font-size: var(--font-size-md, 13px); cursor: pointer; }
         .inc-vis-hint { flex-basis: 100%; font-size: var(--font-size-sm, 12px); line-height: 1.45; color: var(--text-muted, #6b7280); }
         /* Amber when it really will be published, grey when it will not. The
@@ -106,7 +106,7 @@ $translationNamespaces = ['common', 'service-status'];
         /* The badge on each update in the thread, so the two are distinguishable
            at a glance rather than only in the dialog that wrote them. */
         .inc-update-vis {
-            font-size: var(--font-size-xs, 11px); font-weight: 600; padding: 1px 7px; border-radius: 10px;
+            font-size: var(--font-size-xs, 11px); font-weight: 600; padding: 1px 7px; border-radius: var(--radius-xl, 10px);
             background: var(--surface-3, #eee); color: var(--text-muted, #666);
         }
         /* Edit and remove, on the row they belong to. Pushed right so they
@@ -120,7 +120,7 @@ $translationNamespaces = ['common', 'service-status'];
         .inc-update-acts { margin-left: auto; display: inline-flex; gap: 2px; }
         .inc-update-act {
             border: none; background: none; cursor: pointer; padding: 2px 6px;
-            border-radius: 4px; font-size: var(--font-size-md, 13px); line-height: 1; color: var(--text-faint, #bbb);
+            border-radius: var(--radius-sm, 4px); font-size: var(--font-size-md, 13px); line-height: 1; color: var(--text-faint, #bbb);
         }
         .inc-update-act:hover { background: var(--surface-3, #eee); color: var(--text, #333); }
         .inc-update-act-danger:hover { background: var(--danger-bg, #fee2e2); color: var(--danger-text, #991b1b); }
@@ -166,18 +166,18 @@ $translationNamespaces = ['common', 'service-status'];
         .service-card.is-expanded .service-desc { text-align: left; }
         /* Expanded there is width to spare, so the pair goes back on one row. */
         .service-card.is-expanded .service-actions {
-            flex-direction: row; align-items: center; justify-content: flex-start; gap: 12px;
+            flex-direction: row; align-items: center; justify-content: flex-start; gap: var(--space-3, 12px);
         }
-        .svc-history { margin-top: 12px; border-top: 1px solid var(--border, #e5e7eb); padding-top: 12px; }
+        .svc-history { margin-top: var(--space-3, 12px); border-top: 1px solid var(--border, #e5e7eb); padding-top: var(--space-3, 12px); }
         .svc-history-loading { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #6b7280); padding: 6px 0; }
 
-        .svc-history-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 10px; flex-wrap: wrap; }
+        .svc-history-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3, 12px); margin-bottom: 10px; flex-wrap: wrap; }
         .svc-uptime-figure { font-size: var(--font-size-3xl, 20px); font-weight: 700; color: var(--text, #111); }
         .svc-uptime-label  { font-size: var(--font-size-xs, 11px); color: var(--text-muted, #6b7280); margin-left: 6px; }
-        .svc-win-group { display: flex; gap: 4px; }
+        .svc-win-group { display: flex; gap: var(--space-1, 4px); }
         .svc-win {
             border: 1px solid var(--border, #e5e7eb); background: var(--surface, #fff);
-            color: var(--text-muted, #6b7280); font-size: var(--font-size-xs, 11px); padding: 3px 8px;
+            color: var(--text-muted, #6b7280); font-size: var(--font-size-xs, 11px); padding: 3px var(--space-2, 8px);
             border-radius: 5px; cursor: pointer;
             transition: background 150ms ease, color 150ms ease, transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
         }
@@ -207,18 +207,18 @@ $translationNamespaces = ['common', 'service-status'];
            a data colour rather than chrome, so it should not follow a chrome token. */
         .svc-day-info { background: #94a3b8; }   /* logged, but not counted as downtime */
         .svc-day-down { background: #dc2626; }
-        .svc-strip-ends { display: flex; justify-content: space-between; font-size: var(--font-size-xs, 11px); color: var(--text-muted, #9ca3af); margin-top: 4px; }
+        .svc-strip-ends { display: flex; justify-content: space-between; font-size: var(--font-size-xs, 11px); color: var(--text-muted, #9ca3af); margin-top: var(--space-1, 4px); }
 
-        .svc-history-table { width: 100%; margin-top: 12px; border-collapse: collapse; font-size: var(--font-size-sm, 12px); }
-        .svc-history-table td { padding: 6px 8px; border-top: 1px solid var(--border-soft, #f1f5f9); vertical-align: middle; }
+        .svc-history-table { width: 100%; margin-top: var(--space-3, 12px); border-collapse: collapse; font-size: var(--font-size-sm, 12px); }
+        .svc-history-table td { padding: 6px var(--space-2, 8px); border-top: 1px solid var(--border-soft, #f1f5f9); vertical-align: middle; }
         .svc-excluded { font-size: var(--font-size-xs, 11px); color: var(--text-muted, #9ca3af); font-style: italic; }
 
         @media (prefers-reduced-motion: reduce) { .svc-win:active { transform: none; } }
         .service-card {
             background: var(--surface, #fff);
             border: 1px solid var(--border, #e5e7eb);
-            border-radius: 8px;
-            padding: 16px;
+            border-radius: var(--radius-lg, 8px);
+            padding: var(--space-4, 16px);
             text-align: center;
             transition: box-shadow 0.2s;
         }
@@ -229,7 +229,7 @@ $translationNamespaces = ['common', 'service-status'];
             font-size: var(--font-size-lg, 14px);
             font-weight: 600;
             color: var(--text, #333);
-            margin-bottom: 8px;
+            margin-bottom: var(--space-2, 8px);
         }
 
         .service-card .service-desc {
@@ -242,7 +242,7 @@ $translationNamespaces = ['common', 'service-status'];
         /* Impact badges */
         .impact-badge {
             display: inline-block;
-            padding: 4px 12px;
+            padding: var(--space-1, 4px) var(--space-3, 12px);
             border-radius: 12px;
             font-size: var(--font-size-sm, 12px);
             font-weight: 600;
@@ -275,29 +275,29 @@ $translationNamespaces = ['common', 'service-status'];
         /* Planned maintenance (3.2.0) */
         .planned-section { margin-bottom: 30px; }
         .planned-list { display: flex; flex-direction: column; gap: 10px; }
-        .planned-empty { padding: 14px 16px; border: 1px dashed var(--border, #e5e7eb); border-radius: 10px; color: var(--text-dim, #888); font-size: var(--font-size-md, 13px); }
-        .planned-row { display: flex; align-items: flex-start; gap: 14px; padding: 14px 16px; background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-left: 4px solid #0891b2; border-radius: 10px; }
+        .planned-empty { padding: 14px var(--space-4, 16px); border: 1px dashed var(--border, #e5e7eb); border-radius: var(--radius-xl, 10px); color: var(--text-dim, #888); font-size: var(--font-size-md, 13px); }
+        .planned-row { display: flex; align-items: flex-start; gap: 14px; padding: 14px var(--space-4, 16px); background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-left: 4px solid #0891b2; border-radius: var(--radius-xl, 10px); }
         .planned-row.live { border-left-color: #f59e0b; }
         .planned-main { flex: 1; min-width: 0; }
         .planned-name { font-weight: 600; color: var(--text, #333); }
-        .planned-state { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: var(--font-size-xs, 11px); font-weight: 700; background: rgba(8, 145, 178, .12); color: #0e7490; margin-right: 4px; }
+        .planned-state { display: inline-block; padding: 1px var(--space-2, 8px); border-radius: var(--radius-pill, 999px); font-size: var(--font-size-xs, 11px); font-weight: 700; background: rgba(8, 145, 178, .12); color: #0e7490; margin-right: var(--space-1, 4px); }
         .planned-row.live .planned-state { background: rgba(245, 158, 11, .15); color: #b45309; }
         .planned-time { font-size: var(--font-size-md, 13px); color: var(--text-muted, #6b7280); margin-top: 3px; }
         .planned-comment { font-size: var(--font-size-md, 13px); color: var(--text, #333); margin-top: 6px; white-space: pre-wrap; }
-        .planned-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; align-items: center; }
-        .planned-chip { font-size: var(--font-size-sm, 12px); padding: 2px 9px; border-radius: 999px; border: 1px solid var(--pc); color: var(--text, #333); }
+        .planned-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--space-2, 8px); align-items: center; }
+        .planned-chip { font-size: var(--font-size-sm, 12px); padding: 2px 9px; border-radius: var(--radius-pill, 999px); border: 1px solid var(--pc); color: var(--text, #333); }
         .planned-chip small { color: var(--pc); font-weight: 600; }
         .planned-from { font-size: var(--font-size-sm, 12px); color: var(--ss-accent, #10b981); }
-        .planned-btn { padding: 6px 12px; font-size: var(--font-size-md, 13px); }
+        .planned-btn { padding: 6px var(--space-3, 12px); font-size: var(--font-size-md, 13px); }
         .planned-intro { font-size: var(--font-size-md, 13px); color: var(--text-muted, #6b7280); margin: 0 0 14px; }
-        .planned-when { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .planned-when { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3, 12px); }
         @media (max-width: 600px) { .planned-row { flex-direction: column; } .planned-when { grid-template-columns: 1fr; } }
 
         .incident-table {
             width: 100%;
             border-collapse: collapse;
             background: var(--surface, #fff);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             overflow: hidden;
             border: 1px solid var(--border, #e5e7eb);
         }
@@ -315,7 +315,7 @@ $translationNamespaces = ['common', 'service-status'];
         }
 
         .incident-table td {
-            padding: 12px 14px;
+            padding: var(--space-3, 12px) 14px;
             font-size: var(--font-size-md, 13px);
             color: var(--text, #333);
             border-bottom: 1px solid var(--border-soft, #f3f4f6);
@@ -342,7 +342,7 @@ $translationNamespaces = ['common', 'service-status'];
         .incident-actions { white-space: nowrap; text-align: right; }
         .action-btn {
             background: none; border: 1px solid var(--border, #ddd); color: var(--text-muted, #666);
-            cursor: pointer; padding: 6px; margin-left: 4px; border-radius: 4px;
+            cursor: pointer; padding: 6px; margin-left: var(--space-1, 4px); border-radius: var(--radius-sm, 4px);
             display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s;
         }
         .action-btn:hover { background: var(--surface-hover, #f0f0f0); border-color: var(--ss-accent, #10b981); color: var(--ss-accent, #10b981); }
@@ -355,25 +355,25 @@ $translationNamespaces = ['common', 'service-status'];
         .incident-services-list {
             display: flex;
             flex-wrap: wrap;
-            gap: 4px;
+            gap: var(--space-1, 4px);
         }
 
         .incident-svc-tag {
             display: inline-flex;
             align-items: center;
-            gap: 4px;
-            padding: 2px 8px;
-            border-radius: 10px;
+            gap: var(--space-1, 4px);
+            padding: 2px var(--space-2, 8px);
+            border-radius: var(--radius-xl, 10px);
             font-size: var(--font-size-xs, 11px);
             font-weight: 500;
         }
 
         .new-btn {
-            padding: 8px 18px;
+            padding: var(--space-2, 8px) 18px;
             background: var(--ss-accent, #10b981);
             color: white;
             border: none;
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-md, 13px);
             font-weight: 600;
             cursor: pointer;
@@ -384,28 +384,28 @@ $translationNamespaces = ['common', 'service-status'];
 
         .empty-state {
             text-align: center;
-            padding: 40px 20px;
+            padding: 40px var(--space-5, 20px);
             color: var(--text-dim, #999);
             font-size: var(--font-size-lg, 14px);
         }
 
         /* Incident modal */
-        .modal-content { padding: 20px; max-width: 600px; }
-        .modal-header { font-size: var(--font-size-3xl, 20px); font-weight: 600; margin-bottom: 20px; color: var(--text, #333); padding: 0; border-bottom: none; }
+        .modal-content { padding: var(--space-5, 20px); max-width: 600px; }
+        .modal-header { font-size: var(--font-size-3xl, 20px); font-weight: 600; margin-bottom: var(--space-5, 20px); color: var(--text, #333); padding: 0; border-bottom: none; }
 
         .modal .form-group { margin-bottom: 15px; }
         .modal .form-group label { display: block; margin-bottom: 5px; font-weight: 500; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
         .modal .form-group input,
         .modal .form-group textarea,
-        .modal .form-group select { width: 100%; padding: 8px 12px; border: 1px solid var(--border, #ddd); border-radius: 4px; font-size: var(--font-size-lg, 14px); box-sizing: border-box; }
+        .modal .form-group select { width: 100%; padding: var(--space-2, 8px) var(--space-3, 12px); border: 1px solid var(--border, #ddd); border-radius: var(--radius-sm, 4px); font-size: var(--font-size-lg, 14px); box-sizing: border-box; }
         .modal .form-group textarea { height: 80px; resize: vertical; }
         .modal .form-group input:focus,
         .modal .form-group textarea:focus,
         .modal .form-group select:focus { outline: none; border-color: var(--ss-accent, #10b981); box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.1); }
 
-        .modal-actions { margin-top: 20px; display: flex; gap: 10px; justify-content: flex-end; }
+        .modal-actions { margin-top: var(--space-5, 20px); display: flex; gap: 10px; justify-content: flex-end; }
 
-        .btn { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: var(--font-size-lg, 14px); font-weight: 500; transition: background-color 0.15s; }
+        .btn { padding: 10px var(--space-5, 20px); border: none; border-radius: var(--radius-sm, 4px); cursor: pointer; font-size: var(--font-size-lg, 14px); font-weight: 500; transition: background-color 0.15s; }
         .btn-primary { background-color: var(--ss-accent, #10b981); color: white; }
         .btn-primary:hover { background-color: var(--ss-accent-hover, #059669); }
         .btn-danger { background-color: #ef4444; color: white; }
@@ -416,9 +416,9 @@ $translationNamespaces = ['common', 'service-status'];
 
         .affected-row {
             display: flex;
-            gap: 8px;
+            gap: var(--space-2, 8px);
             align-items: center;
-            margin-bottom: 8px;
+            margin-bottom: var(--space-2, 8px);
         }
 
         .affected-row select { flex: 1; }
@@ -429,8 +429,8 @@ $translationNamespaces = ['common', 'service-status'];
             color: var(--danger-accent, #d13438);
             cursor: pointer;
             font-size: var(--font-size-2xl, 18px);
-            padding: 4px 8px;
-            border-radius: 4px;
+            padding: var(--space-1, 4px) var(--space-2, 8px);
+            border-radius: var(--radius-sm, 4px);
         }
 
         .affected-row .remove-svc:hover { background: #fdf3f3; }
@@ -440,7 +440,7 @@ $translationNamespaces = ['common', 'service-status'];
             border: 1px dashed var(--border, #ccc);
             color: var(--text-muted, #666);
             padding: 6px 14px;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             cursor: pointer;
             font-size: var(--font-size-md, 13px);
             transition: all 0.2s;

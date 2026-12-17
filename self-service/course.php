@@ -79,7 +79,7 @@ $pageStyles = <<<'CSS'
 .cr-bar {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: var(--space-3, 12px);
     padding: 10px 18px;
     background: var(--surface, #fff);
     border-bottom: 1px solid var(--border, #e5e7eb);
@@ -88,7 +88,7 @@ $pageStyles = <<<'CSS'
                         overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .cr-bar-right { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 .cr-back {
-    font-size: var(--font-size-md, 13px); padding: 6px 12px; border-radius: 6px; text-decoration: none;
+    font-size: var(--font-size-md, 13px); padding: 6px var(--space-3, 12px); border-radius: var(--radius-md, 6px); text-decoration: none;
     border: 1px solid var(--border, #e5e7eb); color: var(--text, #333); background: var(--surface, #fff);
 }
 .cr-frame { width: 100%; height: calc(100vh - var(--ss-chrome, 48px) - 49px); border: 0; display: block; background: var(--surface, #fff); }
@@ -172,7 +172,7 @@ require_once __DIR__ . '/includes/header.php';
         <span class="course-title"><?php echo htmlspecialchars($course['title']); ?></span>
         <div class="cr-bar-right"><a href="training.php" class="cr-back"><?php echo htmlspecialchars(t('self-service.training.back')); ?></a></div>
     </div>
-    <p style="padding: 40px 20px; text-align: center; color: var(--text-muted, #666);">
+    <p style="padding: 40px var(--space-5, 20px); text-align: center; color: var(--text-muted, #666);">
         <?php echo htmlspecialchars(t('self-service.training.unplayable')); ?>
     </p>
 <?php endif; ?>

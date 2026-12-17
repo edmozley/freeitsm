@@ -131,7 +131,7 @@ try {
 .tasks-container.sidebar-hover .tasks-sidebar:hover {
     width: 220px;
     min-width: 220px;
-    padding: 16px 12px;
+    padding: var(--space-4, 16px) var(--space-3, 12px);
     overflow-y: auto;
 }
 .tasks-container.sidebar-hover .tasks-sidebar > * {

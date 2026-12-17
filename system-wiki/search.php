@@ -42,29 +42,29 @@ $translationNamespaces = ['common', 'system-wiki'];
         .search-content {
             max-width: 1000px;
             margin: 0 auto;
-            padding: 24px 20px;
+            padding: var(--space-6, 24px) var(--space-5, 20px);
         }
         .search-bar {
             display: flex;
-            gap: 8px;
-            margin-bottom: 24px;
+            gap: var(--space-2, 8px);
+            margin-bottom: var(--space-6, 24px);
         }
         .search-bar input {
             flex: 1;
-            padding: 10px 16px;
+            padding: 10px var(--space-4, 16px);
             border: 2px solid var(--border, #ddd);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-xl, 16px);
             background: var(--surface, #fff);
             color: var(--text, #333);
         }
         .search-bar input:focus { outline: none; border-color: var(--wiki-accent, #c62828); }
         .search-bar button {
-            padding: 10px 24px;
+            padding: 10px var(--space-6, 24px);
             background: var(--wiki-accent, #c62828);
             color: var(--wiki-on-accent, #fff);
             border: none;
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             cursor: pointer;
             font-size: var(--font-size-xl, 16px);
             font-weight: 500;
@@ -75,10 +75,10 @@ $translationNamespaces = ['common', 'system-wiki'];
             display: flex;
             gap: 0;
             border-bottom: 2px solid var(--border-soft, #eee);
-            margin-bottom: 16px;
+            margin-bottom: var(--space-4, 16px);
         }
         .tab {
-            padding: 10px 20px;
+            padding: 10px var(--space-5, 20px);
             font-size: var(--font-size-lg, 14px);
             font-weight: 500;
             color: var(--text-dim, #888);
@@ -92,7 +92,7 @@ $translationNamespaces = ['common', 'system-wiki'];
         .tab-count {
             background: var(--surface-hover, #f0f0f0);
             padding: 1px 7px;
-            border-radius: 10px;
+            border-radius: var(--radius-xl, 10px);
             font-size: var(--font-size-xs, 11px);
             margin-left: 6px;
             color: var(--text-dim, #888);
@@ -100,9 +100,9 @@ $translationNamespaces = ['common', 'system-wiki'];
 
         .result-item {
             background: var(--surface, #fff);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             padding: 14px 18px;
-            margin-bottom: 8px;
+            margin-bottom: var(--space-2, 8px);
             box-shadow: 0 1px 3px var(--shadow, rgba(0,0,0,0.04));
         }
         .result-item a {
@@ -115,12 +115,12 @@ $translationNamespaces = ['common', 'system-wiki'];
         .result-meta {
             font-size: var(--font-size-sm, 12px);
             color: var(--text-dim, #888);
-            margin-top: 4px;
+            margin-top: var(--space-1, 4px);
         }
         .result-desc {
             font-size: var(--font-size-md, 13px);
             color: var(--text-muted, #666);
-            margin-top: 4px;
+            margin-top: var(--space-1, 4px);
         }
         .type-badge {
             display: inline-block;

@@ -56,42 +56,42 @@ $translationNamespaces = ['common', 'tasks'];
         .tab:hover { color: var(--tsk-accent, #7c3aed); }
         .tab.active { color: var(--tsk-accent, #7c3aed); border-bottom-color: var(--tsk-accent, #7c3aed); }
 
-        .section-header h2 { margin: 0 0 8px; font-size: var(--font-size-2xl, 18px); color: var(--text, #333); }
-        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .section-header h2 { margin: 0 0 var(--space-2, 8px); font-size: var(--font-size-2xl, 18px); color: var(--text, #333); }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4, 16px); }
 
         .lookup-table { width: 100%; border-collapse: collapse; }
-        .lookup-table th, .lookup-table td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border-soft, #f0f0f0); font-size: var(--font-size-lg, 14px); }
+        .lookup-table th, .lookup-table td { padding: 10px var(--space-2, 8px); text-align: left; border-bottom: 1px solid var(--border-soft, #f0f0f0); font-size: var(--font-size-lg, 14px); }
         .lookup-table th { font-weight: 600; color: var(--text-muted, #666); background: var(--surface-2, #fafafa); }
-        .badge-yes { display: inline-block; padding: 2px 8px; border-radius: 10px; background: #f3e8ff; color: #7e22ce; font-size: var(--font-size-xs, 11px); font-weight: 600; }
+        .badge-yes { display: inline-block; padding: 2px var(--space-2, 8px); border-radius: var(--radius-xl, 10px); background: #f3e8ff; color: #7e22ce; font-size: var(--font-size-xs, 11px); font-weight: 600; }
         .badge-no { color: var(--text-dim, #999); }
         /* Active/Inactive uses the shared .status-badge / .status-active / .status-inactive classes from inbox.css (canonical green/red). */
         .swatch { display: inline-block; width: 18px; height: 18px; border-radius: 3px; vertical-align: middle; border: 1px solid var(--border, #ddd); margin-right: 6px; }
-        .action-btn { background: none; border: none; cursor: pointer; padding: 4px; color: var(--text-muted, #666); }
+        .action-btn { background: none; border: none; cursor: pointer; padding: var(--space-1, 4px); color: var(--text-muted, #666); }
         .action-btn:hover { color: var(--tsk-accent, #7c3aed); }
         .action-btn.delete:hover { color: var(--danger-accent, #c62828); }
         .actions-cell { white-space: nowrap; }
         .actions-cell .action-btn { display: inline-flex; vertical-align: middle; }
-        .add-btn { background: var(--tsk-accent, #7c3aed); color: #fff; padding: 8px 16px; border: none; border-radius: 4px; font-size: var(--font-size-md, 13px); cursor: pointer; }
+        .add-btn { background: var(--tsk-accent, #7c3aed); color: #fff; padding: var(--space-2, 8px) var(--space-4, 16px); border: none; border-radius: var(--radius-sm, 4px); font-size: var(--font-size-md, 13px); cursor: pointer; }
         .add-btn:hover { background: var(--tsk-accent-hover, #6d28d9); }
 
         /* Modal sizing — base modal / form CSS lives in inbox.css. */
-        .modal-content { padding: 20px; max-width: 500px; }
-        .modal-header { padding: 0; border-bottom: none; margin-bottom: 20px; font-size: var(--font-size-3xl, 20px); font-weight: 600; color: var(--text, #333); }
-        .modal-actions { margin-top: 20px; }
-        .btn { padding: 10px 20px; border-radius: 4px; font-size: var(--font-size-lg, 14px); cursor: pointer; border: none; transition: all 0.2s; }
+        .modal-content { padding: var(--space-5, 20px); max-width: 500px; }
+        .modal-header { padding: 0; border-bottom: none; margin-bottom: var(--space-5, 20px); font-size: var(--font-size-3xl, 20px); font-weight: 600; color: var(--text, #333); }
+        .modal-actions { margin-top: var(--space-5, 20px); }
+        .btn { padding: 10px var(--space-5, 20px); border-radius: var(--radius-sm, 4px); font-size: var(--font-size-lg, 14px); cursor: pointer; border: none; transition: all 0.2s; }
         .btn-primary { background: var(--tsk-accent, #7c3aed); color: #fff; }
         .btn-primary:hover { background: var(--tsk-accent-hover, #6d28d9); }
         .btn-secondary { background: var(--surface-3, #e0e0e0); color: var(--text, #333); }
         .btn-secondary:hover { background: var(--surface-hover, #bdbdbd); }
 
         /* Toast — dark pill, reads on both modes */
-        .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 18px; border-radius: 4px; font-size: var(--font-size-lg, 14px); opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 1100; }
+        .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 18px; border-radius: var(--radius-sm, 4px); font-size: var(--font-size-lg, 14px); opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 1100; }
         .toast.show { opacity: 1; }
         .toast.toast-error { background: var(--danger-accent, #c62828); }
 
         /* Calendar span-mode options */
         .span-mode-options { display: flex; flex-direction: column; gap: 10px; max-width: 640px; }
-        .span-mode-card { display: flex; gap: 12px; padding: 14px 16px; border: 1px solid var(--border, #ddd); border-radius: 8px; cursor: pointer; transition: all 0.15s; }
+        .span-mode-card { display: flex; gap: var(--space-3, 12px); padding: 14px var(--space-4, 16px); border: 1px solid var(--border, #ddd); border-radius: var(--radius-lg, 8px); cursor: pointer; transition: all 0.15s; }
         .span-mode-card:hover { border-color: var(--tsk-accent, #7c3aed); }
         .span-mode-card.selected { border-color: var(--tsk-accent, #7c3aed); background: #faf5ff; }
         .span-mode-card input { margin-top: 2px; accent-color: var(--tsk-accent, #7c3aed); width: 16px; height: 16px; cursor: pointer; }
@@ -100,16 +100,16 @@ $translationNamespaces = ['common', 'tasks'];
 
         /* Card field toggles */
         .card-field-options { display: flex; flex-direction: column; gap: 2px; max-width: 640px; }
-        .card-field-row { display: flex; align-items: flex-start; gap: 12px; padding: 11px 14px; border-radius: 8px; cursor: pointer; transition: background 0.12s; }
+        .card-field-row { display: flex; align-items: flex-start; gap: var(--space-3, 12px); padding: 11px 14px; border-radius: var(--radius-lg, 8px); cursor: pointer; transition: background 0.12s; }
         .card-field-row:hover { background: #faf5ff; }
         .card-field-row input { margin-top: 1px; accent-color: var(--tsk-accent, #7c3aed); width: 16px; height: 16px; cursor: pointer; flex-shrink: 0; }
         .card-field-row-static { cursor: default; }
         .card-field-row-static:hover { background: transparent; }
-        .cp-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .cp-options { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); margin-top: 10px; }
         .cp-option {
             display: inline-flex; align-items: center; gap: 6px;
-            padding: 6px 12px; border: 1px solid var(--border, #d5dbe1);
-            border-radius: 6px; font-size: var(--font-size-md, 13px); cursor: pointer;
+            padding: 6px var(--space-3, 12px); border: 1px solid var(--border, #d5dbe1);
+            border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); cursor: pointer;
             background: var(--surface, #fff); transition: border-color .15s, background .15s;
         }
         .cp-option:hover { border-color: var(--tsk-accent, #7c3aed); }
@@ -117,7 +117,7 @@ $translationNamespaces = ['common', 'tasks'];
         .cp-option input { width: 14px; height: 14px; margin: 0; accent-color: var(--tsk-accent, #7c3aed); }
         .cp-preview-wrap { margin-top: 14px; }
         .cp-preview-label { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin-bottom: 6px; }
-        .cp-preview { background: var(--bg-subtle, #f4f5f7); border-radius: 8px; padding: 12px; max-width: 280px; }
+        .cp-preview { background: var(--bg-subtle, #f4f5f7); border-radius: var(--radius-lg, 8px); padding: var(--space-3, 12px); max-width: 280px; }
         [data-theme-mode="dark"] .cp-option:has(input:checked) { background: #241b3d; }
         [data-theme-mode="dark"] .cp-preview { background: #1b1830; }
         .card-field-name { font-weight: 600; font-size: var(--font-size-lg, 14px); color: var(--text, #333); }
@@ -145,7 +145,7 @@ $translationNamespaces = ['common', 'tasks'];
                 <h2><?php echo htmlspecialchars(t('tasks.settings.statuses_heading')); ?></h2>
                 <button class="add-btn" onclick="openLookupModal('status')"><?php echo htmlspecialchars(t('tasks.settings.add')); ?></button>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 16px;"><?php echo htmlspecialchars(t('tasks.settings.statuses_intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px);"><?php echo htmlspecialchars(t('tasks.settings.statuses_intro')); ?></p>
             <table class="lookup-table">
                 <thead><tr>
                     <th><?php echo htmlspecialchars(t('tasks.settings.col_name')); ?></th>
@@ -161,7 +161,7 @@ $translationNamespaces = ['common', 'tasks'];
             <!-- GH #495: which closed status one-click "complete" sets - the Work
                  view's Complete button and a subtask's tick box - so it no longer depends on the
                  order of the list above. -->
-            <div class="card-field-row" style="display:block; margin-top: 20px;">
+            <div class="card-field-row" style="display:block; margin-top: var(--space-5, 20px);">
                 <label class="card-field-name" for="completeStatusId"><?php echo htmlspecialchars(t('tasks.settings.complete_status_name')); ?></label>
                 <select id="completeStatusId" disabled onchange="saveCompleteStatus(this)" style="margin:6px 0;"></select>
                 <div class="card-field-desc"><?php echo htmlspecialchars(t('tasks.settings.complete_status_desc')); ?></div>
@@ -177,7 +177,7 @@ $translationNamespaces = ['common', 'tasks'];
                 <h2><?php echo htmlspecialchars(t('tasks.settings.priorities_heading')); ?></h2>
                 <button class="add-btn" onclick="openLookupModal('priority')"><?php echo htmlspecialchars(t('tasks.settings.add')); ?></button>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 16px;"><?php echo htmlspecialchars(t('tasks.settings.priorities_intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px);"><?php echo htmlspecialchars(t('tasks.settings.priorities_intro')); ?></p>
             <table class="lookup-table">
                 <thead><tr>
                     <th><?php echo htmlspecialchars(t('tasks.settings.col_name')); ?></th>
@@ -199,7 +199,7 @@ $translationNamespaces = ['common', 'tasks'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('tasks.settings.calendar_heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 16px;"><?php echo htmlspecialchars(t('tasks.settings.calendar_intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px);"><?php echo htmlspecialchars(t('tasks.settings.calendar_intro')); ?></p>
             <div class="span-mode-options">
                 <label class="span-mode-card">
                     <input type="radio" name="spanMode" value="deadline" onchange="saveSpanMode(this.value)">
@@ -233,7 +233,7 @@ $translationNamespaces = ['common', 'tasks'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('tasks.settings.time_heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 16px;"><?php echo htmlspecialchars(t('tasks.settings.time_desc')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px);"><?php echo htmlspecialchars(t('tasks.settings.time_desc')); ?></p>
             <div class="span-mode-options">
                 <?php foreach ([
                     'both'     => 'tasks.settings.time_both',
@@ -251,7 +251,7 @@ $translationNamespaces = ['common', 'tasks'];
             </div>
             <!-- Said plainly, because "will this delete the hours my team logged?"
                  is the first thing anybody narrowing this will want to know. -->
-            <p style="color: var(--text-muted, #666); margin-top: 16px;"><?php echo htmlspecialchars(t('tasks.settings.time_note')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-top: var(--space-4, 16px);"><?php echo htmlspecialchars(t('tasks.settings.time_note')); ?></p>
         </div>
         <?php endif; ?>
 
@@ -261,7 +261,7 @@ $translationNamespaces = ['common', 'tasks'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('tasks.settings.involved_heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 16px;"><?php echo htmlspecialchars(t('tasks.settings.involved_desc')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px);"><?php echo htmlspecialchars(t('tasks.settings.involved_desc')); ?></p>
             <label class="card-field-row">
                 <input type="checkbox" id="collaboratorCompletion" onchange="saveCollaboratorCompletion(this.checked)">
                 <div>
@@ -271,7 +271,7 @@ $translationNamespaces = ['common', 'tasks'];
             </label>
             <!-- Said plainly, because "does this stop me closing the task?" is the
                  first thing anybody switching it on will want to know. -->
-            <p style="color: var(--text-muted, #666); margin-top: 16px;"><?php echo htmlspecialchars(t('tasks.settings.involved_note')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-top: var(--space-4, 16px);"><?php echo htmlspecialchars(t('tasks.settings.involved_note')); ?></p>
 
             <!-- GH #441: a task waiting for an open task cannot be completed. Off by default. -->
             <h3 style="margin: 28px 0 6px;"><?php echo htmlspecialchars(t('tasks.settings.block_heading')); ?></h3>
@@ -285,7 +285,7 @@ $translationNamespaces = ['common', 'tasks'];
 
             <!-- GH #218: the Contractor and Contact there pair. Saved on change, like the tick above. -->
             <h3 style="margin: 28px 0 6px;"><?php echo htmlspecialchars(t('tasks.settings.contractor_fields_heading')); ?></h3>
-            <p style="color: var(--text-muted, #666); margin-bottom: 12px;"><?php echo htmlspecialchars(t('tasks.settings.contractor_fields_desc')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-3, 12px);"><?php echo htmlspecialchars(t('tasks.settings.contractor_fields_desc')); ?></p>
             <select id="contractorFieldsDefault" class="settings-table-select" style="max-width: 320px;" disabled>
                 <option value="1"><?php echo htmlspecialchars(t('tasks.settings.contractor_fields_show')); ?></option>
                 <option value="0"><?php echo htmlspecialchars(t('tasks.settings.contractor_fields_hide')); ?></option>
@@ -303,7 +303,7 @@ $translationNamespaces = ['common', 'tasks'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('tasks.settings.checklists_heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 16px;"><?php echo htmlspecialchars(t('tasks.settings.checklists_desc')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px);"><?php echo htmlspecialchars(t('tasks.settings.checklists_desc')); ?></p>
             <label class="card-field-row">
                 <input type="checkbox" id="taskChecklistsEnabled" onchange="saveTaskChecklistsEnabled(this.checked)">
                 <div>
@@ -313,18 +313,18 @@ $translationNamespaces = ['common', 'tasks'];
             </label>
             <!-- Said plainly, because "does this stop me completing a task?" and
                  "what happens if I switch it off again?" are the two questions. -->
-            <p style="color: var(--text-muted, #666); margin-top: 16px;"><?php echo htmlspecialchars(t('tasks.settings.checklists_note')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-top: var(--space-4, 16px);"><?php echo htmlspecialchars(t('tasks.settings.checklists_note')); ?></p>
 
             <!-- Forms on tasks (GH #190): a task can need forms from the Forms module,
                  filled in for that occurrence and checked by the same completion gate. -->
-            <label class="card-field-row" style="margin-top: 16px;">
+            <label class="card-field-row" style="margin-top: var(--space-4, 16px);">
                 <input type="checkbox" id="taskFormsEnabled" onchange="saveTaskFormsEnabled(this.checked)">
                 <div>
                     <div class="card-field-name"><?php echo htmlspecialchars(t('tasks.settings.forms_enabled_name')); ?></div>
                     <div class="card-field-desc"><?php echo htmlspecialchars(t('tasks.settings.forms_enabled_desc')); ?></div>
                 </div>
             </label>
-            <label class="card-field-row" style="margin-top: 16px;">
+            <label class="card-field-row" style="margin-top: var(--space-4, 16px);">
                 <input type="checkbox" id="taskProceduresEnabled" onchange="saveTaskSwitch('procedures_enabled', this.checked)">
                 <div>
                     <div class="card-field-name"><?php echo htmlspecialchars(t('tasks.settings.procedures_enabled_name')); ?></div>
@@ -340,7 +340,7 @@ $translationNamespaces = ['common', 'tasks'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('tasks.settings.evidence_heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 16px;"><?php echo htmlspecialchars(t('tasks.settings.evidence_desc')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px);"><?php echo htmlspecialchars(t('tasks.settings.evidence_desc')); ?></p>
             <?php foreach ([
                 ['evidence_completed_checklist', 'evidence_checklist', ['allow' => 'evidence_checklist_allow', 'refuse' => 'evidence_checklist_refuse']],
                 ['evidence_delete_occurrence',   'evidence_delete',    ['allow' => 'evidence_delete_allow', 'refuse' => 'evidence_delete_refuse']],
@@ -372,7 +372,7 @@ $translationNamespaces = ['common', 'tasks'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('tasks.settings.card_heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 16px;"><?php echo htmlspecialchars(t('tasks.settings.card_intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px);"><?php echo htmlspecialchars(t('tasks.settings.card_intro')); ?></p>
             <div class="card-field-options">
                 <!-- Priority is a placement, not a tick (discussion #108 asked to
                      choose how it reads, not just whether it shows). The options are
@@ -458,7 +458,7 @@ $translationNamespaces = ['common', 'tasks'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('tasks.settings.archive_heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 16px;"><?php echo htmlspecialchars(t('tasks.settings.archive_intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px);"><?php echo htmlspecialchars(t('tasks.settings.archive_intro')); ?></p>
             <div class="card-field-row" style="display:block;">
                 <label class="card-field-name" for="archiveAfterDays"><?php echo htmlspecialchars(t('tasks.settings.archive_after_name')); ?></label>
                 <select id="archiveAfterDays" disabled onchange="saveArchiveAfterDays(this)" style="margin:6px 0;">
@@ -556,17 +556,17 @@ $translationNamespaces = ['common', 'tasks'];
                 <p style="color: var(--text-muted, #666); margin-bottom: 14px;"><?php echo htmlspecialchars(t('tasks.settings.left_panel_intro')); ?></p>
                 <form id="leftPanelForm" autocomplete="off" onsubmit="event.preventDefault();">
                     <label style="display: block; margin-bottom: 10px; font-weight: 500; color: var(--text, #333);"><?php echo htmlspecialchars(t('common.left_panel.visibility')); ?></label>
-                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: 6px; margin-bottom: 8px; cursor: pointer;">
+                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); margin-bottom: var(--space-2, 8px); cursor: pointer;">
                         <input type="radio" name="tasksSidebarMode" value="always" onchange="saveSidebarMode(this.value)">
                         <strong><?php echo htmlspecialchars(t('common.left_panel.always')); ?></strong>
-                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #777); margin-top: 4px; margin-left: 22px;">
+                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #777); margin-top: var(--space-1, 4px); margin-left: 22px;">
                             <?php echo htmlspecialchars(t('tasks.settings.left_panel_always_desc')); ?>
                         </span>
                     </label>
-                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: 6px; cursor: pointer;">
+                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); cursor: pointer;">
                         <input type="radio" name="tasksSidebarMode" value="hover" onchange="saveSidebarMode(this.value)">
                         <strong><?php echo htmlspecialchars(t('common.left_panel.hover')); ?></strong>
-                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #777); margin-top: 4px; margin-left: 22px;">
+                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #777); margin-top: var(--space-1, 4px); margin-left: 22px;">
                             <?php echo htmlspecialchars(t('tasks.settings.left_panel_hover_desc')); ?>
                         </span>
                     </label>

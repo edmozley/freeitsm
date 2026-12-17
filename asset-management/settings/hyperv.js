@@ -127,11 +127,11 @@
         const list = document.getElementById('hvReviewList');
         if (!d.success) { list.textContent = d.error || ''; panel.style.display = ''; return; }
         list.innerHTML = d.reviews.length ? d.reviews.map(v => `
-            <div class="hv-review" style="border:1px solid var(--border,#ddd); border-radius:8px; padding:10px 12px; margin:8px 0;">
+            <div class="hv-review" style="border:1px solid var(--border,#ddd); border-radius:var(--radius-lg, 8px); padding:10px var(--space-3, 12px); margin:var(--space-2, 8px) 0;">
                 <strong>${esc(T(v.kind === 'host' ? 'review_host' : 'review_vm', { name: v.name || '' }))}</strong>
                 <div class="form-hint">${esc(T('review_old', { when: when(v.old && v.old.last_seen_observed_at), id: v.old ? v.old.external_id : '-' }))}${v.old && v.old.host_name ? ' · ' + esc(v.old.host_name) : ''}</div>
                 <div class="form-hint">${esc(T('review_new', { when: when(v.new && v.new.first_seen_at), id: v.new ? v.new.external_id : '-' }))}${v.new && v.new.host_name ? ' · ' + esc(v.new.host_name) : ''}</div>
-                <div style="display:flex; gap:6px; margin-top:8px; flex-wrap:wrap;">
+                <div style="display:flex; gap:6px; margin-top:var(--space-2, 8px); flex-wrap:wrap;">
                     <button type="button" class="btn btn-primary btn-sm" title="${esc(T('review_same_hint'))}" onclick="hvDecide(${v.id}, 'same', ${id})">${esc(T('review_same'))}</button>
                     <button type="button" class="btn btn-outline btn-sm" onclick="hvDecide(${v.id}, 'different', ${id})">${esc(T('review_different'))}</button>
                 </div>
@@ -180,13 +180,13 @@
         const sel = (key, list, lbl) => `<label class="form-group" style="display:block;"><span>${esc(T('cmdb_' + key))}</span><select data-hvc="${key}">${options(list, m[key], lbl)}</select></label>`;
         let h = `<h3 style="margin-top:0;">${esc(T('cmdb_title', { name: d.connection.name }))}</h3>
             <p class="form-hint">${esc(T('cmdb_intro'))}</p>
-            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 4px 16px;">
+            <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--space-1, 4px) var(--space-4, 16px);">
                 ${sel('cluster_class_id', d.classes, 'name')}${sel('host_class_id', d.classes, 'name')}${sel('vm_class_id', d.classes, 'name')}${sel('role_class_id', d.classes, 'name')}
                 ${sel('member_type_id', d.types, 'verb')}${sel('runs_on_ha_type_id', d.types, 'verb')}${sel('runs_on_type_id', d.types, 'verb')}${sel('role_in_type_id', d.types, 'verb')}
             </div>
             <p class="form-hint">${esc(T('cmdb_types_hint'))}</p>
-            <label style="display:flex; gap:8px; align-items:center; margin:6px 0;"><input type="checkbox" data-hvc="sync_names"${m.sync_names ? ' checked' : ''}> ${esc(T('cmdb_sync_names'))}</label>
-            <label style="display:flex; gap:8px; align-items:center; margin:6px 0;"><input type="checkbox" data-hvc="enabled"${m.enabled ? ' checked' : ''}> <strong>${esc(T('cmdb_enabled'))}</strong></label>
+            <label style="display:flex; gap:var(--space-2, 8px); align-items:center; margin:6px 0;"><input type="checkbox" data-hvc="sync_names"${m.sync_names ? ' checked' : ''}> ${esc(T('cmdb_sync_names'))}</label>
+            <label style="display:flex; gap:var(--space-2, 8px); align-items:center; margin:6px 0;"><input type="checkbox" data-hvc="enabled"${m.enabled ? ' checked' : ''}> <strong>${esc(T('cmdb_enabled'))}</strong></label>
             <div style="display:flex; gap:6px; flex-wrap:wrap; margin:10px 0;">
                 <button type="button" class="btn btn-primary btn-sm" onclick="hvCmdbSave()">${esc(T('cmdb_save'))}</button>
                 ${d.can_suggest ? `<button type="button" class="btn btn-outline btn-sm" onclick="hvCmdbSuggest()">${esc(T('cmdb_suggest'))}</button>` : ''}
@@ -194,16 +194,16 @@
             </div>
             ${m.last_sync_at ? `<p class="form-hint">${esc(T('cmdb_last_sync', { when: when(m.last_sync_at), summary: m.last_sync_summary || '' }))}</p>` : ''}`;
         (d.preview.warnings || []).forEach(w => {
-            h += `<div class="hv-pill hv-warn" style="display:block; border-radius:6px; padding:6px 10px; margin:4px 0;">${esc(T('cmdb_warn_required', { kind: T(KIND_LABEL[w.kind]), props: w.properties.join(', ') }))}</div>`;
+            h += `<div class="hv-pill hv-warn" style="display:block; border-radius:var(--radius-md, 6px); padding:6px 10px; margin:var(--space-1, 4px) 0;">${esc(T('cmdb_warn_required', { kind: T(KIND_LABEL[w.kind]), props: w.properties.join(', ') }))}</div>`;
         });
         h += `<h4 style="margin:14px 0 6px;">${esc(T('cmdb_preview'))}</h4>`;
         const kinds = Object.keys(d.preview.kinds);
         if (!kinds.length) h += `<p class="form-hint">${esc(T('cmdb_preview_none'))}</p>`;
         kinds.forEach(k => {
             const p = d.preview.kinds[k], c = p.counts;
-            h += `<div style="margin:8px 0;"><strong>${esc(T(KIND_LABEL[k]))}</strong> <span class="form-hint">${esc(T('cmdb_counts', c))}</span>`;
+            h += `<div style="margin:var(--space-2, 8px) 0;"><strong>${esc(T(KIND_LABEL[k]))}</strong> <span class="form-hint">${esc(T('cmdb_counts', c))}</span>`;
             p.items.match.forEach(o => {
-                h += `<div class="hv-review" style="border:1px solid var(--border,#ddd); border-radius:8px; padding:8px 10px; margin:6px 0;">
+                h += `<div class="hv-review" style="border:1px solid var(--border,#ddd); border-radius:var(--radius-lg, 8px); padding:var(--space-2, 8px) 10px; margin:6px 0;">
                     <div>${esc(T('cmdb_match', { name: o.name }))}</div>
                     <div style="display:flex; gap:6px; flex-wrap:wrap; margin-top:6px;">
                         ${o.matches.map(mm => `<button type="button" class="btn btn-primary btn-sm" onclick="hvCmdbDecide('${k}', ${o.id}, 'bind', ${mm.id})">${esc(T('cmdb_bind_to', { name: mm.name }))}</button>`).join('')}
@@ -212,7 +212,7 @@
                     </div></div>`;
             });
             p.items.ci_deleted.forEach(o => {
-                h += `<div class="hv-review" style="border:1px solid var(--border,#ddd); border-radius:8px; padding:8px 10px; margin:6px 0;">
+                h += `<div class="hv-review" style="border:1px solid var(--border,#ddd); border-radius:var(--radius-lg, 8px); padding:var(--space-2, 8px) 10px; margin:6px 0;">
                     <div>${esc(T('cmdb_ci_deleted', { name: o.name }))}</div>
                     <div style="display:flex; gap:6px; margin-top:6px;">
                         <button type="button" class="btn btn-primary btn-sm" onclick="hvCmdbDecide('${k}', ${o.id}, 'reset')">${esc(T('cmdb_create_again'))}</button>

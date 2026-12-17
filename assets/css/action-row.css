@@ -7,8 +7,8 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    padding: 8px 20px;
+    gap: var(--space-4, 16px);
+    padding: var(--space-2, 8px) var(--space-5, 20px);
     min-height: 48px;
     box-sizing: border-box;
     background: var(--surface-2, #fafafa);
@@ -23,7 +23,7 @@
     color: var(--text, #333);
     display: flex;
     align-items: baseline;
-    gap: 8px;
+    gap: var(--space-2, 8px);
     min-width: 0;
     white-space: nowrap;
     overflow: hidden;
@@ -50,7 +50,7 @@
     align-items: center;
     gap: 6px;
     padding: 7px 14px;
-    border-radius: 4px;
+    border-radius: var(--radius-sm, 4px);
     border: 1px solid var(--border, #e0e0e0);
     background: var(--surface, #fff);
     color: var(--text, #333);
@@ -89,10 +89,10 @@
 /* A search box in the row (the 'extra' option) for a page without its own
    .search-box style - CMDB. */
 .action-row-search {
-    padding: 7px 12px;
+    padding: 7px var(--space-3, 12px);
     width: 240px;
     border: 1px solid var(--border, #d1d5db);
-    border-radius: 4px;
+    border-radius: var(--radius-sm, 4px);
     font: inherit;
     font-size: var(--font-size-md, 13px);
     background: var(--surface, #fff);
@@ -141,15 +141,15 @@
    own at full width, at 16px so iOS does not zoom on focus. */
 @media (max-width: 768px) {
     .action-row {
-        padding: 8px 12px;
-        gap: 8px 10px;
+        padding: var(--space-2, 8px) var(--space-3, 12px);
+        gap: var(--space-2, 8px) 10px;
         flex-wrap: wrap;
     }
     /* The buttons and any extra join the row itself, so New stays on the
        title's line and a search box takes the line below. */
     .action-row-actions { display: contents; }
     .action-row-title { flex: 1 1 0; }
-    .action-row-btn { order: 2; min-height: 40px; padding: 8px 14px; }
+    .action-row-btn { order: 2; min-height: 40px; padding: var(--space-2, 8px) 14px; }
     /* Any other buttons (Domains' Paste list and Import CSV) share a line of
        their own below, so the title keeps its count and New stays beside it.
        The ::after is the line break - only drawn when there are such buttons. */

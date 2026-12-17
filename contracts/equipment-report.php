@@ -32,7 +32,7 @@ $conn       = connectToDatabase();
 $contract = $contractId > 0 ? contractReportLoad($conn, $contractId, (int)$_SESSION['analyst_id']) : null;
 if (!$contract) {
     http_response_code(404);
-    echo '<!DOCTYPE html><meta charset="UTF-8"><p style="font:14px sans-serif;padding:24px">'
+    echo '<!DOCTYPE html><meta charset="UTF-8"><p style="font:14px sans-serif;padding:var(--space-6, 24px)">'
        . htmlspecialchars(t('contracts.report.not_found')) . '</p>';
     exit;
 }
@@ -50,10 +50,10 @@ $autoPrint = !empty($_GET['print']);
     <title><?php echo htmlspecialchars(t('contracts.report.heading')); ?> &mdash; <?php echo htmlspecialchars(trim(($contract['contract_number'] ?? '') . ' ' . ($contract['title'] ?? ''))); ?></title>
     <style>
         body { margin: 0; padding: 28px; background: #f5f7fa; }
-        .cr-page { max-width: 900px; margin: 0 auto; background: #fff; padding: 32px; border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
-        .cr-bar { max-width: 900px; margin: 0 auto 14px; display: flex; gap: 8px; }
+        .cr-page { max-width: 900px; margin: 0 auto; background: #fff; padding: var(--space-8, 32px); border-radius: var(--radius-lg, 8px); box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+        .cr-bar { max-width: 900px; margin: 0 auto 14px; display: flex; gap: var(--space-2, 8px); }
         .cr-bar button, .cr-bar a {
-            font: inherit; font-size: var(--font-size-md, 13px); padding: 8px 16px; border-radius: 4px;
+            font: inherit; font-size: var(--font-size-md, 13px); padding: var(--space-2, 8px) var(--space-4, 16px); border-radius: var(--radius-sm, 4px);
             border: none; cursor: pointer; text-decoration: none;
         }
         .cr-bar .primary { background: #f59e0b; color: #fff; }
@@ -85,8 +85,8 @@ $autoPrint = !empty($_GET['print']);
            the table keeps its header row instead. Print is untouched: this
            block cannot apply to it. */
         @media (max-width: 768px) {
-            body { padding: 12px; }
-            .cr-page { padding: 16px; border-radius: 6px; }
+            body { padding: var(--space-3, 12px); }
+            .cr-page { padding: var(--space-4, 16px); border-radius: var(--radius-md, 6px); }
             .cr-bar { flex-wrap: wrap; margin-bottom: 10px; }
             .cr-bar button, .cr-bar a {
                 flex: 1 1 auto;

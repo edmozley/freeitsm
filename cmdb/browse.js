@@ -396,7 +396,7 @@ async function loadClasses() {
         if (!data.success) throw new Error(data.error || window.t('cmdb.list.classes_load_failed'));
         classes = (data.classes || []).filter(c => c.is_active);
         if (classes.length === 0) {
-            list.innerHTML = `<div style="padding: 16px; color: #6b7280; font-size: var(--font-size-md, 13px);">
+            list.innerHTML = `<div style="padding: var(--space-4, 16px); color: #6b7280; font-size: var(--font-size-md, 13px);">
                 ${window.t('cmdb.list.no_classes', { link: `<a href="settings/" style="color: #be185d;">${escapeHtml(window.t('cmdb.list.no_classes_link'))}</a>` })}
             </div>`;
             return;
@@ -406,7 +406,7 @@ async function loadClasses() {
         const st = readUrlState();
         if (st.classId && classes.some(c => c.id === st.classId)) selectClass(st.classId, st);
     } catch (err) {
-        list.innerHTML = `<div style="padding: 16px; color: #b91c1c; font-size: var(--font-size-md, 13px);">${escapeHtml(window.t('cmdb.list.error_prefix', { message: err.message }))}</div>`;
+        list.innerHTML = `<div style="padding: var(--space-4, 16px); color: #b91c1c; font-size: var(--font-size-md, 13px);">${escapeHtml(window.t('cmdb.list.error_prefix', { message: err.message }))}</div>`;
     }
 }
 

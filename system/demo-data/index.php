@@ -53,12 +53,12 @@ if (!isset($_SESSION['analyst_id'])) {
         .warning-card {
             background: #fff8e1;
             border: 1px solid #ffe082;
-            border-radius: 8px;
-            padding: 16px 20px;
-            margin-bottom: 24px;
+            border-radius: var(--radius-lg, 8px);
+            padding: var(--space-4, 16px) var(--space-5, 20px);
+            margin-bottom: var(--space-6, 24px);
             display: flex;
             align-items: flex-start;
-            gap: 12px;
+            gap: var(--space-3, 12px);
         }
 
         .warning-card svg { color: #f9a825; flex-shrink: 0; margin-top: 2px; }
@@ -74,9 +74,9 @@ if (!isset($_SESSION['analyst_id'])) {
         .tip-card {
             background: #e8f4fd;
             border: 1px solid #90caf9;
-            border-radius: 8px;
-            padding: 12px 16px;
-            margin-bottom: 24px;
+            border-radius: var(--radius-lg, 8px);
+            padding: var(--space-3, 12px) var(--space-4, 16px);
+            margin-bottom: var(--space-6, 24px);
             display: flex;
             align-items: center;
             gap: 10px;
@@ -97,7 +97,7 @@ if (!isset($_SESSION['analyst_id'])) {
             text-transform: uppercase;
             letter-spacing: 1px;
             color: var(--text-dim, #888);
-            margin: 0 0 12px 0;
+            margin: 0 0 var(--space-3, 12px) 0;
             font-weight: 600;
         }
 
@@ -105,8 +105,8 @@ if (!isset($_SESSION['analyst_id'])) {
         .core-card {
             background: var(--surface, #fff);
             border: 2px solid var(--sys-accent, #546e7a);
-            border-radius: 10px;
-            padding: 20px 24px;
+            border-radius: var(--radius-xl, 10px);
+            padding: var(--space-5, 20px) var(--space-6, 24px);
             margin-bottom: 28px;
             display: flex;
             justify-content: space-between;
@@ -115,7 +115,7 @@ if (!isset($_SESSION['analyst_id'])) {
         }
 
         .core-card .core-info h3 {
-            margin: 0 0 4px 0;
+            margin: 0 0 var(--space-1, 4px) 0;
             font-size: var(--font-size-xl, 16px);
             color: var(--text, #333);
         }
@@ -127,7 +127,7 @@ if (!isset($_SESSION['analyst_id'])) {
         }
 
         .core-card .core-info .core-detail {
-            margin: 8px 0 0 0;
+            margin: var(--space-2, 8px) 0 0 0;
             font-size: var(--font-size-sm, 12px);
             color: var(--text-dim, #888);
         }
@@ -136,21 +136,21 @@ if (!isset($_SESSION['analyst_id'])) {
         .module-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 16px;
-            margin-bottom: 24px;
+            gap: var(--space-4, 16px);
+            margin-bottom: var(--space-6, 24px);
         }
 
         .module-card {
             background: var(--surface, #fff);
-            border-radius: 8px;
-            padding: 18px 20px;
+            border-radius: var(--radius-lg, 8px);
+            padding: 18px var(--space-5, 20px);
             box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.08));
             display: flex;
             flex-direction: column;
         }
 
         .module-card h4 {
-            margin: 0 0 4px 0;
+            margin: 0 0 var(--space-1, 4px) 0;
             font-size: var(--font-size-lg, 14px);
             color: var(--text, #333);
         }
@@ -174,7 +174,7 @@ if (!isset($_SESSION['analyst_id'])) {
             background: var(--sys-accent, #546e7a);
             color: var(--sys-on-accent, #fff);
             border: none;
-            padding: 8px 18px;
+            padding: var(--space-2, 8px) 18px;
             border-radius: 5px;
             font-size: var(--font-size-md, 13px);
             font-weight: 500;
@@ -199,7 +199,7 @@ if (!isset($_SESSION['analyst_id'])) {
         .import-btn.success:hover { background: #1b5e20; }
 
         .import-btn-lg {
-            padding: 10px 24px;
+            padding: 10px var(--space-6, 24px);
             font-size: var(--font-size-lg, 14px);
         }
 
@@ -211,7 +211,7 @@ if (!isset($_SESSION['analyst_id'])) {
         .error-text {
             font-size: var(--font-size-sm, 12px);
             color: #c62828;
-            margin-top: 8px;
+            margin-top: var(--space-2, 8px);
         }
 
         .spinner-inline {
@@ -235,14 +235,14 @@ if (!isset($_SESSION['analyst_id'])) {
         /* Bonus cross-module section */
         .bonus-section {
             display: none;
-            margin-top: 8px;
+            margin-top: var(--space-2, 8px);
         }
 
         .bonus-card {
             background: var(--surface, #fff);
             border: 2px dashed #90a4ae;
-            border-radius: 10px;
-            padding: 20px 24px;
+            border-radius: var(--radius-xl, 10px);
+            padding: var(--space-5, 20px) var(--space-6, 24px);
             display: flex;
             justify-content: space-between;
             align-items: center;
@@ -250,7 +250,7 @@ if (!isset($_SESSION['analyst_id'])) {
         }
 
         .bonus-card .bonus-info h4 {
-            margin: 0 0 4px 0;
+            margin: 0 0 var(--space-1, 4px) 0;
             font-size: var(--font-size-lg, 14px);
             color: var(--text, #333);
         }
@@ -263,12 +263,12 @@ if (!isset($_SESSION['analyst_id'])) {
         }
 
         .bonus-card .bonus-info .bonus-detail {
-            margin: 8px 0 0 0;
+            margin: var(--space-2, 8px) 0 0 0;
             font-size: var(--font-size-sm, 12px);
             color: var(--text-faint, #999);
         }
 
-        .virt-actions { display: flex; flex-direction: column; gap: 8px; margin-left: 20px; flex-shrink: 0; }
+        .virt-actions { display: flex; flex-direction: column; gap: var(--space-2, 8px); margin-left: var(--space-5, 20px); flex-shrink: 0; }
         .import-btn.virt-remove { background: transparent; color: #c62828; border: 1px solid #c62828; }
         .import-btn.virt-remove:hover { background: rgba(198, 40, 40, 0.08); }
         @media (max-width: 700px) { #virtSection .bonus-card { flex-direction: column; align-items: stretch; } .virt-actions { margin: 14px 0 0; } }

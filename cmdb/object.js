@@ -361,7 +361,7 @@ async function loadDiscovery(id) {
             + '<div class="o2-via">' + esc(T('from_discovery')) + '</div>';
     }
     host.innerHTML = '<div class="o2-card"><div class="o2-card-head"><span class="o2-card-title">' + esc(T('title')) + '</span></div>' +
-        '<div style="padding: 4px 18px 16px;">' + body + '</div></div>';
+        '<div style="padding: var(--space-1, 4px) 18px var(--space-4, 16px);">' + body + '</div></div>';
 }
 
 /** Returns the breadcrumb - Browse, the class, the parent if any, then this object. */

@@ -112,9 +112,9 @@ window.LMSPolicyAgain = window.LMSPolicyAgain || {
         m.setAttribute('aria-modal', 'true');
         m.innerHTML = `<div class="modal-content" style="max-width: 480px;">
                 <div class="modal-header">${esc(T('again_title'))}</div>
-                <div class="modal-body" style="padding: 18px 24px;">
+                <div class="modal-body" style="padding: 18px var(--space-6, 24px);">
                     <p>${esc(T('again_body', { version: version }))}</p>
-                    <div class="form-group" style="margin-top: 12px;">
+                    <div class="form-group" style="margin-top: var(--space-3, 12px);">
                         <label for="policyAgainDays">${esc(T('again_days'))}</label>
                         <input type="number" id="policyAgainDays" min="1" max="365" value="14" style="max-width: 120px;">
                     </div>

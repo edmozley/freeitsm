@@ -51,7 +51,7 @@ $translationNamespaces = ['common', 'calendar'];
             overflow-y: auto;
             max-width: none;
             margin: 0;
-            padding: 16px 30px 24px;
+            padding: var(--space-4, 16px) 30px var(--space-6, 24px);
         }
 
         /* Orange theme override for the canonical .tab classes from
@@ -64,8 +64,8 @@ $translationNamespaces = ['common', 'calendar'];
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 16px;
-            gap: 16px;
+            margin-bottom: var(--space-4, 16px);
+            gap: var(--space-4, 16px);
             /* Match the height of a header that has an action button (e.g. the
                Categories "Add" button) so the heading sits in the same place on
                every tab, button or not. */
@@ -81,9 +81,9 @@ $translationNamespaces = ['common', 'calendar'];
         .add-btn {
             background: var(--cal-accent, #ef6c00);
             color: var(--cal-on-accent, white);
-            padding: 8px 16px;
+            padding: var(--space-2, 8px) var(--space-4, 16px);
             border: none;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-md, 13px);
             cursor: pointer;
             flex-shrink: 0;
@@ -94,7 +94,7 @@ $translationNamespaces = ['common', 'calendar'];
         .lookup-table { width: 100%; border-collapse: collapse; }
         .lookup-table th,
         .lookup-table td {
-            padding: 10px 8px;
+            padding: 10px var(--space-2, 8px);
             text-align: left;
             border-bottom: 1px solid var(--border-soft, #f0f0f0);
             font-size: var(--font-size-lg, 14px);
@@ -130,7 +130,7 @@ $translationNamespaces = ['common', 'calendar'];
             background: none;
             border: none;
             cursor: pointer;
-            padding: 4px;
+            padding: var(--space-1, 4px);
             color: var(--text-muted, #666);
             display: inline-flex;
             align-items: center;
@@ -158,7 +158,7 @@ $translationNamespaces = ['common', 'calendar'];
         .form-checkbox {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-2, 8px);
             font-size: var(--font-size-lg, 14px);
             color: var(--text, #333);
             cursor: pointer;
@@ -207,7 +207,7 @@ $translationNamespaces = ['common', 'calendar'];
                 <h2><?php echo htmlspecialchars(t('calendar.settings.heading')); ?></h2>
                 <button class="add-btn" onclick="openCategoryModal()"><?php echo htmlspecialchars(t('calendar.settings.add')); ?></button>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 16px;"><?php echo htmlspecialchars(t('calendar.settings.intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px);"><?php echo htmlspecialchars(t('calendar.settings.intro')); ?></p>
 
             <table class="lookup-table">
                 <thead>
@@ -232,22 +232,22 @@ $translationNamespaces = ['common', 'calendar'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('common.left_panel.tab')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 16px;"><?php echo htmlspecialchars(t('calendar.settings.left_panel_intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px);"><?php echo htmlspecialchars(t('calendar.settings.left_panel_intro')); ?></p>
 
             <form id="leftPanelForm" autocomplete="off" onsubmit="event.preventDefault();">
                 <div class="form-group">
                     <label style="display: block; margin-bottom: 10px; font-weight: 500; color: var(--text, #333);"><?php echo htmlspecialchars(t('common.left_panel.visibility')); ?></label>
-                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: 6px; margin-bottom: 8px; cursor: pointer;">
+                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); margin-bottom: var(--space-2, 8px); cursor: pointer;">
                         <input type="radio" name="calendarSidebarMode" value="always" onchange="saveSidebarMode(this.value)">
                         <strong><?php echo htmlspecialchars(t('common.left_panel.always')); ?></strong>
-                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #777); margin-top: 4px; margin-left: 22px;">
+                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #777); margin-top: var(--space-1, 4px); margin-left: 22px;">
                             <?php echo htmlspecialchars(t('calendar.settings.left_panel_always_desc')); ?>
                         </span>
                     </label>
-                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: 6px; cursor: pointer;">
+                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); cursor: pointer;">
                         <input type="radio" name="calendarSidebarMode" value="hover" onchange="saveSidebarMode(this.value)">
                         <strong><?php echo htmlspecialchars(t('common.left_panel.hover')); ?></strong>
-                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #777); margin-top: 4px; margin-left: 22px;">
+                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #777); margin-top: var(--space-1, 4px); margin-left: 22px;">
                             <?php echo htmlspecialchars(t('calendar.settings.left_panel_hover_desc')); ?>
                         </span>
                     </label>

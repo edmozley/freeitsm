@@ -2243,9 +2243,9 @@ function renderEmailList() {
         const countBadge = emailCount > 1 ? `<span class="email-count-badge">${emailCount}</span>` : '';
         const ticketId = email.ticket_id || email.id;
         const trashActions = inTrash ? `
-                <div style="display:flex;gap:8px;margin-top:7px;">
-                    <button onclick="event.stopPropagation(); restoreTicketFromTrash(${ticketId})" style="font-size:var(--font-size-xs, 11px);padding:3px 9px;border:1px solid #c8d6cf;background:#eefaf2;color:#1b7a43;border-radius:4px;cursor:pointer;">↩ Restore</button>
-                    <button onclick="event.stopPropagation(); permanentlyDeleteFromTrash(${ticketId}, ${jsArg(email.ticket_number || '')})" style="font-size:var(--font-size-xs, 11px);padding:3px 9px;border:1px solid #e6c4c4;background:#fdeceb;color:#b71c1c;border-radius:4px;cursor:pointer;">✕ Delete forever</button>
+                <div style="display:flex;gap:var(--space-2, 8px);margin-top:7px;">
+                    <button onclick="event.stopPropagation(); restoreTicketFromTrash(${ticketId})" style="font-size:var(--font-size-xs, 11px);padding:3px 9px;border:1px solid #c8d6cf;background:#eefaf2;color:#1b7a43;border-radius:var(--radius-sm, 4px);cursor:pointer;">↩ Restore</button>
+                    <button onclick="event.stopPropagation(); permanentlyDeleteFromTrash(${ticketId}, ${jsArg(email.ticket_number || '')})" style="font-size:var(--font-size-xs, 11px);padding:3px 9px;border:1px solid #e6c4c4;background:#fdeceb;color:#b71c1c;border-radius:var(--radius-sm, 4px);cursor:pointer;">✕ Delete forever</button>
                 </div>` : '';
         // Reserve a slot for the SLA dot; populated asynchronously by loadInboxSlaIndicators()
         // once the batch endpoint responds. Stays empty (and invisible) for tickets without SLA.
@@ -3519,7 +3519,7 @@ function displayEmail(email, recordings) {
     // Delete forever instead of the usual workflow actions.
     const isTrashed = !!email.deleted_datetime;
     const trashBanner = isTrashed ? `
-        <div style="background:#fdeceb;border:1px solid #e6c4c4;border-radius:8px;padding:12px 16px;margin:0 0 14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+        <div style="background:#fdeceb;border:1px solid #e6c4c4;border-radius:var(--radius-lg, 8px);padding:var(--space-3, 12px) var(--space-4, 16px);margin:0 0 14px;display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
             <span style="font-size:var(--font-size-2xl, 18px);">🗑️</span>
             <span style="color:#b71c1c;font-weight:600;flex:1;min-width:180px;">This ticket is in the trash — its actions are disabled until you restore it.</span>
             <button onclick="restoreTicketFromTrash(${email.ticket_id})" style="font-size:var(--font-size-md, 13px);padding:6px 14px;border:1px solid #c8d6cf;background:#eefaf2;color:#1b7a43;border-radius:5px;cursor:pointer;font-weight:600;">↩ Restore</button>
@@ -4789,7 +4789,7 @@ function renderEscalateAttachments(files) {
 
     const sending = files.filter(f => !f.skip_reason).length;
     box.innerHTML =
-        '<div style="font-size:var(--font-size-sm, 12px);font-weight:600;color:var(--text);margin-bottom:4px;">'
+        '<div style="font-size:var(--font-size-sm, 12px);font-weight:600;color:var(--text);margin-bottom:var(--space-1, 4px);">'
         + escapeHtml(t('tickets.tracker.attach_heading').replace('{count}', sending)) + '</div>'
         + '<ul style="margin:0;padding-left:18px;font-size:var(--font-size-sm, 12px);color:var(--text-muted);">' + rows + '</ul>';
     box.style.display = '';
@@ -4810,11 +4810,11 @@ function renderEscalateConfidential(isConfidential) {
     }
     if (!box) return;
     if (!isConfidential) { box.style.display = 'none'; box.innerHTML = ''; return; }
-    box.style.cssText = 'margin:10px 0;padding:10px 12px;border-radius:6px;font-size:var(--font-size-md, 13px);line-height:1.45;'
+    box.style.cssText = 'margin:10px 0;padding:10px var(--space-3, 12px);border-radius:var(--radius-md, 6px);font-size:var(--font-size-md, 13px);line-height:1.45;'
         + 'background:var(--warning-bg,#fff4ce);border:1px solid var(--warning-border,#f0d78c);color:var(--warning-text,#6b5900);';
     box.innerHTML = '<strong>' + escapeHtml(t('tickets.tracker.confidential_title')) + '</strong><br>'
         + escapeHtml(t('tickets.tracker.confidential_body'))
-        + '<label style="display:flex;gap:8px;align-items:center;margin-top:8px;font-weight:600;">'
+        + '<label style="display:flex;gap:var(--space-2, 8px);align-items:center;margin-top:var(--space-2, 8px);font-weight:600;">'
         + '<input type="checkbox" id="escConfidentialOk"> ' + escapeHtml(t('tickets.tracker.confidential_confirm')) + '</label>';
 }
 
@@ -6448,7 +6448,7 @@ function refreshCurrentView() {
  */
 function requesterDialHtml(email) {
     return (email.requester_dial || []).map(d =>
-        ` · ${escapeHtml(d.number)} <a class="phone-dial" style="margin-left:4px;font-size:var(--font-size-sm, 12px);font-weight:600;white-space:nowrap" href="${escapeHtml(d.href)}"`
+        ` · ${escapeHtml(d.number)} <a class="phone-dial" style="margin-left:var(--space-1, 4px);font-size:var(--font-size-sm, 12px);font-weight:600;white-space:nowrap" href="${escapeHtml(d.href)}"`
         + (/^https:/i.test(d.href) ? ' target="_blank" rel="noopener"' : '')
         + ` title="${escapeHtml(t('common.phone_dial.call_title', { number: d.number }))}">${escapeHtml(t('common.phone_dial.call'))}</a>`
     ).join('');
@@ -9786,7 +9786,7 @@ async function cleanupReplyDraft() {
     cleanupBtn.disabled = false;
     sendBtn.disabled = false;
     cleanupBtn.classList.remove('is-loading');
-    cleanupBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;"><path d="M12 3l1.9 5.8L20 10l-5 4.5L16.5 21 12 17.8 7.5 21 9 14.5 4 10l6.1-1.2z"/></svg> Cleanup';
+    cleanupBtn.innerHTML = '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: var(--space-1, 4px);"><path d="M12 3l1.9 5.8L20 10l-5 4.5L16.5 21 12 17.8 7.5 21 9 14.5 4 10l6.1-1.2z"/></svg> Cleanup';
 
     if (streamFailed) {
         // Restore the user's original draft so they don't lose their typing
@@ -13789,7 +13789,7 @@ async function populateContextChecklistSubmenu() {
         sub.innerHTML = '<div class="ticket-context-submenu-item" style="color:#999; font-style: italic; cursor: default;">' + escapeHtml(t('tickets.context.no_checklists')) + '</div>';
         return;
     }
-    const lock = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left:4px;flex-shrink:0"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+    const lock = '<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="margin-left:var(--space-1, 4px);flex-shrink:0"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
     const rows = list.slice(0, CTX_CHECKLIST_SHOWN).map(tpl => {
         const crit = tpl.effective_closure_mode === 'block' ? lock : '';
         if (tpl.attached_all) {
@@ -14071,7 +14071,7 @@ function openWriteUpModal() {
                     <button class="modal-close" onclick="closeWriteUpModal()">&times;</button>
                 </div>
                 <div class="modal-body" id="wuBody" style="max-height:60vh;overflow-y:auto;">
-                    <div id="wuStatus" style="font-size:var(--font-size-md, 13px);color:var(--text-muted);margin-bottom:12px;">Reading the ticket…</div>
+                    <div id="wuStatus" style="font-size:var(--font-size-md, 13px);color:var(--text-muted);margin-bottom:var(--space-3, 12px);">Reading the ticket…</div>
                     <div id="wuContent"></div>
                 </div>
                 <div class="modal-footer" id="wuFoot"></div>
@@ -14145,8 +14145,8 @@ async function wuStream(payload) {
             verdict = data.verdict;
             statusEl().textContent = verdict === 'article' ? 'Writing it up…' : 'There is not enough in this ticket yet.';
             contentEl().innerHTML = verdict === 'article'
-                ? '<div id="wuPreview" style="border:1px solid var(--border);border-radius:8px;padding:16px 18px;line-height:1.6;"></div>'
-                : '<div id="wuRefusal" style="border-left:3px solid var(--accent);padding:2px 0 2px 14px;margin-bottom:16px;line-height:1.55;"></div>';
+                ? '<div id="wuPreview" style="border:1px solid var(--border);border-radius:var(--radius-lg, 8px);padding:var(--space-4, 16px) 18px;line-height:1.6;"></div>'
+                : '<div id="wuRefusal" style="border-left:3px solid var(--accent);padding:2px 0 2px 14px;margin-bottom:var(--space-4, 16px);line-height:1.55;"></div>';
             return;
         }
         if (event === 'text') {
@@ -14198,7 +14198,7 @@ function wuFinish(data) {
     if (data.verdict === 'article') {
         statusEl.textContent = 'Draft ready — read it before publishing.';
         contentEl.insertAdjacentHTML('beforeend',
-            '<div style="font-size:var(--font-size-sm, 12px);color:var(--text-muted);margin-top:12px;">' +
+            '<div style="font-size:var(--font-size-sm, 12px);color:var(--text-muted);margin-top:var(--space-3, 12px);">' +
             'Saving puts this in the knowledge base as an unpublished draft. Nobody can read it until you publish it.</div>');
         footEl.innerHTML =
             '<button class="btn btn-secondary" onclick="closeWriteUpModal()">Cancel</button>' +
@@ -14857,7 +14857,7 @@ async function openChangeRequester() {
         <div class="modal-header">${escapeHtml(T('title'))}</div>
         <div class="modal-body">
             <input type="search" class="form-input" id="crqSearch" placeholder="${escapeHtml(T('search'))}" autocomplete="off">
-            <div id="crqList" style="max-height:220px;overflow:auto;margin-top:8px"></div>
+            <div id="crqList" style="max-height:220px;overflow:auto;margin-top:var(--space-2, 8px)"></div>
             <div id="crqPicked" style="margin-top:10px" hidden></div>
         </div>
         <div class="modal-footer">
@@ -14877,7 +14877,7 @@ async function openChangeRequester() {
             if (q.length < 2) { list.innerHTML = ''; return; }
             const res = await fetch(API_BASE + 'get_users.php?limit=8&search=' + encodeURIComponent(q)).then(r => r.json()).catch(() => null);
             const users = (res && (res.users || res.data)) || [];
-            list.innerHTML = users.length ? users.map(u => `<div class="crq-row" data-id="${u.id}" style="padding:6px 8px;cursor:pointer;border-bottom:1px solid var(--border-soft)">
+            list.innerHTML = users.length ? users.map(u => `<div class="crq-row" data-id="${u.id}" style="padding:6px var(--space-2, 8px);cursor:pointer;border-bottom:1px solid var(--border-soft)">
                 <strong>${escapeHtml(u.display_name || u.email || '')}</strong> <span style="color:var(--text-muted)">${escapeHtml(u.email || '')}</span></div>`).join('')
                 : `<div style="color:var(--text-muted);padding:6px">${escapeHtml(T('none'))}</div>`;
         }, 200);
@@ -14892,7 +14892,7 @@ async function openChangeRequester() {
         picked.hidden = false;
         if (m && m.can) {
             const others = Math.max(0, (m.tickets || 0) - 1);
-            picked.innerHTML = `<label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" id="crqMerge" checked>
+            picked.innerHTML = `<label style="display:flex;gap:var(--space-2, 8px);align-items:flex-start"><input type="checkbox" id="crqMerge" checked>
                 <span>${escapeHtml(T(others ? 'merge' : 'merge_only', { name: m.from.name, email: m.from.email || '', into: m.to.name, n: others }))}
                 <br><span style="color:var(--text-muted);font-size:var(--font-size-sm, 12px)">${escapeHtml(m.delete ? T('merge_delete') : T('merge_keep'))}</span></span></label>`;
         } else if (m && m.reason && m.reason !== 'same') {

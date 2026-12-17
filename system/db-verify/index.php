@@ -76,15 +76,15 @@ $phState = !$phLast ? 'never' : (($phLast['version'] ?? '') !== freeitsmVersion(
             background: var(--sys-accent, #546e7a);
             color: var(--sys-on-accent, #fff);
             border: none;
-            padding: 12px 24px;
-            border-radius: 6px;
+            padding: var(--space-3, 12px) var(--space-6, 24px);
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-lg, 14px);
             font-weight: 500;
             cursor: pointer;
             transition: background 0.2s;
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-2, 8px);
         }
 
         .verify-btn:hover { background: var(--sys-accent-hover, #37474f); }
@@ -98,15 +98,15 @@ $phState = !$phLast ? 'never' : (($phLast['version'] ?? '') !== freeitsmVersion(
             background: transparent;
             color: var(--sys-accent, #546e7a);
             border: 1px solid var(--border, #d5dbe1);
-            padding: 12px 20px;
-            border-radius: 6px;
+            padding: var(--space-3, 12px) var(--space-5, 20px);
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-lg, 14px);
             font-weight: 500;
             cursor: pointer;
             transition: background 0.2s, border-color 0.2s;
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-2, 8px);
         }
         .preview-btn:hover { background: var(--hover-bg, #f0f3f5); border-color: var(--sys-accent, #546e7a); }
         .preview-btn:disabled { color: #999; cursor: not-allowed; }
@@ -115,9 +115,9 @@ $phState = !$phLast ? 'never' : (($phLast['version'] ?? '') !== freeitsmVersion(
             display: flex;
             align-items: flex-start;
             gap: 10px;
-            margin: 0 0 20px;
-            padding: 12px 16px;
-            border-radius: 6px;
+            margin: 0 0 var(--space-5, 20px);
+            padding: var(--space-3, 12px) var(--space-4, 16px);
+            border-radius: var(--radius-md, 6px);
             background: var(--warn-bg, #fff8e1);
             border: 1px solid var(--warn-border, #ffe0a3);
             color: var(--warn-text, #6d4c00);
@@ -130,7 +130,7 @@ $phState = !$phLast ? 'never' : (($phLast['version'] ?? '') !== freeitsmVersion(
            red when it found problems, neutral when never run or run before an upgrade. */
         .ph-note {
             display: flex; align-items: center; gap: 10px;
-            margin: -8px 0 20px; padding: 10px 16px; border-radius: 6px;
+            margin: -8px 0 var(--space-5, 20px); padding: 10px var(--space-4, 16px); border-radius: var(--radius-md, 6px);
             background: var(--surface-2, #f7f8fa); border: 1px solid var(--border-soft, #e6e9ed);
             font-size: var(--font-size-md, 13px); color: var(--text-muted, #555);
         }
@@ -145,37 +145,37 @@ $phState = !$phLast ? 'never' : (($phLast['version'] ?? '') !== freeitsmVersion(
 
         .preview-panel {
             border: 1px solid var(--border, #d5dbe1);
-            border-radius: 8px;
-            padding: 18px 20px;
-            margin-bottom: 20px;
+            border-radius: var(--radius-lg, 8px);
+            padding: 18px var(--space-5, 20px);
+            margin-bottom: var(--space-5, 20px);
             background: var(--card-bg, #fff);
         }
-        .preview-panel h3 { margin: 0 0 4px; font-size: var(--font-size-xl, 16px); }
+        .preview-panel h3 { margin: 0 0 var(--space-1, 4px); font-size: var(--font-size-xl, 16px); }
         .preview-readonly { font-size: var(--font-size-sm, 12px); color: var(--text-faint, #78868f); margin-bottom: 14px; }
-        .preview-line { font-size: var(--font-size-md, 13px); padding: 4px 0; }
+        .preview-line { font-size: var(--font-size-md, 13px); padding: var(--space-1, 4px) 0; }
         .preview-drops {
             margin-top: 14px;
             border: 1px solid var(--danger-border, #f3c2c2);
             background: var(--danger-bg, #fdf1f1);
             color: var(--danger-text, #8a2b2b);
-            border-radius: 6px;
-            padding: 12px 14px;
+            border-radius: var(--radius-md, 6px);
+            padding: var(--space-3, 12px) 14px;
             font-size: var(--font-size-md, 13px);
         }
-        .preview-drops ul { margin: 8px 0 0; padding-left: 18px; }
+        .preview-drops ul { margin: var(--space-2, 8px) 0 0; padding-left: 18px; }
         .preview-drops li { margin-bottom: 6px; line-height: 1.45; }
-        .preview-safe { margin-top: 12px; font-size: var(--font-size-md, 13px); color: var(--ok-text, #2e7d32); }
+        .preview-safe { margin-top: var(--space-3, 12px); font-size: var(--font-size-md, 13px); color: var(--ok-text, #2e7d32); }
 
         .results-summary {
             display: flex;
             gap: 15px;
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
         }
 
         .summary-card {
             flex: 1;
-            padding: 16px 20px;
-            border-radius: 8px;
+            padding: var(--space-4, 16px) var(--space-5, 20px);
+            border-radius: var(--radius-lg, 8px);
             text-align: center;
         }
 
@@ -188,7 +188,7 @@ $phState = !$phLast ? 'never' : (($phLast['version'] ?? '') !== freeitsmVersion(
         .summary-card .label {
             font-size: var(--font-size-sm, 12px);
             text-transform: uppercase;
-            margin-top: 4px;
+            margin-top: var(--space-1, 4px);
             display: block;
         }
 
@@ -210,14 +210,14 @@ $phState = !$phLast ? 'never' : (($phLast['version'] ?? '') !== freeitsmVersion(
             border-collapse: collapse;
             background: var(--surface, #fff);
             color: var(--text, #333);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             overflow: hidden;
             box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.08));
         }
 
         .results-table th {
             background: var(--surface-3, #f8f9fa);
-            padding: 12px 16px;
+            padding: var(--space-3, 12px) var(--space-4, 16px);
             text-align: left;
             font-size: var(--font-size-sm, 12px);
             text-transform: uppercase;
@@ -226,7 +226,7 @@ $phState = !$phLast ? 'never' : (($phLast['version'] ?? '') !== freeitsmVersion(
         }
 
         .results-table td {
-            padding: 10px 16px;
+            padding: 10px var(--space-4, 16px);
             border-bottom: 1px solid var(--border-soft, #f0f0f0);
             font-size: var(--font-size-lg, 14px);
         }
@@ -235,7 +235,7 @@ $phState = !$phLast ? 'never' : (($phLast['version'] ?? '') !== freeitsmVersion(
 
         .status-pill {
             display: inline-block;
-            padding: 3px 12px;
+            padding: 3px var(--space-3, 12px);
             border-radius: 12px;
             font-size: var(--font-size-sm, 12px);
             font-weight: 600;
@@ -270,9 +270,9 @@ $phState = !$phLast ? 'never' : (($phLast['version'] ?? '') !== freeitsmVersion(
 
         .placeholder-msg {
             text-align: center;
-            padding: 60px 20px;
+            padding: 60px var(--space-5, 20px);
             background: var(--surface, #fff);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.08));
             color: var(--text-dim, #888);
         }
@@ -323,15 +323,15 @@ $phState = !$phLast ? 'never' : (($phLast['version'] ?? '') !== freeitsmVersion(
         .verify-toolbar {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: var(--space-3, 12px);
             flex-wrap: wrap;
-            margin-bottom: 16px;
+            margin-bottom: var(--space-4, 16px);
         }
         .verify-toolbar input[type="search"],
         .verify-toolbar select {
-            padding: 8px 12px;
+            padding: var(--space-2, 8px) var(--space-3, 12px);
             border: 1px solid var(--border, #e0e0e0);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             background: var(--surface, #fff);
             color: var(--text, #333);
             font-size: var(--font-size-md, 13px);
@@ -354,12 +354,12 @@ $phState = !$phLast ? 'never' : (($phLast['version'] ?? '') !== freeitsmVersion(
             background: var(--surface, #fff);
             border: 1px solid var(--border, #e0e0e0);
             border-radius: 7px;
-            padding: 10px 12px;
+            padding: 10px var(--space-3, 12px);
             cursor: pointer;
             transition: box-shadow 0.15s, transform 0.15s;
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: var(--space-2, 8px);
             min-height: 62px;
         }
         .tcard:hover {
@@ -435,7 +435,7 @@ $phState = !$phLast ? 'never' : (($phLast['version'] ?? '') !== freeitsmVersion(
         .grid-empty {
             grid-column: 1 / -1;
             text-align: center;
-            padding: 40px 20px;
+            padding: 40px var(--space-5, 20px);
             color: var(--text-dim, #888);
             font-size: var(--font-size-lg, 14px);
         }
@@ -448,7 +448,7 @@ $phState = !$phLast ? 'never' : (($phLast['version'] ?? '') !== freeitsmVersion(
             display: none;
             align-items: flex-start;
             justify-content: center;
-            padding: 40px 20px;
+            padding: 40px var(--space-5, 20px);
             z-index: 1000;
             overflow-y: auto;
         }
@@ -487,18 +487,18 @@ $phState = !$phLast ? 'never' : (($phLast['version'] ?? '') !== freeitsmVersion(
         .kbadge {
             display: inline-block;
             font-size: var(--font-size-xs, 11px); font-weight: 700;
-            padding: 1px 6px; border-radius: 4px;
+            padding: 1px 6px; border-radius: var(--radius-sm, 4px);
             background: var(--surface-3, #eef1f4); color: var(--text-muted, #555);
-            margin-left: 4px;
+            margin-left: var(--space-1, 4px);
         }
         .kbadge.pri { background: #fff3cd; color: #856404; }
         .kbadge.uni { background: #cce5ff; color: #004085; }
         .detail-empty { font-size: var(--font-size-md, 13px); color: var(--text-dim, #999); font-style: italic; }
         .detail-loading { text-align: center; padding: 30px; color: var(--text-dim, #888); }
         .detail-fixbar {
-            margin-top: 4px; padding: 12px 16px;
+            margin-top: var(--space-1, 4px); padding: var(--space-3, 12px) var(--space-4, 16px);
             background: #fff8ef; border: 1px solid #ffd9a8; border-radius: 7px;
-            display: flex; align-items: center; justify-content: space-between; gap: 12px;
+            display: flex; align-items: center; justify-content: space-between; gap: var(--space-3, 12px);
             font-size: var(--font-size-md, 13px); color: #8a4b00;
         }
         [data-theme-mode="dark"] .detail-fixbar { background: #2e2410; border-color: #4a3a18; color: #ffcc80; }

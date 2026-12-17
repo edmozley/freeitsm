@@ -121,7 +121,7 @@ if (isset($_SESSION['analyst_id'])) {
 }
 .contracts-sidebar-hover .contracts-layout .contracts-sidebar:hover {
     width: 260px;
-    padding: 20px;
+    padding: var(--space-5, 20px);
     overflow-y: auto;
 }
 .contracts-sidebar-hover .contracts-layout .contracts-sidebar > * {

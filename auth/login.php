@@ -643,7 +643,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             left: 0;
             right: 0;
             z-index: 5;
-            padding: 10px 16px;
+            padding: 10px var(--space-4, 16px);
             text-align: center;
             font-size: var(--font-size-lg, 14px);
             line-height: 1.4;
@@ -665,7 +665,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .login-taglines { margin: -14px 0 22px; }
         .login-taglines:not(:has(.login-tagline:not([hidden]))) { display: none; }
         .login-tagline {
-            margin: 0 0 4px;
+            margin: 0 0 var(--space-1, 4px);
             color: #555;
             font-size: var(--font-size-lg, 14px);
             text-align: center;
@@ -715,19 +715,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
         }
 
         .form-group label {
             display: block;
-            margin-bottom: 8px;
+            margin-bottom: var(--space-2, 8px);
             color: #333;
             font-weight: 500;
         }
 
         .form-group input {
             width: 100%;
-            padding: 12px;
+            padding: var(--space-3, 12px);
             border: 1px solid #ddd;
             border-radius: 5px;
             font-size: var(--font-size-lg, 14px);
@@ -742,19 +742,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .error-message {
             background: #fee;
             color: #c33;
-            padding: 12px;
+            padding: var(--space-3, 12px);
             border-radius: 5px;
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
             font-size: var(--font-size-lg, 14px);
             border-left: 4px solid #c33;
         }
 
         /* GH #443 */
-        .keep-signed-in { display: flex; align-items: center; gap: 8px; margin: -4px 0 16px; font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); cursor: pointer; }
+        .keep-signed-in { display: flex; align-items: center; gap: var(--space-2, 8px); margin: -4px 0 var(--space-4, 16px); font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); cursor: pointer; }
 
         .login-button {
             width: 100%;
-            padding: 12px;
+            padding: var(--space-3, 12px);
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
             border: none;
@@ -776,7 +776,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .forgot-link {
             display: block;
             text-align: center;
-            margin-top: 16px;
+            margin-top: var(--space-4, 16px);
             color: #999;
             text-decoration: none;
             font-size: var(--font-size-md, 13px);
@@ -789,7 +789,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
            the wrong page" rather than as another sign-in option. */
         .portal-link {
             margin-top: 22px;
-            padding-top: 16px;
+            padding-top: var(--space-4, 16px);
             border-top: 1px solid #eee;
             text-align: center;
             font-size: var(--font-size-md, 13px);
@@ -808,7 +808,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         /* MFA challenge styles */
         .mfa-icon {
             text-align: center;
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
         }
 
         .mfa-icon svg {
@@ -821,7 +821,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             text-align: center;
             color: #666;
             font-size: var(--font-size-lg, 14px);
-            margin-bottom: 24px;
+            margin-bottom: var(--space-6, 24px);
             line-height: 1.5;
         }
 
@@ -845,7 +845,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .mfa-cancel {
             display: block;
             text-align: center;
-            margin-top: 16px;
+            margin-top: var(--space-4, 16px);
             color: #999;
             text-decoration: none;
             font-size: var(--font-size-md, 13px);
@@ -858,7 +858,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             color: #c33;
             padding: 10px 14px;
             border-radius: 5px;
-            margin-bottom: 16px;
+            margin-bottom: var(--space-4, 16px);
             font-size: var(--font-size-md, 13px);
             border-left: 4px solid #c33;
             display: none;
@@ -872,7 +872,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             display: none;
             justify-content: center;
             align-items: center;
-            padding: 20px;
+            padding: var(--space-5, 20px);
             z-index: 1000;
         }
 
@@ -880,8 +880,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         .modal-box {
             background: #fff;
-            padding: 32px;
-            border-radius: 10px;
+            padding: var(--space-8, 32px);
+            border-radius: var(--radius-xl, 10px);
             box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
             width: 100%;
             max-width: 360px;
@@ -892,7 +892,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             color: #333;
             font-size: var(--font-size-3xl, 20px);
             text-align: center;
-            margin-bottom: 24px;
+            margin-bottom: var(--space-6, 24px);
         }
 
         .modal-close {
@@ -1053,7 +1053,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $forceLocal = isset($_GET['local']) || localLoginForced();
             // Is local login permitted at all (for the reveal link / email-first fallback)?
             $localAllowed = $localOn || $forceLocal;
-            $divider = 'display:flex;align-items:center;gap:10px;margin:20px 0 14px;color:#9aa;font-size:var(--font-size-sm, 12px);';
+            $divider = 'display:flex;align-items:center;gap:10px;margin:var(--space-5, 20px) 0 14px;color:#9aa;font-size:var(--font-size-sm, 12px);';
             ?>
 
             <?php if ($ssoActive): ?>
@@ -1073,7 +1073,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <?php endif; ?>
                 <?php foreach ($ssoProviders as $p): ?>
                     <a href="<?php echo htmlspecialchars(BASE_URL . 'api/auth/oidc_login.php?provider=' . (int)$p['id']); ?>"
-                       style="display:block;text-align:center;padding:11px;margin-bottom:8px;border:1px solid #cfd8dc;border-radius:6px;color:#37474f;text-decoration:none;font-weight:600;font-size:var(--font-size-lg, 14px);background:#fff;">
+                       style="display:block;text-align:center;padding:11px;margin-bottom:var(--space-2, 8px);border:1px solid #cfd8dc;border-radius:var(--radius-md, 6px);color:#37474f;text-decoration:none;font-weight:600;font-size:var(--font-size-lg, 14px);background:#fff;">
                         <?php echo htmlspecialchars($p['display_name']); ?>
                     </a>
                 <?php endforeach; ?>

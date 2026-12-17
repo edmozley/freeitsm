@@ -51,13 +51,13 @@ try {
             height: calc(100vh - 48px);
             overflow-y: auto;
             background: var(--app-bg, #f0f2f5);
-            padding: 24px;
+            padding: var(--space-6, 24px);
         }
         .wt-top-bar {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
         }
         .wt-title {
             font-size: var(--font-size-3xl, 20px);
@@ -69,23 +69,23 @@ try {
             color: var(--text-faint, #94a3b8);
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-2, 8px);
         }
         /* Whose work (#58). A segmented control rather than three loose
            buttons, so it reads as one question with one answer. */
         .wt-scope-toggle {
             display: inline-flex;
             border: 1px solid var(--border, #cbd5e1);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             overflow: hidden;
             margin-left: auto;
-            margin-right: 12px;
+            margin-right: var(--space-3, 12px);
         }
         .wt-scope-btn {
             background: none;
             border: none;
             border-right: 1px solid var(--border, #cbd5e1);
-            padding: 5px 12px;
+            padding: 5px var(--space-3, 12px);
             font-size: var(--font-size-sm, 12px);
             color: var(--text-muted, #64748b);
             cursor: pointer;
@@ -102,7 +102,7 @@ try {
            one — see the note beside it in the markup. */
         .wt-card.wt-everyone .wt-card-name::after {
             content: attr(data-everyone-label);
-            margin-left: 8px;
+            margin-left: var(--space-2, 8px);
             font-size: var(--font-size-xs, 11px);
             font-weight: 500;
             text-transform: uppercase;
@@ -113,14 +113,14 @@ try {
         .wt-refresh-btn {
             background: none;
             border: 1px solid var(--border, #cbd5e1);
-            border-radius: 6px;
-            padding: 4px 10px;
+            border-radius: var(--radius-md, 6px);
+            padding: var(--space-1, 4px) 10px;
             font-size: var(--font-size-sm, 12px);
             color: var(--text-muted, #64748b);
             cursor: pointer;
             display: flex;
             align-items: center;
-            gap: 4px;
+            gap: var(--space-1, 4px);
         }
         .wt-refresh-btn:hover { background: #f8fafc; border-color: #94a3b8; }
         .wt-refresh-btn.spinning svg { animation: wt-spin 0.8s linear infinite; }
@@ -130,7 +130,7 @@ try {
         .wt-grid {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 16px;
+            gap: var(--space-4, 16px);
         }
         @media (max-width: 1100px) { .wt-grid { grid-template-columns: repeat(2, 1fr); } }
         @media (max-width: 700px) { .wt-grid { grid-template-columns: 1fr; } }
@@ -138,7 +138,7 @@ try {
         /* ── Attention Card ─────────────────────────────────────────────────── */
         .wt-card {
             background: var(--surface, #fff);
-            border-radius: 10px;
+            border-radius: var(--radius-xl, 10px);
             border: 1px solid var(--border, #e2e8f0);
             overflow: hidden;
             transition: box-shadow 0.15s;
@@ -148,7 +148,7 @@ try {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 14px 16px 10px;
+            padding: 14px var(--space-4, 16px) 10px;
             border-bottom: 1px solid var(--border-soft, #f1f5f9);
         }
         .wt-card-header-left {
@@ -159,7 +159,7 @@ try {
         .wt-card-icon {
             width: 34px;
             height: 34px;
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -168,7 +168,7 @@ try {
         .wt-card-icon svg { width: 18px; height: 18px; stroke: #fff; stroke-width: 2; fill: none; }
         .wt-card-icon-link { cursor: pointer; }
         /* #388: a count is a link - no underline, the card's own colours, a hover cue. */
-        a.wt-metric-link, .wt-metric-link { text-decoration: none; color: inherit; cursor: pointer; border-radius: 6px; }
+        a.wt-metric-link, .wt-metric-link { text-decoration: none; color: inherit; cursor: pointer; border-radius: var(--radius-md, 6px); }
         .wt-metric-link:hover, .wt-metric-link:focus-visible { background: var(--surface-hover, #f3f4f6); outline: none; }
         .wt-card-icon-link:hover { filter: brightness(1.1); }
         .wt-card-name {
@@ -192,7 +192,7 @@ try {
         .wt-status-dot.red    { background: #ef4444; box-shadow: 0 0 0 3px rgba(239,68,68,0.2); }
 
         .wt-card-body {
-            padding: 12px 16px 16px;
+            padding: var(--space-3, 12px) var(--space-4, 16px) var(--space-4, 16px);
             min-height: 80px;
         }
         .wt-card-loading {
@@ -215,7 +215,7 @@ try {
         /* ── Metrics ────────────────────────────────────────────────────────── */
         .wt-metrics {
             display: flex;
-            gap: 12px;
+            gap: var(--space-3, 12px);
             flex-wrap: wrap;
             margin-bottom: 10px;
         }
@@ -251,9 +251,9 @@ try {
                centring put the dot halfway between the two lines, belonging to
                neither. It aligns to the FIRST line, like a bullet. */
             align-items: flex-start;
-            gap: 8px;
+            gap: var(--space-2, 8px);
             padding: 6px 10px;
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-md, 13px);
             line-height: 1.45;
             color: var(--text, #334155);
@@ -289,16 +289,16 @@ try {
         .wt-event-list {
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: var(--space-1, 4px);
             margin-top: 6px;
         }
         .wt-event {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-2, 8px);
             padding: 5px 10px;
             background: #f8fafc;
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-sm, 12px);
             color: var(--text-muted, #475569);
         }
@@ -318,13 +318,13 @@ try {
         .wt-article-list {
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: var(--space-1, 4px);
             margin-top: 6px;
         }
         .wt-article {
             padding: 5px 10px;
             background: #f8fafc;
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-sm, 12px);
             color: var(--text-muted, #475569);
             overflow: hidden;
@@ -338,15 +338,15 @@ try {
             align-items: center;
             justify-content: space-between;
             padding: 5px 10px;
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-sm, 12px);
-            margin-top: 4px;
+            margin-top: var(--space-1, 4px);
         }
         .wt-service-item .wt-impact-badge {
             font-size: var(--font-size-xs, 11px);
             font-weight: 600;
-            padding: 2px 8px;
-            border-radius: 10px;
+            padding: 2px var(--space-2, 8px);
+            border-radius: var(--radius-xl, 10px);
             white-space: nowrap;
         }
         /* Impact pills = DATA. The colour is now set inline from the impact level
@@ -359,10 +359,10 @@ try {
         .wt-all-clear {
             display: flex;
             align-items: center;
-            gap: 8px;
-            padding: 8px 12px;
+            gap: var(--space-2, 8px);
+            padding: var(--space-2, 8px) var(--space-3, 12px);
             background: #f0fdf4;
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-md, 13px);
             color: #166534;
             font-weight: 500;
@@ -377,7 +377,7 @@ try {
             display: flex;
             align-items: baseline;
             justify-content: space-between;
-            gap: 8px;
+            gap: var(--space-2, 8px);
             font-size: var(--font-size-md, 13px);
             font-weight: 500;
             color: var(--text, #334155);
@@ -469,7 +469,7 @@ try {
             }
         } catch (Throwable $e) { $wtJobs = null; /* never break the dashboard */ }
         if ($wtJobs): ?>
-        <div class="wt-card wt-jobs-card" id="wtJobs" style="margin-bottom:16px;">
+        <div class="wt-card wt-jobs-card" id="wtJobs" style="margin-bottom:var(--space-4, 16px);">
             <div class="wt-card-header">
                 <div class="wt-card-header-left">
                     <div class="wt-card-icon" style="background:#ca5010;">
@@ -481,7 +481,7 @@ try {
             </div>
             <div class="wt-card-body" style="font-size:var(--font-size-md, 13px);">
                 <div><?php echo htmlspecialchars(t('reporting.jobs.card_body', ['n' => count($wtJobs['unhealthy'])])); ?></div>
-                <ul style="margin:6px 0 8px; padding-left:18px;">
+                <ul style="margin:6px 0 var(--space-2, 8px); padding-left:18px;">
                     <?php foreach ($wtJobs['unhealthy'] as $j): ?>
                     <li><strong><?php echo htmlspecialchars($j['name']); ?></strong> - <?php echo htmlspecialchars(t('reporting.jobs.status_' . $j['status'])); ?>
                         <span style="color:var(--text-muted,#666);">(<?php echo htmlspecialchars($j['affects']); ?>)</span></li>
@@ -1205,7 +1205,7 @@ try {
         html += '</div>';
 
         if (kb.recent_articles && kb.recent_articles.length > 0) {
-            html += '<div style="font-size:var(--font-size-xs, 11px);color:var(--text-faint, #94a3b8);margin-top:8px;text-transform:uppercase;letter-spacing:0.3px;">' + window.t('watchtower.knowledge.published_week') + '</div>';
+            html += '<div style="font-size:var(--font-size-xs, 11px);color:var(--text-faint, #94a3b8);margin-top:var(--space-2, 8px);text-transform:uppercase;letter-spacing:0.3px;">' + window.t('watchtower.knowledge.published_week') + '</div>';
             html += '<div class="wt-article-list">';
             kb.recent_articles.forEach(function(art) {
                 html += `<div class="wt-article">${escapeHtml(art.title)}</div>`;

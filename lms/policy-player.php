@@ -49,7 +49,7 @@ $translationNamespaces = ['common', 'lms'];
         <div class="lms-native-bar">
             <span class="course-title"><?php echo htmlspecialchars($course['title']); ?></span>
             <div class="lms-native-bar-right">
-                <a href="<?php echo htmlspecialchars($backHref ?? './'); ?>" class="btn btn-secondary" style="font-size: var(--font-size-sm, 12px); padding: 5px 12px;"><?php echo htmlspecialchars($backLabel ?? t('lms.player.back')); ?></a>
+                <a href="<?php echo htmlspecialchars($backHref ?? './'); ?>" class="btn btn-secondary" style="font-size: var(--font-size-sm, 12px); padding: 5px var(--space-3, 12px);"><?php echo htmlspecialchars($backLabel ?? t('lms.player.back')); ?></a>
             </div>
         </div>
         <main class="policy-main">

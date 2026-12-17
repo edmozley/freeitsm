@@ -146,19 +146,19 @@ if ($isAdmin) {
         .ms-crumb { font-size: var(--font-size-md, 13px); margin: 0 0 6px; }
         .ms-crumb a { color: var(--sys-accent, #546e7a); text-decoration: none; }
         .ms-crumb a:hover { text-decoration: underline; }
-        .ms-panel { background: var(--surface, #fff); border: 1px solid var(--border, #e0e0e0); border-radius: 8px; padding: 20px 22px; margin-bottom: 18px; }
-        .ms-panel h2 { margin: 0 0 4px; font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #333); }
+        .ms-panel { background: var(--surface, #fff); border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-lg, 8px); padding: var(--space-5, 20px) 22px; margin-bottom: 18px; }
+        .ms-panel h2 { margin: 0 0 var(--space-1, 4px); font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #333); }
         .ms-panel > p { margin: 0 0 14px; font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); line-height: 1.5; }
         .ms-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
-                  padding: 12px 0; border-top: 1px solid var(--border-soft, #eee); }
+                  padding: var(--space-3, 12px) 0; border-top: 1px solid var(--border-soft, #eee); }
         .ms-row:first-of-type { border-top: none; }
         .ms-name { font-weight: 600; font-size: var(--font-size-lg, 14px); color: var(--text, #333); }
         .ms-meta { font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); margin-top: 3px; }
-        .ms-pill { display: inline-block; font-size: var(--font-size-sm, 12px); font-weight: 600; padding: 2px 9px; border-radius: 10px; margin-right: 6px;
+        .ms-pill { display: inline-block; font-size: var(--font-size-sm, 12px); font-weight: 600; padding: 2px 9px; border-radius: var(--radius-xl, 10px); margin-right: 6px;
                    background: var(--surface-2, #f1f3f5); color: var(--text-muted, #666); }
         .ms-pill.on { background: var(--success-bg, #dcfce7); color: var(--success-text, #166534); }
-        .ms-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; border-radius: 6px; font-size: var(--font-size-md, 13px); font-weight: 600;
+        .ms-actions { display: flex; gap: var(--space-2, 8px); flex-wrap: wrap; }
+        .btn { display: inline-flex; align-items: center; gap: var(--space-2, 8px); padding: var(--space-2, 8px) var(--space-4, 16px); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); font-weight: 600;
                border: none; cursor: pointer; text-decoration: none; }
         .btn-primary { background: var(--sys-accent, #546e7a); color: var(--sys-on-accent, #fff); }
         .btn-primary:hover { background: var(--sys-accent-hover, #455a64); }

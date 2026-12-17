@@ -65,23 +65,23 @@ $e = fn(string $k, array $p = []) => htmlspecialchars(t($k, $p));
         .reporting-landing { flex: 1; display: flex; align-items: center; justify-content: center; background: var(--app-bg, #f5f7fa); }
         .landing-content { text-align: center; max-width: 700px; }
         @media (min-width: 769px) {
-            .landing-content { width: 100%; max-width: 1160px; padding: 24px 32px; box-sizing: border-box; }
-            .report-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 24px; }
+            .landing-content { width: 100%; max-width: 1160px; padding: var(--space-6, 24px) var(--space-8, 32px); box-sizing: border-box; }
+            .report-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--space-6, 24px); }
             .report-card { width: auto; min-width: 0; padding: 36px 28px; }
         }
-        .landing-content h2 { font-size: var(--font-size-4xl, 24px); color: var(--text, #333); margin: 0 0 8px 0; }
+        .landing-content h2 { font-size: var(--font-size-4xl, 24px); color: var(--text, #333); margin: 0 0 var(--space-2, 8px) 0; }
         .landing-content .subtitle { font-size: var(--font-size-lg, 14px); color: var(--text-dim, #888); margin: 0 0 40px 0; }
-        .report-cards { display: flex; gap: 24px; justify-content: center; }
+        .report-cards { display: flex; gap: var(--space-6, 24px); justify-content: center; }
         .report-card {
             background: var(--surface, #fff); border-radius: 12px; padding: 40px 36px;
             box-shadow: 0 2px 12px var(--shadow, rgba(0,0,0,0.08)); text-decoration: none; color: inherit;
             width: 280px; transition: transform 0.15s, box-shadow 0.15s; border: 2px solid transparent;
         }
         .report-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px var(--shadow, rgba(0,0,0,0.14)); border-color: var(--rep-accent, #ca5010); }
-        .report-card svg { color: var(--rep-accent, #ca5010); margin-bottom: 16px; }
-        .report-card h3 { margin: 0 0 8px 0; font-size: var(--font-size-2xl, 18px); color: var(--text, #333); }
+        .report-card svg { color: var(--rep-accent, #ca5010); margin-bottom: var(--space-4, 16px); }
+        .report-card h3 { margin: 0 0 var(--space-2, 8px) 0; font-size: var(--font-size-2xl, 18px); color: var(--text, #333); }
         .report-card p { margin: 0; font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); line-height: 1.5; }
-        .report-card .card-note { display: inline-block; margin-top: 12px; padding: 2px 10px; border-radius: 10px; font-size: var(--font-size-sm, 12px); font-weight: 600; }
+        .report-card .card-note { display: inline-block; margin-top: var(--space-3, 12px); padding: 2px 10px; border-radius: var(--radius-xl, 10px); font-size: var(--font-size-sm, 12px); font-weight: 600; }
         .report-card .card-note.ok { background: var(--success-bg, #e6f4ea); color: var(--success-text, #1e7e34); }
         .report-card .card-note.warn { background: var(--warning-bg, #fff4e5); color: var(--warning-text, #9a5b00); }
     </style>

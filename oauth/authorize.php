@@ -83,18 +83,18 @@ $returnHost = $req ? (parse_url($req['redirect_uri'], PHP_URL_HOST) ?: $req['red
     <style>
         body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: var(--bg); color: var(--text);
                font-family: "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; font-size: var(--font-size-lg, 14px); }
-        .ms-card { width: 100%; max-width: 520px; margin: 24px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
-        .ms-head { padding: 18px 24px; background: var(--surface-2, var(--surface)); border-bottom: 1px solid var(--border); }
+        .ms-card { width: 100%; max-width: 520px; margin: var(--space-6, 24px); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-xl, 10px); overflow: hidden; }
+        .ms-head { padding: 18px var(--space-6, 24px); background: var(--surface-2, var(--surface)); border-bottom: 1px solid var(--border); }
         .ms-head h1 { margin: 0; font-size: var(--font-size-2xl, 18px); }
-        .ms-body { padding: 20px 24px; line-height: 1.55; }
-        .ms-body p { margin: 0 0 12px; }
+        .ms-body { padding: var(--space-5, 20px) var(--space-6, 24px); line-height: 1.55; }
+        .ms-body p { margin: 0 0 var(--space-3, 12px); }
         .ms-app { font-weight: 600; }
-        .ms-list { margin: 8px 0 14px; padding-left: 20px; }
-        .ms-list li { margin: 4px 0; }
+        .ms-list { margin: var(--space-2, 8px) 0 14px; padding-left: var(--space-5, 20px); }
+        .ms-list li { margin: var(--space-1, 4px) 0; }
         .ms-note { font-size: var(--font-size-md, 13px); color: var(--text-muted); }
-        .ms-addr { font-family: Consolas, monospace; font-size: var(--font-size-md, 13px); background: var(--surface-hover); padding: 1px 6px; border-radius: 4px; word-break: break-all; }
-        .ms-actions { display: flex; justify-content: flex-end; gap: 10px; padding: 14px 24px; border-top: 1px solid var(--border); background: var(--surface-2, var(--surface)); }
-        .ms-btn { padding: 8px 18px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: var(--font-size-lg, 14px); cursor: pointer; }
+        .ms-addr { font-family: Consolas, monospace; font-size: var(--font-size-md, 13px); background: var(--surface-hover); padding: 1px 6px; border-radius: var(--radius-sm, 4px); word-break: break-all; }
+        .ms-actions { display: flex; justify-content: flex-end; gap: 10px; padding: 14px var(--space-6, 24px); border-top: 1px solid var(--border); background: var(--surface-2, var(--surface)); }
+        .ms-btn { padding: var(--space-2, 8px) 18px; border-radius: var(--radius-md, 6px); border: 1px solid var(--border); background: var(--surface); color: var(--text); font-size: var(--font-size-lg, 14px); cursor: pointer; }
         .ms-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-contrast, #fff); }
         .ms-problem { color: var(--danger-text); }
     </style>

@@ -126,7 +126,7 @@ $title = $asset ? ($asset['asset_tag'] ?: $asset['hostname'] ?: t('asset-managem
         .scan-bar {
             background: var(--accent, #546e7a);
             color: var(--on-accent, #fff);
-            padding: 14px 16px;
+            padding: 14px var(--space-4, 16px);
             font-size: var(--font-size-xl, 16px);
             font-weight: 600;
             display: flex;
@@ -138,7 +138,7 @@ $title = $asset ? ($asset['asset_tag'] ?: $asset['hostname'] ?: t('asset-managem
             background: var(--surface, #fff);
             border: 1px solid var(--border, #e2e6ea);
             border-radius: 12px;
-            padding: 16px;
+            padding: var(--space-4, 16px);
             margin-bottom: 14px;
         }
         .asset-tag {
@@ -146,10 +146,10 @@ $title = $asset ? ($asset['asset_tag'] ?: $asset['hostname'] ?: t('asset-managem
             letter-spacing: 1px;
             text-transform: uppercase;
             color: var(--text-muted, #667);
-            margin: 0 0 4px;
+            margin: 0 0 var(--space-1, 4px);
         }
-        .asset-name { font-size: var(--font-size-4xl, 24px); font-weight: 700; margin: 0 0 12px; line-height: 1.2; word-break: break-word; }
-        .facts { display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; font-size: var(--font-size-xl, 16px); }
+        .asset-name { font-size: var(--font-size-4xl, 24px); font-weight: 700; margin: 0 0 var(--space-3, 12px); line-height: 1.2; word-break: break-word; }
+        .facts { display: grid; grid-template-columns: auto 1fr; gap: var(--space-2, 8px) 14px; font-size: var(--font-size-xl, 16px); }
         .facts dt { color: var(--text-muted, #667); }
         .facts dd { margin: 0; font-weight: 500; word-break: break-word; }
         .field-label { display: block; font-size: var(--font-size-md, 13px); color: var(--text-muted, #667); margin: 0 0 6px; }
@@ -159,8 +159,8 @@ $title = $asset ? ($asset['asset_tag'] ?: $asset['hostname'] ?: t('asset-managem
             width: 100%;
             min-height: 46px;
             font-size: 16px;              /* 16px stops iOS zooming the page on focus */
-            padding: 10px 12px;
-            border-radius: 10px;
+            padding: 10px var(--space-3, 12px);
+            border-radius: var(--radius-xl, 10px);
             border: 1px solid var(--border, #cfd6dd);
             background: var(--surface, #fff);
             color: var(--text, #222);
@@ -183,8 +183,8 @@ $title = $asset ? ($asset['asset_tag'] ?: $asset['hostname'] ?: t('asset-managem
         }
         .saved { font-size: var(--font-size-md, 13px); color: var(--success-text, #166534); min-height: 18px; margin-top: 6px; }
         .saved.error { color: var(--danger-text, #991b1b); }
-        .empty { text-align: center; padding: 40px 16px; }
-        .empty h1 { font-size: var(--font-size-3xl, 20px); margin: 0 0 8px; }
+        .empty { text-align: center; padding: 40px var(--space-4, 16px); }
+        .empty h1 { font-size: var(--font-size-3xl, 20px); margin: 0 0 var(--space-2, 8px); }
         .empty p { color: var(--text-muted, #667); font-size: var(--font-size-xl, 16px); margin: 0 0 18px; line-height: 1.5; }
     </style>
 </head>
@@ -253,7 +253,7 @@ $title = $asset ? ($asset['asset_tag'] ?: $asset['hostname'] ?: t('asset-managem
             <option><?php echo htmlspecialchars(t('common.loading')); ?></option>
         </select>
 
-        <label class="field-label" for="scanLocation" style="margin-top:16px;"><?php echo htmlspecialchars(t('asset-management.field.location')); ?></label>
+        <label class="field-label" for="scanLocation" style="margin-top:var(--space-4, 16px);"><?php echo htmlspecialchars(t('asset-management.field.location')); ?></label>
         <select class="touch" id="scanLocation" disabled onchange="saveField('location_id', this.value)">
             <option><?php echo htmlspecialchars(t('common.loading')); ?></option>
         </select>

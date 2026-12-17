@@ -125,7 +125,7 @@
         // #282 slice 4: income - beside the budget, never added to it.
         if (b.income) {
             const inc = b.income;
-            html += '<div class="prj-panel" style="margin-top:16px"><div class="prj-panel-head"><h3>' + esc(T('income')) + '</h3>'
+            html += '<div class="prj-panel" style="margin-top:var(--space-4, 16px)"><div class="prj-panel-head"><h3>' + esc(T('income')) + '</h3>'
                 + (canChange() ? '<button type="button" class="btn btn-primary prj-btn sm" data-income-add>' + esc(T('income_add')) + '</button>' : '') + '</div>'
                 + '<p class="prj-muted sm" style="margin-top:0">' + esc(T('income_intro')) + '</p>';
             if (!inc.lines.length) html += '<p class="prj-muted">' + esc(T('income_none')) + '</p>';
@@ -156,7 +156,7 @@
             const cat = !!(b.by_catalogue && b.catalogue_name);
             const view = cat && accView === 'catalogue' ? 'catalogue' : 'accounts';
             const ex = f => window.PRJ_BASE + 'api/projects/export.php?what=accounts&project_id=' + ctx.projectId + '&format=' + f + (view === 'catalogue' ? '&by=catalogue' : '');
-            html += '<div class="prj-panel" style="margin-top:16px"><div class="prj-panel-head"><h3>' + esc(T('ba_title')) + '</h3><span class="prj-acc-export">'
+            html += '<div class="prj-panel" style="margin-top:var(--space-4, 16px)"><div class="prj-panel-head"><h3>' + esc(T('ba_title')) + '</h3><span class="prj-acc-export">'
                 + (cat ? '<span class="prj-seg prj-acc-view" role="group" aria-label="' + esc(T('ba_view')) + '">'
                     + '<button type="button" data-acc-view="accounts" class="' + (view === 'accounts' ? 'active' : '') + '" aria-pressed="' + (view === 'accounts') + '">' + esc(T('ba_view_ours')) + '</button>'
                     + '<button type="button" data-acc-view="catalogue" class="' + (view === 'catalogue' ? 'active' : '') + '" aria-pressed="' + (view === 'catalogue') + '">' + esc(b.catalogue_name) + '</button></span> ' : '')
@@ -167,7 +167,7 @@
 
         // Labour
         const lab = b.labour;
-        html += '<div class="prj-panel" style="margin-top:16px"><h3>' + esc(T('labour')) + '</h3>';
+        html += '<div class="prj-panel" style="margin-top:var(--space-4, 16px)"><h3>' + esc(T('labour')) + '</h3>';
         html += '<p>' + esc(T('labour_logged', { hours: hours(lab.minutes) })) + (lab.cost !== null ? ' - <strong>' + esc(money(lab.cost, cur)) + '</strong>' : '') + '</p>';
         html += '<p class="prj-muted">' + esc(T('labour_mode_' + b.labour_mode)) + '</p>';
         if (lab.unpriced_minutes > 0 && b.labour_mode !== 'hours') html += '<p class="prj-budget-warn">' + esc(T('unpriced', { hours: hours(lab.unpriced_minutes), currency: cur })) + '</p>';

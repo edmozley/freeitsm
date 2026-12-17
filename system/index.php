@@ -114,14 +114,14 @@ $translationNamespaces = ['common', 'system'];
         .system-search {
             position: relative;
             max-width: 420px;
-            margin: 0 0 24px;
+            margin: 0 0 var(--space-6, 24px);
         }
 
         .system-search input {
             width: 100%;
             padding: 11px 14px 11px 40px;
             border: 1px solid #d6dde3;
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             font-size: var(--font-size-lg, 14px);
             background: var(--surface, #fff);
             color: var(--text, #333);
@@ -150,7 +150,7 @@ $translationNamespaces = ['common', 'system'];
             display: none;
             color: var(--text-dim, #888);
             font-size: var(--font-size-lg, 14px);
-            margin-top: 8px;
+            margin-top: var(--space-2, 8px);
         }
 
         /* Each card sits in a wrapper so a search can hang a panel of matching
@@ -174,8 +174,8 @@ $translationNamespaces = ['common', 'system'];
             top: 10px;
             right: 10px;
             z-index: 2;
-            padding: 2px 8px;
-            border-radius: 999px;
+            padding: 2px var(--space-2, 8px);
+            border-radius: var(--radius-pill, 999px);
             border: none;
             font-size: var(--font-size-xs, 11px);
             font-weight: 600;
@@ -196,9 +196,9 @@ $translationNamespaces = ['common', 'system'];
             text-align: left;
             background: var(--surface, #fff);
             border: 1px solid var(--border, #dde3e8);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             box-shadow: 0 8px 24px var(--shadow, rgba(0,0,0,0.16));
-            padding: 8px 6px;
+            padding: var(--space-2, 8px) 6px;
         }
         .system-card-wrap.has-matches:hover .card-matches,
         .system-card-wrap.has-matches:focus-within .card-matches,
@@ -211,12 +211,12 @@ $translationNamespaces = ['common', 'system'];
             text-transform: uppercase;
             letter-spacing: .6px;
             color: var(--text-dim, #888);
-            padding: 0 8px 4px;
+            padding: 0 var(--space-2, 8px) var(--space-1, 4px);
         }
         .card-matches a {
             display: block;
-            padding: 6px 8px;
-            border-radius: 6px;
+            padding: 6px var(--space-2, 8px);
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-md, 13px);
             color: var(--text, #333);
             text-decoration: none;
@@ -230,29 +230,29 @@ $translationNamespaces = ['common', 'system'];
         }
 
         /* By topic / A-Z, beside the search (system/includes/areas.php: systemAreaGroups()). */
-        .system-tools { display: flex; align-items: center; justify-content: flex-start; gap: 12px; flex-wrap: wrap; margin: 0 0 24px; }
+        .system-tools { display: flex; align-items: center; justify-content: flex-start; gap: var(--space-3, 12px); flex-wrap: wrap; margin: 0 0 var(--space-6, 24px); }
         .system-tools .system-search { margin: 0; flex: 0 1 420px; }
-        .system-order { display: inline-flex; border: 1px solid var(--border, #d6dde3); border-radius: 8px; overflow: hidden; background: var(--surface, #fff); }
+        .system-order { display: inline-flex; border: 1px solid var(--border, #d6dde3); border-radius: var(--radius-lg, 8px); overflow: hidden; background: var(--surface, #fff); }
         .system-order button { font: inherit; font-size: var(--font-size-md, 13px); padding: 9px 14px; border: none; background: none; color: var(--text-dim, #667); cursor: pointer; }
         .system-order button + button { border-left: 1px solid var(--border, #d6dde3); }
         .system-order button[aria-pressed="true"] { background: var(--sys-accent, #546e7a); color: var(--sys-on-accent, #fff); }
         /* A group's heading: the whole row, quiet, so the cards stay the thing to look at. */
         .system-group-head { grid-column: 1 / -1; text-align: left; font-size: var(--font-size-sm, 12px); font-weight: 600; text-transform: uppercase;
-            letter-spacing: 0.06em; color: var(--text-dim, #7a8790); padding: 0 2px 6px; margin-top: 12px;
+            letter-spacing: 0.06em; color: var(--text-dim, #7a8790); padding: 0 2px 6px; margin-top: var(--space-3, 12px);
             border-bottom: 1px solid var(--border-soft, #e3e8ec); }
         .system-group-head.first { margin-top: 0; }
         .system-group-head.is-hidden { display: none; }
         .system-cards {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
-            gap: 16px;
+            gap: var(--space-4, 16px);
             text-align: center;
         }
 
         .system-card {
             background: var(--surface, #fff);
-            border-radius: 10px;
-            padding: 20px 18px;
+            border-radius: var(--radius-xl, 10px);
+            padding: var(--space-5, 20px) 18px;
             box-shadow: 0 2px 12px var(--shadow, rgba(0,0,0,0.08));
             text-decoration: none;
             color: inherit;
@@ -324,17 +324,17 @@ $translationNamespaces = ['common', 'system'];
         .storage-alert {
             text-align: left;
             margin: 0 0 28px;
-            padding: 16px 18px;
+            padding: var(--space-4, 16px) 18px;
             background: #fdecea;
             border: 1px solid #f5c2c0;
             border-left: 4px solid #c0392b;
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             color: #7d1f16;
             font-size: var(--font-size-md, 13px);
             line-height: 1.55;
         }
         .storage-alert__title { font-weight: 700; font-size: var(--font-size-lg, 14px); margin-bottom: 6px; }
-        .storage-alert p { margin: 0 0 8px; }
+        .storage-alert p { margin: 0 0 var(--space-2, 8px); }
         .storage-alert__list { margin: 0 0 10px; padding-left: 18px; }
         .storage-alert__list li { margin-bottom: 3px; }
         .storage-alert__list code {
@@ -370,16 +370,16 @@ $translationNamespaces = ['common', 'system'];
         .jobs-alert {
             text-align: left;
             margin: 0 0 28px;
-            padding: 16px 18px;
+            padding: var(--space-4, 16px) 18px;
             background: #fff8e1;
             border: 1px solid #f3d99b;
             border-left: 4px solid #d97706;
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             color: #6b4705;
             font-size: var(--font-size-md, 13px);
             line-height: 1.55;
         }
-        .jobs-alert p { margin: 0 0 8px; }
+        .jobs-alert p { margin: 0 0 var(--space-2, 8px); }
         .jobs-alert__link { display: inline-block; padding: 7px 14px; background: #d97706; color: #fff; border-radius: 5px; font-weight: 600; text-decoration: none; }
         .jobs-alert__link:hover { background: #b45309; }
         [data-theme-mode="dark"] .jobs-alert { background: #33270d; border-color: #6b4f16; border-left-color: #f59e0b; color: #f6dfae; }

@@ -2,7 +2,7 @@
    inbox's ticket panel, the New ticket form, and the portal. Theme tokens only. */
 
 /* Read-only answers (discussion #193): label above value, as many to a row as fit. */
-.tf-answers { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px 18px; margin: 0; }
+.tf-answers { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: var(--space-2, 8px) 18px; margin: 0; }
 .tf-answer { min-width: 0; }
 .tf-answer dt { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin: 0 0 1px; }
 .tf-answer dd { margin: 0; font-size: var(--font-size-md, 13px); color: var(--text, #333); white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -21,7 +21,7 @@ textarea.toolbar-select { resize: vertical; }
 .tf-form-grid .tf-field textarea { width: 100%; box-sizing: border-box; }
 
 .tf-req { color: var(--danger, #c62828); }
-.tf-hint { display: block; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin-top: 4px; }
+.tf-hint { display: block; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin-top: var(--space-1, 4px); }
 .tf-numrow { display: flex; align-items: center; gap: 6px; }
 .tf-numrow input { flex: 1; min-width: 0; }
 .tf-unit { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); white-space: nowrap; }

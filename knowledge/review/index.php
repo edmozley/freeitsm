@@ -41,7 +41,7 @@ $translationNamespaces = ['common', 'knowledge'];
            and stay pinned at the top; only the table content scrolls.
            Matches the inner-scroll pattern used elsewhere in the app. */
         .review-container {
-            padding: 16px 30px 24px;
+            padding: var(--space-4, 16px) 30px var(--space-6, 24px);
             height: calc(100vh - 48px);
             display: flex;
             flex-direction: column;
@@ -52,7 +52,7 @@ $translationNamespaces = ['common', 'knowledge'];
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 16px;
+            margin-bottom: var(--space-4, 16px);
             flex-shrink: 0;
         }
 
@@ -65,9 +65,9 @@ $translationNamespaces = ['common', 'knowledge'];
 
         .review-search {
             width: 320px;
-            padding: 8px 12px;
+            padding: var(--space-2, 8px) var(--space-3, 12px);
             border: 1px solid var(--border, #ddd);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-lg, 14px);
         }
         .review-search:focus {
@@ -78,25 +78,25 @@ $translationNamespaces = ['common', 'knowledge'];
 
         .filter-tabs {
             display: flex;
-            gap: 8px;
-            margin-bottom: 16px;
+            gap: var(--space-2, 8px);
+            margin-bottom: var(--space-4, 16px);
             border-bottom: 1px solid var(--border, #e0e0e0);
             padding-bottom: 10px;
             flex-shrink: 0;
         }
 
         .filter-tab {
-            padding: 8px 16px;
+            padding: var(--space-2, 8px) var(--space-4, 16px);
             background: var(--app-bg, #f5f5f5);
             border: none;
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             cursor: pointer;
             font-size: var(--font-size-lg, 14px);
             color: var(--text-muted, #666);
             transition: all 0.15s;
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-2, 8px);
         }
 
         .filter-tab:hover {
@@ -110,8 +110,8 @@ $translationNamespaces = ['common', 'knowledge'];
 
         .filter-tab .badge {
             background: rgba(0, 0, 0, 0.15);
-            padding: 2px 8px;
-            border-radius: 10px;
+            padding: 2px var(--space-2, 8px);
+            border-radius: var(--radius-xl, 10px);
             font-size: var(--font-size-sm, 12px);
         }
 
@@ -135,7 +135,7 @@ $translationNamespaces = ['common', 'knowledge'];
             flex-grow: 1;
             overflow-y: auto;
             background: var(--surface, white);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             box-shadow: 0 1px 3px var(--shadow, rgba(0, 0, 0, 0.1));
             min-height: 0;
         }
@@ -147,7 +147,7 @@ $translationNamespaces = ['common', 'knowledge'];
 
         .review-table th,
         .review-table td {
-            padding: 12px 16px;
+            padding: var(--space-3, 12px) var(--space-4, 16px);
             text-align: left;
             border-bottom: 1px solid var(--border-soft, #eee);
         }
@@ -185,7 +185,7 @@ $translationNamespaces = ['common', 'knowledge'];
         .review-date {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-2, 8px);
         }
 
         .review-date.overdue {
@@ -204,7 +204,7 @@ $translationNamespaces = ['common', 'knowledge'];
         .review-date .days-badge {
             font-size: var(--font-size-xs, 11px);
             padding: 2px 6px;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             background: var(--surface-hover, #f0f0f0);
         }
 
@@ -239,7 +239,7 @@ $translationNamespaces = ['common', 'knowledge'];
             background: none;
             border: 1px solid var(--border, #ddd);
             color: var(--text-muted, #666);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             cursor: pointer;
             text-decoration: none;
             transition: all 0.15s;
@@ -263,7 +263,7 @@ $translationNamespaces = ['common', 'knowledge'];
 
         .empty-state {
             text-align: center;
-            padding: 60px 20px;
+            padding: 60px var(--space-5, 20px);
             color: var(--text-dim, #888);
         }
 

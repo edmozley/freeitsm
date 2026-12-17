@@ -59,20 +59,20 @@ $afterChange = loginReturnPeek() ?? ((defined('BASE_URL') ? BASE_URL : '/') . 'i
 
         .change-header {
             text-align: center;
-            margin-bottom: 24px;
+            margin-bottom: var(--space-6, 24px);
         }
 
         .change-header .icon {
             width: 48px;
             height: 48px;
             color: #f59e0b;
-            margin-bottom: 16px;
+            margin-bottom: var(--space-4, 16px);
         }
 
         .change-header h1 {
             color: #333;
             font-size: var(--font-size-4xl, 24px);
-            margin-bottom: 8px;
+            margin-bottom: var(--space-2, 8px);
         }
 
         .change-header p {
@@ -95,7 +95,7 @@ $afterChange = loginReturnPeek() ?? ((defined('BASE_URL') ? BASE_URL : '/') . 'i
 
         .form-group input {
             width: 100%;
-            padding: 11px 12px;
+            padding: 11px var(--space-3, 12px);
             border: 1px solid #ddd;
             border-radius: 5px;
             font-size: var(--font-size-lg, 14px);
@@ -110,7 +110,7 @@ $afterChange = loginReturnPeek() ?? ((defined('BASE_URL') ? BASE_URL : '/') . 'i
         .msg {
             padding: 10px 14px;
             border-radius: 5px;
-            margin-bottom: 16px;
+            margin-bottom: var(--space-4, 16px);
             font-size: var(--font-size-md, 13px);
             display: none;
         }
@@ -131,7 +131,7 @@ $afterChange = loginReturnPeek() ?? ((defined('BASE_URL') ? BASE_URL : '/') . 'i
 
         .submit-btn {
             width: 100%;
-            padding: 12px;
+            padding: var(--space-3, 12px);
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
             border: none;
@@ -149,7 +149,7 @@ $afterChange = loginReturnPeek() ?? ((defined('BASE_URL') ? BASE_URL : '/') . 'i
         .logout-link {
             display: block;
             text-align: center;
-            margin-top: 16px;
+            margin-top: var(--space-4, 16px);
             color: #999;
             text-decoration: none;
             font-size: var(--font-size-md, 13px);

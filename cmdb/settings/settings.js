@@ -940,17 +940,17 @@ function renderAiResult(added, created, errors) {
 
     let html = '';
     if (added.length > 0) {
-        html += `<div style="margin-bottom: 16px;">
+        html += `<div style="margin-bottom: var(--space-4, 16px);">
             <div style="font-weight: 600; color: #166534; margin-bottom: 6px; font-size: var(--font-size-md, 13px);">${escapeHtml(window.t('cmdb.ai_suggest.added_heading'))} <em>${escapeHtml(activeClassForProps.name)}</em></div>
-            <ul style="margin: 0; padding-left: 20px; color: #1f2937; font-size: var(--font-size-md, 13px);">
+            <ul style="margin: 0; padding-left: var(--space-5, 20px); color: #1f2937; font-size: var(--font-size-md, 13px);">
                 ${added.map(l => `<li>${escapeHtml(l)}</li>`).join('')}
             </ul>
         </div>`;
     }
     if (created.length > 0) {
-        html += `<div style="margin-bottom: 16px; padding: 12px; background: #fdf4ff; border: 1px solid #f3e8ff; border-radius: 6px;">
+        html += `<div style="margin-bottom: var(--space-4, 16px); padding: var(--space-3, 12px); background: #fdf4ff; border: 1px solid #f3e8ff; border-radius: var(--radius-md, 6px);">
             <div style="font-weight: 600; color: #6b21a8; margin-bottom: 6px; font-size: var(--font-size-md, 13px);">${escapeHtml(window.t('cmdb.ai_suggest.created_heading'))}</div>
-            <ul style="margin: 0 0 8px 0; padding-left: 20px; color: #1f2937; font-size: var(--font-size-md, 13px);">
+            <ul style="margin: 0 0 var(--space-2, 8px) 0; padding-left: var(--space-5, 20px); color: #1f2937; font-size: var(--font-size-md, 13px);">
                 ${created.map(c => `<li><strong>${escapeHtml(c.name)}</strong> — ${escapeHtml(window.t('cmdb.ai_suggest.created_empty'))}</li>`).join('')}
             </ul>
             <div style="color: #6b21a8; font-size: var(--font-size-sm, 12px);">
@@ -959,9 +959,9 @@ function renderAiResult(added, created, errors) {
         </div>`;
     }
     if (hasErrors) {
-        html += `<div style="margin-bottom: 8px;">
+        html += `<div style="margin-bottom: var(--space-2, 8px);">
             <div style="font-weight: 600; color: #b91c1c; margin-bottom: 6px; font-size: var(--font-size-md, 13px);">${escapeHtml(window.t('cmdb.ai_suggest.failed_heading'))}</div>
-            <ul style="margin: 0; padding-left: 20px; color: #1f2937; font-size: var(--font-size-md, 13px);">
+            <ul style="margin: 0; padding-left: var(--space-5, 20px); color: #1f2937; font-size: var(--font-size-md, 13px);">
                 ${errors.map(e => `<li><strong>${escapeHtml(e.label)}</strong> — ${escapeHtml(e.error)}</li>`).join('')}
             </ul>
         </div>`;

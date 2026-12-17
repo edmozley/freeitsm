@@ -67,9 +67,9 @@ $translationNamespaces = ['common', 'tickets'];
 
         .search-box {
             width: 100%;
-            padding: 10px 12px;
+            padding: 10px var(--space-3, 12px);
             border: 1px solid var(--border, #ddd);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-lg, 14px);
             box-sizing: border-box;
         }
@@ -86,7 +86,7 @@ $translationNamespaces = ['common', 'tickets'];
         }
 
         .user-item {
-            padding: 12px 15px;
+            padding: var(--space-3, 12px) 15px;
             border-bottom: 1px solid var(--border-soft, #eee);
             cursor: pointer;
             transition: background-color 0.15s;
@@ -104,13 +104,13 @@ $translationNamespaces = ['common', 'tickets'];
         .user-name {
             font-weight: 600;
             color: var(--text, #333);
-            margin-bottom: 4px;
+            margin-bottom: var(--space-1, 4px);
         }
 
         .user-email {
             font-size: var(--font-size-md, 13px);
             color: var(--text-muted, #666);
-            margin-bottom: 4px;
+            margin-bottom: var(--space-1, 4px);
         }
 
         .user-meta {
@@ -129,7 +129,7 @@ $translationNamespaces = ['common', 'tickets'];
         }
 
         .user-detail-header {
-            padding: 20px;
+            padding: var(--space-5, 20px);
             border-bottom: 1px solid var(--border, #e0e0e0);
             background-color: var(--surface-3, #f8f9fa);
         }
@@ -150,7 +150,7 @@ $translationNamespaces = ['common', 'tickets'];
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
             gap: 15px;
-            padding: 20px;
+            padding: var(--space-5, 20px);
             border-bottom: 1px solid var(--border, #e0e0e0);
         }
 
@@ -164,7 +164,7 @@ $translationNamespaces = ['common', 'tickets'];
         .info-label {
             font-size: var(--font-size-sm, 12px);
             color: var(--text-dim, #888);
-            margin-bottom: 4px;
+            margin-bottom: var(--space-1, 4px);
             text-transform: uppercase;
         }
 
@@ -190,7 +190,7 @@ $translationNamespaces = ['common', 'tickets'];
 
         /* :not(.header) - the module header bar is ALSO .tickets-header; this made it 7px taller on this page only (GH #303). */
         .tickets-header:not(.header) {
-            padding: 15px 20px;
+            padding: 15px var(--space-5, 20px);
             border-bottom: 1px solid var(--border, #e0e0e0);
             background-color: var(--surface-3, #f8f9fa);
             font-weight: 600;
@@ -205,7 +205,7 @@ $translationNamespaces = ['common', 'tickets'];
         .ticket-row {
             display: grid;
             grid-template-columns: 130px 1fr 150px 80px 130px;
-            padding: 12px 20px;
+            padding: var(--space-3, 12px) var(--space-5, 20px);
             border-bottom: 1px solid var(--border-soft, #eee);
             cursor: pointer;
             transition: background-color 0.15s;
@@ -246,8 +246,8 @@ $translationNamespaces = ['common', 'tickets'];
             display: inline-block;
             width: 138px;          /* uniform width for every status badge */
             box-sizing: border-box;
-            padding: 4px 8px;
-            border-radius: 4px;
+            padding: var(--space-1, 4px) var(--space-2, 8px);
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-sm, 12px);
             text-align: center;
             white-space: nowrap;   /* keep "Awaiting Response" on one line */
@@ -301,7 +301,7 @@ $translationNamespaces = ['common', 'tickets'];
         .user-count {
             font-size: var(--font-size-sm, 12px);
             color: var(--text-dim, #888);
-            margin-top: 8px;
+            margin-top: var(--space-2, 8px);
         }
 
         /* ⚠️ NO per-modal .modal-content override here any more.
@@ -320,7 +320,7 @@ $translationNamespaces = ['common', 'tickets'];
            The left pane holds two lists now, so its heading becomes a tab strip.
            Same two-pane page either way: pick something on the left, read it on
            the right. */
-        .pane-tabs { display: flex; gap: 4px; }
+        .pane-tabs { display: flex; gap: var(--space-1, 4px); }
 
         .pane-tab {
             background: none;
@@ -340,7 +340,7 @@ $translationNamespaces = ['common', 'tickets'];
         }
 
         .group-item {
-            padding: 12px 15px;
+            padding: var(--space-3, 12px) 15px;
             border-bottom: 1px solid var(--border-soft, #eee);
             cursor: pointer;
             transition: background-color 0.15s;
@@ -353,8 +353,8 @@ $translationNamespaces = ['common', 'tickets'];
             border-left: 3px solid var(--accent, #0078d4);
         }
 
-        .group-name { font-weight: 600; color: var(--text, #333); margin-bottom: 4px; }
-        .group-desc { font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); margin-bottom: 4px; }
+        .group-name { font-weight: 600; color: var(--text, #333); margin-bottom: var(--space-1, 4px); }
+        .group-desc { font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); margin-bottom: var(--space-1, 4px); }
         .group-meta { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); display: flex; gap: 15px; }
 
         .member-row {
@@ -362,7 +362,7 @@ $translationNamespaces = ['common', 'tickets'];
             grid-template-columns: 1fr 130px 160px 90px;
             gap: 10px;
             align-items: center;
-            padding: 12px 20px;
+            padding: var(--space-3, 12px) var(--space-5, 20px);
             border-bottom: 1px solid var(--border-soft, #eee);
         }
 
@@ -379,8 +379,8 @@ $translationNamespaces = ['common', 'tickets'];
 
         .member-kind {
             display: inline-block;
-            padding: 3px 8px;
-            border-radius: 4px;
+            padding: 3px var(--space-2, 8px);
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-sm, 12px);
             background-color: var(--surface-3, #f8f9fa);
             border: 1px solid var(--border, #e0e0e0);
@@ -397,7 +397,7 @@ $translationNamespaces = ['common', 'tickets'];
             gap: 10px;
             align-items: flex-start;
             flex-wrap: wrap;
-            padding: 15px 20px;
+            padding: 15px var(--space-5, 20px);
             border-bottom: 1px solid var(--border, #e0e0e0);
             background-color: var(--surface-3, #f8f9fa);
         }
@@ -422,7 +422,7 @@ $translationNamespaces = ['common', 'tickets'];
         .member-results.open { display: block; }
 
         .member-result {
-            padding: 10px 12px;
+            padding: 10px var(--space-3, 12px);
             cursor: pointer;
             border-bottom: 1px solid var(--border-soft, #eee);
         }
@@ -431,14 +431,14 @@ $translationNamespaces = ['common', 'tickets'];
         .member-result-name { font-weight: 500; color: var(--text, #333); }
         .member-result-meta { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); }
 
-        .member-add-until { display: flex; flex-direction: column; gap: 4px; }
+        .member-add-until { display: flex; flex-direction: column; gap: var(--space-1, 4px); }
         .member-add-until label { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); }
 
         /* Members this analyst's company filter removed. Said out loud rather
            than silently dropped — an access list you cannot see all of is worth
            knowing about. */
         .hidden-note {
-            padding: 10px 20px;
+            padding: 10px var(--space-5, 20px);
             font-size: var(--font-size-md, 13px);
             color: var(--text-muted, #666);
             background-color: var(--surface-3, #f8f9fa);
@@ -470,7 +470,7 @@ $translationNamespaces = ['common', 'tickets'];
                 <?php /* Where people's details come from. Hidden until at least one
                          person is linked to a directory or address book - on an
                          install with none, every option would show everybody. */ ?>
-                <select class="search-box" id="userSource" style="margin-top:8px;" hidden
+                <select class="search-box" id="userSource" style="margin-top:var(--space-2, 8px);" hidden
                         onchange="loadUsers(document.getElementById('userSearch').value)">
                     <option value=""><?php echo htmlspecialchars(t('tickets.users.source_all')); ?></option>
                 </select>
@@ -510,7 +510,7 @@ $translationNamespaces = ['common', 'tickets'];
                 <div class="form-group">
                     <label for="groupDescField"><?php echo htmlspecialchars(t('tickets.users.groups.modal.description')); ?></label>
                     <input type="text" id="groupDescField" autocomplete="off" placeholder="<?php echo htmlspecialchars(t('tickets.users.groups.modal.description_placeholder')); ?>" maxlength="500">
-                    <small style="color: var(--text-muted, #666); display: block; margin-top: 4px;"><?php echo htmlspecialchars(t('tickets.users.groups.modal.description_help')); ?></small>
+                    <small style="color: var(--text-muted, #666); display: block; margin-top: var(--space-1, 4px);"><?php echo htmlspecialchars(t('tickets.users.groups.modal.description_help')); ?></small>
                 </div>
                 </div>
 
@@ -773,12 +773,12 @@ $translationNamespaces = ['common', 'tickets'];
             const detailContainer = document.getElementById('userDetail');
             detailContainer.innerHTML = `
                 <div class="user-detail-header">
-                    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-4, 16px);">
                         <div>
                             <h2 class="user-detail-name">${escapeHtml(user.display_name || unknownName)}</h2>
                             <div class="user-detail-email">${escapeHtml(user.email || user.username || '')}</div>
                         </div>
-                        <div style="display: flex; gap: 8px; flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end;">
+                        <div style="display: flex; gap: var(--space-2, 8px); flex-shrink: 0; flex-wrap: wrap; justify-content: flex-end;">
                             <span id="addToBookHost" data-user-id="${user.id}" style="display:contents;"></span>
                             ${PERSON_PAGE ? `<a class="btn btn-secondary" href="${PERSON_PAGE}${user.id}">${escapeHtml(t('common.modules.people.name'))}</a>` : ''}
                             <button class="btn btn-secondary" onclick="openUserModal(${user.id})">${escapeHtml(t('common.edit'))}</button>
@@ -1126,12 +1126,12 @@ $translationNamespaces = ['common', 'tickets'];
 
             document.getElementById('userDetail').innerHTML = `
                 <div class="user-detail-header">
-                    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 16px;">
+                    <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: var(--space-4, 16px);">
                         <div>
                             <h2 class="user-detail-name">${escapeHtml(g.name)}</h2>
                             <div class="user-detail-email">${escapeHtml(g.description || t('tickets.users.groups.no_description'))}</div>
                         </div>
-                        ${canManage ? `<div style="display: flex; gap: 8px; flex-shrink: 0;">
+                        ${canManage ? `<div style="display: flex; gap: var(--space-2, 8px); flex-shrink: 0;">
                             <button class="btn btn-secondary" onclick="openGroupModal(${g.id})">${escapeHtml(t('common.edit'))}</button>
                             <button class="btn btn-secondary" onclick="deleteGroup(${g.id})">${escapeHtml(t('common.delete'))}</button>
                         </div>` : ''}
@@ -1151,7 +1151,7 @@ $translationNamespaces = ['common', 'tickets'];
                         <input type="date" id="memberUntil">
                     </div>
                 </div>
-                <div class="hidden-note" style="background: none; border: none; padding-top: 8px; padding-bottom: 0;">
+                <div class="hidden-note" style="background: none; border: none; padding-top: var(--space-2, 8px); padding-bottom: 0;">
                     ${escapeHtml(t('tickets.users.groups.access_until_help'))}
                 </div>` : ''}
 

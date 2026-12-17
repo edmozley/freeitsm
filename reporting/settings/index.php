@@ -56,26 +56,26 @@ $e = fn(string $k, array $p = []) => htmlspecialchars(t($k, $p));
         body { --accent: var(--rep-accent, #ca5010); --accent-hover: var(--rep-accent-hover, #a5410a); }
         .settings-shell { display: flex; flex-direction: column; height: 100vh; }
         /* margin:0 - inbox.css gives .container `margin:30px auto`, which would shrink and centre it. */
-        .container { flex: 1 1 auto; min-height: 0; overflow-y: auto; max-width: none; width: 100%; margin: 0; padding: 24px 32px 40px; box-sizing: border-box; }
+        .container { flex: 1 1 auto; min-height: 0; overflow-y: auto; max-width: none; width: 100%; margin: 0; padding: var(--space-6, 24px) var(--space-8, 32px) 40px; box-sizing: border-box; }
         .container > h1 { font-size: var(--font-size-4xl, 24px); margin: 0 0 18px; color: var(--text, #333); }
-        .rs-section { background: var(--surface, #fff); border: 1px solid var(--border, #e0e0e0); border-radius: 8px; padding: 18px 20px; margin-bottom: 18px; }
+        .rs-section { background: var(--surface, #fff); border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-lg, 8px); padding: 18px var(--space-5, 20px); margin-bottom: 18px; }
         .rs-section h2 { font-size: var(--font-size-2xl, 18px); margin: 0 0 6px; color: var(--text, #333); }
-        .rs-section > p { margin: 0 0 12px; color: var(--text-dim, #666); font-size: var(--font-size-md, 13px); }
-        .rs-section h3 { font-size: var(--font-size-xl, 16px); margin: 18px 0 8px; padding-top: 14px; border-top: 1px solid var(--border, #e0e0e0); color: var(--text, #333); }
-        .rs-status { padding: 10px 12px; border-radius: 4px; font-size: var(--font-size-md, 13px); background: var(--surface-2, #f0f0f0); color: var(--text, #333); margin-bottom: 8px; }
+        .rs-section > p { margin: 0 0 var(--space-3, 12px); color: var(--text-dim, #666); font-size: var(--font-size-md, 13px); }
+        .rs-section h3 { font-size: var(--font-size-xl, 16px); margin: 18px 0 var(--space-2, 8px); padding-top: 14px; border-top: 1px solid var(--border, #e0e0e0); color: var(--text, #333); }
+        .rs-status { padding: 10px var(--space-3, 12px); border-radius: var(--radius-sm, 4px); font-size: var(--font-size-md, 13px); background: var(--surface-2, #f0f0f0); color: var(--text, #333); margin-bottom: var(--space-2, 8px); }
         .rs-status.ok { background: var(--success-bg, #d4edda); color: var(--success-text, #155724); }
         .rs-status.warn { background: var(--warning-bg, #fff3cd); color: var(--warning-text, #856404); }
-        .rs-status code { display: block; margin-top: 6px; font-size: var(--font-size-sm, 12px); background: var(--surface, #fff); color: var(--text, #333); padding: 4px 8px; border-radius: 3px; overflow-x: auto; white-space: nowrap; user-select: all; }
-        .rs-switch { display: flex; gap: 8px; align-items: flex-start; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
-        .rs-hint { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #666); margin: 4px 0 0 24px; line-height: 1.5; }
+        .rs-status code { display: block; margin-top: 6px; font-size: var(--font-size-sm, 12px); background: var(--surface, #fff); color: var(--text, #333); padding: var(--space-1, 4px) var(--space-2, 8px); border-radius: 3px; overflow-x: auto; white-space: nowrap; user-select: all; }
+        .rs-switch { display: flex; gap: var(--space-2, 8px); align-items: flex-start; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
+        .rs-hint { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #666); margin: var(--space-1, 4px) 0 0 var(--space-6, 24px); line-height: 1.5; }
         /* Job logs (Stage 2) */
-        .rs-ticks { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 4px 0 6px; }
+        .rs-ticks { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: var(--space-1, 4px) 0 6px; }
         .rs-ticks label, .rs-field label { font-size: var(--font-size-md, 13px); color: var(--text, #333); display: flex; align-items: center; gap: 6px; }
-        .rs-fields { display: flex; flex-wrap: wrap; gap: 14px 28px; margin: 6px 0 4px; }
-        .rs-field input[type="number"] { width: 90px; padding: 6px 8px; border: 1px solid var(--border, #ddd); border-radius: 4px; font: inherit;
+        .rs-fields { display: flex; flex-wrap: wrap; gap: 14px 28px; margin: 6px 0 var(--space-1, 4px); }
+        .rs-field input[type="number"] { width: 90px; padding: 6px var(--space-2, 8px); border: 1px solid var(--border, #ddd); border-radius: var(--radius-sm, 4px); font: inherit;
                                          background: var(--surface, #fff); color: var(--text, #333); }
         .rs-folder { font-family: ui-monospace, Consolas, monospace; font-size: var(--font-size-sm, 12px); background: var(--surface-2, #f0f0f0);
-                     color: var(--text, #333); padding: 6px 10px; border-radius: 4px; display: inline-block; word-break: break-all; }
+                     color: var(--text, #333); padding: 6px 10px; border-radius: var(--radius-sm, 4px); display: inline-block; word-break: break-all; }
         .rs-actions { margin-top: 14px; display: flex; gap: 10px; align-items: center; }
         .rs-hint.flush { margin-left: 0; }
         .rs-switch.rs-gap { margin-top: 10px; }

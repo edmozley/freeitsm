@@ -39,7 +39,7 @@
                 </div>
                 <div class="form-group">
                     <label><?php echo htmlspecialchars(t('forms.svc.f_groups')); ?></label>
-                    <small class="asv-hint" style="margin: 0 0 8px;"><?php echo htmlspecialchars(t('forms.svc.f_groups_hint')); ?></small>
+                    <small class="asv-hint" style="margin: 0 0 var(--space-2, 8px);"><?php echo htmlspecialchars(t('forms.svc.f_groups_hint')); ?></small>
                     <div class="asv-groups" id="asGroups"></div>
                     <button type="button" class="btn btn-secondary btn-sm" onclick="AccessServices.addGroup()"><?php echo htmlspecialchars(t('forms.svc.add_group')); ?></button>
                 </div>

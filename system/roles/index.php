@@ -59,32 +59,32 @@ $capabilityGroups = capGroups();   // generated from the registry — add a Cap:
         .settings-shell { display: flex; flex-direction: column; height: 100vh; }
         /* Page layout, title and subtitle: assets/css/system-page.css (.sys-page). */
         .roles-scroll { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
-        .roles-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; }
+        .roles-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-3, 12px); }
         .roles-head h2 { margin: 0; font-size: 1.05rem; }
 
         table.roles-table { width: 100%; border-collapse: collapse; }
-        .roles-table th, .roles-table td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-soft, #ececf1); font-size: var(--font-size-lg, 14px); vertical-align: middle; }
+        .roles-table th, .roles-table td { text-align: left; padding: 10px var(--space-3, 12px); border-bottom: 1px solid var(--border-soft, #ececf1); font-size: var(--font-size-lg, 14px); vertical-align: middle; }
         .roles-table th { color: var(--text, #1f2330); font-weight: 600; background: var(--surface-2, #f9fafb); }
         .roles-table td { color: var(--text-muted, #4b5563); }
-        .roles-chip { display: inline-block; padding: 2px 8px; border-radius: 20px; font-size: var(--font-size-sm, 12px); background: var(--surface-3, #eef2f7); color: var(--text-muted, #6b7280); }
+        .roles-chip { display: inline-block; padding: 2px var(--space-2, 8px); border-radius: 20px; font-size: var(--font-size-sm, 12px); background: var(--surface-3, #eef2f7); color: var(--text-muted, #6b7280); }
         .roles-empty { padding: 40px; text-align: center; color: var(--text-muted, #6b7280); }
 
         /* Capability + assignment pickers inside the modal. Box, head, body and
            footer: the System modal (system-page.css). */
         .rl-section { margin-top: 18px; }
-        .rl-section > h4 { margin: 0 0 4px; font-size: var(--font-size-md, 13px); }
+        .rl-section > h4 { margin: 0 0 var(--space-1, 4px); font-size: var(--font-size-md, 13px); }
         .rl-section > p { margin: 0 0 10px; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #6b7280); line-height: 1.5; }
-        .rl-cap-group { border: 1px solid var(--border, #e5e7eb); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; background: var(--surface, #fff); }
-        .rl-cap-group h5 { margin: 0 0 8px; font-size: var(--font-size-sm, 12px); text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-dim, #9aa); }
+        .rl-cap-group { border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-lg, 8px); padding: var(--space-3, 12px) 14px; margin-bottom: 10px; background: var(--surface, #fff); }
+        .rl-cap-group h5 { margin: 0 0 var(--space-2, 8px); font-size: var(--font-size-sm, 12px); text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-dim, #9aa); }
         .rl-check { display: flex; align-items: flex-start; gap: 9px; padding: 5px 0; font-size: var(--font-size-lg, 14px); color: var(--text, #374151); line-height: 1.45; }
         .rl-check input { margin-top: 2px; flex-shrink: 0; }
         /* The umbrella ("manage everything in this module") reads as the headline choice. */
-        .rl-cap-subhead { font-size: var(--font-size-xs, 11px); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-muted, #6b7280); margin: 8px 0 2px; }
+        .rl-cap-subhead { font-size: var(--font-size-xs, 11px); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-muted, #6b7280); margin: var(--space-2, 8px) 0 2px; }
         .rl-cap-umbrella { font-weight: 600; padding-bottom: 7px; margin-bottom: 3px; border-bottom: 1px dashed var(--border, #e5e7eb); }
         /* Sensitive = reaches credentials, email or money. Badge it; granting it should make you pause. */
         .rl-cap-sensitive { display: inline-block; margin-left: 5px; padding: 1px 6px; border-radius: 9px; font-size: var(--font-size-xs, 11px); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; vertical-align: 1px;
             background: var(--danger-bg, #fee2e2); color: var(--danger-text, #991b1b); }
-        .rl-picker { max-height: 200px; overflow-y: auto; border: 1px solid var(--border, #e5e7eb); border-radius: 8px; padding: 8px 12px; background: var(--surface, #fff); }
+        .rl-picker { max-height: 200px; overflow-y: auto; border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-lg, 8px); padding: var(--space-2, 8px) var(--space-3, 12px); background: var(--surface, #fff); }
         .rl-picker .rl-check .rl-admin-note { color: var(--text-dim, #9aa); font-size: var(--font-size-sm, 12px); }
     </style>
     <!-- Mobile layer LAST, after this page's own <style> (Techniques §9). -->

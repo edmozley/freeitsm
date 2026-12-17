@@ -43,7 +43,7 @@ $translationNamespaces = ['common', 'software'];
         }
 
         .software-toolbar {
-            padding: 15px 20px;
+            padding: 15px var(--space-5, 20px);
             border-bottom: 1px solid var(--border, #e0e0e0);
             background-color: var(--surface-2, #f8f9fa);
             display: flex;
@@ -65,9 +65,9 @@ $translationNamespaces = ['common', 'software'];
 
         .search-box {
             width: 350px;
-            padding: 8px 12px;
+            padding: var(--space-2, 8px) var(--space-3, 12px);
             border: 1px solid var(--border, #ddd);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-lg, 14px);
             box-sizing: border-box;
         }
@@ -81,7 +81,7 @@ $translationNamespaces = ['common', 'software'];
         .software-toolbar h3 {
             display: flex;
             align-items: baseline;
-            gap: 8px;
+            gap: var(--space-2, 8px);
         }
 
         .software-count {
@@ -101,13 +101,13 @@ $translationNamespaces = ['common', 'software'];
         .filter-tabs {
             display: flex;
             gap: 0;
-            padding: 0 20px;
+            padding: 0 var(--space-5, 20px);
             border-bottom: 1px solid var(--border, #e0e0e0);
             background-color: var(--surface, #fff);
         }
 
         .filter-tab {
-            padding: 10px 20px;
+            padding: 10px var(--space-5, 20px);
             font-size: var(--font-size-md, 13px);
             font-weight: 500;
             color: var(--text-muted, #666);
@@ -132,7 +132,7 @@ $translationNamespaces = ['common', 'software'];
             background-color: var(--border-soft, #eee);
             color: var(--text-muted, #666);
             padding: 1px 7px;
-            border-radius: 10px;
+            border-radius: var(--radius-xl, 10px);
             font-size: var(--font-size-xs, 11px);
             margin-left: 6px;
         }
@@ -183,7 +183,7 @@ $translationNamespaces = ['common', 'software'];
             position: sticky;
             top: 0;
             background-color: var(--surface-2, #f8f9fa);
-            padding: 12px 20px;
+            padding: var(--space-3, 12px) var(--space-5, 20px);
             text-align: left;
             font-weight: 600;
             font-size: var(--font-size-sm, 12px);
@@ -205,7 +205,7 @@ $translationNamespaces = ['common', 'software'];
         }
 
         .software-table thead th .sort-icon {
-            margin-left: 4px;
+            margin-left: var(--space-1, 4px);
             font-size: var(--font-size-xs, 11px);
         }
 
@@ -224,7 +224,7 @@ $translationNamespaces = ['common', 'software'];
         }
 
         .software-table tbody td {
-            padding: 10px 20px;
+            padding: 10px var(--space-5, 20px);
             border-bottom: 1px solid var(--border-soft, #eee);
             font-size: var(--font-size-lg, 14px);
             color: var(--text, #333);
@@ -232,9 +232,9 @@ $translationNamespaces = ['common', 'software'];
 
         /* Manually added applications (#1549). */
         .sw-add-btn {
-            padding: 8px 16px;
+            padding: var(--space-2, 8px) var(--space-4, 16px);
             border: none;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             background: var(--sw-accent, #5c6bc0);
             color: #fff;
             font-size: var(--font-size-md, 13px);
@@ -249,9 +249,9 @@ $translationNamespaces = ['common', 'software'];
            edit buttons appear on these rows and nowhere else. */
         .sw-manual-tag {
             display: inline-block;
-            margin-left: 8px;
+            margin-left: var(--space-2, 8px);
             padding: 1px 7px;
-            border-radius: 10px;
+            border-radius: var(--radius-xl, 10px);
             font-size: var(--font-size-xs, 11px);
             background: var(--surface-hover, #eef0f5);
             color: var(--text-muted, #666);
@@ -263,10 +263,10 @@ $translationNamespaces = ['common', 'software'];
             background: none;
             border: none;
             cursor: pointer;
-            padding: 4px 5px;
+            padding: var(--space-1, 4px) 5px;
             color: var(--text-muted, #666);
             display: inline-flex;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
         }
         .sw-row-btn:hover { background: var(--surface-hover, #eee); color: var(--sw-accent, #5c6bc0); }
         .sw-row-btn.danger:hover { color: var(--danger-text, #c62828); }
@@ -295,7 +295,7 @@ $translationNamespaces = ['common', 'software'];
             z-index: 1000;
             align-items: flex-start;
             justify-content: center;
-            padding: 60px 20px;
+            padding: 60px var(--space-5, 20px);
         }
 
         .detail-overlay.open {
@@ -304,7 +304,7 @@ $translationNamespaces = ['common', 'software'];
 
         .detail-box {
             background: var(--surface, #fff);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             width: 100%;
             max-width: 800px;
             max-height: 80vh;
@@ -317,10 +317,10 @@ $translationNamespaces = ['common', 'software'];
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 20px 24px;
+            padding: var(--space-5, 20px) var(--space-6, 24px);
             border-bottom: 1px solid var(--border, #e0e0e0);
             background: linear-gradient(135deg, var(--sw-accent, #5c6bc0), var(--sw-accent-hover, #3f51b5));
-            border-radius: 8px 8px 0 0;
+            border-radius: var(--radius-lg, 8px) var(--radius-lg, 8px) 0 0;
             color: white;
         }
 
@@ -338,7 +338,7 @@ $translationNamespaces = ['common', 'software'];
             cursor: pointer;
             width: 32px;
             height: 32px;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -352,7 +352,7 @@ $translationNamespaces = ['common', 'software'];
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 12px 24px;
+            padding: var(--space-3, 12px) var(--space-6, 24px);
             border-bottom: 1px solid var(--border-soft, #f0f0f0);
             background: var(--surface-2, #f8f9fa);
         }
@@ -367,7 +367,7 @@ $translationNamespaces = ['common', 'software'];
             color: white;
             border: none;
             padding: 6px 14px;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-md, 13px);
             cursor: pointer;
             display: flex;
@@ -389,14 +389,14 @@ $translationNamespaces = ['common', 'software'];
             width: 100%;
             border-collapse: collapse;
             background: var(--surface, #fff);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             overflow: hidden;
             box-shadow: 0 1px 3px var(--shadow, rgba(0,0,0,0.08));
         }
 
         .machine-table thead th {
             background-color: var(--surface-2, #f0f0f0);
-            padding: 8px 15px;
+            padding: var(--space-2, 8px) 15px;
             text-align: left;
             font-size: var(--font-size-xs, 11px);
             font-weight: 600;
@@ -406,7 +406,7 @@ $translationNamespaces = ['common', 'software'];
         }
 
         .machine-table tbody td {
-            padding: 8px 15px;
+            padding: var(--space-2, 8px) 15px;
             font-size: var(--font-size-md, 13px);
             color: var(--text, #333);
             border-bottom: 1px solid var(--border-soft, #eee);
@@ -426,7 +426,7 @@ $translationNamespaces = ['common', 'software'];
         }
 
         .detail-loading {
-            padding: 20px;
+            padding: var(--space-5, 20px);
             text-align: center;
             color: var(--text-dim, #888);
             font-size: var(--font-size-md, 13px);
@@ -531,7 +531,7 @@ $translationNamespaces = ['common', 'software'];
                 <h3 id="appModalTitle"><?php echo htmlspecialchars(t('software.inventory.add_app')); ?></h3>
                 <button class="detail-close" onclick="closeAppModal()">&times;</button>
             </div>
-            <form id="appForm" onsubmit="saveApp(event)" style="padding: 20px 24px; overflow-y: auto;">
+            <form id="appForm" onsubmit="saveApp(event)" style="padding: var(--space-5, 20px) var(--space-6, 24px); overflow-y: auto;">
                 <input type="hidden" id="appId">
                 <div class="form-group">
                     <label class="form-label" for="appName"><?php echo htmlspecialchars(t('software.inventory.f_name')); ?></label>

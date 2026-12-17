@@ -489,7 +489,7 @@
                 + '<input class="skCount" type="number" min="1" max="20" value="' + (sk.question_count || 5) + '">'
                 + '<select class="skFmt">' + opts(FORMATS, sk.format, fmtLabel) + '</select>'
                 + '<span class="ct-skill-have"></span>'
-                + '<span style="display:flex;gap:4px"><button type="button" class="btn btn-sm btn-secondary skFill">' + esc(L('fill', 'Fill')) + '</button>'
+                + '<span style="display:flex;gap:var(--space-1, 4px)"><button type="button" class="btn btn-sm btn-secondary skFill">' + esc(L('fill', 'Fill')) + '</button>'
                 + '<button type="button" class="ct-x skRm" title="' + esc(L('remove', 'Remove')) + '">×</button></span>';
             $('skills').appendChild(div);
             return div;
@@ -686,8 +686,8 @@
                         + '<div class="track"><div class="fill" style="width:' + Math.max(0, Math.min(100, k.percent)) + '%"></div></div><strong>' + pct(k.percent) + '</strong></div>';
                 }).join('') + '</div>';
             }
-            h += '<div class="ct-section ct-noprint"><h2>' + esc(L('notes', 'Your notes')) + '</h2><textarea id="rNotes" rows="3" style="width:100%;box-sizing:border-box;padding:8px;font:inherit">'
-                + esc(s.notes || '') + '</textarea><div style="margin-top:8px"><button class="btn btn-secondary" id="rNotesSave">' + esc(L('save', 'Save')) + '</button></div></div>';
+            h += '<div class="ct-section ct-noprint"><h2>' + esc(L('notes', 'Your notes')) + '</h2><textarea id="rNotes" rows="3" style="width:100%;box-sizing:border-box;padding:var(--space-2, 8px);font:inherit">'
+                + esc(s.notes || '') + '</textarea><div style="margin-top:var(--space-2, 8px)"><button class="btn btn-secondary" id="rNotesSave">' + esc(L('save', 'Save')) + '</button></div></div>';
             h += '<div class="ct-section"><h2>' + esc(L('answers_given', 'Their answers')) + '</h2>' + snap.questions.map(function (q, i) {
                 var pick = resp[String(i)];
                 var max = q.max;

@@ -41,10 +41,10 @@ $translationNamespaces = ['common', 'system'];
         /* Status card */
         .status-card {
             background: var(--surface, #fff);
-            border-radius: 8px;
-            padding: 24px;
+            border-radius: var(--radius-lg, 8px);
+            padding: var(--space-6, 24px);
             box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.08));
-            margin-bottom: 24px;
+            margin-bottom: var(--space-6, 24px);
             border-left: 4px solid var(--border, #ccc);
         }
 
@@ -63,8 +63,8 @@ $translationNamespaces = ['common', 'system'];
         .status-header {
             display: flex;
             align-items: center;
-            gap: 12px;
-            margin-bottom: 12px;
+            gap: var(--space-3, 12px);
+            margin-bottom: var(--space-3, 12px);
         }
 
         .status-icon {
@@ -104,18 +104,18 @@ $translationNamespaces = ['common', 'system'];
 
         /* Action area */
         .action-area {
-            margin-top: 16px;
+            margin-top: var(--space-4, 16px);
             display: flex;
-            gap: 12px;
+            gap: var(--space-3, 12px);
             align-items: center;
         }
 
         .btn {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 10px 20px;
-            border-radius: 6px;
+            gap: var(--space-2, 8px);
+            padding: 10px var(--space-5, 20px);
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-md, 13px);
             font-weight: 600;
             border: none;
@@ -150,17 +150,17 @@ $translationNamespaces = ['common', 'system'];
         /* Info sections */
         .info-section {
             background: var(--surface, #fff);
-            border-radius: 8px;
-            padding: 24px;
+            border-radius: var(--radius-lg, 8px);
+            padding: var(--space-6, 24px);
             box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.08));
-            margin-bottom: 24px;
+            margin-bottom: var(--space-6, 24px);
         }
 
         .info-section h3 {
             font-size: var(--font-size-xl, 16px);
             font-weight: 600;
             color: var(--text, #333);
-            margin: 0 0 16px 0;
+            margin: 0 0 var(--space-4, 16px) 0;
             padding-bottom: 10px;
             border-bottom: 1px solid var(--border-soft, #eee);
         }
@@ -172,7 +172,7 @@ $translationNamespaces = ['common', 'system'];
         }
 
         .info-list li {
-            padding: 8px 0;
+            padding: var(--space-2, 8px) 0;
             font-size: var(--font-size-md, 13px);
             color: var(--text-muted, #555);
             line-height: 1.5;
@@ -197,9 +197,9 @@ $translationNamespaces = ['common', 'system'];
         .warning-box {
             background: #fff8e1;
             border: 1px solid #ffe082;
-            border-radius: 6px;
-            padding: 14px 16px;
-            margin-top: 16px;
+            border-radius: var(--radius-md, 6px);
+            padding: 14px var(--space-4, 16px);
+            margin-top: var(--space-4, 16px);
             display: flex;
             align-items: flex-start;
             gap: 10px;
@@ -224,14 +224,14 @@ $translationNamespaces = ['common', 'system'];
         .encrypted-grid {
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 12px;
+            gap: var(--space-3, 12px);
         }
 
         .encrypted-group h4 {
             font-size: var(--font-size-md, 13px);
             font-weight: 600;
             color: var(--sys-accent, #546e7a);
-            margin: 0 0 8px 0;
+            margin: 0 0 var(--space-2, 8px) 0;
         }
 
         .encrypted-group ul {
@@ -243,7 +243,7 @@ $translationNamespaces = ['common', 'system'];
         .encrypted-group ul li {
             font-size: var(--font-size-sm, 12px);
             color: var(--text-muted, #666);
-            padding: 4px 0;
+            padding: var(--space-1, 4px) 0;
             font-family: 'Consolas', 'Courier New', monospace;
         }
 
@@ -254,7 +254,7 @@ $translationNamespaces = ['common', 'system'];
             height: 6px;
             background: var(--sys-accent, #546e7a);
             border-radius: 50%;
-            margin-right: 8px;
+            margin-right: var(--space-2, 8px);
             vertical-align: middle;
         }
 

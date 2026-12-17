@@ -57,8 +57,8 @@ body.oc-page { --ppl-accent: var(--accent, #10b981); --ppl-accent-soft: var(--ac
 .oc-page span.ppl-org-name:hover { text-decoration: none; }
 @media (max-width: 760px) {
     .oc-page .ppl-layout { flex-direction: column; height: auto; min-height: 0; }
-    .oc-page .ppl-sidebar { width: auto; border-right: none; border-bottom: 1px solid var(--border, #ddd); padding: 12px 16px; }
-    .oc-page .ppl-main-list { padding: 12px 8px 24px; overflow: visible; }
+    .oc-page .ppl-sidebar { width: auto; border-right: none; border-bottom: 1px solid var(--border, #ddd); padding: var(--space-3, 12px) var(--space-4, 16px); }
+    .oc-page .ppl-main-list { padding: var(--space-3, 12px) var(--space-2, 8px) var(--space-6, 24px); overflow: visible; }
     .oc-page .ppl-org-side-foot, .oc-page .ppl-intro { display: none; }
     .oc-page .ppl-sidebar input { font-size: var(--font-size-xl, 16px); }   /* 16px or more: iOS zooms into a smaller field */
 }

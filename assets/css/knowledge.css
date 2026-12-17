@@ -17,7 +17,7 @@
     width: var(--kb-sidebar-width, 280px);
     background: var(--surface, white);
     border-right: 1px solid var(--border, #ddd);
-    padding: 20px;
+    padding: var(--space-5, 20px);
     overflow-y: auto;
 }
 
@@ -78,7 +78,7 @@
 .knowledge-container.sidebar-hover:has(> .knowledge-sidebar:is(:hover, :focus-within), > .kb-sidebar-resizer:is(:hover, :focus-visible)) .knowledge-sidebar,
 .knowledge-container.sidebar-hover.kb-sidebar-resizing .knowledge-sidebar {
     width: var(--kb-sidebar-width, 280px);
-    padding: 20px;
+    padding: var(--space-5, 20px);
     overflow-y: auto;
 }
 /* Fade out the sidebar's children so their left edges don't peek through the
@@ -114,23 +114,23 @@
 .knowledge-container.kb-sidebar-resizing .knowledge-sidebar { transition: none; }
 
 .sidebar-section {
-    margin-bottom: 24px;
+    margin-bottom: var(--space-6, 24px);
 }
 
 .sidebar-section h3 {
     font-size: var(--font-size-lg, 14px);
     font-weight: 600;
     color: var(--text, #333);
-    margin-bottom: 12px;
+    margin-bottom: var(--space-3, 12px);
     text-transform: uppercase;
     letter-spacing: 0.5px;
 }
 
 .search-box input {
     width: 100%;
-    padding: 10px 12px;
+    padding: 10px var(--space-3, 12px);
     border: 1px solid var(--border, #ddd);
-    border-radius: 4px;
+    border-radius: var(--radius-sm, 4px);
     font-size: var(--font-size-lg, 14px);
 }
 
@@ -142,13 +142,13 @@
 .tag-filter-list {
     display: flex;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--space-2, 8px);
 }
 
 .tag-filter {
     display: inline-flex;
     align-items: center;
-    padding: 6px 12px;
+    padding: 6px var(--space-3, 12px);
     background: var(--surface-hover, #f0f0f0);
     border: 1px solid var(--border, #ddd);
     border-radius: 20px;
@@ -178,7 +178,7 @@
 .kb-tags-tidy {
     display: block;
     flex-basis: 100%;
-    margin-top: 4px;
+    margin-top: var(--space-1, 4px);
     padding: 2px 0;
     background: none;
     border: none;
@@ -199,7 +199,7 @@
     flex: 1;
     min-width: 0;
     overflow-y: auto;
-    padding: 20px 30px;
+    padding: var(--space-5, 20px) 30px;
 }
 
 /* Article list */
@@ -213,7 +213,7 @@
        which it does with its own margin-left: auto. */
     align-items: baseline;
     gap: 10px;
-    margin-bottom: 20px;
+    margin-bottom: var(--space-5, 20px);
 }
 
 .article-list-header h2 {
@@ -233,13 +233,13 @@
 .article-list {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--space-4, 16px);
 }
 
 .article-card {
     background: var(--surface, white);
-    border-radius: 8px;
-    padding: 20px;
+    border-radius: var(--radius-lg, 8px);
+    padding: var(--space-5, 20px);
     box-shadow: 0 2px 4px var(--shadow, rgba(0,0,0,0.08));
     cursor: pointer;
     transition: all 0.2s;
@@ -254,7 +254,7 @@
     position: absolute;
     top: 14px;
     right: 14px;
-    padding: 4px;
+    padding: var(--space-1, 4px);
     cursor: pointer;
     z-index: 1;
 }
@@ -288,9 +288,9 @@
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
-    padding: 12px 16px;
-    margin-bottom: 16px;
-    border-radius: 8px;
+    padding: var(--space-3, 12px) var(--space-4, 16px);
+    margin-bottom: var(--space-4, 16px);
+    border-radius: var(--radius-lg, 8px);
     background: var(--accent-soft, #eff6ff);
     border: 1px solid var(--border, #e0e0e0);
 }
@@ -299,7 +299,7 @@
 .kb-bulk-bar select {
     padding: 6px 10px;
     border: 1px solid var(--border, #e0e0e0);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     background: var(--surface, #fff);
     color: var(--text, #333);
     font-family: inherit;
@@ -315,14 +315,14 @@
     font-size: var(--font-size-2xl, 18px);
     font-weight: 600;
     color: var(--text, #333);
-    margin-bottom: 8px;
+    margin-bottom: var(--space-2, 8px);
 }
 
 .article-card-preview {
     color: var(--text-muted, #666);
     font-size: var(--font-size-lg, 14px);
     line-height: 1.5;
-    margin-bottom: 12px;
+    margin-bottom: var(--space-3, 12px);
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
@@ -355,7 +355,7 @@
 
 .article-card-info {
     display: flex;
-    gap: 16px;
+    gap: var(--space-4, 16px);
 }
 
 /* Article detail view */
@@ -363,12 +363,12 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    margin-bottom: 20px;
+    margin-bottom: var(--space-5, 20px);
 }
 
 .article-actions {
     display: flex;
-    gap: 8px;
+    gap: var(--space-2, 8px);
 }
 
 /* The action buttons carry both an icon and a word. On a desktop the word is
@@ -379,35 +379,35 @@
 
 .article-content {
     background: var(--surface, white);
-    border-radius: 8px;
+    border-radius: var(--radius-lg, 8px);
     padding: 30px;
     box-shadow: 0 2px 4px var(--shadow, rgba(0,0,0,0.08));
 }
 
 .article-content-header {
     border-bottom: 1px solid var(--border, #e0e0e0);
-    padding-bottom: 20px;
-    margin-bottom: 20px;
+    padding-bottom: var(--space-5, 20px);
+    margin-bottom: var(--space-5, 20px);
 }
 
 .article-content-title {
     font-size: 28px;
     font-weight: 600;
     color: var(--text, #333);
-    margin-bottom: 12px;
+    margin-bottom: var(--space-3, 12px);
 }
 
 .article-content-meta {
     display: flex;
-    gap: 24px;
+    gap: var(--space-6, 24px);
     font-size: var(--font-size-lg, 14px);
     color: var(--text-muted, #666);
 }
 
 .article-content-tags {
-    margin-top: 12px;
+    margin-top: var(--space-3, 12px);
     display: flex;
-    gap: 8px;
+    gap: var(--space-2, 8px);
     flex-wrap: wrap;
 }
 
@@ -437,7 +437,7 @@
 .kb-state-badge {
     display: inline-block;
     padding: 1px 6px;
-    border-radius: 4px;
+    border-radius: var(--radius-sm, 4px);
     font-size: var(--font-size-xs, 11px);
     font-weight: 600;
     vertical-align: middle;
@@ -449,16 +449,16 @@
 .kb-card-folder { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* GH #478: the meta line gained owner, review and audience - let it wrap. */
-.article-content-meta { flex-wrap: wrap; row-gap: 4px; }
+.article-content-meta { flex-wrap: wrap; row-gap: var(--space-1, 4px); }
 .kb-meta-review.is-overdue {
     padding: 0 6px;
-    border-radius: 4px;
+    border-radius: var(--radius-sm, 4px);
     background: var(--danger-bg);
     color: var(--danger-text);
 }
 .kb-meta-review.is-soon {
     padding: 0 6px;
-    border-radius: 4px;
+    border-radius: var(--radius-sm, 4px);
     background: var(--warning-bg);
     color: var(--warning-text);
 }
@@ -468,10 +468,10 @@
 .kb-toc-host { container-type: inline-size; container-name: kbtoc; }
 .kb-toc-side { display: none; }
 .kb-toc-top {
-    margin-bottom: 16px;
-    padding: 8px 12px;
+    margin-bottom: var(--space-4, 16px);
+    padding: var(--space-2, 8px) var(--space-3, 12px);
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     background: var(--surface);
 }
 .kb-toc-top > summary {
@@ -506,7 +506,7 @@
     .has-toc > .kb-article-grid {
         display: grid;
         grid-template-columns: minmax(0, 1fr) 220px;
-        gap: 32px;
+        gap: var(--space-8, 32px);
         align-items: start;
     }
     .has-toc .kb-toc-side {
@@ -523,18 +523,18 @@
 .article-content-body h1,
 .article-content-body h2,
 .article-content-body h3 {
-    margin-top: 24px;
-    margin-bottom: 12px;
+    margin-top: var(--space-6, 24px);
+    margin-bottom: var(--space-3, 12px);
 }
 
 .article-content-body p {
-    margin-bottom: 16px;
+    margin-bottom: var(--space-4, 16px);
 }
 
 .article-content-body ul,
 .article-content-body ol {
-    margin-bottom: 16px;
-    padding-left: 24px;
+    margin-bottom: var(--space-4, 16px);
+    padding-left: var(--space-6, 24px);
 }
 
 .article-content-body code {
@@ -546,19 +546,19 @@
 
 .article-content-body pre {
     background: var(--surface-2, #f5f5f5);
-    padding: 16px;
-    border-radius: 4px;
+    padding: var(--space-4, 16px);
+    border-radius: var(--radius-sm, 4px);
     overflow-x: auto;
-    margin-bottom: 16px;
+    margin-bottom: var(--space-4, 16px);
 }
 
 /* Editor view */
 .editor-header {
-    margin-bottom: 20px;
+    margin-bottom: var(--space-5, 20px);
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--space-3, 12px);
 }
 
 .editor-header h2 {
@@ -572,7 +572,7 @@
 .editor-popout-toggle {
     border: 1px solid var(--border, #ddd);
     background: var(--surface, white);
-    border-radius: 4px;
+    border-radius: var(--radius-sm, 4px);
     width: 32px;
     height: 32px;
     padding: 0;
@@ -613,7 +613,7 @@
     display: flex;
     flex-direction: row-reverse;
     align-items: stretch;
-    gap: 24px;
+    gap: var(--space-6, 24px);
 }
 /* Explains what the chosen "who can see this" actually means, under the select.
    Themed via tokens so it doesn't glow white in dark mode. */
@@ -639,7 +639,7 @@
 .knowledge-container.editor-popout .kb-editor-side {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--space-4, 16px);
     flex-shrink: 0;
     width: 340px;
     min-height: 0;
@@ -649,8 +649,8 @@
     flex-shrink: 0;
     background: var(--surface-2, #fafafa);
     border: 1px solid var(--border, #e0e0e0);
-    border-radius: 6px;
-    padding: 16px;
+    border-radius: var(--radius-md, 6px);
+    padding: var(--space-4, 16px);
 }
 /* Its three link fields wrap in a 340px column instead of overflowing it. */
 .knowledge-container.editor-popout .editor-documents { flex-shrink: 0; }
@@ -670,8 +670,8 @@
 }
 .knowledge-container.editor-popout .kb-editor-side {
     width: 360px;
-    gap: 24px;
-    padding-left: 20px;
+    gap: var(--space-6, 24px);
+    padding-left: var(--space-5, 20px);
     border-left: 1px solid var(--border, #e0e0e0);
 }
 .knowledge-container.editor-popout .editor-properties {
@@ -688,18 +688,18 @@
     box-shadow: none;
     margin-bottom: 0;
 }
-.knowledge-container.editor-popout .editor-documents .dl-head { padding: 0 0 8px; border-bottom: none; }
+.knowledge-container.editor-popout .editor-documents .dl-head { padding: 0 0 var(--space-2, 8px); border-bottom: none; }
 .knowledge-container.editor-popout .editor-documents .dl-body { padding: 0; }
 .knowledge-container.editor-popout .editor-documents .pl-head { padding: 0; }
-.knowledge-container.editor-popout .editor-documents .pl-body { padding: 8px 0 0; }
+.knowledge-container.editor-popout .editor-documents .pl-body { padding: var(--space-2, 8px) 0 0; }
 /* Inside the property panel, stack the two-column rows vertically so
    each field gets the full panel width. */
 .knowledge-container.editor-popout .editor-properties .form-row {
     flex-direction: column !important;
-    gap: 16px !important;
+    gap: var(--space-4, 16px) !important;
 }
 .knowledge-container.editor-popout .editor-properties .form-row + .form-row {
-    margin-top: 16px;
+    margin-top: var(--space-4, 16px);
 }
 
 /* In the narrow right-hand panel, the chips-next-to-label layout that
@@ -726,7 +726,7 @@
 .knowledge-container.editor-popout .editor-properties .tag-form-group > .selected-tags {
     order: 3;
     justify-content: flex-start;
-    margin-top: 8px;
+    margin-top: var(--space-2, 8px);
 }
 .knowledge-container.editor-popout .editor-content {
     flex: 1;
@@ -756,7 +756,7 @@
 
 .editor-form {
     background: var(--surface, white);
-    border-radius: 8px;
+    border-radius: var(--radius-lg, 8px);
     padding: 30px;
     box-shadow: 0 2px 4px var(--shadow, rgba(0,0,0,0.08));
 }
@@ -775,18 +775,18 @@
     min-height: 0;
     /* Restore the padding that .knowledge-main used to provide; we strip
        that off below so the action row can span the pane edge-to-edge. */
-    padding: 20px 30px;
+    padding: var(--space-5, 20px) 30px;
     margin: -20px -30px 0;
 }
 
 .editor-actions {
     flex-shrink: 0;
     display: flex;
-    gap: 12px;
+    gap: var(--space-3, 12px);
     justify-content: flex-end;
     /* Symmetric padding around the buttons: equal top / bottom, and
        a tighter right inset so the buttons sit closer to the panel edge. */
-    padding: 14px 16px;
+    padding: 14px var(--space-4, 16px);
     background: var(--surface, white);
     border-top: 1px solid var(--border, #e0e0e0);
     box-shadow: 0 -2px 6px var(--shadow, rgba(0, 0, 0, 0.04));
@@ -805,7 +805,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 12px;
+    gap: var(--space-3, 12px);
     margin-bottom: 6px;
 }
 .tag-label-row .form-label {
@@ -829,7 +829,7 @@
     padding: 2px 10px;
     background: var(--accent, #0078d4);
     color: var(--on-accent, white);
-    border-radius: 10px;
+    border-radius: var(--radius-xl, 10px);
     font-size: var(--font-size-sm, 12px);
     line-height: 1.4;
 }
@@ -847,9 +847,9 @@
 
 .tag-input {
     width: 100%;
-    padding: 10px 12px;
+    padding: 10px var(--space-3, 12px);
     border: 1px solid var(--border, #ddd);
-    border-radius: 4px;
+    border-radius: var(--radius-sm, 4px);
     outline: none;
     font-size: var(--font-size-lg, 14px);
 }
@@ -862,7 +862,7 @@
     background: var(--surface, white);
     border: 1px solid var(--border, #ddd);
     border-top: none;
-    border-radius: 0 0 4px 4px;
+    border-radius: 0 0 var(--radius-sm, 4px) var(--radius-sm, 4px);
     max-height: 200px;
     overflow-y: auto;
     z-index: 100;
@@ -874,7 +874,7 @@
 }
 
 .tag-suggestion {
-    padding: 10px 12px;
+    padding: 10px var(--space-3, 12px);
     cursor: pointer;
     font-size: var(--font-size-lg, 14px);
 }
@@ -891,18 +891,18 @@
 /* Empty state */
 .empty-state {
     text-align: center;
-    padding: 60px 20px;
+    padding: 60px var(--space-5, 20px);
     color: var(--text-dim, #888);
 }
 
 .empty-state-icon {
     font-size: 48px;
-    margin-bottom: 16px;
+    margin-bottom: var(--space-4, 16px);
 }
 
 .empty-state-text {
     font-size: var(--font-size-xl, 16px);
-    margin-bottom: 20px;
+    margin-bottom: var(--space-5, 20px);
 }
 
 /* Button variants */
@@ -931,8 +931,8 @@
 
 /* Code sample blocks (TinyMCE codesample plugin) */
 .article-content-body pre[class*="language-"] {
-    margin: 16px 0;
-    border-radius: 6px;
+    margin: var(--space-4, 16px) 0;
+    border-radius: var(--radius-md, 6px);
     font-size: var(--font-size-md, 13px);
 }
 
@@ -950,7 +950,7 @@ div.code-toolbar > .toolbar > .toolbar-item > button,
 div.code-toolbar > .toolbar > .toolbar-item > span {
     background: #444;
     color: #fff;
-    padding: 4px 8px;
+    padding: var(--space-1, 4px) var(--space-2, 8px);
     border-radius: 3px;
     font-size: var(--font-size-sm, 12px);
 }
@@ -989,8 +989,8 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
     top: 0;
     background: var(--surface, white);
     z-index: 10;
-    padding: 20px 0;
-    margin: -20px 0 20px 0;
+    padding: var(--space-5, 20px) 0;
+    margin: -20px 0 var(--space-5, 20px) 0;
     border-bottom: 1px solid var(--border, #e0e0e0);
 }
 /* TRAP: sticky pins to the scroll container's CONTENT box, below its padding-top -
@@ -1013,8 +1013,8 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
     background: var(--kb-accent, #8764b8);
     color: var(--kb-on-accent, white);
     border: none;
-    padding: 8px 16px;
-    border-radius: 4px;
+    padding: var(--space-2, 8px) var(--space-4, 16px);
+    border-radius: var(--radius-sm, 4px);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -1036,9 +1036,9 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
     position: absolute;
     top: 100%;
     right: 0;
-    margin-top: 4px;
+    margin-top: var(--space-1, 4px);
     background: var(--surface, white);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     box-shadow: 0 4px 20px var(--shadow, rgba(0, 0, 0, 0.15));
     min-width: 180px;
     z-index: 100;
@@ -1054,7 +1054,7 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
     display: flex;
     align-items: center;
     gap: 10px;
-    padding: 12px 16px;
+    padding: var(--space-3, 12px) var(--space-4, 16px);
     color: var(--text, #333);
     text-decoration: none;
     font-size: var(--font-size-lg, 14px);
@@ -1072,7 +1072,7 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
 
 /* GH #479: the "⋯" menu above an article. Archive sits last, apart and in the danger colour. */
 #kbMoreBtn .kb-act-label { font-weight: 700; letter-spacing: 1px; }
-.kb-more-sep { height: 1px; margin: 4px 0; background: var(--border, #e0e0e0); }
+.kb-more-sep { height: 1px; margin: var(--space-1, 4px) 0; background: var(--border, #e0e0e0); }
 .share-dropdown-menu a.kb-more-danger { color: var(--danger-text, #c62828); }
 .share-dropdown-menu a:focus-visible { outline: 2px solid var(--kb-accent, #8764b8); outline-offset: -2px; }
 
@@ -1084,8 +1084,8 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
     transform: translateX(-50%) translateY(100px);
     background: #333;
     color: white;
-    padding: 12px 24px;
-    border-radius: 6px;
+    padding: var(--space-3, 12px) var(--space-6, 24px);
+    border-radius: var(--radius-md, 6px);
     font-size: var(--font-size-lg, 14px);
     z-index: 1000;
     opacity: 0;
@@ -1102,7 +1102,7 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
     font-size: var(--font-size-2xl, 18px);
     font-weight: 600;
     color: var(--text, #333);
-    margin-bottom: 20px;
+    margin-bottom: var(--space-5, 20px);
 }
 
 #shareEmailModal .modal-header h3 {
@@ -1111,9 +1111,9 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
 
 #shareEmailModal .form-textarea {
     width: 100%;
-    padding: 10px 12px;
+    padding: 10px var(--space-3, 12px);
     border: 1px solid var(--border, #ddd);
-    border-radius: 4px;
+    border-radius: var(--radius-sm, 4px);
     font-size: var(--font-size-lg, 14px);
     font-family: inherit;
     resize: vertical;
@@ -1128,8 +1128,8 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
     display: flex;
     justify-content: flex-end;
     gap: 10px;
-    margin-top: 20px;
-    padding-top: 20px;
+    margin-top: var(--space-5, 20px);
+    padding-top: var(--space-5, 20px);
     border-top: 1px solid var(--border, #e0e0e0);
 }
 
@@ -1171,7 +1171,7 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 16px 20px;
+    padding: var(--space-4, 16px) var(--space-5, 20px);
     background: linear-gradient(135deg, var(--kb-accent, #8764b8), var(--kb-accent-hover, #6b4fa2));
     color: var(--kb-on-accent, white);
 }
@@ -1190,7 +1190,7 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
     color: var(--kb-on-accent, white);
     font-size: var(--font-size-4xl, 24px);
     cursor: pointer;
-    padding: 0 4px;
+    padding: 0 var(--space-1, 4px);
     opacity: 0.8;
 }
 
@@ -1201,15 +1201,15 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
 .ai-chat-messages {
     flex: 1;
     overflow-y: auto;
-    padding: 20px;
+    padding: var(--space-5, 20px);
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    gap: var(--space-4, 16px);
 }
 
 .ai-chat-welcome {
     text-align: center;
-    padding: 40px 20px;
+    padding: 40px var(--space-5, 20px);
     color: var(--text-muted, #666);
     font-size: var(--font-size-lg, 14px);
     line-height: 1.6;
@@ -1218,7 +1218,7 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
 .ai-chat-message {
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: var(--space-1, 4px);
 }
 
 .ai-chat-message.user {
@@ -1231,7 +1231,7 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
 
 .ai-chat-bubble {
     max-width: 85%;
-    padding: 12px 16px;
+    padding: var(--space-3, 12px) var(--space-4, 16px);
     border-radius: 12px;
     font-size: var(--font-size-lg, 14px);
     line-height: 1.6;
@@ -1241,35 +1241,35 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
 .ai-chat-message.user .ai-chat-bubble {
     background: var(--kb-accent, #8764b8);
     color: var(--kb-on-accent, white);
-    border-bottom-right-radius: 4px;
+    border-bottom-right-radius: var(--radius-sm, 4px);
 }
 
 .ai-chat-message.assistant .ai-chat-bubble {
     background: var(--surface-hover, #f0f0f0);
     color: var(--text, #333);
-    border-bottom-left-radius: 4px;
+    border-bottom-left-radius: var(--radius-sm, 4px);
 }
 
-.ai-chat-bubble p { margin: 0 0 8px 0; }
+.ai-chat-bubble p { margin: 0 0 var(--space-2, 8px) 0; }
 .ai-chat-bubble p:last-child { margin-bottom: 0; }
-.ai-chat-bubble ul, .ai-chat-bubble ol { margin: 4px 0; padding-left: 20px; }
-.ai-chat-bubble code { background: rgba(0,0,0,0.08); padding: 1px 4px; border-radius: 3px; font-size: var(--font-size-md, 13px); }
+.ai-chat-bubble ul, .ai-chat-bubble ol { margin: var(--space-1, 4px) 0; padding-left: var(--space-5, 20px); }
+.ai-chat-bubble code { background: rgba(0,0,0,0.08); padding: 1px var(--space-1, 4px); border-radius: 3px; font-size: var(--font-size-md, 13px); }
 .ai-chat-bubble strong { font-weight: 600; }
 
 .ai-chat-meta {
     font-size: var(--font-size-xs, 11px);
     color: var(--text-faint, #999);
-    padding: 0 4px;
+    padding: 0 var(--space-1, 4px);
 }
 
 .ai-chat-thinking {
     display: flex;
     align-items: center;
-    gap: 8px;
-    padding: 12px 16px;
+    gap: var(--space-2, 8px);
+    padding: var(--space-3, 12px) var(--space-4, 16px);
     background: var(--surface-hover, #f0f0f0);
     border-radius: 12px;
-    border-bottom-left-radius: 4px;
+    border-bottom-left-radius: var(--radius-sm, 4px);
     max-width: 85%;
     font-size: var(--font-size-lg, 14px);
     color: var(--text-dim, #888);
@@ -1277,7 +1277,7 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
 
 .ai-chat-thinking .dots {
     display: flex;
-    gap: 4px;
+    gap: var(--space-1, 4px);
 }
 
 .ai-chat-thinking .dots span {
@@ -1300,14 +1300,14 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
     padding: 10px 14px;
     background: var(--danger-bg, #fce4ec);
     color: var(--danger-text, #c62828);
-    border-radius: 8px;
+    border-radius: var(--radius-lg, 8px);
     font-size: var(--font-size-md, 13px);
 }
 
 .ai-chat-input-area {
     display: flex;
-    gap: 8px;
-    padding: 16px 20px;
+    gap: var(--space-2, 8px);
+    padding: var(--space-4, 16px) var(--space-5, 20px);
     border-top: 1px solid var(--border, #e0e0e0);
     background: var(--surface-2, #fafafa);
 }
@@ -1315,8 +1315,8 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
 .ai-chat-input-area textarea {
     flex: 1;
     border: 1px solid var(--border, #ddd);
-    border-radius: 8px;
-    padding: 10px 12px;
+    border-radius: var(--radius-lg, 8px);
+    padding: 10px var(--space-3, 12px);
     font-size: var(--font-size-lg, 14px);
     font-family: inherit;
     resize: none;
@@ -1333,7 +1333,7 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
     border: none;
     background: var(--kb-accent, #8764b8);
     color: var(--kb-on-accent, white);
-    border-radius: 8px;
+    border-radius: var(--radius-lg, 8px);
     cursor: pointer;
     display: flex;
     align-items: center;
@@ -1382,13 +1382,13 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
 
 /* Recycle Bin Notice */
 .recycle-bin-notice {
-    padding: 10px 16px;
+    padding: 10px var(--space-4, 16px);
     background: var(--warning-bg, #fff3cd);
     border: 1px solid var(--warning-border, #ffc107);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     font-size: var(--font-size-md, 13px);
     color: var(--warning-text, #856404);
-    margin-bottom: 16px;
+    margin-bottom: var(--space-4, 16px);
 }
 
 /* Recycle Bin Cards */
@@ -1417,7 +1417,7 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
 
 .recycle-bin-actions {
     display: flex;
-    gap: 8px;
+    gap: var(--space-2, 8px);
     margin-top: 5px;
 }
 
@@ -1428,7 +1428,7 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
 
 /* AI Chat Archive Toggle */
 .ai-chat-options {
-    padding: 10px 20px;
+    padding: 10px var(--space-5, 20px);
     border-top: 1px solid var(--border, #e0e0e0);
     background: var(--surface-2, #fafafa);
     font-size: var(--font-size-md, 13px);
@@ -1496,8 +1496,8 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
     transform: translateX(-50%) translateY(100px);
     background: #333;
     color: white;
-    padding: 12px 24px;
-    border-radius: 6px;
+    padding: var(--space-3, 12px) var(--space-6, 24px);
+    border-radius: var(--radius-md, 6px);
     font-size: var(--font-size-lg, 14px);
     z-index: 10000;
     opacity: 0;
@@ -1518,8 +1518,8 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
 .kb-audience-public {
     display: flex;
     align-items: center;
-    gap: 8px;
-    margin-top: 8px;
+    gap: var(--space-2, 8px);
+    margin-top: var(--space-2, 8px);
     font-size: var(--font-size-md, 13px);
     color: var(--text);
     cursor: pointer;
@@ -1545,8 +1545,8 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
     align-items: center;
     justify-content: space-between;
     gap: 6px;
-    padding: 5px 8px;
-    border-radius: 4px;
+    padding: 5px var(--space-2, 8px);
+    border-radius: var(--radius-sm, 4px);
     font-size: var(--font-size-md, 13px);
     color: var(--text);
     cursor: pointer;
@@ -1578,7 +1578,7 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
     font-size: var(--font-size-xl, 16px);
     line-height: 1;
     cursor: pointer;
-    padding: 0 4px;
+    padding: 0 var(--space-1, 4px);
 }
 .kb-folder-add:hover { color: var(--text); }
 
@@ -1588,7 +1588,7 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
 .kb-perm-row {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2, 8px);
     margin-bottom: 10px;
     font-size: var(--font-size-md, 13px);
     color: var(--text);
@@ -1598,7 +1598,7 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
 
 .kb-perm-list {
     border: 1px solid var(--border);
-    border-radius: 4px;
+    border-radius: var(--radius-sm, 4px);
     max-height: 220px;
     overflow-y: auto;
     margin-bottom: 10px;
@@ -1606,7 +1606,7 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
 .kb-perm-entry {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2, 8px);
     padding: 7px 10px;
     border-bottom: 1px solid var(--border);
     font-size: var(--font-size-md, 13px);
@@ -1618,7 +1618,7 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
 .kb-perm-results {
     border: 1px solid var(--border);
     border-top: none;
-    border-radius: 0 0 4px 4px;
+    border-radius: 0 0 var(--radius-sm, 4px) var(--radius-sm, 4px);
     max-height: 180px;
     overflow-y: auto;
 }
@@ -1626,7 +1626,7 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
 .kb-perm-result {
     display: flex;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--space-2, 8px);
     padding: 7px 10px;
     font-size: var(--font-size-md, 13px);
     cursor: pointer;
@@ -1683,10 +1683,10 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
     position: fixed;
     z-index: 2000;
     min-width: 170px;
-    padding: 4px 0;
+    padding: var(--space-1, 4px) 0;
     background: var(--surface);
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
     font-size: var(--font-size-md, 13px);
 }
@@ -1711,8 +1711,8 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
    sees it. A word, not an icon - it changes who can read the article. */
 .kb-draft-badge {
     display: inline-block;
-    padding: 1px 8px;
-    border-radius: 10px;
+    padding: 1px var(--space-2, 8px);
+    border-radius: var(--radius-xl, 10px);
     font-size: var(--font-size-xs, 11px);
     font-weight: 600;
     vertical-align: middle;
@@ -1740,9 +1740,9 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
     align-items: center;
     gap: 6px;
     margin-bottom: 14px;
-    padding: 8px 12px;
+    padding: var(--space-2, 8px) var(--space-3, 12px);
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
     background: var(--surface);
     font-size: var(--font-size-md, 13px);
     color: var(--text-muted);
@@ -1755,12 +1755,12 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
     flex: 0 0 auto;
     background: none;
     border: 1px solid var(--border);
-    border-radius: 4px;
+    border-radius: var(--radius-sm, 4px);
     color: var(--text);
     font-size: var(--font-size-md, 13px);
     line-height: 1;
-    padding: 4px 8px;
-    margin-right: 4px;
+    padding: var(--space-1, 4px) var(--space-2, 8px);
+    margin-right: var(--space-1, 4px);
     cursor: pointer;
 }
 .kb-crumb-up:hover { background: var(--surface-hover); }
@@ -1791,8 +1791,8 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
 .kb-layout-btn {
     background: none;
     border: 1px solid transparent;
-    border-radius: 4px;
-    padding: 4px 8px;
+    border-radius: var(--radius-sm, 4px);
+    padding: var(--space-1, 4px) var(--space-2, 8px);
     font-size: var(--font-size-lg, 14px);
     line-height: 1;
     color: var(--text-muted);
@@ -1810,7 +1810,7 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
 .article-list.kb-layout-cards {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 16px;
+    gap: var(--space-4, 16px);
     /* ⚠️ NOT align-items: start. Stretch is the grid default and it is what makes
        every card in a row the same height AUTOMATICALLY, whatever is in them —
        which matters now that up to five tags can wrap. `start` sized each card
@@ -1829,9 +1829,9 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
 .kb-tree-article {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--space-2, 8px);
     padding: 6px 10px;
-    border-radius: 4px;
+    border-radius: var(--radius-sm, 4px);
     font-size: var(--font-size-md, 13px);
     color: var(--text);
     cursor: pointer;
@@ -1930,7 +1930,7 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
     flex-direction: column-reverse;
     align-items: stretch;
     justify-content: flex-start;
-    gap: 8px;
+    gap: var(--space-2, 8px);
 }
 
 /* Author and date on ONE line, and it stays one line: nowrap is the whole
@@ -1965,7 +1965,7 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
 .kb-layout-cards .article-card-tags {
     display: flex;
     flex-wrap: wrap;
-    gap: 4px;
+    gap: var(--space-1, 4px);
     width: 100%;
 }
 
@@ -1990,7 +1990,7 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
        columns below it shift by one and the table stops lining up. */
     grid-template-columns: 22px minmax(0, 3fr) minmax(0, 1.2fr) 110px minmax(0, 1.5fr);
     align-items: center;
-    gap: 12px;
+    gap: var(--space-3, 12px);
     padding: 0 10px;
     /* ⚠️ A FIXED HEIGHT, not padding. Rows were 34, 38 and 53px depending on
        whether the row had tags and how tall the pills were — and a table whose
@@ -2040,7 +2040,7 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
     display: flex;
     flex-wrap: nowrap;
     align-items: center;
-    gap: 4px;
+    gap: var(--space-1, 4px);
     overflow: hidden;
     min-width: 0;
 }
@@ -2143,8 +2143,8 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
    list were butting up against each other, so the whole thing read as one
    undifferentiated block rather than "here is where these come from" / "here is
    the list" / "here is how to change it". */
-#kbPermInherited .field-hint { margin: 0 0 4px; line-height: 1.5; }
-#kbPermInherited .kb-perm-list { margin-top: 12px; margin-bottom: 12px; }
+#kbPermInherited .field-hint { margin: 0 0 var(--space-1, 4px); line-height: 1.5; }
+#kbPermInherited .kb-perm-list { margin-top: var(--space-3, 12px); margin-bottom: var(--space-3, 12px); }
 #kbPermInherited .no-results { padding: 18px 14px; }
 
 /* ---------------------------------------------------------------------------
@@ -2172,10 +2172,10 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
     min-height: 0;
     overflow-y: auto;
     border: 1px solid var(--border);
-    border-radius: 6px;
+    border-radius: var(--radius-md, 6px);
 }
 .kb-audit-entry {
-    padding: 10px 12px;
+    padding: 10px var(--space-3, 12px);
     border-bottom: 1px solid var(--border);
     font-size: var(--font-size-md, 13px);
 }
@@ -2183,13 +2183,13 @@ div.code-toolbar > .toolbar > .toolbar-item > span {
 .kb-audit-line {
     display: flex;
     justify-content: space-between;
-    gap: 12px;
+    gap: var(--space-3, 12px);
     align-items: baseline;
 }
 .kb-audit-action { font-weight: 600; color: var(--text); }
 .kb-audit-when   { color: var(--text-muted); font-size: var(--font-size-sm, 12px); white-space: nowrap; }
 .kb-audit-who    { color: var(--text-muted); margin-top: 2px; }
-.kb-audit-detail { color: var(--text-muted); margin-top: 4px; font-size: var(--font-size-sm, 12px); }
+.kb-audit-detail { color: var(--text-muted); margin-top: var(--space-1, 4px); font-size: var(--font-size-sm, 12px); }
 
 /* ⚠️ The row somebody opened this window to find. An override that reads like
    every other line is one nobody spots in a list of forty. */
@@ -2214,20 +2214,20 @@ body.kb-editor-fullscreen .tox.tox-tinymce-aux { z-index: 100001; }
 .kb-versions-content { max-width: 1100px; width: 94vw; height: 84vh; display: flex; flex-direction: column; }
 .kb-versions-content .modal-body { flex: 1 1 auto; min-height: 0; display: flex; }
 .kb-versions-layout { display: flex; gap: 14px; flex: 1 1 auto; min-height: 0; width: 100%; }
-.kb-versions-list { flex: 0 0 230px; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; }
-.kb-versions-item { display: block; width: 100%; text-align: left; padding: 9px 12px; background: none; border: none;
+.kb-versions-list { flex: 0 0 230px; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-md, 6px); }
+.kb-versions-item { display: block; width: 100%; text-align: left; padding: 9px var(--space-3, 12px); background: none; border: none;
     border-bottom: 1px solid var(--border); cursor: pointer; color: var(--text); font-size: var(--font-size-md, 13px); }
 .kb-versions-item:hover { background: var(--surface-2); }
 .kb-versions-item.active { background: var(--surface-2); box-shadow: inset 3px 0 0 var(--accent); }
 .kb-versions-no { display: block; font-weight: 600; }
 .kb-versions-meta { display: block; color: var(--text-muted); font-size: var(--font-size-sm, 12px); margin-top: 2px; }
-.kb-versions-empty { padding: 12px; color: var(--text-muted); font-size: var(--font-size-md, 13px); }
+.kb-versions-empty { padding: var(--space-3, 12px); color: var(--text-muted); font-size: var(--font-size-md, 13px); }
 .kb-versions-pane { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
-.kb-versions-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.kb-versions-bar { display: flex; align-items: center; gap: var(--space-2, 8px); flex-wrap: wrap; }
 .kb-versions-bar label { font-size: var(--font-size-md, 13px); color: var(--text-muted); }
 .kb-versions-bar #kbVersionsRestore { margin-left: auto; }
-.kb-versions-view { flex: 1 1 auto; min-height: 0; overflow-y: auto; border: 1px solid var(--border); border-radius: 6px; padding: 14px 18px; }
-.kb-versions-heading { margin: 0 0 12px; font-size: var(--font-size-4xl, 24px); }
+.kb-versions-view { flex: 1 1 auto; min-height: 0; overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-md, 6px); padding: 14px 18px; }
+.kb-versions-heading { margin: 0 0 var(--space-3, 12px); font-size: var(--font-size-4xl, 24px); }
 .kb-versions-legend { margin: 0 0 10px; color: var(--text-muted); font-size: var(--font-size-sm, 12px); }
 .kb-diff { white-space: pre-wrap; line-height: 1.6; font-size: var(--font-size-md, 13px); }
 .kb-diff-add { background: var(--success-bg); color: var(--success-text); text-decoration: none; border-radius: 2px; }
@@ -2238,59 +2238,59 @@ body.kb-editor-fullscreen .tox.tox-tinymce-aux { z-index: 100001; }
 }
 
 /* GH #477: search and tag results - one ranked list in every layout. */
-.kb-layout-results { display: flex; flex-direction: column; gap: 8px; }
-.kb-filter-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 4px; }
-.kb-filter-chip { display: inline-flex; align-items: center; gap: 4px; padding: 3px 4px 3px 10px; border-radius: 999px; background: var(--surface-2, #f1f5f9); color: var(--text, #333); font-size: var(--font-size-sm, 12px); }
-.kb-filter-chip button { border: none; background: none; color: var(--text-muted, #666); cursor: pointer; font-size: var(--font-size-lg, 14px); line-height: 1; padding: 0 4px; }
+.kb-layout-results { display: flex; flex-direction: column; gap: var(--space-2, 8px); }
+.kb-filter-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 var(--space-1, 4px); }
+.kb-filter-chip { display: inline-flex; align-items: center; gap: var(--space-1, 4px); padding: 3px var(--space-1, 4px) 3px 10px; border-radius: var(--radius-pill, 999px); background: var(--surface-2, #f1f5f9); color: var(--text, #333); font-size: var(--font-size-sm, 12px); }
+.kb-filter-chip button { border: none; background: none; color: var(--text-muted, #666); cursor: pointer; font-size: var(--font-size-lg, 14px); line-height: 1; padding: 0 var(--space-1, 4px); }
 .kb-filter-chip button:hover { color: var(--danger-text, #c0392b); }
 .kb-result .kb-result-title { font-weight: 600; font-size: var(--font-size-lg, 14px); color: var(--text, #333); margin-bottom: 2px; }
-.kb-result .kb-result-meta { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin-bottom: 4px; }
+.kb-result .kb-result-meta { display: flex; flex-wrap: wrap; gap: var(--space-1, 4px) var(--space-3, 12px); font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin-bottom: var(--space-1, 4px); }
 .kb-result .kb-result-excerpt { font-size: var(--font-size-md, 13px); color: var(--text-muted, #555); line-height: 1.5; }
 mark.kb-hit { background: var(--warning-bg, #fff3cd); color: var(--warning-text, #7a4b00); padding: 0 1px; border-radius: 2px; }
 /* Never a grid cell of the article/contents grid, even if a later edit puts it back inside (see kbHighlightArticle). */
 .kb-article-grid > .kb-hit-toggle { grid-column: 1 / -1; justify-self: start; }
-.kb-hit-toggle { display: inline-block; margin: 0 0 10px; padding: 3px 10px; border: 1px solid var(--warning-border, #f0d9a8); border-radius: 999px; background: var(--warning-bg, #fef3c7); color: var(--warning-text, #92400e); font-size: var(--font-size-sm, 12px); cursor: pointer; }
+.kb-hit-toggle { display: inline-block; margin: 0 0 10px; padding: 3px 10px; border: 1px solid var(--warning-border, #f0d9a8); border-radius: var(--radius-pill, 999px); background: var(--warning-bg, #fef3c7); color: var(--warning-text, #92400e); font-size: var(--font-size-sm, 12px); cursor: pointer; }
 
 /* GH #480: the Start view. */
 .kb-start { display: block; }
-.kb-start-search { display: flex; justify-content: center; margin: 8px 0 20px; }
-.kb-start-search input { width: min(640px, 100%); padding: 12px 16px; border: 1px solid var(--border, #d1d5db); border-radius: 999px; font-size: var(--font-size-lg, 14px); background: var(--surface, #fff); color: var(--text, #333); }
-.kb-start-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
-.kb-start-section { background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: 10px; padding: 12px 14px; }
-.kb-start-section h3 { margin: 0 0 8px; font-size: var(--font-size-md, 13px); text-transform: uppercase; letter-spacing: .03em; color: var(--text-muted, #666); }
-.kb-start-item { display: flex; justify-content: space-between; gap: 10px; padding: 6px 4px; border-radius: 6px; text-decoration: none; color: var(--text, #333); font-size: var(--font-size-md, 13px); }
+.kb-start-search { display: flex; justify-content: center; margin: var(--space-2, 8px) 0 var(--space-5, 20px); }
+.kb-start-search input { width: min(640px, 100%); padding: var(--space-3, 12px) var(--space-4, 16px); border: 1px solid var(--border, #d1d5db); border-radius: var(--radius-pill, 999px); font-size: var(--font-size-lg, 14px); background: var(--surface, #fff); color: var(--text, #333); }
+.kb-start-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: var(--space-4, 16px); }
+.kb-start-section { background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-xl, 10px); padding: var(--space-3, 12px) 14px; }
+.kb-start-section h3 { margin: 0 0 var(--space-2, 8px); font-size: var(--font-size-md, 13px); text-transform: uppercase; letter-spacing: .03em; color: var(--text-muted, #666); }
+.kb-start-item { display: flex; justify-content: space-between; gap: 10px; padding: 6px var(--space-1, 4px); border-radius: var(--radius-md, 6px); text-decoration: none; color: var(--text, #333); font-size: var(--font-size-md, 13px); }
 .kb-start-item:hover { background: var(--surface-2, #f1f5f9); }
 .kb-start-title { overflow: hidden; text-overflow: ellipsis; }
 .kb-start-meta { flex-shrink: 0; color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); }
-.kb-start-empty { color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); padding: 4px; }
-.kb-start-pref { display: flex; align-items: center; gap: 8px; margin-top: 16px; font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
+.kb-start-empty { color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); padding: var(--space-1, 4px); }
+.kb-start-pref { display: flex; align-items: center; gap: var(--space-2, 8px); margin-top: var(--space-4, 16px); font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
 
 /* GH #468: Was this helpful? and readers' feedback (analysts only). */
-.kb-feedback { margin-top: 24px; padding-top: 14px; border-top: 1px solid var(--border, #e5e7eb); }
+.kb-feedback { margin-top: var(--space-6, 24px); padding-top: 14px; border-top: 1px solid var(--border, #e5e7eb); }
 /* GH #467: "Used in N tickets" under an article. */
 .kb-tickets:empty { display: none; }
-.kb-tickets { margin-top: 16px; font-size: var(--font-size-md, 13px); color: var(--text, #1a1a1a); }
+.kb-tickets { margin-top: var(--space-4, 16px); font-size: var(--font-size-md, 13px); color: var(--text, #1a1a1a); }
 .kb-tickets summary, .kb-tickets-head { cursor: pointer; font-weight: 600; margin: 0; }
-.kb-tickets-list { margin: 8px 0 0; padding-left: 18px; }
-.kb-tickets-list li { margin: 4px 0; }
+.kb-tickets-list { margin: var(--space-2, 8px) 0 0; padding-left: 18px; }
+.kb-tickets-list li { margin: var(--space-1, 4px) 0; }
 .kb-tickets-list a { color: var(--accent, #0078d4); text-decoration: none; font-weight: 600; }
 .kb-tickets-list a:hover { text-decoration: underline; }
 .kb-tickets-subject { margin-left: 6px; }
 .kb-tickets-meta, .kb-tickets-note { color: var(--text-muted, #6b7280); font-size: var(--font-size-sm, 12px); margin-left: 6px; }
 .kb-tickets-note { margin: 6px 0 0; }
-.kb-fb-vote { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
-.kb-fb-btn { padding: 4px 14px; border: 1px solid var(--border, #d1d5db); border-radius: 999px; background: var(--surface, #fff); color: var(--text, #333); cursor: pointer; font-size: var(--font-size-md, 13px); }
+.kb-fb-vote { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, 8px) 10px; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
+.kb-fb-btn { padding: var(--space-1, 4px) 14px; border: 1px solid var(--border, #d1d5db); border-radius: var(--radius-pill, 999px); background: var(--surface, #fff); color: var(--text, #333); cursor: pointer; font-size: var(--font-size-md, 13px); }
 .kb-fb-btn.on { background: var(--accent, #6d28d9); border-color: var(--accent, #6d28d9); color: var(--on-accent, #fff); }
 .kb-fb-count { color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); }
 .kb-fb-link { margin-left: auto; border: none; background: none; color: var(--accent, #6d28d9); cursor: pointer; font-size: var(--font-size-sm, 12px); text-decoration: underline; }
 .kb-fb-form[hidden] { display: none; }   /* TRAP: display:flex below would beat the hidden attribute */
-.kb-fb-form { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; }
-.kb-fb-form textarea { flex: 1; padding: 8px 10px; border: 1px solid var(--border, #d1d5db); border-radius: 6px; font: inherit; font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); }
-.kb-fb-list { margin-top: 12px; font-size: var(--font-size-md, 13px); }
+.kb-fb-form { display: flex; gap: var(--space-2, 8px); align-items: flex-start; margin-top: 10px; }
+.kb-fb-form textarea { flex: 1; padding: var(--space-2, 8px) 10px; border: 1px solid var(--border, #d1d5db); border-radius: var(--radius-md, 6px); font: inherit; font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); }
+.kb-fb-list { margin-top: var(--space-3, 12px); font-size: var(--font-size-md, 13px); }
 .kb-fb-list summary { cursor: pointer; color: var(--text-muted, #666); }
-.kb-fb-list ul { list-style: none; margin: 8px 0 0; padding: 0; }
-.kb-fb-comment { display: grid; grid-template-columns: 100px 1fr auto; gap: 2px 10px; padding: 8px 0; border-bottom: 1px solid var(--border-soft, #eee); }
+.kb-fb-list ul { list-style: none; margin: var(--space-2, 8px) 0 0; padding: 0; }
+.kb-fb-comment { display: grid; grid-template-columns: 100px 1fr auto; gap: 2px 10px; padding: var(--space-2, 8px) 0; border-bottom: 1px solid var(--border-soft, #eee); }
 .kb-fb-comment.resolved { opacity: .6; }
 .kb-fb-kind { font-weight: 600; font-size: var(--font-size-sm, 12px); color: var(--warning-text, #92400e); }
 .kb-fb-meta { grid-column: 2; color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); }
-.kb-fb-resolve { grid-row: 1 / span 2; grid-column: 3; align-self: center; border: 1px solid var(--border, #d1d5db); border-radius: 6px; background: var(--surface, #fff); color: var(--text, #333); cursor: pointer; font-size: var(--font-size-sm, 12px); padding: 3px 10px; }
+.kb-fb-resolve { grid-row: 1 / span 2; grid-column: 3; align-self: center; border: 1px solid var(--border, #d1d5db); border-radius: var(--radius-md, 6px); background: var(--surface, #fff); color: var(--text, #333); cursor: pointer; font-size: var(--font-size-sm, 12px); padding: 3px 10px; }

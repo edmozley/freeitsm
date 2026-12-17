@@ -151,7 +151,7 @@
         let html = '<p class="prj-muted" style="margin-top:0">' + esc(T('intro')) + '</p>';
         html += compare(c);
         const waiting = c.requests.filter(r => r.status === 'proposed').length;
-        html += '<div class="prj-panel" style="margin-top:16px"><div class="prj-panel-head"><h3>' + esc(T('requests')) + (waiting ? ' <span class="prj-ctl-count">' + esc(T('waiting', { count: waiting })) + '</span>' : '') + '</h3>'
+        html += '<div class="prj-panel" style="margin-top:var(--space-4, 16px)"><div class="prj-panel-head"><h3>' + esc(T('requests')) + (waiting ? ' <span class="prj-ctl-count">' + esc(T('waiting', { count: waiting })) + '</span>' : '') + '</h3>'
             + (canChange() ? '<button type="button" class="btn btn-primary prj-btn sm" data-ctl-raise>' + esc(T('raise')) + '</button>' : '') + '</div>';
         html += '<p class="prj-muted sm">' + esc(T('who_' + (c.approver || 'owner'))) + ' ' + esc(T('apply_' + (c.apply || 'plan'))) + '</p>';
         html += c.requests.length ? '<ul class="prj-ctl-list">' + c.requests.map(request).join('') + '</ul>' : '<p class="prj-muted">' + esc(T('no_requests')) + '</p>';

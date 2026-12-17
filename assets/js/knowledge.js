@@ -3126,10 +3126,10 @@ function renderArticleDetail() {
                 </div>
             </div>
         </div>
-        <div id="kbDocuments" style="margin-top:24px;"></div>
-        <div id="kbDomains" style="margin-top:16px;"></div>
-        <div id="kbProjects" style="margin-top:16px;"></div>
-        <div id="kbDiagrams" style="margin-top:16px;"></div>
+        <div id="kbDocuments" style="margin-top:var(--space-6, 24px);"></div>
+        <div id="kbDomains" style="margin-top:var(--space-4, 16px);"></div>
+        <div id="kbProjects" style="margin-top:var(--space-4, 16px);"></div>
+        <div id="kbDiagrams" style="margin-top:var(--space-4, 16px);"></div>
         <div id="kbFeedback" class="kb-feedback"></div>
         <div id="kbTickets" class="kb-tickets"></div>
     `;
@@ -3761,7 +3761,7 @@ async function viewArchivedArticle(id) {
             document.getElementById('archivedArticleTitle').textContent = article.title;
             document.getElementById('archivedArticleMeta').innerHTML =
                 escapeHtml(window.t('knowledge.recycle.meta', { author: article.author_name, created: formatDate(article.created_datetime), modified: formatDate(article.modified_datetime) })) +
-                (article.tags && article.tags.length ? '<div style="margin-top: 8px;">' + article.tags.map(t => `<span class="article-tag">${escapeHtml(t.name)}</span>`).join(' ') + '</div>' : '');
+                (article.tags && article.tags.length ? '<div style="margin-top: var(--space-2, 8px);">' + article.tags.map(t => `<span class="article-tag">${escapeHtml(t.name)}</span>`).join(' ') + '</div>' : '');
             document.getElementById('archivedArticleBody').innerHTML = kbSafeBody(article.body);
             document.getElementById('archivedArticleModal').classList.add('active');
 

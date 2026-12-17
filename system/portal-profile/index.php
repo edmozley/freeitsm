@@ -49,7 +49,7 @@ requireModuleAccess('system');
         }
 
         /* inbox.css's .btn-primary sets only background and colour. */
-        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 6px; font-size: var(--font-size-md, 13px); font-weight: 600; border: none; cursor: pointer; transition: all .15s; }
+        .btn { display: inline-flex; align-items: center; gap: var(--space-2, 8px); padding: 10px var(--space-5, 20px); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); font-weight: 600; border: none; cursor: pointer; transition: all .15s; }
         .btn-primary { background: var(--sys-accent, #546e7a); color: var(--sys-on-accent, #fff); }
         .btn-primary:hover:not(:disabled) { background: #455a64; }
         .btn:disabled { opacity: .55; cursor: progress; }
@@ -57,12 +57,12 @@ requireModuleAccess('system');
         .pp-panel {
             background: var(--surface, #fff);
             border: 1px solid var(--border, #e0e0e0);
-            border-radius: 8px;
-            padding: 20px;
+            border-radius: var(--radius-lg, 8px);
+            padding: var(--space-5, 20px);
             margin-bottom: 18px;
         }
         .pp-panel h3 {
-            margin: 0 0 4px 0; font-size: var(--font-size-md, 13px); text-transform: uppercase;
+            margin: 0 0 var(--space-1, 4px) 0; font-size: var(--font-size-md, 13px); text-transform: uppercase;
             letter-spacing: .5px; color: var(--text-dim, #888);
         }
         .pp-panel > p { margin: 0 0 14px; font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); line-height: 1.55; }
@@ -73,7 +73,7 @@ requireModuleAccess('system');
         .pp-row-desc { font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); line-height: 1.5; }
         .pp-fixed { color: var(--text-muted, #666); }
         .pp-fixed .pp-row-name { color: var(--text-muted, #666); }
-        .pp-tag { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 10px; font-size: var(--font-size-xs, 11px); font-weight: 500;
+        .pp-tag { display: inline-block; margin-left: 6px; padding: 1px var(--space-2, 8px); border-radius: var(--radius-xl, 10px); font-size: var(--font-size-xs, 11px); font-weight: 500;
                   background: var(--surface-2, #f0f0f0); color: var(--text-muted, #777); }
 
         .pp-books { margin: 10px 0 0 26px; font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); line-height: 1.6; }
@@ -82,10 +82,10 @@ requireModuleAccess('system');
             background: var(--warning-bg, #fef3c7);
             border: 1px solid var(--warning-border, #f0d9a8);
             color: var(--warning-text, #92400e);
-            border-radius: 6px; padding: 10px 12px; margin: 10px 0 0 26px;
+            border-radius: var(--radius-md, 6px); padding: 10px var(--space-3, 12px); margin: 10px 0 0 26px;
             font-size: var(--font-size-md, 13px); line-height: 1.55;
         }
-        .pp-saved { font-size: var(--font-size-md, 13px); color: var(--success-text, #166534); margin-left: 12px; }
+        .pp-saved { font-size: var(--font-size-md, 13px); color: var(--success-text, #166534); margin-left: var(--space-3, 12px); }
     </style>
     <!-- Mobile layer LAST, after this page's own <style> (Techniques §9). -->
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">

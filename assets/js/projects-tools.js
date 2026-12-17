@@ -75,7 +75,7 @@
     function stakeMap(members) {
         const placed = members.filter(m => m.power && m.interest);
         let html = '<div class="prj-panel prj-stake-panel"><h3>' + esc(T('stake.title')) + ' <small class="prj-muted">' + esc(T('stake.subtitle')) + '</small></h3>'
-            + '<p class="prj-muted" style="margin:-6px 0 12px">' + esc(T('stake.intro')) + '</p>';
+            + '<p class="prj-muted" style="margin:-6px 0 var(--space-3, 12px)">' + esc(T('stake.intro')) + '</p>';
         if (!placed.length) return html + '<div class="prj-plan-empty">' + esc(T('stake.empty')) + '</div></div>';
         // Rows: high power first. Columns: low interest, then high.
         const cell = q => '<div class="prj-stake-q q-' + q + '"><div class="prj-stake-qh"><strong>' + esc(T('stake.q_' + q)) + '</strong><small>' + esc(T('stake.q_' + q + '_d')) + '</small></div>'
@@ -388,7 +388,7 @@
         let html = '<div class="prj-plan-head"><p class="prj-muted">' + esc(T('raid.intro')) + '</p>'
             + (canChange() ? '<button type="button" class="btn btn-primary prj-btn" data-raid-add>+ ' + esc(T('raid.add')) + '</button>' : '') + '</div>';
         html += '<div class="prj-raid-layout"><div class="prj-panel prj-heat-panel"><h3>' + esc(T('raid.heat_title')) + '</h3>'
-            + '<p class="prj-muted" style="margin:-6px 0 12px">' + esc(T('raid.heat_hint')) + '</p>' + heatMap(risks)
+            + '<p class="prj-muted" style="margin:-6px 0 var(--space-3, 12px)">' + esc(T('raid.heat_hint')) + '</p>' + heatMap(risks)
             + (raidFilter.cell ? '<button type="button" class="prj-link" data-heat-clear style="margin-top:10px">' + esc(T('raid.heat_clear')) + '</button>' : '') + '</div>';
         html += '<div class="prj-raid-listwrap"><div class="prj-raid-filters"><div class="prj-seg">'
             + '<button type="button" data-rfilter=""' + (raidFilter.type === '' ? ' class="active"' : '') + '>' + esc(T('raid.all')) + '</button>'
@@ -622,7 +622,7 @@
                 + '<input type="number" min="0" max="500" id="pgTolCost" value="' + (tol.cost ?? '') + '"' + (canChange() ? '' : ' disabled') + '></div>' : '')
             + (canChange() ? '<div class="set-actions"><button type="button" class="btn btn-primary prj-btn sm" data-save-tol>' + esc(P.TC('save')) + '</button></div>' : '')
             + '</div></div>';
-        html += '<div class="prj-panel" style="margin-top:16px"><h3>' + esc(T('gates.stage_gates')) + '</h3><p class="prj-muted" style="margin:-6px 0 12px">' + esc(T('gates.stage_gates_hint')) + '</p>';
+        html += '<div class="prj-panel" style="margin-top:var(--space-4, 16px)"><h3>' + esc(T('gates.stage_gates')) + '</h3><p class="prj-muted" style="margin:-6px 0 var(--space-3, 12px)">' + esc(T('gates.stage_gates_hint')) + '</p>';
         if (!d.stages.length) html += '<div class="prj-plan-empty">' + esc(T('gates.no_stages')) + '</div>';
         else html += '<ol class="prj-gate-list">' + d.stages.map(s => {
             const dec = s.gate_decision;

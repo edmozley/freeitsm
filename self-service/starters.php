@@ -35,29 +35,29 @@ $activeNav    = 'starters';
 $translationNamespaces = ['common', 'self-service', 'starters'];
 
 $pageStyles = <<<'CSS'
-.jp-wrap { width: 100%; box-sizing: border-box; padding: 24px 28px 48px; max-width: 980px; }
-.jp-wrap h1 { font-size: var(--font-size-4xl, 24px); font-weight: 600; margin: 0 0 4px; color: var(--text, #333); }
+.jp-wrap { width: 100%; box-sizing: border-box; padding: var(--space-6, 24px) 28px 48px; max-width: 980px; }
+.jp-wrap h1 { font-size: var(--font-size-4xl, 24px); font-weight: 600; margin: 0 0 var(--space-1, 4px); color: var(--text, #333); }
 .jp-sub { color: var(--text-muted, #666); font-size: var(--font-size-lg, 14px); margin: 0 0 18px; line-height: 1.55; }
-.jp-tabs { display: flex; gap: 6px; margin: 0 0 16px; flex-wrap: wrap; }
+.jp-tabs { display: flex; gap: 6px; margin: 0 0 var(--space-4, 16px); flex-wrap: wrap; }
 .jp-tab { border: 1px solid var(--border, #e5e7eb); background: var(--surface, #fff); color: var(--text, #333);
-          border-radius: 999px; padding: 6px 14px; font-size: var(--font-size-md, 13px); cursor: pointer; }
+          border-radius: var(--radius-pill, 999px); padding: 6px 14px; font-size: var(--font-size-md, 13px); cursor: pointer; }
 .jp-tab.active { background: var(--ss-accent, #0078d4); border-color: var(--ss-accent, #0078d4); color: var(--on-accent, #fff); }
 .jp-list { display: flex; flex-direction: column; gap: 10px; }
-.jp-case { background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: 8px; padding: 14px 18px;
-           display: grid; grid-template-columns: 1fr auto; gap: 6px 16px; align-items: center; }
+.jp-case { background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-lg, 8px); padding: 14px 18px;
+           display: grid; grid-template-columns: 1fr auto; gap: 6px var(--space-4, 16px); align-items: center; }
 .jp-name { font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #333); }
 .jp-job { color: var(--text-muted, #666); font-size: var(--font-size-md, 13px); }
-.jp-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--font-size-md, 13px); color: var(--text, #333); grid-column: 1 / -1; }
-.jp-meta .lbl { color: var(--text-muted, #666); margin-right: 4px; }
-.jp-kind { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: var(--font-size-sm, 12px); font-weight: 600;
+.jp-meta { display: flex; flex-wrap: wrap; gap: var(--space-1, 4px) var(--space-4, 16px); font-size: var(--font-size-md, 13px); color: var(--text, #333); grid-column: 1 / -1; }
+.jp-meta .lbl { color: var(--text-muted, #666); margin-right: var(--space-1, 4px); }
+.jp-kind { display: inline-block; padding: 2px 10px; border-radius: var(--radius-pill, 999px); font-size: var(--font-size-sm, 12px); font-weight: 600;
            border: 1px solid var(--border, #e5e7eb); color: var(--text, #333); background: var(--surface-2, #f7f8fa); }
 .jp-progress { min-width: 180px; text-align: right; font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
-.jp-bar { height: 6px; background: var(--surface-2, #eef0f3); border-radius: 3px; overflow: hidden; margin-top: 4px; }
+.jp-bar { height: 6px; background: var(--surface-2, #eef0f3); border-radius: 3px; overflow: hidden; margin-top: var(--space-1, 4px); }
 .jp-bar > span { display: block; height: 100%; background: var(--ss-accent, #0078d4); }
-.jp-empty { background: var(--surface, #fff); border: 1px dashed var(--border, #e5e7eb); border-radius: 8px; padding: 28px;
+.jp-empty { background: var(--surface, #fff); border: 1px dashed var(--border, #e5e7eb); border-radius: var(--radius-lg, 8px); padding: 28px;
             text-align: center; color: var(--text-muted, #666); font-size: var(--font-size-lg, 14px); line-height: 1.6; }
 @media (max-width: 600px) {
-    .jp-wrap { padding: 16px 16px 32px; }
+    .jp-wrap { padding: var(--space-4, 16px) var(--space-4, 16px) var(--space-8, 32px); }
     .jp-case { grid-template-columns: 1fr; }
     .jp-progress { text-align: left; min-width: 0; }
 }

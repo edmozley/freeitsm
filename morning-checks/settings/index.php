@@ -92,7 +92,7 @@ function mcScheduleFields(string $p): void
             overflow-y: auto;
             max-width: none;
             margin: 0;
-            padding: 16px 30px 24px;
+            padding: var(--space-4, 16px) 30px var(--space-6, 24px);
         }
 
         /* Module-accent (cyan) tabs */
@@ -110,7 +110,7 @@ function mcScheduleFields(string $p): void
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
             min-height: 42px;
         }
         .section-header h2 { margin: 0; font-size: var(--font-size-2xl, 18px); color: var(--text, #2c3e50); }
@@ -124,10 +124,10 @@ function mcScheduleFields(string $p): void
             border-top: 1px solid var(--border-soft, #f0f0f0);
         }
         .check-item {
-            padding: 10px 8px;
+            padding: 10px var(--space-2, 8px);
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: var(--space-3, 12px);
             border-bottom: 1px solid var(--border-soft, #f0f0f0);
             transition: background 0.15s;
         }
@@ -137,7 +137,7 @@ function mcScheduleFields(string $p): void
         .check-drag {
             cursor: grab;
             color: var(--text-faint, #bbb);
-            padding: 4px;
+            padding: var(--space-1, 4px);
             touch-action: none;
             flex-shrink: 0;
             display: flex;
@@ -160,10 +160,10 @@ function mcScheduleFields(string $p): void
 
         /* GH #383: the schedule, under a check's name, and the Repeats fields. */
         .check-schedule { display: inline-block; margin-top: 3px; font-size: var(--font-size-xs, 11px); color: var(--text-muted, #666);
-                          background: var(--surface-2, #f3f4f6); border-radius: 4px; padding: 1px 6px; }
-        .mc-sched-days { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: 8px; }
-        .mc-sched-day { display: inline-flex; align-items: center; gap: 4px; font-weight: normal; cursor: pointer; }
-        .mc-sched-month { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; }
+                          background: var(--surface-2, #f3f4f6); border-radius: var(--radius-sm, 4px); padding: 1px 6px; }
+        .mc-sched-days { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-top: var(--space-2, 8px); }
+        .mc-sched-day { display: inline-flex; align-items: center; gap: var(--space-1, 4px); font-weight: normal; cursor: pointer; }
+        .mc-sched-month { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, 8px); margin-top: var(--space-2, 8px); }
         .mc-sched-month select { width: auto; }
         .mc-sched-month .form-hint { display: block; flex-basis: 100%; }
         /* TRAP: display:flex above beats the hidden attribute - say it again for [hidden]. */
@@ -180,7 +180,7 @@ function mcScheduleFields(string $p): void
         .lookup-table { width: 100%; border-collapse: collapse; }
         .lookup-table th,
         .lookup-table td {
-            padding: 10px 8px;
+            padding: 10px var(--space-2, 8px);
             text-align: left;
             border-bottom: 1px solid var(--border-soft, #f0f0f0);
             font-size: var(--font-size-lg, 14px);
@@ -204,11 +204,11 @@ function mcScheduleFields(string $p): void
         /* Check actions — icon buttons (pencil + trash). Overrides
            inbox.css's chunky .action-btn default for this page so the
            buttons sit tight at the end of each row. */
-        .check-actions { display: flex; gap: 4px; flex-shrink: 0; }
+        .check-actions { display: flex; gap: var(--space-1, 4px); flex-shrink: 0; }
         .action-btn {
             background: none;
             border: none;
-            padding: 4px;
+            padding: var(--space-1, 4px);
             color: var(--text-muted, #666);
             display: inline-flex;
             align-items: center;
@@ -224,7 +224,7 @@ function mcScheduleFields(string $p): void
         /* Empty / loading states */
         .checks-empty {
             text-align: center;
-            padding: 40px 20px;
+            padding: 40px var(--space-5, 20px);
             color: var(--text-faint, #999);
             font-size: var(--font-size-lg, 14px);
         }
@@ -264,7 +264,7 @@ function mcScheduleFields(string $p): void
                 <h2><?php echo htmlspecialchars(t('morning-checks.settings.statuses_heading')); ?></h2>
                 <button class="add-btn" onclick="openAddStatusModal()"><?php echo htmlspecialchars(t('morning-checks.settings.add')); ?></button>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 16px;"><?php echo t('morning-checks.settings.statuses_intro_html'); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px);"><?php echo t('morning-checks.settings.statuses_intro_html'); ?></p>
             <table class="lookup-table">
                 <thead>
                     <tr>
@@ -276,7 +276,7 @@ function mcScheduleFields(string $p): void
                     </tr>
                 </thead>
                 <tbody id="statusesTableBody">
-                    <tr><td colspan="5" style="padding: 24px; text-align: center; color: var(--text-faint, #999);"><?php echo htmlspecialchars(t('morning-checks.settings.statuses_loading')); ?></td></tr>
+                    <tr><td colspan="5" style="padding: var(--space-6, 24px); text-align: center; color: var(--text-faint, #999);"><?php echo htmlspecialchars(t('morning-checks.settings.statuses_loading')); ?></td></tr>
                 </tbody>
             </table>
 
@@ -284,7 +284,7 @@ function mcScheduleFields(string $p): void
                  results in the DB whose Status string doesn't resolve
                  to a current StatusID (e.g. left over from a deleted
                  status). Hidden when no orphans exist. -->
-            <div id="orphanSection" style="display: none; margin-top: 32px; padding: 16px; background: var(--warning-bg, #fff8e1); border: 1px solid var(--warning-border, #ffd54f); border-radius: 6px;">
+            <div id="orphanSection" style="display: none; margin-top: var(--space-8, 32px); padding: var(--space-4, 16px); background: var(--warning-bg, #fff8e1); border: 1px solid var(--warning-border, #ffd54f); border-radius: var(--radius-md, 6px);">
                 <h3 style="margin: 0 0 6px; font-size: var(--font-size-xl, 16px); color: var(--warning-text, #663d00);">⚠ <?php echo htmlspecialchars(t('morning-checks.settings.orphan_heading')); ?></h3>
                 <p style="font-size: var(--font-size-md, 13px); color: var(--warning-text, #5d4a00); margin-bottom: 14px;">
                     <?php echo t('morning-checks.settings.orphan_intro_html'); ?>
@@ -318,7 +318,7 @@ function mcScheduleFields(string $p): void
                 <h2><?php echo htmlspecialchars(t('morning-checks.settings.groups_heading')); ?></h2>
                 <button class="add-btn" onclick="openGroupModal()"><?php echo htmlspecialchars(t('morning-checks.settings.add')); ?></button>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 16px;"><?php echo t('morning-checks.settings.groups_intro_html'); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px);"><?php echo t('morning-checks.settings.groups_intro_html'); ?></p>
             <table>
                 <thead>
                     <tr>
@@ -331,7 +331,7 @@ function mcScheduleFields(string $p): void
                     </tr>
                 </thead>
                 <tbody id="groupsList">
-                    <tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text-dim,#999);"><?php echo htmlspecialchars(t('morning-checks.settings.loading')); ?></td></tr>
+                    <tr><td colspan="6" style="text-align:center;padding:var(--space-5, 20px);color:var(--text-dim,#999);"><?php echo htmlspecialchars(t('morning-checks.settings.loading')); ?></td></tr>
                 </tbody>
             </table>
         </div>
@@ -357,7 +357,7 @@ function mcScheduleFields(string $p): void
                     <div class="form-group">
                         <label for="groupAnalyst"><?php echo htmlspecialchars(t('morning-checks.settings.field_route_analyst')); ?></label>
                         <select id="groupAnalyst"><option value=""><?php echo htmlspecialchars(t('morning-checks.settings.route_nobody')); ?></option></select>
-                        <small style="display:block;color:var(--text-muted,#666);margin-top:4px;"><?php echo htmlspecialchars(t('morning-checks.settings.route_help')); ?></small>
+                        <small style="display:block;color:var(--text-muted,#666);margin-top:var(--space-1, 4px);"><?php echo htmlspecialchars(t('morning-checks.settings.route_help')); ?></small>
                     </div>
                     <div class="form-group">
                         <label for="groupSortOrder"><?php echo htmlspecialchars(t('morning-checks.settings.field_order')); ?></label>
@@ -383,21 +383,21 @@ function mcScheduleFields(string $p): void
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('morning-checks.settings.chart_heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 16px;"><?php echo htmlspecialchars(t('morning-checks.settings.chart_intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px);"><?php echo htmlspecialchars(t('morning-checks.settings.chart_intro')); ?></p>
 
             <div class="form-group">
-                <label style="display: block; font-weight: 500; margin-bottom: 8px; color: var(--text, #333); font-size: var(--font-size-md, 13px);"><?php echo htmlspecialchars(t('morning-checks.settings.chart_bar_fill')); ?></label>
-                <div style="display: flex; gap: 24px; margin-top: 4px;">
-                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: var(--font-size-lg, 14px); color: var(--text, #333);">
+                <label style="display: block; font-weight: 500; margin-bottom: var(--space-2, 8px); color: var(--text, #333); font-size: var(--font-size-md, 13px);"><?php echo htmlspecialchars(t('morning-checks.settings.chart_bar_fill')); ?></label>
+                <div style="display: flex; gap: var(--space-6, 24px); margin-top: var(--space-1, 4px);">
+                    <label style="display: flex; align-items: center; gap: var(--space-2, 8px); cursor: pointer; font-size: var(--font-size-lg, 14px); color: var(--text, #333);">
                         <input type="radio" name="chartFill" value="plain" id="chartFillPlain">
                         <?php echo htmlspecialchars(t('morning-checks.settings.chart_plain')); ?>
                     </label>
-                    <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: var(--font-size-lg, 14px); color: var(--text, #333);">
+                    <label style="display: flex; align-items: center; gap: var(--space-2, 8px); cursor: pointer; font-size: var(--font-size-lg, 14px); color: var(--text, #333);">
                         <input type="radio" name="chartFill" value="gradient" id="chartFillGradient">
                         <?php echo htmlspecialchars(t('morning-checks.settings.chart_gradient')); ?>
                     </label>
                 </div>
-                <p style="font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin-top: 8px;"><?php echo htmlspecialchars(t('morning-checks.settings.chart_fill_help')); ?></p>
+                <p style="font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin-top: var(--space-2, 8px);"><?php echo htmlspecialchars(t('morning-checks.settings.chart_fill_help')); ?></p>
             </div>
         </div>
     </div>
@@ -878,11 +878,11 @@ function mcScheduleFields(string $p): void
                     loadOrphans();
                 } else {
                     document.getElementById('statusesTableBody').innerHTML =
-                        '<tr><td colspan="5" style="padding: 24px; text-align: center; color: #c62828;">' + escapeHtml(window.t('morning-checks.settings.statuses_error')) + '</td></tr>';
+                        '<tr><td colspan="5" style="padding: var(--space-6, 24px); text-align: center; color: #c62828;">' + escapeHtml(window.t('morning-checks.settings.statuses_error')) + '</td></tr>';
                 }
             } catch (e) {
                 document.getElementById('statusesTableBody').innerHTML =
-                    '<tr><td colspan="5" style="padding: 24px; text-align: center; color: #c62828;">' + escapeHtml(window.t('morning-checks.settings.statuses_error')) + '</td></tr>';
+                    '<tr><td colspan="5" style="padding: var(--space-6, 24px); text-align: center; color: #c62828;">' + escapeHtml(window.t('morning-checks.settings.statuses_error')) + '</td></tr>';
             }
         }
 
@@ -928,12 +928,12 @@ function mcScheduleFields(string $p): void
                         <td><code style="background: var(--surface-2, #f5f5f5); padding: 2px 6px; border-radius: 3px; font-size: var(--font-size-sm, 12px);">${escapeHtml(row.label)}</code></td>
                         <td>${row.count}</td>
                         <td>
-                            <select class="orphan-target" data-idx="${idx}" style="padding: 6px 10px; border: 1px solid var(--border, #ddd); border-radius: 4px; font-size: var(--font-size-md, 13px);">
+                            <select class="orphan-target" data-idx="${idx}" style="padding: 6px 10px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-sm, 4px); font-size: var(--font-size-md, 13px);">
                                 ${options}
                             </select>
                         </td>
                         <td>
-                            <button type="button" class="btn btn-primary" style="padding: 6px 12px; font-size: var(--font-size-sm, 12px);" onclick="normaliseOneOrphan(${idx})">${escapeHtml(window.t('morning-checks.settings.orphan_map'))}</button>
+                            <button type="button" class="btn btn-primary" style="padding: 6px var(--space-3, 12px); font-size: var(--font-size-sm, 12px);" onclick="normaliseOneOrphan(${idx})">${escapeHtml(window.t('morning-checks.settings.orphan_map'))}</button>
                         </td>
                     </tr>
                 `;
@@ -983,7 +983,7 @@ function mcScheduleFields(string $p): void
         function renderStatuses() {
             const tbody = document.getElementById('statusesTableBody');
             if (statuses.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" style="padding: 24px; text-align: center; color: var(--text-faint, #999);">' + window.t('morning-checks.settings.statuses_empty_html') + '</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="5" style="padding: var(--space-6, 24px); text-align: center; color: var(--text-faint, #999);">' + window.t('morning-checks.settings.statuses_empty_html') + '</td></tr>';
                 return;
             }
             tbody.innerHTML = statuses.map(s => `
@@ -1154,7 +1154,7 @@ function mcScheduleFields(string $p): void
                 MC_GROUPS = (d.success && d.groups) ? d.groups : [];
                 renderGroups();
             } catch (e) {
-                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:20px;">${escapeHtml(e.message)}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:var(--space-5, 20px);">${escapeHtml(e.message)}</td></tr>`;
             }
         }
 
@@ -1162,7 +1162,7 @@ function mcScheduleFields(string $p): void
             const tbody = document.getElementById('groupsList');
             if (!tbody) return;
             if (!MC_GROUPS.length) {
-                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:20px;color:var(--text-dim,#999);">${escapeHtml(window.t('morning-checks.settings.groups_none'))}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;padding:var(--space-5, 20px);color:var(--text-dim,#999);">${escapeHtml(window.t('morning-checks.settings.groups_none'))}</td></tr>`;
                 return;
             }
             tbody.innerHTML = MC_GROUPS.map(g => {

@@ -1089,7 +1089,7 @@ function addAnnounceServiceRow(serviceId, impactId) {
     const pick = impactId || (maint && maint.id);
     const row = document.createElement('div');
     row.className = 'announce-service-row';
-    row.style.cssText = 'display:flex; gap:8px; margin-bottom:8px;';
+    row.style.cssText = 'display:flex; gap:var(--space-2, 8px); margin-bottom:var(--space-2, 8px);';
     row.innerHTML = '<select class="form-input announce-svc">' + a.services.map(s => '<option value="' + s.id + '"' + (String(s.id) === String(serviceId) ? ' selected' : '') + '>' + escapeHtml(s.name) + '</option>').join('') + '</select>'
         + '<select class="form-input announce-impact">' + (a.impacts || []).map(l => '<option value="' + l.id + '"' + (String(l.id) === String(pick) ? ' selected' : '') + '>' + escapeHtml(l.name) + '</option>').join('') + '</select>'
         + '<button type="button" class="linked-incident-btn danger" aria-label="' + escapeHtml(window.t('change-management.announce.remove_service')) + '">' + CM_UNLINK_SVG + '</button>';
@@ -2452,7 +2452,7 @@ function renderCabMemberChips() {
     if (!container) return;
 
     if (!cabEditorMembers.length) {
-        container.innerHTML = `<div style="color: #999; font-size: var(--font-size-md, 13px); padding: 8px 0;">${window.t('change-management.cab.no_members')}</div>`;
+        container.innerHTML = `<div style="color: #999; font-size: var(--font-size-md, 13px); padding: var(--space-2, 8px) 0;">${window.t('change-management.cab.no_members')}</div>`;
         return;
     }
 
@@ -3144,7 +3144,7 @@ function buildPdfContent() {
     // and the system's name, as the other exported documents carry.
     const brand = window.CHG_BRAND || {};
     const brandHead = `
-        <div style="display: flex; align-items: center; justify-content: space-between; gap: 16px; border-bottom: 2px solid #00897b; padding-bottom: 10px; margin-bottom: 18px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; gap: var(--space-4, 16px); border-bottom: 2px solid #00897b; padding-bottom: 10px; margin-bottom: 18px;">
             <div>${brand.logo ? `<img src="${escapeHtml(brand.logo)}" alt="" style="max-height: 52px; max-width: 220px; display: block;">` : ''}</div>
             <div style="text-align: right; color: #666; font-size: var(--font-size-sm, 12px); line-height: 1.5;">
                 ${brand.name ? `<div style="font-weight: 600; color: #333; font-size: var(--font-size-lg, 14px);">${escapeHtml(brand.name)}</div>` : ''}
@@ -3153,57 +3153,57 @@ function buildPdfContent() {
         </div>`;
 
     let html = `
-        <div style="font-family: 'Segoe UI', Tahoma, sans-serif; padding: 20px;">
+        <div style="font-family: 'Segoe UI', Tahoma, sans-serif; padding: var(--space-5, 20px);">
             ${brandHead}
             <h1 style="color: #00897b; margin-bottom: 5px;">${ref}</h1>
-            <h2 style="color: #333; margin-top: 0; margin-bottom: 20px;">${escapeHtml(c.title)}</h2>
+            <h2 style="color: #333; margin-top: 0; margin-bottom: var(--space-5, 20px);">${escapeHtml(c.title)}</h2>
 
-            <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
+            <table style="width: 100%; border-collapse: collapse; margin-bottom: var(--space-5, 20px);">
                 <tr>
-                    <td style="padding: 8px; border: 1px solid #ddd; background: #f9f9f9; width: 25%;"><strong>${cmLabel('status', window.t('change-management.pdf.status'))}</strong></td>
-                    <td style="padding: 8px; border: 1px solid #ddd;">${escapeHtml(c.status)}</td>
-                    <td style="padding: 8px; border: 1px solid #ddd; background: #f9f9f9; width: 25%;"><strong>${cmLabel('change_type', window.t('change-management.pdf.change_type'))}</strong></td>
-                    <td style="padding: 8px; border: 1px solid #ddd;">${escapeHtml(c.change_type)}</td>
+                    <td style="padding: var(--space-2, 8px); border: 1px solid #ddd; background: #f9f9f9; width: 25%;"><strong>${cmLabel('status', window.t('change-management.pdf.status'))}</strong></td>
+                    <td style="padding: var(--space-2, 8px); border: 1px solid #ddd;">${escapeHtml(c.status)}</td>
+                    <td style="padding: var(--space-2, 8px); border: 1px solid #ddd; background: #f9f9f9; width: 25%;"><strong>${cmLabel('change_type', window.t('change-management.pdf.change_type'))}</strong></td>
+                    <td style="padding: var(--space-2, 8px); border: 1px solid #ddd;">${escapeHtml(c.change_type)}</td>
                 </tr>
                 <tr>
-                    <td style="padding: 8px; border: 1px solid #ddd; background: #f9f9f9;"><strong>${cmLabel('priority', window.t('change-management.pdf.priority'))}</strong></td>
-                    <td style="padding: 8px; border: 1px solid #ddd;">${escapeHtml(c.priority)}</td>
-                    <td style="padding: 8px; border: 1px solid #ddd; background: #f9f9f9;"><strong>${cmLabel('impact', window.t('change-management.pdf.impact'))}</strong></td>
-                    <td style="padding: 8px; border: 1px solid #ddd;">${escapeHtml(c.impact)}</td>
+                    <td style="padding: var(--space-2, 8px); border: 1px solid #ddd; background: #f9f9f9;"><strong>${cmLabel('priority', window.t('change-management.pdf.priority'))}</strong></td>
+                    <td style="padding: var(--space-2, 8px); border: 1px solid #ddd;">${escapeHtml(c.priority)}</td>
+                    <td style="padding: var(--space-2, 8px); border: 1px solid #ddd; background: #f9f9f9;"><strong>${cmLabel('impact', window.t('change-management.pdf.impact'))}</strong></td>
+                    <td style="padding: var(--space-2, 8px); border: 1px solid #ddd;">${escapeHtml(c.impact)}</td>
                 </tr>
                 ${c.risk_level ? `<tr>
-                    <td style="padding: 8px; border: 1px solid #ddd; background: #f9f9f9;"><strong>${window.t('change-management.detail.risk_level')}</strong></td>
-                    <td style="padding: 8px; border: 1px solid #ddd;" colspan="3">${ChangeRisk.badge(c, true)}</td>
+                    <td style="padding: var(--space-2, 8px); border: 1px solid #ddd; background: #f9f9f9;"><strong>${window.t('change-management.detail.risk_level')}</strong></td>
+                    <td style="padding: var(--space-2, 8px); border: 1px solid #ddd;" colspan="3">${ChangeRisk.badge(c, true)}</td>
                 </tr>` : ''}
                 ${c.approval_datetime ? `<tr>
-                    <td style="padding: 8px; border: 1px solid #ddd; background: #f9f9f9;"><strong>${window.t('change-management.detail.approved')}</strong></td>
-                    <td style="padding: 8px; border: 1px solid #ddd;" colspan="3">${formatDateTime(c.approval_datetime)}</td>
+                    <td style="padding: var(--space-2, 8px); border: 1px solid #ddd; background: #f9f9f9;"><strong>${window.t('change-management.detail.approved')}</strong></td>
+                    <td style="padding: var(--space-2, 8px); border: 1px solid #ddd;" colspan="3">${formatDateTime(c.approval_datetime)}</td>
                 </tr>` : ''}
                 ${c.category ? `<tr>
-                    <td style="padding: 8px; border: 1px solid #ddd; background: #f9f9f9;"><strong>${cmLabel('category', window.t('change-management.pdf.category'))}</strong></td>
-                    <td style="padding: 8px; border: 1px solid #ddd;" colspan="3">${escapeHtml(c.category)}</td>
+                    <td style="padding: var(--space-2, 8px); border: 1px solid #ddd; background: #f9f9f9;"><strong>${cmLabel('category', window.t('change-management.pdf.category'))}</strong></td>
+                    <td style="padding: var(--space-2, 8px); border: 1px solid #ddd;" colspan="3">${escapeHtml(c.category)}</td>
                 </tr>` : ''}
                 <tr>
-                    <td style="padding: 8px; border: 1px solid #ddd; background: #f9f9f9;"><strong>${cmLabel('requester', window.t('change-management.pdf.requester'))}</strong></td>
-                    <td style="padding: 8px; border: 1px solid #ddd;">${c.requester_name ? escapeHtml(c.requester_name) : window.t('change-management.pdf.not_set')}</td>
-                    <td style="padding: 8px; border: 1px solid #ddd; background: #f9f9f9;"><strong>${cmLabel('assigned_to', window.t('change-management.pdf.assigned_to'))}</strong></td>
-                    <td style="padding: 8px; border: 1px solid #ddd;">${c.assigned_to_name ? escapeHtml(c.assigned_to_name) : window.t('change-management.pdf.not_set')}</td>
+                    <td style="padding: var(--space-2, 8px); border: 1px solid #ddd; background: #f9f9f9;"><strong>${cmLabel('requester', window.t('change-management.pdf.requester'))}</strong></td>
+                    <td style="padding: var(--space-2, 8px); border: 1px solid #ddd;">${c.requester_name ? escapeHtml(c.requester_name) : window.t('change-management.pdf.not_set')}</td>
+                    <td style="padding: var(--space-2, 8px); border: 1px solid #ddd; background: #f9f9f9;"><strong>${cmLabel('assigned_to', window.t('change-management.pdf.assigned_to'))}</strong></td>
+                    <td style="padding: var(--space-2, 8px); border: 1px solid #ddd;">${c.assigned_to_name ? escapeHtml(c.assigned_to_name) : window.t('change-management.pdf.not_set')}</td>
                 </tr>
                 <tr>
-                    <td style="padding: 8px; border: 1px solid #ddd; background: #f9f9f9;"><strong>${cmLabel('approver', window.t('change-management.pdf.approver'))}</strong></td>
-                    <td style="padding: 8px; border: 1px solid #ddd;" colspan="3">${c.approver_name ? escapeHtml(c.approver_name) : window.t('change-management.pdf.not_set')}</td>
+                    <td style="padding: var(--space-2, 8px); border: 1px solid #ddd; background: #f9f9f9;"><strong>${cmLabel('approver', window.t('change-management.pdf.approver'))}</strong></td>
+                    <td style="padding: var(--space-2, 8px); border: 1px solid #ddd;" colspan="3">${c.approver_name ? escapeHtml(c.approver_name) : window.t('change-management.pdf.not_set')}</td>
                 </tr>
                 ${c.work_start_datetime || c.work_end_datetime ? `<tr>
-                    <td style="padding: 8px; border: 1px solid #ddd; background: #f9f9f9;"><strong>${cmLabel('work_start', window.t('change-management.pdf.work_start'))}</strong></td>
-                    <td style="padding: 8px; border: 1px solid #ddd;">${c.work_start_datetime ? formatNaiveDateTime(c.work_start_datetime) : window.t('change-management.pdf.not_set')}</td>
-                    <td style="padding: 8px; border: 1px solid #ddd; background: #f9f9f9;"><strong>${cmLabel('work_end', window.t('change-management.pdf.work_end'))}</strong></td>
-                    <td style="padding: 8px; border: 1px solid #ddd;">${c.work_end_datetime ? formatNaiveDateTime(c.work_end_datetime) : window.t('change-management.pdf.not_set')}</td>
+                    <td style="padding: var(--space-2, 8px); border: 1px solid #ddd; background: #f9f9f9;"><strong>${cmLabel('work_start', window.t('change-management.pdf.work_start'))}</strong></td>
+                    <td style="padding: var(--space-2, 8px); border: 1px solid #ddd;">${c.work_start_datetime ? formatNaiveDateTime(c.work_start_datetime) : window.t('change-management.pdf.not_set')}</td>
+                    <td style="padding: var(--space-2, 8px); border: 1px solid #ddd; background: #f9f9f9;"><strong>${cmLabel('work_end', window.t('change-management.pdf.work_end'))}</strong></td>
+                    <td style="padding: var(--space-2, 8px); border: 1px solid #ddd;">${c.work_end_datetime ? formatNaiveDateTime(c.work_end_datetime) : window.t('change-management.pdf.not_set')}</td>
                 </tr>` : ''}
                 ${c.outage_start_datetime || c.outage_end_datetime ? `<tr>
-                    <td style="padding: 8px; border: 1px solid #ddd; background: #f9f9f9;"><strong>${cmLabel('outage_start', window.t('change-management.pdf.outage_start'))}</strong></td>
-                    <td style="padding: 8px; border: 1px solid #ddd;">${c.outage_start_datetime ? formatNaiveDateTime(c.outage_start_datetime) : window.t('change-management.pdf.not_set')}</td>
-                    <td style="padding: 8px; border: 1px solid #ddd; background: #f9f9f9;"><strong>${cmLabel('outage_end', window.t('change-management.pdf.outage_end'))}</strong></td>
-                    <td style="padding: 8px; border: 1px solid #ddd;">${c.outage_end_datetime ? formatNaiveDateTime(c.outage_end_datetime) : window.t('change-management.pdf.not_set')}</td>
+                    <td style="padding: var(--space-2, 8px); border: 1px solid #ddd; background: #f9f9f9;"><strong>${cmLabel('outage_start', window.t('change-management.pdf.outage_start'))}</strong></td>
+                    <td style="padding: var(--space-2, 8px); border: 1px solid #ddd;">${c.outage_start_datetime ? formatNaiveDateTime(c.outage_start_datetime) : window.t('change-management.pdf.not_set')}</td>
+                    <td style="padding: var(--space-2, 8px); border: 1px solid #ddd; background: #f9f9f9;"><strong>${cmLabel('outage_end', window.t('change-management.pdf.outage_end'))}</strong></td>
+                    <td style="padding: var(--space-2, 8px); border: 1px solid #ddd;">${c.outage_end_datetime ? formatNaiveDateTime(c.outage_end_datetime) : window.t('change-management.pdf.not_set')}</td>
                 </tr>` : ''}
             </table>
     `;
@@ -3221,7 +3221,7 @@ function buildPdfContent() {
     sections.forEach(section => {
         if (section.content && section.content.trim()) {
             html += `
-                <h3 style="color: #00897b; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-top: 20px;">${section.title}</h3>
+                <h3 style="color: #00897b; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-top: var(--space-5, 20px);">${section.title}</h3>
                 <div style="line-height: 1.6;">${safeChangeHtml(section.content)}</div>
             `;
         }
@@ -3230,18 +3230,18 @@ function buildPdfContent() {
     // Everything else the change view shows (Ed: "includes all info about the change e.g. the
     // score diagram"). The view's own renderers, so the PDF can never show something different;
     // their buttons and inputs are taken out below.
-    if (c.risk_likelihood && c.risk_impact_score) html += `<div style="margin-top: 20px;">${ChangeRisk.matrix(c)}</div>`;
+    if (c.risk_likelihood && c.risk_impact_score) html += `<div style="margin-top: var(--space-5, 20px);">${ChangeRisk.matrix(c)}</div>`;
     if (c.status_stage === 'done' && (c.pir_was_successful !== null || c.pir_actual_start || c.pir_lessons_learned)) html += renderPirDetail(c);
     try { html += renderApprovalPanel(c); } catch (e) { /* approvals not in use */ }
     html += renderLinkedIncidents(c);
     if (c.attachments && c.attachments.length) {
-        html += `<h3 style="color: #00897b; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-top: 20px;">${escapeHtml(window.t('change-management.detail.attachments', { count: c.attachments.length }))}</h3>`
+        html += `<h3 style="color: #00897b; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-top: var(--space-5, 20px);">${escapeHtml(window.t('change-management.detail.attachments', { count: c.attachments.length }))}</h3>`
             + `<ul style="margin: 6px 0 0 18px; padding: 0;">${c.attachments.map(a => `<li>${escapeHtml(a.file_name || a.filename || a.name || '')}</li>`).join('')}</ul>`;
     }
     // The activity history as it is on screen (loaded with the change).
     const timeline = document.getElementById('activityTimeline');
     if (timeline && timeline.textContent.trim()) {
-        html += `<h3 style="color: #00897b; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-top: 20px;">${escapeHtml(window.t('change-management.detail.activity'))}</h3>`
+        html += `<h3 style="color: #00897b; border-bottom: 1px solid #ddd; padding-bottom: 5px; margin-top: var(--space-5, 20px);">${escapeHtml(window.t('change-management.detail.activity'))}</h3>`
             + `<div class="activity-timeline">${timeline.innerHTML}</div>`;
     }
 

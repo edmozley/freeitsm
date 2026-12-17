@@ -69,9 +69,9 @@ if (!$__hasAnalystAccount && !empty($ss_user_email)) {
         position: absolute;
         top: 100%;
         right: 0;
-        margin-top: 8px;
+        margin-top: var(--space-2, 8px);
         background: var(--surface, #fff);
-        border-radius: 8px;
+        border-radius: var(--radius-lg, 8px);
         box-shadow: 0 6px 30px rgba(0,0,0,0.25);
         min-width: 240px;
         z-index: 1100;
@@ -81,7 +81,7 @@ if (!$__hasAnalystAccount && !empty($ss_user_email)) {
     .ss-user-menu.active { display: block; }
 
     .ss-menu-header {
-        padding: 16px;
+        padding: var(--space-4, 16px);
         border-bottom: 1px solid var(--border-soft, #eee);
     }
     /* 🔴 These three had to move WITH the surface above them, not after it.
@@ -103,7 +103,7 @@ if (!$__hasAnalystAccount && !empty($ss_user_email)) {
         display: flex;
         align-items: center;
         gap: 10px;
-        padding: 11px 16px;
+        padding: 11px var(--space-4, 16px);
         cursor: pointer;
         font-size: var(--font-size-md, 13px);
         color: var(--text, #333);
@@ -142,7 +142,7 @@ if (!$__hasAnalystAccount && !empty($ss_user_email)) {
     .ss-modal.active { display: flex; }
     .ss-modal-box {
         background: var(--surface, #fff);
-        border-radius: 8px;
+        border-radius: var(--radius-lg, 8px);
         width: 90%;
         max-width: 460px;
         max-height: 90vh;
@@ -150,7 +150,7 @@ if (!$__hasAnalystAccount && !empty($ss_user_email)) {
         box-shadow: 0 8px 30px rgba(0,0,0,0.2);
     }
     .ss-modal-header {
-        padding: 20px 24px;
+        padding: var(--space-5, 20px) var(--space-6, 24px);
         border-bottom: 1px solid var(--border, #e0e0e0);
         font-size: var(--font-size-2xl, 18px);
         font-weight: 600;
@@ -163,13 +163,13 @@ if (!$__hasAnalystAccount && !empty($ss_user_email)) {
         background: none;
         border: none;
         cursor: pointer;
-        padding: 4px;
+        padding: var(--space-1, 4px);
         color: var(--text-dim, #999);
         font-size: var(--font-size-3xl, 20px);
         line-height: 1;
     }
     .ss-modal-close:hover { color: var(--text, #333); }
-    .ss-modal-body { padding: 24px; }
+    .ss-modal-body { padding: var(--space-6, 24px); }
 
     /* Appearance picker — the portal's equivalent of the analyst waffle-menu
        palette swatches. Swatch colours are literal on purpose: they must show
@@ -178,10 +178,10 @@ if (!$__hasAnalystAccount && !empty($ss_user_email)) {
     .ss-theme-option {
         display: flex;
         align-items: center;
-        gap: 8px;
-        padding: 8px 14px;
+        gap: var(--space-2, 8px);
+        padding: var(--space-2, 8px) 14px;
         border: 1px solid var(--border, #d1d5db);
-        border-radius: 6px;
+        border-radius: var(--radius-md, 6px);
         background: var(--surface, #fff);
         color: var(--text, #333);
         font-size: var(--font-size-md, 13px);
@@ -195,21 +195,21 @@ if (!$__hasAnalystAccount && !empty($ss_user_email)) {
         box-shadow: 0 0 0 2px var(--ss-accent-soft, #d1fae5);
     }
     .ss-theme-swatch {
-        width: 18px; height: 18px; border-radius: 4px;
+        width: 18px; height: 18px; border-radius: var(--radius-sm, 4px);
         border: 1px solid rgba(0,0,0,.15);
         display: inline-block;
     }
     .ss-theme-swatch-default { background: linear-gradient(135deg, #ffffff 50%, #f3f4f6 50%); }
     .ss-theme-swatch-dark    { background: linear-gradient(135deg, #1f2937 50%, #111827 50%); }
     .ss-modal-footer {
-        padding: 16px 24px;
+        padding: var(--space-4, 16px) var(--space-6, 24px);
         border-top: 1px solid var(--border, #e0e0e0);
         display: flex;
         gap: 10px;
         justify-content: flex-end;
     }
 
-    .ss-form-group { margin-bottom: 16px; }
+    .ss-form-group { margin-bottom: var(--space-4, 16px); }
     .ss-form-label {
         display: block;
         margin-bottom: 6px;
@@ -219,9 +219,9 @@ if (!$__hasAnalystAccount && !empty($ss_user_email)) {
     }
     .ss-form-input {
         width: 100%;
-        padding: 10px 12px;
+        padding: 10px var(--space-3, 12px);
         border: 1px solid var(--border, #ddd);
-        border-radius: 4px;
+        border-radius: var(--radius-sm, 4px);
         font-size: var(--font-size-md, 13px);
         font-family: inherit;
         background: var(--surface, #fff);
@@ -241,13 +241,13 @@ if (!$__hasAnalystAccount && !empty($ss_user_email)) {
     .ss-form-hint {
         font-size: var(--font-size-xs, 11px);
         color: var(--text-dim, #999);
-        margin-top: 4px;
+        margin-top: var(--space-1, 4px);
     }
 
     .ss-btn {
         padding: 9px 18px;
         border: none;
-        border-radius: 4px;
+        border-radius: var(--radius-sm, 4px);
         cursor: pointer;
         font-size: var(--font-size-md, 13px);
         font-weight: 500;
@@ -263,9 +263,9 @@ if (!$__hasAnalystAccount && !empty($ss_user_email)) {
 
     .ss-msg {
         padding: 10px 14px;
-        border-radius: 4px;
+        border-radius: var(--radius-sm, 4px);
         font-size: var(--font-size-md, 13px);
-        margin-bottom: 16px;
+        margin-bottom: var(--space-4, 16px);
         display: none;
     }
     .ss-msg.success { display: block; background: var(--success-bg, #e8f5e9); color: var(--success-text, #2e7d32); border: 1px solid var(--success-border, #c8e6c9); }
@@ -289,16 +289,16 @@ if (!$__hasAnalystAccount && !empty($ss_user_email)) {
 
     /* MFA specific */
     .ss-mfa-status-card {
-        padding: 16px;
-        border-radius: 6px;
-        margin-bottom: 16px;
+        padding: var(--space-4, 16px);
+        border-radius: var(--radius-md, 6px);
+        margin-bottom: var(--space-4, 16px);
     }
     /* ⚠️ The MFA modal shares `.ss-modal-box` with the account modal, so
        theming that box's background made every hardcoded dark colour in here
        dark-on-dark. These had to be done in the same pass, not left for later. */
     .ss-mfa-status-card.enabled { background: var(--success-bg, #e8f5e9); border: 1px solid var(--success-border, #c8e6c9); }
     .ss-mfa-status-card.not-enabled { background: var(--surface-3, #f5f5f5); border: 1px solid var(--border, #e0e0e0); }
-    .ss-mfa-status-title { font-size: var(--font-size-lg, 14px); font-weight: 600; margin-bottom: 4px; color: var(--text, #333); }
+    .ss-mfa-status-title { font-size: var(--font-size-lg, 14px); font-weight: 600; margin-bottom: var(--space-1, 4px); color: var(--text, #333); }
     .ss-mfa-status-desc { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); }
 
     /* 🔴 The QR code stays on a WHITE plate in both themes, deliberately. A QR
@@ -307,19 +307,19 @@ if (!$__hasAnalystAccount && !empty($ss_user_email)) {
        the quiet zone, not decoration. */
     .ss-qr-container {
         text-align: center;
-        padding: 16px;
+        padding: var(--space-4, 16px);
         background: #fff;
         border: 1px solid var(--border, #eee);
-        border-radius: 6px;
-        margin-bottom: 16px;
+        border-radius: var(--radius-md, 6px);
+        margin-bottom: var(--space-4, 16px);
     }
     .ss-qr-container img { image-rendering: pixelated; }
-    .ss-secret-display { text-align: center; margin-bottom: 16px; }
+    .ss-secret-display { text-align: center; margin-bottom: var(--space-4, 16px); }
     .ss-secret-display code {
         background: var(--surface-3, #f5f5f5);
         color: var(--text, #333);
-        padding: 8px 14px;
-        border-radius: 4px;
+        padding: var(--space-2, 8px) 14px;
+        border-radius: var(--radius-sm, 4px);
         font-size: var(--font-size-lg, 14px);
         font-family: 'Consolas', monospace;
         letter-spacing: 2px;
@@ -434,19 +434,19 @@ if (!$__hasAnalystAccount && !empty($ss_user_email)) {
                 </div>
             </div>
 
-            <div style="margin-bottom:24px;">
+            <div style="margin-bottom:var(--space-6, 24px);">
                 <button class="ss-btn ss-btn-primary" id="ssNameSaveBtn" onclick="ssSavePreferredName()"><?php echo htmlspecialchars(t('self-service.account.save')); ?></button>
             </div>
 
             <?php /* GH #308: other addresses - mail from them files under this account. Each is
                      linked only once the link emailed to it is opened (confirm-address.php).
                      Hidden until the server says the feature is there. */ ?>
-            <div id="ssAddrBlock" style="border-top:1px solid var(--border, #e0e0e0); padding-top:20px; margin-bottom:24px;" hidden>
+            <div id="ssAddrBlock" style="border-top:1px solid var(--border, #e0e0e0); padding-top:var(--space-5, 20px); margin-bottom:var(--space-6, 24px);" hidden>
                 <div style="font-size:var(--font-size-xl, 16px);font-weight:600;color:var(--text,#333);margin-bottom:6px;"><?php echo htmlspecialchars(t('self-service.account.addr_title')); ?></div>
-                <div class="ss-form-hint" style="margin-bottom:12px;"><?php echo htmlspecialchars(t('self-service.account.addr_intro')); ?></div>
+                <div class="ss-form-hint" style="margin-bottom:var(--space-3, 12px);"><?php echo htmlspecialchars(t('self-service.account.addr_intro')); ?></div>
                 <div id="ssAddrMsg" class="ss-msg"></div>
-                <div id="ssAddrList" style="margin-bottom:12px;"></div>
-                <div style="display:flex;gap:8px;">
+                <div id="ssAddrList" style="margin-bottom:var(--space-3, 12px);"></div>
+                <div style="display:flex;gap:var(--space-2, 8px);">
                     <input type="email" class="ss-form-input" id="ssAddrNew" maxlength="255" placeholder="<?php echo htmlspecialchars(t('self-service.account.addr_placeholder')); ?>" autocomplete="off" style="flex:1;">
                     <button class="ss-btn ss-btn-primary" id="ssAddrAddBtn" onclick="ssAddAddress()"><?php echo htmlspecialchars(t('self-service.account.addr_add')); ?></button>
                 </div>
@@ -457,8 +457,8 @@ if (!$__hasAnalystAccount && !empty($ss_user_email)) {
                  users have no waffle menu, so their picker lives here. Saves and
                  applies immediately — no page reload, because the whole portal is
                  driven by theme tokens on <html data-theme>. -->
-            <div style="border-top:1px solid var(--border, #e0e0e0); padding-top:20px; margin-bottom:24px;">
-                <div style="font-size:var(--font-size-xl, 16px);font-weight:600;color:var(--text,#333);margin-bottom:12px;">
+            <div style="border-top:1px solid var(--border, #e0e0e0); padding-top:var(--space-5, 20px); margin-bottom:var(--space-6, 24px);">
+                <div style="font-size:var(--font-size-xl, 16px);font-weight:600;color:var(--text,#333);margin-bottom:var(--space-3, 12px);">
                     <?php echo htmlspecialchars(t('self-service.account.appearance')); ?>
                 </div>
                 <div class="ss-theme-picker" id="ssThemePicker">
@@ -486,8 +486,8 @@ if (!$__hasAnalystAccount && !empty($ss_user_email)) {
                 }
                 if (!array_key_exists($__ssLang, I18n::getSupportedLocales())) $__ssLang = '';
             ?>
-            <div style="border-top:1px solid var(--border, #e0e0e0); padding-top:20px; margin-bottom:24px;">
-                <label for="ssLanguage" style="display:block;font-size:var(--font-size-xl, 16px);font-weight:600;color:var(--text,#333);margin-bottom:12px;">
+            <div style="border-top:1px solid var(--border, #e0e0e0); padding-top:var(--space-5, 20px); margin-bottom:var(--space-6, 24px);">
+                <label for="ssLanguage" style="display:block;font-size:var(--font-size-xl, 16px);font-weight:600;color:var(--text,#333);margin-bottom:var(--space-3, 12px);">
                     <?php echo htmlspecialchars(t('self-service.account.language')); ?>
                 </label>
                 <select id="ssLanguage" class="ss-form-input" onchange="ssSetLanguage(this.value)">
@@ -510,8 +510,8 @@ if (!$__hasAnalystAccount && !empty($ss_user_email)) {
                 }
                 $__ssPwOff = $__ssPwElsewhere ? ' disabled' : '';
             ?>
-            <div style="border-top:1px solid var(--border, #e0e0e0); padding-top:20px;">
-                <div style="font-size:var(--font-size-xl, 16px);font-weight:600;color:var(--text,#333);margin-bottom:16px;"><?php echo htmlspecialchars(t('self-service.account.change_password')); ?></div>
+            <div style="border-top:1px solid var(--border, #e0e0e0); padding-top:var(--space-5, 20px);">
+                <div style="font-size:var(--font-size-xl, 16px);font-weight:600;color:var(--text,#333);margin-bottom:var(--space-4, 16px);"><?php echo htmlspecialchars(t('self-service.account.change_password')); ?></div>
                 <?php if ($__ssPwElsewhere): ?>
                 <div class="ss-msg info" id="ssPwElsewhere"><?php echo htmlspecialchars(t('self-service.account.pw_managed_' . $__ssPwElsewhere)); ?></div>
                 <?php endif; ?>
@@ -630,7 +630,7 @@ async function ssLoadAddresses() {
         const row = (email, note, removable) => '<div style="display:flex;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--border-soft, #eee);">'
             + '<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;">' + ssAddrEsc(email) + '</span>'
             + '<span class="ss-form-hint" style="margin:0;">' + ssAddrEsc(note) + '</span>'
-            + (removable ? '<button class="ss-btn ss-btn-secondary" style="padding:4px 10px;" data-addr="' + ssAddrEsc(email) + '" onclick="ssRemoveAddress(this.dataset.addr)">' + ssAddrEsc(window.t('self-service.account.addr_remove')) + '</button>' : '')
+            + (removable ? '<button class="ss-btn ss-btn-secondary" style="padding:var(--space-1, 4px) 10px;" data-addr="' + ssAddrEsc(email) + '" onclick="ssRemoveAddress(this.dataset.addr)">' + ssAddrEsc(window.t('self-service.account.addr_remove')) + '</button>' : '')
             + '</div>';
         document.getElementById('ssAddrList').innerHTML =
             (data.main ? row(data.main, window.t('self-service.account.addr_main'), false) : '')
@@ -940,7 +940,7 @@ function ssRenderMfaContent() {
                 '<div class="ss-mfa-status-desc">' + _ssEsc(window.t('self-service.mfa.enabled_desc')) + '</div>' +
             '</div>' +
             '<div>' +
-                '<p style="font-size:var(--font-size-md, 13px);color:var(--text-muted,#666);margin:0 0 12px 0;">' + _ssEsc(window.t('self-service.mfa.disable_prompt')) + '</p>' +
+                '<p style="font-size:var(--font-size-md, 13px);color:var(--text-muted,#666);margin:0 0 var(--space-3, 12px) 0;">' + _ssEsc(window.t('self-service.mfa.disable_prompt')) + '</p>' +
                 '<div class="ss-form-group">' +
                     '<input type="password" class="ss-form-input" id="ssMfaDisablePw" placeholder="' + _ssEsc(window.t('self-service.mfa.disable_placeholder')) + '">' +
                 '</div>' +
@@ -984,13 +984,13 @@ async function ssStartMfaSetup() {
         }
 
         container.innerHTML =
-            '<p style="font-size:var(--font-size-md, 13px);color:var(--text,#333);margin:0 0 16px 0;">' + window.t('self-service.mfa.step1') + '</p>' +
+            '<p style="font-size:var(--font-size-md, 13px);color:var(--text,#333);margin:0 0 var(--space-4, 16px) 0;">' + window.t('self-service.mfa.step1') + '</p>' +
             '<div class="ss-qr-container">' + qrHtml + '</div>' +
             '<div class="ss-secret-display">' +
                 '<code>' + _ssEsc(data.secret) + '</code>' +
                 '<p>' + _ssEsc(window.t('self-service.mfa.manual_key')) + '</p>' +
             '</div>' +
-            '<p style="font-size:var(--font-size-md, 13px);color:var(--text,#333);margin:0 0 12px 0;">' + window.t('self-service.mfa.step2') + '</p>' +
+            '<p style="font-size:var(--font-size-md, 13px);color:var(--text,#333);margin:0 0 var(--space-3, 12px) 0;">' + window.t('self-service.mfa.step2') + '</p>' +
             '<div class="ss-verify-row">' +
                 '<div class="ss-form-group">' +
                     '<input type="text" class="ss-form-input ss-otp-input" id="ssMfaVerifyCode" maxlength="6" placeholder="000000" inputmode="numeric" autocomplete="one-time-code">' +

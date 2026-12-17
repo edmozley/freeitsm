@@ -5,14 +5,14 @@
     display: flex; align-items: center;
     background: none; border: none;
     color: rgba(255,255,255,0.75);
-    cursor: pointer; padding: 4px 6px; border-radius: 4px; position: relative;
+    cursor: pointer; padding: var(--space-1, 4px) 6px; border-radius: var(--radius-sm, 4px); position: relative;
     transition: color 150ms ease, background 150ms ease, transform 140ms cubic-bezier(0.23,1,0.32,1);
 }
 .nb-btn:hover { color: #fff; background: rgba(255,255,255,0.1); }
 .nb-btn:active { transform: scale(0.94); }
 .nb-count {
     position: absolute; top: -1px; right: -2px;
-    min-width: 16px; padding: 0 4px; border-radius: 8px;
+    min-width: 16px; padding: 0 var(--space-1, 4px); border-radius: var(--radius-lg, 8px);
     background: #dc2626; color: #fff;
     font-size: var(--font-size-xs, 11px); font-weight: 700; line-height: 16px; text-align: center;
 }
@@ -21,7 +21,7 @@
     display: none; position: absolute; top: 34px; right: 0;
     width: 360px; max-height: 60vh; overflow-y: auto;
     background: var(--surface, #fff); color: var(--text, #333);
-    border: 1px solid var(--border, #e0e0e0); border-radius: 8px;
+    border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-lg, 8px);
     box-shadow: 0 8px 24px rgba(0,0,0,0.18);
     z-index: 2000; text-align: left;
 }
@@ -54,7 +54,7 @@
 /* Unread carries a left edge rather than a bold background: the panel is
    mostly unread, so colouring them all just makes a solid block. */
 .nb-item.unread { border-left: 3px solid var(--accent, #0078d4); padding-left: 11px; }
-.nb-item-top { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 2px; }
+.nb-item-top { display: flex; justify-content: space-between; gap: var(--space-2, 8px); margin-bottom: 2px; }
 .nb-item-ref { font-size: var(--font-size-sm, 12px); font-weight: 600; color: var(--accent, #0078d4); }
 /* The age sits on the BOTTOM row, hard right, rather than up beside the
    reference. Against a variable-length ticket number it never landed in
@@ -102,12 +102,12 @@
 .nb-info:focus-visible { outline: 2px solid var(--accent, #0078d4); outline-offset: 1px; }
 .nb-info + .nb-clear { margin-left: 0; }
 /* The explanation opens under its row, outside the row's link. */
-.nb-explain { padding: 10px 14px 12px; border-bottom: 1px solid var(--border, #e0e0e0); background: var(--surface-2, #fafafa); font-size: var(--font-size-sm, 12px); color: var(--text, #333); }
+.nb-explain { padding: 10px 14px var(--space-3, 12px); border-bottom: 1px solid var(--border, #e0e0e0); background: var(--surface-2, #fafafa); font-size: var(--font-size-sm, 12px); color: var(--text, #333); }
 .nb-ex-title { font-weight: 700; font-size: var(--font-size-sm, 12px); margin-bottom: 6px; }
-.nb-ex-row { display: grid; grid-template-columns: 92px 1fr; gap: 8px; padding: 2px 0; }
+.nb-ex-row { display: grid; grid-template-columns: 92px 1fr; gap: var(--space-2, 8px); padding: 2px 0; }
 .nb-ex-label { color: var(--text-dim, #888); }
 .nb-ex-value { overflow-wrap: anywhere; }
-.nb-ex-ok, .nb-ex-warn { grid-template-columns: 1fr; margin-top: 4px; font-weight: 600; }
+.nb-ex-ok, .nb-ex-warn { grid-template-columns: 1fr; margin-top: var(--space-1, 4px); font-weight: 600; }
 .nb-ex-ok { color: var(--success-text, #2e7d32); }
 .nb-ex-warn { color: var(--warning-text, #92400e); }
 .nb-ex-note { margin-top: 6px; color: var(--text-dim, #888); font-style: italic; }
@@ -143,10 +143,10 @@
     /* Same reasoning as the war-room panel: anything wider than the
        viewport makes iOS reflow the whole page to desktop. */
     .nb-panel { position: fixed; top: 48px; right: 4px; left: 4px; width: auto; max-height: 70vh; }
-    .nb-btn { padding: 8px; }
+    .nb-btn { padding: var(--space-2, 8px); }
     /* Same button, sized as a real tap target. */
     .nb-clear { width: 28px; height: 28px; margin: -4px -4px -4px 0; font-size: var(--font-size-xl, 16px); }
     .nb-clear svg { width: 10px; height: 10px; }
-    .nb-info { width: 28px; height: 28px; margin: -4px 8px -4px auto; font-size: var(--font-size-xl, 16px); }
+    .nb-info { width: 28px; height: 28px; margin: -4px var(--space-2, 8px) -4px auto; font-size: var(--font-size-xl, 16px); }
     .nb-ex-row { grid-template-columns: 84px 1fr; }
 }

@@ -51,9 +51,9 @@ $translationNamespaces = ['common', 'system'];
         .companies-container { flex: 1; min-height: 0; overflow-y: auto; }
         /* Page layout, title and subtitle: assets/css/system-page.css (.sys-page). */
 
-        .settings-card { background: var(--surface, #fff); border-radius: 8px; padding: 24px; box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.08)); margin-bottom: 24px; }
+        .settings-card { background: var(--surface, #fff); border-radius: var(--radius-lg, 8px); padding: var(--space-6, 24px); box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.08)); margin-bottom: var(--space-6, 24px); }
 
-        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 6px; font-size: var(--font-size-md, 13px); font-weight: 600; border: none; cursor: pointer; transition: all 0.15s; }
+        .btn { display: inline-flex; align-items: center; gap: var(--space-2, 8px); padding: 10px var(--space-5, 20px); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); font-weight: 600; border: none; cursor: pointer; transition: all 0.15s; }
         .btn-primary { background: var(--sys-accent, #546e7a); color: var(--sys-on-accent, #fff); }
         .btn-primary:hover { background: #455a64; }
         .btn-secondary { background: var(--sys-accent-soft, #eceff1); color: #455a64; }
@@ -61,39 +61,39 @@ $translationNamespaces = ['common', 'system'];
         .btn:disabled { opacity: 0.5; cursor: not-allowed; }
 
         /* Companies table */
-        .companies-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
-        .add-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: var(--sys-accent, #546e7a); color: var(--sys-on-accent, #fff); border: none; border-radius: 6px; font-size: var(--font-size-md, 13px); font-weight: 600; cursor: pointer; }
+        .companies-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-4, 16px); }
+        .add-btn { display: inline-flex; align-items: center; gap: 6px; padding: var(--space-2, 8px) var(--space-4, 16px); background: var(--sys-accent, #546e7a); color: var(--sys-on-accent, #fff); border: none; border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); font-weight: 600; cursor: pointer; }
         .add-btn:hover { background: #455a64; }
         table.companies { width: 100%; border-collapse: collapse; font-size: var(--font-size-md, 13px); }
-        table.companies th { text-align: left; color: var(--text-dim, #888); font-weight: 600; font-size: var(--font-size-sm, 12px); padding: 8px 10px; border-bottom: 1px solid var(--border-soft, #eee); }
+        table.companies th { text-align: left; color: var(--text-dim, #888); font-weight: 600; font-size: var(--font-size-sm, 12px); padding: var(--space-2, 8px) 10px; border-bottom: 1px solid var(--border-soft, #eee); }
         table.companies td { padding: 10px; border-bottom: 1px solid var(--border-soft, #f2f2f2); color: var(--text, #444); vertical-align: middle; }
         table.companies tr:last-child td { border-bottom: none; }
         .status-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: var(--font-size-xs, 11px); font-weight: 600; }
         .status-badge.on { background: #e8f5e9; color: #2e7d32; }
         .status-badge.off { background: #f0f0f0; color: #999; }
-        .badge-default { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: var(--font-size-xs, 11px); background: #e3f2fd; color: #1565c0; margin-left: 8px; }
-        .domain-chip { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: var(--font-size-xs, 11px); background: #ede7f6; color: #5e35b1; margin: 2px 4px 2px 0; }
+        .badge-default { display: inline-block; padding: 2px var(--space-2, 8px); border-radius: var(--radius-xl, 10px); font-size: var(--font-size-xs, 11px); background: #e3f2fd; color: #1565c0; margin-left: var(--space-2, 8px); }
+        .domain-chip { display: inline-block; padding: 2px var(--space-2, 8px); border-radius: var(--radius-xl, 10px); font-size: var(--font-size-xs, 11px); background: #ede7f6; color: #5e35b1; margin: 2px var(--space-1, 4px) 2px 0; }
 
         /* Public email domains card */
         .card-title { font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #333); margin: 0 0 6px 0; }
-        .card-hint { font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); margin: 0 0 16px 0; line-height: 1.5; }
-        .freemail-chip { display: inline-flex; align-items: center; gap: 6px; padding: 4px 6px 4px 10px; border-radius: 14px; font-size: var(--font-size-sm, 12px); background: var(--sys-accent-soft, #eceff1); color: #37474f; margin: 2px 6px 2px 0; }
+        .card-hint { font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); margin: 0 0 var(--space-4, 16px) 0; line-height: 1.5; }
+        .freemail-chip { display: inline-flex; align-items: center; gap: 6px; padding: var(--space-1, 4px) 6px var(--space-1, 4px) 10px; border-radius: 14px; font-size: var(--font-size-sm, 12px); background: var(--sys-accent-soft, #eceff1); color: #37474f; margin: 2px 6px 2px 0; }
         .freemail-chip button { background: none; border: none; cursor: pointer; color: #90a4ae; font-size: var(--font-size-lg, 14px); line-height: 1; padding: 0 2px; border-radius: 50%; }
         .freemail-chip button:hover { color: #c62828; }
         .freemail-none { color: var(--text-faint, #aaa); font-size: var(--font-size-sm, 12px); font-style: italic; }
-        .builtin-freemail { margin-top: 16px; }
+        .builtin-freemail { margin-top: var(--space-4, 16px); }
         .builtin-toggle { background: none; border: none; padding: 0; cursor: pointer; color: #607d8b; font-size: var(--font-size-sm, 12px); font-weight: 600; }
         .builtin-toggle:hover { text-decoration: underline; }
-        #builtinFreemailList { margin-top: 8px; }
-        .builtin-chip { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: var(--font-size-xs, 11px); background: var(--surface-3, #f5f5f5); color: var(--text-faint, #999); margin: 2px 4px 2px 0; }
+        #builtinFreemailList { margin-top: var(--space-2, 8px); }
+        .builtin-chip { display: inline-block; padding: 2px var(--space-2, 8px); border-radius: var(--radius-xl, 10px); font-size: var(--font-size-xs, 11px); background: var(--surface-3, #f5f5f5); color: var(--text-faint, #999); margin: 2px var(--space-1, 4px) 2px 0; }
         .domains-none { color: var(--text-faint, #bbb); }
         #freemailInput { background: var(--surface, #fff); color: var(--text, #333); }
-        .table-action-btn { background: none; border: none; cursor: pointer; color: #607d8b; padding: 4px 8px; font-size: var(--font-size-md, 13px); border-radius: 4px; }
+        .table-action-btn { background: none; border: none; cursor: pointer; color: #607d8b; padding: var(--space-1, 4px) var(--space-2, 8px); font-size: var(--font-size-md, 13px); border-radius: var(--radius-sm, 4px); }
         .table-action-btn:hover { background: var(--sys-accent-soft, #eceff1); }
-        .empty-row td { text-align: center; color: var(--text-faint, #aaa); padding: 24px; font-style: italic; }
+        .empty-row td { text-align: center; color: var(--text-faint, #aaa); padding: var(--space-6, 24px); font-style: italic; }
 
         /* SSO help banner */
-        .sso-banner { display: flex; align-items: center; gap: 12px; text-decoration: none; background: linear-gradient(135deg, #eef2ff, #e0e7ff); border: 1px solid #c7d2fe; border-radius: 8px; padding: 14px 18px; margin-bottom: 20px; }
+        .sso-banner { display: flex; align-items: center; gap: var(--space-3, 12px); text-decoration: none; background: linear-gradient(135deg, #eef2ff, #e0e7ff); border: 1px solid #c7d2fe; border-radius: var(--radius-lg, 8px); padding: 14px 18px; margin-bottom: var(--space-5, 20px); }
         .sso-banner svg { flex-shrink: 0; }
         .sso-banner .sso-text { flex: 1; color: #3730a3; font-size: var(--font-size-lg, 14px); line-height: 1.45; }
         .sso-banner .sso-text strong { display: block; font-size: var(--font-size-lg, 14px); margin-bottom: 1px; }
@@ -113,7 +113,7 @@ $translationNamespaces = ['common', 'system'];
         [data-theme-mode="dark"] .domain-chip { background: #332a45; color: #c9b6ec; }
         [data-theme-mode="dark"] .freemail-chip button:hover { color: #fca5a5; }
         [data-theme-mode="dark"] .sso-banner { filter: brightness(0.82); }
-        .co-search { width: 400px; max-width: 100%; padding: 8px 10px; border: 1px solid var(--border, #d1d5db); border-radius: 6px; font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); }
+        .co-search { width: 400px; max-width: 100%; padding: var(--space-2, 8px) 10px; border: 1px solid var(--border, #d1d5db); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); }
         .co-ref { display: block; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); font-weight: 400; margin-top: 2px; }
     </style>
     <!-- Mobile layer LAST, after this page's own <style> (Techniques §9). -->
@@ -164,7 +164,7 @@ $translationNamespaces = ['common', 'system'];
         <div class="settings-card" id="companyListsCard" style="display: none;">
             <h2 id="company-lists" class="card-title"><?php echo htmlspecialchars(t('system.companies.lists_title')); ?></h2>
             <p class="card-hint"><?php echo htmlspecialchars(t('system.companies.lists_hint')); ?></p>
-            <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap;">
+            <div style="display: flex; gap: var(--space-2, 8px); align-items: center; flex-wrap: wrap;">
                 <label for="listAfterInput"><?php echo htmlspecialchars(t('system.companies.lists_after')); ?></label>
                 <input type="number" id="listAfterInput" min="0" max="1000" step="1" style="width: 90px;">
                 <button type="button" class="btn btn-primary" id="listAfterSave"><?php echo htmlspecialchars(t('system.companies.lists_save')); ?></button>
@@ -179,7 +179,7 @@ $translationNamespaces = ['common', 'system'];
             <p class="card-hint"><?php echo htmlspecialchars(t('system.companies.freemail_hint')); ?></p>
 
             <div id="customFreemailList"></div>
-            <div style="display: flex; gap: 8px; margin-top: 8px; max-width: 420px;">
+            <div style="display: flex; gap: var(--space-2, 8px); margin-top: var(--space-2, 8px); max-width: 420px;">
                 <input type="text" id="freemailInput" placeholder="<?php echo htmlspecialchars(t('system.companies.freemail_placeholder')); ?>" style="flex: 1;">
                 <button type="button" class="btn btn-secondary" id="addFreemailBtn"><?php echo htmlspecialchars(t('system.companies.freemail_add')); ?></button>
             </div>

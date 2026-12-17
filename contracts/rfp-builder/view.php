@@ -34,23 +34,23 @@ $translationNamespaces = ['common', 'contracts'];
         body { --accent: var(--con-accent, #f59e0b); }
         .rfp-view-wrap { padding: 30px 40px; background: var(--app-bg, #f5f5f5); height: calc(100vh - 48px); overflow-y: auto; box-sizing: border-box; }
 
-        .breadcrumb { font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); margin-bottom: 8px; }
+        .breadcrumb { font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); margin-bottom: var(--space-2, 8px); }
         .breadcrumb a { color: var(--text-muted, #666); text-decoration: none; }
         .breadcrumb a:hover { color: var(--con-accent, #f59e0b); }
         .breadcrumb span { margin: 0 6px; color: var(--text-faint, #ccc); }
 
         .rfp-header {
             display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 24px;
+            margin-bottom: var(--space-6, 24px);
         }
         .rfp-header h1 {
             margin: 0; font-size: var(--font-size-4xl, 24px); font-weight: 700; color: var(--text, #222);
-            display: flex; align-items: center; gap: 12px;
+            display: flex; align-items: center; gap: var(--space-3, 12px);
         }
-        .rfp-header .rfp-actions { display: flex; gap: 8px; }
+        .rfp-header .rfp-actions { display: flex; gap: var(--space-2, 8px); }
 
         .status-badge {
-            display: inline-block; padding: 4px 8px; border-radius: 3px;
+            display: inline-block; padding: var(--space-1, 4px) var(--space-2, 8px); border-radius: 3px;
             font-size: var(--font-size-md, 13px); font-weight: 500; text-transform: capitalize;
         }
         .status-badge.draft        { background: #e5e7eb; color: #374151; }
@@ -62,8 +62,8 @@ $translationNamespaces = ['common', 'contracts'];
         .status-badge.abandoned    { background: #fee2e2; color: #991b1b; }
 
         .btn {
-            padding: 8px 16px; font-size: var(--font-size-lg, 14px); font-weight: 500;
-            border-radius: 6px; cursor: pointer; border: 1px solid transparent;
+            padding: var(--space-2, 8px) var(--space-4, 16px); font-size: var(--font-size-lg, 14px); font-weight: 500;
+            border-radius: var(--radius-md, 6px); cursor: pointer; border: 1px solid transparent;
             text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
             transition: all 0.15s;
         }
@@ -76,11 +76,11 @@ $translationNamespaces = ['common', 'contracts'];
 
         .phase-grid {
             display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-            gap: 16px; margin-bottom: 24px;
+            gap: var(--space-4, 16px); margin-bottom: var(--space-6, 24px);
         }
 
         .phase-tile {
-            background: var(--surface, white); border-radius: 10px; padding: 20px;
+            background: var(--surface, white); border-radius: var(--radius-xl, 10px); padding: var(--space-5, 20px);
             box-shadow: 0 2px 8px rgba(0,0,0,0.06);
             display: flex; flex-direction: column; gap: 10px;
             border-left: 4px solid var(--border, #e5e7eb);
@@ -106,20 +106,20 @@ $translationNamespaces = ['common', 'contracts'];
         .phase-tile-desc { font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); line-height: 1.5; flex-grow: 1; }
         .phase-tile-stats {
             display: flex; gap: 14px; font-size: var(--font-size-md, 13px); color: var(--text-muted, #555);
-            padding-top: 8px; border-top: 1px solid var(--border-soft, #f0f0f0);
+            padding-top: var(--space-2, 8px); border-top: 1px solid var(--border-soft, #f0f0f0);
         }
         .phase-tile-stats strong { color: var(--text, #222); font-size: var(--font-size-xl, 16px); }
         .phase-tile-cta { margin-top: auto; }
         .phase-tile-cta .btn { width: 100%; justify-content: center; }
         .phase-tile-cta .placeholder {
             font-size: var(--font-size-sm, 12px); color: var(--text-dim, #999); font-style: italic; text-align: center;
-            padding: 8px 0;
+            padding: var(--space-2, 8px) 0;
         }
 
         .meta-card {
-            background: var(--surface, white); border-radius: 10px; padding: 20px 24px;
+            background: var(--surface, white); border-radius: var(--radius-xl, 10px); padding: var(--space-5, 20px) var(--space-6, 24px);
             box-shadow: 0 2px 8px rgba(0,0,0,0.06);
-            margin-bottom: 16px;
+            margin-bottom: var(--space-4, 16px);
         }
         .meta-card h2 {
             margin: 0 0 14px 0; font-size: var(--font-size-lg, 14px); font-weight: 600;
@@ -130,7 +130,7 @@ $translationNamespaces = ['common', 'contracts'];
             font-size: var(--font-size-sm, 12px); font-weight: 500; color: var(--text-faint, #aaa); text-transform: none; letter-spacing: 0;
         }
         .meta-row {
-            display: flex; gap: 16px; padding: 8px 0;
+            display: flex; gap: var(--space-4, 16px); padding: var(--space-2, 8px) 0;
             border-bottom: 1px solid var(--border-soft, #f5f5f5); font-size: var(--font-size-lg, 14px);
         }
         .meta-row:last-child { border-bottom: none; }
@@ -139,10 +139,10 @@ $translationNamespaces = ['common', 'contracts'];
 
         .ai-stats {
             display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
-            gap: 12px; margin-bottom: 14px;
+            gap: var(--space-3, 12px); margin-bottom: 14px;
         }
         .ai-stat {
-            background: var(--surface-2, #f9fafb); border-radius: 8px; padding: 12px 14px;
+            background: var(--surface-2, #f9fafb); border-radius: var(--radius-lg, 8px); padding: var(--space-3, 12px) 14px;
             border: 1px solid var(--border-soft, #f0f0f0);
         }
         .ai-stat .ai-stat-num {
@@ -150,7 +150,7 @@ $translationNamespaces = ['common', 'contracts'];
         }
         .ai-stat .ai-stat-label {
             font-size: var(--font-size-xs, 11px); color: var(--text-dim, #888); text-transform: uppercase;
-            letter-spacing: 0.5px; margin-top: 4px;
+            letter-spacing: 0.5px; margin-top: var(--space-1, 4px);
         }
         .ai-stat.error .ai-stat-num   { color: #b91c1c; }
         .ai-stat.cached .ai-stat-num  { color: #047857; }
@@ -159,7 +159,7 @@ $translationNamespaces = ['common', 'contracts'];
             width: 100%; border-collapse: collapse; font-size: var(--font-size-md, 13px);
         }
         .ai-log-table th {
-            text-align: left; padding: 8px 10px; font-weight: 600;
+            text-align: left; padding: var(--space-2, 8px) 10px; font-weight: 600;
             color: var(--text-dim, #888); border-bottom: 1px solid var(--border-soft, #eee);
             text-transform: uppercase; font-size: var(--font-size-xs, 11px); letter-spacing: 0.5px;
         }
@@ -176,18 +176,18 @@ $translationNamespaces = ['common', 'contracts'];
             white-space: normal; overflow-wrap: anywhere;
         }
         .status-pill {
-            display: inline-block; padding: 2px 8px; border-radius: 10px;
+            display: inline-block; padding: 2px var(--space-2, 8px); border-radius: var(--radius-xl, 10px);
             font-size: var(--font-size-xs, 11px); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px;
         }
         .status-pill.success { background: #d1fae5; color: #065f46; }
         .status-pill.error   { background: #fee2e2; color: #991b1b; }
         .action-pill {
-            display: inline-block; padding: 2px 8px; border-radius: 10px;
+            display: inline-block; padding: 2px var(--space-2, 8px); border-radius: var(--radius-xl, 10px);
             background: var(--surface-3, #e5e7eb); color: var(--text-muted, #374151);
             font-size: var(--font-size-xs, 11px); font-weight: 500;
         }
         .ai-empty {
-            text-align: center; padding: 28px 16px; color: var(--text-dim, #999); font-size: var(--font-size-md, 13px);
+            text-align: center; padding: 28px var(--space-4, 16px); color: var(--text-dim, #999); font-size: var(--font-size-md, 13px);
         }
 
         .loading, .error-state { text-align: center; padding: 60px; color: var(--text-dim, #999); }

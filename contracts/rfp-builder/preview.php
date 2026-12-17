@@ -82,7 +82,7 @@ $today = DateFmt::render(new DateTime('now', new DateTimeZone(Tz::current())), '
         body {
             font-family: 'Georgia', 'Times New Roman', serif;
             background: #e5e7eb;
-            margin: 0; padding: 24px 0;
+            margin: 0; padding: var(--space-6, 24px) 0;
             color: #1f2937;
             line-height: 1.6;
         }
@@ -90,7 +90,7 @@ $today = DateFmt::render(new DateTime('now', new DateTimeZone(Tz::current())), '
         .pv-toolbar {
             position: sticky; top: 0; z-index: 10;
             background: #1f2937; color: white;
-            padding: 10px 20px;
+            padding: 10px var(--space-5, 20px);
             display: flex; align-items: center; gap: 14px;
             font-family: 'Segoe UI', Tahoma, Geneva, sans-serif;
             font-size: var(--font-size-lg, 14px);
@@ -99,8 +99,8 @@ $today = DateFmt::render(new DateTime('now', new DateTimeZone(Tz::current())), '
         .pv-toolbar .pv-title { flex: 1; font-weight: 600; }
         .pv-toolbar a, .pv-toolbar button {
             background: rgba(255,255,255,0.1); color: white;
-            border: 1px solid rgba(255,255,255,0.2); padding: 6px 12px;
-            border-radius: 6px; cursor: pointer; font-size: var(--font-size-md, 13px);
+            border: 1px solid rgba(255,255,255,0.2); padding: 6px var(--space-3, 12px);
+            border-radius: var(--radius-md, 6px); cursor: pointer; font-size: var(--font-size-md, 13px);
             font-family: inherit; text-decoration: none;
         }
         .pv-toolbar a:hover, .pv-toolbar button:hover {
@@ -111,7 +111,7 @@ $today = DateFmt::render(new DateTime('now', new DateTimeZone(Tz::current())), '
         }
 
         .pv-page {
-            max-width: 880px; margin: 24px auto;
+            max-width: 880px; margin: var(--space-6, 24px) auto;
             background: white;
             box-shadow: 0 4px 24px rgba(0,0,0,0.1);
             padding: 60px 70px;
@@ -136,13 +136,13 @@ $today = DateFmt::render(new DateTime('now', new DateTimeZone(Tz::current())), '
         }
 
         .pv-toc {
-            border: 1px solid #e5e7eb; border-radius: 6px;
-            padding: 18px 24px; margin-bottom: 40px;
+            border: 1px solid #e5e7eb; border-radius: var(--radius-md, 6px);
+            padding: 18px var(--space-6, 24px); margin-bottom: 40px;
             background: #fafbfc;
             font-family: 'Segoe UI', Tahoma, Geneva, sans-serif;
         }
         .pv-toc h2 {
-            margin: 0 0 12px 0; font-size: var(--font-size-lg, 14px); font-weight: 700; color: #374151;
+            margin: 0 0 var(--space-3, 12px) 0; font-size: var(--font-size-lg, 14px); font-weight: 700; color: #374151;
             text-transform: uppercase; letter-spacing: 0.5px;
         }
         .pv-toc ol {
@@ -158,7 +158,7 @@ $today = DateFmt::render(new DateTime('now', new DateTimeZone(Tz::current())), '
             margin: 48px 0 14px 0;
             padding-bottom: 6px; border-bottom: 1px solid #e5e7eb;
         }
-        h2.pv-section-title:first-of-type { margin-top: 20px; }
+        h2.pv-section-title:first-of-type { margin-top: var(--space-5, 20px); }
 
         .pv-section-body h3 {
             font-family: 'Segoe UI', Tahoma, Geneva, sans-serif;
@@ -168,9 +168,9 @@ $today = DateFmt::render(new DateTime('now', new DateTimeZone(Tz::current())), '
         .pv-section-body h4 {
             font-family: 'Segoe UI', Tahoma, Geneva, sans-serif;
             font-size: var(--font-size-md, 13px); font-weight: 700; color: #374151;
-            margin: 16px 0 8px 0;
+            margin: var(--space-4, 16px) 0 var(--space-2, 8px) 0;
         }
-        .pv-section-body p { margin: 0 0 12px 0; font-size: var(--font-size-lg, 14px); }
+        .pv-section-body p { margin: 0 0 var(--space-3, 12px) 0; font-size: var(--font-size-lg, 14px); }
         .pv-section-body ul, .pv-section-body ol {
             margin: 0 0 14px 22px; font-size: var(--font-size-lg, 14px);
         }
@@ -208,8 +208,8 @@ $today = DateFmt::render(new DateTime('now', new DateTimeZone(Tz::current())), '
             body { padding: 0; }
             .pv-toolbar {
                 flex-wrap: wrap;
-                gap: 8px;
-                padding: 8px 12px;
+                gap: var(--space-2, 8px);
+                padding: var(--space-2, 8px) var(--space-3, 12px);
             }
             .pv-toolbar .pv-title { flex: 1 1 100%; font-size: var(--font-size-xl, 16px); }
             .pv-toolbar a, .pv-toolbar button {
@@ -224,11 +224,11 @@ $today = DateFmt::render(new DateTime('now', new DateTimeZone(Tz::current())), '
             .pv-toolbar .pv-print-hint { flex: 1 1 100%; }
             .pv-page {
                 max-width: none;
-                margin: 12px;
-                padding: 22px 16px;
+                margin: var(--space-3, 12px);
+                padding: 22px var(--space-4, 16px);
                 box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
             }
-            .pv-cover { padding: 20px 0 16px; margin-bottom: 24px; }
+            .pv-cover { padding: var(--space-5, 20px) 0 var(--space-4, 16px); margin-bottom: var(--space-6, 24px); }
             /* The document body is generated prose and can contain a table of
                any width. Contain it so it cannot take the page with it. */
             .pv-section-body table {

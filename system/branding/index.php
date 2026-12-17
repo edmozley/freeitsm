@@ -51,23 +51,23 @@ $translationNamespaces = ['common', 'system'];
 
         .settings-card {
             background: var(--surface, #fff);
-            border-radius: 8px;
-            padding: 24px;
+            border-radius: var(--radius-lg, 8px);
+            padding: var(--space-6, 24px);
             box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.08));
-            margin-bottom: 24px;
+            margin-bottom: var(--space-6, 24px);
         }
 
         .settings-card h3 {
             font-size: var(--font-size-xl, 16px);
             font-weight: 600;
             color: var(--text, #333);
-            margin: 0 0 4px 0;
+            margin: 0 0 var(--space-1, 4px) 0;
         }
 
         .settings-card .card-desc {
             font-size: var(--font-size-md, 13px);
             color: var(--text-dim, #888);
-            margin: 0 0 20px 0;
+            margin: 0 0 var(--space-5, 20px) 0;
             line-height: 1.5;
         }
 
@@ -75,7 +75,7 @@ $translationNamespaces = ['common', 'system'];
         /* ---- login screen designer ---- */
         .scope-row { display: flex; align-items: center; gap: 6px; margin-bottom: 14px; flex-wrap: wrap; }
         .scope {
-            padding: 8px 16px; border: 1px solid var(--border, #ddd); border-radius: 999px;
+            padding: var(--space-2, 8px) var(--space-4, 16px); border: 1px solid var(--border, #ddd); border-radius: var(--radius-pill, 999px);
             background: var(--surface, #fff); color: var(--text-muted, #666);
             font: inherit; font-size: var(--font-size-md, 13px); font-weight: 600; cursor: pointer;
         }
@@ -85,11 +85,11 @@ $translationNamespaces = ['common', 'system'];
            nothing. */
         [data-field-hidden="1"] { display: none !important; }
 
-        .preset-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 4px 0 20px; }
+        .preset-row { display: flex; flex-wrap: wrap; gap: 10px; margin: var(--space-1, 4px) 0 var(--space-5, 20px); }
         .preset {
-            display: flex; align-items: center; gap: 8px;
-            padding: 6px 12px 6px 6px; border: 1px solid var(--border, #ddd);
-            border-radius: 999px; background: var(--surface, #fff);
+            display: flex; align-items: center; gap: var(--space-2, 8px);
+            padding: 6px var(--space-3, 12px) 6px 6px; border: 1px solid var(--border, #ddd);
+            border-radius: var(--radius-pill, 999px); background: var(--surface, #fff);
             color: var(--text, #333); font: inherit; font-size: var(--font-size-md, 13px); cursor: pointer;
         }
         .preset:hover { border-color: var(--accent, #2b88d8); }
@@ -98,19 +98,19 @@ $translationNamespaces = ['common', 'system'];
             background: linear-gradient(135deg, var(--a), var(--b));
             box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.15);
         }
-        .design-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 24px; align-items: start; }
+        .design-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: var(--space-6, 24px); align-items: start; }
         .dgroup { margin-bottom: 22px; }
         .dgroup h4 { margin: 0 0 10px; font-size: var(--font-size-md, 13px); text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted, #666); }
-        .dlabel { display: block; margin-bottom: 12px; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
-        .dlabel input[type="color"] { display: block; width: 100%; height: 38px; padding: 2px; margin-top: 4px; border: 1px solid var(--border, #ddd); border-radius: 6px; background: none; cursor: pointer; }
+        .dlabel { display: block; margin-bottom: var(--space-3, 12px); font-size: var(--font-size-md, 13px); color: var(--text, #333); }
+        .dlabel input[type="color"] { display: block; width: 100%; height: 38px; padding: 2px; margin-top: var(--space-1, 4px); border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); background: none; cursor: pointer; }
         .dlabel input[type="range"] { display: block; width: 100%; margin-top: 6px; }
-        .dlabel .slot-input, .dlabel input[type="text"] { margin-top: 4px; }
-        .drow { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+        .dlabel .slot-input, .dlabel input[type="text"] { margin-top: var(--space-1, 4px); }
+        .drow { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3, 12px); }
         .contrast-note { font-size: var(--font-size-md, 13px); margin-top: -4px; }
         .contrast-note.warn { color: var(--warning-text, #92400e); }
         .contrast-note.ok   { color: var(--text-muted, #666); }
         .design-preview { position: sticky; top: 16px; }
-        .preview-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
+        .preview-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2, 8px); font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
         /* 🔑 THE PREVIEW IS RENDERED AT A REAL DESKTOP SIZE AND THEN SCALED DOWN.
 
            Left to fill the panel the iframe was about 640px wide, so the page
@@ -130,7 +130,7 @@ $translationNamespaces = ['common', 'system'];
             width: 100%;
             overflow: hidden;
             border: 1px solid var(--border, #ddd);
-            border-radius: 10px;
+            border-radius: var(--radius-xl, 10px);
             background: var(--surface-2, #f4f5f7);
         }
         #ln_preview {
@@ -140,7 +140,7 @@ $translationNamespaces = ['common', 'system'];
             transform-origin: top left;
             display: block;
         }
-        .preview-note { margin-top: 8px; font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
+        .preview-note { margin-top: var(--space-2, 8px); font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
         [data-hidden="1"] { display: none !important; }
 
         @media (max-width: 900px) {
@@ -150,14 +150,14 @@ $translationNamespaces = ['common', 'system'];
         .logo-row {
             display: flex;
             align-items: center;
-            gap: 20px;
+            gap: var(--space-5, 20px);
         }
 
         .logo-preview {
             width: 140px;
             height: 80px;
             border: 1px dashed var(--border, #ccc);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             background: var(--surface-2, #fafafa);
             display: flex;
             align-items: center;
@@ -182,7 +182,7 @@ $translationNamespaces = ['common', 'system'];
         .logo-controls {
             display: flex;
             flex-direction: column;
-            gap: 8px;
+            gap: var(--space-2, 8px);
             flex: 1;
         }
 
@@ -207,7 +207,7 @@ $translationNamespaces = ['common', 'system'];
         .slot-grid {
             display: grid;
             grid-template-columns: 80px 1fr 1fr 1fr;
-            gap: 10px 12px;
+            gap: 10px var(--space-3, 12px);
             align-items: center;
         }
 
@@ -216,7 +216,7 @@ $translationNamespaces = ['common', 'system'];
             font-weight: 600;
             color: var(--text, #444);
             text-align: right;
-            padding-right: 4px;
+            padding-right: var(--space-1, 4px);
         }
 
         .slot-grid .col-head {
@@ -230,9 +230,9 @@ $translationNamespaces = ['common', 'system'];
 
         .slot-input {
             width: 100%;
-            padding: 8px 10px;
+            padding: var(--space-2, 8px) 10px;
             border: 1px solid var(--border, #ddd);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-md, 13px);
             font-family: inherit;
             box-sizing: border-box;
@@ -245,12 +245,12 @@ $translationNamespaces = ['common', 'system'];
         .info-note {
             background: #f5f7fa;
             border: 1px solid var(--border, #e0e0e0);
-            border-radius: 6px;
-            padding: 14px 16px;
+            border-radius: var(--radius-md, 6px);
+            padding: 14px var(--space-4, 16px);
             font-size: var(--font-size-sm, 12px);
             color: var(--text-muted, #666);
             line-height: 1.6;
-            margin-top: 16px;
+            margin-top: var(--space-4, 16px);
         }
 
         .info-note strong { color: var(--text, #333); }
@@ -274,9 +274,9 @@ $translationNamespaces = ['common', 'system'];
         .btn {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 10px 20px;
-            border-radius: 6px;
+            gap: var(--space-2, 8px);
+            padding: 10px var(--space-5, 20px);
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-md, 13px);
             font-weight: 600;
             border: none;
@@ -301,7 +301,7 @@ $translationNamespaces = ['common', 'system'];
         .btn-link {
             background: none;
             color: #c62828;
-            padding: 4px 6px;
+            padding: var(--space-1, 4px) 6px;
             font-size: var(--font-size-sm, 12px);
         }
         .btn-link:hover { text-decoration: underline; }
@@ -386,7 +386,7 @@ $translationNamespaces = ['common', 'system'];
                     <option value="analyst"><?php echo htmlspecialchars(t('system.branding.landing_analyst')); ?></option>
                     <option value="portal"><?php echo htmlspecialchars(t('system.branding.landing_portal')); ?></option>
                 </select>
-                <div class="info-note" style="margin-top:12px;">
+                <div class="info-note" style="margin-top:var(--space-3, 12px);">
                     <?php echo htmlspecialchars(t('system.branding.landing_note')); ?>
                 </div>
             </div>
@@ -398,7 +398,7 @@ $translationNamespaces = ['common', 'system'];
             <div class="settings-card">
                 <h3 id="files-desktop"><?php echo htmlspecialchars(t('system.branding.files_heading')); ?></h3>
                 <p class="card-desc"><?php echo htmlspecialchars(t('system.branding.files_desc')); ?></p>
-                <div style="display:flex;gap:16px;flex-wrap:wrap;">
+                <div style="display:flex;gap:var(--space-4, 16px);flex-wrap:wrap;">
                     <label style="display:flex;flex-direction:column;gap:6px;font-size:var(--font-size-md, 13px);">
                         <?php echo htmlspecialchars(t('system.branding.files_logo')); ?>
                         <select id="filesLogoMode" class="slot-input" style="max-width:420px;">

@@ -51,7 +51,7 @@ $translationNamespaces = ['common', 'change-management'];
             overflow-y: auto;
             max-width: none;
             margin: 0;
-            padding: 16px 30px 24px;
+            padding: var(--space-4, 16px) 30px var(--space-6, 24px);
         }
 
         /* Teal theme for tabs */
@@ -59,7 +59,7 @@ $translationNamespaces = ['common', 'change-management'];
         .tab.active { color: var(--cm-accent, #00897b); border-bottom-color: var(--cm-accent, #00897b); }
 
         .section-header h2 {
-            margin: 0 0 8px;
+            margin: 0 0 var(--space-2, 8px);
             font-size: var(--font-size-2xl, 18px);
             color: var(--text, #333);
         }
@@ -68,8 +68,8 @@ $translationNamespaces = ['common', 'change-management'];
         .field-toolbar {
             display: flex;
             align-items: center;
-            gap: 12px;
-            margin-bottom: 16px;
+            gap: var(--space-3, 12px);
+            margin-bottom: var(--space-4, 16px);
         }
         .field-toolbar .field-save-status {
             font-size: var(--font-size-sm, 12px);
@@ -83,8 +83,8 @@ $translationNamespaces = ['common', 'change-management'];
         .section-card {
             background: var(--surface, #fff);
             border: 1px solid var(--border, #e0e0e0);
-            border-radius: 6px;
-            margin-bottom: 12px;
+            border-radius: var(--radius-md, 6px);
+            margin-bottom: var(--space-3, 12px);
             box-shadow: 0 1px 2px var(--shadow, rgba(0, 0, 0, 0.03));
         }
         .section-card.drop-target-section {
@@ -101,14 +101,14 @@ $translationNamespaces = ['common', 'change-management'];
             padding: 10px 14px;
             border-bottom: 1px solid var(--border-soft, #f0f0f0);
             background: var(--surface-2, #fafafa);
-            border-radius: 6px 6px 0 0;
+            border-radius: var(--radius-md, 6px) var(--radius-md, 6px) 0 0;
         }
         .section-card-header .drag-handle {
             cursor: grab;
             color: var(--text-faint, #999);
             font-size: var(--font-size-lg, 14px);
             user-select: none;
-            padding: 4px;
+            padding: var(--space-1, 4px);
         }
         .section-card-header .drag-handle:active { cursor: grabbing; }
         .section-name-input {
@@ -119,7 +119,7 @@ $translationNamespaces = ['common', 'change-management'];
             border: 1px solid transparent;
             background: transparent;
             padding: 6px 10px;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
         }
         .section-name-input:hover {
             border-color: var(--border, #e0e0e0);
@@ -136,8 +136,8 @@ $translationNamespaces = ['common', 'change-management'];
             border: 1px solid transparent;
             color: var(--text-faint, #999);
             cursor: pointer;
-            padding: 4px 8px;
-            border-radius: 4px;
+            padding: var(--space-1, 4px) var(--space-2, 8px);
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-xl, 16px);
             line-height: 1;
         }
@@ -147,13 +147,13 @@ $translationNamespaces = ['common', 'change-management'];
             background: var(--danger-bg, #fff5f5);
         }
         .section-fields {
-            padding: 4px 14px 8px;
+            padding: var(--space-1, 4px) 14px var(--space-2, 8px);
             min-height: 36px;
         }
         .section-fields:empty::after {
             content: 'Drop fields here';
             display: block;
-            padding: 16px;
+            padding: var(--space-4, 16px);
             text-align: center;
             color: var(--text-faint, #aaa);
             font-style: italic;
@@ -163,7 +163,7 @@ $translationNamespaces = ['common', 'change-management'];
             display: flex;
             align-items: center;
             gap: 10px;
-            padding: 8px 6px;
+            padding: var(--space-2, 8px) 6px;
             border-bottom: 1px solid var(--border-soft, #f3f3f3);
         }
         .field-row:last-child {
@@ -180,7 +180,7 @@ $translationNamespaces = ['common', 'change-management'];
             color: var(--text-faint, #bbb);
             font-size: var(--font-size-md, 13px);
             user-select: none;
-            padding: 2px 4px;
+            padding: 2px var(--space-1, 4px);
         }
         .field-row .drag-handle:active { cursor: grabbing; }
         .field-row-label {
@@ -191,20 +191,20 @@ $translationNamespaces = ['common', 'change-management'];
         /* GH #435: a field's own name - its standard name beside it (the edit button is the shared .action-btn) */
         .field-row-std { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); }
         .unplaced-fields {
-            margin-top: 20px;
+            margin-top: var(--space-5, 20px);
             border: 1px dashed var(--warning-border, #e0a800);
             background: var(--warning-bg, #fffbe6);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             padding: 10px 14px;
         }
         .unplaced-fields h4 {
-            margin: 0 0 8px;
+            margin: 0 0 var(--space-2, 8px);
             font-size: var(--font-size-md, 13px);
             font-weight: 600;
             color: var(--warning-text, #856404);
         }
         .unplaced-fields p.hint {
-            margin: 0 0 8px;
+            margin: 0 0 var(--space-2, 8px);
             font-size: var(--font-size-sm, 12px);
             color: var(--warning-text, #856404);
         }
@@ -212,8 +212,8 @@ $translationNamespaces = ['common', 'change-management'];
             background: var(--cm-accent, #00897b);
             color: var(--cm-on-accent, white);
             border: none;
-            padding: 8px 14px;
-            border-radius: 4px;
+            padding: var(--space-2, 8px) 14px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-md, 13px);
             cursor: pointer;
         }
@@ -226,15 +226,15 @@ $translationNamespaces = ['common', 'change-management'];
 
         .form-actions {
             display: flex;
-            gap: 12px;
+            gap: var(--space-3, 12px);
             margin-top: 30px;
-            padding-top: 20px;
+            padding-top: var(--space-5, 20px);
             border-top: 1px solid var(--border, #e0e0e0);
         }
 
         .btn {
-            padding: 10px 20px;
-            border-radius: 4px;
+            padding: 10px var(--space-5, 20px);
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-lg, 14px);
             cursor: pointer;
             border: none;
@@ -248,20 +248,20 @@ $translationNamespaces = ['common', 'change-management'];
 
         /* Lookup tab tables */
         .lookup-table { width: 100%; border-collapse: collapse; }
-        .lookup-table th, .lookup-table td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border-soft, #f0f0f0); font-size: var(--font-size-lg, 14px); }
+        .lookup-table th, .lookup-table td { padding: 10px var(--space-2, 8px); text-align: left; border-bottom: 1px solid var(--border-soft, #f0f0f0); font-size: var(--font-size-lg, 14px); }
         .lookup-table th { font-weight: 600; color: var(--text-muted, #666); background: var(--surface-2, #fafafa); }
         .approval-rules { max-width: 760px; }
-        .ar-group { border: 1px solid var(--border, #e0e0e0); border-radius: 8px; padding: 14px 16px; margin: 0 0 14px 0; }
+        .ar-group { border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-lg, 8px); padding: 14px var(--space-4, 16px); margin: 0 0 14px 0; }
         .ar-group legend { font-weight: 600; padding: 0 6px; color: var(--text, #333); }
-        .ar-choice { display: block; padding: 8px 10px; border: 1px solid var(--border-soft, #eee); border-radius: 6px; margin-bottom: 8px; cursor: pointer; }
-        .ar-help { display: block; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #777); margin-top: 4px; }
+        .ar-choice { display: block; padding: var(--space-2, 8px) 10px; border: 1px solid var(--border-soft, #eee); border-radius: var(--radius-md, 6px); margin-bottom: var(--space-2, 8px); cursor: pointer; }
+        .ar-help { display: block; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #777); margin-top: var(--space-1, 4px); }
         /* Risk policy tab (#246) */
-        .rp-rows { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
-        .rp-row { display: flex; align-items: flex-start; gap: 8px; }
+        .rp-rows { display: flex; flex-direction: column; gap: var(--space-2, 8px); margin: 10px 0; }
+        .rp-row { display: flex; align-items: flex-start; gap: var(--space-2, 8px); }
         .rp-n { width: 20px; padding-top: 9px; text-align: right; color: var(--text-dim, #888); font-weight: 600; flex-shrink: 0; }
         .rp-label { width: 200px; flex-shrink: 0; }
         .rp-criteria { flex: 1; min-width: 0; resize: vertical; font-family: inherit; font-size: var(--font-size-md, 13px); }
-        .rp-colour { width: 44px; height: 36px; padding: 2px; border: 1px solid var(--border, #ddd); border-radius: 6px; background: var(--surface, #fff); }
+        .rp-colour { width: 44px; height: 36px; padding: 2px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); background: var(--surface, #fff); }
         .rp-remove { border: none; background: none; font-size: var(--font-size-3xl, 20px); line-height: 1; cursor: pointer; color: var(--text-muted, #777); padding: 6px; }
         .rp-remove:hover { color: var(--danger-text, #c62828); }
         .rp-warn { margin-top: 10px; }
@@ -273,35 +273,35 @@ $translationNamespaces = ['common', 'change-management'];
         .tab-content table.rp-matrix tbody tr:hover { background: none; }
         .rp-matrix th { font-size: var(--font-size-sm, 12px); font-weight: 600; color: var(--text-muted, #666); padding: 2px 6px; text-align: center; max-width: 120px; }
         .rp-matrix th[scope="row"] { text-align: right; }
-        .rp-cell { min-width: 110px; padding: 6px; border: 2px solid var(--border, #ddd); border-radius: 6px; background: var(--surface, #fff); color: var(--text, #333); }
+        .rp-cell { min-width: 110px; padding: 6px; border: 2px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); background: var(--surface, #fff); color: var(--text, #333); }
         .rp-cell.is-empty { border-style: dashed; border-color: var(--danger-text, #c62828); }
         .rp-history { border-collapse: collapse; margin-top: 10px; font-size: var(--font-size-md, 13px); }
-        .rp-history td { padding: 4px 12px 4px 0; color: var(--text-muted, #666); }
+        .rp-history td { padding: var(--space-1, 4px) var(--space-3, 12px) var(--space-1, 4px) 0; color: var(--text-muted, #666); }
         .rp-history tr.is-current td { color: var(--text, #333); font-weight: 600; }
         .rp-actions { display: flex; gap: 10px; }
-        .cm-risk-older { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0; padding: 8px 10px; border-radius: 6px; background: var(--surface-2, #f5f5f7); color: var(--text-muted, #555); font-size: var(--font-size-md, 13px); }
+        .cm-risk-older { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 6px 0; padding: var(--space-2, 8px) 10px; border-radius: var(--radius-md, 6px); background: var(--surface-2, #f5f5f7); color: var(--text-muted, #555); font-size: var(--font-size-md, 13px); }
         .cm-risk-older[hidden] { display: none; }
         @media (max-width: 700px) { .rp-row { flex-wrap: wrap; } .rp-label { width: calc(100% - 70px); } .rp-criteria { flex-basis: 100%; margin-left: 28px; } }
         .ar-choice .ar-help { margin-left: 22px; }
-        .ar-sub { font-size: var(--font-size-md, 13px); font-weight: 500; margin: 12px 0 6px; color: var(--text, #333); }
+        .ar-sub { font-size: var(--font-size-md, 13px); font-weight: 500; margin: var(--space-3, 12px) 0 6px; color: var(--text, #333); }
         .ar-ticks { display: flex; flex-wrap: wrap; gap: 6px 18px; }
-        .ar-ticks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); margin-top: 8px; }
-        .ar-warning { margin-top: 8px; padding: 10px 12px; border-radius: 6px; background: var(--warning-bg, #fff8e1); border: 1px solid var(--warning-border, #ffcc80); color: var(--warning-text, #8a5a00); font-size: var(--font-size-md, 13px); }
+        .ar-ticks-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); margin-top: var(--space-2, 8px); }
+        .ar-warning { margin-top: var(--space-2, 8px); padding: 10px var(--space-3, 12px); border-radius: var(--radius-md, 6px); background: var(--warning-bg, #fff8e1); border: 1px solid var(--warning-border, #ffcc80); color: var(--warning-text, #8a5a00); font-size: var(--font-size-md, 13px); }
         .ar-enforced { display: none; font-size: var(--font-size-sm, 12px); color: var(--warning-text, #8a5a00); margin-top: 6px; }
         .approval-rules.is-enforce .ar-record-only select { opacity: .5; pointer-events: none; }
         .approval-rules.is-enforce .ar-record-only .ar-enforced { display: block; }
         .ar-actions { margin-top: 6px; }
-        .tpl-body { padding: 16px 20px; max-height: 70vh; overflow-y: auto; }
+        .tpl-body { padding: var(--space-4, 16px) var(--space-5, 20px); max-height: 70vh; overflow-y: auto; }
         .tpl-body textarea, .tpl-body input[type=text] { width: 100%; box-sizing: border-box; }
-        .tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0 12px; }
+        .tpl-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0 var(--space-3, 12px); }
         .tpl-version { font-size: var(--font-size-md, 13px); padding: 6px 0; border-bottom: 1px solid var(--border-soft, #eee); display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
         .tpl-version input { flex: 1; min-width: 200px; }
-        .stage-unset { display: inline-block; padding: 2px 8px; border-radius: 10px; background: var(--warning-bg, #fff8e1); border: 1px solid var(--warning-border, #ffcc80); color: var(--warning-text, #8a5a00); font-size: var(--font-size-xs, 11px); font-weight: 600; cursor: help; }
-        .badge-yes { display: inline-block; padding: 2px 8px; border-radius: 10px; background: var(--cm-accent-soft, #e0f2f1); color: var(--cm-accent-hover, #00695c); font-size: var(--font-size-xs, 11px); font-weight: 600; }
+        .stage-unset { display: inline-block; padding: 2px var(--space-2, 8px); border-radius: var(--radius-xl, 10px); background: var(--warning-bg, #fff8e1); border: 1px solid var(--warning-border, #ffcc80); color: var(--warning-text, #8a5a00); font-size: var(--font-size-xs, 11px); font-weight: 600; cursor: help; }
+        .badge-yes { display: inline-block; padding: 2px var(--space-2, 8px); border-radius: var(--radius-xl, 10px); background: var(--cm-accent-soft, #e0f2f1); color: var(--cm-accent-hover, #00695c); font-size: var(--font-size-xs, 11px); font-weight: 600; }
         .badge-no  { color: var(--text-faint, #999); }
         /* Active/Inactive uses the shared .status-badge / .status-active / .status-inactive classes from inbox.css (canonical green/red). */
         .swatch { display: inline-block; width: 18px; height: 18px; border-radius: 3px; vertical-align: middle; border: 1px solid var(--border, #ddd); margin-right: 6px; }
-        .action-btn { background: none; border: none; cursor: pointer; padding: 4px; color: var(--text-muted, #666); display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
+        .action-btn { background: none; border: none; cursor: pointer; padding: var(--space-1, 4px); color: var(--text-muted, #666); display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
         /* Force the Actions column to size to its content (width: 1%) and
            never wrap the icon buttons. width:1% + white-space:nowrap is the
            classic trick to collapse a table cell to exactly its content
@@ -313,14 +313,14 @@ $translationNamespaces = ['common', 'change-management'];
         }
         .action-btn:hover { color: var(--cm-accent, #00897b); }
         .action-btn.delete:hover { color: var(--danger-text, #c62828); }
-        .add-btn { background: var(--cm-accent, #00897b); color: var(--cm-on-accent, white); padding: 8px 16px; border: none; border-radius: 4px; font-size: var(--font-size-md, 13px); cursor: pointer; }
+        .add-btn { background: var(--cm-accent, #00897b); color: var(--cm-on-accent, white); padding: var(--space-2, 8px) var(--space-4, 16px); border: none; border-radius: var(--radius-sm, 4px); font-size: var(--font-size-md, 13px); cursor: pointer; }
         .add-btn:hover { background: var(--cm-accent-hover, #00695c); }
-        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4, 16px); }
 
         /* Modal sizing — base modal / form CSS lives in inbox.css. */
-        .modal-content { padding: 20px; max-width: 500px; }
-        .modal-header { padding: 0; border-bottom: none; margin-bottom: 20px; font-size: var(--font-size-3xl, 20px); font-weight: 600; color: var(--text, #333); }
-        .modal-actions { margin-top: 20px; }
+        .modal-content { padding: var(--space-5, 20px); max-width: 500px; }
+        .modal-header { padding: 0; border-bottom: none; margin-bottom: var(--space-5, 20px); font-size: var(--font-size-3xl, 20px); font-weight: 600; color: var(--text, #333); }
+        .modal-actions { margin-top: var(--space-5, 20px); }
     </style>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/mobile.css?v=196">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -341,7 +341,7 @@ $translationNamespaces = ['common', 'change-management'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('change-management.settings.fields_heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 16px;"><?php echo htmlspecialchars(t('change-management.settings.fields_intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px);"><?php echo htmlspecialchars(t('change-management.settings.fields_intro')); ?></p>
 
             <div class="field-toolbar">
                 <button type="button" class="add-section-btn" onclick="addSection()"><?php echo htmlspecialchars(t('change-management.settings.add_section')); ?></button>
@@ -360,7 +360,7 @@ $translationNamespaces = ['common', 'change-management'];
                 <h2><?php echo htmlspecialchars(t('change-management.settings.statuses_heading')); ?></h2>
                 <button class="add-btn" onclick="openLookupModal('status')"><?php echo htmlspecialchars(t('change-management.settings.add')); ?></button>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 16px;"><?php echo t('change-management.settings.statuses_intro'); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px);"><?php echo t('change-management.settings.statuses_intro'); ?></p>
             <table class="lookup-table">
                 <thead><tr><th><?php echo htmlspecialchars(t('change-management.settings.col_name')); ?></th><th><?php echo htmlspecialchars(t('change-management.settings.col_stage')); ?></th><th><?php echo htmlspecialchars(t('change-management.settings.col_colour')); ?></th><th><?php echo htmlspecialchars(t('change-management.settings.col_closed')); ?></th><th><?php echo htmlspecialchars(t('change-management.settings.col_default')); ?></th><th><?php echo htmlspecialchars(t('change-management.settings.col_order')); ?></th><th><?php echo htmlspecialchars(t('change-management.settings.col_status')); ?></th><th><?php echo htmlspecialchars(t('change-management.settings.col_actions')); ?></th></tr></thead>
                 <tbody id="statuses-list"><tr><td colspan="8" style="text-align:center;"><?php echo htmlspecialchars(t('change-management.settings.loading')); ?></td></tr></tbody>
@@ -376,7 +376,7 @@ $translationNamespaces = ['common', 'change-management'];
                 <h2><?php echo htmlspecialchars(t('change-management.settings.priorities_heading')); ?></h2>
                 <button class="add-btn" onclick="openLookupModal('priority')"><?php echo htmlspecialchars(t('change-management.settings.add')); ?></button>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 16px;"><?php echo htmlspecialchars(t('change-management.settings.priorities_intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px);"><?php echo htmlspecialchars(t('change-management.settings.priorities_intro')); ?></p>
             <table class="lookup-table">
                 <thead><tr><th><?php echo htmlspecialchars(t('change-management.settings.col_name')); ?></th><th><?php echo htmlspecialchars(t('change-management.settings.col_colour')); ?></th><th><?php echo htmlspecialchars(t('change-management.settings.col_default')); ?></th><th><?php echo htmlspecialchars(t('change-management.settings.col_order')); ?></th><th><?php echo htmlspecialchars(t('change-management.settings.col_status')); ?></th><th><?php echo htmlspecialchars(t('change-management.settings.col_actions')); ?></th></tr></thead>
                 <tbody id="priorities-list"><tr><td colspan="6" style="text-align:center;"><?php echo htmlspecialchars(t('change-management.settings.loading')); ?></td></tr></tbody>
@@ -392,7 +392,7 @@ $translationNamespaces = ['common', 'change-management'];
                 <h2><?php echo htmlspecialchars(t('change-management.settings.types_heading')); ?></h2>
                 <button class="add-btn" onclick="openLookupModal('type')"><?php echo htmlspecialchars(t('change-management.settings.add')); ?></button>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 16px;"><?php echo htmlspecialchars(t('change-management.settings.types_intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px);"><?php echo htmlspecialchars(t('change-management.settings.types_intro')); ?></p>
             <table class="lookup-table">
                 <thead><tr><th><?php echo htmlspecialchars(t('change-management.settings.col_name')); ?></th><th><?php echo htmlspecialchars(t('change-management.settings.col_route')); ?></th><th><?php echo htmlspecialchars(t('change-management.settings.col_colour')); ?></th><th><?php echo htmlspecialchars(t('change-management.settings.col_default')); ?></th><th><?php echo htmlspecialchars(t('change-management.settings.col_order')); ?></th><th><?php echo htmlspecialchars(t('change-management.settings.col_status')); ?></th><th><?php echo htmlspecialchars(t('change-management.settings.col_actions')); ?></th></tr></thead>
                 <tbody id="types-list"><tr><td colspan="7" style="text-align:center;"><?php echo htmlspecialchars(t('change-management.settings.loading')); ?></td></tr></tbody>
@@ -408,7 +408,7 @@ $translationNamespaces = ['common', 'change-management'];
                 <h2><?php echo htmlspecialchars(t('change-management.settings.impacts_heading')); ?></h2>
                 <button class="add-btn" onclick="openLookupModal('impact')"><?php echo htmlspecialchars(t('change-management.settings.add')); ?></button>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 16px;"><?php echo htmlspecialchars(t('change-management.settings.impacts_scope_intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px);"><?php echo htmlspecialchars(t('change-management.settings.impacts_scope_intro')); ?></p>
             <table class="lookup-table">
                 <thead><tr><th><?php echo htmlspecialchars(t('change-management.settings.col_name')); ?></th><th><?php echo htmlspecialchars(t('change-management.settings.col_colour')); ?></th><th><?php echo htmlspecialchars(t('change-management.settings.col_default')); ?></th><th><?php echo htmlspecialchars(t('change-management.settings.col_order')); ?></th><th><?php echo htmlspecialchars(t('change-management.settings.col_status')); ?></th><th><?php echo htmlspecialchars(t('change-management.settings.col_actions')); ?></th></tr></thead>
                 <tbody id="impacts-list"><tr><td colspan="6" style="text-align:center;"><?php echo htmlspecialchars(t('change-management.settings.loading')); ?></td></tr></tbody>
@@ -424,7 +424,7 @@ $translationNamespaces = ['common', 'change-management'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('change-management.risk_policy.heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 16px;"><?php echo htmlspecialchars(t('change-management.risk_policy.intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px);"><?php echo htmlspecialchars(t('change-management.risk_policy.intro')); ?></p>
 
             <fieldset class="ar-group">
                 <legend><?php echo htmlspecialchars(t('change-management.risk_policy.in_use')); ?></legend>
@@ -477,8 +477,8 @@ $translationNamespaces = ['common', 'change-management'];
                 <h2><?php echo htmlspecialchars(t('change-management.templates.heading')); ?></h2>
                 <button class="add-btn" onclick="openTemplateEditor(null)"><?php echo htmlspecialchars(t('change-management.templates.new')); ?></button>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 12px;"><?php echo htmlspecialchars(t('change-management.templates.intro')); ?></p>
-            <div id="tplOffNote" class="ar-warning" style="display:none; margin-bottom: 12px;"><?php echo htmlspecialchars(t('change-management.templates.off_note')); ?></div>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-3, 12px);"><?php echo htmlspecialchars(t('change-management.templates.intro')); ?></p>
+            <div id="tplOffNote" class="ar-warning" style="display:none; margin-bottom: var(--space-3, 12px);"><?php echo htmlspecialchars(t('change-management.templates.off_note')); ?></div>
             <table class="lookup-table">
                 <thead><tr><th><?php echo htmlspecialchars(t('change-management.templates.col_name')); ?></th><th><?php echo htmlspecialchars(t('change-management.templates.col_state')); ?></th><th><?php echo htmlspecialchars(t('change-management.settings.col_actions')); ?></th></tr></thead>
                 <tbody id="templates-list"><tr><td colspan="3" style="text-align:center;"><?php echo htmlspecialchars(t('change-management.settings.loading')); ?></td></tr></tbody>
@@ -492,7 +492,7 @@ $translationNamespaces = ['common', 'change-management'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('change-management.approval_settings.heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 16px;"><?php echo htmlspecialchars(t('change-management.approval_settings.intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px);"><?php echo htmlspecialchars(t('change-management.approval_settings.intro')); ?></p>
 
             <form id="approvalRulesForm" class="approval-rules" autocomplete="off" onsubmit="event.preventDefault(); saveApprovalRules();">
                 <fieldset class="ar-group">
@@ -612,22 +612,22 @@ $translationNamespaces = ['common', 'change-management'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('common.left_panel.tab')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 16px;"><?php echo htmlspecialchars(t('change-management.settings.left_panel_intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px);"><?php echo htmlspecialchars(t('change-management.settings.left_panel_intro')); ?></p>
 
             <form id="leftPanelForm" autocomplete="off" onsubmit="event.preventDefault();">
                 <div class="form-group">
                     <label style="display: block; margin-bottom: 10px; font-weight: 500; color: var(--text, #333);"><?php echo htmlspecialchars(t('common.left_panel.visibility')); ?></label>
-                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: 6px; margin-bottom: 8px; cursor: pointer;">
+                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); margin-bottom: var(--space-2, 8px); cursor: pointer;">
                         <input type="radio" name="cmSidebarMode" value="always" onchange="saveSidebarMode(this.value)">
                         <strong><?php echo htmlspecialchars(t('common.left_panel.always')); ?></strong>
-                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #777); margin-top: 4px; margin-left: 22px;">
+                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #777); margin-top: var(--space-1, 4px); margin-left: 22px;">
                             <?php echo htmlspecialchars(t('change-management.settings.left_panel_always_desc')); ?>
                         </span>
                     </label>
-                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: 6px; cursor: pointer;">
+                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); cursor: pointer;">
                         <input type="radio" name="cmSidebarMode" value="hover" onchange="saveSidebarMode(this.value)">
                         <strong><?php echo htmlspecialchars(t('common.left_panel.hover')); ?></strong>
-                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #777); margin-top: 4px; margin-left: 22px;">
+                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #777); margin-top: var(--space-1, 4px); margin-left: 22px;">
                             <?php echo htmlspecialchars(t('change-management.settings.left_panel_hover_desc')); ?>
                         </span>
                     </label>
@@ -765,7 +765,7 @@ $translationNamespaces = ['common', 'change-management'];
                 </div>
                 <span class="help"><?php echo htmlspecialchars(t('change-management.templates.submit_help')); ?></span>
             </div>
-            <div class="modal-actions" style="padding: 12px 20px;">
+            <div class="modal-actions" style="padding: var(--space-3, 12px) var(--space-5, 20px);">
                 <button type="button" class="btn btn-secondary" onclick="closeTemplateEditor()"><?php echo htmlspecialchars(t('change-management.templates.close')); ?></button>
                 <button type="button" class="btn btn-secondary" id="tplSaveBtn" onclick="saveTemplate(false)"><?php echo htmlspecialchars(t('change-management.templates.save')); ?></button>
                 <button type="button" class="btn btn-primary" id="tplSubmitBtn" onclick="saveTemplate(true)"><?php echo htmlspecialchars(t('change-management.templates.submit')); ?></button>

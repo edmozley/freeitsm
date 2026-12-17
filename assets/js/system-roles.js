@@ -148,7 +148,7 @@ const Roles = (() => {
     /** Renders a tick list of analysts or teams, noting analysts who are already administrators. */
     function renderPicker(elId, items, selectedIds, showAdmin) {
         const el = document.getElementById(elId);
-        if (!items.length) { el.innerHTML = '<p style="color:#888;font-size:var(--font-size-md, 13px);margin:4px;">None available.</p>'; return; }
+        if (!items.length) { el.innerHTML = '<p style="color:#888;font-size:var(--font-size-md, 13px);margin:var(--space-1, 4px);">None available.</p>'; return; }
         el.innerHTML = items.map(it => `
             <label class="rl-check">
                 <input type="checkbox" class="pick-box" value="${it.id}" ${selectedIds.includes(it.id) ? 'checked' : ''}>

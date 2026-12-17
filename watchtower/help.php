@@ -49,7 +49,7 @@ $translationNamespaces = ['common', 'watchtower'];
         .wt-help-card-diagram {
             background: var(--surface, #fff);
             border: 1px solid var(--border, #e0e0e0);
-            border-radius: 10px;
+            border-radius: var(--radius-xl, 10px);
             overflow: hidden;
             margin-bottom: 14px;
             max-width: 360px;
@@ -58,11 +58,11 @@ $translationNamespaces = ['common', 'watchtower'];
             display: flex;
             align-items: center;
             justify-content: space-between;
-            padding: 12px 14px 10px;
+            padding: var(--space-3, 12px) 14px 10px;
             border-bottom: 1px solid var(--border-soft, #f1f5f9);
         }
-        .wt-help-card-diagram-left { display: flex; align-items: center; gap: 8px; }
-        .wt-help-card-diagram-icon { width: 28px; height: 28px; border-radius: 6px; background: var(--accent); }
+        .wt-help-card-diagram-left { display: flex; align-items: center; gap: var(--space-2, 8px); }
+        .wt-help-card-diagram-icon { width: 28px; height: 28px; border-radius: var(--radius-md, 6px); background: var(--accent); }
         .wt-help-card-diagram-name { font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--text, #334155); }
         .wt-help-card-diagram-dot {
             width: 10px;
@@ -72,7 +72,7 @@ $translationNamespaces = ['common', 'watchtower'];
             box-shadow: 0 0 0 3px rgba(34, 197, 94, 0.2);
         }
         .wt-help-card-diagram-body { padding: 10px 14px 14px; }
-        .wt-help-card-diagram-metrics { display: flex; gap: 16px; margin-bottom: 8px; }
+        .wt-help-card-diagram-metrics { display: flex; gap: var(--space-4, 16px); margin-bottom: var(--space-2, 8px); }
         .wt-help-card-diagram-metric { text-align: center; }
         .wt-help-card-diagram-metric-value { font-size: var(--font-size-2xl, 18px); font-weight: 700; color: var(--text, #334155); }
         .wt-help-card-diagram-metric-label { font-size: var(--font-size-xs, 11px); color: var(--text-dim, #94a3b8); text-transform: uppercase; }
@@ -80,8 +80,8 @@ $translationNamespaces = ['common', 'watchtower'];
             display: flex;
             align-items: center;
             gap: 6px;
-            padding: 4px 8px;
-            border-radius: 4px;
+            padding: var(--space-1, 4px) var(--space-2, 8px);
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-xs, 11px);
             background: var(--success-bg, #f0fdf4);
             color: var(--success-text, #166534);

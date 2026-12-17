@@ -319,7 +319,7 @@ $event = json_decode($body, true);   // trusted from here</code></pre>
                 <li><strong>New software discovered &rarr; security review</strong> &mdash; trigger <code>software.application_discovered</code>, Teams preset to your security channel.</li>
                 <li><strong>Data mirror</strong> &mdash; trigger the relevant <code>&lt;entity&gt;.created/.updated/.deleted</code>, Full-record preset to your warehouse ingest endpoint (signed).</li>
             </ul>
-            <p style="margin-top:24px;"><a href="help.php" class="help-back" style="display:inline-flex; padding-left:0;">&larr; Back to the Workflows guide</a></p>
+            <p style="margin-top:var(--space-6, 24px);"><a href="help.php" class="help-back" style="display:inline-flex; padding-left:0;">&larr; Back to the Workflows guide</a></p>
             </div>
             </div>
         </main>

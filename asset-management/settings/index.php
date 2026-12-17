@@ -96,8 +96,8 @@ $translationNamespaces = ['common', 'asset-management'];
             color: var(--text-muted, #666);
             cursor: pointer;
             padding: 6px;
-            margin-right: 4px;
-            border-radius: 4px;
+            margin-right: var(--space-1, 4px);
+            border-radius: var(--radius-sm, 4px);
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -129,12 +129,12 @@ $translationNamespaces = ['common', 'asset-management'];
            / .status-inactive classes from inbox.css (canonical shape + colour). */
 
         /* vCenter connection test (GH #445) - same look as the Slack health check */
-        .vc-test-desc { font-size: var(--font-size-md, 13px); color: var(--text-muted); margin: 0 0 12px; }
-        .diag-summary { padding: 10px 12px; border-radius: 8px; font-size: var(--font-size-lg, 14px); font-weight: 600; margin-bottom: 8px; }
+        .vc-test-desc { font-size: var(--font-size-md, 13px); color: var(--text-muted); margin: 0 0 var(--space-3, 12px); }
+        .diag-summary { padding: 10px var(--space-3, 12px); border-radius: var(--radius-lg, 8px); font-size: var(--font-size-lg, 14px); font-weight: 600; margin-bottom: var(--space-2, 8px); }
         .diag-summary.ok   { background: var(--success-bg); color: var(--success-text); }
         .diag-summary.warn { background: var(--warning-bg); color: var(--warning-text); }
         .diag-summary.fail { background: var(--danger-bg);  color: var(--danger-text); }
-        .diag-totals { font-size: var(--font-size-md, 13px); color: var(--text-muted); margin: 0 0 8px; }
+        .diag-totals { font-size: var(--font-size-md, 13px); color: var(--text-muted); margin: 0 0 var(--space-2, 8px); }
         .diag-row { display: grid; grid-template-columns: 26px 1fr; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--border); }
         .diag-row:last-child { border-bottom: none; }
         .diag-icon { width: 24px; height: 24px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: var(--font-size-md, 13px); }
@@ -144,36 +144,36 @@ $translationNamespaces = ['common', 'asset-management'];
         .diag-icon.skip { background: var(--surface-2);  color: var(--text-faint); }
         .diag-label  { font-size: var(--font-size-lg, 14px); font-weight: 600; color: var(--text); }
         .diag-detail { font-size: var(--font-size-md, 13px); color: var(--text-muted); line-height: 1.55; margin-top: 2px; word-break: break-word; }
-        .diag-fix { font-size: var(--font-size-md, 13px); color: var(--text); background: var(--surface-2); border-left: 3px solid var(--warning-text); padding: 6px 10px; margin-top: 6px; border-radius: 0 6px 6px 0; line-height: 1.5; }
-        .diag-running { font-size: var(--font-size-lg, 14px); color: var(--text-muted); padding: 20px 0; }
+        .diag-fix { font-size: var(--font-size-md, 13px); color: var(--text); background: var(--surface-2); border-left: 3px solid var(--warning-text); padding: 6px 10px; margin-top: 6px; border-radius: 0 var(--radius-md, 6px) var(--radius-md, 6px) 0; line-height: 1.5; }
+        .diag-running { font-size: var(--font-size-lg, 14px); color: var(--text-muted); padding: var(--space-5, 20px) 0; }
         .diag-exchanges { margin-top: 6px; }
         .diag-exchanges summary { cursor: pointer; font-size: var(--font-size-sm, 12px); color: var(--accent, var(--text-muted)); }
         .diag-exchange { margin-top: 6px; }
         .diag-exchange-line { font-family: var(--font-mono); font-size: var(--font-size-sm, 12px); color: var(--text); }
-        .diag-exchange pre { font-family: var(--font-mono); font-size: var(--font-size-xs, 11px); background: var(--surface-2); color: var(--text); padding: 8px; border-radius: 6px; max-height: 220px; overflow: auto; white-space: pre-wrap; word-break: break-all; margin: 4px 0 0; }
+        .diag-exchange pre { font-family: var(--font-mono); font-size: var(--font-size-xs, 11px); background: var(--surface-2); color: var(--text); padding: var(--space-2, 8px); border-radius: var(--radius-md, 6px); max-height: 220px; overflow: auto; white-space: pre-wrap; word-break: break-all; margin: var(--space-1, 4px) 0 0; }
 
         /* vCenter section styles */
         .settings-section {
             background: var(--surface, #fff);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             box-shadow: var(--shadow, 0 1px 4px rgba(0, 0, 0, 0.08));
             margin-bottom: 25px;
             overflow: hidden;
         }
 
         .settings-section-header {
-            padding: 20px 25px;
+            padding: var(--space-5, 20px) 25px;
             border-bottom: 1px solid var(--border, #e0e0e0);
             background-color: var(--surface-3, #f8f9fa);
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: var(--space-3, 12px);
         }
 
         .settings-section-header svg { color: #107c10; flex-shrink: 0; }
         .settings-section-header h2 { margin: 0; font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #333); }
         .settings-section-body { padding: 25px; }
-        .settings-description { font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); margin: 0 0 20px 0; line-height: 1.5; }
+        .settings-description { font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); margin: 0 0 var(--space-5, 20px) 0; line-height: 1.5; }
 
         .form-group { margin-bottom: 18px; }
         .form-group:last-child { margin-bottom: 0; }
@@ -181,23 +181,23 @@ $translationNamespaces = ['common', 'asset-management'];
 
         .form-input {
             width: 100%;
-            padding: 10px 12px;
+            padding: 10px var(--space-3, 12px);
             border: 1px solid var(--border, #ddd);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-lg, 14px);
             box-sizing: border-box;
             transition: border-color 0.15s, box-shadow 0.15s;
         }
 
         .form-input:focus { outline: none; border-color: #107c10; box-shadow: 0 0 0 2px rgba(16, 124, 16, 0.1); }
-        .form-hint { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin-top: 4px; }
+        .form-hint { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin-top: var(--space-1, 4px); }
 
         .form-actions {
-            display: flex; align-items: center; gap: 12px;
-            margin-top: 25px; padding-top: 20px; border-top: 1px solid var(--border-soft, #eee);
+            display: flex; align-items: center; gap: var(--space-3, 12px);
+            margin-top: 25px; padding-top: var(--space-5, 20px); border-top: 1px solid var(--border-soft, #eee);
         }
 
-        .btn { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: var(--font-size-lg, 14px); font-weight: 500; transition: background-color 0.15s; }
+        .btn { padding: 10px var(--space-5, 20px); border: none; border-radius: var(--radius-sm, 4px); cursor: pointer; font-size: var(--font-size-lg, 14px); font-weight: 500; transition: background-color 0.15s; }
         .btn-primary { background-color: #107c10; color: white; }
         .btn-primary:hover { background-color: #0b5c0b; }
         .btn-primary:disabled { background-color: #999; cursor: not-allowed; }
@@ -209,37 +209,37 @@ $translationNamespaces = ['common', 'asset-management'];
 
         .password-wrapper { position: relative; }
         .password-wrapper .form-input { padding-right: 45px; }
-        .password-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--text-dim, #888); font-size: var(--font-size-md, 13px); padding: 4px; }
+        .password-toggle { position: absolute; right: 10px; top: 50%; transform: translateY(-50%); background: none; border: none; cursor: pointer; color: var(--text-dim, #888); font-size: var(--font-size-md, 13px); padding: var(--space-1, 4px); }
         .password-toggle:hover { color: var(--text, #333); }
 
         .modal-content {
-            padding: 20px;
+            padding: var(--space-5, 20px);
             max-width: 500px;
         }
 
         .modal-header {
             font-size: var(--font-size-3xl, 20px);
             font-weight: 600;
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
             color: var(--text, #333);
             padding: 0;
             border-bottom: none;
         }
 
         /* Modal form CSS now lives entirely in inbox.css. */
-        .modal-actions { margin-top: 20px; }
+        .modal-actions { margin-top: var(--space-5, 20px); }
 
         /* Location tree: assets/css/locations-tree.css (GH #311, shared with System -> Locations). */
 
         /* ── Custom fields tab ─────────────────────────────────────── */
         .cf-notice {
-            padding: 14px 16px;
+            padding: 14px var(--space-4, 16px);
             border: 1px solid var(--border, #e0e0e0);
             /* ⚠️ --warning does NOT exist; the real tokens are the
                --warning-bg / -border / -text trio. A phantom token is invisible
                until somebody looks at it in dark mode. */
             border-left: 3px solid var(--warning-border, #d18b00);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             background: var(--warning-bg, #fff8e6);
             color: var(--warning-text, #6b4e00);
             font-size: var(--font-size-md, 13px);
@@ -247,27 +247,27 @@ $translationNamespaces = ['common', 'asset-management'];
         }
         .cf-block {
             border: 1px solid var(--border, #e0e0e0);
-            border-radius: 8px;
-            padding: 18px 20px;
+            border-radius: var(--radius-lg, 8px);
+            padding: 18px var(--space-5, 20px);
             margin-bottom: 22px;
             background: var(--surface, #fff);
         }
-        .cf-block-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-        .cf-block-title { margin: 0 0 4px 0; font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #333); }
+        .cf-block-head { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3, 12px); }
+        .cf-block-title { margin: 0 0 var(--space-1, 4px) 0; font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #333); }
         .cf-block-intro { margin: 0 0 14px 0; font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); line-height: 1.5; }
         .cf-typebar { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
         .cf-typebar label { font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
         .cf-typebar select { min-width: 220px; }
-        .cf-typeactions { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+        .cf-typeactions { margin-top: var(--space-3, 12px); display: flex; gap: var(--space-2, 8px); flex-wrap: wrap; }
 
         /* A field on the selected type. The set it arrives from is shown on
            every row, because "why is this here?" is the question this screen
            gets asked most. */
         .cf-row {
-            display: flex; align-items: center; gap: 12px;
-            padding: 10px 12px;
+            display: flex; align-items: center; gap: var(--space-3, 12px);
+            padding: 10px var(--space-3, 12px);
             border: 1px solid var(--border-soft, #eee);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             margin-bottom: 6px;
             background: var(--surface-2, #fafafa);
         }
@@ -275,30 +275,30 @@ $translationNamespaces = ['common', 'asset-management'];
         .cf-row-kind { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); }
         .cf-row-from { margin-left: auto; font-size: var(--font-size-xs, 11px); color: var(--text-muted, #666); }
         .cf-req { color: var(--danger-text, #c0392b); margin-left: 3px; }
-        .cf-empty { color: var(--text-faint, #999); padding: 14px 12px; font-size: var(--font-size-md, 13px); }
+        .cf-empty { color: var(--text-faint, #999); padding: 14px var(--space-3, 12px); font-size: var(--font-size-md, 13px); }
         .cf-warn { color: var(--danger-text, #c0392b); }
         .cf-scope { font-size: var(--font-size-xs, 11px); color: var(--text-muted, #666); }
 
         /* Field/set pickers inside the modals. */
         .cf-picker {
             max-height: 260px; overflow-y: auto;
-            border: 1px solid var(--border, #e0e0e0); border-radius: 6px; padding: 6px;
+            border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-md, 6px); padding: 6px;
         }
         .cf-pick {
-            display: flex; align-items: center; gap: 8px;
-            padding: 7px 8px; border-radius: 4px; font-size: var(--font-size-md, 13px); color: var(--text, #333);
+            display: flex; align-items: center; gap: var(--space-2, 8px);
+            padding: 7px var(--space-2, 8px); border-radius: var(--radius-sm, 4px); font-size: var(--font-size-md, 13px); color: var(--text, #333);
         }
         .cf-pick:hover { background: var(--surface-hover, #f0f0f0); }
         .cf-pick input[type="checkbox"] { flex-shrink: 0; }
         .cf-pick-kind { color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); }
-        .cf-pick-req { margin-left: auto; font-size: var(--font-size-xs, 11px); color: var(--text-muted, #666); display: flex; align-items: center; gap: 4px; }
+        .cf-pick-req { margin-left: auto; font-size: var(--font-size-xs, 11px); color: var(--text-muted, #666); display: flex; align-items: center; gap: var(--space-1, 4px); }
 
         /* ── Custom fields: the tree ───────────────────────────────── */
         .cf-tree { font-size: var(--font-size-md, 13px); }
         .cf-tree-node { padding: 2px 0; }
         .cf-tree-type {
-            display: flex; align-items: baseline; gap: 8px;
-            padding: 7px 0 4px 0; font-weight: 600; color: var(--text, #333);
+            display: flex; align-items: baseline; gap: var(--space-2, 8px);
+            padding: 7px 0 var(--space-1, 4px) 0; font-weight: 600; color: var(--text, #333);
             border-top: 1px solid var(--border-soft, #eee);
         }
         .cf-tree-type:first-child { border-top: 0; }
@@ -310,7 +310,7 @@ $translationNamespaces = ['common', 'asset-management'];
             border-left: 1px solid var(--border, #e0e0e0);
         }
         .cf-tree-set > span, .cf-tree-field > span { position: relative; }
-        .cf-tree-set { padding-top: 4px; }
+        .cf-tree-set { padding-top: var(--space-1, 4px); }
         .cf-tree-set-name { color: var(--text, #333); font-weight: 600; }
         .cf-tree-field { padding-left: 44px; color: var(--text-muted, #666); }
         .cf-tree-field::before { left: 29px; }
@@ -321,37 +321,37 @@ $translationNamespaces = ['common', 'asset-management'];
         .cf-tree-none { color: var(--text-faint, #999); font-style: italic; padding-left: 22px; }
         .cf-tree-warn { color: var(--warning-text, #6b4e00); }
         .cf-tree-section {
-            margin-top: 16px; padding-top: 12px;
+            margin-top: var(--space-4, 16px); padding-top: var(--space-3, 12px);
             border-top: 1px solid var(--border, #e0e0e0);
             font-size: var(--font-size-xs, 11px); font-weight: 600; letter-spacing: 0.4px;
             text-transform: uppercase; color: var(--text-muted, #666);
         }
 
         /* ── Asset type layout (GH #200) ─────────────────────────────── */
-        .atl-box { border: 1px solid var(--border, #e5e7eb); border-radius: 8px; padding: 12px 14px; }
+        .atl-box { border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-lg, 8px); padding: var(--space-3, 12px) 14px; }
         .atl-intro { font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); margin: 0 0 10px; line-height: 1.5; }
         .atl-sub { font-size: var(--font-size-md, 13px); font-weight: 600; margin: 14px 0 6px; }
-        .atl-note { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin: 0 0 8px; }
+        .atl-note { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin: 0 0 var(--space-2, 8px); }
         /* Scoped to the row: `.modal .form-group label` makes every label a block. */
-        #itemLayoutRow .atl-opt { display: flex; align-items: flex-start; gap: 8px; padding: 5px 0; margin: 0; cursor: pointer; font-weight: normal; }
+        #itemLayoutRow .atl-opt { display: flex; align-items: flex-start; gap: var(--space-2, 8px); padding: 5px 0; margin: 0; cursor: pointer; font-weight: normal; }
         #itemLayoutRow .atl-opt input { margin-top: 3px; flex-shrink: 0; }
         /* GH #404: the Expected information ticks - the same tick rows, two to a line. */
-        #itemExpectedRow .atl-opt { display: inline-flex; align-items: center; gap: 8px; width: 48%; padding: 4px 0; margin: 0; cursor: pointer; font-weight: normal; vertical-align: top; }
+        #itemExpectedRow .atl-opt { display: inline-flex; align-items: center; gap: var(--space-2, 8px); width: 48%; padding: var(--space-1, 4px) 0; margin: 0; cursor: pointer; font-weight: normal; vertical-align: top; }
         #itemExpectedRow .atl-opt input { flex-shrink: 0; margin: 0; }
         #itemLayoutRow .atl-tab-opt { display: flex; margin: 0; }
         .atl-opt-name { display: block; font-size: var(--font-size-lg, 14px); }
         .atl-opt-desc { display: block; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); }
-        .atl-tab-opt { display: flex; align-items: center; gap: 8px; cursor: pointer; font-weight: normal; margin: 0; }
+        .atl-tab-opt { display: flex; align-items: center; gap: var(--space-2, 8px); cursor: pointer; font-weight: normal; margin: 0; }
         #itemLayoutTabs .rl-list { max-width: none; }
 
         /* ── Asset type icon picker ────────────────────────────────── */
-        .ic-picked { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+        .ic-picked { display: flex; align-items: center; gap: 10px; margin-bottom: var(--space-2, 8px); }
         .ic-preview { display: inline-flex; width: 24px; height: 24px; color: var(--accent, #0078d4); }
         .ic-name { font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); flex: 1; }
         .ic-grid {
             display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
-            gap: 4px; max-height: 190px; overflow-y: auto;
-            border: 1px solid var(--border, #e0e0e0); border-radius: 6px; padding: 6px;
+            gap: var(--space-1, 4px); max-height: 190px; overflow-y: auto;
+            border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-md, 6px); padding: 6px;
         }
         .ic-tile {
             display: flex; align-items: center; justify-content: center;
@@ -371,16 +371,16 @@ $translationNamespaces = ['common', 'asset-management'];
         /* ── Import tab ────────────────────────────────────────────── */
         .imp-filerow { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
         .imp-info {
-            margin-top: 12px; padding: 10px 12px; border-radius: 6px;
+            margin-top: var(--space-3, 12px); padding: 10px var(--space-3, 12px); border-radius: var(--radius-md, 6px);
             background: var(--surface-2, #fafafa);
             border: 1px solid var(--border-soft, #eee);
             font-size: var(--font-size-md, 13px); color: var(--text, #333);
         }
-        .imp-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: 16px; }
+        .imp-options { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-top: var(--space-4, 16px); }
         .imp-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
         .imp-hint { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); }
         .imp-badge {
-            font-size: var(--font-size-sm, 12px); padding: 2px 9px; border-radius: 999px;
+            font-size: var(--font-size-sm, 12px); padding: 2px 9px; border-radius: var(--radius-pill, 999px);
             background: var(--surface-3, #f8f9fa); border: 1px solid var(--border, #e0e0e0);
             color: var(--text-muted, #666);
         }
@@ -394,7 +394,7 @@ $translationNamespaces = ['common', 'asset-management'];
         .imp-act {
             display: inline-block; min-width: 76px; text-align: center;
             font-size: var(--font-size-xs, 11px); font-weight: 600; text-transform: uppercase;
-            letter-spacing: 0.3px; padding: 2px 8px; border-radius: 4px;
+            letter-spacing: 0.3px; padding: 2px var(--space-2, 8px); border-radius: var(--radius-sm, 4px);
         }
         .imp-act-create    { background: var(--success-bg, #e6f4ea); color: var(--success-text, #1e7e34); }
         /* ⚠️ --info-bg / --info-text do NOT exist. The module's own soft accent
@@ -409,21 +409,21 @@ $translationNamespaces = ['common', 'asset-management'];
 
         .imp-tally { display: flex; gap: 10px; flex-wrap: wrap; margin: 14px 0; }
         .imp-tally span {
-            font-size: var(--font-size-sm, 12px); padding: 4px 10px; border-radius: 6px;
+            font-size: var(--font-size-sm, 12px); padding: var(--space-1, 4px) 10px; border-radius: var(--radius-md, 6px);
             background: var(--surface-2, #fafafa); border: 1px solid var(--border-soft, #eee);
             color: var(--text, #333);
         }
         .imp-rows { max-height: 340px; overflow-y: auto; margin-top: 10px; }
         .imp-row {
             display: flex; align-items: flex-start; gap: 10px;
-            padding: 8px 10px; border-bottom: 1px solid var(--border-soft, #eee);
+            padding: var(--space-2, 8px) 10px; border-bottom: 1px solid var(--border-soft, #eee);
             font-size: var(--font-size-md, 13px);
         }
         .imp-row-main { flex: 1; min-width: 0; }
         .imp-row-name { font-weight: 600; color: var(--text, #333); }
         .imp-row-detail { color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); margin-top: 2px; word-break: break-word; }
         .imp-row-raw {
-            margin-top: 4px; font-family: ui-monospace, Consolas, monospace;
+            margin-top: var(--space-1, 4px); font-family: ui-monospace, Consolas, monospace;
             font-size: var(--font-size-xs, 11px); color: var(--text-dim, #888); word-break: break-all;
         }
 
@@ -435,47 +435,47 @@ $translationNamespaces = ['common', 'asset-management'];
             flex-wrap: wrap;
         }
         /* ─── Handover designer (discussion #56) ─────────────────────────── */
-        .ho-toolbar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 6px 0 16px; }
+        .ho-toolbar { display: flex; align-items: center; gap: var(--space-2, 8px); flex-wrap: wrap; margin: 6px 0 var(--space-4, 16px); }
         .ho-spacer { flex: 1 1 auto; }
         .ho-select {
-            padding: 8px 10px; border: 1px solid var(--border, #d5dbe1); border-radius: 5px;
+            padding: var(--space-2, 8px) 10px; border: 1px solid var(--border, #d5dbe1); border-radius: 5px;
             background: var(--surface, #fff); color: var(--text, #333); font-size: var(--font-size-lg, 14px); min-width: 220px;
         }
         .ho-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; align-items: start; }
         .ho-field { display: block; margin-bottom: 14px; }
-        .ho-field-label { display: block; font-size: var(--font-size-sm, 12px); font-weight: 600; color: var(--text-muted, #666); margin-bottom: 4px; }
+        .ho-field-label { display: block; font-size: var(--font-size-sm, 12px); font-weight: 600; color: var(--text-muted, #666); margin-bottom: var(--space-1, 4px); }
         .ho-field input[type=text], .ho-block textarea, .ho-block input[type=text] {
-            width: 100%; box-sizing: border-box; padding: 8px 10px;
+            width: 100%; box-sizing: border-box; padding: var(--space-2, 8px) 10px;
             border: 1px solid var(--border, #d5dbe1); border-radius: 5px;
             background: var(--surface, #fff); color: var(--text, #333);
             font-size: var(--font-size-md, 13px); font-family: inherit;
         }
         .ho-block textarea { resize: vertical; min-height: 62px; }
-        .ho-merge { border: 1px solid var(--border, #e0e0e0); border-radius: 6px; padding: 10px 12px; margin-bottom: 16px; }
+        .ho-merge { border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-md, 6px); padding: 10px var(--space-3, 12px); margin-bottom: var(--space-4, 16px); }
         .ho-merge-title { font-size: var(--font-size-sm, 12px); font-weight: 700; color: var(--text, #333); }
-        .ho-merge-hint { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin: 2px 0 8px; }
+        .ho-merge-hint { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin: 2px 0 var(--space-2, 8px); }
         .ho-merge-codes { display: flex; flex-wrap: wrap; gap: 6px; }
         .ho-code {
             font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: var(--font-size-xs, 11px);
-            padding: 3px 7px; border-radius: 4px; cursor: pointer;
+            padding: 3px 7px; border-radius: var(--radius-sm, 4px); cursor: pointer;
             border: 1px solid var(--border, #d5dbe1); background: var(--surface-hover, #f4f6f8); color: var(--text, #333);
         }
         .ho-code:hover { border-color: var(--accent, #0078d4); color: var(--accent, #0078d4); }
         .ho-block {
-            border: 1px solid var(--border, #e0e0e0); border-radius: 6px;
-            margin-bottom: 8px; background: var(--surface, #fff);
+            border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-md, 6px);
+            margin-bottom: var(--space-2, 8px); background: var(--surface, #fff);
         }
         .ho-block.disabled { opacity: 0.55; }
-        .ho-block-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px; }
+        .ho-block-head { display: flex; align-items: center; gap: var(--space-2, 8px); padding: var(--space-2, 8px) 10px; }
         .ho-block-name { font-weight: 600; font-size: var(--font-size-md, 13px); flex: 1 1 auto; color: var(--text, #333); }
         .ho-mini {
             border: 1px solid var(--border, #d5dbe1); background: var(--surface, #fff);
-            color: var(--text-muted, #666); border-radius: 4px; cursor: pointer;
+            color: var(--text-muted, #666); border-radius: var(--radius-sm, 4px); cursor: pointer;
             width: 26px; height: 26px; line-height: 1; font-size: var(--font-size-md, 13px);
         }
         .ho-mini:hover:not(:disabled) { color: var(--accent, #0078d4); border-color: var(--accent, #0078d4); }
         .ho-mini:disabled { opacity: 0.35; cursor: default; }
-        .ho-block-body { padding: 0 10px 10px; display: grid; gap: 8px; }
+        .ho-block-body { padding: 0 10px 10px; display: grid; gap: var(--space-2, 8px); }
         .ho-cols { display: flex; flex-wrap: wrap; gap: 10px; }
         .ho-col-toggle { display: inline-flex; align-items: center; gap: 5px; font-size: var(--font-size-sm, 12px); color: var(--text, #333); }
         .ho-preview-wrap { position: sticky; top: 12px; }
@@ -486,7 +486,7 @@ $translationNamespaces = ['common', 'asset-management'];
         /* The preview is a real document, so it keeps the document's own light
            palette even when the settings page around it is dark. */
         .ho-preview {
-            background: #fff; padding: 26px 28px; border-radius: 6px;
+            background: #fff; padding: 26px 28px; border-radius: var(--radius-md, 6px);
             border: 1px solid var(--border, #e0e0e0);
             max-height: 70vh; overflow: auto;
         }
@@ -496,32 +496,32 @@ $translationNamespaces = ['common', 'asset-management'];
         }
 <?php echo handoverDocumentCss(); ?>
         /* Manufacturer and model names (GH #200 part D). */
-        .nm-add { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin: 10px 0 14px; }
+        .nm-add { display: flex; gap: var(--space-2, 8px); align-items: center; flex-wrap: wrap; margin: 10px 0 14px; }
         .nm-add .form-input { max-width: 240px; }
         .nm-add select.form-input { max-width: 160px; }
         .nm-arrow { color: var(--text-dim, #888); }
         .nm-table { width: 100%; max-width: 760px; }
         /* Review (GH #200 part D). */
-        .rv-item { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) auto; gap: 8px 16px; align-items: center;
-                   padding: 12px 14px; border: 1px solid var(--border, #ddd); border-radius: 8px; margin-bottom: 10px; background: var(--surface, #fff); }
+        .rv-item { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 2fr) auto; gap: var(--space-2, 8px) var(--space-4, 16px); align-items: center;
+                   padding: var(--space-3, 12px) 14px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-lg, 8px); margin-bottom: 10px; background: var(--surface, #fff); }
         .rv-what { font-size: var(--font-size-md, 13px); color: var(--text, #333); }
-        .rv-kind { display: inline-block; font-size: var(--font-size-xs, 11px); padding: 1px 8px; border-radius: 10px; border: 1px solid var(--border, #ddd); color: var(--text-muted, #666); margin-right: 4px; }
+        .rv-kind { display: inline-block; font-size: var(--font-size-xs, 11px); padding: 1px var(--space-2, 8px); border-radius: var(--radius-xl, 10px); border: 1px solid var(--border, #ddd); color: var(--text-muted, #666); margin-right: var(--space-1, 4px); }
         .rv-meta { display: block; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin-top: 2px; }
         .rv-assets a { font-weight: 600; color: var(--accent, #0078d4); text-decoration: none; }
         .rv-assets > div + div { margin-top: 6px; }
         .rv-actions { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
         .rv-status { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); }
-        .rv-empty { padding: 24px; color: var(--text-dim, #888); }
-        .merge-choice { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 12px 0; }
-        .merge-card { display: flex; flex-direction: column; gap: 3px; padding: 12px; border: 2px solid var(--border, #ddd); border-radius: 8px; cursor: pointer; font-size: var(--font-size-md, 13px); }
+        .rv-empty { padding: var(--space-6, 24px); color: var(--text-dim, #888); }
+        .merge-choice { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3, 12px); margin: var(--space-3, 12px) 0; }
+        .merge-card { display: flex; flex-direction: column; gap: 3px; padding: var(--space-3, 12px); border: 2px solid var(--border, #ddd); border-radius: var(--radius-lg, 8px); cursor: pointer; font-size: var(--font-size-md, 13px); }
         .merge-card:has(input:checked) { border-color: var(--accent, #0078d4); }
-        .merge-card input { align-self: flex-start; margin: 0 0 4px; }
+        .merge-card input { align-self: flex-start; margin: 0 0 var(--space-1, 4px); }
         .merge-ci:empty { display: none; }
-        .merge-ci { margin: 4px 0 12px; padding: 12px; border: 1px solid var(--border, #ddd); border-radius: 8px; font-size: var(--font-size-md, 13px); }
+        .merge-ci { margin: var(--space-1, 4px) 0 var(--space-3, 12px); padding: var(--space-3, 12px); border: 1px solid var(--border, #ddd); border-radius: var(--radius-lg, 8px); font-size: var(--font-size-md, 13px); }
         .merge-ci-title { font-weight: 600; margin-bottom: 6px; }
-        .merge-ci label { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0; cursor: pointer; }
-        .merge-ci .merge-ci-ack { margin-top: 10px; padding-top: 8px; border-top: 1px solid var(--border, #ddd); }
-        .merge-card em { font-style: normal; font-size: var(--font-size-sm, 12px); color: var(--accent, #0078d4); margin-top: 4px; visibility: hidden; }
+        .merge-ci label { display: flex; gap: var(--space-2, 8px); align-items: flex-start; margin: 6px 0; cursor: pointer; }
+        .merge-ci .merge-ci-ack { margin-top: 10px; padding-top: var(--space-2, 8px); border-top: 1px solid var(--border, #ddd); }
+        .merge-card em { font-style: normal; font-size: var(--font-size-sm, 12px); color: var(--accent, #0078d4); margin-top: var(--space-1, 4px); visibility: hidden; }
         .merge-card:has(input:checked) em { visibility: visible; }
         @media (max-width: 768px) {
             .rv-item { grid-template-columns: 1fr; }
@@ -535,9 +535,9 @@ $translationNamespaces = ['common', 'asset-management'];
     <script src="../../assets/js/vendor/qrcode.js?v=2.0.4"></script>
     <script src="../../assets/js/vendor/qrcode_UTF8.js?v=2.0.4"></script>
     <style>
-        #consumables-tab input[type=text], #consumables-tab select { width: 100%; max-width: 420px; box-sizing: border-box; padding: 7px 10px; border: 1px solid var(--border, #ccc); border-radius: 6px; background: var(--surface, #fff); color: var(--text, #333); font-size: var(--font-size-md, 13px); }
-        #consumables-tab p > .add-btn { margin-top: 12px; }
-        .cs-set-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 14px; margin: 8px 0 4px; font-size: var(--font-size-md, 13px); }
+        #consumables-tab input[type=text], #consumables-tab select { width: 100%; max-width: 420px; box-sizing: border-box; padding: 7px 10px; border: 1px solid var(--border, #ccc); border-radius: var(--radius-md, 6px); background: var(--surface, #fff); color: var(--text, #333); font-size: var(--font-size-md, 13px); }
+        #consumables-tab p > .add-btn { margin-top: var(--space-3, 12px); }
+        .cs-set-people { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 6px 14px; margin: var(--space-2, 8px) 0 var(--space-1, 4px); font-size: var(--font-size-md, 13px); }
     </style>
 </head>
 <?php /* The marker mobile.css LAYER 15e keys on. `.container` is far too common
@@ -553,22 +553,22 @@ $translationNamespaces = ['common', 'asset-management'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('common.left_panel.tab')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 20px;"><?php echo htmlspecialchars(t('asset-management.settings.left_panel_intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-5, 20px);"><?php echo htmlspecialchars(t('asset-management.settings.left_panel_intro')); ?></p>
 
             <form id="leftPanelForm" autocomplete="off" onsubmit="event.preventDefault();">
                 <div class="form-group">
                     <label style="display: block; margin-bottom: 10px; font-weight: 500; color: var(--text, #333);"><?php echo htmlspecialchars(t('common.left_panel.visibility')); ?></label>
-                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: 6px; margin-bottom: 8px; cursor: pointer;">
+                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); margin-bottom: var(--space-2, 8px); cursor: pointer;">
                         <input type="radio" name="assetsSidebarMode" value="always" onchange="saveSidebarMode(this.value)">
                         <strong><?php echo htmlspecialchars(t('common.left_panel.always')); ?></strong>
-                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #777); margin-top: 4px; margin-left: 22px;">
+                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #777); margin-top: var(--space-1, 4px); margin-left: 22px;">
                             <?php echo htmlspecialchars(t('asset-management.settings.left_panel_always_desc')); ?>
                         </span>
                     </label>
-                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: 6px; cursor: pointer;">
+                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); cursor: pointer;">
                         <input type="radio" name="assetsSidebarMode" value="hover" onchange="saveSidebarMode(this.value)">
                         <strong><?php echo htmlspecialchars(t('common.left_panel.hover')); ?></strong>
-                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #777); margin-top: 4px; margin-left: 22px;">
+                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #777); margin-top: var(--space-1, 4px); margin-left: 22px;">
                             <?php echo htmlspecialchars(t('asset-management.settings.left_panel_hover_desc')); ?>
                         </span>
                     </label>
@@ -583,7 +583,7 @@ $translationNamespaces = ['common', 'asset-management'];
                 <h2><?php echo htmlspecialchars(t('asset-management.settings.tab_asset_types')); ?></h2>
                 <button class="add-btn" onclick="openAddModal('asset-type')"><?php echo htmlspecialchars(t('asset-management.common.add')); ?></button>
             </div>
-            <p class="settings-description" style="margin-bottom: 16px;">
+            <p class="settings-description" style="margin-bottom: var(--space-4, 16px);">
                 <?php echo t('asset-management.settings.asset_types_intro'); ?>
             </p>
             <table>
@@ -597,7 +597,7 @@ $translationNamespaces = ['common', 'asset-management'];
                     </tr>
                 </thead>
                 <tbody id="asset-types-list">
-                    <tr><td colspan="5" style="text-align: center; padding: 20px; color: #999;"><?php echo htmlspecialchars(t('asset-management.common.loading')); ?></td></tr>
+                    <tr><td colspan="5" style="text-align: center; padding: var(--space-5, 20px); color: #999;"><?php echo htmlspecialchars(t('asset-management.common.loading')); ?></td></tr>
                 </tbody>
             </table>
             <?php /* GH #200: how an asset says it holds details its type's layout hides.
@@ -862,7 +862,7 @@ $translationNamespaces = ['common', 'asset-management'];
                 <h2><?php echo htmlspecialchars(t('asset-management.settings.tab_asset_statuses')); ?></h2>
                 <button class="add-btn" onclick="openAddModal('asset-status')"><?php echo htmlspecialchars(t('asset-management.common.add')); ?></button>
             </div>
-            <p class="settings-description" style="margin-bottom: 16px;">
+            <p class="settings-description" style="margin-bottom: var(--space-4, 16px);">
                 <?php echo t('asset-management.settings.asset_statuses_intro'); ?>
             </p>
             <table>
@@ -876,7 +876,7 @@ $translationNamespaces = ['common', 'asset-management'];
                     </tr>
                 </thead>
                 <tbody id="asset-statuses-list">
-                    <tr><td colspan="5" style="text-align: center; padding: 20px; color: #999;"><?php echo htmlspecialchars(t('asset-management.common.loading')); ?></td></tr>
+                    <tr><td colspan="5" style="text-align: center; padding: var(--space-5, 20px); color: #999;"><?php echo htmlspecialchars(t('asset-management.common.loading')); ?></td></tr>
                 </tbody>
             </table>
         </div>
@@ -906,7 +906,7 @@ $translationNamespaces = ['common', 'asset-management'];
                 </div>
             </div>
             <div id="locations-tree" class="loc-tree">
-                <div style="color:#999; padding: 12px;"><?php echo htmlspecialchars(t('asset-management.common.loading')); ?></div>
+                <div style="color:#999; padding: var(--space-3, 12px);"><?php echo htmlspecialchars(t('asset-management.common.loading')); ?></div>
             </div>
         </div>
 
@@ -918,7 +918,7 @@ $translationNamespaces = ['common', 'asset-management'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('asset-management.settings.tab_suppliers')); ?></h2>
             </div>
-            <p class="settings-description" style="margin-bottom: 16px;">
+            <p class="settings-description" style="margin-bottom: var(--space-4, 16px);">
                 <?php echo t('asset-management.settings.suppliers_intro'); ?>
             </p>
             <div class="supplier-toolbar">
@@ -935,7 +935,7 @@ $translationNamespaces = ['common', 'asset-management'];
                     </tr>
                 </thead>
                 <tbody id="suppliers-list">
-                    <tr><td colspan="2" style="text-align: center; padding: 20px; color: #999;"><?php echo htmlspecialchars(t('asset-management.common.loading')); ?></td></tr>
+                    <tr><td colspan="2" style="text-align: center; padding: var(--space-5, 20px); color: #999;"><?php echo htmlspecialchars(t('asset-management.common.loading')); ?></td></tr>
                 </tbody>
             </table>
         </div>
@@ -1068,7 +1068,7 @@ $translationNamespaces = ['common', 'asset-management'];
                 <h2><?php echo htmlspecialchars(t('asset-management.leases.outcomes_heading')); ?></h2>
                 <button class="add-btn" onclick="openAddModal('lease-outcome')"><?php echo htmlspecialchars(t('asset-management.common.add')); ?></button>
             </div>
-            <p class="settings-description" style="margin-bottom: 16px;"><?php echo htmlspecialchars(t('asset-management.leases.outcomes_intro')); ?></p>
+            <p class="settings-description" style="margin-bottom: var(--space-4, 16px);"><?php echo htmlspecialchars(t('asset-management.leases.outcomes_intro')); ?></p>
             <table>
                 <thead>
                     <tr>
@@ -1080,7 +1080,7 @@ $translationNamespaces = ['common', 'asset-management'];
                     </tr>
                 </thead>
                 <tbody id="lease-outcomes-list">
-                    <tr><td colspan="5" style="text-align:center;padding:20px;color:#999;"><?php echo htmlspecialchars(t('asset-management.common.loading')); ?></td></tr>
+                    <tr><td colspan="5" style="text-align:center;padding:var(--space-5, 20px);color:#999;"><?php echo htmlspecialchars(t('asset-management.common.loading')); ?></td></tr>
                 </tbody>
             </table>
         </div>
@@ -1110,7 +1110,7 @@ $translationNamespaces = ['common', 'asset-management'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('asset-management.consumables.set_types')); ?></h2>
             </div>
-            <p class="settings-description" style="margin-bottom: 12px;"><?php echo htmlspecialchars(t('asset-management.consumables.set_intro')); ?></p>
+            <p class="settings-description" style="margin-bottom: var(--space-3, 12px);"><?php echo htmlspecialchars(t('asset-management.consumables.set_intro')); ?></p>
             <table>
                 <thead><tr>
                     <th><?php echo htmlspecialchars(t('asset-management.consumables.set_type_name')); ?></th>
@@ -1128,7 +1128,7 @@ $translationNamespaces = ['common', 'asset-management'];
             </table>
             <p class="settings-description"><a href="../../system/custom-fields/#consumable"><?php echo htmlspecialchars(t('asset-management.consumables.set_fields_link')); ?></a></p>
 
-            <div class="section-header" style="margin-top: 24px;"><h2><?php echo htmlspecialchars(t('asset-management.consumables.set_notify')); ?></h2></div>
+            <div class="section-header" style="margin-top: var(--space-6, 24px);"><h2><?php echo htmlspecialchars(t('asset-management.consumables.set_notify')); ?></h2></div>
             <p class="settings-description"><?php echo htmlspecialchars(t('asset-management.consumables.set_notify_hint')); ?></p>
             <div class="cs-set-people" id="csNotify">
                 <?php foreach ($csAnalysts as $a): ?>
@@ -1136,13 +1136,13 @@ $translationNamespaces = ['common', 'asset-management'];
                 <?php endforeach; ?>
             </div>
 
-            <div class="section-header" style="margin-top: 24px;"><h2><?php echo htmlspecialchars(t('asset-management.consumables.set_reorder')); ?></h2></div>
+            <div class="section-header" style="margin-top: var(--space-6, 24px);"><h2><?php echo htmlspecialchars(t('asset-management.consumables.set_reorder')); ?></h2></div>
             <p class="settings-description"><?php echo htmlspecialchars(t('asset-management.consumables.set_reorder_hint')); ?></p>
             <select id="csReorderForm" style="max-width: 360px;">
                 <option value=""><?php echo htmlspecialchars(t('asset-management.consumables.set_reorder_none')); ?></option>
                 <?php foreach ($csForms as $fid => $f): ?><option value="<?php echo $fid; ?>"><?php echo htmlspecialchars($f['title']); ?></option><?php endforeach; ?>
             </select>
-            <div id="csReorderMap" hidden style="margin-top: 12px;">
+            <div id="csReorderMap" hidden style="margin-top: var(--space-3, 12px);">
                 <p class="settings-description"><strong><?php echo htmlspecialchars(t('asset-management.consumables.set_reorder_map')); ?></strong></p>
                 <table><tbody>
                     <?php foreach (['item', 'part_number', 'supplier', 'quantity', 'unit_cost', 'note'] as $k): ?>
@@ -1254,7 +1254,7 @@ $translationNamespaces = ['common', 'asset-management'];
                             <div class="form-hint"><?php echo htmlspecialchars(t('asset-management.settings.asset_tags_format_type_hint')); ?></div>
                         </div>
 
-                        <div class="form-row" style="display:flex; gap:16px; flex-wrap:wrap;">
+                        <div class="form-row" style="display:flex; gap:var(--space-4, 16px); flex-wrap:wrap;">
                             <div class="form-group" style="flex:1; min-width:180px;">
                                 <label class="form-label" for="tagNextNumber"><?php echo htmlspecialchars(t('asset-management.settings.asset_tags_next_label')); ?></label>
                                 <input type="number" class="form-input" id="tagNextNumber" min="1" value="1" oninput="updateTagPreview()">
@@ -1280,12 +1280,12 @@ $translationNamespaces = ['common', 'asset-management'];
                             </div>
                         </div>
 
-                        <div class="card" style="background:var(--surface-2, #f3f6fa); border:1px solid var(--border, #e2e6ea); border-radius:8px; padding:14px 16px; margin:16px 0;">
-                            <div style="font-size:var(--font-size-sm, 12px); font-weight:600; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted, #667); margin-bottom:4px;">
+                        <div class="card" style="background:var(--surface-2, #f3f6fa); border:1px solid var(--border, #e2e6ea); border-radius:var(--radius-lg, 8px); padding:14px var(--space-4, 16px); margin:var(--space-4, 16px) 0;">
+                            <div style="font-size:var(--font-size-sm, 12px); font-weight:600; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted, #667); margin-bottom:var(--space-1, 4px);">
                                 <?php echo htmlspecialchars(t('asset-management.settings.asset_tags_preview_label')); ?>
                             </div>
                             <div style="font-size:var(--font-size-xl, 16px); font-family:monospace; font-weight:700; color:var(--accent, #0056b3);" id="tagFormatPreview">AST-00001</div>
-                            <ul id="tagProblems" style="margin:8px 0 0; padding-left:18px; color:var(--danger, #c0392b); font-size:var(--font-size-md, 13px);" hidden></ul>
+                            <ul id="tagProblems" style="margin:var(--space-2, 8px) 0 0; padding-left:18px; color:var(--danger, #c0392b); font-size:var(--font-size-md, 13px);" hidden></ul>
                         </div>
                         <div class="form-actions">
                             <button type="submit" class="btn btn-primary" id="tagSaveBtn"><?php echo htmlspecialchars(t('asset-management.common.save')); ?></button>
@@ -1307,7 +1307,7 @@ $translationNamespaces = ['common', 'asset-management'];
                 <div class="settings-section-body">
                     <p class="form-hint" style="margin:0 0 14px"><?php echo htmlspecialchars(t('asset-management.label_designs.intro')); ?></p>
                     <?php if ($ldTablesReady): ?>
-                    <div style="margin-bottom:12px"><button type="button" class="btn btn-primary" id="ldNew"><?php echo htmlspecialchars(t('asset-management.label_designs.new')); ?></button></div>
+                    <div style="margin-bottom:var(--space-3, 12px)"><button type="button" class="btn btn-primary" id="ldNew"><?php echo htmlspecialchars(t('asset-management.label_designs.new')); ?></button></div>
                     <div id="ldList"></div>
                     <?php else: ?>
                     <div class="form-hint" style="margin:0"><strong><?php echo htmlspecialchars(t('asset-management.label_designs.not_ready')); ?></strong></div>
@@ -1319,7 +1319,7 @@ $translationNamespaces = ['common', 'asset-management'];
                 <div class="settings-section-body">
                     <p class="form-hint" style="margin:0 0 14px"><?php echo htmlspecialchars(t('asset-management.label_designs.fonts_intro')); ?></p>
                     <?php if ($ldTablesReady): ?>
-                    <div style="margin-bottom:12px"><button type="button" class="btn btn-secondary" id="lfUpload"><?php echo htmlspecialchars(t('asset-management.label_designs.font_upload')); ?></button></div>
+                    <div style="margin-bottom:var(--space-3, 12px)"><button type="button" class="btn btn-secondary" id="lfUpload"><?php echo htmlspecialchars(t('asset-management.label_designs.font_upload')); ?></button></div>
                     <div id="lfList"></div>
                     <?php endif; ?>
                 </div>
@@ -1332,9 +1332,9 @@ $translationNamespaces = ['common', 'asset-management'];
                         <div class="form-group" id="ldTemplateRow"><label for="ldTemplate"><?php echo htmlspecialchars(t('asset-management.label_designs.template')); ?></label><select class="form-select" id="ldTemplate"></select><div class="form-hint" id="ldTemplateHint"></div></div>
                         <div class="form-group"><label for="ldStock"><?php echo htmlspecialchars(t('asset-management.label_designs.size')); ?></label><select class="form-select" id="ldStock"></select></div>
                         <div class="form-group" id="ldCustomRow" style="display:none"><label><?php echo htmlspecialchars(t('asset-management.label_designs.custom_size')); ?></label>
-                            <div style="display:flex;gap:8px;align-items:center"><input type="number" class="form-input" id="ldW" min="10" max="300" step="0.1" style="width:100px"> x <input type="number" class="form-input" id="ldH" min="6" max="300" step="0.1" style="width:100px"> mm</div></div>
+                            <div style="display:flex;gap:var(--space-2, 8px);align-items:center"><input type="number" class="form-input" id="ldW" min="10" max="300" step="0.1" style="width:100px"> x <input type="number" class="form-input" id="ldH" min="6" max="300" step="0.1" style="width:100px"> mm</div></div>
                         <div class="form-group" id="ldOffsetRow"><label><?php echo htmlspecialchars(t('asset-management.label_designs.offset')); ?></label>
-                            <div style="display:flex;gap:8px;align-items:center"><input type="number" class="form-input" id="ldOx" min="-10" max="10" step="0.1" style="width:90px"> <input type="number" class="form-input" id="ldOy" min="-10" max="10" step="0.1" style="width:90px"> mm</div>
+                            <div style="display:flex;gap:var(--space-2, 8px);align-items:center"><input type="number" class="form-input" id="ldOx" min="-10" max="10" step="0.1" style="width:90px"> <input type="number" class="form-input" id="ldOy" min="-10" max="10" step="0.1" style="width:90px"> mm</div>
                             <div class="form-hint"><?php echo htmlspecialchars(t('asset-management.label_designs.offset_hint')); ?></div></div>
                         <div class="form-group"><label for="ldFont"><?php echo htmlspecialchars(t('asset-management.label_designs.font')); ?></label><select class="form-select" id="ldFont"></select></div>
                         <div class="form-group"><label><input type="checkbox" id="ldMono"> <?php echo htmlspecialchars(t('asset-management.label_designs.mono')); ?></label>
@@ -1377,9 +1377,9 @@ $translationNamespaces = ['common', 'asset-management'];
                         <?php echo htmlspecialchars(t('asset-management.settings.asset_labels_intro')); ?>
                     </p>
                     <form id="assetLabelsForm" onsubmit="saveAssetLabelSettings(event); return false;" enctype="multipart/form-data">
-                        <div class="asset-labels-layout" style="display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 20px;">
+                        <div class="asset-labels-layout" style="display: flex; gap: var(--space-6, 24px); flex-wrap: wrap; margin-bottom: var(--space-5, 20px);">
                             <!-- Left Column -->
-                            <div class="left-col" style="flex: 1; min-width: 320px; display: flex; flex-direction: column; gap: 16px;">
+                            <div class="left-col" style="flex: 1; min-width: 320px; display: flex; flex-direction: column; gap: var(--space-4, 16px);">
                                 <div class="form-group">
                                     <label class="form-label" for="lblTitle"><?php echo htmlspecialchars(t('asset-management.settings.asset_label_title_label')); ?></label>
                                     <input type="text" class="form-input" id="lblTitle" maxlength="100" placeholder="<?php echo htmlspecialchars(t('asset-management.settings.asset_label_title_ph')); ?>" oninput="updateLabelLivePreview()">
@@ -1393,7 +1393,7 @@ $translationNamespaces = ['common', 'asset-management'];
                                 </div>
                                 
                                 <!-- QR Logo Section directly in Left Column -->
-                                <div style="border-top: 1px solid var(--border, #e2e6ea); padding-top: 16px;">
+                                <div style="border-top: 1px solid var(--border, #e2e6ea); padding-top: var(--space-4, 16px);">
                                     <h3 style="font-size:var(--font-size-lg, 14px); font-weight:600; margin:0 0 10px 0;"><?php echo htmlspecialchars(t('asset-management.settings.asset_label_logo_heading')); ?></h3>
                                     <div class="form-group">
                                         <label class="form-label" style="display:flex; align-items:center; gap:10px;">
@@ -1405,13 +1405,13 @@ $translationNamespaces = ['common', 'asset-management'];
                                         </label>
                                         <div class="form-hint"><?php echo htmlspecialchars(t('asset-management.settings.asset_label_logo_enabled_hint')); ?></div>
                                     </div>
-                                    <div class="form-group" id="logoUploadRow" style="display:flex; align-items:center; gap:16px; flex-wrap:wrap; margin-top:10px;">
+                                    <div class="form-group" id="logoUploadRow" style="display:flex; align-items:center; gap:var(--space-4, 16px); flex-wrap:wrap; margin-top:10px;">
                                         <div>
                                             <input type="file" id="lblLogoFile" accept=".png,.jpg,.jpeg,image/png,image/jpeg" style="display:none;" onchange="handleLabelLogoSelect(event)">
                                             <button type="button" class="btn btn-secondary" onclick="document.getElementById('lblLogoFile').click()">
                                                 <?php echo htmlspecialchars(t('asset-management.settings.asset_label_logo_upload_btn')); ?>
                                             </button>
-                                            <button type="button" class="btn btn-secondary delete" id="lblRemoveLogoBtn" style="display:none; margin-left:8px;" onclick="removeLabelLogo()">
+                                            <button type="button" class="btn btn-secondary delete" id="lblRemoveLogoBtn" style="display:none; margin-left:var(--space-2, 8px);" onclick="removeLabelLogo()">
                                                 <?php echo htmlspecialchars(t('asset-management.settings.asset_label_logo_remove_btn')); ?>
                                             </button>
                                         </div>
@@ -1422,13 +1422,13 @@ $translationNamespaces = ['common', 'asset-management'];
                             </div>
                             
                             <!-- Right Column -->
-                            <div class="right-col" style="flex: 1; min-width: 320px; display: flex; flex-direction: column; gap: 16px;">
+                            <div class="right-col" style="flex: 1; min-width: 320px; display: flex; flex-direction: column; gap: var(--space-4, 16px);">
                                 <div class="form-group">
                                     <label class="form-label" style="font-weight:600;"><?php echo htmlspecialchars(t('asset-management.settings.asset_label_fields_label')); ?></label>
-                                    <div class="form-hint" style="margin-bottom:8px;"><?php echo htmlspecialchars(t('asset-management.settings.asset_label_fields_hint')); ?></div>
+                                    <div class="form-hint" style="margin-bottom:var(--space-2, 8px);"><?php echo htmlspecialchars(t('asset-management.settings.asset_label_fields_hint')); ?></div>
                                     
-                                    <div style="margin: 8px 0 12px 0;">
-                                        <label class="form-label" style="display:flex; align-items:center; gap:8px; font-weight:normal; cursor:pointer;">
+                                    <div style="margin: var(--space-2, 8px) 0 var(--space-3, 12px) 0;">
+                                        <label class="form-label" style="display:flex; align-items:center; gap:var(--space-2, 8px); font-weight:normal; cursor:pointer;">
                                             <label class="toggle-switch">
                                                 <input type="checkbox" id="lblShowFieldLabels" onchange="updateLabelLivePreview()">
                                                 <span class="toggle-slider"></span>
@@ -1439,7 +1439,7 @@ $translationNamespaces = ['common', 'asset-management'];
                                     </div>
                                     
                                     <div id="lblSelectedFieldsContainer" style="display:flex; flex-direction:column; gap:6px; margin-bottom:10px;"></div>
-                                    <div style="display:flex; align-items:center; gap:8px;">
+                                    <div style="display:flex; align-items:center; gap:var(--space-2, 8px);">
                                         <select class="form-select" id="lblAvailableFieldsSelect" style="flex:1;"></select>
                                         <button type="button" class="btn btn-secondary" id="lblAddFieldBtn" onclick="addSelectedLabelField()">+ <?php echo htmlspecialchars(t('asset-management.settings.asset_label_add_field')); ?></button>
                                     </div>
@@ -1448,8 +1448,8 @@ $translationNamespaces = ['common', 'asset-management'];
                         </div>
                         
                         <!-- Live Physical Label Preview Card -->
-                        <div class="card" style="background:var(--surface-2, #f3f6fa); border:1px solid var(--border, #e2e6ea); border-radius:8px; padding:16px; margin:20px 0;">
-                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap:wrap; gap:8px;">
+                        <div class="card" style="background:var(--surface-2, #f3f6fa); border:1px solid var(--border, #e2e6ea); border-radius:var(--radius-lg, 8px); padding:var(--space-4, 16px); margin:var(--space-5, 20px) 0;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:var(--space-3, 12px); flex-wrap:wrap; gap:var(--space-2, 8px);">
                                 <div style="font-size:var(--font-size-sm, 12px); font-weight:600; text-transform:uppercase; letter-spacing:0.5px; color:var(--text-muted, #667);">
                                     <?php echo htmlspecialchars(t('asset-management.settings.asset_label_preview_heading', 'Live physical label previews (100% physical scale — all 4 sheet sizes)')); ?>
                                 </div>
@@ -1458,7 +1458,7 @@ $translationNamespaces = ['common', 'asset-management'];
                                 </div>
                             </div>
                             
-                            <div style="display:flex; gap:20px; align-items:flex-start; overflow-x:auto; padding:12px 6px 18px 6px;">
+                            <div style="display:flex; gap:var(--space-5, 20px); align-items:flex-start; overflow-x:auto; padding:var(--space-3, 12px) 6px 18px 6px;">
                                 <!-- 65 per sheet: 38.1 x 21.2 mm -->
                                 <div style="flex:0 0 auto;">
                                     <div style="font-size:var(--font-size-xs, 11px); font-weight:600; color:#556; margin-bottom:6px; display:flex; align-items:center; gap:6px;">
@@ -1483,7 +1483,7 @@ $translationNamespaces = ['common', 'asset-management'];
                                     <div style="font-size:var(--font-size-xs, 11px); font-weight:600; color:#556; margin-bottom:6px; display:flex; align-items:center; gap:6px;">
                                         <span>40 per sheet</span>
                                         <span style="font-size:var(--font-size-xs, 11px); color:#889; font-weight:normal;">(45.7 × 25.4 mm)</span>
-                                        <span style="font-size:var(--font-size-xs, 11px); background:#e8f5e9; color:#2e7d32; padding:1px 4px; border-radius:3px;">Standard</span>
+                                        <span style="font-size:var(--font-size-xs, 11px); background:#e8f5e9; color:#2e7d32; padding:1px var(--space-1, 4px); border-radius:3px;">Standard</span>
                                     </div>
                                     <div class="label-preview-item" data-sheet="40" style="width:45.7mm; height:25.4mm; padding:1.2mm 1.5mm; background:#fff; border:1px dashed #bbb; border-radius:2px; box-shadow:0 2px 5px rgba(0,0,0,0.06); display:flex; flex-direction:column; justify-content:space-between; overflow:hidden; box-sizing:border-box;">
                                         <div class="prevHeader" style="text-align:right; font-size:6.0pt; font-weight:600; color:#444; text-transform:uppercase; letter-spacing:0.3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-bottom:0.4mm; display:none;"></div>
@@ -1571,7 +1571,7 @@ $translationNamespaces = ['common', 'asset-management'];
                                  stick, some want the tools to stay the authority. On by default. */ ?>
                         <div class="form-group">
                             <label class="form-label"><?php echo htmlspecialchars(t('asset-management.settings.protect_label')); ?></label>
-                            <label style="display:flex; gap:8px; align-items:flex-start; font-weight:normal;">
+                            <label style="display:flex; gap:var(--space-2, 8px); align-items:flex-start; font-weight:normal;">
                                 <input type="checkbox" id="reconProtectOnEdit" checked style="margin-top:3px;">
                                 <span><?php echo htmlspecialchars(t('asset-management.settings.protect_check')); ?></span>
                             </label>
@@ -1591,7 +1591,7 @@ $translationNamespaces = ['common', 'asset-management'];
 
                     <?php /* GH #200 part D: names shown one way. Its own list, saved as you add,
                              because each row is a decision on its own, not part of the form above. */ ?>
-                    <h3 style="margin: 32px 0 6px; font-size: var(--font-size-xl, 16px);"><?php echo htmlspecialchars(t('asset-management.names.heading')); ?></h3>
+                    <h3 style="margin: var(--space-8, 32px) 0 6px; font-size: var(--font-size-xl, 16px);"><?php echo htmlspecialchars(t('asset-management.names.heading')); ?></h3>
                     <p class="settings-description"><?php echo htmlspecialchars(t('asset-management.names.intro')); ?></p>
                     <div class="nm-add">
                         <select class="form-input" id="nmField" onchange="nmFillSuggestions()">
@@ -1619,8 +1619,8 @@ $translationNamespaces = ['common', 'asset-management'];
                     <option value="decided"><?php echo htmlspecialchars(t('asset-management.review.which_decided')); ?></option>
                 </select>
             </div>
-            <p class="settings-description" style="margin-bottom: 16px;"><?php echo htmlspecialchars(t('asset-management.review.intro')); ?></p>
-            <div id="reviewList"><div style="padding: 20px; color: #999;"><?php echo htmlspecialchars(t('asset-management.common.loading')); ?></div></div>
+            <p class="settings-description" style="margin-bottom: var(--space-4, 16px);"><?php echo htmlspecialchars(t('asset-management.review.intro')); ?></p>
+            <div id="reviewList"><div style="padding: var(--space-5, 20px); color: #999;"><?php echo htmlspecialchars(t('asset-management.common.loading')); ?></div></div>
         </div>
 
         <?php endif; ?>
@@ -1630,14 +1630,14 @@ $translationNamespaces = ['common', 'asset-management'];
         <?php if (settingsTabVisible($visibleTabs, 'proxmox')): ?>
         <div class="tab-content<?php echo $activeTabId === 'proxmox' ? ' active' : ''; ?>" id="proxmox-tab" data-capability="<?php echo capKey(Cap::ASSETS_PROXMOX); ?>">
             <div class="settings-section">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-3, 12px); flex-wrap:wrap;">
                     <div>
                         <h3 style="margin:0;"><?php echo htmlspecialchars(t('asset-management.proxmox.title')); ?></h3>
-                        <p style="color:var(--text-muted, #666); margin:4px 0 0;"><?php echo htmlspecialchars(t('asset-management.proxmox.intro')); ?></p>
+                        <p style="color:var(--text-muted, #666); margin:var(--space-1, 4px) 0 0;"><?php echo htmlspecialchars(t('asset-management.proxmox.intro')); ?></p>
                     </div>
                     <button type="button" class="btn btn-primary" onclick="proxmoxOpenForm()"><?php echo htmlspecialchars(t('asset-management.proxmox.add')); ?></button>
                 </div>
-                <div class="table-responsive" style="margin-top:12px;">
+                <div class="table-responsive" style="margin-top:var(--space-3, 12px);">
                     <table class="data-table">
                         <thead>
                             <tr>
@@ -1653,7 +1653,7 @@ $translationNamespaces = ['common', 'asset-management'];
                 </div>
             </div>
 
-            <div class="settings-section" id="proxmoxVmsPanel" style="display:none; margin-top:16px;">
+            <div class="settings-section" id="proxmoxVmsPanel" style="display:none; margin-top:var(--space-4, 16px);">
                 <h3 id="proxmoxVmsTitle" style="margin-top:0;"></h3>
                 <div class="table-responsive">
                     <table class="data-table">
@@ -1703,7 +1703,7 @@ $translationNamespaces = ['common', 'asset-management'];
                                 <label for="proxmoxInterval"><?php echo htmlspecialchars(t('asset-management.proxmox.field_interval')); ?></label>
                                 <input type="number" id="proxmoxInterval" min="5" max="10080" value="60">
                             </div>
-                            <div class="form-group" style="display:flex; flex-direction:column; gap:8px; justify-content:flex-end;">
+                            <div class="form-group" style="display:flex; flex-direction:column; gap:var(--space-2, 8px); justify-content:flex-end;">
                                 <label><input type="checkbox" id="proxmoxVerify" checked> <?php echo htmlspecialchars(t('asset-management.proxmox.field_verify')); ?></label>
                                 <label><input type="checkbox" id="proxmoxActive" checked> <?php echo htmlspecialchars(t('asset-management.proxmox.field_active')); ?></label>
                             </div>
@@ -1723,14 +1723,14 @@ $translationNamespaces = ['common', 'asset-management'];
         <?php if (settingsTabVisible($visibleTabs, 'hyperv')): ?>
         <div class="tab-content<?php echo $activeTabId === 'hyperv' ? ' active' : ''; ?>" id="hyperv-tab" data-capability="<?php echo capKey(Cap::ASSETS_HYPERV); ?>">
             <div class="settings-section">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-3, 12px); flex-wrap:wrap;">
                     <div>
                         <h3 style="margin:0;"><?php echo htmlspecialchars(t('asset-management.hyperv.title')); ?></h3>
-                        <p style="color:var(--text-muted, #666); margin:4px 0 0; max-width:760px;"><?php echo htmlspecialchars(t('asset-management.hyperv.intro')); ?></p>
+                        <p style="color:var(--text-muted, #666); margin:var(--space-1, 4px) 0 0; max-width:760px;"><?php echo htmlspecialchars(t('asset-management.hyperv.intro')); ?></p>
                     </div>
                     <button type="button" class="btn btn-primary" onclick="hvOpenForm()"><?php echo htmlspecialchars(t('asset-management.hyperv.add')); ?></button>
                 </div>
-                <div class="table-responsive" style="margin-top:12px;">
+                <div class="table-responsive" style="margin-top:var(--space-3, 12px);">
                     <table class="data-table">
                         <thead>
                             <tr>
@@ -1746,29 +1746,29 @@ $translationNamespaces = ['common', 'asset-management'];
                 </div>
             </div>
 
-            <div class="settings-section" id="hvKeyPanel" style="display:none; margin-top:16px;">
+            <div class="settings-section" id="hvKeyPanel" style="display:none; margin-top:var(--space-4, 16px);">
                 <h3 style="margin-top:0;"><?php echo htmlspecialchars(t('asset-management.hyperv.key_title')); ?></h3>
                 <p class="form-hint"><?php echo htmlspecialchars(t('asset-management.hyperv.key_intro')); ?></p>
-                <div style="display:flex; gap:8px; align-items:center;"><code id="hvKey" style="word-break:break-all;"></code>
+                <div style="display:flex; gap:var(--space-2, 8px); align-items:center;"><code id="hvKey" style="word-break:break-all;"></code>
                     <button type="button" class="btn btn-outline btn-sm" onclick="hvCopy('hvKey')"><?php echo htmlspecialchars(t('asset-management.hyperv.key_copy')); ?></button></div>
-                <h4 style="margin:16px 0 6px;"><?php echo htmlspecialchars(t('asset-management.hyperv.command_title')); ?></h4>
-                <pre id="hvCommand" style="white-space:pre-wrap; word-break:break-all; padding:10px; background:var(--surface-hover, #f3f4f6); border-radius:6px; font-size:var(--font-size-sm, 12px);"></pre>
+                <h4 style="margin:var(--space-4, 16px) 0 6px;"><?php echo htmlspecialchars(t('asset-management.hyperv.command_title')); ?></h4>
+                <pre id="hvCommand" style="white-space:pre-wrap; word-break:break-all; padding:10px; background:var(--surface-hover, #f3f4f6); border-radius:var(--radius-md, 6px); font-size:var(--font-size-sm, 12px);"></pre>
                 <button type="button" class="btn btn-outline btn-sm" onclick="hvCopy('hvCommand')"><?php echo htmlspecialchars(t('asset-management.hyperv.key_copy')); ?></button>
                 <p class="form-hint"><?php echo htmlspecialchars(t('asset-management.hyperv.command_hint')); ?></p>
             </div>
 
             <?php /* GH #199 Part B: the connection's estate as CIs - mapping, preview, decisions. */ ?>
-            <div class="settings-section" id="hvCmdbPanel" style="display:none; margin-top:16px;"></div>
+            <div class="settings-section" id="hvCmdbPanel" style="display:none; margin-top:var(--space-4, 16px);"></div>
 
-            <div class="settings-section" id="hvReviewPanel" style="display:none; margin-top:16px;">
+            <div class="settings-section" id="hvReviewPanel" style="display:none; margin-top:var(--space-4, 16px);">
                 <h3 id="hvReviewTitle" style="margin-top:0;"></h3>
                 <p class="form-hint"><?php echo htmlspecialchars(t('asset-management.hyperv.reviews_intro')); ?></p>
                 <div id="hvReviewList"></div>
             </div>
 
-            <div class="settings-section" style="margin-top:16px;">
+            <div class="settings-section" style="margin-top:var(--space-4, 16px);">
                 <h3 style="margin-top:0;"><?php echo htmlspecialchars(t('asset-management.hyperv.setup_title')); ?></h3>
-                <ul style="margin:0; padding-left:20px; line-height:1.6; color:var(--text-muted, #555); font-size:var(--font-size-md, 13px);">
+                <ul style="margin:0; padding-left:var(--space-5, 20px); line-height:1.6; color:var(--text-muted, #555); font-size:var(--font-size-md, 13px);">
                     <li><?php echo htmlspecialchars(t('asset-management.hyperv.setup_ps')); ?></li>
                     <li><?php echo htmlspecialchars(t('asset-management.hyperv.setup_modules')); ?></li>
                     <li><?php echo htmlspecialchars(t('asset-management.hyperv.setup_cluster')); ?></li>
@@ -1812,7 +1812,7 @@ $translationNamespaces = ['common', 'asset-management'];
                             <div class="form-hint"><?php echo htmlspecialchars(t('asset-management.hyperv.field_retention_hint')); ?></div>
                         </div>
                         <div class="form-group">
-                            <label style="display:flex; gap:8px; align-items:center;"><input type="checkbox" id="hvActive" checked> <?php echo htmlspecialchars(t('asset-management.hyperv.field_active')); ?></label>
+                            <label style="display:flex; gap:var(--space-2, 8px); align-items:center;"><input type="checkbox" id="hvActive" checked> <?php echo htmlspecialchars(t('asset-management.hyperv.field_active')); ?></label>
                         </div>
                     </form>
                 </div>
@@ -1827,14 +1827,14 @@ $translationNamespaces = ['common', 'asset-management'];
         <?php if (settingsTabVisible($visibleTabs, 'vcloud')): ?>
         <div class="tab-content<?php echo $activeTabId === 'vcloud' ? ' active' : ''; ?>" id="vcloud-tab" data-capability="<?php echo capKey(Cap::ASSETS_VCLOUD); ?>">
             <div class="settings-section">
-                <div style="display:flex; justify-content:space-between; align-items:center; gap:12px; flex-wrap:wrap;">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:var(--space-3, 12px); flex-wrap:wrap;">
                     <div>
                         <h3 style="margin:0;"><?php echo htmlspecialchars(t('asset-management.vcloud.title')); ?></h3>
-                        <p style="color:var(--text-muted, #666); margin:4px 0 0;"><?php echo htmlspecialchars(t('asset-management.vcloud.intro')); ?></p>
+                        <p style="color:var(--text-muted, #666); margin:var(--space-1, 4px) 0 0;"><?php echo htmlspecialchars(t('asset-management.vcloud.intro')); ?></p>
                     </div>
                     <button type="button" class="btn btn-primary" onclick="vcloudOpenForm()"><?php echo htmlspecialchars(t('asset-management.vcloud.add')); ?></button>
                 </div>
-                <div class="table-responsive" style="margin-top:12px;">
+                <div class="table-responsive" style="margin-top:var(--space-3, 12px);">
                     <table class="data-table">
                         <thead>
                             <tr>
@@ -1850,7 +1850,7 @@ $translationNamespaces = ['common', 'asset-management'];
                 </div>
             </div>
 
-            <div class="settings-section" id="vcloudVmsPanel" style="display:none; margin-top:16px;">
+            <div class="settings-section" id="vcloudVmsPanel" style="display:none; margin-top:var(--space-4, 16px);">
                 <h3 id="vcloudVmsTitle" style="margin-top:0;"></h3>
                 <div class="table-responsive">
                     <table class="data-table">
@@ -1867,7 +1867,7 @@ $translationNamespaces = ['common', 'asset-management'];
                         <tbody id="vcloudVmsBody"></tbody>
                     </table>
                 </div>
-                <h4 style="margin:18px 0 8px;"><?php echo htmlspecialchars(t('asset-management.vcloud.edges_title')); ?></h4>
+                <h4 style="margin:18px 0 var(--space-2, 8px);"><?php echo htmlspecialchars(t('asset-management.vcloud.edges_title')); ?></h4>
                 <div class="table-responsive">
                     <table class="data-table">
                         <thead>
@@ -1921,7 +1921,7 @@ $translationNamespaces = ['common', 'asset-management'];
                                 <label for="vcloudInterval"><?php echo htmlspecialchars(t('asset-management.vcloud.field_interval')); ?></label>
                                 <input type="number" id="vcloudInterval" min="5" max="10080" value="60">
                             </div>
-                            <div class="form-group" style="display:flex; flex-direction:column; gap:8px; justify-content:flex-end;">
+                            <div class="form-group" style="display:flex; flex-direction:column; gap:var(--space-2, 8px); justify-content:flex-end;">
                                 <label><input type="checkbox" id="vcloudVerify" checked> <?php echo htmlspecialchars(t('asset-management.vcloud.field_verify')); ?></label>
                                 <label><input type="checkbox" id="vcloudActive" checked> <?php echo htmlspecialchars(t('asset-management.vcloud.field_active')); ?></label>
                             </div>
@@ -2394,15 +2394,15 @@ $translationNamespaces = ['common', 'asset-management'];
                 const labelName = availableLabelFieldsMap[fk] || fk;
                 const row = document.createElement('div');
                 row.className = 'lbl-field-item';
-                row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; background:var(--surface,#fff); border:1px solid var(--border,#d5dbe1); border-radius:4px; padding:6px 10px; font-size:var(--font-size-md, 13px);';
+                row.style.cssText = 'display:flex; align-items:center; justify-content:space-between; background:var(--surface,#fff); border:1px solid var(--border,#d5dbe1); border-radius:var(--radius-sm, 4px); padding:6px 10px; font-size:var(--font-size-md, 13px);';
 
                 const left = document.createElement('div');
-                left.style.cssText = 'display:flex; align-items:center; gap:8px;';
+                left.style.cssText = 'display:flex; align-items:center; gap:var(--space-2, 8px);';
                 const dragIcon = '<span style="color:var(--text-muted,#889); font-size:var(--font-size-sm, 12px);">☰</span>';
                 left.innerHTML = dragIcon + '<strong>' + escapeHtml(labelName) + '</strong>' + (fk === 'asset_tag' ? ' <span style="font-size:var(--font-size-xs, 11px); color:#2e7d32; background:#e8f5e9; padding:1px 5px; border-radius:3px; font-weight:normal;">Required</span>' : '');
 
                 const actions = document.createElement('div');
-                actions.style.cssText = 'display:flex; align-items:center; gap:4px;';
+                actions.style.cssText = 'display:flex; align-items:center; gap:var(--space-1, 4px);';
 
                 const upBtn = document.createElement('button');
                 upBtn.type = 'button';
@@ -2427,7 +2427,7 @@ $translationNamespaces = ['common', 'asset-management'];
                     const delBtn = document.createElement('button');
                     delBtn.type = 'button';
                     delBtn.className = 'btn btn-secondary delete';
-                    delBtn.style.cssText = 'padding:2px 6px; font-size:var(--font-size-xs, 11px); margin-left:4px;';
+                    delBtn.style.cssText = 'padding:2px 6px; font-size:var(--font-size-xs, 11px); margin-left:var(--space-1, 4px);';
                     delBtn.textContent = '✕';
                     delBtn.onclick = () => removeSelectedLabelField(idx);
                     actions.appendChild(delBtn);
@@ -2787,12 +2787,12 @@ $translationNamespaces = ['common', 'asset-management'];
                     renderItems(type, data);
                 } else {
                     document.getElementById(ep.listId).innerHTML =
-                        `<tr><td colspan="5" style="text-align:center;padding:20px;color:#d13438;">${window.t('asset-management.toast.error', { error: escapeHtml(data.error) })}</td></tr>`;
+                        `<tr><td colspan="5" style="text-align:center;padding:var(--space-5, 20px);color:#d13438;">${window.t('asset-management.toast.error', { error: escapeHtml(data.error) })}</td></tr>`;
                 }
             } catch (error) {
                 console.error('Error loading ' + type + ':', error);
                 document.getElementById(ep.listId).innerHTML =
-                    `<tr><td colspan="5" style="text-align:center;padding:20px;color:#d13438;">${window.t('asset-management.settings.load_data_failed')}</td></tr>`;
+                    `<tr><td colspan="5" style="text-align:center;padding:var(--space-5, 20px);color:#d13438;">${window.t('asset-management.settings.load_data_failed')}</td></tr>`;
             }
         }
 
@@ -2836,7 +2836,7 @@ $translationNamespaces = ['common', 'asset-management'];
             // context where you manage the shared defaults themselves).
             const items = data[ep.key] || [];
             if (items.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:20px;color:#999;">${window.t('asset-management.settings.no_items')}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;padding:var(--space-5, 20px);color:#999;">${window.t('asset-management.settings.no_items')}</td></tr>`;
                 return;
             }
             tbody.innerHTML = items.map(item => assetItemRow(type, item)).join('');
@@ -3403,14 +3403,14 @@ $translationNamespaces = ['common', 'asset-management'];
                 const res = await fetch(API_BASE + 'search_suppliers.php');
                 const data = await res.json();
                 if (!data.success) {
-                    tbody.innerHTML = `<tr><td colspan="2" style="text-align:center;padding:20px;color:#d13438;">${window.t('asset-management.toast.error', { error: escapeHtml(data.error) })}</td></tr>`;
+                    tbody.innerHTML = `<tr><td colspan="2" style="text-align:center;padding:var(--space-5, 20px);color:#d13438;">${window.t('asset-management.toast.error', { error: escapeHtml(data.error) })}</td></tr>`;
                     return;
                 }
                 allSuppliers = data.suppliers || [];
                 renderSupplierList();
             } catch (e) {
                 console.error('Error loading suppliers:', e);
-                tbody.innerHTML = `<tr><td colspan="2" style="text-align:center;padding:20px;color:#d13438;">${window.t('asset-management.settings.suppliers_load_failed')}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="2" style="text-align:center;padding:var(--space-5, 20px);color:#d13438;">${window.t('asset-management.settings.suppliers_load_failed')}</td></tr>`;
             }
         }
 
@@ -3421,7 +3421,7 @@ $translationNamespaces = ['common', 'asset-management'];
                 !term || (s.name || '').toLowerCase().includes(term) || (s.legal_name || '').toLowerCase().includes(term)
             );
             if (rows.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="2" style="text-align:center;padding:20px;color:#999;">${
+                tbody.innerHTML = `<tr><td colspan="2" style="text-align:center;padding:var(--space-5, 20px);color:#999;">${
                     allSuppliers.length === 0 ? window.t('asset-management.settings.no_suppliers') : window.t('asset-management.settings.no_supplier_match')}</td></tr>`;
                 return;
             }
@@ -3734,7 +3734,7 @@ $translationNamespaces = ['common', 'asset-management'];
                 reviewItems = data.items;
                 renderReviewList(which);
             } catch (e) {
-                box.innerHTML = `<div style="padding: 20px; color: #999;">${escapeHtml(rvT('load_error'))}</div>`;
+                box.innerHTML = `<div style="padding: var(--space-5, 20px); color: #999;">${escapeHtml(rvT('load_error'))}</div>`;
             }
         }
 

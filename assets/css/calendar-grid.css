@@ -54,13 +54,13 @@
     /* The first hour label is nudged up 8px (top: -8px) to straddle its
        gridline; the padding stops it being clipped above the scroll area
        ("can't quite scroll to the top"). */
-    padding-top: 8px;
+    padding-top: var(--space-2, 8px);
 }
 .week-body::-webkit-scrollbar { width: 17px; }
 .week-body::-webkit-scrollbar-track { background: var(--app-bg, #f5f5f5); }
 .week-body::-webkit-scrollbar-thumb {
     background: var(--border, #ccc);
-    border-radius: 8px;
+    border-radius: var(--radius-lg, 8px);
     border: 4px solid var(--app-bg, #f5f5f5);
 }
 .week-body::-webkit-scrollbar-thumb:hover { background: var(--text-faint, #aaa); }
@@ -72,7 +72,7 @@
     font-size: var(--font-size-xs, 11px);
     color: var(--text-muted, #666);
     text-align: right;
-    padding-right: 8px;
+    padding-right: var(--space-2, 8px);
     position: relative;
     top: -8px;
 }
@@ -111,13 +111,13 @@
     /* Grow columns to full content height, not just the visible area
        (see .week-body). */
     align-items: flex-start;
-    padding-top: 8px;
+    padding-top: var(--space-2, 8px);
 }
 .day-body::-webkit-scrollbar { width: 17px; }
 .day-body::-webkit-scrollbar-track { background: var(--app-bg, #f5f5f5); }
 .day-body::-webkit-scrollbar-thumb {
     background: var(--border, #ccc);
-    border-radius: 8px;
+    border-radius: var(--radius-lg, 8px);
     border: 4px solid var(--app-bg, #f5f5f5);
 }
 .day-body::-webkit-scrollbar-thumb:hover { background: var(--text-faint, #aaa); }

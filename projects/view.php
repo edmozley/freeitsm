@@ -421,7 +421,7 @@ $projectId = (int)($_GET['id'] ?? 0);
                 <div class="form-group"><label for="pcName"><?php echo htmlspecialchars(t('projects.control.field_title')); ?></label><input type="text" id="pcName" maxlength="200" autocomplete="off" placeholder="<?php echo htmlspecialchars(t('projects.control.field_title_ph')); ?>"></div>
                 <div class="form-group"><label for="pcDesc"><?php echo htmlspecialchars(t('projects.control.field_desc')); ?></label><textarea id="pcDesc" rows="3"></textarea></div>
                 <div class="form-group"><label for="pcReason"><?php echo htmlspecialchars(t('projects.control.field_reason')); ?></label><textarea id="pcReason" rows="2"></textarea></div>
-                <p class="prj-muted sm" style="margin:4px 0 8px"><?php echo htmlspecialchars(t('projects.control.impact_intro')); ?></p>
+                <p class="prj-muted sm" style="margin:var(--space-1, 4px) 0 var(--space-2, 8px)"><?php echo htmlspecialchars(t('projects.control.impact_intro')); ?></p>
                 <div class="prj-form-grid">
                     <div class="form-group"><label for="pcDays"><?php echo htmlspecialchars(t('projects.control.field_days')); ?></label><input type="number" id="pcDays" step="1" min="-3650" max="3650" placeholder="0"></div>
                     <div class="form-group"><label for="pcCost" id="pcCostLabel"></label><input type="number" id="pcCost" step="0.01" placeholder="0"></div>

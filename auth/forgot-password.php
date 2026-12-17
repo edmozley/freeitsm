@@ -53,20 +53,20 @@ if (isset($_SESSION['analyst_id'])) {
 
         .header {
             text-align: center;
-            margin-bottom: 24px;
+            margin-bottom: var(--space-6, 24px);
         }
 
         .header .icon {
             width: 48px;
             height: 48px;
             color: #667eea;
-            margin-bottom: 16px;
+            margin-bottom: var(--space-4, 16px);
         }
 
         .header h1 {
             color: #333;
             font-size: var(--font-size-4xl, 24px);
-            margin-bottom: 8px;
+            margin-bottom: var(--space-2, 8px);
         }
 
         .header p {
@@ -76,7 +76,7 @@ if (isset($_SESSION['analyst_id'])) {
         }
 
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
         }
 
         .form-group label {
@@ -89,7 +89,7 @@ if (isset($_SESSION['analyst_id'])) {
 
         .form-group input {
             width: 100%;
-            padding: 12px;
+            padding: var(--space-3, 12px);
             border: 1px solid #ddd;
             border-radius: 5px;
             font-size: var(--font-size-lg, 14px);
@@ -104,7 +104,7 @@ if (isset($_SESSION['analyst_id'])) {
         .msg {
             padding: 10px 14px;
             border-radius: 5px;
-            margin-bottom: 16px;
+            margin-bottom: var(--space-4, 16px);
             font-size: var(--font-size-md, 13px);
             display: none;
             line-height: 1.5;
@@ -126,7 +126,7 @@ if (isset($_SESSION['analyst_id'])) {
 
         .submit-btn {
             width: 100%;
-            padding: 12px;
+            padding: var(--space-3, 12px);
             background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             color: white;
             border: none;
@@ -144,7 +144,7 @@ if (isset($_SESSION['analyst_id'])) {
         .back-link {
             display: block;
             text-align: center;
-            margin-top: 16px;
+            margin-top: var(--space-4, 16px);
             color: #999;
             text-decoration: none;
             font-size: var(--font-size-md, 13px);

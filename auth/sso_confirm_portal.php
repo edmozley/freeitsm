@@ -64,25 +64,25 @@ function tr(string $key, string $default, array $params = []): string {
             display: flex;
             justify-content: center;
             align-items: center;
-            padding: 20px;
+            padding: var(--space-5, 20px);
         }
         .login-container {
             background: #fff;
             padding: 40px;
-            border-radius: 10px;
+            border-radius: var(--radius-xl, 10px);
             box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
             width: 100%;
             max-width: 440px;
             text-align: center;
         }
         .login-header {
-            margin-bottom: 24px;
+            margin-bottom: var(--space-6, 24px);
         }
         .login-header img {
             max-width: 160px;
             max-height: 60px;
             height: auto;
-            margin-bottom: 16px;
+            margin-bottom: var(--space-4, 16px);
             object-fit: contain;
         }
         .fallback-icon {
@@ -94,7 +94,7 @@ function tr(string $key, string $default, array $params = []): string {
             background: #eef2ff;
             color: #4f46e5;
             border-radius: 50%;
-            margin-bottom: 16px;
+            margin-bottom: var(--space-4, 16px);
         }
         .fallback-icon svg {
             width: 28px;
@@ -104,14 +104,14 @@ function tr(string $key, string $default, array $params = []): string {
             color: #1f2937;
             font-size: var(--font-size-3xl, 20px);
             font-weight: 700;
-            margin-bottom: 12px;
+            margin-bottom: var(--space-3, 12px);
         }
         .fallback-notice {
             background: #f9fafb;
             border: 1px solid #e5e7eb;
-            border-radius: 8px;
-            padding: 14px 16px;
-            margin-bottom: 20px;
+            border-radius: var(--radius-lg, 8px);
+            padding: 14px var(--space-4, 16px);
+            margin-bottom: var(--space-5, 20px);
             font-size: var(--font-size-md, 13px);
             color: #4b5563;
             line-height: 1.5;
@@ -125,16 +125,16 @@ function tr(string $key, string $default, array $params = []): string {
             color: #4b5563;
             font-size: var(--font-size-lg, 14px);
             line-height: 1.5;
-            margin-bottom: 24px;
+            margin-bottom: var(--space-6, 24px);
             text-align: left;
         }
         .login-button {
             width: 100%;
-            padding: 12px;
+            padding: var(--space-3, 12px);
             background: #4f46e5;
             color: #fff;
             border: none;
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-xl, 16px);
             font-weight: 600;
             cursor: pointer;
@@ -147,7 +147,7 @@ function tr(string $key, string $default, array $params = []): string {
         }
         .cancel-link {
             display: inline-block;
-            margin-top: 16px;
+            margin-top: var(--space-4, 16px);
             color: #6b7280;
             text-decoration: none;
             font-size: var(--font-size-md, 13px);

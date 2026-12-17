@@ -64,7 +64,7 @@ if ($token !== '' && preg_match('/^[0-9a-f]{64}$/i', $token)) {
         h1 { font-size: 1.4rem; margin: 0 0 10px; color: #1b4332; }
         p { color: #5a6c7d; line-height: 1.6; margin: 0 0 22px; }
         a.btn { display: inline-block; background: #2d6a4f; color: #fff; text-decoration: none;
-                padding: 11px 24px; border-radius: 8px; font-weight: 600; }
+                padding: 11px var(--space-6, 24px); border-radius: var(--radius-lg, 8px); font-weight: 600; }
     </style>
 </head>
 <body>

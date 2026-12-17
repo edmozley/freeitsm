@@ -46,19 +46,19 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('talk.' . $k, $p));
     <script src="../assets/js/i18n.js?v=4"></script>
     <style>
         body { --accent: var(--talk-accent, #4338ca); --on-accent: var(--talk-on-accent, #fff); }
-        .tk-page { height: calc(100vh - 64px); display: flex; flex-direction: column; max-width: 820px; margin: 0 auto; padding: 16px 20px 12px; box-sizing: border-box; }
-        .tk-intro { font-size: var(--font-size-md, 13px); color: var(--text-muted); line-height: 1.5; margin: 0 0 4px; }
-        .tk-ro { font-size: var(--font-size-sm, 12px); color: var(--text-muted); margin: 0 0 12px; }
-        .tk-log { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 2px 12px; }
-        .tk-msg { max-width: 85%; margin: 8px 0; padding: 10px 14px; border-radius: 14px; font-size: var(--font-size-lg, 14px); line-height: 1.55; white-space: pre-wrap; word-wrap: break-word; }
-        .tk-me { margin-left: auto; background: var(--accent); color: var(--on-accent); border-bottom-right-radius: 4px; }
-        .tk-ai { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 4px; }
+        .tk-page { height: calc(100vh - 64px); display: flex; flex-direction: column; max-width: 820px; margin: 0 auto; padding: var(--space-4, 16px) var(--space-5, 20px) var(--space-3, 12px); box-sizing: border-box; }
+        .tk-intro { font-size: var(--font-size-md, 13px); color: var(--text-muted); line-height: 1.5; margin: 0 0 var(--space-1, 4px); }
+        .tk-ro { font-size: var(--font-size-sm, 12px); color: var(--text-muted); margin: 0 0 var(--space-3, 12px); }
+        .tk-log { flex: 1; min-height: 0; overflow-y: auto; padding: var(--space-1, 4px) 2px var(--space-3, 12px); }
+        .tk-msg { max-width: 85%; margin: var(--space-2, 8px) 0; padding: 10px 14px; border-radius: 14px; font-size: var(--font-size-lg, 14px); line-height: 1.55; white-space: pre-wrap; word-wrap: break-word; }
+        .tk-me { margin-left: auto; background: var(--accent); color: var(--on-accent); border-bottom-right-radius: var(--radius-sm, 4px); }
+        .tk-ai { background: var(--surface); border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: var(--radius-sm, 4px); }
         .tk-ai a { color: var(--accent); font-weight: 600; }
         .tk-meta { font-size: var(--font-size-xs, 11px); color: var(--text-muted); margin-top: 6px; white-space: normal; }
         .tk-err { background: var(--danger-bg); border-color: var(--danger-border); color: var(--danger-text); }
         .tk-wait { color: var(--text-muted); font-style: italic; }
-        .tk-examples { display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0; }
-        .tk-chip { padding: 7px 12px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font-size: var(--font-size-md, 13px); }
+        .tk-examples { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); margin: 10px 0; }
+        .tk-chip { padding: 7px var(--space-3, 12px); border-radius: var(--radius-pill, 999px); border: 1px solid var(--border); background: var(--surface); color: var(--text); cursor: pointer; font-size: var(--font-size-md, 13px); }
         .tk-chip:hover { border-color: var(--accent); }
         .tk-compose { display: flex; gap: 10px; align-items: center; padding-top: 10px; border-top: 1px solid var(--border); }
         .tk-mic { flex: none; width: 64px; height: 64px; border-radius: 50%; border: none; cursor: pointer; background: var(--accent); color: var(--on-accent);
@@ -68,15 +68,15 @@ $h = fn(string $k, array $p = []) => htmlspecialchars(t('talk.' . $k, $p));
         .tk-status { font-size: var(--font-size-md, 13px); color: var(--text-muted); margin: 6px 0 0; min-height: 1.2em; }
         @keyframes tk-pulse { 50% { transform: scale(1.06); } }
         @media (prefers-reduced-motion: reduce) { .tk-mic.tk-on { animation: none; } }
-        .tk-input { flex: 1; min-width: 0; padding: 12px 14px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface); color: var(--text); font-size: var(--font-size-lg, 14px); }
-        .tk-send { padding: 11px 18px; border-radius: 10px; border: none; background: var(--accent); color: var(--on-accent); font-weight: 600; cursor: pointer; font-size: var(--font-size-md, 13px); }
+        .tk-input { flex: 1; min-width: 0; padding: var(--space-3, 12px) 14px; border: 1px solid var(--border); border-radius: var(--radius-xl, 10px); background: var(--surface); color: var(--text); font-size: var(--font-size-lg, 14px); }
+        .tk-send { padding: 11px 18px; border-radius: var(--radius-xl, 10px); border: none; background: var(--accent); color: var(--on-accent); font-weight: 600; cursor: pointer; font-size: var(--font-size-md, 13px); }
         .tk-send:disabled { opacity: .5; cursor: progress; }
-        .tk-opts { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin-top: 8px; font-size: var(--font-size-sm, 12px); color: var(--text-muted); }
+        .tk-opts { display: flex; flex-wrap: wrap; gap: 6px 18px; align-items: center; margin-top: var(--space-2, 8px); font-size: var(--font-size-sm, 12px); color: var(--text-muted); }
         .tk-opts label { display: inline-flex; gap: 6px; align-items: center; cursor: pointer; }
         .tk-opts button { margin-left: auto; background: none; border: none; color: var(--text-muted); cursor: pointer; text-decoration: underline; font-size: var(--font-size-sm, 12px); }
         .tk-note { font-size: var(--font-size-xs, 11px); color: var(--text-muted); margin-top: 6px; }
         .tk-off { margin: 40px auto; max-width: 520px; text-align: center; color: var(--text-muted); font-size: var(--font-size-lg, 14px); }
-        @media (max-width: 600px) { .tk-page { padding: 10px 10px 8px; } .tk-msg { max-width: 92%; } .tk-mic { width: 56px; height: 56px; } }
+        @media (max-width: 600px) { .tk-page { padding: 10px 10px var(--space-2, 8px); } .tk-msg { max-width: 92%; } .tk-mic { width: 56px; height: 56px; } }
     </style>
 </head>
 <body>

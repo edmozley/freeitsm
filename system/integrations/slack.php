@@ -76,7 +76,7 @@ $companies    = $multiCompany ? getAllTenants($conn, true) : [];
         .setup-steps li {
             counter-increment: step;
             position: relative;
-            padding: 0 0 16px 40px;
+            padding: 0 0 var(--space-4, 16px) 40px;
             font-size: var(--font-size-lg, 14px);
             color: var(--text-muted);
             line-height: 1.6;
@@ -96,18 +96,18 @@ $companies    = $multiCompany ? getAllTenants($conn, true) : [];
            pasted somewhere else, so the only job here is "copy this exactly". */
         .code-box {
             background: #263238; color: #eceff1;
-            border-radius: 8px; padding: 14px 16px;
+            border-radius: var(--radius-lg, 8px); padding: 14px var(--space-4, 16px);
             font-family: 'Consolas', 'Monaco', monospace;
             font-size: var(--font-size-md, 13px); line-height: 1.55;
             overflow: auto; max-height: 360px;
             white-space: pre;
         }
-        .copy-row { display: flex; gap: 8px; align-items: center; margin: 10px 0 4px; }
+        .copy-row { display: flex; gap: var(--space-2, 8px); align-items: center; margin: 10px 0 var(--space-1, 4px); }
         .copy-row .grow { flex: 1; min-width: 0; }
         .url-box {
             font-family: 'Consolas', 'Monaco', monospace; font-size: var(--font-size-md, 13px);
             background: var(--surface-2); color: var(--text);
-            border: 1px solid var(--border); border-radius: 6px;
+            border: 1px solid var(--border); border-radius: var(--radius-md, 6px);
             padding: 9px 11px; width: 100%; box-sizing: border-box;
         }
         .scope-list { margin: 10px 0 0; padding: 0; list-style: none; font-size: var(--font-size-md, 13px); }
@@ -121,7 +121,7 @@ $companies    = $multiCompany ? getAllTenants($conn, true) : [];
            with the sentence that fixes it — every one of these corresponds to a
            real failure hit while getting the first workspace working. */
         .diag-summary {
-            padding: 12px 15px; border-radius: 8px; margin-bottom: 16px;
+            padding: var(--space-3, 12px) 15px; border-radius: var(--radius-lg, 8px); margin-bottom: var(--space-4, 16px);
             font-size: var(--font-size-lg, 14px); line-height: 1.5;
         }
         .diag-summary.ok   { background: var(--success-bg); color: var(--success-text); }
@@ -129,8 +129,8 @@ $companies    = $multiCompany ? getAllTenants($conn, true) : [];
         .diag-summary.fail { background: var(--danger-bg);  color: var(--danger-text); }
 
         .diag-row {
-            display: grid; grid-template-columns: 22px 1fr; gap: 12px;
-            padding: 12px 0; border-bottom: 1px solid var(--border-soft);
+            display: grid; grid-template-columns: 22px 1fr; gap: var(--space-3, 12px);
+            padding: var(--space-3, 12px) 0; border-bottom: 1px solid var(--border-soft);
         }
         .diag-row:last-child { border-bottom: none; }
         .diag-icon {
@@ -148,11 +148,11 @@ $companies    = $multiCompany ? getAllTenants($conn, true) : [];
            a diagnostic that names a fault and stops has moved the problem. */
         .diag-fix {
             font-size: var(--font-size-md, 13px); line-height: 1.55; margin-top: 6px;
-            padding: 8px 11px; border-radius: 6px;
+            padding: var(--space-2, 8px) 11px; border-radius: var(--radius-md, 6px);
             background: var(--surface-2); color: var(--text);
             border-left: 3px solid var(--sys-accent);
         }
-        .diag-running { font-size: var(--font-size-lg, 14px); color: var(--text-muted); padding: 20px 0; }
+        .diag-running { font-size: var(--font-size-lg, 14px); color: var(--text-muted); padding: var(--space-5, 20px) 0; }
     </style>
     <!-- Mobile layer LAST, after this page's own <style> (Techniques §9). -->
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
@@ -305,7 +305,7 @@ $companies    = $multiCompany ? getAllTenants($conn, true) : [];
                 <li><?php echo t('system.integrations.slack_step5'); ?></li>
             </ol>
 
-            <h4 style="margin:18px 0 4px;font-size:var(--font-size-xl, 16px);color:var(--text);"><?php echo htmlspecialchars(t('system.integrations.slack_scopes_heading')); ?></h4>
+            <h4 style="margin:18px 0 var(--space-1, 4px);font-size:var(--font-size-xl, 16px);color:var(--text);"><?php echo htmlspecialchars(t('system.integrations.slack_scopes_heading')); ?></h4>
             <p class="card-desc" style="margin-bottom:6px;"><?php echo htmlspecialchars(t('system.integrations.slack_scopes_desc')); ?></p>
             <ul class="scope-list">
                 <?php

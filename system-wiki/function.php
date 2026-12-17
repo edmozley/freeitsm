@@ -43,12 +43,12 @@ $translationNamespaces = ['common', 'system-wiki'];
         .detail-content {
             max-width: 900px;
             margin: 0 auto;
-            padding: 24px 20px;
+            padding: var(--space-6, 24px) var(--space-5, 20px);
         }
         .breadcrumb {
             font-size: var(--font-size-md, 13px);
             color: var(--text-dim, #888);
-            margin-bottom: 16px;
+            margin-bottom: var(--space-4, 16px);
         }
         .breadcrumb a { color: var(--wiki-accent, #c62828); text-decoration: none; }
         .breadcrumb a:hover { text-decoration: underline; }
@@ -56,9 +56,9 @@ $translationNamespaces = ['common', 'system-wiki'];
 
         .func-header {
             background: var(--surface, #fff);
-            border-radius: 8px;
-            padding: 24px;
-            margin-bottom: 20px;
+            border-radius: var(--radius-lg, 8px);
+            padding: var(--space-6, 24px);
+            margin-bottom: var(--space-5, 20px);
             box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.06));
         }
         .func-name {
@@ -66,29 +66,29 @@ $translationNamespaces = ['common', 'system-wiki'];
             font-weight: 600;
             font-family: monospace;
             color: var(--text, #333);
-            margin-bottom: 12px;
+            margin-bottom: var(--space-3, 12px);
         }
         .func-meta {
             display: flex;
-            gap: 20px;
+            gap: var(--space-5, 20px);
             flex-wrap: wrap;
-            margin-bottom: 12px;
+            margin-bottom: var(--space-3, 12px);
             font-size: var(--font-size-md, 13px);
             color: var(--text-muted, #666);
         }
         .func-meta a { color: var(--wiki-accent, #c62828); text-decoration: none; }
         .func-meta a:hover { text-decoration: underline; }
         .func-params {
-            padding: 10px 16px;
+            padding: 10px var(--space-4, 16px);
             background: var(--surface-3, #f5f7fa);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-family: monospace;
             font-size: var(--font-size-md, 13px);
             color: var(--text-muted, #555);
         }
         .func-desc {
-            margin-top: 12px;
-            padding-top: 12px;
+            margin-top: var(--space-3, 12px);
+            padding-top: var(--space-3, 12px);
             border-top: 1px solid var(--border-soft, #eee);
             font-size: var(--font-size-lg, 14px);
             color: var(--text-muted, #555);
@@ -97,24 +97,24 @@ $translationNamespaces = ['common', 'system-wiki'];
 
         .section {
             background: var(--surface, #fff);
-            border-radius: 8px;
-            margin-bottom: 16px;
+            border-radius: var(--radius-lg, 8px);
+            margin-bottom: var(--space-4, 16px);
             box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.06));
         }
         .section-header {
-            padding: 14px 20px;
+            padding: 14px var(--space-5, 20px);
             font-size: var(--font-size-lg, 14px);
             font-weight: 600;
             color: var(--text, #333);
             border-bottom: 1px solid var(--border-soft, #eee);
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-2, 8px);
         }
         .section-count {
             background: var(--surface-hover, #f0f0f0);
-            padding: 1px 8px;
-            border-radius: 10px;
+            padding: 1px var(--space-2, 8px);
+            border-radius: var(--radius-xl, 10px);
             font-size: var(--font-size-xs, 11px);
             color: var(--text-dim, #888);
         }
@@ -125,19 +125,19 @@ $translationNamespaces = ['common', 'system-wiki'];
         }
         .caller-table th {
             text-align: left;
-            padding: 8px 16px;
+            padding: var(--space-2, 8px) var(--space-4, 16px);
             background: var(--surface-2, #f9f9f9);
             color: var(--text-muted, #666);
             font-weight: 600;
         }
         .caller-table td {
-            padding: 7px 16px;
+            padding: 7px var(--space-4, 16px);
             border-bottom: 1px solid var(--border-soft, #f5f5f5);
         }
         .caller-table a { color: var(--wiki-accent, #c62828); text-decoration: none; }
         .caller-table a:hover { text-decoration: underline; }
         .line-ref { color: var(--text-faint, #aaa); font-family: monospace; font-size: var(--font-size-sm, 12px); }
-        .empty-section { padding: 20px; color: var(--text-faint, #aaa); font-size: var(--font-size-md, 13px); font-style: italic; }
+        .empty-section { padding: var(--space-5, 20px); color: var(--text-faint, #aaa); font-size: var(--font-size-md, 13px); font-style: italic; }
         /* Visibility / static badge — a type-coded chip (data): same colours in both modes */
         .visibility-badge {
             display: inline-block;

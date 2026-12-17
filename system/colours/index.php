@@ -48,10 +48,10 @@ $translationNamespaces = ['common', 'system'];
         .module-row {
             display: flex;
             align-items: center;
-            gap: 16px;
-            padding: 14px 20px;
+            gap: var(--space-4, 16px);
+            padding: 14px var(--space-5, 20px);
             background: var(--surface, #fff);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.08));
             margin-bottom: 10px;
         }
@@ -59,7 +59,7 @@ $translationNamespaces = ['common', 'system'];
         .module-preview {
             width: 36px;
             height: 36px;
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -85,7 +85,7 @@ $translationNamespaces = ['common', 'system'];
         .colour-field {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-2, 8px);
         }
 
         .colour-field label {
@@ -99,7 +99,7 @@ $translationNamespaces = ['common', 'system'];
             position: relative;
             width: 36px;
             height: 36px;
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             overflow: hidden;
             border: 2px solid var(--border, #e0e0e0);
             cursor: pointer;
@@ -118,9 +118,9 @@ $translationNamespaces = ['common', 'system'];
 
         .colour-hex {
             width: 80px;
-            padding: 6px 8px;
+            padding: 6px var(--space-2, 8px);
             border: 1px solid var(--border, #ddd);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-sm, 12px);
             font-family: monospace;
             text-transform: uppercase;
@@ -133,7 +133,7 @@ $translationNamespaces = ['common', 'system'];
         .btn-reset {
             background: none;
             border: 1px solid var(--border, #ddd);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             padding: 6px 10px;
             font-size: var(--font-size-sm, 12px);
             color: var(--text-dim, #888);
@@ -146,15 +146,15 @@ $translationNamespaces = ['common', 'system'];
         .btn-reset:hover { border-color: #999; color: var(--text, #555); }
 
         .save-area {
-            margin-top: 24px;
+            margin-top: var(--space-6, 24px);
         }
 
         .btn {
             display: inline-flex;
             align-items: center;
-            gap: 8px;
-            padding: 10px 20px;
-            border-radius: 6px;
+            gap: var(--space-2, 8px);
+            padding: 10px var(--space-5, 20px);
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-md, 13px);
             font-weight: 600;
             border: none;

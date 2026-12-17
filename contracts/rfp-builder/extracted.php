@@ -36,21 +36,21 @@ $translationNamespaces = ['common', 'contracts'];
         body { --accent: var(--con-accent, #f59e0b); }
         .page-wrap { padding: 30px 40px; background: var(--app-bg, #f5f5f5); height: calc(100vh - 48px); overflow-y: auto; box-sizing: border-box; }
 
-        .breadcrumb { font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); margin-bottom: 8px; }
+        .breadcrumb { font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); margin-bottom: var(--space-2, 8px); }
         .breadcrumb a { color: var(--text-muted, #666); text-decoration: none; }
         .breadcrumb a:hover { color: var(--con-accent, #f59e0b); }
         .breadcrumb span.sep { margin: 0 6px; color: var(--text-faint, #ccc); }
 
         .page-header {
             display: flex; justify-content: space-between; align-items: center;
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
         }
         .page-header h1 { margin: 0; font-size: var(--font-size-4xl, 24px); font-weight: 700; color: var(--text, #222); }
-        .page-actions { display: flex; gap: 8px; }
+        .page-actions { display: flex; gap: var(--space-2, 8px); }
 
         .btn {
-            padding: 8px 16px; font-size: var(--font-size-lg, 14px); font-weight: 500;
-            border-radius: 6px; cursor: pointer; border: 1px solid transparent;
+            padding: var(--space-2, 8px) var(--space-4, 16px); font-size: var(--font-size-lg, 14px); font-weight: 500;
+            border-radius: var(--radius-md, 6px); cursor: pointer; border: 1px solid transparent;
             text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
             transition: all 0.15s; font-family: inherit;
         }
@@ -62,11 +62,11 @@ $translationNamespaces = ['common', 'contracts'];
 
         /* Stats strip */
         .stats-strip {
-            display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+            display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-3, 12px);
             margin-bottom: 18px;
         }
         .stat-card {
-            background: var(--surface, #fff); border-radius: 8px; padding: 14px 18px;
+            background: var(--surface, #fff); border-radius: var(--radius-lg, 8px); padding: 14px 18px;
             box-shadow: 0 2px 8px rgba(0,0,0,0.04);
             border-left: 4px solid var(--border, #ddd);
         }
@@ -79,37 +79,37 @@ $translationNamespaces = ['common', 'contracts'];
 
         /* Filter bar */
         .card {
-            background: var(--surface, #fff); border-radius: 10px;
+            background: var(--surface, #fff); border-radius: var(--radius-xl, 10px);
             box-shadow: 0 2px 8px rgba(0,0,0,0.06); overflow: hidden;
             margin-bottom: 18px;
         }
-        .filter-bar { display: flex; gap: 14px; align-items: end; padding: 16px 24px; flex-wrap: wrap; }
+        .filter-bar { display: flex; gap: 14px; align-items: end; padding: var(--space-4, 16px) var(--space-6, 24px); flex-wrap: wrap; }
         .filter-bar .field { display: flex; flex-direction: column; }
         .filter-bar label {
             font-size: var(--font-size-xs, 11px); font-weight: 600; color: var(--text-muted, #555);
-            margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.4px;
+            margin-bottom: var(--space-1, 4px); text-transform: uppercase; letter-spacing: 0.4px;
         }
         .filter-bar select {
             padding: 7px 10px; font-size: var(--font-size-lg, 14px);
-            border: 1px solid var(--border, #ddd); border-radius: 6px;
+            border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px);
             font-family: inherit; min-width: 180px;
         }
         .filter-bar .filter-spacer { flex: 1; }
         .filter-bar .clear-link {
             font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); cursor: pointer; text-decoration: none;
-            padding: 8px 0;
+            padding: var(--space-2, 8px) 0;
         }
         .filter-bar .clear-link:hover { color: var(--con-accent, #f59e0b); }
 
         /* Table */
         table { width: 100%; border-collapse: collapse; }
         thead th {
-            text-align: left; padding: 12px 24px; font-size: var(--font-size-sm, 12px); font-weight: 600;
+            text-align: left; padding: var(--space-3, 12px) var(--space-6, 24px); font-size: var(--font-size-sm, 12px); font-weight: 600;
             color: var(--text-dim, #888); text-transform: uppercase; letter-spacing: 0.5px;
             border-bottom: 1px solid var(--border-soft, #eee); background: var(--surface-2, #fafafa);
         }
         tbody td {
-            padding: 14px 24px; font-size: var(--font-size-lg, 14px); color: var(--text, #333); border-bottom: 1px solid var(--border-soft, #f0f0f0);
+            padding: 14px var(--space-6, 24px); font-size: var(--font-size-lg, 14px); color: var(--text, #333); border-bottom: 1px solid var(--border-soft, #f0f0f0);
             vertical-align: top;
         }
         tbody tr:last-child td { border-bottom: none; }
@@ -138,7 +138,7 @@ $translationNamespaces = ['common', 'contracts'];
         .type-badge.challenge   { background: #ede9fe; color: #5b21b6; }
 
         .conf-pill {
-            display: inline-block; padding: 2px 8px; border-radius: 10px;
+            display: inline-block; padding: 2px var(--space-2, 8px); border-radius: var(--radius-xl, 10px);
             font-size: var(--font-size-sm, 12px); font-weight: 600; min-width: 36px; text-align: center;
         }
         .conf-high { background: #d1fae5; color: #065f46; }
@@ -148,7 +148,7 @@ $translationNamespaces = ['common', 'contracts'];
 
         .action-btn {
             background: none; border: 1px solid var(--border, #ddd); color: var(--text-muted, #666); cursor: pointer;
-            padding: 6px; margin-right: 4px; border-radius: 4px;
+            padding: 6px; margin-right: var(--space-1, 4px); border-radius: var(--radius-sm, 4px);
             display: inline-flex; align-items: center; justify-content: center;
             transition: all 0.2s;
         }
@@ -166,30 +166,30 @@ $translationNamespaces = ['common', 'contracts'];
         }
         .modal-overlay.active { display: flex; }
         .modal-card {
-            background: var(--surface, #fff); border-radius: 10px; width: 90%; max-width: 720px;
+            background: var(--surface, #fff); border-radius: var(--radius-xl, 10px); width: 90%; max-width: 720px;
             max-height: 85vh; display: flex; flex-direction: column;
             box-shadow: 0 10px 40px rgba(0,0,0,0.2); overflow: hidden;
         }
         .modal-header {
             display: flex; justify-content: space-between; align-items: center;
-            padding: 16px 24px; border-bottom: 1px solid var(--border-soft, #eee);
+            padding: var(--space-4, 16px) var(--space-6, 24px); border-bottom: 1px solid var(--border-soft, #eee);
         }
         .modal-header h3 { margin: 0; font-size: var(--font-size-xl, 16px); font-weight: 600; }
         .modal-close { background: none; border: none; font-size: var(--font-size-4xl, 24px); line-height: 1; cursor: pointer; color: var(--text-dim, #888); }
-        .modal-body { padding: 20px 24px; overflow-y: auto; }
+        .modal-body { padding: var(--space-5, 20px) var(--space-6, 24px); overflow-y: auto; }
         .modal-footer {
-            display: flex; justify-content: flex-end; gap: 8px;
-            padding: 14px 24px; border-top: 1px solid var(--border-soft, #eee); background: var(--surface-2, #fafafa);
+            display: flex; justify-content: flex-end; gap: var(--space-2, 8px);
+            padding: 14px var(--space-6, 24px); border-top: 1px solid var(--border-soft, #eee); background: var(--surface-2, #fafafa);
         }
 
-        .form-row { margin-bottom: 16px; }
+        .form-row { margin-bottom: var(--space-4, 16px); }
         .form-row label {
             display: block; font-size: var(--font-size-sm, 12px); font-weight: 600; color: var(--text-muted, #555);
             margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px;
         }
         .form-row input, .form-row select, .form-row textarea {
-            width: 100%; padding: 8px 10px; font-size: var(--font-size-lg, 14px);
-            border: 1px solid var(--border, #ddd); border-radius: 6px; box-sizing: border-box;
+            width: 100%; padding: var(--space-2, 8px) 10px; font-size: var(--font-size-lg, 14px);
+            border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); box-sizing: border-box;
             font-family: inherit;
         }
         .form-row textarea { min-height: 90px; resize: vertical; line-height: 1.5; }
@@ -197,7 +197,7 @@ $translationNamespaces = ['common', 'contracts'];
             outline: none; border-color: var(--con-accent, #f59e0b);
         }
         .form-row .meta-row {
-            display: flex; gap: 12px; font-size: var(--font-size-md, 13px); color: var(--text-muted, #666);
+            display: flex; gap: var(--space-3, 12px); font-size: var(--font-size-md, 13px); color: var(--text-muted, #666);
         }
         .form-row .meta-row .meta-item { display: flex; gap: 6px; }
         .form-row .meta-row .meta-item span:first-child { color: var(--text-dim, #888); }

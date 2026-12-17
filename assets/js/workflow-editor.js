@@ -809,16 +809,16 @@ const WFE = (() => {
                              ? n.value.split(',').map(s => s.trim())
                              : (n.value != null && n.value !== '' ? [String(n.value)] : []);
             host.innerHTML =
-                '<div style="border:1px solid var(--border, #ddd); border-radius:4px; padding:8px 10px; max-height:200px; overflow-y:auto; background:var(--surface-2, #fafafa);">' +
+                '<div style="border:1px solid var(--border, #ddd); border-radius:var(--radius-sm, 4px); padding:var(--space-2, 8px) 10px; max-height:200px; overflow-y:auto; background:var(--surface-2, #fafafa);">' +
                 lookup.map(v => {
                     const isOn = selected.includes(String(v.id));
-                    return `<label style="display:flex; align-items:center; gap:8px; padding:4px 0; cursor:pointer; font-size: var(--font-size-md, 13px); color: var(--text, #333);">
+                    return `<label style="display:flex; align-items:center; gap:var(--space-2, 8px); padding:var(--space-1, 4px) 0; cursor:pointer; font-size: var(--font-size-md, 13px); color: var(--text, #333);">
                         <input type="checkbox" value="${escAttr(v.id)}" ${isOn ? 'checked' : ''} onchange="WFE.onConditionMultiToggle()">
                         ${escAttr(v.label)} <span style="color:var(--text-faint, #999); font-size:var(--font-size-xs, 11px);">(id ${escAttr(v.id)})</span>
                     </label>`;
                 }).join('') +
                 '</div>' +
-                '<small style="display:block; color:var(--text-dim, #888); margin-top:4px;">Tick one for an exact match, or several for an "any of" match.</small>' +
+                '<small style="display:block; color:var(--text-dim, #888); margin-top:var(--space-1, 4px);">Tick one for an exact match, or several for an "any of" match.</small>' +
                 (['ticket.category_id', 'old_category_id', 'new_category_id'].includes(n.field) ? categoryMatchTip() : '');
             return;
         }
@@ -830,7 +830,7 @@ const WFE = (() => {
                        : [];
             host.innerHTML =
                 '<input type="text" id="wfCondValue" autocomplete="off" oninput="WFE.updateConditionFromDetail()" value="' + escAttr(arr.join(', ')) + '" placeholder="comma-separated values">' +
-                '<small style="display:block; color:var(--text-dim, #888); margin-top:4px;">Comma-separate the values.</small>';
+                '<small style="display:block; color:var(--text-dim, #888); margin-top:var(--space-1, 4px);">Comma-separate the values.</small>';
             return;
         }
 
@@ -846,7 +846,7 @@ const WFE = (() => {
      */
     function categoryMatchTip() {
         const t = k => window.t('workflow.editor.' + k);
-        return '<div style="margin-top:8px; padding:7px 10px; border-radius:5px; font-size:var(--font-size-sm, 12px); line-height:1.5; background:var(--info-bg, #eef6ff); color:var(--text, #333);">' +
+        return '<div style="margin-top:var(--space-2, 8px); padding:7px 10px; border-radius:5px; font-size:var(--font-size-sm, 12px); line-height:1.5; background:var(--info-bg, #eef6ff); color:var(--text, #333);">' +
             escAttr(t(window.WF_CATEGORY_TREE ? 'category_tip_tree' : 'category_tip_exact')) + ' ' +
             '<a href="../tickets/settings/#categories" target="_blank" rel="noopener">' + escAttr(t('category_tip_link')) + '</a></div>';
     }
@@ -956,7 +956,7 @@ const WFE = (() => {
                 searchBox.style.padding = '5px 8px';
 
                 const listHost = document.createElement('div');
-                listHost.style.cssText = 'border: 1px solid var(--border, #ddd); border-radius: 4px; padding: 6px 8px; max-height: 160px; overflow-y: auto; background: var(--surface-2, #fafafa); display: flex; flex-direction: column; gap: 4px;';
+                listHost.style.cssText = 'border: 1px solid var(--border, #ddd); border-radius: var(--radius-sm, 4px); padding: 6px var(--space-2, 8px); max-height: 160px; overflow-y: auto; background: var(--surface-2, #fafafa); display: flex; flex-direction: column; gap: var(--space-1, 4px);';
 
                 /**
                  * Lists the checklist templates matching the search (scored by scoreChecklistTemplate when loaded), best match then ticked then A-Z; ticking updates the node's template_ids.
@@ -981,7 +981,7 @@ const WFE = (() => {
                     });
 
                     if (scored.length === 0) {
-                        listHost.innerHTML = '<div style="font-size:var(--font-size-sm, 12px); color:var(--text-dim, #888); padding:4px;">No matching checklists</div>';
+                        listHost.innerHTML = '<div style="font-size:var(--font-size-sm, 12px); color:var(--text-dim, #888); padding:var(--space-1, 4px);">No matching checklists</div>';
                         return;
                     }
 
@@ -997,8 +997,8 @@ const WFE = (() => {
                     scored.forEach(({ item: v }) => {
                         const isChecked = selectedIds.includes(String(v.id));
                         const lbl = document.createElement('label');
-                        lbl.style.cssText = 'display:flex; align-items:center; gap:8px; font-size:var(--font-size-md, 13px); cursor:pointer; padding:3px 0; color:var(--text, #333);';
-                        const catBadge = v.category ? `<small style="font-size:var(--font-size-xs, 11px); color:#0d9488; background:rgba(13,148,136,0.1); padding:1px 5px; border-radius:3px; margin-left:4px; font-weight:600;">${escAttr(v.category)}</small>` : '';
+                        lbl.style.cssText = 'display:flex; align-items:center; gap:var(--space-2, 8px); font-size:var(--font-size-md, 13px); cursor:pointer; padding:3px 0; color:var(--text, #333);';
+                        const catBadge = v.category ? `<small style="font-size:var(--font-size-xs, 11px); color:#0d9488; background:rgba(13,148,136,0.1); padding:1px 5px; border-radius:3px; margin-left:var(--space-1, 4px); font-weight:600;">${escAttr(v.category)}</small>` : '';
                         lbl.innerHTML = `<input type="checkbox" value="${escAttr(v.id)}" ${isChecked ? 'checked' : ''} style="cursor:pointer;"> <span>${escAttr(v.label)}${catBadge}</span>`;
                         
                         lbl.querySelector('input').addEventListener('change', (e) => {
@@ -1174,7 +1174,7 @@ const WFE = (() => {
         wrap.innerHTML =
             '<button type="button" class="add-btn" id="wfWebhookTestBtn" style="margin:0;">Send test</button>'
             + '<small style="display:block; color:var(--text-muted, #6b7280); margin-top:6px; font-size:var(--font-size-sm, 12px);">Sends this webhook now, with sample ticket data, and shows what the endpoint returns. Nothing is saved.</small>'
-            + '<div id="wfWebhookTestResult" style="margin-top:12px;"></div>';
+            + '<div id="wfWebhookTestResult" style="margin-top:var(--space-3, 12px);"></div>';
         host.appendChild(wrap);
 
         const btn = wrap.querySelector('#wfWebhookTestBtn');
@@ -1391,7 +1391,7 @@ const WFE = (() => {
     /** Returns the red error box HTML for a failed webhook test. */
     function webhookTestError(msg, heading) {
         const esc = wfEsc;
-        return '<div style="border-left:3px solid var(--danger-accent, #c0392b); background:var(--danger-bg, #fdf0f0); padding:10px 12px; border-radius:4px; font-size:var(--font-size-md, 13px); color:var(--danger-text, #8a2020);">'
+        return '<div style="border-left:3px solid var(--danger-accent, #c0392b); background:var(--danger-bg, #fdf0f0); padding:10px var(--space-3, 12px); border-radius:var(--radius-sm, 4px); font-size:var(--font-size-md, 13px); color:var(--danger-text, #8a2020);">'
             + (heading ? '<strong>' + esc(heading) + '</strong><br>' : '') + esc(msg) + '</div>';
     }
 
@@ -1422,18 +1422,18 @@ const WFE = (() => {
         const req = d.request || {};
         const barColor = ok ? '#1e7e34' : '#b26a00';
         const pill = ok
-            ? '<span style="background:var(--success-bg, #e6f4ea); color:var(--success-text, #1e7e34); padding:2px 9px; border-radius:10px; font-size:var(--font-size-xs, 11px); font-weight:600;">Delivered</span>'
-            : '<span style="background:var(--warning-bg, #fdf0e2); color:var(--warning-text, #b26a00); padding:2px 9px; border-radius:10px; font-size:var(--font-size-xs, 11px); font-weight:600;">Not delivered</span>';
+            ? '<span style="background:var(--success-bg, #e6f4ea); color:var(--success-text, #1e7e34); padding:2px 9px; border-radius:var(--radius-xl, 10px); font-size:var(--font-size-xs, 11px); font-weight:600;">Delivered</span>'
+            : '<span style="background:var(--warning-bg, #fdf0e2); color:var(--warning-text, #b26a00); padding:2px 9px; border-radius:var(--radius-xl, 10px); font-size:var(--font-size-xs, 11px); font-weight:600;">Not delivered</span>';
         const statusLine = resp.error
             ? 'Transport error: ' + esc(resp.error)
             : 'HTTP ' + esc(resp.status) + ' · ' + esc(resp.ms) + ' ms' + (req.signed ? ' · signed' : '');
-        let html = '<div style="border-left:3px solid ' + barColor + '; background:var(--wf-test-surface, #f8fafb); padding:10px 12px; border-radius:4px;">';
-        html += '<div style="display:flex; align-items:center; gap:10px; margin-bottom:8px;">' + pill
+        let html = '<div style="border-left:3px solid ' + barColor + '; background:var(--wf-test-surface, #f8fafb); padding:10px var(--space-3, 12px); border-radius:var(--radius-sm, 4px);">';
+        html += '<div style="display:flex; align-items:center; gap:10px; margin-bottom:var(--space-2, 8px);">' + pill
             + '<span style="font-size:var(--font-size-sm, 12px); color:var(--text-muted, #55606a);">' + statusLine + '</span></div>';
         // A raw cURL error tells you what broke, not what to do. Where the server
         // recognised the cause, show the plain-English version and a link to the fix.
         if (d.diagnosis) html += renderDiagnosis(d.diagnosis);
-        html += '<div style="font-size:var(--font-size-xs, 11px); color:var(--text-dim, #78909c); text-transform:uppercase; letter-spacing:.4px; margin:8px 0 3px;">Sent (sample data)</div>';
+        html += '<div style="font-size:var(--font-size-xs, 11px); color:var(--text-dim, #78909c); text-transform:uppercase; letter-spacing:.4px; margin:var(--space-2, 8px) 0 3px;">Sent (sample data)</div>';
         html += '<pre style="background:#263238; color:#eceff1; border-radius:5px; padding:10px; font-size:var(--font-size-xs, 11px); overflow:auto; max-height:160px; white-space:pre-wrap; word-break:break-word; margin:0;">' + esc(req.body || '') + '</pre>';
         if (resp.body) {
             html += '<div style="font-size:var(--font-size-xs, 11px); color:var(--text-dim, #78909c); text-transform:uppercase; letter-spacing:.4px; margin:10px 0 3px;">Response</div>';
@@ -1818,7 +1818,7 @@ const WFE = (() => {
             const rowsFor = (list, depth) => list.map(s => {
                 if (s.kind === 'branch') {
                     return '<div style="margin-left:' + (depth * 14) + 'px;"><div style="margin-bottom: 6px;"><strong>' + escHtml(branchTakenText(s)) + '</strong></div>'
-                         + '<div style="padding-left:8px; border-left:3px solid var(--wf-branch, #7c3aed);">' + rowsFor(s.steps || [], 0) + '</div></div>';
+                         + '<div style="padding-left:var(--space-2, 8px); border-left:3px solid var(--wf-branch, #7c3aed);">' + rowsFor(s.steps || [], 0) + '</div></div>';
                 }
                 if (s.status !== 'dry_run') return '';
                 count++;
@@ -1845,10 +1845,10 @@ const WFE = (() => {
             const dryPill = e.is_dry_run
                 ? '<span class="wf-dry-pill">' + escHtml(window.t('workflow.dry_run.pill')) + '</span>'
                 : '';
-            return `<div style="padding: 8px 0; border-bottom: 1px solid var(--border-soft, #f0f0f0);">
+            return `<div style="padding: var(--space-2, 8px) 0; border-bottom: 1px solid var(--border-soft, #f0f0f0);">
                 ${pill}${dryPill}
-                <div style="font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin-top: 4px;">${escHtml(fmtDate(e.started_datetime))}</div>
-                ${e.error_message ? '<div style="font-size: var(--font-size-sm, 12px); color: var(--danger-text, #c33); margin-top: 4px;">' + escHtml(e.error_message) + '</div>' : ''}
+                <div style="font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin-top: var(--space-1, 4px);">${escHtml(fmtDate(e.started_datetime))}</div>
+                ${e.error_message ? '<div style="font-size: var(--font-size-sm, 12px); color: var(--danger-text, #c33); margin-top: var(--space-1, 4px);">' + escHtml(e.error_message) + '</div>' : ''}
                 ${dryStepsHtml(e)}
             </div>`;
         }).join('');
@@ -2117,7 +2117,7 @@ const WFE = (() => {
             h += '<div class="form-group"><label for="wfBrCompare">' + esc(BT('compare')) + '</label><select id="wfBrCompare">'
                + '<option value="equals"' + (b.compare === 'equals' ? ' selected' : '') + '>' + esc(BT('compare_equals')) + '</option>'
                + (lookup ? '' : '<option value="contains"' + (b.compare === 'contains' ? ' selected' : '') + '>' + esc(BT('compare_contains')) + '</option>') + '</select>'
-               + '<small style="display:block; color:var(--text-dim,#888); margin-top:4px;">' + esc(BT('compare_help')) + '</small></div>';
+               + '<small style="display:block; color:var(--text-dim,#888); margin-top:var(--space-1, 4px);">' + esc(BT('compare_help')) + '</small></div>';
         }
         h += '<button type="button" class="btn btn-secondary" id="wfBrAddPath">+ ' + esc(BT(b.type === 'branch_if' ? 'add_else_if' : 'add_case')) + '</button>';
         h += '<p class="wf-br-help" style="margin-top:14px;">' + esc(BT('default_always')) + '</p>';
@@ -2168,7 +2168,7 @@ const WFE = (() => {
                 h += '<div class="wf-br-values">' + lookup.map(v => '<label><input type="checkbox" value="' + esc(v.id) + '"' + (l.values.includes(String(v.id)) ? ' checked' : '') + '> ' + esc(v.label) + '</label>').join('') + '</div>';
             } else {
                 h += '<textarea id="wfBrValues" rows="4" placeholder="' + esc(BT('values_placeholder')) + '">' + esc(l.values.join('\n')) + '</textarea>'
-                   + '<small style="display:block; color:var(--text-dim,#888); margin-top:4px;">' + esc(BT(b.compare === 'contains' ? 'values_help_contains' : 'values_help')) + '</small>';
+                   + '<small style="display:block; color:var(--text-dim,#888); margin-top:var(--space-1, 4px);">' + esc(BT(b.compare === 'contains' ? 'values_help_contains' : 'values_help')) + '</small>';
             }
             h += '</div>';
         }
@@ -2314,19 +2314,19 @@ const WFE = (() => {
         const w = d.workflow || {};
         const trigLabel = window.WF_TRIGGERS[w.trigger_event] || w.trigger_event || '?';
         const parts = [];
-        parts.push('<div style="padding: 6px 10px; background: var(--wf-sum-trigger, #fef3c7); color: var(--wf-sum-trigger-text, inherit); border-radius: 4px; margin-bottom: 6px;"><strong>Trigger:</strong> ' + escHtml(trigLabel) + '</div>');
+        parts.push('<div style="padding: 6px 10px; background: var(--wf-sum-trigger, #fef3c7); color: var(--wf-sum-trigger-text, inherit); border-radius: var(--radius-sm, 4px); margin-bottom: 6px;"><strong>Trigger:</strong> ' + escHtml(trigLabel) + '</div>');
         (w.conditions || []).forEach((c, i) => {
             const op = window.WF_OPS[c.op] || c.op;
-            parts.push('<div style="padding: 6px 10px; background: var(--wf-sum-condition, #ffedd5); color: var(--wf-sum-condition-text, inherit); border-radius: 4px; margin-bottom: 6px;"><strong>If</strong> ' + escHtml(c.field) + ' <em style="color:var(--text-dim, #888);">' + escHtml(op) + '</em> ' + escHtml(c.value) + '</div>');
+            parts.push('<div style="padding: 6px 10px; background: var(--wf-sum-condition, #ffedd5); color: var(--wf-sum-condition-text, inherit); border-radius: var(--radius-sm, 4px); margin-bottom: 6px;"><strong>If</strong> ' + escHtml(c.field) + ' <em style="color:var(--text-dim, #888);">' + escHtml(op) + '</em> ' + escHtml(c.value) + '</div>');
         });
         (w.actions || []).forEach((a, i) => {
             const def = window.WF_ACTION_DEFS[a.type];
             const label = def ? def.label : a.type;
             const args = JSON.stringify(a.args || {});
-            parts.push('<div style="padding: 6px 10px; background: var(--wf-sum-action, #dbeafe); color: var(--wf-sum-action-text, inherit); border-radius: 4px; margin-bottom: 6px;"><strong>' + escHtml(label) + '</strong>: <code style="font-size: var(--font-size-sm, 12px);">' + escHtml(args) + '</code></div>');
+            parts.push('<div style="padding: 6px 10px; background: var(--wf-sum-action, #dbeafe); color: var(--wf-sum-action-text, inherit); border-radius: var(--radius-sm, 4px); margin-bottom: 6px;"><strong>' + escHtml(label) + '</strong>: <code style="font-size: var(--font-size-sm, 12px);">' + escHtml(args) + '</code></div>');
         });
         if (w.name) {
-            parts.unshift('<div style="margin-bottom: 8px;"><strong>' + escHtml(w.name) + '</strong>' + (w.description ? ' <span style="color:var(--text-dim, #777);">— ' + escHtml(w.description) + '</span>' : '') + '</div>');
+            parts.unshift('<div style="margin-bottom: var(--space-2, 8px);"><strong>' + escHtml(w.name) + '</strong>' + (w.description ? ' <span style="color:var(--text-dim, #777);">— ' + escHtml(w.description) + '</span>' : '') + '</div>');
         }
         document.getElementById('wfAiPreview').innerHTML = parts.join('');
 

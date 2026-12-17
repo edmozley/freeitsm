@@ -3,9 +3,9 @@
  * (GH #398) - the look for assets/js/company-overrides.js, on every page that
  * uses it (Tickets -> Settings, Tasks -> Settings).
  */
-.co-bar { margin-top: 8px; }
+.co-bar { margin-top: var(--space-2, 8px); }
 .co-note { color: var(--text-muted, #666); font-size: var(--font-size-md, 13px); margin: 6px 0; }
-.co-add { display: flex; gap: 8px; align-items: center; max-width: 480px; }
-.co-input { flex: 1; padding: 6px 10px; border: 1px solid var(--border, #ddd); border-radius: 6px; font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); }
+.co-add { display: flex; gap: var(--space-2, 8px); align-items: center; max-width: 480px; }
+.co-input { flex: 1; padding: 6px 10px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); }
 .co-remove { white-space: nowrap; border: none; background: none; color: var(--accent, #0078d4); cursor: pointer; font-size: var(--font-size-sm, 12px); padding: 0; }
 .co-remove:hover { text-decoration: underline; }

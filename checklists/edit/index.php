@@ -64,7 +64,7 @@ $categories   = $conn->query("SELECT name FROM checklist_categories ORDER BY nam
 
         .ed-bar {
             display: flex; align-items: center; gap: 14px;
-            padding: 14px 32px;
+            padding: 14px var(--space-8, 32px);
             background: var(--surface, #fff);
             border-bottom: 1px solid var(--border-soft, #e2e8f0);
             position: sticky; top: 0; z-index: 20;
@@ -74,33 +74,33 @@ $categories   = $conn->query("SELECT name FROM checklist_categories ORDER BY nam
         .ed-unsaved { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #64748b); opacity: 0; transition: opacity 0.15s; }
         .ed-unsaved.visible { opacity: 1; }
 
-        .ed-body { flex: 1 1 auto; width: 100%; box-sizing: border-box; padding: 24px 32px 60px; }
-        .ed-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: 24px; align-items: start; }
+        .ed-body { flex: 1 1 auto; width: 100%; box-sizing: border-box; padding: var(--space-6, 24px) var(--space-8, 32px) 60px; }
+        .ed-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--space-6, 24px); align-items: start; }
         @media (max-width: 1000px) { .ed-grid { grid-template-columns: 1fr; } }
 
-        .ed-card { background: var(--surface, #fff); border: 1px solid var(--border-soft, #e2e8f0); border-radius: 8px; padding: 20px 22px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
-        .ed-card h2 { margin: 0 0 4px 0; font-size: var(--font-size-xl, 16px); font-weight: 700; color: var(--text, #0f172a); }
-        .ed-card .ed-sub { margin: 0 0 16px 0; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #64748b); }
+        .ed-card { background: var(--surface, #fff); border: 1px solid var(--border-soft, #e2e8f0); border-radius: var(--radius-lg, 8px); padding: var(--space-5, 20px) 22px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); }
+        .ed-card h2 { margin: 0 0 var(--space-1, 4px) 0; font-size: var(--font-size-xl, 16px); font-weight: 700; color: var(--text, #0f172a); }
+        .ed-card .ed-sub { margin: 0 0 var(--space-4, 16px) 0; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #64748b); }
 
         .ed-field { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
         .ed-field label { font-size: var(--font-size-sm, 12px); font-weight: 600; color: var(--text-muted, #64748b); }
         .ed-input, .ed-select, .ed-textarea {
             width: 100%; box-sizing: border-box;
-            padding: 8px 12px; font-size: var(--font-size-md, 13px);
-            border: 1px solid var(--border-soft, #cbd5e1); border-radius: 6px;
+            padding: var(--space-2, 8px) var(--space-3, 12px); font-size: var(--font-size-md, 13px);
+            border: 1px solid var(--border-soft, #cbd5e1); border-radius: var(--radius-md, 6px);
             background: var(--surface, #fff); color: var(--text, #1e293b);
             font-family: inherit;
         }
         .ed-textarea { min-height: 78px; resize: vertical; }
 
-        .btn-teal { background: #0d9488; color: #fff; border: none; padding: 8px 18px; border-radius: 6px; font-size: var(--font-size-md, 13px); font-weight: 600; cursor: pointer; }
+        .btn-teal { background: #0d9488; color: #fff; border: none; padding: var(--space-2, 8px) 18px; border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); font-weight: 600; cursor: pointer; }
         .btn-teal:hover { background: #0f766e; }
         /* Also used on an <a>, which inherits the global link underline and
          * colour unless both are reset here. */
         .btn-plain {
             background: var(--surface, #fff); color: var(--text, #334155);
             border: 1px solid var(--border-soft, #cbd5e1);
-            padding: 8px 16px; border-radius: 6px;
+            padding: var(--space-2, 8px) var(--space-4, 16px); border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-md, 13px); font-weight: 500; cursor: pointer;
             text-decoration: none; display: inline-flex; align-items: center;
         }
@@ -110,10 +110,10 @@ $categories   = $conn->query("SELECT name FROM checklist_categories ORDER BY nam
         .step-list { list-style: none; margin: 0; padding: 0; }
         .step-item {
             border: 1px solid var(--border-soft, #e2e8f0);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             background: var(--app-bg, #f8fafc);
-            padding: 10px 12px;
-            margin-bottom: 8px;
+            padding: 10px var(--space-3, 12px);
+            margin-bottom: var(--space-2, 8px);
             transition: box-shadow 0.15s, opacity 0.15s, border-color 0.15s;
         }
         .step-item:hover { box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
@@ -121,23 +121,23 @@ $categories   = $conn->query("SELECT name FROM checklist_categories ORDER BY nam
         .step-item.drag-over-top    { border-top: 2px solid #0d9488; margin-top: -1px; }
         .step-item.drag-over-bottom { border-bottom: 2px solid #0d9488; margin-bottom: 7px; }
 
-        .step-head { display: flex; align-items: center; gap: 8px; }
+        .step-head { display: flex; align-items: center; gap: var(--space-2, 8px); }
         .step-drag { cursor: grab; color: var(--text-faint, #bbb); padding: 2px; touch-action: none; display: inline-flex; }
         .step-drag:active { cursor: grabbing; }
         .step-num { font-size: var(--font-size-xs, 11px); font-weight: 700; color: var(--text-muted, #64748b); min-width: 18px; text-align: right; }
         .step-title { flex: 2; }
         .step-role  { flex: 1.1; }
-        .step-del { background: none; border: none; color: var(--danger-accent, #d13438); cursor: pointer; padding: 4px; border-radius: 4px; display: inline-flex; }
+        .step-del { background: none; border: none; color: var(--danger-accent, #d13438); cursor: pointer; padding: var(--space-1, 4px); border-radius: var(--radius-sm, 4px); display: inline-flex; }
         .step-del:hover { background: var(--danger-bg, #fdf3f3); }
 
-        .step-opts { display: flex; align-items: center; gap: 18px; margin-top: 8px; padding-left: 28px; flex-wrap: wrap; }
-        .step-opt { display: flex; align-items: center; gap: 8px; font-size: var(--font-size-sm, 12px); color: var(--text, #334155); }
+        .step-opts { display: flex; align-items: center; gap: 18px; margin-top: var(--space-2, 8px); padding-left: 28px; flex-wrap: wrap; }
+        .step-opt { display: flex; align-items: center; gap: var(--space-2, 8px); font-size: var(--font-size-sm, 12px); color: var(--text, #334155); }
         .step-ph-wrap { flex: 1 1 220px; min-width: 180px; }
         /* The step's own description (#190 / #271): a full-width line in the options row, so it takes the row's phone layout. */
         .step-desc-wrap { flex: 1 1 100%; }
         .step-desc { min-height: 38px; font-size: var(--font-size-sm, 12px); }
 
-        .ed-empty { text-align: center; padding: 26px; font-size: var(--font-size-md, 13px); color: var(--text-muted, #64748b); border: 1px dashed var(--border-soft, #cbd5e1); border-radius: 6px; }
+        .ed-empty { text-align: center; padding: 26px; font-size: var(--font-size-md, 13px); color: var(--text-muted, #64748b); border: 1px dashed var(--border-soft, #cbd5e1); border-radius: var(--radius-md, 6px); }
     </style>
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
 </head>
@@ -183,7 +183,7 @@ $categories   = $conn->query("SELECT name FROM checklist_categories ORDER BY nam
                     // choice is made, rather than let it look like it worked.
                     require_once '../../includes/services/checklists.php';
                     if (!ChecklistsService::tasksEnabled($conn)): ?>
-                    <div class="ed-hint" style="margin-top:4px;font-size:var(--font-size-sm, 12px);color:var(--text-muted, #666);"><?php echo htmlspecialchars(t('checklists.editor.tasks_off_hint')); ?></div>
+                    <div class="ed-hint" style="margin-top:var(--space-1, 4px);font-size:var(--font-size-sm, 12px);color:var(--text-muted, #666);"><?php echo htmlspecialchars(t('checklists.editor.tasks_off_hint')); ?></div>
                     <?php endif; ?>
                 </div>
                 <div class="ed-field">
@@ -206,7 +206,7 @@ $categories   = $conn->query("SELECT name FROM checklist_categories ORDER BY nam
             </div>
 
             <div class="ed-card">
-                <div style="display: flex; align-items: flex-start; gap: 12px;">
+                <div style="display: flex; align-items: flex-start; gap: var(--space-3, 12px);">
                     <div style="flex: 1;">
                         <h2><?php echo htmlspecialchars(t('checklists.editor.heading_steps')); ?></h2>
                         <p class="ed-sub"><?php echo htmlspecialchars(t('checklists.editor.heading_steps_sub')); ?></p>

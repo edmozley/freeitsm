@@ -53,27 +53,27 @@ $activeNav    = 'equipment';
 $translationNamespaces = ['common', 'self-service'];
 
 $pageStyles = <<<'CSS'
-.eq-wrap { width: 100%; box-sizing: border-box; padding: 24px 28px 48px; }
-.eq-wrap h1 { font-size: var(--font-size-4xl, 24px); font-weight: 600; margin: 0 0 4px; color: var(--text, #333); }
+.eq-wrap { width: 100%; box-sizing: border-box; padding: var(--space-6, 24px) 28px 48px; }
+.eq-wrap h1 { font-size: var(--font-size-4xl, 24px); font-weight: 600; margin: 0 0 var(--space-1, 4px); color: var(--text, #333); }
 .eq-sub { color: var(--text-muted, #666); font-size: var(--font-size-lg, 14px); margin: 0 0 22px; max-width: 640px; line-height: 1.55; }
 
-.eq-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.eq-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--space-4, 16px); }
 /* GH #437: licences and software added by hand */
-.eq-list-h { margin: 12px 0 4px; font-size: var(--font-size-sm, 12px); font-weight: 600; color: var(--text-muted, #666); text-transform: uppercase; letter-spacing: .03em; }
+.eq-list-h { margin: var(--space-3, 12px) 0 var(--space-1, 4px); font-size: var(--font-size-sm, 12px); font-weight: 600; color: var(--text-muted, #666); text-transform: uppercase; letter-spacing: .03em; }
 .eq-list { margin: 0; padding-left: 18px; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
 .eq-dim { color: var(--text-dim, #888); }
-.eq-sec { font-size: var(--font-size-2xl, 18px); font-weight: 600; margin: 28px 0 12px; color: var(--text, #333); }
+.eq-sec { font-size: var(--font-size-2xl, 18px); font-weight: 600; margin: 28px 0 var(--space-3, 12px); color: var(--text, #333); }
 
 .eq-card {
     background: var(--surface, #fff);
     border: 1px solid var(--border, #e5e7eb);
-    border-radius: 8px;
-    padding: 16px 18px;
+    border-radius: var(--radius-lg, 8px);
+    padding: var(--space-4, 16px) 18px;
 }
 .eq-card h2 { font-size: var(--font-size-xl, 16px); font-weight: 600; margin: 0 0 2px; color: var(--text, #333); word-break: break-word; }
-.eq-type { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin: 0 0 12px; }
+.eq-type { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin: 0 0 var(--space-3, 12px); }
 
-.eq-facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; font-size: var(--font-size-md, 13px); }
+.eq-facts { display: grid; grid-template-columns: auto 1fr; gap: var(--space-1, 4px) 14px; font-size: var(--font-size-md, 13px); }
 .eq-facts dt { color: var(--text-muted, #666); }
 .eq-facts dd { margin: 0; color: var(--text, #333); word-break: break-word; }
 /* A serial gets typed into a form or read down a phone, so it wants to be
@@ -82,7 +82,7 @@ $pageStyles = <<<'CSS'
 
 .eq-empty {
     background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb);
-    border-radius: 8px; padding: 28px; text-align: center;
+    border-radius: var(--radius-lg, 8px); padding: 28px; text-align: center;
     color: var(--text-muted, #666); font-size: var(--font-size-lg, 14px); line-height: 1.6;
 }
 CSS;

@@ -252,8 +252,8 @@ if ($wfCompanyPicker) {
                     </div>
                     <?php endif; ?>
                     <div class="wf-needs-config" id="wfReadOnly" style="display: none;"></div>
-                    <hr style="margin: 20px 0; border: none; border-top: 1px solid var(--border, #e0e0e0);">
-                    <h4 style="margin: 0 0 8px; font-size: var(--font-size-sm, 12px); text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-dim, #888);">Recent runs</h4>
+                    <hr style="margin: var(--space-5, 20px) 0; border: none; border-top: 1px solid var(--border, #e0e0e0);">
+                    <h4 style="margin: 0 0 var(--space-2, 8px); font-size: var(--font-size-sm, 12px); text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-dim, #888);">Recent runs</h4>
                     <div id="execList" style="font-size: var(--font-size-md, 13px); color: var(--text-muted, #666);">
                         <em>Save the workflow first, then test-fire it to see runs here.</em>
                     </div>
@@ -265,13 +265,13 @@ if ($wfCompanyPicker) {
                         <label for="wfTrigger"><?php echo htmlspecialchars(t('workflow.editor.trigger_label')); ?></label>
                         <input type="text" id="wfTriggerSearch" placeholder="Search triggers…" autocomplete="off"
                                oninput="WFTriggerFilter(this.value)"
-                               style="width:100%; box-sizing:border-box; margin-bottom:6px; padding:6px 8px; border:1px solid var(--border, #ccc); border-radius:6px;">
+                               style="width:100%; box-sizing:border-box; margin-bottom:6px; padding:6px var(--space-2, 8px); border:1px solid var(--border, #ccc); border-radius:var(--radius-md, 6px);">
                         <select id="wfTrigger" size="8" onchange="WFE.updateTriggerFromDetail()" style="width:100%;">
                             <?php foreach ($triggers as $k => $label): ?>
                             <option value="<?php echo htmlspecialchars($k); ?>"><?php echo htmlspecialchars($label); ?></option>
                             <?php endforeach; ?>
                         </select>
-                        <small style="display: block; color: var(--text-muted, #666); margin-top: 4px;"><?php echo htmlspecialchars(t('workflow.editor.trigger_hint')); ?></small>
+                        <small style="display: block; color: var(--text-muted, #666); margin-top: var(--space-1, 4px);"><?php echo htmlspecialchars(t('workflow.editor.trigger_hint')); ?></small>
                     </div>
                 </div>
 
@@ -312,7 +312,7 @@ if ($wfCompanyPicker) {
                             <option value="<?php echo htmlspecialchars($k); ?>"><?php echo htmlspecialchars($def['label']); ?></option>
                             <?php endforeach; ?>
                         </select>
-                        <small id="wfActDesc" style="display: block; color: var(--text-muted, #666); margin-top: 4px;"></small>
+                        <small id="wfActDesc" style="display: block; color: var(--text-muted, #666); margin-top: var(--space-1, 4px);"></small>
                     </div>
                     <!-- JS builds a per-arg form here based on
                          WF_ACTION_DEFS[type].args (text / textarea /
@@ -329,7 +329,7 @@ if ($wfCompanyPicker) {
                 <!-- GH #364: a branch, or one of its paths. JS fills the host. -->
                 <div class="wf-detail-body" id="wfBodyBranch" style="display: none;">
                     <div id="wfBranchHost"></div>
-                    <button class="wf-detail-delete" onclick="WFE.deleteSelected()" style="margin-top: 16px;">
+                    <button class="wf-detail-delete" onclick="WFE.deleteSelected()" style="margin-top: var(--space-4, 16px);">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
                         <?php echo htmlspecialchars(t('workflow.editor.remove')); ?>
                     </button>
@@ -379,15 +379,15 @@ if ($wfCompanyPicker) {
                 </div>
             </div>
             <div style="padding: 22px 26px; overflow-y: auto;">
-                <p style="margin: 0 0 16px; color: var(--text-muted, #555); line-height: 1.55;"><?php echo htmlspecialchars(t('workflow.ai.intro')); ?></p>
+                <p style="margin: 0 0 var(--space-4, 16px); color: var(--text-muted, #555); line-height: 1.55;"><?php echo htmlspecialchars(t('workflow.ai.intro')); ?></p>
 
                 <div class="form-group">
                     <label for="wfAiPrompt"><?php echo htmlspecialchars(t('workflow.ai.prompt_label')); ?></label>
-                    <textarea id="wfAiPrompt" rows="4" autocomplete="off" placeholder="<?php echo htmlspecialchars(t('workflow.ai.prompt_placeholder')); ?>" style="width:100%; padding:10px 12px; border:1px solid var(--border, #ddd); border-radius:5px; font-family: inherit; font-size: var(--font-size-lg, 14px); resize: vertical; box-sizing: border-box;"></textarea>
+                    <textarea id="wfAiPrompt" rows="4" autocomplete="off" placeholder="<?php echo htmlspecialchars(t('workflow.ai.prompt_placeholder')); ?>" style="width:100%; padding:10px var(--space-3, 12px); border:1px solid var(--border, #ddd); border-radius:5px; font-family: inherit; font-size: var(--font-size-lg, 14px); resize: vertical; box-sizing: border-box;"></textarea>
                     <small id="wfAiIterateHint" style="display: none; color: var(--text-muted, #6b7280); margin-top: 6px;"><?php echo htmlspecialchars(t('workflow.ai.iterate_hint')); ?></small>
                 </div>
 
-                <p style="font-size: var(--font-size-sm, 12px); color: var(--warning-text, #92400e); background: var(--wf-accent-soft, #fef3c7); padding: 8px 12px; border-radius: 4px; margin: 0 0 16px;">
+                <p style="font-size: var(--font-size-sm, 12px); color: var(--warning-text, #92400e); background: var(--wf-accent-soft, #fef3c7); padding: var(--space-2, 8px) var(--space-3, 12px); border-radius: var(--radius-sm, 4px); margin: 0 0 var(--space-4, 16px);">
                     <?php echo htmlspecialchars(t('workflow.ai.only_log_message')); ?>
                 </p>
 
@@ -397,7 +397,7 @@ if ($wfCompanyPicker) {
 
                     <div class="form-group">
                         <label><?php echo htmlspecialchars(t('workflow.ai.explanation_label')); ?></label>
-                        <div id="wfAiExplanation" style="padding: 12px 14px; background: var(--surface-2, #f8fafc); border-left: 3px solid var(--wf-accent, #f59e0b); border-radius: 4px; font-size: var(--font-size-md, 13px); line-height: 1.5; color: var(--text, #374151);"></div>
+                        <div id="wfAiExplanation" style="padding: var(--space-3, 12px) 14px; background: var(--surface-2, #f8fafc); border-left: 3px solid var(--wf-accent, #f59e0b); border-radius: var(--radius-sm, 4px); font-size: var(--font-size-md, 13px); line-height: 1.5; color: var(--text, #374151);"></div>
                     </div>
 
                     <div class="form-group">
@@ -407,7 +407,7 @@ if ($wfCompanyPicker) {
 
                     <div id="wfAiWarnings" style="display: none;" class="form-group">
                         <label><?php echo htmlspecialchars(t('workflow.ai.warnings_label')); ?></label>
-                        <ul id="wfAiWarningsList" style="font-size: var(--font-size-sm, 12px); color: var(--warning-text, #92400e); background: var(--warning-bg, #fef9c3); padding: 8px 12px 8px 28px; border-radius: 4px; margin: 0;"></ul>
+                        <ul id="wfAiWarningsList" style="font-size: var(--font-size-sm, 12px); color: var(--warning-text, #92400e); background: var(--warning-bg, #fef9c3); padding: var(--space-2, 8px) var(--space-3, 12px) var(--space-2, 8px) 28px; border-radius: var(--radius-sm, 4px); margin: 0;"></ul>
                     </div>
                 </div>
             </div>

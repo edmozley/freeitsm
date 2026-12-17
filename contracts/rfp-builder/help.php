@@ -47,7 +47,7 @@ $translationNamespaces = ['common', 'contracts'];
         /* This guide sits one level down inside Contracts, so it keeps a
            breadcrumb above the hero. Everything below the breadcrumb is the
            ordinary house style. */
-        .rfp-breadcrumb { font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); padding: 14px 32px 0; }
+        .rfp-breadcrumb { font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); padding: 14px var(--space-8, 32px) 0; }
         .rfp-breadcrumb a { color: var(--text-muted, #666); text-decoration: none; }
         .rfp-breadcrumb a:hover { color: var(--accent); }
         .rfp-breadcrumb span.sep { margin: 0 6px; color: var(--text-faint, #ccc); }
@@ -57,24 +57,24 @@ $translationNamespaces = ['common', 'contracts'];
         .rfp-workflow-strip {
             display: grid;
             grid-template-columns: repeat(6, minmax(0, 1fr));
-            gap: 8px;
+            gap: var(--space-2, 8px);
             margin-bottom: 14px;
         }
         .rfp-workflow-strip .step {
             background: var(--surface-2, #fafbfc);
             border: 1px solid var(--border-soft, #eef0f2);
-            border-radius: 6px;
-            padding: 10px 12px;
+            border-radius: var(--radius-md, 6px);
+            padding: 10px var(--space-3, 12px);
             text-align: center;
             font-size: var(--font-size-sm, 12px);
             color: var(--text-muted, #374151);
         }
-        .rfp-workflow-strip .step strong { display: block; color: var(--accent); font-size: var(--font-size-xl, 16px); margin-bottom: 4px; }
+        .rfp-workflow-strip .step strong { display: block; color: var(--accent); font-size: var(--font-size-xl, 16px); margin-bottom: var(--space-1, 4px); }
 
         .help-content table td.num { text-align: right; font-variant-numeric: tabular-nums; }
 
         @media (max-width: 900px) {
-            .rfp-breadcrumb { padding: 12px 16px 0; }
+            .rfp-breadcrumb { padding: var(--space-3, 12px) var(--space-4, 16px) 0; }
             .rfp-workflow-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
         }
     </style>

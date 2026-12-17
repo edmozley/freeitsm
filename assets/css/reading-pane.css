@@ -8,12 +8,12 @@
 
 @media (min-width: 769px) {
     /* Subject: still the largest thing on the pane, but one or two lines, not three. */
-    .reading-pane .email-header { padding: 14px 30px 12px; }
-    .reading-pane .email-subject-line { font-size: var(--font-size-3xl, 20px); line-height: 1.3; margin-bottom: 8px; }
+    .reading-pane .email-header { padding: 14px 30px var(--space-3, 12px); }
+    .reading-pane .email-subject-line { font-size: var(--font-size-3xl, 20px); line-height: 1.3; margin-bottom: var(--space-2, 8px); }
 
     /* Requester / Participants / Opened on one line, wrapping only when they must.
        The rows stay in the markup (the phone reads them) but flow as one line here. */
-    .reading-pane .email-meta { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: 4px 0; }
+    .reading-pane .email-meta { flex-direction: row; flex-wrap: wrap; align-items: baseline; gap: var(--space-1, 4px) 0; }
     /* Each row is one unit (label + value) that wraps as a whole - display: contents let a
        label end one line and its value start the next (Ed, 28 Nov 2026). */
     .reading-pane .email-meta-row { display: flex; align-items: baseline; }
@@ -69,7 +69,7 @@
         interpolate-size: allow-keywords;
         transition: height .22s ease, opacity .18s ease, border-bottom-width .22s ease, visibility 0s;
     }
-    .reading-pane.pane-compact .email-header { padding-top: 8px; padding-bottom: 8px; }
+    .reading-pane.pane-compact .email-header { padding-top: var(--space-2, 8px); padding-bottom: var(--space-2, 8px); }
     .reading-pane.pane-compact .email-subject-line { font-size: var(--font-size-xl, 16px); margin-bottom: 0; }
     .reading-pane.pane-compact .email-subject-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .reading-pane.pane-compact .email-meta,
@@ -87,13 +87,13 @@
    workspace keeps More on a phone as well (PR #211). */
 .pane-more-menu {
     position: absolute; top: calc(100% + 4px); right: 0; z-index: 50; min-width: 190px;
-    background: var(--surface, #fff); border: 1px solid var(--border, #e0e0e0); border-radius: 6px;
-    box-shadow: 0 6px 18px var(--shadow, rgba(0,0,0,0.18)); padding: 4px;
+    background: var(--surface, #fff); border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-md, 6px);
+    box-shadow: 0 6px 18px var(--shadow, rgba(0,0,0,0.18)); padding: var(--space-1, 4px);
 }
 .pane-more-menu[hidden] { display: none; }
 .pane-more-menu button {
-    display: flex; align-items: center; gap: 8px; width: 100%; padding: 8px 10px;
-    background: none; border: none; border-radius: 4px; color: var(--text, #333);
+    display: flex; align-items: center; gap: var(--space-2, 8px); width: 100%; padding: var(--space-2, 8px) 10px;
+    background: none; border: none; border-radius: var(--radius-sm, 4px); color: var(--text, #333);
     font: inherit; font-size: var(--font-size-md, 13px); text-align: left; cursor: pointer;
 }
 .pane-more-menu button:hover { background: var(--surface-hover, #f0f0f0); }
@@ -127,18 +127,18 @@
     #emailModal .modal-content { height: min(90vh, 900px); }
     #emailModal .modal-body { display: flex; flex-direction: column; }
     #emailModal .modal-body > .form-group:has(#emailBody) {
-        flex: 1; display: flex; flex-direction: column; min-height: 0; margin-bottom: 12px;
+        flex: 1; display: flex; flex-direction: column; min-height: 0; margin-bottom: var(--space-3, 12px);
     }
     #emailModal .modal-body > .form-group:has(#emailBody) .tox-tinymce {
         flex: 1 1 auto; min-height: 240px;
         height: auto !important;        /* beat TinyMCE's inline fixed height */
     }
     #emailModal .modal-body > .form-group:has(#attachmentDropzone) { margin-bottom: 0; }
-    #emailModal .attachment-dropzone { padding: 10px 16px; }
+    #emailModal .attachment-dropzone { padding: 10px var(--space-4, 16px); }
     /* One 12px rhythm between the fields (Ed: To -> Subject was 28px - each box's own 12px
        margin plus its row's 16px), and no phantom gap under the drop zone: the attachment
        list keeps a 10px top margin even when empty. Body padding (canonical) untouched. */
-    #emailModal .reply-addr-row { margin-bottom: 12px; }
+    #emailModal .reply-addr-row { margin-bottom: var(--space-3, 12px); }
     #emailModal .reply-addr-row > .reply-addr { margin-bottom: 0; }
     #emailModal .attachment-list:empty { margin-top: 0; }
 }
@@ -150,13 +150,13 @@
    fitTicketContextSubmenu(). Desktop only: the phone shows the menu as a sheet. */
 @media (min-width: 769px) {
     .ticket-context-menu.ctx-compact .ticket-context-menu-item { padding-top: 5px; padding-bottom: 5px; }
-    .ticket-context-menu.ctx-compact .ticket-context-menu-header { padding-top: 5px; padding-bottom: 4px; }
+    .ticket-context-menu.ctx-compact .ticket-context-menu-header { padding-top: 5px; padding-bottom: var(--space-1, 4px); }
     .ticket-context-menu.ctx-scroll { overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
     .ticket-context-menu.ctx-scroll::-webkit-scrollbar { display: none; }
 }
 /* Use a consumable (5.8.0): how many are on the shelf beside each item, an empty one
    greyed out, and an item the ticket's form asked for as a dashed pill to click. */
-.ticket-context-submenu-item .ctx-sub-note { margin-left: auto; padding-left: 12px; font-size: var(--font-size-xs, 11px); color: var(--text-muted, #888); white-space: nowrap; }
+.ticket-context-submenu-item .ctx-sub-note { margin-left: auto; padding-left: var(--space-3, 12px); font-size: var(--font-size-xs, 11px); color: var(--text-muted, #888); white-space: nowrap; }
 .ticket-context-submenu-item .ctx-sub-out { color: var(--danger-text, #b42318); }
 .ticket-context-submenu-item.ctx-disabled { opacity: .55; cursor: default; }
 .ticket-context-submenu-item.ctx-disabled:hover { background: none; }

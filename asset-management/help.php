@@ -211,7 +211,7 @@ $translationNamespaces = ['common', 'asset-management'];
                     </div>
                     <?php /* GH #311: locations moved up to System, so say where they are from
                              the page people arrive at, not only from the Settings tab. */ ?>
-                    <div class="help-note" id="locations" style="margin-top: 12px;">
+                    <div class="help-note" id="locations" style="margin-top: var(--space-3, 12px);">
                         <strong><?php echo htmlspecialchars(t('asset-management.help.locations_lead')); ?></strong>
                         <?php echo t('asset-management.help.locations_body'); ?>
                     </div>

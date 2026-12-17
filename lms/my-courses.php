@@ -46,18 +46,18 @@ $canManage = analystHasCapability($conn, (int)$_SESSION['analyst_id'], Cap::LMS_
         /* Full width. This page used to sit in a 940px column, which left a
            narrow strip of content in the middle of a wide screen and made a
            handful of courses look like an empty page. */
-        .myc-inner { margin: 0 auto; padding: 32px 28px 56px; }
-        .myc-head { display: flex; align-items: flex-start; gap: 16px; }
+        .myc-inner { margin: 0 auto; padding: var(--space-8, 32px) 28px 56px; }
+        .myc-head { display: flex; align-items: flex-start; gap: var(--space-4, 16px); }
         .myc-head-text { flex: 1; min-width: 0; }
-        .myc-inner h1 { margin: 0 0 4px; font-size: var(--font-size-4xl, 24px); color: var(--text, #1f2330); }
-        .myc-inner p.myc-lead { margin: 0 0 24px; color: var(--text-muted, #6b7280); font-size: var(--font-size-lg, 14px); }
+        .myc-inner h1 { margin: 0 0 var(--space-1, 4px); font-size: var(--font-size-4xl, 24px); color: var(--text, #1f2330); }
+        .myc-inner p.myc-lead { margin: 0 0 var(--space-6, 24px); color: var(--text-muted, #6b7280); font-size: var(--font-size-lg, 14px); }
 
         /* The layout switch. Same shape and the same two glyphs as the Knowledge
            module's, so somebody who has met one already knows this one. */
         .myc-layout-toggle { display: flex; gap: 2px; flex-shrink: 0; }
         .myc-layout-btn {
-            background: none; border: 1px solid transparent; border-radius: 4px;
-            padding: 4px 8px; font-size: var(--font-size-lg, 14px); line-height: 1;
+            background: none; border: 1px solid transparent; border-radius: var(--radius-sm, 4px);
+            padding: var(--space-1, 4px) var(--space-2, 8px); font-size: var(--font-size-lg, 14px); line-height: 1;
             color: var(--text-muted, #6b7280); cursor: pointer;
         }
         .myc-layout-btn:hover { background: var(--surface-hover, #f0f0f0); }
@@ -67,16 +67,16 @@ $canManage = analystHasCapability($conn, (int)$_SESSION['analyst_id'], Cap::LMS_
             color: var(--text, #1f2330);
         }
 
-        .myc-list { display: flex; flex-direction: column; gap: 12px; }
+        .myc-list { display: flex; flex-direction: column; gap: var(--space-3, 12px); }
         .myc-card {
             display: flex; align-items: center; gap: 18px;
-            padding: 18px 20px; background: var(--surface, #fff);
-            border: 1px solid var(--border, #e5e7eb); border-radius: 10px;
+            padding: 18px var(--space-5, 20px); background: var(--surface, #fff);
+            border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-xl, 10px);
         }
         .myc-card-main { flex: 1; min-width: 0; }
-        .myc-card-main h3 { margin: 0 0 4px; font-size: var(--font-size-xl, 16px); color: var(--text, #1f2330); }
+        .myc-card-main h3 { margin: 0 0 var(--space-1, 4px); font-size: var(--font-size-xl, 16px); color: var(--text, #1f2330); }
         .myc-card-main p { margin: 0; font-size: var(--font-size-md, 13px); color: var(--text-muted, #6b7280); line-height: 1.5; }
-        .myc-meta { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; }
+        .myc-meta { display: flex; align-items: center; gap: 10px; margin-top: var(--space-2, 8px); flex-wrap: wrap; }
         .myc-deadline { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #6b7280); }
         .myc-deadline.overdue { color: #dc2626; font-weight: 600; }
         .myc-actions { flex-shrink: 0; }
@@ -87,11 +87,11 @@ $canManage = analystHasCapability($conn, (int)$_SESSION['analyst_id'], Cap::LMS_
            A bare bar would read as a measured percentage of a course. */
         .myc-progress { margin-top: 10px; }
         .myc-progress-track {
-            height: 5px; border-radius: 999px;
+            height: 5px; border-radius: var(--radius-pill, 999px);
             background: var(--border, #e5e7eb); overflow: hidden;
         }
         .myc-progress-fill {
-            height: 100%; border-radius: 999px;
+            height: 100%; border-radius: var(--radius-pill, 999px);
             background: var(--lms-accent, #2563eb);
             transition: width .2s ease;
         }
@@ -114,7 +114,7 @@ $canManage = analystHasCapability($conn, (int)$_SESSION['analyst_id'], Cap::LMS_
         }
         .myc-layout-cards .myc-card {
             flex-direction: column; align-items: stretch; gap: 14px;
-            padding: 20px;
+            padding: var(--space-5, 20px);
         }
         .myc-layout-cards .myc-card-main {
             flex: 1;
@@ -137,7 +137,7 @@ $canManage = analystHasCapability($conn, (int)$_SESSION['analyst_id'], Cap::LMS_
            which would have aligned them too but at the cost of truncating a
            sentence mid-word. A little air under a short description is cheaper
            than an ellipsis. */
-        .myc-layout-cards .myc-meta { margin-top: auto; padding-top: 12px; }
+        .myc-layout-cards .myc-meta { margin-top: auto; padding-top: var(--space-3, 12px); }
         /* The bar follows the status row, so it inherits that alignment; this
            only restores the gap the auto margin above would otherwise collapse. */
         .myc-layout-cards .myc-progress { margin-top: 10px; }
@@ -146,7 +146,7 @@ $canManage = analystHasCapability($conn, (int)$_SESSION['analyst_id'], Cap::LMS_
            row of buttons lines up across the grid however tall the text is. */
         .myc-layout-cards .myc-actions { align-self: flex-start; }
 
-        .myc-empty { text-align: center; padding: 60px 20px; color: var(--text-muted, #6b7280); }
+        .myc-empty { text-align: center; padding: 60px var(--space-5, 20px); color: var(--text-muted, #6b7280); }
         .myc-empty h3 { margin: 0 0 6px; font-size: var(--font-size-xl, 16px); color: var(--text, #1f2330); }
         .myc-empty p { margin: 0; font-size: var(--font-size-lg, 14px); }
 
@@ -154,7 +154,7 @@ $canManage = analystHasCapability($conn, (int)$_SESSION['analyst_id'], Cap::LMS_
         .myc-score { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #6b7280); }
 
         @media (max-width: 640px) {
-            .myc-card { flex-direction: column; align-items: stretch; gap: 12px; }
+            .myc-card { flex-direction: column; align-items: stretch; gap: var(--space-3, 12px); }
             .myc-actions .btn { width: 100%; }
             /* One column on a phone whichever layout is chosen — a 420px
                minimum would otherwise overflow a 360px screen. */

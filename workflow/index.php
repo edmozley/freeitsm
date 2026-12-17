@@ -39,17 +39,17 @@ $translationNamespaces = ['common', 'workflow'];
     <style>
         /* Full width (Ed, 2026-11-20). margin:0 + width:100% as well as max-width:none - the body is a flex
            column, where inbox.css's auto side margins would shrink the list to fit its content. */
-        .container { height: calc(100vh - 48px); overflow-y: auto; max-width: none; width: 100%; margin: 0; box-sizing: border-box; padding: 24px 32px 40px; }
+        .container { height: calc(100vh - 48px); overflow-y: auto; max-width: none; width: 100%; margin: 0; box-sizing: border-box; padding: var(--space-6, 24px) var(--space-8, 32px) 40px; }
         /* Discussion #304: Run order */
         /* Read-only view of the order (one workflow, or not all of them yours); otherwise ReorderList draws it. */
         .wf-order-list { list-style: none; margin: 0; padding: 0; counter-reset: wforder; }
-        .wf-order-row { display: flex; align-items: center; gap: 10px; padding: 9px 12px; margin-bottom: 6px; border: 1px solid var(--border, #ddd); border-radius: 6px; background: var(--surface, #fff); counter-increment: wforder; }
+        .wf-order-row { display: flex; align-items: center; gap: 10px; padding: 9px var(--space-3, 12px); margin-bottom: 6px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); background: var(--surface, #fff); counter-increment: wforder; }
         .wf-order-row::before { content: counter(wforder) "."; min-width: 22px; color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); }
         .wf-order-name { flex: 1; min-width: 0; font-weight: 600; color: var(--text, #333); }
         #wfOrderList .rl-list { max-width: none; }
         #wfOrderList .rl-label .status-badge, #wfOrderList .rl-label .wf-stop-pill { margin-left: 6px; }
         .wf-order-note { margin-top: 10px; color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); }
-        .wf-stop-pill { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: var(--font-size-xs, 11px); font-weight: 600; background: var(--surface-2, #f1f3f5); color: var(--text-muted, #666); border: 1px solid var(--border, #ddd); white-space: nowrap; }
+        .wf-stop-pill { display: inline-block; padding: 1px var(--space-2, 8px); border-radius: var(--radius-xl, 10px); font-size: var(--font-size-xs, 11px); font-weight: 600; background: var(--surface-2, #f1f3f5); color: var(--text-muted, #666); border: 1px solid var(--border, #ddd); white-space: nowrap; }
     </style>
     <!-- Mobile layer LAST, after this page's own stylesheet AND its inline
          <style> block, or a rule at equal specificity loses on document order
@@ -69,7 +69,7 @@ $translationNamespaces = ['common', 'workflow'];
 
     <div class="container">
         <div class="tab-content active">
-            <p style="margin-bottom: 20px; color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('workflow.list.intro')); ?></p>
+            <p style="margin-bottom: var(--space-5, 20px); color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('workflow.list.intro')); ?></p>
 
             <table>
                 <thead>
@@ -112,7 +112,7 @@ $translationNamespaces = ['common', 'workflow'];
         <div class="modal-content" style="max-width: 900px; width: 92%;">
             <div class="modal-header"><?php echo htmlspecialchars(t('workflow.templates.title')); ?></div>
             <div class="modal-body">
-                <p style="margin: 0 0 16px; color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('workflow.templates.intro')); ?></p>
+                <p style="margin: 0 0 var(--space-4, 16px); color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('workflow.templates.intro')); ?></p>
 
                 <!-- Filters. The gallery is past the point where scanning it is
                      pleasant, so let people narrow by module or just type. -->
@@ -130,7 +130,7 @@ $translationNamespaces = ['common', 'workflow'];
                     <div class="wf-tpl-count" id="wfTplCount"></div>
                 </div>
 
-                <div id="wfTplList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px;">
+                <div id="wfTplList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--space-3, 12px);">
                     <div style="color: var(--text-faint, #999);"><?php echo htmlspecialchars(t('common.loading')); ?></div>
                 </div>
             </div>

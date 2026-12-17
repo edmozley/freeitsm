@@ -69,30 +69,30 @@ function companyEditorRender(): void
         /* TRAP: the scoped display rules below (.checkbox-field: flex ...) beat the [hidden]
            attribute, so a hidden routing tick still showed as an empty box. [hidden] wins here. */
         #coeOverlay [hidden] { display: none !important; }
-        #coeOverlay .form-field { margin-bottom: 16px; }
-        #coeOverlay .form-field > label { display: block; font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--text, #444); margin-bottom: 4px; }
+        #coeOverlay .form-field { margin-bottom: var(--space-4, 16px); }
+        #coeOverlay .form-field > label { display: block; font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--text, #444); margin-bottom: var(--space-1, 4px); }
         #coeOverlay .hint { font-size: var(--font-size-sm, 12px); color: var(--text-faint, #999); font-weight: 400; margin-bottom: 6px; }
         #coeOverlay input[type=text] { width: 100%; padding: 9px 11px; border: 1px solid var(--border, #ddd); border-radius: 5px; font-size: var(--font-size-md, 13px); font-family: inherit; box-sizing: border-box; background: var(--surface, #fff); color: var(--text, #333); }
         #coeOverlay input[type=text]:focus { outline: none; border-color: var(--sys-accent, var(--accent, #546e7a)); }
         /* GH #279: custom fields - the same look for every kind of control. */
         #coeCustomFields input, #coeCustomFields select, #coeCustomFields textarea { width: 100%; max-width: 420px; padding: 9px 11px; border: 1px solid var(--border, #ddd); border-radius: 5px; font-size: var(--font-size-md, 13px); font-family: inherit; box-sizing: border-box; background: var(--surface, #fff); color: var(--text, #333); }
-        #coeCustomFields .tf-hint { display: block; font-size: var(--font-size-sm, 12px); color: var(--text-faint, #999); margin-top: 4px; }
+        #coeCustomFields .tf-hint { display: block; font-size: var(--font-size-sm, 12px); color: var(--text-faint, #999); margin-top: var(--space-1, 4px); }
         #coeOverlay .checkbox-field { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; }
         #coeOverlay .checkbox-field input { margin-top: 3px; }
         #coeOverlay .cb-label { font-size: var(--font-size-md, 13px); color: var(--text, #444); }
         #coeOverlay .cb-label strong { display: block; }
         #coeOverlay .cb-label span { color: var(--text-faint, #999); font-size: var(--font-size-sm, 12px); }
         /* #419: "Already in FreeITSM?" - amber, like the routing warning: look before you add. */
-        #coeOverlay .coe-dup { border: 1px solid #ffe0a3; background: #fff8e1; border-radius: 6px; padding: 10px 12px; margin-bottom: 16px; }
+        #coeOverlay .coe-dup { border: 1px solid #ffe0a3; background: #fff8e1; border-radius: var(--radius-md, 6px); padding: 10px var(--space-3, 12px); margin-bottom: var(--space-4, 16px); }
         #coeOverlay .coe-dup[hidden] { display: none; }
         #coeOverlay .coe-dup-h { font-size: var(--font-size-sm, 12px); font-weight: 600; color: #8a5a00; margin-bottom: 6px; }
         #coeOverlay .coe-dup-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 0; border-top: 1px solid #ffe8b8; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
         #coeOverlay .coe-dup-row:first-of-type { border-top: none; }
         #coeOverlay .coe-dup-row small { display: block; color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); }
-        #coeOverlay .coe-dup-row .btn { padding: 5px 12px; flex: 0 0 auto; }
+        #coeOverlay .coe-dup-row .btn { padding: 5px var(--space-3, 12px); flex: 0 0 auto; }
         /* "How email reaches this company" - derived routing summary panel */
-        #coeOverlay .routing-panel { background: #f7f9fa; border: 1px solid var(--border, #e3e8ea); border-radius: 6px; padding: 12px 14px; }
-        #coeOverlay .routing-path { display: flex; align-items: flex-start; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--border-soft, #eceff1); }
+        #coeOverlay .routing-panel { background: #f7f9fa; border: 1px solid var(--border, #e3e8ea); border-radius: var(--radius-md, 6px); padding: var(--space-3, 12px) 14px; }
+        #coeOverlay .routing-path { display: flex; align-items: flex-start; gap: 10px; padding: var(--space-2, 8px) 0; border-bottom: 1px solid var(--border-soft, #eceff1); }
         #coeOverlay .routing-path:last-child { border-bottom: none; }
         #coeOverlay .rp-icon { flex: 0 0 auto; font-size: var(--font-size-xl, 16px); line-height: 1.3; }
         #coeOverlay .rp-body { flex: 1; min-width: 0; }
@@ -101,17 +101,17 @@ function companyEditorRender(): void
         #coeOverlay .rp-desc { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin-top: 2px; }
         #coeOverlay .rp-desc strong { color: var(--text, #444); font-weight: 600; }
         #coeOverlay .routing-note { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #777); margin-top: 10px; font-style: italic; }
-        #coeOverlay .routing-warn { display: flex; gap: 8px; font-size: var(--font-size-sm, 12px); color: #8a5a00; background: #fff8e1; border: 1px solid #ffe0a3; border-radius: 5px; padding: 8px 10px; margin-top: 8px; }
+        #coeOverlay .routing-warn { display: flex; gap: var(--space-2, 8px); font-size: var(--font-size-sm, 12px); color: #8a5a00; background: #fff8e1; border: 1px solid #ffe0a3; border-radius: 5px; padding: var(--space-2, 8px) 10px; margin-top: var(--space-2, 8px); }
         #coeOverlay .routing-empty { font-size: var(--font-size-sm, 12px); color: var(--text-faint, #aaa); font-style: italic; }
         #coeOverlay .domain-row { display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; border: 1px solid var(--border, #eee); border-radius: 5px; margin-bottom: 6px; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
         #coeOverlay .list-none { color: var(--text-faint, #aaa); font-size: var(--font-size-sm, 12px); font-style: italic; padding: 6px 0; }
-        #coeOverlay .table-action-btn { background: none; border: none; cursor: pointer; color: #607d8b; padding: 4px 8px; font-size: var(--font-size-md, 13px); border-radius: 4px; }
+        #coeOverlay .table-action-btn { background: none; border: none; cursor: pointer; color: #607d8b; padding: var(--space-1, 4px) var(--space-2, 8px); font-size: var(--font-size-md, 13px); border-radius: var(--radius-sm, 4px); }
         #coeOverlay .table-action-btn:hover { background: var(--sys-accent-soft, #eceff1); }
         /* Supports other companies (GH #228) */
         #coeOverlay table.support-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-md, 13px); }
-        #coeOverlay table.support-table th { text-align: left; font-size: var(--font-size-sm, 12px); font-weight: 600; color: var(--text-dim, #888); padding: 6px 8px; border-bottom: 1px solid var(--border-soft, #eee); }
+        #coeOverlay table.support-table th { text-align: left; font-size: var(--font-size-sm, 12px); font-weight: 600; color: var(--text-dim, #888); padding: 6px var(--space-2, 8px); border-bottom: 1px solid var(--border-soft, #eee); }
         #coeOverlay table.support-table th.tick, #coeOverlay table.support-table td.tick { text-align: center; width: 90px; }
-        #coeOverlay table.support-table td { padding: 6px 8px; border-bottom: 1px solid var(--border-soft, #f2f2f2); color: var(--text, #444); }
+        #coeOverlay table.support-table td { padding: 6px var(--space-2, 8px); border-bottom: 1px solid var(--border-soft, #f2f2f2); color: var(--text, #444); }
         #coeOverlay table.support-table tr:last-child td { border-bottom: none; }
         #coeOverlay .support-inactive { color: var(--text-faint, #999); font-size: var(--font-size-xs, 11px); margin-left: 6px; }
         #coeOverlay table.support-table th abbr { text-decoration: underline dotted; cursor: help; }
@@ -170,8 +170,8 @@ function companyEditorRender(): void
                 <div class="form-field" id="coeLogoSection" hidden>
                     <label><?php echo $tc('logo_label'); ?></label>
                     <div class="hint"><?php echo $tc('logo_hint'); ?></div>
-                    <div style="display:flex;align-items:center;gap:12px;margin-top:6px;">
-                        <div id="coeLogoPreview" style="width:120px;height:48px;border:1px dashed var(--border);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:var(--font-size-sm, 12px);color:var(--text-dim);overflow:hidden;"></div>
+                    <div style="display:flex;align-items:center;gap:var(--space-3, 12px);margin-top:6px;">
+                        <div id="coeLogoPreview" style="width:120px;height:48px;border:1px dashed var(--border);border-radius:var(--radius-md, 6px);display:flex;align-items:center;justify-content:center;font-size:var(--font-size-sm, 12px);color:var(--text-dim);overflow:hidden;"></div>
                         <input type="file" id="coeLogoFile" accept=".png,.jpg,.jpeg,.gif,.webp,image/png,image/jpeg,image/gif,image/webp" hidden>
                         <button type="button" class="btn btn-secondary" id="coeLogoPick"><?php echo $tc('logo_choose'); ?></button>
                         <button type="button" class="btn btn-secondary" id="coeLogoRemove" hidden><?php echo $tc('logo_remove'); ?></button>
@@ -189,7 +189,7 @@ function companyEditorRender(): void
                     <label><?php echo $tc('domains_label'); ?></label>
                     <div class="hint"><?php echo $tc('domains_hint'); ?></div>
                     <div id="coeDomainsList"></div>
-                    <div style="display: flex; gap: 8px; margin-top: 8px;">
+                    <div style="display: flex; gap: var(--space-2, 8px); margin-top: var(--space-2, 8px);">
                         <input type="text" id="coeDomainInput" placeholder="<?php echo $tc('domain_placeholder'); ?>" style="flex: 1;">
                         <button type="button" class="btn btn-secondary" id="coeAddDomain"><?php echo $tc('domain_add'); ?></button>
                     </div>
@@ -198,7 +198,7 @@ function companyEditorRender(): void
                     <label><?php echo $tc('senders_label'); ?></label>
                     <div class="hint"><?php echo $tc('senders_hint'); ?></div>
                     <div id="coeSendersList"></div>
-                    <div style="display: flex; gap: 8px; margin-top: 8px;">
+                    <div style="display: flex; gap: var(--space-2, 8px); margin-top: var(--space-2, 8px);">
                         <input type="text" id="coeSenderInput" placeholder="<?php echo $tc('sender_placeholder'); ?>" style="flex: 1;">
                         <button type="button" class="btn btn-secondary" id="coeAddSender"><?php echo $tc('sender_add'); ?></button>
                     </div>

@@ -50,8 +50,8 @@ $translationNamespaces = ['common', 'contracts'];
             color: var(--text-muted, #666);
             cursor: pointer;
             padding: 6px;
-            margin-right: 4px;
-            border-radius: 4px;
+            margin-right: var(--space-1, 4px);
+            border-radius: var(--radius-sm, 4px);
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -70,11 +70,11 @@ $translationNamespaces = ['common', 'contracts'];
            colours defined in inbox.css. Modal form styling is all there too. */
         body { --accent: var(--con-accent, #f59e0b); }
 
-        .modal-content { padding: 20px; max-width: 500px; }
-        .modal-header { font-size: var(--font-size-3xl, 20px); font-weight: 600; margin-bottom: 20px; color: var(--text, #333); padding: 0; border-bottom: none; }
-        .modal-actions { margin-top: 20px; }
+        .modal-content { padding: var(--space-5, 20px); max-width: 500px; }
+        .modal-header { font-size: var(--font-size-3xl, 20px); font-weight: 600; margin-bottom: var(--space-5, 20px); color: var(--text, #333); padding: 0; border-bottom: none; }
+        .modal-actions { margin-top: var(--space-5, 20px); }
 
-        .btn { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: var(--font-size-lg, 14px); font-weight: 500; transition: background-color 0.15s; }
+        .btn { padding: 10px var(--space-5, 20px); border: none; border-radius: var(--radius-sm, 4px); cursor: pointer; font-size: var(--font-size-lg, 14px); font-weight: 500; transition: background-color 0.15s; }
         .btn-primary { background-color: var(--con-accent, #f59e0b); color: white; }
         .btn-primary:hover { background-color: var(--con-accent-hover, #d97706); }
 
@@ -108,7 +108,7 @@ $translationNamespaces = ['common', 'contracts'];
                     </tr>
                 </thead>
                 <tbody id="supplier-types-list">
-                    <tr><td colspan="5" style="text-align: center; padding: 20px; color: var(--text-dim, #999);"><?php echo htmlspecialchars(t('common.loading')); ?></td></tr>
+                    <tr><td colspan="5" style="text-align: center; padding: var(--space-5, 20px); color: var(--text-dim, #999);"><?php echo htmlspecialchars(t('common.loading')); ?></td></tr>
                 </tbody>
             </table>
         </div>
@@ -133,7 +133,7 @@ $translationNamespaces = ['common', 'contracts'];
                     </tr>
                 </thead>
                 <tbody id="supplier-statuses-list">
-                    <tr><td colspan="5" style="text-align: center; padding: 20px; color: var(--text-dim, #999);"><?php echo htmlspecialchars(t('common.loading')); ?></td></tr>
+                    <tr><td colspan="5" style="text-align: center; padding: var(--space-5, 20px); color: var(--text-dim, #999);"><?php echo htmlspecialchars(t('common.loading')); ?></td></tr>
                 </tbody>
             </table>
         </div>
@@ -158,7 +158,7 @@ $translationNamespaces = ['common', 'contracts'];
                     </tr>
                 </thead>
                 <tbody id="contract-statuses-list">
-                    <tr><td colspan="5" style="text-align: center; padding: 20px; color: var(--text-dim, #999);"><?php echo htmlspecialchars(t('common.loading')); ?></td></tr>
+                    <tr><td colspan="5" style="text-align: center; padding: var(--space-5, 20px); color: var(--text-dim, #999);"><?php echo htmlspecialchars(t('common.loading')); ?></td></tr>
                 </tbody>
             </table>
         </div>
@@ -183,7 +183,7 @@ $translationNamespaces = ['common', 'contracts'];
                     </tr>
                 </thead>
                 <tbody id="payment-schedules-list">
-                    <tr><td colspan="5" style="text-align: center; padding: 20px; color: var(--text-dim, #999);"><?php echo htmlspecialchars(t('common.loading')); ?></td></tr>
+                    <tr><td colspan="5" style="text-align: center; padding: var(--space-5, 20px); color: var(--text-dim, #999);"><?php echo htmlspecialchars(t('common.loading')); ?></td></tr>
                 </tbody>
             </table>
         </div>
@@ -207,7 +207,7 @@ $translationNamespaces = ['common', 'contracts'];
                     </tr>
                 </thead>
                 <tbody id="contract-term-tabs-list">
-                    <tr><td colspan="5" style="text-align: center; padding: 20px; color: var(--text-dim, #999);"><?php echo htmlspecialchars(t('common.loading')); ?></td></tr>
+                    <tr><td colspan="5" style="text-align: center; padding: var(--space-5, 20px); color: var(--text-dim, #999);"><?php echo htmlspecialchars(t('common.loading')); ?></td></tr>
                 </tbody>
             </table>
         </div>
@@ -221,7 +221,7 @@ $translationNamespaces = ['common', 'contracts'];
                 <h2><?php echo htmlspecialchars(t('contracts.settings.tab_rfp_departments')); ?></h2>
                 <button class="add-btn" onclick="openAddRfpDept()"><?php echo htmlspecialchars(t('common.add')); ?></button>
             </div>
-            <p style="color:var(--text-dim, #888); font-size:var(--font-size-md, 13px); margin: 0 0 16px 0;">
+            <p style="color:var(--text-dim, #888); font-size:var(--font-size-md, 13px); margin: 0 0 var(--space-4, 16px) 0;">
                 <?php echo htmlspecialchars(t('contracts.settings.rfp_dept_intro')); ?>
             </p>
             <table>
@@ -235,7 +235,7 @@ $translationNamespaces = ['common', 'contracts'];
                     </tr>
                 </thead>
                 <tbody id="rfp-departments-list">
-                    <tr><td colspan="5" style="text-align: center; padding: 20px; color: var(--text-dim, #999);"><?php echo htmlspecialchars(t('common.loading')); ?></td></tr>
+                    <tr><td colspan="5" style="text-align: center; padding: var(--space-5, 20px); color: var(--text-dim, #999);"><?php echo htmlspecialchars(t('common.loading')); ?></td></tr>
                 </tbody>
             </table>
         </div>
@@ -248,7 +248,7 @@ $translationNamespaces = ['common', 'contracts'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('contracts.settings.tab_rfp_ai')); ?></h2>
             </div>
-            <p style="color:var(--text-dim, #888); font-size:var(--font-size-md, 13px); margin: 0 0 20px 0; max-width: 720px;">
+            <p style="color:var(--text-dim, #888); font-size:var(--font-size-md, 13px); margin: 0 0 var(--space-5, 20px) 0; max-width: 720px;">
                 <?php echo t('contracts.settings.ai_intro'); ?>
             </p>
 
@@ -266,7 +266,7 @@ $translationNamespaces = ['common', 'contracts'];
                         <label for="aiModel"><?php echo htmlspecialchars(t('contracts.settings.ai_model')); ?></label>
                         <input type="text" id="aiModel" list="aiModelOptions" placeholder="<?php echo htmlspecialchars(t('contracts.settings.ai_model_ph')); ?>">
                         <datalist id="aiModelOptions"></datalist>
-                        <div style="font-size:var(--font-size-sm, 12px); color:var(--text-dim, #888); margin-top:4px;" id="aiModelHelp">
+                        <div style="font-size:var(--font-size-sm, 12px); color:var(--text-dim, #888); margin-top:var(--space-1, 4px);" id="aiModelHelp">
                             <?php echo htmlspecialchars(t('contracts.settings.ai_model_help')); ?>
                         </div>
                     </div>
@@ -274,7 +274,7 @@ $translationNamespaces = ['common', 'contracts'];
                     <div class="form-group">
                         <label for="aiApiKey"><?php echo htmlspecialchars(t('contracts.settings.ai_api_key')); ?></label>
                         <input type="text" id="aiApiKey" autocomplete="off" placeholder="<?php echo htmlspecialchars(t('contracts.settings.ai_api_key_ph_none')); ?>">
-                        <div style="font-size:var(--font-size-sm, 12px); color:var(--text-dim, #888); margin-top:4px;">
+                        <div style="font-size:var(--font-size-sm, 12px); color:var(--text-dim, #888); margin-top:var(--space-1, 4px);">
                             <?php echo t('contracts.settings.ai_api_key_help'); ?>
                             <?php echo htmlspecialchars(t('contracts.settings.ai_anthropic_keys')); ?> <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener" style="color:var(--con-accent, #f59e0b);">console.anthropic.com</a>.
                             <?php echo htmlspecialchars(t('contracts.settings.ai_openai_keys')); ?> <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener" style="color:var(--con-accent, #f59e0b);">platform.openai.com</a>.
@@ -285,15 +285,15 @@ $translationNamespaces = ['common', 'contracts'];
                     <div class="form-group">
                         <label for="aiDefaultStyleGuide"><?php echo htmlspecialchars(t('contracts.settings.ai_style_guide')); ?></label>
                         <textarea id="aiDefaultStyleGuide" rows="6" placeholder="<?php echo htmlspecialchars(t('contracts.settings.ai_style_guide_ph')); ?>"></textarea>
-                        <div style="font-size:var(--font-size-sm, 12px); color:var(--text-dim, #888); margin-top:4px;">
+                        <div style="font-size:var(--font-size-sm, 12px); color:var(--text-dim, #888); margin-top:var(--space-1, 4px);">
                             <?php echo htmlspecialchars(t('contracts.settings.ai_style_guide_help')); ?>
                         </div>
                     </div>
 
-                    <div style="display:flex; gap:8px; align-items:center; margin-top: 20px;">
+                    <div style="display:flex; gap:var(--space-2, 8px); align-items:center; margin-top: var(--space-5, 20px);">
                         <button type="submit" class="btn btn-primary"><?php echo htmlspecialchars(t('common.save')); ?></button>
                         <button type="button" class="btn" id="aiTestBtn" onclick="testAiConnection()" style="background:var(--surface, #fff); border:1px solid var(--border, #ddd); color:var(--text, #333);"><?php echo htmlspecialchars(t('contracts.settings.ai_test')); ?></button>
-                        <span id="aiTestStatus" style="font-size:var(--font-size-md, 13px); margin-left:8px;"></span>
+                        <span id="aiTestStatus" style="font-size:var(--font-size-md, 13px); margin-left:var(--space-2, 8px);"></span>
                     </div>
                 </form>
             </div>
@@ -307,22 +307,22 @@ $translationNamespaces = ['common', 'contracts'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('contracts.settings.tab_left_panel')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 20px;"><?php echo htmlspecialchars(t('contracts.settings.left_panel_intro')); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-5, 20px);"><?php echo htmlspecialchars(t('contracts.settings.left_panel_intro')); ?></p>
 
             <form id="leftPanelForm" autocomplete="off" onsubmit="event.preventDefault();">
                 <div class="form-group">
                     <label style="display: block; margin-bottom: 10px; font-weight: 500; color: var(--text, #333);"><?php echo htmlspecialchars(t('contracts.settings.left_panel_visibility')); ?></label>
-                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: 6px; margin-bottom: 8px; cursor: pointer;">
+                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); margin-bottom: var(--space-2, 8px); cursor: pointer;">
                         <input type="radio" name="contractsSidebarMode" value="always" onchange="saveSidebarMode(this.value)">
                         <strong><?php echo htmlspecialchars(t('contracts.settings.left_panel_always')); ?></strong>
-                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #777); margin-top: 4px; margin-left: 22px;">
+                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #777); margin-top: var(--space-1, 4px); margin-left: 22px;">
                             <?php echo htmlspecialchars(t('contracts.settings.left_panel_always_desc')); ?>
                         </span>
                     </label>
-                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: 6px; cursor: pointer;">
+                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); cursor: pointer;">
                         <input type="radio" name="contractsSidebarMode" value="hover" onchange="saveSidebarMode(this.value)">
                         <strong><?php echo htmlspecialchars(t('contracts.settings.left_panel_hover')); ?></strong>
-                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #777); margin-top: 4px; margin-left: 22px;">
+                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #777); margin-top: var(--space-1, 4px); margin-left: 22px;">
                             <?php echo htmlspecialchars(t('contracts.settings.left_panel_hover_desc')); ?>
                         </span>
                     </label>
@@ -478,26 +478,26 @@ $translationNamespaces = ['common', 'contracts'];
                     renderRfpDepartments(rfpDepartments);
                 } else {
                     document.getElementById('rfp-departments-list').innerHTML =
-                        '<tr><td colspan="5" style="text-align:center;padding:20px;color:#d13438;">' + escapeHtml(window.t('contracts.settings.error_prefix')) + ' ' + escapeHtml(data.error) + '</td></tr>';
+                        '<tr><td colspan="5" style="text-align:center;padding:var(--space-5, 20px);color:#d13438;">' + escapeHtml(window.t('contracts.settings.error_prefix')) + ' ' + escapeHtml(data.error) + '</td></tr>';
                 }
             } catch (error) {
                 document.getElementById('rfp-departments-list').innerHTML =
-                    '<tr><td colspan="5" style="text-align:center;padding:20px;color:#d13438;">' + escapeHtml(window.t('contracts.settings.rfp_dept_load_failed')) + '</td></tr>';
+                    '<tr><td colspan="5" style="text-align:center;padding:var(--space-5, 20px);color:#d13438;">' + escapeHtml(window.t('contracts.settings.rfp_dept_load_failed')) + '</td></tr>';
             }
         }
 
         function renderRfpDepartments(items) {
             const tbody = document.getElementById('rfp-departments-list');
             if (items.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-dim, #999);">' + escapeHtml(window.t('contracts.settings.rfp_dept_empty')) + '</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:var(--space-5, 20px);color:var(--text-dim, #999);">' + escapeHtml(window.t('contracts.settings.rfp_dept_empty')) + '</td></tr>';
                 return;
             }
             tbody.innerHTML = items.map(item => `
                 <tr>
                     <td><strong>${escapeHtml(item.name)}</strong></td>
                     <td>
-                        <span style="display:inline-flex; align-items:center; gap:8px;">
-                            <span style="width:18px; height:18px; border-radius:4px; border:1px solid var(--border, #ddd); background:${escapeHtml(item.colour)};"></span>
+                        <span style="display:inline-flex; align-items:center; gap:var(--space-2, 8px);">
+                            <span style="width:18px; height:18px; border-radius:var(--radius-sm, 4px); border:1px solid var(--border, #ddd); background:${escapeHtml(item.colour)};"></span>
                             <span style="font-family:monospace; font-size:var(--font-size-sm, 12px); color:var(--text-muted, #666);">${escapeHtml(item.colour)}</span>
                         </span>
                     </td>
@@ -798,12 +798,12 @@ $translationNamespaces = ['common', 'contracts'];
                     renderItems(type, data[ep.key]);
                 } else {
                     document.getElementById(ep.listId).innerHTML =
-                        '<tr><td colspan="5" style="text-align:center;padding:20px;color:#d13438;">' + escapeHtml(window.t('contracts.settings.error_prefix')) + ' ' + escapeHtml(data.error) + '</td></tr>';
+                        '<tr><td colspan="5" style="text-align:center;padding:var(--space-5, 20px);color:#d13438;">' + escapeHtml(window.t('contracts.settings.error_prefix')) + ' ' + escapeHtml(data.error) + '</td></tr>';
                 }
             } catch (error) {
                 console.error('Error loading ' + type + ':', error);
                 document.getElementById(ep.listId).innerHTML =
-                    '<tr><td colspan="5" style="text-align:center;padding:20px;color:#d13438;">' + escapeHtml(window.t('contracts.settings.load_failed')) + '</td></tr>';
+                    '<tr><td colspan="5" style="text-align:center;padding:var(--space-5, 20px);color:#d13438;">' + escapeHtml(window.t('contracts.settings.load_failed')) + '</td></tr>';
             }
         }
 
@@ -812,7 +812,7 @@ $translationNamespaces = ['common', 'contracts'];
             const tbody = document.getElementById(ep.listId);
 
             if (items.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-dim, #999);">' + escapeHtml(window.t('contracts.settings.items_empty')) + '</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:var(--space-5, 20px);color:var(--text-dim, #999);">' + escapeHtml(window.t('contracts.settings.items_empty')) + '</td></tr>';
                 return;
             }
 

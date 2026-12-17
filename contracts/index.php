@@ -44,7 +44,7 @@ $translationNamespaces = ['common', 'contracts'];
             width: 260px;
             background: var(--surface, white);
             border-right: 1px solid var(--border, #ddd);
-            padding: 20px;
+            padding: var(--space-5, 20px);
             overflow-y: auto;
             flex-shrink: 0;
         }
@@ -55,18 +55,18 @@ $translationNamespaces = ['common', 'contracts'];
             padding: 30px;
         }
 
-        .sidebar-section { margin-bottom: 24px; }
+        .sidebar-section { margin-bottom: var(--space-6, 24px); }
         .sidebar-section h3 {
             font-size: var(--font-size-lg, 14px); font-weight: 600; color: var(--text, #333);
-            margin: 0 0 12px 0;
+            margin: 0 0 var(--space-3, 12px) 0;
         }
 
         .sidebar-search-btn {
             width: 100%;
-            padding: 10px 16px;
+            padding: 10px var(--space-4, 16px);
             background: var(--surface, white);
             border: 1px solid var(--border, #ddd);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-lg, 14px);
             color: var(--text-dim, #888);
             cursor: pointer;
@@ -74,7 +74,7 @@ $translationNamespaces = ['common', 'contracts'];
             transition: all 0.2s;
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-2, 8px);
         }
         .sidebar-search-btn:hover { border-color: var(--con-accent, #f59e0b); color: var(--text, #333); }
         .sidebar-search-btn svg { width: 16px; height: 16px; flex-shrink: 0; }
@@ -83,12 +83,12 @@ $translationNamespaces = ['common', 'contracts'];
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 10px 12px;
-            border-radius: 6px;
+            padding: 10px var(--space-3, 12px);
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-lg, 14px);
             color: var(--text, #333);
             cursor: default;
-            margin-bottom: 4px;
+            margin-bottom: var(--space-1, 4px);
         }
         .sidebar-stat .stat-value {
             font-weight: 700;
@@ -96,10 +96,10 @@ $translationNamespaces = ['common', 'contracts'];
         }
         .sidebar-stat.warning .stat-value { color: var(--con-accent, #f59e0b); }
 
-        .sidebar-links { display: flex; flex-direction: column; gap: 4px; }
+        .sidebar-links { display: flex; flex-direction: column; gap: var(--space-1, 4px); }
         .sidebar-link {
             display: flex; align-items: center; gap: 10px;
-            padding: 10px 12px; border-radius: 6px;
+            padding: 10px var(--space-3, 12px); border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-lg, 14px); color: var(--text, #333);
             text-decoration: none; transition: all 0.15s;
         }
@@ -109,11 +109,11 @@ $translationNamespaces = ['common', 'contracts'];
         .sidebar-add-btn {
             display: block;
             width: 100%;
-            padding: 10px 16px;
+            padding: 10px var(--space-4, 16px);
             background: var(--con-accent, #f59e0b);
             color: white;
             border: none;
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-lg, 14px);
             font-weight: 500;
             cursor: pointer;
@@ -126,37 +126,37 @@ $translationNamespaces = ['common', 'contracts'];
 
         /* Main content */
         .section-card {
-            background: var(--surface, #fff); border-radius: 10px;
+            background: var(--surface, #fff); border-radius: var(--radius-xl, 10px);
             box-shadow: 0 2px 8px rgba(0,0,0,0.06); overflow: hidden;
         }
         .section-card .section-header {
             display: flex; justify-content: space-between; align-items: center;
-            padding: 18px 24px; border-bottom: 1px solid var(--border-soft, #eee);
+            padding: 18px var(--space-6, 24px); border-bottom: 1px solid var(--border-soft, #eee);
         }
         .section-card .section-header h2 { margin: 0; font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #333); }
 
         .section-card table { width: 100%; border-collapse: collapse; }
         .section-card table th {
-            text-align: left; padding: 12px 24px; font-size: var(--font-size-sm, 12px); font-weight: 600;
+            text-align: left; padding: var(--space-3, 12px) var(--space-6, 24px); font-size: var(--font-size-sm, 12px); font-weight: 600;
             color: var(--text-dim, #888); text-transform: uppercase; letter-spacing: 0.5px;
             border-bottom: 1px solid var(--border-soft, #eee); background: var(--surface-2, #fafafa);
         }
         .section-card table td {
-            padding: 14px 24px; font-size: var(--font-size-lg, 14px); color: var(--text, #333); border-bottom: 1px solid var(--border-soft, #f0f0f0);
+            padding: 14px var(--space-6, 24px); font-size: var(--font-size-lg, 14px); color: var(--text, #333); border-bottom: 1px solid var(--border-soft, #f0f0f0);
         }
         .section-card table tr:last-child td { border-bottom: none; }
         .section-card table tr:hover { background: var(--surface-hover, #fafafa); }
 
         /* Canonical pill shape (matches .status-badge in inbox.css); the
            active/expired/expiring colours are contract-lifecycle specific. */
-        .status-badge { display: inline-block; padding: 4px 8px; border-radius: 3px; font-size: var(--font-size-sm, 12px); font-weight: 500; }
+        .status-badge { display: inline-block; padding: var(--space-1, 4px) var(--space-2, 8px); border-radius: 3px; font-size: var(--font-size-sm, 12px); font-weight: 500; }
         .status-badge.active { background: #d4edda; color: #155724; }
         .status-badge.expired { background: #f8d7da; color: #721c24; }
         .status-badge.expiring { background: #fff3cd; color: #856404; }
 
         .action-btn {
             background: none; border: 1px solid var(--border, #ddd); color: var(--text-muted, #666); cursor: pointer;
-            padding: 6px; margin-right: 4px; border-radius: 4px;
+            padding: 6px; margin-right: var(--space-1, 4px); border-radius: var(--radius-sm, 4px);
             display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s;
         }
         .action-btn:hover { background: var(--surface-hover, #f0f0f0); border-color: var(--con-accent, #f59e0b); color: var(--con-accent, #f59e0b); }
@@ -171,22 +171,22 @@ $translationNamespaces = ['common', 'contracts'];
         .search-result-item { cursor: pointer; }
         .search-result-item:hover { background: #fff7ed; border-color: var(--con-accent, #f59e0b); }
         .search-result-type {
-            display: inline-block; padding: 2px 8px; border-radius: 10px;
+            display: inline-block; padding: 2px var(--space-2, 8px); border-radius: var(--radius-xl, 10px);
             font-size: var(--font-size-xs, 11px); font-weight: 600; text-transform: uppercase; letter-spacing: 0.3px;
-            margin-right: 8px;
+            margin-right: var(--space-2, 8px);
         }
         .search-result-type.contract { background: #fff3cd; color: #856404; }
         .search-result-type.supplier { background: #d4edda; color: #155724; }
         .search-result-type.contact { background: #d6e9f8; color: #1a5276; }
         .search-result-title { font-weight: 600; color: var(--text, #333); font-size: var(--font-size-lg, 14px); }
-        .search-result-meta { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin-top: 4px; }
+        .search-result-meta { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin-top: var(--space-1, 4px); }
 
         /* Dark-mode overrides for pale amber tints (light values kept hardcoded) */
         [data-theme-mode="dark"] .sidebar-link:hover { background: #3a2e12; }
         [data-theme-mode="dark"] .search-result-item:hover { background: #3a2e12; }
         /* Supplier or customer (#153) */
-        .party-filter { font: inherit; font-size: var(--font-size-md, 13px); padding: 5px 8px; border: 1px solid var(--border, #ddd); border-radius: 6px; background: var(--surface, #fff); color: var(--text, #333); }
-        .party-badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: 10px; font-size: var(--font-size-xs, 11px); font-weight: 600; background: var(--con-accent-soft, #fef3c7); color: var(--text, #333); vertical-align: 1px; }
+        .party-filter { font: inherit; font-size: var(--font-size-md, 13px); padding: 5px var(--space-2, 8px); border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); background: var(--surface, #fff); color: var(--text, #333); }
+        .party-badge { display: inline-block; margin-left: 6px; padding: 1px 7px; border-radius: var(--radius-xl, 10px); font-size: var(--font-size-xs, 11px); font-weight: 600; background: var(--con-accent-soft, #fef3c7); color: var(--text, #333); vertical-align: 1px; }
         .row-company { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #777); margin-top: 2px; }
     </style>
     <!-- Mobile layer: linked AFTER this page's own <style> so its @media rules win on ties. -->
@@ -302,7 +302,7 @@ $translationNamespaces = ['common', 'contracts'];
             <div class="search-field">
                 <input type="text" id="searchInput" placeholder="<?php echo htmlspecialchars(t('contracts.list.search_placeholder')); ?>" oninput="debounceSearch()">
             </div>
-            <div id="searchResults" style="margin-top: 16px;"></div>
+            <div id="searchResults" style="margin-top: var(--space-4, 16px);"></div>
         </div>
     </div>
 

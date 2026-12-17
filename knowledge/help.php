@@ -50,8 +50,8 @@ $translationNamespaces = ['common', 'knowledge'];
         .kb-help-ai-demo {
             background: var(--surface, #fff);
             border: 1px solid var(--border, #e0e0e0);
-            border-radius: 10px;
-            padding: 20px;
+            border-radius: var(--radius-xl, 10px);
+            padding: var(--space-5, 20px);
             margin-bottom: 14px;
         }
         .kb-help-ai-msg { display: flex; gap: 10px; margin-bottom: 14px; }
@@ -72,7 +72,7 @@ $translationNamespaces = ['common', 'knowledge'];
         .kb-help-ai-avatar.ai { background: var(--accent); color: var(--on-accent, #fff); }
         .kb-help-ai-bubble {
             padding: 10px 14px;
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             font-size: var(--font-size-md, 13px);
             line-height: 1.55;
             color: var(--text-muted, #444);
@@ -316,7 +316,7 @@ $translationNamespaces = ['common', 'knowledge'];
                         </div>
                     </div>
 
-                    <div class="help-cards" style="margin-top: 20px;">
+                    <div class="help-cards" style="margin-top: var(--space-5, 20px);">
                         <div class="help-card">
                             <strong><?php echo htmlspecialchars(t('knowledge.help.kbreview_card_draft_title')); ?></strong>
                             <span><?php echo htmlspecialchars(t('knowledge.help.kbreview_card_draft_desc')); ?></span>

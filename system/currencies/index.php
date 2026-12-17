@@ -78,18 +78,18 @@ $installSettings['formats'] = (object)$installSettings['formats'];   // {} not [
 
         .settings-card {
             background: var(--surface, #fff);
-            border-radius: 8px;
-            padding: 24px;
+            border-radius: var(--radius-lg, 8px);
+            padding: var(--space-6, 24px);
             box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.08));
-            margin-bottom: 24px;
+            margin-bottom: var(--space-6, 24px);
         }
-        .settings-card h3 { font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #333); margin: 0 0 4px 0; }
+        .settings-card h3 { font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #333); margin: 0 0 var(--space-1, 4px) 0; }
         .settings-card .card-desc { font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); margin: 0 0 18px 0; line-height: 1.5; }
 
         .cur-select {
             padding: 7px 10px;
             border: 1px solid var(--border, #ddd);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             background: var(--surface, #fff);
             color: var(--text, #333);
             font-size: var(--font-size-md, 13px);
@@ -99,10 +99,10 @@ $installSettings['formats'] = (object)$installSettings['formats'];   // {} not [
         /* Favourites: one row each - the Default radio, the currency, a remove cross. */
         .fav-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; }
         .fav-row {
-            display: flex; align-items: center; gap: 12px;
-            padding: 9px 12px;
+            display: flex; align-items: center; gap: var(--space-3, 12px);
+            padding: 9px var(--space-3, 12px);
             border: 1px solid var(--border, #ddd);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
         }
         .fav-row.is-default { border-color: var(--sys-accent, #546e7a); background: var(--surface-2, #f7f8fa); }
         .fav-row label { display: flex; align-items: center; gap: 6px; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); cursor: pointer; flex-shrink: 0; }
@@ -111,21 +111,21 @@ $installSettings['formats'] = (object)$installSettings['formats'];   // {} not [
         .fav-eg { font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); font-variant-numeric: tabular-nums; white-space: nowrap; }
         .icon-btn {
             border: none; background: none; cursor: pointer;
-            color: var(--text-dim, #888); font-size: var(--font-size-2xl, 18px); line-height: 1; padding: 2px 6px; border-radius: 4px;
+            color: var(--text-dim, #888); font-size: var(--font-size-2xl, 18px); line-height: 1; padding: 2px 6px; border-radius: var(--radius-sm, 4px);
         }
         .icon-btn:hover:not(:disabled) { color: var(--danger, #c62828); background: var(--surface-2, #f7f8fa); }
         .icon-btn:disabled { opacity: .3; cursor: default; }
-        .add-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .add-row { display: flex; gap: var(--space-2, 8px); align-items: center; flex-wrap: wrap; }
         .add-row .cur-select { flex: 1; min-width: 220px; }
         .hint { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin: 10px 0 0; }
 
-        .picker { display: flex; gap: 8px; flex-wrap: wrap; }
+        .picker { display: flex; gap: var(--space-2, 8px); flex-wrap: wrap; }
         .picker .cur-select { flex: 1; min-width: 150px; }
 
         .df-preview {
-            display: flex; flex-wrap: wrap; gap: 8px 22px;
-            padding: 14px 18px; margin-top: 16px;
-            border-radius: 6px;
+            display: flex; flex-wrap: wrap; gap: var(--space-2, 8px) 22px;
+            padding: 14px 18px; margin-top: var(--space-4, 16px);
+            border-radius: var(--radius-md, 6px);
             background: var(--surface-2, #f7f8fa);
             border: 1px solid var(--border, #ddd);
         }
@@ -133,7 +133,7 @@ $installSettings['formats'] = (object)$installSettings['formats'];   // {} not [
         .df-preview-value { font-size: var(--font-size-2xl, 18px); font-weight: 600; color: var(--text, #333); font-variant-numeric: tabular-nums; }
 
         .exc-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 14px; }
-        .exc-row { border: 1px solid var(--border, #ddd); border-radius: 6px; padding: 12px; }
+        .exc-row { border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); padding: var(--space-3, 12px); }
         .exc-head { display: flex; align-items: center; gap: 10px; margin-bottom: 10px; }
         .exc-head .fav-name { font-size: var(--font-size-lg, 14px); }
         .exc-empty { font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); margin: 0 0 14px; }

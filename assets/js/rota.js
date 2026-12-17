@@ -174,7 +174,7 @@ function renderRotaGrid(weekStart) {
     // either of them light up the whole line with one attribute selector, and
     // what lets the right-click menu paste down a column or across a row
     // without the grid having to be re-walked.
-    html += `<div class="rota-col-header" style="text-align: left; padding-left: 12px;">${analystHeader}</div>`;
+    html += `<div class="rota-col-header" style="text-align: left; padding-left: var(--space-3, 12px);">${analystHeader}</div>`;
     days.forEach((day, colIdx) => {
         html += `<div class="rota-col-header rota-line-head${day.isToday ? ' today' : ''}" data-date="${day.date}" data-col="${colIdx}" oncontextmenu="return openRotaLineMenu(event, this, 'col');">
             <span class="day-name">${escapeHtml(day.name)}</span>

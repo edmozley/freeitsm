@@ -56,8 +56,8 @@ $translationNamespaces = ['common', 'service-status'];
             color: var(--text-muted, #666);
             cursor: pointer;
             padding: 6px;
-            margin-right: 4px;
-            border-radius: 4px;
+            margin-right: var(--space-1, 4px);
+            border-radius: var(--radius-sm, 4px);
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -76,11 +76,11 @@ $translationNamespaces = ['common', 'service-status'];
            Modal form CSS lives entirely in inbox.css. */
         body { --accent: var(--ss-accent, #10b981); }
 
-        .modal-content { padding: 20px; max-width: 500px; }
-        .modal-header { font-size: var(--font-size-3xl, 20px); font-weight: 600; margin-bottom: 20px; color: var(--text, #333); padding: 0; border-bottom: none; }
-        .modal-actions { margin-top: 20px; }
+        .modal-content { padding: var(--space-5, 20px); max-width: 500px; }
+        .modal-header { font-size: var(--font-size-3xl, 20px); font-weight: 600; margin-bottom: var(--space-5, 20px); color: var(--text, #333); padding: 0; border-bottom: none; }
+        .modal-actions { margin-top: var(--space-5, 20px); }
 
-        .btn { padding: 10px 20px; border: none; border-radius: 4px; cursor: pointer; font-size: var(--font-size-lg, 14px); font-weight: 500; transition: background-color 0.15s; }
+        .btn { padding: 10px var(--space-5, 20px); border: none; border-radius: var(--radius-sm, 4px); cursor: pointer; font-size: var(--font-size-lg, 14px); font-weight: 500; transition: background-color 0.15s; }
         .btn-primary { background-color: var(--ss-accent, #10b981); color: white; }
         .btn-primary:hover { background-color: var(--ss-accent-hover, #059669); }
 
@@ -113,7 +113,7 @@ $translationNamespaces = ['common', 'service-status'];
                     </tr>
                 </thead>
                 <tbody id="services-list">
-                    <tr><td colspan="5" style="text-align: center; padding: 20px; color: var(--text-dim, #999);"><?php echo htmlspecialchars(t('service-status.settings.loading')); ?></td></tr>
+                    <tr><td colspan="5" style="text-align: center; padding: var(--space-5, 20px); color: var(--text-dim, #999);"><?php echo htmlspecialchars(t('service-status.settings.loading')); ?></td></tr>
                 </tbody>
             </table>
         </div>
@@ -127,10 +127,10 @@ $translationNamespaces = ['common', 'service-status'];
                 <h2><?php echo htmlspecialchars(t('service-status.settings.statuses_heading')); ?></h2>
                 <button class="add-btn" onclick="openLookupModal('status')"><?php echo htmlspecialchars(t('service-status.settings.add')); ?></button>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 16px;"><?php echo t('service-status.settings.statuses_intro_html'); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px);"><?php echo t('service-status.settings.statuses_intro_html'); ?></p>
             <table>
                 <thead><tr><th><?php echo htmlspecialchars(t('service-status.settings.col_name')); ?></th><th><?php echo htmlspecialchars(t('service-status.settings.col_colour')); ?></th><th><?php echo htmlspecialchars(t('service-status.settings.col_resolved')); ?></th><th><?php echo htmlspecialchars(t('service-status.settings.col_default')); ?></th><th><?php echo htmlspecialchars(t('service-status.settings.col_order')); ?></th><th><?php echo htmlspecialchars(t('service-status.settings.col_status')); ?></th><th><?php echo htmlspecialchars(t('service-status.settings.col_actions')); ?></th></tr></thead>
-                <tbody id="statuses-list"><tr><td colspan="7" style="text-align:center;padding:20px;color:var(--text-dim, #999);"><?php echo htmlspecialchars(t('service-status.settings.loading')); ?></td></tr></tbody>
+                <tbody id="statuses-list"><tr><td colspan="7" style="text-align:center;padding:var(--space-5, 20px);color:var(--text-dim, #999);"><?php echo htmlspecialchars(t('service-status.settings.loading')); ?></td></tr></tbody>
             </table>
         </div>
 
@@ -143,10 +143,10 @@ $translationNamespaces = ['common', 'service-status'];
                 <h2><?php echo htmlspecialchars(t('service-status.settings.impacts_heading')); ?></h2>
                 <button class="add-btn" onclick="openLookupModal('impact')"><?php echo htmlspecialchars(t('service-status.settings.add')); ?></button>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 16px;"><?php echo t('service-status.settings.impacts_intro_html'); ?></p>
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px);"><?php echo t('service-status.settings.impacts_intro_html'); ?></p>
             <table>
                 <thead><tr><th><?php echo htmlspecialchars(t('service-status.settings.col_name')); ?></th><th><?php echo htmlspecialchars(t('service-status.settings.col_colour')); ?></th><th><?php echo htmlspecialchars(t('service-status.settings.col_severity')); ?></th><th><?php echo htmlspecialchars(t('service-status.settings.col_downtime')); ?></th><th><?php echo htmlspecialchars(t('service-status.settings.col_default')); ?></th><th><?php echo htmlspecialchars(t('service-status.settings.col_order')); ?></th><th><?php echo htmlspecialchars(t('service-status.settings.col_status')); ?></th><th><?php echo htmlspecialchars(t('service-status.settings.col_actions')); ?></th></tr></thead>
-                <tbody id="impacts-list"><tr><td colspan="8" style="text-align:center;padding:20px;color:var(--text-dim, #999);"><?php echo htmlspecialchars(t('service-status.settings.loading')); ?></td></tr></tbody>
+                <tbody id="impacts-list"><tr><td colspan="8" style="text-align:center;padding:var(--space-5, 20px);color:var(--text-dim, #999);"><?php echo htmlspecialchars(t('service-status.settings.loading')); ?></td></tr></tbody>
             </table>
         </div>
         <?php endif; ?>
@@ -156,7 +156,7 @@ $translationNamespaces = ['common', 'service-status'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('service-status.settings.uptime_heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted, #666); margin-bottom: 20px; max-width: 720px;">
+            <p style="color: var(--text-muted, #666); margin-bottom: var(--space-5, 20px); max-width: 720px;">
                 <?php echo t('service-status.settings.uptime_intro_html'); ?>
             </p>
 
@@ -170,18 +170,18 @@ $translationNamespaces = ['common', 'service-status'];
                         </option>
                         <?php endforeach; ?>
                     </select>
-                    <small style="display:block; color:var(--text-muted, #666); margin-top:4px;"><?php echo htmlspecialchars(t('service-status.settings.uptime_window_help')); ?></small>
+                    <small style="display:block; color:var(--text-muted, #666); margin-top:var(--space-1, 4px);"><?php echo htmlspecialchars(t('service-status.settings.uptime_window_help')); ?></small>
                 </div>
 
-                <div class="form-group" style="margin-top: 20px;">
+                <div class="form-group" style="margin-top: var(--space-5, 20px);">
                     <label class="toggle-label">
                         <span class="toggle-switch"><input type="checkbox" id="uptimePortal"<?php echo $uptimePortal ? ' checked' : ''; ?>><span class="toggle-slider"></span></span>
                         <?php echo htmlspecialchars(t('service-status.settings.uptime_portal')); ?>
                     </label>
-                    <small style="display:block; color:var(--text-muted, #666); margin-top:4px;"><?php echo htmlspecialchars(t('service-status.settings.uptime_portal_help')); ?></small>
+                    <small style="display:block; color:var(--text-muted, #666); margin-top:var(--space-1, 4px);"><?php echo htmlspecialchars(t('service-status.settings.uptime_portal_help')); ?></small>
                 </div>
 
-                <div style="margin-top: 24px;">
+                <div style="margin-top: var(--space-6, 24px);">
                     <button class="btn btn-primary" onclick="saveUptimeSettings()"><?php echo htmlspecialchars(t('common.save')); ?></button>
                 </div>
             </div>
@@ -212,13 +212,13 @@ $translationNamespaces = ['common', 'service-status'];
                         <span class="toggle-switch"><input type="checkbox" id="lookupItemResolved"><span class="toggle-slider"></span></span>
                         <?php echo htmlspecialchars(t('service-status.settings.field_resolved')); ?>
                     </label>
-                    <small style="display:block; color:var(--text-muted, #666); margin-top:4px;"><?php echo t('service-status.settings.resolved_help_html'); ?></small>
+                    <small style="display:block; color:var(--text-muted, #666); margin-top:var(--space-1, 4px);"><?php echo t('service-status.settings.resolved_help_html'); ?></small>
                 </div>
 
                 <div class="form-group" id="lookupItemSeverityGroup" style="display: none;">
                     <label for="lookupItemSeverityOrder"><?php echo htmlspecialchars(t('service-status.settings.field_severity')); ?></label>
                     <input type="number" id="lookupItemSeverityOrder" value="99" min="1">
-                    <small style="display:block; color:var(--text-muted, #666); margin-top:4px;"><?php echo htmlspecialchars(t('service-status.settings.severity_help')); ?></small>
+                    <small style="display:block; color:var(--text-muted, #666); margin-top:var(--space-1, 4px);"><?php echo htmlspecialchars(t('service-status.settings.severity_help')); ?></small>
                 </div>
 
                 <!-- Uptime (discussion #59). Lives HERE, on the impact level, rather
@@ -231,7 +231,7 @@ $translationNamespaces = ['common', 'service-status'];
                         <span class="toggle-switch"><input type="checkbox" id="lookupItemDowntime" checked><span class="toggle-slider"></span></span>
                         <?php echo htmlspecialchars(t('service-status.settings.field_downtime')); ?>
                     </label>
-                    <small style="display:block; color:var(--text-muted, #666); margin-top:4px;"><?php echo htmlspecialchars(t('service-status.settings.downtime_help')); ?></small>
+                    <small style="display:block; color:var(--text-muted, #666); margin-top:var(--space-1, 4px);"><?php echo htmlspecialchars(t('service-status.settings.downtime_help')); ?></small>
                 </div>
 
                 <div class="form-group">
@@ -323,11 +323,11 @@ $translationNamespaces = ['common', 'service-status'];
                     renderServices(data.services);
                 } else {
                     document.getElementById('services-list').innerHTML =
-                        '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--danger-accent, #d13438);">' + escapeHtml(window.t('service-status.settings.error_prefix', { message: data.error })) + '</td></tr>';
+                        '<tr><td colspan="5" style="text-align:center;padding:var(--space-5, 20px);color:var(--danger-accent, #d13438);">' + escapeHtml(window.t('service-status.settings.error_prefix', { message: data.error })) + '</td></tr>';
                 }
             } catch (error) {
                 document.getElementById('services-list').innerHTML =
-                    '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--danger-accent, #d13438);">' + escapeHtml(window.t('service-status.settings.load_failed')) + '</td></tr>';
+                    '<tr><td colspan="5" style="text-align:center;padding:var(--space-5, 20px);color:var(--danger-accent, #d13438);">' + escapeHtml(window.t('service-status.settings.load_failed')) + '</td></tr>';
             }
         }
 
@@ -335,7 +335,7 @@ $translationNamespaces = ['common', 'service-status'];
             const tbody = document.getElementById('services-list');
 
             if (items.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:20px;color:var(--text-dim, #999);">' + escapeHtml(window.t('service-status.settings.no_services')) + '</td></tr>';
+                tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:var(--space-5, 20px);color:var(--text-dim, #999);">' + escapeHtml(window.t('service-status.settings.no_services')) + '</td></tr>';
                 return;
             }
 
@@ -480,7 +480,7 @@ $translationNamespaces = ['common', 'service-status'];
             const rows = lookupCache[kind];
             const tbody = document.getElementById(cfg.tableId);
             if (!rows || rows.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="${cfg.colspan}" style="text-align:center;padding:20px;color:var(--text-dim, #999);">${escapeHtml(window.t('service-status.settings.no_items'))}</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="${cfg.colspan}" style="text-align:center;padding:var(--space-5, 20px);color:var(--text-dim, #999);">${escapeHtml(window.t('service-status.settings.no_items'))}</td></tr>`;
                 return;
             }
             tbody.innerHTML = rows.map(r => {

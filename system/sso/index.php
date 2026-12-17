@@ -74,30 +74,30 @@ $breakGlassUrl   = $signoutAnalystUri . 'login?local=1';
         /* Page layout, title and subtitle: assets/css/system-page.css (.sys-page). */
         .sso-container { height: calc(100vh - 48px); overflow-y: auto; }
 
-        .settings-card { background: var(--surface, #fff); border-radius: 8px; padding: 24px; box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.08)); margin-bottom: 24px; }
-        .settings-card h3 { font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #333); margin: 0 0 4px 0; }
-        .settings-card .card-desc { font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); margin: 0 0 20px 0; line-height: 1.5; }
+        .settings-card { background: var(--surface, #fff); border-radius: var(--radius-lg, 8px); padding: var(--space-6, 24px); box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.08)); margin-bottom: var(--space-6, 24px); }
+        .settings-card h3 { font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #333); margin: 0 0 var(--space-1, 4px) 0; }
+        .settings-card .card-desc { font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); margin: 0 0 var(--space-5, 20px) 0; line-height: 1.5; }
 
         /* Shown when the switches could not be read. Uses the real danger tokens —
            var(--danger) alone does not exist in theme.css, only --danger-bg/-text/-border. */
         .load-error { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 0 0 18px;
-                      padding: 11px 14px; border-radius: 6px; font-size: var(--font-size-md, 13px); line-height: 1.5;
+                      padding: 11px 14px; border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); line-height: 1.5;
                       background: var(--danger-bg, #fee2e2); color: var(--danger-text, #991b1b);
                       border: 1px solid var(--danger-border, #f0c2c2); }
         .load-error[hidden] { display: none; }
         .load-error strong { font-weight: 600; }
         .load-error span { flex: 1; min-width: 220px; }
-        .load-error .btn { padding: 5px 12px; font-size: var(--font-size-sm, 12px); border-radius: 5px; cursor: pointer;
+        .load-error .btn { padding: 5px var(--space-3, 12px); font-size: var(--font-size-sm, 12px); border-radius: 5px; cursor: pointer;
                            background: var(--surface, #fff); color: var(--danger-text, #991b1b);
                            border: 1px solid var(--danger-border, #f0c2c2); }
 
-        .setting-row { display: flex; align-items: center; gap: 16px; margin-bottom: 16px; }
+        .setting-row { display: flex; align-items: center; gap: var(--space-4, 16px); margin-bottom: var(--space-4, 16px); }
         .setting-row:last-child { margin-bottom: 0; }
         .switch input:disabled + .slider { opacity: .5; cursor: not-allowed; }
         .setting-label { flex: 1; font-size: var(--font-size-md, 13px); color: var(--text-muted, #555); }
         .setting-label strong { display: block; color: var(--text, #333); margin-bottom: 2px; }
         /* GH #561: how to get back in, shown while Allow local login is off. */
-        .local-off-note { margin: -6px 0 16px; padding: 10px 12px; border-radius: 10px; font-size: var(--font-size-md, 13px);
+        .local-off-note { margin: -6px 0 var(--space-4, 16px); padding: 10px var(--space-3, 12px); border-radius: var(--radius-xl, 10px); font-size: var(--font-size-md, 13px);
                           background: var(--warning-bg, #fef3c7); color: var(--warning-text, #92400e); border: 1px solid var(--warning-border, #f0d9a8); }
         .local-off-note.none { background: var(--danger-bg, #fee2e2); color: var(--danger-text, #991b1b); border-color: var(--danger-border, #f0c2c2); }
         .local-off-note code { word-break: break-all; }
@@ -110,7 +110,7 @@ $breakGlassUrl   = $signoutAnalystUri . 'login?local=1';
         .switch input:checked + .slider { background: var(--sys-accent, #546e7a); }
         .switch input:checked + .slider:before { transform: translateX(20px); }
 
-        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 6px; font-size: var(--font-size-md, 13px); font-weight: 600; border: none; cursor: pointer; transition: all 0.15s; }
+        .btn { display: inline-flex; align-items: center; gap: var(--space-2, 8px); padding: 10px var(--space-5, 20px); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); font-weight: 600; border: none; cursor: pointer; transition: all 0.15s; }
         .btn-primary { background: var(--sys-accent, #546e7a); color: var(--sys-on-accent, #fff); }
         .btn-primary:hover { background: #455a64; }
         .btn-secondary { background: var(--sys-accent-soft, #eceff1); color: #455a64; }
@@ -118,9 +118,9 @@ $breakGlassUrl   = $signoutAnalystUri . 'login?local=1';
         .btn-test { background: var(--surface, #fff); color: var(--sys-accent, #546e7a); border: 1px solid #cfd8dc; }
         .btn-test:hover { background: #f5f7fa; }
         .btn:disabled { opacity: 0.5; cursor: not-allowed; }
-        .save-area { margin-top: 24px; }
+        .save-area { margin-top: var(--space-6, 24px); }
 
-        .info-note { background: #f5f7fa; border: 1px solid var(--border, #e0e0e0); border-radius: 6px; padding: 14px 16px; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); line-height: 1.6; }
+        .info-note { background: #f5f7fa; border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-md, 6px); padding: 14px var(--space-4, 16px); font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); line-height: 1.6; }
         .info-note strong { color: var(--text, #333); }
         /* The URI on its own line with Copy underneath and on the left, so all
            three cards on this page put their button in the same place. Side by
@@ -131,28 +131,28 @@ $breakGlassUrl   = $signoutAnalystUri . 'login?local=1';
            item that scrolls its own overflow, and without it a long URI refuses
            to shrink and pushes the card sideways. */
         .redirect-uri-box { display: flex; flex-direction: column; align-items: flex-start; gap: 10px; margin-top: 10px; }
-        .signout-heading { margin: 22px 0 4px; font-size: var(--font-size-lg, 14px); color: var(--text, #333); }
+        .signout-heading { margin: 22px 0 var(--space-1, 4px); font-size: var(--font-size-lg, 14px); color: var(--text, #333); }
         .signout-label { font-size: var(--font-size-sm, 12px); font-weight: 600; color: var(--text-dim, #666); margin-bottom: -4px; }
-        .redirect-uri-box code { align-self: stretch; min-width: 0; background: var(--surface, #fff); border: 1px solid var(--border, #ddd); border-radius: 4px; padding: 8px 10px; font-size: var(--font-size-sm, 12px); color: var(--text, #333); overflow-x: auto; white-space: nowrap; }
+        .redirect-uri-box code { align-self: stretch; min-width: 0; background: var(--surface, #fff); border: 1px solid var(--border, #ddd); border-radius: var(--radius-sm, 4px); padding: var(--space-2, 8px) 10px; font-size: var(--font-size-sm, 12px); color: var(--text, #333); overflow-x: auto; white-space: nowrap; }
 
         /* Providers table */
         /* Stacked, not two-up: the button belongs under its own description and
            left-aligned with every other button on the page. `align-items:
            flex-start` keeps it hugging its text instead of stretching to the
            card's full width. */
-        .providers-head { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; margin-bottom: 16px; }
-        .add-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 16px; background: var(--sys-accent, #546e7a); color: var(--sys-on-accent, #fff); border: none; border-radius: 6px; font-size: var(--font-size-md, 13px); font-weight: 600; cursor: pointer; }
+        .providers-head { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-3, 12px); margin-bottom: var(--space-4, 16px); }
+        .add-btn { display: inline-flex; align-items: center; gap: 6px; padding: var(--space-2, 8px) var(--space-4, 16px); background: var(--sys-accent, #546e7a); color: var(--sys-on-accent, #fff); border: none; border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); font-weight: 600; cursor: pointer; }
         .add-btn:hover { background: #455a64; }
         table.providers { width: 100%; border-collapse: collapse; font-size: var(--font-size-md, 13px); }
-        table.providers th { text-align: left; color: var(--text-dim, #888); font-weight: 600; font-size: var(--font-size-sm, 12px); padding: 8px 10px; border-bottom: 1px solid var(--border-soft, #eee); }
+        table.providers th { text-align: left; color: var(--text-dim, #888); font-weight: 600; font-size: var(--font-size-sm, 12px); padding: var(--space-2, 8px) 10px; border-bottom: 1px solid var(--border-soft, #eee); }
         table.providers td { padding: 10px; border-bottom: 1px solid var(--border-soft, #f2f2f2); color: var(--text, #444); vertical-align: middle; }
         table.providers tr:last-child td { border-bottom: none; }
         .issuer-cell { color: var(--text-dim, #888); font-size: var(--font-size-sm, 12px); max-width: 320px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .status-badge { display: inline-block; padding: 3px 10px; border-radius: 12px; font-size: var(--font-size-xs, 11px); font-weight: 600; }
         .status-badge.on { background: #e8f5e9; color: #2e7d32; }
         .status-badge.off { background: #f0f0f0; color: #999; }
-        .badge-jit { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: var(--font-size-xs, 11px); background: #e3f2fd; color: #1565c0; }
-        .badge-sync { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: var(--font-size-xs, 11px); font-weight: 500; }
+        .badge-jit { display: inline-block; padding: 2px var(--space-2, 8px); border-radius: var(--radius-xl, 10px); font-size: var(--font-size-xs, 11px); background: #e3f2fd; color: #1565c0; }
+        .badge-sync { display: inline-block; padding: 2px var(--space-2, 8px); border-radius: var(--radius-xl, 10px); font-size: var(--font-size-xs, 11px); font-weight: 500; }
         .badge-sync.always { background: #e0f2fe; color: #0369a1; }
         .badge-sync.initial { background: #fef3c7; color: #b45309; }
         .badge-sync.never { background: #f3f4f6; color: #6b7280; }
@@ -163,12 +163,12 @@ $breakGlassUrl   = $signoutAnalystUri . 'login?local=1';
            every one carries BOTH `title` (the hover tooltip) and `aria-label`
            (what a screen reader announces) — an icon button with neither is a
            button that says nothing at all. */
-        .table-action-btn { background: none; border: none; cursor: pointer; color: #607d8b; padding: 5px; font-size: var(--font-size-md, 13px); border-radius: 4px;
+        .table-action-btn { background: none; border: none; cursor: pointer; color: #607d8b; padding: 5px; font-size: var(--font-size-md, 13px); border-radius: var(--radius-sm, 4px);
             display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; }
         .table-action-btn svg { width: 16px; height: 16px; display: block; }
         .table-action-btn:hover { background: var(--sys-accent-soft, #eceff1); color: var(--accent, #0078d4); }
         .table-action-btn.danger:hover { background: #ffebee; color: #c62828; }
-        .empty-row td { text-align: center; color: var(--text-faint, #aaa); padding: 24px; font-style: italic; }
+        .empty-row td { text-align: center; color: var(--text-faint, #aaa); padding: var(--space-6, 24px); font-style: italic; }
 
         /* Modal — namespaced (sso-) so it doesn't inherit inbox.css's global .modal
            framework, whose .modal rule sets opacity:0/visibility:hidden by default. */
@@ -189,21 +189,21 @@ $breakGlassUrl   = $signoutAnalystUri . 'login?local=1';
            head, body and foot are the shared .sys-modal (system-page.css, xl
            width); only the fixed full height is this page's own. */
         .sso-modal { height: 90vh; }
-        .sso-tabs { display: flex; gap: 4px; padding: 0 24px; border-bottom: 1px solid var(--border-soft, #eee); flex: 0 0 auto; overflow-x: auto; }
-        .sso-tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: 12px 14px; cursor: pointer; font-size: var(--font-size-lg, 14px); color: var(--text-muted, #666); white-space: nowrap; }
+        .sso-tabs { display: flex; gap: var(--space-1, 4px); padding: 0 var(--space-6, 24px); border-bottom: 1px solid var(--border-soft, #eee); flex: 0 0 auto; overflow-x: auto; }
+        .sso-tabs button { background: none; border: 0; border-bottom: 2px solid transparent; padding: var(--space-3, 12px) 14px; cursor: pointer; font-size: var(--font-size-lg, 14px); color: var(--text-muted, #666); white-space: nowrap; }
         .sso-tabs button.active { color: var(--accent, #0078d4); border-bottom-color: var(--accent, #0078d4); font-weight: 600; }
-        .sso-tab-intro { margin: 0 0 12px; font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
-        .sso-guide-link { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: baseline; margin: 0 0 18px; padding: 10px 12px; border-radius: 6px;
+        .sso-tab-intro { margin: 0 0 var(--space-3, 12px); font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
+        .sso-guide-link { display: flex; flex-wrap: wrap; gap: var(--space-1, 4px) 10px; align-items: baseline; margin: 0 0 18px; padding: 10px var(--space-3, 12px); border-radius: var(--radius-md, 6px);
                           background: var(--info-bg, #e0f2fe); border: 1px solid var(--info-border, #b9def5); font-size: var(--font-size-md, 13px); }
         .sso-guide-link a { font-weight: 600; color: var(--info-text, #075985); text-decoration: none; }
         .sso-guide-link a:hover { text-decoration: underline; }
         .sso-guide-link span { color: var(--info-text, #075985); opacity: .85; }
         .sso-map { width: 100%; border-collapse: collapse; }
-        .sso-map th { text-align: left; font-size: var(--font-size-sm, 12px); font-weight: 600; color: var(--text-muted, #666); padding: 4px 6px; }
-        .sso-map td { padding: 4px 6px; vertical-align: top; }
+        .sso-map th { text-align: left; font-size: var(--font-size-sm, 12px); font-weight: 600; color: var(--text-muted, #666); padding: var(--space-1, 4px) 6px; }
+        .sso-map td { padding: var(--space-1, 4px) 6px; vertical-align: top; }
         .sso-map td:last-child { width: 1%; }
         .sso-map input, .sso-map select { width: 100%; box-sizing: border-box; }
-        .sso-group-warn { font-size: var(--font-size-sm, 12px); color: var(--warning-text, #92400e); margin-top: 4px; }
+        .sso-group-warn { font-size: var(--font-size-sm, 12px); color: var(--warning-text, #92400e); margin-top: var(--space-1, 4px); }
         .sso-group-warn:empty { display: none; }
         .sso-group-picker select, .sso-group-picker input { width: 100%; box-sizing: border-box; }
         /* The four attribute mappings sit two-up; they collapse to one column on narrow screens. */
@@ -215,20 +215,20 @@ $breakGlassUrl   = $signoutAnalystUri . 'login?local=1';
         .enc-row input[type=number] { flex: 0 0 110px; width: 110px; }
         .ldap-attr-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 10px; }
         .ldap-attr-grid .hint { display: block; margin-bottom: 2px; }
-        .proto-badge { display: inline-block; padding: 1px 7px; border-radius: 10px; font-size: var(--font-size-xs, 11px); font-weight: 600; background: var(--surface-alt, #eef1f4); color: var(--text-muted, #667); }
-        .form-field { margin-bottom: 16px; }
-        .form-field label { display: block; font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--text, #444); margin-bottom: 4px; }
+        .proto-badge { display: inline-block; padding: 1px 7px; border-radius: var(--radius-xl, 10px); font-size: var(--font-size-xs, 11px); font-weight: 600; background: var(--surface-alt, #eef1f4); color: var(--text-muted, #667); }
+        .form-field { margin-bottom: var(--space-4, 16px); }
+        .form-field label { display: block; font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--text, #444); margin-bottom: var(--space-1, 4px); }
         .form-field .hint { font-size: var(--font-size-sm, 12px); color: var(--text-faint, #999); font-weight: 400; margin-bottom: 6px; }
         .form-field input[type=text], .form-field input[type=password], .form-field input[type=number], .form-field select { width: 100%; padding: 9px 11px; border: 1px solid var(--border, #ddd); border-radius: 5px; font-size: var(--font-size-md, 13px); font-family: inherit; box-sizing: border-box; background: var(--surface, #fff); color: var(--text, #333); }
         .form-field input:focus, .form-field select:focus { outline: none; border-color: var(--sys-accent, #546e7a); }
-        .issuer-row { display: flex; gap: 8px; }
+        .issuer-row { display: flex; gap: var(--space-2, 8px); }
         .issuer-row input { flex: 1; }
         .checkbox-field { display: flex; align-items: flex-start; gap: 10px; margin-bottom: 14px; }
         .checkbox-field input { margin-top: 3px; }
         .checkbox-field .cb-label { font-size: var(--font-size-md, 13px); color: var(--text, #444); }
         .checkbox-field .cb-label strong { display: block; }
         .checkbox-field .cb-label span { color: var(--text-faint, #999); font-size: var(--font-size-sm, 12px); }
-        .test-result { margin-top: 6px; font-size: var(--font-size-sm, 12px); padding: 8px 10px; border-radius: 5px; display: none; }
+        .test-result { margin-top: 6px; font-size: var(--font-size-sm, 12px); padding: var(--space-2, 8px) 10px; border-radius: 5px; display: none; }
         .test-result.ok { display: block; background: #e8f5e9; color: #2e7d32; }
         .test-result.err { display: block; background: #ffebee; color: #c62828; }
         /* The safety brake is a REFUSAL, not a failure — amber, not red. Nothing
@@ -237,10 +237,10 @@ $breakGlassUrl   = $signoutAnalystUri . 'login?local=1';
         .test-result.ok, .test-result.err { white-space: pre-wrap; }
 
         /* Recent sync runs */
-        table.sync-runs { width: 100%; border-collapse: collapse; font-size: var(--font-size-sm, 12px); margin-top: 4px; }
-        table.sync-runs th { text-align: left; padding: 5px 8px; color: var(--text-dim, #888); font-weight: 600; border-bottom: 1px solid var(--border-soft, #eee); white-space: nowrap; }
-        table.sync-runs td { padding: 5px 8px; border-bottom: 1px solid var(--border-soft, #f4f4f4); color: var(--text, #444); white-space: nowrap; }
-        .sync-pill { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: var(--font-size-xs, 11px); font-weight: 600; }
+        table.sync-runs { width: 100%; border-collapse: collapse; font-size: var(--font-size-sm, 12px); margin-top: var(--space-1, 4px); }
+        table.sync-runs th { text-align: left; padding: 5px var(--space-2, 8px); color: var(--text-dim, #888); font-weight: 600; border-bottom: 1px solid var(--border-soft, #eee); white-space: nowrap; }
+        table.sync-runs td { padding: 5px var(--space-2, 8px); border-bottom: 1px solid var(--border-soft, #f4f4f4); color: var(--text, #444); white-space: nowrap; }
+        .sync-pill { display: inline-block; padding: 1px var(--space-2, 8px); border-radius: var(--radius-xl, 10px); font-size: var(--font-size-xs, 11px); font-weight: 600; }
         .sync-pill.ok { background: #e8f5e9; color: #2e7d32; }
         .sync-pill.stopped { background: #fff4ce; color: #6b5900; }
         .sync-pill.bad, .sync-pill.err { background: #ffebee; color: #c62828; }
@@ -348,7 +348,7 @@ $breakGlassUrl   = $signoutAnalystUri . 'login?local=1';
                      their buttons in three different places. */ ?>
             <div class="providers-head">
                 <h3 id="providers" style="margin:0;"><?php echo htmlspecialchars(t('system.sso.providers_heading')); ?></h3>
-                <p class="card-desc" style="margin:4px 0 0;"><?php echo htmlspecialchars(t('system.sso.providers_desc')); ?></p>
+                <p class="card-desc" style="margin:var(--space-1, 4px) 0 0;"><?php echo htmlspecialchars(t('system.sso.providers_desc')); ?></p>
                 <button class="add-btn" id="addProviderBtn"><?php echo htmlspecialchars(t('system.sso.add')); ?></button>
             </div>
             <table class="providers">
@@ -505,9 +505,9 @@ $breakGlassUrl   = $signoutAnalystUri . 'login?local=1';
                                 <input type="text" id="fLdapUserGroup" placeholder="ITSM-Users">
                             </div>
                         </div>
-                        <div class="hint" style="margin-top:8px;"><?php echo htmlspecialchars(t('system.sso.field_ldap_group_filter')); ?></div>
+                        <div class="hint" style="margin-top:var(--space-2, 8px);"><?php echo htmlspecialchars(t('system.sso.field_ldap_group_filter')); ?></div>
                         <input type="text" id="fLdapGroupFilter" placeholder="(&amp;(objectClass=group)(member=%s))">
-                        <div class="hint" style="margin-top:8px;"><?php echo htmlspecialchars(t('system.sso.field_ldap_group_base_dn')); ?></div>
+                        <div class="hint" style="margin-top:var(--space-2, 8px);"><?php echo htmlspecialchars(t('system.sso.field_ldap_group_base_dn')); ?></div>
                         <input type="text" id="fLdapGroupBaseDn" placeholder="<?php echo htmlspecialchars(t('system.sso.field_ldap_group_base_dn_placeholder')); ?>">
                     </div>
                     <div class="form-field">
@@ -632,7 +632,7 @@ $breakGlassUrl   = $signoutAnalystUri . 'login?local=1';
                 <div class="form-field" id="profileSyncModeField">
                     <label><?php echo htmlspecialchars(t('system.sso.field_profile_sync_mode')); ?></label>
                     <div class="hint"><?php echo htmlspecialchars(t('system.sso.field_profile_sync_mode_hint')); ?></div>
-                    <select id="fProfileSyncMode" style="width:100%;padding:8px;border:1px solid var(--border,#ccc);border-radius:4px;background:var(--surface,#fff);color:var(--text,#333);">
+                    <select id="fProfileSyncMode" style="width:100%;padding:var(--space-2, 8px);border:1px solid var(--border,#ccc);border-radius:var(--radius-sm, 4px);background:var(--surface,#fff);color:var(--text,#333);">
                         <option value="never"><?php echo htmlspecialchars(t('system.sso.profile_sync_never')); ?></option>
                         <option value="initial"><?php echo htmlspecialchars(t('system.sso.profile_sync_initial')); ?></option>
                         <option value="always"><?php echo htmlspecialchars(t('system.sso.profile_sync_always')); ?></option>
@@ -656,7 +656,7 @@ $breakGlassUrl   = $signoutAnalystUri . 'login?local=1';
                 <div class="form-field" id="jitCompanyField">
                     <label for="fJitCompany"><?php echo htmlspecialchars(t('system.sso.field_jit_company')); ?></label>
                     <div class="hint"><?php echo htmlspecialchars(t('system.sso.field_jit_company_hint')); ?></div>
-                    <select id="fJitCompany" style="width:100%;padding:8px;border:1px solid var(--border,#ccc);border-radius:4px;background:var(--surface,#fff);color:var(--text,#333);">
+                    <select id="fJitCompany" style="width:100%;padding:var(--space-2, 8px);border:1px solid var(--border,#ccc);border-radius:var(--radius-sm, 4px);background:var(--surface,#fff);color:var(--text,#333);">
                         <option value="all"><?php echo htmlspecialchars(t('system.sso.jit_company_all')); ?></option>
                         <option value="provider"><?php echo htmlspecialchars(t('system.sso.jit_company_provider')); ?></option>
                         <option value="none"><?php echo htmlspecialchars(t('system.sso.jit_company_none')); ?></option>
@@ -666,7 +666,7 @@ $breakGlassUrl   = $signoutAnalystUri . 'login?local=1';
                 <div class="form-field" id="analystFallbackField">
                     <label><?php echo htmlspecialchars(t('system.sso.field_fallback_mode')); ?></label>
                     <div class="hint"><?php echo htmlspecialchars(t('system.sso.field_fallback_mode_hint')); ?></div>
-                    <select id="fAnalystFallbackMode" style="width:100%;padding:8px;border:1px solid var(--border,#ccc);border-radius:4px;background:var(--surface,#fff);color:var(--text,#333);">
+                    <select id="fAnalystFallbackMode" style="width:100%;padding:var(--space-2, 8px);border:1px solid var(--border,#ccc);border-radius:var(--radius-sm, 4px);background:var(--surface,#fff);color:var(--text,#333);">
                         <option value="confirm"><?php echo htmlspecialchars(t('system.sso.fallback_mode_confirm')); ?></option>
                         <option value="redirect"><?php echo htmlspecialchars(t('system.sso.fallback_mode_redirect')); ?></option>
                         <option value="block"><?php echo htmlspecialchars(t('system.sso.fallback_mode_block')); ?></option>
@@ -726,9 +726,9 @@ $breakGlassUrl   = $signoutAnalystUri . 'login?local=1';
                                 <thead><tr><th><?php echo htmlspecialchars(t('system.sso.col_group')); ?></th><th><?php echo htmlspecialchars(t('system.sso.col_team')); ?></th><th></th></tr></thead>
                                 <tbody id="ssoMapRows"></tbody>
                             </table>
-                            <button type="button" class="btn btn-secondary" id="ssoMapAdd" style="margin-top:8px;"><?php echo htmlspecialchars(t('system.sso.map_add')); ?></button>
+                            <button type="button" class="btn btn-secondary" id="ssoMapAdd" style="margin-top:var(--space-2, 8px);"><?php echo htmlspecialchars(t('system.sso.map_add')); ?></button>
                             <?php else: ?>
-                            <div class="hint" style="padding:10px;border:1px dashed var(--border,#ccc);border-radius:6px;"><?php echo htmlspecialchars(t('system.sso.no_teams')); ?>
+                            <div class="hint" style="padding:10px;border:1px dashed var(--border,#ccc);border-radius:var(--radius-md, 6px);"><?php echo htmlspecialchars(t('system.sso.no_teams')); ?>
                                 <a href="../teams/"><?php echo htmlspecialchars(t('system.sso.go_teams')); ?></a></div>
                             <?php endif; ?>
                         </div>
@@ -743,7 +743,7 @@ $breakGlassUrl   = $signoutAnalystUri . 'login?local=1';
                     <div class="form-field">
                         <label for="fPortalDomains"><?php echo htmlspecialchars(t('system.sso.field_portal_domains')); ?></label>
                         <div class="hint"><?php echo htmlspecialchars(t('system.sso.field_portal_domains_hint')); ?></div>
-                        <textarea id="fPortalDomains" rows="3" placeholder="company.com" style="width:100%;padding:8px;border:1px solid var(--border,#ccc);border-radius:4px;background:var(--surface,#fff);color:var(--text,#333);font-family:inherit;box-sizing:border-box;"></textarea>
+                        <textarea id="fPortalDomains" rows="3" placeholder="company.com" style="width:100%;padding:var(--space-2, 8px);border:1px solid var(--border,#ccc);border-radius:var(--radius-sm, 4px);background:var(--surface,#fff);color:var(--text,#333);font-family:inherit;box-sizing:border-box;"></textarea>
                     </div>
                     <div class="checkbox-field">
                         <input type="checkbox" id="fPortalShowButton" checked>

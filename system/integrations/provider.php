@@ -80,20 +80,20 @@ $companies    = $multiCompany ? getAllTenants($conn, true) : [];
         .modal-box .sys-modal-head { margin: 0; font-size: var(--font-size-2xl, 18px); }
         .map-section { margin-bottom: 26px; }
         .map-section h4 {
-            margin: 0 0 4px; font-size: var(--font-size-xl, 16px); color: var(--text); font-weight: 600;
+            margin: 0 0 var(--space-1, 4px); font-size: var(--font-size-xl, 16px); color: var(--text); font-weight: 600;
         }
         .map-section .map-hint {
-            font-size: var(--font-size-sm, 12px); color: var(--text-muted); margin-bottom: 12px; line-height: 1.5;
+            font-size: var(--font-size-sm, 12px); color: var(--text-muted); margin-bottom: var(--space-3, 12px); line-height: 1.5;
         }
         .map-row {
             display: grid; grid-template-columns: 1fr 24px 1fr; align-items: center;
-            gap: 10px; margin-bottom: 8px;
+            gap: 10px; margin-bottom: var(--space-2, 8px);
         }
         .map-row .map-local { font-size: var(--font-size-lg, 14px); color: var(--text); }
         .map-row .map-arrow { text-align: center; color: var(--text-faint); }
         .map-row select, .map-row input[type=text] {
             width: 100%; padding: 7px 10px; border: 1px solid var(--border);
-            border-radius: 6px; background: var(--surface); color: var(--text); font-size: var(--font-size-lg, 14px);
+            border-radius: var(--radius-md, 6px); background: var(--surface); color: var(--text); font-size: var(--font-size-lg, 14px);
         }
         .map-row.map-default .map-local { font-style: italic; color: var(--text-muted); }
         .map-empty { font-size: var(--font-size-md, 13px); color: var(--text-muted); }
@@ -103,7 +103,7 @@ $companies    = $multiCompany ? getAllTenants($conn, true) : [];
         .map-group {
             font-size: var(--font-size-xs, 11px); text-transform: uppercase; letter-spacing: .05em;
             color: var(--text-muted); font-weight: 600;
-            margin: 16px 0 6px; padding-bottom: 4px; border-bottom: 1px solid var(--border-soft);
+            margin: var(--space-4, 16px) 0 6px; padding-bottom: var(--space-1, 4px); border-bottom: 1px solid var(--border-soft);
         }
         .map-group:first-child { margin-top: 0; }
     </style>
@@ -270,7 +270,7 @@ $companies    = $multiCompany ? getAllTenants($conn, true) : [];
         <div class="modal-box map-box sys-modal sys-modal-wide" role="dialog" aria-modal="true" aria-labelledby="mapTitle">
             <h3 class="sys-modal-head" id="mapTitle"><?php echo htmlspecialchars(t('system.integrations.mapping_title')); ?></h3>
             <div class="sys-modal-body">
-            <div class="hint" style="margin:0 0 20px;">
+            <div class="hint" style="margin:0 0 var(--space-5, 20px);">
                 <?php echo htmlspecialchars(t('system.integrations.mapping_intro', ['name' => $meta['name']])); ?>
                 <?php /* Deep-linked to the mapping step: this modal is precisely
                          where somebody who does not know the tracker's vocabulary

@@ -93,26 +93,26 @@ $sample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current()));
 
         .settings-card {
             background: var(--surface, #fff);
-            border-radius: 8px;
-            padding: 24px;
+            border-radius: var(--radius-lg, 8px);
+            padding: var(--space-6, 24px);
             box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.08));
-            margin-bottom: 24px;
+            margin-bottom: var(--space-6, 24px);
         }
 
-        .settings-card h3 { font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #333); margin: 0 0 4px 0; }
+        .settings-card h3 { font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #333); margin: 0 0 var(--space-1, 4px) 0; }
         .settings-card .card-desc { font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); margin: 0 0 18px 0; line-height: 1.5; }
 
         /* The example IS the label - a rendered '25.08.2026' explains the choice
            better than any name we could give it, so the name is the small print. */
-        .fmt-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 8px; }
+        .fmt-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-2, 8px); }
 
         .fmt-option {
             display: flex;
             align-items: center;
             gap: 10px;
-            padding: 10px 12px;
+            padding: 10px var(--space-3, 12px);
             border: 1px solid var(--border, #ddd);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             cursor: pointer;
             transition: border-color .12s ease, background .12s ease;
         }
@@ -130,10 +130,10 @@ $sample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current()));
         .df-preview {
             display: flex;
             align-items: baseline;
-            gap: 12px;
+            gap: var(--space-3, 12px);
             flex-wrap: wrap;
-            padding: 16px 18px;
-            border-radius: 6px;
+            padding: var(--space-4, 16px) 18px;
+            border-radius: var(--radius-md, 6px);
             background: var(--surface-2, #f7f8fa);
             border: 1px solid var(--border, #ddd);
         }
@@ -145,8 +145,8 @@ $sample = new DateTime('2026-08-05 14:30:00', new DateTimeZone(Tz::current()));
             color: var(--text-muted, #666);
             line-height: 1.6;
             margin-top: 14px;
-            padding: 12px 14px;
-            border-radius: 6px;
+            padding: var(--space-3, 12px) 14px;
+            border-radius: var(--radius-md, 6px);
             background: var(--surface-2, #f7f8fa);
         }
         .info-note strong { color: var(--text, #333); }

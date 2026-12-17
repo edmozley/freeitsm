@@ -63,9 +63,9 @@ $e = function (string $k, array $p = []): string { return htmlspecialchars(t('sy
         }
         /* Page layout, title and subtitle: assets/css/system-page.css (.sys-page on .st-wrap). */
         .st-wrap { height: calc(100vh - 48px); overflow-y: auto; background: var(--app-bg, #f5f7fa); }
-        .st-table-wrap { overflow-x: auto; background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: 10px; }
+        .st-table-wrap { overflow-x: auto; background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-xl, 10px); }
         table.st { width: 100%; border-collapse: collapse; }
-        table.st th, table.st td { text-align: left; padding: 10px 12px; border-bottom: 1px solid var(--border-soft, #f2f2f2); font-size: var(--font-size-md, 13px); color: var(--text, #444); vertical-align: top; }
+        table.st th, table.st td { text-align: left; padding: 10px var(--space-3, 12px); border-bottom: 1px solid var(--border-soft, #f2f2f2); font-size: var(--font-size-md, 13px); color: var(--text, #444); vertical-align: top; }
         table.st th { background: var(--surface-3, #f9fafb); font-weight: 600; font-size: var(--font-size-sm, 12px); white-space: nowrap; }
         table.st th.num, table.st td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
         table.st tbody tr:last-child td { border-bottom: none; }
@@ -78,7 +78,7 @@ $e = function (string $k, array $p = []): string { return htmlspecialchars(t('sy
         .st-bad { color: var(--danger-text, #c0392b); }
         .st-ok { color: var(--success-text, #065f46); }
         .st-foot { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin-top: 10px; }
-        .st-foot p { margin: 4px 0; }
+        .st-foot p { margin: var(--space-1, 4px) 0; }
         .st-error { color: var(--danger-text, #c0392b); font-size: var(--font-size-md, 13px); }
         .st-newest { white-space: nowrap; }
         /* Phone: each folder becomes a card - name, path, then its figures with their
@@ -91,7 +91,7 @@ $e = function (string $k, array $p = []): string { return htmlspecialchars(t('sy
             table.st { white-space: normal !important; overflow-x: visible !important; }
             table.st, table.st tbody, table.st tfoot { display: block; }
             table.st thead { display: none; }
-            table.st tr { display: flex; flex-wrap: wrap; gap: 4px 16px; padding: 10px 12px; border-bottom: 1px solid var(--border-soft, #f2f2f2); width: 100%; box-sizing: border-box; }
+            table.st tr { display: flex; flex-wrap: wrap; gap: var(--space-1, 4px) var(--space-4, 16px); padding: 10px var(--space-3, 12px); border-bottom: 1px solid var(--border-soft, #f2f2f2); width: 100%; box-sizing: border-box; }
             table.st td { min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
             table.st tbody tr:last-child { border-bottom: none; }
             table.st td, table.st tfoot td { display: block; padding: 0; border: none; text-align: left; }

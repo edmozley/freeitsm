@@ -67,33 +67,33 @@ $sysName   = function_exists('systemName') ? systemName() : 'FreeITSM';
 }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-.wrap { max-width: 760px; margin: 0 auto; padding: 24px 16px 120px; }
+.wrap { max-width: 760px; margin: 0 auto; padding: var(--space-6, 24px) var(--space-4, 16px) 120px; }
 .brand { font-size: var(--font-size-md, 13px); color: var(--muted); letter-spacing: .3px; margin-bottom: 14px; }
-.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 24px; margin-bottom: 16px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: var(--space-6, 24px); margin-bottom: var(--space-4, 16px); }
 h1 { font-size: var(--font-size-4xl, 24px); margin: 0 0 6px; line-height: 1.3; }
 .sub { color: var(--muted); margin: 0 0 18px; }
-.facts { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0 20px; padding: 0; list-style: none; }
-.facts li { background: var(--accent-soft); border-radius: 999px; padding: 6px 14px; font-size: var(--font-size-lg, 14px); }
-.rules { margin: 0 0 22px; padding-left: 20px; color: var(--muted); }
+.facts { display: flex; flex-wrap: wrap; gap: 10px; margin: var(--space-4, 16px) 0 var(--space-5, 20px); padding: 0; list-style: none; }
+.facts li { background: var(--accent-soft); border-radius: var(--radius-pill, 999px); padding: 6px 14px; font-size: var(--font-size-lg, 14px); }
+.rules { margin: 0 0 22px; padding-left: var(--space-5, 20px); color: var(--muted); }
 .rules li { margin-bottom: 6px; }
-.btn { appearance: none; border: 0; border-radius: 8px; background: var(--accent); color: #fff; font: 600 16px/1 inherit; font-family: inherit; padding: 14px 26px; cursor: pointer; }
+.btn { appearance: none; border: 0; border-radius: var(--radius-lg, 8px); background: var(--accent); color: #fff; font: 600 16px/1 inherit; font-family: inherit; padding: 14px 26px; cursor: pointer; }
 .btn:disabled { opacity: .6; cursor: default; }
 .btn-ghost { background: transparent; color: var(--accent); border: 1px solid var(--line); }
 .q { scroll-margin-top: 80px; }
-.q-head { display: flex; justify-content: space-between; gap: 12px; font-size: var(--font-size-md, 13px); color: var(--muted); margin-bottom: 8px; }
+.q-head { display: flex; justify-content: space-between; gap: var(--space-3, 12px); font-size: var(--font-size-md, 13px); color: var(--muted); margin-bottom: var(--space-2, 8px); }
 .q-text { font-size: var(--font-size-2xl, 18px); margin: 0 0 14px; white-space: pre-wrap; }
-.opt { display: flex; gap: 12px; align-items: flex-start; padding: 12px 14px; border: 1px solid var(--line); border-radius: 8px; margin-bottom: 8px; cursor: pointer; }
+.opt { display: flex; gap: var(--space-3, 12px); align-items: flex-start; padding: var(--space-3, 12px) 14px; border: 1px solid var(--line); border-radius: var(--radius-lg, 8px); margin-bottom: var(--space-2, 8px); cursor: pointer; }
 .opt:hover { border-color: var(--accent); }
 .opt input { width: 20px; height: 20px; margin: 2px 0 0; flex: 0 0 auto; accent-color: var(--accent); }
 .opt.on { border-color: var(--accent); background: var(--accent-soft); }
 .saved { color: var(--ok); }
-.bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); padding: 12px 16px; }
+.bar { position: fixed; left: 0; right: 0; bottom: 0; background: var(--card); border-top: 1px solid var(--line); padding: var(--space-3, 12px) var(--space-4, 16px); }
 .bar-in { max-width: 760px; margin: 0 auto; display: flex; align-items: center; gap: 14px; }
 .bar-in .grow { flex: 1; min-width: 0; font-size: var(--font-size-lg, 14px); color: var(--muted); }
 .clock { font: 700 20px/1 ui-monospace, Consolas, monospace; }
 .clock.low { color: var(--warn); }
-.msg { text-align: center; padding: 40px 24px; }
-.msg .big { font-size: 44px; margin-bottom: 8px; }
+.msg { text-align: center; padding: 40px var(--space-6, 24px); }
+.msg .big { font-size: 44px; margin-bottom: var(--space-2, 8px); }
 .err { color: var(--warn); font-size: var(--font-size-lg, 14px); margin-top: 10px; min-height: 1em; }
 </style>
 </head>

@@ -55,7 +55,7 @@ try {
     <script src="../../assets/js/i18n.js?v=4"></script>
     <style>
         body { background: var(--app-bg,#f5f5f5); --accent: var(--cmdb-accent); }
-        .container { height: calc(100vh - 48px); overflow-y: auto; max-width: none; margin: 24px 0; padding: 0 20px; }
+        .container { height: calc(100vh - 48px); overflow-y: auto; max-width: none; margin: var(--space-6, 24px) 0; padding: 0 var(--space-5, 20px); }
         /* Tabs + tab-content come from inbox.css (canonical). Only the
            module-accent colour is overridden here so the active tab + hover
            read as CMDB-magenta. */
@@ -65,15 +65,15 @@ try {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 16px;
+            margin-bottom: var(--space-4, 16px);
         }
         .section-header h2 { font-size: var(--font-size-2xl, 18px); color: var(--text,#111827); margin: 0; }
         .add-btn {
             background: var(--cmdb-accent,#be185d);
             color: white;
             border: none;
-            padding: 8px 16px;
-            border-radius: 4px;
+            padding: var(--space-2, 8px) var(--space-4, 16px);
+            border-radius: var(--radius-sm, 4px);
             cursor: pointer;
             font-weight: 500;
             font-size: var(--font-size-md, 13px);
@@ -83,14 +83,14 @@ try {
         table { width: 100%; border-collapse: collapse; }
         thead th {
             text-align: left;
-            padding: 10px 12px;
+            padding: 10px var(--space-3, 12px);
             font-size: var(--font-size-sm, 12px);
             text-transform: uppercase;
             color: var(--text-muted,#6b7280);
             border-bottom: 1px solid var(--border,#e5e7eb);
             font-weight: 600;
         }
-        tbody td { padding: 12px; border-bottom: 1px solid var(--border-soft,#f3f4f6); font-size: var(--font-size-lg, 14px); color: var(--text,#1f2937); }
+        tbody td { padding: var(--space-3, 12px); border-bottom: 1px solid var(--border-soft,#f3f4f6); font-size: var(--font-size-lg, 14px); color: var(--text,#1f2937); }
         tbody tr:hover { background: var(--surface-2,#fafafa); }
 
         .action-btn {
@@ -99,8 +99,8 @@ try {
             color: var(--text-muted,#666);
             cursor: pointer;
             padding: 6px;
-            margin-right: 4px;
-            border-radius: 4px;
+            margin-right: var(--space-1, 4px);
+            border-radius: var(--radius-sm, 4px);
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -113,9 +113,9 @@ try {
 
         .badge {
             display: inline-block;
-            padding: 2px 8px;
+            padding: 2px var(--space-2, 8px);
             font-size: var(--font-size-sm, 12px);
-            border-radius: 999px;
+            border-radius: var(--radius-pill, 999px);
             background: var(--surface-3, #f3f4f6);
             color: var(--text, #374151);
         }
@@ -132,7 +132,7 @@ try {
            tertiary action used for the Test connection button. */
         .modal-content { width: 600px; max-width: 95vw; }
         .modal-content.wide { width: 900px; }
-        .form-check { display: flex; align-items: center; gap: 8px; font-size: var(--font-size-lg, 14px); }
+        .form-check { display: flex; align-items: center; gap: var(--space-2, 8px); font-size: var(--font-size-lg, 14px); }
         .form-check input[type="checkbox"] { width: auto; }
 
         .btn-primary { background: var(--cmdb-accent,#be185d); color: white; }
@@ -143,7 +143,7 @@ try {
         .empty-row { text-align: center; padding: 30px; color: var(--text-dim,#9ca3af); font-style: italic; }
         .key-hint { font-family: 'Consolas', 'Monaco', monospace; font-size: var(--font-size-sm, 12px); color: var(--text-muted,#6b7280); }
 
-        .test-result { margin-top: 16px; padding: 10px 14px; border-radius: 4px; font-size: var(--font-size-md, 13px); display: none; }
+        .test-result { margin-top: var(--space-4, 16px); padding: 10px 14px; border-radius: var(--radius-sm, 4px); font-size: var(--font-size-md, 13px); display: none; }
         .test-result.success { background: var(--success-bg,#dcfce7); color: var(--success-text,#166534); display: block; }
         .test-result.error { background: var(--danger-bg,#fee2e2); color: var(--danger-text,#991b1b); display: block; }
 
@@ -153,7 +153,7 @@ try {
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 28px;
-            margin-top: 24px;
+            margin-top: var(--space-6, 24px);
         }
         .ai-col-right { display: flex; flex-direction: column; }
         .ai-col-right .form-group { flex: 1; display: flex; flex-direction: column; }
@@ -167,8 +167,8 @@ try {
             background: linear-gradient(135deg, #ec4899, #be185d);
             color: white;
             border: none;
-            padding: 8px 14px;
-            border-radius: 4px;
+            padding: var(--space-2, 8px) 14px;
+            border-radius: var(--radius-sm, 4px);
             cursor: pointer;
             font-size: var(--font-size-md, 13px);
             font-weight: 500;
@@ -195,40 +195,40 @@ try {
             padding: 14px;
             background: #fdf2f8;
             border-left: 3px solid var(--cmdb-accent,#be185d);
-            border-radius: 0 4px 4px 0;
+            border-radius: 0 var(--radius-sm, 4px) var(--radius-sm, 4px) 0;
         }
         [data-theme-mode="dark"] .ai-question { background: rgba(190,24,93,0.14); }
         .ai-question label { font-weight: 500; color: var(--text,#1f2937); display: block; margin-bottom: 6px; font-size: var(--font-size-lg, 14px); }
-        .ai-question .examples { color: var(--text-muted,#6b7280); font-size: var(--font-size-sm, 12px); font-style: italic; margin-bottom: 8px; }
-        .ai-question input { width: 100%; padding: 8px 10px; border: 1px solid var(--border,#e5e7eb); border-radius: 4px; font-size: var(--font-size-md, 13px); }
+        .ai-question .examples { color: var(--text-muted,#6b7280); font-size: var(--font-size-sm, 12px); font-style: italic; margin-bottom: var(--space-2, 8px); }
+        .ai-question input { width: 100%; padding: var(--space-2, 8px) 10px; border: 1px solid var(--border,#e5e7eb); border-radius: var(--radius-sm, 4px); font-size: var(--font-size-md, 13px); }
         .ai-question input:focus { outline: none; border-color: var(--cmdb-accent,#be185d); }
 
         .ai-suggestion {
             display: flex;
-            gap: 12px;
-            padding: 12px;
+            gap: var(--space-3, 12px);
+            padding: var(--space-3, 12px);
             border: 1px solid var(--border,#e5e7eb);
-            border-radius: 6px;
-            margin-bottom: 8px;
+            border-radius: var(--radius-md, 6px);
+            margin-bottom: var(--space-2, 8px);
             transition: background 0.15s;
         }
         .ai-suggestion:hover { background: var(--surface-2,#fafafa); }
-        .ai-suggestion input[type="checkbox"] { margin-top: 4px; flex-shrink: 0; transform: scale(1.2); accent-color: var(--cmdb-accent,#be185d); }
+        .ai-suggestion input[type="checkbox"] { margin-top: var(--space-1, 4px); flex-shrink: 0; transform: scale(1.2); accent-color: var(--cmdb-accent,#be185d); }
         .ai-suggestion .sug-body { flex: 1; min-width: 0; }
-        .ai-suggestion .sug-head { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 4px; }
+        .ai-suggestion .sug-head { display: flex; gap: var(--space-2, 8px); align-items: center; flex-wrap: wrap; margin-bottom: var(--space-1, 4px); }
         .ai-suggestion .sug-label { font-weight: 600; color: var(--text,#1f2937); font-size: var(--font-size-lg, 14px); }
         .ai-suggestion .sug-key { font-family: 'Consolas', 'Monaco', monospace; font-size: var(--font-size-sm, 12px); color: var(--text-muted,#6b7280); }
-        .ai-suggestion .sug-why { color: var(--text-muted,#4b5563); font-size: var(--font-size-md, 13px); line-height: 1.4; margin-top: 4px; }
-        .ai-suggestion .sug-meta { color: var(--text-muted,#6b7280); font-size: var(--font-size-sm, 12px); margin-top: 4px; }
+        .ai-suggestion .sug-why { color: var(--text-muted,#4b5563); font-size: var(--font-size-md, 13px); line-height: 1.4; margin-top: var(--space-1, 4px); }
+        .ai-suggestion .sug-meta { color: var(--text-muted,#6b7280); font-size: var(--font-size-sm, 12px); margin-top: var(--space-1, 4px); }
 
         /* GH #433: class icon picker - same look as the asset type one */
-        .ic-picked { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+        .ic-picked { display: flex; align-items: center; gap: 10px; margin-bottom: var(--space-2, 8px); }
         .ic-preview { display: inline-flex; width: 24px; height: 24px; color: var(--cmdb-accent, #be185d); }
         .ic-name { font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); flex: 1; }
         .ic-grid {
             display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
-            gap: 4px; max-height: 190px; overflow-y: auto;
-            border: 1px solid var(--border, #e0e0e0); border-radius: 6px; padding: 6px;
+            gap: var(--space-1, 4px); max-height: 190px; overflow-y: auto;
+            border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-md, 6px); padding: 6px;
         }
         .ic-tile {
             display: flex; align-items: center; justify-content: center;
@@ -257,13 +257,13 @@ try {
         <div class="tab-content<?php echo $activeTabId === 'classes' ? ' active' : ''; ?>" id="classes-tab" data-capability="<?php echo capKey(Cap::CMDB_CLASSES); ?>">
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('cmdb.settings.classes_heading')); ?></h2>
-                <div style="display: flex; gap: 8px;">
+                <div style="display: flex; gap: var(--space-2, 8px);">
                     <?php /* GH #313: add the starter classes - only what is missing, after a preview */ ?>
                     <button class="add-btn" id="starterClassesBtn" onclick="openStarterClasses()" title="<?php echo htmlspecialchars(t('cmdb.starter.button_title')); ?>"><?php echo htmlspecialchars(t('cmdb.starter.button')); ?></button>
                     <button class="add-btn" onclick="openClassModal()"><?php echo htmlspecialchars(t('cmdb.settings.add')); ?></button>
                 </div>
             </div>
-            <p style="color: var(--text-muted,#6b7280); font-size: var(--font-size-md, 13px); margin-bottom: 16px; max-width: 720px;">
+            <p style="color: var(--text-muted,#6b7280); font-size: var(--font-size-md, 13px); margin-bottom: var(--space-4, 16px); max-width: 720px;">
                 <?php echo t('cmdb.settings.classes_intro'); ?>
             </p>
             <?php
@@ -276,7 +276,7 @@ try {
                 $caFacts = cmdbAssistFactCount($caConn, getActiveTenantId($caConn, (int)$_SESSION['analyst_id']));
             } catch (Throwable $e) { $caFacts = 0; }
             if ($caFacts > 0): ?>
-            <p style="margin: -8px 0 16px;"><button type="button" class="ca-learned-link" data-ca-open="learned"><?php echo htmlspecialchars(t('cmdb.assistant.learned_link', ['count' => $caFacts])); ?></button></p>
+            <p style="margin: -8px 0 var(--space-4, 16px);"><button type="button" class="ca-learned-link" data-ca-open="learned"><?php echo htmlspecialchars(t('cmdb.assistant.learned_link', ['count' => $caFacts])); ?></button></p>
             <?php endif; ?>
             <table>
                 <thead>
@@ -305,7 +305,7 @@ try {
                 <h2><?php echo htmlspecialchars(t('cmdb.settings.rel_types_heading')); ?></h2>
                 <button class="add-btn" onclick="openRelTypeModal()"><?php echo htmlspecialchars(t('cmdb.settings.add')); ?></button>
             </div>
-            <p style="color: var(--text-muted,#6b7280); font-size: var(--font-size-md, 13px); margin-bottom: 16px; max-width: 720px;">
+            <p style="color: var(--text-muted,#6b7280); font-size: var(--font-size-md, 13px); margin-bottom: var(--space-4, 16px); max-width: 720px;">
                 <?php echo t('cmdb.settings.rel_types_intro'); ?>
             </p>
             <table>
@@ -334,20 +334,20 @@ try {
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('cmdb.settings.impact_heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted,#6b7280); font-size: var(--font-size-md, 13px); margin-bottom: 16px; max-width: 720px;">
+            <p style="color: var(--text-muted,#6b7280); font-size: var(--font-size-md, 13px); margin-bottom: var(--space-4, 16px); max-width: 720px;">
                 <?php echo htmlspecialchars(t('cmdb.settings.impact_intro')); ?>
             </p>
             <form id="impactForm" onsubmit="saveImpactSettings(event)" style="max-width: 640px;">
-                <label style="display: block; font-weight: 600; margin-bottom: 8px;"><?php echo htmlspecialchars(t('cmdb.settings.impact_unknown_label')); ?></label>
-                <label style="display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; cursor: pointer;">
+                <label style="display: block; font-weight: 600; margin-bottom: var(--space-2, 8px);"><?php echo htmlspecialchars(t('cmdb.settings.impact_unknown_label')); ?></label>
+                <label style="display: flex; gap: 10px; align-items: flex-start; padding: var(--space-2, 8px) 0; cursor: pointer;">
                     <input type="radio" name="impactUnknown" value="assume" style="margin-top: 3px;">
                     <span><strong><?php echo htmlspecialchars(t('cmdb.settings.impact_unknown_assume')); ?></strong><br><small style="color: var(--text-muted,#6b7280);"><?php echo htmlspecialchars(t('cmdb.settings.impact_unknown_assume_hint')); ?></small></span>
                 </label>
-                <label style="display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; cursor: pointer;">
+                <label style="display: flex; gap: 10px; align-items: flex-start; padding: var(--space-2, 8px) 0; cursor: pointer;">
                     <input type="radio" name="impactUnknown" value="unknown" style="margin-top: 3px;">
                     <span><strong><?php echo htmlspecialchars(t('cmdb.settings.impact_unknown_unknown')); ?></strong><br><small style="color: var(--text-muted,#6b7280);"><?php echo htmlspecialchars(t('cmdb.settings.impact_unknown_unknown_hint')); ?></small></span>
                 </label>
-                <div style="margin-top: 12px;">
+                <div style="margin-top: var(--space-3, 12px);">
                     <button type="submit" class="btn btn-primary"><?php echo htmlspecialchars(t('cmdb.settings.asset_card_save')); ?></button>
                 </div>
             </form>
@@ -360,17 +360,17 @@ try {
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('cmdb.settings.asset_card_heading')); ?></h2>
             </div>
-            <p style="color: var(--text-muted,#6b7280); font-size: var(--font-size-md, 13px); margin-bottom: 16px; max-width: 720px;">
+            <p style="color: var(--text-muted,#6b7280); font-size: var(--font-size-md, 13px); margin-bottom: var(--space-4, 16px); max-width: 720px;">
                 <?php echo htmlspecialchars(t('cmdb.settings.asset_card_intro')); ?>
             </p>
             <form id="assetCardForm" onsubmit="saveAssetCard(event)" style="max-width: 640px;">
                 <?php require_once '../../includes/services/asset_ci_links.php'; foreach (AssetCiLinkService::CARD_FIELDS as $cf): ?>
-                <label style="display: flex; gap: 10px; align-items: flex-start; padding: 8px 0; cursor: pointer;">
+                <label style="display: flex; gap: 10px; align-items: flex-start; padding: var(--space-2, 8px) 0; cursor: pointer;">
                     <input type="checkbox" name="assetCardField" value="<?php echo htmlspecialchars($cf); ?>" style="margin-top: 3px;">
                     <span><?php echo htmlspecialchars(t('cmdb.settings.asset_card_' . $cf)); ?></span>
                 </label>
                 <?php endforeach; ?>
-                <div style="margin-top: 12px;">
+                <div style="margin-top: var(--space-3, 12px);">
                     <button type="submit" class="btn btn-primary"><?php echo htmlspecialchars(t('cmdb.settings.asset_card_save')); ?></button>
                 </div>
             </form>
@@ -395,14 +395,14 @@ try {
             <?php renderAiSettingsPanel('cmdb_ai'); ?>
 
             <!-- CMDB-specific custom instructions, saved separately. -->
-            <form id="cmdbAiExtrasForm" onsubmit="saveCmdbAiExtras(event)" style="max-width: 640px; margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border,#e0e0e0);">
+            <form id="cmdbAiExtrasForm" onsubmit="saveCmdbAiExtras(event)" style="max-width: 640px; margin-top: 28px; padding-top: var(--space-5, 20px); border-top: 1px solid var(--border,#e0e0e0);">
                 <div class="form-group">
                     <label for="aiCustomInstructions"><?php echo htmlspecialchars(t('cmdb.settings.ai_custom')); ?> <span style="color: var(--text-dim,#999); font-weight: normal;"><?php echo htmlspecialchars(t('cmdb.settings.ai_custom_optional')); ?></span></label>
                     <textarea id="aiCustomInstructions" maxlength="4000"
                               placeholder="<?php echo htmlspecialchars(t('cmdb.settings.ai_custom_placeholder')); ?>"></textarea>
                     <small><?php echo htmlspecialchars(t('cmdb.settings.ai_custom_help')); ?></small>
                 </div>
-                <div style="margin-top: 12px;">
+                <div style="margin-top: var(--space-3, 12px);">
                     <button type="submit" class="btn btn-primary"><?php echo htmlspecialchars(t('cmdb.settings.ai_save')); ?></button>
                 </div>
             </form>
@@ -416,22 +416,22 @@ try {
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('common.left_panel.tab')); ?></h2>
             </div>
-            <p style="color: var(--text-muted,#666); margin-bottom: 20px;"><?php echo htmlspecialchars(t('cmdb.settings.left_panel_intro')); ?></p>
+            <p style="color: var(--text-muted,#666); margin-bottom: var(--space-5, 20px);"><?php echo htmlspecialchars(t('cmdb.settings.left_panel_intro')); ?></p>
 
             <form id="leftPanelForm" autocomplete="off" onsubmit="event.preventDefault();">
                 <div class="form-group">
                     <label style="display: block; margin-bottom: 10px; font-weight: 500; color: var(--text,#333);"><?php echo htmlspecialchars(t('common.left_panel.visibility')); ?></label>
-                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border,#ddd); border-radius: 6px; margin-bottom: 8px; cursor: pointer;">
+                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border,#ddd); border-radius: var(--radius-md, 6px); margin-bottom: var(--space-2, 8px); cursor: pointer;">
                         <input type="radio" name="cmdbSidebarMode" value="always" onchange="saveSidebarMode(this.value)">
                         <strong><?php echo htmlspecialchars(t('common.left_panel.always')); ?></strong>
-                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-muted,#777); margin-top: 4px; margin-left: 22px;">
+                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-muted,#777); margin-top: var(--space-1, 4px); margin-left: 22px;">
                             <?php echo htmlspecialchars(t('cmdb.settings.left_panel_always_desc')); ?>
                         </span>
                     </label>
-                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border,#ddd); border-radius: 6px; cursor: pointer;">
+                    <label style="display: block; padding: 10px 14px; border: 1px solid var(--border,#ddd); border-radius: var(--radius-md, 6px); cursor: pointer;">
                         <input type="radio" name="cmdbSidebarMode" value="hover" onchange="saveSidebarMode(this.value)">
                         <strong><?php echo htmlspecialchars(t('common.left_panel.hover')); ?></strong>
-                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-muted,#777); margin-top: 4px; margin-left: 22px;">
+                        <span style="display: block; font-size: var(--font-size-sm, 12px); color: var(--text-muted,#777); margin-top: var(--space-1, 4px); margin-left: 22px;">
                             <?php echo htmlspecialchars(t('cmdb.settings.left_panel_hover_desc')); ?>
                         </span>
                     </label>
@@ -503,10 +503,10 @@ try {
             <div class="modal-body">
                 <div class="section-header">
                     <h2 style="font-size: var(--font-size-lg, 14px);"><?php echo htmlspecialchars(t('cmdb.settings.props_heading')); ?></h2>
-                    <div style="display: flex; gap: 8px;">
+                    <div style="display: flex; gap: var(--space-2, 8px);">
                         <?php require_once '../../includes/ai_settings.php'; if (aiFeatureReady(connectToDatabase(), 'cmdb_ai')): // GH #309 ?>
                         <button class="btn-ai" onclick="openAiSuggestModal()" title="<?php echo htmlspecialchars(t('cmdb.settings.suggest_ai_title')); ?>">
-                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: 4px;"><path d="M12 3l1.9 5.8L20 10l-5 4.5L16.5 21 12 17.8 7.5 21 9 14.5 4 10l6.1-1.2z"/></svg>
+                            <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="vertical-align: -2px; margin-right: var(--space-1, 4px);"><path d="M12 3l1.9 5.8L20 10l-5 4.5L16.5 21 12 17.8 7.5 21 9 14.5 4 10l6.1-1.2z"/></svg>
                             <?php echo htmlspecialchars(t('cmdb.settings.suggest_ai')); ?>
                         </button>
                         <?php endif; ?>
@@ -696,7 +696,7 @@ try {
 
                 <!-- Stage 1: questions form -->
                 <div class="ai-stage" id="aiStageQuestions">
-                    <p style="color: var(--text-muted,#4b5563); font-size: var(--font-size-md, 13px); margin-bottom: 16px;">
+                    <p style="color: var(--text-muted,#4b5563); font-size: var(--font-size-md, 13px); margin-bottom: var(--space-4, 16px);">
                         <?php echo t('cmdb.ai_suggest.questions_intro'); ?>
                     </p>
                     <div id="aiQuestionsList"></div>
@@ -714,7 +714,7 @@ try {
 
                 <!-- Stage 3: suggestions list -->
                 <div class="ai-stage" id="aiStageSuggestions">
-                    <p style="color: var(--text-muted,#4b5563); font-size: var(--font-size-md, 13px); margin-bottom: 16px;">
+                    <p style="color: var(--text-muted,#4b5563); font-size: var(--font-size-md, 13px); margin-bottom: var(--space-4, 16px);">
                         <?php echo t('cmdb.ai_suggest.suggestions_intro'); ?>
                     </p>
                     <div id="aiSuggestionsList"></div>
@@ -722,14 +722,14 @@ try {
 
                 <!-- Result stage (shown after bulk-add finishes — stays put until OK) -->
                 <div class="ai-stage" id="aiStageResult">
-                    <div id="aiResultSummary" style="margin-bottom: 16px; padding: 14px; border-radius: 6px;"></div>
+                    <div id="aiResultSummary" style="margin-bottom: var(--space-4, 16px); padding: 14px; border-radius: var(--radius-md, 6px);"></div>
                     <div id="aiResultDetails"></div>
                 </div>
 
                 <!-- Error stage -->
                 <div class="ai-stage" id="aiStageError">
                     <div style="padding: 30px; text-align: center;">
-                        <p style="color: var(--danger-text,#b91c1c); font-size: var(--font-size-lg, 14px); margin-bottom: 12px;" id="aiErrorMessage"></p>
+                        <p style="color: var(--danger-text,#b91c1c); font-size: var(--font-size-lg, 14px); margin-bottom: var(--space-3, 12px);" id="aiErrorMessage"></p>
                         <button class="btn btn-secondary" onclick="closeAiSuggestModal()"><?php echo htmlspecialchars(t('cmdb.ai_suggest.close')); ?></button>
                     </div>
                 </div>

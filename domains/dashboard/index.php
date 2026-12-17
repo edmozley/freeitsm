@@ -122,12 +122,12 @@ $translationNamespaces = ['common', 'domains'];
             });
 
             document.getElementById('dAttention').innerHTML = d.attention.length ? d.attention.map(a =>
-                '<div style="display:flex;gap:10px;align-items:center;padding:8px 0;border-bottom:1px solid var(--border-soft,#eee)">' + (a.health ? health({ state: a.health }) : grade(a.security_grade))
+                '<div style="display:flex;gap:10px;align-items:center;padding:var(--space-2, 8px) 0;border-bottom:1px solid var(--border-soft,#eee)">' + (a.health ? health({ state: a.health }) : grade(a.security_grade))
                 + '<div style="flex:1;min-width:0"><a href="../view.php?id=' + a.id + '" style="font-weight:600;text-decoration:none;color:var(--text,#222)">' + esc(a.domain_name) + '</a>'
                 + (a.company_name && d.multi_company ? ' <span class="dom-sub">' + esc(a.company_name) + '</span>' : '')
                 + '<div class="dom-sub">' + a.reasons.map(r => esc(T('reason.' + r))).join(' · ') + '</div></div>'
                 + (a.days_left !== null ? daysPill(a.days_left) : '') + '</div>').join('')
-                : '<div class="dom-empty" style="padding:20px">' + esc(T('dash.all_clear')) + '</div>';
+                : '<div class="dom-empty" style="padding:var(--space-5, 20px)">' + esc(T('dash.all_clear')) + '</div>';
 
             const e = d.email;
             const line = (l, n, cls) => '<div class="dom-bar-row" style="grid-template-columns:1fr 60px"><div>' + esc(l) + '</div><div style="text-align:right"><span class="dom-pill ' + cls + '">' + n + '</span></div></div>';
@@ -136,7 +136,7 @@ $translationNamespaces = ['common', 'domains'];
                 + line(T('dash.dmarc_enforced'), e.dmarc_enforced, 'green') + line(T('dash.dmarc_monitor'), e.dmarc_monitor, e.dmarc_monitor ? 'amber' : 'grey')
                 + line(T('dash.dmarc_missing'), e.dmarc_missing, e.dmarc_missing ? 'red' : 'grey')
                 + line(T('dash.lockdown_ok'), e.lockdown_ok, 'green') + line(T('dash.lockdown_bad'), e.lockdown_bad, e.lockdown_bad ? 'red' : 'grey')
-                + '<div class="dom-hint" style="margin-top:8px">' + esc(T('dash.email_note')) + '</div>';
+                + '<div class="dom-hint" style="margin-top:var(--space-2, 8px)">' + esc(T('dash.email_note')) + '</div>';
 
             document.getElementById('dRegistrar').innerHTML = bars(d.by_registrar, s.total, M);
             if (d.multi_company && d.by_company.length) {

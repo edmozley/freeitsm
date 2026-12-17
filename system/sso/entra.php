@@ -114,33 +114,33 @@ function et(string $k, array $params = []): string { return htmlspecialchars(t('
            the sticky save bar is the last element (see provider.php). */
         .prov-wrap { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
         @media (min-width: 701px) { .prov-wrap.sys-page { padding-bottom: 0; } }
-        .prov-card { background: var(--surface, #fff); border-radius: 8px; padding: 22px; box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.08)); }
+        .prov-card { background: var(--surface, #fff); border-radius: var(--radius-lg, 8px); padding: 22px; box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.08)); }
         .fld { margin-bottom: 18px; }
         .fld label { display: block; font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--text, #333); margin-bottom: 3px; }
         .fld .hint, .hint { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin-bottom: 6px; line-height: 1.5; }
         .fld input[type=text], .fld input[type=password], .fld input[type=number], .fld select {
             width: 100%; box-sizing: border-box; padding: 9px 11px; font-size: var(--font-size-md, 13px);
-            border: 1px solid var(--border, #ddd); border-radius: 6px; background: var(--surface, #fff); color: var(--text, #333); }
+            border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); background: var(--surface, #fff); color: var(--text, #333); }
         .fld-row { display: flex; gap: 10px; flex-wrap: wrap; }
         .fld-row > * { flex: 1; min-width: 160px; }
-        .chk { display: flex; align-items: center; gap: 8px; font-size: var(--font-size-md, 13px); color: var(--text, #333); font-weight: 600; }
+        .chk { display: flex; align-items: center; gap: var(--space-2, 8px); font-size: var(--font-size-md, 13px); color: var(--text, #333); font-weight: 600; }
         .chk input { width: auto; }
-        .radio { display: flex; align-items: flex-start; gap: 8px; font-size: var(--font-size-md, 13px); color: var(--text, #333); margin: 6px 0; cursor: pointer; }
+        .radio { display: flex; align-items: flex-start; gap: var(--space-2, 8px); font-size: var(--font-size-md, 13px); color: var(--text, #333); margin: 6px 0; cursor: pointer; }
         .radio input { margin-top: 2px; }
-        .result { margin-top: 8px; font-size: var(--font-size-sm, 12px); padding: 9px 11px; border-radius: 6px; display: none; white-space: pre-wrap; line-height: 1.5; }
+        .result { margin-top: var(--space-2, 8px); font-size: var(--font-size-sm, 12px); padding: 9px 11px; border-radius: var(--radius-md, 6px); display: none; white-space: pre-wrap; line-height: 1.5; }
         .result.ok   { display: block; background: #e8f5e9; color: #2e7d32; }
         .result.err  { display: block; background: #ffebee; color: #c62828; }
         .result.warn { display: block; background: #fff4ce; color: #6b5900; }
         [data-theme-mode="dark"] .result.ok   { background: #16331f; color: #86efac; }
         [data-theme-mode="dark"] .result.err  { background: #3a1b1e; color: #fca5a5; }
         [data-theme-mode="dark"] .result.warn { background: #3a3218; color: #fde68a; }
-        .btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 18px; border-radius: 6px; font-size: var(--font-size-md, 13px); font-weight: 600; border: none; cursor: pointer; }
+        .btn { display: inline-flex; align-items: center; gap: var(--space-2, 8px); padding: 10px 18px; border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); font-weight: 600; border: none; cursor: pointer; }
         .btn-primary { background: var(--sys-accent, #546e7a); color: var(--sys-on-accent, #fff); }
         .btn-test { background: var(--surface, #fff); color: var(--sys-accent, #546e7a); border: 1px solid var(--border, #cfd8dc); }
-        .btn-sm { padding: 6px 12px; font-size: var(--font-size-sm, 12px); }
+        .btn-sm { padding: 6px var(--space-3, 12px); font-size: var(--font-size-sm, 12px); }
         .btn:disabled { opacity: .5; cursor: not-allowed; }
-        .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
-        .save-bar { position: sticky; bottom: 0; z-index: 5; margin: 20px -32px 0; padding: 14px 32px; background: var(--app-bg, #f5f5f5);
+        .btn-row { display: flex; gap: var(--space-2, 8px); flex-wrap: wrap; }
+        .save-bar { position: sticky; bottom: 0; z-index: 5; margin: var(--space-5, 20px) -32px 0; padding: 14px var(--space-8, 32px); background: var(--app-bg, #f5f5f5);
             border-top: 1px solid var(--border, #e0e0e0); display: flex; gap: 10px; align-items: center; }
         .tab-pane { display: none; }
         .tab-pane.active { display: block; }
@@ -148,18 +148,18 @@ function et(string $k, array $params = []): string { return htmlspecialchars(t('
             .tab-pane.active { display: grid; grid-template-columns: 1fr 1fr; gap: 0 40px; align-items: start; }
             .tab-pane.active > .wide { grid-column: 1 / -1; }
         }
-        .notice { background: #fff4ce; color: #6b5900; padding: 10px 14px; border-radius: 6px; font-size: var(--font-size-md, 13px); margin-bottom: 16px; line-height: 1.5; }
+        .notice { background: #fff4ce; color: #6b5900; padding: 10px 14px; border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); margin-bottom: var(--space-4, 16px); line-height: 1.5; }
         [data-theme-mode="dark"] .notice { background: #3a3218; color: #fde68a; }
-        .perm-box { border: 1px solid var(--border, #e0e0e0); border-radius: 6px; padding: 12px 14px; font-size: var(--font-size-md, 13px); line-height: 1.6; color: var(--text-muted, #555); }
-        .perm-box code, .sched code { font-family: ui-monospace, Consolas, monospace; background: var(--app-bg, #f3f3f3); padding: 1px 5px; border-radius: 4px; color: var(--text, #333); }
+        .perm-box { border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-md, 6px); padding: var(--space-3, 12px) 14px; font-size: var(--font-size-md, 13px); line-height: 1.6; color: var(--text-muted, #555); }
+        .perm-box code, .sched code { font-family: ui-monospace, Consolas, monospace; background: var(--app-bg, #f3f3f3); padding: 1px 5px; border-radius: var(--radius-sm, 4px); color: var(--text, #333); }
         /* The group picker: what is chosen, then a search to choose more. */
-        .picker { border: 1px solid var(--border, #ddd); border-radius: 6px; padding: 10px; background: var(--surface, #fff); margin-top: 8px; }
+        .picker { border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); padding: 10px; background: var(--surface, #fff); margin-top: var(--space-2, 8px); }
         .chosen { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-        .gchip { display: inline-flex; align-items: center; gap: 6px; background: var(--app-bg, #eef1f3); border-radius: 14px; padding: 4px 6px 4px 12px; font-size: var(--font-size-sm, 12px); color: var(--text, #333); }
+        .gchip { display: inline-flex; align-items: center; gap: 6px; background: var(--app-bg, #eef1f3); border-radius: 14px; padding: var(--space-1, 4px) 6px var(--space-1, 4px) var(--space-3, 12px); font-size: var(--font-size-sm, 12px); color: var(--text, #333); }
         .gchip.missing { background: #ffebee; color: #c62828; }
-        .gchip button { border: none; background: none; cursor: pointer; color: inherit; font-size: var(--font-size-lg, 14px); line-height: 1; padding: 0 4px; }
-        .picker-results { max-height: 260px; overflow-y: auto; margin-top: 8px; }
-        .picker-row { display: flex; align-items: center; gap: 10px; padding: 6px 4px; border-bottom: 1px solid var(--border-soft, #f2f2f2); font-size: var(--font-size-md, 13px); }
+        .gchip button { border: none; background: none; cursor: pointer; color: inherit; font-size: var(--font-size-lg, 14px); line-height: 1; padding: 0 var(--space-1, 4px); }
+        .picker-results { max-height: 260px; overflow-y: auto; margin-top: var(--space-2, 8px); }
+        .picker-row { display: flex; align-items: center; gap: 10px; padding: 6px var(--space-1, 4px); border-bottom: 1px solid var(--border-soft, #f2f2f2); font-size: var(--font-size-md, 13px); }
         .picker-row .nm { flex: 1 1 auto; color: var(--text, #333); }
         .picker-row .nm small { display: block; color: var(--text-dim, #999); }
         .kind { font-size: var(--font-size-xs, 11px); color: var(--text-dim, #888); white-space: nowrap; }
@@ -168,10 +168,10 @@ function et(string $k, array $params = []): string { return htmlspecialchars(t('
         table.runs td, table.people td { padding: 7px 9px; border-bottom: 1px solid var(--border-soft, #f4f4f4); color: var(--text, #444); vertical-align: top; }
         table.people td { word-break: break-word; }
         table.people tr.hide { display: none; }
-        td.run-msg { white-space: normal; color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); padding-bottom: 12px; }
+        td.run-msg { white-space: normal; color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); padding-bottom: var(--space-3, 12px); }
         table.runs tbody tr.clickable { cursor: pointer; }
         table.runs tbody tr.clickable:hover td { background: var(--surface-hover, rgba(127,127,127,0.07)); }
-        .pill { display: inline-block; padding: 1px 9px; border-radius: 10px; font-size: var(--font-size-xs, 11px); font-weight: 700; }
+        .pill { display: inline-block; padding: 1px 9px; border-radius: var(--radius-xl, 10px); font-size: var(--font-size-xs, 11px); font-weight: 700; }
         .pill.ok { background: #e8f5e9; color: #2e7d32; }
         .pill.stopped { background: #fff4ce; color: #6b5900; }
         .pill.failed, .pill.running, .pill.off { background: #ffebee; color: #c62828; }
@@ -184,11 +184,11 @@ function et(string $k, array $params = []): string { return htmlspecialchars(t('
         .sso-modal-header .sub { font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); margin-top: 3px; }
         /* Full-bleed sticky bar: the negative margin undoes the standard body's
            24px padding so the bar still runs edge to edge and sticks to the top. */
-        .run-filters { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin: -24px -24px 0; padding: 12px 24px; border-bottom: 1px solid var(--border-soft, #f0f0f0); position: sticky; top: -24px; background: var(--surface, #fff); z-index: 2; }
+        .run-filters { display: flex; gap: var(--space-2, 8px); flex-wrap: wrap; align-items: center; margin: -24px -24px 0; padding: var(--space-3, 12px) var(--space-6, 24px); border-bottom: 1px solid var(--border-soft, #f0f0f0); position: sticky; top: -24px; background: var(--surface, #fff); z-index: 2; }
         .chip { border: 1px solid var(--border, #ddd); background: var(--surface, #fff); color: var(--text-muted, #555); border-radius: 20px; padding: 5px 13px; font-size: var(--font-size-sm, 12px); font-weight: 600; cursor: pointer; }
         .chip.on { background: var(--sys-accent, #546e7a); color: var(--sys-on-accent, #fff); border-color: var(--sys-accent, #546e7a); }
         .chip .n { opacity: .7; margin-left: 5px; font-weight: 400; }
-        .run-search { margin-left: auto; flex: 0 1 240px; padding: 7px 11px; font-size: var(--font-size-md, 13px); border: 1px solid var(--border, #ddd); border-radius: 6px; background: var(--surface, #fff); color: var(--text, #333); }
+        .run-search { margin-left: auto; flex: 0 1 240px; padding: 7px 11px; font-size: var(--font-size-md, 13px); border: 1px solid var(--border, #ddd); border-radius: var(--radius-md, 6px); background: var(--surface, #fff); color: var(--text, #333); }
         .who { font-weight: 600; }
         .who small { display: block; font-weight: 400; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #999); font-family: ui-monospace, Consolas, monospace; }
         .act { display: inline-block; padding: 2px 10px; border-radius: 11px; font-size: var(--font-size-sm, 12px); font-weight: 700; white-space: nowrap; }
@@ -198,12 +198,12 @@ function et(string $k, array $params = []): string { return htmlspecialchars(t('
         .act.group_leave { background: #fce4ec; color: #ad1457; }
         .act.deactivate, .act.skip, .act.unchanged { background: var(--app-bg, #eee); color: var(--text-dim, #777); }
         .act.conflict, .act.error { background: #ffebee; color: #c62828; }
-        .run-empty { padding: 40px 24px; text-align: center; color: var(--text-dim, #999); font-size: var(--font-size-md, 13px); }
-        .preview-banner { background: #fff4ce; color: #6b5900; padding: 10px 24px; font-size: var(--font-size-md, 13px); font-weight: 600; }
+        .run-empty { padding: 40px var(--space-6, 24px); text-align: center; color: var(--text-dim, #999); font-size: var(--font-size-md, 13px); }
+        .preview-banner { background: #fff4ce; color: #6b5900; padding: 10px var(--space-6, 24px); font-size: var(--font-size-md, 13px); font-weight: 600; }
         [data-theme-mode="dark"] .preview-banner { background: #3a3218; color: #fde68a; }
         /* The field mapping table - the same look as the LDAP provider's (provider.php). */
         table.map { width: 100%; border-collapse: collapse; font-size: var(--font-size-md, 13px); table-layout: fixed; }
-        table.map th, table.map td { text-align: left; padding: 8px 10px; vertical-align: top; border-bottom: 1px solid var(--border-soft, #f0f0f0); }
+        table.map th, table.map td { text-align: left; padding: var(--space-2, 8px) 10px; vertical-align: top; border-bottom: 1px solid var(--border-soft, #f0f0f0); }
         table.map thead th { font-size: var(--font-size-sm, 12px); text-transform: uppercase; letter-spacing: .04em; color: var(--text-dim, #888); border-bottom: 1px solid var(--border, #e0e0e0); }
         table.map tbody th { font-weight: 600; color: var(--text, #333); }
         table.map .map-hint { display: block; font-weight: 400; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); margin-top: 2px; line-height: 1.45; }
@@ -217,14 +217,14 @@ function et(string $k, array $params = []): string { return htmlspecialchars(t('
         td.map-sample.missing { color: #c62828; font-style: italic; }
         [data-theme-mode="dark"] td.map-sample.filled { color: #86efac; }
         [data-theme-mode="dark"] td.map-sample.missing { color: #fca5a5; }
-        .avail { margin-top: 12px; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); }
+        .avail { margin-top: var(--space-3, 12px); font-size: var(--font-size-sm, 12px); color: var(--text-dim, #888); }
         .avail summary { cursor: pointer; font-weight: 600; color: var(--sys-accent, #546e7a); }
         .avail-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 3px 18px; margin-top: 10px; }
         .avail-grid code { font-family: ui-monospace, Consolas, monospace; color: var(--text, #444); }
         .avail-grid span { color: var(--text-dim, #999); }
         .back-link { font-size: var(--font-size-md, 13px); color: var(--sys-accent, #546e7a); text-decoration: none; }
         .back-link:hover { text-decoration: underline; }
-        @media (max-width: 700px) { .prov-wrap.sys-page { padding: 14px 12px 50px; } }
+        @media (max-width: 700px) { .prov-wrap.sys-page { padding: 14px var(--space-3, 12px) 50px; } }
     </style>
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
 </head>
@@ -299,7 +299,7 @@ function et(string $k, array $params = []): string { return htmlspecialchars(t('
                 <label class="radio"><input type="radio" name="userScope" value="all"<?php echo $p['graph_user_scope'] !== 'groups' ? ' checked' : ''; ?>> <span><?php echo et('entra_user_scope_all'); ?></span></label>
                 <label class="radio"><input type="radio" name="userScope" value="groups"<?php echo $p['graph_user_scope'] === 'groups' ? ' checked' : ''; ?>> <span><?php echo et('entra_user_scope_groups'); ?></span></label>
                 <div class="picker" id="userGroupsPicker" data-ids="<?php echo v($p, 'graph_user_groups'); ?>"></div>
-                <label class="chk" style="margin-top:12px;"><input type="checkbox" id="fGuests"<?php echo (int)$p['graph_include_guests'] === 1 ? ' checked' : ''; ?>> <?php echo et('entra_guests'); ?></label>
+                <label class="chk" style="margin-top:var(--space-3, 12px);"><input type="checkbox" id="fGuests"<?php echo (int)$p['graph_include_guests'] === 1 ? ' checked' : ''; ?>> <?php echo et('entra_guests'); ?></label>
             </div>
             <div class="fld">
                 <label><?php echo et('entra_group_scope'); ?></label>
@@ -332,7 +332,7 @@ function et(string $k, array $params = []): string { return htmlspecialchars(t('
                     <button class="btn btn-test" id="runBtn" type="button"><?php echo et('sync_run'); ?></button>
                 </div>
                 <div class="result" id="syncResult"></div>
-                <div style="margin-top:12px;"><?php echo dsyncScheduleNotice($conn, $p); ?></div>
+                <div style="margin-top:var(--space-3, 12px);"><?php echo dsyncScheduleNotice($conn, $p); ?></div>
                 <?php echo importedPeopleNotice($conn, $p); ?>
             </div>
         </div>
@@ -450,7 +450,7 @@ function et(string $k, array $params = []): string { return htmlspecialchars(t('
                     <button class="btn btn-test" id="writeTestBtn" type="button"<?php echo $writesReady ? '' : ' disabled'; ?>><?php echo et('entra_test'); ?></button>
                 </div>
                 <div class="result" id="writeTestResult"></div>
-                <div class="hint" style="margin-top:8px;"><?php echo et('entra_writes_where'); ?></div>
+                <div class="hint" style="margin-top:var(--space-2, 8px);"><?php echo et('entra_writes_where'); ?></div>
             </div>
         </div>
 
@@ -542,7 +542,7 @@ class GroupPicker {
         this.chosen = new Map();   // id -> { name, missing }
         el.innerHTML = '<div class="chosen"></div>'
             + '<div class="fld-row"><input type="text" class="pk-q" placeholder="' + esc(window.t('system.sso.entra_pick_search_ph')) + '"'
-            + ' style="padding:8px 10px;font-size:var(--font-size-md, 13px);border:1px solid var(--border,#ddd);border-radius:6px;background:var(--surface,#fff);color:var(--text,#333);">'
+            + ' style="padding:var(--space-2, 8px) 10px;font-size:var(--font-size-md, 13px);border:1px solid var(--border,#ddd);border-radius:var(--radius-md, 6px);background:var(--surface,#fff);color:var(--text,#333);">'
             + '<button type="button" class="btn btn-test btn-sm pk-go" style="flex:0 0 auto;">' + esc(window.t('system.sso.entra_pick_search')) + '</button></div>'
             + '<div class="result pk-msg"></div><div class="picker-results"></div>';
         el.querySelector('.pk-go').addEventListener('click', () => this.search());

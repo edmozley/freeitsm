@@ -51,12 +51,12 @@ $e = function (string $k, array $p = []): string { return htmlspecialchars(t('sy
         }
         /* Page layout, title and subtitle: assets/css/system-page.css (.sys-page on .tr-wrap). */
         .tr-wrap { height: calc(100vh - 48px); overflow-y: auto; background: var(--app-bg, #f5f7fa); }
-        .tr-card { background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: 10px; padding: 16px 18px; margin: 0 0 16px; }
-        .tr-card h3 { margin: 0 0 8px; font-size: var(--font-size-lg, 14px); color: var(--text, #333); }
+        .tr-card { background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-xl, 10px); padding: var(--space-4, 16px) 18px; margin: 0 0 var(--space-4, 16px); }
+        .tr-card h3 { margin: 0 0 var(--space-2, 8px); font-size: var(--font-size-lg, 14px); color: var(--text, #333); }
         .tr-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-        .tr-row select { padding: 8px 10px; border: 1px solid var(--border, #d6dde3); border-radius: 6px; font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); }
+        .tr-row select { padding: var(--space-2, 8px) 10px; border: 1px solid var(--border, #d6dde3); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); }
         .tr-summary { font-size: var(--font-size-md, 13px); color: var(--text, #444); margin: 10px 0 0; }
-        .tr-bar { height: 8px; border-radius: 4px; background: var(--surface-3, #eef0f2); overflow: hidden; margin: 8px 0 0; display: flex; }
+        .tr-bar { height: 8px; border-radius: var(--radius-sm, 4px); background: var(--surface-3, #eef0f2); overflow: hidden; margin: var(--space-2, 8px) 0 0; display: flex; }
         .tr-bar span { display: block; height: 100%; }
         .tr-bar .shipped { background: var(--sys-accent, #546e7a); }
         .tr-bar .uploaded { background: var(--success-accent, #16a34a); }

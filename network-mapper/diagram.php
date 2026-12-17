@@ -61,19 +61,19 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
 
         /* ---- Top bar ---- */
         .nm-editor-bar {
-            padding: 12px 20px;
+            padding: var(--space-3, 12px) var(--space-5, 20px);
             background: var(--surface, #fff);
             border-bottom: 1px solid var(--border, #e5e7eb);
             display: flex;
             justify-content: space-between;
             align-items: center;
             flex-shrink: 0;
-            gap: 16px;
+            gap: var(--space-4, 16px);
         }
         .nm-editor-title-area {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: var(--space-3, 12px);
             min-width: 0;
             /* GH #433: only the Back link lives here now (the title moved to the row below), so it must
                not shrink - with flex: 1 + min-width: 0 it collapsed under the Autosave switch. */
@@ -84,7 +84,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             border: 1px solid var(--border, #e5e7eb);
             color: var(--text-dim, #6b7280);
             padding: 6px 10px;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             cursor: pointer;
             font-size: var(--font-size-sm, 12px);
             flex-shrink: 0;
@@ -107,8 +107,8 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             background: var(--nm-accent-soft, #ecfeff);
             color: #0e7490;
             border: 1px solid #a5f3fc;
-            padding: 2px 8px;
-            border-radius: 999px;
+            padding: 2px var(--space-2, 8px);
+            border-radius: var(--radius-pill, 999px);
             font-size: var(--font-size-xs, 11px);
             font-weight: 600;
             white-space: nowrap;
@@ -131,8 +131,8 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         .nm-autosave-wrap {
             display: flex;
             align-items: center;
-            gap: 8px;
-            padding: 0 8px;
+            gap: var(--space-2, 8px);
+            padding: 0 var(--space-2, 8px);
             border-right: 1px solid var(--border, #e5e7eb);
             border-left: 1px solid var(--border, #e5e7eb);
             height: 32px;
@@ -153,7 +153,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             width: 26px;
             height: 14px;
             background: var(--border, #d1d5db);
-            border-radius: 999px;
+            border-radius: var(--radius-pill, 999px);
             transition: background 0.15s;
         }
         .nm-autosave-switch::after {
@@ -206,7 +206,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             background: var(--nm-accent, #06b6d4);
             color: white;
             border: none;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             cursor: pointer;
             font-weight: 500;
             font-size: var(--font-size-md, 13px);
@@ -221,7 +221,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             display: inline-flex;
             align-items: stretch;
             gap: 0;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             overflow: hidden;
         }
         .nm-zoom-group .nm-btn {
@@ -230,8 +230,8 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             padding: 7px 10px;
             font-size: var(--font-size-md, 13px);
         }
-        .nm-zoom-group .nm-btn:first-child { border-radius: 4px 0 0 4px; }
-        .nm-zoom-group .nm-btn:last-child  { border-radius: 0 4px 4px 0; border-right-width: 1px; }
+        .nm-zoom-group .nm-btn:first-child { border-radius: var(--radius-sm, 4px) 0 0 var(--radius-sm, 4px); }
+        .nm-zoom-group .nm-btn:last-child  { border-radius: 0 var(--radius-sm, 4px) var(--radius-sm, 4px) 0; border-right-width: 1px; }
         .nm-zoom-btn  { min-width: 30px; font-weight: 600; }
         .nm-zoom-label {
             min-width: 56px;
@@ -246,7 +246,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             display: inline-flex;
             align-items: stretch;
             gap: 0;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             overflow: hidden;
         }
         .nm-export-group .nm-btn {
@@ -255,20 +255,20 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             padding: 7px 10px;
             font-size: var(--font-size-sm, 12px);
         }
-        .nm-export-group .nm-btn:first-child { border-radius: 4px 0 0 4px; }
-        .nm-export-group .nm-btn:last-child  { border-radius: 0 4px 4px 0; border-right-width: 1px; }
+        .nm-export-group .nm-btn:first-child { border-radius: var(--radius-sm, 4px) 0 0 var(--radius-sm, 4px); }
+        .nm-export-group .nm-btn:last-child  { border-radius: 0 var(--radius-sm, 4px) var(--radius-sm, 4px) 0; border-right-width: 1px; }
         .nm-export-btn { min-width: 40px; font-weight: 600; }
 
         /* ---- Meta row ---- */
         .nm-meta-row {
             font-size: var(--font-size-sm, 12px);
             color: var(--text-dim, #6b7280);
-            padding: 8px 20px;
+            padding: var(--space-2, 8px) var(--space-5, 20px);
             background: var(--surface-2, #fafbfc);
             border-bottom: 1px solid var(--border, #e5e7eb);
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: var(--space-3, 12px);
         }
         .nm-meta-row .nm-editor-title { min-width: 0; flex: 0 1 auto; }
         /* GH #433: change the title and description of the current version */
@@ -277,7 +277,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             border: 1px solid var(--border, #e5e7eb);
             color: var(--text-dim, #6b7280);
             padding: 2px 10px;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             cursor: pointer;
             font-size: var(--font-size-sm, 12px);
             flex-shrink: 0;
@@ -291,12 +291,12 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         }
         .nm-meta-row strong { color: var(--text-muted, #374151); font-weight: 500; }
         /* Versions / Save as new version / Save live on the meta row, right of Updated */
-        .nm-meta-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; margin-left: 6px; }
-        .nm-meta-actions .nm-btn { padding: 5px 12px; }
+        .nm-meta-actions { display: flex; align-items: center; gap: var(--space-2, 8px); flex-shrink: 0; margin-left: 6px; }
+        .nm-meta-actions .nm-btn { padding: 5px var(--space-3, 12px); }
 
         /* ---- Read-only banner ---- */
         .nm-readonly-banner {
-            padding: 10px 20px;
+            padding: 10px var(--space-5, 20px);
             background: #fff7ed;
             border-bottom: 1px solid #fed7aa;
             color: #9a3412;
@@ -304,7 +304,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 12px;
+            gap: var(--space-3, 12px);
         }
         .nm-readonly-banner strong { color: #7c2d12; }
         .nm-readonly-banner a { color: #c2410c; text-decoration: underline; }
@@ -346,7 +346,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             padding: 10px;
             display: grid;
             grid-template-columns: 1fr 1fr;
-            gap: 8px;
+            gap: var(--space-2, 8px);
             align-content: start;
         }
         .nm-palette-empty {
@@ -354,18 +354,18 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             color: var(--text-faint, #9ca3af);
             font-size: var(--font-size-md, 13px);
             line-height: 1.5;
-            padding: 14px 8px;
+            padding: 14px var(--space-2, 8px);
         }
         .nm-palette-empty a { color: var(--nm-accent, #06b6d4); }
         .nm-palette-tile {
             border: 1px solid var(--border, #e5e7eb);
-            border-radius: 6px;
-            padding: 10px 6px 8px 6px;
+            border-radius: var(--radius-md, 6px);
+            padding: 10px 6px var(--space-2, 8px) 6px;
             cursor: grab;
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 4px;
+            gap: var(--space-1, 4px);
             transition: border-color 0.12s, box-shadow 0.12s, background 0.12s;
             user-select: none;
             background: var(--surface, #fff);
@@ -450,7 +450,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             cursor: grab;
             user-select: none;
             padding: 6px;
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             border: 1.5px solid transparent;
             background: rgba(255, 255, 255, 0.85);
             transition: border-color 0.12s, box-shadow 0.12s, background 0.12s;
@@ -474,7 +474,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             color: #0e7490;
         }
         .nm-node-label {
-            margin-top: 4px;
+            margin-top: var(--space-1, 4px);
             font-size: var(--font-size-sm, 12px);
             font-weight: 500;
             color: #1f2937;
@@ -515,7 +515,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             color: #92400e;
             border: 1px solid #fcd34d;
             padding: 1px 6px;
-            border-radius: 999px;
+            border-radius: var(--radius-pill, 999px);
             font-size: var(--font-size-xs, 11px);
             font-weight: 700;
             letter-spacing: 0.5px;
@@ -583,13 +583,13 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         .nm-swatch:disabled { cursor: default; opacity: 0.6; }
         .nm-swatch-custom {
             display: inline-flex;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             border: 2px solid transparent;
             cursor: pointer;
         }
         .nm-swatch-custom.active { border-color: var(--text, #111827); }
         .nm-swatch-custom input { width: 24px; height: 20px; padding: 0; border: none; background: none; cursor: pointer; }
-        .nm-seg { display: inline-flex; border: 1px solid var(--border, #e5e7eb); border-radius: 4px; overflow: hidden; }
+        .nm-seg { display: inline-flex; border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-sm, 4px); overflow: hidden; }
         .nm-seg button {
             background: var(--surface, #fff);
             border: none;
@@ -608,7 +608,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         .nm-canvas-col { flex: 1; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
         .nm-page-tabs {
             display: flex; align-items: stretch; gap: 2px; flex-shrink: 0; overflow-x: auto;
-            padding: 0 8px; background: var(--surface-2, #fafbfc); border-top: 1px solid var(--border, #e5e7eb);
+            padding: 0 var(--space-2, 8px); background: var(--surface-2, #fafbfc); border-top: 1px solid var(--border, #e5e7eb);
             scrollbar-width: thin;
         }
         .nm-page-tab, .nm-page-add {
@@ -618,15 +618,15 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         }
         .nm-page-tab:hover, .nm-page-add:hover { color: var(--text, #111827); background: var(--surface-hover, #f3f4f6); }
         .nm-page-tab.active { color: var(--text, #111827); font-weight: 600; background: var(--surface, #fff); border-top-color: var(--nm-accent, #06b6d4); }
-        .nm-page-add { font-size: var(--font-size-lg, 15px); padding: 4px 12px; }
+        .nm-page-add { font-size: var(--font-size-lg, 15px); padding: var(--space-1, 4px) var(--space-3, 12px); }
         .nm-page-rename, .nm-layer-rename {
             font: inherit; font-size: var(--font-size-sm, 12px); padding: 3px 6px; margin: 3px 0;
             border: 1px solid var(--nm-accent, #06b6d4); border-radius: 3px; background: var(--surface, #fff); color: var(--text, #111827); width: 150px;
         }
         .nm-page-menu {
             position: fixed; z-index: 1100; display: flex; flex-direction: column; min-width: 150px;
-            background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: 6px;
-            box-shadow: 0 8px 24px rgba(0,0,0,0.15); padding: 4px 0;
+            background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-md, 6px);
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15); padding: var(--space-1, 4px) 0;
         }
         .nm-page-menu button {
             background: none; border: none; text-align: left; padding: 7px 14px; font: inherit;
@@ -639,9 +639,9 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         .nm-layers-dropdown { width: 320px; padding: 6px 0; right: 0; left: auto; }
         .nm-layers-head {
             font-size: var(--font-size-xs, 11px); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px;
-            color: var(--text-dim, #6b7280); padding: 6px 12px 8px;
+            color: var(--text-dim, #6b7280); padding: 6px var(--space-3, 12px) var(--space-2, 8px);
         }
-        .nm-layer-row { display: flex; align-items: center; gap: 4px; padding: 4px 8px 4px 6px; cursor: pointer; border-left: 3px solid transparent; }
+        .nm-layer-row { display: flex; align-items: center; gap: var(--space-1, 4px); padding: var(--space-1, 4px) var(--space-2, 8px) var(--space-1, 4px) 6px; cursor: pointer; border-left: 3px solid transparent; }
         .nm-layer-row:hover { background: var(--surface-hover, #f9fafb); }
         .nm-layer-row.active { background: var(--nm-accent-soft, #ecfeff); border-left-color: var(--nm-accent, #06b6d4); }
         .nm-layer-row.is-hidden .nm-layer-name { color: var(--text-faint, #9ca3af); text-decoration: line-through; }
@@ -656,56 +656,56 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         .nm-layer-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-size-md, 13px); color: var(--text, #111827); }
         .nm-layer-count { font-size: var(--font-size-xs, 11px); color: var(--text-dim, #6b7280); min-width: 18px; text-align: right; }
         .nm-layers-add {
-            display: block; width: calc(100% - 16px); margin: 6px 8px 2px; padding: 6px; text-align: left;
-            background: none; border: 1px dashed var(--border, #e5e7eb); border-radius: 4px; cursor: pointer;
+            display: block; width: calc(100% - 16px); margin: 6px var(--space-2, 8px) 2px; padding: 6px; text-align: left;
+            background: none; border: 1px dashed var(--border, #e5e7eb); border-radius: var(--radius-sm, 4px); cursor: pointer;
             font: inherit; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #6b7280);
         }
         .nm-layers-add:hover { color: var(--text, #111827); border-color: var(--nm-accent, #06b6d4); }
         /* Discussion #434: the background - its section in Layers, the dialog, the Adjust bar */
         .nm-layer-row.is-bg .nm-layer-name::after { content: attr(data-tag); margin-left: 6px; font-size: var(--font-size-xs, 11px); color: var(--text-dim, #6b7280); }
-        .nm-bg-section { border-top: 1px solid var(--border, #e5e7eb); margin-top: 6px; padding: 6px 12px 2px; }
-        .nm-bg-section-title { font-size: var(--font-size-xs, 11px); font-weight: 600; color: var(--text-dim, #6b7280); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+        .nm-bg-section { border-top: 1px solid var(--border, #e5e7eb); margin-top: 6px; padding: 6px var(--space-3, 12px) 2px; }
+        .nm-bg-section-title { font-size: var(--font-size-xs, 11px); font-weight: 600; color: var(--text-dim, #6b7280); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: var(--space-1, 4px); }
         .nm-bg-section-btns { display: flex; gap: 6px; flex-wrap: wrap; }
-        .nm-bg-intro { margin: 0 0 12px; color: var(--text-dim, #6b7280); font-size: var(--font-size-sm, 12px); line-height: 1.5; }
+        .nm-bg-intro { margin: 0 0 var(--space-3, 12px); color: var(--text-dim, #6b7280); font-size: var(--font-size-sm, 12px); line-height: 1.5; }
         .nm-bg-block { margin-bottom: 14px; }
-        .nm-bg-label { display: block; font-weight: 600; margin-bottom: 4px; font-size: var(--font-size-sm, 12px); }
-        .nm-bg-hint { color: var(--text-dim, #6b7280); font-size: var(--font-size-xs, 11px); margin-top: 4px; }
-        .nm-bg-pdf { display: none; align-items: center; gap: 8px; margin-top: 8px; font-size: var(--font-size-sm, 12px); }
+        .nm-bg-label { display: block; font-weight: 600; margin-bottom: var(--space-1, 4px); font-size: var(--font-size-sm, 12px); }
+        .nm-bg-hint { color: var(--text-dim, #6b7280); font-size: var(--font-size-xs, 11px); margin-top: var(--space-1, 4px); }
+        .nm-bg-pdf { display: none; align-items: center; gap: var(--space-2, 8px); margin-top: var(--space-2, 8px); font-size: var(--font-size-sm, 12px); }
         .nm-bg-pdf.open { display: flex; }
         .nm-bg-pdf input { width: 70px; }
         .nm-bg-status { min-height: 18px; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #6b7280); }
         .nm-bg-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 6px; max-height: 260px; overflow-y: auto;
-            border: 1px solid var(--border, #e5e7eb); border-radius: 4px; background: var(--surface-2, #fafbfc); padding: 6px; }
-        .nm-bg-thumb { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 4px; border: 1px solid transparent; border-radius: 4px;
+            border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-sm, 4px); background: var(--surface-2, #fafbfc); padding: 6px; }
+        .nm-bg-thumb { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: var(--space-1, 4px); border: 1px solid transparent; border-radius: var(--radius-sm, 4px);
             background: var(--surface, #fff); cursor: pointer; font: inherit; font-size: var(--font-size-xs, 11px); color: var(--text, #111827); }
         .nm-bg-thumb:hover { border-color: var(--nm-accent, #06b6d4); }
         .nm-bg-thumb img { width: 100%; height: 64px; object-fit: contain; }
         .nm-bg-thumb span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .nm-bg-bar { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-            max-width: calc(100% - 20px); padding: 6px 10px; background: var(--surface, #fff); border: 1px solid var(--nm-accent, #06b6d4); border-radius: 8px;
+        .nm-bg-bar { position: absolute; top: 10px; left: 50%; transform: translateX(-50%); z-index: 50; display: flex; align-items: center; gap: var(--space-2, 8px); flex-wrap: wrap;
+            max-width: calc(100% - 20px); padding: 6px 10px; background: var(--surface, #fff); border: 1px solid var(--nm-accent, #06b6d4); border-radius: var(--radius-lg, 8px);
             box-shadow: 0 6px 18px rgba(0,0,0,0.15); font-size: var(--font-size-sm, 12px); }
         .nm-bg-bar strong { color: var(--text, #111827); }
         .nm-bg-bar .nm-bg-bar-hint { color: var(--text-dim, #6b7280); font-size: var(--font-size-xs, 11px); }
-        .nm-bg-bar label { display: inline-flex; align-items: center; gap: 4px; }
+        .nm-bg-bar label { display: inline-flex; align-items: center; gap: var(--space-1, 4px); }
         .nm-editor.is-presenting .nm-bg-bar { display: none; }
-        .nm-layers-hint { font-size: var(--font-size-xs, 11px); color: var(--text-dim, #6b7280); padding: 6px 12px 4px; line-height: 1.4; }
-        .nm-layers-count { display: inline-block; min-width: 16px; margin-left: 5px; padding: 0 5px; border-radius: 999px; background: var(--border, #e5e7eb); font-size: var(--font-size-xs, 11px); }
+        .nm-layers-hint { font-size: var(--font-size-xs, 11px); color: var(--text-dim, #6b7280); padding: 6px var(--space-3, 12px) var(--space-1, 4px); line-height: 1.4; }
+        .nm-layers-count { display: inline-block; min-width: 16px; margin-left: 5px; padding: 0 5px; border-radius: var(--radius-pill, 999px); background: var(--border, #e5e7eb); font-size: var(--font-size-xs, 11px); }
         /* GH #433: right-click menus */
         .nm-ctx-menu {
-            position: fixed; z-index: 1200; min-width: 210px; padding: 4px 0;
-            background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: 6px;
+            position: fixed; z-index: 1200; min-width: 210px; padding: var(--space-1, 4px) 0;
+            background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-md, 6px);
             box-shadow: 0 10px 28px rgba(0,0,0,0.18);
         }
         .nm-ctx-item {
-            display: flex; align-items: center; gap: 12px; width: 100%; background: none; border: none; text-align: left;
-            padding: 6px 12px; font: inherit; font-size: var(--font-size-sm, 12px); color: var(--text, #111827); cursor: pointer;
+            display: flex; align-items: center; gap: var(--space-3, 12px); width: 100%; background: none; border: none; text-align: left;
+            padding: 6px var(--space-3, 12px); font: inherit; font-size: var(--font-size-sm, 12px); color: var(--text, #111827); cursor: pointer;
         }
         .nm-ctx-item > span:first-child { flex: 1; }
         .nm-ctx-item:hover:not(:disabled), .nm-ctx-item.open { background: var(--nm-accent-soft, #ecfeff); }
         .nm-ctx-item:disabled { color: var(--text-faint, #9ca3af); cursor: default; }
         .nm-ctx-hint { color: var(--text-faint, #9ca3af); font-size: var(--font-size-xs, 11px); }
         .nm-ctx-arrow { color: var(--text-dim, #6b7280); }
-        .nm-ctx-sep { height: 1px; margin: 4px 0; background: var(--border-soft, #f3f4f6); }
+        .nm-ctx-sep { height: 1px; margin: var(--space-1, 4px) 0; background: var(--border-soft, #f3f4f6); }
         /* GH #433: connection dots on shapes - just outside each edge, clear of the resize squares */
         .nm-shape-port {
             position: absolute; width: 10px; height: 10px; border-radius: 50%;
@@ -721,7 +721,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         .nm-conn-label { width: 160px; }
         /* GH #433: multi-selection, group outline, rubber band */
         .nm-node.in-multi, .nm-shape.in-multi { outline: 2px solid #06b6d4; outline-offset: 3px; }
-        .nm-group-outline { position: absolute; border: 1.5px dashed #0891b2; border-radius: 6px; pointer-events: none; z-index: 7; }
+        .nm-group-outline { position: absolute; border: 1.5px dashed #0891b2; border-radius: var(--radius-md, 6px); pointer-events: none; z-index: 7; }
         .nm-band { position: absolute; border: 1px dashed #0891b2; background: rgba(6,182,212,0.08); pointer-events: none; z-index: 20; }
         .nm-canvas-inner.is-exporting .nm-group-outline,
         .nm-editor.is-presenting .nm-group-outline { display: none; }
@@ -734,9 +734,9 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         .nm-shape-img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
         .nm-shape.is-missing { outline: 1px dashed #94a3b8; }
         .nm-icon-tile img { max-width: 34px; max-height: 34px; pointer-events: none; }
-        .nm-iconlib-head { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; }
+        .nm-iconlib-head { display: flex; justify-content: space-between; align-items: center; margin-top: var(--space-4, 16px); }
         .nm-iconlib-head .nm-detail-icon-btn { text-transform: none; letter-spacing: 0; }
-        .nm-iconlib-btns { display: inline-flex; gap: 4px; }
+        .nm-iconlib-btns { display: inline-flex; gap: var(--space-1, 4px); }
         .nm-icon-tile { position: relative; }
         .nm-icon-del {
             position: absolute; top: 1px; right: 1px; width: 16px; height: 16px; padding: 0; border: none; border-radius: 50%;
@@ -755,25 +755,25 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         .nm-kb-mark.is-hidden-article { border-color: var(--border, #e5e7eb); color: var(--text-faint, #9ca3af); }
         .nm-canvas-inner.is-exporting .nm-kb-mark { display: none; }
         .nm-editor.is-presenting .has-article { cursor: pointer; }
-        .nm-kb-field { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
+        .nm-kb-field { display: inline-flex; flex-wrap: wrap; align-items: center; gap: var(--space-1, 4px); min-width: 0; }
         .nm-kb-name { max-width: 180px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .is-hidden-article { font-style: italic; color: var(--text-faint, #9ca3af); }
         .nm-kb-none { color: var(--text-faint, #9ca3af); }
-        .nm-kb-row { display: flex; align-items: center; gap: 6px; padding: 5px 12px; font-size: var(--font-size-md, 13px); }
+        .nm-kb-row { display: flex; align-items: center; gap: 6px; padding: 5px var(--space-3, 12px); font-size: var(--font-size-md, 13px); }
         .nm-kb-row > a, .nm-kb-row > span { flex: 1; min-width: 0; display: flex; align-items: center; gap: 6px; color: var(--text, #1f2937); text-decoration: none; }
         .nm-kb-row > a:hover { color: var(--nm-accent, #06b6d4); }
         .nm-kb-row > a > span, .nm-kb-row > span > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-        .nm-kb-empty { padding: 6px 12px; color: var(--text-faint, #9ca3af); font-size: var(--font-size-md, 13px); }
+        .nm-kb-empty { padding: 6px var(--space-3, 12px); color: var(--text-faint, #9ca3af); font-size: var(--font-size-md, 13px); }
         .nm-picker-name svg { flex-shrink: 0; color: var(--nm-accent, #06b6d4); }
         /* GH #433: "Draft" beside an unpublished article in the picker */
         .nm-kb-state {
-            margin-left: 6px; padding: 0 6px; border-radius: 8px;
+            margin-left: 6px; padding: 0 6px; border-radius: var(--radius-lg, 8px);
             font-size: var(--font-size-xs, 11px); color: var(--text-muted, #6b7280);
             border: 1px solid var(--border, #e5e7eb); flex-shrink: 0;
         }
-        .nm-iconlib-empty { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #6b7280); padding: 4px 0 8px; }
+        .nm-iconlib-empty { font-size: var(--font-size-sm, 12px); color: var(--text-dim, #6b7280); padding: var(--space-1, 4px) 0 var(--space-2, 8px); }
         .nm-iconlib-error { color: #b91c1c; }
-        .nm-iconlib-group { margin-bottom: 4px; }
+        .nm-iconlib-group { margin-bottom: var(--space-1, 4px); }
         .nm-iconlib-toggle {
             display: flex; align-items: center; gap: 6px; width: 100%;
             background: none; border: none; padding: 6px 2px; cursor: pointer;
@@ -789,16 +789,16 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         .nm-lib-close { margin-left: auto; background: none; border: none; font-size: var(--font-size-4xl, 24px); line-height: 1; color: var(--text-dim, #6b7280); cursor: pointer; }
         .nm-lib-body { flex: 1; min-height: 0; display: flex; }
         .nm-lib-side { width: 300px; flex-shrink: 0; border-right: 1px solid var(--border, #e5e7eb); display: flex; flex-direction: column; min-height: 0; }
-        .nm-lib-side .nm-shape-search { margin: 12px 12px 8px; }
-        .nm-lib-side .nm-seg { margin: 0 12px 8px; align-self: flex-start; }
+        .nm-lib-side .nm-shape-search { margin: var(--space-3, 12px) var(--space-3, 12px) var(--space-2, 8px); }
+        .nm-lib-side .nm-seg { margin: 0 var(--space-3, 12px) var(--space-2, 8px); align-self: flex-start; }
         .nm-lib-list { flex: 1; overflow-y: auto; padding: 0 6px 10px; }
         .nm-lib-group {
             font-size: var(--font-size-xs, 11px); font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px;
-            color: var(--text-dim, #6b7280); padding: 10px 8px 4px;
+            color: var(--text-dim, #6b7280); padding: 10px var(--space-2, 8px) var(--space-1, 4px);
         }
         .nm-lib-item {
             display: flex; align-items: center; gap: 6px; width: 100%; text-align: left;
-            background: none; border: none; border-radius: 4px; padding: 6px 8px; cursor: pointer;
+            background: none; border: none; border-radius: var(--radius-sm, 4px); padding: 6px var(--space-2, 8px); cursor: pointer;
             font: inherit; font-size: var(--font-size-sm, 12px); color: var(--text, #111827);
         }
         .nm-lib-item:hover { background: var(--surface-hover, #f9fafb); }
@@ -806,28 +806,28 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         .nm-lib-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .nm-lib-badge { color: #16a34a; font-weight: 700; }
         .nm-lib-n { color: var(--text-dim, #6b7280); font-variant-numeric: tabular-nums; }
-        .nm-lib-main { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; padding: 16px 20px 0; }
+        .nm-lib-main { flex: 1; min-width: 0; display: flex; flex-direction: column; min-height: 0; padding: var(--space-4, 16px) var(--space-5, 20px) 0; }
         .nm-lib-placeholder { margin: auto; color: var(--text-dim, #6b7280); font-size: var(--font-size-md, 13px); text-align: center; max-width: 360px; line-height: 1.5; }
-        .nm-lib-head { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; }
+        .nm-lib-head { display: flex; gap: var(--space-4, 16px); align-items: flex-start; justify-content: space-between; }
         .nm-lib-titles h3 { margin: 0 0 6px; font-size: var(--font-size-xl, 16px); color: var(--text, #111827); }
-        .nm-lib-meta { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #6b7280); }
+        .nm-lib-meta { display: flex; flex-wrap: wrap; gap: var(--space-1, 4px) var(--space-4, 16px); font-size: var(--font-size-sm, 12px); color: var(--text-dim, #6b7280); }
         .nm-lib-meta strong { color: var(--text-muted, #374151); font-weight: 600; }
         .nm-lib-meta a { color: #0e7490; }
-        .nm-lib-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; flex-shrink: 0; max-width: 300px; }
+        .nm-lib-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: var(--space-2, 8px); flex-shrink: 0; max-width: 300px; }
         .nm-lib-done { color: #16a34a; font-weight: 600; font-size: var(--font-size-md, 13px); }
         .nm-lib-used { width: 100%; text-align: right; font-size: var(--font-size-xs, 11px); color: var(--text-dim, #6b7280); }
         .nm-lib-progress { width: 260px; }
-        .nm-lib-bar { height: 8px; border-radius: 999px; background: var(--border, #e5e7eb); overflow: hidden; }
+        .nm-lib-bar { height: 8px; border-radius: var(--radius-pill, 999px); background: var(--border, #e5e7eb); overflow: hidden; }
         .nm-lib-bar span { display: block; height: 100%; background: var(--nm-accent, #06b6d4); transition: width 0.25s ease; }
-        .nm-lib-progress-text { font-size: var(--font-size-xs, 11px); color: var(--text-dim, #6b7280); margin-top: 4px; text-align: right; }
+        .nm-lib-progress-text { font-size: var(--font-size-xs, 11px); color: var(--text-dim, #6b7280); margin-top: var(--space-1, 4px); text-align: right; }
         .nm-lib-icon-search { margin: 14px 0 10px; }
         .nm-lib-grid {
             flex: 1; overflow-y: auto; display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
-            gap: 6px; align-content: start; padding-bottom: 12px;
+            gap: 6px; align-content: start; padding-bottom: var(--space-3, 12px);
         }
         .nm-lib-icon {
-            display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 4px;
-            border: 1px solid var(--border-soft, #f3f4f6); border-radius: 6px; background: var(--surface, #fff);
+            display: flex; flex-direction: column; align-items: center; gap: var(--space-1, 4px); padding: var(--space-2, 8px) var(--space-1, 4px);
+            border: 1px solid var(--border-soft, #f3f4f6); border-radius: var(--radius-md, 6px); background: var(--surface, #fff);
         }
         .nm-lib-icon img { width: 44px; height: 44px; object-fit: contain; }
         .nm-lib-icon span {
@@ -835,7 +835,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
         }
         .nm-lib-more { padding: 6px 0 14px; text-align: center; }
-        .nm-lib-foot { padding: 10px 20px; border-top: 1px solid var(--border, #e5e7eb); font-size: var(--font-size-xs, 11px); color: var(--text-dim, #6b7280); line-height: 1.5; }
+        .nm-lib-foot { padding: 10px var(--space-5, 20px); border-top: 1px solid var(--border, #e5e7eb); font-size: var(--font-size-xs, 11px); color: var(--text-dim, #6b7280); line-height: 1.5; }
 
         /* ---- GH #433: palette tabs, the shape library, shapes on the canvas, the Format panel ---- */
         .nm-palette-tabs { padding: 0; gap: 0; }
@@ -844,7 +844,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             background: none;
             border: none;
             border-bottom: 2px solid transparent;
-            padding: 11px 8px 9px;
+            padding: 11px var(--space-2, 8px) 9px;
             font: inherit;
             font-size: var(--font-size-md, 13px);
             font-weight: 600;
@@ -856,9 +856,9 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         .nm-shape-palette { flex: 1; min-height: 0; display: flex; flex-direction: column; }
         .nm-shape-search {
             margin: 10px 10px 2px;
-            padding: 6px 8px;
+            padding: 6px var(--space-2, 8px);
             border: 1px solid var(--border, #e5e7eb);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font: inherit;
             font-size: var(--font-size-sm, 12px);
             background: var(--surface, #fff);
@@ -871,9 +871,9 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             text-transform: uppercase;
             letter-spacing: 0.4px;
             color: var(--text-dim, #6b7280);
-            margin: 12px 0 6px;
+            margin: var(--space-3, 12px) 0 6px;
         }
-        .nm-shape-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+        .nm-shape-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: var(--space-1, 4px); }
         .nm-shape-tile {
             height: 46px;
             display: flex;
@@ -942,19 +942,19 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             text-transform: uppercase;
             letter-spacing: 0.4px;
             color: var(--text-dim, #6b7280);
-            margin-bottom: 8px;
+            margin-bottom: var(--space-2, 8px);
         }
-        .nm-fmt-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 4px 0; font-size: var(--font-size-md, 13px); }
+        .nm-fmt-row { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2, 8px); padding: var(--space-1, 4px) 0; font-size: var(--font-size-md, 13px); }
         .nm-fmt-row > span:first-child { color: var(--text-dim, #6b7280); }
         .nm-fmt-sub { padding-left: 10px; }
         .nm-fmt-inline { display: inline-flex; align-items: center; gap: 6px; }
-        .nm-fmt-colour { width: 30px; height: 24px; padding: 0; border: 1px solid var(--border, #e5e7eb); border-radius: 4px; background: none; cursor: pointer; }
+        .nm-fmt-colour { width: 30px; height: 24px; padding: 0; border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-sm, 4px); background: none; cursor: pointer; }
         .nm-fmt-select, .nm-fmt-n, .nm-fmt-num input {
             font: inherit;
             font-size: var(--font-size-sm, 12px);
             padding: 3px 5px;
             border: 1px solid var(--border, #e5e7eb);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             background: var(--surface, #fff);
             color: var(--text, #111827);
             box-sizing: border-box;
@@ -966,12 +966,12 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         .nm-fmt-nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 6px; }
         .nm-fmt-num { display: flex; flex-direction: column; gap: 2px; font-size: var(--font-size-xs, 11px); color: var(--text-dim, #6b7280); }
         .nm-fmt-num input { width: 100%; }
-        .nm-fmt-num-inline { flex-direction: row; align-items: center; gap: 4px; }
+        .nm-fmt-num-inline { flex-direction: row; align-items: center; gap: var(--space-1, 4px); }
         .nm-fmt-num-inline input { width: 58px; }
-        .nm-fmt-btns { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+        .nm-fmt-btns { display: flex; flex-wrap: wrap; gap: 6px; margin: var(--space-2, 8px) 0 var(--space-1, 4px); }
         .nm-fmt-danger { color: #b91c1c; border-color: #fecaca; }
-        .nm-fmt-presets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: 8px; }
-        .nm-fmt-preset { height: 26px; border: 1.5px solid; border-radius: 4px; font-weight: 600; font-size: var(--font-size-xs, 11px); cursor: pointer; padding: 0; }
+        .nm-fmt-presets { display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px; margin-bottom: var(--space-2, 8px); }
+        .nm-fmt-preset { height: 26px; border: 1.5px solid; border-radius: var(--radius-sm, 4px); font-weight: 600; font-size: var(--font-size-xs, 11px); cursor: pointer; padding: 0; }
         .nm-fmt-toggles button { min-width: 28px; }
         .nm-fmt-bold { font-weight: 700; }
         .nm-fmt-italic { font-style: italic; }
@@ -987,7 +987,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             display: flex;
             background: var(--surface, #fff);
             border: 1px solid var(--border, #e5e7eb);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             box-shadow: 0 2px 8px rgba(0,0,0,0.12);
             overflow: hidden;
             transform: translateX(-50%);
@@ -998,7 +998,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             gap: 6px;
             background: transparent;
             border: none;
-            padding: 4px 10px;
+            padding: var(--space-1, 4px) 10px;
             font-size: var(--font-size-sm, 12px);
             font-family: inherit;
             color: var(--text-dim, #6b7280);
@@ -1057,13 +1057,13 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             height: 32px;
             display: flex;
             align-items: center;
-            padding: 0 12px;
+            padding: 0 var(--space-3, 12px);
             pointer-events: none;
             z-index: 1;
             color: #334155;
             font-size: var(--font-size-sm, 12px);
             box-sizing: border-box;
-            gap: 12px;
+            gap: var(--space-3, 12px);
         }
         .nm-brand-slot {
             flex: 1;
@@ -1084,16 +1084,16 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         .nm-brand-grid {
             display: grid;
             grid-template-columns: 70px 1fr 1fr 1fr;
-            gap: 8px 10px;
+            gap: var(--space-2, 8px) 10px;
             align-items: center;
-            margin-top: 8px;
+            margin-top: var(--space-2, 8px);
         }
         .nm-brand-grid .row-label {
             font-size: var(--font-size-sm, 12px);
             font-weight: 600;
             color: var(--text-muted, #475569);
             text-align: right;
-            padding-right: 4px;
+            padding-right: var(--space-1, 4px);
         }
         .nm-brand-grid .col-head {
             font-size: var(--font-size-xs, 11px);
@@ -1105,9 +1105,9 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         }
         .nm-brand-grid input {
             width: 100%;
-            padding: 6px 8px;
+            padding: 6px var(--space-2, 8px);
             border: 1px solid var(--border, #d1d5db);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-sm, 12px);
             font-family: inherit;
             box-sizing: border-box;
@@ -1120,8 +1120,8 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         .nm-brand-tokens {
             background: #f0f9ff;
             border: 1px solid #bae6fd;
-            border-radius: 6px;
-            padding: 10px 12px;
+            border-radius: var(--radius-md, 6px);
+            padding: 10px var(--space-3, 12px);
             margin-top: 14px;
             font-size: var(--font-size-xs, 11px);
             color: #075985;
@@ -1155,13 +1155,13 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             z-index: 10;
             width: 160px;
             height: 28px;
-            padding: 4px 8px;
+            padding: var(--space-1, 4px) var(--space-2, 8px);
             font-size: var(--font-size-sm, 12px);
             font-family: inherit;
             color: #1f2937;
             background: white;
             border: 1.5px solid #06b6d4;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             box-shadow: 0 2px 8px rgba(6,182,212,0.25);
             outline: none;
             box-sizing: border-box;
@@ -1200,13 +1200,13 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             overflow-y: auto;
             background: var(--surface, #fff);
             border: 1px solid var(--border, #e5e7eb);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             box-shadow: 0 8px 24px rgba(0,0,0,0.12);
             z-index: 100;
         }
         .nm-vd-loading,
         .nm-vd-empty {
-            padding: 20px 16px;
+            padding: var(--space-5, 20px) var(--space-4, 16px);
             text-align: center;
             color: var(--text-faint, #9ca3af);
             font-size: var(--font-size-md, 13px);
@@ -1229,7 +1229,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-2, 8px);
         }
         .nm-vd-label {
             font-size: var(--font-size-md, 13px);
@@ -1248,7 +1248,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         .nm-vd-pill {
             display: inline-block;
             padding: 1px 7px;
-            border-radius: 999px;
+            border-radius: var(--radius-pill, 999px);
             font-size: var(--font-size-xs, 11px);
             font-weight: 700;
             letter-spacing: 0.5px;
@@ -1272,7 +1272,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         }
         .nm-detail-panel.open { width: 320px; }
         .nm-detail-header {
-            padding: 14px 16px;
+            padding: 14px var(--space-4, 16px);
             border-bottom: 1px solid var(--border, #e5e7eb);
             background: var(--surface-2, #fafbfc);
             display: flex;
@@ -1317,13 +1317,13 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             font-size: var(--font-size-4xl, 24px);
             line-height: 1;
             cursor: pointer;
-            padding: 0 4px;
+            padding: 0 var(--space-1, 4px);
         }
         .nm-detail-close:hover { color: var(--text, #111827); }
         .nm-detail-body {
             flex: 1;
             overflow-y: auto;
-            padding: 14px 16px;
+            padding: 14px var(--space-4, 16px);
         }
         .nm-detail-section { margin-bottom: 14px; }
         .nm-detail-field {
@@ -1345,15 +1345,15 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             color: #92400e;
             border: 1px solid #fcd34d;
             padding: 1px 6px;
-            border-radius: 999px;
+            border-radius: var(--radius-pill, 999px);
             font-size: var(--font-size-xs, 11px);
             font-weight: 700;
             letter-spacing: 0.5px;
-            margin-right: 4px;
+            margin-right: var(--space-1, 4px);
             vertical-align: middle;
         }
         .nm-detail-footer {
-            padding: 12px 16px;
+            padding: var(--space-3, 12px) var(--space-4, 16px);
             border-top: 1px solid var(--border, #e5e7eb);
             background: var(--surface-2, #fafbfc);
             flex-shrink: 0;
@@ -1367,9 +1367,9 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             color: var(--text-dim, #6b7280);
             text-transform: uppercase;
             letter-spacing: 0.6px;
-            padding: 0 0 8px 0;
+            padding: 0 0 var(--space-2, 8px) 0;
             border-bottom: 1px solid var(--border-soft, #f3f4f6);
-            margin-bottom: 8px;
+            margin-bottom: var(--space-2, 8px);
             display: flex;
             justify-content: space-between;
             align-items: baseline;
@@ -1383,7 +1383,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         }
         .nm-prop-loading,
         .nm-prop-empty {
-            padding: 8px 0;
+            padding: var(--space-2, 8px) 0;
             color: var(--text-faint, #9ca3af);
             font-size: var(--font-size-sm, 12px);
             font-style: italic;
@@ -1410,8 +1410,8 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         .nm-prop-value.bool-no  { color: var(--text-dim, #6b7280); }
         .nm-prop-pill {
             display: inline-block;
-            padding: 2px 8px;
-            border-radius: 999px;
+            padding: 2px var(--space-2, 8px);
+            border-radius: var(--radius-pill, 999px);
             font-size: var(--font-size-xs, 11px);
             font-weight: 500;
             background: #f3f4f6;
@@ -1425,7 +1425,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             align-items: center;
             gap: 6px;
             padding: 3px 9px;
-            border-radius: 999px;
+            border-radius: var(--radius-pill, 999px);
             font-size: var(--font-size-sm, 12px);
             font-weight: 500;
             background: #fce7f3;
@@ -1445,7 +1445,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         .nm-detail-icon-row {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-2, 8px);
         }
         .nm-detail-icon-preview {
             display: inline-flex;
@@ -1454,18 +1454,18 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             width: 28px; height: 28px;
             color: #0e7490;
             background: var(--nm-accent-soft, #ecfeff);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             border: 1px solid #a5f3fc;
             flex-shrink: 0;
         }
         .nm-detail-icon-btn {
-            padding: 4px 10px;
+            padding: var(--space-1, 4px) 10px;
             font-size: var(--font-size-xs, 11px);
             font-weight: 500;
             color: #0e7490;
             background: var(--surface, #fff);
             border: 1px solid #a5f3fc;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             cursor: pointer;
             transition: background 0.12s;
         }
@@ -1477,12 +1477,12 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         .nm-detail-icon-reset:hover { background: var(--surface-hover, #f9fafb); color: var(--text, #111827); }
 
         /* ---- Icon picker modal ---- */
-        .nm-ip-search-wrap { margin-bottom: 12px; }
+        .nm-ip-search-wrap { margin-bottom: var(--space-3, 12px); }
         .nm-ip-search {
             width: 100%;
-            padding: 9px 12px;
+            padding: 9px var(--space-3, 12px);
             border: 1px solid var(--border, #d1d5db);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-lg, 14px);
             box-sizing: border-box;
         }
@@ -1495,12 +1495,12 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             max-height: 440px;
             overflow-y: auto;
             border: 1px solid var(--border, #e5e7eb);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             background: var(--surface-2, #fafbfc);
-            padding: 4px;
+            padding: var(--space-1, 4px);
         }
         .nm-ip-category {
-            padding: 8px 8px 4px 8px;
+            padding: var(--space-2, 8px) var(--space-2, 8px) var(--space-1, 4px) var(--space-2, 8px);
             font-size: var(--font-size-xs, 11px);
             font-weight: 600;
             color: var(--text-dim, #6b7280);
@@ -1511,17 +1511,17 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(78px, 1fr));
             gap: 6px;
-            padding: 0 4px 12px 4px;
+            padding: 0 var(--space-1, 4px) var(--space-3, 12px) var(--space-1, 4px);
         }
         .nm-ip-tile {
             display: flex;
             flex-direction: column;
             align-items: center;
-            gap: 4px;
-            padding: 8px 4px 6px 4px;
+            gap: var(--space-1, 4px);
+            padding: var(--space-2, 8px) var(--space-1, 4px) 6px var(--space-1, 4px);
             background: var(--surface, #fff);
             border: 1px solid var(--border, #e5e7eb);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             cursor: pointer;
             transition: border-color 0.12s, background 0.12s, box-shadow 0.12s;
         }
@@ -1551,7 +1551,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             word-break: break-word;
         }
         .nm-ip-empty {
-            padding: 28px 16px;
+            padding: 28px var(--space-4, 16px);
             text-align: center;
             color: var(--text-faint, #9ca3af);
             font-size: var(--font-size-md, 13px);
@@ -1567,14 +1567,14 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         }
         .nm-rm-results {
             border: 1px solid var(--border, #e5e7eb);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             background: var(--surface-2, #fafbfc);
             max-height: 420px;
             overflow-y: auto;
         }
         .nm-rm-loading,
         .nm-rm-empty {
-            padding: 28px 16px;
+            padding: 28px var(--space-4, 16px);
             text-align: center;
             color: var(--text-faint, #9ca3af);
             font-size: var(--font-size-md, 13px);
@@ -1587,7 +1587,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 8px 14px;
+            padding: var(--space-2, 8px) 14px;
             background: var(--surface-hover, #f9fafb);
             font-size: var(--font-size-xs, 11px);
             font-weight: 600;
@@ -1660,7 +1660,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             color: var(--text-dim, #6b7280);
             background: #e5e7eb;
             padding: 1px 6px;
-            border-radius: 999px;
+            border-radius: var(--radius-pill, 999px);
             font-weight: 600;
             text-transform: uppercase;
             letter-spacing: 0.4px;
@@ -1671,19 +1671,19 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             color: #92400e;
             border: 1px solid #fcd34d;
             padding: 1px 6px;
-            border-radius: 999px;
+            border-radius: var(--radius-pill, 999px);
             font-size: var(--font-size-xs, 11px);
             font-weight: 700;
             letter-spacing: 0.5px;
         }
 
         /* ---- Object picker modal ---- */
-        .nm-picker-search-wrap { margin-bottom: 12px; }
+        .nm-picker-search-wrap { margin-bottom: var(--space-3, 12px); }
         .nm-picker-search {
             width: 100%;
-            padding: 9px 12px;
+            padding: 9px var(--space-3, 12px);
             border: 1px solid var(--border, #d1d5db);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-lg, 14px);
             box-sizing: border-box;
         }
@@ -1696,17 +1696,17 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             max-height: 320px;
             overflow-y: auto;
             border: 1px solid var(--border, #e5e7eb);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             background: var(--surface-2, #fafbfc);
         }
         .nm-picker-row {
-            padding: 9px 12px;
+            padding: 9px var(--space-3, 12px);
             border-bottom: 1px solid var(--border-soft, #f3f4f6);
             cursor: pointer;
             display: flex;
             justify-content: space-between;
             align-items: center;
-            gap: 12px;
+            gap: var(--space-3, 12px);
             font-size: var(--font-size-md, 13px);
             color: var(--text, #1f2937);
             background: var(--surface, #fff);
@@ -1721,7 +1721,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             font-weight: 500;
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-2, 8px);
         }
         .nm-picker-parent {
             font-size: var(--font-size-xs, 11px);
@@ -1733,13 +1733,13 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             color: #92400e;
             border: 1px solid #fcd34d;
             padding: 1px 6px;
-            border-radius: 999px;
+            border-radius: var(--radius-pill, 999px);
             font-size: var(--font-size-xs, 11px);
             font-weight: 700;
             letter-spacing: 0.5px;
         }
         .nm-picker-empty {
-            padding: 28px 16px;
+            padding: 28px var(--space-4, 16px);
             text-align: center;
             color: var(--text-faint, #9ca3af);
             font-size: var(--font-size-md, 13px);
@@ -1759,7 +1759,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         .nm-modal-overlay.active { display: flex; }
         .nm-modal {
             background: var(--surface, #fff);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             width: 480px;
             max-width: 95vw;
             max-height: 90vh;
@@ -1767,7 +1767,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             flex-direction: column;
         }
         .nm-modal-header {
-            padding: 16px 22px;
+            padding: var(--space-4, 16px) 22px;
             border-bottom: 1px solid var(--border, #e5e7eb);
             font-weight: 600;
             font-size: var(--font-size-xl, 16px);
@@ -1791,9 +1791,9 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         }
         .nm-form-group input, .nm-form-group textarea {
             width: 100%;
-            padding: 9px 12px;
+            padding: 9px var(--space-3, 12px);
             border: 1px solid var(--border, #d1d5db);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-lg, 14px);
             font-family: inherit;
             box-sizing: border-box;
@@ -1804,7 +1804,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             border-color: var(--nm-accent, #06b6d4);
             box-shadow: 0 0 0 3px rgba(6,182,212,0.12);
         }
-        .nm-form-group small { color: #6b7280; font-size: var(--font-size-sm, 12px); display: block; margin-top: 4px; }
+        .nm-form-group small { color: #6b7280; font-size: var(--font-size-sm, 12px); display: block; margin-top: var(--space-1, 4px); }
 
         /* ---- Present mode: hide all chrome and show only the diagram.
            Toggled by adding .is-presenting to .nm-editor. The canvas itself
@@ -1816,11 +1816,11 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
             right: 14px;
             z-index: 2000;
             display: none;             /* shown only in present mode */
-            padding: 8px 14px;
+            padding: var(--space-2, 8px) 14px;
             background: rgba(15, 23, 42, 0.85);
             color: white;
             border: none;
-            border-radius: 999px;
+            border-radius: var(--radius-pill, 999px);
             cursor: pointer;
             font-size: var(--font-size-sm, 12px);
             font-weight: 600;
@@ -1835,9 +1835,9 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         .nm-editor.is-presenting .nm-detail-panel { display: none !important; }
         .nm-editor.is-presenting .nm-present-exit { display: block; }
         /* Discussion #503: zoom while presenting - bottom right, out of the diagram's way. */
-        .nm-present-zoom { position: fixed; bottom: 14px; right: 14px; z-index: 2000; display: none; gap: 4px;
-                           padding: 4px; background: rgba(15, 23, 42, 0.85); border-radius: 999px; box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
-        .nm-present-zoom button { background: transparent; color: white; border: none; border-radius: 999px; cursor: pointer;
+        .nm-present-zoom { position: fixed; bottom: 14px; right: 14px; z-index: 2000; display: none; gap: var(--space-1, 4px);
+                           padding: var(--space-1, 4px); background: rgba(15, 23, 42, 0.85); border-radius: var(--radius-pill, 999px); box-shadow: 0 4px 12px rgba(0,0,0,0.25); }
+        .nm-present-zoom button { background: transparent; color: white; border: none; border-radius: var(--radius-pill, 999px); cursor: pointer;
                                   min-width: 32px; height: 28px; padding: 0 10px; font-size: var(--font-size-sm, 12px); font-weight: 600; }
         .nm-present-zoom button:hover, .nm-present-zoom button:focus-visible { background: rgba(255, 255, 255, 0.18); outline: none; }
         .nm-editor.is-presenting .nm-present-zoom { display: flex; }
@@ -1919,7 +1919,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
                 <div class="nm-versions-wrap">
                     <button class="nm-btn secondary" id="pageBtn" onclick="NM.togglePageDropdown(event)" title="<?php echo htmlspecialchars(t('network-mapper.editor.page_btn_title')); ?>">
                         <span id="pageBtnLabel"><?php echo htmlspecialchars(t('network-mapper.editor.page_off')); ?></span>
-                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left: 4px; vertical-align: -1px;"><polyline points="6 9 12 15 18 9"/></svg>
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left: var(--space-1, 4px); vertical-align: -1px;"><polyline points="6 9 12 15 18 9"/></svg>
                     </button>
                     <div class="nm-versions-dropdown" id="pageDropdown" style="display:none;"></div>
                 </div>
@@ -1967,7 +1967,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
                 <div class="nm-versions-wrap">
                     <button class="nm-btn secondary" id="versionsBtn" onclick="NM.toggleVersionsDropdown(event)" title="<?php echo htmlspecialchars(t('network-mapper.editor.versions_title')); ?>">
                         <?php echo htmlspecialchars(t('network-mapper.editor.versions')); ?>
-                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left: 4px; vertical-align: -1px;"><polyline points="6 9 12 15 18 9"/></svg>
+                        <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="margin-left: var(--space-1, 4px); vertical-align: -1px;"><polyline points="6 9 12 15 18 9"/></svg>
                     </button>
                     <div class="nm-versions-dropdown" id="versionsDropdown" style="display:none;"></div>
                 </div>
@@ -2222,7 +2222,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         <div class="nm-modal nm-modal-wide">
             <div class="nm-modal-header"><?php echo htmlspecialchars(t('network-mapper.branding.title')); ?></div>
             <div class="nm-modal-body">
-                <p style="font-size:var(--font-size-md, 13px);color:#6b7280;margin:0 0 12px 0;line-height:1.5;">
+                <p style="font-size:var(--font-size-md, 13px);color:#6b7280;margin:0 0 var(--space-3, 12px) 0;line-height:1.5;">
                     <?php echo t('network-mapper.branding.intro'); ?>
                 </p>
                 <div class="nm-brand-grid">
@@ -2259,7 +2259,7 @@ $nmCmdb = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id
         <div class="nm-modal">
             <div class="nm-modal-header"><?php echo htmlspecialchars(t('network-mapper.newversion.title')); ?></div>
             <div class="nm-modal-body">
-                <p style="font-size:var(--font-size-md, 13px);color:#6b7280;margin:0 0 16px 0;line-height:1.5;">
+                <p style="font-size:var(--font-size-md, 13px);color:#6b7280;margin:0 0 var(--space-4, 16px) 0;line-height:1.5;">
                     <?php echo htmlspecialchars(t('network-mapper.newversion.intro')); ?>
                 </p>
                 <div class="nm-form-group">

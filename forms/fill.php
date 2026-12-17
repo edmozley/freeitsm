@@ -85,7 +85,7 @@ $translationNamespaces = ['common', 'forms', 'tasks'];   // tasks: filling a tas
 
         .fill-card {
             background: var(--surface, #fff);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             box-shadow: 0 2px 12px var(--shadow, rgba(0,0,0,0.08));
             padding: 40px 50px;
             min-height: 600px;
@@ -107,13 +107,13 @@ $translationNamespaces = ['common', 'forms', 'tasks'];   // tasks: filling a tas
             font-size: var(--font-size-4xl, 24px);
             font-weight: 600;
             color: var(--text, #333);
-            margin: 0 0 4px;
+            margin: 0 0 var(--space-1, 4px);
         }
 
         .fill-desc {
             font-size: var(--font-size-lg, 14px);
             color: var(--text-dim, #888);
-            margin: 0 0 24px;
+            margin: 0 0 var(--space-6, 24px);
         }
 
         .form-field {
@@ -161,7 +161,7 @@ $translationNamespaces = ['common', 'forms', 'tasks'];   // tasks: filling a tas
         .form-field textarea,
         .form-field select {
             width: 100%;
-            padding: 10px 12px;
+            padding: 10px var(--space-3, 12px);
             border: 1px solid var(--border, #ddd);
             border-radius: 5px;
             font-size: var(--font-size-lg, 14px);
@@ -187,7 +187,7 @@ $translationNamespaces = ['common', 'forms', 'tasks'];   // tasks: filling a tas
         .form-field.checkbox-field {
             display: flex;
             align-items: center;
-            gap: 8px;
+            gap: var(--space-2, 8px);
         }
 
         .form-field.checkbox-field input[type="checkbox"] {
@@ -208,8 +208,8 @@ $translationNamespaces = ['common', 'forms', 'tasks'];   // tasks: filling a tas
         .form-field.choice-field .choice-row {
             display: flex;
             align-items: center;
-            gap: 8px;
-            padding: 4px 0;
+            gap: var(--space-2, 8px);
+            padding: var(--space-1, 4px) 0;
         }
         .form-field.choice-field .choice-row input {
             width: 18px;
@@ -235,14 +235,14 @@ $translationNamespaces = ['common', 'forms', 'tasks'];   // tasks: filling a tas
            border instead of every input. */
         .form-field.choice-field.has-error {
             border: 1px solid var(--danger-text, #d32f2f);
-            border-radius: 6px;
-            padding: 8px 12px;
+            border-radius: var(--radius-md, 6px);
+            padding: var(--space-2, 8px) var(--space-3, 12px);
         }
 
         .field-error {
             font-size: var(--font-size-sm, 12px);
             color: var(--danger-text, #d32f2f);
-            margin-top: 4px;
+            margin-top: var(--space-1, 4px);
             display: none;
         }
 
@@ -251,7 +251,7 @@ $translationNamespaces = ['common', 'forms', 'tasks'];   // tasks: filling a tas
         }
 
         .form-actions {
-            margin-top: 24px;
+            margin-top: var(--space-6, 24px);
             display: flex;
             gap: 10px;
         }
@@ -275,10 +275,10 @@ $translationNamespaces = ['common', 'forms', 'tasks'];   // tasks: filling a tas
         .btn-secondary:hover { background: var(--surface-hover, #eef0f2); }
 
         .submit-message {
-            padding: 12px 16px;
-            border-radius: 6px;
+            padding: var(--space-3, 12px) var(--space-4, 16px);
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-lg, 14px);
-            margin-top: 16px;
+            margin-top: var(--space-4, 16px);
             display: none;
         }
 
@@ -299,7 +299,7 @@ $translationNamespaces = ['common', 'forms', 'tasks'];   // tasks: filling a tas
         .success-actions {
             margin-top: 14px;
             display: flex;
-            gap: 8px;
+            gap: var(--space-2, 8px);
         }
     
         /* Lookup field — search-as-you-type over records the app already holds.
@@ -310,14 +310,14 @@ $translationNamespaces = ['common', 'forms', 'tasks'];   // tasks: filling a tas
             position: absolute; top: 100%; left: 0; right: 0; z-index: 40;
             max-height: 220px; overflow-y: auto;
             background: var(--surface, #fff); border: 1px solid var(--border, #ddd);
-            border-radius: 6px; box-shadow: 0 6px 18px rgba(0,0,0,.12); margin-top: 2px;
+            border-radius: var(--radius-md, 6px); box-shadow: 0 6px 18px rgba(0,0,0,.12); margin-top: 2px;
         }
         .lookup-option {
             display: block; width: 100%; text-align: left; background: none; border: 0;
-            padding: 9px 12px; font-size: var(--font-size-lg, 14px); color: var(--text, #333); cursor: pointer;
+            padding: 9px var(--space-3, 12px); font-size: var(--font-size-lg, 14px); color: var(--text, #333); cursor: pointer;
         }
         .lookup-option:hover { background: var(--surface-hover, #f3f4f6); }
-        .lookup-empty { padding: 9px 12px; font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
+        .lookup-empty { padding: 9px var(--space-3, 12px); font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
 
         /* ---- Field widths, in twelfths (docs/design/form-layout-and-grid.md) ----
            12 divides by 1, 2, 3, 4 and 6, so full / three-quarters / two-thirds /
@@ -367,9 +367,9 @@ $translationNamespaces = ['common', 'forms', 'tasks'];   // tasks: filling a tas
         body.fill-embed { background: transparent; height: auto; overflow: visible; }
         body.fill-embed .fill-container { padding: 0; margin: 0; max-width: none; height: auto; }
         body.fill-embed .fill-content { padding: 0; max-width: none; }
-        body.fill-embed .fill-card { box-shadow: none; margin: 0; border: 0; padding: 4px 2px; }
+        body.fill-embed .fill-card { box-shadow: none; margin: 0; border: 0; padding: var(--space-1, 4px) 2px; }
         body.fill-embed .fill-title, body.fill-embed .fill-task-banner, body.fill-embed .form-logo { display: none; }
-        .fill-task-banner { margin: -4px 0 14px; padding: 8px 12px; border-radius: 6px; font-size: var(--font-size-md, 13px);
+        .fill-task-banner { margin: -4px 0 14px; padding: var(--space-2, 8px) var(--space-3, 12px); border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px);
             background: var(--accent-soft, #eef4ff); color: var(--text, #333); border: 1px solid var(--border, #ddd); }
     </style>
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
@@ -380,7 +380,7 @@ $translationNamespaces = ['common', 'forms', 'tasks'];   // tasks: filling a tas
     <div class="main-container fill-container">
         <div class="fill-content">
             <div class="fill-card" id="formCard">
-                <p style="color:var(--text-dim, #888);text-align:center;padding:20px"><?php echo htmlspecialchars(t('forms.fill.loading')); ?></p>
+                <p style="color:var(--text-dim, #888);text-align:center;padding:var(--space-5, 20px)"><?php echo htmlspecialchars(t('forms.fill.loading')); ?></p>
             </div>
         </div>
     </div>

@@ -62,15 +62,15 @@ $contributors = getContributors();
         .con-list {
             display: grid;
             grid-template-columns: repeat(auto-fill, minmax(420px, 1fr));
-            gap: 16px;
+            gap: var(--space-4, 16px);
             align-items: stretch;
         }
         .con-card {
-            display: flex; flex-direction: column; gap: 12px;
-            padding: 22px 24px;
+            display: flex; flex-direction: column; gap: var(--space-3, 12px);
+            padding: 22px var(--space-6, 24px);
             background: var(--surface, #fff);
             border: 1px solid var(--border, #e5e7eb);
-            border-radius: 10px;
+            border-radius: var(--radius-xl, 10px);
         }
 
         /* The name, starred either side. The stars are decoration, so they are
@@ -89,7 +89,7 @@ $contributors = getContributors();
             display: inline-flex; align-items: center; gap: 5px;
             font-size: var(--font-size-md, 13px); font-weight: 500;
             color: var(--accent, #546e7a); text-decoration: none;
-            padding: 3px 10px; border-radius: 999px;
+            padding: 3px 10px; border-radius: var(--radius-pill, 999px);
             background: var(--surface-hover, #f1f5f9);
         }
         .con-github a:hover { text-decoration: underline; }

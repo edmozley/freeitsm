@@ -636,8 +636,8 @@ require __DIR__ . "/includes/header.php";
         }
         if ($apWaiting > 0): ?>
         <style>
-            .ap-waiting { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
-                margin: 0 0 18px; padding: 14px 18px; border-radius: 10px; text-decoration: none;
+            .ap-waiting { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3, 12px); flex-wrap: wrap;
+                margin: 0 0 18px; padding: 14px 18px; border-radius: var(--radius-xl, 10px); text-decoration: none;
                 background: var(--info-bg); color: var(--info-text); border-left: 4px solid var(--ss-accent, var(--accent)); }
             .ap-waiting:hover { filter: brightness(0.97); }
             .ap-waiting-text { font-size: var(--font-size-lg, 14px); }
@@ -684,7 +684,7 @@ require __DIR__ . "/includes/header.php";
              installs that never push training to the portal. -->
         <style>
             #trainingSection { margin-bottom: 22px; }
-            .tr-dash-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+            .tr-dash-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-3, 12px); flex-wrap: wrap; }
             .tr-dash-all { font-size: var(--font-size-md, 13px); font-weight: 600; text-decoration: none; color: var(--ss-accent, var(--accent, #0078d4)); }
 
             /* CARDS, not full-width rows. Three grids already run down this page
@@ -696,17 +696,17 @@ require __DIR__ . "/includes/header.php";
             .tr-dash-grid {
                 display: grid;
                 grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-                gap: 12px;
-                padding: 16px 20px;
+                gap: var(--space-3, 12px);
+                padding: var(--space-4, 16px) var(--space-5, 20px);
             }
 
             .tr-dash-card {
                 display: flex;
                 flex-direction: column;
-                gap: 8px;
-                padding: 14px 16px;
+                gap: var(--space-2, 8px);
+                padding: 14px var(--space-4, 16px);
                 border: 1px solid var(--border, #e5e7eb);
-                border-radius: 8px;
+                border-radius: var(--radius-lg, 8px);
                 background: var(--surface, #fff);
                 text-decoration: none;
                 color: inherit;
@@ -718,11 +718,11 @@ require __DIR__ . "/includes/header.php";
 
             .tr-dash-name { font-weight: 600; color: var(--text, #333); line-height: 1.35; }
 
-            .tr-dash-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: auto; }
+            .tr-dash-meta { display: flex; align-items: center; gap: var(--space-2, 8px); flex-wrap: wrap; margin-top: auto; }
             .tr-dash-pill {
                 display: inline-block;
                 padding: 2px 9px;
-                border-radius: 999px;
+                border-radius: var(--radius-pill, 999px);
                 font-size: var(--font-size-xs, 11px);
                 font-weight: 700;
                 border: 1px solid transparent;
@@ -774,16 +774,16 @@ require __DIR__ . "/includes/header.php";
             /* Remind (GH #160 C2): the same quiet link, not in the warning colour. */
             .req-cancel.req-remind { color: var(--ss-accent, #0f766e); }
             .req-cancel.req-remind:disabled { color: var(--text-muted, #666); text-decoration: none; cursor: default; }
-            .req-dialog { margin: auto; border: none; border-radius: 10px; padding: 0; width: min(440px, calc(100vw - 32px));
+            .req-dialog { margin: auto; border: none; border-radius: var(--radius-xl, 10px); padding: 0; width: min(440px, calc(100vw - 32px));
                 background: var(--surface, #fff); color: var(--text, #333); box-shadow: 0 10px 40px rgba(0,0,0,0.25); }
             .req-dialog::backdrop { background: rgba(0,0,0,0.45); }
-            .req-dialog h3 { margin: 0; padding: 18px 20px 6px; font-size: var(--font-size-2xl, 18px); }
-            .req-dialog p { margin: 0; padding: 0 20px 12px; font-size: var(--font-size-lg, 14px); color: var(--text-muted, #666); }
-            .req-dialog textarea { display: block; width: calc(100% - 40px); margin: 0 20px; min-height: 90px; padding: 10px; box-sizing: border-box;
-                border: 1px solid var(--border, #d0d5da); border-radius: 6px; font: inherit; font-size: var(--font-size-lg, 14px); resize: vertical;
+            .req-dialog h3 { margin: 0; padding: 18px var(--space-5, 20px) 6px; font-size: var(--font-size-2xl, 18px); }
+            .req-dialog p { margin: 0; padding: 0 var(--space-5, 20px) var(--space-3, 12px); font-size: var(--font-size-lg, 14px); color: var(--text-muted, #666); }
+            .req-dialog textarea { display: block; width: calc(100% - 40px); margin: 0 var(--space-5, 20px); min-height: 90px; padding: 10px; box-sizing: border-box;
+                border: 1px solid var(--border, #d0d5da); border-radius: var(--radius-md, 6px); font: inherit; font-size: var(--font-size-lg, 14px); resize: vertical;
                 background: var(--surface, #fff); color: var(--text, #333); }
-            .req-dialog .req-dialog-error { color: var(--danger-text, #b91c1c); padding: 6px 20px 0; font-size: var(--font-size-md, 13px); }
-            .req-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 20px 18px; }
+            .req-dialog .req-dialog-error { color: var(--danger-text, #b91c1c); padding: 6px var(--space-5, 20px) 0; font-size: var(--font-size-md, 13px); }
+            .req-dialog-actions { display: flex; justify-content: flex-end; gap: 10px; padding: var(--space-4, 16px) var(--space-5, 20px) 18px; }
             .req-dialog .req-danger { background: var(--danger, #dc2626); color: #fff; border: none; }
             .req-dialog .req-danger:disabled { opacity: 0.6; }
         </style>

@@ -17,7 +17,7 @@ body {
 .container {
     max-width: 1400px;
     margin: 0 auto;
-    padding: 20px;
+    padding: var(--space-5, 20px);
     padding-bottom: 350px; /* Space for sticky footer */
     height: calc(100vh - 48px);
     overflow-y: auto;
@@ -26,9 +26,9 @@ body {
 /* Header */
 header {
     background: var(--surface, white);
-    padding: 20px 30px;
-    border-radius: 8px;
-    margin-bottom: 20px;
+    padding: var(--space-5, 20px) 30px;
+    border-radius: var(--radius-lg, 8px);
+    margin-bottom: var(--space-5, 20px);
     box-shadow: 0 2px 4px var(--shadow, rgba(0,0,0,0.1));
 }
 
@@ -65,7 +65,7 @@ nav:not(.app-sidebar):not(.header-nav) {
 }
 
 nav:not(.app-sidebar):not(.header-nav) a {
-    padding: 8px 20px;
+    padding: var(--space-2, 8px) var(--space-5, 20px);
     text-decoration: none;
     color: var(--text-muted, #5a6c7d);
     border-radius: 5px;
@@ -86,14 +86,14 @@ nav:not(.app-sidebar):not(.header-nav) a.active {
 /* Date Display */
 .date-display {
     background: var(--surface, white);
-    padding: 20px 30px;
-    border-radius: 8px;
-    margin-bottom: 20px;
+    padding: var(--space-5, 20px) 30px;
+    border-radius: var(--radius-lg, 8px);
+    margin-bottom: var(--space-5, 20px);
     box-shadow: 0 2px 4px var(--shadow, rgba(0,0,0,0.1));
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 20px;
+    gap: var(--space-5, 20px);
 }
 
 .date-display h2 {
@@ -117,7 +117,7 @@ nav:not(.app-sidebar):not(.header-nav) a.active {
 }
 
 .date-selector-container input[type="date"] , .date-selector-container .di-type-date {
-    padding: 8px 12px;
+    padding: var(--space-2, 8px) var(--space-3, 12px);
     border: 1px solid var(--border, #ced4da);
     border-radius: 5px;
     font-size: var(--font-size-lg, 14px);
@@ -131,7 +131,7 @@ nav:not(.app-sidebar):not(.header-nav) a.active {
 }
 
 .btn-today {
-    padding: 8px 16px;
+    padding: var(--space-2, 8px) var(--space-4, 16px);
     background-color: #28a745;
     color: white;
     border: none;
@@ -148,7 +148,7 @@ nav:not(.app-sidebar):not(.header-nav) a.active {
 }
 
 .btn-pdf {
-    padding: 8px 16px;
+    padding: var(--space-2, 8px) var(--space-4, 16px);
     background-color: #dc3545;
     color: white;
     border: none;
@@ -168,7 +168,7 @@ nav:not(.app-sidebar):not(.header-nav) a.active {
 table {
     width: 100%;
     background: var(--surface, white);
-    border-radius: 8px;
+    border-radius: var(--radius-lg, 8px);
     overflow: hidden;
     box-shadow: 0 2px 4px var(--shadow, rgba(0,0,0,0.1));
 }
@@ -211,11 +211,11 @@ tr:hover {
 /* Status Buttons */
 .status-buttons {
     display: flex;
-    gap: 8px;
+    gap: var(--space-2, 8px);
 }
 
 .status-btn {
-    padding: 8px 16px;
+    padding: var(--space-2, 8px) var(--space-4, 16px);
     border: 2px solid;
     border-radius: 5px;
     cursor: pointer;
@@ -298,9 +298,9 @@ tr.status-red {
    .save-btn is a legacy alias still referenced in some places; keep it
    as a primary-style button to match the rest of the app. */
 .save-btn {
-    padding: 10px 20px;
+    padding: 10px var(--space-5, 20px);
     border: none;
-    border-radius: 4px;
+    border-radius: var(--radius-sm, 4px);
     cursor: pointer;
     font-weight: 500;
     transition: all 0.2s;
@@ -311,9 +311,9 @@ tr.status-red {
 .save-btn:hover { background-color: var(--accent-hover, #005a9e); }
 
 .btn-edit, .btn-delete {
-    padding: 6px 12px;
+    padding: 6px var(--space-3, 12px);
     border: none;
-    border-radius: 4px;
+    border-radius: var(--radius-sm, 4px);
     cursor: pointer;
     font-size: var(--font-size-md, 13px);
     font-weight: 500;
@@ -378,7 +378,7 @@ tr.status-red {
 }
 
 .chart-container-inner {
-    padding: 20px 30px 30px 30px;
+    padding: var(--space-5, 20px) 30px 30px 30px;
     height: 280px;
 }
 
@@ -411,12 +411,12 @@ tr.status-red {
    anywhere in markup; .checks-list lives inside .tab-content. */
 
 .form-group {
-    margin-bottom: 20px;
+    margin-bottom: var(--space-5, 20px);
 }
 
 .form-group label {
     display: block;
-    margin-bottom: 8px;
+    margin-bottom: var(--space-2, 8px);
     font-weight: 600;
     color: var(--text, #2c3e50);
 }
@@ -446,12 +446,12 @@ tr.status-red {
 }
 
 .form-group input[type="checkbox"] {
-    margin-right: 8px;
+    margin-right: var(--space-2, 8px);
 }
 
 /* Badges */
 .badge {
-    padding: 4px 12px;
+    padding: var(--space-1, 4px) var(--space-3, 12px);
     border-radius: 20px;
     font-size: var(--font-size-sm, 12px);
     font-weight: 600;
@@ -476,13 +476,13 @@ tr.status-red {
 .raise-ticket-btn {
     display: inline-block;
     margin-top: 6px;
-    padding: 4px 10px;
+    padding: var(--space-1, 4px) 10px;
     font-size: var(--font-size-sm, 12px);
     font-weight: 500;
     color: #00838f;
     background: #e0f7fa;
     border: 1px solid #b2ebf2;
-    border-radius: 4px;
+    border-radius: var(--radius-sm, 4px);
     cursor: pointer;
     transition: background 0.15s, border-color 0.15s;
 }
@@ -502,7 +502,7 @@ tr.status-red {
    inside .modal-content rather than the canonical .modal-header). */
 
 .modal-content {
-    padding: 20px;
+    padding: var(--space-5, 20px);
     max-width: 600px;
 }
 
@@ -515,14 +515,14 @@ tr.status-red {
 
 .modal-content p {
     color: var(--text-muted, #6c757d);
-    margin: 0 0 20px;
+    margin: 0 0 var(--space-5, 20px);
     font-size: var(--font-size-lg, 14px);
 }
 
 .modal-actions {
     display: flex;
     gap: 10px;
-    margin-top: 20px;
+    margin-top: var(--space-5, 20px);
     justify-content: flex-end;
 }
 
@@ -545,7 +545,7 @@ tr.status-red {
    not permission: nothing on the server restricts who may complete one, so a
    label saying "Priya" must never read as a lock. It is deliberately quiet. */
 
-.mc-filter { display: inline-flex; gap: 4px; margin-left: 12px; }
+.mc-filter { display: inline-flex; gap: var(--space-1, 4px); margin-left: var(--space-3, 12px); }
 .mc-filter[hidden] { display: none !important; }
 .mc-filter-btn {
     border: 1px solid var(--border, #d5dbe1);
@@ -570,20 +570,20 @@ tr.status-red {
    stay aligned with every other group's. */
 .mc-group-row td {
     background: var(--surface-hover, #f4f6f8);
-    padding: 8px 12px !important;
+    padding: var(--space-2, 8px) var(--space-3, 12px) !important;
     border-top: 1px solid var(--border, #d5dbe1);
 }
 .mc-group-name { font-weight: 600; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
 .mc-group-route {
     margin-left: 10px; font-size: var(--font-size-xs, 11px); color: var(--text-muted, #6b7280);
-    padding: 2px 8px; border-radius: 10px; background: var(--surface, #fff);
+    padding: 2px var(--space-2, 8px); border-radius: var(--radius-xl, 10px); background: var(--surface, #fff);
     border: 1px solid var(--border, #d5dbe1);
 }
 
 /* A check routed to somebody in particular, shown only when it differs from
    whatever the group heading already said. */
 .mc-assigned {
-    display: inline-block; margin-left: 8px;
+    display: inline-block; margin-left: var(--space-2, 8px);
     font-size: var(--font-size-xs, 11px); font-weight: 500;
     color: var(--text-muted, #6b7280);
     padding: 1px 7px; border-radius: 9px;
@@ -642,7 +642,7 @@ tr.status-red {
     border: 1px solid var(--border, #ddd);
     background: var(--surface, #fff);
     color: var(--text-muted, #666);
-    padding: 7px 18px; border-radius: 6px; cursor: pointer; font-size: var(--font-size-lg, 14px);
+    padding: 7px 18px; border-radius: var(--radius-md, 6px); cursor: pointer; font-size: var(--font-size-lg, 14px);
     transition: background 150ms ease, color 150ms ease, transform 140ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 .mc-kind-btn:hover { border-color: var(--accent, #00acc1); }
@@ -660,5 +660,5 @@ tr.status-red {
    clickable (a weekly check done a day late is better recorded than not). */
 tr.mc-not-due > td { opacity: 0.55; transition: opacity 0.15s; }
 tr.mc-not-due:hover > td, tr.mc-not-due:focus-within > td { opacity: 0.9; }
-.mc-due-note { display: block; margin-top: 4px; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); }
+.mc-due-note { display: block; margin-top: var(--space-1, 4px); font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); }
 .mc-due-note .mc-missed { color: var(--warning-text, #92400e); font-weight: 600; }

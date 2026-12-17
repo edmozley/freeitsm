@@ -66,18 +66,18 @@ $translationNamespaces = ['common', 'watchtower'];
         .tab:hover { color: var(--wt-accent, #0f766e); }
         .tab.active { color: var(--wt-accent, #0f766e); border-bottom-color: var(--wt-accent, #0f766e); }
 
-        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
-        .section-header h2 { margin: 0 0 8px; font-size: var(--font-size-2xl, 18px); color: var(--text, #333); }
-        .intro { color: var(--text-muted, #666); margin-bottom: 20px; max-width: 760px; line-height: 1.5; }
+        .section-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4, 16px); }
+        .section-header h2 { margin: 0 0 var(--space-2, 8px); font-size: var(--font-size-2xl, 18px); color: var(--text, #333); }
+        .intro { color: var(--text-muted, #666); margin-bottom: var(--space-5, 20px); max-width: 760px; line-height: 1.5; }
 
         /* Same shape as the Tasks card-field toggles, so the two screens read alike. */
         .wt-opts { display: flex; flex-direction: column; gap: 2px; max-width: 760px; }
         /* Cards list as a reorder list (GH #187): the row is the box, so the tick-box
            label inside it keeps only its module stripe - no second box in the first. */
         #cardsList .rl-list { max-width: 760px; }
-        #cardsList .rl-item { padding: 2px 8px; }
+        #cardsList .rl-item { padding: 2px var(--space-2, 8px); }
         #cardsList .wt-opt-row { padding: 9px 10px; border-radius: 0; }
-        .wt-opt { display: flex; align-items: flex-start; gap: 12px; padding: 11px 14px; border-radius: 8px; cursor: pointer; transition: background 0.12s; }
+        .wt-opt { display: flex; align-items: flex-start; gap: var(--space-3, 12px); padding: 11px 14px; border-radius: var(--radius-lg, 8px); cursor: pointer; transition: background 0.12s; }
         .wt-opt:hover { background: var(--surface-2, #f0fdfa); }
         .wt-opt input { margin-top: 1px; accent-color: var(--wt-accent, #0f766e); width: 16px; height: 16px; cursor: pointer; flex-shrink: 0; }
         .wt-opt-name { font-weight: 600; font-size: var(--font-size-lg, 14px); color: var(--text, #333); }
@@ -87,23 +87,23 @@ $translationNamespaces = ['common', 'watchtower'];
            the module's own — so the eye groups the two ticket rows together
            without anything having to say so. The pill tint is a 10%-alpha wash of
            the same hex, which reads on both light and dark grounds. */
-        .wt-group { border: 1px solid var(--border, #ddd); border-left-width: 3px; border-radius: 8px; padding: 16px 18px; margin-bottom: 18px; max-width: 760px; }
-        .wt-group h3 { margin: 0 0 4px; font-size: var(--font-size-xl, 16px); color: var(--text, #333); display: flex; align-items: center; gap: 9px; }
-        .wt-mod-pill { font-size: var(--font-size-xs, 11px); font-weight: 600; padding: 2px 9px; border-radius: 10px; white-space: nowrap; letter-spacing: 0.02em; }
+        .wt-group { border: 1px solid var(--border, #ddd); border-left-width: 3px; border-radius: var(--radius-lg, 8px); padding: var(--space-4, 16px) 18px; margin-bottom: 18px; max-width: 760px; }
+        .wt-group h3 { margin: 0 0 var(--space-1, 4px); font-size: var(--font-size-xl, 16px); color: var(--text, #333); display: flex; align-items: center; gap: 9px; }
+        .wt-mod-pill { font-size: var(--font-size-xs, 11px); font-weight: 600; padding: 2px 9px; border-radius: var(--radius-xl, 10px); white-space: nowrap; letter-spacing: 0.02em; }
         .wt-opt { border-left: 3px solid transparent; }
-        .wt-group .why { font-size: var(--font-size-md, 13px); color: var(--text-muted, #777); margin: 0 0 12px; line-height: 1.45; }
-        .wt-members { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+        .wt-group .why { font-size: var(--font-size-md, 13px); color: var(--text-muted, #777); margin: 0 0 var(--space-3, 12px); line-height: 1.45; }
+        .wt-members { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); margin-top: 10px; }
         .wt-member { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border: 1px solid var(--border, #ddd); border-radius: 20px; font-size: var(--font-size-md, 13px); cursor: pointer; }
         .wt-member input { accent-color: var(--wt-accent, #0f766e); cursor: pointer; }
         .wt-members.disabled { opacity: 0.45; pointer-events: none; }
 
-        .btn { padding: 10px 20px; border-radius: 4px; font-size: var(--font-size-lg, 14px); cursor: pointer; border: none; }
+        .btn { padding: 10px var(--space-5, 20px); border-radius: var(--radius-sm, 4px); font-size: var(--font-size-lg, 14px); cursor: pointer; border: none; }
         .btn-primary { background: var(--wt-accent, #0f766e); color: #fff; }
         .btn-primary:hover { background: var(--wt-accent-hover, #0d5f59); }
         .save-bar { margin-top: 22px; }
-        .num-input { width: 90px; padding: 7px 9px; border: 1px solid var(--border, #ddd); border-radius: 4px; font-size: var(--font-size-lg, 14px); }
+        .num-input { width: 90px; padding: 7px 9px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-sm, 4px); font-size: var(--font-size-lg, 14px); }
 
-        .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 18px; border-radius: 4px; font-size: var(--font-size-lg, 14px); opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 1100; }
+        .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #333; color: #fff; padding: 10px 18px; border-radius: var(--radius-sm, 4px); font-size: var(--font-size-lg, 14px); opacity: 0; pointer-events: none; transition: opacity 0.3s; z-index: 1100; }
         .toast.show { opacity: 1; }
         .toast.toast-error { background: var(--danger-accent, #c62828); }
 
@@ -112,7 +112,7 @@ $translationNamespaces = ['common', 'watchtower'];
            the description above it, because it is a signpost and not a setting. */
         .wt-opt-elsewhere {
             display: block;
-            margin-top: 4px;
+            margin-top: var(--space-1, 4px);
             font-size: var(--font-size-sm, 12px);
         }
         .wt-opt-elsewhere a {

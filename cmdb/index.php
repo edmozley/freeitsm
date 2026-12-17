@@ -49,14 +49,14 @@ $oneCompany = oneCompanyNoteName(connectToDatabase(), (int)($_SESSION['analyst_i
             flex-shrink: 0;
         }
         .browse-sidebar .sidebar-header {
-            padding: 16px 18px;
+            padding: var(--space-4, 16px) 18px;
             border-bottom: 1px solid var(--border, #e5e7eb);
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
         .browse-sidebar .sidebar-header h2 { font-size: var(--font-size-xl, 16px); color: var(--text, #111827); margin: 0; }
-        .browse-sidebar .class-list { flex: 1; overflow-y: auto; padding: 8px 0; }
+        .browse-sidebar .class-list { flex: 1; overflow-y: auto; padding: var(--space-2, 8px) 0; }
 
         .class-item {
             padding: 10px 18px;
@@ -74,16 +74,16 @@ $oneCompany = oneCompanyNoteName(connectToDatabase(), (int)($_SESSION['analyst_i
         .class-item .count {
             background: var(--surface-3, #f3f4f6);
             color: var(--text-muted, #6b7280);
-            padding: 2px 8px;
+            padding: 2px var(--space-2, 8px);
             font-size: var(--font-size-sm, 12px);
-            border-radius: 999px;
+            border-radius: var(--radius-pill, 999px);
         }
         .class-item.active .count { background: #fbcfe8; color: var(--cmdb-accent, #be185d); }
         .class-item.empty { color: var(--text-dim, #9ca3af); }
 
         .browse-main { flex: 1; display: flex; flex-direction: column; overflow: hidden; }
         .main-header {
-            padding: 16px 24px;
+            padding: var(--space-4, 16px) var(--space-6, 24px);
             border-bottom: 1px solid var(--border, #e5e7eb);
             background: var(--surface, #ffffff);
             display: flex;
@@ -93,9 +93,9 @@ $oneCompany = oneCompanyNoteName(connectToDatabase(), (int)($_SESSION['analyst_i
         .main-header h2 { font-size: var(--font-size-2xl, 18px); color: var(--text, #111827); margin: 0; }
         .main-header .actions { display: flex; gap: 10px; align-items: center; }
         .main-header input[type="text"] {
-            padding: 7px 12px;
+            padding: 7px var(--space-3, 12px);
             border: 1px solid var(--border, #d1d5db);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-md, 13px);
             width: 240px;
         }
@@ -104,8 +104,8 @@ $oneCompany = oneCompanyNoteName(connectToDatabase(), (int)($_SESSION['analyst_i
             background: var(--cmdb-accent, #be185d);
             color: var(--cmdb-on-accent, #ffffff);
             border: none;
-            padding: 8px 18px;
-            border-radius: 4px;
+            padding: var(--space-2, 8px) 18px;
+            border-radius: var(--radius-sm, 4px);
             cursor: pointer;
             font-weight: 500;
             font-size: var(--font-size-md, 13px);
@@ -118,22 +118,22 @@ $oneCompany = oneCompanyNoteName(connectToDatabase(), (int)($_SESSION['analyst_i
         .object-list thead { position: sticky; top: 0; background: var(--surface-2, #fafafa); z-index: 1; }
         .object-list th {
             text-align: left;
-            padding: 10px 16px;
+            padding: 10px var(--space-4, 16px);
             font-size: var(--font-size-sm, 12px);
             text-transform: uppercase;
             color: var(--text-muted, #6b7280);
             border-bottom: 1px solid var(--border, #e5e7eb);
             font-weight: 600;
         }
-        .object-list td { padding: 12px 16px; border-bottom: 1px solid var(--border-soft, #f3f4f6); font-size: var(--font-size-lg, 14px); color: var(--text, #1f2937); }
+        .object-list td { padding: var(--space-3, 12px) var(--space-4, 16px); border-bottom: 1px solid var(--border-soft, #f3f4f6); font-size: var(--font-size-lg, 14px); color: var(--text, #1f2937); }
         .object-list tbody tr { cursor: pointer; transition: background 0.1s; }
         .object-list tbody tr:hover { background: var(--surface-hover, #fafafa); }
         .object-list tbody tr:hover .object-name { color: var(--cmdb-accent, #be185d); }
 
         .object-name { font-weight: 600; color: var(--text, #111827); }
         .empty-state { padding: 80px 40px; text-align: center; color: var(--text-dim, #9ca3af); }
-        .empty-state h3 { color: var(--text, #374151); font-weight: 600; margin-bottom: 8px; }
-        .empty-state p { margin-bottom: 16px; font-size: var(--font-size-lg, 14px); }
+        .empty-state h3 { color: var(--text, #374151); font-weight: 600; margin-bottom: var(--space-2, 8px); }
+        .empty-state p { margin-bottom: var(--space-4, 16px); font-size: var(--font-size-lg, 14px); }
 
         /* Planned-state styling — pill rendered next to the name everywhere
            planned objects appear so the future-state distinction reads at a glance. */
@@ -145,13 +145,13 @@ $oneCompany = oneCompanyNoteName(connectToDatabase(), (int)($_SESSION['analyst_i
             background: var(--warning-bg, #fef3c7);
             color: var(--warning-text, #92400e);
             border: 1px solid var(--warning-border, #fcd34d);
-            padding: 2px 8px;
-            border-radius: 999px;
+            padding: 2px var(--space-2, 8px);
+            border-radius: var(--radius-pill, 999px);
             font-size: var(--font-size-xs, 11px);
             font-weight: 700;
             letter-spacing: 0.6px;
             text-transform: uppercase;
-            margin-left: 8px;
+            margin-left: var(--space-2, 8px);
             vertical-align: middle;
         }
         .object-list tr.is-planned td { opacity: 0.85; }
@@ -160,9 +160,9 @@ $oneCompany = oneCompanyNoteName(connectToDatabase(), (int)($_SESSION['analyst_i
         .badge-count {
             background: var(--surface-3, #f3f4f6);
             color: var(--text-muted, #4b5563);
-            padding: 2px 8px;
+            padding: 2px var(--space-2, 8px);
             font-size: var(--font-size-sm, 12px);
-            border-radius: 999px;
+            border-radius: var(--radius-pill, 999px);
             font-weight: 500;
         }
         .parent-link { color: var(--text-muted, #6b7280); font-size: var(--font-size-md, 13px); }
@@ -170,28 +170,28 @@ $oneCompany = oneCompanyNoteName(connectToDatabase(), (int)($_SESSION['analyst_i
 
         .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.4); z-index: 1000; }
         .modal.active { display: flex; align-items: center; justify-content: center; }
-        .modal-content { background: var(--surface, #ffffff); border-radius: 8px; width: 480px; max-width: 95vw; }
-        .modal-header { padding: 18px 24px; border-bottom: 1px solid var(--border, #e5e7eb); font-weight: 600; font-size: var(--font-size-xl, 16px); }
-        .modal-body { padding: 24px; }
+        .modal-content { background: var(--surface, #ffffff); border-radius: var(--radius-lg, 8px); width: 480px; max-width: 95vw; }
+        .modal-header { padding: 18px var(--space-6, 24px); border-bottom: 1px solid var(--border, #e5e7eb); font-weight: 600; font-size: var(--font-size-xl, 16px); }
+        .modal-body { padding: var(--space-6, 24px); }
         .modal-actions {
-            padding: 16px 24px;
+            padding: var(--space-4, 16px) var(--space-6, 24px);
             border-top: 1px solid var(--border, #e5e7eb);
             display: flex;
-            gap: 12px;
+            gap: var(--space-3, 12px);
             justify-content: flex-end;
         }
-        .form-group { margin-bottom: 16px; }
+        .form-group { margin-bottom: var(--space-4, 16px); }
         .form-group label { display: block; font-size: var(--font-size-md, 13px); font-weight: 500; color: var(--text, #374151); margin-bottom: 6px; }
         .form-group input, .form-group select {
-            width: 100%; padding: 9px 12px; border: 1px solid var(--border, #d1d5db);
-            border-radius: 4px; font-size: var(--font-size-lg, 14px);
+            width: 100%; padding: 9px var(--space-3, 12px); border: 1px solid var(--border, #d1d5db);
+            border-radius: var(--radius-sm, 4px); font-size: var(--font-size-lg, 14px);
         }
         .form-group input:focus, .form-group select:focus {
             outline: none; border-color: var(--cmdb-accent, #be185d);
             box-shadow: 0 0 0 3px rgba(190, 24, 93, 0.1);
         }
-        .form-group small { color: var(--text-muted, #6b7280); font-size: var(--font-size-sm, 12px); display: block; margin-top: 4px; }
-        .btn { padding: 9px 18px; border-radius: 4px; cursor: pointer; font-size: var(--font-size-lg, 14px); font-weight: 500; border: 1px solid transparent; }
+        .form-group small { color: var(--text-muted, #6b7280); font-size: var(--font-size-sm, 12px); display: block; margin-top: var(--space-1, 4px); }
+        .btn { padding: 9px 18px; border-radius: var(--radius-sm, 4px); cursor: pointer; font-size: var(--font-size-lg, 14px); font-weight: 500; border: 1px solid transparent; }
         .btn-primary { background: var(--cmdb-accent, #be185d); color: var(--cmdb-on-accent, #ffffff); }
         .btn-primary:hover { background: var(--cmdb-accent-hover, #9d174d); }
         .btn-secondary { background: var(--surface, #ffffff); color: var(--text, #374151); border-color: var(--border, #d1d5db); }
@@ -199,7 +199,7 @@ $oneCompany = oneCompanyNoteName(connectToDatabase(), (int)($_SESSION['analyst_i
         /* Required-fields section in the New Object modal */
         .req-fields-divider {
             margin: 18px 0 10px 0;
-            padding-top: 16px;
+            padding-top: var(--space-4, 16px);
             border-top: 1px solid var(--border-soft, #f3f4f6);
             font-size: var(--font-size-xs, 11px);
             text-transform: uppercase;
@@ -209,8 +209,8 @@ $oneCompany = oneCompanyNoteName(connectToDatabase(), (int)($_SESSION['analyst_i
         }
         .req-mark { color: var(--cmdb-accent, #be185d); margin-left: 3px; }
         .form-group select, .form-group textarea {
-            width: 100%; padding: 9px 12px; border: 1px solid var(--border, #d1d5db);
-            border-radius: 4px; font-size: var(--font-size-lg, 14px); font-family: inherit;
+            width: 100%; padding: 9px var(--space-3, 12px); border: 1px solid var(--border, #d1d5db);
+            border-radius: var(--radius-sm, 4px); font-size: var(--font-size-lg, 14px); font-family: inherit;
         }
         .form-group select:focus, .form-group textarea:focus {
             outline: none; border-color: var(--cmdb-accent, #be185d);
@@ -224,12 +224,12 @@ $oneCompany = oneCompanyNoteName(connectToDatabase(), (int)($_SESSION['analyst_i
             top: 100%; left: 0; right: 0;
             background: var(--surface, #ffffff);
             border: 1px solid var(--border, #e5e7eb);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             box-shadow: 0 4px 12px rgba(0,0,0,0.08);
             max-height: 180px;
             overflow-y: auto;
             z-index: 10;
-            margin-top: 4px;
+            margin-top: var(--space-1, 4px);
             display: none;
         }
         .ac-results.active { display: block; }
@@ -242,13 +242,13 @@ $oneCompany = oneCompanyNoteName(connectToDatabase(), (int)($_SESSION['analyst_i
         }
         .ac-result:hover, .ac-result.highlighted { background: #fdf2f8; color: var(--cmdb-accent, #be185d); }
         .ac-result .ac-class { color: var(--text-dim, #9ca3af); font-size: var(--font-size-xs, 11px); }
-        .ac-empty { padding: 8px; color: var(--text-dim, #9ca3af); font-size: var(--font-size-sm, 12px); text-align: center; }
+        .ac-empty { padding: var(--space-2, 8px); color: var(--text-dim, #9ca3af); font-size: var(--font-size-sm, 12px); text-align: center; }
 
         /* Property filters (GH #312 follow-up): one strip above the table with the
            active filters as chips, and the builder row when Filter is pressed. */
         .filter-bar {
-            display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
-            padding: 10px 16px;
+            display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, 8px);
+            padding: 10px var(--space-4, 16px);
             background: var(--surface, #ffffff);
             border-bottom: 1px solid var(--border, #e5e7eb);
             flex-shrink: 0;
@@ -256,9 +256,9 @@ $oneCompany = oneCompanyNoteName(connectToDatabase(), (int)($_SESSION['analyst_i
         .filter-bar[hidden] { display: none; }
         .flt-chip {
             display: inline-flex; align-items: center; gap: 6px;
-            padding: 4px 4px 4px 12px;
+            padding: var(--space-1, 4px) var(--space-1, 4px) var(--space-1, 4px) var(--space-3, 12px);
             border: 1px solid var(--cmdb-accent, #be185d);
-            border-radius: 999px;
+            border-radius: var(--radius-pill, 999px);
             background: #fdf2f8;
             color: var(--text, #374151);
             font-size: var(--font-size-md, 13px);
@@ -271,13 +271,13 @@ $oneCompany = oneCompanyNoteName(connectToDatabase(), (int)($_SESSION['analyst_i
         }
         .flt-chip-x:hover { background: rgba(190, 24, 93, 0.12); }
         .flt-link {
-            border: 0; background: transparent; cursor: pointer; padding: 4px 6px;
+            border: 0; background: transparent; cursor: pointer; padding: var(--space-1, 4px) 6px;
             color: var(--cmdb-accent, #be185d); font-size: var(--font-size-md, 13px); font-weight: 500;
         }
         .flt-link:hover { text-decoration: underline; }
         .flt-builder { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 6px; }
         .flt-builder select, .flt-builder input {
-            padding: 6px 10px; border: 1px solid var(--border, #d1d5db); border-radius: 4px;
+            padding: 6px 10px; border: 1px solid var(--border, #d1d5db); border-radius: var(--radius-sm, 4px);
             font: inherit; font-size: var(--font-size-md, 13px); background: var(--surface, #ffffff); color: var(--text, #111827);
             max-width: 220px;
         }
@@ -287,7 +287,7 @@ $oneCompany = oneCompanyNoteName(connectToDatabase(), (int)($_SESSION['analyst_i
         .flt-pick input { width: 220px; }
         .flt-pick .ac-results { min-width: 220px; }
         .flt-btn {
-            padding: 6px 14px; border-radius: 4px; cursor: pointer; font: inherit; font-size: var(--font-size-md, 13px); font-weight: 600;
+            padding: 6px 14px; border-radius: var(--radius-sm, 4px); cursor: pointer; font: inherit; font-size: var(--font-size-md, 13px); font-weight: 600;
             border: 1px solid var(--border, #d1d5db); background: var(--surface, #ffffff); color: var(--text, #374151);
         }
         .flt-btn-primary { background: var(--cmdb-accent, #be185d); border-color: var(--cmdb-accent, #be185d); color: var(--cmdb-on-accent, #ffffff); }
@@ -297,16 +297,16 @@ $oneCompany = oneCompanyNoteName(connectToDatabase(), (int)($_SESSION['analyst_i
 
         .col-menu {
             position: fixed; z-index: 50; width: 260px; max-height: 320px; overflow-y: auto;
-            background: var(--surface, #ffffff); border: 1px solid var(--border, #e5e7eb); border-radius: 6px;
+            background: var(--surface, #ffffff); border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-md, 6px);
             box-shadow: 0 8px 24px rgba(0,0,0,0.12); padding: 6px 0;
         }
         .col-menu[hidden] { display: none; }
-        .col-menu-head { padding: 6px 14px 8px; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #6b7280); }
+        .col-menu-head { padding: 6px 14px var(--space-2, 8px); font-size: var(--font-size-sm, 12px); color: var(--text-muted, #6b7280); }
         .col-menu-item { display: flex; align-items: center; gap: 10px; padding: 7px 14px; font-size: var(--font-size-md, 13px); cursor: pointer; color: var(--text, #374151); }
         .col-menu-item:hover { background: #fdf2f8; }
         .col-menu-item.is-off { color: var(--text-dim, #9ca3af); cursor: not-allowed; }
         .col-menu-item input { margin: 0; accent-color: var(--cmdb-accent, #be185d); }
-        .col-pill { display: inline-block; padding: 2px 10px; border-radius: 999px; color: #ffffff; font-size: var(--font-size-sm, 12px); font-weight: 600; }
+        .col-pill { display: inline-block; padding: 2px 10px; border-radius: var(--radius-pill, 999px); color: #ffffff; font-size: var(--font-size-sm, 12px); font-weight: 600; }
         .col-gone { color: var(--text-dim, #9ca3af); font-style: italic; font-size: var(--font-size-md, 13px); }
         [data-theme-mode="dark"] .flt-chip { background: rgba(190, 24, 93, 0.15); }
         [data-theme-mode="dark"] .col-menu-item:hover { background: rgba(190, 24, 93, 0.15); }
@@ -352,13 +352,13 @@ $oneCompany = oneCompanyNoteName(connectToDatabase(), (int)($_SESSION['analyst_i
         <aside class="browse-sidebar">
             <div class="sidebar-header"><h2><?php echo htmlspecialchars(t('cmdb.list.classes')); ?></h2></div>
             <div class="class-list" id="classList">
-                <div style="padding: 16px; color: var(--text-dim, #9ca3af); font-size: var(--font-size-md, 13px);"><?php echo htmlspecialchars(t('cmdb.list.loading')); ?></div>
+                <div style="padding: var(--space-4, 16px); color: var(--text-dim, #9ca3af); font-size: var(--font-size-md, 13px);"><?php echo htmlspecialchars(t('cmdb.list.loading')); ?></div>
             </div>
         </aside>
 
         <main class="browse-main">
             <?php if ($oneCompany !== ''): ?>
-                <div class="one-company-note" role="note" style="margin:12px 12px 0;padding:8px 10px;border-radius:6px;font-size:var(--font-size-md, 13px);background:var(--info-bg);border:1px solid var(--info-border);color:var(--info-text);"><?php echo t('cmdb.list.one_company_note', ['company' => htmlspecialchars($oneCompany)]); ?></div>
+                <div class="one-company-note" role="note" style="margin:var(--space-3, 12px) var(--space-3, 12px) 0;padding:var(--space-2, 8px) 10px;border-radius:var(--radius-md, 6px);font-size:var(--font-size-md, 13px);background:var(--info-bg);border:1px solid var(--info-border);color:var(--info-text);"><?php echo t('cmdb.list.one_company_note', ['company' => htmlspecialchars($oneCompany)]); ?></div>
             <?php endif; ?>
             <div class="filter-bar" id="filterBar" hidden></div>
             <div class="object-list" id="objectList">
@@ -404,7 +404,7 @@ $oneCompany = oneCompanyNoteName(connectToDatabase(), (int)($_SESSION['analyst_i
                         <input type="checkbox" id="newObjectIsPlanned" style="width: auto; margin: 0;">
                         <span><strong><?php echo htmlspecialchars(t('cmdb.new_object.planned_label')); ?></strong> &mdash; <?php echo htmlspecialchars(t('cmdb.new_object.planned_desc')); ?></span>
                     </label>
-                    <small style="margin-top: 4px; color: var(--text-dim, #888);"><?php echo htmlspecialchars(t('cmdb.new_object.planned_help')); ?></small>
+                    <small style="margin-top: var(--space-1, 4px); color: var(--text-dim, #888);"><?php echo htmlspecialchars(t('cmdb.new_object.planned_help')); ?></small>
                 </div>
             </div>
             <div class="modal-actions">

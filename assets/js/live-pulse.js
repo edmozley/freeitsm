@@ -156,14 +156,14 @@
         const chip = document.createElement('div');
         chip.className = 'live-pulse-chip';
         chip.setAttribute('role', 'status');
-        chip.style.cssText = 'display:flex;align-items:center;gap:10px;margin:6px 0 8px;padding:6px 12px;border-radius:999px;'
+        chip.style.cssText = 'display:flex;align-items:center;gap:10px;margin:6px 0 var(--space-2, 8px);padding:6px var(--space-3, 12px);border-radius:var(--radius-pill, 999px);'
             + 'background:rgba(37,99,235,.10);color:var(--text,#1e293b);font-size:var(--font-size-md, 13px);width:fit-content;max-width:100%;';
         const msg = document.createElement('span');
         msg.textContent = T('common.live.updated', 'Updated by someone else just now.');
         const btn = document.createElement('button');
         btn.type = 'button';
         btn.className = 'btn btn-primary';
-        btn.style.cssText = 'padding:3px 12px;font-size:var(--font-size-sm, 12px);';
+        btn.style.cssText = 'padding:3px var(--space-3, 12px);font-size:var(--font-size-sm, 12px);';
         btn.textContent = T('common.live.refresh', 'Refresh');
         btn.onclick = () => { chip.remove(); onRefresh(); };
         chip.append(msg, btn);
@@ -187,14 +187,14 @@
         el.className = 'live-pulse-chip';
         el.setAttribute('role', 'alert');
         el.style.cssText = 'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);z-index:10050;display:flex;align-items:center;gap:10px;'
-            + 'padding:8px 14px;border-radius:999px;background:var(--warning-bg,#fff7e6);color:var(--warning-text,#7a4b00);'
+            + 'padding:var(--space-2, 8px) 14px;border-radius:var(--radius-pill, 999px);background:var(--warning-bg,#fff7e6);color:var(--warning-text,#7a4b00);'
             + 'border:1px solid var(--warning-border,var(--border,#e5c07b));box-shadow:0 4px 14px rgba(0,0,0,.18);'
             + 'font-size:var(--font-size-md, 13px);max-width:calc(100vw - 32px);';
         const msg = document.createElement('span');
         msg.textContent = T('common.live.signed_out', 'You have been signed out, so this page has stopped updating.');
         const btn = document.createElement('a');
         btn.className = 'btn btn-primary';
-        btn.style.cssText = 'padding:3px 12px;font-size:var(--font-size-sm, 12px);white-space:nowrap;';
+        btn.style.cssText = 'padding:3px var(--space-3, 12px);font-size:var(--font-size-sm, 12px);white-space:nowrap;';
         btn.textContent = T('common.live.sign_in', 'Sign in');
         btn.href = (cfg.url || '/') + 'auth/login.php?return=' + encodeURIComponent(location.pathname + location.search + location.hash);
         el.append(msg, btn);

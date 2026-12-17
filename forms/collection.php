@@ -74,25 +74,25 @@ $translationNamespaces = ['common', 'forms'];
             width: 100%;
             margin: 0;
             box-sizing: border-box;
-            padding: 24px 32px 40px;
+            padding: var(--space-6, 24px) var(--space-8, 32px) 40px;
         }
 
-        .coll-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; flex-wrap: wrap; gap: 12px; }
-        .coll-toolbar-left { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+        .coll-toolbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-4, 16px); flex-wrap: wrap; gap: var(--space-3, 12px); }
+        .coll-toolbar-left { display: flex; align-items: center; gap: var(--space-3, 12px); flex-wrap: wrap; }
         .coll-toolbar-left h2 { margin: 0; font-size: var(--font-size-3xl, 20px); color: var(--text, #333); }
         .coll-toolbar-right { display: flex; align-items: center; gap: 10px; }
 
         .coll-count { font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); background: var(--surface-hover, #f0f0f0); padding: 3px 10px; border-radius: 12px; }
-        .coll-closed-pill { font-size: var(--font-size-xs, 11px); font-weight: 600; padding: 2px 8px; border-radius: 10px; background: var(--surface-hover); color: var(--text-muted); }
-        .coll-blurb { color: var(--text-muted, #666); font-size: var(--font-size-md, 13px); margin: -4px 0 16px; }
+        .coll-closed-pill { font-size: var(--font-size-xs, 11px); font-weight: 600; padding: 2px var(--space-2, 8px); border-radius: var(--radius-xl, 10px); background: var(--surface-hover); color: var(--text-muted); }
+        .coll-blurb { color: var(--text-muted, #666); font-size: var(--font-size-md, 13px); margin: -4px 0 var(--space-4, 16px); }
 
         .filter-group { display: flex; align-items: center; gap: 6px; font-size: var(--font-size-md, 13px); color: var(--text-muted, #666); }
         .filter-group input[type="date"] , .filter-group .di-type-date {
-            padding: 6px 10px; border: 1px solid var(--border, #ddd); border-radius: 4px;
+            padding: 6px 10px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-md, 13px); font-family: inherit; background: var(--surface, #fff); color: var(--text, #333);
         }
 
-        .btn { padding: 8px 16px; border: none; border-radius: 5px; cursor: pointer; font-size: var(--font-size-md, 13px);
+        .btn { padding: var(--space-2, 8px) var(--space-4, 16px); border: none; border-radius: 5px; cursor: pointer; font-size: var(--font-size-md, 13px);
                font-weight: 500; display: inline-flex; align-items: center; gap: 6px; text-decoration: none; transition: background-color .15s; }
         .btn-secondary { background: var(--surface-2, #f5f7fa); color: var(--text, #333); border: 1px solid var(--border, #ddd); }
         .btn-secondary:hover { background: var(--surface-hover, #eef0f2); }
@@ -100,15 +100,15 @@ $translationNamespaces = ['common', 'forms'];
         /* The selection bar. ⚠️ NOT `display:flex` with `[hidden]` — an element
            with a display rule of its own ignores the hidden attribute. */
         .coll-selbar {
-            display: none; align-items: center; gap: 10px; margin: 0 0 12px;
-            padding: 10px 14px; border-radius: 6px;
+            display: none; align-items: center; gap: 10px; margin: 0 0 var(--space-3, 12px);
+            padding: 10px 14px; border-radius: var(--radius-md, 6px);
             background: var(--surface-2); border: 1px solid var(--border);
         }
         .coll-selbar.open { display: flex; }
         .coll-selbar .sel-count { font-weight: 600; font-size: var(--font-size-lg, 14px); color: var(--text); white-space: nowrap; }
         .coll-selbar .sel-spacer { flex: 1; }
 
-        .coll-card { background: var(--surface, #fff); border-radius: 8px; box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,.08)); overflow: hidden; }
+        .coll-card { background: var(--surface, #fff); border-radius: var(--radius-lg, 8px); box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,.08)); overflow: hidden; }
         .coll-table-wrap { overflow-x: auto; }
         .coll-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-md, 13px); }
         .coll-table th {
@@ -128,19 +128,19 @@ $translationNamespaces = ['common', 'forms'];
         .coll-table td.act-col { text-align: right; white-space: nowrap; width: 1%; }
 
         .row-pdf-btn {
-            background: none; border: none; cursor: pointer; padding: 4px; margin-right: 2px;
-            color: var(--text-muted, #94a3b8); border-radius: 4px; vertical-align: middle;
+            background: none; border: none; cursor: pointer; padding: var(--space-1, 4px); margin-right: 2px;
+            color: var(--text-muted, #94a3b8); border-radius: var(--radius-sm, 4px); vertical-align: middle;
         }
         .row-pdf-btn:hover { color: var(--accent, #00897b); background: var(--surface-hover, #f1f5f9); }
 
-        .da-pill { display: inline-block; font-size: var(--font-size-xs, 11px); font-weight: 600; padding: 2px 8px; border-radius: 10px; }
+        .da-pill { display: inline-block; font-size: var(--font-size-xs, 11px); font-weight: 600; padding: 2px var(--space-2, 8px); border-radius: var(--radius-xl, 10px); }
         .da-approved { background: #dcfce7; color: #16a34a; }
         .da-rejected { background: #fee2e2; color: #dc2626; }
         .da-pending  { background: #fef3c7; color: #b45309; }
         .da-none     { background: var(--surface-hover); color: var(--text-muted); }
 
-        .empty-state { text-align: center; padding: 60px 20px; color: var(--text-dim, #888); }
-        .empty-state h3 { margin: 12px 0 6px; color: var(--text-muted, #666); font-size: var(--font-size-xl, 16px); }
+        .empty-state { text-align: center; padding: 60px var(--space-5, 20px); color: var(--text-dim, #888); }
+        .empty-state h3 { margin: var(--space-3, 12px) 0 6px; color: var(--text-muted, #666); font-size: var(--font-size-xl, 16px); }
 
         /* Detail panel — the answers, rendered against the submission's OWN form. */
         .detail-overlay {
@@ -148,12 +148,12 @@ $translationNamespaces = ['common', 'forms'];
             display: none; justify-content: center; align-items: center;
         }
         .detail-overlay.open { display: flex; }
-        .detail-box { background: var(--surface, #fff); border-radius: 8px; width: 90%; max-width: 760px; max-height: 88vh; display: flex; flex-direction: column; }
-        .detail-head { padding: 15px 24px; border-bottom: 1px solid var(--border); font-size: var(--font-size-2xl, 18px); font-weight: 600; color: var(--text); }
-        .detail-body { padding: 24px; overflow-y: auto; flex: 1; min-height: 0; }
-        .detail-foot { padding: 16px 24px; border-top: 1px solid var(--border); display: flex; gap: 12px; justify-content: flex-end; }
+        .detail-box { background: var(--surface, #fff); border-radius: var(--radius-lg, 8px); width: 90%; max-width: 760px; max-height: 88vh; display: flex; flex-direction: column; }
+        .detail-head { padding: 15px var(--space-6, 24px); border-bottom: 1px solid var(--border); font-size: var(--font-size-2xl, 18px); font-weight: 600; color: var(--text); }
+        .detail-body { padding: var(--space-6, 24px); overflow-y: auto; flex: 1; min-height: 0; }
+        .detail-foot { padding: var(--space-4, 16px) var(--space-6, 24px); border-top: 1px solid var(--border); display: flex; gap: var(--space-3, 12px); justify-content: flex-end; }
         .detail-meta { font-size: var(--font-size-sm, 12px); color: var(--text-dim); margin-bottom: 14px; }
-        .detail-approval { border: 1px solid var(--border); background: var(--surface-2); border-radius: 6px; padding: 10px 12px; margin-bottom: 18px; font-size: var(--font-size-md, 13px); }
+        .detail-approval { border: 1px solid var(--border); background: var(--surface-2); border-radius: var(--radius-md, 6px); padding: 10px var(--space-3, 12px); margin-bottom: 18px; font-size: var(--font-size-md, 13px); }
         .detail-field { margin-bottom: 14px; }
         .detail-field-label { font-size: var(--font-size-sm, 12px); font-weight: 600; color: var(--text-muted); margin-bottom: 3px; }
         .detail-field-value { font-size: var(--font-size-lg, 14px); color: var(--text); white-space: pre-wrap; }
@@ -267,7 +267,7 @@ $translationNamespaces = ['common', 'forms'];
         async function load() {
             if (!COLLECTION_ID) {
                 document.getElementById('collBody').innerHTML =
-                    '<p style="color:var(--danger-text,#c00);text-align:center;padding:20px">' + esc(window.t('forms.subs.no_id')) + '</p>';
+                    '<p style="color:var(--danger-text,#c00);text-align:center;padding:var(--space-5, 20px)">' + esc(window.t('forms.subs.no_id')) + '</p>';
                 return;
             }
             try {
@@ -275,7 +275,7 @@ $translationNamespaces = ['common', 'forms'];
                 const data = await res.json();
                 if (!data.success) {
                     document.getElementById('collBody').innerHTML =
-                        '<p style="color:var(--danger-text,#c00);text-align:center;padding:20px">' + esc(data.error) + '</p>';
+                        '<p style="color:var(--danger-text,#c00);text-align:center;padding:var(--space-5, 20px)">' + esc(data.error) + '</p>';
                     return;
                 }
                 collection = data.collection;
@@ -290,7 +290,7 @@ $translationNamespaces = ['common', 'forms'];
             } catch (e) {
                 console.error(e);
                 document.getElementById('collBody').innerHTML =
-                    '<p style="color:var(--danger-text,#c00);text-align:center;padding:20px">' + esc(window.t('forms.subs.load_failed')) + '</p>';
+                    '<p style="color:var(--danger-text,#c00);text-align:center;padding:var(--space-5, 20px)">' + esc(window.t('forms.subs.load_failed')) + '</p>';
             }
         }
 

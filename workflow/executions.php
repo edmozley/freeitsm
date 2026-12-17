@@ -59,7 +59,7 @@ $translationNamespaces = ['common', 'workflow'];
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('workflow.executions.page_title')); ?></h2>
             </div>
-            <p style="margin-bottom: 16px; color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('workflow.executions.intro')); ?></p>
+            <p style="margin-bottom: var(--space-4, 16px); color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('workflow.executions.intro')); ?></p>
 
             <!-- Status tallies — double as one-click filters -->
             <div class="wfx-tally" id="wfxTally"></div>

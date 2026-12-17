@@ -101,7 +101,7 @@ $tt = fn(string $k) => htmlspecialchars(t('starters.settings.' . $k));
                             <th></th>
                         </tr></thead>
                     </table>
-                    <button type="button" class="jml-btn small" id="jmlTplAddStep" style="margin-top:8px"><?php echo $tt('step_add'); ?></button>
+                    <button type="button" class="jml-btn small" id="jmlTplAddStep" style="margin-top:var(--space-2, 8px)"><?php echo $tt('step_add'); ?></button>
                     <div class="jml-hint"><?php echo $tt('step_days_tip'); ?></div>
                     <datalist id="jmlTplTicketNames"></datalist>
                     <div class="jml-warn" id="jmlTplTicketWarn" hidden></div>

@@ -42,7 +42,7 @@ $translationNamespaces = ['common', 'change-management'];
             width: 260px;
             background: var(--surface, white);
             border-right: 1px solid var(--border, #ddd);
-            padding: 20px;
+            padding: var(--space-5, 20px);
             display: flex;
             flex-direction: column;
             gap: 6px;
@@ -62,7 +62,7 @@ $translationNamespaces = ['common', 'change-management'];
             align-items: center;
             justify-content: space-between;
             padding: 10px 14px;
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             cursor: pointer;
             font-size: var(--font-size-lg, 14px);
             color: var(--text, #333);
@@ -81,8 +81,8 @@ $translationNamespaces = ['common', 'change-management'];
             font-size: var(--font-size-sm, 12px);
             background: var(--border-soft, #eee);
             color: var(--text-muted, #666);
-            padding: 2px 8px;
-            border-radius: 10px;
+            padding: 2px var(--space-2, 8px);
+            border-radius: var(--radius-xl, 10px);
             font-weight: 600;
             min-width: 20px;
             text-align: center;
@@ -96,14 +96,14 @@ $translationNamespaces = ['common', 'change-management'];
         .approvals-main {
             flex: 1;
             overflow-y: auto;
-            padding: 24px 30px;
+            padding: var(--space-6, 24px) 30px;
         }
 
         .approvals-header {
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
         }
 
         .approvals-header h2 {
@@ -114,8 +114,8 @@ $translationNamespaces = ['common', 'change-management'];
 
         .approval-card {
             background: var(--surface, white);
-            border-radius: 8px;
-            padding: 16px 20px;
+            border-radius: var(--radius-lg, 8px);
+            padding: var(--space-4, 16px) var(--space-5, 20px);
             margin-bottom: 10px;
             box-shadow: 0 1px 3px var(--shadow, rgba(0,0,0,0.06));
             cursor: pointer;
@@ -131,7 +131,7 @@ $translationNamespaces = ['common', 'change-management'];
             display: flex;
             align-items: center;
             justify-content: space-between;
-            margin-bottom: 8px;
+            margin-bottom: var(--space-2, 8px);
         }
 
         .approval-card-ref {
@@ -156,7 +156,7 @@ $translationNamespaces = ['common', 'change-management'];
         .approval-card-meta {
             display: flex;
             flex-wrap: wrap;
-            gap: 16px;
+            gap: var(--space-4, 16px);
             font-size: var(--font-size-sm, 12px);
             color: var(--text-dim, #888);
         }
@@ -164,7 +164,7 @@ $translationNamespaces = ['common', 'change-management'];
         .approval-card-meta span {
             display: flex;
             align-items: center;
-            gap: 4px;
+            gap: var(--space-1, 4px);
         }
 
         .meta-label {
@@ -174,12 +174,12 @@ $translationNamespaces = ['common', 'change-management'];
 
         .approval-empty {
             text-align: center;
-            padding: 60px 20px;
+            padding: 60px var(--space-5, 20px);
             color: var(--text-faint, #999);
         }
 
         .approval-empty svg {
-            margin-bottom: 16px;
+            margin-bottom: var(--space-4, 16px);
             color: var(--border, #ccc);
         }
 

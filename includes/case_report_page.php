@@ -54,79 +54,79 @@ function caseReportPage(?array $r, bool $print, ?string $recordError): void
            color: #111; background: #e9ecf1; margin: 0; font-size: var(--font-size-md, 13px); line-height: 1.5; }
 
     /* ── On screen: banner, choices panel, paper ─────────────────────── */
-    .cr-banner { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 14px; padding: 10px 20px;
+    .cr-banner { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 14px; padding: 10px var(--space-5, 20px);
                  background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 70%, #000)); color: #fff;
                  box-shadow: 0 2px 6px rgba(0,0,0,.18); }
-    .cr-banner img { height: 30px; max-width: 140px; object-fit: contain; background: #fff; border-radius: 4px; padding: 3px 6px; }
+    .cr-banner img { height: 30px; max-width: 140px; object-fit: contain; background: #fff; border-radius: var(--radius-sm, 4px); padding: 3px 6px; }
     .cr-banner .cr-brand { font-size: var(--font-size-sm, 12px); opacity: .85; }
     .cr-banner .cr-what { font-size: var(--font-size-xl, 16px); font-weight: 600; line-height: 1.2; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .cr-banner .cr-grow { flex: 1; min-width: 0; }
-    .cr-btn { font: inherit; font-weight: 600; padding: 7px 16px; border-radius: 4px; border: 1px solid #fff; background: #fff; color: var(--accent);
+    .cr-btn { font: inherit; font-weight: 600; padding: 7px var(--space-4, 16px); border-radius: var(--radius-sm, 4px); border: 1px solid #fff; background: #fff; color: var(--accent);
               text-decoration: none; cursor: pointer; white-space: nowrap; }
-    .cr-shell { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 20px; padding: 20px; align-items: start; }
-    .cr-panel { position: sticky; top: 70px; background: #fff; border: 1px solid #d5dbe5; border-radius: 8px; padding: 14px 16px; font-size: var(--font-size-md, 13px); }
+    .cr-shell { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: var(--space-5, 20px); padding: var(--space-5, 20px); align-items: start; }
+    .cr-panel { position: sticky; top: 70px; background: #fff; border: 1px solid #d5dbe5; border-radius: var(--radius-lg, 8px); padding: 14px var(--space-4, 16px); font-size: var(--font-size-md, 13px); }
     .cr-panel h3 { font-size: var(--font-size-xs, 11px); text-transform: uppercase; letter-spacing: .05em; color: #5b6472; margin: 14px 0 6px; }
     .cr-panel h3:first-child { margin-top: 0; }
-    .cr-panel label { display: flex; gap: 8px; align-items: flex-start; padding: 3px 0; cursor: pointer; }
+    .cr-panel label { display: flex; gap: var(--space-2, 8px); align-items: flex-start; padding: 3px 0; cursor: pointer; }
     .cr-panel label input { margin-top: 3px; accent-color: var(--accent); }
-    .cr-panel .sub { display: block; margin: 2px 0 4px 24px; }
+    .cr-panel .sub { display: block; margin: 2px 0 var(--space-1, 4px) var(--space-6, 24px); }
     .cr-panel .cr-print { width: 100%; margin-top: 14px; background: var(--accent); color: #fff; border-color: var(--accent); text-align: center; display: block; }
     .cr-panel .cr-done { margin-top: 10px; color: #1b5e20; font-size: var(--font-size-sm, 12px); }
     .cr-paper { background: #fff; box-shadow: 0 1px 4px rgba(0,0,0,.15); border-radius: 2px; padding: 36px 44px; max-width: 900px; width: 100%; }
     @media (max-width: 860px) {
-        .cr-shell { grid-template-columns: 1fr; padding: 12px; }
+        .cr-shell { grid-template-columns: 1fr; padding: var(--space-3, 12px); }
         .cr-panel { position: static; }
-        .cr-paper { padding: 20px 16px; }
-        .cr-banner { padding: 8px 12px; }
+        .cr-paper { padding: var(--space-5, 20px) var(--space-4, 16px); }
+        .cr-banner { padding: var(--space-2, 8px) var(--space-3, 12px); }
         .cr-banner img, .cr-banner .cr-brand { display: none; }
     }
 
     /* ── The document ───────────────────────────────────────────────── */
-    h1 { font-size: var(--font-size-3xl, 20px); margin: 0 0 4px; }
+    h1 { font-size: var(--font-size-3xl, 20px); margin: 0 0 var(--space-1, 4px); }
     h2.sec { font-size: var(--font-size-2xl, 18px); margin: 30px 0 10px; padding-bottom: 5px; border-bottom: 2px solid var(--accent); }
     h2.sec .num { color: var(--accent); margin-right: 6px; }
     h3 { font-size: var(--font-size-lg, 14px); margin: 18px 0 6px; }
-    h4 { font-size: var(--font-size-md, 13px); margin: 12px 0 4px; }
-    table { border-collapse: collapse; width: 100%; margin: 6px 0 12px; }
+    h4 { font-size: var(--font-size-md, 13px); margin: var(--space-3, 12px) 0 var(--space-1, 4px); }
+    table { border-collapse: collapse; width: 100%; margin: 6px 0 var(--space-3, 12px); }
     th, td { border: 1px solid #ccc; padding: 5px 7px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
     th { background: #f3f4f6; }
     table.kv th { width: 26%; }
     .meta, .sub { color: #555; }
     .sub { font-size: var(--font-size-sm, 12px); }
-    .box { border: 1px solid #ccc; padding: 8px 10px; margin: 4px 0 12px; overflow-wrap: anywhere; }
+    .box { border: 1px solid #ccc; padding: var(--space-2, 8px) 10px; margin: var(--space-1, 4px) 0 var(--space-3, 12px); overflow-wrap: anywhere; }
     .box * { max-width: 100%; }
     .box table { width: auto; }
-    .msg-head { background: #f6f7f9; border-bottom: 1px solid #ddd; margin: -8px -10px 8px; padding: 6px 10px; }
-    .tag { display: inline-block; padding: 0 6px; border: 1px solid #999; border-radius: 8px; font-size: var(--font-size-xs, 11px); margin-left: 4px; }
+    .msg-head { background: #f6f7f9; border-bottom: 1px solid #ddd; margin: -8px -10px var(--space-2, 8px); padding: 6px 10px; }
+    .tag { display: inline-block; padding: 0 6px; border: 1px solid #999; border-radius: var(--radius-lg, 8px); font-size: var(--font-size-xs, 11px); margin-left: var(--space-1, 4px); }
     .tag.internal { border-color: #b26a00; color: #8a5200; }
     .notice { border-left: 4px solid #888; background: #f7f7f7; padding: 6px 10px; margin: 6px 0; }
     .notice.warn { border-color: #c62828; background: #fdecea; }
-    .task { border: 1px solid #bbb; border-radius: 4px; padding: 8px 12px; margin: 12px 0; }
-    .task .task { margin-left: 12px; border-style: dashed; }
+    .task { border: 1px solid #bbb; border-radius: var(--radius-sm, 4px); padding: var(--space-2, 8px) var(--space-3, 12px); margin: var(--space-3, 12px) 0; }
+    .task .task { margin-left: var(--space-3, 12px); border-style: dashed; }
     .res-pass { color: #1b5e20; font-weight: 600; } .res-fail { color: #b71c1c; font-weight: 600; } .res-na { color: #555; }
     .exception { color: #b71c1c; }
     .foot { margin-top: 28px; border-top: 1px solid #ccc; padding-top: 6px; font-size: var(--font-size-sm, 12px); color: #555; }
     a { color: #0b57d0; }
 
     /* The head of the report when there is no cover. */
-    .cr-head { border-left: 5px solid var(--accent); padding: 4px 0 4px 14px; margin-bottom: 14px; }
+    .cr-head { border-left: 5px solid var(--accent); padding: var(--space-1, 4px) 0 var(--space-1, 4px) 14px; margin-bottom: 14px; }
     .cr-kicker { font-size: var(--font-size-xs, 11px); text-transform: uppercase; letter-spacing: .08em; color: var(--accent); font-weight: 700; }
 
     /* Cover */
     .cr-cover { min-height: 230mm; display: flex; flex-direction: column; }
     .cr-cover .cr-cover-band { background: var(--accent); color: #fff; margin: -36px -44px 0; padding: 34px 44px 30px; }
-    .cr-cover .cr-cover-band img { height: 46px; max-width: 200px; object-fit: contain; background: #fff; border-radius: 6px; padding: 5px 9px; margin-bottom: 26px; }
-    .cr-cover h1 { font-size: 30px; margin: 6px 0 4px; line-height: 1.2; }
+    .cr-cover .cr-cover-band img { height: 46px; max-width: 200px; object-fit: contain; background: #fff; border-radius: var(--radius-md, 6px); padding: 5px 9px; margin-bottom: 26px; }
+    .cr-cover h1 { font-size: 30px; margin: 6px 0 var(--space-1, 4px); line-height: 1.2; }
     .cr-cover .cr-ref { font-size: var(--font-size-xl, 16px); opacity: .9; }
     .cr-cover .cr-facts { margin-top: 30px; }
     .cr-cover .cr-facts th { width: 32%; background: #f6f7f9; }
-    .cr-cover .cr-stamp { margin-top: auto; padding-top: 24px; border-top: 1px solid #ddd; color: #444; font-size: var(--font-size-sm, 12px); }
+    .cr-cover .cr-stamp { margin-top: auto; padding-top: var(--space-6, 24px); border-top: 1px solid #ddd; color: #444; font-size: var(--font-size-sm, 12px); }
     .cr-cover .cr-conf { display: inline-block; margin-top: 14px; padding: 3px 10px; border: 2px solid #b71c1c; color: #b71c1c; font-weight: 700; letter-spacing: .05em; }
 
     /* Contents */
     .cr-toc h2 { font-size: var(--font-size-3xl, 20px); margin: 0 0 14px; border: 0; }
     .cr-toc ol { list-style: none; padding: 0; margin: 0; }
-    .cr-toc li { display: flex; gap: 8px; padding: 6px 0; border-bottom: 1px dotted #c8ccd3; }
+    .cr-toc li { display: flex; gap: var(--space-2, 8px); padding: 6px 0; border-bottom: 1px dotted #c8ccd3; }
     .cr-toc li .num { color: var(--accent); font-weight: 700; min-width: 22px; }
     .cr-toc li a { color: #111; text-decoration: none; flex: 1; }
     .cr-toc li.sub { padding: 3px 0 3px 30px; border-bottom: 0; font-size: var(--font-size-sm, 12px); }
@@ -159,7 +159,7 @@ function caseReportPage(?array $r, bool $print, ?string $recordError): void
         .cr-paper { box-shadow: none; padding: 0; max-width: none; border-radius: 0; }
         /* Fits inside both Letter (Chrome's default, ~247mm) and A4 (~265mm) within the margins. */
         .cr-cover { min-height: 0; height: 238mm; break-after: page; }
-        .cr-cover .cr-cover-band { margin: 0 0 0; border-radius: 4px; }
+        .cr-cover .cr-cover-band { margin: 0 0 0; border-radius: var(--radius-sm, 4px); }
         .cr-toc { break-after: page; }
         body.breaks h2.sec { break-before: page; margin-top: 0; }
         body.breaks .cr-toc + h2.sec, body.breaks .cr-cover + h2.sec { break-before: auto; }
@@ -239,7 +239,7 @@ function caseReportPage(?array $r, bool $print, ?string $recordError): void
     <label><?php echo $check('pagenums', $opt['pagenums']); ?> <span><?php echo $T('layout_pagenums'); ?></span></label>
     <noscript><button type="submit" class="cr-btn"><?php echo $T('update'); ?></button></noscript>
     <a class="cr-btn cr-print" href="?<?php echo $e($printQs); ?>"><?php echo $T('print'); ?></a>
-    <span class="sub" style="margin-left:0;margin-top:8px"><?php echo $T('print_hint'); ?></span>
+    <span class="sub" style="margin-left:0;margin-top:var(--space-2, 8px)"><?php echo $T('print_hint'); ?></span>
     <?php if ($print && $recordError === null): ?><div class="cr-done">✓ <?php echo $T('export_recorded'); ?></div><?php endif; ?>
 </form>
 

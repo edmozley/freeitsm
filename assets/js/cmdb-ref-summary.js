@@ -57,7 +57,7 @@
                 // Each piece is escaped on its own, then joined - so a CI named
                 // "<b>" stays text, and the translated glue around it is text too.
                 var line = function (html, first) {
-                    return '<div' + (first ? '' : ' style="margin-top:4px"') + '>' + html + '</div>';
+                    return '<div' + (first ? '' : ' style="margin-top:var(--space-1, 4px)"') + '>' + html + '</div>';
                 };
                 var out = line('<strong>' + esc(count === 1
                     ? tr('points_one', '1 configuration item points at this record.')

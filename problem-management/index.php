@@ -40,43 +40,43 @@ $translationNamespaces = ['common', 'problem-management'];
            is explicit and unaffected. */
         body { --accent: var(--pm-accent, #dc2626); --accent-hover: var(--pm-accent-hover, #b91c1c); --on-accent: var(--pm-on-accent, #fff); }
         .pm-container { display: flex; height: calc(100vh - 48px); width: 100%; }
-        .pm-sidebar { width: 250px; min-width: 250px; border-right: 1px solid var(--border, #e5e7eb); background: var(--surface-2, #fafbfc); padding: 16px; overflow-y: auto; box-sizing: border-box; }
-        .pm-sidebar h3 { font-size: var(--font-size-sm, 12px); text-transform: uppercase; letter-spacing: .5px; color: var(--text-dim, #6b7280); margin: 18px 0 8px; }
-        .pm-search { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--border, #cfd8dc); border-radius: 6px; font: inherit; }
-        .pm-new-btn { display: block; width: 100%; box-sizing: border-box; text-align: center; margin-top: 14px; padding: 10px; background: var(--pm-accent, #6a1b9a); color: var(--pm-on-accent, #fff); border: none; border-radius: 6px; font-weight: 600; cursor: pointer; }
+        .pm-sidebar { width: 250px; min-width: 250px; border-right: 1px solid var(--border, #e5e7eb); background: var(--surface-2, #fafbfc); padding: var(--space-4, 16px); overflow-y: auto; box-sizing: border-box; }
+        .pm-sidebar h3 { font-size: var(--font-size-sm, 12px); text-transform: uppercase; letter-spacing: .5px; color: var(--text-dim, #6b7280); margin: 18px 0 var(--space-2, 8px); }
+        .pm-search { width: 100%; box-sizing: border-box; padding: var(--space-2, 8px) 10px; border: 1px solid var(--border, #cfd8dc); border-radius: var(--radius-md, 6px); font: inherit; }
+        .pm-new-btn { display: block; width: 100%; box-sizing: border-box; text-align: center; margin-top: 14px; padding: 10px; background: var(--pm-accent, #6a1b9a); color: var(--pm-on-accent, #fff); border: none; border-radius: var(--radius-md, 6px); font-weight: 600; cursor: pointer; }
         .pm-new-btn:hover { background: var(--pm-accent-hover, #581580); }
         /* Status list styled like the help guide's left-nav headings: rounded
            rows with a circular count badge, grey hover, accent-soft active
            state with a filled-accent badge. A small gap keeps a hovered row's
            highlight from touching the active (red) row above/below it. */
         #pmStatusFilters { display: flex; flex-direction: column; gap: 3px; }
-        .pm-filter { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 12px; border-radius: 6px; cursor: pointer; font-size: var(--font-size-md, 13px); color: var(--text-muted, #374151); transition: background .15s, color .15s; }
+        .pm-filter { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px var(--space-3, 12px); border-radius: var(--radius-md, 6px); cursor: pointer; font-size: var(--font-size-md, 13px); color: var(--text-muted, #374151); transition: background .15s, color .15s; }
         .pm-filter:hover { background: var(--surface-hover, #f5f5f5); color: var(--text, #333); }
         .pm-filter.active { background: var(--pm-accent-soft, #fde8e8); color: var(--pm-accent, #dc2626); font-weight: 600; }
-        .pm-filter .cnt { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 7px; box-sizing: border-box; border-radius: 999px; background: var(--border-soft, #eee); color: var(--text-dim, #888); font-weight: 700; font-size: var(--font-size-xs, 11px); flex-shrink: 0; }
+        .pm-filter .cnt { display: inline-flex; align-items: center; justify-content: center; min-width: 24px; height: 24px; padding: 0 7px; box-sizing: border-box; border-radius: var(--radius-pill, 999px); background: var(--border-soft, #eee); color: var(--text-dim, #888); font-weight: 700; font-size: var(--font-size-xs, 11px); flex-shrink: 0; }
         .pm-filter.active .cnt { background: var(--pm-accent, #dc2626); color: var(--pm-on-accent, #fff); }
-        .pm-main { flex: 1; min-width: 0; overflow-y: auto; padding: 20px 24px; }
+        .pm-main { flex: 1; min-width: 0; overflow-y: auto; padding: var(--space-5, 20px) var(--space-6, 24px); }
         .pm-list-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
         .pm-list-head h2 { margin: 0; font-size: 1.4rem; }
-        .pm-card { border: 1px solid var(--border, #e5e7eb); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; cursor: pointer; background: var(--surface, #fff); }
+        .pm-card { border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-lg, 8px); padding: var(--space-3, 12px) 14px; margin-bottom: 10px; cursor: pointer; background: var(--surface, #fff); }
         .pm-card:hover { box-shadow: 0 2px 8px var(--shadow, rgba(0,0,0,.07)); }
         .pm-card-top { display: flex; align-items: center; gap: 10px; }
         .pm-num { font-family: ui-monospace, Consolas, monospace; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #6b7280); }
         .pm-card-title { font-weight: 600; color: var(--text, #1a1a1a); flex: 1; }
         .pm-badge { font-size: var(--font-size-xs, 11px); font-weight: 600; padding: 2px 9px; border-radius: 12px; color: #fff; white-space: nowrap; }
         .pm-meta { margin-top: 6px; font-size: var(--font-size-sm, 12px); color: var(--text-dim, #6b7280); display: flex; gap: 14px; flex-wrap: wrap; }
-        .pm-ke { background: #fff3e0; color: #e65100; border-radius: 10px; padding: 1px 8px; font-size: var(--font-size-xs, 11px); font-weight: 600; }
+        .pm-ke { background: #fff3e0; color: #e65100; border-radius: var(--radius-xl, 10px); padding: 1px var(--space-2, 8px); font-size: var(--font-size-xs, 11px); font-weight: 600; }
         .pm-empty { color: var(--text-faint, #9ca3af); text-align: center; padding: 40px; }
         /* Detail */
-        .pm-detail-head { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
+        .pm-detail-head { display: flex; align-items: center; gap: var(--space-3, 12px); margin-bottom: 6px; }
         .pm-detail h1 { font-size: 1.4rem; margin: 0; flex: 1; }
-        .pm-section { border: 1px solid var(--border, #e5e7eb); border-radius: 8px; padding: 14px 16px; margin: 14px 0; background: var(--surface, #fff); }
+        .pm-section { border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-lg, 8px); padding: 14px var(--space-4, 16px); margin: 14px 0; background: var(--surface, #fff); }
         .pm-section h3 { margin: 0 0 10px; font-size: 1rem; color: var(--pm-accent, #6a1b9a); }
         .pm-field-label { font-size: var(--font-size-sm, 12px); text-transform: uppercase; letter-spacing: .4px; color: var(--text-dim, #6b7280); margin-bottom: 3px; }
-        .pm-field-val { margin-bottom: 12px; white-space: pre-wrap; }
+        .pm-field-val { margin-bottom: var(--space-3, 12px); white-space: pre-wrap; }
         .pm-link-row { display: flex; gap: 10px; align-items: center; padding: 6px 0; border-bottom: 1px solid var(--border-soft, #f0f0f0); }
         .pm-link-row a { color: var(--pm-accent, #6a1b9a); text-decoration: none; font-weight: 600; }
-        .pm-icon-btn { background: none; border: none; cursor: pointer; color: var(--text-dim, #6b7280); padding: 4px; border-radius: 4px; display: inline-flex; align-items: center; line-height: 0; }
+        .pm-icon-btn { background: none; border: none; cursor: pointer; color: var(--text-dim, #6b7280); padding: var(--space-1, 4px); border-radius: var(--radius-sm, 4px); display: inline-flex; align-items: center; line-height: 0; }
         .pm-icon-btn:hover { background: var(--surface-hover, #f0f0f0); color: var(--text-muted, #374151); }
         .pm-icon-btn.danger { color: var(--danger-accent, #c62828); }
         .pm-icon-btn.danger:hover { background: var(--danger-bg, #fdeaea); }
@@ -91,43 +91,43 @@ $translationNamespaces = ['common', 'problem-management'];
         .pm-empty-row td { color: var(--text-faint, #9ca3af); }
         /* Notes */
         .pm-note-add { display: flex; gap: 10px; margin-bottom: 14px; align-items: flex-start; }
-        .pm-note-add textarea { flex: 1; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--border, #cfd8dc); border-radius: 6px; font: inherit; resize: vertical; }
+        .pm-note-add textarea { flex: 1; box-sizing: border-box; padding: var(--space-2, 8px) 10px; border: 1px solid var(--border, #cfd8dc); border-radius: var(--radius-md, 6px); font: inherit; resize: vertical; }
         .pm-note { border-bottom: 1px solid var(--border-soft, #f0f0f0); padding: 9px 0; }
         .pm-note:last-child { border-bottom: none; }
         .pm-note-head { display: flex; gap: 10px; align-items: baseline; margin-bottom: 3px; }
         .pm-note-who { font-weight: 600; color: var(--text, #1a1a1a); font-size: var(--font-size-md, 13px); }
         .pm-note-when { color: var(--text-dim, #6b7280); font-size: var(--font-size-sm, 12px); }
         .pm-note-body { white-space: pre-wrap; font-size: var(--font-size-md, 13px); color: var(--text-muted, #374151); }
-        .pm-audit { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #555); padding: 4px 0; border-bottom: 1px solid var(--border-soft, #f4f4f4); }
+        .pm-audit { font-size: var(--font-size-sm, 12px); color: var(--text-muted, #555); padding: var(--space-1, 4px) 0; border-bottom: 1px solid var(--border-soft, #f4f4f4); }
         /* Editor modal */
         .pm-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 1000; align-items: flex-start; justify-content: center; overflow-y: auto; }
         .pm-modal.active { display: flex; }
-        .pm-modal-content { background: var(--surface, #fff); border-radius: 10px; max-width: 720px; width: 92%; margin: 40px 0; padding: 0; }
-        .pm-modal-head { padding: 16px 20px; border-bottom: 1px solid var(--border-soft, #eee); font-size: 1.1rem; font-weight: 600; }
-        .pm-modal-body { padding: 20px; }
-        .pm-modal-foot { padding: 14px 20px; border-top: 1px solid var(--border-soft, #eee); display: flex; justify-content: flex-end; gap: 10px; }
+        .pm-modal-content { background: var(--surface, #fff); border-radius: var(--radius-xl, 10px); max-width: 720px; width: 92%; margin: 40px 0; padding: 0; }
+        .pm-modal-head { padding: var(--space-4, 16px) var(--space-5, 20px); border-bottom: 1px solid var(--border-soft, #eee); font-size: 1.1rem; font-weight: 600; }
+        .pm-modal-body { padding: var(--space-5, 20px); }
+        .pm-modal-foot { padding: 14px var(--space-5, 20px); border-top: 1px solid var(--border-soft, #eee); display: flex; justify-content: flex-end; gap: 10px; }
         /* GH #513: a resolved problem's open linked tickets, and the Close dialog. */
-        .pm-still-open { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin: 0 0 10px; padding: 10px 12px; border-radius: 8px; background: var(--warning-bg, #fff7e6); color: var(--warning-text, #92400e); font-size: var(--font-size-md, 13px); }
+        .pm-still-open { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3, 12px); margin: 0 0 10px; padding: 10px var(--space-3, 12px); border-radius: var(--radius-lg, 8px); background: var(--warning-bg, #fff7e6); color: var(--warning-text, #92400e); font-size: var(--font-size-md, 13px); }
         .pm-close-intro { margin: 0 0 10px; font-size: var(--font-size-md, 13px); color: var(--text-muted, #555); }
-        .pm-close-list { max-height: 34vh; overflow-y: auto; border: 1px solid var(--border-soft, #eee); border-radius: 8px; margin-bottom: 12px; }
-        .pm-close-row { display: grid; grid-template-columns: auto auto 1fr auto; gap: 10px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--border-soft, #eee); font-size: var(--font-size-md, 13px); }
+        .pm-close-list { max-height: 34vh; overflow-y: auto; border: 1px solid var(--border-soft, #eee); border-radius: var(--radius-lg, 8px); margin-bottom: var(--space-3, 12px); }
+        .pm-close-row { display: grid; grid-template-columns: auto auto 1fr auto; gap: 10px; align-items: center; padding: var(--space-2, 8px) 10px; border-bottom: 1px solid var(--border-soft, #eee); font-size: var(--font-size-md, 13px); }
         .pm-close-row:last-child { border-bottom: none; }
         .pm-close-ref { font-weight: 600; white-space: nowrap; }
         .pm-close-status { color: var(--text-muted, #555); white-space: nowrap; }
-        .pm-close-input { width: 100%; box-sizing: border-box; margin: 4px 0 12px; padding: 8px 10px; border: 1px solid var(--border, #cfd8dc); border-radius: 6px; font: inherit; font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); }
-        .pm-close-email { display: flex; align-items: center; gap: 8px; font-size: var(--font-size-md, 13px); color: var(--text, #333); }
-        .pm-close-fail { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--danger-bg, #fdecea); color: var(--danger-text, #b91c1c); font-size: var(--font-size-md, 13px); }
+        .pm-close-input { width: 100%; box-sizing: border-box; margin: var(--space-1, 4px) 0 var(--space-3, 12px); padding: var(--space-2, 8px) 10px; border: 1px solid var(--border, #cfd8dc); border-radius: var(--radius-md, 6px); font: inherit; font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); }
+        .pm-close-email { display: flex; align-items: center; gap: var(--space-2, 8px); font-size: var(--font-size-md, 13px); color: var(--text, #333); }
+        .pm-close-fail { margin-top: var(--space-3, 12px); padding: 10px var(--space-3, 12px); border-radius: var(--radius-lg, 8px); background: var(--danger-bg, #fdecea); color: var(--danger-text, #b91c1c); font-size: var(--font-size-md, 13px); }
         .pm-close-fail ul { margin: 6px 0 0 18px; padding: 0; }
         .pm-form-row { margin-bottom: 14px; }
-        .pm-form-row label { display: block; font-size: var(--font-size-md, 13px); font-weight: 600; margin-bottom: 4px; color: var(--text-muted, #374151); }
-        .pm-form-row input[type=text], .pm-form-row select, .pm-form-row textarea { width: 100%; box-sizing: border-box; padding: 8px 10px; border: 1px solid var(--border, #cfd8dc); border-radius: 6px; font: inherit; }
+        .pm-form-row label { display: block; font-size: var(--font-size-md, 13px); font-weight: 600; margin-bottom: var(--space-1, 4px); color: var(--text-muted, #374151); }
+        .pm-form-row input[type=text], .pm-form-row select, .pm-form-row textarea { width: 100%; box-sizing: border-box; padding: var(--space-2, 8px) 10px; border: 1px solid var(--border, #cfd8dc); border-radius: var(--radius-md, 6px); font: inherit; }
         .pm-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-        .pm-btn { padding: 9px 18px; border-radius: 6px; border: 1px solid var(--border, #cfd8dc); background: var(--surface, #fff); cursor: pointer; font-weight: 600; }
+        .pm-btn { padding: 9px 18px; border-radius: var(--radius-md, 6px); border: 1px solid var(--border, #cfd8dc); background: var(--surface, #fff); cursor: pointer; font-weight: 600; }
         .pm-btn-primary { background: var(--pm-accent, #6a1b9a); color: var(--pm-on-accent, #fff); border-color: var(--pm-accent, #6a1b9a); }
         .pm-btn-danger { color: var(--danger-accent, #c62828); border-color: var(--danger-accent, #e0a3a3); }
-        .pm-ai-out { background: var(--pm-accent-soft, #fde8e8); border: 1px dashed var(--pm-accent, #dc2626); border-radius: 6px; padding: 10px 12px; margin-top: 8px; white-space: pre-wrap; font-size: var(--font-size-md, 13px); display: none; }
+        .pm-ai-out { background: var(--pm-accent-soft, #fde8e8); border: 1px dashed var(--pm-accent, #dc2626); border-radius: var(--radius-md, 6px); padding: 10px var(--space-3, 12px); margin-top: var(--space-2, 8px); white-space: pre-wrap; font-size: var(--font-size-md, 13px); display: none; }
         /* Incident picker */
-        .pm-pick-row { display: flex; gap: 12px; align-items: flex-start; padding: 10px 14px; border-bottom: 1px solid var(--border-soft, #f0f0f0); cursor: pointer; }
+        .pm-pick-row { display: flex; gap: var(--space-3, 12px); align-items: flex-start; padding: 10px 14px; border-bottom: 1px solid var(--border-soft, #f0f0f0); cursor: pointer; }
         .pm-pick-row:hover { background: var(--pm-accent-soft, #fde8e8); }
         .pm-pick-row input { margin-top: 3px; }
         .pm-pick-main { flex: 1; min-width: 0; }
@@ -137,7 +137,7 @@ $translationNamespaces = ['common', 'problem-management'];
         /* Sidebar Search button — opens the draggable search modal (mirrors
            the Change Management search). The modal itself uses the shared
            .search-modal styling from inbox.css (header picks up --accent = red). */
-        .search-btn { width: 100%; box-sizing: border-box; padding: 8px 12px; background: var(--surface, #fff); color: var(--text-muted, #374151); border: 1px solid var(--border, #cfd8dc); border-radius: 6px; font: inherit; font-weight: 600; cursor: pointer; transition: border-color .15s, color .15s; }
+        .search-btn { width: 100%; box-sizing: border-box; padding: var(--space-2, 8px) var(--space-3, 12px); background: var(--surface, #fff); color: var(--text-muted, #374151); border: 1px solid var(--border, #cfd8dc); border-radius: var(--radius-md, 6px); font: inherit; font-weight: 600; cursor: pointer; transition: border-color .15s, color .15s; }
         .search-btn:hover { border-color: var(--pm-accent, #dc2626); color: var(--pm-accent, #dc2626); }
     </style>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/project-links.css?v=1">
@@ -163,7 +163,7 @@ $translationNamespaces = ['common', 'problem-management'];
             <div id="pmListView">
                 <div class="pm-list-head">
                     <h2><?php echo htmlspecialchars(t('common.modules.problems.name')); ?></h2>
-                    <div style="display:flex;align-items:center;gap:12px;">
+                    <div style="display:flex;align-items:center;gap:var(--space-3, 12px);">
                         <button class="pm-btn" onclick="pmSuggest()" title="<?php echo htmlspecialchars(t('problem-management.list.detect_title')); ?>"><?php echo htmlspecialchars(t('problem-management.list.detect')); ?></button>
                         <div id="pmCount" style="color:var(--text-dim, #6b7280);"></div>
                     </div>
@@ -233,8 +233,8 @@ $translationNamespaces = ['common', 'problem-management'];
         <div class="pm-modal-content" style="max-width: 780px;">
             <div class="pm-modal-head"><?php echo htmlspecialchars(t('problem-management.link.incidents_heading')); ?></div>
             <div class="pm-modal-body">
-                <input type="text" id="pmLinkSearch" class="pm-search" placeholder="<?php echo htmlspecialchars(t('problem-management.link.incidents_ph')); ?>" oninput="pmLinkSearchDebounced()" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--border, #cfd8dc);border-radius:6px;">
-                <div id="pmLinkList" style="margin-top:12px; max-height:52vh; overflow-y:auto; border:1px solid var(--border-soft, #eee); border-radius:8px;"><div class="pm-empty"><?php echo htmlspecialchars(t('problem-management.list.loading')); ?></div></div>
+                <input type="text" id="pmLinkSearch" class="pm-search" placeholder="<?php echo htmlspecialchars(t('problem-management.link.incidents_ph')); ?>" oninput="pmLinkSearchDebounced()" style="width:100%;box-sizing:border-box;padding:var(--space-2, 8px) 10px;border:1px solid var(--border, #cfd8dc);border-radius:var(--radius-md, 6px);">
+                <div id="pmLinkList" style="margin-top:var(--space-3, 12px); max-height:52vh; overflow-y:auto; border:1px solid var(--border-soft, #eee); border-radius:var(--radius-lg, 8px);"><div class="pm-empty"><?php echo htmlspecialchars(t('problem-management.list.loading')); ?></div></div>
             </div>
             <div class="pm-modal-foot">
                 <label style="margin-right:auto; font-size:var(--font-size-md, 13px); color:var(--text-muted, #555); display:flex; align-items:center; gap:6px;"><input type="checkbox" id="pmLinkAll" onchange="pmToggleAllLinkable(this.checked)"> <?php echo htmlspecialchars(t('problem-management.link.select_all')); ?></label>
@@ -249,8 +249,8 @@ $translationNamespaces = ['common', 'problem-management'];
         <div class="pm-modal-content" style="max-width: 780px;">
             <div class="pm-modal-head"><?php echo htmlspecialchars(t('problem-management.link.changes_heading')); ?></div>
             <div class="pm-modal-body">
-                <input type="text" id="pmLinkChangeSearch" class="pm-search" placeholder="<?php echo htmlspecialchars(t('problem-management.link.changes_ph')); ?>" oninput="pmLinkChangeSearchDebounced()" style="width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--border, #cfd8dc);border-radius:6px;">
-                <div id="pmLinkChangeList" style="margin-top:12px; max-height:52vh; overflow-y:auto; border:1px solid var(--border-soft, #eee); border-radius:8px;"><div class="pm-empty"><?php echo htmlspecialchars(t('problem-management.list.loading')); ?></div></div>
+                <input type="text" id="pmLinkChangeSearch" class="pm-search" placeholder="<?php echo htmlspecialchars(t('problem-management.link.changes_ph')); ?>" oninput="pmLinkChangeSearchDebounced()" style="width:100%;box-sizing:border-box;padding:var(--space-2, 8px) 10px;border:1px solid var(--border, #cfd8dc);border-radius:var(--radius-md, 6px);">
+                <div id="pmLinkChangeList" style="margin-top:var(--space-3, 12px); max-height:52vh; overflow-y:auto; border:1px solid var(--border-soft, #eee); border-radius:var(--radius-lg, 8px);"><div class="pm-empty"><?php echo htmlspecialchars(t('problem-management.list.loading')); ?></div></div>
             </div>
             <div class="pm-modal-foot">
                 <label style="margin-right:auto; font-size:var(--font-size-md, 13px); color:var(--text-muted, #555); display:flex; align-items:center; gap:6px;"><input type="checkbox" id="pmLinkChangeAll" onchange="pmToggleAllLinkableChanges(this.checked)"> <?php echo htmlspecialchars(t('problem-management.link.select_all')); ?></label>

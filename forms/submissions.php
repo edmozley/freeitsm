@@ -83,22 +83,22 @@ if (empty($_GET['id']) && !empty($_GET['sub'])) {
             width: 100%;
             margin: 0;
             box-sizing: border-box;
-            padding: 24px 32px 40px;
+            padding: var(--space-6, 24px) var(--space-8, 32px) 40px;
         }
 
         .subs-toolbar {
             display: flex;
             justify-content: space-between;
             align-items: center;
-            margin-bottom: 16px;
+            margin-bottom: var(--space-4, 16px);
             flex-wrap: wrap;
-            gap: 12px;
+            gap: var(--space-3, 12px);
         }
 
         .subs-toolbar-left {
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: var(--space-3, 12px);
         }
 
         .subs-toolbar-left h2 {
@@ -132,7 +132,7 @@ if (empty($_GET['id']) && !empty($_GET['sub'])) {
         .filter-group input[type="date"] , .filter-group .di-type-date {
             padding: 6px 10px;
             border: 1px solid var(--border, #ddd);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-md, 13px);
             font-family: inherit;
             background: var(--surface, #fff);
@@ -145,7 +145,7 @@ if (empty($_GET['id']) && !empty($_GET['sub'])) {
         }
 
         .btn {
-            padding: 8px 16px;
+            padding: var(--space-2, 8px) var(--space-4, 16px);
             border: none;
             border-radius: 5px;
             cursor: pointer;
@@ -167,7 +167,7 @@ if (empty($_GET['id']) && !empty($_GET['sub'])) {
 
         .subs-card {
             background: var(--surface, #fff);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             box-shadow: 0 1px 4px var(--shadow, rgba(0,0,0,0.08));
             overflow: hidden;
         }
@@ -235,7 +235,7 @@ if (empty($_GET['id']) && !empty($_GET['sub'])) {
             border: none;
             cursor: pointer;
             color: var(--danger-text, #d32f2f);
-            padding: 4px 6px;
+            padding: var(--space-1, 4px) 6px;
             border-radius: 3px;
         }
 
@@ -245,12 +245,12 @@ if (empty($_GET['id']) && !empty($_GET['sub'])) {
 
         .empty-state {
             text-align: center;
-            padding: 60px 20px;
+            padding: 60px var(--space-5, 20px);
             color: var(--text-dim, #888);
         }
 
         .empty-state h3 {
-            margin: 15px 0 8px;
+            margin: 15px 0 var(--space-2, 8px);
             font-size: var(--font-size-xl, 16px);
             color: var(--text-muted, #666);
         }
@@ -275,7 +275,7 @@ if (empty($_GET['id']) && !empty($_GET['sub'])) {
 
         .detail-box {
             background: var(--surface, #fff);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             max-width: 600px;
             width: 90%;
             max-height: 80vh;
@@ -292,7 +292,7 @@ if (empty($_GET['id']) && !empty($_GET['sub'])) {
             position: sticky;
             top: 0;
             background: var(--surface, #fff);
-            border-radius: 8px 8px 0 0;
+            border-radius: var(--radius-lg, 8px) var(--radius-lg, 8px) 0 0;
         }
 
         .detail-header h3 {
@@ -305,7 +305,7 @@ if (empty($_GET['id']) && !empty($_GET['sub'])) {
             background: none;
             border: none;
             cursor: pointer;
-            padding: 4px;
+            padding: var(--space-1, 4px);
             color: var(--text-faint, #999);
             font-size: var(--font-size-3xl, 20px);
             line-height: 1;
@@ -319,16 +319,16 @@ if (empty($_GET['id']) && !empty($_GET['sub'])) {
 
         .detail-meta {
             display: flex;
-            gap: 20px;
+            gap: var(--space-5, 20px);
             font-size: var(--font-size-md, 13px);
             color: var(--text-dim, #888);
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
             padding-bottom: 14px;
             border-bottom: 1px solid var(--border-soft, #f0f0f0);
         }
 
         .detail-field {
-            margin-bottom: 16px;
+            margin-bottom: var(--space-4, 16px);
         }
 
         .detail-field-label {
@@ -337,7 +337,7 @@ if (empty($_GET['id']) && !empty($_GET['sub'])) {
             color: var(--text-dim, #888);
             text-transform: uppercase;
             letter-spacing: 0.5px;
-            margin-bottom: 4px;
+            margin-bottom: var(--space-1, 4px);
         }
 
         .detail-field-value {
@@ -368,19 +368,19 @@ if (empty($_GET['id']) && !empty($_GET['sub'])) {
 
         .confirm-box {
             background: var(--surface, #fff);
-            border-radius: 8px;
-            padding: 24px;
+            border-radius: var(--radius-lg, 8px);
+            padding: var(--space-6, 24px);
             max-width: 400px;
             width: 90%;
             box-shadow: 0 8px 30px var(--shadow, rgba(0,0,0,0.2));
         }
 
-        .confirm-box h3 { margin: 0 0 8px; font-size: var(--font-size-xl, 16px); color: var(--text, #333); }
-        .confirm-box p { margin: 0 0 20px; font-size: var(--font-size-lg, 14px); color: var(--text-muted, #666); }
+        .confirm-box h3 { margin: 0 0 var(--space-2, 8px); font-size: var(--font-size-xl, 16px); color: var(--text, #333); }
+        .confirm-box p { margin: 0 0 var(--space-5, 20px); font-size: var(--font-size-lg, 14px); color: var(--text-muted, #666); }
 
         .confirm-actions {
             display: flex;
-            gap: 8px;
+            gap: var(--space-2, 8px);
             justify-content: flex-end;
         }
 
@@ -400,9 +400,9 @@ if (empty($_GET['id']) && !empty($_GET['sub'])) {
             display: none;
             align-items: center;
             gap: 10px;
-            margin: 0 0 12px;
+            margin: 0 0 var(--space-3, 12px);
             padding: 10px 14px;
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             /* 🔴 `--surface-alt` does not exist. A var() with a fallback fails
                SILENTLY to that fallback, so the bar came out bright white on a
                dark page - the token was never defined in either theme and
@@ -428,10 +428,10 @@ if (empty($_GET['id']) && !empty($_GET['sub'])) {
             background: none;
             border: none;
             cursor: pointer;
-            padding: 4px;
+            padding: var(--space-1, 4px);
             margin-right: 2px;
             color: var(--text-muted, #94a3b8);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             vertical-align: middle;
         }
         .row-pdf-btn:hover { color: var(--accent, #00897b); background: var(--surface-hover, #f1f5f9); }
@@ -440,16 +440,16 @@ if (empty($_GET['id']) && !empty($_GET['sub'])) {
            decision is the headline, not a footnote. */
         .detail-approval {
             border: 1px solid var(--border-soft, #e2e8f0);
-            border-radius: 6px;
-            padding: 10px 12px;
-            margin-bottom: 16px;
+            border-radius: var(--radius-md, 6px);
+            padding: 10px var(--space-3, 12px);
+            margin-bottom: var(--space-4, 16px);
             background: var(--surface-2, #f8fafc);
             font-size: var(--font-size-md, 13px);
         }
-        .detail-approval .da-row { display: flex; gap: 8px; margin-bottom: 4px; }
+        .detail-approval .da-row { display: flex; gap: var(--space-2, 8px); margin-bottom: var(--space-1, 4px); }
         .detail-approval .da-row:last-child { margin-bottom: 0; }
         .detail-approval .da-label { color: var(--text-muted, #64748b); min-width: 88px; }
-        .da-pill { display: inline-block; padding: 1px 8px; border-radius: 10px; font-weight: 600; font-size: var(--font-size-sm, 12px); }
+        .da-pill { display: inline-block; padding: 1px var(--space-2, 8px); border-radius: var(--radius-xl, 10px); font-weight: 600; font-size: var(--font-size-sm, 12px); }
         .da-approved { background: #dcfce7; color: #16a34a; }
         .da-rejected { background: #fee2e2; color: #dc2626; }
         .da-pending  { background: #fef3c7; color: #b45309; }
@@ -562,7 +562,7 @@ if (empty($_GET['id']) && !empty($_GET['sub'])) {
             if (id) {
                 loadSubmissions(id);
             } else {
-                document.getElementById('subsContent').innerHTML = '<p style="color:var(--danger-text, #c00);text-align:center;padding:20px">' + esc(window.t('forms.subs.no_id')) + '</p>';
+                document.getElementById('subsContent').innerHTML = '<p style="color:var(--danger-text, #c00);text-align:center;padding:var(--space-5, 20px)">' + esc(window.t('forms.subs.no_id')) + '</p>';
             }
         });
 
@@ -588,11 +588,11 @@ if (empty($_GET['id']) && !empty($_GET['sub'])) {
                         if (i >= 0) showDetail(i);
                     }
                 } else {
-                    document.getElementById('subsContent').innerHTML = '<p style="color:var(--danger-text, #c00);text-align:center;padding:20px">' + esc(data.error) + '</p>';
+                    document.getElementById('subsContent').innerHTML = '<p style="color:var(--danger-text, #c00);text-align:center;padding:var(--space-5, 20px)">' + esc(data.error) + '</p>';
                 }
             } catch (e) {
                 console.error(e);
-                document.getElementById('subsContent').innerHTML = '<p style="color:var(--danger-text, #c00);text-align:center;padding:20px">' + esc(window.t('forms.subs.load_failed')) + '</p>';
+                document.getElementById('subsContent').innerHTML = '<p style="color:var(--danger-text, #c00);text-align:center;padding:var(--space-5, 20px)">' + esc(window.t('forms.subs.load_failed')) + '</p>';
             }
         }
 

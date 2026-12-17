@@ -102,7 +102,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
     // grid of .form-group cells, plain radio/checkbox labels, muted hints.
     $o = fn(string $k) => htmlspecialchars(t('tickets.settings.oversize.' . $k));
     $opt = 'display:block;font-weight:400;';
-    $hint = 'display:block;color:var(--text-muted, #666);margin-top:4px;';
+    $hint = 'display:block;color:var(--text-muted, #666);margin-top:var(--space-1, 4px);';
     ?>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;">
     <?php if ($withLimits): ?>
@@ -210,7 +210,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             width: 100%;
             margin: 0;
             box-sizing: border-box;
-            padding: 24px 32px 40px;
+            padding: var(--space-6, 24px) var(--space-8, 32px) 40px;
         }
 
         /* Intro-paragraph spacing on tabs that lead with a description block.
@@ -227,7 +227,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
         .rd-layout {
             display: grid;
             grid-template-columns: minmax(0, 460px) minmax(0, 1fr);
-            gap: 32px;
+            gap: var(--space-8, 32px);
             align-items: start;
         }
         @media (max-width: 900px) { .rd-layout { grid-template-columns: 1fr; } }
@@ -237,17 +237,17 @@ function renderOversizeFields(string $px, bool $withLimits): void
             display: block;
             font-weight: 600;
             font-size: var(--font-size-md, 13px);
-            margin-bottom: 8px;
+            margin-bottom: var(--space-2, 8px);
             color: var(--text, #333);
         }
-        .rd-options { display: flex; flex-wrap: wrap; gap: 8px; }
+        .rd-options { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); }
         .rd-option {
             display: inline-flex;
             align-items: center;
             gap: 6px;
-            padding: 6px 12px;
+            padding: 6px var(--space-3, 12px);
             border: 1px solid var(--border, #d5dbe1);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-md, 13px);
             cursor: pointer;
             background: var(--surface, #fff);
@@ -272,7 +272,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             font-size: var(--font-size-sm, 12px);
             font-weight: 600;
             color: var(--text-muted, #666);
-            margin-bottom: 8px;
+            margin-bottom: var(--space-2, 8px);
             text-transform: uppercase;
             letter-spacing: .4px;
         }
@@ -280,7 +280,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
            sample cannot flatter itself. */
         .rd-preview {
             border: 1px solid var(--border, #d5dbe1);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             overflow: hidden;
             max-width: 420px;
             background: var(--surface, #fff);
@@ -289,7 +289,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             width: 1px;
             height: 26px;
             background: var(--border, #d5dbe1);
-            margin: 0 4px;
+            margin: 0 var(--space-1, 4px);
         }
 
         /* Reply cleanup tab: two-column layout — form on the left, the
@@ -299,7 +299,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             grid-template-columns: minmax(0, 600px) minmax(0, 1fr);
             gap: 28px;
             align-items: start;
-            margin-top: 24px;
+            margin-top: var(--space-6, 24px);
         }
         @media (max-width: 1100px) {
             .reply-cleanup-layout {
@@ -312,32 +312,32 @@ function renderOversizeFields(string $px, bool $withLimits): void
         }
         .reply-cleanup-prompt-panel details {
             border: 1px solid var(--border, #e5e5e5);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             background: var(--surface-2, #fafafa);
         }
         .reply-cleanup-prompt-panel summary {
-            padding: 12px 16px;
+            padding: var(--space-3, 12px) var(--space-4, 16px);
             cursor: pointer;
             font-weight: 600;
             color: var(--text, #333);
         }
         /* GH #396: the editable prompt and its history. */
         .rc-prompt-state { font-size: var(--font-size-sm, 12px); font-weight: 600; color: var(--text, #333); margin: 0 0 6px; }
-        .rc-prompt-text, .rc-prompt-view { width: 100%; box-sizing: border-box; font-family: 'Consolas', 'Monaco', monospace; font-size: var(--font-size-sm, 12px); line-height: 1.5; background: var(--surface, white); padding: 14px; border: 1px solid var(--border, #e0e0e0); border-radius: 4px; color: var(--text, #333); margin: 0; }
+        .rc-prompt-text, .rc-prompt-view { width: 100%; box-sizing: border-box; font-family: 'Consolas', 'Monaco', monospace; font-size: var(--font-size-sm, 12px); line-height: 1.5; background: var(--surface, white); padding: 14px; border: 1px solid var(--border, #e0e0e0); border-radius: var(--radius-sm, 4px); color: var(--text, #333); margin: 0; }
         .rc-prompt-text { height: calc(100vh - 420px); min-height: 260px; resize: vertical; }
-        .rc-prompt-view { white-space: pre-wrap; word-wrap: break-word; max-height: 320px; overflow-y: auto; margin-top: 8px; }
+        .rc-prompt-view { white-space: pre-wrap; word-wrap: break-word; max-height: 320px; overflow-y: auto; margin-top: var(--space-2, 8px); }
         .rc-prompt-hint { display: block; margin: 6px 0 0; color: var(--text-muted, #666); }
-        .rc-prompt-actions { display: flex; gap: 10px; margin: 12px 0 0; }
+        .rc-prompt-actions { display: flex; gap: 10px; margin: var(--space-3, 12px) 0 0; }
         .rc-prompt-history { margin-top: 14px; border: none !important; background: none !important; }
         .rc-prompt-history summary { padding: 6px 0 !important; }
-        .rc-version { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-top: 1px solid var(--border-soft, #eee); font-size: var(--font-size-sm, 12px); color: var(--text, #333); }
+        .rc-version { display: flex; align-items: center; gap: var(--space-2, 8px); padding: 6px 0; border-top: 1px solid var(--border-soft, #eee); font-size: var(--font-size-sm, 12px); color: var(--text, #333); }
         .rc-version .rc-v-main { flex: 1; min-width: 0; }
         .rc-version .rc-v-sub { color: var(--text-muted, #777); }
-        .rc-version .rc-v-use { font-size: var(--font-size-xs, 11px); font-weight: 600; color: var(--success-text, #065f46); background: var(--success-bg, #ecfdf5); border-radius: 10px; padding: 1px 8px; }
+        .rc-version .rc-v-use { font-size: var(--font-size-xs, 11px); font-weight: 600; color: var(--success-text, #065f46); background: var(--success-bg, #ecfdf5); border-radius: var(--radius-xl, 10px); padding: 1px var(--space-2, 8px); }
         .rc-version .btn { padding: 3px 10px; font-size: var(--font-size-sm, 12px); }
 
         /* Custom fields dialog (#179): the ticket types a field is on. */
-        .tf-type-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 4px 12px; margin: 6px 0 0 24px; max-height: 180px; overflow-y: auto; }
+        .tf-type-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: var(--space-1, 4px) var(--space-3, 12px); margin: 6px 0 0 var(--space-6, 24px); max-height: 180px; overflow-y: auto; }
         .tf-type-item { font-weight: 400 !important; }
         .tab-content .action-btn[disabled] { opacity: 0.35; cursor: default; }
 
@@ -348,8 +348,8 @@ function renderOversizeFields(string $px, bool $withLimits): void
             color: var(--text-muted, #666);
             cursor: pointer;
             padding: 6px;
-            margin-right: 4px;
-            border-radius: 4px;
+            margin-right: var(--space-1, 4px);
+            border-radius: var(--radius-sm, 4px);
             display: inline-flex;
             align-items: center;
             justify-content: center;
@@ -380,11 +380,11 @@ function renderOversizeFields(string $px, bool $withLimits): void
         /* Exchange status boxes — semantic token pairs so they flip in dark mode. */
         .exchange-status {
             padding: 15px;
-            border-radius: 8px;
-            margin-bottom: 20px;
+            border-radius: var(--radius-lg, 8px);
+            margin-bottom: var(--space-5, 20px);
             display: flex;
             align-items: center;
-            gap: 12px;
+            gap: var(--space-3, 12px);
         }
 
         .exchange-status.authenticated {
@@ -405,8 +405,8 @@ function renderOversizeFields(string $px, bool $withLimits): void
 
         /* Exchange result messages */
         .exchange-result {
-            padding: 20px;
-            border-radius: 8px;
+            padding: var(--space-5, 20px);
+            border-radius: var(--radius-lg, 8px);
             display: none;
         }
 
@@ -434,7 +434,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
         .exchange-result pre {
             background: rgba(0, 0, 0, 0.05);
             padding: 10px;
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             overflow-x: auto;
             margin-top: 10px;
             font-size: var(--font-size-sm, 12px);
@@ -442,14 +442,14 @@ function renderOversizeFields(string $px, bool $withLimits): void
 
         /* Modal content override for settings modals */
         .modal-content {
-            padding: 20px;
+            padding: var(--space-5, 20px);
             max-width: 500px;
         }
 
         .modal-header {
             font-size: var(--font-size-3xl, 20px);
             font-weight: 600;
-            margin-bottom: 20px;
+            margin-bottom: var(--space-5, 20px);
             color: var(--text, #333);
             padding: 0;
             border-bottom: none;
@@ -458,27 +458,27 @@ function renderOversizeFields(string $px, bool $withLimits): void
         /* Email-template body: Edit / Preview tabs */
         /* Sender rules: scope editor, simulator, warning (#80). */
         .tpl-scope-warn {
-            display: flex; gap: 12px; align-items: flex-start; justify-content: space-between;
+            display: flex; gap: var(--space-3, 12px); align-items: flex-start; justify-content: space-between;
             background: var(--warning-bg, #fef3c7);
             color: var(--warning-text, #92400e);
             border: 1px solid var(--warning-border, #f0d9a8);
-            border-radius: 6px; padding: 10px 12px; margin-bottom: 12px;
+            border-radius: var(--radius-md, 6px); padding: 10px var(--space-3, 12px); margin-bottom: var(--space-3, 12px);
             font-size: var(--font-size-md, 13px); line-height: 1.5;
         }
         .tpl-scope-warn button { flex: 0 0 auto; }
         .tpl-sim {
-            border: 1px solid var(--border, #ddd); border-radius: 8px;
-            padding: 14px 16px; margin-bottom: 18px; background: var(--surface-2, #f9f9f9);
+            border: 1px solid var(--border, #ddd); border-radius: var(--radius-lg, 8px);
+            padding: 14px var(--space-4, 16px); margin-bottom: 18px; background: var(--surface-2, #f9f9f9);
         }
         .tpl-sim label { display: block; font-weight: 600; margin-bottom: 6px; }
-        .tpl-sim-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .tpl-sim-row { display: flex; gap: var(--space-2, 8px); align-items: center; flex-wrap: wrap; }
         .tpl-sim-row select, .tpl-sim-row input {
-            padding: 10px; border: 1px solid var(--border, #ddd); border-radius: 4px;
+            padding: 10px; border: 1px solid var(--border, #ddd); border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-lg, 14px); font-family: inherit;
         }
         .tpl-sim-row input { flex: 1; min-width: 220px; }
         .tpl-sim-result {
-            margin-top: 10px; padding: 10px 12px; border-radius: 6px;
+            margin-top: 10px; padding: 10px var(--space-3, 12px); border-radius: var(--radius-md, 6px);
             font-size: var(--font-size-md, 13px); line-height: 1.5;
             background: var(--surface, #fff); border: 1px solid var(--border, #ddd);
         }
@@ -492,15 +492,15 @@ function renderOversizeFields(string $px, bool $withLimits): void
         }
         .tpl-rule-chip button {
             border: none; background: none; cursor: pointer; font-size: var(--font-size-lg, 14px); line-height: 1;
-            color: var(--text-muted, #666); padding: 0 4px;
+            color: var(--text-muted, #666); padding: 0 var(--space-1, 4px);
         }
-        .tpl-rule-add { display: flex; gap: 8px; align-items: center; max-width: 520px; }
+        .tpl-rule-add { display: flex; gap: var(--space-2, 8px); align-items: center; max-width: 520px; }
         .tpl-rule-add input {
             flex: 1; min-width: 0; padding: 10px; border: 1px solid var(--border, #ddd);
-            border-radius: 4px; font-size: var(--font-size-lg, 14px); font-family: inherit;
+            border-radius: var(--radius-sm, 4px); font-size: var(--font-size-lg, 14px); font-family: inherit;
         }
         .tpl-scope-badge {
-            display: inline-block; padding: 2px 8px; border-radius: 10px;
+            display: inline-block; padding: 2px var(--space-2, 8px); border-radius: var(--radius-xl, 10px);
             font-size: var(--font-size-xs, 11px); background: var(--surface-2, #f1f1f1);
             border: 1px solid var(--border, #ddd); color: var(--text-muted, #666);
         }
@@ -510,7 +510,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
            of the same thing. The analyst variant is tinted because an internal
            notification going out to a customer is the mistake worth seeing. */
         .tpl-audience-badge {
-            display: inline-block; padding: 2px 8px; border-radius: 3px;
+            display: inline-block; padding: 2px var(--space-2, 8px); border-radius: 3px;
             font-size: var(--font-size-xs, 11px); font-weight: 600; letter-spacing: 0.2px;
             background: var(--surface-2, #f1f1f1);
             border: 1px solid var(--border, #ddd); color: var(--text-muted, #666);
@@ -523,8 +523,8 @@ function renderOversizeFields(string $px, bool $withLimits): void
         /* Public web address panel — the setting [ticket_url] depends on (#80). */
         .tpl-baseurl {
             border: 1px solid var(--border, #ddd);
-            border-radius: 8px;
-            padding: 14px 16px;
+            border-radius: var(--radius-lg, 8px);
+            padding: 14px var(--space-4, 16px);
             margin-bottom: 18px;
             background: var(--surface-2, #f9f9f9);
         }
@@ -540,7 +540,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             cursor: not-allowed;
         }
         .tpl-baseurl label { display: block; font-weight: 600; margin-bottom: 6px; }
-        .tpl-baseurl-row { display: flex; gap: 8px; align-items: center; max-width: 620px; }
+        .tpl-baseurl-row { display: flex; gap: var(--space-2, 8px); align-items: center; max-width: 620px; }
         /* Matches .form-group input in inbox.css deliberately — including leaving
            background and colour unset, so this field inherits the same way every
            other input on the page does and cannot drift in dark mode. */
@@ -549,12 +549,12 @@ function renderOversizeFields(string $px, bool $withLimits): void
             min-width: 0;
             padding: 10px;
             border: 1px solid var(--border, #ddd);
-            border-radius: 4px;
+            border-radius: var(--radius-sm, 4px);
             font-size: var(--font-size-lg, 14px);
             font-family: inherit;
         }
         .tpl-baseurl-example {
-            margin-top: 8px;
+            margin-top: var(--space-2, 8px);
             font-size: var(--font-size-sm, 12px);
             font-family: Consolas, Monaco, monospace;
             color: var(--text-muted, #666);
@@ -562,26 +562,26 @@ function renderOversizeFields(string $px, bool $withLimits): void
         }
         .tpl-baseurl-warn {
             display: flex;
-            gap: 12px;
+            gap: var(--space-3, 12px);
             align-items: flex-start;
             justify-content: space-between;
             background: var(--warning-bg, #fef3c7);
             color: var(--warning-text, #92400e);
             border: 1px solid var(--warning-border, #f0d9a8);
-            border-radius: 6px;
-            padding: 10px 12px;
-            margin-bottom: 12px;
+            border-radius: var(--radius-md, 6px);
+            padding: 10px var(--space-3, 12px);
+            margin-bottom: var(--space-3, 12px);
             font-size: var(--font-size-md, 13px);
             line-height: 1.5;
         }
         .tpl-baseurl-warn button { flex: 0 0 auto; }
-        .tpl-body-tabs { display: flex; gap: 4px; margin-bottom: 6px; }
+        .tpl-body-tabs { display: flex; gap: var(--space-1, 4px); margin-bottom: 6px; }
         .tpl-body-tab {
-            padding: 6px 16px;
+            padding: 6px var(--space-4, 16px);
             border: 1px solid var(--border, #ddd);
             border-bottom: none;
             background: var(--surface-2, #f5f5f5);
-            border-radius: 6px 6px 0 0;
+            border-radius: var(--radius-md, 6px) var(--radius-md, 6px) 0 0;
             cursor: pointer;
             font-size: var(--font-size-md, 13px);
             color: var(--text-muted, #666);
@@ -594,7 +594,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
         /* Faithful render of how the email will look (always on white, like an inbox). */
         .tpl-preview-frame {
             border: 1px solid var(--border, #ddd);
-            border-radius: 6px;
+            border-radius: var(--radius-md, 6px);
             padding: 22px;
             min-height: 200px;
             max-height: 360px;
@@ -611,7 +611,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             background: none;
             border: none;
             border-bottom: 2px solid transparent;
-            padding: 8px 14px;
+            padding: var(--space-2, 8px) 14px;
             font-size: var(--font-size-md, 13px);
             font-weight: 600;
             color: var(--text-muted, #666);
@@ -626,7 +626,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             display: inline-block;
             min-width: 18px;
             padding: 1px 6px;
-            margin-left: 4px;
+            margin-left: var(--space-1, 4px);
             background: #d13438;
             color: #fff;
             border-radius: 9px;
@@ -636,8 +636,8 @@ function renderOversizeFields(string $px, bool $withLimits): void
         }
         .mbx-result {
             display: inline-block;
-            padding: 2px 8px;
-            border-radius: 10px;
+            padding: 2px var(--space-2, 8px);
+            border-radius: var(--radius-xl, 10px);
             font-size: var(--font-size-xs, 11px);
             white-space: nowrap;
         }
@@ -671,7 +671,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
         }
         .activity-log-pane th,
         .activity-log-pane td {
-            padding: 8px 14px;
+            padding: var(--space-2, 8px) 14px;
             text-align: left;
             vertical-align: top;
             border-bottom: 1px solid var(--border, #e6e6e6);
@@ -736,7 +736,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             text-transform: none; letter-spacing: normal;
         }
         .tab-content :is(h3, .section-header:has(> h3)) ~ :is(h3, .section-header:has(> h3)) {
-            margin-top: 28px; padding-top: 20px; border-top: 1px solid var(--border-soft, #e5e7eb);
+            margin-top: 28px; padding-top: var(--space-5, 20px); border-top: 1px solid var(--border-soft, #e5e7eb);
         }
         .tab-content h4, .tab-content .tc-sub4 {
             font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #333);
@@ -749,7 +749,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             font-size: var(--font-size-md, 13px);
         }
         .tab-content .tc-count {
-            font-size: var(--font-size-sm, 12px); padding: 1px 8px; border-radius: 999px;
+            font-size: var(--font-size-sm, 12px); padding: 1px var(--space-2, 8px); border-radius: var(--radius-pill, 999px);
             background: var(--surface-2, #f1f5f9); color: var(--text-muted, #666);
         }
         /* GH #398: the per-company tables' look is assets/css/company-overrides.css */
@@ -775,7 +775,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 <h2><?php echo htmlspecialchars(t('tickets.settings.headings.departments')); ?></h2>
                 <button class="add-btn" onclick="openAddModal('department')"><?php echo htmlspecialchars(t('common.add')); ?></button>
             </div>
-            <p style="margin-bottom: 20px; color: var(--text-muted, #666);"><?php echo t('tickets.settings.intros.departments'); ?></p>
+            <p style="margin-bottom: var(--space-5, 20px); color: var(--text-muted, #666);"><?php echo t('tickets.settings.intros.departments'); ?></p>
             <table>
                 <thead>
                     <tr>
@@ -802,7 +802,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 <h2><?php echo htmlspecialchars(t('tickets.settings.headings.ticket_types')); ?></h2>
                 <button class="add-btn" onclick="openAddModal('ticket-type')"><?php echo htmlspecialchars(t('common.add')); ?></button>
             </div>
-            <p style="margin-bottom: 20px; color: var(--text-muted, #666);"><?php echo t('tickets.settings.intros.ticket_types'); ?></p>
+            <p style="margin-bottom: var(--space-5, 20px); color: var(--text-muted, #666);"><?php echo t('tickets.settings.intros.ticket_types'); ?></p>
             <table>
                 <thead>
                     <tr>
@@ -866,7 +866,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 <h2><?php echo htmlspecialchars(t('tickets.settings.headings.ticket_origins')); ?></h2>
                 <button class="add-btn" onclick="openAddModal('ticket-origin')"><?php echo htmlspecialchars(t('common.add')); ?></button>
             </div>
-            <p style="margin-bottom: 20px; color: var(--text-muted, #666);"><?php echo t('tickets.settings.intros.ticket_origins'); ?></p>
+            <p style="margin-bottom: var(--space-5, 20px); color: var(--text-muted, #666);"><?php echo t('tickets.settings.intros.ticket_origins'); ?></p>
             <table>
                 <thead>
                     <tr>
@@ -891,7 +891,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('tickets.settings.headings.categories')); ?></h2>
             </div>
-            <p style="margin-bottom: 20px; color: var(--text-muted, #666);"><?php echo t('tickets.settings.categories.intro'); ?></p>
+            <p style="margin-bottom: var(--space-5, 20px); color: var(--text-muted, #666);"><?php echo t('tickets.settings.categories.intro'); ?></p>
 
             <!-- ── The three switches ──────────────────────────────────────
                  At the TOP of this tab, above the list, so the thing and
@@ -969,12 +969,12 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 </select>
                 <small style="display:block; margin-top:6px; color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.categories.wf_match_help')); ?></small>
             </div>
-            <div style="margin: 12px 0 28px;">
+            <div style="margin: var(--space-3, 12px) 0 28px;">
                 <button class="btn btn-primary" id="tcSaveSettingsBtn"><?php echo htmlspecialchars(t('tickets.settings.categories.save')); ?></button>
             </div>
 
             <!-- ── The category tree ─────────────────────────────────────── -->
-            <div class="section-header" style="margin-top: 8px;">
+            <div class="section-header" style="margin-top: var(--space-2, 8px);">
                 <h3 class="tc-sub" style="margin:0;"><?php echo htmlspecialchars(t('tickets.settings.categories.list_heading')); ?></h3>
                 <button class="add-btn" id="tcAddCategoryBtn"><?php echo htmlspecialchars(t('common.add')); ?></button>
             </div>
@@ -994,7 +994,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             </table>
 
             <!-- ── Resolution codes ──────────────────────────────────────── -->
-            <div class="section-header" style="margin-top: 32px;">
+            <div class="section-header" style="margin-top: var(--space-8, 32px);">
                 <h3 class="tc-sub" style="margin:0;"><?php echo htmlspecialchars(t('tickets.settings.categories.codes_heading')); ?></h3>
                 <button class="add-btn" id="tcAddCodeBtn"><?php echo htmlspecialchars(t('common.add')); ?></button>
             </div>
@@ -1026,17 +1026,17 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 <h2><?php echo htmlspecialchars(t('tickets.settings.tabs.checklists')); ?></h2>
             </div>
             <h3 class="ts-sub"><?php echo htmlspecialchars(t('tickets.settings.headings.checklists')); ?></h3>
-            <p style="margin-bottom: 20px; color: var(--text-muted, #666);"><?php echo t('tickets.settings.intros.checklists'); ?></p>
+            <p style="margin-bottom: var(--space-5, 20px); color: var(--text-muted, #666);"><?php echo t('tickets.settings.intros.checklists'); ?></p>
 
             <div style="display: flex; flex-direction: column; gap: 14px; max-width: 720px;">
-                <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer;">
+                <label style="display: flex; align-items: flex-start; gap: var(--space-3, 12px); cursor: pointer;">
                     <input type="radio" name="chkClosureMode" value="per_template" style="margin-top: 3px;"<?php echo $checklistClosureMode !== 'block_all' ? ' checked' : ''; ?>>
                     <div>
                         <div style="font-size: var(--font-size-lg, 14px); font-weight: 600; color: var(--text, #0f172a);"><?php echo htmlspecialchars(t('tickets.settings.checklists.per_template_title')); ?></div>
                         <div style="font-size: var(--font-size-sm, 12px); color: var(--text-muted, #64748b);"><?php echo htmlspecialchars(t('tickets.settings.checklists.per_template_desc')); ?></div>
                     </div>
                 </label>
-                <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer;">
+                <label style="display: flex; align-items: flex-start; gap: var(--space-3, 12px); cursor: pointer;">
                     <input type="radio" name="chkClosureMode" value="block_all" style="margin-top: 3px;"<?php echo $checklistClosureMode === 'block_all' ? ' checked' : ''; ?>>
                     <div>
                         <div style="font-size: var(--font-size-lg, 14px); font-weight: 600; color: var(--text, #0f172a);"><?php echo htmlspecialchars(t('tickets.settings.checklists.block_all_title')); ?></div>
@@ -1048,28 +1048,28 @@ function renderOversizeFields(string $px, bool $withLimits): void
             <p style="margin-top: 18px; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #64748b); max-width: 720px;">
                 <?php echo htmlspecialchars(t('tickets.settings.checklists.always_recorded')); ?>
             </p>
-            <div style="margin-top: 32px; border-top: 1px solid var(--border, #e2e8f0); padding-top: 24px;">
+            <div style="margin-top: var(--space-8, 32px); border-top: 1px solid var(--border, #e2e8f0); padding-top: var(--space-6, 24px);">
                 <div class="section-header">
                     <h3 class="ts-sub"><?php echo htmlspecialchars(t('tickets.settings.checklists.empty_section_title')); ?></h3>
                 </div>
-                <p style="margin-bottom: 20px; color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.checklists.empty_section_desc')); ?></p>
+                <p style="margin-bottom: var(--space-5, 20px); color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.checklists.empty_section_desc')); ?></p>
 
                 <div style="display: flex; flex-direction: column; gap: 14px; max-width: 720px;">
-                    <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer;">
+                    <label style="display: flex; align-items: flex-start; gap: var(--space-3, 12px); cursor: pointer;">
                         <input type="radio" name="chkEmptyClosureMode" value="off" style="margin-top: 3px;"<?php echo $checklistEmptyClosureMode === 'off' ? ' checked' : ''; ?>>
                         <div>
                             <div style="font-size: var(--font-size-lg, 14px); font-weight: 600; color: var(--text, #0f172a);"><?php echo htmlspecialchars(t('tickets.settings.checklists.empty_off_title')); ?></div>
                             <div style="font-size: var(--font-size-sm, 12px); color: var(--text-muted, #64748b);"><?php echo htmlspecialchars(t('tickets.settings.checklists.empty_off_desc')); ?></div>
                         </div>
                     </label>
-                    <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer;">
+                    <label style="display: flex; align-items: flex-start; gap: var(--space-3, 12px); cursor: pointer;">
                         <input type="radio" name="chkEmptyClosureMode" value="warn" style="margin-top: 3px;"<?php echo $checklistEmptyClosureMode === 'warn' ? ' checked' : ''; ?>>
                         <div>
                             <div style="font-size: var(--font-size-lg, 14px); font-weight: 600; color: var(--text, #0f172a);"><?php echo htmlspecialchars(t('tickets.settings.checklists.empty_warn_title')); ?></div>
                             <div style="font-size: var(--font-size-sm, 12px); color: var(--text-muted, #64748b);"><?php echo htmlspecialchars(t('tickets.settings.checklists.empty_warn_desc')); ?></div>
                         </div>
                     </label>
-                    <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer;">
+                    <label style="display: flex; align-items: flex-start; gap: var(--space-3, 12px); cursor: pointer;">
                         <input type="radio" name="chkEmptyClosureMode" value="block" style="margin-top: 3px;"<?php echo $checklistEmptyClosureMode === 'block' ? ' checked' : ''; ?>>
                         <div>
                             <div style="font-size: var(--font-size-lg, 14px); font-weight: 600; color: var(--text, #0f172a);"><?php echo htmlspecialchars(t('tickets.settings.checklists.empty_block_title')); ?></div>
@@ -1079,16 +1079,16 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 </div>
             </div>
 
-            <div style="margin-top: 32px; border-top: 1px solid var(--border, #e2e8f0); padding-top: 24px;">
+            <div style="margin-top: var(--space-8, 32px); border-top: 1px solid var(--border, #e2e8f0); padding-top: var(--space-6, 24px);">
                 <div class="section-header">
                     <h3 class="ts-sub"><?php echo htmlspecialchars(t('tickets.settings.checklists.forms_section_title')); ?></h3>
                 </div>
-                <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer; max-width: 720px;">
+                <label style="display: flex; align-items: flex-start; gap: var(--space-3, 12px); cursor: pointer; max-width: 720px;">
                     <input type="checkbox" id="chkFormsEnabled" style="margin-top: 3px;"<?php echo $ticketFormsEnabled ? ' checked' : ''; ?>>
                     <div>
                         <div style="font-size: var(--font-size-lg, 14px); font-weight: 600; color: var(--text, #0f172a);"><?php echo htmlspecialchars(t('tickets.settings.checklists.forms_enabled_title')); ?></div>
                         <div style="font-size: var(--font-size-sm, 12px); color: var(--text-muted, #64748b);"><?php echo htmlspecialchars(t('tickets.settings.checklists.forms_enabled_desc')); ?></div>
-                        <?php if (!$formsModuleOn): ?><div style="font-size: var(--font-size-sm, 12px); color: #b45309; margin-top: 4px;"><?php echo htmlspecialchars(t('tickets.settings.checklists.forms_module_off')); ?></div><?php endif; ?>
+                        <?php if (!$formsModuleOn): ?><div style="font-size: var(--font-size-sm, 12px); color: #b45309; margin-top: var(--space-1, 4px);"><?php echo htmlspecialchars(t('tickets.settings.checklists.forms_module_off')); ?></div><?php endif; ?>
                     </div>
                 </label>
             </div>
@@ -1108,12 +1108,12 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 <h2><?php echo htmlspecialchars(t('tickets.settings.tabs.mandatory_fields')); ?></h2>
             </div>
             <h3 class="ts-sub"><?php echo htmlspecialchars(t('tickets.settings.headings.mandatory_fields')); ?></h3>
-            <p style="margin-bottom: 20px; color: var(--text-muted, #666); max-width: 720px;"><?php echo htmlspecialchars(t('tickets.settings.intros.mandatory_fields')); ?></p>
+            <p style="margin-bottom: var(--space-5, 20px); color: var(--text-muted, #666); max-width: 720px;"><?php echo htmlspecialchars(t('tickets.settings.intros.mandatory_fields')); ?></p>
 
             <h4 style="margin: 0 0 10px;"><?php echo htmlspecialchars(t('tickets.settings.mandatory.when_heading')); ?></h4>
             <div style="display: flex; flex-direction: column; gap: 14px; max-width: 720px;">
                 <?php foreach (['warn', 'notify', 'block'] as $mfMode): ?>
-                <label style="display: flex; align-items: flex-start; gap: 12px; cursor: pointer;">
+                <label style="display: flex; align-items: flex-start; gap: var(--space-3, 12px); cursor: pointer;">
                     <input type="radio" name="mfMode" value="<?php echo $mfMode; ?>" style="margin-top: 3px;"<?php echo $mandatoryCfg['mode'] === $mfMode ? ' checked' : ''; ?>>
                     <div>
                         <div style="font-size: var(--font-size-lg, 14px); font-weight: 600; color: var(--text, #0f172a);"><?php echo htmlspecialchars(t('tickets.settings.mandatory.' . $mfMode . '_title')); ?></div>
@@ -1130,7 +1130,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 <?php endforeach; ?>
             </div>
 
-            <label id="mfRecordRow" style="display: flex; align-items: flex-start; gap: 12px; margin-top: 18px; max-width: 720px; cursor: pointer;">
+            <label id="mfRecordRow" style="display: flex; align-items: flex-start; gap: var(--space-3, 12px); margin-top: 18px; max-width: 720px; cursor: pointer;">
                 <input type="checkbox" id="mfRecord" style="margin-top: 3px;"<?php echo $mandatoryCfg['record'] ? ' checked' : ''; ?>>
                 <div>
                     <div style="font-size: var(--font-size-lg, 14px); font-weight: 600; color: var(--text, #0f172a);"><?php echo htmlspecialchars(t('tickets.settings.mandatory.record_title')); ?></div>
@@ -1138,11 +1138,11 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 </div>
             </label>
 
-            <h4 style="margin: 24px 0 6px;"><?php echo htmlspecialchars(t('tickets.settings.mandatory.fields_heading')); ?></h4>
+            <h4 style="margin: var(--space-6, 24px) 0 6px;"><?php echo htmlspecialchars(t('tickets.settings.mandatory.fields_heading')); ?></h4>
             <p style="font-size: var(--font-size-sm, 12px); color: var(--text-muted, #64748b); margin: 0 0 10px; max-width: 720px;"><?php echo htmlspecialchars(t('tickets.settings.mandatory.fields_hint')); ?></p>
-            <div class="mf-field-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px 20px; max-width: 720px;">
+            <div class="mf-field-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: var(--space-2, 8px) var(--space-5, 20px); max-width: 720px;">
                 <?php foreach (array_keys(MandatoryFieldsService::FIELDS) as $mfKey): ?>
-                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer; font-size: var(--font-size-lg, 14px);">
+                <label style="display: flex; align-items: center; gap: var(--space-2, 8px); cursor: pointer; font-size: var(--font-size-lg, 14px);">
                     <input type="checkbox" class="mf-field" value="<?php echo $mfKey; ?>"<?php echo in_array($mfKey, $mandatoryCfg['fields'], true) ? ' checked' : ''; ?>>
                     <span><?php echo htmlspecialchars(t('tickets.settings.mandatory.fields.' . $mfKey)); ?></span>
                 </label>
@@ -1162,7 +1162,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 <h2><?php echo htmlspecialchars(t('tickets.settings.headings.custom_fields')); ?></h2>
                 <button class="add-btn" onclick="tfOpen(null)"><?php echo htmlspecialchars(t('common.add')); ?></button>
             </div>
-            <p style="margin-bottom: 20px; color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.intros.custom_fields')); ?></p>
+            <p style="margin-bottom: var(--space-5, 20px); color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.intros.custom_fields')); ?></p>
             <?php /* Discussion #193: where the portal shows a requester their answers.
                      Saved the moment it changes - this tab has no Save button. */ ?>
             <div class="form-group" style="margin-bottom: 22px;">
@@ -1176,11 +1176,11 @@ function renderOversizeFields(string $px, bool $withLimits): void
             </div>
             <?php /* GH #218 part A: the built-in Department field - shown or hidden, and the
                      department new tickets start in. Filled by the script below. */ ?>
-            <div class="form-group" id="deptFieldPanel" style="margin-bottom: 26px; padding: 16px 18px; border: 1px solid var(--border, #e5e7eb); border-radius: 8px;">
+            <div class="form-group" id="deptFieldPanel" style="margin-bottom: 26px; padding: var(--space-4, 16px) 18px; border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-lg, 8px);">
                 <h3 style="margin: 0 0 6px;"><?php echo htmlspecialchars(t('tickets.settings.custom_fields.dept_heading')); ?></h3>
                 <p style="margin: 0 0 14px; color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.custom_fields.dept_intro')); ?></p>
                 <div class="form-hint" id="dfLoadError" hidden style="color: var(--danger-text, #b91c1c);"><?php echo htmlspecialchars(t('tickets.settings.custom_fields.dept_load_error')); ?></div>
-                <div id="dfStale" hidden style="color: var(--danger-text, #b91c1c); margin-bottom: 12px;"></div>
+                <div id="dfStale" hidden style="color: var(--danger-text, #b91c1c); margin-bottom: var(--space-3, 12px);"></div>
                 <div style="display: flex; gap: 18px; flex-wrap: wrap; align-items: flex-end;">
                     <div><label for="dfShown"><?php echo htmlspecialchars(t('tickets.settings.custom_fields.dept_shown_label')); ?></label>
                         <select id="dfShown" class="settings-table-select" disabled>
@@ -1190,7 +1190,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     <div><label for="dfDefault"><?php echo htmlspecialchars(t('tickets.settings.custom_fields.dept_default_label')); ?></label>
                         <select id="dfDefault" class="settings-table-select" disabled></select></div>
                 </div>
-                <p id="dfWarn" hidden style="margin: 12px 0 0; padding: 10px 12px; border-radius: 6px; background: var(--warning-bg, #fff8e1); color: var(--text, #333);"><?php echo htmlspecialchars(t('tickets.settings.custom_fields.dept_warn_no_default')); ?></p>
+                <p id="dfWarn" hidden style="margin: var(--space-3, 12px) 0 0; padding: 10px var(--space-3, 12px); border-radius: var(--radius-md, 6px); background: var(--warning-bg, #fff8e1); color: var(--text, #333);"><?php echo htmlspecialchars(t('tickets.settings.custom_fields.dept_warn_no_default')); ?></p>
                 <table class="settings-table" id="dfCompanies" hidden style="margin-top: 14px;">
                     <thead><tr><th><?php echo htmlspecialchars(t('tickets.settings.custom_fields.dept_company')); ?></th><th><?php echo htmlspecialchars(t('tickets.settings.custom_fields.dept_shown_label')); ?></th><th><?php echo htmlspecialchars(t('tickets.settings.custom_fields.dept_default_label')); ?></th></tr></thead>
                     <tbody></tbody>
@@ -1230,7 +1230,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 <h2><?php echo htmlspecialchars(t('tickets.settings.headings.statuses')); ?></h2>
                 <button class="add-btn" onclick="openAddModal('status')"><?php echo htmlspecialchars(t('common.add')); ?></button>
             </div>
-            <p style="margin-bottom: 20px; color: var(--text-muted, #666);"><?php echo t('tickets.settings.intros.statuses'); ?></p>
+            <p style="margin-bottom: var(--space-5, 20px); color: var(--text-muted, #666);"><?php echo t('tickets.settings.intros.statuses'); ?></p>
             <table>
                 <thead>
                     <tr>
@@ -1259,7 +1259,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 <h2><?php echo htmlspecialchars(t('tickets.settings.headings.priorities')); ?></h2>
                 <button class="add-btn" onclick="openAddModal('priority')"><?php echo htmlspecialchars(t('common.add')); ?></button>
             </div>
-            <p style="margin-bottom: 20px; color: var(--text-muted, #666);"><?php echo t('tickets.settings.intros.priorities'); ?></p>
+            <p style="margin-bottom: var(--space-5, 20px); color: var(--text-muted, #666);"><?php echo t('tickets.settings.intros.priorities'); ?></p>
             <table>
                 <thead>
                     <tr>
@@ -1285,7 +1285,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('tickets.settings.sla.heading')); ?></h2>
             </div>
-            <p style="margin-bottom: 20px; color: var(--text-muted, #666);">
+            <p style="margin-bottom: var(--space-5, 20px); color: var(--text-muted, #666);">
                 <?php echo t('tickets.settings.sla.intro'); ?>
             </p>
 
@@ -1299,7 +1299,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     <div class="form-group" style="grid-column:span 2;">
                         <label for="slaEnforceFrom"><?php echo htmlspecialchars(t('tickets.settings.sla.enforce_from')); ?></label>
                         <input type="datetime-local" id="slaEnforceFrom" style="max-width:260px;">
-                        <small style="display:block;color:var(--text-muted, #666);margin-top:4px;">
+                        <small style="display:block;color:var(--text-muted, #666);margin-top:var(--space-1, 4px);">
                             <?php echo t('tickets.settings.sla.enforce_from_help'); ?>
                         </small>
                     </div>
@@ -1343,7 +1343,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     <div class="form-group">
                         <label for="slaWarningThreshold"><?php echo htmlspecialchars(t('tickets.settings.sla.warning_threshold')); ?></label>
                         <input type="number" id="slaWarningThreshold" min="1" max="100" style="max-width:120px;">
-                        <small style="display:block;color:var(--text-muted, #666);margin-top:4px;"><?php echo htmlspecialchars(t('tickets.settings.sla.warning_threshold_help')); ?></small>
+                        <small style="display:block;color:var(--text-muted, #666);margin-top:var(--space-1, 4px);"><?php echo htmlspecialchars(t('tickets.settings.sla.warning_threshold_help')); ?></small>
                     </div>
 
                     <div class="form-group">
@@ -1356,7 +1356,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                         </label>
                     </div>
 
-                    <div style="grid-column:span 2;margin-top:8px;">
+                    <div style="grid-column:span 2;margin-top:var(--space-2, 8px);">
                         <button type="button" class="btn btn-primary" onclick="saveSlaGlobalSettings()"><?php echo htmlspecialchars(t('tickets.settings.sla.save_global')); ?></button>
                     </div>
                 </form>
@@ -1418,7 +1418,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     <button class="add-btn" onclick="openSlaNotifModal()"><?php echo htmlspecialchars(t('common.add')); ?></button>
                 </div>
 
-                <div style="background:var(--accent-soft, #eff6ff);border-left:4px solid var(--accent, #2563eb);padding:14px 16px;border-radius:4px;margin-bottom:18px;font-size:var(--font-size-md, 13px);line-height:1.6;color:var(--accent-hover, #1e3a8a);">
+                <div style="background:var(--accent-soft, #eff6ff);border-left:4px solid var(--accent, #2563eb);padding:14px var(--space-4, 16px);border-radius:var(--radius-sm, 4px);margin-bottom:18px;font-size:var(--font-size-md, 13px);line-height:1.6;color:var(--accent-hover, #1e3a8a);">
                     <?php echo t('tickets.settings.sla.notifs_info'); ?>
                 </div>
 
@@ -1488,7 +1488,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                         </select>
                     </div>
 
-                    <div class="form-group" style="display:flex;gap:12px;">
+                    <div class="form-group" style="display:flex;gap:var(--space-3, 12px);">
                         <div style="flex:1;">
                             <label for="slaNotifTrigger"><?php echo htmlspecialchars(t('tickets.settings.modals.sla_notif.trigger')); ?></label>
                             <select id="slaNotifTrigger" class="form-control">
@@ -1506,15 +1506,15 @@ function renderOversizeFields(string $px, bool $withLimits): void
                         </div>
                     </div>
 
-                    <fieldset style="border:1px solid #ddd;padding:12px 16px;border-radius:4px;margin-bottom:14px;">
+                    <fieldset style="border:1px solid #ddd;padding:var(--space-3, 12px) var(--space-4, 16px);border-radius:var(--radius-sm, 4px);margin-bottom:14px;">
                         <legend style="padding:0 6px;font-weight:600;font-size:var(--font-size-md, 13px);"><?php echo htmlspecialchars(t('tickets.settings.modals.sla_notif.recipients')); ?></legend>
-                        <div class="form-group" style="margin-bottom:8px;">
+                        <div class="form-group" style="margin-bottom:var(--space-2, 8px);">
                             <label><input type="checkbox" id="slaNotifAssignee"> <?php echo htmlspecialchars(t('tickets.settings.modals.sla_notif.recipient_assignee')); ?></label>
                         </div>
-                        <div class="form-group" style="margin-bottom:8px;">
+                        <div class="form-group" style="margin-bottom:var(--space-2, 8px);">
                             <label><input type="checkbox" id="slaNotifTeams"> <?php echo htmlspecialchars(t('tickets.settings.modals.sla_notif.recipient_teams')); ?></label>
                         </div>
-                        <div class="form-group" style="margin-bottom:8px;">
+                        <div class="form-group" style="margin-bottom:var(--space-2, 8px);">
                             <label for="slaNotifAnalyst"><?php echo htmlspecialchars(t('tickets.settings.modals.sla_notif.recipient_analyst')); ?></label>
                             <select id="slaNotifAnalyst" class="form-control">
                                 <option value=""><?php echo t('tickets.settings.modals.sla_notif.recipient_analyst_none'); ?></option>
@@ -1553,7 +1553,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 <h2><?php echo htmlspecialchars(t('tickets.settings.headings.rota_locations')); ?></h2>
                 <button class="add-btn" onclick="openAddModal('rota-location')"><?php echo htmlspecialchars(t('common.add')); ?></button>
             </div>
-            <p style="margin-bottom: 20px; color: var(--text-muted, #666);"><?php echo t('tickets.settings.intros.rota_locations'); ?></p>
+            <p style="margin-bottom: var(--space-5, 20px); color: var(--text-muted, #666);"><?php echo t('tickets.settings.intros.rota_locations'); ?></p>
             <table>
                 <thead>
                     <tr>
@@ -1584,7 +1584,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     <button class="add-btn" onclick="openMailboxModal()"><?php echo htmlspecialchars(t('common.add')); ?></button>
                 </div>
             </div>
-            <p style="margin-bottom: 20px; color: var(--text-muted, #666);"><?php echo t('tickets.settings.intros.mailboxes'); ?></p>
+            <p style="margin-bottom: var(--space-5, 20px); color: var(--text-muted, #666);"><?php echo t('tickets.settings.intros.mailboxes'); ?></p>
 
             <?php if ($oauthSuccess && $oauthMailboxId && !$oauthMismatch): ?>
             <div class="exchange-status authenticated" id="oauth-success-msg">
@@ -1597,7 +1597,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             <?php endif; ?>
 
             <?php if ($oauthSuccess && $oauthMailboxId && $oauthMismatch): ?>
-            <div class="exchange-status" id="oauth-mismatch-msg" style="background:#ffebee;border:1px solid #ef9a9a;color:#c62828;display:flex;align-items:flex-start;gap:10px;padding:12px;border-radius:6px;">
+            <div class="exchange-status" id="oauth-mismatch-msg" style="background:#ffebee;border:1px solid #ef9a9a;color:#c62828;display:flex;align-items:flex-start;gap:10px;padding:var(--space-3, 12px);border-radius:var(--radius-md, 6px);">
                 <span class="status-icon">&#9888;</span>
                 <div>
                     <strong><?php echo htmlspecialchars(t('tickets.settings.oauth.mismatch_title')); ?></strong><br>
@@ -1625,11 +1625,11 @@ function renderOversizeFields(string $px, bool $withLimits): void
 
             <!-- When an email is too large (GH #170): the install defaults. Each
                  mailbox can override them, limits included, in its own dialog. -->
-            <div class="settings-group" id="oversize" style="margin-top:24px;">
+            <div class="settings-group" id="oversize" style="margin-top:var(--space-6, 24px);">
                 <h3><?php echo htmlspecialchars(t('tickets.settings.oversize.heading')); ?></h3>
                 <p style="color:var(--text-muted, #666);margin-bottom:14px;" id="ovdLimitsLine"></p>
                 <?php renderOversizeFields('ovd', false); ?>
-                <div style="margin-top:8px;"><button type="button" class="btn btn-primary" onclick="saveOversizeDefaults()"><?php echo htmlspecialchars(t('common.save')); ?></button></div>
+                <div style="margin-top:var(--space-2, 8px);"><button type="button" class="btn btn-primary" onclick="saveOversizeDefaults()"><?php echo htmlspecialchars(t('common.save')); ?></button></div>
             </div>
         </div>
 
@@ -1650,15 +1650,15 @@ function renderOversizeFields(string $px, bool $withLimits): void
             </p>
             <div class="form-group" style="margin-bottom:18px;">
                 <label for="messagingBaseUrl"><?php echo t('tickets.settings.messaging.base_url_label'); ?></label>
-                <div style="display:flex; gap:8px; max-width:640px;">
+                <div style="display:flex; gap:var(--space-2, 8px); max-width:640px;">
                     <input type="text" id="messagingBaseUrl" style="flex:1;" placeholder="<?php echo htmlspecialchars(t('tickets.settings.messaging.base_url_placeholder')); ?>">
                     <button class="btn btn-primary" type="button" onclick="saveMessagingBaseUrl()"><?php echo htmlspecialchars(t('common.save')); ?></button>
                 </div>
-                <small style="color:var(--text-muted, #666); display:block; margin-top:4px; max-width:none;">
+                <small style="color:var(--text-muted, #666); display:block; margin-top:var(--space-1, 4px); max-width:none;">
                     <?php echo t('tickets.settings.messaging.base_url_help'); ?>
                 </small>
             </div>
-            <div id="channelsResult" style="margin-bottom:12px;"></div>
+            <div id="channelsResult" style="margin-bottom:var(--space-3, 12px);"></div>
             <table>
                 <thead>
                     <tr>
@@ -1674,7 +1674,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 </tbody>
             </table>
 
-            <div class="section-header" style="margin-top:32px;">
+            <div class="section-header" style="margin-top:var(--space-8, 32px);">
                 <h3 class="ts-sub"><?php echo htmlspecialchars(t('tickets.settings.messaging.templates_heading')); ?></h3>
                 <button class="add-btn" onclick="openMsgTemplateModal()"><?php echo htmlspecialchars(t('common.add')); ?></button>
             </div>
@@ -1709,7 +1709,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             <p>
                 <?php echo htmlspecialchars(t('tickets.settings.webchat.intro')); ?>
             </p>
-            <div id="widgetsResult" style="margin-bottom:12px;"></div>
+            <div id="widgetsResult" style="margin-bottom:var(--space-3, 12px);"></div>
             <table>
                 <thead>
                     <tr>
@@ -1745,7 +1745,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 <div class="tpl-baseurl-warn" id="tplBaseUrlWarning" style="display: none;">
                     <div>
                         <strong><?php echo htmlspecialchars(t('tickets.settings.base_url.warn_title')); ?></strong>
-                        <div id="tplBaseUrlWarningBody" style="margin-top: 4px;"></div>
+                        <div id="tplBaseUrlWarningBody" style="margin-top: var(--space-1, 4px);"></div>
                     </div>
                     <button type="button" class="btn btn-secondary" onclick="dismissBaseUrlWarning()"><?php echo htmlspecialchars(t('common.dismiss')); ?></button>
                 </div>
@@ -1766,7 +1766,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             <div class="tpl-scope-warn" id="tplScopeWarning" style="display: none;">
                 <div>
                     <strong><?php echo htmlspecialchars(t('tickets.settings.scope.warn_title')); ?></strong>
-                    <div id="tplScopeWarningBody" style="margin-top: 4px;"></div>
+                    <div id="tplScopeWarningBody" style="margin-top: var(--space-1, 4px);"></div>
                 </div>
                 <button type="button" class="btn btn-secondary" onclick="dismissScopeWarning()"><?php echo htmlspecialchars(t('common.dismiss')); ?></button>
             </div>
@@ -1814,7 +1814,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('tickets.settings.headings.indexing')); ?></h2>
             </div>
-            <p style="margin-bottom: 20px; color: var(--text-muted, #666);"><?php echo t('tickets.settings.intros.indexing'); ?></p>
+            <p style="margin-bottom: var(--space-5, 20px); color: var(--text-muted, #666);"><?php echo t('tickets.settings.intros.indexing'); ?></p>
             <form id="indexingForm" style="max-width: 820px;">
 
                 <div class="form-group">
@@ -1824,7 +1824,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                         <small style="display:block;margin-left:22px;color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.indexing.cron_help')); ?></small>
                     </label>
 
-                    <label style="display:block;margin-top:16px;font-weight:400;">
+                    <label style="display:block;margin-top:var(--space-4, 16px);font-weight:400;">
                         <input type="checkbox" id="extractOpportunistic">
                         <strong><?php echo htmlspecialchars(t('tickets.settings.indexing.opportunistic_label')); ?></strong>
                         <small style="display:block;margin-left:22px;color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.indexing.opportunistic_help')); ?></small>
@@ -1851,7 +1851,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('tickets.settings.headings.merge_behaviour')); ?></h2>
             </div>
-            <p style="margin-bottom: 20px; color: var(--text-muted, #666);"><?php echo t('tickets.settings.intros.merge_behaviour'); ?></p>
+            <p style="margin-bottom: var(--space-5, 20px); color: var(--text-muted, #666);"><?php echo t('tickets.settings.intros.merge_behaviour'); ?></p>
             <form id="mergeBehaviourForm" style="max-width: 820px;">
 
                 <div class="form-group">
@@ -1900,7 +1900,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     <small style="display:block;margin-left:26px;color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.merge.ai_help')); ?></small>
                 </div>
 
-                <div class="info-box" style="margin-top:22px;padding:12px 14px;border-radius:6px;background: var(--accent-soft, #eff6ff);border-left:4px solid var(--accent, #0078d4);">
+                <div class="info-box" style="margin-top:22px;padding:var(--space-3, 12px) 14px;border-radius:var(--radius-md, 6px);background: var(--accent-soft, #eff6ff);border-left:4px solid var(--accent, #0078d4);">
                     <small><?php echo t('tickets.settings.merge.note'); ?></small>
                 </div>
 
@@ -1948,7 +1948,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 <h3 class="ts-sub"><?php echo htmlspecialchars(t('tickets.settings.headings.rota_shifts')); ?></h3>
                 <button class="add-btn" onclick="openRotaShiftModal()"><?php echo htmlspecialchars(t('common.add')); ?></button>
             </div>
-            <p style="margin-bottom: 20px; color: var(--text-muted, #666);"><?php echo t('tickets.settings.intros.rota_shifts'); ?></p>
+            <p style="margin-bottom: var(--space-5, 20px); color: var(--text-muted, #666);"><?php echo t('tickets.settings.intros.rota_shifts'); ?></p>
             <table>
                 <thead>
                     <tr>
@@ -1964,9 +1964,9 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     <tr><td colspan="7" style="text-align: center;"><?php echo htmlspecialchars(t('tickets.settings.loading')); ?></td></tr>
                 </tbody>
             </table>
-            <div style="margin-top: 24px; padding-top: 20px; border-top: 1px solid #e0e0e0;">
+            <div style="margin-top: var(--space-6, 24px); padding-top: var(--space-5, 20px); border-top: 1px solid #e0e0e0;">
                 <h3 class="ts-sub"><?php echo htmlspecialchars(t('tickets.settings.headings.rota_settings')); ?></h3>
-                <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <label style="display: flex; align-items: center; gap: var(--space-2, 8px); cursor: pointer;">
                     <input type="checkbox" id="rotaIncludeWeekends" onchange="saveRotaWeekendSetting()">
                     <?php echo htmlspecialchars(t('tickets.settings.rota_weekends')); ?>
                 </label>
@@ -1986,7 +1986,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('tickets.settings.numbering.heading')); ?></h2>
             </div>
-            <p style="margin-bottom: 20px; color: var(--text-muted, #666);"><?php echo t('tickets.settings.numbering.intro'); ?></p>
+            <p style="margin-bottom: var(--space-5, 20px); color: var(--text-muted, #666);"><?php echo t('tickets.settings.numbering.intro'); ?></p>
 
             <form id="numberingForm" style="max-width: 700px;">
                 <div class="form-group">
@@ -2013,7 +2013,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
 
                     <?php /* The live preview. Somebody should never have to create
                              a ticket to find out what a format does. */ ?>
-                    <div class="info-box" style="margin:6px 0 18px 0;padding:12px 14px;border-radius:6px;background: var(--accent-soft, #eff6ff);border-left:4px solid var(--accent, #0078d4);">
+                    <div class="info-box" style="margin:6px 0 18px 0;padding:var(--space-3, 12px) 14px;border-radius:var(--radius-md, 6px);background: var(--accent-soft, #eff6ff);border-left:4px solid var(--accent, #0078d4);">
                         <small style="display:block;margin-bottom:6px;color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.numbering.preview_label')); ?></small>
                         <strong id="numPreviewOut" style="font-family: ui-monospace, Consolas, monospace;">&mdash;</strong>
                     </div>
@@ -2048,7 +2048,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 <?php /* ⚠️ The one thing an administrator MUST understand before
                          changing anything, so it sits above the Save button and
                          not in a help page. */ ?>
-                <div class="info-box" style="margin:18px 0;padding:12px 14px;border-radius:6px;background: var(--accent-soft, #eff6ff);border-left:4px solid var(--accent, #0078d4);">
+                <div class="info-box" style="margin:18px 0;padding:var(--space-3, 12px) 14px;border-radius:var(--radius-md, 6px);background: var(--accent-soft, #eff6ff);border-left:4px solid var(--accent, #0078d4);">
                     <small><?php echo t('tickets.settings.numbering.existing_note'); ?></small>
                 </div>
 
@@ -2058,13 +2058,13 @@ function renderOversizeFields(string $px, bool $withLimits): void
             <?php /* ── Renumbering ─────────────────────────────────────────
                      Deliberately below a rule and its own heading: it is a
                      MIGRATION tool, not part of choosing a format. */ ?>
-            <hr style="margin:32px 0;border:0;border-top:1px solid var(--border, #e0e0e0);">
+            <hr style="margin:var(--space-8, 32px) 0;border:0;border-top:1px solid var(--border, #e0e0e0);">
             <div class="section-header">
                 <h3 class="ts-sub"><?php echo htmlspecialchars(t('tickets.settings.numbering.renumber_heading')); ?></h3>
             </div>
-            <p style="margin-bottom: 16px; color: var(--text-muted, #666); max-width:700px;"><?php echo t('tickets.settings.numbering.renumber_intro'); ?></p>
+            <p style="margin-bottom: var(--space-4, 16px); color: var(--text-muted, #666); max-width:700px;"><?php echo t('tickets.settings.numbering.renumber_intro'); ?></p>
 
-            <div class="info-box" style="max-width:700px;margin-bottom:16px;padding:12px 14px;border-radius:6px;background: var(--warning-bg, #fff8e6);border-left:4px solid var(--warning-border, #d18b00);color: var(--warning-text, #6b4e00);">
+            <div class="info-box" style="max-width:700px;margin-bottom:var(--space-4, 16px);padding:var(--space-3, 12px) 14px;border-radius:var(--radius-md, 6px);background: var(--warning-bg, #fff8e6);border-left:4px solid var(--warning-border, #d18b00);color: var(--warning-text, #6b4e00);">
                 <small><?php echo t('tickets.settings.numbering.renumber_safety'); ?></small>
             </div>
 
@@ -2073,7 +2073,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 <button type="button" class="btn btn-primary" id="numRenumberGo" onclick="numRenumber('live')" disabled><?php echo htmlspecialchars(t('tickets.settings.numbering.renumber_go')); ?></button>
                 <small id="numRenumberHint" style="color: var(--text-dim, #888);"><?php echo htmlspecialchars(t('tickets.settings.numbering.renumber_preview_first')); ?></small>
             </div>
-            <div id="numRenumberOut" style="margin-top:16px;max-width:700px;"></div>
+            <div id="numRenumberOut" style="margin-top:var(--space-4, 16px);max-width:700px;"></div>
         </div>
         <?php endif; ?>
 
@@ -2082,7 +2082,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('tickets.settings.headings.general_settings')); ?></h2>
             </div>
-            <p style="margin-bottom: 20px; color: var(--text-muted, #666);"><?php echo t('tickets.settings.intros.general'); ?></p>
+            <p style="margin-bottom: var(--space-5, 20px); color: var(--text-muted, #666);"><?php echo t('tickets.settings.intros.general'); ?></p>
             <form id="generalSettingsForm" style="max-width: 600px;">
                 <?php /* The system name moved to System -> Branding: it heads every
                          module's page titles, not just Tickets'. A pointer for anyone
@@ -2185,7 +2185,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                      switch, because a service desk that lives in email and one
                      that barely touches it want opposite defaults. -->
                 <h3 style="margin-top: 34px;"><?php echo htmlspecialchars(t('tickets.settings.general.collapse_heading')); ?></h3>
-                <p style="color: var(--text-muted, #666); margin-bottom: 16px;"><?php echo htmlspecialchars(t('tickets.settings.general.collapse_desc')); ?></p>
+                <p style="color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px);"><?php echo htmlspecialchars(t('tickets.settings.general.collapse_desc')); ?></p>
 
                 <div class="form-group">
                     <label style="display: flex; align-items: center; gap: 10px;">
@@ -2306,7 +2306,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                      good surprise. The provider itself is configured once, on the
                      Reply cleanup tab. -->
                 <h3 style="margin-top: 34px;"><?php echo htmlspecialchars(t('tickets.settings.general.ai_heading')); ?></h3>
-                <p style="color: var(--text-muted, #666); margin-bottom: 16px;"><?php echo htmlspecialchars(t('tickets.settings.general.ai_desc')); ?></p>
+                <p style="color: var(--text-muted, #666); margin-bottom: var(--space-4, 16px);"><?php echo htmlspecialchars(t('tickets.settings.general.ai_desc')); ?></p>
 
                 <div class="form-group">
                     <label style="display: flex; align-items: center; gap: 10px;">
@@ -2370,7 +2370,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             <div class="section-header">
                 <h2><?php echo htmlspecialchars(t('tickets.settings.headings.privacy')); ?></h2>
             </div>
-            <p style="margin-bottom: 20px; color: var(--text-muted, #666);"><?php echo t('tickets.settings.intros.privacy'); ?></p>
+            <p style="margin-bottom: var(--space-5, 20px); color: var(--text-muted, #666);"><?php echo t('tickets.settings.intros.privacy'); ?></p>
             <form id="privacySettingsForm" style="max-width: 760px;">
                 <div class="form-group">
                     <label><?php echo htmlspecialchars(t('tickets.settings.privacy.third_party_label')); ?></label>
@@ -2396,7 +2396,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
 
                 <!-- --accent-soft, not --ss-accent-soft: this is an analyst page, and
                      the ss- tokens are the portal's green. -->
-                <div class="info-box" style="margin-top:18px;padding:12px 14px;border-radius:6px;background: var(--accent-soft, #eff6ff);border-left:4px solid var(--accent, #0078d4);">
+                <div class="info-box" style="margin-top:18px;padding:var(--space-3, 12px) 14px;border-radius:var(--radius-md, 6px);background: var(--accent-soft, #eff6ff);border-left:4px solid var(--accent, #0078d4);">
                     <small><?php echo t('tickets.settings.privacy.always_visible_note'); ?></small>
                 </div>
 
@@ -2426,10 +2426,10 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     <?php renderAiSettingsPanel('tickets_reply_cleanup'); ?>
 
                     <!-- Tone + custom instructions (reply-cleanup specific), saved separately. -->
-                    <form id="replyCleanupForm" style="margin-top: 24px; padding-top: 20px; border-top: 1px solid #e0e0e0;">
+                    <form id="replyCleanupForm" style="margin-top: var(--space-6, 24px); padding-top: var(--space-5, 20px); border-top: 1px solid #e0e0e0;">
                         <div class="form-group">
                             <label for="rcTone"><?php echo htmlspecialchars(t('tickets.settings.reply_cleanup.tone')); ?></label>
-                            <select id="rcTone" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: var(--font-size-lg, 14px);">
+                            <select id="rcTone" style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: var(--radius-sm, 4px); font-size: var(--font-size-lg, 14px);">
                                 <option value="Friendly"><?php echo htmlspecialchars(t('tickets.settings.reply_cleanup.tone_friendly')); ?></option>
                                 <option value="Formal"><?php echo htmlspecialchars(t('tickets.settings.reply_cleanup.tone_formal')); ?></option>
                                 <option value="Brief"><?php echo htmlspecialchars(t('tickets.settings.reply_cleanup.tone_brief')); ?></option>
@@ -2440,14 +2440,14 @@ function renderOversizeFields(string $px, bool $withLimits): void
                         <div class="form-group">
                             <label for="rcCustomInstructions"><?php echo t('tickets.settings.reply_cleanup.custom_label'); ?></label>
                             <textarea id="rcCustomInstructions" rows="6" maxlength="4000"
-                                      style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: var(--font-size-lg, 14px); font-family: inherit; resize: vertical;"
+                                      style="width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: var(--radius-sm, 4px); font-size: var(--font-size-lg, 14px); font-family: inherit; resize: vertical;"
                                       placeholder="<?php echo htmlspecialchars(t('tickets.settings.reply_cleanup.custom_placeholder')); ?>"></textarea>
                             <small style="color: var(--text-muted, #666);">
                                 <?php echo htmlspecialchars(t('tickets.settings.reply_cleanup.custom_help')); ?>
                             </small>
                         </div>
 
-                        <div style="display: flex; gap: 10px; justify-content: flex-start; margin-top: 24px;">
+                        <div style="display: flex; gap: 10px; justify-content: flex-start; margin-top: var(--space-6, 24px);">
                             <button type="submit" class="btn btn-primary"><?php echo htmlspecialchars(t('common.save')); ?></button>
                         </div>
                     </form>
@@ -2456,8 +2456,8 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 <aside class="reply-cleanup-prompt-panel">
                     <details open>
                         <summary><?php echo htmlspecialchars(t('tickets.settings.reply_cleanup.prompt_summary')); ?></summary>
-                        <div style="padding: 0 16px 16px 16px; color: var(--text-muted, #555);">
-                            <p style="margin: 0 0 12px 0; font-size: var(--font-size-md, 13px);">
+                        <div style="padding: 0 var(--space-4, 16px) var(--space-4, 16px) var(--space-4, 16px); color: var(--text-muted, #555);">
+                            <p style="margin: 0 0 var(--space-3, 12px) 0; font-size: var(--font-size-md, 13px);">
                                 <?php echo htmlspecialchars(t('tickets.settings.reply_cleanup.prompt_panel_intro')); ?>
                             </p>
                             <!-- GH #396: editable, and every save kept (api/tickets/reply_cleanup_prompt.php) -->
@@ -2494,7 +2494,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 <?php echo t('tickets.settings.csat_tab.intro2'); ?>
             </p>
 
-            <form id="csatSettingsForm" style="max-width: 700px; margin-top: 24px;">
+            <form id="csatSettingsForm" style="max-width: 700px; margin-top: var(--space-6, 24px);">
                 <div class="form-group">
                     <label><?php echo htmlspecialchars(t('tickets.settings.csat.mode_label')); ?></label>
                     <div style="display: flex; flex-direction: column; gap: 10px; margin-top: 6px;">
@@ -2516,7 +2516,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 <div class="form-group">
                     <label for="csatDelay"><?php echo htmlspecialchars(t('tickets.settings.csat.delay_label')); ?></label>
                     <input type="number" id="csatDelay" min="0" max="10080" step="1" style="max-width: 160px;">
-                    <small style="display: block; color: var(--text-muted, #666); margin-top: 4px;"><?php echo t('tickets.settings.csat_tab.delay_help'); ?></small>
+                    <small style="display: block; color: var(--text-muted, #666); margin-top: var(--space-1, 4px);"><?php echo t('tickets.settings.csat_tab.delay_help'); ?></small>
                 </div>
 
                 <!-- GH #301: one optional reminder for a survey nobody has answered -->
@@ -2525,18 +2525,18 @@ function renderOversizeFields(string $px, bool $withLimits): void
                         <input type="checkbox" id="csatReminder" onchange="document.getElementById('csatReminderHoursWrap').hidden = !this.checked">
                         <span><?php echo htmlspecialchars(t('tickets.settings.csat_tab.reminder')); ?></span>
                     </label>
-                    <div id="csatReminderHoursWrap" hidden style="margin: 8px 0 0 26px;">
+                    <div id="csatReminderHoursWrap" hidden style="margin: var(--space-2, 8px) 0 0 26px;">
                         <label for="csatReminderHours"><?php echo htmlspecialchars(t('tickets.settings.csat_tab.reminder_hours')); ?></label>
                         <input type="number" id="csatReminderHours" min="1" max="336" step="1" style="max-width: 160px;">
                     </div>
-                    <small style="display: block; color: var(--text-muted, #666); margin-top: 4px; margin-left: 26px;"><?php echo t('tickets.settings.csat_tab.reminder_help_fresh'); ?></small>
+                    <small style="display: block; color: var(--text-muted, #666); margin-top: var(--space-1, 4px); margin-left: 26px;"><?php echo t('tickets.settings.csat_tab.reminder_help_fresh'); ?></small>
                 </div>
 
                 <!-- Survey links stop working after a while (includes/csat.php csatLinkDays()) -->
                 <div class="form-group">
                     <label for="csatLinkDays"><?php echo htmlspecialchars(t('tickets.settings.csat_tab.link_days')); ?></label>
                     <input type="number" id="csatLinkDays" min="0" max="3650" step="1" style="max-width: 160px;">
-                    <small style="display: block; color: var(--text-muted, #666); margin-top: 4px;"><?php echo htmlspecialchars(t('tickets.settings.csat_tab.link_days_help')); ?></small>
+                    <small style="display: block; color: var(--text-muted, #666); margin-top: var(--space-1, 4px);"><?php echo htmlspecialchars(t('tickets.settings.csat_tab.link_days_help')); ?></small>
                 </div>
 
                 <div class="form-group">
@@ -2544,7 +2544,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                         <input type="checkbox" id="csatOnePerTicket">
                         <span><?php echo htmlspecialchars(t('tickets.settings.csat_tab.one_per_ticket')); ?></span>
                     </label>
-                    <small style="display: block; color: var(--text-muted, #666); margin-top: 4px; margin-left: 26px;"><?php echo t('tickets.settings.csat_tab.one_per_ticket_help'); ?></small>
+                    <small style="display: block; color: var(--text-muted, #666); margin-top: var(--space-1, 4px); margin-left: 26px;"><?php echo t('tickets.settings.csat_tab.one_per_ticket_help'); ?></small>
                 </div>
 
                 <div class="form-group">
@@ -2552,24 +2552,24 @@ function renderOversizeFields(string $px, bool $withLimits): void
                         <input type="checkbox" id="csatInChannel">
                         <span><?php echo htmlspecialchars(t('tickets.settings.csat_tab.in_channel')); ?></span>
                     </label>
-                    <small style="display: block; color: var(--text-muted, #666); margin-top: 4px; margin-left: 26px;"><?php echo t('tickets.settings.csat_tab.in_channel_help'); ?></small>
+                    <small style="display: block; color: var(--text-muted, #666); margin-top: var(--space-1, 4px); margin-left: 26px;"><?php echo t('tickets.settings.csat_tab.in_channel_help'); ?></small>
                 </div>
 
                 <div class="form-group">
                     <label><?php echo htmlspecialchars(t('tickets.settings.csat.scale_label')); ?></label>
-                    <div style="display: flex; gap: 20px; margin-top: 6px;">
-                        <label style="display: flex; gap: 8px; align-items: center; cursor: pointer;">
+                    <div style="display: flex; gap: var(--space-5, 20px); margin-top: 6px;">
+                        <label style="display: flex; gap: var(--space-2, 8px); align-items: center; cursor: pointer;">
                             <input type="radio" name="csatScale" value="stars">
                             <span style="font-size: var(--font-size-2xl, 18px);">&starf;&starf;&starf;&starf;&starf;</span>
                             <span style="color: var(--text-muted, #666); font-size: var(--font-size-md, 13px);"><?php echo htmlspecialchars(t('tickets.settings.csat_tab.scale_stars')); ?></span>
                         </label>
-                        <label style="display: flex; gap: 8px; align-items: center; cursor: pointer;">
+                        <label style="display: flex; gap: var(--space-2, 8px); align-items: center; cursor: pointer;">
                             <input type="radio" name="csatScale" value="emojis">
                             <span style="font-size: var(--font-size-2xl, 18px);">😡 🙁 😐 🙂 😀</span>
                             <span style="color: var(--text-muted, #666); font-size: var(--font-size-md, 13px);"><?php echo htmlspecialchars(t('tickets.settings.csat_tab.scale_emojis')); ?></span>
                         </label>
                     </div>
-                    <small style="display: block; color: var(--text-muted, #666); margin-top: 4px;"><?php echo t('tickets.settings.csat_tab.scale_help'); ?></small>
+                    <small style="display: block; color: var(--text-muted, #666); margin-top: var(--space-1, 4px);"><?php echo t('tickets.settings.csat_tab.scale_help'); ?></small>
                 </div>
 
                 <div style="display: flex; gap: 10px; justify-content: flex-start; margin-top: 30px;">
@@ -2701,7 +2701,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 <small style="color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.row_display.set_default_help')); ?></small>
                 <?php endif; ?>
             </div>
-            <p id="rdFollowing" style="color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); margin-top: 12px;">
+            <p id="rdFollowing" style="color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); margin-top: var(--space-3, 12px);">
                 <?php echo htmlspecialchars($rdPersonal
                     ? t('tickets.settings.row_display.using_personal')
                     : t('tickets.settings.row_display.using_default')); ?>
@@ -2736,14 +2736,14 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 <div class="form-group" id="itemColourGroup" style="display: none;">
                     <label for="itemColour"><?php echo htmlspecialchars(t('tickets.settings.columns.colour')); ?></label>
                     <input type="color" id="itemColour" value="#2563eb" style="width: 60px; height: 32px; padding: 2px;">
-                    <small style="color: var(--text-muted, #666); margin-left: 8px;"><?php echo htmlspecialchars(t('tickets.settings.modals.lookup.colour_help')); ?></small>
+                    <small style="color: var(--text-muted, #666); margin-left: var(--space-2, 8px);"><?php echo htmlspecialchars(t('tickets.settings.modals.lookup.colour_help')); ?></small>
                 </div>
 
                 <div class="form-group" id="itemClosedGroup" style="display: none;">
                     <label>
                         <input type="checkbox" id="itemClosed"> <?php echo htmlspecialchars(t('tickets.settings.modals.lookup.closed_label')); ?>
                     </label>
-                    <small style="display: block; color: var(--text-muted, #666); margin-top: 4px;"><?php echo htmlspecialchars(t('tickets.settings.modals.lookup.closed_help')); ?></small>
+                    <small style="display: block; color: var(--text-muted, #666); margin-top: var(--space-1, 4px);"><?php echo htmlspecialchars(t('tickets.settings.modals.lookup.closed_help')); ?></small>
                 </div>
 
                 <!-- Discussion #62: departments only -->
@@ -2751,21 +2751,21 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     <label>
                         <input type="checkbox" id="itemConfidential"> <?php echo htmlspecialchars(t('tickets.settings.dept_confidential.label')); ?>
                     </label>
-                    <small style="display: block; color: var(--text-muted, #666); margin-top: 4px;"><?php echo htmlspecialchars(t('tickets.settings.dept_confidential.help')); ?></small>
+                    <small style="display: block; color: var(--text-muted, #666); margin-top: var(--space-1, 4px);"><?php echo htmlspecialchars(t('tickets.settings.dept_confidential.help')); ?></small>
                 </div>
 
                 <div class="form-group" id="itemPausesSlaGroup" style="display: none;">
                     <label>
                         <input type="checkbox" id="itemPausesSla"> <?php echo htmlspecialchars(t('tickets.settings.pauses_sla.label')); ?>
                     </label>
-                    <small style="display: block; color: var(--text-muted, #666); margin-top: 4px;"><?php echo t('tickets.settings.pauses_sla.help'); ?></small>
+                    <small style="display: block; color: var(--text-muted, #666); margin-top: var(--space-1, 4px);"><?php echo t('tickets.settings.pauses_sla.help'); ?></small>
                 </div>
 
                 <div class="form-group" id="itemDefaultGroup" style="display: none;">
                     <label>
                         <input type="checkbox" id="itemDefault"> <?php echo htmlspecialchars(t('tickets.settings.modals.lookup.default_label')); ?>
                     </label>
-                    <small style="display: block; color: var(--text-muted, #666); margin-top: 4px;"><?php echo htmlspecialchars(t('tickets.settings.modals.lookup.default_help')); ?></small>
+                    <small style="display: block; color: var(--text-muted, #666); margin-top: var(--space-1, 4px);"><?php echo htmlspecialchars(t('tickets.settings.modals.lookup.default_help')); ?></small>
                 </div>
 
                 <div class="form-group">
@@ -2821,7 +2821,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 <div class="form-group tf-kind tf-kind-text">
                     <label><input type="checkbox" id="tfMultiline"> <?php echo htmlspecialchars(t('tickets.settings.custom_fields.f_multiline')); ?></label>
                 </div>
-                <div class="form-group tf-kind tf-kind-number" style="display: flex; gap: 16px;">
+                <div class="form-group tf-kind tf-kind-number" style="display: flex; gap: var(--space-4, 16px);">
                     <div style="flex: 1;">
                         <label for="tfDecimals"><?php echo htmlspecialchars(t('tickets.settings.custom_fields.f_decimals')); ?></label>
                         <input type="number" id="tfDecimals" min="0" max="4" value="0">
@@ -2858,13 +2858,13 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 <div class="form-group">
                     <label><?php echo htmlspecialchars(t('tickets.settings.custom_fields.f_required')); ?></label>
                     <label><input type="checkbox" id="tfReqCreate"> <?php echo htmlspecialchars(t('tickets.settings.custom_fields.f_req_create')); ?></label>
-                    <small style="color: var(--text-muted, #666); display: block; margin: 0 0 8px 24px;"><?php echo htmlspecialchars(t('tickets.settings.custom_fields.f_req_create_hint')); ?></small>
+                    <small style="color: var(--text-muted, #666); display: block; margin: 0 0 var(--space-2, 8px) var(--space-6, 24px);"><?php echo htmlspecialchars(t('tickets.settings.custom_fields.f_req_create_hint')); ?></small>
                     <label><input type="checkbox" id="tfReqClose"> <?php echo htmlspecialchars(t('tickets.settings.custom_fields.f_req_close')); ?></label>
-                    <small style="color: var(--text-muted, #666); display: block; margin: 0 0 0 24px;"><?php echo htmlspecialchars(t('tickets.settings.custom_fields.f_req_close_hint')); ?></small>
+                    <small style="color: var(--text-muted, #666); display: block; margin: 0 0 0 var(--space-6, 24px);"><?php echo htmlspecialchars(t('tickets.settings.custom_fields.f_req_close_hint')); ?></small>
                 </div>
                 <div class="form-group">
                     <label><input type="checkbox" id="tfAsk"> <?php echo htmlspecialchars(t('tickets.settings.custom_fields.f_ask')); ?></label>
-                    <small style="color: var(--text-muted, #666); display: block; margin-left: 24px;"><?php echo htmlspecialchars(t('tickets.settings.custom_fields.f_ask_hint')); ?></small>
+                    <small style="color: var(--text-muted, #666); display: block; margin-left: var(--space-6, 24px);"><?php echo htmlspecialchars(t('tickets.settings.custom_fields.f_ask_hint')); ?></small>
                 </div>
                 </div>
                 <div class="modal-footer">
@@ -3006,34 +3006,34 @@ function renderOversizeFields(string $px, bool $withLimits): void
                             <option value="delegated"><?php echo htmlspecialchars(t('tickets.settings.modals.mailbox.auth_mode_delegated')); ?></option>
                             <option value="app_only"><?php echo htmlspecialchars(t('tickets.settings.modals.mailbox.auth_mode_app_only')); ?></option>
                         </select>
-                        <small style="color: var(--text-muted, #666); display: block; margin-top: 4px;" id="mailboxAuthModeHelp"></small>
+                        <small style="color: var(--text-muted, #666); display: block; margin-top: var(--space-1, 4px);" id="mailboxAuthModeHelp"></small>
                     </div>
 
                     <!-- Multi-tenancy: only shown when more than one company exists (populated by JS). -->
                     <div class="form-group" id="mailboxCompanyGroup" style="display: none; grid-column: span 2;">
                         <label for="mailboxCompany"><?php echo htmlspecialchars(t('tickets.settings.modals.mailbox.company_label')); ?></label>
                         <select id="mailboxCompany"></select>
-                        <small style="color: var(--text-muted, #666); display: block; margin-top: 4px;"><?php echo htmlspecialchars(t('tickets.settings.modals.mailbox.company_help')); ?></small>
+                        <small style="color: var(--text-muted, #666); display: block; margin-top: var(--space-1, 4px);"><?php echo htmlspecialchars(t('tickets.settings.modals.mailbox.company_help')); ?></small>
                     </div>
 
                     <!-- #79: where tickets opened by THIS mailbox say they came from. -->
                     <div class="form-group" id="mailboxOriginGroup" style="grid-column: span 2;">
                         <label for="mailboxOrigin"><?php echo htmlspecialchars(t('tickets.settings.modals.mailbox.origin_label')); ?></label>
                         <select id="mailboxOrigin"></select>
-                        <small style="color: var(--text-muted, #666); display: block; margin-top: 4px;"><?php echo htmlspecialchars(t('tickets.settings.modals.mailbox.origin_help')); ?></small>
+                        <small style="color: var(--text-muted, #666); display: block; margin-top: var(--space-1, 4px);"><?php echo htmlspecialchars(t('tickets.settings.modals.mailbox.origin_help')); ?></small>
                     </div>
 
                     <!-- GH #315: the department new tickets from this mailbox start in. -->
                     <div class="form-group" style="grid-column: span 2;">
                         <label for="mailboxDepartment"><?php echo htmlspecialchars(t('tickets.settings.modals.mailbox.department_label')); ?></label>
                         <select id="mailboxDepartment"></select>
-                        <small style="color: var(--text-muted, #666); display: block; margin-top: 4px;"><?php echo htmlspecialchars(t('tickets.settings.modals.mailbox.department_help')); ?></small>
+                        <small style="color: var(--text-muted, #666); display: block; margin-top: var(--space-1, 4px);"><?php echo htmlspecialchars(t('tickets.settings.modals.mailbox.department_help')); ?></small>
                     </div>
 
                     <!-- Discussion #62: an HR mailbox whose tickets are confidential on arrival. -->
                     <div class="form-group" style="grid-column: span 2;">
                         <label><input type="checkbox" id="mailboxConfidential"> <?php echo htmlspecialchars(t('tickets.settings.mailbox_confidential.label')); ?></label>
-                        <small style="color: var(--text-muted, #666); display: block; margin-top: 4px;"><?php echo htmlspecialchars(t('tickets.settings.mailbox_confidential.help')); ?></small>
+                        <small style="color: var(--text-muted, #666); display: block; margin-top: var(--space-1, 4px);"><?php echo htmlspecialchars(t('tickets.settings.mailbox_confidential.help')); ?></small>
                     </div>
 
                     <div class="form-group provider-microsoft">
@@ -3170,9 +3170,9 @@ function renderOversizeFields(string $px, bool $withLimits): void
 
                     <div class="form-group sent-copy" id="sentFolderGroup" style="display: none; grid-column: span 2;">
                         <label for="mailboxSentFolder"><?php echo htmlspecialchars(t('tickets.settings.modals.mailbox.sent_folder')); ?></label>
-                        <div style="display: flex; gap: 8px; align-items: start;">
+                        <div style="display: flex; gap: var(--space-2, 8px); align-items: start;">
                             <input type="text" id="mailboxSentFolder" placeholder="<?php echo htmlspecialchars(t('tickets.settings.modals.mailbox.sent_folder_placeholder')); ?>" style="flex: 1;">
-                            <button type="button" class="btn btn-secondary" id="verifySentFolderBtn" onclick="verifySentFolder()" style="padding: 8px 12px; white-space: nowrap;"><?php echo htmlspecialchars(t('tickets.settings.buttons.verify')); ?></button>
+                            <button type="button" class="btn btn-secondary" id="verifySentFolderBtn" onclick="verifySentFolder()" style="padding: var(--space-2, 8px) var(--space-3, 12px); white-space: nowrap;"><?php echo htmlspecialchars(t('tickets.settings.buttons.verify')); ?></button>
                         </div>
                         <small style="color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.modals.mailbox.sent_folder_help')); ?></small>
                         <small id="verifySentFolderResult" style="display: none; margin-top: 5px;"></small>
@@ -3184,8 +3184,8 @@ function renderOversizeFields(string $px, bool $withLimits): void
                          is tested with these unsaved values; the others as saved. -->
                     <div class="form-group" style="grid-column: span 2;">
                         <label><?php echo htmlspecialchars(t('tickets.settings.mailbox_test.label')); ?></label>
-                        <div style="display: flex; gap: 8px; align-items: center;">
-                            <button type="button" class="btn btn-secondary" id="testMailboxSendBtn" onclick="testMailboxSend()" style="padding: 8px 12px; white-space: nowrap;"><?php echo htmlspecialchars(t('tickets.settings.buttons.test')); ?></button>
+                        <div style="display: flex; gap: var(--space-2, 8px); align-items: center;">
+                            <button type="button" class="btn btn-secondary" id="testMailboxSendBtn" onclick="testMailboxSend()" style="padding: var(--space-2, 8px) var(--space-3, 12px); white-space: nowrap;"><?php echo htmlspecialchars(t('tickets.settings.buttons.test')); ?></button>
                             <small style="color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.mailbox_test.help')); ?></small>
                         </div>
                         <small id="testMailboxSendResult" style="display: none; margin-top: 5px;"></small>
@@ -3196,9 +3196,9 @@ function renderOversizeFields(string $px, bool $withLimits): void
                         <!-- The folder mail is READ from had no Verify, while the folder
                              mail is MOVED to did — so the screen could confirm a folder
                              directly below the field that could not use it (GH #77). -->
-                        <div style="display: flex; gap: 8px; align-items: start;">
+                        <div style="display: flex; gap: var(--space-2, 8px); align-items: start;">
                             <input type="text" id="mailboxFolder" value="INBOX" style="flex: 1;">
-                            <button type="button" class="btn btn-secondary" id="verifyIntakeFolderBtn" onclick="verifyIntakeFolder()" style="padding: 8px 12px; white-space: nowrap;"><?php echo htmlspecialchars(t('tickets.settings.buttons.verify')); ?></button>
+                            <button type="button" class="btn btn-secondary" id="verifyIntakeFolderBtn" onclick="verifyIntakeFolder()" style="padding: var(--space-2, 8px) var(--space-3, 12px); white-space: nowrap;"><?php echo htmlspecialchars(t('tickets.settings.buttons.verify')); ?></button>
                         </div>
                         <small id="verifyIntakeFolderResult" style="display: none; margin-top: 5px;"></small>
                     </div>
@@ -3230,9 +3230,9 @@ function renderOversizeFields(string $px, bool $withLimits): void
 
                     <div class="form-group" id="importedFolderGroup" style="display: none; grid-column: span 2;">
                         <label for="mailboxImportedFolder"><?php echo htmlspecialchars(t('tickets.settings.modals.mailbox.move_to_folder_label')); ?></label>
-                        <div style="display: flex; gap: 8px; align-items: start;">
+                        <div style="display: flex; gap: var(--space-2, 8px); align-items: start;">
                             <input type="text" id="mailboxImportedFolder" placeholder="<?php echo htmlspecialchars(t('tickets.settings.modals.mailbox.move_to_folder_placeholder')); ?>" style="flex: 1;">
-                            <button type="button" class="btn btn-secondary" id="verifyFolderBtn" onclick="verifyFolder()" style="padding: 8px 12px; white-space: nowrap;"><?php echo htmlspecialchars(t('tickets.settings.buttons.verify')); ?></button>
+                            <button type="button" class="btn btn-secondary" id="verifyFolderBtn" onclick="verifyFolder()" style="padding: var(--space-2, 8px) var(--space-3, 12px); white-space: nowrap;"><?php echo htmlspecialchars(t('tickets.settings.buttons.verify')); ?></button>
                         </div>
                         <small id="verifyFolderResult" style="display: none; margin-top: 5px;"></small>
                     </div>
@@ -3249,7 +3249,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 </div>
 
                 <div style="grid-column: span 2; margin-top: 10px; border-top: 1px solid #e0e0e0; padding-top: 15px;">
-                    <label for="mailboxOversizeUse" style="font-weight: 600; margin-bottom: 8px; display: block;"><?php echo htmlspecialchars(t('tickets.settings.oversize.mailbox_heading')); ?></label>
+                    <label for="mailboxOversizeUse" style="font-weight: 600; margin-bottom: var(--space-2, 8px); display: block;"><?php echo htmlspecialchars(t('tickets.settings.oversize.mailbox_heading')); ?></label>
                     <div class="form-group" style="margin-bottom:0;"><select id="mailboxOversizeUse" onchange="document.getElementById('mailboxOversizeOwn').style.display = this.value === 'own' ? '' : 'none'">
                         <option value="defaults"><?php echo htmlspecialchars(t('tickets.settings.oversize.use_defaults')); ?></option>
                         <option value="own"><?php echo htmlspecialchars(t('tickets.settings.oversize.use_own')); ?></option>
@@ -3260,16 +3260,16 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 </div>
 
                 <div style="grid-column: span 2; margin-top: 10px; border-top: 1px solid #e0e0e0; padding-top: 15px;">
-                    <label style="font-weight: 600; margin-bottom: 8px; display: block;"><?php echo htmlspecialchars(t('tickets.settings.modals.mailbox.whitelist_label')); ?></label>
+                    <label style="font-weight: 600; margin-bottom: var(--space-2, 8px); display: block;"><?php echo htmlspecialchars(t('tickets.settings.modals.mailbox.whitelist_label')); ?></label>
                     <small style="color: var(--text-muted, #666); display: block; margin-bottom: 10px;"><?php echo htmlspecialchars(t('tickets.settings.modals.mailbox.whitelist_help')); ?></small>
 
-                    <div style="display: flex; gap: 8px; margin-bottom: 10px;">
-                        <select id="whitelistType" style="padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: var(--font-size-md, 13px);">
+                    <div style="display: flex; gap: var(--space-2, 8px); margin-bottom: 10px;">
+                        <select id="whitelistType" style="padding: var(--space-2, 8px); border: 1px solid #ddd; border-radius: var(--radius-sm, 4px); font-size: var(--font-size-md, 13px);">
                             <option value="domain"><?php echo htmlspecialchars(t('tickets.settings.modals.mailbox.whitelist_domain')); ?></option>
                             <option value="email"><?php echo htmlspecialchars(t('tickets.settings.modals.mailbox.whitelist_email')); ?></option>
                         </select>
-                        <input type="text" id="whitelistValue" placeholder="<?php echo htmlspecialchars(t('tickets.settings.modals.mailbox.whitelist_value_placeholder')); ?>" style="flex: 1; padding: 8px; border: 1px solid #ddd; border-radius: 4px; font-size: var(--font-size-md, 13px);" onkeydown="if(event.key==='Enter'){event.preventDefault();addWhitelistEntry();}">
-                        <button type="button" class="btn btn-primary" onclick="addWhitelistEntry()" style="padding: 8px 12px;"><?php echo htmlspecialchars(t('common.add')); ?></button>
+                        <input type="text" id="whitelistValue" placeholder="<?php echo htmlspecialchars(t('tickets.settings.modals.mailbox.whitelist_value_placeholder')); ?>" style="flex: 1; padding: var(--space-2, 8px); border: 1px solid #ddd; border-radius: var(--radius-sm, 4px); font-size: var(--font-size-md, 13px);" onkeydown="if(event.key==='Enter'){event.preventDefault();addWhitelistEntry();}">
+                        <button type="button" class="btn btn-primary" onclick="addWhitelistEntry()" style="padding: var(--space-2, 8px) var(--space-3, 12px);"><?php echo htmlspecialchars(t('common.add')); ?></button>
                     </div>
 
                     <div id="whitelistEntries" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
@@ -3290,10 +3290,10 @@ function renderOversizeFields(string $px, bool $withLimits): void
             <div class="modal-header" id="mailboxDeleteTitle"></div>
             <div class="modal-body">
                 <div id="mailboxDeleteBody"></div>
-                <div class="form-group" id="mailboxDeleteMoveGroup" style="display: none; margin-top: 12px;">
+                <div class="form-group" id="mailboxDeleteMoveGroup" style="display: none; margin-top: var(--space-3, 12px);">
                     <label for="mailboxDeleteMoveTo"><?php echo htmlspecialchars(t('tickets.settings.modals.mailbox_delete.move_label')); ?></label>
                     <select id="mailboxDeleteMoveTo" onchange="renderMailboxDeleteWarnings()"></select>
-                    <small style="color: var(--text-muted, #666); display: block; margin-top: 4px;"><?php echo htmlspecialchars(t('tickets.settings.modals.mailbox_delete.move_help')); ?></small>
+                    <small style="color: var(--text-muted, #666); display: block; margin-top: var(--space-1, 4px);"><?php echo htmlspecialchars(t('tickets.settings.modals.mailbox_delete.move_help')); ?></small>
                 </div>
                 <div id="mailboxDeleteWarnings"></div>
             </div>
@@ -3340,7 +3340,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     <div class="form-group" id="channelCompanyGroup" style="display:none; grid-column: span 2;">
                         <label for="channelCompany"><?php echo htmlspecialchars(t('tickets.settings.modals.channel.company')); ?></label>
                         <select id="channelCompany"></select>
-                        <small style="color:var(--text-muted, #666); display:block; margin-top:4px;"><?php echo htmlspecialchars(t('tickets.settings.modals.channel.company_help')); ?></small>
+                        <small style="color:var(--text-muted, #666); display:block; margin-top:var(--space-1, 4px);"><?php echo htmlspecialchars(t('tickets.settings.modals.channel.company_help')); ?></small>
                     </div>
 
                     <!-- Twilio credentials -->
@@ -3385,9 +3385,9 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     </div>
                     <div class="form-group provider-telegram" style="grid-column: span 2;">
                         <label for="channelTelegramSecret"><?php echo htmlspecialchars(t('tickets.settings.modals.channel.telegram_secret')); ?></label>
-                        <div style="display:flex; gap:8px;">
+                        <div style="display:flex; gap:var(--space-2, 8px);">
                             <input type="text" id="channelTelegramSecret" style="flex:1;" placeholder="<?php echo htmlspecialchars(t('tickets.settings.modals.channel.telegram_secret_placeholder')); ?>" oninput="updateTelegramSetupCommand(true)">
-                            <button type="button" class="btn btn-secondary" onclick="generateTelegramSecret()" style="white-space:nowrap; padding:8px 12px;"><?php echo htmlspecialchars(t('tickets.settings.modals.channel.generate')); ?></button>
+                            <button type="button" class="btn btn-secondary" onclick="generateTelegramSecret()" style="white-space:nowrap; padding:var(--space-2, 8px) var(--space-3, 12px);"><?php echo htmlspecialchars(t('tickets.settings.modals.channel.generate')); ?></button>
                         </div>
                         <small style="color:var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.modals.channel.telegram_secret_help')); ?></small>
                     </div>
@@ -3426,9 +3426,9 @@ function renderOversizeFields(string $px, bool $withLimits): void
                         <input type="password" id="channelMmWebhookToken" placeholder="••••••••">
                         <small style="color:var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.modals.channel.mm_webhook_help')); ?></small>
                     </div>
-                    <div class="form-group provider-mattermost" style="grid-column: span 2; background:var(--bg-secondary, #f5f7fa); border:1px solid var(--border-color, #e0e0e0); border-radius:8px; padding:12px 14px;">
+                    <div class="form-group provider-mattermost" style="grid-column: span 2; background:var(--bg-secondary, #f5f7fa); border:1px solid var(--border-color, #e0e0e0); border-radius:var(--radius-lg, 8px); padding:var(--space-3, 12px) 14px;">
                         <label style="font-weight:600; display:block; margin-bottom:6px;"><?php echo htmlspecialchars(t('tickets.settings.modals.channel.mm_setup_title')); ?></label>
-                        <ol style="margin:0 0 4px 18px; padding:0; font-size:var(--font-size-md, 13px); color:var(--text-muted, #555); line-height:1.6;">
+                        <ol style="margin:0 0 var(--space-1, 4px) 18px; padding:0; font-size:var(--font-size-md, 13px); color:var(--text-muted, #555); line-height:1.6;">
                             <li><?php echo htmlspecialchars(t('tickets.settings.modals.channel.mm_step1')); ?></li>
                             <li><?php echo htmlspecialchars(t('tickets.settings.modals.channel.mm_step2')); ?></li>
                             <li><?php echo htmlspecialchars(t('tickets.settings.modals.channel.mm_step3')); ?></li>
@@ -3437,9 +3437,9 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     </div>
 
                     <!-- Teams setup steps: the Azure side has to exist before the App ID and secret above do. -->
-                    <div class="form-group provider-teams" style="grid-column: span 2; background:var(--bg-secondary, #f5f7fa); border:1px solid var(--border-color, #e0e0e0); border-radius:8px; padding:12px 14px;">
+                    <div class="form-group provider-teams" style="grid-column: span 2; background:var(--bg-secondary, #f5f7fa); border:1px solid var(--border-color, #e0e0e0); border-radius:var(--radius-lg, 8px); padding:var(--space-3, 12px) 14px;">
                         <label style="font-weight:600; display:block; margin-bottom:6px;"><?php echo htmlspecialchars(t('tickets.settings.modals.channel.teams_setup_title')); ?></label>
-                        <ol style="margin:0 0 4px 18px; padding:0; font-size:var(--font-size-md, 13px); color:var(--text-muted, #555); line-height:1.6;">
+                        <ol style="margin:0 0 var(--space-1, 4px) 18px; padding:0; font-size:var(--font-size-md, 13px); color:var(--text-muted, #555); line-height:1.6;">
                             <li><?php echo htmlspecialchars(t('tickets.settings.modals.channel.teams_step1')); ?></li>
                             <li><?php echo htmlspecialchars(t('tickets.settings.modals.channel.teams_step2')); ?></li>
                             <li><?php echo htmlspecialchars(t('tickets.settings.modals.channel.teams_step3')); ?></li>
@@ -3449,13 +3449,13 @@ function renderOversizeFields(string $px, bool $withLimits): void
                         <small style="color:var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.modals.channel.teams_help_more')); ?> <a href="https://github.com/edmozley/freeitsm/wiki/Microsoft-Teams" target="_blank" rel="noopener">github.com/edmozley/freeitsm/wiki/Microsoft-Teams</a></small>
                         <div style="margin-top:10px;">
                             <button type="button" id="teamsPackageBtn" class="btn btn-secondary" style="display:none;" onclick="downloadTeamsPackage()"><?php echo htmlspecialchars(t('tickets.settings.modals.channel.teams_download')); ?></button>
-                            <small id="teamsPackageHelp" style="display:none; color:var(--text-muted, #666); margin-left:8px;"><?php echo htmlspecialchars(t('tickets.settings.modals.channel.teams_download_help')); ?></small>
+                            <small id="teamsPackageHelp" style="display:none; color:var(--text-muted, #666); margin-left:var(--space-2, 8px);"><?php echo htmlspecialchars(t('tickets.settings.modals.channel.teams_download_help')); ?></small>
                         </div>
                     </div>
 
                     <!-- How to connect: only meaningful once the secret is set and (for the
                          exact webhook URL) the channel has been saved at least once. -->
-                    <div class="form-group provider-telegram" style="grid-column: span 2; background:var(--app-bg, #f5f7fa); border:1px solid var(--border, #e0e0e0); border-radius:8px; padding:12px 14px;">
+                    <div class="form-group provider-telegram" style="grid-column: span 2; background:var(--app-bg, #f5f7fa); border:1px solid var(--border, #e0e0e0); border-radius:var(--radius-lg, 8px); padding:var(--space-3, 12px) 14px;">
                         <label style="font-weight:600; display:block; margin-bottom:6px;"><?php echo htmlspecialchars(t('tickets.settings.modals.channel.setup_title')); ?></label>
                         <ol style="margin:0 0 10px 18px; padding:0; font-size:var(--font-size-md, 13px); color:var(--text-muted, #555); line-height:1.6;">
                             <li><?php echo htmlspecialchars(t('tickets.settings.modals.channel.setup_step1')); ?></li>
@@ -3537,7 +3537,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     <div class="form-group" id="widgetCompanyGroup" style="display:none; grid-column: span 2;">
                         <label for="widgetCompany"><?php echo htmlspecialchars(t('tickets.settings.webchat.company')); ?></label>
                         <select id="widgetCompany" onchange="fillWidgetCalendars()"></select>
-                        <small style="color:var(--text-muted, #666); display:block; margin-top:4px;"><?php echo htmlspecialchars(t('tickets.settings.webchat.company_help')); ?></small>
+                        <small style="color:var(--text-muted, #666); display:block; margin-top:var(--space-1, 4px);"><?php echo htmlspecialchars(t('tickets.settings.webchat.company_help')); ?></small>
                     </div>
 
                     <div class="form-group">
@@ -3566,7 +3566,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     </div>
 
                     <!-- Availability -->
-                    <div class="form-group" style="grid-column: span 2; border-top:1px solid var(--border, #e5e7eb); padding-top:12px; margin-bottom:0;">
+                    <div class="form-group" style="grid-column: span 2; border-top:1px solid var(--border, #e5e7eb); padding-top:var(--space-3, 12px); margin-bottom:0;">
                         <strong><?php echo htmlspecialchars(t('tickets.settings.webchat.avail_heading')); ?></strong>
                     </div>
                     <div class="form-group" style="grid-column: span 2;">
@@ -3576,7 +3576,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     </div>
 
                     <!-- Email delivery -->
-                    <div class="form-group" style="grid-column: span 2; border-top:1px solid var(--border, #e5e7eb); padding-top:12px; margin-bottom:0;">
+                    <div class="form-group" style="grid-column: span 2; border-top:1px solid var(--border, #e5e7eb); padding-top:var(--space-3, 12px); margin-bottom:0;">
                         <strong><?php echo htmlspecialchars(t('tickets.settings.webchat.email_heading')); ?></strong>
                     </div>
                     <div class="form-group" style="grid-column: span 2;">
@@ -3585,7 +3585,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     </div>
 
                     <!-- AI answers -->
-                    <div class="form-group" style="grid-column: span 2; border-top:1px solid var(--border, #e5e7eb); padding-top:12px; margin-bottom:0;">
+                    <div class="form-group" style="grid-column: span 2; border-top:1px solid var(--border, #e5e7eb); padding-top:var(--space-3, 12px); margin-bottom:0;">
                         <strong><?php echo htmlspecialchars(t('tickets.settings.webchat.ai_heading')); ?></strong>
                     </div>
                     <div class="form-group" style="grid-column: span 2;">
@@ -3695,8 +3695,8 @@ function renderOversizeFields(string $px, bool $withLimits): void
     <div class="modal" id="mailboxProblemsModal">
         <div class="modal-content" style="max-width: 640px;">
             <div class="modal-header" id="mailboxProblemsTitle"><?php echo htmlspecialchars(t('tickets.settings.modals.mailbox.problems_title')); ?></div>
-            <div id="mailboxProblemsBody" style="padding: 4px 0 8px;"></div>
-            <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:8px;">
+            <div id="mailboxProblemsBody" style="padding: var(--space-1, 4px) 0 var(--space-2, 8px);"></div>
+            <div class="modal-footer" style="display:flex; justify-content:flex-end; gap:var(--space-2, 8px);">
                 <button type="button" class="btn btn-secondary" onclick="closeMailboxProblems()"><?php echo htmlspecialchars(t('common.close')); ?></button>
             </div>
         </div>
@@ -3712,14 +3712,14 @@ function renderOversizeFields(string $px, bool $withLimits): void
 
             <!-- Inbound / Outbound. The inbound log existed on its own for a long time,
                  which meant you could see everything that arrived and nothing that left. -->
-            <div class="mbx-log-tabs" style="display:flex; gap:4px; border-bottom:1px solid var(--border, #e0e0e0); margin-bottom:15px;">
+            <div class="mbx-log-tabs" style="display:flex; gap:var(--space-1, 4px); border-bottom:1px solid var(--border, #e0e0e0); margin-bottom:15px;">
                 <button type="button" id="mbxTabInbound" class="mbx-log-tab active" onclick="switchMailboxLogTab('inbound')"><?php echo htmlspecialchars(t('tickets.settings.modals.activity.tab_inbound')); ?></button>
                 <button type="button" id="mbxTabOutbound" class="mbx-log-tab" onclick="switchMailboxLogTab('outbound')"><?php echo htmlspecialchars(t('tickets.settings.modals.activity.tab_outbound')); ?> <span id="mbxOutboundBadge" class="mbx-fail-badge" style="display:none;"></span></button>
             </div>
 
             <div style="display: flex; gap: 10px; margin-bottom: 15px;">
-                <input type="text" id="activitySearch" placeholder="<?php echo htmlspecialchars(t('tickets.settings.modals.activity.search_placeholder')); ?>" style="flex: 1; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; font-size: var(--font-size-md, 13px);" oninput="debounceActivitySearch()">
-                <select id="outboundStatus" onchange="loadMailboxLog(1)" style="display:none; padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; font-size: var(--font-size-md, 13px);">
+                <input type="text" id="activitySearch" placeholder="<?php echo htmlspecialchars(t('tickets.settings.modals.activity.search_placeholder')); ?>" style="flex: 1; padding: var(--space-2, 8px) var(--space-3, 12px); border: 1px solid #ddd; border-radius: var(--radius-sm, 4px); font-size: var(--font-size-md, 13px);" oninput="debounceActivitySearch()">
+                <select id="outboundStatus" onchange="loadMailboxLog(1)" style="display:none; padding: var(--space-2, 8px) var(--space-3, 12px); border: 1px solid #ddd; border-radius: var(--radius-sm, 4px); font-size: var(--font-size-md, 13px);">
                     <option value=""><?php echo htmlspecialchars(t('tickets.settings.modals.activity.status_all')); ?></option>
                     <option value="failed"><?php echo htmlspecialchars(t('tickets.settings.modals.activity.status_failed')); ?></option>
                     <option value="sent"><?php echo htmlspecialchars(t('tickets.settings.modals.activity.status_sent')); ?></option>
@@ -3768,7 +3768,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     <strong style="font-size: var(--font-size-lg, 14px);"><?php echo htmlspecialchars(t('tickets.settings.modals.activity.processing_log')); ?></strong>
                     <button type="button" class="btn btn-secondary" style="padding: 3px 10px; font-size: var(--font-size-sm, 12px);" onclick="closeProcessingLog()"><?php echo htmlspecialchars(t('common.close')); ?></button>
                 </div>
-                <pre id="processingLogContent" style="background: #f5f5f5; border: 1px solid #ddd; border-radius: 4px; padding: 12px; font-size: var(--font-size-sm, 12px); max-height: 250px; overflow-y: auto; white-space: pre-wrap; word-break: break-word; margin: 0;"></pre>
+                <pre id="processingLogContent" style="background: #f5f5f5; border: 1px solid #ddd; border-radius: var(--radius-sm, 4px); padding: var(--space-3, 12px); font-size: var(--font-size-sm, 12px); max-height: 250px; overflow-y: auto; white-space: pre-wrap; word-break: break-word; margin: 0;"></pre>
             </div>
 
             <div class="modal-actions">
@@ -3787,11 +3787,11 @@ function renderOversizeFields(string $px, bool $withLimits): void
 
                 <p style="margin-bottom: 15px; color: var(--text-muted, #666);" id="teamAssignmentDesc"><?php echo htmlspecialchars(t('tickets.settings.modals.team_assignment.description')); ?></p>
 
-                <div id="teamAssignmentList" style="max-height: 300px; overflow-y: auto; border: 1px solid var(--border, #ddd); border-radius: 4px;">
+                <div id="teamAssignmentList" style="max-height: 300px; overflow-y: auto; border: 1px solid var(--border, #ddd); border-radius: var(--radius-sm, 4px);">
                     <div style="padding: 15px; text-align: center; color: var(--text-faint, #999);"><?php echo htmlspecialchars(t('tickets.settings.modals.team_assignment.loading')); ?></div>
                 </div>
 
-                <div class="modal-actions" style="margin-top: 20px;">
+                <div class="modal-actions" style="margin-top: var(--space-5, 20px);">
                     <button type="button" class="btn btn-secondary" onclick="closeTeamAssignmentModal()"><?php echo htmlspecialchars(t('common.cancel')); ?></button>
                     <button type="submit" class="btn btn-primary"><?php echo htmlspecialchars(t('common.save')); ?></button>
                 </div>
@@ -3922,7 +3922,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
 
                 <div class="form-group">
                     <label style="margin-bottom: 6px;"><?php echo htmlspecialchars(t('tickets.settings.modals.reply_template.merge_codes')); ?></label>
-                    <p style="margin: 0 0 8px; color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px);"><?php echo htmlspecialchars(t('tickets.settings.modals.reply_template.merge_help')); ?></p>
+                    <p style="margin: 0 0 var(--space-2, 8px); color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px);"><?php echo htmlspecialchars(t('tickets.settings.modals.reply_template.merge_help')); ?></p>
                     <div id="replyTemplateMergeCodes" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
                 </div>
 
@@ -4034,21 +4034,21 @@ function renderOversizeFields(string $px, bool $withLimits): void
                         <small><?php echo htmlspecialchars(t('tickets.settings.modals.sla_calendar.default_help')); ?></small>
                     </div>
 
-                    <h4 style="margin:24px 0 8px;"><?php echo htmlspecialchars(t('tickets.settings.modals.sla_calendar.hours_heading')); ?></h4>
+                    <h4 style="margin:var(--space-6, 24px) 0 var(--space-2, 8px);"><?php echo htmlspecialchars(t('tickets.settings.modals.sla_calendar.hours_heading')); ?></h4>
                     <p style="color:var(--text-muted, #666);font-size:var(--font-size-md, 13px);margin:0 0 10px;"><?php echo htmlspecialchars(t('tickets.settings.modals.sla_calendar.hours_help')); ?></p>
-                    <div id="slaCalendarHoursGrid" style="display:grid;grid-template-columns:90px 80px 1fr 1fr;gap:8px 12px;align-items:center;">
+                    <div id="slaCalendarHoursGrid" style="display:grid;grid-template-columns:90px 80px 1fr 1fr;gap:var(--space-2, 8px) var(--space-3, 12px);align-items:center;">
                         <!-- rows injected by JS: 7 weekdays -->
                     </div>
 
-                    <h4 style="margin:24px 0 8px;"><?php echo htmlspecialchars(t('tickets.settings.modals.sla_calendar.holidays_heading')); ?></h4>
+                    <h4 style="margin:var(--space-6, 24px) 0 var(--space-2, 8px);"><?php echo htmlspecialchars(t('tickets.settings.modals.sla_calendar.holidays_heading')); ?></h4>
                     <p style="color:var(--text-muted, #666);font-size:var(--font-size-md, 13px);margin:0 0 10px;"><?php echo htmlspecialchars(t('tickets.settings.modals.sla_calendar.holidays_help')); ?></p>
                     <div id="slaCalendarHolidaysList" style="margin-bottom:10px;"></div>
-                    <div style="display:flex;gap:8px;">
-                        <input type="date" id="slaCalendarHolidayDate" style="padding:6px 10px;border:1px solid #ddd;border-radius:4px;">
-                        <input type="text" id="slaCalendarHolidayName" placeholder="<?php echo htmlspecialchars(t('tickets.settings.modals.sla_calendar.holiday_name_placeholder')); ?>" style="flex:1;padding:6px 10px;border:1px solid #ddd;border-radius:4px;">
+                    <div style="display:flex;gap:var(--space-2, 8px);">
+                        <input type="date" id="slaCalendarHolidayDate" style="padding:6px 10px;border:1px solid #ddd;border-radius:var(--radius-sm, 4px);">
+                        <input type="text" id="slaCalendarHolidayName" placeholder="<?php echo htmlspecialchars(t('tickets.settings.modals.sla_calendar.holiday_name_placeholder')); ?>" style="flex:1;padding:6px 10px;border:1px solid #ddd;border-radius:var(--radius-sm, 4px);">
                         <button type="button" class="btn btn-secondary" onclick="addSlaHoliday()"><?php echo htmlspecialchars(t('tickets.settings.modals.sla_calendar.add_holiday')); ?></button>
                     </div>
-                    <small style="color:var(--text-muted, #666);display:block;margin-top:4px;"><?php echo htmlspecialchars(t('tickets.settings.modals.sla_calendar.holidays_note')); ?></small>
+                    <small style="color:var(--text-muted, #666);display:block;margin-top:var(--space-1, 4px);"><?php echo htmlspecialchars(t('tickets.settings.modals.sla_calendar.holidays_note')); ?></small>
                 </form>
             </div>
             <div class="modal-footer">
@@ -4504,7 +4504,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             tbody.innerHTML = statuses.map(s => {
                 const safeName = escapeHtml(s.name).replace(/'/g, "\\'");
                 const swatch = s.colour
-                    ? `<span style="display:inline-block; width:20px; height:20px; border-radius:4px; background:${escapeHtml(s.colour)}; vertical-align:middle; border:1px solid #ddd; margin-right:6px;"></span><code style="font-size:var(--font-size-sm, 12px);">${escapeHtml(s.colour)}</code>`
+                    ? `<span style="display:inline-block; width:20px; height:20px; border-radius:var(--radius-sm, 4px); background:${escapeHtml(s.colour)}; vertical-align:middle; border:1px solid #ddd; margin-right:6px;"></span><code style="font-size:var(--font-size-sm, 12px);">${escapeHtml(s.colour)}</code>`
                     : '<span style="color:var(--text-faint, #999);">—</span>';
                 const closed  = s.is_closed  ? '<span class="status-badge status-active">' + escapeHtml(t('common.yes')) + '</span>' : '<span class="status-badge status-neutral">' + escapeHtml(t('common.no')) + '</span>';
                 const def     = s.is_default ? '<span class="status-badge status-active">' + escapeHtml(t('common.yes')) + '</span>' : '<span class="status-badge status-neutral">' + escapeHtml(t('common.no')) + '</span>';
@@ -4558,7 +4558,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
 
         function priorityColourSwatch(colour) {
             return colour
-                ? `<span style="display:inline-block; width:20px; height:20px; border-radius:4px; background:${escapeHtml(colour)}; vertical-align:middle; border:1px solid #ddd; margin-right:6px;"></span><code style="font-size:var(--font-size-sm, 12px);">${escapeHtml(colour)}</code>`
+                ? `<span style="display:inline-block; width:20px; height:20px; border-radius:var(--radius-sm, 4px); background:${escapeHtml(colour)}; vertical-align:middle; border:1px solid #ddd; margin-right:6px;"></span><code style="font-size:var(--font-size-sm, 12px);">${escapeHtml(colour)}</code>`
                 : '<span style="color:var(--text-faint, #999);">—</span>';
         }
 
@@ -4689,7 +4689,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             tbody.innerHTML = locations.map(l => {
                 const safeName = escapeHtml(l.name).replace(/'/g, "\\'");
                 const swatch = l.colour
-                    ? `<span style="display:inline-block; width:20px; height:20px; border-radius:4px; background:${escapeHtml(l.colour)}; vertical-align:middle; border:1px solid #ddd; margin-right:6px;"></span><code style="font-size:var(--font-size-sm, 12px);">${escapeHtml(l.colour)}</code>`
+                    ? `<span style="display:inline-block; width:20px; height:20px; border-radius:var(--radius-sm, 4px); background:${escapeHtml(l.colour)}; vertical-align:middle; border:1px solid #ddd; margin-right:6px;"></span><code style="font-size:var(--font-size-sm, 12px);">${escapeHtml(l.colour)}</code>`
                     : '<span style="color:var(--text-faint, #999);">—</span>';
                 const def = l.is_default ? '<span class="status-badge status-active">' + escapeHtml(t('common.yes')) + '</span>' : '<span class="status-badge status-neutral">' + escapeHtml(t('common.no')) + '</span>';
                 return `
@@ -4801,7 +4801,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             tbody.innerHTML = departments.map(dept => {
                 const deptTeams = departmentTeams[dept.id] || [];
                 const teamsText = deptTeams.length > 0
-                    ? deptTeams.map(t => `<span class="status-badge" style="background: #e3f2fd; color: #1565c0; margin-right: 4px;">${escapeHtml(t.name)}</span>`).join('')
+                    ? deptTeams.map(t => `<span class="status-badge" style="background: #e3f2fd; color: #1565c0; margin-right: var(--space-1, 4px);">${escapeHtml(t.name)}</span>`).join('')
                     : '<span style="color: var(--text-faint, #999);">None</span>';
 
                 return `
@@ -5256,10 +5256,10 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 listContainer.innerHTML = '<div style="padding: 15px; text-align: center; color: var(--text-faint, #999);">No active teams available. Create teams first.</div>';
             } else {
                 listContainer.innerHTML = activeTeams.map(team => `
-                    <label style="display: flex; align-items: center; padding: 12px 15px; border-bottom: 1px solid var(--border-soft, #eee); cursor: pointer; transition: background 0.2s;"
+                    <label style="display: flex; align-items: center; padding: var(--space-3, 12px) 15px; border-bottom: 1px solid var(--border-soft, #eee); cursor: pointer; transition: background 0.2s;"
                            onmouseover="this.style.background='var(--surface-hover, #f5f5f5)'" onmouseout="this.style.background=''">
                         <input type="checkbox" name="team_ids" value="${team.id}" ${currentTeamIds.includes(team.id) ? 'checked' : ''}
-                               style="margin-right: 12px; width: 18px; height: 18px;">
+                               style="margin-right: var(--space-3, 12px); width: 18px; height: 18px;">
                         <div>
                             <strong>${escapeHtml(team.name)}</strong>
                             ${team.description ? `<div style="font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666); margin-top: 2px;">${escapeHtml(team.description)}</div>` : ''}
@@ -5687,7 +5687,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             const out = document.getElementById('channelsResult');
             showToast('Running channel tests… (reachability can take a few seconds)', 'info');
             if (out) {
-                out.innerHTML = '<div style="padding:10px 12px;color:var(--text-muted, #555);">Running channel tests…</div>';
+                out.innerHTML = '<div style="padding:10px var(--space-3, 12px);color:var(--text-muted, #555);">Running channel tests…</div>';
                 out.scrollIntoView({ behavior: 'smooth', block: 'center' });
             }
             try {
@@ -5698,7 +5698,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 const data = await res.json();
                 if (!data.success) {
                     showToast('Test failed: ' + (data.error || 'unknown error'), 'error');
-                    if (out) out.innerHTML = `<div style="padding:10px 12px;background:var(--danger-bg, #fef2f2);border:1px solid var(--danger-border, #fecaca);border-radius:8px;color:var(--danger-text, #b91c1c);">Test failed: ${escapeHtml(data.error || 'unknown error')}</div>`;
+                    if (out) out.innerHTML = `<div style="padding:10px var(--space-3, 12px);background:var(--danger-bg, #fef2f2);border:1px solid var(--danger-border, #fecaca);border-radius:var(--radius-lg, 8px);color:var(--danger-text, #b91c1c);">Test failed: ${escapeHtml(data.error || 'unknown error')}</div>`;
                     return;
                 }
                 const labels = { credentials: 'Credentials', reachability: 'Webhook reachability', simulation: 'Inbound handling' };
@@ -5708,19 +5708,19 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     const r = data.results[k];
                     const icon = r.ok ? '✅' : '❌';
                     const color = r.ok ? 'var(--success-text, #166534)' : 'var(--danger-text, #b91c1c)';
-                    return `<div style="display:flex;gap:8px;padding:6px 0;">
+                    return `<div style="display:flex;gap:var(--space-2, 8px);padding:6px 0;">
                         <span>${icon}</span>
                         <span><strong>${labels[k] || k}:</strong> <span style="color:${color};">${escapeHtml(r.detail || '')}</span></span>
                     </div>`;
                 }).join('');
                 if (out) {
-                    out.innerHTML = `<div style="padding:12px 14px;background:var(--app-bg, #f9fafb);border:1px solid var(--border, #e5e7eb);border-radius:8px;">${rows}</div>`;
+                    out.innerHTML = `<div style="padding:var(--space-3, 12px) 14px;background:var(--app-bg, #f9fafb);border:1px solid var(--border, #e5e7eb);border-radius:var(--radius-lg, 8px);">${rows}</div>`;
                     out.scrollIntoView({ behavior: 'smooth', block: 'center' });
                 }
                 showToast(failed === 0 ? 'All channel tests passed ✓' : `${failed} of ${keys.length} checks failed — see details above the table`, failed === 0 ? 'success' : 'error');
             } catch (e) {
                 showToast('Channel test request failed', 'error');
-                if (out) out.innerHTML = `<div style="padding:10px 12px;background:var(--danger-bg, #fef2f2);border:1px solid var(--danger-border, #fecaca);border-radius:8px;color:var(--danger-text, #b91c1c);">Channel test request failed.</div>`;
+                if (out) out.innerHTML = `<div style="padding:10px var(--space-3, 12px);background:var(--danger-bg, #fef2f2);border:1px solid var(--danger-border, #fecaca);border-radius:var(--radius-lg, 8px);color:var(--danger-text, #b91c1c);">Channel test request failed.</div>`;
             } finally {
                 if (btn) { btn.disabled = false; btn.style.opacity = ''; btn.innerHTML = original; }
             }
@@ -6330,7 +6330,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     problemMark = ` <button type="button" class="mailbox-problem-mark"
                         onclick="showMailboxProblems(${mb.id})"
                         title="${escapeHtml(t('tickets.settings.modals.mailbox.problems_tooltip'))}"
-                        style="background:none;border:none;cursor:pointer;color:${colour};font-weight:700;font-size:var(--font-size-xl, 16px);padding:0 4px;line-height:1;">!</button>`;
+                        style="background:none;border:none;cursor:pointer;color:${colour};font-weight:700;font-size:var(--font-size-xl, 16px);padding:0 var(--space-1, 4px);line-height:1;">!</button>`;
                 }
 
                 return `
@@ -6862,7 +6862,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     const items = [];
                     if (data.emails_on_tickets) items.push(t(md('on_tickets'), { count: data.emails_on_tickets }));
                     if (data.emails_loose) items.push(t(md('loose'), { count: data.emails_loose }));
-                    body.innerHTML = `<p style="margin: 0;">${escapeHtml(t(md('intro')))}</p><ul style="margin: 6px 0 0 20px; padding: 0;">`
+                    body.innerHTML = `<p style="margin: 0;">${escapeHtml(t(md('intro')))}</p><ul style="margin: 6px 0 0 var(--space-5, 20px); padding: 0;">`
                         + items.map(s => `<li>${escapeHtml(s)}</li>`).join('') + '</ul>';
 
                     const sel = document.getElementById('mailboxDeleteMoveTo');
@@ -6890,9 +6890,9 @@ function renderOversizeFields(string $px, bool $withLimits): void
             if (!moving && s.emails_on_tickets) lines.push(t(md('none_tickets')));
             if (!moving && s.emails_loose) lines.push(t(md('none_loose'), { count: s.emails_loose }));
             if (s.used_for_knowledge) lines.push(t(md('knowledge')));
-            const warn = lines.map(l => `<p style="color: var(--danger-text, #991b1b); background: var(--danger-bg, #fee2e2); padding: 8px 10px; border-radius: 4px; margin: 10px 0 0;">${escapeHtml(l)}</p>`).join('');
+            const warn = lines.map(l => `<p style="color: var(--danger-text, #991b1b); background: var(--danger-bg, #fee2e2); padding: var(--space-2, 8px) 10px; border-radius: var(--radius-sm, 4px); margin: 10px 0 0;">${escapeHtml(l)}</p>`).join('');
             document.getElementById('mailboxDeleteWarnings').innerHTML = warn
-                + `<p style="color: var(--text-muted, #666); margin: 12px 0 0; font-size: var(--font-size-md, 13px);">${escapeHtml(t(md('deactivate')))}</p>`;
+                + `<p style="color: var(--text-muted, #666); margin: var(--space-3, 12px) 0 0; font-size: var(--font-size-md, 13px);">${escapeHtml(t(md('deactivate')))}</p>`;
         }
 
         function closeMailboxDeleteModal() {
@@ -7110,7 +7110,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             result.innerHTML = `
                 <strong>${escapeHtml(window.t('tickets.settings.check_results.complete'))}</strong>
                 <p>${escapeHtml(window.t('tickets.settings.check_results.summary', { count: successCount, emails: totalEmails }))}</p>
-                <ul style="margin-top: 10px; padding-left: 20px;">
+                <ul style="margin-top: 10px; padding-left: var(--space-5, 20px);">
                     ${results.map(r => '<li>' + r + '</li>').join('')}
                 </ul>
             `;
@@ -7238,7 +7238,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
 
             container.innerHTML = whitelistEntries.map((e, i) => {
                 const color = e.entry_type === 'domain' ? '#0078d4' : '#6c757d';
-                return `<span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 10px; background: ${color}15; border: 1px solid ${color}40; border-radius: 20px; font-size: var(--font-size-sm, 12px); color: ${color};">
+                return `<span style="display: inline-flex; align-items: center; gap: var(--space-1, 4px); padding: var(--space-1, 4px) 10px; background: ${color}15; border: 1px solid ${color}40; border-radius: 20px; font-size: var(--font-size-sm, 12px); color: ${color};">
                     <strong>${e.entry_type === 'domain' ? '@' : ''}${escapeHtml(e.entry_value)}</strong>
                     <button type="button" onclick="removeWhitelistEntry(${i})" style="background: none; border: none; cursor: pointer; color: ${color}; font-size: var(--font-size-lg, 14px); padding: 0 2px; line-height: 1;">&times;</button>
                 </span>`;
@@ -7274,10 +7274,10 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 // not a preference, and silencing it is the one thing this modal
                 // must never help anybody do.
                 const btn = p.dismissible
-                    ? `<button type="button" class="btn btn-secondary" style="margin-top:8px;padding:3px 10px;font-size:var(--font-size-sm, 12px);"
+                    ? `<button type="button" class="btn btn-secondary" style="margin-top:var(--space-2, 8px);padding:3px 10px;font-size:var(--font-size-sm, 12px);"
                          onclick="setMailboxProblemDismissed(${mailboxId}, ${jsArg(p.key)}, true)">${escapeHtml(t('tickets.settings.modals.mailbox.problems_dismiss'))}</button>`
                     : '';
-                return `<div style="border-left:3px solid ${colour}; background:${bg}; padding:10px 12px; margin-bottom:10px; border-radius:0 4px 4px 0;">
+                return `<div style="border-left:3px solid ${colour}; background:${bg}; padding:10px var(--space-3, 12px); margin-bottom:10px; border-radius:0 var(--radius-sm, 4px) var(--radius-sm, 4px) 0;">
                     <div style="font-weight:600; color:${colour}; margin-bottom:3px;">${escapeHtml(p.title)}</div>
                     <div style="font-size:var(--font-size-md, 13px); color:var(--text-color,#333);">${escapeHtml(p.detail)}</div>
                     ${btn}
@@ -7296,7 +7296,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             // say "I know", not to delete the fact.
             if (acked.length) {
                 html += `<div style="margin-top:14px; padding-top:10px; border-top:1px solid var(--border, #e0e0e0);">
-                    <div style="font-size:var(--font-size-sm, 12px); font-weight:600; color:var(--text-muted,#666); margin-bottom:8px;">
+                    <div style="font-size:var(--font-size-sm, 12px); font-weight:600; color:var(--text-muted,#666); margin-bottom:var(--space-2, 8px);">
                         ${escapeHtml(t('tickets.settings.modals.mailbox.problems_dismissed_heading'))}
                     </div>
                     ${acked.map(p => `<div style="display:flex; align-items:center; gap:10px; margin-bottom:6px;">
@@ -7407,7 +7407,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                         // The error, or the reason nothing was sent, is why anybody
                         // opens this tab — shown in the row rather than behind a click.
                         const note = (failed || skipped) && e.error_message
-                            ? `<div style="margin-top:4px; font-size:var(--font-size-xs, 11px); color:${failed ? '#a4262c' : 'var(--text-muted,#666)'}; white-space:normal;">${escapeHtml(e.error_message)}</div>` : '';
+                            ? `<div style="margin-top:var(--space-1, 4px); font-size:var(--font-size-xs, 11px); color:${failed ? '#a4262c' : 'var(--text-muted,#666)'}; white-space:normal;">${escapeHtml(e.error_message)}</div>` : '';
                         const ticket = e.ticket_id
                             ? ` <a href="../?ticket_id=${e.ticket_id}" style="font-size:var(--font-size-xs, 11px);">#${e.ticket_id}</a>` : '';
                         const cls   = failed ? 'failed' : (skipped ? 'skipped' : 'sent');
@@ -7499,10 +7499,10 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 tbody.innerHTML = data.entries.map((e, idx) => {
                     const dt = fmtDateTime(e.created_datetime);
                     const badge = e.action === 'imported'
-                        ? '<span style="display: inline-block; padding: 2px 8px; background: #d4edda; color: #155724; border-radius: 10px; font-size: var(--font-size-xs, 11px);">Imported</span>'
+                        ? '<span style="display: inline-block; padding: 2px var(--space-2, 8px); background: #d4edda; color: #155724; border-radius: var(--radius-xl, 10px); font-size: var(--font-size-xs, 11px);">Imported</span>'
                         : e.action === 'already_imported'
-                        ? '<span style="display: inline-block; padding: 2px 8px; background: #e2e3e5; color: #383d41; border-radius: 10px; font-size: var(--font-size-xs, 11px);">Already imported</span>'
-                        : '<span style="display: inline-block; padding: 2px 8px; background: #f8d7da; color: #721c24; border-radius: 10px; font-size: var(--font-size-xs, 11px);">Rejected</span>';
+                        ? '<span style="display: inline-block; padding: 2px var(--space-2, 8px); background: #e2e3e5; color: #383d41; border-radius: var(--radius-xl, 10px); font-size: var(--font-size-xs, 11px);">Already imported</span>'
+                        : '<span style="display: inline-block; padding: 2px var(--space-2, 8px); background: #f8d7da; color: #721c24; border-radius: var(--radius-xl, 10px); font-size: var(--font-size-xs, 11px);">Rejected</span>';
                     const fromAddr = (e.from_address || '').trim();
                     const fromNm   = (e.from_name || '').trim();
                     // A portal requester with no mailbox has a name and no address.
@@ -7528,11 +7528,11 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 if (totalPages > 1) {
                     paginationHtml += '<div>';
                     if (page > 1) {
-                        paginationHtml += `<button class="btn btn-secondary" style="padding: 4px 10px; font-size: var(--font-size-sm, 12px); margin-right: 4px;" onclick="loadActivity(${mailboxId}, '${currentSearch.replace(/'/g, "\\'")}', ${page - 1})">${t('common.calendar.previous')}</button>`;
+                        paginationHtml += `<button class="btn btn-secondary" style="padding: var(--space-1, 4px) 10px; font-size: var(--font-size-sm, 12px); margin-right: var(--space-1, 4px);" onclick="loadActivity(${mailboxId}, '${currentSearch.replace(/'/g, "\\'")}', ${page - 1})">${t('common.calendar.previous')}</button>`;
                     }
-                    paginationHtml += `<span style="margin: 0 8px;">Page ${page} of ${totalPages}</span>`;
+                    paginationHtml += `<span style="margin: 0 var(--space-2, 8px);">Page ${page} of ${totalPages}</span>`;
                     if (page < totalPages) {
-                        paginationHtml += `<button class="btn btn-secondary" style="padding: 4px 10px; font-size: var(--font-size-sm, 12px); margin-left: 4px;" onclick="loadActivity(${mailboxId}, '${currentSearch.replace(/'/g, "\\'")}', ${page + 1})">${t('common.calendar.next')}</button>`;
+                        paginationHtml += `<button class="btn btn-secondary" style="padding: var(--space-1, 4px) 10px; font-size: var(--font-size-sm, 12px); margin-left: var(--space-1, 4px);" onclick="loadActivity(${mailboxId}, '${currentSearch.replace(/'/g, "\\'")}', ${page + 1})">${t('common.calendar.next')}</button>`;
                     }
                     paginationHtml += '</div>';
                 }
@@ -8156,9 +8156,9 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     ? `<div style="color: var(--text-dim, #888); font-size:var(--font-size-sm, 12px); margin:6px 0;">…</div>` : '';
 
                 out.innerHTML = `
-                    <div class="info-box" style="padding:12px 14px;border-radius:6px;background: var(--surface-2, #fafafa);border:1px solid var(--border-soft, #eee);">
+                    <div class="info-box" style="padding:var(--space-3, 12px) 14px;border-radius:var(--radius-md, 6px);background: var(--surface-2, #fafafa);border:1px solid var(--border-soft, #eee);">
                         <strong>${mode === 'preview' ? numT('renumber_preview_heading') : numT('renumber_done_heading')}</strong>
-                        <div style="margin:8px 0;">${numT('renumber_summary', {
+                        <div style="margin:var(--space-2, 8px) 0;">${numT('renumber_summary', {
                             changing: data.changing, total: data.total, skipped: data.skipped })}</div>
                         ${(data.first || []).map(row).join('')}
                         ${gap}
@@ -8837,7 +8837,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
             const wrap = document.getElementById('replyTemplateMergeCodes');
             if (!wrap) return;
             wrap.innerHTML = Object.keys(codes).map(code => `
-                <button type="button" class="btn btn-secondary" style="padding: 4px 10px; font-size: var(--font-size-sm, 12px);"
+                <button type="button" class="btn btn-secondary" style="padding: var(--space-1, 4px) 10px; font-size: var(--font-size-sm, 12px);"
                         onclick="insertReplyTemplateMergeCode(${jsArg(code)})"
                         title="[${escapeHtml(code)}]">${escapeHtml(codes[code])}</button>
             `).join('');
@@ -9273,16 +9273,16 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 const off = p.editable ? '' : ' disabled';
                 const company = multi ? `<td>${escapeHtml(p.company ?? t('tickets.settings.priorities.shared'))}</td>` : '';
                 const save = p.editable
-                    ? `<button type="button" class="btn btn-secondary" style="padding:4px 12px;" onclick="savePrioritySla(${p.id})">${escapeHtml(t('common.save'))}</button>`
+                    ? `<button type="button" class="btn btn-secondary" style="padding:var(--space-1, 4px) var(--space-3, 12px);" onclick="savePrioritySla(${p.id})">${escapeHtml(t('common.save'))}</button>`
                     : '';
                 return `
                 <tr${p.editable ? '' : ` title="${escapeHtml(t('tickets.settings.priorities.shared_needs_all'))}"`}>
                     <td><strong style="color:${escapeHtml(p.colour || '#333')};">${escapeHtml(p.name)}</strong></td>
                     ${company}
-                    <td><input type="number" min="0" value="${p.sla_response_minutes || ''}" data-pid="${p.id}" data-field="response" style="width:90px;padding:4px 8px;"${off}></td>
-                    <td><input type="number" min="0" value="${p.sla_resolution_minutes || ''}" data-pid="${p.id}" data-field="resolution" style="width:90px;padding:4px 8px;"${off}></td>
+                    <td><input type="number" min="0" value="${p.sla_response_minutes || ''}" data-pid="${p.id}" data-field="response" style="width:90px;padding:var(--space-1, 4px) var(--space-2, 8px);"${off}></td>
+                    <td><input type="number" min="0" value="${p.sla_resolution_minutes || ''}" data-pid="${p.id}" data-field="resolution" style="width:90px;padding:var(--space-1, 4px) var(--space-2, 8px);"${off}></td>
                     <td>
-                        <select data-pid="${p.id}" data-field="calendar" style="padding:4px 8px;"${off}>
+                        <select data-pid="${p.id}" data-field="calendar" style="padding:var(--space-1, 4px) var(--space-2, 8px);"${off}>
                             <option value="">— None —</option>
                             ${calOptions.replace(`value="${p.sla_calendar_id}"`, `value="${p.sla_calendar_id}" selected`)}
                         </select>
@@ -9402,8 +9402,8 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 <label style="display:flex;align-items:center;gap:6px;font-weight:400;">
                     <input type="checkbox" class="sla-hours-open" data-wd="${w.num}"> Open
                 </label>
-                <input type="time" class="sla-hours-start" data-wd="${w.num}" style="padding:4px 8px;" disabled>
-                <input type="time" class="sla-hours-end" data-wd="${w.num}" style="padding:4px 8px;" disabled>
+                <input type="time" class="sla-hours-start" data-wd="${w.num}" style="padding:var(--space-1, 4px) var(--space-2, 8px);" disabled>
+                <input type="time" class="sla-hours-end" data-wd="${w.num}" style="padding:var(--space-1, 4px) var(--space-2, 8px);" disabled>
             `).join('');
             // Wire the open-checkbox to enable/disable the time inputs
             grid.querySelectorAll('.sla-hours-open').forEach(cb => {
@@ -9497,10 +9497,10 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 return;
             }
             container.innerHTML = slaModalHolidays.map((h, i) => `
-                <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;padding:6px 10px;background:#f5f5f5;border-radius:4px;">
+                <div style="display:flex;gap:var(--space-2, 8px);align-items:center;margin-bottom:6px;padding:6px 10px;background:#f5f5f5;border-radius:var(--radius-sm, 4px);">
                     <code style="font-size:var(--font-size-sm, 12px);">${escapeHtml(h.holiday_date)}</code>
                     ${h.name ? `<span style="color:var(--text-muted, #555);flex:1;">${escapeHtml(h.name)}</span>` : '<span style="flex:1;color:var(--text-faint, #999);font-style:italic;">(no name)</span>'}
-                    <button type="button" class="action-btn delete" onclick="removeSlaHoliday(${i})" title="${escapeHtml(t('common.delete'))}" style="padding:2px 8px;">&times;</button>
+                    <button type="button" class="action-btn delete" onclick="removeSlaHoliday(${i})" title="${escapeHtml(t('common.delete'))}" style="padding:2px var(--space-2, 8px);">&times;</button>
                 </div>
             `).join('');
         }
@@ -9642,7 +9642,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 return `
                     <tr>
                         <td>${scope}</td>
-                        <td><span style="display:inline-block;padding:2px 8px;border-radius:10px;background:${triggerColour[r.trigger_type]}1A;color:${triggerColour[r.trigger_type]};font-size:var(--font-size-xs, 11px);font-weight:600;">${triggerLabel[r.trigger_type]}</span></td>
+                        <td><span style="display:inline-block;padding:2px var(--space-2, 8px);border-radius:var(--radius-xl, 10px);background:${triggerColour[r.trigger_type]}1A;color:${triggerColour[r.trigger_type]};font-size:var(--font-size-xs, 11px);font-weight:600;">${triggerLabel[r.trigger_type]}</span></td>
                         <td>${targetLabel[r.target_type] || r.target_type}</td>
                         <td>${recipients.join(', ') || '<span style="color:#c00;">none</span>'}</td>
                         <td>${r.is_active ? 'Yes' : '<span style="color:var(--text-dim, #888);">No</span>'}</td>
@@ -9806,7 +9806,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                         <td>${r.sent_count ?? 0}</td>
                         <td>${r.skipped_count ?? 0}</td>
                         <td>${r.error_count ?? 0}</td>
-                        <td><span style="display:inline-block;padding:2px 8px;border-radius:10px;background:${c.bg};color:${c.fg};font-size:var(--font-size-xs, 11px);font-weight:600;">${label}</span></td>
+                        <td><span style="display:inline-block;padding:2px var(--space-2, 8px);border-radius:var(--radius-xl, 10px);background:${c.bg};color:${c.fg};font-size:var(--font-size-xs, 11px);font-weight:600;">${label}</span></td>
                     </tr>
                 `;
             }).join('');

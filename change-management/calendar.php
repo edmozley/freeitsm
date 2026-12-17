@@ -58,9 +58,9 @@ $translationNamespaces = ['common', 'change-management'];
             display: none;
             position: fixed;
             background: var(--surface, white);
-            border-radius: 8px;
+            border-radius: var(--radius-lg, 8px);
             box-shadow: 0 4px 20px var(--shadow, rgba(0,0,0,0.2));
-            padding: 16px;
+            padding: var(--space-4, 16px);
             z-index: 500;
             max-width: 320px;
             min-width: 260px;
@@ -84,14 +84,14 @@ $translationNamespaces = ['common', 'change-management'];
         .change-popup-badges {
             display: flex;
             gap: 6px;
-            margin-bottom: 8px;
+            margin-bottom: var(--space-2, 8px);
         }
         .change-type-badge, .change-status-badge {
             display: inline-block;
             font-size: var(--font-size-xs, 11px);
             font-weight: 600;
-            padding: 2px 8px;
-            border-radius: 10px;
+            padding: 2px var(--space-2, 8px);
+            border-radius: var(--radius-xl, 10px);
             text-transform: uppercase;
             letter-spacing: 0.3px;
         }
@@ -112,18 +112,18 @@ $translationNamespaces = ['common', 'change-management'];
             margin: 0 0 10px;
             font-size: var(--font-size-xl, 16px);
             color: var(--text, #333);
-            padding-right: 20px;
+            padding-right: var(--space-5, 20px);
         }
         .change-popup-details {
             border-top: 1px solid var(--border-soft, #eee);
-            padding-top: 8px;
-            margin-bottom: 12px;
+            padding-top: var(--space-2, 8px);
+            margin-bottom: var(--space-3, 12px);
         }
         .change-popup-row {
             display: flex;
             justify-content: space-between;
-            gap: 12px;
-            padding: 4px 0;
+            gap: var(--space-3, 12px);
+            padding: var(--space-1, 4px) 0;
             font-size: var(--font-size-sm, 12px);
             color: var(--text-muted, #555);
         }
