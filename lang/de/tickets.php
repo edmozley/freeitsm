@@ -2355,7 +2355,7 @@ return [
         ],
         'reply_cleanup' => [
             'intro1' => 'Tippt ein Agent einen groben Entwurf im Ticket-Antwortfenster, formt die Schaltfläche <strong>✨ Bereinigen</strong> ihn zu einer korrekt formatierten E-Mail um — fügt eine Anrede „Sehr geehrte(r) [Name],“ hinzu, korrigiert die Grammatik, wendet den unten gewählten Ton an und schließt mit „Mit freundlichen Grüßen,“. Sie erfindet <strong>keine</strong> technischen Details und füllt den Inhalt nicht künstlich auf.',
-            'intro2' => 'Diese Funktion nutzt einen eigenen Anthropic-API-Schlüssel (getrennt von RFP-KI und Wissens-KI), sodass ihre Nutzung als eigene Zeile im Anthropic-Abrechnungsdashboard erscheint.',
+            'intro2' => 'Diese Funktion nutzt einen eigenen Anthropic-API-Schlüssel (getrennt von Ausschreibungs-KI und Wissens-KI), sodass ihre Nutzung als eigene Zeile im Anthropic-Abrechnungsdashboard erscheint.',
             'tone' => 'Ton',
             'tone_friendly' => 'Freundlich (Standard)',
             'tone_formal' => 'Förmlich',
@@ -3397,7 +3397,7 @@ return [
             'cleanup_streams' => '<strong>Live-Streaming</strong> &mdash; die Umformulierung erscheint im Editor, während die KI sie generiert (kein Warten vor einem Ladesymbol).',
             'cleanup_undo' => '<strong>Rückgängig-Link für 30 Sekunden</strong> &mdash; falls die KI die Umformulierung verpatzt, erscheint 30 Sekunden nach Abschluss ein kleiner <em>Rückgängig</em>-Link unter dem Editor, der den ursprünglichen Entwurf wiederherstellt.',
             'cleanup_tone' => '<strong>Nach Ton</strong> &mdash; drei Ton-Voreinstellungen konfigurierbar unter <strong>Einstellungen &rarr; Antwort-Bereinigung</strong>: <em>Freundlich</em> (Standard), <em>Formell</em>, <em>Kurz</em>. Wählen Sie, was zum Hausstil Ihres Teams passt.',
-            'cleanup_key' => '<strong>Eigener API-Schlüssel</strong> &mdash; getrennt vom Anthropic-Schlüssel der KI-Funktionen für RFP / Wissensdatenbank / Workflow, sodass die Nutzung im Anthropic-Abrechnungsdashboard als eigene Zeile erscheint. Konfiguriert unter <strong>Einstellungen &rarr; Antwort-Bereinigung</strong>.',
+            'cleanup_key' => '<strong>Eigener API-Schlüssel</strong> &mdash; getrennt vom Anthropic-Schlüssel der KI-Funktionen für Ausschreibungen / Wissensdatenbank / Workflow, sodass die Nutzung im Anthropic-Abrechnungsdashboard als eigene Zeile erscheint. Konfiguriert unter <strong>Einstellungen &rarr; Antwort-Bereinigung</strong>.',
             'cleanup_prompt' => '<strong>Ihr eigener Prompt</strong> &mdash; <em>Tickets &rarr; Einstellungen &rarr; Antwort-Bereinigung</em> zeigt den System-Prompt, und Sie können ihn ändern. Jede gespeicherte Version bleibt unter <em>Verlauf</em> erhalten: <em>Wiederherstellen</em> setzt eine frühere wieder ein, <em>Zurücksetzen</em> kehrt zum eingebauten Prompt zurück.',
             'cleanup_tip' => 'Bereinigung eignet sich am besten für routinemäßige Antworten im Stil "Ich habe X versucht, bitte versuchen Sie Y". Für lange, differenzierte Nachrichten sollten Sie diese selbst schreiben &mdash; die KI ist stark bei der Struktur, kennt aber Ihre konkrete Umgebung nicht.',
             'ask_heading' => '<strong>KI fragen &mdash; Schaltfläche 🤖 in der Ticket-Symbolleiste</strong>',

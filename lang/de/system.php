@@ -1286,7 +1286,7 @@ return [
             'files' => 'Dateien',
             'recordings' => 'Aufzeichnungen',
             'lms' => 'Lerninhalte (LMS)',
-            'rfp' => 'Uploads des RFP-Builders',
+            'rfp' => 'Uploads des Ausschreibungsassistenten',
             'branding' => 'Branding (Logos)',
             'warroom' => 'War-Room-Anhänge',
             'forms_images' => 'Formularbilder',

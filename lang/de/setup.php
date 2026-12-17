@@ -76,7 +76,7 @@ return [
         'extension_not_loaded' => 'Nicht geladen — in der php.ini aktivieren',
         'pdo_mysql_not_loaded' => 'Nicht geladen — aktivieren Sie pdo_mysql in der php.ini',
         'ldap_not_loaded' => 'Nicht geladen — nur für die Anmeldung per LDAP / Active Directory und die Verzeichnissynchronisierung erforderlich. Aktivieren Sie extension=ldap, wenn Sie diese verwenden.',
-        'zip_not_loaded' => 'Nicht geladen — erforderlich, um LMS-Kurse (SCORM) hochzuladen, Word-Dateien im RFP Builder zu lesen und in .docx- und .xlsx-Anhängen zu suchen.',
+        'zip_not_loaded' => 'Nicht geladen — erforderlich, um LMS-Kurse (SCORM) hochzuladen, Word-Dateien im Ausschreibungsassistenten zu lesen und in .docx- und .xlsx-Anhängen zu suchen.',
         'intl_not_loaded' => 'Nicht geladen — nur für internationale Domainnamen (wie münchen.de) in Domains erforderlich.',
         'db_config_not_found_masked' => 'Nicht gefunden am in config.php festgelegten Pfad',
         'ssl_verified_masked' => 'Aktiv und funktionsfähig — bei einer echten HTTPS-Anfrage wurde das Zertifikat überprüft',
