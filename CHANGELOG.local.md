@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3558 | CMDB | Feature | Redundant supply: a relationship type can be marked "Redundant supply" (is powered by, uplinks to, a service on two servers) - a consumer keeps running while any one of its supplies does: losing some gives it "Redundancy reduced", losing all of them "Affected", which travels on through its other dependencies; shared upstream supplies count by what is actually lost; the analysis lists "capacity and switching" among what it does not know (GH #523). |
 | 3557 | Tickets | Feature | Category, then subcategory: Tickets -> Settings -> Categories -> How the category is chosen can be "A dropdown for each level" - a dropdown for the category, then one for its subcategories (and a third level), on the ticket and in the self-service portal; one list stays the default (GH #549). |
 | 3556 | Projects | Improvement | The Add someone dialog says under Role that a project role (even Project manager) is a label - it gives no access and sends no notifications - and how to give someone access (an analyst account with Projects); the help says the same (GH #540). |
 

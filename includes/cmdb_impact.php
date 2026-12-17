@@ -208,9 +208,26 @@ function cmdbDirectImpact(PDO $conn, int $id): array {
  * @return array{nodes: array, truncated: bool, max_depth_reached: int}
  */
 function cmdbBlastRadius(PDO $conn, int $rootId, ?int $tenantScope = null, int $maxDepth = 20, int $maxNodes = 1000): array {
+    return cmdbBlastRadiusMany($conn, [$rootId], $tenantScope, $maxDepth, $maxNodes);
+}
+
+/**
+ * "If these failed" (GH #523): one walk from SEVERAL failed CIs at once, graded together.
+ *
+ * Not the union of each CI's own blast radius: a server fed by two UPSs is only
+ * "redundancy reduced" when either fails alone, and "affected" when both fail together -
+ * the union of two single failures can never say that, which is exactly the case #523 is
+ * about. Every root counts as failed; the depth of a node is its shortest distance from
+ * any of them. cmdbBlastRadius() is this with one root.
+ *
+ * @param int[] $rootIds  cmdb_objects ids that fail together (de-duplicated here)
+ * @param ?int $tenantScope  company the walk stays inside; the caller checks each root is readable
+ */
+function cmdbBlastRadiusMany(PDO $conn, array $rootIds, ?int $tenantScope = null, int $maxDepth = 20, int $maxNodes = 1000): array {
+    $rootIds   = array_values(array_unique(array_map('intval', $rootIds)));
     $nodes     = [];              // id => node
-    $seen      = [$rootId => true];
-    $frontier  = [$rootId];
+    $seen      = array_fill_keys($rootIds, true);
+    $frontier  = $rootIds;
     $depth     = 0;
     $truncated = false;
 
@@ -238,7 +255,7 @@ function cmdbBlastRadius(PDO $conn, int $rootId, ?int $tenantScope = null, int $
         return [$a['depth'], $a['class_name'], $a['name']] <=> [$b['depth'], $b['class_name'], $b['name']];
     });
 
-    $graded = cmdbImpactGrade($conn, $rootId, $out, $tenantScope, $truncated);
+    $graded = cmdbImpactGrade($conn, $rootIds, $out, $tenantScope, $truncated);
 
     return [
         'nodes'             => $out,
@@ -443,14 +460,17 @@ function cmdbPossibleOwners(PDO $conn, int $ciId): ?array {
  * unknown_via (names), and the result says whether redundancy rules were used, counts per
  * grade, and the limits the panel must always show when they were.
  *
+ * @param int|int[] $roots  the failed CI, or (GH #523) the CIs that failed together
  * @param array $nodes  cmdbBlastRadius()'s node list, modified in place
  * @return array{used: bool, counts: array, limits: array}
  */
-function cmdbImpactGrade(PDO $conn, int $rootId, array &$nodes, ?int $tenantScope, bool $truncated): array {
+function cmdbImpactGrade(PDO $conn, $roots, array &$nodes, ?int $tenantScope, bool $truncated): array {
+    $roots = array_values(array_unique(array_map('intval', is_array($roots) ? $roots : [$roots])));
+    $isRoot = array_fill_keys($roots, true);
     $types = [];
     try {
         foreach ($conn->query("SELECT id, redundancy, impact_direction FROM cmdb_relationship_types
-                                WHERE redundancy IN ('membership', 'placement') AND COALESCE(is_active, 1) = 1")->fetchAll(PDO::FETCH_ASSOC) as $t) {
+                                WHERE redundancy IN ('membership', 'placement', 'supply') AND COALESCE(is_active, 1) = 1")->fetchAll(PDO::FETCH_ASSOC) as $t) {
             $types[(int) $t['id']] = ['kind' => $t['redundancy'], 'direction' => $t['impact_direction']];
         }
     } catch (PDOException $e) {
@@ -471,22 +491,44 @@ function cmdbImpactGrade(PDO $conn, int $rootId, array &$nodes, ?int $tenantScop
         $assume = $st->fetchColumn() !== 'unknown';
     } catch (Throwable $e) { /* default: assume, and say so */ }
 
-    // Every impact edge inside the reached subgraph, labelled ordinary / membership / placement.
-    $reached = [$rootId => true];
-    $name = [$rootId => null];
+    // Every impact edge inside the reached subgraph, labelled ordinary / membership / placement / supply.
+    $reached = $isRoot;
+    $name = array_fill_keys($roots, null);
     foreach ($nodes as $n) { $reached[$n['id']] = true; $name[$n['id']] = $n['name']; }
     $incoming = [];
     $used = false;
+    $supplyUsed = false;
     foreach (cmdbImpactEdgesFrom($conn, array_keys($reached), $tenantScope) as $e) {
-        if (!isset($reached[$e['id']]) || $e['id'] === $rootId) { continue; }
+        if (!isset($reached[$e['id']]) || isset($isRoot[$e['id']])) { continue; }
         $kind = ($e['via_type_id'] !== null && isset($types[$e['via_type_id']])) ? $types[$e['via_type_id']]['kind'] : 'ordinary';
         if ($kind !== 'ordinary') { $used = true; }
+        if ($kind === 'supply') { $supplyUsed = true; }
         $incoming[$e['id']][] = ['from' => $e['via_from'], 'kind' => $kind, 'label' => $e['via_label'], 'from_name' => $e['via_name']];
     }
-    if ($name[$rootId] === null) {
+    foreach ($roots as $r) {
+        if ($name[$r] !== null) { continue; }
         $st = $conn->prepare('SELECT name FROM cmdb_objects WHERE id = ?');
-        $st->execute([$rootId]);
-        $name[$rootId] = (string) $st->fetchColumn();
+        $st->execute([$r]);
+        $name[$r] = (string) $st->fetchColumn();
+    }
+
+    // GH #523: every supply of each consumer - from ALL supply relationships, not only the
+    // reached ones, for the same reason as membership below: the supplies that still work
+    // are exactly the ones the failure did not reach.
+    $supplyTypes = array_keys(array_filter($types, fn($t) => $t['kind'] === 'supply'));
+    $suppliersOf = [];
+    if ($supplyTypes) {
+        $in = implode(',', $supplyTypes);
+        $tenantSql = $tenantScope !== null ? ' AND COALESCE(s.tenant_id, ' . (int) getDefaultTenantId($conn) . ') = ' . (int) $tenantScope : '';
+        foreach ($conn->query("SELECT r.from_object_id, r.to_object_id, rt.impact_direction FROM cmdb_object_relationships r
+                JOIN cmdb_relationship_types rt ON rt.id = r.relationship_type_id
+                JOIN cmdb_objects s ON s.id = CASE WHEN rt.impact_direction = '" . CMDB_IMPACT_TO_FROM . "' THEN r.to_object_id ELSE r.from_object_id END
+                WHERE r.relationship_type_id IN ($in)$tenantSql" . cmdbNotRetiredSql($conn, 's'))->fetchAll(PDO::FETCH_ASSOC) as $s) {
+            // The supplier is the side whose failure reaches the other ("SERVER-A is powered by UPS-A").
+            [$supplier, $consumer] = $s['impact_direction'] === CMDB_IMPACT_TO_FROM
+                ? [(int) $s['to_object_id'], (int) $s['from_object_id']] : [(int) $s['from_object_id'], (int) $s['to_object_id']];
+            $suppliersOf[$consumer][$supplier] = true;
+        }
     }
 
     // Who is a member of which redundant group - from ALL membership relationships, not only
@@ -520,7 +562,7 @@ function cmdbImpactGrade(PDO $conn, int $rootId, array &$nodes, ?int $tenantScop
     };
 
     $rank = cmdbImpactGradeRank();
-    $grade = [$rootId => 'affected'];
+    $grade = array_fill_keys($roots, 'affected');
     $assumed = [];
     // Of these members, which may still be up? 'up', 'assumed' (no recorded state, and the
     // setting assumes) or 'unknown'. A member graded affected is down.
@@ -545,8 +587,36 @@ function cmdbImpactGrade(PDO $conn, int $rootId, array &$nodes, ?int $tenantScop
             foreach ($edges as $e) {
                 $g = $grade[$e['from']] ?? null;
                 if ($g === null) { continue; }
-                if ($g === 'unknown') { $unknownVia[$e['from']] = true; continue; }
                 $via = ['from' => $e['from'], 'name' => $e['from_name'], 'label' => $e['label'], 'kind' => $e['kind']];
+                if ($e['kind'] === 'supply') {
+                    // GH #523: the consumer runs while ANY of its supplies does. Judged across
+                    // all of its supplies at once - an unknown or uncertain supplier is weighed
+                    // against the others, never on its own - so this comes before the
+                    // ordinary "unknown" rule below.
+                    $lost = []; $shaky = []; $rest = [];
+                    foreach (array_keys($suppliersOf[$target] ?? [$e['from'] => true]) as $s) {
+                        $gs = $grade[$s] ?? null;
+                        if ($gs === 'affected') { $lost[] = $s; }
+                        elseif ($gs === 'may_be_interrupted') { $shaky[] = $s; }
+                        elseif ($gs === 'unknown') { $rest['unknown'][] = $s; }
+                        else { $rest['check'][] = $s; }
+                    }
+                    $alt = $alternatives($rest['check'] ?? []);
+                    $alive = array_merge($alt['up'], $alt['assumed']);
+                    // A supply recorded as down is lost too: $alternatives() leaves it out of every list.
+                    $downCount = count($rest['check'] ?? []) - count($alive) - count($alt['unknown']);
+                    $alt['unknown'] = array_merge($alt['unknown'], $rest['unknown'] ?? []);
+                    if ($alive) {
+                        if (!$lost && !$shaky && $downCount <= 0) { continue; }   // nothing of its supply was lost
+                        $got = 'redundancy_reduced';
+                        foreach ($alt['assumed'] as $m) { if (!$alt['up']) { $assumed[$m] = $nameOf($m); } }
+                    } elseif ($shaky) { $got = 'may_be_interrupted'; }
+                    elseif ($alt['unknown']) { $unknownVia[$e['from']] = true; continue; }
+                    else { $got = 'affected'; }
+                    if ($best === null || $rank[$got] > $rank[$best]) { $best = $got; $bestVia = $via; }
+                    continue;
+                }
+                if ($g === 'unknown') { $unknownVia[$e['from']] = true; continue; }
                 $got = $g;
                 if ($e['kind'] === 'placement' && $g === 'affected') {
                     // The host failed: is there another member of its group(s) to restart on?
@@ -603,6 +673,8 @@ function cmdbImpactGrade(PDO $conn, int $rootId, array &$nodes, ?int $tenantScop
         // placement_rules: possible owners ARE applied to discovered VMs (cmdbPossibleOwners);
         // preferred owners, anti-affinity and drawn-by-hand CIs are not.
         $limits = ['quorum', 'storage', 'capacity', 'placement_rules'];
+        // GH #523: a remaining feed is not proof it can carry the load, or that the switch-over works.
+        if ($supplyUsed) { $limits[] = 'supply_switching'; }
         if ($assumed) { $limits[] = ['code' => 'assumed_available', 'names' => array_values($assumed)]; }
     }
     if ($used && $truncated) { $limits[] = 'truncated'; }

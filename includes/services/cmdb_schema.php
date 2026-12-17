@@ -353,7 +353,8 @@ class CmdbSchemaService
         $redundancy = null;
         if (array_key_exists('redundancy', $in)) {
             $redundancy = (string)$in['redundancy'];
-            if (!in_array($redundancy, ['none', 'membership', 'placement'], true)) $redundancy = 'none';
+            // GH #523: 'supply' - a consumer's alternative feeds (power, uplinks, redundant servers).
+            if (!in_array($redundancy, ['none', 'membership', 'placement', 'supply'], true)) $redundancy = 'none';
             if ($redundancy !== 'none' && $impactDirection === CMDB_IMPACT_NONE) {
                 throw new ServiceError('validation', 'invalid_field', 'A redundancy rule needs the relationship to spread impact - choose which way first.');
             }

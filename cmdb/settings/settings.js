@@ -502,7 +502,7 @@ function relTypeImpactCell(r) {
         return `<span style="color: #9ca3af;">${escapeHtml(window.t('cmdb.settings.impact_cell_none'))}</span>`;
     }
     const word = dir === 'to_from' ? (r.verb || '') : (r.inverse_verb || '');
-    const extra = r.redundancy === 'membership' || r.redundancy === 'placement'
+    const extra = r.redundancy === 'membership' || r.redundancy === 'placement' || r.redundancy === 'supply'
         ? ` <span class="badge">${escapeHtml(window.t('cmdb.settings.rel_type_redundancy_' + r.redundancy))}</span>` : '';
     return `<span class="badge active">${escapeHtml(window.t('cmdb.settings.impact_cell_spreads', { verb: word }))}</span>` + extra;
 }
