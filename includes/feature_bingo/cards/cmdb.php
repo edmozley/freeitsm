@@ -110,6 +110,19 @@ return [
         'check'    => ['rows', 'cmdb_relationship_types', "impact_direction <> 'none' AND verb <> 'depends on'"],
     ],
     [
+        // GH #523
+        'id'       => 'cmdb.redundant_supply',
+        'module'   => 'cmdb',
+        'tier'     => 'extra',
+        'category' => 'governance',
+        'title'    => 'Redundant supplies',
+        'what'     => 'Marking a relationship type such as "is powered by" as a redundant supply, so a server with two UPSs is only affected when both fail - and "If these failed" to try both at once.',
+        'why'      => 'An ordinary dependency says a single UPS failure takes the server down; that overstates it. Redundant supplies show reduced redundancy instead, and the real outage when every supply is lost.',
+        'done'     => 'A relationship type is marked as a redundant supply.',
+        'link'     => 'cmdb/settings/',
+        'check'    => ['rows', 'cmdb_relationship_types', "redundancy = 'supply'"],
+    ],
+    [
         'id'       => 'cmdb.objects',
         'module'   => 'cmdb',
         'tier'     => 'essential',

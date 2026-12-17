@@ -1373,8 +1373,11 @@ class ChangesService
      * the same time - the Configuration items section of a change.
      *
      *   cis       the linked CIs (id, name, class, retired)
-     *   affected  the union of their blast radii (cmdbBlastRadius()), minus the linked
-     *             CIs themselves, each with its class - shown only, it sets no impact
+     *   affected  what they could affect TOGETHER (cmdbBlastRadiusMany(), GH #523) - one
+     *             combined walk, not the union of each CI's own blast radius, so a change
+     *             that works on both UPSs feeding a server shows that server affected -
+     *             minus the linked CIs themselves, each with its class and grade; shown
+     *             only, it sets no impact
      *   overlaps  other changes that name any of the same CIs and whose work window
      *             (work_start_datetime .. work_end_datetime) overlaps this one's; a
      *             warning, never a block. Changes in a closed status are left out.
@@ -1396,12 +1399,17 @@ class ChangesService
         $cis = $st->fetchAll(PDO::FETCH_ASSOC);
         $linked = array_map(fn($r) => (int)$r['id'], $cis);
         $affected = [];
-        foreach ($linked as $id) {
-            $blast = cmdbBlastRadius($conn, $id, cmdbImpactTenantScope($conn, $id));
+        // Grouped by company first: the link rule keeps a change's CIs in its company, but the
+        // walk must never cross one even if an older link does (each group walks on its own).
+        $byScope = [];
+        foreach ($linked as $id) { $byScope[(string)cmdbImpactTenantScope($conn, $id)][] = $id; }
+        foreach ($byScope as $scopeKey => $ids) {
+            $blast = cmdbBlastRadiusMany($conn, $ids, $scopeKey === '' ? null : (int)$scopeKey);
             foreach ($blast['nodes'] as $n) {
                 $nid = (int)$n['id'];
                 if (in_array($nid, $linked, true) || isset($affected[$nid])) continue;
-                $affected[$nid] = ['id' => $nid, 'name' => $n['name'], 'class_name' => $n['class_name'] ?? null];
+                $affected[$nid] = ['id' => $nid, 'name' => $n['name'], 'class_name' => $n['class_name'] ?? null,
+                                   'grade' => $blast['grades_used'] ? ($n['grade'] ?? 'affected') : 'affected'];
             }
         }
         $overlaps = [];

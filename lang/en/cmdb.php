@@ -272,6 +272,11 @@ return [
         'limit_supply_switching'   => 'Capacity and switching: a remaining supply is no proof it can carry the whole load, or that the switch-over to it works.',
         'limit_truncated'          => 'The analysis stopped early, so some grades may be incomplete.',
         'if_this_failed'                 => 'If this failed',
+        'if_these_failed'                => 'If these failed',
+        'add_another'                    => 'Add another',
+        'add_another_ph'                 => 'Search for another item that fails at the same time...',
+        'remove_from_scenario'           => 'Take it out of this scenario',
+        'combined_note'                  => 'All of these fail at the same time - the result is worked out for them together, not one by one. The address of this page keeps the scenario, so you can share it.',
         'starts_here'                    => 'Starts here',
         'heading'        => 'Impact — what depends on this object',
         'item'           => 'item',
@@ -920,6 +925,8 @@ return [
         'relationships_step3'   => 'Type to search the linked object &mdash; the autocomplete searches every class. Pick and save.',
         'relationships_body2'   => 'The relationship shows on both objects as the same sentence, naming both ends: <em>"FREEITSM depends on AD"</em> is in the database\'s outgoing column and in AD\'s incoming column. The inverse verb (<em>"is depended on by"</em>) is how the link reads from the other end - you see it in the preview when you add one.',
         'relationships_redundancy' => '<strong>Clusters and failover.</strong> Mark your "is a member of" type as <em>Redundant membership</em> and a "runs on" type used only for highly available VMs as <em>Placement with failover</em> (Settings &rarr; Relationship types &rarr; Redundancy). "If this failed" then grades each item: <em>affected</em>, <em>may be interrupted</em>, <em>redundancy reduced</em> or <em>unknown</em>, and lists what it does not know - quorum, storage, capacity, and any member it assumed was available. A hard dependency is never softened by a possible failover.',
+        'relationships_supply'     => '<strong>Redundant supplies.</strong> Mark a relationship type such as <em>is powered by</em> or <em>uplinks to</em> as <em>Redundant supply</em> (Settings &rarr; Relationship types). Then a server fed by two UPSs, a switch with two uplinks or a service on two servers keeps running while any one of its supplies does: losing one gives it <em>Redundancy reduced</em>, losing all of them <em>Affected</em> - and that travels on to whatever depends on it. Two PDUs on the same UPS are not independent: when the UPS fails, both are lost. Other dependencies still count on their own. The analysis says that a remaining supply is no proof it can carry the whole load.',
+        'relationships_these_failed' => '<strong>If these failed.</strong> On an item\'s page, <em>Add another</em> beside <em>If this failed</em> adds more items that fail at the same time - both UPSs, say - and the result is worked out for them together, not one by one. The page address keeps the scenario, so you can share or bookmark it. A change\'s <em>could affect</em> works out its items together in the same way.',
         'relationships_tip'     => 'Add new verbs in <strong>Settings &rarr; Relationship Types</strong> &mdash; each verb has an inverse. Three are seeded on first run: <em>depends on</em>, <em>connects to</em>, <em>managed by</em>. Each type also decides whether a failure travels along it, which is what the impact panel follows.',
 
         // 8. When to use which

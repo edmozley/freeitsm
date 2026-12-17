@@ -431,6 +431,8 @@ $translationNamespaces = ['common', 'cmdb'];
 
                     <p><?php echo t('cmdb.help.relationships_body2'); ?></p>
                     <p><?php echo t('cmdb.help.relationships_redundancy'); ?></p>
+                    <p><?php echo t('cmdb.help.relationships_supply'); /* GH #523 */ ?></p>
+                    <p><?php echo t('cmdb.help.relationships_these_failed'); /* GH #523 */ ?></p>
 
                     <div class="help-note">
                         <?php echo t('cmdb.help.relationships_tip'); ?>

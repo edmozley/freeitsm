@@ -7770,10 +7770,27 @@
                 },
                 {
                     "m": "GET",
+                    "p": "\/cmdb\/impact",
+                    "perm": "cmdb_objects.read",
+                    "s": "Impact of several failures at once",
+                    "d": "\"If these failed\" (GH #523): one walk from several CIs that fail at the same time, graded together - not the union of each one's own blast radius. A server fed by two UPSs through a relationship type marked redundant supply is redundancy_reduced when either fails alone, and affected when both are in objects. Returns objects (the CIs as read), blast_radius (the same entries, grades and fields as GET \/cmdb\/objects\/{id}\/impact; the objects themselves are not listed), blast_radius_truncated and blast_radius_grades. Every object must be within the key's companies (404 otherwise) and all in the same company (422). At most 20.",
+                    "params": [
+                        {
+                            "name": "objects",
+                            "in": "query",
+                            "desc": "CI ids that fail together, comma-separated, e.g. 12,15",
+                            "req": true
+                        }
+                    ],
+                    "section": "CMDB",
+                    "slug": "get-cmdb-impact"
+                },
+                {
+                    "m": "GET",
                     "p": "\/cmdb\/objects\/{id}\/impact",
                     "perm": "cmdb_objects.read",
                     "s": "Impact analysis",
-                    "d": "The blast radius: all descendants (with depth), objects referencing this one via object_ref properties, and incoming relationships (things that depend on it). Grades (GH #199): when a relationship type is marked as redundant membership or placement with failover, each blast_radius entry has a grade - affected, may_be_interrupted (a highly available role with another member to restart on), redundancy_reduced (some members of a redundant group lost; not a promise it keeps working) or unknown - with grade_via (the path that gave it) and unknown_via (paths that depend on a missing fact). The most severe established grade wins; a possible failover never softens a hard dependency. blast_radius_grades has used, counts and limits (what the model does not know: quorum, storage, capacity, placement rules, members assumed available). With no such type, every entry is affected, as before.",
+                    "d": "The blast radius: all descendants (with depth), objects referencing this one via object_ref properties, and incoming relationships (things that depend on it). Grades (GH #199): when a relationship type is marked as redundant membership, placement with failover or redundant supply (GH #523: a consumer runs while any of its supplies does), each blast_radius entry has a grade - affected, may_be_interrupted (a highly available role with another member to restart on), redundancy_reduced (some members of a redundant group lost; not a promise it keeps working) or unknown - with grade_via (the path that gave it) and unknown_via (paths that depend on a missing fact). The most severe established grade wins; a possible failover never softens a hard dependency. blast_radius_grades has used, counts and limits (what the model does not know: quorum, storage, capacity, placement rules, members assumed available). With no such type, every entry is affected, as before.",
                     "params": [
                         {
                             "name": "id",

@@ -17,7 +17,10 @@ const RECORD_TYPES = new Set(window.CMDB_RECORD_TYPES || []);
 
 let obj = null;
 let impact = null;            // {descendants, referenced_by_property, referenced_by_relationship}
-let blastRadius = null;       // {nodes:[{id,name,class_name,depth,via_kind,via_label,via_name}], truncated, no_impact_edges_configured}
+let blastRadius = null;
+// GH #523: other CIs that fail at the same time ("If these failed") - ids from ?also=, never names.
+let alsoFailed = (new URLSearchParams(location.search).get('also') || '').split(',').map(Number).filter(n => n > 0);
+let alsoNames = [];          // [{id, name, class_name}] as the server read them       // {nodes:[{id,name,class_name,depth,via_kind,via_label,via_name}], truncated, no_impact_edges_configured}
 let activity = null;          // {open, closed, total_closed}
 let history = null;           // GH #508: {ready, history: [...]} from get_object_history.php
 let historyAll = false;       // GH #508: Show all pressed
@@ -169,8 +172,16 @@ async function loadObject() {
 /** Loads the impact data (descendants, references) and the blast radius from get_object_impact.php. */
 async function loadImpact() {
     try {
-        const data = await (await fetch(API + 'get_object_impact.php?id=' + OBJECT_ID)).json();
-        if (data.success) { impact = data.impact; blastRadius = data.blast_radius || null; }
+        const also = alsoFailed.length ? '&also=' + alsoFailed.join(',') : '';
+        let data = await (await fetch(API + 'get_object_impact.php?id=' + OBJECT_ID + also)).json();
+        if (!data.success && also) {
+            // A CI in the link that this analyst cannot see (or another company's): drop the
+            // scenario rather than show nothing.
+            alsoFailed = [];
+            setAlsoInUrl();
+            data = await (await fetch(API + 'get_object_impact.php?id=' + OBJECT_ID)).json();
+        }
+        if (data.success) { impact = data.impact; blastRadius = data.blast_radius || null; alsoNames = data.also || []; }
     } catch (e) { /* panel degrades to its empty state */ }
 }
 /** Loads the object's open and recently closed tickets from get_object_tickets.php. */
@@ -480,8 +491,15 @@ function aiHtml() {
    The grouped list said the same thing; the chain shows the direction a
    failure travels, which is the point of the panel. */
 function blastHtml() {
-    const head = '<div class="o2-card-head"><span class="o2-card-title">' + esc(window.t('cmdb.impact.if_this_failed')) + '</span>' +
-        (blastRadius && blastRadius.truncated ? '<span class="o2-card-sub">' + esc(window.t('cmdb.impact.blast_truncated')) + '</span>' : '') + '</div>';
+    const several = alsoNames.length > 0;
+    // GH #523: "Add another" - fail more CIs at once and see the combined result.
+    const head = '<div class="o2-card-head"><span class="o2-card-title">' + esc(window.t(several ? 'cmdb.impact.if_these_failed' : 'cmdb.impact.if_this_failed')) + '</span>' +
+        (blastRadius && blastRadius.truncated ? '<span class="o2-card-sub">' + esc(window.t('cmdb.impact.blast_truncated')) + '</span>' : '') +
+        '<button type="button" class="o2-btn small" onclick="openAlsoFailed()">' + esc(window.t('cmdb.impact.add_another')) + '</button></div>' +
+        '<div class="autocomplete-wrap" id="o2AlsoWrap" hidden style="margin-bottom:var(--space-3, 12px)">' +
+            '<input type="text" id="o2AlsoInput" autocomplete="off" placeholder="' + esc(window.t('cmdb.impact.add_another_ph')) + '">' +
+            '<div class="autocomplete-results" id="o2AlsoResults"></div></div>' +
+        (several ? '<div class="o2-via" style="margin-bottom:var(--space-3, 12px)">' + esc(window.t('cmdb.impact.combined_note')) + '</div>' : '');
 
     if (!blastRadius) return '<div class="o2-card" id="o2Blast">' + head +
         '<div class="o2-empty">' + esc(window.t('cmdb.object.working_it_out')) + '</div></div>';
@@ -502,7 +520,15 @@ function blastHtml() {
             '<span class="o2-node-ico">' + iconForClassId(obj.class_id, 20) + '</span>' +
             '<span class="o2-node-txt"><span class="o2-node-name">' + esc(obj.name) + '</span>' +
             '<span class="o2-node-sub">' + esc(obj.class_name) + '</span></span>' +
-        '</div></div></div>';
+        '</div>' +
+        // GH #523: the other CIs failing with it, each with a cross to take it out again.
+        alsoNames.map(a => '<div class="o2-node root">' +
+            '<span class="o2-node-ico">' + iconForClassName(a.class_name, 20) + '</span>' +
+            '<span class="o2-node-txt"><span class="o2-node-name">' + esc(a.name) + '</span>' +
+            '<span class="o2-node-sub">' + esc(a.class_name) + '</span></span>' +
+            '<button type="button" class="o2-cog" style="opacity:1;margin-left:auto;color:inherit" title="' + esc(window.t('cmdb.impact.remove_from_scenario')) + '" aria-label="' + esc(window.t('cmdb.impact.remove_from_scenario')) + '" onclick="removeAlsoFailed(' + Number(a.id) + ')">&times;</button>' +
+        '</div>').join('') +
+        '</div></div>';
 
     for (let d = 1; d <= maxDepth; d++) {
         const at = nodes.filter(n => n.depth === d);
@@ -536,6 +562,46 @@ function blastHtml() {
         '<div class="o2-chain">' + chain + '</div>' +
         limitsHtml() +
     '</div>';
+}
+
+/* ---------------- "If these failed" (GH #523) ---------------- */
+
+/** Puts the scenario's ids in the address, so it can be shared or bookmarked (ids, never names). */
+function setAlsoInUrl() {
+    const u = new URL(location.href);
+    if (alsoFailed.length) u.searchParams.set('also', alsoFailed.join(',')); else u.searchParams.delete('also');
+    // TRAP: window.history, never bare `history` - this file's top-level `let history` (the
+    // CI's change history, GH #508) hides the browser's own, and replaceState is not on it.
+    window.history.replaceState(null, '', u.toString());
+}
+
+/** Reloads the impact for the current scenario and redraws the panel and the stat tiles. */
+async function refreshScenario() {
+    setAlsoInUrl();
+    await loadImpact();
+    render();
+}
+
+/** Shows the search for another CI that fails at the same time. */
+function openAlsoFailed() {
+    const wrap = document.getElementById('o2AlsoWrap');
+    const input = document.getElementById('o2AlsoInput');
+    if (!wrap || !input) return;
+    wrap.hidden = false;
+    input.focus();
+    if (input.dataset.wired) return;
+    input.dataset.wired = '1';
+    wireAutocomplete(input, document.getElementById('o2AlsoResults'), { exclude_id: obj.id }, picked => {
+        const id = Number(picked.id);
+        if (id && id !== Number(obj.id) && !alsoFailed.includes(id)) alsoFailed.push(id);
+        refreshScenario();
+    });
+}
+
+/** Takes a CI back out of the scenario. */
+function removeAlsoFailed(id) {
+    alsoFailed = alsoFailed.filter(x => x !== Number(id));
+    refreshScenario();
 }
 
 /* GH #199 Part C: each item's grade, when a relationship type in the path is marked as

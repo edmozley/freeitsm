@@ -189,6 +189,7 @@ return [
     ['PATCH',  '#^/cmdb/objects/(\d+)$#',                  ['cmdb_objects', 'update'],        'apiCmdbObjectsUpdate'],
     ['DELETE', '#^/cmdb/objects/(\d+)$#',                  ['cmdb_objects', 'delete'],        'apiCmdbObjectsDelete'],
     ['GET',    '#^/cmdb/objects/(\d+)/impact$#',           ['cmdb_objects', 'read'],          'apiCmdbObjectImpact'],
+    ['GET',    '#^/cmdb/impact$#',                         ['cmdb_objects', 'read'],          'apiCmdbImpactMany'],   // GH #523
     ['GET',    '#^/cmdb/objects/(\d+)/history$#',          ['cmdb_objects', 'read'],          'apiCmdbObjectHistory'],   // GH #508
     ['GET',    '#^/cmdb/objects/(\d+)/changes$#',          ['changes', 'read'],               'apiCmdbObjectChanges'],   // GH #509
     ['POST',   '#^/cmdb/objects/(\d+)/relationships$#',    ['cmdb_relationships', 'create'],  'apiCmdbRelationshipsCreate'],

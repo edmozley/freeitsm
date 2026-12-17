@@ -537,6 +537,34 @@ function apiCmdbObjectImpact(PDO $conn, array $apiKey, array $params, array $bod
 }
 
 // ---------------------------------------------------------------------------
+// GET /cmdb/impact?objects=12,15 - "If these failed" (GH #523): one walk from several CIs
+// that fail at the same time, graded together - not the union of each one's blast radius.
+// The same blast_radius shape as /cmdb/objects/{id}/impact. Every CI must be within the
+// key's companies (404 otherwise, as for one) and all in the same company.
+// ---------------------------------------------------------------------------
+function apiCmdbImpactMany(PDO $conn, array $apiKey, array $params, array $body): void {
+    $ids = array_values(array_unique(array_filter(array_map('intval', explode(',', (string)($_GET['objects'] ?? ''))))));
+    if (!$ids) apiError(422, 'missing_field', 'objects is required: one or more CI ids, comma-separated.');
+    if (count($ids) > 20) apiError(422, 'invalid_field', 'At most 20 objects at once.');
+    $scope = null;
+    $objects = [];
+    foreach ($ids as $i => $id) {
+        $row = apiCmdbLoadObject($conn, $id, $apiKey);   // 404 outside the key's companies
+        $s = cmdbImpactTenantScope($conn, $id);
+        if ($i > 0 && $s !== $scope) apiError(422, 'invalid_field', 'All the objects must belong to the same company.');
+        $scope = $s;
+        $objects[] = ['id' => $id, 'name' => $row['name'], 'class_name' => $row['class_name']];
+    }
+    $blast = cmdbBlastRadiusMany($conn, $ids, $scope);
+    apiRespond([
+        'objects' => $objects,
+        'blast_radius' => $blast['nodes'],
+        'blast_radius_truncated' => $blast['truncated'],
+        'blast_radius_grades' => ['used' => $blast['grades_used'], 'counts' => $blast['grade_counts'], 'limits' => $blast['limits']],
+    ]);
+}
+
+// ---------------------------------------------------------------------------
 // GET /cmdb/objects/{id}/history — the CI's change history (GH #508), read-only,
 // like GET /tickets/{id}/audit. Changes made through this API are recorded with
 // source "api". Other CIs are named only within the key's companies.
