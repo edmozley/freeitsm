@@ -381,6 +381,32 @@ return [
         'link'     => 'tickets/',
         'check'    => ['rows', 'ticket_reply_templates', 'analyst_id IS NOT NULL'],
     ],
+    // GH #565: a shared template shown first on tickets in chosen departments.
+    [
+        'id'       => 'tickets.reply_templates_departments',
+        'module'   => 'tickets',
+        'tier'     => 'extra',
+        'category' => 'productivity',
+        'title'    => 'Reply templates for a department',
+        'what'     => 'A shared reply template shown first on tickets in the departments you choose. On other tickets it is folded under Other departments.',
+        'why'      => 'A long Team list is slow to scan. Each ticket shows the answers that fit it at the top, and nothing is out of reach.',
+        'done'     => 'At least one shared reply template is limited to a department.',
+        'link'     => 'tickets/settings/#reply-templates',
+        'check'    => ['rows', 'ticket_reply_template_departments'],
+    ],
+    // GH #564: an analyst's own template suggested for everyone, and accepted.
+    [
+        'id'       => 'tickets.reply_template_suggestions',
+        'module'   => 'tickets',
+        'tier'     => 'extra',
+        'category' => 'productivity',
+        'title'    => 'Suggest a template for everyone',
+        'what'     => 'An analyst suggests one of their own reply templates for everyone. The people who manage the shared templates accept it (editing it first if they like) or decline it with a reason.',
+        'why'      => 'Good answers written by one analyst reach the whole desk, and somebody accountable still checks them first.',
+        'done'     => 'At least one suggested reply template has been accepted.',
+        'link'     => 'tickets/settings/#reply-templates',
+        'check'    => ['rows', 'ticket_reply_template_suggestions', "status = 'accepted'"],
+    ],
     [
         'id'       => 'tickets.email_signatures',
         'module'   => 'tickets',

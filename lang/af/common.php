@@ -713,6 +713,10 @@ return [
             'hyperv' => [
                 'collector' => '\'n Hyper-V-insamelaar het jou aandag nodig',
             ],
+            'reply_template' => [
+                'suggested' => '\'n Antwoordsjabloon is vir almal voorgestel',
+                'decided' => 'Daar is oor jou voorgestelde antwoordsjabloon besluit',
+            ],
         ],
         'pref' => [
             'ticket' => [
@@ -789,6 +793,10 @@ return [
             ],
             'hyperv' => [
                 'collector' => '\'n Hyper-V-insamelaar hou op rapporteer, of \'n groepering se berging kan nie gelees word nie (mense wat Hyper-V-verbindings bestuur)',
+            ],
+            'reply_template' => [
+                'suggested' => '\'n Ontleder stel een van hul eie antwoordsjablone vir almal voor (mense wat die gedeelde antwoordsjablone bestuur)',
+                'decided' => '\'n Antwoordsjabloon wat ek vir almal voorgestel het, word aanvaar of geweier',
             ],
         ],
     ],

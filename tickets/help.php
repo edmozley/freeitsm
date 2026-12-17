@@ -481,6 +481,10 @@ try {
                         <li><?php echo t('tickets.help.faster.templates_team'); ?></li>
                         <li><?php echo t('tickets.help.faster.templates_mine'); ?></li>
                     </ul>
+                    <!-- GH #565 / #564: templates for departments, and suggesting your own -->
+                    <p id="reply-templates-departments"><?php echo t('tickets.help.faster.templates_departments'); ?></p>
+                    <p><?php echo t('tickets.help.faster.templates_suggest'); ?></p>
+                    <p><?php echo t('tickets.help.faster.templates_decide'); ?></p>
                     <p class="help-note"><?php echo t('tickets.help.faster.templates_tip'); ?></p>
 
                     <p><strong><?php echo t('tickets.help.faster.select_heading'); ?></strong></p>

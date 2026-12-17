@@ -713,6 +713,10 @@ return [
             'hyperv' => [
                 'collector' => 'En Hyper-V-innsamler trenger oppmerksomheten din',
             ],
+            'reply_template' => [
+                'suggested' => 'En svarmal er foreslått for alle',
+                'decided' => 'Det er tatt en avgjørelse om svarmalen du foreslo',
+            ],
         ],
         'pref' => [
             'ticket' => [
@@ -789,6 +793,10 @@ return [
             ],
             'hyperv' => [
                 'collector' => 'En Hyper-V-innsamler slutter å rapportere, eller lagringen i en klynge kan ikke leses (de som administrerer Hyper-V-tilkoblinger)',
+            ],
+            'reply_template' => [
+                'suggested' => 'En analytiker foreslår en av sine egne svarmaler for alle (de som administrerer de delte svarmalene)',
+                'decided' => 'En svarmal jeg har foreslått for alle, blir godtatt eller avslått',
             ],
         ],
     ],

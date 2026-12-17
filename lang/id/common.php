@@ -717,6 +717,10 @@ return [
             'portal' => [
                 'registration_pending' => 'Seseorang menunggu untuk diizinkan masuk ke portal',
             ],
+            'reply_template' => [
+                'suggested' => 'Sebuah templat balasan diusulkan untuk semua orang',
+                'decided' => 'Templat balasan yang Anda usulkan sudah diputuskan',
+            ],
         ],
         'pref' => [
             'ticket' => [
@@ -797,6 +801,10 @@ return [
             ],
             'portal' => [
                 'registration_pending' => 'Seseorang mendaftar ke portal dari domain yang belum disetujui dan menunggu untuk diizinkan masuk (administrator)',
+            ],
+            'reply_template' => [
+                'suggested' => 'Seorang analis mengusulkan salah satu templat balasannya sendiri untuk semua orang (orang yang mengelola templat balasan bersama)',
+                'decided' => 'Templat balasan yang saya usulkan untuk semua orang diterima atau ditolak',
             ],
         ],
     ],

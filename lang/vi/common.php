@@ -710,6 +710,10 @@ return [
             'portal' => [
                 'registration_pending' => 'Có người đang chờ được cho vào cổng',
             ],
+            'reply_template' => [
+                'suggested' => 'Một mẫu trả lời được đề xuất dùng chung cho mọi người',
+                'decided' => 'Mẫu trả lời bạn đề xuất đã có quyết định',
+            ],
         ],
         'pref' => [
             'ticket' => [
@@ -780,6 +784,10 @@ return [
             ],
             'portal' => [
                 'registration_pending' => 'Ai đó đăng ký vào cổng từ một tên miền chưa được duyệt và đang chờ được cho vào (quản trị viên)',
+            ],
+            'reply_template' => [
+                'suggested' => 'Một nhân viên hỗ trợ đề xuất một mẫu trả lời riêng của mình cho mọi người (dành cho người quản lý các mẫu trả lời dùng chung)',
+                'decided' => 'Một mẫu trả lời tôi đề xuất cho mọi người được chấp nhận hoặc bị từ chối',
             ],
         ],
     ],

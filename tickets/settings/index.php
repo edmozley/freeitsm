@@ -156,7 +156,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars(pageTitle('tickets', t('tickets.nav.settings'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=31">
-    <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
+    <link rel="stylesheet" href="../../assets/css/inbox.css?v=109">
     <link rel="stylesheet" href="../../assets/css/ticket-type-rules.css?v=3">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <script src="../../assets/js/i18n.js?v=4"></script>
@@ -1920,20 +1920,62 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 <button class="add-btn" onclick="openReplyTemplateModal()"><?php echo htmlspecialchars(t('common.add')); ?></button>
             </div>
             <p style="margin-bottom: 15px; color: var(--text-muted, #666);"><?php echo t('tickets.settings.intros.reply_templates'); ?></p>
+            <!-- GH #565 / #564: shown until Database Verification has made the two new tables. -->
+            <div id="replyTplNotReady" class="rtpl-notice" style="display: none;"><?php echo htmlspecialchars(t('tickets.settings.reply_templates_ui.not_ready')); ?></div>
+            <!-- GH #565: filter the list by the department a template is shown on. -->
+            <div class="rtpl-filter" id="replyTplFilterWrap" style="display: none;">
+                <label for="replyTplFilter"><?php echo htmlspecialchars(t('tickets.settings.reply_templates_ui.filter_label')); ?></label>
+                <select id="replyTplFilter" onchange="renderReplyTemplates()"></select>
+            </div>
             <table>
                 <thead>
                     <tr>
                         <th><?php echo htmlspecialchars(t('tickets.settings.columns.name')); ?></th>
                         <th><?php echo htmlspecialchars(t('tickets.settings.columns.preview')); ?></th>
+                        <th><?php echo htmlspecialchars(t('tickets.settings.reply_templates_ui.col_shown_on')); ?></th>
                         <th><?php echo htmlspecialchars(t('tickets.settings.columns.order')); ?></th>
                         <th><?php echo htmlspecialchars(t('tickets.settings.columns.status')); ?></th>
                         <th><?php echo htmlspecialchars(t('tickets.settings.columns.actions')); ?></th>
                     </tr>
                 </thead>
                 <tbody id="reply-templates-list">
-                    <tr><td colspan="5" style="text-align: center;"><?php echo htmlspecialchars(t('tickets.settings.loading')); ?></td></tr>
+                    <tr><td colspan="6" style="text-align: center;"><?php echo htmlspecialchars(t('tickets.settings.loading')); ?></td></tr>
                 </tbody>
             </table>
+
+            <!-- GH #564: private templates analysts have suggested for everyone. -->
+            <div id="replyTplSuggestions" class="rtpl-suggestions" style="display: none;">
+                <h3 id="suggestions"><?php echo htmlspecialchars(t('tickets.settings.reply_templates_ui.suggestions_heading')); ?> <span class="rtpl-count" id="replyTplSuggestCount"></span></h3>
+                <p class="rtpl-intro"><?php echo htmlspecialchars(t('tickets.settings.reply_templates_ui.suggestions_intro')); ?></p>
+                <table>
+                    <thead>
+                        <tr>
+                            <th><?php echo htmlspecialchars(t('tickets.settings.reply_templates_ui.col_template')); ?></th>
+                            <th><?php echo htmlspecialchars(t('tickets.settings.reply_templates_ui.col_suggested_by')); ?></th>
+                            <th><?php echo htmlspecialchars(t('tickets.settings.reply_templates_ui.col_shown_on')); ?></th>
+                            <th><?php echo htmlspecialchars(t('tickets.settings.reply_templates_ui.col_note')); ?></th>
+                            <th><?php echo htmlspecialchars(t('tickets.settings.reply_templates_ui.col_date')); ?></th>
+                            <th><?php echo htmlspecialchars(t('tickets.settings.columns.actions')); ?></th>
+                        </tr>
+                    </thead>
+                    <tbody id="replyTplSuggestList"></tbody>
+                </table>
+                <details class="rtpl-recent" ontoggle="if (this.open) loadReplyTplDecided()">
+                    <summary><?php echo htmlspecialchars(t('tickets.settings.reply_templates_ui.recent_heading')); ?></summary>
+                    <table>
+                        <thead>
+                            <tr>
+                                <th><?php echo htmlspecialchars(t('tickets.settings.reply_templates_ui.col_template')); ?></th>
+                                <th><?php echo htmlspecialchars(t('tickets.settings.reply_templates_ui.col_suggested_by')); ?></th>
+                                <th><?php echo htmlspecialchars(t('tickets.settings.reply_templates_ui.col_outcome')); ?></th>
+                                <th><?php echo htmlspecialchars(t('tickets.settings.reply_templates_ui.col_decided_by')); ?></th>
+                                <th><?php echo htmlspecialchars(t('tickets.settings.reply_templates_ui.col_date')); ?></th>
+                            </tr>
+                        </thead>
+                        <tbody id="replyTplDecidedList"></tbody>
+                    </table>
+                </details>
+            </div>
         </div>
 
         <!-- Rota Tab -->
@@ -3926,7 +3968,16 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     <div id="replyTemplateMergeCodes" style="display: flex; flex-wrap: wrap; gap: 6px;"></div>
                 </div>
 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;">
+                <!-- GH #565: which tickets it is shown on. Every ticket = no department rows. -->
+                <div class="form-group" id="replyTemplateShownWrap" style="display: none;">
+                    <label><?php echo htmlspecialchars(t('tickets.settings.modals.reply_template.shown_on')); ?></label>
+                    <label class="tpl-scope-choice"><input type="radio" name="replyTplShown" id="replyTplShownEvery" value="every" onchange="switchReplyTplShown()"> <?php echo htmlspecialchars(t('tickets.settings.modals.reply_template.shown_every_ticket')); ?></label>
+                    <label class="tpl-scope-choice"><input type="radio" name="replyTplShown" id="replyTplShownDepts" value="departments" onchange="switchReplyTplShown()"> <?php echo htmlspecialchars(t('tickets.settings.modals.reply_template.shown_departments')); ?></label>
+                    <div class="reply-tpl-dept-list" id="replyTemplateDepts" style="display: none;"></div>
+                    <small style="color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.modals.reply_template.shown_help')); ?></small>
+                </div>
+
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px;" id="replyTemplateOrderRow">
                     <div class="form-group">
                         <label for="replyTemplateOrder"><?php echo htmlspecialchars(t('tickets.settings.modals.reply_template.display_order')); ?></label>
                         <input type="number" id="replyTemplateOrder" value="0" autocomplete="off">
@@ -3946,7 +3997,24 @@ function renderOversizeFields(string $px, bool $withLimits): void
             </div>
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" onclick="closeReplyTemplateModal()"><?php echo htmlspecialchars(t('common.cancel')); ?></button>
-                <button type="submit" form="replyTemplateForm" class="btn btn-primary"><?php echo htmlspecialchars(t('common.save')); ?></button>
+                <button type="submit" form="replyTemplateForm" class="btn btn-primary" id="replyTemplateSubmit"><?php echo htmlspecialchars(t('common.save')); ?></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GH #564: decline a suggested reply template, with a reason the analyst reads -->
+    <div class="modal" id="replyTplDeclineModal">
+        <div class="modal-content" style="max-width: 480px;">
+            <div class="modal-header"><?php echo htmlspecialchars(t('tickets.settings.reply_templates_ui.decline_title')); ?></div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label for="replyTplDeclineReason"><?php echo htmlspecialchars(t('tickets.settings.reply_templates_ui.decline_reason')); ?></label>
+                    <textarea id="replyTplDeclineReason" rows="3" maxlength="500" placeholder="<?php echo htmlspecialchars(t('tickets.settings.reply_templates_ui.decline_placeholder')); ?>"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" onclick="closeReplyTplDecline()"><?php echo htmlspecialchars(t('common.cancel')); ?></button>
+                <button type="button" class="btn btn-primary" onclick="submitReplyTplDecline()"><?php echo htmlspecialchars(t('tickets.settings.reply_templates_ui.decline')); ?></button>
             </div>
         </div>
     </div>
@@ -8785,10 +8853,19 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 const data = await response.json();
                 if (data.success) {
                     renderReplyTemplateMergeCodes(data.merge_codes || {});
+                    // GH #565 / #564: departments for the Shown on column, the filter and
+                    // the editor; both features wait for Database Verification.
+                    replyTplDepartments = data.departments || [];
+                    replyTplDeptReady = !!data.departments_ready;
+                    replyTplSuggestReady = !!data.suggestions_ready;
+                    document.getElementById('replyTplNotReady').style.display = (replyTplDeptReady && replyTplSuggestReady) ? 'none' : '';
+                    fillReplyTplFilter();
                     // Only the shared ones belong on a settings tab. The endpoint also
                     // returns this analyst's own; filtering here keeps one endpoint
                     // serving both callers.
-                    renderReplyTemplates(data.templates.filter(tpl => tpl.scope === 'shared'));
+                    replyTplShared = data.templates.filter(tpl => tpl.scope === 'shared');
+                    renderReplyTemplates();
+                    loadReplyTplSuggestions();
                 } else {
                     showToast('Error loading reply templates: ' + data.error, 'error');
                 }
@@ -8797,13 +8874,61 @@ function renderOversizeFields(string $px, bool $withLimits): void
             }
         }
 
-        function renderReplyTemplates(templates) {
+        // GH #565 / #564 state for the tab.
+        let replyTplShared = [];
+        let replyTplDepartments = [];
+        let replyTplDeptReady = false;
+        let replyTplSuggestReady = false;
+        let replyTplSuggestions = [];
+        let replyTplAccepting = null;   // the suggestion being accepted in the editor, or null
+        let replyTplDeclining = null;
+
+        function replyTplDeptName(id) {
+            const d = replyTplDepartments.find(x => Number(x.id) === Number(id));
+            return d ? d.name : '';
+        }
+
+        /** "Every ticket" or the department names, for the Shown on columns. */
+        function replyTplShownLabel(ids) {
+            if (!ids || !ids.length) return t('tickets.settings.reply_templates_ui.every_ticket');
+            return ids.map(replyTplDeptName).filter(Boolean).join(', ');
+        }
+
+        /** The filter above the list: all, every ticket only, or one department. */
+        function fillReplyTplFilter() {
+            const sel = document.getElementById('replyTplFilter');
+            const wrap = document.getElementById('replyTplFilterWrap');
+            if (!sel || !wrap) return;
+            wrap.style.display = replyTplDeptReady ? '' : 'none';
+            const keep = sel.value;
+            sel.innerHTML = '<option value="">' + escapeHtml(t('tickets.settings.reply_templates_ui.filter_all')) + '</option>'
+                + '<option value="every">' + escapeHtml(t('tickets.settings.reply_templates_ui.filter_every')) + '</option>'
+                + replyTplDepartments.map(d => '<option value="' + Number(d.id) + '">' + escapeHtml(d.name) + '</option>').join('');
+            sel.value = keep;
+            if (sel.value !== keep) sel.value = '';
+        }
+
+        function renderReplyTemplates() {
             const tbody = document.getElementById('reply-templates-list');
             if (!tbody) return;
 
-            if (templates.length === 0) {
-                tbody.innerHTML = '<tr><td colspan="5" style="text-align: center; color: var(--text-faint, #999);">' +
+            if (replyTplShared.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-faint, #999);">' +
                     escapeHtml(t('tickets.settings.reply_templates_empty')) + '</td></tr>';
+                return;
+            }
+            // GH #565: the filter. A department shows the templates for it AND the ones
+            // for every ticket - what an analyst on such a ticket would see first.
+            const f = (document.getElementById('replyTplFilter') || {}).value || '';
+            const templates = replyTplShared.filter(tpl => {
+                const ids = tpl.department_ids || [];
+                if (f === '') return true;
+                if (f === 'every') return ids.length === 0;
+                return ids.length === 0 || ids.includes(Number(f));
+            });
+            if (templates.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-faint, #999);">' +
+                    escapeHtml(t('tickets.settings.reply_templates_ui.filter_none')) + '</td></tr>';
                 return;
             }
 
@@ -8816,6 +8941,7 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 <tr>
                     <td>${escapeHtml(tpl.name)}</td>
                     <td style="color: var(--text-muted, #666);">${escapeHtml(snippet)}</td>
+                    <td>${(tpl.department_ids || []).length ? escapeHtml(replyTplShownLabel(tpl.department_ids)) : '<span style="color: var(--text-muted, #666);">' + escapeHtml(replyTplShownLabel([])) + '</span>'}</td>
                     <td>${tpl.display_order}</td>
                     <td><span class="status-badge status-${tpl.is_active == 1 ? 'active' : 'inactive'}">${tpl.is_active == 1 ? 'Active' : 'Inactive'}</span></td>
                     <td>
@@ -8859,11 +8985,148 @@ function renderOversizeFields(string $px, bool $withLimits): void
                 ? t('tickets.settings.modals.reply_template.edit_title')
                 : t('tickets.settings.modals.reply_template.add_title');
             if (replyTemplateEditor) replyTemplateEditor.setContent(tpl ? tpl.body : '');
+            replyTplAccepting = null;
+            setReplyTplShown(tpl ? (tpl.department_ids || []) : []);
+            document.getElementById('replyTemplateOrderRow').style.display = '';
+            document.getElementById('replyTemplateSubmit').textContent = t('common.save');
             document.getElementById('replyTemplateModal').classList.add('active');
         }
 
         function closeReplyTemplateModal() {
             document.getElementById('replyTemplateModal').classList.remove('active');
+            replyTplAccepting = null;
+        }
+
+        /** GH #565: fill the Shown on choice - [] = every ticket. */
+        function setReplyTplShown(ids) {
+            const wrap = document.getElementById('replyTemplateShownWrap');
+            wrap.style.display = replyTplDeptReady ? '' : 'none';
+            const box = document.getElementById('replyTemplateDepts');
+            // Inactive departments are offered only when the template already uses one,
+            // so saving never quietly drops it.
+            box.innerHTML = replyTplDepartments
+                .filter(d => Number(d.is_active) === 1 || ids.includes(Number(d.id)))
+                .map(d => `<label class="reply-tpl-dept-choice"><input type="checkbox" value="${Number(d.id)}"${ids.includes(Number(d.id)) ? ' checked' : ''}> ${escapeHtml(d.name)}</label>`).join('');
+            document.getElementById(ids.length ? 'replyTplShownDepts' : 'replyTplShownEvery').checked = true;
+            switchReplyTplShown();
+        }
+
+        function switchReplyTplShown() {
+            document.getElementById('replyTemplateDepts').style.display =
+                document.getElementById('replyTplShownDepts').checked ? '' : 'none';
+        }
+
+        /** GH #565: the chosen departments, or null when "these departments" has none ticked. */
+        function readReplyTplShown() {
+            if (!document.getElementById('replyTplShownDepts').checked) return [];
+            const ids = [...document.querySelectorAll('#replyTemplateDepts input:checked')].map(i => Number(i.value));
+            return ids.length ? ids : null;
+        }
+
+        /* ---- GH #564: suggestions ---- */
+
+        async function loadReplyTplSuggestions() {
+            const box = document.getElementById('replyTplSuggestions');
+            if (!box) return;
+            if (!replyTplSuggestReady) { box.style.display = 'none'; return; }
+            box.style.display = '';
+            try {
+                const res = await fetch(API_BASE + 'reply_template_suggestions.php?view=pending');
+                const data = await res.json();
+                replyTplSuggestions = data.success ? data.suggestions : [];
+            } catch (e) {
+                replyTplSuggestions = [];
+            }
+            document.getElementById('replyTplSuggestCount').textContent = replyTplSuggestions.length ? '(' + replyTplSuggestions.length + ')' : '';
+            const tbody = document.getElementById('replyTplSuggestList');
+            if (!replyTplSuggestions.length) {
+                tbody.innerHTML = '<tr><td colspan="6" style="text-align: center; color: var(--text-faint, #999);">'
+                    + escapeHtml(t('tickets.settings.reply_templates_ui.suggestions_none')) + '</td></tr>';
+                return;
+            }
+            tbody.innerHTML = replyTplSuggestions.map(s => {
+                const plain = s.body.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+                const snippet = plain.length > 70 ? plain.slice(0, 70) + '…' : plain;
+                return `
+                <tr>
+                    <td><strong>${escapeHtml(s.name)}</strong><div class="rtpl-snippet">${escapeHtml(snippet)}</div></td>
+                    <td>${escapeHtml(s.suggested_by_name || '')}</td>
+                    <td>${escapeHtml(replyTplShownLabel(s.department_ids))}</td>
+                    <td>${escapeHtml(s.note || '')}</td>
+                    <td style="white-space: nowrap;">${escapeHtml(formatReplyTplDate(s.created_datetime))}</td>
+                    <td style="white-space: nowrap;">
+                        <button type="button" class="btn btn-primary rtpl-btn" onclick="openReplyTplAccept(${Number(s.id)})">${escapeHtml(t('tickets.settings.reply_templates_ui.accept'))}</button>
+                        <button type="button" class="btn btn-secondary rtpl-btn" onclick="openReplyTplDecline(${Number(s.id)})">${escapeHtml(t('tickets.settings.reply_templates_ui.decline'))}</button>
+                    </td>
+                </tr>`;
+            }).join('');
+        }
+
+        async function loadReplyTplDecided() {
+            const tbody = document.getElementById('replyTplDecidedList');
+            try {
+                const res = await fetch(API_BASE + 'reply_template_suggestions.php?view=decided');
+                const data = await res.json();
+                const rows = data.success ? data.suggestions : [];
+                tbody.innerHTML = rows.length ? rows.map(s => `
+                    <tr>
+                        <td>${escapeHtml(s.name)}</td>
+                        <td>${escapeHtml(s.suggested_by_name || '')}</td>
+                        <td>${escapeHtml(t('tickets.settings.reply_templates_ui.status_' + (s.status === 'accepted' ? 'accepted' : 'declined')))}${s.decline_reason ? '<div class="rtpl-snippet">' + escapeHtml(s.decline_reason) + '</div>' : ''}</td>
+                        <td>${escapeHtml(s.decided_by_name || '')}</td>
+                        <td style="white-space: nowrap;">${escapeHtml(formatReplyTplDate(s.decided_datetime))}</td>
+                    </tr>`).join('')
+                    : '<tr><td colspan="5" style="text-align: center; color: var(--text-faint, #999);">' + escapeHtml(t('tickets.settings.reply_templates_ui.recent_none')) + '</td></tr>';
+            } catch (e) { /* the summary stays empty */ }
+        }
+
+        /** Server times are UTC; show them in the analyst's own clock. */
+        function formatReplyTplDate(utc) {
+            if (!utc) return '';
+            const d = new Date(String(utc).replace(' ', 'T') + 'Z');
+            return isNaN(d) ? String(utc) : d.toLocaleDateString();
+        }
+
+        /** Accept opens the ordinary editor, filled with the suggestion - change anything first. */
+        function openReplyTplAccept(id) {
+            const s = replyTplSuggestions.find(x => Number(x.id) === Number(id));
+            if (!s) return;
+            openReplyTemplateModal({ id: '', name: s.name, body: s.body, display_order: 0, is_active: 1, department_ids: s.department_ids });
+            replyTplAccepting = s.id;
+            document.getElementById('replyTemplateModalTitle').textContent = t('tickets.settings.modals.reply_template.accept_title');
+            document.getElementById('replyTemplateOrderRow').style.display = 'none';
+            document.getElementById('replyTemplateSubmit').textContent = t('tickets.settings.reply_templates_ui.accept');
+        }
+
+        function openReplyTplDecline(id) {
+            replyTplDeclining = id;
+            document.getElementById('replyTplDeclineReason').value = '';
+            document.getElementById('replyTplDeclineModal').classList.add('active');
+        }
+
+        function closeReplyTplDecline() {
+            document.getElementById('replyTplDeclineModal').classList.remove('active');
+            replyTplDeclining = null;
+        }
+
+        async function submitReplyTplDecline() {
+            try {
+                const res = await fetch(API_BASE + 'reply_template_suggestions.php', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'decline', id: replyTplDeclining, reason: document.getElementById('replyTplDeclineReason').value })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    closeReplyTplDecline();
+                    showToast(t('tickets.settings.reply_templates_ui.declined'), 'success');
+                    loadReplyTplSuggestions();
+                } else {
+                    showToast('Error: ' + data.error, 'error');
+                }
+            } catch (e) {
+                showToast('Error', 'error');
+            }
         }
 
         async function editReplyTemplate(id) {
@@ -8917,6 +9180,41 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     return;
                 }
 
+                // GH #565: Shown on. "These departments" with none ticked is refused
+                // here rather than quietly saved as every ticket.
+                const departmentIds = replyTplDeptReady ? readReplyTplShown() : [];
+                if (departmentIds === null) {
+                    showToast(t('tickets.settings.modals.reply_template.departments_required'), 'error');
+                    return;
+                }
+
+                // GH #564: accepting a suggestion makes the shared template through the
+                // suggestions endpoint, which also marks it accepted and tells the analyst.
+                if (replyTplAccepting) {
+                    try {
+                        const res = await fetch(API_BASE + 'reply_template_suggestions.php', {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify({
+                                action: 'accept', id: replyTplAccepting,
+                                name: document.getElementById('replyTemplateName').value,
+                                body: body, department_ids: departmentIds
+                            })
+                        });
+                        const data = await res.json();
+                        if (data.success) {
+                            showToast(t('tickets.settings.reply_templates_ui.accepted'), 'success');
+                            closeReplyTemplateModal();
+                            loadReplyTemplates();
+                        } else {
+                            showToast('Error: ' + data.error, 'error');
+                        }
+                    } catch (error) {
+                        showToast('Error', 'error');
+                    }
+                    return;
+                }
+
                 const payload = {
                     id: document.getElementById('replyTemplateId').value || null,
                     name: document.getElementById('replyTemplateName').value,
@@ -8925,6 +9223,9 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     display_order: parseInt(document.getElementById('replyTemplateOrder').value) || 0,
                     is_active: document.getElementById('replyTemplateActive').checked ? 1 : 0
                 };
+                // Sent only once Database Verification has made the table; before
+                // that, leaving it out keeps whatever the template has.
+                if (replyTplDeptReady) payload.department_ids = departmentIds;
 
                 try {
                     const response = await fetch(API_BASE + 'save_reply_template.php', {

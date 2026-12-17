@@ -722,6 +722,10 @@ return [
             'portal' => [
                 'registration_pending' => 'Jemand wartet darauf, ins Portal gelassen zu werden',
             ],
+            'reply_template' => [
+                'suggested' => 'Eine Antwortvorlage wurde für alle vorgeschlagen',
+                'decided' => 'Über Ihre vorgeschlagene Antwortvorlage wurde entschieden',
+            ],
         ],
         'pref' => [
             'ticket' => [
@@ -802,6 +806,10 @@ return [
             ],
             'portal' => [
                 'registration_pending' => 'Jemand registriert sich im Portal mit einer Domain, die niemand freigegeben hat, und wartet auf Freigabe (Administratoren)',
+            ],
+            'reply_template' => [
+                'suggested' => 'Ein Agent schlägt eine seiner eigenen Antwortvorlagen für alle vor (für alle, die die gemeinsamen Antwortvorlagen verwalten)',
+                'decided' => 'Eine Antwortvorlage, die ich für alle vorgeschlagen habe, wird angenommen oder abgelehnt',
             ],
         ],
     ],

@@ -717,6 +717,10 @@ return [
             'portal' => [
                 'registration_pending' => 'Quelqu\'un attend d\'être admis sur le portail',
             ],
+            'reply_template' => [
+                'suggested' => 'Un modèle de réponse a été proposé pour tout le monde',
+                'decided' => 'Une décision a été prise sur le modèle de réponse que vous avez proposé',
+            ],
         ],
         'pref' => [
             'ticket' => [
@@ -797,6 +801,10 @@ return [
             ],
             'portal' => [
                 'registration_pending' => 'Quelqu\'un s\'inscrit sur le portail depuis un domaine que personne n\'a approuvé et attend d\'être admis (administrateurs)',
+            ],
+            'reply_template' => [
+                'suggested' => 'Un analyste propose l\'un de ses modèles de réponse pour tout le monde (personnes qui gèrent les modèles de réponse partagés)',
+                'decided' => 'Un modèle de réponse que j\'ai proposé pour tout le monde est accepté ou refusé',
             ],
         ],
     ],

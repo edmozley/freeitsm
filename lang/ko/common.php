@@ -710,6 +710,10 @@ return [
             'portal' => [
                 'registration_pending' => '포털 가입 승인을 기다리는 사람이 있습니다',
             ],
+            'reply_template' => [
+                'suggested' => '회신 템플릿이 모든 사용자용으로 제안되었습니다',
+                'decided' => '제안하신 회신 템플릿에 대한 결정이 내려졌습니다',
+            ],
         ],
         'pref' => [
             'ticket' => [
@@ -780,6 +784,10 @@ return [
             ],
             'portal' => [
                 'registration_pending' => '누군가 승인되지 않은 도메인으로 포털에 가입하고 승인을 기다릴 때(관리자)',
+            ],
+            'reply_template' => [
+                'suggested' => '에이전트가 자신의 회신 템플릿 하나를 모든 사용자용으로 제안할 때 (공유 회신 템플릿을 관리하는 사용자)',
+                'decided' => '내가 모든 사용자용으로 제안한 회신 템플릿이 수락되거나 거절될 때',
             ],
         ],
     ],

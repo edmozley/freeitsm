@@ -14,6 +14,8 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3545 | Tickets | Feature | Reply templates: an analyst can suggest one of their own templates for everyone; the people who manage the shared templates get a notification and accept it (editing it first) or decline it with a reason, and the analyst is told either way - their own copy stays (GH #564). |
+| 3544 | Tickets | Feature | Reply templates: a shared template can be shown on every ticket or on tickets in chosen departments - the reply window lists the ones for the ticket's department first and folds the rest under Other departments; the settings list gains a Shown on column and filter (GH #565). |
 | 3543 | Reporting | Feature | Import logs: with "Log every import in detail" on (Reporting -> Settings), every Cost centres and Accounts import is logged step by step on Reporting -> Logs -> Imports - the file and its fingerprint, where the server kept it and that it was deleted, the columns recognised, and what happened to every row (GH #557). |
 | 3542 | Languages | Fix | Multi-line strings in German, and the workflow domains placeholder in 23 languages, are stored as \n escapes, so they read the same on a Windows checkout as on Linux. |
 | 3541 | Languages | Improvement | German: the 587 strings missing in 6.7.0 are translated (ticket participants, Knowledge, Assets, Files and more), so German is at 100% (PR #579 by @Dr4inder). |

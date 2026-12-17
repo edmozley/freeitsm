@@ -750,6 +750,10 @@ return [
             'portal' => [
                 'registration_pending' => 'Somebody is waiting to be let into the portal',
             ],
+            'reply_template' => [
+                'suggested' => 'A reply template was suggested for everyone',   // GH #564
+                'decided'   => 'Your suggested reply template was decided',      // GH #564
+            ],
         ],
         // Labels for the per-type switches on the Preferences page. Same nesting
         // rule as above, and for the same reason.
@@ -836,6 +840,10 @@ return [
             ],
             'portal' => [
                 'registration_pending' => 'Somebody signs up for the portal from a domain nobody approved and waits to be let in (administrators)',
+            ],
+            'reply_template' => [
+                'suggested' => 'An analyst suggests one of their own reply templates for everyone (people who manage the shared reply templates)',   // GH #564
+                'decided'   => 'A reply template I suggested for everyone is accepted or declined',   // GH #564
             ],
         ],
     ],

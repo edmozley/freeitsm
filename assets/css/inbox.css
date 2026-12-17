@@ -4245,6 +4245,48 @@ body .tox-tinymce-aux {
 }
 .reply-tpl-menu-action:hover { background: var(--surface-3, #f5f5f5); }
 
+/* GH #565: templates for other departments, folded under one toggle row. */
+.reply-tpl-others-toggle {
+    display: flex; align-items: center; gap: var(--space-2, 8px); width: 100%;
+    text-align: left; padding: var(--space-2, 8px) var(--space-3, 12px); background: none; border: none;
+    cursor: pointer; font-size: var(--font-size-sm, 12px); color: var(--text-muted, #666);
+}
+.reply-tpl-others-toggle:hover { background: var(--surface-3, #f5f5f5); color: var(--text, #333); }
+.reply-tpl-chevron { display: inline-block; width: 10px; }
+.reply-tpl-others .reply-tpl-insert { padding-left: var(--space-5, 20px) !important; }
+.reply-tpl-dept {
+    margin-left: var(--space-2, 8px); font-size: var(--font-size-xs, 11px); color: var(--text-faint, #999);
+}
+/* GH #564: a private template already waiting for a decision. */
+.reply-tpl-suggested {
+    font-size: var(--font-size-xs, 11px); color: var(--text-muted, #666);
+    background: var(--surface-2, #ebebeb); border-radius: var(--radius-sm, 4px);
+    padding: 0 var(--space-1, 4px); white-space: nowrap;
+}
+.reply-tpl-dept-list {
+    display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-1, 4px) var(--space-3, 12px);
+    max-height: 180px; overflow-y: auto; margin: var(--space-2, 8px) 0 0 var(--space-5, 20px);
+}
+.reply-tpl-dept-choice { display: flex; align-items: center; gap: var(--space-2, 8px); font-size: var(--font-size-md, 13px); font-weight: 400; }
+.reply-tpl-radio { display: flex; align-items: center; gap: var(--space-2, 8px); font-weight: 400; font-size: var(--font-size-md, 13px); margin-top: var(--space-1, 4px); }
+
+/* GH #565 / #564 on Tickets -> Settings -> Reply templates (this sheet is loaded there). */
+.rtpl-notice {
+    margin-bottom: var(--space-3, 12px); padding: var(--space-2, 8px) var(--space-3, 12px);
+    background: var(--warning-bg, #fef3c7); color: var(--warning-text, #92400e);
+    border-radius: var(--radius-md, 6px); font-size: var(--font-size-md, 13px);
+}
+.rtpl-filter { display: flex; align-items: center; gap: var(--space-2, 8px); margin-bottom: var(--space-3, 12px); font-size: var(--font-size-md, 13px); }
+.rtpl-filter select { min-width: 220px; }
+.rtpl-suggestions { margin-top: var(--space-6, 24px); }
+.rtpl-suggestions h3 { margin: 0 0 var(--space-1, 4px); font-size: var(--font-size-lg, 14px); }
+.rtpl-count { color: var(--text-muted, #666); font-weight: 400; }
+.rtpl-intro { margin: 0 0 var(--space-3, 12px); color: var(--text-muted, #666); font-size: var(--font-size-md, 13px); }
+.rtpl-snippet { color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); margin-top: var(--space-1, 4px); }
+.rtpl-btn { padding: var(--space-1, 4px) var(--space-2, 8px); font-size: var(--font-size-sm, 12px); }
+.rtpl-recent { margin-top: var(--space-4, 16px); }
+.rtpl-recent summary { cursor: pointer; color: var(--text-muted, #666); font-size: var(--font-size-md, 13px); margin-bottom: var(--space-2, 8px); }
+
 /* --- Multi-select in the ticket list (#910) --- */
 
 /* Shift+click across rows would otherwise smear the browser's text selection

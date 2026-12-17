@@ -2127,6 +2127,30 @@ return [
         'updated_datetime'  => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
     ],
 
+    // GH #565: the departments a shared reply template is shown on (none = every ticket).
+    'ticket_reply_template_departments' => [
+        'template_id'       => 'INT NOT NULL',
+        'department_id'     => 'INT NOT NULL',
+    ],
+
+    // GH #564: a private reply template suggested for everyone, waiting for (or past) a
+    // decision by somebody with Manage the shared reply templates. name/body are a copy.
+    'ticket_reply_template_suggestions' => [
+        'id'                  => 'INT NOT NULL AUTO_INCREMENT',
+        'template_id'         => 'INT NULL',
+        'analyst_id'          => 'INT NULL',
+        'name'                => 'VARCHAR(100) NOT NULL',
+        'body'                => 'LONGTEXT NOT NULL',
+        'department_ids'      => 'TEXT NULL',
+        'note'                => 'VARCHAR(500) NULL',
+        'status'              => "VARCHAR(20) NOT NULL DEFAULT 'pending'",
+        'decided_by'          => 'INT NULL',
+        'decided_datetime'    => 'DATETIME NULL',
+        'decline_reason'      => 'VARCHAR(500) NULL',
+        'shared_template_id'  => 'INT NULL',
+        'created_datetime'    => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+
     // GH #563: a reply or forward started and not yet sent. One per analyst + ticket + mode;
     // only its author reads it. See includes/ticket_reply_drafts.php.
     'ticket_reply_drafts' => [

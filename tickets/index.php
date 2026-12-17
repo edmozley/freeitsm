@@ -64,7 +64,7 @@ $translationNamespaces = ['common', 'tickets'];
     <title><?php echo htmlspecialchars(pageTitle('tickets', t('tickets.nav.inbox'))); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=31">
     <link rel="stylesheet" href="../checklists/ticket_checklist.css?v=4">
-    <link rel="stylesheet" href="../assets/css/inbox.css?v=108">
+    <link rel="stylesheet" href="../assets/css/inbox.css?v=109">
     <link rel="stylesheet" href="../assets/css/address-suggest.css?v=1">   <!-- GH #307 -->
     <link rel="stylesheet" href="../assets/css/save-to-files.css?v=1">
     <link rel="stylesheet" href="../assets/css/files-picker.css?v=1">
@@ -535,6 +535,32 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
             <div class="modal-footer">
                 <button class="btn btn-secondary" onclick="closeSaveReplyTemplateModal()"><?php echo htmlspecialchars(t('common.cancel')); ?></button>
                 <button class="btn btn-primary" onclick="savePersonalReplyTemplate()"><?php echo htmlspecialchars(t('common.save')); ?></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GH #564: suggest one of your own reply templates for everyone -->
+    <div class="modal" id="suggestReplyTemplateModal">
+        <div class="modal-content" style="max-width: 520px;">
+            <div class="modal-header"><?php echo htmlspecialchars(t('tickets.reply_modal.suggest_title')); ?>: <span id="suggestReplyTemplateName"></span></div>
+            <div class="modal-body">
+                <p class="form-hint" style="font-size:var(--font-size-sm, 12px);color:var(--text-muted,#666);margin:0 0 var(--space-3, 12px);">
+                    <?php echo htmlspecialchars(t('tickets.reply_modal.suggest_hint')); ?>
+                </p>
+                <div class="form-group">
+                    <label class="form-label"><?php echo htmlspecialchars(t('tickets.reply_modal.suggest_shown_on')); ?></label>
+                    <label class="reply-tpl-radio"><input type="radio" name="suggestShownOn" id="suggestShownEvery" checked> <?php echo htmlspecialchars(t('tickets.reply_modal.shown_every_ticket')); ?></label>
+                    <label class="reply-tpl-radio"><input type="radio" name="suggestShownOn" id="suggestShownDepts"> <?php echo htmlspecialchars(t('tickets.reply_modal.shown_departments')); ?></label>
+                    <div class="reply-tpl-dept-list" id="suggestReplyTemplateDepts"></div>
+                </div>
+                <div class="form-group">
+                    <label class="form-label" for="suggestReplyTemplateNote"><?php echo htmlspecialchars(t('tickets.reply_modal.suggest_note')); ?></label>
+                    <textarea class="form-input" id="suggestReplyTemplateNote" rows="3" maxlength="500" placeholder="<?php echo htmlspecialchars(t('tickets.reply_modal.suggest_note_placeholder')); ?>"></textarea>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="closeSuggestReplyTemplateModal()"><?php echo htmlspecialchars(t('common.cancel')); ?></button>
+                <button class="btn btn-primary" onclick="submitSuggestReplyTemplate()"><?php echo htmlspecialchars(t('tickets.reply_modal.suggest_button')); ?></button>
             </div>
         </div>
     </div>
@@ -1264,7 +1290,7 @@ if (($ticketsModuleOn['knowledge'] ?? false) !== false) {
     } ?>
     <script>window.TICKET_LINK_STATUS = <?php echo json_encode($__linkStatus, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;</script>
     <script src="../assets/js/history-timeline.js?v=1"></script>   <!-- GH #430 -->
-    <script src="../assets/js/inbox.js?v=236"></script>
+    <script src="../assets/js/inbox.js?v=237"></script>
     <script src="../assets/js/ticket-folders-pane.js?v=2"></script>   <!-- discussion #292 -->
     <script src="../assets/js/ticket-watchers.js?v=2"></script>
     <script src="../assets/js/ticket-participants.js?v=5"></script>

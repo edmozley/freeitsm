@@ -717,6 +717,10 @@ return [
             'portal' => [
                 'registration_pending' => 'Ktoś czeka na wpuszczenie do portalu',
             ],
+            'reply_template' => [
+                'suggested' => 'Zaproponowano szablon odpowiedzi dla wszystkich',
+                'decided' => 'Zapadła decyzja w sprawie zaproponowanego przez Ciebie szablonu odpowiedzi',
+            ],
         ],
         'pref' => [
             'ticket' => [
@@ -797,6 +801,10 @@ return [
             ],
             'portal' => [
                 'registration_pending' => 'Ktoś rejestruje się w portalu z domeny, której nikt nie zatwierdził, i czeka na wpuszczenie (administratorzy)',
+            ],
+            'reply_template' => [
+                'suggested' => 'Analityk proponuje jeden ze swoich szablonów odpowiedzi dla wszystkich (osoby zarządzające współdzielonymi szablonami odpowiedzi)',
+                'decided' => 'Szablon odpowiedzi, który zaproponowałem dla wszystkich, zostaje zaakceptowany lub odrzucony',
             ],
         ],
     ],

@@ -717,6 +717,10 @@ return [
             'portal' => [
                 'registration_pending' => 'Nogen venter på at blive lukket ind på portalen',
             ],
+            'reply_template' => [
+                'suggested' => 'En svarskabelon er foreslået til alle',
+                'decided' => 'Der er taget stilling til din foreslåede svarskabelon',
+            ],
         ],
         'pref' => [
             'ticket' => [
@@ -797,6 +801,10 @@ return [
             ],
             'portal' => [
                 'registration_pending' => 'Nogen tilmelder sig portalen fra et domæne, som ingen har godkendt, og venter på at blive lukket ind (administratorer)',
+            ],
+            'reply_template' => [
+                'suggested' => 'En medarbejder foreslår en af sine egne svarskabeloner til alle (dem, der administrerer de delte svarskabeloner)',
+                'decided' => 'En svarskabelon, jeg har foreslået til alle, bliver godkendt eller afvist',
             ],
         ],
     ],

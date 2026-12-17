@@ -3574,6 +3574,44 @@ CREATE TABLE IF NOT EXISTS `ticket_reply_templates` (
     CONSTRAINT `fk_reply_tpl_tenant` FOREIGN KEY (`tenant_id`) REFERENCES `tenants` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- GH #565: which departments a SHARED reply template is shown on. No rows = every
+-- ticket (today's behaviour). Rows = tickets in those departments come first in the
+-- reply window; on other tickets it is folded under "Other departments", never hidden.
+CREATE TABLE IF NOT EXISTS `ticket_reply_template_departments` (
+    `template_id`       INT NOT NULL,
+    `department_id`     INT NOT NULL,
+    PRIMARY KEY (`template_id`, `department_id`),
+    KEY `idx_reply_tpl_dept_department` (`department_id`),
+    CONSTRAINT `fk_reply_tpl_dept_template` FOREIGN KEY (`template_id`) REFERENCES `ticket_reply_templates` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_reply_tpl_dept_department` FOREIGN KEY (`department_id`) REFERENCES `departments` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- GH #564: an analyst suggests one of their private reply templates for everyone.
+-- name/body are a COPY taken when it was suggested, so editing or deleting the private
+-- template afterwards changes nothing waiting for a decision. department_ids is a JSON
+-- list (empty = every ticket). status: pending | accepted | declined.
+CREATE TABLE IF NOT EXISTS `ticket_reply_template_suggestions` (
+    `id`                  INT NOT NULL AUTO_INCREMENT,
+    `template_id`         INT NULL,
+    `analyst_id`          INT NULL,
+    `name`                VARCHAR(100) NOT NULL,
+    `body`                LONGTEXT NOT NULL,
+    `department_ids`      TEXT NULL,
+    `note`                VARCHAR(500) NULL,
+    `status`              VARCHAR(20) NOT NULL DEFAULT 'pending',
+    `decided_by`          INT NULL,
+    `decided_datetime`    DATETIME NULL,
+    `decline_reason`      VARCHAR(500) NULL,
+    `shared_template_id`  INT NULL,
+    `created_datetime`    DATETIME NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    KEY `idx_reply_tpl_sugg_status` (`status`),
+    KEY `idx_reply_tpl_sugg_template` (`template_id`),
+    KEY `idx_reply_tpl_sugg_analyst` (`analyst_id`),
+    CONSTRAINT `fk_reply_tpl_sugg_template` FOREIGN KEY (`template_id`) REFERENCES `ticket_reply_templates` (`id`) ON DELETE SET NULL,
+    CONSTRAINT `fk_reply_tpl_sugg_analyst` FOREIGN KEY (`analyst_id`) REFERENCES `analysts` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- GH #563: a reply or forward an analyst started and has not sent yet - kept so they
 -- can close the window, check something and carry on. One per analyst, ticket and
 -- mode ('reply' | 'forward'); only its author ever reads it. Deleted when it is sent

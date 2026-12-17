@@ -713,6 +713,10 @@ return [
             'hyperv' => [
                 'collector' => 'Een Hyper-V-collector heeft je aandacht nodig',
             ],
+            'reply_template' => [
+                'suggested' => 'Er is een antwoordsjabloon voorgesteld voor iedereen',
+                'decided' => 'Er is een besluit genomen over je voorgestelde antwoordsjabloon',
+            ],
         ],
         'pref' => [
             'ticket' => [
@@ -789,6 +793,10 @@ return [
             ],
             'hyperv' => [
                 'collector' => 'Een Hyper-V-collector meldt niets meer, of de opslag van een cluster kan niet worden gelezen (mensen die Hyper-V-verbindingen beheren)',
+            ],
+            'reply_template' => [
+                'suggested' => 'Een analist stelt een van zijn eigen antwoordsjablonen voor iedereen voor (voor wie de gedeelde antwoordsjablonen beheert)',
+                'decided' => 'Een antwoordsjabloon dat ik voor iedereen heb voorgesteld, wordt geaccepteerd of afgewezen',
             ],
         ],
     ],

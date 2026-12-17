@@ -717,6 +717,10 @@ return [
             'portal' => [
                 'registration_pending' => 'Alguien espera que le den acceso al portal',
             ],
+            'reply_template' => [
+                'suggested' => 'Se ha propuesto una plantilla de respuesta para todos',
+                'decided' => 'Se ha decidido sobre la plantilla de respuesta que propuso',
+            ],
         ],
         'pref' => [
             'ticket' => [
@@ -797,6 +801,10 @@ return [
             ],
             'portal' => [
                 'registration_pending' => 'Alguien se registra en el portal desde un dominio que nadie ha aprobado y espera que le den acceso (administradores)',
+            ],
+            'reply_template' => [
+                'suggested' => 'Un analista propone una de sus propias plantillas de respuesta para todos (quienes gestionan las plantillas de respuesta compartidas)',
+                'decided' => 'Una plantilla de respuesta que propuse para todos se acepta o se rechaza',
             ],
         ],
     ],

@@ -9420,6 +9420,12 @@ function selectEmailByTicketId(ticketId) {
 
 let replyTemplateCache = null;
 let saveReplyTemplateMode = { mode: 'new', id: null };
+// GH #565 / #564: what came with the list - the departments, the open ticket's own
+// department, and whether suggestions are switched on (Database Verification done).
+let replyTemplateMeta = { departments: [], ticket_department_id: null, suggestions_ready: false };
+// The folded "Other departments" group - stays as the analyst left it while the page is open.
+let replyTplOthersOpen = false;
+let suggestReplyTemplateId = null;
 
 /**
  * Returns the analyst's reply templates (shared and personal) from get_reply_templates.php, cached unless `force` is true.
@@ -9430,9 +9436,16 @@ let saveReplyTemplateMode = { mode: 'new', id: null };
 async function loadReplyTemplatesForPicker(force = false) {
     if (replyTemplateCache && !force) return replyTemplateCache;
     try {
-        const res = await fetch(API_BASE + 'get_reply_templates.php');
+        // GH #565: the open ticket, so the server can say which department it is in.
+        const tid = currentEmail && currentEmail.ticket_id ? '?ticket_id=' + encodeURIComponent(currentEmail.ticket_id) : '';
+        const res = await fetch(API_BASE + 'get_reply_templates.php' + tid);
         const data = await res.json();
         replyTemplateCache = data.success ? data.templates : [];
+        replyTemplateMeta = {
+            departments: (data.success && data.departments) || [],
+            ticket_department_id: data.success ? (data.ticket_department_id ?? null) : null,
+            suggestions_ready: !!(data.success && data.suggestions_ready),
+        };
     } catch (e) {
         replyTemplateCache = [];
     }
@@ -9486,8 +9499,27 @@ function renderReplyTemplateMenu() {
     const shared = (replyTemplateCache || []).filter(t => t.scope === 'shared');
     const mine   = (replyTemplateCache || []).filter(t => t.scope === 'mine');
 
+    // GH #565: a shared template for every ticket, or for this ticket's department,
+    // comes first; the rest are folded under "Other departments" - never hidden
+    // (decided with @bigtrodat: still reachable when a ticket is in the wrong place).
+    const ticketDept = replyTemplateMeta.ticket_department_id;
+    const forHere = tpl => !(tpl.department_ids || []).length || (ticketDept !== null && tpl.department_ids.includes(Number(ticketDept)));
+    const sharedHere  = shared.filter(forHere);
+    const sharedOther = shared.filter(tpl => !forHere(tpl));
+    const deptName = id => { const d = (replyTemplateMeta.departments || []).find(x => Number(x.id) === Number(id)); return d ? d.name : ''; };
+    const sharedRow = tpl => `
+            <div class="reply-tpl-menu-row">
+                <button type="button" class="reply-tpl-insert" onclick="insertReplyTemplate(${tpl.id})" title="${escapeHtml(tpl.name)}">${escapeHtml(tpl.name)}</button>
+            </div>`;
+    const otherRow = tpl => `
+            <div class="reply-tpl-menu-row">
+                <button type="button" class="reply-tpl-insert" onclick="insertReplyTemplate(${tpl.id})" title="${escapeHtml(tpl.name)}">${escapeHtml(tpl.name)}<span class="reply-tpl-dept">${escapeHtml((tpl.department_ids || []).map(deptName).filter(Boolean).join(', '))}</span></button>
+            </div>`;
+
     const editIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>';
     const binIcon  = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+    // GH #564: "share with everyone" - people arrow, for Suggest.
+    const shareIcon = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6M22 11h-6"/></svg>';
 
     let html = '';
 
@@ -9495,10 +9527,13 @@ function renderReplyTemplateMenu() {
     if (shared.length === 0) {
         html += '<div class="reply-tpl-menu-empty">' + escapeHtml(t('tickets.reply_modal.templates_none_team')) + '</div>';
     } else {
-        html += shared.map(tpl => `
-            <div class="reply-tpl-menu-row">
-                <button type="button" class="reply-tpl-insert" onclick="insertReplyTemplate(${tpl.id})" title="${escapeHtml(tpl.name)}">${escapeHtml(tpl.name)}</button>
-            </div>`).join('');
+        html += sharedHere.map(sharedRow).join('');
+        if (sharedOther.length) {
+            html += `<button type="button" class="reply-tpl-others-toggle" aria-expanded="${replyTplOthersOpen ? 'true' : 'false'}" onclick="event.stopPropagation(); toggleReplyTplOthers()">
+                        <span class="reply-tpl-chevron">${replyTplOthersOpen ? '&#9662;' : '&#9656;'}</span> ${escapeHtml(t('tickets.reply_modal.templates_other_departments').replace('%d', sharedOther.length))}
+                     </button>`;
+            if (replyTplOthersOpen) html += '<div class="reply-tpl-others">' + sharedOther.map(otherRow).join('') + '</div>';
+        }
     }
 
     html += '<div class="reply-tpl-menu-sep"></div>';
@@ -9509,6 +9544,9 @@ function renderReplyTemplateMenu() {
         html += mine.map(tpl => `
             <div class="reply-tpl-menu-row">
                 <button type="button" class="reply-tpl-insert" onclick="insertReplyTemplate(${tpl.id})" title="${escapeHtml(tpl.name)}">${escapeHtml(tpl.name)}</button>
+                ${!replyTemplateMeta.suggestions_ready ? '' : (tpl.suggested
+                    ? `<span class="reply-tpl-suggested" title="${escapeHtml(t('tickets.reply_modal.template_suggested_title'))}">${escapeHtml(t('tickets.reply_modal.template_suggested'))}</span>`
+                    : `<button type="button" class="reply-tpl-mini" onclick="event.stopPropagation(); openSuggestReplyTemplateModal(${tpl.id})" title="${escapeHtml(t('tickets.reply_modal.template_suggest'))}">${shareIcon}</button>`)}
                 <button type="button" class="reply-tpl-mini" onclick="event.stopPropagation(); openSaveReplyTemplateModal('update', ${tpl.id})" title="${escapeHtml(t('tickets.reply_modal.template_update'))}">${editIcon}</button>
                 <button type="button" class="reply-tpl-mini danger" onclick="event.stopPropagation(); deleteMyReplyTemplate(${tpl.id})" title="${escapeHtml(t('common.delete'))}">${binIcon}</button>
             </div>`).join('');
@@ -9520,6 +9558,69 @@ function renderReplyTemplateMenu() {
              </button>`;
 
     menu.innerHTML = html;
+}
+
+/** GH #565: opens or folds the "Other departments" group in the Templates menu. */
+function toggleReplyTplOthers() {
+    replyTplOthersOpen = !replyTplOthersOpen;
+    renderReplyTemplateMenu();
+}
+
+/**
+ * GH #564: opens the Suggest for everyone window for one of the analyst's own templates.
+ *
+ * @param number id  the private template
+ */
+function openSuggestReplyTemplateModal(id) {
+    closeReplyTemplateMenu();
+    suggestReplyTemplateId = id;
+    const tpl = (replyTemplateCache || []).find(x => Number(x.id) === Number(id));
+    document.getElementById('suggestReplyTemplateName').textContent = tpl ? tpl.name : '';
+    document.getElementById('suggestReplyTemplateNote').value = '';
+    document.getElementById('suggestShownEvery').checked = true;
+    const list = document.getElementById('suggestReplyTemplateDepts');
+    list.innerHTML = (replyTemplateMeta.departments || []).filter(d => Number(d.is_active) === 1).map(d => `
+        <label class="reply-tpl-dept-choice"><input type="checkbox" value="${Number(d.id)}" onchange="document.getElementById('suggestShownDepts').checked = true"> ${escapeHtml(d.name)}</label>`).join('');
+    document.getElementById('suggestReplyTemplateModal').classList.add('active');
+}
+
+/** Closes the Suggest for everyone window. */
+function closeSuggestReplyTemplateModal() {
+    document.getElementById('suggestReplyTemplateModal').classList.remove('active');
+    suggestReplyTemplateId = null;
+}
+
+/** Sends the suggestion (reply_template_suggestions.php, action suggest). */
+async function submitSuggestReplyTemplate() {
+    const depts = document.getElementById('suggestShownDepts').checked
+        ? [...document.querySelectorAll('#suggestReplyTemplateDepts input:checked')].map(i => Number(i.value))
+        : [];
+    if (document.getElementById('suggestShownDepts').checked && depts.length === 0) {
+        showToast(t('tickets.reply_modal.suggest_departments_required'), 'error');
+        return;
+    }
+    try {
+        const res = await fetch(API_BASE + 'reply_template_suggestions.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                action: 'suggest',
+                template_id: suggestReplyTemplateId,
+                department_ids: depts,
+                note: document.getElementById('suggestReplyTemplateNote').value,
+            }),
+        });
+        const data = await res.json();
+        if (data.success) {
+            closeSuggestReplyTemplateModal();
+            showToast(t('tickets.reply_modal.suggest_sent'), 'success');
+            await loadReplyTemplatesForPicker(true);
+        } else {
+            showToast(data.error || 'Error', 'error');
+        }
+    } catch (e) {
+        showToast('Error', 'error');
+    }
 }
 
 /**

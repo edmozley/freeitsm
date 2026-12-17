@@ -111,7 +111,12 @@ function replyTemplatesVisibleTo(PDO $conn, int $analystId, bool $activeOnly = t
         $activeWhere,
         'display_order, name'
     );
-    foreach ($shared as &$row) { $row['scope'] = 'shared'; }
+    // GH #565: the departments each shared one is shown on ([] = every ticket).
+    $deptMap = replyTemplateDepartmentMap($conn, array_column($shared, 'id'));
+    foreach ($shared as &$row) {
+        $row['scope'] = 'shared';
+        $row['department_ids'] = $deptMap[(int)$row['id']] ?? [];
+    }
     unset($row);
 
     $sql = "SELECT id, name, body, display_order, is_active
@@ -156,4 +161,146 @@ function replyTemplateWriteScope(PDO $conn, int $analystId, int $templateId): ?s
     if ($row['analyst_id'] === null)              return 'shared';
     if ((int)$row['analyst_id'] === $analystId)   return 'mine';
     return null;   // somebody else's private template — invisible AND untouchable
+}
+
+/* ===================================================================================
+ * GH #565 - which departments a SHARED template is shown on
+ * ===================================================================================
+ *
+ * ticket_reply_template_departments holds one row per template and department. No
+ * rows means "every ticket" - which is what every template had before this, so an
+ * upgrade changes nothing. The reply window puts the templates for every ticket and
+ * for the ticket's own department first, and folds the rest under "Other
+ * departments" (decided by @bigtrodat, 15 Dec 2026 - folded, never hidden).
+ *
+ * TRAP: this is about ORDER in the picker, not access. A template limited to HR is
+ * still insertable on any ticket (render_reply_template.php does not look at it) -
+ * hiding it there would only break "Other departments".
+ *
+ * TRAP: the foreign keys in freeitsm.sql exist on a fresh install only; Database
+ * Verification does not add them. So delete_reply_template.php removes the links
+ * itself, and every read joins `departments` so a deleted department's leftover
+ * row never counts.
+ */
+
+/**
+ * Has Database Verification created the department links table yet? Until it has,
+ * every template is for every ticket, exactly as before.
+ */
+function replyTemplateDeptLinksReady(PDO $conn): bool {
+    static $ready = null;
+    if ($ready !== null) return $ready;
+    try {
+        $conn->query('SELECT 1 FROM ticket_reply_template_departments LIMIT 0');
+        $ready = true;
+    } catch (Throwable) {
+        $ready = false;
+    }
+    return $ready;
+}
+
+/**
+ * The departments each template is shown on.
+ *
+ * @param int[] $templateIds  template ids to look up
+ * @return array<int,int[]>  template id => department ids (sorted); a template with none is left out
+ */
+function replyTemplateDepartmentMap(PDO $conn, array $templateIds): array {
+    $ids = array_values(array_unique(array_filter(array_map('intval', $templateIds), fn($i) => $i > 0)));
+    if (!$ids || !replyTemplateDeptLinksReady($conn)) return [];
+    $in = implode(',', array_fill(0, count($ids), '?'));
+    $stmt = $conn->prepare(
+        "SELECT l.template_id, l.department_id
+           FROM ticket_reply_template_departments l
+           JOIN departments d ON d.id = l.department_id
+          WHERE l.template_id IN ($in)
+          ORDER BY l.template_id, l.department_id"
+    );
+    $stmt->execute($ids);
+    $map = [];
+    foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $r) {
+        $map[(int)$r['template_id']][] = (int)$r['department_id'];
+    }
+    return $map;
+}
+
+/**
+ * Keep only department ids that exist. Anything else in the request - a typo, a
+ * deleted department, a string - is dropped rather than refused: the result is
+ * still a valid choice, and "every ticket" is what an empty list means.
+ *
+ * @param mixed $raw  what the request sent (expected: a list of ids)
+ * @return int[]
+ */
+function replyTemplateCleanDepartmentIds(PDO $conn, $raw): array {
+    if (!is_array($raw)) return [];
+    $ids = array_values(array_unique(array_filter(array_map('intval', $raw), fn($i) => $i > 0)));
+    if (!$ids) return [];
+    $in = implode(',', array_fill(0, count($ids), '?'));
+    $stmt = $conn->prepare("SELECT id FROM departments WHERE id IN ($in) ORDER BY id");
+    $stmt->execute($ids);
+    return array_map('intval', $stmt->fetchAll(PDO::FETCH_COLUMN));
+}
+
+/**
+ * Replace the departments a shared template is shown on. An empty list = every ticket.
+ * Does nothing before Database Verification has made the table (the template then
+ * stays for every ticket, which is the safe reading).
+ *
+ * @param int[] $departmentIds  already cleaned with replyTemplateCleanDepartmentIds()
+ */
+function replyTemplateSetDepartments(PDO $conn, int $templateId, array $departmentIds): void {
+    if (!replyTemplateDeptLinksReady($conn)) return;
+    $conn->prepare('DELETE FROM ticket_reply_template_departments WHERE template_id = ?')->execute([$templateId]);
+    $ins = $conn->prepare('INSERT INTO ticket_reply_template_departments (template_id, department_id) VALUES (?, ?)');
+    foreach ($departmentIds as $d) $ins->execute([$templateId, (int)$d]);
+}
+
+/**
+ * The department of the ticket being answered - only when this analyst may open the
+ * ticket. Anything else answers null, which puts every department-limited template
+ * under "Other departments" (never an error: the picker still works).
+ *
+ * @param int $ticketId  the ticket in the reply window (0 = none, e.g. a new email)
+ */
+function replyTemplateTicketDepartment(PDO $conn, int $analystId, int $ticketId): ?int {
+    if ($ticketId <= 0) return null;
+    try {
+        if (!analystCanAccessTicket($conn, $analystId, $ticketId)) return null;
+        $stmt = $conn->prepare('SELECT department_id FROM tickets WHERE id = ?');
+        $stmt->execute([$ticketId]);
+        $d = $stmt->fetchColumn();
+        return ($d === false || $d === null) ? null : (int)$d;
+    } catch (Throwable) {
+        return null;
+    }
+}
+
+/**
+ * The active departments, for the "Shown on" choice and the picker's labels.
+ *
+ * @return array<int,array{id:int,name:string}>
+ */
+function replyTemplateDepartmentList(PDO $conn): array {
+    try {
+        $rows = $conn->query('SELECT id, name, is_active FROM departments ORDER BY display_order, name')->fetchAll(PDO::FETCH_ASSOC);
+    } catch (Throwable) {
+        return [];
+    }
+    return array_map(fn($r) => ['id' => (int)$r['id'], 'name' => (string)$r['name'], 'is_active' => (int)($r['is_active'] ?? 1)], $rows);
+}
+
+/**
+ * Which company a SHARED template written now belongs to, following the ticket_types
+ * rule (design section 7): the MSP/Default context authors global defaults (tenant_id
+ * NULL); a client context authors that company's own. One home for the rule, because
+ * save_reply_template.php and accepting a suggestion (GH #564) both create shared ones.
+ *
+ * @param int $analystId  whoever is writing it - their active company decides
+ */
+function replyTemplateSharedTenantId(PDO $conn, int $analystId): ?int {
+    $multi        = isMultiTenant($conn);
+    $activeId     = getActiveTenantId($conn, $analystId);
+    $isDefaultCtx = (!$multi || $activeId === getDefaultTenantId($conn));
+    return $isDefaultCtx ? null : $activeId;
 }

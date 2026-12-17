@@ -103,6 +103,8 @@ $primaryKeys = [
     'project_task_flow'         => ['project_id', 'day', 'status_id'],
     // Microsoft Teams alerts: one workflow per channel and alert.
     'msteams_channel_workflows' => ['channel_id', 'alert_key'],
+    // GH #565: one row per shared reply template and department it is shown on.
+    'ticket_reply_template_departments' => ['template_id', 'department_id'],
     // GH #199 Part B: one mapping per connection, one sync-owned row per relationship, one decision per object.
     'virt_cmdb_mappings'        => 'connection_id',
     'cmdb_relationship_sources' => 'relationship_id',

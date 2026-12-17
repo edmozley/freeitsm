@@ -265,6 +265,11 @@ class NotificationsService
             // service failed - to the analysts who manage access services, and to whoever
             // asked for it. On: a failed change is never silent (access_services.php).
             'access.change_failed'       => ['default' => true,  'entity' => 'access_service'],
+            // GH #564: an analyst suggests their own reply template for everyone - to the
+            // people with Manage the shared reply templates; and the decision back to them.
+            // On: each is somebody waiting on you, or the answer you are waiting for.
+            'reply_template.suggested'   => ['default' => true,  'entity' => 'reply_template_suggestion'],
+            'reply_template.decided'     => ['default' => true,  'entity' => 'reply_template'],
             // GH #513: a problem was resolved while tickets you are working are linked to it -
             // one per problem per assignee, not one per ticket (ProblemsService::tellLinkedTickets()).
             // On: those are the tickets nobody looks at again otherwise.

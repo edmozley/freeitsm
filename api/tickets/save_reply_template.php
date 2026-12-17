@@ -2,7 +2,11 @@
 /**
  * API Endpoint: create or update a reply template.
  *
- * POST { id?, name, body, scope: 'shared'|'mine', is_active?, display_order? }
+ * POST { id?, name, body, scope: 'shared'|'mine', is_active?, display_order?, department_ids? }
+ *
+ * department_ids (GH #565): the departments a SHARED template is shown on; [] or absent
+ * = every ticket. Ignored for a private one. Left out entirely = keep what it has, so an
+ * older caller that never sends it does not wipe the choice.
  *
  * TWO DIFFERENT PERMISSION RULES IN ONE ENDPOINT
  * ----------------------------------------------
@@ -83,14 +87,10 @@ try {
         }
     }
 
-    // Which company a SHARED template belongs to, following the ticket_types rule
-    // (design §7): the MSP/Default context authors global defaults (tenant_id NULL);
-    // a client context authors that company's own. A PRIVATE template is never
-    // tenant-scoped — it is one person's text and follows them everywhere.
-    $multi        = isMultiTenant($conn);
-    $activeId     = getActiveTenantId($conn, $analystId);
-    $isDefaultCtx = (!$multi || $activeId === getDefaultTenantId($conn));
-    $tenantId     = ($scope === 'shared' && !$isDefaultCtx) ? $activeId : null;
+    // Which company a SHARED template belongs to - replyTemplateSharedTenantId() holds
+    // the rule. A PRIVATE template is never tenant-scoped - it is one person's text and
+    // follows them everywhere.
+    $tenantId     = $scope === 'shared' ? replyTemplateSharedTenantId($conn, $analystId) : null;
     $ownerId      = ($scope === 'mine') ? $analystId : null;
 
     if ($id) {
@@ -109,6 +109,14 @@ try {
         );
         $stmt->execute([$name, $body, $ownerId, $tenantId, $isActive, $displayOrder]);
         $id = (int)$conn->lastInsertId();
+    }
+
+    // GH #565: the departments it is shown on. Private templates have none (they
+    // follow their author), so making one private clears any it had.
+    if ($scope === 'mine') {
+        replyTemplateSetDepartments($conn, $id, []);
+    } elseif (array_key_exists('department_ids', $data ?? [])) {
+        replyTemplateSetDepartments($conn, $id, replyTemplateCleanDepartmentIds($conn, $data['department_ids']));
     }
 
     echo json_encode(['success' => true, 'id' => $id]);

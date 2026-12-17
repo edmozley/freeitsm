@@ -45,6 +45,11 @@ try {
         requireCapabilityJson(Cap::TICKETS_REPLY_TEMPLATES);
     }
 
+    // GH #565: its department links first - the foreign key that would cascade them
+    // exists on fresh installs only (Database Verification does not add it).
+    if (replyTemplateDeptLinksReady($conn)) {
+        $conn->prepare("DELETE FROM ticket_reply_template_departments WHERE template_id = ?")->execute([$id]);
+    }
     $stmt = $conn->prepare("DELETE FROM ticket_reply_templates WHERE id = ?");
     $stmt->execute([$id]);
 

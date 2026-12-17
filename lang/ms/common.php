@@ -713,6 +713,10 @@ return [
             'hyperv' => [
                 'collector' => 'Pengumpul Hyper-V memerlukan perhatian anda',
             ],
+            'reply_template' => [
+                'suggested' => 'Templat balasan telah dicadangkan untuk semua',
+                'decided' => 'Keputusan telah dibuat tentang templat balasan yang anda cadangkan',
+            ],
         ],
         'pref' => [
             'ticket' => [
@@ -789,6 +793,10 @@ return [
             ],
             'hyperv' => [
                 'collector' => 'Pengumpul Hyper-V berhenti melaporkan, atau storan kluster tidak dapat dibaca (orang yang menguruskan sambungan Hyper-V)',
+            ],
+            'reply_template' => [
+                'suggested' => 'Penganalisis mencadangkan salah satu templat balasan mereka sendiri untuk semua (bagi yang mengurus templat balasan dikongsi)',
+                'decided' => 'Templat balasan yang saya cadangkan untuk semua diterima atau ditolak',
             ],
         ],
     ],

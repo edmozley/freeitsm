@@ -713,6 +713,10 @@ return [
             'hyperv' => [
                 'collector' => 'Um coletor do Hyper-V precisa da sua atenção',
             ],
+            'reply_template' => [
+                'suggested' => 'Um modelo de resposta foi sugerido para todos',
+                'decided' => 'Seu modelo de resposta sugerido recebeu uma decisão',
+            ],
         ],
         'pref' => [
             'ticket' => [
@@ -789,6 +793,10 @@ return [
             ],
             'hyperv' => [
                 'collector' => 'Um coletor do Hyper-V para de reportar ou o armazenamento de um cluster não pode ser lido (pessoas que gerenciam conexões do Hyper-V)',
+            ],
+            'reply_template' => [
+                'suggested' => 'Um analista sugere um dos próprios modelos de resposta para todos (quem gerencia os modelos de resposta compartilhados)',
+                'decided' => 'Um modelo de resposta que sugeri para todos é aceito ou recusado',
             ],
         ],
     ],
