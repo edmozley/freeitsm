@@ -131,6 +131,11 @@ return [
         'no_assets_found' => 'Tidak ada yang cocok. Coba model, nomor seri, atau lokasi.',
         'related_events' => 'Acara kalender terkait',
         'no_related_tasks' => 'Tidak ada tugas terkait',
+        'related_licences' => 'Lisensi perangkat lunak',
+        'no_related_licences' => 'Tidak ada lisensi yang ditautkan ke kontrak ini. Tautkan dari Perangkat Lunak -> Lisensi, pada lisensinya.',
+        'licences_load_failed' => 'Lisensi tidak dapat dimuat.',
+        'licence_seats' => '{n} seat',
+        'licence_renews' => 'diperpanjang',
         'no_related_events' => 'Tidak ada acara terkait',
         'tasks_load_failed' => 'Gagal memuat tugas',
         'events_load_failed' => 'Gagal memuat acara',
@@ -537,9 +542,7 @@ return [
             'toast_deleted' => 'RFP dihapus',
             'delete_failed' => 'Gagal menghapus:',
             'delete_failed_short' => 'Gagal menghapus',
-            'delete_confirm' => 'Hapus RFP "{name}"?\\
-\\
-Ini akan menghapus permanen semua dokumen, persyaratan, skor, dan riwayat untuk RFP ini.',
+            'delete_confirm' => "Hapus RFP \"{name}\"?\\\n\\\nIni akan menghapus permanen semua dokumen, persyaratan, skor, dan riwayat untuk RFP ini.",
         ],
         'help' => [
             'page_title' => 'Service Desk - Bantuan RFP Builder',
@@ -735,9 +738,7 @@ Ini akan menghapus permanen semua dokumen, persyaratan, skor, dan riwayat untuk 
             'saved' => 'tersimpan',
             'error_prefix' => 'kesalahan:',
             'save_failed_short' => 'Gagal menyimpan',
-            'remove_confirm' => 'Hapus pemasok ini dari RFP?\\
-\\
-Skor apa pun yang sudah dimasukkan untuk mereka akan dihapus. Data pemasok itu sendiri tetap ada di daftar pemasok utama Anda.',
+            'remove_confirm' => "Hapus pemasok ini dari RFP?\\\n\\\nSkor apa pun yang sudah dimasukkan untuk mereka akan dihapus. Data pemasok itu sendiri tetap ada di daftar pemasok utama Anda.",
             'remove_failed' => 'Gagal menghapus:',
             'remove_failed_short' => 'Gagal menghapus',
             'pick_first' => 'Pilih pemasok terlebih dahulu',
@@ -836,9 +837,7 @@ Skor apa pun yang sudah dimasukkan untuk mereka akan dihapus. Data pemasok itu s
             'no_text_extracted' => '(tidak ada teks yang diekstrak)',
             'failed_to_load' => 'Gagal memuat:',
             'reextract_failed' => 'Ekstrak ulang gagal:',
-            'delete_confirm' => 'Hapus "{name}"?\\
-\\
-Persyaratan hasil ekstrak dari dokumen ini juga akan dihapus.',
+            'delete_confirm' => "Hapus \"{name}\"?\\\n\\\nPersyaratan hasil ekstrak dari dokumen ini juga akan dihapus.",
         ],
         'document' => [
             'page_title' => 'Dokumen RFP',
@@ -899,20 +898,11 @@ Persyaratan hasil ekstrak dari dokumen ini juga akan dihapus.',
             'section_n' => 'Bagian #{n}',
             'this_section' => 'bagian ini',
             'restyle_section' => 'Gaya ulang bagian',
-            'restyle_section_msg' => 'Gaya ulang "{name}"?\\
-\\
-AI akan menerapkan panduan gaya pada konten yang ada tanpa mengubah isinya. Versi saat ini akan disimpan ke riwayat terlebih dahulu.',
-            'restyle_framing_msg' => 'Gaya ulang {name}?\\
-\\
-AI akan menerapkan panduan gaya pada konten yang ada tanpa mengubah isinya.',
+            'restyle_section_msg' => "Gaya ulang \"{name}\"?\\\n\\\nAI akan menerapkan panduan gaya pada konten yang ada tanpa mengubah isinya. Versi saat ini akan disimpan ke riwayat terlebih dahulu.",
+            'restyle_framing_msg' => "Gaya ulang {name}?\\\n\\\nAI akan menerapkan panduan gaya pada konten yang ada tanpa mengubah isinya.",
             'nothing_to_generate' => 'Belum ada yang dibuat — jalankan konsolidasi terlebih dahulu.',
             'generate_sections' => 'Buat bagian',
-            'generate_confirm' => 'Buat {total} bagian?\\
-\\
-• {framing} bagian kerangka (pendahuluan, lingkup, instruksi tanggapan)\\
-• {cats} bagian kategori\\
-\\
-Masing-masing memakan waktu 30-90 detik. Bagian yang sudah dibuat dan masukannya tidak berubah akan dilewati secara otomatis.',
+            'generate_confirm' => "Buat {total} bagian?\\\n\\\n• {framing} bagian kerangka (pendahuluan, lingkup, instruksi tanggapan)\\\n• {cats} bagian kategori\\\n\\\nMasing-masing memakan waktu 30-90 detik. Bagian yang sudah dibuat dan masukannya tidak berubah akan dilewati secara otomatis.",
             'tag_framing' => 'Kerangka —',
             'tag_restyle' => 'Gaya ulang —',
             'skipped_unchanged' => 'dilewati (tidak berubah)',
@@ -933,9 +923,7 @@ Masing-masing memakan waktu 30-90 detik. Bagian yang sudah dibuat dan masukannya
             'restore' => 'Pulihkan',
             'no_earlier_versions' => 'Belum ada versi sebelumnya — setiap penyimpanan dan pembuatan ulang akan muncul di sini.',
             'confirm' => 'Konfirmasi',
-            'restore_confirm' => 'Pulihkan versi sebelumnya ini?\\
-\\
-Versi saat ini akan disimpan ke riwayat terlebih dahulu, sehingga ini dapat dibatalkan.',
+            'restore_confirm' => "Pulihkan versi sebelumnya ini?\\\n\\\nVersi saat ini akan disimpan ke riwayat terlebih dahulu, sehingga ini dapat dibatalkan.",
             'restore_failed' => 'Gagal memulihkan:',
             'restore_failed_short' => 'Gagal memulihkan',
         ],
@@ -968,9 +956,7 @@ Versi saat ini akan disimpan ke riwayat terlebih dahulu, sehingga ini dapat diba
             'meta_confidence' => 'Keyakinan AI:',
             'none_paren' => '(tidak ada)',
             'text_empty' => 'Teks persyaratan tidak boleh kosong.',
-            'delete_confirm' => 'Hapus persyaratan ini?\\
-\\
-"{preview}"',
+            'delete_confirm' => "Hapus persyaratan ini?\\\n\\\n\"{preview}\"",
         ],
         'preview' => [
             'title_prefix' => 'Pratinjau',
@@ -1102,11 +1088,7 @@ Versi saat ini akan disimpan ke riwayat terlebih dahulu, sehingga ini dapat diba
             'resolution_dismissed' => 'diabaikan',
             'resolution_merged' => 'digabung',
             'run_ai_title' => 'Jalankan konsolidasi AI',
-            'run_ai_msg' => 'Jalankan konsolidasi AI sekarang?\\
-\\
-Proses ini memakan waktu 60-180 detik dan menggantikan konsolidasi, kategori, dan konflik yang ada untuk RFP ini.\\
-\\
-Anda dapat melihat AI bekerja secara langsung di jendela yang terbuka.',
+            'run_ai_msg' => "Jalankan konsolidasi AI sekarang?\\\n\\\nProses ini memakan waktu 60-180 detik dan menggantikan konsolidasi, kategori, dan konflik yang ada untuk RFP ini.\\\n\\\nAnda dapat melihat AI bekerja secara langsung di jendela yang terbuka.",
             'run_label' => 'Jalankan',
             'complete' => 'Konsolidasi selesai',
             'failed' => 'Konsolidasi gagal',
@@ -1120,12 +1102,8 @@ Anda dapat melihat AI bekerja secara langsung di jendela yang terbuka.',
             'summary_consolidated' => '{n} terkonsolidasi',
             'summary_conflicts' => '{n} konflik',
             'summary_orphans' => '{n} tanpa kategori',
-            'lock_confirm' => 'Kunci seluruh {n} persyaratan terkonsolidasi untuk pembuatan Fase 4?\\
-\\
-Semua alat pengeditan akan dinonaktifkan sampai Anda membuka kuncinya lagi.',
-            'unlock_confirm' => 'Buka kunci persyaratan terkonsolidasi untuk diedit?\\
-\\
-Jika pembuatan Fase 4 sudah memakainya, bagian yang dibuat ulang akan mencerminkan perubahan apa pun yang Anda lakukan.',
+            'lock_confirm' => "Kunci seluruh {n} persyaratan terkonsolidasi untuk pembuatan Fase 4?\\\n\\\nSemua alat pengeditan akan dinonaktifkan sampai Anda membuka kuncinya lagi.",
+            'unlock_confirm' => "Buka kunci persyaratan terkonsolidasi untuk diedit?\\\n\\\nJika pembuatan Fase 4 sudah memakainya, bagian yang dibuat ulang akan mencerminkan perubahan apa pun yang Anda lakukan.",
             'lock_failed_short' => 'Gagal mengunci',
             'selected_for_merge' => '{n} dipilih untuk digabung',
             'uncategorised_option' => '(Tanpa kategori)',
@@ -1134,11 +1112,7 @@ Jika pembuatan Fase 4 sudah memakainya, bagian yang dibuat ulang akan mencermink
             'remove_row' => 'Hapus baris ini',
             'text_required' => 'Teks persyaratan wajib diisi.',
             'load_failed' => 'Gagal memuat data terkonsolidasi',
-            'delete_confirm' => 'Hapus persyaratan terkonsolidasi ini?\\
-\\
-"{preview}"\\
-\\
-Item sumber yang tertaut tidak akan tersentuh.',
+            'delete_confirm' => "Hapus persyaratan terkonsolidasi ini?\\\n\\\n\"{preview}\"\\\n\\\nItem sumber yang tertaut tidak akan tersentuh.",
             'split_min_rows' => 'Pemisahan memerlukan minimal 2 baris. Batalkan pemisahan jika Anda hanya menginginkan satu.',
             'every_row_text' => 'Setiap baris baru memerlukan teks persyaratan.',
             'split_failed' => 'Pemisahan gagal:',
@@ -1165,7 +1139,6 @@ Item sumber yang tertaut tidak akan tersentuh.',
             'reopen_failed_short' => 'Gagal membuka kembali',
         ],
     ],
-    // Watchtower links that open the list already filtered (discussion #388)
     'watch_filter' => [
         'expiring' => 'Berakhir dalam {days} hari',
         'notice' => 'Tanggal pemberitahuan dalam {days} hari',

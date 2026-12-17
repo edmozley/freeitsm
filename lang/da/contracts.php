@@ -131,6 +131,11 @@ return [
         'no_assets_found' => 'Intet matchede. Prøv en model, et serienummer eller en placering.',
         'related_events' => 'Relaterede kalenderbegivenheder',
         'no_related_tasks' => 'Ingen relaterede opgaver',
+        'related_licences' => 'Softwarelicenser',
+        'no_related_licences' => 'Ingen licenser er knyttet til denne kontrakt. Knyt en fra Software -> Licenser, på licensen.',
+        'licences_load_failed' => 'Licenserne kunne ikke indlæses.',
+        'licence_seats' => '{n} pladser',
+        'licence_renews' => 'fornyes',
         'no_related_events' => 'Ingen relaterede begivenheder',
         'tasks_load_failed' => 'Kunne ikke hente opgaver',
         'events_load_failed' => 'Kunne ikke hente begivenheder',
@@ -537,9 +542,7 @@ return [
             'toast_deleted' => 'RFP slettet',
             'delete_failed' => 'Kunne ikke slette:',
             'delete_failed_short' => 'Kunne ikke slette',
-            'delete_confirm' => 'Slet RFP "{name}"?\\
-\\
-Dette fjerner permanent alle dokumenter, krav, scorer og historik for denne RFP.',
+            'delete_confirm' => "Slet RFP \"{name}\"?\\\n\\\nDette fjerner permanent alle dokumenter, krav, scorer og historik for denne RFP.",
         ],
         'help' => [
             'page_title' => 'Service Desk - Hjælp til RFP Builder',
@@ -735,9 +738,7 @@ Dette fjerner permanent alle dokumenter, krav, scorer og historik for denne RFP.
             'saved' => 'gemt',
             'error_prefix' => 'fejl:',
             'save_failed_short' => 'Kunne ikke gemme',
-            'remove_confirm' => 'Fjern denne leverandør fra RFP\'en?\\
-\\
-Eventuelle scorer, der allerede er indtastet for dem, slettes. Selve leverandørposten forbliver på din hovedliste over leverandører.',
+            'remove_confirm' => "Fjern denne leverandør fra RFP'en?\\\n\\\nEventuelle scorer, der allerede er indtastet for dem, slettes. Selve leverandørposten forbliver på din hovedliste over leverandører.",
             'remove_failed' => 'Kunne ikke fjerne:',
             'remove_failed_short' => 'Kunne ikke fjerne',
             'pick_first' => 'Vælg en leverandør først',
@@ -836,9 +837,7 @@ Eventuelle scorer, der allerede er indtastet for dem, slettes. Selve leverandør
             'no_text_extracted' => '(ingen tekst udtrukket)',
             'failed_to_load' => 'Kunne ikke indlæse:',
             'reextract_failed' => 'Udtræk igen mislykkedes:',
-            'delete_confirm' => 'Slet "{name}"?\\
-\\
-Eventuelle udtrukne krav fra dette dokument fjernes også.',
+            'delete_confirm' => "Slet \"{name}\"?\\\n\\\nEventuelle udtrukne krav fra dette dokument fjernes også.",
         ],
         'document' => [
             'page_title' => 'RFP-dokument',
@@ -899,20 +898,11 @@ Eventuelle udtrukne krav fra dette dokument fjernes også.',
             'section_n' => 'Afsnit #{n}',
             'this_section' => 'dette afsnit',
             'restyle_section' => 'Tilpas afsnit',
-            'restyle_section_msg' => 'Tilpas "{name}"?\\
-\\
-AI\'en anvender stilguiden på det eksisterende indhold uden at ændre, hvad der står. Den nuværende version gemmes først som et øjebliksbillede i historikken.',
-            'restyle_framing_msg' => 'Tilpas {name}?\\
-\\
-AI\'en anvender stilguiden på det eksisterende indhold uden at ændre, hvad der står.',
+            'restyle_section_msg' => "Tilpas \"{name}\"?\\\n\\\nAI'en anvender stilguiden på det eksisterende indhold uden at ændre, hvad der står. Den nuværende version gemmes først som et øjebliksbillede i historikken.",
+            'restyle_framing_msg' => "Tilpas {name}?\\\n\\\nAI'en anvender stilguiden på det eksisterende indhold uden at ændre, hvad der står.",
             'nothing_to_generate' => 'Intet at generere endnu — kør konsolidering først.',
             'generate_sections' => 'Generér afsnit',
-            'generate_confirm' => 'Generér {total} afsnit?\\
-\\
-• {framing} rammeafsnit (indledning, omfang, svarinstruktioner)\\
-• {cats} kategoriafsnit\\
-\\
-Hver tager 30-90 sekunder. Allerede genererede afsnit, hvis input ikke er ændret, springes automatisk over.',
+            'generate_confirm' => "Generér {total} afsnit?\\\n\\\n• {framing} rammeafsnit (indledning, omfang, svarinstruktioner)\\\n• {cats} kategoriafsnit\\\n\\\nHver tager 30-90 sekunder. Allerede genererede afsnit, hvis input ikke er ændret, springes automatisk over.",
             'tag_framing' => 'Rammeafsnit —',
             'tag_restyle' => 'Tilpas —',
             'skipped_unchanged' => 'sprunget over (uændret)',
@@ -933,9 +923,7 @@ Hver tager 30-90 sekunder. Allerede genererede afsnit, hvis input ikke er ændre
             'restore' => 'Gendan',
             'no_earlier_versions' => 'Ingen tidligere versioner endnu — hver gemning og gen-generering vises her.',
             'confirm' => 'Bekræft',
-            'restore_confirm' => 'Gendan denne tidligere version?\\
-\\
-Den nuværende version gemmes først som et øjebliksbillede i historikken, så dette kan fortrydes.',
+            'restore_confirm' => "Gendan denne tidligere version?\\\n\\\nDen nuværende version gemmes først som et øjebliksbillede i historikken, så dette kan fortrydes.",
             'restore_failed' => 'Gendannelse mislykkedes:',
             'restore_failed_short' => 'Gendannelse mislykkedes',
         ],
@@ -968,9 +956,7 @@ Den nuværende version gemmes først som et øjebliksbillede i historikken, så 
             'meta_confidence' => 'AI-sikkerhed:',
             'none_paren' => '(ingen)',
             'text_empty' => 'Kravteksten må ikke være tom.',
-            'delete_confirm' => 'Slet dette krav?\\
-\\
-"{preview}"',
+            'delete_confirm' => "Slet dette krav?\\\n\\\n\"{preview}\"",
         ],
         'preview' => [
             'title_prefix' => 'Forhåndsvisning',
@@ -1102,11 +1088,7 @@ Den nuværende version gemmes først som et øjebliksbillede i historikken, så 
             'resolution_dismissed' => 'afvist',
             'resolution_merged' => 'flettet',
             'run_ai_title' => 'Kør AI-konsolidering',
-            'run_ai_msg' => 'Kør AI-konsolidering nu?\\
-\\
-Dette tager 60-180 sekunder og erstatter enhver eksisterende konsolidering, kategorier og konflikter for denne RFP.\\
-\\
-Du kan følge AI\'ens arbejde live i det vindue, der åbnes.',
+            'run_ai_msg' => "Kør AI-konsolidering nu?\\\n\\\nDette tager 60-180 sekunder og erstatter enhver eksisterende konsolidering, kategorier og konflikter for denne RFP.\\\n\\\nDu kan følge AI'ens arbejde live i det vindue, der åbnes.",
             'run_label' => 'Kør',
             'complete' => 'Konsolidering fuldført',
             'failed' => 'Konsolidering mislykkedes',
@@ -1120,12 +1102,8 @@ Du kan følge AI\'ens arbejde live i det vindue, der åbnes.',
             'summary_consolidated' => '{n} konsolideret',
             'summary_conflicts' => '{n} konflikter',
             'summary_orphans' => '{n} forældreløse',
-            'lock_confirm' => 'Lås alle {n} konsoliderede krav til Fase 4-generering?\\
-\\
-Alle redigeringsværktøjer deaktiveres, indtil du låser op igen.',
-            'unlock_confirm' => 'Lås de konsoliderede krav op til redigering?\\
-\\
-Hvis Fase 4-generering allerede har brugt disse, vil gen-genererede afsnit afspejle de ændringer, du foretager.',
+            'lock_confirm' => "Lås alle {n} konsoliderede krav til Fase 4-generering?\\\n\\\nAlle redigeringsværktøjer deaktiveres, indtil du låser op igen.",
+            'unlock_confirm' => "Lås de konsoliderede krav op til redigering?\\\n\\\nHvis Fase 4-generering allerede har brugt disse, vil gen-genererede afsnit afspejle de ændringer, du foretager.",
             'lock_failed_short' => 'Kunne ikke låse',
             'selected_for_merge' => '{n} valgt til fletning',
             'uncategorised_option' => '(Ukategoriseret)',
@@ -1134,11 +1112,7 @@ Hvis Fase 4-generering allerede har brugt disse, vil gen-genererede afsnit afspe
             'remove_row' => 'Fjern denne række',
             'text_required' => 'Kravtekst er påkrævet.',
             'load_failed' => 'Kunne ikke indlæse konsoliderede krav',
-            'delete_confirm' => 'Slet dette konsoliderede krav?\\
-\\
-"{preview}"\\
-\\
-De tilknyttede kildeemner forbliver uberørt.',
+            'delete_confirm' => "Slet dette konsoliderede krav?\\\n\\\n\"{preview}\"\\\n\\\nDe tilknyttede kildeemner forbliver uberørt.",
             'split_min_rows' => 'En opdeling kræver mindst 2 rækker. Annullér opdelingen, hvis du kun vil have én.',
             'every_row_text' => 'Hver ny række skal have en kravtekst.',
             'split_failed' => 'Opdeling mislykkedes:',
@@ -1165,7 +1139,6 @@ De tilknyttede kildeemner forbliver uberørt.',
             'reopen_failed_short' => 'Kunne ikke genåbne',
         ],
     ],
-    // Watchtower links that open the list already filtered (discussion #388)
     'watch_filter' => [
         'expiring' => 'Udløber inden for {days} dage',
         'notice' => 'Opsigelsesdato inden for {days} dage',

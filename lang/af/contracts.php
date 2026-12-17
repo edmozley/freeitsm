@@ -131,6 +131,11 @@ return [
         'no_assets_found' => 'Niks het gepas nie. Probeer \'n model, \'n reeksnommer of \'n ligging.',
         'related_events' => 'Verwante kalendergebeurtenisse',
         'no_related_tasks' => 'Geen verwante take nie',
+        'related_licences' => 'Sagtewarelisensies',
+        'no_related_licences' => 'Geen lisensies is aan hierdie kontrak gekoppel nie. Koppel een vanaf Sagteware -> Lisensies, op die lisensie.',
+        'licences_load_failed' => 'Die lisensies kon nie gelaai word nie.',
+        'licence_seats' => '{n} setels',
+        'licence_renews' => 'hernu',
         'no_related_events' => 'Geen verwante gebeurtenisse nie',
         'tasks_load_failed' => 'Kon nie take laai nie',
         'events_load_failed' => 'Kon nie gebeurtenisse laai nie',
@@ -537,9 +542,7 @@ return [
             'toast_deleted' => 'RFP geskrap',
             'delete_failed' => 'Skrap het misluk:',
             'delete_failed_short' => 'Skrap het misluk',
-            'delete_confirm' => 'Skrap RFP "{name}"?\\
-\\
-Dit sal alle dokumente, vereistes, tellings en geskiedenis vir hierdie RFP permanent verwyder.',
+            'delete_confirm' => "Skrap RFP \"{name}\"?\\\n\\\nDit sal alle dokumente, vereistes, tellings en geskiedenis vir hierdie RFP permanent verwyder.",
         ],
         'help' => [
             'page_title' => 'Diensoonbank - RFP-bouer-hulp',
@@ -735,9 +738,7 @@ Dit sal alle dokumente, vereistes, tellings en geskiedenis vir hierdie RFP perma
             'saved' => 'gestoor',
             'error_prefix' => 'fout:',
             'save_failed_short' => 'Stoor het misluk',
-            'remove_confirm' => 'Verwyder hierdie verskaffer van die RFP?\\
-\\
-Enige tellings wat reeds vir hulle ingevoer is, sal geskrap word. Die verskafferrekord self bly in jou hoofverskafferslys.',
+            'remove_confirm' => "Verwyder hierdie verskaffer van die RFP?\\\n\\\nEnige tellings wat reeds vir hulle ingevoer is, sal geskrap word. Die verskafferrekord self bly in jou hoofverskafferslys.",
             'remove_failed' => 'Verwydering het misluk:',
             'remove_failed_short' => 'Verwydering het misluk',
             'pick_first' => 'Kies eers \'n verskaffer',
@@ -836,9 +837,7 @@ Enige tellings wat reeds vir hulle ingevoer is, sal geskrap word. Die verskaffer
             'no_text_extracted' => '(geen teks onttrek nie)',
             'failed_to_load' => 'Kon nie laai nie:',
             'reextract_failed' => 'Heronttrekking het misluk:',
-            'delete_confirm' => 'Skrap "{name}"?\\
-\\
-Enige onttrekte vereistes uit hierdie dokument sal ook verwyder word.',
+            'delete_confirm' => "Skrap \"{name}\"?\\\n\\\nEnige onttrekte vereistes uit hierdie dokument sal ook verwyder word.",
         ],
         'document' => [
             'page_title' => 'RFP-dokument',
@@ -899,20 +898,11 @@ Enige onttrekte vereistes uit hierdie dokument sal ook verwyder word.',
             'section_n' => 'Afdeling #{n}',
             'this_section' => 'hierdie afdeling',
             'restyle_section' => 'Herstileer afdeling',
-            'restyle_section_msg' => 'Herstileer "{name}"?\\
-\\
-Die KI sal die stylgids op die bestaande inhoud toepas sonder om te verander wat dit sê. Die huidige weergawe word eers in die geskiedenis vasgelê.',
-            'restyle_framing_msg' => 'Herstileer die {name}?\\
-\\
-Die KI sal die stylgids op die bestaande inhoud toepas sonder om te verander wat dit sê.',
+            'restyle_section_msg' => "Herstileer \"{name}\"?\\\n\\\nDie KI sal die stylgids op die bestaande inhoud toepas sonder om te verander wat dit sê. Die huidige weergawe word eers in die geskiedenis vasgelê.",
+            'restyle_framing_msg' => "Herstileer die {name}?\\\n\\\nDie KI sal die stylgids op die bestaande inhoud toepas sonder om te verander wat dit sê.",
             'nothing_to_generate' => 'Nog niks om te genereer nie — voer eers konsolidasie uit.',
             'generate_sections' => 'Genereer afdelings',
-            'generate_confirm' => 'Genereer {total} afdelings?\\
-\\
-• {framing} raamwerkafdelings (inleiding, omvang, antwoordinstruksies)\\
-• {cats} kategorie-afdelings\\
-\\
-Elkeen neem 30-90 sekondes. Reeds gegenereerde afdelings waarvan die insette nie verander het nie, word outomaties oorgeslaan.',
+            'generate_confirm' => "Genereer {total} afdelings?\\\n\\\n• {framing} raamwerkafdelings (inleiding, omvang, antwoordinstruksies)\\\n• {cats} kategorie-afdelings\\\n\\\nElkeen neem 30-90 sekondes. Reeds gegenereerde afdelings waarvan die insette nie verander het nie, word outomaties oorgeslaan.",
             'tag_framing' => 'Raamwerk —',
             'tag_restyle' => 'Herstileer —',
             'skipped_unchanged' => 'oorgeslaan (onveranderd)',
@@ -933,9 +923,7 @@ Elkeen neem 30-90 sekondes. Reeds gegenereerde afdelings waarvan die insette nie
             'restore' => 'Herstel',
             'no_earlier_versions' => 'Nog geen vroeëre weergawes nie — elke stoor en hergenerering sal hier verskyn.',
             'confirm' => 'Bevestig',
-            'restore_confirm' => 'Herstel hierdie vroeëre weergawe?\\
-\\
-Die huidige weergawe word eers in die geskiedenis vasgelê, so dit is omkeerbaar.',
+            'restore_confirm' => "Herstel hierdie vroeëre weergawe?\\\n\\\nDie huidige weergawe word eers in die geskiedenis vasgelê, so dit is omkeerbaar.",
             'restore_failed' => 'Herstel het misluk:',
             'restore_failed_short' => 'Herstel het misluk',
         ],
@@ -968,9 +956,7 @@ Die huidige weergawe word eers in die geskiedenis vasgelê, so dit is omkeerbaar
             'meta_confidence' => 'KI-vertroue:',
             'none_paren' => '(geen)',
             'text_empty' => 'Vereistetekst kan nie leeg wees nie.',
-            'delete_confirm' => 'Skrap hierdie vereiste?\\
-\\
-"{preview}"',
+            'delete_confirm' => "Skrap hierdie vereiste?\\\n\\\n\"{preview}\"",
         ],
         'preview' => [
             'title_prefix' => 'Voorskou',
@@ -1102,11 +1088,7 @@ Die huidige weergawe word eers in die geskiedenis vasgelê, so dit is omkeerbaar
             'resolution_dismissed' => 'verwerp',
             'resolution_merged' => 'saamgevoeg',
             'run_ai_title' => 'Voer KI-konsolidasie uit',
-            'run_ai_msg' => 'Voer KI-konsolidasie nou uit?\\
-\\
-Dit neem 60-180 sekondes en vervang enige bestaande konsolidasie, kategorieë en konflikte vir hierdie RFP.\\
-\\
-Jy kan die KI regstreeks sien werk in die venster wat oopmaak.',
+            'run_ai_msg' => "Voer KI-konsolidasie nou uit?\\\n\\\nDit neem 60-180 sekondes en vervang enige bestaande konsolidasie, kategorieë en konflikte vir hierdie RFP.\\\n\\\nJy kan die KI regstreeks sien werk in die venster wat oopmaak.",
             'run_label' => 'Voer uit',
             'complete' => 'Konsolidasie voltooi',
             'failed' => 'Konsolidasie het misluk',
@@ -1120,12 +1102,8 @@ Jy kan die KI regstreeks sien werk in die venster wat oopmaak.',
             'summary_consolidated' => '{n} gekonsolideer',
             'summary_conflicts' => '{n} konflikte',
             'summary_orphans' => '{n} weeskinders',
-            'lock_confirm' => 'Sluit al {n} gekonsolideerde vereistes vir Fase 4-generering?\\
-\\
-Alle wysigingsgereedskap sal gedeaktiveer wees totdat jy weer ontsluit.',
-            'unlock_confirm' => 'Ontsluit die gekonsolideerde vereistes vir wysiging?\\
-\\
-As Fase 4-generering dit reeds gebruik het, sal hergenereerde afdelings enige veranderinge weerspieël wat jy maak.',
+            'lock_confirm' => "Sluit al {n} gekonsolideerde vereistes vir Fase 4-generering?\\\n\\\nAlle wysigingsgereedskap sal gedeaktiveer wees totdat jy weer ontsluit.",
+            'unlock_confirm' => "Ontsluit die gekonsolideerde vereistes vir wysiging?\\\n\\\nAs Fase 4-generering dit reeds gebruik het, sal hergenereerde afdelings enige veranderinge weerspieël wat jy maak.",
             'lock_failed_short' => 'Sluit het misluk',
             'selected_for_merge' => '{n} gekies vir samevoeging',
             'uncategorised_option' => '(Ongekategoriseer)',
@@ -1134,11 +1112,7 @@ As Fase 4-generering dit reeds gebruik het, sal hergenereerde afdelings enige ve
             'remove_row' => 'Verwyder hierdie ry',
             'text_required' => 'Vereistetekst word vereis.',
             'load_failed' => 'Kon nie gekonsolideerde laai nie',
-            'delete_confirm' => 'Skrap hierdie gekonsolideerde vereiste?\\
-\\
-"{preview}"\\
-\\
-Die gekoppelde bronitems bly onaangeraak.',
+            'delete_confirm' => "Skrap hierdie gekonsolideerde vereiste?\\\n\\\n\"{preview}\"\\\n\\\nDie gekoppelde bronitems bly onaangeraak.",
             'split_min_rows' => '\'n Verdeling het minstens 2 rye nodig. Kanselleer die verdeling as jy net een wil hê.',
             'every_row_text' => 'Elke nuwe ry het \'n vereistetekst nodig.',
             'split_failed' => 'Verdeling het misluk:',

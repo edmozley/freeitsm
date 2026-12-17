@@ -131,6 +131,11 @@ return [
         'no_assets_found' => 'Нічого не знайдено. Спробуйте модель, серійний номер або місце.',
         'related_events' => 'Пов\'язані події календаря',
         'no_related_tasks' => 'Пов\'язаних завдань немає',
+        'related_licences' => 'Ліцензії на ПЗ',
+        'no_related_licences' => 'До цього контракту не прив\'язано жодної ліцензії. Прив\'яжіть її в Програмне забезпечення -> Ліцензії, на сторінці самої ліцензії.',
+        'licences_load_failed' => 'Не вдалося завантажити ліцензії.',
+        'licence_seats' => 'місць: {n}',
+        'licence_renews' => 'поновлення',
         'no_related_events' => 'Пов\'язаних подій немає',
         'tasks_load_failed' => 'Не вдалося завантажити завдання',
         'events_load_failed' => 'Не вдалося завантажити події',
@@ -1134,7 +1139,6 @@ return [
             'reopen_failed_short' => 'Повторне відкриття не вдалося',
         ],
     ],
-    // Watchtower links that open the list already filtered (discussion #388)
     'watch_filter' => [
         'expiring' => 'Закінчується протягом {days} днів',
         'notice' => 'Дата повідомлення протягом {days} днів',

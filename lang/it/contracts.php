@@ -131,6 +131,11 @@ return [
         'no_assets_found' => 'Nessun risultato. Prova con un modello, un numero di serie o un\'ubicazione.',
         'related_events' => 'Eventi del calendario correlati',
         'no_related_tasks' => 'Nessuna attività correlata',
+        'related_licences' => 'Licenze software',
+        'no_related_licences' => 'Nessuna licenza è collegata a questo contratto. Collegane una da Software -> Licenze, sulla licenza.',
+        'licences_load_failed' => 'Impossibile caricare le licenze.',
+        'licence_seats' => '{n} postazioni',
+        'licence_renews' => 'rinnovo',
         'no_related_events' => 'Nessun evento correlato',
         'tasks_load_failed' => 'Caricamento delle attività non riuscito',
         'events_load_failed' => 'Caricamento degli eventi non riuscito',
@@ -537,9 +542,7 @@ return [
             'toast_deleted' => 'RFP eliminata',
             'delete_failed' => 'Eliminazione non riuscita:',
             'delete_failed_short' => 'Eliminazione non riuscita',
-            'delete_confirm' => 'Eliminare la RFP "{name}"?\\
-\\
-Verranno rimossi definitivamente tutti i documenti, i requisiti, i punteggi e la cronologia di questa RFP.',
+            'delete_confirm' => "Eliminare la RFP \"{name}\"?\\\n\\\nVerranno rimossi definitivamente tutti i documenti, i requisiti, i punteggi e la cronologia di questa RFP.",
         ],
         'help' => [
             'page_title' => 'Service Desk - Aiuto di RFP Builder',
@@ -735,9 +738,7 @@ Verranno rimossi definitivamente tutti i documenti, i requisiti, i punteggi e la
             'saved' => 'salvato',
             'error_prefix' => 'errore:',
             'save_failed_short' => 'Salvataggio non riuscito',
-            'remove_confirm' => 'Rimuovere questo fornitore dalla RFP?\\
-\\
-Eventuali punteggi già inseriti per lui verranno eliminati. La scheda del fornitore resta nell\'elenco principale dei fornitori.',
+            'remove_confirm' => "Rimuovere questo fornitore dalla RFP?\\\n\\\nEventuali punteggi già inseriti per lui verranno eliminati. La scheda del fornitore resta nell'elenco principale dei fornitori.",
             'remove_failed' => 'Rimozione non riuscita:',
             'remove_failed_short' => 'Rimozione non riuscita',
             'pick_first' => 'Scegli prima un fornitore',
@@ -836,9 +837,7 @@ Eventuali punteggi già inseriti per lui verranno eliminati. La scheda del forni
             'no_text_extracted' => '(nessun testo estratto)',
             'failed_to_load' => 'Caricamento non riuscito:',
             'reextract_failed' => 'Nuova estrazione non riuscita:',
-            'delete_confirm' => 'Eliminare "{name}"?\\
-\\
-Verranno rimossi anche tutti i requisiti estratti da questo documento.',
+            'delete_confirm' => "Eliminare \"{name}\"?\\\n\\\nVerranno rimossi anche tutti i requisiti estratti da questo documento.",
         ],
         'document' => [
             'page_title' => 'Documento RFP',
@@ -899,20 +898,11 @@ Verranno rimossi anche tutti i requisiti estratti da questo documento.',
             'section_n' => 'Sezione n. {n}',
             'this_section' => 'questa sezione',
             'restyle_section' => 'Ristilizza sezione',
-            'restyle_section_msg' => 'Ristilizzare "{name}"?\\
-\\
-L\'IA applicherà la guida di stile al contenuto esistente senza cambiare ciò che dice. La versione corrente verrà prima salvata nella cronologia.',
-            'restyle_framing_msg' => 'Ristilizzare {name}?\\
-\\
-L\'IA applicherà la guida di stile al contenuto esistente senza cambiare ciò che dice.',
+            'restyle_section_msg' => "Ristilizzare \"{name}\"?\\\n\\\nL'IA applicherà la guida di stile al contenuto esistente senza cambiare ciò che dice. La versione corrente verrà prima salvata nella cronologia.",
+            'restyle_framing_msg' => "Ristilizzare {name}?\\\n\\\nL'IA applicherà la guida di stile al contenuto esistente senza cambiare ciò che dice.",
             'nothing_to_generate' => 'Ancora nulla da generare — esegui prima il consolidamento.',
             'generate_sections' => 'Genera sezioni',
-            'generate_confirm' => 'Generare {total} sezioni?\\
-\\
-• {framing} sezioni della cornice (introduzione, ambito, istruzioni per la risposta)\\
-• {cats} sezioni di categoria\\
-\\
-Ognuna richiede 30-90 secondi. Le sezioni già generate i cui dati di partenza non sono cambiati verranno saltate automaticamente.',
+            'generate_confirm' => "Generare {total} sezioni?\\\n\\\n• {framing} sezioni della cornice (introduzione, ambito, istruzioni per la risposta)\\\n• {cats} sezioni di categoria\\\n\\\nOgnuna richiede 30-90 secondi. Le sezioni già generate i cui dati di partenza non sono cambiati verranno saltate automaticamente.",
             'tag_framing' => 'Cornice —',
             'tag_restyle' => 'Ristilizzazione —',
             'skipped_unchanged' => 'saltata (invariata)',
@@ -933,9 +923,7 @@ Ognuna richiede 30-90 secondi. Le sezioni già generate i cui dati di partenza n
             'restore' => 'Ripristina',
             'no_earlier_versions' => 'Ancora nessuna versione precedente — ogni salvataggio e rigenerazione comparirà qui.',
             'confirm' => 'Conferma',
-            'restore_confirm' => 'Ripristinare questa versione precedente?\\
-\\
-La versione corrente verrà prima salvata nella cronologia, quindi l\'operazione è reversibile.',
+            'restore_confirm' => "Ripristinare questa versione precedente?\\\n\\\nLa versione corrente verrà prima salvata nella cronologia, quindi l'operazione è reversibile.",
             'restore_failed' => 'Ripristino non riuscito:',
             'restore_failed_short' => 'Ripristino non riuscito',
         ],
@@ -968,9 +956,7 @@ La versione corrente verrà prima salvata nella cronologia, quindi l\'operazione
             'meta_confidence' => 'Affidabilità dell\'IA:',
             'none_paren' => '(nessuno)',
             'text_empty' => 'Il testo del requisito non può essere vuoto.',
-            'delete_confirm' => 'Eliminare questo requisito?\\
-\\
-"{preview}"',
+            'delete_confirm' => "Eliminare questo requisito?\\\n\\\n\"{preview}\"",
         ],
         'preview' => [
             'title_prefix' => 'Anteprima',
@@ -1102,11 +1088,7 @@ La versione corrente verrà prima salvata nella cronologia, quindi l\'operazione
             'resolution_dismissed' => 'ignorato',
             'resolution_merged' => 'unito',
             'run_ai_title' => 'Esegui il consolidamento con IA',
-            'run_ai_msg' => 'Eseguire ora il consolidamento con IA?\\
-\\
-Richiede 60-180 secondi e sostituisce qualsiasi consolidamento, categoria e conflitto esistente per questa RFP.\\
-\\
-Puoi vedere l\'IA al lavoro in tempo reale nella finestra che si apre.',
+            'run_ai_msg' => "Eseguire ora il consolidamento con IA?\\\n\\\nRichiede 60-180 secondi e sostituisce qualsiasi consolidamento, categoria e conflitto esistente per questa RFP.\\\n\\\nPuoi vedere l'IA al lavoro in tempo reale nella finestra che si apre.",
             'run_label' => 'Esegui',
             'complete' => 'Consolidamento completato',
             'failed' => 'Consolidamento non riuscito',
@@ -1120,12 +1102,8 @@ Puoi vedere l\'IA al lavoro in tempo reale nella finestra che si apre.',
             'summary_consolidated' => '{n} consolidati',
             'summary_conflicts' => '{n} conflitti',
             'summary_orphans' => '{n} orfani',
-            'lock_confirm' => 'Bloccare tutti i {n} requisiti consolidati per la generazione della fase 4?\\
-\\
-Tutti gli strumenti di modifica saranno disabilitati finché non sbloccherai di nuovo.',
-            'unlock_confirm' => 'Sbloccare i requisiti consolidati per la modifica?\\
-\\
-Se la generazione della fase 4 li ha già usati, le sezioni rigenerate rifletteranno le modifiche apportate.',
+            'lock_confirm' => "Bloccare tutti i {n} requisiti consolidati per la generazione della fase 4?\\\n\\\nTutti gli strumenti di modifica saranno disabilitati finché non sbloccherai di nuovo.",
+            'unlock_confirm' => "Sbloccare i requisiti consolidati per la modifica?\\\n\\\nSe la generazione della fase 4 li ha già usati, le sezioni rigenerate rifletteranno le modifiche apportate.",
             'lock_failed_short' => 'Blocco non riuscito',
             'selected_for_merge' => '{n} selezionati per l\'unione',
             'uncategorised_option' => '(Senza categoria)',
@@ -1134,11 +1112,7 @@ Se la generazione della fase 4 li ha già usati, le sezioni rigenerate rifletter
             'remove_row' => 'Rimuovi questa riga',
             'text_required' => 'Il testo del requisito è obbligatorio.',
             'load_failed' => 'Caricamento dei consolidati non riuscito',
-            'delete_confirm' => 'Eliminare questo requisito consolidato?\\
-\\
-"{preview}"\\
-\\
-Gli elementi di origine collegati non vengono toccati.',
+            'delete_confirm' => "Eliminare questo requisito consolidato?\\\n\\\n\"{preview}\"\\\n\\\nGli elementi di origine collegati non vengono toccati.",
             'split_min_rows' => 'Una divisione richiede almeno 2 righe. Annulla la divisione se ne vuoi solo una.',
             'every_row_text' => 'Ogni nuova riga richiede un testo del requisito.',
             'split_failed' => 'Divisione non riuscita:',

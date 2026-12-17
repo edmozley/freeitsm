@@ -131,6 +131,11 @@ return [
         'no_assets_found' => 'Nada coincide. Pruebe con un modelo, un número de serie o una ubicación.',
         'related_events' => 'Eventos de calendario relacionados',
         'no_related_tasks' => 'No hay tareas relacionadas',
+        'related_licences' => 'Licencias de software',
+        'no_related_licences' => 'No hay licencias vinculadas a este contrato. Vincule una desde Software -> Licencias, en la propia licencia.',
+        'licences_load_failed' => 'No se pudieron cargar las licencias.',
+        'licence_seats' => '{n} puestos',
+        'licence_renews' => 'se renueva',
         'no_related_events' => 'No hay eventos relacionados',
         'tasks_load_failed' => 'No se pudieron cargar las tareas',
         'events_load_failed' => 'No se pudieron cargar los eventos',
@@ -537,9 +542,7 @@ return [
             'toast_deleted' => 'RFP eliminada',
             'delete_failed' => 'Error al eliminar:',
             'delete_failed_short' => 'Error al eliminar',
-            'delete_confirm' => '¿Eliminar la RFP «{name}»?
-
-Esto eliminará permanentemente todos los documentos, requisitos, puntuaciones e historial de esta RFP.',
+            'delete_confirm' => "¿Eliminar la RFP «{name}»?\n\nEsto eliminará permanentemente todos los documentos, requisitos, puntuaciones e historial de esta RFP.",
         ],
         'help' => [
             'page_title' => 'Service Desk - Ayuda del Generador de RFP',
@@ -735,9 +738,7 @@ Esto eliminará permanentemente todos los documentos, requisitos, puntuaciones e
             'saved' => 'guardado',
             'error_prefix' => 'error:',
             'save_failed_short' => 'Error al guardar',
-            'remove_confirm' => '¿Eliminar este proveedor de la RFP?
-
-Se eliminarán las puntuaciones ya introducidas para él. El registro del proveedor en sí permanece en su lista principal de proveedores.',
+            'remove_confirm' => "¿Eliminar este proveedor de la RFP?\n\nSe eliminarán las puntuaciones ya introducidas para él. El registro del proveedor en sí permanece en su lista principal de proveedores.",
             'remove_failed' => 'Error al eliminar:',
             'remove_failed_short' => 'Error al eliminar',
             'pick_first' => 'Elija primero un proveedor',
@@ -836,9 +837,7 @@ Se eliminarán las puntuaciones ya introducidas para él. El registro del provee
             'no_text_extracted' => '(no se ha extraído texto)',
             'failed_to_load' => 'Error al cargar:',
             'reextract_failed' => 'Error al volver a extraer:',
-            'delete_confirm' => '¿Eliminar «{name}»?
-
-También se eliminarán los requisitos extraídos de este documento.',
+            'delete_confirm' => "¿Eliminar «{name}»?\n\nTambién se eliminarán los requisitos extraídos de este documento.",
         ],
         'document' => [
             'page_title' => 'Documento del RFP',
@@ -899,20 +898,11 @@ También se eliminarán los requisitos extraídos de este documento.',
             'section_n' => 'Sección n.º {n}',
             'this_section' => 'esta sección',
             'restyle_section' => 'Reestilizar sección',
-            'restyle_section_msg' => '¿Reestilizar «{name}»?
-
-La IA aplicará la guía de estilo al contenido existente sin cambiar lo que dice. La versión actual se guardará antes en el historial.',
-            'restyle_framing_msg' => '¿Reestilizar {name}?
-
-La IA aplicará la guía de estilo al contenido existente sin cambiar lo que dice.',
+            'restyle_section_msg' => "¿Reestilizar «{name}»?\n\nLa IA aplicará la guía de estilo al contenido existente sin cambiar lo que dice. La versión actual se guardará antes en el historial.",
+            'restyle_framing_msg' => "¿Reestilizar {name}?\n\nLa IA aplicará la guía de estilo al contenido existente sin cambiar lo que dice.",
             'nothing_to_generate' => 'Aún no hay nada que generar — ejecute primero la consolidación.',
             'generate_sections' => 'Generar secciones',
-            'generate_confirm' => '¿Generar {total} secciones?
-
-• {framing} secciones de encuadre (introducción, alcance, instrucciones de respuesta)
-• {cats} secciones de categoría
-
-Cada una tarda entre 30 y 90 segundos. Las secciones ya generadas cuyos datos de entrada no hayan cambiado se omitirán automáticamente.',
+            'generate_confirm' => "¿Generar {total} secciones?\n\n• {framing} secciones de encuadre (introducción, alcance, instrucciones de respuesta)\n• {cats} secciones de categoría\n\nCada una tarda entre 30 y 90 segundos. Las secciones ya generadas cuyos datos de entrada no hayan cambiado se omitirán automáticamente.",
             'tag_framing' => 'Encuadre —',
             'tag_restyle' => 'Reestilizado —',
             'skipped_unchanged' => 'omitida (sin cambios)',
@@ -933,9 +923,7 @@ Cada una tarda entre 30 y 90 segundos. Las secciones ya generadas cuyos datos de
             'restore' => 'Restaurar',
             'no_earlier_versions' => 'Aún no hay versiones anteriores — cada guardado y regeneración aparecerá aquí.',
             'confirm' => 'Confirmar',
-            'restore_confirm' => '¿Restaurar esta versión anterior?
-
-La versión actual se guardará antes en el historial, así que esto se puede deshacer.',
+            'restore_confirm' => "¿Restaurar esta versión anterior?\n\nLa versión actual se guardará antes en el historial, así que esto se puede deshacer.",
             'restore_failed' => 'Error al restaurar:',
             'restore_failed_short' => 'Error al restaurar',
         ],
@@ -968,9 +956,7 @@ La versión actual se guardará antes en el historial, así que esto se puede de
             'meta_confidence' => 'Confianza de la IA:',
             'none_paren' => '(ninguno)',
             'text_empty' => 'El texto del requisito no puede estar vacío.',
-            'delete_confirm' => '¿Eliminar este requisito?
-
-«{preview}»',
+            'delete_confirm' => "¿Eliminar este requisito?\n\n«{preview}»",
         ],
         'preview' => [
             'title_prefix' => 'Vista previa',
@@ -1102,11 +1088,7 @@ La versión actual se guardará antes en el historial, así que esto se puede de
             'resolution_dismissed' => 'descartado',
             'resolution_merged' => 'fusionado',
             'run_ai_title' => 'Ejecutar consolidación con IA',
-            'run_ai_msg' => '¿Ejecutar ahora la consolidación con IA?
-
-Esto tarda entre 60 y 180 segundos y sustituye cualquier consolidación, categorías y conflictos existentes para esta RFP.
-
-Puede ver a la IA trabajar en directo en el modal que se abre.',
+            'run_ai_msg' => "¿Ejecutar ahora la consolidación con IA?\n\nEsto tarda entre 60 y 180 segundos y sustituye cualquier consolidación, categorías y conflictos existentes para esta RFP.\n\nPuede ver a la IA trabajar en directo en el modal que se abre.",
             'run_label' => 'Ejecutar',
             'complete' => 'Consolidación completada',
             'failed' => 'La consolidación ha fallado',
@@ -1120,12 +1102,8 @@ Puede ver a la IA trabajar en directo en el modal que se abre.',
             'summary_consolidated' => '{n} consolidados',
             'summary_conflicts' => '{n} conflictos',
             'summary_orphans' => '{n} huérfanos',
-            'lock_confirm' => '¿Bloquear los {n} requisitos consolidados para la generación de la Fase 4?
-
-Todas las herramientas de edición quedarán deshabilitadas hasta que vuelva a desbloquear.',
-            'unlock_confirm' => '¿Desbloquear los requisitos consolidados para editarlos?
-
-Si la generación de la Fase 4 ya los ha usado, las secciones regeneradas reflejarán los cambios que haga.',
+            'lock_confirm' => "¿Bloquear los {n} requisitos consolidados para la generación de la Fase 4?\n\nTodas las herramientas de edición quedarán deshabilitadas hasta que vuelva a desbloquear.",
+            'unlock_confirm' => "¿Desbloquear los requisitos consolidados para editarlos?\n\nSi la generación de la Fase 4 ya los ha usado, las secciones regeneradas reflejarán los cambios que haga.",
             'lock_failed_short' => 'Error al bloquear',
             'selected_for_merge' => '{n} seleccionados para fusionar',
             'uncategorised_option' => '(Sin categorizar)',
@@ -1134,11 +1112,7 @@ Si la generación de la Fase 4 ya los ha usado, las secciones regeneradas reflej
             'remove_row' => 'Eliminar esta fila',
             'text_required' => 'El texto del requisito es obligatorio.',
             'load_failed' => 'No se pudo cargar la consolidación',
-            'delete_confirm' => '¿Eliminar este requisito consolidado?
-
-«{preview}»
-
-Los elementos de origen vinculados no se ven afectados.',
+            'delete_confirm' => "¿Eliminar este requisito consolidado?\n\n«{preview}»\n\nLos elementos de origen vinculados no se ven afectados.",
             'split_min_rows' => 'Una división necesita al menos 2 filas. Cancele la división si solo quiere una.',
             'every_row_text' => 'Cada fila nueva necesita un texto de requisito.',
             'split_failed' => 'Error al dividir:',
@@ -1165,7 +1139,6 @@ Los elementos de origen vinculados no se ven afectados.',
             'reopen_failed_short' => 'Error al reabrir',
         ],
     ],
-    // Watchtower links that open the list already filtered (discussion #388)
     'watch_filter' => [
         'expiring' => 'Vence en los próximos {days} días',
         'notice' => 'Fecha de preaviso en los próximos {days} días',

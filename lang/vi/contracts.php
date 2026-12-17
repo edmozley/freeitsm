@@ -537,9 +537,7 @@ return [
             'toast_deleted' => 'Đã xóa RFP',
             'delete_failed' => 'Xóa không thành công:',
             'delete_failed_short' => 'Xóa không thành công',
-            'delete_confirm' => 'Xóa RFP "{name}"?\\
-\\
-Thao tác này sẽ xóa vĩnh viễn toàn bộ tài liệu, yêu cầu, điểm số và lịch sử của RFP này.',
+            'delete_confirm' => "Xóa RFP \"{name}\"?\\\n\\\nThao tác này sẽ xóa vĩnh viễn toàn bộ tài liệu, yêu cầu, điểm số và lịch sử của RFP này.",
         ],
         'help' => [
             'page_title' => 'Service Desk - Trợ giúp Trình tạo RFP',
@@ -735,9 +733,7 @@ Thao tác này sẽ xóa vĩnh viễn toàn bộ tài liệu, yêu cầu, điể
             'saved' => 'đã lưu',
             'error_prefix' => 'lỗi:',
             'save_failed_short' => 'Lưu không thành công',
-            'remove_confirm' => 'Gỡ nhà cung cấp này khỏi RFP?\\
-\\
-Mọi điểm số đã nhập cho họ sẽ bị xóa. Bản ghi nhà cung cấp vẫn được giữ trong danh sách nhà cung cấp chính của bạn.',
+            'remove_confirm' => "Gỡ nhà cung cấp này khỏi RFP?\\\n\\\nMọi điểm số đã nhập cho họ sẽ bị xóa. Bản ghi nhà cung cấp vẫn được giữ trong danh sách nhà cung cấp chính của bạn.",
             'remove_failed' => 'Gỡ bỏ không thành công:',
             'remove_failed_short' => 'Gỡ bỏ không thành công',
             'pick_first' => 'Hãy chọn nhà cung cấp trước',
@@ -836,9 +832,7 @@ Mọi điểm số đã nhập cho họ sẽ bị xóa. Bản ghi nhà cung cấ
             'no_text_extracted' => '(không trích xuất được văn bản)',
             'failed_to_load' => 'Không thể tải:',
             'reextract_failed' => 'Trích xuất lại không thành công:',
-            'delete_confirm' => 'Xóa "{name}"?\\
-\\
-Mọi yêu cầu đã trích xuất từ tài liệu này cũng sẽ bị xóa.',
+            'delete_confirm' => "Xóa \"{name}\"?\\\n\\\nMọi yêu cầu đã trích xuất từ tài liệu này cũng sẽ bị xóa.",
         ],
         'document' => [
             'page_title' => 'Tài liệu RFP',
@@ -899,20 +893,11 @@ Mọi yêu cầu đã trích xuất từ tài liệu này cũng sẽ bị xóa.'
             'section_n' => 'Phần #{n}',
             'this_section' => 'phần này',
             'restyle_section' => 'Chỉnh văn phong phần',
-            'restyle_section_msg' => 'Chỉnh văn phong "{name}"?\\
-\\
-AI sẽ áp dụng hướng dẫn văn phong cho nội dung hiện có mà không thay đổi ý nghĩa. Phiên bản hiện tại sẽ được lưu vào lịch sử trước.',
-            'restyle_framing_msg' => 'Chỉnh văn phong {name}?\\
-\\
-AI sẽ áp dụng hướng dẫn văn phong cho nội dung hiện có mà không thay đổi ý nghĩa.',
+            'restyle_section_msg' => "Chỉnh văn phong \"{name}\"?\\\n\\\nAI sẽ áp dụng hướng dẫn văn phong cho nội dung hiện có mà không thay đổi ý nghĩa. Phiên bản hiện tại sẽ được lưu vào lịch sử trước.",
+            'restyle_framing_msg' => "Chỉnh văn phong {name}?\\\n\\\nAI sẽ áp dụng hướng dẫn văn phong cho nội dung hiện có mà không thay đổi ý nghĩa.",
             'nothing_to_generate' => 'Chưa có gì để tạo — hãy chạy hợp nhất trước.',
             'generate_sections' => 'Tạo các phần',
-            'generate_confirm' => 'Tạo {total} phần?\\
-\\
-• {framing} phần khung (giới thiệu, phạm vi, hướng dẫn phản hồi)\\
-• {cats} phần danh mục\\
-\\
-Mỗi phần mất 30-90 giây. Các phần đã tạo mà dữ liệu đầu vào không thay đổi sẽ được tự động bỏ qua.',
+            'generate_confirm' => "Tạo {total} phần?\\\n\\\n• {framing} phần khung (giới thiệu, phạm vi, hướng dẫn phản hồi)\\\n• {cats} phần danh mục\\\n\\\nMỗi phần mất 30-90 giây. Các phần đã tạo mà dữ liệu đầu vào không thay đổi sẽ được tự động bỏ qua.",
             'tag_framing' => 'Khung —',
             'tag_restyle' => 'Chỉnh văn phong —',
             'skipped_unchanged' => 'đã bỏ qua (không thay đổi)',
@@ -933,9 +918,7 @@ Mỗi phần mất 30-90 giây. Các phần đã tạo mà dữ liệu đầu v�
             'restore' => 'Khôi phục',
             'no_earlier_versions' => 'Chưa có phiên bản cũ hơn — mỗi lần lưu và tạo lại đều sẽ xuất hiện ở đây.',
             'confirm' => 'Xác nhận',
-            'restore_confirm' => 'Khôi phục phiên bản cũ hơn này?\\
-\\
-Phiên bản hiện tại sẽ được lưu vào lịch sử trước, nên thao tác này có thể hoàn lại.',
+            'restore_confirm' => "Khôi phục phiên bản cũ hơn này?\\\n\\\nPhiên bản hiện tại sẽ được lưu vào lịch sử trước, nên thao tác này có thể hoàn lại.",
             'restore_failed' => 'Khôi phục không thành công:',
             'restore_failed_short' => 'Khôi phục không thành công',
         ],
@@ -968,9 +951,7 @@ Phiên bản hiện tại sẽ được lưu vào lịch sử trước, nên tha
             'meta_confidence' => 'Độ tin cậy của AI:',
             'none_paren' => '(không có)',
             'text_empty' => 'Nội dung yêu cầu không được để trống.',
-            'delete_confirm' => 'Xóa yêu cầu này?\\
-\\
-"{preview}"',
+            'delete_confirm' => "Xóa yêu cầu này?\\\n\\\n\"{preview}\"",
         ],
         'preview' => [
             'title_prefix' => 'Xem trước',
@@ -1102,11 +1083,7 @@ Phiên bản hiện tại sẽ được lưu vào lịch sử trước, nên tha
             'resolution_dismissed' => 'đã bỏ qua',
             'resolution_merged' => 'đã gộp',
             'run_ai_title' => 'Chạy hợp nhất bằng AI',
-            'run_ai_msg' => 'Chạy hợp nhất bằng AI ngay bây giờ?\\
-\\
-Quá trình mất 60-180 giây và thay thế mọi bản hợp nhất, danh mục và xung đột hiện có của RFP này.\\
-\\
-Bạn có thể xem AI làm việc trực tiếp trong cửa sổ sẽ mở ra.',
+            'run_ai_msg' => "Chạy hợp nhất bằng AI ngay bây giờ?\\\n\\\nQuá trình mất 60-180 giây và thay thế mọi bản hợp nhất, danh mục và xung đột hiện có của RFP này.\\\n\\\nBạn có thể xem AI làm việc trực tiếp trong cửa sổ sẽ mở ra.",
             'run_label' => 'Chạy',
             'complete' => 'Hợp nhất hoàn tất',
             'failed' => 'Hợp nhất thất bại',
@@ -1120,12 +1097,8 @@ Bạn có thể xem AI làm việc trực tiếp trong cửa sổ sẽ mở ra.'
             'summary_consolidated' => '{n} đã hợp nhất',
             'summary_conflicts' => '{n} xung đột',
             'summary_orphans' => '{n} chưa phân loại',
-            'lock_confirm' => 'Khóa tất cả {n} yêu cầu đã hợp nhất để tạo nội dung ở Giai đoạn 4?\\
-\\
-Mọi công cụ chỉnh sửa sẽ bị vô hiệu hóa cho đến khi bạn mở khóa lại.',
-            'unlock_confirm' => 'Mở khóa các yêu cầu đã hợp nhất để chỉnh sửa?\\
-\\
-Nếu Giai đoạn 4 đã dùng các yêu cầu này, các phần được tạo lại sẽ phản ánh mọi thay đổi của bạn.',
+            'lock_confirm' => "Khóa tất cả {n} yêu cầu đã hợp nhất để tạo nội dung ở Giai đoạn 4?\\\n\\\nMọi công cụ chỉnh sửa sẽ bị vô hiệu hóa cho đến khi bạn mở khóa lại.",
+            'unlock_confirm' => "Mở khóa các yêu cầu đã hợp nhất để chỉnh sửa?\\\n\\\nNếu Giai đoạn 4 đã dùng các yêu cầu này, các phần được tạo lại sẽ phản ánh mọi thay đổi của bạn.",
             'lock_failed_short' => 'Khóa thất bại',
             'selected_for_merge' => 'Đã chọn {n} để gộp',
             'uncategorised_option' => '(Chưa phân loại)',
@@ -1134,11 +1107,7 @@ Nếu Giai đoạn 4 đã dùng các yêu cầu này, các phần được tạo
             'remove_row' => 'Gỡ dòng này',
             'text_required' => 'Cần nhập nội dung yêu cầu.',
             'load_failed' => 'Không tải được yêu cầu đã hợp nhất',
-            'delete_confirm' => 'Xóa yêu cầu đã hợp nhất này?\\
-\\
-"{preview}"\\
-\\
-Các mục nguồn được liên kết sẽ không bị ảnh hưởng.',
+            'delete_confirm' => "Xóa yêu cầu đã hợp nhất này?\\\n\\\n\"{preview}\"\\\n\\\nCác mục nguồn được liên kết sẽ không bị ảnh hưởng.",
             'split_min_rows' => 'Cần ít nhất 2 dòng để tách. Hãy hủy việc tách nếu bạn chỉ muốn một dòng.',
             'every_row_text' => 'Mỗi dòng mới cần có nội dung yêu cầu.',
             'split_failed' => 'Tách thất bại:',

@@ -106,7 +106,6 @@ return [
         'public' => 'Público',
         'internal' => 'Interno',
     ],
-    // GH #243: expected records on an internal domain's Health tab.
     'expected' => [
         'title' => 'Registros esperados',
         'add' => 'Añadir',
@@ -755,6 +754,7 @@ return [
         'grade_line' => 'Puntuación de seguridad: {score} sobre 100',
         'grade_explain' => 'Cada advertencia y fallo de abajo resta puntos; un registro caducado o a punto de caducar es una F aunque todo lo demás esté bien.',
         'checked_at' => 'Comprobado {when}.',
+        'checks_paused' => 'Las comprobaciones de seguridad programadas están en pausa mientras este dominio tenga el estado {status} (Dominios -> Ajustes -> Estados). Los resultados de abajo son de la última comprobación.',
         'working' => 'Procesando…',
         'refreshed' => 'Datos del registro actualizados.',
         'checked' => 'Comprobaciones completadas.',
@@ -777,6 +777,19 @@ return [
         'subdomains' => 'Subdominios',
         'subdomains_hint' => 'Cada uno se comprueba por separado (DNS, correo y certificados) y se renueva con este dominio.',
         'sub_refresh' => 'Un subdominio no tiene un registro propio que actualizar.',
+    ],
+    'move' => [
+        'button' => 'Mover',
+        'title' => 'Mover a otra empresa',
+        'company' => 'Empresa',
+        'intro' => '{name} y todo lo registrado en él (historial, hallazgos, endpoints, certificados) pasan a la empresa que elijas.',
+        'with_others' => 'Estos se mueven con él, porque no pueden estar en otra empresa distinta: {names}.',
+        'cleared' => 'La cuenta del registrador, el centro de coste y la persona cliente se vacían si la nueva empresa no los tiene.',
+        'refused' => 'El traslado se rechaza si la nueva empresa ya tiene el nombre, o mientras el dominio esté vinculado a tickets, objetos de la CMDB o un contrato: desvincúlalos primero.',
+        'none' => 'No tienes acceso a ninguna otra empresa.',
+        'done' => 'Movido a {company}',
+        'done_many' => 'Movido a {company}. Registros movidos: {n}',
+        'cleared_list' => 'Vaciado: {list}',
     ],
     'tab' => [
         'health' => 'Salud',
@@ -893,6 +906,7 @@ return [
         'wrong_name' => 'Nombre incorrecto',
         'untrusted' => 'No',
         'none_live' => 'Aún no se ha comprobado ningún certificado: pulse Comprobar ahora.',
+        'none_found' => 'Comprobado {when}: no se encontró ningún certificado de sitio web en este dominio.',
         'ct_title' => 'Certificados emitidos alguna vez (Certificate Transparency)',
         'ct_explain' => 'Todo certificado de confianza pública se publica en registros públicos. Un certificado que usted no ha solicitado (un emisor desconocido, un nombre de host inesperado) suele ser la primera señal de que alguien prepara un sitio de phishing con su nombre.',
         'last_scan' => 'Última consulta: {date}',
@@ -949,20 +963,6 @@ return [
             'addition' => 'Palabra añadida',
             'tld-swap' => 'Terminación distinta',
         ],
-    ],
-    // GH #384: move a domain to another company.
-    'move' => [
-        'button'      => 'Mover',
-        'title'       => 'Mover a otra empresa',
-        'company'     => 'Empresa',
-        'intro'       => '{name} y todo lo registrado en él (historial, hallazgos, endpoints, certificados) pasan a la empresa que elijas.',
-        'with_others' => 'Estos se mueven con él, porque no pueden estar en otra empresa distinta: {names}.',
-        'cleared'     => 'La cuenta del registrador, el centro de coste y la persona cliente se vacían si la nueva empresa no los tiene.',
-        'refused'     => 'El traslado se rechaza si la nueva empresa ya tiene el nombre, o mientras el dominio esté vinculado a tickets, objetos de la CMDB o un contrato: desvincúlalos primero.',
-        'none'        => 'No tienes acceso a ninguna otra empresa.',
-        'done'        => 'Movido a {company}',
-        'done_many'   => 'Movido a {company}. Registros movidos: {n}',
-        'cleared_list'=> 'Vaciado: {list}',
     ],
     'hist' => [
         'none' => 'Aún no hay historial.',
@@ -1023,7 +1023,7 @@ return [
             'dns_dmarc' => 'Registro DMARC',
             'renewal_task' => 'Tarea de renovación creada',
             'renewal_ticket' => 'Ticket de renovación creado',
-            'company' => 'Empresa',   // GH #384
+            'company' => 'Empresa',
             'cost_centre_id' => 'Centro de coste',
         ],
     ],
@@ -1085,6 +1085,9 @@ return [
         'st_colour' => 'Color',
         'st_alerts' => 'Alertas',
         'st_alerts_long' => 'Enviar alertas de caducidad de los dominios con este estado',
+        'st_checks' => 'Comprobaciones de seguridad',
+        'st_checks_long' => 'Ejecutar comprobaciones de seguridad para los dominios con este estado',
+        'st_checks_help' => 'Desactivado pausa las comprobaciones de salud programadas y la vigilancia semanal de certificados y nombres similares, útil para un dominio que está dejando ir. Las consultas de registro continúan y Comprobar ahora sigue funcionando.',
         'st_active' => 'Activo',
         'st_in_use' => 'Dominios',
         'st_order' => 'Orden',
@@ -1370,6 +1373,7 @@ return [
             'p5' => 'La campana de notificaciones del responsable avisa de dominios que caducan, certificados que caducan y cambios, esté o no activado el correo. Cada aviso puede desactivarse a título personal en Sistema → Preferencias.',
             'p6' => 'Los flujos de trabajo pueden activarse cuando se añade, modifica o elimina un dominio, cuando un dominio o certificado se acerca a su caducidad, cuando se detecta un cambio, cuando se emite un certificado nuevo y cuando se encuentra un dominio parecido; por ejemplo, para publicar en Teams o crear un ticket de prioridad alta cuando se quita un bloqueo.',
             'p7' => 'Ajustes → Alertas tiene dos opciones independientes sobre dónde aparecen las fechas: una para las renovaciones de dominios y otra para las de certificados. Cada una puede ir a la tarjeta de Watchtower, al Calendario como eventos de todo el día en su propia categoría, a ambos o a ninguno. Cambie el nombre de cualquiera de las categorías del Calendario como prefiera: FreeITSM recuerda cuál es cuál, así que renombrar nunca crea una segunda.',
+            'p8' => 'Un estado también puede pausar las comprobaciones de seguridad: desmarque **Ejecutar comprobaciones de seguridad para los dominios con este estado** en él, en Ajustes → Estados (por ejemplo, en Dejar caducar o Cancelado). Sus dominios dejan entonces de recibir comprobaciones de salud programadas y la vigilancia semanal de certificados y nombres similares, de modo que un dominio que está dejando ir ya no pierde puntos por páginas de aparcamiento; su página indica que las comprobaciones están en pausa. Las consultas de registro continúan y Comprobar ahora sigue funcionando. Activado de forma predeterminada para todos los estados.',
         ],
         'connections' => [
             'nav' => 'Conexiones',
@@ -1443,7 +1447,6 @@ return [
             'p4' => 'Las conexiones (elementos de la CMDB, tickets, guías de procedimiento, servicios de Estado del servicio) todavía no están en la API REST: se crean y se leen en las pantallas.',
         ],
     ],
-    // Watchtower links that open the list already filtered (discussion #388)
     'watch_filter' => [
         'expiring' => 'Caduca en los próximos {days} días',
         'ssl' => 'Certificado caducado o que caduca en los próximos {days} días',

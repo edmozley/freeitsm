@@ -131,6 +131,11 @@ return [
         'no_assets_found' => 'Keine Treffer. Versuchen Sie ein Modell, eine Seriennummer oder einen Standort.',
         'related_events' => 'Zugehörige Kalendertermine',
         'no_related_tasks' => 'Keine zugehörigen Aufgaben',
+        'related_licences' => 'Softwarelizenzen',
+        'no_related_licences' => 'Mit diesem Vertrag sind keine Lizenzen verknüpft. Verknüpfen Sie eine unter Software -> Lizenzen, an der Lizenz selbst.',
+        'licences_load_failed' => 'Die Lizenzen konnten nicht geladen werden.',
+        'licence_seats' => '{n} Lizenzplätze',
+        'licence_renews' => 'verlängert sich',
         'no_related_events' => 'Keine zugehörigen Termine',
         'tasks_load_failed' => 'Aufgaben konnten nicht geladen werden',
         'events_load_failed' => 'Termine konnten nicht geladen werden',
@@ -537,9 +542,7 @@ return [
             'toast_deleted' => 'Ausschreibung gelöscht',
             'delete_failed' => 'Löschen fehlgeschlagen:',
             'delete_failed_short' => 'Löschen fehlgeschlagen',
-            'delete_confirm' => 'Ausschreibung „{name}“ löschen?
-
-Dadurch werden alle Dokumente, Anforderungen, Bewertungen und der Verlauf dieser Ausschreibung dauerhaft entfernt.',
+            'delete_confirm' => "Ausschreibung „{name}“ löschen?\n\nDadurch werden alle Dokumente, Anforderungen, Bewertungen und der Verlauf dieser Ausschreibung dauerhaft entfernt.",
         ],
         'help' => [
             'page_title' => 'Service Desk - Hilfe zum Ausschreibungsassistenten',
@@ -735,9 +738,7 @@ Dadurch werden alle Dokumente, Anforderungen, Bewertungen und der Verlauf dieser
             'saved' => 'gespeichert',
             'error_prefix' => 'Fehler:',
             'save_failed_short' => 'Speichern fehlgeschlagen',
-            'remove_confirm' => 'Diesen Lieferanten aus der Ausschreibung entfernen?
-
-Bereits erfasste Bewertungen für ihn werden gelöscht. Der Lieferantendatensatz selbst bleibt in Ihrer Hauptliste erhalten.',
+            'remove_confirm' => "Diesen Lieferanten aus der Ausschreibung entfernen?\n\nBereits erfasste Bewertungen für ihn werden gelöscht. Der Lieferantendatensatz selbst bleibt in Ihrer Hauptliste erhalten.",
             'remove_failed' => 'Entfernen fehlgeschlagen:',
             'remove_failed_short' => 'Entfernen fehlgeschlagen',
             'pick_first' => 'Zuerst einen Lieferanten auswählen',
@@ -836,9 +837,7 @@ Bereits erfasste Bewertungen für ihn werden gelöscht. Der Lieferantendatensatz
             'no_text_extracted' => '(kein Text extrahiert)',
             'failed_to_load' => 'Laden fehlgeschlagen:',
             'reextract_failed' => 'Erneute Extraktion fehlgeschlagen:',
-            'delete_confirm' => '„{name}“ löschen?
-
-Alle aus diesem Dokument extrahierten Anforderungen werden ebenfalls entfernt.',
+            'delete_confirm' => "„{name}“ löschen?\n\nAlle aus diesem Dokument extrahierten Anforderungen werden ebenfalls entfernt.",
         ],
         'document' => [
             'page_title' => 'Ausschreibungsdokument',
@@ -899,20 +898,11 @@ Alle aus diesem Dokument extrahierten Anforderungen werden ebenfalls entfernt.',
             'section_n' => 'Abschnitt #{n}',
             'this_section' => 'diesen Abschnitt',
             'restyle_section' => 'Abschnitt: Stil anpassen',
-            'restyle_section_msg' => '„{name}“ im Stil anpassen?
-
-Die KI wendet die Stilrichtlinie auf den vorhandenen Inhalt an, ohne die Aussage zu ändern. Die aktuelle Version wird zuvor als Schnappschuss im Verlauf gesichert.',
-            'restyle_framing_msg' => '„{name}“ im Stil anpassen?
-
-Die KI wendet die Stilrichtlinie auf den vorhandenen Inhalt an, ohne die Aussage zu ändern.',
+            'restyle_section_msg' => "„{name}“ im Stil anpassen?\n\nDie KI wendet die Stilrichtlinie auf den vorhandenen Inhalt an, ohne die Aussage zu ändern. Die aktuelle Version wird zuvor als Schnappschuss im Verlauf gesichert.",
+            'restyle_framing_msg' => "„{name}“ im Stil anpassen?\n\nDie KI wendet die Stilrichtlinie auf den vorhandenen Inhalt an, ohne die Aussage zu ändern.",
             'nothing_to_generate' => 'Noch nichts zu erstellen — führen Sie zuerst die Konsolidierung aus.',
             'generate_sections' => 'Abschnitte erstellen',
-            'generate_confirm' => '{total} Abschnitte erstellen?
-
-• {framing} Rahmenabschnitte (Einleitung, Umfang, Antwortvorgaben)
-• {cats} Kategorieabschnitte
-
-Jeder dauert 30–90 Sekunden. Bereits erstellte Abschnitte, deren Eingaben sich nicht geändert haben, werden automatisch übersprungen.',
+            'generate_confirm' => "{total} Abschnitte erstellen?\n\n• {framing} Rahmenabschnitte (Einleitung, Umfang, Antwortvorgaben)\n• {cats} Kategorieabschnitte\n\nJeder dauert 30–90 Sekunden. Bereits erstellte Abschnitte, deren Eingaben sich nicht geändert haben, werden automatisch übersprungen.",
             'tag_framing' => 'Rahmentext —',
             'tag_restyle' => 'Stilanpassung —',
             'skipped_unchanged' => 'übersprungen (unverändert)',
@@ -933,9 +923,7 @@ Jeder dauert 30–90 Sekunden. Bereits erstellte Abschnitte, deren Eingaben sich
             'restore' => 'Wiederherstellen',
             'no_earlier_versions' => 'Noch keine früheren Versionen — jedes Speichern und jede Neuerstellung erscheint hier.',
             'confirm' => 'Bestätigen',
-            'restore_confirm' => 'Diese frühere Version wiederherstellen?
-
-Die aktuelle Version wird zuvor als Schnappschuss im Verlauf gesichert, sodass dies umkehrbar ist.',
+            'restore_confirm' => "Diese frühere Version wiederherstellen?\n\nDie aktuelle Version wird zuvor als Schnappschuss im Verlauf gesichert, sodass dies umkehrbar ist.",
             'restore_failed' => 'Wiederherstellen fehlgeschlagen:',
             'restore_failed_short' => 'Wiederherstellen fehlgeschlagen',
         ],
@@ -968,9 +956,7 @@ Die aktuelle Version wird zuvor als Schnappschuss im Verlauf gesichert, sodass d
             'meta_confidence' => 'KI-Konfidenz:',
             'none_paren' => '(keine)',
             'text_empty' => 'Der Anforderungstext darf nicht leer sein.',
-            'delete_confirm' => 'Diese Anforderung löschen?
-
-„{preview}“',
+            'delete_confirm' => "Diese Anforderung löschen?\n\n„{preview}“",
         ],
         'preview' => [
             'title_prefix' => 'Vorschau',
@@ -1102,11 +1088,7 @@ Die aktuelle Version wird zuvor als Schnappschuss im Verlauf gesichert, sodass d
             'resolution_dismissed' => 'verworfen',
             'resolution_merged' => 'zusammengeführt',
             'run_ai_title' => 'KI-Konsolidierung ausführen',
-            'run_ai_msg' => 'Jetzt KI-Konsolidierung ausführen?
-
-Dies dauert 60–180 Sekunden und ersetzt alle vorhandenen Konsolidierungen, Kategorien und Konflikte dieser Ausschreibung.
-
-Sie können der KI im sich öffnenden Dialog live bei der Arbeit zusehen.',
+            'run_ai_msg' => "Jetzt KI-Konsolidierung ausführen?\n\nDies dauert 60–180 Sekunden und ersetzt alle vorhandenen Konsolidierungen, Kategorien und Konflikte dieser Ausschreibung.\n\nSie können der KI im sich öffnenden Dialog live bei der Arbeit zusehen.",
             'run_label' => 'Ausführen',
             'complete' => 'Konsolidierung abgeschlossen',
             'failed' => 'Konsolidierung fehlgeschlagen',
@@ -1120,12 +1102,8 @@ Sie können der KI im sich öffnenden Dialog live bei der Arbeit zusehen.',
             'summary_consolidated' => '{n} konsolidiert',
             'summary_conflicts' => '{n} Konflikte',
             'summary_orphans' => '{n} ohne Kategorie',
-            'lock_confirm' => 'Alle {n} konsolidierten Anforderungen für die Erstellung in Phase 4 sperren?
-
-Alle Bearbeitungswerkzeuge werden deaktiviert, bis Sie erneut entsperren.',
-            'unlock_confirm' => 'Die konsolidierten Anforderungen zur Bearbeitung entsperren?
-
-Wurden diese bereits in Phase 4 zur Erstellung verwendet, spiegeln neu erstellte Abschnitte alle von Ihnen vorgenommenen Änderungen wider.',
+            'lock_confirm' => "Alle {n} konsolidierten Anforderungen für die Erstellung in Phase 4 sperren?\n\nAlle Bearbeitungswerkzeuge werden deaktiviert, bis Sie erneut entsperren.",
+            'unlock_confirm' => "Die konsolidierten Anforderungen zur Bearbeitung entsperren?\n\nWurden diese bereits in Phase 4 zur Erstellung verwendet, spiegeln neu erstellte Abschnitte alle von Ihnen vorgenommenen Änderungen wider.",
             'lock_failed_short' => 'Sperren fehlgeschlagen',
             'selected_for_merge' => '{n} zum Zusammenführen ausgewählt',
             'uncategorised_option' => '(Nicht kategorisiert)',
@@ -1134,11 +1112,7 @@ Wurden diese bereits in Phase 4 zur Erstellung verwendet, spiegeln neu erstellte
             'remove_row' => 'Diese Zeile entfernen',
             'text_required' => 'Anforderungstext ist erforderlich.',
             'load_failed' => 'Konsolidierte Anforderungen konnten nicht geladen werden',
-            'delete_confirm' => 'Diese konsolidierte Anforderung löschen?
-
-„{preview}“
-
-Die verknüpften Quellelemente bleiben unverändert.',
+            'delete_confirm' => "Diese konsolidierte Anforderung löschen?\n\n„{preview}“\n\nDie verknüpften Quellelemente bleiben unverändert.",
             'split_min_rows' => 'Eine Teilung benötigt mindestens 2 Zeilen. Brechen Sie die Teilung ab, wenn Sie nur eine möchten.',
             'every_row_text' => 'Jede neue Zeile benötigt einen Anforderungstext.',
             'split_failed' => 'Teilen fehlgeschlagen:',
@@ -1165,7 +1139,6 @@ Die verknüpften Quellelemente bleiben unverändert.',
             'reopen_failed_short' => 'Erneut öffnen fehlgeschlagen',
         ],
     ],
-    // Watchtower links that open the list already filtered (discussion #388)
     'watch_filter' => [
         'expiring' => 'Endet innerhalb von {days} Tagen',
         'notice' => 'Kündigungstermin innerhalb von {days} Tagen',

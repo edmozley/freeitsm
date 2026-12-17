@@ -131,6 +131,11 @@ return [
         'no_assets_found' => 'Brak wyników. Spróbuj modelu, numeru seryjnego lub lokalizacji.',
         'related_events' => 'Powiązane wydarzenia w kalendarzu',
         'no_related_tasks' => 'Brak powiązanych zadań',
+        'related_licences' => 'Licencje oprogramowania',
+        'no_related_licences' => 'Z tym kontraktem nie powiązano żadnych licencji. Powiąż licencję w Oprogramowanie -> Licencje, na stronie licencji.',
+        'licences_load_failed' => 'Nie udało się wczytać licencji.',
+        'licence_seats' => 'miejsca: {n}',
+        'licence_renews' => 'odnowienie',
         'no_related_events' => 'Brak powiązanych wydarzeń',
         'tasks_load_failed' => 'Nie udało się załadować zadań',
         'events_load_failed' => 'Nie udało się załadować wydarzeń',
@@ -537,9 +542,7 @@ return [
             'toast_deleted' => 'Usunięto RFP',
             'delete_failed' => 'Usunięcie nie powiodło się:',
             'delete_failed_short' => 'Usunięcie nie powiodło się',
-            'delete_confirm' => 'Usunąć RFP „{name}”?
-
-Spowoduje to trwałe usunięcie wszystkich dokumentów, wymagań, ocen i historii tego RFP.',
+            'delete_confirm' => "Usunąć RFP „{name}”?\n\nSpowoduje to trwałe usunięcie wszystkich dokumentów, wymagań, ocen i historii tego RFP.",
         ],
         'help' => [
             'page_title' => 'Centrum obsługi - Pomoc Kreatora RFP',
@@ -735,9 +738,7 @@ Spowoduje to trwałe usunięcie wszystkich dokumentów, wymagań, ocen i histori
             'saved' => 'zapisano',
             'error_prefix' => 'błąd:',
             'save_failed_short' => 'Zapis nie powiódł się',
-            'remove_confirm' => 'Usunąć tego dostawcę z RFP?
-
-Wszelkie wprowadzone dla niego oceny zostaną usunięte. Sam rekord dostawcy pozostanie na głównej liście dostawców.',
+            'remove_confirm' => "Usunąć tego dostawcę z RFP?\n\nWszelkie wprowadzone dla niego oceny zostaną usunięte. Sam rekord dostawcy pozostanie na głównej liście dostawców.",
             'remove_failed' => 'Usunięcie nie powiodło się:',
             'remove_failed_short' => 'Usunięcie nie powiodło się',
             'pick_first' => 'Najpierw wybierz dostawcę',
@@ -836,9 +837,7 @@ Wszelkie wprowadzone dla niego oceny zostaną usunięte. Sam rekord dostawcy poz
             'no_text_extracted' => '(nie wyodrębniono tekstu)',
             'failed_to_load' => 'Nie udało się wczytać:',
             'reextract_failed' => 'Ponowne wyodrębnianie nie powiodło się:',
-            'delete_confirm' => 'Usunąć „{name}”?
-
-Wyodrębnione z tego dokumentu wymagania również zostaną usunięte.',
+            'delete_confirm' => "Usunąć „{name}”?\n\nWyodrębnione z tego dokumentu wymagania również zostaną usunięte.",
         ],
         'document' => [
             'page_title' => 'Dokument RFP',
@@ -899,20 +898,11 @@ Wyodrębnione z tego dokumentu wymagania również zostaną usunięte.',
             'section_n' => 'Sekcja nr {n}',
             'this_section' => 'tę sekcję',
             'restyle_section' => 'Zmień styl sekcji',
-            'restyle_section_msg' => 'Zmienić styl „{name}”?
-
-AI zastosuje przewodnik stylu do istniejącej treści bez zmiany jej znaczenia. Bieżąca wersja zostanie najpierw zapisana w historii.',
-            'restyle_framing_msg' => 'Zmienić styl sekcji „{name}”?
-
-AI zastosuje przewodnik stylu do istniejącej treści bez zmiany jej znaczenia.',
+            'restyle_section_msg' => "Zmienić styl „{name}”?\n\nAI zastosuje przewodnik stylu do istniejącej treści bez zmiany jej znaczenia. Bieżąca wersja zostanie najpierw zapisana w historii.",
+            'restyle_framing_msg' => "Zmienić styl sekcji „{name}”?\n\nAI zastosuje przewodnik stylu do istniejącej treści bez zmiany jej znaczenia.",
             'nothing_to_generate' => 'Nie ma jeszcze nic do wygenerowania — najpierw uruchom konsolidację.',
             'generate_sections' => 'Generuj sekcje',
-            'generate_confirm' => 'Wygenerować {total} sekcji?
-
-• {framing} sekcje wstępne (wprowadzenie, zakres, instrukcje dla oferentów)
-• {cats} sekcje kategorii
-
-Każda zajmuje 30-90 sekund. Już wygenerowane sekcje, których dane wejściowe się nie zmieniły, zostaną automatycznie pominięte.',
+            'generate_confirm' => "Wygenerować {total} sekcji?\n\n• {framing} sekcje wstępne (wprowadzenie, zakres, instrukcje dla oferentów)\n• {cats} sekcje kategorii\n\nKażda zajmuje 30-90 sekund. Już wygenerowane sekcje, których dane wejściowe się nie zmieniły, zostaną automatycznie pominięte.",
             'tag_framing' => 'Wstęp —',
             'tag_restyle' => 'Zmiana stylu —',
             'skipped_unchanged' => 'pominięto (bez zmian)',
@@ -933,9 +923,7 @@ Każda zajmuje 30-90 sekund. Już wygenerowane sekcje, których dane wejściowe 
             'restore' => 'Przywróć',
             'no_earlier_versions' => 'Brak jeszcze wcześniejszych wersji — każdy zapis i ponowne wygenerowanie pojawi się tutaj.',
             'confirm' => 'Potwierdź',
-            'restore_confirm' => 'Przywrócić tę wcześniejszą wersję?
-
-Bieżąca wersja zostanie najpierw zapisana w historii, więc operację można cofnąć.',
+            'restore_confirm' => "Przywrócić tę wcześniejszą wersję?\n\nBieżąca wersja zostanie najpierw zapisana w historii, więc operację można cofnąć.",
             'restore_failed' => 'Przywracanie nie powiodło się:',
             'restore_failed_short' => 'Przywracanie nie powiodło się',
         ],
@@ -968,9 +956,7 @@ Bieżąca wersja zostanie najpierw zapisana w historii, więc operację można c
             'meta_confidence' => 'Pewność AI:',
             'none_paren' => '(brak)',
             'text_empty' => 'Treść wymagania nie może być pusta.',
-            'delete_confirm' => 'Usunąć to wymaganie?
-
-„{preview}”',
+            'delete_confirm' => "Usunąć to wymaganie?\n\n„{preview}”",
         ],
         'preview' => [
             'title_prefix' => 'Podgląd',
@@ -1102,11 +1088,7 @@ Bieżąca wersja zostanie najpierw zapisana w historii, więc operację można c
             'resolution_dismissed' => 'odrzucone',
             'resolution_merged' => 'scalone',
             'run_ai_title' => 'Uruchom konsolidację AI',
-            'run_ai_msg' => 'Uruchomić teraz konsolidację AI?
-
-Zajmuje to 60-180 sekund i zastępuje istniejącą konsolidację, kategorie i konflikty dla tego RFP.
-
-Postęp pracy AI możesz obserwować na żywo w oknie, które się otworzy.',
+            'run_ai_msg' => "Uruchomić teraz konsolidację AI?\n\nZajmuje to 60-180 sekund i zastępuje istniejącą konsolidację, kategorie i konflikty dla tego RFP.\n\nPostęp pracy AI możesz obserwować na żywo w oknie, które się otworzy.",
             'run_label' => 'Uruchom',
             'complete' => 'Konsolidacja zakończona',
             'failed' => 'Konsolidacja nie powiodła się',
@@ -1120,12 +1102,8 @@ Postęp pracy AI możesz obserwować na żywo w oknie, które się otworzy.',
             'summary_consolidated' => '{n} skonsolidowanych',
             'summary_conflicts' => '{n} konfliktów',
             'summary_orphans' => '{n} sierot',
-            'lock_confirm' => 'Zablokować wszystkie {n} skonsolidowane wymagania do generowania w Etapie 4?
-
-Wszystkie narzędzia edycji zostaną wyłączone do czasu ponownego odblokowania.',
-            'unlock_confirm' => 'Odblokować skonsolidowane wymagania do edycji?
-
-Jeśli Etap 4 generowania już z nich skorzystał, ponownie wygenerowane sekcje odzwierciedlą wszelkie wprowadzone przez Ciebie zmiany.',
+            'lock_confirm' => "Zablokować wszystkie {n} skonsolidowane wymagania do generowania w Etapie 4?\n\nWszystkie narzędzia edycji zostaną wyłączone do czasu ponownego odblokowania.",
+            'unlock_confirm' => "Odblokować skonsolidowane wymagania do edycji?\n\nJeśli Etap 4 generowania już z nich skorzystał, ponownie wygenerowane sekcje odzwierciedlą wszelkie wprowadzone przez Ciebie zmiany.",
             'lock_failed_short' => 'Blokada nie powiodła się',
             'selected_for_merge' => '{n} zaznaczonych do scalenia',
             'uncategorised_option' => '(Bez kategorii)',
@@ -1134,11 +1112,7 @@ Jeśli Etap 4 generowania już z nich skorzystał, ponownie wygenerowane sekcje 
             'remove_row' => 'Usuń ten wiersz',
             'text_required' => 'Treść wymagania jest wymagana.',
             'load_failed' => 'Nie udało się wczytać skonsolidowanych wymagań',
-            'delete_confirm' => 'Usunąć to skonsolidowane wymaganie?
-
-„{preview}”
-
-Powiązane pozycje źródłowe pozostaną nienaruszone.',
+            'delete_confirm' => "Usunąć to skonsolidowane wymaganie?\n\n„{preview}”\n\nPowiązane pozycje źródłowe pozostaną nienaruszone.",
             'split_min_rows' => 'Podział wymaga co najmniej 2 wierszy. Anuluj podział, jeśli chcesz zachować tylko jeden.',
             'every_row_text' => 'Każdy nowy wiersz wymaga treści wymagania.',
             'split_failed' => 'Podział nie powiódł się:',
@@ -1165,7 +1139,6 @@ Powiązane pozycje źródłowe pozostaną nienaruszone.',
             'reopen_failed_short' => 'Ponowne otwarcie nie powiodło się',
         ],
     ],
-    // Watchtower links that open the list already filtered (discussion #388)
     'watch_filter' => [
         'expiring' => 'Kończy się w ciągu {days} dni',
         'notice' => 'Termin wypowiedzenia w ciągu {days} dni',

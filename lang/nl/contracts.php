@@ -131,6 +131,11 @@ return [
         'no_assets_found' => 'Niets gevonden. Probeer een model, een serienummer of een locatie.',
         'related_events' => 'Gerelateerde agenda-items',
         'no_related_tasks' => 'Geen gerelateerde taken',
+        'related_licences' => 'Softwarelicenties',
+        'no_related_licences' => 'Er zijn geen licenties aan dit contract gekoppeld. Koppel er een via Software -> Licenties, op de licentie.',
+        'licences_load_failed' => 'De licenties konden niet worden geladen.',
+        'licence_seats' => '{n} plekken',
+        'licence_renews' => 'verlenging',
         'no_related_events' => 'Geen gerelateerde items',
         'tasks_load_failed' => 'Laden van taken mislukt',
         'events_load_failed' => 'Laden van items mislukt',
@@ -537,9 +542,7 @@ return [
             'toast_deleted' => 'RFP verwijderd',
             'delete_failed' => 'Verwijderen mislukt:',
             'delete_failed_short' => 'Verwijderen mislukt',
-            'delete_confirm' => 'RFP "{name}" verwijderen?\\
-\\
-Hiermee worden alle documenten, eisen, scores en de geschiedenis van deze RFP definitief verwijderd.',
+            'delete_confirm' => "RFP \"{name}\" verwijderen?\\\n\\\nHiermee worden alle documenten, eisen, scores en de geschiedenis van deze RFP definitief verwijderd.",
         ],
         'help' => [
             'page_title' => 'Servicedesk - Help voor RFP-builder',
@@ -735,9 +738,7 @@ Hiermee worden alle documenten, eisen, scores en de geschiedenis van deze RFP de
             'saved' => 'opgeslagen',
             'error_prefix' => 'fout:',
             'save_failed_short' => 'Opslaan mislukt',
-            'remove_confirm' => 'Deze leverancier uit de RFP verwijderen?\\
-\\
-Alle al ingevoerde scores voor deze leverancier worden verwijderd. Het leveranciersrecord zelf blijft in je hoofdlijst met leveranciers staan.',
+            'remove_confirm' => "Deze leverancier uit de RFP verwijderen?\\\n\\\nAlle al ingevoerde scores voor deze leverancier worden verwijderd. Het leveranciersrecord zelf blijft in je hoofdlijst met leveranciers staan.",
             'remove_failed' => 'Verwijderen mislukt:',
             'remove_failed_short' => 'Verwijderen mislukt',
             'pick_first' => 'Kies eerst een leverancier',
@@ -836,9 +837,7 @@ Alle al ingevoerde scores voor deze leverancier worden verwijderd. Het leveranci
             'no_text_extracted' => '(geen tekst geëxtraheerd)',
             'failed_to_load' => 'Laden mislukt:',
             'reextract_failed' => 'Opnieuw extraheren mislukt:',
-            'delete_confirm' => '"{name}" verwijderen?\\
-\\
-Alle uit dit document geëxtraheerde eisen worden ook verwijderd.',
+            'delete_confirm' => "\"{name}\" verwijderen?\\\n\\\nAlle uit dit document geëxtraheerde eisen worden ook verwijderd.",
         ],
         'document' => [
             'page_title' => 'RFP-document',
@@ -899,20 +898,11 @@ Alle uit dit document geëxtraheerde eisen worden ook verwijderd.',
             'section_n' => 'Sectie #{n}',
             'this_section' => 'deze sectie',
             'restyle_section' => 'Sectie herstijlen',
-            'restyle_section_msg' => '"{name}" herstijlen?\\
-\\
-De AI past de stijlgids toe op de bestaande inhoud zonder te veranderen wat er staat. De huidige versie wordt eerst als momentopname in de geschiedenis bewaard.',
-            'restyle_framing_msg' => '{name} herstijlen?\\
-\\
-De AI past de stijlgids toe op de bestaande inhoud zonder te veranderen wat er staat.',
+            'restyle_section_msg' => "\"{name}\" herstijlen?\\\n\\\nDe AI past de stijlgids toe op de bestaande inhoud zonder te veranderen wat er staat. De huidige versie wordt eerst als momentopname in de geschiedenis bewaard.",
+            'restyle_framing_msg' => "{name} herstijlen?\\\n\\\nDe AI past de stijlgids toe op de bestaande inhoud zonder te veranderen wat er staat.",
             'nothing_to_generate' => 'Er is nog niets te genereren — voer eerst de consolidatie uit.',
             'generate_sections' => 'Secties genereren',
-            'generate_confirm' => '{total} secties genereren?\\
-\\
-• {framing} kadersecties (inleiding, scope, antwoordinstructies)\\
-• {cats} categoriesecties\\
-\\
-Elke sectie duurt 30-90 seconden. Reeds gegenereerde secties waarvan de invoer niet is gewijzigd, worden automatisch overgeslagen.',
+            'generate_confirm' => "{total} secties genereren?\\\n\\\n• {framing} kadersecties (inleiding, scope, antwoordinstructies)\\\n• {cats} categoriesecties\\\n\\\nElke sectie duurt 30-90 seconden. Reeds gegenereerde secties waarvan de invoer niet is gewijzigd, worden automatisch overgeslagen.",
             'tag_framing' => 'Kader —',
             'tag_restyle' => 'Herstijlen —',
             'skipped_unchanged' => 'overgeslagen (ongewijzigd)',
@@ -933,9 +923,7 @@ Elke sectie duurt 30-90 seconden. Reeds gegenereerde secties waarvan de invoer n
             'restore' => 'Herstellen',
             'no_earlier_versions' => 'Nog geen eerdere versies — elke keer opslaan en hergenereren verschijnt hier.',
             'confirm' => 'Bevestigen',
-            'restore_confirm' => 'Deze eerdere versie herstellen?\\
-\\
-De huidige versie wordt eerst als momentopname in de geschiedenis bewaard, dus dit is omkeerbaar.',
+            'restore_confirm' => "Deze eerdere versie herstellen?\\\n\\\nDe huidige versie wordt eerst als momentopname in de geschiedenis bewaard, dus dit is omkeerbaar.",
             'restore_failed' => 'Herstellen mislukt:',
             'restore_failed_short' => 'Herstellen mislukt',
         ],
@@ -968,9 +956,7 @@ De huidige versie wordt eerst als momentopname in de geschiedenis bewaard, dus d
             'meta_confidence' => 'AI-betrouwbaarheid:',
             'none_paren' => '(geen)',
             'text_empty' => 'De tekst van de eis mag niet leeg zijn.',
-            'delete_confirm' => 'Deze eis verwijderen?\\
-\\
-"{preview}"',
+            'delete_confirm' => "Deze eis verwijderen?\\\n\\\n\"{preview}\"",
         ],
         'preview' => [
             'title_prefix' => 'Voorbeeld',
@@ -1102,11 +1088,7 @@ De huidige versie wordt eerst als momentopname in de geschiedenis bewaard, dus d
             'resolution_dismissed' => 'genegeerd',
             'resolution_merged' => 'samengevoegd',
             'run_ai_title' => 'AI-consolidatie uitvoeren',
-            'run_ai_msg' => 'AI-consolidatie nu uitvoeren?\\
-\\
-Dit duurt 60-180 seconden en vervangt alle bestaande consolidatie, categorieën en conflicten voor deze RFP.\\
-\\
-Je kunt de AI live aan het werk zien in het venster dat opent.',
+            'run_ai_msg' => "AI-consolidatie nu uitvoeren?\\\n\\\nDit duurt 60-180 seconden en vervangt alle bestaande consolidatie, categorieën en conflicten voor deze RFP.\\\n\\\nJe kunt de AI live aan het werk zien in het venster dat opent.",
             'run_label' => 'Uitvoeren',
             'complete' => 'Consolidatie voltooid',
             'failed' => 'Consolidatie mislukt',
@@ -1120,12 +1102,8 @@ Je kunt de AI live aan het werk zien in het venster dat opent.',
             'summary_consolidated' => '{n} geconsolideerd',
             'summary_conflicts' => '{n} conflicten',
             'summary_orphans' => '{n} zonder categorie',
-            'lock_confirm' => 'Alle {n} geconsolideerde vereisten vergrendelen voor generatie in fase 4?\\
-\\
-Alle bewerkingstools worden uitgeschakeld tot je weer ontgrendelt.',
-            'unlock_confirm' => 'De geconsolideerde vereisten ontgrendelen voor bewerking?\\
-\\
-Als generatie in fase 4 ze al heeft gebruikt, weerspiegelen opnieuw gegenereerde secties de wijzigingen die je aanbrengt.',
+            'lock_confirm' => "Alle {n} geconsolideerde vereisten vergrendelen voor generatie in fase 4?\\\n\\\nAlle bewerkingstools worden uitgeschakeld tot je weer ontgrendelt.",
+            'unlock_confirm' => "De geconsolideerde vereisten ontgrendelen voor bewerking?\\\n\\\nAls generatie in fase 4 ze al heeft gebruikt, weerspiegelen opnieuw gegenereerde secties de wijzigingen die je aanbrengt.",
             'lock_failed_short' => 'Vergrendelen mislukt',
             'selected_for_merge' => '{n} geselecteerd om samen te voegen',
             'uncategorised_option' => '(Zonder categorie)',
@@ -1134,11 +1112,7 @@ Als generatie in fase 4 ze al heeft gebruikt, weerspiegelen opnieuw gegenereerde
             'remove_row' => 'Deze rij verwijderen',
             'text_required' => 'Tekst van de vereiste is verplicht.',
             'load_failed' => 'Laden van geconsolideerde vereisten mislukt',
-            'delete_confirm' => 'Deze geconsolideerde vereiste verwijderen?\\
-\\
-"{preview}"\\
-\\
-De gekoppelde bronitems blijven ongemoeid.',
+            'delete_confirm' => "Deze geconsolideerde vereiste verwijderen?\\\n\\\n\"{preview}\"\\\n\\\nDe gekoppelde bronitems blijven ongemoeid.",
             'split_min_rows' => 'Een splitsing heeft minstens 2 rijen nodig. Annuleer de splitsing als je er maar één wilt.',
             'every_row_text' => 'Elke nieuwe rij heeft een vereistetekst nodig.',
             'split_failed' => 'Splitsen mislukt:',

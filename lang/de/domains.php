@@ -106,7 +106,6 @@ return [
         'public' => 'Öffentlich',
         'internal' => 'Intern',
     ],
-    // GH #243: expected records on an internal domain's Health tab.
     'expected' => [
         'title' => 'Erwartete Einträge',
         'add' => 'Hinzufügen',
@@ -755,6 +754,7 @@ return [
         'grade_line' => 'Sicherheitswert {score} von 100',
         'grade_explain' => 'Jede Warnung und jeder Fehler unten kostet Punkte; eine abgelaufene oder auslaufende Registrierung ergibt ein F, egal wie gut der Rest ist.',
         'checked_at' => 'Geprüft {when}.',
+        'checks_paused' => 'Geplante Sicherheitsprüfungen sind pausiert, solange diese Domain den Status {status} hat (Domains -> Einstellungen -> Status). Die Ergebnisse unten stammen von der letzten Prüfung.',
         'working' => 'Wird bearbeitet…',
         'refreshed' => 'Registry-Details aktualisiert.',
         'checked' => 'Prüfungen abgeschlossen.',
@@ -777,6 +777,19 @@ return [
         'subdomains' => 'Subdomains',
         'subdomains_hint' => 'Jede wird für sich geprüft - DNS, E-Mail und Zertifikate - und wird zusammen mit dieser Domain verlängert.',
         'sub_refresh' => 'Eine Subdomain hat keine eigene Registrierung, die aktualisiert werden könnte.',
+    ],
+    'move' => [
+        'button' => 'Verschieben',
+        'title' => 'In ein anderes Unternehmen verschieben',
+        'company' => 'Unternehmen',
+        'intro' => '{name} und alles, was dazu erfasst ist - Verlauf, Befunde, Endpunkte, Zertifikate - wird in das gewählte Unternehmen verschoben.',
+        'with_others' => 'Diese werden mitverschoben, da sie nicht in einem anderen Unternehmen liegen können: {names}.',
+        'cleared' => 'Registrar-Konto, Kostenstelle und Kundenperson werden geleert, wenn das neue Unternehmen sie nicht hat.',
+        'refused' => 'Das Verschieben wird abgelehnt, wenn das neue Unternehmen den Namen bereits hat oder solange die Domain mit Tickets, CMDB-Objekten oder einem Vertrag verknüpft ist - lösen Sie diese zuerst.',
+        'none' => 'Sie haben auf kein anderes Unternehmen Zugriff.',
+        'done' => 'Verschoben nach {company}',
+        'done_many' => 'Verschoben nach {company}. Verschobene Einträge: {n}',
+        'cleared_list' => 'Geleert: {list}',
     ],
     'tab' => [
         'health' => 'Zustand',
@@ -893,6 +906,7 @@ return [
         'wrong_name' => 'Falscher Name',
         'untrusted' => 'Nein',
         'none_live' => 'Noch keine Zertifikate geprüft - klicken Sie auf „Jetzt prüfen“.',
+        'none_found' => 'Geprüft {when} - auf dieser Domain wurde kein Website-Zertifikat gefunden.',
         'ct_title' => 'Je ausgestellte Zertifikate (Certificate Transparency)',
         'ct_explain' => 'Jedes öffentlich vertrauenswürdige Zertifikat wird in öffentlichen Logs veröffentlicht. Ein Zertifikat, das Sie nicht beantragt haben - ein unbekannter Aussteller, ein unerwarteter Hostname - ist oft das erste Anzeichen dafür, dass jemand eine Phishing-Seite unter Ihrem Namen vorbereitet.',
         'last_scan' => 'Zuletzt geprüft {date}',
@@ -949,20 +963,6 @@ return [
             'addition' => 'Wort hinzugefügt',
             'tld-swap' => 'Andere Endung',
         ],
-    ],
-    // GH #384: move a domain to another company.
-    'move' => [
-        'button'      => 'Verschieben',
-        'title'       => 'In ein anderes Unternehmen verschieben',
-        'company'     => 'Unternehmen',
-        'intro'       => '{name} und alles, was dazu erfasst ist - Verlauf, Befunde, Endpunkte, Zertifikate - wird in das gewählte Unternehmen verschoben.',
-        'with_others' => 'Diese werden mitverschoben, da sie nicht in einem anderen Unternehmen liegen können: {names}.',
-        'cleared'     => 'Registrar-Konto, Kostenstelle und Kundenperson werden geleert, wenn das neue Unternehmen sie nicht hat.',
-        'refused'     => 'Das Verschieben wird abgelehnt, wenn das neue Unternehmen den Namen bereits hat oder solange die Domain mit Tickets, CMDB-Objekten oder einem Vertrag verknüpft ist - lösen Sie diese zuerst.',
-        'none'        => 'Sie haben auf kein anderes Unternehmen Zugriff.',
-        'done'        => 'Verschoben nach {company}',
-        'done_many'   => 'Verschoben nach {company}. Verschobene Einträge: {n}',
-        'cleared_list'=> 'Geleert: {list}',
     ],
     'hist' => [
         'none' => 'Noch kein Verlauf.',
@@ -1023,7 +1023,7 @@ return [
             'dns_dmarc' => 'DMARC-Eintrag',
             'renewal_task' => 'Verlängerungsaufgabe erstellt',
             'renewal_ticket' => 'Verlängerungsticket erstellt',
-            'company' => 'Unternehmen',   // GH #384
+            'company' => 'Unternehmen',
             'cost_centre_id' => 'Kostenstelle',
         ],
     ],
@@ -1085,6 +1085,9 @@ return [
         'st_colour' => 'Farbe',
         'st_alerts' => 'Warnungen',
         'st_alerts_long' => 'Ablaufwarnungen für Domains mit diesem Status senden',
+        'st_checks' => 'Sicherheitsprüfungen',
+        'st_checks_long' => 'Sicherheitsprüfungen für Domains mit diesem Status ausführen',
+        'st_checks_help' => 'Aus pausiert die geplanten Zustandsprüfungen und die wöchentliche Überwachung von Zertifikaten und ähnlichen Domains - nützlich für eine Domain, die Sie aufgeben. Registrierungsabfragen laufen weiter, und Jetzt prüfen funktioniert weiterhin.',
         'st_active' => 'Aktiv',
         'st_in_use' => 'Domains',
         'st_order' => 'Reihenfolge',
@@ -1370,6 +1373,7 @@ return [
             'p5' => 'Die Benachrichtigungsglocke des Eigentümers meldet ablaufende Domains, ablaufende Zertifikate und Änderungen, unabhängig davon, ob E-Mail an ist. Jedes davon lässt sich persönlich unter System → Einstellungen ausschalten.',
             'p6' => 'Workflows können auslösen, wenn eine Domain hinzugefügt, geändert oder gelöscht wird, wenn eine Domain oder ein Zertifikat sich dem Ablauf nähert, wenn eine Änderung erkannt wird, ein neues Zertifikat ausgestellt wird und eine ähnliche Domain gefunden wird - zum Beispiel um in Teams zu posten oder ein Ticket mit hoher Priorität zu erstellen, wenn eine Sperre entfernt wird.',
             'p7' => 'Einstellungen → Warnungen hat zwei getrennte Auswahlen dafür, wo Daten erscheinen: eine für Domainverlängerungen und eine für Zertifikatsverlängerungen. Jede kann zur Watchtower-Karte, in den Kalender als ganztägige Einträge in einer eigenen Kategorie, zu beidem oder nirgendwohin gehen. Benennen Sie jede Kalenderkategorie nach Belieben um - FreeITSM merkt sich, welche Kategorie welche ist, sodass durch Umbenennen nie eine zweite entsteht.',
+            'p8' => 'Ein Status kann auch die Sicherheitsprüfungen pausieren: Entfernen Sie dort unter Einstellungen → Status das Häkchen bei **Sicherheitsprüfungen für Domains mit diesem Status ausführen** (zum Beispiel bei Auslaufen lassen oder Gekündigt). Seine Domains erhalten dann keine geplanten Zustandsprüfungen und keine wöchentliche Überwachung von Zertifikaten oder ähnlichen Domains mehr, sodass eine Domain, die Sie aufgeben, keine Punkte mehr für Parkseiten verliert - ihre Seite zeigt an, dass die Prüfungen pausiert sind. Registrierungsabfragen laufen weiter, und Jetzt prüfen funktioniert weiterhin. Standardmäßig für jeden Status aktiviert.',
         ],
         'connections' => [
             'nav' => 'Verbindungen',
@@ -1443,7 +1447,6 @@ return [
             'p4' => 'Verbindungen (CMDB-Einträge, Tickets, Runbooks, Service-Status-Services) sind noch nicht in der REST-API - sie werden an den Bildschirmen erstellt und gelesen.',
         ],
     ],
-    // Watchtower links that open the list already filtered (discussion #388)
     'watch_filter' => [
         'expiring' => 'Läuft innerhalb von {days} Tagen ab',
         'ssl' => 'Zertifikat abgelaufen oder läuft innerhalb von {days} Tagen ab',

@@ -131,6 +131,11 @@ return [
         'no_assets_found' => 'Aucune correspondance. Essayez un modèle, un numéro de série ou un emplacement.',
         'related_events' => 'Événements de calendrier liés',
         'no_related_tasks' => 'Aucune tâche liée',
+        'related_licences' => 'Licences logicielles',
+        'no_related_licences' => 'Aucune licence n\'est liée à ce contrat. Liez-en une depuis Logiciels -> Licences, sur la licence.',
+        'licences_load_failed' => 'Les licences n\'ont pas pu être chargées.',
+        'licence_seats' => '{n} sièges',
+        'licence_renews' => 'renouvellement',
         'no_related_events' => 'Aucun événement lié',
         'tasks_load_failed' => 'Échec du chargement des tâches',
         'events_load_failed' => 'Échec du chargement des événements',
@@ -537,9 +542,7 @@ return [
             'toast_deleted' => 'AO supprimé',
             'delete_failed' => 'Échec de la suppression :',
             'delete_failed_short' => 'Échec de la suppression',
-            'delete_confirm' => 'Supprimer l\'AO « {name} » ?\\
-\\
-Cette action supprimera définitivement tous les documents, exigences, notes et l\'historique de cet AO.',
+            'delete_confirm' => "Supprimer l'AO « {name} » ?\\\n\\\nCette action supprimera définitivement tous les documents, exigences, notes et l'historique de cet AO.",
         ],
         'help' => [
             'page_title' => 'Service Desk - Aide du générateur d\'AO',
@@ -735,9 +738,7 @@ Cette action supprimera définitivement tous les documents, exigences, notes et 
             'saved' => 'enregistré',
             'error_prefix' => 'erreur :',
             'save_failed_short' => 'Échec de l\'enregistrement',
-            'remove_confirm' => 'Retirer ce fournisseur de l\'AO ?\\
-\\
-Toutes les notes déjà saisies pour lui seront supprimées. La fiche du fournisseur reste dans votre liste principale.',
+            'remove_confirm' => "Retirer ce fournisseur de l'AO ?\\\n\\\nToutes les notes déjà saisies pour lui seront supprimées. La fiche du fournisseur reste dans votre liste principale.",
             'remove_failed' => 'Échec du retrait :',
             'remove_failed_short' => 'Échec du retrait',
             'pick_first' => 'Choisissez d\'abord un fournisseur',
@@ -836,9 +837,7 @@ Toutes les notes déjà saisies pour lui seront supprimées. La fiche du fournis
             'no_text_extracted' => '(aucun texte extrait)',
             'failed_to_load' => 'Échec du chargement :',
             'reextract_failed' => 'Échec de la ré-extraction :',
-            'delete_confirm' => 'Supprimer « {name} » ?\\
-\\
-Les exigences extraites de ce document seront également supprimées.',
+            'delete_confirm' => "Supprimer « {name} » ?\\\n\\\nLes exigences extraites de ce document seront également supprimées.",
         ],
         'document' => [
             'page_title' => 'Document de l\'appel d\'offres',
@@ -899,20 +898,11 @@ Les exigences extraites de ce document seront également supprimées.',
             'section_n' => 'Section n°{n}',
             'this_section' => 'cette section',
             'restyle_section' => 'Restyler la section',
-            'restyle_section_msg' => 'Restyler « {name} » ?\\
-\\
-L\'IA appliquera le guide de style au contenu existant sans en changer le sens. La version actuelle sera d\'abord archivée dans l\'historique.',
-            'restyle_framing_msg' => 'Restyler {name} ?\\
-\\
-L\'IA appliquera le guide de style au contenu existant sans en changer le sens.',
+            'restyle_section_msg' => "Restyler « {name} » ?\\\n\\\nL'IA appliquera le guide de style au contenu existant sans en changer le sens. La version actuelle sera d'abord archivée dans l'historique.",
+            'restyle_framing_msg' => "Restyler {name} ?\\\n\\\nL'IA appliquera le guide de style au contenu existant sans en changer le sens.",
             'nothing_to_generate' => 'Rien à générer pour l\'instant — lancez d\'abord la consolidation.',
             'generate_sections' => 'Générer les sections',
-            'generate_confirm' => 'Générer {total} sections ?\\
-\\
-• {framing} sections de cadrage (introduction, périmètre, instructions de réponse)\\
-• {cats} sections de catégorie\\
-\\
-Chacune prend 30 à 90 secondes. Les sections déjà générées dont les données n\'ont pas changé seront automatiquement ignorées.',
+            'generate_confirm' => "Générer {total} sections ?\\\n\\\n• {framing} sections de cadrage (introduction, périmètre, instructions de réponse)\\\n• {cats} sections de catégorie\\\n\\\nChacune prend 30 à 90 secondes. Les sections déjà générées dont les données n'ont pas changé seront automatiquement ignorées.",
             'tag_framing' => 'Cadrage —',
             'tag_restyle' => 'Restylage —',
             'skipped_unchanged' => 'ignorée (inchangée)',
@@ -933,9 +923,7 @@ Chacune prend 30 à 90 secondes. Les sections déjà générées dont les donné
             'restore' => 'Restaurer',
             'no_earlier_versions' => 'Aucune version antérieure pour l\'instant — chaque enregistrement et régénération apparaîtra ici.',
             'confirm' => 'Confirmer',
-            'restore_confirm' => 'Restaurer cette version antérieure ?\\
-\\
-La version actuelle sera d\'abord archivée dans l\'historique, donc c\'est réversible.',
+            'restore_confirm' => "Restaurer cette version antérieure ?\\\n\\\nLa version actuelle sera d'abord archivée dans l'historique, donc c'est réversible.",
             'restore_failed' => 'Échec de la restauration :',
             'restore_failed_short' => 'Échec de la restauration',
         ],
@@ -968,9 +956,7 @@ La version actuelle sera d\'abord archivée dans l\'historique, donc c\'est rév
             'meta_confidence' => 'Confiance IA :',
             'none_paren' => '(aucun)',
             'text_empty' => 'Le texte de l\'exigence ne peut pas être vide.',
-            'delete_confirm' => 'Supprimer cette exigence ?\\
-\\
-« {preview} »',
+            'delete_confirm' => "Supprimer cette exigence ?\\\n\\\n« {preview} »",
         ],
         'preview' => [
             'title_prefix' => 'Aperçu',
@@ -1102,11 +1088,7 @@ La version actuelle sera d\'abord archivée dans l\'historique, donc c\'est rév
             'resolution_dismissed' => 'ignoré',
             'resolution_merged' => 'fusionné',
             'run_ai_title' => 'Lancer la consolidation IA',
-            'run_ai_msg' => 'Lancer la consolidation IA maintenant ?\\
-\\
-Cela prend 60 à 180 secondes et remplace toute consolidation, catégorie et conflit existants pour cet AO.\\
-\\
-Vous pourrez suivre le travail de l\'IA en direct dans la fenêtre qui s\'ouvre.',
+            'run_ai_msg' => "Lancer la consolidation IA maintenant ?\\\n\\\nCela prend 60 à 180 secondes et remplace toute consolidation, catégorie et conflit existants pour cet AO.\\\n\\\nVous pourrez suivre le travail de l'IA en direct dans la fenêtre qui s'ouvre.",
             'run_label' => 'Lancer',
             'complete' => 'Consolidation terminée',
             'failed' => 'Échec de la consolidation',
@@ -1120,12 +1102,8 @@ Vous pourrez suivre le travail de l\'IA en direct dans la fenêtre qui s\'ouvre.
             'summary_consolidated' => '{n} consolidées',
             'summary_conflicts' => '{n} conflits',
             'summary_orphans' => '{n} orphelines',
-            'lock_confirm' => 'Verrouiller les {n} exigences consolidées pour la génération de la phase 4 ?\\
-\\
-Tous les outils d\'édition seront désactivés jusqu\'au prochain déverrouillage.',
-            'unlock_confirm' => 'Déverrouiller les exigences consolidées pour les modifier ?\\
-\\
-Si la génération de la phase 4 les a déjà utilisées, les sections régénérées refléteront les modifications que vous apportez.',
+            'lock_confirm' => "Verrouiller les {n} exigences consolidées pour la génération de la phase 4 ?\\\n\\\nTous les outils d'édition seront désactivés jusqu'au prochain déverrouillage.",
+            'unlock_confirm' => "Déverrouiller les exigences consolidées pour les modifier ?\\\n\\\nSi la génération de la phase 4 les a déjà utilisées, les sections régénérées refléteront les modifications que vous apportez.",
             'lock_failed_short' => 'Échec du verrouillage',
             'selected_for_merge' => '{n} sélectionnées pour la fusion',
             'uncategorised_option' => '(Sans catégorie)',
@@ -1134,11 +1112,7 @@ Si la génération de la phase 4 les a déjà utilisées, les sections régéné
             'remove_row' => 'Supprimer cette ligne',
             'text_required' => 'Le texte de l\'exigence est requis.',
             'load_failed' => 'Échec du chargement des exigences consolidées',
-            'delete_confirm' => 'Supprimer cette exigence consolidée ?\\
-\\
-« {preview} »\\
-\\
-Les éléments source liés restent inchangés.',
+            'delete_confirm' => "Supprimer cette exigence consolidée ?\\\n\\\n« {preview} »\\\n\\\nLes éléments source liés restent inchangés.",
             'split_min_rows' => 'Une division nécessite au moins 2 lignes. Annulez la division si vous n\'en voulez qu\'une.',
             'every_row_text' => 'Chaque nouvelle ligne doit avoir un texte d\'exigence.',
             'split_failed' => 'Échec de la division :',
@@ -1165,7 +1139,6 @@ Les éléments source liés restent inchangés.',
             'reopen_failed_short' => 'Échec de la réouverture',
         ],
     ],
-    // Watchtower links that open the list already filtered (discussion #388)
     'watch_filter' => [
         'expiring' => 'Se termine dans les {days} prochains jours',
         'notice' => 'Date de préavis dans les {days} prochains jours',
