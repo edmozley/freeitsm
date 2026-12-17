@@ -42,8 +42,10 @@ function getContributors(): array
             'github' => 'cloudcogsio',
             'date'   => '2026-12-07',
             // 14 merged pull requests, Nov-Dec 2026 (#318 to #538) - Ed, 9 Dec 2026: the
-            // entry named only two of them.
-            'what'   => 'Fourteen merged pull requests in a month. Global Search (#537, #538): one search across '
+            // entry named only two of them. #543, #550 and #555 since (17 Dec 2026) - no count, it goes stale.
+            'what'   => 'A steady run of merged pull requests since November 2026. Every corner and spacing value in the app '
+                      . 'moved onto the theme tokens without moving a pixel, with a guard that keeps it so (#555), '
+                      . 'after Projects\' colours and corners (#550). Global Search (#537, #538): one search across '
                       . 'tickets, tasks, changes, problems, contracts, projects, knowledge and documents, every '
                       . 'permission judged on the record as it is searched, with previews, REST and MCP. Most of '
                       . 'Files as it is today: S3-compatible storage (#318, #528), the recycle bin (#353, #431) and '
@@ -74,6 +76,7 @@ function getContributors(): array
                       . 'its own tests: custom asset fields on create and update (PR #195), evidence '
                       . 'attachments on a change with a key that can do nothing else (PR #196), and inventory '
                       . 'reports from other tools that never touch another source\'s rows (PR #197, 3.12.0), '
+                      . 'the German translation brought to 100% (PR #579), a tidier Contracts sidebar (PR #575), '
                       . 'and a fix for long forms cut off inside a task\'s Work view, with a browser test '
                       . 'that fails on the old code (PR #198, 3.13.0). '
                       . 'Before that, careful reviews of approvals and evidence, repeating tasks, task '
