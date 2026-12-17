@@ -48,7 +48,8 @@ $needsRecorder = true;
 // editor. Bundled locally, so no third-party CDN is involved.
 $pageHead = '<script src="../assets/js/tinymce/tinymce.min.js?v=8.10.2"></script>'
           . '<link rel="stylesheet" href="../assets/css/ticket-fields.css?v=2">'
-          . '<script src="../assets/js/ticket-fields.js?v=2"></script>';
+          . '<script src="../assets/js/ticket-fields.js?v=2"></script>'
+          . '<script src="../assets/js/category-cascade.js?v=1"></script>';   // GH #549
 
 // Page-specific styling only — shared chrome lives in self-service.css.
 $pageStyles = <<<'CSS'
@@ -1027,15 +1028,20 @@ let attachments = [];
             const resp = await fetch('../api/self-service/get_ticket_categories.php' + raiseWithQuery('?'));
             const data = await resp.json();
             if (!data.success || !data.enabled || !data.categories.length) return;
+            // GH #549: a dropdown per level when Tickets -> Settings -> Categories says so.
+            if (data.picker === 'levels') select.setAttribute('data-cat-cascade', '');
+            else select.removeAttribute('data-cat-cascade');
             data.categories.forEach(c => {
                 const opt = document.createElement('option');
                 opt.value = c.id;
+                opt.dataset.depth = c.depth;
                 // Indented so a sub-category reads as one, and prefixed so the
                 // shape survives a browser that collapses leading whitespace.
                 opt.textContent = (c.depth > 1 ? '  '.repeat(c.depth - 1) + '└ ' : '') + c.name;
                 select.appendChild(opt);
             });
             group.hidden = false;
+            if (window.CategoryCascade && select.hasAttribute('data-cat-cascade')) CategoryCascade.enhance(select);
         } catch (err) {
             /* left hidden on purpose - see above */
         }

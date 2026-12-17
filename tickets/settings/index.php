@@ -957,6 +957,18 @@ function renderOversizeFields(string $px, bool $withLimits): void
 
             <p class="tc-note"><?php echo htmlspecialchars(t('tickets.settings.categories.preserved_note')); ?></p>
 
+            <!-- GH #549: one list, or a dropdown per level. Saved on change like the one below.
+                 Never saved = 'list' (ticketCategoryPickerMode() in includes/ticket_categories.php). -->
+            <h4 class="tc-sub4"><?php echo htmlspecialchars(t('tickets.settings.categories.picker_heading')); ?></h4>
+            <div class="form-group" style="max-width: 520px;">
+                <label for="tcCategoryPicker"><?php echo htmlspecialchars(t('tickets.settings.categories.picker_label')); ?></label>
+                <select id="tcCategoryPicker">
+                    <option value="list"><?php echo htmlspecialchars(t('tickets.settings.categories.picker_list')); ?></option>
+                    <option value="levels"><?php echo htmlspecialchars(t('tickets.settings.categories.picker_levels')); ?></option>
+                </select>
+                <small style="display:block; margin-top:var(--space-2, 6px); color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('tickets.settings.categories.picker_help')); ?></small>
+            </div>
+
             <!-- GH #298: how a workflow condition on a category treats its subcategories.
                  Saved on change, like the portal field choices. Never saved = 'tree'
                  (WorkflowEngine::categoryMatchIncludesSubcategories()). -->
@@ -4345,6 +4357,25 @@ function renderOversizeFields(string $px, bool $withLimits): void
                     })).json();
                     showToast(d.success ? T('saved') : (d.error || 'Failed'), d.success ? 'success' : 'error');
                 } catch (e) { showToast('Failed', 'error'); }
+            });
+        })();
+
+        // GH #549: one list, or a dropdown per level - saved on change.
+        (function () {
+            const sel = document.getElementById('tcCategoryPicker');
+            if (!sel) return;   // tab not shown to this analyst
+            fetch(API_SETTINGS + 'get_system_settings.php').then(r => r.json()).then(d => {
+                sel.value = d && d.settings && d.settings.ticket_category_picker === 'levels' ? 'levels' : 'list';
+            }).catch(() => {});
+            sel.addEventListener('change', async () => {
+                try {
+                    const d = await (await fetch(API_SETTINGS + 'save_system_settings.php', {
+                        method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ settings: { ticket_category_picker: sel.value === 'levels' ? 'levels' : 'list' } })
+                    })).json();
+                    if (d.success) showToast(window.t('tickets.settings.categories.picker_saved'), 'success');
+                    else showToast('Error: ' + d.error, 'error');
+                } catch (e) { showToast('Failed to save settings', 'error'); }
             });
         })();
 

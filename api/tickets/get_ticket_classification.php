@@ -86,6 +86,7 @@ try {
         'categories'   => $categories,
         'resolution_codes' => $codes,
         'max_depth'    => TICKET_CATEGORY_MAX_DEPTH,
+        'category_picker' => ticketCategoryPickerMode($conn),   // GH #549: 'list' | 'levels'
         // What the analyst's CURRENT company answers. A ticket form uses these.
         'settings'     => ticketClassificationSettings($conn, $activeId),
     ];

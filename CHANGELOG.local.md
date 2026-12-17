@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3557 | Tickets | Feature | Category, then subcategory: Tickets -> Settings -> Categories -> How the category is chosen can be "A dropdown for each level" - a dropdown for the category, then one for its subcategories (and a third level), on the ticket and in the self-service portal; one list stays the default (GH #549). |
 | 3556 | Projects | Improvement | The Add someone dialog says under Role that a project role (even Project manager) is a label - it gives no access and sends no notifications - and how to give someone access (an analyst account with Projects); the help says the same (GH #540). |
 
 

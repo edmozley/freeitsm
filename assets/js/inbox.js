@@ -413,6 +413,8 @@ function defaultPriorityOf(list) {
 let ticketCategories = [];
 let ticketResolutionCodes = [];
 let ticketClassification = { category: false, closure_category: false, resolution_code: false };
+// GH #549: 'levels' shows a dropdown per level (assets/js/category-cascade.js) instead of one list.
+let ticketCategoryPicker = 'list';
 let analysts = [];
 let analystEmails = new Set();   // GH #244: every analyst's address, lower-case, leavers included
 let analystsMultiCompany = false;   // GH #176: set by loadAnalysts()
@@ -1145,6 +1147,7 @@ async function loadTicketClassification() {
             ticketCategories      = data.categories || [];
             ticketResolutionCodes = data.resolution_codes || [];
             ticketClassification  = data.settings || ticketClassification;
+            ticketCategoryPicker  = data.category_picker === 'levels' ? 'levels' : 'list';   // GH #549
             // Consolidated view (#1554): the categories AND the three switches
             // are both per-company answers, so both travel per company.
             ticketCategoriesByCompany = data.by_company || null;
@@ -1181,7 +1184,8 @@ function categoryOptionsFor(typeId, selectedId, email) {
     return list.map(c => {
         const indent = '  '.repeat(Math.max(0, (c.depth || 1) - 1));
         const prefix = (c.depth || 1) > 1 ? '└ ' : '';
-        return `<option value="${c.id}" ${sel === c.id ? 'selected' : ''}>${indent}${prefix}${escapeHtml(c.name)}</option>`;
+        // data-depth: what category-cascade.js reads the tree from (GH #549).
+        return `<option value="${c.id}" data-depth="${Number(c.depth || 1)}" ${sel === c.id ? 'selected' : ''}>${indent}${prefix}${escapeHtml(c.name)}</option>`;
     }).join('');
 }
 
@@ -3463,7 +3467,7 @@ function displayEmail(email, recordings) {
         clsFor.category ? `
                     <div class="toolbar-field">
                         <label class="toolbar-label">${escapeHtml(t('tickets.reading_pane.field_category'))}</label>
-                        <select class="toolbar-select" id="categorySelect" onchange="assignCategory()">
+                        <select class="toolbar-select" id="categorySelect" onchange="assignCategory()"${ticketCategoryPicker === 'levels' ? ' data-cat-cascade' : ''}>
                             <option value=""></option>
                             ${categoryOptionsFor(email.ticket_type_id, email.category_id, email)}
                         </select>
@@ -3471,7 +3475,7 @@ function displayEmail(email, recordings) {
         clsFor.closure_category ? `
                     <div class="toolbar-field">
                         <label class="toolbar-label">${escapeHtml(t('tickets.reading_pane.field_closure_category'))}</label>
-                        <select class="toolbar-select" id="closureCategorySelect" onchange="assignClosureCategory()">
+                        <select class="toolbar-select" id="closureCategorySelect" onchange="assignClosureCategory()"${ticketCategoryPicker === 'levels' ? ' data-cat-cascade' : ''}>
                             <option value=""></option>
                             ${categoryOptionsFor(email.ticket_type_id, email.closure_category_id, email)}
                         </select>

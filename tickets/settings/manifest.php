@@ -88,6 +88,7 @@ return [
                 'ticket_closure_category_enabled',
                 'ticket_resolution_code_enabled',
                 'workflow_category_match',   // GH #298: does a workflow category condition match subcategories
+                'ticket_category_picker',    // GH #549: one list, or a dropdown per level
             ],
         ],
         [

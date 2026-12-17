@@ -191,6 +191,19 @@ return [
         'check'    => ['rows', 'ticket_categories', 'parent_id IS NOT NULL AND is_demo = 0'],
     ],
     [
+        // GH #549
+        'id'       => 'tickets.category_levels',
+        'module'   => 'tickets',
+        'tier'     => 'extra',
+        'category' => 'insight',
+        'title'    => 'Category, then subcategory',
+        'what'     => 'A dropdown for the category and a second one for its subcategories, instead of one long list, on tickets and in the portal.',
+        'why'      => 'With dozens of subcategories, choosing the category first and then from a short list of its subcategories is quicker and gets fewer wrong answers.',
+        'done'     => 'How the category is chosen is set to a dropdown for each level.',
+        'link'     => 'tickets/settings/#categories',
+        'check'    => ['setting', 'ticket_category_picker', 'eq', 'levels'],
+    ],
+    [
         'id'       => 'tickets.categories_by_type',
         'module'   => 'tickets',
         'tier'     => 'extra',

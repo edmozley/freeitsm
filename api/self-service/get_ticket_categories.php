@@ -66,7 +66,8 @@ try {
         }
     }
 
-    echo json_encode(['success' => true, 'enabled' => $enabled, 'categories' => $categories]);
+    echo json_encode(['success' => true, 'enabled' => $enabled, 'categories' => $categories,
+                      'picker' => ticketCategoryPickerMode($conn)]);   // GH #549
 
 } catch (Exception $e) {
     echo json_encode(['success' => false, 'error' => $e->getMessage()]);

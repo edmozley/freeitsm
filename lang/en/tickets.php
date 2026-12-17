@@ -1426,6 +1426,12 @@ return [
             'wf_match_tree' => 'It also matches the category\'s subcategories',
             'wf_match_exact' => 'It matches that category only',
             'wf_match_help' => 'With subcategories, a workflow for "Hardware" also runs for a ticket in "Hardware → Laptop". Choose "that category only" to make every workflow name each subcategory it wants.',
+            'picker_heading' => 'Choosing a category',
+            'picker_label'   => 'How the category is chosen',
+            'picker_list'    => 'One list, subcategories indented',
+            'picker_levels'  => 'A dropdown for each level',
+            'picker_help'    => 'With a dropdown for each level, you choose the category first, then its subcategory from a second dropdown that shows only that category\'s subcategories. Easier with a long list. Applies to tickets and to the self-service portal. The default is one list.',
+            'picker_saved'   => 'Saved - pages opened from now on use it',
             'wf_match_saved' => 'Saved',
 
             // The category list.
@@ -4135,6 +4141,7 @@ return [
             'cat_card_res_body'  => 'How the ticket ended rather than what it was about &mdash; "Fixed remotely", "Training given", "No fault found". Ten sensible ones are there from the start and you can change them all.',
             'cat_rule_off'        => '<strong>All three start switched off.</strong> Build your list first, then turn on the ones you want. Each can be set differently for each company.',
             'cat_rule_levels'     => 'Categories can have sub-categories up to three levels deep, and no level is compulsory.',
+            'cat_rule_picker'     => '<strong>One list, or a dropdown for each level.</strong> With a long list, choose <em>How the category is chosen: A dropdown for each level</em> on the Categories tab: you pick the category first, then its subcategory from a second dropdown that shows only that category\'s subcategories. It applies to the ticket and to the self-service portal. One list is the default.',
             'cat_rule_type'       => 'A category can be tied to one ticket type, so "User onboarding" is only offered on a service request. The tie belongs to the top-level category and its sub-categories follow it.',
             'cat_rule_typechange' => '<strong>Changing a ticket\'s type clears a category that belonged to the old one</strong>, and says so on screen. A category not tied to any type survives the change.',
             'cat_rule_portal'     => 'Tick <em>Customers can pick this</em> to offer a category in the self-service portal. Requesters see a short list in plain English while analysts see the whole tree.',

@@ -43,6 +43,23 @@ const TICKET_CATEGORY_MAX_DEPTH = 3;
 const TICKET_CATEGORY_SEPARATOR = ' → ';
 
 /**
+ * How the category is chosen on a ticket and in the portal (GH #549): 'list' - one list
+ * with the tree indented (the default, and what FreeITSM has always done) - or 'levels' -
+ * a dropdown for the top level, then one for its subcategories (assets/js/category-cascade.js).
+ * Install-wide: Tickets -> Settings -> Categories. Never saved = 'list'.
+ */
+function ticketCategoryPickerMode(PDO $conn): string
+{
+    try {
+        $st = $conn->prepare("SELECT setting_value FROM system_settings WHERE setting_key = 'ticket_category_picker'");
+        $st->execute();
+        return $st->fetchColumn() === 'levels' ? 'levels' : 'list';
+    } catch (Throwable $e) {
+        return 'list';
+    }
+}
+
+/**
  * Every category this company can see, each with its derived path and root.
  *
  * @param ?int  $tenantId     the company whose lists apply, or null for the install

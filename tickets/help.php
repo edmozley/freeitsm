@@ -999,6 +999,7 @@ try {
                     <div class="help-list">
                         <div><?php echo t('tickets.help.settings.cat_rule_off'); ?></div>
                         <div><?php echo t('tickets.help.settings.cat_rule_levels'); ?></div>
+                        <div><?php echo t('tickets.help.settings.cat_rule_picker'); /* GH #549 */ ?></div>
                         <div><?php echo t('tickets.help.settings.cat_rule_type'); ?></div>
                         <div><?php echo t('tickets.help.settings.cat_rule_typechange'); ?></div>
                         <div><?php echo t('tickets.help.settings.cat_rule_portal'); ?></div>
