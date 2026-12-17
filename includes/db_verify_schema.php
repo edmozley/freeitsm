@@ -7030,6 +7030,7 @@ return [
         'name'             => 'VARCHAR(100) NOT NULL',
         'colour'           => 'VARCHAR(7) NULL',
         'alerts_enabled'   => 'TINYINT(1) NOT NULL DEFAULT 1',
+        'security_checks'  => 'TINYINT(1) NOT NULL DEFAULT 1',   // GH #551: 0 pauses the scheduled checks + watches
         'is_active'        => 'TINYINT(1) NOT NULL DEFAULT 1',
         'display_order'    => 'INT NOT NULL DEFAULT 0',
         'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',

@@ -238,8 +238,10 @@
     /** Draws the Security tab - the grade and score, then the findings grouped by area, worst first. */
     function renderSecurity() {
         const f = D.findings || [];
+        // GH #551: say so when the domain's status has switched the scheduled checks off.
+        const paused = D.checks_paused_by ? '<div class="dom-sub" style="margin-bottom:var(--space-3, 12px)">' + esc(T('page.checks_paused', { status: D.checks_paused_by })) + '</div>' : '';
         if (!f.length) {
-            document.getElementById('security').innerHTML = endpointsHtml() + expectedHtml() + '<div class="dom-empty"><h3>' + esc(T('page.not_checked')) + '</h3><p>' + esc(T('page.not_checked_body')) + '</p></div>';
+            document.getElementById('security').innerHTML = paused + endpointsHtml() + expectedHtml() + '<div class="dom-empty"><h3>' + esc(T('page.not_checked')) + '</h3><p>' + esc(T('page.not_checked_body')) + '</p></div>';
             return;
         }
         const order = { fail: 0, warn: 1, info: 2, pass: 3 };
@@ -249,7 +251,7 @@
             : '<div style="display:flex;gap:var(--space-4, 16px);align-items:center;margin-bottom:18px">' + grade(D.security_grade, true)
             + '<div><div style="font-weight:600">' + esc(T('page.grade_line', { score: D.security_score })) + '</div>'
             + '<div class="dom-sub">' + esc(T('page.grade_explain')) + (D.checked_at ? ' ' + esc(T('page.checked_at', { when: fmtDate(D.checked_at) })) : '') + '</div></div></div>';
-        document.getElementById('security').innerHTML = intro + endpointsHtml() + expectedHtml() + AREAS.map(a => {
+        document.getElementById('security').innerHTML = paused + intro + endpointsHtml() + expectedHtml() + AREAS.map(a => {
             const items = f.filter(x => x.area === a).sort((x, y) => order[x.level] - order[y.level]);
             if (!items.length) return '';
             return '<div class="dom-area-h">' + esc(T('area.' + a)) + '</div><div class="dom-findings">' + items.map(finding).join('') + '</div>';
@@ -402,7 +404,9 @@
                 + esc((c.sans || []).slice(0, 6).join(', ')) + ((c.sans || []).length > 6 ? '…' : '') + '</td><td>'
                 + (c.ok ? (c.hostname_match === false ? '<span class="dom-pill red">' + esc(T('cert.wrong_name')) + '</span>' : (c.chain_valid === false ? '<span class="dom-pill red">' + esc(T('cert.untrusted')) + '</span>' : '<span class="dom-pill green">' + esc(T('cert.ok')) + '</span>')) : '')
                 + '</td></tr>').join('') + '</tbody></table>'
-            : '<div class="dom-sub">' + esc(T(internal() ? 'endpoint.certs_none' : 'cert.none_live')) + '</div>';
+            // GH #551: a check that ran and found no certificate is not "not checked yet".
+            : '<div class="dom-sub">' + esc(internal() ? T('endpoint.certs_none')
+                : (D.checked_at ? T('cert.none_found', { when: fmtDate(D.checked_at) }) : T('cert.none_live'))) + '</div>';
 
         // An internal domain is never sent to Certificate Transparency (GH #203).
         if (internal()) {

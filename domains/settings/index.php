@@ -88,7 +88,7 @@ $tt = fn(string $k) => htmlspecialchars(t('domains.settings.' . $k));
                 <button type="button" class="dom-btn primary" id="stAdd"><?php echo htmlspecialchars(t('common.add')); ?></button>
             </div>
             <table class="st-list"><thead><tr>
-                <th><?php echo $tt('st_name'); ?></th><th><?php echo $tt('st_alerts'); ?></th><th><?php echo $tt('st_active'); ?></th><th><?php echo $tt('st_in_use'); ?></th><th><?php echo $tt('st_order'); ?></th><th></th>
+                <th><?php echo $tt('st_name'); ?></th><th><?php echo $tt('st_alerts'); ?></th><th><?php echo $tt('st_checks'); ?></th><th><?php echo $tt('st_active'); ?></th><th><?php echo $tt('st_in_use'); ?></th><th><?php echo $tt('st_order'); ?></th><th></th>
             </tr></thead><tbody id="stBody"></tbody></table>
         </div>
         <?php endif; ?>
@@ -283,6 +283,8 @@ $tt = fn(string $k) => htmlspecialchars(t('domains.settings.' . $k));
                 <div class="form-group"><label for="stColour"><?php echo $tt('st_colour'); ?></label><input type="color" id="stColour" value="#16a34a" style="width:70px;height:36px;padding:2px"></div>
                 <div class="form-group"><label for="stOrder"><?php echo $tt('st_order'); ?></label><input type="number" id="stOrder" value="0"></div>
                 <div class="form-group"><label class="toggle-label"><span class="toggle-switch"><input type="checkbox" id="stAlerts" checked><span class="toggle-slider"></span></span> <?php echo $tt('st_alerts_long'); ?></label></div>
+                <div class="form-group" id="stChecksGroup"><label class="toggle-label"><span class="toggle-switch"><input type="checkbox" id="stChecks" checked><span class="toggle-slider"></span></span> <?php echo $tt('st_checks_long'); ?></label>
+                    <div class="dom-sub" style="margin-top:var(--space-1, 4px)"><?php echo $tt('st_checks_help'); ?></div></div>
                 <div class="form-group"><label class="toggle-label"><span class="toggle-switch"><input type="checkbox" id="stActive" checked><span class="toggle-slider"></span></span> <?php echo $tt('st_active'); ?></label></div>
             </div>
             <div class="modal-footer">
@@ -412,11 +414,15 @@ $tt = fn(string $k) => htmlspecialchars(t('domains.settings.' . $k));
         const SVG_EDIT = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"></path><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"></path></svg>';
         const SVG_DEL = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>';
         let statuses = [];
+        let checksReady = false;
         async function loadStatuses() {
             const body = document.getElementById('stBody'); if (!body) return;
-            statuses = (await api('statuses.php')).statuses;
+            const stRes = await api('statuses.php');
+            statuses = stRes.statuses;
+            checksReady = !!stRes.security_checks_ready;   // GH #551: before Database Verification the tick is hidden
             body.innerHTML = statuses.map(s => '<tr data-id="' + s.id + '"><td>' + window.Dom.status(s.name, s.colour) + '</td>'
                 + '<td>' + (s.alerts_enabled ? esc(T('settings.on')) : '<span class="dom-pill amber">' + esc(T('settings.off')) + '</span>') + '</td>'
+                + '<td>' + (s.security_checks ? esc(T('settings.on')) : '<span class="dom-pill amber">' + esc(T('settings.off')) + '</span>') + '</td>'
                 + '<td>' + (s.is_active ? '<span class="status-badge status-active">' + esc(T('settings.on')) + '</span>' : '<span class="status-badge status-inactive">' + esc(T('settings.off')) + '</span>') + '</td>'
                 + '<td>' + s.in_use + '</td><td>' + s.display_order + '</td>'
                 + '<td><button type="button" class="action-btn st-edit" title="' + esc(window.t('common.edit')) + '">' + SVG_EDIT + '</button>'
@@ -429,6 +435,8 @@ $tt = fn(string $k) => htmlspecialchars(t('domains.settings.' . $k));
             document.getElementById('stColour').value = (s && s.colour) || '#16a34a';
             document.getElementById('stOrder').value = s ? s.display_order : (statuses.length + 1);
             document.getElementById('stAlerts').checked = s ? s.alerts_enabled : true;
+            document.getElementById('stChecks').checked = s ? s.security_checks : true;
+            document.getElementById('stChecksGroup').style.display = checksReady ? '' : 'none';
             document.getElementById('stActive').checked = s ? s.is_active : true;
             window.Dom.openModal('mStatus');
         }
@@ -448,7 +456,8 @@ $tt = fn(string $k) => htmlspecialchars(t('domains.settings.' . $k));
             document.getElementById('stSave').addEventListener('click', async () => {
                 try {
                     await api('statuses.php', { action: 'save', id: editing, name: document.getElementById('stName').value, colour: document.getElementById('stColour').value,
-                        display_order: document.getElementById('stOrder').value, alerts_enabled: document.getElementById('stAlerts').checked ? 1 : 0, is_active: document.getElementById('stActive').checked ? 1 : 0 });
+                        display_order: document.getElementById('stOrder').value, alerts_enabled: document.getElementById('stAlerts').checked ? 1 : 0, is_active: document.getElementById('stActive').checked ? 1 : 0,
+                        ...(checksReady ? { security_checks: document.getElementById('stChecks').checked ? 1 : 0 } : {}) });
                     window.Dom.closeModal('mStatus'); await loadStatuses();
                 } catch (err) { showToast(err.message, 'error'); }
             });

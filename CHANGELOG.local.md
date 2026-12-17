@@ -14,6 +14,9 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3552 | Domains | Improvement | A domain status can switch off "Run security checks": its domains then get no scheduled health checks and no weekly certificate or look-alike watches (registration lookups carry on, Check now still works), and the domain page says the checks are paused - on for every status by default (GH #551). |
+| 3551 | Domains | Fix | Saving a domain without touching its cost no longer writes a "Cost changed" history row - the form's 12.5 was compared with the stored 12.50 as text; costs are now kept with two decimals (GH #551). |
+| 3550 | Domains | Fix | The Certificates tab no longer says "No certificates checked yet" after a check has run and found none - it says when the domain was checked and that no website certificate was found (GH #551). |
 | 3549 | Web chat | Improvement | The web chat AI now sees the last 20 messages of the conversation (up to about 8,000 characters) instead of 6, and is told how many times it has replied and not to repeat a step it already gave, so rules like "after three troubleshooting steps, offer a technician" can be followed (GH #580). |
 | 3548 | Web chat | Fix | The AI's typing dots no longer appear after a person has been asked for or has taken over the chat, and they go at once when no AI answer is coming instead of spinning until the analyst's next message (GH #580). |
 | 3547 | Tickets | Feature | Statuses that snooze: a status can snooze every ticket that enters it until the requester replies, or for at most a number of days, and name the status it moves to when they reply; leaving the status wakes it (GH #562). |

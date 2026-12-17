@@ -40,6 +40,7 @@ require_once __DIR__ . '/../domains/checks.php';
 require_once __DIR__ . '/../domains/monitor.php';
 require_once __DIR__ . '/../domains/customer.php';
 require_once __DIR__ . '/../domains/subdomains.php';
+require_once __DIR__ . '/../domains/status_checks.php';   // GH #551
 require_once __DIR__ . '/../contract_party.php';
 require_once dirname(__DIR__, 2) . '/workflow/includes/engine.php';
 
@@ -1357,6 +1358,9 @@ class DomainsService
         $colour = trim((string)($in['colour'] ?? ''));
         if ($colour !== '' && !preg_match('/^#[0-9a-fA-F]{6}$/', $colour)) throw new ServiceError('validation', 'invalid_field', 'Choose a colour.');
         $vals = [$name, $colour ?: null, !empty($in['alerts_enabled']) ? 1 : 0, (!isset($in['is_active']) || $in['is_active']) ? 1 : 0, (int)($in['display_order'] ?? 0)];
+        // GH #551: "Run security checks" - only written when sent and once the column exists.
+        $checksCol = array_key_exists('security_checks', $in) && domainStatusChecksReady($conn);
+        $checks = !isset($in['security_checks']) || $in['security_checks'] ? 1 : 0;
 
         $id = (int)($in['id'] ?? 0);
         $dup = $conn->prepare("SELECT id FROM domain_statuses WHERE LOWER(name) = LOWER(?) AND id <> ?");
@@ -1364,12 +1368,14 @@ class DomainsService
         if ($dup->fetchColumn()) throw new ServiceError('conflict', 'conflict', 'There is already a status with that name.');
 
         if ($id > 0) {
-            $conn->prepare("UPDATE domain_statuses SET name = ?, colour = ?, alerts_enabled = ?, is_active = ?, display_order = ? WHERE id = ?")
-                 ->execute([...$vals, $id]);
+            $conn->prepare("UPDATE domain_statuses SET name = ?, colour = ?, alerts_enabled = ?, is_active = ?, display_order = ?"
+                         . ($checksCol ? ", security_checks = ?" : "") . " WHERE id = ?")
+                 ->execute($checksCol ? [...$vals, $checks, $id] : [...$vals, $id]);
             return ['id' => $id, 'created' => false];
         }
-        $conn->prepare("INSERT INTO domain_statuses (name, colour, alerts_enabled, is_active, display_order, created_datetime) VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP())")
-             ->execute($vals);
+        $conn->prepare("INSERT INTO domain_statuses (name, colour, alerts_enabled, is_active, display_order, created_datetime"
+                     . ($checksCol ? ", security_checks" : "") . ") VALUES (?, ?, ?, ?, ?, UTC_TIMESTAMP()" . ($checksCol ? ", ?" : "") . ")")
+             ->execute($checksCol ? [...$vals, $checks] : $vals);
         return ['id' => (int)$conn->lastInsertId(), 'created' => true];
     }
 
@@ -1752,7 +1758,10 @@ class DomainsService
             case 'money':
                 if ($blank) return null;
                 if (!is_numeric($v) || (float)$v < 0) throw new ServiceError('validation', 'invalid_field', "'$field' must be a number.");
-                return (string)round((float)$v, 2);
+                // TRAP: two decimals, exactly as the DECIMAL(10,2) column reads back ('12.50').
+                // (string)round(12.5, 2) is '12.5', which same() saw as a change - every
+                // save of an untouched cost wrote a history row (GH #551).
+                return number_format(round((float)$v, 2), 2, '.', '');
             case 'currency':
                 if ($blank) return null;
                 return moneyServiceCurrency($v);

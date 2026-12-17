@@ -47,6 +47,10 @@ function domainScheduledRun(PDO $conn, float $budgetSeconds = 240, bool $include
     // a trip outside; the scan functions ask it again themselves.
     $scoped     = domainScopeReady($conn);
     $notInternal = $scoped ? " AND scope <> 'internal'" : '';
+    // GH #551: a status with "Run security checks" off (say Letting lapse, Cancelled) pauses
+    // the health checks and the outside-world watches - registry lookups carry on, so the
+    // registration is still followed until the domain is released.
+    $checksOn = domainStatusChecksSql($conn, 'domains');
 
     // ---- 1. registry lookups ---------------------------------------------------
     if ($s['domain_lookup_mode'] === 'scheduled') {
@@ -94,7 +98,7 @@ function domainScheduledRun(PDO $conn, float $budgetSeconds = 240, bool $include
         }
         $ids = $conn->query(
             "SELECT id FROM domains
-              WHERE monitoring_enabled = 1
+              WHERE monitoring_enabled = 1$checksOn
                 AND ($checkDue)
            ORDER BY last_check_datetime IS NOT NULL, last_check_datetime
               LIMIT 500"
@@ -117,7 +121,7 @@ function domainScheduledRun(PDO $conn, float $budgetSeconds = 240, bool $include
     // ---- 3. the outside-world watches (weekly per domain) ---------------------
     if ($includeWatches && !$out['out_of_time']) {
         if ($s['domain_ct_watch'] === '1') {
-            $rows = domainWatchDue($conn, 'ct_scanned', 7, "purpose NOT IN ('parked')" . $notInternal);
+            $rows = domainWatchDue($conn, 'ct_scanned', 7, "purpose NOT IN ('parked')" . $notInternal . domainStatusChecksSql($conn, 'd'));
             foreach ($rows as $r) {
                 if ($left() < 50) { $out['out_of_time'] = true; break; }   // crt.sh can take 40s
                 $res = domainCtScan($conn, (int)$r['id'], $r['domain_name']);
@@ -128,7 +132,7 @@ function domainScheduledRun(PDO $conn, float $budgetSeconds = 240, bool $include
         }
         if ($s['domain_lookalike_scan'] === '1' && !$out['out_of_time']) {
             // Look-alikes are of names somebody could register - never a subdomain.
-            $rows = domainWatchDue($conn, 'lookalikes_scanned', 7, "purpose IN ('primary', 'secondary')" . (domainSubdomainsReady($conn) ? ' AND parent_domain_id IS NULL' : '') . $notInternal);
+            $rows = domainWatchDue($conn, 'lookalikes_scanned', 7, "purpose IN ('primary', 'secondary')" . (domainSubdomainsReady($conn) ? ' AND parent_domain_id IS NULL' : '') . $notInternal . domainStatusChecksSql($conn, 'd'));
             foreach ($rows as $r) {
                 if ($left() < 70) { $out['out_of_time'] = true; break; }
                 domainLookalikeScan($conn, (int)$r['id'], $r['domain_name'], $s['domain_dns_resolver'], 60);
