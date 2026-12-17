@@ -6366,8 +6366,12 @@ CREATE TABLE IF NOT EXISTS `software_licences` (
     `created_at`        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_at`        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer (#1297)
+    -- GH #577: the contract it is bought under (optional). Cleared when the contract is deleted.
+    `contract_id`       INT NULL,
     PRIMARY KEY (`id`),
+    KEY `idx_software_licences_contract` (`contract_id`),
     CONSTRAINT `fk_software_licences_app` FOREIGN KEY (`app_id`) REFERENCES `software_inventory_apps` (`id`),
+    CONSTRAINT `fk_software_licences_contract` FOREIGN KEY (`contract_id`) REFERENCES `contracts` (`id`) ON DELETE SET NULL,
     CONSTRAINT `fk_software_licences_analyst` FOREIGN KEY (`created_by`) REFERENCES `analysts` (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 

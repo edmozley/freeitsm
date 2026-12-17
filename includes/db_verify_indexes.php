@@ -389,6 +389,7 @@ return [
     ['software_inventory_apps', 'ux_app_display_publisher', 'unique', '(`display_name`(400),`publisher`(360))'],
     ['software_inventory_apps', 'ix_software_apps_source', 'key', '(`source`)'],
     ['software_inventory_detail', 'ux_software_detail_host_app_source', 'unique', '(`host_id`,`app_id`,`source`)'],
+    ['software_licences', 'idx_software_licences_contract', 'key', '(`contract_id`)'],
     ['software_licence_assignments', 'ix_sla_licence', 'key', '(`licence_id`,`removed_datetime`)'],
     ['software_licence_assignments', 'ix_sla_user', 'key', '(`user_id`)'],
     ['software_licence_assignments', 'ix_sla_asset', 'key', '(`asset_id`)'],

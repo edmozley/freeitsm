@@ -4861,6 +4861,7 @@ return [
         'created_at'        => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'updated_at'        => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer (#1297)
+        'contract_id'       => 'INT NULL',   // GH #577: the contract it is bought under; cleared by ContractsService::deleteContract()
     ],
 
     // Licence seats (GH #437) - a person or an asset using a seat of a licence. Kept when

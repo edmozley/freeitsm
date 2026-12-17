@@ -300,6 +300,10 @@ $translationNamespaces = ['common', 'software'];
                     <p><?php echo t('software.help.seats_where'); ?></p>
                     <p class="help-note"><?php echo t('software.help.seats_manual'); ?></p>
 
+                    <!-- The contract a licence is bought under (GH #577) -->
+                    <p style="margin-top: var(--space-5, 22px);"><?php echo t('software.help.contract_heading'); ?></p>
+                    <p><?php echo t('software.help.contract_body'); ?></p>
+
                     <!-- Renewals: Watchtower + calendar (#1550, #1551) -->
                     <p style="margin-top: 22px;"><?php echo t('software.help.renewals_heading'); ?></p>
                     <p><?php echo t('software.help.renewals_body'); ?></p>

@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3555 | Software | Feature | A software licence can name the contract it is bought under (a Contract field on the licence, for people who can open Contracts, offering the contracts they can see), and the contract's page lists its licences under Software licences; deleting the contract clears the link (GH #577). |
 | 3554 | Contracts | Improvement | German: the procurement feature is called "Ausschreibung" throughout - Ausschreibungen, Neue Ausschreibung, Ausschreibungsassistent - instead of a mix of RFP-Ersteller, RFP-Builder, RFPs and Request for Proposal; the help introduces it once as "Ausschreibung (Request for Proposal, RFP)" (GH #569). |
 | 3553 | Tickets | Feature | Tickets raised in the self-service portal (Report a problem, and catalogue requests that become tickets) now get an origin, chosen under Tickets -> Settings -> General and set to the Portal origin by Database Verification (None leaves it empty); and a new workflow action "Set ticket origin" (discussion #568). |
 | 3552 | Domains | Improvement | A domain status can switch off "Run security checks": its domains then get no scheduled health checks and no weekly certificate or look-alike watches (registration lookups carry on, Check now still works), and the domain page says the checks are paused - on for every status by default (GH #551). |

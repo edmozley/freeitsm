@@ -119,7 +119,9 @@ class ContractsService
         $conn->beginTransaction();
         try {
             $conn->prepare("DELETE FROM contract_term_values WHERE contract_id = ?")->execute([$id]);
-            foreach (['tasks', 'calendar_events', 'rfps'] as $t) {
+            // GH #577: software_licences too - Database Verification adds the column but no
+            // foreign key, so an upgraded install has nothing else to clear it.
+            foreach (['tasks', 'calendar_events', 'rfps', 'software_licences'] as $t) {
                 try {
                     $conn->prepare("UPDATE `$t` SET contract_id = NULL WHERE contract_id = ?")->execute([$id]);
                 } catch (Exception) { /* table absent on a minimal install */ }

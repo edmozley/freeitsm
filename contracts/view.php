@@ -26,6 +26,9 @@ $ctShowProjects = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['an
 $ctShowAssets = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id'], 'assets');
 $ctShowTasks = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id'], 'tasks');
 $ctShowCalendar = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id'], 'calendar');
+// GH #577: the software licences bought under the contract - Software's data, so only for
+// analysts who can open Software.
+$ctShowSoftware = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id'], 'software');
 if ($ctShowDomains) $translationNamespaces[] = 'domains';
 $contract_id = $_GET['id'] ?? null;
 
@@ -652,6 +655,7 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
                         <div id="relatedAssetsList" class="related-empty">${escapeHtml(window.t('common.loading'))}</div>
                     </div>` : ''}
                     ${window.CT_SHOW_PROJECTS ? '<div class="related-section" id="relatedProjectsSection"><h3>' + escapeHtml(window.tf ? window.tf('projects.links_other.title', 'Projects') : 'Projects') + '</h3><div id="relatedProjectsList"></div></div>' : ''}
+                    ${window.CT_SHOW_SOFTWARE ? '<div class="related-section" id="relatedLicencesSection"><h3>' + escapeHtml(window.t('contracts.detail.related_licences')) + '</h3><div id="relatedLicencesList" class="related-empty">' + escapeHtml(window.t('common.loading')) + '</div></div>' : ''}
                     ${window.CT_SHOW_DOMAINS ? '<div class="related-section" id="relatedDomainsSection"><h3>' + escapeHtml(window.t('domains.links.domains_title')) + '</h3><div id="relatedDomainsList"></div></div>' : ''}
                     ${window.CT_SHOW_TASKS ? `<div class="related-section" id="relatedTasksSection">
                         <h3>${escapeHtml(window.t('contracts.detail.related_tasks'))}</h3>
@@ -813,6 +817,7 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
                 ProjectLinks.mount(document.getElementById('relatedProjectsList'), { kind: 'contract', id: currentContract.id, base: window.CT_BASE, bare: true });
             }
             if (window.CT_SHOW_TASKS) loadRelatedTasks();       // GH #217
+            if (window.CT_SHOW_SOFTWARE) loadRelatedLicences(); // GH #577
             if (window.CT_SHOW_CALENDAR) loadRelatedEvents();
         }
 
@@ -1047,6 +1052,37 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
                 loadRelatedAssets();
             } catch (e) {
                 showToast(window.t('contracts.detail.assets_load_failed'), 'error');
+            }
+        }
+
+        /** GH #577: the licences linked to this contract, from Software's own list endpoint. */
+        async function loadRelatedLicences() {
+            const list = document.getElementById('relatedLicencesList');
+            if (!list) return;
+            try {
+                const resp = await fetch('../api/software/get_licences.php?contract_id=' + encodeURIComponent(contractId));
+                const data = await resp.json();
+                const rows = data.success ? (data.licences || []).filter(l => String(l.contract_id) === String(contractId)) : null;
+                list.className = '';
+                if (rows === null) {
+                    list.innerHTML = '<div class="related-empty">' + escapeHtml(window.t('contracts.detail.licences_load_failed')) + '</div>';
+                    return;
+                }
+                if (!rows.length) {
+                    list.innerHTML = '<div class="related-empty">' + escapeHtml(window.t('contracts.detail.no_related_licences')) + '</div>';
+                    return;
+                }
+                list.innerHTML = rows.map(l => `<div class="related-item">
+                        <a href="../software/licences/?licence=${Number(l.id)}">${escapeHtml(l.app_name || '')}</a>
+                        <span class="related-pill ${escapeHtml(String(l.status || '').toLowerCase())}">${escapeHtml(l.status || '')}</span>
+                        <span class="meta">
+                            ${escapeHtml(l.licence_type || l.licence_term || '')}${l.quantity != null ? '<span class="meta-sep">•</span>' + escapeHtml(window.t('contracts.detail.licence_seats', { n: l.quantity })) : ''}
+                            ${l.renewal_date ? '<span class="meta-sep">•</span>' + escapeHtml(window.t('contracts.detail.licence_renews')) + ' ' + formatDate(l.renewal_date) : ''}
+                        </span>
+                    </div>`).join('');
+            } catch (e) {
+                list.className = '';
+                list.innerHTML = '<div class="related-empty">' + escapeHtml(window.t('contracts.detail.licences_load_failed')) + '</div>';
             }
         }
 
@@ -1447,7 +1483,7 @@ $peopleBase = analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analys
             </div>
         </div>
     </div>
-    <script>window.CT_SHOW_DOMAINS = <?php echo $ctShowDomains ? 'true' : 'false'; ?>; window.CT_SHOW_PROJECTS = <?php echo $ctShowProjects ? 'true' : 'false'; ?>; /* GH #217 */ window.CT_SHOW_ASSETS = <?php echo $ctShowAssets ? 'true' : 'false'; ?>; window.CT_SHOW_TASKS = <?php echo $ctShowTasks ? 'true' : 'false'; ?>; window.CT_SHOW_CALENDAR = <?php echo $ctShowCalendar ? 'true' : 'false'; ?>; window.CT_BASE = <?php echo json_encode(BASE_URL); ?>;</script>
+    <script>window.CT_SHOW_DOMAINS = <?php echo $ctShowDomains ? 'true' : 'false'; ?>; window.CT_SHOW_PROJECTS = <?php echo $ctShowProjects ? 'true' : 'false'; ?>; /* GH #217 */ window.CT_SHOW_ASSETS = <?php echo $ctShowAssets ? 'true' : 'false'; ?>; window.CT_SHOW_TASKS = <?php echo $ctShowTasks ? 'true' : 'false'; ?>; window.CT_SHOW_CALENDAR = <?php echo $ctShowCalendar ? 'true' : 'false'; ?>; window.CT_SHOW_SOFTWARE = <?php echo $ctShowSoftware ? 'true' : 'false'; ?>; /* GH #577 */ window.CT_BASE = <?php echo json_encode(BASE_URL); ?>;</script>
     <script src="../assets/js/domain-links.js?v=2"></script>
     <script src="../assets/js/project-links.js?v=1"></script>
     <script src="../assets/js/mobile.js?v=87"></script>

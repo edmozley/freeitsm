@@ -619,6 +619,14 @@ $translationNamespaces = ['common', 'software'];
                     <input type="url" class="form-input" id="licencePortalUrl" placeholder="https://...">
                 </div>
 
+                <?php /* GH #577: the contract it is bought under. Hidden until the list says the
+                         analyst can open Contracts (and before Database Verification). */ ?>
+                <div class="form-group" id="licenceContractGroup" style="display:none">
+                    <label class="form-label" for="licenceContract"><?php echo htmlspecialchars(t('software.licences.field_contract')); ?></label>
+                    <select class="form-input" id="licenceContract"></select>
+                    <small style="color: var(--text-muted, #666);"><?php echo htmlspecialchars(t('software.licences.contract_help')); ?></small>
+                </div>
+
                 <div class="form-group">
                     <label class="form-label"><?php echo htmlspecialchars(t('software.licences.field_vendor')); ?></label>
                     <input type="text" class="form-input" id="licenceVendorContact" placeholder="<?php echo htmlspecialchars(t('software.licences.vendor_placeholder')); ?>">
@@ -648,6 +656,7 @@ $translationNamespaces = ['common', 'software'];
     <script>
         const API_BASE = '../../api/software/';
         let allLicences = [];
+        let licenceContracts = null;   // GH #577: null = the field is not offered
         let filteredLicences = [];
         let allApps = [];
         let searchTimeout = null;
@@ -702,13 +711,35 @@ $translationNamespaces = ['common', 'software'];
             loadLicences().then(() => { if (document.getElementById('licenceSearch').value.trim()) searchLicences(); });
         }
 
+        /**
+         * GH #577: fills the Contract dropdown - None, then the contracts this analyst can see.
+         * A licence linked to a contract they cannot see keeps that link as "a contract you
+         * cannot see", so saving the licence never quietly drops it.
+         */
+        function fillLicenceContract(licence) {
+            const group = document.getElementById('licenceContractGroup');
+            const sel = document.getElementById('licenceContract');
+            if (!group || !sel) return;
+            group.style.display = licenceContracts === null ? 'none' : '';
+            if (licenceContracts === null) return;
+            const cur = licence && licence.contract_id ? String(licence.contract_id) : '';
+            let opts = '<option value="">' + escapeHtml(window.t('software.licences.contract_none')) + '</option>'
+                + licenceContracts.map(c => '<option value="' + Number(c.id) + '">' + escapeHtml(c.label) + '</option>').join('');
+            if (cur && !licenceContracts.some(c => String(c.id) === cur)) {
+                opts += '<option value="' + Number(cur) + '">' + escapeHtml(window.t('software.licences.contract_hidden')) + '</option>';
+            }
+            sel.innerHTML = opts;
+            sel.value = cur;
+        }
+
         async function loadLicences() {
             try {
                 renderWatchFilterChip();
-                const response = await fetch(API_BASE + 'get_licences.php' + (watchFilterOn ? '?' + watchFilter.key + '=' + watchFilter.days : ''));
+                const response = await fetch(API_BASE + 'get_licences.php?with=contracts' + (watchFilterOn ? '&' + watchFilter.key + '=' + watchFilter.days : ''));
                 const data = await response.json();
                 if (data.success) {
                     allLicences = data.licences;
+                    licenceContracts = Array.isArray(data.contracts) ? data.contracts : null;
                     filteredLicences = [...allLicences];
                     applySortAndRender();
                     // GH #437: ?licence=N (a person's page links here) opens that licence, once.
@@ -880,6 +911,7 @@ $translationNamespaces = ['common', 'software'];
             document.getElementById('licencePortalUrl').value = '';
             document.getElementById('licenceVendorContact').value = '';
             document.getElementById('licenceNotes').value = '';
+            fillLicenceContract(null);   // GH #577
             document.getElementById('deleteLicenceBtn').style.display = 'none';
 
             // Populate app dropdown
@@ -912,6 +944,7 @@ $translationNamespaces = ['common', 'software'];
                     document.getElementById('licencePortalUrl').value = licence.portal_url || '';
                     document.getElementById('licenceVendorContact').value = licence.vendor_contact || '';
                     document.getElementById('licenceNotes').value = licence.notes || '';
+                    fillLicenceContract(licence);   // GH #577
                     document.getElementById('deleteLicenceBtn').style.display = 'inline-flex';
                 }
             } else {
@@ -1091,6 +1124,8 @@ $translationNamespaces = ['common', 'software'];
                 vendor_contact: document.getElementById('licenceVendorContact').value,
                 notes: document.getElementById('licenceNotes').value
             };
+            // GH #577: only sent when the field was offered - left out, the server keeps the link.
+            if (licenceContracts !== null) payload.contract_id = document.getElementById('licenceContract').value || null;
 
             try {
                 const response = await fetch(API_BASE + 'save_licence.php', {

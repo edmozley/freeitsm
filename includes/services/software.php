@@ -102,17 +102,24 @@ class SoftwareService
             }
             $f = self::collectFields($conn, $in, $current);
             $termSet = self::termReady($conn) ? ', licence_term=?' : '';
+            // GH #577: the contract, only when sent (left out = keep), and only one the saver can see.
+            $contractSet = '';
+            $contractArg = [];
+            if (array_key_exists('contract_id', $in) && self::contractLinkReady($conn)) {
+                $contractSet = ', contract_id=?';
+                $contractArg = [self::checkContract($conn, $ctx, $in['contract_id'])];
+            }
             // created_by is never touched on update — save_licence.php parity.
             $conn->prepare(
                 "UPDATE software_licences SET app_id=?, licence_type=?, licence_key=?, quantity=?,
                     renewal_date=?, notice_period_days=?, portal_url=?, cost=?, currency=?,
-                    purchase_date=?, vendor_contact=?, notes=?, status=?{$termSet}, updated_at=UTC_TIMESTAMP()
+                    purchase_date=?, vendor_contact=?, notes=?, status=?{$termSet}{$contractSet}, updated_at=UTC_TIMESTAMP()
                  WHERE id=?"
             )->execute(array_merge([
                 $f['app_id'], $f['licence_type'], $f['licence_key'], $f['quantity'], $f['renewal_date'],
                 $f['notice_period_days'], $f['portal_url'], $f['cost'], $f['currency'], $f['purchase_date'],
                 $f['vendor_contact'], $f['notes'], $f['status'],
-            ], $termSet ? [$f['licence_term']] : [], [$id]));
+            ], $termSet ? [$f['licence_term']] : [], $contractArg, [$id]));
             WorkflowEngine::emitCrud('software_licence', 'updated', $id, $f['licence_type']);
             self::resyncRenewalCalendar($conn);
             return ['id' => $id, 'created' => false];
@@ -120,17 +127,19 @@ class SoftwareService
 
         $f = self::collectFields($conn, $in);
         $termOn = self::termReady($conn);
+        $contractOn = self::contractLinkReady($conn);   // GH #577
+        $contractId = $contractOn ? self::checkContract($conn, $ctx, $in['contract_id'] ?? null) : null;
         $conn->prepare(
             "INSERT INTO software_licences
                 (app_id, licence_type, licence_key, quantity, renewal_date,
                  notice_period_days, portal_url, cost, currency, purchase_date,
-                 vendor_contact, notes, status, created_by" . ($termOn ? ', licence_term' : '') . ")
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?" . ($termOn ? ', ?' : '') . ")"
+                 vendor_contact, notes, status, created_by" . ($termOn ? ', licence_term' : '') . ($contractOn ? ', contract_id' : '') . ")
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?" . ($termOn ? ', ?' : '') . ($contractOn ? ', ?' : '') . ")"
         )->execute(array_merge([
             $f['app_id'], $f['licence_type'], $f['licence_key'], $f['quantity'], $f['renewal_date'],
             $f['notice_period_days'], $f['portal_url'], $f['cost'], $f['currency'], $f['purchase_date'],
             $f['vendor_contact'], $f['notes'], $f['status'], $ctx->actorId,
-        ], $termOn ? [$f['licence_term']] : []));
+        ], $termOn ? [$f['licence_term']] : [], $contractOn ? [$contractId] : []));
         $newId = (int)$conn->lastInsertId();
         WorkflowEngine::emitCrud('software_licence', 'created', $newId, $f['licence_type']);
         self::resyncRenewalCalendar($conn);
@@ -276,6 +285,34 @@ class SoftwareService
         $f['status'] = trim((string)($get('status') ?? '')) ?: 'Active';
 
         return $f;
+    }
+
+    /** GH #577: has Database Verification added software_licences.contract_id yet? */
+    public static function contractLinkReady(PDO $conn): bool
+    {
+        static $ok = null;
+        if ($ok !== null) return $ok;
+        try { $conn->query("SELECT contract_id FROM software_licences LIMIT 0"); return $ok = true; }
+        catch (Throwable $e) { return $ok = false; }
+    }
+
+    /**
+     * GH #577: the contract a licence is linked to - null for none, otherwise one the person
+     * saving can see. Software has no company of its own, so the contract's visibility to
+     * the saver is the rule (as Domains does for its contract, without the company match).
+     *
+     * @param mixed $value  the contract id as sent; null, '' or 0 clears the link
+     */
+    private static function checkContract(PDO $conn, ActorContext $ctx, $value): ?int
+    {
+        if ($value === null || $value === '' || (int)$value <= 0) return null;
+        $id = (int)$value;
+        require_once __DIR__ . '/../contract_party.php';
+        [$vis, $args] = contractVisibilitySqlForScope($conn, $ctx->companyScope, 'k');
+        $st = $conn->prepare("SELECT 1 FROM contracts k WHERE k.id = ?$vis");
+        $st->execute(array_merge([$id], $args));
+        if (!$st->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'Unknown contract id: ' . $id);
+        return $id;
     }
 
     /**
