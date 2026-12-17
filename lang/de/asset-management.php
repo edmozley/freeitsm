@@ -505,18 +505,8 @@ return [
         'name_required' => 'Ein Asset benötigt einen Namen.',
         'rename_title' => 'Dieses Asset umbenennen?',
         'rename_ok' => 'Umbenennen',
-        'rename_reported_confirm' => 'Dieses Asset meldet sich automatisch, und es wird anhand seines Namens erkannt.
-
-Wenn Sie es hier umbenennen, findet der nächste Bericht es nicht mehr und legt einen zweiten, doppelten Datensatz an. Benennen Sie es stattdessen auf dem Gerät selbst um.
-
-Trotzdem umbenennen?',
-        'rename_imported_confirm' => 'Dieses Asset stammt aus einem Import.
-
-Wird dieselbe Datei erneut mit dem alten Namen importiert, wird dieses Asset nicht gefunden, und es wird ein zweiter, doppelter Datensatz angelegt.
-
-Es gibt zwei Möglichkeiten, das zu vermeiden: Ändern Sie den Namen auch in der Tabelle, oder markieren Sie beim Import eine Seriennummer oder Inventarnummer als zweite Spalte, die eine Zeile identifiziert, damit das Asset auch nach einer Umbenennung wiedererkannt wird.
-
-Trotzdem umbenennen?',
+        'rename_reported_confirm' => "Dieses Asset meldet sich automatisch, und es wird anhand seines Namens erkannt.\n\nWenn Sie es hier umbenennen, findet der nächste Bericht es nicht mehr und legt einen zweiten, doppelten Datensatz an. Benennen Sie es stattdessen auf dem Gerät selbst um.\n\nTrotzdem umbenennen?",
+        'rename_imported_confirm' => "Dieses Asset stammt aus einem Import.\n\nWird dieselbe Datei erneut mit dem alten Namen importiert, wird dieses Asset nicht gefunden, und es wird ein zweiter, doppelter Datensatz angelegt.\n\nEs gibt zwei Möglichkeiten, das zu vermeiden: Ändern Sie den Namen auch in der Tabelle, oder markieren Sie beim Import eine Seriennummer oder Inventarnummer als zweite Spalte, die eine Zeile identifiziert, damit das Asset auch nach einer Umbenennung wiedererkannt wird.\n\nTrotzdem umbenennen?",
         'cf_heading' => 'Weitere Details',
         'cf_filled' => '{filled} von {total} ausgefüllt',
         'cf_none' => 'Für diese Art von Asset sind keine zusätzlichen Angaben hinterlegt.',

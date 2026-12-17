@@ -203,12 +203,8 @@ return [
         'checklist_value_needed' => 'Geben Sie einen Wert ein, bevor Sie diesen Schritt abhaken.',
         'checklist_value_placeholder' => 'Wert',
         'checklist_done_by' => '{name}, {when}',
-        'checklist_block' => 'Diese Aufgabe kann noch nicht abgeschlossen werden. Erledigen Sie zuerst diese Arbeit:
-{list}',
-        'checklist_warn' => 'Diese Arbeit ist noch nicht erledigt:
-{list}
-
-Aufgabe trotzdem abschließen? Dies wird im Verlauf der Aufgabe festgehalten.',
+        'checklist_block' => "Diese Aufgabe kann noch nicht abgeschlossen werden. Erledigen Sie zuerst diese Arbeit:\n{list}",
+        'checklist_warn' => "Diese Arbeit ist noch nicht erledigt:\n{list}\n\nAufgabe trotzdem abschließen? Dies wird im Verlauf der Aufgabe festgehalten.",
         'checklist_failed' => 'Die Checkliste konnte nicht aktualisiert werden',
         'start_date' => 'Startdatum',
         'work_start' => 'Arbeit beginnt',

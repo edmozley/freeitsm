@@ -486,8 +486,7 @@ return [
         'conditions' => 'Bedingungen',
         'add_condition' => 'Bedingung',
         'values' => 'Werte',
-        'values_placeholder' => 'abc.com
-abc.co.uk',
+        'values_placeholder' => "abc.com\nabc.co.uk",
         'values_help' => 'Einer pro Zeile. Der Fall trifft zu, wenn das Feld einer davon ist.',
         'values_help_contains' => 'Einer pro Zeile. Der Fall trifft zu, wenn das Feld einen davon enthält.',
         'cannot_remove_default' => 'Sonst und Standard können nicht entfernt werden.',

@@ -1054,10 +1054,8 @@ return [
         'crit_companies' => 'Firma',
         'crit_subject' => 'Betreff enthält',
         'crit_domains' => 'E-Mail-Domain des Anfragenden',
-        'ph_subject' => 'Passwort zurücksetzen
-neuer Mitarbeiter',
-        'ph_domains' => 'example.com
-lieferant.de',
+        'ph_subject' => "Passwort zurücksetzen\nneuer Mitarbeiter",
+        'ph_domains' => "example.com\nlieferant.de",
         'help_subject' => 'Ein Wort oder Ausdruck pro Zeile; einer davon im Betreff, in beliebiger Schreibweise, genügt.',
         'help_domains' => 'Eine Domain pro Zeile; ihre Subdomains passen auch (example.com passt zu mail.example.com).',
         'channel_email' => 'E-Mail',
@@ -1593,9 +1591,7 @@ lieferant.de',
                 'subject_placeholder' => 'z. B. Ihre Anfrage wurde empfangen',
                 'subject_help' => '[SDREF:...] wird automatisch für die Antwort-Verkettung hinzugefügt.',
                 'body' => 'Inhalt',
-                'body_placeholder' => 'Hallo [requester_name],
-
-vielen Dank für Ihre Kontaktaufnahme…',
+                'body_placeholder' => "Hallo [requester_name],\n\nvielen Dank für Ihre Kontaktaufnahme…",
                 'body_help' => '<strong>Immer verfügbar:</strong> [ticket_reference], [ticket_url], [ticket_subject], [ticket_status], [ticket_priority], [requester_name], [requester_first_name], [requester_email], [analyst_name], [analyst_email], [department_name], [created_date], [closed_date].<br><br><strong>Für eine E-Mail an den Agenten:</strong><br>[assigned_analyst_name], [assigned_analyst_first_name], [assigned_analyst_email] &mdash; der Agent, dem das Ticket <em>zugewiesen</em> ist.<br>[ticket_url_analyst] &mdash; ein Link zum Ticket im Posteingang. Verwenden Sie ihn anstelle von [ticket_url], der die eigene Ansicht des Kunden öffnet und ein Portalkonto voraussetzt.<br><br>&#9888; <strong>[analyst_name] ist nicht immer der zugewiesene Agent.</strong> Der Code gibt den <em>Bearbeiter</em> des Tickets aus, sofern einer gesetzt ist, und sonst die Person, der das Ticket zugewiesen ist &mdash; bei den meisten Service-Desks sind das zwei verschiedene Personen. Er ist der richtige Code, um einem Kunden mitzuteilen, wer sich um ihn kümmert. Wenn die E-Mail <em>an</em> einen Agenten geht und die Arbeit betrifft, die er gerade erhalten hat, verwenden Sie [assigned_analyst_name].<br><br><strong>Nur bei bestimmten Auslösern:</strong><br>[note_text] &mdash; bei <strong>Notiz für Anfragenden freigegeben</strong> die Notiz selbst. Lassen Sie ihn weg, teilt die E-Mail nur mit, dass es eine Aktualisierung gibt.<br>[ticket_closed_message] &mdash; bei <strong>Ticket geschlossen</strong> eine einmalige Notiz, die der Agent beim Schließen eingibt. Fügen Sie ihn ein, wird beim Schließen danach gefragt; lassen Sie ihn weg, wird nicht danach gefragt.<br><br>HTML wird unterstützt (z. B. gestaltete Schaltflächen).',
                 'display_order' => 'Anzeigereihenfolge',
                 'active' => 'Aktiv',
@@ -2196,11 +2192,7 @@ vielen Dank für Ihre Kontaktaufnahme…',
             'renumber_summary' => '{changing} von {total} Ticket(s) würden neu nummeriert. {skipped} passen bereits.',
             'renumber_next_after' => 'Das nächste neue Ticket wäre {number}.',
             'renumber_confirm_title' => 'Jedes Ticket neu nummerieren?',
-            'renumber_confirm' => 'Dies schreibt die Referenz auf jedem bestehenden Ticket neu.
-
-Alte Referenzen funktionieren weiter, sodass Antworten auf alte E-Mails weiterhin das richtige Ticket finden. Aber die Nummern, die Menschen aufgeschrieben, auf Formulare übertragen und in ihren eigenen Tabellen gespeichert haben, sind nicht mehr die, die FreeITSM anzeigt.
-
-Das lässt sich nicht rückgängig machen. Fortfahren?',
+            'renumber_confirm' => "Dies schreibt die Referenz auf jedem bestehenden Ticket neu.\n\nAlte Referenzen funktionieren weiter, sodass Antworten auf alte E-Mails weiterhin das richtige Ticket finden. Aber die Nummern, die Menschen aufgeschrieben, auf Formulare übertragen und in ihren eigenen Tabellen gespeichert haben, sind nicht mehr die, die FreeITSM anzeigt.\n\nDas lässt sich nicht rückgängig machen. Fortfahren?",
         ],
         'general' => [
             'system_name' => 'Systemname',
@@ -3729,10 +3721,7 @@ Das lässt sich nicht rückgängig machen. Fortfahren?',
             'ex1_tag' => 'eine Zeitzone',
             'ex1_setup' => '<strong>Aufbau:</strong> Ein Geschäftskalender namens <em>Büro DE</em> mit der Zeitzone <code>Europe/Berlin</code>, Mo–Fr 09:00–17:00 Uhr, keine Feiertage. Die Priorität P2 hat ein Reaktionsziel von 1 Stunde und ein Lösungsziel von 4 Stunden, beide gegen den Kalender <em>Büro DE</em>.',
             'ex1_scenario' => '<strong>Szenario:</strong> Ein Benutzer erstellt am <strong>Mittwoch um 16:30 Uhr</strong> ein P2-Ticket.',
-            'ex1_timeline' => 'Mi 16:30 &mdash; <strong>Ticket erstellt</strong>, die Reaktionsuhr startet.
-Mi 17:00 &mdash; Büro schließt, die Uhr hält an (30 von 60 Minuten des Ziels verbraucht).
-Do 09:00 &mdash; Büro öffnet, die Uhr läuft weiter.
-Do 09:30 &mdash; ein Agent antwortet. Reaktions-SLA punktgenau eingehalten (60 Minuten verbraucht, 60 Minuten Ziel).',
+            'ex1_timeline' => "Mi 16:30 &mdash; <strong>Ticket erstellt</strong>, die Reaktionsuhr startet.\nMi 17:00 &mdash; Büro schließt, die Uhr hält an (30 von 60 Minuten des Ziels verbraucht).\nDo 09:00 &mdash; Büro öffnet, die Uhr läuft weiter.\nDo 09:30 &mdash; ein Agent antwortet. Reaktions-SLA punktgenau eingehalten (60 Minuten verbraucht, 60 Minuten Ziel).",
             'ex1_outro' => 'Hätte der Agent erst am <strong>Donnerstag um 10:00 Uhr</strong> geantwortet, wäre die Reaktion <strong>um 30 Minuten verletzt</strong> worden (90 verbrauchte Minuten gegen ein Ziel von 60 — 30 vom Mittwochabend, 60 vom Donnerstagmorgen). Die Ein-Stunden-Uhr läuft nur während der Geschäftszeiten, aber ein Ticket vom Feierabend frisst über Nacht dennoch den größten Teil seines Budgets, sobald das Büro wieder öffnet — ein Agent, der um 09:00 Uhr kommt, nimmt leicht an, er habe die volle Stunde, obwohl nur noch 30 Minuten übrig sind.',
             'ex2_heading' => 'Beispiel 2: Ticket aus Deutschland, Service Desk in Estland',
             'ex2_title' => 'Der zeitzonenübergreifende Fall',
@@ -3758,12 +3747,7 @@ Do 09:30 &mdash; ein Agent antwortet. Reaktions-SLA punktgenau eingehalten (60 M
             'ex3_tag' => 'Uhr anhalten',
             'ex3_setup' => '<strong>Aufbau:</strong> Priorität P3 mit einem Lösungsziel von 8 Geschäftsstunden, deutscher Kalender, Status „Wartet auf Hersteller“ mit dem Kennzeichen <em>SLA anhalten</em>.',
             'ex3_scenario' => '<strong>Szenario:</strong> Ticket am Montag um 09:00 Uhr erstellt. Der Agent eskaliert am Montag um 11:00 Uhr zu Microsoft und setzt das Ticket auf „Wartet auf Hersteller“. Microsoft antwortet am Mittwoch um 14:00 Uhr. Der Agent setzt die Lösung um und schließt am Donnerstag um 10:00 Uhr.',
-            'ex3_timeline' => 'Mo 09:00 &mdash; Ticket erstellt, die Lösungsuhr läuft.
-Mo 11:00 &mdash; auf „Wartet auf Hersteller“ gesetzt, <strong>Uhr angehalten</strong> (2 Std. verbraucht).
-Mi 14:00 &mdash; zurück auf „In Bearbeitung“, <strong>Uhr läuft weiter</strong>.
-Mi 17:00 &mdash; Büro schließt (insgesamt 5 Std. verbraucht).
-Do 09:00 &mdash; Büro öffnet.
-Do 10:00 &mdash; Ticket geschlossen (insgesamt 6 Std. verbraucht). <strong>SLA eingehalten</strong> gegen das 8-Stunden-Ziel.',
+            'ex3_timeline' => "Mo 09:00 &mdash; Ticket erstellt, die Lösungsuhr läuft.\nMo 11:00 &mdash; auf „Wartet auf Hersteller“ gesetzt, <strong>Uhr angehalten</strong> (2 Std. verbraucht).\nMi 14:00 &mdash; zurück auf „In Bearbeitung“, <strong>Uhr läuft weiter</strong>.\nMi 17:00 &mdash; Büro schließt (insgesamt 5 Std. verbraucht).\nDo 09:00 &mdash; Büro öffnet.\nDo 10:00 &mdash; Ticket geschlossen (insgesamt 6 Std. verbraucht). <strong>SLA eingehalten</strong> gegen das 8-Stunden-Ziel.",
             'ex3_outro' => 'Tatsächlich verstrichen: rund 3 Tage. Auf die SLA angerechnet: 6 Arbeitsstunden. Ohne das Pausenkennzeichen hätte die SLA die 2 Tage Herstellerwartezeit samt Geschäftszeiten mitgezählt — insgesamt rund 18 Arbeitsstunden und damit deutlich über der Verletzungsgrenze.',
         ],
         'trouble' => [

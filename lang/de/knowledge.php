@@ -376,16 +376,8 @@ return [
         'wipe_people' => '{count} Personen',
         'wipe_title_restrict' => 'Dies auf ausgewählte Personen beschränken?',
         'wipe_title_open' => 'Dies wieder für alle öffnen?',
-        'wipe_to_restricted' => 'Derzeit können alle, die den übergeordneten Ordner erreichen, dies sehen — außer den {people}, die Sie aufgeführt haben. Diese Liste ist also, wer AUSGESCHLOSSEN ist.
-
-Eine Beschränkung dreht die Liste um: Sie wird zu den einzigen Personen, die dies sehen KÖNNEN, und alle anderen verlieren den Zugriff.
-
-Weil die beiden Listen genau das Gegenteil bedeuten, werden die jetzt aufgeführten {people} gelöscht. Sie beginnen neu und fügen hinzu, wer Zugriff haben soll.',
-        'wipe_to_open' => 'Derzeit können nur die {people}, die Sie aufgeführt haben, dies sehen — diese Liste ist also, wer ZUGELASSEN ist.
-
-Eine Öffnung dreht die Liste um: Sie wird zu den Personen, die AUSGESCHLOSSEN sind, und alle anderen erhalten Zugriff.
-
-Weil die beiden Listen genau das Gegenteil bedeuten, werden die jetzt aufgeführten {people} gelöscht.',
+        'wipe_to_restricted' => "Derzeit können alle, die den übergeordneten Ordner erreichen, dies sehen — außer den {people}, die Sie aufgeführt haben. Diese Liste ist also, wer AUSGESCHLOSSEN ist.\n\nEine Beschränkung dreht die Liste um: Sie wird zu den einzigen Personen, die dies sehen KÖNNEN, und alle anderen verlieren den Zugriff.\n\nWeil die beiden Listen genau das Gegenteil bedeuten, werden die jetzt aufgeführten {people} gelöscht. Sie beginnen neu und fügen hinzu, wer Zugriff haben soll.",
+        'wipe_to_open' => "Derzeit können nur die {people}, die Sie aufgeführt haben, dies sehen — diese Liste ist also, wer ZUGELASSEN ist.\n\nEine Öffnung dreht die Liste um: Sie wird zu den Personen, die AUSGESCHLOSSEN sind, und alle anderen erhalten Zugriff.\n\nWeil die beiden Listen genau das Gegenteil bedeuten, werden die jetzt aufgeführten {people} gelöscht.",
         'wipe_ok_restrict' => 'Beschränken',
         'wipe_ok_open' => 'Öffnen',
         'now_unreachable' => 'Es ist jetzt niemand aufgeführt. Daher kann nur ein Administrator dies sehen.',
