@@ -328,6 +328,10 @@ return [
         'affects_storage_migrate' => 'Kopieren von Dateien an einen neuen Speicherort (noch nicht kopierte Dateien werden vom alten gelesen)',
         'name_files_recycle_purge' => 'Papierkorb der Dateien',
         'affects_files_recycle_purge' => 'Endgültiges Löschen von Dateien, sobald sie länger als die Aufbewahrungsdauer im Papierkorb liegen',
+        'name_files_offline_sync' => 'Dateien: Offline-Kopien',
+        'name_knowledge_review_reminders' => 'Erinnerungen an Wissensüberprüfungen',
+        'affects_knowledge_review_reminders' => 'Benachrichtigt Artikelverantwortliche, wenn ihre Wissensüberprüfungen fällig sind',
+        'affects_files_offline_sync' => 'Hält Serverkopien von Dateien aktuell, die als „Offline verfügbar machen“ markiert sind',
         'name_lms_reminders' => 'Schulungserinnerungen',
         'name_access_reviews' => 'Zugriffsüberprüfungen',
         'affects_lms_reminders' => 'Erinnerungs-E-Mails des LMS',
@@ -988,6 +992,8 @@ return [
             'risk_plans' => 'Maßnahmenplan unter jedem Risiko',
             'col_hours' => 'Spalte „Stunden“',
             'accounts_by' => 'Gruppieren nach',
+            'gantt_detail' => 'Anzeigen',
+            'gantt_window' => 'Angezeigter Zeitraum',
         ],
         'asset_tickets' => [
             'linked' => 'Tickets zu Assets',
@@ -1177,6 +1183,13 @@ return [
             'why' => 'Grund: {note}',
             'stage_ends' => '{stage} endet',
             'target_end' => 'Zieltermin',
+            'today' => 'Heute',
+            'no_dates' => 'noch keine Termine',
+            'gantt_projects' => 'Nur Projekte',
+            'gantt_stages' => 'Projekte und ihre Etappen',
+            'gantt_tasks' => 'Projekte, Etappen und Aufgaben',
+            'gantt_fit' => 'An die Projekte anpassen',
+            'gantt_range' => 'Der Zeitraum des Berichtspakets',
             'state' => [
                 'done' => 'Erledigt',
                 'missed' => 'Verpasst',
@@ -1660,6 +1673,10 @@ return [
             'starters_overdue' => [
                 'title' => 'Überfällige Schritte bei Eintritten und Austritten',
                 'desc' => 'Die Schritte offener Fälle, die jetzt über ihrem Fälligkeitsdatum liegen - zu welchem Fall, welcher Schritt, bei wem er liegt und wie spät.',
+            ],
+            'projects_gantt' => [
+                'title' => 'Projektzeitleiste (Gantt)',
+                'desc' => 'Jedes Projekt als Balken von seinem Start bis zu seinem Ende, in seiner Zustandsfarbe, auf Wunsch mit seinen Etappen und Aufgaben darunter, seinen Meilensteinen als Markierungen und einer Linie bei heute.',
             ],
             'projects_accounts' => [
                 'title' => 'Projektkosten nach Konto',
