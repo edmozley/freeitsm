@@ -2601,6 +2601,8 @@ return [
             'location' => 'Locatie',
             'location_none' => 'Geen',
             'location_help' => 'Waar deze persoon zit, uit Systeem -> Locaties. Los van Kantoor, dat een directory kan invullen. Nieuwe tickets die de persoon aanmaakt kunnen deze overnemen.',
+            'portal_hidden' => 'Nooit tonen in portaalzoekopdrachten',
+            'portal_hidden_help' => 'Laat deze persoon weg uit elke Personen-vraag op het selfserviceportaal - bijvoorbeeld een vraag die een afdelingshoofd gebruikt om toegang aan te vragen voor een medewerker. Analisten vinden deze persoon nog steeds zoals voorheen.',
             'company_auto' => 'Afleiden uit hun e-mailadres',
             'company_help' => 'Bij welk bedrijf deze persoon hoort. Tickets die de persoon in het selfserviceportaal aanmaakt, worden hier ondergebracht; zonder bedrijf komen ze in triage terecht.',
             'password' => 'Wachtwoord',

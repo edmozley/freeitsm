@@ -2601,6 +2601,8 @@ return [
             'location' => 'Sede',
             'location_none' => 'Nessuna',
             'location_help' => 'Dove si trova questa persona, da Sistema -> Sedi. Distinta da Ufficio, che una directory può compilare. I nuovi ticket che apre possono prenderla.',
+            'portal_hidden' => 'Non comparire mai nelle ricerche del portale',
+            'portal_hidden_help' => 'Esclude questa persona da ogni domanda Persone nel portale self-service - per esempio una domanda che un responsabile di reparto usa per chiedere un accesso per un membro del personale. Gli analisti la trovano comunque come prima.',
             'company_auto' => 'Ricavala dal suo indirizzo email',
             'company_help' => 'L\'azienda a cui appartiene questa persona. I ticket che apre nel portale self-service vengono registrati qui; senza un\'azienda finiscono nello smistamento.',
             'password' => 'Password',

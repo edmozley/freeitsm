@@ -706,6 +706,8 @@ return [
             ],
             'access' => [
                 'change_failed' => 'Een toegangswijziging is mislukt',
+                'given' => 'Je hebt toegang gekregen',
+                'emergency_add' => 'Iemand is met spoed toegevoegd aan een dienst waarvan je eigenaar bent',
             ],
             'problem' => [
                 'resolved' => 'Een probleem dat aan je tickets is gekoppeld, is opgelost',
@@ -787,6 +789,8 @@ return [
             ],
             'access' => [
                 'change_failed' => 'Iemand toevoegen aan een groep, of eruit halen, mislukt voor een toegangsdienst (mensen die toegangsdiensten beheren, en wie erom vroeg)',
+                'given' => 'Iemand heeft toegang voor mij aangevraagd en die is gegeven (portaal)',
+                'emergency_add' => 'Iemand wordt met spoed toegevoegd aan een toegangsdienst waarvan ik eigenaar ben, zonder de goedgekeurde aanvraag die daarvoor nodig is (portaal)',
             ],
             'problem' => [
                 'resolved' => 'Een probleem wordt opgelost terwijl er open tickets waaraan ik werk aan gekoppeld zijn (één keer per probleem)',

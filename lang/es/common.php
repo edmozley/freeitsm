@@ -707,6 +707,8 @@ return [
             ],
             'access' => [
                 'change_failed' => 'Un cambio de acceso ha fallado',
+                'given' => 'Se te ha dado acceso',
+                'emergency_add' => 'Alguien fue añadido de emergencia a un servicio del que eres responsable',
             ],
             'problem' => [
                 'resolved' => 'Se ha resuelto un problema asociado a sus tickets',
@@ -792,6 +794,8 @@ return [
             ],
             'access' => [
                 'change_failed' => 'Falla añadir a alguien a un grupo, o quitarlo, en un servicio de acceso (quienes gestionan los servicios de acceso y quien lo pidió)',
+                'given' => 'Alguien pidió acceso para mí y se ha dado (portal)',
+                'emergency_add' => 'Alguien es añadido de emergencia a un servicio de acceso del que soy responsable, sin la solicitud aprobada que necesita (portal)',
             ],
             'problem' => [
                 'resolved' => 'Se resuelve un problema mientras hay tickets abiertos en los que trabajo asociados a él (una vez por problema)',

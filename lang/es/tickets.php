@@ -2601,6 +2601,8 @@ return [
             'location' => 'Ubicación',
             'location_none' => 'Ninguna',
             'location_help' => 'Dónde trabaja esta persona, según Sistema -> Ubicaciones. Es independiente de Oficina, que puede rellenar un directorio. Los tickets nuevos que cree pueden tomarla.',
+            'portal_hidden' => 'No aparecer nunca en las búsquedas del portal',
+            'portal_hidden_help' => 'Deja a esta persona fuera de todas las preguntas de Personas del portal de autoservicio - por ejemplo, una pregunta que usa un jefe de departamento para pedir acceso para alguien de su equipo. Los analistas la siguen encontrando como antes.',
             'company_auto' => 'Deducirla de su dirección de correo',
             'company_help' => 'La empresa a la que pertenece esta persona. Los tickets que cree en el portal de autoservicio se archivan aquí; sin ella, van a la cola de triaje.',
             'password' => 'Contraseña',

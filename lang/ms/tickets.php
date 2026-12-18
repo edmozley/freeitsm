@@ -2601,6 +2601,8 @@ return [
             'location' => 'Lokasi',
             'location_none' => 'Tiada',
             'location_help' => 'Tempat orang ini duduk, daripada Sistem -> Lokasi. Berasingan daripada Pejabat, yang mungkin diisi oleh direktori. Tiket baharu yang mereka bangkitkan boleh mengambilnya.',
+            'portal_hidden' => 'Jangan sekali-kali muncul dalam carian portal',
+            'portal_hidden_help' => 'Mengecualikan orang ini daripada setiap soalan Orang pada portal layan diri - contohnya soalan yang digunakan oleh ketua jabatan untuk meminta akses bagi seorang kakitangan. Penganalisis masih menemui mereka seperti sebelum ini.',
             'company_auto' => 'Kenal pasti daripada alamat e-mel mereka',
             'company_help' => 'Syarikat yang dimiliki oleh orang ini. Tiket yang mereka naikkan dalam portal swalayan akan difailkan di sini; tanpanya, ia akan pergi ke triaj.',
             'password' => 'Kata Laluan',

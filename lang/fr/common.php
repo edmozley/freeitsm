@@ -707,6 +707,8 @@ return [
             ],
             'access' => [
                 'change_failed' => 'Une modification d\'accès a échoué',
+                'given' => 'Un accès vous a été donné',
+                'emergency_add' => 'Quelqu\'un a été ajouté en urgence à un service dont vous êtes propriétaire',
             ],
             'problem' => [
                 'resolved' => 'Un problème lié à vos tickets a été résolu',
@@ -792,6 +794,8 @@ return [
             ],
             'access' => [
                 'change_failed' => 'L\'ajout d\'une personne à un groupe, ou son retrait, échoue pour un service d\'accès (les personnes qui gèrent les services d\'accès, et qui l\'a demandé)',
+                'given' => 'Quelqu\'un a demandé un accès pour moi et il a été donné (portail)',
+                'emergency_add' => 'Quelqu\'un est ajouté en urgence à un service d\'accès dont je suis propriétaire, sans la demande approuvée qu\'il exige (portail)',
             ],
             'problem' => [
                 'resolved' => 'Un problème est résolu alors que des tickets ouverts que je traite y sont liés (une fois par problème)',

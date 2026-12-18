@@ -138,6 +138,18 @@ return [
         'audit_by_nobody' => 'Keine Person',
         'audit_api' => 'Über die REST-API',
         'audit_created' => 'Hat den Dienst erstellt',
+        'audit_emergency_add' => 'Notfall-Hinzufügung',
+        'approvers' => 'Zugriffsgenehmigende',
+        'approvers_group' => 'Personengruppe hinzufügen',
+        'approvers_is_group' => 'Gruppe',
+        'approvers_none' => 'Noch keine.',
+        'approvers_hint' => 'Die Personen aus dem Fachbereich, die den Zugriff auf diesen Dienst freigeben - ein Vorstand, ein Dateneigentümer. Jede von ihnen entscheidet einen Genehmigungsschritt, der auf Die Zugriffsgenehmigenden des Dienstes gesetzt ist, auf der Seite Genehmigungen im Portal, und sonst nichts: Sie können die Mitglieder weder sehen noch ändern. Nie die anfragende Person oder die Person, für die es ist.',
+        'needs_request' => 'Änderungen brauchen eine genehmigte Anfrage',
+        'needs_request_hint' => 'Standardmäßig aus. Wenn aktiv, wartet das Hinzufügen durch die Verantwortlichen unter Meine Dienste auf eine zugriffsgenehmigende Person, und der Service Desk kann niemanden direkt hinzufügen - nur über den Katalogeintrag, der den Dienst gewährt, oder per Notfall-Hinzufügung durch einen vollen Zugriffsadministrator, mit Begründung, im Audit-Trail und sofort den Verantwortlichen gemeldet. Entfernungen werden nicht aufgehalten.',
+        'needs_request_note' => 'Um Personen zu diesem Dienst hinzuzufügen, ist eine genehmigte Anfrage nötig: Fordern Sie sie über den Katalogeintrag an, der den Dienst gewährt.',
+        'needs_request_note_emergency' => 'Um Personen zu diesem Dienst hinzuzufügen, ist eine genehmigte Anfrage nötig. Ein Hinzufügen hier ist eine Notfall-Hinzufügung: Geben Sie den Grund an - er kommt in den Audit-Trail, und die Verantwortlichen werden sofort informiert.',
+        'emergency_reason' => 'Warum es nicht warten kann (Notfall-Hinzufügung)',
+        'emergency_reason_needed' => 'Geben Sie an, warum dies nicht auf eine genehmigte Anfrage warten kann.',
         'audit_deleted' => 'Hat den Dienst gelöscht',
         'audit_on' => 'An',
         'audit_off' => 'Aus',
@@ -301,6 +313,12 @@ return [
         'flag_self' => 'Sie',
         'flag_self_title' => 'Das ist der eigene Zugriff der prüfenden Person.',
     ],
+    'given' => [
+        'body' => 'Für Sie angefragt von {requester} (Anfrage #{request}).',
+    ],
+    'emergency' => [
+        'body' => '{person} wurde von {by} ohne genehmigte Anfrage hinzugefügt: {reason}',
+    ],
     'help' => [
         'guide' => 'Leitfaden',
         'hero_heading' => 'Zugriff',
@@ -327,6 +345,8 @@ return [
             'p2' => 'Jede Gruppe legt fest, wie sie geändert wird: **Entra ID** oder **Active Directory** (FreeITSM ändert die Gruppe selbst, sobald eine Administratorin oder ein Administrator Verzeichnisänderungen eingeschaltet hat), **Workflow** (ein anderes System erledigt es und meldet zurück) oder **Von Hand** (eine Aufgabe für Ihr Team).',
             'p3' => '**Zugriff aufgeben** legt fest, was passiert, wenn jemand im Portal den Dienst verlassen möchte: sofort, die Verantwortlichen genehmigen, oder über die eigenen Schritte eines Katalogeintrags. **Mindestens behalten** verhindert, dass ein Dienst mit zu wenigen Mitgliedern zurückbleibt.',
             'p4' => 'Um einen Dienst über eine Anfrage zu gewähren, öffnen Sie den Katalogeintrag im Formular-Editor und wählen ihn unter **Zugriff gewähren auf**. Die Verantwortlichen können einer der Genehmigungsschritte des Eintrags sein.',
+            'p6' => '**Zugriffsgenehmigende** (GH #574): Nennen Sie in den Details eines Dienstes die Personen aus dem Fachbereich, die den Zugriff darauf freigeben - Personen oder Personengruppen. Ein Genehmigungsschritt mit **Die Zugriffsgenehmigenden des Dienstes** lässt jede von ihnen auf der Seite Genehmigungen im Portal entscheiden; sie sehen die Anfrage und sonst nichts. Haken Sie **Änderungen brauchen eine genehmigte Anfrage** an, dann wartet das Hinzufügen durch die Verantwortlichen auf eine genehmigende Person, und der Service Desk kann niemanden direkt hinzufügen: nur per Notfall-Hinzufügung durch einen vollen Zugriffsadministrator, mit Begründung - im Audit-Trail und sofort den Verantwortlichen gemeldet.',
+            'p5' => '**Für jemand anderen** (eine Abteilungsleitung fragt für eine Mitarbeiterin oder einen Mitarbeiter an): Geben Sie dem Eintrag eine Personen-Frage, die die gewählten Personengruppen im Portal nutzen dürfen, und setzen Sie dann **An** neben Zugriff gewähren auf. Die Genehmigung gewährt den Zugriff der gewählten Person, die zum Unternehmen des Dienstes gehören muss; weder sie noch die anfragende Person entscheidet einen Schritt, und sie wird informiert, sobald der Zugriff gewährt ist.',
         ],
         'members' => [
             'nav' => 'Die Seite eines Dienstes',
@@ -356,6 +376,7 @@ return [
             'intro' => 'Zwei Dinge entscheiden darüber.',
             'p1' => '**Das Modul Zugriff** (System -> Module) erlaubt einem Agenten, es zu öffnen. **Zugriffsdienste verwalten und wer sie hat** (System -> Rollen, unter Zugriff) erlaubt es, Dienste und ihre Mitglieder zu sehen und zu ändern - es zeigt, wer worauf Zugriff hat, und ist daher eine eigene Berechtigung.',
             'p2' => 'Einen Dienst für einen Katalogeintrag auszuwählen gehört zum Entwerfen eines Formulars, im Modul Formulare.',
+            'p3' => '**Feinere Berechtigungen** (GH #566), zur Trennung von Aufgaben: **Zugriffsdienste mit niedriger und mittlerer Sensibilität einrichten** und **Zugriffsdienste jeder Sensibilität einrichten** (Dienste anlegen und bearbeiten und sehen, wer sie hat), **Personen bei Zugriffsdiensten mit niedriger und mittlerer Sensibilität hinzufügen und entfernen** und **...bei jeder Sensibilität**. Jede Berechtigung für „jede Sensibilität“ schließt niedrig und mittel ein. Ein hoher (privilegierter) Dienst kann ohne die hohe Berechtigung weder bearbeitet noch auf hoch gesetzt oder davon herabgesetzt werden - so kann niemand die Hürde senken und sich dann selbst hinzufügen. Zugriffsdienste verwalten und wer sie hat umfasst weiterhin alle vier; Überprüfungen, Ausgeschiedene und Einstellungen bleiben bei ihr.',
         ],
         'reviews' => [
             'nav' => 'Zugriffsüberprüfungen',

@@ -2601,6 +2601,8 @@ return [
             'location' => 'Placering',
             'location_none' => 'Ingen',
             'location_help' => 'Hvor personen sidder, fra System -> Lokationer. Adskilt fra Kontor, som en katalogtjeneste kan udfylde. Nye sager, personen opretter, kan overtage den.',
+            'portal_hidden' => 'Vis aldrig i portalopslag',
+            'portal_hidden_help' => 'Udelader denne person fra alle Personer-spørgsmål på selvbetjeningsportalen - for eksempel et spørgsmål, en afdelingsleder bruger til at bede om adgang for en medarbejder. Medarbejdere i servicedesken finder dem stadig som før.',
             'company_auto' => 'Find det automatisk ud fra deres e-mailadresse',
             'company_help' => 'Hvilken virksomhed denne person tilhører. Sager, de opretter i selvbetjeningsportalen, journaliseres her; uden en havner de i triage.',
             'password' => 'Adgangskode',

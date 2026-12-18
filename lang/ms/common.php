@@ -706,6 +706,8 @@ return [
             ],
             'access' => [
                 'change_failed' => 'Satu perubahan akses gagal',
+                'given' => 'Anda telah diberi akses',
+                'emergency_add' => 'Seseorang telah ditambah ke perkhidmatan milik anda secara kecemasan',
             ],
             'problem' => [
                 'resolved' => 'Masalah yang dipautkan ke tiket anda telah diselesaikan',
@@ -787,6 +789,8 @@ return [
             ],
             'access' => [
                 'change_failed' => 'Menambah seseorang ke dalam kumpulan, atau mengeluarkannya, gagal bagi perkhidmatan akses (orang yang mengurus perkhidmatan akses, dan sesiapa yang meminta)',
+                'given' => 'Seseorang meminta akses untuk saya dan ia telah diberikan (portal)',
+                'emergency_add' => 'Seseorang ditambah ke perkhidmatan akses milik saya secara kecemasan, tanpa permintaan diluluskan yang diperlukan (portal)',
             ],
             'problem' => [
                 'resolved' => 'Masalah diselesaikan semasa tiket terbuka yang saya kendalikan dipautkan kepadanya (sekali bagi setiap masalah)',

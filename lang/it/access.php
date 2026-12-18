@@ -138,6 +138,18 @@ return [
         'audit_by_nobody' => 'Non una persona',
         'audit_api' => 'Tramite la REST API',
         'audit_created' => 'Ha creato il servizio',
+        'audit_emergency_add' => 'Aggiunta d\'emergenza',
+        'approvers' => 'Approvatori dell\'accesso',
+        'approvers_group' => 'Aggiungi un gruppo di persone',
+        'approvers_is_group' => 'gruppo',
+        'approvers_none' => 'Ancora nessuno.',
+        'approvers_hint' => 'Le persone del business che autorizzano l\'accesso a questo servizio - un consiglio, un responsabile dei dati. Uno qualsiasi di loro decide un passaggio di approvazione impostato su Gli approvatori del servizio di accesso, nella pagina Approvazioni del portale, e nient\'altro: non possono vedere né modificare i membri. Mai la persona che chiede né la persona a cui è destinato l\'accesso.',
+        'needs_request' => 'Le modifiche richiedono una richiesta approvata',
+        'needs_request_hint' => 'Disattivato per impostazione predefinita. Se attivo, l\'Aggiungi del proprietario in I miei servizi attende un approvatore dell\'accesso, e il service desk non può aggiungere persone direttamente - solo tramite l\'elemento del catalogo che concede il servizio, o con un\'aggiunta d\'emergenza da parte di un amministratore Accessi completo, con un motivo, registrata nella traccia di audit e comunicata subito al proprietario. Le rimozioni non vengono bloccate.',
+        'needs_request_note' => 'Per aggiungere persone a questo servizio serve una richiesta approvata: richiedila tramite l\'elemento del catalogo che concede il servizio.',
+        'needs_request_note_emergency' => 'Per aggiungere persone a questo servizio serve una richiesta approvata. Un\'aggiunta qui è un\'aggiunta d\'emergenza: indica il motivo - viene registrato nella traccia di audit e il proprietario viene avvisato subito.',
+        'emergency_reason' => 'Perché non può aspettare (aggiunta d\'emergenza)',
+        'emergency_reason_needed' => 'Indica perché non si può aspettare una richiesta approvata.',
         'audit_deleted' => 'Ha eliminato il servizio',
         'audit_on' => 'Attivato',
         'audit_off' => 'Disattivato',
@@ -301,6 +313,12 @@ return [
         'flag_self' => 'Tu',
         'flag_self_title' => 'Questo è l\'accesso del revisore stesso.',
     ],
+    'given' => [
+        'body' => 'Richiesto per te da {requester} (richiesta n. {request}).',
+    ],
+    'emergency' => [
+        'body' => '{person} è stato aggiunto da {by} senza una richiesta approvata: {reason}',
+    ],
     'help' => [
         'guide' => 'Guida',
         'hero_heading' => 'Accessi',
@@ -327,6 +345,8 @@ return [
             'p2' => 'Ogni gruppo indica come viene modificato: **Entra ID** o **Active Directory** (FreeITSM modifica il gruppo da solo, dopo che un amministratore ha attivato le scritture nella directory), **Workflow** (lo fa un altro sistema, che poi riporta l\'esito) o **A mano** (un\'attività per il tuo team).',
             'p3' => '**Rinunciare all\'accesso** decide cosa succede quando qualcuno chiede di lasciare il servizio sul portale: subito, con l\'approvazione del proprietario o con i passaggi di un elemento del catalogo. **Mantieni almeno** evita che un servizio resti con troppo pochi membri.',
             'p4' => 'Per concedere un servizio da una richiesta, apri l\'elemento del catalogo nel designer del modulo e sceglilo in **Concedi accesso a**. Il proprietario può essere uno dei passaggi di approvazione dell\'elemento.',
+            'p6' => '**Approvatori dell\'accesso** (GH #574): nei Dettagli di un servizio, indica le persone del business che autorizzano l\'accesso - persone o gruppi di persone. Un passaggio di approvazione impostato su **Gli approvatori del servizio di accesso** permette a uno qualsiasi di loro di decidere nella pagina Approvazioni del portale; vedono la richiesta e nient\'altro. Spunta **Le modifiche richiedono una richiesta approvata** e l\'Aggiungi del proprietario attende un approvatore, mentre il service desk non può aggiungere persone direttamente: solo con un\'aggiunta d\'emergenza da parte di un amministratore Accessi completo, con un motivo - registrata nella traccia di audit e comunicata subito al proprietario.',
+            'p5' => '**Per qualcun altro** (un responsabile di reparto che chiede per un membro del personale): assegna all\'elemento una domanda Persone che i gruppi di persone scelti possono usare nel portale, poi imposta **Per** accanto a Concedi accesso a. L\'approvazione concede l\'accesso alla persona scelta, che deve appartenere all\'azienda del servizio; né lei né chi chiede decide alcun passaggio, e viene avvisata appena l\'accesso è concesso.',
         ],
         'members' => [
             'nav' => 'La pagina di un servizio',
@@ -356,6 +376,7 @@ return [
             'intro' => 'Lo decidono due cose.',
             'p1' => '**Il modulo Accessi** (Sistema -> Moduli) permette a un analista di aprirlo. **Gestire i servizi di accesso e chi li ha** (Sistema -> Ruoli, sotto Accessi) gli permette di vedere e modificare i servizi e i loro membri - mostra chi ha accesso a cosa, per questo è un permesso a sé.',
             'p2' => 'Scegliere un servizio per un elemento del catalogo fa parte della progettazione di un modulo, nel modulo Moduli.',
+            'p3' => '**Permessi più ristretti** (GH #566), per separare i compiti: **Configurare i servizi di accesso a sensibilità bassa e media** e **Configurare i servizi di accesso di qualsiasi sensibilità** (creare e modificare servizi, e vedere chi li ha), **Aggiungere e rimuovere persone nei servizi di accesso a sensibilità bassa e media** e **...di qualsiasi sensibilità**. Ogni permesso "di qualsiasi sensibilità" include bassa e media. Un servizio alto (privilegiato) non può essere modificato, portato ad alto o abbassato da alto senza il permesso alto - così nessuno abbassa l\'asticella per poi aggiungersi. Gestire i servizi di accesso e chi li ha continua a significare tutti e quattro; Revisioni, Persone uscite e Impostazioni restano legate a quel permesso.',
         ],
         'reviews' => [
             'nav' => 'Revisioni degli accessi',

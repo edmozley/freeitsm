@@ -2601,6 +2601,8 @@ return [
             'location' => 'Emplacement',
             'location_none' => 'Aucun',
             'location_help' => 'Où cette personne est installée, d\'après Système -> Emplacements. Distinct de Bureau, qu\'un annuaire peut renseigner. Les nouveaux tickets qu\'elle crée peuvent le reprendre.',
+            'portal_hidden' => 'Ne jamais apparaître dans les recherches du portail',
+            'portal_hidden_help' => 'Exclut cette personne de toutes les questions Personnes du portail libre-service - par exemple une question qu\'un chef de service utilise pour demander un accès pour un membre de son équipe. Les analystes la trouvent toujours comme avant.',
             'company_auto' => 'Déduire de leur adresse e-mail',
             'company_help' => 'À quelle entreprise cette personne appartient. Les tickets qu\'elle crée dans le portail libre-service sont classés ici ; sans cela, ils partent en triage.',
             'password' => 'Mot de passe',

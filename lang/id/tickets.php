@@ -2601,6 +2601,8 @@ return [
             'location' => 'Lokasi',
             'location_none' => 'Tidak ada',
             'location_help' => 'Tempat orang ini bekerja, dari Sistem -> Lokasi. Terpisah dari Kantor, yang dapat diisi oleh direktori. Tiket baru yang mereka buat dapat mengambilnya.',
+            'portal_hidden' => 'Jangan pernah muncul di pencarian portal',
+            'portal_hidden_help' => 'Mengecualikan orang ini dari setiap pertanyaan Orang di portal layanan mandiri - misalnya pertanyaan yang digunakan kepala departemen untuk meminta akses bagi anggota stafnya. Analis tetap dapat menemukannya seperti sebelumnya.',
             'company_auto' => 'Tentukan dari alamat email mereka',
             'company_help' => 'Perusahaan tempat orang ini bernaung. Tiket yang mereka buat di portal layanan mandiri diajukan di sini; tanpa perusahaan, tiket masuk ke triase.',
             'password' => 'Kata sandi',

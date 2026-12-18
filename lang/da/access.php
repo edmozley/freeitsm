@@ -138,6 +138,18 @@ return [
         'audit_by_nobody' => 'Ikke en person',
         'audit_api' => 'Via REST API\'et',
         'audit_created' => 'Oprettede tjenesten',
+        'audit_emergency_add' => 'Nødtilføjelse',
+        'approvers' => 'Adgangsgodkendere',
+        'approvers_group' => 'Tilføj en persongruppe',
+        'approvers_is_group' => 'gruppe',
+        'approvers_none' => 'Ingen endnu.',
+        'approvers_hint' => 'De personer i forretningen, der godkender adgang til denne tjeneste - en ledelse, en dataejer. Enhver af dem afgør et godkendelsestrin sat til Adgangstjenestens godkendere, på portalens side Godkendelser, og intet andet: de kan ikke se eller ændre medlemmerne. Aldrig den, der beder om det, eller den, det er til.',
+        'needs_request' => 'Ændringer kræver en godkendt anmodning',
+        'needs_request_hint' => 'Slået fra som standard. Når den er slået til, venter ejerens Tilføj under Tjenester jeg ejer på en adgangsgodkender, og servicedesken kan ikke tilføje personer direkte - kun via den katalogvare, der giver tjenesten, eller ved en nødtilføjelse foretaget af en fuld Adgang-administrator, med en begrundelse, i revisionssporet og meddelt ejeren med det samme. Fjernelser holdes ikke tilbage.',
+        'needs_request_note' => 'Det kræver en godkendt anmodning at tilføje personer til denne tjeneste: bed om det via den katalogvare, der giver tjenesten.',
+        'needs_request_note_emergency' => 'Det kræver en godkendt anmodning at tilføje personer til denne tjeneste. En tilføjelse her er en nødtilføjelse: angiv begrundelsen - den kommer i revisionssporet, og ejeren får besked med det samme.',
+        'emergency_reason' => 'Hvorfor det ikke kan vente (nødtilføjelse)',
+        'emergency_reason_needed' => 'Angiv, hvorfor dette ikke kan vente på en godkendt anmodning.',
         'audit_deleted' => 'Slettede tjenesten',
         'audit_on' => 'Til',
         'audit_off' => 'Fra',
@@ -301,6 +313,12 @@ return [
         'flag_self' => 'Dig',
         'flag_self_title' => 'Dette er den gennemgangsansvarliges egen adgang.',
     ],
+    'given' => [
+        'body' => 'Anmodet for dig af {requester} (anmodning #{request}).',
+    ],
+    'emergency' => [
+        'body' => '{person} blev tilføjet af {by} uden en godkendt anmodning: {reason}',
+    ],
     'help' => [
         'guide' => 'Guide',
         'hero_heading' => 'Adgang',
@@ -327,6 +345,8 @@ return [
             'p2' => 'Hver gruppe angiver, hvordan den ændres: **Entra ID** eller **Active Directory** (FreeITSM ændrer selv gruppen, når en administrator har slået skrivning til kataloget til), **Arbejdsgang** (et andet system gør det og melder tilbage) eller **Manuelt** (en opgave til dit team).',
             'p3' => '**Opgive adgangen** bestemmer, hvad der sker, når nogen beder om at forlade tjenesten på portalen: med det samme, ejeren godkender, eller gennem en katalogvares egne trin. **Behold mindst** forhindrer, at en tjeneste står tilbage med for få medlemmer.',
             'p4' => 'For at give en tjeneste via en anmodning skal du åbne katalogvaren i formulardesigneren og vælge den under **Giv adgang til**. Ejeren kan være et af varens godkendelsestrin.',
+            'p6' => '**Adgangsgodkendere** (GH #574): angiv under en tjenestes Detaljer de personer i forretningen, der godkender adgang til den - personer eller persongrupper. Et godkendelsestrin sat til **Adgangstjenestens godkendere** lader enhver af dem afgøre det på portalens side Godkendelser; de ser anmodningen og intet andet. Sæt flueben ved **Ændringer kræver en godkendt anmodning**, så venter ejerens Tilføj på en godkender, og servicedesken kan ikke tilføje personer direkte: kun ved en nødtilføjelse foretaget af en fuld Adgang-administrator, med en begrundelse - i revisionssporet og meddelt ejeren med det samme.',
+            'p5' => '**For en anden** (en afdelingsleder, der beder for en medarbejder): giv varen et Personer-spørgsmål, som de valgte persongrupper må bruge på portalen, og sæt så **Til** ved siden af Giv adgang til. Godkendelsen giver adgangen til den valgte person, som skal høre til tjenestens virksomhed; hverken vedkommende eller den, der beder, afgør noget trin, og vedkommende får besked, når adgangen er givet.',
         ],
         'members' => [
             'nav' => 'En tjenestes side',
@@ -356,6 +376,7 @@ return [
             'intro' => 'To ting afgør det.',
             'p1' => '**Adgang-modulet** (System -> Moduler) lader en medarbejder åbne det. **Administrer adgangstjenester og hvem der har dem** (System -> Roller, under Adgang) lader vedkommende se og ændre tjenester og deres medlemmer - den viser, hvem der har adgang til hvad, så den er sin egen tilladelse.',
             'p2' => 'At vælge en tjeneste til en katalogvare er en del af at designe en formular, i Formularer-modulet.',
+            'p3' => '**Snævrere tilladelser** (GH #566), til adskillelse af opgaver: **Opsæt adgangstjenester med lav og mellem følsomhed** og **Opsæt adgangstjenester med enhver følsomhed** (opret og redigér tjenester, og se hvem der har dem), **Tilføj og fjern personer på adgangstjenester med lav og mellem følsomhed** og **...med enhver følsomhed**. Hver tilladelse for "enhver følsomhed" omfatter lav og mellem. En høj (privilegeret) tjeneste kan ikke redigeres, hæves til høj eller sænkes fra høj uden den høje tilladelse - så ingen sænker barren og derefter tilføjer sig selv. Administrer adgangstjenester og hvem der har dem betyder stadig alle fire; Gennemgange, Fratrådte og Indstillinger hører fortsat under den.',
         ],
         'reviews' => [
             'nav' => 'Adgangsgennemgange',

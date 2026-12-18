@@ -138,6 +138,18 @@ return [
         'audit_by_nobody' => 'Nie \'n persoon nie',
         'audit_api' => 'Deur die REST API',
         'audit_created' => 'Het die diens geskep',
+        'audit_emergency_add' => 'Noodbyvoeging',
+        'approvers' => 'Toegangsgoedkeurders',
+        'approvers_group' => 'Voeg \'n mense-groep by',
+        'approvers_is_group' => 'groep',
+        'approvers_none' => 'Nog geen.',
+        'approvers_hint' => 'Die mense in die besigheid wat toegang tot hierdie diens magtig - \'n raad, \'n data-eienaar. Enigeen van hulle besluit \'n goedkeuringstap wat op Die toegangsdiens se goedkeurders gestel is, op die portaal se Goedkeurings-bladsy, en niks anders nie: hulle kan nie die lede sien of verander nie. Nooit die persoon wat vra of die persoon vir wie dit is nie.',
+        'needs_request' => 'Veranderinge vereis \'n goedgekeurde versoek',
+        'needs_request_hint' => 'By verstek af. Wanneer aan, wag die eienaar se Voeg by in Dienste wat ek besit vir \'n toegangsgoedkeurder, en die diensburo kan nie mense direk byvoeg nie - slegs deur die katalogusitem wat dit gee, of \'n noodbyvoeging deur \'n volle Toegang-administrateur, met \'n rede, op die ouditspoor en dadelik aan die eienaar gemeld. Verwyderings word nie opgehou nie.',
+        'needs_request_note' => 'Om mense by hierdie diens te voeg, is \'n goedgekeurde versoek nodig: vra daarvoor deur die katalogusitem wat dit gee.',
+        'needs_request_note_emergency' => 'Om mense by hierdie diens te voeg, is \'n goedgekeurde versoek nodig. \'n Byvoeging hier is \'n noodbyvoeging: gee die rede - dit gaan op die ouditspoor en die eienaar word dadelik ingelig.',
+        'emergency_reason' => 'Waarom dit nie kan wag nie (noodbyvoeging)',
+        'emergency_reason_needed' => 'Sê waarom dit nie vir \'n goedgekeurde versoek kan wag nie.',
         'audit_deleted' => 'Het die diens geskrap',
         'audit_on' => 'Aan',
         'audit_off' => 'Af',
@@ -301,6 +313,12 @@ return [
         'flag_self' => 'Jy',
         'flag_self_title' => 'Dit is die hersiener se eie toegang.',
     ],
+    'given' => [
+        'body' => 'Vir jou versoek deur {requester} (versoek #{request}).',
+    ],
+    'emergency' => [
+        'body' => '{person} is deur {by} bygevoeg sonder \'n goedgekeurde versoek: {reason}',
+    ],
     'help' => [
         'guide' => 'Gids',
         'hero_heading' => 'Toegang',
@@ -327,6 +345,8 @@ return [
             'p2' => 'Elke groep sê hoe dit verander word: **Entra ID** of **Active Directory** (FreeITSM verander die groep self, sodra \'n administrateur gidsveranderinge aangeskakel het), **Werkvloei** (\'n ander stelsel doen dit en rapporteer terug), of **Met die hand** (\'n taak vir jou span).',
             'p3' => '**Dit opgee** besluit wat gebeur wanneer iemand op die portaal vra om die diens te verlaat: dadelik, die eienaar keur goed, of deur \'n katalogusitem se eie stappe. **Hou ten minste** keer dat \'n diens met te min lede gelaat word.',
             'p4' => 'Om \'n diens uit \'n versoek te gee, maak die katalogusitem in die vormontwerper oop en kies dit onder **Gee toegang tot**. Die eienaar kan een van die item se goedkeuringstappe wees.',
+            'p6' => '**Toegangsgoedkeurders** (GH #574): noem op \'n diens se Besonderhede die mense in die besigheid wat toegang daartoe magtig - mense of mense-groepe. \'n Goedkeuringstap wat op **Die toegangsdiens se goedkeurders** gestel is, laat enigeen van hulle op die portaal se Goedkeurings-bladsy besluit; hulle sien die versoek en niks anders nie. Merk **Veranderinge vereis \'n goedgekeurde versoek** en die eienaar se Voeg by wag vir \'n goedkeurder, en die diensburo kan nie mense direk byvoeg nie: slegs \'n noodbyvoeging deur \'n volle Toegang-administrateur, met \'n rede - op die ouditspoor en dadelik aan die eienaar gemeld.',
+            'p5' => '**Vir iemand anders** (\'n departementshoof wat vir \'n personeellid vra): gee die item \'n Mense-vraag wat die gekose mense-groepe op die portaal mag gebruik, en stel dan **Aan** langs Gee toegang tot. Goedkeuring gee die toegang aan die gekose persoon, wat aan die diens se maatskappy moet behoort; nóg hulle nóg die persoon wat vra besluit enige stap, en hulle word ingelig sodra dit gegee is.',
         ],
         'members' => [
             'nav' => '\'n Diens se bladsy',
@@ -356,6 +376,7 @@ return [
             'intro' => 'Twee dinge besluit dit.',
             'p1' => '**Die Toegang-module** (Stelsel -> Modules) laat \'n ontleder dit oopmaak. **Bestuur toegangsdienste en wie dit het** (Stelsel -> Rolle, onder Toegang) laat hulle dienste en hul lede sien en verander - dit wys wie toegang tot wat het, dus is dit \'n eie toestemming.',
             'p2' => 'Om \'n diens vir \'n katalogusitem te kies, is deel van die ontwerp van \'n vorm, in die Vorms-module.',
+            'p3' => '**Nouer toestemmings** (GH #566), om pligte te skei: **Stel lae en medium toegangsdienste op** en **Stel toegangsdienste van elke sensitiwiteit op** (skep en wysig dienste, en sien wie dit het), **Voeg mense by en verwyder hulle op lae en medium toegangsdienste** en **...op elke sensitiwiteit**. Elke "elke sensitiwiteit"-toestemming sluit laag en medium in. \'n Hoë (bevoorregte) diens kan nie sonder die hoë toestemming gewysig, na hoog verhoog of daarvan verlaag word nie - sodat niemand die lat verlaag en dan hulself byvoeg nie. Bestuur toegangsdienste en wie dit het beteken steeds al vier; Hersienings, Vertrekkers en Instellings bly daarby.',
         ],
         'reviews' => [
             'nav' => 'Toegangshersienings',

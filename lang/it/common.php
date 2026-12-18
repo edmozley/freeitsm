@@ -706,6 +706,8 @@ return [
             ],
             'access' => [
                 'change_failed' => 'Una modifica di accesso non è riuscita',
+                'given' => 'Ti è stato concesso un accesso',
+                'emergency_add' => 'Qualcuno è stato aggiunto d\'emergenza a un servizio di cui sei proprietario',
             ],
             'problem' => [
                 'resolved' => 'Un problema collegato ai tuoi ticket è stato risolto',
@@ -787,6 +789,8 @@ return [
             ],
             'access' => [
                 'change_failed' => 'Aggiungere qualcuno a un gruppo, o toglierlo, non riesce per un servizio di accesso (chi gestisce i servizi di accesso e chi ha fatto la richiesta)',
+                'given' => 'Qualcuno ha chiesto un accesso per me ed è stato concesso (portale)',
+                'emergency_add' => 'Qualcuno viene aggiunto d\'emergenza a un servizio di accesso di cui sono proprietario, senza la richiesta approvata necessaria (portale)',
             ],
             'problem' => [
                 'resolved' => 'Un problema viene risolto mentre vi sono collegati ticket aperti su cui lavoro (una volta per problema)',

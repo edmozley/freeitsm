@@ -712,6 +712,8 @@ return [
             ],
             'access' => [
                 'change_failed' => 'Eine Zugriffsänderung ist fehlgeschlagen',
+                'given' => 'Ihnen wurde Zugriff gewährt',
+                'emergency_add' => 'Jemand wurde im Notfall zu einem Ihrer Dienste hinzugefügt',
             ],
             'problem' => [
                 'resolved' => 'Ein Problem, das mit Ihren Tickets verknüpft ist, wurde gelöst',
@@ -797,6 +799,8 @@ return [
             ],
             'access' => [
                 'change_failed' => 'Das Hinzufügen einer Person zu einer Gruppe oder ihr Entfernen schlägt für einen Zugriffsdienst fehl (Personen, die Zugriffsdienste verwalten, und wer es angestoßen hat)',
+                'given' => 'Jemand hat Zugriff für mich angefragt und er wurde gewährt (Portal)',
+                'emergency_add' => 'Jemand wird im Notfall zu einem meiner Zugriffsdienste hinzugefügt, ohne die nötige genehmigte Anfrage (Portal)',
             ],
             'problem' => [
                 'resolved' => 'Ein Problem wird gelöst, während offene Tickets, die ich bearbeite, damit verknüpft sind (einmal pro Problem)',

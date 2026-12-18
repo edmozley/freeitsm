@@ -2601,6 +2601,8 @@ return [
             'location' => 'Local',
             'location_none' => 'Nenhum',
             'location_help' => 'Onde esta pessoa trabalha, de Sistema -> Locais. Separado de Escritório, que um diretório pode preencher. Os novos tickets que ela abrir podem usá-lo.',
+            'portal_hidden' => 'Nunca aparecer em consultas do portal',
+            'portal_hidden_help' => 'Deixa esta pessoa fora de todas as perguntas Pessoas no portal de autoatendimento - por exemplo, uma pergunta que um chefe de departamento usa para pedir acesso para um funcionário. Os analistas continuam a encontrá-la como antes.',
             'company_auto' => 'Descobrir pelo endereço de e-mail',
             'company_help' => 'A qual empresa esta pessoa pertence. Os tickets que ela abrir no portal de autoatendimento são registrados aqui; sem uma empresa, eles vão para a triagem.',
             'password' => 'Senha',

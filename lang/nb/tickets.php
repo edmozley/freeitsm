@@ -2601,6 +2601,8 @@ return [
             'location' => 'Sted',
             'location_none' => 'Ingen',
             'location_help' => 'Hvor denne personen sitter, fra System -> Steder. Atskilt fra Kontor, som en katalog kan fylle ut. Nye saker de oppretter kan bruke det.',
+            'portal_hidden' => 'Vis aldri i portaloppslag',
+            'portal_hidden_help' => 'Holder denne personen utenfor alle Personer-spørsmål i selvbetjeningsportalen - for eksempel et spørsmål en avdelingsleder bruker for å be om tilgang for en ansatt. Analytikere finner vedkommende som før.',
             'company_auto' => 'Finn det ut fra e-postadressen deres',
             'company_help' => 'Hvilket firma denne personen hører til. Saker de melder inn i selvbetjeningsportalen, havner her; uten et firma havner de i triage.',
             'password' => 'Passord',

@@ -2684,6 +2684,8 @@ return [
             'location' => 'Standort',
             'location_none' => 'Keine',
             'location_help' => 'Wo diese Person sitzt, aus System -> Standorte. Getrennt von Büro, das ein Verzeichnisdienst ausfüllen kann. Neue Tickets, die sie erstellt, können ihn übernehmen.',
+            'portal_hidden' => 'Nie in Portal-Suchen erscheinen',
+            'portal_hidden_help' => 'Lässt diese Person bei jeder Personen-Frage im Self-Service-Portal weg - zum Beispiel einer Frage, mit der eine Abteilungsleitung Zugriff für eine Mitarbeiterin oder einen Mitarbeiter anfragt. Agenten finden sie weiterhin wie bisher.',
             'company_auto' => 'Aus der E-Mail-Adresse ermitteln',
             'company_help' => 'Zu welchem Unternehmen diese Person gehört. Tickets, die sie im Self-Service-Portal erstellt, werden hier abgelegt; ohne Unternehmen landen sie in der Triage.',
             'password' => 'Passwort',

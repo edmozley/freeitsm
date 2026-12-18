@@ -138,6 +138,18 @@ return [
         'audit_by_nobody' => 'Bukan orang',
         'audit_api' => 'Melalui REST API',
         'audit_created' => 'Membuat layanan',
+        'audit_emergency_add' => 'Penambahan darurat',
+        'approvers' => 'Pemberi persetujuan akses',
+        'approvers_group' => 'Tambahkan grup orang',
+        'approvers_is_group' => 'grup',
+        'approvers_none' => 'Belum ada.',
+        'approvers_hint' => 'Orang-orang bisnis yang mengesahkan akses ke layanan ini - dewan direksi, pemilik data. Siapa pun di antara mereka dapat memutuskan langkah persetujuan yang diatur ke Pemberi persetujuan layanan akses, di halaman Persetujuan pada portal, dan tidak lebih: mereka tidak dapat melihat atau mengubah anggota. Tidak pernah orang yang meminta atau orang yang akan menerima akses.',
+        'needs_request' => 'Perubahan memerlukan permintaan yang disetujui',
+        'needs_request_hint' => 'Mati secara bawaan. Jika aktif, Tambah oleh pemilik di Layanan saya menunggu pemberi persetujuan akses, dan service desk tidak dapat menambahkan orang secara langsung - hanya melalui item katalog yang memberikan layanan ini, atau penambahan darurat oleh administrator Akses penuh, dengan alasan, tercatat di jejak audit dan langsung diberitahukan kepada pemilik. Penghapusan tidak ditahan.',
+        'needs_request_note' => 'Menambahkan orang ke layanan ini memerlukan permintaan yang disetujui: mintalah melalui item katalog yang memberikan layanan ini.',
+        'needs_request_note_emergency' => 'Menambahkan orang ke layanan ini memerlukan permintaan yang disetujui. Penambahan di sini adalah penambahan darurat: berikan alasannya - alasan itu tercatat di jejak audit dan pemilik langsung diberi tahu.',
+        'emergency_reason' => 'Mengapa tidak bisa menunggu (penambahan darurat)',
+        'emergency_reason_needed' => 'Jelaskan mengapa ini tidak bisa menunggu permintaan yang disetujui.',
         'audit_deleted' => 'Menghapus layanan',
         'audit_on' => 'Aktif',
         'audit_off' => 'Nonaktif',
@@ -301,6 +313,12 @@ return [
         'flag_self' => 'Anda',
         'flag_self_title' => 'Ini adalah akses milik peninjau sendiri.',
     ],
+    'given' => [
+        'body' => 'Diminta untuk Anda oleh {requester} (permintaan #{request}).',
+    ],
+    'emergency' => [
+        'body' => '{person} ditambahkan oleh {by} tanpa permintaan yang disetujui: {reason}',
+    ],
     'help' => [
         'guide' => 'Panduan',
         'hero_heading' => 'Akses',
@@ -327,6 +345,8 @@ return [
             'p2' => 'Setiap grup menyatakan cara grup itu diubah: **Entra ID** atau **Active Directory** (FreeITSM mengubah grup itu sendiri, setelah administrator mengaktifkan penulisan direktori), **Workflow** (sistem lain yang melakukannya lalu melaporkan kembali), atau **Manual** (tugas untuk tim Anda).',
             'p3' => '**Melepaskan akses** menentukan apa yang terjadi saat seseorang meminta untuk keluar di portal: langsung, pemilik menyetujui, atau melalui langkah-langkah item katalog itu sendiri. **Pertahankan minimal** mencegah layanan tersisa dengan terlalu sedikit anggota.',
             'p4' => 'Untuk memberikan layanan dari permintaan, buka item katalog di perancang formulir dan pilih layanannya di bawah **Berikan akses ke**. Pemilik dapat menjadi salah satu langkah persetujuan item tersebut.',
+            'p6' => '**Pemberi persetujuan akses** (GH #574): di Detail sebuah layanan, sebutkan orang-orang bisnis yang mengesahkan akses ke layanan itu - orang atau grup orang. Langkah persetujuan yang diatur ke **Pemberi persetujuan layanan akses** memungkinkan siapa pun di antara mereka memutuskan di halaman Persetujuan pada portal; mereka melihat permintaan itu dan tidak lebih. Centang **Perubahan memerlukan permintaan yang disetujui** maka Tambah oleh pemilik menunggu pemberi persetujuan, dan service desk tidak dapat menambahkan orang secara langsung: hanya melalui penambahan darurat oleh administrator Akses penuh, dengan alasan - tercatat di jejak audit dan langsung diberitahukan kepada pemilik.',
+            'p5' => '**Untuk orang lain** (kepala departemen yang meminta untuk anggota stafnya): beri item tersebut pertanyaan Orang yang boleh digunakan grup orang terpilih di portal, lalu atur **Untuk** di samping Berikan akses ke. Persetujuan memberikan akses kepada orang yang dipilih, yang harus termasuk dalam perusahaan layanan; baik dia maupun orang yang meminta tidak memutuskan langkah apa pun, dan dia diberi tahu setelah akses diberikan.',
         ],
         'members' => [
             'nav' => 'Halaman layanan',
@@ -356,6 +376,7 @@ return [
             'intro' => 'Dua hal yang menentukannya.',
             'p1' => '**Modul Akses** (Sistem -> Modul) memungkinkan analis membukanya. **Kelola layanan akses dan siapa yang memilikinya** (Sistem -> Peran, di bawah Akses) memungkinkan mereka melihat dan mengubah layanan serta anggotanya - izin ini menunjukkan siapa yang memiliki akses ke apa, jadi izin ini berdiri sendiri.',
             'p2' => 'Memilih layanan untuk item katalog adalah bagian dari merancang formulir, di modul Formulir.',
+            'p3' => '**Izin yang lebih sempit** (GH #566), untuk pemisahan tugas: **Siapkan layanan akses sensitivitas rendah dan sedang** dan **Siapkan layanan akses semua sensitivitas** (membuat dan mengedit layanan, serta melihat siapa yang memilikinya), **Tambah dan hapus orang di layanan akses sensitivitas rendah dan sedang** dan **...di semua sensitivitas**. Setiap izin "semua sensitivitas" mencakup rendah dan sedang. Layanan tinggi (istimewa) tidak dapat diedit, dinaikkan ke tinggi, atau diturunkan dari tinggi tanpa izin tinggi - jadi tidak ada yang menurunkan standarnya lalu menambahkan dirinya sendiri. Kelola layanan akses dan siapa yang memilikinya tetap berarti keempatnya; Peninjauan, Karyawan keluar, dan Pengaturan tetap terikat pada izin itu.',
         ],
         'reviews' => [
             'nav' => 'Peninjauan akses',

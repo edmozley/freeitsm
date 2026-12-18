@@ -138,6 +138,18 @@ return [
         'audit_by_nobody' => 'Ikke en person',
         'audit_api' => 'Gjennom REST API',
         'audit_created' => 'Opprettet tjenesten',
+        'audit_emergency_add' => 'Nødtillegg',
+        'approvers' => 'Tilgangsgodkjennere',
+        'approvers_group' => 'Legg til en persongruppe',
+        'approvers_is_group' => 'gruppe',
+        'approvers_none' => 'Ingen ennå.',
+        'approvers_hint' => 'Personene i virksomheten som godkjenner tilgang til denne tjenesten - en ledergruppe, en dataeier. Hvem som helst av dem avgjør et godkjenningssteg satt til Tilgangstjenestens godkjennere, på portalens side Godkjenninger, og ingenting annet: de kan ikke se eller endre medlemmene. Aldri den som ber om det, eller den det gjelder.',
+        'needs_request' => 'Endringer krever en godkjent bestilling',
+        'needs_request_hint' => 'Av som standard. Når den er på, venter eierens Legg til i Tjenester jeg eier på en tilgangsgodkjenner, og servicedesken kan ikke legge til personer direkte - bare gjennom katalogelementet som gir tjenesten, eller med et nødtillegg fra en full Tilgang-administrator, med en begrunnelse, i revisjonsloggen og varslet til eieren med en gang. Fjerninger holdes ikke tilbake.',
+        'needs_request_note' => 'Å legge til personer i denne tjenesten krever en godkjent bestilling: be om det gjennom katalogelementet som gir tjenesten.',
+        'needs_request_note_emergency' => 'Å legge til personer i denne tjenesten krever en godkjent bestilling. Et tillegg her er et nødtillegg: oppgi begrunnelsen - den føres i revisjonsloggen, og eieren varsles med en gang.',
+        'emergency_reason' => 'Hvorfor det ikke kan vente (nødtillegg)',
+        'emergency_reason_needed' => 'Forklar hvorfor dette ikke kan vente på en godkjent bestilling.',
         'audit_deleted' => 'Slettet tjenesten',
         'audit_on' => 'På',
         'audit_off' => 'Av',
@@ -301,6 +313,12 @@ return [
         'flag_self' => 'Du',
         'flag_self_title' => 'Dette er den ansvarliges egen tilgang.',
     ],
+    'given' => [
+        'body' => 'Bestilt for deg av {requester} (bestilling #{request}).',
+    ],
+    'emergency' => [
+        'body' => '{person} ble lagt til av {by} uten en godkjent bestilling: {reason}',
+    ],
     'help' => [
         'guide' => 'Veiledning',
         'hero_heading' => 'Tilgang',
@@ -327,6 +345,8 @@ return [
             'p2' => 'Hver gruppe angir hvordan den endres: **Entra ID** eller **Active Directory** (FreeITSM endrer gruppen selv, når en administrator har slått på katalogendringer), **Arbeidsflyt** (et annet system gjør det og melder tilbake) eller **For hånd** (en oppgave for teamet ditt).',
             'p3' => '**Si fra seg tilgangen** avgjør hva som skjer når noen ber om å gå ut på portalen: med en gang, eieren godkjenner, eller gjennom et katalogelements egne trinn. **Behold minst** hindrer at en tjeneste blir stående med for få medlemmer.',
             'p4' => 'For å gi en tjeneste fra en bestilling åpner du katalogelementet i skjemadesigneren og velger tjenesten under **Gi tilgang til**. Eieren kan være et av godkjenningstrinnene til elementet.',
+            'p6' => '**Tilgangsgodkjennere** (GH #574): under Detaljer for en tjeneste angir du personene i virksomheten som godkjenner tilgang til den - personer eller persongrupper. Et godkjenningssteg satt til **Tilgangstjenestens godkjennere** lar hvem som helst av dem avgjøre på portalens side Godkjenninger; de ser bestillingen og ingenting annet. Kryss av for **Endringer krever en godkjent bestilling**, så venter eierens Legg til på en godkjenner, og servicedesken kan ikke legge til personer direkte: bare et nødtillegg fra en full Tilgang-administrator, med en begrunnelse - i revisjonsloggen og varslet til eieren med en gang.',
+            'p5' => '**For noen andre** (en avdelingsleder som ber om noe for en ansatt): gi elementet et Personer-spørsmål som de valgte persongruppene kan bruke i portalen, og angi så **Til** ved siden av Gi tilgang til. Godkjenning gir tilgangen til den valgte personen, som må høre til tjenestens selskap; verken vedkommende eller den som ber om det, avgjør noe steg, og vedkommende varsles når tilgangen er gitt.',
         ],
         'members' => [
             'nav' => 'Siden til en tjeneste',
@@ -356,6 +376,7 @@ return [
             'intro' => 'To ting avgjør det.',
             'p1' => '**Tilgang-modulen** (System -> Moduler) lar en analytiker åpne den. **Administrere tilgangstjenester og hvem som har dem** (System -> Roller, under Tilgang) lar vedkommende se og endre tjenester og medlemmene deres - den viser hvem som har tilgang til hva, så den er en egen tillatelse.',
             'p2' => 'Å velge en tjeneste for et katalogelement er en del av å utforme et skjema, i Skjemaer-modulen.',
+            'p3' => '**Smalere tillatelser** (GH #566), for å skille oppgaver: **Sette opp tilgangstjenester med lav og middels sensitivitet** og **Sette opp tilgangstjenester med all sensitivitet** (opprette og redigere tjenester, og se hvem som har dem), **Legge til og fjerne personer i tilgangstjenester med lav og middels sensitivitet** og **...med all sensitivitet**. Hver av tillatelsene for "all sensitivitet" omfatter lav og middels. En høy (privilegert) tjeneste kan ikke redigeres, heves til høy eller senkes fra høy uten tillatelsen for høy - så ingen kan senke listen og deretter legge seg selv til. Administrere tilgangstjenester og hvem som har dem betyr fortsatt alle fire; Gjennomganger, Sluttede og Innstillinger hører fortsatt til den.',
         ],
         'reviews' => [
             'nav' => 'Tilgangsgjennomganger',

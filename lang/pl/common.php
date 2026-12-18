@@ -707,6 +707,8 @@ return [
             ],
             'access' => [
                 'change_failed' => 'Zmiana dostępu nie powiodła się',
+                'given' => 'Przyznano Ci dostęp',
+                'emergency_add' => 'Ktoś został awaryjnie dodany do Twojej usługi',
             ],
             'problem' => [
                 'resolved' => 'Problem powiązany z Twoimi zgłoszeniami został rozwiązany',
@@ -792,6 +794,8 @@ return [
             ],
             'access' => [
                 'change_failed' => 'Dodanie osoby do grupy lub jej usunięcie nie powiodło się w usłudze dostępu (osoby zarządzające usługami dostępu i osoba, która o to poprosiła)',
+                'given' => 'Ktoś poprosił o dostęp dla mnie i został on przyznany (portal)',
+                'emergency_add' => 'Ktoś zostaje awaryjnie dodany do mojej usługi dostępu bez wymaganego zatwierdzonego wniosku (portal)',
             ],
             'problem' => [
                 'resolved' => 'Problem zostaje rozwiązany, gdy są z nim powiązane otwarte zgłoszenia, nad którymi pracuję (raz na problem)',

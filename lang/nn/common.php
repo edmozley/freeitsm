@@ -706,6 +706,8 @@ return [
             ],
             'access' => [
                 'change_failed' => 'Ei tilgangsendring feila',
+                'given' => 'Du har fått tilgang',
+                'emergency_add' => 'Nokon vart lagd til i ei teneste du eig, som eit naudtillegg',
             ],
             'problem' => [
                 'resolved' => 'Eit problem knytt til sakene dine vart løyst',
@@ -787,6 +789,8 @@ return [
             ],
             'access' => [
                 'change_failed' => 'Å leggje nokon til i ei gruppe, eller ta dei ut, feilar for ei tilgangsteneste (dei som styrer tilgangstenester, og den som bad om det)',
+                'given' => 'Nokon bad om tilgang for meg, og han er gitt (portal)',
+                'emergency_add' => 'Nokon blir lagd til i ei tilgangsteneste eg eig som eit naudtillegg, utan den godkjende bestillinga som trengst (portal)',
             ],
             'problem' => [
                 'resolved' => 'Eit problem blir løyst medan opne saker eg arbeider med er knytte til det (éin gong per problem)',

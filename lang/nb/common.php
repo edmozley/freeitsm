@@ -706,6 +706,8 @@ return [
             ],
             'access' => [
                 'change_failed' => 'En tilgangsendring mislyktes',
+                'given' => 'Du har fått tilgang',
+                'emergency_add' => 'Noen ble lagt til i en tjeneste du eier, som et nødtillegg',
             ],
             'problem' => [
                 'resolved' => 'Et problem knyttet til sakene dine ble løst',
@@ -787,6 +789,8 @@ return [
             ],
             'access' => [
                 'change_failed' => 'Å legge noen til i en gruppe, eller ta dem ut, mislykkes for en tilgangstjeneste (de som administrerer tilgangstjenester, og den som ba om det)',
+                'given' => 'Noen ba om tilgang for meg, og den er gitt (portal)',
+                'emergency_add' => 'Noen legges til i en tilgangstjeneste jeg eier som et nødtillegg, uten den godkjente bestillingen som kreves (portal)',
             ],
             'problem' => [
                 'resolved' => 'Et problem blir løst mens åpne saker jeg jobber med er knyttet til det (én gang per problem)',

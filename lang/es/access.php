@@ -138,6 +138,18 @@ return [
         'audit_by_nobody' => 'No es una persona',
         'audit_api' => 'A través de la API REST',
         'audit_created' => 'Creó el servicio',
+        'audit_emergency_add' => 'Alta de emergencia',
+        'approvers' => 'Aprobadores de acceso',
+        'approvers_group' => 'Añadir un grupo de personas',
+        'approvers_is_group' => 'grupo',
+        'approvers_none' => 'Ninguno todavía.',
+        'approvers_hint' => 'Las personas del negocio que autorizan el acceso a este servicio - una dirección, un propietario de los datos. Cualquiera de ellas decide un paso de aprobación configurado como Los aprobadores del servicio de acceso, en la página Aprobaciones del portal, y nada más: no pueden ver ni cambiar los miembros. Nunca la persona que lo pide ni la persona para quien es.',
+        'needs_request' => 'Los cambios necesitan una solicitud aprobada',
+        'needs_request_hint' => 'Desactivado por defecto. Si se activa, el Añadir del responsable en Mis servicios espera a un aprobador de acceso, y el centro de servicio no puede añadir personas directamente - solo a través del elemento del catálogo que lo da, o con un alta de emergencia hecha por un administrador de Acceso completo, con un motivo, en el registro de auditoría y comunicada al responsable al instante. Las bajas no se retienen.',
+        'needs_request_note' => 'Para añadir personas a este servicio se necesita una solicitud aprobada: pídela a través del elemento del catálogo que lo da.',
+        'needs_request_note_emergency' => 'Para añadir personas a este servicio se necesita una solicitud aprobada. Añadir aquí es un alta de emergencia: indica el motivo - queda en el registro de auditoría y se avisa al responsable al instante.',
+        'emergency_reason' => 'Por qué no puede esperar (alta de emergencia)',
+        'emergency_reason_needed' => 'Indica por qué esto no puede esperar a una solicitud aprobada.',
         'audit_deleted' => 'Eliminó el servicio',
         'audit_on' => 'Activado',
         'audit_off' => 'Desactivado',
@@ -301,6 +313,12 @@ return [
         'flag_self' => 'Tú',
         'flag_self_title' => 'Es el acceso propio del revisor.',
     ],
+    'given' => [
+        'body' => 'Solicitado para ti por {requester} (solicitud #{request}).',
+    ],
+    'emergency' => [
+        'body' => '{by} añadió a {person} sin una solicitud aprobada: {reason}',
+    ],
     'help' => [
         'guide' => 'Guía',
         'hero_heading' => 'Acceso',
@@ -327,6 +345,8 @@ return [
             'p2' => 'Cada grupo indica cómo se cambia: **Entra ID** o **Active Directory** (FreeITSM cambia el grupo por sí mismo, una vez que un administrador ha activado la escritura en el directorio), **Flujo de trabajo** (otro sistema lo hace e informa del resultado) o **A mano** (una tarea para tu equipo).',
             'p3' => '**Renunciar al acceso** decide qué ocurre cuando alguien pide dejar el servicio en el portal: de inmediato, con la aprobación del responsable o con los pasos propios de un elemento del catálogo. **Mantener al menos** impide que un servicio se quede con demasiados pocos miembros.',
             'p4' => 'Para dar un servicio a partir de una solicitud, abre el elemento del catálogo en el diseñador de formularios y elígelo en **Dar acceso a**. El responsable puede ser uno de los pasos de aprobación del elemento.',
+            'p6' => '**Aprobadores de acceso** (GH #574): en los Detalles de un servicio, indica las personas del negocio que autorizan el acceso a él - personas o grupos de personas. Un paso de aprobación configurado como **Los aprobadores del servicio de acceso** permite que cualquiera de ellas decida en la página Aprobaciones del portal; ven la solicitud y nada más. Marca **Los cambios necesitan una solicitud aprobada** y el Añadir del responsable espera a un aprobador, y el centro de servicio no puede añadir personas directamente: solo con un alta de emergencia hecha por un administrador de Acceso completo, con un motivo - en el registro de auditoría y comunicada al responsable al instante.',
+            'p5' => '**Para otra persona** (un jefe de departamento que lo pide para alguien de su equipo): añade al elemento una pregunta de Personas que los grupos de personas elegidos puedan usar en el portal, y después configura **Para** junto a Dar acceso a. La aprobación da el acceso a la persona elegida, que debe pertenecer a la empresa del servicio; ni ella ni quien lo pide decide ningún paso, y se le avisa cuando se le da el acceso.',
         ],
         'members' => [
             'nav' => 'La página de un servicio',
@@ -356,6 +376,7 @@ return [
             'intro' => 'Lo deciden dos cosas.',
             'p1' => '**El módulo Acceso** (Sistema -> Módulos) permite a un analista abrirlo. **Gestionar los servicios de acceso y quién los tiene** (Sistema -> Roles, en Acceso) le permite ver y cambiar los servicios y sus miembros - muestra quién tiene acceso a qué, por eso es un permiso propio.',
             'p2' => 'Elegir un servicio para un elemento del catálogo forma parte del diseño de un formulario, en el módulo Formularios.',
+            'p3' => '**Permisos más acotados** (GH #566), para separar funciones: **Configurar servicios de acceso de sensibilidad baja y media** y **Configurar servicios de acceso de cualquier sensibilidad** (crear y editar servicios, y ver quién los tiene), **Añadir y quitar personas en servicios de acceso de sensibilidad baja y media** y **...de cualquier sensibilidad**. Cada permiso de "cualquier sensibilidad" incluye baja y media. Un servicio alto (privilegiado) no se puede editar, subir a alta ni bajar de ella sin el permiso alto - así nadie baja el listón y luego se añade a sí mismo. Gestionar los servicios de acceso y quién los tiene sigue significando los cuatro; Revisiones, Bajas y Ajustes siguen con él.',
         ],
         'reviews' => [
             'nav' => 'Revisiones de acceso',

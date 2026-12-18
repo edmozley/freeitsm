@@ -707,6 +707,8 @@ return [
             ],
             'access' => [
                 'change_failed' => 'En adgangsændring mislykkedes',
+                'given' => 'Du har fået adgang',
+                'emergency_add' => 'Nogen blev tilføjet i en nødsituation til en tjeneste, du ejer',
             ],
             'problem' => [
                 'resolved' => 'Et problem, der er tilknyttet dine sager, blev løst',
@@ -792,6 +794,8 @@ return [
             ],
             'access' => [
                 'change_failed' => 'Det mislykkes at føje en person til en gruppe eller fjerne vedkommende for en adgangstjeneste (dem, der administrerer adgangstjenester, og den, der bad om det)',
+                'given' => 'Nogen har bedt om adgang for mig, og den er givet (portal)',
+                'emergency_add' => 'Nogen bliver tilføjet i en nødsituation til en adgangstjeneste, jeg ejer, uden den godkendte anmodning, det kræver (portal)',
             ],
             'problem' => [
                 'resolved' => 'Et problem løses, mens åbne sager, jeg arbejder på, er tilknyttet det (én gang pr. problem)',

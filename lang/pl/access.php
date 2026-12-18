@@ -138,6 +138,18 @@ return [
         'audit_by_nobody' => 'Nie osoba',
         'audit_api' => 'Przez REST API',
         'audit_created' => 'Utworzono usługę',
+        'audit_emergency_add' => 'Dodanie awaryjne',
+        'approvers' => 'Zatwierdzający dostęp',
+        'approvers_group' => 'Dodaj grupę osób',
+        'approvers_is_group' => 'grupa',
+        'approvers_none' => 'Jeszcze brak.',
+        'approvers_hint' => 'Osoby biznesowe, które autoryzują dostęp do tej usługi - zarząd, właściciel danych. Każda z nich może zdecydować o kroku zatwierdzania ustawionym na Zatwierdzający usługi dostępu, na stronie Zatwierdzenia w portalu, i nic poza tym: nie widzą członków ani nie mogą ich zmieniać. Nigdy osoba prosząca ani osoba, dla której jest dostęp.',
+        'needs_request' => 'Zmiany wymagają zatwierdzonego wniosku',
+        'needs_request_hint' => 'Domyślnie wyłączone. Po włączeniu Dodaj właściciela w Moje usługi czeka na zatwierdzającego dostęp, a service desk nie może dodawać osób bezpośrednio - tylko przez pozycję katalogu, która daje tę usługę, albo przez dodanie awaryjne wykonane przez pełnego administratora modułu Dostęp, z podaniem powodu, zapisane w dzienniku audytu i od razu zgłoszone właścicielowi. Usuwanie nie jest wstrzymywane.',
+        'needs_request_note' => 'Dodanie osób do tej usługi wymaga zatwierdzonego wniosku: złóż go przez pozycję katalogu, która daje tę usługę.',
+        'needs_request_note_emergency' => 'Dodanie osób do tej usługi wymaga zatwierdzonego wniosku. Dodanie tutaj jest dodaniem awaryjnym: podaj powód - trafi do dziennika audytu, a właściciel zostanie od razu powiadomiony.',
+        'emergency_reason' => 'Dlaczego to nie może czekać (dodanie awaryjne)',
+        'emergency_reason_needed' => 'Napisz, dlaczego nie można czekać na zatwierdzony wniosek.',
         'audit_deleted' => 'Usunięto usługę',
         'audit_on' => 'Wł.',
         'audit_off' => 'Wył.',
@@ -301,6 +313,12 @@ return [
         'flag_self' => 'Ty',
         'flag_self_title' => 'To jest własny dostęp recenzenta.',
     ],
+    'given' => [
+        'body' => 'Wniosek złożony dla Ciebie przez {requester} (wniosek #{request}).',
+    ],
+    'emergency' => [
+        'body' => 'Osoba {person} została dodana przez {by} bez zatwierdzonego wniosku: {reason}',
+    ],
     'help' => [
         'guide' => 'Przewodnik',
         'hero_heading' => 'Dostęp',
@@ -327,6 +345,8 @@ return [
             'p2' => 'Każda grupa określa, jak jest zmieniana: **Entra ID** lub **Active Directory** (FreeITSM sam zmienia grupę, gdy administrator włączy zapis w katalogu), **Przepływ pracy** (robi to inny system i zgłasza wynik) albo **Ręcznie** (zadanie dla Twojego zespołu).',
             'p3' => '**Rezygnacja z dostępu** decyduje, co się dzieje, gdy ktoś poprosi w portalu o odejście z usługi: od razu, po zatwierdzeniu przez właściciela albo przez własne kroki pozycji katalogu. **Zachowaj co najmniej** nie pozwala, by usługa została ze zbyt małą liczbą członków.',
             'p4' => 'Aby wniosek dawał usługę, otwórz pozycję katalogu w projektancie formularzy i wybierz usługę w polu **Daj dostęp do**. Właściciel może być jednym z kroków zatwierdzania tej pozycji.',
+            'p6' => '**Zatwierdzający dostęp** (GH #574): w Szczegółach usługi wskaż osoby biznesowe, które autoryzują dostęp do niej - osoby lub grupy osób. Krok zatwierdzania ustawiony na **Zatwierdzający usługi dostępu** pozwala dowolnej z nich zdecydować na stronie Zatwierdzenia w portalu; widzą wniosek i nic poza tym. Zaznacz **Zmiany wymagają zatwierdzonego wniosku**, a Dodaj właściciela będzie czekać na zatwierdzającego, zaś service desk nie może dodawać osób bezpośrednio: tylko dodanie awaryjne przez pełnego administratora modułu Dostęp, z podaniem powodu - zapisane w dzienniku audytu i od razu zgłoszone właścicielowi.',
+            'p5' => '**Dla kogoś innego** (kierownik działu prosi o dostęp dla pracownika): dodaj do pozycji pytanie Osoby, którego wybrane grupy osób mogą używać w portalu, a następnie ustaw **Dla** obok Daj dostęp do. Zatwierdzenie daje dostęp wybranej osobie, która musi należeć do firmy usługi; ani ona, ani osoba prosząca nie decyduje o żadnym kroku, a po nadaniu dostępu zostaje o tym powiadomiona.',
         ],
         'members' => [
             'nav' => 'Strona usługi',
@@ -356,6 +376,7 @@ return [
             'intro' => 'Decydują o tym dwie rzeczy.',
             'p1' => '**Moduł Dostęp** (System -> Moduły) pozwala analitykowi go otworzyć. **Zarządzanie usługami dostępu i tym, kto je ma** (System -> Role, w sekcji Dostęp) pozwala oglądać i zmieniać usługi oraz ich członków - pokazuje, kto ma dostęp do czego, dlatego jest osobnym uprawnieniem.',
             'p2' => 'Wybór usługi dla pozycji katalogu jest częścią projektowania formularza, w module Formularze.',
+            'p3' => '**Węższe uprawnienia** (GH #566), do rozdzielenia obowiązków: **Konfigurowanie usług dostępu o niskiej i średniej wrażliwości** i **Konfigurowanie usług dostępu o dowolnej wrażliwości** (tworzenie i edycja usług oraz podgląd, kto je ma), **Dodawanie i usuwanie osób w usługach dostępu o niskiej i średniej wrażliwości** oraz **...o dowolnej wrażliwości**. Każde uprawnienie „o dowolnej wrażliwości” obejmuje niską i średnią. Usługi o wysokiej wrażliwości (dostęp uprzywilejowany) nie można edytować, podnieść do wysokiej ani z niej obniżyć bez uprawnienia dla wysokiej - aby nikt nie obniżył poprzeczki, a potem nie dodał samego siebie. Zarządzanie usługami dostępu i tym, kto je ma, nadal oznacza wszystkie cztery; Przeglądy, Byli pracownicy i Ustawienia pozostają przy nim.',
         ],
         'reviews' => [
             'nav' => 'Przeglądy dostępu',

@@ -138,6 +138,18 @@ return [
         'audit_by_nobody' => 'Bukan individu',
         'audit_api' => 'Melalui REST API',
         'audit_created' => 'Mencipta perkhidmatan',
+        'audit_emergency_add' => 'Penambahan kecemasan',
+        'approvers' => 'Pelulus akses',
+        'approvers_group' => 'Tambah kumpulan orang',
+        'approvers_is_group' => 'kumpulan',
+        'approvers_none' => 'Belum ada.',
+        'approvers_hint' => 'Orang dalam perniagaan yang membenarkan akses kepada perkhidmatan ini - lembaga, pemilik data. Mana-mana seorang daripada mereka memutuskan langkah kelulusan yang ditetapkan kepada Pelulus perkhidmatan akses, di halaman Kelulusan portal, dan tiada yang lain: mereka tidak boleh melihat atau mengubah ahli. Tidak sekali-kali orang yang meminta atau orang yang akses itu untuknya.',
+        'needs_request' => 'Perubahan memerlukan permintaan yang diluluskan',
+        'needs_request_hint' => 'Mati secara lalai. Apabila hidup, Tambah oleh pemilik dalam Perkhidmatan saya menunggu pelulus akses, dan meja bantuan tidak boleh menambah orang secara terus - hanya melalui item katalog yang memberikannya, atau penambahan kecemasan oleh pentadbir Akses penuh, dengan sebab, dalam jejak audit dan dimaklumkan kepada pemilik dengan serta-merta. Pengalihan keluar tidak ditahan.',
+        'needs_request_note' => 'Menambah orang ke perkhidmatan ini memerlukan permintaan yang diluluskan: mintanya melalui item katalog yang memberikannya.',
+        'needs_request_note_emergency' => 'Menambah orang ke perkhidmatan ini memerlukan permintaan yang diluluskan. Penambahan di sini ialah penambahan kecemasan: berikan sebabnya - ia dicatat dalam jejak audit dan pemilik dimaklumkan dengan serta-merta.',
+        'emergency_reason' => 'Mengapa ia tidak boleh menunggu (penambahan kecemasan)',
+        'emergency_reason_needed' => 'Nyatakan mengapa ini tidak boleh menunggu permintaan yang diluluskan.',
         'audit_deleted' => 'Memadam perkhidmatan',
         'audit_on' => 'Dihidupkan',
         'audit_off' => 'Dimatikan',
@@ -301,6 +313,12 @@ return [
         'flag_self' => 'Anda',
         'flag_self_title' => 'Ini ialah akses penyemak sendiri.',
     ],
+    'given' => [
+        'body' => 'Diminta untuk anda oleh {requester} (permintaan #{request}).',
+    ],
+    'emergency' => [
+        'body' => '{person} telah ditambah oleh {by} tanpa permintaan yang diluluskan: {reason}',
+    ],
     'help' => [
         'guide' => 'Panduan',
         'hero_heading' => 'Akses',
@@ -327,6 +345,8 @@ return [
             'p2' => 'Setiap kumpulan menyatakan cara ia diubah: **Entra ID** atau **Active Directory** (FreeITSM mengubah kumpulan itu sendiri, setelah pentadbir menghidupkan penulisan direktori), **Aliran kerja** (sistem lain melakukannya dan melaporkan semula), atau **Secara manual** (tugasan untuk pasukan anda).',
             'p3' => '**Melepaskan akses** menentukan apa yang berlaku apabila seseorang meminta untuk keluar di portal: serta-merta, pemilik meluluskan, atau melalui langkah item katalog itu sendiri. **Kekalkan sekurang-kurangnya** menghalang perkhidmatan daripada ditinggalkan dengan terlalu sedikit ahli.',
             'p4' => 'Untuk memberikan perkhidmatan daripada permintaan, buka item katalog dalam pereka bentuk borang dan pilih perkhidmatan itu di bawah **Beri akses kepada**. Pemilik boleh menjadi salah satu langkah kelulusan item itu.',
+            'p6' => '**Pelulus akses** (GH #574): pada Butiran perkhidmatan, namakan orang dalam perniagaan yang membenarkan akses kepadanya - orang atau kumpulan orang. Langkah kelulusan yang ditetapkan kepada **Pelulus perkhidmatan akses** membolehkan mana-mana seorang daripada mereka memutuskan di halaman Kelulusan portal; mereka melihat permintaan itu dan tiada yang lain. Tandakan **Perubahan memerlukan permintaan yang diluluskan** dan Tambah oleh pemilik menunggu pelulus, dan meja bantuan tidak boleh menambah orang secara terus: hanya penambahan kecemasan oleh pentadbir Akses penuh, dengan sebab - dalam jejak audit dan dimaklumkan kepada pemilik dengan serta-merta.',
+            'p5' => '**Untuk orang lain** (ketua jabatan yang meminta untuk seorang kakitangan): berikan item itu soalan Orang yang boleh digunakan oleh kumpulan orang yang dipilih di portal, kemudian tetapkan **Kepada** di sebelah Beri akses kepada. Kelulusan memberikan akses kepada orang yang dipilih, yang mesti tergolong dalam syarikat perkhidmatan itu; baik mereka mahupun orang yang meminta tidak memutuskan mana-mana langkah, dan mereka dimaklumkan sebaik sahaja akses diberikan.',
         ],
         'members' => [
             'nav' => 'Halaman perkhidmatan',
@@ -356,6 +376,7 @@ return [
             'intro' => 'Dua perkara menentukannya.',
             'p1' => '**Modul Akses** (Sistem -> Modul) membolehkan penganalisis membukanya. **Urus perkhidmatan akses dan siapa yang memilikinya** (Sistem -> Peranan, di bawah Akses) membolehkan mereka melihat dan mengubah perkhidmatan serta ahlinya - kebenaran ini menunjukkan siapa yang mempunyai akses kepada apa, jadi ia kebenaran yang tersendiri.',
             'p2' => 'Memilih perkhidmatan untuk item katalog ialah sebahagian daripada mereka bentuk borang, dalam modul Borang.',
+            'p3' => '**Kebenaran yang lebih sempit** (GH #566), untuk mengasingkan tugas: **Sediakan perkhidmatan akses rendah dan sederhana** dan **Sediakan perkhidmatan akses semua tahap sensitiviti** (cipta dan edit perkhidmatan, dan lihat siapa yang memilikinya), **Tambah dan alih keluar orang pada perkhidmatan akses rendah dan sederhana** dan **...pada semua tahap sensitiviti**. Setiap kebenaran "semua tahap sensitiviti" merangkumi rendah dan sederhana. Perkhidmatan tinggi (istimewa) tidak boleh diedit, dinaikkan ke tinggi atau diturunkan daripada tinggi tanpa kebenaran tinggi - jadi tiada siapa boleh menurunkan had lalu menambah diri sendiri. Urus perkhidmatan akses dan siapa yang memilikinya masih bermaksud keempat-empatnya; Semakan, Pekerja berhenti dan Tetapan kekal dengannya.',
         ],
         'reviews' => [
             'nav' => 'Semakan akses',

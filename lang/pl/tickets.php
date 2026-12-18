@@ -2601,6 +2601,8 @@ return [
             'location' => 'Lokalizacja',
             'location_none' => 'Brak',
             'location_help' => 'Gdzie ta osoba siedzi, z System -> Lokalizacje. Oddzielna od pola Biuro, które może wypełnić katalog. Nowe zgłoszenia, które utworzy, mogą ją przejąć.',
+            'portal_hidden' => 'Nigdy nie pokazuj w wyszukiwaniach w portalu',
+            'portal_hidden_help' => 'Pomija tę osobę we wszystkich pytaniach Osoby w portalu samoobsługowym - na przykład w pytaniu, którego kierownik działu używa, aby poprosić o dostęp dla pracownika. Analitycy nadal ją znajdują, tak jak dotąd.',
             'company_auto' => 'Ustal na podstawie adresu e-mail',
             'company_help' => 'Do jakiej firmy należy ta osoba. Zgłoszenia, które składa w portalu samoobsługowym, są rejestrowane tutaj; bez firmy trafiają do wstępnej selekcji.',
             'password' => 'Hasło',

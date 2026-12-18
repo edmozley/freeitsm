@@ -138,6 +138,18 @@ return [
         'audit_by_nobody' => 'Pas une personne',
         'audit_api' => 'Par l\'API REST',
         'audit_created' => 'A créé le service',
+        'audit_emergency_add' => 'Ajout d\'urgence',
+        'approvers' => 'Approbateurs d\'accès',
+        'approvers_group' => 'Ajouter un groupe de personnes',
+        'approvers_is_group' => 'groupe',
+        'approvers_none' => 'Aucun pour l\'instant.',
+        'approvers_hint' => 'Les personnes du métier qui autorisent l\'accès à ce service - un comité de direction, un propriétaire des données. N\'importe lequel d\'entre eux tranche une étape d\'approbation réglée sur Les approbateurs du service d\'accès, sur la page Approbations du portail, et rien d\'autre : ils ne peuvent ni voir ni modifier les membres. Jamais la personne qui demande ni la personne à qui l\'accès est destiné.',
+        'needs_request' => 'Les modifications exigent une demande approuvée',
+        'needs_request_hint' => 'Désactivé par défaut. Une fois activé, l\'Ajout du propriétaire dans Mes services attend un approbateur d\'accès, et le centre de services ne peut pas ajouter de personnes directement - uniquement via l\'élément du catalogue qui donne ce service, ou par un ajout d\'urgence d\'un administrateur Accès complet, avec un motif, inscrit dans la piste d\'audit et signalé immédiatement au propriétaire. Les retraits ne sont pas bloqués.',
+        'needs_request_note' => 'Ajouter des personnes à ce service exige une demande approuvée : faites-la via l\'élément du catalogue qui donne ce service.',
+        'needs_request_note_emergency' => 'Ajouter des personnes à ce service exige une demande approuvée. Un ajout ici est un ajout d\'urgence : indiquez le motif - il est inscrit dans la piste d\'audit et le propriétaire est prévenu immédiatement.',
+        'emergency_reason' => 'Pourquoi cela ne peut pas attendre (ajout d\'urgence)',
+        'emergency_reason_needed' => 'Indiquez pourquoi cela ne peut pas attendre une demande approuvée.',
         'audit_deleted' => 'A supprimé le service',
         'audit_on' => 'Activé',
         'audit_off' => 'Désactivé',
@@ -301,6 +313,12 @@ return [
         'flag_self' => 'Vous',
         'flag_self_title' => 'C\'est l\'accès du réviseur lui-même.',
     ],
+    'given' => [
+        'body' => 'Demandé pour vous par {requester} (demande n° {request}).',
+    ],
+    'emergency' => [
+        'body' => '{person} a été ajouté(e) par {by} sans demande approuvée : {reason}',
+    ],
     'help' => [
         'guide' => 'Guide',
         'hero_heading' => 'Accès',
@@ -327,6 +345,8 @@ return [
             'p2' => 'Chaque groupe indique comment il est modifié : **Entra ID** ou **Active Directory** (FreeITSM modifie le groupe lui-même, une fois qu\'un administrateur a activé les écritures dans l\'annuaire), **Workflow** (un autre système s\'en charge et rend compte du résultat) ou **À la main** (une tâche pour votre équipe).',
             'p3' => '**Renoncer à l\'accès** détermine ce qui se passe quand quelqu\'un demande à quitter le service sur le portail : immédiatement, avec l\'approbation du propriétaire, ou par les étapes propres à un élément du catalogue. **Garder au moins** empêche qu\'un service se retrouve avec trop peu de membres.',
             'p4' => 'Pour donner un service à partir d\'une demande, ouvrez l\'élément du catalogue dans le concepteur de formulaires et choisissez-le sous **Donner accès à**. Le propriétaire peut être l\'une des étapes d\'approbation de l\'élément.',
+            'p6' => '**Approbateurs d\'accès** (GH #574) : dans les Détails d\'un service, nommez les personnes du métier qui autorisent l\'accès à ce service - des personnes ou des groupes de personnes. Une étape d\'approbation réglée sur **Les approbateurs du service d\'accès** permet à n\'importe lequel d\'entre eux de trancher sur la page Approbations du portail ; ils voient la demande et rien d\'autre. Cochez **Les modifications exigent une demande approuvée** : l\'Ajout du propriétaire attend alors un approbateur, et le centre de services ne peut pas ajouter de personnes directement - seulement par un ajout d\'urgence d\'un administrateur Accès complet, avec un motif, inscrit dans la piste d\'audit et signalé immédiatement au propriétaire.',
+            'p5' => '**Pour quelqu\'un d\'autre** (un chef de service qui demande pour un membre de son équipe) : donnez à l\'élément une question Personnes que les groupes de personnes choisis peuvent utiliser sur le portail, puis réglez **Pour** à côté de Donner accès à. L\'approbation donne l\'accès à la personne choisie, qui doit appartenir à l\'entreprise du service ; ni elle ni la personne qui demande ne tranche une étape, et elle est prévenue dès que l\'accès est donné.',
         ],
         'members' => [
             'nav' => 'La page d\'un service',
@@ -356,6 +376,7 @@ return [
             'intro' => 'Deux éléments en décident.',
             'p1' => '**Le module Accès** (Système -> Modules) permet à un analyste de l\'ouvrir. **Gérer les services d\'accès et qui y a accès** (Système -> Rôles, sous Accès) lui permet de voir et de modifier les services et leurs membres - cela montre qui a accès à quoi, c\'est donc une autorisation à part entière.',
             'p2' => 'Choisir un service pour un élément du catalogue fait partie de la conception d\'un formulaire, dans le module Formulaires.',
+            'p3' => '**Autorisations plus fines** (GH #566), pour séparer les tâches : **Configurer les services d\'accès de sensibilité faible et moyenne** et **Configurer les services d\'accès de toute sensibilité** (créer et modifier des services, et voir qui y a accès), **Ajouter et retirer des personnes sur les services d\'accès de sensibilité faible et moyenne** et **...de toute sensibilité**. Chaque autorisation « de toute sensibilité » inclut faible et moyenne. Un service élevé (privilégié) ne peut être modifié, passé en élevé ou abaissé depuis élevé sans l\'autorisation élevée - ainsi personne n\'abaisse le niveau pour ensuite s\'ajouter. Gérer les services d\'accès et qui y a accès signifie toujours les quatre ; les Revues, les Départs et les Paramètres restent liés à cette autorisation.',
         ],
         'reviews' => [
             'nav' => 'Revues des accès',

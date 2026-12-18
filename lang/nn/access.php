@@ -138,6 +138,18 @@ return [
         'audit_by_nobody' => 'Ikkje ein person',
         'audit_api' => 'Gjennom REST API-et',
         'audit_created' => 'Oppretta tenesta',
+        'audit_emergency_add' => 'Naudtillegg',
+        'approvers' => 'Tilgangsgodkjennarar',
+        'approvers_group' => 'Legg til ei persongruppe',
+        'approvers_is_group' => 'gruppe',
+        'approvers_none' => 'Ingen enno.',
+        'approvers_hint' => 'Personane i verksemda som godkjenner tilgang til denne tenesta - ei leiargruppe, ein dataeigar. Kven som helst av dei avgjer eit godkjenningssteg sett til Godkjennarane til tilgangstenesta, på Godkjenningar-sida i portalen, og ingenting anna: dei kan ikkje sjå eller endre medlemmene. Aldri den som bed om det, eller den det gjeld.',
+        'needs_request' => 'Endringar krev ei godkjend bestilling',
+        'needs_request_hint' => 'Av som standard. Når ho er på, ventar Legg til hos eigaren i Tenester eg eig på ein tilgangsgodkjennar, og servicedesken kan ikkje leggje til personar direkte - berre gjennom katalogelementet som gir tenesta, eller med eit naudtillegg frå ein full Tilgang-administrator, med ei grunngiving, i revisjonssporet og varsla til eigaren med ein gong. Fjerningar blir ikkje haldne att.',
+        'needs_request_note' => 'Å leggje til personar i denne tenesta krev ei godkjend bestilling: be om det gjennom katalogelementet som gir tenesta.',
+        'needs_request_note_emergency' => 'Å leggje til personar i denne tenesta krev ei godkjend bestilling. Eit tillegg her er eit naudtillegg: skriv grunngivinga - ho blir ført i revisjonssporet, og eigaren blir varsla med ein gong.',
+        'emergency_reason' => 'Kvifor det ikkje kan vente (naudtillegg)',
+        'emergency_reason_needed' => 'Forklar kvifor dette ikkje kan vente på ei godkjend bestilling.',
         'audit_deleted' => 'Sletta tenesta',
         'audit_on' => 'På',
         'audit_off' => 'Av',
@@ -301,6 +313,12 @@ return [
         'flag_self' => 'Du',
         'flag_self_title' => 'Dette er tilgangen til gjennomgåaren sjølv.',
     ],
+    'given' => [
+        'body' => 'Bestilt for deg av {requester} (bestilling #{request}).',
+    ],
+    'emergency' => [
+        'body' => '{person} vart lagd til av {by} utan ei godkjend bestilling: {reason}',
+    ],
     'help' => [
         'guide' => 'Rettleiing',
         'hero_heading' => 'Tilgang',
@@ -327,6 +345,8 @@ return [
             'p2' => 'Kvar gruppe seier korleis ho blir endra: **Entra ID** eller **Active Directory** (FreeITSM endrar sjølve gruppa når ein administrator har slått på skriving til katalogen), **Arbeidsflyt** (eit anna system gjer det og rapporterer tilbake) eller **For hand** (ei oppgåve for teamet ditt).',
             'p3' => '**Seie frå seg tilgangen** avgjer kva som skjer når nokon ber om å gå ut på portalen: med ein gong, eigaren godkjenner, eller gjennom dei eigne stega til eit katalogelement. **Behald minst** hindrar at ei teneste blir ståande med for få medlemmer.',
             'p4' => 'For å gi ei teneste frå ei bestilling, opne katalogelementet i skjemadesignaren og vel tenesta under **Gi tilgang til**. Eigaren kan vere eitt av godkjenningsstega til elementet.',
+            'p6' => '**Tilgangsgodkjennarar** (GH #574): under Detaljar for ei teneste namngir du personane i verksemda som godkjenner tilgang til henne - personar eller persongrupper. Eit godkjenningssteg sett til **Godkjennarane til tilgangstenesta** lèt kven som helst av dei avgjere på Godkjenningar-sida i portalen; dei ser bestillinga og ingenting anna. Hak av **Endringar krev ei godkjend bestilling**, så ventar Legg til hos eigaren på ein godkjennar, og servicedesken kan ikkje leggje til personar direkte: berre eit naudtillegg frå ein full Tilgang-administrator, med ei grunngiving - i revisjonssporet og varsla til eigaren med ein gong.',
+            'p5' => '**For nokon andre** (ein avdelingsleiar som bed om noko for ein tilsett): gi elementet eit Personar-spørsmål som dei valde persongruppene kan bruke i portalen, og set så **Til** ved sida av Gi tilgang til. Godkjenning gir tilgangen til den valde personen, som må høyre til selskapet til tenesta; verken vedkomande eller den som bed om det, avgjer noko steg, og vedkomande blir varsla når tilgangen er gitt.',
         ],
         'members' => [
             'nav' => 'Sida til ei teneste',
@@ -356,6 +376,7 @@ return [
             'intro' => 'To ting avgjer det.',
             'p1' => '**Tilgang-modulen** (System -> Modular) lèt ein analytikar opne han. **Administrer tilgangstenester og kven som har dei** (System -> Roller, under Tilgang) lèt dei sjå og endre tenester og medlemmene deira - det viser kven som har tilgang til kva, så det er eit eige løyve.',
             'p2' => 'Å velje ei teneste for eit katalogelement er ein del av å utforme eit skjema, i Skjema-modulen.',
+            'p3' => '**Smalare løyve** (GH #566), for å skilje oppgåver: **Setje opp tilgangstenester med låg og middels sensitivitet** og **Setje opp tilgangstenester med all sensitivitet** (opprette og redigere tenester, og sjå kven som har dei), **Leggje til og fjerne personar i tilgangstenester med låg og middels sensitivitet** og **...med all sensitivitet**. Kvart av løyva for "all sensitivitet" omfattar låg og middels. Ei høg (privilegert) teneste kan ikkje redigerast, hevast til høg eller senkast frå høg utan løyvet for høg - så ingen kan senke lista og deretter leggje seg sjølv til. Administrer tilgangstenester og kven som har dei tyder framleis alle fire; Gjennomgangar, Sluttarar og Innstillingar høyrer framleis til det.',
         ],
         'reviews' => [
             'nav' => 'Tilgangsgjennomgangar',

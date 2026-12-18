@@ -138,6 +138,18 @@ return [
         'audit_by_nobody' => 'Geen persoon',
         'audit_api' => 'Via de REST API',
         'audit_created' => 'Heeft de dienst aangemaakt',
+        'audit_emergency_add' => 'Noodtoevoeging',
+        'approvers' => 'Toegangsgoedkeurders',
+        'approvers_group' => 'Persoonsgroep toevoegen',
+        'approvers_is_group' => 'groep',
+        'approvers_none' => 'Nog geen.',
+        'approvers_hint' => 'De mensen uit de organisatie die toegang tot deze dienst goedkeuren - een directie, een gegevenseigenaar. Elk van hen beslist over een goedkeuringsstap die is ingesteld op De goedkeurders van de toegangsdienst, op de pagina Goedkeuringen van het portaal, en verder niets: ze kunnen de leden niet zien of wijzigen. Nooit de aanvrager of de persoon voor wie het is.',
+        'needs_request' => 'Wijzigingen vereisen een goedgekeurde aanvraag',
+        'needs_request_hint' => 'Standaard uit. Als dit aan staat, wacht Toevoegen van de eigenaar in Mijn diensten op een toegangsgoedkeurder, en kan de servicedesk niet rechtstreeks mensen toevoegen - alleen via het catalogusitem dat de dienst geeft, of via een noodtoevoeging door een volledige Toegang-beheerder, met een reden, in de audittrail en direct gemeld aan de eigenaar. Verwijderingen worden niet tegengehouden.',
+        'needs_request_note' => 'Mensen toevoegen aan deze dienst vereist een goedgekeurde aanvraag: vraag het aan via het catalogusitem dat de dienst geeft.',
+        'needs_request_note_emergency' => 'Mensen toevoegen aan deze dienst vereist een goedgekeurde aanvraag. Een toevoeging hier is een noodtoevoeging: geef de reden op - die komt in de audittrail en de eigenaar wordt direct ingelicht.',
+        'emergency_reason' => 'Waarom het niet kan wachten (noodtoevoeging)',
+        'emergency_reason_needed' => 'Geef aan waarom dit niet kan wachten op een goedgekeurde aanvraag.',
         'audit_deleted' => 'Heeft de dienst verwijderd',
         'audit_on' => 'Aan',
         'audit_off' => 'Uit',
@@ -301,6 +313,12 @@ return [
         'flag_self' => 'Jij',
         'flag_self_title' => 'Dit is de eigen toegang van de beoordelaar.',
     ],
+    'given' => [
+        'body' => 'Voor jou aangevraagd door {requester} (aanvraag #{request}).',
+    ],
+    'emergency' => [
+        'body' => '{person} is toegevoegd door {by} zonder goedgekeurde aanvraag: {reason}',
+    ],
     'help' => [
         'guide' => 'Gids',
         'hero_heading' => 'Toegang',
@@ -327,6 +345,8 @@ return [
             'p2' => 'Bij elke groep staat hoe die wordt gewijzigd: **Entra ID** of **Active Directory** (FreeITSM wijzigt de groep zelf, zodra een beheerder schrijven naar directory heeft aangezet), **Workflow** (een ander systeem doet het en meldt het resultaat terug) of **Met de hand** (een taak voor je team).',
             'p3' => '**Opgeven** bepaalt wat er gebeurt als iemand op het portaal vraagt om eruit te gaan: meteen, na goedkeuring door de eigenaar, of via de eigen stappen van een catalogusitem. **Minstens houden** voorkomt dat een dienst met te weinig leden overblijft.',
             'p4' => 'Om een dienst via een aanvraag te geven, open je het catalogusitem in de formulierontwerper en kies je de dienst onder **Toegang geven tot**. De eigenaar kan een van de goedkeuringsstappen van het item zijn.',
+            'p6' => '**Toegangsgoedkeurders** (GH #574): noem in de Details van een dienst de mensen uit de organisatie die toegang ertoe goedkeuren - personen of persoonsgroepen. Bij een goedkeuringsstap ingesteld op **De goedkeurders van de toegangsdienst** kan elk van hen beslissen op de pagina Goedkeuringen van het portaal; ze zien de aanvraag en verder niets. Vink **Wijzigingen vereisen een goedgekeurde aanvraag** aan en Toevoegen van de eigenaar wacht op een goedkeurder, en de servicedesk kan niet rechtstreeks mensen toevoegen: alleen een noodtoevoeging door een volledige Toegang-beheerder, met een reden - in de audittrail en direct gemeld aan de eigenaar.',
+            'p5' => '**Voor iemand anders** (een afdelingshoofd dat iets aanvraagt voor een medewerker): geef het item een Personen-vraag die de gekozen persoonsgroepen op het portaal mogen gebruiken, en stel dan **Aan** in naast Toegang geven tot. Na goedkeuring krijgt de gekozen persoon de toegang; die moet bij het bedrijf van de dienst horen. Noch die persoon noch de aanvrager beslist over een stap, en de persoon wordt ingelicht zodra de toegang gegeven is.',
         ],
         'members' => [
             'nav' => 'De pagina van een dienst',
@@ -356,6 +376,7 @@ return [
             'intro' => 'Twee dingen bepalen het.',
             'p1' => '**De module Toegang** (Systeem -> Modules) laat een analist hem openen. **Toegangsdiensten beheren en wie ze heeft** (Systeem -> Rollen, onder Toegang) laat hem diensten en hun leden zien en wijzigen - die laat zien wie toegang heeft tot wat, dus het is een eigen machtiging.',
             'p2' => 'Een dienst kiezen voor een catalogusitem hoort bij het ontwerpen van een formulier, in de module Formulieren.',
+            'p3' => '**Smallere machtigingen** (GH #566), om taken te scheiden: **Toegangsdiensten met niveau laag en gemiddeld instellen** en **Toegangsdiensten van elk gevoeligheidsniveau instellen** (diensten maken en bewerken, en zien wie ze heeft), **Mensen toevoegen aan en verwijderen uit toegangsdiensten met niveau laag en gemiddeld** en **...van elk gevoeligheidsniveau**. Elke machtiging voor "elk gevoeligheidsniveau" omvat laag en gemiddeld. Een hoge (geprivilegieerde) dienst kan zonder de machtiging voor hoog niet worden bewerkt, naar hoog worden verhoogd of ervan worden verlaagd - zo kan niemand eerst de lat verlagen en zichzelf dan toevoegen. Toegangsdiensten beheren en wie ze heeft betekent nog steeds alle vier; Beoordelingen, Vertrekkers en Instellingen blijven daarbij.',
         ],
         'reviews' => [
             'nav' => 'Toegangsbeoordelingen',

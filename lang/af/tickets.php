@@ -2601,6 +2601,8 @@ return [
             'location' => 'Ligging',
             'location_none' => 'Geen',
             'location_help' => 'Waar hierdie persoon sit, uit Stelsel -> Liggings. Apart van Kantoor, wat \'n gids dalk invul. Nuwe kaartjies wat hulle skep, kan dit neem.',
+            'portal_hidden' => 'Verskyn nooit in portaal-opsoeke',
+            'portal_hidden_help' => 'Laat hierdie persoon uit elke Mense-vraag op die selfdiensportaal - byvoorbeeld \'n vraag wat \'n departementshoof gebruik om toegang vir \'n personeellid te vra. Ontleders vind hulle steeds soos voorheen.',
             'company_auto' => 'Werk dit uit hul e-posadres uit',
             'company_help' => 'Aan watter maatskappy hierdie persoon behoort. Kaartjies wat hulle in die selfdienportaal skep, word hier gelêer; sonder een beland hulle in triage.',
             'password' => 'Wagwoord',

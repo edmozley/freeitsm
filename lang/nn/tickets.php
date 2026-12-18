@@ -2601,6 +2601,8 @@ return [
             'location' => 'Stad',
             'location_none' => 'Ingen',
             'location_help' => 'Kvar personen sit, frå System -> Stadar. Skilt frå Kontor, som ein katalog kan fylle ut. Nye saker personen opprettar, kan bruke han.',
+            'portal_hidden' => 'Vis aldri i portaloppslag',
+            'portal_hidden_help' => 'Held denne personen utanfor alle Personar-spørsmål i sjølvbetjeningsportalen - til dømes eit spørsmål ein avdelingsleiar brukar for å be om tilgang for ein tilsett. Analytikarar finn vedkomande som før.',
             'company_auto' => 'Finn det ut frå e-postadressa deira',
             'company_help' => 'Kva for eit firma denne personen høyrer til. Saker dei melder inn i sjølvbeteningsportalen, hamnar her; utan eit firma hamnar dei i triage.',
             'password' => 'Passord',

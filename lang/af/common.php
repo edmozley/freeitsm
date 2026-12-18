@@ -706,6 +706,8 @@ return [
             ],
             'access' => [
                 'change_failed' => '\'n Toegangsverandering het misluk',
+                'given' => 'Jy het toegang gekry',
+                'emergency_add' => 'Iemand is in \'n noodgeval by \'n diens wat jy besit gevoeg',
             ],
             'problem' => [
                 'resolved' => '\'n Probleem gekoppel aan jou kaartjies is opgelos',
@@ -787,6 +789,8 @@ return [
             ],
             'access' => [
                 'change_failed' => 'Om iemand by \'n groep te voeg, of hulle daaruit te haal, misluk vir \'n toegangsdiens (mense wat toegangsdienste bestuur, en wie ook al gevra het)',
+                'given' => 'Iemand het toegang vir my gevra en dit is gegee (portaal)',
+                'emergency_add' => 'Iemand word in \'n noodgeval by \'n toegangsdiens wat ek besit gevoeg, sonder die goedgekeurde versoek wat dit vereis (portaal)',
             ],
             'problem' => [
                 'resolved' => '\'n Probleem word opgelos terwyl oop kaartjies waaraan ek werk daaraan gekoppel is (een keer per probleem)',
