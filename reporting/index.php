@@ -118,6 +118,9 @@ $translationNamespaces = ['common', 'reporting'];
             margin: 0 0 var(--space-2, 8px) 0;
             font-size: var(--font-size-2xl, 18px);
             color: var(--text, #333);
+            /* a long compound word (German "Benutzeranmeldungen") breaks inside the card, hyphenated by <html lang> */
+            hyphens: auto;
+            overflow-wrap: break-word;
         }
 
         .report-card p {

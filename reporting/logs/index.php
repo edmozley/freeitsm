@@ -82,7 +82,7 @@ $e = fn(string $k, array $p = []) => htmlspecialchars(t($k, $p));
         }
         .report-card:hover { transform: translateY(-3px); box-shadow: 0 8px 20px var(--shadow, rgba(0,0,0,0.14)); border-color: var(--rep-accent, #ca5010); }
         .report-card svg { color: var(--rep-accent, #ca5010); margin-bottom: var(--space-4, 16px); }
-        .report-card h3 { margin: 0 0 var(--space-2, 8px) 0; font-size: var(--font-size-2xl, 18px); color: var(--text, #333); }
+        .report-card h3 { margin: 0 0 var(--space-2, 8px) 0; font-size: var(--font-size-2xl, 18px); color: var(--text, #333); hyphens: auto; overflow-wrap: break-word; }
         .report-card p { margin: 0; font-size: var(--font-size-md, 13px); color: var(--text-dim, #888); line-height: 1.5; }
         .report-card .card-note { display: inline-block; margin-top: var(--space-3, 12px); padding: 2px 10px; border-radius: var(--radius-xl, 10px); font-size: var(--font-size-sm, 12px); font-weight: 600; }
         .report-card .card-note.ok { background: var(--success-bg, #e6f4ea); color: var(--success-text, #1e7e34); }
