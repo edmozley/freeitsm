@@ -269,6 +269,9 @@ class NotificationsService
             // person's portal bell (AccessServicesService::tellRecipient()), never to staff.
             // portal_only: an analyst's Preferences does not offer what they can never get.
             'access.given'               => ['default' => true,  'entity' => 'access_grant', 'portal_only' => true],
+            // GH #574: an emergency add went past "Changes need an approved request" - to the
+            // service's owner (and owner group, deputy) on the portal, at once.
+            'access.emergency_add'       => ['default' => true,  'entity' => 'access_service_owned', 'portal_only' => true],
             // GH #564: an analyst suggests their own reply template for everyone - to the
             // people with Manage the shared reply templates; and the decision back to them.
             // On: each is somebody waiting on you, or the answer you are waiting for.
@@ -546,6 +549,7 @@ class NotificationsService
         'project' => 'projects', 'person' => 'people', 'virt_connection' => 'assets',
         'catalogue_request' => 'forms',   // GH #160
         'access_grant' => 'access',   // GH #572
+        'access_service_owned' => 'access',   // GH #574
     ];
 
     /** " AND entity_type NOT IN (...)" for the switched-off modules' entity types, or ''. */
@@ -633,6 +637,7 @@ class NotificationsService
     {
         if ($entityType === 'catalogue_request') return 'self-service/approvals.php?id=' . $entityId;   // GH #160 C2: an approver's
         if ($entityType === 'access_grant') return 'self-service/my-access.php';   // GH #572: the page lists only their own
+        if ($entityType === 'access_service_owned') return 'self-service/services-i-own.php';   // GH #574: the owner's own page
         return $entityType === 'ticket' ? 'self-service/tickets.php?view=team&id=' . $entityId : null;
     }
 

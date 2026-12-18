@@ -286,6 +286,8 @@ return [
         'manager_rcpt_hint'    => "For an item that gives access to somebody else (its To, under What happens next). For a request with nobody else named it is the requester's manager. If that manager is the person who asked, nobody can decide this step - it goes to its fallback, or waits for an administrator.",
         'mode_cc_owner'  => 'The owner of a cost centre',
         'mode_svc_owner' => "The access service's owner",   // GH #505
+        'mode_svc_approvers' => "The access service's approvers",   // GH #574
+        'svc_approvers_hint' => "The Access approvers named on the service this item gives (Access -> the service -> Details) - people or people groups, any one of them decides, on the portal's Approvals page. They approve and nothing else. Neither the person asking nor the person it is for decides; with none who can, the service's deputy covers, else the step's fallback.",
         'svc_owner_hint' => "The owner of the access service this item gives (its Give access to, under What happens next) - a person or a people group - or its deputy decides, on the portal's Approvals page.",
         'manager_hint'   => "From the requester's Manager field, checked at each decision. They decide on the portal's Approvals page.",
         'cc_own'         => "The requester's own cost centre",

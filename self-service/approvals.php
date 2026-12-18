@@ -167,6 +167,7 @@ function apAsText(it) {
     if (it.as === 'manager') return apT('as_manager');
     // GH #505: the owner (or deputy) of an access service rather than a cost centre.
     if (it.as === 'owner') return it.step_service ? apT('as_svc_owner', { service: it.step_service }) : apT('as_owner', { cc: it.step_cost_centre });
+    if (it.as === 'approver') return apT('as_svc_approver', { service: it.step_service });   // GH #574
     if (it.as === 'deputy') return it.step_service ? apT('as_svc_deputy', { service: it.step_service }) : apT('as_deputy', { cc: it.step_cost_centre });
     return '';
 }

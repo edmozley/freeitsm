@@ -58,6 +58,13 @@
 
 /* The person picker (the cost centres one) */
 .asv-pick { position: relative; }
+/* GH #574: the access approvers - chips, then a person search and a people-group list side by side. */
+.asv-chips { display: flex; flex-wrap: wrap; gap: var(--space-1, 4px) var(--space-2, 8px); margin-bottom: var(--space-2, 8px); }
+.asv-chip { display: inline-flex; align-items: center; gap: var(--space-1, 4px); padding: var(--space-1, 4px) var(--space-2, 8px); border: 1px solid var(--border); border-radius: var(--radius-pill, 999px); background: var(--surface-2, #f5f5f5); font-size: var(--font-size-sm, 12px); color: var(--text); }
+.asv-chip small { color: var(--text-muted); }
+.asv-chip button { background: none; border: none; cursor: pointer; color: var(--text-muted); font-size: var(--font-size-md); line-height: 1; padding: 0; }
+.asv-reason { min-width: 0; padding: var(--space-2, 8px) var(--space-2, 8px); border: 1px solid var(--border); border-radius: var(--radius-md, 6px); background: var(--surface); color: var(--text); font-size: var(--font-size-md); }
+.asv-approver-add { display: grid; grid-template-columns: 1fr minmax(0, 220px); gap: var(--space-2, 8px); }
 .asv-pick .asv-picked {
     display: flex; align-items: center; justify-content: space-between; gap: var(--space-2, 8px);
     padding: 7px 10px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface);

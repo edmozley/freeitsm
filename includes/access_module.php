@@ -29,7 +29,7 @@
  * are read. "Manage access services and who has them" (and the Access umbrella) is all of
  * it; each "_high" grant includes low and medium.
  *
- * @return array{full:bool, configure:bool, configure_high:bool, members:bool, members_high:bool, any:bool}
+ * @return array{full:bool, configure:bool, configure_high:bool, members:bool, members_high:bool, any:bool, emergency:bool}
  */
 function accessRights(PDO $conn, int $analystId): array
 {
@@ -43,8 +43,10 @@ function accessRights(PDO $conn, int $analystId): array
     $memHigh = $full || ($on && analystHasCapability($conn, $analystId, Cap::ACCESS_MEMBERS_HIGH));
     $cfg = $cfgHigh || ($on && analystHasCapability($conn, $analystId, Cap::ACCESS_CONFIGURE));
     $mem = $memHigh || ($on && analystHasCapability($conn, $analystId, Cap::ACCESS_MEMBERS));
+    // GH #574: an emergency add past "Changes need an approved request" - the Access umbrella only.
+    $emergency = $on && analystHasCapability($conn, $analystId, Cap::ACCESS_MANAGE);
     return $memo[$analystId] = ['full' => $full, 'configure' => $cfg, 'configure_high' => $cfgHigh,
-                                'members' => $mem, 'members_high' => $memHigh, 'any' => $cfg || $mem];
+                                'members' => $mem, 'members_high' => $memHigh, 'any' => $cfg || $mem, 'emergency' => $emergency];
 }
 
 /** GH #566: may these rights set up a service of this sensitivity? High needs the _high grant. */

@@ -194,6 +194,24 @@ function catalogueStepPeople(PDO $conn, array $sub): array {
         else $out['reason'] = 'no_manager';
         return $out;
     }
+    // GH #574: the service's access approvers - any one of them decides; never the requester
+    // or the person it is for. With none who can, the service's deputy covers; with no
+    // deputy either, the step's fallback, else Stuck - never approved by itself.
+    if ($kind === 'svc_approvers') {
+        require_once __DIR__ . '/services/access_services.php';
+        $sid = (int)($sub['access_service_id'] ?? 0);
+        $svc = AccessServicesService::ownersOf($conn, $sid);
+        $out['service'] = $svc ? ['id' => (int)$svc['id'], 'name' => (string)$svc['name']] : null;
+        if (!$svc) { $out['reason'] = 'no_service'; return $out; }
+        $out['owners'] = AccessServicesService::approverPeople($conn, $sid, [$requester, $recipient]);
+        $out['decide'] = $out['owners'];
+        if (!$out['decide']) {
+            $dep = (int)($svc['deputy_user_id'] ?? 0);
+            if ($active($dep)) { $out['deputy'] = $dep; $out['deputy_decides'] = true; $out['decide'] = [$dep]; }
+            else $out['reason'] = 'no_approver';
+        }
+        return $out;
+    }
     if ($kind === 'svc_owner') {
         require_once __DIR__ . '/services/access_services.php';
         $svc = AccessServicesService::ownersOf($conn, (int)($sub['access_service_id'] ?? 0));
@@ -320,6 +338,9 @@ function cataloguePeopleRoutingLabel(PDO $conn, array $sub): string {
     if ($p['kind'] === 'manager') {
         return (($p['of'] ?? '') === 'recipient' ? "The recipient's manager" : "The requester's manager") . ($who !== '' ? ': ' . $who : ' (none)');
     }
+    if ($p['kind'] === 'svc_approvers') {   // GH #574
+        return 'Access approvers of ' . (!empty($p['service']) ? $p['service']['name'] : '(none)') . ($who !== '' ? ': ' . $who : ' (none)');
+    }
     if ($p['kind'] === 'svc_owner') {   // GH #505
         return 'Owner of the access service ' . (!empty($p['service']) ? $p['service']['name'] : '(none)') . ($who !== '' ? ': ' . $who : ' (none)');
     }
@@ -389,6 +410,18 @@ function catalogueUserIsApprover(PDO $conn, int $userId): bool {
              LIMIT 1"
         );
         $st->execute([$userId, $userId, $userId]);
+        if ($st->fetchColumn()) return true;
+        // GH #574: an access approver of a service (a person, or in an approver group).
+        if (!AccessServicesService::approversReady($conn)) return false;
+        $st = $conn->prepare(
+            "SELECT 1 FROM access_service_approvers a JOIN access_services s ON s.id = a.service_id AND s.is_active = 1
+              WHERE a.member_type = 'user' AND a.member_id = ?
+             UNION SELECT 1 FROM access_service_approvers a JOIN access_services s ON s.id = a.service_id AND s.is_active = 1
+                     JOIN knowledge_user_group_members m ON m.group_id = a.member_id AND m.member_type = 'user' AND m.member_id = ?
+              WHERE a.member_type = 'group'
+             LIMIT 1"
+        );
+        $st->execute([$userId, $userId]);
         return (bool)$st->fetchColumn();
     } catch (Throwable $e) {
         return false;
@@ -446,7 +479,8 @@ function catalogueUserApprovalsList(PDO $conn, int $userId, string $filter = 'mi
             'step'           => $p ? ['position' => $p['position'], 'count' => $p['count'], 'name' => $p['name']] : null,
             // Why it is with me: "as the requester's manager" / "as owner of 0010" / "as deputy".
             'as'             => $people ? ($people['kind'] === 'manager' ? 'manager'
-                                    : (in_array($userId, $people['owners'], true) ? 'owner' : 'deputy')) : null,
+                                    : ($people['kind'] === 'svc_approvers' && in_array($userId, $people['owners'], true) ? 'approver'   // GH #574
+                                    : (in_array($userId, $people['owners'], true) ? 'owner' : 'deputy'))) : null,
             'step_cost_centre' => $people && $people['cost_centre'] ? $people['cost_centre']['code'] . ' - ' . $people['cost_centre']['name'] : '',
             'step_service'   => $people && !empty($people['service']) ? $people['service']['name'] : '',   // GH #505
             'can_decide'     => $filter !== 'decided' || catalogueUserMayDecide($conn, $r, $userId),

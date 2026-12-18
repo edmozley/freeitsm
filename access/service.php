@@ -64,7 +64,7 @@ $A = fn(string $k) => htmlspecialchars(t('access.service.' . $k));
     <script src="../assets/js/tz.js?v=5"></script>
     <script src="../assets/js/i18n.js?v=4"></script>
     <script>window.ACCESS_SERVICES_API = '../api/forms/access_services.php'; window.ACCESS_ROOT = '../'; window.ACCESS_SERVICE_ID = <?php echo (int)$serviceId; ?>; window.ACCESS_NEW = <?php echo $isNew ? 'true' : 'false'; ?>; window.ACCESS_RIGHTS = <?php echo json_encode($accessPageRights); ?>;</script>
-    <script src="../assets/js/forms-access-services.js?v=18"></script>
+    <script src="../assets/js/forms-access-services.js?v=19"></script>
 </head>
 <body class="access-page" data-mobile-module="access">
     <?php include 'includes/header.php'; ?>
@@ -108,9 +108,13 @@ $A = fn(string $k) => htmlspecialchars(t('access.service.' . $k));
                                 <div class="asv-pick" id="asAddPick"></div>
                                 <?php /* Stage 4: an optional end date; empty = the service's "Access lasts". */ ?>
                                 <input type="date" id="asAddUntil" class="asv-until" title="<?php echo $A('until_title'); ?>" aria-label="<?php echo $A('until_title'); ?>">
+                                <?php /* GH #574: on a service whose adds need an approved request, a full Access
+                                         administrator's add is an EMERGENCY add - the reason is required. */ ?>
+                                <input type="text" id="asAddReason" class="asv-reason" maxlength="400" hidden placeholder="<?php echo $A('emergency_reason'); ?>" aria-label="<?php echo $A('emergency_reason'); ?>">
                                 <button type="button" class="btn btn-primary" id="asAddBtn" onclick="AccessServices.addPerson()"><?php echo htmlspecialchars(t('forms.svc.m_add')); ?></button>
                             </div>
                         </div>
+                        <p class="asv-note" id="asNeedsRequestNote" hidden></p>
                         <div id="asMembersPane"><div id="asMembersTable"><p class="asv-small"><?php echo htmlspecialchars(t('forms.svc.loading')); ?></p></div></div>
                     </div>
                     <div class="acc-pane" data-pane="changes" hidden><div id="asChangesPane"></div></div>

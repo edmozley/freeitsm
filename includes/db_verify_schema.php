@@ -5409,6 +5409,22 @@ return [
         'default_days'      => 'INT NULL',   // stage 4: access lasts this many days unless the giver chooses an end date; NULL = until removed
         'knowledge_article_id' => 'INT NULL',   // stage 4: a Knowledge article on how to use it, linked on My access
         'policy_course_id'  => 'INT NULL',   // stage 4: an LMS policy the person must accept before the access is given
+        // GH #574: direct adds (the owner's Services I own -> Add, an analyst's Add) need an
+        // approved request - the owner's wait for the service's access approvers, an analyst's
+        // are refused except an audited emergency add. 0 = as before.
+        'changes_need_request' => 'TINYINT(1) NOT NULL DEFAULT 0',
+    ],
+    // GH #574: a service's ACCESS APPROVERS - the business people who authorise access to it
+    // (a board for a finance application), separately from IT and from the owner. People
+    // (users) or people groups; used by the "The access service's approvers" approval step
+    // and by "Changes need an approved request". They approve and do nothing else.
+    'access_service_approvers' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'service_id'       => 'INT NOT NULL',
+        'member_type'      => 'VARCHAR(10) NOT NULL',   // user | group (knowledge_user_groups)
+        'member_id'        => 'INT NOT NULL',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'is_demo'          => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
     // The group(s) a service gives, each with HOW its membership is changed:
     // entra (Graph) | manual (a task for a team) - and, from stage 2, ldap | workflow.

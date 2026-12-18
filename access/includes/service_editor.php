@@ -37,6 +37,21 @@
                     <div class="asv-pick" id="asDeputyPick"></div>
                     <small class="asv-hint"><?php echo htmlspecialchars(t('forms.svc.f_deputy_hint')); ?></small>
                 </div>
+                <?php /* GH #574: the business people who authorise access to it - approve only.
+                         Hidden until Database Verification has added the table. */ ?>
+                <div class="form-group" id="asApproversRow" hidden>
+                    <label><?php echo htmlspecialchars(t('access.service.approvers')); ?></label>
+                    <div class="asv-chips" id="asApproverChips"></div>
+                    <div class="asv-approver-add">
+                        <div class="asv-pick" id="asApproverPick"></div>
+                        <select id="asApproverGroup" aria-label="<?php echo htmlspecialchars(t('access.service.approvers_group')); ?>"></select>
+                    </div>
+                    <small class="asv-hint"><?php echo htmlspecialchars(t('access.service.approvers_hint')); ?></small>
+                </div>
+                <div class="form-group" id="asNeedsRequestRow" hidden>
+                    <label class="asv-inline"><input type="checkbox" id="asNeedsRequest"> <?php echo htmlspecialchars(t('access.service.needs_request')); ?></label>
+                    <small class="asv-hint"><?php echo htmlspecialchars(t('access.service.needs_request_hint')); ?></small>
+                </div>
                 <div class="form-group">
                     <label><?php echo htmlspecialchars(t('forms.svc.f_groups')); ?></label>
                     <small class="asv-hint" style="margin: 0 0 var(--space-2, 8px);"><?php echo htmlspecialchars(t('forms.svc.f_groups_hint')); ?></small>

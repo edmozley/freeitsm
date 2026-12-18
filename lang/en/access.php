@@ -139,6 +139,19 @@ return [
         'audit_by_nobody' => 'Not a person',
         'audit_api'      => 'Through the REST API',
         'audit_created'  => 'Created the service',
+        'audit_emergency_add' => 'Emergency add',   // GH #574
+        // GH #574: access approvers, and adds that need an approved request.
+        'approvers'          => 'Access approvers',
+        'approvers_group'    => 'Add a people group',
+        'approvers_is_group' => 'group',
+        'approvers_none'     => 'None yet.',
+        'approvers_hint'     => 'The business people who authorise access to this service - a board, a data owner. Any one of them decides an approval step set to The access service\'s approvers, on the portal\'s Approvals page, and nothing else: they cannot see or change the members. Never the person asking or the person it is for.',
+        'needs_request'      => 'Changes need an approved request',
+        'needs_request_hint' => 'Off by default. When on, the owner\'s Add in Services I own waits for an access approver, and the service desk cannot add people directly - only through the catalogue item that gives it, or an emergency add by a full Access administrator, with a reason, on the audit trail and told to the owner at once. Removals are not held up.',
+        'needs_request_note' => 'Adding people to this service needs an approved request: ask for it through the catalogue item that gives it.',
+        'needs_request_note_emergency' => 'Adding people to this service needs an approved request. An add here is an emergency add: give the reason - it goes on the audit trail and the owner is told at once.',
+        'emergency_reason'   => 'Why it cannot wait (emergency add)',
+        'emergency_reason_needed' => 'Say why this cannot wait for an approved request.',
         'audit_deleted'  => 'Deleted the service',
         'audit_on'       => 'On',
         'audit_off'      => 'Off',
@@ -312,6 +325,10 @@ return [
     // GH #572: the recipient's bell when access somebody asked for them has been given.
     'given' => [
         'body' => 'Requested for you by {requester} (request #{request}).',
+    ],
+    // GH #574: the owner's bell after an emergency add.
+    'emergency' => [
+        'body' => '{person} was added by {by} without an approved request: {reason}',
     ],
     'help' => [
         'guide'       => 'Guide',

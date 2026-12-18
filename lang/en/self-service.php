@@ -59,6 +59,7 @@ return [
         'as_deputy'    => 'You decide this as the deputy for {cc}.',
         'as_svc_owner'  => 'You decide this as the owner of {service}.',    // GH #505
         'as_svc_deputy' => 'You decide this as the deputy for {service}.',
+        'as_svc_approver' => 'You decide this as an access approver of {service}.',   // GH #574
         'note_ph'      => 'A note. Needed to reject - the requester sees it.',
         'approve'      => 'Approve',
         'reject'       => 'Reject',

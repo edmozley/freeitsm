@@ -7152,8 +7152,24 @@ CREATE TABLE IF NOT EXISTS `access_services` (
     `default_days`      INT NULL,                        -- stage 4: access lasts this many days unless the giver chooses an end date; NULL = until removed
     `knowledge_article_id` INT NULL,                -- stage 4: a Knowledge article on how to use it, linked on My access (no FK: an article can be deleted)
     `policy_course_id`  INT NULL,                        -- stage 4: an LMS policy (lms_courses, content_type 'policy') accepted before the access is given
+    -- GH #574: direct adds need an approved request (the access approvers); 0 = as before.
+    `changes_need_request` TINYINT(1) NOT NULL DEFAULT 0,
     PRIMARY KEY (`id`),
     KEY `idx_access_services_tenant` (`tenant_id`, `is_active`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- GH #574: a service's access approvers - people (users) or people groups who authorise
+-- access to it, separately from IT and the owner. Approve only.
+CREATE TABLE IF NOT EXISTS `access_service_approvers` (
+    `id`               INT NOT NULL AUTO_INCREMENT,
+    `service_id`       INT NOT NULL,
+    `member_type`      VARCHAR(10) NOT NULL,   -- user | group
+    `member_id`        INT NOT NULL,
+    `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `is_demo`          TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_asa_member` (`service_id`, `member_type`, `member_id`),
+    KEY `idx_asa_member` (`member_type`, `member_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- The group(s) a service gives, and how each one's membership is changed:

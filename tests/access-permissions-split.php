@@ -82,7 +82,7 @@ try {
 
     // ---- the rights ----
     $r = fn(int $a) => accessRights($conn, $a);
-    ok('Manage access services and who has them = all four (no change on upgrade)', $r($full) === ['full' => true, 'configure' => true, 'configure_high' => true, 'members' => true, 'members_high' => true, 'any' => true]);
+    ok('Manage access services and who has them = all four (no change on upgrade)', $r($full) === ['full' => true, 'configure' => true, 'configure_high' => true, 'members' => true, 'members_high' => true, 'any' => true, 'emergency' => false]);
     ok('configure (low/medium) does not reach high, and adds nobody', $r($cfg)['configure'] && !$r($cfg)['configure_high'] && !$r($cfg)['members']);
     ok('configure_high includes low and medium', $r($cfgHigh)['configure'] && $r($cfgHigh)['configure_high'] && !$r($cfgHigh)['members']);
     ok('members (low/medium) does not reach high, and configures nothing', $r($mem)['members'] && !$r($mem)['members_high'] && !$r($mem)['configure']);

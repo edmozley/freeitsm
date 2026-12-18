@@ -45,6 +45,8 @@
  *
  * "svc_owner" (GH #505) is the owner of the access service the item gives - the one
  * snapshotted on the request (form_submissions.access_service_id) - and its deputy.
+ * "svc_approvers" (GH #574) is that service's ACCESS APPROVERS (people and people groups
+ * named on the service) - approve only; the service's deputy covers when none can.
  *
  * "manager", "cc_owner" and "svc_owner" are decided by PEOPLE in the portal - see
  * includes/catalogue_approval_people.php. A fallback is always staff.
@@ -132,11 +134,15 @@ function catalogueNormaliseSteps(PDO $conn, $raw, bool $strict = true): array {
  */
 function catalogueNormaliseStepPolicy(PDO $conn, array $s, string $what, callable $fail, bool $allowPeople = false): ?array {
     $who = (string)($s['who'] ?? '');
-    if ($allowPeople && ($who === 'manager' || $who === 'cc_owner' || $who === 'svc_owner')) {
+    if ($allowPeople && in_array($who, ['manager', 'cc_owner', 'svc_owner', 'svc_approvers'], true)) {
         if (!cataloguePeopleAvailable($conn)) $fail("$what: run Database Verification before choosing the manager or a cost centre owner.");
         if ($who === 'svc_owner') {
             require_once __DIR__ . '/services/access_services.php';
             if (!AccessServicesService::formsReady($conn)) $fail("$what: run Database Verification before choosing the access service's owner.");
+        }
+        if ($who === 'svc_approvers') {   // GH #574
+            require_once __DIR__ . '/services/access_services.php';
+            if (!AccessServicesService::approversReady($conn)) $fail("$what: run Database Verification before choosing the access service's approvers.");
         }
         $p = ['who' => $who, 'approver_id' => null, 'team_id' => null, 'approvals_required' => null,
               'rejections_required' => null, 'exclude_requester' => 1];
@@ -291,7 +297,7 @@ function catalogueAnswersByLabel(array $fieldsById, array $valuesByFieldId): arr
  */
 function catalogueStepColumns(array $p): array {
     $team = ($p['who'] ?? '') === 'team';
-    $people = in_array($p['who'] ?? '', ['manager', 'cc_owner', 'svc_owner'], true);   // Part C2, GH #505
+    $people = in_array($p['who'] ?? '', ['manager', 'cc_owner', 'svc_owner', 'svc_approvers'], true);   // Part C2, GH #505, GH #574
     if ($people) {
         // GH #572: "the recipient's manager" is its own kind on the request, so it is known
         // before the step list is stored (catalogueStepPeople() reads it as a manager step).

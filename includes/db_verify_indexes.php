@@ -439,6 +439,8 @@ return [
     ['form_audiences', 'uq_form_audiences', 'unique', '(`form_id`,`principal_type`,`principal_id`)'],
     ['form_drafts', 'uq_form_drafts_owner', 'unique', '(`form_id`,`owner_kind`,`owner_id`)'],
     ['access_services', 'idx_access_services_tenant', 'key', '(`tenant_id`,`is_active`)'],
+    ['access_service_approvers', 'uq_asa_member', 'unique', '(`service_id`,`member_type`,`member_id`)'],
+    ['access_service_approvers', 'idx_asa_member', 'key', '(`member_type`,`member_id`)'],
     ['access_service_groups', 'idx_asg_service', 'key', '(`service_id`)'],
     ['access_service_groups', 'idx_asg_group', 'key', '(`directory_group_id`)'],
     ['access_grants', 'idx_access_grants_service', 'key', '(`service_id`,`state`)'],

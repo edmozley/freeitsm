@@ -119,6 +119,154 @@ class AccessServicesService
         return $ok[$k];
     }
 
+    /**
+     * GH #574: access_service_approvers and access_services.changes_need_request. Before
+     * Database Verification neither exists: no "access approvers" step can be chosen and
+     * direct adds work as before.
+     */
+    public static function approversReady(PDO $conn): bool
+    {
+        static $ok = [];
+        $k = spl_object_id($conn);
+        if (!isset($ok[$k])) {
+            try {
+                $conn->query('SELECT 1 FROM access_service_approvers LIMIT 0');
+                $conn->query('SELECT changes_need_request FROM access_services LIMIT 0');
+                $ok[$k] = true;
+            } catch (Throwable $e) { $ok[$k] = false; }
+        }
+        return $ok[$k];
+    }
+
+    /**
+     * GH #574: a service's access approvers, for the editor and the page.
+     *
+     * @return array{users: list<array{id:int, name:string, left:bool}>, groups: list<array{id:int, name:string}>}
+     */
+    public static function approversOf(PDO $conn, int $serviceId): array
+    {
+        $out = ['users' => [], 'groups' => []];
+        if (!self::approversReady($conn) || $serviceId <= 0) return $out;
+        $st = $conn->prepare("SELECT a.member_type, a.member_id, COALESCE(NULLIF(u.display_name, ''), u.email) AS uname, u.is_active, g.name AS gname
+                                FROM access_service_approvers a
+                           LEFT JOIN users u ON a.member_type = 'user' AND u.id = a.member_id
+                           LEFT JOIN knowledge_user_groups g ON a.member_type = 'group' AND g.id = a.member_id
+                               WHERE a.service_id = ? ORDER BY a.member_type DESC, a.id");
+        $st->execute([$serviceId]);
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+            if ($r['member_type'] === 'user' && $r['uname'] !== null) $out['users'][] = ['id' => (int)$r['member_id'], 'name' => (string)$r['uname'], 'left' => !(int)$r['is_active']];
+            if ($r['member_type'] === 'group' && $r['gname'] !== null) $out['groups'][] = ['id' => (int)$r['member_id'], 'name' => (string)$r['gname']];
+        }
+        return $out;
+    }
+
+    /**
+     * GH #574: who may approve for this service RIGHT NOW - its approver people and the
+     * current members of its approver groups, active only, never anyone in $exclude (the
+     * requester, the person the access is for). Asked at every decision, like a team's
+     * members: somebody who joins the board can decide, somebody who leaves cannot.
+     *
+     * @param int[] $exclude
+     * @return int[] users.id
+     */
+    public static function approverPeople(PDO $conn, int $serviceId, array $exclude = []): array
+    {
+        if (!self::approversReady($conn) || $serviceId <= 0) return [];
+        $st = $conn->prepare("SELECT u.id FROM access_service_approvers a JOIN users u ON u.id = a.member_id AND u.is_active = 1
+                               WHERE a.service_id = ? AND a.member_type = 'user'
+                              UNION
+                              SELECT u.id FROM access_service_approvers a
+                                JOIN knowledge_user_groups g ON g.id = a.member_id AND g.is_active = 1
+                                JOIN knowledge_user_group_members m ON m.group_id = g.id AND m.member_type = 'user'
+                                     AND (m.expires_at IS NULL OR m.expires_at > UTC_TIMESTAMP())
+                                JOIN users u ON u.id = m.member_id AND u.is_active = 1
+                               WHERE a.service_id = ? AND a.member_type = 'group'");
+        $st->execute([$serviceId, $serviceId]);
+        $ex = array_flip(array_filter(array_map('intval', $exclude)));
+        return array_values(array_filter(array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN)), fn($id) => !isset($ex[$id])));
+    }
+
+    /**
+     * GH #574: an emergency add went past "Changes need an approved request" - on the service's
+     * audit trail (field 'emergency_add': who, and why) and on the owner's portal bell at once
+     * (the owner person, or every member of the owner group, and the deputy). Best-effort after
+     * the grant; a failure to tell is logged, never undoes the add.
+     */
+    public static function emergencyAdded(PDO $conn, ActorContext $actor, int $serviceId, int $userId, string $reason): void
+    {
+        try {
+            $svc = self::loadRow($conn, $serviceId);
+            $u = $conn->prepare("SELECT COALESCE(NULLIF(display_name, ''), email) FROM users WHERE id = ?");
+            $u->execute([$userId]);
+            $person = (string)$u->fetchColumn();
+            self::audit($conn, $serviceId, $svc['name'] ?? null, $actor->actorId ?: null, $actor->source ?? 'ui',
+                [['emergency_add', null, mb_substr($person . ' - ' . $reason, 0, 500)]]);
+            $tell = [];
+            if (!empty($svc['owner_user_id'])) $tell[] = (int)$svc['owner_user_id'];
+            if (!empty($svc['owner_group_id'])) {
+                $m = $conn->prepare("SELECT m.member_id FROM knowledge_user_group_members m JOIN users x ON x.id = m.member_id AND x.is_active = 1
+                                      WHERE m.group_id = ? AND m.member_type = 'user' AND (m.expires_at IS NULL OR m.expires_at > UTC_TIMESTAMP())");
+                $m->execute([(int)$svc['owner_group_id']]);
+                $tell = array_merge($tell, array_map('intval', $m->fetchAll(PDO::FETCH_COLUMN)));
+            }
+            if (!empty($svc['deputy_user_id'])) $tell[] = (int)$svc['deputy_user_id'];
+            require_once __DIR__ . '/notifications.php';
+            require_once __DIR__ . '/../i18n.php';
+            foreach (array_unique($tell) as $uid) {
+                NotificationsService::notify($conn, [
+                    'portal_user_id' => $uid, 'event_type' => 'access.emergency_add', 'entity_type' => 'access_service_owned',
+                    'entity_id' => $serviceId, 'entity_ref' => (string)($svc['name'] ?? ''), 'title' => (string)($svc['name'] ?? ''),
+                    'body' => t('access.emergency.body', ['person' => $person, 'by' => $actor->actorName ?: '-', 'reason' => $reason]),
+                    'actor_name' => $actor->actorName ?: null,
+                ]);
+            }
+        } catch (Throwable $e) {
+            error_log('[access] emergency add on service ' . $serviceId . ': ' . $e->getMessage());
+        }
+    }
+
+    /** GH #574: do direct adds to this service need an approved request? */
+    public static function needsRequest(PDO $conn, int $serviceId): bool
+    {
+        if (!self::approversReady($conn) || $serviceId <= 0) return false;
+        $st = $conn->prepare('SELECT changes_need_request FROM access_services WHERE id = ?');
+        $st->execute([$serviceId]);
+        return (bool)(int)$st->fetchColumn();
+    }
+
+    /**
+     * GH #574: replace a service's access approvers from a save payload: [{type: user|group, id}].
+     * People must be active and in the service's company; groups must exist and be active.
+     */
+    private static function storeApprovers(PDO $conn, int $serviceId, int $tenantId, $raw): void
+    {
+        if (!is_array($raw)) throw new ServiceError('validation', 'invalid_field', 'approvers must be a list.');
+        $rows = [];
+        foreach (array_slice($raw, 0, 50) as $a) {
+            $type = is_array($a) ? (string)($a['type'] ?? '') : '';
+            $id = is_array($a) ? (int)($a['id'] ?? 0) : 0;
+            if ($id <= 0 || !in_array($type, ['user', 'group'], true)) continue;
+            if ($type === 'user') {
+                $u = $conn->prepare('SELECT tenant_id, is_active, COALESCE(NULLIF(display_name, \'\'), email) AS n FROM users WHERE id = ?');
+                $u->execute([$id]);
+                $p = $u->fetch(PDO::FETCH_ASSOC);
+                if (!$p) throw new ServiceError('validation', 'invalid_field', 'An access approver was not found.');
+                if (!(int)$p['is_active']) throw new ServiceError('validation', 'invalid_field', $p['n'] . ' has been deactivated, so cannot be an access approver.');
+                if (self::personCompany($conn, $p['tenant_id'] !== null ? (int)$p['tenant_id'] : null) !== $tenantId) {
+                    throw new ServiceError('validation', 'invalid_field', $p['n'] . ' belongs to another company, so cannot be an access approver of this service.');
+                }
+            } else {
+                $g = $conn->prepare('SELECT 1 FROM knowledge_user_groups WHERE id = ? AND is_active = 1');
+                $g->execute([$id]);
+                if (!$g->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'That people group was not found.');
+            }
+            $rows["$type:$id"] = [$type, $id];
+        }
+        $conn->prepare('DELETE FROM access_service_approvers WHERE service_id = ?')->execute([$serviceId]);
+        $ins = $conn->prepare('INSERT INTO access_service_approvers (service_id, member_type, member_id) VALUES (?, ?, ?)');
+        foreach ($rows as [$type, $id]) $ins->execute([$serviceId, $type, $id]);
+    }
+
     /** access_services.grant_without_approval - read and written only once Verification added it. */
     /** Does access_services have review_months yet (access reviews, Access-Module-Design stage 2)? */
     public static function reviewColReady(PDO $conn): bool
@@ -644,6 +792,9 @@ class AccessServicesService
             'min_members'       => $r['min_members'] !== null ? (int)$r['min_members'] : null,
             'owner_change_mode' => $r['owner_change_mode'],
             'grant_without_approval' => (bool)(int)($r['grant_without_approval'] ?? 0),
+            // GH #574: null before Database Verification (the editor hides both).
+            'approvers'         => self::approversReady($conn) ? self::approversOf($conn, (int)$r['id']) : null,
+            'changes_need_request' => array_key_exists('changes_need_request', $r) ? (bool)(int)$r['changes_need_request'] : null,
             'review_months'     => isset($r['review_months']) ? (int)$r['review_months'] : null,
             'sensitivity'       => $r['sensitivity'] ?? null,   // low | medium | high (privileged) - null before Database Verification
             'default_days'      => array_key_exists('default_days', $r) ? ($r['default_days'] !== null ? (int)$r['default_days'] : 0) : null,   // stage 4; null = not verified yet
@@ -806,6 +957,16 @@ class AccessServicesService
             }
             if (self::grantColReady($conn)) {
                 $conn->prepare('UPDATE access_services SET grant_without_approval = ? WHERE id = ?')->execute([$noApproval, $id]);
+            }
+            // GH #574: its access approvers, and whether direct adds need an approved request.
+            if (self::approversReady($conn)) {
+                if (array_key_exists('approvers', $in)) {
+                    $tid = (int)$conn->query('SELECT tenant_id FROM access_services WHERE id = ' . (int)$id)->fetchColumn();
+                    self::storeApprovers($conn, $id, $tid, $in['approvers']);
+                }
+                if (array_key_exists('changes_need_request', $in)) {
+                    $conn->prepare('UPDATE access_services SET changes_need_request = ? WHERE id = ?')->execute([(int)!empty($in['changes_need_request']), $id]);
+                }
             }
             // How long access lasts unless the giver picks an end date (stage 4). 0 / '' = until removed.
             if (self::expiryReady($conn) && array_key_exists('default_days', $in)) {

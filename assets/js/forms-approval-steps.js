@@ -59,8 +59,9 @@
             // only (withExclude), never a fallback, which must be somebody fixed.
             const opt = (v, label) => '<option value="' + v + '"' + (p.who === v ? ' selected' : '') + '>' + esc(label) + '</option>';
             const kinds = opt('person', window.t('forms.approval.mode_person')) + opt('team', window.t('forms.approval.mode_team'))
-                + (withExclude && (people || p.who === 'manager' || p.who === 'cc_owner' || p.who === 'svc_owner')
-                    ? opt('manager', T('mode_manager')) + opt('cc_owner', T('mode_cc_owner')) + opt('svc_owner', T('mode_svc_owner')) : '');
+                + (withExclude && (people || p.who === 'manager' || p.who === 'cc_owner' || p.who === 'svc_owner' || p.who === 'svc_approvers')
+                    ? opt('manager', T('mode_manager')) + opt('cc_owner', T('mode_cc_owner')) + opt('svc_owner', T('mode_svc_owner'))
+                      + opt('svc_approvers', T('mode_svc_approvers')) : '');   // GH #574
             if (withExclude && p.who === 'manager') {
                 // GH #572: whose manager - the requester's (as before) or the recipient's.
                 const rcpt = p.manager_of === 'recipient';
@@ -69,6 +70,10 @@
                     + '<option value="requester"' + (rcpt ? '' : ' selected') + '>' + esc(T('manager_of_requester')) + '</option>'
                     + '<option value="recipient"' + (rcpt ? ' selected' : '') + '>' + esc(T('manager_of_recipient')) + '</option></select>'
                     + '<small class="ca-hint">' + esc(T(rcpt ? 'manager_rcpt_hint' : 'manager_hint')) + '</small></div>';
+            }
+            if (withExclude && p.who === 'svc_approvers') {   // GH #574: the service's access approvers
+                return '<div class="as-who"><select data-k="' + prefix + 'who" class="as-sel-who">' + kinds + '</select>'
+                    + '<small class="ca-hint">' + esc(T('svc_approvers_hint')) + '</small></div>';
             }
             if (withExclude && p.who === 'svc_owner') {   // GH #505: the item's access service
                 return '<div class="as-who"><select data-k="' + prefix + 'who" class="as-sel-who">' + kinds + '</select>'
@@ -157,8 +162,8 @@
                 } else if (s.who === 'manager') {
                     // whose manager (GH #572); who that is is worked out at each decision
                     s.manager_of = v('manager_of') === 'recipient' ? 'recipient' : 'requester';
-                } else if (s.who === 'svc_owner') {
-                    // nothing to choose: the item's service, worked out at each decision
+                } else if (s.who === 'svc_owner' || s.who === 'svc_approvers') {
+                    // nothing to choose: the item's service, worked out at each decision (GH #574 too)
                 } else if (s.who === 'team') {
                     s.team_id = v('team_id') ? Number(v('team_id')) : null;
                     s.approvals_required = parseInt(v('approvals_required'), 10) || 1;

@@ -62,7 +62,7 @@ $translationNamespaces = ['common', 'forms'];
     <link rel="stylesheet" href="../../assets/css/theme.css?v=31">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../../assets/css/forms-approval-steps.css?v=2">
-    <script src="../../assets/js/forms-approval-steps.js?v=6"></script>
+    <script src="../../assets/js/forms-approval-steps.js?v=7"></script>
     <style>
         /* Module accent (teal) — tabs, toggles, focus rings, shared buttons. */
         body { --accent: var(--forms-accent, #00897b); --accent-hover: var(--forms-accent-hover, #00695c); }
@@ -803,6 +803,7 @@ $translationNamespaces = ['common', 'forms'];
             if (s.who === 'manager') return named + window.t('forms.steps.mode_manager') + ' - ' + window.t(s.manager_of === 'recipient' ? 'forms.steps.manager_of_recipient' : 'forms.steps.manager_of_requester');   // GH #572
             if (s.who === 'cc_owner') return named + (s.cc_question ? window.t('forms.steps.cc_question', { q: s.cc_question }) : window.t('forms.steps.cc_own'));
             if (s.who === 'svc_owner') return named + window.t('forms.steps.mode_svc_owner');   // GH #505
+            if (s.who === 'svc_approvers') return named + window.t('forms.steps.mode_svc_approvers');   // GH #574
             if (s.who === 'team') {
                 const tm = chainData.teams.find(x => x.id === Number(s.team_id));
                 return (s.name ? s.name + ' - ' : '') + (tm ? tm.name : '?') + ' (' + (s.approvals_required || 1) + ')';

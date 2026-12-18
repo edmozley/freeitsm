@@ -106,6 +106,7 @@ try {
             'groups'        => AccessServicesService::groupChoices($conn),
             'teams'         => array_map(fn($t) => ['id' => (int)$t['id'], 'name' => $t['name']], $teams),
             'people_groups' => array_map(fn($g) => ['id' => (int)$g['id'], 'name' => $g['name']], $peopleGroups),
+            'approvers_ready' => AccessServicesService::approversReady($conn),   // GH #574
             'policies'      => AccessServicesService::policyChoices($conn),   // stage 4: a policy to accept first
             'forms'         => array_map(fn($f) => ['id' => (int)$f['id'], 'title' => $f['title']], $forms),
             // A new service's sensitivity until someone picks another (Access -> Settings).
@@ -197,6 +198,23 @@ try {
         case 'grant':
             $needMembers($sensOf((int)($in['service_id'] ?? 0)));   // GH #566
             AccessServicesService::load($conn, $actor, (int)($in['service_id'] ?? 0));   // the company check
+            // GH #574: a service whose direct adds need an approved request refuses this, except
+            // an EMERGENCY add - full Access administrators only (the Access umbrella), with a
+            // reason, written to the audit trail and told to the owner at once.
+            if (AccessServicesService::needsRequest($conn, (int)$in['service_id'])) {
+                if (empty($in['emergency'])) {
+                    throw new ServiceError('conflict', 'needs_request', 'This service needs an approved request: ask for it through the catalogue item that gives it. A full Access administrator can make an emergency add.');
+                }
+                if (!analystHasCapability($conn, (int)$_SESSION['analyst_id'], Cap::ACCESS_MANAGE)) {
+                    throw new ServiceError('forbidden', 'forbidden', 'Only a full Access administrator (Manage everything in Access) can make an emergency add.');
+                }
+                $why = trim((string)($in['reason'] ?? ''));
+                if ($why === '') throw new ServiceError('validation', 'missing_field', 'Say why this cannot wait for an approved request.');
+                $r = AccessServicesService::grant($conn, (int)$in['service_id'], (int)($in['user_id'] ?? 0), ['source' => 'analyst', 'until' => (string)($in['until'] ?? '')] + $by);
+                AccessServicesService::emergencyAdded($conn, $actor, (int)$in['service_id'], (int)($in['user_id'] ?? 0), $why);
+                echo json_encode(['success' => true, 'emergency' => true] + $r);
+                break;
+            }
             // 'until': an end date (stage 4); empty = the service's "Access lasts", else until removed.
             $r = AccessServicesService::grant($conn, (int)$in['service_id'], (int)($in['user_id'] ?? 0), ['source' => 'analyst', 'until' => (string)($in['until'] ?? '')] + $by);
             echo json_encode(['success' => true] + $r);
