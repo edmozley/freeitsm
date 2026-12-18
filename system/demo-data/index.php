@@ -8,6 +8,7 @@ require_once '../../config.php';
 require_once '../../includes/i18n.php';
 require_once '../../includes/timezone.php';
 require_once '../../includes/theme.php';
+require_once '../../includes/demo_data.php';   // DEMO_MODULES - which cards' Import buttons unlock with Core
 I18n::initFromSession();
 Tz::init();
 
@@ -725,10 +726,11 @@ if (!isset($_SESSION['analyst_id'])) {
         }
 
         function enableModuleButtons() {
-            // TRAP: a module's Import button stays greyed out until it is on this list - being
-            // in DEMO_MODULES (includes/demo_data.php) and having a card is not enough. The
-            // Access card was added without it and could not be imported (Access-Module-Design).
-            const modules = ['tickets', 'assets', 'consumables', 'knowledge', 'changes', 'calendar', 'checks', 'checklists', 'contracts', 'domains', 'cost-centres', 'services', 'software', 'forms', 'access', 'tasks', 'starters', 'process-mapper', 'cmdb', 'lms', 'workflow', 'network-mapper'];
+            // Every importable module except Core and the bonus packs, straight from DEMO_MODULES
+            // (includes/demo_data.php). This used to be a typed list, and a new card left off it
+            // stayed greyed out for good - Access (Access-Module-Design), then Problems, Purchase
+            // orders, Files and War Room (7.0.0). Now a new pack's card unlocks with Core by itself.
+            const modules = <?php echo json_encode(array_values(array_diff(DEMO_MODULES, ['core'], DEMO_BONUS_MODULES))); ?>;
             modules.forEach(function(m) {
                 const btn = document.getElementById('btn-' + m);
                 if (btn && !btn.classList.contains('success')) {
