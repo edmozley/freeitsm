@@ -1,0 +1,52 @@
+<?php
+/**
+ * Purchase orders - settings manifest (6.10.0, discussion #559).
+ *
+ * THE single declaration of this module's settings tabs and everyday permissions. The tab
+ * bar, the tick-boxes on System -> Roles and their descriptions are all derived from this
+ * file. See includes/capabilities.php.
+ *
+ * ⚠️ NO 'setting_keys' ON ANY TAB, deliberately (the Domains pattern): every setting is
+ * saved through api/purchase-orders/settings.php, which validates the value and checks the
+ * SAME capability as the tab. Declaring the keys here too would let the generic settings
+ * endpoint write them unvalidated.
+ */
+
+require_once __DIR__ . '/../../includes/capabilities.php';
+
+return [
+    'module' => 'purchase-orders',
+    'label'  => 'Purchase orders',
+
+    'umbrella' => [
+        'cap'       => capKey(Cap::PURCHASE_ORDERS_MANAGE),
+        'grant'     => 'Manage everything in Purchase orders',
+        'sensitive' => true,   // includes deleting POs
+    ],
+
+    'tabs' => [
+        [
+            'id'        => 'general',
+            'cap'       => capKey(Cap::PURCHASE_ORDERS_GENERAL),
+            'label_key' => 'purchase-orders.settings.tab_general',
+            'grant'     => 'Choose whether POs have line items, the default currency and the codes for received and issued',
+        ],
+        [
+            'id'        => 'numbering',
+            'cap'       => capKey(Cap::PURCHASE_ORDERS_NUMBERING),
+            'label_key' => 'purchase-orders.settings.tab_numbering',
+            'grant'     => 'Design how purchase orders are numbered',
+        ],
+        [
+            'id'        => 'statuses',
+            'cap'       => capKey(Cap::PURCHASE_ORDERS_STATUSES),
+            'label_key' => 'purchase-orders.settings.tab_statuses',
+            'grant'     => 'Maintain the list of purchase order statuses',
+        ],
+    ],
+
+    'actions' => [
+        ['cap' => capKey(Cap::PURCHASE_ORDERS_REGISTER), 'grant' => 'Register and edit purchase orders, their documents and links'],
+        ['cap' => capKey(Cap::PURCHASE_ORDERS_DELETE),   'grant' => 'Delete purchase orders for good, with their documents', 'sensitive' => true],
+    ],
+];

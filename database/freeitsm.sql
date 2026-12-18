@@ -11643,9 +11643,11 @@ CREATE TABLE IF NOT EXISTS `purchase_orders` (
     `currency`                 VARCHAR(3) NOT NULL DEFAULT 'GBP',
     `total`                    DECIMAL(18,2) NULL,
     `status_id`                INT NULL,
+    `status_changed_datetime`  DATETIME NULL,                              -- when it entered its status: what Overdue counts from
     `cost_centre_id`           INT NULL,
     `contract_id`              INT NULL,
     `files_folder_id`          INT NULL,
+    `original_item_id`         INT NULL,                                   -- the original PO document (files_items), locked: never replaced
     `registered_by_analyst_id` INT NULL,
     `created_datetime`         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_datetime`         DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
@@ -12504,8 +12506,11 @@ CREATE TABLE IF NOT EXISTS `files_folders` (
     `updated_datetime`      DATETIME NULL,
     `deleted_by`            INT NULL,
     `deleted_datetime`      DATETIME NULL,                          -- set = in the recycle bin
+    `managed_module`        VARCHAR(40) NULL,                       -- 6.10.0: a module-managed folder - access comes from this module, never from shares
+    `managed_record_id`     INT NULL,                               -- the record it belongs to (NULL = the module's own top or year folder)
     PRIMARY KEY (`id`),
     KEY `ix_files_folders_parent` (`parent_id`, `deleted_datetime`),
+    KEY `ix_files_folders_managed` (`managed_module`, `managed_record_id`),
     KEY `ix_files_folders_deleted` (`deleted_datetime`),
     CONSTRAINT `fk_files_folders_parent` FOREIGN KEY (`parent_id`) REFERENCES `files_folders` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

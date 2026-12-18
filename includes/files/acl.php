@@ -135,7 +135,7 @@ final class FilesAcl
     {
         if (isset(self::$levels[$analystId])) return self::$levels[$analystId];
 
-        $own = self::directGrants($conn, $analystId);
+        $own = self::withManaged($conn, $analystId, self::directGrants($conn, $analystId));
 
         // Nothing granted anywhere: the common case for most people, and free.
         if (!$own) return self::$levels[$analystId] = [];
@@ -163,6 +163,61 @@ final class FilesAcl
         $own = [];
         foreach ($st->fetchAll(PDO::FETCH_NUM) as [$fid, $lvl]) $own[(int)$fid] = (int)$lvl;
         return $own;
+    }
+
+    /**
+     * MODULE-MANAGED FOLDERS (6.10.0, Purchase orders - discussion #559). A folder a module
+     * created and owns (files_folders.managed_module) takes its access from THAT MODULE,
+     * worked out here at every access, and never from files_permissions:
+     *   - any files_permissions row on a managed folder is ignored (one cannot be shared by
+     *     hand, and api/files/permissions.php refuses to add one);
+     *   - the module's resolver gives a level per managed folder, from its own rules (for a
+     *     PO folder: may this person see that PO?).
+     * Managed folders are created with inherit_permissions = 0, so nothing flows in from
+     * above either. Resolvers never give more than DOWNLOAD: everything that changes a
+     * managed folder goes through its module (a PO's original document is locked there).
+     *
+     * TRAP: this is the ONLY place a managed folder's access is decided - levels(),
+     * level(), can(), filesNeed() and the recycle bin all come through here. A new resolver
+     * is registered in filesManagedResolvers() (includes/files/managed.php).
+     *
+     * @param array $own  [folderId => level] from directGrants()
+     */
+    private static function withManaged(PDO $conn, int $analystId, array $own): array
+    {
+        try {
+            $rows = $conn->query("SELECT id, managed_module, managed_record_id FROM files_folders WHERE managed_module IS NOT NULL")->fetchAll(PDO::FETCH_ASSOC);
+        } catch (Throwable $e) {
+            return $own;   // before Database Verification added the columns: nothing is managed yet
+        }
+        if (!$rows) return $own;
+        require_once __DIR__ . '/managed.php';
+        $byModule = [];
+        foreach ($rows as $r) {
+            unset($own[(int)$r['id']]);   // hand-made grants on a managed folder never count
+            $byModule[$r['managed_module']][(int)$r['id']] = $r['managed_record_id'] !== null ? (int)$r['managed_record_id'] : null;
+        }
+        $resolvers = filesManagedResolvers();
+        foreach ($byModule as $module => $folders) {
+            if (!isset($resolvers[$module])) continue;   // an unknown module: nobody gets in
+            foreach (($resolvers[$module])($conn, $analystId, $folders) as $fid => $lvl) {
+                $lvl = min((int)$lvl, self::DOWNLOAD);
+                if ($lvl > 0 && isset($folders[$fid])) $own[(int)$fid] = $lvl;
+            }
+        }
+        return $own;
+    }
+
+    /** True when the folder is module-managed - it cannot be shared, renamed or moved by hand. */
+    public static function isManaged(PDO $conn, int $folderId): bool
+    {
+        try {
+            $st = $conn->prepare("SELECT managed_module FROM files_folders WHERE id = ?");
+            $st->execute([$folderId]);
+            return (string)$st->fetchColumn() !== '';
+        } catch (Throwable $e) {
+            return false;
+        }
     }
 
     /**
@@ -203,7 +258,7 @@ final class FilesAcl
     public static function levelsIncludingDeleted(PDO $conn, int $analystId): array
     {
         if (isset(self::$levelsAll[$analystId])) return self::$levelsAll[$analystId];
-        $own = self::directGrants($conn, $analystId);
+        $own = self::withManaged($conn, $analystId, self::directGrants($conn, $analystId));
         if (!$own) return self::$levelsAll[$analystId] = [];
         return self::$levelsAll[$analystId] = self::resolve(self::allFolders($conn), $own);
     }

@@ -121,6 +121,13 @@ $modules = [
         'path' => 'contracts/',
         'icon' => '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><line x1="12" y1="9" x2="8" y2="9"></line>'
     ],
+    // Purchase orders (6.10.0, discussion #559): beside Contracts, whose suppliers it shares.
+    // A receipt with a tick - a PO received, checked and approved.
+    'purchase-orders' => [
+        'name' => t('common.modules.purchase-orders.name'),
+        'path' => 'purchase-orders/',
+        'icon' => '<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"></path><line x1="9" y1="7" x2="15" y2="7"></line><polyline points="9 13 11 15 15 11"></polyline>'
+    ],
     'domains' => [
         'name' => t('common.modules.domains.name'),
         'path' => 'domains/',

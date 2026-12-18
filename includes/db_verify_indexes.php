@@ -826,6 +826,7 @@ return [
     ['project_ai_threads', 'ix_pait_analyst', 'key', '(`analyst_id`)'],
     ['project_ai_messages', 'idx_paim_thread', 'key', '(`thread_id`,`id`)'],
     ['files_folders', 'ix_files_folders_parent', 'key', '(`parent_id`,`deleted_datetime`)'],
+    ['files_folders', 'ix_files_folders_managed', 'key', '(`managed_module`,`managed_record_id`)'],
     ['files_folders', 'ix_files_folders_deleted', 'key', '(`deleted_datetime`)'],
     ['files_items', 'ix_files_items_folder', 'key', '(`folder_id`,`deleted_datetime`)'],
     ['files_items', 'ix_files_items_deleted', 'key', '(`deleted_datetime`)'],

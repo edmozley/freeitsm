@@ -20,7 +20,7 @@ if (!isset($_SESSION['analyst_id'])) {
     echo json_encode(['success' => false, 'error' => 'Not authenticated']);
     exit;
 }
-requireAnyModuleAccessJson(['assets', 'contracts', 'tickets']);
+requireAnyModuleAccessJson(['assets', 'contracts', 'tickets', 'purchase-orders']);   // purchase-orders: 6.10.0
 
 try {
     $conn = connectToDatabase();

@@ -7644,9 +7644,11 @@ return [
         'currency'                 => "VARCHAR(3) NOT NULL DEFAULT 'GBP'",
         'total'                    => 'DECIMAL(18,2) NULL',
         'status_id'                => 'INT NULL',
+        'status_changed_datetime'  => 'DATETIME NULL',   // what Overdue counts from
         'cost_centre_id'           => 'INT NULL',
         'contract_id'              => 'INT NULL',
         'files_folder_id'          => 'INT NULL',
+        'original_item_id'         => 'INT NULL',   // the original PO document, locked (@acelr22)
         'registered_by_analyst_id' => 'INT NULL',
         'created_datetime'         => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'updated_datetime'         => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
@@ -8288,6 +8290,11 @@ return [
         'updated_datetime'    => 'DATETIME NULL',
         'deleted_by'          => 'INT NULL',
         'deleted_datetime'    => 'DATETIME NULL',
+        // 6.10.0 (Purchase orders, discussion #559): a module-managed folder. Who may open
+        // it comes from that module's permissions (FilesAcl::managedGrants()), never from
+        // files_permissions, and it cannot be shared by hand.
+        'managed_module'      => 'VARCHAR(40) NULL',
+        'managed_record_id'   => 'INT NULL',
     ],
     'files_items' => [
         'id'                  => 'INT NOT NULL AUTO_INCREMENT',

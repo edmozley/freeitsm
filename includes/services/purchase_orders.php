@@ -1,0 +1,904 @@
+<?php
+/**
+ * Purchase orders - the service (6.10.0, stage 1 of discussion #559, wiki Purchase-Orders-Design).
+ *
+ * The ONE place a purchase order is read, written, numbered, linked and given its documents.
+ * The screens (api/purchase-orders/*), the REST API (api/v1/resources/purchase_orders.php)
+ * and the AI tools (includes/mcp/tools.php) all come through here, so none of them can see
+ * or change more than another.
+ *
+ * WHO SEES WHAT
+ *   - Module access to Purchase orders (System -> Modules) lets a person see POs - in the
+ *     companies they can reach (allAccessibleTenantsFilter). @acelr22's secretary is exactly
+ *     this: an analyst with only this module.
+ *   - Cap::PURCHASE_ORDERS_REGISTER registers and edits; Cap::PURCHASE_ORDERS_DELETE deletes.
+ *
+ * A PO
+ *   - direction: received (someone sent it to us) | issued (we sent it);
+ *   - the other party: a supplier, a customer company (+ a person there), or a one-off
+ *     organisation named on the PO (party_type other - @acelr22);
+ *   - a status whose STAGE the module acts on (new | documents | approval | returned |
+ *     rejected | approved | archived) - names are the team's own;
+ *   - a number from the shared NumberingEngine (on by default: PO-2026-0001, yearly);
+ *   - optional line items (a setting, off by default) - the total then adds up from them;
+ *   - documents in a module-managed Files folder (FilesAcl::withManaged()) - the ORIGINAL is
+ *     locked: a later file never replaces it (@acelr22: "the original PO is never overwritten").
+ *
+ * @wiki Purchase-Orders-Developer-Guide
+ */
+
+require_once __DIR__ . '/../service_context.php';
+require_once __DIR__ . '/../tenancy.php';
+require_once __DIR__ . '/../numbering_engine.php';
+require_once __DIR__ . '/../money.php';
+require_once __DIR__ . '/../cost_centre_assign.php';
+require_once __DIR__ . '/../entity_links.php';   // entityLink() for linked records
+
+final class PurchaseOrdersService
+{
+    public const STAGES = ['new', 'documents', 'approval', 'returned', 'rejected', 'approved', 'archived'];
+    /** The stages a PO is "waiting" in - what Overdue counts. */
+    public const WAITING_STAGES = ['new', 'documents', 'approval', 'returned'];
+    public const DIRECTIONS = ['received', 'issued'];
+    public const PARTY_TYPES = ['supplier', 'customer', 'other'];
+    /** What a PO can be linked to in stage 1, and where each lives. */
+    public const LINK_TYPES = [
+        'ticket'           => ['module' => 'tickets',  'table' => 'tickets',           'label' => "CONCAT(ticket_number, ' - ', COALESCE(subject, ''))", 'tenant' => 'tenant_id', 'find' => 'ticket_number'],
+        'change'           => ['module' => 'changes',  'table' => 'changes',           'label' => "CONCAT('CHG-', id, ' - ', title)",                     'tenant' => 'tenant_id', 'find' => null],
+        'project'          => ['module' => 'projects', 'table' => 'projects',          'label' => 'name',                                                 'tenant' => 'tenant_id', 'find' => 'number'],
+        'asset'            => ['module' => 'assets',   'table' => 'assets',            'label' => "COALESCE(NULLIF(asset_tag, ''), hostname)",            'tenant' => 'tenant_id', 'find' => 'asset_tag'],
+        'software_licence' => ['module' => 'software', 'table' => 'software_licences', 'label' => "(SELECT display_name FROM software_inventory_apps a WHERE a.id = software_licences.app_id)", 'tenant' => null, 'find' => null],
+    ];
+
+    // ---------------------------------------------------------------- readiness
+
+    /** True once Database Verification has added the tables. */
+    public static function ready(PDO $conn): bool
+    {
+        static $ready = null;
+        if ($ready !== null) return $ready;
+        try {
+            $conn->query("SELECT original_item_id, status_changed_datetime, party_name FROM purchase_orders LIMIT 0");
+            $conn->query("SELECT managed_module FROM files_folders LIMIT 0");
+            return $ready = true;
+        } catch (Throwable $e) {
+            return $ready = false;
+        }
+    }
+
+    private static function need(PDO $conn): void
+    {
+        if (!self::ready($conn)) throw new ServiceError('validation', 'not_ready', 'Run System -> Database Verification first.');
+    }
+
+    // ---------------------------------------------------------------- settings
+
+    /** The module's own settings and their defaults (numbering ones are in numberingProfile()). */
+    public static function defaults(): array
+    {
+        return [
+            'po_lines_enabled'     => '0',     // line items - off: a total only (@acelr22)
+            'po_default_currency'  => '',      // '' = the install's currency
+            'po_dir_code_received' => 'RCV',
+            'po_dir_code_issued'   => 'ISS',
+            'po_overdue_days'      => '5',     // working days in a waiting status
+        ];
+    }
+
+    public static function settings(PDO $conn): array
+    {
+        $raw = self::defaults();
+        try {
+            $keys = array_keys($raw);
+            $st = $conn->prepare("SELECT setting_key, setting_value FROM system_settings WHERE setting_key IN (" . implode(',', array_fill(0, count($keys), '?')) . ")");
+            $st->execute($keys);
+            foreach ($st->fetchAll(PDO::FETCH_KEY_PAIR) as $k => $v) if ($v !== null) $raw[$k] = (string)$v;
+        } catch (Throwable $e) { /* defaults */ }
+        $cur = Money::normalise($raw['po_default_currency']) ?: Money::defaultCurrency();
+        return [
+            'lines_enabled'     => $raw['po_lines_enabled'] === '1',
+            'default_currency'  => $cur,
+            'dir_code_received' => $raw['po_dir_code_received'] !== '' ? $raw['po_dir_code_received'] : 'RCV',
+            'dir_code_issued'   => $raw['po_dir_code_issued'] !== '' ? $raw['po_dir_code_issued'] : 'ISS',
+            'overdue_days'      => max(1, min(90, (int)$raw['po_overdue_days'])),
+        ];
+    }
+
+    /**
+     * Saves the General tab. Every value is checked here - the tab has no setting_keys in
+     * its manifest, so this is the only way in.
+     */
+    public static function saveSettings(PDO $conn, array $in): array
+    {
+        $code = function ($v, string $what): string {
+            $v = strtoupper(trim((string)$v));
+            if (!preg_match('/^[A-Z0-9]{1,8}$/', $v)) throw new ServiceError('validation', 'invalid_field', "The code for $what is 1 to 8 letters or numbers.");
+            return $v;
+        };
+        $vals = [];
+        if (array_key_exists('lines_enabled', $in)) $vals['po_lines_enabled'] = !empty($in['lines_enabled']) ? '1' : '0';
+        if (array_key_exists('default_currency', $in)) {
+            $c = Money::normalise($in['default_currency']);
+            if ($in['default_currency'] !== '' && !$c) throw new ServiceError('validation', 'invalid_field', 'Choose a currency from the list.');
+            $vals['po_default_currency'] = $c ?: '';
+        }
+        if (array_key_exists('dir_code_received', $in)) $vals['po_dir_code_received'] = $code($in['dir_code_received'], 'received');
+        if (array_key_exists('dir_code_issued', $in)) $vals['po_dir_code_issued'] = $code($in['dir_code_issued'], 'issued');
+        if (array_key_exists('overdue_days', $in)) {
+            $d = (int)$in['overdue_days'];
+            if ($d < 1 || $d > 90) throw new ServiceError('validation', 'invalid_field', 'Overdue after is 1 to 90 working days.');
+            $vals['po_overdue_days'] = (string)$d;
+        }
+        self::writeSettings($conn, $vals);
+        return self::settings($conn);
+    }
+
+    public static function writeSettings(PDO $conn, array $vals): void
+    {
+        $st = $conn->prepare("INSERT INTO system_settings (setting_key, setting_value) VALUES (?, ?) ON DUPLICATE KEY UPDATE setting_value = VALUES(setting_value)");
+        foreach ($vals as $k => $v) $st->execute([$k, $v]);
+    }
+
+    // ---------------------------------------------------------------- numbering
+
+    /** Purchase orders' profile for the shared NumberingEngine (includes/numbering_engine.php). */
+    public static function numberingProfile(): array
+    {
+        return [
+            'settings'   => ['enabled' => 'po_number_enabled', 'format' => 'po_number_format',
+                             'separator' => 'po_number_separator', 'scope' => 'po_number_scope',
+                             'reset' => 'po_number_reset', 'year' => 'po_number_year'],
+            // ON by default, unlike Projects: every PO needs a number from the first one.
+            'defaults'   => [
+                'po_number_enabled'   => '1',
+                'po_number_format'    => '[{"t":"text","v":"PO"},{"t":"year"},{"t":"seq","digits":4}]',
+                'po_number_separator' => '-',
+                'po_number_scope'     => 'all',
+                'po_number_reset'     => 'yearly',
+                'po_number_year'      => 'issued',
+            ],
+            'lists'      => 'purchase_order_number_lists',
+            'values'     => 'purchase_order_number_list_values',
+            'chosen'     => 'purchase_order_number_values',
+            'record_col' => 'purchase_order_id',
+            'counters'   => 'purchase_order_number_counters',
+            'records'    => 'purchase_orders',
+            'number_col' => 'number',
+            'issued_col' => 'number_issued_datetime',
+            'date_col'   => 'po_date',
+            'select_extra' => ['direction'],
+            // The direction as a part of the number, with the team's own codes. Scoped: a
+            // received and an issued PO count separately when the direction is in the number.
+            'extra'      => [
+                'dir' => [
+                    'scoped'  => true,
+                    'example' => 'RCV',
+                    'code'    => function (PDO $conn, array $row): string {
+                        $s = self::settings($conn);
+                        return ($row['direction'] ?? '') === 'issued' ? $s['dir_code_issued'] : $s['dir_code_received'];
+                    },
+                ],
+            ],
+            'noun'       => 'purchase order',
+        ];
+    }
+
+    // ---------------------------------------------------------------- statuses
+
+    public static function statuses(PDO $conn, bool $activeOnly = false): array
+    {
+        try {
+            $rows = $conn->query("SELECT id, name, stage, colour, is_default, display_order, is_active,
+                                         (SELECT COUNT(*) FROM purchase_orders po WHERE po.status_id = s.id) AS in_use
+                                    FROM purchase_order_statuses s ORDER BY display_order, id")->fetchAll(PDO::FETCH_ASSOC);
+        } catch (Throwable $e) {
+            return [];
+        }
+        $out = [];
+        foreach ($rows as $r) {
+            if ($activeOnly && !(int)$r['is_active']) continue;
+            $out[] = ['id' => (int)$r['id'], 'name' => $r['name'], 'stage' => $r['stage'], 'colour' => $r['colour'],
+                      'is_default' => (bool)$r['is_default'], 'display_order' => (int)$r['display_order'],
+                      'is_active' => (bool)$r['is_active'], 'in_use' => (int)$r['in_use']];
+        }
+        return $out;
+    }
+
+    /** Adds or changes a status. @param ?int $id  null adds */
+    public static function saveStatus(PDO $conn, array $in, ?int $id = null): int
+    {
+        $name = trim((string)($in['name'] ?? ''));
+        if ($name === '' || mb_strlen($name) > 60) throw new ServiceError('validation', 'invalid_field', 'A status needs a name of up to 60 characters.');
+        $stage = (string)($in['stage'] ?? 'new');
+        if (!in_array($stage, self::STAGES, true)) throw new ServiceError('validation', 'invalid_field', 'Choose what the status means from the list.');
+        $colour = (string)($in['colour'] ?? '');
+        if ($colour !== '' && !preg_match('/^#[0-9a-fA-F]{6}$/', $colour)) $colour = '';
+        $active = !array_key_exists('is_active', $in) || !empty($in['is_active']) ? 1 : 0;
+        $order = (int)($in['display_order'] ?? 0);
+        if ($id) {
+            $conn->prepare("UPDATE purchase_order_statuses SET name = ?, stage = ?, colour = ?, is_active = ?, display_order = ? WHERE id = ?")
+                 ->execute([$name, $stage, $colour ?: null, $active, $order, $id]);
+        } else {
+            if (!$order) $order = (int)$conn->query("SELECT COALESCE(MAX(display_order), 0) + 10 FROM purchase_order_statuses")->fetchColumn();
+            $conn->prepare("INSERT INTO purchase_order_statuses (name, stage, colour, is_active, display_order) VALUES (?, ?, ?, ?, ?)")
+                 ->execute([$name, $stage, $colour ?: null, $active, $order]);
+            $id = (int)$conn->lastInsertId();
+        }
+        if (!empty($in['is_default'])) {
+            $conn->exec("UPDATE purchase_order_statuses SET is_default = 0");
+            $conn->prepare("UPDATE purchase_order_statuses SET is_default = 1, is_active = 1 WHERE id = ?")->execute([$id]);
+        }
+        return $id;
+    }
+
+    public static function deleteStatus(PDO $conn, int $id): void
+    {
+        $st = $conn->prepare("SELECT COUNT(*) FROM purchase_orders WHERE status_id = ?");
+        $st->execute([$id]);
+        if ((int)$st->fetchColumn() > 0) throw new ServiceError('conflict', 'in_use', 'POs use this status - switch it off instead, or move them to another status first.');
+        $conn->prepare("DELETE FROM purchase_order_statuses WHERE id = ?")->execute([$id]);
+    }
+
+    private static function defaultStatusId(PDO $conn): ?int
+    {
+        $id = $conn->query("SELECT id FROM purchase_order_statuses WHERE is_active = 1 ORDER BY is_default DESC, display_order, id LIMIT 1")->fetchColumn();
+        return $id === false ? null : (int)$id;
+    }
+
+    // ---------------------------------------------------------------- visibility
+
+    /** SQL + args limiting `po` to the companies this analyst can reach (NULL = the Default company). */
+    private static function scopeSql(PDO $conn, int $analystId): array
+    {
+        [$sql, $args] = allAccessibleTenantsFilter($conn, $analystId, 'po.tenant_id');
+        return [$sql, $args];
+    }
+
+    /** May this analyst see this PO? Module access and company, nothing else. */
+    public static function canSee(PDO $conn, int $analystId, int $poId): bool
+    {
+        if ($poId <= 0 || !analystCanAccessModule($conn, $analystId, 'purchase-orders')) return false;
+        [$sql, $args] = self::scopeSql($conn, $analystId);
+        $st = $conn->prepare("SELECT 1 FROM purchase_orders po WHERE po.id = ?" . $sql);
+        $st->execute(array_merge([$poId], $args));
+        return (bool)$st->fetchColumn();
+    }
+
+    private static function mustSee(PDO $conn, ActorContext $ctx, int $poId): void
+    {
+        if (!self::canSee($conn, $ctx->actorId, $poId)) throw new ServiceError('not_found', 'not_found', 'Purchase order not found.');
+    }
+
+    // ---------------------------------------------------------------- reading
+
+    /** The SELECT behind the list, a PO's page, the REST API and the AI tools. */
+    private static function baseSelect(): string
+    {
+        return "SELECT po.*, s.name AS status_name, s.stage AS status_stage, s.colour AS status_colour,
+                       sp.legal_name AS supplier_legal_name, sp.trading_name AS supplier_trading_name,
+                       ct.name AS customer_name, COALESCE(NULLIF(cu.preferred_name, ''), cu.display_name, cu.email) AS customer_person,
+                       cc.code AS cost_centre_code, cc.name AS cost_centre_name,
+                       c.title AS contract_title,
+                       a.full_name AS registered_by_name
+                  FROM purchase_orders po
+                  LEFT JOIN purchase_order_statuses s ON s.id = po.status_id
+                  LEFT JOIN suppliers sp ON sp.id = po.supplier_id
+                  LEFT JOIN tenants ct ON ct.id = po.customer_tenant_id
+                  LEFT JOIN users cu ON cu.id = po.customer_user_id
+                  LEFT JOIN cost_centres cc ON cc.id = po.cost_centre_id
+                  LEFT JOIN contracts c ON c.id = po.contract_id
+                  LEFT JOIN analysts a ON a.id = po.registered_by_analyst_id";
+    }
+
+    /** One row as the screens and APIs see it. */
+    private static function shape(array $r, int $overdueDays): array
+    {
+        $party = $r['party_type'] === 'supplier'
+            ? ($r['supplier_trading_name'] ?: $r['supplier_legal_name'])
+            : ($r['party_type'] === 'customer' ? trim(($r['customer_name'] ?? '') . ($r['customer_person'] ? ' - ' . $r['customer_person'] : '')) : $r['party_name']);
+        $since = $r['status_changed_datetime'] ?: $r['created_datetime'];
+        $waiting = in_array($r['status_stage'], self::WAITING_STAGES, true);
+        $days = $waiting && $since ? self::workingDaysSince($since) : null;
+        return [
+            'id'              => (int)$r['id'],
+            'number'          => $r['number'] ?: ('PO #' . (int)$r['id']),
+            'has_number'      => (string)$r['number'] !== '',
+            'direction'       => $r['direction'],
+            'party_type'      => $r['party_type'],
+            'party'           => (string)$party,
+            'supplier_id'     => $r['supplier_id'] !== null ? (int)$r['supplier_id'] : null,
+            'customer_tenant_id' => $r['customer_tenant_id'] !== null ? (int)$r['customer_tenant_id'] : null,
+            'customer_user_id' => $r['customer_user_id'] !== null ? (int)$r['customer_user_id'] : null,
+            'party_name'      => $r['party_name'],
+            'their_reference' => $r['their_reference'],
+            'po_date'         => $r['po_date'],
+            'title'           => $r['title'],
+            'notes'           => $r['notes'],
+            'currency'        => $r['currency'],
+            'total'           => $r['total'] !== null ? (float)$r['total'] : null,
+            'status_id'       => $r['status_id'] !== null ? (int)$r['status_id'] : null,
+            'status'          => $r['status_name'],
+            'stage'           => $r['status_stage'],
+            'status_colour'   => $r['status_colour'],
+            'waiting_days'    => $days,
+            'overdue'         => $days !== null && $days > $overdueDays,
+            'cost_centre_id'  => $r['cost_centre_id'] !== null ? (int)$r['cost_centre_id'] : null,
+            'cost_centre'     => $r['cost_centre_code'] !== null ? trim($r['cost_centre_code'] . ' ' . $r['cost_centre_name']) : null,
+            'contract_id'     => $r['contract_id'] !== null ? (int)$r['contract_id'] : null,
+            'contract'        => $r['contract_title'],
+            'tenant_id'       => $r['tenant_id'] !== null ? (int)$r['tenant_id'] : null,
+            'registered_by'   => $r['registered_by_name'],
+            'created'         => $r['created_datetime'],
+            'updated'         => $r['updated_datetime'],
+        ];
+    }
+
+    /** Mon-Fri days since a UTC datetime - what "overdue" is measured in. */
+    public static function workingDaysSince(string $utc): int
+    {
+        try {
+            $from = new DateTimeImmutable(substr($utc, 0, 10), new DateTimeZone('UTC'));
+            $to = new DateTimeImmutable('today', new DateTimeZone('UTC'));
+        } catch (Throwable $e) {
+            return 0;
+        }
+        $n = 0;
+        for ($d = $from->modify('+1 day'); $d <= $to && $n < 400; $d = $d->modify('+1 day')) {
+            if ((int)$d->format('N') <= 5) $n++;
+        }
+        return $n;
+    }
+
+    /**
+     * The list, with filters: q (number, their number, party, title, notes, line text),
+     * status_id, stage, tile (a dashboard tile), direction, supplier_id, cost_centre_id,
+     * contract_id, from, to (po_date), overdue (1), limit, offset.
+     */
+    public static function list(PDO $conn, ActorContext $ctx, array $f = []): array
+    {
+        self::need($conn);
+        [$scope, $args] = self::scopeSql($conn, $ctx->actorId);
+        $where = '1=1' . $scope;
+        if (($q = trim((string)($f['q'] ?? ''))) !== '') {
+            $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
+            $where .= " AND (po.number LIKE ? OR po.their_reference LIKE ? OR po.title LIKE ? OR po.notes LIKE ? OR po.party_name LIKE ?
+                          OR sp.legal_name LIKE ? OR sp.trading_name LIKE ? OR ct.name LIKE ?
+                          OR EXISTS (SELECT 1 FROM purchase_order_lines l WHERE l.purchase_order_id = po.id AND l.description LIKE ?))";
+            array_push($args, $like, $like, $like, $like, $like, $like, $like, $like, $like);
+        }
+        foreach (['status_id' => 'po.status_id', 'supplier_id' => 'po.supplier_id', 'cost_centre_id' => 'po.cost_centre_id', 'contract_id' => 'po.contract_id'] as $k => $col) {
+            if (!empty($f[$k])) { $where .= " AND $col = ?"; $args[] = (int)$f[$k]; }
+        }
+        if (!empty($f['stage']) && in_array($f['stage'], self::STAGES, true)) { $where .= " AND s.stage = ?"; $args[] = $f['stage']; }
+        if (!empty($f['direction']) && in_array($f['direction'], self::DIRECTIONS, true)) { $where .= " AND po.direction = ?"; $args[] = $f['direction']; }
+        if (!empty($f['from'])) { $where .= " AND po.po_date >= ?"; $args[] = substr((string)$f['from'], 0, 10); }
+        if (!empty($f['to'])) { $where .= " AND po.po_date <= ?"; $args[] = substr((string)$f['to'], 0, 10); }
+        $limit = max(1, min(500, (int)($f['limit'] ?? 200)));
+        $offset = max(0, (int)($f['offset'] ?? 0));
+        $st = $conn->prepare(self::baseSelect() . " WHERE $where ORDER BY po.created_datetime DESC, po.id DESC LIMIT $limit OFFSET $offset");
+        $st->execute($args);
+        $days = self::settings($conn)['overdue_days'];
+        $rows = array_map(function ($r) use ($days) { return self::shape($r, $days); }, $st->fetchAll(PDO::FETCH_ASSOC));
+        if (!empty($f['overdue'])) $rows = array_values(array_filter($rows, function ($r) { return $r['overdue']; }));
+        if (!empty($f['tile'])) $rows = array_values(array_filter($rows, function ($r) use ($f) { return self::inTile($r, (string)$f['tile']); }));
+        return $rows;
+    }
+
+    /**
+     * The dashboard tiles @acelr22 asked for. Supervisor and manager approval are told apart
+     * by STATUS, because both are the approval stage: the tiles list each approval-stage
+     * status on its own ("Awaiting supervisor approval", "Awaiting manager approval" - or
+     * whatever the team calls theirs).
+     */
+    public static function dashboard(PDO $conn, ActorContext $ctx): array
+    {
+        $rows = self::list($conn, $ctx, ['limit' => 500]);
+        $tiles = [
+            ['key' => 'received', 'count' => count(array_filter($rows, function ($r) { return $r['direction'] === 'received'; }))],
+            ['key' => 'new',      'count' => count(array_filter($rows, function ($r) { return self::inTile($r, 'new'); }))],
+        ];
+        foreach (self::statuses($conn, true) as $s) {
+            if ($s['stage'] !== 'approval') continue;
+            $tiles[] = ['key' => 'status:' . $s['id'], 'label' => $s['name'], 'count' => count(array_filter($rows, function ($r) use ($s) { return $r['status_id'] === $s['id']; }))];
+        }
+        foreach (['returned', 'overdue', 'approved'] as $k) {
+            $tiles[] = ['key' => $k, 'count' => count(array_filter($rows, function ($r) use ($k) { return self::inTile($r, $k); }))];
+        }
+        return ['tiles' => $tiles, 'overdue_days' => self::settings($conn)['overdue_days']];
+    }
+
+    private static function inTile(array $r, string $tile): bool
+    {
+        if (strpos($tile, 'status:') === 0) return $r['status_id'] === (int)substr($tile, 7);
+        switch ($tile) {
+            case 'received': return $r['direction'] === 'received';
+            case 'new':      return in_array($r['stage'], ['new', 'documents'], true);
+            case 'returned': return $r['stage'] === 'returned';
+            case 'overdue':  return $r['overdue'];
+            case 'approved': return $r['stage'] === 'approved';
+        }
+        return true;
+    }
+
+    /** One PO with its lines, links, documents and history. */
+    public static function get(PDO $conn, ActorContext $ctx, int $id): array
+    {
+        self::need($conn);
+        self::mustSee($conn, $ctx, $id);
+        $st = $conn->prepare(self::baseSelect() . " WHERE po.id = ?");
+        $st->execute([$id]);
+        $r = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$r) throw new ServiceError('not_found', 'not_found', 'Purchase order not found.');
+        $po = self::shape($r, self::settings($conn)['overdue_days']);
+        $po['lines'] = self::lines($conn, $id);
+        $po['links'] = self::links($conn, $ctx, $id);
+        $po['documents'] = self::documents($conn, $id, $r['files_folder_id'] !== null ? (int)$r['files_folder_id'] : null, $r['original_item_id'] !== null ? (int)$r['original_item_id'] : null);
+        $po['numbering_values'] = NumberingEngine::valuesFor($conn, self::numberingProfile(), $id);
+        return $po;
+    }
+
+    public static function lines(PDO $conn, int $id): array
+    {
+        $st = $conn->prepare("SELECT line_no, description, quantity, unit_price, line_total FROM purchase_order_lines WHERE purchase_order_id = ? ORDER BY line_no, id");
+        $st->execute([$id]);
+        return array_map(function ($l) {
+            return ['line_no' => (int)$l['line_no'], 'description' => $l['description'], 'quantity' => (float)$l['quantity'],
+                    'unit_price' => (float)$l['unit_price'], 'line_total' => (float)$l['line_total']];
+        }, $st->fetchAll(PDO::FETCH_ASSOC));
+    }
+
+    // ---------------------------------------------------------------- writing
+
+    /**
+     * Registers (id null) or changes a PO. Returns its id. Every field is checked here.
+     *
+     * @param array $in  direction, party_type, supplier_id | customer_tenant_id (+ customer_user_id) |
+     *                   party_name, their_reference, po_date, title, notes, currency, total,
+     *                   status_id, cost_centre_id, contract_id, lines [{description, quantity, unit_price}],
+     *                   numbering [list_id => value_id]
+     */
+    public static function save(PDO $conn, ActorContext $ctx, array $in, ?int $id = null): int
+    {
+        self::need($conn);
+        $before = null;
+        if ($id) {
+            self::mustSee($conn, $ctx, $id);
+            $st = $conn->prepare("SELECT * FROM purchase_orders WHERE id = ?");
+            $st->execute([$id]);
+            $before = $st->fetch(PDO::FETCH_ASSOC);
+        }
+        $cur = $before ?: [];
+        $get = function (string $k, $default = null) use ($in, $cur) { return array_key_exists($k, $in) ? $in[$k] : ($cur[$k] ?? $default); };
+
+        $tenantId = $before ? ($before['tenant_id'] !== null ? (int)$before['tenant_id'] : getDefaultTenantId($conn)) : getActiveTenantId($conn, $ctx->actorId);
+
+        $title = trim((string)$get('title', ''));
+        if ($title === '' || mb_strlen($title) > 255) throw new ServiceError('validation', 'invalid_field', 'A purchase order needs a title of up to 255 characters.');
+        $direction = (string)$get('direction', 'received');
+        if (!in_array($direction, self::DIRECTIONS, true)) throw new ServiceError('validation', 'invalid_field', 'Choose received or issued.');
+
+        $partyType = (string)$get('party_type', 'supplier');
+        if (!in_array($partyType, self::PARTY_TYPES, true)) throw new ServiceError('validation', 'invalid_field', 'Choose who the other party is.');
+        $supplierId = $customerTenant = $customerUser = null;
+        $partyName = null;
+        if ($partyType === 'supplier') {
+            $supplierId = (int)$get('supplier_id', 0);
+            $chk = $conn->prepare("SELECT 1 FROM suppliers WHERE id = ?");
+            $chk->execute([$supplierId]);
+            if (!$supplierId || !$chk->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'Choose the supplier.');
+        } elseif ($partyType === 'customer') {
+            $customerTenant = (int)$get('customer_tenant_id', 0);
+            if (!$customerTenant || !analystCanAccessTenant($conn, $ctx->actorId, $customerTenant)) throw new ServiceError('validation', 'invalid_field', 'Choose the customer company.');
+            $cu = (int)$get('customer_user_id', 0);
+            if ($cu) {
+                $chk = $conn->prepare("SELECT 1 FROM users WHERE id = ? AND tenant_id = ?");
+                $chk->execute([$cu, $customerTenant]);
+                if (!$chk->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'That person is not in the customer company.');
+                $customerUser = $cu;
+            }
+        } else {
+            $partyName = trim((string)$get('party_name', ''));
+            if ($partyName === '' || mb_strlen($partyName) > 255) throw new ServiceError('validation', 'invalid_field', 'Type the organisation\'s name.');
+        }
+
+        $ref = trim((string)$get('their_reference', ''));
+        if (mb_strlen($ref) > 100) throw new ServiceError('validation', 'invalid_field', 'Their PO number is up to 100 characters.');
+        $date = (string)$get('po_date', '');
+        if ($date !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', substr($date, 0, 10))) throw new ServiceError('validation', 'invalid_field', 'The date is not a date.');
+        $date = $date !== '' ? substr($date, 0, 10) : null;
+        $notes = (string)$get('notes', '');
+        $currency = Money::normalise($get('currency', '')) ?: self::settings($conn)['default_currency'];
+
+        $statusId = $get('status_id');
+        $statusId = $statusId ? (int)$statusId : self::defaultStatusId($conn);
+        if ($statusId) {
+            $chk = $conn->prepare("SELECT 1 FROM purchase_order_statuses WHERE id = ?");
+            $chk->execute([$statusId]);
+            if (!$chk->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'Choose a status from the list.');
+        }
+        $costCentre = costCentreCheck($conn, $tenantId, $get('cost_centre_id'), $before ? ($before['cost_centre_id'] !== null ? (int)$before['cost_centre_id'] : null) : null);
+        $contractId = (int)$get('contract_id', 0) ?: null;
+        if ($contractId) {
+            require_once __DIR__ . '/../contract_party.php';
+            if (!contractCanView($conn, $ctx->actorId, $contractId)) throw new ServiceError('validation', 'invalid_field', 'Choose a contract you can see.');
+        }
+
+        // Lines: kept when sent; the total adds up from them when line items are on.
+        $settings = self::settings($conn);
+        $lines = null;
+        if (array_key_exists('lines', $in) && is_array($in['lines'])) {
+            $lines = [];
+            foreach (array_values($in['lines']) as $i => $l) {
+                $desc = trim((string)($l['description'] ?? ''));
+                if ($desc === '') continue;
+                if (mb_strlen($desc) > 500) throw new ServiceError('validation', 'invalid_field', 'A line description is up to 500 characters.');
+                $qty = round((float)($l['quantity'] ?? 1), 2);
+                $price = round((float)($l['unit_price'] ?? 0), 2);
+                if ($qty < 0 || $price < 0) throw new ServiceError('validation', 'invalid_field', 'Quantities and prices cannot be negative.');
+                $lines[] = ['line_no' => $i + 1, 'description' => $desc, 'quantity' => $qty, 'unit_price' => $price, 'line_total' => round($qty * $price, 2)];
+            }
+        }
+        $total = $get('total');
+        $total = ($total === null || $total === '') ? null : round((float)$total, 2);
+        if ($settings['lines_enabled'] && $lines) $total = round(array_sum(array_column($lines, 'line_total')), 2);
+        if ($total !== null && $total < 0) throw new ServiceError('validation', 'invalid_field', 'The total cannot be negative.');
+
+        $row = ['direction' => $direction, 'party_type' => $partyType, 'supplier_id' => $supplierId, 'customer_tenant_id' => $customerTenant,
+                'customer_user_id' => $customerUser, 'party_name' => $partyName, 'their_reference' => $ref !== '' ? $ref : null,
+                'po_date' => $date, 'title' => $title, 'notes' => $notes !== '' ? $notes : null, 'currency' => $currency,
+                'total' => $total, 'status_id' => $statusId, 'cost_centre_id' => $costCentre, 'contract_id' => $contractId];
+
+        $conn->beginTransaction();
+        try {
+            if ($id) {
+                $set = implode(', ', array_map(function ($k) { return "$k = ?"; }, array_keys($row)));
+                $extra = ($before && (int)$before['status_id'] !== (int)$statusId) ? ', status_changed_datetime = UTC_TIMESTAMP()' : '';
+                $conn->prepare("UPDATE purchase_orders SET $set$extra WHERE id = ?")->execute(array_merge(array_values($row), [$id]));
+            } else {
+                $row['tenant_id'] = $tenantId;
+                $row['registered_by_analyst_id'] = $ctx->actorId ?: null;
+                $cols = array_keys($row);
+                $conn->prepare("INSERT INTO purchase_orders (" . implode(', ', $cols) . ", status_changed_datetime) VALUES (" . implode(', ', array_fill(0, count($cols), '?')) . ", UTC_TIMESTAMP())")
+                     ->execute(array_values($row));
+                $id = (int)$conn->lastInsertId();
+            }
+            if ($lines !== null) {
+                $conn->prepare("DELETE FROM purchase_order_lines WHERE purchase_order_id = ?")->execute([$id]);
+                $ins = $conn->prepare("INSERT INTO purchase_order_lines (purchase_order_id, line_no, description, quantity, unit_price, line_total) VALUES (?, ?, ?, ?, ?, ?)");
+                foreach ($lines as $l) $ins->execute([$id, $l['line_no'], $l['description'], $l['quantity'], $l['unit_price'], $l['line_total']]);
+            }
+            if (isset($in['numbering']) && is_array($in['numbering'])) {
+                NumberingEngine::setValues($conn, self::numberingProfile(), $id, $in['numbering']);
+            }
+            $conn->commit();
+        } catch (Throwable $e) {
+            if ($conn->inTransaction()) $conn->rollBack();
+            throw $e;
+        }
+        $number = NumberingEngine::issueIfReady($conn, self::numberingProfile(), $id);
+
+        // History: what changed, in words a person reads.
+        if ($before) {
+            foreach ($row as $k => $v) {
+                $old = $before[$k];
+                if ((string)$old === (string)$v || ($k === 'total' && $old !== null && $v !== null && (float)$old === (float)$v)) continue;
+                self::audit($conn, $id, $ctx, $k, self::auditValue($conn, $k, $old), self::auditValue($conn, $k, $v));
+            }
+            if ($lines !== null) self::audit($conn, $id, $ctx, 'lines', null, count($lines) . ' line(s)');
+        } else {
+            self::audit($conn, $id, $ctx, 'registered', null, $title);
+        }
+        if ($number) self::audit($conn, $id, $ctx, 'number', null, $number);
+        return $id;
+    }
+
+    /** A value as history shows it: a status or cost centre by name, not by id. */
+    private static function auditValue(PDO $conn, string $field, $v): ?string
+    {
+        if ($v === null || $v === '') return null;
+        $lookup = ['status_id' => "SELECT name FROM purchase_order_statuses WHERE id = ?",
+                   'supplier_id' => "SELECT COALESCE(NULLIF(trading_name, ''), legal_name) FROM suppliers WHERE id = ?",
+                   'customer_tenant_id' => "SELECT name FROM tenants WHERE id = ?",
+                   'cost_centre_id' => "SELECT CONCAT(code, ' ', name) FROM cost_centres WHERE id = ?",
+                   'contract_id' => "SELECT title FROM contracts WHERE id = ?"];
+        if (isset($lookup[$field])) {
+            $st = $conn->prepare($lookup[$field]);
+            $st->execute([$v]);
+            $n = $st->fetchColumn();
+            if ($n !== false) return mb_substr((string)$n, 0, 1000);
+        }
+        return mb_substr((string)$v, 0, 1000);
+    }
+
+    public static function delete(PDO $conn, ActorContext $ctx, int $id): void
+    {
+        self::need($conn);
+        self::mustSee($conn, $ctx, $id);
+        $st = $conn->prepare("SELECT files_folder_id FROM purchase_orders WHERE id = ?");
+        $st->execute([$id]);
+        $folder = $st->fetchColumn();
+        $conn->prepare("DELETE FROM purchase_orders WHERE id = ?")->execute([$id]);
+        if ($folder) {
+            // The documents go to the Files recycle bin with the folder, not straight to oblivion.
+            $conn->prepare("UPDATE files_folders SET deleted_by = ?, deleted_datetime = UTC_TIMESTAMP() WHERE id = ?")->execute([$ctx->actorId ?: null, (int)$folder]);
+        }
+    }
+
+    // ---------------------------------------------------------------- history
+
+    public static function audit(PDO $conn, int $poId, ActorContext $ctx, string $field, ?string $old, ?string $new): void
+    {
+        try {
+            $conn->prepare("INSERT INTO purchase_order_audit (purchase_order_id, analyst_id, field_name, old_value, new_value, source) VALUES (?, ?, ?, ?, ?, ?)")
+                 ->execute([$poId, $ctx->actorId ?: null, $field, $old !== null ? mb_substr($old, 0, 1000) : null, $new !== null ? mb_substr($new, 0, 1000) : null, in_array($ctx->source, ['ui', 'api', 'ai'], true) ? $ctx->source : 'app']);
+        } catch (Throwable $e) {
+            error_log('purchase order audit: ' . $e->getMessage());   // history must never stop a save
+        }
+    }
+
+    public static function history(PDO $conn, ActorContext $ctx, int $id): array
+    {
+        self::mustSee($conn, $ctx, $id);
+        $st = $conn->prepare("SELECT h.field_name, h.old_value, h.new_value, h.source, h.created_datetime, a.full_name
+                                FROM purchase_order_audit h LEFT JOIN analysts a ON a.id = h.analyst_id
+                               WHERE h.purchase_order_id = ? ORDER BY h.created_datetime DESC, h.id DESC");
+        $st->execute([$id]);
+        return array_map(function ($h) {
+            return ['field' => $h['field_name'], 'old' => $h['old_value'], 'new' => $h['new_value'], 'by' => $h['full_name'], 'source' => $h['source'], 'when' => $h['created_datetime']];
+        }, $st->fetchAll(PDO::FETCH_ASSOC));
+    }
+
+    // ---------------------------------------------------------------- links
+
+    /** The PO's links that this person may see - each side's own module and company rules. */
+    public static function links(PDO $conn, ActorContext $ctx, int $id): array
+    {
+        $st = $conn->prepare("SELECT id, entity_type, entity_id FROM purchase_order_links WHERE purchase_order_id = ? ORDER BY entity_type, id");
+        $st->execute([$id]);
+        $out = [];
+        foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $l) {
+            $label = self::linkLabel($conn, $ctx->actorId, $l['entity_type'], (int)$l['entity_id']);
+            if ($label === null) continue;   // not theirs to see: left out, not named
+            $out[] = ['id' => (int)$l['id'], 'type' => $l['entity_type'], 'entity_id' => (int)$l['entity_id'], 'label' => $label,
+                      'url' => function_exists('entityLink') && $l['entity_type'] !== 'software_licence' ? entityLink($l['entity_type'], (int)$l['entity_id']) : ($l['entity_type'] === 'software_licence' ? 'software/licences/' : null)];
+        }
+        return $out;
+    }
+
+    /** The label of a linked record, or null when this person may not see it (or it is gone). */
+    public static function linkLabel(PDO $conn, int $analystId, string $type, int $entityId): ?string
+    {
+        $def = self::LINK_TYPES[$type] ?? null;
+        if (!$def || !analystCanAccessModule($conn, $analystId, $def['module'])) return null;
+        if ($type === 'ticket' && !analystCanAccessTicket($conn, $analystId, $entityId)) return null;
+        $sql = "SELECT {$def['label']} FROM {$def['table']} WHERE id = ?";
+        $args = [$entityId];
+        if ($def['tenant'] && $type !== 'ticket') {
+            [$tSql, $tArgs] = allAccessibleTenantsFilter($conn, $analystId, $def['table'] . '.' . $def['tenant']);
+            $sql .= $tSql;
+            $args = array_merge($args, $tArgs);
+        }
+        try {
+            $st = $conn->prepare($sql);
+            $st->execute($args);
+            $v = $st->fetchColumn();
+        } catch (Throwable $e) {
+            return null;
+        }
+        return $v === false ? null : (string)$v;
+    }
+
+    /**
+     * Links a PO to a record, found by its id or by what people type (a ticket number, an
+     * asset tag, a project number). The person must be able to see both sides.
+     */
+    public static function addLink(PDO $conn, ActorContext $ctx, int $id, string $type, string $ref): array
+    {
+        self::mustSee($conn, $ctx, $id);
+        $def = self::LINK_TYPES[$type] ?? null;
+        if (!$def) throw new ServiceError('validation', 'invalid_field', 'Choose what to link to.');
+        $ref = trim($ref);
+        $entityId = 0;
+        if (preg_match('/^(?:CHG-|PRJ-)?0*(\d+)$/i', $ref, $m)) $entityId = (int)$m[1];
+        if ($def['find'] && $ref !== '') {
+            try {
+                $st = $conn->prepare("SELECT id FROM {$def['table']} WHERE {$def['find']} = ? LIMIT 1");
+                $st->execute([$ref]);
+                $found = $st->fetchColumn();
+                if ($found !== false) $entityId = (int)$found;
+            } catch (Throwable $e) { /* that column is not on this install */ }
+        }
+        $label = $entityId ? self::linkLabel($conn, $ctx->actorId, $type, $entityId) : null;
+        if ($label === null) throw new ServiceError('validation', 'not_found', 'Nothing you can see matches that.');
+        $conn->prepare("INSERT IGNORE INTO purchase_order_links (purchase_order_id, entity_type, entity_id, linked_by) VALUES (?, ?, ?, ?)")
+             ->execute([$id, $type, $entityId, $ctx->actorId ?: null]);
+        self::audit($conn, $id, $ctx, 'link_added', null, $type . ': ' . $label);
+        return self::links($conn, $ctx, $id);
+    }
+
+    public static function removeLink(PDO $conn, ActorContext $ctx, int $id, int $linkId): array
+    {
+        self::mustSee($conn, $ctx, $id);
+        $st = $conn->prepare("SELECT entity_type, entity_id FROM purchase_order_links WHERE id = ? AND purchase_order_id = ?");
+        $st->execute([$linkId, $id]);
+        $l = $st->fetch(PDO::FETCH_ASSOC);
+        if ($l) {
+            $conn->prepare("DELETE FROM purchase_order_links WHERE id = ?")->execute([$linkId]);
+            self::audit($conn, $id, $ctx, 'link_removed', $l['entity_type'] . ' #' . $l['entity_id'], null);
+        }
+        return self::links($conn, $ctx, $id);
+    }
+
+    /** The POs linked to a record (a ticket's, an asset's...) that this person may see. */
+    public static function linkedTo(PDO $conn, int $analystId, string $type, int $entityId): array
+    {
+        if (!self::ready($conn) || !analystCanAccessModule($conn, $analystId, 'purchase-orders')) return [];
+        [$scope, $args] = self::scopeSql($conn, $analystId);
+        $st = $conn->prepare(self::baseSelect() . " JOIN purchase_order_links pl ON pl.purchase_order_id = po.id
+                               WHERE pl.entity_type = ? AND pl.entity_id = ?" . $scope . " ORDER BY po.created_datetime DESC");
+        $st->execute(array_merge([$type, $entityId], $args));
+        $days = self::settings($conn)['overdue_days'];
+        return array_map(function ($r) use ($days) { return self::shape($r, $days); }, $st->fetchAll(PDO::FETCH_ASSOC));
+    }
+
+    // ---------------------------------------------------------------- documents (Files)
+
+    /**
+     * The PO's documents folder, made on first use: Purchase orders / 2026 / PO-2026-0042.
+     * Every folder is module-managed (FilesAcl::withManaged()) and inherits nothing.
+     */
+    public static function ensureFolder(PDO $conn, ActorContext $ctx, int $id): int
+    {
+        $st = $conn->prepare("SELECT files_folder_id, number, created_datetime FROM purchase_orders WHERE id = ?");
+        $st->execute([$id]);
+        $po = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$po) throw new ServiceError('not_found', 'not_found', 'Purchase order not found.');
+        if ($po['files_folder_id']) {
+            $chk = $conn->prepare("SELECT 1 FROM files_folders WHERE id = ? AND deleted_datetime IS NULL");
+            $chk->execute([(int)$po['files_folder_id']]);
+            if ($chk->fetchColumn()) return (int)$po['files_folder_id'];
+        }
+        $top = self::managedFolder($conn, $ctx, null, 'Purchase orders', null);
+        $year = self::managedFolder($conn, $ctx, $top, substr((string)$po['created_datetime'], 0, 4), null);
+        $name = (string)$po['number'] !== '' ? (string)$po['number'] : ('PO ' . $id);
+        $folder = self::managedFolder($conn, $ctx, $year, $name, $id);
+        $conn->prepare("UPDATE purchase_orders SET files_folder_id = ? WHERE id = ?")->execute([$folder, $id]);
+        return $folder;
+    }
+
+    private static function managedFolder(PDO $conn, ActorContext $ctx, ?int $parent, string $name, ?int $recordId): int
+    {
+        $sql = "SELECT id FROM files_folders WHERE managed_module = 'purchase-orders' AND deleted_datetime IS NULL AND name = ? AND "
+             . ($parent === null ? "parent_id IS NULL" : "parent_id = ?") . " AND " . ($recordId === null ? "managed_record_id IS NULL" : "managed_record_id = ?") . " LIMIT 1";
+        $args = [$name];
+        if ($parent !== null) $args[] = $parent;
+        if ($recordId !== null) $args[] = $recordId;
+        $st = $conn->prepare($sql);
+        $st->execute($args);
+        $found = $st->fetchColumn();
+        if ($found !== false) return (int)$found;
+        $conn->prepare("INSERT INTO files_folders (parent_id, name, inherit_permissions, created_by, created_datetime, managed_module, managed_record_id)
+                        VALUES (?, ?, 0, ?, UTC_TIMESTAMP(), 'purchase-orders', ?)")
+             ->execute([$parent, $name, $ctx->actorId ?: null, $recordId]);
+        if (class_exists('FilesAcl')) FilesAcl::reset();
+        return (int)$conn->lastInsertId();
+    }
+
+    /** The documents in a PO's folder, newest first, the original marked. */
+    private static function documents(PDO $conn, int $id, ?int $folderId, ?int $originalId): array
+    {
+        if (!$folderId) return [];
+        $st = $conn->prepare("SELECT i.id, i.name, i.size_bytes, i.mime_type, v.version_no, v.uploaded_datetime, v.sha256, a.full_name AS uploaded_by,
+                                     (SELECT COUNT(*) FROM files_versions vv WHERE vv.item_id = i.id) AS versions
+                                FROM files_items i
+                                LEFT JOIN files_versions v ON v.id = i.current_version_id
+                                LEFT JOIN analysts a ON a.id = v.uploaded_by
+                               WHERE i.folder_id = ? AND i.deleted_datetime IS NULL ORDER BY (i.id = ?) DESC, v.uploaded_datetime DESC");
+        $st->execute([$folderId, (int)$originalId]);
+        return array_map(function ($d) use ($originalId) {
+            return ['id' => (int)$d['id'], 'name' => $d['name'], 'size' => (int)$d['size_bytes'], 'mime' => $d['mime_type'],
+                    'version' => (int)$d['version_no'], 'versions' => (int)$d['versions'], 'uploaded' => $d['uploaded_datetime'],
+                    'uploaded_by' => $d['uploaded_by'], 'sha256' => $d['sha256'], 'original' => (int)$d['id'] === (int)$originalId];
+        }, $st->fetchAll(PDO::FETCH_ASSOC));
+    }
+
+    /**
+     * Adds a document. The first one becomes THE ORIGINAL unless the person says otherwise;
+     * a file with the original's name is stored beside it under a new name - the original
+     * is never replaced, and never gets a new version.
+     */
+    public static function addDocument(PDO $conn, ActorContext $ctx, int $id, string $localPath, string $name, bool $markOriginal): array
+    {
+        self::need($conn);
+        self::mustSee($conn, $ctx, $id);
+        require_once __DIR__ . '/files_save.php';
+        $folder = self::ensureFolder($conn, $ctx, $id);
+        $st = $conn->prepare("SELECT original_item_id FROM purchase_orders WHERE id = ?");
+        $st->execute([$id]);
+        $original = (int)$st->fetchColumn();
+        $res = filesStoreLocalFile($conn, $ctx->actorId, $folder, $localPath, $name, 'rename');
+        if (empty($res['item_id'])) throw new ServiceError('validation', 'upload_failed', 'The file could not be stored.');
+        if ($original && (int)$res['item_id'] === $original) {
+            // TRAP: never let a same-name upload become a new version of the original. 'rename'
+            // keeps both, but if the store chose the original anyway, refuse loudly.
+            throw new ServiceError('conflict', 'original_locked', 'The original cannot be replaced.');
+        }
+        if (!$original && $markOriginal) {
+            $conn->prepare("UPDATE purchase_orders SET original_item_id = ? WHERE id = ? AND original_item_id IS NULL")->execute([(int)$res['item_id'], $id]);
+            self::audit($conn, $id, $ctx, 'original', null, (string)$res['name']);
+        } else {
+            self::audit($conn, $id, $ctx, 'document_added', null, (string)$res['name']);
+        }
+        return self::get($conn, $ctx, $id)['documents'];
+    }
+
+    /** The file version to send, after checking the person may see the PO and the file is its own. */
+    public static function documentVersion(PDO $conn, ActorContext $ctx, int $id, int $itemId): array
+    {
+        self::mustSee($conn, $ctx, $id);
+        $st = $conn->prepare("SELECT i.id, i.name, v.* FROM files_items i
+                                JOIN purchase_orders po ON po.files_folder_id = i.folder_id
+                                JOIN files_versions v ON v.id = i.current_version_id
+                               WHERE po.id = ? AND i.id = ? AND i.deleted_datetime IS NULL");
+        $st->execute([$id, $itemId]);
+        $v = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$v) throw new ServiceError('not_found', 'not_found', 'Document not found.');
+        return $v;
+    }
+
+    /**
+     * The Files resolver (includes/files/managed.php): who may open the managed folders.
+     * The module's own top and year folders: anyone with the module (so they can browse to
+     * a PO's papers in Files). A PO's folder: whoever may see that PO. Never more than
+     * DOWNLOAD - adding papers goes through the PO page, which protects the original.
+     *
+     * @param array $folders  [folderId => poId|null]
+     */
+    public static function filesLevels(PDO $conn, int $analystId, array $folders): array
+    {
+        if (!analystCanAccessModule($conn, $analystId, 'purchase-orders')) return [];
+        $poIds = array_values(array_filter($folders));
+        $visible = [];
+        if ($poIds) {
+            [$scope, $args] = self::scopeSql($conn, $analystId);
+            $st = $conn->prepare("SELECT po.id FROM purchase_orders po WHERE po.id IN (" . implode(',', array_fill(0, count($poIds), '?')) . ")" . $scope);
+            $st->execute(array_merge($poIds, $args));
+            $visible = array_flip(array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN)));
+        }
+        $out = [];
+        foreach ($folders as $fid => $poId) {
+            if ($poId === null) $out[$fid] = 1;                     // VIEW: browse the module's tree
+            elseif (isset($visible[$poId])) $out[$fid] = 2;         // DOWNLOAD
+        }
+        return $out;
+    }
+
+    // ---------------------------------------------------------------- spend (AI, reports)
+
+    /**
+     * Totals the POs this person may see, grouped by supplier, cost_centre, contract, month
+     * or status - for the AI tool purchase_order_spend and, later, Report Packs.
+     * Separate totals per currency: amounts in different currencies are never added together.
+     */
+    public static function spend(PDO $conn, ActorContext $ctx, string $by, array $f = []): array
+    {
+        $rows = self::list($conn, $ctx, $f + ['limit' => 500]);
+        $groups = [];
+        foreach ($rows as $r) {
+            switch ($by) {
+                case 'cost_centre': $k = $r['cost_centre'] ?: '(none)'; break;
+                case 'contract':    $k = $r['contract'] ?: '(none)'; break;
+                case 'month':       $k = $r['po_date'] ? substr($r['po_date'], 0, 7) : substr((string)$r['created'], 0, 7); break;
+                case 'status':      $k = $r['status'] ?: '(none)'; break;
+                default:            $k = $r['party'] ?: '(none)';
+            }
+            $key = $k . '|' . $r['currency'];
+            if (!isset($groups[$key])) $groups[$key] = ['group' => $k, 'currency' => $r['currency'], 'count' => 0, 'total' => 0.0];
+            $groups[$key]['count']++;
+            $groups[$key]['total'] += (float)$r['total'];
+        }
+        $out = array_values($groups);
+        usort($out, function ($a, $b) { return $b['total'] <=> $a['total']; });
+        return $out;
+    }
+}

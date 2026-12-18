@@ -39,6 +39,14 @@ filesApiRun(function () use ($conn, $analystId) {
     $action = (string)($in['action'] ?? '');
     $folderId = (int)($in['folder'] ?? 0);
 
+    // TRAP (6.10.0): a module-managed folder (a purchase order's documents) takes its access
+    // from its module, never from shares - so nobody can share it, change its entries or
+    // take ownership of it here. FilesAcl ignores such rows anyway; refusing keeps the
+    // screen honest. See FilesAcl::withManaged().
+    if ($folderId > 0 && FilesAcl::isManaged($conn, $folderId)) {
+        filesApiFail('This folder belongs to a module (its access follows that module), so it cannot be shared or taken over here.');
+    }
+
     if ($action === 'take_ownership') {
         if (!filesHasCap($conn, $analystId, Cap::FILES_FOLDERS)) filesApiFail('You do not have permission to take ownership.');
         if (!isset(FilesAcl::tree($conn)[$folderId])) filesApiFail('Folder not found.');

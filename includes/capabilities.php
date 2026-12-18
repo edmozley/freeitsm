@@ -297,6 +297,17 @@ enum Cap: string
     // them. Sensitive: it decides which internal addresses the server connects to.
     case DOMAINS_INTERNAL = 'domains.internal';
 
+    // ---- Purchase orders (6.10.0, discussion #559) ---------------------------
+    // Seeing POs is module access (System -> Modules). REGISTER creates and edits them;
+    // DELETE removes one for good (records management - sensitive). The settings tabs
+    // are numbering, statuses and general (line items, direction codes).
+    case PURCHASE_ORDERS_MANAGE    = 'purchase_orders.manage';      // umbrella
+    case PURCHASE_ORDERS_GENERAL   = 'purchase_orders.general';
+    case PURCHASE_ORDERS_NUMBERING = 'purchase_orders.numbering';
+    case PURCHASE_ORDERS_STATUSES  = 'purchase_orders.statuses';
+    case PURCHASE_ORDERS_REGISTER  = 'purchase_orders.register';
+    case PURCHASE_ORDERS_DELETE    = 'purchase_orders.delete';
+
     // ---- Files -------------------------------------------------------------
     // ⚠️ None of these lets anybody READ a file. Files is pessimistic: content is
     // reached only through a grant on the folder (files_permissions). FOLDERS is

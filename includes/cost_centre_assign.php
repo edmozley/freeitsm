@@ -167,6 +167,7 @@ function costCentreUsage(PDO $conn, int $id): array
         // so deleting a cost centre a lease used got past this check.
         'lease(s)'       => "SELECT COUNT(*) FROM leases WHERE cost_centre_id = ?",
         'domain(s)'      => "SELECT COUNT(*) FROM domains WHERE cost_centre_id = ?",
+        'purchase order(s)' => "SELECT COUNT(*) FROM purchase_orders WHERE cost_centre_id = ?",   // 6.10.0 - or a cost centre in use could be deleted (GH #188)
     ] as $what => $sql) {
         try {
             $st = $conn->prepare($sql);
