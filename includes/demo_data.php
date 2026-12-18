@@ -27,6 +27,28 @@ const DEMO_MODULES = [
 ];
 
 /**
+ * The bonus packs on System -> Demo Data: they join up other modules' demo data, so they
+ * go in last. software-assets needs Software and Assets; dashboards needs Tickets.
+ * Virtualisation is a bonus too, but not a JSON module - see includes/demo_virtualisation.php.
+ */
+const DEMO_BONUS_MODULES = ['software-assets', 'dashboards'];
+
+/**
+ * Every JSON demo module in an order that imports cleanly: Core first (everything points at
+ * its people and teams), then the modules in DEMO_MODULES order, then the bonus packs.
+ * Used by scripts/demo_data_cli.php --all.
+ *
+ * TRAP: DEMO_MODULES order matters - a module's "_optional" rows only link to another
+ * module's demo data if that module went in first (tasks after changes and contracts).
+ */
+function demoImportOrder(): array {
+    $main = array_values(array_filter(DEMO_MODULES, function ($m) {
+        return $m !== 'core' && !in_array($m, DEMO_BONUS_MODULES, true);
+    }));
+    return array_merge(['core'], $main, DEMO_BONUS_MODULES);
+}
+
+/**
  * After a module's rows are in, inside the import's transaction (3.3.0).
  *
  * tasks: a demo project baseline is a snapshot of the plan (includes/projects/

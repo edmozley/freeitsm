@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3570 | System | Feature | Demo data from the command line: `php scripts/demo_data_cli.php --all --apply` imports every module, both bonus packs and the virtualisation demo for unattended installs (hosted demos, Docker, deploy scripts) - preview by default, safe to re-run, exit codes and --json, command-line only (refused over HTTP); the importer moved into includes/demo_import.php so the Import button and the script share it. |
 | 3569 | Software | Feature | Licence seats from directory groups: a licence can be filled from one or more Entra ID or Active Directory groups - every member gets a seat marked with its group, kept in step after each directory import (leaving the group or the organisation frees it), seats given by hand are never taken back, everyone is filled even past the quantity (shown red); people only, direct members (GH #578). |
 | 3568 | System | Improvement | System -> Contributors credits BWS Consulting Group GmbH for the four security reports fixed in 6.6.1, as they asked. |
 | 3567 | Reporting | Fix | Long card titles - German "Benutzeranmeldungen" on Reporting -> Logs - wrap (hyphenated where the browser can) instead of running past the card's edge, on the Reporting landing and System logs (PR #583 by @Dr4inder). |

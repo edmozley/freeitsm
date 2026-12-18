@@ -76,7 +76,25 @@ require __DIR__ . '/_top.php';
     <div class="help-note ok"><strong>It remembers what you've done.</strong> When you reopen the page it checks what already exists, so imported modules show a green tick and don't have to be re-run.</div>
 </div>
 
-<!-- 4. Removing demo data -->
+<!-- 4. From the command line (6.9.0) -->
+<div class="help-section" id="cli">
+    <div class="help-section-header"><?php echo helpSectionNum('cli'); ?>
+        <div>
+            <h3>From the command line</h3>
+            <p>For a hosted demo, a Docker image or a deploy script with no browser, everything on this page - every module, both extras and the virtualisation demo - can be imported with one command on the server.</p>
+        </div>
+    </div>
+    <pre><code>php scripts/db_verify_cli.php --apply --quiet
+php scripts/demo_data_cli.php --all --apply</code></pre>
+    <ul>
+        <li><strong>Without <code>--apply</code> it only previews</strong> - it lists what it would import and changes nothing.</li>
+        <li><strong>Safe to run again.</strong> <code>--all</code> skips anything already imported. To refresh one module, use <code>--module=tickets --apply</code>.</li>
+        <li><strong>Exit codes:</strong> 0 success, 1 an import failed, 2 a mistake in the command, 3 the database needs verifying first. Add <code>--json</code> for a summary a script can read.</li>
+    </ul>
+    <div class="help-note ok"><strong>It cannot be run from a browser.</strong> The script refuses to run unless it was started on the server's command line, and the web server will not serve the <code>scripts</code> folder at all - so nobody on the internet can trigger it. See the <a href="https://github.com/edmozley/freeitsm/wiki/Unattended-Install" target="_blank" rel="noopener">Unattended install</a> wiki page.</div>
+</div>
+
+<!-- 5. Removing demo data -->
 <div class="help-section" id="remove">
     <div class="help-section-header"><?php echo helpSectionNum('remove'); ?>
         <div>

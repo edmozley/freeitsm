@@ -345,10 +345,11 @@ function getHelpTopics() {
                 ['id' => 'overview', 'label' => 'Overview'],
                 ['id' => 'whats',    'label' => "What's included"],
                 ['id' => 'how',      'label' => 'How to import'],
+                ['id' => 'cli',      'label' => 'From the command line'],
                 ['id' => 'remove',   'label' => 'Removing demo data'],
                 ['id' => 'tips',     'label' => 'Tips & gotchas'],
             ],
-            'terms' => 'sample test evaluation trial seed fake example populate',
+            'terms' => 'sample test evaluation trial seed fake example populate command line cli script unattended deploy hosting docker',
         ],
         'debug-tools' => [
             'hero' => 'Debug tools',
