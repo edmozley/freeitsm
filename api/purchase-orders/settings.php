@@ -7,7 +7,7 @@
  * shared NumberingEngine - the manifest declares no setting_keys, so this is the only way in.
  *
  * GET  view=general | numbering | statuses
- * POST action=save_general | save_numbering | add_list | add_value | delete_list | delete_value
+ * POST action=save_general | save_numbering | list_save | list_delete | value_save | value_delete
  *      | save_status | delete_status
  *
  * @wiki Purchase-Orders-Developer-Guide
@@ -28,8 +28,17 @@ $pf = PurchaseOrdersService::numberingProfile();
 $ok = function (array $data = []) { echo json_encode(['success' => true] + $data); exit; };
 $numberingView = function () use ($conn, $pf) {
     $cfg = NumberingEngine::config($conn, $pf, true);
+    $issued = 0;
+    try { $issued = (int)$conn->query("SELECT COUNT(*) FROM purchase_orders WHERE number IS NOT NULL")->fetchColumn(); } catch (Throwable $e) { /* before verification */ }
     return ['config' => $cfg, 'example' => NumberingEngine::example($conn, $pf, $cfg), 'lists' => NumberingEngine::lists($conn, $pf),
-            'separators' => array_keys(NumberingEngine::SEPARATORS), 'settings' => PurchaseOrdersService::settings($conn)];
+            'separators' => array_keys(NumberingEngine::SEPARATORS), 'settings' => PurchaseOrdersService::settings($conn),
+            'issued' => $issued];
+};
+/** A list or value id that exists, or a validation error. */
+$mustExist = function (string $table, int $id, string $what) use ($conn) {
+    $st = $conn->prepare("SELECT 1 FROM {$table} WHERE id = ?");
+    $st->execute([$id]);
+    if (!$st->fetchColumn()) throw new ServiceError('validation', 'invalid_field', "That {$what} no longer exists.");
 };
 
 try {
@@ -68,51 +77,91 @@ try {
             }
             $sep = (string)($in['separator'] ?? '-');
             if (!array_key_exists($sep, NumberingEngine::SEPARATORS)) throw new ServiceError('validation', 'invalid_field', 'Choose a separator from the list.');
+            // The counter's scope: the ticked lists, kept to those in the format; every one = 'all'
+            // (the same rule as Projects -> Settings -> Numbering, api/projects/numbering.php).
+            $inFormat = NumberingEngine::formatLists($clean);
+            $scopeIn = is_array($in['scope'] ?? null) ? array_values(array_unique(array_map('intval', $in['scope']))) : null;
+            $scope = $scopeIn === null ? 'all' : array_values(array_filter($inFormat, function ($id) use ($scopeIn) { return in_array($id, $scopeIn, true); }));
+            $scopeStored = ($scope === 'all' || count($scope) === count($inFormat)) ? 'all' : json_encode($scope);
             PurchaseOrdersService::writeSettings($conn, [
                 'po_number_enabled'   => '1',
                 'po_number_format'    => json_encode($clean),
                 'po_number_separator' => $sep,
+                'po_number_scope'     => $scopeStored,
                 'po_number_reset'     => $reset,
                 'po_number_year'      => ($in['year'] ?? 'issued') === 'start' ? 'start' : 'issued',
             ]);
             $ok($numberingView());
 
-        case 'add_list':
+        // Lists and their values: the same actions, checks and words as Projects' numbering.
+        case 'list_save':
             requireCapabilityJson(Cap::PURCHASE_ORDERS_NUMBERING, $conn);
             $name = trim((string)($in['name'] ?? ''));
-            if ($name === '' || mb_strlen($name) > 60) throw new ServiceError('validation', 'invalid_field', 'A list needs a name of up to 60 characters.');
-            $conn->prepare("INSERT INTO purchase_order_number_lists (name, display_order) VALUES (?, (SELECT o FROM (SELECT COALESCE(MAX(display_order), 0) + 10 AS o FROM purchase_order_number_lists) x))")->execute([$name]);
-            $ok($numberingView());
-        case 'add_value':
-            requireCapabilityJson(Cap::PURCHASE_ORDERS_NUMBERING, $conn);
-            $code = strtoupper(trim((string)($in['code'] ?? '')));
-            if (!preg_match('/^[A-Z0-9_.\-]{1,20}$/', $code)) throw new ServiceError('validation', 'invalid_field', 'A code is 1 to 20 letters, numbers, dots, hyphens or underscores.');
-            $listId = (int)($in['list_id'] ?? 0);
-            $chk = $conn->prepare("SELECT 1 FROM purchase_order_number_lists WHERE id = ?");
-            $chk->execute([$listId]);
-            if (!$chk->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'That list no longer exists.');
-            $conn->prepare("INSERT INTO purchase_order_number_list_values (list_id, code, label) VALUES (?, ?, ?)")
-                 ->execute([$listId, $code, mb_substr(trim((string)($in['label'] ?? '')), 0, 100) ?: null]);
-            $ok($numberingView());
-        case 'delete_list':
-            requireCapabilityJson(Cap::PURCHASE_ORDERS_NUMBERING, $conn);
-            $listId = (int)($in['list_id'] ?? 0);
-            if (in_array($listId, NumberingEngine::formatLists(NumberingEngine::config($conn, $pf, true)['parts']), true)) {
-                throw new ServiceError('conflict', 'in_use', 'Take the list out of the number format first.');
+            if ($name === '' || mb_strlen($name) > 60) throw new ServiceError('validation', 'invalid_field', 'Give the list a name of up to 60 characters.');
+            $id = (int)($in['id'] ?? 0);
+            $dup = $conn->prepare("SELECT id FROM purchase_order_number_lists WHERE name = ? AND id <> ?");
+            $dup->execute([$name, $id]);
+            if ($dup->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'There is already a list with that name.');
+            if ($id > 0) {
+                $mustExist('purchase_order_number_lists', $id, 'list');
+                $conn->prepare("UPDATE purchase_order_number_lists SET name = ? WHERE id = ?")->execute([$name, $id]);
+            } else {
+                $pos = (int)$conn->query("SELECT COALESCE(MAX(display_order), 0) + 10 FROM purchase_order_number_lists")->fetchColumn();
+                $conn->prepare("INSERT INTO purchase_order_number_lists (name, display_order) VALUES (?, ?)")->execute([$name, $pos]);
             }
+            $ok($numberingView());
+        case 'list_delete':
+            requireCapabilityJson(Cap::PURCHASE_ORDERS_NUMBERING, $conn);
+            $listId = (int)($in['id'] ?? 0);
+            if (in_array($listId, NumberingEngine::formatLists(NumberingEngine::config($conn, $pf, true)['parts']), true)) {
+                throw new ServiceError('conflict', 'in_use', 'This list is part of the number. Take it out of the format first.');
+            }
+            $used = $conn->prepare("SELECT COUNT(*) FROM purchase_order_number_values WHERE list_id = ?");
+            $used->execute([$listId]);
+            if ((int)$used->fetchColumn() > 0) throw new ServiceError('conflict', 'in_use', 'Purchase orders use values from this list, so it cannot be deleted.');
             $conn->prepare("DELETE FROM purchase_order_number_lists WHERE id = ?")->execute([$listId]);
             $ok($numberingView());
-        case 'delete_value':
+        case 'value_save':
             requireCapabilityJson(Cap::PURCHASE_ORDERS_NUMBERING, $conn);
-            $valueId = (int)($in['value_id'] ?? 0);
-            $chk = $conn->prepare("SELECT COUNT(*) FROM purchase_order_number_values WHERE value_id = ?");
-            $chk->execute([$valueId]);
-            if ((int)$chk->fetchColumn() > 0) {
-                // In use on a numbered PO: switched off, never deleted - the numbers quote it.
-                $conn->prepare("UPDATE purchase_order_number_list_values SET is_active = 0 WHERE id = ?")->execute([$valueId]);
-            } else {
-                $conn->prepare("DELETE FROM purchase_order_number_list_values WHERE id = ?")->execute([$valueId]);
+            $listId = (int)($in['list_id'] ?? 0);
+            $mustExist('purchase_order_number_lists', $listId, 'list');
+            $code = trim((string)($in['code'] ?? ''));
+            // The code goes into the number: letters and digits, with dots, hyphens and underscores.
+            if ($code === '' || mb_strlen($code) > 20 || !preg_match('/^[\p{L}\p{N}._-]+$/u', $code)) {
+                throw new ServiceError('validation', 'invalid_field', 'A code is 1 to 20 letters or numbers (dots, hyphens and underscores allowed) - it goes into the number.');
             }
+            $label = mb_substr(trim((string)($in['label'] ?? '')), 0, 100) ?: null;
+            $active = !array_key_exists('is_active', $in) || !empty($in['is_active']) ? 1 : 0;
+            $id = (int)($in['id'] ?? 0);
+            $dup = $conn->prepare("SELECT id FROM purchase_order_number_list_values WHERE list_id = ? AND code = ? AND id <> ?");
+            $dup->execute([$listId, $code, $id]);
+            if ($dup->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'This list already has that code.');
+            if ($id > 0) {
+                // A code in use stays as it is: the numbers already issued quote it.
+                $cur = $conn->prepare("SELECT v.code, (SELECT COUNT(*) FROM purchase_order_number_values pv WHERE pv.value_id = v.id) AS used
+                                         FROM purchase_order_number_list_values v WHERE v.id = ? AND v.list_id = ?");
+                $cur->execute([$id, $listId]);
+                $row = $cur->fetch(PDO::FETCH_ASSOC);
+                if (!$row) throw new ServiceError('validation', 'invalid_field', 'That value no longer exists.');
+                if ((int)$row['used'] > 0 && $row['code'] !== $code) {
+                    throw new ServiceError('conflict', 'in_use', 'Purchase orders use this value, so its code cannot change. Switch it off and add a new one.');
+                }
+                $conn->prepare("UPDATE purchase_order_number_list_values SET code = ?, label = ?, is_active = ? WHERE id = ?")->execute([$code, $label, $active, $id]);
+            } else {
+                $pos = $conn->prepare("SELECT COALESCE(MAX(display_order), 0) + 10 FROM purchase_order_number_list_values WHERE list_id = ?");
+                $pos->execute([$listId]);
+                $conn->prepare("INSERT INTO purchase_order_number_list_values (list_id, code, label, display_order, is_active) VALUES (?, ?, ?, ?, ?)")
+                     ->execute([$listId, $code, $label, (int)$pos->fetchColumn(), $active]);
+            }
+            $ok($numberingView());
+        case 'value_delete':
+            requireCapabilityJson(Cap::PURCHASE_ORDERS_NUMBERING, $conn);
+            $valueId = (int)($in['id'] ?? 0);
+            $used = $conn->prepare("SELECT COUNT(*) FROM purchase_order_number_values WHERE value_id = ?");
+            $used->execute([$valueId]);
+            // In use on a PO: never deleted - the numbers quote it. Switch it off instead.
+            if ((int)$used->fetchColumn() > 0) throw new ServiceError('conflict', 'in_use', 'Purchase orders use this value, so it cannot be deleted. Switch it off instead.');
+            $conn->prepare("DELETE FROM purchase_order_number_list_values WHERE id = ?")->execute([$valueId]);
             $ok($numberingView());
 
         case 'save_status':

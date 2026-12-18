@@ -98,19 +98,73 @@
 .po-lines td.num input { text-align: right; }
 .po-form-actions { display: flex; gap: var(--space-2, 8px); margin-top: var(--space-5, 20px); }
 
-/* Settings */
-.po-tabs { display: flex; gap: var(--space-1, 4px); background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg, 8px); padding: var(--space-1, 4px); width: max-content; margin-bottom: var(--space-4, 16px); }
-.po-tabs button { border: 0; background: transparent; padding: var(--space-2, 8px) var(--space-4, 16px); border-radius: var(--radius-md, 6px); cursor: pointer; font-size: var(--font-size-lg, 14px); color: var(--text-muted); }
-.po-tabs button.active { background: var(--accent); color: var(--on-accent); }
-.po-parts { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); margin: var(--space-2, 8px) 0; }
-.po-part { display: inline-flex; align-items: center; gap: var(--space-1, 4px); border: 1px solid var(--border); border-radius: var(--radius-md, 6px); padding: var(--space-1, 4px) var(--space-2, 8px); background: var(--surface-hover); font-size: var(--font-size-md, 13px); }
-.po-part input { width: 90px; }
-.po-part button { border: 0; background: none; cursor: pointer; color: var(--text-muted); font-size: var(--font-size-lg, 14px); padding: 0 var(--space-1, 4px); }
-.po-example { font-family: var(--font-mono, monospace); font-size: var(--font-size-xl, 16px); color: var(--text); margin: var(--space-2, 8px) 0; }
-.po-setting { padding: var(--space-3, 12px) 0; border-bottom: 1px solid var(--border-soft); }
-.po-setting:last-child { border-bottom: 0; }
-.po-setting h3 { margin: 0 0 var(--space-1, 4px); font-size: var(--font-size-lg, 14px); color: var(--text); }
-.po-setting p { margin: 0 0 var(--space-2, 8px); font-size: var(--font-size-md, 13px); color: var(--text-muted); line-height: 1.45; max-width: 720px; }
+/* Settings - the house settings page (UI-Style-Guide "Type on a settings page"; the same
+   rows as Projects and Domains): the shared .tabs / .tab-content / .section-header from
+   inbox.css, a row per setting (name + description left, control + default right). */
+.po-settings.container { max-width: none; width: 100%; margin: 0; padding: var(--space-4, 16px) var(--space-8, 32px) var(--space-8, 32px); box-sizing: border-box; background: var(--app-bg); }
+.po-settings .tab-content { font-size: var(--font-size-lg, 14px); color: var(--text); }
+.po-settings .section-header { align-items: flex-start; gap: var(--space-4, 16px); margin-bottom: var(--space-2, 8px); }
+.po-settings .section-header h2 { margin: 0; }
+.po-settings .section-header h3 { margin: 0; font-size: var(--font-size-2xl, 18px); font-weight: 600; color: var(--text); }
+.po-set-intro { margin: var(--space-1, 4px) 0 0; font-size: var(--font-size-md, 13px); color: var(--text-dim); line-height: 1.5; }
+.po-set-sub { margin-top: var(--space-8, 32px); padding-top: var(--space-5, 20px); border-top: 1px solid var(--border-soft); }
+.po-settings .set-row { display: grid; grid-template-columns: 320px 1fr; gap: var(--space-5, 20px); padding: var(--space-4, 16px) 0; border-bottom: 1px solid var(--border-soft); }
+.po-settings .set-row .lbl { display: block; font-weight: 600; font-size: var(--font-size-lg, 14px); color: var(--text); }
+.po-settings .set-row .desc { font-size: var(--font-size-md, 13px); color: var(--text-dim); margin-top: var(--space-1, 4px); line-height: 1.5; }
+.po-settings .set-row select, .po-settings .set-row input[type=text], .po-settings .set-row input[type=number] {
+    padding: var(--space-2, 8px) var(--space-3, 12px); border: 1px solid var(--border); border-radius: var(--radius-md, 6px); font-size: var(--font-size-lg, 14px);
+    width: 100%; max-width: 460px; background: var(--surface); color: var(--text); box-sizing: border-box; font-family: inherit;
+}
+.po-settings .set-row input[type=number] { max-width: 120px; }
+.po-settings .set-row .dflt { font-size: var(--font-size-sm, 12px); color: var(--text-dim); margin-top: var(--space-1, 4px); }
+.po-settings .set-actions { display: flex; gap: var(--space-2, 8px); margin-top: var(--space-5, 20px); }
+.po-set-pair { display: flex; align-items: center; gap: var(--space-4, 16px); flex-wrap: wrap; }
+.po-set-pair label { display: inline-flex; align-items: center; gap: var(--space-2, 8px); color: var(--text-muted); }
+.po-settings .set-row .po-set-pair input[type=text] { width: 110px; }
+.po-set-hint { margin: var(--space-1, 4px) 0 0; font-size: var(--font-size-md, 13px); color: var(--text-dim); line-height: 1.5; }
+.po-set-check { display: flex; align-items: center; gap: var(--space-2, 8px); margin: var(--space-2, 8px) 0 0; font-size: var(--font-size-lg, 14px); color: var(--text); cursor: pointer; }
+.po-set-check input { margin: 0; }
+.po-set-nowrap { white-space: nowrap; }
+.po-set-left { margin-right: auto; }
+.po-set-modal { max-width: 460px; }
+.po-set-colour { width: 64px; height: 36px; padding: var(--space-1, 4px); border: 1px solid var(--border); border-radius: var(--radius-md, 6px); background: var(--surface); }
+/* Statuses: the house list - Add top right, a pencil and a bin per row. */
+.po-set-table { width: 100%; border-collapse: collapse; margin-top: var(--space-4, 16px); }
+.po-set-table th { text-align: left; font-size: var(--font-size-md, 13px); font-weight: 600; color: var(--text-muted); background: var(--surface-2); padding: var(--space-3, 12px); border-bottom: 1px solid var(--border); }
+.po-set-table td { padding: var(--space-3, 12px); border-bottom: 1px solid var(--border-soft); vertical-align: middle; }
+.po-set-table tr:last-child td { border-bottom: 0; }
+.po-set-table .table-action-btn + .table-action-btn { margin-left: var(--space-1, 4px); }
+.po-set-table .table-action-btn:disabled { opacity: .35; cursor: default; }
+.po-set-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: var(--space-2, 8px); vertical-align: 0; }
+.po-set-state { display: inline-block; font-size: var(--font-size-sm, 12px); font-weight: 600; padding: var(--space-1, 4px) var(--space-2, 8px); border-radius: var(--radius-pill, 999px); background: var(--surface-hover); color: var(--text-muted); }
+.po-set-state.on { background: var(--success-bg); color: var(--success-text); }
+/* Numbering - the same chips and lists as Projects -> Settings -> Numbering. */
+.po-pn-parts { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); min-height: 36px; align-items: center; }
+.po-pn-part { flex: none; display: inline-flex; align-items: center; gap: var(--space-1, 4px); padding: var(--space-1, 4px) var(--space-2, 8px); border: 1px solid var(--border); border-radius: var(--radius-lg, 8px); background: var(--surface-hover); }
+.po-pn-part.po-pn-kind-list, .po-pn-part.po-pn-kind-dir { border-color: var(--accent); }
+.po-pn-name { font-weight: 600; font-size: var(--font-size-md, 13px); color: var(--text); }
+.po-settings .set-row .po-pn-part input.po-pn-text { width: 96px; padding: var(--space-1, 4px) var(--space-2, 8px); }
+.po-settings .set-row .po-pn-part input.po-pn-digits { width: 56px; padding: var(--space-1, 4px); }
+.po-pn-move, .po-pn-x { border: 0; background: none; cursor: pointer; color: var(--text-dim); font-size: var(--font-size-lg, 14px); line-height: 1; padding: var(--space-1, 4px); border-radius: var(--radius-sm, 4px); }
+.po-pn-move:hover:not(:disabled), .po-pn-x:hover { background: var(--surface); color: var(--text); }
+.po-pn-move:disabled { opacity: .3; cursor: default; }
+.po-pn-add { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); margin-top: var(--space-3, 12px); align-items: center; }
+.po-settings .set-row .po-pn-add select { width: auto; }
+.po-pn-add .btn:disabled { opacity: .45; cursor: default; }
+.po-pn-scope { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px) var(--space-4, 16px); }
+.po-pn-scope .po-set-check { margin: 0; }
+.po-pn-example { display: inline-block; font-size: var(--font-size-lg, 14px); padding: var(--space-2, 8px) var(--space-3, 12px); border-radius: var(--radius-md, 6px); background: var(--surface-hover); color: var(--text); }
+.po-pn-muted { font-size: var(--font-size-md, 13px); color: var(--text-dim); }
+.po-pn-listbox { border: 1px solid var(--border-soft); border-radius: var(--radius-lg, 8px); padding: var(--space-3, 12px) var(--space-4, 16px); margin-top: var(--space-3, 12px); }
+.po-pn-listhead { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3, 12px); }
+.po-pn-listhead h4 { margin: 0; font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text); }
+.po-pn-listbtns { display: flex; align-items: center; gap: var(--space-2, 8px); }
+.po-pn-values { list-style: none; margin: var(--space-2, 8px) 0 0; padding: 0; }
+.po-pn-values li { display: flex; align-items: center; gap: var(--space-3, 12px); padding: var(--space-2, 8px) 0; border-top: 1px solid var(--border-soft); }
+.po-pn-values li.off { opacity: .6; }
+.po-pn-values li .table-action-btn { margin-left: auto; }
+.po-pn-pill { display: inline-block; font-size: var(--font-size-sm, 12px); padding: var(--space-1, 4px) var(--space-2, 8px); border-radius: var(--radius-pill, 999px); background: var(--surface-hover); color: var(--text-muted); }
+@media (max-width: 900px) { .po-settings .set-row { grid-template-columns: 1fr; gap: var(--space-2, 8px); } .po-settings.container { padding: var(--space-3, 12px); } }
 
 @media (max-width: 900px) {
     .po-cols { grid-template-columns: minmax(0, 1fr); }
@@ -118,9 +172,8 @@
     .po-top input[type=search] { min-width: 0; width: 100%; }
 }
 
-/* Inputs inside tables, number parts and settings rows look like the rest of the form. */
-.po-table input:not([type=checkbox]):not([type=radio]):not([type=color]), .po-table select,
-.po-part input, .po-part select, #poTab > .po-setting select, #poTab select, #poTab input[type=number] {
+/* Inputs inside tables look like the rest of the form. */
+.po-table input:not([type=checkbox]):not([type=radio]):not([type=color]), .po-table select {
     padding: var(--space-1, 4px) var(--space-2, 8px); border: 1px solid var(--border); border-radius: var(--radius-md, 6px);
     font-size: var(--font-size-md, 13px); background: var(--surface); color: var(--text); font-family: inherit; box-sizing: border-box;
 }

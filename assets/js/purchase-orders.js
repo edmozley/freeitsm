@@ -29,6 +29,8 @@
         return r.json();
     }
     const toast = (m, type) => window.showToast ? window.showToast(m, type || 'success') : null;
+    /** Currency codes from Money::favourites() - a plain list (older replies were keyed by code). */
+    const curList = (c) => Array.isArray(c) ? c : Object.keys(c || {});
 
     function statusPill(po) {
         if (!po.status) return '';
@@ -216,7 +218,7 @@
             + '<label class="po-field po-full">' + esc(T('field.title')) + '<input name="title" maxlength="255" required value="' + esc(po.title) + '"></label>'
             + '<label class="po-field">' + esc(T('field.their_reference')) + '<input name="their_reference" maxlength="100" value="' + esc(po.their_reference) + '"></label>'
             + '<label class="po-field">' + esc(T('field.po_date')) + '<input type="date" name="po_date" value="' + esc(po.po_date) + '"></label>'
-            + '<label class="po-field">' + esc(T('field.currency')) + '<select name="currency">' + Object.keys(look.currencies || {}).concat(po.currency && !(po.currency in (look.currencies || {})) ? [po.currency] : []).map(c => '<option' + (c === po.currency ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select></label>'
+            + '<label class="po-field">' + esc(T('field.currency')) + '<select name="currency">' + curList(look.currencies).concat(po.currency && !curList(look.currencies).includes(po.currency) ? [po.currency] : []).map(c => '<option' + (c === po.currency ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select></label>'
             + '<label class="po-field">' + esc(T('field.total')) + '<input type="number" step="0.01" min="0" name="total" value="' + esc(po.total) + '"' + (lines ? ' readonly title="' + esc(T('field.total_from_lines')) + '"' : '') + '></label>'
             + '<label class="po-field">' + esc(T('field.status')) + '<select name="status_id">' + look.statuses.map(s => '<option value="' + s.id + '"' + (s.id === po.status_id || (!po.status_id && s.is_default) ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('') + '</select></label>'
             + '<label class="po-field">' + esc(T('field.cost_centre')) + '<select name="cost_centre_id"><option value="">' + esc(T('field.none')) + '</option></select></label>'

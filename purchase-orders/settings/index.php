@@ -1,8 +1,19 @@
 <?php
 /**
- * Purchase orders -> Settings (6.10.0, discussion #559): General, Numbering, Statuses.
- * Each tab shows only to someone holding its permission (purchase-orders/settings/manifest.php),
- * and api/purchase-orders/settings.php checks it again.
+ * Purchase orders -> Settings (7.0.0, discussion #559): General, Numbering, Statuses.
+ *
+ * Built the way every module's settings page is (UI-Style-Guide, Settings-One-Page):
+ *  - the tab bar comes from the manifest (renderSettingsTabBar), so the Tabs / One page
+ *    switch, the index and the search work here as everywhere else;
+ *  - each tab is a .tab-content panel, emitted only for someone holding its permission
+ *    (purchase-orders/settings/manifest.php) - api/purchase-orders/settings.php checks it again;
+ *  - a setting is a row: its name and what it does on the left, the control and its
+ *    default on the right; on/off is a switch; Save sits under the rows;
+ *  - a list of records (statuses, numbering lists) is a table or list with Add at the top
+ *    right, a pencil and a bin per row, and a dialog to edit.
+ * Numbering mirrors Projects -> Settings -> Numbering, which shares the NumberingEngine.
+ *
+ * Drawn and saved by assets/js/purchase-orders-settings.js.
  */
 session_start();
 require_once '../../config.php';
@@ -11,21 +22,31 @@ require_once '../../includes/i18n.php';
 require_once '../../includes/timezone.php';
 require_once '../../includes/theme.php';
 require_once '../../includes/rbac.php';
+require_once '../../includes/settings_manifest.php';
 I18n::initFromSession();
 Tz::init();
 
 requireModuleAccess('purchase-orders');
 $conn = connectToDatabase();
-$me = (int)$_SESSION['analyst_id'];
-$tabs = [];
-if (analystHasCapability($conn, $me, Cap::PURCHASE_ORDERS_GENERAL))   $tabs[] = 'general';
-if (analystHasCapability($conn, $me, Cap::PURCHASE_ORDERS_NUMBERING)) $tabs[] = 'numbering';
-if (analystHasCapability($conn, $me, Cap::PURCHASE_ORDERS_STATUSES))  $tabs[] = 'statuses';
-if (!$tabs) { header('Location: ../'); exit; }
+$settingsManifest = settingsManifestFor('purchase-orders');
+$visibleTabs = settingsVisibleTabs($conn, (int)$_SESSION['analyst_id'], $settingsManifest);
+if (!$visibleTabs) { header('Location: ../'); exit; }
+$activeTabId = settingsFirstTabId($visibleTabs);
+if (!empty($_GET['tab']) && settingsTabVisible($visibleTabs, (string)$_GET['tab'])) $activeTabId = (string)$_GET['tab'];
 
 $current_page = 'settings';
 $path_prefix = '../../';
 $translationNamespaces = ['common', 'purchase-orders'];
+$S = function (string $k, array $p = []) { return htmlspecialchars(t('purchase-orders.settings.' . $k, $p)); };
+$C = function (string $k) { return htmlspecialchars(t('common.' . $k)); };
+/** One setting: name and description on the left, the control on the right. */
+$row = function (string $label, string $desc, string $control, string $for = '') {
+    $lbl = $for !== '' ? '<label class="lbl" for="' . $for . '">' . $label . '</label>' : '<div class="lbl">' . $label . '</div>';
+    echo '<div class="set-row"><div>' . $lbl . '<div class="desc">' . $desc . '</div></div><div>' . $control . '</div></div>';
+};
+$panel = function (string $id) use ($activeTabId) {
+    return 'class="tab-content' . ($activeTabId === $id ? ' active' : '') . '" id="' . $id . '-tab"';
+};
 ?>
 <!DOCTYPE html>
 <html lang="<?php echo htmlspecialchars(I18n::getLocale()); ?>" data-theme="<?php echo htmlspecialchars(Theme::active()); ?>" data-theme-mode="<?php echo htmlspecialchars(Theme::mode()); ?>">
@@ -36,22 +57,141 @@ $translationNamespaces = ['common', 'purchase-orders'];
     <title><?php echo htmlspecialchars(pageTitle('purchase-orders', t('purchase-orders.nav.settings'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=31">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../../assets/css/purchase-orders.css?v=2">
+    <link rel="stylesheet" href="../../assets/css/purchase-orders.css?v=3">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
     <script src="../../assets/js/tz.js?v=5"></script>
     <script src="../../assets/js/i18n.js?v=4"></script>
-    <script>window.PO_SETTINGS_API = '../../api/purchase-orders/settings.php'; window.PO_TABS = <?php echo json_encode($tabs); ?>;</script>
+    <script>window.PO_SETTINGS_API = '../../api/purchase-orders/settings.php';</script>
 </head>
-<body class="page-shell">
+<body class="page-shell" data-mobile-page="settings">
     <?php include '../includes/header.php'; ?>
-    <div class="po-wrap page-shell-main">
-        <div class="po-tabs" id="poTabs"></div>
-        <div class="po-card"><div class="po-card-body" id="poTab">...</div></div>
+    <div class="page-shell-main container po-settings">
+        <?php renderSettingsTabBar($visibleTabs, $activeTabId); ?>
+
+        <?php if (settingsTabVisible($visibleTabs, 'general')): ?>
+        <div <?php echo $panel('general'); ?> data-capability="<?php echo capKey(Cap::PURCHASE_ORDERS_GENERAL); ?>">
+            <div class="section-header"><div><h2><?php echo $S('tab_general'); ?></h2><p class="po-set-intro"><?php echo $S('general_intro'); ?></p></div></div>
+            <?php
+            $row($S('lines_enabled'), $S('lines_hint'),
+                '<label class="toggle-label"><span class="toggle-switch"><input type="checkbox" id="gLines" aria-label="' . $S('lines_enabled') . '"><span class="toggle-slider"></span></span></label>'
+                . '<div class="dflt">' . $S('default_is', ['v' => t('purchase-orders.settings.off')]) . '</div>');
+            $row($S('default_currency'), $S('default_currency_hint'),
+                '<select id="gCur"><option value="">' . $S('install_currency') . '</option></select>'
+                . '<div class="dflt">' . $S('default_is', ['v' => t('purchase-orders.settings.install_currency')]) . '</div>', 'gCur');
+            $row($S('dir_codes'), $S('dir_codes_hint'),
+                '<div class="po-set-pair"><label>' . htmlspecialchars(t('purchase-orders.direction.received')) . ' <input type="text" id="gRcv" maxlength="8"></label>'
+                . '<label>' . htmlspecialchars(t('purchase-orders.direction.issued')) . ' <input type="text" id="gIss" maxlength="8"></label></div>'
+                . '<div class="dflt">' . $S('default_is', ['v' => t('purchase-orders.settings.dir_codes_default')]) . '</div>');
+            $row($S('overdue_days'), $S('overdue_hint'),
+                '<div class="po-set-pair"><input type="number" id="gDays" min="1" max="90"> <span>' . $S('working_days') . '</span></div>'
+                . '<div class="dflt">' . $S('default_is', ['v' => '5']) . '</div>', 'gDays');
+            ?>
+            <div class="set-actions"><button type="button" class="btn btn-primary" id="gSave"><?php echo $C('save'); ?></button></div>
+        </div>
+        <?php endif; ?>
+
+        <?php if (settingsTabVisible($visibleTabs, 'numbering')): ?>
+        <div <?php echo $panel('numbering'); ?> data-capability="<?php echo capKey(Cap::PURCHASE_ORDERS_NUMBERING); ?>">
+            <div class="section-header"><div><h2><?php echo $S('tab_numbering'); ?></h2><p class="po-set-intro"><?php echo $S('numbering_intro'); ?></p></div></div>
+            <?php
+            $row($S('format'), $S('format_desc'),
+                '<div class="po-pn-parts" id="pnParts"></div>'
+                . '<div class="po-pn-add"><button type="button" class="btn btn-secondary" data-pn-add="text">' . $S('part_text') . '</button>'
+                . '<button type="button" class="btn btn-secondary" data-pn-add="dir">' . $S('part_dir') . '</button>'
+                . '<select id="pnAddList" aria-label="' . $S('add_list') . '"></select>'
+                . '<button type="button" class="btn btn-secondary" data-pn-add="year">' . $S('part_year') . '</button>'
+                . '<button type="button" class="btn btn-secondary" data-pn-add="seq">' . $S('part_seq') . '</button></div>');
+            $row($S('separator'), $S('separator_desc'), '<select id="pnSeparator"></select>', 'pnSeparator');
+            $row($S('scope'), $S('scope_desc'), '<div id="pnScope" class="po-pn-scope"></div>');
+            $row($S('reset'), $S('reset_desc'), '<select id="pnReset"><option value="yearly">' . $S('reset_yearly') . '</option><option value="never">' . $S('reset_never') . '</option></select>', 'pnReset');
+            $row($S('year'), $S('year_desc'), '<select id="pnYear"><option value="issued">' . $S('year_issued') . '</option><option value="start">' . $S('year_start') . '</option></select>', 'pnYear');
+            $row($S('example'), '<span id="pnIssued"></span>', '<code class="po-pn-example" id="pnExample"></code>');
+            ?>
+            <div class="set-actions"><button type="button" class="btn btn-primary" id="pnSave"><?php echo $C('save'); ?></button></div>
+
+            <div class="section-header po-set-sub">
+                <div><h3><?php echo $S('lists'); ?></h3><p class="po-set-intro"><?php echo $S('lists_desc'); ?></p></div>
+                <button type="button" class="btn btn-primary" id="pnListAdd"><?php echo $C('add'); ?></button>
+            </div>
+            <div id="pnLists"></div>
+        </div>
+        <?php endif; ?>
+
+        <?php if (settingsTabVisible($visibleTabs, 'statuses')): ?>
+        <div <?php echo $panel('statuses'); ?> data-capability="<?php echo capKey(Cap::PURCHASE_ORDERS_STATUSES); ?>">
+            <div class="section-header">
+                <div><h2><?php echo $S('tab_statuses'); ?></h2><p class="po-set-intro"><?php echo $S('statuses_intro'); ?></p></div>
+                <button type="button" class="btn btn-primary" id="stAdd"><?php echo $C('add'); ?></button>
+            </div>
+            <table class="po-set-table">
+                <thead><tr>
+                    <th><?php echo $S('status_name'); ?></th><th><?php echo $S('status_stage'); ?></th><th><?php echo $S('status_order'); ?></th>
+                    <th><?php echo $S('status_pos'); ?></th><th><?php echo $S('status_state'); ?></th><th><?php echo $S('col_actions'); ?></th>
+                </tr></thead>
+                <tbody id="stBody"></tbody>
+            </table>
+        </div>
+        <?php endif; ?>
     </div>
-    <script src="../../assets/js/purchase-orders-settings.js?v=2"></script>
+
+    <!-- A status -->
+    <div class="modal" id="poStatusModal" aria-hidden="true">
+        <div class="modal-content po-set-modal">
+            <div class="modal-header" id="smTitle"></div>
+            <div class="modal-body">
+                <input type="hidden" id="smId">
+                <div class="form-group"><label for="smName"><?php echo $S('status_name'); ?></label><input type="text" id="smName" maxlength="60"></div>
+                <div class="form-group"><label for="smStage"><?php echo $S('status_stage'); ?></label><select id="smStage"></select><p class="po-set-hint"><?php echo $S('status_stage_hint'); ?></p></div>
+                <div class="form-group"><label for="smColour"><?php echo $S('status_colour'); ?></label><input type="color" id="smColour" class="po-set-colour"></div>
+                <label class="po-set-check"><input type="checkbox" id="smDefault"> <?php echo $S('status_default'); ?></label>
+                <label class="po-set-check"><input type="checkbox" id="smActive"> <?php echo $S('status_active'); ?></label>
+                <p class="po-set-hint"><?php echo $S('status_active_hint'); ?></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-po-close="poStatusModal"><?php echo $C('cancel'); ?></button>
+                <button type="button" class="btn btn-primary" id="smSave"><?php echo $C('save'); ?></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Numbering: a list -->
+    <div class="modal" id="poListModal" aria-hidden="true">
+        <div class="modal-content po-set-modal">
+            <div class="modal-header" id="lmTitle"></div>
+            <div class="modal-body">
+                <input type="hidden" id="lmId">
+                <div class="form-group"><label for="lmName"><?php echo $S('list_name'); ?></label><input type="text" id="lmName" maxlength="60" placeholder="<?php echo $S('list_name_ph'); ?>"></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary po-set-left" id="lmDelete" hidden><?php echo $C('delete'); ?></button>
+                <button type="button" class="btn btn-secondary" data-po-close="poListModal"><?php echo $C('cancel'); ?></button>
+                <button type="button" class="btn btn-primary" id="lmSave"><?php echo $C('save'); ?></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Numbering: a list's value -->
+    <div class="modal" id="poValueModal" aria-hidden="true">
+        <div class="modal-content po-set-modal">
+            <div class="modal-header" id="vmTitle"></div>
+            <div class="modal-body">
+                <input type="hidden" id="vmId"><input type="hidden" id="vmList">
+                <div class="form-group"><label for="vmCode"><?php echo $S('value_code'); ?></label><input type="text" id="vmCode" maxlength="20" placeholder="<?php echo $S('value_code_ph'); ?>"><p class="po-set-hint"><?php echo $S('value_code_desc'); ?></p></div>
+                <div class="form-group"><label for="vmLabel"><?php echo $S('value_label'); ?></label><input type="text" id="vmLabel" maxlength="100" placeholder="<?php echo $S('value_label_ph'); ?>"></div>
+                <label class="po-set-check"><input type="checkbox" id="vmActive" checked> <?php echo $S('value_active'); ?></label>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary po-set-left" id="vmDelete" hidden><?php echo $C('delete'); ?></button>
+                <button type="button" class="btn btn-secondary" data-po-close="poValueModal"><?php echo $C('cancel'); ?></button>
+                <button type="button" class="btn btn-primary" id="vmSave"><?php echo $C('save'); ?></button>
+            </div>
+        </div>
+    </div>
+
+    <script src="../../assets/js/purchase-orders-settings.js?v=3"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>
 </html>
