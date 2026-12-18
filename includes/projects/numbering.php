@@ -44,12 +44,39 @@
 
 require_once __DIR__ . '/../tenancy.php';   // allAccessibleTenantsFilter()
 require_once __DIR__ . '/read.php';         // projectCodeRemember(), projectPrjCode()
+require_once __DIR__ . '/../numbering_engine.php';   // NumberingEngine - shared with Purchase orders (6.10.0)
 
 if (!defined('PROJECT_NUMBERING_LOADED')) {
     define('PROJECT_NUMBERING_LOADED', true);
 
     /** The separators offered between parts - a dropdown, never typed. */
-    define('PROJECT_NUMBER_SEPARATORS', ['-' => 'hyphen', '/' => 'slash', '.' => 'dot', '' => 'none']);
+    define('PROJECT_NUMBER_SEPARATORS', NumberingEngine::SEPARATORS);
+
+    /**
+     * Projects' profile for the shared numbering engine (6.10.0, extracted for Purchase
+     * orders): its own tables and settings, unchanged since 6.4.0. Everything below
+     * delegates to NumberingEngine with it - see includes/numbering_engine.php.
+     */
+    function projectNumberingProfile(): array
+    {
+        return [
+            'settings'   => ['enabled' => 'project_number_enabled', 'format' => 'project_number_format',
+                             'separator' => 'project_number_separator', 'scope' => 'project_number_scope',
+                             'reset' => 'project_number_reset', 'year' => 'project_number_year'],
+            'defaults'   => projectNumberingDefaults(),
+            'lists'      => 'project_number_lists',
+            'values'     => 'project_number_list_values',
+            'chosen'     => 'project_number_values',
+            'record_col' => 'project_id',
+            'counters'   => 'project_number_counters',
+            'records'    => 'projects',
+            'number_col' => 'number',
+            'issued_col' => 'number_issued_datetime',
+            'date_col'   => 'start_date',
+            'extra'      => [],
+            'noun'       => 'project',
+        ];
+    }
 
     /** The setting keys and their defaults. Written only by api/projects/numbering.php. */
     function projectNumberingDefaults(): array
@@ -67,16 +94,7 @@ if (!defined('PROJECT_NUMBERING_LOADED')) {
     /** True once Database Verification has added the numbering tables and projects.number. */
     function projectNumberingReady(PDO $conn): bool
     {
-        static $ready = null;
-        if ($ready !== null) return $ready;
-        try {
-            $conn->query("SELECT number FROM projects LIMIT 0");
-            $conn->query("SELECT 1 FROM project_number_values LIMIT 0");
-            $conn->query("SELECT 1 FROM project_number_counters LIMIT 0");
-            return $ready = true;
-        } catch (Throwable) {
-            return $ready = false;
-        }
+        return NumberingEngine::ready($conn, projectNumberingProfile());
     }
 
     /**
@@ -85,41 +103,19 @@ if (!defined('PROJECT_NUMBERING_LOADED')) {
      */
     function projectNumberingConfig(PDO $conn, bool $fresh = false): array
     {
-        static $cache = null;
-        if ($cache !== null && !$fresh) return $cache;
-        $raw = projectNumberingDefaults();
-        try {
-            $keys = array_keys($raw);
-            $st = $conn->prepare("SELECT setting_key, setting_value FROM system_settings WHERE setting_key IN (" . implode(',', array_fill(0, count($keys), '?')) . ")");
-            $st->execute($keys);
-            foreach ($st->fetchAll(PDO::FETCH_KEY_PAIR) as $k => $v) if ($v !== null) $raw[$k] = (string)$v;
-        } catch (Throwable) { /* before Database Verification: the defaults */ }
-        $parts = json_decode($raw['project_number_format'], true);
-        $scope = $raw['project_number_scope'] === 'all' ? 'all' : array_values(array_map('intval', (array)json_decode($raw['project_number_scope'], true)));
-        return $cache = [
-            'enabled'   => $raw['project_number_enabled'] === '1' && is_array($parts) && $parts,
-            'parts'     => is_array($parts) ? $parts : [],
-            'separator' => array_key_exists($raw['project_number_separator'], PROJECT_NUMBER_SEPARATORS) ? $raw['project_number_separator'] : '-',
-            'scope'     => $scope,
-            'reset'     => $raw['project_number_reset'] === 'never' ? 'never' : 'yearly',
-            'year'      => $raw['project_number_year'] === 'start' ? 'start' : 'issued',
-        ];
+        return NumberingEngine::config($conn, projectNumberingProfile(), $fresh);
     }
 
     /** The list ids the format uses, in format order. */
     function projectNumberFormatLists(array $parts): array
     {
-        $out = [];
-        foreach ($parts as $p) if (($p['t'] ?? '') === 'list') $out[] = (int)$p['id'];
-        return $out;
+        return NumberingEngine::formatLists($parts);
     }
 
     /** The list ids the counter counts within: the scope setting, kept to lists the format uses. */
     function projectNumberScopeLists(array $cfg): array
     {
-        $inFormat = projectNumberFormatLists($cfg['parts']);
-        if ($cfg['scope'] === 'all') return $inFormat;
-        return array_values(array_filter($inFormat, fn($id) => in_array($id, $cfg['scope'], true)));
+        return NumberingEngine::scopeLists($cfg);
     }
 
     /**
@@ -131,42 +127,7 @@ if (!defined('PROJECT_NUMBERING_LOADED')) {
      */
     function projectNumberingValidate(PDO $conn, $parts, string $reset): array
     {
-        if (!is_array($parts) || !$parts) throw new InvalidArgumentException('Add the parts of the number.');
-        if (count($parts) > 12) throw new InvalidArgumentException('A number can have at most 12 parts.');
-        $lists = array_map('intval', $conn->query("SELECT id FROM project_number_lists")->fetchAll(PDO::FETCH_COLUMN));
-        $clean = []; $seq = 0; $year = 0; $used = [];
-        foreach ($parts as $p) {
-            $t = is_array($p) ? (string)($p['t'] ?? '') : '';
-            if ($t === 'text') {
-                $v = trim((string)($p['v'] ?? ''));
-                if ($v === '' || mb_strlen($v) > 20 || !preg_match('/^[\p{L}\p{N} _.\/-]+$/u', $v)) {
-                    throw new InvalidArgumentException('Fixed text is 1 to 20 letters, numbers, spaces, dots, slashes, hyphens or underscores.');
-                }
-                $clean[] = ['t' => 'text', 'v' => $v];
-            } elseif ($t === 'list') {
-                $id = (int)($p['id'] ?? 0);
-                if (!in_array($id, $lists, true)) throw new InvalidArgumentException('One of the lists in the format no longer exists.');
-                if (in_array($id, $used, true)) throw new InvalidArgumentException('Each list can be in the number once.');
-                $used[] = $id;
-                $clean[] = ['t' => 'list', 'id' => $id];
-            } elseif ($t === 'year') {
-                $year++;
-                $clean[] = ['t' => 'year'];
-            } elseif ($t === 'seq') {
-                $seq++;
-                $d = (int)($p['digits'] ?? 4);
-                if ($d < 1 || $d > 8) throw new InvalidArgumentException('The counter has 1 to 8 digits.');
-                $clean[] = ['t' => 'seq', 'digits' => $d];
-            } else {
-                throw new InvalidArgumentException('Unknown part in the number.');
-            }
-        }
-        if ($seq !== 1) throw new InvalidArgumentException('The number needs the counter, once.');
-        if ($year > 1) throw new InvalidArgumentException('The year can be in the number once.');
-        if ($reset === 'yearly' && $year === 0) {
-            throw new InvalidArgumentException('A counter that restarts every year needs the year in the number - otherwise next year would issue the same numbers again. Add the year, or restart never.');
-        }
-        return $clean;
+        return NumberingEngine::validate($conn, projectNumberingProfile(), $parts, $reset);
     }
 
     /**
@@ -176,35 +137,17 @@ if (!defined('PROJECT_NUMBERING_LOADED')) {
      */
     function projectNumberLists(PDO $conn, bool $activeOnly = false): array
     {
-        try {
-            $lists = $conn->query("SELECT id, name, display_order FROM project_number_lists ORDER BY display_order, name")->fetchAll(PDO::FETCH_ASSOC);
-            $vals = $conn->query("SELECT v.id, v.list_id, v.code, v.label, v.display_order, v.is_active,
-                                         (SELECT COUNT(*) FROM project_number_values pv WHERE pv.value_id = v.id) AS in_use
-                                    FROM project_number_list_values v ORDER BY v.display_order, v.code")->fetchAll(PDO::FETCH_ASSOC);
-        } catch (Throwable) {
-            return [];
-        }
-        $by = [];
-        foreach ($vals as $v) {
-            if ($activeOnly && !(int)$v['is_active']) continue;
-            $by[(int)$v['list_id']][] = ['id' => (int)$v['id'], 'code' => $v['code'], 'label' => $v['label'],
-                                          'is_active' => (bool)$v['is_active'], 'in_use' => (int)$v['in_use']];
-        }
-        return array_map(fn($l) => ['id' => (int)$l['id'], 'name' => $l['name'], 'values' => $by[(int)$l['id']] ?? []], $lists);
+        return NumberingEngine::lists($conn, projectNumberingProfile(), $activeOnly);
     }
 
     /** A project's chosen value per list: [list_id => value_id]. */
     function projectNumberValuesFor(PDO $conn, int $projectId): array
     {
-        if (!projectNumberingReady($conn)) return [];
-        $st = $conn->prepare("SELECT list_id, value_id FROM project_number_values WHERE project_id = ?");
-        $st->execute([$projectId]);
-        return array_map('intval', $st->fetchAll(PDO::FETCH_KEY_PAIR));
+        return NumberingEngine::valuesFor($conn, projectNumberingProfile(), $projectId);
     }
 
     /**
-     * Sets a project's list values (the dropdowns on its form). Only values of lists that
-     * exist, each belonging to its list; null or '' clears one. Once the project HAS a
+     * Sets a project's list values (the dropdowns on its form). Once the project HAS a
      * number its values are fixed - they are part of a number people have quoted.
      *
      * @param array $values  [list_id => value_id|null], untrusted
@@ -212,32 +155,7 @@ if (!defined('PROJECT_NUMBERING_LOADED')) {
      */
     function projectNumberSetValues(PDO $conn, int $projectId, array $values): bool
     {
-        if (!projectNumberingReady($conn) || !$values) return false;
-        $st = $conn->prepare("SELECT number FROM projects WHERE id = ?");
-        $st->execute([$projectId]);
-        if ((string)$st->fetchColumn() !== '') {
-            throw new ServiceError('validation', 'invalid_field', 'This project already has its number, so its numbering values cannot change.');
-        }
-        $check = $conn->prepare("SELECT list_id FROM project_number_list_values WHERE id = ?");
-        $current = projectNumberValuesFor($conn, $projectId);
-        $changed = false;
-        foreach ($values as $listId => $valueId) {
-            $listId = (int)$listId;
-            if ($valueId === null || $valueId === '' || (int)$valueId === 0) {
-                if (isset($current[$listId])) {
-                    $conn->prepare("DELETE FROM project_number_values WHERE project_id = ? AND list_id = ?")->execute([$projectId, $listId]);
-                    $changed = true;
-                }
-                continue;
-            }
-            $check->execute([(int)$valueId]);
-            if ((int)$check->fetchColumn() !== $listId) throw new ServiceError('validation', 'invalid_field', 'That value does not belong to its list.');
-            if (($current[$listId] ?? 0) === (int)$valueId) continue;
-            $conn->prepare("INSERT INTO project_number_values (project_id, list_id, value_id) VALUES (?, ?, ?)
-                            ON DUPLICATE KEY UPDATE value_id = VALUES(value_id)")->execute([$projectId, $listId, (int)$valueId]);
-            $changed = true;
-        }
-        return $changed;
+        return NumberingEngine::setValues($conn, projectNumberingProfile(), $projectId, $values);
     }
 
     /**
@@ -248,45 +166,8 @@ if (!defined('PROJECT_NUMBERING_LOADED')) {
      */
     function projectNumberIssueIfReady(PDO $conn, int $projectId): ?string
     {
-        if (!projectNumberingReady($conn)) return null;
-        $cfg = projectNumberingConfig($conn);
-        if (!$cfg['enabled']) return null;
-        $st = $conn->prepare("SELECT id, number, start_date FROM projects WHERE id = ?");
-        $st->execute([$projectId]);
-        $p = $st->fetch(PDO::FETCH_ASSOC);
-        if (!$p || (string)$p['number'] !== '') return null;
-
-        $vals = projectNumberValuesFor($conn, $projectId);
-        foreach (projectNumberFormatLists($cfg['parts']) as $listId) if (empty($vals[$listId])) return null;
-        $hasYear = (bool)array_filter($cfg['parts'], fn($x) => ($x['t'] ?? '') === 'year');
-        if ($cfg['year'] === 'start' && ($hasYear || $cfg['reset'] === 'yearly') && empty($p['start_date'])) return null;
-        $year = $cfg['year'] === 'start' && !empty($p['start_date'])
-            ? (int)substr((string)$p['start_date'], 0, 4)
-            : (int)(new DateTimeImmutable('now', new DateTimeZone(date_default_timezone_get())))->format('Y');
-
-        $codes = [];
-        if ($vals) {
-            $in = implode(',', array_map('intval', $vals));
-            foreach ($conn->query("SELECT id, code FROM project_number_list_values WHERE id IN ($in)")->fetchAll(PDO::FETCH_KEY_PAIR) as $id => $code) $codes[(int)$id] = $code;
-        }
-        $key = projectNumberCounterKey($cfg, $vals, $year);
-
-        for ($attempt = 0; $attempt < 20; $attempt++) {
-            $n = projectNumberClaim($conn, $key);
-            $number = projectNumberBuild($cfg, $vals, $codes, $year, $n);
-            try {
-                $upd = $conn->prepare("UPDATE projects SET number = ?, number_issued_datetime = UTC_TIMESTAMP() WHERE id = ? AND number IS NULL");
-                $upd->execute([$number, $projectId]);
-                if ($upd->rowCount() !== 1) return null;   // another save issued it first
-                projectCodeRemember($projectId, $number);
-                return $number;
-            } catch (PDOException $e) {
-                // 23000: the unique index - this number exists already (a format changed
-                // back, a counter wound back by hand). Take the next one.
-                if ((string)$e->getCode() !== '23000') throw $e;
-            }
-        }
-        throw new ServiceError('conflict', 'conflict', 'Could not find a free project number. Check Projects -> Settings -> Numbering.');
+        return NumberingEngine::issueIfReady($conn, projectNumberingProfile(), $projectId,
+            function (int $id, string $number) { projectCodeRemember($id, $number); });
     }
 
     /**
@@ -297,20 +178,13 @@ if (!defined('PROJECT_NUMBERING_LOADED')) {
      */
     function projectNumberCounterKey(array $cfg, array $vals, int $year): string
     {
-        $bits = [$cfg['reset'] === 'yearly' ? 'y' . $year : 'all'];
-        $scope = projectNumberScopeLists($cfg);
-        sort($scope);
-        foreach ($scope as $listId) $bits[] = $listId . '=' . (int)($vals[$listId] ?? 0);
-        return substr(implode('|', $bits), 0, 190);
+        return NumberingEngine::counterKey($cfg, $vals, $year);
     }
 
-    /** Takes the next value of a counter - see the TRAP at the top of the file. */
+    /** Takes the next value of a counter - see the TRAP in includes/numbering_engine.php. */
     function projectNumberClaim(PDO $conn, string $key): int
     {
-        $st = $conn->prepare("INSERT INTO project_number_counters (counter_key, next_value) VALUES (?, 1)
-                              ON DUPLICATE KEY UPDATE next_value = LAST_INSERT_ID(next_value + 1)");
-        $st->execute([$key]);
-        return $st->rowCount() === 1 ? 1 : (int)$conn->lastInsertId();
+        return NumberingEngine::claim($conn, projectNumberingProfile(), $key);
     }
 
     /**
@@ -321,29 +195,13 @@ if (!defined('PROJECT_NUMBERING_LOADED')) {
      */
     function projectNumberBuild(array $cfg, array $vals, array $codes, int $year, int $n): string
     {
-        $out = [];
-        foreach ($cfg['parts'] as $p) {
-            switch ($p['t'] ?? '') {
-                case 'text': $out[] = (string)$p['v']; break;
-                case 'list': $out[] = (string)($codes[(int)($vals[(int)$p['id']] ?? 0)] ?? ''); break;
-                case 'year': $out[] = (string)$year; break;
-                case 'seq':  $out[] = str_pad((string)$n, (int)$p['digits'], '0', STR_PAD_LEFT); break;
-            }
-        }
-        return implode($cfg['separator'], $out);
+        return NumberingEngine::build($cfg, $vals, $codes, $year, $n);
     }
 
     /** An example of the format, for the settings screen: the first value of each list, this year, 1. */
     function projectNumberExample(PDO $conn, array $cfg): string
     {
-        if (!$cfg['parts']) return '';
-        $vals = []; $codes = [];
-        foreach (projectNumberLists($conn, true) as $l) {
-            if (!$l['values']) continue;
-            $vals[$l['id']] = $l['values'][0]['id'];
-            $codes[$l['values'][0]['id']] = $l['values'][0]['code'];
-        }
-        return projectNumberBuild($cfg, $vals, $codes, (int)date('Y'), 1);
+        return NumberingEngine::example($conn, projectNumberingProfile(), $cfg);
     }
 
     /**

@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3571 | Projects | Improvement | Project numbering's engine (parts, lists with codes, year, counter per scope and year, issued once, atomic claim) is now a shared NumberingEngine (includes/numbering_engine.php) driven by a per-module profile, ready for Purchase orders (discussion #559); Projects keeps its tables, settings and behaviour unchanged (tests/project-numbering.php 47/47). |
 
 
 
