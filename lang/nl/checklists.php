@@ -76,7 +76,7 @@ return [
         'no_steps' => 'Geen checkliststappen gedefinieerd',
         'delete_title' => 'Sjabloon verwijderen',
         'delete_confirm' => '"{name}" verwijderen? Checklists die al aan een ticket zijn gekoppeld behouden hun stappen — alleen het sjabloon verdwijnt.',
-        'badge_both' => 'BEIDE',
+        'badge_both' => 'TICKET & TAAK',
         'badge_ticket' => 'TICKET',
         'badge_task' => 'TAAK',
     ],

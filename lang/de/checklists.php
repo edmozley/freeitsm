@@ -76,7 +76,7 @@ return [
         'no_steps' => 'Keine Checklisten-Schritte definiert',
         'delete_title' => 'Vorlage löschen',
         'delete_confirm' => '"{name}" löschen? Bereits an Tickets angehängte Checklisten behalten ihre Schritte — nur die Vorlage wird entfernt.',
-        'badge_both' => 'BEIDE',
+        'badge_both' => 'TICKET & AUFGABE',
         'badge_ticket' => 'TICKET',
         'badge_task' => 'AUFGABE',
     ],

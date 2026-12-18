@@ -89,7 +89,7 @@ return [
         'no_steps'        => 'No checklist steps defined',
         'delete_title'    => 'Delete template',
         'delete_confirm'  => 'Delete "{name}"? Checklists already attached to a ticket keep their steps — only the template goes.',
-        'badge_both'      => 'BOTH',
+        'badge_both'      => 'TICKET & TASK',
         'badge_ticket'    => 'TICKET',
         'badge_task'      => 'TASK',
     ],

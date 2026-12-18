@@ -76,7 +76,7 @@ return [
         'no_steps' => 'Nenhuma etapa de lista de verificação definida',
         'delete_title' => 'Excluir modelo',
         'delete_confirm' => 'Excluir "{name}"? As listas de verificação já anexadas a um ticket mantêm suas etapas — apenas o modelo é removido.',
-        'badge_both' => 'AMBOS',
+        'badge_both' => 'TICKET & TAREFA',
         'badge_ticket' => 'TICKET',
         'badge_task' => 'TAREFA',
     ],

@@ -76,7 +76,7 @@ return [
         'no_steps' => '정의된 체크리스트 단계가 없습니다',
         'delete_title' => '템플릿 삭제',
         'delete_confirm' => '"{name}"을(를) 삭제하시겠습니까? 이미 티켓에 첨부된 체크리스트는 단계가 그대로 유지되며, 템플릿만 삭제됩니다.',
-        'badge_both' => '모두',
+        'badge_both' => '티켓 & 작업',
         'badge_ticket' => '티켓',
         'badge_task' => '작업',
     ],

@@ -76,7 +76,7 @@ return [
         'no_steps' => 'Nie zdefiniowano kroków listy kontrolnej',
         'delete_title' => 'Usuń szablon',
         'delete_confirm' => 'Usunąć „{name}”? Listy kontrolne już dołączone do zgłoszenia zachowują swoje kroki — usunięty zostaje tylko szablon.',
-        'badge_both' => 'OBA',
+        'badge_both' => 'ZGŁOSZENIE & ZADANIE',
         'badge_ticket' => 'ZGŁOSZENIE',
         'badge_task' => 'ZADANIE',
     ],

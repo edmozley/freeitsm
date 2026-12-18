@@ -76,7 +76,7 @@ return [
         'no_steps' => 'Nessun passaggio della checklist definito',
         'delete_title' => 'Elimina modello',
         'delete_confirm' => 'Eliminare "{name}"? Le checklist già associate a un ticket mantengono i loro passaggi — viene eliminato solo il modello.',
-        'badge_both' => 'ENTRAMBI',
+        'badge_both' => 'TICKET & ATTIVITÀ',
         'badge_ticket' => 'TICKET',
         'badge_task' => 'ATTIVITÀ',
     ],

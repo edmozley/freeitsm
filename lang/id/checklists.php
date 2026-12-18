@@ -76,7 +76,7 @@ return [
         'no_steps' => 'Belum ada langkah daftar periksa yang ditentukan',
         'delete_title' => 'Hapus templat',
         'delete_confirm' => 'Hapus "{name}"? Daftar periksa yang sudah dilampirkan pada tiket tetap menyimpan langkahnya — hanya templatnya yang dihapus.',
-        'badge_both' => 'KEDUANYA',
+        'badge_both' => 'TIKET & TUGAS',
         'badge_ticket' => 'TIKET',
         'badge_task' => 'TUGAS',
     ],

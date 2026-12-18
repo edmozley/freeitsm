@@ -76,7 +76,7 @@ return [
         'no_steps' => 'Geen kontrolelysstappe gedefinieer nie',
         'delete_title' => 'Skrap sjabloon',
         'delete_confirm' => 'Skrap "{name}"? Kontrolelyste wat reeds aan \'n kaartjie geheg is, behou hul stappe — net die sjabloon gaan.',
-        'badge_both' => 'BEIDE',
+        'badge_both' => 'KAARTJIE & TAAK',
         'badge_ticket' => 'KAARTJIE',
         'badge_task' => 'TAAK',
     ],
