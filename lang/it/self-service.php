@@ -30,7 +30,7 @@ return [
     ],
     'approvals' => [
         'title' => 'Approvazioni',
-        'subtitle' => 'Richieste che aspettano la tua approvazione, come responsabile o come proprietario di un centro di costo.',
+        'subtitle' => 'Richieste che aspettano la tua approvazione, come responsabile, come proprietario di un centro di costo, come proprietario di un servizio di accesso o come uno dei suoi approvatori dell\'accesso.',
         'tab_mine' => 'In attesa di me ({n})',
         'tab_decided' => 'Decise ({n})',
         'load_failed' => 'Non è stato possibile caricare le tue approvazioni. Riprova.',

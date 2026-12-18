@@ -30,7 +30,7 @@ return [
     ],
     'approvals' => [
         'title' => 'Genehmigungen',
-        'subtitle' => 'Anforderungen, die auf Ihre Genehmigung warten - als vorgesetzte Person oder als Verantwortliche einer Kostenstelle.',
+        'subtitle' => 'Anforderungen, die auf Ihre Genehmigung warten - als vorgesetzte Person, als Verantwortliche einer Kostenstelle, als Verantwortliche eines Zugriffsdienstes oder als eine seiner Zugriffsgenehmigenden.',
         'tab_mine' => 'Wartet auf mich ({n})',
         'tab_decided' => 'Entschieden ({n})',
         'load_failed' => 'Ihre Genehmigungen konnten nicht geladen werden. Bitte versuchen Sie es erneut.',

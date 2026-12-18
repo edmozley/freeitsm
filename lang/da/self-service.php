@@ -30,7 +30,7 @@ return [
     ],
     'approvals' => [
         'title' => 'Godkendelser',
-        'subtitle' => 'Anmodninger, der venter på din godkendelse, som leder eller som ejer af et omkostningssted.',
+        'subtitle' => 'Anmodninger, der venter på din godkendelse, som leder, som ejer af et omkostningssted, som ejer af en adgangstjeneste eller som en af dens adgangsgodkendere.',
         'tab_mine' => 'Venter på mig ({n})',
         'tab_decided' => 'Afgjort ({n})',
         'load_failed' => 'Dine godkendelser kunne ikke indlæses. Prøv igen.',

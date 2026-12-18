@@ -30,7 +30,7 @@ return [
     ],
     'approvals' => [
         'title' => 'Goedkeuringen',
-        'subtitle' => 'Aanvragen die wachten op je goedkeuring, als manager of als eigenaar van een kostenplaats.',
+        'subtitle' => 'Aanvragen die wachten op je goedkeuring, als manager, als eigenaar van een kostenplaats, als eigenaar van een toegangsdienst of als een van de toegangsgoedkeurders ervan.',
         'tab_mine' => 'Wacht op mij ({n})',
         'tab_decided' => 'Beslist ({n})',
         'load_failed' => 'Je goedkeuringen konden niet worden geladen. Probeer het opnieuw.',

@@ -30,7 +30,7 @@ return [
     ],
     'approvals' => [
         'title' => 'Godkjenninger',
-        'subtitle' => 'Forespørsler som venter på at du godkjenner dem, som leder eller som eier av et kostnadssted.',
+        'subtitle' => 'Forespørsler som venter på at du godkjenner dem, som leder, som eier av et kostnadssted, som eier av en tilgangstjeneste eller som en av tilgangsgodkjennerne for den.',
         'tab_mine' => 'Venter på meg ({n})',
         'tab_decided' => 'Avgjort ({n})',
         'load_failed' => 'Godkjenningene dine kunne ikke lastes. Prøv igjen.',

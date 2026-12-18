@@ -30,7 +30,7 @@ return [
     ],
     'approvals' => [
         'title' => 'Goedkeurings',
-        'subtitle' => 'Versoeke wat wag dat jy hulle goedkeur, as bestuurder of as die eienaar van \'n kostesentrum.',
+        'subtitle' => 'Versoeke wat wag dat jy hulle goedkeur, as bestuurder, as die eienaar van \'n kostesentrum, as die eienaar van \'n toegangsdiens of as een van sy toegangsgoedkeurders.',
         'tab_mine' => 'Wag vir my ({n})',
         'tab_decided' => 'Besluit ({n})',
         'load_failed' => 'Jou goedkeurings kon nie gelaai word nie. Probeer asseblief weer.',

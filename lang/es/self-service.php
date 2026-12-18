@@ -30,7 +30,7 @@ return [
     ],
     'approvals' => [
         'title' => 'Aprobaciones',
-        'subtitle' => 'Solicitudes que esperan su aprobación, como superior o como responsable de un centro de coste.',
+        'subtitle' => 'Solicitudes que esperan su aprobación, como superior, como responsable de un centro de coste, como propietario de un servicio de acceso o como uno de sus aprobadores de acceso.',
         'tab_mine' => 'Esperando mi decisión ({n})',
         'tab_decided' => 'Decididas ({n})',
         'load_failed' => 'No se pudieron cargar sus aprobaciones. Inténtelo de nuevo.',

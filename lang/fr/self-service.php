@@ -30,7 +30,7 @@ return [
     ],
     'approvals' => [
         'title' => 'Approbations',
-        'subtitle' => 'Les demandes qui attendent votre approbation, en tant que responsable ou propriétaire d\'un centre de coûts.',
+        'subtitle' => 'Les demandes qui attendent votre approbation, en tant que responsable, propriétaire d\'un centre de coûts, propriétaire d\'un service d\'accès ou l\'un de ses approbateurs d\'accès.',
         'tab_mine' => 'En attente de moi ({n})',
         'tab_decided' => 'Décidées ({n})',
         'load_failed' => 'Vos approbations n\'ont pas pu être chargées. Veuillez réessayer.',

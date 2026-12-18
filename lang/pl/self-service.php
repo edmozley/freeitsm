@@ -30,7 +30,7 @@ return [
     ],
     'approvals' => [
         'title' => 'Zatwierdzenia',
-        'subtitle' => 'Prośby czekające na Twoje zatwierdzenie - jako przełożonego lub właściciela centrum kosztów.',
+        'subtitle' => 'Prośby czekające na Twoje zatwierdzenie - jako przełożonego, właściciela centrum kosztów, właściciela usługi dostępu lub jednego z jej zatwierdzających dostęp.',
         'tab_mine' => 'Czeka na mnie ({n})',
         'tab_decided' => 'Rozstrzygnięte ({n})',
         'load_failed' => 'Nie udało się wczytać Twoich zatwierdzeń. Spróbuj ponownie.',

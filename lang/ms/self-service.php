@@ -30,7 +30,7 @@ return [
     ],
     'approvals' => [
         'title' => 'Kelulusan',
-        'subtitle' => 'Permintaan yang menunggu kelulusan anda, sebagai pengurus atau sebagai pemilik pusat kos.',
+        'subtitle' => 'Permintaan yang menunggu kelulusan anda, sebagai pengurus, pemilik pusat kos, pemilik perkhidmatan akses atau salah seorang pelulus aksesnya.',
         'tab_mine' => 'Menunggu saya ({n})',
         'tab_decided' => 'Diputuskan ({n})',
         'load_failed' => 'Kelulusan anda tidak dapat dimuatkan. Sila cuba lagi.',

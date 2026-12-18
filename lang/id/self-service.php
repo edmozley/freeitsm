@@ -30,7 +30,7 @@ return [
     ],
     'approvals' => [
         'title' => 'Persetujuan',
-        'subtitle' => 'Permintaan yang menunggu persetujuan Anda, sebagai manajer atau sebagai pemilik pusat biaya.',
+        'subtitle' => 'Permintaan yang menunggu persetujuan Anda, sebagai manajer, pemilik pusat biaya, pemilik layanan akses, atau salah satu pemberi persetujuan aksesnya.',
         'tab_mine' => 'Menunggu saya ({n})',
         'tab_decided' => 'Sudah diputuskan ({n})',
         'load_failed' => 'Persetujuan Anda tidak dapat dimuat. Silakan coba lagi.',
