@@ -613,16 +613,6 @@ if (!isset($_SESSION['analyst_id'])) {
                 </div>
                 <div class="error-text" id="err-war-room" style="display:none"></div>
             </div>
-
-            <div class="module-card" data-module="wiki">
-                <h4>Wiki</h4>
-                <p class="module-desc">A snapshot of a real scan of part of FreeITSM's own code - 32 files with their functions, classes, the tables they use and what they include - so the Wiki has something to show on any server (its scanner runs on Windows only). Import <strong>Core</strong> first.</p>
-                <div class="module-footer">
-                    <span class="record-count">~680 records</span>
-                    <button class="import-btn" id="btn-wiki" onclick="importModule('wiki', this)" disabled><?php echo htmlspecialchars(t('system.demo.import')); ?></button>
-                </div>
-                <div class="error-text" id="err-wiki" style="display:none"></div>
-            </div>
         </div>
 
         <!-- Bonus: cross-module linking (appears after both software + assets imported) -->
