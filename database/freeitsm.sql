@@ -6391,11 +6391,26 @@ CREATE TABLE IF NOT EXISTS `software_licence_assignments` (
     `assigned_datetime`      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `removed_by_analyst_id`  INT NULL,
     `removed_datetime`       DATETIME NULL,
+    -- GH #578: the directory group this seat came from; NULL = given by hand (never touched by the sync).
+    `source_group_id`        INT NULL,
     PRIMARY KEY (`id`),
     KEY `ix_sla_licence` (`licence_id`, `removed_datetime`),
     KEY `ix_sla_user` (`user_id`),
     KEY `ix_sla_asset` (`asset_id`),
     CONSTRAINT `fk_sla_licence` FOREIGN KEY (`licence_id`) REFERENCES `software_licences` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- GH #578: directory groups whose members fill a licence's seats, kept in step after every directory import.
+CREATE TABLE IF NOT EXISTS `software_licence_groups` (
+    `id`                  INT NOT NULL AUTO_INCREMENT,
+    `licence_id`          INT NOT NULL,
+    `group_id`            INT NOT NULL,
+    `added_by_analyst_id` INT NULL,
+    `created_datetime`    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_slg` (`licence_id`, `group_id`),
+    KEY `ix_slg_group` (`group_id`),
+    CONSTRAINT `fk_slg_licence` FOREIGN KEY (`licence_id`) REFERENCES `software_licences` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- Ingest log for the software-inventory agent submissions. The submit

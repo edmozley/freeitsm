@@ -758,6 +758,12 @@ function directorySyncRun(PDO $conn, array $provider, string $mode = 'live', ?in
                 $message = trim($message . sprintf(' Groups: %d imported, %d members added, %d removed.', $gs['groups'], $gs['added'], $gs['removed']));
                 require_once __DIR__ . '/services/access_services.php';
                 $rc = AccessServicesService::reconcileProvider($conn, $pid);
+                // GH #578: licences whose seats are filled from these groups.
+                require_once __DIR__ . '/services/software_seat_groups.php';
+                $sg = SoftwareSeatGroups::syncProvider($conn, $pid);
+                if ($sg['added'] || $sg['removed']) {
+                    $message .= sprintf(' Licence seats from groups: %d given, %d taken back.', $sg['added'], $sg['removed']);
+                }
                 if ($rc['found'] || $rc['gone']) {
                     $message .= sprintf(' Access services: %d found in the directory, %d removed in the directory.', $rc['found'], $rc['gone']);
                 }

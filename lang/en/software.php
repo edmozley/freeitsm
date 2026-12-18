@@ -323,6 +323,19 @@ return [
         'removed'       => 'Seat taken back.',
         'load_failed'   => 'The seats could not be loaded.',
         'save_failed'   => 'The seat could not be saved.',
+        // GH #578: seats filled from directory groups.
+        'groups_heading'    => 'Fill from directory groups',
+        'groups_hint'       => 'Everyone in these Entra ID or Active Directory groups gets a seat, kept in step after every directory import: leaving the group frees the seat. A seat given by hand is never taken back. Direct members only.',
+        'groups_none'       => 'No group yet.',
+        'group_search'      => 'Add a group - type its name',
+        'group_members'     => '{n} people',
+        'group_gone'        => 'no longer imported',
+        'group_over'        => 'The groups hold {n} people for {q} seats.',
+        'group_added'       => 'Group added - {added} seats given.',
+        'group_removed'     => 'Group removed - {removed} seats taken back.',
+        'groups_per_device' => 'Groups give seats to people, so a licence counted per device is not filled from a group.',
+        'from_group'        => 'From group {name}',
+        'by_sync'           => 'Directory sync',
     ],
 
     'settings' => [
@@ -451,6 +464,7 @@ return [
         'seats_heading' => 'Who uses a licence - seats',
         'seats_body'    => 'Open a licence and its <strong>Seats</strong> say who uses it: give a seat to a <strong>person</strong> or a <strong>device</strong> by searching for them, and take one back with <strong>Remove</strong>. A licence counted <em>Per user</em> takes people, one counted <em>Per device</em> takes devices, and any other takes either. The list shows <strong>22 of 25 used</strong>; giving out more seats than the licence has is allowed, because the software is often already in use while a true-up is ordered, and it is shown in red until it is put right. A removed seat is kept under <em>Earlier holders</em>.',
         'seats_where'   => 'The page of a person in People lists the licences they use - their own seats and those on a device they hold - and the Software tab of a device lists its seats. With <strong>System &rarr; Self-service portal &rarr; Show licences and software on My equipment</strong>, people see their licences in the portal too: only the names, never a key or a cost.',
+        'seats_groups'  => '<strong>Fill from directory groups</strong> (GH #578): under a licence\'s seats, add one or more Entra ID or Active Directory groups. Everyone in them gets a seat, marked <em>From group</em>, and the seats are kept in step after every directory import - leaving the group, or leaving the organisation, frees the seat. A seat given by hand is never taken back, and a person in two groups has one seat. Everyone is filled even past the quantity, which then shows red. Direct members only; a licence counted per device is not filled from a group.',
         'contract_heading' => '<strong>The contract it is bought under</strong>',
         'contract_body'    => 'A licence can name its <strong>Contract</strong> - the agreement whose renewal date, notice period and cost it shares - so those are read in one place. The field is on the licence for anyone who can open Contracts, and offers the contracts they can see. The contract\'s page then lists its licences under <strong>Software licences</strong>. None by default; deleting the contract clears the link.',
         'seats_manual'  => '<strong>Software on a device by hand.</strong> The inventory agent and Intune list what is installed and keep it right. For a machine they cannot reach - a Mac, a server where no agent may run - the Software tab of a device can <strong>Add software by hand</strong> from the applications in Software. It is marked <em>Added by hand</em>, stays until it is removed, and only those rows can be removed there.',

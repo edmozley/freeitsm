@@ -461,6 +461,8 @@ $translationNamespaces = ['common', 'software'];
         .seat-result:hover { background: var(--surface-hover, #f5f5f5); }
         .seat-none { cursor: default; color: var(--text-dim, #888); }
         .seat-history { margin-top: 10px; font-size: var(--font-size-md, 13px); }
+        /* GH #578: the groups that fill the licence, under its seats. */
+        .seat-groups { margin-top: var(--space-3, 12px); padding-top: var(--space-3, 12px); border-top: 1px dashed var(--border, #e0e0e0); }
         .seat-history summary { cursor: pointer; color: var(--text-muted, #666); }
     </style>
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
@@ -1016,9 +1018,10 @@ $translationNamespaces = ['common', 'software'];
                         : (s.url ? `<a href="${escapeHtml(SW_BASE + s.url)}" target="_blank" rel="noopener">${escapeHtml(s.name || '#')}</a>` : escapeHtml(s.name))}
                         ${s.detail ? `<span class="seat-detail">${escapeHtml(s.detail)}</span>` : ''}
                         ${s.note ? `<span class="seat-detail">${escapeHtml(s.note)}</span>` : ''}</span>
-                    <span class="seat-since">${escapeHtml(s.removed ? T('removed_on', { date: formatDate(String(s.removed).slice(0, 10)), who: s.removed_by || '-' })
-                                                                     : T('since', { date: formatDate(String(s.assigned).slice(0, 10)) }))}</span>
-                    ${!s.removed && !SW_READ_ONLY && s.name !== null ? `<button type="button" class="btn btn-secondary btn-sm" onclick="removeSeat(${s.id})">${escapeHtml(T('remove'))}</button>` : ''}
+                    <span class="seat-since">${escapeHtml(s.removed ? T('removed_on', { date: formatDate(String(s.removed).slice(0, 10)), who: s.removed_by || (s.from_group !== null ? T('by_sync') : '-') })
+                                                                     : T('since', { date: formatDate(String(s.assigned).slice(0, 10)) }))}
+                        ${s.from_group !== null && s.from_group !== undefined ? `<span class="seat-detail">${escapeHtml(T('from_group', { name: s.from_group || '?' }))}</span>` : ''}</span>
+                    ${!s.removed && !SW_READ_ONLY && s.name !== null && (s.from_group === null || s.from_group === undefined) ? `<button type="button" class="btn btn-secondary btn-sm" onclick="removeSeat(${s.id})">${escapeHtml(T('remove'))}</button>` : ''}
                 </div>`;
             box.innerHTML = `
                 <div class="seats-head">
@@ -1037,8 +1040,63 @@ $translationNamespaces = ['common', 'software'];
                         <div class="seat-results" id="seatResults"></div>
                     </div>
                 </div>`}
+                ${groupsHtml(L)}
                 ${seatState.history.length ? `<details class="seat-history"><summary>${escapeHtml(T('history', { n: seatState.history.length }))}</summary>
                     ${seatState.history.map(row).join('')}</details>` : ''}`;
+        }
+
+        // GH #578: the directory groups that fill this licence - people only, kept in step by the directory import.
+        let groupSearchTimer = null;
+        function groupsHtml(L) {
+            const T = (k, p) => window.t('software.seats.' + k, p);
+            if (!seatState.groups_ready) return '';
+            if (!L.takes.includes('person')) return `<p class="seats-note">${escapeHtml(T('groups_per_device'))}</p>`;
+            const groups = seatState.groups || [];
+            const over = L.quantity != null && seatState.group_members > Number(L.quantity);
+            return `<div class="seat-groups">
+                <div class="seats-head"><span class="form-label">${escapeHtml(T('groups_heading'))}</span></div>
+                ${groups.length ? groups.map(g => `<div class="seat-row">
+                    <span class="seat-name">${escapeHtml(g.name)}<span class="seat-detail">${escapeHtml(g.active ? T('group_members', { n: g.members }) : T('group_gone'))}</span></span>
+                    ${SW_READ_ONLY ? '' : `<button type="button" class="btn btn-secondary btn-sm" onclick="removeSeatGroup(${Number(g.id)})">${escapeHtml(T('remove'))}</button>`}
+                </div>`).join('') : `<p class="seats-note">${escapeHtml(T('groups_none'))}</p>`}
+                ${over ? `<p class="seats-warn">${escapeHtml(T('group_over', { n: seatState.group_members, q: L.quantity }))}</p>` : ''}
+                ${SW_READ_ONLY ? '' : `<div class="seat-add"><div class="seat-search">
+                    <input type="text" id="groupSearch" class="form-input" autocomplete="off" oninput="searchSeatGroup()" placeholder="${escapeHtml(T('group_search'))}">
+                    <div class="seat-results" id="groupResults"></div></div></div>`}
+                <p class="seats-note">${escapeHtml(T('groups_hint'))}</p>
+            </div>`;
+        }
+        function searchSeatGroup() {
+            clearTimeout(groupSearchTimer);
+            const q = document.getElementById('groupSearch').value.trim();
+            const res = document.getElementById('groupResults');
+            if (q.length < 2) { res.classList.remove('open'); return; }
+            groupSearchTimer = setTimeout(async () => {
+                try {
+                    const d = await fetch(API_BASE + 'licence_seats.php?search=group&q=' + encodeURIComponent(q)).then(r => r.json());
+                    const rows = (d.success && d.results) || [];
+                    res.innerHTML = rows.length ? rows.map(r => `<div class="seat-result" onclick="addSeatGroup(${Number(r.id)})">
+                            <strong>${escapeHtml(r.name)}</strong> <span class="seat-detail">${escapeHtml(window.t('software.seats.group_members', { n: r.members }))}</span></div>`).join('')
+                        : `<div class="seat-result seat-none">${escapeHtml(window.t('software.seats.search_none'))}</div>`;
+                    res.classList.add('open');
+                } catch (e) { res.classList.remove('open'); }
+            }, 300);
+        }
+        async function addSeatGroup(groupId) {
+            const id = seatState.licence.id;
+            const d = await seatPost({ action: 'add_group', licence_id: id, group_id: groupId });
+            if (!d) return;
+            showToast(window.t('software.seats.group_added', { added: d.added }), 'success');
+            await loadSeats(id);
+            refreshSeatCount(id);
+        }
+        async function removeSeatGroup(groupId) {
+            const id = seatState.licence.id;
+            const d = await seatPost({ action: 'remove_group', licence_id: id, group_id: groupId });
+            if (!d) return;
+            showToast(window.t('software.seats.group_removed', { removed: d.removed }), 'success');
+            await loadSeats(id);
+            refreshSeatCount(id);
         }
 
         function searchSeat() {

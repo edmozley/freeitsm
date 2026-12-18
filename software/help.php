@@ -298,6 +298,7 @@ $translationNamespaces = ['common', 'software'];
                     <h4 id="seats"><?php echo htmlspecialchars(t('software.help.seats_heading')); ?></h4>
                     <p><?php echo t('software.help.seats_body'); ?></p>
                     <p><?php echo t('software.help.seats_where'); ?></p>
+                    <p><?php echo t('software.help.seats_groups'); /* GH #578 */ ?></p>
                     <p class="help-note"><?php echo t('software.help.seats_manual'); ?></p>
 
                     <!-- The contract a licence is bought under (GH #577) -->

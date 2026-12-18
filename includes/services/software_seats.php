@@ -79,16 +79,21 @@ final class SoftwareSeats
     public static function forLicence(PDO $conn, int $analystId, int $licenceId): array
     {
         $lic = self::licence($conn, $licenceId);
+        // GH #578: seats filled from a directory group say which one.
+        require_once __DIR__ . '/software_seat_groups.php';
+        $groups = SoftwareSeatGroups::ready($conn);
         $rows = $conn->prepare(
             "SELECT s.id, s.user_id, s.asset_id, s.note, s.assigned_datetime, s.removed_datetime,
                     COALESCE(NULLIF(u.display_name, ''), u.email) AS person, u.email AS person_email,
                     COALESCE(NULLIF(a.hostname, ''), a.asset_tag) AS asset, a.manufacturer, a.model,
-                    ab.full_name AS assigned_by, rb.full_name AS removed_by
+                    ab.full_name AS assigned_by, rb.full_name AS removed_by,
+                    " . ($groups ? 's.source_group_id, dg.display_name AS from_group' : 'NULL AS source_group_id, NULL AS from_group') . "
                FROM software_licence_assignments s
           LEFT JOIN users u ON u.id = s.user_id
           LEFT JOIN assets a ON a.id = s.asset_id
           LEFT JOIN analysts ab ON ab.id = s.assigned_by_analyst_id
           LEFT JOIN analysts rb ON rb.id = s.removed_by_analyst_id
+          " . ($groups ? 'LEFT JOIN directory_groups dg ON dg.id = s.source_group_id' : '') . "
               WHERE s.licence_id = ?
            ORDER BY s.removed_datetime IS NULL DESC, s.removed_datetime DESC, s.assigned_datetime DESC
               LIMIT 500");
@@ -110,6 +115,8 @@ final class SoftwareSeats
                 'assigned_by' => $r['assigned_by'],
                 'removed'     => $r['removed_datetime'],
                 'removed_by'  => $r['removed_by'],
+                // GH #578: from a group, and given or taken back by the directory sync (no analyst).
+                'from_group'  => $r['source_group_id'] !== null ? (string)($r['from_group'] ?? '') : null,
             ];
             if ($r['removed_datetime'] === null) $seats[] = $row; elseif (count($history) < 50) $history[] = $row;
         }
@@ -118,6 +125,10 @@ final class SoftwareSeats
                                  'over' => $lic['quantity'] !== null && count($seats) > (int)$lic['quantity']],
             'seats'   => $seats,
             'history' => $history,
+            // GH #578: the groups that fill it, and how many people they hold together.
+            'groups_ready'  => $groups,
+            'groups'        => $groups ? SoftwareSeatGroups::groupsFor($conn, $licenceId) : [],
+            'group_members' => $groups ? SoftwareSeatGroups::memberTotal($conn, $licenceId) : 0,
         ];
     }
 
@@ -167,6 +178,17 @@ final class SoftwareSeats
         if (!$s) throw new ServiceError('not_found', 'not_found', 'That seat is not in use.');
         $ok = $s['user_id'] !== null ? analystCanAccessUser($conn, $analystId, (int)$s['user_id']) : analystCanAccessAsset($conn, $analystId, (int)$s['asset_id']);
         if (!$ok) throw new ServiceError('not_found', 'not_found', 'That seat is not in use.');
+        // GH #578: a seat from a directory group belongs to the group. TRAP: taking it back by
+        // hand would only be undone at the next directory import, so it is refused with why.
+        require_once __DIR__ . '/software_seat_groups.php';
+        if (SoftwareSeatGroups::ready($conn)) {
+            $g = $conn->prepare('SELECT dg.display_name FROM software_licence_assignments s JOIN directory_groups dg ON dg.id = s.source_group_id WHERE s.id = ?');
+            $g->execute([$seatId]);
+            $gname = $g->fetchColumn();
+            if ($gname !== false) {
+                throw new ServiceError('conflict', 'from_group', 'This seat comes from the group ' . $gname . '. Take the person out of the group in the directory, or stop filling the licence from that group.');
+            }
+        }
         $conn->prepare("UPDATE software_licence_assignments SET removed_datetime = UTC_TIMESTAMP(), removed_by_analyst_id = ? WHERE id = ? AND removed_datetime IS NULL")
              ->execute([$analystId ?: null, $seatId]);
         return (int)$s['licence_id'];

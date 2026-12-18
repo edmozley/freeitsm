@@ -4879,6 +4879,18 @@ return [
         'assigned_datetime'      => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'removed_by_analyst_id'  => 'INT NULL',
         'removed_datetime'       => 'DATETIME NULL',
+        // GH #578: the directory group this seat came from - NULL = given by hand, which the
+        // group sync never touches. Given and removed by the sync have no analyst.
+        'source_group_id'        => 'INT NULL',
+    ],
+    // GH #578: the directory groups whose members fill a licence's seats, kept in step after
+    // every directory import (SoftwareSeatGroups::syncProvider()).
+    'software_licence_groups' => [
+        'id'                    => 'INT NOT NULL AUTO_INCREMENT',
+        'licence_id'            => 'INT NOT NULL',
+        'group_id'              => 'INT NOT NULL',
+        'added_by_analyst_id'   => 'INT NULL',
+        'created_datetime'      => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
     ],
 
     // Ingest log for software-inventory agent submissions — the submit

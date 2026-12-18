@@ -152,7 +152,8 @@ return [
         'tier'     => 'extra',
         'category' => 'governance',
         'title'    => 'Know who uses every licence',
-        'what'     => 'Seats given on a licence to the people or devices that use it - Software -> Licences, open a licence, Seats - so the list says 22 of 25 used.',
+        // GH #578: or filled from a directory group, kept in step.
+        'what'     => 'Seats given on a licence to the people or devices that use it - by hand, or filled from an Entra ID or Active Directory group and kept in step - so the list says 22 of 25 used.',
         'why'      => 'A true-up, an audit or a leaver is a list you already have, instead of a hunt through spreadsheets.',
         'done'     => 'At least one licence seat is given.',
         'link'     => 'software/help.php#seats',

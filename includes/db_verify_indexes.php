@@ -393,6 +393,8 @@ return [
     ['software_licence_assignments', 'ix_sla_licence', 'key', '(`licence_id`,`removed_datetime`)'],
     ['software_licence_assignments', 'ix_sla_user', 'key', '(`user_id`)'],
     ['software_licence_assignments', 'ix_sla_asset', 'key', '(`asset_id`)'],
+    ['software_licence_groups', 'uq_slg', 'unique', '(`licence_id`,`group_id`)'],
+    ['software_licence_groups', 'ix_slg_group', 'key', '(`group_id`)'],
     ['software_inventory_log', 'ix_sil_host_id', 'key', '(`host_id`)'],
     ['apikeys', 'idx_apikeys_hash', 'key', '(`apikey_hash`)'],
     ['api_rate_limits', 'uq_apikey_window', 'unique', '(`apikey_id`,`window_start`)'],
