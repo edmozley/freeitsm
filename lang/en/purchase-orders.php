@@ -250,7 +250,7 @@ return [
         'dash_title'  => 'The dashboard',
         'dash_body'   => 'The tiles at the top count POs received, waiting for registration or documents, in each approval status, returned for corrections, overdue and fully approved. Click a tile to see those POs. Overdue means waiting longer than the working days set in Settings -> General (5 to start with).',
         'register_title' => 'Registering a PO',
-        'register_body'  => 'Click Register. Choose whether you received or issued it, who it is from or to - a supplier (or add a new one as you type), a customer, or a one-off organisation - and fill in its title, their PO number, the date and the total. The number is given when you save.',
+        'register_body'  => 'Click New, at the right of the strip under the header. Choose whether you received or issued it, who it is from or to - a supplier (or add a new one as you type), a customer, or a one-off organisation - and fill in its title, their PO number, the date and the total. The number is given when you save.',
         'docs_title'  => 'Documents',
         'docs_body'   => 'Add the original PO first and tick "This is the original". The original is locked: a later file, even with the same name, is kept beside it and never replaces it. Every document is kept in Files with its fingerprint and versions, and is included in your backups. Only people who can see the PO can open its documents - its folder cannot be shared by hand.',
         'links_title' => 'Linked records',
