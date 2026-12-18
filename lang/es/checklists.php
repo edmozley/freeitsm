@@ -76,7 +76,7 @@ return [
         'no_steps' => 'No hay pasos de lista de comprobación definidos',
         'delete_title' => 'Eliminar plantilla',
         'delete_confirm' => '¿Eliminar "{name}"? Las listas de comprobación ya adjuntadas a un ticket conservan sus pasos — solo se elimina la plantilla.',
-        'badge_both' => 'AMBOS',
+        'badge_both' => 'TICKET & TAREA',
         'badge_ticket' => 'TICKET',
         'badge_task' => 'TAREA',
     ],

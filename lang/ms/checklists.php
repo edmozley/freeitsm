@@ -76,7 +76,7 @@ return [
         'no_steps' => 'Tiada langkah senarai semak ditentukan',
         'delete_title' => 'Padam templat',
         'delete_confirm' => 'Padam "{name}"? Senarai semak yang sudah dilampirkan pada tiket mengekalkan langkah-langkahnya - hanya templat yang dibuang.',
-        'badge_both' => 'KEDUA-DUA',
+        'badge_both' => 'TIKET & TUGASAN',
         'badge_ticket' => 'TIKET',
         'badge_task' => 'TUGASAN',
     ],

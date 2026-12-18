@@ -76,7 +76,7 @@ return [
         'no_steps' => 'Chưa định nghĩa bước nào trong danh sách kiểm tra',
         'delete_title' => 'Xóa mẫu',
         'delete_confirm' => 'Xóa "{name}"? Các danh sách kiểm tra đã gắn vào phiếu vẫn giữ nguyên các bước - chỉ mẫu bị xóa.',
-        'badge_both' => 'CẢ HAI',
+        'badge_both' => 'PHIẾU & TÁC VỤ',
         'badge_ticket' => 'PHIẾU',
         'badge_task' => 'TÁC VỤ',
     ],

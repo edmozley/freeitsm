@@ -76,7 +76,7 @@ return [
         'no_steps' => 'Aucune étape de liste de contrôle définie',
         'delete_title' => 'Supprimer le modèle',
         'delete_confirm' => 'Supprimer « {name} » ? Les listes de contrôle déjà associées à un ticket conservent leurs étapes — seul le modèle est supprimé.',
-        'badge_both' => 'LES DEUX',
+        'badge_both' => 'TICKET & TÂCHE',
         'badge_ticket' => 'TICKET',
         'badge_task' => 'TÂCHE',
     ],

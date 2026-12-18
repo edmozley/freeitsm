@@ -76,7 +76,7 @@ return [
         'no_steps' => 'Ingen sjekklistesteg definerte',
         'delete_title' => 'Slett mal',
         'delete_confirm' => 'Slette "{name}"? Sjekklister som alt er knytte til ei sak, held på stega sine — berre malen blir borte.',
-        'badge_both' => 'BEGGE',
+        'badge_both' => 'SAK & OPPGÅVE',
         'badge_ticket' => 'SAK',
         'badge_task' => 'OPPGÅVE',
     ],

@@ -76,7 +76,7 @@ return [
         'no_steps' => 'Ingen sjekklistetrinn definert',
         'delete_title' => 'Slett mal',
         'delete_confirm' => 'Slette «{name}»? Sjekklister som allerede er knyttet til en sak, beholder trinnene sine — bare malen fjernes.',
-        'badge_both' => 'BEGGE',
+        'badge_both' => 'SAK & OPPGAVE',
         'badge_ticket' => 'SAK',
         'badge_task' => 'OPPGAVE',
     ],

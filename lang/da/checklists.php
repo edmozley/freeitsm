@@ -76,7 +76,7 @@ return [
         'no_steps' => 'Ingen tjekliste-trin defineret',
         'delete_title' => 'Slet skabelon',
         'delete_confirm' => 'Slet "{name}"? Tjeklister, der allerede er vedhæftet en sag, bevarer deres trin - kun skabelonen fjernes.',
-        'badge_both' => 'BEGGE',
+        'badge_both' => 'SAG & OPGAVE',
         'badge_ticket' => 'SAG',
         'badge_task' => 'OPGAVE',
     ],
