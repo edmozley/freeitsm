@@ -11622,18 +11622,20 @@ CREATE TABLE IF NOT EXISTS `purchase_order_statuses` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- A purchase order: received (someone sent it to us) or issued (we sent it). The other
--- party is a supplier, or a customer company (tenant) and optionally a person there - the
--- same party model as contracts (includes/contract_party.php).
+-- party is a supplier, a customer company (tenant) and optionally a person there - the
+-- same party model as contracts (includes/contract_party.php) - or a one-off organisation
+-- named on the PO itself (party_type other), which @acelr22 asked for.
 CREATE TABLE IF NOT EXISTS `purchase_orders` (
     `id`                       INT NOT NULL AUTO_INCREMENT,
     `tenant_id`                INT NULL,
     `number`                   VARCHAR(80) NULL,
     `number_issued_datetime`   DATETIME NULL,
     `direction`                VARCHAR(10) NOT NULL DEFAULT 'received',   -- received | issued
-    `party_type`               VARCHAR(10) NOT NULL DEFAULT 'supplier',   -- supplier | customer
+    `party_type`               VARCHAR(10) NOT NULL DEFAULT 'supplier',   -- supplier | customer | other
     `supplier_id`              INT NULL,
     `customer_tenant_id`       INT NULL,
     `customer_user_id`         INT NULL,
+    `party_name`               VARCHAR(255) NULL,                          -- a one-off organisation (party_type other)
     `their_reference`          VARCHAR(100) NULL,
     `po_date`                  DATE NULL,
     `title`                    VARCHAR(255) NOT NULL,

@@ -7636,6 +7636,7 @@ return [
         'supplier_id'              => 'INT NULL',
         'customer_tenant_id'       => 'INT NULL',
         'customer_user_id'         => 'INT NULL',
+        'party_name'               => 'VARCHAR(255) NULL',   // a one-off organisation (party_type other, @acelr22)
         'their_reference'          => 'VARCHAR(100) NULL',
         'po_date'                  => 'DATE NULL',
         'title'                    => 'VARCHAR(255) NOT NULL',
