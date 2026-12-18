@@ -94,6 +94,9 @@ try {
             require_once __DIR__ . '/../../includes/services/access_services.php';
             $form['catalogue']['access_service_id'] = AccessServicesService::forForm($conn, $formId);
             $form['catalogue']['access_ready'] = AccessServicesService::formsReady($conn);
+            // GH #572: who gets it ('' = the requester).
+            $form['catalogue']['access_recipient_ready'] = AccessServicesService::recipientReady($conn);
+            $form['catalogue']['access_recipient_question'] = AccessServicesService::recipientQuestionForForm($conn, $formId) ?? '';
             // GH #348 slice 3: where an approved request's ticket goes.
             if (catalogueRoutingAvailable($conn)) {
                 $rs = $conn->prepare('SELECT catalogue_ticket_team_id, catalogue_ticket_analyst_id, catalogue_ticket_type_id FROM forms WHERE id = ?');

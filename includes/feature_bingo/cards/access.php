@@ -111,4 +111,17 @@ return [
         'link'     => 'access/help.php#policy_first',
         'check'    => ['rows', 'access_services', "policy_course_id IS NOT NULL AND is_demo = 0"],
     ],
+    [
+        // GH #572: a catalogue item gives the access to the person chosen in a People question.
+        'id'       => 'access.request_for_someone',
+        'module'   => 'access',
+        'tier'     => 'extra',
+        'category' => 'customer',
+        'title'    => 'Access asked for someone else',
+        'what'     => 'A head of department asks on the portal for a member of staff: the item\'s To names its People question, and approval gives the access to that person - checked when it is asked, never decided by either of them.',
+        'why'      => 'The person who knows the access is needed asks; the person who needs it gets it; and the record says both.',
+        'done'     => 'An access request has been made for somebody else.',
+        'link'     => 'access/help.php#services',
+        'check'    => ['rows', 'form_submissions', "access_recipient_user_id IS NOT NULL AND is_demo = 0"],
+    ],
 ];

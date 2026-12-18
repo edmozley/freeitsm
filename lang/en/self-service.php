@@ -144,6 +144,7 @@ return [
         'ends_pick'       => 'Choose the date the access ends.',
         'ends_saved'      => 'Saved - the access ends when you said.',
         'source_request'  => 'from your request',
+        'source_request_for' => 'requested for you by {name}, request #{id}',   // GH #572
         'source_analyst'  => 'given by the service desk',
         'source_owner'    => 'given by the service\'s owner',
         'source_directory' => 'already in the group',

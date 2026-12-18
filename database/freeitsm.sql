@@ -944,6 +944,8 @@ CREATE TABLE IF NOT EXISTS `users` (
     -- deputy may decide while the owner is away, when Forms -> Settings says the
     -- deputy is only cover. NULL = here.
     `approvals_away_until` DATE NULL,
+    -- Discussion #330 / GH #572: "Never appear in portal lookups" (People questions on the portal).
+    `portal_lookup_hidden` TINYINT(1) NOT NULL DEFAULT 0,
 
     -- What the DIRECTORY calls them, which is not the same fact as what they
     -- type into the portal. sAMAccountName is unique only within one directory,
@@ -7344,6 +7346,8 @@ CREATE TABLE IF NOT EXISTS `forms` (
     -- GH #505: approving a request for this item gives the requester this access service.
     -- Carried to a new version by createVersion() (accessFormCopy).
     `access_service_id`           INT NULL,
+    -- GH #572: who gets it - NULL = the requester, or the label of a People question on the form.
+    `access_recipient_question`   VARCHAR(255) NULL,
     `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer (#1297)
     PRIMARY KEY (`id`),
     KEY `idx_forms_approval_chain` (`approval_chain_id`),
@@ -7474,6 +7478,8 @@ CREATE TABLE IF NOT EXISTS `form_submissions` (
     `catalogue_price_period` VARCHAR(10) NULL,
     -- GH #505: the access service the item granted when it was asked for (a snapshot).
     `access_service_id`      INT NULL,
+    -- GH #572: the person the access is for, as asked (a snapshot); NULL = the requester.
+    `access_recipient_user_id` INT NULL,
     `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer (#1297)
     PRIMARY KEY (`id`),
     KEY `idx_form_submissions_user` (`submitted_by_user_id`),

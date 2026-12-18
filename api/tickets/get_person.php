@@ -63,6 +63,14 @@ try {
         ? array_values(userDirectoryOwnedFields($u['managed_protocol'] ?? null, (int)($u['managed_write_back'] ?? 0) === 1))
         : [];
     $u['is_active'] = (int)($u['is_active'] ?? 1) === 1;
+    // Discussion #330 / GH #572: "Never appear in portal lookups" - null before Verification (the box stays hidden).
+    if (userPortalLookupHiddenReady($conn)) {
+        $ph = $conn->prepare('SELECT portal_lookup_hidden FROM users WHERE id = ?');
+        $ph->execute([(int)$u['id']]);
+        $u['portal_lookup_hidden'] = (bool)$ph->fetchColumn();
+    } else {
+        $u['portal_lookup_hidden'] = null;
+    }
     // GH #279: their custom fields - the shared ones plus their company's own.
     require_once '../../includes/services/record_fields.php';
     // GH #398: the other companies they may raise requests for.

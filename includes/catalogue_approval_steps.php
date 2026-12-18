@@ -31,6 +31,7 @@
  * Step shape (one entry of the JSON list, as catalogueNormaliseSteps() returns it):
  *   {"name": "Finance", "who": "person"|"team"|"manager"|"cc_owner"|"svc_owner",
  *    "cc_question": "Cost centre" | "" (the requester's own),          (cc_owner - Part C2)
+ *    "manager_of": "requester" | "recipient",                           (manager - GH #572)
  *    "approver_id": 12, "exclude_requester": 0|1,                       (person)
  *    "team_id": 4, "approvals_required": 2, "rejections_required": 1,   (team)
  *    "when": null | {"match": "all"|"any", "rules": [{"question": "Order total", "op": "greater_than", "value": "5000"}]},
@@ -140,6 +141,8 @@ function catalogueNormaliseStepPolicy(PDO $conn, array $s, string $what, callabl
         $p = ['who' => $who, 'approver_id' => null, 'team_id' => null, 'approvals_required' => null,
               'rejections_required' => null, 'exclude_requester' => 1];
         if ($who === 'cc_owner') $p['cc_question'] = mb_substr(trim((string)($s['cc_question'] ?? '')), 0, 255);
+        // GH #572: whose manager - the requester's (default, as before) or the recipient's.
+        if ($who === 'manager') $p['manager_of'] = ($s['manager_of'] ?? '') === 'recipient' ? 'recipient' : 'requester';
         return $p;
     }
     if ($who === 'team') {
@@ -290,8 +293,11 @@ function catalogueStepColumns(array $p): array {
     $team = ($p['who'] ?? '') === 'team';
     $people = in_array($p['who'] ?? '', ['manager', 'cc_owner', 'svc_owner'], true);   // Part C2, GH #505
     if ($people) {
+        // GH #572: "the recipient's manager" is its own kind on the request, so it is known
+        // before the step list is stored (catalogueStepPeople() reads it as a manager step).
+        $kind = $p['who'] === 'manager' && ($p['manager_of'] ?? '') === 'recipient' ? 'manager_rcpt' : $p['who'];
         return ['approver_id' => null, 'approval_team_id' => null, 'approvals_required' => null, 'rejections_required' => null,
-                'approval_exclude_requester' => 1, 'approver_kind' => $p['who'],
+                'approval_exclude_requester' => 1, 'approver_kind' => $kind,
                 'approval_cost_centre_id' => $p['who'] === 'cc_owner' ? ((int)($p['cost_centre_id'] ?? 0) ?: null) : null];
     }
     return [
@@ -354,11 +360,18 @@ function catalogueStepFindsNobody(PDO $conn, array $cols, array $sub): bool {
  * @return array{cols:array, fallback:?string} the columns to store, and the fallback used ("step" / "default") or null
  */
 function catalogueReachStep(PDO $conn, array $step, array $sub): array {
+    // GH #572: access asked for somebody else - neither of them decides ANY step, whatever
+    // a named-person step's "exclude the requester" says (catalogueAnalystIsRequester()
+    // matches the recipient too). TRAP: forced here, where every step is reached, so a
+    // later step or a fallback cannot slip back to the form's own tick.
+    $forced = (int)($sub['access_recipient_user_id'] ?? 0) > 0;
     $cols = catalogueStepColumns($step);
+    if ($forced) $cols['approval_exclude_requester'] = 1;
     if (!catalogueStepFindsNobody($conn, $cols, $sub)) return ['cols' => $cols, 'fallback' => null];
     foreach (['step' => $step['fallback'] ?? null, 'default' => catalogueDefaultFallback($conn)] as $kind => $fb) {
         if (!$fb) continue;
         $fbCols = catalogueStepColumns($fb);
+        if ($forced) $fbCols['approval_exclude_requester'] = 1;
         if (!catalogueStepFindsNobody($conn, $fbCols, $sub)) return ['cols' => $fbCols, 'fallback' => $kind];
     }
     return ['cols' => $cols, 'fallback' => null];

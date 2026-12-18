@@ -540,6 +540,10 @@
     font-weight: 600;
 }
 
+/* Discussion #330 / GH #572: the people groups that may use a People question on the portal. */
+.field-portal-groups { margin-top: var(--space-2, 8px); padding-left: var(--space-4, 16px); display: flex; flex-direction: column; gap: var(--space-1, 4px); }
+.field-portal-groups .field-hint { margin: var(--space-1, 4px) 0 0; font-size: var(--font-size-xs, 11px); color: var(--text-dim, #888); }
+
 .option-item {
     display: flex;
     align-items: center;
@@ -1410,3 +1414,5 @@
 .fa-access select { padding: 6px 10px; border: 1px solid var(--border); border-radius: 5px; background: var(--surface);
     color: var(--text); font-size: var(--font-size-md); min-width: 240px; }
 .fa-access .fa-note { flex-basis: 100%; margin: 0; }
+/* GH #572: "To" - its own row inside the box, laid out like "Give access to" above it. */
+.fa-access .fa-access-to { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2, 8px) var(--space-3, 12px); }

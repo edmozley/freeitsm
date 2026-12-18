@@ -81,16 +81,23 @@ final class AccessPortal
         $kb = AccessServicesService::kbColReady($conn) ? 's.knowledge_article_id' : 'NULL';
         $ends = AccessServicesService::expiryReady($conn) ? 'g.expires_at' : 'NULL';
         $pol = AccessServicesService::policyColReady($conn) ? 's.policy_course_id' : 'NULL';
+        // GH #572: asked for by somebody else - "Requested for you by {name}, request #N".
+        $for = AccessServicesService::recipientReady($conn);
         $s = $conn->prepare("SELECT g.id, g.state, g.source, g.granted_datetime, g.created_datetime, $ends AS ends, $pol AS policy_course_id, s.id AS service_id, s.name, s.description,
-                                    s.removal_mode, s.removal_form_id, $kb AS knowledge_article_id,
+                                    s.removal_mode, s.removal_form_id, $kb AS knowledge_article_id, g.submission_id,
+                                    " . ($for ? "CASE WHEN fs.access_recipient_user_id = g.user_id AND fs.submitted_by_user_id <> g.user_id
+                                                     THEN COALESCE(NULLIF(ru.display_name, ''), ru.email) END" : 'NULL') . " AS requested_by,
                                     (SELECT r.id FROM access_requests r WHERE r.grant_id = g.id AND r.state = 'pending' LIMIT 1) AS pending_request
                                FROM access_grants g JOIN access_services s ON s.id = g.service_id
+                               " . ($for ? "LEFT JOIN form_submissions fs ON fs.id = g.submission_id LEFT JOIN users ru ON ru.id = fs.submitted_by_user_id" : '') . "
                               WHERE g.user_id = ? AND g.state <> 'removed'
                            ORDER BY s.name");
         $s->execute([$userId]);
         $rows = array_map(fn($r) => [
             'grant_id' => (int)$r['id'], 'service_id' => (int)$r['service_id'], 'name' => $r['name'], 'description' => $r['description'],
             'state' => $r['state'], 'source' => $r['source'], 'since' => $r['granted_datetime'] ?: $r['created_datetime'],
+            'requested_by' => $r['requested_by'] !== null ? (string)$r['requested_by'] : null,   // GH #572
+            'request_id' => $r['requested_by'] !== null && $r['submission_id'] !== null ? (int)$r['submission_id'] : null,
             'removal' => $r['removal_mode'], 'removal_form_id' => $r['removal_form_id'] !== null ? (int)$r['removal_form_id'] : null,
             'pending' => $r['pending_request'] !== null,
             // Stage 4: the service's how-to article - only when THIS person may read it on the portal.

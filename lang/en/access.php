@@ -309,6 +309,10 @@ return [
         'flag_self_title'=> 'This is the reviewer\'s own access.',
     ],
 
+    // GH #572: the recipient's bell when access somebody asked for them has been given.
+    'given' => [
+        'body' => 'Requested for you by {requester} (request #{request}).',
+    ],
     'help' => [
         'guide'       => 'Guide',
         'hero_heading' => 'Access',
@@ -336,6 +340,7 @@ return [
             'p2'    => 'Each group says how it is changed: **Entra ID** or **Active Directory** (FreeITSM changes the group itself, once an administrator has turned on directory writes), **Workflow** (another system does it and reports back), or **By hand** (a task for your team).',
             'p3'    => '**Giving it up** decides what happens when someone asks to leave on the portal: straight away, the owner approves, or through a catalogue item\'s own steps. **Keep at least** stops a service being left with too few members.',
             'p4'    => 'To give a service from a request, open the catalogue item in the form designer and choose it under **Give access to**. The owner can be one of the item\'s approval steps.',
+            'p5'    => '**For somebody else** (a head of department asking for a member of staff): give the item a People question that the chosen people groups may use on the portal, then set **To** beside Give access to. Approval gives the access to the person chosen, who must belong to the service\'s company; neither they nor the person asking decides any step, and they are told once it is given.',
         ],
         'members' => [
             'nav'   => 'A service\'s page',

@@ -280,7 +280,10 @@ return [
         'default_need'   => 'Choose who it goes to, or choose Nobody.',
         'default_saved'  => 'Saved',
         // GH #160 Part C2: managers and cost centre owners, deciding in the portal.
-        'mode_manager'   => "The requester's manager",
+        'mode_manager'   => 'The manager',   // GH #572: whose is chosen beside it (was "The requester's manager")
+        'manager_of_requester' => "Of the person who asks",   // GH #572
+        'manager_of_recipient' => "Of the person the access is for",   // GH #572
+        'manager_rcpt_hint'    => "For an item that gives access to somebody else (its To, under What happens next). For a request with nobody else named it is the requester's manager. If that manager is the person who asked, nobody can decide this step - it goes to its fallback, or waits for an administrator.",
         'mode_cc_owner'  => 'The owner of a cost centre',
         'mode_svc_owner' => "The access service's owner",   // GH #505
         'svc_owner_hint' => "The owner of the access service this item gives (its Give access to, under What happens next) - a person or a people group - or its deputy decides, on the portal's Approvals page.",
@@ -404,6 +407,14 @@ return [
         'access_hint_at_once'  => 'This item does not ask for approval, and this service may be given without one - so the person who asks gets it straight away.',
         'access_hint_no_approver' => 'This item needs approval but nobody is chosen to give it yet, so nobody is given access until a request is approved.',
         'access_hint_none'     => 'Choose an access service to add the person who asks to its groups once the request is approved.',
+        // GH #572: who gets it - the requester, or the person chosen in a People question.
+        'access_to_label'      => 'To',
+        'access_hint_for'      => 'When a request is approved, the person chosen in "{q}" is added to the service\'s groups - not the person who asked. An approval step can be "The access service\'s owner" or the manager of that person.',
+        'access_to_requester'  => 'The person who asks',
+        'access_to_question'   => 'The person chosen in "{q}"',
+        'access_to_hint'       => "Mark that question Required, so every request names somebody - left empty, the access goes to the person who asks. The person chosen must belong to the service's company and is checked when the request is sent. Neither they nor the person who asks decides any approval step.",
+        'access_to_hint_requester' => 'To give access to somebody else - a member of staff a head of department asks for - choose the People question that names them.',
+        'access_to_hint_none'  => 'To give access to somebody else, add a Lookup question with the source People, then choose it here.',
         'when_rejected'        => 'When rejected',
         'add'                  => 'Add',
         'none'                 => 'Nothing happens.',
@@ -502,6 +513,11 @@ return [
         'lookup_class'     => 'Only objects of this kind',
         'lookup_class_any' => 'Any kind',
         'lookup_portal' => 'Customers can use this on the portal',
+        // Discussion #330 / GH #572: People on the portal, for chosen people groups only.
+        'lookup_portal_people'       => 'Chosen people groups can use this on the portal',
+        'lookup_portal_groups'       => 'Who may use it',
+        'lookup_portal_groups_none'  => 'There are no people groups yet (Tickets -> Users -> Groups).',
+        'lookup_portal_people_hint'  => "Only people in a ticked group see this question on the portal. They find colleagues in their own company by name, and see names only. Nobody marked Never appear in portal lookups is offered. With no group ticked, the question stays staff-only.",
         'lookup_src_user' => 'People',
 
         'lookup_src_company' => 'Companies',   // GH #367
@@ -1334,7 +1350,7 @@ return [
         'lookup_cmdb_title'  => 'Infrastructure',
         'lookup_cmdb_body'   => 'Servers, services, applications and databases from your CMDB. Use it for "which system is affected?". Choose a class under Only objects of this kind and it offers just that kind - keep your job positions as a class in the CMDB, say, and every form that asks for a position picks from the same list.',
         'lookup_user_title'  => 'People',
-        'lookup_user_body'   => 'Your staff directory. Searchable by name, email, username, employee ID, job title, department, office, phone and the person\'s custom fields. Use it for "who is the new starter\'s manager?". Staff only, never available on the customer portal.',
+        'lookup_user_body'   => 'Your staff directory. Searchable by name, email, username, employee ID, job title, department, office, phone and the person\'s custom fields. Use it for "who is the new starter\'s manager?". Staff only - unless you tick Chosen people groups can use this on the portal and the groups: those people then find colleagues in their own company by name only, never anybody marked Never appear in portal lookups.',
 
         'lookup_company_title' => 'Companies',   // GH #367
         'lookup_company_body' => 'The companies you serve, from People → Companies - only those the person filling it in can reach. Searchable by name, code, external reference, tax ID and your company custom fields. Use it for "which company is this for?". Staff only, never available on the customer portal.',
@@ -1344,7 +1360,7 @@ return [
         'lookup_cost_centre_body' => 'Your company\'s active cost centres from System → Cost Centres, shown as code and name - "0010 - Logistics". Use it for "which budget is this for?". Tick Start on the requester\'s own cost centre and the form opens on theirs; they can change it.',   // GH #160
         'lookup_stored'      => 'Both the name and the link to the record are kept. Rename a machine later and an old submission still says what it said at the time, while the answer still points at the right record.',
         'lookup_portal_title' => 'Customers only see their own',
-        'lookup_portal'      => 'A lookup is not offered on the self-service portal unless you tick it for that field, and a customer only ever sees records belonging to their own company. The staff directory is never offered to customers, whatever you tick. A lookup a customer cannot use is left off the form on the portal altogether, so a required one never stops them sending it.',
+        'lookup_portal'      => 'A lookup is not offered on the self-service portal unless you tick it for that field, and a customer only ever sees records belonging to their own company. A People lookup goes further: it is offered only to the people groups you tick on it, finds colleagues by name and shows names only, and never offers anybody marked Never appear in portal lookups on their person record - so a head of department can name a member of staff without seeing the directory. A lookup a customer cannot use is left off the form on the portal altogether, so a required one never stops them sending it.',
 
         // Section 3: Filling in forms
         'filling_title' => 'Filling in forms',

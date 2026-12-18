@@ -821,6 +821,14 @@ foreach ($formActionDefs as $def) {
                             <option value=""><?php echo htmlspecialchars(t('forms.actions.access_none')); ?></option>
                         </select>
                         <small class="fa-note" id="faAccessHint"></small>
+                        <?php /* GH #572: who gets it - the requester, or the person chosen in a People question. */ ?>
+                        <div class="fa-access-to" id="faAccessToRow" style="display:none;">
+                            <label for="faAccessTo"><?php echo htmlspecialchars(t('forms.actions.access_to_label')); ?></label>
+                            <select id="faAccessTo">
+                                <option value=""><?php echo htmlspecialchars(t('forms.actions.access_to_requester')); ?></option>
+                            </select>
+                            <small class="fa-note" id="faAccessToHint"></small>
+                        </div>
                     </div>
                     <div class="fa-list" id="faListApproved"></div>
                 </section>
@@ -935,7 +943,7 @@ foreach ($formActionDefs as $def) {
                 loadFormForEdit(currentFormId);
             } else {
                 document.getElementById('editorTitle').textContent = window.t('forms.editor.title_new');
-                accessLoad({ access_ready: true });   // GH #505: a new item can give access too (the list says if it is ready)
+                accessLoad({ access_ready: true, access_recipient_ready: true });   // GH #505 / #572: a new item can give access too (the list says if it is ready)
                 renderFields();
                 updatePreview();
             }
@@ -1394,6 +1402,7 @@ foreach ($formActionDefs as $def) {
                 catalogue_price_period: document.getElementById('cardPeriod').value,
                 catalogue_image_path: cardImagePath || '',
                 ...(accessReady ? { access_service_id: document.getElementById('faAccessService').value || null } : {}),   // GH #505
+                ...(accessToReady ? { access_recipient_question: document.getElementById('faAccessTo').value } : {}),   // GH #572
                 ...(ROUTING_READY ? {
                     catalogue_ticket_team_id: document.getElementById('cardRouteTeam').value,
                     catalogue_ticket_analyst_id: document.getElementById('cardRouteAnalyst').value,
@@ -1408,10 +1417,41 @@ foreach ($formActionDefs as $def) {
         let faRequiresApproval = false;
         let accessWanted = null;
         let accessServices = [];   // the options list, for each service's "Give it without approval"
+        // GH #572: "To" - '' = the requester, else the LABEL of a People question (a lookup
+        // whose source is People). Labels, like a step's cost-centre question: field ids
+        // change with every version. Refilled from the questions on screen each time it opens.
+        let accessToReady = false;
+        let accessToWanted = '';
+        function accessToFill() {
+            const sel = document.getElementById('faAccessTo');
+            const keep = sel.value || accessToWanted;
+            const labels = (fields || []).filter(f => f.field_type === 'lookup' && f.config && f.config.lookup_source === 'user' && String(f.label || '').trim())
+                .map(f => String(f.label).trim()).filter((l, i, all) => all.indexOf(l) === i);
+            // A question named before but no longer on the form stays visible, so it is not lost silently.
+            if (keep && labels.indexOf(keep) === -1) labels.push(keep);
+            sel.innerHTML = '<option value="">' + escHtml(window.t('forms.actions.access_to_requester')) + '</option>'
+                + labels.map(l => '<option value="' + escHtml(l) + '">' + escHtml(window.t('forms.actions.access_to_question', { q: l })) + '</option>').join('');
+            sel.value = keep || '';
+            document.getElementById('faAccessToHint').textContent = window.t(sel.value ? 'forms.actions.access_to_hint'
+                : labels.length ? 'forms.actions.access_to_hint_requester' : 'forms.actions.access_to_hint_none');
+        }
+        function accessToShow() {
+            if (!accessToReady) return;
+            document.getElementById('faAccessToRow').style.display = document.getElementById('faAccessService').value ? '' : 'none';
+        }
         async function accessLoad(c) {
             const row = document.getElementById('faAccessRow');
             if (!row || !c || !c.access_ready) return;
             accessWanted = c.access_service_id || null;
+            if (c.access_recipient_ready) {
+                accessToWanted = c.access_recipient_question || '';
+                accessToReady = true;
+                accessToFill();
+                const to = document.getElementById('faAccessTo');
+                to.addEventListener('focus', accessToFill);
+                to.addEventListener('mousedown', accessToFill);
+                to.addEventListener('change', () => { accessToWanted = to.value; markDirty(); accessToFill(); accessHint(); });
+            }
             try {
                 const d = await (await fetch(API_BASE + 'access_services.php?action=options')).json();
                 if (!d.success || !d.ready) return;
@@ -1424,12 +1464,15 @@ foreach ($formActionDefs as $def) {
                 row.style.display = '';
                 accessReady = true;
                 accessHint();
-                sel.addEventListener('change', () => { markDirty(); accessHint(); });
+                accessToShow();
+                sel.addEventListener('change', () => { markDirty(); accessHint(); accessToShow(); });
             } catch (e) { /* the row stays hidden - nothing is sent, nothing is lost */ }
         }
         function accessHint() {
             const v = document.getElementById('faAccessService').value;
+            const toQ = accessToReady ? document.getElementById('faAccessTo').value : '';
             document.getElementById('faAccessHint').textContent = !v ? window.t('forms.actions.access_hint_none')
+                : (faGated && toQ) ? window.t('forms.actions.access_hint_for', { q: toQ })   // GH #572
                 : window.t(faGated ? 'forms.actions.access_hint'
                     : faRequiresApproval ? 'forms.actions.access_hint_no_approver'
                     : (accessServices.find(s => String(s.id) === String(v)) || {}).grant_without_approval ? 'forms.actions.access_hint_at_once'
@@ -1767,7 +1810,8 @@ foreach ($formActionDefs as $def) {
             { key: 'location', portalSafe: true },   // GH #311
             { key: 'consumable', portalSafe: true },   // Assets -> Consumables (5.8.0)
             { key: 'cost_centre', portalSafe: true },   // GH #160 Part A
-            { key: 'user',  portalSafe: false },
+            // Discussion #330 / GH #572: People only for the chosen people groups (`portalGroups`).
+            { key: 'user',  portalSafe: false, portalGroups: true },
             { key: 'company', portalSafe: false }   // GH #367
         ];
         function lookupSourceOf(f) {
@@ -1780,7 +1824,8 @@ foreach ($formActionDefs as $def) {
             // Changing source can invalidate the portal tick (user is never
             // portal-safe), so drop it rather than leave a tick that does nothing.
             const meta = LOOKUP_SOURCES.find(x => x.key === src);
-            if (!meta || !meta.portalSafe) delete fields[i].config.portal_lookup;
+            if (!meta || !(meta.portalSafe || meta.portalGroups)) delete fields[i].config.portal_lookup;
+            if (!meta || !meta.portalGroups) delete fields[i].config.portal_groups;
             if (src !== 'cmdb') delete fields[i].config.lookup_filters;
             if (src !== 'cost_centre') delete fields[i].config.lookup_start_own;
             renderFields(); markDirty();
@@ -1811,6 +1856,38 @@ foreach ($formActionDefs as $def) {
             fields[i].config = fields[i].config || {};
             if (on) fields[i].config.portal_lookup = true; else delete fields[i].config.portal_lookup;
             markDirty();
+            if (lookupSourceOf(fields[i]) === 'user') renderFields();   // the group picker follows the tick
+        }
+        // Discussion #330 / GH #572: the people groups that may use a People question on the
+        // portal. Loaded once from the audience endpoint (the same people groups).
+        let peopleGroupsForPortal = null;
+        async function loadPeopleGroupsForPortal() {
+            if (peopleGroupsForPortal !== null) return;
+            peopleGroupsForPortal = [];
+            try {
+                const d = await (await fetch(API_BASE + 'audience.php?form_id=' + encodeURIComponent(currentFormId || 0))).json();
+                peopleGroupsForPortal = (d.groups || []).map(g => ({ id: Number(g.id), name: g.name }));
+            } catch (e) { /* no list = nothing to tick; the question stays staff-only */ }
+            renderFields();
+        }
+        function toggleLookupPortalGroup(i, gid, on) {
+            fields[i].config = fields[i].config || {};
+            const set = new Set((fields[i].config.portal_groups || []).map(Number));
+            if (on) set.add(Number(gid)); else set.delete(Number(gid));
+            if (set.size) fields[i].config.portal_groups = Array.from(set); else delete fields[i].config.portal_groups;
+            markDirty();
+        }
+        function portalGroupsHtml(i, f) {
+            if (peopleGroupsForPortal === null) { loadPeopleGroupsForPortal(); return ''; }
+            const on = new Set(((f.config && f.config.portal_groups) || []).map(Number));
+            return `<div class="field-portal-groups">
+                        <div class="field-options-label">${esc(window.t('forms.field.lookup_portal_groups'))}</div>
+                        ${peopleGroupsForPortal.length ? peopleGroupsForPortal.map(g => `
+                            <label class="field-required-toggle"><input type="checkbox" ${on.has(g.id) ? 'checked' : ''}
+                                   onchange="toggleLookupPortalGroup(${i}, ${g.id}, this.checked)"> ${esc(g.name)}</label>`).join('')
+                          : `<p class="field-hint">${esc(window.t('forms.field.lookup_portal_groups_none'))}</p>`}
+                        <p class="field-hint">${esc(window.t('forms.field.lookup_portal_people_hint'))}</p>
+                    </div>`;
         }
         function dateModeOf(f) {
             const m = f.config && f.config.date_mode;
@@ -1889,7 +1966,7 @@ foreach ($formActionDefs as $def) {
                Inverted: everything survives by default, and only the keys
                rebuilt below are taken over. A key added tomorrow needs no
                change here and cannot be lost. */
-            const MANAGED = ['date_mode', 'lookup_source', 'portal_lookup', 'lookup_filters', 'visible_if', 'calc_lines'];
+            const MANAGED = ['date_mode', 'lookup_source', 'portal_lookup', 'portal_groups', 'lookup_filters', 'visible_if', 'calc_lines'];
             const prev = (f.config && typeof f.config === 'object') ? f.config : {};
             const out = {};
             Object.keys(prev).forEach(function (k) {
@@ -1900,6 +1977,8 @@ foreach ($formActionDefs as $def) {
             if (isLookupField(f.field_type)) {
                 out.lookup_source = lookupSourceOf(f);
                 if (f.config && f.config.portal_lookup) out.portal_lookup = true;
+                // Discussion #330 / GH #572: who may use a People question on the portal.
+                if (out.lookup_source === 'user' && f.config && Array.isArray(f.config.portal_groups) && f.config.portal_groups.length) out.portal_groups = f.config.portal_groups;
                 if (f.config && Array.isArray(f.config.lookup_filters) && f.config.lookup_filters.length) out.lookup_filters = f.config.lookup_filters;
             }
 
@@ -2158,12 +2237,13 @@ foreach ($formActionDefs as $def) {
                                            onchange="setLookupStartOwn(${i}, this.checked)">
                                     ${esc(window.t('forms.field.lookup_start_own'))}
                                 </label>` : ''}
-                            ${meta && meta.portalSafe ? `
+                            ${meta && (meta.portalSafe || meta.portalGroups) ? `
                                 <label class="field-required-toggle" style="margin-top:var(--space-2, 8px);">
                                     <input type="checkbox" ${f.config && f.config.portal_lookup ? 'checked' : ''}
                                            onchange="setLookupPortal(${i}, this.checked)">
-                                    ${esc(window.t('forms.field.lookup_portal'))}
-                                </label>` : ''}
+                                    ${esc(window.t(meta.portalGroups ? 'forms.field.lookup_portal_people' : 'forms.field.lookup_portal'))}
+                                </label>
+                                ${meta.portalGroups && f.config && f.config.portal_lookup ? portalGroupsHtml(i, f) : ''}` : ''}
                         </div>`;
                 }
 

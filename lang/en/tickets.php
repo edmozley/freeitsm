@@ -3129,6 +3129,9 @@ return [
             'location'                   => 'Location',
             'location_none'              => 'None',
             'location_help'              => 'Where this person sits, from System -> Locations. Separate from Office, which a directory may fill in. New tickets they raise can take it.',
+            // Discussion #330 / GH #572
+            'portal_hidden'              => 'Never appear in portal lookups',
+            'portal_hidden_help'         => 'Leaves this person out of every People question on the self-service portal - for example a question a head of department uses to ask for access for a member of staff. Analysts still find them as before.',
             'company_auto'               => 'Work it out from their email address',
             'company_help'               => 'Which company this person belongs to. Tickets they raise in the self-service portal are filed here; without one they land in triage.',
             'password'                   => 'Password',

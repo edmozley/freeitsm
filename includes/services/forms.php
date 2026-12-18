@@ -328,8 +328,23 @@ class FormsService
             'custom_values' => ['values' => 'person_field_values', 'record_col' => 'user_id', 'defs' => 'person_fields'],
             'tenant_col'  => 'tenant_id',
             // ⚠️ A staff directory with email addresses. Never a customer's to
-            // browse, whatever a form builder ticks.
+            // browse, whatever a form builder ticks...
             'portal_safe' => false,
+            // ...EXCEPT through the three rules promised on discussion #330 (built for
+            // GH #572, a head of department asking for access for a member of staff):
+            //   1. off unless the question is ticked for the portal AND names the people
+            //      groups that may use it - and the person asking is in one of them
+            //      (lookupPortalAllowed());
+            //   2. their own company only, names only: searched by name, shown by name;
+            //   3. nobody marked "Never appear in portal lookups" (users.portal_lookup_hidden),
+            //      and only active people.
+            // Used by lookupSearch() and lookupValueAllowed() with $portal = true, so the
+            // list and the submit can never disagree.
+            'portal_people' => [
+                'search_cols' => ['display_name', 'preferred_name'],
+                'where'       => 'is_active = 1 AND COALESCE(portal_lookup_hidden, 0) = 0',
+                'needs_col'   => 'portal_lookup_hidden',
+            ],
         ],
         // GH #160 Part A: the company's cost centres (System -> Cost Centres). Labelled
         // "0010 - Logistics" (`label_sql`): two companies can both have a 0010, and a
@@ -474,14 +489,40 @@ class FormsService
      *
      * @param array $field  a form_fields row or payload field; config may be an array or JSON text
      */
-    public static function lookupPortalAllowed(array $field): bool
+    public static function lookupPortalAllowed(array $field, ?PDO $conn = null, ?int $portalUserId = null): bool
     {
         $src = self::lookupSourceOf($field);
-        if ($src === null || empty(self::LOOKUP_SOURCES[$src]['portal_safe'])) return false;
-
+        if ($src === null) return false;
         $config = $field['config'] ?? null;
         if (is_string($config)) $config = json_decode($config, true);
-        return is_array($config) && !empty($config['portal_lookup']);
+        if (!is_array($config) || empty($config['portal_lookup'])) return false;
+        if (!empty(self::LOOKUP_SOURCES[$src]['portal_safe'])) return true;
+
+        // Discussion #330 / GH #572: People, for the chosen people groups only. TRAP: fails
+        // closed - with no connection or no portal user (a caller that was not updated),
+        // no groups chosen, or before Database Verification added the hide column.
+        $pp = self::LOOKUP_SOURCES[$src]['portal_people'] ?? null;
+        if (!$pp || !$conn || !$portalUserId) return false;
+        $groups = array_values(array_filter(array_map('intval', (array)($config['portal_groups'] ?? [])), fn($g) => $g > 0));
+        if (!$groups || !self::lookupColumnExists($conn, self::LOOKUP_SOURCES[$src]['table'], $pp['needs_col'])) return false;
+        try {
+            $st = $conn->prepare("SELECT 1 FROM knowledge_user_group_members m
+                                    JOIN knowledge_user_groups g ON g.id = m.group_id AND g.is_active = 1
+                                   WHERE m.member_type = 'user' AND m.member_id = ?
+                                     AND (m.expires_at IS NULL OR m.expires_at > UTC_TIMESTAMP())
+                                     AND m.group_id IN (" . implode(',', $groups) . ") LIMIT 1");
+            $st->execute([$portalUserId]);
+            return (bool)$st->fetchColumn();
+        } catch (Throwable $e) {
+            error_log('FormsService::lookupPortalAllowed: ' . $e->getMessage());
+            return false;
+        }
+    }
+
+    /** Discussion #330: may a People question be offered on the portal at all (the column exists)? */
+    public static function portalPeopleReady(PDO $conn): bool
+    {
+        return self::lookupColumnExists($conn, 'users', 'portal_lookup_hidden');
     }
 
     /**
@@ -630,10 +671,11 @@ class FormsService
      * @param array $filters  lookupFiltersOf() the field - narrows what is offered (discussion #330)
      * @return array [['id'=>int,'label'=>string], …]
      */
-    public static function lookupSearch(PDO $conn, string $source, string $term, ?array $tenantIds, int $limit = 20, array $filters = []): array
+    public static function lookupSearch(PDO $conn, string $source, string $term, ?array $tenantIds, int $limit = 20, array $filters = [], bool $portal = false): array
     {
         if (!isset(self::LOOKUP_SOURCES[$source])) return [];
-        $s = self::LOOKUP_SOURCES[$source];
+        $s = self::portalSourceRules(self::LOOKUP_SOURCES[$source], $portal);
+        if ($s === null) return [];
 
         // ⚠️ An EMPTY array means "no companies", which must return nothing.
         // Treating it as "no filter" is the bug this comment exists to prevent:
@@ -658,7 +700,8 @@ class FormsService
                 $ors[]    = "`$col` LIKE ?";
                 $params[] = $like;
             }
-            // GH #367: a match in one of the record's custom fields counts too.
+            // GH #367: a match in one of the record's custom fields counts too (never for a
+            // portal People search - names only, discussion #330).
             $cv = $s['custom_values'] ?? null;
             if ($cv && self::lookupColumnExists($conn, $cv['values'], 'value_text') && self::lookupColumnExists($conn, $cv['defs'], 'is_deleted')) {
                 $ors[]    = "EXISTS (SELECT 1 FROM `{$cv['values']}` cv JOIN `{$cv['defs']}` cd ON cd.id = cv.field_id AND cd.is_deleted = 0
@@ -713,6 +756,22 @@ class FormsService
     }
 
     /**
+     * A source's rules for the PORTAL (discussion #330): a People source narrows to its
+     * `portal_people` - name columns only, no custom fields, active and not hidden. Other
+     * portal-safe sources are unchanged. Null = not usable on the portal at all.
+     */
+    private static function portalSourceRules(array $s, bool $portal): ?array
+    {
+        if (!$portal || !empty($s['portal_safe'])) return $s;
+        $pp = $s['portal_people'] ?? null;
+        if (!$pp) return null;
+        $s['search_cols'] = $pp['search_cols'];
+        unset($s['custom_values']);
+        $s['where'] = trim(($s['where'] ?? '') !== '' ? $s['where'] . ' AND ' . $pp['where'] : $pp['where']);
+        return $s;
+    }
+
+    /**
      * Is this exact record one the person answering was allowed to pick?
      *
      * The generalisation of the rule already applied to dropdowns — *"a choice
@@ -726,10 +785,11 @@ class FormsService
      * @param ?array $tenantIds  companies whose rows may be picked; null means unrestricted, [] means none
      * @param array $filters  lookupFiltersOf() the field - the SAME narrowing the search applied
      */
-    public static function lookupValueAllowed(PDO $conn, string $source, int $id, ?array $tenantIds, array $filters = []): bool
+    public static function lookupValueAllowed(PDO $conn, string $source, int $id, ?array $tenantIds, array $filters = [], bool $portal = false): bool
     {
         if (!isset(self::LOOKUP_SOURCES[$source]) || $id <= 0) return false;
-        $s = self::LOOKUP_SOURCES[$source];
+        $s = self::portalSourceRules(self::LOOKUP_SOURCES[$source], $portal);
+        if ($s === null) return false;
         if ($tenantIds !== null && count($tenantIds) === 0) return false;
 
         $params = [$id];
@@ -2007,7 +2067,7 @@ class FormsService
         // must not stop the customer submitting a question they never saw.
         if ($portalUserId !== null) {
             foreach ($fields as $fl) {
-                if (($fl['field_type'] ?? '') === 'lookup' && !self::lookupPortalAllowed($fl)) $visible[(int)$fl['id']] = false;
+                if (($fl['field_type'] ?? '') === 'lookup' && !self::lookupPortalAllowed($fl, $conn, $portalUserId)) $visible[(int)$fl['id']] = false;
             }
         }
 
@@ -2138,12 +2198,12 @@ class FormsService
                     // "every company", so a requester's scope has to come from
                     // the requester. The search's two portal gates are repeated
                     // here because a crafted post never goes through the search.
-                    if ($portalUserId !== null && !self::lookupPortalAllowed($field)) {
+                    if ($portalUserId !== null && !self::lookupPortalAllowed($field, $conn, $portalUserId)) {
                         throw new ServiceError('validation', 'invalid_field',
                             '"' . $field['label'] . '" is not something you can choose.');
                     }
                     $scope = $portalUserId !== null ? self::lookupPortalScope($conn, $portalUserId) : $ctx->companyScope;
-                    $recordLabel = self::lookupValueAllowed($conn, $source, $lid, $scope, self::lookupFiltersOf($field))
+                    $recordLabel = self::lookupValueAllowed($conn, $source, $lid, $scope, self::lookupFiltersOf($field), $portalUserId !== null)
                         ? self::lookupRecordLabel($conn, $source, $lid)
                         : null;
                     if ($recordLabel === null) {
@@ -2190,14 +2250,23 @@ class FormsService
         // owner" step decides for it, and approval grants it.
         require_once __DIR__ . '/access_services.php';
         $accessServiceId = $portalUserId !== null ? AccessServicesService::forForm($conn, $formId) : null;
+        // GH #572: who the access is for - the person in the item's People question, else
+        // the requester (null). Refused HERE when they cannot have it (left, another company),
+        // rather than after every approval.
+        $accessRecipientId = $accessServiceId !== null
+            ? AccessServicesService::recipientForRequest($conn, $formId, $accessServiceId, (int)$portalUserId, $fieldsById, $normalised)
+            : null;
         if ($portalUserId !== null && !empty($form['requires_approval']) && $teamColumns) {
-            $stepPlan = catalogueStepsPlan($conn, $form, ['submitted_by_user_id' => $portalUserId, 'access_service_id' => $accessServiceId], $fieldsById, $normalised);
+            $stepPlan = catalogueStepsPlan($conn, $form, ['submitted_by_user_id' => $portalUserId, 'access_service_id' => $accessServiceId,
+                                                          'access_recipient_user_id' => $accessRecipientId], $fieldsById, $normalised);
             if ($stepPlan !== null) {
                 $gate = array_intersect_key($stepPlan, array_flip(['approver_id', 'approval_team_id', 'approvals_required',
                                                                    'rejections_required', 'approval_exclude_requester',
                                                                    'approver_kind', 'approval_cost_centre_id']));
             }
         }
+        // GH #572: for somebody else, the single named approver may not be either of them either.
+        if ($gate !== null && $accessRecipientId !== null) $gate['approval_exclude_requester'] = 1;
         $approvalStatus = $gate !== null ? 'pending' : 'not_required';
         $autoDecided = null;
 
@@ -2271,6 +2340,11 @@ class FormsService
                 $cols .= ', access_service_id';
                 $vals .= ', ?';
                 $args[] = $accessServiceId;
+                if ($accessRecipientId !== null) {   // GH #572 - recipientReady() is implied: it is only set then
+                    $cols .= ', access_recipient_user_id';
+                    $vals .= ', ?';
+                    $args[] = $accessRecipientId;
+                }
             }
             if (!empty($link['task_id'])) {
                 $cols .= ', task_id, tenant_id, client_reference';
@@ -2377,7 +2451,8 @@ class FormsService
         // out access unchecked. After the commit; a failure is a failed change, surfaced.
         if ($approvalStatus === 'not_required' && empty($form['requires_approval']) && $portalUserId !== null
             && $accessServiceId !== null && AccessServicesService::givesWithoutApproval($conn, $accessServiceId)) {
-            AccessServicesService::afterApproval($conn, ['id' => $submissionId, 'submitted_by_user_id' => $portalUserId, 'access_service_id' => $accessServiceId]);
+            AccessServicesService::afterApproval($conn, ['id' => $submissionId, 'submitted_by_user_id' => $portalUserId, 'access_service_id' => $accessServiceId,
+                                                         'access_recipient_user_id' => $accessRecipientId]);   // GH #572
         }
 
         // GH #160: no step applied, so it was approved at submission - now, after the
@@ -3565,6 +3640,15 @@ class FormsService
             } else {
                 unset($config['lookup_start_own']);
             }
+        }
+        /* Discussion #330 / GH #572: the people groups who may use a People question on the
+           portal - ids only, on a People lookup only; none = nobody (the question stays
+           staff-only even when ticked). Stored as a list of ints or not at all. */
+        if (array_key_exists('portal_groups', $config)) {
+            $g = ($type === 'lookup' && ($config['lookup_source'] ?? null) === 'user')
+                ? array_values(array_unique(array_filter(array_map('intval', (array)$config['portal_groups']), fn($x) => $x > 0)))
+                : [];
+            if ($g) $config['portal_groups'] = array_slice($g, 0, 50); else unset($config['portal_groups']);
         }
         /* A lookup's filters (discussion #330): only known kinds, on a source that
            allows them, with a real value. Empty means none, and is not stored. */

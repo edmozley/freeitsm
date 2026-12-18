@@ -265,6 +265,10 @@ class NotificationsService
             // service failed - to the analysts who manage access services, and to whoever
             // asked for it. On: a failed change is never silent (access_services.php).
             'access.change_failed'       => ['default' => true,  'entity' => 'access_service'],
+            // GH #572: somebody asked for access FOR you and it has been given - to that
+            // person's portal bell (AccessServicesService::tellRecipient()), never to staff.
+            // portal_only: an analyst's Preferences does not offer what they can never get.
+            'access.given'               => ['default' => true,  'entity' => 'access_grant', 'portal_only' => true],
             // GH #564: an analyst suggests their own reply template for everyone - to the
             // people with Manage the shared reply templates; and the decision back to them.
             // On: each is somebody waiting on you, or the answer you are waiting for.
@@ -335,6 +339,7 @@ class NotificationsService
                 $isAdmin ??= analystIsAdmin($conn, $analystId);
                 if (!$isAdmin) continue;
             }
+            if (!empty($meta['portal_only'])) continue;   // GH #572: only portal users are sent it
             $out[$key] = array_key_exists($key, $overrides)
                 ? (bool)$overrides[$key]
                 : (bool)$meta['default'];
@@ -540,6 +545,7 @@ class NotificationsService
         'supplier' => 'contracts', 'supplier_contact' => 'contracts', 'domain' => 'domains',
         'project' => 'projects', 'person' => 'people', 'virt_connection' => 'assets',
         'catalogue_request' => 'forms',   // GH #160
+        'access_grant' => 'access',   // GH #572
     ];
 
     /** " AND entity_type NOT IN (...)" for the switched-off modules' entity types, or ''. */
@@ -626,6 +632,7 @@ class NotificationsService
     public static function portalLinkFor(string $entityType, int $entityId): ?string
     {
         if ($entityType === 'catalogue_request') return 'self-service/approvals.php?id=' . $entityId;   // GH #160 C2: an approver's
+        if ($entityType === 'access_grant') return 'self-service/my-access.php';   // GH #572: the page lists only their own
         return $entityType === 'ticket' ? 'self-service/tickets.php?view=team&id=' . $entityId : null;
     }
 

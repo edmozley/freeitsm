@@ -101,6 +101,7 @@ function personEditorRender(): void
             color: var(--text, #333);
         }
         #personEditor .pe-help { color: var(--text-muted, #666); display: block; margin-top: var(--space-1, 4px); }
+        #personEditor .pe-check { display: flex; align-items: center; gap: var(--space-2, 8px); font-weight: normal; cursor: pointer; }
         /* GH #398: the companies a person may also raise requests for. */
         #personEditor .pe-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 6px; }
         #personEditor .pe-chips:empty { display: none; }
@@ -213,6 +214,13 @@ function personEditorRender(): void
                         <label for="peLocation"><?php echo htmlspecialchars($m('location')); ?></label>
                         <select id="peLocation"></select>
                         <small class="pe-help"><?php echo htmlspecialchars($m('location_help')); ?></small>
+                    </div>
+
+                    <!-- Discussion #330 / GH #572: left out of People questions on the portal.
+                         Hidden until Database Verification has added the column. -->
+                    <div class="form-group" id="pePortalHiddenGroup" hidden>
+                        <label class="pe-check"><input type="checkbox" id="pePortalHidden"> <?php echo htmlspecialchars($m('portal_hidden')); ?></label>
+                        <small class="pe-help"><?php echo htmlspecialchars($m('portal_hidden_help')); ?></small>
                     </div>
 
                     <!-- GH #279: custom fields (System -> Custom fields) - the shared ones and the
@@ -564,6 +572,9 @@ function personEditorRender(): void
             locCurrentPath = person.location_path || null;
             await paintLocations(false);
             if (isNew) await refetchCustom(); else paintCustom(person.custom_fields || []);
+            // Discussion #330 / GH #572: shown once the column exists (a new person: shown, off).
+            $('pePortalHiddenGroup').hidden = !isNew && (person.portal_lookup_hidden === null || person.portal_lookup_hidden === undefined);
+            $('pePortalHidden').checked = !!person.portal_lookup_hidden;
             $('pePassword').value = '';
             $('personEditor').classList.add('active');
             $('peEmail').focus();
@@ -613,6 +624,8 @@ function personEditorRender(): void
             }
             // The location, whenever the box is in play (GH #311).
             if (!$('peLocationGroup').hidden) payload.location_id = $('peLocation').value || null;
+            // Discussion #330: whenever the box is in play (the server ignores it before Verification).
+            if (!$('pePortalHiddenGroup').hidden) payload.portal_lookup_hidden = $('pePortalHidden').checked ? 1 : 0;
 
             const btn = $('peSave');
             btn.disabled = true;

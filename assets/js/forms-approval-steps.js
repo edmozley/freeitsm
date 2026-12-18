@@ -62,8 +62,13 @@
                 + (withExclude && (people || p.who === 'manager' || p.who === 'cc_owner' || p.who === 'svc_owner')
                     ? opt('manager', T('mode_manager')) + opt('cc_owner', T('mode_cc_owner')) + opt('svc_owner', T('mode_svc_owner')) : '');
             if (withExclude && p.who === 'manager') {
+                // GH #572: whose manager - the requester's (as before) or the recipient's.
+                const rcpt = p.manager_of === 'recipient';
                 return '<div class="as-who"><select data-k="' + prefix + 'who" class="as-sel-who">' + kinds + '</select>'
-                    + '<small class="ca-hint">' + esc(T('manager_hint')) + '</small></div>';
+                    + '<select data-k="manager_of">'
+                    + '<option value="requester"' + (rcpt ? '' : ' selected') + '>' + esc(T('manager_of_requester')) + '</option>'
+                    + '<option value="recipient"' + (rcpt ? ' selected' : '') + '>' + esc(T('manager_of_recipient')) + '</option></select>'
+                    + '<small class="ca-hint">' + esc(T(rcpt ? 'manager_rcpt_hint' : 'manager_hint')) + '</small></div>';
             }
             if (withExclude && p.who === 'svc_owner') {   // GH #505: the item's access service
                 return '<div class="as-who"><select data-k="' + prefix + 'who" class="as-sel-who">' + kinds + '</select>'
@@ -149,8 +154,11 @@
                 s.who = v('who') || 'person';
                 if (s.who === 'cc_owner') {
                     s.cc_question = v('cc_question') || '';
-                } else if (s.who === 'manager' || s.who === 'svc_owner') {
-                    // nothing to choose: the requester's manager, worked out at each decision
+                } else if (s.who === 'manager') {
+                    // whose manager (GH #572); who that is is worked out at each decision
+                    s.manager_of = v('manager_of') === 'recipient' ? 'recipient' : 'requester';
+                } else if (s.who === 'svc_owner') {
+                    // nothing to choose: the item's service, worked out at each decision
                 } else if (s.who === 'team') {
                     s.team_id = v('team_id') ? Number(v('team_id')) : null;
                     s.approvals_required = parseInt(v('approvals_required'), 10) || 1;
@@ -205,7 +213,7 @@
         });
         el.addEventListener('change', e => {
             const k = e.target.dataset.k, r = e.target.dataset.r;
-            if (['who', 'fb_who', 'when_on', 'fb_on', 'team_id', 'fb_team_id', 'approvals_required', 'fb_approvals_required'].indexOf(k) !== -1) { sync(); render(); return; }
+            if (['who', 'fb_who', 'when_on', 'fb_on', 'team_id', 'fb_team_id', 'approvals_required', 'fb_approvals_required', 'manager_of'].indexOf(k) !== -1) { sync(); render(); return; }
             if (r === 'op') {
                 const val = e.target.closest('.as-rule').querySelector('[data-r="value"]');
                 val.hidden = NO_VALUE.indexOf(e.target.value) !== -1;

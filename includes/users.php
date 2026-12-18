@@ -644,6 +644,22 @@ function userManagerIsSafe(PDO $conn, int $userId, ?int $managerId): bool
  *
  * @return list<string>  SQL fragments with no placeholders
  */
+/**
+ * Discussion #330 / GH #572: is users.portal_lookup_hidden there yet ("Never appear in
+ * portal lookups")? Before Database Verification it is neither shown nor saved.
+ */
+function userPortalLookupHiddenReady(PDO $conn): bool
+{
+    static $ok = null;
+    if ($ok === null) {
+        try {
+            $ok = (bool)$conn->query("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+                                         AND table_name = 'users' AND column_name = 'portal_lookup_hidden'")->fetchColumn();
+        } catch (Throwable $e) { $ok = false; }
+    }
+    return $ok;
+}
+
 function userActiveSets(bool $active): array
 {
     return ['is_active = ' . ($active ? '1' : '0'), 'deactivated_datetime = ' . ($active ? 'NULL' : 'UTC_TIMESTAMP()')];

@@ -75,7 +75,7 @@ if ($analystId) {
     // ⚠️ A customer. BOTH gates must pass: the form must be a portal form, and
     // the field must be ticked for portal use (which also requires the source
     // to be portal-safe). Default is no.
-    if (empty($field['is_portal_visible']) || !FormsService::lookupPortalAllowed($field)) {
+    if (empty($field['is_portal_visible']) || !FormsService::lookupPortalAllowed($field, $conn, $portalUid)) {
         echo json_encode(['success' => false, 'error' => 'Not available here.']);
         exit;
     }
@@ -85,5 +85,6 @@ if ($analystId) {
 
 echo json_encode([
     'success' => true,
-    'results' => FormsService::lookupSearch($conn, $source, $term, $tenantIds, 20, FormsService::lookupFiltersOf($field)),
+    // $portalUid: a customer gets the portal rules (People: names only, not hidden - discussion #330).
+    'results' => FormsService::lookupSearch($conn, $source, $term, $tenantIds, 20, FormsService::lookupFiltersOf($field), !$analystId && $portalUid > 0),
 ]);

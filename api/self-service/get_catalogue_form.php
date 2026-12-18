@@ -79,7 +79,7 @@ try {
     // a search box that could only ever answer "No matches". The submit treats it as
     // not asked, so a required one never blocks the customer.
     $form['fields'] = array_values(array_filter($form['fields'],
-        fn($f) => $f['field_type'] !== 'lookup' || FormsService::lookupPortalAllowed($f)));
+        fn($f) => $f['field_type'] !== 'lookup' || FormsService::lookupPortalAllowed($f, $conn, (int)$_SESSION['ss_user_id'])));
     // GH #160 Part A: a cost centre lookup that starts on the requester's own.
     foreach ($form['fields'] as &$lf) {
         if ($lf['field_type'] === 'lookup' && ($d = FormsService::lookupDefaultFor($conn, $lf, (int)$_SESSION['ss_user_id']))) $lf['lookup_default'] = $d;

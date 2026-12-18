@@ -96,6 +96,29 @@ class AccessServicesService
         return $ok[$k];
     }
 
+    /**
+     * GH #572: forms.access_recipient_question and form_submissions.access_recipient_user_id
+     * - access requested FOR someone else. Before Database Verification neither is read or
+     * written, and every request gives the access to the person who asked, as before.
+     */
+    public static function recipientReady(PDO $conn): bool
+    {
+        static $ok = [];
+        $k = spl_object_id($conn);
+        if (!isset($ok[$k])) {
+            try {
+                $ok[$k] = self::formsReady($conn) && (int)$conn->query(
+                    "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE()
+                        AND ((table_name = 'forms' AND column_name = 'access_recipient_question')
+                          OR (table_name = 'form_submissions' AND column_name = 'access_recipient_user_id'))"
+                )->fetchColumn() === 2;
+            } catch (Throwable $e) {
+                $ok[$k] = false;
+            }
+        }
+        return $ok[$k];
+    }
+
     /** access_services.grant_without_approval - read and written only once Verification added it. */
     /** Does access_services have review_months yet (access reviews, Access-Module-Design stage 2)? */
     public static function reviewColReady(PDO $conn): bool
@@ -1529,8 +1552,43 @@ class AccessServicesService
             if ($new === 'active' && $action === 'add') $set .= ', granted_datetime = UTC_TIMESTAMP()';
             if ($new === 'removed') $set .= ', removed_datetime = UTC_TIMESTAMP()';
             $conn->prepare("UPDATE access_grants SET $set WHERE id = ?")->execute([$new, $grantId]);
+            if ($new === 'active' && $action === 'add') self::tellRecipient($conn, $g);
         }
         return $new;
+    }
+
+    /**
+     * GH #572: somebody asked for this access FOR this person - tell them now it is theirs
+     * (only now, not when it was asked for: #572 decision 2, ITIL's "the user is told the
+     * outcome"). Their portal bell; best-effort, after the change itself.
+     *
+     * @param array $g  the access_grants row
+     */
+    private static function tellRecipient(PDO $conn, array $g): void
+    {
+        try {
+            if (empty($g['submission_id']) || !self::recipientReady($conn)) return;
+            $st = $conn->prepare('SELECT s.submitted_by_user_id, s.access_recipient_user_id, COALESCE(NULLIF(u.display_name, \'\'), u.email) AS requester,
+                                         v.name AS service_name
+                                    FROM form_submissions s
+                               LEFT JOIN users u ON u.id = s.submitted_by_user_id
+                               LEFT JOIN access_services v ON v.id = ?
+                                   WHERE s.id = ?');
+            $st->execute([(int)$g['service_id'], (int)$g['submission_id']]);
+            $r = $st->fetch(PDO::FETCH_ASSOC);
+            if (!$r || (int)$r['access_recipient_user_id'] !== (int)$g['user_id'] || (int)$r['submitted_by_user_id'] === (int)$g['user_id']) return;
+            require_once __DIR__ . '/notifications.php';
+            require_once __DIR__ . '/../i18n.php';   // a background job settles grants too
+            NotificationsService::notify($conn, [
+                'portal_user_id' => (int)$g['user_id'], 'event_type' => 'access.given', 'entity_type' => 'access_grant',
+                'entity_id' => (int)$g['id'], 'entity_ref' => '#' . (int)$g['submission_id'],
+                'title' => (string)$r['service_name'],
+                'body' => t('access.given.body', ['requester' => (string)$r['requester'], 'request' => (int)$g['submission_id']]),
+                'actor_user_id' => (int)$r['submitted_by_user_id'], 'actor_name' => (string)$r['requester'],
+            ]);
+        } catch (Throwable $e) {
+            error_log('[access] telling the recipient of grant ' . (int)($g['id'] ?? 0) . ': ' . $e->getMessage());
+        }
     }
 
     /**
@@ -1635,10 +1693,13 @@ class AccessServicesService
 
     /**
      * A catalogue request was approved: if its item granted a service (snapshotted on
-     * the request), give it to the requester. After the commit; never throws - a
-     * failure is a failed change, surfaced like any other.
+     * the request), give it to the person it is for - the one chosen in the item's People
+     * question (GH #572, snapshotted as access_recipient_user_id), else the requester.
+     * After the commit; never throws - a failure is a failed change, surfaced like any
+     * other. A recipient who has left by now is refused by grant() and the service's
+     * people are told (#572 decision 1).
      *
-     * @param array $sub  the form_submissions row (id, submitted_by_user_id, access_service_id)
+     * @param array $sub  the form_submissions row (id, submitted_by_user_id, access_service_id, access_recipient_user_id)
      */
     public static function afterApproval(PDO $conn, array $sub): void
     {
@@ -1650,7 +1711,21 @@ class AccessServicesService
                 $st->execute([(int)$sub['id']]);
                 $serviceId = (int)$st->fetchColumn();
             }
-            $userId = (int)($sub['submitted_by_user_id'] ?? 0);
+            // TRAP: read the recipient from the row when the caller did not pass it - a
+            // decision hands over the locked form_submissions row, the no-approval path a
+            // hand-built array. Falling back to the requester here would give the access
+            // to the wrong person, silently.
+            $recipient = 0;
+            if (self::recipientReady($conn)) {
+                if (array_key_exists('access_recipient_user_id', $sub)) {
+                    $recipient = (int)$sub['access_recipient_user_id'];
+                } else {
+                    $st = $conn->prepare('SELECT access_recipient_user_id FROM form_submissions WHERE id = ?');
+                    $st->execute([(int)$sub['id']]);
+                    $recipient = (int)$st->fetchColumn();
+                }
+            }
+            $userId = $recipient > 0 ? $recipient : (int)($sub['submitted_by_user_id'] ?? 0);
             if ($serviceId <= 0 || $userId <= 0) return;
             self::grant($conn, $serviceId, $userId, ['source' => 'request', 'submission_id' => (int)$sub['id']]);
         } catch (Throwable $e) {
@@ -1672,9 +1747,65 @@ class AccessServicesService
         return $v > 0 ? $v : null;
     }
 
+    /** GH #572: the label of the People question whose answer gets the access, or null (the requester). */
+    public static function recipientQuestionForForm(PDO $conn, int $formId): ?string
+    {
+        if (!self::recipientReady($conn) || $formId <= 0) return null;
+        $st = $conn->prepare('SELECT access_recipient_question FROM forms WHERE id = ?');
+        $st->execute([$formId]);
+        $v = trim((string)$st->fetchColumn());
+        return $v !== '' ? $v : null;
+    }
+
+    /**
+     * GH #572: who a new request's access is for. The answer to the item's People question
+     * (matched by label, the first of that label, as step conditions do), or null for the
+     * requester - also when the question was left empty (#572 decision 3) or names the
+     * requester themselves. Checked NOW, at submission, so a request for somebody who has
+     * left or who belongs to another company is refused with a clear message instead of
+     * failing after every approval (#572 point 4).
+     *
+     * @param array $fieldsById       form_fields rows keyed by id (label, field_type, config)
+     * @param array $valuesByFieldId  field id => the stored answer (a lookup: {"id":..,"label":..})
+     * @throws ServiceError  the person cannot be given this service
+     */
+    public static function recipientForRequest(PDO $conn, int $formId, int $serviceId, int $requesterId, array $fieldsById, array $valuesByFieldId): ?int
+    {
+        $label = self::recipientQuestionForForm($conn, $formId);
+        if ($label === null || $serviceId <= 0) return null;
+        $want = mb_strtolower($label);
+        $id = 0;
+        foreach ($fieldsById as $fid => $f) {
+            if (($f['field_type'] ?? '') !== 'lookup' || mb_strtolower(trim((string)($f['label'] ?? ''))) !== $want) continue;
+            $cfg = is_string($f['config'] ?? null) ? json_decode($f['config'], true) : ($f['config'] ?? null);
+            if (!is_array($cfg) || ($cfg['lookup_source'] ?? '') !== 'user') continue;
+            $d = json_decode((string)($valuesByFieldId[$fid] ?? ''), true);
+            $id = is_array($d) ? (int)($d['id'] ?? 0) : 0;
+            break;
+        }
+        if ($id <= 0 || $id === $requesterId) return null;
+        $svc = self::loadRow($conn, $serviceId);
+        $u = $conn->prepare('SELECT id, tenant_id, is_active, display_name, email FROM users WHERE id = ?');
+        $u->execute([$id]);
+        $person = $u->fetch(PDO::FETCH_ASSOC);
+        $name = $person ? ($person['display_name'] ?: $person['email']) : '';
+        if (!$person) throw new ServiceError('validation', 'invalid_field', 'The person chosen in "' . $label . '" was not found.');
+        if (!(int)$person['is_active']) throw new ServiceError('validation', 'invalid_field', $name . ' has been deactivated, so cannot be given ' . ($svc['name'] ?? 'this access') . '.');
+        if ($svc && self::personCompany($conn, $person['tenant_id'] !== null ? (int)$person['tenant_id'] : null) !== (int)$svc['tenant_id']) {
+            throw new ServiceError('validation', 'invalid_field', $name . ' belongs to another company than ' . $svc['name'] . ', so cannot be given it.');
+        }
+        return $id;
+    }
+
     /** Store an item's service from a save payload (only when the key was sent). */
     public static function saveForForm(PDO $conn, int $formId, array $in): void
     {
+        // GH #572: who gets it - '' = the requester. A label, so no lookup to check: a
+        // question that is not (or no longer) on the form leaves the access with the requester.
+        if (array_key_exists('access_recipient_question', $in) && self::recipientReady($conn)) {
+            $q = mb_substr(trim((string)$in['access_recipient_question']), 0, 255);
+            $conn->prepare('UPDATE forms SET access_recipient_question = ? WHERE id = ?')->execute([$q !== '' ? $q : null, $formId]);
+        }
         if (!array_key_exists('access_service_id', $in) || !self::formsReady($conn)) return;
         $v = (int)$in['access_service_id'];
         if ($v > 0) {
@@ -1692,6 +1823,9 @@ class AccessServicesService
         if (!self::formsReady($conn) || !array_key_exists('access_service_id', $src)) return;
         $conn->prepare('UPDATE forms SET access_service_id = ? WHERE id = ?')
              ->execute([$src['access_service_id'] !== null ? (int)$src['access_service_id'] : null, $newId]);
+        if (self::recipientReady($conn) && array_key_exists('access_recipient_question', $src)) {   // GH #572
+            $conn->prepare('UPDATE forms SET access_recipient_question = ? WHERE id = ?')->execute([$src['access_recipient_question'], $newId]);
+        }
     }
 
     // ─────────────────────────────────────────────────────────────────────────

@@ -147,15 +147,20 @@ function catalogueApprovalPolicy(array $sub): array {
  * @param array $sub  the form_submissions row (submitted_by_user_id)
  */
 function catalogueAnalystIsRequester(PDO $conn, int $analystId, array $sub): bool {
-    $userId = (int)($sub['submitted_by_user_id'] ?? 0);
-    if ($userId <= 0 || $analystId <= 0) return false;
-    $st = $conn->prepare(
-        "SELECT LOWER(TRIM(a.email)) AS ae, LOWER(TRIM(u.email)) AS ue
-           FROM analysts a, users u WHERE a.id = ? AND u.id = ?"
-    );
-    $st->execute([$analystId, $userId]);
-    $r = $st->fetch(PDO::FETCH_ASSOC);
-    return $r && (string)$r['ae'] !== '' && $r['ae'] === $r['ue'];
+    if ($analystId <= 0) return false;
+    // GH #572: access asked for somebody else - the person it is for counts as the
+    // requester here too, so nobody approves access for themselves.
+    foreach ([(int)($sub['submitted_by_user_id'] ?? 0), (int)($sub['access_recipient_user_id'] ?? 0)] as $userId) {
+        if ($userId <= 0) continue;
+        $st = $conn->prepare(
+            "SELECT LOWER(TRIM(a.email)) AS ae, LOWER(TRIM(u.email)) AS ue
+               FROM analysts a, users u WHERE a.id = ? AND u.id = ?"
+        );
+        $st->execute([$analystId, $userId]);
+        $r = $st->fetch(PDO::FETCH_ASSOC);
+        if ($r && (string)$r['ae'] !== '' && $r['ae'] === $r['ue']) return true;
+    }
+    return false;
 }
 
 /**

@@ -166,7 +166,8 @@ return [
         'tier'     => 'extra',
         'category' => 'customer',
         'title'    => 'Lookups customers can use',
-        'what'     => 'A lookup on an asset or CMDB item that has been allowed on the portal, so a customer can pick "which laptop" from their own company\'s records. The people directory is never offered.',
+        // Discussion #330 / GH #572: People too, for chosen people groups, names only.
+        'what'     => 'A lookup on an asset or CMDB item that has been allowed on the portal, so a customer can pick "which laptop" from their own company\'s records - or a People question chosen people groups may use, finding colleagues by name only.',
         'why'      => 'Customers rarely know a hostname. Letting them pick their device means the request arrives already linked to the right asset.',
         'done'     => 'At least one lookup question has been allowed on the portal.',
         'link'     => 'forms/',

@@ -64,8 +64,10 @@ try {
         exit;
     }
 
+    // 0 = a form not saved yet: every group, nothing selected (discussion #330's People
+    // question picker lists the groups before the first Save).
     $formId = (int)($_GET['form_id'] ?? 0);
-    if ($formId <= 0) { echo json_encode(['success' => false, 'error' => 'Missing form ID']); exit; }
+    if ($formId < 0) { echo json_encode(['success' => false, 'error' => 'Missing form ID']); exit; }
 
     /* Every group that could be chosen, with how many CUSTOMERS are in it —
        a group of analysts only would restrict the form to nobody, and the

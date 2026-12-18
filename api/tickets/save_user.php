@@ -375,6 +375,11 @@ try {
             // Shared with Starters & leavers' "Mark as left" (includes/users.php).
             array_push($sets, ...userActiveSets(!empty($data['is_active'])));
         }
+        // Discussion #330 / GH #572: "Never appear in portal lookups". Not a directory field.
+        if (array_key_exists('portal_lookup_hidden', $data) && userPortalLookupHiddenReady($conn)) {
+            $sets[] = 'portal_lookup_hidden = ?';
+            $args[] = !empty($data['portal_lookup_hidden']) ? 1 : 0;
+        }
 
         if ($sets) {
             $args[] = $id;

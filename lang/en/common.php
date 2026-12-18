@@ -740,6 +740,7 @@ return [
             ],
             'access' => [
                 'change_failed' => 'An access change failed',   // GH #505
+                'given'         => 'You have been given access',   // GH #572
             ],
             'problem' => [
                 'resolved' => 'A problem linked to your tickets was resolved',   // GH #513
@@ -831,6 +832,7 @@ return [
             ],
             'access' => [
                 'change_failed' => 'Adding somebody to a group, or taking them out, fails for an access service (people who manage access services, and whoever asked)',   // GH #505
+                'given'         => 'Somebody asked for access for me and it has been given (portal)',   // GH #572
             ],
             'problem' => [
                 'resolved' => 'A problem is resolved while open tickets I am working are linked to it (once per problem)',   // GH #513

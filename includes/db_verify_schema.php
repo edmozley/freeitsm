@@ -674,6 +674,9 @@ return [
         'manager_id'      => 'INT NULL',
         // GH #160 C2: "away until" - a cost centre's deputy covers meanwhile.
         'approvals_away_until' => 'DATE NULL',
+        // Discussion #330 / GH #572: "Never appear in portal lookups" - left out of every
+        // People question on the self-service portal, whatever the form allows.
+        'portal_lookup_hidden' => 'TINYINT(1) NOT NULL DEFAULT 0',
         // What the DIRECTORY calls them, which is a different fact from what
         // they type into the portal: sAMAccountName is unique per directory,
         // `username` is unique per install. Keeping them apart is what stops a
@@ -5583,6 +5586,10 @@ return [
         // service (includes/access_services.php). NULL = none. ⚠️ Carried forward by
         // createVersion() (accessFormCopy) - a setting left out of that copy is one Save deletes.
         'access_service_id'           => 'INT NULL',
+        // GH #572: who gets that access - NULL = the requester (as before), or the LABEL of a
+        // People question on the form (by label, like a step's cost-centre question: field
+        // ids change with every version). Carried forward by createVersion() too.
+        'access_recipient_question'   => 'VARCHAR(255) NULL',
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer (#1297)
     ],
 
@@ -5671,6 +5678,9 @@ return [
         // GH #505: the access service the item granted WHEN IT WAS ASKED FOR - a snapshot,
         // like the price. Its owner decides a "service owner" step; approval grants it.
         'access_service_id'      => 'INT NULL',
+        // GH #572: the person the access is FOR, chosen in the item's People question when it
+        // was asked for (a snapshot). NULL = the requester. Neither of them decides a step.
+        'access_recipient_user_id' => 'INT NULL',
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer (#1297)
     ],
 

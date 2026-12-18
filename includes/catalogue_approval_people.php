@@ -167,18 +167,28 @@ function catalogueCostCentreLabel(PDO $conn, ?int $id): string {
 function catalogueStepPeople(PDO $conn, array $sub): array {
     $kind = (string)($sub['approver_kind'] ?? '');
     $requester = (int)($sub['submitted_by_user_id'] ?? 0);
+    // GH #572: access asked for SOMEBODY ELSE - they never decide a step either.
+    $recipient = (int)($sub['access_recipient_user_id'] ?? 0);
     $out = ['kind' => $kind, 'decide' => [], 'owners' => [], 'deputy' => null, 'deputy_decides' => false,
             'manager' => null, 'cost_centre' => null, 'reason' => null];
-    $active = function (?int $id) use ($conn, $requester): bool {
-        if (!$id || $id === $requester) return false;   // never the requester
+    $active = function (?int $id) use ($conn, $requester, $recipient): bool {
+        if (!$id || $id === $requester || $id === $recipient) return false;   // never the requester, never the recipient
         $st = $conn->prepare('SELECT 1 FROM users WHERE id = ? AND is_active = 1');
         $st->execute([$id]);
         return (bool)$st->fetchColumn();
     };
 
-    if ($kind === 'manager') {
+    // GH #572: 'manager_rcpt' is a manager step set to "the recipient's manager" - for a
+    // request with no separate recipient that is simply the requester's (decision 4). It
+    // reads as a manager step everywhere else ('kind' => 'manager', 'of' says whose).
+    // When the recipient's manager IS the requester, nobody is left: the step's fallback,
+    // else Stuck - never the requester (@Dr4inder's note on #572).
+    if ($kind === 'manager' || $kind === 'manager_rcpt') {
+        $ofRecipient = $kind === 'manager_rcpt' && $recipient > 0;
+        $out['kind'] = 'manager';
+        $out['of'] = $ofRecipient ? 'recipient' : 'requester';
         $st = $conn->prepare('SELECT manager_id FROM users WHERE id = ?');
-        $st->execute([$requester]);
+        $st->execute([$ofRecipient ? $recipient : $requester]);
         $m = (int)$st->fetchColumn();
         if ($active($m)) { $out['manager'] = $m; $out['decide'] = [$m]; }
         else $out['reason'] = 'no_manager';
@@ -217,8 +227,9 @@ function catalogueStepPeople(PDO $conn, array $sub): array {
  */
 function catalogueOwnerPeople(PDO $conn, array $sub, array $out, array $row): array {
     $requester = (int)($sub['submitted_by_user_id'] ?? 0);
-    $active = function (?int $id) use ($conn, $requester): bool {
-        if (!$id || $id === $requester) return false;   // never the requester
+    $recipient = (int)($sub['access_recipient_user_id'] ?? 0);   // GH #572
+    $active = function (?int $id) use ($conn, $requester, $recipient): bool {
+        if (!$id || $id === $requester || $id === $recipient) return false;   // never the requester or the recipient
         $st = $conn->prepare('SELECT 1 FROM users WHERE id = ? AND is_active = 1');
         $st->execute([$id]);
         return (bool)$st->fetchColumn();
@@ -240,7 +251,7 @@ function catalogueOwnerPeople(PDO $conn, array $sub, array $out, array $row): ar
         );
         $st->execute([(int)$cc['owner_group_id']]);
         foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $id) {
-            if ((int)$id !== $requester) $owners[] = (int)$id;
+            if ((int)$id !== $requester && (int)$id !== $recipient) $owners[] = (int)$id;
         }
     }
     $owners = array_values(array_unique($owners));
@@ -307,7 +318,7 @@ function cataloguePeopleRoutingLabel(PDO $conn, array $sub): string {
     $names = catalogueUserNames($conn, array_merge($p['decide'], $p['deputy'] ? [$p['deputy']] : []));
     $who = implode(', ', array_map(fn($id) => $names[$id] ?? ('#' . $id), $p['decide']));
     if ($p['kind'] === 'manager') {
-        return "The requester's manager" . ($who !== '' ? ': ' . $who : ' (none)');
+        return (($p['of'] ?? '') === 'recipient' ? "The recipient's manager" : "The requester's manager") . ($who !== '' ? ': ' . $who : ' (none)');
     }
     if ($p['kind'] === 'svc_owner') {   // GH #505
         return 'Owner of the access service ' . (!empty($p['service']) ? $p['service']['name'] : '(none)') . ($who !== '' ? ': ' . $who : ' (none)');
