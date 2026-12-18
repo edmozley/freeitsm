@@ -215,7 +215,7 @@ class AccessServicesService
             foreach (array_unique($tell) as $uid) {
                 NotificationsService::notify($conn, [
                     'portal_user_id' => $uid, 'event_type' => 'access.emergency_add', 'entity_type' => 'access_service_owned',
-                    'entity_id' => $serviceId, 'entity_ref' => (string)($svc['name'] ?? ''), 'title' => (string)($svc['name'] ?? ''),
+                    'entity_id' => $serviceId, 'entity_ref' => $person, 'title' => (string)($svc['name'] ?? ''),   // the ref names who was added
                     'body' => t('access.emergency.body', ['person' => $person, 'by' => $actor->actorName ?: '-', 'reason' => $reason]),
                     'actor_name' => $actor->actorName ?: null,
                 ]);

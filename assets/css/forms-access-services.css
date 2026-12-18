@@ -85,6 +85,8 @@
 
 /* The members window */
 .asv-add { display: grid; grid-template-columns: 1fr auto; gap: var(--space-2, 8px); align-items: start; margin-bottom: 14px; }
+/* GH #574: with the emergency reason showing - person, end date, reason, Add on one row. */
+.asv-add:has(.asv-reason:not([hidden])) { grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto; }
 .asv-section { margin: 18px 0 var(--space-2, 8px); font-size: var(--font-size-lg); font-weight: 600; color: var(--text); }
 .asv-table { width: 100%; border-collapse: collapse; font-size: var(--font-size-md); }
 .asv-table th { text-align: left; color: var(--text-muted); font-weight: 600; font-size: var(--font-size-sm); padding: 6px var(--space-2, 8px); border-bottom: 1px solid var(--border); }
@@ -97,7 +99,7 @@ details.asv-history summary { cursor: pointer; color: var(--accent); font-size: 
 
 @media (max-width: 700px) {
     .asv-grow { grid-template-columns: 1fr; }
-    .asv-add { grid-template-columns: 1fr; }
+    .asv-add, .asv-add:has(.asv-reason:not([hidden])) { grid-template-columns: 1fr; }
 }
 
 /* Remove: the one red button, and the small table buttons. */
