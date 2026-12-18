@@ -105,7 +105,7 @@ return [
         'overdue'              => 'Overdue',
         'due_today'            => 'Today',
         // Board columns by status or by analyst (2.10.0).
-        'group_label'          => 'Columns',
+        'group_label'          => 'Columns by',
         'group_status'         => 'Status',
         'group_analyst'        => 'Analyst',
         // GH #191: the order of cards within each column.
@@ -338,22 +338,30 @@ return [
     ],
 
     // Follow-up tickets and tasks of an occurrence (GH #190 phase 3).
-    // GH #441 stage 2: saved boards.
+    // GH #441 stage 2: saved boards - called saved views on screen since GH #584.
     'boards' => [
-        'label'          => 'Board',
-        'all'            => 'All columns',
+        'label'          => 'Saved view',
+        'all'            => 'Default',
         'save'           => 'Save',
         'edit'           => 'Edit',
-        'name'           => 'Board name',
+        'name'           => 'View name',
         'columns'        => 'Columns',
         'seen_by'        => 'Seen by',
         'vis_private'    => 'Only me',
         'vis_team'       => 'A team',
         'vis_public'     => 'Everyone',
-        'form_hint'      => 'The board also keeps what is filtered now: My or All tasks, the tag and the project.',
-        'saved'          => 'Board saved',
-        'failed'         => 'The board could not be saved.',
-        'delete_confirm' => 'Delete the board "{name}"? The tasks on it are not touched.',
+        'form_hint'      => 'The view also keeps what is on screen now: the View settings (Board or List, columns by, Hide done, card order, subtasks) and the filter (My or All tasks, the tag, the project).',
+        'saved'          => 'View saved',
+        'failed'         => 'The view could not be saved.',
+        'delete_confirm' => 'Delete the view "{name}"? The tasks in it are not touched.',
+        // GH #584: the ... menu beside the picker, and the marker for a changed view.
+        'menu'           => 'More',
+        'save_new'       => 'Save as new view',
+        'update'         => 'Update this view',
+        'edit_menu'      => 'Edit...',
+        'updated'        => 'View updated',
+        'changed'        => 'Changed - not saved',
+        'changed_title'  => 'A setting has changed since this view was saved. Update this view in the ... menu to keep it.',
     ],
     // GH #441: links between tasks, each read from the task you are on.
     'links' => [
@@ -1041,7 +1049,7 @@ return [
 
     'help' => [
         // GH #441 stage 2
-        'boards' => '<strong>Boards</strong> (top of the left panel): set up the board you want - My or All tasks, a tag, a project - then <strong>Save</strong>, name it, tick its columns and choose who sees it (only you, a team, or everyone). Choosing a board from the list shows only its columns, with its filter; <em>All columns</em> goes back to everything. Boards are views over the same tasks: a task appears on every board whose filter and columns it fits. The board you last chose opens next time.',
+        'boards' => '<strong>Saved views</strong> (top of the left panel): the panel has two groups - <strong>View</strong> (how tasks are shown: Board or List, columns by, Hide done, card order, subtasks on cards) and <strong>Filter</strong> (which tasks: My or All, team, analyst, project, tag). Set both up the way you want, then choose <strong>&#8943; &rarr; Save as new view</strong>, name it, tick its columns and choose who sees it (only you, a team, or everyone). A view keeps the View settings and the filter (My or All, the tag, the project). Choosing a view from the list puts all of them back; <em>Default</em> is the board as the View settings describe it, with every column. Change a setting while a view is chosen and <em>Changed - not saved</em> appears under the list: <strong>&#8943; &rarr; Update this view</strong> keeps it, choosing the view again drops it - nothing saves itself. A view\'s columns apply on the board with columns by Status; by Analyst, and in the List, its filter and settings apply. Views are over the same tasks: a task appears in every view whose filter and columns it fits. The view you last chose opens next time.',
         // GH #441
         'clone' => '<strong>Clone</strong> (right-click a task): a fresh copy of the work - title, description, priority, assignee, team, dates, estimate, tags, its ticket, change or contract, project and stage, and its subtasks as new open steps. The copy starts in the first status, opens straight away and is linked <em>Cloned from</em> the original. Comments, time, history, forms, files, other links, the repeat and the contractor stay with the original. A subtask is cloned with its parent, not on its own.',
         'panel_task_links' => '<strong>Linked tasks</strong> (under Links): link another task as <em>Relates to</em>, <em>Waits for</em> / <em>Blocks</em>, <em>Duplicates</em> / <em>Duplicated by</em>, <em>Causes</em> / <em>Caused by</em> or <em>Cloned from</em> / <em>Cloned to</em> - each link shows on both tasks with the right word, and in both histories. A card waiting for an open task shows &#9940;; one with other links shows &#128279; and a count. <em>Waits for</em> is the same link the project plan uses. Turn on <strong>Settings &rarr; Involved &rarr; A task cannot be completed while a task it waits for is open</strong> to make it a rule rather than a warning.',

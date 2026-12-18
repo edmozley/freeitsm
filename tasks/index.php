@@ -84,7 +84,8 @@ try {
         "SELECT preference_key, preference_value FROM user_preferences
          WHERE analyst_id = ? AND preference_key IN
                ('tasks_detail_view', 'tasks_modal_layout', 'tasks_view', 'tasks_filter', 'tasks_board_group',
-                'tasks_hide_done_subtasks', 'tasks_hide_done', 'tasks_board_subtasks', 'tasks_subtask_cards', 'tasks_board_sort', 'tasks_work_open', 'tasks_collapse_empty_work')"
+                'tasks_hide_done_subtasks', 'tasks_hide_done', 'tasks_board_subtasks', 'tasks_subtask_cards', 'tasks_board_sort', 'tasks_work_open', 'tasks_collapse_empty_work',
+                'tasks_board_id')"   // GH #441: the saved view last chosen - missing from this list until GH #584, so it never came back
     );
     $__p->execute([(int) ($_SESSION['analyst_id'] ?? 0)]);
     foreach ($__p->fetchAll(PDO::FETCH_KEY_PAIR) as $__k => $__v) {
@@ -181,7 +182,7 @@ $translationNamespaces = ['common', 'tasks'];
     <title><?php echo htmlspecialchars(pageTitle('tasks')); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=31">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/tasks.css?v=68">
+    <link rel="stylesheet" href="../assets/css/tasks.css?v=69">
 <?php
 // The article browser needs Knowledge's picker strings, not the rest of Knowledge's.
 $jsTranslations = I18n::exportForJs($translationNamespaces);
@@ -226,17 +227,33 @@ if ($taskCanKnowledge) {
                 </div>
             </div>
 
-            <?php /* GH #441: saved boards - a name, its columns and its filter over the one pool of tasks. */ ?>
+            <?php /* GH #584 (@Dr4inder): the sidebar is two groups - VIEW (how tasks are shown) and
+                     FILTER (which tasks). The headings are .sidebar-section elements on purpose:
+                     TRAP: keep every child of .tasks-sidebar a flat .sidebar-section - mobile.css's
+                     phone strip shows only `> .sidebar-section--view` and hides the rest, so a
+                     wrapper div (or a bare heading) would put its whole group on the strip. */ ?>
+            <div class="sidebar-section sidebar-group-heading" role="heading" aria-level="2"><?php echo htmlspecialchars(t('tasks.sidebar.view')); ?></div>
+
+            <?php /* GH #441: saved views (stored as task_boards) - a name, its columns, its filter and
+                     (GH #584) the View group's own settings, over the one pool of tasks. */ ?>
             <div class="sidebar-section" id="boardPickSection">
-                <div class="sidebar-label"><?php echo htmlspecialchars(t('tasks.boards.label')); ?></div>
-                <select id="boardPicker" class="sidebar-select" onchange="chooseBoard(this.value)">
-                    <option value=""><?php echo htmlspecialchars(t('tasks.boards.all')); ?></option>
-                </select>
-                <div class="board-pick-actions">
-                    <button type="button" class="board-pick-btn" onclick="openBoardForm(false)"><?php echo htmlspecialchars(t('tasks.boards.save')); ?></button>
-                    <button type="button" class="board-pick-btn" id="boardEditBtn" onclick="openBoardForm(true)" hidden><?php echo htmlspecialchars(t('tasks.boards.edit')); ?></button>
-                    <button type="button" class="board-pick-btn danger" id="boardDeleteBtn" onclick="deleteBoard()" hidden><?php echo htmlspecialchars(t('common.delete')); ?></button>
+                <div class="board-pick-row">
+                    <select id="boardPicker" class="sidebar-select" onchange="chooseBoard(this.value)" aria-label="<?php echo htmlspecialchars(t('tasks.boards.label')); ?>">
+                        <option value=""><?php echo htmlspecialchars(t('tasks.boards.all')); ?></option>
+                    </select>
+                    <div class="board-menu-wrap">
+                        <button type="button" class="board-menu-btn" id="boardMenuBtn" onclick="toggleBoardMenu(event)" aria-haspopup="true" aria-expanded="false" title="<?php echo htmlspecialchars(t('tasks.boards.menu')); ?>">&#8943;</button>
+                        <div class="board-menu" id="boardMenu" role="menu" hidden>
+                            <button type="button" role="menuitem" onclick="closeBoardMenu(); openBoardForm(false)"><?php echo htmlspecialchars(t('tasks.boards.save_new')); ?></button>
+                            <button type="button" role="menuitem" id="boardUpdateItem" onclick="closeBoardMenu(); updateBoard()"><?php echo htmlspecialchars(t('tasks.boards.update')); ?></button>
+                            <button type="button" role="menuitem" id="boardEditItem" onclick="closeBoardMenu(); openBoardForm(true)"><?php echo htmlspecialchars(t('tasks.boards.edit_menu')); ?></button>
+                            <div class="board-menu-sep" id="boardMenuSep"></div>
+                            <button type="button" role="menuitem" id="boardDeleteItem" class="is-danger" onclick="closeBoardMenu(); deleteBoard()"><?php echo htmlspecialchars(t('common.delete')); ?></button>
+                        </div>
+                    </div>
                 </div>
+                <?php /* GH #584: a setting changed since the chosen view was saved - nothing saves itself. */ ?>
+                <div class="board-changed" id="boardChanged" hidden title="<?php echo htmlspecialchars(t('tasks.boards.changed_title')); ?>"><?php echo htmlspecialchars(t('tasks.boards.changed')); ?></div>
                 <div id="boardForm" class="board-form" hidden>
                     <input type="text" id="boardFormName" maxlength="100" placeholder="<?php echo htmlspecialchars(t('tasks.boards.name')); ?>">
                     <div class="board-form-label"><?php echo htmlspecialchars(t('tasks.boards.columns')); ?></div>
@@ -257,8 +274,7 @@ if ($taskCanKnowledge) {
             </div>
 
             <div class="sidebar-section sidebar-section--view">
-                <div class="sidebar-label"><?php echo htmlspecialchars(t('tasks.sidebar.view')); ?></div>
-                <div class="view-toggle">
+                <div class="view-toggle" role="group" aria-label="<?php echo htmlspecialchars(t('tasks.sidebar.view')); ?>">
                     <button class="view-btn<?php echo $taskView === 'board' ? ' active' : ''; ?>" data-view="board" onclick="switchView('board')">
                         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"></rect><rect x="14" y="3" width="7" height="7"></rect><rect x="3" y="14" width="7" height="7"></rect><rect x="14" y="14" width="7" height="7"></rect></svg>
                         <?php echo htmlspecialchars(t('tasks.view.board')); ?>
@@ -282,33 +298,15 @@ if ($taskCanKnowledge) {
                 </div>
             </div>
 
+            <?php /* GH #184: Hide done is remembered, like Board/List. GH #584: it decides how the
+                     tasks are shown (done columns emptied or dropped), so it sits in View. */ ?>
             <div class="sidebar-section">
-                <div class="sidebar-label"><?php echo htmlspecialchars(t('tasks.sidebar.filter')); ?></div>
-                <button class="filter-btn<?php echo $taskFilter === 'my' ? ' active' : ''; ?>" data-filter="my" onclick="setFilter('my')">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
-                    <?php echo htmlspecialchars(t('tasks.filter.my')); ?>
-                </button>
-                <button class="filter-btn<?php echo $taskFilter === 'all' ? ' active' : ''; ?>" data-filter="all" onclick="setFilter('all')">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-                    <?php echo htmlspecialchars(t('tasks.filter.all')); ?>
-                </button>
-            </div>
-
-            <?php /* GH #184: what the board and list show. Hide done is remembered, like
-                     Board/List; the subtask choice is the board's own (hidden in the list),
-                     and each card's "1/4" line still opens or closes its own list. */ ?>
-            <div class="sidebar-section">
-                <div class="sidebar-label"><?php echo htmlspecialchars(t('tasks.sidebar.show')); ?></div>
                 <label class="sidebar-check">
                     <input type="checkbox" id="hideDoneToggle" onchange="setHideDone(this.checked)"<?php echo $taskHideDone ? ' checked' : ''; ?>>
                     <?php echo htmlspecialchars(t('tasks.filter.hide_done')); ?>
                     <?php /* GH #460: how many Hide done is hiding, when the done columns have left the board. */ ?>
                     <span id="hideDoneCount"></span>
                 </label>
-                <?php /* GH #442: done tasks that have left the board, to find and restore. */ ?>
-                <button type="button" class="sidebar-archived" id="archivedBtn" onclick="openArchivedTasks()">
-                    <?php echo htmlspecialchars(t('tasks.archive.open')); ?> <span id="archivedCount"></span>
-                </button>
             </div>
             <?php /* GH #191: the order of cards within each column. Due date sorts the display only;
                      the board's shared manual order is untouched and comes back on Manual. */ ?>
@@ -329,6 +327,19 @@ if ($taskCanKnowledge) {
                                 onclick="setBoardSubtasks('<?php echo $__m; ?>')" title="<?php echo htmlspecialchars(t('tasks.board.subtasks_' . $__m . '_title')); ?>"><?php echo htmlspecialchars(t('tasks.board.subtasks_' . $__m)); ?></button>
                     <?php endforeach; ?>
                 </div>
+            </div>
+
+            <div class="sidebar-section sidebar-group-heading sidebar-group-heading--next" role="heading" aria-level="2"><?php echo htmlspecialchars(t('tasks.sidebar.filter')); ?></div>
+
+            <div class="sidebar-section">
+                <button class="filter-btn<?php echo $taskFilter === 'my' ? ' active' : ''; ?>" data-filter="my" onclick="setFilter('my')">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path><circle cx="12" cy="7" r="4"></circle></svg>
+                    <?php echo htmlspecialchars(t('tasks.filter.my')); ?>
+                </button>
+                <button class="filter-btn<?php echo $taskFilter === 'all' ? ' active' : ''; ?>" data-filter="all" onclick="setFilter('all')">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
+                    <?php echo htmlspecialchars(t('tasks.filter.all')); ?>
+                </button>
             </div>
 
             <div class="sidebar-section">
@@ -366,6 +377,13 @@ if ($taskCanKnowledge) {
                 <select id="tagFilter" class="sidebar-select" onchange="setTagFilter(this.value)">
                     <option value=""><?php echo htmlspecialchars(t('tasks.filter.all_tags')); ?></option>
                 </select>
+            </div>
+
+            <?php /* GH #442: done tasks that have left the board, to find and restore. */ ?>
+            <div class="sidebar-section">
+                <button type="button" class="sidebar-archived" id="archivedBtn" onclick="openArchivedTasks()">
+                    <?php echo htmlspecialchars(t('tasks.archive.open')); ?> <span id="archivedCount"></span>
+                </button>
             </div>
         </div>
 
@@ -540,7 +558,7 @@ if ($taskCanKnowledge) {
     <?php if ($taskEmbedded): ?><script src="../assets/js/task-embed-bridge.js?v=3"></script><?php endif; ?>
     <script src="../assets/js/kb-article-link-picker.js?v=2"></script>
     <script src="../assets/js/history-timeline.js?v=1"></script>   <!-- GH #430 -->
-    <script src="../assets/js/tasks.js?v=93"></script>
+    <script src="../assets/js/tasks.js?v=94"></script>
     <?php if (!$taskEmbedded): ?><script src="../assets/js/mobile.js?v=86"></script><?php endif; ?>
 
 </body>

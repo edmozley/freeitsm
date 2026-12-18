@@ -3,7 +3,7 @@
  * API: saved task boards (GH #441 stage 2).
  *
  * GET                                   -> { success, ready, boards: [...], teams: [{id, name}] }  (teams: the analyst's own, for sharing)
- * POST { action: 'save', id?, name, visibility, team_id?, config: {statuses, filter, tag, project} } -> { success, id, boards }
+ * POST { action: 'save', id?, name, visibility, team_id?, config: {statuses, filter, tag, project, view?: {mode, group, hide_done, sort, subtasks}} } -> { success, id, boards }
  * POST { action: 'delete', id }         -> { success, boards }
  *
  * Saving a board is everyday work (like a saved view): plain Tasks access, not a capability.

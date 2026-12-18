@@ -9,6 +9,11 @@
  * or everyone, like a saved table view (includes/table_views.php); like one, it
  * holds no data, so it needs no company - a board naming a tag or project the
  * reader cannot see simply shows nothing for it.
+ *
+ * GH #584 (@Dr4inder): the screen calls these "saved views", and a view also keeps
+ * the sidebar's View group - board or list, columns by, hide done, card order and
+ * subtasks on cards - so Save saves exactly what the View group shows. A view saved
+ * before that has no `view` key and leaves those settings as they are (null below).
  */
 
 const TASK_BOARD_VISIBILITIES = ['private', 'team', 'public'];
@@ -42,6 +47,24 @@ function taskBoardCleanConfig(array $c): array
         'filter'   => ($c['filter'] ?? '') === 'all' ? 'all' : 'my',
         'tag'      => (string)max(0, (int)($c['tag'] ?? 0)) === '0' ? '' : (string)(int)$c['tag'],
         'project'  => $project === '0' ? '' : $project,
+        'view'     => taskBoardCleanView($c['view'] ?? null),
+    ];
+}
+
+/**
+ * GH #584: the View group's settings a saved view keeps, each from its fixed list -
+ * or null when the view has none (saved before GH #584), which the board reads as
+ * "leave them as they are".
+ */
+function taskBoardCleanView($v): ?array
+{
+    if (!is_array($v)) return null;
+    return [
+        'mode'      => ($v['mode'] ?? '') === 'list' ? 'list' : 'board',
+        'group'     => ($v['group'] ?? '') === 'analyst' ? 'analyst' : 'status',
+        'hide_done' => !empty($v['hide_done']),
+        'sort'      => ($v['sort'] ?? '') === 'due' ? 'due' : 'manual',
+        'subtasks'  => in_array($v['subtasks'] ?? '', ['all', 'open', 'none'], true) ? $v['subtasks'] : 'all',
     ];
 }
 
@@ -89,7 +112,7 @@ function taskBoardCanEdit(PDO $conn, int $analystId, int $boardId): bool
 function taskBoardSave(PDO $conn, int $analystId, array $in): int
 {
     $name = trim(mb_substr((string)($in['name'] ?? ''), 0, 100));
-    if ($name === '') throw new InvalidArgumentException('Give the board a name.');
+    if ($name === '') throw new InvalidArgumentException('Give the view a name.');
     $vis = in_array($in['visibility'] ?? '', TASK_BOARD_VISIBILITIES, true) ? $in['visibility'] : 'private';
     $teamId = null;
     if ($vis === 'team') {
@@ -100,7 +123,7 @@ function taskBoardSave(PDO $conn, int $analystId, array $in): int
     if (!$config['statuses']) throw new InvalidArgumentException('Choose at least one column.');
     $id = (int)($in['id'] ?? 0);
     if ($id > 0) {
-        if (!taskBoardCanEdit($conn, $analystId, $id)) throw new InvalidArgumentException('Only the board\'s owner can change it.');
+        if (!taskBoardCanEdit($conn, $analystId, $id)) throw new InvalidArgumentException('Only the view\'s owner can change it.');
         $conn->prepare("UPDATE task_boards SET name = ?, visibility = ?, team_id = ?, config = ?, updated_datetime = UTC_TIMESTAMP() WHERE id = ?")
              ->execute([$name, $vis, $teamId, json_encode($config), $id]);
         return $id;
@@ -112,6 +135,6 @@ function taskBoardSave(PDO $conn, int $analystId, array $in): int
 
 function taskBoardDelete(PDO $conn, int $analystId, int $boardId): void
 {
-    if (!taskBoardCanEdit($conn, $analystId, $boardId)) throw new InvalidArgumentException('Only the board\'s owner can delete it.');
+    if (!taskBoardCanEdit($conn, $analystId, $boardId)) throw new InvalidArgumentException('Only the view\'s owner can delete it.');
     $conn->prepare("DELETE FROM task_boards WHERE id = ?")->execute([$boardId]);
 }

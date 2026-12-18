@@ -595,16 +595,19 @@ function switchView(view) {
     saveTaskPreference('tasks_view', view);
 }
 
-// ── Saved boards (GH #441 stage 2) ─────────────────────────────────
-// A board is a name, the statuses that are its columns, and its filter (my / all, a
-// tag, a project) over the one pool of tasks. Rules: includes/tasks/boards.php.
+// ── Saved views (GH #441 stage 2; GH #584) ─────────────────────────
+// A saved view (stored as a "board") is a name, the statuses that are its columns,
+// its filter (my / all, a tag, a project) and - since GH #584 - the View group's own
+// settings (board or list, columns by, hide done, card order, subtasks), over the one
+// pool of tasks. Rules: includes/tasks/boards.php. A view saved before GH #584 has no
+// `view` part and leaves those settings as they are.
 let taskBoards = [];
 let taskBoardTeams = [];
 let activeBoardId = window.TASK_BOARD_ID ? Number(window.TASK_BOARD_ID) : null;
 
 function activeBoard() { return taskBoards.find(b => b.id === activeBoardId) || null; }
 
-/** Loads the boards this analyst may use; the remembered one is applied (one since deleted is forgotten). */
+/** Loads the views this analyst may use; the remembered one is applied (one since deleted is forgotten). */
 async function loadTaskBoards() {
     try {
         const d = await (await fetch(API_BASE + 'boards.php')).json();
@@ -613,6 +616,9 @@ async function loadTaskBoards() {
     } catch (e) { return; }
     if (activeBoardId && !activeBoard()) activeBoardId = null;
     fillBoardPicker();
+    // Only the filter on load. TRAP: not the view settings - those are already this
+    // analyst's remembered preferences, which hold any change made since choosing the
+    // view; re-applying the saved ones here would quietly undo it on every reload.
     if (activeBoard()) applyBoardFilter(activeBoard());
 }
 
@@ -623,33 +629,122 @@ function fillBoardPicker() {
         `<option value="${Number(b.id)}">${esc(b.name)}${b.mine ? '' : ' (' + esc(b.owner_name || '') + ')'}</option>`).join('');
     sel.value = activeBoardId ? String(activeBoardId) : '';
     const b = activeBoard();
-    document.getElementById('boardEditBtn').hidden = !(b && b.mine);
-    document.getElementById('boardDeleteBtn').hidden = !(b && b.mine);
+    const mine = !!(b && b.mine);
+    ['boardUpdateItem', 'boardEditItem', 'boardDeleteItem', 'boardMenuSep'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.hidden = !mine;
+    });
+    refreshBoardChanged();
 }
 
-/** The board's filter goes into the same controls a person would set by hand. */
+/** What the View group shows now - the part of a saved view GH #584 added. */
+function currentBoardView() {
+    return { mode: currentView === 'list' ? 'list' : 'board', group: boardGroup === 'analyst' ? 'analyst' : 'status',
+             hide_done: !!hideDone, sort: boardSort === 'due' ? 'due' : 'manual', subtasks: boardSubtasks };
+}
+
+/** What the Filter group holds now, in the shape a saved view keeps it. */
+function currentBoardFilter() {
+    return { filter: currentFilter === 'all' ? 'all' : 'my', tag: String(currentTagFilter || ''), project: String(currentProjectFilter || '') };
+}
+
+/**
+ * GH #584: has anything changed since the chosen view was saved? The filter always
+ * counts (a team or analyst picked by hand is a change too); the view settings count
+ * only for a view that keeps them. Nothing is saved - "Update this view" does that.
+ */
+function boardIsChanged() {
+    const b = activeBoard();
+    if (!b) return false;
+    const f = currentBoardFilter();
+    if (currentFilter !== 'my' && currentFilter !== 'all') return true;
+    if (f.filter !== b.config.filter || f.tag !== String(b.config.tag || '') || f.project !== String(b.config.project || '')) return true;
+    const v = b.config.view;
+    if (!v) return false;
+    const now = currentBoardView();
+    return ['mode', 'group', 'hide_done', 'sort', 'subtasks'].some(k => now[k] !== v[k]);
+}
+
+/** Shows or hides the "changed" marker and enables Update in the ... menu. Called on every redraw. */
+function refreshBoardChanged() {
+    const changed = boardIsChanged();
+    const m = document.getElementById('boardChanged');
+    if (m) m.hidden = !changed;
+    const u = document.getElementById('boardUpdateItem');
+    if (u) u.disabled = !changed;
+}
+
+/** The view's filter goes into the same controls a person would set by hand. */
 function applyBoardFilter(b) {
     currentFilter = b.config.filter === 'all' ? 'all' : 'my';
     currentFilterTeamId = null; currentFilterAnalystId = null;
     document.querySelectorAll('.filter-btn').forEach(x => x.classList.toggle('active', x.dataset.filter === currentFilter));
+    const team = document.getElementById('teamFilter'); if (team) team.value = '';
+    const an = document.getElementById('analystFilter'); if (an) an.value = '';
     currentTagFilter = b.config.tag || '';
     currentProjectFilter = b.config.project || '';
     const tf = document.getElementById('tagFilter'); if (tf) tf.value = currentTagFilter;
     const pf = document.getElementById('projectFilter'); if (pf) pf.value = currentProjectFilter;
 }
 
-/** Choose a board (or "" for every column); remembered for next time. */
+/**
+ * GH #584: the view's own settings go into the View group's controls and are
+ * remembered as this analyst's preferences, like choosing them by hand - but
+ * without each setter's redraw; chooseBoard() redraws once after.
+ */
+function applyBoardView(v) {
+    if (!v) return;
+    currentView = v.mode === 'list' ? 'list' : 'board';
+    boardGroup = v.group === 'analyst' ? 'analyst' : 'status';
+    hideDone = !!v.hide_done;
+    boardSort = v.sort === 'due' ? 'due' : 'manual';
+    boardSubtasks = ['all', 'open', 'none'].includes(v.subtasks) ? v.subtasks : 'all';
+    document.querySelectorAll('.view-btn[data-view]').forEach(x => x.classList.toggle('active', x.dataset.view === currentView));
+    document.querySelectorAll('#boardGroupToggle .view-btn').forEach(x => x.classList.toggle('active', x.dataset.group === boardGroup));
+    document.querySelectorAll('#boardSortToggle .view-btn').forEach(x => x.classList.toggle('active', x.dataset.sort === boardSort));
+    document.querySelectorAll('#boardSubtasksToggle .view-btn').forEach(x => x.classList.toggle('active', x.dataset.subtasks === boardSubtasks));
+    const hd = document.getElementById('hideDoneToggle'); if (hd) hd.checked = hideDone;
+    const hint = document.getElementById('boardSortHint'); if (hint) hint.style.display = boardSort === 'due' ? '' : 'none';
+    document.getElementById('boardView').style.display = currentView === 'board' ? 'flex' : 'none';
+    document.getElementById('listView').style.display = currentView === 'list' ? 'block' : 'none';
+    ['boardGroupSection', 'boardSubtasksSection', 'boardSortSection'].forEach(id => {
+        const el = document.getElementById(id); if (el) el.style.display = currentView === 'board' ? '' : 'none';
+    });
+    saveTaskPreference('tasks_view', currentView);
+    saveTaskPreference('tasks_board_group', boardGroup);
+    saveTaskPreference('tasks_hide_done', hideDone ? 'on' : '');
+    saveTaskPreference('tasks_board_sort', boardSort);
+    saveTaskPreference('tasks_board_subtasks', boardSubtasks);
+}
+
+/** Choose a view (or "" for Default); remembered for next time. */
 function chooseBoard(id) {
     activeBoardId = id ? Number(id) : null;
     saveTaskPreference('tasks_board_id', activeBoardId ? String(activeBoardId) : '');
-    fillBoardPicker();
     const b = activeBoard();
-    if (b) applyBoardFilter(b);
+    if (b) { applyBoardFilter(b); applyBoardView(b.config.view); }
+    fillBoardPicker();
     buildBoardColumns();
     loadTasks();
 }
 
-/** Save (a new board from what is on screen now) or Edit (the chosen one). */
+/** The ... menu beside the picker (GH #584): Save as new view, Update, Edit, Delete. */
+function toggleBoardMenu(ev) {
+    if (ev) ev.stopPropagation();
+    const menu = document.getElementById('boardMenu');
+    if (!menu) return;
+    if (menu.hidden) { refreshBoardChanged(); menu.hidden = false; document.getElementById('boardMenuBtn').setAttribute('aria-expanded', 'true'); }
+    else closeBoardMenu();
+}
+function closeBoardMenu() {
+    const menu = document.getElementById('boardMenu');
+    if (menu) menu.hidden = true;
+    const btn = document.getElementById('boardMenuBtn');
+    if (btn) btn.setAttribute('aria-expanded', 'false');
+}
+document.addEventListener('click', e => { if (!e.target.closest || !e.target.closest('.board-menu-wrap')) closeBoardMenu(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeBoardMenu(); });
+
+/** Save as new view (from what is on screen now) or Edit (the chosen one). */
 function openBoardForm(edit) {
     const b = edit ? activeBoard() : null;
     const form = document.getElementById('boardForm');
@@ -671,25 +766,41 @@ function openBoardForm(edit) {
     document.getElementById('boardFormName').focus();
 }
 
+/** Sends one view to the API and chooses it. */
+async function postBoard(body, toastKey) {
+    try {
+        const d = await (await fetch(API_BASE + 'boards.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
+        if (!d.success) { showToast(d.error || window.t('tasks.boards.failed'), 'error'); return false; }
+        taskBoards = d.boards || [];
+        showToast(window.t(toastKey), 'success');
+        chooseBoard(d.id || body.id);
+        return true;
+    } catch (e) { showToast(window.t('tasks.boards.failed'), 'error'); return false; }
+}
+
 async function saveBoardForm() {
     const form = document.getElementById('boardForm');
-    const body = {
+    // The filter and the view settings are what is on screen now (Edit keeps them too:
+    // what you see is what the view becomes).
+    const ok = await postBoard({
         action: 'save', id: form.dataset.id ? Number(form.dataset.id) : null,
         name: document.getElementById('boardFormName').value,
         visibility: document.getElementById('boardFormVisibility').value,
         team_id: Number(document.getElementById('boardFormTeam').value) || null,
-        // The filter is what is on screen now: my / all, the tag, the project.
-        config: { statuses: [...document.querySelectorAll('#boardFormColumns input:checked')].map(i => Number(i.value)),
-                  filter: currentFilter === 'all' ? 'all' : 'my', tag: currentTagFilter || '', project: currentProjectFilter || '' }
-    };
-    try {
-        const d = await (await fetch(API_BASE + 'boards.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })).json();
-        if (!d.success) { showToast(d.error || window.t('tasks.boards.failed'), 'error'); return; }
-        taskBoards = d.boards || [];
-        form.hidden = true;
-        showToast(window.t('tasks.boards.saved'), 'success');
-        chooseBoard(d.id || body.id);
-    } catch (e) { showToast(window.t('tasks.boards.failed'), 'error'); }
+        config: Object.assign({ statuses: [...document.querySelectorAll('#boardFormColumns input:checked')].map(i => Number(i.value)),
+                                view: currentBoardView() }, currentBoardFilter())
+    }, 'tasks.boards.saved');
+    if (ok) form.hidden = true;
+}
+
+/** GH #584: Update this view - the chosen view takes what is on screen now; its name, columns and sharing stay. */
+async function updateBoard() {
+    const b = activeBoard();
+    if (!b || !b.mine) return;
+    await postBoard({
+        action: 'save', id: b.id, name: b.name, visibility: b.visibility, team_id: b.team_id,
+        config: Object.assign({ statuses: b.config.statuses, view: currentBoardView() }, currentBoardFilter())
+    }, 'tasks.boards.updated');
 }
 
 async function deleteBoard() {
@@ -998,6 +1109,7 @@ async function dropOnAnalystColumn(taskId, targetColumn) {
  */
 function renderBoard() {
     updateHideDoneCount();   // GH #460
+    refreshBoardChanged();   // GH #584: every change to the view or filter ends in a redraw
     if (boardGroup === 'analyst') { renderBoardByAnalyst(); return; }
     document.querySelectorAll('#boardView .board-column').forEach(col => {
         const status = col.dataset.status;
@@ -1672,6 +1784,7 @@ async function dropWithStatus(movedTaskId, newStatus, movedFrom, positions) {
  * the sorted column header.
  */
 function renderList() {
+    refreshBoardChanged();   // GH #584
     const sorted = tasks.filter(t => taskMatchesSearch(t) && taskMatchesTag(t) && taskMatchesProject(t) && taskMatchesContractor(t) && taskMatchesDone(t) && taskMatchesStatusLink(t)).sort((a, b) => {
         let va = a[sortField] || '';
         let vb = b[sortField] || '';

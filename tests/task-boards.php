@@ -12,7 +12,10 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
  *   - a board needs a name and at least one column; its config is cleaned, never
  *     stored as sent;
  *   - Only me / A team / Everyone: who sees it - and a team must be one of your own;
- *   - only the owner (or an administrator) can change or delete it.
+ *   - only the owner (or an administrator) can change or delete it;
+ *   - GH #584: a saved view also keeps the View group (board or list, columns by, hide
+ *     done, card order, subtasks), each value from its fixed list; a view saved without
+ *     one keeps none (null), and Update keeps the name, columns and sharing.
  *
  * @wiki Tasks
  */
@@ -82,7 +85,28 @@ try {
     $mine = $made[] = (int)($r['id'] ?? 0);
     $b = array_values(array_filter($r['boards'] ?? [], fn($x) => (int)$x['id'] === $mine))[0] ?? null;
     ok('saved, with its config cleaned (bad statuses dropped, filter my, no tag, project none, nothing extra)',
-        $b && $b['config'] === ['statuses' => [$status[0]], 'filter' => 'my', 'tag' => '', 'project' => 'none'], json_encode($b['config'] ?? $r));
+        $b && $b['config'] === ['statuses' => [$status[0]], 'filter' => 'my', 'tag' => '', 'project' => 'none', 'view' => null], json_encode($b['config'] ?? $r));
+
+    // GH #584: the View group's settings.
+    $r = $api($p1, ['action' => 'save', 'name' => 'ZZ441 Open work', 'visibility' => 'private',
+                    'config' => ['statuses' => $status, 'filter' => 'all',
+                                 'view' => ['mode' => 'list', 'group' => 'analyst', 'hide_done' => 1, 'sort' => 'due', 'subtasks' => 'open', 'colour' => 'red']]]);
+    $ow = $made[] = (int)($r['id'] ?? 0);
+    $b = array_values(array_filter($r['boards'] ?? [], fn($x) => (int)$x['id'] === $ow))[0] ?? null;
+    ok('GH #584: a view keeps the View settings (and nothing extra)',
+        $b && $b['config']['view'] === ['mode' => 'list', 'group' => 'analyst', 'hide_done' => true, 'sort' => 'due', 'subtasks' => 'open'], json_encode($b['config'] ?? $r));
+    $r = $api($p1, ['action' => 'save', 'name' => 'ZZ441 Odd values', 'config' => ['statuses' => $status,
+                    'view' => ['mode' => 'grid', 'group' => 'x', 'hide_done' => 0, 'sort' => 'random', 'subtasks' => 'some']]]);
+    $made[] = $odd = (int)($r['id'] ?? 0);
+    $b = array_values(array_filter($r['boards'] ?? [], fn($x) => (int)$x['id'] === $odd))[0] ?? null;
+    ok('...unknown values fall back to the defaults (board, status, shown, manual, all)',
+        $b && $b['config']['view'] === ['mode' => 'board', 'group' => 'status', 'hide_done' => false, 'sort' => 'manual', 'subtasks' => 'all'], json_encode($b['config'] ?? $r));
+    // Update this view: what the screen sends - same name, columns and sharing, new view and filter.
+    $r = $api($p1, ['action' => 'save', 'id' => $ow, 'name' => 'ZZ441 Open work', 'visibility' => 'private',
+                    'config' => ['statuses' => $status, 'filter' => 'my', 'view' => ['mode' => 'board', 'group' => 'status', 'hide_done' => true, 'sort' => 'manual', 'subtasks' => 'none']]]);
+    $b = array_values(array_filter($r['boards'] ?? [], fn($x) => (int)$x['id'] === $ow))[0] ?? null;
+    ok('...and Update this view replaces them in place (same id, same name)',
+        $b && $b['name'] === 'ZZ441 Open work' && $b['config']['filter'] === 'my' && $b['config']['view']['subtasks'] === 'none' && $b['config']['view']['mode'] === 'board', json_encode($b ?? $r));
     ok('Only me: the other analyst does not see it', in_array('ZZ441 Mine', $names($api($p1)), true) && !in_array('ZZ441 Mine', $names($api($p2)), true));
 
     $r = $api($p2, ['action' => 'save', 'name' => 'ZZ441 Not my team', 'visibility' => 'team', 'team_id' => $teamId, 'config' => ['statuses' => $status]]);
