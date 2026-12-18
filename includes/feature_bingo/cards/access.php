@@ -124,4 +124,17 @@ return [
         'link'     => 'access/help.php#services',
         'check'    => ['rows', 'form_submissions', "access_recipient_user_id IS NOT NULL AND is_demo = 0"],
     ],
+    [
+        // GH #574: the business people who authorise access, approve-only.
+        'id'       => 'access.approvers',
+        'module'   => 'access',
+        'tier'     => 'extra',
+        'category' => 'automation',
+        'title'    => 'Access approvers',
+        'what'     => 'A service names the people who authorise access to it - a board, a data owner - and an approval step lets any one of them decide on the portal, seeing the request and nothing else.',
+        'why'      => 'The business decides who gets in; IT does the work. Neither can do the other\'s part.',
+        'done'     => 'An access service has its access approvers.',
+        'link'     => 'access/help.php#services',
+        'check'    => ['rows', 'access_service_approvers', "is_demo = 0"],
+    ],
 ];

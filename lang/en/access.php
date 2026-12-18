@@ -357,6 +357,7 @@ return [
             'p2'    => 'Each group says how it is changed: **Entra ID** or **Active Directory** (FreeITSM changes the group itself, once an administrator has turned on directory writes), **Workflow** (another system does it and reports back), or **By hand** (a task for your team).',
             'p3'    => '**Giving it up** decides what happens when someone asks to leave on the portal: straight away, the owner approves, or through a catalogue item\'s own steps. **Keep at least** stops a service being left with too few members.',
             'p4'    => 'To give a service from a request, open the catalogue item in the form designer and choose it under **Give access to**. The owner can be one of the item\'s approval steps.',
+            'p6'    => '**Access approvers** (GH #574): on a service\'s Details, name the business people who authorise access to it - people or people groups. An approval step set to **The access service\'s approvers** lets any one of them decide on the portal\'s Approvals page; they see the request and nothing else. Tick **Changes need an approved request** and the owner\'s Add waits for an approver, and the service desk cannot add people directly: only an emergency add by a full Access administrator, with a reason - on the audit trail and told to the owner at once.',
             'p5'    => '**For somebody else** (a head of department asking for a member of staff): give the item a People question that the chosen people groups may use on the portal, then set **To** beside Give access to. Approval gives the access to the person chosen, who must belong to the service\'s company; neither they nor the person asking decides any step, and they are told once it is given.',
         ],
         'members' => [
@@ -387,6 +388,7 @@ return [
             'intro' => 'Two things decide it.',
             'p1'    => '**The Access module** (System -> Modules) lets an analyst open it. **Manage access services and who has them** (System -> Roles, under Access) lets them see and change services and their members - it shows who has access to what, so it is its own permission.',
             'p2'    => 'Choosing a service for a catalogue item is part of designing a form, in the Forms module.',
+            'p3'    => '**Narrower permissions** (GH #566), for separating duties: **Set up low and medium access services** and **Set up access services of every sensitivity** (create and edit services, and see who has them), **Add and remove people on low and medium access services** and **...on every sensitivity**. Each "every sensitivity" one includes low and medium. A high (privileged) service cannot be edited, raised to high or lowered from it without the high permission - so nobody lowers the bar and then adds themselves. Manage access services and who has them still means all four; Reviews, Leavers and Settings stay with it.',
         ],
         'reviews' => [
             'nav'   => 'Access reviews',
