@@ -36,6 +36,7 @@ const AccessReviews = (function () {
             + '<td>' + esc(day(c.started)) + '</td><td>' + esc(day(c.due)) + '</td>'
             + '<td>' + esc(T('n_of_m', { done: c.items_done, total: c.items })) + '</td>'
             + '<td>' + c.removed + '</td><td>' + statePill(c.state, c.overdue) + '</td></tr>').join('');
+        if (qs.get('start')) openStart(true);
         $('arvTable').hidden = !d.campaigns.length;
         $('arvEmpty').hidden = !!d.campaigns.length;
         $('arvDueLabel').textContent = T('which_due', { n: d.due.length });
@@ -140,7 +141,12 @@ const AccessReviews = (function () {
 
     function init() {
         if (!$('arvList')) return;
-        $('arvStartBtn').addEventListener('click', () => openStart(true));
+        // New sits in the action row on every view; away from the list it goes back there
+        // and opens the start form (?start=1, read at the end of showList).
+        $('arvStartBtn').addEventListener('click', () => {
+            if ($('arvList').hidden) location.href = 'reviews.php?start=1';
+            else openStart(true);
+        });
         $('arvStartCancel').addEventListener('click', () => openStart(false));
         $('arvStartGo').addEventListener('click', startReview);
         document.querySelectorAll('input[name="arvWhich"]').forEach(r => r.addEventListener('change', () => {

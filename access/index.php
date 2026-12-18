@@ -66,6 +66,9 @@ $translationNamespaces = ['common', 'access', 'forms'];
 </head>
 <body class="access-page" data-mobile-module="access">
     <?php include 'includes/header.php'; ?>
+    <?php /* The action row (UI-Style-Guide section 2) - New only for someone who may configure (GH #566). */
+          require_once __DIR__ . '/../includes/action_row.php';
+          renderActionRow(t('forms.svc.heading'), $accessPageRights['configure'] ? [actionRowNew('service.php?new=1', t('forms.svc.new_title'), true)] : []); ?>
 
     <div class="container access-container">
         <!-- Access services (GH #505): something people can have access to, its owner,
@@ -73,9 +76,6 @@ $translationNamespaces = ['common', 'access', 'forms'];
              gives a service adds the requester to its groups. Moved here, unchanged, from
              Forms -> Settings (Access-Module-Design). -->
         <div class="tab-content active" id="access_services-tab">
-            <div class="section-header">
-                <h2><?php echo htmlspecialchars(t('forms.svc.heading')); ?></h2>
-            </div>
             <p class="asv-intro"><?php echo htmlspecialchars(t('forms.svc.intro')); ?></p>
             <div class="asv-unavailable" id="asUnavailable" style="display:none">
                 <strong><?php echo htmlspecialchars(t('forms.collections.unavailable')); ?></strong><br>
@@ -83,7 +83,6 @@ $translationNamespaces = ['common', 'access', 'forms'];
             </div>
             <div id="asBody" style="display:none">
                 <div class="asv-toolbar">
-                    <?php if ($accessPageRights['configure']): /* GH #566 */ ?><a class="btn btn-primary" href="service.php?new=1"><?php echo htmlspecialchars(t('forms.svc.new')); ?></a><?php endif; ?>
                     <input type="search" id="asSearch" placeholder="<?php echo htmlspecialchars(t('forms.svc.search')); ?>" aria-label="<?php echo htmlspecialchars(t('forms.svc.search')); ?>">
                 </div>
                 <table class="settings-table" id="asTable">

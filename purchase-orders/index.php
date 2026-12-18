@@ -42,6 +42,10 @@ $translationNamespaces = ['common', 'purchase-orders'];
 </head>
 <body class="page-shell">
     <?php include 'includes/header.php'; ?>
+    <?php /* The action row (UI-Style-Guide section 2): New on the far right, hidden until
+             the list says this person may register (purchase-orders.js unhides #poRegister). */
+          require_once __DIR__ . '/../includes/action_row.php';
+          renderActionRow(t('purchase-orders.title'), [actionRowNew('edit.php', t('purchase-orders.form.register_title'), true, 'poRegister') + ['hidden' => true]]); ?>
     <div class="po-wrap page-shell-main">
         <div class="po-tiles" id="poTiles"></div>
         <div class="po-top">
@@ -53,8 +57,6 @@ $translationNamespaces = ['common', 'purchase-orders'];
                 <option value="issued"><?php echo htmlspecialchars(t('purchase-orders.direction.issued')); ?></option>
             </select>
             <span class="po-showing" id="poShowing"></span>
-            <span class="po-spacer"></span>
-            <a class="btn btn-primary" id="poRegister" href="edit.php" hidden><?php echo htmlspecialchars(t('purchase-orders.list.register')); ?></a>
         </div>
         <div class="po-card" id="poList"><div class="po-empty small">...</div></div>
     </div>

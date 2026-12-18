@@ -50,10 +50,14 @@ $R = fn(string $k, array $p = []) => htmlspecialchars(t('access.reviews.' . $k, 
     <script src="../assets/js/i18n.js?v=4"></script>
     <script>window.ACCESS_ROOT = '../';</script>
     <script src="../assets/js/access-review-item.js?v=1"></script>
-    <script src="../assets/js/access-reviews.js?v=1"></script>
+    <script src="../assets/js/access-reviews.js?v=2"></script>
 </head>
 <body class="access-page" data-mobile-module="access">
     <?php include 'includes/header.php'; ?>
+    <?php /* The action row (UI-Style-Guide section 2): starting a review creates one, so it is New.
+             On a review or item view it goes back to the list with ?start=1 (access-reviews.js). */
+          require_once __DIR__ . '/../includes/action_row.php';
+          renderActionRow(t('access.reviews.heading'), [actionRowNew('', t('access.reviews.start_heading'), false, 'arvStartBtn')]); ?>
 
     <div class="container access-container">
         <div class="tab-content active" id="access_reviews-page">
@@ -61,9 +65,7 @@ $R = fn(string $k, array $p = []) => htmlspecialchars(t('access.reviews.' . $k, 
 
             <!-- Every review -->
             <div id="arvList" hidden>
-                <div class="section-header"><h2><?php echo $R('heading'); ?></h2></div>
                 <p class="asv-intro"><?php echo $R('intro'); ?></p>
-                <div class="asv-toolbar"><button type="button" class="btn btn-primary" id="arvStartBtn"><?php echo $R('start'); ?></button></div>
 
                 <div class="acc-start" id="arvStart" hidden>
                     <h3><?php echo $R('start_heading'); ?></h3>
