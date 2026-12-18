@@ -37,6 +37,18 @@ function getContributors(): array
 {
     return [
         [
+            // As they asked on #578 (2026-12-18), answering the offer in advisory GHSA-wvg2-6j79-h353:
+            // "please credit us as an organisation: BWS Consulting Group GmbH. No individual names, please."
+            'name'   => 'BWS Consulting Group GmbH',
+            'github' => 'BWS-Support',
+            'date'   => '2026-12-14',
+            'what'   => 'Reported four security problems privately, each with the detail needed to fix it: password-reset '
+                      . 'links, links in emails, SCORM uploads and webhooks. All four were fixed in 6.6.1 and published '
+                      . 'as advisory GHSA-wvg2-6j79-h353. Since then, carefully worked feature requests from running '
+                      . 'FreeITSM for real - licence seats from an Entra group, working on a task without leaving the '
+                      . 'page, and read-only access for auditors.',
+        ],
+        [
             // As they asked on PR #537 (2026-12-07): "just @cloudcogsio is fine".
             'name'   => 'cloudcogsio',
             'github' => 'cloudcogsio',

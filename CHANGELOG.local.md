@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3568 | System | Improvement | System -> Contributors credits BWS Consulting Group GmbH for the four security reports fixed in 6.6.1, as they asked. |
 | 3567 | Reporting | Fix | Long card titles - German "Benutzeranmeldungen" on Reporting -> Logs - wrap (hyphenated where the browser can) instead of running past the card's edge, on the Reporting landing and System logs (PR #583 by @Dr4inder). |
 | 3566 | Checklists | Improvement | A template offered for both tickets and tasks is badged TICKET & TASK instead of BOTH, in every language from its own two words; the badge is now escaped like the page's other labels (PR #582 by @Dr4inder). |
 | 3565 | Access | Feature | Access approvers: a service names the business people (people or people groups) who authorise access to it; an approval step "The access service's approvers" lets any one of them decide on the portal - approve only, never the requester or the person it is for, the deputy covering when none can; and "Changes need an approved request" makes the owner's Add wait for an approver and refuses the service desk's direct adds except an emergency add by a full Access administrator, with a reason, on the audit trail and told to the owner at once (GH #574). |
