@@ -11605,6 +11605,148 @@ CREATE TABLE IF NOT EXISTS `project_number_counters` (
     PRIMARY KEY (`counter_key`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- ---- Purchase orders (6.10.0, discussion #559) - includes/services/purchase_orders.php ----
+-- Statuses carry a fixed STAGE the module acts on (like change_statuses.stage), so they can
+-- be renamed and added to without breaking anything: new | documents | approval | returned |
+-- rejected | approved | archived.
+CREATE TABLE IF NOT EXISTS `purchase_order_statuses` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `name`              VARCHAR(60) NOT NULL,
+    `stage`             VARCHAR(20) NOT NULL DEFAULT 'new',
+    `colour`            VARCHAR(7) NULL,
+    `is_default`        TINYINT(1) NOT NULL DEFAULT 0,
+    `display_order`     INT NOT NULL DEFAULT 0,
+    `is_active`         TINYINT(1) NOT NULL DEFAULT 1,
+    `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- A purchase order: received (someone sent it to us) or issued (we sent it). The other
+-- party is a supplier, or a customer company (tenant) and optionally a person there - the
+-- same party model as contracts (includes/contract_party.php).
+CREATE TABLE IF NOT EXISTS `purchase_orders` (
+    `id`                       INT NOT NULL AUTO_INCREMENT,
+    `tenant_id`                INT NULL,
+    `number`                   VARCHAR(80) NULL,
+    `number_issued_datetime`   DATETIME NULL,
+    `direction`                VARCHAR(10) NOT NULL DEFAULT 'received',   -- received | issued
+    `party_type`               VARCHAR(10) NOT NULL DEFAULT 'supplier',   -- supplier | customer
+    `supplier_id`              INT NULL,
+    `customer_tenant_id`       INT NULL,
+    `customer_user_id`         INT NULL,
+    `their_reference`          VARCHAR(100) NULL,
+    `po_date`                  DATE NULL,
+    `title`                    VARCHAR(255) NOT NULL,
+    `notes`                    TEXT NULL,
+    `currency`                 VARCHAR(3) NOT NULL DEFAULT 'GBP',
+    `total`                    DECIMAL(18,2) NULL,
+    `status_id`                INT NULL,
+    `cost_centre_id`           INT NULL,
+    `contract_id`              INT NULL,
+    `files_folder_id`          INT NULL,
+    `registered_by_analyst_id` INT NULL,
+    `created_datetime`         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_datetime`         DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    `is_demo`                  TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_purchase_orders_number` (`number`),
+    KEY `idx_purchase_orders_tenant` (`tenant_id`),
+    KEY `idx_purchase_orders_status` (`status_id`),
+    KEY `idx_purchase_orders_supplier` (`supplier_id`),
+    KEY `idx_purchase_orders_customer` (`customer_tenant_id`),
+    KEY `idx_purchase_orders_cost_centre` (`cost_centre_id`),
+    KEY `idx_purchase_orders_contract` (`contract_id`),
+    KEY `idx_purchase_orders_date` (`po_date`),
+    CONSTRAINT `fk_purchase_orders_status` FOREIGN KEY (`status_id`) REFERENCES `purchase_order_statuses` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Optional line items (Purchase orders -> Settings -> Use line items).
+CREATE TABLE IF NOT EXISTS `purchase_order_lines` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `purchase_order_id` INT NOT NULL,
+    `line_no`           INT NOT NULL DEFAULT 1,
+    `description`       VARCHAR(500) NOT NULL,
+    `quantity`          DECIMAL(12,2) NOT NULL DEFAULT 1,
+    `unit_price`        DECIMAL(18,2) NOT NULL DEFAULT 0,
+    `line_total`        DECIMAL(18,2) NOT NULL DEFAULT 0,
+    `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    KEY `idx_po_lines_po` (`purchase_order_id`, `line_no`),
+    CONSTRAINT `fk_po_lines_po` FOREIGN KEY (`purchase_order_id`) REFERENCES `purchase_orders` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Who changed what, when - the Domains audit pattern.
+CREATE TABLE IF NOT EXISTS `purchase_order_audit` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `purchase_order_id` INT NOT NULL,
+    `analyst_id`        INT NULL,
+    `field_name`        VARCHAR(100) NOT NULL,
+    `old_value`         VARCHAR(1000) NULL,
+    `new_value`         VARCHAR(1000) NULL,
+    `source`            VARCHAR(20) NOT NULL DEFAULT 'app',   -- app | api | ai
+    `created_datetime`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    KEY `idx_po_audit_po` (`purchase_order_id`, `created_datetime`),
+    CONSTRAINT `fk_po_audit_po` FOREIGN KEY (`purchase_order_id`) REFERENCES `purchase_orders` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Links to the records a PO was bought for or bought: ticket | change | project | asset |
+-- software_licence | consumable_delivery. Each side's own permissions decide what shows.
+CREATE TABLE IF NOT EXISTS `purchase_order_links` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `purchase_order_id` INT NOT NULL,
+    `entity_type`       VARCHAR(30) NOT NULL,
+    `entity_id`         INT NOT NULL,
+    `linked_by`         INT NULL,
+    `created_datetime`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_po_links` (`purchase_order_id`, `entity_type`, `entity_id`),
+    KEY `idx_po_links_entity` (`entity_type`, `entity_id`),
+    CONSTRAINT `fk_po_links_po` FOREIGN KEY (`purchase_order_id`) REFERENCES `purchase_orders` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- PO numbering: the shared NumberingEngine (includes/numbering_engine.php), same shape as
+-- the project_number_* tables.
+CREATE TABLE IF NOT EXISTS `purchase_order_number_lists` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `name`              VARCHAR(60) NOT NULL,
+    `display_order`     INT NOT NULL DEFAULT 0,
+    `created_datetime`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `purchase_order_number_list_values` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `list_id`           INT NOT NULL,
+    `code`              VARCHAR(20) NOT NULL,
+    `label`             VARCHAR(100) NULL,
+    `display_order`     INT NOT NULL DEFAULT 0,
+    `is_active`         TINYINT(1) NOT NULL DEFAULT 1,
+    PRIMARY KEY (`id`),
+    KEY `idx_ponlv_list` (`list_id`),
+    CONSTRAINT `fk_ponlv_list` FOREIGN KEY (`list_id`) REFERENCES `purchase_order_number_lists` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `purchase_order_number_values` (
+    `purchase_order_id` INT NOT NULL,
+    `list_id`           INT NOT NULL,
+    `value_id`          INT NOT NULL,
+    PRIMARY KEY (`purchase_order_id`, `list_id`),
+    KEY `ix_ponv_value` (`value_id`),
+    CONSTRAINT `fk_ponv_po` FOREIGN KEY (`purchase_order_id`) REFERENCES `purchase_orders` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_ponv_list` FOREIGN KEY (`list_id`) REFERENCES `purchase_order_number_lists` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_ponv_value` FOREIGN KEY (`value_id`) REFERENCES `purchase_order_number_list_values` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `purchase_order_number_counters` (
+    `counter_key`       VARCHAR(190) NOT NULL,
+    `next_value`        BIGINT NOT NULL DEFAULT 1,
+    `updated_datetime`  DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`counter_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ---- Projects phase 2 (3.2.0): roles, members, scope, RACI, RAID, tolerances ----
 
 -- The project roles offered on a project's People tab. Seeded with the
