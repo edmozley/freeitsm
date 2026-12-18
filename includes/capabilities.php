@@ -251,6 +251,15 @@ enum Cap: string
     // TRAP: the old key is no longer a capability - capFromKey() drops it - so a role
     // keeps the power only through that one-time copy.
     case ACCESS_SERVICES = 'access.services';
+    // GH #566: separation of duties - four narrower grants beside ACCESS_SERVICES, which
+    // keeps meaning all four (no role changes on upgrade). CONFIGURE = create and edit the
+    // low / medium services (and see who is in them, read only); MEMBERS = add and remove
+    // people on them. The _HIGH pair covers high (privileged) services too. Read through
+    // accessRights() (includes/access_module.php), never one by one.
+    case ACCESS_CONFIGURE      = 'access.services.configure';
+    case ACCESS_CONFIGURE_HIGH = 'access.services.configure_high';
+    case ACCESS_MEMBERS        = 'access.members';
+    case ACCESS_MEMBERS_HIGH   = 'access.members_high';
 
     // ---- Process Mapper ----------------------------------------------------
     case PROCESS_MAPPER_MANAGE     = 'process_mapper.manage';    // umbrella

@@ -27,6 +27,7 @@ require_once '../../config.php';
 require_once '../../includes/functions.php';
 require_once '../../includes/rbac.php';
 require_once '../../includes/services/access_services.php';
+require_once '../../includes/access_module.php';   // GH #566: accessRights()
 
 header('Content-Type: application/json');
 if (!isset($_SESSION['analyst_id'])) { echo json_encode(['success' => false, 'error' => 'Not authenticated']); exit; }
@@ -51,7 +52,40 @@ try {
     }
 
     requireModuleAccessJson('access');
-    requireCapabilityJson(Cap::ACCESS_SERVICES);
+    // GH #566: any of the five grants opens the list; each action below asks for its own,
+    // by the service's sensitivity. TRAP: checked on the service AS STORED (and, for a
+    // save, on the sensitivity asked for too) - so nobody lowers the bar and then adds.
+    $rights = accessRights($conn, (int)$_SESSION['analyst_id']);
+    if (!$rights['any']) {
+        http_response_code(403);
+        echo json_encode(['success' => false, 'error' => 'You do not have permission to manage access services.', 'code' => 'forbidden']);
+        exit;
+    }
+    $sensOf = function (int $serviceId) use ($conn): ?string {
+        if ($serviceId <= 0 || !AccessServicesService::sensColReady($conn)) return null;
+        $st = $conn->prepare('SELECT sensitivity FROM access_services WHERE id = ?');
+        $st->execute([$serviceId]);
+        $v = $st->fetchColumn();
+        return $v === false ? null : (string)$v;
+    };
+    $needConfigure = function (?string $sens) use ($rights): void {
+        if (!accessMayConfigure($rights, $sens)) throw new ServiceError('forbidden', 'forbidden',
+            $sens === 'high' ? 'Setting up a high (privileged) access service needs that permission.' : 'You do not have permission to set up access services.');
+    };
+    $needMembers = function (?string $sens) use ($rights): void {
+        if (!accessMayChangeMembers($rights, $sens)) throw new ServiceError('forbidden', 'forbidden',
+            $sens === 'high' ? 'Adding or removing people on a high (privileged) access service needs that permission.' : 'You do not have permission to add or remove people on this access service.');
+    };
+    $serviceOfGrant = function (int $grantId) use ($conn): int {
+        $st = $conn->prepare('SELECT service_id FROM access_grants WHERE id = ?');
+        $st->execute([$grantId]);
+        return (int)$st->fetchColumn();
+    };
+    $serviceOfChange = function (int $changeId) use ($conn): int {
+        $st = $conn->prepare('SELECT service_id FROM access_changes WHERE id = ?');
+        $st->execute([$changeId]);
+        return (int)$st->fetchColumn();
+    };
     if (!$ready) {
         echo json_encode(['success' => true, 'ready' => false, 'services' => []]);
         exit;
@@ -112,6 +146,7 @@ try {
 
     // Leavers still holding access (stage 3) - the Leavers page and the Watchtower card's link.
     if ($method === 'GET' && $action === 'leavers') {
+        if (!$rights['full']) throw new ServiceError('forbidden', 'forbidden', 'Leavers needs Manage access services and who has them.');
         echo json_encode(['success' => true, 'leavers' => AccessServicesService::leaversHolding($conn, $actor)]);
         exit;
     }
@@ -130,44 +165,60 @@ try {
 
     switch ($action) {
         case 'save':
+            // GH #566: the service as it is, and as it would be.
+            $sid = (int)($in['id'] ?? 0);
+            if ($sid > 0) $needConfigure($sensOf($sid));
+            if (array_key_exists('sensitivity', $in) || $sid <= 0) {
+                $want = (string)($in['sensitivity'] ?? '');
+                if ($want === '' && $sid <= 0) $want = (string)$conn->query("SELECT setting_value FROM system_settings WHERE setting_key = 'access_new_sensitivity'")->fetchColumn();
+                $needConfigure(in_array($want, ['low', 'medium', 'high'], true) ? $want : 'medium');
+            }
             echo json_encode(['success' => true, 'id' => AccessServicesService::save($conn, $actor, $in)]);
             break;
         case 'set_end':
             // When one person's access ends (stage 4); until '' = until removed. load(): the company check.
             $g = $conn->prepare('SELECT service_id FROM access_grants WHERE id = ?');
             $g->execute([(int)($in['grant_id'] ?? 0)]);
-            AccessServicesService::load($conn, $actor, (int)$g->fetchColumn());
+            $gsid = (int)$g->fetchColumn();
+            $needMembers($sensOf($gsid));   // GH #566
+            AccessServicesService::load($conn, $actor, $gsid);
             AccessServicesService::setEnd($conn, (int)$in['grant_id'], (string)($in['until'] ?? ''), ['analyst' => $actor->actorId ?: null]);
             echo json_encode(['success' => true]);
             break;
         case 'remove_all':
+            if (!$rights['full']) throw new ServiceError('forbidden', 'forbidden', 'Removing all of somebody\'s access needs Manage access services and who has them.');   // GH #566
             echo json_encode(['success' => true] + AccessServicesService::removeAllFor($conn, $actor, (int)($in['user_id'] ?? 0), (string)($in['reason'] ?? '')));
             break;
         case 'delete':
+            $needConfigure($sensOf((int)($in['id'] ?? 0)));   // GH #566
             AccessServicesService::delete($conn, $actor, (int)($in['id'] ?? 0));
             echo json_encode(['success' => true]);
             break;
         case 'grant':
+            $needMembers($sensOf((int)($in['service_id'] ?? 0)));   // GH #566
             AccessServicesService::load($conn, $actor, (int)($in['service_id'] ?? 0));   // the company check
             // 'until': an end date (stage 4); empty = the service's "Access lasts", else until removed.
             $r = AccessServicesService::grant($conn, (int)$in['service_id'], (int)($in['user_id'] ?? 0), ['source' => 'analyst', 'until' => (string)($in['until'] ?? '')] + $by);
             echo json_encode(['success' => true] + $r);
             break;
         case 'remove':
-            $st = $conn->prepare('SELECT service_id FROM access_grants WHERE id = ?');
-            $st->execute([(int)($in['grant_id'] ?? 0)]);
-            AccessServicesService::load($conn, $actor, (int)$st->fetchColumn());   // the company check
+            $rsid = $serviceOfGrant((int)($in['grant_id'] ?? 0));
+            $needMembers($sensOf($rsid));   // GH #566
+            AccessServicesService::load($conn, $actor, $rsid);   // the company check
             $r = AccessServicesService::remove($conn, (int)$in['grant_id'], ['source' => 'analyst', 'reason' => (string)($in['reason'] ?? '')] + $by);
             echo json_encode(['success' => true] + $r);
             break;
         case 'retry':
+            $needMembers($sensOf($serviceOfChange((int)($in['change_id'] ?? 0))));   // GH #566
             echo json_encode(['success' => true, 'state' => AccessServicesService::retry($conn, $actor, (int)($in['change_id'] ?? 0))]);
             break;
         case 'done':
+            $needMembers($sensOf($serviceOfChange((int)($in['change_id'] ?? 0))));   // GH #566
             AccessServicesService::markDone($conn, $actor, (int)($in['change_id'] ?? 0), (string)($in['note'] ?? ''));
             echo json_encode(['success' => true]);
             break;
         case 'cancel':
+            $needMembers($sensOf($serviceOfChange((int)($in['change_id'] ?? 0))));   // GH #566
             AccessServicesService::cancelChange($conn, $actor, (int)($in['change_id'] ?? 0));
             echo json_encode(['success' => true]);
             break;

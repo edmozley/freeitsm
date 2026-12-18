@@ -23,7 +23,11 @@ Tz::init();
 
 requireModuleAccess('access');
 
-if (!analystHasCapability(connectToDatabase(), (int)$_SESSION['analyst_id'], Cap::ACCESS_SERVICES)) {
+// GH #566: any of the five access grants opens it; what each may change is decided per
+// service by api/forms/access_services.php (accessRights()), and the page hides the rest.
+require_once __DIR__ . '/../includes/access_module.php';
+$accessPageRights = accessRights(connectToDatabase(), (int)$_SESSION['analyst_id']);
+if (!$accessPageRights['any']) {
     header('Location: help.php');
     exit;
 }
@@ -57,8 +61,8 @@ $translationNamespaces = ['common', 'access', 'forms'];
     <?php echo Tz::scriptTag(); ?>
     <script src="../assets/js/tz.js?v=5"></script>
     <script src="../assets/js/i18n.js?v=4"></script>
-    <script>window.ACCESS_SERVICES_API = '../api/forms/access_services.php'; window.ACCESS_ROOT = '../';</script>
-    <script src="../assets/js/forms-access-services.js?v=17"></script>
+    <script>window.ACCESS_SERVICES_API = '../api/forms/access_services.php'; window.ACCESS_ROOT = '../'; window.ACCESS_RIGHTS = <?php echo json_encode($accessPageRights); ?>;</script>
+    <script src="../assets/js/forms-access-services.js?v=18"></script>
 </head>
 <body class="access-page" data-mobile-module="access">
     <?php include 'includes/header.php'; ?>
@@ -79,7 +83,7 @@ $translationNamespaces = ['common', 'access', 'forms'];
             </div>
             <div id="asBody" style="display:none">
                 <div class="asv-toolbar">
-                    <a class="btn btn-primary" href="service.php?new=1"><?php echo htmlspecialchars(t('forms.svc.new')); ?></a>
+                    <?php if ($accessPageRights['configure']): /* GH #566 */ ?><a class="btn btn-primary" href="service.php?new=1"><?php echo htmlspecialchars(t('forms.svc.new')); ?></a><?php endif; ?>
                     <input type="search" id="asSearch" placeholder="<?php echo htmlspecialchars(t('forms.svc.search')); ?>" aria-label="<?php echo htmlspecialchars(t('forms.svc.search')); ?>">
                 </div>
                 <table class="settings-table" id="asTable">

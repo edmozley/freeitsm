@@ -24,6 +24,41 @@
  * overruled by a re-run.
  */
 
+/**
+ * GH #566: what this analyst may do with access services - the one place the five grants
+ * are read. "Manage access services and who has them" (and the Access umbrella) is all of
+ * it; each "_high" grant includes low and medium.
+ *
+ * @return array{full:bool, configure:bool, configure_high:bool, members:bool, members_high:bool, any:bool}
+ */
+function accessRights(PDO $conn, int $analystId): array
+{
+    static $memo = [];
+    if (isset($memo[$analystId])) return $memo[$analystId];
+    // Written out, one guard call per grant: tests/cap-enum-usage.php wants every check
+    // handed a Cap::X directly, never through a helper closure.
+    $on = $analystId > 0;
+    $full = $on && analystHasCapability($conn, $analystId, Cap::ACCESS_SERVICES);
+    $cfgHigh = $full || ($on && analystHasCapability($conn, $analystId, Cap::ACCESS_CONFIGURE_HIGH));
+    $memHigh = $full || ($on && analystHasCapability($conn, $analystId, Cap::ACCESS_MEMBERS_HIGH));
+    $cfg = $cfgHigh || ($on && analystHasCapability($conn, $analystId, Cap::ACCESS_CONFIGURE));
+    $mem = $memHigh || ($on && analystHasCapability($conn, $analystId, Cap::ACCESS_MEMBERS));
+    return $memo[$analystId] = ['full' => $full, 'configure' => $cfg, 'configure_high' => $cfgHigh,
+                                'members' => $mem, 'members_high' => $memHigh, 'any' => $cfg || $mem];
+}
+
+/** GH #566: may these rights set up a service of this sensitivity? High needs the _high grant. */
+function accessMayConfigure(array $rights, ?string $sensitivity): bool
+{
+    return $sensitivity === 'high' ? $rights['configure_high'] : $rights['configure'];
+}
+
+/** GH #566: may these rights add or remove people on a service of this sensitivity? */
+function accessMayChangeMembers(array $rights, ?string $sensitivity): bool
+{
+    return $sensitivity === 'high' ? $rights['members_high'] : $rights['members'];
+}
+
 /** The marker setting: present = the upgrade has run on this install. */
 const ACCESS_MODULE_UPGRADE_MARKER = 'access_module_upgraded';
 

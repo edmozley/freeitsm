@@ -20,7 +20,11 @@ $analyst_name = $_SESSION['analyst_name'] ?? 'Analyst';
 $current_page = $current_page ?? '';
 
 require_once $path_prefix . 'includes/rbac.php';
-$accessCanManage = analystHasCapability(connectToDatabase(), (int) $_SESSION['analyst_id'], Cap::ACCESS_SERVICES);
+// GH #566: Services opens for any of the five access grants; Reviews, Leavers and the rest
+// stay with "Manage access services and who has them".
+require_once $path_prefix . 'includes/access_module.php';
+$accessRights = accessRights(connectToDatabase(), (int) $_SESSION['analyst_id']);
+$accessCanManage = $accessRights['full'];
 
 require_once $path_prefix . 'includes/waffle-menu.php';
 ?>
@@ -32,7 +36,7 @@ require_once $path_prefix . 'includes/waffle-menu.php';
         <span class="module-title"><?php echo htmlspecialchars($module_title); ?></span>
     </div>
     <nav class="header-nav">
-        <?php if ($accessCanManage): ?>
+        <?php if ($accessRights['any']): ?>
         <a href="<?php echo BASE_URL; ?>access/" class="nav-btn <?php echo $current_page === 'services' ? 'active' : ''; ?>" title="<?php echo htmlspecialchars(t('access.nav.services')); ?>">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
@@ -40,6 +44,8 @@ require_once $path_prefix . 'includes/waffle-menu.php';
             </svg>
             <span><?php echo htmlspecialchars(t('access.nav.services')); ?></span>
         </a>
+        <?php endif; ?>
+        <?php if ($accessCanManage): ?>
         <a href="<?php echo BASE_URL; ?>access/reviews.php" class="nav-btn <?php echo $current_page === 'reviews' ? 'active' : ''; ?>" title="<?php echo htmlspecialchars(t('access.nav.reviews')); ?>">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M9 11l3 3L22 4"></path>

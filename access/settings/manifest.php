@@ -77,4 +77,14 @@ return [
             'setting_keys' => [],
         ],
     ],
+
+    // GH #566: separation of duties. Everyday work rather than a settings tab, and only
+    // ever ADDING a power: "Manage access services and who has them" still means all four,
+    // so no role changes on upgrade. Each "high" one includes low and medium.
+    'actions' => [
+        ['cap' => capKey(Cap::ACCESS_CONFIGURE),      'grant' => 'Set up low and medium access services (and see who has them)'],
+        ['cap' => capKey(Cap::ACCESS_CONFIGURE_HIGH), 'grant' => 'Set up access services of every sensitivity, including high (privileged)', 'sensitive' => true],
+        ['cap' => capKey(Cap::ACCESS_MEMBERS),        'grant' => 'Add and remove people on low and medium access services'],
+        ['cap' => capKey(Cap::ACCESS_MEMBERS_HIGH),   'grant' => 'Add and remove people on access services of every sensitivity, including high (privileged)', 'sensitive' => true],
+    ],
 ];

@@ -22,6 +22,12 @@ const AccessServices = (function () {
     const NEW_PAGE = !!window.ACCESS_NEW;
     const ON_PAGE = !!(SERVICE_PAGE || NEW_PAGE);
     const pageOf = id => ROOT + 'access/service.php?id=' + encodeURIComponent(id);
+    // GH #566: what this analyst may change (accessRights() on the page). Buttons they cannot
+    // use are left out; the server refuses them anyway. No flags = the old pages: everything.
+    const RIGHTS = window.ACCESS_RIGHTS || { configure: true, configure_high: true, members: true, members_high: true, full: true };
+    const canCfg = s => (s && s.sensitivity === 'high') ? !!RIGHTS.configure_high : !!RIGHTS.configure;
+    const canMem = s => (s && s.sensitivity === 'high') ? !!RIGHTS.members_high : !!RIGHTS.members;
+    const svcById = id => ((data && data.services) || []).find(x => x.id === id) || null;
     const T = (k, p) => window.t('forms.svc.' + k, p);
     const $ = id => document.getElementById(id);
     const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -114,8 +120,8 @@ const AccessServices = (function () {
                 + '<td>' + (s.forms.length ? s.forms.map(f => '<div><a href="' + ROOT + 'forms/edit/?id=' + f.id + '">' + esc(f.title) + '</a></div>').join('') : '<span class="asv-small">' + esc(T('no_items')) + '</span>') + '</td>'
                 + '<td class="coll-actions">'
                 + '<button class="action-btn" title="' + esc(T('members_title')) + '" onclick="AccessServices.openMembers(' + s.id + ')">' + ICON_PEOPLE + '</button>'
-                + '<button class="action-btn" title="' + esc(T('edit_title_short')) + '" onclick="location.href=\'' + pageOf(s.id) + '#details\'">' + ICON_EDIT + '</button>'
-                + '<button class="action-btn delete" title="' + esc(T('delete')) + '" onclick="AccessServices.remove(' + s.id + ')">' + ICON_DELETE + '</button>'
+                + (canCfg(s) ? '<button class="action-btn" title="' + esc(T('edit_title_short')) + '" onclick="location.href=\'' + pageOf(s.id) + '#details\'">' + ICON_EDIT + '</button>'
+                  + '<button class="action-btn delete" title="' + esc(T('delete')) + '" onclick="AccessServices.remove(' + s.id + ')">' + ICON_DELETE + '</button>' : '')
                 + '</td></tr>';
         }).join('');
     }
@@ -459,6 +465,8 @@ const AccessServices = (function () {
             + '<div><span class="acc-fact-label">' + esc(T('col_items')) + '</span>' + (s.forms.length ? s.forms.map(f => '<div><a href="' + ROOT + 'forms/edit/?id=' + f.id + '">' + esc(f.title) + '</a></div>').join('') : '<span class="asv-small">' + esc(T('no_items')) + '</span>') + '</div>'
             + '</div>';
         $('asAddBtn').disabled = !s.is_active;
+        $('asAddBtn').hidden = !canMem(s);   // GH #566
+        if ($('asSaveBtn')) $('asSaveBtn').hidden = !canCfg(s);   // GH #566: Details read only
     }
 
     /** Tabs on the service page: Members, Changes, Who had it before, Details, Audit trail. */
@@ -553,11 +561,11 @@ const AccessServices = (function () {
                     + '<td>' + whyHtml(g) + '</td>'
                     + '<td>' + statePill(g.state, lc ? lc.action : '')
                         + (g.ends ? '<span class="asv-small">' + esc(window.t('access.service.ends_on', { date: day(g.ends) })) + '</span>' : '') + '</td>'
-                    + '<td class="asv-act">' + (g.state === 'active' || g.state === 'adding'
+                    + '<td class="asv-act">' + (!canMem(svcById(membersOf)) ? '' : (g.state === 'active' || g.state === 'adding'
                         ? '<button class="btn btn-secondary btn-sm" onclick="AccessServices.openEnd(' + g.id + ')">' + esc(A('ends_btn')) + '</button> ' : '')
                         // 'policy' too (stage 4): someone still waiting for the policy can be taken off - it just closes.
                         + (g.state === 'active' || g.state === 'failed' || g.state === 'policy'
-                        ? '<button class="btn btn-secondary btn-sm" onclick="AccessServices.openRemove(' + g.id + ')">' + esc(T('m_remove')) + '</button>' : '') + '</td></tr>';
+                        ? '<button class="btn btn-secondary btn-sm" onclick="AccessServices.openRemove(' + g.id + ')">' + esc(T('m_remove')) + '</button>' : '')) + '</td></tr>';
             }).join('') + '</tbody></table>'
             : '<p class="asv-small">' + esc(current.length ? A('no_match') : T('m_none')) + '</p>';
 
@@ -568,7 +576,7 @@ const AccessServices = (function () {
                 const verb = T(c.action === 'add' ? 'ch_add' : 'ch_remove', { person: c.person || '?', group: c.group || '?' });
                 const how = T(METHOD_LABEL[c.method] || 'method_manual');
                 let acts = '';
-                if (c.state === 'failed') acts += '<button class="btn btn-primary btn-sm" onclick="AccessServices.changeAct(' + c.id + ',\'retry\')">' + esc(T('retry')) + '</button>';
+                if (!canMem(svcById(membersOf))) { /* GH #566: read only */ } else if (c.state === 'failed') acts += '<button class="btn btn-primary btn-sm" onclick="AccessServices.changeAct(' + c.id + ',\'retry\')">' + esc(T('retry')) + '</button>';
                 if (c.state === 'failed' || c.state === 'waiting') {
                     acts += '<button class="btn btn-secondary btn-sm" onclick="AccessServices.changeAct(' + c.id + ',\'done\')" title="' + esc(T('mark_done_title')) + '">' + esc(T('mark_done')) + '</button>';
                     acts += '<button class="btn btn-secondary btn-sm" onclick="AccessServices.changeAct(' + c.id + ',\'cancel\')">' + esc(T('cancel_change')) + '</button>';
