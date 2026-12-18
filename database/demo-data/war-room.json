@@ -1,0 +1,53 @@
+{
+  "_note": "War Room demo: two public rooms only. Team channels (one per team) and direct messages (one per pair) are unique, so a demo row of either could collide with one a real person has opened - they are never seeded.",
+  "tier1": {
+    "analysts": [
+      { "_ref": "jsmith",    "_skip_insert": true, "_match_by": "username", "_match_value": "jsmith" },
+      { "_ref": "swilliams", "_skip_insert": true, "_match_by": "username", "_match_value": "swilliams" },
+      { "_ref": "mjones",    "_skip_insert": true, "_match_by": "username", "_match_value": "mjones" },
+      { "_ref": "lbrown",    "_skip_insert": true, "_match_by": "username", "_match_value": "lbrown" }
+    ]
+  },
+  "tier2": {
+    "warroom_channels": [
+      { "_ref": "email", "kind": "custom", "name": "Major incident: email delays", "topic": "Email to outside addresses delayed by up to two hours - updates here, customers via Service Status", "is_private": 0, "created_by": "@analysts.mjones", "created_datetime": "__RELATIVE_DATE:-3d+9h__" },
+      { "_ref": "network", "kind": "custom", "name": "Network upgrade weekend", "topic": "Core switch replacement on Saturday - plan, checks and who is on call", "is_private": 0, "created_by": "@analysts.lbrown", "created_datetime": "__RELATIVE_DATE:-6d__" }
+    ]
+  },
+  "tier3": {
+    "warroom_channel_members": [
+      { "channel_id": "@warroom_channels.email",   "analyst_id": "@analysts.mjones",    "created_datetime": "__RELATIVE_DATE:-3d+9h__" },
+      { "channel_id": "@warroom_channels.email",   "analyst_id": "@analysts.lbrown",    "created_datetime": "__RELATIVE_DATE:-3d+9h__" },
+      { "channel_id": "@warroom_channels.email",   "analyst_id": "@analysts.jsmith",    "created_datetime": "__RELATIVE_DATE:-3d+9h__" },
+      { "channel_id": "@warroom_channels.email",   "analyst_id": "@analysts.swilliams", "created_datetime": "__RELATIVE_DATE:-3d+10h__" },
+      { "channel_id": "@warroom_channels.network", "analyst_id": "@analysts.lbrown",    "created_datetime": "__RELATIVE_DATE:-6d__" },
+      { "channel_id": "@warroom_channels.network", "analyst_id": "@analysts.mjones",    "created_datetime": "__RELATIVE_DATE:-6d__" }
+    ],
+    "warroom_messages": [
+      { "_ref": "e1", "channel_id": "@warroom_channels.email", "analyst_id": "@analysts.jsmith",    "body": "Three calls in ten minutes: emails to customers are arriving an hour or more late. Internal email is fine.", "created_datetime": "__RELATIVE_DATE:-3d+9h__" },
+      { "_ref": "e2", "channel_id": "@warroom_channels.email", "analyst_id": "@analysts.mjones",    "body": "Declaring this a major incident. @Laura Brown can you look at the mail gateway queue? @James Smith please link new calls to the master ticket.", "created_datetime": "__RELATIVE_DATE:-3d+9h__" },
+      { "_ref": "e3", "channel_id": "@warroom_channels.email", "analyst_id": "@analysts.lbrown",    "body": "Outbound queue on the gateway is at 4,200 messages and growing. The relay to our email filtering service is timing out.", "created_datetime": "__RELATIVE_DATE:-3d+9h__" },
+      { "_ref": "e4", "channel_id": "@warroom_channels.email", "analyst_id": "@analysts.mjones",    "body": "Status update for everyone: outbound email delayed, cause being investigated, nothing lost. Posted on Service Status. Next update in 30 minutes.", "created_datetime": "__RELATIVE_DATE:-3d+10h__" },
+      { "_ref": "e5", "channel_id": "@warroom_channels.email", "analyst_id": "@analysts.swilliams", "body": "Joining. The filtering provider's status page shows degraded service in our region since early this morning.", "created_datetime": "__RELATIVE_DATE:-3d+10h__" },
+      { "_ref": "e6", "channel_id": "@warroom_channels.email", "analyst_id": "@analysts.lbrown",    "body": "Switched outbound mail to the secondary relay. Queue is draining - down to 1,100.", "created_datetime": "__RELATIVE_DATE:-3d+11h__" },
+      { "_ref": "e7", "channel_id": "@warroom_channels.email", "analyst_id": "@analysts.jsmith",    "body": "Callers are confirming their emails have now arrived.", "created_datetime": "__RELATIVE_DATE:-3d+11h__" },
+      { "_ref": "e8", "channel_id": "@warroom_channels.email", "analyst_id": "@analysts.mjones",    "body": "Queue empty. Resolving the major incident - I'll raise a problem so we look at automatic failover to the secondary relay. Thanks everyone.", "created_datetime": "__RELATIVE_DATE:-3d+12h__" },
+      { "_ref": "n1", "channel_id": "@warroom_channels.network", "analyst_id": "@analysts.lbrown",  "body": "Plan for Saturday: new core switch in from 07:00, cut-over 08:00 to 10:00, checks until 11:00. Change is approved.", "created_datetime": "__RELATIVE_DATE:-6d__" },
+      { "_ref": "n2", "channel_id": "@warroom_channels.network", "analyst_id": "@analysts.mjones",  "body": "I'll be on call from 08:00. Do we have the rollback steps written down?", "created_datetime": "__RELATIVE_DATE:-6d+1h__" },
+      { "_ref": "n3", "channel_id": "@warroom_channels.network", "analyst_id": "@analysts.lbrown",  "body": "Yes - in the change, and printed in the comms room. The old switch stays racked until Monday.", "created_datetime": "__RELATIVE_DATE:-6d+1h__" }
+    ]
+  },
+  "tier4": {
+    "warroom_reactions": [
+      { "message_id": "@warroom_messages.e4", "analyst_id": "@analysts.jsmith",    "emoji": "👍", "created_datetime": "__RELATIVE_DATE:-3d+10h__" },
+      { "message_id": "@warroom_messages.e4", "analyst_id": "@analysts.lbrown",    "emoji": "👍", "created_datetime": "__RELATIVE_DATE:-3d+10h__" },
+      { "message_id": "@warroom_messages.e6", "analyst_id": "@analysts.mjones",    "emoji": "🎉", "created_datetime": "__RELATIVE_DATE:-3d+11h__" },
+      { "message_id": "@warroom_messages.e8", "analyst_id": "@analysts.swilliams", "emoji": "🙌", "created_datetime": "__RELATIVE_DATE:-3d+12h__" },
+      { "message_id": "@warroom_messages.n3", "analyst_id": "@analysts.mjones",    "emoji": "👍", "created_datetime": "__RELATIVE_DATE:-6d+1h__" }
+    ],
+    "warroom_pins": [
+      { "channel_id": "@warroom_channels.email",   "message_id": "@warroom_messages.e4", "pinned_by": "@analysts.mjones", "pinned_datetime": "__RELATIVE_DATE:-3d+10h__" },
+      { "channel_id": "@warroom_channels.network", "message_id": "@warroom_messages.n1", "pinned_by": "@analysts.lbrown", "pinned_datetime": "__RELATIVE_DATE:-6d__" }
+    ]
+  }
+}

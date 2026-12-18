@@ -3660,6 +3660,7 @@ return [
         'created_datetime'    => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'updated_datetime'    => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'closed_datetime'     => 'DATETIME NULL',
+        'is_demo' => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer
     ],
 
     'problem_statuses' => [
@@ -3690,6 +3691,7 @@ return [
         'ticket_id'        => 'INT NOT NULL',
         'created_by_id'    => 'INT NULL',
         'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'is_demo' => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer
     ],
 
     // Ticket-to-ticket links (self-referential, typed): related / duplicate / parent.
@@ -3720,6 +3722,7 @@ return [
         'old_value'        => 'VARCHAR(1000) NULL',
         'new_value'        => 'VARCHAR(1000) NULL',
         'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'is_demo' => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer
     ],
 
     // Free-text journal notes on a problem (who / when / the note). Distinct from
@@ -3730,6 +3733,7 @@ return [
         'analyst_id'       => 'INT NULL',
         'note'             => 'LONGTEXT NOT NULL',
         'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'is_demo' => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer
     ],
 
     'calendar_categories' => [
@@ -5757,6 +5761,7 @@ return [
         'classes_found'     => 'INT NOT NULL DEFAULT 0',
         'error_message'     => 'LONGTEXT NULL',
         'scanned_by'        => 'VARCHAR(100) NULL',
+        'is_demo' => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer
     ],
 
     'wiki_files' => [
@@ -5771,6 +5776,7 @@ return [
         'last_modified'     => 'DATETIME NULL',
         'description'       => 'LONGTEXT NULL',
         'created_date'      => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'is_demo' => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer
     ],
 
     'wiki_functions' => [
@@ -5784,6 +5790,7 @@ return [
         'visibility'        => 'VARCHAR(20) NULL',
         'is_static'         => 'TINYINT(1) NOT NULL DEFAULT 0',
         'description'       => 'LONGTEXT NULL',
+        'is_demo' => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer
     ],
 
     'wiki_classes' => [
@@ -5794,6 +5801,7 @@ return [
         'extends_class'             => 'VARCHAR(255) NULL',
         'implements_interfaces'     => 'LONGTEXT NULL',
         'description'               => 'LONGTEXT NULL',
+        'is_demo' => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer
     ],
 
     'wiki_dependencies' => [
@@ -5803,6 +5811,7 @@ return [
         'target_path'       => 'VARCHAR(500) NOT NULL',
         'resolved_file_id'  => 'INT NULL',
         'line_number'       => 'INT NULL',
+        'is_demo' => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer
     ],
 
     'wiki_function_calls' => [
@@ -5810,6 +5819,7 @@ return [
         'file_id'       => 'INT NOT NULL',
         'function_name' => 'VARCHAR(255) NOT NULL',
         'line_number'   => 'INT NULL',
+        'is_demo' => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer
     ],
 
     'wiki_db_references' => [
@@ -5818,6 +5828,7 @@ return [
         'table_name'        => 'VARCHAR(255) NOT NULL',
         'reference_type'    => 'VARCHAR(50) NOT NULL',
         'line_number'       => 'INT NULL',
+        'is_demo' => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer
     ],
 
     'wiki_session_vars' => [
@@ -6665,6 +6676,7 @@ return [
         'created_by'        => 'INT NULL',
         'created_datetime'  => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'archived_datetime' => 'DATETIME NULL',
+        'is_demo' => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer
     ],
 
     // Membership, for private custom channels and for DMs. Public custom channels
@@ -6676,6 +6688,7 @@ return [
         'channel_id'       => 'INT NOT NULL',
         'analyst_id'       => 'INT NOT NULL',
         'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'is_demo' => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer
     ],
 
     // analyst_id is NULLABLE on purpose (FK is ON DELETE SET NULL, see
@@ -6709,6 +6722,7 @@ return [
         'fwd_author'       => 'VARCHAR(150) NULL', // 5.9.0: the original's author, as forwarded
         'fwd_channel'      => 'VARCHAR(150) NULL', // 5.9.0: where it was, as the forwarder saw it
         'fwd_created'      => 'DATETIME NULL',     // 5.9.0: when the original was sent
+        'is_demo' => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer
     ],
 
     // Files cards (5.9.0): links to Files items - latest version, viewer's own permissions.
@@ -6746,6 +6760,7 @@ return [
         'analyst_id'       => 'INT NOT NULL',
         'emoji'            => 'VARCHAR(32) COLLATE utf8mb4_bin NOT NULL',
         'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'is_demo' => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer
     ],
 
     // Pinned for everyone in the conversation (5.9.0); one pin per message.
@@ -6755,6 +6770,7 @@ return [
         'message_id'       => 'INT NOT NULL',
         'pinned_by'        => 'INT NULL',
         'pinned_datetime'  => 'DATETIME NOT NULL',
+        'is_demo' => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer
     ],
     // A personal bookmark (5.9.0).
     'warroom_saved' => [
@@ -8295,6 +8311,7 @@ return [
         // files_permissions, and it cannot be shared by hand.
         'managed_module'      => 'VARCHAR(40) NULL',
         'managed_record_id'   => 'INT NULL',
+        'is_demo' => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer
     ],
     'files_items' => [
         'id'                  => 'INT NOT NULL AUTO_INCREMENT',
@@ -8309,6 +8326,7 @@ return [
         'updated_datetime'    => 'DATETIME NULL',
         'deleted_by'          => 'INT NULL',
         'deleted_datetime'    => 'DATETIME NULL',
+        'is_demo' => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer
     ],
     // A copied file SHARES its source's storage_path - a purge must check
     // nothing else points at a .bin before deleting it.
@@ -8324,6 +8342,7 @@ return [
         'uploaded_datetime'   => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'note'                => 'VARCHAR(255) NULL',     // GH #303
         'restored_from_no'    => 'INT NULL',
+        'is_demo' => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer
     ],
     // Grants only, no Deny. level 1 View .. 5 Full control (FilesAcl::LEVEL_*).
     'files_permissions' => [
@@ -8334,6 +8353,7 @@ return [
         'level'               => 'TINYINT NOT NULL DEFAULT 1',
         'granted_by'          => 'INT NULL',
         'granted_datetime'    => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'is_demo' => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer
     ],
     // Every action, reads and refusals included. No FKs: it outlives what it names.
     'files_audit' => [
@@ -8349,6 +8369,7 @@ return [
         'ip_address'          => 'VARCHAR(45) NULL',
         'user_agent'          => 'VARCHAR(255) NULL',
         'created_datetime'    => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'is_demo' => 'TINYINT(1) NOT NULL DEFAULT 0',   // set by the demo data importer
     ],
     // A shortcut lives in a folder (folder_id) OR on one person's desktop
     // (analyst_id). It grants nothing - the target's permissions decide.

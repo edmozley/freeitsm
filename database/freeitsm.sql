@@ -5448,6 +5448,7 @@ CREATE TABLE IF NOT EXISTS `problems` (
     `created_datetime`    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_datetime`    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `closed_datetime`     DATETIME NULL,
+    `is_demo` TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer
     PRIMARY KEY (`id`),
     KEY `ix_problems_status_id` (`status_id`),
     KEY `ix_problems_tenant_id` (`tenant_id`),
@@ -5486,6 +5487,7 @@ CREATE TABLE IF NOT EXISTS `problem_tickets` (
     `ticket_id`        INT NOT NULL,
     `created_by_id`    INT NULL,
     `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `is_demo` TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_problem_ticket` (`problem_id`, `ticket_id`),
     KEY `ix_ptickets_ticket` (`ticket_id`),
@@ -5522,6 +5524,7 @@ CREATE TABLE IF NOT EXISTS `problem_audit` (
     `old_value`        VARCHAR(1000) NULL,
     `new_value`        VARCHAR(1000) NULL,
     `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `is_demo` TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer
     PRIMARY KEY (`id`),
     CONSTRAINT `fk_paudit_problem` FOREIGN KEY (`problem_id`) REFERENCES `problems` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -5533,6 +5536,7 @@ CREATE TABLE IF NOT EXISTS `problem_notes` (
     `analyst_id`       INT NULL,
     `note`             LONGTEXT NOT NULL,
     `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `is_demo` TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer
     PRIMARY KEY (`id`),
     KEY `ix_pnotes_problem` (`problem_id`),
     CONSTRAINT `fk_pnotes_problem` FOREIGN KEY (`problem_id`) REFERENCES `problems` (`id`) ON DELETE CASCADE
@@ -7598,6 +7602,7 @@ CREATE TABLE IF NOT EXISTS `wiki_scan_runs` (
     `classes_found`     INT NOT NULL DEFAULT 0,
     `error_message`     LONGTEXT NULL,
     `scanned_by`        VARCHAR(100) NULL,
+    `is_demo` TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -7613,6 +7618,7 @@ CREATE TABLE IF NOT EXISTS `wiki_files` (
     `last_modified`     DATETIME NULL,
     `description`       LONGTEXT NULL,
     `created_date`      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `is_demo` TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer
     PRIMARY KEY (`id`),
     CONSTRAINT `fk_wiki_files_scan` FOREIGN KEY (`scan_id`) REFERENCES `wiki_scan_runs` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -7628,6 +7634,7 @@ CREATE TABLE IF NOT EXISTS `wiki_functions` (
     `visibility`        VARCHAR(20) NULL,
     `is_static`         TINYINT(1) NOT NULL DEFAULT 0,
     `description`       LONGTEXT NULL,
+    `is_demo` TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer
     PRIMARY KEY (`id`),
     CONSTRAINT `fk_wiki_functions_file` FOREIGN KEY (`file_id`) REFERENCES `wiki_files` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -7640,6 +7647,7 @@ CREATE TABLE IF NOT EXISTS `wiki_classes` (
     `extends_class`             VARCHAR(255) NULL,
     `implements_interfaces`     LONGTEXT NULL,
     `description`               LONGTEXT NULL,
+    `is_demo` TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer
     PRIMARY KEY (`id`),
     CONSTRAINT `fk_wiki_classes_file` FOREIGN KEY (`file_id`) REFERENCES `wiki_files` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -7651,6 +7659,7 @@ CREATE TABLE IF NOT EXISTS `wiki_dependencies` (
     `target_path`       VARCHAR(500) NOT NULL,
     `resolved_file_id`  INT NULL,
     `line_number`       INT NULL,
+    `is_demo` TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer
     PRIMARY KEY (`id`),
     CONSTRAINT `fk_wiki_deps_file` FOREIGN KEY (`file_id`) REFERENCES `wiki_files` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -7660,6 +7669,7 @@ CREATE TABLE IF NOT EXISTS `wiki_function_calls` (
     `file_id`       INT NOT NULL,
     `function_name` VARCHAR(255) NOT NULL,
     `line_number`   INT NULL,
+    `is_demo` TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer
     PRIMARY KEY (`id`),
     CONSTRAINT `fk_wiki_funccalls_file` FOREIGN KEY (`file_id`) REFERENCES `wiki_files` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -7670,6 +7680,7 @@ CREATE TABLE IF NOT EXISTS `wiki_db_references` (
     `table_name`        VARCHAR(255) NOT NULL,
     `reference_type`    VARCHAR(50) NOT NULL,
     `line_number`       INT NULL,
+    `is_demo` TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer
     PRIMARY KEY (`id`),
     CONSTRAINT `fk_wiki_dbrefs_file` FOREIGN KEY (`file_id`) REFERENCES `wiki_files` (`id`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
@@ -9894,6 +9905,7 @@ CREATE TABLE IF NOT EXISTS `warroom_channels` (
     `created_by`        INT NULL,
     `created_datetime`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `archived_datetime` DATETIME NULL,
+    `is_demo` TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer
     PRIMARY KEY (`id`),
     -- One channel per team, and one DM per pair. Both are UNIQUE over a NULLABLE
     -- column, which MySQL allows to repeat NULLs — so the other kinds are unaffected.
@@ -9914,6 +9926,7 @@ CREATE TABLE IF NOT EXISTS `warroom_channel_members` (
     `channel_id`       INT NOT NULL,
     `analyst_id`       INT NOT NULL,
     `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `is_demo` TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_warroom_member` (`channel_id`, `analyst_id`),
     KEY `ix_warroom_member_analyst` (`analyst_id`),
@@ -9970,6 +9983,7 @@ CREATE TABLE IF NOT EXISTS `warroom_messages` (
     `fwd_author`       VARCHAR(150) NULL,
     `fwd_channel`      VARCHAR(150) NULL,
     `fwd_created`      DATETIME NULL,
+    `is_demo` TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer
     PRIMARY KEY (`id`),
     -- (channel_id, id): every read is "this channel, newer than id N".
     KEY `ix_warroom_messages_channel` (`channel_id`, `id`),
@@ -10043,6 +10057,7 @@ CREATE TABLE IF NOT EXISTS `warroom_reactions` (
     `analyst_id`       INT NOT NULL,
     `emoji`            VARCHAR(32) COLLATE utf8mb4_bin NOT NULL,
     `created_datetime` DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `is_demo` TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_warroom_reaction` (`message_id`, `analyst_id`, `emoji`),
     KEY `ix_warroom_reactions_analyst` (`analyst_id`),
@@ -10104,6 +10119,7 @@ CREATE TABLE IF NOT EXISTS `warroom_pins` (
     `message_id`       INT NOT NULL,
     `pinned_by`        INT NULL,
     `pinned_datetime`  DATETIME NOT NULL,
+    `is_demo` TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_warroom_pin` (`message_id`),
     KEY `ix_warroom_pins_channel` (`channel_id`, `id`),
@@ -12508,6 +12524,7 @@ CREATE TABLE IF NOT EXISTS `files_folders` (
     `deleted_datetime`      DATETIME NULL,                          -- set = in the recycle bin
     `managed_module`        VARCHAR(40) NULL,                       -- 6.10.0: a module-managed folder - access comes from this module, never from shares
     `managed_record_id`     INT NULL,                               -- the record it belongs to (NULL = the module's own top or year folder)
+    `is_demo` TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer
     PRIMARY KEY (`id`),
     KEY `ix_files_folders_parent` (`parent_id`, `deleted_datetime`),
     KEY `ix_files_folders_managed` (`managed_module`, `managed_record_id`),
@@ -12528,6 +12545,7 @@ CREATE TABLE IF NOT EXISTS `files_items` (
     `updated_datetime`      DATETIME NULL,
     `deleted_by`            INT NULL,
     `deleted_datetime`      DATETIME NULL,
+    `is_demo` TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer
     PRIMARY KEY (`id`),
     KEY `ix_files_items_folder` (`folder_id`, `deleted_datetime`),
     KEY `ix_files_items_deleted` (`deleted_datetime`),
@@ -12549,6 +12567,7 @@ CREATE TABLE IF NOT EXISTS `files_versions` (
     `uploaded_datetime`     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `note`                  VARCHAR(255) NULL,                      -- what changed, typed with Upload new version (GH #303)
     `restored_from_no`      INT NULL,                               -- set = this version is a restore of version N (shares its bytes)
+    `is_demo` TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer
     PRIMARY KEY (`id`),
     KEY `ix_files_versions_item` (`item_id`, `version_no`),
     KEY `ix_files_versions_path` (`storage_path`),
@@ -12566,6 +12585,7 @@ CREATE TABLE IF NOT EXISTS `files_permissions` (
     `level`                 TINYINT NOT NULL DEFAULT 1,
     `granted_by`            INT NULL,
     `granted_datetime`      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `is_demo` TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer
     PRIMARY KEY (`id`),
     UNIQUE KEY `uq_files_permission` (`folder_id`, `principal_type`, `principal_id`),
     KEY `ix_files_permissions_principal` (`principal_type`, `principal_id`),
@@ -12588,6 +12608,7 @@ CREATE TABLE IF NOT EXISTS `files_audit` (
     `ip_address`            VARCHAR(45) NULL,
     `user_agent`            VARCHAR(255) NULL,
     `created_datetime`      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `is_demo` TINYINT(1) NOT NULL DEFAULT 0,   -- set by the demo data importer
     PRIMARY KEY (`id`),
     KEY `ix_files_audit_created` (`created_datetime`),
     KEY `ix_files_audit_item` (`item_id`, `id`),

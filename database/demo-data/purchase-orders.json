@@ -1,0 +1,424 @@
+{
+    "_note": "Purchase orders demo. POs issued to the Contracts demo's suppliers are optional (left out without it); the one-off organisations always import. Numbers are issued after import by the real numbering engine (demoAfterPurchaseOrders), so they follow the install's own format.",
+    "tier1": {
+        "tenants": [
+            {
+                "_ref": "default",
+                "_skip_insert": true,
+                "_match_by": "is_default",
+                "_match_value": 1
+            }
+        ],
+        "analysts": [
+            {
+                "_ref": "jsmith",
+                "_skip_insert": true,
+                "_match_by": "username",
+                "_match_value": "jsmith"
+            },
+            {
+                "_ref": "swilliams",
+                "_skip_insert": true,
+                "_match_by": "username",
+                "_match_value": "swilliams"
+            },
+            {
+                "_ref": "mjones",
+                "_skip_insert": true,
+                "_match_by": "username",
+                "_match_value": "mjones"
+            }
+        ],
+        "suppliers": [
+            {
+                "_ref": "sup1",
+                "_skip_insert": true,
+                "_match_by": "legal_name",
+                "_match_value": "TechDirect Solutions Ltd"
+            },
+            {
+                "_ref": "sup2",
+                "_skip_insert": true,
+                "_match_by": "legal_name",
+                "_match_value": "CloudFirst Software Inc"
+            },
+            {
+                "_ref": "sup3",
+                "_skip_insert": true,
+                "_match_by": "legal_name",
+                "_match_value": "Nexus Managed Services Ltd"
+            }
+        ],
+        "tickets": [
+            {
+                "_ref": "newstarter",
+                "_skip_insert": true,
+                "_match_by": "subject",
+                "_match_value": "New laptop setup required for new starter"
+            }
+        ],
+        "assets": [
+            {
+                "_ref": "lt005",
+                "_skip_insert": true,
+                "_match_by": "hostname",
+                "_match_value": "LT-005"
+            }
+        ]
+    },
+    "tier2": {
+        "purchase_orders": [
+            {
+                "_ref": "laptops",
+                "_optional": true,
+                "tenant_id": "@tenants.default",
+                "direction": "issued",
+                "party_type": "supplier",
+                "supplier_id": "@suppliers.sup1",
+                "their_reference": "Quote TD-4471",
+                "po_date": "__RELATIVE_DATEONLY:-15d__",
+                "title": "Laptops for the new finance starters",
+                "notes": "Six laptops and docks for the finance team starting in February.\nQuote attached; delivery within 10 working days.",
+                "currency": "GBP",
+                "total": 3240,
+                "status": "Awaiting manager approval",
+                "status_changed_datetime": "__RELATIVE_DATE:-10d__",
+                "registered_by_analyst_id": "@analysts.jsmith",
+                "created_datetime": "__RELATIVE_DATE:-15d+2h__",
+                "updated_datetime": "__RELATIVE_DATE:-10d__"
+            },
+            {
+                "_ref": "m365",
+                "_optional": true,
+                "tenant_id": "@tenants.default",
+                "direction": "issued",
+                "party_type": "supplier",
+                "supplier_id": "@suppliers.sup2",
+                "their_reference": "CF-REN-2291",
+                "po_date": "__RELATIVE_DATEONLY:-9d__",
+                "title": "Microsoft 365 renewal - 120 seats",
+                "notes": "Annual renewal. Waiting for the signed order form from CloudFirst.",
+                "currency": "GBP",
+                "total": 21600,
+                "status": "Awaiting documentation",
+                "status_changed_datetime": "__RELATIVE_DATE:-2d__",
+                "registered_by_analyst_id": "@analysts.swilliams",
+                "created_datetime": "__RELATIVE_DATE:-9d+2h__",
+                "updated_datetime": "__RELATIVE_DATE:-2d__"
+            },
+            {
+                "_ref": "firewall",
+                "_optional": true,
+                "tenant_id": "@tenants.default",
+                "direction": "issued",
+                "party_type": "supplier",
+                "supplier_id": "@suppliers.sup3",
+                "their_reference": "NX-Q-0388",
+                "po_date": "__RELATIVE_DATEONLY:-30d__",
+                "title": "Managed firewall support - year 2",
+                "currency": "GBP",
+                "total": 6480,
+                "status": "Fully approved",
+                "status_changed_datetime": "__RELATIVE_DATE:-22d__",
+                "registered_by_analyst_id": "@analysts.swilliams",
+                "created_datetime": "__RELATIVE_DATE:-30d+2h__",
+                "updated_datetime": "__RELATIVE_DATE:-22d__"
+            },
+            {
+                "_ref": "docks",
+                "_optional": true,
+                "tenant_id": "@tenants.default",
+                "direction": "issued",
+                "party_type": "supplier",
+                "supplier_id": "@suppliers.sup1",
+                "their_reference": "Quote TD-4502",
+                "po_date": "__RELATIVE_DATEONLY:-3d__",
+                "title": "Docking stations and monitors",
+                "currency": "GBP",
+                "total": 1875.5,
+                "status": "Registered",
+                "status_changed_datetime": "__RELATIVE_DATE:-3d__",
+                "registered_by_analyst_id": "@analysts.jsmith",
+                "created_datetime": "__RELATIVE_DATE:-3d+2h__",
+                "updated_datetime": "__RELATIVE_DATE:-3d__"
+            },
+            {
+                "_ref": "ups",
+                "_optional": true,
+                "tenant_id": "@tenants.default",
+                "direction": "issued",
+                "party_type": "supplier",
+                "supplier_id": "@suppliers.sup1",
+                "their_reference": "Quote TD-4310",
+                "po_date": "__RELATIVE_DATEONLY:-60d__",
+                "title": "Replacement UPS batteries",
+                "currency": "GBP",
+                "total": 1245,
+                "status": "Archived",
+                "status_changed_datetime": "__RELATIVE_DATE:-40d__",
+                "registered_by_analyst_id": "@analysts.jsmith",
+                "created_datetime": "__RELATIVE_DATE:-60d+2h__",
+                "updated_datetime": "__RELATIVE_DATE:-40d__"
+            },
+            {
+                "_ref": "adobe",
+                "_optional": true,
+                "tenant_id": "@tenants.default",
+                "direction": "issued",
+                "party_type": "supplier",
+                "supplier_id": "@suppliers.sup2",
+                "their_reference": "CF-Q-7710",
+                "po_date": "__RELATIVE_DATEONLY:-6d__",
+                "title": "Adobe Creative Cloud - 5 licences",
+                "notes": "Returned: the quote shows 6 licences, the request was for 5.",
+                "currency": "GBP",
+                "total": 3420,
+                "status": "Returned for corrections",
+                "status_changed_datetime": "__RELATIVE_DATE:-4d__",
+                "registered_by_analyst_id": "@analysts.swilliams",
+                "created_datetime": "__RELATIVE_DATE:-6d+2h__",
+                "updated_datetime": "__RELATIVE_DATE:-4d__"
+            },
+            {
+                "_ref": "cabling",
+                "_optional": true,
+                "tenant_id": "@tenants.default",
+                "direction": "issued",
+                "party_type": "supplier",
+                "supplier_id": "@suppliers.sup3",
+                "their_reference": "NX-Q-0412",
+                "po_date": "__RELATIVE_DATEONLY:-12d__",
+                "title": "Office move - network cabling",
+                "notes": "Rejected: the landlord is doing the cabling as part of the lease.",
+                "currency": "GBP",
+                "total": 2875,
+                "status": "Rejected",
+                "status_changed_datetime": "__RELATIVE_DATE:-9d__",
+                "registered_by_analyst_id": "@analysts.jsmith",
+                "created_datetime": "__RELATIVE_DATE:-12d+2h__",
+                "updated_datetime": "__RELATIVE_DATE:-9d__"
+            },
+            {
+                "_ref": "print",
+                "tenant_id": "@tenants.default",
+                "direction": "issued",
+                "party_type": "other",
+                "party_name": "Meridian Print Services",
+                "their_reference": "MPS-2027-14",
+                "po_date": "__RELATIVE_DATEONLY:-20d__",
+                "title": "Annual print and copy service",
+                "currency": "GBP",
+                "total": 4200,
+                "status": "Fully approved",
+                "status_changed_datetime": "__RELATIVE_DATE:-16d__",
+                "registered_by_analyst_id": "@analysts.swilliams",
+                "created_datetime": "__RELATIVE_DATE:-20d+2h__",
+                "updated_datetime": "__RELATIVE_DATE:-16d__"
+            },
+            {
+                "_ref": "support",
+                "tenant_id": "@tenants.default",
+                "direction": "received",
+                "party_type": "other",
+                "party_name": "Riverside Community Trust",
+                "their_reference": "RCT-PO-0091",
+                "po_date": "__RELATIVE_DATEONLY:-8d__",
+                "title": "IT support for 2027",
+                "notes": "Customer PO for next year's support contract.",
+                "currency": "GBP",
+                "total": 12000,
+                "status": "Awaiting supervisor approval",
+                "status_changed_datetime": "__RELATIVE_DATE:-7d__",
+                "registered_by_analyst_id": "@analysts.jsmith",
+                "created_datetime": "__RELATIVE_DATE:-8d+2h__",
+                "updated_datetime": "__RELATIVE_DATE:-7d__"
+            },
+            {
+                "_ref": "workst",
+                "tenant_id": "@tenants.default",
+                "direction": "received",
+                "party_type": "other",
+                "party_name": "Harbourside Dental Group",
+                "their_reference": "HDG-5520",
+                "po_date": "__RELATIVE_DATEONLY:-1d__",
+                "title": "Ten new workstations and setup",
+                "currency": "GBP",
+                "total": 9850,
+                "status": "Received",
+                "status_changed_datetime": "__RELATIVE_DATE:-1d__",
+                "registered_by_analyst_id": "@analysts.swilliams",
+                "created_datetime": "__RELATIVE_DATE:-1d+2h__",
+                "updated_datetime": "__RELATIVE_DATE:-1d__"
+            }
+        ]
+    },
+    "tier3": {
+        "purchase_order_audit": [
+            {
+                "_optional": true,
+                "purchase_order_id": "@purchase_orders.laptops",
+                "analyst_id": "@analysts.jsmith",
+                "field_name": "registered",
+                "new_value": "Laptops for the new finance starters",
+                "created_datetime": "__RELATIVE_DATE:-15d+2h__"
+            },
+            {
+                "_optional": true,
+                "purchase_order_id": "@purchase_orders.laptops",
+                "analyst_id": "@analysts.mjones",
+                "field_name": "status_id",
+                "old_value": "Registered",
+                "new_value": "Awaiting manager approval",
+                "created_datetime": "__RELATIVE_DATE:-10d__"
+            },
+            {
+                "_optional": true,
+                "purchase_order_id": "@purchase_orders.m365",
+                "analyst_id": "@analysts.swilliams",
+                "field_name": "registered",
+                "new_value": "Microsoft 365 renewal - 120 seats",
+                "created_datetime": "__RELATIVE_DATE:-9d+2h__"
+            },
+            {
+                "_optional": true,
+                "purchase_order_id": "@purchase_orders.m365",
+                "analyst_id": "@analysts.mjones",
+                "field_name": "status_id",
+                "old_value": "Registered",
+                "new_value": "Awaiting documentation",
+                "created_datetime": "__RELATIVE_DATE:-2d__"
+            },
+            {
+                "_optional": true,
+                "purchase_order_id": "@purchase_orders.firewall",
+                "analyst_id": "@analysts.swilliams",
+                "field_name": "registered",
+                "new_value": "Managed firewall support - year 2",
+                "created_datetime": "__RELATIVE_DATE:-30d+2h__"
+            },
+            {
+                "_optional": true,
+                "purchase_order_id": "@purchase_orders.firewall",
+                "analyst_id": "@analysts.mjones",
+                "field_name": "status_id",
+                "old_value": "Registered",
+                "new_value": "Fully approved",
+                "created_datetime": "__RELATIVE_DATE:-22d__"
+            },
+            {
+                "_optional": true,
+                "purchase_order_id": "@purchase_orders.docks",
+                "analyst_id": "@analysts.jsmith",
+                "field_name": "registered",
+                "new_value": "Docking stations and monitors",
+                "created_datetime": "__RELATIVE_DATE:-3d+2h__"
+            },
+            {
+                "_optional": true,
+                "purchase_order_id": "@purchase_orders.ups",
+                "analyst_id": "@analysts.jsmith",
+                "field_name": "registered",
+                "new_value": "Replacement UPS batteries",
+                "created_datetime": "__RELATIVE_DATE:-60d+2h__"
+            },
+            {
+                "_optional": true,
+                "purchase_order_id": "@purchase_orders.ups",
+                "analyst_id": "@analysts.mjones",
+                "field_name": "status_id",
+                "old_value": "Registered",
+                "new_value": "Archived",
+                "created_datetime": "__RELATIVE_DATE:-40d__"
+            },
+            {
+                "_optional": true,
+                "purchase_order_id": "@purchase_orders.adobe",
+                "analyst_id": "@analysts.swilliams",
+                "field_name": "registered",
+                "new_value": "Adobe Creative Cloud - 5 licences",
+                "created_datetime": "__RELATIVE_DATE:-6d+2h__"
+            },
+            {
+                "_optional": true,
+                "purchase_order_id": "@purchase_orders.adobe",
+                "analyst_id": "@analysts.mjones",
+                "field_name": "status_id",
+                "old_value": "Registered",
+                "new_value": "Returned for corrections",
+                "created_datetime": "__RELATIVE_DATE:-4d__"
+            },
+            {
+                "_optional": true,
+                "purchase_order_id": "@purchase_orders.cabling",
+                "analyst_id": "@analysts.jsmith",
+                "field_name": "registered",
+                "new_value": "Office move - network cabling",
+                "created_datetime": "__RELATIVE_DATE:-12d+2h__"
+            },
+            {
+                "_optional": true,
+                "purchase_order_id": "@purchase_orders.cabling",
+                "analyst_id": "@analysts.mjones",
+                "field_name": "status_id",
+                "old_value": "Registered",
+                "new_value": "Rejected",
+                "created_datetime": "__RELATIVE_DATE:-9d__"
+            },
+            {
+                "purchase_order_id": "@purchase_orders.print",
+                "analyst_id": "@analysts.swilliams",
+                "field_name": "registered",
+                "new_value": "Annual print and copy service",
+                "created_datetime": "__RELATIVE_DATE:-20d+2h__"
+            },
+            {
+                "purchase_order_id": "@purchase_orders.print",
+                "analyst_id": "@analysts.mjones",
+                "field_name": "status_id",
+                "old_value": "Registered",
+                "new_value": "Fully approved",
+                "created_datetime": "__RELATIVE_DATE:-16d__"
+            },
+            {
+                "purchase_order_id": "@purchase_orders.support",
+                "analyst_id": "@analysts.jsmith",
+                "field_name": "registered",
+                "new_value": "IT support for 2027",
+                "created_datetime": "__RELATIVE_DATE:-8d+2h__"
+            },
+            {
+                "purchase_order_id": "@purchase_orders.support",
+                "analyst_id": "@analysts.mjones",
+                "field_name": "status_id",
+                "old_value": "Registered",
+                "new_value": "Awaiting supervisor approval",
+                "created_datetime": "__RELATIVE_DATE:-7d__"
+            },
+            {
+                "purchase_order_id": "@purchase_orders.workst",
+                "analyst_id": "@analysts.swilliams",
+                "field_name": "registered",
+                "new_value": "Ten new workstations and setup",
+                "created_datetime": "__RELATIVE_DATE:-1d+2h__"
+            }
+        ],
+        "purchase_order_links": [
+            {
+                "_optional": true,
+                "purchase_order_id": "@purchase_orders.laptops",
+                "entity_type": "ticket",
+                "entity_id": "@tickets.newstarter",
+                "linked_by": "@analysts.jsmith",
+                "created_datetime": "__RELATIVE_DATE:-14d__"
+            },
+            {
+                "_optional": true,
+                "purchase_order_id": "@purchase_orders.laptops",
+                "entity_type": "asset",
+                "entity_id": "@assets.lt005",
+                "linked_by": "@analysts.jsmith",
+                "created_datetime": "__RELATIVE_DATE:-14d__"
+            }
+        ]
+    }
+}

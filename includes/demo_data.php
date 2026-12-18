@@ -16,11 +16,11 @@
 
 /** Modules with a database/demo-data/{module}.json file. Order is display order. */
 const DEMO_MODULES = [
-    'core', 'tickets', 'assets', 'consumables', 'knowledge', 'changes', 'calendar', 'checks',
+    'core', 'tickets', 'problems', 'assets', 'consumables', 'knowledge', 'changes', 'calendar', 'checks',
     'checklists',
-    'contracts', 'domains', 'cost-centres', 'services', 'software', 'forms', 'software-assets',
+    'contracts', 'purchase-orders', 'domains', 'cost-centres', 'services', 'software', 'forms', 'software-assets',
     'dashboards', 'tasks', 'starters', 'process-mapper', 'cmdb', 'lms', 'workflow',
-    'network-mapper',
+    'network-mapper', 'war-room', 'wiki', 'files',
     // Access (Access-Module-Design). TRAP: every demo group is 'manual' (By hand) - never
     // Entra ID or Active Directory - so importing it can never change a real directory.
     'access',
@@ -61,6 +61,14 @@ function demoImportOrder(): array {
  * @param string $module  the DEMO_MODULES key just imported, e.g. 'tasks'; only 'tasks' does anything
  */
 function demoAfterImport(PDO $conn, string $module): void {
+    // problems: a problem's number is PRB- and its id (ProblemsService::create), known
+    // only once inserted.
+    if ($module === 'problems') {
+        $conn->exec("UPDATE problems SET problem_number = CONCAT('PRB-', LPAD(id, 5, '0')) WHERE is_demo = 1 AND problem_number IS NULL");
+        return;
+    }
+    if ($module === 'purchase-orders') { demoAfterPurchaseOrders($conn); return; }
+    if ($module === 'files') { demoAfterFiles($conn); return; }
     if ($module === 'starters') { demoAfterStarters($conn); return; }
     if ($module === 'consumables') { demoAfterConsumables($conn); return; }
     if ($module !== 'tasks') return;
@@ -83,6 +91,101 @@ function demoAfterImport(PDO $conn, string $module): void {
         if ($s['budget_planned'] !== null) $s['budget_planned'] = round($s['budget_planned'] + (float)($recipe['budget_delta'] ?? 0), 2);
         if (isset($recipe['task_delta'])) $s['task_count'] = max(0, (int)$s['task_count'] + (int)$recipe['task_delta']);
         $up->execute([json_encode($s), $s['start_date'], $s['target_end_date'], $s['budget_planned'], $s['task_count'] ?? null, $s['estimate_hours'] ?? null, isset($s['must']) ? count($s['must']) : null, (int)$b['id']]);
+    }
+}
+
+/**
+ * files (7.0.0): the documents in the demo folders. They are real files shipped in
+ * database/demo-data/files/<folder>/ and stored through filesStoreLocalFile() - the same
+ * path an upload takes - so each has its stored bytes, fingerprint, version and history.
+ * A file named "<name> (v1).<ext>" is stored first under <name>.<ext>, then the file
+ * itself on top of it as version 2, so the demo shows a version history.
+ * Everything made here is stamped is_demo = 1 (rows with ids above a mark taken first)
+ * and moved back to a believable day; demoBeforeFiles() removes it, bytes included.
+ * TRAP: stored bytes live outside the database, so a rolled-back import leaves them
+ * behind as orphans - harmless (nothing points at them), and Files' storage check
+ * reports orphans like any other.
+ */
+function demoAfterFiles(PDO $conn): void {
+    require_once __DIR__ . '/services/files_save.php';
+    $dir = __DIR__ . '/../database/demo-data/files';
+    if (!is_dir($dir)) return;
+    $by = $conn->query("SELECT id FROM analysts WHERE username = 'lbrown' AND is_demo = 1")->fetchColumn()
+       ?: $conn->query("SELECT id FROM analysts WHERE is_admin = 1 AND is_active = 1 ORDER BY id LIMIT 1")->fetchColumn();
+    if (!$by) return;
+    $folders = [];
+    foreach ($conn->query("SELECT id, name FROM files_folders WHERE is_demo = 1")->fetchAll(PDO::FETCH_ASSOC) as $f) $folders[$f['name']] = (int)$f['id'];
+    $mark = [];
+    foreach (['files_items', 'files_versions', 'files_audit'] as $t) $mark[$t] = (int)$conn->query("SELECT COALESCE(MAX(id), 0) FROM $t")->fetchColumn();
+    $keepsVersions = in_array('version', FilesVersionsService::settings($conn)['choices'], true);
+
+    $daysAgo = 40;
+    $made = [];
+    foreach (scandir($dir) as $folderName) {
+        if ($folderName[0] === '.' || !isset($folders[$folderName]) || !is_dir("$dir/$folderName")) continue;
+        $names = array_values(array_filter(scandir("$dir/$folderName"), fn($n) => $n[0] !== '.'));
+        usort($names, fn($a, $b) => (int)!str_contains($a, ' (v1)') <=> (int)!str_contains($b, ' (v1)'));   // first versions first
+        foreach ($names as $file) {
+            $isV1 = (bool)preg_match('/^(.*) \(v1\)(\.[^.]+)$/', $file, $m);
+            if ($isV1 && !$keepsVersions) continue;   // only the latest, when Files keeps no versions
+            $as = $isV1 ? $m[1] . $m[2] : $file;
+            $res = filesStoreLocalFile($conn, (int)$by, $folders[$folderName], "$dir/$folderName/$file", $as, $keepsVersions ? 'version' : 'overwrite');
+            // A believable history: each file a few days after the last, a second version later still.
+            $when = gmdate('Y-m-d H:i:s', time() - ($isV1 ? $daysAgo + 10 : $daysAgo) * 86400);
+            $conn->prepare("UPDATE files_versions SET uploaded_datetime = ? WHERE item_id = ? AND id > ? ORDER BY id DESC LIMIT 1")
+                 ->execute([$when, (int)$res['item_id'], $mark['files_versions']]);
+            if (!isset($made[(int)$res['item_id']])) {   // the store that created the item dates it
+                $made[(int)$res['item_id']] = true;
+                $conn->prepare("UPDATE files_items SET created_datetime = ? WHERE id = ? AND id > ?")->execute([$when, (int)$res['item_id'], $mark['files_items']]);
+            }
+            $daysAgo = max(2, $daysAgo - 4);
+        }
+    }
+    $conn->exec("UPDATE files_items SET is_demo = 1 WHERE id > {$mark['files_items']}");
+    $conn->exec("UPDATE files_versions SET is_demo = 1 WHERE id > {$mark['files_versions']}");
+    $conn->exec("UPDATE files_audit SET is_demo = 1 WHERE id > {$mark['files_audit']}");
+    if (class_exists('FilesAcl')) FilesAcl::reset();
+}
+
+/**
+ * files: before the demo folders are cleared, their documents go - the rows (versions go
+ * with their item), then each stored copy that nothing else uses any more.
+ */
+function demoBeforeFiles(PDO $conn): void {
+    try { $conn->query("SELECT is_demo FROM files_versions LIMIT 0"); }
+    catch (Throwable) { return; }   // before Database Verification - the import says so itself
+    require_once __DIR__ . '/services/files_save.php';
+    $paths = $conn->query("SELECT v.storage_path FROM files_versions v JOIN files_items i ON i.id = v.item_id WHERE i.is_demo = 1")->fetchAll(PDO::FETCH_COLUMN);
+    $conn->exec("DELETE FROM files_audit WHERE is_demo = 1");
+    $conn->exec("DELETE FROM files_items WHERE is_demo = 1");
+    foreach ($paths as $p) {
+        try { filesPurgeBytesIfUnused($conn, (string)$p); }
+        catch (Throwable $e) { error_log('demo files: could not remove stored bytes ' . $p . ': ' . $e->getMessage()); }
+    }
+}
+
+/**
+ * purchase-orders (7.0.0): every demo PO is numbered by the real NumberingEngine, oldest
+ * first, so the numbers follow the install's own format (Purchase orders -> Settings ->
+ * Numbering) and use its counter - a demo PO can never take a number a real one will
+ * want. Each gets the history row registering would have written. Rows are inside the
+ * import's transaction; the engine opens none of its own.
+ * TRAP: a re-import deletes the demo POs but not the counter, so the next import's numbers
+ * carry on from where the last stopped - as the counter would after a real deletion.
+ */
+function demoAfterPurchaseOrders(PDO $conn): void {
+    require_once __DIR__ . '/services/purchase_orders.php';
+    $pf = PurchaseOrdersService::numberingProfile();
+    $ids = $conn->query("SELECT id, registered_by_analyst_id, created_datetime FROM purchase_orders
+                          WHERE is_demo = 1 AND number IS NULL ORDER BY po_date, id")->fetchAll(PDO::FETCH_ASSOC);
+    $audit = $conn->prepare("INSERT INTO purchase_order_audit (purchase_order_id, analyst_id, field_name, old_value, new_value, created_datetime, is_demo)
+                             VALUES (?, ?, 'number', NULL, ?, ?, 1)");
+    $when = $conn->prepare("UPDATE purchase_orders SET number_issued_datetime = created_datetime WHERE id = ?");
+    foreach ($ids as $r) {
+        $number = NumberingEngine::issueIfReady($conn, $pf, (int)$r['id']);
+        if ($number === null) continue;
+        $when->execute([(int)$r['id']]);   // issued when it was registered, not at import time
+        $audit->execute([(int)$r['id'], $r['registered_by_analyst_id'], $number, $r['created_datetime']]);
     }
 }
 
@@ -137,6 +240,7 @@ function demoAfterStarters(PDO $conn): void {
  * @param string $module  the DEMO_MODULES key about to be imported
  */
 function demoBeforeImport(PDO $conn, string $module): void {
+    if ($module === 'files') { demoBeforeFiles($conn); return; }
     if ($module !== 'consumables') return;
     try { $conn->query("SELECT is_demo FROM consumable_movements LIMIT 0"); }
     catch (Throwable) { return; }   // before Database Verification - the import says so itself

@@ -317,6 +317,13 @@ function demoImportModule(PDO $conn, string $module): array {
             'status_incident_services' => [
                 ['impact_level','impact_level_id','service_impact_levels'],
             ],
+            'problems' => [
+                ['status',      'status_id',      'problem_statuses'],
+                ['priority',    'priority_id',    'problem_priorities'],
+            ],
+            'purchase_orders' => [
+                ['status',      'status_id',      'purchase_order_statuses'],
+            ],
         ];
 
         $idMap = [];

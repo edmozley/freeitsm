@@ -1,0 +1,144 @@
+{
+  "tier1": {
+    "tenants": [
+      { "_ref": "default", "_skip_insert": true, "_match_by": "is_default", "_match_value": 1 }
+    ],
+    "analysts": [
+      { "_ref": "admin",     "_skip_insert": true, "_match_by": "username", "_match_value": "admin" },
+      { "_ref": "jsmith",    "_skip_insert": true, "_match_by": "username", "_match_value": "jsmith" },
+      { "_ref": "swilliams", "_skip_insert": true, "_match_by": "username", "_match_value": "swilliams" },
+      { "_ref": "mjones",    "_skip_insert": true, "_match_by": "username", "_match_value": "mjones" },
+      { "_ref": "lbrown",    "_skip_insert": true, "_match_by": "username", "_match_value": "lbrown" }
+    ],
+    "tickets": [
+      { "_ref": "teams",   "_skip_insert": true, "_match_by": "subject", "_match_value": "Teams calls dropping intermittently" },
+      { "_ref": "wifi",    "_skip_insert": true, "_match_by": "subject", "_match_value": "Wi-Fi keeps disconnecting in meeting room B" },
+      { "_ref": "outlook", "_skip_insert": true, "_match_by": "subject", "_match_value": "Outlook keeps crashing when opening attachments" },
+      { "_ref": "vlan",    "_skip_insert": true, "_match_by": "subject", "_match_value": "Investigate intermittent network timeouts on VLAN 10" },
+      { "_ref": "slow",    "_skip_insert": true, "_match_by": "subject", "_match_value": "Slow internet speeds in building 2" },
+      { "_ref": "backup",  "_skip_insert": true, "_match_by": "subject", "_match_value": "Backup job failure on file server FS01" },
+      { "_ref": "bsod",    "_skip_insert": true, "_match_by": "subject", "_match_value": "Recurring BSOD on accounts department PC" },
+      { "_ref": "vpn",     "_skip_insert": true, "_match_by": "subject", "_match_value": "Cannot connect to VPN from home" }
+    ]
+  },
+  "tier2": {
+    "problems": [
+      {
+        "_ref": "teamscalls",
+        "tenant_id": "@tenants.default",
+        "title": "Teams calls drop after a few minutes on the office network",
+        "description": "Several people report Teams calls dropping after three to ten minutes, mostly in meeting rooms on the second floor. Calls from home are fine. Raised from the incidents linked below.",
+        "status": "Investigating",
+        "priority": "High",
+        "assigned_analyst_id": "@analysts.mjones",
+        "created_by_id": "@analysts.jsmith",
+        "created_datetime": "__RELATIVE_DATE:-9d+2h__",
+        "updated_datetime": "__RELATIVE_DATE:-1d__"
+      },
+      {
+        "_ref": "vlan10",
+        "tenant_id": "@tenants.default",
+        "title": "Intermittent network timeouts on VLAN 10",
+        "description": "Short network timeouts on VLAN 10 - a few seconds at a time, several times a day - affecting file shares and web apps in building 2.",
+        "status": "Root Cause Identified",
+        "priority": "High",
+        "assigned_analyst_id": "@analysts.lbrown",
+        "root_cause": "The uplink from the building 2 access switch to the core has a failing SFP module. Its error counters climb during busy periods, and the link renegotiates, which is the timeout people see.",
+        "workaround": "Traffic has been moved to the second uplink for now. Expect slightly slower transfers between buildings until the module is replaced.",
+        "created_by_id": "@analysts.mjones",
+        "created_datetime": "__RELATIVE_DATE:-21d+1h__",
+        "updated_datetime": "__RELATIVE_DATE:-3d__"
+      },
+      {
+        "_ref": "outlookcrash",
+        "tenant_id": "@tenants.default",
+        "title": "Outlook crashes when opening PDF attachments",
+        "description": "Outlook closes without warning when some people open a PDF attachment. It happens on the same machines every time.",
+        "status": "Known Error",
+        "priority": "Medium",
+        "assigned_analyst_id": "@analysts.swilliams",
+        "root_cause": "An outdated PDF preview add-in conflicts with the latest Outlook update. Only machines that still have the old add-in are affected.",
+        "workaround": "Save the attachment and open it from the Downloads folder, or switch off the PDF preview add-in under File > Options > Add-ins.",
+        "is_known_error": 1,
+        "created_by_id": "@analysts.swilliams",
+        "created_datetime": "__RELATIVE_DATE:-34d__",
+        "updated_datetime": "__RELATIVE_DATE:-12d__"
+      },
+      {
+        "_ref": "fs01backup",
+        "tenant_id": "@tenants.default",
+        "title": "Nightly backup of FS01 fails about twice a week",
+        "description": "The nightly backup job for the file server FS01 fails on some nights with a snapshot error. The next night usually succeeds.",
+        "status": "Resolved",
+        "priority": "Medium",
+        "assigned_analyst_id": "@analysts.lbrown",
+        "root_cause": "The volume snapshot service on FS01 ran out of shadow copy storage on busy nights, so the snapshot the backup needs could not be taken.",
+        "workaround": "Run the backup again by hand the next morning.",
+        "created_by_id": "@analysts.lbrown",
+        "created_datetime": "__RELATIVE_DATE:-48d__",
+        "updated_datetime": "__RELATIVE_DATE:-6d__",
+        "closed_datetime": "__RELATIVE_DATE:-6d__"
+      },
+      {
+        "_ref": "bsodaccounts",
+        "tenant_id": "@tenants.default",
+        "title": "Blue screens on PCs in the accounts department",
+        "description": "Two PCs in accounts have shown a blue screen more than once this week. Both are the same model and were updated recently.",
+        "status": "New",
+        "priority": "Medium",
+        "assigned_analyst_id": "@analysts.jsmith",
+        "created_by_id": "@analysts.jsmith",
+        "created_datetime": "__RELATIVE_DATE:-2d+3h__",
+        "updated_datetime": "__RELATIVE_DATE:-2d+3h__"
+      },
+      {
+        "_ref": "vpnhome",
+        "tenant_id": "@tenants.default",
+        "title": "VPN will not connect from some home broadband routers",
+        "description": "A few people could not connect to the VPN from home, always on the same make of broadband router.",
+        "status": "Closed",
+        "priority": "Low",
+        "assigned_analyst_id": "@analysts.mjones",
+        "root_cause": "Those routers blocked the VPN protocol in their default firewall setting.",
+        "workaround": "Use the VPN's fallback connection over HTTPS.",
+        "created_by_id": "@analysts.mjones",
+        "created_datetime": "__RELATIVE_DATE:-70d__",
+        "updated_datetime": "__RELATIVE_DATE:-40d__",
+        "closed_datetime": "__RELATIVE_DATE:-40d__"
+      }
+    ]
+  },
+  "tier3": {
+    "problem_tickets": [
+      { "_optional": true, "problem_id": "@problems.teamscalls",   "ticket_id": "@tickets.teams",   "created_by_id": "@analysts.jsmith",    "created_datetime": "__RELATIVE_DATE:-9d+2h__" },
+      { "_optional": true, "problem_id": "@problems.teamscalls",   "ticket_id": "@tickets.wifi",    "created_by_id": "@analysts.mjones",    "created_datetime": "__RELATIVE_DATE:-7d__" },
+      { "_optional": true, "problem_id": "@problems.vlan10",       "ticket_id": "@tickets.vlan",    "created_by_id": "@analysts.mjones",    "created_datetime": "__RELATIVE_DATE:-21d+1h__" },
+      { "_optional": true, "problem_id": "@problems.vlan10",       "ticket_id": "@tickets.slow",    "created_by_id": "@analysts.lbrown",    "created_datetime": "__RELATIVE_DATE:-18d__" },
+      { "_optional": true, "problem_id": "@problems.outlookcrash", "ticket_id": "@tickets.outlook", "created_by_id": "@analysts.swilliams", "created_datetime": "__RELATIVE_DATE:-34d__" },
+      { "_optional": true, "problem_id": "@problems.fs01backup",   "ticket_id": "@tickets.backup",  "created_by_id": "@analysts.lbrown",    "created_datetime": "__RELATIVE_DATE:-48d__" },
+      { "_optional": true, "problem_id": "@problems.bsodaccounts", "ticket_id": "@tickets.bsod",    "created_by_id": "@analysts.jsmith",    "created_datetime": "__RELATIVE_DATE:-2d+3h__" },
+      { "_optional": true, "problem_id": "@problems.vpnhome",      "ticket_id": "@tickets.vpn",     "created_by_id": "@analysts.mjones",    "created_datetime": "__RELATIVE_DATE:-70d__" }
+    ],
+    "problem_notes": [
+      { "problem_id": "@problems.teamscalls", "analyst_id": "@analysts.mjones", "note": "Packet captures from meeting room 2B show the calls dropping when the laptop roams between access points. Checking the roaming settings on the wireless controller next.", "created_datetime": "__RELATIVE_DATE:-5d__" },
+      { "problem_id": "@problems.teamscalls", "analyst_id": "@analysts.mjones", "note": "Wired calls from the same rooms are fine, so this is the wireless, not Teams or the internet line.", "created_datetime": "__RELATIVE_DATE:-1d__" },
+      { "problem_id": "@problems.vlan10", "analyst_id": "@analysts.lbrown", "note": "Error counters on port 48 of the building 2 switch are rising. Replacement SFP ordered; swap planned for the next maintenance window.", "created_datetime": "__RELATIVE_DATE:-3d__" },
+      { "problem_id": "@problems.outlookcrash", "analyst_id": "@analysts.swilliams", "note": "Vendor has confirmed the add-in conflict. A fixed add-in is due in their next release; recorded as a known error until then.", "created_datetime": "__RELATIVE_DATE:-12d__" },
+      { "problem_id": "@problems.fs01backup", "analyst_id": "@analysts.lbrown", "note": "Shadow copy storage on FS01 increased from 5% to 15% of the volume. No failures in the two weeks since.", "created_datetime": "__RELATIVE_DATE:-6d__" },
+      { "problem_id": "@problems.vpnhome", "analyst_id": "@analysts.mjones", "note": "Fallback over HTTPS added to the VPN profile and pushed to every laptop. Closing.", "created_datetime": "__RELATIVE_DATE:-40d__" }
+    ],
+    "problem_audit": [
+      { "problem_id": "@problems.teamscalls",   "analyst_id": "@analysts.jsmith",    "action_type": "created",  "created_datetime": "__RELATIVE_DATE:-9d+2h__" },
+      { "problem_id": "@problems.teamscalls",   "analyst_id": "@analysts.mjones",    "action_type": "modified", "field_name": "status", "old_value": "New", "new_value": "Investigating", "created_datetime": "__RELATIVE_DATE:-8d__" },
+      { "problem_id": "@problems.vlan10",       "analyst_id": "@analysts.mjones",    "action_type": "created",  "created_datetime": "__RELATIVE_DATE:-21d+1h__" },
+      { "problem_id": "@problems.vlan10",       "analyst_id": "@analysts.lbrown",    "action_type": "modified", "field_name": "status", "old_value": "Investigating", "new_value": "Root Cause Identified", "created_datetime": "__RELATIVE_DATE:-3d__" },
+      { "problem_id": "@problems.outlookcrash", "analyst_id": "@analysts.swilliams", "action_type": "created",  "created_datetime": "__RELATIVE_DATE:-34d__" },
+      { "problem_id": "@problems.outlookcrash", "analyst_id": "@analysts.swilliams", "action_type": "modified", "field_name": "status", "old_value": "Root Cause Identified", "new_value": "Known Error", "created_datetime": "__RELATIVE_DATE:-12d__" },
+      { "problem_id": "@problems.fs01backup",   "analyst_id": "@analysts.lbrown",    "action_type": "created",  "created_datetime": "__RELATIVE_DATE:-48d__" },
+      { "problem_id": "@problems.fs01backup",   "analyst_id": "@analysts.lbrown",    "action_type": "modified", "field_name": "status", "old_value": "Root Cause Identified", "new_value": "Resolved", "created_datetime": "__RELATIVE_DATE:-6d__" },
+      { "problem_id": "@problems.bsodaccounts", "analyst_id": "@analysts.jsmith",    "action_type": "created",  "created_datetime": "__RELATIVE_DATE:-2d+3h__" },
+      { "problem_id": "@problems.vpnhome",      "analyst_id": "@analysts.mjones",    "action_type": "created",  "created_datetime": "__RELATIVE_DATE:-70d__" },
+      { "problem_id": "@problems.vpnhome",      "analyst_id": "@analysts.mjones",    "action_type": "modified", "field_name": "status", "old_value": "Resolved", "new_value": "Closed", "created_datetime": "__RELATIVE_DATE:-40d__" }
+    ]
+  }
+}

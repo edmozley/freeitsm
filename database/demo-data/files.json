@@ -1,0 +1,165 @@
+{
+  "_note": "Files demo: the folders and who may open them. The documents are real files in database/demo-data/files/<folder>/, stored after import through the Files service (demoAfterFiles) so they have versions, fingerprints and history like any upload; demoBeforeImport removes them, and their stored bytes, before a re-import. Files gives an administrator no automatic access, so the administrator - who imports and evaluates the demo - is granted Full control on the four folders.",
+  "tier1": {
+    "analysts": [
+      {
+        "_ref": "admin",
+        "_skip_insert": true,
+        "_match_by": "username",
+        "_match_value": "admin"
+      },
+      {
+        "_ref": "lbrown",
+        "_skip_insert": true,
+        "_match_by": "username",
+        "_match_value": "lbrown"
+      }
+    ],
+    "teams": [
+      {
+        "_ref": "servicedesk",
+        "_skip_insert": true,
+        "_match_by": "name",
+        "_match_value": "Service Desk"
+      },
+      {
+        "_ref": "escalation",
+        "_skip_insert": true,
+        "_match_by": "name",
+        "_match_value": "Escalation Team"
+      }
+    ]
+  },
+  "tier2": {
+    "files_folders": [
+      {
+        "_ref": "policies",
+        "name": "IT policies",
+        "inherit_permissions": 1,
+        "created_by": "@analysts.lbrown",
+        "created_datetime": "__RELATIVE_DATE:-45d__"
+      },
+      {
+        "_ref": "network",
+        "name": "Network diagrams",
+        "inherit_permissions": 1,
+        "created_by": "@analysts.lbrown",
+        "created_datetime": "__RELATIVE_DATE:-45d__"
+      },
+      {
+        "_ref": "suppliers",
+        "name": "Suppliers",
+        "inherit_permissions": 1,
+        "created_by": "@analysts.lbrown",
+        "created_datetime": "__RELATIVE_DATE:-40d__"
+      },
+      {
+        "_ref": "projects",
+        "name": "Projects",
+        "inherit_permissions": 1,
+        "created_by": "@analysts.lbrown",
+        "created_datetime": "__RELATIVE_DATE:-30d__"
+      },
+      {
+        "_ref": "move",
+        "parent_id": "@files_folders.projects",
+        "name": "Office move 2027",
+        "inherit_permissions": 1,
+        "created_by": "@analysts.lbrown",
+        "created_datetime": "__RELATIVE_DATE:-30d__"
+      }
+    ]
+  },
+  "tier3": {
+    "files_permissions": [
+      {
+        "folder_id": "@files_folders.policies",
+        "principal_type": "team",
+        "principal_id": "@teams.servicedesk",
+        "level": 2,
+        "granted_by": "@analysts.lbrown",
+        "granted_datetime": "__RELATIVE_DATE:-45d__"
+      },
+      {
+        "folder_id": "@files_folders.network",
+        "principal_type": "team",
+        "principal_id": "@teams.servicedesk",
+        "level": 2,
+        "granted_by": "@analysts.lbrown",
+        "granted_datetime": "__RELATIVE_DATE:-45d__"
+      },
+      {
+        "folder_id": "@files_folders.projects",
+        "principal_type": "team",
+        "principal_id": "@teams.servicedesk",
+        "level": 2,
+        "granted_by": "@analysts.lbrown",
+        "granted_datetime": "__RELATIVE_DATE:-30d__"
+      },
+      {
+        "folder_id": "@files_folders.policies",
+        "principal_type": "team",
+        "principal_id": "@teams.escalation",
+        "level": 4,
+        "granted_by": "@analysts.lbrown",
+        "granted_datetime": "__RELATIVE_DATE:-45d__"
+      },
+      {
+        "folder_id": "@files_folders.network",
+        "principal_type": "team",
+        "principal_id": "@teams.escalation",
+        "level": 4,
+        "granted_by": "@analysts.lbrown",
+        "granted_datetime": "__RELATIVE_DATE:-45d__"
+      },
+      {
+        "folder_id": "@files_folders.suppliers",
+        "principal_type": "team",
+        "principal_id": "@teams.escalation",
+        "level": 4,
+        "granted_by": "@analysts.lbrown",
+        "granted_datetime": "__RELATIVE_DATE:-40d__"
+      },
+      {
+        "folder_id": "@files_folders.projects",
+        "principal_type": "team",
+        "principal_id": "@teams.escalation",
+        "level": 4,
+        "granted_by": "@analysts.lbrown",
+        "granted_datetime": "__RELATIVE_DATE:-30d__"
+      },
+      {
+        "folder_id": "@files_folders.policies",
+        "principal_type": "analyst",
+        "principal_id": "@analysts.admin",
+        "level": 5,
+        "granted_by": "@analysts.lbrown",
+        "granted_datetime": "__RELATIVE_DATE:-45d__"
+      },
+      {
+        "folder_id": "@files_folders.network",
+        "principal_type": "analyst",
+        "principal_id": "@analysts.admin",
+        "level": 5,
+        "granted_by": "@analysts.lbrown",
+        "granted_datetime": "__RELATIVE_DATE:-45d__"
+      },
+      {
+        "folder_id": "@files_folders.suppliers",
+        "principal_type": "analyst",
+        "principal_id": "@analysts.admin",
+        "level": 5,
+        "granted_by": "@analysts.lbrown",
+        "granted_datetime": "__RELATIVE_DATE:-45d__"
+      },
+      {
+        "folder_id": "@files_folders.projects",
+        "principal_type": "analyst",
+        "principal_id": "@analysts.admin",
+        "level": 5,
+        "granted_by": "@analysts.lbrown",
+        "granted_datetime": "__RELATIVE_DATE:-45d__"
+      }
+    ]
+  }
+}
