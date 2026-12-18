@@ -17,6 +17,11 @@
 🐛 <a href="https://github.com/edmozley/freeitsm/issues">Issues</a>
 </p>
 
+<p align="center">
+<a href="https://go.panelalpha.com/repo/github.com/edmozley/freeitsm"><picture><source media="(prefers-color-scheme: dark)" srcset="https://go.panelalpha.com/button/github.com/edmozley/freeitsm.svg?style=stacked&amp;theme=dark"><img src="https://go.panelalpha.com/button/github.com/edmozley/freeitsm.svg?style=stacked" alt="Try it for free with GO!"></picture></a>
+<br><sub>No install needed - try a hosted FreeITSM for free, courtesy of PanelAlpha.</sub>
+</p>
+
 ---
 
 FreeITSM is a complete web-based ITSM platform: **24 integrated modules** covering tickets, assets, knowledge, changes, problems, tasks, a CMDB, workflows, an LMS and more — plus a **self-service portal** for your end users. It runs on a plain PHP + MySQL stack (WAMP, XAMPP, LAMP, or Docker), so your data stays on your server.
