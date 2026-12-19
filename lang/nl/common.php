@@ -123,6 +123,7 @@ return [
         'api_key_optional_help' => 'Optioneel. Laat leeg als de server geen sleutel nodig heeft. Versleuteld opgeslagen.',
         'api_key_clear' => 'De opgeslagen sleutel verwijderen',
         'test_tools_supported' => 'Tool calling werkt met dit model, dus elke AI-functie kan het gebruiken.',
+        'test_thinking' => 'Dit model denkt na voordat het antwoordt. Het heeft het kleine budget van de test opgemaakt aan nadenken, dus FreeITSM vroeg het opnieuw met meer ruimte - wat elke functie vanzelf doet. Het werkt, maar elk antwoord kost meer tokens en duurt langer.',
         'test_tools_not_used' => 'Het model antwoordde maar riep de testtool niet aan. De war room-bot en de Projecten-assistent hebben tool calling nodig en werken er mogelijk niet goed mee.',
         'test_tools_unsupported' => 'Tool calling werkte niet met dit model. Al het andere kan het gebruiken, maar de war room-bot en de Projecten-assistent hebben tool calling nodig.',
         'model' => 'Model',
@@ -216,6 +217,7 @@ return [
         'type_person' => 'Persoon',
         'type_company' => 'Bedrijf',
         'type_supplier' => 'Leverancier',
+        'type_purchase_order' => 'Inkooporder',
         'type_supplier_contact' => 'Leverancierscontact',
         'type_ci' => 'Configuratie-item',
         'type_asset' => 'Asset',
@@ -231,6 +233,7 @@ return [
         'group_company' => 'Bedrijven',
         'group_supplier' => 'Leveranciers',
         'group_supplier_contact' => 'Leverancierscontacten',
+        'group_purchase_order' => 'Inkooporders',
         'group_asset' => 'Assets',
         'group_ci' => 'Configuratie-items',
         'group_document' => 'Documenten',
@@ -311,6 +314,10 @@ return [
         'contracts' => [
             'name' => 'Contracten',
             'description' => 'Beheer leveranciers, contactpersonen en contracten',
+        ],
+        'purchase-orders' => [
+            'name' => 'Inkooporders',
+            'description' => 'Registreer, volg en vind inkooporders die je ontvangt of uitgeeft, samen met hun documenten',
         ],
         'domains' => [
             'name' => 'Domeinen',
@@ -558,6 +565,8 @@ return [
     'live' => [
         'updated' => 'Zojuist door iemand anders bijgewerkt.',
         'refresh' => 'Vernieuwen',
+        'signed_out' => 'Je bent afgemeld, dus deze pagina wordt niet meer bijgewerkt.',
+        'sign_in' => 'Aanmelden',
     ],
     'notifications' => [
         'title' => 'Meldingen',
@@ -579,6 +588,8 @@ return [
         'desktop_more' => 'En nog {n} nieuwe meldingen',
         'loading' => 'Laden…',
         'load_failed' => 'Meldingen konden niet worden geladen.',
+        'jump_end' => 'Naar het einde',
+        'jump_top' => 'Terug naar boven',
         'someone' => 'Iemand',
         'actor_workflow' => 'de workflow "{name}"',
         'actor_system' => 'FreeITSM',
@@ -696,6 +707,7 @@ return [
                 'low_stock' => 'Raakt op - tijd om bij te bestellen',
             ],
             'knowledge' => [
+                'review_due' => 'Kennisartikelen moeten worden beoordeeld',
                 'feedback' => 'Feedback op een artikel van jou',
             ],
             'catalogue_request' => [
@@ -714,6 +726,9 @@ return [
             ],
             'hyperv' => [
                 'collector' => 'Een Hyper-V-collector heeft je aandacht nodig',
+            ],
+            'portal' => [
+                'registration_pending' => 'Iemand wacht op toegang tot het portaal',
             ],
             'reply_template' => [
                 'suggested' => 'Er is een antwoordsjabloon voorgesteld voor iedereen',
@@ -779,6 +794,7 @@ return [
                 'low_stock' => 'Een verbruiksartikel bereikt zijn bestelpunt (wie dit hoort, kies je in Assets -> Instellingen -> Verbruiksartikelen)',
             ],
             'knowledge' => [
+                'review_due' => 'Kennisartikelen waarvan ik eigenaar ben, moeten worden beoordeeld of de beoordeling is te laat (als herinneringen aan staan in Kennis -> Instellingen -> Beoordelingen)',
                 'feedback' => 'Een lezer zegt dat een artikel van mij niet hielp, met een opmerking, of meldt het als verouderd',
             ],
             'catalogue_request' => [
@@ -798,11 +814,33 @@ return [
             'hyperv' => [
                 'collector' => 'Een Hyper-V-collector meldt niets meer, of de opslag van een cluster kan niet worden gelezen (mensen die Hyper-V-verbindingen beheren)',
             ],
+            'portal' => [
+                'registration_pending' => 'Iemand meldt zich aan voor het portaal vanaf een domein dat niemand heeft goedgekeurd en wacht op toegang (beheerders)',
+            ],
             'reply_template' => [
                 'suggested' => 'Een analist stelt een van zijn eigen antwoordsjablonen voor iedereen voor (voor wie de gedeelde antwoordsjablonen beheert)',
                 'decided' => 'Een antwoordsjabloon dat ik voor iedereen heb voorgesteld, wordt geaccepteerd of afgewezen',
             ],
         ],
+    ],
+    'company_overrides' => [
+        'add_placeholder' => 'Geef een bedrijf een eigen instelling - typ de naam',
+        'add' => 'Toevoegen',
+        'remove' => 'Verwijderen',
+        'others' => 'Elk ander bedrijf ({n}) volgt de instelling hierboven.',
+        'none' => 'Elk bedrijf volgt de instelling hierboven.',
+        'not_found' => 'Geen bedrijf met die naam, of het heeft al een eigen instelling.',
+    ],
+    'history' => [
+        'title' => 'Geschiedenis',
+        'filter' => 'Eén soort wijziging tonen',
+        'all' => 'Alle ({n})',
+        'nobody' => 'Geen persoon',
+        'none' => 'Nog niets vastgelegd.',
+        'before' => 'Voor',
+        'after' => 'Na',
+        'empty_text' => '(leeg)',
+        'as_now' => 'zoals het nu is - eerdere wijzigingen zijn niet bewaard',
     ],
     'account' => [
         'mail_check' => 'Controleren op nieuwe e-mails',
@@ -811,6 +849,28 @@ return [
         'change_password' => 'Wachtwoord wijzigen',
         'mfa' => 'Multi-factor authenticatie',
         'trusted_device' => 'Vertrouwd apparaat',
+        'devices' => 'Aangemelde apparaten',
+        'devices_title' => 'Aangemelde apparaten',
+        'devices_intro' => 'Elke browser waarop je bent aangemeld. Meld er één af en hij moet bij de volgende klik opnieuw aanmelden - waar hij ook is.',
+        'devices_meta' => '{ip} - aangemeld {signed_in} - laatst actief {last_seen}',
+        'devices_kept' => 'Aangemeld gehouden tot {until}',
+        'devices_kept_title' => 'Houd mij aangemeld was hier aangevinkt: hij meldt zich tot dan vanzelf weer aan, tenzij je hem afmeldt.',
+        'devices_sign_out' => 'Afmelden',
+        'devices_sign_out_others' => 'Afmelden op alle andere apparaten',
+        'devices_others_title' => 'Afmelden op alle andere apparaten?',
+        'devices_others_msg' => 'Elke andere browser moet bij de volgende klik opnieuw aanmelden en blijft niet meer aangemeld. Dit apparaat blijft aangemeld.',
+        'devices_done' => 'Afgemeld.',
+        'devices_none' => 'Geen andere apparaten.',
+        'admin_devices_heading' => 'Aangemelde apparaten',
+        'admin_devices_help' => 'Elke browser waarop deze analist is aangemeld. Eén afmelden betekent dat hij bij de volgende klik opnieuw moet aanmelden en dat Houd mij aangemeld eindigt.',
+        'admin_devices_sign_out_all' => 'Overal afmelden',
+        'admin_devices_none' => 'Nergens aangemeld.',
+        'admin_devices_all_title' => 'Deze analist overal afmelden?',
+        'admin_devices_all_msg' => 'Elke browser waarop deze is aangemeld moet bij de volgende klik opnieuw aanmelden en blijft niet meer aangemeld.',
+        'kept_this' => 'Dit apparaat',
+        'kept_browser_on' => '{browser} op {os}',
+        'kept_unknown' => 'Onbekende browser',
+        'kept_failed' => 'De lijst kon niet worden geladen. Probeer het opnieuw.',
         'portal' => 'Selfserviceportaal',
         'logout' => 'Afmelden',
         'logout_confirm' => 'Weet u zeker dat u zich wilt afmelden?',
@@ -923,6 +983,13 @@ return [
         'cancel' => 'Annuleren',
         'failed' => 'Dat is niet gelukt.',
     ],
+    'po_panel' => [
+        'title' => 'Inkooporders',
+        'none' => 'Nog geen inkooporders.',
+        'spent' => 'Tot nu toe uitgegeven: {spent}',
+        'spent_of' => 'Tot nu toe uitgegeven: {spent} van {value}',
+        'pill_tip' => 'Inkooporder: {title}',
+    ],
     'preview' => [
         'unavailable' => 'Dat record kan hier niet worden getoond.',
         'status' => 'Status',
@@ -952,6 +1019,10 @@ return [
         'registrar' => 'Registrar',
         'owner' => 'Eigenaar',
         'certificate' => 'Certificaat verloopt',
+        'po_party' => 'Van / naar',
+        'their_ref' => 'Hun nummer',
+        'po_date' => 'PO-datum',
+        'total' => 'Totaal',
         'health' => 'Gezondheid',
         'starts' => 'Begint',
         'target_end' => 'Geplande einddatum',

@@ -17,6 +17,8 @@ return [
     'username_or_email' => 'Gebruikersnaam of e-mailadres',
     'password' => 'Wachtwoord',
     'sign_in' => 'Aanmelden',
+    'keep_signed_in' => 'Houd mij {days} dagen aangemeld',
+    'keep_signed_in_one' => 'Houd mij 1 dag aangemeld',
     'forgot' => 'Wachtwoord vergeten?',
     'email' => 'E-mail',
     'email_placeholder' => 'jij@voorbeeld.com',

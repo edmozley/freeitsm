@@ -413,6 +413,11 @@ return [
         'col_domain' => 'Domein',
         'col_expires' => 'Verloopt',
         'col_grade' => 'Cijfer',
+        'purchase_orders' => 'Inkooporders',
+        'col_po' => 'Inkooporder',
+        'col_po_date' => 'Datum',
+        'col_po_total' => 'Totaal',
+        'po_spend_year' => 'Uitgaven {year}: {amount}',
         'col_as' => 'Als',
         'domain_role' => [
             'registrar' => 'Registrar',
