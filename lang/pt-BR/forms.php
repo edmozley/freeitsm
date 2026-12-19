@@ -99,6 +99,7 @@ return [
         'price_pill_title' => 'Seu preço no catálogo do portal',
     ],
     'approval' => [
+        'po_waiting' => 'Pedidos de compra aguardando você ({n})',
         'modal_title' => 'Configurações de aprovação',
         'modal_intro' => 'Exigir aprovação de uma solicitação do catálogo antes de abrir um chamado - pela equipe, pelo gestor do solicitante ou pelo responsável de um centro de custo. Aprovar a última etapa abre o chamado automaticamente; recusar encerra a solicitação.',
         'requires_label' => 'Exigir aprovação antes de abrir um chamado',
