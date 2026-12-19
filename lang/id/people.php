@@ -413,6 +413,11 @@ return [
         'col_domain' => 'Domain',
         'col_expires' => 'Kedaluwarsa',
         'col_grade' => 'Nilai',
+        'purchase_orders' => 'Pesanan pembelian',
+        'col_po' => 'Pesanan pembelian',
+        'col_po_date' => 'Tanggal',
+        'col_po_total' => 'Total',
+        'po_spend_year' => 'Pengeluaran {year}: {amount}',
         'col_as' => 'Sebagai',
         'domain_role' => [
             'registrar' => 'Registrar',

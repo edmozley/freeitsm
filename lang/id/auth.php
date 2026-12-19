@@ -17,6 +17,8 @@ return [
     'username_or_email' => 'Nama pengguna atau email',
     'password' => 'Kata Sandi',
     'sign_in' => 'Masuk',
+    'keep_signed_in' => 'Biarkan saya tetap masuk selama {days} hari',
+    'keep_signed_in_one' => 'Biarkan saya tetap masuk selama 1 hari',
     'forgot' => 'Lupa kata sandi?',
     'email' => 'Email',
     'email_placeholder' => 'anda@contoh.com',
