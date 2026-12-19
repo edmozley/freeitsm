@@ -249,6 +249,8 @@ return [
         'person' => 'Persona (facoltativa)',
         'person_search' => 'Digita per cercare qualcuno...',
         'party_name' => 'Nome dell\'organizzazione',
+        'party_match' => '"{name}" è già uno dei tuoi fornitori - usare invece il fornitore?',
+        'party_match_use' => 'Usa',
         'their_reference' => 'Loro numero d\'ordine',
         'po_date' => 'Data dell\'ordine',
         'title' => 'Titolo',
@@ -860,7 +862,7 @@ return [
             'd2t' => 'Un cliente',
             'd2d' => 'Una delle tue aziende clienti e, facoltativamente, una persona di quell\'azienda - di solito per un OdA <em>ricevuto</em> che un cliente ti ha inviato.',
             'd3t' => 'Un\'organizzazione occasionale',
-            'd3d' => 'Solo un nome scritto sull\'OdA, per un\'organizzazione con cui non tratterai più e che non vuoi nell\'elenco dei fornitori.',
+            'd3d' => 'Solo un nome scritto sull\'OdA, per un\'organizzazione con cui non tratterai più e che non vuoi nell\'elenco dei fornitori. Se il nome che scrivi è già uno dei tuoi fornitori, il modulo lo segnala e <strong>Usa</strong> passa l\'OdA a quel fornitore, così la spesa, le condizioni di approvazione e i contatti funzionano.',
         ],
         'lines' => [
             'title' => 'Righe o un totale',
