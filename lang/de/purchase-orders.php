@@ -249,6 +249,8 @@ return [
         'person' => 'Person (optional)',
         'person_search' => 'Zum Suchen einer Person tippen...',
         'party_name' => 'Name der Organisation',
+        'party_match' => '"{name}" ist bereits einer Ihrer Lieferanten - stattdessen den Lieferanten verwenden?',
+        'party_match_use' => 'Verwenden',
         'their_reference' => 'Deren Bestellnummer',
         'po_date' => 'Bestelldatum',
         'title' => 'Titel',
@@ -860,7 +862,7 @@ return [
             'd2t' => 'Ein Kunde',
             'd2d' => 'Eines Ihrer Kundenunternehmen und optional eine Person dort - meist für eine <em>eingegangene</em> Bestellung, die ein Kunde Ihnen geschickt hat.',
             'd3t' => 'Eine einmalige Organisation',
-            'd3d' => 'Nur ein auf der Bestellung eingetippter Name, für eine Organisation, mit der Sie nicht wieder zu tun haben und die Sie nicht in der Lieferantenliste haben möchten.',
+            'd3d' => 'Nur ein auf der Bestellung eingetippter Name, für eine Organisation, mit der Sie nicht wieder zu tun haben und die Sie nicht in der Lieferantenliste haben möchten. Ist der eingetippte Name bereits einer Ihrer Lieferanten, weist das Formular darauf hin, und <strong>Verwenden</strong> stellt die Bestellung auf diesen Lieferanten um - damit seine Ausgaben, Genehmigungsbedingungen und Kontakte greifen.',
         ],
         'lines' => [
             'title' => 'Positionen oder ein Gesamtbetrag',
