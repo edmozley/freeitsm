@@ -768,6 +768,8 @@ function renderChangeDetail() {
 
     // Projects (3.2.0): the projects this change is part of.
     if (window.CHG_SHOW_PROJECTS) html += '<div id="changeProjects" class="chg-projects"></div>';
+    // Purchase orders (7.0.0): the POs bought for this change, linked from the PO's own page.
+    if (window.CHG_SHOW_POS) html += '<div id="changePurchaseOrders" class="chg-projects"></div>';
 
     // Detail sections — only include visible fields
     let sections = '';
@@ -837,6 +839,7 @@ function renderChangeDetail() {
 
     document.getElementById('changeDetailContent').innerHTML = html;
     if (window.CHG_SHOW_PROJECTS && window.ProjectLinks) ProjectLinks.mount(document.getElementById('changeProjects'), { kind: 'change', id: c.id, base: window.CHG_BASE });
+    if (window.CHG_SHOW_POS && window.PoLinks) PoLinks.mount(document.getElementById('changePurchaseOrders'), { kind: 'change', id: c.id, base: window.CHG_BASE, hideEmpty: true });
     if (window.CHG_SHOW_CMDB) loadChangeCis();   // GH #509
 
     // Attached documents (discussion #76). Mounted, not re-pointed: this content

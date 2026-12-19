@@ -160,7 +160,24 @@ try {
     }
 
     echo "\nLinks\n" . str_repeat('=', 72) . "\n";
-    $ticket = $conn->query("SELECT id, ticket_number FROM tickets ORDER BY id DESC LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+    // 7.0.0: the panels on a supplier's and a contract's page read the PO's own columns.
+    ok("the supplier's page lists the PO", (bool)array_filter(PurchaseOrdersService::linkedTo($conn, $admin, 'supplier', $sup), function ($p) use ($a) { return $p['id'] === $a; }));
+    if ($limited) ok("someone without the module sees no PO on the supplier's page", !PurchaseOrdersService::linkedTo($conn, $noone, 'supplier', $sup));
+    ok('an unknown link type lists nothing (never reaches SQL)', PurchaseOrdersService::linkedTo($conn, $admin, 'supplier_id; --', $sup) === []);
+    $sum = PurchaseOrdersService::totals([
+        ['stage' => 'approved', 'total' => 100.0, 'currency' => 'GBP', 'po_date' => '2026-03-01', 'created' => null],
+        ['stage' => 'approval', 'total' => 50.5, 'currency' => 'GBP', 'po_date' => '2025-03-01', 'created' => null],
+        ['stage' => 'rejected', 'total' => 999.0, 'currency' => 'GBP', 'po_date' => '2026-04-01', 'created' => null],
+        ['stage' => 'approved', 'total' => 20.0, 'currency' => 'EUR', 'po_date' => '2026-05-01', 'created' => null],
+    ]);
+    $gbp = array_values(array_filter($sum, function ($g) { return $g['currency'] === 'GBP'; }));
+    ok('totals leave rejected POs out and never add currencies together', count($sum) === 2 && abs($gbp[0]['total'] - 150.5) < 0.001);
+    $years = PurchaseOrdersService::totals([
+        ['stage' => 'approved', 'total' => 100.0, 'currency' => 'GBP', 'po_date' => '2026-03-01', 'created' => null],
+        ['stage' => 'approved', 'total' => 50.0, 'currency' => 'GBP', 'po_date' => '2025-03-01', 'created' => null],
+    ], true);
+    ok('by year, newest first', count($years) === 2 && $years[0]['year'] === '2026' && $years[1]['year'] === '2025');
+    $ticket =$conn->query("SELECT id, ticket_number FROM tickets ORDER BY id DESC LIMIT 1")->fetch(PDO::FETCH_ASSOC);
     if ($ticket) {
         $links = PurchaseOrdersService::addLink($conn, $ctx, $a, 'ticket', (string)$ticket['ticket_number']);
         ok('a ticket is linked by its number', (bool)array_filter($links, function ($l) use ($ticket) { return $l['type'] === 'ticket' && $l['entity_id'] === (int)$ticket['id']; }));

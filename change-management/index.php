@@ -38,6 +38,7 @@ $translationNamespaces = ['common', 'change-management'];
     <script src="<?php echo BASE_URL; ?>assets/js/record-preview.js?v=4"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/tinymce/tinymce.min.js?v=8.10.2"></script>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/project-links.css?v=1">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/po-links.css?v=1">
 </head>
 <?php $cmLevel = analystModuleLevel(connectToDatabase(), (int)($_SESSION['analyst_id'] ?? 0), 'changes'); /* #180: 'full' or 'read' */ ?>
 <?php
@@ -661,7 +662,7 @@ $translationNamespaces = ['common', 'change-management'];
     <script>window.CHG_LINK_STATUS = <?php echo json_encode($__linkStatus, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;</script>
     <?php require_once __DIR__ . '/../includes/branding.php'; require_once __DIR__ . '/../includes/system_name.php'; ?>
     <script>window.CHG_BRAND = <?php echo json_encode(['logo' => brandingCustomLogoUrl(), 'name' => systemName()], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT); ?>;   /* the PDF's header (Ed, 2026-11-20) */</script>
-    <script>window.CHG_SHOW_PROJECTS = <?php echo analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id'], 'projects') ? 'true' : 'false'; ?>; window.CHG_BASE = <?php echo json_encode(BASE_URL); ?>;
+    <script>window.CHG_SHOW_PROJECTS = <?php echo analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id'], 'projects') ? 'true' : 'false'; ?>; window.CHG_SHOW_POS = <?php echo analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id'], 'purchase-orders') ? 'true' : 'false'; ?>; /* 7.0.0 */ window.CHG_BASE = <?php echo json_encode(BASE_URL); ?>;
         // GH #509: the Configuration items section shows only to analysts who can open the CMDB.
         window.CHG_SHOW_CMDB = <?php echo analystCanAccessModule(connectToDatabase(), (int)$_SESSION['analyst_id'], 'cmdb') ? 'true' : 'false'; ?>;
         // "Choose approvers" (#180): comfort for the editor; ChangesService enforces it.
@@ -669,11 +670,12 @@ $translationNamespaces = ['common', 'change-management'];
         window.MODULE_LEVEL = <?php echo json_encode($cmLevel ?: 'full'); ?>;
         window.CHG_CAN_CHOOSE_APPROVERS = <?php require_once __DIR__ . '/../includes/rbac.php'; echo analystMayAct(connectToDatabase(), (int)$_SESSION['analyst_id'], Cap::CHANGES_CHOOSE_APPROVERS) ? 'true' : 'false'; ?>;</script>
     <script src="<?php echo BASE_URL; ?>assets/js/project-links.js?v=1"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/po-links.js?v=2"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/safe-html.js?v=5"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/change-revisions.js?v=3"></script>
     <?php require_once __DIR__ . '/../includes/changes/risk_policy.php'; echo ChangeRiskPolicy::jsBootstrap(connectToDatabase()); ?>
     <script src="<?php echo BASE_URL; ?>assets/js/change-risk.js?v=1"></script>
-    <script src="<?php echo BASE_URL; ?>assets/js/change-management.js?v=53"></script>
+    <script src="<?php echo BASE_URL; ?>assets/js/change-management.js?v=54"></script>
     <script src="<?php echo BASE_URL; ?>assets/js/mobile.js?v=83"></script>
 </body>
 </html>

@@ -1031,6 +1031,7 @@ function supplierDetail(PDO $conn, int $analystId, int $supplierId): ?array
     if ($can('assets'))  $sections['assets']  = peopleSupplierAssets($conn, $analystId, $supplierId);
     if ($can('domains')) $sections['domains'] = peopleSupplierDomains($conn, $analystId, ['supplier' => $supplierId]);
     if ($can('tasks'))   $sections['tasks']   = peopleContractorTasks($conn, $analystId, ['supplier' => $supplierId]);
+    if ($can('purchase-orders')) $sections['purchase_orders'] = peopleSupplierPurchaseOrders($conn, $analystId, $supplierId);
     return ['supplier' => $supplier, 'sections' => $sections];
 }
 
@@ -1134,6 +1135,24 @@ function peopleSupplierContracts(PDO $conn, int $analystId, int $supplierId): ar
         'party' => null, 'url' => entityLink('contract', (int)$r['id']),
     ], $st->fetchAll(PDO::FETCH_ASSOC));
     return ['total' => count($rows), 'rows' => $rows];
+}
+
+/**
+ * Purchase orders with the supplier (7.0.0, discussion #559), through the PO service so the
+ * PO module's own visibility applies, and what they add up to by year (rejected ones left out).
+ *
+ * @param int $supplierId  the suppliers id, matched on purchase_orders.supplier_id
+ */
+function peopleSupplierPurchaseOrders(PDO $conn, int $analystId, int $supplierId): array
+{
+    require_once __DIR__ . '/services/purchase_orders.php';
+    $all = PurchaseOrdersService::linkedTo($conn, $analystId, 'supplier', $supplierId);
+    $rows = array_map(fn($p) => [
+        'id' => $p['id'], 'number' => $p['number'], 'title' => $p['title'], 'status' => $p['status'],
+        'status_colour' => $p['status_colour'], 'date' => $p['po_date'], 'total' => $p['total'], 'currency' => $p['currency'],
+        'direction' => $p['direction'], 'url' => entityLink('purchase_order', $p['id']),
+    ], array_slice($all, 0, PEOPLE_SECTION_LIMIT));
+    return ['total' => count($all), 'rows' => $rows, 'by_year' => PurchaseOrdersService::totals($all, true)];
 }
 
 /**

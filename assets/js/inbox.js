@@ -3786,6 +3786,7 @@ function displayEmail(email, recordings) {
     loadTicketAttachments(email.ticket_id);
     loadCmdbObjects(email.ticket_id);
     loadTicketDomains(email.ticket_id);
+    loadTicketPurchaseOrders(email.ticket_id);   // 7.0.0
     loadTicketArticles(email.ticket_id);   // GH #467: the Knowledge articles it used
     loadTicketProjects(email.ticket_id);
     loadTicketAssets(email.ticket_id);
@@ -4280,6 +4281,7 @@ function buildLinksSection(email, workspace = false) {
             <span class="strip-pill-group" id="stripArticlePills"></span>
             <span class="strip-pill-group" id="stripProjectPills"></span>
             <span class="strip-pill-group" id="stripTaskPills"></span>
+            <span class="strip-pill-group" id="stripPurchaseOrderPills"></span>
         </span>
         ${workspace ? '' : '<button type="button" class="links-strip-more" hidden onclick="toggleLinksStripMore(this)"></button>'}
         ${workspace ? '' : buildLinkActions()}
@@ -4333,7 +4335,8 @@ function syncLinksStripEmpty() {
     const pj = document.getElementById('stripProjectPills');
     const cs = document.getElementById('stripConsumablePills');
     const ka = document.getElementById('stripArticlePills');   // GH #467
-    const has = (a && a.children.length) || (c && c.children.length) || (dm && dm.children.length) || (pj && pj.children.length) || (cs && cs.children.length) || (ka && ka.children.length);
+    const po = document.getElementById('stripPurchaseOrderPills');   // 7.0.0
+    const has = (a && a.children.length) || (c && c.children.length) || (dm && dm.children.length) || (pj && pj.children.length) || (cs && cs.children.length) || (ka && ka.children.length) || (po && po.children.length);
     note.hidden = !!has;
 }
 
@@ -6959,6 +6962,34 @@ async function removeTicketArticle(ev, articleId, ticketId) {
         articlesForTicket = data.articles || [];
         renderTicketArticles(ticketId);
     } catch (err) { showToast('Error: ' + err.message, 'error'); }
+}
+
+/**
+ * The purchase orders linked to a ticket (7.0.0, discussion #559) as pills - number and status,
+ * with the hover preview. List only: a PO is linked from its own page, where Register is
+ * checked. Only for analysts who can open Purchase orders (TICKETS_SHOW_POS); the endpoint
+ * applies the module's own company rule, so a PO in a company they cannot reach never shows.
+ */
+async function loadTicketPurchaseOrders(ticketId) {
+    const isCurrent = ticketReadGuard(ticketId);
+    const host = document.getElementById('stripPurchaseOrderPills');
+    if (!host || !window.TICKETS_SHOW_POS) return;
+    let items = [];
+    try {
+        const res = await fetch('../api/purchase-orders/po.php?action=linked&type=ticket&entity_id=' + ticketId);
+        const data = await res.json();
+        if (!isCurrent()) return;
+        items = data.success ? (data.items || []) : [];
+    } catch (e) {
+        if (!isCurrent()) return;   // silent: the strip simply shows no PO pills
+    }
+    const live = document.getElementById('stripPurchaseOrderPills');
+    if (!live) return;
+    live.innerHTML = items.map(po => `<a class="pm-ticket-badge" href="../purchase-orders/view.php?id=${po.id}" target="_blank" title="${escapeHtml(window.tf ? window.tf('common.po_panel.pill_tip', 'Purchase order: {title}', { title: po.title }) : po.title)}">
+        🧾 <span class="pill-text">${escapeHtml(po.number)}${po.status ? ' · ' + escapeHtml(po.status) : ''}</span>
+        ${rpBadge('purchase_order', po.id)}
+    </a>`).join('');
+    syncLinksStripEmpty();
 }
 
 let domainsForTicket = [];

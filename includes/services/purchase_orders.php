@@ -743,16 +743,54 @@ final class PurchaseOrdersService
         return self::links($conn, $ctx, $id);
     }
 
-    /** The POs linked to a record (a ticket's, an asset's...) that this person may see. */
+    /**
+     * The POs on a record that this person may see - a ticket's, an asset's, a change's...
+     * through purchase_order_links; a contract's and a supplier's through the PO's own
+     * contract_id / supplier_id (7.0.0: the panels on those pages). Anything else: none.
+     */
     public static function linkedTo(PDO $conn, int $analystId, string $type, int $entityId): array
     {
-        if (!self::ready($conn) || !analystCanAccessModule($conn, $analystId, 'purchase-orders')) return [];
+        if ($entityId <= 0 || !self::ready($conn) || !analystCanAccessModule($conn, $analystId, 'purchase-orders')) return [];
         [$scope, $args] = self::scopeSql($conn, $analystId);
+        if ($type === 'contract' || $type === 'supplier') {
+            // TRAP: the column is chosen from these two literals only - never from $type itself.
+            $col = $type === 'contract' ? 'po.contract_id' : 'po.supplier_id';
+            $st = $conn->prepare(self::baseSelect() . " WHERE $col = ?" . $scope . " ORDER BY po.po_date DESC, po.id DESC");
+            $st->execute(array_merge([$entityId], $args));
+            $days = self::settings($conn)['overdue_days'];
+            return array_map(function ($r) use ($days) { return self::shape($r, $days); }, $st->fetchAll(PDO::FETCH_ASSOC));
+        }
+        if (!isset(self::LINK_TYPES[$type])) return [];
         $st = $conn->prepare(self::baseSelect() . " JOIN purchase_order_links pl ON pl.purchase_order_id = po.id
                                WHERE pl.entity_type = ? AND pl.entity_id = ?" . $scope . " ORDER BY po.created_datetime DESC");
         $st->execute(array_merge([$type, $entityId], $args));
         $days = self::settings($conn)['overdue_days'];
         return array_map(function ($r) use ($days) { return self::shape($r, $days); }, $st->fetchAll(PDO::FETCH_ASSOC));
+    }
+
+    /**
+     * What a set of POs adds up to, per currency and (optionally) per year of the PO date -
+     * for "spent so far against the contract" and a supplier's spend by year. Rejected POs
+     * are left out: they were never spent. Amounts in different currencies are never added
+     * together.
+     *
+     * @param array $pos  rows from list() / linkedTo()
+     * @return array  [{year: ?string, currency, total, count}], newest year first
+     */
+    public static function totals(array $pos, bool $byYear = false): array
+    {
+        $out = [];
+        foreach ($pos as $p) {
+            if ($p['stage'] === 'rejected' || $p['total'] === null) continue;
+            $year = $byYear ? substr((string)($p['po_date'] ?: $p['created']), 0, 4) : null;
+            $key = $year . '|' . $p['currency'];
+            if (!isset($out[$key])) $out[$key] = ['year' => $year, 'currency' => (string)$p['currency'], 'total' => 0.0, 'count' => 0];
+            $out[$key]['total'] += (float)$p['total'];
+            $out[$key]['count']++;
+        }
+        $out = array_values($out);
+        usort($out, function ($a, $b) { return strcmp((string)$b['year'], (string)$a['year']) ?: strcmp($a['currency'], $b['currency']); });
+        return $out;
     }
 
     // ---------------------------------------------------------------- documents (Files)

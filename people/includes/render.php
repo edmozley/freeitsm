@@ -52,6 +52,7 @@ function pplStats(array $sections, bool $person, array $labels = []): string
     if (isset($sections['tasks']))     $add('tasks', t('people.section.contractor_tasks'), t('people.section.tickets_open', ['open' => $sections['tasks']['open'], 'total' => $sections['tasks']['total']]), $sections['tasks']['open'] > 0 ? 'accent' : '');
     if (isset($sections['projects']))  $add('projects', t($person ? 'people.section.projects_person' : 'people.section.projects'), (string)$sections['projects']['total']);
     if (isset($sections['access']))    $add('access', t('people.section.access'), (string)$sections['access']['total']);
+    if (isset($sections['purchase_orders'])) $add('purchase_orders', t('people.section.purchase_orders'), (string)$sections['purchase_orders']['total']);
     return $out === '' ? '' : '<div class="ppl-stats">' . $out . '</div>';
 }
 
@@ -176,6 +177,27 @@ function pplSectionContracts(array $s, bool $withParty = true, ?string $title = 
         return $cells;
     }, $s['rows']);
     return pplCard('contracts', $title ?? t('people.section.contracts'), $s['total'], $head, $rows);
+}
+
+/**
+ * The Purchase orders card (7.0.0): number and title, status, date and total, with what they
+ * add up to by year beside the count - one figure per currency, never added across them.
+ *
+ * @param array $s  the purchase_orders section from includes/people.php: rows, total, by_year
+ */
+function pplSectionPurchaseOrders(array $s): string
+{
+    require_once __DIR__ . '/../../includes/money.php';
+    $head = [t('people.section.col_po'), t('people.section.col_status'), t('people.section.col_po_date'), t('people.section.col_po_total')];
+    $rows = array_map(fn($r) => [
+        pplLink($r['url'], $r['number'] . ' - ' . $r['title']),
+        pplPill((string)$r['status'], $r['status_colour']),
+        pplE(peopleBareDate($r['date'])),
+        pplE($r['total'] !== null ? Money::format($r['total'], $r['currency']) : ''),
+    ], $s['rows']);
+    $spend = array_map(fn($y) => t('people.section.po_spend_year', ['year' => $y['year'], 'amount' => Money::format($y['total'], $y['currency'])]), $s['by_year']);
+    $extra = $spend ? '<span class="ppl-dim" style="margin-left:auto">' . pplE(implode(' · ', array_slice($spend, 0, 3))) . '</span>' : '';
+    return pplCard('purchase_orders', t('people.section.purchase_orders'), $s['total'], $head, $rows, $s['total'] > count($s['rows']), $extra);
 }
 
 /**

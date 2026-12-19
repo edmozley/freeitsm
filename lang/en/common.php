@@ -1044,6 +1044,15 @@ return [
 
     // At-a-glance previews of a linked record (#91). Shared, because several
     // modules and the Global Search results render them.
+    // The Purchase orders panel on other records (7.0.0) - assets/js/po-links.js.
+    'po_panel' => [
+        'title'    => 'Purchase orders',
+        'none'     => 'No purchase orders yet.',
+        'spent'    => 'Spent so far: {spent}',
+        'spent_of' => 'Spent so far: {spent} of {value}',
+        'pill_tip' => 'Purchase order: {title}',
+    ],
+
     'preview' => [
         'unavailable'        => 'That record cannot be shown here.',
         'status'             => 'Status',

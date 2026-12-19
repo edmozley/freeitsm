@@ -428,6 +428,12 @@ return [
         'col_domain'     => 'Domain',
         'col_expires'    => 'Expires',
         'col_grade'      => 'Grade',
+        // Purchase orders on a supplier's page (7.0.0)
+        'purchase_orders' => 'Purchase orders',
+        'col_po'         => 'Purchase order',
+        'col_po_date'    => 'Date',
+        'col_po_total'   => 'Total',
+        'po_spend_year'  => '{year} spend: {amount}',
         'col_as'         => 'As',
         'domain_role'    => [
             'registrar' => 'Registrar',
