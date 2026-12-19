@@ -102,6 +102,7 @@ return [
         'get_purchase_order' => 'પરચેઝ ઓર્ડર',
         'purchase_order_spend' => 'પરચેઝ ઓર્ડરનો ખર્ચ',
         'purchase_orders_waiting_for_me' => 'તમારી મંજૂરીની રાહ જોતા પરચેઝ ઓર્ડર',
+        'purchase_order_budgets' => 'પરચેઝ ઓર્ડર બજેટ',
         'find_file' => 'ફાઇલો',
         'search_wiki' => 'એન્જિનિયરિંગ વિકિ',
         'job_run' => 'બેકગ્રાઉન્ડ જોબ રન',
