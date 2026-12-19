@@ -676,9 +676,12 @@
                 const list = box.querySelector('#poStkList');
                 list.innerHTML = items.map(i => '<button type="button" data-id="' + i.id + '" data-name="' + esc(i.name) + '">' + esc(i.name + (i.part_number ? ' (' + i.part_number + ')' : '')) + '</button>').join('');
                 list.hidden = !items.length;
-                list.querySelectorAll('button').forEach(b => b.addEventListener('click', () => { box.querySelector('#poStkId').value = b.dataset.id; box.querySelector('#poStkQ').value = b.dataset.name; list.hidden = true; }));
+                list.querySelectorAll('button').forEach(b => b.addEventListener('mousedown', (e) => { e.preventDefault(); box.querySelector('#poStkId').value = b.dataset.id; box.querySelector('#poStkQ').value = b.dataset.name; list.hidden = true; }));
             };
             box.querySelector('#poStkQ').addEventListener('input', () => { box.querySelector('#poStkId').value = ''; clearTimeout(t2); t2 = setTimeout(find, 200); });
+            // Closes when you click away or press Escape (picked on mousedown, so a pick is not lost to the blur).
+            box.querySelector('#poStkQ').addEventListener('blur', () => setTimeout(() => { box.querySelector('#poStkList').hidden = true; }, 150));
+            box.querySelector('#poStkQ').addEventListener('keydown', (e) => { if (e.key === 'Escape') { e.stopPropagation(); box.querySelector('#poStkList').hidden = true; } });
             find();
             box.querySelector('[data-ok]').addEventListener('click', async (ev) => {
                 ev.target.disabled = true;
@@ -876,25 +879,36 @@
             form.querySelector('[name=cost_centre_id]').insertAdjacentHTML('beforeend', items.map(c => '<option value="' + c.id + '"' + (c.id === po.cost_centre_id ? ' selected' : '') + '>' + esc(c.label || ((c.code || '') + ' ' + (c.name || ''))) + '</option>').join(''));
         }
 
-        // A search box that fills a hidden id (suppliers, people, contracts).
+        // A search box that fills a hidden id (suppliers, people, contracts). A result can carry
+        // a second line (`sub` - a person's email, and company) so two people with one name can be
+        // told apart. The list closes when you click away (blur) or press Escape.
+        // TRAP: results are picked on mousedown, not click - a click would come after the blur
+        // that closes the list, and the pick would be lost.
         function picker(input, list, hidden, action, extra, onAdd) {
-            let t2;
+            let t2, seq = 0;
+            const close = () => { list.hidden = true; };
+            input.addEventListener('blur', () => setTimeout(close, 150));
+            input.addEventListener('keydown', (e) => { if (e.key === 'Escape') close(); });
             input.addEventListener('input', () => {
                 hidden.value = '';
                 clearTimeout(t2);
                 t2 = setTimeout(async () => {
                     const q = input.value.trim();
+                    const mine = ++seq;
                     const r = await get(Object.assign({ action: action, q: q }, extra ? extra() : {}));
+                    if (mine !== seq || document.activeElement !== input) return;   // a late answer, or they have moved on
                     const items = r.success ? r.items : [];
-                    list.innerHTML = items.map(i => '<button type="button" data-id="' + i.id + '" data-name="' + esc(i.name) + '">' + esc(i.name) + '</button>').join('')
+                    list.innerHTML = items.map(i => '<button type="button" data-id="' + i.id + '" data-name="' + esc(i.name) + '"><span>' + esc(i.name) + '</span>'
+                            + (i.sub ? '<small>' + esc(i.sub) + '</small>' : '') + '</button>').join('')
                         + (onAdd && q && !items.some(i => i.name.toLowerCase() === q.toLowerCase()) ? '<button type="button" class="po-pick-add" data-add="1">' + esc(T('field.add_supplier', { name: q })) + '</button>' : '');
                     list.hidden = !list.innerHTML;
-                    list.querySelectorAll('button').forEach(b => b.addEventListener('click', async () => {
+                    list.querySelectorAll('button').forEach(b => b.addEventListener('mousedown', async (e) => {
+                        e.preventDefault();
                         if (b.dataset.add) {
                             const a = await onAdd(q);
                             if (a) { hidden.value = a.id; input.value = a.name; }
                         } else { hidden.value = b.dataset.id; input.value = b.dataset.name; }
-                        list.hidden = true;
+                        close();
                     }));
                 }, 200);
             });

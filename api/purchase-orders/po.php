@@ -93,13 +93,16 @@ try {
         case 'requesters':
             // 7.0.0 stage 2: who asked for it - a person this analyst can see, in any of their companies.
             $q = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim((string)($_GET['q'] ?? ''))) . '%';
-            $st = $conn->prepare("SELECT id, COALESCE(NULLIF(preferred_name, ''), display_name, email) AS name, email FROM users
-                                   WHERE is_active = 1 AND (display_name LIKE ? OR email LIKE ? OR preferred_name LIKE ?) ORDER BY name LIMIT 60");
+            // sub: the email (and, with several companies, the company) - two people can share a name.
+            $multi = isMultiTenant($conn);
+            $st = $conn->prepare("SELECT u.id, COALESCE(NULLIF(u.preferred_name, ''), u.display_name, u.email) AS name, u.email, t.name AS company FROM users u
+                                    LEFT JOIN tenants t ON t.id = u.tenant_id
+                                   WHERE u.is_active = 1 AND (u.display_name LIKE ? OR u.email LIKE ? OR u.preferred_name LIKE ?) ORDER BY name LIMIT 60");
             $st->execute([$q, $q, $q]);
             $items = [];
             foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
                 if (!analystCanAccessUser($conn, $analystId, (int)$r['id'])) continue;
-                $items[] = ['id' => (int)$r['id'], 'name' => $r['name']];
+                $items[] = ['id' => (int)$r['id'], 'name' => $r['name'], 'sub' => implode(' - ', array_filter([(string)$r['email'], $multi ? (string)$r['company'] : '']))];
                 if (count($items) >= 30) break;
             }
             $ok(['items' => $items]);
@@ -113,10 +116,10 @@ try {
             $tid = (int)($_GET['tenant_id'] ?? 0);
             if (!$tid || !analystCanAccessTenant($conn, $analystId, $tid)) $ok(['items' => []]);
             $q = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim((string)($_GET['q'] ?? ''))) . '%';
-            $st = $conn->prepare("SELECT id, COALESCE(NULLIF(preferred_name, ''), display_name, email) AS name FROM users
+            $st = $conn->prepare("SELECT id, COALESCE(NULLIF(preferred_name, ''), display_name, email) AS name, email FROM users
                                    WHERE tenant_id = ? AND (display_name LIKE ? OR email LIKE ? OR preferred_name LIKE ?) ORDER BY name LIMIT 30");
             $st->execute([$tid, $q, $q, $q]);
-            $ok(['items' => array_map(function ($r) { return ['id' => (int)$r['id'], 'name' => $r['name']]; }, $st->fetchAll(PDO::FETCH_ASSOC))]);
+            $ok(['items' => array_map(function ($r) { return ['id' => (int)$r['id'], 'name' => $r['name'], 'sub' => (string)$r['email']]; }, $st->fetchAll(PDO::FETCH_ASSOC))]);
         case 'contracts':
             require_once '../../includes/contract_party.php';
             $q = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim((string)($_GET['q'] ?? ''))) . '%';
