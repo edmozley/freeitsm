@@ -413,6 +413,11 @@ return [
         'col_domain' => 'ডোমেইন',
         'col_expires' => 'মেয়াদ শেষ',
         'col_grade' => 'গ্রেড',
+        'purchase_orders' => 'পারচেজ অর্ডার',
+        'col_po' => 'পারচেজ অর্ডার',
+        'col_po_date' => 'তারিখ',
+        'col_po_total' => 'মোট',
+        'po_spend_year' => '{year} সালের খরচ: {amount}',
         'col_as' => 'হিসেবে',
         'domain_role' => [
             'registrar' => 'রেজিস্ট্রার',
