@@ -713,6 +713,10 @@ return [
             'catalogue_request' => [
                 'awaiting' => 'En bestilling venter på din godkjenning',
             ],
+            'purchase_order' => [
+                'awaiting' => 'En innkjøpsordre venter på godkjenningen din',
+                'decided' => 'En innkjøpsordre du sendte er avgjort',
+            ],
             'storage' => [
                 'changed' => 'Hvor lagrede filer oppbevares, er endret',
             ],
@@ -799,6 +803,10 @@ return [
             ],
             'catalogue_request' => [
                 'awaiting' => 'En katalogbestilling når et godkjenningstrinn jeg avgjør (som godkjenner, eller som medlem av godkjenningsteamet)',
+            ],
+            'purchase_order' => [
+                'awaiting' => 'En innkjøpsordre når et godkjenningstrinn jeg avgjør',
+                'decided' => 'En innkjøpsordre jeg sendte til godkjenning, eller registrerte, er godkjent, sendt tilbake for rettinger eller avvist',
             ],
             'storage' => [
                 'changed' => 'Hvor lagrede filer oppbevares endres, eller en flytting mellom lagringssteder starter eller slutter (administratorer)',

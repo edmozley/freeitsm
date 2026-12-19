@@ -101,6 +101,7 @@ return [
         'search_purchase_orders' => 'innkjøpsordrer',
         'get_purchase_order' => 'innkjøpsordren',
         'purchase_order_spend' => 'forbruk på innkjøpsordrer',
+        'purchase_orders_waiting_for_me' => 'innkjøpsordrer som venter på godkjenningen din',
         'find_file' => 'Filer',
         'search_wiki' => 'utviklerwikien',
         'job_run' => 'kjøringer av bakgrunnsjobber',
