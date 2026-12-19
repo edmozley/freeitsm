@@ -1,6 +1,6 @@
 <?php
 /**
- * Purchase orders module header (6.10.0, discussion #559 - wiki Purchase-Orders-Design).
+ * Purchase orders module header (7.0.0, discussion #559 - wiki Purchase-Orders-Design).
  *
  * Purchase orders (the list), Settings (anyone holding one of the settings permissions) and
  * Help. Seeing POs is module access; each page calls requireModuleAccess() itself, as every

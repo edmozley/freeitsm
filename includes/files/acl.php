@@ -166,7 +166,7 @@ final class FilesAcl
     }
 
     /**
-     * MODULE-MANAGED FOLDERS (6.10.0, Purchase orders - discussion #559). A folder a module
+     * MODULE-MANAGED FOLDERS (7.0.0, Purchase orders - discussion #559). A folder a module
      * created and owns (files_folders.managed_module) takes its access from THAT MODULE,
      * worked out here at every access, and never from files_permissions:
      *   - any files_permissions row on a managed folder is ignored (one cannot be shared by

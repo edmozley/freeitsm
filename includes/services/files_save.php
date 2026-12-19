@@ -25,7 +25,7 @@ require_once __DIR__ . '/../service_context.php';   // ServiceError
 require_once __DIR__ . '/../files/acl.php';
 require_once __DIR__ . '/../files/storage.php';
 require_once __DIR__ . '/../files/audit.php';
-require_once __DIR__ . '/../files/names.php';   // filesCleanName(), filesNameTaken(), filesFreeName() - a service caller has no Files bootstrap (found by Purchase orders, 6.10.0)
+require_once __DIR__ . '/../files/names.php';   // filesCleanName(), filesNameTaken(), filesFreeName() - a service caller has no Files bootstrap (found by Purchase orders, 7.0.0)
 require_once __DIR__ . '/files_storage.php';
 require_once __DIR__ . '/files_versions.php';
 

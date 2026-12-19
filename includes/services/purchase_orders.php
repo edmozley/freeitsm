@@ -1,6 +1,6 @@
 <?php
 /**
- * Purchase orders - the service (6.10.0, stage 1 of discussion #559, wiki Purchase-Orders-Design).
+ * Purchase orders - the service (7.0.0, stage 1 of discussion #559, wiki Purchase-Orders-Design).
  *
  * The ONE place a purchase order is read, written, numbered, linked and given its documents.
  * The screens (api/purchase-orders/*), the REST API (api/v1/resources/purchase_orders.php)

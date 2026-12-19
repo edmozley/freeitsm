@@ -1,5 +1,5 @@
 /**
- * Purchase orders (6.10.0, discussion #559) - the list and dashboard, one PO, and the
+ * Purchase orders (7.0.0, discussion #559) - the list and dashboard, one PO, and the
  * register / edit form. window.PO_PAGE says which; everything goes through
  * api/purchase-orders/po.php (window.PO_API). CSRF is added by csrf.js.
  *

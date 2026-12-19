@@ -1,6 +1,6 @@
 <?php
 /**
- * Purchase orders - settings manifest (6.10.0, discussion #559).
+ * Purchase orders - settings manifest (7.0.0, discussion #559).
  *
  * THE single declaration of this module's settings tabs and everyday permissions. The tab
  * bar, the tick-boxes on System -> Roles and their descriptions are all derived from this

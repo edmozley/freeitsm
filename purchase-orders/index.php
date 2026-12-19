@@ -1,6 +1,6 @@
 <?php
 /**
- * Purchase orders - the dashboard and the list (6.10.0, discussion #559).
+ * Purchase orders - the dashboard and the list (7.0.0, discussion #559).
  *
  * Tiles (@acelr22): received, awaiting registration or documents, each approval status,
  * returned, overdue, fully approved - each one filters the list below. Drawn by

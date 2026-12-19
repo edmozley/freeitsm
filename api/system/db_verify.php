@@ -79,7 +79,7 @@ $primaryKeys = [
     'ticket_number_counters'    => 'counter_key',
     'asset_tag_counters'        => 'counter_key',   // the same design, for asset tags (PR #164)
     'project_number_counters'   => 'counter_key',   // and for project numbers (6.4.0)
-    'purchase_order_number_counters' => 'counter_key',   // and for purchase order numbers (6.10.0)
+    'purchase_order_number_counters' => 'counter_key',   // and for purchase order numbers (7.0.0)
     'job_schedules'             => 'job_key',       // one row per job, claimed by one atomic UPDATE (#233)
     'attachment_text'           => 'attachment_id',
     'document_text'             => 'document_id',
@@ -100,7 +100,7 @@ $primaryKeys = [
     'knowledge_article_tags'    => ['article_id', 'tag_id'],
     'task_tag_map'              => ['task_id', 'tag_id'],
     'project_number_values'     => ['project_id', 'list_id'],   // 6.4.0: one value per list per project
-    'purchase_order_number_values' => ['purchase_order_id', 'list_id'],   // 6.10.0: one value per list per PO
+    'purchase_order_number_values' => ['purchase_order_id', 'list_id'],   // 7.0.0: one value per list per PO
     // 3.3.0: one row per project, day and status - the cumulative flow diagram.
     'project_task_flow'         => ['project_id', 'day', 'status_id'],
     // Microsoft Teams alerts: one workflow per channel and alert.
@@ -976,7 +976,7 @@ try {
         }
     }
 
-    // Purchase order statuses (6.10.0, discussion #559): @acelr22's nine, each with the
+    // Purchase order statuses (7.0.0, discussion #559): @acelr22's nine, each with the
     // fixed STAGE the module acts on - so a team can rename them or add its own without
     // breaking anything. Into an empty table only, like the others.
     if ($tableExists('purchase_order_statuses')) {
@@ -3454,7 +3454,7 @@ try {
         ['domains',                   'fk_domains_contract',        "ALTER TABLE domains ADD CONSTRAINT fk_domains_contract FOREIGN KEY (contract_id) REFERENCES contracts (id) ON DELETE SET NULL"],
         ['domains',                   'fk_domains_cost_centre',     "ALTER TABLE domains ADD CONSTRAINT fk_domains_cost_centre FOREIGN KEY (cost_centre_id) REFERENCES cost_centres (id) ON DELETE SET NULL"],   // GH #188
         ['domain_audit',              'fk_domain_audit_domain',     "ALTER TABLE domain_audit ADD CONSTRAINT fk_domain_audit_domain FOREIGN KEY (domain_id) REFERENCES domains (id) ON DELETE CASCADE"],
-        // Purchase orders (6.10.0, discussion #559)
+        // Purchase orders (7.0.0, discussion #559)
         ['purchase_orders',              'fk_purchase_orders_status', "ALTER TABLE purchase_orders ADD CONSTRAINT fk_purchase_orders_status FOREIGN KEY (status_id) REFERENCES purchase_order_statuses (id) ON DELETE SET NULL"],
         ['purchase_order_lines',         'fk_po_lines_po',            "ALTER TABLE purchase_order_lines ADD CONSTRAINT fk_po_lines_po FOREIGN KEY (purchase_order_id) REFERENCES purchase_orders (id) ON DELETE CASCADE"],
         ['purchase_order_audit',         'fk_po_audit_po',            "ALTER TABLE purchase_order_audit ADD CONSTRAINT fk_po_audit_po FOREIGN KEY (purchase_order_id) REFERENCES purchase_orders (id) ON DELETE CASCADE"],

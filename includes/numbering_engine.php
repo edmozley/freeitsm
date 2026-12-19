@@ -1,6 +1,6 @@
 <?php
 /**
- * Numbering in an organisation's own format - the shared engine (6.10.0).
+ * Numbering in an organisation's own format - the shared engine (7.0.0).
  *
  * Built for Projects in 6.4.0 (a supporter's request: ORG-AP-IT-2027-0001) and made
  * shared for Purchase orders (discussion #559: PO-ISS-IT-2026-0042), so both modules

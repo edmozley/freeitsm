@@ -1,4 +1,4 @@
-/* Purchase orders (6.10.0, discussion #559). Every colour is a theme token; font sizes
+/* Purchase orders (7.0.0, discussion #559). Every colour is a theme token; font sizes
    are --font-size-* tokens. */
 
 .purchase-orders-header .header-nav { flex: 1; justify-content: center; justify-content: safe center; margin-left: 0; }

@@ -39,7 +39,7 @@ filesApiRun(function () use ($conn, $analystId) {
     $action = (string)($in['action'] ?? '');
     $folderId = (int)($in['folder'] ?? 0);
 
-    // TRAP (6.10.0): a module-managed folder (a purchase order's documents) takes its access
+    // TRAP (7.0.0): a module-managed folder (a purchase order's documents) takes its access
     // from its module, never from shares - so nobody can share it, change its entries or
     // take ownership of it here. FilesAcl ignores such rows anyway; refusing keeps the
     // screen honest. See FilesAcl::withManaged().

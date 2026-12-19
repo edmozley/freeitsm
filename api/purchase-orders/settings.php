@@ -1,6 +1,6 @@
 <?php
 /**
- * API: Purchase orders -> Settings (6.10.0, discussion #559).
+ * API: Purchase orders -> Settings (7.0.0, discussion #559).
  *
  * Each tab is its own permission (purchase-orders/settings/manifest.php), checked here for
  * reading and writing alike. Every value is validated by PurchaseOrdersService or the

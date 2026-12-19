@@ -1,6 +1,6 @@
 <?php
 /**
- * Purchase orders - help (6.10.0, discussion #559). The house help-page style (help.css,
+ * Purchase orders - help (7.0.0, discussion #559). The house help-page style (help.css,
  * scroll-spy, numbered sections - wiki "Help page house style"); the text is in
  * lang/<locale>/purchase-orders.php under help.*.
  */

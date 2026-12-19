@@ -1,6 +1,6 @@
 <?php
 /**
- * API: Purchase orders (6.10.0, discussion #559) - the screens' endpoint.
+ * API: Purchase orders (7.0.0, discussion #559) - the screens' endpoint.
  *
  * Thin: every action checks module access (and Register / Delete where it changes
  * something), then calls PurchaseOrdersService, which checks everything else.

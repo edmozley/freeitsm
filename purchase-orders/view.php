@@ -1,6 +1,6 @@
 <?php
 /**
- * Purchase orders - one PO (6.10.0, discussion #559): details, line items, documents (the
+ * Purchase orders - one PO (7.0.0, discussion #559): details, line items, documents (the
  * original locked), linked records and history. Drawn by assets/js/purchase-orders.js.
  */
 session_start();

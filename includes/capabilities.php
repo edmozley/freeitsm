@@ -297,7 +297,7 @@ enum Cap: string
     // them. Sensitive: it decides which internal addresses the server connects to.
     case DOMAINS_INTERNAL = 'domains.internal';
 
-    // ---- Purchase orders (6.10.0, discussion #559) ---------------------------
+    // ---- Purchase orders (7.0.0, discussion #559) ---------------------------
     // Seeing POs is module access (System -> Modules). REGISTER creates and edits them;
     // DELETE removes one for good (records management - sensitive). The settings tabs
     // are numbering, statuses and general (line items, direction codes).

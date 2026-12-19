@@ -106,7 +106,7 @@ function entityLink(string $type, int $id): ?string {
         case 'project':
             return 'projects/view.php?id=' . $id;
 
-        // Purchase orders (6.10.0, discussion #559).
+        // Purchase orders (7.0.0, discussion #559).
         case 'purchase_order':
             return 'purchase-orders/view.php?id=' . $id;
 

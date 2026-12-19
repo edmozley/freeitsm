@@ -23,7 +23,7 @@ $defaultModuleColors = [
     // Morning Checks' bright cyan, dark enough to carry white text in the header.
     'access'         => ['#155e75', '#164e63'],
     'contracts'      => ['#f59e0b', '#d97706'],
-    // Purchase orders (6.10.0): a deep money-green, apart from Assets' bright green and
+    // Purchase orders (7.0.0): a deep money-green, apart from Assets' bright green and
     // Domains' olive, dark enough to carry white text in the header.
     'purchase-orders' => ['#065f46', '#064e3b'],
     // Domains: a deep lime-olive, distinct from Assets' green and Service

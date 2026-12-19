@@ -3,7 +3,7 @@
 if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 
 /**
- * Purchase orders, stage 1 (6.10.0, discussion #559) - the service end to end.
+ * Purchase orders, stage 1 (7.0.0, discussion #559) - the service end to end.
  *
  *   FREEITSM_TEST_DATABASE=freeitsm_prtest php tests/purchase-orders.php
  *

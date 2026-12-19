@@ -1,6 +1,6 @@
 <?php
 /**
- * Files - module-managed folders: the resolvers (6.10.0, Purchase orders - discussion #559).
+ * Files - module-managed folders: the resolvers (7.0.0, Purchase orders - discussion #559).
  *
  * A module that keeps its records' documents in Files registers a resolver here. FilesAcl
  * (includes/files/acl.php, withManaged()) calls it for that module's managed folders and

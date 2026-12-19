@@ -1,6 +1,6 @@
 <?php
 /**
- * Purchase orders - register (no id) or edit a PO (6.10.0, discussion #559).
+ * Purchase orders - register (no id) or edit a PO (7.0.0, discussion #559).
  * Needs Cap::PURCHASE_ORDERS_REGISTER; the endpoint checks it again on save.
  */
 session_start();

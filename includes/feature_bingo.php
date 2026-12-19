@@ -90,6 +90,7 @@ function featureBingoModules(): array
         'projects'       => 'Projects',
         'calendar'       => 'Calendar',
         'contracts'      => 'Contracts',
+        'purchase-orders' => 'Purchase orders',
         'domains'        => 'Domains',
         'files'          => 'Files',
         'software'       => 'Software',

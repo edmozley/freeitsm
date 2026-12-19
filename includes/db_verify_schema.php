@@ -7631,7 +7631,7 @@ return [
         'next_value'       => 'BIGINT NOT NULL DEFAULT 1',
         'updated_datetime' => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
     ],
-    // Purchase orders (6.10.0, discussion #559) - includes/services/purchase_orders.php.
+    // Purchase orders (7.0.0, discussion #559) - includes/services/purchase_orders.php.
     'purchase_order_statuses' => [
         'id'                => 'INT NOT NULL AUTO_INCREMENT',
         'name'              => 'VARCHAR(60) NOT NULL',
@@ -8306,7 +8306,7 @@ return [
         'updated_datetime'    => 'DATETIME NULL',
         'deleted_by'          => 'INT NULL',
         'deleted_datetime'    => 'DATETIME NULL',
-        // 6.10.0 (Purchase orders, discussion #559): a module-managed folder. Who may open
+        // 7.0.0 (Purchase orders, discussion #559): a module-managed folder. Who may open
         // it comes from that module's permissions (FilesAcl::managedGrants()), never from
         // files_permissions, and it cannot be shared by hand.
         'managed_module'      => 'VARCHAR(40) NULL',

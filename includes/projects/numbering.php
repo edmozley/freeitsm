@@ -44,7 +44,7 @@
 
 require_once __DIR__ . '/../tenancy.php';   // allAccessibleTenantsFilter()
 require_once __DIR__ . '/read.php';         // projectCodeRemember(), projectPrjCode()
-require_once __DIR__ . '/../numbering_engine.php';   // NumberingEngine - shared with Purchase orders (6.10.0)
+require_once __DIR__ . '/../numbering_engine.php';   // NumberingEngine - shared with Purchase orders (7.0.0)
 
 if (!defined('PROJECT_NUMBERING_LOADED')) {
     define('PROJECT_NUMBERING_LOADED', true);
@@ -53,7 +53,7 @@ if (!defined('PROJECT_NUMBERING_LOADED')) {
     define('PROJECT_NUMBER_SEPARATORS', NumberingEngine::SEPARATORS);
 
     /**
-     * Projects' profile for the shared numbering engine (6.10.0, extracted for Purchase
+     * Projects' profile for the shared numbering engine (7.0.0, extracted for Purchase
      * orders): its own tables and settings, unchanged since 6.4.0. Everything below
      * delegates to NumberingEngine with it - see includes/numbering_engine.php.
      */

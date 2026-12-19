@@ -1,6 +1,6 @@
 <?php
 /**
- * Purchase orders (6.10.0, discussion #559) - English.
+ * Purchase orders (7.0.0, discussion #559) - English.
  */
 return [
     'title' => 'Purchase orders',
