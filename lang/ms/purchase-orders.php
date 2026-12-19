@@ -249,6 +249,8 @@ return [
         'person' => 'Orang (pilihan)',
         'person_search' => 'Taip untuk mencari seseorang...',
         'party_name' => 'Nama organisasi',
+        'party_match' => '"{name}" sudah salah satu pembekal anda - guna pembekal itu sahaja?',
+        'party_match_use' => 'Guna',
         'their_reference' => 'Nombor PO mereka',
         'po_date' => 'Tarikh PO',
         'title' => 'Tajuk',
@@ -860,7 +862,7 @@ return [
             'd2t' => 'Pelanggan',
             'd2d' => 'Salah satu syarikat pelanggan anda, dan secara pilihan seseorang di sana - biasanya untuk PO <em>diterima</em> yang dihantar oleh pelanggan kepada anda.',
             'd3t' => 'Organisasi sekali sahaja',
-            'd3d' => 'Hanya nama yang ditaip pada PO, untuk organisasi yang tidak akan anda berurusan lagi dan tidak mahu dimasukkan dalam senarai pembekal.',
+            'd3d' => 'Hanya nama yang ditaip pada PO, untuk organisasi yang tidak akan anda berurusan lagi dan tidak mahu dimasukkan dalam senarai pembekal. Jika nama yang anda taip sudah salah satu pembekal anda, borang akan memaklumkannya dan <strong>Guna</strong> menukar PO kepada pembekal itu - supaya perbelanjaan, syarat kelulusan dan kenalannya berfungsi.',
         ],
         'lines' => [
             'title' => 'Item baris atau jumlah',
