@@ -101,6 +101,7 @@ return [
         'search_purchase_orders' => 'εντολές αγοράς',
         'get_purchase_order' => 'την εντολή αγοράς',
         'purchase_order_spend' => 'δαπάνη εντολών αγοράς',
+        'purchase_orders_waiting_for_me' => 'εντολές αγοράς που αναμένουν την έγκρισή σας',
         'find_file' => 'Αρχεία',
         'search_wiki' => 'το Engineering wiki',
         'job_run' => 'εκτελέσεις διεργασιών παρασκηνίου',
