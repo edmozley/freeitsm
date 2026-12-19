@@ -249,6 +249,8 @@ return [
         'person' => 'Person (valgfritt)',
         'person_search' => 'Skriv for å finne noen...',
         'party_name' => 'Organisasjonsnavn',
+        'party_match' => '"{name}" er allerede en av leverandørene dine - bruke leverandøren i stedet?',
+        'party_match_use' => 'Bruk',
         'their_reference' => 'Deres PO-nummer',
         'po_date' => 'Ordredato',
         'title' => 'Tittel',
@@ -860,7 +862,7 @@ return [
             'd2t' => 'En kunde',
             'd2d' => 'Et av kundeselskapene dine, og eventuelt en person der - vanligvis for en <em>mottatt</em> PO som en kunde har sendt deg.',
             'd3t' => 'En enkeltstående organisasjon',
-            'd3d' => 'Bare et navn skrevet på PO-en, for en organisasjon du ikke skal handle med igjen og ikke vil ha i leverandørlisten.',
+            'd3d' => 'Bare et navn skrevet på PO-en, for en organisasjon du ikke skal handle med igjen og ikke vil ha i leverandørlisten. Hvis navnet du skriver allerede er en av leverandørene dine, sier skjemaet fra, og <strong>Bruk</strong> bytter PO-en til den leverandøren - så forbruk, godkjenningsvilkår og kontakter virker.',
         ],
         'lines' => [
             'title' => 'Ordrelinjer eller en total',
