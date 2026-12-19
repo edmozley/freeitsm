@@ -33,6 +33,8 @@ require_once __DIR__ . '/../numbering_engine.php';
 require_once __DIR__ . '/../money.php';
 require_once __DIR__ . '/../cost_centre_assign.php';
 require_once __DIR__ . '/../entity_links.php';   // entityLink() for linked records
+require_once __DIR__ . '/../rbac.php';
+require_once __DIR__ . '/../approvals.php';      // 7.0.0 stage 2: the approval engine (POs are a subject)
 
 final class PurchaseOrdersService
 {
@@ -82,6 +84,7 @@ final class PurchaseOrdersService
             'po_dir_code_received' => 'RCV',
             'po_dir_code_issued'   => 'ISS',
             'po_overdue_days'      => '5',     // working days in a waiting status
+            'po_approval_restart'  => '0',     // 7.0.0 stage 2: a returned PO carries on from the step that returned it; '1' = from step 1
         ];
     }
 
@@ -101,6 +104,7 @@ final class PurchaseOrdersService
             'dir_code_received' => $raw['po_dir_code_received'] !== '' ? $raw['po_dir_code_received'] : 'RCV',
             'dir_code_issued'   => $raw['po_dir_code_issued'] !== '' ? $raw['po_dir_code_issued'] : 'ISS',
             'overdue_days'      => max(1, min(90, (int)$raw['po_overdue_days'])),
+            'approval_restart'  => $raw['po_approval_restart'] === '1',
         ];
     }
 
@@ -129,6 +133,7 @@ final class PurchaseOrdersService
             if ($d < 1 || $d > 90) throw new ServiceError('validation', 'invalid_field', 'Overdue after is 1 to 90 working days.');
             $vals['po_overdue_days'] = (string)$d;
         }
+        if (array_key_exists('approval_restart', $in)) $vals['po_approval_restart'] = !empty($in['approval_restart']) ? '1' : '0';
         self::writeSettings($conn, $vals);
         return self::settings($conn);
     }
@@ -277,9 +282,13 @@ final class PurchaseOrdersService
     // ---------------------------------------------------------------- reading
 
     /** The SELECT behind the list, a PO's page, the REST API and the AI tools. */
-    private static function baseSelect(): string
+    private static function baseSelect(PDO $conn): string
     {
-        return "SELECT po.*, s.name AS status_name, s.stage AS status_stage, s.colour AS status_colour,
+        // 7.0.0 stage 2: Requested by and Category, once Database Verification has added them.
+        $s2 = self::stage2Ready($conn);
+        return "SELECT po.*,"
+            . ($s2 ? " pcat.name AS category_name, COALESCE(NULLIF(rq.preferred_name, ''), rq.display_name, rq.email) AS requested_by_name," : "")
+            . " s.name AS status_name, s.stage AS status_stage, s.colour AS status_colour,
                        sp.legal_name AS supplier_legal_name, sp.trading_name AS supplier_trading_name,
                        ct.name AS customer_name, COALESCE(NULLIF(cu.preferred_name, ''), cu.display_name, cu.email) AS customer_person,
                        cc.code AS cost_centre_code, cc.name AS cost_centre_name,
@@ -292,7 +301,8 @@ final class PurchaseOrdersService
                   LEFT JOIN users cu ON cu.id = po.customer_user_id
                   LEFT JOIN cost_centres cc ON cc.id = po.cost_centre_id
                   LEFT JOIN contracts c ON c.id = po.contract_id
-                  LEFT JOIN analysts a ON a.id = po.registered_by_analyst_id";
+                  LEFT JOIN analysts a ON a.id = po.registered_by_analyst_id"
+            . ($s2 ? " LEFT JOIN purchase_order_categories pcat ON pcat.id = po.category_id LEFT JOIN users rq ON rq.id = po.requested_by_user_id" : "");
     }
 
     /** One row as the screens and APIs see it. */
@@ -333,6 +343,10 @@ final class PurchaseOrdersService
             'contract'        => $r['contract_title'],
             'tenant_id'       => $r['tenant_id'] !== null ? (int)$r['tenant_id'] : null,
             'registered_by'   => $r['registered_by_name'],
+            'requested_by_user_id' => isset($r['requested_by_user_id']) ? (int)$r['requested_by_user_id'] : null,
+            'requested_by'    => $r['requested_by_name'] ?? null,
+            'category_id'     => isset($r['category_id']) ? (int)$r['category_id'] : null,
+            'category'        => $r['category_name'] ?? null,
             'created'         => $r['created_datetime'],
             'updated'         => $r['updated_datetime'],
         ];
@@ -380,7 +394,7 @@ final class PurchaseOrdersService
         if (!empty($f['to'])) { $where .= " AND po.po_date <= ?"; $args[] = substr((string)$f['to'], 0, 10); }
         $limit = max(1, min(500, (int)($f['limit'] ?? 200)));
         $offset = max(0, (int)($f['offset'] ?? 0));
-        $st = $conn->prepare(self::baseSelect() . " WHERE $where ORDER BY po.created_datetime DESC, po.id DESC LIMIT $limit OFFSET $offset");
+        $st = $conn->prepare(self::baseSelect($conn) . " WHERE $where ORDER BY po.created_datetime DESC, po.id DESC LIMIT $limit OFFSET $offset");
         $st->execute($args);
         $days = self::settings($conn)['overdue_days'];
         $rows = array_map(function ($r) use ($days) { return self::shape($r, $days); }, $st->fetchAll(PDO::FETCH_ASSOC));
@@ -433,7 +447,7 @@ final class PurchaseOrdersService
     public static function summary(PDO $conn, int $analystId, int $id): ?array
     {
         if (!self::canSee($conn, $analystId, $id)) return null;
-        $st = $conn->prepare(self::baseSelect() . " WHERE po.id = ?");
+        $st = $conn->prepare(self::baseSelect($conn) . " WHERE po.id = ?");
         $st->execute([$id]);
         $r = $st->fetch(PDO::FETCH_ASSOC);
         return $r ? self::shape($r, self::settings($conn)['overdue_days']) : null;
@@ -444,7 +458,7 @@ final class PurchaseOrdersService
     {
         self::need($conn);
         self::mustSee($conn, $ctx, $id);
-        $st = $conn->prepare(self::baseSelect() . " WHERE po.id = ?");
+        $st = $conn->prepare(self::baseSelect($conn) . " WHERE po.id = ?");
         $st->execute([$id]);
         $r = $st->fetch(PDO::FETCH_ASSOC);
         if (!$r) throw new ServiceError('not_found', 'not_found', 'Purchase order not found.');
@@ -578,10 +592,44 @@ final class PurchaseOrdersService
         if ($settings['lines_enabled'] && $lines) $total = round(array_sum(array_column($lines, 'line_total')), 2);
         if ($total !== null && $total < 0) throw new ServiceError('validation', 'invalid_field', 'The total cannot be negative.');
 
+        // 7.0.0 stage 2: who asked for it (a person - a manager step uses their manager) and its category.
+        $stage2 = [];
+        if (self::stage2Ready($conn)) {
+            $rq = (int)$get('requested_by_user_id', 0) ?: null;
+            if ($rq) {
+                $chk = $conn->prepare("SELECT 1 FROM users WHERE id = ?");
+                $chk->execute([$rq]);
+                if (!$chk->fetchColumn() || !analystCanAccessUser($conn, $ctx->actorId, $rq)) throw new ServiceError('validation', 'invalid_field', 'Choose who asked for it from People.');
+            }
+            $cat = (int)$get('category_id', 0) ?: null;
+            if ($cat) {
+                $chk = $conn->prepare("SELECT 1 FROM purchase_order_categories WHERE id = ?");
+                $chk->execute([$cat]);
+                if (!$chk->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'Choose a category from the list.');
+            }
+            $stage2 = ['requested_by_user_id' => $rq, 'category_id' => $cat];
+        }
+
         $row = ['direction' => $direction, 'party_type' => $partyType, 'supplier_id' => $supplierId, 'customer_tenant_id' => $customerTenant,
                 'customer_user_id' => $customerUser, 'party_name' => $partyName, 'their_reference' => $ref !== '' ? $ref : null,
                 'po_date' => $date, 'title' => $title, 'notes' => $notes !== '' ? $notes : null, 'currency' => $currency,
-                'total' => $total, 'status_id' => $statusId, 'cost_centre_id' => $costCentre, 'contract_id' => $contractId];
+                'total' => $total, 'status_id' => $statusId, 'cost_centre_id' => $costCentre, 'contract_id' => $contractId] + $stage2;
+
+        // TRAP (7.0.0 stage 2): while a PO waits on an approver, what its approval was decided
+        // on cannot change - lowering the total after an "over 5,000" step was skipped would
+        // get round the chain - and nor can its status, which follows the approval. Return it
+        // for corrections, or withdraw it, first. (wiki Purchase-Orders-Design, stage 2.)
+        if ($before && self::stage2Ready($conn) && approvalsReady($conn)) {
+            $open = approvalLatest($conn, 'purchase_order', $id);
+            if ($open && $open['status'] === 'pending') {
+                foreach (['total', 'currency', 'category_id', 'cost_centre_id', 'requested_by_user_id', 'direction', 'party_type', 'supplier_id', 'customer_tenant_id', 'party_name', 'status_id'] as $k) {
+                    if (!array_key_exists($k, $row)) continue;
+                    $o = $before[$k] ?? null; $n = $row[$k];
+                    $same = $k === 'total' ? (($o === null) === ($n === null) && (float)$o === (float)$n) : ((string)$o === (string)$n);
+                    if (!$same) throw new ServiceError('validation', 'in_approval', 'It is waiting for approval. Withdraw it (or have it returned for corrections) to change that.');
+                }
+            }
+        }
 
         $conn->beginTransaction();
         try {
@@ -635,7 +683,9 @@ final class PurchaseOrdersService
                    'supplier_id' => "SELECT COALESCE(NULLIF(trading_name, ''), legal_name) FROM suppliers WHERE id = ?",
                    'customer_tenant_id' => "SELECT name FROM tenants WHERE id = ?",
                    'cost_centre_id' => "SELECT CONCAT(code, ' ', name) FROM cost_centres WHERE id = ?",
-                   'contract_id' => "SELECT title FROM contracts WHERE id = ?"];
+                   'contract_id' => "SELECT title FROM contracts WHERE id = ?",
+                   'category_id' => "SELECT name FROM purchase_order_categories WHERE id = ?",
+                   'requested_by_user_id' => "SELECT COALESCE(NULLIF(preferred_name, ''), display_name, email) FROM users WHERE id = ?"];
         if (isset($lookup[$field])) {
             $st = $conn->prepare($lookup[$field]);
             $st->execute([$v]);
@@ -653,9 +703,280 @@ final class PurchaseOrdersService
         $st->execute([$id]);
         $folder = $st->fetchColumn();
         $conn->prepare("DELETE FROM purchase_orders WHERE id = ?")->execute([$id]);
+        approvalDeleteFor($conn, 'purchase_order', $id);   // 7.0.0 stage 2: generic tables, no foreign key to POs
         if ($folder) {
             // The documents go to the Files recycle bin with the folder, not straight to oblivion.
             $conn->prepare("UPDATE files_folders SET deleted_by = ?, deleted_datetime = UTC_TIMESTAMP() WHERE id = ?")->execute([$ctx->actorId ?: null, (int)$folder]);
+        }
+    }
+
+    // ---------------------------------------------------------------- approvals (7.0.0 stage 2)
+    //
+    // The engine is includes/approvals.php (generic, keyed by subject); the rules are
+    // includes/approval_rules.php, shared with catalogue requests. Decided by Ed on
+    // 19 Dec 2026 - wiki Purchase-Orders-Design, "Stage 2 - how approvals are built".
+    // POs are the subject 'purchase_order': the four approval*() methods below are what
+    // the engine asks of them.
+
+    /** Are the stage 2 columns there (Requested by, Category)? */
+    public static function stage2Ready(PDO $conn): bool
+    {
+        static $known = null;
+        if ($known !== null) return $known;
+        try {
+            $conn->query("SELECT requested_by_user_id, category_id FROM purchase_orders LIMIT 0");
+            $conn->query("SELECT id FROM purchase_order_categories LIMIT 0");
+            return $known = true;
+        } catch (Throwable $e) {
+            return $known = false;
+        }
+    }
+
+    /** The categories (Settings -> Categories), in order. */
+    public static function categories(PDO $conn, bool $activeOnly = false): array
+    {
+        if (!self::stage2Ready($conn)) return [];
+        $rows = $conn->query("SELECT c.id, c.name, c.display_order, c.is_active,
+                                     (SELECT COUNT(*) FROM purchase_orders po WHERE po.category_id = c.id) AS in_use
+                                FROM purchase_order_categories c" . ($activeOnly ? " WHERE c.is_active = 1" : "") . "
+                               ORDER BY c.display_order, c.name")->fetchAll(PDO::FETCH_ASSOC);
+        return array_map(function ($r) {
+            return ['id' => (int)$r['id'], 'name' => $r['name'], 'display_order' => (int)$r['display_order'],
+                    'is_active' => (bool)$r['is_active'], 'in_use' => (int)$r['in_use']];
+        }, $rows);
+    }
+
+    public static function saveCategory(PDO $conn, array $in, ?int $id = null): int
+    {
+        if (!self::stage2Ready($conn)) throw new ServiceError('validation', 'not_ready', 'Run System -> Database Verification first.');
+        $name = trim((string)($in['name'] ?? ''));
+        if ($name === '' || mb_strlen($name) > 80) throw new ServiceError('validation', 'invalid_field', 'A category needs a name of up to 80 characters.');
+        $active = array_key_exists('is_active', $in) ? (int)!empty($in['is_active']) : 1;
+        if ($id) {
+            $conn->prepare("UPDATE purchase_order_categories SET name = ?, is_active = ? WHERE id = ?")->execute([$name, $active, $id]);
+            return $id;
+        }
+        $order = (int)$conn->query("SELECT COALESCE(MAX(display_order), 0) + 10 FROM purchase_order_categories")->fetchColumn();
+        $conn->prepare("INSERT INTO purchase_order_categories (name, display_order, is_active) VALUES (?, ?, ?)")->execute([$name, $order, $active]);
+        return (int)$conn->lastInsertId();
+    }
+
+    /** Delete a category no PO uses; one in use is retired instead (untick In use). */
+    public static function deleteCategory(PDO $conn, int $id): void
+    {
+        $st = $conn->prepare("SELECT COUNT(*) FROM purchase_orders WHERE category_id = ?");
+        $st->execute([$id]);
+        if ((int)$st->fetchColumn() > 0) throw new ServiceError('validation', 'in_use', 'Purchase orders use this category. Untick In use to retire it instead.');
+        $conn->prepare("DELETE FROM purchase_order_categories WHERE id = ?")->execute([$id]);
+    }
+
+    public static function moveCategory(PDO $conn, int $id, int $dir): void
+    {
+        $ids = array_column(self::categories($conn), 'id');
+        $i = array_search($id, $ids, true);
+        $j = $i === false ? false : $i + ($dir < 0 ? -1 : 1);
+        if ($i === false || $j < 0 || $j >= count($ids)) return;
+        [$ids[$i], $ids[$j]] = [$ids[$j], $ids[$i]];
+        $st = $conn->prepare("UPDATE purchase_order_categories SET display_order = ? WHERE id = ?");
+        foreach ($ids as $k => $cid) $st->execute([($k + 1) * 10, $cid]);
+    }
+
+    /** The fields a step's "Only when" (and a chain's "Use this chain when") can look at. */
+    public static function approvalFieldLabels(): array
+    {
+        return ['Total', 'Category', 'Cost centre', 'Direction', 'Supplier'];
+    }
+
+    /** Engine: what it needs to know about a PO. Null when it has gone. */
+    public static function approvalContext(PDO $conn, int $id): ?array
+    {
+        $st = $conn->prepare("SELECT * FROM purchase_orders WHERE id = ?");
+        $st->execute([$id]);
+        $r = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$r) return null;
+        return [
+            'title'              => (string)$r['title'],
+            'number'             => $r['number'] ?: ('PO #' . (int)$r['id']),
+            'url'                => 'purchase-orders/view.php?id=' . (int)$r['id'],
+            'tenant_id'          => $r['tenant_id'] !== null ? (int)$r['tenant_id'] : null,
+            'requester_user_id'  => isset($r['requested_by_user_id']) ? (int)$r['requested_by_user_id'] : 0,
+            'cost_centre_id'     => $r['cost_centre_id'] !== null ? (int)$r['cost_centre_id'] : null,
+            // Whoever registered it does not approve it either (it is "their" PO).
+            'sender_analyst_ids' => array_values(array_filter([(int)$r['registered_by_analyst_id']])),
+            'state'              => $r['status_id'] !== null ? (string)(int)$r['status_id'] : null,
+        ];
+    }
+
+    /** Engine: field => value for conditions, by lower-cased label (plus the currency). */
+    public static function approvalFields(PDO $conn, int $id): array
+    {
+        $po = self::summaryRow($conn, $id);
+        if (!$po) return [[], []];
+        $answers = [
+            'total'       => $po['total'] !== null ? (string)$po['total'] : '',
+            'currency'    => (string)$po['currency'],
+            'category'    => (string)($po['category'] ?? ''),
+            'cost centre' => (string)($po['cost_centre'] ?? ''),
+            'direction'   => (string)$po['direction'],
+            'supplier'    => (string)$po['party'],
+        ];
+        $labels = [];
+        foreach (array_merge(self::approvalFieldLabels(), ['Currency']) as $l) $labels[mb_strtolower($l)] = $l;
+        return [$answers, $labels];
+    }
+
+    /** One PO shaped, with no reader's scope - for the engine, which checks access itself. */
+    private static function summaryRow(PDO $conn, int $id): ?array
+    {
+        $st = $conn->prepare(self::baseSelect($conn) . " WHERE po.id = ?");
+        $st->execute([$id]);
+        $r = $st->fetch(PDO::FETCH_ASSOC);
+        return $r ? self::shape($r, self::settings($conn)['overdue_days']) : null;
+    }
+
+    /** Engine: may this analyst see it? */
+    public static function approvalCanSee(PDO $conn, int $analystId, int $id): bool
+    {
+        return self::canSee($conn, $analystId, $id);
+    }
+
+    /**
+     * Engine: the approval moved - keep the PO's status in step, and say so in its history.
+     * In approval = the step's own status if it has one ("Awaiting supervisor approval"),
+     * else the first status meaning In approval; returned, rejected and approved likewise;
+     * withdrawn = back to the status it had when it was sent.
+     */
+    public static function approvalChanged(PDO $conn, int $id, array $a, string $event): void
+    {
+        $stage = ['started' => 'approval', 'step_passed' => 'approval', 'resubmitted' => 'approval',
+                  'returned' => 'returned', 'rejected' => 'rejected', 'approved' => 'approved'][$event] ?? null;
+        $target = null;
+        if ($event === 'withdrawn') {
+            $target = (int)($a['before_state'] ?? 0) ?: self::defaultStatusId($conn);
+        } elseif ($stage === 'approval') {
+            $steps = json_decode((string)$a['steps'], true) ?: [];
+            $want = (int)($steps[(int)$a['step_no'] - 1]['status_id'] ?? 0);
+            if ($want) {
+                $chk = $conn->prepare("SELECT id FROM purchase_order_statuses WHERE id = ? AND is_active = 1 AND stage = 'approval'");
+                $chk->execute([$want]);
+                $target = (int)$chk->fetchColumn() ?: null;
+            }
+        }
+        if ($target === null && $stage !== null) {
+            $st = $conn->prepare("SELECT id FROM purchase_order_statuses WHERE stage = ? AND is_active = 1 ORDER BY display_order, id LIMIT 1");
+            $st->execute([$stage]);
+            $target = (int)$st->fetchColumn() ?: null;
+        }
+        $cur = $conn->prepare("SELECT status_id FROM purchase_orders WHERE id = ?");
+        $cur->execute([$id]);
+        $old = $cur->fetchColumn();
+        // Who did it: the approval's latest event names them.
+        $who = $conn->prepare("SELECT analyst_id FROM approval_events WHERE approval_id = ? ORDER BY id DESC LIMIT 1");
+        $who->execute([(int)$a['id']]);
+        $actor = new ActorContext((int)$who->fetchColumn(), null, 'ui', 'en', '');
+        if ($target && (int)$old !== $target) {
+            $conn->prepare("UPDATE purchase_orders SET status_id = ?, status_changed_datetime = UTC_TIMESTAMP() WHERE id = ?")->execute([$target, $id]);
+            self::audit($conn, $id, $actor, 'status_id', self::auditValue($conn, 'status_id', $old), self::auditValue($conn, 'status_id', $target));
+        }
+        $words = ['started' => 'Sent for approval', 'step_passed' => 'Step approved', 'resubmitted' => 'Sent back into approval',
+                  'returned' => 'Returned for corrections', 'rejected' => 'Rejected', 'approved' => 'Fully approved', 'withdrawn' => 'Withdrawn from approval'];
+        self::audit($conn, $id, $actor, 'approval', null, ($words[$event] ?? $event) . ($a['chain_name'] && $event === 'started' ? ' (' . $a['chain_name'] . ')' : ''));
+    }
+
+    /**
+     * A PO's approval for its page, with what this reader may do: send, decide, resubmit,
+     * withdraw, override. Null-safe before Database Verification.
+     */
+    public static function approval(PDO $conn, ActorContext $ctx, int $id): array
+    {
+        self::need($conn);
+        self::mustSee($conn, $ctx, $id);
+        if (!approvalsReady($conn) || !self::stage2Ready($conn)) return ['ready' => false];
+        $view = approvalView($conn, 'purchase_order', $id);
+        $a = approvalLatest($conn, 'purchase_order', $id);
+        $register = analystHasCapability($conn, $ctx->actorId, Cap::PURCHASE_ORDERS_REGISTER);
+        $admin = function_exists('sessionIsAdmin') && sessionIsAdmin() && $ctx->source === 'ui';
+        $open = approvalIsOpen($a);
+        return [
+            'ready'        => true,
+            'approval'     => $view,
+            'chains'       => array_map(function ($c) { return ['id' => $c['id'], 'name' => $c['name']]; }, approvalChains($conn, 'purchase_order', true)),
+            'can_send'     => $register && !$open,
+            'can_decide'   => $a && approvalMayDecide($conn, $a, $ctx->actorId),
+            'can_resubmit' => $register && $a && $a['status'] === 'returned',
+            'can_withdraw' => $register && $open,
+            'can_override' => $admin && $a && $a['status'] === 'pending',
+        ];
+    }
+
+    public static function sendForApproval(PDO $conn, ActorContext $ctx, int $id, ?int $chainId = null): array
+    {
+        self::mustRegister($conn, $ctx, $id);
+        try {
+            return approvalStart($conn, 'purchase_order', $id, $ctx->actorId, $chainId ?: null);
+        } catch (InvalidArgumentException | RuntimeException $e) {
+            throw new ServiceError('validation', 'approval', $e->getMessage());
+        }
+    }
+
+    public static function decideApproval(PDO $conn, ActorContext $ctx, int $id, string $decision, string $typedName, string $comment, string $ip): array
+    {
+        self::need($conn);
+        self::mustSee($conn, $ctx, $id);
+        $a = approvalLatest($conn, 'purchase_order', $id);
+        if (!$a) throw new ServiceError('validation', 'approval', 'It is not in approval.');
+        try {
+            return approvalDecide($conn, (int)$a['id'], ['analyst_id' => $ctx->actorId], $decision, $typedName, $comment, $ip);
+        } catch (InvalidArgumentException $e) {
+            throw new ServiceError('validation', 'approval', $e->getMessage());
+        }
+    }
+
+    public static function resubmitApproval(PDO $conn, ActorContext $ctx, int $id, string $note = ''): array
+    {
+        self::mustRegister($conn, $ctx, $id);
+        $a = approvalLatest($conn, 'purchase_order', $id);
+        if (!$a) throw new ServiceError('validation', 'approval', 'It is not in approval.');
+        try {
+            return approvalResubmit($conn, (int)$a['id'], $ctx->actorId, self::settings($conn)['approval_restart'], $note);
+        } catch (InvalidArgumentException $e) {
+            throw new ServiceError('validation', 'approval', $e->getMessage());
+        }
+    }
+
+    public static function withdrawApproval(PDO $conn, ActorContext $ctx, int $id, string $reason): array
+    {
+        self::mustRegister($conn, $ctx, $id);
+        $a = approvalLatest($conn, 'purchase_order', $id);
+        if (!$a) throw new ServiceError('validation', 'approval', 'It is not in approval.');
+        try {
+            return approvalWithdraw($conn, (int)$a['id'], $ctx->actorId, $reason);
+        } catch (InvalidArgumentException $e) {
+            throw new ServiceError('validation', 'approval', $e->getMessage());
+        }
+    }
+
+    /** An administrator decides a stuck or urgent step without the votes (screen only). */
+    public static function overrideApproval(PDO $conn, ActorContext $ctx, int $id, string $decision, string $typedName, string $reason, string $ip): array
+    {
+        self::need($conn);
+        self::mustSee($conn, $ctx, $id);
+        if (!(function_exists('sessionIsAdmin') && sessionIsAdmin() && $ctx->source === 'ui')) throw new ServiceError('forbidden', 'forbidden', 'Only an administrator can override an approval.');
+        $a = approvalLatest($conn, 'purchase_order', $id);
+        if (!$a) throw new ServiceError('validation', 'approval', 'It is not in approval.');
+        try {
+            return approvalOverride($conn, (int)$a['id'], $ctx->actorId, $decision, $typedName, $reason, $ip);
+        } catch (InvalidArgumentException $e) {
+            throw new ServiceError('validation', 'approval', $e->getMessage());
+        }
+    }
+
+    private static function mustRegister(PDO $conn, ActorContext $ctx, int $id): void
+    {
+        self::need($conn);
+        self::mustSee($conn, $ctx, $id);
+        if (!analystHasCapability($conn, $ctx->actorId, Cap::PURCHASE_ORDERS_REGISTER)) {
+            throw new ServiceError('forbidden', 'forbidden', 'You need "Register and edit purchase orders" for that.');
         }
     }
 
@@ -776,13 +1097,13 @@ final class PurchaseOrdersService
         if ($type === 'contract' || $type === 'supplier') {
             // TRAP: the column is chosen from these two literals only - never from $type itself.
             $col = $type === 'contract' ? 'po.contract_id' : 'po.supplier_id';
-            $st = $conn->prepare(self::baseSelect() . " WHERE $col = ?" . $scope . " ORDER BY po.po_date DESC, po.id DESC");
+            $st = $conn->prepare(self::baseSelect($conn) . " WHERE $col = ?" . $scope . " ORDER BY po.po_date DESC, po.id DESC");
             $st->execute(array_merge([$entityId], $args));
             $days = self::settings($conn)['overdue_days'];
             return array_map(function ($r) use ($days) { return self::shape($r, $days); }, $st->fetchAll(PDO::FETCH_ASSOC));
         }
         if (!isset(self::LINK_TYPES[$type])) return [];
-        $st = $conn->prepare(self::baseSelect() . " JOIN purchase_order_links pl ON pl.purchase_order_id = po.id
+        $st = $conn->prepare(self::baseSelect($conn) . " JOIN purchase_order_links pl ON pl.purchase_order_id = po.id
                                WHERE pl.entity_type = ? AND pl.entity_id = ?" . $scope . " ORDER BY po.created_datetime DESC");
         $st->execute(array_merge([$type, $entityId], $args));
         $days = self::settings($conn)['overdue_days'];

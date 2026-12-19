@@ -14,6 +14,8 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3591 | Purchase orders | Feature | Approvals for purchase orders, built on a new generic approval record (approval_chains, approvals, approval_signoffs, approval_events, keyed by what is approved): chains picked by "Use this chain when", named person / team vote / manager of the new Requested by person / cost centre owner steps with fallbacks, Only when with a currency, sign-offs with typed name and IP, Returned for corrections and resubmit, Withdraw, administrator override, the PO status following the approval, and the decided fields locked while it waits. |
+| 3592 | Purchase orders | Feature | A category on every PO (Hardware, Software, Services, Other to start) and an optional Requested by person. |
 | 3590 | Forms | Improvement | The approval rules (Only when, named person or team, who may vote, Stuck, cost-centre owner and deputy) now live in one shared file, includes/approval_rules.php, so purchase order approvals follow exactly the same rules as catalogue requests; catalogue behaviour is unchanged. |
 | 3589 | Assets | Fix | The Purchase orders tab on an asset had no side padding, so its list sat against the panel edge; it now lines up with the asset name and the Documents tab. |
 | 3588 | Access | Fix | Access -> Settings in "One page" mode showed Reviews twice: the page wrapper was itself a settings tab; it is now a plain container. Also tests/module-access-coverage.php no longer flags the Access services endpoint, whose writes are gated by the Access module's own permissions, not Forms'. |

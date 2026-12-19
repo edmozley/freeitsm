@@ -996,6 +996,16 @@ try {
         }
     }
 
+    // PO categories (7.0.0 stage 2): a short starter list, renamed or added to in
+    // Purchase orders -> Settings. Into an empty table only, like the statuses.
+    if ($tableExists('purchase_order_categories')) {
+        if ((int) $conn->query("SELECT COUNT(*) FROM purchase_order_categories")->fetchColumn() === 0) {
+            $conn->exec("INSERT INTO purchase_order_categories (name, display_order) VALUES
+                ('Hardware', 10), ('Software', 20), ('Services', 30), ('Other', 40)");
+            $results[] = ['table' => 'purchase_order_categories', 'status' => 'seeded', 'details' => ['Inserted 4 default purchase order categories']];
+        }
+    }
+
     // Seed default domain statuses (#154) into an empty table only, the same rule
     // as ticket types below. "Letting lapse" and "Cancelled" carry
     // alerts_enabled = 0: choosing them is how an operator stops the reminders.
@@ -3459,6 +3469,9 @@ try {
         ['purchase_order_lines',         'fk_po_lines_po',            "ALTER TABLE purchase_order_lines ADD CONSTRAINT fk_po_lines_po FOREIGN KEY (purchase_order_id) REFERENCES purchase_orders (id) ON DELETE CASCADE"],
         ['purchase_order_audit',         'fk_po_audit_po',            "ALTER TABLE purchase_order_audit ADD CONSTRAINT fk_po_audit_po FOREIGN KEY (purchase_order_id) REFERENCES purchase_orders (id) ON DELETE CASCADE"],
         ['purchase_order_links',         'fk_po_links_po',            "ALTER TABLE purchase_order_links ADD CONSTRAINT fk_po_links_po FOREIGN KEY (purchase_order_id) REFERENCES purchase_orders (id) ON DELETE CASCADE"],
+        // Approvals (7.0.0, PO stage 2): sign-offs and history go with their approval.
+        ['approval_signoffs',            'fk_approval_signoffs_approval', "ALTER TABLE approval_signoffs ADD CONSTRAINT fk_approval_signoffs_approval FOREIGN KEY (approval_id) REFERENCES approvals (id) ON DELETE CASCADE"],
+        ['approval_events',              'fk_approval_events_approval',   "ALTER TABLE approval_events ADD CONSTRAINT fk_approval_events_approval FOREIGN KEY (approval_id) REFERENCES approvals (id) ON DELETE CASCADE"],
         ['purchase_order_number_list_values', 'fk_ponlv_list',        "ALTER TABLE purchase_order_number_list_values ADD CONSTRAINT fk_ponlv_list FOREIGN KEY (list_id) REFERENCES purchase_order_number_lists (id) ON DELETE CASCADE"],
         ['purchase_order_number_values', 'fk_ponv_po',                "ALTER TABLE purchase_order_number_values ADD CONSTRAINT fk_ponv_po FOREIGN KEY (purchase_order_id) REFERENCES purchase_orders (id) ON DELETE CASCADE"],
         ['purchase_order_number_values', 'fk_ponv_list',              "ALTER TABLE purchase_order_number_values ADD CONSTRAINT fk_ponv_list FOREIGN KEY (list_id) REFERENCES purchase_order_number_lists (id) ON DELETE CASCADE"],

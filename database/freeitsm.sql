@@ -11665,6 +11665,8 @@ CREATE TABLE IF NOT EXISTS `purchase_orders` (
     `files_folder_id`          INT NULL,
     `original_item_id`         INT NULL,                                   -- the original PO document (files_items), locked: never replaced
     `registered_by_analyst_id` INT NULL,
+    `requested_by_user_id`     INT NULL,   -- 7.0.0 stage 2: the person who asked for it; a manager step uses their manager
+    `category_id`              INT NULL,   -- 7.0.0 stage 2: purchase_order_categories
     `created_datetime`         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_datetime`         DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     `is_demo`                  TINYINT(1) NOT NULL DEFAULT 0,
@@ -11677,6 +11679,8 @@ CREATE TABLE IF NOT EXISTS `purchase_orders` (
     KEY `idx_purchase_orders_cost_centre` (`cost_centre_id`),
     KEY `idx_purchase_orders_contract` (`contract_id`),
     KEY `idx_purchase_orders_date` (`po_date`),
+    KEY `idx_purchase_orders_category` (`category_id`),
+    KEY `idx_purchase_orders_requested_by` (`requested_by_user_id`),
     CONSTRAINT `fk_purchase_orders_status` FOREIGN KEY (`status_id`) REFERENCES `purchase_order_statuses` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -11765,6 +11769,116 @@ CREATE TABLE IF NOT EXISTS `purchase_order_number_counters` (
     `next_value`        BIGINT NOT NULL DEFAULT 1,
     `updated_datetime`  DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     PRIMARY KEY (`counter_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---- Approvals (7.0.0, PO stage 2): a record of their own, for any module ----
+-- Decided 19 Dec 2026 (wiki Purchase-Orders-Design, "Stage 2 - how approvals are built"):
+-- the RULES are shared with catalogue requests (includes/approval_rules.php); WHERE an
+-- approval stands lives here, keyed by what is approved (subject_type + subject_id), so
+-- the next module plugs in instead of copying. Only purchase orders use it in 7.0.0.
+-- Engine: includes/approvals.php.
+
+-- Named chains of steps a module's records can follow, chosen in order by applies_when.
+CREATE TABLE IF NOT EXISTS `approval_chains` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `subject_type`      VARCHAR(40) NOT NULL,          -- purchase_order
+    `name`              VARCHAR(100) NOT NULL,
+    `steps`             MEDIUMTEXT NOT NULL,           -- JSON list, the catalogue's step shape plus status_id
+    `applies_when`      TEXT NULL,                     -- JSON "Use this chain when"; NULL = any record
+    `display_order`     INT NOT NULL DEFAULT 0,
+    `is_active`         TINYINT(1) NOT NULL DEFAULT 1,
+    `created_datetime`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_datetime`  DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    KEY `idx_approval_chains_subject` (`subject_type`, `is_active`, `display_order`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- One run of approval for one record. The current step's policy is copied into the row
+-- (as form_submissions does), the whole chain snapshotted into steps - editing a chain
+-- changes new approvals only. Votes are counted per round; passing a step or returning
+-- the record starts a new round.
+CREATE TABLE IF NOT EXISTS `approvals` (
+    `id`                    INT NOT NULL AUTO_INCREMENT,
+    `subject_type`          VARCHAR(40) NOT NULL,
+    `subject_id`            INT NOT NULL,
+    `chain_id`              INT NULL,
+    `chain_name`            VARCHAR(100) NULL,
+    `steps`                 MEDIUMTEXT NOT NULL,       -- the snapshot, with skipped / skip_detail per step
+    `status`                VARCHAR(12) NOT NULL DEFAULT 'pending',   -- pending | returned | approved | rejected | withdrawn
+    `step_no`               INT NULL,
+    `round`                 INT NOT NULL DEFAULT 1,
+    `approver_id`           INT NULL,                  -- the current step: a named analyst...
+    `team_id`               INT NULL,                  -- ...or a team...
+    `approvals_required`    INT NULL,
+    `rejections_required`   INT NULL,
+    `exclude_requester`     TINYINT(1) NOT NULL DEFAULT 1,
+    `approver_kind`         VARCHAR(20) NULL,          -- ...or people: manager | cc_owner (decided in the portal)
+    `cost_centre_id`        INT NULL,                  -- the cost centre an owner step goes to
+    `requester_user_id`     INT NULL,                  -- the record's Requested by (users) - never decides
+    `sent_by_analyst_id`    INT NULL,                  -- who sent it for approval - never decides (unless a step allows)
+    `before_state`          VARCHAR(40) NULL,          -- the record's status before, for Withdraw
+    `step_datetime`         DATETIME NULL,             -- when the current step was reached (UTC)
+    `reminded_datetime`     DATETIME NULL,
+    `started_datetime`      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `finished_datetime`     DATETIME NULL,
+    `is_demo`               TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    KEY `idx_approvals_subject` (`subject_type`, `subject_id`),
+    KEY `idx_approvals_person` (`status`, `approver_id`),
+    KEY `idx_approvals_team` (`status`, `team_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Every decision, with everything recorded at the time (decision 5): who, when (UTC),
+-- the IP address, the name they typed, the note, the round and the step. A team member's
+-- vote is a sign-off too; one per person per round.
+CREATE TABLE IF NOT EXISTS `approval_signoffs` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `approval_id`       INT NOT NULL,
+    `round`             INT NOT NULL,
+    `step_no`           INT NULL,
+    `step_name`         VARCHAR(100) NULL,
+    `analyst_id`        INT NULL,                      -- staff...
+    `user_id`           INT NULL,                      -- ...or a person in the portal
+    `decision`          VARCHAR(12) NOT NULL,          -- approved | rejected | returned
+    `typed_name`        VARCHAR(150) NOT NULL,
+    `comment`           TEXT NULL,
+    `ip_address`        VARCHAR(45) NULL,
+    `is_override`       TINYINT(1) NOT NULL DEFAULT 0, -- an administrator decided without the votes
+    `decided_datetime`  DATETIME NOT NULL,
+    `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_approval_signoffs_analyst` (`approval_id`, `round`, `analyst_id`),
+    UNIQUE KEY `uq_approval_signoffs_user` (`approval_id`, `round`, `user_id`),
+    CONSTRAINT `fk_approval_signoffs_approval` FOREIGN KEY (`approval_id`) REFERENCES `approvals` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- What happened to an approval: started, step_skipped, step_fallback, step_passed,
+-- returned, resubmitted, withdrawn, override, approved, rejected, stuck.
+CREATE TABLE IF NOT EXISTS `approval_events` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `approval_id`       INT NOT NULL,
+    `analyst_id`        INT NULL,
+    `user_id`           INT NULL,
+    `action`            VARCHAR(30) NOT NULL,
+    `detail`            VARCHAR(1000) NULL,
+    `reason`            TEXT NULL,
+    `created_datetime`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    KEY `idx_approval_events_approval` (`approval_id`, `created_datetime`),
+    CONSTRAINT `fk_approval_events_approval` FOREIGN KEY (`approval_id`) REFERENCES `approvals` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- A category on every PO (7.0.0 stage 2): your own list, like ticket categories; a chain
+-- can be chosen by it.
+CREATE TABLE IF NOT EXISTS `purchase_order_categories` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `name`              VARCHAR(80) NOT NULL,
+    `display_order`     INT NOT NULL DEFAULT 0,
+    `is_active`         TINYINT(1) NOT NULL DEFAULT 1,
+    `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ---- Projects phase 2 (3.2.0): roles, members, scope, RACI, RAID, tolerances ----
