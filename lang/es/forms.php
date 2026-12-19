@@ -99,6 +99,7 @@ return [
         'price_pill_title' => 'Su precio en el catálogo del portal',
     ],
     'approval' => [
+        'po_waiting' => 'Órdenes de compra pendientes de usted ({n})',
         'modal_title' => 'Configuración de aprobación',
         'modal_intro' => 'Exige la aprobación de una solicitud del catálogo antes de crear un ticket: por parte del personal, del superior directo del solicitante o del responsable de un centro de coste. Al aprobarse el último paso, el ticket se crea automáticamente; un rechazo deniega la solicitud.',
         'requires_label' => 'Exigir aprobación antes de crear un ticket',
