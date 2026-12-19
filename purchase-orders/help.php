@@ -22,6 +22,7 @@ $path_prefix = '../';
 $translationNamespaces = ['common', 'purchase-orders'];
 $sections = ['intro', 'dash', 'register', 'docs', 'links', 'approvals', 'approving', 'record',
              'tax', 'budgets', 'ordering', 'sending', 'lines', 'companies',   // 7.0.0 stage 3
+             'fill', 'askai',                                                  // 7.0.0 stage 4: the PO assistant
              'everywhere', 'connected', 'settings', 'perms', 'next'];   // 7.0.0 stage 2: approvals, approving, record, connected
 $h = function (string $k) { return htmlspecialchars(t('purchase-orders.help.' . $k)); };
 ?>
