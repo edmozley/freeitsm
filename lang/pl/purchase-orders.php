@@ -249,6 +249,8 @@ return [
         'person' => 'Osoba (opcjonalnie)',
         'person_search' => 'Wpisz, aby kogoś znaleźć...',
         'party_name' => 'Nazwa organizacji',
+        'party_match' => '"{name}" jest już jednym z twoich dostawców - użyć zamiast tego dostawcy?',
+        'party_match_use' => 'Użyj',
         'their_reference' => 'Ich numer PO',
         'po_date' => 'Data PO',
         'title' => 'Tytuł',
@@ -860,7 +862,7 @@ return [
             'd2t' => 'Klient',
             'd2d' => 'Jedna z firm Twoich klientów i opcjonalnie osoba w niej - zwykle dla <em>otrzymanego</em> PO, które przysłał Ci klient.',
             'd3t' => 'Jednorazowa organizacja',
-            'd3d' => 'Tylko nazwa wpisana w PO, dla organizacji, z którą nie będziesz już współpracować i której nie chcesz mieć na liście dostawców.',
+            'd3d' => 'Tylko nazwa wpisana w PO, dla organizacji, z którą nie będziesz już współpracować i której nie chcesz mieć na liście dostawców. Jeśli wpisana nazwa jest już jednym z twoich dostawców, formularz o tym informuje, a <strong>Użyj</strong> przełącza PO na tego dostawcę - dzięki temu działają jego wydatki, warunki zatwierdzania i kontakty.',
         ],
         'lines' => [
             'title' => 'Pozycje albo kwota łączna',
