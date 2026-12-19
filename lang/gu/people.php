@@ -413,6 +413,11 @@ return [
         'col_domain' => 'ડોમેન',
         'col_expires' => 'સમાપ્ત થાય છે',
         'col_grade' => 'ગ્રેડ',
+        'purchase_orders' => 'પરચેઝ ઓર્ડર',
+        'col_po' => 'પરચેઝ ઓર્ડર',
+        'col_po_date' => 'તારીખ',
+        'col_po_total' => 'કુલ',
+        'po_spend_year' => '{year} નો ખર્ચ: {amount}',
         'col_as' => 'તરીકે',
         'domain_role' => [
             'registrar' => 'રજિસ્ટ્રાર',
