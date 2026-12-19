@@ -155,7 +155,7 @@ function mcpTools(): array
                            . 'Use it for "have we got any open purchase orders", "which POs are waiting for approval", "what is overdue", "POs with Dell this year", "the PO for the new starter\'s laptop".',
             'schema' => ['type' => 'object', 'properties' => [
                 'q'         => ['type' => 'string', 'description' => 'Words in the number, their number, title, notes, the other party or the lines.'],
-                'status'    => ['type' => 'string', 'enum' => ['open', 'waiting', 'overdue', 'new', 'documents', 'approval', 'returned', 'rejected', 'approved', 'archived', 'all'],
+                'status'    => ['type' => 'string', 'enum' => ['open', 'waiting', 'overdue', 'new', 'documents', 'approval', 'returned', 'rejected', 'approved', 'ordered', 'delivered', 'archived', 'all'],
                                 'description' => 'open (not archived or rejected - the default), waiting (in a waiting stage), overdue, a stage, or all.'],
                 'direction' => ['type' => 'string', 'enum' => ['received', 'issued'], 'description' => 'received (sent to us) or issued (we sent it).'],
                 'from'      => ['type' => 'string', 'description' => 'PO date on or after, YYYY-MM-DD.'],
@@ -165,7 +165,8 @@ function mcpTools(): array
             'module' => 'purchase-orders', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolSearchPurchaseOrders',
         ],
         'get_purchase_order' => [
-            'description' => 'One purchase order in full: who it is from or to, status and how long it has waited, total, cost centre and contract, its lines, '
+            'description' => 'One purchase order in full: who it is from or to, status and how long it has waited, total (net, tax and gross when taxed), its budget and what is left of it, '
+                           . 'what it finally cost and when it arrived, cost centre and contract, its lines (with what arrived and the assets or stock made from them), '
                            . 'the tickets, changes, projects and assets it is linked to, its documents (names only; which one is the original), and its approval - '
                            . 'the chain, each step, who it is waiting on and every sign-off. Use after search_purchase_orders, or when someone names a PO number.',
             'schema' => ['type' => 'object', 'properties' => [
@@ -179,6 +180,17 @@ function mcpTools(): array
                            . 'Use it for "what do I need to approve", "anything waiting for my sign-off", "my PO approvals". It does not approve anything.',
             'schema' => ['type' => 'object', 'properties' => [], 'required' => []],
             'module' => 'purchase-orders', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolPurchaseOrdersWaitingForMe',
+        ],
+        // 7.0.0 stage 3 (#533): read only - budgets are set on the screens.
+        'purchase_order_budgets' => [
+            'description' => 'Budgets for issued purchase orders: each named pool of money for a budget year (Software licences, Hardware refresh), its approved amount, '
+                           . 'what is committed (approved or ordered, not yet delivered), spent (delivered, at the actual cost) and left - which can be below zero. '
+                           . 'Use it for "how much is left in the software budget", "which budgets are overspent", "budget position this year".',
+            'schema' => ['type' => 'object', 'properties' => [
+                'year' => ['type' => 'integer', 'description' => 'A budget year, named by the year it starts in (default: every year).'],
+                'q'    => ['type' => 'string', 'description' => 'Words in the budget id or name.'],
+            ], 'required' => []],
+            'module' => 'purchase-orders', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolPurchaseOrderBudgets',
         ],
         'purchase_order_spend' => [
             'description' => 'What purchase orders add up to, grouped by supplier, cost centre, contract, month or status - one figure per currency, rejected POs left out. '
@@ -1507,10 +1519,23 @@ function mcpToolGetPurchaseOrder(PDO $conn, array $args, int $analystId, array $
     $out = [mcpPurchaseOrderLine($p)];
     $out[] = ($p['their_reference'] ? 'Their number: ' . $p['their_reference'] . '. ' : '') . 'Registered by ' . ($p['registered_by'] ?: 'unknown') . '.';
     if ($p['cost_centre'] || $p['contract']) $out[] = trim(($p['cost_centre'] ? 'Cost centre: ' . $p['cost_centre'] . '. ' : '') . ($p['contract'] ? 'Under the contract "' . $p['contract'] . '".' : ''));
+    // 7.0.0 stage 3: tax, budget, what it finally cost, when it arrived.
+    if (($p['total_tax'] ?? null) !== null) $out[] = 'Net ' . Money::format($p['total_net'], $p['currency']) . ' + tax ' . Money::format($p['total_tax'], $p['currency'])
+        . ($p['tax_percent'] !== null ? ' (' . ($p['tax_rate'] ? $p['tax_rate'] . ', ' : '') . rtrim(rtrim(number_format($p['tax_percent'], 3, '.', ''), '0'), '.') . '%)' : '')
+        . ' = ' . Money::format($p['total'], $p['currency']) . '.';
+    if (!empty($p['budget_id'])) {
+        $bc = $p['budget_check'] ?? null;
+        $out[] = 'Budget: ' . $p['budget'] . ($bc ? ' - ' . Money::format($bc['remaining_after'], $p['currency']) . ' left after this PO' . ($bc['over'] ? ' (over budget)' : '') : '') . '.';
+    }
+    if (($p['actual_cost'] ?? null) !== null) $out[] = 'Actual cost: ' . Money::format($p['actual_cost'], $p['currency']) . ($p['total'] !== null ? ' (' . ($p['actual_cost'] <= $p['total'] ? 'saved ' : 'over by ') . Money::format(abs($p['total'] - $p['actual_cost']), $p['currency']) . ' against the PO)' : '') . '.';
+    if (!empty($p['delivered_date'])) $out[] = 'Delivered on ' . date('j M Y', strtotime($p['delivered_date'])) . '.';
     if ($p['lines']) {
         $out[] = 'Lines:';
         foreach ($p['lines'] as $l) $out[] = sprintf('- %s x %s at %s = %s', rtrim(rtrim(number_format($l['quantity'], 2, '.', ''), '0'), '.'), $l['description'],
-            Money::format($l['unit_price'], $p['currency']), Money::format($l['line_total'], $p['currency']));
+            Money::format($l['unit_price'], $p['currency']), Money::format($l['line_total'], $p['currency']))
+            . (($l['received_qty'] ?? null) !== null ? sprintf(' (%s arrived)', rtrim(rtrim(number_format($l['received_qty'], 2, '.', ''), '0'), '.')) : '')
+            . (!empty($l['assets_made']) ? sprintf(' (%d assets made)', $l['assets_made']) : '')
+            . (!empty($l['stock_booked']) ? sprintf(' (%s into stock)', rtrim(rtrim(number_format($l['stock_booked'], 2, '.', ''), '0'), '.')) : '');
     }
     if ($p['links']) {
         $out[] = 'Linked to: ' . implode('; ', array_map(fn($l) => str_replace('_', ' ', $l['type']) . ' ' . ($l['label'] ?: '#' . $l['entity_id']), $p['links'])) . '.';
@@ -1564,6 +1589,32 @@ function mcpToolPurchaseOrdersWaitingForMe(PDO $conn, array $args, int $analystI
     foreach ($rows as $p) $out[] = mcpPurchaseOrderLine($p);
     $out[] = 'Approve, return or reject them on each PO in FreeITSM.';
     return implode("\n", $out);
+}
+
+/**
+ * MCP tool: purchase order budgets (7.0.0 stage 3, #533) - read only, through
+ * PurchaseOrderBudgets with the key's own company list.
+ *
+ * @param array $args  year, q - untrusted, each checked here
+ */
+function mcpToolPurchaseOrderBudgets(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    $ctx = mcpPurchaseOrderReader($analystId, $apiKey);
+    if (!PurchaseOrderBudgets::ready($conn)) return 'Budgets are not set up on this install yet.';
+    require_once __DIR__ . '/../money.php';
+    $f = [];
+    if (isset($args['year']) && (int)$args['year'] >= 2000 && (int)$args['year'] <= 2200) $f['year'] = (int)$args['year'];
+    if (isset($args['q']) && is_string($args['q'])) $f['q'] = mb_substr($args['q'], 0, 100);
+    $rows = PurchaseOrderBudgets::list($conn, $ctx, $f);
+    if (!$rows) return 'No budgets' . (isset($f['year']) ? ' for budget year ' . $f['year'] : '') . ' that you can see.';
+    $out = [count($rows) . ' budget(s):'];
+    foreach (array_slice($rows, 0, 50) as $b) {
+        $out[] = sprintf('- %s "%s" (budget year %d%s): %s approved, %s committed, %s spent, %s left%s', $b['code'] ?: '(no id)', $b['name'], $b['budget_year'],
+            $b['cost_centre'] ? ', cost centre ' . $b['cost_centre'] : '', Money::format($b['amount'], $b['currency']), Money::format($b['committed'], $b['currency']),
+            Money::format($b['spent'], $b['currency']), Money::format($b['remaining'], $b['currency']), $b['over'] ? ' - OVER BUDGET' : '') . ($b['is_active'] ? '' : ' (closed)');
+    }
+    return implode("
+", $out);
 }
 
 /**

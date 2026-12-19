@@ -76,6 +76,16 @@ function apiSerializePurchaseOrder(array $p, bool $full = false): array {
         'requested_by'    => $rel($p['requested_by_user_id'] ?? null, $p['requested_by'] ?? null),
         'category'        => $rel($p['category_id'] ?? null, $p['category'] ?? null),
         'expected_delivery_date' => $p['expected_delivery_date'] ?? null,
+        // 7.0.0 stage 3: tax (total stays the gross), the budget, what it finally cost, when it arrived
+        'tax_rate'        => $rel($p['tax_rate_id'] ?? null, $p['tax_rate'] ?? null),
+        'tax_percent'     => $p['tax_percent'] ?? null,
+        'total_net'       => $p['total_net'] ?? null,
+        'total_tax'       => $p['total_tax'] ?? null,
+        'prices_include_tax' => $p['prices_include_tax'] ?? null,
+        'budget'          => $rel($p['budget_id'] ?? null, $p['budget'] ?? null),
+        'actual_cost'     => $p['actual_cost'] ?? null,
+        'actual_net'      => $p['actual_net'] ?? null,
+        'delivered_date'  => $p['delivered_date'] ?? null,
         'created_at'      => apiIsoDate($p['created']),
         'updated_at'      => apiIsoDate($p['updated']),
     ];
@@ -95,7 +105,8 @@ function apiSerializePurchaseOrder(array $p, bool $full = false): array {
 function apiPurchaseOrderInput(array $body): array {
     return array_intersect_key($body, array_flip(['title', 'direction', 'party_type', 'supplier_id', 'customer_tenant_id', 'customer_user_id',
         'party_name', 'their_reference', 'po_date', 'notes', 'currency', 'total', 'status_id', 'cost_centre_id', 'contract_id', 'lines', 'company_id',
-        'requested_by_user_id', 'category_id', 'expected_delivery_date']));   // 7.0.0 stage 2
+        'requested_by_user_id', 'category_id', 'expected_delivery_date',   // 7.0.0 stage 2
+        'tax_rate_id', 'budget_id', 'actual_cost']));                       // 7.0.0 stage 3
 }
 
 // ---------------------------------------------------------------------------
@@ -221,6 +232,62 @@ function apiPurchaseOrderStatusesList(PDO $conn, array $apiKey, array $params, a
         return ['id' => (int)$s['id'], 'name' => $s['name'], 'stage' => $s['stage'], 'colour' => $s['colour'],
                 'is_default' => (bool)$s['is_default'], 'is_active' => (bool)$s['is_active']];
     }, PurchaseOrdersService::statuses($conn)));
+}
+
+// ===========================================================================
+// 7.0.0 stage 3 (#533): budgets (read-only here - they are set on screen) and what arrived.
+// ===========================================================================
+
+/** A budget as the API returns it - a public contract. */
+function apiSerializePoBudget(array $b, bool $full = false): array {
+    $out = ['id' => $b['id'], 'code' => $b['code'], 'name' => $b['name'], 'budget_year' => $b['budget_year'],
+            'starts_on' => $b['starts_on'], 'ends_on' => $b['ends_on'], 'currency' => $b['currency'], 'amount' => $b['amount'],
+            'committed' => $b['committed'], 'spent' => $b['spent'], 'remaining' => $b['remaining'], 'over' => $b['over'],
+            'cost_centre' => $b['cost_centre_id'] === null ? null : ['id' => $b['cost_centre_id'], 'name' => $b['cost_centre']],
+            'owner' => $b['owner'], 'is_open' => $b['is_active'], 'company_id' => $b['tenant_id'], 'po_count' => $b['po_count']];
+    if ($full) $out['purchase_orders'] = array_map(function ($p) {
+        return ['id' => $p['id'], 'number' => $p['number'], 'title' => $p['title'], 'status' => $p['status'], 'amount' => $p['amount'],
+                'actual_cost' => $p['actual_cost'], 'counts_as' => $p['counts_as']];
+    }, $b['purchase_orders'] ?? []);
+    return $out;
+}
+
+// GET /purchase-orders/budgets?year=&q=
+function apiPurchaseOrderBudgetsList(PDO $conn, array $apiKey, array $params, array $body): void {
+    apiPurchaseOrdersReady($conn);
+    try {
+        $f = [];
+        if (isset($_GET['year']) && $_GET['year'] !== '') { if (!ctype_digit((string)$_GET['year'])) apiError(400, 'invalid_parameter', "'year' is a budget year, e.g. 2026."); $f['year'] = (int)$_GET['year']; }
+        if (isset($_GET['q'])) $f['q'] = (string)$_GET['q'];
+        apiRespond(array_map('apiSerializePoBudget', PurchaseOrderBudgets::list($conn, ActorContext::fromApiKey($apiKey), $f)));
+    } catch (ServiceError $e) {
+        apiFailFromService($e);
+    }
+}
+
+// GET /purchase-orders/budgets/{id}
+function apiPurchaseOrderBudgetsGet(PDO $conn, array $apiKey, array $params, array $body): void {
+    apiPurchaseOrdersReady($conn);
+    try {
+        apiRespond(apiSerializePoBudget(PurchaseOrderBudgets::get($conn, ActorContext::fromApiKey($apiKey), (int)$params[0]), true));
+    } catch (ServiceError $e) {
+        apiFailFromService($e);
+    }
+}
+
+// POST /purchase-orders/{id}/received   { received: {line_id: quantity}, mark_delivered? }
+function apiPurchaseOrdersReceived(PDO $conn, array $apiKey, array $params, array $body): void {
+    apiPurchaseOrdersReady($conn);
+    $ctx = ActorContext::fromApiKey($apiKey);
+    $id = (int)$params[0];
+    try {
+        PurchaseOrdersService::get($conn, $ctx, $id);   // 404 first
+        if (!isset($body['received']) || !is_array($body['received'])) apiError(400, 'invalid_body', "'received' is an object of line id => quantity arrived.");
+        PurchaseOrdersService::receiveLines($conn, $ctx, $id, $body['received'], !empty($body['mark_delivered']));
+        apiRespond(apiSerializePurchaseOrder(PurchaseOrdersService::get($conn, $ctx, $id), true));
+    } catch (ServiceError $e) {
+        apiFailFromService($e);
+    }
 }
 
 // ===========================================================================

@@ -32,6 +32,16 @@ return array (
         'requested_by' => ['type' => 'object', 'nullable' => true, 'description' => 'The person who asked for it (7.0.0); a manager approval step goes to their manager.', 'properties' => ['id' => ['type' => 'integer'], 'name' => ['type' => 'string', 'nullable' => true]]],
         'category' => ['type' => 'object', 'nullable' => true, 'properties' => ['id' => ['type' => 'integer'], 'name' => ['type' => 'string', 'nullable' => true]]],
         'expected_delivery_date' => ['type' => 'string', 'format' => 'date', 'nullable' => true],
+        // 7.0.0 stage 3
+        'tax_rate' => ['type' => 'object', 'nullable' => true, 'description' => 'The tax rate on the total (null with line items - each line has its own - or with no tax).', 'properties' => ['id' => ['type' => 'integer'], 'name' => ['type' => 'string', 'nullable' => true]]],
+        'tax_percent' => ['type' => 'number', 'nullable' => true, 'description' => 'The percent the PO was saved with - copied, so a rate changed later never changes it.'],
+        'total_net' => ['type' => 'number', 'nullable' => true, 'description' => 'Before tax; null when no tax applies (total is then what was typed).'],
+        'total_tax' => ['type' => 'number', 'nullable' => true],
+        'prices_include_tax' => ['type' => 'boolean', 'nullable' => true, 'description' => 'Whether its amounts were typed including tax; total and unit prices sent in PATCH are read the same way.'],
+        'budget' => ['type' => 'object', 'nullable' => true, 'description' => 'The budget an issued PO counts against.', 'properties' => ['id' => ['type' => 'integer'], 'name' => ['type' => 'string', 'nullable' => true]]],
+        'actual_cost' => ['type' => 'number', 'nullable' => true, 'description' => 'What it finally cost, including tax.'],
+        'actual_net' => ['type' => 'number', 'nullable' => true],
+        'delivered_date' => ['type' => 'string', 'format' => 'date', 'nullable' => true, 'description' => 'Stamped when it reached a Delivered status.'],
         'overdue' => ['type' => 'boolean'],
         'cost_centre' => ['type' => 'object', 'nullable' => true, 'properties' => ['id' => ['type' => 'integer'], 'name' => ['type' => 'string', 'nullable' => true]]],
         'contract' => ['type' => 'object', 'nullable' => true, 'properties' => ['id' => ['type' => 'integer'], 'name' => ['type' => 'string', 'nullable' => true]]],
@@ -40,8 +50,12 @@ return array (
         'created_at' => ['type' => 'string', 'format' => 'date-time', 'nullable' => true],
         'updated_at' => ['type' => 'string', 'format' => 'date-time', 'nullable' => true],
         'lines' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+          'id' => ['type' => 'integer', 'description' => 'Send it back in PATCH lines to keep the line (and what was made from it); a line sent without an id is new.'],
           'line_no' => ['type' => 'integer'], 'description' => ['type' => 'string'], 'quantity' => ['type' => 'number'],
-          'unit_price' => ['type' => 'number'], 'line_total' => ['type' => 'number']]]],
+          'unit_price' => ['type' => 'number'], 'line_total' => ['type' => 'number'],
+          'tax_rate_id' => ['type' => 'integer', 'nullable' => true], 'tax_percent' => ['type' => 'number', 'nullable' => true],
+          'line_net' => ['type' => 'number', 'nullable' => true], 'line_tax' => ['type' => 'number', 'nullable' => true],
+          'received_qty' => ['type' => 'number', 'nullable' => true], 'assets_made' => ['type' => 'integer'], 'stock_booked' => ['type' => 'number']]]],
         'links' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
           'id' => ['type' => 'integer'], 'type' => ['type' => 'string'], 'entity_id' => ['type' => 'integer'], 'label' => ['type' => 'string', 'nullable' => true]]]],
         'documents' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
@@ -55,8 +69,29 @@ return array (
       'type' => 'object',
       'properties' => [
         'id' => ['type' => 'integer'], 'name' => ['type' => 'string'],
-        'stage' => ['type' => 'string', 'enum' => ['new', 'documents', 'approval', 'returned', 'rejected', 'approved', 'archived']],
+        'stage' => ['type' => 'string', 'enum' => ['new', 'documents', 'approval', 'returned', 'rejected', 'approved', 'ordered', 'delivered', 'archived']],
         'colour' => ['type' => 'string', 'nullable' => true], 'is_default' => ['type' => 'boolean'], 'is_active' => ['type' => 'boolean'],
+      ],
+    ],
+    // 7.0.0 stage 3 (#533)
+    'PurchaseOrderBudget' => [
+      'type' => 'object',
+      'description' => 'A budget: a named pool of money for a budget year, optionally tied to a cost centre. purchase_orders comes on GET .../budgets/{id} only.',
+      'properties' => [
+        'id' => ['type' => 'integer'], 'code' => ['type' => 'string', 'nullable' => true], 'name' => ['type' => 'string'],
+        'budget_year' => ['type' => 'integer'], 'starts_on' => ['type' => 'string', 'format' => 'date'], 'ends_on' => ['type' => 'string', 'format' => 'date'],
+        'currency' => ['type' => 'string'], 'amount' => ['type' => 'number'],
+        'committed' => ['type' => 'number', 'description' => 'Issued POs approved (or ordered - a setting) and not yet delivered.'],
+        'spent' => ['type' => 'number', 'description' => 'Delivered POs, at their actual cost when entered.'],
+        'remaining' => ['type' => 'number', 'description' => 'amount - committed - spent; may be below zero.'],
+        'over' => ['type' => 'boolean'],
+        'cost_centre' => ['type' => 'object', 'nullable' => true, 'properties' => ['id' => ['type' => 'integer'], 'name' => ['type' => 'string', 'nullable' => true]]],
+        'owner' => ['type' => 'string', 'nullable' => true], 'is_open' => ['type' => 'boolean'], 'company_id' => ['type' => 'integer', 'nullable' => true],
+        'po_count' => ['type' => 'integer'],
+        'purchase_orders' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+          'id' => ['type' => 'integer'], 'number' => ['type' => 'string'], 'title' => ['type' => 'string'], 'status' => ['type' => 'string', 'nullable' => true],
+          'amount' => ['type' => 'number'], 'actual_cost' => ['type' => 'number', 'nullable' => true],
+          'counts_as' => ['type' => 'string', 'enum' => ['committed', 'spent', 'pending', 'not_counted']]]]],
       ],
     ],
     'PurchaseOrderHistoryEntry' => [
@@ -16466,6 +16501,9 @@ return array (
     'GET /purchase-orders/{id}/history' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/PurchaseOrderHistoryEntry']],
     'GET /purchase-orders/spend' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/PurchaseOrderSpend']],
     'GET /purchase-order-statuses' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/PurchaseOrderStatus']],
+    'GET /purchase-orders/budgets' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/PurchaseOrderBudget']],   // 7.0.0 stage 3
+    'GET /purchase-orders/budgets/{id}' => ['$ref' => '#/components/schemas/PurchaseOrderBudget'],
+    'POST /purchase-orders/{id}/received' => ['$ref' => '#/components/schemas/PurchaseOrder'],
     'GET /purchase-orders/{id}/approval' => ['$ref' => '#/components/schemas/PurchaseOrderApproval'],
     'POST /purchase-orders/{id}/approval' => ['$ref' => '#/components/schemas/PurchaseOrderApproval'],
     'POST /purchase-orders/{id}/approval/decision' => ['$ref' => '#/components/schemas/PurchaseOrderApproval'],

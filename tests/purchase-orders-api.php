@@ -148,6 +148,33 @@ try {
         check('approvals need Database Verification on this install', false);
     }
 
+    echo "\nStage 3: tax, budgets, what arrived\n";
+    $zzRate = 0; $zzBudget = 0;
+    try {
+        $zzRate = PurchaseOrderTax::saveRate($conn, ['name' => 'ZZ API VAT', 'percent' => '20']);
+        $actx = new ActorContext($admin, null, 'ui', 'en', 'ZZ');
+        $zzBudget = PurchaseOrderBudgets::save($conn, $actx, ['name' => 'ZZ API budget', 'budget_year' => (int)gmdate('Y'), 'amount' => '5000', 'currency' => 'GBP']);
+        [$st, $j] = $rest('POST', '/purchase-orders', $full, ['title' => 'ZZ API taxed', 'direction' => 'issued', 'party_type' => 'supplier', 'supplier_id' => $sup,
+            'total' => 1000, 'tax_rate_id' => $zzRate, 'budget_id' => $zzBudget, 'currency' => 'GBP', 'po_date' => gmdate('Y-m-d')]);
+        $tid = (int)($j['data']['id'] ?? 0);
+        check('POST with tax_rate_id: total 1200, total_net 1000, total_tax 200', $st === 201 && abs(($j['data']['total'] ?? 0) - 1200) < 0.001 && abs(($j['data']['total_net'] ?? 0) - 1000) < 0.001 && abs(($j['data']['total_tax'] ?? 0) - 200) < 0.001, json_encode($j['data'] ?? $j));
+        check('...with its budget', ($j['data']['budget']['id'] ?? 0) === $zzBudget);
+        [$st, $j] = $rest('PATCH', "/purchase-orders/$tid", $full, ['actual_cost' => 950]);
+        check('PATCH actual_cost', $st === 200 && abs(($j['data']['actual_net'] ?? 0) - 950) < 0.001, json_encode($j['data']['actual_net'] ?? $j));
+        [$st, $j] = $rest('GET', '/purchase-orders/budgets?year=' . gmdate('Y'), $read);
+        $mine = array_values(array_filter($j['data'] ?? [], function ($b) use ($zzBudget) { return $b['id'] === $zzBudget; }));
+        check('GET /purchase-orders/budgets lists it, with committed / spent / remaining', $st === 200 && $mine && array_key_exists('remaining', $mine[0]), json_encode($mine));
+        [$st, $j] = $rest('GET', "/purchase-orders/budgets/$zzBudget", $read);
+        check('GET /purchase-orders/budgets/{id} lists its POs and how each counts', $st === 200 && ($j['data']['purchase_orders'][0]['counts_as'] ?? '') === 'pending', json_encode($j['data']['purchase_orders'] ?? $j));
+        [$st] = $rest('GET', '/purchase-orders/budgets/99999999', $read);
+        check('...404 for a budget that does not exist', $st === 404, (string)$st);
+        [$st, $j] = $rest('POST', "/purchase-orders/$tid/received", $full, ['received' => []]);
+        check('POST .../received refuses while "Received quantity per line" is off', $st === 422 || $st === 400, $st . ' ' . json_encode($j));
+    } finally {
+        if ($zzBudget) { $conn->exec("UPDATE purchase_orders SET budget_id = NULL WHERE budget_id = " . (int)$zzBudget); $conn->exec("DELETE FROM purchase_order_budgets WHERE id = " . (int)$zzBudget); }
+        if ($zzRate) { $conn->exec("UPDATE purchase_orders SET tax_rate_id = NULL WHERE tax_rate_id = " . (int)$zzRate); $conn->exec("DELETE FROM purchase_order_tax_rates WHERE id = " . (int)$zzRate); }
+    }
+
     echo "\nDelete\n";
     [$st, $j] = $rest('DELETE', "/purchase-orders/$id", $full);
     check('DELETE /purchase-orders/{id}', $st === 200 && !empty($j['data']['deleted']), json_encode($j));

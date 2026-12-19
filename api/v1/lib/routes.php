@@ -309,6 +309,9 @@ return [
     ['GET',    '#^/purchase-orders$#',                     ['purchase_orders', 'read'],       'apiPurchaseOrdersList'],
     ['POST',   '#^/purchase-orders$#',                     ['purchase_orders', 'create'],     'apiPurchaseOrdersCreate'],
     ['GET',    '#^/purchase-orders/spend$#',               ['purchase_orders', 'read'],       'apiPurchaseOrdersSpend'],
+    ['GET',    '#^/purchase-orders/budgets$#',             ['purchase_orders', 'read'],       'apiPurchaseOrderBudgetsList'],   // 7.0.0 stage 3
+    ['GET',    '#^/purchase-orders/budgets/(\d+)$#',       ['purchase_orders', 'read'],       'apiPurchaseOrderBudgetsGet'],
+    ['POST',   '#^/purchase-orders/(\d+)/received$#',      ['purchase_orders', 'update'],     'apiPurchaseOrdersReceived'],
     ['GET',    '#^/purchase-orders/(\d+)$#',               ['purchase_orders', 'read'],       'apiPurchaseOrdersGet'],
     ['PATCH',  '#^/purchase-orders/(\d+)$#',               ['purchase_orders', 'update'],     'apiPurchaseOrdersUpdate'],
     ['DELETE', '#^/purchase-orders/(\d+)$#',               ['purchase_orders', 'delete'],     'apiPurchaseOrdersDelete'],

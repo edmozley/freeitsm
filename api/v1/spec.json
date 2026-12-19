@@ -11210,6 +11210,24 @@
                             "in": "body",
                             "desc": "YYYY-MM-DD",
                             "req": false
+                        },
+                        {
+                            "name": "tax_rate_id",
+                            "in": "body",
+                            "desc": "A tax rate (Settings -> Tax rates) on the total; with tax, total is the amount as typed - net, or gross when the PO's prices include tax - and the stored total becomes the gross. Lines take tax_rate_id each",
+                            "req": false
+                        },
+                        {
+                            "name": "budget_id",
+                            "in": "body",
+                            "desc": "The budget an issued PO counts against - same company and currency; left out, the cost centre's only budget is picked",
+                            "req": false
+                        },
+                        {
+                            "name": "actual_cost",
+                            "in": "body",
+                            "desc": "What it finally cost, typed like its other amounts; empty clears it",
+                            "req": false
                         }
                     ],
                     "extras": {
@@ -11290,6 +11308,120 @@
                     },
                     "section": "Purchase orders",
                     "slug": "get-purchase-orders-spend"
+                },
+                {
+                    "m": "GET",
+                    "p": "\/purchase-orders\/budgets",
+                    "perm": "purchase_orders.read",
+                    "s": "List budgets",
+                    "d": "The budgets of the key's companies (#533): named pools of money for a budget year, each with its approved amount and what is committed (issued POs approved - or ordered, a setting - and not yet delivered), spent (delivered, at their actual cost when entered) and remaining, which may be below zero. Net or gross as Purchase orders -> Settings -> Budgets says. Budgets are added and changed on screen.",
+                    "params": [
+                        {
+                            "name": "year",
+                            "in": "query",
+                            "desc": "A budget year (named by the year it starts in), e.g. 2026",
+                            "req": false
+                        },
+                        {
+                            "name": "q",
+                            "in": "query",
+                            "desc": "Text in the id or name",
+                            "req": false
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the purchase order tables yet."
+                            }
+                        ]
+                    },
+                    "section": "Purchase orders",
+                    "slug": "get-purchase-orders-budgets"
+                },
+                {
+                    "m": "GET",
+                    "p": "\/purchase-orders\/budgets\/{id}",
+                    "perm": "purchase_orders.read",
+                    "s": "A budget, with its purchase orders",
+                    "d": "One budget and every purchase order counted against it, with how each counts: committed, spent, pending (still being approved) or not_counted (received, or in another currency).",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The budget id",
+                            "req": true
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the purchase order tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "The budget does not exist, or is in a company outside the key's scope."
+                            }
+                        ]
+                    },
+                    "section": "Purchase orders",
+                    "slug": "get-purchase-orders-budgets-id"
+                },
+                {
+                    "m": "POST",
+                    "p": "\/purchase-orders\/{id}\/received",
+                    "perm": "purchase_orders.update",
+                    "s": "Record what has arrived",
+                    "d": "How many of each line item arrived - when Purchase orders -> Settings -> General has \"Received quantity per line\" on. With mark_delivered, a PO whose every line has fully arrived moves to Delivered (which budgets count as spent). Needs Register. Answers with the purchase order.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The purchase order id",
+                            "req": true
+                        },
+                        {
+                            "name": "received",
+                            "in": "body",
+                            "desc": "An object of line id => quantity arrived (0 up to the quantity ordered)",
+                            "req": true
+                        },
+                        {
+                            "name": "mark_delivered",
+                            "in": "body",
+                            "desc": "true to move it to Delivered once everything has arrived",
+                            "req": false
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the purchase order tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "The PO does not exist, or is out of scope."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "invalid_field",
+                                "when": "The setting is off, a line is not on this PO, or a quantity is out of range."
+                            }
+                        ]
+                    },
+                    "section": "Purchase orders",
+                    "slug": "post-purchase-orders-id-received"
                 },
                 {
                     "m": "GET",
@@ -11448,6 +11580,24 @@
                             "name": "expected_delivery_date",
                             "in": "body",
                             "desc": "YYYY-MM-DD",
+                            "req": false
+                        },
+                        {
+                            "name": "tax_rate_id",
+                            "in": "body",
+                            "desc": "A tax rate (Settings -> Tax rates) on the total; with tax, total is the amount as typed - net, or gross when the PO's prices include tax - and the stored total becomes the gross. Lines take tax_rate_id each",
+                            "req": false
+                        },
+                        {
+                            "name": "budget_id",
+                            "in": "body",
+                            "desc": "The budget an issued PO counts against - same company and currency; left out, the cost centre's only budget is picked",
+                            "req": false
+                        },
+                        {
+                            "name": "actual_cost",
+                            "in": "body",
+                            "desc": "What it finally cost, typed like its other amounts; empty clears it",
                             "req": false
                         }
                     ],
