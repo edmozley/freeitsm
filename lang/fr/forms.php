@@ -99,6 +99,7 @@ return [
         'price_pill_title' => 'Son prix dans le catalogue du portail',
     ],
     'approval' => [
+        'po_waiting' => 'Bons de commande en attente de vous ({n})',
         'modal_title' => 'Paramètres d\'approbation',
         'modal_intro' => 'Exiger l\'approbation d\'une demande du catalogue avant la création d\'un ticket - par le personnel, le responsable du demandeur ou le propriétaire d\'un centre de coûts. L\'approbation de la dernière étape crée le ticket automatiquement ; un refus rejette la demande.',
         'requires_label' => 'Exiger une approbation avant la création d\'un ticket',
