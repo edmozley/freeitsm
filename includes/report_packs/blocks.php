@@ -34,6 +34,7 @@ require_once __DIR__ . '/../money.php';   // GH #189: licence costs in the reade
 require_once __DIR__ . '/blocks_tickets.php';
 require_once __DIR__ . '/blocks_status.php';
 require_once __DIR__ . '/blocks_software.php';
+require_once __DIR__ . '/blocks_purchase_orders.php';   // 7.0.0 PO stage 2
 require_once __DIR__ . '/blocks_assets.php';
 require_once __DIR__ . '/blocks_projects.php';
 require_once __DIR__ . '/blocks_changes.php';   // Change Management
@@ -234,6 +235,28 @@ function rpHandlers(): array
             'opts' => [
                 'renewing' => rpOptBool(t('reporting.packs.opt.renewing_only'), false),
             ],
+        ],
+
+        // ── Purchase orders (7.0.0) ─────────────────────────────────────
+        'po.kpis' => [
+            'module' => 'purchase-orders', 'kind' => 'kpi', 'fn' => 'rpPoKpis', 'opts' => [],
+        ],
+        'po.spend' => [
+            'module' => 'purchase-orders', 'kind' => 'chart', 'fn' => 'rpPoSpend',
+            'opts' => [
+                'by'       => rpOptSelect(t('reporting.packs.opt.by'), ['supplier' => t('reporting.packs.po.by_supplier'), 'cost_centre' => t('reporting.packs.po.by_cost_centre'),
+                                                                        'category' => t('reporting.packs.po.by_category'), 'month' => t('reporting.packs.po.by_month')], 'supplier'),
+                // One currency per chart: amounts are never added across currencies.
+                'currency' => rpOptSelect(t('reporting.packs.po.opt_currency'), array_combine(Money::favourites(), Money::favourites()), Money::defaultCurrency()),
+                'chart'    => rpChartOpt('hbar'),
+                'limit'    => rpOptInt(t('reporting.packs.opt.limit'), 3, 50, 12),
+            ],
+        ],
+        'po.approval_times' => [
+            'module' => 'purchase-orders', 'kind' => 'table', 'fn' => 'rpPoApprovalTimes', 'opts' => [],
+        ],
+        'po.list' => [
+            'module' => 'purchase-orders', 'kind' => 'table', 'fn' => 'rpPoList', 'opts' => [],
         ],
 
         // ── Assets and Intune ───────────────────────────────────────────
@@ -594,6 +617,14 @@ function rpToolboxItems(): array
         'status_uptime_table'     => ['handler' => 'status.uptime_table',     'area' => 'status', 'span' => 12, 'opts' => [], 'kw' => 'uptime percentage table services'],
         'status_incident_log'     => ['handler' => 'status.incident_log',     'area' => 'status', 'span' => 12, 'opts' => [], 'kw' => 'incidents updates log timeline incidencias'],
         'status_incident_summary' => ['handler' => 'status.incident_summary', 'area' => 'status', 'span' => 12, 'opts' => [], 'kw' => 'incidents list affected services status'],
+
+        // Purchase orders (7.0.0)
+        'po_kpis'           => ['handler' => 'po.kpis',           'area' => 'purchase_orders', 'span' => 12, 'opts' => [], 'kw' => 'purchase orders summary spend approved rejected approval time'],
+        'po_spend_supplier' => ['handler' => 'po.spend',          'area' => 'purchase_orders', 'span' => 12, 'opts' => ['by' => 'supplier', 'chart' => 'hbar'], 'kw' => 'spend supplier vendor money cost'],
+        'po_spend_cc'       => ['handler' => 'po.spend',          'area' => 'purchase_orders', 'span' => 12, 'opts' => ['by' => 'cost_centre', 'chart' => 'hbar'], 'kw' => 'spend cost centre budget money'],
+        'po_spend_month'    => ['handler' => 'po.spend',          'area' => 'purchase_orders', 'span' => 12, 'opts' => ['by' => 'month', 'chart' => 'bar'], 'kw' => 'spend per month trend money'],
+        'po_approval_times' => ['handler' => 'po.approval_times', 'area' => 'purchase_orders', 'span' => 12, 'opts' => [], 'kw' => 'approval how long days sign off'],
+        'po_list'           => ['handler' => 'po.list',           'area' => 'purchase_orders', 'span' => 12, 'opts' => [], 'kw' => 'purchase orders list table'],
 
         // Software
         'software_kpis'         => ['handler' => 'software.kpis',         'area' => 'software', 'span' => 12, 'opts' => [], 'kw' => 'summary applications machines installs'],

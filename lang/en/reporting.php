@@ -580,6 +580,8 @@ return [
         'packs_area_tickets_body'  => 'A summary of created, closed and open tickets, tickets over time, tickets by status, priority, category, analyst, team, department or origin, and a list of the period\'s tickets.',
         'packs_area_status'        => 'Service Status',
         'packs_area_status_body'   => 'Each service\'s uptime with a bar for every day and the incidents that affected it, an uptime table, the incident log with every update, an incident summary, and headline figures.',
+        'packs_area_purchase_orders' => 'Purchase orders',
+        'packs_area_purchase_orders_body' => 'A summary of the period\'s purchase orders and their spend, spend by supplier, cost centre or month (one currency per chart; rejected POs left out), how long each approval took in working days, and a list of the period\'s POs.',
         'packs_area_software'      => 'Software',
         'packs_area_software_body' => 'Software by publisher, the most installed applications, licences and their renewals, and headline figures. These show the inventory as it is now.',
         'packs_area_assets'        => 'Assets and Intune',
@@ -931,6 +933,7 @@ return [
                 'starters' => 'Starters & leavers',
                 'lms'      => 'LMS',                  // Policies-Design stage 2
                 'access'   => 'Access',               // Access-Module-Design stage 3
+                'purchase_orders' => 'Purchase orders',   // 7.0.0
                 'checks'   => 'Morning Checks',
             ],
             'scheme' => [
@@ -1373,6 +1376,36 @@ return [
             'week'  => 'Week',
             'month' => 'Month',
         ],
+        // Purchase orders (7.0.0)
+        'po' => [
+            'kpi_registered' => 'Registered',
+            'kpi_approved'   => 'Approved',
+            'kpi_rejected'   => 'Rejected',
+            'kpi_spend'      => 'Spend',
+            'kpi_spend_hint' => 'Each currency on its own; rejected POs left out',
+            'kpi_avg_days'   => 'Average days to approve',
+            'kpi_avg_hint'   => 'Working days, approvals ended in the period',
+            'by_supplier'    => 'Supplier',
+            'by_cost_centre' => 'Cost centre',
+            'by_category'    => 'Category',
+            'by_month'       => 'Month',
+            'opt_currency'   => 'Currency',
+            'series_spend'   => 'Spend ({currency})',
+            'spend_note'     => 'In {currency} only - other currencies are not converted, so they are not included. Rejected POs are left out.',
+            'outcome_approved' => 'Approved',
+            'outcome_rejected' => 'Rejected',
+            'col_po'         => 'Purchase order',
+            'col_chain'      => 'Chain',
+            'col_sent'       => 'Sent',
+            'col_decided'    => 'Decided',
+            'col_days'       => 'Working days',
+            'col_outcome'    => 'Outcome',
+            'col_party'      => 'From / to',
+            'col_date'       => 'Date',
+            'col_total'      => 'Total',
+            'empty_approvals' => 'No purchase order approvals ended in this period.',
+            'empty_list'     => 'No purchase orders in this period.',
+        ],
         'series' => [
             'changes'       => 'Changes',
             'both'     => 'Created and closed',
@@ -1577,6 +1610,13 @@ return [
             'status_uptime_table'     => ['title' => 'Uptime table',           'desc' => 'One row per service: uptime, downtime and number of incidents.'],
             'status_incident_log'     => ['title' => 'Incident log',           'desc' => 'Every incident update in the period, with the services affected and the comment.'],
             'status_incident_summary' => ['title' => 'Incident summary',       'desc' => 'Each incident in the period with its status and the services it affected.'],
+
+            'po_kpis'           => ['title' => 'Purchase order summary',    'desc' => 'POs registered, approved and rejected in the period, their spend per currency (rejected left out), and the average working days an approval took.'],
+            'po_spend_supplier' => ['title' => 'Spend by supplier',         'desc' => 'What the period\'s purchase orders add up to for each supplier or other party, in one currency (chosen on the block). Rejected POs are left out.'],
+            'po_spend_cc'       => ['title' => 'Spend by cost centre',      'desc' => 'What the period\'s purchase orders add up to for each cost centre, in one currency. Rejected POs are left out.'],
+            'po_spend_month'    => ['title' => 'Spend by month',            'desc' => 'What purchase orders add up to each month, in one currency. Rejected POs are left out.'],
+            'po_approval_times' => ['title' => 'How long approvals take',   'desc' => 'Each purchase order approval that ended in the period: its chain, when it was sent and decided, the working days it took, and the outcome.'],
+            'po_list'           => ['title' => 'Purchase orders',           'desc' => 'The period\'s purchase orders with the other party, date, total and status.'],
 
             'software_kpis'         => ['title' => 'Software summary',         'desc' => 'Applications, machines reporting, installations and licence renewals.'],
             'software_by_publisher' => ['title' => 'Software by publisher',    'desc' => 'Machines with each publisher\'s software installed.'],
