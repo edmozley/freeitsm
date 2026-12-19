@@ -51,7 +51,7 @@ if ($poId > 0) {
         <a class="po-back" href="./">&larr; <?php echo htmlspecialchars(t('purchase-orders.view.back')); ?></a>
         <div id="poView"><div class="po-card"><div class="po-empty small">...</div></div></div>
     </div>
-    <script src="../assets/js/purchase-orders.js?v=5"></script>
+    <script src="../assets/js/purchase-orders.js?v=6"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>
 </html>
