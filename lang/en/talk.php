@@ -95,6 +95,7 @@ return [
         'search_purchase_orders' => 'purchase orders',
         'get_purchase_order'     => 'the purchase order',
         'purchase_order_spend'   => 'purchase order spend',
+        'purchase_orders_waiting_for_me' => 'purchase orders waiting for your approval',   // 7.0.0
         'find_file'        => 'Files',
         'search_wiki'      => 'the Engineering wiki',
         'job_run'          => 'background job runs',

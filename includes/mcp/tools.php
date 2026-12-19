@@ -166,11 +166,19 @@ function mcpTools(): array
         ],
         'get_purchase_order' => [
             'description' => 'One purchase order in full: who it is from or to, status and how long it has waited, total, cost centre and contract, its lines, '
-                           . 'the tickets, changes, projects and assets it is linked to, and its documents (names only; which one is the original). Use after search_purchase_orders, or when someone names a PO number.',
+                           . 'the tickets, changes, projects and assets it is linked to, its documents (names only; which one is the original), and its approval - '
+                           . 'the chain, each step, who it is waiting on and every sign-off. Use after search_purchase_orders, or when someone names a PO number.',
             'schema' => ['type' => 'object', 'properties' => [
                 'po' => ['type' => 'string', 'description' => 'The PO number (e.g. PO-2026-0042), or its id.'],
             ], 'required' => ['po']],
             'module' => 'purchase-orders', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolGetPurchaseOrder',
+        ],
+        // 7.0.0 PO stage 2: read only - deciding stays on the screens, the portal and REST.
+        'purchase_orders_waiting_for_me' => [
+            'description' => 'The purchase orders waiting for the person asking to approve them (their step of the approval is waiting on them), oldest first. '
+                           . 'Use it for "what do I need to approve", "anything waiting for my sign-off", "my PO approvals". It does not approve anything.',
+            'schema' => ['type' => 'object', 'properties' => [], 'required' => []],
+            'module' => 'purchase-orders', 'company_safe' => true, 'capability' => null, 'sensitive' => false, 'handler' => 'mcpToolPurchaseOrdersWaitingForMe',
         ],
         'purchase_order_spend' => [
             'description' => 'What purchase orders add up to, grouped by supplier, cost centre, contract, month or status - one figure per currency, rejected POs left out. '
@@ -1515,6 +1523,46 @@ function mcpToolGetPurchaseOrder(PDO $conn, array $args, int $analystId, array $
         require_once __DIR__ . '/../ai_untrusted.php';
         $out[] = 'Notes: ' . aiUntrustedWrap((string)$p['notes'], 'purchase order');
     }
+    // 7.0.0 stage 2: the approval - through the same service, so the same PO the person can see.
+    try {
+        $ap = PurchaseOrdersService::approval($conn, $ctx, $id);
+        $a = $ap['approval'] ?? null;
+        if (!empty($ap['ready']) && $a) {
+            $words = ['pending' => 'waiting for approval', 'returned' => 'returned for corrections', 'approved' => 'fully approved',
+                      'rejected' => 'rejected', 'withdrawn' => 'withdrawn from approval', 'reopened' => 'reopened after approval'];
+            $out[] = 'Approval (' . ($a['chain'] ?: 'no chain') . '): ' . ($words[$a['status']] ?? $a['status'])
+                   . ($a['status'] === 'pending' && $a['waiting_on_names'] ? ', waiting on ' . implode(', ', $a['waiting_on_names']) : '')
+                   . ($a['stuck'] ? ' - STUCK: nobody can decide this step; an administrator can override it' : '') . '.';
+            $out[] = 'Steps: ' . implode('; ', array_map(fn($s) => 'step ' . $s['no'] . ($s['name'] ? ' ' . $s['name'] : '') . ' - ' . $s['state'] . ($s['skip_detail'] ? ' (' . $s['skip_detail'] . ')' : ''), $a['steps'])) . '.';
+            if ($a['signoffs']) {
+                require_once __DIR__ . '/../ai_untrusted.php';
+                $out[] = 'Sign-offs:';
+                foreach ($a['signoffs'] as $x) {
+                    // A note can come from a person on the portal: their text, cleaned and fenced.
+                    $out[] = sprintf('- %s: %s by %s (signed "%s")%s', $x['decided_datetime'] . ' UTC', $x['decision'], $x['analyst_name'] ?: ($x['user_name'] ? $x['user_name'] . ' on the portal' : 'an administrator override'),
+                        $x['typed_name'], trim((string)$x['comment']) !== '' ? ' - ' . aiUntrustedWrap((string)$x['comment'], 'approval note') : '');
+                }
+            }
+            if (!empty($ap['record'])) $out[] = 'A signed record of the approval is kept in its documents (SHA-256 ' . $ap['record']['sha256'] . ').';
+        } elseif (!empty($ap['ready'])) {
+            $out[] = 'Not sent for approval yet.';
+        }
+    } catch (Throwable $e) { /* the PO itself has been answered */ }
+    return implode("\n", $out);
+}
+
+/**
+ * MCP tool: the POs waiting on the person asking to approve them (7.0.0 stage 2). Read only.
+ */
+function mcpToolPurchaseOrdersWaitingForMe(PDO $conn, array $args, int $analystId, array $apiKey): string
+{
+    $ctx = mcpPurchaseOrderReader($analystId, $apiKey);
+    if (!PurchaseOrdersService::ready($conn) || !PurchaseOrdersService::stage2Ready($conn)) return 'Purchase order approvals are not set up on this install yet.';
+    $rows = PurchaseOrdersService::list($conn, $ctx, ['tile' => 'mine', 'limit' => 500]);
+    if (!$rows) return 'No purchase orders are waiting for you to approve.';
+    $out = [count($rows) . ' purchase order(s) waiting for you to approve:'];
+    foreach ($rows as $p) $out[] = mcpPurchaseOrderLine($p);
+    $out[] = 'Approve, return or reject them on each PO in FreeITSM.';
     return implode("\n", $out);
 }
 

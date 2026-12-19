@@ -388,6 +388,18 @@ try {
     $mine = approvalWaitingFor($conn, $m2);
     ok('a team member sees it in Waiting for me', in_array($p3, array_column($mine, 'subject_id'), true));
     ok('PurchaseOrdersService::waitingOn() agrees', in_array($p3, PurchaseOrdersService::waitingOn($conn, $m2), true));
+
+    // Slice 8: the AI tools (read only) - the approval through the same service.
+    require_once __DIR__ . '/../includes/mcp/tools.php';
+    $key = ['company_scope' => null, 'analyst_name' => 'ZZ'];
+    $num1 = (string)$conn->query("SELECT number FROM purchase_orders WHERE id = $p1")->fetchColumn();
+    $txt = mcpToolGetPurchaseOrder($conn, ['po' => $num1], $admin, $key);
+    ok('AI get_purchase_order: the approval, its steps and its sign-offs', strpos($txt, 'Approval (') !== false && strpos($txt, 'Sign-offs:') !== false && strpos($txt, 'signed "ZZ Boss"') !== false, substr($txt, 0, 300));
+    ok('...and never an IP address', strpos($txt, $ip) === false);
+    $num3 = (string)$conn->query("SELECT number FROM purchase_orders WHERE id = $p3")->fetchColumn();
+    $w = mcpToolPurchaseOrdersWaitingForMe($conn, [], $m2, $key);
+    ok('AI purchase_orders_waiting_for_me: the team member is told what waits on them', strpos($w, $num3) !== false, substr($w, 0, 200));
+    ok('...and someone with nothing waiting is told so', strpos(mcpToolPurchaseOrdersWaitingForMe($conn, [], $fb, $key), 'No purchase orders') === 0);
     $mctx = new ActorContext($m2, null, 'ui', 'en', 'ZZ Member2');
     $tiles = array_column(PurchaseOrdersService::dashboard($conn, $ctx)['tiles'], 'key');
     ok('the dashboard has a Waiting for me tile, first', ($tiles[0] ?? '') === 'mine');

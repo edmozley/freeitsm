@@ -313,6 +313,13 @@ return [
     ['PATCH',  '#^/purchase-orders/(\d+)$#',               ['purchase_orders', 'update'],     'apiPurchaseOrdersUpdate'],
     ['DELETE', '#^/purchase-orders/(\d+)$#',               ['purchase_orders', 'delete'],     'apiPurchaseOrdersDelete'],
     ['GET',    '#^/purchase-orders/(\d+)/history$#',       ['purchase_orders', 'read'],       'apiPurchaseOrdersHistory'],
+    // 7.0.0 stage 2: approvals - who may do each is decided by the service, as on screen.
+    ['GET',    '#^/purchase-orders/(\d+)/approval$#',      ['purchase_orders', 'read'],       'apiPurchaseOrdersApprovalGet'],
+    ['POST',   '#^/purchase-orders/(\d+)/approval$#',      ['purchase_orders', 'update'],     'apiPurchaseOrdersApprovalSend'],
+    ['POST',   '#^/purchase-orders/(\d+)/approval/decision$#', ['purchase_orders', 'update'], 'apiPurchaseOrdersApprovalDecide'],
+    ['POST',   '#^/purchase-orders/(\d+)/approval/withdraw$#', ['purchase_orders', 'update'], 'apiPurchaseOrdersApprovalWithdraw'],
+    ['POST',   '#^/purchase-orders/(\d+)/approval/resubmit$#', ['purchase_orders', 'update'], 'apiPurchaseOrdersApprovalResubmit'],
+    ['POST',   '#^/purchase-orders/(\d+)/approval/reopen$#',   ['purchase_orders', 'update'], 'apiPurchaseOrdersApprovalReopen'],
     ['GET',    '#^/purchase-order-statuses$#',             ['purchase_orders', 'read'],       'apiPurchaseOrderStatusesList'],
 
     // Domains (#154) — company-scoped; auth codes never cross the API.

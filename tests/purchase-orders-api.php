@@ -114,6 +114,40 @@ try {
     [$st] = $rest('GET', '/purchase-orders/999999999', $full);
     check('a PO that does not exist is a 404', $st === 404, (string)$st);
 
+    echo "\nApprovals (7.0.0 stage 2)\n";
+    require_once __DIR__ . '/../includes/approvals.php';
+    $chainId = 0;
+    if (approvalsReady($conn) && PurchaseOrdersService::stage2Ready($conn)) {
+        $chainId = approvalSaveChain($conn, 'purchase_order', ['name' => 'ZZ PO API chain',
+            'applies_when' => ['match' => 'all', 'rules' => [['question' => 'Supplier', 'op' => 'equals', 'value' => 'ZZ API approval org']]],
+            'steps' => [['name' => 'ZZ checker', 'who' => 'person', 'approver_id' => (int)$made['analyst']]]]);
+        $top = (int)$conn->query("SELECT COALESCE(MIN(display_order), 0) FROM approval_chains WHERE subject_type = 'purchase_order'")->fetchColumn();
+        $conn->prepare("UPDATE approval_chains SET display_order = ? WHERE id = ?")->execute([$top - 1000, $chainId]);
+        [$st, $j] = $rest('POST', '/purchase-orders', $full, ['title' => 'ZZ API approval', 'party_type' => 'other', 'party_name' => 'ZZ API approval org', 'total' => 500]);
+        $aid = (int)($j['data']['id'] ?? 0);
+        [$st, $j] = $rest('GET', "/purchase-orders/$aid/approval", $full);
+        check('GET .../approval: never sent, so no status', $st === 200 && array_key_exists('status', $j['data'] ?? []) && $j['data']['status'] === null, json_encode($j));
+        [$st, $j] = $rest('POST', "/purchase-orders/$aid/approval", $full);
+        check('POST .../approval sends it (201), waiting at step 1 on the chain that fits', $st === 201 && ($j['data']['status'] ?? '') === 'pending' && ($j['data']['chain'] ?? '') === 'ZZ PO API chain', json_encode($j));
+        [$st, $j] = $rest('POST', "/purchase-orders/$aid/approval/decision", $full, ['decision' => 'approved', 'typed_name' => 'ZZ Admin']);
+        check('...the analyst who registered it cannot approve it (422)', $st === 422, json_encode($j));
+        [$st, $j] = $rest('POST', "/purchase-orders/$aid/approval/decision", $plainKey, ['decision' => 'approved']);
+        check('...a sign-off needs a typed name (422)', $st === 422, json_encode($j));
+        [$st, $j] = $rest('POST', "/purchase-orders/$aid/approval/decision", $plainKey, ['decision' => 'approved', 'typed_name' => 'ZZ Checker', 'comment' => 'ZZ fine']);
+        $so = $j['data']['signoffs'][0] ?? [];
+        check('the approver approves through the API: approved, with the typed name and an IP address', $st === 200 && ($j['data']['status'] ?? '') === 'approved'
+            && ($so['typed_name'] ?? '') === 'ZZ Checker' && ($so['ip_address'] ?? '') !== '', json_encode($j));
+        check('...and the server wrote the signed record (file and SHA-256)', strlen((string)($j['data']['record']['sha256'] ?? '')) === 64, json_encode($j['data']['record'] ?? null));
+        [$st, $j] = $rest('POST', "/purchase-orders/$aid/approval/reopen", $plainKey, ['reason' => 'ZZ']);
+        check('reopening needs Register - the approver alone cannot (403)', $st === 403, json_encode($j));
+        [$st, $j] = $rest('POST', "/purchase-orders/$aid/approval/reopen", $full, ['reason' => 'ZZ supplier changed the price']);
+        check('POST .../approval/reopen with Register', $st === 200 && ($j['data']['status'] ?? '') === 'reopened', json_encode($j));
+        [$st, $j] = $rest('GET', "/purchase-orders/$aid", $full);
+        check('a PO now carries requested_by, category and expected_delivery_date', is_array($j['data'] ?? null) && array_key_exists('requested_by', $j['data']) && array_key_exists('category', $j['data']) && array_key_exists('expected_delivery_date', $j['data']), json_encode(array_keys($j['data'] ?? [])));
+    } else {
+        check('approvals need Database Verification on this install', false);
+    }
+
     echo "\nDelete\n";
     [$st, $j] = $rest('DELETE', "/purchase-orders/$id", $full);
     check('DELETE /purchase-orders/{id}', $st === 200 && !empty($j['data']['deleted']), json_encode($j));
@@ -123,8 +157,10 @@ try {
     check('no exception', false, $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine());
 } finally {
     foreach ($conn->query("SELECT id FROM purchase_orders WHERE title LIKE 'ZZ API %'")->fetchAll(PDO::FETCH_COLUMN) as $po) {
+        try { $conn->exec("DELETE FROM approvals WHERE subject_type = 'purchase_order' AND subject_id = " . (int)$po); } catch (Throwable $e) {}
         $conn->exec("DELETE FROM purchase_orders WHERE id = " . (int)$po);
     }
+    try { $conn->exec("DELETE FROM approval_chains WHERE name = 'ZZ PO API chain'"); } catch (Throwable $e) {}
     foreach ($made['keys'] as $k) $conn->exec("DELETE FROM api_keys WHERE id = " . (int)$k);
     if ($made['analyst']) { $conn->exec("DELETE FROM analyst_modules WHERE analyst_id = " . $made['analyst']); $conn->exec("DELETE FROM analysts WHERE id = " . $made['analyst']); }
     if ($made['supplier']) $conn->exec("DELETE FROM suppliers WHERE id = " . $made['supplier']);

@@ -11192,6 +11192,24 @@
                             "in": "body",
                             "desc": "A company inside the key's scope (multi-company installs)",
                             "req": false
+                        },
+                        {
+                            "name": "requested_by_user_id",
+                            "in": "body",
+                            "desc": "The person who asked for it (a person in People); a manager approval step goes to their manager",
+                            "req": false
+                        },
+                        {
+                            "name": "category_id",
+                            "in": "body",
+                            "desc": "A purchase order category",
+                            "req": false
+                        },
+                        {
+                            "name": "expected_delivery_date",
+                            "in": "body",
+                            "desc": "YYYY-MM-DD",
+                            "req": false
                         }
                     ],
                     "extras": {
@@ -11413,6 +11431,24 @@
                             "in": "body",
                             "desc": "Free text",
                             "req": false
+                        },
+                        {
+                            "name": "requested_by_user_id",
+                            "in": "body",
+                            "desc": "The person who asked for it (a person in People); a manager approval step goes to their manager",
+                            "req": false
+                        },
+                        {
+                            "name": "category_id",
+                            "in": "body",
+                            "desc": "A purchase order category",
+                            "req": false
+                        },
+                        {
+                            "name": "expected_delivery_date",
+                            "in": "body",
+                            "desc": "YYYY-MM-DD",
+                            "req": false
                         }
                     ],
                     "extras": {
@@ -11511,6 +11547,285 @@
                     },
                     "section": "Purchase orders",
                     "slug": "get-purchase-orders-id-history"
+                },
+                {
+                    "m": "GET",
+                    "p": "\/purchase-orders\/{id}\/approval",
+                    "perm": "purchase_orders.read",
+                    "s": "A purchase order's approval",
+                    "d": "Where the approval stands: its chain, every step and its state (approved, waiting, skipped with the reason), who it is waiting on, a team's votes, whether it is stuck, every sign-off (with the name typed, the time and the IP address), the signed record the server wrote when it ended (its file and SHA-256), and anything changed since it was approved. status is null when it has never been sent; chains lists the chains it could be sent to.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The purchase order id",
+                            "req": true
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the purchase order tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "The PO does not exist, or is in a company outside the key's scope."
+                            }
+                        ]
+                    },
+                    "section": "Purchase orders",
+                    "slug": "get-purchase-orders-id-approval"
+                },
+                {
+                    "m": "POST",
+                    "p": "\/purchase-orders\/{id}\/approval",
+                    "perm": "purchase_orders.update",
+                    "s": "Send a purchase order for approval",
+                    "d": "Sends the PO to the first step of the chain whose \"Use this chain when\" fits it (or the chain named). The key's analyst needs Register and edit purchase orders. While it waits, what it is decided on - total, currency, category, cost centre, Requested by, the other party, status - cannot be changed.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The purchase order id",
+                            "req": true
+                        },
+                        {
+                            "name": "chain_id",
+                            "in": "body",
+                            "desc": "A chain from chains on GET ...\/approval; leave out to use the one that fits",
+                            "req": false
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the purchase order tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "The PO does not exist, or is in a company outside the key's scope."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst does not have Register and edit purchase orders."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "approval",
+                                "when": "The approval rules refuse it - for example it is not waiting on the key's analyst, a reason or typed name is missing, or it is in the wrong state. The message says which."
+                            }
+                        ]
+                    },
+                    "section": "Purchase orders",
+                    "slug": "post-purchase-orders-id-approval"
+                },
+                {
+                    "m": "POST",
+                    "p": "\/purchase-orders\/{id}\/approval\/decision",
+                    "perm": "purchase_orders.update",
+                    "s": "Approve, return or reject a step",
+                    "d": "The key's analyst signs the current step off - only if it is waiting on them, exactly as on screen (nobody decides a PO they registered or asked for, unless the chain allows it). A team member's approval is a vote. Returning and rejecting need a comment. The sign-off records the typed name, the time and the connection's IP address.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The purchase order id",
+                            "req": true
+                        },
+                        {
+                            "name": "decision",
+                            "in": "body",
+                            "desc": "approved, returned or rejected",
+                            "req": true
+                        },
+                        {
+                            "name": "typed_name",
+                            "in": "body",
+                            "desc": "The full name of the person signing",
+                            "req": true
+                        },
+                        {
+                            "name": "comment",
+                            "in": "body",
+                            "desc": "A note - required to return or reject",
+                            "req": false
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the purchase order tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "The PO does not exist, or is in a company outside the key's scope."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "approval",
+                                "when": "The approval rules refuse it - for example it is not waiting on the key's analyst, a reason or typed name is missing, or it is in the wrong state. The message says which."
+                            }
+                        ]
+                    },
+                    "section": "Purchase orders",
+                    "slug": "post-purchase-orders-id-approval-decision"
+                },
+                {
+                    "m": "POST",
+                    "p": "\/purchase-orders\/{id}\/approval\/withdraw",
+                    "perm": "purchase_orders.update",
+                    "s": "Withdraw a purchase order from approval",
+                    "d": "Takes it out of approval; it goes back to the status it had before it was sent. The sign-offs so far stay on record. Needs Register.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The purchase order id",
+                            "req": true
+                        },
+                        {
+                            "name": "reason",
+                            "in": "body",
+                            "desc": "Why",
+                            "req": true
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the purchase order tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "The PO does not exist, or is in a company outside the key's scope."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst does not have Register and edit purchase orders."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "approval",
+                                "when": "The approval rules refuse it - for example it is not waiting on the key's analyst, a reason or typed name is missing, or it is in the wrong state. The message says which."
+                            }
+                        ]
+                    },
+                    "section": "Purchase orders",
+                    "slug": "post-purchase-orders-id-approval-withdraw"
+                },
+                {
+                    "m": "POST",
+                    "p": "\/purchase-orders\/{id}\/approval\/resubmit",
+                    "perm": "purchase_orders.update",
+                    "s": "Resubmit a returned purchase order",
+                    "d": "Sends a PO that was returned for corrections back into approval, as a new round - from the step that returned it, or from the first step when Purchase orders -> Settings -> Approvals says so. Needs Register.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The purchase order id",
+                            "req": true
+                        },
+                        {
+                            "name": "note",
+                            "in": "body",
+                            "desc": "What was corrected",
+                            "req": false
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the purchase order tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "The PO does not exist, or is in a company outside the key's scope."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst does not have Register and edit purchase orders."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "approval",
+                                "when": "The approval rules refuse it - for example it is not waiting on the key's analyst, a reason or typed name is missing, or it is in the wrong state. The message says which."
+                            }
+                        ]
+                    },
+                    "section": "Purchase orders",
+                    "slug": "post-purchase-orders-id-approval-resubmit"
+                },
+                {
+                    "m": "POST",
+                    "p": "\/purchase-orders\/{id}\/approval\/reopen",
+                    "perm": "purchase_orders.update",
+                    "s": "Reopen an approved purchase order",
+                    "d": "Ends an approved state so what it was approved on can be changed (when Settings locks it after approval); send it for approval again afterwards. The signed record of the approval is kept. Needs Register.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The purchase order id",
+                            "req": true
+                        },
+                        {
+                            "name": "reason",
+                            "in": "body",
+                            "desc": "Why",
+                            "req": true
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the purchase order tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "The PO does not exist, or is in a company outside the key's scope."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst does not have Register and edit purchase orders."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "approval",
+                                "when": "The approval rules refuse it - for example it is not waiting on the key's analyst, a reason or typed name is missing, or it is in the wrong state. The message says which."
+                            }
+                        ]
+                    },
+                    "section": "Purchase orders",
+                    "slug": "post-purchase-orders-id-approval-reopen"
                 },
                 {
                     "m": "GET",

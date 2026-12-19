@@ -72,6 +72,10 @@ function apiSerializePurchaseOrder(array $p, bool $full = false): array {
         'contract'        => $rel($p['contract_id'], $p['contract']),
         'company_id'      => $p['tenant_id'],
         'registered_by'   => $p['registered_by'],
+        // 7.0.0 stage 2
+        'requested_by'    => $rel($p['requested_by_user_id'] ?? null, $p['requested_by'] ?? null),
+        'category'        => $rel($p['category_id'] ?? null, $p['category'] ?? null),
+        'expected_delivery_date' => $p['expected_delivery_date'] ?? null,
         'created_at'      => apiIsoDate($p['created']),
         'updated_at'      => apiIsoDate($p['updated']),
     ];
@@ -90,7 +94,8 @@ function apiSerializePurchaseOrder(array $p, bool $full = false): array {
 /** The writable fields, as the service names them. */
 function apiPurchaseOrderInput(array $body): array {
     return array_intersect_key($body, array_flip(['title', 'direction', 'party_type', 'supplier_id', 'customer_tenant_id', 'customer_user_id',
-        'party_name', 'their_reference', 'po_date', 'notes', 'currency', 'total', 'status_id', 'cost_centre_id', 'contract_id', 'lines', 'company_id']));
+        'party_name', 'their_reference', 'po_date', 'notes', 'currency', 'total', 'status_id', 'cost_centre_id', 'contract_id', 'lines', 'company_id',
+        'requested_by_user_id', 'category_id', 'expected_delivery_date']));   // 7.0.0 stage 2
 }
 
 // ---------------------------------------------------------------------------
@@ -217,3 +222,93 @@ function apiPurchaseOrderStatusesList(PDO $conn, array $apiKey, array $params, a
                 'is_default' => (bool)$s['is_default'], 'is_active' => (bool)$s['is_active']];
     }, PurchaseOrdersService::statuses($conn)));
 }
+
+// ===========================================================================
+// Approvals (7.0.0, PO stage 2). Every route goes through PurchaseOrdersService, acting as the
+// key's analyst - who may send, decide, withdraw, resubmit or reopen is decided there, exactly
+// as on screen. An administrator's Override is deliberately screen-only.
+// ===========================================================================
+
+/** The approval as the API returns it - a public contract. */
+function apiSerializePoApproval(array $ap): array {
+    $a = $ap['approval'] ?? null;
+    if (!$a) return ['status' => null, 'chains' => $ap['chains'] ?? []];
+    return [
+        'id' => $a['id'], 'status' => $a['status'], 'chain' => $a['chain'], 'round' => $a['round'],
+        'step' => $a['step_no'] ? ['no' => $a['step_no'], 'name' => ($a['steps'][$a['step_no'] - 1]['name'] ?? '')] : null,
+        'steps' => array_map(function ($s) { return ['no' => $s['no'], 'name' => $s['name'], 'who' => $s['who'], 'state' => $s['state'], 'skip_detail' => $s['skip_detail']]; }, $a['steps']),
+        'waiting_on' => $a['waiting_on_names'],
+        'votes' => $a['mode'] === 'team' ? ['approvals' => $a['approvals'], 'needed' => $a['approvals_required']] : null,
+        'stuck' => $a['stuck'], 'stuck_reason' => $a['stuck_reason'],
+        'started_at' => apiIsoDate($a['started']), 'finished_at' => apiIsoDate($a['finished']),
+        'signoffs' => array_map(function ($x) {
+            return ['step_no' => (int)$x['step_no'], 'step' => $x['step_name'], 'round' => (int)$x['round'], 'decision' => $x['decision'],
+                    'by' => $x['analyst_name'] ?: $x['user_name'], 'portal' => !empty($x['user_id']), 'typed_name' => $x['typed_name'],
+                    'comment' => $x['comment'], 'ip_address' => $x['ip_address'], 'override' => (bool)(int)$x['is_override'], 'at' => apiIsoDate($x['decided_datetime'])];
+        }, $a['signoffs']),
+        'record' => !empty($ap['record']) ? ['file_id' => $ap['record']['item_id'], 'sha256' => $ap['record']['sha256'], 'pdf_file_id' => $ap['record']['pdf_item_id']] : null,
+        'changed_since_approval' => array_map(function ($c) { return ['field' => $c[0], 'approved' => $c[1], 'now' => $c[2]]; }, $ap['changed'] ?? []),
+        'chains' => $ap['chains'] ?? [],
+    ];
+}
+
+/** Runs one approval action and answers with the approval as it now is. */
+function apiPoApprovalDo(PDO $conn, array $apiKey, int $id, callable $do, int $code = 200): void {
+    apiPurchaseOrdersReady($conn);
+    $ctx = ActorContext::fromApiKey($apiKey);
+    try {
+        PurchaseOrdersService::get($conn, $ctx, $id);   // 404 first
+        $do($ctx);
+        apiRespond(apiSerializePoApproval(PurchaseOrdersService::approval($conn, $ctx, $id)), $code);
+    } catch (ServiceError $e) {
+        apiFailFromService($e);
+    }
+}
+
+// GET /purchase-orders/{id}/approval
+function apiPurchaseOrdersApprovalGet(PDO $conn, array $apiKey, array $params, array $body): void {
+    apiPoApprovalDo($conn, $apiKey, (int)$params[0], function () {});
+}
+
+// POST /purchase-orders/{id}/approval   { chain_id? }
+function apiPurchaseOrdersApprovalSend(PDO $conn, array $apiKey, array $params, array $body): void {
+    $id = (int)$params[0];
+    apiPoApprovalDo($conn, $apiKey, $id, function ($ctx) use ($conn, $id, $body) {
+        PurchaseOrdersService::sendForApproval($conn, $ctx, $id, (int)($body['chain_id'] ?? 0) ?: null);
+    }, 201);
+}
+
+// POST /purchase-orders/{id}/approval/decision   { decision: approved|returned|rejected, typed_name, comment }
+function apiPurchaseOrdersApprovalDecide(PDO $conn, array $apiKey, array $params, array $body): void {
+    $id = (int)$params[0];
+    apiPoApprovalDo($conn, $apiKey, $id, function ($ctx) use ($conn, $id, $body) {
+        // The address on the sign-off is the connection's own, never a header the caller sets.
+        PurchaseOrdersService::decideApproval($conn, $ctx, $id, (string)($body['decision'] ?? ''), (string)($body['typed_name'] ?? ''),
+            (string)($body['comment'] ?? ''), substr((string)($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45));
+    });
+}
+
+// POST /purchase-orders/{id}/approval/withdraw   { reason }
+function apiPurchaseOrdersApprovalWithdraw(PDO $conn, array $apiKey, array $params, array $body): void {
+    $id = (int)$params[0];
+    apiPoApprovalDo($conn, $apiKey, $id, function ($ctx) use ($conn, $id, $body) {
+        PurchaseOrdersService::withdrawApproval($conn, $ctx, $id, (string)($body['reason'] ?? ''));
+    });
+}
+
+// POST /purchase-orders/{id}/approval/resubmit   { note? }
+function apiPurchaseOrdersApprovalResubmit(PDO $conn, array $apiKey, array $params, array $body): void {
+    $id = (int)$params[0];
+    apiPoApprovalDo($conn, $apiKey, $id, function ($ctx) use ($conn, $id, $body) {
+        PurchaseOrdersService::resubmitApproval($conn, $ctx, $id, (string)($body['note'] ?? ''));
+    });
+}
+
+// POST /purchase-orders/{id}/approval/reopen   { reason }
+function apiPurchaseOrdersApprovalReopen(PDO $conn, array $apiKey, array $params, array $body): void {
+    $id = (int)$params[0];
+    apiPoApprovalDo($conn, $apiKey, $id, function ($ctx) use ($conn, $id, $body) {
+        PurchaseOrdersService::reopenApproval($conn, $ctx, $id, (string)($body['reason'] ?? ''));
+    });
+}
+
