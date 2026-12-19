@@ -50,13 +50,14 @@
         if (!d.success) { toast(d.error, 'error'); return; }
         const s = d.settings;
         $('gLines').checked = !!s.lines_enabled;
+        $('gCal').checked = !!s.calendar_deliveries;   // 7.0.0
         $('gCur').insertAdjacentHTML('beforeend', (Array.isArray(d.currencies) ? d.currencies : Object.keys(d.currencies || {})).map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join(''));
         $('gCur').value = s.default_currency || '';
         $('gRcv').value = s.dir_code_received;
         $('gIss').value = s.dir_code_issued;
         $('gDays').value = s.overdue_days;
         $('gSave').addEventListener('click', async () => {
-            const r = await post({ action: 'save_general', lines_enabled: $('gLines').checked ? 1 : 0, default_currency: $('gCur').value,
+            const r = await post({ action: 'save_general', lines_enabled: $('gLines').checked ? 1 : 0, calendar_deliveries: $('gCal').checked ? 1 : 0, default_currency: $('gCur').value,
                 dir_code_received: $('gRcv').value, dir_code_issued: $('gIss').value, overdue_days: $('gDays').value });
             if (r.success) toast(T('saved')); else toast(r.error, 'error');
         });

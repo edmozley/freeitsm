@@ -87,6 +87,7 @@ final class PurchaseOrdersService
             'po_approval_restart'  => '0',     // 7.0.0 stage 2: a returned PO carries on from the step that returned it; '1' = from step 1
             'po_after_approval'    => 'lock',  // 7.0.0 slice 6: lock what it was approved on ('lock'), or allow changes with a warning ('warn') - Ed: a setting
             'po_record_on_reject'  => '1',     // 7.0.0 slice 6: write a signed record when a PO is rejected too - Ed: a setting
+            'po_calendar_deliveries' => '0',   // 7.0.0: expected deliveries on the Calendar - off: the Calendar is open to everybody
             'po_portal_documents'  => '0',     // 7.0.0 stage 2: people approving on the portal may download the PO's documents (Ed: a setting, off)
         ];
     }
@@ -109,6 +110,7 @@ final class PurchaseOrdersService
             'overdue_days'      => max(1, min(90, (int)$raw['po_overdue_days'])),
             'approval_restart'  => $raw['po_approval_restart'] === '1',
             'portal_documents'  => $raw['po_portal_documents'] === '1',
+            'calendar_deliveries' => $raw['po_calendar_deliveries'] === '1',
             'after_approval'    => $raw['po_after_approval'] === 'warn' ? 'warn' : 'lock',
             'record_on_reject'  => $raw['po_record_on_reject'] !== '0',
         ];
@@ -141,9 +143,11 @@ final class PurchaseOrdersService
         }
         if (array_key_exists('approval_restart', $in)) $vals['po_approval_restart'] = !empty($in['approval_restart']) ? '1' : '0';
         if (array_key_exists('portal_documents', $in)) $vals['po_portal_documents'] = !empty($in['portal_documents']) ? '1' : '0';
+        if (array_key_exists('calendar_deliveries', $in)) $vals['po_calendar_deliveries'] = !empty($in['calendar_deliveries']) ? '1' : '0';
         if (array_key_exists('after_approval', $in)) $vals['po_after_approval'] = $in['after_approval'] === 'warn' ? 'warn' : 'lock';
         if (array_key_exists('record_on_reject', $in)) $vals['po_record_on_reject'] = !empty($in['record_on_reject']) ? '1' : '0';
         self::writeSettings($conn, $vals);
+        if (array_key_exists('po_calendar_deliveries', $vals)) self::syncCalendar($conn);
         return self::settings($conn);
     }
 
@@ -378,6 +382,7 @@ final class PurchaseOrdersService
             'requested_by'    => $r['requested_by_name'] ?? null,
             'category_id'     => isset($r['category_id']) ? (int)$r['category_id'] : null,
             'category'        => $r['category_name'] ?? null,
+            'expected_delivery_date' => $r['expected_delivery_date'] ?? null,
             'created'         => $r['created_datetime'],
             'updated'         => $r['updated_datetime'],
         ];
@@ -651,6 +656,11 @@ final class PurchaseOrdersService
                 if (!$chk->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'Choose a category from the list.');
             }
             $stage2 = ['requested_by_user_id' => $rq, 'category_id' => $cat];
+            if (self::deliveryReady($conn)) {
+                $ed = (string)$get('expected_delivery_date', '');
+                if ($ed !== '' && !preg_match('/^\d{4}-\d{2}-\d{2}$/', substr($ed, 0, 10))) throw new ServiceError('validation', 'invalid_field', 'The expected delivery date is not a date.');
+                $stage2['expected_delivery_date'] = $ed !== '' ? substr($ed, 0, 10) : null;
+            }
         }
 
         $row = ['direction' => $direction, 'party_type' => $partyType, 'supplier_id' => $supplierId, 'customer_tenant_id' => $customerTenant,
@@ -727,6 +737,7 @@ final class PurchaseOrdersService
         }
         if ($number) self::audit($conn, $id, $ctx, 'number', null, $number);
         if (!$before) self::fireWorkflow($conn, 'purchase_order.registered', $id);   // 7.0.0 stage 2
+        self::syncCalendar($conn);   // expected deliveries, when that setting is on
         return $id;
     }
 
@@ -772,6 +783,26 @@ final class PurchaseOrdersService
     // 19 Dec 2026 - wiki Purchase-Orders-Design, "Stage 2 - how approvals are built".
     // POs are the subject 'purchase_order': the four approval*() methods below are what
     // the engine asks of them.
+
+    /** Is the expected delivery column there (7.0.0)? */
+    public static function deliveryReady(PDO $conn): bool
+    {
+        static $known = null;
+        if ($known !== null) return $known;
+        try { $conn->query("SELECT expected_delivery_date FROM purchase_orders LIMIT 0"); return $known = true; }
+        catch (Throwable $e) { return $known = false; }
+    }
+
+    /** Rewrite the expected deliveries on the Calendar (includes/po_delivery_calendar.php) - never fails a save. */
+    public static function syncCalendar(PDO $conn): void
+    {
+        try {
+            require_once __DIR__ . '/../po_delivery_calendar.php';
+            syncPurchaseOrderCalendar($conn);
+        } catch (Throwable $e) {
+            error_log('purchase order calendar sync: ' . $e->getMessage());
+        }
+    }
 
     /** Are the stage 2 columns there (Requested by, Category)? */
     public static function stage2Ready(PDO $conn): bool
@@ -1302,6 +1333,7 @@ final class PurchaseOrdersService
     public static function afterApprovalChange(PDO $conn, int $id): void
     {
         self::tellApproval($conn, $id);
+        self::syncCalendar($conn);   // a rejected PO's delivery leaves the calendar
         // Workflow triggers: what just happened, read from the approval's own latest event.
         try {
             $a = approvalLatest($conn, 'purchase_order', $id);

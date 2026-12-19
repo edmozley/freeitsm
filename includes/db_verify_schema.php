@@ -7668,6 +7668,7 @@ return [
         'registered_by_analyst_id' => 'INT NULL',
         'requested_by_user_id'     => 'INT NULL',   // 7.0.0 stage 2: whose manager a manager step means
         'category_id'              => 'INT NULL',   // 7.0.0 stage 2
+        'expected_delivery_date'   => 'DATE NULL',  // 7.0.0 stage 2: includes/po_delivery_calendar.php
         'created_datetime'         => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'updated_datetime'         => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
         'is_demo'                  => 'TINYINT(1) NOT NULL DEFAULT 0',

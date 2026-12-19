@@ -51,6 +51,7 @@ return [
         'direction'      => 'Which way',
         // 7.0.0 stage 2
         'requested_by'   => 'Requested by',
+        'expected_delivery_date' => 'Expected delivery',
         'requested_by_search' => 'Type to find the person who asked for it...',
         'requested_by_hint' => 'Optional. A "manager" approval step goes to this person\'s manager.',
         'category'       => 'Category',
@@ -257,6 +258,8 @@ return [
         'restart_desc'   => 'After an approver returns a PO for corrections and it is resubmitted, does it carry on from the step that returned it, or start again from the first step?',
         'restart_carry'  => 'Carry on from the step that returned it',
         'restart_first'  => 'Start again from the first step',
+        'calendar_deliveries' => 'Show expected deliveries on the Calendar',
+        'calendar_deliveries_desc' => 'Puts each live purchase order\'s expected delivery date on the Calendar, as "Delivery due: PO-2026-0042 (supplier)". Everybody who can open the Calendar sees these entries - including people without Purchase orders - so only the number and the other party are shown.',
         'after_approval' => 'After a PO is fully approved',
         'after_approval_desc' => 'Whether what it was approved on - total, currency, category, cost centre, Requested by, the other party - can still be changed. Locked, a change means reopening it (with a reason) and sending it for approval again.',
         'after_lock'     => 'Lock what it was approved on',

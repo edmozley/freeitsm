@@ -11667,6 +11667,7 @@ CREATE TABLE IF NOT EXISTS `purchase_orders` (
     `registered_by_analyst_id` INT NULL,
     `requested_by_user_id`     INT NULL,   -- 7.0.0 stage 2: the person who asked for it; a manager step uses their manager
     `category_id`              INT NULL,   -- 7.0.0 stage 2: purchase_order_categories
+    `expected_delivery_date`   DATE NULL,  -- 7.0.0 stage 2: on the Calendar when Settings -> General says so
     `created_datetime`         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_datetime`         DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     `is_demo`                  TINYINT(1) NOT NULL DEFAULT 0,

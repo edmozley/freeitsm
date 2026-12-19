@@ -119,6 +119,7 @@
             + fact('field.cost_centre', esc(po.cost_centre))
             + fact('field.category', esc(po.category))
             + fact('field.requested_by', esc(po.requested_by))
+            + fact('field.expected_delivery_date', esc(date(po.expected_delivery_date)))
             + fact('field.contract', po.contract ? '<a href="' + window.PO_ROOT + 'contracts/view.php?id=' + po.contract_id + '">' + esc(po.contract) + '</a>' : '')
             + fact('field.registered_by', esc(po.registered_by) + ' <span class="po-dim">' + esc(when(po.created)) + '</span>')
             + '</dl>' + (po.notes ? '<div class="po-notes">' + esc(po.notes) + '</div>' : '') + '</div>';
@@ -395,6 +396,7 @@
             + '<label class="po-field po-full">' + esc(T('field.title')) + '<input name="title" maxlength="255" required value="' + esc(po.title) + '"></label>'
             + '<label class="po-field">' + esc(T('field.their_reference')) + '<input name="their_reference" maxlength="100" value="' + esc(po.their_reference) + '"></label>'
             + '<label class="po-field">' + esc(T('field.po_date')) + '<input type="date" name="po_date" value="' + esc(po.po_date) + '"></label>'
+            + (look.stage2 ? '<label class="po-field">' + esc(T('field.expected_delivery_date')) + '<input type="date" name="expected_delivery_date" value="' + esc(po.expected_delivery_date) + '"></label>' : '')
             + '<label class="po-field">' + esc(T('field.currency')) + '<select name="currency">' + curList(look.currencies).concat(po.currency && !curList(look.currencies).includes(po.currency) ? [po.currency] : []).map(c => '<option' + (c === po.currency ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select></label>'
             + '<label class="po-field">' + esc(T('field.total')) + '<input type="number" step="0.01" min="0" name="total" value="' + esc(po.total) + '"' + (lines ? ' readonly title="' + esc(T('field.total_from_lines')) + '"' : '') + '></label>'
             + '<label class="po-field">' + esc(T('field.status')) + '<select name="status_id">' + look.statuses.map(s => '<option value="' + s.id + '"' + (s.id === po.status_id || (!po.status_id && s.is_default) ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('') + '</select></label>'
@@ -495,7 +497,7 @@
 
         $('poSave').addEventListener('click', async () => {
             const data = { action: 'save', id: window.PO_ID || 0 };
-            ['title', 'their_reference', 'po_date', 'currency', 'total', 'status_id', 'cost_centre_id', 'contract_id', 'notes', 'supplier_id', 'customer_tenant_id', 'customer_user_id', 'party_name', 'category_id', 'requested_by_user_id'].forEach(n => {
+            ['title', 'their_reference', 'po_date', 'currency', 'total', 'status_id', 'cost_centre_id', 'contract_id', 'notes', 'supplier_id', 'customer_tenant_id', 'customer_user_id', 'party_name', 'category_id', 'requested_by_user_id', 'expected_delivery_date'].forEach(n => {
                 const el = form.querySelector('[name="' + n + '"]');
                 if (el && !el.disabled) data[n] = el.value;   // a locked field is left out: the server keeps it
             });

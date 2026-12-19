@@ -85,6 +85,10 @@ $panel = function (string $id) use ($activeTabId) {
                 '<div class="po-set-pair"><label>' . htmlspecialchars(t('purchase-orders.direction.received')) . ' <input type="text" id="gRcv" maxlength="8"></label>'
                 . '<label>' . htmlspecialchars(t('purchase-orders.direction.issued')) . ' <input type="text" id="gIss" maxlength="8"></label></div>'
                 . '<div class="dflt">' . $S('default_is', ['v' => t('purchase-orders.settings.dir_codes_default')]) . '</div>');
+            // 7.0.0: off - the Calendar is open to people without Purchase orders (Ed, 19 Dec 2026).
+            $row($S('calendar_deliveries'), $S('calendar_deliveries_desc'),
+                '<label class="toggle-label"><span class="toggle-switch"><input type="checkbox" id="gCal" aria-label="' . $S('calendar_deliveries') . '"><span class="toggle-slider"></span></span></label>'
+                . '<div class="dflt">' . $S('default_is', ['v' => t('purchase-orders.settings.off')]) . '</div>');
             $row($S('overdue_days'), $S('overdue_hint'),
                 '<div class="po-set-pair"><input type="number" id="gDays" min="1" max="90"> <span>' . $S('working_days') . '</span></div>'
                 . '<div class="dflt">' . $S('default_is', ['v' => '5']) . '</div>', 'gDays');
@@ -278,7 +282,7 @@ $panel = function (string $id) use ($activeTabId) {
         </div>
     </div>
 
-    <script src="../../assets/js/purchase-orders-settings.js?v=7"></script>
+    <script src="../../assets/js/purchase-orders-settings.js?v=8"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

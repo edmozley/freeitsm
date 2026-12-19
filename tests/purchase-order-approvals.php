@@ -49,7 +49,7 @@ $tenant = (int)$conn->query("SELECT id FROM tenants ORDER BY id LIMIT 1")->fetch
 $restartBefore = $conn->query("SELECT setting_value FROM system_settings WHERE setting_key = 'po_approval_restart'")->fetchColumn();
 $docsBefore = $conn->query("SELECT setting_value FROM system_settings WHERE setting_key = 'po_portal_documents'")->fetchColumn();
 $s6Before = [];
-foreach (['po_after_approval', 'po_record_on_reject'] as $k) {
+foreach (['po_after_approval', 'po_record_on_reject', 'po_calendar_deliveries'] as $k) {
     $st = $conn->prepare("SELECT setting_value FROM system_settings WHERE setting_key = ?");
     $st->execute([$k]);
     $s6Before[$k] = $st->fetchColumn();
@@ -360,6 +360,30 @@ try {
     $log = (string)$conn->query("SELECT step_log FROM workflow_executions WHERE workflow_id = $wf2 ORDER BY id DESC LIMIT 1")->fetchColumn();
     ok('...and the workflow step fails saying why', stripos($log, 'waiting for approval') !== false, substr($log, 0, 200));
 
+    echo "\nExpected delivery on the Calendar (slice 7)\n" . str_repeat('=', 72) . "\n";
+    $calFor = function (int $poId) use ($conn): array {
+        $n = (string)$conn->query("SELECT number FROM purchase_orders WHERE id = $poId")->fetchColumn();
+        $st = $conn->prepare("SELECT title, start_datetime FROM calendar_events WHERE source = 'po_delivery' AND title LIKE ?");
+        $st->execute(['%' . $n . ' %']);
+        return $st->fetchAll(PDO::FETCH_ASSOC);
+    };
+    PurchaseOrdersService::saveSettings($conn, ['calendar_deliveries' => 0]);
+    $pc = $po(['title' => 'ZZ approval PO secret title', 'expected_delivery_date' => date('Y-m-d', strtotime('+10 days'))]);
+    ok('setting off (the default): no calendar entry', $calFor($pc) === []);
+    PurchaseOrdersService::saveSettings($conn, ['calendar_deliveries' => 1]);
+    $ev = $calFor($pc);
+    ok('setting on: the expected delivery is on the calendar, on its day', count($ev) === 1 && substr($ev[0]['start_datetime'], 0, 10) === date('Y-m-d', strtotime('+10 days')));
+    ok('...showing only the number and the supplier - never the title', strpos($ev[0]['title'] ?? '', 'ZZ Approvals Supplier') !== false && strpos($ev[0]['title'] ?? '', 'secret') === false, $ev[0]['title'] ?? '');
+    PurchaseOrdersService::save($conn, $ctx, ['expected_delivery_date' => date('Y-m-d', strtotime('+12 days'))], $pc);
+    $ev = $calFor($pc);
+    ok('moving the date moves the entry', count($ev) === 1 && substr($ev[0]['start_datetime'], 0, 10) === date('Y-m-d', strtotime('+12 days')));
+    $ac = PurchaseOrdersService::sendForApproval($conn, $ctx, $pc);
+    approvalDecide($conn, (int)$ac['id'], ['analyst_id' => $sup], 'rejected', 'ZZ Supervisor', 'ZZ no budget', $ip);
+    PurchaseOrdersService::afterApprovalChange($conn, $pc);
+    ok('a rejected PO leaves the calendar', $calFor($pc) === []);
+    PurchaseOrdersService::saveSettings($conn, ['calendar_deliveries' => 0]);
+    ok('turning the setting off clears every delivery entry', (int)$conn->query("SELECT COUNT(*) FROM calendar_events WHERE source = 'po_delivery'")->fetchColumn() === 0);
+
     echo "\nWaiting for me, restart setting, delete\n" . str_repeat('=', 72) . "\n";
     $mine = approvalWaitingFor($conn, $m2);
     ok('a team member sees it in Waiting for me', in_array($p3, array_column($mine, 'subject_id'), true));
@@ -391,6 +415,7 @@ try {
         if ($v === false) $conn->prepare("DELETE FROM system_settings WHERE setting_key = ?")->execute([$k]);
         else $conn->prepare("UPDATE system_settings SET setting_value = ? WHERE setting_key = ?")->execute([$v, $k]);
     }
+    PurchaseOrdersService::syncCalendar($conn);   // the install's own deliveries, as its setting says
     if ($docsBefore === false) $conn->exec("DELETE FROM system_settings WHERE setting_key = 'po_portal_documents'");
     else $conn->prepare("UPDATE system_settings SET setting_value = ? WHERE setting_key = 'po_portal_documents'")->execute([$docsBefore]);
     if ($restartBefore === false) $conn->exec("DELETE FROM system_settings WHERE setting_key = 'po_approval_restart'");
