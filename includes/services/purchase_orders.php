@@ -1450,6 +1450,36 @@ final class PurchaseOrdersService
         }
     }
 
+    /**
+     * The Watchtower card (7.0.0 stage 2): what is waiting on this analyst, what is overdue,
+     * which approvals are stuck (nobody can decide them - an administrator must), and this
+     * month's spend - one figure per currency, rejected POs left out. Only POs this analyst
+     * may see, as everywhere else.
+     */
+    public static function watchtowerSummary(PDO $conn, int $analystId): array
+    {
+        $ctx = new ActorContext($analystId, null, 'ui', 'en', '');
+        $rows = self::list($conn, $ctx, ['limit' => 500]);
+        $stuck = 0;
+        if (self::stage2Ready($conn) && approvalsReady($conn)) {
+            $ids = array_column($rows, 'id');
+            if ($ids) {
+                $st = $conn->query("SELECT * FROM approvals WHERE subject_type = 'purchase_order' AND status = 'pending' AND subject_id IN (" . implode(',', array_map('intval', $ids)) . ")");
+                foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $a) if (approvalProgress($conn, $a)['stuck']) $stuck++;
+            }
+        }
+        $month = date('Y-m');
+        $thisMonth = array_values(array_filter($rows, function ($r) use ($month) { return substr((string)($r['po_date'] ?: $r['created']), 0, 7) === $month; }));
+        return [
+            'allowed'    => true,
+            'total'      => count($rows),
+            'waiting_me' => count(self::waitingOn($conn, $analystId)),
+            'overdue'    => count(array_filter($rows, function ($r) { return $r['overdue']; })),
+            'stuck'      => $stuck,
+            'spend'      => array_map(function ($t) { return ['currency' => $t['currency'], 'total' => $t['total'], 'text' => Money::format($t['total'], $t['currency'])]; }, self::totals($thisMonth)),
+        ];
+    }
+
     /** Reopen an approved PO, with a reason, so it can be changed and sent again (slice 6). */
     public static function reopenApproval(PDO $conn, ActorContext $ctx, int $id, string $reason): array
     {

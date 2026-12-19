@@ -69,6 +69,7 @@ function wtExtCards(PDO $conn, array $data, string $scope, int $analystId): arra
         'contracts'      => fn() => wtExtContracts($data['contracts'] ?? null),
         'software'       => fn() => wtExtSoftware($data['software'] ?? null),
         'domains'        => fn() => wtExtDomains($data['domains'] ?? null),
+        'purchase_orders' => fn() => wtExtPurchaseOrders($data['purchase_orders'] ?? null),   // 7.0.0
         'knowledge'      => fn() => wtExtKnowledge($data['knowledge'] ?? null),
         'assets'         => fn() => wtExtAssets($data['assets'] ?? null),
         'tasks'          => fn() => wtExtTasks($data['tasks'] ?? null),
@@ -224,6 +225,21 @@ function wtExtDomains(?array $dm): ?array
     if ((int)$dm['weak'] > 0) $l[] = wtExtLine($T('weak', ['count' => (int)$dm['weak']]), 'amber', 'domains/');
     if (!$red && !$amber) $l[] = wtExtLine($T('all_clear', ['count' => (int)($dm['total'] ?? 0)]), 'green');
     return ['title' => t('watchtower.cards.domains'), 'link' => 'domains/', 'dot' => $red ? 'red' : ($amber ? 'amber' : 'green'), 'metrics' => $m, 'lines' => $l];
+}
+
+/** Purchase orders (7.0.0) - mirrors renderPurchaseOrders() in watchtower/index.php. */
+function wtExtPurchaseOrders(?array $po): ?array
+{
+    if (!$po || empty($po['allowed'])) return null;
+    $T = fn(string $k, array $p = []) => t('watchtower.purchase_orders.' . $k, $p);
+    $mine = (int)$po['waiting_me']; $over = (int)$po['overdue']; $stuck = (int)$po['stuck'];
+    $m = [wtExtMetric($mine, $T('metric_mine'), $mine > 0 ? 'amber' : 'muted', 'purchase-orders/?tile=mine'),
+          wtExtMetric($over, $T('metric_overdue'), $over > 0 ? 'red' : 'muted', 'purchase-orders/?tile=overdue'),
+          wtExtMetric($stuck, $T('metric_stuck'), $stuck > 0 ? 'red' : 'muted', 'purchase-orders/')];
+    $l = [];
+    foreach ($po['spend'] ?? [] as $sp) $l[] = wtExtLine($T('spend_month', ['amount' => $sp['text']]), 'neutral', 'purchase-orders/');
+    if (!$mine && !$over && !$stuck && !$l) $l[] = wtExtLine($T('all_clear'), 'green');
+    return ['title' => t('watchtower.cards.purchase_orders'), 'link' => 'purchase-orders/', 'dot' => ($over || $stuck) ? 'red' : ($mine ? 'amber' : 'green'), 'metrics' => $m, 'lines' => $l];
 }
 
 function wtExtKnowledge(?array $kb): ?array

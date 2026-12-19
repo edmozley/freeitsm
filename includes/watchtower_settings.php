@@ -60,6 +60,7 @@ function wtCardRegistry(): array
         'software'       => ['element' => 'wtSoftware',      'module' => 'software'],
         'domains'        => ['element' => 'wtDomains',       'module' => 'domains'],
         'access'         => ['element' => 'wtAccess',        'module' => 'access'],
+        'purchase_orders' => ['element' => 'wtPurchaseOrders', 'module' => 'purchase-orders'],   // 7.0.0 PO stage 2
         'knowledge'      => ['element' => 'wtKnowledge',     'module' => 'knowledge'],
         'assets'         => ['element' => 'wtAssets',        'module' => 'assets'],
         'tasks'          => ['element' => 'wtTasks',         'module' => 'tasks'],
@@ -161,6 +162,8 @@ function wtImpersonalCards(): array
         // email down for everybody: it is the whole team's problem, not the
         // owner's alone. Same reasoning as contracts.
         'domains',
+        // 7.0.0: purchase orders have no owner to narrow to; what waits on ME is already personal.
+        'purchase_orders',
     ];
 }
 

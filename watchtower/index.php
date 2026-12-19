@@ -624,6 +624,21 @@ try {
                 <div class="wt-card-body"><div class="wt-card-loading"><div class="wt-spinner"></div></div></div>
             </div>
 
+            <!-- Purchase orders (7.0.0 PO stage 2): what waits on me, overdue, stuck approvals,
+                 this month's spend. Data: PurchaseOrdersService::watchtowerSummary(). -->
+            <div class="wt-card" id="wtPurchaseOrders">
+                <div class="wt-card-header">
+                    <div class="wt-card-header-left">
+                        <div class="wt-card-icon" style="background:#065f46;">
+                            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"></path><line x1="9" y1="7" x2="15" y2="7"></line><polyline points="9 13 11 15 15 11"></polyline></svg>
+                        </div>
+                        <div class="wt-card-name"><a href="../purchase-orders/"><?php echo htmlspecialchars(t('watchtower.cards.purchase_orders')); ?></a></div>
+                    </div>
+                    <div class="wt-status-dot" id="wtPoDot"></div>
+                </div>
+                <div class="wt-card-body"><div class="wt-card-loading"><div class="wt-spinner"></div></div></div>
+            </div>
+
             <!-- Knowledge -->
             <div class="wt-card" id="wtKnowledge">
                 <div class="wt-card-header">
@@ -1115,6 +1130,27 @@ try {
         setBody('wtAccess', html);
     }
 
+    /** Purchase orders (7.0.0). TRAP: mirrored by wtExtPurchaseOrders() for the browser extension. */
+    function renderPurchaseOrders(d) {
+        const po = d.purchase_orders;
+        const card = document.getElementById('wtPurchaseOrders');
+        if (!po || po.allowed === false) { if (card) card.style.display = 'none'; return; }
+        const T = (k, p) => window.t('watchtower.purchase_orders.' + k, p);
+        const mine = po.waiting_me || 0, over = po.overdue || 0, stuck = po.stuck || 0;
+        setDot('wtPoDot', (over || stuck) ? 'red' : (mine ? 'amber' : 'green'));
+        let html = '<div class="wt-metrics">'
+            + metric(mine, T('metric_mine'), mine > 0 ? '#f59e0b' : '#94a3b8', '../purchase-orders/?tile=mine')
+            + metric(over, T('metric_overdue'), over > 0 ? '#ef4444' : '#94a3b8', '../purchase-orders/?tile=overdue')
+            + metric(stuck, T('metric_stuck'), stuck > 0 ? '#ef4444' : '#94a3b8', '../purchase-orders/')
+            + '</div><div class="wt-attention">';
+        if (stuck > 0) html += attentionItem('red', T('stuck', { count: stuck }));
+        if (over > 0) html += attentionItem('red', T('overdue', { count: over }));
+        (po.spend || []).forEach(sp => { html += attentionItem('blue', escapeHtml(T('spend_month', { amount: sp.text }))); });
+        if (!mine && !over && !stuck && !(po.spend || []).length) html += attentionItem('green', T('all_clear'));
+        html += '</div>';
+        setBody('wtPurchaseOrders', html);
+    }
+
     function renderDomains(d) {
         const dm = d.domains;
         const card = document.getElementById('wtDomains');
@@ -1462,6 +1498,7 @@ try {
                 renderSoftware(d);
                 renderDomains(d);
                 renderAccess(d);
+                renderPurchaseOrders(d);
                 renderKnowledge(d);
                 renderAssets(d);
                 renderTasks(d);

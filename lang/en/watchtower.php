@@ -78,6 +78,8 @@ return [
         'card_domains_desc'        => 'Domain registrations and certificates about to lapse, and domains without a transfer lock.',
         'card_access'              => 'Access',
         'card_access_desc'         => 'Access reviews overdue, removals not done, leavers still holding access, services nobody owns, and privileged access given this week.',
+        'card_purchase_orders'     => 'Purchase orders',   // 7.0.0
+        'card_purchase_orders_desc' => 'Purchase orders waiting for you to approve, overdue and stuck approvals, and this month\'s spend.',
         'card_knowledge'           => 'Knowledge',
         'card_knowledge_desc'      => 'Recent articles and reviews now overdue.',
         'card_assets'              => 'Assets',
@@ -120,6 +122,7 @@ return [
         'software'       => 'Software',
         'domains'        => 'Domains',
         'access'         => 'Access',
+        'purchase_orders' => 'Purchase orders',   // 7.0.0
         'knowledge'      => 'Knowledge',
         'assets'         => 'Assets',
         'tasks'          => 'Tasks',
@@ -241,6 +244,16 @@ return [
         'none'              => 'No access services yet',
     ],
 
+    // Purchase orders (7.0.0 PO stage 2): what waits on me, overdue, stuck approvals, this month's spend.
+    'purchase_orders' => [
+        'metric_mine'    => 'Waiting for me',
+        'metric_overdue' => 'Overdue',
+        'metric_stuck'   => 'Stuck',
+        'stuck'          => '<span class="wt-attention-bold">{count}</span> approval(s) stuck - nobody can decide the step; an administrator can override it',
+        'overdue'        => '<span class="wt-attention-bold">{count}</span> purchase order(s) waiting too long',
+        'spend_month'    => 'Spend this month: {amount}',
+        'all_clear'      => 'Nothing waiting',
+    ],
     'domains' => [
         'metric_30d' => '30 days',
         'metric_90d' => '90 days',
