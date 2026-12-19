@@ -17,6 +17,8 @@ return [
     'username_or_email' => 'Имя пользователя или эл. почта',
     'password' => 'Пароль',
     'sign_in' => 'Войти',
+    'keep_signed_in' => 'Не выходить из системы {days} дн.',
+    'keep_signed_in_one' => 'Не выходить из системы 1 день',
     'forgot' => 'Забыли пароль?',
     'email' => 'Эл. почта',
     'email_placeholder' => 'you@example.com',

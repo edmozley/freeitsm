@@ -413,6 +413,11 @@ return [
         'col_domain' => 'Домен',
         'col_expires' => 'Истекает',
         'col_grade' => 'Оценка',
+        'purchase_orders' => 'Заказы на закупку',
+        'col_po' => 'Заказ на закупку',
+        'col_po_date' => 'Дата',
+        'col_po_total' => 'Всего',
+        'po_spend_year' => 'Расходы за {year}: {amount}',
         'col_as' => 'Как',
         'domain_role' => [
             'registrar' => 'Регистратор',
