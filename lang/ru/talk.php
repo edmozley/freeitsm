@@ -101,6 +101,7 @@ return [
         'search_purchase_orders' => 'заказы на закупку',
         'get_purchase_order' => 'заказ на закупку',
         'purchase_order_spend' => 'расходы по заказам на закупку',
+        'purchase_orders_waiting_for_me' => 'заказы на закупку, ожидающие вашего согласования',
         'find_file' => 'Файлы',
         'search_wiki' => 'инженерная вики',
         'job_run' => 'запуски фоновых заданий',
