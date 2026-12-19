@@ -11806,7 +11806,7 @@ CREATE TABLE IF NOT EXISTS `approvals` (
     `chain_id`              INT NULL,
     `chain_name`            VARCHAR(100) NULL,
     `steps`                 MEDIUMTEXT NOT NULL,       -- the snapshot, with skipped / skip_detail per step
-    `status`                VARCHAR(12) NOT NULL DEFAULT 'pending',   -- pending | returned | approved | rejected | withdrawn
+    `status`                VARCHAR(12) NOT NULL DEFAULT 'pending',   -- pending | returned | approved | rejected | withdrawn | reopened
     `step_no`               INT NULL,
     `round`                 INT NOT NULL DEFAULT 1,
     `approver_id`           INT NULL,                  -- the current step: a named analyst...
