@@ -134,7 +134,7 @@ if ($isAdmin) {
     <title><?php echo htmlspecialchars(pageTitle('system', t('system.integrations.title'), 'Microsoft 365')); ?></title>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/theme.css?v=31">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/integrations.css?v=3">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/integrations.css?v=4">
     <style>
         body {
             --accent: var(--sys-accent, #546e7a);

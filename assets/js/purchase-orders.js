@@ -31,6 +31,14 @@
     const toast = (m, type) => window.showToast ? window.showToast(m, type || 'success') : null;
     /** Currency codes from Money::favourites() - a plain list (older replies were keyed by code). */
     const curList = (c) => Array.isArray(c) ? c : Object.keys(c || {});
+    /**
+     * A currency dropdown's options: the shared list (assets/js/money.js - the install's favourites,
+     * then every current currency, as Leases, Consumables and Projects offer) - or, on a page without
+     * it, the favourites alone. The PO's own currency is always kept.
+     */
+    const curOptions = (selected, favs) => window.Money && window.Money.optionsHtml
+        ? window.Money.optionsHtml(selected)
+        : curList(favs).concat(selected && !curList(favs).includes(selected) ? [selected] : []).map(c => '<option' + (c === selected ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
 
     function statusPill(po) {
         if (!po.status) return '';
@@ -600,6 +608,24 @@
 
     // ------------------------------------------------------------------ lines into assets and stock (7.0.0 stage 3)
     /** A small dialog in the house look; returns its root. Buttons with data-x close it. */
+    /**
+     * Opens a search box's results list downwards, or - when there is not room for it below the
+     * box but there is more room above (the box is near the bottom of the screen) - upwards,
+     * sitting right on top of the box. Call it each time the list is shown (it is measured).
+     */
+    function placeList(input, list) {
+        list.classList.remove('up');
+        list.style.bottom = '';
+        if (list.hidden) return;
+        const box = input.getBoundingClientRect();
+        const need = Math.min(list.scrollHeight, 240) + 8;   // .po-pick-list's max-height, and a little air
+        const below = window.innerHeight - box.bottom, above = box.top;
+        if (below >= need || above <= below) return;
+        const host = (list.offsetParent || list.parentElement).getBoundingClientRect();
+        list.classList.add('up');
+        list.style.bottom = Math.round(host.bottom - box.top + 4) + 'px';
+    }
+
     function dialogBox(title, bodyHtml, okLabel) {
         const box = document.createElement('div');
         box.className = 'modal active';
@@ -676,6 +702,7 @@
                 const list = box.querySelector('#poStkList');
                 list.innerHTML = items.map(i => '<button type="button" data-id="' + i.id + '" data-name="' + esc(i.name) + '">' + esc(i.name + (i.part_number ? ' (' + i.part_number + ')' : '')) + '</button>').join('');
                 list.hidden = !items.length;
+                placeList(box.querySelector('#poStkQ'), list);
                 list.querySelectorAll('button').forEach(b => b.addEventListener('mousedown', (e) => { e.preventDefault(); box.querySelector('#poStkId').value = b.dataset.id; box.querySelector('#poStkQ').value = b.dataset.name; list.hidden = true; }));
             };
             box.querySelector('#poStkQ').addEventListener('input', () => { box.querySelector('#poStkId').value = ''; clearTimeout(t2); t2 = setTimeout(find, 200); });
@@ -849,7 +876,7 @@
             + '<label class="po-field">' + esc(T('field.their_reference')) + '<input name="their_reference" maxlength="100" value="' + esc(po.their_reference) + '"></label>'
             + '<label class="po-field">' + esc(T('field.po_date')) + '<input type="date" name="po_date" value="' + esc(po.po_date) + '"></label>'
             + (look.stage2 ? '<label class="po-field">' + esc(T('field.expected_delivery_date')) + '<input type="date" name="expected_delivery_date" value="' + esc(po.expected_delivery_date) + '"></label>' : '')
-            + '<label class="po-field">' + esc(T('field.currency')) + '<select name="currency">' + curList(look.currencies).concat(po.currency && !curList(look.currencies).includes(po.currency) ? [po.currency] : []).map(c => '<option' + (c === po.currency ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select></label>'
+            + '<label class="po-field">' + esc(T('field.currency')) + '<select name="currency">' + curOptions(po.currency, look.currencies) + '</select></label>'
             + '<label class="po-field">' + esc(T(taxOn && !lines ? (incl ? 'field.amount_gross' : 'field.amount_net') : 'field.total')) + '<input type="number" step="0.01" min="0" name="total" value="' + esc(lines ? po.total : entered) + '"' + (lines ? ' readonly title="' + esc(T('field.total_from_lines')) + '"' : '') + '></label>'
             + (taxOn && !lines ? '<label class="po-field">' + esc(T('field.tax_rate')) + rateSel('name="tax_rate_id"', window.PO_ID ? (po.tax_rate_id || (po.total_tax != null ? '' : startRate)) : startRate) + '</label>' : '')
             + (taxOn ? '<div class="po-field po-full po-dim" id="poTaxSum"></div>' : '')
@@ -902,6 +929,7 @@
                             + (i.sub ? '<small>' + esc(i.sub) + '</small>' : '') + '</button>').join('')
                         + (onAdd && q && !items.some(i => i.name.toLowerCase() === q.toLowerCase()) ? '<button type="button" class="po-pick-add" data-add="1">' + esc(T('field.add_supplier', { name: q })) + '</button>' : '');
                     list.hidden = !list.innerHTML;
+                    placeList(input, list);   // upwards near the bottom of the screen
                     list.querySelectorAll('button').forEach(b => b.addEventListener('mousedown', async (e) => {
                         e.preventDefault();
                         if (b.dataset.add) {

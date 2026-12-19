@@ -74,7 +74,7 @@ $activeTab = in_array($_GET['tab'] ?? '', ['devices', 'types', 'software'], true
     <script src="<?php echo BASE_URL; ?>assets/js/chart.min.js?v=4.6.1"></script>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/theme.css?v=31">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/integrations.css?v=3">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>assets/css/integrations.css?v=4">
     <style>
         body {
             --accent: var(--sys-accent, #546e7a);

@@ -90,11 +90,16 @@
 .po-seg label:last-child { border-right: 0; }
 .po-seg input { width: auto; }
 .po-pick { position: relative; }
-.po-pick-list { position: absolute; z-index: 20; left: 0; right: 0; top: 100%; margin-top: var(--space-1, 4px); background: var(--surface); border: 1px solid var(--border);
-                border-radius: var(--radius-md, 6px); max-height: 240px; overflow-y: auto; box-shadow: var(--shadow); }
+.po-pick-list { position: absolute; z-index: 20; left: 0; right: 0; top: 100%; margin-top: var(--space-1, 4px); background: var(--surface-2, var(--surface));
+                border: 1px solid var(--border); border-top: 2px solid var(--accent); border-radius: var(--radius-md, 6px); max-height: 240px; overflow-y: auto; box-shadow: var(--shadow-3); }
+/* TRAP: --shadow is a COLOUR in theme.css, not a shadow - box-shadow: var(--shadow) is invalid and draws nothing, which is why
+   this list looked like part of the form. --shadow-3 is the drop shadow for things that float. The raised background and the
+   accent edge make it read as a pop-up over the form, in light and dark. */
+.po-pick-list.up { border-top: 1px solid var(--border); border-bottom: 2px solid var(--accent); }
 .po-pick-list button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: var(--space-2, 8px) var(--space-2, 8px); cursor: pointer; font: inherit; font-size: var(--font-size-lg, 14px); color: var(--text); }
 .po-pick-list button:hover { background: var(--surface-hover); }
 .po-pick-list .po-pick-add { color: var(--accent); font-weight: 600; }
+.po-pick-list.up { top: auto; margin-top: 0; }   /* opened upwards by placeList(); its bottom is set to the box's top */
 .po-pick-list button small { display: block; color: var(--text-muted); font-size: var(--font-size-sm, 12px); }   /* the second line: a person's email */
 /* 7.0.0: the Linked records search - a second line per result, the keyboard's choice, nothing found */
 /* A fixed size, so the dialog does not jump about as the results change. */

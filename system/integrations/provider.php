@@ -66,7 +66,7 @@ $companies    = $multiCompany ? getAllTenants($conn, true) : [];
     <title><?php echo htmlspecialchars(pageTitle('system', t('system.integrations.title'), $meta['name'])); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=31">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../../assets/css/integrations.css?v=3">
+    <link rel="stylesheet" href="../../assets/css/integrations.css?v=4">
     <style>
         /* Only what this page alone draws. The container, cards, table, fields,
            buttons and modal all come from integrations.css — see that file for

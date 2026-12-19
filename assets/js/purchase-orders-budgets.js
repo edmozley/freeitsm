@@ -141,7 +141,9 @@
         const curs = curList(look.currencies);
         const cur = b ? b.currency : s.default_currency;
         if (!curs.includes(cur)) curs.push(cur);
-        $('bmCurrency').innerHTML = curs.map(c => '<option' + (c === cur ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
+        // Every current currency (favourites first), as everywhere else - assets/js/money.js.
+        $('bmCurrency').innerHTML = window.Money && window.Money.optionsHtml ? window.Money.optionsHtml(cur)
+            : curs.map(c => '<option' + (c === cur ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
         $('bmAmount').value = b ? b.amount : '';
         $('bmOwner').innerHTML = '<option value="">' + esc(TP('field.none')) + '</option>' + look.owners.map(o => '<option value="' + o.id + '"' + (b && b.owner_analyst_id === o.id ? ' selected' : '') + '>' + esc(o.name) + '</option>').join('');
         $('bmNotes').value = b ? (b.notes || '') : '';

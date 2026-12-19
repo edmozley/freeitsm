@@ -73,7 +73,7 @@
 .asv-pick .asv-picked button { background: none; border: none; cursor: pointer; color: var(--text-muted); font-size: var(--font-size-xl); line-height: 1; }
 .asv-pick-results {
     position: absolute; left: 0; right: 0; top: 100%; z-index: 20; margin-top: 2px; max-height: 240px; overflow-y: auto;
-    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md, 6px); box-shadow: var(--shadow);
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-md, 6px); box-shadow: var(--shadow-3);   /* not var(--shadow): that is a colour, and drew nothing */
 }
 .asv-pick-results button {
     display: block; width: 100%; text-align: left; padding: 7px 10px; background: none; border: none; cursor: pointer;

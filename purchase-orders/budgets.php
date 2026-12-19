@@ -13,6 +13,7 @@
 session_start();
 require_once '../config.php';
 require_once '../includes/functions.php';
+require_once '../includes/money.php';   // the currency list (favourites, then every current currency) - assets/js/money.js
 require_once '../includes/i18n.php';
 require_once '../includes/timezone.php';
 require_once '../includes/theme.php';
@@ -37,13 +38,15 @@ $budgetId = (int)($_GET['id'] ?? 0);
     <title><?php echo htmlspecialchars(pageTitle('purchase-orders', t('purchase-orders.nav.budgets'))); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=31">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/purchase-orders.css?v=21">
+    <link rel="stylesheet" href="../assets/css/purchase-orders.css?v=23">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
     <?php echo Tz::scriptTag(); ?>
     <script src="../assets/js/tz.js?v=5"></script>
     <script src="../assets/js/i18n.js?v=4"></script>
+    <?php echo Money::scriptTag(); ?>
+    <script src="../assets/js/money.js?v=1"></script>
     <script>window.PO_BUDGETS_API = '../api/purchase-orders/budgets.php'; window.PO_BUDGET_ID = <?php echo $budgetId; ?>; window.PO_ROOT = '../';</script>
 </head>
 <body class="page-shell">
@@ -92,7 +95,7 @@ $budgetId = (int)($_GET['id'] ?? 0);
         </div>
     </div>
 
-    <script src="../assets/js/purchase-orders-budgets.js?v=2"></script>
+    <script src="../assets/js/purchase-orders-budgets.js?v=3"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

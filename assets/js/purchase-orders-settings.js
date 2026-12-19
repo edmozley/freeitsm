@@ -52,7 +52,9 @@
         $('gLines').checked = !!s.lines_enabled;
         $('gCal').checked = !!s.calendar_deliveries;   // 7.0.0
         $('gRecv').checked = !!s.received_qty;         // 7.0.0 stage 3
-        $('gCur').insertAdjacentHTML('beforeend', (Array.isArray(d.currencies) ? d.currencies : Object.keys(d.currencies || {})).map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join(''));
+        // Every current currency (favourites first) after "the install's currency" - assets/js/money.js.
+        $('gCur').insertAdjacentHTML('beforeend', window.Money && window.Money.optionsHtml ? window.Money.optionsHtml(s.default_currency || '')
+            : (Array.isArray(d.currencies) ? d.currencies : Object.keys(d.currencies || {})).map(c => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join(''));
         $('gCur').value = s.default_currency || '';
         $('gRcv').value = s.dir_code_received;
         $('gIss').value = s.dir_code_issued;
@@ -485,7 +487,8 @@
             else if (r.question === 'Direction') val = '<select data-k="value">' + opt('received', window.t('purchase-orders.direction.received'), r.value) + opt('issued', window.t('purchase-orders.direction.issued'), r.value) + '</select>';
             else val = '<input data-k="value" ' + (r.question === 'Total' ? 'type="number" step="0.01" min="0"' : 'type="text" maxlength="255"') + ' value="' + esc(r.value) + '">';
             const cur = r.question === 'Total' && r.op !== 'is_empty'
-                ? '<select data-k="currency" aria-label="' + esc(T('currency')) + '">' + (ap.currencies || []).concat(r.currency && !(ap.currencies || []).includes(r.currency) ? [r.currency] : []).map(x => opt(x, x, r.currency)).join('') + '</select>' : '';
+                ? '<select data-k="currency" aria-label="' + esc(T('currency')) + '">' + (window.Money && window.Money.optionsHtml ? window.Money.optionsHtml(r.currency)
+                    : (ap.currencies || []).concat(r.currency && !(ap.currencies || []).includes(r.currency) ? [r.currency] : []).map(x => opt(x, x, r.currency)).join('')) + '</select>' : '';
             return '<div class="po-cond-row" data-rule="' + i + '"><select data-k="question" data-redraw="1">' + ap.fields.map(f => opt(f, fieldLabel(f), r.question)).join('') + '</select>'
                 + '<select data-k="op" data-redraw="1">' + opsFor(r.question).map(o => opt(o, T('op_' + o), r.op)).join('') + '</select>' + val + cur
                 + '<button type="button" class="table-action-btn delete" data-act="cond-del" data-ref="' + ref + '" data-i="' + i + '" title="' + esc(T('remove')) + '" aria-label="' + esc(T('remove')) + '">' + ICON_BIN + '</button></div>';
