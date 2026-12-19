@@ -26,11 +26,11 @@
     const API = (window.PO_ROOT || '../') + 'api/purchase-orders/assistant.php';
     let ctx = null, state = null, busy = false, opened = false;
 
-    /** The assistant's Markdown, kept to what the prompt allows: "## " headings, "- " bullets and **bold**. Everything is escaped first. */
+    /** The assistant's Markdown, kept to what the prompt allows: "## " headings, "- " bullets, **bold** and *italics*. Everything is escaped first. */
     function md(text) {
         const out = []; let list = false;
         String(text || '').split(/\r?\n/).forEach(line => {
-            const bold = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+            const bold = s => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>').replace(/(^|[^*])\*([^*\s][^*]*?)\*(?!\*)/g, '$1<em>$2</em>');
             const li = line.match(/^\s*[-*]\s+(.*)$/);
             if (li) { if (!list) { out.push('<ul>'); list = true; } out.push('<li>' + bold(li[1]) + '</li>'); return; }
             if (list) { out.push('</ul>'); list = false; }

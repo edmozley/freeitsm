@@ -166,7 +166,7 @@ TXT;
         if ($name !== null) {
             $m = self::matchSupplier($conn, $name);
             $fields['supplier'] = $m
-                ? ['value' => $m['id'], 'label' => $m['name'], 'note' => strcasecmp($m['name'], $name) === 0 ? null : 'read as "' . $name . '"']
+                ? ['value' => $m['id'], 'label' => $m['name'], 'note' => $m['exact'] ? null : 'read as "' . $name . '"']
                 : ['value' => null, 'label' => $name, 'note' => 'not one of your suppliers yet - add it while registering'];
         }
         if (($v = $str($raw['their_reference'] ?? null, 100)) !== null) $fields['their_reference'] = ['value' => $v];
@@ -214,7 +214,11 @@ TXT;
         return ['fields' => $fields, 'lines' => $lines, 'prices_include_tax' => is_bool($incl) ? $incl : null, 'warnings' => $warn];
     }
 
-    /** The install's supplier this name means, or null: exact (ignoring case), then without "Ltd", "Limited", "Inc"... */
+    /**
+     * The install's supplier this name means, or null: exact (ignoring case), then without "Ltd", "Limited", "Inc"...
+     * 'exact' says the document named it as the install does (its legal or trading name) - the form then
+     * shows no "read as" note, even though it labels the supplier by its trading name.
+     */
     public static function matchSupplier(PDO $conn, string $name): ?array
     {
         $norm = function (string $s): string {
@@ -229,8 +233,8 @@ TXT;
         foreach ($conn->query("SELECT id, legal_name, trading_name FROM suppliers WHERE COALESCE(is_active, 1) = 1")->fetchAll(PDO::FETCH_ASSOC) as $s) {
             foreach ([$s['legal_name'], $s['trading_name']] as $n) {
                 if (!$n) continue;
-                if (strcasecmp(trim($n), trim($name)) === 0) return ['id' => (int)$s['id'], 'name' => $s['trading_name'] ?: $s['legal_name']];
-                if ($norm($n) === $want) $best = $best ?: ['id' => (int)$s['id'], 'name' => $s['trading_name'] ?: $s['legal_name']];
+                if (strcasecmp(trim($n), trim($name)) === 0) return ['id' => (int)$s['id'], 'name' => $s['trading_name'] ?: $s['legal_name'], 'exact' => true];
+                if ($norm($n) === $want) $best = $best ?: ['id' => (int)$s['id'], 'name' => $s['trading_name'] ?: $s['legal_name'], 'exact' => false];
             }
         }
         return $best;

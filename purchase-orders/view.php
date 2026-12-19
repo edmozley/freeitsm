@@ -79,7 +79,7 @@ if ($poId > 0) {
     </div>
     <script src="../assets/js/pdf-writer.js?v=4"></script><?php /* 7.0.0 slice 6: the signed approval PDF, made from the record's own data */ ?>
     <script src="../assets/js/purchase-orders.js?v=19"></script>
-    <script src="../assets/js/purchase-orders-assistant.js?v=1"></script>
+    <script src="../assets/js/purchase-orders-assistant.js?v=2"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

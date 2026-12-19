@@ -65,6 +65,7 @@ try {
     ok('matched by its legal name', (PurchaseOrderAssistant::matchSupplier($conn, 'ZZ Brightline Office Supplies Ltd')['id'] ?? 0) === $sup);
     ok('...or trading name, ignoring capitals', (PurchaseOrderAssistant::matchSupplier($conn, 'zz brightline')['id'] ?? 0) === $sup);
     ok('..."Limited" for "Ltd" is the same supplier', (PurchaseOrderAssistant::matchSupplier($conn, 'ZZ Brightline Office Supplies Limited')['id'] ?? 0) === $sup);
+    ok('named exactly as the install has it (its legal name): no "read as" note, though labelled by its trading name', (function () use ($conn) { $p = PurchaseOrderAssistant::interpret($conn, ['supplier_name' => 'ZZ Brightline Office Supplies Ltd']); return array_key_exists('note', $p['fields']['supplier']) && $p['fields']['supplier']['note'] === null && $p['fields']['supplier']['label'] === 'ZZ Brightline'; })());
     ok('a supplier the install does not have is never made up', PurchaseOrderAssistant::matchSupplier($conn, 'ZZ Nobody Trading Co') === null);
 
     echo "\nA quote, interpreted\n" . str_repeat('=', 72) . "\n";
