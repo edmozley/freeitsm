@@ -50,6 +50,10 @@
  *   extra        => [part type => ['label' => ..., 'code' => fn(PDO, array $recordRow): string]]
  *   select_extra => extra record columns the extra parts read ('direction')
  *   noun         => 'project' - for messages
+ *   counter_optional => true lets the format leave the counter out (7.0.0 stage 3, PO
+ *                   budgets only: BDGT-2026-SW_LIC). Then nothing is claimed, the number is
+ *                   the parts alone, and one that already exists is REFUSED (a conflict),
+ *                   never renumbered. Every other profile still needs its counter.
  *
  * @wiki Project-Numbering-Developer-Guide
  */
@@ -165,9 +169,12 @@ final class NumberingEngine
                 throw new InvalidArgumentException('Unknown part in the number.');
             }
         }
-        if ($seq !== 1) throw new InvalidArgumentException('The number needs the counter, once.');
+        // TRAP (7.0.0 stage 3): only a profile marked counter_optional (PO budgets) may leave
+        // the counter out - Projects and PO numbers must keep it, or two records would build
+        // the same number.
+        if ($seq > 1 || ($seq === 0 && empty($pf['counter_optional']))) throw new InvalidArgumentException('The number needs the counter, once.');
         if ($year > 1) throw new InvalidArgumentException('The year can be in the number once.');
-        if ($reset === 'yearly' && $year === 0) {
+        if ($seq === 1 && $reset === 'yearly' && $year === 0) {
             throw new InvalidArgumentException('A counter that restarts every year needs the year in the number - otherwise next year would issue the same numbers again. Add the year, or restart never.');
         }
         return $clean;
@@ -283,6 +290,22 @@ final class NumberingEngine
         $extraCodes = [];
         foreach ($pf['extra'] ?? [] as $type => $def) $extraCodes[$type] = (string)($def['code'])($conn, $row);
         $key = self::counterKey($cfg, $vals, $year, $extraCodes, $pf);
+
+        // No counter in the format (counter_optional profiles only): the parts alone, once.
+        // A clash cannot be wound on - it is refused, and the record keeps no number.
+        if (!array_filter($cfg['parts'], function ($x) { return ($x['t'] ?? '') === 'seq'; })) {
+            $number = self::build($cfg, $vals, $codes, $year, 0, $extraCodes);
+            try {
+                $upd = $conn->prepare("UPDATE {$pf['records']} SET {$pf['number_col']} = ?, {$pf['issued_col']} = UTC_TIMESTAMP() WHERE id = ? AND {$pf['number_col']} IS NULL");
+                $upd->execute([$number, $recordId]);
+            } catch (PDOException $e) {
+                if ((string)$e->getCode() !== '23000') throw $e;
+                throw new ServiceError('conflict', 'duplicate_number', 'There is already a ' . $pf['noun'] . ' numbered ' . $number . '. Choose different values, or add the counter to the format.');
+            }
+            if ($upd->rowCount() !== 1) return null;
+            if ($onIssued) $onIssued($recordId, $number);
+            return $number;
+        }
 
         for ($attempt = 0; $attempt < 20; $attempt++) {
             $n = self::claim($conn, $pf, $key);

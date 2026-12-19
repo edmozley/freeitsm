@@ -36,6 +36,7 @@ require_once __DIR__ . '/../entity_links.php';   // entityLink() for linked reco
 require_once __DIR__ . '/../rbac.php';
 require_once __DIR__ . '/../approvals.php';      // 7.0.0 stage 2: the approval engine (POs are a subject)
 require_once __DIR__ . '/purchase_order_tax.php'; // 7.0.0 stage 3: tax rates and the net/tax/gross split
+require_once __DIR__ . '/purchase_order_budgets.php'; // 7.0.0 stage 3: budgets (#533)
 
 final class PurchaseOrdersService
 {
@@ -91,6 +92,12 @@ final class PurchaseOrdersService
             'po_calendar_deliveries' => '0',   // 7.0.0: expected deliveries on the Calendar - off: the Calendar is open to everybody
             'po_portal_documents'  => '0',     // 7.0.0 stage 2: people approving on the portal may download the PO's documents (Ed: a setting, off)
             'po_amounts_entered'   => 'net',   // 7.0.0 stage 3: amounts are typed net (or 'gross', tax included) - stamped on each PO
+            // 7.0.0 stage 3 - budgets (#533; wiki Purchase-Orders-Design "Stage 3"), each a setting:
+            'po_budget_year_month' => '1',     // the budget year starts on this month...
+            'po_budget_year_day'   => '1',     // ...and day (default 1 January; #533 would pick 1 June)
+            'po_budget_over'       => 'warn',  // going over: warn, or 'block'
+            'po_budget_commit'     => 'approved', // a PO counts once approved, or once 'ordered'
+            'po_budget_counts'     => 'net',   // budgets count net, or 'gross'
         ];
     }
 
@@ -116,6 +123,11 @@ final class PurchaseOrdersService
             'after_approval'    => $raw['po_after_approval'] === 'warn' ? 'warn' : 'lock',
             'record_on_reject'  => $raw['po_record_on_reject'] !== '0',
             'amounts_entered'   => $raw['po_amounts_entered'] === 'gross' ? 'gross' : 'net',
+            'budget_year_month' => max(1, min(12, (int)$raw['po_budget_year_month'])),
+            'budget_year_day'   => max(1, min(31, (int)$raw['po_budget_year_day'])),
+            'budget_over'       => $raw['po_budget_over'] === 'block' ? 'block' : 'warn',
+            'budget_commit'     => $raw['po_budget_commit'] === 'ordered' ? 'ordered' : 'approved',
+            'budget_counts'     => $raw['po_budget_counts'] === 'gross' ? 'gross' : 'net',
         ];
     }
 
@@ -150,6 +162,14 @@ final class PurchaseOrdersService
         if (array_key_exists('after_approval', $in)) $vals['po_after_approval'] = $in['after_approval'] === 'warn' ? 'warn' : 'lock';
         if (array_key_exists('record_on_reject', $in)) $vals['po_record_on_reject'] = !empty($in['record_on_reject']) ? '1' : '0';
         if (array_key_exists('amounts_entered', $in)) $vals['po_amounts_entered'] = $in['amounts_entered'] === 'gross' ? 'gross' : 'net';
+        if (array_key_exists('budget_year_month', $in) || array_key_exists('budget_year_day', $in)) {
+            $m = (int)($in['budget_year_month'] ?? 1); $d = (int)($in['budget_year_day'] ?? 1);
+            if ($m < 1 || $m > 12 || $d < 1 || $d > 31 || !checkdate($m, $d, 2024)) throw new ServiceError('validation', 'invalid_field', 'Choose the day the budget year starts on.');
+            $vals['po_budget_year_month'] = (string)$m; $vals['po_budget_year_day'] = (string)$d;
+        }
+        if (array_key_exists('budget_over', $in)) $vals['po_budget_over'] = $in['budget_over'] === 'block' ? 'block' : 'warn';
+        if (array_key_exists('budget_commit', $in)) $vals['po_budget_commit'] = $in['budget_commit'] === 'ordered' ? 'ordered' : 'approved';
+        if (array_key_exists('budget_counts', $in)) $vals['po_budget_counts'] = $in['budget_counts'] === 'gross' ? 'gross' : 'net';
         self::writeSettings($conn, $vals);
         if (array_key_exists('po_calendar_deliveries', $vals)) self::syncCalendar($conn);
         return self::settings($conn);
@@ -328,6 +348,7 @@ final class PurchaseOrdersService
         return "SELECT po.*,"
             . ($s2 ? " pcat.name AS category_name, COALESCE(NULLIF(rq.preferred_name, ''), rq.display_name, rq.email) AS requested_by_name," : "")
             . (PurchaseOrderTax::ready($conn) ? " ptr.tax_rate_name," : "")   // 7.0.0 stage 3
+            . (PurchaseOrderBudgets::ready($conn) ? " pb.code AS budget_code, pb.name AS budget_name," : "")
             . " s.name AS status_name, s.stage AS status_stage, s.colour AS status_colour,
                        sp.legal_name AS supplier_legal_name, sp.trading_name AS supplier_trading_name,
                        ct.name AS customer_name, COALESCE(NULLIF(cu.preferred_name, ''), cu.display_name, cu.email) AS customer_person,
@@ -343,7 +364,8 @@ final class PurchaseOrdersService
                   LEFT JOIN contracts c ON c.id = po.contract_id
                   LEFT JOIN analysts a ON a.id = po.registered_by_analyst_id"
             . ($s2 ? " LEFT JOIN purchase_order_categories pcat ON pcat.id = po.category_id LEFT JOIN users rq ON rq.id = po.requested_by_user_id" : "")
-            . (PurchaseOrderTax::ready($conn) ? " LEFT JOIN (SELECT id AS tr_id, name AS tax_rate_name FROM purchase_order_tax_rates) ptr ON ptr.tr_id = po.tax_rate_id" : "");
+            . (PurchaseOrderTax::ready($conn) ? " LEFT JOIN (SELECT id AS tr_id, name AS tax_rate_name FROM purchase_order_tax_rates) ptr ON ptr.tr_id = po.tax_rate_id" : "")
+            . (PurchaseOrderBudgets::ready($conn) ? " LEFT JOIN purchase_order_budgets pb ON pb.id = po.budget_id" : "");
     }
 
     /** One row as the screens and APIs see it. */
@@ -396,6 +418,8 @@ final class PurchaseOrdersService
             'total_net'       => isset($r['total_net']) ? (float)$r['total_net'] : null,
             'total_tax'       => isset($r['total_tax']) ? (float)$r['total_tax'] : null,
             'prices_include_tax' => isset($r['prices_include_tax']) ? (bool)$r['prices_include_tax'] : null,
+            'budget_id'       => isset($r['budget_id']) ? (int)$r['budget_id'] : null,   // 7.0.0 stage 3
+            'budget'          => isset($r['budget_id']) ? trim(($r['budget_code'] ?? '') . ' ' . ($r['budget_name'] ?? '')) : null,
             'created'         => $r['created_datetime'],
             'updated'         => $r['updated_datetime'],
         ];
@@ -528,6 +552,7 @@ final class PurchaseOrdersService
         $po['links'] = self::links($conn, $ctx, $id);
         $po['documents'] = self::documents($conn, $id, $r['files_folder_id'] !== null ? (int)$r['files_folder_id'] : null, $r['original_item_id'] !== null ? (int)$r['original_item_id'] : null);
         $po['numbering_values'] = NumberingEngine::valuesFor($conn, self::numberingProfile(), $id);
+        $po['budget_check'] = PurchaseOrderBudgets::checkPo($conn, $id);   // 7.0.0 stage 3: what is left, with and without it
         return $po;
     }
 
@@ -669,6 +694,10 @@ final class PurchaseOrdersService
         $taxRow = self::taxFor($conn, $settings, $in, $before, $total, $lines, $id);
         if (array_key_exists('total', $taxRow)) $total = $taxRow['total'];
         unset($taxRow['total']);
+        // 7.0.0 stage 3: the budget - issued POs only, same company and currency (or picked for it).
+        if (PurchaseOrderBudgets::ready($conn)) {
+            $taxRow['budget_id'] = PurchaseOrderBudgets::forPoSave($conn, $in, $before, $tenantId !== null ? (int)$tenantId : null, $direction, $currency, $date, $costCentre);
+        }
 
         // 7.0.0 stage 2: who asked for it (a person - a manager step uses their manager) and its category.
         $stage2 = [];
@@ -852,6 +881,7 @@ final class PurchaseOrdersService
                    'cost_centre_id' => "SELECT CONCAT(code, ' ', name) FROM cost_centres WHERE id = ?",
                    'contract_id' => "SELECT title FROM contracts WHERE id = ?",
                    'category_id' => "SELECT name FROM purchase_order_categories WHERE id = ?",
+                   'budget_id' => "SELECT TRIM(CONCAT(COALESCE(code, ''), ' ', name)) FROM purchase_order_budgets WHERE id = ?",
                    'tax_rate_id' => "SELECT CONCAT(name, ' (', TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM percent)), '%)') FROM purchase_order_tax_rates WHERE id = ?",
                    'requested_by_user_id' => "SELECT COALESCE(NULLIF(preferred_name, ''), display_name, email) FROM users WHERE id = ?"];
         if (isset($lookup[$field])) {
@@ -1125,6 +1155,7 @@ final class PurchaseOrdersService
     public static function sendForApproval(PDO $conn, ActorContext $ctx, int $id, ?int $chainId = null): array
     {
         self::mustRegister($conn, $ctx, $id);
+        PurchaseOrderBudgets::enforce($conn, $id);   // 7.0.0 stage 3: Settings -> Budgets may say a budget may not go over
         try {
             $a = approvalStart($conn, 'purchase_order', $id, $ctx->actorId, $chainId ?: null);
             self::afterApprovalChange($conn, $id);
@@ -1154,6 +1185,7 @@ final class PurchaseOrdersService
         self::mustRegister($conn, $ctx, $id);
         $a = approvalLatest($conn, 'purchase_order', $id);
         if (!$a) throw new ServiceError('validation', 'approval', 'It is not in approval.');
+        PurchaseOrderBudgets::enforce($conn, $id);   // 7.0.0 stage 3: corrected, it still may not take its budget over
         try {
             $r = approvalResubmit($conn, (int)$a['id'], $ctx->actorId, self::settings($conn)['approval_restart'], $note);
             self::afterApprovalChange($conn, $id);

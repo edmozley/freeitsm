@@ -7675,6 +7675,7 @@ return [
         'total_net'                => 'DECIMAL(18,2) NULL',
         'total_tax'                => 'DECIMAL(18,2) NULL',
         'prices_include_tax'       => 'TINYINT(1) NULL',
+        'budget_id'                => 'INT NULL',   // 7.0.0 stage 3: includes/services/purchase_order_budgets.php
         'created_datetime'         => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'updated_datetime'         => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
         'is_demo'                  => 'TINYINT(1) NOT NULL DEFAULT 0',
@@ -7735,6 +7736,54 @@ return [
     ],
     // ⚠️ counter_key is the PK (db_verify.php's $primaryKeys): the claim is one statement.
     'purchase_order_number_counters' => [
+        'counter_key'      => 'VARCHAR(190) NOT NULL',
+        'next_value'       => 'BIGINT NOT NULL DEFAULT 1',
+        'updated_datetime' => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
+    ],
+    // PO budgets (7.0.0 stage 3, #533) - includes/services/purchase_order_budgets.php.
+    // Pools within a budget year, optionally tied to a cost centre (Ed, 19 Dec 2026).
+    'purchase_order_budgets' => [
+        'id'                    => 'INT NOT NULL AUTO_INCREMENT',
+        'tenant_id'             => 'INT NULL',
+        'code'                  => 'VARCHAR(80) NULL',   // the numbering builder, issued once
+        'code_issued_datetime'  => 'DATETIME NULL',
+        'name'                  => 'VARCHAR(150) NOT NULL',
+        'budget_year'           => 'INT NOT NULL',
+        'starts_on'             => 'DATE NOT NULL',      // stamped when made: a later change of the
+        'ends_on'               => 'DATE NOT NULL',      //   year's start never moves an old budget
+        'amount'                => 'DECIMAL(18,2) NOT NULL DEFAULT 0',
+        'currency'              => "VARCHAR(3) NOT NULL DEFAULT 'GBP'",
+        'cost_centre_id'        => 'INT NULL',
+        'owner_analyst_id'      => 'INT NULL',
+        'notes'                 => 'TEXT NULL',
+        'is_active'             => 'TINYINT(1) NOT NULL DEFAULT 1',
+        'created_by_analyst_id' => 'INT NULL',
+        'created_datetime'      => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'updated_datetime'      => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
+        'is_demo'               => 'TINYINT(1) NOT NULL DEFAULT 0',
+    ],
+    'purchase_order_budget_number_lists' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'name'             => 'VARCHAR(60) NOT NULL',
+        'display_order'    => 'INT NOT NULL DEFAULT 0',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+    ],
+    'purchase_order_budget_number_list_values' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'list_id'          => 'INT NOT NULL',
+        'code'             => 'VARCHAR(20) NOT NULL',
+        'label'            => 'VARCHAR(100) NULL',
+        'display_order'    => 'INT NOT NULL DEFAULT 0',
+        'is_active'        => 'TINYINT(1) NOT NULL DEFAULT 1',
+    ],
+    // ⚠️ Composite PK (budget_id, list_id) - declared in db_verify.php's $primaryKeys.
+    'purchase_order_budget_number_values' => [
+        'budget_id'        => 'INT NOT NULL',
+        'list_id'          => 'INT NOT NULL',
+        'value_id'         => 'INT NOT NULL',
+    ],
+    // ⚠️ counter_key is the PK (db_verify.php's $primaryKeys).
+    'purchase_order_budget_number_counters' => [
         'counter_key'      => 'VARCHAR(190) NOT NULL',
         'next_value'       => 'BIGINT NOT NULL DEFAULT 1',
         'updated_datetime' => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',

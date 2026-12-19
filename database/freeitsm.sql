@@ -11673,6 +11673,7 @@ CREATE TABLE IF NOT EXISTS `purchase_orders` (
     `total_net`                DECIMAL(18,2) NULL,  -- net and tax, stored; `total` stays the gross (what it costs)
     `total_tax`                DECIMAL(18,2) NULL,
     `prices_include_tax`       TINYINT(1) NULL,     -- how its amounts were typed (Settings -> Tax rates), stamped on the PO
+    `budget_id`                INT NULL,            -- 7.0.0 stage 3: purchase_order_budgets - issued POs only, same currency
     `created_datetime`         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_datetime`         DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     `is_demo`                  TINYINT(1) NOT NULL DEFAULT 0,
@@ -11687,6 +11688,7 @@ CREATE TABLE IF NOT EXISTS `purchase_orders` (
     KEY `idx_purchase_orders_date` (`po_date`),
     KEY `idx_purchase_orders_category` (`category_id`),
     KEY `idx_purchase_orders_requested_by` (`requested_by_user_id`),
+    KEY `idx_purchase_orders_budget` (`budget_id`),
     CONSTRAINT `fk_purchase_orders_status` FOREIGN KEY (`status_id`) REFERENCES `purchase_order_statuses` (`id`) ON DELETE SET NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
@@ -11775,6 +11777,74 @@ CREATE TABLE IF NOT EXISTS `purchase_order_number_values` (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS `purchase_order_number_counters` (
+    `counter_key`       VARCHAR(190) NOT NULL,
+    `next_value`        BIGINT NOT NULL DEFAULT 1,
+    `updated_datetime`  DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`counter_key`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- ---- PO budgets (7.0.0 stage 3, discussion #533): named pools within a budget year,
+-- each optionally tied to a cost centre (Ed, 19 Dec 2026 - wiki Purchase-Orders-Design,
+-- "Stage 3"). includes/services/purchase_order_budgets.php. The id (`code`) comes from the
+-- shared NumberingEngine with its own lists, values and counters below; for budgets the
+-- counter may be left out (BDGT-2026-SW_LIC) and a clash is then refused.
+CREATE TABLE IF NOT EXISTS `purchase_order_budgets` (
+    `id`                    INT NOT NULL AUTO_INCREMENT,
+    `tenant_id`             INT NULL,
+    `code`                  VARCHAR(80) NULL,        -- issued once by the numbering builder, never changed
+    `code_issued_datetime`  DATETIME NULL,
+    `name`                  VARCHAR(150) NOT NULL,
+    `budget_year`           INT NOT NULL,            -- named by the calendar year it starts in
+    `starts_on`             DATE NOT NULL,           -- stamped from Settings -> Budgets when made: moving the
+    `ends_on`               DATE NOT NULL,           --   year's start later never moves an old budget
+    `amount`                DECIMAL(18,2) NOT NULL DEFAULT 0,   -- the approved amount
+    `currency`              VARCHAR(3) NOT NULL DEFAULT 'GBP',
+    `cost_centre_id`        INT NULL,
+    `owner_analyst_id`      INT NULL,
+    `notes`                 TEXT NULL,
+    `is_active`             TINYINT(1) NOT NULL DEFAULT 1,
+    `created_by_analyst_id` INT NULL,
+    `created_datetime`      DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_datetime`      DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    `is_demo`               TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_po_budgets_code` (`code`),
+    KEY `idx_po_budgets_tenant_year` (`tenant_id`, `budget_year`),
+    KEY `idx_po_budgets_cost_centre` (`cost_centre_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `purchase_order_budget_number_lists` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `name`              VARCHAR(60) NOT NULL,
+    `display_order`     INT NOT NULL DEFAULT 0,
+    `created_datetime`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `purchase_order_budget_number_list_values` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `list_id`           INT NOT NULL,
+    `code`              VARCHAR(20) NOT NULL,
+    `label`             VARCHAR(100) NULL,
+    `display_order`     INT NOT NULL DEFAULT 0,
+    `is_active`         TINYINT(1) NOT NULL DEFAULT 1,
+    PRIMARY KEY (`id`),
+    KEY `idx_pobnlv_list` (`list_id`),
+    CONSTRAINT `fk_pobnlv_list` FOREIGN KEY (`list_id`) REFERENCES `purchase_order_budget_number_lists` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `purchase_order_budget_number_values` (
+    `budget_id`         INT NOT NULL,
+    `list_id`           INT NOT NULL,
+    `value_id`          INT NOT NULL,
+    PRIMARY KEY (`budget_id`, `list_id`),
+    KEY `ix_pobnv_value` (`value_id`),
+    CONSTRAINT `fk_pobnv_budget` FOREIGN KEY (`budget_id`) REFERENCES `purchase_order_budgets` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_pobnv_list` FOREIGN KEY (`list_id`) REFERENCES `purchase_order_budget_number_lists` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_pobnv_value` FOREIGN KEY (`value_id`) REFERENCES `purchase_order_budget_number_list_values` (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `purchase_order_budget_number_counters` (
     `counter_key`       VARCHAR(190) NOT NULL,
     `next_value`        BIGINT NOT NULL DEFAULT 1,
     `updated_datetime`  DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
