@@ -57,7 +57,7 @@ $S = fn(string $k, array $p = []) => htmlspecialchars(t('access.settings.' . $k,
     <?php include '../includes/header.php'; ?>
 
     <div class="container access-container">
-        <div class="tab-content active" id="tab-reviews">
+        <div class="acc-settings-page"><?php /* TRAP: a plain wrapper, never a .tab-content - "One page" draws a heading per .tab-content, and this one made "Reviews" appear twice. */ ?>
             <div class="section-header"><h2><?php echo htmlspecialchars(t('access.nav.settings')); ?></h2></div>
             <div class="asv-unavailable" id="arsUnavailable" hidden><?php echo $S('not_ready'); ?></div>
 

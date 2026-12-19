@@ -153,6 +153,11 @@ $WRITE_EXEMPT = [
     'api/change-management/submit_cab_vote.php'  => 'a CAB vote - needs a change_cab_members row, not write access',
     'api/change-management/decide_approval.php'  => 'the named approver deciding - identity, not write access',
     'api/forms/decide_catalogue_approval.php'    => 'the named approver deciding - identity, not write access',
+    // Access services moved to the Access module (Access-Module-Design) but the endpoint kept its
+    // address: a Forms-only analyst reaches only action=options (a read). Every write first calls
+    // requireModuleAccessJson('access') and then accessRights() per action - Access's permissions,
+    // not Forms' (GH #566). A Forms write guard here would wrongly refuse Access managers.
+    'api/forms/access_services.php'              => 'every write belongs to the Access module and is gated by its own permissions',
     // A read: the match is "ChangesService::linkTicket" in a comment (2026-12-05).
     'api/change-management/list.php'             => 'a read - the pattern matches a comment',
 ];
