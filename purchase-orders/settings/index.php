@@ -57,7 +57,7 @@ $panel = function (string $id) use ($activeTabId) {
     <title><?php echo htmlspecialchars(pageTitle('purchase-orders', t('purchase-orders.nav.settings'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=31">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../../assets/css/purchase-orders.css?v=4">
+    <link rel="stylesheet" href="../../assets/css/purchase-orders.css?v=7">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -135,6 +135,82 @@ $panel = function (string $id) use ($activeTabId) {
             </table>
         </div>
         <?php endif; ?>
+
+        <?php if (settingsTabVisible($visibleTabs, 'approvals')): /* 7.0.0 stage 2 */ ?>
+        <div <?php echo $panel('approvals'); ?> data-capability="<?php echo capKey(Cap::PURCHASE_ORDERS_APPROVALS); ?>">
+            <div class="section-header"><div><h2><?php echo $S('tab_approvals'); ?></h2><p class="po-set-intro"><?php echo $S('approvals_intro'); ?></p></div></div>
+            <div id="apNotReady" class="po-hint warn" hidden><?php echo $S('approvals_not_ready'); ?></div>
+            <?php
+            $row($S('restart'), $S('restart_desc'),
+                '<select id="apRestart"><option value="0">' . $S('restart_carry') . '</option><option value="1">' . $S('restart_first') . '</option></select>'
+                . '<div class="dflt">' . $S('default_is', ['v' => t('purchase-orders.settings.restart_carry')]) . '</div>', 'apRestart');
+            ?>
+            <div class="set-actions"><button type="button" class="btn btn-primary" id="apSaveSettings"><?php echo $C('save'); ?></button></div>
+            <div class="section-header po-set-sub">
+                <div><h3><?php echo $S('chains'); ?></h3></div>
+                <button type="button" class="btn btn-primary" id="apAdd"><?php echo $C('add'); ?></button>
+            </div>
+            <table class="po-set-table">
+                <thead><tr>
+                    <th><?php echo $S('col_chain'); ?></th><th><?php echo $S('col_when'); ?></th><th><?php echo $S('col_steps'); ?></th>
+                    <th><?php echo $S('status_order'); ?></th><th><?php echo $S('status_state'); ?></th><th><?php echo $S('col_actions'); ?></th>
+                </tr></thead>
+                <tbody id="apBody"></tbody>
+            </table>
+        </div>
+        <?php endif; ?>
+
+        <?php if (settingsTabVisible($visibleTabs, 'categories')): ?>
+        <div <?php echo $panel('categories'); ?> data-capability="<?php echo capKey(Cap::PURCHASE_ORDERS_CATEGORIES); ?>">
+            <div class="section-header">
+                <div><h2><?php echo $S('tab_categories'); ?></h2><p class="po-set-intro"><?php echo $S('categories_intro'); ?></p></div>
+                <button type="button" class="btn btn-primary" id="caAdd"><?php echo $C('add'); ?></button>
+            </div>
+            <table class="po-set-table">
+                <thead><tr>
+                    <th><?php echo $S('category_name'); ?></th><th><?php echo $S('status_order'); ?></th><th><?php echo $S('col_in_use'); ?></th>
+                    <th><?php echo $S('status_state'); ?></th><th><?php echo $S('col_actions'); ?></th>
+                </tr></thead>
+                <tbody id="caBody"></tbody>
+            </table>
+        </div>
+        <?php endif; ?>
+    </div>
+
+    <!-- An approval chain (7.0.0 stage 2) - drawn by approvalChainDialog() -->
+    <div class="modal" id="poChainModal" aria-hidden="true">
+        <div class="modal-content po-set-modal po-chain-modal">
+            <div class="modal-header" id="cmTitle"></div>
+            <div class="modal-body">
+                <input type="hidden" id="cmId">
+                <div class="form-group"><label for="cmName"><?php echo $S('chain_name'); ?></label><input type="text" id="cmName" maxlength="100" placeholder="<?php echo $S('chain_name_ph'); ?>"></div>
+                <label class="po-set-check"><input type="checkbox" id="cmActive" checked> <?php echo $S('chain_active'); ?></label>
+                <div class="form-group"><label><?php echo $S('chain_when'); ?></label><div id="cmWhen"></div><p class="po-set-hint"><?php echo $S('chain_when_hint'); ?></p></div>
+                <div class="form-group"><label><?php echo $S('steps'); ?></label><div id="cmSteps"></div>
+                    <button type="button" class="btn btn-secondary" id="cmAddStep"><?php echo $S('add_step'); ?></button></div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-po-close="poChainModal"><?php echo $C('cancel'); ?></button>
+                <button type="button" class="btn btn-primary" id="cmSave"><?php echo $C('save'); ?></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- A category -->
+    <div class="modal" id="poCategoryModal" aria-hidden="true">
+        <div class="modal-content po-set-modal">
+            <div class="modal-header" id="kmTitle"></div>
+            <div class="modal-body">
+                <input type="hidden" id="kmId">
+                <div class="form-group"><label for="kmName"><?php echo $S('category_name'); ?></label><input type="text" id="kmName" maxlength="80"></div>
+                <label class="po-set-check"><input type="checkbox" id="kmActive" checked> <?php echo $S('category_active'); ?></label>
+                <p class="po-set-hint"><?php echo $S('category_active_hint'); ?></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-po-close="poCategoryModal"><?php echo $C('cancel'); ?></button>
+                <button type="button" class="btn btn-primary" id="kmSave"><?php echo $C('save'); ?></button>
+            </div>
+        </div>
     </div>
 
     <!-- A status -->
@@ -191,7 +267,7 @@ $panel = function (string $id) use ($activeTabId) {
         </div>
     </div>
 
-    <script src="../../assets/js/purchase-orders-settings.js?v=3"></script>
+    <script src="../../assets/js/purchase-orders-settings.js?v=5"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

@@ -1,5 +1,6 @@
 /**
- * Purchase orders -> Settings (7.0.0, discussion #559): General, Numbering, Statuses.
+ * Purchase orders -> Settings (7.0.0, discussion #559): General, Numbering, Statuses,
+ * and (stage 2) Approvals - the chain editor - and Categories.
  *
  * The panels are drawn on the server (purchase-orders/settings/index.php) in the house
  * layout; this fills them and saves them. Each panel loads only if it is on the page - a
@@ -303,9 +304,259 @@
         openModal('poStatusModal');
     }
 
+    // ------------------------------------------------------------------ Approvals (7.0.0 stage 2)
+    // Chains of steps, tried in order; the first whose "Use this chain when" fits a PO is used.
+    // Everything is a dropdown, tick or number - never a typed code. Saved through
+    // api/purchase-orders/settings.php, which runs approvalSaveChain() (it checks every step).
+    let ap = null;               // the approvals view from the server
+    let chainRows = [];
+    let editing = null;          // the chain in the dialog: {id, name, is_active, applies_when, steps}
+    const FIELD_KEY = { 'Total': 'total', 'Category': 'category', 'Cost centre': 'cost_centre', 'Direction': 'direction', 'Supplier': 'supplier' };
+    const fieldLabel = (f) => T('field_' + (FIELD_KEY[f] || 'total'));
+    const opsFor = (f) => f === 'Total' ? ['greater_than', 'less_than', 'equals', 'is_empty']
+        : (f === 'Category' || f === 'Direction') ? ['equals', 'not_equals', 'is_empty'] : ['equals', 'not_equals', 'contains', 'is_empty'];
+
+    async function approvals() {
+        ap = await get('approvals');
+        if (!ap.success) { toast(ap.error, 'error'); return; }
+        $('apNotReady').hidden = ap.ready;
+        $('apRestart').value = ap.settings.approval_restart ? '1' : '0';
+        drawChains(ap.chains);
+        $('apSaveSettings').addEventListener('click', async () => {
+            const r = await post({ action: 'save_approval_settings', approval_restart: $('apRestart').value === '1' ? 1 : 0 });
+            if (r.success) toast(T('saved')); else toast(r.error, 'error');
+        });
+        $('apAdd').addEventListener('click', () => chainDialog(null));
+        $('apBody').addEventListener('click', async (e) => {
+            const ed = e.target.closest('[data-ch-edit]'), del = e.target.closest('[data-ch-del]'), mv = e.target.closest('[data-ch-move]');
+            if (ed) chainDialog(chainRows.find(c => c.id === Number(ed.dataset.chEdit)));
+            if (del) {
+                const c = chainRows.find(x => x.id === Number(del.dataset.chDel));
+                if (!c || !window.confirm(T('chain_delete_confirm', { name: c.name }))) return;
+                const r = await post({ action: 'chain_delete', id: c.id });
+                if (r.success) drawChains(r.chains); else toast(r.error, 'error');
+            }
+            if (mv) {
+                const r = await post({ action: 'chain_move', id: Number(mv.dataset.chMove), dir: Number(mv.dataset.dir) });
+                if (r.success) drawChains(r.chains); else toast(r.error, 'error');
+            }
+        });
+        $('cmAddStep').addEventListener('click', () => { collect(); editing.steps.push({ who: 'person', exclude_requester: 1 }); drawChainDialog(); });
+        $('cmSave').addEventListener('click', async () => {
+            collect();
+            const r = await post(Object.assign({ action: 'chain_save' }, editing));
+            if (!r.success) { toast(r.error, 'error'); return; }
+            closeModal('poChainModal');
+            toast(T('saved'));
+            drawChains(r.chains);
+        });
+        const body = $('poChainModal');
+        // A structural change (who decides, a field, add/remove/move) redraws; typing does not.
+        body.addEventListener('change', (e) => { if (e.target.matches('[data-redraw]')) { collect(); drawChainDialog(); } });
+        body.addEventListener('click', (e) => {
+            const b = e.target.closest('[data-act]');
+            if (!b) return;
+            collect();
+            const i = Number(b.dataset.i), ref = b.dataset.ref;
+            const whenOf = (r) => r === 'chain' ? editing.applies_when : editing.steps[Number(r)].when;
+            const setWhen = (r, w) => { if (r === 'chain') editing.applies_when = w; else editing.steps[Number(r)].when = w; };
+            if (b.dataset.act === 'cond-add') { const w = whenOf(ref) || { match: 'all', rules: [] }; w.rules.push({ question: 'Total', op: 'greater_than', value: '', currency: (ap.currencies || ['GBP'])[0] }); setWhen(ref, w); }
+            if (b.dataset.act === 'cond-del') { const w = whenOf(ref); w.rules.splice(i, 1); setWhen(ref, w.rules.length ? w : null); }
+            if (b.dataset.act === 'step-del') editing.steps.splice(i, 1);
+            if (b.dataset.act === 'step-up' && i > 0) [editing.steps[i - 1], editing.steps[i]] = [editing.steps[i], editing.steps[i - 1]];
+            if (b.dataset.act === 'step-down' && i < editing.steps.length - 1) [editing.steps[i + 1], editing.steps[i]] = [editing.steps[i], editing.steps[i + 1]];
+            drawChainDialog();
+        });
+    }
+
+    function whenText(w) {
+        if (!w || !w.rules || !w.rules.length) return T('every_po');
+        return w.rules.map(r => fieldLabel(r.question) + ' ' + T('op_' + r.op) + (r.op.indexOf('empty') > -1 ? '' : ' ' + (r.question === 'Direction' ? window.t('purchase-orders.direction.' + r.value) : r.value) + (r.currency ? ' ' + r.currency : '')))
+            .join(w.match === 'any' ? ' / ' : ' + ');
+    }
+
+    function drawChains(list) {
+        chainRows = list || [];
+        $('apBody').innerHTML = chainRows.length ? chainRows.map((c, i) => '<tr>'
+            + '<td><strong>' + esc(c.name) + '</strong></td>'
+            + '<td>' + esc(whenText(c.applies_when)) + '</td>'
+            + '<td>' + c.steps.map((st, k) => esc(st.name || T('step_n', { n: k + 1 }))).join(' &rarr; ') + '</td>'
+            + '<td class="po-set-nowrap">'
+            + '<button type="button" class="table-action-btn" data-ch-move="' + c.id + '" data-dir="-1" title="' + esc(T('move_up')) + '" aria-label="' + esc(T('move_up')) + '"' + (i === 0 ? ' disabled' : '') + '>' + ICON_UP + '</button>'
+            + '<button type="button" class="table-action-btn" data-ch-move="' + c.id + '" data-dir="1" title="' + esc(T('move_down')) + '" aria-label="' + esc(T('move_down')) + '"' + (i === chainRows.length - 1 ? ' disabled' : '') + '>' + ICON_DOWN + '</button></td>'
+            + '<td><span class="po-set-state' + (c.is_active ? ' on' : '') + '">' + esc(c.is_active ? T('status_on') : T('status_off')) + '</span></td>'
+            + '<td class="po-set-nowrap">'
+            + '<button type="button" class="table-action-btn" data-ch-edit="' + c.id + '" title="' + esc(T('chain_edit')) + '" aria-label="' + esc(T('chain_edit')) + '">' + ICON_EDIT + '</button>'
+            + '<button type="button" class="table-action-btn delete" data-ch-del="' + c.id + '" title="' + esc(TC('delete')) + '" aria-label="' + esc(TC('delete')) + '">' + ICON_BIN + '</button></td></tr>').join('')
+            : '<tr><td colspan="6" class="po-dim">' + esc(T('chains_none')) + '</td></tr>';
+    }
+
+    function chainDialog(c) {
+        editing = c ? JSON.parse(JSON.stringify({ id: c.id, name: c.name, is_active: c.is_active ? 1 : 0, applies_when: c.applies_when, steps: c.steps }))
+                    : { id: 0, name: '', is_active: 1, applies_when: null, steps: [{ who: 'person', exclude_requester: 1 }] };
+        $('cmTitle').textContent = c ? T('chain_edit') : T('chain_new');
+        $('cmId').value = editing.id || '';
+        $('cmName').value = editing.name;
+        $('cmActive').checked = !!editing.is_active;
+        drawChainDialog();
+        openModal('poChainModal');
+    }
+
+    const opt = (v, label, cur) => '<option value="' + esc(v) + '"' + (String(v) === String(cur == null ? '' : cur) ? ' selected' : '') + '>' + esc(label) + '</option>';
+
+    /** "Only when" / "Use this chain when": all-or-any, then rows of field, comparison, value. */
+    function condHtml(ref, w) {
+        const rules = (w && w.rules) || [];
+        let h = '<div class="po-cond" data-cond="' + ref + '">';
+        if (rules.length > 1) h += '<select data-k="match">' + opt('all', T('match_all'), w.match) + opt('any', T('match_any'), w.match) + '</select>';
+        h += rules.map((r, i) => {
+            let val;
+            if (r.op.indexOf('empty') > -1) val = '';
+            else if (r.question === 'Category') val = '<select data-k="value">' + (ap.categories || []).map(c => opt(c.name, c.name, r.value)).join('') + '</select>';
+            else if (r.question === 'Direction') val = '<select data-k="value">' + opt('received', window.t('purchase-orders.direction.received'), r.value) + opt('issued', window.t('purchase-orders.direction.issued'), r.value) + '</select>';
+            else val = '<input data-k="value" ' + (r.question === 'Total' ? 'type="number" step="0.01" min="0"' : 'type="text" maxlength="255"') + ' value="' + esc(r.value) + '">';
+            const cur = r.question === 'Total' && r.op !== 'is_empty'
+                ? '<select data-k="currency" aria-label="' + esc(T('currency')) + '">' + (ap.currencies || []).concat(r.currency && !(ap.currencies || []).includes(r.currency) ? [r.currency] : []).map(x => opt(x, x, r.currency)).join('') + '</select>' : '';
+            return '<div class="po-cond-row" data-rule="' + i + '"><select data-k="question" data-redraw="1">' + ap.fields.map(f => opt(f, fieldLabel(f), r.question)).join('') + '</select>'
+                + '<select data-k="op" data-redraw="1">' + opsFor(r.question).map(o => opt(o, T('op_' + o), r.op)).join('') + '</select>' + val + cur
+                + '<button type="button" class="table-action-btn delete" data-act="cond-del" data-ref="' + ref + '" data-i="' + i + '" title="' + esc(T('remove')) + '" aria-label="' + esc(T('remove')) + '">' + ICON_BIN + '</button></div>';
+        }).join('');
+        return h + '<button type="button" class="btn btn-secondary" data-act="cond-add" data-ref="' + ref + '">' + esc(T('add_condition')) + '</button></div>';
+    }
+
+    function personTeam(prefix, p, withCounts) {
+        p = p || {};
+        if (p.who === 'team') {
+            return '<label>' + esc(T('team')) + ' <select data-k="' + prefix + 'team_id">' + opt('', '', '') + ap.teams.map(t => opt(t.id, t.name, p.team_id)).join('') + '</select></label>'
+                + (withCounts ? '<label>' + esc(T('approvals_needed')) + ' <input type="number" min="1" max="20" data-k="' + prefix + 'approvals_required" value="' + esc(p.approvals_required || 1) + '"></label>'
+                    + '<label>' + esc(T('rejections_needed')) + ' <input type="number" min="1" max="20" data-k="' + prefix + 'rejections_required" value="' + esc(p.rejections_required || 1) + '"></label>' : '');
+        }
+        return '<label>' + esc(T('approver')) + ' <select data-k="' + prefix + 'approver_id">' + opt('', '', '') + ap.analysts.map(a => opt(a.id, a.name, p.approver_id)).join('') + '</select></label>';
+    }
+
+    function drawChainDialog() {
+        $('cmWhen').innerHTML = condHtml('chain', editing.applies_when);
+        const n = editing.steps.length;
+        $('cmSteps').innerHTML = editing.steps.map((st, i) => {
+            const fb = st.fallback || null;
+            return '<div class="po-step-edit" data-step="' + i + '"><div class="po-step-edit-head"><strong>' + esc(T('step_n', { n: i + 1 })) + '</strong><span>'
+                + '<button type="button" class="table-action-btn" data-act="step-up" data-i="' + i + '" aria-label="' + esc(T('move_up')) + '"' + (i === 0 ? ' disabled' : '') + '>' + ICON_UP + '</button>'
+                + '<button type="button" class="table-action-btn" data-act="step-down" data-i="' + i + '" aria-label="' + esc(T('move_down')) + '"' + (i === n - 1 ? ' disabled' : '') + '>' + ICON_DOWN + '</button>'
+                + (n > 1 ? '<button type="button" class="table-action-btn delete" data-act="step-del" data-i="' + i + '" aria-label="' + esc(T('remove')) + '">' + ICON_BIN + '</button>' : '') + '</span></div>'
+                + '<div class="po-step-edit-grid">'
+                + '<label>' + esc(T('step_name')) + ' <input type="text" data-k="name" maxlength="100" placeholder="' + esc(T('step_name_ph')) + '" value="' + esc(st.name) + '"></label>'
+                + '<label>' + esc(T('step_who')) + ' <select data-k="who" data-redraw="1">' + ['person', 'team', 'manager', 'cc_owner'].map(w => opt(w, window.t('purchase-orders.approval.who_' + w), st.who)).join('') + '</select></label>'
+                + (st.who === 'person' || st.who === 'team' ? personTeam('', st, true) : '')
+                + (st.who === 'person' ? '<label class="po-set-check"><input type="checkbox" data-k="may_self"' + (st.exclude_requester === 0 ? ' checked' : '') + '> ' + esc(T('may_self')) + '</label>' : '')
+                + '<label>' + esc(T('step_status')) + ' <select data-k="status_id">' + opt('', T('step_status_none'), st.status_id) + ap.statuses.map(x => opt(x.id, x.name, st.status_id)).join('') + '</select></label>'
+                + '</div>'
+                + '<div class="po-step-edit-sub"><span class="po-dim">' + esc(T('step_when')) + '</span>' + condHtml(String(i), st.when) + '</div>'
+                + '<div class="po-step-edit-sub"><label>' + esc(T('fallback')) + ' <select data-k="fb_who" data-redraw="1">' + opt('', T('fallback_none'), fb ? fb.who : '')
+                    + opt('person', T('fallback_person'), fb ? fb.who : '') + opt('team', T('fallback_team'), fb ? fb.who : '') + '</select></label>'
+                    + (fb ? personTeam('fb_', fb, true) : '') + '</div>'
+                + '</div>';
+        }).join('');
+    }
+
+    /** Read the dialog back into `editing`. */
+    function collect() {
+        editing.name = $('cmName').value;
+        editing.is_active = $('cmActive').checked ? 1 : 0;
+        const readCond = (box) => {
+            if (!box) return null;
+            const rules = Array.from(box.querySelectorAll('.po-cond-row')).map(row => {
+                const g = (k) => { const el = row.querySelector('[data-k="' + k + '"]'); return el ? el.value : ''; };
+                const r = { question: g('question'), op: g('op'), value: g('value') };
+                if (!opsFor(r.question).includes(r.op)) r.op = opsFor(r.question)[0];
+                if (r.question === 'Total' && g('currency')) r.currency = g('currency');
+                return r;
+            });
+            const m = box.querySelector('[data-k="match"]');
+            return rules.length ? { match: m ? m.value : 'all', rules: rules } : null;
+        };
+        editing.applies_when = readCond(document.querySelector('#cmWhen .po-cond'));
+        editing.steps = Array.from(document.querySelectorAll('#cmSteps .po-step-edit')).map((box, i) => {
+            const old = editing.steps[i] || {};
+            const g = (k) => { const el = box.querySelector('.po-step-edit-grid [data-k="' + k + '"], .po-step-edit-sub > label [data-k="' + k + '"], .po-step-edit-sub > label > [data-k="' + k + '"]'); return el ? el.value : undefined; };
+            const st = { name: g('name') || '', who: g('who') || 'person' };
+            if (st.who !== old.who) { /* a new kind of step starts clean */ }
+            if (st.who === 'person') {
+                st.approver_id = Number(g('approver_id')) || null;
+                const ms = box.querySelector('[data-k="may_self"]');
+                st.exclude_requester = ms && ms.checked ? 0 : 1;
+            }
+            if (st.who === 'team') {
+                st.team_id = Number(g('team_id')) || null;
+                st.approvals_required = Number(g('approvals_required')) || 1;
+                st.rejections_required = Number(g('rejections_required')) || 1;
+            }
+            st.status_id = Number(g('status_id')) || null;
+            st.when = readCond(box.querySelector('.po-step-edit-sub .po-cond'));
+            const fbWho = box.querySelector('[data-k="fb_who"]').value;
+            if (fbWho) {
+                const fq = (k) => { const el = box.querySelector('[data-k="fb_' + k + '"]'); return el ? el.value : ''; };
+                st.fallback = fbWho === 'team'
+                    ? { who: 'team', team_id: Number(fq('team_id')) || null, approvals_required: Number(fq('approvals_required')) || 1, rejections_required: Number(fq('rejections_required')) || 1 }
+                    : { who: 'person', approver_id: Number(fq('approver_id')) || null };
+            } else st.fallback = null;
+            return st;
+        });
+    }
+
+    // ------------------------------------------------------------------ Categories (7.0.0 stage 2)
+    let catRows = [];
+    async function categories() {
+        const d = await get('categories');
+        if (!d.success) { toast(d.error, 'error'); return; }
+        drawCategories(d.categories);
+        $('caAdd').addEventListener('click', () => categoryDialog(null));
+        $('caBody').addEventListener('click', async (e) => {
+            const ed = e.target.closest('[data-ca-edit]'), del = e.target.closest('[data-ca-del]'), mv = e.target.closest('[data-ca-move]');
+            if (ed) categoryDialog(catRows.find(c => c.id === Number(ed.dataset.caEdit)));
+            if (del) {
+                const c = catRows.find(x => x.id === Number(del.dataset.caDel));
+                if (!c || !window.confirm(T('category_delete_confirm', { name: c.name }))) return;
+                const r = await post({ action: 'category_delete', id: c.id });
+                if (r.success) drawCategories(r.categories); else toast(r.error, 'error');
+            }
+            if (mv) {
+                const r = await post({ action: 'category_move', id: Number(mv.dataset.caMove), dir: Number(mv.dataset.dir) });
+                if (r.success) drawCategories(r.categories); else toast(r.error, 'error');
+            }
+        });
+        $('kmSave').addEventListener('click', async () => {
+            const r = await post({ action: 'category_save', id: Number($('kmId').value) || 0, name: $('kmName').value, is_active: $('kmActive').checked ? 1 : 0 });
+            if (!r.success) { toast(r.error, 'error'); return; }
+            closeModal('poCategoryModal');
+            toast(T('saved'));
+            drawCategories(r.categories);
+        });
+    }
+    function drawCategories(list) {
+        catRows = list || [];
+        $('caBody').innerHTML = catRows.length ? catRows.map((c, i) => '<tr><td><strong>' + esc(c.name) + '</strong></td>'
+            + '<td class="po-set-nowrap">'
+            + '<button type="button" class="table-action-btn" data-ca-move="' + c.id + '" data-dir="-1" title="' + esc(T('move_up')) + '" aria-label="' + esc(T('move_up')) + '"' + (i === 0 ? ' disabled' : '') + '>' + ICON_UP + '</button>'
+            + '<button type="button" class="table-action-btn" data-ca-move="' + c.id + '" data-dir="1" title="' + esc(T('move_down')) + '" aria-label="' + esc(T('move_down')) + '"' + (i === catRows.length - 1 ? ' disabled' : '') + '>' + ICON_DOWN + '</button></td>'
+            + '<td>' + esc(c.in_use) + '</td>'
+            + '<td><span class="po-set-state' + (c.is_active ? ' on' : '') + '">' + esc(c.is_active ? T('status_on') : T('status_off')) + '</span></td>'
+            + '<td class="po-set-nowrap"><button type="button" class="table-action-btn" data-ca-edit="' + c.id + '" title="' + esc(T('category_edit')) + '" aria-label="' + esc(T('category_edit')) + '">' + ICON_EDIT + '</button>'
+            + (c.in_use ? '' : '<button type="button" class="table-action-btn delete" data-ca-del="' + c.id + '" title="' + esc(TC('delete')) + '" aria-label="' + esc(TC('delete')) + '">' + ICON_BIN + '</button>') + '</td></tr>').join('')
+            : '<tr><td colspan="5" class="po-dim">' + esc(T('categories_none')) + '</td></tr>';
+    }
+    function categoryDialog(c) {
+        $('kmTitle').textContent = c ? T('category_edit') : T('category_new');
+        $('kmId').value = c ? c.id : '';
+        $('kmName').value = c ? c.name : '';
+        $('kmActive').checked = c ? !!c.is_active : true;
+        openModal('poCategoryModal');
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
         if ($('general-tab')) general();
         if ($('numbering-tab')) numbering();
         if ($('statuses-tab')) statuses();
+        if ($('approvals-tab')) approvals();     // 7.0.0 stage 2
+        if ($('categories-tab')) categories();
     });
 })();

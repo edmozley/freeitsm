@@ -43,6 +43,20 @@ return [
             'label_key' => 'purchase-orders.settings.tab_statuses',
             'grant'     => 'Maintain the list of purchase order statuses',
         ],
+        // 7.0.0 stage 2
+        [
+            'id'        => 'approvals',
+            'cap'       => capKey(Cap::PURCHASE_ORDERS_APPROVALS),
+            'label_key' => 'purchase-orders.settings.tab_approvals',
+            'grant'     => 'Build the approval chains that decide who signs off purchase orders',
+            'sensitive' => true,
+        ],
+        [
+            'id'        => 'categories',
+            'cap'       => capKey(Cap::PURCHASE_ORDERS_CATEGORIES),
+            'label_key' => 'purchase-orders.settings.tab_categories',
+            'grant'     => 'Maintain the list of purchase order categories',
+        ],
     ],
 
     'actions' => [

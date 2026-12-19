@@ -307,6 +307,10 @@ enum Cap: string
     case PURCHASE_ORDERS_STATUSES  = 'purchase_orders.statuses';
     case PURCHASE_ORDERS_REGISTER  = 'purchase_orders.register';
     case PURCHASE_ORDERS_DELETE    = 'purchase_orders.delete';
+    // 7.0.0 stage 2: who builds the approval chains (sensitive - it decides who signs off
+    // spending), and who maintains the category list.
+    case PURCHASE_ORDERS_APPROVALS  = 'purchase_orders.approvals';
+    case PURCHASE_ORDERS_CATEGORIES = 'purchase_orders.categories';
 
     // ---- Files -------------------------------------------------------------
     // ⚠️ None of these lets anybody READ a file. Files is pessimistic: content is

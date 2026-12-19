@@ -34,6 +34,26 @@ $numberingView = function () use ($conn, $pf) {
             'separators' => array_keys(NumberingEngine::SEPARATORS), 'settings' => PurchaseOrdersService::settings($conn),
             'issued' => $issued];
 };
+/** Settings -> Approvals (7.0.0 stage 2): the chains and what the step editor offers. */
+$approvalsView = function () use ($conn) {
+    $ready = approvalsReady($conn) && PurchaseOrdersService::stage2Ready($conn);
+    return [
+        'ready'    => $ready,
+        'chains'   => $ready ? approvalChains($conn, 'purchase_order') : [],
+        'analysts' => $conn->query("SELECT id, full_name AS name FROM analysts WHERE COALESCE(is_active, 1) = 1 ORDER BY full_name")->fetchAll(PDO::FETCH_ASSOC),
+        'teams'    => $conn->query("SELECT id, name FROM teams WHERE is_active = 1 ORDER BY name")->fetchAll(PDO::FETCH_ASSOC),
+        'statuses' => array_values(array_filter(PurchaseOrdersService::statuses($conn, true), function ($s) { return $s['stage'] === 'approval'; })),
+        'fields'   => PurchaseOrdersService::approvalFieldLabels(),
+        'ops'      => APPROVAL_CONDITION_OPS,
+        'settings' => PurchaseOrdersService::settings($conn),
+        'categories' => PurchaseOrdersService::categories($conn, true),   // dropdowns, never typed values
+        'currencies' => Money::favourites(),
+    ];
+};
+/** The engine speaks InvalidArgumentException; the screens want its message. */
+$engine = function (callable $f) {
+    try { return $f(); } catch (InvalidArgumentException $e) { throw new ServiceError('validation', 'invalid_field', $e->getMessage()); }
+};
 /** A list or value id that exists, or a validation error. */
 $mustExist = function (string $table, int $id, string $what) use ($conn) {
     $st = $conn->prepare("SELECT 1 FROM {$table} WHERE id = ?");
@@ -53,6 +73,12 @@ try {
             case 'statuses':
                 requireCapabilityJson(Cap::PURCHASE_ORDERS_STATUSES, $conn);
                 $ok(['statuses' => PurchaseOrdersService::statuses($conn), 'stages' => PurchaseOrdersService::STAGES]);
+            case 'approvals':   // 7.0.0 stage 2
+                requireCapabilityJson(Cap::PURCHASE_ORDERS_APPROVALS, $conn);
+                $ok($approvalsView());
+            case 'categories':
+                requireCapabilityJson(Cap::PURCHASE_ORDERS_CATEGORIES, $conn);
+                $ok(['categories' => PurchaseOrdersService::categories($conn), 'ready' => PurchaseOrdersService::stage2Ready($conn)]);
         }
         echo json_encode(['success' => false, 'error' => 'Unknown view']);
         exit;
@@ -172,6 +198,41 @@ try {
             requireCapabilityJson(Cap::PURCHASE_ORDERS_STATUSES, $conn);
             PurchaseOrdersService::deleteStatus($conn, (int)($in['id'] ?? 0));
             $ok(['statuses' => PurchaseOrdersService::statuses($conn)]);
+
+        // 7.0.0 stage 2: approval chains. Editing a chain never touches a PO already in
+        // approval - each approval keeps its own copy of the chain (decision 6).
+        case 'chain_save':
+            requireCapabilityJson(Cap::PURCHASE_ORDERS_APPROVALS, $conn);
+            $engine(function () use ($conn, $in) {
+                return approvalSaveChain($conn, 'purchase_order', ['name' => $in['name'] ?? '', 'steps' => $in['steps'] ?? [],
+                    'applies_when' => $in['applies_when'] ?? null, 'is_active' => $in['is_active'] ?? 1], (int)($in['id'] ?? 0) ?: null);
+            });
+            $ok($approvalsView());
+        case 'chain_delete':
+            requireCapabilityJson(Cap::PURCHASE_ORDERS_APPROVALS, $conn);
+            approvalDeleteChain($conn, 'purchase_order', (int)($in['id'] ?? 0));
+            $ok($approvalsView());
+        case 'chain_move':
+            requireCapabilityJson(Cap::PURCHASE_ORDERS_APPROVALS, $conn);
+            approvalMoveChain($conn, 'purchase_order', (int)($in['id'] ?? 0), (int)($in['dir'] ?? 1));
+            $ok($approvalsView());
+        case 'save_approval_settings':
+            requireCapabilityJson(Cap::PURCHASE_ORDERS_APPROVALS, $conn);
+            PurchaseOrdersService::saveSettings($conn, ['approval_restart' => !empty($in['approval_restart'])]);
+            $ok($approvalsView());
+
+        case 'category_save':
+            requireCapabilityJson(Cap::PURCHASE_ORDERS_CATEGORIES, $conn);
+            PurchaseOrdersService::saveCategory($conn, $in, (int)($in['id'] ?? 0) ?: null);
+            $ok(['categories' => PurchaseOrdersService::categories($conn)]);
+        case 'category_delete':
+            requireCapabilityJson(Cap::PURCHASE_ORDERS_CATEGORIES, $conn);
+            PurchaseOrdersService::deleteCategory($conn, (int)($in['id'] ?? 0));
+            $ok(['categories' => PurchaseOrdersService::categories($conn)]);
+        case 'category_move':
+            requireCapabilityJson(Cap::PURCHASE_ORDERS_CATEGORIES, $conn);
+            PurchaseOrdersService::moveCategory($conn, (int)($in['id'] ?? 0), (int)($in['dir'] ?? 1));
+            $ok(['categories' => PurchaseOrdersService::categories($conn)]);
     }
     echo json_encode(['success' => false, 'error' => 'Unknown action']);
 } catch (ServiceError $e) {

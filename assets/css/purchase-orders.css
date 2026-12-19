@@ -199,3 +199,24 @@
 .po-approval-actions { border-top: 0; }
 #poSignName { display: block; width: 100%; margin-top: var(--space-1, 4px); }
 .po-form input:disabled, .po-form select:disabled, .po-form textarea:disabled { background: var(--surface-2); color: var(--text-muted); cursor: not-allowed; }
+
+/* Settings -> Approvals: the chain editor (7.0.0 stage 2) - assets/js/purchase-orders-settings.js. */
+.po-chain-modal { max-width: 860px; width: calc(100% - var(--space-6, 24px)); }
+.po-chain-modal .modal-body { max-height: 70vh; overflow-y: auto; }
+.po-cond { display: flex; flex-direction: column; gap: var(--space-2, 8px); align-items: flex-start; }
+.po-cond-row { display: flex; flex-wrap: wrap; gap: var(--space-2, 8px); align-items: center; }
+.po-cond-row input, .po-cond-row select, .po-cond > select { width: auto; min-width: 0; }
+.po-step-edit { border: 1px solid var(--border); border-radius: var(--radius-md, 6px); padding: var(--space-3, 12px); margin-bottom: var(--space-3, 12px); background: var(--surface); }
+.po-step-edit-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: var(--space-2, 8px); }
+.po-step-edit-grid { display: flex; flex-wrap: wrap; gap: var(--space-3, 12px); align-items: flex-end; }
+.po-step-edit-grid label, .po-step-edit-sub label { display: inline-flex; flex-direction: column; gap: var(--space-1, 4px); font-size: var(--font-size-md, 13px); color: var(--text-muted); }
+.po-step-edit-grid label.po-set-check { flex-direction: row; align-items: center; }
+.po-step-edit-grid input[type=number], .po-step-edit-sub input[type=number] { width: 90px; }
+.po-step-edit-sub { display: flex; flex-wrap: wrap; gap: var(--space-3, 12px); align-items: flex-end; margin-top: var(--space-3, 12px); padding-top: var(--space-3, 12px); border-top: 1px solid var(--border-soft); }
+.po-step-edit-sub > .po-dim { flex-basis: 100%; }
+.po-chain-modal .modal-body input[type=text], .po-chain-modal .modal-body input[type=number], .po-chain-modal .modal-body input:not([type]) {
+    padding: var(--space-2, 8px) var(--space-3, 12px); border: 1px solid var(--border); border-radius: var(--radius-md, 6px);
+    background: var(--surface); color: var(--text); font-size: var(--font-size-lg, 14px); }
+.po-chain-modal .po-step-edit-grid label { flex-direction: column; align-items: stretch; }
+.po-chain-modal .po-step-edit-grid label.po-set-check { flex-direction: row; align-items: center; }
+.po-chain-modal .po-set-check { margin-bottom: var(--space-3, 12px); }

@@ -24,7 +24,9 @@ $poHeaderAnalyst = (int) $_SESSION['analyst_id'];
 $poHeaderConn = connectToDatabase();
 $poCanSettings = analystHasCapability($poHeaderConn, $poHeaderAnalyst, Cap::PURCHASE_ORDERS_GENERAL)
     || analystHasCapability($poHeaderConn, $poHeaderAnalyst, Cap::PURCHASE_ORDERS_NUMBERING)
-    || analystHasCapability($poHeaderConn, $poHeaderAnalyst, Cap::PURCHASE_ORDERS_STATUSES);
+    || analystHasCapability($poHeaderConn, $poHeaderAnalyst, Cap::PURCHASE_ORDERS_STATUSES)
+    || analystHasCapability($poHeaderConn, $poHeaderAnalyst, Cap::PURCHASE_ORDERS_APPROVALS)
+    || analystHasCapability($poHeaderConn, $poHeaderAnalyst, Cap::PURCHASE_ORDERS_CATEGORIES);
 
 require_once $path_prefix . 'includes/waffle-menu.php';
 ?>

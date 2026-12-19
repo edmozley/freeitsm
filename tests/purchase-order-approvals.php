@@ -100,7 +100,9 @@ try {
         ],
     ]);
     $made['chains'][] = $chain;
-    $conn->prepare("UPDATE approval_chains SET display_order = -1000 WHERE id = ?")->execute([$chain]);
+    // First in the order whatever else is set up (another chain with no condition would catch our POs).
+    $top = (int)$conn->query("SELECT COALESCE(MIN(display_order), 0) FROM approval_chains WHERE subject_type = 'purchase_order'")->fetchColumn();
+    $conn->prepare("UPDATE approval_chains SET display_order = ? WHERE id = ?")->execute([$top - 1000, $chain]);
     ok('a chain is saved with its steps', count(approvalChains($conn, 'purchase_order'))  >= 1);
     $bad = threw(fn() => approvalSaveChain($conn, 'purchase_order', ['name' => 'ZZ bad', 'steps' => [['who' => 'person']]]));
     ok('a step with nobody chosen is refused', $bad !== null, (string)$bad);
