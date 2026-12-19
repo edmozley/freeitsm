@@ -870,8 +870,8 @@ final class PurchaseOrdersService
         $cur = $conn->prepare("SELECT status_id FROM purchase_orders WHERE id = ?");
         $cur->execute([$id]);
         $old = $cur->fetchColumn();
-        // Who did it: the approval's latest event names them.
-        $who = $conn->prepare("SELECT analyst_id FROM approval_events WHERE approval_id = ? ORDER BY id DESC LIMIT 1");
+        // Who did it: the latest event that names someone (a person deciding in the portal leaves it blank).
+        $who = $conn->prepare("SELECT analyst_id FROM approval_events WHERE approval_id = ? AND analyst_id IS NOT NULL ORDER BY id DESC LIMIT 1");   // skipped / fallback events name nobody
         $who->execute([(int)$a['id']]);
         $actor = new ActorContext((int)$who->fetchColumn(), null, 'ui', 'en', '');
         if ($target && (int)$old !== $target) {
@@ -895,7 +895,7 @@ final class PurchaseOrdersService
         $view = approvalView($conn, 'purchase_order', $id);
         $a = approvalLatest($conn, 'purchase_order', $id);
         $register = analystHasCapability($conn, $ctx->actorId, Cap::PURCHASE_ORDERS_REGISTER);
-        $admin = function_exists('sessionIsAdmin') && sessionIsAdmin() && $ctx->source === 'ui';
+        $admin = analystIsAdmin($conn, $ctx->actorId);   // the actor's own record, not the web session - same answer for the screen, REST and AI
         $open = approvalIsOpen($a);
         return [
             'ready'        => true,
@@ -961,7 +961,9 @@ final class PurchaseOrdersService
     {
         self::need($conn);
         self::mustSee($conn, $ctx, $id);
-        if (!(function_exists('sessionIsAdmin') && sessionIsAdmin() && $ctx->source === 'ui')) throw new ServiceError('forbidden', 'forbidden', 'Only an administrator can override an approval.');
+        // TRAP: never sessionIsAdmin() in a service - it reads the web login, so REST and the AI
+        // tools would get a different answer for the same person. Ask about the actor.
+        if (!analystIsAdmin($conn, $ctx->actorId)) throw new ServiceError('forbidden', 'forbidden', 'Only an administrator can override an approval.');
         $a = approvalLatest($conn, 'purchase_order', $id);
         if (!$a) throw new ServiceError('validation', 'approval', 'It is not in approval.');
         try {

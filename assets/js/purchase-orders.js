@@ -117,9 +117,13 @@
             + fact('field.po_date', esc(date(po.po_date)))
             + fact('field.total', esc(money(po.total, po.currency)))
             + fact('field.cost_centre', esc(po.cost_centre))
+            + fact('field.category', esc(po.category))
+            + fact('field.requested_by', esc(po.requested_by))
             + fact('field.contract', po.contract ? '<a href="' + window.PO_ROOT + 'contracts/view.php?id=' + po.contract_id + '">' + esc(po.contract) + '</a>' : '')
             + fact('field.registered_by', esc(po.registered_by) + ' <span class="po-dim">' + esc(when(po.created)) + '</span>')
             + '</dl>' + (po.notes ? '<div class="po-notes">' + esc(po.notes) + '</div>' : '') + '</div>';
+
+        html += approvalCard(d.approval, po);
 
         if (po.lines.length) {
             html += '<div class="po-card"><div class="po-card-head"><h2>' + esc(T('view.lines')) + '</h2></div><table class="po-table"><thead><tr><th>' + esc(T('field.line_description'))
@@ -166,7 +170,7 @@
         async function history() {
             const h = await get({ action: 'history', id: po.id });
             if (!h.success) return;
-            const special = ['registered', 'number', 'original', 'document_added', 'link_added', 'link_removed', 'lines'];
+            const special = ['registered', 'number', 'original', 'document_added', 'link_added', 'link_removed', 'lines', 'approval'];
             $('poHistory').innerHTML = h.history.length ? h.history.map(x => {
                 const field = special.includes(x.field) ? T('history.' + x.field) : T('history.changed', { field: T('field.' + x.field.replace(/_id$/, '').replace('customer_tenant', 'company').replace('customer_user', 'person')) });
                 const val = x.old != null && x.new != null ? T('history.from_to', { old: x.old, new: x.new }) : (x.new != null ? x.new : (x.old || ''));
@@ -189,6 +193,7 @@
             const r = await post({ action: 'link', id: po.id, type: f.type.value, ref: f.ref.value });
             if (r.success) { f.ref.value = ''; drawLinks(r.links); history(); } else toast(r.error, 'error');
         });
+        wireApproval(d.approval, po);
         if ($('poDelete')) $('poDelete').addEventListener('click', async () => {
             const okd = await window.showConfirm({ title: T('view.delete_title', { number: po.number }), message: T('view.delete_body'), okLabel: T('view.delete'), okClass: 'danger' });
             if (!okd) return;
@@ -197,15 +202,113 @@
         });
     }
 
+    // ------------------------------------------------------------------ approval (7.0.0 stage 2)
+    /**
+     * The Approval card: send it, where it stands step by step, who it waits on, and the
+     * sign-offs. Every action goes to api/purchase-orders/po.php; the service decides who may.
+     */
+    function approvalCard(ap, po) {
+        if (!ap || !ap.ready) return '';
+        const A = (k, p) => T('approval.' + k, p);
+        const a = ap.approval;
+        let h = '<div class="po-card po-approval" id="poApproval"><div class="po-card-head"><h2>' + esc(A('title')) + '</h2>';
+        if (a) h += '<span class="po-badge ' + (a.status === 'approved' ? 'good' : (a.status === 'rejected' ? 'danger' : (a.status === 'returned' ? 'warn' : 'accent'))) + '">' + esc(A('status_' + a.status)) + '</span>';
+        h += '</div>';
+        const open = a && (a.status === 'pending' || a.status === 'returned');
+        if (!open && ap.can_send) {
+            h += a ? '' : '<p class="po-dim">' + esc(A('not_sent')) + '</p>';
+            if (!ap.chains.length) h += '<p class="po-hint">' + esc(A('no_chains')) + '</p>';
+            else h += '<div class="po-inline">' + (ap.chains.length > 1 ? '<label>' + esc(A('chain_label')) + ' <select id="poChain"><option value="">' + esc(A('chain_auto')) + '</option>'
+                    + ap.chains.map(c => '<option value="' + c.id + '">' + esc(c.name) + '</option>').join('') + '</select></label>' : '')
+                    + '<button type="button" class="btn btn-primary" id="poSend">' + esc(A('send')) + '</button></div>';
+        } else if (!a) {
+            h += '<p class="po-dim">' + esc(A('not_sent')) + '</p>';
+        }
+        if (a) {
+            h += '<div class="po-dim">' + esc(A('chain', { name: a.chain || '' })) + '</div><ol class="po-steps">'
+                + a.steps.map(st => '<li class="po-step ' + esc(st.state) + '"><span class="po-step-dot" aria-hidden="true"></span><div><strong>'
+                    + esc(st.name || A('step', { n: st.no })) + '</strong> <span class="po-dim">' + esc(A('who_' + st.who)) + '</span>'
+                    + '<div class="po-dim">' + esc(A('state_' + st.state)) + (st.skip_detail ? ' - ' + esc(st.skip_detail) : '') + '</div></div></li>').join('')
+                + '</ol>';
+            if (a.status === 'pending') {
+                if (a.mode === 'team') h += '<div>' + esc(A('votes', { n: a.approvals, need: a.approvals_required })) + '</div>';
+                if (a.waiting_on_names.length) h += '<div>' + esc(A('waiting_on', { names: a.waiting_on_names.join(', ') })) + '</div>';
+                if (a.stuck) h += '<div class="po-hint warn">' + esc(A('stuck')) + '</div>';
+            }
+            const btns = [];
+            if (ap.can_decide) btns.push(['approved', 'btn-primary', A('approve')], ['returned', 'btn-secondary', A('return')], ['rejected', 'btn-secondary', A('reject')]);
+            let row = btns.map(b => '<button type="button" class="btn ' + b[1] + '" data-decide="' + b[0] + '">' + esc(b[2]) + '</button>').join('');
+            if (ap.can_resubmit) row += '<button type="button" class="btn btn-primary" id="poResubmit">' + esc(A('resubmit')) + '</button>';
+            if (ap.can_withdraw) row += '<button type="button" class="btn btn-secondary" id="poWithdraw">' + esc(A('withdraw')) + '</button>';
+            if (ap.can_override) row += '<button type="button" class="btn btn-secondary" id="poOverride">' + esc(A('override')) + '</button>';
+            if (row) h += '<div class="po-inline po-approval-actions">' + row + '</div>';
+            h += '<h3>' + esc(A('signoffs')) + '</h3>' + (a.signoffs.length
+                ? '<table class="po-table"><thead><tr><th>' + esc(A('col_when')) + '</th><th>' + esc(A('col_step')) + '</th><th>' + esc(A('col_who')) + '</th><th>'
+                    + esc(A('col_decision')) + '</th><th>' + esc(A('col_signed')) + '</th></tr></thead><tbody>'
+                    + a.signoffs.map(x => '<tr><td>' + esc(when(x.decided_datetime)) + '</td><td>' + esc(x.step_name || A('step', { n: x.step_no })) + '</td><td>'
+                        + esc(x.analyst_name || x.user_name || '') + (Number(x.is_override) ? ' <span class="po-badge">' + esc(A('override_mark')) + '</span>' : '') + '</td><td>'
+                        + esc(A('decision_' + x.decision)) + (x.comment ? '<div class="po-dim">' + esc(x.comment) + '</div>' : '') + '</td><td>'
+                        + esc(x.typed_name) + (x.ip_address ? '<div class="po-dim">' + esc(x.ip_address) + '</div>' : '') + '</td></tr>').join('') + '</tbody></table>'
+                : '<div class="po-empty small">' + esc(A('no_signoffs')) + '</div>');
+        }
+        return h + '</div>';
+    }
+
+    function wireApproval(ap, po) {
+        if (!ap || !ap.ready) return;
+        const A = (k, p) => T('approval.' + k, p);
+        const done = (r, msg) => { if (r.success) { toast(msg); initView(); } else toast(r.error, 'error'); };
+        // A sign-off: the typed name in a box of its own, the note in the dialog's text box.
+        const signBox = '<label class="po-field">' + esc(A('typed_name')) + '<input id="poSignName" maxlength="150" autocomplete="name"></label>';
+        if ($('poSend')) $('poSend').addEventListener('click', async () => {
+            const okd = await window.showConfirm({ title: A('send_title', { number: po.number }), message: A('send_body'), okLabel: A('send') });
+            if (!okd) return;
+            done(await post({ action: 'send_approval', id: po.id, chain_id: $('poChain') ? $('poChain').value : '' }), A('sent'));
+        });
+        document.querySelectorAll('#poApproval [data-decide]').forEach(b => b.addEventListener('click', () => {
+            const decision = b.dataset.decide;
+            window.showConfirm({
+                title: A('decide_title_' + decision, { number: po.number }), message: A('decide_body'), detailHtml: signBox,
+                textarea: { label: decision === 'approved' ? A('note') : A('note_required') },
+                okLabel: b.textContent, okClass: decision === 'approved' ? 'primary' : 'danger',
+                onConfirm: async (res) => {
+                    const name = ($('poSignName') || {}).value || '';
+                    const r = await post({ action: 'decide_approval', id: po.id, decision: decision, typed_name: name, comment: res.text || '' });
+                    done(r, A('done_' + (r.result || decision)));
+                },
+            });
+        }));
+        if ($('poResubmit')) $('poResubmit').addEventListener('click', () => window.showConfirm({
+            title: A('resubmit_title', { number: po.number }), message: A('resubmit_body'), textarea: { label: A('note') }, okLabel: A('resubmit'),
+            onConfirm: async (res) => done(await post({ action: 'resubmit_approval', id: po.id, note: res.text || '' }), A('sent')),
+        }));
+        if ($('poWithdraw')) $('poWithdraw').addEventListener('click', () => window.showConfirm({
+            title: A('withdraw_title', { number: po.number }), message: A('withdraw_body'), textarea: { label: A('reason') }, okLabel: A('withdraw'), okClass: 'danger',
+            onConfirm: async (res) => done(await post({ action: 'withdraw_approval', id: po.id, reason: res.text || '' }), A('status_withdrawn')),
+        }));
+        if ($('poOverride')) $('poOverride').addEventListener('click', () => window.showConfirm({
+            title: A('override_title', { number: po.number }), message: A('override_body'),
+            detailHtml: '<div class="po-seg"><label><input type="radio" name="poOvr" value="approved" checked> ' + esc(A('override_approve')) + '</label><label><input type="radio" name="poOvr" value="rejected"> ' + esc(A('override_reject')) + '</label></div>' + signBox,
+            textarea: { label: A('reason') }, okLabel: A('override'), okClass: 'danger',
+            onConfirm: async (res) => {
+                const pick = document.querySelector('input[name=poOvr]:checked');
+                const r = await post({ action: 'override_approval', id: po.id, decision: pick ? pick.value : 'approved', typed_name: ($('poSignName') || {}).value || '', reason: res.text || '' });
+                done(r, A('done_' + (r.result || 'approved')));
+            },
+        }));
+    }
+
     // ------------------------------------------------------------------ register / edit
     async function initEdit() {
         const look = await get({ action: 'lookups' });
         if (!look.success) { $('poForm').textContent = look.error; return; }
         let po = { direction: 'received', party_type: 'supplier', currency: look.settings.default_currency, lines: [], status_id: null, numbering_values: {} };
+        let editApproval = null;
         if (window.PO_ID) {
             const d = await get({ action: 'get', id: window.PO_ID });
             if (!d.success) { $('poForm').textContent = d.error; return; }
             po = d.po;
+            editApproval = d.approval;
         }
         $('poFormTitle').textContent = window.PO_ID ? T('form.edit_title', { number: po.number }) : T('form.register_title');
         const lines = look.settings.lines_enabled;
@@ -222,6 +325,10 @@
             + '<label class="po-field">' + esc(T('field.total')) + '<input type="number" step="0.01" min="0" name="total" value="' + esc(po.total) + '"' + (lines ? ' readonly title="' + esc(T('field.total_from_lines')) + '"' : '') + '></label>'
             + '<label class="po-field">' + esc(T('field.status')) + '<select name="status_id">' + look.statuses.map(s => '<option value="' + s.id + '"' + (s.id === po.status_id || (!po.status_id && s.is_default) ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('') + '</select></label>'
             + '<label class="po-field">' + esc(T('field.cost_centre')) + '<select name="cost_centre_id"><option value="">' + esc(T('field.none')) + '</option></select></label>'
+            + (look.stage2 ? '<label class="po-field">' + esc(T('field.category')) + '<select name="category_id"><option value="">' + esc(T('field.none')) + '</option>'
+                + (look.categories || []).map(c => '<option value="' + c.id + '"' + (c.id === po.category_id ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select></label>'
+                + '<div class="po-field po-pick"><label class="po-field">' + esc(T('field.requested_by')) + '<input id="poReqQ" placeholder="' + esc(T('field.requested_by_search')) + '" value="' + esc(po.requested_by) + '" autocomplete="off"></label>'
+                + '<input type="hidden" name="requested_by_user_id" value="' + esc(po.requested_by_user_id) + '"><div class="po-pick-list" id="poReqList" hidden></div><div class="po-dim">' + esc(T('field.requested_by_hint')) + '</div></div>' : '')
             + '<div class="po-field po-full po-pick"><label class="po-field">' + esc(T('field.contract')) + '<input id="poContractQ" placeholder="' + esc(T('field.contract_search')) + '" value="' + esc(po.contract) + '" autocomplete="off"></label><input type="hidden" name="contract_id" value="' + esc(po.contract_id) + '"><div class="po-pick-list" id="poContractList" hidden></div></div>'
             + numLists.map(l => '<label class="po-field">' + esc(l.name) + '<select name="num_' + l.id + '"><option value=""></option>' + l.values.map(v => '<option value="' + v.id + '"' + (po.numbering_values[l.id] === v.id ? ' selected' : '') + '>' + esc(v.code + (v.label ? ' - ' + v.label : '')) + '</option>').join('') + '</select></label>').join('')
             + (lines ? '<div class="po-full"><div class="po-field">' + esc(T('field.lines')) + '</div><table class="po-table po-lines"><thead><tr><th>' + esc(T('field.line_description')) + '</th><th class="num">' + esc(T('field.line_quantity')) + '</th><th class="num">' + esc(T('field.line_price')) + '</th><th></th></tr></thead><tbody id="poLines"></tbody></table><button type="button" class="btn btn-secondary" id="poAddLine">' + esc(T('field.add_line')) + '</button></div>' : '')
@@ -263,6 +370,7 @@
             });
         }
         picker($('poContractQ'), $('poContractList'), form.querySelector('[name=contract_id]'), 'contracts');
+        if ($('poReqQ')) picker($('poReqQ'), $('poReqList'), form.querySelector('[name=requested_by_user_id]'), 'requesters');
 
         function drawParty() {
             const type = form.querySelector('[name=party_type]:checked').value;
@@ -285,6 +393,16 @@
         form.querySelectorAll('[name=party_type]').forEach(r => r.addEventListener('change', drawParty));
         drawParty();
 
+        // 7.0.0 stage 2: while it waits on an approver, what the approval was decided on is
+        // locked (the service refuses it too - this only says so up front).
+        if (window.PO_ID && editApproval && editApproval.approval && editApproval.approval.status === 'pending') {
+            ['total', 'currency', 'category_id', 'cost_centre_id', 'status_id', 'supplier_id', 'customer_tenant_id', 'party_name', 'direction', 'party_type'].forEach(n => {
+                form.querySelectorAll('[name="' + n + '"]').forEach(el => { el.disabled = true; el.title = T('field.locked_in_approval'); });
+            });
+            ['poSupQ', 'poReqQ', 'poPerQ'].forEach(i => { if ($(i)) { $(i).disabled = true; $(i).title = T('field.locked_in_approval'); } });
+            form.insertAdjacentHTML('afterbegin', '<div class="po-hint warn">' + esc(T('field.locked_in_approval')) + '</div>');
+        }
+
         if (lines) {
             const addLine = (l) => {
                 $('poLines').insertAdjacentHTML('beforeend', '<tr><td><input data-k="description" value="' + esc(l.description) + '"></td><td class="num"><input type="number" step="0.01" min="0" data-k="quantity" value="' + esc(l.quantity == null ? 1 : l.quantity) + '"></td><td class="num"><input type="number" step="0.01" min="0" data-k="unit_price" value="' + esc(l.unit_price) + '"></td><td class="num"><button type="button" class="btn btn-secondary" data-rm="1">&times;</button></td></tr>');
@@ -303,12 +421,13 @@
 
         $('poSave').addEventListener('click', async () => {
             const data = { action: 'save', id: window.PO_ID || 0 };
-            ['title', 'their_reference', 'po_date', 'currency', 'total', 'status_id', 'cost_centre_id', 'contract_id', 'notes', 'supplier_id', 'customer_tenant_id', 'customer_user_id', 'party_name'].forEach(n => {
+            ['title', 'their_reference', 'po_date', 'currency', 'total', 'status_id', 'cost_centre_id', 'contract_id', 'notes', 'supplier_id', 'customer_tenant_id', 'customer_user_id', 'party_name', 'category_id', 'requested_by_user_id'].forEach(n => {
                 const el = form.querySelector('[name="' + n + '"]');
-                if (el) data[n] = el.value;
+                if (el && !el.disabled) data[n] = el.value;   // a locked field is left out: the server keeps it
             });
-            data.direction = form.querySelector('[name=direction]:checked').value;
-            data.party_type = form.querySelector('[name=party_type]:checked').value;
+            const dir = form.querySelector('[name=direction]:checked'), pt = form.querySelector('[name=party_type]:checked');
+            if (dir && !dir.disabled) data.direction = dir.value;
+            if (pt && !pt.disabled) data.party_type = pt.value;
             if (lines) data.lines = Array.from($('poLines').querySelectorAll('tr')).map(tr => ({ description: tr.querySelector('[data-k=description]').value, quantity: tr.querySelector('[data-k=quantity]').value, unit_price: tr.querySelector('[data-k=unit_price]').value }));
             if (numLists.length) { data.numbering = {}; numLists.forEach(l => { data.numbering[l.id] = val('num_' + l.id) || null; }); }
             const r = await post(data);

@@ -180,3 +180,22 @@
 }
 .po-table input[data-k=name] { width: 100%; min-width: 200px; }
 .po-table input[type=color] { width: 44px; height: 30px; padding: var(--space-1, 4px); border: 1px solid var(--border); border-radius: var(--radius-md, 6px); background: var(--surface); }
+
+/* Approval card (7.0.0 stage 2) - assets/js/purchase-orders.js approvalCard(). Tokens only. */
+.po-badge.good { background: var(--success-bg); color: var(--success-text); border-color: var(--success-border); }
+.po-badge.warn { background: var(--warning-bg); color: var(--warning-text); border-color: var(--warning-border); }
+.po-hint.warn { color: var(--warning-text); background: var(--warning-bg); border: 1px solid var(--warning-border); border-radius: var(--radius-md, 6px); padding: var(--space-2, 8px) var(--space-3, 12px); margin: var(--space-2, 8px) 0; }
+.po-approval > .po-dim, .po-approval > div:not(.po-card-head):not(.po-inline), .po-approval > p, .po-approval > h3 { padding-left: var(--space-4, 16px); padding-right: var(--space-4, 16px); }
+.po-approval > h3 { font-size: var(--font-size-md, 13px); margin: var(--space-4, 16px) 0 var(--space-2, 8px); }
+.po-steps { list-style: none; margin: var(--space-3, 12px) 0; padding: 0 var(--space-4, 16px); display: flex; flex-direction: column; gap: var(--space-2, 8px); }
+.po-step { display: flex; gap: var(--space-3, 12px); align-items: flex-start; }
+.po-step-dot { flex: 0 0 auto; width: var(--space-3, 12px); height: var(--space-3, 12px); border-radius: 50%; margin-top: var(--space-1, 4px); border: 2px solid var(--border); background: var(--bg-elevated, var(--bg)); }
+.po-step.passed .po-step-dot { background: var(--success-text); border-color: var(--success-text); }
+.po-step.current .po-step-dot { background: var(--accent); border-color: var(--accent); }
+.po-step.returned .po-step-dot { background: var(--warning-text); border-color: var(--warning-text); }
+.po-step.rejected .po-step-dot { background: var(--danger-text); border-color: var(--danger-text); }
+.po-step.skipped { opacity: .6; }
+.po-step.skipped .po-step-dot { border-style: dashed; }
+.po-approval-actions { border-top: 0; }
+#poSignName { display: block; width: 100%; margin-top: var(--space-1, 4px); }
+.po-form input:disabled, .po-form select:disabled, .po-form textarea:disabled { background: var(--surface-2); color: var(--text-muted); cursor: not-allowed; }

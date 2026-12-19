@@ -8,8 +8,12 @@
  * GET  action=list (filters)        | dashboard | get&id | history&id | download&id&item
  *      action=lookups (statuses, settings, numbering lists, companies)
  *      action=suppliers&q | people&tenant_id&q | contracts&q | linked&type&entity_id
+ *      action=requesters&q (people who can be a PO's Requested by - 7.0.0 stage 2)
  * POST action=save (id?) | delete&id | link&id&type&ref | unlink&id&link_id | upload (multipart: id, file, original)
  *      action=add_supplier&name
+ *      Approvals (7.0.0 stage 2): decide_approval&id&decision&typed_name&comment (anyone the
+ *      step waits on - the service checks) | override_approval (an administrator) |
+ *      send_approval&id&chain_id? | resubmit_approval&id&note | withdraw_approval&id&reason (Register)
  *
  * @wiki Purchase-Orders-Developer-Guide
  */
@@ -42,7 +46,8 @@ try {
         case 'get':
             $ok(['po' => PurchaseOrdersService::get($conn, $ctx, (int)($_GET['id'] ?? 0)),
                  'can_register' => analystHasCapability($conn, $analystId, Cap::PURCHASE_ORDERS_REGISTER),
-                 'can_delete' => analystHasCapability($conn, $analystId, Cap::PURCHASE_ORDERS_DELETE)]);
+                 'can_delete' => analystHasCapability($conn, $analystId, Cap::PURCHASE_ORDERS_DELETE),
+                 'approval' => PurchaseOrdersService::approval($conn, $ctx, (int)($_GET['id'] ?? 0))]);
         case 'history':
             $ok(['history' => PurchaseOrdersService::history($conn, $ctx, (int)($_GET['id'] ?? 0))]);
         case 'linked':
@@ -63,7 +68,22 @@ try {
                 'companies' => $tenants,
                 'currencies' => Money::favourites(),
                 'can_register' => analystHasCapability($conn, $analystId, Cap::PURCHASE_ORDERS_REGISTER),
+                'categories' => PurchaseOrdersService::categories($conn, true),   // 7.0.0 stage 2
+                'stage2' => PurchaseOrdersService::stage2Ready($conn),
             ]);
+        case 'requesters':
+            // 7.0.0 stage 2: who asked for it - a person this analyst can see, in any of their companies.
+            $q = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim((string)($_GET['q'] ?? ''))) . '%';
+            $st = $conn->prepare("SELECT id, COALESCE(NULLIF(preferred_name, ''), display_name, email) AS name, email FROM users
+                                   WHERE is_active = 1 AND (display_name LIKE ? OR email LIKE ? OR preferred_name LIKE ?) ORDER BY name LIMIT 60");
+            $st->execute([$q, $q, $q]);
+            $items = [];
+            foreach ($st->fetchAll(PDO::FETCH_ASSOC) as $r) {
+                if (!analystCanAccessUser($conn, $analystId, (int)$r['id'])) continue;
+                $items[] = ['id' => (int)$r['id'], 'name' => $r['name']];
+                if (count($items) >= 30) break;
+            }
+            $ok(['items' => $items]);
         case 'suppliers':
             $q = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim((string)($_GET['q'] ?? ''))) . '%';
             $st = $conn->prepare("SELECT id, COALESCE(NULLIF(trading_name, ''), legal_name) AS name FROM suppliers
@@ -121,8 +141,28 @@ try {
         PurchaseOrdersService::delete($conn, $ctx, $id);
         $ok();
     }
+    // 7.0.0 stage 2: an approver decides with only the module - the step says who, and the
+    // service checks it. The address is the connection's own (REMOTE_ADDR), never a header.
+    $ip = substr((string)($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45);
+    if ($action === 'decide_approval') {
+        $r = PurchaseOrdersService::decideApproval($conn, $ctx, $id, (string)($in['decision'] ?? ''), (string)($in['typed_name'] ?? ''), (string)($in['comment'] ?? ''), $ip);
+        $ok(['result' => $r['result']]);
+    }
+    if ($action === 'override_approval') {
+        $r = PurchaseOrdersService::overrideApproval($conn, $ctx, $id, (string)($in['decision'] ?? ''), (string)($in['typed_name'] ?? ''), (string)($in['reason'] ?? ''), $ip);
+        $ok(['result' => $r['result']]);
+    }
     requireCapabilityJson(Cap::PURCHASE_ORDERS_REGISTER, $conn);
     switch ($action) {
+        case 'send_approval':
+            $a = PurchaseOrdersService::sendForApproval($conn, $ctx, $id, (int)($in['chain_id'] ?? 0) ?: null);
+            $ok(['status' => $a['status']]);
+        case 'resubmit_approval':
+            PurchaseOrdersService::resubmitApproval($conn, $ctx, $id, (string)($in['note'] ?? ''));
+            $ok();
+        case 'withdraw_approval':
+            PurchaseOrdersService::withdrawApproval($conn, $ctx, $id, (string)($in['reason'] ?? ''));
+            $ok();
         case 'save':
             $newId = PurchaseOrdersService::save($conn, $ctx, $in, $id ?: null);
             $ok(['id' => $newId, 'po' => PurchaseOrdersService::get($conn, $ctx, $newId)]);
