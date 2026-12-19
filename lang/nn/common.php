@@ -123,6 +123,7 @@ return [
         'api_key_optional_help' => 'Valfritt. La stå tomt viss serveren ikkje treng nøkkel. Blir lagra kryptert.',
         'api_key_clear' => 'Fjern den lagra nøkkelen',
         'test_tools_supported' => 'Verktøykall fungerer med denne modellen, så alle KI-funksjonar kan bruke han.',
+        'test_thinking' => 'Denne modellen tenkjer før han svarer. Han brukte opp det vesle budsjettet til testen på tenking, så FreeITSM spurde på nytt med meir rom - noko alle funksjonar gjer av seg sjølve. Det fungerer, men kvart svar kostar fleire tokens og tek lengre tid.',
         'test_tools_not_used' => 'Modellen svarte, men kalla ikkje testverktøyet. War room-boten og Prosjekt-assistenten treng verktøykall og fungerer kanskje dårleg med han.',
         'test_tools_unsupported' => 'Verktøykall fungerte ikkje med denne modellen. Alt anna kan bruke han, men War room-boten og Prosjekt-assistenten treng verktøykall.',
         'model' => 'Modell',
@@ -216,6 +217,7 @@ return [
         'type_person' => 'Person',
         'type_company' => 'Selskap',
         'type_supplier' => 'Leverandør',
+        'type_purchase_order' => 'Innkjøpsordre',
         'type_supplier_contact' => 'Leverandørkontakt',
         'type_ci' => 'Konfigurasjonselement',
         'type_asset' => 'Ressurs',
@@ -231,6 +233,7 @@ return [
         'group_company' => 'Selskap',
         'group_supplier' => 'Leverandørar',
         'group_supplier_contact' => 'Leverandørkontaktar',
+        'group_purchase_order' => 'Innkjøpsordrar',
         'group_asset' => 'Ressursar',
         'group_ci' => 'Konfigurasjonselement',
         'group_document' => 'Dokument',
@@ -311,6 +314,10 @@ return [
         'contracts' => [
             'name' => 'Kontraktar',
             'description' => 'Handter leverandørar, kontaktar og kontraktar',
+        ],
+        'purchase-orders' => [
+            'name' => 'Innkjøpsordrar',
+            'description' => 'Registrer, følg og finn innkjøpsordrar du mottek eller utsteder, saman med dokumenta deira',
         ],
         'domains' => [
             'name' => 'Domene',
@@ -558,6 +565,8 @@ return [
     'live' => [
         'updated' => 'Oppdatert av nokon andre akkurat no.',
         'refresh' => 'Oppdater',
+        'signed_out' => 'Du er logga ut, så denne sida har slutta å oppdatere seg.',
+        'sign_in' => 'Logg inn',
     ],
     'notifications' => [
         'title' => 'Varsel',
@@ -579,6 +588,8 @@ return [
         'desktop_more' => 'Og {n} nye varsel til',
         'loading' => 'Lastar…',
         'load_failed' => 'Klarte ikkje å laste varsel.',
+        'jump_end' => 'Gå til slutten',
+        'jump_top' => 'Tilbake til toppen',
         'someone' => 'Nokon',
         'actor_workflow' => 'arbeidsflyten «{name}»',
         'actor_system' => 'FreeITSM',
@@ -696,6 +707,7 @@ return [
                 'low_stock' => 'Snart tomt - på tide å bestille',
             ],
             'knowledge' => [
+                'review_due' => 'Kunnskapsartiklar må gjennomgåast',
                 'feedback' => 'Tilbakemelding på ein artikkel du eig',
             ],
             'catalogue_request' => [
@@ -714,6 +726,9 @@ return [
             ],
             'hyperv' => [
                 'collector' => 'Ein Hyper-V-innsamlar treng merksemda di',
+            ],
+            'portal' => [
+                'registration_pending' => 'Nokon ventar på å bli sleppt inn i portalen',
             ],
             'reply_template' => [
                 'suggested' => 'Ein svarmal er føreslått for alle',
@@ -779,6 +794,7 @@ return [
                 'low_stock' => 'Ein forbruksvare når bestillingspunktet sitt (kven som får beskjed, blir valt i Ressursar -> Innstillingar -> Forbruksvarer)',
             ],
             'knowledge' => [
+                'review_due' => 'Kunnskapsartiklar eg eig skal gjennomgåast eller er forfalne (når påminningar er på under Kunnskap -> Innstillingar -> Gjennomgangar)',
                 'feedback' => 'Ein lesar seier at ein artikkel eg eig ikkje hjelpte, med ein kommentar, eller melder han som utdatert',
             ],
             'catalogue_request' => [
@@ -798,11 +814,33 @@ return [
             'hyperv' => [
                 'collector' => 'Ein Hyper-V-innsamlar sluttar å rapportere, eller lagringa til ein klynge kan ikkje lesast (dei som handterer Hyper-V-tilkoplingar)',
             ],
+            'portal' => [
+                'registration_pending' => 'Nokon registrerer seg for portalen frå eit domene ingen har godkjent og ventar på å bli sleppt inn (administratorar)',
+            ],
             'reply_template' => [
                 'suggested' => 'Ein analytikar føreslår ein av sine eigne svarmalar for alle (dei som administrerer dei delte svarmalane)',
                 'decided' => 'Ein svarmal eg har føreslått for alle, blir godteken eller avslått',
             ],
         ],
+    ],
+    'company_overrides' => [
+        'add_placeholder' => 'Gje eit selskap si eiga innstilling - skriv namnet',
+        'add' => 'Legg til',
+        'remove' => 'Fjern',
+        'others' => 'Alle andre selskap ({n}) følgjer innstillinga ovanfor.',
+        'none' => 'Alle selskap følgjer innstillinga ovanfor.',
+        'not_found' => 'Inga selskap med det namnet, eller det har allereie si eiga innstilling.',
+    ],
+    'history' => [
+        'title' => 'Historikk',
+        'filter' => 'Vis éin type endring',
+        'all' => 'Alle ({n})',
+        'nobody' => 'Ikkje ein person',
+        'none' => 'Ingenting registrert enno.',
+        'before' => 'Før',
+        'after' => 'Etter',
+        'empty_text' => '(tom)',
+        'as_now' => 'slik han er no - tidlegare endringar i han vart ikkje lagra',
     ],
     'account' => [
         'mail_check' => 'Sjå etter nye e-postar',
@@ -811,6 +849,28 @@ return [
         'change_password' => 'Byt passord',
         'mfa' => 'Fleirfaktor-autentisering',
         'trusted_device' => 'Klarert eining',
+        'devices' => 'Innlogga einingar',
+        'devices_title' => 'Innlogga einingar',
+        'devices_intro' => 'Kvar nettlesar du er innlogga i. Logg éin ut, så blir han bedd om å logge inn igjen ved neste klikk - uansett kvar han er.',
+        'devices_meta' => '{ip} - logga inn {signed_in} - sist aktiv {last_seen}',
+        'devices_kept' => 'Held innlogga til {until}',
+        'devices_kept_title' => 'Hald meg innlogga var avhaka her: han loggar inn att av seg sjølv fram til då, med mindre du loggar han ut.',
+        'devices_sign_out' => 'Logg ut',
+        'devices_sign_out_others' => 'Logg ut av alle andre einingar',
+        'devices_others_title' => 'Logge ut av alle andre einingar?',
+        'devices_others_msg' => 'Alle andre nettlesarar blir bedne om å logge inn igjen ved neste klikk, og ingen av dei blir verande innlogga. Denne held fram å vere innlogga.',
+        'devices_done' => 'Logga ut.',
+        'devices_none' => 'Ingen andre einingar.',
+        'admin_devices_heading' => 'Innlogga einingar',
+        'admin_devices_help' => 'Kvar nettlesar denne analytikaren er innlogga i. Å logge éin ut ber han logge inn igjen ved neste klikk, og avsluttar Hald meg innlogga.',
+        'admin_devices_sign_out_all' => 'Logg ut overalt',
+        'admin_devices_none' => 'Ikkje innlogga nokon stad.',
+        'admin_devices_all_title' => 'Logge denne analytikaren ut overalt?',
+        'admin_devices_all_msg' => 'Alle nettlesarar vedkomande er innlogga i blir bedne om å logge inn igjen ved neste klikk, og ingen av dei blir verande innlogga.',
+        'kept_this' => 'Denne eininga',
+        'kept_browser_on' => '{browser} på {os}',
+        'kept_unknown' => 'Ukjend nettlesar',
+        'kept_failed' => 'Klarte ikkje å laste lista. Prøv igjen.',
         'portal' => 'Sjølvbetjeningsportal',
         'logout' => 'Logg ut',
         'logout_confirm' => 'Er du sikker på at du vil logge ut?',
@@ -923,6 +983,13 @@ return [
         'cancel' => 'Avbryt',
         'failed' => 'Det fungerte ikkje.',
     ],
+    'po_panel' => [
+        'title' => 'Innkjøpsordrar',
+        'none' => 'Ingen innkjøpsordrar enno.',
+        'spent' => 'Brukt til no: {spent}',
+        'spent_of' => 'Brukt til no: {spent} av {value}',
+        'pill_tip' => 'Innkjøpsordre: {title}',
+    ],
     'preview' => [
         'unavailable' => 'Den posten kan ikkje visast her.',
         'status' => 'Status',
@@ -952,6 +1019,10 @@ return [
         'registrar' => 'Registrar',
         'owner' => 'Eigar',
         'certificate' => 'Sertifikatet går ut',
+        'po_party' => 'Frå / til',
+        'their_ref' => 'Deira nummer',
+        'po_date' => 'PO-dato',
+        'total' => 'Totalt',
         'health' => 'Tilstand',
         'starts' => 'Startar',
         'target_end' => 'Planlagd slutt',
