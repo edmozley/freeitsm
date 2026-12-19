@@ -122,6 +122,21 @@
 .po-set-pair { display: flex; align-items: center; gap: var(--space-4, 16px); flex-wrap: wrap; }
 .po-set-pair label { display: inline-flex; align-items: center; gap: var(--space-2, 8px); color: var(--text-muted); }
 .po-settings .set-row .po-set-pair input[type=text] { width: 110px; }
+/* 7.0.0 stage 3 (#533): Budgets - the bar is spent (solid) then committed (soft); over is all danger. */
+.po-bd-bar { display: flex; height: var(--space-2, 8px); min-width: 120px; border-radius: var(--radius-pill, 999px); background: var(--surface-2, var(--border-soft)); overflow: hidden; margin-top: var(--space-1, 4px); }
+.po-bd-bar .spent { background: var(--accent); }
+.po-bd-bar .committed { background: var(--accent); opacity: .4; }
+.po-bd-bar.over .spent, .po-bd-bar.over .committed { background: var(--danger-text); opacity: 1; }
+.po-bd-over { color: var(--danger-text); font-weight: 600; }
+.po-bd-table tbody tr { cursor: pointer; }
+.po-bd-table tbody tr:hover td { background: var(--surface-hover); }
+.po-bd-table .po-bd-barcol { width: 18%; }
+.po-bd-closed td { color: var(--text-muted); }
+.po-bd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-4, 16px); }
+.po-bd-barwrap { clear: both; padding: var(--space-3, 12px) 0 var(--space-1, 4px); }
+@media (max-width: 640px) { .po-bd-grid { grid-template-columns: 1fr; } }
+/* 7.0.0 stage 3: the budget year's day and month side by side */
+.po-settings .set-row .po-set-pair select { width: auto; flex: 1 1 0; min-width: 0; }
 .po-set-hint { margin: var(--space-1, 4px) 0 0; font-size: var(--font-size-md, 13px); color: var(--text-dim); line-height: 1.5; }
 .po-set-check { display: flex; align-items: center; gap: var(--space-2, 8px); margin: var(--space-2, 8px) 0 0; font-size: var(--font-size-lg, 14px); color: var(--text); cursor: pointer; }
 .po-set-check input { margin: 0; }

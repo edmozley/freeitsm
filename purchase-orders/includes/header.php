@@ -27,7 +27,8 @@ $poCanSettings = analystHasCapability($poHeaderConn, $poHeaderAnalyst, Cap::PURC
     || analystHasCapability($poHeaderConn, $poHeaderAnalyst, Cap::PURCHASE_ORDERS_STATUSES)
     || analystHasCapability($poHeaderConn, $poHeaderAnalyst, Cap::PURCHASE_ORDERS_APPROVALS)
     || analystHasCapability($poHeaderConn, $poHeaderAnalyst, Cap::PURCHASE_ORDERS_CATEGORIES)
-    || analystHasCapability($poHeaderConn, $poHeaderAnalyst, Cap::PURCHASE_ORDERS_TAX);
+    || analystHasCapability($poHeaderConn, $poHeaderAnalyst, Cap::PURCHASE_ORDERS_TAX)
+    || analystHasCapability($poHeaderConn, $poHeaderAnalyst, Cap::PURCHASE_ORDERS_BUDGET_SETTINGS);
 
 require_once $path_prefix . 'includes/waffle-menu.php';
 ?>
@@ -47,6 +48,14 @@ require_once $path_prefix . 'includes/waffle-menu.php';
                 <line x1="9" y1="15" x2="13" y2="15"></line>
             </svg>
             <span><?php echo htmlspecialchars(t('purchase-orders.nav.list')); ?></span>
+        </a>
+        <?php /* 7.0.0 stage 3 (#533): everyone with the module sees the budgets; changing them is Cap::PURCHASE_ORDERS_BUDGETS */ ?>
+        <a href="<?php echo BASE_URL; ?>purchase-orders/budgets.php" class="nav-btn <?php echo $current_page === 'budgets' ? 'active' : ''; ?>" title="<?php echo htmlspecialchars(t('purchase-orders.nav.budgets')); ?>">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21.21 15.89A10 10 0 1 1 8 2.83"></path>
+                <path d="M22 12A10 10 0 0 0 12 2v10z"></path>
+            </svg>
+            <span><?php echo htmlspecialchars(t('purchase-orders.nav.budgets')); ?></span>
         </a>
         <?php if ($poCanSettings): ?>
         <a href="<?php echo BASE_URL; ?>purchase-orders/settings/" class="nav-btn <?php echo $current_page === 'settings' ? 'active' : ''; ?>" title="<?php echo htmlspecialchars(t('purchase-orders.nav.settings')); ?>">

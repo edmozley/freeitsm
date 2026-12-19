@@ -133,12 +133,17 @@
                   + fact('field.gross', '<strong>' + esc(money(po.total, po.currency)) + '</strong>')
                 : fact('field.total', esc(money(po.total, po.currency))))
             + fact('field.cost_centre', esc(po.cost_centre))
+            // 7.0.0 stage 3: the budget, and what it has left once this PO counts
+            + fact('field.budget', po.budget_id ? '<a href="budgets.php?id=' + po.budget_id + '">' + esc(po.budget) + '</a>'
+                + (po.budget_check ? ' <span class="' + (po.budget_check.over ? 'po-bd-over' : 'po-dim') + '">' + esc(T('view.budget_after', { left: money(po.budget_check.remaining_after, po.currency) })) + '</span>' : '') : '')
             + fact('field.category', esc(po.category))
             + fact('field.requested_by', esc(po.requested_by))
             + fact('field.expected_delivery_date', esc(date(po.expected_delivery_date)))
             + fact('field.contract', po.contract ? '<a href="' + window.PO_ROOT + 'contracts/view.php?id=' + po.contract_id + '">' + esc(po.contract) + '</a>' : '')
             + fact('field.registered_by', esc(po.registered_by) + ' <span class="po-dim">' + esc(when(po.created)) + '</span>')
-            + '</dl>' + (po.notes ? '<div class="po-notes">' + esc(po.notes) + '</div>' : '') + '</div>';
+            + '</dl>' + (po.notes ? '<div class="po-notes">' + esc(po.notes) + '</div>' : '')
+            + (po.budget_check && po.budget_check.over ? '<div class="po-hint warn">' + esc(T(po.budget_check.mode === 'block' ? 'view.over_block' : 'view.over_warn',
+                { budget: po.budget, by: money(-po.budget_check.remaining_after, po.currency) })) + '</div>' : '') + '</div>';
 
         html += approvalCard(d.approval, po);
 
@@ -434,6 +439,7 @@
             + (taxOn ? '<div class="po-field po-full po-dim" id="poTaxSum"></div>' : '')
             + '<label class="po-field">' + esc(T('field.status')) + '<select name="status_id">' + look.statuses.map(s => '<option value="' + s.id + '"' + (s.id === po.status_id || (!po.status_id && s.is_default) ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('') + '</select></label>'
             + '<label class="po-field">' + esc(T('field.cost_centre')) + '<select name="cost_centre_id"><option value="">' + esc(T('field.none')) + '</option></select></label>'
+            + (look.budgets_ready ? '<div class="po-field" id="poBudgetBox"><label class="po-field">' + esc(T('field.budget')) + '<select name="budget_id"><option value="">' + esc(T('field.none')) + '</option></select></label><div class="po-dim">' + esc(T('field.budget_hint')) + '</div></div>' : '')
             + (look.stage2 ? '<label class="po-field">' + esc(T('field.category')) + '<select name="category_id"><option value="">' + esc(T('field.none')) + '</option>'
                 + (look.categories || []).map(c => '<option value="' + c.id + '"' + (c.id === po.category_id ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select></label>'
                 + '<div class="po-field po-pick"><label class="po-field">' + esc(T('field.requested_by')) + '<input id="poReqQ" placeholder="' + esc(T('field.requested_by_search')) + '" value="' + esc(po.requested_by) + '" autocomplete="off"></label>'
@@ -502,6 +508,36 @@
         form.querySelectorAll('[name=party_type]').forEach(r => r.addEventListener('change', drawParty));
         drawParty();
 
+        // 7.0.0 stage 3 (#533): the budget - issued POs only; the open budgets of this company
+        // and currency for the budget year of the PO date. A new PO picks its cost centre's
+        // budget when that cost centre has exactly one (the server does the same for REST).
+        if (look.budgets_ready) {
+            const sel = form.querySelector('[name=budget_id]');
+            let opts = [], chosenByHand = !!window.PO_ID;
+            const budgetLabel = (b) => b.label + ' - ' + T('field.budget_left', { left: money(b.remaining, b.currency) });
+            const loadBudgets = async () => {
+                const issued = (form.querySelector('[name=direction]:checked') || {}).value === 'issued';
+                $('poBudgetBox').hidden = !issued;
+                if (!issued) return;
+                const keep = sel.value || po.budget_id || '';
+                const r = await (await fetch(window.PO_ROOT + 'api/purchase-orders/budgets.php?' + new URLSearchParams({ action: 'options', tenant_id: po.tenant_id || '', currency: val('currency'), date: val('po_date'), keep: keep }))).json();
+                opts = r.success ? r.items.filter(b => b.currency === val('currency')) : [];
+                sel.innerHTML = '<option value="">' + esc(T('field.none')) + '</option>' + opts.map(b => '<option value="' + b.id + '">' + esc(budgetLabel(b)) + '</option>').join('');
+                sel.value = opts.some(b => String(b.id) === String(keep)) ? String(keep) : '';
+                if (!chosenByHand && !sel.value) pickForCostCentre();
+            };
+            const pickForCostCentre = () => {
+                const cc = Number(val('cost_centre_id')) || 0;
+                const mine = opts.filter(b => b.cost_centre_id === cc && b.is_active);
+                if (cc && mine.length === 1) sel.value = String(mine[0].id);
+            };
+            sel.addEventListener('change', () => { chosenByHand = true; });
+            form.querySelector('[name=cost_centre_id]').addEventListener('change', () => { if (!chosenByHand) pickForCostCentre(); });
+            ['currency', 'po_date'].forEach(n => form.querySelector('[name="' + n + '"]').addEventListener('change', loadBudgets));
+            form.querySelectorAll('[name=direction]').forEach(r => r.addEventListener('change', loadBudgets));
+            loadBudgets();
+        }
+
         // 7.0.0 stage 2: while it waits on an approver, what the approval was decided on is
         // locked (the service refuses it too - this only says so up front).
         if (window.PO_ID && editApproval && editApproval.approval && editApproval.approval.status === 'pending') {
@@ -553,6 +589,8 @@
                 const el = form.querySelector('[name="' + n + '"]');
                 if (el && !el.disabled) data[n] = el.value;   // a locked field is left out: the server keeps it
             });
+            const bsel = form.querySelector('[name=budget_id]');
+            if (bsel && !bsel.disabled) data.budget_id = $('poBudgetBox').hidden ? '' : bsel.value;   // 7.0.0 stage 3: received = no budget
             const dir = form.querySelector('[name=direction]:checked'), pt = form.querySelector('[name=party_type]:checked');
             if (dir && !dir.disabled) data.direction = dir.value;
             if (pt && !pt.disabled) data.party_type = pt.value;

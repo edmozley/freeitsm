@@ -64,10 +64,18 @@ return [
             'label_key' => 'purchase-orders.settings.tab_tax',
             'grant'     => 'Maintain the tax rates and choose whether amounts are typed net or including tax',
         ],
+        [
+            'id'        => 'budgets',
+            'cap'       => capKey(Cap::PURCHASE_ORDERS_BUDGET_SETTINGS),
+            'label_key' => 'purchase-orders.settings.tab_budgets',
+            'grant'     => 'Choose when the budget year starts, what happens when a PO would take a budget over, and how budgets are numbered',
+        ],
     ],
 
     'actions' => [
         ['cap' => capKey(Cap::PURCHASE_ORDERS_REGISTER), 'grant' => 'Register and edit purchase orders, their documents and links'],
+        // 7.0.0 stage 3
+        ['cap' => capKey(Cap::PURCHASE_ORDERS_BUDGETS),  'grant' => 'Add and change budgets - what each may spend', 'sensitive' => true],
         ['cap' => capKey(Cap::PURCHASE_ORDERS_DELETE),   'grant' => 'Delete purchase orders for good, with their documents', 'sensitive' => true],
     ],
 ];

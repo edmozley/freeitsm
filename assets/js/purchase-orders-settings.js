@@ -1,6 +1,6 @@
 /**
  * Purchase orders -> Settings (7.0.0, discussion #559): General, Numbering, Statuses,
- * and (stage 2) Approvals - the chain editor - and Categories.
+ * and (stage 2) Approvals - the chain editor - and Categories; (stage 3) Tax rates and Budgets.
  *
  * The panels are drawn on the server (purchase-orders/settings/index.php) in the house
  * layout; this fills them and saves them. Each panel loads only if it is on the page - a
@@ -64,151 +64,175 @@
     }
 
     // ================================================================ Numbering
+    // ONE editor, two numberings (7.0.0 stage 3): purchase order numbers (Numbering tab,
+    // ids pn*) and budget ids (Budgets tab, ids bn*, which=budget on every action - the
+    // server picks the budgets' NumberingEngine profile, tables and permission). The list
+    // and value dialogs are shared: whichever editor opened one is the one that saves.
+    // TRAP: query an editor's own chips and ticks through its root panel, never the whole
+    // page - with both tabs on One page there are two sets of [data-pn-*] elements.
     const SEP_WORD = { '-': 'sep_hyphen', '/': 'sep_slash', '.': 'sep_dot', '': 'sep_none' };
-    let st = null;      // the screen from the server
-    let parts = [];     // the format being edited
-    const listById = (id) => (st.lists || []).find(l => l.id === Number(id));
+    let activeNum = null;   // the editor whose list/value dialog is open
 
-    async function numbering() {
-        const d = await get('numbering');
-        if (!d.success) { toast(d.error, 'error'); return; }
-        apply(d);
-        document.querySelectorAll('[data-pn-add]').forEach(b => b.addEventListener('click', () => {
+    function numberingEditor(o) {
+        const id = (k) => $(o.p + k);
+        const root = $(o.root);
+        let st = null;      // the screen from the server
+        let parts = [];     // the format being edited
+        const listById = (lid) => (st.lists || []).find(l => l.id === Number(lid));
+        const ed = {};
+
+        root.querySelectorAll('[data-pn-add]').forEach(b => b.addEventListener('click', () => {
             const k = b.dataset.pnAdd;
             if (k === 'text') parts.push({ t: 'text', v: '' });
             else if (k === 'seq') parts.push({ t: 'seq', digits: 4 });
             else parts.push({ t: k });
             drawParts();
         }));
-        $('pnAddList').addEventListener('change', (e) => { if (!e.target.value) return; parts.push({ t: 'list', id: Number(e.target.value) }); drawParts(); });
-        $('pnSeparator').addEventListener('change', drawExample);
-        $('pnParts').addEventListener('input', (e) => {
+        id('AddList').addEventListener('change', (e) => { if (!e.target.value) return; parts.push({ t: 'list', id: Number(e.target.value) }); drawParts(); });
+        id('Separator').addEventListener('change', drawExample);
+        id('Parts').addEventListener('input', (e) => {
             const i = e.target.dataset.pnI;
             if (i === undefined) return;
             const p = parts[Number(i)];
             if (p.t === 'text') p.v = e.target.value; else p.digits = Number(e.target.value) || 4;
             drawExample();
         });
-        $('pnParts').addEventListener('click', (e) => {
+        id('Parts').addEventListener('click', (e) => {
             const mv = e.target.closest('[data-pn-move]'), del = e.target.closest('[data-pn-del]');
             if (mv) { const [i, dir] = mv.dataset.pnMove.split(':').map(Number); const j = i + dir; [parts[i], parts[j]] = [parts[j], parts[i]]; drawParts(); }
             if (del) { parts.splice(Number(del.dataset.pnDel), 1); drawParts(); }
         });
-        $('pnSave').addEventListener('click', async () => {
-            const ticks = [...document.querySelectorAll('[data-pn-scope]')];
-            const r = await post({ action: 'save_numbering', parts: parts, separator: $('pnSeparator').value, reset: $('pnReset').value, year: $('pnYear').value,
+        id('Save').addEventListener('click', async () => {
+            const ticks = [...root.querySelectorAll('[data-pn-scope]')];
+            const r = await post({ action: 'save_numbering', which: o.which, parts: parts, separator: id('Separator').value, reset: id('Reset').value, year: id('Year').value,
                 scope: ticks.length ? ticks.filter(c => c.checked).map(c => Number(c.dataset.pnScope)) : null });
-            if (r.success) { toast(T('saved')); apply(r); } else toast(r.error, 'error');
+            if (r.success) { toast(T('saved')); ed.apply(r); } else toast(r.error, 'error');
         });
-        // Lists and values: two small dialogs, as in Projects.
-        $('pnListAdd').addEventListener('click', () => listDialog(null));
-        $('pnLists').addEventListener('click', (e) => {
+        id('ListAdd').addEventListener('click', () => { activeNum = ed; listDialog(null); });
+        id('Lists').addEventListener('click', (e) => {
             const le = e.target.closest('[data-pn-list-edit]'), va = e.target.closest('[data-pn-value-add]'), ve = e.target.closest('[data-pn-value-edit]');
+            activeNum = ed;
             if (le) listDialog(listById(le.dataset.pnListEdit));
             if (va) valueDialog(Number(va.dataset.pnValueAdd), null);
             if (ve) { const l = listById(ve.dataset.pnList); valueDialog(l.id, l.values.find(v => v.id === Number(ve.dataset.pnValueEdit))); }
         });
-        $('lmSave').addEventListener('click', () => call({ action: 'list_save', id: Number($('lmId').value) || 0, name: $('lmName').value }, 'poListModal'));
+
+        /** Sends a list/value action for this numbering; closes the dialog and redraws on success. */
+        ed.call = async (body, modal) => {
+            const r = await post(Object.assign({ which: o.which }, body));
+            if (!r.success) { toast(r.error, 'error'); return; }
+            if (modal) closeModal(modal);
+            ed.apply(r, true);
+        };
+        ed.listById = listById;
+
+        /** Takes a server reply and redraws from it. keepFormat: a list/value change keeps the unsaved format. */
+        ed.apply = (r, keepFormat) => {
+            const ticks = [...root.querySelectorAll('[data-pn-scope]')];
+            const keptScope = ticks.length ? (ticks.every(c => c.checked) ? 'all' : ticks.filter(c => c.checked).map(c => Number(c.dataset.pnScope))) : null;
+            st = r;
+            if (!keepFormat || !parts.length) {
+                parts = (r.config.parts || []).map(p => Object.assign({}, p));
+                id('Separator').innerHTML = (r.separators || []).map(s => '<option value="' + esc(s) + '">' + esc(T(SEP_WORD[s])) + '</option>').join('');
+                id('Separator').value = r.config.separator;
+                id('Reset').value = r.config.reset;
+                id('Year').value = r.config.year;
+            } else if (keptScope !== null) {
+                st.config.scope = keptScope;
+            }
+            id('Issued').textContent = r.issued === 1 ? T(o.which === 'budget' ? 'bn_issued_one' : 'issued_one') : T(o.which === 'budget' ? 'bn_issued' : 'issued', { count: r.issued || 0 });
+            drawParts();
+            drawLists();
+        };
+
+        /** The format's parts as chips, the list dropdown, the scope ticks and the example. */
+        function drawParts() {
+            const ticks = [...root.querySelectorAll('[data-pn-scope]')];
+            if (ticks.length) st.config.scope = ticks.every(c => c.checked) ? 'all' : ticks.filter(c => c.checked).map(c => Number(c.dataset.pnScope));
+            id('Parts').innerHTML = parts.map((p, i) => {
+                let inner;
+                if (p.t === 'text') inner = '<input type="text" class="po-pn-text" data-pn-i="' + i + '" maxlength="20" value="' + esc(p.v || '') + '" placeholder="' + esc(T('text_ph')) + '" aria-label="' + esc(T('part_text')) + '">';
+                else if (p.t === 'list') inner = '<span class="po-pn-name">' + esc((listById(p.id) || {}).name || '?') + '</span>';
+                else if (p.t === 'year') inner = '<span class="po-pn-name">' + esc(T('part_year')) + '</span>';
+                else if (p.t === 'dir') inner = '<span class="po-pn-name">' + esc(T('part_dir')) + '</span>';
+                else inner = '<span class="po-pn-name">' + esc(T('part_seq')) + '</span> <input type="number" min="1" max="8" class="po-pn-digits" data-pn-i="' + i + '" value="' + esc(p.digits || 4) + '" aria-label="' + esc(T('digits')) + '"> <span class="po-pn-muted">' + esc(T('digits')) + '</span>';
+                // TRAP: the chip's kind class is po-pn-kind-*, never po-pn-<kind> - "po-pn-text" is the
+                // text box's own class (the same trap Projects' chips hit, projects-numbering.js).
+                return '<span class="po-pn-part po-pn-kind-' + esc(p.t) + '">'
+                    + '<button type="button" class="po-pn-move" data-pn-move="' + i + ':-1" title="' + esc(T('move_left')) + '" aria-label="' + esc(T('move_left')) + '"' + (i === 0 ? ' disabled' : '') + '>&lsaquo;</button>'
+                    + inner
+                    + '<button type="button" class="po-pn-move" data-pn-move="' + i + ':1" title="' + esc(T('move_right')) + '" aria-label="' + esc(T('move_right')) + '"' + (i === parts.length - 1 ? ' disabled' : '') + '>&rsaquo;</button>'
+                    + '<button type="button" class="po-pn-x" data-pn-del="' + i + '" title="' + esc(T('remove_part')) + '" aria-label="' + esc(T('remove_part')) + '">&times;</button>'
+                    + '</span>';
+            }).join('');
+            // The direction, the year and the counter go in once; a list once each.
+            root.querySelectorAll('[data-pn-add]').forEach(b => { b.disabled = b.dataset.pnAdd !== 'text' && parts.some(p => p.t === b.dataset.pnAdd); });
+            const used = parts.filter(p => p.t === 'list').map(p => p.id);
+            id('AddList').innerHTML = '<option value="">' + esc(T('add_list')) + '</option>'
+                + (st.lists || []).filter(l => !used.includes(l.id)).map(l => '<option value="' + l.id + '">' + esc(l.name) + '</option>').join('');
+            const inFormat = parts.filter(p => p.t === 'list');
+            const scope = st.config.scope === 'all' ? null : (st.config.scope || []);
+            id('Scope').innerHTML = inFormat.length
+                ? inFormat.map(p => '<label class="po-set-check"><input type="checkbox" data-pn-scope="' + p.id + '"' + (scope === null || scope.includes(p.id) ? ' checked' : '') + '> ' + esc((listById(p.id) || {}).name || '?') + '</label>').join('')
+                : '<span class="po-pn-muted">' + esc(T('scope_none')) + '</span>';
+            drawExample();
+        }
+
+        /** The example number, worked out as NumberingEngine::build() does: the first value of each list, this year, 1. */
+        function drawExample() {
+            if (!parts.length) { id('Example').textContent = T('example_none'); return; }
+            const sep = id('Separator').value;
+            const rcv = (st.settings && st.settings.dir_code_received) || 'RCV';
+            id('Example').textContent = parts.map(p => {
+                if (p.t === 'text') return p.v || '';
+                if (p.t === 'dir') return rcv;
+                if (p.t === 'list') { const l = listById(p.id); const v = l && l.values.find(x => x.is_active); return v ? v.code : '?'; }
+                if (p.t === 'year') return String(new Date().getFullYear());
+                return '1'.padStart(Math.max(1, Math.min(8, Number(p.digits) || 4)), '0');
+            }).join(sep);
+        }
+
+        /** The lists and their values, each list a box with a pencil and Add value. */
+        function drawLists() {
+            const lists = st.lists || [];
+            id('Lists').innerHTML = lists.length ? lists.map(l =>
+                '<div class="po-pn-listbox"><div class="po-pn-listhead"><h4>' + esc(l.name) + '</h4><div class="po-pn-listbtns">'
+                + '<button type="button" class="table-action-btn" data-pn-list-edit="' + l.id + '" title="' + esc(T('list_edit')) + '" aria-label="' + esc(T('list_edit')) + '">' + ICON_EDIT + '</button>'
+                + '<button type="button" class="btn btn-secondary" data-pn-value-add="' + l.id + '">' + esc(T('value_add')) + '</button></div></div>'
+                + (l.values.length ? '<ul class="po-pn-values">' + l.values.map(v =>
+                    '<li' + (v.is_active ? '' : ' class="off"') + '><code>' + esc(v.code) + '</code>' + (v.label ? '<span>' + esc(v.label) + '</span>' : '')
+                    + (v.in_use ? '<span class="po-pn-pill">' + esc(T('value_in_use', { count: v.in_use })) + '</span>' : '')
+                    + (v.is_active ? '' : '<span class="po-pn-pill">' + esc(T('value_off')) + '</span>')
+                    + '<button type="button" class="table-action-btn" data-pn-value-edit="' + v.id + '" data-pn-list="' + l.id + '" title="' + esc(T('value_edit')) + '" aria-label="' + esc(T('value_edit')) + '">' + ICON_EDIT + '</button></li>').join('') + '</ul>'
+                  : '<p class="po-pn-muted">' + esc(T('list_empty')) + '</p>')
+                + '</div>').join('')
+                : '<p class="po-pn-muted">' + esc(T('lists_none')) + '</p>';
+        }
+        return ed;
+    }
+
+    // The shared list and value dialogs - saved through whichever editor opened them.
+    let numDialogsWired = false;
+    function wireNumberingDialogs() {
+        if (numDialogsWired) return;
+        numDialogsWired = true;
+        $('lmSave').addEventListener('click', () => activeNum.call({ action: 'list_save', id: Number($('lmId').value) || 0, name: $('lmName').value }, 'poListModal'));
         $('lmDelete').addEventListener('click', () => {
-            const l = listById($('lmId').value);
-            if (l && confirm(T('delete_list_confirm', { name: l.name }))) call({ action: 'list_delete', id: l.id }, 'poListModal');
+            const l = activeNum.listById($('lmId').value);
+            if (l && confirm(T('delete_list_confirm', { name: l.name }))) activeNum.call({ action: 'list_delete', id: l.id }, 'poListModal');
         });
-        $('vmSave').addEventListener('click', () => call({ action: 'value_save', id: Number($('vmId').value) || 0, list_id: Number($('vmList').value),
+        $('vmSave').addEventListener('click', () => activeNum.call({ action: 'value_save', id: Number($('vmId').value) || 0, list_id: Number($('vmList').value),
             code: $('vmCode').value, label: $('vmLabel').value, is_active: $('vmActive').checked ? 1 : 0 }, 'poValueModal'));
         $('vmDelete').addEventListener('click', () => {
-            if (confirm(T('delete_value_confirm', { code: $('vmCode').value }))) call({ action: 'value_delete', id: Number($('vmId').value) }, 'poValueModal');
+            if (confirm(T('delete_value_confirm', { code: $('vmCode').value }))) activeNum.call({ action: 'value_delete', id: Number($('vmId').value) }, 'poValueModal');
         });
     }
 
-    /** Sends a list/value action; closes the dialog and redraws on success. */
-    async function call(body, modal) {
-        const r = await post(body);
-        if (!r.success) { toast(r.error, 'error'); return; }
-        if (modal) closeModal(modal);
-        apply(r, true);
-    }
-
-    /** Takes a server reply and redraws from it. keepFormat: a list/value change keeps the unsaved format. */
-    function apply(r, keepFormat) {
-        const ticks = [...document.querySelectorAll('[data-pn-scope]')];
-        const keptScope = ticks.length ? (ticks.every(c => c.checked) ? 'all' : ticks.filter(c => c.checked).map(c => Number(c.dataset.pnScope))) : null;
-        st = r;
-        if (!keepFormat || !parts.length) {
-            parts = (r.config.parts || []).map(p => Object.assign({}, p));
-            $('pnSeparator').innerHTML = (r.separators || []).map(s => '<option value="' + esc(s) + '">' + esc(T(SEP_WORD[s])) + '</option>').join('');
-            $('pnSeparator').value = r.config.separator;
-            $('pnReset').value = r.config.reset;
-            $('pnYear').value = r.config.year;
-        } else if (keptScope !== null) {
-            st.config.scope = keptScope;
-        }
-        $('pnIssued').textContent = r.issued === 1 ? T('issued_one') : T('issued', { count: r.issued || 0 });
-        drawParts();
-        drawLists();
-    }
-
-    /** The format's parts as chips, the list dropdown, the scope ticks and the example. */
-    function drawParts() {
-        const ticks = [...document.querySelectorAll('[data-pn-scope]')];
-        if (ticks.length) st.config.scope = ticks.every(c => c.checked) ? 'all' : ticks.filter(c => c.checked).map(c => Number(c.dataset.pnScope));
-        $('pnParts').innerHTML = parts.map((p, i) => {
-            let inner;
-            if (p.t === 'text') inner = '<input type="text" class="po-pn-text" data-pn-i="' + i + '" maxlength="20" value="' + esc(p.v || '') + '" placeholder="' + esc(T('text_ph')) + '" aria-label="' + esc(T('part_text')) + '">';
-            else if (p.t === 'list') inner = '<span class="po-pn-name">' + esc((listById(p.id) || {}).name || '?') + '</span>';
-            else if (p.t === 'year') inner = '<span class="po-pn-name">' + esc(T('part_year')) + '</span>';
-            else if (p.t === 'dir') inner = '<span class="po-pn-name">' + esc(T('part_dir')) + '</span>';
-            else inner = '<span class="po-pn-name">' + esc(T('part_seq')) + '</span> <input type="number" min="1" max="8" class="po-pn-digits" data-pn-i="' + i + '" value="' + esc(p.digits || 4) + '" aria-label="' + esc(T('digits')) + '"> <span class="po-pn-muted">' + esc(T('digits')) + '</span>';
-            // TRAP: the chip's kind class is po-pn-kind-*, never po-pn-<kind> - "po-pn-text" is the
-            // text box's own class (the same trap Projects' chips hit, projects-numbering.js).
-            return '<span class="po-pn-part po-pn-kind-' + esc(p.t) + '">'
-                + '<button type="button" class="po-pn-move" data-pn-move="' + i + ':-1" title="' + esc(T('move_left')) + '" aria-label="' + esc(T('move_left')) + '"' + (i === 0 ? ' disabled' : '') + '>&lsaquo;</button>'
-                + inner
-                + '<button type="button" class="po-pn-move" data-pn-move="' + i + ':1" title="' + esc(T('move_right')) + '" aria-label="' + esc(T('move_right')) + '"' + (i === parts.length - 1 ? ' disabled' : '') + '>&rsaquo;</button>'
-                + '<button type="button" class="po-pn-x" data-pn-del="' + i + '" title="' + esc(T('remove_part')) + '" aria-label="' + esc(T('remove_part')) + '">&times;</button>'
-                + '</span>';
-        }).join('');
-        // The direction, the year and the counter go in once; a list once each.
-        document.querySelectorAll('[data-pn-add]').forEach(b => { b.disabled = b.dataset.pnAdd !== 'text' && parts.some(p => p.t === b.dataset.pnAdd); });
-        const used = parts.filter(p => p.t === 'list').map(p => p.id);
-        $('pnAddList').innerHTML = '<option value="">' + esc(T('add_list')) + '</option>'
-            + (st.lists || []).filter(l => !used.includes(l.id)).map(l => '<option value="' + l.id + '">' + esc(l.name) + '</option>').join('');
-        const inFormat = parts.filter(p => p.t === 'list');
-        const scope = st.config.scope === 'all' ? null : (st.config.scope || []);
-        $('pnScope').innerHTML = inFormat.length
-            ? inFormat.map(p => '<label class="po-set-check"><input type="checkbox" data-pn-scope="' + p.id + '"' + (scope === null || scope.includes(p.id) ? ' checked' : '') + '> ' + esc((listById(p.id) || {}).name || '?') + '</label>').join('')
-            : '<span class="po-pn-muted">' + esc(T('scope_none')) + '</span>';
-        drawExample();
-    }
-
-    /** The example number, worked out as NumberingEngine::build() does: the first value of each list, this year, 1. */
-    function drawExample() {
-        if (!parts.length) { $('pnExample').textContent = T('example_none'); return; }
-        const sep = $('pnSeparator').value;
-        const rcv = (st.settings && st.settings.dir_code_received) || 'RCV';
-        $('pnExample').textContent = parts.map(p => {
-            if (p.t === 'text') return p.v || '';
-            if (p.t === 'dir') return rcv;
-            if (p.t === 'list') { const l = listById(p.id); const v = l && l.values.find(x => x.is_active); return v ? v.code : '?'; }
-            if (p.t === 'year') return String(new Date().getFullYear());
-            return '1'.padStart(Math.max(1, Math.min(8, Number(p.digits) || 4)), '0');
-        }).join(sep);
-    }
-
-    /** The lists and their values, each list a box with a pencil and Add value. */
-    function drawLists() {
-        const lists = st.lists || [];
-        $('pnLists').innerHTML = lists.length ? lists.map(l =>
-            '<div class="po-pn-listbox"><div class="po-pn-listhead"><h4>' + esc(l.name) + '</h4><div class="po-pn-listbtns">'
-            + '<button type="button" class="table-action-btn" data-pn-list-edit="' + l.id + '" title="' + esc(T('list_edit')) + '" aria-label="' + esc(T('list_edit')) + '">' + ICON_EDIT + '</button>'
-            + '<button type="button" class="btn btn-secondary" data-pn-value-add="' + l.id + '">' + esc(T('value_add')) + '</button></div></div>'
-            + (l.values.length ? '<ul class="po-pn-values">' + l.values.map(v =>
-                '<li' + (v.is_active ? '' : ' class="off"') + '><code>' + esc(v.code) + '</code>' + (v.label ? '<span>' + esc(v.label) + '</span>' : '')
-                + (v.in_use ? '<span class="po-pn-pill">' + esc(T('value_in_use', { count: v.in_use })) + '</span>' : '')
-                + (v.is_active ? '' : '<span class="po-pn-pill">' + esc(T('value_off')) + '</span>')
-                + '<button type="button" class="table-action-btn" data-pn-value-edit="' + v.id + '" data-pn-list="' + l.id + '" title="' + esc(T('value_edit')) + '" aria-label="' + esc(T('value_edit')) + '">' + ICON_EDIT + '</button></li>').join('') + '</ul>'
-              : '<p class="po-pn-muted">' + esc(T('list_empty')) + '</p>')
-            + '</div>').join('')
-            : '<p class="po-pn-muted">' + esc(T('lists_none')) + '</p>';
+    async function numbering() {
+        const d = await get('numbering');
+        if (!d.success) { toast(d.error, 'error'); return; }
+        wireNumberingDialogs();
+        numberingEditor({ p: 'pn', root: 'numbering-tab', which: 'po' }).apply(d);
     }
 
     function listDialog(l) {
@@ -228,6 +252,28 @@
         $('vmActive').checked = v ? !!v.is_active : true;
         $('vmDelete').hidden = !v || v.in_use > 0;
         openModal('poValueModal');
+    }
+
+    // ================================================================ Budgets (7.0.0 stage 3, #533)
+    async function budgetSettings() {
+        const d = await get('budgets');
+        if (!d.success) { toast(d.error, 'error'); return; }
+        $('bdNotReady').hidden = !!d.ready;
+        const s = d.settings;
+        $('bdMonth').value = s.budget_year_month;
+        $('bdDay').value = s.budget_year_day;
+        $('bdOver').value = s.budget_over;
+        $('bdCommit').value = s.budget_commit;
+        $('bdCounts').value = s.budget_counts;
+        $('bdSave').addEventListener('click', async () => {
+            const r = await post({ action: 'save_budget_settings', budget_year_month: $('bdMonth').value, budget_year_day: $('bdDay').value,
+                budget_over: $('bdOver').value, budget_commit: $('bdCommit').value, budget_counts: $('bdCounts').value });
+            if (r.success) toast(T('saved')); else toast(r.error, 'error');
+        });
+        if (d.ready) {
+            wireNumberingDialogs();
+            numberingEditor({ p: 'bn', root: 'budgets-tab', which: 'budget' }).apply(d.numbering);
+        }
     }
 
     // ================================================================ Statuses
@@ -621,6 +667,7 @@
 
     document.addEventListener('DOMContentLoaded', () => {
         if ($('tax-tab')) taxRates();             // 7.0.0 stage 3
+        if ($('budgets-tab')) budgetSettings();  // 7.0.0 stage 3
         if ($('general-tab')) general();
         if ($('numbering-tab')) numbering();
         if ($('statuses-tab')) statuses();

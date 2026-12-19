@@ -313,6 +313,10 @@ enum Cap: string
     case PURCHASE_ORDERS_CATEGORIES = 'purchase_orders.categories';
     // 7.0.0 stage 3: the tax rates list and whether amounts are typed net or gross.
     case PURCHASE_ORDERS_TAX        = 'purchase_orders.tax';
+    // 7.0.0 stage 3 (#533): Settings -> Budgets (the budget year, over-budget rule, budget ids),
+    // and adding and changing budgets themselves (sensitive - it sets what may be spent).
+    case PURCHASE_ORDERS_BUDGET_SETTINGS = 'purchase_orders.budget_settings';
+    case PURCHASE_ORDERS_BUDGETS    = 'purchase_orders.budgets';
 
     // ---- Files -------------------------------------------------------------
     // ⚠️ None of these lets anybody READ a file. Files is pessimistic: content is

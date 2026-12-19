@@ -1,7 +1,7 @@
 <?php
 /**
  * Purchase orders -> Settings (7.0.0, discussion #559): General, Numbering, Statuses,
- * Approvals and Categories (stage 2), Tax rates (stage 3).
+ * Approvals and Categories (stage 2), Tax rates and Budgets (stage 3).
  *
  * Built the way every module's settings page is (UI-Style-Guide, Settings-One-Page):
  *  - the tab bar comes from the manifest (renderSettingsTabBar), so the Tabs / One page
@@ -58,7 +58,7 @@ $panel = function (string $id) use ($activeTabId) {
     <title><?php echo htmlspecialchars(pageTitle('purchase-orders', t('purchase-orders.nav.settings'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=31">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../../assets/css/purchase-orders.css?v=8">
+    <link rel="stylesheet" href="../../assets/css/purchase-orders.css?v=10">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -215,6 +215,57 @@ $panel = function (string $id) use ($activeTabId) {
             </table>
         </div>
         <?php endif; ?>
+
+        <?php if (settingsTabVisible($visibleTabs, 'budgets')): /* 7.0.0 stage 3 (#533) */ ?>
+        <div <?php echo $panel('budgets'); ?> data-capability="<?php echo capKey(Cap::PURCHASE_ORDERS_BUDGET_SETTINGS); ?>">
+            <div class="section-header"><div><h2><?php echo $S('tab_budgets'); ?></h2><p class="po-set-intro"><?php echo $S('budgets_intro'); ?></p></div></div>
+            <div id="bdNotReady" class="po-hint warn" hidden><?php echo $S('budgets_not_ready'); ?></div>
+            <?php
+            $months = ['january', 'february', 'march', 'april', 'may', 'june', 'july', 'august', 'september', 'october', 'november', 'december'];
+            $monthOpts = '';
+            foreach ($months as $i => $m) $monthOpts .= '<option value="' . ($i + 1) . '">' . htmlspecialchars(t('common.calendar.months.' . $m)) . '</option>';
+            $dayOpts = '';
+            for ($d = 1; $d <= 31; $d++) $dayOpts .= '<option value="' . $d . '">' . $d . '</option>';
+            $row($S('bd_year_start'), $S('bd_year_start_desc'),
+                '<div class="po-set-pair"><select id="bdDay" aria-label="' . $S('bd_day') . '">' . $dayOpts . '</select>'
+                . '<select id="bdMonth" aria-label="' . $S('bd_month') . '">' . $monthOpts . '</select></div>'
+                . '<div class="dflt">' . $S('default_is', ['v' => '1 ' . t('common.calendar.months.january')]) . '</div>');
+            $row($S('bd_over'), $S('bd_over_desc'),
+                '<select id="bdOver"><option value="warn">' . $S('bd_over_warn') . '</option><option value="block">' . $S('bd_over_block') . '</option></select>'
+                . '<div class="dflt">' . $S('default_is', ['v' => t('purchase-orders.settings.bd_over_warn')]) . '</div>', 'bdOver');
+            $row($S('bd_commit'), $S('bd_commit_desc'),
+                '<select id="bdCommit"><option value="approved">' . $S('bd_commit_approved') . '</option><option value="ordered">' . $S('bd_commit_ordered') . '</option></select>'
+                . '<div class="dflt">' . $S('default_is', ['v' => t('purchase-orders.settings.bd_commit_approved')]) . '</div>', 'bdCommit');
+            $row($S('bd_counts'), $S('bd_counts_desc'),
+                '<select id="bdCounts"><option value="net">' . $S('amounts_net') . '</option><option value="gross">' . $S('amounts_gross') . '</option></select>'
+                . '<div class="dflt">' . $S('default_is', ['v' => t('purchase-orders.settings.amounts_net')]) . '</div>', 'bdCounts');
+            ?>
+            <div class="set-actions"><button type="button" class="btn btn-primary" id="bdSave"><?php echo $C('save'); ?></button></div>
+
+            <div class="section-header po-set-sub"><div><h3><?php echo $S('bn_title'); ?></h3><p class="po-set-intro"><?php echo $S('bn_intro'); ?></p></div></div>
+            <?php
+            // The same numbering editor as the Numbering tab (purchase-orders-settings.js,
+            // numberingEditor()) with ids bn*; no Direction part - budgets have none.
+            $row($S('format'), $S('bn_format_desc'),
+                '<div class="po-pn-parts" id="bnParts"></div>'
+                . '<div class="po-pn-add"><button type="button" class="btn btn-secondary" data-pn-add="text">' . $S('part_text') . '</button>'
+                . '<select id="bnAddList" aria-label="' . $S('add_list') . '"></select>'
+                . '<button type="button" class="btn btn-secondary" data-pn-add="year">' . $S('part_year') . '</button>'
+                . '<button type="button" class="btn btn-secondary" data-pn-add="seq">' . $S('part_seq') . '</button></div>');
+            $row($S('separator'), $S('separator_desc'), '<select id="bnSeparator"></select>', 'bnSeparator');
+            $row($S('scope'), $S('scope_desc'), '<div id="bnScope" class="po-pn-scope"></div>');
+            $row($S('reset'), $S('reset_desc'), '<select id="bnReset"><option value="yearly">' . $S('reset_yearly') . '</option><option value="never">' . $S('reset_never') . '</option></select>', 'bnReset');
+            $row($S('year'), $S('year_desc'), '<select id="bnYear"><option value="start">' . $S('bn_year_budget') . '</option><option value="issued">' . $S('year_issued') . '</option></select>', 'bnYear');
+            $row($S('example'), '<span id="bnIssued"></span>', '<code class="po-pn-example" id="bnExample"></code>');
+            ?>
+            <div class="set-actions"><button type="button" class="btn btn-primary" id="bnSave"><?php echo $C('save'); ?></button></div>
+            <div class="section-header po-set-sub">
+                <div><h3><?php echo $S('lists'); ?></h3><p class="po-set-intro"><?php echo $S('bn_lists_desc'); ?></p></div>
+                <button type="button" class="btn btn-primary" id="bnListAdd"><?php echo $C('add'); ?></button>
+            </div>
+            <div id="bnLists"></div>
+        </div>
+        <?php endif; ?>
     </div>
 
     <!-- An approval chain (7.0.0 stage 2) - drawn by approvalChainDialog() -->
@@ -327,7 +378,7 @@ $panel = function (string $id) use ($activeTabId) {
         </div>
     </div>
 
-    <script src="../../assets/js/purchase-orders-settings.js?v=9"></script>
+    <script src="../../assets/js/purchase-orders-settings.js?v=10"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

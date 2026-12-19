@@ -70,6 +70,7 @@ try {
                 'can_register' => analystHasCapability($conn, $analystId, Cap::PURCHASE_ORDERS_REGISTER),
                 'categories' => PurchaseOrdersService::categories($conn, true),   // 7.0.0 stage 2
                 'tax_rates' => PurchaseOrderTax::rates($conn, true),               // 7.0.0 stage 3 - empty = no tax shown
+                'budgets_ready' => PurchaseOrderBudgets::ready($conn),             // 7.0.0 stage 3 - the form asks budgets.php?action=options
                 'stage2' => PurchaseOrdersService::stage2Ready($conn),
             ]);
         case 'requesters':

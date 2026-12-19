@@ -6,9 +6,13 @@
  * reading and writing alike. Every value is validated by PurchaseOrdersService or the
  * shared NumberingEngine - the manifest declares no setting_keys, so this is the only way in.
  *
- * GET  view=general | numbering | statuses
+ * GET  view=general | numbering | statuses | approvals | categories | tax | budgets
  * POST action=save_general | save_numbering | list_save | list_delete | value_save | value_delete
- *      | save_status | delete_status
+ *      | save_status | delete_status | chain_* | category_* | tax_* | save_budget_settings
+ *
+ * 7.0.0 stage 3: the numbering actions (save_numbering, list_*, value_*) number POs, or with
+ * which=budget the budgets (Settings -> Budgets) - the same code on the budgets' own
+ * NumberingEngine profile, tables and permission, never a copy.
  *
  * @wiki Purchase-Orders-Developer-Guide
  */
@@ -25,12 +29,14 @@ requireModuleAccessJson('purchase-orders');
 $conn = connectToDatabase();
 $conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
 $pf = PurchaseOrdersService::numberingProfile();
+$bpf = PurchaseOrderBudgets::numberingProfile();   // 7.0.0 stage 3: budget ids
 $ok = function (array $data = []) { echo json_encode(['success' => true] + $data); exit; };
-$numberingView = function () use ($conn, $pf) {
-    $cfg = NumberingEngine::config($conn, $pf, true);
+$numberingView = function (?array $p = null) use ($conn, $pf) {
+    $p = $p ?: $pf;   // the PO profile, or the budgets' (7.0.0 stage 3)
+    $cfg = NumberingEngine::config($conn, $p, true);
     $issued = 0;
-    try { $issued = (int)$conn->query("SELECT COUNT(*) FROM purchase_orders WHERE number IS NOT NULL")->fetchColumn(); } catch (Throwable $e) { /* before verification */ }
-    return ['config' => $cfg, 'example' => NumberingEngine::example($conn, $pf, $cfg), 'lists' => NumberingEngine::lists($conn, $pf),
+    try { $issued = (int)$conn->query("SELECT COUNT(*) FROM {$p['records']} WHERE {$p['number_col']} IS NOT NULL")->fetchColumn(); } catch (Throwable $e) { /* before verification */ }
+    return ['config' => $cfg, 'example' => NumberingEngine::example($conn, $p, $cfg), 'lists' => NumberingEngine::lists($conn, $p),
             'separators' => array_keys(NumberingEngine::SEPARATORS), 'settings' => PurchaseOrdersService::settings($conn),
             'issued' => $issued];
 };
@@ -87,6 +93,9 @@ try {
             case 'tax':   // 7.0.0 stage 3
                 requireCapabilityJson(Cap::PURCHASE_ORDERS_TAX, $conn);
                 $ok($taxView());
+            case 'budgets':   // 7.0.0 stage 3: the settings and the budget id format
+                requireCapabilityJson(Cap::PURCHASE_ORDERS_BUDGET_SETTINGS, $conn);
+                $ok(['settings' => PurchaseOrdersService::settings($conn), 'ready' => PurchaseOrderBudgets::ready($conn), 'numbering' => $numberingView($bpf)]);
         }
         echo json_encode(['success' => false, 'error' => 'Unknown view']);
         exit;
@@ -95,17 +104,23 @@ try {
     csrfRequireWriteMethod();
     $in = $_POST;
     if (empty($in) && ($raw = file_get_contents('php://input'))) $in = json_decode($raw, true) ?: [];
+    // 7.0.0 stage 3: which numbering the numbering actions are about - POs, or budgets.
+    $which = ($in['which'] ?? 'po') === 'budget' ? 'budget' : 'po';
+    $npf = $which === 'budget' ? $bpf : $pf;
+    $ncap = $which === 'budget' ? Cap::PURCHASE_ORDERS_BUDGET_SETTINGS : Cap::PURCHASE_ORDERS_NUMBERING;
+    $usedBy = $which === 'budget' ? 'Budgets' : 'Purchase orders';
+    $nview = function () use ($numberingView, $npf) { return $numberingView($npf); };
     switch ((string)($in['action'] ?? '')) {
         case 'save_general':
             requireCapabilityJson(Cap::PURCHASE_ORDERS_GENERAL, $conn);
             $ok(['settings' => PurchaseOrdersService::saveSettings($conn, $in)]);
 
         case 'save_numbering':
-            requireCapabilityJson(Cap::PURCHASE_ORDERS_NUMBERING, $conn);
+            requireCapabilityJson($ncap, $conn);
             $parts = is_string($in['parts'] ?? null) ? json_decode($in['parts'], true) : ($in['parts'] ?? null);
             $reset = ($in['reset'] ?? 'yearly') === 'never' ? 'never' : 'yearly';
             try {
-                $clean = NumberingEngine::validate($conn, $pf, $parts, $reset);
+                $clean = NumberingEngine::validate($conn, $npf, $parts, $reset);
             } catch (InvalidArgumentException $e) {
                 throw new ServiceError('validation', 'invalid_field', $e->getMessage());
             }
@@ -118,47 +133,47 @@ try {
             $scope = $scopeIn === null ? 'all' : array_values(array_filter($inFormat, function ($id) use ($scopeIn) { return in_array($id, $scopeIn, true); }));
             $scopeStored = ($scope === 'all' || count($scope) === count($inFormat)) ? 'all' : json_encode($scope);
             PurchaseOrdersService::writeSettings($conn, [
-                'po_number_enabled'   => '1',
-                'po_number_format'    => json_encode($clean),
-                'po_number_separator' => $sep,
-                'po_number_scope'     => $scopeStored,
-                'po_number_reset'     => $reset,
-                'po_number_year'      => ($in['year'] ?? 'issued') === 'start' ? 'start' : 'issued',
+                $npf['settings']['enabled']   => '1',
+                $npf['settings']['format']    => json_encode($clean),
+                $npf['settings']['separator'] => $sep,
+                $npf['settings']['scope']     => $scopeStored,
+                $npf['settings']['reset']     => $reset,
+                $npf['settings']['year']      => ($in['year'] ?? 'issued') === 'start' ? 'start' : 'issued',
             ]);
-            $ok($numberingView());
+            $ok($nview());
 
         // Lists and their values: the same actions, checks and words as Projects' numbering.
         case 'list_save':
-            requireCapabilityJson(Cap::PURCHASE_ORDERS_NUMBERING, $conn);
+            requireCapabilityJson($ncap, $conn);
             $name = trim((string)($in['name'] ?? ''));
             if ($name === '' || mb_strlen($name) > 60) throw new ServiceError('validation', 'invalid_field', 'Give the list a name of up to 60 characters.');
             $id = (int)($in['id'] ?? 0);
-            $dup = $conn->prepare("SELECT id FROM purchase_order_number_lists WHERE name = ? AND id <> ?");
+            $dup = $conn->prepare("SELECT id FROM {$npf['lists']} WHERE name = ? AND id <> ?");
             $dup->execute([$name, $id]);
             if ($dup->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'There is already a list with that name.');
             if ($id > 0) {
-                $mustExist('purchase_order_number_lists', $id, 'list');
-                $conn->prepare("UPDATE purchase_order_number_lists SET name = ? WHERE id = ?")->execute([$name, $id]);
+                $mustExist($npf['lists'], $id, 'list');
+                $conn->prepare("UPDATE {$npf['lists']} SET name = ? WHERE id = ?")->execute([$name, $id]);
             } else {
-                $pos = (int)$conn->query("SELECT COALESCE(MAX(display_order), 0) + 10 FROM purchase_order_number_lists")->fetchColumn();
-                $conn->prepare("INSERT INTO purchase_order_number_lists (name, display_order) VALUES (?, ?)")->execute([$name, $pos]);
+                $pos = (int)$conn->query("SELECT COALESCE(MAX(display_order), 0) + 10 FROM {$npf['lists']}")->fetchColumn();
+                $conn->prepare("INSERT INTO {$npf['lists']} (name, display_order) VALUES (?, ?)")->execute([$name, $pos]);
             }
-            $ok($numberingView());
+            $ok($nview());
         case 'list_delete':
-            requireCapabilityJson(Cap::PURCHASE_ORDERS_NUMBERING, $conn);
+            requireCapabilityJson($ncap, $conn);
             $listId = (int)($in['id'] ?? 0);
-            if (in_array($listId, NumberingEngine::formatLists(NumberingEngine::config($conn, $pf, true)['parts']), true)) {
+            if (in_array($listId, NumberingEngine::formatLists(NumberingEngine::config($conn, $npf, true)['parts']), true)) {
                 throw new ServiceError('conflict', 'in_use', 'This list is part of the number. Take it out of the format first.');
             }
-            $used = $conn->prepare("SELECT COUNT(*) FROM purchase_order_number_values WHERE list_id = ?");
+            $used = $conn->prepare("SELECT COUNT(*) FROM {$npf['chosen']} WHERE list_id = ?");
             $used->execute([$listId]);
-            if ((int)$used->fetchColumn() > 0) throw new ServiceError('conflict', 'in_use', 'Purchase orders use values from this list, so it cannot be deleted.');
-            $conn->prepare("DELETE FROM purchase_order_number_lists WHERE id = ?")->execute([$listId]);
-            $ok($numberingView());
+            if ((int)$used->fetchColumn() > 0) throw new ServiceError('conflict', 'in_use', $usedBy . ' use values from this list, so it cannot be deleted.');
+            $conn->prepare("DELETE FROM {$npf['lists']} WHERE id = ?")->execute([$listId]);
+            $ok($nview());
         case 'value_save':
-            requireCapabilityJson(Cap::PURCHASE_ORDERS_NUMBERING, $conn);
+            requireCapabilityJson($ncap, $conn);
             $listId = (int)($in['list_id'] ?? 0);
-            $mustExist('purchase_order_number_lists', $listId, 'list');
+            $mustExist($npf['lists'], $listId, 'list');
             $code = trim((string)($in['code'] ?? ''));
             // The code goes into the number: letters and digits, with dots, hyphens and underscores.
             if ($code === '' || mb_strlen($code) > 20 || !preg_match('/^[\p{L}\p{N}._-]+$/u', $code)) {
@@ -167,36 +182,36 @@ try {
             $label = mb_substr(trim((string)($in['label'] ?? '')), 0, 100) ?: null;
             $active = !array_key_exists('is_active', $in) || !empty($in['is_active']) ? 1 : 0;
             $id = (int)($in['id'] ?? 0);
-            $dup = $conn->prepare("SELECT id FROM purchase_order_number_list_values WHERE list_id = ? AND code = ? AND id <> ?");
+            $dup = $conn->prepare("SELECT id FROM {$npf['values']} WHERE list_id = ? AND code = ? AND id <> ?");
             $dup->execute([$listId, $code, $id]);
             if ($dup->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'This list already has that code.');
             if ($id > 0) {
                 // A code in use stays as it is: the numbers already issued quote it.
-                $cur = $conn->prepare("SELECT v.code, (SELECT COUNT(*) FROM purchase_order_number_values pv WHERE pv.value_id = v.id) AS used
-                                         FROM purchase_order_number_list_values v WHERE v.id = ? AND v.list_id = ?");
+                $cur = $conn->prepare("SELECT v.code, (SELECT COUNT(*) FROM {$npf['chosen']} pv WHERE pv.value_id = v.id) AS used
+                                         FROM {$npf['values']} v WHERE v.id = ? AND v.list_id = ?");
                 $cur->execute([$id, $listId]);
                 $row = $cur->fetch(PDO::FETCH_ASSOC);
                 if (!$row) throw new ServiceError('validation', 'invalid_field', 'That value no longer exists.');
                 if ((int)$row['used'] > 0 && $row['code'] !== $code) {
-                    throw new ServiceError('conflict', 'in_use', 'Purchase orders use this value, so its code cannot change. Switch it off and add a new one.');
+                    throw new ServiceError('conflict', 'in_use', $usedBy . ' use this value, so its code cannot change. Switch it off and add a new one.');
                 }
-                $conn->prepare("UPDATE purchase_order_number_list_values SET code = ?, label = ?, is_active = ? WHERE id = ?")->execute([$code, $label, $active, $id]);
+                $conn->prepare("UPDATE {$npf['values']} SET code = ?, label = ?, is_active = ? WHERE id = ?")->execute([$code, $label, $active, $id]);
             } else {
-                $pos = $conn->prepare("SELECT COALESCE(MAX(display_order), 0) + 10 FROM purchase_order_number_list_values WHERE list_id = ?");
+                $pos = $conn->prepare("SELECT COALESCE(MAX(display_order), 0) + 10 FROM {$npf['values']} WHERE list_id = ?");
                 $pos->execute([$listId]);
-                $conn->prepare("INSERT INTO purchase_order_number_list_values (list_id, code, label, display_order, is_active) VALUES (?, ?, ?, ?, ?)")
+                $conn->prepare("INSERT INTO {$npf['values']} (list_id, code, label, display_order, is_active) VALUES (?, ?, ?, ?, ?)")
                      ->execute([$listId, $code, $label, (int)$pos->fetchColumn(), $active]);
             }
-            $ok($numberingView());
+            $ok($nview());
         case 'value_delete':
-            requireCapabilityJson(Cap::PURCHASE_ORDERS_NUMBERING, $conn);
+            requireCapabilityJson($ncap, $conn);
             $valueId = (int)($in['id'] ?? 0);
-            $used = $conn->prepare("SELECT COUNT(*) FROM purchase_order_number_values WHERE value_id = ?");
+            $used = $conn->prepare("SELECT COUNT(*) FROM {$npf['chosen']} WHERE value_id = ?");
             $used->execute([$valueId]);
             // In use on a PO: never deleted - the numbers quote it. Switch it off instead.
-            if ((int)$used->fetchColumn() > 0) throw new ServiceError('conflict', 'in_use', 'Purchase orders use this value, so it cannot be deleted. Switch it off instead.');
-            $conn->prepare("DELETE FROM purchase_order_number_list_values WHERE id = ?")->execute([$valueId]);
-            $ok($numberingView());
+            if ((int)$used->fetchColumn() > 0) throw new ServiceError('conflict', 'in_use', $usedBy . ' use this value, so it cannot be deleted. Switch it off instead.');
+            $conn->prepare("DELETE FROM {$npf['values']} WHERE id = ?")->execute([$valueId]);
+            $ok($nview());
 
         case 'save_status':
             requireCapabilityJson(Cap::PURCHASE_ORDERS_STATUSES, $conn);
@@ -258,6 +273,12 @@ try {
             requireCapabilityJson(Cap::PURCHASE_ORDERS_TAX, $conn);
             PurchaseOrderTax::moveRate($conn, (int)($in['id'] ?? 0), (int)($in['dir'] ?? 1));
             $ok($taxView());
+        case 'save_budget_settings':   // 7.0.0 stage 3
+            requireCapabilityJson(Cap::PURCHASE_ORDERS_BUDGET_SETTINGS, $conn);
+            PurchaseOrdersService::saveSettings($conn, [
+                'budget_year_month' => (int)($in['budget_year_month'] ?? 1), 'budget_year_day' => (int)($in['budget_year_day'] ?? 1),
+                'budget_over' => $in['budget_over'] ?? 'warn', 'budget_commit' => $in['budget_commit'] ?? 'approved', 'budget_counts' => $in['budget_counts'] ?? 'net']);
+            $ok(['settings' => PurchaseOrdersService::settings($conn)]);
         case 'save_tax_settings':
             requireCapabilityJson(Cap::PURCHASE_ORDERS_TAX, $conn);
             PurchaseOrdersService::saveSettings($conn, ['amounts_entered' => ($in['amounts_entered'] ?? 'net') === 'gross' ? 'gross' : 'net']);
