@@ -99,6 +99,7 @@ return [
         'price_pill_title' => 'Harganya di katalog portal',
     ],
     'approval' => [
+        'po_waiting' => 'Pesanan pembelian yang menunggu Anda ({n})',
         'modal_title' => 'Pengaturan persetujuan',
         'modal_intro' => 'Wajibkan persetujuan atas permintaan katalog sebelum tiket dibuat - oleh staf, manajer peminta, atau pemilik pusat biaya. Menyetujui langkah terakhir membuat tiket secara otomatis; menolak berarti permintaan ditolak.',
         'requires_label' => 'Wajibkan persetujuan sebelum tiket dibuat',
