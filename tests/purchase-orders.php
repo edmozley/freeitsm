@@ -193,6 +193,26 @@ try {
     echo "\nSpend\n" . str_repeat('=', 72) . "\n";
     $spend = PurchaseOrdersService::spend($conn, $ctx, 'supplier', ['q' => 'ZZ']);
     ok('spend groups by supplier per currency', (bool)array_filter($spend, function ($g) { return $g['group'] === 'ZZ PO Supplier Ltd' && $g['currency'] === 'GBP' && abs($g['total'] - 1125) < 0.01; }));
+
+    echo "\nAI tools (7.0.0)\n" . str_repeat('=', 72) . "\n";
+    require_once __DIR__ . '/../includes/mcp/tools.php';
+    $tools = mcpTools();
+    $aiKey = function (int $who) { return ['analyst_id' => $who, 'company_scope' => null, 'permissions' => ['mcp' => ['read']], 'analyst_name' => 'ZZ']; };
+    foreach (['search_purchase_orders', 'get_purchase_order', 'purchase_order_spend'] as $tn) {
+        ok("$tn is a Purchase orders tool, company safe", ($tools[$tn]['module'] ?? '') === 'purchase-orders' && !empty($tools[$tn]['company_safe']));
+    }
+    $poA = PurchaseOrdersService::get($conn, $ctx, $a);
+    $txt = mcpToolSearchPurchaseOrders($conn, ['q' => 'ZZ', 'status' => 'all'], $admin, $aiKey($admin));
+    ok('search_purchase_orders finds the ZZ PO by its words', strpos($txt, $poA['number']) !== false && strpos($txt, 'ZZ PO Supplier Ltd') !== false, $txt);
+    $txt = mcpToolGetPurchaseOrder($conn, ['po' => $poA['number']], $admin, $aiKey($admin));
+    ok('get_purchase_order reads it by its number', strpos($txt, $poA['title']) !== false && strpos($txt, 'Documents:') !== false, $txt);
+    ok('...and an unknown number is "not found", not an error', strpos(mcpToolGetPurchaseOrder($conn, ['po' => 'ZZ-NO-SUCH-PO'], $admin, $aiKey($admin)), 'No purchase order') === 0);
+    $txt = mcpToolPurchaseOrderSpend($conn, ['by' => 'supplier', 'q' => 'ZZ'], $admin, $aiKey($admin));
+    ok('purchase_order_spend adds them up by supplier', strpos($txt, 'ZZ PO Supplier Ltd') !== false, $txt);
+    if ($limited) {
+        ok('the tools are not offered to someone without the module', !mcpToolAllowed($conn, $aiKey($noone), $tools['search_purchase_orders']));
+        ok('POSITIVE CONTROL: ...but are to someone with it', mcpToolAllowed($conn, $aiKey($admin), $tools['search_purchase_orders']));
+    }
 } finally {
     foreach ($made['po'] as $id) {
         $f = $conn->query("SELECT files_folder_id FROM purchase_orders WHERE id = " . (int)$id)->fetchColumn();
