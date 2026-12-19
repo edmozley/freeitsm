@@ -17,6 +17,8 @@ return [
     'username_or_email' => 'Nama pengguna atau e-mel',
     'password' => 'Kata Laluan',
     'sign_in' => 'Log Masuk',
+    'keep_signed_in' => 'Kekalkan saya log masuk selama {days} hari',
+    'keep_signed_in_one' => 'Kekalkan saya log masuk selama 1 hari',
     'forgot' => 'Lupa kata laluan?',
     'email' => 'E-mel',
     'email_placeholder' => 'anda@contoh.com',

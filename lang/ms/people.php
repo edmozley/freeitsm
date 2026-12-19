@@ -413,6 +413,11 @@ return [
         'col_domain' => 'Domain',
         'col_expires' => 'Tamat tempoh',
         'col_grade' => 'Gred',
+        'purchase_orders' => 'Pesanan belian',
+        'col_po' => 'Pesanan belian',
+        'col_po_date' => 'Tarikh',
+        'col_po_total' => 'Jumlah',
+        'po_spend_year' => 'Perbelanjaan {year}: {amount}',
         'col_as' => 'Sebagai',
         'domain_role' => [
             'registrar' => 'Pendaftar',
