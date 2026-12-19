@@ -911,16 +911,22 @@ final class PurchaseOrdersService
         $cur->execute([$id]);
         $old = $cur->fetchColumn();
         // Who did it: the latest event that names someone (a person deciding in the portal leaves it blank).
-        $who = $conn->prepare("SELECT analyst_id FROM approval_events WHERE approval_id = ? AND analyst_id IS NOT NULL ORDER BY id DESC LIMIT 1");   // skipped / fallback events name nobody
+        // Who did it: the latest event that names someone (skipped / fallback events name nobody).
+        // A person deciding on the portal is not staff: the history names them in the text instead.
+        $who = $conn->prepare("SELECT e.analyst_id, e.user_id, COALESCE(NULLIF(u.display_name, ''), u.email) AS person
+                                 FROM approval_events e LEFT JOIN users u ON u.id = e.user_id
+                                WHERE e.approval_id = ? AND (e.analyst_id IS NOT NULL OR e.user_id IS NOT NULL) ORDER BY e.id DESC LIMIT 1");
         $who->execute([(int)$a['id']]);
-        $actor = new ActorContext((int)$who->fetchColumn(), null, 'ui', 'en', '');
+        $w = $who->fetch(PDO::FETCH_ASSOC) ?: [];
+        $actor = new ActorContext((int)($w['analyst_id'] ?? 0), null, 'ui', 'en', '');
+        $byPerson = !empty($w['user_id']) ? ' (' . $w['person'] . ', portal)' : '';
         if ($target && (int)$old !== $target) {
             $conn->prepare("UPDATE purchase_orders SET status_id = ?, status_changed_datetime = UTC_TIMESTAMP() WHERE id = ?")->execute([$target, $id]);
             self::audit($conn, $id, $actor, 'status_id', self::auditValue($conn, 'status_id', $old), self::auditValue($conn, 'status_id', $target));
         }
         $words = ['started' => 'Sent for approval', 'step_passed' => 'Step approved', 'resubmitted' => 'Sent back into approval',
                   'returned' => 'Returned for corrections', 'rejected' => 'Rejected', 'approved' => 'Fully approved', 'withdrawn' => 'Withdrawn from approval', 'reopened' => 'Reopened after approval, to change it'];
-        self::audit($conn, $id, $actor, 'approval', null, ($words[$event] ?? $event) . ($a['chain_name'] && $event === 'started' ? ' (' . $a['chain_name'] . ')' : ''));
+        self::audit($conn, $id, $actor, 'approval', null, ($words[$event] ?? $event) . ($a['chain_name'] && $event === 'started' ? ' (' . $a['chain_name'] . ')' : '') . $byPerson);
     }
 
     /**
@@ -941,7 +947,8 @@ final class PurchaseOrdersService
             'ready'        => true,
             'approval'     => $view,
             'chains'       => array_map(function ($c) { return ['id' => $c['id'], 'name' => $c['name']]; }, approvalChains($conn, 'purchase_order', true)),
-            'can_send'     => $register && !$open,
+            // Not on an approved one: Reopen is how an approved PO is changed (slice 6).
+            'can_send'     => $register && !$open && !($a && $a['status'] === 'approved'),
             'can_decide'   => $a && approvalMayDecide($conn, $a, $ctx->actorId),
             'can_resubmit' => $register && $a && $a['status'] === 'returned',
             'can_withdraw' => $register && $open,

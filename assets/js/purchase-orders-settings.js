@@ -322,10 +322,13 @@
         $('apNotReady').hidden = ap.ready;
         $('apRestart').value = ap.settings.approval_restart ? '1' : '0';
         $('apPortalDocs').checked = !!ap.settings.portal_documents;
+        $('apAfter').value = ap.settings.after_approval === 'warn' ? 'warn' : 'lock';
+        $('apRecReject').checked = !!ap.settings.record_on_reject;
         drawChains(ap.chains);
         $('apSaveSettings').addEventListener('click', async () => {
             const r = await post({ action: 'save_approval_settings', approval_restart: $('apRestart').value === '1' ? 1 : 0,
-                                   portal_documents: $('apPortalDocs').checked ? 1 : 0 });
+                                   portal_documents: $('apPortalDocs').checked ? 1 : 0,
+                                   after_approval: $('apAfter').value, record_on_reject: $('apRecReject').checked ? 1 : 0 });
             if (r.success) toast(T('saved')); else toast(r.error, 'error');
         });
         $('apAdd').addEventListener('click', () => chainDialog(null));

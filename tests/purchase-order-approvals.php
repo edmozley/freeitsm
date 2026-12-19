@@ -223,7 +223,7 @@ try {
     ok('the PDF copy is refused when it is not a PDF', threw(fn() => PurchaseOrdersService::saveApprovalPdf($conn, $ctx, $p1, 'hello')) !== null);
     $pdfId = PurchaseOrdersService::saveApprovalPdf($conn, $ctx, $p1, "%PDF-1.4 ZZ signed copy\n%%EOF");
     ok('a PDF copy is kept beside the record, once', $pdfId > 0 && PurchaseOrdersService::saveApprovalPdf($conn, $ctx, $p1, "%PDF-1.4 ZZ again\n%%EOF") === $pdfId);
-    ok('the PO was marked Fully approved (its history says so - later checks reopen it)', (bool)$conn->query("SELECT 1 FROM purchase_order_audit WHERE purchase_order_id = $p1 AND field_name = 'approval' AND new_value = 'Fully approved'")->fetchColumn());
+    ok('the PO was marked Fully approved (its history says so - later checks reopen it)', (bool)$conn->query("SELECT 1 FROM purchase_order_audit WHERE purchase_order_id = $p1 AND field_name = 'approval' AND new_value = 'Fully approved (ZZ Boss, portal)'")->fetchColumn());   // a portal person is named in the text
 
     $so = approvalSignoffs($conn, (int)$a['id']);
     $last = end($so);

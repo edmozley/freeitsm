@@ -170,7 +170,7 @@
         async function history() {
             const h = await get({ action: 'history', id: po.id });
             if (!h.success) return;
-            const special = ['registered', 'number', 'original', 'document_added', 'link_added', 'link_removed', 'lines', 'approval'];
+            const special = ['registered', 'number', 'original', 'document_added', 'link_added', 'link_removed', 'lines', 'approval', 'approval_record', 'approval_pdf'];
             $('poHistory').innerHTML = h.history.length ? h.history.map(x => {
                 const field = special.includes(x.field) ? T('history.' + x.field) : T('history.changed', { field: T('field.' + x.field.replace(/_id$/, '').replace('customer_tenant', 'company').replace('customer_user', 'person')) });
                 const val = x.old != null && x.new != null ? T('history.from_to', { old: x.old, new: x.new }) : (x.new != null ? x.new : (x.old || ''));
@@ -230,6 +230,17 @@
                     + esc(st.name || A('step', { n: st.no })) + '</strong> <span class="po-dim">' + esc(A('who_' + st.who)) + '</span>'
                     + '<div class="po-dim">' + esc(A('state_' + st.state)) + (st.skip_detail ? ' - ' + esc(st.skip_detail) : '') + '</div></div></li>').join('')
                 + '</ol>';
+            if (ap.changed && ap.changed.length) {
+                h += '<div class="po-hint warn">' + esc(A('changed_since')) + ' ' + ap.changed.map(c => esc(c[0] + ': ' + (c[1] || '-') + ' -> ' + (c[2] || '-'))).join('; ') + '</div>';
+            }
+            if (ap.record) {
+                // slice 6: the signed record (written by the server) and its PDF.
+                h += '<div class="po-record"><strong>' + esc(A(a.status === 'rejected' ? 'record_rejected' : 'record')) + '</strong> '
+                    + '<a href="' + API + '?action=download&id=' + po.id + '&item=' + ap.record.item_id + '">' + esc(A('record_page')) + '</a>'
+                    + (ap.record.pdf_item_id ? ' &middot; <a href="' + API + '?action=download&id=' + po.id + '&item=' + ap.record.pdf_item_id + '">' + esc(A('record_pdf_copy')) + '</a>' : '')
+                    + ' &middot; <button type="button" class="btn btn-secondary" id="poRecordPdf">' + esc(A('record_pdf')) + '</button>'
+                    + '<div class="po-dim">' + esc(A('fingerprint')) + ' <code>' + esc(ap.record.sha256) + '</code></div></div>';
+            }
             if (a.status === 'pending') {
                 if (a.mode === 'team') h += '<div>' + esc(A('votes', { n: a.approvals, need: a.approvals_required })) + '</div>';
                 if (a.waiting_on_names.length) h += '<div>' + esc(A('waiting_on', { names: a.waiting_on_names.join(', ') })) + '</div>';
@@ -242,6 +253,7 @@
             if (ap.can_remind) row += '<button type="button" class="btn btn-secondary" id="poRemind">' + esc(A('remind')) + '</button>';
             if (ap.can_withdraw) row += '<button type="button" class="btn btn-secondary" id="poWithdraw">' + esc(A('withdraw')) + '</button>';
             if (ap.can_override) row += '<button type="button" class="btn btn-secondary" id="poOverride">' + esc(A('override')) + '</button>';
+            if (ap.can_reopen) row += '<button type="button" class="btn btn-secondary" id="poReopen">' + esc(A('reopen')) + '</button>';
             if (row) h += '<div class="po-inline po-approval-actions">' + row + '</div>';
             h += '<h3>' + esc(A('signoffs')) + '</h3>' + (a.signoffs.length
                 ? '<table class="po-table"><thead><tr><th>' + esc(A('col_when')) + '</th><th>' + esc(A('col_step')) + '</th><th>' + esc(A('col_who')) + '</th><th>'
@@ -283,6 +295,25 @@
             title: A('resubmit_title', { number: po.number }), message: A('resubmit_body'), textarea: { label: A('note') }, okLabel: A('resubmit'),
             onConfirm: async (res) => done(await post({ action: 'resubmit_approval', id: po.id, note: res.text || '' }), A('sent')),
         }));
+        if ($('poReopen')) $('poReopen').addEventListener('click', () => window.showConfirm({
+            title: A('reopen_title', { number: po.number }), message: A('reopen_body'), textarea: { label: A('reason') }, okLabel: A('reopen'), okClass: 'danger',
+            onConfirm: async (res) => done(await post({ action: 'reopen_approval', id: po.id, reason: res.text || '' }), A('reopened')),
+        }));
+        if ($('poRecordPdf')) $('poRecordPdf').addEventListener('click', async () => {
+            try { const doc = await recordPdf(ap.record); await doc.save(recordFileName(ap.record) + '.pdf'); }
+            catch (e) { toast(A('pdf_failed'), 'error'); }
+        });
+        // The folder gets a PDF copy without anyone lifting a finger: the first person with
+        // Register to open the PO after it finished makes it, quietly (slice 6, agreed with Ed).
+        if (ap.can_save_pdf && ap.record) (async () => {
+            try {
+                const doc = await recordPdf(ap.record);
+                const buf = new Uint8Array(await doc.output('arraybuffer'));
+                let bin = '';
+                for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+                await post({ action: 'save_approval_pdf', id: po.id, pdf_base64: btoa(bin) });
+            } catch (e) { console.warn('signed approval PDF copy not saved', e); }
+        })();
         if ($('poRemind')) $('poRemind').addEventListener('click', async () => {
             const r = await post({ action: 'remind_approval', id: po.id });
             done(r, A('reminded', { n: r.told || 0 }));
@@ -301,6 +332,44 @@
                 done(r, A('done_' + (r.result || 'approved')));
             },
         }));
+    }
+
+    // ------------------------------------------------------------------ the signed record's PDF (slice 6)
+    const recordFileName = (rec) => (rec.data.outcome === 'rejected' ? 'Rejected - ' : 'Signed approval - ') + rec.data.number;
+    /**
+     * The PDF of the signed record, drawn from the record's OWN data (never from the live
+     * PO), with the one PDF writer so every language prints. It carries the record's
+     * fingerprint; the server-written page stays the authoritative copy.
+     */
+    async function recordPdf(rec) {
+        const d = rec.data;
+        const allText = JSON.stringify(d);
+        const doc = await window.FitsmPdf.create({ unit: 'mm', format: 'a4', orientation: 'portrait' }, allText);
+        const A = (k, p) => T('approval.' + k, p);
+        doc.setProperties({ title: recordFileName(rec), subject: d.number, author: 'FreeITSM' });
+        try { doc.pk.info.CreationDate = new Date(String(d.finished_utc).replace(' ', 'T') + 'Z'); } catch (e) { /* the date is a nicety */ }
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(16);
+        doc.text(doc.splitTextToSize((d.outcome === 'rejected' ? A('pdf_rejected') : A('pdf_approved')) + ': ' + d.number, 180), 15, 20);
+        doc.setFont('helvetica', 'normal'); doc.setFontSize(11);
+        doc.text(doc.splitTextToSize(String(d.title || ''), 180), 15, 28);
+        const fact = (k, v) => v === null || v === undefined || v === '' ? null : [k, String(v)];
+        const facts = [fact(T('field.direction'), T('direction.' + d.direction)), fact(T('field.party_type'), d.party), fact(T('field.their_reference'), d.their_reference),
+            fact(T('field.po_date'), d.po_date), fact(T('field.total'), d.total !== null ? money(d.total, d.currency) : ''), fact(T('field.category'), d.category),
+            fact(T('field.cost_centre'), d.cost_centre), fact(T('field.requested_by'), d.requested_by), fact(T('field.registered_by'), d.registered_by),
+            fact(A('chain_label'), d.chain), fact(A('pdf_sent_utc'), d.started_utc), fact(A('pdf_finished_utc'), d.finished_utc)].filter(Boolean);
+        doc.autoTable({ startY: 36, body: facts, theme: 'plain', styles: { fontSize: 10 }, columnStyles: { 0: { fontStyle: 'bold', cellWidth: 55 } } });
+        doc.autoTable({ startY: doc.lastAutoTable.finalY + 6, head: [[A('col_step'), T('field.status')]],
+            body: d.steps.map(s => [A('step', { n: s.no }) + (s.name ? ': ' + s.name : ''), A('state_' + s.state) + (s.skip_detail ? ' - ' + s.skip_detail : '')]), styles: { fontSize: 9 } });
+        doc.autoTable({ startY: doc.lastAutoTable.finalY + 6,
+            head: [[A('col_when') + ' (UTC)', A('col_step'), A('col_decision'), A('col_who'), A('col_signed'), 'IP', A('note')]],
+            body: d.signoffs.map(x => [x.when_utc, A('step', { n: x.step_no }) + (x.step ? ': ' + x.step : ''), A('decision_' + x.decision) + (x.override ? ' (' + A('override_mark') + ')' : ''),
+                x.who || '', x.typed_name || '', x.ip || '', x.comment || '']), styles: { fontSize: 8 } });
+        const n = doc.getNumberOfPages();
+        for (let i = 1; i <= n; i++) {
+            doc.setPage(i); doc.setFontSize(7); doc.setTextColor(110);
+            doc.text(doc.splitTextToSize(A('pdf_footer', { sha: rec.sha256, when: d.written_utc }), 180), 15, 284);
+        }
+        return doc;
     }
 
     // ------------------------------------------------------------------ register / edit
