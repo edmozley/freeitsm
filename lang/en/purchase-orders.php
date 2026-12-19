@@ -248,6 +248,8 @@ return [
         'person'         => 'Person (optional)',
         'person_search'  => 'Type to find someone...',
         'party_name'     => 'Organisation name',
+        'party_match'    => '"{name}" is already one of your suppliers - use the supplier instead?',
+        'party_match_use' => 'Use',
         'their_reference' => 'Their PO number',
         'po_date'        => 'PO date',
         'title'          => 'Title',
@@ -888,7 +890,7 @@ return [
             'd2t'   => 'A customer',
             'd2d'   => 'One of your customer companies, and optionally a person there - usually for a <em>received</em> PO a customer sent you.',
             'd3t'   => 'A one-off organisation',
-            'd3d'   => 'Just a name typed on the PO, for an organisation you will not deal with again and do not want in the supplier list.',
+            'd3d'   => 'Just a name typed on the PO, for an organisation you will not deal with again and do not want in the supplier list. If the name you type is already one of your suppliers, the form says so and <strong>Use</strong> switches the PO to that supplier - so its spend, approval conditions and contacts work.',
         ],
 
         'lines' => [

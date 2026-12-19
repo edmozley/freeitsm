@@ -82,6 +82,12 @@
 .po-form { width: 100%; max-width: none; }
 .po-form .po-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3, 12px) var(--space-5, 20px); }
 .po-form .po-full { grid-column: 1 / -1; }
+/* Wide screens: four to a row for the short fields (their number, dates, currency, total...); the radio groups and
+   Requested by take two. Narrower: two to a row (span2 then is one), and one on a phone (max-width: 900px below). */
+@media (min-width: 1200px) {
+    .po-form .po-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .po-form .po-span2 { grid-column: span 2; }
+}
 .po-form label.po-field { display: flex; flex-direction: column; gap: var(--space-1, 4px); font-size: var(--font-size-md, 13px); color: var(--text-muted); font-weight: 600; }
 .po-form input, .po-form select, .po-form textarea { width: 100%; }
 .po-form textarea { min-height: 90px; resize: vertical; }
@@ -99,7 +105,11 @@
 .po-pick-list button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: var(--space-2, 8px) var(--space-2, 8px); cursor: pointer; font: inherit; font-size: var(--font-size-lg, 14px); color: var(--text); }
 .po-pick-list button:hover { background: var(--surface-hover); }
 .po-pick-list .po-pick-add { color: var(--accent); font-weight: 600; }
-.po-pick-list.up { top: auto; margin-top: 0; }   /* opened upwards by placeList(); its bottom is set to the box's top */
+.po-pick-list.up { top: auto; margin-top: 0; }
+/* The nudge under a one-off organisation's name that is already a supplier */
+.po-party-match { display: flex; align-items: center; gap: var(--space-2, 8px); flex-wrap: wrap; margin-top: var(--space-1, 4px); padding: var(--space-2, 8px) var(--space-3, 12px); border-radius: var(--radius-md, 6px); background: var(--info-bg); color: var(--info-text); border: 1px solid var(--info-border); font-size: var(--font-size-md, 13px); }
+.po-party-match[hidden] { display: none; }
+.po-party-match .btn { padding: var(--space-1, 4px) var(--space-3, 12px); font-size: var(--font-size-sm, 12px); }   /* opened upwards by placeList(); its bottom is set to the box's top */
 .po-pick-list button small { display: block; color: var(--text-muted); font-size: var(--font-size-sm, 12px); }   /* the second line: a person's email */
 /* 7.0.0: the Linked records search - a second line per result, the keyboard's choice, nothing found */
 /* A fixed size, so the dialog does not jump about as the results change. */

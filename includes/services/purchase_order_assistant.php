@@ -214,30 +214,10 @@ TXT;
         return ['fields' => $fields, 'lines' => $lines, 'prices_include_tax' => is_bool($incl) ? $incl : null, 'warnings' => $warn];
     }
 
-    /**
-     * The install's supplier this name means, or null: exact (ignoring case), then without "Ltd", "Limited", "Inc"...
-     * 'exact' says the document named it as the install does (its legal or trading name) - the form then
-     * shows no "read as" note, even though it labels the supplier by its trading name.
-     */
+    /** The install's supplier this name means, or null - PurchaseOrdersService::matchSupplier() (one rule for the form and the assistant). */
     public static function matchSupplier(PDO $conn, string $name): ?array
     {
-        $norm = function (string $s): string {
-            $s = mb_strtolower(trim($s));
-            $s = preg_replace('/[.,&]/u', ' ', $s);
-            $s = preg_replace('/\b(ltd|limited|plc|llc|inc|incorporated|gmbh|ag|bv|sa|sas|srl|co|company|corp|corporation|uk|the)\b/u', ' ', $s);
-            return trim(preg_replace('/\s+/u', ' ', $s));
-        };
-        $want = $norm($name);
-        if ($want === '') return null;
-        $best = null;
-        foreach ($conn->query("SELECT id, legal_name, trading_name FROM suppliers WHERE COALESCE(is_active, 1) = 1")->fetchAll(PDO::FETCH_ASSOC) as $s) {
-            foreach ([$s['legal_name'], $s['trading_name']] as $n) {
-                if (!$n) continue;
-                if (strcasecmp(trim($n), trim($name)) === 0) return ['id' => (int)$s['id'], 'name' => $s['trading_name'] ?: $s['legal_name'], 'exact' => true];
-                if ($norm($n) === $want) $best = $best ?: ['id' => (int)$s['id'], 'name' => $s['trading_name'] ?: $s['legal_name'], 'exact' => false];
-            }
-        }
-        return $best;
+        return PurchaseOrdersService::matchSupplier($conn, $name);
     }
 
     // ================================================================ Ask AI on a PO (slice 4c)

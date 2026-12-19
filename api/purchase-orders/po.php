@@ -106,6 +106,9 @@ try {
                 if (count($items) >= 30) break;
             }
             $ok(['items' => $items]);
+        case 'supplier_match':   // a one-off organisation's name that is already a supplier - the form offers to use it
+            $m = PurchaseOrdersService::matchSupplier($conn, (string)($_GET['q'] ?? ''));
+            $ok(['match' => $m ? ['id' => $m['id'], 'name' => $m['name']] : null]);
         case 'suppliers':
             $q = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], trim((string)($_GET['q'] ?? ''))) . '%';
             $st = $conn->prepare("SELECT id, COALESCE(NULLIF(trading_name, ''), legal_name) AS name FROM suppliers

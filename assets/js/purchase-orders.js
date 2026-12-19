@@ -869,8 +869,8 @@
         const numLists = look.numbering_lists.filter(l => look.numbering_format_lists.includes(l.id));
         $('poForm').innerHTML = (look.assistant && look.assistant.fill ? '<div class="po-assist-bar"><button type="button" class="btn btn-secondary" id="poFill">' + esc(T('assist.fill')) + '</button><span class="po-dim">' + esc(T('assist.fill_hint')) + '</span></div>' : '')
             + '<div class="po-grid">'
-            + '<label class="po-field">' + esc(T('field.direction')) + seg('direction', [['received', T('direction.received')], ['issued', T('direction.issued')]], po.direction) + '</label>'
-            + '<label class="po-field">' + esc(T('field.party_type')) + seg('party_type', [['supplier', T('party.supplier')], ['customer', T('party.customer')], ['other', T('party.other')]], po.party_type) + '</label>'
+            + '<label class="po-field po-span2">' + esc(T('field.direction')) + seg('direction', [['received', T('direction.received')], ['issued', T('direction.issued')]], po.direction) + '</label>'
+            + '<label class="po-field po-span2">' + esc(T('field.party_type')) + seg('party_type', [['supplier', T('party.supplier')], ['customer', T('party.customer')], ['other', T('party.other')]], po.party_type) + '</label>'
             + '<div class="po-full" id="poPartyBox"></div>'
             + '<label class="po-field po-full">' + esc(T('field.title')) + '<input name="title" maxlength="255" required value="' + esc(po.title) + '"></label>'
             + '<label class="po-field">' + esc(T('field.their_reference')) + '<input name="their_reference" maxlength="100" value="' + esc(po.their_reference) + '"></label>'
@@ -887,7 +887,7 @@
                 + '<input type="number" step="0.01" min="0" name="actual_cost" value="' + esc(taxOn && !incl && po.actual_net != null ? po.actual_net : po.actual_cost) + '"></label><div class="po-dim">' + esc(T('field.actual_hint')) + '</div></div>' : '')
             + (look.stage2 ? '<label class="po-field">' + esc(T('field.category')) + '<select name="category_id"><option value="">' + esc(T('field.none')) + '</option>'
                 + (look.categories || []).map(c => '<option value="' + c.id + '"' + (c.id === po.category_id ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('') + '</select></label>'
-                + '<div class="po-field po-pick"><label class="po-field">' + esc(T('field.requested_by')) + '<input id="poReqQ" placeholder="' + esc(T('field.requested_by_search')) + '" value="' + esc(po.requested_by) + '" autocomplete="off"></label>'
+                + '<div class="po-field po-pick po-span2"><label class="po-field">' + esc(T('field.requested_by')) + '<input id="poReqQ" placeholder="' + esc(T('field.requested_by_search')) + '" value="' + esc(po.requested_by) + '" autocomplete="off"></label>'
                 + '<input type="hidden" name="requested_by_user_id" value="' + esc(po.requested_by_user_id) + '"><div class="po-pick-list" id="poReqList" hidden></div><div class="po-dim">' + esc(T('field.requested_by_hint')) + '</div></div>' : '')
             + '<div class="po-field po-full po-pick"><label class="po-field">' + esc(T('field.contract')) + '<input id="poContractQ" placeholder="' + esc(T('field.contract_search')) + '" value="' + esc(po.contract) + '" autocomplete="off"></label><input type="hidden" name="contract_id" value="' + esc(po.contract_id) + '"><div class="po-pick-list" id="poContractList" hidden></div></div>'
             + numLists.map(l => '<label class="po-field">' + esc(l.name) + '<select name="num_' + l.id + '"><option value=""></option>' + l.values.map(v => '<option value="' + v.id + '"' + (po.numbering_values[l.id] === v.id ? ' selected' : '') + '>' + esc(v.code + (v.label ? ' - ' + v.label : '')) + '</option>').join('') + '</select></label>').join('')
@@ -959,8 +959,38 @@
                     + '<div class="po-pick"><label class="po-field">' + esc(T('field.person')) + '<input id="poPerQ" placeholder="' + esc(T('field.person_search')) + '" autocomplete="off"></label><input type="hidden" name="customer_user_id" value="' + esc(po.customer_user_id) + '"><div class="po-pick-list" id="poPerList" hidden></div></div></div>';
                 picker($('poPerQ'), $('poPerList'), form.querySelector('[name=customer_user_id]'), 'people', () => ({ tenant_id: val('customer_tenant_id') }));
             } else {
-                box.innerHTML = '<label class="po-field">' + esc(T('field.party_name')) + '<input name="party_name" maxlength="255" value="' + esc(po.party_name) + '"></label>';
+                box.innerHTML = '<label class="po-field">' + esc(T('field.party_name')) + '<input name="party_name" maxlength="255" value="' + esc(po.party_name) + '"></label>'
+                    + '<div class="po-party-match" id="poPartyMatch" hidden></div>';
+                partyMatch();
             }
+        }
+        /**
+         * A one-off organisation whose name is already one of your suppliers: say so under the box
+         * and offer to use the supplier instead (its spend, approval conditions and contacts then
+         * work). Never blocks - a one-off stays a one-off if that is what is wanted. Matching is
+         * PurchaseOrdersService::matchSupplier(): exact, or without "Ltd", "Limited" and the like.
+         */
+        function partyMatch() {
+            const input = form.querySelector('[name=party_name]'), hint = $('poPartyMatch');
+            if (!input || !hint) return;
+            let t3, seq = 0;
+            const check = async () => {
+                const name = input.value.trim(), mine = ++seq;
+                if (name.length < 3) { hint.hidden = true; return; }
+                const r = await get({ action: 'supplier_match', q: name });
+                if (mine !== seq || !$('poPartyMatch')) return;
+                const m = r.success ? r.match : null;
+                if (!m) { hint.hidden = true; return; }
+                hint.innerHTML = esc(T('field.party_match', { name: m.name })) + ' <button type="button" class="btn btn-secondary" id="poPartyUse">' + esc(T('field.party_match_use')) + '</button>';
+                hint.hidden = false;
+                $('poPartyUse').addEventListener('click', () => {
+                    form.querySelector('[name=party_type][value=supplier]').checked = true;
+                    po.party_type = 'supplier'; po.party = m.name; po.supplier_id = m.id;
+                    drawParty();
+                });
+            };
+            input.addEventListener('input', () => { clearTimeout(t3); t3 = setTimeout(check, 350); });
+            check();
         }
         form.querySelectorAll('[name=party_type]').forEach(r => r.addEventListener('change', drawParty));
         drawParty();
