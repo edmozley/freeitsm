@@ -17,6 +17,8 @@ return [
     'username_or_email' => 'Nombre de usuario o correo electrónico',
     'password' => 'Contraseña',
     'sign_in' => 'Iniciar sesión',
+    'keep_signed_in' => 'Mantener la sesión iniciada durante {days} días',
+    'keep_signed_in_one' => 'Mantener la sesión iniciada durante 1 día',
     'forgot' => '¿Ha olvidado su contraseña?',
     'email' => 'Correo electrónico',
     'email_placeholder' => 'you@example.com',

@@ -413,6 +413,11 @@ return [
         'col_domain' => 'Dominio',
         'col_expires' => 'Caduca',
         'col_grade' => 'Calificación',
+        'purchase_orders' => 'Órdenes de compra',
+        'col_po' => 'Orden de compra',
+        'col_po_date' => 'Fecha',
+        'col_po_total' => 'Total',
+        'po_spend_year' => 'Gasto de {year}: {amount}',
         'col_as' => 'Como',
         'domain_role' => [
             'registrar' => 'Registrador',
