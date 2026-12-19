@@ -101,6 +101,7 @@ return [
         'search_purchase_orders' => 'खरेदी ऑर्डर',
         'get_purchase_order' => 'खरेदी ऑर्डर',
         'purchase_order_spend' => 'खरेदी ऑर्डर खर्च',
+        'purchase_orders_waiting_for_me' => 'तुमच्या मंजुरीच्या प्रतीक्षेत असलेले खरेदी ऑर्डर',
         'find_file' => 'फाइल्स',
         'search_wiki' => 'इंजिनिअरिंग विकी',
         'job_run' => 'बॅकग्राउंड जॉबचे रन',
