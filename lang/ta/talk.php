@@ -102,6 +102,7 @@ return [
         'get_purchase_order' => 'கொள்முதல் ஆணை',
         'purchase_order_spend' => 'கொள்முதல் ஆணைச் செலவு',
         'purchase_orders_waiting_for_me' => 'உங்கள் ஒப்புதலுக்காகக் காத்திருக்கும் கொள்முதல் ஆணைகள்',
+        'purchase_order_budgets' => 'கொள்முதல் ஆணை பட்ஜெட்கள்',
         'find_file' => 'கோப்புகள்',
         'search_wiki' => 'பொறியியல் விக்கி',
         'job_run' => 'பின்னணி வேலை இயக்கங்கள்',
