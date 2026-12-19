@@ -101,6 +101,7 @@ return [
         'search_purchase_orders' => 'zamówienia zakupu',
         'get_purchase_order' => 'zamówienie zakupu',
         'purchase_order_spend' => 'wydatki na zamówienia zakupu',
+        'purchase_orders_waiting_for_me' => 'zamówienia zakupu czekające na Twoje zatwierdzenie',
         'find_file' => 'Pliki',
         'search_wiki' => 'wiki inżynierskie',
         'job_run' => 'uruchomienia zadań w tle',

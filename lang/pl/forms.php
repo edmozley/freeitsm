@@ -99,6 +99,7 @@ return [
         'price_pill_title' => 'Jej cena w katalogu portalu',
     ],
     'approval' => [
+        'po_waiting' => 'Zamówienia zakupu czekające na Ciebie ({n})',
         'modal_title' => 'Ustawienia zatwierdzania',
         'modal_intro' => 'Wymagaj zatwierdzenia wniosku z katalogu przed utworzeniem zgłoszenia - przez personel, przełożonego zgłaszającego lub właściciela centrum kosztów. Zatwierdzenie ostatniego kroku automatycznie tworzy zgłoszenie; odrzucenie zamyka wniosek.',
         'requires_label' => 'Wymagaj zatwierdzenia przed utworzeniem zgłoszenia',
