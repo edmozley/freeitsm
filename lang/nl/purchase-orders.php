@@ -249,6 +249,8 @@ return [
         'person' => 'Persoon (optioneel)',
         'person_search' => 'Typ om iemand te vinden...',
         'party_name' => 'Naam van de organisatie',
+        'party_match' => '"{name}" is al een van je leveranciers - in plaats daarvan de leverancier gebruiken?',
+        'party_match_use' => 'Gebruiken',
         'their_reference' => 'Hun PO-nummer',
         'po_date' => 'PO-datum',
         'title' => 'Titel',
@@ -860,7 +862,7 @@ return [
             'd2t' => 'Een klant',
             'd2d' => 'Een van je klantbedrijven, en eventueel een persoon daar - meestal voor een <em>ontvangen</em> PO die een klant je heeft gestuurd.',
             'd3t' => 'Een eenmalige organisatie',
-            'd3d' => 'Alleen een naam die op de PO wordt getypt, voor een organisatie waar je niet opnieuw mee te maken krijgt en die je niet in de leverancierslijst wilt.',
+            'd3d' => 'Alleen een naam die op de PO wordt getypt, voor een organisatie waar je niet opnieuw mee te maken krijgt en die je niet in de leverancierslijst wilt. Is de naam die je typt al een van je leveranciers, dan meldt het formulier dat en zet <strong>Gebruiken</strong> de PO over naar die leverancier - zodat de uitgaven, goedkeuringsvoorwaarden en contactpersonen werken.',
         ],
         'lines' => [
             'title' => 'Regelitems of een totaal',
