@@ -99,6 +99,7 @@ return [
         'price_pill_title' => 'Harganya dalam katalog portal',
     ],
     'approval' => [
+        'po_waiting' => 'Pesanan belian yang menunggu anda ({n})',
         'modal_title' => 'Tetapan kelulusan',
         'modal_intro' => 'Wajibkan kelulusan permohonan katalog sebelum tiket dibuka - oleh kakitangan, pengurus pemohon atau pemilik pusat kos. Meluluskan langkah terakhir membuka tiket secara automatik; menolak akan menamatkan permohonan.',
         'requires_label' => 'Wajibkan kelulusan sebelum tiket dibuka',

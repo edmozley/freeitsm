@@ -101,6 +101,7 @@ return [
         'search_purchase_orders' => 'pesanan belian',
         'get_purchase_order' => 'pesanan belian itu',
         'purchase_order_spend' => 'perbelanjaan pesanan belian',
+        'purchase_orders_waiting_for_me' => 'pesanan belian yang menunggu kelulusan anda',
         'find_file' => 'Fail',
         'search_wiki' => 'wiki kejuruteraan',
         'job_run' => 'larian kerja latar belakang',

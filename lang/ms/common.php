@@ -713,6 +713,10 @@ return [
             'catalogue_request' => [
                 'awaiting' => 'Satu permohonan menunggu kelulusan anda',
             ],
+            'purchase_order' => [
+                'awaiting' => 'Sebuah pesanan belian menunggu kelulusan anda',
+                'decided' => 'Pesanan belian yang anda hantar telah diputuskan',
+            ],
             'storage' => [
                 'changed' => 'Lokasi simpanan fail telah berubah',
             ],
@@ -799,6 +803,10 @@ return [
             ],
             'catalogue_request' => [
                 'awaiting' => 'Permohonan katalog sampai ke langkah kelulusan yang saya putuskan (sebagai pelulusnya, atau ahli pasukan yang meluluskan)',
+            ],
+            'purchase_order' => [
+                'awaiting' => 'Pesanan belian sampai ke langkah kelulusan yang saya putuskan',
+                'decided' => 'Pesanan belian yang saya hantar untuk kelulusan, atau daftarkan, diluluskan, dikembalikan untuk pembetulan atau ditolak',
             ],
             'storage' => [
                 'changed' => 'Lokasi simpanan fail berubah, atau pemindahan antara lokasi storan bermula atau tamat (pentadbir)',
