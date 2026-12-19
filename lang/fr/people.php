@@ -413,6 +413,11 @@ return [
         'col_domain' => 'Domaine',
         'col_expires' => 'Expire',
         'col_grade' => 'Note',
+        'purchase_orders' => 'Bons de commande',
+        'col_po' => 'Bon de commande',
+        'col_po_date' => 'Date',
+        'col_po_total' => 'Total',
+        'po_spend_year' => 'Dépenses {year} : {amount}',
         'col_as' => 'En tant que',
         'domain_role' => [
             'registrar' => 'Bureau d\'enregistrement',
