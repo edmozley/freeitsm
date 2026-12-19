@@ -16,6 +16,7 @@
  *      apply  {message_id, items:[i,...]}   apply the ticked proposals, as the caller
  *      dismiss {message_id, items:[i,...]}
  *      clear               start again
+ *      draft_email {to?}   a draft of the Send dialog's message to the supplier (slice 4d)
  *
  * Everything is checked in includes/services/purchase_order_assistant.php - this file only translates.
  *
@@ -79,6 +80,9 @@ try {
         case 'clear':
             PurchaseOrderAssistant::clear($conn, $ctx, $poId);
             $ok();
+        case 'draft_email':
+            try { $ok(['text' => PurchaseOrderAssistant::draftEmail($conn, $ctx, $poId, (string)($in['to'] ?? ''))]); } catch (RuntimeException $e) { $aiFail($e); }
+            break;
         case 'fill':
             $tid = (int)($in['company_id'] ?? 0) ?: getActiveTenantId($conn, (int)$_SESSION['analyst_id']);
             $ok(['proposal' => PurchaseOrderAssistant::fillFromText($conn, $ctx, (string)($in['text'] ?? ''), $tid ?: null, (string)($in['currency'] ?? ''))]);

@@ -299,3 +299,7 @@
     .ai-chat-panel.po-pa { width: 100%; right: -100%; }
     .ai-chat-panel.po-pa.active { right: 0; }
 }
+/* 7.0.0 stage 4: the Send dialog's Message label with the assistant's Draft button beside it */
+.po-send-msg-h { display: flex; align-items: center; justify-content: space-between; gap: var(--space-2, 8px); margin-bottom: var(--space-1, 4px); }
+.po-send-msg-h label { margin: 0; }
+.po-send-draft { padding: var(--space-1, 4px) var(--space-3, 12px); font-size: var(--font-size-sm, 12px); }

@@ -1,10 +1,11 @@
 <?php
 /**
  * Purchase orders - the PO assistant (7.0.0 stage 4, discussion #559; wiki
- * Purchase-Orders-Design, "Stage 4 - the PO assistant"). Two jobs in one class:
+ * Purchase-Orders-Design, "Stage 4 - the PO assistant"). Three jobs in one class:
  *   - Fill from a document (slice 4b) - fillFromText(), interpret(), matchSupplier();
  *   - Ask AI on a PO (slice 4c) - turn(), open(), apply(), checks(), facts(); see the
- *     section "Ask AI on a PO" further down for how it works.
+ *     section "Ask AI on a PO" further down for how it works;
+ *   - the covering email's draft (slice 4d) - draftEmail(), from the supplier's view only.
  *
  * @wiki Purchase-Orders-Stage-4-Developer-Guide
  *
@@ -652,6 +653,55 @@ TXT;
         }
         $conn->prepare("UPDATE purchase_order_ai_messages SET proposals = ? WHERE id = ?")->execute([json_encode($props), $messageId]);
         return $props;
+    }
+
+    // ================================================================ draft the covering email (slice 4d)
+
+    /**
+     * A short covering note for the email that sends an issued PO to its supplier - the
+     * "Message" box of the Send dialog, for the person to read and change before sending.
+     *
+     * TRAP: the AI is given ONLY what the supplier will see anyway (the PDF's facts: number,
+     * title, dates, their reference, lines, total, who it is from) - never the PO's internal
+     * notes, budget or approval trail, which facts() carries. A draft must not be able to
+     * leak an internal note into an email to an outsider.
+     *
+     * @param string $to  the address it is going to, to greet the contact by name when known
+     */
+    public static function draftEmail(PDO $conn, ActorContext $ctx, int $poId, string $to = ''): string
+    {
+        if (!self::canChange($conn, $ctx)) throw new ServiceError('forbidden', 'forbidden', 'You need "Register and edit purchase orders" for that.');
+        $po = PurchaseOrdersService::get($conn, $ctx, $poId);
+        if ($po['direction'] !== 'issued') throw new ServiceError('validation', 'invalid_field', 'Only an issued purchase order is sent to a supplier.');
+        $cfg = aiSettingsLoad($conn, self::NS);
+        if (!aiConfigured($cfg)) throw new RuntimeException('not_configured');
+        $info = PurchaseOrdersService::supplierSendInfo($conn, $poId);
+        $me = $conn->prepare("SELECT full_name FROM analysts WHERE id = ?");
+        $me->execute([$ctx->actorId]);
+        $contact = '';
+        foreach ($info['to'] ?? [] as $c) if (strcasecmp(trim((string)$c['email']), trim($to)) === 0) $contact = (string)$c['name'];
+        $f = function ($v) use ($po) { return Money::format($v, $po['currency']); };
+        $data = ['PO number: ' . $po['number'], 'What it is for: ' . $po['title'], 'From (our organisation): ' . $info['org'], 'To (the supplier): ' . $po['party'],
+                 'Sent by: ' . (string)($me->fetchColumn() ?: '')];
+        if ($contact !== '') $data[] = 'The supplier contact it goes to: ' . $contact;
+        if ($po['their_reference']) $data[] = 'Their quote or reference: ' . $po['their_reference'];
+        if ($po['po_date']) $data[] = 'PO date: ' . date('j F Y', strtotime($po['po_date']));
+        if ($po['expected_delivery_date']) $data[] = 'We expect delivery by: ' . date('j F Y', strtotime($po['expected_delivery_date']));
+        foreach ($po['lines'] as $l) $data[] = '- ' . rtrim(rtrim(number_format($l['quantity'], 2, '.', ''), '0'), '.') . ' x ' . $l['description'];
+        if ($po['total'] !== null) $data[] = 'Total: ' . $f($po['total']) . (($po['total_tax'] ?? null) !== null ? ' including tax' : '');
+
+        $res = aiProviderChat($cfg, [
+            'system' => 'You write the short message in the body of an email that sends a purchase order to a supplier. '
+                . 'FreeITSM already puts this above your message: "Please find attached our purchase order <number> from <organisation>." and the PO\'s title, and attaches the PDF - do not repeat them. '
+                . 'Write 2 to 4 plain sentences: greet the contact by first name if given (else "Hello"), ask them to confirm they have received the order'
+                . ' and the delivery date (mention the expected delivery date if given), and to quote the PO number on their invoice. Then sign off with the sender\'s name and the organisation. '
+                . 'Plain text only - no subject line, no Markdown, no placeholders in brackets. Never add prices, terms or promises that are not in the data. Write in ' . aiConversationLanguage() . '.',
+            'user' => "The purchase order:\n" . implode("\n", $data),
+            'max_tokens' => 400, 'temperature' => 0.3, 'title' => 'FreeITSM - purchase order assistant',
+        ]);
+        $text = trim((string)($res['content'] ?? ''));
+        if ($text === '') throw new ServiceError('validation', 'ai_unreadable', 'No draft came back. Try again, or write the message yourself.');
+        return mb_substr($text, 0, 4000);   // the Message box's limit (sendToSupplier)
     }
 
     /** Start again: the conversation and its memory go. A shared one needs "Register and edit". */

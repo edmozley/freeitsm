@@ -510,13 +510,28 @@
             box.innerHTML = '<div class="modal-content po-set-modal"><div class="modal-header">' + esc(S('title', { number: po.number })) + '</div><div class="modal-body">'
                 + '<div class="form-group"><label for="poSendTo">' + esc(S('to')) + '</label><input type="text" id="poSendTo" list="poSendToList" value="' + esc(send.to.length ? send.to[0].email : '') + '">'
                 + '<datalist id="poSendToList">' + send.to.map(c => '<option value="' + esc(c.email) + '">' + esc(c.name) + '</option>').join('') + '</datalist><p class="po-set-hint">' + esc(S('to_hint')) + '</p></div>'
-                + '<div class="form-group"><label for="poSendMsg">' + esc(S('message')) + '</label><textarea id="poSendMsg" rows="4"></textarea></div>'
+                + '<div class="form-group"><div class="po-send-msg-h"><label for="poSendMsg">' + esc(S('message')) + '</label>'
+                // 7.0.0 stage 4: the assistant drafts the message, from what the supplier will see anyway
+                + (d.ask_ai ? '<button type="button" class="btn btn-secondary po-send-draft" id="poSendDraft" title="' + esc(S('draft_hint')) + '">' + esc(S('draft')) + '</button>' : '')
+                + '</div><textarea id="poSendMsg" rows="6"></textarea></div>'
                 + '<p class="po-set-hint">' + esc(S('from', { mailbox: send.mailbox })) + '</p></div>'
                 + '<div class="modal-footer"><button type="button" class="btn btn-secondary" data-x="1">' + esc(window.t('common.cancel')) + '</button><button type="button" class="btn btn-primary" id="poSendGo">' + esc(S('button')) + '</button></div></div>';
             document.body.appendChild(box);
             const close = () => box.remove();
             box.addEventListener('click', (e) => { if (e.target === box || e.target.closest('[data-x]')) close(); });
             $('poSendTo').focus();
+            if ($('poSendDraft')) $('poSendDraft').addEventListener('click', async () => {
+                const b = $('poSendDraft');
+                b.disabled = true; b.textContent = S('drafting');
+                try {
+                    const r = await (await fetch(window.PO_ROOT + 'api/purchase-orders/assistant.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: 'draft_email', po_id: po.id, to: $('poSendTo').value }) })).json();
+                    if (!r.success) toast(r.error, 'error');
+                    else if (r.ai_error) toast(r.ai_error === 'not_configured' ? T('assistant.not_configured') : T('assistant.unreachable', { detail: r.detail || '' }), 'error');
+                    else { $('poSendMsg').value = r.text; $('poSendMsg').focus(); }
+                } catch (e) { console.error('PO draft email:', e); toast(String(e), 'error'); }
+                b.disabled = false; b.textContent = S('draft');
+            });
             $('poSendGo').addEventListener('click', async () => {
                 $('poSendGo').disabled = true;
                 try {

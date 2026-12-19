@@ -36,7 +36,7 @@ if ($poId > 0) {
     <title><?php echo htmlspecialchars(pageTitle('purchase-orders')); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=31">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/purchase-orders.css?v=15">
+    <link rel="stylesheet" href="../assets/css/purchase-orders.css?v=16">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -78,7 +78,7 @@ if ($poId > 0) {
         <div id="poView"><div class="po-card"><div class="po-empty small">...</div></div></div>
     </div>
     <script src="../assets/js/pdf-writer.js?v=4"></script><?php /* 7.0.0 slice 6: the signed approval PDF, made from the record's own data */ ?>
-    <script src="../assets/js/purchase-orders.js?v=18"></script>
+    <script src="../assets/js/purchase-orders.js?v=19"></script>
     <script src="../assets/js/purchase-orders-assistant.js?v=1"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>

@@ -39,7 +39,7 @@ $h = function (string $k) { return htmlspecialchars(t('purchase-orders.help.' . 
     <link rel="stylesheet" href="../assets/css/theme.css?v=31">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
     <link rel="stylesheet" href="../assets/css/help.css?v=6">
-    <link rel="stylesheet" href="../assets/css/purchase-orders.css?v=15">
+    <link rel="stylesheet" href="../assets/css/purchase-orders.css?v=16">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
 </head>
 <body data-mobile-module="purchase-orders" data-mobile-page="purchase-orders-help">

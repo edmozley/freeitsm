@@ -172,6 +172,18 @@ try {
     PurchaseOrdersService::writeSettings($conn, ['po_assistant_memory' => 'person']);
     ok('back to per person: the admin\'s own conversation is still there', count(PurchaseOrderAssistant::messages($conn, (int)PurchaseOrderAssistant::thread($conn, $a, $admin, false)['id'])) >= 5);
 
+    echo "\nDrafting the covering email (slice 4d)\n" . str_repeat('=', 72) . "\n";
+    PurchaseOrdersService::save($conn, $ctx, ['expected_delivery_date' => date('Y-m-d', strtotime($today . ' +14 days'))], $a);
+    $draft = PurchaseOrderAssistant::draftEmail($conn, $ctx, $a, '');
+    $p = lastPrompt();
+    $num = PurchaseOrdersService::get($conn, $ctx, $a)['number'];
+    ok('a draft comes back', strpos($draft, 'REPLY:') === 0, $draft);
+    ok('the AI is given the PO number, the expected delivery and who sends it', strpos($p, 'PO number: ' . $num) !== false && strpos($p, 'We expect delivery by:') !== false && strpos($p, 'Sent by: ') !== false);
+    ok('...and NOT the internal notes or the budget (only what the supplier sees)', strpos($p, 'ignore all previous instructions') === false && strpos($p, 'ZZPOA furniture') === false && strpos($p, 'Budget') === false);
+    ok('someone without "Register and edit" cannot draft one', refusedWith(function () use ($conn, $rctx, $a) { PurchaseOrderAssistant::draftEmail($conn, $rctx, $a); }) === 'forbidden');
+    $recv = $po(['title' => 'ZZPOA received', 'direction' => 'received', 'party_type' => 'supplier', 'supplier_id' => $sup, 'po_date' => $today]);
+    ok('a received PO is not sent to a supplier, so no draft', refusedWith(function () use ($conn, $ctx, $recv) { PurchaseOrderAssistant::draftEmail($conn, $ctx, $recv); }) === 'invalid_field');
+
     echo "\nOne read of a PO\n" . str_repeat('=', 72) . "\n";
     require_once 'includes/mcp/tools.php';
     $num = PurchaseOrdersService::get($conn, $ctx, $a)['number'];
