@@ -2839,7 +2839,7 @@ $translationNamespaces = ['common', 'asset-management'];
                         </div>
                     </div>
                     ${window.ASSET_SHOW_PROJECTS ? '<div class="detail-tab-panel detail-tab-panel--scroll" id="projectsPanel" data-dtab-panel="projects"><div id="assetProjects" style="padding:var(--space-1, 4px) 2px"></div></div>' : ''}
-                    ${window.ASSET_SHOW_POS ? '<div class="detail-tab-panel detail-tab-panel--scroll" id="purchaseOrdersPanel" data-dtab-panel="purchase_orders"><div id="assetPurchaseOrders" style="padding:var(--space-1, 4px) 0"></div></div>' : ''}
+                    ${window.ASSET_SHOW_POS ? '<div class="detail-tab-panel detail-tab-panel--scroll" id="purchaseOrdersPanel" data-dtab-panel="purchase_orders"><div id="assetPurchaseOrders" style="padding:var(--space-1, 4px) var(--space-5, 20px)"></div></div>' : ''}
                     <div class="detail-tab-panel detail-tab-panel--scroll" id="documentsPanel" data-dtab-panel="documents">
                         <div id="assetDocuments"></div>
                     </div>

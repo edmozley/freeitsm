@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3589 | Assets | Fix | The Purchase orders tab on an asset had no side padding, so its list sat against the panel edge; it now lines up with the asset name and the Documents tab. |
 | 3588 | Access | Fix | Access -> Settings in "One page" mode showed Reviews twice: the page wrapper was itself a settings tab; it is now a plain container. Also tests/module-access-coverage.php no longer flags the Access services endpoint, whose writes are gated by the Access module's own permissions, not Forms'. |
 | 3587 | Files | Fix | The "Purchase orders" and year folders that hold POs' documents were hidden in Files from everyone: the check for a module's own folders treated their empty record link as "not this module's" - people who can see POs can now browse down to them, and others still cannot. |
 | 3586 | Purchase orders | Improvement | Feature Bingo has a Purchase orders card: the first PO, the original document kept, a PO linked to what it bought, spend against a contract, line items, and someone who only registers POs - demo data never counts. |
