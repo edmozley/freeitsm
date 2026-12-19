@@ -99,6 +99,7 @@ return [
         'price_pill_title' => 'Dens pris i portalens katalog',
     ],
     'approval' => [
+        'po_waiting' => 'Indkøbsordrer, der venter på dig ({n})',
         'modal_title' => 'Godkendelsesindstillinger',
         'modal_intro' => 'Kræv godkendelse af en katalog-anmodning, før der oprettes en sag - af medarbejdere, anmelderens leder eller ejeren af et omkostningssted. Når det sidste trin godkendes, oprettes sagen automatisk; en afvisning afslår anmodningen.',
         'requires_label' => 'Kræv godkendelse, før en sag oprettes',
