@@ -99,6 +99,7 @@ return [
         'price_pill_title' => 'Prisen i portalkatalogen',
     ],
     'approval' => [
+        'po_waiting' => 'Innkjøpsordrar som ventar på deg ({n})',
         'modal_title' => 'Innstillingar for godkjenning',
         'modal_intro' => 'Krev godkjenning av ei katalogbestilling før ei sak blir oppretta - av tilsette, leiaren til bestillaren eller eigaren av ein kostnadsstad. Når det siste trinnet blir godkjent, blir saka oppretta automatisk; ei avvising avslår bestillinga.',
         'requires_label' => 'Krev godkjenning før ei sak blir oppretta',
