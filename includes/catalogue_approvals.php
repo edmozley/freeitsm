@@ -151,14 +151,7 @@ function catalogueAnalystIsRequester(PDO $conn, int $analystId, array $sub): boo
     // GH #572: access asked for somebody else - the person it is for counts as the
     // requester here too, so nobody approves access for themselves.
     foreach ([(int)($sub['submitted_by_user_id'] ?? 0), (int)($sub['access_recipient_user_id'] ?? 0)] as $userId) {
-        if ($userId <= 0) continue;
-        $st = $conn->prepare(
-            "SELECT LOWER(TRIM(a.email)) AS ae, LOWER(TRIM(u.email)) AS ue
-               FROM analysts a, users u WHERE a.id = ? AND u.id = ?"
-        );
-        $st->execute([$analystId, $userId]);
-        $r = $st->fetch(PDO::FETCH_ASSOC);
-        if ($r && (string)$r['ae'] !== '' && $r['ae'] === $r['ue']) return true;
+        if (approvalAnalystIsUser($conn, $analystId, $userId)) return true;   // 7.0.0: shared rule
     }
     return false;
 }
@@ -172,17 +165,7 @@ function catalogueAnalystIsRequester(PDO $conn, int $analystId, array $sub): boo
  * @return int[] analysts.id
  */
 function catalogueEligibleMembers(PDO $conn, array $sub): array {
-    $teamId = (int)($sub['approval_team_id'] ?? 0);
-    if ($teamId <= 0) return [];
-    $st = $conn->prepare(
-        "SELECT a.id
-           FROM analyst_teams at
-           JOIN teams t    ON t.id = at.team_id AND t.is_active = 1
-           JOIN analysts a ON a.id = at.analyst_id AND COALESCE(a.is_active, 1) = 1
-          WHERE at.team_id = ?"
-    );
-    $st->execute([$teamId]);
-    $ids = array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN));
+    $ids = approvalTeamMembers($conn, (int)($sub['approval_team_id'] ?? 0));   // 7.0.0: shared rule
     return array_values(array_filter($ids, fn($id) => !catalogueAnalystIsRequester($conn, $id, $sub)));
 }
 
@@ -234,11 +217,10 @@ function catalogueApprovalProgress(PDO $conn, array $sub): array {
     }
     $out['waiting_on'] = array_values(array_filter(catalogueEligibleMembers($conn, $sub), fn($id) => !isset($voted[$id])));
     if (($sub['approval_status'] ?? '') === 'pending') {
-        $left = count($out['waiting_on']);
-        if ($out['approvals'] + $left < $p['approvals_required'] && $out['rejections'] + $left < $p['rejections_required']) {
-            $out['stuck'] = true;
-            $out['stuck_reason'] = $left === 0 && !$out['votes'] ? 'no_members' : 'not_enough_members';
-        }
+        // 7.0.0: the shared rule (includes/approval_rules.php).
+        $why = approvalTeamStuck($out['approvals'], $out['rejections'], count($out['waiting_on']),
+                                 $p['approvals_required'], $p['rejections_required'], (bool)$out['votes']);
+        if ($why !== null) { $out['stuck'] = true; $out['stuck_reason'] = $why; }
     }
     return $out;
 }

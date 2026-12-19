@@ -53,11 +53,11 @@
  */
 
 require_once __DIR__ . '/form_logic.php';
+require_once __DIR__ . '/approval_rules.php';     // 7.0.0: the rules, shared with purchase orders
 require_once __DIR__ . '/catalogue_approval_people.php';   // GH #160 Part C2
 
 /** The operators a step condition may use - formLogicTestRule()'s. */
-const CATALOGUE_STEP_OPS = ['equals', 'not_equals', 'contains', 'is_empty', 'is_not_empty',
-                            'greater_than', 'less_than', 'is_after', 'is_before'];
+const CATALOGUE_STEP_OPS = APPROVAL_CONDITION_OPS;   // 7.0.0: includes/approval_rules.php
 const CATALOGUE_STEPS_MAX = 10;
 
 /**
@@ -151,37 +151,8 @@ function catalogueNormaliseStepPolicy(PDO $conn, array $s, string $what, callabl
         if ($who === 'manager') $p['manager_of'] = ($s['manager_of'] ?? '') === 'recipient' ? 'recipient' : 'requester';
         return $p;
     }
-    if ($who === 'team') {
-        $teamId = (int)($s['team_id'] ?? 0);
-        $ok = false;
-        if ($teamId > 0) {
-            $t = $conn->prepare('SELECT 1 FROM teams WHERE id = ? AND is_active = 1');
-            $t->execute([$teamId]);
-            $ok = (bool)$t->fetchColumn();
-        }
-        if (!$ok) $fail("$what: choose a team.");
-        $a = (int)($s['approvals_required'] ?? 1);
-        $r = (int)($s['rejections_required'] ?? 1);
-        if ($a < 1 || $a > 20 || $r < 1 || $r > 20) $fail("$what: approvals and rejections needed must be between 1 and 20.");
-        return ['who' => 'team', 'approver_id' => null, 'team_id' => $teamId > 0 ? $teamId : null,
-                'approvals_required' => max(1, min(20, $a)), 'rejections_required' => max(1, min(20, $r)),
-                'exclude_requester' => 1];
-    }
-    if ($who === 'person') {
-        $id = (int)($s['approver_id'] ?? 0);
-        $ok = false;
-        if ($id > 0) {
-            $a = $conn->prepare('SELECT 1 FROM analysts WHERE id = ? AND COALESCE(is_active, 1) = 1');
-            $a->execute([$id]);
-            $ok = (bool)$a->fetchColumn();
-        }
-        if (!$ok) $fail("$what: choose a person.");
-        return ['who' => 'person', 'approver_id' => $id > 0 ? $id : null, 'team_id' => null,
-                'approvals_required' => null, 'rejections_required' => null,
-                'exclude_requester' => !empty($s['exclude_requester']) ? 1 : 0];
-    }
-    $fail("$what: choose who decides.");
-    return null;
+    // A named person or a team - the shared rule (7.0.0, includes/approval_rules.php).
+    return approvalNormalisePersonOrTeam($conn, $s, $what, $fail);
 }
 
 /**
@@ -189,18 +160,7 @@ function catalogueNormaliseStepPolicy(PDO $conn, array $s, string $what, callabl
  * an operator and a value. No rules = always.
  */
 function catalogueNormaliseStepWhen($when, string $what, callable $fail): ?array {
-    if (!is_array($when) || empty($when['rules']) || !is_array($when['rules'])) return null;
-    $rules = [];
-    foreach (array_slice($when['rules'], 0, 10) as $r) {
-        if (!is_array($r)) continue;
-        $q = trim((string)($r['question'] ?? ''));
-        $op = (string)($r['op'] ?? '');
-        if ($q === '') { $fail("$what: choose the question its condition looks at."); continue; }
-        if (!in_array($op, CATALOGUE_STEP_OPS, true)) { $fail("$what: choose how its condition compares."); continue; }
-        $rules[] = ['question' => mb_substr($q, 0, 255), 'op' => $op, 'value' => mb_substr(trim((string)($r['value'] ?? '')), 0, 255)];
-    }
-    if (!$rules) return null;
-    return ['match' => ($when['match'] ?? 'all') === 'any' ? 'any' : 'all', 'rules' => $rules];
+    return approvalNormaliseWhen($when, $what, $fail);   // 7.0.0: shared, includes/approval_rules.php
 }
 
 /**
@@ -247,28 +207,7 @@ function catalogueFormSteps(PDO $conn, array $form): ?array {
  * @return array{0:bool, 1:string} applies, and the reason for the record ("Order total was 3000")
  */
 function catalogueStepApplies(?array $when, array $answers, array $labels = []): array {
-    if (!$when || empty($when['rules'])) return [true, ''];
-    $results = [];
-    $seen = [];
-    foreach ($when['rules'] as $r) {
-        $key = mb_strtolower(trim((string)$r['question']));
-        if (!array_key_exists($key, $answers)) {
-            return [true, 'the question "' . $r['question'] . '" is not on the form'];
-        }
-        $norm = formLogicNormaliseValue($answers[$key]);
-        $scalar = $norm['scalar'];
-        $op = (string)$r['op'];
-        if (in_array($op, ['greater_than', 'less_than'], true) && !is_numeric($scalar)) {
-            return [true, '"' . ($labels[$key] ?? $r['question']) . '" has no number to compare'];
-        }
-        if (in_array($op, ['is_after', 'is_before'], true) && $scalar === '') {
-            return [true, '"' . ($labels[$key] ?? $r['question']) . '" has no date to compare'];
-        }
-        $results[] = formLogicTestRule(['field' => 1, 'op' => $op, 'value' => $r['value']], [1 => $answers[$key]]);
-        $seen[$key] = ($labels[$key] ?? $r['question']) . ' was ' . ($scalar === '' ? 'blank' : $scalar);
-    }
-    $applies = ($when['match'] ?? 'all') === 'any' ? in_array(true, $results, true) : !in_array(false, $results, true);
-    return [$applies, implode(', ', array_values($seen))];
+    return approvalConditionApplies($when, $answers, $labels);   // 7.0.0: shared, includes/approval_rules.php
 }
 
 /**

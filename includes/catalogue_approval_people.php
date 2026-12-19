@@ -40,6 +40,7 @@
 
 // t() for the approver's email and the ticket body - a portal endpoint may not have loaded it.
 require_once __DIR__ . '/i18n.php';
+require_once __DIR__ . '/approval_rules.php';   // 7.0.0: the shared rules
 
 /**
  * Are the C2 columns there? Before Database Verification they are not, and the two
@@ -244,60 +245,14 @@ function catalogueStepPeople(PDO $conn, array $sub): array {
  * @param array $row  owner_user_id, owner_group_id, deputy_user_id
  */
 function catalogueOwnerPeople(PDO $conn, array $sub, array $out, array $row): array {
-    $requester = (int)($sub['submitted_by_user_id'] ?? 0);
-    $recipient = (int)($sub['access_recipient_user_id'] ?? 0);   // GH #572
-    $active = function (?int $id) use ($conn, $requester, $recipient): bool {
-        if (!$id || $id === $requester || $id === $recipient) return false;   // never the requester or the recipient
-        $st = $conn->prepare('SELECT 1 FROM users WHERE id = ? AND is_active = 1');
-        $st->execute([$id]);
-        return (bool)$st->fetchColumn();
-    };
-    $cc = $row;
-
-    $owners = [];
-    if (!empty($cc['owner_user_id'])) {
-        if ($active((int)$cc['owner_user_id'])) $owners[] = (int)$cc['owner_user_id'];
-    } elseif (!empty($cc['owner_group_id'])) {
-        // A people group: any current member who is a person decides for it. Staff
-        // members of the group decide with their person record, if they have one.
-        $st = $conn->prepare(
-            "SELECT m.member_id FROM knowledge_user_group_members m
-               JOIN knowledge_user_groups g ON g.id = m.group_id AND g.is_active = 1
-               JOIN users u ON u.id = m.member_id AND u.is_active = 1
-              WHERE m.group_id = ? AND m.member_type = 'user'
-                AND (m.expires_at IS NULL OR m.expires_at > UTC_TIMESTAMP())"
-        );
-        $st->execute([(int)$cc['owner_group_id']]);
-        foreach ($st->fetchAll(PDO::FETCH_COLUMN) as $id) {
-            if ((int)$id !== $requester && (int)$id !== $recipient) $owners[] = (int)$id;
-        }
-    }
-    $owners = array_values(array_unique($owners));
-    $deputy = (int)($cc['deputy_user_id'] ?? 0);
-    $deputy = ($active($deputy) && !in_array($deputy, $owners, true)) ? $deputy : null;
-
-    $deputyDecides = false;
-    if ($deputy !== null) {
-        $opt = catalogueApprovalOptions($conn);
-        if ($opt['deputy_mode'] === 'any' || !$owners) {
-            $deputyDecides = true;   // equals - or cover, and nobody else can (incl. the owner made the request)
-        } else {
-            // Cover: every owner who could decide is away...
-            $in = implode(',', array_map('intval', $owners));
-            $here = (int)$conn->query("SELECT COUNT(*) FROM users WHERE id IN ($in)
-                                         AND (approvals_away_until IS NULL OR approvals_away_until < CURDATE())")->fetchColumn();
-            if ($here === 0) $deputyDecides = true;
-            // ...or the step has waited the chosen number of days.
-            if (!$deputyDecides && $opt['deputy_days'] > 0) {
-                $since = (string)($sub['approval_step_datetime'] ?? '') ?: (string)($sub['submitted_date'] ?? '');
-                if ($since !== '' && strtotime($since . ' UTC') <= time() - $opt['deputy_days'] * 86400) $deputyDecides = true;
-            }
-        }
-    }
-    $out['owners'] = $owners;
-    $out['deputy'] = $deputy;
-    $out['deputy_decides'] = $deputyDecides;
-    $out['decide'] = array_values(array_unique(array_merge($owners, $deputyDecides ? [$deputy] : [])));
+    // 7.0.0: the owner rules are shared with purchase orders (includes/approval_rules.php).
+    // Never the requester, never the person access is for (GH #572).
+    $since = (string)($sub['approval_step_datetime'] ?? '') ?: (string)($sub['submitted_date'] ?? '');
+    $r = approvalOwnerPeople($conn, [(int)($sub['submitted_by_user_id'] ?? 0), (int)($sub['access_recipient_user_id'] ?? 0)], $row, $since);
+    $out['owners'] = $r['owners'];
+    $out['deputy'] = $r['deputy'];
+    $out['deputy_decides'] = $r['deputy_decides'];
+    $out['decide'] = $r['decide'];
     if (!$out['decide']) $out['reason'] = 'no_owner';
     return $out;
 }
