@@ -102,6 +102,7 @@ return [
         'get_purchase_order' => 'खरीद ऑर्डर',
         'purchase_order_spend' => 'खरीद ऑर्डर का खर्च',
         'purchase_orders_waiting_for_me' => 'आपके अनुमोदन की प्रतीक्षा में खरीद ऑर्डर',
+        'purchase_order_budgets' => 'खरीद ऑर्डर बजट',
         'find_file' => 'फ़ाइलें',
         'search_wiki' => 'Engineering wiki',
         'job_run' => 'बैकग्राउंड जॉब रन',
