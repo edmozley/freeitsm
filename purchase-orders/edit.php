@@ -33,7 +33,7 @@ $poId = (int)($_GET['id'] ?? 0);
     <title><?php echo htmlspecialchars(pageTitle('purchase-orders')); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=31">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/purchase-orders.css?v=16">
+    <link rel="stylesheet" href="../assets/css/purchase-orders.css?v=20">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -48,7 +48,7 @@ $poId = (int)($_GET['id'] ?? 0);
         <a class="po-back" href="<?php echo $poId ? 'view.php?id=' . $poId : './'; ?>">&larr; <?php echo htmlspecialchars(t('purchase-orders.view.back')); ?></a>
         <div class="po-card po-form"><div class="po-card-head"><h2 id="poFormTitle"></h2></div><div class="po-card-body" id="poForm">...</div></div>
     </div>
-    <script src="../assets/js/purchase-orders.js?v=19"></script>
+    <script src="../assets/js/purchase-orders.js?v=23"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

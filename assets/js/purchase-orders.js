@@ -197,10 +197,9 @@
                 + '<button class="btn btn-primary" type="submit">' + esc(T('view.upload')) + '</button></form>' : '')
             + '</div>';
 
-        html += '<div class="po-card"><div class="po-card-head"><h2>' + esc(T('view.links')) + '</h2></div><div id="poLinks"></div>'
-            + (d.can_register ? '<form class="po-inline" id="poLinkForm"><select name="type" aria-label="' + esc(T('view.link_type')) + '">'
-                + ['ticket', 'change', 'project', 'asset', 'software_licence'].map(k => '<option value="' + k + '">' + esc(T('link_types.' + k)) + '</option>').join('')
-                + '</select><input name="ref" placeholder="' + esc(T('view.link_ref')) + '" required><button class="btn btn-secondary" type="submit">' + esc(T('view.link')) + '</button></form>' : '')
+        // Link opens a search dialog, like the ticket's Link to... pickers (linkSearchDialog).
+        html += '<div class="po-card"><div class="po-card-head"><h2>' + esc(T('view.links')) + '</h2>'
+            + (d.can_register ? '<button type="button" class="btn btn-secondary" id="poLinkOpen">' + esc(T('view.link')) + '</button>' : '') + '</div><div id="poLinks"></div>'
             + '</div></div>';
 
         html += '<div><div class="po-card"><div class="po-card-head"><h2>' + esc(T('view.history')) + '</h2></div><ul class="po-hist" id="poHistory"></ul></div></div></div>';
@@ -238,12 +237,7 @@
             const r = await (await fetch(API, { method: 'POST', body: fd })).json();
             if (r.success) initView(); else toast(r.error, 'error');
         });
-        if ($('poLinkForm')) $('poLinkForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const f = e.target;
-            const r = await post({ action: 'link', id: po.id, type: f.type.value, ref: f.ref.value });
-            if (r.success) { f.ref.value = ''; drawLinks(r.links); history(); } else toast(r.error, 'error');
-        });
+        if ($('poLinkOpen')) $('poLinkOpen').addEventListener('click', () => linkSearchDialog(po, drawLinks, history));
         wireApproval(d.approval, po);
         if (d.send) wireSend(d);   // 7.0.0 stage 3
         if ($('poAskAi')) { window.PoAssistant.bind({ poId: po.id }); $('poAskAi').addEventListener('click', () => window.PoAssistant.open()); }   // 7.0.0 stage 4
@@ -546,6 +540,62 @@
                 } catch (e) { toast(String(e), 'error'); $('poSendGo').disabled = false; }
             });
         });
+    }
+
+    // ------------------------------------------------------------------ linking: the search (7.0.0)
+    /**
+     * Link on the Linked records card: a dialog, like the ticket's Link to... pickers - choose
+     * what kind of record, type to search (the latest ones show before you type), and click one
+     * (or the arrow keys and Enter) to link it. It links by the record's id, so a pick is never
+     * re-read as something else; the service (linkSearch) offers only records this person could
+     * see and link, minus those already on the PO. Typing an exact number and pressing Link
+     * still works, as before.
+     */
+    function linkSearchDialog(po, drawLinks, history) {
+        const box = dialogBox(T('view.link_title', { number: po.number }),
+            '<div class="form-group"><label for="poLinkType">' + esc(T('view.link_type')) + '</label><select id="poLinkType">'
+            + ['ticket', 'change', 'project', 'asset', 'software_licence'].map(k => '<option value="' + k + '">' + esc(T('link_types.' + k)) + '</option>').join('') + '</select></div>'
+            + '<div class="form-group"><label for="poLinkQ">' + esc(T('view.link_search_label')) + '</label><input type="text" id="poLinkQ" placeholder="' + esc(T('view.link_search')) + '" autocomplete="off"></div>'
+            + '<div class="po-link-results" id="poLinkList" role="listbox" aria-label="' + esc(T('view.link_search_label')) + '"></div>', T('view.link'));
+        box.querySelector('.modal-content').classList.add('po-link-modal');
+        const type = box.querySelector('#poLinkType'), q = box.querySelector('#poLinkQ'), list = box.querySelector('#poLinkList'), ok = box.querySelector('[data-ok]');
+        let timer = null, seq = 0, items = [], at = -1;
+        const link = async (body) => {
+            ok.disabled = true;
+            const r = await post(Object.assign({ action: 'link', id: po.id, type: type.value }, body));
+            ok.disabled = false;
+            if (r.success) { box.remove(); drawLinks(r.links); history(); toast(T('view.linked')); } else toast(r.error, 'error');
+        };
+        const draw = () => {
+            list.innerHTML = items.length
+                ? items.map((it, i) => '<button type="button" role="option" data-i="' + i + '"' + (i === at ? ' class="active" aria-selected="true"' : '') + '><span>' + esc(it.label) + '</span>'
+                    + (it.sub ? '<small>' + esc(it.sub) + '</small>' : '') + '</button>').join('')
+                : '<div class="po-pick-none">' + esc(T('view.link_none')) + '</div>';
+            list.querySelectorAll('[data-i]').forEach(b => b.addEventListener('click', () => link({ entity_id: items[+b.dataset.i].id })));
+            const act = list.querySelector('.active');
+            if (act) act.scrollIntoView({ block: 'nearest' });
+        };
+        const search = () => {
+            clearTimeout(timer);
+            timer = setTimeout(async () => {
+                const mine = ++seq;
+                const r = await get({ action: 'link_search', id: po.id, type: type.value, q: q.value.trim() });
+                if (mine !== seq) return;   // an older answer arriving late
+                items = r.success ? r.items : []; at = -1;
+                draw();
+            }, 200);
+        };
+        q.addEventListener('input', search);
+        q.addEventListener('keydown', (e) => {
+            if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && items.length) { e.preventDefault(); at = (at + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length; draw(); }
+            else if (e.key === 'Enter') { e.preventDefault(); if (at >= 0) link({ entity_id: items[at].id }); else if (q.value.trim()) link({ ref: q.value.trim() }); }
+            else if (e.key === 'Escape') box.remove();
+        });
+        type.addEventListener('change', () => { q.value = ''; q.focus(); search(); });
+        // Link with a typed exact number (no pick) - the old way, still there.
+        ok.addEventListener('click', () => { if (at >= 0) link({ entity_id: items[at].id }); else if (q.value.trim()) link({ ref: q.value.trim() }); else q.focus(); });
+        q.focus();
+        search();
     }
 
     // ------------------------------------------------------------------ lines into assets and stock (7.0.0 stage 3)

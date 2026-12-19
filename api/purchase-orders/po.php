@@ -55,6 +55,8 @@ try {
                  'ask_ai' => (function () use ($conn) { require_once '../../includes/services/purchase_order_assistant.php'; return PurchaseOrderAssistant::ready($conn) && PurchaseOrderAssistant::chatReady($conn); })()]);
         case 'history':
             $ok(['history' => PurchaseOrdersService::history($conn, $ctx, (int)($_GET['id'] ?? 0))]);
+        case 'link_search':   // the Linked records card's search: records this person could link the PO to
+            $ok(['items' => PurchaseOrdersService::linkSearch($conn, $ctx, (int)($_GET['id'] ?? 0), (string)($_GET['type'] ?? ''), (string)($_GET['q'] ?? ''))]);
         case 'linked':
             $ok(['items' => PurchaseOrdersService::linkedTo($conn, $analystId, (string)($_GET['type'] ?? ''), (int)($_GET['entity_id'] ?? 0))]);
 
@@ -202,7 +204,8 @@ try {
             $newId = PurchaseOrdersService::save($conn, $ctx, $in, $id ?: null);
             $ok(['id' => $newId, 'po' => PurchaseOrdersService::get($conn, $ctx, $newId)]);
         case 'link':
-            $ok(['links' => PurchaseOrdersService::addLink($conn, $ctx, $id, (string)($in['type'] ?? ''), (string)($in['ref'] ?? ''))]);
+            // entity_id: the record picked from the search (link_search) - used as it is.
+            $ok(['links' => PurchaseOrdersService::addLink($conn, $ctx, $id, (string)($in['type'] ?? ''), (string)($in['ref'] ?? ''), (int)($in['entity_id'] ?? 0) ?: null)]);
         case 'unlink':
             $ok(['links' => PurchaseOrdersService::removeLink($conn, $ctx, $id, (int)($in['link_id'] ?? 0))]);
         case 'upload':

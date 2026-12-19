@@ -95,6 +95,16 @@
 .po-pick-list button { display: block; width: 100%; text-align: left; border: 0; background: none; padding: var(--space-2, 8px) var(--space-2, 8px); cursor: pointer; font: inherit; font-size: var(--font-size-lg, 14px); color: var(--text); }
 .po-pick-list button:hover { background: var(--surface-hover); }
 .po-pick-list .po-pick-add { color: var(--accent); font-weight: 600; }
+/* 7.0.0: the Linked records search - a second line per result, the keyboard's choice, nothing found */
+/* A fixed size, so the dialog does not jump about as the results change. */
+.modal-content.po-link-modal { max-width: 720px; width: 100%; }
+.po-link-results { height: min(360px, 45vh); overflow-y: auto; border: 1px solid var(--border); border-radius: var(--radius-md, 6px); }
+.po-link-results button { display: block; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--border-soft, var(--border)); background: none;
+                          padding: var(--space-2, 8px) var(--space-3, 12px); cursor: pointer; font: inherit; font-size: var(--font-size-lg, 14px); color: var(--text); }
+.po-link-results button:last-child { border-bottom: 0; }
+.po-link-results button:hover, .po-link-results button.active { background: var(--surface-hover); }
+.po-link-results button small { display: block; color: var(--text-muted); font-size: var(--font-size-sm, 12px); }
+.po-pick-none { padding: var(--space-2, 8px); color: var(--text-muted); font-size: var(--font-size-md, 13px); }
 .po-lines td input { width: 100%; }
 .po-lines td.num input { text-align: right; }
 .po-form-actions { display: flex; gap: var(--space-2, 8px); margin-top: var(--space-5, 20px); }

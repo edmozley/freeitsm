@@ -2297,17 +2297,103 @@ final class PurchaseOrdersService
     }
 
     /**
+     * The records a PO could be linked to, for the search on its Linked records card: what
+     * people type (a ticket number or subject, CHG-12 or a change title, a project number or
+     * name, an asset tag, hostname, serial, make or model, a licence's software) - newest first, at most
+     * $limit, the ones already on this PO left out. An empty $q gives the latest ones.
+     *
+     * TRAP: every type goes through the same visibility as linking itself - the module, and
+     * the ticket scope (departments and companies) or the companies the person can reach - so
+     * the list never offers a record that linkLabel() would then refuse, or one they could not see.
+     *
+     * @return array<int, array{id:int, label:string, sub:string}>
+     */
+    public static function linkSearch(PDO $conn, ActorContext $ctx, int $poId, string $type, string $q, int $limit = 10): array
+    {
+        self::mustSee($conn, $ctx, $poId);
+        $def = self::LINK_TYPES[$type] ?? null;
+        if (!$def || $type === 'consumable_delivery' || !analystCanAccessModule($conn, $ctx->actorId, $def['module'])) return [];
+        $q = trim($q);
+        $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
+        $limit = max(1, min(25, $limit));
+        $aid = $ctx->actorId;
+        $tenant = function (string $col) use ($conn, $aid) { return allAccessibleTenantsFilter($conn, $aid, $col); };
+        switch ($type) {
+            case 'ticket':
+                // Every company they can reach (as analystCanAccessTicket() does), not only the active one.
+                [$scope, $args] = ticketScopeFilterForCompanies($conn, $aid, getAccessibleTenantIds($conn, $aid), 't');
+                $sql = "SELECT t.id, CONCAT(t.ticket_number, ' - ', COALESCE(t.subject, '')) AS label, COALESCE(s.name, '') AS sub
+                          FROM tickets t LEFT JOIN ticket_statuses s ON s.id = t.status_id
+                         WHERE t.deleted_datetime IS NULL" . ($q !== '' ? " AND (t.ticket_number LIKE ? OR t.subject LIKE ?)" : '') . $scope . "
+                         ORDER BY t.updated_datetime DESC";
+                $args = array_merge($q !== '' ? [$like, $like] : [], $args);
+                break;
+            case 'change':
+                [$scope, $args] = $tenant('c.tenant_id');
+                $sql = "SELECT c.id, CONCAT('CHG-', c.id, ' - ', c.title) AS label, COALESCE(s.name, '') AS sub
+                          FROM changes c LEFT JOIN change_statuses s ON s.id = c.status_id
+                         WHERE 1=1" . ($q !== '' ? " AND (CONCAT('CHG-', c.id) LIKE ? OR c.title LIKE ?)" : '') . $scope . " ORDER BY c.id DESC";
+                $args = array_merge($q !== '' ? [$like, $like] : [], $args);
+                break;
+            case 'project':
+                [$scope, $args] = $tenant('p.tenant_id');
+                $sql = "SELECT p.id, TRIM(CONCAT(COALESCE(p.number, ''), ' ', p.name)) AS label, COALESCE(p.status, '') AS sub
+                          FROM projects p WHERE 1=1" . ($q !== '' ? " AND (p.number LIKE ? OR p.name LIKE ?)" : '') . $scope . " ORDER BY p.id DESC";
+                $args = array_merge($q !== '' ? [$like, $like] : [], $args);
+                break;
+            case 'asset':
+                [$scope, $args] = $tenant('a.tenant_id');
+                $sql = "SELECT a.id, COALESCE(NULLIF(a.asset_tag, ''), a.hostname) AS label,
+                               TRIM(CONCAT_WS(' - ', NULLIF(a.hostname, COALESCE(NULLIF(a.asset_tag, ''), a.hostname)), NULLIF(TRIM(CONCAT(COALESCE(a.manufacturer, ''), ' ', COALESCE(a.model, ''))), ''), NULLIF(a.service_tag, ''))) AS sub
+                          FROM assets a WHERE 1=1" . ($q !== '' ? " AND (a.asset_tag LIKE ? OR a.hostname LIKE ? OR a.service_tag LIKE ? OR a.model LIKE ? OR a.manufacturer LIKE ?)" : '') . $scope . " ORDER BY a.id DESC";
+                $args = array_merge($q !== '' ? [$like, $like, $like, $like, $like] : [], $args);
+                break;
+            case 'software_licence':
+                $sql = "SELECT l.id, app.display_name AS label, TRIM(CONCAT_WS(' - ', NULLIF(l.licence_type, ''), CONCAT(l.quantity, ' x'), l.renewal_date)) AS sub
+                          FROM software_licences l JOIN software_inventory_apps app ON app.id = l.app_id
+                         WHERE 1=1" . ($q !== '' ? " AND app.display_name LIKE ?" : '') . " ORDER BY l.id DESC";
+                $args = $q !== '' ? [$like] : [];
+                break;
+            default:
+                return [];
+        }
+        // Not the ones already on this PO.
+        $have = $conn->prepare("SELECT entity_id FROM purchase_order_links WHERE purchase_order_id = ? AND entity_type = ?");
+        $have->execute([$poId, $type]);
+        $skip = array_map('intval', $have->fetchAll(PDO::FETCH_COLUMN));
+        try {
+            $st = $conn->prepare($sql . " LIMIT " . ($limit + count($skip)));
+            $st->execute($args);
+            $rows = $st->fetchAll(PDO::FETCH_ASSOC);
+        } catch (Throwable $e) {
+            error_log('purchase order link search (' . $type . '): ' . $e->getMessage());   // a part-migrated install: nothing to offer
+            return [];
+        }
+        $out = [];
+        foreach ($rows as $r) {
+            if (in_array((int)$r['id'], $skip, true)) continue;
+            $out[] = ['id' => (int)$r['id'], 'label' => (string)$r['label'], 'sub' => (string)$r['sub']];
+            if (count($out) >= $limit) break;
+        }
+        return $out;
+    }
+
+    /**
      * Links a PO to a record, found by its id or by what people type (a ticket number, an
      * asset tag, a project number). The person must be able to see both sides.
+     *
+     * @param ?int $entityId  the record picked from linkSearch() - used as it is, so a pick can
+     *                        never be re-read as something else (an asset tag "57" is not asset 57)
      */
-    public static function addLink(PDO $conn, ActorContext $ctx, int $id, string $type, string $ref): array
+    public static function addLink(PDO $conn, ActorContext $ctx, int $id, string $type, string $ref, ?int $entityId = null): array
     {
         self::mustSee($conn, $ctx, $id);
         $def = self::LINK_TYPES[$type] ?? null;
         if (!$def) throw new ServiceError('validation', 'invalid_field', 'Choose what to link to.');
         $ref = trim($ref);
-        $entityId = 0;
-        if (preg_match('/^(?:CHG-|PRJ-)?0*(\d+)$/i', $ref, $m)) $entityId = (int)$m[1];
+        if ($entityId) $ref = '';
+        $entityId = (int)$entityId;
+        if (!$entityId && preg_match('/^(?:CHG-|PRJ-)?0*(\d+)$/i', $ref, $m)) $entityId = (int)$m[1];
         if ($def['find'] && $ref !== '') {
             try {
                 $st = $conn->prepare("SELECT id FROM {$def['table']} WHERE {$def['find']} = ? LIMIT 1");
