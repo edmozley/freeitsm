@@ -413,6 +413,11 @@ return [
         'col_domain' => 'டொமைன்',
         'col_expires' => 'காலாவதி',
         'col_grade' => 'தரம்',
+        'purchase_orders' => 'கொள்முதல் ஆணைகள்',
+        'col_po' => 'கொள்முதல் ஆணை',
+        'col_po_date' => 'தேதி',
+        'col_po_total' => 'மொத்தம்',
+        'po_spend_year' => '{year} செலவு: {amount}',
         'col_as' => 'எவ்வாறு',
         'domain_role' => [
             'registrar' => 'பதிவாளர்',

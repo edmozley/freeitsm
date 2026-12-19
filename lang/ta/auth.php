@@ -17,6 +17,8 @@ return [
     'username_or_email' => 'பயனர்பெயர் அல்லது மின்னஞ்சல்',
     'password' => 'கடவுச்சொல்',
     'sign_in' => 'உள்நுழை',
+    'keep_signed_in' => '{days} நாட்களுக்கு என்னை உள்நுழைந்தவாறே வைத்திரு',
+    'keep_signed_in_one' => '1 நாளுக்கு என்னை உள்நுழைந்தவாறே வைத்திரு',
     'forgot' => 'கடவுச்சொல்லை மறந்துவிட்டீர்களா?',
     'email' => 'மின்னஞ்சல்',
     'email_placeholder' => 'you@example.com',
