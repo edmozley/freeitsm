@@ -17,6 +17,8 @@ return [
     'username_or_email' => 'उपयोगकर्ता नाम या ईमेल',
     'password' => 'पासवर्ड',
     'sign_in' => 'साइन इन करें',
+    'keep_signed_in' => 'मुझे {days} दिनों तक साइन इन रखें',
+    'keep_signed_in_one' => 'मुझे 1 दिन तक साइन इन रखें',
     'forgot' => 'पासवर्ड भूल गए?',
     'email' => 'ईमेल',
     'email_placeholder' => 'you@example.com',
