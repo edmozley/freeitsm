@@ -102,6 +102,7 @@ return [
         'get_purchase_order' => 'pesanan pembelian itu',
         'purchase_order_spend' => 'pengeluaran pesanan pembelian',
         'purchase_orders_waiting_for_me' => 'pesanan pembelian yang menunggu persetujuan Anda',
+        'purchase_order_budgets' => 'anggaran pesanan pembelian',
         'find_file' => 'File',
         'search_wiki' => 'wiki rekayasa',
         'job_run' => 'jalannya job latar belakang',
