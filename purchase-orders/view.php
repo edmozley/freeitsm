@@ -19,6 +19,13 @@ $current_page = 'list';
 $path_prefix = '../';
 $translationNamespaces = ['common', 'purchase-orders'];
 $poId = (int)($_GET['id'] ?? 0);
+// Recently viewed (entityVisit never throws): only a PO this analyst may actually see.
+if ($poId > 0) {
+    require_once '../includes/recent_trail.php';
+    require_once '../includes/services/purchase_orders.php';
+    $conn = connectToDatabase();
+    if (PurchaseOrdersService::canSee($conn, (int)$_SESSION['analyst_id'], $poId)) entityVisit('purchase_order', $poId, $conn);
+}
 ?>
 <!DOCTYPE html>
 <html lang="<?php echo htmlspecialchars(I18n::getLocale()); ?>" data-theme="<?php echo htmlspecialchars(Theme::active()); ?>" data-theme-mode="<?php echo htmlspecialchars(Theme::mode()); ?>">

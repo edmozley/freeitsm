@@ -19,6 +19,7 @@ require_once __DIR__ . '/../includes/functions.php';
 require_once __DIR__ . '/../includes/rbac.php';
 require_once __DIR__ . '/../includes/services/purchase_orders.php';
 require_once __DIR__ . '/../includes/files/acl.php';
+require_once __DIR__ . '/../includes/i18n.php';   // t() - the record preview labels its fields
 
 $expected = getenv('FREEITSM_TEST_DATABASE');
 if ($expected && DB_NAME !== $expected) { fwrite(STDERR, "Refusing: connected to " . DB_NAME . ", expected $expected\n"); exit(2); }
@@ -129,6 +130,13 @@ try {
     ok('a hand-made Full grant on a managed folder is ignored', FilesAcl::level($conn, $admin, $folder) === FilesAcl::DOWNLOAD);
     $conn->prepare("DELETE FROM files_permissions WHERE folder_id = ?")->execute([$folder]);
 
+    echo "\nPreview and summary (7.0.0)\n" . str_repeat('=', 72) . "\n";
+    require_once __DIR__ . '/../includes/record_preview.php';
+    $pv = recordPreview($conn, $admin, 'purchase_order', $a);
+    ok('the hover preview shows the PO', $pv !== null && strpos($pv['heading'], 'ZZ laptops') !== false && $pv['url'] === 'purchase-orders/view.php?id=' . $a);
+    ok('...with its other party', $pv !== null && (bool)array_filter($pv['fields'], function ($f) { return $f['value'] === 'ZZ PO Supplier Ltd'; }));
+    ok('a PO that does not exist has no summary (POSITIVE CONTROL for the gate below)', PurchaseOrdersService::summary($conn, $admin, 999999999) === null && PurchaseOrdersService::summary($conn, $admin, $a) !== null);
+
     echo "\nSomeone without the module\n" . str_repeat('=', 72) . "\n";
     $conn->prepare("INSERT INTO analysts (username, password_hash, full_name, email, is_active, is_admin) VALUES ('zz_po_noaccess', '', 'ZZ No Access', 'zz-po-noaccess@example.invalid', 1, 0)")->execute();
     // Only Tickets and Files: no Purchase orders.
@@ -143,6 +151,10 @@ try {
         ok('without the module they cannot see the PO', !PurchaseOrdersService::canSee($conn, $noone, $a));
         FilesAcl::reset();
         ok('...nor its folder in Files, even holding Files', FilesAcl::level($conn, $noone, $folder) === 0);
+        // 7.0.0: the preview and the recent trail read through summary() / canSee().
+        require_once __DIR__ . '/../includes/record_preview.php';
+        ok('...nor its hover preview', recordPreview($conn, $noone, 'purchase_order', $a) === null);
+        ok('...nor its summary', PurchaseOrdersService::summary($conn, $noone, $a) === null);
     } else {
         echo "  SKIP  this install gives new analysts every module\n";
     }

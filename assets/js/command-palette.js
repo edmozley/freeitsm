@@ -62,6 +62,8 @@
     // Suppliers and their contacts in People (#153 step 3): a van, and a person.
     ICONS.supplier = '<rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle>';
     ICONS.supplier_contact = ICONS.person;
+    // Purchase orders (7.0.0): the receipt with a tick of its module tile.
+    ICONS.purchase_order = '<path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"></path><line x1="9" y1="7" x2="15" y2="7"></line><polyline points="9 13 11 15 15 11"></polyline>';
     // Projects (3.2.0): the staggered bars of its module tile.
     ICONS.project = '<rect x="3" y="4" width="10" height="4" rx="1"></rect><rect x="7" y="10" width="11" height="4" rx="1"></rect><rect x="11" y="16" width="10" height="4" rx="1"></rect>';
     // Built lazily: the palette is constructed on first open, by which point
@@ -79,6 +81,7 @@
             company:          cp('type_company', 'Company'),
             supplier:         cp('type_supplier', 'Supplier'),
             supplier_contact: cp('type_supplier_contact', 'Supplier contact'),
+            purchase_order:   cp('type_purchase_order', 'Purchase order'),
             ci:               cp('type_ci', 'Config item'),
             asset:            cp('type_asset', 'Asset'),
             ticket_content:   cp('type_ticket', 'Ticket'),
@@ -243,7 +246,7 @@
             // be returning results perfectly and the palette will show nothing,
             // with no error anywhere — which is exactly what happened when
             // documents were added server-side (#76).
-            ['ticket', 'change', 'problem', 'knowledge', 'person', 'company', 'supplier', 'supplier_contact', 'contract', 'domain', 'project', 'asset', 'ci', 'document', 'ticket_content', 'article_content', 'document_content'].forEach(function (type) {
+            ['ticket', 'change', 'problem', 'knowledge', 'person', 'company', 'supplier', 'supplier_contact', 'contract', 'purchase_order', 'domain', 'project', 'asset', 'ci', 'document', 'ticket_content', 'article_content', 'document_content'].forEach(function (type) {
                 var group = serverResults.filter(function (r) { return r.type === type; });
                 if (!group.length) return;
                 html += '<div class="cmdp-group-label">' + esc(pluralType(type)) + '</div>';
@@ -335,6 +338,7 @@
             company: cp('group_company', 'Companies'),
             supplier: cp('group_supplier', 'Suppliers'),
             supplier_contact: cp('group_supplier_contact', 'Supplier contacts'),
+            purchase_order: cp('group_purchase_order', 'Purchase orders'),
             asset: cp('group_asset', 'Assets'),
             ci: cp('group_ci', 'Configuration items'),
             document: cp('group_document', 'Documents'),

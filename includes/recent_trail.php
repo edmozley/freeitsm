@@ -104,6 +104,7 @@ const RECENT_TRAIL_MODULES = [
     'knowledge_article' => 'knowledge',
     'contract'          => 'contracts',
     'domain'            => 'domains',
+    'purchase_order'    => 'purchase-orders',
     'project'           => 'projects',
     'person'            => 'people',
     'company'           => 'people',
@@ -483,6 +484,15 @@ function recentTrailLabelsForType(PDO $conn, int $analystId, string $type, array
         case 'domain':
             $sql  = "SELECT id, COALESCE(NULLIF(display_name, ''), domain_name) AS label FROM domains WHERE id IN ($in)";
             $gate = fn($id) => analystCanAccessDomain($conn, $analystId, $id);
+            break;
+
+        case 'purchase_order':
+            // Purchase orders (7.0.0): its number and title, gated by the service's own rule.
+            $sql  = "SELECT id, TRIM(CONCAT(COALESCE(number, CONCAT('PO #', id)), ' ', COALESCE(title, ''))) AS label FROM purchase_orders WHERE id IN ($in)";
+            $gate = function ($id) use ($conn, $analystId) {
+                require_once __DIR__ . '/services/purchase_orders.php';
+                return PurchaseOrdersService::canSee($conn, $analystId, (int)$id);
+            };
             break;
 
         case 'project':

@@ -273,6 +273,7 @@ return [
         'type_person'    => 'Person',
         'type_company'   => 'Company',
         'type_supplier'  => 'Supplier',
+        'type_purchase_order' => 'Purchase order',
         'type_supplier_contact' => 'Supplier contact',
         'type_ci'        => 'Config item',
         'type_asset'     => 'Asset',
@@ -290,6 +291,7 @@ return [
         'group_company'   => 'Companies',
         'group_supplier'  => 'Suppliers',
         'group_supplier_contact' => 'Supplier contacts',
+        'group_purchase_order' => 'Purchase orders',
         'group_asset'     => 'Assets',
         'group_ci'        => 'Configuration items',
         'group_document'  => 'Documents',
@@ -1071,6 +1073,11 @@ return [
         'registrar'          => 'Registrar',
         'owner'              => 'Owner',
         'certificate'        => 'Certificate expires',
+        // Purchase orders (7.0.0)
+        'po_party'           => 'From / to',
+        'their_ref'          => 'Their number',
+        'po_date'            => 'PO date',
+        'total'              => 'Total',
         // Global Search's previews (project, document)
         'health'             => 'Health',
         'starts'             => 'Starts',

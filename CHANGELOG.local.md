@@ -14,6 +14,7 @@ When publishing to the website, move entries from **Unpublished** to the **Publi
 
 | ID   | Module            | Type        | Description |
 |------|-------------------|-------------|-------------|
+| 3581 | Purchase orders | Feature | Purchase orders are found by the Ctrl+K search (by number, their number, title, notes, the other party or line text, scoped like the PO list), show in Recently viewed under their own module, and have a hover preview (status, from/to, their number, date, total) - all through the module's own visibility check (discussion #559). |
 | 3580 | Purchase orders | Improvement | The register and edit form uses the full width of the page like every other screen (it was held to 980px); single fields are still sized by the two-column grid. |
 | 3579 | Purchase orders, Access | Improvement | The action row from the style guide on Purchase orders and every Access page: the title in a strip under the header with a one-word New on the far right (Purchase orders' Register and Access services' New left the filter row and toolbar; starting an access review is now New, which from a single review goes back to the list and opens the start form; Leavers gets the title row with no New, as nothing is created there; the Purchase orders help now says New). |
 | 3578 | System | Fix | System -> Demo Data: the Import buttons for Problems, Purchase orders, Files and War Room stayed greyed out after Core was imported - the page unlocked a typed list of modules; it now takes the list from DEMO_MODULES, so a new pack's card can never be left locked again. |

@@ -50,6 +50,7 @@ const RECORD_PREVIEW_MODULES = [
     'contract'          => 'contracts',
     'knowledge_article' => 'knowledge',
     'domain'            => 'domains',
+    'purchase_order'    => 'purchase-orders',
     'project'           => 'projects',
     // A document belongs to no one module: it is seen through the records it is
     // attached to, each judged with its own module (recordPreviewDocument()).
@@ -440,6 +441,28 @@ function recordPreviewDomain(PDO $conn, int $analystId, int $id): ?array
             rpField(t('common.preview.registrar'),   $r['registrar'] ?: $r['registrar_name']),
             rpField(t('common.preview.owner'),       $r['owner']),
             rpField(t('common.preview.certificate'), $r['ssl_expiry_date']),
+        ]),
+    ];
+}
+
+// ── Purchase order (7.0.0, discussion #559) ─────────────────────────────────
+// @param int $id  the purchase_orders id
+function recordPreviewPurchaseOrder(PDO $conn, int $analystId, int $id): ?array
+{
+    // The service's own gate (module + company) through summary(): null for a PO that
+    // does not exist and for one this analyst may not see alike.
+    require_once __DIR__ . '/services/purchase_orders.php';
+    require_once __DIR__ . '/money.php';
+    $po = PurchaseOrdersService::summary($conn, $analystId, $id);
+    if ($po === null) return null;
+    return [
+        'heading' => $po['number'] . ' - ' . $po['title'],
+        'fields'  => rpFields([
+            rpField(t('common.preview.status'),   $po['status'], $po['status_colour']),
+            rpField(t('common.preview.po_party'), $po['party']),
+            rpField(t('common.preview.their_ref'), $po['their_reference']),
+            rpField(t('common.preview.po_date'),  $po['po_date']),
+            rpField(t('common.preview.total'),    $po['total'] !== null ? Money::format($po['total'], $po['currency']) : null),
         ]),
     ];
 }

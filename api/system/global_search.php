@@ -418,6 +418,26 @@ try {
         } catch (Exception $e) { /* table not ready — no domain results */ }
     }
 
+    // --- Purchase orders (7.0.0, discussion #559) -----------------------------
+    // Through the service's own list(), so the palette finds exactly what the PO list
+    // would: its number, their number, title, notes, the other party and line text,
+    // scoped to the companies the analyst can reach.
+    if ($can('purchase-orders')) {
+        try {
+            require_once __DIR__ . '/../../includes/services/purchase_orders.php';
+            foreach (PurchaseOrdersService::list($conn, ActorContext::fromSession($conn), ['q' => $q, 'limit' => $perType]) as $po) {
+                $results[] = [
+                    'type'     => 'purchase_order',
+                    'module'   => 'purchase-orders',
+                    'id'       => $po['id'],
+                    'title'    => $po['number'] . ' - ' . $po['title'],
+                    'subtitle' => implode(' · ', array_filter([$po['party'], $po['status'], $po['their_reference']])),
+                    'url'      => entityLink('purchase_order', $po['id']),
+                ];
+            }
+        } catch (Throwable $e) { /* tables not ready - no purchase order results */ }
+    }
+
     // --- Projects (3.2.0): by name, goal or the PRJ-0042 reference ------------
     // Scoped data: the analyst's active company, as the portfolio's own list.
     if ($can('projects')) {

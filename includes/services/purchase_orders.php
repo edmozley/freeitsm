@@ -420,6 +420,20 @@ final class PurchaseOrdersService
         return true;
     }
 
+    /**
+     * One PO as the list shows it (no lines, links or documents), or NULL when it does not
+     * exist or this analyst may not see it - one answer for both, deliberately. For the
+     * record preview and anything else that only has an analyst id, not an ActorContext.
+     */
+    public static function summary(PDO $conn, int $analystId, int $id): ?array
+    {
+        if (!self::canSee($conn, $analystId, $id)) return null;
+        $st = $conn->prepare(self::baseSelect() . " WHERE po.id = ?");
+        $st->execute([$id]);
+        $r = $st->fetch(PDO::FETCH_ASSOC);
+        return $r ? self::shape($r, self::settings($conn)['overdue_days']) : null;
+    }
+
     /** One PO with its lines, links, documents and history. */
     public static function get(PDO $conn, ActorContext $ctx, int $id): array
     {
