@@ -123,6 +123,7 @@ return [
         'api_key_optional_help' => 'Opcional. Deixe em branco se o servidor não exigir chave. Armazenada criptografada.',
         'api_key_clear' => 'Remover a chave salva',
         'test_tools_supported' => 'A chamada de ferramentas funciona com este modelo, então todos os recursos de IA podem usá-lo.',
+        'test_thinking' => 'Este modelo pensa antes de responder. Ele gastou o pequeno orçamento do teste pensando, então o FreeITSM perguntou de novo com mais espaço - o que todo recurso faz sozinho. Funciona, mas cada resposta custa mais tokens e demora mais.',
         'test_tools_not_used' => 'O modelo respondeu, mas não chamou a ferramenta de teste. O bot da war room e o assistente de Projetos precisam de chamada de ferramentas e podem não funcionar bem com ele.',
         'test_tools_unsupported' => 'A chamada de ferramentas não funcionou com este modelo. Todo o resto pode usá-lo, mas o bot da war room e o assistente de Projetos precisam de chamada de ferramentas.',
         'model' => 'Modelo',
@@ -216,6 +217,7 @@ return [
         'type_person' => 'Pessoa',
         'type_company' => 'Empresa',
         'type_supplier' => 'Fornecedor',
+        'type_purchase_order' => 'Pedido de compra',
         'type_supplier_contact' => 'Contato do fornecedor',
         'type_ci' => 'Item de configuração',
         'type_asset' => 'Ativo',
@@ -231,6 +233,7 @@ return [
         'group_company' => 'Empresas',
         'group_supplier' => 'Fornecedores',
         'group_supplier_contact' => 'Contatos de fornecedores',
+        'group_purchase_order' => 'Pedidos de compra',
         'group_asset' => 'Ativos',
         'group_ci' => 'Itens de configuração',
         'group_document' => 'Documentos',
@@ -311,6 +314,10 @@ return [
         'contracts' => [
             'name' => 'Contratos',
             'description' => 'Gerencie fornecedores, contatos e contratos',
+        ],
+        'purchase-orders' => [
+            'name' => 'Pedidos de compra',
+            'description' => 'Registre, acompanhe e encontre os pedidos de compra que você recebe ou emite, com seus documentos',
         ],
         'domains' => [
             'name' => 'Domínios',
@@ -558,6 +565,8 @@ return [
     'live' => [
         'updated' => 'Atualizado por outra pessoa agora mesmo.',
         'refresh' => 'Atualizar',
+        'signed_out' => 'Você saiu da sessão, então esta página parou de atualizar.',
+        'sign_in' => 'Entrar',
     ],
     'notifications' => [
         'title' => 'Notificações',
@@ -579,6 +588,8 @@ return [
         'desktop_more' => 'E mais {n} novas notificações',
         'loading' => 'Carregando…',
         'load_failed' => 'Não foi possível carregar as notificações.',
+        'jump_end' => 'Ir para o fim',
+        'jump_top' => 'Voltar ao topo',
         'someone' => 'Alguém',
         'actor_workflow' => 'o workflow "{name}"',
         'actor_system' => 'FreeITSM',
@@ -696,6 +707,7 @@ return [
                 'low_stock' => 'Estoque baixo - hora de repor',
             ],
             'knowledge' => [
+                'review_due' => 'Há artigos de conhecimento com revisão pendente',
                 'feedback' => 'Feedback sobre um artigo do qual você é proprietário',
             ],
             'catalogue_request' => [
@@ -714,6 +726,9 @@ return [
             ],
             'hyperv' => [
                 'collector' => 'Um coletor do Hyper-V precisa da sua atenção',
+            ],
+            'portal' => [
+                'registration_pending' => 'Alguém está aguardando para entrar no portal',
             ],
             'reply_template' => [
                 'suggested' => 'Um modelo de resposta foi sugerido para todos',
@@ -779,6 +794,7 @@ return [
                 'low_stock' => 'Um consumível chega ao seu ponto de reposição (quem é avisado é definido em Ativos -> Configurações -> Consumíveis)',
             ],
             'knowledge' => [
+                'review_due' => 'Artigos de conhecimento de que sou responsável estão com revisão próxima ou atrasada (quando os lembretes estão ativados em Conhecimento -> Configurações -> Revisões)',
                 'feedback' => 'Um leitor diz que um artigo do qual sou proprietário não ajudou, com um comentário, ou o marca como desatualizado',
             ],
             'catalogue_request' => [
@@ -798,11 +814,33 @@ return [
             'hyperv' => [
                 'collector' => 'Um coletor do Hyper-V para de reportar ou o armazenamento de um cluster não pode ser lido (pessoas que gerenciam conexões do Hyper-V)',
             ],
+            'portal' => [
+                'registration_pending' => 'Alguém se cadastra no portal a partir de um domínio que ninguém aprovou e aguarda liberação (administradores)',
+            ],
             'reply_template' => [
                 'suggested' => 'Um analista sugere um dos próprios modelos de resposta para todos (quem gerencia os modelos de resposta compartilhados)',
                 'decided' => 'Um modelo de resposta que sugeri para todos é aceito ou recusado',
             ],
         ],
+    ],
+    'company_overrides' => [
+        'add_placeholder' => 'Dê a uma empresa sua própria configuração - digite o nome dela',
+        'add' => 'Adicionar',
+        'remove' => 'Remover',
+        'others' => 'Todas as outras empresas ({n}) seguem a configuração acima.',
+        'none' => 'Todas as empresas seguem a configuração acima.',
+        'not_found' => 'Nenhuma empresa com esse nome, ou ela já tem sua própria configuração.',
+    ],
+    'history' => [
+        'title' => 'Histórico',
+        'filter' => 'Mostrar um tipo de alteração',
+        'all' => 'Todas ({n})',
+        'nobody' => 'Não é uma pessoa',
+        'none' => 'Nada registrado ainda.',
+        'before' => 'Antes',
+        'after' => 'Depois',
+        'empty_text' => '(vazio)',
+        'as_now' => 'como está agora - as alterações anteriores não foram guardadas',
     ],
     'account' => [
         'mail_check' => 'Verificar novos e-mails',
@@ -811,6 +849,28 @@ return [
         'change_password' => 'Alterar senha',
         'mfa' => 'Autenticação multifator',
         'trusted_device' => 'Dispositivo confiável',
+        'devices' => 'Dispositivos conectados',
+        'devices_title' => 'Dispositivos conectados',
+        'devices_intro' => 'Todos os navegadores em que você está conectado. Desconecte um e ele será solicitado a fazer login novamente no próximo clique - onde quer que esteja.',
+        'devices_meta' => '{ip} - conectado em {signed_in} - última atividade {last_seen}',
+        'devices_kept' => 'Mantido conectado até {until}',
+        'devices_kept_title' => '"Manter-me conectado" estava marcado aqui: ele volta a se conectar sozinho até essa data, a menos que você o desconecte.',
+        'devices_sign_out' => 'Sair',
+        'devices_sign_out_others' => 'Sair de todos os outros dispositivos',
+        'devices_others_title' => 'Sair de todos os outros dispositivos?',
+        'devices_others_msg' => 'Todos os outros navegadores serão solicitados a fazer login novamente no próximo clique, e nenhum deles continuará mantido conectado. Este continua conectado.',
+        'devices_done' => 'Sessão encerrada.',
+        'devices_none' => 'Nenhum outro dispositivo.',
+        'admin_devices_heading' => 'Dispositivos conectados',
+        'admin_devices_help' => 'Todos os navegadores em que este analista está conectado. Desconectar um o solicita a fazer login novamente no próximo clique e encerra o seu "Manter-me conectado".',
+        'admin_devices_sign_out_all' => 'Sair de todos',
+        'admin_devices_none' => 'Não está conectado em nenhum lugar.',
+        'admin_devices_all_title' => 'Desconectar este analista de todos os lugares?',
+        'admin_devices_all_msg' => 'Todos os navegadores em que ele está conectado serão solicitados a fazer login novamente no próximo clique, e nenhum deles continuará mantido conectado.',
+        'kept_this' => 'Este dispositivo',
+        'kept_browser_on' => '{browser} em {os}',
+        'kept_unknown' => 'Navegador desconhecido',
+        'kept_failed' => 'Não foi possível carregar a lista. Tente novamente.',
         'portal' => 'Portal de Autoatendimento',
         'logout' => 'Sair',
         'logout_confirm' => 'Tem certeza de que deseja sair?',
@@ -923,6 +983,13 @@ return [
         'cancel' => 'Cancelar',
         'failed' => 'Isso não funcionou.',
     ],
+    'po_panel' => [
+        'title' => 'Pedidos de compra',
+        'none' => 'Nenhum pedido de compra ainda.',
+        'spent' => 'Gasto até agora: {spent}',
+        'spent_of' => 'Gasto até agora: {spent} de {value}',
+        'pill_tip' => 'Pedido de compra: {title}',
+    ],
     'preview' => [
         'unavailable' => 'Esse registro não pode ser mostrado aqui.',
         'status' => 'Situação',
@@ -952,6 +1019,10 @@ return [
         'registrar' => 'Registrador',
         'owner' => 'Responsável',
         'certificate' => 'O certificado expira',
+        'po_party' => 'De / para',
+        'their_ref' => 'Número deles',
+        'po_date' => 'Data do PO',
+        'total' => 'Total',
         'health' => 'Saúde',
         'starts' => 'Início',
         'target_end' => 'Término previsto',
