@@ -11668,6 +11668,11 @@ CREATE TABLE IF NOT EXISTS `purchase_orders` (
     `requested_by_user_id`     INT NULL,   -- 7.0.0 stage 2: the person who asked for it; a manager step uses their manager
     `category_id`              INT NULL,   -- 7.0.0 stage 2: purchase_order_categories
     `expected_delivery_date`   DATE NULL,  -- 7.0.0 stage 2: on the Calendar when Settings -> General says so
+    `tax_rate_id`              INT NULL,            -- 7.0.0 stage 3: the rate on the total (line items off); NULL = no tax
+    `tax_percent`              DECIMAL(7,3) NULL,   -- the rate's percent, copied: a rate changed later never changes an old PO
+    `total_net`                DECIMAL(18,2) NULL,  -- net and tax, stored; `total` stays the gross (what it costs)
+    `total_tax`                DECIMAL(18,2) NULL,
+    `prices_include_tax`       TINYINT(1) NULL,     -- how its amounts were typed (Settings -> Tax rates), stamped on the PO
     `created_datetime`         DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     `updated_datetime`         DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     `is_demo`                  TINYINT(1) NOT NULL DEFAULT 0,
@@ -11693,7 +11698,11 @@ CREATE TABLE IF NOT EXISTS `purchase_order_lines` (
     `description`       VARCHAR(500) NOT NULL,
     `quantity`          DECIMAL(12,2) NOT NULL DEFAULT 1,
     `unit_price`        DECIMAL(18,2) NOT NULL DEFAULT 0,
-    `line_total`        DECIMAL(18,2) NOT NULL DEFAULT 0,
+    `line_total`        DECIMAL(18,2) NOT NULL DEFAULT 0,   -- quantity x unit price, as typed (net or gross - see the PO)
+    `tax_rate_id`       INT NULL,             -- 7.0.0 stage 3
+    `tax_percent`       DECIMAL(7,3) NULL,
+    `line_net`          DECIMAL(18,2) NULL,
+    `line_tax`          DECIMAL(18,2) NULL,
     `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,
     PRIMARY KEY (`id`),
     KEY `idx_po_lines_po` (`purchase_order_id`, `line_no`),
@@ -11887,6 +11896,19 @@ CREATE TABLE IF NOT EXISTS `approval_events` (
 CREATE TABLE IF NOT EXISTS `purchase_order_categories` (
     `id`                INT NOT NULL AUTO_INCREMENT,
     `name`              VARCHAR(80) NOT NULL,
+    `display_order`     INT NOT NULL DEFAULT 0,
+    `is_active`         TINYINT(1) NOT NULL DEFAULT 1,
+    `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- Tax rates (7.0.0 stage 3): Purchase orders -> Settings -> Tax rates. No rows = no tax
+-- shown anywhere. A PO copies the percent, so editing a rate never changes an old PO.
+CREATE TABLE IF NOT EXISTS `purchase_order_tax_rates` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `name`              VARCHAR(80) NOT NULL,
+    `percent`           DECIMAL(7,3) NOT NULL DEFAULT 0,
+    `is_default`        TINYINT(1) NOT NULL DEFAULT 0,
     `display_order`     INT NOT NULL DEFAULT 0,
     `is_active`         TINYINT(1) NOT NULL DEFAULT 1,
     `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,

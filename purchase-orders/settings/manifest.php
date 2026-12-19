@@ -57,6 +57,13 @@ return [
             'label_key' => 'purchase-orders.settings.tab_categories',
             'grant'     => 'Maintain the list of purchase order categories',
         ],
+        // 7.0.0 stage 3
+        [
+            'id'        => 'tax',
+            'cap'       => capKey(Cap::PURCHASE_ORDERS_TAX),
+            'label_key' => 'purchase-orders.settings.tab_tax',
+            'grant'     => 'Maintain the tax rates and choose whether amounts are typed net or including tax',
+        ],
     ],
 
     'actions' => [

@@ -558,7 +558,69 @@
         openModal('poCategoryModal');
     }
 
+    // ------------------------------------------------------------------ Tax rates (7.0.0 stage 3)
+    let taxRows = [];
+    const pct = (n) => String(Number(n)).replace(/\.0+$/, '') + '%';
+    async function taxRates() {
+        const d = await get('tax');
+        if (!d.success) { toast(d.error, 'error'); return; }
+        $('txNotReady').hidden = !!d.ready;
+        $('txEntered').value = d.amounts_entered;
+        drawTax(d.rates);
+        $('txSaveSettings').addEventListener('click', async () => {
+            const r = await post({ action: 'save_tax_settings', amounts_entered: $('txEntered').value });
+            if (r.success) toast(T('saved')); else toast(r.error, 'error');
+        });
+        $('txAdd').addEventListener('click', () => taxDialog(null));
+        $('txBody').addEventListener('click', async (e) => {
+            const ed = e.target.closest('[data-tx-edit]'), del = e.target.closest('[data-tx-del]'), mv = e.target.closest('[data-tx-move]');
+            if (ed) taxDialog(taxRows.find(x => x.id === Number(ed.dataset.txEdit)));
+            if (del) {
+                const x = taxRows.find(y => y.id === Number(del.dataset.txDel));
+                if (!x || !window.confirm(T('tax_delete_confirm', { name: x.name }))) return;
+                const r = await post({ action: 'tax_delete', id: x.id });
+                if (r.success) drawTax(r.rates); else toast(r.error, 'error');
+            }
+            if (mv) {
+                const r = await post({ action: 'tax_move', id: Number(mv.dataset.txMove), dir: Number(mv.dataset.dir) });
+                if (r.success) drawTax(r.rates); else toast(r.error, 'error');
+            }
+        });
+        $('xmSave').addEventListener('click', async () => {
+            const r = await post({ action: 'tax_save', id: Number($('xmId').value) || 0, name: $('xmName').value, percent: $('xmPercent').value,
+                                   is_default: $('xmDefault').checked ? 1 : 0, is_active: $('xmActive').checked ? 1 : 0 });
+            if (!r.success) { toast(r.error, 'error'); return; }
+            closeModal('poTaxModal');
+            toast(T('saved'));
+            drawTax(r.rates);
+        });
+    }
+    function drawTax(list) {
+        taxRows = list || [];
+        $('txBody').innerHTML = taxRows.length ? taxRows.map((x, i) => '<tr><td><strong>' + esc(x.name) + '</strong>'
+            + (x.is_default ? ' <span class="po-set-state on">' + esc(T('tax_default')) + '</span>' : '') + '</td>'
+            + '<td class="num">' + esc(pct(x.percent)) + '</td>'
+            + '<td class="po-set-nowrap">'
+            + '<button type="button" class="table-action-btn" data-tx-move="' + x.id + '" data-dir="-1" title="' + esc(T('move_up')) + '" aria-label="' + esc(T('move_up')) + '"' + (i === 0 ? ' disabled' : '') + '>' + ICON_UP + '</button>'
+            + '<button type="button" class="table-action-btn" data-tx-move="' + x.id + '" data-dir="1" title="' + esc(T('move_down')) + '" aria-label="' + esc(T('move_down')) + '"' + (i === taxRows.length - 1 ? ' disabled' : '') + '>' + ICON_DOWN + '</button></td>'
+            + '<td>' + esc(x.in_use) + '</td>'
+            + '<td><span class="po-set-state' + (x.is_active ? ' on' : '') + '">' + esc(x.is_active ? T('status_on') : T('status_off')) + '</span></td>'
+            + '<td class="po-set-nowrap"><button type="button" class="table-action-btn" data-tx-edit="' + x.id + '" title="' + esc(T('tax_edit')) + '" aria-label="' + esc(T('tax_edit')) + '">' + ICON_EDIT + '</button>'
+            + (x.in_use ? '' : '<button type="button" class="table-action-btn delete" data-tx-del="' + x.id + '" title="' + esc(TC('delete')) + '" aria-label="' + esc(TC('delete')) + '">' + ICON_BIN + '</button>') + '</td></tr>').join('')
+            : '<tr><td colspan="6" class="po-dim">' + esc(T('tax_none')) + '</td></tr>';
+    }
+    function taxDialog(x) {
+        $('xmTitle').textContent = x ? T('tax_edit') : T('tax_new');
+        $('xmId').value = x ? x.id : '';
+        $('xmName').value = x ? x.name : '';
+        $('xmPercent').value = x ? x.percent : '';
+        $('xmDefault').checked = x ? !!x.is_default : !taxRows.length;   // the first rate is the default
+        $('xmActive').checked = x ? !!x.is_active : true;
+        openModal('poTaxModal');
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
+        if ($('tax-tab')) taxRates();             // 7.0.0 stage 3
         if ($('general-tab')) general();
         if ($('numbering-tab')) numbering();
         if ($('statuses-tab')) statuses();

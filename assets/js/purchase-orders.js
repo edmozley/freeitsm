@@ -98,6 +98,18 @@
         load();
     }
 
+    // 7.0.0 stage 3: the browser's copy of PurchaseOrderTax::split() - a PREVIEW only; the
+    // server works the amounts out again on save and stores its own (purchase_order_tax.php).
+    const r2 = (v) => Math.round((Number(v) + Number.EPSILON) * 100) / 100;
+    function taxSplit(amount, percent, gross) {
+        amount = r2(amount || 0);
+        if (percent == null || Number(percent) === 0) return { net: amount, tax: 0, gross: amount };
+        if (gross) { const net = r2(amount / (1 + percent / 100)); return { net: net, tax: r2(amount - net), gross: amount }; }
+        const tax = r2(amount * percent / 100);
+        return { net: amount, tax: tax, gross: r2(amount + tax) };
+    }
+    const pctText = (n) => String(Number(n)).replace(/\.0+$/, '') + '%';
+
     // ------------------------------------------------------------------ one PO
     async function initView() {
         const box = $('poView');
@@ -115,7 +127,11 @@
             + fact('field.party_type', esc(po.party))
             + fact('field.their_reference', esc(po.their_reference))
             + fact('field.po_date', esc(date(po.po_date)))
-            + fact('field.total', esc(money(po.total, po.currency)))
+            + (po.total_tax != null
+                ? fact('field.net', esc(money(po.total_net, po.currency)))
+                  + fact('field.tax', esc(money(po.total_tax, po.currency)) + (po.tax_percent != null ? ' <span class="po-dim">' + esc((po.tax_rate ? po.tax_rate + ' ' : '') + pctText(po.tax_percent)) + '</span>' : ''))
+                  + fact('field.gross', '<strong>' + esc(money(po.total, po.currency)) + '</strong>')
+                : fact('field.total', esc(money(po.total, po.currency))))
             + fact('field.cost_centre', esc(po.cost_centre))
             + fact('field.category', esc(po.category))
             + fact('field.requested_by', esc(po.requested_by))
@@ -127,10 +143,13 @@
         html += approvalCard(d.approval, po);
 
         if (po.lines.length) {
+            const lt = po.lines.some(l => l.tax_percent != null);   // 7.0.0 stage 3: a Tax column when any line has tax
             html += '<div class="po-card"><div class="po-card-head"><h2>' + esc(T('view.lines')) + '</h2></div><table class="po-table"><thead><tr><th>' + esc(T('field.line_description'))
-                + '</th><th class="num">' + esc(T('field.line_quantity')) + '</th><th class="num">' + esc(T('field.line_price')) + '</th><th class="num">' + esc(T('field.line_total')) + '</th></tr></thead><tbody>'
+                + '</th><th class="num">' + esc(T('field.line_quantity')) + '</th><th class="num">' + esc(T(lt ? (po.prices_include_tax ? 'field.price_gross' : 'field.price_net') : 'field.line_price')) + '</th>'
+                + (lt ? '<th class="num">' + esc(T('field.tax')) + '</th>' : '') + '<th class="num">' + esc(T('field.line_total')) + '</th></tr></thead><tbody>'
                 + po.lines.map(l => '<tr><td>' + esc(l.description) + '</td><td class="num">' + esc(l.quantity) + '</td><td class="num">' + esc(money(l.unit_price, po.currency))
-                    + '</td><td class="num">' + esc(money(l.line_total, po.currency)) + '</td></tr>').join('') + '</tbody></table></div>';
+                    + '</td>' + (lt ? '<td class="num">' + (l.tax_percent != null ? esc(money(l.line_tax, po.currency)) + ' <span class="po-dim">' + esc(pctText(l.tax_percent)) + '</span>' : '') + '</td>' : '')
+                    + '<td class="num">' + esc(money(l.line_total, po.currency)) + '</td></tr>').join('') + '</tbody></table></div>';
         }
 
         const hasOriginal = po.documents.some(x => x.original);
@@ -387,6 +406,18 @@
         }
         $('poFormTitle').textContent = window.PO_ID ? T('form.edit_title', { number: po.number }) : T('form.register_title');
         const lines = look.settings.lines_enabled;
+        // 7.0.0 stage 3: tax - nothing shows until a rate exists (or this PO already has tax).
+        const taxRates = (look.tax_rates || []).slice();
+        if (po.tax_rate_id && !taxRates.some(x => x.id === po.tax_rate_id)) taxRates.push({ id: po.tax_rate_id, name: po.tax_rate || '?', percent: po.tax_percent });   // a retired rate stays on its PO
+        (po.lines || []).forEach(l => { if (l.tax_rate_id && !taxRates.some(x => x.id === l.tax_rate_id)) taxRates.push({ id: l.tax_rate_id, name: pctText(l.tax_percent), percent: l.tax_percent }); });
+        const taxOn = taxRates.length > 0;
+        const incl = po.prices_include_tax != null ? !!po.prices_include_tax : look.settings.amounts_entered === 'gross';
+        const defRate = (taxRates.find(x => x.is_default) || {}).id || '';
+        // A new PO (or one already taxed) starts at the default rate; an old untaxed one at No tax.
+        const startRate = (!window.PO_ID || po.total_tax != null) ? defRate : '';
+        const rateSel = (attr, cur) => '<select ' + attr + '><option value="">' + esc(T('field.no_tax')) + '</option>' + taxRates.map(x => '<option value="' + x.id + '"' + (String(x.id) === String(cur == null ? '' : cur) ? ' selected' : '') + '>' + esc(x.name + ' (' + pctText(x.percent) + ')') + '</option>').join('') + '</select>';
+        const rateOf = (id) => { const x = taxRates.find(y => String(y.id) === String(id)); return x ? Number(x.percent) : null; };
+        const entered = (taxOn && po.total != null && !incl && po.total_net != null) ? po.total_net : po.total;
         const seg = (name, opts, cur) => '<div class="po-seg">' + opts.map(o => '<label><input type="radio" name="' + name + '" value="' + o[0] + '"' + (o[0] === cur ? ' checked' : '') + '> ' + esc(o[1]) + '</label>').join('') + '</div>';
         const numLists = look.numbering_lists.filter(l => look.numbering_format_lists.includes(l.id));
         $('poForm').innerHTML = '<div class="po-grid">'
@@ -398,7 +429,9 @@
             + '<label class="po-field">' + esc(T('field.po_date')) + '<input type="date" name="po_date" value="' + esc(po.po_date) + '"></label>'
             + (look.stage2 ? '<label class="po-field">' + esc(T('field.expected_delivery_date')) + '<input type="date" name="expected_delivery_date" value="' + esc(po.expected_delivery_date) + '"></label>' : '')
             + '<label class="po-field">' + esc(T('field.currency')) + '<select name="currency">' + curList(look.currencies).concat(po.currency && !curList(look.currencies).includes(po.currency) ? [po.currency] : []).map(c => '<option' + (c === po.currency ? ' selected' : '') + '>' + esc(c) + '</option>').join('') + '</select></label>'
-            + '<label class="po-field">' + esc(T('field.total')) + '<input type="number" step="0.01" min="0" name="total" value="' + esc(po.total) + '"' + (lines ? ' readonly title="' + esc(T('field.total_from_lines')) + '"' : '') + '></label>'
+            + '<label class="po-field">' + esc(T(taxOn && !lines ? (incl ? 'field.amount_gross' : 'field.amount_net') : 'field.total')) + '<input type="number" step="0.01" min="0" name="total" value="' + esc(lines ? po.total : entered) + '"' + (lines ? ' readonly title="' + esc(T('field.total_from_lines')) + '"' : '') + '></label>'
+            + (taxOn && !lines ? '<label class="po-field">' + esc(T('field.tax_rate')) + rateSel('name="tax_rate_id"', window.PO_ID ? (po.tax_rate_id || (po.total_tax != null ? '' : startRate)) : startRate) + '</label>' : '')
+            + (taxOn ? '<div class="po-field po-full po-dim" id="poTaxSum"></div>' : '')
             + '<label class="po-field">' + esc(T('field.status')) + '<select name="status_id">' + look.statuses.map(s => '<option value="' + s.id + '"' + (s.id === po.status_id || (!po.status_id && s.is_default) ? ' selected' : '') + '>' + esc(s.name) + '</option>').join('') + '</select></label>'
             + '<label class="po-field">' + esc(T('field.cost_centre')) + '<select name="cost_centre_id"><option value="">' + esc(T('field.none')) + '</option></select></label>'
             + (look.stage2 ? '<label class="po-field">' + esc(T('field.category')) + '<select name="category_id"><option value="">' + esc(T('field.none')) + '</option>'
@@ -407,7 +440,7 @@
                 + '<input type="hidden" name="requested_by_user_id" value="' + esc(po.requested_by_user_id) + '"><div class="po-pick-list" id="poReqList" hidden></div><div class="po-dim">' + esc(T('field.requested_by_hint')) + '</div></div>' : '')
             + '<div class="po-field po-full po-pick"><label class="po-field">' + esc(T('field.contract')) + '<input id="poContractQ" placeholder="' + esc(T('field.contract_search')) + '" value="' + esc(po.contract) + '" autocomplete="off"></label><input type="hidden" name="contract_id" value="' + esc(po.contract_id) + '"><div class="po-pick-list" id="poContractList" hidden></div></div>'
             + numLists.map(l => '<label class="po-field">' + esc(l.name) + '<select name="num_' + l.id + '"><option value=""></option>' + l.values.map(v => '<option value="' + v.id + '"' + (po.numbering_values[l.id] === v.id ? ' selected' : '') + '>' + esc(v.code + (v.label ? ' - ' + v.label : '')) + '</option>').join('') + '</select></label>').join('')
-            + (lines ? '<div class="po-full"><div class="po-field">' + esc(T('field.lines')) + '</div><table class="po-table po-lines"><thead><tr><th>' + esc(T('field.line_description')) + '</th><th class="num">' + esc(T('field.line_quantity')) + '</th><th class="num">' + esc(T('field.line_price')) + '</th><th></th></tr></thead><tbody id="poLines"></tbody></table><button type="button" class="btn btn-secondary" id="poAddLine">' + esc(T('field.add_line')) + '</button></div>' : '')
+            + (lines ? '<div class="po-full"><div class="po-field">' + esc(T('field.lines')) + '</div><table class="po-table po-lines"><thead><tr><th>' + esc(T('field.line_description')) + '</th><th class="num">' + esc(T('field.line_quantity')) + '</th><th class="num">' + esc(T(taxOn ? (incl ? 'field.price_gross' : 'field.price_net') : 'field.line_price')) + '</th>' + (taxOn ? '<th>' + esc(T('field.tax_rate')) + '</th>' : '') + '<th></th></tr></thead><tbody id="poLines"></tbody></table><button type="button" class="btn btn-secondary" id="poAddLine">' + esc(T('field.add_line')) + '</button></div>' : '')
             + '<label class="po-field po-full">' + esc(T('field.notes')) + '<textarea name="notes">' + esc(po.notes) + '</textarea></label>'
             + '</div>' + (!window.PO_ID ? '<p class="po-dim">' + esc(T('form.number_note')) + '</p>' : '')
             + '<div class="po-form-actions"><button type="button" class="btn btn-primary" id="poSave">' + esc(T('form.save')) + '</button><a class="btn btn-secondary" href="' + (window.PO_ID ? 'view.php?id=' + window.PO_ID : './') + '">' + esc(T('form.cancel')) + '</a></div>';
@@ -472,7 +505,7 @@
         // 7.0.0 stage 2: while it waits on an approver, what the approval was decided on is
         // locked (the service refuses it too - this only says so up front).
         if (window.PO_ID && editApproval && editApproval.approval && editApproval.approval.status === 'pending') {
-            ['total', 'currency', 'category_id', 'cost_centre_id', 'status_id', 'supplier_id', 'customer_tenant_id', 'party_name', 'direction', 'party_type'].forEach(n => {
+            ['total', 'tax_rate_id', 'currency', 'category_id', 'cost_centre_id', 'status_id', 'supplier_id', 'customer_tenant_id', 'party_name', 'direction', 'party_type'].forEach(n => {
                 form.querySelectorAll('[name="' + n + '"]').forEach(el => { el.disabled = true; el.title = T('field.locked_in_approval'); });
             });
             ['poSupQ', 'poReqQ', 'poPerQ'].forEach(i => { if ($(i)) { $(i).disabled = true; $(i).title = T('field.locked_in_approval'); } });
@@ -481,30 +514,52 @@
 
         if (lines) {
             const addLine = (l) => {
-                $('poLines').insertAdjacentHTML('beforeend', '<tr><td><input data-k="description" value="' + esc(l.description) + '"></td><td class="num"><input type="number" step="0.01" min="0" data-k="quantity" value="' + esc(l.quantity == null ? 1 : l.quantity) + '"></td><td class="num"><input type="number" step="0.01" min="0" data-k="unit_price" value="' + esc(l.unit_price) + '"></td><td class="num"><button type="button" class="btn btn-secondary" data-rm="1">&times;</button></td></tr>');
+                $('poLines').insertAdjacentHTML('beforeend', '<tr><td><input data-k="description" value="' + esc(l.description) + '"></td><td class="num"><input type="number" step="0.01" min="0" data-k="quantity" value="' + esc(l.quantity == null ? 1 : l.quantity) + '"></td><td class="num"><input type="number" step="0.01" min="0" data-k="unit_price" value="' + esc(l.unit_price) + '"></td>'
+                    + (taxOn ? '<td>' + rateSel('data-k="tax_rate_id" aria-label="' + esc(T('field.tax_rate')) + '"', l.description !== undefined ? l.tax_rate_id : startRate) + '</td>' : '')
+                    + '<td class="num"><button type="button" class="btn btn-secondary" data-rm="1">&times;</button></td></tr>');
                 const tr = $('poLines').lastElementChild;
                 tr.querySelector('[data-rm]').addEventListener('click', () => { tr.remove(); sum(); });
-                tr.querySelectorAll('input').forEach(i => i.addEventListener('input', sum));
+                tr.querySelectorAll('input, select').forEach(i => { i.addEventListener('input', sum); i.addEventListener('change', sum); });
             };
             const sum = () => {
-                let s = 0;
-                $('poLines').querySelectorAll('tr').forEach(tr => { s += (parseFloat(tr.querySelector('[data-k=quantity]').value) || 0) * (parseFloat(tr.querySelector('[data-k=unit_price]').value) || 0); });
-                form.querySelector('[name=total]').value = s.toFixed(2);
+                const t = { net: 0, tax: 0, gross: 0 };
+                $('poLines').querySelectorAll('tr').forEach(tr => {
+                    const amt = r2((parseFloat(tr.querySelector('[data-k=quantity]').value) || 0) * (parseFloat(tr.querySelector('[data-k=unit_price]').value) || 0));
+                    const sel = tr.querySelector('[data-k=tax_rate_id]');
+                    const s = taxSplit(amt, sel ? rateOf(sel.value) : null, incl);
+                    t.net += s.net; t.tax += s.tax; t.gross += s.gross;
+                });
+                form.querySelector('[name=total]').value = r2(t.gross).toFixed(2);
+                if ($('poTaxSum')) $('poTaxSum').textContent = T('field.tax_summary', { net: money(r2(t.net), val('currency')), tax: money(r2(t.tax), val('currency')), gross: money(r2(t.gross), val('currency')) });
             };
             (po.lines.length ? po.lines : [{}]).forEach(addLine);
             $('poAddLine').addEventListener('click', () => addLine({}));
+            sum();
+        } else if (taxOn) {
+            // 7.0.0 stage 3: the total and one rate - show what it comes to.
+            const sumOne = () => {
+                const raw = val('total');
+                if (raw === '') { $('poTaxSum').textContent = ''; return; }
+                const s = taxSplit(parseFloat(raw) || 0, rateOf(val('tax_rate_id')), incl);
+                $('poTaxSum').textContent = T('field.tax_summary', { net: money(s.net, val('currency')), tax: money(s.tax, val('currency')), gross: money(s.gross, val('currency')) });
+            };
+            ['total', 'tax_rate_id', 'currency'].forEach(n => { const el = form.querySelector('[name="' + n + '"]'); if (el) { el.addEventListener('input', sumOne); el.addEventListener('change', sumOne); } });
+            sumOne();
         }
 
         $('poSave').addEventListener('click', async () => {
             const data = { action: 'save', id: window.PO_ID || 0 };
-            ['title', 'their_reference', 'po_date', 'currency', 'total', 'status_id', 'cost_centre_id', 'contract_id', 'notes', 'supplier_id', 'customer_tenant_id', 'customer_user_id', 'party_name', 'category_id', 'requested_by_user_id', 'expected_delivery_date'].forEach(n => {
+            ['title', 'their_reference', 'po_date', 'currency', 'total', 'tax_rate_id', 'status_id', 'cost_centre_id', 'contract_id', 'notes', 'supplier_id', 'customer_tenant_id', 'customer_user_id', 'party_name', 'category_id', 'requested_by_user_id', 'expected_delivery_date'].forEach(n => {
                 const el = form.querySelector('[name="' + n + '"]');
                 if (el && !el.disabled) data[n] = el.value;   // a locked field is left out: the server keeps it
             });
             const dir = form.querySelector('[name=direction]:checked'), pt = form.querySelector('[name=party_type]:checked');
             if (dir && !dir.disabled) data.direction = dir.value;
             if (pt && !pt.disabled) data.party_type = pt.value;
-            if (lines) data.lines = Array.from($('poLines').querySelectorAll('tr')).map(tr => ({ description: tr.querySelector('[data-k=description]').value, quantity: tr.querySelector('[data-k=quantity]').value, unit_price: tr.querySelector('[data-k=unit_price]').value }));
+            if (lines) data.lines = Array.from($('poLines').querySelectorAll('tr')).map(tr => {
+                const sel = tr.querySelector('[data-k=tax_rate_id]');
+                return { description: tr.querySelector('[data-k=description]').value, quantity: tr.querySelector('[data-k=quantity]').value, unit_price: tr.querySelector('[data-k=unit_price]').value, tax_rate_id: sel ? sel.value : null };
+            });
             if (numLists.length) { data.numbering = {}; numLists.forEach(l => { data.numbering[l.id] = val('num_' + l.id) || null; }); }
             const r = await post(data);
             if (r.success) { toast(T('form.saved')); location.href = 'view.php?id=' + r.id; }

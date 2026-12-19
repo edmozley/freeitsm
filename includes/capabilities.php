@@ -311,6 +311,8 @@ enum Cap: string
     // spending), and who maintains the category list.
     case PURCHASE_ORDERS_APPROVALS  = 'purchase_orders.approvals';
     case PURCHASE_ORDERS_CATEGORIES = 'purchase_orders.categories';
+    // 7.0.0 stage 3: the tax rates list and whether amounts are typed net or gross.
+    case PURCHASE_ORDERS_TAX        = 'purchase_orders.tax';
 
     // ---- Files -------------------------------------------------------------
     // ⚠️ None of these lets anybody READ a file. Files is pessimistic: content is

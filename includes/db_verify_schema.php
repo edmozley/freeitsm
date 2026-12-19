@@ -7669,6 +7669,12 @@ return [
         'requested_by_user_id'     => 'INT NULL',   // 7.0.0 stage 2: whose manager a manager step means
         'category_id'              => 'INT NULL',   // 7.0.0 stage 2
         'expected_delivery_date'   => 'DATE NULL',  // 7.0.0 stage 2: includes/po_delivery_calendar.php
+        // 7.0.0 stage 3 - tax (includes/services/purchase_order_tax.php): `total` stays the gross.
+        'tax_rate_id'              => 'INT NULL',
+        'tax_percent'              => 'DECIMAL(7,3) NULL',
+        'total_net'                => 'DECIMAL(18,2) NULL',
+        'total_tax'                => 'DECIMAL(18,2) NULL',
+        'prices_include_tax'       => 'TINYINT(1) NULL',
         'created_datetime'         => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
         'updated_datetime'         => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
         'is_demo'                  => 'TINYINT(1) NOT NULL DEFAULT 0',
@@ -7681,6 +7687,10 @@ return [
         'quantity'          => 'DECIMAL(12,2) NOT NULL DEFAULT 1',
         'unit_price'        => 'DECIMAL(18,2) NOT NULL DEFAULT 0',
         'line_total'        => 'DECIMAL(18,2) NOT NULL DEFAULT 0',
+        'tax_rate_id'       => 'INT NULL',            // 7.0.0 stage 3
+        'tax_percent'       => 'DECIMAL(7,3) NULL',
+        'line_net'          => 'DECIMAL(18,2) NULL',
+        'line_tax'          => 'DECIMAL(18,2) NULL',
         'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
     'purchase_order_audit' => [
@@ -7805,6 +7815,16 @@ return [
     'purchase_order_categories' => [
         'id'            => 'INT NOT NULL AUTO_INCREMENT',
         'name'          => 'VARCHAR(80) NOT NULL',
+        'display_order' => 'INT NOT NULL DEFAULT 0',
+        'is_active'     => 'TINYINT(1) NOT NULL DEFAULT 1',
+        'is_demo'       => 'TINYINT(1) NOT NULL DEFAULT 0',
+    ],
+    // 7.0.0 stage 3: Purchase orders -> Settings -> Tax rates. No rows = no tax shown.
+    'purchase_order_tax_rates' => [
+        'id'            => 'INT NOT NULL AUTO_INCREMENT',
+        'name'          => 'VARCHAR(80) NOT NULL',
+        'percent'       => 'DECIMAL(7,3) NOT NULL DEFAULT 0',
+        'is_default'    => 'TINYINT(1) NOT NULL DEFAULT 0',
         'display_order' => 'INT NOT NULL DEFAULT 0',
         'is_active'     => 'TINYINT(1) NOT NULL DEFAULT 1',
         'is_demo'       => 'TINYINT(1) NOT NULL DEFAULT 0',

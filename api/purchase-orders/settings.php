@@ -35,6 +35,11 @@ $numberingView = function () use ($conn, $pf) {
             'issued' => $issued];
 };
 /** Settings -> Approvals (7.0.0 stage 2): the chains and what the step editor offers. */
+// 7.0.0 stage 3: Settings -> Tax rates - the list and "Amounts are entered".
+$taxView = function () use ($conn) {
+    return ['rates' => PurchaseOrderTax::rates($conn), 'ready' => PurchaseOrderTax::ready($conn),
+            'amounts_entered' => PurchaseOrdersService::settings($conn)['amounts_entered']];
+};
 $approvalsView = function () use ($conn) {
     $ready = approvalsReady($conn) && PurchaseOrdersService::stage2Ready($conn);
     return [
@@ -79,6 +84,9 @@ try {
             case 'categories':
                 requireCapabilityJson(Cap::PURCHASE_ORDERS_CATEGORIES, $conn);
                 $ok(['categories' => PurchaseOrdersService::categories($conn), 'ready' => PurchaseOrdersService::stage2Ready($conn)]);
+            case 'tax':   // 7.0.0 stage 3
+                requireCapabilityJson(Cap::PURCHASE_ORDERS_TAX, $conn);
+                $ok($taxView());
         }
         echo json_encode(['success' => false, 'error' => 'Unknown view']);
         exit;
@@ -236,6 +244,24 @@ try {
             requireCapabilityJson(Cap::PURCHASE_ORDERS_CATEGORIES, $conn);
             PurchaseOrdersService::moveCategory($conn, (int)($in['id'] ?? 0), (int)($in['dir'] ?? 1));
             $ok(['categories' => PurchaseOrdersService::categories($conn)]);
+
+        // 7.0.0 stage 3: Tax rates
+        case 'tax_save':
+            requireCapabilityJson(Cap::PURCHASE_ORDERS_TAX, $conn);
+            PurchaseOrderTax::saveRate($conn, $in, (int)($in['id'] ?? 0) ?: null);
+            $ok($taxView());
+        case 'tax_delete':
+            requireCapabilityJson(Cap::PURCHASE_ORDERS_TAX, $conn);
+            PurchaseOrderTax::deleteRate($conn, (int)($in['id'] ?? 0));
+            $ok($taxView());
+        case 'tax_move':
+            requireCapabilityJson(Cap::PURCHASE_ORDERS_TAX, $conn);
+            PurchaseOrderTax::moveRate($conn, (int)($in['id'] ?? 0), (int)($in['dir'] ?? 1));
+            $ok($taxView());
+        case 'save_tax_settings':
+            requireCapabilityJson(Cap::PURCHASE_ORDERS_TAX, $conn);
+            PurchaseOrdersService::saveSettings($conn, ['amounts_entered' => ($in['amounts_entered'] ?? 'net') === 'gross' ? 'gross' : 'net']);
+            $ok($taxView());
     }
     echo json_encode(['success' => false, 'error' => 'Unknown action']);
 } catch (ServiceError $e) {

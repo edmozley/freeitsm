@@ -35,6 +35,7 @@ require_once __DIR__ . '/../cost_centre_assign.php';
 require_once __DIR__ . '/../entity_links.php';   // entityLink() for linked records
 require_once __DIR__ . '/../rbac.php';
 require_once __DIR__ . '/../approvals.php';      // 7.0.0 stage 2: the approval engine (POs are a subject)
+require_once __DIR__ . '/purchase_order_tax.php'; // 7.0.0 stage 3: tax rates and the net/tax/gross split
 
 final class PurchaseOrdersService
 {
@@ -89,6 +90,7 @@ final class PurchaseOrdersService
             'po_record_on_reject'  => '1',     // 7.0.0 slice 6: write a signed record when a PO is rejected too - Ed: a setting
             'po_calendar_deliveries' => '0',   // 7.0.0: expected deliveries on the Calendar - off: the Calendar is open to everybody
             'po_portal_documents'  => '0',     // 7.0.0 stage 2: people approving on the portal may download the PO's documents (Ed: a setting, off)
+            'po_amounts_entered'   => 'net',   // 7.0.0 stage 3: amounts are typed net (or 'gross', tax included) - stamped on each PO
         ];
     }
 
@@ -113,6 +115,7 @@ final class PurchaseOrdersService
             'calendar_deliveries' => $raw['po_calendar_deliveries'] === '1',
             'after_approval'    => $raw['po_after_approval'] === 'warn' ? 'warn' : 'lock',
             'record_on_reject'  => $raw['po_record_on_reject'] !== '0',
+            'amounts_entered'   => $raw['po_amounts_entered'] === 'gross' ? 'gross' : 'net',
         ];
     }
 
@@ -146,6 +149,7 @@ final class PurchaseOrdersService
         if (array_key_exists('calendar_deliveries', $in)) $vals['po_calendar_deliveries'] = !empty($in['calendar_deliveries']) ? '1' : '0';
         if (array_key_exists('after_approval', $in)) $vals['po_after_approval'] = $in['after_approval'] === 'warn' ? 'warn' : 'lock';
         if (array_key_exists('record_on_reject', $in)) $vals['po_record_on_reject'] = !empty($in['record_on_reject']) ? '1' : '0';
+        if (array_key_exists('amounts_entered', $in)) $vals['po_amounts_entered'] = $in['amounts_entered'] === 'gross' ? 'gross' : 'net';
         self::writeSettings($conn, $vals);
         if (array_key_exists('po_calendar_deliveries', $vals)) self::syncCalendar($conn);
         return self::settings($conn);
@@ -323,6 +327,7 @@ final class PurchaseOrdersService
         $s2 = self::stage2Ready($conn);
         return "SELECT po.*,"
             . ($s2 ? " pcat.name AS category_name, COALESCE(NULLIF(rq.preferred_name, ''), rq.display_name, rq.email) AS requested_by_name," : "")
+            . (PurchaseOrderTax::ready($conn) ? " ptr.tax_rate_name," : "")   // 7.0.0 stage 3
             . " s.name AS status_name, s.stage AS status_stage, s.colour AS status_colour,
                        sp.legal_name AS supplier_legal_name, sp.trading_name AS supplier_trading_name,
                        ct.name AS customer_name, COALESCE(NULLIF(cu.preferred_name, ''), cu.display_name, cu.email) AS customer_person,
@@ -337,7 +342,8 @@ final class PurchaseOrdersService
                   LEFT JOIN cost_centres cc ON cc.id = po.cost_centre_id
                   LEFT JOIN contracts c ON c.id = po.contract_id
                   LEFT JOIN analysts a ON a.id = po.registered_by_analyst_id"
-            . ($s2 ? " LEFT JOIN purchase_order_categories pcat ON pcat.id = po.category_id LEFT JOIN users rq ON rq.id = po.requested_by_user_id" : "");
+            . ($s2 ? " LEFT JOIN purchase_order_categories pcat ON pcat.id = po.category_id LEFT JOIN users rq ON rq.id = po.requested_by_user_id" : "")
+            . (PurchaseOrderTax::ready($conn) ? " LEFT JOIN (SELECT id AS tr_id, name AS tax_rate_name FROM purchase_order_tax_rates) ptr ON ptr.tr_id = po.tax_rate_id" : "");
     }
 
     /** One row as the screens and APIs see it. */
@@ -383,6 +389,13 @@ final class PurchaseOrdersService
             'category_id'     => isset($r['category_id']) ? (int)$r['category_id'] : null,
             'category'        => $r['category_name'] ?? null,
             'expected_delivery_date' => $r['expected_delivery_date'] ?? null,
+            // 7.0.0 stage 3: tax - NULLs when none was applied (total is then what was typed).
+            'tax_rate_id'     => isset($r['tax_rate_id']) ? (int)$r['tax_rate_id'] : null,
+            'tax_rate'        => $r['tax_rate_name'] ?? null,
+            'tax_percent'     => isset($r['tax_percent']) ? (float)$r['tax_percent'] : null,
+            'total_net'       => isset($r['total_net']) ? (float)$r['total_net'] : null,
+            'total_tax'       => isset($r['total_tax']) ? (float)$r['total_tax'] : null,
+            'prices_include_tax' => isset($r['prices_include_tax']) ? (bool)$r['prices_include_tax'] : null,
             'created'         => $r['created_datetime'],
             'updated'         => $r['updated_datetime'],
         ];
@@ -520,11 +533,18 @@ final class PurchaseOrdersService
 
     public static function lines(PDO $conn, int $id): array
     {
-        $st = $conn->prepare("SELECT line_no, description, quantity, unit_price, line_total FROM purchase_order_lines WHERE purchase_order_id = ? ORDER BY line_no, id");
+        $tax = PurchaseOrderTax::ready($conn);
+        $st = $conn->prepare("SELECT line_no, description, quantity, unit_price, line_total"
+            . ($tax ? ", tax_rate_id, tax_percent, line_net, line_tax" : "") . " FROM purchase_order_lines WHERE purchase_order_id = ? ORDER BY line_no, id");
         $st->execute([$id]);
         return array_map(function ($l) {
             return ['line_no' => (int)$l['line_no'], 'description' => $l['description'], 'quantity' => (float)$l['quantity'],
-                    'unit_price' => (float)$l['unit_price'], 'line_total' => (float)$l['line_total']];
+                    'unit_price' => (float)$l['unit_price'], 'line_total' => (float)$l['line_total'],
+                    // 7.0.0 stage 3 - NULLs when the line has no tax
+                    'tax_rate_id' => isset($l['tax_rate_id']) ? (int)$l['tax_rate_id'] : null,
+                    'tax_percent' => isset($l['tax_percent']) ? (float)$l['tax_percent'] : null,
+                    'line_net' => isset($l['line_net']) ? (float)$l['line_net'] : null,
+                    'line_tax' => isset($l['line_tax']) ? (float)$l['line_tax'] : null];
         }, $st->fetchAll(PDO::FETCH_ASSOC));
     }
 
@@ -535,8 +555,12 @@ final class PurchaseOrdersService
      *
      * @param array $in  direction, party_type, supplier_id | customer_tenant_id (+ customer_user_id) |
      *                   party_name, their_reference, po_date, title, notes, currency, total,
-     *                   status_id, cost_centre_id, contract_id, lines [{description, quantity, unit_price}],
-     *                   numbering [list_id => value_id]
+     *                   status_id, cost_centre_id, contract_id, lines [{description, quantity, unit_price, tax_rate_id}],
+     *                   numbering [list_id => value_id], tax_rate_id (7.0.0 stage 3, line items off)
+     *
+     * 7.0.0 stage 3: with a tax rate, `total` (and a line's unit price) is the amount AS TYPED -
+     * net, or gross when the PO's prices include tax (prices_include_tax, stamped from
+     * Settings -> Tax rates) - and the stored `total` becomes the gross. See purchase_order_tax.php.
      */
     public static function save(PDO $conn, ActorContext $ctx, array $in, ?int $id = null): int
     {
@@ -632,13 +656,19 @@ final class PurchaseOrdersService
                 $qty = round((float)($l['quantity'] ?? 1), 2);
                 $price = round((float)($l['unit_price'] ?? 0), 2);
                 if ($qty < 0 || $price < 0) throw new ServiceError('validation', 'invalid_field', 'Quantities and prices cannot be negative.');
-                $lines[] = ['line_no' => $i + 1, 'description' => $desc, 'quantity' => $qty, 'unit_price' => $price, 'line_total' => round($qty * $price, 2)];
+                $lines[] = ['line_no' => $i + 1, 'description' => $desc, 'quantity' => $qty, 'unit_price' => $price, 'line_total' => round($qty * $price, 2),
+                            'tax_rate_id' => (int)($l['tax_rate_id'] ?? 0) ?: null];
             }
         }
         $total = $get('total');
         $total = ($total === null || $total === '') ? null : round((float)$total, 2);
         if ($settings['lines_enabled'] && $lines) $total = round(array_sum(array_column($lines, 'line_total')), 2);
         if ($total !== null && $total < 0) throw new ServiceError('validation', 'invalid_field', 'The total cannot be negative.');
+
+        // 7.0.0 stage 3: tax. Worked out here, once, and stored - see purchase_order_tax.php.
+        $taxRow = self::taxFor($conn, $settings, $in, $before, $total, $lines, $id);
+        if (array_key_exists('total', $taxRow)) $total = $taxRow['total'];
+        unset($taxRow['total']);
 
         // 7.0.0 stage 2: who asked for it (a person - a manager step uses their manager) and its category.
         $stage2 = [];
@@ -666,7 +696,7 @@ final class PurchaseOrdersService
         $row = ['direction' => $direction, 'party_type' => $partyType, 'supplier_id' => $supplierId, 'customer_tenant_id' => $customerTenant,
                 'customer_user_id' => $customerUser, 'party_name' => $partyName, 'their_reference' => $ref !== '' ? $ref : null,
                 'po_date' => $date, 'title' => $title, 'notes' => $notes !== '' ? $notes : null, 'currency' => $currency,
-                'total' => $total, 'status_id' => $statusId, 'cost_centre_id' => $costCentre, 'contract_id' => $contractId] + $stage2;
+                'total' => $total, 'status_id' => $statusId, 'cost_centre_id' => $costCentre, 'contract_id' => $contractId] + $stage2 + $taxRow;
 
         // TRAP (7.0.0 stage 2): while a PO waits on an approver, what its approval was decided
         // on cannot change - lowering the total after an "over 5,000" step was skipped would
@@ -678,7 +708,7 @@ final class PurchaseOrdersService
             // a changed approved purchase is a new decision - unless the team chose "allow
             // changes, with a warning". The status is not locked then: Archived still works.
             if ($open && $open['status'] === 'approved' && self::settings($conn)['after_approval'] === 'lock') {
-                foreach (['total', 'currency', 'category_id', 'cost_centre_id', 'requested_by_user_id', 'direction', 'party_type', 'supplier_id', 'customer_tenant_id', 'party_name'] as $k) {
+                foreach (['total', 'tax_rate_id', 'currency', 'category_id', 'cost_centre_id', 'requested_by_user_id', 'direction', 'party_type', 'supplier_id', 'customer_tenant_id', 'party_name'] as $k) {
                     if (!array_key_exists($k, $row)) continue;
                     $o = $before[$k] ?? null; $n = $row[$k];
                     $same = $k === 'total' ? (($o === null) === ($n === null) && (float)$o === (float)$n) : ((string)$o === (string)$n);
@@ -686,7 +716,7 @@ final class PurchaseOrdersService
                 }
             }
             if ($open && $open['status'] === 'pending') {
-                foreach (['total', 'currency', 'category_id', 'cost_centre_id', 'requested_by_user_id', 'direction', 'party_type', 'supplier_id', 'customer_tenant_id', 'party_name', 'status_id'] as $k) {
+                foreach (['total', 'tax_rate_id', 'currency', 'category_id', 'cost_centre_id', 'requested_by_user_id', 'direction', 'party_type', 'supplier_id', 'customer_tenant_id', 'party_name', 'status_id'] as $k) {
                     if (!array_key_exists($k, $row)) continue;
                     $o = $before[$k] ?? null; $n = $row[$k];
                     $same = $k === 'total' ? (($o === null) === ($n === null) && (float)$o === (float)$n) : ((string)$o === (string)$n);
@@ -711,8 +741,14 @@ final class PurchaseOrdersService
             }
             if ($lines !== null) {
                 $conn->prepare("DELETE FROM purchase_order_lines WHERE purchase_order_id = ?")->execute([$id]);
-                $ins = $conn->prepare("INSERT INTO purchase_order_lines (purchase_order_id, line_no, description, quantity, unit_price, line_total) VALUES (?, ?, ?, ?, ?, ?)");
-                foreach ($lines as $l) $ins->execute([$id, $l['line_no'], $l['description'], $l['quantity'], $l['unit_price'], $l['line_total']]);
+                if (PurchaseOrderTax::ready($conn)) {
+                    $ins = $conn->prepare("INSERT INTO purchase_order_lines (purchase_order_id, line_no, description, quantity, unit_price, line_total, tax_rate_id, tax_percent, line_net, line_tax) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+                    foreach ($lines as $l) $ins->execute([$id, $l['line_no'], $l['description'], $l['quantity'], $l['unit_price'], $l['line_total'],
+                                                          $l['tax_percent'] !== null ? $l['tax_rate_id'] : null, $l['tax_percent'], $l['line_net'], $l['line_tax']]);
+                } else {
+                    $ins = $conn->prepare("INSERT INTO purchase_order_lines (purchase_order_id, line_no, description, quantity, unit_price, line_total) VALUES (?, ?, ?, ?, ?, ?)");
+                    foreach ($lines as $l) $ins->execute([$id, $l['line_no'], $l['description'], $l['quantity'], $l['unit_price'], $l['line_total']]);
+                }
             }
             if (isset($in['numbering']) && is_array($in['numbering'])) {
                 NumberingEngine::setValues($conn, self::numberingProfile(), $id, $in['numbering']);
@@ -727,6 +763,8 @@ final class PurchaseOrdersService
         // History: what changed, in words a person reads.
         if ($before) {
             foreach ($row as $k => $v) {
+                // The net, tax and percent follow the total and the rate, which history shows.
+                if (in_array($k, ['total_net', 'total_tax', 'tax_percent', 'prices_include_tax'], true)) continue;
                 $old = $before[$k];
                 if ((string)$old === (string)$v || ($k === 'total' && $old !== null && $v !== null && (float)$old === (float)$v)) continue;
                 self::audit($conn, $id, $ctx, $k, self::auditValue($conn, $k, $old), self::auditValue($conn, $k, $v));
@@ -741,6 +779,69 @@ final class PurchaseOrdersService
         return $id;
     }
 
+    /**
+     * The tax columns for a save (7.0.0 stage 3), or [] to leave them as they are.
+     *
+     *  - line items on and lines sent: each line split at its own rate; the PO's total is the
+     *    sum of the gross amounts, its net and tax the sums too (header rate NULL);
+     *  - line items off: the total split at the PO's rate - when the total or the rate is sent
+     *    (or it is a new PO);
+     *  - no rate anywhere: every tax column NULL and the total is what was typed, as before
+     *    stage 3.
+     * $lines is filled in by reference with each line's net, tax and percent.
+     * The returned 'total' (when present) replaces the PO's total: the gross.
+     */
+    private static function taxFor(PDO $conn, array $settings, array $in, ?array $before, ?float $total, ?array &$lines, ?int $id): array
+    {
+        if (!PurchaseOrderTax::ready($conn)) {
+            if ($lines !== null) foreach ($lines as &$l0) { $l0['tax_percent'] = $l0['line_net'] = $l0['line_tax'] = null; }
+            return [];
+        }
+        $map = PurchaseOrderTax::percentMap($conn);
+        $incl = ($before && $before['prices_include_tax'] !== null) ? (bool)$before['prices_include_tax'] : $settings['amounts_entered'] === 'gross';
+        $none = ['tax_rate_id' => null, 'tax_percent' => null, 'total_net' => null, 'total_tax' => null];
+
+        if ($settings['lines_enabled'] && $lines !== null) {
+            // A retired rate may stay on a line that already had it.
+            $kept = [];
+            if ($id) {
+                $st = $conn->prepare("SELECT DISTINCT tax_rate_id FROM purchase_order_lines WHERE purchase_order_id = ? AND tax_rate_id IS NOT NULL");
+                $st->execute([$id]);
+                $kept = array_map('intval', $st->fetchAll(PDO::FETCH_COLUMN));
+            }
+            $any = false; $net = $tax = $gross = 0.0;
+            foreach ($lines as &$l) {
+                $p = PurchaseOrderTax::checkRate($map, $l['tax_rate_id'], in_array((int)$l['tax_rate_id'], $kept, true) ? $l['tax_rate_id'] : null);
+                $s = PurchaseOrderTax::split($l['line_total'], $p, $incl);
+                $l['tax_percent'] = $p;
+                $l['line_net'] = $p !== null ? $s['net'] : null;
+                $l['line_tax'] = $p !== null ? $s['tax'] : null;
+                if ($p !== null) $any = true;
+                $net += $s['net']; $tax += $s['tax']; $gross += $s['gross'];
+            }
+            unset($l);
+            if (!$any) return $none + (count($lines) ? ['total' => round($gross, 2)] : []);
+            return ['tax_rate_id' => null, 'tax_percent' => null, 'total_net' => round($net, 2), 'total_tax' => round($tax, 2),
+                    'prices_include_tax' => (int)$incl, 'total' => round($gross, 2)];
+        }
+        if ($lines !== null) foreach ($lines as &$l1) { $l1['tax_percent'] = $l1['line_net'] = $l1['line_tax'] = null; }
+        unset($l1);
+        if ($settings['lines_enabled']) return [];   // line items on, lines not sent: nothing changes
+
+        if ($before && !array_key_exists('total', $in) && !array_key_exists('tax_rate_id', $in)) return [];
+        $rateId = array_key_exists('tax_rate_id', $in) ? $in['tax_rate_id'] : ($before['tax_rate_id'] ?? null);
+        // Not sent: the amount as it was typed, so changing only the rate never re-taxes a gross.
+        if ($before && !array_key_exists('total', $in) && $before['total'] !== null) {
+            $total = ($before['total_net'] !== null && !$incl) ? (float)$before['total_net'] : (float)$before['total'];
+        }
+        $p = PurchaseOrderTax::checkRate($map, $rateId, $before['tax_rate_id'] ?? null);
+        // No rate: no tax, and the total is the amount as typed (a net-typed PO drops its tax).
+        if ($p === null || $total === null) return $none + ($total !== null ? ['total' => round($total, 2)] : []);
+        $s = PurchaseOrderTax::split($total, $p, $incl);
+        return ['tax_rate_id' => (int)$rateId, 'tax_percent' => $p, 'total_net' => $s['net'], 'total_tax' => $s['tax'],
+                'prices_include_tax' => (int)$incl, 'total' => $s['gross']];
+    }
+
     /** A value as history shows it: a status or cost centre by name, not by id. */
     private static function auditValue(PDO $conn, string $field, $v): ?string
     {
@@ -751,6 +852,7 @@ final class PurchaseOrdersService
                    'cost_centre_id' => "SELECT CONCAT(code, ' ', name) FROM cost_centres WHERE id = ?",
                    'contract_id' => "SELECT title FROM contracts WHERE id = ?",
                    'category_id' => "SELECT name FROM purchase_order_categories WHERE id = ?",
+                   'tax_rate_id' => "SELECT CONCAT(name, ' (', TRIM(TRAILING '.' FROM TRIM(TRAILING '0' FROM percent)), '%)') FROM purchase_order_tax_rates WHERE id = ?",
                    'requested_by_user_id' => "SELECT COALESCE(NULLIF(preferred_name, ''), display_name, email) FROM users WHERE id = ?"];
         if (isset($lookup[$field])) {
             $st = $conn->prepare($lookup[$field]);

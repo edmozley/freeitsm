@@ -1,6 +1,7 @@
 <?php
 /**
- * Purchase orders -> Settings (7.0.0, discussion #559): General, Numbering, Statuses.
+ * Purchase orders -> Settings (7.0.0, discussion #559): General, Numbering, Statuses,
+ * Approvals and Categories (stage 2), Tax rates (stage 3).
  *
  * Built the way every module's settings page is (UI-Style-Guide, Settings-One-Page):
  *  - the tab bar comes from the manifest (renderSettingsTabBar), so the Tabs / One page
@@ -190,6 +191,30 @@ $panel = function (string $id) use ($activeTabId) {
             </table>
         </div>
         <?php endif; ?>
+
+        <?php if (settingsTabVisible($visibleTabs, 'tax')): /* 7.0.0 stage 3 */ ?>
+        <div <?php echo $panel('tax'); ?> data-capability="<?php echo capKey(Cap::PURCHASE_ORDERS_TAX); ?>">
+            <div class="section-header"><div><h2><?php echo $S('tab_tax'); ?></h2><p class="po-set-intro"><?php echo $S('tax_intro'); ?></p></div></div>
+            <div id="txNotReady" class="po-hint warn" hidden><?php echo $S('tax_not_ready'); ?></div>
+            <?php
+            $row($S('amounts_entered'), $S('amounts_entered_desc'),
+                '<select id="txEntered"><option value="net">' . $S('amounts_net') . '</option><option value="gross">' . $S('amounts_gross') . '</option></select>'
+                . '<div class="dflt">' . $S('default_is', ['v' => t('purchase-orders.settings.amounts_net')]) . '</div>', 'txEntered');
+            ?>
+            <div class="set-actions"><button type="button" class="btn btn-primary" id="txSaveSettings"><?php echo $C('save'); ?></button></div>
+            <div class="section-header po-set-sub">
+                <div><h3><?php echo $S('tab_tax'); ?></h3></div>
+                <button type="button" class="btn btn-primary" id="txAdd"><?php echo $C('add'); ?></button>
+            </div>
+            <table class="po-set-table">
+                <thead><tr>
+                    <th><?php echo $S('tax_name'); ?></th><th class="num"><?php echo $S('tax_percent'); ?></th><th><?php echo $S('status_order'); ?></th>
+                    <th><?php echo $S('col_in_use'); ?></th><th><?php echo $S('status_state'); ?></th><th><?php echo $S('col_actions'); ?></th>
+                </tr></thead>
+                <tbody id="txBody"></tbody>
+            </table>
+        </div>
+        <?php endif; ?>
     </div>
 
     <!-- An approval chain (7.0.0 stage 2) - drawn by approvalChainDialog() -->
@@ -224,6 +249,26 @@ $panel = function (string $id) use ($activeTabId) {
             <div class="modal-footer">
                 <button type="button" class="btn btn-secondary" data-po-close="poCategoryModal"><?php echo $C('cancel'); ?></button>
                 <button type="button" class="btn btn-primary" id="kmSave"><?php echo $C('save'); ?></button>
+            </div>
+        </div>
+    </div>
+
+    <!-- A tax rate (7.0.0 stage 3) -->
+    <div class="modal" id="poTaxModal" aria-hidden="true">
+        <div class="modal-content po-set-modal">
+            <div class="modal-header" id="xmTitle"></div>
+            <div class="modal-body">
+                <input type="hidden" id="xmId">
+                <div class="form-group"><label for="xmName"><?php echo $S('tax_name'); ?></label><input type="text" id="xmName" maxlength="80" placeholder="<?php echo $S('tax_name_ph'); ?>"></div>
+                <div class="form-group"><label for="xmPercent"><?php echo $S('tax_percent'); ?></label><input type="number" id="xmPercent" min="0" max="100" step="0.001"></div>
+                <label class="po-set-check"><input type="checkbox" id="xmDefault"> <?php echo $S('tax_default'); ?></label>
+                <p class="po-set-hint"><?php echo $S('tax_default_hint'); ?></p>
+                <label class="po-set-check"><input type="checkbox" id="xmActive" checked> <?php echo $S('tax_active'); ?></label>
+                <p class="po-set-hint"><?php echo $S('tax_active_hint'); ?></p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-po-close="poTaxModal"><?php echo $C('cancel'); ?></button>
+                <button type="button" class="btn btn-primary" id="xmSave"><?php echo $C('save'); ?></button>
             </div>
         </div>
     </div>
@@ -282,7 +327,7 @@ $panel = function (string $id) use ($activeTabId) {
         </div>
     </div>
 
-    <script src="../../assets/js/purchase-orders-settings.js?v=8"></script>
+    <script src="../../assets/js/purchase-orders-settings.js?v=9"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>
 </html>
