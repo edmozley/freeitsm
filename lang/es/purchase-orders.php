@@ -249,6 +249,8 @@ return [
         'person' => 'Persona (opcional)',
         'person_search' => 'Escriba para buscar a alguien...',
         'party_name' => 'Nombre de la organización',
+        'party_match' => '"{name}" ya es uno de sus proveedores - ¿usar el proveedor en su lugar?',
+        'party_match_use' => 'Usar',
         'their_reference' => 'Su número de OC',
         'po_date' => 'Fecha de la OC',
         'title' => 'Título',
@@ -860,7 +862,7 @@ return [
             'd2t' => 'Un cliente',
             'd2d' => 'Una de sus empresas cliente y, opcionalmente, una persona de ella: normalmente para una OC <em>recibida</em> que le ha enviado un cliente.',
             'd3t' => 'Una organización puntual',
-            'd3d' => 'Solo un nombre escrito en la OC, para una organización con la que no volverá a tratar y que no quiere en la lista de proveedores.',
+            'd3d' => 'Solo un nombre escrito en la OC, para una organización con la que no volverá a tratar y que no quiere en la lista de proveedores. Si el nombre que escribe ya es uno de sus proveedores, el formulario lo indica y <strong>Usar</strong> cambia la OC a ese proveedor, para que funcionen su gasto, sus condiciones de aprobación y sus contactos.',
         ],
         'lines' => [
             'title' => 'Líneas o un total',
