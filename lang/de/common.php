@@ -217,6 +217,7 @@ return [
         'type_person' => 'Person',
         'type_company' => 'Unternehmen',
         'type_supplier' => 'Lieferant',
+        'type_purchase_order' => 'Bestellung',
         'type_supplier_contact' => 'Lieferantenkontakt',
         'type_ci' => 'Objekt',
         'type_asset' => 'Asset',
@@ -232,6 +233,7 @@ return [
         'group_company' => 'Unternehmen',
         'group_supplier' => 'Lieferanten',
         'group_supplier_contact' => 'Lieferantenkontakte',
+        'group_purchase_order' => 'Bestellungen',
         'group_asset' => 'Assets',
         'group_ci' => 'Konfigurationsobjekte',
         'group_document' => 'Dokumente',
@@ -312,6 +314,10 @@ return [
         'contracts' => [
             'name' => 'Verträge',
             'description' => 'Lieferanten, Kontakte und Verträge verwalten',
+        ],
+        'purchase-orders' => [
+            'name' => 'Bestellungen',
+            'description' => 'Erfassen, verfolgen und finden Sie Bestellungen, die Sie erhalten oder ausstellen, samt ihren Dokumenten',
         ],
         'domains' => [
             'name' => 'Domänen',
@@ -977,6 +983,13 @@ return [
         'cancel' => 'Abbrechen',
         'failed' => 'Das hat nicht funktioniert.',
     ],
+    'po_panel' => [
+        'title' => 'Bestellungen',
+        'none' => 'Noch keine Bestellungen.',
+        'spent' => 'Bisher ausgegeben: {spent}',
+        'spent_of' => 'Bisher ausgegeben: {spent} von {value}',
+        'pill_tip' => 'Bestellung: {title}',
+    ],
     'preview' => [
         'unavailable' => 'Dieser Datensatz kann hier nicht angezeigt werden.',
         'status' => 'Status',
@@ -1006,6 +1019,10 @@ return [
         'registrar' => 'Registrar',
         'owner' => 'Eigentümer',
         'certificate' => 'Zertifikat läuft ab',
+        'po_party' => 'Von / an',
+        'their_ref' => 'Deren Nummer',
+        'po_date' => 'Bestelldatum',
+        'total' => 'Gesamt',
         'health' => 'Zustand',
         'starts' => 'Beginnt',
         'target_end' => 'Geplantes Ende',
