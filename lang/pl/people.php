@@ -413,6 +413,11 @@ return [
         'col_domain' => 'Domena',
         'col_expires' => 'Wygasa',
         'col_grade' => 'Ocena',
+        'purchase_orders' => 'Zamówienia zakupu',
+        'col_po' => 'Zamówienie zakupu',
+        'col_po_date' => 'Data',
+        'col_po_total' => 'Łącznie',
+        'po_spend_year' => 'Wydatki {year}: {amount}',
         'col_as' => 'Jako',
         'domain_role' => [
             'registrar' => 'Rejestrator',

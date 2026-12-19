@@ -17,6 +17,8 @@ return [
     'username_or_email' => 'Nazwa użytkownika lub e-mail',
     'password' => 'Hasło',
     'sign_in' => 'Zaloguj się',
+    'keep_signed_in' => 'Nie wylogowuj mnie przez {days} dni',
+    'keep_signed_in_one' => 'Nie wylogowuj mnie przez 1 dzień',
     'forgot' => 'Nie pamiętasz hasła?',
     'email' => 'E-mail',
     'email_placeholder' => 'you@example.com',
