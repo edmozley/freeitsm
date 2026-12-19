@@ -34,6 +34,7 @@ require_once __DIR__ . '/resources/contracts.php';
 require_once __DIR__ . '/resources/domains.php';
 require_once __DIR__ . '/resources/domain_monitoring.php';   // GH #243
 require_once __DIR__ . '/resources/cost_centres.php';
+require_once __DIR__ . '/resources/purchase_orders.php';   // 7.0.0, discussion #559
 require_once __DIR__ . '/resources/accounts.php';
 require_once __DIR__ . '/resources/projects.php';
 require_once __DIR__ . '/resources/project_documents.php';   // GH #287 - needs projects.php
@@ -190,6 +191,8 @@ function apiHandleRoot(PDO $conn, array $apiKey, array $params, array $body): vo
             'GET /domain-trust-profiles', 'POST /domain-trust-profiles', 'PATCH /domain-trust-profiles/{id}', 'DELETE /domain-trust-profiles/{id}',
             'GET /cost-centres', 'POST /cost-centres', 'POST /cost-centres/sync', 'GET /cost-centres/{id}',
             'PATCH /cost-centres/{id}', 'DELETE /cost-centres/{id}',
+            'GET /purchase-orders', 'POST /purchase-orders', 'GET /purchase-orders/spend', 'GET /purchase-orders/{id}',
+            'PATCH /purchase-orders/{id}', 'DELETE /purchase-orders/{id}', 'GET /purchase-orders/{id}/history', 'GET /purchase-order-statuses',
             'GET /accounts', 'POST /accounts', 'POST /accounts/sync', 'GET /accounts/{id}',
             'PATCH /accounts/{id}', 'DELETE /accounts/{id}',
             'GET /calendar/events', 'POST /calendar/events', 'GET /calendar/events/{id}',

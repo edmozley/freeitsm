@@ -375,6 +375,15 @@ function apiV1PermissionCatalog(): array {
                 'delete' => 'Delete an account that has nothing below it',
             ],
         ],
+        'purchase_orders' => [
+            'label'   => 'Purchase orders',
+            'actions' => [
+                'read'   => 'List and view purchase orders (company-scoped) with their lines, links, document list and history, statuses, and spend totals',
+                'create' => 'Register purchase orders - the key\'s analyst must also have Register and edit purchase orders',
+                'update' => 'Change purchase orders and their lines - the key\'s analyst must also have Register and edit purchase orders',
+                'delete' => 'Delete a purchase order - the key\'s analyst must also have Delete purchase orders',
+            ],
+        ],
         'projects' => [
             'label'   => 'Projects',
             'actions' => [

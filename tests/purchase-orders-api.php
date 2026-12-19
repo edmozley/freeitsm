@@ -1,0 +1,136 @@
+<?php
+/* 🔴 NEVER OVER THE WEB. See tests/README.md. */
+if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
+
+/**
+ * REST API v1 /purchase-orders (7.0.0, discussion #559) through the real web server:
+ * list with filters, get (lines, links, documents), create, update, history, spend,
+ * statuses, delete - and the two rules around them: a key's permission is not enough
+ * on its own (its analyst also needs Register / Delete, as on the screens), and a key
+ * without the permission is refused.
+ *
+ *   FREEITSM_TEST_DATABASE=<throwaway db> FREEITSM_TEST_URL=http://localhost/<that install> php tests/purchase-orders-api.php
+ *
+ * Makes ZZ purchase orders, a ZZ analyst and ZZ API keys, and removes them in finally.
+ * Refuses to run unless config.php points at FREEITSM_TEST_DATABASE.
+ */
+chdir(__DIR__ . '/..');
+$pass = 0; $fail = 0;
+function check(string $what, bool $ok, string $detail = ''): void { global $pass, $fail; echo ($ok ? '  [PASS] ' : '  [FAIL] ') . $what . ($ok || $detail === '' ? '' : "  <- $detail") . "\n"; $ok ? $pass++ : $fail++; }
+
+$expected = getenv('FREEITSM_TEST_DATABASE');
+$base = rtrim((string)getenv('FREEITSM_TEST_URL'), '/');
+if (!$expected || !$base) { echo "(skipped: set FREEITSM_TEST_DATABASE and FREEITSM_TEST_URL)\n"; exit(0); }
+require_once 'config.php';
+require_once 'includes/functions.php';
+require_once 'includes/tenancy.php';
+require_once 'includes/services/purchase_orders.php';
+$conn = connectToDatabase();
+$conn->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+if ($conn->query('SELECT DATABASE()')->fetchColumn() !== $expected) { echo "(skipped: config.php does not use $expected)\n"; exit(0); }
+if (!PurchaseOrdersService::ready($conn)) { echo "(skipped: run Database Verification first)\n"; exit(0); }
+
+$admin = (int)$conn->query("SELECT id FROM analysts WHERE is_active = 1 AND is_admin = 1 ORDER BY id LIMIT 1")->fetchColumn();
+$made = ['keys' => [], 'analyst' => 0, 'supplier' => 0];
+
+/** The REST API with a key. */
+$rest = function (string $method, string $path, string $key, ?array $body = null) use ($base): array {
+    [$p, $q] = array_pad(explode('?', $path, 2), 2, '');
+    $ch = curl_init("$base/api/v1/index.php?path=" . rawurlencode($p) . ($q !== '' ? '&' . $q : ''));
+    $o = [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 30, CURLOPT_CUSTOMREQUEST => $method,
+          CURLOPT_HTTPHEADER => ['Authorization: Bearer ' . $key, 'Content-Type: application/json']];
+    if ($body !== null) $o[CURLOPT_POSTFIELDS] = json_encode($body);
+    curl_setopt_array($ch, $o);
+    $raw = (string)curl_exec($ch);
+    return [(int)curl_getinfo($ch, CURLINFO_HTTP_CODE), json_decode($raw, true) ?: ['raw' => substr($raw, 0, 300)]];
+};
+/** A ZZ key for an analyst with these permissions; returns the secret. */
+$key = function (int $analystId, array $perms, string $name) use ($conn, &$made): string {
+    $k = 'fitsm_' . bin2hex(random_bytes(24));
+    $conn->prepare('INSERT INTO api_keys (name, key_prefix, key_hash, analyst_id, permissions, company_ids, rate_limit_per_minute, created_datetime) VALUES (?, ?, ?, ?, ?, NULL, 1000, UTC_TIMESTAMP())')
+         ->execute(["ZZ PO $name", substr($k, 0, 12), hash('sha256', $k), $analystId, json_encode($perms)]);
+    $made['keys'][] = (int)$conn->lastInsertId();
+    return $k;
+};
+
+try {
+    $conn->prepare("INSERT INTO suppliers (legal_name, is_active) VALUES ('ZZ PO API Supplier Ltd', 1)")->execute();
+    $sup = $made['supplier'] = (int)$conn->lastInsertId();
+    $full = $key($admin, ['purchase_orders' => ['read', 'create', 'update', 'delete']], 'full');
+    $read = $key($admin, ['purchase_orders' => ['read']], 'read');
+    $none = $key($admin, ['tickets' => ['read']], 'none');
+
+    // An analyst with the module but neither Register nor Delete.
+    $conn->prepare("INSERT INTO analysts (username, password_hash, full_name, email, is_active, is_admin, can_access_all_modules) VALUES ('zz_po_api', '', 'ZZ PO Api', 'zz-po-api@example.invalid', 1, 0, 0)")->execute();
+    $plain = $made['analyst'] = (int)$conn->lastInsertId();
+    $conn->prepare("INSERT INTO analyst_modules (analyst_id, module_key) VALUES (?, 'purchase-orders')")->execute([$plain]);
+    $plainKey = $key($plain, ['purchase_orders' => ['read', 'create', 'update', 'delete']], 'plain');
+
+    echo "\nCreate, read, change\n";
+    [$st, $j] = $rest('POST', '/purchase-orders', $full, ['title' => 'ZZ API laptops', 'direction' => 'issued', 'party_type' => 'supplier',
+        'supplier_id' => $sup, 'their_reference' => 'ZZ-API-1', 'total' => 1499.99, 'currency' => 'GBP', 'po_date' => '2026-12-01']);
+    $id = (int)($j['data']['id'] ?? 0);
+    check('POST /purchase-orders registers a PO (201)', $st === 201 && $id > 0, json_encode($j));
+    check('...with its number issued', !empty($j['data']['number']), json_encode($j['data'] ?? null));
+    check('...and the supplier as the other party', ($j['data']['supplier']['id'] ?? 0) === $sup && ($j['data']['party'] ?? '') === 'ZZ PO API Supplier Ltd');
+    check('...lines, links and documents on the full record', isset($j['data']['lines'], $j['data']['links'], $j['data']['documents']));
+
+    [$st, $j] = $rest('GET', '/purchase-orders?q=ZZ-API-1', $read);
+    check('GET /purchase-orders?q= finds it by their number', $st === 200 && count($j['data'] ?? []) === 1 && ($j['data'][0]['id'] ?? 0) === $id, json_encode($j));
+    check('...paged, with a total', ($j['meta']['total'] ?? null) === 1 && ($j['meta']['page'] ?? null) === 1, json_encode($j['meta'] ?? null));
+    [$st, $j] = $rest('GET', "/purchase-orders?supplier_id=$sup&direction=received", $read);
+    check('filters combine (issued PO, direction=received: none)', $st === 200 && ($j['data'] ?? null) === [], json_encode($j));
+    [$st] = $rest('GET', '/purchase-orders?direction=sideways', $read);
+    check('a bad direction is a 400', $st === 400, (string)$st);
+
+    [$st, $j] = $rest('PATCH', "/purchase-orders/$id", $full, ['title' => 'ZZ API laptops (12)', 'total' => 1799.99]);
+    check('PATCH changes only what is sent', $st === 200 && ($j['data']['title'] ?? '') === 'ZZ API laptops (12)' && abs(($j['data']['total'] ?? 0) - 1799.99) < 0.001
+        && ($j['data']['their_reference'] ?? '') === 'ZZ-API-1', json_encode($j));
+    [$st, $j] = $rest('PATCH', "/purchase-orders/$id", $full, ['company_id' => 1]);
+    check('a PO cannot move between companies (422)', $st === 422, (string)$st);
+    [$st, $j] = $rest('GET', "/purchase-orders/$id/history", $read);
+    check('GET /purchase-orders/{id}/history has the change', $st === 200 && (bool)array_filter($j['data'] ?? [], function ($h) { return $h['field'] === 'title'; }), json_encode($j));
+
+    [$st, $j] = $rest('GET', '/purchase-orders/spend?by=supplier', $read);
+    check('GET /purchase-orders/spend groups by supplier', $st === 200 && (bool)array_filter($j['data'] ?? [], function ($g) { return $g['group'] === 'ZZ PO API Supplier Ltd' && abs($g['total'] - 1799.99) < 0.001; }), json_encode($j));
+    [$st] = $rest('GET', '/purchase-orders/spend?by=colour', $read);
+    check('...and refuses an unknown grouping (400)', $st === 400, (string)$st);
+    [$st, $j] = $rest('GET', '/purchase-order-statuses', $read);
+    check('GET /purchase-order-statuses lists them with their stage', $st === 200 && !empty($j['data']) && isset($j['data'][0]['stage']), json_encode($j));
+
+    echo "\nWho may\n";
+    [$st] = $rest('POST', '/purchase-orders', $read, ['title' => 'ZZ API nope', 'party_type' => 'other', 'party_name' => 'ZZ Org']);
+    check('a read-only key cannot register (403)', $st === 403, (string)$st);
+    [$st] = $rest('GET', '/purchase-orders', $none);
+    check('a key without purchase_orders cannot list (403)', $st === 403, (string)$st);
+    [$st, $j] = $rest('GET', "/purchase-orders/$id", $plainKey);
+    check('POSITIVE CONTROL: the plain analyst\'s key can read the PO', $st === 200 && ($j['data']['id'] ?? 0) === $id, json_encode($j));
+    [$st, $j] = $rest('POST', '/purchase-orders', $plainKey, ['title' => 'ZZ API nope', 'party_type' => 'other', 'party_name' => 'ZZ Org']);
+    check('...but a full key cannot register for an analyst without Register (403)', $st === 403 && ($j['error']['code'] ?? '') === 'forbidden', json_encode($j));
+    [$st] = $rest('PATCH', "/purchase-orders/$id", $plainKey, ['title' => 'ZZ hijack']);
+    check('...nor change one', $st === 403, (string)$st);
+    [$st] = $rest('DELETE', "/purchase-orders/$id", $plainKey);
+    check('...nor delete one', $st === 403, (string)$st);
+    [$st] = $rest('GET', '/purchase-orders/999999999', $full);
+    check('a PO that does not exist is a 404', $st === 404, (string)$st);
+
+    echo "\nDelete\n";
+    [$st, $j] = $rest('DELETE', "/purchase-orders/$id", $full);
+    check('DELETE /purchase-orders/{id}', $st === 200 && !empty($j['data']['deleted']), json_encode($j));
+    [$st] = $rest('GET', "/purchase-orders/$id", $full);
+    check('...and it is gone (404)', $st === 404, (string)$st);
+} catch (Throwable $e) {
+    check('no exception', false, $e->getMessage() . ' @ ' . basename($e->getFile()) . ':' . $e->getLine());
+} finally {
+    foreach ($conn->query("SELECT id FROM purchase_orders WHERE title LIKE 'ZZ API %'")->fetchAll(PDO::FETCH_COLUMN) as $po) {
+        $conn->exec("DELETE FROM purchase_orders WHERE id = " . (int)$po);
+    }
+    foreach ($made['keys'] as $k) $conn->exec("DELETE FROM api_keys WHERE id = " . (int)$k);
+    if ($made['analyst']) { $conn->exec("DELETE FROM analyst_modules WHERE analyst_id = " . $made['analyst']); $conn->exec("DELETE FROM analysts WHERE id = " . $made['analyst']); }
+    if ($made['supplier']) $conn->exec("DELETE FROM suppliers WHERE id = " . $made['supplier']);
+    $left = (int)$conn->query("SELECT COUNT(*) FROM purchase_orders WHERE title LIKE 'ZZ API %'")->fetchColumn()
+          + (int)$conn->query("SELECT COUNT(*) FROM api_keys WHERE name LIKE 'ZZ PO %'")->fetchColumn();
+    check('cleaned up', $left === 0, "$left left");
+}
+echo "\n$pass passed, $fail failed\n";
+exit($fail ? 1 : 0);

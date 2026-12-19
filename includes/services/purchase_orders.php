@@ -247,18 +247,23 @@ final class PurchaseOrdersService
 
     // ---------------------------------------------------------------- visibility
 
-    /** SQL + args limiting `po` to the companies this analyst can reach (NULL = the Default company). */
-    private static function scopeSql(PDO $conn, int $analystId): array
+    /**
+     * SQL + args limiting `po` to the companies this reader can reach (NULL = the Default
+     * company): the analyst's own, narrowed to $narrow when given - an API key's list
+     * (ActorContext::companyScope). readerCompanySql() is the one rule REST, MCP and the
+     * screens share. TRAP: $narrow only ever NARROWS; it is cut back to the analyst's own
+     * companies there, so no caller can hand this more.
+     */
+    private static function scopeSql(PDO $conn, int $analystId, ?array $narrow = null): array
     {
-        [$sql, $args] = allAccessibleTenantsFilter($conn, $analystId, 'po.tenant_id');
-        return [$sql, $args];
+        return readerCompanySql($conn, ['analyst_id' => $analystId, 'company_scope' => $narrow], 'po.tenant_id');
     }
 
-    /** May this analyst see this PO? Module access and company, nothing else. */
-    public static function canSee(PDO $conn, int $analystId, int $poId): bool
+    /** May this reader see this PO? Module access and company (narrowed by $narrow), nothing else. */
+    public static function canSee(PDO $conn, int $analystId, int $poId, ?array $narrow = null): bool
     {
         if ($poId <= 0 || !analystCanAccessModule($conn, $analystId, 'purchase-orders')) return false;
-        [$sql, $args] = self::scopeSql($conn, $analystId);
+        [$sql, $args] = self::scopeSql($conn, $analystId, $narrow);
         $st = $conn->prepare("SELECT 1 FROM purchase_orders po WHERE po.id = ?" . $sql);
         $st->execute(array_merge([$poId], $args));
         return (bool)$st->fetchColumn();
@@ -266,7 +271,7 @@ final class PurchaseOrdersService
 
     private static function mustSee(PDO $conn, ActorContext $ctx, int $poId): void
     {
-        if (!self::canSee($conn, $ctx->actorId, $poId)) throw new ServiceError('not_found', 'not_found', 'Purchase order not found.');
+        if (!self::canSee($conn, $ctx->actorId, $poId, $ctx->companyScope)) throw new ServiceError('not_found', 'not_found', 'Purchase order not found.');
     }
 
     // ---------------------------------------------------------------- reading
@@ -357,7 +362,7 @@ final class PurchaseOrdersService
     public static function list(PDO $conn, ActorContext $ctx, array $f = []): array
     {
         self::need($conn);
-        [$scope, $args] = self::scopeSql($conn, $ctx->actorId);
+        [$scope, $args] = self::scopeSql($conn, $ctx->actorId, $ctx->companyScope);
         $where = '1=1' . $scope;
         if (($q = trim((string)($f['q'] ?? ''))) !== '') {
             $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $q) . '%';
@@ -485,6 +490,22 @@ final class PurchaseOrdersService
         $get = function (string $k, $default = null) use ($in, $cur) { return array_key_exists($k, $in) ? $in[$k] : ($cur[$k] ?? $default); };
 
         $tenantId = $before ? ($before['tenant_id'] !== null ? (int)$before['tenant_id'] : getDefaultTenantId($conn)) : getActiveTenantId($conn, $ctx->actorId);
+        if (!$before && isMultiTenant($conn)) {
+            // 7.0.0 (REST): a caller may name the company; it must be one this reader reaches -
+            // for an API key, one in the key's own list as well as its analyst's.
+            $reach = readerCompanyScope($conn, $ctx->actorId, $ctx->companyScope);
+            $want = (int)$get('company_id', 0);
+            if ($want) {
+                $chk = $conn->prepare("SELECT 1 FROM tenants WHERE id = ?");
+                $chk->execute([$want]);
+                if (!$chk->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'That company is not one you can add purchase orders to.');
+                $tenantId = $want;
+            }
+            if ($reach !== null && !in_array((int)$tenantId, $reach, true)) {
+                if ($want || !$reach) throw new ServiceError('validation', 'invalid_field', 'That company is not one you can add purchase orders to.');
+                $tenantId = $reach[0];   // the active company is outside the key's list: its first company
+            }
+        }
 
         $title = trim((string)$get('title', ''));
         if ($title === '' || mb_strlen($title) > 255) throw new ServiceError('validation', 'invalid_field', 'A purchase order needs a title of up to 255 characters.');
@@ -937,6 +958,8 @@ final class PurchaseOrdersService
         $rows = self::list($conn, $ctx, $f + ['limit' => 500]);
         $groups = [];
         foreach ($rows as $r) {
+            // Rejected POs were never spent (the same rule as totals()).
+            if ($r['stage'] === 'rejected') continue;
             switch ($by) {
                 case 'cost_centre': $k = $r['cost_centre'] ?: '(none)'; break;
                 case 'contract':    $k = $r['contract'] ?: '(none)'; break;

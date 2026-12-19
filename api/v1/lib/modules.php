@@ -66,6 +66,7 @@ const API_V1_RESOURCE_MODULES = [
     'network_diagrams' => ['network-mapper'],
     'domains' => ['domains'],
     'projects' => ['projects'],
+    'purchase_orders' => ['purchase-orders'],   // 7.0.0
 ];
 
 /**

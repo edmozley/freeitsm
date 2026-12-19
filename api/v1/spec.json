@@ -10984,6 +10984,557 @@
             ]
         },
         {
+            "section": "Purchase orders",
+            "items": [
+                {
+                    "m": "GET",
+                    "p": "\/purchase-orders",
+                    "perm": "purchase_orders.read",
+                    "s": "List \/ search purchase orders",
+                    "d": "Purchase orders in the key's companies, newest first, with their status, other party, total and how long they have been waiting. The same rows the Purchase orders list shows the key's analyst. q searches the number, their number, title, notes, the other party and line text. Up to 500 matches are looked through per call; page through them with page and per_page.",
+                    "params": [
+                        {
+                            "name": "q",
+                            "in": "query",
+                            "desc": "Words to look for",
+                            "req": false
+                        },
+                        {
+                            "name": "status_id",
+                            "in": "query",
+                            "desc": "One status",
+                            "req": false
+                        },
+                        {
+                            "name": "stage",
+                            "in": "query",
+                            "desc": "new, documents, approval, returned, rejected, approved or archived",
+                            "req": false
+                        },
+                        {
+                            "name": "direction",
+                            "in": "query",
+                            "desc": "received or issued",
+                            "req": false
+                        },
+                        {
+                            "name": "supplier_id",
+                            "in": "query",
+                            "desc": "One supplier",
+                            "req": false
+                        },
+                        {
+                            "name": "cost_centre_id",
+                            "in": "query",
+                            "desc": "One cost centre",
+                            "req": false
+                        },
+                        {
+                            "name": "contract_id",
+                            "in": "query",
+                            "desc": "One contract",
+                            "req": false
+                        },
+                        {
+                            "name": "from",
+                            "in": "query",
+                            "desc": "PO date on or after (YYYY-MM-DD)",
+                            "req": false
+                        },
+                        {
+                            "name": "to",
+                            "in": "query",
+                            "desc": "PO date on or before (YYYY-MM-DD)",
+                            "req": false
+                        },
+                        {
+                            "name": "overdue",
+                            "in": "query",
+                            "desc": "true for the ones waiting longer than the overdue setting",
+                            "req": false
+                        },
+                        {
+                            "name": "page",
+                            "in": "query",
+                            "desc": "Page, from 1",
+                            "req": false
+                        },
+                        {
+                            "name": "per_page",
+                            "in": "query",
+                            "desc": "Up to 100 (default 25)",
+                            "req": false
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the purchase order tables yet."
+                            },
+                            {
+                                "code": 400,
+                                "slug": "invalid_parameter",
+                                "when": "'direction', 'stage' or 'overdue' is not one of the listed values."
+                            }
+                        ]
+                    },
+                    "section": "Purchase orders",
+                    "slug": "get-purchase-orders"
+                },
+                {
+                    "m": "POST",
+                    "p": "\/purchase-orders",
+                    "perm": "purchase_orders.create",
+                    "s": "Register a purchase order",
+                    "d": "Registers a PO through the same rules as the Register screen: its number is issued from the numbering settings, and the registration is on its history. The key's analyst must also have Register and edit purchase orders. company_id (body) puts it in a company inside the key's scope; without it, the analyst's active company.",
+                    "params": [
+                        {
+                            "name": "title",
+                            "in": "body",
+                            "desc": "Up to 255 characters",
+                            "req": true
+                        },
+                        {
+                            "name": "direction",
+                            "in": "body",
+                            "desc": "received (default) or issued",
+                            "req": false
+                        },
+                        {
+                            "name": "party_type",
+                            "in": "body",
+                            "desc": "supplier (default), customer or other",
+                            "req": false
+                        },
+                        {
+                            "name": "supplier_id",
+                            "in": "body",
+                            "desc": "The supplier, when party_type is supplier",
+                            "req": false
+                        },
+                        {
+                            "name": "customer_tenant_id",
+                            "in": "body",
+                            "desc": "The customer company, when party_type is customer",
+                            "req": false
+                        },
+                        {
+                            "name": "customer_user_id",
+                            "in": "body",
+                            "desc": "A person in that customer company (optional)",
+                            "req": false
+                        },
+                        {
+                            "name": "party_name",
+                            "in": "body",
+                            "desc": "The organisation, when party_type is other (a one-off organisation)",
+                            "req": false
+                        },
+                        {
+                            "name": "their_reference",
+                            "in": "body",
+                            "desc": "The other party's own PO number, up to 100 characters",
+                            "req": false
+                        },
+                        {
+                            "name": "po_date",
+                            "in": "body",
+                            "desc": "YYYY-MM-DD",
+                            "req": false
+                        },
+                        {
+                            "name": "currency",
+                            "in": "body",
+                            "desc": "ISO code, e.g. GBP (default: the install currency)",
+                            "req": false
+                        },
+                        {
+                            "name": "total",
+                            "in": "body",
+                            "desc": "The total. With line items switched on it is added up from the lines instead",
+                            "req": false
+                        },
+                        {
+                            "name": "lines",
+                            "in": "body",
+                            "desc": "Array of {description, quantity, unit_price}; replaces every line. Only when line items are switched on",
+                            "req": false
+                        },
+                        {
+                            "name": "status_id",
+                            "in": "body",
+                            "desc": "A status from GET \/purchase-order-statuses (default: the default status)",
+                            "req": false
+                        },
+                        {
+                            "name": "cost_centre_id",
+                            "in": "body",
+                            "desc": "A cost centre in the PO's company",
+                            "req": false
+                        },
+                        {
+                            "name": "contract_id",
+                            "in": "body",
+                            "desc": "The contract it is bought under",
+                            "req": false
+                        },
+                        {
+                            "name": "notes",
+                            "in": "body",
+                            "desc": "Free text",
+                            "req": false
+                        },
+                        {
+                            "name": "company_id",
+                            "in": "body",
+                            "desc": "A company inside the key's scope (multi-company installs)",
+                            "req": false
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the purchase order tables yet."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst does not have Register and edit purchase orders in Purchase orders."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "invalid_field",
+                                "when": "A field is missing or not valid - the message says which."
+                            }
+                        ]
+                    },
+                    "section": "Purchase orders",
+                    "slug": "post-purchase-orders"
+                },
+                {
+                    "m": "GET",
+                    "p": "\/purchase-orders\/spend",
+                    "perm": "purchase_orders.read",
+                    "s": "Spend totals",
+                    "d": "What the POs the key can see add up to, grouped by supplier (default), cost_centre, contract, month or status - one row per group and currency, largest first. Rejected POs are left out: they were never spent. Amounts in different currencies are never added together.",
+                    "params": [
+                        {
+                            "name": "by",
+                            "in": "query",
+                            "desc": "supplier, cost_centre, contract, month or status",
+                            "req": false
+                        },
+                        {
+                            "name": "direction",
+                            "in": "query",
+                            "desc": "received or issued",
+                            "req": false
+                        },
+                        {
+                            "name": "from",
+                            "in": "query",
+                            "desc": "PO date on or after (YYYY-MM-DD)",
+                            "req": false
+                        },
+                        {
+                            "name": "to",
+                            "in": "query",
+                            "desc": "PO date on or before (YYYY-MM-DD)",
+                            "req": false
+                        },
+                        {
+                            "name": "q",
+                            "in": "query",
+                            "desc": "Words to look for",
+                            "req": false
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the purchase order tables yet."
+                            },
+                            {
+                                "code": 400,
+                                "slug": "invalid_parameter",
+                                "when": "'by' is not one of the listed values."
+                            }
+                        ]
+                    },
+                    "section": "Purchase orders",
+                    "slug": "get-purchase-orders-spend"
+                },
+                {
+                    "m": "GET",
+                    "p": "\/purchase-orders\/{id}",
+                    "perm": "purchase_orders.read",
+                    "s": "Get a purchase order",
+                    "d": "One PO with its line items, the records it is linked to (tickets, changes, projects, assets, licences) and its documents - name, size, version, SHA-256 and which is the original. Documents are listed, not served: downloading goes through the PO page, where Files records who opened what.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The purchase order id",
+                            "req": true
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the purchase order tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "The PO does not exist, or is in a company outside the key's scope."
+                            }
+                        ]
+                    },
+                    "section": "Purchase orders",
+                    "slug": "get-purchase-orders-id"
+                },
+                {
+                    "m": "PATCH",
+                    "p": "\/purchase-orders\/{id}",
+                    "perm": "purchase_orders.update",
+                    "s": "Change a purchase order",
+                    "d": "Only the fields sent are changed; every change is on the PO's history. The key's analyst must also have Register and edit purchase orders. A PO cannot move between companies.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The purchase order id",
+                            "req": true
+                        },
+                        {
+                            "name": "title",
+                            "in": "body",
+                            "desc": "Up to 255 characters",
+                            "req": false
+                        },
+                        {
+                            "name": "direction",
+                            "in": "body",
+                            "desc": "received (default) or issued",
+                            "req": false
+                        },
+                        {
+                            "name": "party_type",
+                            "in": "body",
+                            "desc": "supplier (default), customer or other",
+                            "req": false
+                        },
+                        {
+                            "name": "supplier_id",
+                            "in": "body",
+                            "desc": "The supplier, when party_type is supplier",
+                            "req": false
+                        },
+                        {
+                            "name": "customer_tenant_id",
+                            "in": "body",
+                            "desc": "The customer company, when party_type is customer",
+                            "req": false
+                        },
+                        {
+                            "name": "customer_user_id",
+                            "in": "body",
+                            "desc": "A person in that customer company (optional)",
+                            "req": false
+                        },
+                        {
+                            "name": "party_name",
+                            "in": "body",
+                            "desc": "The organisation, when party_type is other (a one-off organisation)",
+                            "req": false
+                        },
+                        {
+                            "name": "their_reference",
+                            "in": "body",
+                            "desc": "The other party's own PO number, up to 100 characters",
+                            "req": false
+                        },
+                        {
+                            "name": "po_date",
+                            "in": "body",
+                            "desc": "YYYY-MM-DD",
+                            "req": false
+                        },
+                        {
+                            "name": "currency",
+                            "in": "body",
+                            "desc": "ISO code, e.g. GBP (default: the install currency)",
+                            "req": false
+                        },
+                        {
+                            "name": "total",
+                            "in": "body",
+                            "desc": "The total. With line items switched on it is added up from the lines instead",
+                            "req": false
+                        },
+                        {
+                            "name": "lines",
+                            "in": "body",
+                            "desc": "Array of {description, quantity, unit_price}; replaces every line. Only when line items are switched on",
+                            "req": false
+                        },
+                        {
+                            "name": "status_id",
+                            "in": "body",
+                            "desc": "A status from GET \/purchase-order-statuses (default: the default status)",
+                            "req": false
+                        },
+                        {
+                            "name": "cost_centre_id",
+                            "in": "body",
+                            "desc": "A cost centre in the PO's company",
+                            "req": false
+                        },
+                        {
+                            "name": "contract_id",
+                            "in": "body",
+                            "desc": "The contract it is bought under",
+                            "req": false
+                        },
+                        {
+                            "name": "notes",
+                            "in": "body",
+                            "desc": "Free text",
+                            "req": false
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the purchase order tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "The PO does not exist, or is in a company outside the key's scope."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst does not have Register and edit purchase orders in Purchase orders."
+                            },
+                            {
+                                "code": 422,
+                                "slug": "invalid_field",
+                                "when": "A field is not valid, or company_id was sent."
+                            }
+                        ]
+                    },
+                    "section": "Purchase orders",
+                    "slug": "patch-purchase-orders-id"
+                },
+                {
+                    "m": "DELETE",
+                    "p": "\/purchase-orders\/{id}",
+                    "perm": "purchase_orders.delete",
+                    "s": "Delete a purchase order",
+                    "d": "Deletes the PO and its lines and links. The key's analyst must also have Delete purchase orders.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The purchase order id",
+                            "req": true
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the purchase order tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "The PO does not exist, or is in a company outside the key's scope."
+                            },
+                            {
+                                "code": 403,
+                                "slug": "forbidden",
+                                "when": "The key's analyst does not have Delete purchase orders in Purchase orders."
+                            }
+                        ]
+                    },
+                    "section": "Purchase orders",
+                    "slug": "delete-purchase-orders-id"
+                },
+                {
+                    "m": "GET",
+                    "p": "\/purchase-orders\/{id}\/history",
+                    "perm": "purchase_orders.read",
+                    "s": "A purchase order's history",
+                    "d": "Every change to the PO - field, old and new value, who and when, and whether it came from the screens or the API - oldest first.",
+                    "params": [
+                        {
+                            "name": "id",
+                            "in": "path",
+                            "desc": "The purchase order id",
+                            "req": true
+                        }
+                    ],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the purchase order tables yet."
+                            },
+                            {
+                                "code": 404,
+                                "slug": "not_found",
+                                "when": "The PO does not exist, or is in a company outside the key's scope."
+                            }
+                        ]
+                    },
+                    "section": "Purchase orders",
+                    "slug": "get-purchase-orders-id-history"
+                },
+                {
+                    "m": "GET",
+                    "p": "\/purchase-order-statuses",
+                    "perm": "purchase_orders.read",
+                    "s": "List PO statuses",
+                    "d": "The statuses a PO can have, in their order, each with its stage - the fixed meaning the module acts on (new, documents, approval, returned, rejected, approved, archived) - so a renamed status still means the same thing.",
+                    "params": [],
+                    "extras": {
+                        "examples": [],
+                        "errors": [
+                            {
+                                "code": 503,
+                                "slug": "not_ready",
+                                "when": "Database Verification has not added the purchase order tables yet."
+                            }
+                        ]
+                    },
+                    "section": "Purchase orders",
+                    "slug": "get-purchase-order-statuses"
+                }
+            ]
+        },
+        {
             "section": "Projects",
             "items": [
                 {

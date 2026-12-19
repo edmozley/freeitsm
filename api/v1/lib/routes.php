@@ -304,6 +304,17 @@ return [
     ['DELETE', '#^/network-diagrams/(\d+)/connectors/(\d+)$#', ['network_diagrams', 'update'], 'apiNmConnectorsDelete'],
     ['GET',    '#^/cmdb-icons$#',                              ['reference', 'read'],          'apiCmdbIconsList'],
 
+    // Purchase orders (7.0.0, discussion #559) - all through PurchaseOrdersService; writes also
+    // need the key's analyst to hold Register (or Delete), as the screens do.
+    ['GET',    '#^/purchase-orders$#',                     ['purchase_orders', 'read'],       'apiPurchaseOrdersList'],
+    ['POST',   '#^/purchase-orders$#',                     ['purchase_orders', 'create'],     'apiPurchaseOrdersCreate'],
+    ['GET',    '#^/purchase-orders/spend$#',               ['purchase_orders', 'read'],       'apiPurchaseOrdersSpend'],
+    ['GET',    '#^/purchase-orders/(\d+)$#',               ['purchase_orders', 'read'],       'apiPurchaseOrdersGet'],
+    ['PATCH',  '#^/purchase-orders/(\d+)$#',               ['purchase_orders', 'update'],     'apiPurchaseOrdersUpdate'],
+    ['DELETE', '#^/purchase-orders/(\d+)$#',               ['purchase_orders', 'delete'],     'apiPurchaseOrdersDelete'],
+    ['GET',    '#^/purchase-orders/(\d+)/history$#',       ['purchase_orders', 'read'],       'apiPurchaseOrdersHistory'],
+    ['GET',    '#^/purchase-order-statuses$#',             ['purchase_orders', 'read'],       'apiPurchaseOrderStatusesList'],
+
     // Domains (#154) — company-scoped; auth codes never cross the API.
     ['GET',    '#^/domains$#',                             ['domains', 'read'],               'apiDomainsList'],
     ['POST',   '#^/domains$#',                             ['domains', 'create'],             'apiDomainsCreate'],

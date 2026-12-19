@@ -7,6 +7,70 @@
 return array (
   'schemas' => 
   array (
+    // 7.0.0 (discussion #559): /purchase-orders - apiSerializePurchaseOrder() in resources/purchase_orders.php.
+    'PurchaseOrder' => [
+      'type' => 'object',
+      'description' => 'A purchase order, received or issued. lines, links and documents come on GET /purchase-orders/{id}, POST and PATCH only.',
+      'properties' => [
+        'id' => ['type' => 'integer'],
+        'number' => ['type' => 'string', 'nullable' => true, 'description' => 'The internal number, null until one is issued.'],
+        'direction' => ['type' => 'string', 'enum' => ['received', 'issued']],
+        'party_type' => ['type' => 'string', 'enum' => ['supplier', 'customer', 'other']],
+        'party' => ['type' => 'string', 'description' => 'The other party as shown: the supplier, the customer company (and person) or the one-off organisation.'],
+        'supplier' => ['type' => 'object', 'nullable' => true, 'properties' => ['id' => ['type' => 'integer'], 'name' => ['type' => 'string', 'nullable' => true]]],
+        'customer_company_id' => ['type' => 'integer', 'nullable' => true],
+        'customer_user_id' => ['type' => 'integer', 'nullable' => true],
+        'party_name' => ['type' => 'string', 'nullable' => true],
+        'their_reference' => ['type' => 'string', 'nullable' => true],
+        'po_date' => ['type' => 'string', 'format' => 'date', 'nullable' => true],
+        'title' => ['type' => 'string'],
+        'notes' => ['type' => 'string', 'nullable' => true],
+        'currency' => ['type' => 'string', 'nullable' => true],
+        'total' => ['type' => 'number', 'nullable' => true],
+        'status' => ['type' => 'object', 'nullable' => true, 'properties' => ['id' => ['type' => 'integer'], 'name' => ['type' => 'string'], 'stage' => ['type' => 'string']]],
+        'waiting_working_days' => ['type' => 'integer', 'nullable' => true, 'description' => 'Working days in the current status, while it is a waiting one.'],
+        'overdue' => ['type' => 'boolean'],
+        'cost_centre' => ['type' => 'object', 'nullable' => true, 'properties' => ['id' => ['type' => 'integer'], 'name' => ['type' => 'string', 'nullable' => true]]],
+        'contract' => ['type' => 'object', 'nullable' => true, 'properties' => ['id' => ['type' => 'integer'], 'name' => ['type' => 'string', 'nullable' => true]]],
+        'company_id' => ['type' => 'integer', 'nullable' => true],
+        'registered_by' => ['type' => 'string', 'nullable' => true],
+        'created_at' => ['type' => 'string', 'format' => 'date-time', 'nullable' => true],
+        'updated_at' => ['type' => 'string', 'format' => 'date-time', 'nullable' => true],
+        'lines' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+          'line_no' => ['type' => 'integer'], 'description' => ['type' => 'string'], 'quantity' => ['type' => 'number'],
+          'unit_price' => ['type' => 'number'], 'line_total' => ['type' => 'number']]]],
+        'links' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+          'id' => ['type' => 'integer'], 'type' => ['type' => 'string'], 'entity_id' => ['type' => 'integer'], 'label' => ['type' => 'string', 'nullable' => true]]]],
+        'documents' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+          'id' => ['type' => 'integer'], 'name' => ['type' => 'string'], 'size' => ['type' => 'integer'], 'mime' => ['type' => 'string', 'nullable' => true],
+          'version' => ['type' => 'integer'], 'versions' => ['type' => 'integer'], 'uploaded_at' => ['type' => 'string', 'format' => 'date-time', 'nullable' => true],
+          'uploaded_by' => ['type' => 'string', 'nullable' => true], 'sha256' => ['type' => 'string', 'nullable' => true],
+          'original' => ['type' => 'boolean', 'description' => 'The original PO document: locked, never replaced.']]]],
+      ],
+    ],
+    'PurchaseOrderStatus' => [
+      'type' => 'object',
+      'properties' => [
+        'id' => ['type' => 'integer'], 'name' => ['type' => 'string'],
+        'stage' => ['type' => 'string', 'enum' => ['new', 'documents', 'approval', 'returned', 'rejected', 'approved', 'archived']],
+        'colour' => ['type' => 'string', 'nullable' => true], 'is_default' => ['type' => 'boolean'], 'is_active' => ['type' => 'boolean'],
+      ],
+    ],
+    'PurchaseOrderHistoryEntry' => [
+      'type' => 'object',
+      'properties' => [
+        'field' => ['type' => 'string'], 'old' => ['type' => 'string', 'nullable' => true], 'new' => ['type' => 'string', 'nullable' => true],
+        'by' => ['type' => 'string', 'nullable' => true], 'source' => ['type' => 'string', 'nullable' => true],
+        'at' => ['type' => 'string', 'format' => 'date-time', 'nullable' => true],
+      ],
+    ],
+    'PurchaseOrderSpend' => [
+      'type' => 'object',
+      'properties' => [
+        'group' => ['type' => 'string'], 'currency' => ['type' => 'string', 'nullable' => true],
+        'count' => ['type' => 'integer'], 'total' => ['type' => 'number'],
+      ],
+    ],
     // GH #328: what hangs off a ticket - on GET /tickets/{id}, GET /tickets?include=related and the Full record webhook.
     // GH #390: POST /changes/{id}/move-to-company.
     'ChangeMoved' => [
@@ -16360,6 +16424,15 @@ return array (
   ),
   'responses' => 
   array (
+    // 7.0.0: /purchase-orders
+    'GET /purchase-orders' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/PurchaseOrder']],
+    'POST /purchase-orders' => ['$ref' => '#/components/schemas/PurchaseOrder'],
+    'GET /purchase-orders/{id}' => ['$ref' => '#/components/schemas/PurchaseOrder'],
+    'PATCH /purchase-orders/{id}' => ['$ref' => '#/components/schemas/PurchaseOrder'],
+    'DELETE /purchase-orders/{id}' => ['type' => 'object', 'properties' => ['id' => ['type' => 'integer'], 'deleted' => ['type' => 'boolean']]],
+    'GET /purchase-orders/{id}/history' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/PurchaseOrderHistoryEntry']],
+    'GET /purchase-orders/spend' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/PurchaseOrderSpend']],
+    'GET /purchase-order-statuses' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/PurchaseOrderStatus']],
     'GET /knowledge/folders' => ['type' => 'array', 'items' => ['$ref' => '#/components/schemas/KnowledgeFolder']],
     'POST /knowledge/folders' => ['$ref' => '#/components/schemas/KnowledgeFolder'],
     'GET /knowledge/folders/{id}' => ['$ref' => '#/components/schemas/KnowledgeFolder'],
