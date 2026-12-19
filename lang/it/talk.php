@@ -101,6 +101,7 @@ return [
         'search_purchase_orders' => 'ordini d\'acquisto',
         'get_purchase_order' => 'l\'ordine d\'acquisto',
         'purchase_order_spend' => 'spesa degli ordini d\'acquisto',
+        'purchase_orders_waiting_for_me' => 'ordini d\'acquisto in attesa della tua approvazione',
         'find_file' => 'File',
         'search_wiki' => 'la wiki tecnica',
         'job_run' => 'esecuzioni dei processi in background',

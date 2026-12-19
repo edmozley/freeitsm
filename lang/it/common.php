@@ -713,6 +713,10 @@ return [
             'catalogue_request' => [
                 'awaiting' => 'Una richiesta attende la tua approvazione',
             ],
+            'purchase_order' => [
+                'awaiting' => 'Un ordine d\'acquisto attende la tua approvazione',
+                'decided' => 'Un ordine d\'acquisto che hai inviato è stato deciso',
+            ],
             'storage' => [
                 'changed' => 'Il luogo in cui sono conservati i file archiviati è cambiato',
             ],
@@ -799,6 +803,10 @@ return [
             ],
             'catalogue_request' => [
                 'awaiting' => 'Una richiesta del catalogo raggiunge un passaggio di approvazione che decido io (come approvatore, o come membro del team che approva)',
+            ],
+            'purchase_order' => [
+                'awaiting' => 'Un ordine d\'acquisto arriva a un passaggio di approvazione che decido io',
+                'decided' => 'Un ordine d\'acquisto che ho inviato in approvazione, o registrato, viene approvato, restituito per correzioni o rifiutato',
             ],
             'storage' => [
                 'changed' => 'Il luogo in cui sono conservati i file archiviati cambia, o uno spostamento tra posizioni di archiviazione inizia o finisce (amministratori)',

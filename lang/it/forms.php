@@ -99,6 +99,7 @@ return [
         'price_pill_title' => 'Il suo prezzo nel catalogo del portale',
     ],
     'approval' => [
+        'po_waiting' => 'Ordini d\'acquisto in attesa di te ({n})',
         'modal_title' => 'Impostazioni di approvazione',
         'modal_intro' => 'Richiedi l\'approvazione di una richiesta del catalogo prima che venga aperto un ticket - da parte del personale, del responsabile del richiedente o del proprietario di un centro di costo. Approvando l\'ultimo passaggio il ticket viene aperto automaticamente; un rifiuto respinge la richiesta.',
         'requires_label' => 'Richiedi approvazione prima che venga aperto un ticket',
