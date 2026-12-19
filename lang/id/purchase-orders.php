@@ -249,6 +249,8 @@ return [
         'person' => 'Orang (opsional)',
         'person_search' => 'Ketik untuk mencari seseorang...',
         'party_name' => 'Nama organisasi',
+        'party_match' => '"{name}" sudah menjadi salah satu pemasok Anda - gunakan pemasok tersebut saja?',
+        'party_match_use' => 'Gunakan',
         'their_reference' => 'Nomor PO mereka',
         'po_date' => 'Tanggal PO',
         'title' => 'Judul',
@@ -860,7 +862,7 @@ return [
             'd2t' => 'Seorang pelanggan',
             'd2d' => 'Salah satu perusahaan pelanggan Anda, dan secara opsional seseorang di sana - biasanya untuk PO <em>diterima</em> yang dikirim pelanggan kepada Anda.',
             'd3t' => 'Organisasi sekali pakai',
-            'd3d' => 'Hanya nama yang diketik pada PO, untuk organisasi yang tidak akan Anda tangani lagi dan tidak ingin Anda masukkan ke daftar pemasok.',
+            'd3d' => 'Hanya nama yang diketik pada PO, untuk organisasi yang tidak akan Anda tangani lagi dan tidak ingin Anda masukkan ke daftar pemasok. Jika nama yang Anda ketik sudah menjadi salah satu pemasok Anda, formulir memberi tahu hal itu dan <strong>Gunakan</strong> mengalihkan PO ke pemasok tersebut - agar pengeluaran, syarat persetujuan, dan kontaknya berfungsi.',
         ],
         'lines' => [
             'title' => 'Item baris atau total',
