@@ -413,6 +413,11 @@ return [
         'col_domain' => 'Domene',
         'col_expires' => 'Utløper',
         'col_grade' => 'Karakter',
+        'purchase_orders' => 'Innkjøpsordrer',
+        'col_po' => 'Innkjøpsordre',
+        'col_po_date' => 'Dato',
+        'col_po_total' => 'Totalt',
+        'po_spend_year' => 'Forbruk {year}: {amount}',
         'col_as' => 'Som',
         'domain_role' => [
             'registrar' => 'Registrar',

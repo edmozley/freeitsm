@@ -17,6 +17,8 @@ return [
     'username_or_email' => 'Brukernavn eller e-post',
     'password' => 'Passord',
     'sign_in' => 'Logg inn',
+    'keep_signed_in' => 'Hold meg pålogget i {days} dager',
+    'keep_signed_in_one' => 'Hold meg pålogget i 1 dag',
     'forgot' => 'Glemt passord?',
     'email' => 'E-post',
     'email_placeholder' => 'deg@eksempel.no',
