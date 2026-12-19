@@ -255,6 +255,8 @@ return [
         'docs_body'   => 'Add the original PO first and tick "This is the original". The original is locked: a later file, even with the same name, is kept beside it and never replaces it. Every document is kept in Files with its fingerprint and versions, and is included in your backups. Only people who can see the PO can open its documents - its folder cannot be shared by hand.',
         'links_title' => 'Linked records',
         'links_body'  => 'Link a PO to the ticket, change, project, asset or software licence it was bought for or bought. People only see links to records they could open anyway.',
+        'everywhere_title' => 'Found everywhere',
+        'everywhere_body'  => 'Press Ctrl+K and type a PO number, their number, a supplier or a word from its title, notes or lines. A PO shows on the records it belongs to: on a ticket\'s Links strip, an asset\'s Purchase orders tab, a change, its contract - with what has been spent so far against the contract value - and its supplier\'s page in People, with spend by year. Each shows only to people who can open Purchase orders. Other systems can read and register POs through the REST API (/purchase-orders), and you can ask the AI - Talk or an assistant connected over MCP - things like "have we got any open purchase orders?" or "what did we spend with this supplier this year?".',
         'settings_title' => 'Settings',
         'settings_body'  => 'General: line items on or off, the default currency, the direction codes and when a PO is overdue. Numbering: build your own format from fixed text, your own lists, the direction, the year and a counter. Statuses: rename them, add your own, and choose what each means.',
         'perms_title' => 'Who can do what',

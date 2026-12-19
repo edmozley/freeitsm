@@ -20,7 +20,7 @@ requireModuleAccess('purchase-orders');
 $current_page = 'help';
 $path_prefix = '../';
 $translationNamespaces = ['common', 'purchase-orders'];
-$sections = ['intro', 'dash', 'register', 'docs', 'links', 'settings', 'perms', 'next'];
+$sections = ['intro', 'dash', 'register', 'docs', 'links', 'everywhere', 'settings', 'perms', 'next'];
 $h = function (string $k) { return htmlspecialchars(t('purchase-orders.help.' . $k)); };
 ?>
 <!DOCTYPE html>

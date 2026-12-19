@@ -125,6 +125,11 @@ try {
     ok('the folder is module-managed', FilesAcl::isManaged($conn, $folder));
     FilesAcl::reset();
     ok('someone who may see the PO can download its papers in Files - no more', FilesAcl::level($conn, $admin, $folder) === FilesAcl::DOWNLOAD, (string)FilesAcl::level($conn, $admin, $folder));
+    // The year and "Purchase orders" folders above it map to no PO (null): View, to browse the tree.
+    // TRAP (7.0.0): isset() is false for a null value - withManaged() must use array_key_exists().
+    $year = (int)$conn->query("SELECT parent_id FROM files_folders WHERE id = $folder")->fetchColumn();
+    FilesAcl::reset();
+    ok('...and can browse the year folder above it (View)', $year > 0 && FilesAcl::level($conn, $admin, $year) === FilesAcl::VIEW, (string)FilesAcl::level($conn, $admin, $year));
     $conn->prepare("INSERT INTO files_permissions (folder_id, principal_type, principal_id, level, granted_by, granted_datetime) VALUES (?, 'analyst', ?, 5, ?, UTC_TIMESTAMP())")->execute([$folder, $admin, $admin]);
     FilesAcl::reset();
     ok('a hand-made Full grant on a managed folder is ignored', FilesAcl::level($conn, $admin, $folder) === FilesAcl::DOWNLOAD);
@@ -151,6 +156,7 @@ try {
         ok('without the module they cannot see the PO', !PurchaseOrdersService::canSee($conn, $noone, $a));
         FilesAcl::reset();
         ok('...nor its folder in Files, even holding Files', FilesAcl::level($conn, $noone, $folder) === 0);
+        ok('...nor the year folder above it', FilesAcl::level($conn, $noone, $year) === 0);
         // 7.0.0: the preview and the recent trail read through summary() / canSee().
         require_once __DIR__ . '/../includes/record_preview.php';
         ok('...nor its hover preview', recordPreview($conn, $noone, 'purchase_order', $a) === null);

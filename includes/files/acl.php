@@ -202,7 +202,9 @@ final class FilesAcl
             if (!isset($resolvers[$module])) continue;   // an unknown module: nobody gets in
             foreach (($resolvers[$module])($conn, $analystId, $folders) as $fid => $lvl) {
                 $lvl = min((int)$lvl, self::DOWNLOAD);
-                if ($lvl > 0 && isset($folders[$fid])) $own[(int)$fid] = $lvl;
+                // TRAP: array_key_exists, never isset - a module's own top and year folders map
+                // to NULL (no record), and isset() is false for null, which hid them from everyone.
+                if ($lvl > 0 && array_key_exists($fid, $folders)) $own[(int)$fid] = $lvl;
             }
         }
         return $own;
