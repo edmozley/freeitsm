@@ -285,7 +285,29 @@ final class PurchaseOrdersService
 
     private static function mustSee(PDO $conn, ActorContext $ctx, int $poId): void
     {
-        if (!self::canSee($conn, $ctx->actorId, $poId, $ctx->companyScope)) throw new ServiceError('not_found', 'not_found', 'Purchase order not found.');
+        if (self::isWorkflow($ctx)) {
+            // The workflow engine has already checked the PO is in the run's company
+            // (assertRecordInRunCompany) - here it only has to exist.
+            $st = $conn->prepare("SELECT 1 FROM purchase_orders WHERE id = ?");
+            $st->execute([$poId]);
+            if ($st->fetchColumn()) return;
+        } elseif (self::canSee($conn, $ctx->actorId, $poId, $ctx->companyScope)) {
+            return;
+        }
+        throw new ServiceError('not_found', 'not_found', 'Purchase order not found.');
+    }
+
+    /**
+     * A workflow action (7.0.0 slice 7): the engine acts as nobody (actor 0, source
+     * 'workflow') after checking the record is in the run's company.
+     *
+     * TRAP: only the engine builds this context (WorkflowEngine::taskActionContext()) -
+     * never a REST key or a session. Every other rule still applies to it: a PO waiting
+     * for approval, or locked after approval, refuses a status change exactly as on screen.
+     */
+    private static function isWorkflow(ActorContext $ctx): bool
+    {
+        return $ctx->source === 'workflow' && $ctx->actorId === 0;
     }
 
     // ---------------------------------------------------------------- reading
@@ -1573,6 +1595,21 @@ final class PurchaseOrdersService
     }
 
     /** The label of a linked record, or null when this person may not see it (or it is gone). */
+    /** A linked record's label for a workflow (no analyst to ask): it exists, its module is on. */
+    private static function systemLinkLabel(PDO $conn, string $type, int $entityId): ?string
+    {
+        $def = self::LINK_TYPES[$type] ?? null;
+        if (!$def || (function_exists('moduleIsEnabled') && !moduleIsEnabled($conn, $def['module']))) return null;
+        try {
+            $st = $conn->prepare("SELECT {$def['label']} FROM {$def['table']} WHERE id = ?");
+            $st->execute([$entityId]);
+            $v = $st->fetchColumn();
+        } catch (Throwable $e) {
+            return null;
+        }
+        return $v === false ? null : (string)$v;
+    }
+
     public static function linkLabel(PDO $conn, int $analystId, string $type, int $entityId): ?string
     {
         $def = self::LINK_TYPES[$type] ?? null;
@@ -1615,7 +1652,8 @@ final class PurchaseOrdersService
                 if ($found !== false) $entityId = (int)$found;
             } catch (Throwable $e) { /* that column is not on this install */ }
         }
-        $label = $entityId ? self::linkLabel($conn, $ctx->actorId, $type, $entityId) : null;
+        // A workflow links only what exists in a switched-on module; the engine checked the company.
+        $label = !$entityId ? null : (self::isWorkflow($ctx) ? self::systemLinkLabel($conn, $type, $entityId) : self::linkLabel($conn, $ctx->actorId, $type, $entityId));
         if ($label === null) throw new ServiceError('validation', 'not_found', 'Nothing you can see matches that.');
         $conn->prepare("INSERT IGNORE INTO purchase_order_links (purchase_order_id, entity_type, entity_id, linked_by) VALUES (?, ?, ?, ?)")
              ->execute([$id, $type, $entityId, $ctx->actorId ?: null]);

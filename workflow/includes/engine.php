@@ -332,6 +332,8 @@ class WorkflowEngine
         'create_project'   => 'projects',
         'attach_checklist' => 'checklists',
         'open_jml_case'    => 'starters',
+        'set_po_status'     => 'purchase-orders',   // 7.0.0 PO stage 2
+        'link_po_to_ticket' => 'purchase-orders',
     ];
 
     /**
@@ -1578,6 +1580,7 @@ class WorkflowEngine
         'team_id'                    => ['table' => 'teams',             'label_col' => 'name',      'where' => 'is_active = 1', 'order' => 'name'],
         'task.priority_id'           => ['table' => 'task_priorities',   'label_col' => 'name',      'where' => 'is_active = 1', 'order' => 'display_order, name'],
         'task.status_id'             => ['table' => 'task_statuses',     'label_col' => 'name',      'where' => 'is_active = 1', 'order' => 'display_order, name'],
+        'purchase_order.status_id'   => ['table' => 'purchase_order_statuses', 'label_col' => 'name', 'where' => 'is_active = 1', 'order' => 'display_order, name'],   // 7.0.0
         // External tracker connections (#949). Not a ticket field — it exists
         // only to feed the escalate action's dropdown, which is why it has no
         // counterpart in the trigger payload.
@@ -2147,6 +2150,24 @@ class WorkflowEngine
             // Each goes through TasksService, so it obeys the same rules as the screen
             // (a required checklist step or form still stops a task being completed) and
             // fires the same events.
+            // 7.0.0 PO stage 2 (discussion #559): act on a purchase order, through
+            // PurchaseOrdersService - the same rules as on screen.
+            'set_po_status' => [
+                'label'       => 'Set purchase order status',
+                'description' => 'Move a purchase order to another status, as on screen. Not while it waits for approval (its status follows the approval), nor after approval when Purchase orders -> Settings locks it - the step fails saying why.',
+                'args'        => [
+                    'po_id'     => ['type' => 'text', 'label' => 'Purchase order ID', 'default' => '{{purchase_order.id}}', 'supports_vars' => true, 'required' => true],
+                    'status_id' => ['type' => 'lookup', 'label' => 'New status', 'lookup' => 'po_status', 'required' => true],
+                ],
+            ],
+            'link_po_to_ticket' => [
+                'label'       => 'Link a purchase order to a ticket',
+                'description' => 'Link a purchase order to a ticket, as Linked records on the PO does - the ticket then shows the PO. The ticket must be in the same company as the run.',
+                'args'        => [
+                    'po_id'     => ['type' => 'text', 'label' => 'Purchase order ID', 'default' => '{{purchase_order.id}}', 'supports_vars' => true, 'required' => true],
+                    'ticket_id' => ['type' => 'text', 'label' => 'Ticket ID', 'default' => '{{ticket.id}}', 'supports_vars' => true, 'required' => true],
+                ],
+            ],
             'set_task_status' => [
                 'label'       => 'Set task status',
                 'description' => 'Change a task\'s status. Moving it to a closed status completes it, exactly as on screen: outstanding required checklist steps or forms set to block stop it, and the step fails saying why.',
@@ -2203,6 +2224,7 @@ class WorkflowEngine
         'ticket_category' => 'ticket.category_id',   // GH #209
         'task_status'     => 'task.status_id',
         'task_priority'   => 'task.priority_id',
+        'po_status'       => 'purchase_order.status_id',   // 7.0.0
         // External issue trackers (#949). availableValuesForField() returns null
         // when the table is absent, so an install that has not run Database
         // Verification gets an empty dropdown rather than a broken editor.
@@ -2878,6 +2900,8 @@ class WorkflowEngine
         }
         switch ($type) {
             case 'set_task_status':     return self::action_set_task_status($args, $payload);    // GH #274
+            case 'set_po_status':       return self::action_set_po_status($args, $payload);      // 7.0.0
+            case 'link_po_to_ticket':   return self::action_link_po_to_ticket($args, $payload);  // 7.0.0
             case 'assign_task':         return self::action_assign_task($args, $payload);
             case 'add_task_comment':    return self::action_add_task_comment($args, $payload);
             case 'log_message':         return self::action_log_message($args, $payload);
@@ -4619,6 +4643,67 @@ class WorkflowEngine
             } catch (Throwable) { /* the plain name will do */ }
         }
         return new ActorContext(0, null, 'workflow', 'en', mb_substr($name, 0, 100));
+    }
+
+    /** The purchase order an action names, checked to exist and to be in the run's company (7.0.0). */
+    private static function poForAction(PDO $conn, array $args, array $payload): int
+    {
+        $poId = self::argInt($args, 'po_id', $payload);
+        if (!$poId) throw new Exception('po_id is required');
+        $st = $conn->prepare('SELECT 1 FROM purchase_orders WHERE id = ?');
+        $st->execute([$poId]);
+        if (!$st->fetchColumn()) throw new Exception("Unknown po_id: {$poId}");
+        self::assertRecordInRunCompany($conn, 'purchase_orders', $poId, 'purchase order');
+        return $poId;
+    }
+
+    /**
+     * set_po_status (7.0.0): through PurchaseOrdersService::save(), so the approval rules
+     * hold - a PO in approval, or locked after it, refuses and the step fails saying why.
+     *
+     * @param array $args  po_id, status_id
+     * @writes purchase_orders, purchase_order_audit
+     */
+    private static function action_set_po_status(array $args, array $payload): array
+    {
+        $conn = connectToDatabase();
+        require_once dirname(__DIR__, 2) . '/includes/services/purchase_orders.php';
+        $poId = self::poForAction($conn, $args, $payload);
+        $statusId = self::argInt($args, 'status_id', $payload);
+        if (!$statusId) throw new Exception('status_id is required');
+        $st = $conn->prepare('SELECT name FROM purchase_order_statuses WHERE id = ?');
+        $st->execute([$statusId]);
+        $name = $st->fetchColumn();
+        if ($name === false) throw new Exception("Unknown status_id: {$statusId}");
+        try {
+            PurchaseOrdersService::save($conn, self::taskActionContext(), ['status_id' => $statusId], $poId);
+        } catch (ServiceError $e) {
+            throw new Exception($e->getMessage());
+        }
+        return ['po_id' => $poId, 'status_id' => $statusId, 'status_name' => (string)$name];
+    }
+
+    /**
+     * link_po_to_ticket (7.0.0): through PurchaseOrdersService::addLink(); the ticket must be
+     * in the run's company too.
+     *
+     * @param array $args  po_id, ticket_id
+     * @writes purchase_order_links, purchase_order_audit
+     */
+    private static function action_link_po_to_ticket(array $args, array $payload): array
+    {
+        $conn = connectToDatabase();
+        require_once dirname(__DIR__, 2) . '/includes/services/purchase_orders.php';
+        $poId = self::poForAction($conn, $args, $payload);
+        $ticketId = self::argInt($args, 'ticket_id', $payload);
+        if (!$ticketId) throw new Exception('ticket_id is required');
+        self::assertRecordInRunCompany($conn, 'tickets', $ticketId, 'ticket');
+        try {
+            PurchaseOrdersService::addLink($conn, self::taskActionContext(), $poId, 'ticket', (string)$ticketId);
+        } catch (ServiceError $e) {
+            throw new Exception($e->getMessage());
+        }
+        return ['po_id' => $poId, 'ticket_id' => $ticketId];
     }
 
     /** The task the action names, checked to exist and to be in the run's company. */

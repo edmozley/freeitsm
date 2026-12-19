@@ -337,6 +337,29 @@ try {
     ok('the returned run carries the PO and the reason', ($ret['purchase_order']['number'] ?? '') !== '' && ($ret['approval']['comment'] ?? '') === 'ZZ add the quote');
     ok('...and its company, for company-scoped workflows', array_key_exists('tenant_id', (array)$ret));
 
+    echo "\nWorkflow actions (slice 7)\n" . str_repeat('=', 72) . "\n";
+    $regStatus = (int)$conn->query("SELECT id FROM purchase_order_statuses WHERE stage = 'new' AND is_default = 0 AND is_active = 1 ORDER BY display_order LIMIT 1")->fetchColumn()
+              ?: (int)$conn->query("SELECT id FROM purchase_order_statuses WHERE stage = 'new' AND is_active = 1 ORDER BY display_order LIMIT 1")->fetchColumn();
+    $ticketId = (int)$conn->query("SELECT id FROM tickets ORDER BY id LIMIT 1")->fetchColumn();
+    $conn->prepare("INSERT INTO workflows (name, trigger_event, conditions, actions, is_active) VALUES (?, 'purchase_order.registered', ?, ?, 1)")->execute([
+        'ZZ poa actions', json_encode([['field' => 'purchase_order.title', 'op' => 'equals', 'value' => 'ZZ wf PO']]),
+        json_encode([['type' => 'set_po_status', 'args' => ['po_id' => '{{purchase_order.id}}', 'status_id' => (string)$regStatus]],
+                     ['type' => 'link_po_to_ticket', 'args' => ['po_id' => '{{purchase_order.id}}', 'ticket_id' => (string)$ticketId]]]),
+    ]);
+    $made['workflows'][] = (int)$conn->lastInsertId();
+    $pw = $po(['title' => 'ZZ wf PO']);
+    ok('a workflow can set a PO\'s status (set_po_status)', (int)$status($pw)['id'] === $regStatus, $status($pw)['name']);
+    ok('...and link it to a ticket (link_po_to_ticket)', (int)$conn->query("SELECT COUNT(*) FROM purchase_order_links WHERE purchase_order_id = $pw AND entity_type = 'ticket' AND entity_id = $ticketId")->fetchColumn() === 1);
+    $conn->prepare("INSERT INTO workflows (name, trigger_event, conditions, actions, is_active) VALUES (?, 'purchase_order.sent_for_approval', ?, ?, 1)")->execute([
+        'ZZ poa actions 2', json_encode([['field' => 'purchase_order.title', 'op' => 'equals', 'value' => 'ZZ wf PO']]),
+        json_encode([['type' => 'set_po_status', 'args' => ['po_id' => '{{purchase_order.id}}', 'status_id' => (string)$regStatus]]]),
+    ]);
+    $made['workflows'][] = $wf2 = (int)$conn->lastInsertId();
+    PurchaseOrdersService::sendForApproval($conn, $ctx, $pw);
+    ok('...but not while it waits for approval: the status follows the approval', $status($pw)['stage'] === 'approval', $status($pw)['name']);
+    $log = (string)$conn->query("SELECT step_log FROM workflow_executions WHERE workflow_id = $wf2 ORDER BY id DESC LIMIT 1")->fetchColumn();
+    ok('...and the workflow step fails saying why', stripos($log, 'waiting for approval') !== false, substr($log, 0, 200));
+
     echo "\nWaiting for me, restart setting, delete\n" . str_repeat('=', 72) . "\n";
     $mine = approvalWaitingFor($conn, $m2);
     ok('a team member sees it in Waiting for me', in_array($p3, array_column($mine, 'subject_id'), true));
