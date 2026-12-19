@@ -249,6 +249,8 @@ return [
         'person' => 'Persoon (opsioneel)',
         'person_search' => 'Tik om iemand te vind...',
         'party_name' => 'Organisasienaam',
+        'party_match' => '"{name}" is reeds een van jou verskaffers - gebruik eerder die verskaffer?',
+        'party_match_use' => 'Gebruik',
         'their_reference' => 'Hul PO-nommer',
         'po_date' => 'PO-datum',
         'title' => 'Titel',
@@ -860,7 +862,7 @@ return [
             'd2t' => '\'n Kliënt',
             'd2d' => 'Een van jou kliëntmaatskappye, en opsioneel \'n persoon daar - gewoonlik vir \'n <em>ontvangde</em> PO wat \'n kliënt aan jou gestuur het.',
             'd3t' => '\'n Eenmalige organisasie',
-            'd3d' => 'Net \'n naam wat op die PO getik is, vir \'n organisasie waarmee jy nie weer sal sake doen nie en wat jy nie in die verskafferslys wil hê nie.',
+            'd3d' => 'Net \'n naam wat op die PO getik is, vir \'n organisasie waarmee jy nie weer sal sake doen nie en wat jy nie in die verskafferslys wil hê nie. As die naam wat jy tik reeds een van jou verskaffers is, sê die vorm so en <strong>Gebruik</strong> skakel die PO na daardie verskaffer oor - sodat sy besteding, goedkeuringsvoorwaardes en kontakte werk.',
         ],
         'lines' => [
             'title' => 'Reëlitems of \'n totaal',
