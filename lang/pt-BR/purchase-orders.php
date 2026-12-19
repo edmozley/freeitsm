@@ -249,6 +249,8 @@ return [
         'person' => 'Pessoa (opcional)',
         'person_search' => 'Digite para encontrar alguém...',
         'party_name' => 'Nome da organização',
+        'party_match' => '"{name}" já é um dos seus fornecedores - usar o fornecedor em vez disso?',
+        'party_match_use' => 'Usar',
         'their_reference' => 'Número do PO deles',
         'po_date' => 'Data do PO',
         'title' => 'Título',
@@ -860,7 +862,7 @@ return [
             'd2t' => 'Um cliente',
             'd2d' => 'Uma das suas empresas clientes e, opcionalmente, uma pessoa de lá - geralmente para um PO <em>recebido</em> que um cliente enviou a você.',
             'd3t' => 'Uma organização avulsa',
-            'd3d' => 'Apenas um nome digitado no PO, para uma organização com que você não vai voltar a lidar e que não quer na lista de fornecedores.',
+            'd3d' => 'Apenas um nome digitado no PO, para uma organização com que você não vai voltar a lidar e que não quer na lista de fornecedores. Se o nome digitado já for um dos seus fornecedores, o formulário avisa e <strong>Usar</strong> passa o PO para esse fornecedor - assim os gastos, as condições de aprovação e os contatos dele funcionam.',
         ],
         'lines' => [
             'title' => 'Itens de linha ou um total',
