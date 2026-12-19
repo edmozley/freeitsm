@@ -413,6 +413,11 @@ return [
         'col_domain' => 'Domein',
         'col_expires' => 'Verval',
         'col_grade' => 'Graad',
+        'purchase_orders' => 'Aankoopbestellings',
+        'col_po' => 'Aankoopbestelling',
+        'col_po_date' => 'Datum',
+        'col_po_total' => 'Totaal',
+        'po_spend_year' => '{year}-bestedings: {amount}',
         'col_as' => 'As',
         'domain_role' => [
             'registrar' => 'Registrateur',

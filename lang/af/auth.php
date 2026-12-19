@@ -17,6 +17,8 @@ return [
     'username_or_email' => 'Gebruikersnaam of e-pos',
     'password' => 'Wagwoord',
     'sign_in' => 'Meld aan',
+    'keep_signed_in' => 'Hou my aangemeld vir {days} dae',
+    'keep_signed_in_one' => 'Hou my aangemeld vir 1 dag',
     'forgot' => 'Wagwoord vergeet?',
     'email' => 'E-pos',
     'email_placeholder' => 'jy@voorbeeld.com',
