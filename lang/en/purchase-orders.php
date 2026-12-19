@@ -30,6 +30,7 @@ return [
         'showing'       => 'Showing: {name}',
     ],
     'tiles' => [
+        'mine'     => 'Waiting for me',   // 7.0.0 stage 2: POs whose approval step you can decide
         'received' => 'Received',
         'new'      => 'Awaiting registration or documents',
         'returned' => 'Returned for corrections',

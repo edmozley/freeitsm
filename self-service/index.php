@@ -634,6 +634,12 @@ require __DIR__ . "/includes/header.php";
                 $apWaiting = 0;
             }
         }
+        if (portalModuleOn('purchase-orders')) {   // 7.0.0 PO stage 2: purchase orders waiting on this person
+            try {
+                require_once __DIR__ . '/../includes/services/purchase_orders.php';
+                $apWaiting += count(PurchaseOrdersService::portalApprovals(connectToDatabase(), (int)$ss_user_id));
+            } catch (Throwable $e) { /* quietly, like the requests above */ }
+        }
         if ($apWaiting > 0): ?>
         <style>
             .ap-waiting { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3, 12px); flex-wrap: wrap;

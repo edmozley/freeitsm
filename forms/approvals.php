@@ -56,6 +56,11 @@ $translationNamespaces = ['common', 'forms'];
         .ca-filter.active .cnt { background: var(--accent, #0078d4); color: var(--on-accent, #fff); }
         .ca-main { flex: 1; overflow-y: auto; padding: var(--space-6, 24px) 30px; }
         .ca-main h2 { margin: 0 0 var(--space-5, 20px); font-size: var(--font-size-3xl, 20px); color: var(--text, #333); }
+        /* 7.0.0 PO stage 2: purchase orders waiting on me, above the requests. */
+        .ca-po-waiting { border: 1px solid var(--border); border-radius: var(--radius-lg, 8px); background: var(--surface); padding: var(--space-4, 16px); margin: 0 0 var(--space-6, 24px); }
+        .ca-po-waiting h2 { font-size: var(--font-size-xl, 16px); margin: 0 0 var(--space-2, 8px); }
+        .ca-po-waiting ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--space-2, 8px); }
+        .ca-po-step { color: var(--text-muted); font-size: var(--font-size-sm, 12px); margin-left: var(--space-2, 8px); }
         .ca-card { background: var(--surface, #fff); border-radius: var(--radius-lg, 8px); padding: var(--space-4, 16px) var(--space-5, 20px); margin-bottom: var(--space-3, 12px); box-shadow: 0 1px 3px var(--shadow, rgba(0,0,0,0.06)); border-left: 4px solid var(--warning-border, #f0d9a8); }
         .ca-card-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: var(--space-2, 8px); gap: var(--space-3, 12px); }
         .ca-card-title { font-size: var(--font-size-xl, 16px); font-weight: 600; color: var(--text, #333); }
@@ -167,6 +172,32 @@ $translationNamespaces = ['common', 'forms'];
         </div>
 
         <div class="ca-main">
+            <?php
+            // 7.0.0 PO stage 2: one place for everything waiting on me (decision 4) - purchase
+            // orders whose current step I may decide, each opening the PO, where it is decided.
+            // Only with the Purchase orders module (the PO page needs it), only when there are some.
+            $caPos = [];
+            try {
+                if (moduleIsEnabled($caConn, 'purchase-orders') && analystCanAccessModule($caConn, (int)$_SESSION['analyst_id'], 'purchase-orders')) {
+                    require_once '../includes/services/purchase_orders.php';
+                    if (approvalsReady($caConn)) {
+                        foreach (approvalWaitingFor($caConn, (int)$_SESSION['analyst_id']) as $w) {
+                            if ($w['subject_type'] === 'purchase_order') $caPos[] = $w;
+                        }
+                    }
+                }
+            } catch (Throwable $e) { $caPos = []; }
+            if ($caPos): ?>
+            <div class="ca-po-waiting">
+                <h2><?php echo htmlspecialchars(t('forms.approval.po_waiting', ['n' => count($caPos)])); ?></h2>
+                <ul>
+                <?php foreach ($caPos as $w): ?>
+                    <li><a href="../<?php echo htmlspecialchars($w['url']); ?>"><strong><?php echo htmlspecialchars((string)$w['number']); ?></strong> - <?php echo htmlspecialchars($w['title']); ?></a>
+                        <span class="ca-po-step"><?php echo htmlspecialchars($w['step']); ?></span></li>
+                <?php endforeach; ?>
+                </ul>
+            </div>
+            <?php endif; ?>
             <h2 id="caTitle"><?php echo htmlspecialchars(t('forms.approval.inbox_heading')); ?></h2>
             <div id="caList"><div class="ca-empty"><p><?php echo htmlspecialchars(t('forms.approval.loading')); ?></p></div></div>
         </div>

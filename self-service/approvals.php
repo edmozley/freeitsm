@@ -73,6 +73,15 @@ $pageStyles = <<<'CSS'
 .ap-pill.approved, .ap-pill.step_passed { background: var(--success-bg, #dcfce7); color: var(--success-text, #166534); }
 .ap-pill.rejected { background: var(--danger-bg, #fee2e2); color: var(--danger-text, #991b1b); }
 .ap-pill.pending, .ap-pill.cancelled { background: var(--surface-2, #f3f4f6); color: var(--text-muted, #666); }
+/* 7.0.0 PO stage 2: with purchase orders listed above, the requests' "nothing waiting" box would contradict them. */
+.ap-wrap:has(.ap-tab.active[data-filter="mine"]) #apPoList:not(:empty) ~ #apList .ap-empty { display: none; }
+.ap-po-h { font-size: var(--font-size-xl, 16px); font-weight: 600; margin: 0 0 var(--space-3, 12px); color: var(--text, #333); }
+.ap-po-lines { width: 100%; border-collapse: collapse; font-size: var(--font-size-md, 13px); margin: 0 0 var(--space-3, 12px); }
+.ap-po-lines td, .ap-po-lines th { text-align: left; padding: var(--space-1, 4px) var(--space-2, 8px); border-bottom: 1px solid var(--border, #e5e7eb); }
+.ap-po-lines .num { text-align: right; }
+.ap-po-name { width: 100%; box-sizing: border-box; padding: var(--space-2, 8px) var(--space-3, 12px); border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-md, 6px);
+              font: inherit; font-size: var(--font-size-md, 13px); background: var(--surface, #fff); color: var(--text, #333); margin: 0 0 var(--space-2, 8px); }
+.ap-po-hint { color: var(--text-muted, #666); font-size: var(--font-size-sm, 12px); margin: 0 0 var(--space-2, 8px); }
 .ap-empty { background: var(--surface, #fff); border: 1px solid var(--border, #e5e7eb); border-radius: var(--radius-lg, 8px); padding: 28px;
             text-align: center; color: var(--text-muted, #666); font-size: var(--font-size-lg, 14px); line-height: 1.6; }
 @media (max-width: 600px) {
@@ -91,6 +100,7 @@ require_once __DIR__ . '/includes/header.php';
             <button type="button" class="ap-tab active" data-filter="mine" onclick="apSetFilter('mine')"></button>
             <button type="button" class="ap-tab" data-filter="decided" onclick="apSetFilter('decided')"></button>
         </div>
+        <div id="apPoList"></div><?php /* 7.0.0 PO stage 2: purchase orders waiting on me - drawn by apPoLoad() */ ?>
         <div id="apAway" class="ap-away" style="display:none"></div>
         <?php /* Empty until there is something to say - see my-equipment.php. */ ?>
         <div id="apList"></div>
@@ -238,6 +248,54 @@ async function apDecide(id, decision, btn) {
     }
 }
 
+// ---- 7.0.0 PO stage 2: purchase orders waiting on me (api/self-service/po_approvals.php) ----
+// The server asks the approval engine, of each PO's current step, whether this person may
+// decide it - nothing here grants anything. Hidden entirely when there are none.
+const apPoMoney = (n, cur) => { if (n == null) return ''; try { return new Intl.NumberFormat(undefined, { style: 'currency', currency: cur || 'GBP' }).format(n); } catch (e) { return (cur || '') + ' ' + n; } };
+async function apPoLoad() {
+    const box = document.getElementById('apPoList');
+    let data;
+    try { data = await (await fetch('../api/self-service/po_approvals.php')).json(); } catch (e) { box.innerHTML = ''; return; }
+    if (!data.success || !data.items.length) { box.innerHTML = ''; return; }
+    const row = (k, v) => v ? '<dt>' + apEsc(apT(k)) + '</dt><dd>' + apEsc(v) + '</dd>' : '';
+    box.innerHTML = '<h2 class="ap-po-h">' + apEsc(apT('po_title')) + '</h2>' + data.items.map(po => {
+        const lines = po.lines && po.lines.length ? '<table class="ap-po-lines"><tbody>' + po.lines.map(l => '<tr><td>' + apEsc(l.description) + '</td><td class="num">' + apEsc(l.quantity)
+            + '</td><td class="num">' + apEsc(apPoMoney(l.line_total, po.currency)) + '</td></tr>').join('') + '</tbody></table>' : '';
+        const earlier = po.signoffs.length ? '<div class="ap-as"><strong>' + apEsc(apT('po_earlier')) + ':</strong> '
+            + po.signoffs.map(x => apEsc((x.step || '') + ' - ' + apT('po_decision_' + x.decision) + ' (' + (x.who || '') + ')')).join('; ') + '</div>' : '';
+        return '<article class="ap-card" id="apPo' + po.id + '"><h2>' + apEsc(po.number + ' - ' + po.title) + '</h2>'
+            + '<div class="ap-as">' + apEsc(apT('po_step', { step: po.step })) + '</div>'
+            + '<dl class="ap-answers">' + row('po_from_to', po.party) + row('po_total', apPoMoney(po.total, po.currency)) + row('po_category', po.category)
+            + row('po_cost_centre', po.cost_centre) + row('po_requested_by', po.requested_by) + row('po_their_ref', po.their_reference)
+            + row('po_date', po.po_date ? (window.fmtDate ? window.fmtDate(po.po_date) : po.po_date) : '') + row('po_notes', po.notes) + '</dl>'
+            + lines + earlier
+            + (po.documents ? '<p class="ap-po-hint">' + apEsc(apT('po_documents', { n: po.documents })) + '</p>' : '')
+            + '<input class="ap-po-name" id="apPoName' + po.id + '" maxlength="150" autocomplete="name" placeholder="' + apEsc(apT('po_typed_name')) + '" aria-label="' + apEsc(apT('po_typed_name')) + '">'
+            + '<textarea class="ap-note" id="apPoNote' + po.id + '" maxlength="2000" placeholder="' + apEsc(apT('po_note_ph')) + '"></textarea>'
+            + '<p class="ap-po-hint">' + apEsc(apT('po_signed_hint')) + '</p>'
+            + '<div class="ap-actions"><button type="button" class="ap-btn approve" data-po="' + po.id + '" data-d="approved">' + apEsc(apT('approve')) + '</button>'
+            + '<button type="button" class="ap-btn" data-po="' + po.id + '" data-d="returned">' + apEsc(apT('po_return')) + '</button>'
+            + '<button type="button" class="ap-btn reject" data-po="' + po.id + '" data-d="rejected">' + apEsc(apT('reject')) + '</button></div></article>';
+    }).join('');
+    box.querySelectorAll('[data-po]').forEach(b => b.addEventListener('click', () => apPoDecide(Number(b.dataset.po), b.dataset.d)));
+}
+async function apPoDecide(id, decision) {
+    const card = document.getElementById('apPo' + id);
+    card.querySelectorAll('button').forEach(b => b.disabled = true);
+    try {
+        const r = await (await fetch('../api/self-service/po_approvals.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ action: 'decide', id: id, decision: decision, typed_name: document.getElementById('apPoName' + id).value,
+                                   comment: document.getElementById('apPoNote' + id).value }) })).json();
+        if (!r.success) { showToast(r.error || apT('decide_failed'), 'error'); card.querySelectorAll('button').forEach(b => b.disabled = false); return; }
+        showToast(apT('po_done_' + r.result), 'success');
+        apPoLoad();
+    } catch (e) {
+        showToast(apT('decide_failed'), 'error');
+        card.querySelectorAll('button').forEach(b => b.disabled = false);
+    }
+}
+
+apPoLoad();
 apLoad();
 JS;
 

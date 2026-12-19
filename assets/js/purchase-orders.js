@@ -51,7 +51,7 @@
             if (!d.success) return;
             $('poTiles').innerHTML = d.tiles.map(x => {
                 const label = x.label || T('tiles.' + x.key);
-                const cls = x.key === 'overdue' && x.count ? ' warn' : (x.key === 'approved' ? ' good' : '');
+                const cls = (x.key === 'overdue' || x.key === 'mine') && x.count ? ' warn' : (x.key === 'approved' ? ' good' : '');
                 const title = x.key === 'overdue' ? ' title="' + esc(T('tiles.overdue_hint', { n: d.overdue_days })) + '"' : '';
                 return '<button type="button" class="po-tile' + cls + (tile === x.key ? ' active' : '') + '" data-tile="' + esc(x.key) + '" data-label="' + esc(label) + '"' + title + '>'
                      + '<span class="po-tile-n">' + x.count + '</span><span class="po-tile-l">' + esc(label) + '</span></button>';

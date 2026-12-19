@@ -155,8 +155,17 @@ try {
     ok('the second vote passes the team step; the skipped step is passed over to the manager', $r['result'] === 'passed' && (int)$a['step_no'] === 4 && $a['approver_kind'] === 'manager');
     ok('the manager step shows its own status', (int)$status($p1)['id'] === $managerStatus, $status($p1)['name']);
     ok('the manager is the Requested by person\'s manager, deciding as a person', approvalMayDecide($conn, $a, 0, $boss) && !approvalMayDecide($conn, $a, 0, $asker));
-    $r = approvalDecide($conn, (int)$a['id'], ['user_id' => $boss], 'approved', 'ZZ Boss', 'ZZ approved', $ip);
-    ok('the manager approves: fully approved', $r['result'] === 'approved' && $r['approval']['status'] === 'approved');
+    // Slice 4: the manager is a person, so they decide on the portal's Approvals page.
+    $portal = PurchaseOrdersService::portalApprovals($conn, $boss);
+    ok('the portal lists the PO for the manager, with what they need to decide', count($portal) === 1 && $portal[0]['id'] === $p1
+        && strpos($portal[0]['step'], 'Manager') !== false && $portal[0]['requested_by'] === 'ZZ Asker' && !isset($portal[0]['signoffs'][0]['ip_address']));
+    ok('...and for nobody else', PurchaseOrdersService::portalApprovals($conn, $loner) === [] && PurchaseOrdersService::portalApprovals($conn, $asker) === []);
+    ok('the portal Approvals tab shows for the manager', PurchaseOrdersService::userIsApprover($conn, $boss));
+    ok('...not for a person nothing ever waited on', !PurchaseOrdersService::userIsApprover($conn, $loner));
+    ok('a person it is not waiting on is refused', threw(fn() => PurchaseOrdersService::decideApprovalAsPerson($conn, $loner, $p1, 'approved', 'ZZ Loner', '', $ip)) !== null);
+    $r = PurchaseOrdersService::decideApprovalAsPerson($conn, $boss, $p1, 'approved', 'ZZ Boss', 'ZZ approved', $ip);
+    ok('the manager approves on the portal: fully approved', $r['result'] === 'approved' && $r['approval']['status'] === 'approved');
+    ok('once decided it leaves their list, but the tab stays (they have signed one)', PurchaseOrdersService::portalApprovals($conn, $boss) === [] && PurchaseOrdersService::userIsApprover($conn, $boss));
     ok('the PO shows Fully approved', $status($p1)['stage'] === 'approved', $status($p1)['name']);
 
     $so = approvalSignoffs($conn, (int)$a['id']);
@@ -217,6 +226,10 @@ try {
     echo "\nWaiting for me, restart setting, delete\n" . str_repeat('=', 72) . "\n";
     $mine = approvalWaitingFor($conn, $m2);
     ok('a team member sees it in Waiting for me', in_array($p3, array_column($mine, 'subject_id'), true));
+    ok('PurchaseOrdersService::waitingOn() agrees', in_array($p3, PurchaseOrdersService::waitingOn($conn, $m2), true));
+    $mctx = new ActorContext($m2, null, 'ui', 'en', 'ZZ Member2');
+    $tiles = array_column(PurchaseOrdersService::dashboard($conn, $ctx)['tiles'], 'key');
+    ok('the dashboard has a Waiting for me tile, first', ($tiles[0] ?? '') === 'mine');
     ok('someone who has already voted does not', !in_array($p2, array_column(approvalWaitingFor($conn, $m1), 'subject_id'), true));
 
     PurchaseOrdersService::writeSettings($conn, ['po_approval_restart' => '1']);

@@ -111,6 +111,7 @@ return [
         'price_pill_title'   => 'Its price in the portal catalogue',
     ],
     'approval' => [
+        'po_waiting'     => 'Purchase orders waiting for you ({n})',   // 7.0.0 PO stage 2
         // Config modal (forms/index.php)
         'modal_title'      => 'Approval settings',
         'modal_intro'      => "Require approval of a catalogue request before a ticket is raised - by staff, the requester's manager or a cost centre's owner. Approving the last step raises the ticket automatically; rejecting turns it down.",

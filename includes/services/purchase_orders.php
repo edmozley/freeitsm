@@ -399,7 +399,13 @@ final class PurchaseOrdersService
         $days = self::settings($conn)['overdue_days'];
         $rows = array_map(function ($r) use ($days) { return self::shape($r, $days); }, $st->fetchAll(PDO::FETCH_ASSOC));
         if (!empty($f['overdue'])) $rows = array_values(array_filter($rows, function ($r) { return $r['overdue']; }));
-        if (!empty($f['tile'])) $rows = array_values(array_filter($rows, function ($r) use ($f) { return self::inTile($r, (string)$f['tile']); }));
+        if (!empty($f['tile']) && $f['tile'] === 'mine') {
+            // 7.0.0 stage 2: waiting on me - asked of the approval engine, never stored.
+            $mine = self::waitingOn($conn, $ctx->actorId);
+            $rows = array_values(array_filter($rows, function ($r) use ($mine) { return in_array($r['id'], $mine, true); }));
+        } elseif (!empty($f['tile'])) {
+            $rows = array_values(array_filter($rows, function ($r) use ($f) { return self::inTile($r, (string)$f['tile']); }));
+        }
         return $rows;
     }
 
@@ -412,10 +418,16 @@ final class PurchaseOrdersService
     public static function dashboard(PDO $conn, ActorContext $ctx): array
     {
         $rows = self::list($conn, $ctx, ['limit' => 500]);
-        $tiles = [
+        $tiles = [];
+        if (self::stage2Ready($conn) && approvalsReady($conn)) {
+            // 7.0.0 stage 2: the POs whose current step this person may decide, first.
+            $mine = self::waitingOn($conn, $ctx->actorId);
+            $tiles[] = ['key' => 'mine', 'count' => count(array_filter($rows, function ($r) use ($mine) { return in_array($r['id'], $mine, true); }))];
+        }
+        $tiles = array_merge($tiles, [
             ['key' => 'received', 'count' => count(array_filter($rows, function ($r) { return $r['direction'] === 'received'; }))],
             ['key' => 'new',      'count' => count(array_filter($rows, function ($r) { return self::inTile($r, 'new'); }))],
-        ];
+        ]);
         foreach (self::statuses($conn, true) as $s) {
             if ($s['stage'] !== 'approval') continue;
             $tiles[] = ['key' => 'status:' . $s['id'], 'label' => $s['name'], 'count' => count(array_filter($rows, function ($r) use ($s) { return $r['status_id'] === $s['id']; }))];
@@ -781,6 +793,14 @@ final class PurchaseOrdersService
         foreach ($ids as $k => $cid) $st->execute([($k + 1) * 10, $cid]);
     }
 
+    /** Ids of the POs whose current step this analyst may decide now (approvalWaitingFor). */
+    public static function waitingOn(PDO $conn, int $analystId): array
+    {
+        if (!self::stage2Ready($conn) || !approvalsReady($conn)) return [];
+        return array_values(array_map(function ($w) { return (int)$w['subject_id']; },
+            array_filter(approvalWaitingFor($conn, $analystId), function ($w) { return $w['subject_type'] === 'purchase_order'; })));
+    }
+
     /** The fields a step's "Only when" (and a chain's "Use this chain when") can look at. */
     public static function approvalFieldLabels(): array
     {
@@ -968,6 +988,68 @@ final class PurchaseOrdersService
         if (!$a) throw new ServiceError('validation', 'approval', 'It is not in approval.');
         try {
             return approvalOverride($conn, (int)$a['id'], $ctx->actorId, $decision, $typedName, $reason, $ip);
+        } catch (InvalidArgumentException $e) {
+            throw new ServiceError('validation', 'approval', $e->getMessage());
+        }
+    }
+
+    /**
+     * The portal's Approvals page (7.0.0 stage 2): the POs whose current step this PERSON
+     * (users.id - a manager or a cost centre owner, not staff) may decide now, with what
+     * they need to decide it. Asked of the engine every time; nothing here is stored.
+     *
+     * TRAP: a person sees only what their step needs - no IP addresses of earlier sign-offs,
+     * no documents (Files access for portal accounts is its own, security-sensitive change;
+     * decided 19 Dec 2026, wiki Purchase-Orders-Design), no links to staff records.
+     */
+    public static function portalApprovals(PDO $conn, int $userId): array
+    {
+        if ($userId <= 0 || !self::stage2Ready($conn) || !approvalsReady($conn)) return [];
+        $out = [];
+        foreach (approvalWaitingFor($conn, 0, $userId) as $w) {
+            if ($w['subject_type'] !== 'purchase_order') continue;
+            $po = self::summaryRow($conn, $w['subject_id']);
+            if (!$po) continue;
+            $view = approvalView($conn, 'purchase_order', $w['subject_id']);
+            $docs = $conn->prepare("SELECT COUNT(*) FROM files_items WHERE folder_id = (SELECT files_folder_id FROM purchase_orders WHERE id = ?) AND deleted_datetime IS NULL");
+            try { $docs->execute([$w['subject_id']]); $nDocs = (int)$docs->fetchColumn(); } catch (Throwable $e) { $nDocs = 0; }
+            $out[] = [
+                'id' => $po['id'], 'number' => $po['number'], 'title' => $po['title'], 'direction' => $po['direction'],
+                'party' => $po['party'], 'their_reference' => $po['their_reference'], 'po_date' => $po['po_date'],
+                'currency' => $po['currency'], 'total' => $po['total'], 'category' => $po['category'], 'cost_centre' => $po['cost_centre'],
+                'requested_by' => $po['requested_by'], 'notes' => $po['notes'], 'lines' => self::lines($conn, $po['id']),
+                'documents' => $nDocs, 'step' => $w['step'], 'since' => $w['since'],
+                'steps' => $view ? $view['steps'] : [],
+                'signoffs' => $view ? array_map(function ($x) {
+                    return ['when' => $x['decided_datetime'], 'step' => $x['step_name'], 'decision' => $x['decision'],
+                            'who' => $x['analyst_name'] ?: $x['user_name'], 'comment' => $x['comment']];
+                }, $view['signoffs']) : [],
+            ];
+        }
+        return $out;
+    }
+
+    /**
+     * Should this person see the portal's Approvals tab for POs? Yes when a PO is waiting
+     * on them now, or they have signed one before (so the decided ones stay findable).
+     */
+    public static function userIsApprover(PDO $conn, int $userId): bool
+    {
+        if ($userId <= 0 || !self::stage2Ready($conn) || !approvalsReady($conn)) return false;
+        $st = $conn->prepare("SELECT 1 FROM approval_signoffs s JOIN approvals a ON a.id = s.approval_id
+                               WHERE s.user_id = ? AND a.subject_type = 'purchase_order' LIMIT 1");
+        $st->execute([$userId]);
+        return (bool)$st->fetchColumn() || (bool)self::portalApprovals($conn, $userId);
+    }
+
+    /** A person (portal) decides the PO step waiting on them. The engine checks they may, now. */
+    public static function decideApprovalAsPerson(PDO $conn, int $userId, int $id, string $decision, string $typedName, string $comment, string $ip): array
+    {
+        if ($userId <= 0 || !self::stage2Ready($conn) || !approvalsReady($conn)) throw new ServiceError('validation', 'approval', 'It is not waiting on you.');
+        $a = approvalLatest($conn, 'purchase_order', $id);
+        if (!$a || !approvalMayDecide($conn, $a, 0, $userId)) throw new ServiceError('validation', 'approval', 'It is not waiting on you.');
+        try {
+            return approvalDecide($conn, (int)$a['id'], ['user_id' => $userId], $decision, $typedName, $comment, $ip);
         } catch (InvalidArgumentException $e) {
             throw new ServiceError('validation', 'approval', $e->getMessage());
         }
