@@ -58,7 +58,7 @@ $panel = function (string $id) use ($activeTabId) {
     <title><?php echo htmlspecialchars(pageTitle('purchase-orders', t('purchase-orders.nav.settings'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=31">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../../assets/css/purchase-orders.css?v=11">
+    <link rel="stylesheet" href="../../assets/css/purchase-orders.css?v=12">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -104,6 +104,10 @@ $panel = function (string $id) use ($activeTabId) {
             $row($S('send_terms'), $S('send_terms_desc'),
                 '<textarea id="gSendTerms" rows="4" maxlength="4000" placeholder="' . $S('send_terms_ph') . '"></textarea>'
                 . '<div class="dflt">' . $S('default_is', ['v' => t('purchase-orders.settings.send_terms_none')]) . '</div>', 'gSendTerms');
+            // Several companies (Ed, 19 Dec 2026): each company's own mailbox and terms - drawn by the script only
+            // when there is more than one company.
+            echo '<div id="gCompanies" hidden><div class="set-row po-set-companies"><div><div class="lbl">' . $S('send_companies') . '</div><div class="desc">' . $S('send_companies_desc') . '</div></div>'
+               . '<div><table class="po-set-table"><thead><tr><th>' . $S('col_company') . '</th><th>' . $S('send_mailbox') . '</th><th>' . $S('send_terms') . '</th></tr></thead><tbody id="gCompaniesBody"></tbody></table></div></div></div>';
             $row($S('overdue_days'), $S('overdue_hint'),
                 '<div class="po-set-pair"><input type="number" id="gDays" min="1" max="90"> <span>' . $S('working_days') . '</span></div>'
                 . '<div class="dflt">' . $S('default_is', ['v' => '5']) . '</div>', 'gDays');
@@ -328,6 +332,7 @@ $panel = function (string $id) use ($activeTabId) {
                 <div class="form-group"><label for="xmPercent"><?php echo $S('tax_percent'); ?></label><input type="number" id="xmPercent" min="0" max="100" step="0.001"></div>
                 <label class="po-set-check"><input type="checkbox" id="xmDefault"> <?php echo $S('tax_default'); ?></label>
                 <p class="po-set-hint"><?php echo $S('tax_default_hint'); ?></p>
+                <div class="form-group" id="xmCompaniesBox" hidden><label><?php echo $S('tax_companies'); ?></label><div id="xmCompanies" class="po-set-checks"></div><p class="po-set-hint"><?php echo $S('tax_companies_hint'); ?></p></div>
                 <label class="po-set-check"><input type="checkbox" id="xmActive" checked> <?php echo $S('tax_active'); ?></label>
                 <p class="po-set-hint"><?php echo $S('tax_active_hint'); ?></p>
             </div>
@@ -392,7 +397,7 @@ $panel = function (string $id) use ($activeTabId) {
         </div>
     </div>
 
-    <script src="../../assets/js/purchase-orders-settings.js?v=12"></script>
+    <script src="../../assets/js/purchase-orders-settings.js?v=13"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

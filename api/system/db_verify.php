@@ -81,6 +81,7 @@ $primaryKeys = [
     'project_number_counters'   => 'counter_key',   // and for project numbers (6.4.0)
     'purchase_order_number_counters' => 'counter_key',   // and for purchase order numbers (7.0.0)
     'purchase_order_budget_number_counters' => 'counter_key',   // and PO budget ids (7.0.0 stage 3)
+    'purchase_order_company_settings' => 'tenant_id',   // 7.0.0 stage 3: one row per company
     'job_schedules'             => 'job_key',       // one row per job, claimed by one atomic UPDATE (#233)
     'attachment_text'           => 'attachment_id',
     'document_text'             => 'document_id',
@@ -103,6 +104,7 @@ $primaryKeys = [
     'project_number_values'     => ['project_id', 'list_id'],   // 6.4.0: one value per list per project
     'purchase_order_number_values' => ['purchase_order_id', 'list_id'],   // 7.0.0: one value per list per PO
     'purchase_order_budget_number_values' => ['budget_id', 'list_id'],    // 7.0.0 stage 3: per budget
+    'purchase_order_tax_rate_companies' => ['rate_id', 'tenant_id'],      // 7.0.0 stage 3: a rate's companies
     // 3.3.0: one row per project, day and status - the cumulative flow diagram.
     'project_task_flow'         => ['project_id', 'day', 'status_id'],
     // Microsoft Teams alerts: one workflow per channel and alert.
@@ -3489,6 +3491,8 @@ try {
         ['purchase_order_number_values', 'fk_ponv_po',                "ALTER TABLE purchase_order_number_values ADD CONSTRAINT fk_ponv_po FOREIGN KEY (purchase_order_id) REFERENCES purchase_orders (id) ON DELETE CASCADE"],
         ['purchase_order_number_values', 'fk_ponv_list',              "ALTER TABLE purchase_order_number_values ADD CONSTRAINT fk_ponv_list FOREIGN KEY (list_id) REFERENCES purchase_order_number_lists (id) ON DELETE CASCADE"],
         ['purchase_order_number_values', 'fk_ponv_value',             "ALTER TABLE purchase_order_number_values ADD CONSTRAINT fk_ponv_value FOREIGN KEY (value_id) REFERENCES purchase_order_number_list_values (id)"],
+        // 7.0.0 stage 3: a tax rate's companies
+        ['purchase_order_tax_rate_companies', 'fk_potrc_rate', "ALTER TABLE purchase_order_tax_rate_companies ADD CONSTRAINT fk_potrc_rate FOREIGN KEY (rate_id) REFERENCES purchase_order_tax_rates (id) ON DELETE CASCADE"],
         // 7.0.0 stage 3: PO budget ids
         ['purchase_order_budget_number_list_values', 'fk_pobnlv_list', "ALTER TABLE purchase_order_budget_number_list_values ADD CONSTRAINT fk_pobnlv_list FOREIGN KEY (list_id) REFERENCES purchase_order_budget_number_lists (id) ON DELETE CASCADE"],
         ['purchase_order_budget_number_values', 'fk_pobnv_budget',     "ALTER TABLE purchase_order_budget_number_values ADD CONSTRAINT fk_pobnv_budget FOREIGN KEY (budget_id) REFERENCES purchase_order_budgets (id) ON DELETE CASCADE"],

@@ -140,6 +140,10 @@
 .po-line-btns .btn + .btn { margin-left: var(--space-1, 4px); }
 #poLinesCard .po-card-head { display: flex; align-items: center; gap: var(--space-3, 12px); }
 #poLinesCard .po-card-head #poReceive { margin-left: auto; }
+/* 7.0.0 stage 3 (several companies): each company's own mailbox and terms - a full-width table */
+.po-settings .set-row.po-set-companies { grid-template-columns: 1fr; }
+.po-set-companies textarea { width: 100%; min-width: 220px; }
+.po-set-checks { display: flex; flex-direction: column; gap: var(--space-1, 4px); }
 /* 7.0.0 stage 3: the budget year's day and month side by side */
 .po-settings .set-row .po-set-pair select { width: auto; flex: 1 1 0; min-width: 0; }
 .po-set-hint { margin: var(--space-1, 4px) 0 0; font-size: var(--font-size-md, 13px); color: var(--text-dim); line-height: 1.5; }

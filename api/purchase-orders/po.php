@@ -72,7 +72,8 @@ try {
                 'currencies' => Money::favourites(),
                 'can_register' => analystHasCapability($conn, $analystId, Cap::PURCHASE_ORDERS_REGISTER),
                 'categories' => PurchaseOrdersService::categories($conn, true),   // 7.0.0 stage 2
-                'tax_rates' => PurchaseOrderTax::rates($conn, true),               // 7.0.0 stage 3 - empty = no tax shown
+                'tax_rates' => PurchaseOrderTax::rates($conn, true),               // 7.0.0 stage 3 - empty = no tax shown; each says its companies
+                'company_id' => getActiveTenantId($conn, $analystId),               // a new PO's company - the rates offered follow it
                 'budgets_ready' => PurchaseOrderBudgets::ready($conn),             // 7.0.0 stage 3 - the form asks budgets.php?action=options
                 'actual_ready' => PurchaseOrdersService::deliveryCostReady($conn), // 7.0.0 stage 3 - Actual cost on issued POs
                 'stage2' => PurchaseOrdersService::stage2Ready($conn),

@@ -736,7 +736,7 @@ final class PurchaseOrdersService
         if ($total !== null && $total < 0) throw new ServiceError('validation', 'invalid_field', 'The total cannot be negative.');
 
         // 7.0.0 stage 3: tax. Worked out here, once, and stored - see purchase_order_tax.php.
-        $taxRow = self::taxFor($conn, $settings, $in, $before, $total, $lines, $id);
+        $taxRow = self::taxFor($conn, $settings, $in, $before, $total, $lines, $id, $tenantId !== null ? (int)$tenantId : getDefaultTenantId($conn));
         if (array_key_exists('total', $taxRow)) $total = $taxRow['total'];
         unset($taxRow['total']);
         // 7.0.0 stage 3: the budget - issued POs only, same company and currency (or picked for it).
@@ -924,7 +924,7 @@ final class PurchaseOrdersService
      * $lines is filled in by reference with each line's net, tax and percent.
      * The returned 'total' (when present) replaces the PO's total: the gross.
      */
-    private static function taxFor(PDO $conn, array $settings, array $in, ?array $before, ?float $total, ?array &$lines, ?int $id): array
+    private static function taxFor(PDO $conn, array $settings, array $in, ?array $before, ?float $total, ?array &$lines, ?int $id, ?int $tenantId = null): array
     {
         if (!PurchaseOrderTax::ready($conn)) {
             if ($lines !== null) foreach ($lines as &$l0) { $l0['tax_percent'] = $l0['line_net'] = $l0['line_tax'] = null; }
@@ -944,7 +944,7 @@ final class PurchaseOrdersService
             }
             $any = false; $net = $tax = $gross = 0.0;
             foreach ($lines as &$l) {
-                $p = PurchaseOrderTax::checkRate($map, $l['tax_rate_id'], in_array((int)$l['tax_rate_id'], $kept, true) ? $l['tax_rate_id'] : null);
+                $p = PurchaseOrderTax::checkRate($map, $l['tax_rate_id'], in_array((int)$l['tax_rate_id'], $kept, true) ? $l['tax_rate_id'] : null, $tenantId);
                 $s = PurchaseOrderTax::split($l['line_total'], $p, $incl);
                 $l['tax_percent'] = $p;
                 $l['line_net'] = $p !== null ? $s['net'] : null;
@@ -967,7 +967,7 @@ final class PurchaseOrdersService
         if ($before && !array_key_exists('total', $in) && $before['total'] !== null) {
             $total = ($before['total_net'] !== null && !$incl) ? (float)$before['total_net'] : (float)$before['total'];
         }
-        $p = PurchaseOrderTax::checkRate($map, $rateId, $before['tax_rate_id'] ?? null);
+        $p = PurchaseOrderTax::checkRate($map, $rateId, $before['tax_rate_id'] ?? null, $tenantId);
         // No rate: no tax, and the total is the amount as typed (a net-typed PO drops its tax).
         if ($p === null || $total === null) return $none + ($total !== null ? ['total' => round($total, 2)] : []);
         $s = PurchaseOrderTax::split($total, $p, $incl);
@@ -1032,6 +1032,94 @@ final class PurchaseOrdersService
     // point of approving an issued PO is that nothing leaves before then (stage 3 decision).
     // With no chains set up, a team that does not approve can still send.
 
+    /** A company's name, or '' (the approval condition "Company"). */
+    private static function companyName(PDO $conn, $tenantId): string
+    {
+        $tid = $tenantId ? (int)$tenantId : getDefaultTenantId($conn);
+        $st = $conn->prepare("SELECT name FROM tenants WHERE id = ?");
+        $st->execute([$tid]);
+        return (string)($st->fetchColumn() ?: '');
+    }
+
+    /** Who an issued PO is from: its company's name, logo (else the organisation's) and tax ID. */
+    public static function companyFrom(PDO $conn, $tenantId): array
+    {
+        require_once __DIR__ . '/../branding.php';
+        require_once __DIR__ . '/../system_name.php';
+        $tid = $tenantId ? (int)$tenantId : getDefaultTenantId($conn);
+        $st = $conn->prepare("SELECT name, logo_path, tax_id FROM tenants WHERE id = ?");
+        $st->execute([$tid]);
+        $t = $st->fetch(PDO::FETCH_ASSOC) ?: [];
+        $logo = null;
+        $rel = (string)($t['logo_path'] ?? '');
+        if ($rel !== '' && strpos($rel, '..') === false && file_exists(__DIR__ . '/../../' . $rel)) $logo = (defined('BASE_URL') ? BASE_URL : '/') . $rel;
+        if (!$logo) $logo = brandingCustomLogoUrl($conn);
+        // A single-company install's one company is often still called "Default" - the
+        // organisation's own name reads better there.
+        $name = (string)($t['name'] ?? '');
+        if ($name === '' || (!isMultiTenant($conn) && function_exists('systemName'))) $name = function_exists('systemName') ? systemName() : $name;
+        return ['name' => $name, 'logo' => $logo, 'tax_id' => ($t['tax_id'] ?? '') !== '' ? $t['tax_id'] : null];
+    }
+
+    /**
+     * The mailbox and terms a company's POs are sent with (several companies, Ed 19 Dec 2026):
+     * its own when set (purchase_order_company_settings), else the install's (Settings -> General).
+     */
+    public static function sendSettingsFor(PDO $conn, $tenantId): array
+    {
+        $s = self::settings($conn);
+        $out = ['mailbox_id' => $s['send_mailbox_id'], 'terms' => $s['send_terms']];
+        $tid = $tenantId ? (int)$tenantId : getDefaultTenantId($conn);
+        try {
+            $st = $conn->prepare("SELECT send_mailbox_id, send_terms FROM purchase_order_company_settings WHERE tenant_id = ?");
+            $st->execute([$tid]);
+            if ($r = $st->fetch(PDO::FETCH_ASSOC)) {
+                if ($r['send_mailbox_id'] !== null) $out['mailbox_id'] = (int)$r['send_mailbox_id'];
+                if ($r['send_terms'] !== null && $r['send_terms'] !== '') $out['terms'] = (string)$r['send_terms'];
+            }
+        } catch (Throwable $e) { /* before Database Verification: the install's */ }
+        return $out;
+    }
+
+    /** Every company's own sending mailbox and terms, for Settings -> General. */
+    public static function companySendSettings(PDO $conn): array
+    {
+        $own = [];
+        try {
+            foreach ($conn->query("SELECT tenant_id, send_mailbox_id, send_terms FROM purchase_order_company_settings")->fetchAll(PDO::FETCH_ASSOC) as $r) $own[(int)$r['tenant_id']] = $r;
+        } catch (Throwable $e) { return []; }
+        $out = [];
+        foreach ($conn->query("SELECT id, name FROM tenants WHERE is_active = 1 ORDER BY name")->fetchAll(PDO::FETCH_ASSOC) as $t) {
+            $r = $own[(int)$t['id']] ?? null;
+            $out[] = ['tenant_id' => (int)$t['id'], 'name' => $t['name'],
+                      'send_mailbox_id' => $r && $r['send_mailbox_id'] !== null ? (int)$r['send_mailbox_id'] : null,
+                      'send_terms' => $r ? (string)($r['send_terms'] ?? '') : ''];
+        }
+        return $out;
+    }
+
+    /** Saves the companies' own mailbox and terms - blank = the install's. */
+    public static function saveCompanySendSettings(PDO $conn, array $rows): void
+    {
+        $up = $conn->prepare("INSERT INTO purchase_order_company_settings (tenant_id, send_mailbox_id, send_terms) VALUES (?, ?, ?)
+                              ON DUPLICATE KEY UPDATE send_mailbox_id = VALUES(send_mailbox_id), send_terms = VALUES(send_terms)");
+        foreach ($rows as $r) {
+            $tid = (int)($r['tenant_id'] ?? 0);
+            $chk = $conn->prepare("SELECT 1 FROM tenants WHERE id = ?");
+            $chk->execute([$tid]);
+            if (!$chk->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'Choose companies from the list.');
+            $mb = (int)($r['send_mailbox_id'] ?? 0) ?: null;
+            if ($mb) {
+                $m = $conn->prepare("SELECT 1 FROM target_mailboxes WHERE id = ? AND is_active = 1");
+                $m->execute([$mb]);
+                if (!$m->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'Choose a mailbox from the list.');
+            }
+            $terms = str_replace("\r\n", "\n", trim((string)($r['send_terms'] ?? '')));
+            if (mb_strlen($terms) > 4000) throw new ServiceError('validation', 'invalid_field', 'The terms are up to 4,000 characters.');
+            $up->execute([$tid, $mb, $terms !== '' ? $terms : null]);
+        }
+    }
+
     /** What the Send button needs to know: can it be sent, from where, to whom, with what. */
     public static function supplierSendInfo(PDO $conn, int $id): array
     {
@@ -1045,10 +1133,11 @@ final class PurchaseOrdersService
             $a = approvalLatest($conn, 'purchase_order', $id);
             if ($chains && (!$a || $a['status'] !== 'approved')) $blocked = 'It needs to be fully approved before it is sent.';
         }
+        $send = self::sendSettingsFor($conn, $po ? $po['tenant_id'] : null);   // the company's own, else the install's
         $mailbox = null;
-        if ($s['send_mailbox_id']) {
+        if ($send['mailbox_id']) {
             $mb = $conn->prepare("SELECT name FROM target_mailboxes WHERE id = ? AND is_active = 1");
-            $mb->execute([$s['send_mailbox_id']]);
+            $mb->execute([$send['mailbox_id']]);
             $mailbox = $mb->fetchColumn() ?: null;
         }
         $to = []; $supplier = null;
@@ -1067,11 +1156,12 @@ final class PurchaseOrdersService
         $last = $conn->prepare("SELECT new_value, created_datetime FROM purchase_order_audit WHERE purchase_order_id = ? AND field_name = 'sent_to_supplier' ORDER BY id DESC LIMIT 1");
         $last->execute([$id]);
         $sent = $last->fetch(PDO::FETCH_ASSOC) ?: null;
-        require_once __DIR__ . '/../branding.php';
-        require_once __DIR__ . '/../system_name.php';   // systemName() - the organisation the PO is from
+        // TRAP (Ed, 19 Dec 2026 - several companies): the PO is FROM ITS OWN COMPANY - its name,
+        // its logo (else the organisation's) and its tax ID - never the install's name.
+        $from = self::companyFrom($conn, $po ? $po['tenant_id'] : null);
         return ['blocked' => $blocked, 'mailbox' => $mailbox, 'to' => $to, 'supplier' => $supplier,
-                'org' => function_exists('systemName') ? systemName() : '', 'logo' => $s['send_logo'] ? brandingCustomLogoUrl($conn) : null,
-                'terms' => $s['send_terms'], 'sent' => $sent ? ['to' => $sent['new_value'], 'when' => $sent['created_datetime']] : null];
+                'org' => $from['name'], 'tax_id' => $from['tax_id'], 'logo' => $s['send_logo'] ? $from['logo'] : null,
+                'terms' => $send['terms'], 'sent' => $sent ? ['to' => $sent['new_value'], 'when' => $sent['created_datetime']] : null];
     }
 
     /**
@@ -1106,7 +1196,7 @@ final class PurchaseOrdersService
         require_once __DIR__ . '/../mailbox_graph.php';
         require_once __DIR__ . '/../i18n.php';
         $mb = $conn->prepare('SELECT * FROM target_mailboxes WHERE id = ? AND is_active = 1');
-        $mb->execute([$s['send_mailbox_id']]);
+        $mb->execute([self::sendSettingsFor($conn, $po['tenant_id'])['mailbox_id']]);
         $row = $mb->fetch(PDO::FETCH_ASSOC);
         $mailbox = $row ? decryptMailboxRow($row) : null;
         $fileName = 'Purchase order ' . $po['number'] . '.pdf';
@@ -1408,7 +1498,7 @@ final class PurchaseOrdersService
     /** The fields a step's "Only when" (and a chain's "Use this chain when") can look at. */
     public static function approvalFieldLabels(): array
     {
-        return ['Total', 'Category', 'Cost centre', 'Direction', 'Supplier'];
+        return ['Total', 'Category', 'Cost centre', 'Direction', 'Supplier', 'Company'];   // Company: 7.0.0 stage 3 (Ed - several companies)
     }
 
     /** Engine: what it needs to know about a PO. Null when it has gone. */
@@ -1443,6 +1533,7 @@ final class PurchaseOrdersService
             'cost centre' => (string)($po['cost_centre'] ?? ''),
             'direction'   => (string)$po['direction'],
             'supplier'    => (string)$po['party'],
+            'company'     => self::companyName($conn, $po['tenant_id']),
         ];
         $labels = [];
         foreach (array_merge(self::approvalFieldLabels(), ['Currency']) as $l) $labels[mb_strtolower($l)] = $l;

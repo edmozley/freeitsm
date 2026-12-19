@@ -70,6 +70,7 @@ return [
         'pdf_net'        => 'Net',
         'pdf_total'      => 'Total',
         'pdf_terms'      => 'Terms',
+        'pdf_tax_id'     => 'Tax ID: {id}',
         'pdf_footer'     => 'Please quote {number} on all correspondence and invoices.',
     ],
     // 7.0.0 stage 3: Budgets (#533) - purchase-orders/budgets.php
@@ -401,6 +402,12 @@ return [
         'send_terms_desc' => 'Printed under the totals - delivery address, invoicing instructions, your terms and conditions. Plain text.',
         'send_terms_ph'  => 'e.g. Please quote our PO number on your invoice. Deliver to: ...',
         'send_terms_none' => 'none',
+        'send_companies' => 'Each company\'s own',
+        'send_companies_desc' => 'With several companies, a company can send its purchase orders from its own mailbox, with its own terms. Left as they are, the ones above are used.',
+        'send_same'      => 'Same as above',
+        'col_company'    => 'Company',
+        'tax_companies'  => 'Companies',
+        'tax_companies_hint' => 'Tick the companies that use this rate - VAT in one country, GST in another. None ticked: every company.',
         // 7.0.0 stage 3: Budgets tab (#533)
         'tab_budgets'    => 'Budgets',
         'budgets_intro'  => 'Budgets are named pools of money for a budget year - Software licences, Hardware refresh - each tied to a cost centre if you like. Issued purchase orders count against them. Budgets themselves are added on the Budgets page.',
@@ -513,6 +520,7 @@ return [
         'field_cost_centre' => 'Cost centre',
         'field_direction' => 'Direction',
         'field_supplier' => 'Supplier',
+        'field_company'  => 'Company',   // 7.0.0 stage 3: several companies
         'categories_intro' => 'Every purchase order can have a category - hardware, software, services... Approval chains can be chosen by it, and the list can be filtered by it.',
         'categories_none' => 'No categories yet.',
         'category_name'  => 'Name',

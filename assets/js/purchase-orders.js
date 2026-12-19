@@ -459,7 +459,7 @@
         y += 26;
         doc.setFontSize(10); doc.setFont('helvetica', 'bold'); doc.text(S('pdf_from'), 15, y); doc.text(S('pdf_to'), 105, y);
         doc.setFont('helvetica', 'normal');
-        doc.text(doc.splitTextToSize(send.org || '', 85), 15, y + 5);
+        doc.text(doc.splitTextToSize((send.org || '') + (send.tax_id ? '\n' + S('pdf_tax_id', { id: send.tax_id }) : ''), 85), 15, y + 5);
         const sup = send.supplier || { name: po.party, address: [] };
         doc.text(doc.splitTextToSize([sup.name].concat(sup.address || []).join('\n'), 85), 105, y + 5);
         y += 10 + 5 * Math.max(1, (sup.address || []).length);
@@ -637,7 +637,9 @@
         $('poFormTitle').textContent = window.PO_ID ? T('form.edit_title', { number: po.number }) : T('form.register_title');
         const lines = look.settings.lines_enabled;
         // 7.0.0 stage 3: tax - nothing shows until a rate exists (or this PO already has tax).
-        const taxRates = (look.tax_rates || []).slice();
+        // Several companies: only the rates this PO's company uses (a rate with no companies is everyone's).
+        const poCompany = Number(po.tenant_id || look.company_id || 0);
+        const taxRates = (look.tax_rates || []).filter(x => !(x.companies || []).length || x.companies.includes(poCompany) || x.id === po.tax_rate_id);
         if (po.tax_rate_id && !taxRates.some(x => x.id === po.tax_rate_id)) taxRates.push({ id: po.tax_rate_id, name: po.tax_rate || '?', percent: po.tax_percent });   // a retired rate stays on its PO
         (po.lines || []).forEach(l => { if (l.tax_rate_id && !taxRates.some(x => x.id === l.tax_rate_id)) taxRates.push({ id: l.tax_rate_id, name: pctText(l.tax_percent), percent: l.tax_percent }); });
         const taxOn = taxRates.length > 0;

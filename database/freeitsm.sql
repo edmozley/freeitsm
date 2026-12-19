@@ -11991,6 +11991,25 @@ CREATE TABLE IF NOT EXISTS `purchase_order_tax_rates` (
     PRIMARY KEY (`id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 7.0.0 stage 3 (several companies, Ed 19 Dec 2026): a tax rate kept to some companies.
+-- No rows for a rate = every company uses it (a single-company install never has any).
+CREATE TABLE IF NOT EXISTS `purchase_order_tax_rate_companies` (
+    `rate_id`           INT NOT NULL,
+    `tenant_id`         INT NOT NULL,
+    PRIMARY KEY (`rate_id`, `tenant_id`),
+    CONSTRAINT `fk_potrc_rate` FOREIGN KEY (`rate_id`) REFERENCES `purchase_order_tax_rates` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+-- 7.0.0 stage 3 (several companies): a company's own sending mailbox and terms for a PO
+-- sent to a supplier. NULL = the install's (Settings -> General).
+CREATE TABLE IF NOT EXISTS `purchase_order_company_settings` (
+    `tenant_id`         INT NOT NULL,
+    `send_mailbox_id`   INT NULL,
+    `send_terms`        TEXT NULL,
+    `updated_datetime`  DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (`tenant_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ---- Projects phase 2 (3.2.0): roles, members, scope, RACI, RAID, tolerances ----
 
 -- The project roles offered on a project's People tab. Seeded with the

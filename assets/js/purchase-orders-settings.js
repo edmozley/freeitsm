@@ -62,10 +62,19 @@
         $('gSendMb').value = String(s.send_mailbox_id || 0);
         $('gSendLogo').checked = !!s.send_logo;
         $('gSendTerms').value = s.send_terms || '';
+        // Several companies: each one's own mailbox and terms; blank = the ones above.
+        if (d.multi && (d.companies || []).length) {
+            $('gCompanies').hidden = false;
+            $('gCompaniesBody').innerHTML = d.companies.map(c => '<tr data-tenant="' + c.tenant_id + '"><td>' + esc(c.name) + '</td>'
+                + '<td><select data-k="mb" aria-label="' + esc(T('send_mailbox')) + '"><option value="">' + esc(T('send_same')) + '</option>'
+                + (d.mailboxes || []).map(m => '<option value="' + m.id + '"' + (c.send_mailbox_id === Number(m.id) ? ' selected' : '') + '>' + esc(m.name) + '</option>').join('') + '</select></td>'
+                + '<td><textarea data-k="terms" rows="2" maxlength="4000" placeholder="' + esc(T('send_same')) + '" aria-label="' + esc(T('send_terms')) + '">' + esc(c.send_terms) + '</textarea></td></tr>').join('');
+        }
         $('gSave').addEventListener('click', async () => {
             const r = await post({ action: 'save_general', lines_enabled: $('gLines').checked ? 1 : 0, calendar_deliveries: $('gCal').checked ? 1 : 0, default_currency: $('gCur').value,
                 dir_code_received: $('gRcv').value, dir_code_issued: $('gIss').value, overdue_days: $('gDays').value,
-                send_mailbox_id: $('gSendMb').value, received_qty: $('gRecv').checked ? 1 : 0, send_logo: $('gSendLogo').checked ? 1 : 0, send_terms: $('gSendTerms').value });
+                send_mailbox_id: $('gSendMb').value, received_qty: $('gRecv').checked ? 1 : 0,
+                companies: $('gCompanies').hidden ? undefined : Array.from($('gCompaniesBody').querySelectorAll('tr')).map(tr => ({ tenant_id: Number(tr.dataset.tenant), send_mailbox_id: tr.querySelector('[data-k=mb]').value, send_terms: tr.querySelector('[data-k=terms]').value })), send_logo: $('gSendLogo').checked ? 1 : 0, send_terms: $('gSendTerms').value });
             if (r.success) toast(T('saved')); else toast(r.error, 'error');
         });
     }
@@ -365,10 +374,10 @@
     let ap = null;               // the approvals view from the server
     let chainRows = [];
     let editing = null;          // the chain in the dialog: {id, name, is_active, applies_when, steps}
-    const FIELD_KEY = { 'Total': 'total', 'Category': 'category', 'Cost centre': 'cost_centre', 'Direction': 'direction', 'Supplier': 'supplier' };
+    const FIELD_KEY = { 'Total': 'total', 'Category': 'category', 'Cost centre': 'cost_centre', 'Direction': 'direction', 'Supplier': 'supplier', 'Company': 'company' };
     const fieldLabel = (f) => T('field_' + (FIELD_KEY[f] || 'total'));
     const opsFor = (f) => f === 'Total' ? ['greater_than', 'less_than', 'equals', 'is_empty']
-        : (f === 'Category' || f === 'Direction') ? ['equals', 'not_equals', 'is_empty'] : ['equals', 'not_equals', 'contains', 'is_empty'];
+        : (f === 'Category' || f === 'Direction' || f === 'Company') ? ['equals', 'not_equals', 'is_empty'] : ['equals', 'not_equals', 'contains', 'is_empty'];
 
     async function approvals() {
         ap = await get('approvals');
@@ -472,6 +481,7 @@
             let val;
             if (r.op.indexOf('empty') > -1) val = '';
             else if (r.question === 'Category') val = '<select data-k="value">' + (ap.categories || []).map(c => opt(c.name, c.name, r.value)).join('') + '</select>';
+            else if (r.question === 'Company') val = '<select data-k="value">' + (ap.companies || []).map(c => opt(c.name, c.name, r.value)).join('') + '</select>';   // 7.0.0 stage 3
             else if (r.question === 'Direction') val = '<select data-k="value">' + opt('received', window.t('purchase-orders.direction.received'), r.value) + opt('issued', window.t('purchase-orders.direction.issued'), r.value) + '</select>';
             else val = '<input data-k="value" ' + (r.question === 'Total' ? 'type="number" step="0.01" min="0"' : 'type="text" maxlength="255"') + ' value="' + esc(r.value) + '">';
             const cur = r.question === 'Total' && r.op !== 'is_empty'
@@ -618,6 +628,7 @@
         const d = await get('tax');
         if (!d.success) { toast(d.error, 'error'); return; }
         $('txNotReady').hidden = !!d.ready;
+        taxCompanies = d.multi ? (d.companies || []) : [];
         $('txEntered').value = d.amounts_entered;
         drawTax(d.rates);
         $('txSaveSettings').addEventListener('click', async () => {
@@ -641,7 +652,8 @@
         });
         $('xmSave').addEventListener('click', async () => {
             const r = await post({ action: 'tax_save', id: Number($('xmId').value) || 0, name: $('xmName').value, percent: $('xmPercent').value,
-                                   is_default: $('xmDefault').checked ? 1 : 0, is_active: $('xmActive').checked ? 1 : 0 });
+                                   is_default: $('xmDefault').checked ? 1 : 0, is_active: $('xmActive').checked ? 1 : 0,
+                                   companies: taxCompanies.length ? Array.from($('xmCompanies').querySelectorAll('input:checked')).map(i => Number(i.value)) : undefined });
             if (!r.success) { toast(r.error, 'error'); return; }
             closeModal('poTaxModal');
             toast(T('saved'));
@@ -651,7 +663,8 @@
     function drawTax(list) {
         taxRows = list || [];
         $('txBody').innerHTML = taxRows.length ? taxRows.map((x, i) => '<tr><td><strong>' + esc(x.name) + '</strong>'
-            + (x.is_default ? ' <span class="po-set-state on">' + esc(T('tax_default')) + '</span>' : '') + '</td>'
+            + (x.is_default ? ' <span class="po-set-state on">' + esc(T('tax_default')) + '</span>' : '')
+            + (taxCompanies.length && x.companies.length ? '<div class="po-dim">' + esc(companyNames(x.companies)) + '</div>' : '') + '</td>'
             + '<td class="num">' + esc(pct(x.percent)) + '</td>'
             + '<td class="po-set-nowrap">'
             + '<button type="button" class="table-action-btn" data-tx-move="' + x.id + '" data-dir="-1" title="' + esc(T('move_up')) + '" aria-label="' + esc(T('move_up')) + '"' + (i === 0 ? ' disabled' : '') + '>' + ICON_UP + '</button>'
@@ -662,7 +675,11 @@
             + (x.in_use ? '' : '<button type="button" class="table-action-btn delete" data-tx-del="' + x.id + '" title="' + esc(TC('delete')) + '" aria-label="' + esc(TC('delete')) + '">' + ICON_BIN + '</button>') + '</td></tr>').join('')
             : '<tr><td colspan="6" class="po-dim">' + esc(T('tax_none')) + '</td></tr>';
     }
+    let taxCompanies = [];   // several companies: the ones a rate can be kept to
+    const companyNames = (ids) => ids.map(id => (taxCompanies.find(c => Number(c.id) === id) || {}).name).filter(Boolean).join(', ');
     function taxDialog(x) {
+        $('xmCompaniesBox').hidden = !taxCompanies.length;
+        $('xmCompanies').innerHTML = taxCompanies.map(c => '<label class="po-set-check"><input type="checkbox" value="' + c.id + '"' + (x && x.companies.includes(Number(c.id)) ? ' checked' : '') + '> ' + esc(c.name) + '</label>').join('');
         $('xmTitle').textContent = x ? T('tax_edit') : T('tax_new');
         $('xmId').value = x ? x.id : '';
         $('xmName').value = x ? x.name : '';

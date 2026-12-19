@@ -7874,6 +7874,20 @@ return [
         'is_active'     => 'TINYINT(1) NOT NULL DEFAULT 1',
         'is_demo'       => 'TINYINT(1) NOT NULL DEFAULT 0',
     ],
+    // 7.0.0 stage 3 (several companies): a rate kept to some companies - none = every company.
+    // ⚠️ Composite PK (rate_id, tenant_id) - declared in db_verify.php's $primaryKeys.
+    'purchase_order_tax_rate_companies' => [
+        'rate_id'       => 'INT NOT NULL',
+        'tenant_id'     => 'INT NOT NULL',
+    ],
+    // 7.0.0 stage 3 (several companies): a company's own mailbox and terms for a PO sent to a
+    // supplier; NULL = the install's. ⚠️ tenant_id is the PK - db_verify.php's $primaryKeys.
+    'purchase_order_company_settings' => [
+        'tenant_id'        => 'INT NOT NULL',
+        'send_mailbox_id'  => 'INT NULL',
+        'send_terms'       => 'TEXT NULL',
+        'updated_datetime' => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
+    ],
     // 7.0.0 stage 3: Purchase orders -> Settings -> Tax rates. No rows = no tax shown.
     'purchase_order_tax_rates' => [
         'id'            => 'INT NOT NULL AUTO_INCREMENT',

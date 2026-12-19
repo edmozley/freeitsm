@@ -44,6 +44,7 @@ $numberingView = function (?array $p = null) use ($conn, $pf) {
 // 7.0.0 stage 3: Settings -> Tax rates - the list and "Amounts are entered".
 $taxView = function () use ($conn) {
     return ['rates' => PurchaseOrderTax::rates($conn), 'ready' => PurchaseOrderTax::ready($conn),
+            'multi' => isMultiTenant($conn), 'companies' => isMultiTenant($conn) ? $conn->query("SELECT id, name FROM tenants WHERE is_active = 1 ORDER BY name")->fetchAll(PDO::FETCH_ASSOC) : [],
             'amounts_entered' => PurchaseOrdersService::settings($conn)['amounts_entered']];
 };
 $approvalsView = function () use ($conn) {
@@ -58,6 +59,7 @@ $approvalsView = function () use ($conn) {
         'ops'      => APPROVAL_CONDITION_OPS,
         'settings' => PurchaseOrdersService::settings($conn),
         'categories' => PurchaseOrdersService::categories($conn, true),   // dropdowns, never typed values
+        'companies'  => $conn->query("SELECT id, name FROM tenants WHERE is_active = 1 ORDER BY name")->fetchAll(PDO::FETCH_ASSOC),   // 7.0.0 stage 3: the Company condition
         'currencies' => Money::favourites(),
     ];
 };
@@ -78,7 +80,9 @@ try {
             case 'general':
                 requireCapabilityJson(Cap::PURCHASE_ORDERS_GENERAL, $conn);
                 $ok(['settings' => PurchaseOrdersService::settings($conn), 'currencies' => Money::favourites(),
-                     'mailboxes' => $conn->query("SELECT id, name FROM target_mailboxes WHERE is_active = 1 ORDER BY name")->fetchAll(PDO::FETCH_ASSOC)]);   // 7.0.0 stage 3
+                     'mailboxes' => $conn->query("SELECT id, name FROM target_mailboxes WHERE is_active = 1 ORDER BY name")->fetchAll(PDO::FETCH_ASSOC),   // 7.0.0 stage 3
+                     // several companies: each one's own mailbox and terms (only drawn when there is more than one)
+                     'multi' => isMultiTenant($conn), 'companies' => isMultiTenant($conn) ? PurchaseOrdersService::companySendSettings($conn) : []]);
             case 'numbering':
                 requireCapabilityJson(Cap::PURCHASE_ORDERS_NUMBERING, $conn);
                 $ok($numberingView());
@@ -114,7 +118,9 @@ try {
     switch ((string)($in['action'] ?? '')) {
         case 'save_general':
             requireCapabilityJson(Cap::PURCHASE_ORDERS_GENERAL, $conn);
-            $ok(['settings' => PurchaseOrdersService::saveSettings($conn, $in)]);
+            $saved = PurchaseOrdersService::saveSettings($conn, $in);
+            if (isset($in['companies']) && is_array($in['companies']) && isMultiTenant($conn)) PurchaseOrdersService::saveCompanySendSettings($conn, $in['companies']);
+            $ok(['settings' => $saved]);
 
         case 'save_numbering':
             requireCapabilityJson($ncap, $conn);

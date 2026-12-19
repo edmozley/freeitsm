@@ -21,6 +21,10 @@
  * 22%) must never change what an old PO says it cost - so nothing reads the rates table to
  * show an existing PO's tax; it reads the copy.
  *
+ * SEVERAL COMPANIES (Ed, 19 Dec 2026): a rate can be kept to some companies
+ * (purchase_order_tax_rate_companies) - UK VAT for the UK company, Irish VAT for the Irish
+ * one. No rows = every company, which is all a single-company install ever has.
+ *
  * TRAP: prices_include_tax is stamped on the PO when tax is first applied to it, from
  * Settings -> Tax rates -> "Amounts are entered". Changing the setting later changes new
  * POs only: an old PO keeps being edited the way it was typed, or its numbers would shift.
@@ -80,11 +84,23 @@ final class PurchaseOrderTax
                                    + (SELECT COUNT(*) FROM purchase_order_lines l WHERE l.tax_rate_id = r.id) AS in_use
                                 FROM purchase_order_tax_rates r" . ($activeOnly ? " WHERE r.is_active = 1" : "") . "
                                ORDER BY r.display_order, r.name")->fetchAll(PDO::FETCH_ASSOC);
-        return array_map(function ($r) {
+        $companies = self::companiesByRate($conn);
+        return array_map(function ($r) use ($companies) {
             return ['id' => (int)$r['id'], 'name' => $r['name'], 'percent' => (float)$r['percent'],
                     'is_default' => (bool)$r['is_default'], 'display_order' => (int)$r['display_order'],
-                    'is_active' => (bool)$r['is_active'], 'in_use' => (int)$r['in_use']];
+                    'is_active' => (bool)$r['is_active'], 'in_use' => (int)$r['in_use'],
+                    'companies' => $companies[(int)$r['id']] ?? []];   // [] = every company
         }, $rows);
+    }
+
+    /** rate id => [tenant ids] for the rates kept to some companies (none at all on most installs). */
+    private static function companiesByRate(PDO $conn): array
+    {
+        $out = [];
+        try {
+            foreach ($conn->query("SELECT rate_id, tenant_id FROM purchase_order_tax_rate_companies")->fetchAll(PDO::FETCH_ASSOC) as $r) $out[(int)$r['rate_id']][] = (int)$r['tenant_id'];
+        } catch (Throwable $e) { /* before Database Verification: every rate is for every company */ }
+        return $out;
     }
 
     /** id => percent for every rate (retired ones too - an old PO may still carry one). */
@@ -92,8 +108,9 @@ final class PurchaseOrderTax
     {
         if (!self::ready($conn)) return [];
         $out = [];
+        $companies = self::companiesByRate($conn);
         foreach ($conn->query("SELECT id, percent, is_active FROM purchase_order_tax_rates")->fetchAll(PDO::FETCH_ASSOC) as $r) {
-            $out[(int)$r['id']] = ['percent' => (float)$r['percent'], 'active' => (bool)$r['is_active']];
+            $out[(int)$r['id']] = ['percent' => (float)$r['percent'], 'active' => (bool)$r['is_active'], 'companies' => $companies[(int)$r['id']] ?? []];
         }
         return $out;
     }
@@ -128,6 +145,17 @@ final class PurchaseOrderTax
                 $conn->prepare("INSERT INTO purchase_order_tax_rates (name, percent, is_default, display_order, is_active) VALUES (?, ?, ?, ?, ?)")
                      ->execute([$name, $percent, $default, $order, $active]);
                 $id = (int)$conn->lastInsertId();
+            }
+            // Several companies: the ones that use it (none ticked = every company).
+            if (array_key_exists('companies', $in) && is_array($in['companies'])) {
+                $ids = array_values(array_unique(array_filter(array_map('intval', $in['companies']))));
+                if ($ids) {
+                    $chk = $conn->query("SELECT id FROM tenants WHERE id IN (" . implode(',', $ids) . ")")->fetchAll(PDO::FETCH_COLUMN);
+                    if (count($chk) !== count($ids)) throw new ServiceError('validation', 'invalid_field', 'Choose companies from the list.');
+                }
+                $conn->prepare("DELETE FROM purchase_order_tax_rate_companies WHERE rate_id = ?")->execute([$id]);
+                $ins = $conn->prepare("INSERT INTO purchase_order_tax_rate_companies (rate_id, tenant_id) VALUES (?, ?)");
+                foreach ($ids as $t) $ins->execute([$id, $t]);
             }
             $conn->commit();
         } catch (Throwable $e) {
@@ -164,12 +192,17 @@ final class PurchaseOrderTax
      * one the record already has (a retired rate stays on the POs that used it).
      * Returns its percent, or NULL for "no tax".
      */
-    public static function checkRate(array $map, $rateId, $keepId = null): ?float
+    public static function checkRate(array $map, $rateId, $keepId = null, ?int $tenantId = null): ?float
     {
         $rateId = (int)$rateId;
         if (!$rateId) return null;
         if (!isset($map[$rateId])) throw new ServiceError('validation', 'invalid_field', 'Choose a tax rate from the list.');
-        if (!$map[$rateId]['active'] && $rateId !== (int)$keepId) throw new ServiceError('validation', 'invalid_field', 'That tax rate has been retired. Choose another.');
+        $kept = $rateId === (int)$keepId;
+        if (!$map[$rateId]['active'] && !$kept) throw new ServiceError('validation', 'invalid_field', 'That tax rate has been retired. Choose another.');
+        // Several companies: a rate kept to some companies is not offered to the others.
+        if (!$kept && $tenantId !== null && !empty($map[$rateId]['companies']) && !in_array($tenantId, $map[$rateId]['companies'], true)) {
+            throw new ServiceError('validation', 'invalid_field', 'That tax rate is not used by this purchase order\'s company. Choose another.');
+        }
         return $map[$rateId]['percent'];
     }
 }
