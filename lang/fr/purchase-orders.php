@@ -249,6 +249,8 @@ return [
         'person' => 'Personne (facultatif)',
         'person_search' => 'Saisissez pour trouver quelqu\'un...',
         'party_name' => 'Nom de l\'organisation',
+        'party_match' => '"{name}" est déjà l\'un de vos fournisseurs - utiliser plutôt le fournisseur ?',
+        'party_match_use' => 'Utiliser',
         'their_reference' => 'Leur numéro de BC',
         'po_date' => 'Date du BC',
         'title' => 'Titre',
@@ -860,7 +862,7 @@ return [
             'd2t' => 'Un client',
             'd2d' => 'L\'une de vos entreprises clientes, et éventuellement une personne de cette entreprise - en général pour un BC <em>reçu</em> qu\'un client vous a envoyé.',
             'd3t' => 'Une organisation ponctuelle',
-            'd3d' => 'Simplement un nom saisi sur le BC, pour une organisation avec laquelle vous ne traiterez plus et que vous ne voulez pas dans la liste des fournisseurs.',
+            'd3d' => 'Simplement un nom saisi sur le BC, pour une organisation avec laquelle vous ne traiterez plus et que vous ne voulez pas dans la liste des fournisseurs. Si le nom saisi est déjà l\'un de vos fournisseurs, le formulaire le signale et <strong>Utiliser</strong> bascule le BC sur ce fournisseur - ainsi ses dépenses, ses conditions d\'approbation et ses contacts fonctionnent.',
         ],
         'lines' => [
             'title' => 'Lignes ou total',
