@@ -144,6 +144,8 @@
 .po-settings .set-row.po-set-companies { grid-template-columns: 1fr; }
 .po-set-companies textarea { width: 100%; min-width: 220px; }
 .po-set-checks { display: flex; flex-direction: column; gap: var(--space-1, 4px); }
+/* 7.0.0 stage 3: a settings row's text box (the terms on a PO sent to a supplier) as wide as its dropdowns */
+.po-settings .set-row textarea#gSendTerms { width: 100%; max-width: 460px; min-height: 96px; }
 /* 7.0.0 stage 3: the budget year's day and month side by side */
 .po-settings .set-row .po-set-pair select { width: auto; flex: 1 1 0; min-width: 0; }
 .po-set-hint { margin: var(--space-1, 4px) 0 0; font-size: var(--font-size-md, 13px); color: var(--text-dim); line-height: 1.5; }
