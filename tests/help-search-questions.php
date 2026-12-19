@@ -80,4 +80,15 @@ return [
     ['lang', 'es', 'Restablecer la contraseña de un analista', null, $S . 'analysts.php#passwords'],
     ['lang', 'en', 'Hogyan hozzak létre jegykezelő részleget?', null, $T . 'settings', $S . 'teams.php#departments'],
     ['lang', 'en', 'Jak zresetować hasło analityka?', null, $S . 'analysts.php#passwords'],
+    // Purchase orders (7.0.0) - the help rewritten section by section on 19 Dec 2026.
+    ['plain', 'en', 'how do I set up approvals for purchase orders', null, 'purchase-orders/help.php#chains', 'purchase-orders/help.php#setup'],
+    ['plain', 'en', 'send a purchase order to the supplier by email', null, 'purchase-orders/help.php#sending'],
+    ['plain', 'en', 'add VAT to purchase orders', null, 'purchase-orders/help.php#tax'],
+    ['plain', 'en', 'create a yearly IT budget for purchase orders', null, 'purchase-orders/help.php#budgets', 'purchase-orders/help.php#budget_settings'],
+    ['plain', 'en', 'change a purchase order after it has been approved', null, 'purchase-orders/help.php#withdraw', 'purchase-orders/help.php#lifecycle'],
+    ['plain', 'en', 'fill in a PO from the supplier quote PDF', null, 'purchase-orders/help.php#fill'],
+    ['vague', 'en', 'nobody can sign off our PO, the manager has left', null, 'purchase-orders/help.php#stuck'],
+    ['vague', 'en', 'what happens to an order after it is approved', null, 'purchase-orders/help.php#lifecycle', 'purchase-orders/help.php#ordering'],
+    ['exact', 'en', 'Received quantity per line', null, 'purchase-orders/help.php#received'],
+    ['exact', 'en', 'Overdue after', null, 'purchase-orders/help.php#overdue', 'purchase-orders/help.php#settings'],
 ];
