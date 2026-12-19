@@ -102,6 +102,7 @@ return [
         'get_purchase_order' => 'പർച്ചേസ് ഓർഡർ',
         'purchase_order_spend' => 'പർച്ചേസ് ഓർഡർ ചെലവ്',
         'purchase_orders_waiting_for_me' => 'നിങ്ങളുടെ അനുമതിക്കായി കാത്തിരിക്കുന്ന പർച്ചേസ് ഓർഡറുകൾ',
+        'purchase_order_budgets' => 'പർച്ചേസ് ഓർഡർ ബജറ്റുകൾ',
         'find_file' => 'ഫയലുകൾ',
         'search_wiki' => 'Engineering wiki',
         'job_run' => 'ബാക്ക്ഗ്രൗണ്ട് ജോബ് റണ്ണുകൾ',
