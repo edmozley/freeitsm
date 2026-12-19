@@ -413,6 +413,11 @@ return [
         'col_domain' => 'डोमेन',
         'col_expires' => 'मुदत संपते',
         'col_grade' => 'ग्रेड',
+        'purchase_orders' => 'खरेदी ऑर्डर',
+        'col_po' => 'खरेदी ऑर्डर',
+        'col_po_date' => 'तारीख',
+        'col_po_total' => 'एकूण',
+        'po_spend_year' => '{year} खर्च: {amount}',
         'col_as' => 'म्हणून',
         'domain_role' => [
             'registrar' => 'रजिस्ट्रार',
