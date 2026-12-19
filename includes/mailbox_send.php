@@ -26,14 +26,16 @@ require_once __DIR__ . '/email_log.php';
  * @param string $subject  the subject line
  * @param string $htmlBody  the HTML body
  * @param string $route  what the send log records it as, e.g. 'oversize_alert' or 'oversize_reply'
+ * @param array $parts  attachments, Graph-shaped (includes/mime_message.php) - 7.0.0 PO stage 3: an
+ *                      issued purchase order's PDF to its supplier. Empty = exactly what was sent before.
  */
-function mailboxSendSimple(PDO $conn, array $mailbox, string $to, string $subject, string $htmlBody, string $route, ?int $ticketId = null): ?string
+function mailboxSendSimple(PDO $conn, array $mailbox, string $to, string $subject, string $htmlBody, string $route, ?int $ticketId = null, array $parts = []): ?string
 {
     $provider = MailboxProvider::fromMailbox($mailbox);
     try {
         if ($provider === MailboxProvider::Imap) {
             require_once __DIR__ . '/mailbox_imap.php';
-            imapSmtpSend($mailbox, $to, '', $subject, $htmlBody);
+            imapSmtpSend($mailbox, $to, '', $subject, $htmlBody, $parts);
         } elseif ($provider === MailboxProvider::Google) {
             require_once __DIR__ . '/gmail.php';
             $cleaned = preg_replace('/[\x00-\x1F\x7F]/', '', (string)($mailbox['token_data'] ?? ''));
@@ -41,19 +43,19 @@ function mailboxSendSimple(PDO $conn, array $mailbox, string $to, string $subjec
             if (!$tokenData || !isset($tokenData['access_token'])) throw new Exception('The mailbox is not signed in.');
             $token = gmailGetValidAccessToken($conn, $mailbox, $tokenData);
             if (!$token) throw new Exception('Could not obtain an access token for this mailbox.');
-            gmailSendEmail($token, $to, $subject, $htmlBody, $mailbox['target_mailbox'] ?? '');
+            gmailSendEmail($token, $to, $subject, $htmlBody, $mailbox['target_mailbox'] ?? '', '', $parts);
         } else {
             require_once __DIR__ . '/template_email.php';
             $graph = templateGraphContext($conn, $mailbox);
             if (!$graph) throw new Exception('Could not obtain an access token for this mailbox.');
-            templateSendViaGraph($graph['token'], [
-                'message' => [
-                    'subject' => $subject,
-                    'body' => ['contentType' => 'HTML', 'content' => $htmlBody],
-                    'toRecipients' => [['emailAddress' => ['address' => $to]]],
-                ],
-                'saveToSentItems' => true,
-            ], $graph['base']);
+            $message = [
+                'subject' => $subject,
+                'body' => ['contentType' => 'HTML', 'content' => $htmlBody],
+                'toRecipients' => array_map(function ($a) { return ['emailAddress' => ['address' => $a]]; },
+                    array_values(array_filter(array_map('trim', preg_split('/[;,]/', $to))))),
+            ];
+            if ($parts) $message['attachments'] = $parts;   // left out when empty: exactly what was sent before
+            templateSendViaGraph($graph['token'], ['message' => $message, 'saveToSentItems' => true], $graph['base']);
         }
         emailLogSent($conn, $mailbox, $route, $to, $subject, $ticketId);
         return null;

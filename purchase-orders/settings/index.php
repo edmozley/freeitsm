@@ -90,6 +90,16 @@ $panel = function (string $id) use ($activeTabId) {
             $row($S('calendar_deliveries'), $S('calendar_deliveries_desc'),
                 '<label class="toggle-label"><span class="toggle-switch"><input type="checkbox" id="gCal" aria-label="' . $S('calendar_deliveries') . '"><span class="toggle-slider"></span></span></label>'
                 . '<div class="dflt">' . $S('default_is', ['v' => t('purchase-orders.settings.off')]) . '</div>');
+            // 7.0.0 stage 3: an issued PO sent to its supplier - from where, with your logo and terms.
+            $row($S('send_mailbox'), $S('send_mailbox_desc'),
+                '<select id="gSendMb"><option value="0">' . $S('send_mailbox_none') . '</option></select>'
+                . '<div class="dflt">' . $S('default_is', ['v' => t('purchase-orders.settings.send_mailbox_none')]) . '</div>', 'gSendMb');
+            $row($S('send_logo'), $S('send_logo_desc'),
+                '<label class="toggle-label"><span class="toggle-switch"><input type="checkbox" id="gSendLogo" aria-label="' . $S('send_logo') . '"><span class="toggle-slider"></span></span></label>'
+                . '<div class="dflt">' . $S('default_is', ['v' => t('purchase-orders.settings.on')]) . '</div>');
+            $row($S('send_terms'), $S('send_terms_desc'),
+                '<textarea id="gSendTerms" rows="4" maxlength="4000" placeholder="' . $S('send_terms_ph') . '"></textarea>'
+                . '<div class="dflt">' . $S('default_is', ['v' => t('purchase-orders.settings.send_terms_none')]) . '</div>', 'gSendTerms');
             $row($S('overdue_days'), $S('overdue_hint'),
                 '<div class="po-set-pair"><input type="number" id="gDays" min="1" max="90"> <span>' . $S('working_days') . '</span></div>'
                 . '<div class="dflt">' . $S('default_is', ['v' => '5']) . '</div>', 'gDays');
@@ -378,7 +388,7 @@ $panel = function (string $id) use ($activeTabId) {
         </div>
     </div>
 
-    <script src="../../assets/js/purchase-orders-settings.js?v=10"></script>
+    <script src="../../assets/js/purchase-orders-settings.js?v=11"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

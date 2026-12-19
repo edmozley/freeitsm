@@ -47,7 +47,8 @@ try {
             $ok(['po' => PurchaseOrdersService::get($conn, $ctx, (int)($_GET['id'] ?? 0)),
                  'can_register' => analystHasCapability($conn, $analystId, Cap::PURCHASE_ORDERS_REGISTER),
                  'can_delete' => analystHasCapability($conn, $analystId, Cap::PURCHASE_ORDERS_DELETE),
-                 'approval' => PurchaseOrdersService::approval($conn, $ctx, (int)($_GET['id'] ?? 0))]);
+                 'approval' => PurchaseOrdersService::approval($conn, $ctx, (int)($_GET['id'] ?? 0)),
+                 'send' => PurchaseOrdersService::supplierSendInfo($conn, (int)($_GET['id'] ?? 0))]);   // 7.0.0 stage 3
         case 'history':
             $ok(['history' => PurchaseOrdersService::history($conn, $ctx, (int)($_GET['id'] ?? 0))]);
         case 'linked':
@@ -169,6 +170,9 @@ try {
         case 'save_approval_pdf':  // slice 6: the PDF copy the browser made from the signed record's own data
             $bytes = base64_decode(preg_replace('/\s+/', '', (string)($in['pdf_base64'] ?? '')), true);
             $ok(['item_id' => PurchaseOrdersService::saveApprovalPdf($conn, $ctx, $id, $bytes === false ? '' : $bytes)]);
+        case 'send_to_supplier':   // 7.0.0 stage 3: the issued PO's PDF, made by the browser from the PO's own data
+            $bytes = base64_decode(preg_replace('/\s+/', '', (string)($in['pdf_base64'] ?? '')), true);
+            $ok(PurchaseOrdersService::sendToSupplier($conn, $ctx, $id, $bytes === false ? '' : $bytes, (string)($in['to'] ?? ''), (string)($in['message'] ?? '')));
         case 'remind_approval':
             $ok(['told' => PurchaseOrdersService::remindApproval($conn, $ctx, $id)]);
         case 'withdraw_approval':

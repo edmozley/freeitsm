@@ -121,7 +121,11 @@
             + '<h1>' + esc(po.title) + '</h1><div>' + statusPill(po)
             + (po.overdue ? ' <span class="po-badge danger">' + esc(T('view.overdue')) + '</span>' : '')
             + (po.waiting_days != null ? ' <span class="po-dim">' + esc(po.waiting_days === 1 ? T('view.waiting_one') : T('view.waiting', { n: po.waiting_days })) + '</span>' : '') + '</div></div>'
-            + '<div class="po-actions">' + (d.can_register ? '<a class="btn btn-secondary" href="edit.php?id=' + po.id + '">' + esc(T('view.edit')) + '</a>' : '')
+            + '<div class="po-actions">'
+            // 7.0.0 stage 3: an issued PO as a PDF, and sent to its supplier
+            + (po.direction === 'issued' && d.send ? '<button type="button" class="btn btn-secondary" id="poPdf">' + esc(T('send.pdf')) + '</button>' : '')
+            + (po.direction === 'issued' && d.send && d.can_register && !d.send.blocked ? '<button type="button" class="btn btn-primary" id="poSupplierSend">' + esc(T('send.button')) + '</button>' : '')
+            + (d.can_register ? '<a class="btn btn-secondary" href="edit.php?id=' + po.id + '">' + esc(T('view.edit')) + '</a>' : '')
             + (d.can_delete ? '<button type="button" class="btn btn-secondary" id="poDelete">' + esc(T('view.delete')) + '</button>' : '') + '</div></div>'
             + '<dl class="po-facts">'
             + fact('field.party_type', esc(po.party))
@@ -147,6 +151,7 @@
             + fact('field.contract', po.contract ? '<a href="' + window.PO_ROOT + 'contracts/view.php?id=' + po.contract_id + '">' + esc(po.contract) + '</a>' : '')
             + fact('field.registered_by', esc(po.registered_by) + ' <span class="po-dim">' + esc(when(po.created)) + '</span>')
             + '</dl>' + (po.notes ? '<div class="po-notes">' + esc(po.notes) + '</div>' : '')
+            + (d.send && d.send.sent ? '<div class="po-dim po-sent-line">' + esc(T('send.last_sent', { to: d.send.sent.to, when: when(d.send.sent.when) })) + '</div>' : '')
             + (po.budget_check && po.budget_check.over ? '<div class="po-hint warn">' + esc(T(po.budget_check.mode === 'block' ? 'view.over_block' : 'view.over_warn',
                 { budget: po.budget, by: money(-po.budget_check.remaining_after, po.currency) })) + '</div>' : '') + '</div>';
 
@@ -200,7 +205,7 @@
         async function history() {
             const h = await get({ action: 'history', id: po.id });
             if (!h.success) return;
-            const special = ['registered', 'number', 'original', 'document_added', 'link_added', 'link_removed', 'lines', 'approval', 'approval_record', 'approval_pdf'];
+            const special = ['registered', 'number', 'original', 'document_added', 'link_added', 'link_removed', 'lines', 'approval', 'approval_record', 'approval_pdf', 'sent_to_supplier'];
             $('poHistory').innerHTML = h.history.length ? h.history.map(x => {
                 const field = special.includes(x.field) ? T('history.' + x.field) : T('history.changed', { field: T('field.' + x.field.replace(/_id$/, '').replace('customer_tenant', 'company').replace('customer_user', 'person')) });
                 const val = x.old != null && x.new != null ? T('history.from_to', { old: x.old, new: x.new }) : (x.new != null ? x.new : (x.old || ''));
@@ -224,6 +229,7 @@
             if (r.success) { f.ref.value = ''; drawLinks(r.links); history(); } else toast(r.error, 'error');
         });
         wireApproval(d.approval, po);
+        if (d.send) wireSend(d);   // 7.0.0 stage 3
         if ($('poDelete')) $('poDelete').addEventListener('click', async () => {
             const okd = await window.showConfirm({ title: T('view.delete_title', { number: po.number }), message: T('view.delete_body'), okLabel: T('view.delete'), okClass: 'danger' });
             if (!okd) return;
@@ -400,6 +406,113 @@
             doc.text(doc.splitTextToSize(A('pdf_footer', { sha: rec.sha256, when: d.written_utc }), 180), 15, 284);
         }
         return doc;
+    }
+
+    // ------------------------------------------------------------------ to the supplier (7.0.0 stage 3)
+    /** Loads an image URL for the PDF; null when it cannot be had - a missing logo never stops a PO. */
+    function loadImage(url) {
+        return new Promise((resolve) => {
+            if (!url) { resolve(null); return; }
+            const img = new Image();
+            img.onload = () => {
+                try {
+                    const c = document.createElement('canvas');
+                    c.width = img.naturalWidth; c.height = img.naturalHeight;
+                    c.getContext('2d').drawImage(img, 0, 0);
+                    resolve({ data: c.toDataURL('image/png'), w: img.naturalWidth, h: img.naturalHeight });
+                } catch (e) { resolve(null); }
+            };
+            img.onerror = () => resolve(null);
+            img.src = url;
+        });
+    }
+
+    /**
+     * The issued PO as the supplier sees it - drawn from the PO's own data with the same PDF
+     * writer as the signed record. The server files and emails exactly these bytes.
+     */
+    async function supplierPdf(po, send) {
+        const S = (k, p) => T('send.' + k, p);
+        const doc = await window.FitsmPdf.create({ unit: 'mm', format: 'a4', orientation: 'portrait' }, JSON.stringify([po, send]));
+        doc.setProperties({ title: S('pdf_title') + ' ' + po.number, subject: po.number, author: send.org || 'FreeITSM' });
+        let y = 15;
+        const logo = await loadImage(send.logo);
+        if (logo) { const h = 16, w = Math.min(60, h * logo.w / logo.h); doc.addImage(logo.data, 'PNG', 15, y, w, h); }
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(20);
+        doc.text(S('pdf_title'), 195, y + 7, { align: 'right' });
+        doc.setFontSize(12); doc.text(po.number, 195, y + 14, { align: 'right' });
+        y += 26;
+        doc.setFontSize(10); doc.setFont('helvetica', 'bold'); doc.text(S('pdf_from'), 15, y); doc.text(S('pdf_to'), 105, y);
+        doc.setFont('helvetica', 'normal');
+        doc.text(doc.splitTextToSize(send.org || '', 85), 15, y + 5);
+        const sup = send.supplier || { name: po.party, address: [] };
+        doc.text(doc.splitTextToSize([sup.name].concat(sup.address || []).join('\n'), 85), 105, y + 5);
+        y += 10 + 5 * Math.max(1, (sup.address || []).length);
+        const facts = [[S('pdf_number'), po.number], [S('pdf_date'), date(po.po_date)], [S('pdf_their_ref'), po.their_reference || ''],
+                       [S('pdf_delivery'), date(po.expected_delivery_date)]].filter(f => f[1]);
+        doc.autoTable({ startY: y, body: facts, theme: 'plain', styles: { fontSize: 10, cellPadding: 1 }, columnStyles: { 0: { fontStyle: 'bold', cellWidth: 40 } } });
+        y = doc.lastAutoTable.finalY + 6;
+        doc.setFont('helvetica', 'bold'); doc.setFontSize(12);
+        doc.text(doc.splitTextToSize(po.title || '', 180), 15, y); y += 6;
+        const cur = po.currency, m = (v) => money(v, cur);
+        const taxed = po.total_tax != null;
+        const rows = po.lines.length
+            ? po.lines.map(l => [l.description, String(l.quantity), m(l.unit_price)].concat(taxed ? [l.tax_percent != null ? pctText(l.tax_percent) : '-'] : []).concat([m(l.line_total)]))
+            : [[po.title, '1', m(taxed && !po.prices_include_tax ? po.total_net : po.total)].concat(taxed ? [po.tax_percent != null ? pctText(po.tax_percent) : '-'] : []).concat([m(taxed && !po.prices_include_tax ? po.total_net : po.total)])];
+        doc.autoTable({ startY: y, head: [[S('pdf_item'), S('pdf_qty'), S('pdf_price')].concat(taxed ? [S('pdf_tax')] : []).concat([S('pdf_amount')])], body: rows,
+            styles: { fontSize: 9 }, columnStyles: { 1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' } } });
+        y = doc.lastAutoTable.finalY + 4;
+        const totals = (taxed ? [[S('pdf_net'), m(po.total_net)], [S('pdf_tax'), m(po.total_tax)]] : []).concat([[S('pdf_total'), m(po.total)]]);
+        doc.autoTable({ startY: y, body: totals, theme: 'plain', margin: { left: 120 }, styles: { fontSize: 10, halign: 'right', cellPadding: 1 }, columnStyles: { 0: { fontStyle: 'bold' } },
+            didParseCell: (c) => { if (c.row.index === totals.length - 1) c.cell.styles.fontStyle = 'bold'; } });
+        y = doc.lastAutoTable.finalY + 8;
+        if (send.terms) {
+            doc.setFont('helvetica', 'bold'); doc.setFontSize(10); doc.text(S('pdf_terms'), 15, y); y += 5;
+            doc.setFont('helvetica', 'normal'); doc.setFontSize(9);
+            const lines = doc.splitTextToSize(send.terms, 180);
+            lines.forEach(line => { if (y > 280) { doc.addPage(); y = 15; } doc.text(line, 15, y); y += 4.2; });
+        }
+        const n = doc.getNumberOfPages();
+        for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(110); doc.text(S('pdf_footer', { number: po.number }), 105, 290, { align: 'center' }); }
+        return doc;
+    }
+
+    function wireSend(d) {
+        const po = d.po, send = d.send;
+        const fileName = T('send.pdf_title') + ' ' + po.number + '.pdf';
+        if ($('poPdf')) $('poPdf').addEventListener('click', async () => { (await supplierPdf(po, send)).save(fileName); });
+        // TRAP: not 'poSend' - that is the approval card's Send for approval button (7.0.0 stage 2).
+        if (!$('poSupplierSend')) return;
+        $('poSupplierSend').addEventListener('click', () => {
+            if (!send.mailbox) { toast(T('send.no_mailbox'), 'error'); return; }
+            const S = (k, p) => T('send.' + k, p);
+            const box = document.createElement('div');
+            box.className = 'modal active';
+            box.setAttribute('aria-hidden', 'false');
+            box.innerHTML = '<div class="modal-content po-set-modal"><div class="modal-header">' + esc(S('title', { number: po.number })) + '</div><div class="modal-body">'
+                + '<div class="form-group"><label for="poSendTo">' + esc(S('to')) + '</label><input type="text" id="poSendTo" list="poSendToList" value="' + esc(send.to.length ? send.to[0].email : '') + '">'
+                + '<datalist id="poSendToList">' + send.to.map(c => '<option value="' + esc(c.email) + '">' + esc(c.name) + '</option>').join('') + '</datalist><p class="po-set-hint">' + esc(S('to_hint')) + '</p></div>'
+                + '<div class="form-group"><label for="poSendMsg">' + esc(S('message')) + '</label><textarea id="poSendMsg" rows="4"></textarea></div>'
+                + '<p class="po-set-hint">' + esc(S('from', { mailbox: send.mailbox })) + '</p></div>'
+                + '<div class="modal-footer"><button type="button" class="btn btn-secondary" data-x="1">' + esc(window.t('common.cancel')) + '</button><button type="button" class="btn btn-primary" id="poSendGo">' + esc(S('button')) + '</button></div></div>';
+            document.body.appendChild(box);
+            const close = () => box.remove();
+            box.addEventListener('click', (e) => { if (e.target === box || e.target.closest('[data-x]')) close(); });
+            $('poSendTo').focus();
+            $('poSendGo').addEventListener('click', async () => {
+                $('poSendGo').disabled = true;
+                try {
+                    const buf = new Uint8Array(await (await supplierPdf(po, send)).output('arraybuffer'));
+                    let bin = '';
+                    for (let i = 0; i < buf.length; i += 0x8000) bin += String.fromCharCode.apply(null, buf.subarray(i, i + 0x8000));
+                    const r = await post({ action: 'send_to_supplier', id: po.id, to: $('poSendTo').value, message: $('poSendMsg').value, pdf_base64: btoa(bin) });
+                    if (!r.success) { toast(r.error, 'error'); $('poSendGo').disabled = false; return; }
+                    toast(S('sent', { to: r.to.join(', ') }));
+                    close();
+                    location.reload();
+                } catch (e) { toast(String(e), 'error'); $('poSendGo').disabled = false; }
+            });
+        });
     }
 
     // ------------------------------------------------------------------ register / edit

@@ -100,6 +100,10 @@ final class PurchaseOrdersService
             'po_budget_over'       => 'warn',  // going over: warn, or 'block'
             'po_budget_commit'     => 'approved', // a PO counts once approved, or once 'ordered'
             'po_budget_counts'     => 'net',   // budgets count net, or 'gross'
+            // 7.0.0 stage 3 slice 4 - an issued PO sent to its supplier:
+            'po_send_mailbox_id'   => '0',     // the mailbox it is sent from (0 = none chosen: Send explains what to set up)
+            'po_send_logo'         => '1',     // your own logo on it (System -> Branding), or none
+            'po_send_terms'        => '',      // your terms, printed under the totals
         ];
     }
 
@@ -130,6 +134,9 @@ final class PurchaseOrdersService
             'budget_over'       => $raw['po_budget_over'] === 'block' ? 'block' : 'warn',
             'budget_commit'     => $raw['po_budget_commit'] === 'ordered' ? 'ordered' : 'approved',
             'budget_counts'     => $raw['po_budget_counts'] === 'gross' ? 'gross' : 'net',
+            'send_mailbox_id'   => max(0, (int)$raw['po_send_mailbox_id']),
+            'send_logo'         => $raw['po_send_logo'] !== '0',
+            'send_terms'        => (string)$raw['po_send_terms'],
         ];
     }
 
@@ -172,6 +179,22 @@ final class PurchaseOrdersService
         if (array_key_exists('budget_over', $in)) $vals['po_budget_over'] = $in['budget_over'] === 'block' ? 'block' : 'warn';
         if (array_key_exists('budget_commit', $in)) $vals['po_budget_commit'] = $in['budget_commit'] === 'ordered' ? 'ordered' : 'approved';
         if (array_key_exists('budget_counts', $in)) $vals['po_budget_counts'] = $in['budget_counts'] === 'gross' ? 'gross' : 'net';
+        if (array_key_exists('send_mailbox_id', $in)) {
+            $mb = (int)$in['send_mailbox_id'];
+            if ($mb) {
+                $chk = $conn->prepare("SELECT 1 FROM target_mailboxes WHERE id = ? AND is_active = 1");
+                $chk->execute([$mb]);
+                if (!$chk->fetchColumn()) throw new ServiceError('validation', 'invalid_field', 'Choose a mailbox from the list.');
+            }
+            $vals['po_send_mailbox_id'] = (string)$mb;
+        }
+        if (array_key_exists('send_logo', $in)) $vals['po_send_logo'] = !empty($in['send_logo']) ? '1' : '0';
+        if (array_key_exists('send_terms', $in)) {
+            // Plain text - printed into the PDF as text, never read as HTML.
+            $terms = str_replace("\r\n", "\n", trim((string)$in['send_terms']));
+            if (mb_strlen($terms) > 4000) throw new ServiceError('validation', 'invalid_field', 'The terms are up to 4,000 characters.');
+            $vals['po_send_terms'] = $terms;
+        }
         self::writeSettings($conn, $vals);
         if (array_key_exists('po_calendar_deliveries', $vals)) self::syncCalendar($conn);
         return self::settings($conn);
@@ -958,6 +981,130 @@ final class PurchaseOrdersService
     // 19 Dec 2026 - wiki Purchase-Orders-Design, "Stage 2 - how approvals are built".
     // POs are the subject 'purchase_order': the four approval*() methods below are what
     // the engine asks of them.
+
+    // ---------------------------------------------------------------- to the supplier (7.0.0 stage 3 slice 4)
+    //
+    // An ISSUED PO goes to its supplier as a PDF: drawn in the browser by the same PDF writer
+    // as the signed approval record (assets/js/purchase-orders.js, supplierPdf()), from the
+    // PO's own data, with your logo and terms (Settings -> General); sent here, by the mailbox
+    // Settings names, filed in the PO's folder, and the PO moved to Ordered - which is where a
+    // budget set to Block refuses it (wiki Purchase-Orders-Design, "Stage 3").
+    //
+    // TRAP: when POs have approval chains, a PO is only sent once FULLY APPROVED - the whole
+    // point of approving an issued PO is that nothing leaves before then (stage 3 decision).
+    // With no chains set up, a team that does not approve can still send.
+
+    /** What the Send button needs to know: can it be sent, from where, to whom, with what. */
+    public static function supplierSendInfo(PDO $conn, int $id): array
+    {
+        $po = self::summaryRow($conn, $id);
+        $s = self::settings($conn);
+        $blocked = null;
+        if (!$po || $po['direction'] !== 'issued') $blocked = 'Only an issued purchase order is sent to a supplier.';
+        elseif (!$po['has_number']) $blocked = 'It needs its number first - fill in the values its number is built from.';
+        elseif (self::stage2Ready($conn) && approvalsReady($conn)) {
+            $chains = approvalChains($conn, 'purchase_order', true);
+            $a = approvalLatest($conn, 'purchase_order', $id);
+            if ($chains && (!$a || $a['status'] !== 'approved')) $blocked = 'It needs to be fully approved before it is sent.';
+        }
+        $mailbox = null;
+        if ($s['send_mailbox_id']) {
+            $mb = $conn->prepare("SELECT name FROM target_mailboxes WHERE id = ? AND is_active = 1");
+            $mb->execute([$s['send_mailbox_id']]);
+            $mailbox = $mb->fetchColumn() ?: null;
+        }
+        $to = []; $supplier = null;
+        if ($po && $po['party_type'] === 'supplier' && $po['supplier_id']) {
+            $st = $conn->prepare("SELECT legal_name, trading_name, address_line_1, address_line_2, city, county, postcode, country FROM suppliers WHERE id = ?");
+            $st->execute([(int)$po['supplier_id']]);
+            if ($r = $st->fetch(PDO::FETCH_ASSOC)) {
+                $supplier = ['name' => $r['legal_name'], 'address' => array_values(array_filter([$r['address_line_1'], $r['address_line_2'], $r['city'], $r['county'], $r['postcode'], $r['country']], function ($x) { return trim((string)$x) !== ''; }))];
+            }
+            $c = $conn->prepare("SELECT TRIM(CONCAT(first_name, ' ', surname)) AS name, email FROM contacts WHERE supplier_id = ? AND is_active = 1 AND email IS NOT NULL AND email <> '' ORDER BY first_name, surname");
+            $c->execute([(int)$po['supplier_id']]);
+            $to = $c->fetchAll(PDO::FETCH_ASSOC);
+        } elseif ($po) {
+            $supplier = ['name' => $po['party'], 'address' => []];
+        }
+        $last = $conn->prepare("SELECT new_value, created_datetime FROM purchase_order_audit WHERE purchase_order_id = ? AND field_name = 'sent_to_supplier' ORDER BY id DESC LIMIT 1");
+        $last->execute([$id]);
+        $sent = $last->fetch(PDO::FETCH_ASSOC) ?: null;
+        require_once __DIR__ . '/../branding.php';
+        require_once __DIR__ . '/../system_name.php';   // systemName() - the organisation the PO is from
+        return ['blocked' => $blocked, 'mailbox' => $mailbox, 'to' => $to, 'supplier' => $supplier,
+                'org' => function_exists('systemName') ? systemName() : '', 'logo' => $s['send_logo'] ? brandingCustomLogoUrl($conn) : null,
+                'terms' => $s['send_terms'], 'sent' => $sent ? ['to' => $sent['new_value'], 'when' => $sent['created_datetime']] : null];
+    }
+
+    /**
+     * Sends the issued PO's PDF (made by the browser from the PO's own data) to $to, from the
+     * mailbox Settings names; moves it to Ordered first (a budget on Block may refuse that),
+     * files the PDF in its folder and records who it went to. Returns ['to', 'item_id'].
+     */
+    public static function sendToSupplier(PDO $conn, ActorContext $ctx, int $id, string $bytes, string $to, string $message = ''): array
+    {
+        self::mustRegister($conn, $ctx, $id);
+        $info = self::supplierSendInfo($conn, $id);
+        if ($info['blocked']) throw new ServiceError('validation', 'not_sendable', $info['blocked']);
+        $s = self::settings($conn);
+        if (!$info['mailbox']) throw new ServiceError('validation', 'no_mailbox', 'Choose the mailbox purchase orders are sent from in Settings -> General first.');
+        $addresses = array_values(array_unique(array_filter(array_map('trim', preg_split('/[;,]/', $to)))));
+        if (!$addresses || count($addresses) > 5) throw new ServiceError('validation', 'invalid_field', 'Type the email address to send it to (up to 5, separated by ;).');
+        foreach ($addresses as $a) if (!filter_var($a, FILTER_VALIDATE_EMAIL)) throw new ServiceError('validation', 'invalid_field', "\"$a\" is not an email address.");
+        if (strncmp($bytes, '%PDF-', 5) !== 0 || strlen($bytes) > 10 * 1024 * 1024) throw new ServiceError('validation', 'not_pdf', 'That is not a PDF.');
+        if (mb_strlen($message) > 4000) throw new ServiceError('validation', 'invalid_field', 'The message is up to 4,000 characters.');
+        $po = self::summaryRow($conn, $id);
+
+        // 1. Ordered - before anything leaves, so a budget on Block stops it here.
+        $before = (int)$conn->query("SELECT COALESCE(status_id, 0) FROM purchase_orders WHERE id = " . (int)$id)->fetchColumn();
+        $moved = false;
+        if (!in_array($po['stage'], ['ordered', 'delivered', 'archived'], true)) {
+            $ord = (int)$conn->query("SELECT id FROM purchase_order_statuses WHERE stage = 'ordered' AND is_active = 1 ORDER BY display_order LIMIT 1")->fetchColumn();
+            if ($ord) { self::save($conn, $ctx, ['status_id' => $ord], $id); $moved = true; }
+        }
+
+        // 2. Send.
+        require_once __DIR__ . '/../mailbox_send.php';
+        require_once __DIR__ . '/../mailbox_graph.php';
+        require_once __DIR__ . '/../i18n.php';
+        $mb = $conn->prepare('SELECT * FROM target_mailboxes WHERE id = ? AND is_active = 1');
+        $mb->execute([$s['send_mailbox_id']]);
+        $row = $mb->fetch(PDO::FETCH_ASSOC);
+        $mailbox = $row ? decryptMailboxRow($row) : null;
+        $fileName = 'Purchase order ' . $po['number'] . '.pdf';
+        $err = (!$mailbox || !mailboxCanSend($mailbox)) ? 'The mailbox cannot send mail - check it in System -> Mailboxes.' : null;
+        if (!$err) {
+            $e = function ($v) { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); };
+            $html = '<p>' . $e(t('purchase-orders.send.email_intro', ['number' => $po['number'], 'org' => $info['org']])) . '</p>'
+                  . '<p><strong>' . $e($po['title']) . '</strong></p>'
+                  . (trim($message) !== '' ? '<p>' . nl2br($e(trim($message))) . '</p>' : '');
+            $subject = t('purchase-orders.send.email_subject', ['number' => $po['number'], 'org' => $info['org']]);
+            $err = mailboxSendSimple($conn, $mailbox, implode(';', $addresses), $subject, $html, 'po_to_supplier', null,
+                [['@odata.type' => '#microsoft.graph.fileAttachment', 'name' => $fileName, 'contentType' => 'application/pdf', 'contentBytes' => base64_encode($bytes)]]);
+        }
+        if ($err !== null) {
+            // Nothing left: put the status back as it was. The failure is already in the send log.
+            if ($moved) { try { self::save($conn, $ctx, ['status_id' => $before ?: null], $id); } catch (Throwable $x) { error_log('PO send: status not put back: ' . $x->getMessage()); } }
+            throw new ServiceError('validation', 'send_failed', 'It was not sent: ' . $err);
+        }
+
+        // 3. File what was sent, and say so.
+        $itemId = null;
+        $tmp = tempnam(sys_get_temp_dir(), 'posup');
+        file_put_contents($tmp, $bytes);
+        try {
+            require_once __DIR__ . '/files_save.php';
+            $folder = self::ensureFolder($conn, $ctx, $id);
+            $res = filesStoreLocalFile($conn, $ctx->actorId, $folder, $tmp, $fileName, 'rename');
+            $itemId = (int)$res['item_id'];
+        } catch (Throwable $x) {
+            error_log('PO send: sent, but the PDF was not filed: ' . $x->getMessage());   // sent is sent - the history still says so
+        } finally {
+            @unlink($tmp);
+        }
+        self::audit($conn, $id, $ctx, 'sent_to_supplier', null, implode(', ', $addresses));
+        return ['to' => $addresses, 'item_id' => $itemId];
+    }
 
     /** Are the stage 3 actual cost and delivered columns there? */
     public static function deliveryCostReady(PDO $conn): bool

@@ -10,6 +10,37 @@ return [
         'help'     => 'Help',
         'budgets'  => 'Budgets',   // 7.0.0 stage 3
     ],
+    // 7.0.0 stage 3: an issued PO sent to its supplier
+    'send' => [
+        'button'         => 'Send',
+        'pdf'            => 'PDF',
+        'title'          => 'Send {number} to the supplier',
+        'to'             => 'To',
+        'to_hint'        => 'Their contacts with an email address are suggested. Up to 5, separated by ;',
+        'message'        => 'Message (optional)',
+        'from'           => 'Sent from {mailbox}, with the PDF attached. It is filed with the PO and the PO moves to Ordered.',
+        'no_mailbox'     => 'No mailbox is chosen to send purchase orders from. An administrator sets it in Settings -> General.',
+        'sent'           => 'Sent to {to}',
+        'last_sent'      => 'Sent to the supplier: {to}, {when}',
+        'email_subject'  => 'Purchase order {number} - {org}',
+        'email_intro'    => 'Please find attached our purchase order {number} from {org}.',
+        'pdf_title'      => 'Purchase order',
+        'pdf_to'         => 'To',
+        'pdf_from'       => 'From',
+        'pdf_number'     => 'PO number',
+        'pdf_date'       => 'Date',
+        'pdf_their_ref'  => 'Your reference',
+        'pdf_delivery'   => 'Expected delivery',
+        'pdf_item'       => 'Item',
+        'pdf_qty'        => 'Qty',
+        'pdf_price'      => 'Unit price',
+        'pdf_tax'        => 'Tax',
+        'pdf_amount'     => 'Amount',
+        'pdf_net'        => 'Net',
+        'pdf_total'      => 'Total',
+        'pdf_terms'      => 'Terms',
+        'pdf_footer'     => 'Please quote {number} on all correspondence and invoices.',
+    ],
     // 7.0.0 stage 3: Budgets (#533) - purchase-orders/budgets.php
     'budgets' => [
         'year'           => 'Budget year',
@@ -314,6 +345,7 @@ return [
         'approval'       => 'Approval',
         'approval_record' => 'Signed record written',
         'approval_pdf'   => 'PDF copy of the signed record kept',
+        'sent_to_supplier' => 'Sent to the supplier',   // 7.0.0 stage 3
         'changed'        => '{field} changed',
         'from_to'        => '{old} -> {new}',
     ],
@@ -322,6 +354,16 @@ return [
         // 7.0.0 stage 2: Approvals and Categories tabs
         'tab_approvals'  => 'Approvals',
         'tab_categories' => 'Categories',
+        // 7.0.0 stage 3: sending an issued PO to its supplier (General tab)
+        'send_mailbox'   => 'Send purchase orders from',
+        'send_mailbox_desc' => 'The mailbox an issued purchase order is emailed to its supplier from, as a PDF. Until one is chosen, Send explains what to set up.',
+        'send_mailbox_none' => 'None chosen',
+        'send_logo'      => 'Your logo on a purchase order you send',
+        'send_logo_desc' => 'The logo from System -> Branding, at the top of the PDF. With no logo uploaded there, the PDF has none.',
+        'send_terms'     => 'Terms on a purchase order you send',
+        'send_terms_desc' => 'Printed under the totals - delivery address, invoicing instructions, your terms and conditions. Plain text.',
+        'send_terms_ph'  => 'e.g. Please quote our PO number on your invoice. Deliver to: ...',
+        'send_terms_none' => 'none',
         // 7.0.0 stage 3: Budgets tab (#533)
         'tab_budgets'    => 'Budgets',
         'budgets_intro'  => 'Budgets are named pools of money for a budget year - Software licences, Hardware refresh - each tied to a cost centre if you like. Issued purchase orders count against them. Budgets themselves are added on the Budgets page.',

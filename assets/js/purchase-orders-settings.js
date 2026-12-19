@@ -56,9 +56,15 @@
         $('gRcv').value = s.dir_code_received;
         $('gIss').value = s.dir_code_issued;
         $('gDays').value = s.overdue_days;
+        // 7.0.0 stage 3: sending an issued PO to its supplier
+        $('gSendMb').insertAdjacentHTML('beforeend', (d.mailboxes || []).map(m => '<option value="' + m.id + '">' + esc(m.name) + '</option>').join(''));
+        $('gSendMb').value = String(s.send_mailbox_id || 0);
+        $('gSendLogo').checked = !!s.send_logo;
+        $('gSendTerms').value = s.send_terms || '';
         $('gSave').addEventListener('click', async () => {
             const r = await post({ action: 'save_general', lines_enabled: $('gLines').checked ? 1 : 0, calendar_deliveries: $('gCal').checked ? 1 : 0, default_currency: $('gCur').value,
-                dir_code_received: $('gRcv').value, dir_code_issued: $('gIss').value, overdue_days: $('gDays').value });
+                dir_code_received: $('gRcv').value, dir_code_issued: $('gIss').value, overdue_days: $('gDays').value,
+                send_mailbox_id: $('gSendMb').value, send_logo: $('gSendLogo').checked ? 1 : 0, send_terms: $('gSendTerms').value });
             if (r.success) toast(T('saved')); else toast(r.error, 'error');
         });
     }

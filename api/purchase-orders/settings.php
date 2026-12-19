@@ -77,7 +77,8 @@ try {
         switch ((string)($_GET['view'] ?? '')) {
             case 'general':
                 requireCapabilityJson(Cap::PURCHASE_ORDERS_GENERAL, $conn);
-                $ok(['settings' => PurchaseOrdersService::settings($conn), 'currencies' => Money::favourites()]);
+                $ok(['settings' => PurchaseOrdersService::settings($conn), 'currencies' => Money::favourites(),
+                     'mailboxes' => $conn->query("SELECT id, name FROM target_mailboxes WHERE is_active = 1 ORDER BY name")->fetchAll(PDO::FETCH_ASSOC)]);   // 7.0.0 stage 3
             case 'numbering':
                 requireCapabilityJson(Cap::PURCHASE_ORDERS_NUMBERING, $conn);
                 $ok($numberingView());
