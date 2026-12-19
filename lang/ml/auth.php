@@ -17,6 +17,8 @@ return [
     'username_or_email' => 'ഉപയോക്തൃനാമം അല്ലെങ്കിൽ ഇമെയിൽ',
     'password' => 'പാസ്‌വേഡ്',
     'sign_in' => 'സൈൻ ഇൻ',
+    'keep_signed_in' => '{days} ദിവസത്തേക്ക് എന്നെ സൈൻ ഇൻ ചെയ്ത നിലയിൽ നിലനിർത്തുക',
+    'keep_signed_in_one' => '1 ദിവസത്തേക്ക് എന്നെ സൈൻ ഇൻ ചെയ്ത നിലയിൽ നിലനിർത്തുക',
     'forgot' => 'പാസ്‌വേഡ് മറന്നോ?',
     'email' => 'ഇമെയിൽ',
     'email_placeholder' => 'you@example.com',

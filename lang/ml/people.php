@@ -413,6 +413,11 @@ return [
         'col_domain' => 'ഡൊമെയ്ൻ',
         'col_expires' => 'കാലഹരണപ്പെടുന്നത്',
         'col_grade' => 'ഗ്രേഡ്',
+        'purchase_orders' => 'Purchase orders',
+        'col_po' => 'പർച്ചേസ് ഓർഡർ',
+        'col_po_date' => 'തീയതി',
+        'col_po_total' => 'ആകെ',
+        'po_spend_year' => '{year} ചെലവ്: {amount}',
         'col_as' => 'ആയി',
         'domain_role' => [
             'registrar' => 'രജിസ്ട്രാർ',
