@@ -101,6 +101,7 @@ return [
         'search_purchase_orders' => 'замовлення на закупівлю',
         'get_purchase_order' => 'замовлення на закупівлю',
         'purchase_order_spend' => 'витрати на замовлення на закупівлю',
+        'purchase_orders_waiting_for_me' => 'замовлення на закупівлю, що очікують на ваше погодження',
         'find_file' => 'Файли',
         'search_wiki' => 'інженерна вікі',
         'job_run' => 'запуски фонових завдань',
