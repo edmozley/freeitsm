@@ -99,6 +99,15 @@ function aiSettingsRegistry(): array
         // Logs -> a run's log -> Problems -> Ask. Its own key, so its cost shows on its own. Sonnet:
         // it reads a digest, searches Knowledge and has to tell a cause from a guess.
         // includes/job_ask.php. Set up on Reporting -> Settings (administrators).
+        // The PO assistant (7.0.0 stage 4, discussion #559): filling a PO in from a supplier's
+        // quote or invoice, sense checks and a draft covering email. Sonnet: reading a quote
+        // and judging "this looks like a duplicate" is judgement, and a wrong total costs money.
+        // Set up on Purchase orders -> Settings -> AI.
+        'purchase_orders_ai' => [
+            'label'           => 'Purchase orders AI',
+            'default_provider'=> 'anthropic',
+            'default_model'   => 'claude-sonnet-4-6',
+        ],
         'reporting_ai' => [
             'label'           => 'Reporting AI',
             'default_provider'=> 'anthropic',

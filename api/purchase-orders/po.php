@@ -76,6 +76,7 @@ try {
                 'company_id' => getActiveTenantId($conn, $analystId),               // a new PO's company - the rates offered follow it
                 'budgets_ready' => PurchaseOrderBudgets::ready($conn),             // 7.0.0 stage 3 - the form asks budgets.php?action=options
                 'actual_ready' => PurchaseOrdersService::deliveryCostReady($conn), // 7.0.0 stage 3 - Actual cost on issued POs
+                'assistant' => (function () use ($conn, $ctx) { require_once '../../includes/services/purchase_order_assistant.php'; return PurchaseOrderAssistant::availability($conn, $ctx); })(),   // 7.0.0 stage 4
                 'stage2' => PurchaseOrdersService::stage2Ready($conn),
             ]);
         // 7.0.0 stage 3: a line into assets or stock - what the dialogs offer.

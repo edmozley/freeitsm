@@ -95,6 +95,10 @@ try {
             case 'categories':
                 requireCapabilityJson(Cap::PURCHASE_ORDERS_CATEGORIES, $conn);
                 $ok(['categories' => PurchaseOrdersService::categories($conn), 'ready' => PurchaseOrdersService::stage2Ready($conn)]);
+            case 'ai':   // 7.0.0 stage 4: the assistant's own settings (the provider panel uses api/system/ai/*)
+                requireCapabilityJson(Cap::PURCHASE_ORDERS_AI, $conn);
+                require_once '../../includes/ai_settings.php';
+                $ok(['settings' => PurchaseOrdersService::settings($conn), 'configured' => aiFeatureReady($conn, 'purchase_orders_ai')]);
             case 'tax':   // 7.0.0 stage 3
                 requireCapabilityJson(Cap::PURCHASE_ORDERS_TAX, $conn);
                 $ok($taxView());
@@ -285,6 +289,10 @@ try {
             PurchaseOrdersService::saveSettings($conn, [
                 'budget_year_month' => (int)($in['budget_year_month'] ?? 1), 'budget_year_day' => (int)($in['budget_year_day'] ?? 1),
                 'budget_over' => $in['budget_over'] ?? 'warn', 'budget_commit' => $in['budget_commit'] ?? 'approved', 'budget_counts' => $in['budget_counts'] ?? 'net']);
+            $ok(['settings' => PurchaseOrdersService::settings($conn)]);
+        case 'save_ai_settings':   // 7.0.0 stage 4
+            requireCapabilityJson(Cap::PURCHASE_ORDERS_AI, $conn);
+            PurchaseOrdersService::saveSettings($conn, ['ai_documents' => !empty($in['ai_documents']), 'assistant_memory' => ($in['assistant_memory'] ?? 'person') === 'po' ? 'po' : 'person']);
             $ok(['settings' => PurchaseOrdersService::settings($conn)]);
         case 'save_tax_settings':
             requireCapabilityJson(Cap::PURCHASE_ORDERS_TAX, $conn);

@@ -135,6 +135,11 @@
 .po-bd-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 var(--space-4, 16px); }
 .po-bd-barwrap { clear: both; padding: var(--space-3, 12px) 0 var(--space-1, 4px); }
 @media (max-width: 640px) { .po-bd-grid { grid-template-columns: 1fr; } }
+/* 7.0.0 stage 4: Fill from a document - the bar at the top of the form, and the proposal's tick table */
+.po-assist-bar { display: flex; align-items: center; gap: var(--space-3, 12px); padding: var(--space-3, 12px); margin-bottom: var(--space-4, 16px);
+    background: var(--surface-2, var(--surface)); border: 1px dashed var(--border); border-radius: var(--radius-md, 6px); }
+.po-fill-table td:first-child { width: 28px; }
+.po-fill-table td:nth-child(2) { width: 30%; color: var(--text-muted); }
 /* 7.0.0 stage 3: a line's Assets / Stock buttons; Receive at the right of the lines card */
 .po-line-btns { white-space: nowrap; }
 .po-line-btns .btn + .btn { margin-left: var(--space-1, 4px); }

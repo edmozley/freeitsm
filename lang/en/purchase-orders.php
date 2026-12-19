@@ -10,6 +10,25 @@ return [
         'help'     => 'Help',
         'budgets'  => 'Budgets',   // 7.0.0 stage 3
     ],
+    // 7.0.0 stage 4: the PO assistant
+    'assist' => [
+        'fill'           => 'Fill from a document',
+        'fill_hint'      => 'Drop in the supplier\'s quote or invoice - the assistant fills the form in for you to check.',
+        'fill_title'     => 'Fill from a document',
+        'fill_intro'     => 'Choose the supplier\'s quote or invoice (a PDF), or paste its text. Its text is sent to your AI provider to read; you then tick what to put in the form. Nothing is saved until you press Save.',
+        'file'           => 'A PDF or text file',
+        'or_paste'       => 'Or paste its text',
+        'read'           => 'Read',
+        'reading'        => 'Reading...',
+        'apply'          => 'Apply',
+        'applied'        => 'Filled in - check it, then Save',
+        'tick'           => 'Untick anything you do not want put in the form.',
+        'nothing'        => 'Choose a file or paste some text first.',
+        'none_found'     => 'Nothing a purchase order needs was found in it.',
+        'truncated'      => 'It is long, so only the start was read.',
+        'lines_off'      => 'Line items are switched off (Settings -> General), so the total is used instead.',
+        'pdf_failed'     => 'That PDF could not be read here. If it is a scanned picture, paste its text instead.',
+    ],
     // 7.0.0 stage 3: an issued PO's lines into assets and consumable stock, and what arrived
     'lines' => [
         'assets'         => 'Assets',
@@ -408,6 +427,16 @@ return [
         'col_company'    => 'Company',
         'tax_companies'  => 'Companies',
         'tax_companies_hint' => 'Tick the companies that use this rate - VAT in one country, GST in another. None ticked: every company.',
+        // 7.0.0 stage 4: the AI tab - the PO assistant
+        'tab_ai'         => 'AI',
+        'ai_intro'       => 'The purchase order assistant: Fill from a document on the form, Ask AI on a purchase order, and a drafted covering email when you send one to a supplier. Choose the AI it uses here - it has its own key, so its cost shows on its own. Without one, the assistant\'s buttons do not appear.',
+        'ai_assistant'   => 'The assistant',
+        'ai_documents'   => 'Let the assistant read supplier documents',
+        'ai_documents_desc' => 'Fill from a document sends the text of a quote or invoice to your AI provider, so it can fill the PO in. That is a disclosure, so it is off until you choose it. The PDF is read in the person\'s own browser - FreeITSM never opens PDFs on the server - and a scanned PDF (a picture) cannot be read; paste its text instead.',
+        'ai_memory'      => 'Conversations on a purchase order',
+        'ai_memory_desc' => 'Ask AI remembers what was said. Each person: everyone has their own conversation on each PO. Shared: one conversation per PO that the team picks up where anyone left off.',
+        'ai_memory_person' => 'Each person their own',
+        'ai_memory_po'   => 'Shared by the team',
         // 7.0.0 stage 3: Budgets tab (#533)
         'tab_budgets'    => 'Budgets',
         'budgets_intro'  => 'Budgets are named pools of money for a budget year - Software licences, Hardware refresh - each tied to a cost centre if you like. Issued purchase orders count against them. Budgets themselves are added on the Budgets page.',

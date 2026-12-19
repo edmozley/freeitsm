@@ -622,6 +622,123 @@
         }
     }
 
+    // ------------------------------------------------------------------ Fill from a document (7.0.0 stage 4)
+    /**
+     * The text of a PDF, read IN THE BROWSER with the app's own pdf.js - FreeITSM never opens
+     * PDFs on the server (includes/search/extract.php). Lines are kept where pdf.js marks them.
+     */
+    async function pdfText(file) {
+        // TRAP: import() resolves a relative path against THIS SCRIPT's URL (assets/js/), not the
+        // page's - '../assets/...' became assets/assets/... and every PDF "could not be read".
+        // Made absolute from the page first.
+        const V = new URL(window.PO_ROOT + 'assets/js/vendor/pdfjs/', location.href).href;
+        const lib = await import(V + 'pdf.min.js?v=6.5.438');
+        lib.GlobalWorkerOptions.workerSrc = V + 'pdf.worker.min.js?v=6.5.438';
+        const pdf = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false }).promise;
+        let out = '';
+        for (let i = 1; i <= Math.min(pdf.numPages, 10); i++) {
+            const c = await (await pdf.getPage(i)).getTextContent();
+            c.items.forEach(it => { out += (it.str || '') + (it.hasEOL ? '\n' : ' '); });
+            out += '\n';
+        }
+        return out.replace(/[ \t]+\n/g, '\n').trim();
+    }
+
+    function fillFromDocument(o) {
+        const A = (k, p) => T('assist.' + k, p);
+        const box = dialogBox(A('fill_title'), '<p class="po-set-hint">' + esc(A('fill_intro')) + '</p>'
+            + '<div class="form-group"><label for="poFillFile">' + esc(A('file')) + '</label><input type="file" id="poFillFile" accept=".pdf,.txt,.csv,application/pdf,text/plain"></div>'
+            + '<div class="form-group"><label for="poFillText">' + esc(A('or_paste')) + '</label><textarea id="poFillText" rows="6"></textarea></div>'
+            + '<div id="poFillOut"></div>', A('read'));
+        const ok = box.querySelector('[data-ok]');
+        let proposal = null;
+        ok.addEventListener('click', async () => {
+            if (proposal) { applyProposal(o, proposal, box); box.remove(); toast(A('applied')); return; }
+            ok.disabled = true;
+            const outEl = box.querySelector('#poFillOut');
+            outEl.innerHTML = '<p class="po-dim">' + esc(A('reading')) + '</p>';
+            try {
+                let text = box.querySelector('#poFillText').value.trim();
+                const f = box.querySelector('#poFillFile').files[0];
+                if (f) text = /\.pdf$/i.test(f.name) || f.type === 'application/pdf' ? await pdfText(f) : await f.text();
+                if (!text) { outEl.innerHTML = '<div class="po-hint warn">' + esc(A('nothing')) + '</div>'; ok.disabled = false; return; }
+                const r = await (await fetch(window.PO_ROOT + 'api/purchase-orders/assistant.php', { method: 'POST', headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ action: 'fill', text: text, currency: o.val('currency'), company_id: o.po.tenant_id || '' }) })).json();
+                if (!r.success) { outEl.innerHTML = '<div class="po-hint warn">' + esc(r.error) + '</div>'; ok.disabled = false; return; }
+                proposal = r.proposal;
+                outEl.innerHTML = proposalHtml(proposal, o);
+                ok.textContent = A('apply');
+            } catch (e) {
+                console.error('PO fill from a document:', e);
+                outEl.innerHTML = '<div class="po-hint warn">' + esc(A('pdf_failed')) + '</div>';
+            }
+            ok.disabled = false;
+        });
+    }
+
+    const FILL_LABEL = { supplier: 'field.supplier', their_reference: 'field.their_reference', po_date: 'field.po_date', expected_delivery_date: 'field.expected_delivery_date',
+                         title: 'field.title', currency: 'field.currency', tax_rate: 'field.tax_rate', total: 'field.total' };
+    function proposalHtml(p, o) {
+        const A = (k, pp) => T('assist.' + k, pp);
+        const rows = Object.keys(FILL_LABEL).filter(k => p.fields[k]).map(k => {
+            const f = p.fields[k];
+            let shown = f.label || f.value;
+            if (k === 'total') shown = money(o.incl ? (f.gross != null ? f.gross : f.value) : (f.net != null ? f.net : f.value), (p.fields.currency || {}).value || o.val('currency'));
+            if (k === 'po_date' || k === 'expected_delivery_date') shown = date(f.value);
+            const usable = !(k === 'tax_rate' && !f.value);
+            return '<tr><td><input type="checkbox" data-fill="' + k + '"' + (usable ? ' checked' : ' disabled') + ' aria-label="' + esc(T(FILL_LABEL[k])) + '"></td><td>' + esc(T(FILL_LABEL[k])) + '</td><td><strong>' + esc(shown) + '</strong>'
+                + (f.note ? ' <span class="po-dim">' + esc(f.note) + '</span>' : '') + '</td></tr>';
+        });
+        if (p.lines.length) rows.push('<tr><td><input type="checkbox" data-fill="lines"' + (o.look.settings.lines_enabled ? ' checked' : ' disabled') + ' aria-label="' + esc(T('field.lines')) + '"></td><td>' + esc(T('field.lines')) + '</td><td>'
+            + p.lines.map(l => esc(l.quantity + ' x ' + l.description + ' @ ' + money(l.unit_price, (p.fields.currency || {}).value || o.val('currency')))).join('<br>')
+            + (o.look.settings.lines_enabled ? '' : '<div class="po-dim">' + esc(A('lines_off')) + '</div>') + '</td></tr>');
+        return (p.warnings || []).map(w => '<div class="po-hint warn">' + esc(w) + '</div>').join('')
+            + (p.truncated ? '<div class="po-hint warn">' + esc(A('truncated')) + '</div>' : '')
+            + (rows.length ? '<p class="po-set-hint">' + esc(A('tick')) + '</p><table class="po-table po-fill-table"><tbody>' + rows.join('') + '</tbody></table>'
+                           : '<div class="po-hint warn">' + esc(A('none_found')) + '</div>');
+    }
+
+    /** Puts the ticked parts of a proposal into the form - nothing is saved until Save. */
+    function applyProposal(o, p, box) {
+        const on = (k) => { const c = box.querySelector('[data-fill="' + k + '"]'); return c && c.checked; };
+        const set = (name, v) => { const el = o.form.querySelector('[name="' + name + '"]'); if (el && !el.disabled && v != null) { el.value = v; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); } };
+        if (on('supplier')) {
+            const r = o.form.querySelector('[name=party_type][value=supplier]');
+            if (r && !r.checked) { r.checked = true; o.drawParty(); }
+            const q = $('poSupQ'), h = o.form.querySelector('[name=supplier_id]');
+            if (q) q.value = p.fields.supplier.label;
+            if (h) h.value = p.fields.supplier.value || '';
+            const d = o.form.querySelector('[name=direction][value=issued]');
+            if (d && !d.checked && !d.disabled) { d.checked = true; d.dispatchEvent(new Event('change', { bubbles: true })); }
+        }
+        ['their_reference', 'po_date', 'expected_delivery_date', 'title'].forEach(k => { if (on(k)) set(k, p.fields[k].value); });
+        if (on('currency')) {
+            const s = o.form.querySelector('[name=currency]');
+            if (s && !Array.from(s.options).some(x => x.value === p.fields.currency.value)) s.insertAdjacentHTML('beforeend', '<option>' + esc(p.fields.currency.value) + '</option>');
+            set('currency', p.fields.currency.value);
+        }
+        if (on('tax_rate')) set('tax_rate_id', p.fields.tax_rate.value);
+        if (on('total') && !o.look.settings.lines_enabled) {
+            const f = p.fields.total;
+            set('total', o.incl ? (f.gross != null ? f.gross : f.value) : (f.net != null ? f.net : f.value));
+        }
+        if (on('lines') && $('poLines')) {
+            $('poLines').innerHTML = '';
+            p.lines.forEach(l => {
+                $('poAddLine').click();
+                const tr = $('poLines').lastElementChild;
+                tr.querySelector('[data-k=description]').value = l.description;
+                tr.querySelector('[data-k=quantity]').value = l.quantity;
+                const pr = tr.querySelector('[data-k=unit_price]');
+                pr.value = l.unit_price;
+                const rs = tr.querySelector('[data-k=tax_rate_id]');
+                if (rs && p.fields.tax_rate && p.fields.tax_rate.value) rs.value = p.fields.tax_rate.value;
+                pr.dispatchEvent(new Event('input', { bubbles: true }));
+                if (rs) rs.dispatchEvent(new Event('change', { bubbles: true }));
+            });
+        }
+    }
+
     // ------------------------------------------------------------------ register / edit
     async function initEdit() {
         const look = await get({ action: 'lookups' });
@@ -652,7 +769,8 @@
         const entered = (taxOn && po.total != null && !incl && po.total_net != null) ? po.total_net : po.total;
         const seg = (name, opts, cur) => '<div class="po-seg">' + opts.map(o => '<label><input type="radio" name="' + name + '" value="' + o[0] + '"' + (o[0] === cur ? ' checked' : '') + '> ' + esc(o[1]) + '</label>').join('') + '</div>';
         const numLists = look.numbering_lists.filter(l => look.numbering_format_lists.includes(l.id));
-        $('poForm').innerHTML = '<div class="po-grid">'
+        $('poForm').innerHTML = (look.assistant && look.assistant.fill ? '<div class="po-assist-bar"><button type="button" class="btn btn-secondary" id="poFill">' + esc(T('assist.fill')) + '</button><span class="po-dim">' + esc(T('assist.fill_hint')) + '</span></div>' : '')
+            + '<div class="po-grid">'
             + '<label class="po-field">' + esc(T('field.direction')) + seg('direction', [['received', T('direction.received')], ['issued', T('direction.issued')]], po.direction) + '</label>'
             + '<label class="po-field">' + esc(T('field.party_type')) + seg('party_type', [['supplier', T('party.supplier')], ['customer', T('party.customer')], ['other', T('party.other')]], po.party_type) + '</label>'
             + '<div class="po-full" id="poPartyBox"></div>'
@@ -736,6 +854,10 @@
         }
         form.querySelectorAll('[name=party_type]').forEach(r => r.addEventListener('change', drawParty));
         drawParty();
+
+        // 7.0.0 stage 4: Fill from a document - the browser reads the PDF (pdf.js), the AI
+        // proposes, the person ticks; nothing is saved until Save.
+        if ($('poFill')) $('poFill').addEventListener('click', () => fillFromDocument({ form: form, val: val, drawParty: drawParty, look: look, po: po, incl: (typeof incl !== 'undefined' ? incl : false) }));
 
         // 7.0.0 stage 3 (#533): the actual cost - issued POs only.
         if ($('poActualBox')) {

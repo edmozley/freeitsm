@@ -1,7 +1,7 @@
 <?php
 /**
  * Purchase orders -> Settings (7.0.0, discussion #559): General, Numbering, Statuses,
- * Approvals and Categories (stage 2), Tax rates and Budgets (stage 3).
+ * Approvals and Categories (stage 2), Tax rates and Budgets (stage 3), AI (stage 4).
  *
  * Built the way every module's settings page is (UI-Style-Guide, Settings-One-Page):
  *  - the tab bar comes from the manifest (renderSettingsTabBar), so the Tabs / One page
@@ -24,6 +24,7 @@ require_once '../../includes/timezone.php';
 require_once '../../includes/theme.php';
 require_once '../../includes/rbac.php';
 require_once '../../includes/settings_manifest.php';
+require_once '../../includes/ai_settings_panel.php';   // 7.0.0 stage 4: the AI tab's provider panel
 I18n::initFromSession();
 Tz::init();
 
@@ -58,7 +59,7 @@ $panel = function (string $id) use ($activeTabId) {
     <title><?php echo htmlspecialchars(pageTitle('purchase-orders', t('purchase-orders.nav.settings'))); ?></title>
     <link rel="stylesheet" href="../../assets/css/theme.css?v=31">
     <link rel="stylesheet" href="../../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../../assets/css/purchase-orders.css?v=13">
+    <link rel="stylesheet" href="../../assets/css/purchase-orders.css?v=14">
     <link rel="stylesheet" href="../../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -284,6 +285,24 @@ $panel = function (string $id) use ($activeTabId) {
             <div id="bnLists"></div>
         </div>
         <?php endif; ?>
+
+        <?php if (settingsTabVisible($visibleTabs, 'ai')): /* 7.0.0 stage 4: the PO assistant */ ?>
+        <div <?php echo $panel('ai'); ?> data-capability="<?php echo capKey(Cap::PURCHASE_ORDERS_AI); ?>">
+            <div class="section-header"><div><h2><?php echo $S('tab_ai'); ?></h2><p class="po-set-intro"><?php echo $S('ai_intro'); ?></p></div></div>
+            <?php renderAiSettingsPanel('purchase_orders_ai'); ?>
+            <div class="section-header po-set-sub"><div><h3><?php echo $S('ai_assistant'); ?></h3></div></div>
+            <?php
+            // Ed, 19 Dec 2026: reading a supplier's document is a setting, OFF - sending one to an AI provider is a disclosure.
+            $row($S('ai_documents'), $S('ai_documents_desc'),
+                '<label class="toggle-label"><span class="toggle-switch"><input type="checkbox" id="aiDocs" aria-label="' . $S('ai_documents') . '"><span class="toggle-slider"></span></span></label>'
+                . '<div class="dflt">' . $S('default_is', ['v' => t('purchase-orders.settings.off')]) . '</div>');
+            $row($S('ai_memory'), $S('ai_memory_desc'),
+                '<select id="aiMemory"><option value="person">' . $S('ai_memory_person') . '</option><option value="po">' . $S('ai_memory_po') . '</option></select>'
+                . '<div class="dflt">' . $S('default_is', ['v' => t('purchase-orders.settings.ai_memory_person')]) . '</div>', 'aiMemory');
+            ?>
+            <div class="set-actions"><button type="button" class="btn btn-primary" id="aiSave"><?php echo $C('save'); ?></button></div>
+        </div>
+        <?php endif; ?>
     </div>
 
     <!-- An approval chain (7.0.0 stage 2) - drawn by approvalChainDialog() -->
@@ -397,7 +416,8 @@ $panel = function (string $id) use ($activeTabId) {
         </div>
     </div>
 
-    <script src="../../assets/js/purchase-orders-settings.js?v=13"></script>
+    <script src="../../assets/js/ai-settings.js?v=5"></script>
+    <script src="../../assets/js/purchase-orders-settings.js?v=14"></script>
     <script src="../../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

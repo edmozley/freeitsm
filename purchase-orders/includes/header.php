@@ -28,7 +28,8 @@ $poCanSettings = analystHasCapability($poHeaderConn, $poHeaderAnalyst, Cap::PURC
     || analystHasCapability($poHeaderConn, $poHeaderAnalyst, Cap::PURCHASE_ORDERS_APPROVALS)
     || analystHasCapability($poHeaderConn, $poHeaderAnalyst, Cap::PURCHASE_ORDERS_CATEGORIES)
     || analystHasCapability($poHeaderConn, $poHeaderAnalyst, Cap::PURCHASE_ORDERS_TAX)
-    || analystHasCapability($poHeaderConn, $poHeaderAnalyst, Cap::PURCHASE_ORDERS_BUDGET_SETTINGS);
+    || analystHasCapability($poHeaderConn, $poHeaderAnalyst, Cap::PURCHASE_ORDERS_BUDGET_SETTINGS)
+    || analystHasCapability($poHeaderConn, $poHeaderAnalyst, Cap::PURCHASE_ORDERS_AI);
 
 require_once $path_prefix . 'includes/waffle-menu.php';
 ?>

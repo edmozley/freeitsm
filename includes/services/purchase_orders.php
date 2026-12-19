@@ -107,6 +107,9 @@ final class PurchaseOrdersService
             'po_send_logo'         => '1',     // your own logo on it (System -> Branding), or none
             'po_send_terms'        => '',      // your terms, printed under the totals
             'po_received_qty'      => '0',     // 7.0.0 stage 3: record how many of each line arrived (off: delivered or not)
+            // 7.0.0 stage 4 - the PO assistant (wiki Purchase-Orders-Design "Stage 4"):
+            'po_ai_documents'      => '0',     // let it read a supplier's quote or invoice - off: sending one to the AI is a disclosure
+            'po_assistant_memory'  => 'person', // one conversation per person per PO, or 'po' - one the team shares
         ];
     }
 
@@ -141,6 +144,8 @@ final class PurchaseOrdersService
             'send_logo'         => $raw['po_send_logo'] !== '0',
             'send_terms'        => (string)$raw['po_send_terms'],
             'received_qty'      => $raw['po_received_qty'] === '1',
+            'ai_documents'      => $raw['po_ai_documents'] === '1',
+            'assistant_memory'  => $raw['po_assistant_memory'] === 'po' ? 'po' : 'person',
         ];
     }
 
@@ -194,6 +199,8 @@ final class PurchaseOrdersService
         }
         if (array_key_exists('send_logo', $in)) $vals['po_send_logo'] = !empty($in['send_logo']) ? '1' : '0';
         if (array_key_exists('received_qty', $in)) $vals['po_received_qty'] = !empty($in['received_qty']) ? '1' : '0';
+        if (array_key_exists('ai_documents', $in)) $vals['po_ai_documents'] = !empty($in['ai_documents']) ? '1' : '0';
+        if (array_key_exists('assistant_memory', $in)) $vals['po_assistant_memory'] = $in['assistant_memory'] === 'po' ? 'po' : 'person';
         if (array_key_exists('send_terms', $in)) {
             // Plain text - printed into the PDF as text, never read as HTML.
             $terms = str_replace("\r\n", "\n", trim((string)$in['send_terms']));

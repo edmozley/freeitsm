@@ -70,6 +70,17 @@ return [
             'label_key' => 'purchase-orders.settings.tab_budgets',
             'grant'     => 'Choose when the budget year starts, what happens when a PO would take a budget over, and how budgets are numbered',
         ],
+        // 7.0.0 stage 4: the PO assistant. The four AI keys are declared so the shared AI panel
+        // (api/system/ai/*) saves them under THIS tab's permission; the assistant's own two
+        // settings still go through api/purchase-orders/settings.php, which checks the same cap.
+        [
+            'id'           => 'ai',
+            'cap'          => capKey(Cap::PURCHASE_ORDERS_AI),
+            'label_key'    => 'purchase-orders.settings.tab_ai',
+            'grant'        => 'Configure the purchase order assistant\'s AI provider, including its API key, and what it may read',
+            'sensitive'    => true,
+            'setting_keys' => ['purchase_orders_ai_provider', 'purchase_orders_ai_model', 'purchase_orders_ai_api_key', 'purchase_orders_ai_verify_ssl'],
+        ],
     ],
 
     'actions' => [

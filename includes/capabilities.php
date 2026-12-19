@@ -317,6 +317,8 @@ enum Cap: string
     // and adding and changing budgets themselves (sensitive - it sets what may be spent).
     case PURCHASE_ORDERS_BUDGET_SETTINGS = 'purchase_orders.budget_settings';
     case PURCHASE_ORDERS_BUDGETS    = 'purchase_orders.budgets';
+    // 7.0.0 stage 4: the PO assistant's AI provider (its API key) and what it may read.
+    case PURCHASE_ORDERS_AI         = 'purchase_orders.ai';
 
     // ---- Files -------------------------------------------------------------
     // ⚠️ None of these lets anybody READ a file. Files is pessimistic: content is

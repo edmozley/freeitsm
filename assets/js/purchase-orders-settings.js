@@ -689,7 +689,21 @@
         openModal('poTaxModal');
     }
 
+    // ------------------------------------------------------------------ AI (7.0.0 stage 4)
+    // The provider panel saves itself (ai-settings.js -> api/system/ai/*); this is the assistant's own two settings.
+    async function aiSettings() {
+        const d = await get('ai');
+        if (!d.success) { toast(d.error, 'error'); return; }
+        $('aiDocs').checked = !!d.settings.ai_documents;
+        $('aiMemory').value = d.settings.assistant_memory;
+        $('aiSave').addEventListener('click', async () => {
+            const r = await post({ action: 'save_ai_settings', ai_documents: $('aiDocs').checked ? 1 : 0, assistant_memory: $('aiMemory').value });
+            if (r.success) toast(T('saved')); else toast(r.error, 'error');
+        });
+    }
+
     document.addEventListener('DOMContentLoaded', () => {
+        if ($('ai-tab')) aiSettings();            // 7.0.0 stage 4
         if ($('tax-tab')) taxRates();             // 7.0.0 stage 3
         if ($('budgets-tab')) budgetSettings();  // 7.0.0 stage 3
         if ($('general-tab')) general();
