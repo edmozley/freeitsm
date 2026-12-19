@@ -99,6 +99,7 @@ return [
         'price_pill_title' => 'De prijs in de portaalcatalogus',
     ],
     'approval' => [
+        'po_waiting' => 'Inkooporders die op jou wachten ({n})',
         'modal_title' => 'Goedkeuringsinstellingen',
         'modal_intro' => 'Goedkeuring van een aanvraag uit de catalogus vereisen voordat een ticket wordt aangemaakt - door medewerkers, de manager van de aanvrager of de eigenaar van een kostenplaats. Als de laatste stap is goedgekeurd, wordt het ticket automatisch aangemaakt; afwijzen wijst de aanvraag af.',
         'requires_label' => 'Goedkeuring vereisen voordat een ticket wordt aangemaakt',

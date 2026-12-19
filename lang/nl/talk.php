@@ -101,6 +101,7 @@ return [
         'search_purchase_orders' => 'inkooporders',
         'get_purchase_order' => 'de inkooporder',
         'purchase_order_spend' => 'uitgaven aan inkooporders',
+        'purchase_orders_waiting_for_me' => 'inkooporders die op jouw goedkeuring wachten',
         'find_file' => 'Bestanden',
         'search_wiki' => 'de Engineering wiki',
         'job_run' => 'uitvoeringen van achtergrondjobs',

@@ -713,6 +713,10 @@ return [
             'catalogue_request' => [
                 'awaiting' => 'Een aanvraag wacht op jouw goedkeuring',
             ],
+            'purchase_order' => [
+                'awaiting' => 'Een inkooporder wacht op jouw goedkeuring',
+                'decided' => 'Er is een beslissing genomen over een inkooporder die je hebt verstuurd',
+            ],
             'storage' => [
                 'changed' => 'De opslaglocatie van bestanden is gewijzigd',
             ],
@@ -799,6 +803,10 @@ return [
             ],
             'catalogue_request' => [
                 'awaiting' => 'Een aanvraag uit de catalogus bereikt een goedkeuringsstap waarover ik beslis (als goedkeurder, of als lid van het goedkeurende team)',
+            ],
+            'purchase_order' => [
+                'awaiting' => 'Een inkooporder bereikt een goedkeuringsstap waarover ik beslis',
+                'decided' => 'Een inkooporder die ik ter goedkeuring heb verstuurd of geregistreerd, is goedgekeurd, teruggestuurd voor correcties of afgewezen',
             ],
             'storage' => [
                 'changed' => 'De opslaglocatie van bestanden verandert, of een verplaatsing tussen opslaglocaties begint of eindigt (beheerders)',
