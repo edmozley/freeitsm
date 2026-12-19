@@ -102,6 +102,7 @@ return [
         'get_purchase_order' => 'la orden de compra',
         'purchase_order_spend' => 'gasto en órdenes de compra',
         'purchase_orders_waiting_for_me' => 'órdenes de compra pendientes de su aprobación',
+        'purchase_order_budgets' => 'presupuestos de órdenes de compra',
         'find_file' => 'Archivos',
         'search_wiki' => 'la wiki de ingeniería',
         'job_run' => 'ejecuciones de tareas en segundo plano',
