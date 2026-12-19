@@ -413,6 +413,11 @@ return [
         'col_domain' => 'Τομέας',
         'col_expires' => 'Λήξη',
         'col_grade' => 'Βαθμός',
+        'purchase_orders' => 'Εντολές αγοράς',
+        'col_po' => 'Εντολή αγοράς',
+        'col_po_date' => 'Ημερομηνία',
+        'col_po_total' => 'Σύνολο',
+        'po_spend_year' => 'Δαπάνη {year}: {amount}',
         'col_as' => 'Ως',
         'domain_role' => [
             'registrar' => 'Καταχωρητής',
