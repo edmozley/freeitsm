@@ -99,6 +99,7 @@ return [
         'price_pill_title' => 'Sy prys in die portaalkatalogus',
     ],
     'approval' => [
+        'po_waiting' => 'Aankoopbestellings wat vir jou wag ({n})',
         'modal_title' => 'Goedkeuringinstellings',
         'modal_intro' => 'Vereis goedkeuring van \'n katalogusversoek voordat \'n kaartjie geskep word - deur personeel, die versoeker se bestuurder of \'n kostesentrum se eienaar. Wanneer die laaste stap goedgekeur word, word die kaartjie outomaties geskep; \'n verwerping wys die versoek van die hand.',
         'requires_label' => 'Vereis goedkeuring voordat \'n kaartjie geskep word',

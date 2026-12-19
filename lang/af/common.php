@@ -713,6 +713,10 @@ return [
             'catalogue_request' => [
                 'awaiting' => '\'n Versoek wag vir jou goedkeuring',
             ],
+            'purchase_order' => [
+                'awaiting' => '\'n Aankoopbestelling wag vir jou goedkeuring',
+                'decided' => 'Daar is oor \'n aankoopbestelling wat jy gestuur het, besluit',
+            ],
             'storage' => [
                 'changed' => 'Waar gebergde lêers gehou word, het verander',
             ],
@@ -799,6 +803,10 @@ return [
             ],
             'catalogue_request' => [
                 'awaiting' => '\'n Katalogusversoek bereik \'n goedkeuringstap wat ek besluit (as sy goedkeurder, of as lid van die goedkeuringspan)',
+            ],
+            'purchase_order' => [
+                'awaiting' => '\'n Aankoopbestelling bereik \'n goedkeuringstap waaroor ek besluit',
+                'decided' => '\'n Aankoopbestelling wat ek vir goedkeuring gestuur of geregistreer het, is goedgekeur, vir regstellings teruggestuur of verwerp',
             ],
             'storage' => [
                 'changed' => 'Waar gebergde lêers gehou word verander, of \'n skuif tussen bergingsplekke begin of eindig (administrateurs)',

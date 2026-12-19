@@ -101,6 +101,7 @@ return [
         'search_purchase_orders' => 'aankoopbestellings',
         'get_purchase_order' => 'die aankoopbestelling',
         'purchase_order_spend' => 'aankoopbestellingbestedings',
+        'purchase_orders_waiting_for_me' => 'aankoopbestellings wat vir jou goedkeuring wag',
         'find_file' => 'Lêers',
         'search_wiki' => 'die Ingenieurswiki',
         'job_run' => 'agtergrondtaaklopies',
