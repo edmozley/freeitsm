@@ -122,6 +122,8 @@
             + (po.overdue ? ' <span class="po-badge danger">' + esc(T('view.overdue')) + '</span>' : '')
             + (po.waiting_days != null ? ' <span class="po-dim">' + esc(po.waiting_days === 1 ? T('view.waiting_one') : T('view.waiting', { n: po.waiting_days })) + '</span>' : '') + '</div></div>'
             + '<div class="po-actions">'
+            // 7.0.0 stage 4: Ask AI on the PO (purchase-orders-assistant.js)
+            + (d.ask_ai && window.PoAssistant ? '<button type="button" class="btn btn-secondary" id="poAskAi">' + esc(T('assistant.button')) + '</button>' : '')
             // 7.0.0 stage 3: an issued PO as a PDF, and sent to its supplier
             + (po.direction === 'issued' && d.send ? '<button type="button" class="btn btn-secondary" id="poPdf">' + esc(T('send.pdf')) + '</button>' : '')
             + (po.direction === 'issued' && d.send && d.can_register && !d.send.blocked ? '<button type="button" class="btn btn-primary" id="poSupplierSend">' + esc(T('send.button')) + '</button>' : '')
@@ -244,6 +246,7 @@
         });
         wireApproval(d.approval, po);
         if (d.send) wireSend(d);   // 7.0.0 stage 3
+        if ($('poAskAi')) { window.PoAssistant.bind({ poId: po.id }); $('poAskAi').addEventListener('click', () => window.PoAssistant.open()); }   // 7.0.0 stage 4
         wireLines(d);              // 7.0.0 stage 3: lines into assets and stock, what arrived
         if ($('poDelete')) $('poDelete').addEventListener('click', async () => {
             const okd = await window.showConfirm({ title: T('view.delete_title', { number: po.number }), message: T('view.delete_body'), okLabel: T('view.delete'), okClass: 'danger' });

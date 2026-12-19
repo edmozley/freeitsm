@@ -12010,6 +12010,46 @@ CREATE TABLE IF NOT EXISTS `purchase_order_company_settings` (
     PRIMARY KEY (`tenant_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+-- 7.0.0 stage 4: the PO assistant (Ask AI on a purchase order) - includes/services/purchase_order_assistant.php.
+-- One conversation per person per PO (analyst_id), or one the PO shares when Purchase orders ->
+-- Settings -> AI -> memory is 'po' (analyst_id NULL). The same shape as project_ai_threads /
+-- project_ai_messages, so includes/ai_conversation.php serves all three.
+CREATE TABLE IF NOT EXISTS `purchase_order_ai_threads` (
+    `id`                 INT NOT NULL AUTO_INCREMENT,
+    `purchase_order_id`  INT NOT NULL,
+    `analyst_id`         INT NULL,                                  -- NULL = the PO's shared conversation
+    `summary`            MEDIUMTEXT NULL,                           -- what earlier turns established
+    `summary_upto_id`    INT NULL,                                  -- the last message folded into it
+    `created_datetime`   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `updated_datetime`   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `is_demo`            TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    UNIQUE KEY `uq_poait_owner` (`purchase_order_id`, `analyst_id`),
+    KEY `ix_poait_analyst` (`analyst_id`),
+    CONSTRAINT `fk_poait_po` FOREIGN KEY (`purchase_order_id`) REFERENCES `purchase_orders` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_poait_analyst` FOREIGN KEY (`analyst_id`) REFERENCES `analysts` (`id`) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS `purchase_order_ai_messages` (
+    `id`                INT NOT NULL AUTO_INCREMENT,
+    `thread_id`         INT NOT NULL,
+    `role`              VARCHAR(10) NOT NULL,                       -- user | assistant
+    `kind`              VARCHAR(10) NOT NULL DEFAULT 'chat',        -- chat | open (a greeting) | resume (since we last spoke)
+    `content`           MEDIUMTEXT NULL,
+    `proposals`         MEDIUMTEXT NULL,                            -- JSON: changes the assistant proposed, each with its status
+    `looked_at`         TEXT NULL,                                  -- JSON: the read tools it used
+    `analyst_id`        INT NULL,                                   -- who wrote it (a user turn), or who it answered
+    `model`             VARCHAR(120) NULL,
+    `tokens_in`         INT NULL,
+    `tokens_out`        INT NULL,
+    `created_datetime`  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    `is_demo`           TINYINT(1) NOT NULL DEFAULT 0,
+    PRIMARY KEY (`id`),
+    KEY `idx_poaim_thread` (`thread_id`, `id`),
+    CONSTRAINT `fk_poaim_thread` FOREIGN KEY (`thread_id`) REFERENCES `purchase_order_ai_threads` (`id`) ON DELETE CASCADE,
+    CONSTRAINT `fk_poaim_analyst` FOREIGN KEY (`analyst_id`) REFERENCES `analysts` (`id`) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 -- ---- Projects phase 2 (3.2.0): roles, members, scope, RACI, RAID, tolerances ----
 
 -- The project roles offered on a project's People tab. Seeded with the

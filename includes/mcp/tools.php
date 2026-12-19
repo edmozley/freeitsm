@@ -1510,70 +1510,14 @@ function mcpToolGetPurchaseOrder(PDO $conn, array $args, int $analystId, array $
     $match = array_values(array_filter(PurchaseOrdersService::list($conn, $ctx, ['q' => $ref, 'limit' => 50]),
         fn($p) => strcasecmp($p['number'], $ref) === 0 || strcasecmp((string)$p['their_reference'], $ref) === 0));
     $id = $match ? $match[0]['id'] : (ctype_digit($ref) ? (int)$ref : 0);
+    // 7.0.0 stage 4: the text is PurchaseOrderAssistant::facts() - the PO assistant reads a PO
+    // exactly the same way (one read, one fix).
+    require_once __DIR__ . '/../services/purchase_order_assistant.php';
     try {
-        $p = PurchaseOrdersService::get($conn, $ctx, $id);
+        return PurchaseOrderAssistant::facts($conn, $ctx, $id);
     } catch (ServiceError $e) {
         return "No purchase order \"$ref\" that you can see.";
     }
-    require_once __DIR__ . '/../money.php';
-    $out = [mcpPurchaseOrderLine($p)];
-    $out[] = ($p['their_reference'] ? 'Their number: ' . $p['their_reference'] . '. ' : '') . 'Registered by ' . ($p['registered_by'] ?: 'unknown') . '.';
-    if ($p['cost_centre'] || $p['contract']) $out[] = trim(($p['cost_centre'] ? 'Cost centre: ' . $p['cost_centre'] . '. ' : '') . ($p['contract'] ? 'Under the contract "' . $p['contract'] . '".' : ''));
-    // 7.0.0 stage 3: tax, budget, what it finally cost, when it arrived.
-    if (($p['total_tax'] ?? null) !== null) $out[] = 'Net ' . Money::format($p['total_net'], $p['currency']) . ' + tax ' . Money::format($p['total_tax'], $p['currency'])
-        . ($p['tax_percent'] !== null ? ' (' . ($p['tax_rate'] ? $p['tax_rate'] . ', ' : '') . rtrim(rtrim(number_format($p['tax_percent'], 3, '.', ''), '0'), '.') . '%)' : '')
-        . ' = ' . Money::format($p['total'], $p['currency']) . '.';
-    if (!empty($p['budget_id'])) {
-        $bc = $p['budget_check'] ?? null;
-        $out[] = 'Budget: ' . $p['budget'] . ($bc ? ' - ' . Money::format($bc['remaining_after'], $p['currency']) . ' left after this PO' . ($bc['over'] ? ' (over budget)' : '') : '') . '.';
-    }
-    if (($p['actual_cost'] ?? null) !== null) $out[] = 'Actual cost: ' . Money::format($p['actual_cost'], $p['currency']) . ($p['total'] !== null ? ' (' . ($p['actual_cost'] <= $p['total'] ? 'saved ' : 'over by ') . Money::format(abs($p['total'] - $p['actual_cost']), $p['currency']) . ' against the PO)' : '') . '.';
-    if (!empty($p['delivered_date'])) $out[] = 'Delivered on ' . date('j M Y', strtotime($p['delivered_date'])) . '.';
-    if ($p['lines']) {
-        $out[] = 'Lines:';
-        foreach ($p['lines'] as $l) $out[] = sprintf('- %s x %s at %s = %s', rtrim(rtrim(number_format($l['quantity'], 2, '.', ''), '0'), '.'), $l['description'],
-            Money::format($l['unit_price'], $p['currency']), Money::format($l['line_total'], $p['currency']))
-            . (($l['received_qty'] ?? null) !== null ? sprintf(' (%s arrived)', rtrim(rtrim(number_format($l['received_qty'], 2, '.', ''), '0'), '.')) : '')
-            . (!empty($l['assets_made']) ? sprintf(' (%d assets made)', $l['assets_made']) : '')
-            . (!empty($l['stock_booked']) ? sprintf(' (%s into stock)', rtrim(rtrim(number_format($l['stock_booked'], 2, '.', ''), '0'), '.')) : '');
-    }
-    if ($p['links']) {
-        $out[] = 'Linked to: ' . implode('; ', array_map(fn($l) => str_replace('_', ' ', $l['type']) . ' ' . ($l['label'] ?: '#' . $l['entity_id']), $p['links'])) . '.';
-    }
-    $out[] = $p['documents']
-        ? 'Documents: ' . implode('; ', array_map(fn($d) => $d['name'] . ($d['original'] ? ' (the original)' : '') . ($d['versions'] > 1 ? ' (' . $d['versions'] . ' versions)' : ''), $p['documents'])) . '. Open the PO in FreeITSM to read them.'
-        : 'No documents yet.';
-    if (trim((string)$p['notes']) !== '') {
-        // Notes are often pasted from a supplier's email: outsiders' text, so cleaned and fenced.
-        require_once __DIR__ . '/../ai_untrusted.php';
-        $out[] = 'Notes: ' . aiUntrustedWrap((string)$p['notes'], 'purchase order');
-    }
-    // 7.0.0 stage 2: the approval - through the same service, so the same PO the person can see.
-    try {
-        $ap = PurchaseOrdersService::approval($conn, $ctx, $id);
-        $a = $ap['approval'] ?? null;
-        if (!empty($ap['ready']) && $a) {
-            $words = ['pending' => 'waiting for approval', 'returned' => 'returned for corrections', 'approved' => 'fully approved',
-                      'rejected' => 'rejected', 'withdrawn' => 'withdrawn from approval', 'reopened' => 'reopened after approval'];
-            $out[] = 'Approval (' . ($a['chain'] ?: 'no chain') . '): ' . ($words[$a['status']] ?? $a['status'])
-                   . ($a['status'] === 'pending' && $a['waiting_on_names'] ? ', waiting on ' . implode(', ', $a['waiting_on_names']) : '')
-                   . ($a['stuck'] ? ' - STUCK: nobody can decide this step; an administrator can override it' : '') . '.';
-            $out[] = 'Steps: ' . implode('; ', array_map(fn($s) => 'step ' . $s['no'] . ($s['name'] ? ' ' . $s['name'] : '') . ' - ' . $s['state'] . ($s['skip_detail'] ? ' (' . $s['skip_detail'] . ')' : ''), $a['steps'])) . '.';
-            if ($a['signoffs']) {
-                require_once __DIR__ . '/../ai_untrusted.php';
-                $out[] = 'Sign-offs:';
-                foreach ($a['signoffs'] as $x) {
-                    // A note can come from a person on the portal: their text, cleaned and fenced.
-                    $out[] = sprintf('- %s: %s by %s (signed "%s")%s', $x['decided_datetime'] . ' UTC', $x['decision'], $x['analyst_name'] ?: ($x['user_name'] ? $x['user_name'] . ' on the portal' : 'an administrator override'),
-                        $x['typed_name'], trim((string)$x['comment']) !== '' ? ' - ' . aiUntrustedWrap((string)$x['comment'], 'approval note') : '');
-                }
-            }
-            if (!empty($ap['record'])) $out[] = 'A signed record of the approval is kept in its documents (SHA-256 ' . $ap['record']['sha256'] . ').';
-        } elseif (!empty($ap['ready'])) {
-            $out[] = 'Not sent for approval yet.';
-        }
-    } catch (Throwable $e) { /* the PO itself has been answered */ }
-    return implode("\n", $out);
 }
 
 /**

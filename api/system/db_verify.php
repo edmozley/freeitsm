@@ -3498,6 +3498,11 @@ try {
         ['purchase_order_budget_number_values', 'fk_pobnv_budget',     "ALTER TABLE purchase_order_budget_number_values ADD CONSTRAINT fk_pobnv_budget FOREIGN KEY (budget_id) REFERENCES purchase_order_budgets (id) ON DELETE CASCADE"],
         ['purchase_order_budget_number_values', 'fk_pobnv_list',       "ALTER TABLE purchase_order_budget_number_values ADD CONSTRAINT fk_pobnv_list FOREIGN KEY (list_id) REFERENCES purchase_order_budget_number_lists (id) ON DELETE CASCADE"],
         ['purchase_order_budget_number_values', 'fk_pobnv_value',      "ALTER TABLE purchase_order_budget_number_values ADD CONSTRAINT fk_pobnv_value FOREIGN KEY (value_id) REFERENCES purchase_order_budget_number_list_values (id)"],
+        // 7.0.0 stage 4: the PO assistant's conversations
+        ['purchase_order_ai_threads',  'fk_poait_po',      "ALTER TABLE purchase_order_ai_threads ADD CONSTRAINT fk_poait_po FOREIGN KEY (purchase_order_id) REFERENCES purchase_orders (id) ON DELETE CASCADE"],
+        ['purchase_order_ai_threads',  'fk_poait_analyst', "ALTER TABLE purchase_order_ai_threads ADD CONSTRAINT fk_poait_analyst FOREIGN KEY (analyst_id) REFERENCES analysts (id) ON DELETE CASCADE"],
+        ['purchase_order_ai_messages', 'fk_poaim_thread',  "ALTER TABLE purchase_order_ai_messages ADD CONSTRAINT fk_poaim_thread FOREIGN KEY (thread_id) REFERENCES purchase_order_ai_threads (id) ON DELETE CASCADE"],
+        ['purchase_order_ai_messages', 'fk_poaim_analyst', "ALTER TABLE purchase_order_ai_messages ADD CONSTRAINT fk_poaim_analyst FOREIGN KEY (analyst_id) REFERENCES analysts (id) ON DELETE SET NULL"],
         ['domain_alerts_sent',        'fk_domain_alerts_domain',    "ALTER TABLE domain_alerts_sent ADD CONSTRAINT fk_domain_alerts_domain FOREIGN KEY (domain_id) REFERENCES domains (id) ON DELETE CASCADE"],
         ['domain_lookalikes',         'fk_domain_lookalikes_domain', "ALTER TABLE domain_lookalikes ADD CONSTRAINT fk_domain_lookalikes_domain FOREIGN KEY (domain_id) REFERENCES domains (id) ON DELETE CASCADE"],
         ['domain_certificates',       'fk_domain_certificates_domain', "ALTER TABLE domain_certificates ADD CONSTRAINT fk_domain_certificates_domain FOREIGN KEY (domain_id) REFERENCES domains (id) ON DELETE CASCADE"],

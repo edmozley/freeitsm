@@ -50,7 +50,9 @@ try {
                  'approval' => PurchaseOrdersService::approval($conn, $ctx, (int)($_GET['id'] ?? 0)),
                  'send' => PurchaseOrdersService::supplierSendInfo($conn, (int)($_GET['id'] ?? 0)),   // 7.0.0 stage 3
                  'lines_make' => PurchaseOrdersService::linesReady($conn) && analystCanAccessModule($conn, $analystId, 'assets'),
-                 'received_qty' => PurchaseOrdersService::linesReady($conn) && PurchaseOrdersService::settings($conn)['received_qty']]);
+                 'received_qty' => PurchaseOrdersService::linesReady($conn) && PurchaseOrdersService::settings($conn)['received_qty'],
+                 // 7.0.0 stage 4: Ask AI on the PO - shown once an AI is set up for purchase orders
+                 'ask_ai' => (function () use ($conn) { require_once '../../includes/services/purchase_order_assistant.php'; return PurchaseOrderAssistant::ready($conn) && PurchaseOrderAssistant::chatReady($conn); })()]);
         case 'history':
             $ok(['history' => PurchaseOrdersService::history($conn, $ctx, (int)($_GET['id'] ?? 0))]);
         case 'linked':

@@ -503,6 +503,8 @@ final class PurchaseOrdersService
         }
         if (!empty($f['stage']) && in_array($f['stage'], self::STAGES, true)) { $where .= " AND s.stage = ?"; $args[] = $f['stage']; }
         if (!empty($f['direction']) && in_array($f['direction'], self::DIRECTIONS, true)) { $where .= " AND po.direction = ?"; $args[] = $f['direction']; }
+        // 7.0.0 stage 4: one supplier's POs - the assistant's duplicate check and supplier history.
+        if (!empty($f['supplier_id'])) { $where .= " AND po.supplier_id = ?"; $args[] = (int)$f['supplier_id']; }
         if (!empty($f['from'])) { $where .= " AND po.po_date >= ?"; $args[] = substr((string)$f['from'], 0, 10); }
         if (!empty($f['to'])) { $where .= " AND po.po_date <= ?"; $args[] = substr((string)$f['to'], 0, 10); }
         $limit = max(1, min(500, (int)($f['limit'] ?? 200)));

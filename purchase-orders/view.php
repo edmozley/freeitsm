@@ -36,7 +36,7 @@ if ($poId > 0) {
     <title><?php echo htmlspecialchars(pageTitle('purchase-orders')); ?></title>
     <link rel="stylesheet" href="../assets/css/theme.css?v=31">
     <link rel="stylesheet" href="../assets/css/inbox.css?v=98">
-    <link rel="stylesheet" href="../assets/css/purchase-orders.css?v=14">
+    <link rel="stylesheet" href="../assets/css/purchase-orders.css?v=15">
     <link rel="stylesheet" href="../assets/css/mobile.css?v=196">
     <link rel="stylesheet" href="../assets/css/page-shell.css?v=1">
     <script>window.translations = <?php echo json_encode(I18n::exportForJs($translationNamespaces), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE); ?>;</script>
@@ -47,12 +47,39 @@ if ($poId > 0) {
 </head>
 <body class="page-shell">
     <?php include 'includes/header.php'; ?>
+
+    <!-- 7.0.0 stage 4: Ask AI on a PO - the same slide-in panel as the Projects and CMDB assistants
+         (.ai-chat-* in inbox.css); behaviour in purchase-orders-assistant.js -->
+    <div class="ai-chat-overlay" id="paOverlay"></div>
+    <div class="ai-chat-panel po-pa" id="paPanel" role="dialog" aria-labelledby="paHeading">
+        <div class="ai-chat-header">
+            <div class="ai-chat-title" id="paHeading">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path></svg>
+                <?php echo htmlspecialchars(t('purchase-orders.assistant.title')); ?>
+            </div>
+            <button type="button" class="po-pa-clear" id="paClear" title="<?php echo htmlspecialchars(t('purchase-orders.assistant.clear_hint')); ?>"><?php echo htmlspecialchars(t('purchase-orders.assistant.clear')); ?></button>
+            <button type="button" class="ai-chat-close" id="paClose" aria-label="<?php echo htmlspecialchars(t('common.close')); ?>">&times;</button>
+        </div>
+        <div class="po-pa-flags"><span id="paMemory" hidden><?php echo htmlspecialchars(t('purchase-orders.assistant.remembers')); ?></span><span id="paShared" hidden><?php echo htmlspecialchars(t('purchase-orders.assistant.shared')); ?></span></div>
+        <div class="po-pa-checks" id="paChecks" hidden></div>
+        <div class="ai-chat-messages" id="paMessages" aria-live="polite"></div>
+        <div class="po-pa-chips" id="paChips"></div>
+        <div class="ai-chat-input-area">
+            <textarea id="paInput" rows="2" maxlength="4000" placeholder="<?php echo htmlspecialchars(t('purchase-orders.assistant.placeholder')); ?>" aria-label="<?php echo htmlspecialchars(t('purchase-orders.assistant.placeholder')); ?>"></textarea>
+            <button type="button" class="ai-chat-send" id="paSend" aria-label="<?php echo htmlspecialchars(t('purchase-orders.assistant.send')); ?>">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+            </button>
+        </div>
+        <p class="po-pa-foot"><?php echo htmlspecialchars(t('purchase-orders.assistant.foot')); ?></p>
+    </div>
+
     <div class="po-wrap page-shell-main">
         <a class="po-back" href="./">&larr; <?php echo htmlspecialchars(t('purchase-orders.view.back')); ?></a>
         <div id="poView"><div class="po-card"><div class="po-empty small">...</div></div></div>
     </div>
     <script src="../assets/js/pdf-writer.js?v=4"></script><?php /* 7.0.0 slice 6: the signed approval PDF, made from the record's own data */ ?>
-    <script src="../assets/js/purchase-orders.js?v=17"></script>
+    <script src="../assets/js/purchase-orders.js?v=18"></script>
+    <script src="../assets/js/purchase-orders-assistant.js?v=1"></script>
     <script src="../assets/js/mobile.js?v=87"></script>
 </body>
 </html>

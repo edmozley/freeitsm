@@ -7888,6 +7888,32 @@ return [
         'send_terms'       => 'TEXT NULL',
         'updated_datetime' => 'DATETIME NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP',
     ],
+    // 7.0.0 stage 4: the PO assistant's conversations (includes/services/purchase_order_assistant.php).
+    'purchase_order_ai_threads' => [
+        'id'                => 'INT NOT NULL AUTO_INCREMENT',
+        'purchase_order_id' => 'INT NOT NULL',
+        'analyst_id'        => 'INT NULL',
+        'summary'           => 'MEDIUMTEXT NULL',
+        'summary_upto_id'   => 'INT NULL',
+        'created_datetime'  => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'updated_datetime'  => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'is_demo'           => 'TINYINT(1) NOT NULL DEFAULT 0',
+    ],
+    'purchase_order_ai_messages' => [
+        'id'               => 'INT NOT NULL AUTO_INCREMENT',
+        'thread_id'        => 'INT NOT NULL',
+        'role'             => 'VARCHAR(10) NOT NULL',
+        'kind'             => "VARCHAR(10) NOT NULL DEFAULT 'chat'",
+        'content'          => 'MEDIUMTEXT NULL',
+        'proposals'        => 'MEDIUMTEXT NULL',
+        'looked_at'        => 'TEXT NULL',
+        'analyst_id'       => 'INT NULL',
+        'model'            => 'VARCHAR(120) NULL',
+        'tokens_in'        => 'INT NULL',
+        'tokens_out'       => 'INT NULL',
+        'created_datetime' => 'DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP',
+        'is_demo'          => 'TINYINT(1) NOT NULL DEFAULT 0',
+    ],
     // 7.0.0 stage 3: Purchase orders -> Settings -> Tax rates. No rows = no tax shown.
     'purchase_order_tax_rates' => [
         'id'            => 'INT NOT NULL AUTO_INCREMENT',
