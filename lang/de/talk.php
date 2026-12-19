@@ -101,6 +101,7 @@ return [
         'search_purchase_orders' => 'Bestellungen',
         'get_purchase_order' => 'die Bestellung',
         'purchase_order_spend' => 'Bestellausgaben',
+        'purchase_orders_waiting_for_me' => 'Bestellungen, die auf Ihre Genehmigung warten',
         'find_file' => 'Dateien',
         'search_wiki' => 'das Engineering-Wiki',
         'job_run' => 'Läufe von Hintergrundjobs',

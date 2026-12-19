@@ -99,6 +99,7 @@ return [
         'price_pill_title' => 'Sein Preis im Portalkatalog',
     ],
     'approval' => [
+        'po_waiting' => 'Bestellungen, die auf Sie warten ({n})',
         'modal_title' => 'Genehmigungseinstellungen',
         'modal_intro' => 'Verlangt die Genehmigung einer Kataloganfrage, bevor ein Ticket erstellt wird - durch Mitarbeitende, die vorgesetzte Person des Anfragenden oder die Verantwortlichen einer Kostenstelle. Wird der letzte Schritt genehmigt, wird das Ticket automatisch erstellt; eine Ablehnung weist die Anfrage ab.',
         'requires_label' => 'Genehmigung erforderlich, bevor ein Ticket erstellt wird',
